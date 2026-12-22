@@ -40,6 +40,7 @@ func run() -> void:
 	var class_id: String = ConfigTree.template_classes()[0]
 	CharConfigCopy.restart(rules, "Idwar", class_id)
 	check_eq(ConfigTree.text_at(CharConfigCopy.backup_path(idwar_path)), copied_text, "each change keeps the file before it")
+	check_eq(ConfigTree.text_at(CharConfigCopy.backup_path(idwar_path) + "-1"), before, "and the .bak before that one is kept too")
 	var reset_profile: InputProfile = laid_clean(rules, "Idwar")
 	check(reset_profile.includes.has(ConfigTree.CORE) and not reset_profile.buttons.is_empty(),
 		"resetting to %s immediately reads back its template rules without manual settle" % class_id)
@@ -59,19 +60,21 @@ func run() -> void:
 
 	var dialog := CharCopyResetDialog.new()
 	root.add_child(dialog)
-	var asked: Array[Array] = []
-	dialog.chosen.connect(func(made_class: String, from: String) -> void: asked.append([made_class, from]))
-	dialog.open("Idwar", CharConfigCopy.characters(rules), ConfigTree.template_classes())
-	check(dialog.visible and dialog.others.item_count == 1 and dialog.others.get_item_text(0) == "Woland", "the others to copy from, never the played one")
-	dialog.copy_button.pressed.emit()
-	dialog.reset_button.pressed.emit()
-	dialog.wipe_button.pressed.emit()
-	check_eq(asked, [["", "woland"], [class_id, ""], ["", ""]], "copy, reset and wipe ask for what they say")
-	dialog.open("offline-1", CharConfigCopy.characters(rules), ConfigTree.template_classes(), "Bereg", {"woland": "Woland"})
+	var told: Array[String] = []
+	dialog.changed.connect(func(character: String, _words: String) -> void: told.append(character))
+	dialog.open(rules, "Idwar", "", "warrior", "")
+	check(dialog.visible and dialog.rules.choose("", "woland") and not dialog.rules.choose("", "idwar"), "the others to copy from, never the played one")
+	dialog.rules.change.pressed.emit()
+	check(told == ["Idwar"] and ConfigTree.text_at(idwar_path).contains("#alias prep") and not dialog.rules.asking(),
+		"nothing of his own was there, so the copy is made without a question: %s" % [told])
+	check(dialog.rules.choose(class_id), "the class starters are offered")
+	dialog.rules.change.pressed.emit()
+	check(dialog.rules.asking() and told.size() == 1 and ConfigTree.text_at(idwar_path).contains("#alias prep"), "a file of his own is asked about first")
+	dialog.open(rules, "offline-1", "Bereg", "", "", {"woland": "Woland"})
 	check(dialog.title.text.contains("Bereg") and not dialog.title.text.to_lower().contains("offline-1"),
 		"offline profile displays its human name, never offline-1: %s" % dialog.title.text)
-	dialog.open("", CharConfigCopy.characters(rules), ConfigTree.template_classes())
-	check(dialog.copy_button.disabled and dialog.reset_button.disabled and dialog.wipe_button.disabled, "with no character played nothing can be pressed")
+	dialog.open(rules, "", "", "", "")
+	check(dialog.rules.change.disabled and dialog.rules.pick.disabled, "with no character played nothing can be pressed")
 
 	var settings := SettingsWindow.new()
 	root.add_child(settings)

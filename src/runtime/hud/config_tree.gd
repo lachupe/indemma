@@ -7,6 +7,8 @@ const FOLDER: String = "config"
 const CORE: String = "core"
 const INCLUDES: String = "include"
 const CHARACTERS: String = "characters"
+const IMPORTS: String = "import"
+const EMPTY_CORE: String = "# Shared by all your characters. Your own lines go here, in Settings › Client Settings or by hand.\n"
 const MAX_DEPTH: int = 8
 const MIRROR_HEADER: String = "# A copy of what this release ships, here to read and compare. The game never reads this file and writes it\n" \
 	+ "# again when the release changes: an edit here is lost. Your own lines go in core.txt and characters/NAME.txt.\n"
@@ -163,12 +165,36 @@ func save(layer: InputProfile) -> PackedStringArray:
 		return PackedStringArray(["%s: a script run may not write the player's rules (FIX.697)" % root])
 	if layer.name.begins_with("include:") or layer.name == "system":
 		return PackedStringArray(["%s is read only: its lines are changed in core.txt or a character's file" % layer.name])
-	var path: String = core_path(root) if layer.character.is_empty() else character_path(root, layer.character)
+	var path: String = own_path(layer)
 	layer.path = path
 	var text: String = layer.written_over(text_at(path))
 	IoQueue.replace(path, text)
 	layer.note_lines(text)
 	return PackedStringArray()
+
+func own_path(layer: InputProfile) -> String:
+	return core_path(root) if layer.character.is_empty() else character_path(root, layer.character)
+
+func put_text(layer: InputProfile, text: String) -> void:
+	if not ScriptRun.refuses(root, "ConfigTree"):
+		IoQueue.replace(own_path(layer), text)
+
+func origin_path(layer: InputProfile, key: String = "") -> String:
+	if layer.name != "system":
+		return layer.path if layer.name.begins_with("include:") else own_path(layer)
+	for name: String in files_under(SYSTEM):
+		if ConfigText.places(FileAccess.get_file_as_string(SYSTEM.path_join(name))).has(key):
+			return folder(root).path_join("system").path_join(name)
+	return folder(root).path_join("system")
+
+static func places_of(layer: InputProfile) -> Dictionary[String, Dictionary]:
+	var out: Dictionary[String, Dictionary] = {}
+	if layer.path == SYSTEM:
+		for name: String in files_under(SYSTEM):
+			out.merge(ConfigText.places(FileAccess.get_file_as_string(SYSTEM.path_join(name)), out.size()), true)
+	elif not layer.path.is_empty():
+		out = ConfigText.places(text_at(layer.path))
+	return out
 
 static func mirror(user_root: String) -> PackedStringArray:
 	var written: PackedStringArray = []
@@ -203,6 +229,33 @@ static func template_classes() -> PackedStringArray:
 		out.append(file.get_file().get_basename())
 	return out
 
+static func template_for(class_id: String, race_id: String = "") -> String:
+	for id: String in [race_id, class_id]:
+		if valid(id) and has(template_path(id)):
+			return id
+	return ""
+
+static func setup_of(user_root: String, character: String) -> Dictionary:
+	var path: String = character_path(user_root, character)
+	if character.is_empty() or not has(path):
+		return {"state": "none", "id": "", "rules": 0}
+	var text: String = text_at(path)
+	var head: String = "#include %s\n" % CORE
+	if text.strip_edges() == head.strip_edges() or text.strip_edges().is_empty():
+		return {"state": "bare", "id": "", "rules": 0}
+	for id: String in template_classes():
+		if text == head + text_at(template_path(id)):
+			return {"state": "template", "id": id, "rules": 0}
+	var held := InputProfile.new()
+	held.clear()
+	held.read_text(text)
+	return {"state": "own", "id": "", "rules": held.keys().size() - held.includes.size()}
+
+static func core_is_own(user_root: String) -> bool:
+	var path: String = core_path(user_root)
+	return has(path) and not text_at(path).strip_edges().is_empty() \
+		and text_at(path) not in [EMPTY_CORE, text_at(TEMPLATES.path_join(CORE + ".txt"))]
+
 static func start_character_text(user_root: String, character: String, text: String) -> PackedStringArray:
 	var written: PackedStringArray = []
 	if character.is_empty() or ScriptRun.refuses(user_root, "ConfigTree"):
@@ -214,7 +267,7 @@ static func start_character_text(user_root: String, character: String, text: Str
 	var into: String = character_path(user_root, character)
 	if has(into):
 		return written
-	IoQueue.replace(into, "#include %s\n" % CORE + InputProfile.without_scripts(text))
+	IoQueue.replace(into, "#include %s\n" % CORE + str(ConfigText.cleaned(text, into.get_file())["text"]))
 	written.append(into)
 	return written
 

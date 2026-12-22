@@ -18,6 +18,7 @@ config/
   core.txt           yours: what holds for all your characters
   characters/NAME.txt  yours: one character's own lines
   include/NAME.txt   yours: pieces you share between files, if any
+  import/            files waiting to be read in by Settings > Client Settings > AI Setup & Convert (section 10)
   scripts/NAME.gd    yours: GDScript run by #script NAME, if you switch scripts on (section 12)
   MANUAL.md  CONVERT.md   this manual and the prompt that lets an AI convert another client's config
 ```
@@ -37,6 +38,12 @@ the lines before it. A cycle of includes, a missing file and a file more than ei
 notice. The files in `system/` and `templates/` are copies: an edit there is lost at the next update. A template is
 copied once when you set a character up, and from then on the copy is yours.
 
+Your first character is asked how to begin: **Use Azazello's** copies the proposed core and a starter for the
+character, **Bring my own** converts another client's settings or reads your files, **Start empty** writes files with
+no rules. Settings > Client Settings > **Setup…** opens the same page again. A click on a profile shows what the
+character starts from (a starter, another character's file, nothing) and changes it. A file with lines of your own is
+asked about first and kept beside itself as `NAME.txt.bak`; an older `.bak` is kept as `NAME.txt.bak-1`.
+
 ## 2. The shape of a file
 
 - One rule a line, in the order you like. A rule starts with `#`, a verb, a space: `#alias`, `#bind`, `#var`,
@@ -46,6 +53,10 @@ copied once when you set a character up, and from then on the copy is yours.
 - Sections are comment headings you write yourself (`# --- Fight`). The client never reorders them.
 - When you change a rule in the game's editors, only that rule is written back, in the place it stands. Your
   comments, blank lines and the order of everything else stay. A new rule goes to a last section, `# Added in the editor`.
+- Settings > Client Settings names each rule's file under **From**. Choose one file to see it in its own order under
+  its section headings, or sort all files by name or by file. **Show overridden** adds the rules another file replaces,
+  struck through. A new rule can be put in any section of the file, and **Open file** opens the file as text.
+- A shipped rule is never changed: Save puts your own over it, in the character's file unless you choose Core.
 - A later line for the same name or key replaces an earlier one in the same file.
 
 ```client
@@ -332,6 +343,9 @@ than ten times in two seconds is switched off for the session, as an action is: 
   For example, put shared.txt and mage.txt in a folder called myrules inside the config folder. Run
   `#import myrules/shared.txt` once, then `#import -char myrules/mage.txt` while playing your mage.
   Review files before importing them. Actions can send commands automatically.
+- Settings > Client Settings > AI Setup & Convert > Import AI Reply reads whole files: pasted, loaded, or put into
+  `config/import/` as core.txt and characters/NAME.txt. It lists every line it cannot read and every script line, and
+  leaves them out as comments. The files replace yours, and yours are kept as `.bak`.
 - `#reload` reads the files again after you edit them in a text editor.
 
 ## 11. What the game already does: do not write it again

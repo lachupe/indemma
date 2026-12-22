@@ -90,7 +90,7 @@ func play() -> void:
 	commands = app.commands
 	engine = commands.engine
 	engine.said.connect(func(text: String, bad: bool) -> void: said.append(("! " if bad else "") + text))
-	commands.show_folder = func(folder: String) -> void: opened.append(folder)
+	commands.open_path = func(path: String) -> void: opened.append(path)
 	app.session_controller.mapedit_requests.send = func(request: Dictionary) -> Dictionary:
 		handed.append(request)
 		return {"ok": true, "message": "queued"}

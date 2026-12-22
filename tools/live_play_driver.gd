@@ -229,6 +229,8 @@ func profile_create(spec: String) -> void:
 	sc.validate()
 	note("create: body=%s problem='%s' button_disabled=%s" % [sc.chosen_body(), sc.problem.text, str(sc.create_button.disabled)])
 	sc.create_profile()
+	if sc.setup_page.visible:
+		sc.setup_page.use()
 	await wait_seconds(2.0)
 	profile_state()
 

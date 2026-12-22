@@ -45,6 +45,12 @@ An online **profile** uses the MUME character's name. It stores sex, side, race 
 scout, healer, mage), a body chosen in a turning preview, and the map mode. A click on the portrait top left opens
 it. The profile's body is the player's figure, at its race's height.
 
+The first character you make shows a page about keys, aliases and actions: **Use Azazello's** takes the proposed ones,
+**Bring my own…** converts another client's or reads your files, and **Start empty** leaves only the shipped keys.
+Later characters only choose a starter. In **Game › Profile…**, a click on a profile shows what its keys and aliases
+start from; pick another starter, another character's file or nothing, then **Use this**. Lines of your own are asked
+about first and kept as a `.bak` file.
+
 ## The screen
 
 | Where | What |
@@ -185,6 +191,10 @@ to record a key or mouse button. Save it for all characters or the current one. 
 and **Reset to shipped** restores the default. The command line has its own context so a history key can have
 a different job in play. Search for `#edit` to find these shortcuts or `#camera` to change zoom and drag controls.
 You can reopen the editor from the game menu if you change its shortcut.
+
+**From** in each list names the file a line comes from. Choose a file to read it in its own order, or tick
+**Show overridden** to see the lines another file replaces. **Open file** opens it as text, and **Setup…** shows the
+proposed setup again.
 
 ## Menus and settings
 

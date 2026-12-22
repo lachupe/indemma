@@ -6121,7 +6121,13 @@
     "src/runtime/app/command_runner.gd",
     "src/runtime/hud/profile_screen.gd",
     "src/runtime/hud/keys_dialog.gd",
-    "src/runtime/hud/alias_buttons.gd"
+    "src/runtime/hud/alias_buttons.gd",
+    "src/runtime/hud/rule_rows.gd",
+    "src/runtime/hud/rules_choice.gd",
+    "src/runtime/hud/setup_page.gd",
+    "src/runtime/hud/setup_dialog.gd",
+    "src/runtime/hud/char_config_copy.gd",
+    "src/runtime/hud/client_docs_dialog.gd"
    ],
    "mirrors": [],
    "forbid": [
@@ -6145,7 +6151,11 @@
     "tests/config_include_smoke.gd",
     "tests/profile_creation_smoke.gd",
     "tests/command_engine_smoke.gd",
-    "tests/client_blocks_smoke.gd"
+    "tests/client_blocks_smoke.gd",
+    "tests/client_import_smoke.gd",
+    "tests/first_setup_smoke.gd",
+    "tests/rules_choice_smoke.gd",
+    "tests/rule_editor_smoke.gd"
    ],
    "drawn_check": "tests/alias_buttons_smoke.gd (in the running game a typed #button is drawn in the row and stands in config/core.txt in its order, a character's in config/characters/NAME.txt); tests/config_include_smoke.gd (order, an include where it stands, a line written back, the mirror, the move, a new character)",
    "ticket": "FEAT.575",
