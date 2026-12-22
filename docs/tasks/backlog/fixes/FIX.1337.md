@@ -57,3 +57,7 @@ Implemented: on a branch, being gated
 Validation: none
 Next action: gate and hand over.
 Blockers / unverified: none
+
+## Note 2026-12-22
+
+Handed over; the coordinator (Orga) takes it into the package nobake1222c, then libs main to 309c8a90, then MMapper mume3d to e56e83e2.
