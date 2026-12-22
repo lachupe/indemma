@@ -12,36 +12,29 @@ verification: {}
 # FIX.1440 — A group tell counts as a private tell: the reply key then answers that player alone, and the private tell's sound plays
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+LastTeller.from_speech() (src/runtime/session/last_teller.gd:40) takes any <tell> markup that begins with a name for a tell to the
+player, "Kili tells the group '...'" too. session_controller.gd:712 then makes Kili the one the reply key answers, and the sound of a
+private tell plays beside the group tell's.
+Outcome: a group tell never changes whom the reply key answers and has only its own sound.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- After a private tell from Ellara and then a group tell from Kili, the reply key still answers Ellara.
+- A group tell plays the group sound once and the private tell's sound not at all, whichever way it arrives (markup, channel, Log line).
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+tests/last_teller_smoke.gd, tests/fight_sounds_smoke.gd
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Found while proving FIX.1268 (<storage>/topics/ux-review-1221/verify-1264-1266-1268.md); read again in the code by the UX session, 2026-12-22.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-22 Europe/Berlin
+Commit: none
+Implemented: nothing
+Validation: none
+Next action: build on fix/log-group-1222
+Blockers / unverified: none
