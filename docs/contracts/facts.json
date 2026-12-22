@@ -5621,7 +5621,7 @@
   },
   {
    "id": "link.package_valid",
-   "sees": "a package reaching a reader is valid: its name is known (Protocol or MMapper's table), its body parses, is within the size and depth caps and has the package's shape; any other is counted by kind and dropped with one log line per kind (ADR 0223, FIX.825)",
+   "sees": "a package reaching a reader is valid: its name is known (Protocol or MMapper's table), its body parses, is within the size and depth caps and has the package's shape, the speaker and words of Comm.Group and the talker and destination of Comm.Channel.Text without colour codes; any other is counted by kind and dropped with one log line per kind (ADR 0223, FIX.825)",
    "stage": "game runtime",
    "owner": "src/runtime/session/protocol_decoder.gd:decode",
    "record": "",
@@ -6673,7 +6673,7 @@
   },
   {
    "id": "comm.tellers",
-   "sees": "who told the player something, newest first, read as the read-only $tell (the last) and $tellers (all of them, comma separated); a keeper's quote and the player's own tell name nobody",
+   "sees": "who told the player something, newest first, read as the read-only $tell (the last) and $tellers (all of them, comma separated); a keeper's quote, a group tell and the player's own tell name nobody",
    "stage": "6 game",
    "owner": "src/runtime/app/command_runner.gd",
    "record": "",
@@ -6700,6 +6700,71 @@
    "drawn_check": "tests/last_teller_smoke.gd (the reply field's pick box lists $tellers, newest first, and holds $tell)",
    "ticket": "FEAT.670",
    "state": "open"
+  },
+  {
+   "id": "comm.group_tell",
+   "sees": "which line is a group tell and which a private tell: the words before the first quote end in \" tells the group\", or are \"You tell the group\"; Communications' Group tab, the group's sound, the reply key, the group's calls and the lines floating over the world all ask this",
+   "stage": "6 game",
+   "owner": "src/runtime/session/last_teller.gd:is_group_tell",
+   "record": "",
+   "readers": [
+    "src/runtime/session/comms_feed.gd",
+    "src/runtime/hud/group_calls.gd",
+    "src/runtime/app/session_controller.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\"( |You |you )tells? (the|your) group( ')?\"",
+     "allow": [
+      "src/runtime/session/last_teller.gd"
+     ],
+     "known": [],
+     "removed_by": "FIX.1440: CommsFeed.is_group_tell_line deleted, LastTeller.is_group_tell decides",
+     "sample": [
+      "lower.contains(\" tells the group '\")",
+      "lower.begins_with(\"you tell your group '\")"
+     ]
+    }
+   ],
+   "guards": [
+    "tests/last_teller_smoke.gd",
+    "tests/wave4_text_core_smoke.gd"
+   ],
+   "drawn_check": "tests/log_hookup_smoke.gd (the Communications Group tab shows both own and incoming group tells)",
+   "ticket": "FIX.1440",
+   "state": "settled"
+  },
+  {
+   "id": "comm.copies",
+   "sees": "which lines are the same words heard again from another source (marked-up text, channel, group package, Log, the player's own command) within two seconds, and so stand once in Communications and sound once; the same words from the same source are said again; wrapping and typographic quotes do not count, an unknown speaker matches any but the player, an emote goes by its words alone, and a group tell never pairs with another kind of line",
+   "stage": "6 game",
+   "owner": "src/runtime/session/last_teller.gd:first_copy",
+   "record": "",
+   "readers": [
+    "src/runtime/session/comms_feed.gd",
+    "src/runtime/app/session_controller.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "COPY_REACH|\"sources\": \\[heard\\.source\\]|_is_recent_duplicate",
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.1268: CommsFeed's own search through its last entries deleted, LastTeller.first_copy decides",
+     "sample": [
+      "\"sources\": [heard.source],",
+      "if _is_recent_duplicate(\"group\", plain, speaker):"
+     ]
+    }
+   ],
+   "guards": [
+    "tests/last_teller_smoke.gd",
+    "tests/wave4_text_core_smoke.gd"
+   ],
+   "drawn_check": "tests/log_hookup_smoke.gd (the Communications Group tab shows both own and incoming group tells)",
+   "ticket": "FIX.1268",
+   "state": "settled"
   },
   {
    "id": "hud.peek",
