@@ -51,6 +51,7 @@
     "bake.shared.slot_charge",
     "bake.shared.reads",
     "bake.shared.rect_index",
+    "bake.shared.room_ids",
     "bake.shared.sea_cells",
     "bake.shared.shapefile",
     "bake.shared.slope_words",

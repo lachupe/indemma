@@ -418,6 +418,12 @@ class Tx:
         _note("r", kind)
         return {k: load(v) for k, v in self.db.execute("SELECT key, value FROM piece WHERE kind=? AND hash IS NOT NULL ORDER BY key", (kind,))}
 
+    def field(self, kind, name):
+        """{key: the field `name` of its value, None for none} of every live piece of a kind, without the rest of the values."""
+        _note("r", kind)
+        return dict(self.db.execute("SELECT key, json_extract(CAST(value AS TEXT), ?) FROM piece WHERE kind=? AND hash IS NOT NULL ORDER BY key",
+                                    ('$."%s"' % name, kind)))
+
     def changed(self, kinds, since):
         """The changed-pieces queue: (kind, key) of every piece of `kinds` whose seq is past `since`, removals included."""
         out = []

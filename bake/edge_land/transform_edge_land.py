@@ -26,7 +26,7 @@ from bake.props import kinds as props_kinds, pieces as props_pieces
 from bake.edge_land.land_cells import NoLand
 from bake.edge_land.side_banks import NoBanks
 from bake.layout_py import world_surface
-from bake.shared import land_surface_pieces
+from bake.shared import land_surface_pieces, room_ids
 
 NAME = "edge_land"
 FACE_INPUTS = "edge_land.inputs"
@@ -144,10 +144,15 @@ def reuse(d, reader, context, say):
     return dict(counts, moved=0, read_back=True, visited=len(pending))
 
 
+def anchor_rooms(reader, meta):
+    """{MMapper id: {name, at}} of the rooms in the cells that the land's anchors name: all that world_surface.fits_rooms() asks of a map."""
+    cells = {"%s,%s,0" % (anchor.get("x"), anchor.get("y")) for anchor in meta.get("anchors") or () if isinstance(anchor, dict)}
+    rows = [reader.get(room_ids.KIND, key) for cell in sorted(cells) for key in reader.get("cell", cell) or ()]
+    return {str(row["map_id"]): {"name": row["name"], "at": [row["x"], row["y"], row["z"]]} for row in rows}
+
+
 def run_step(store, map_path, stage, say=print, ask=None, *, ingested=False):
     """Use queued alternatives before loading a map, terrain, or all the questions."""
-    from bake.inputs import room_reading
-    from bake.shared import keys as keys_mod
     from bake.shared.dirty import Dirty
     from bake.shared.store import canon, load
     reader = store.reader()
@@ -158,12 +163,10 @@ def run_step(store, map_path, stage, say=print, ask=None, *, ingested=False):
     result = reuse(d, reader, context, say)
     if result is not None:
         return result
-    mm = room_reading.load(map_path)
-    keys = {str(i): k for i, k in keys_mod.overlay_keys(mm).items()}
     reader = store.reader()
     land = land_surface_pieces.of_reader(reader, stage)
     meta = land.read_json("world.json")
-    if not world_surface.fits_rooms(meta, mm):
+    if not world_surface.fits_rooms(meta, anchor_rooms(reader, meta)):
         raise world_surface.NoLand("land at store:land_surface.%s does not fit this map" % stage)
     entries = reader.all(edge_pieces.LAND)
     questions = sorted({q for entry in entries.values() for q in entry["questions"]})
@@ -183,7 +186,7 @@ def run_step(store, map_path, stage, say=print, ask=None, *, ingested=False):
         answers.update({q: load(held[q]) for q in faces})
     else:
         people = people_pieces.doc_of(reader)
-        front = stair_pieces.ids_of(reader, {k: i for i, k in keys.items()})
+        front = stair_pieces.ids_of(reader)
         props = props_pieces.rooms_of(reader)
         if faces:
             answers.update(ask(faces, map_path, land, props) if ask else faces_of(faces, map_path, land, props, people, front))
