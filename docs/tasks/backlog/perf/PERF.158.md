@@ -38,3 +38,7 @@ The 0.2.3 RTX 4070 archive had a cold launch and two launcher logs. The frame lo
 ## Validation
 
 Check the graphics and launcher settings, frame budget and shader warm-up smokes. Compare repeated starts and sustained rendering on a graphical device. The submitted archive alone cannot prove a second-run result.
+
+## First interval and units checked, 2026-12-22
+
+Read on main (render_history.gd, held_meter.gd, the call in frame_budget.gd): every time is ticks in microseconds, every written figure is ms; the first frame sets the clock and the drawn count and is not counted; frame_budget_smoke holds that case. No fault. Open is only the live proof on a screen (cap off, VSync toggled, reported mode, restart).
