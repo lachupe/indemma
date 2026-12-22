@@ -22,6 +22,7 @@ What the code does now, one document per area (each names its files, rules and t
 
 - [architecture](current/architecture.md): layers, the ratchet, contexts, core services, native twins.
 - [testing and tools](current/testing-and-tools.md): smokes, tiers, the gate, the verifier, landing, captures, the map report.
+- [the rules of the bake](contracts/bake-rules.md): what a step and bake code may do, each rule with what holds it.
 - [bake pipeline](current/bake-pipeline.md): the world bake's stages, inputs, outputs and recipes.
 - [bake steps](current/bake-steps.md): every release bake step, its inputs and outputs, resume.
 - [map seed](current/map-seed.md): the room and exit seed in `data/map/` and how a new export comes in.

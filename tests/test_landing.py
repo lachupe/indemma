@@ -316,7 +316,7 @@ class LandShTest(LandBase):
         self.assertIn(f"LANDED {landed} on origin", red[-2])
         self.assertIn("tools/sync_checkout.sh --to=origin/main", red[-1])
 
-    def test_landed_tickets_move_to_shots_on_the_records_branch_and_others_stay(self):
+    def test_landed_tickets_are_staged_on_the_records_branch_and_others_stay(self):
         seed = self.scratch.seed
         write_new_record(seed, "FIX.2", "Fixed by a trailer", status="open")
         write_new_record(seed, "FIX.3", "Fixed but not landed here", status="needs-verification")
@@ -328,7 +328,7 @@ class LandShTest(LandBase):
         self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
         def front(ident):
             return self.ledger(f"docs/tasks/backlog/fixes/{ident}.md").split("---")[1]
-        self.assertIn('stage: "shots"', front("FIX.2"))
+        self.assertIn('stage: "live"', front("FIX.2"))
         self.assertIn('status: "needs-verification"', front("FIX.2"))
         self.assertRegex(front("FIX.2"), r'landed: "[0-9a-f]{12} \d{4}-\d\d-\d\d"')
         self.assertNotIn("landed:", front("FIX.4"))
@@ -353,7 +353,7 @@ class LandShTest(LandBase):
         self.assertEqual(done.returncode, 0, said)
         self.assertIn("record paths carried", said)
         self.assertIn("a note from the old branch", self.ledger("docs/tasks/backlog/fixes/FIX.1.md"))
-        self.assertIn('stage: "shots"', self.ledger("docs/tasks/backlog/fixes/FIX.9.md"))
+        self.assertIn('stage: "live"', self.ledger("docs/tasks/backlog/fixes/FIX.9.md"))
         self.assertNotIn("docs/tasks", git(self.scratch.origin, "ls-tree", "-r", "--name-only", "main").stdout)
         self.assertEqual(git(self.scratch.origin, "show", "main:old.txt").stdout, "x")
 
@@ -398,7 +398,7 @@ class LandShTest(LandBase):
         git(wt, "commit", "-q", "--amend", "-m", "FIX.5: the bridge\n\nChangelog: Bridge (FIX.5)\nFixes: FIX.5")
         done = self.land(wt, "--gate")
         self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
-        self.assertIn('stage: "shots"', self.ledger("docs/tasks/backlog/fixes/FIX.5.md"))
+        self.assertIn('stage: "live"', self.ledger("docs/tasks/backlog/fixes/FIX.5.md"))
 
     def test_a_root_trailer_names_the_ticket_and_a_landed_one_is_not_asked_again(self):
         self.claim("FIX.6", "rooted")
@@ -1083,7 +1083,7 @@ class AParentBoard(unittest.TestCase):
     def test_a_direct_run_leaves_the_callers_board_alone(self):
         with tempfile.TemporaryDirectory() as tmp:
             env, board = parent_board(Path(tmp))
-            test = "tests.test_landing.LandShTest.test_landed_tickets_move_to_shots_on_the_records_branch_and_others_stay"
+            test = "tests.test_landing.LandShTest.test_landed_tickets_are_staged_on_the_records_branch_and_others_stay"
             done = subprocess.run([sys.executable, "-m", "unittest", test], cwd=ROOT, env=env, capture_output=True,
                                   text=True, timeout=300)
             self.assertEqual(done.returncode, 0, done.stdout + done.stderr)

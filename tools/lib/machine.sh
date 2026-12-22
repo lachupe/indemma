@@ -140,7 +140,8 @@ scratch_ticket() {
   local raw="${INDEMMA_TICKET:-}" branch=""
   if [[ -z "$raw" ]]; then
     branch="$(git -C "$machine_lib_root" symbolic-ref --quiet --short HEAD 2>/dev/null || true)"
-    if [[ "$branch" =~ (^|[^A-Za-z])(FIX|FEAT|PERF|MAPEDIT|fix|feat|perf|mapedit)[./_-]([0-9]+)([^0-9]|$) ]]; then
+    if [[ "$branch" =~ (^|[^A-Za-z])(FIX|FEAT|PERF|MAPEDIT|fix|feat|perf|mapedit)[./_-]([0-9]+)([^0-9]|$) ||
+          "$branch" =~ (^|[^A-Za-z])(BAKE|bake)[./_-]([1-9][0-9][0-9])([^0-9]|$) ]]; then
       raw="${BASH_REMATCH[2]^^}.${BASH_REMATCH[3]}"
     elif [[ -n "$branch" ]]; then
       raw="$branch"

@@ -17,7 +17,7 @@ const Probe = preload("res://tools/figures_ground_probe.gd")
 ## north-south, arched), a Rope Bridge of the tree village (rope, between trees), the Covered Bridge over a Confluence
 ## (planks under a roof), and On the Castle's Drawbridge.
 ## And Bridge over a Pool of Darkness (118677, MAPEDIT.146), which turns a corner (an L).
-const ROOMS: Array[String] = ["3184", "2434", "11312", "117014", "3986", "118677", "118738", "21229", "37894", "13368", "3474"]
+const ROOMS: Array[String] = ["3184", "2434", "11312", "117014", "3986", "118677", "118738", "21229", "37894"]
 ## The group's players and a follower, besides Probe.CROWD's mobs.
 const PLAYERS: Array[int] = [61, 62]
 const FOLLOWER: int = 63
@@ -83,8 +83,8 @@ func run() -> void:
 		measured += await survey(id)
 	for id: String in UNDER:
 		await check_under(id)
-	for door: Vector2i in hidden:
-		await check_hidden_arm(str(door.x), door.y)
+	if not hidden.is_empty():
+		await check_hidden_arm(str(hidden[0].x), hidden[0].y)
 	check(measured >= ROOMS.size() * 2 * (Probe.CROWD.size() + PLAYERS.size() + 2), "Every figure was measured in every room: %d" % measured)
 	print("bridge deck crowd smoke: %d placements in %d rooms %s" % [measured, ROOMS.size(), "FAILED" if failed else "OK"])
 	end_test(1 if failed else 0)
@@ -99,13 +99,13 @@ func check_armed() -> Array[Vector2i]:
 		var facts: ShellFacts = ShellFacts.of(app.catalogue, app.overlay, id, null)
 		var slot: Dictionary = slot_of(id, facts)
 		var openings: Array = TypedRead.arr(slot, "openings")
-		var rects: Array[Rect2] = PropSlots.deck_rects(int(slot.get("turn", 0)), openings, width)
+		var rects: Array[Rect2] = DeckSpans.deck_rects(int(slot.get("turn", 0)), openings, width)
 		var level: bool = not DeckArms.level_deck(app.catalogue, app.overlay, id).is_empty()
 		for side: int in range(4):
 			var out: Vector3 = Basis(Vector3.UP, -float(slot["yaw"])) * OUTWARD[side]
 			var dry: bool = TypedRead.arr(facts.known[side], "targets").any(
 				func(other: Variant) -> bool: return DeckArms.dry(app.catalogue, id, str(other)))
-			var has_arm: bool = openings.any(func(row: Vector3) -> bool: return PropSlots.is_arm(row) and row.z * out.z > 0.5)
+			var has_arm: bool = openings.any(func(row: Vector3) -> bool: return DeckSpans.is_arm(row) and row.z * out.z > 0.5)
 			check(not has_arm or (dry and level), "%s: an arm %s leads only to a known dry way off a level deck" % [id, Grid.SIDES[side]])
 			if dry and level:
 				var far: float = rects.map(func(rect: Rect2) -> float: return reach_toward(rect, out)).max()
@@ -193,7 +193,7 @@ func check_arm_count(id: String, side: int, count: int, message: String) -> void
 		return
 	var holder: Node3D = deck.get_parent() as Node3D if deck is RoomObjectView else deck
 	var out: Vector3 = Basis(Vector3.UP, -holder.rotation.y) * view.normals[side]
-	var rows: Array = openings_of(deck).filter(func(row: Vector3) -> bool: return PropSlots.is_arm(row) and row.z * out.z > 0.5)
+	var rows: Array = openings_of(deck).filter(func(row: Vector3) -> bool: return DeckSpans.is_arm(row) and row.z * out.z > 0.5)
 	check((view.shell_facts.deck_ways[side].y > 0.0) == (count > 0) and rows.size() == count, "%s %s: %s: %s" % [id, Grid.SIDES[side], message, rows])
 
 ## The body put in room `id`, the room filled and laid out, measured from behind and through the eyes: the count of

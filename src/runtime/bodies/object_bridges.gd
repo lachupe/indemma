@@ -48,7 +48,7 @@ static func build_bridge(view: RoomObjectView, variant: String) -> void:
 		return
 	if variant in PLACEHOLDERS:
 		build_placeholder(view, variant)
-		DeckArms.build(view, variant, view.openings, TypedRead.num_of(view.get_meta(WIDTH_META)))
+		DeckSpans.build_arms(view, variant, view.openings, TypedRead.num_of(view.get_meta(WIDTH_META)))
 		return
 	match variant:
 		"silver", "gilded":
@@ -121,7 +121,7 @@ static func build_bridge(view: RoomObjectView, variant: String) -> void:
 		_:
 			build_plank_deck(view, DECK_LENGTH, WayShape.deck_width(), LandCodecs.DECK_THICKNESS)
 			build_rail(view, DECK_LENGTH, WayShape.deck_width())
-	DeckArms.build(view, variant, view.openings, TypedRead.num_of(view.get_meta(WIDTH_META)))
+	DeckSpans.build_arms(view, variant, view.openings, TypedRead.num_of(view.get_meta(WIDTH_META)))
 
 ## The rectangle of the prop's (x, z) a deck's people stand on (Walker.floor_rect()): the whole straight deck, its length by
 ## the width it was built (WIDTH_META), or what the deck left on its view (RECT_META: an L's long arm).
@@ -146,7 +146,7 @@ static func build_turn(view: RoomObjectView, variant: String) -> void:
 	var look: String = str(TURN_LOOKS.get(variant, variant))
 	var width: float = NARROW_WIDTH if look == "web" else NARROW_WATERFRONT if look.ends_with(NARROW) else WATERFRONT_WIDTH if look in WATERFRONT_DECKS else WayShape.deck_width()
 	var half: float = width / 2.0
-	var rects: Array[Rect2] = PropSlots.deck_rects(view.turn, [], width)
+	var rects: Array[Rect2] = DeckSpans.deck_rects(view.turn, [], width)
 	var turn: float = float(view.turn)
 	var middle: float = rects[0].get_center().x
 	var stretch: float = rects[0].size.x / DECK_LENGTH
@@ -670,10 +670,10 @@ static func edge_posts(view: RoomObjectView, z: float, xs: Array) -> Array[float
 	return result
 
 static func open_edges(view: RoomObjectView) -> Array[Vector3]:
-	return PropSlots.edge_openings(view.openings, TypedRead.num_of(view.get_meta(WIDTH_META, WayShape.deck_width())))
+	return DeckSpans.edge_openings(view.openings, TypedRead.num_of(view.get_meta(WIDTH_META, WayShape.deck_width())))
 
 static func arm_edges(view: RoomObjectView) -> Array[Vector3]:
-	return PropSlots.edge_openings(view.openings.filter(PropSlots.is_arm), TypedRead.num_of(view.get_meta(WIDTH_META, WayShape.deck_width())))
+	return DeckSpans.edge_openings(view.openings.filter(DeckSpans.is_arm), TypedRead.num_of(view.get_meta(WIDTH_META, WayShape.deck_width())))
 
 static func edge_open(edges: Array[Vector3], z: float, x: float, margin: float) -> bool:
 	for opening: Vector3 in edges:
