@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "Rael's Alcove in Dwaling shows the hill houses on the drawn ground without a square turf patch"}
+topic_plan: "self"
+fast_check: "house roof smoke"
+deep_check: "picture of Rael's Alcove after landing"
 ---
 
 # FIX.1410 — Hill houses in an instance lie on a square turf patch of their own (Rael's Alcove in Dwaling, 22 houses in 13 instances): MapRoof lays its apron although the frame has land
