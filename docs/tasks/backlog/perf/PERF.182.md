@@ -38,3 +38,7 @@ Fast: warm_pick_smoke, shader_compile_smoke. Deep: the laptop batch with both ve
 ## Decisions and evidence
 
 - 2026-12-22: the user's words above; "only where the audit's numbers earn them" (session "Shader"). Filed by the Shaders track.
+
+## Note 2026-12-22
+
+2026-12-22 03:00: the coordinator stopped the laptop until the user decides (board b17cf3c7ee45; the user: "I guess we should not test on a laptop much. THis might trigger security concerns."). The laptop GPU numbers this ticket needs (GPU ms per floor at named views, FIX.575's render_probe --mode=igpu method) cannot be taken meanwhile. Until the user decides: judge by static counts after the dead-code cuts (spirv-opt instructions, texture samples, loops, branches per variant: PERF.179's numbers) and the older laptop numbers (FIX.575, 2026-11-20). If the laptop stays closed, a possible stand-in is Mesa's Intel compiler run offline for the laptop's chip (ARL) through its stub GPU, which prints instructions, cycles and spills per shader: it needs a Mesa build with its drm shim, so it is a machine-time cost to weigh, not started.
