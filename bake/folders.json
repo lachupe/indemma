@@ -1768,6 +1768,7 @@
   "bake.tools.layout_pieces",
   "bake.tools.marsh_census",
   "bake.tools.materials_census",
+  "bake.tools.open_sides_census",
   "bake.tools.pandora_survey",
   "bake.tools.part_wakes_proof",
   "bake.tools.pieces_proof",
