@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Note 2026-12-22
+
+On the package after tonight's since 2026-12-22: 18841 loses its whole roof; 118615 keeps its (caved in slightly). Still open: 3858 and 3859 (nothing stands over them today), and rooms with a lid whose words are not caught: 9168 entire ceiling collapsed, 14410 roof having fallen away, 825 half of the roof is missing, 106417 partly collapsed.
