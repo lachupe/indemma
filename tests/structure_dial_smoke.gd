@@ -53,6 +53,7 @@ func run() -> void:
 	front_walks()
 	settlement_rule()
 	roof_ownership_rule()
+	joined_rooms_fit()
 	print("Structure dial smoke: %d checks" % checks_run)
 	end_test(1 if failed else 0)
 
@@ -233,6 +234,7 @@ func glazed_bays() -> void:
 	var wide := {"size":[1.5,1.25], "miniature_ground":[item.merged({"origin":[-10.0,2.1,10.13]}, true)]}
 	check_eq(TypedRead.arr(BuildingIndex.ground_windows(wide, [0,0]), side).size(), 1, "A larger plan keeps the window on its own wall")
 	check(BuildingIndex.ground_windows(wide.merged({"size":[1,1]}, true), [0,0]).is_empty(), "The plan's size says where its walls stand")
+	rooms_of_two_sizes(item)
 	var spans := [{"kind":"wall","from":-8.0,"to":8.0}]
 	var gate := [{"kind":"wall","from":-8.0,"to":-0.8}, {"kind":"gate","from":-0.8,"to":8.0}]
 	var seats: Array[Vector3] = [Vector3(2.3,4.6,side)]
@@ -258,6 +260,48 @@ func glazed_bays() -> void:
 		check(glazed and channels.has(Vector2(-1,0)) and channels.has(Vector2.ZERO), "Glass, timber and lining share one mesh")
 	check_eq(panes.size(), 6, "All six panes survive across a panel joint")
 	check_eq(count, 2, "Both halves of a window straddling a panel joint are drawn")
+
+func rooms_of_two_sizes(glass: Dictionary) -> void:
+	var plan := {"rooms": ["nook", "den", "hall"], "size": [0.5, 0.5], "offsets": [[0, 0], [0, -1], [1, -0.5]], "spans": [[1, 1], [1, 1], [1, 2]],
+		"miniature_ground": [glass.merged({"origin": [8.0, 2.1, 12.46]}, true)]}
+	check_eq(BuildingIndex.room_rect(plan, "nook"), Rect2(-0.25, -0.25, 0.5, 0.5), "The first room lies round its own middle")
+	check_eq(BuildingIndex.room_rect(plan, "hall"), Rect2(0.25, -0.75, 0.5, 1.0), "A room of two tiles has their rectangle")
+	var side := Grid.SIDES.find("south")
+	check_eq(TypedRead.arr(BuildingIndex.ground_windows(plan, [1, -0.5], Vector2(1, 2)), side).size(), 1, "The large room has the window of its wall")
+	check(BuildingIndex.ground_windows(plan, [0, -1]).is_empty(), "The small room beside it has not")
+	var inner := {"nook": ["east", "south"], "den": ["north", "east"], "hall": ["west"]}
+	for room: String in inner:
+		var met := Grid.SIDES.filter(func(dir: String) -> bool: return BuildingIndex.room_beyond(plan, room, Grid.SIDES.find(dir)))
+		var wanted: Array = inner[room]
+		met.sort()
+		wanted.sort()
+		check_eq(met, wanted, "%s meets the rooms of its own house" % room)
+
+func joined_rooms_fit() -> void:
+	var town := hillside_town()
+	town.layout.take_grounds({"home": {"f": 0.0}, "hall": {"f": 0.0}, "shed": {"f": 0.0}})
+	var places := {"home": Rect2(0.0, -0.5, 0.5, 1.0), "hall": Rect2(-0.5, 0.0, 0.5, 0.5), "shed": Rect2(-0.5, -0.5, 0.5, 0.5)}
+	for room: String in places:
+		var place: Rect2 = places[room]
+		town.layout.rects.sizes[room] = place.size
+		town.layout.rects.centres[room] = place.get_center()
+		town.layout.rects.scales[room] = 1.0
+	var index := BuildingIndex.new()
+	index.catalogue = town
+	var rooms := ["home", "hall", "shed"]
+	var offsets := [[0, 0], [-1, 0.5], [-1, -0.5]]
+	var spans := [[1, 2], [1, 1], [1, 1]]
+	var tile := Vector2(0.5, 0.5)
+	check(index.fits("home", rooms, offsets, tile, spans), "Rooms of a half and two quarter cells take their common house")
+	check(not index.fits("home", rooms, offsets, tile), "A design of equal rooms does not fit them")
+	check(not index.fits("home", rooms, [[0, 0], [-1, 0.5], [-1, 0.5]], tile, spans), "Nor one whose room lies elsewhere")
+	var policy := DiscoveryPolicy.of(town)
+	policy.configure(town, {}, true)
+	policy.visit("home")
+	policy.visit("hall")
+	check(not index.fits("home", rooms, offsets, tile, spans), "With one of its rooms unknown the common house does not stand")
+	policy.visit("shed")
+	check(index.fits("home", rooms, offsets, tile, spans), "With all of them known it does")
 
 func wall_tile_rule() -> void:
 	var floor_y := 2.25
@@ -612,7 +656,17 @@ func roof_ownership_rule() -> void:
 	check_eq(shared["roof"]["ways"], [[cells[1], 3, "lane", true, "b"]], "Only a street door becomes the front")
 	check_eq(single["y"]["roof"]["ways"].size(), 2, "Joining leaves the original roof records untouched")
 	single["y"]["capped"] = [true]
-	check(BuildingIndex.join_planned_rooms(["a", "b"], keys, single).is_empty(), "Upper floors stay with their building")
+	check_eq(BuildingIndex.join_planned_rooms(["a", "b"], keys, single)["capped"], [false, true], "A room of another building over a joined house covers it as before")
+	single["y"]["rooms"] = ["b", "loft"]
+	single["y"]["cells"] = [cells[1], cells[1] + Vector3i(0, 0, 1)]
+	single["y"]["capped"] = [true, false]
+	var lofty := BuildingIndex.join_planned_rooms(["a", "b"], keys, single)
+	check_eq(lofty["rooms"], ["a", "b", "loft"], "Upper floors go with their building")
+	check_eq(BuildingIndex.on_level(lofty, 0)["rooms"], ["a", "b"], "The house stands on its ground rooms")
+	single["y"]["cells"] = [cells[1], cells[2]]
+	check(BuildingIndex.join_planned_rooms(["a", "b"], keys, single).is_empty(), "A ground room the plan does not name keeps its building whole")
+	single["y"]["rooms"] = ["b"]
+	single["y"]["cells"] = [cells[1]]
 	single["y"]["capped"] = [false]
 	single["y"]["roof"]["model_over"] = true
 	check(BuildingIndex.join_planned_rooms(["a", "b"], keys, single).is_empty(), "Existing models keep their own roofs")

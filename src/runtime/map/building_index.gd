@@ -30,7 +30,7 @@ func configure(map_data: MapCatalogue, plans: Dictionary = {}, site_facts := Cal
 			var joined := join_planned_rooms(members, keys, clusters)
 			if not joined.is_empty():
 				planned_clusters[anchor] = joined
-				for room: String in members:
+				for room: String in joined["rooms"]:
 					planned_keys[room] = anchor
 			continue
 		if not by_cluster.has(key):
@@ -116,7 +116,7 @@ func compatible_plans(plans: Dictionary) -> Dictionary:
 		var rooms := TypedRead.arr(plan, "rooms")
 		if rooms.any(func(id: String) -> bool: return counts[id] != 1):
 			continue
-		if fits(anchor, rooms, TypedRead.arr(plan, "offsets"), plot_of(plan)) and not TypedRead.dict(plan, "finish").is_empty():
+		if fits(anchor, rooms, TypedRead.arr(plan, "offsets"), plot_of(plan), TypedRead.arr(plan, "spans")) and not TypedRead.dict(plan, "finish").is_empty():
 			candidates[anchor] = plan
 	return candidates
 
@@ -124,8 +124,30 @@ static func plot_of(plan: Dictionary) -> Vector2:
 	var size := TypedRead.arr(plan, "size")
 	return Vector2(TypedRead.num_of(size[0]), TypedRead.num_of(size[1])) if size.size() == 2 else Vector2.ONE
 
-func fits(anchor: String, rooms: Array, offsets: Array, plot: Vector2) -> bool:
+static func span_in(spans: Array, at: int) -> Vector2:
+	var span := TypedRead.arr_of(spans[at]) if at < spans.size() else []
+	return Vector2(TypedRead.num_of(span[0]), TypedRead.num_of(span[1])) if span.size() == 2 else Vector2.ONE
+
+static func room_rect(plan: Dictionary, room: String) -> Rect2:
+	var at := TypedRead.arr(plan, "rooms").find(room)
+	var offsets := TypedRead.arr(plan, "offsets")
+	var offset := TypedRead.arr_of(offsets[at]) if at >= 0 and at < offsets.size() else []
+	if offset.size() != 2:
+		return Rect2()
+	var plot := plot_of(plan)
+	var size := plot * span_in(TypedRead.arr(plan, "spans"), at)
+	return Rect2(Vector2(TypedRead.num_of(offset[0]), TypedRead.num_of(offset[1])) * plot - size * 0.5, size)
+
+static func room_beyond(plan: Dictionary, room: String, side: int) -> bool:
+	var own := room_rect(plan, room)
+	var step := Grid.OFFSETS[side]
+	var beyond := Rect2(own.position + Vector2(step.x, step.y) * own.size, own.size).grow(-0.01)
+	return TypedRead.arr(plan, "rooms").any(func(other: String) -> bool: return other != room and room_rect(plan, other).intersects(beyond))
+
+func fits(anchor: String, rooms: Array, offsets: Array, plot: Vector2, spans: Array = []) -> bool:
 	if catalogue == null or catalogue.layout == null or rooms.is_empty() or rooms.front() != anchor or offsets.size() != rooms.size():
+		return false
+	if not spans.is_empty() and spans.size() != rooms.size():
 		return false
 	var layout := catalogue.layout
 	for i: int in rooms.size():
@@ -138,13 +160,13 @@ func fits(anchor: String, rooms: Array, offsets: Array, plot: Vector2) -> bool:
 		var dx: float = offset[0]
 		var dy: float = offset[1]
 		var rect := layout.rect_of(id)
-		if not rect.size.is_equal_approx(plot) or not is_equal_approx(layout.scale_of(id), 1.0) or not (rect.get_center() - layout.centre_of(anchor)).is_equal_approx(Vector2(dx, dy) * plot):
+		if not rect.size.is_equal_approx(plot * span_in(spans, i)) or not is_equal_approx(layout.scale_of(id), 1.0) or not (rect.get_center() - layout.centre_of(anchor)).is_equal_approx(Vector2(dx, dy) * plot):
 			return false
 		if not is_equal_approx(layout.ground.room_floor(id), layout.ground.room_floor(anchor)):
 			return false
 	return true
 
-static func ground_windows(plan: Dictionary, offset: Array) -> Dictionary:
+static func ground_windows(plan: Dictionary, offset: Array, span := Vector2.ONE) -> Dictionary:
 	var windows: Dictionary[int, Array] = {}
 	if offset.size() != 2:
 		return windows
@@ -161,7 +183,8 @@ static func ground_windows(plan: Dictionary, offset: Array) -> Dictionary:
 		var outward := Vector3.BACK.rotated(Vector3.UP, deg_to_rad(TypedRead.num(item, "yaw"))).round()
 		var along := local.dot(Vector3.UP.cross(outward))
 		var extent := Vector2(TypedRead.num_of(size[0]), TypedRead.num_of(size[1]))
-		var half := Vector2(plot.x, plot.y) * 0.5 if is_zero_approx(outward.x) else Vector2(plot.y, plot.x) * 0.5
+		var room := plot * span
+		var half := Vector2(room.x, room.y) * 0.5 if is_zero_approx(outward.x) else Vector2(room.y, room.x) * 0.5
 		if absf(local.dot(outward) - half.y) > 1.0 or absf(along) + extent.x * 0.5 >= half.x:
 			continue
 		if extent.x <= 0.0 or extent.y <= 0.0:
@@ -200,9 +223,11 @@ func resolve(candidates: Dictionary) -> Dictionary:
 			var finish := TypedRead.dict(plan, "finish").merged(lining, true)
 			var offsets := TypedRead.arr(plan, "offsets")
 			if offsets.size() == members.size():
+				var at := members.find(room)
+				var middle := room_rect(plan, room).get_center()
 				finish["plan"] = plan
-				finish["offset"] = offsets[members.find(room)]
-				finish["windows"] = ground_windows(plan, TypedRead.arr_of(offsets[members.find(room)]))
+				finish["offset"] = [middle.x, middle.y]
+				finish["windows"] = ground_windows(plan, TypedRead.arr_of(offsets[at]), span_in(TypedRead.arr(plan, "spans"), at))
 			finishes[room] = finish
 			if height > 0.0:
 				sockets[room] = Vector2(floor, height)
@@ -299,25 +324,46 @@ func connect_hillsides() -> void:
 		roof["hillside_joins"] = joins
 
 static func plain_roof(cluster: Dictionary) -> bool:
+	return not TypedRead.arr(cluster, "capped").has(true) and own_lid(cluster)
+
+static func own_lid(cluster: Dictionary) -> bool:
 	var roof := TypedRead.dict(cluster, "roof")
-	return not TypedRead.arr(cluster, "capped").has(true) and not TypedRead.flag(roof, "smial") \
+	return not TypedRead.flag(roof, "smial") \
 			and not TypedRead.flag(roof, "model_over") and TypedRead.dict(roof, "house").is_empty()
 
 static func join_planned_rooms(members: Array, keys: Dictionary, clusters: Dictionary) -> Dictionary:
+	var rooms: Array[String] = []
 	var cells: Array[Vector3i] = []
+	var capped: Array[bool] = []
 	var ways: Array[Array] = []
 	var eaves: Array = []
+	var over: Array = []
 	var roof := {}
+	var taken := {}
 	for room: String in members:
-		var cluster := TypedRead.dict(clusters, TypedRead.text(keys, room))
-		if TypedRead.arr(cluster, "rooms") != [room] or not plain_roof(cluster):
-			return {}
+		var key := TypedRead.text(keys, room)
+		if taken.has(key):
+			continue
+		taken[key] = true
+		var cluster := TypedRead.dict(clusters, key)
+		var held := TypedRead.arr(cluster, "rooms")
 		var sites := TypedRead.arr(cluster, "cells")
-		if sites.size() != 1:
+		var at := held.find(room)
+		if at < 0 or sites.size() != held.size() or not own_lid(cluster):
 			return {}
-		cells.append(sites[0])
+		var level := (sites[at] as Vector3i).z
+		for i: int in held.size():
+			if (sites[i] as Vector3i).z == level and (held[i] not in members or held.find(held[i]) != i):
+				return {}
 		var edges := TypedRead.arr(cluster, "eaves")
-		eaves.append(edges[0] if not edges.is_empty() else [true, true, true, true])
+		var caps := TypedRead.arr(cluster, "capped")
+		var above := TypedRead.arr(cluster, "over")
+		for i: int in held.size():
+			rooms.append(str(held[i]))
+			cells.append(sites[i])
+			eaves.append(edges[i] if i < edges.size() else [true, true, true, true])
+			capped.append(i < caps.size() and TypedRead.flag_of(caps[i]))
+			over.append(TypedRead.arr_of(above[i]) if i < above.size() else [])
 		var cover := TypedRead.dict(cluster, "roof")
 		if roof.is_empty():
 			roof = cover.duplicate()
@@ -327,9 +373,11 @@ static func join_planned_rooms(members: Array, keys: Dictionary, clusters: Dicti
 	if cells.is_empty():
 		return {}
 	roof["ways"] = ways
-	var indices := range(members.size())
-	return footprint_part({"anchor": members[0], "rooms": members, "cells": cells, "eaves": eaves, "roof": roof,
-			"house": {"rooms": members, "front": front_of(roof, cells)}}, indices)
+	var joined := {"anchor": members[0], "rooms": rooms, "cells": cells, "eaves": eaves, "capped": capped, "roof": roof,
+			"house": {"rooms": members, "front": front_of(roof, cells)}}
+	if over.any(func(found: Array) -> bool: return not found.is_empty()):
+		joined["over"] = over
+	return footprint_part(joined, range(rooms.size()))
 
 static func planned_parts(cluster: Dictionary, owners: Dictionary, outdoors: Array[String] = []) -> Array[Dictionary]:
 	var parts: Array[Dictionary] = []
