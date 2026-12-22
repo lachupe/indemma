@@ -6,7 +6,10 @@ priority: "P1"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"measurement": "step 8f's log of the next bake that draws all 678 far tiles: its seconds against 405 and 498 before, with cover fields, drawing and packing on lines of their own"}
+topic_plan: "self"
+fast_check: "tests.test_far_levels, tests.test_cover_field, tests.test_step_folders"
+deep_check: "the next bake that draws all far tiles; compare the tiles"
 ---
 
 # PERF.174 — The far view works out its plant cover on one core: 352 of 405 seconds, logged as drawing
