@@ -11,10 +11,11 @@ topic_plan: "self"
 fast_check: "test_plant_levels.py packs a made plant and samples its far level; every level file is checked for pictures and names"
 deep_check: "far_levels_smoke builds each piece with authored levels; one picture near and far on the picture machine"
 implementers: ["Vegetation", "e0f06ebb-e2f5-5894-a9cd-12baaa4c4a24"]
-stage: "in-progress"
-branch: "fix/1395-far-shrubs-1221"
+stage: "handed-over"
+branch: "fix/1395-far-shrubs-1221@daf4739484"
 worktree: "mume3d-plants"
-assignment: {"session": "e0f06ebb-e2f5-5894-a9cd-12baaa4c4a24", "name": "Vegetation", "machine": "archalpha", "worktree": "mume3d-plants", "branch": "fix/1395-far-shrubs-1221", "started": "2026-12-21T22:17:07Z"}
+stage_note: "Gate passed, fresh review LAND after pictures, line-ups seen and good; room 2226 in game still to come"
+assignment: {"session": "e0f06ebb-e2f5-5894-a9cd-12baaa4c4a24", "name": "Vegetation", "machine": "archalpha", "worktree": "mume3d-plants", "branch": "fix/1395-far-shrubs-1221@daf4739484", "started": "2026-12-22T00:25:06Z"}
 ---
 
 # FIX.1395 — Far bilberry and heather bushes draw giant single leaves, and the free shrubs change detail at twice the intended distance
