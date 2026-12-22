@@ -509,7 +509,7 @@ func setup_actions(gate: SessionGate) -> void:
 			group.group_reset, group.following.changed, char_sheet.affects.changed]:
 		source.connect(queue_facts)
 	char_modes.changed.connect(func(_key: String) -> void: queue_facts())
-	char_modes.changed.connect(show_stealth)
+	char_modes.changed.connect(func(_key: String) -> void: SkillActs.wear(actor, char_modes))
 	room_chars.occupant_added.connect(func(_id: int, _mob: Dictionary) -> void: queue_facts())
 	room_chars.occupant_removed.connect(func(_id: int, _mob: Dictionary) -> void: queue_facts())
 	room_chars.occupant_updated.connect(func(_id: int, _mob: Dictionary, _changed: PackedStringArray) -> void: queue_facts())
@@ -603,10 +603,6 @@ func update_facts() -> void:
 		char_sheet.affects, extra))
 	if actions.current_facts().engaged():
 		navigator.stop_route(Navigator.FIGHT)
-
-func show_stealth(_key: String = "") -> void:
-	actor.set_sneaking(char_modes.sneak_state() == "on")
-	actor.set_hiding(char_modes.flag("hidden") == 1)
 
 func door_named(object: String) -> String:
 	var only: String = ""

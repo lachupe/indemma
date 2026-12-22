@@ -318,7 +318,8 @@ the banks and run an UNDER path's water at river level.
 | `tests/ways_on_ground_smoke.gd`, `tests/ways_ends_smoke.gd`, `tests/way_placement_smoke.gd`, `tests/way_kit_smoke.gd`, `tests/ledge_rock_smoke.gd` | Ways over the ground, their ends, placement, kit pieces, ledge rock | map; `way_kit` fast |
 | `tests/path_rules_smoke.gd`, `path_floors_smoke`, `path_land_smoke`, `path_walk_smoke`, `path_climbs_smoke`, `path_rivers_smoke` | Classifier, arms, land paint, the walk, climbs, channels | fast |
 | `tests/under_bridge_smoke.gd`, `tests/exit_lines_smoke.gd` | Rivers under bridges; no line where a path is drawn | map |
-| `tests/walk_ground_smoke.gd`, `tests/figures_ground_smoke.gd`, `tests/land_signatures_smoke.gd` | Walks and figures on the drawn ground; the land-loaded equivalence check (`tools/land_signatures.gd`) | map |
+| `tests/walk_ground_smoke.gd`, `tests/figures_ground_smoke.gd` | Walks and figures on the drawn ground | map |
+| `tests/land_signatures_smoke.gd` | The reading and comparing of the land-loaded equivalence check (`tools/land_signatures.gd`) | fast |
 
 The tiers are in `tests/tiers.txt` (an unlisted test is map). A worker runs the changed tests through
 `tools/quick_gate.sh`; the verifier runs the tiers. `tools/terrain_faults_probe.gd` is the whole-map ground audit and

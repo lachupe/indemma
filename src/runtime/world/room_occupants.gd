@@ -1731,6 +1731,14 @@ func body_came(view: EntityView) -> void:
 ## A figure just taken out of the room and not yet sent anywhere, called `name` as a line has it, which MUME's death
 ## line says is dead: it dies where it stands instead of leaving (RoomOccupantsDeparture.die_leaving()). Null when
 ## there is none.
+func leaving_figure(name: String) -> EntityView:
+	var named: String = match_name(name)
+	for index: int in range(departing.size() - 1, -1, -1):
+		var view: Variant = departing[index].get("view")
+		if named in (departing[index].get("names", []) as Array) and is_instance_valid(view) and not (view as EntityView).is_queued_for_deletion():
+			return view
+	return null
+
 func dying_departure(name: String) -> EntityView: return RoomOccupantsDeparture.die_leaving(self, name)
 
 func cancel_unrouted_out(view: EntityView) -> void:
