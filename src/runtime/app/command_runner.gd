@@ -105,8 +105,8 @@ func _init(explorer_ports: Contexts) -> void:
 		if not why.is_empty():
 			engine.said.emit("#ghost: " + why, true), "Moving", "Ghost")
 	add("aim", "#aim COMMAND: a held key's (hold:Space): while it is down a left click escapes towards the room clicked;"
-		+ " let go, COMMAND runs unless a click came", func(args: String, _c: Dictionary) -> void:
-		var why: String = input_controller.aim(args, holding)
+		+ " let go, COMMAND runs unless a click came", func(args: String, context: Dictionary) -> void:
+		var why: String = input_controller.aim(args, holding, kept_values(context))
 		if not why.is_empty():
 			engine.said.emit("#aim: " + why, true), "Moving", "Aim")
 	add("peek", "#peek NAME: a held key's: what NAME shows while the key is held (reveal: what Alt shows, the lines' times at once"
@@ -130,7 +130,11 @@ func _init(explorer_ports: Contexts) -> void:
 		else:
 			input_controller.camera_controller.hold_pointer_free(holding), "Camera", "Free pointer")
 	add("edit", "#edit earlier|later|clear|word|backspace|copy|paste|page-up|page-down: edit the command line or scroll the transcript",
-		func(args: String, _c: Dictionary) -> void: ports.ui.console.edit_command(args.strip_edges()), "Text", "Edit line")
+		func(args: String, _c: Dictionary) -> void:
+			if args.strip_edges() not in EDITS:
+				engine.said.emit("#edit: %s." % ", ".join(EDITS), true)
+				return
+			ports.ui.console.edit_command(args.strip_edges()), "Text", "Edit line")
 	add("complete", "#complete: complete the word being typed in the command line", func(_a: String, _c: Dictionary) -> void:
 		if ports.ui.console.is_typing():
 			ports.ui.console.complete(), "Text", "Complete")
@@ -200,7 +204,7 @@ func _init(explorer_ports: Contexts) -> void:
 		func(_a: String, _c: Dictionary) -> void: session_controller.save_mobs(), "Developer", "Save the mob database")
 	add("slot", "#slot N: press cell N of the action bar (F1-F12 and 1-4 bind it) · #slot N SKILL · #slot N [-ask [LABEL:]] [NAME]=COMMAND: a skill or spell, or a command line, put on cell N (1-12 its skills and spells, 13-24 its commands row; Settings › Client Settings › Slots & Quick does the same); -ask: a click asks for input under LABEL (the cell's name where none) and runs COMMAND with it as $0, $1 ...", func(args: String, _c: Dictionary) -> void: put_slot(args), "Slots", "Cell")
 	add("unslot", "#unslot N: empty cell N of the action bar", func(args: String, _c: Dictionary) -> void: put_slot(args.strip_edges() + " " + EMPTY_SLOT), "Slots", "Empty a cell")
-	add("quick", QuickButtons.QUICK_HELP, func(args: String, _c: Dictionary) -> void: quick_reply(ports.ui.hud.quick.quick_command(args)), "Slots", "Quick button")
+	add("quick", QuickButtons.QUICK_HELP, func(args: String, context: Dictionary) -> void: quick_reply(ports.ui.hud.quick.quick_command(args, kept_values(context))), "Slots", "Quick button")
 	add("unquick", QuickButtons.UNQUICK_HELP, func(args: String, _c: Dictionary) -> void: quick_reply(ports.ui.hud.quick.unquick_command(args)), "Slots", "Remove a quick button")
 	add("calls", "#calls: the group's six calls (flee, rescue, disengage, wait, ride, go) in a list over the fight bar; again closes it",
 		func(_a: String, _c: Dictionary) -> void: toggle_calls(), "Group", "Calls")
@@ -209,14 +213,32 @@ func _init(explorer_ports: Contexts) -> void:
 	add("audio", AudioCommand.help_lines(), func(args: String, _c: Dictionary) -> void:
 		var reply: AudioCommand.Reply = audio.run(args)
 		engine.said.emit(reply.text, reply.bad), "Sound", "Audio")
+	scripts.engine = engine
+	scripts.config_folder = func() -> String: return ConfigTree.folder(root)
+	scripts.send_raw = func(text: String) -> void: session_controller.sink.send(text)
+	scripts.package_of = func(package: String) -> Variant: return session_controller.readers.gmcp.held(package) if session_controller.readers != null else null
+	scripts.remember = func() -> void: ports.ui.remember_settings()
+	scripts.said.connect(engine.said.emit)
+	engine.line_heard.connect(scripts.hear_line)
+	add("script", ClientScripts.ABOUT, func(args: String, _c: Dictionary) -> void: scripts.run_command(args), "Scripts", "Script")
+	add("gd", ClientScripts.ABOUT_EXPRESSION, func(args: String, _c: Dictionary) -> void: scripts.run_expression(args), "Scripts", "Run GDScript")
 
+const EDITS: PackedStringArray = ["earlier", "later", "clear", "word", "backspace", "copy", "paste", "page-up", "page-down"]
 var audio: AudioCommand
+var scripts := ClientScripts.new()
 var land_zones: ZoneController
 
 func toggle_calls() -> void:
 	var hud: Hud = ports.ui.hud
 	var over: Control = hud.target if hud.target.visible else hud.fight_row
 	hud.group_calls().toggle(over)
+
+static func kept_values(context: Dictionary) -> Dictionary:
+	var held: Variant = context.get(CommandEngine.KEPT)
+	if held is Dictionary:
+		var values: Dictionary = held
+		return values
+	return {}
 
 func quick_reply(reply: QuickButtons.Reply) -> void:
 	if not reply.text.is_empty():
@@ -353,7 +375,7 @@ func setup() -> void:
 		cells.run_cell = run_cell
 		cells.edit_slot = open_slot
 	ports.ui.hud.action_bar.engine = engine
-	ports.ui.hud.quick.run = func(command: String) -> void: run(command)
+	ports.ui.hud.quick.run = func(command: String, values: Dictionary) -> void: run(command, values)
 	ports.ui.hud.frame.run = func(command: String) -> void: run(command)
 	ports.ui.console.dismiss_foreground = escape_contexts
 	_poll.name = "RulesPoll"
@@ -361,6 +383,7 @@ func setup() -> void:
 	_poll.timeout.connect(poll_rules)
 	ports.ui.hud.mount(_poll, Hud.Mount.ROOT)
 	_poll.start()
+	ports.ui.hud.mount(scripts, Hud.Mount.ROOT)
 
 ## Lets go of everything that holds this runner, as the game is freed (MapExplorer, NOTIFICATION_PREDELETE). The
 ## engine keeps the runner's lambdas and methods (its Client commands, sinks and signal connections), and a lambda
@@ -375,6 +398,8 @@ func release() -> void:
 	# The resolver and the engine hold each other's callables (lay_bindings()): a cycle reference counting never frees.
 	engine.check_bind = Callable()
 	engine.developer = Callable()
+	engine.listening = func() -> bool: return false
+	engine.line_heard.disconnect(scripts.hear_line)
 	if ports.ui.hud != null and ports.ui.hud.bindings != null:
 		ports.ui.hud.bindings.group_of = Callable()
 	for connection: Dictionary in engine.said.get_connections():
@@ -403,6 +428,14 @@ func release() -> void:
 		_poll.timeout.disconnect(poll_rules)
 	if not _poll.is_inside_tree():
 		_poll.free()
+	scripts.release()
+	scripts.engine = null
+	scripts.config_folder = Callable()
+	scripts.send_raw = Callable()
+	scripts.package_of = Callable()
+	scripts.remember = Callable()
+	if not scripts.is_inside_tree():
+		scripts.free()
 
 ## Escape in the dialog and text contexts, as the command line asks for it (ConsolePanel.dismiss_foreground). FIX.240
 ## (the user, 2026-10-17, over FEAT.57's decision 8: "escape does not stop scroll back, it first closes the dialogs. Even
@@ -497,7 +530,7 @@ func run_bound(command: String, context: Dictionary = {}) -> void:
 			return
 		if targets.aim_held():
 			return
-	_bound_about = ports.ui.hud.target.hit_about() if "$target" in command and ports.ui.hud != null and ports.ui.hud.target != null else {}
+	_bound_about = ports.ui.hud.target.hit_about() if "$target" in command and not context.has("target") and ports.ui.hud != null and ports.ui.hud.target != null else {}
 	_bound_run = true
 	run(command, context)
 	_bound_run = false
@@ -878,6 +911,9 @@ func door_menu() -> PopupMenu:
 func way(args: String, context: Dictionary) -> void:
 	var words: PackedStringArray = args.strip_edges().to_lower().split(" ", false)
 	var sub: String = words[0] if not words.is_empty() else "toggle"
+	if sub not in ["toggle", "menu"]:
+		engine.said.emit("#way: toggle or menu, then a direction.", true)
+		return
 	var dir_arg: String = words[1] if words.size() > 1 else ""
 	var dir: String = DoorStateScript.direction_of(dir_arg) if not dir_arg.is_empty() else str(context.get("dir", ""))
 	var door_row_ui: DoorRow = ports.ui.hud.doors if ports.ui.hud != null else null
@@ -1210,7 +1246,7 @@ func file_in_folder(args: String, fallback: String) -> String:
 func import_file(args: String) -> void:
 	var into: InputProfile = engine.core
 	var text: String = args.strip_edges()
-	if text.begins_with("-char"):
+	if text.get_slice(" ", 0) == "-char":
 		if engine.character.character.is_empty():
 			engine.said.emit("#import: choose a character first.", true)
 			return
@@ -1222,6 +1258,7 @@ func import_file(args: String) -> void:
 		return
 	var trial := InputProfile.new(into.character)
 	var errors: PackedStringArray = trial.read_text(FileAccess.get_file_as_string(path), path.get_file())
+	errors.append_array(trial.refuse_scripts(path.get_file()))
 	into.aliases.merge(trial.aliases, true)
 	into.bindings.merge(trial.bindings, true)
 	into.vars.merge(trial.vars, true)
@@ -1247,6 +1284,9 @@ func import_file(args: String) -> void:
 ## #export [FILE]: every rule of both profiles to one file of Client commands.
 func export_file(args: String) -> void:
 	var path: String = file_in_folder(args, "export.txt")
+	if path.get_extension().to_lower() != "txt":
+		engine.said.emit("#export writes a .txt file, not %s." % path.get_file(), true)
+		return
 	DirAccess.make_dir_recursive_absolute(path.get_base_dir())
 	var written: Error = AtomicFile.write_text(path, engine.core.all_text() + ("\n" + engine.character.all_text() if not engine.character.character.is_empty() else ""))
 	if written != OK:

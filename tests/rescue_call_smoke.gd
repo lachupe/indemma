@@ -93,7 +93,7 @@ func build() -> void:
 	calls.clock = func() -> float: return clock_now
 	quick = hud.quick
 	quick.set_process(false)
-	quick.run = func(command: String) -> void: Keys.dispatch(hud, command)
+	quick.run = func(command: String, _values: Dictionary) -> void: Keys.dispatch(hud, command)
 	say("Char.Vitals", {"hp": 100, "maxhp": 100, "mana": 50, "maxmana": 50, "mp": 90, "maxmp": 90})
 	say("Group.Set", [
 		{"id": 1, "name": "Tester", "type": "you", "mapid": 100, "hp-string": "fine"},

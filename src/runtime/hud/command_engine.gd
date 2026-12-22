@@ -38,6 +38,7 @@ extends RefCounted
 signal said(text: String, bad: bool)
 ## The rules changed ("aliases", "bindings", "vars", "buttons", "actions"): the runner lays the keys again and saves.
 signal changed(kind: String, layer: InputProfile)
+signal line_heard(line: String)
 
 const MAX_DEPTH: int = 16
 const MAX_COMMANDS: int = 64
@@ -56,7 +57,10 @@ const TELLER: String = "tell"
 const TELLERS: String = "tellers"
 const READ_ONLY_NAMES: PackedStringArray = [TELLER, TELLERS]
 const RAW: Array[String] = ["alias", "bind", "list", "prompt", "send", "unalias", "unbind", "gag", "ungag", "button", "unbutton", "slot",
-	"action", "unaction", "level", "unlevel", "mark", "unmark", "reaction", "unreaction"]
+	"action", "unaction", "level", "unlevel", "mark", "unmark", "reaction", "unreaction", "gd"]
+const KEEPS_COMMANDS: Dictionary[String, bool] = {"quick": true, "aim": false}
+const KEPT: String = "@kept"
+const KEPT_TEXT: String = "@text"
 const RULE_NAMES: Dictionary[String, String] = {"action": "Action", "gag": "Gag", "level": "Level", "mark": "Mark", "reaction": "Reaction"}
 const RULE_HINTS: Dictionary[String, String] = {
 	"action": "#action [>label] PATTERN={COMMANDS} adds one.", "gag": "#gag PATTERN adds one.",
@@ -87,7 +91,7 @@ const BUILT_INS: Dictionary[String, String] = {
 	"reaction": "#reaction [-char] KIND [level=N] [zone=log|comms|toast] [colour=C] [bold] [pulse|notice] [sound=ID|off]"
 		+ " · #reaction KIND off: the shipped reaction of a kind of line, changed · #reaction lists them",
 	"unreaction": "#unreaction [-char] label|KIND",
-	"help": "#help [GROUP]: the client commands, a group a page",
+	"help": "#help [GROUP|COMMAND]: the client commands, a group a page, or one command",
 	"include": "#include [-char] NAME: the include file NAME (config/include/NAME.txt)"
 		+ " laid under the profile, whose own entries win · #include lists the files laid, lowest first",
 	"uninclude": "#uninclude [-char] NAME",
@@ -131,6 +135,9 @@ var _text: int = 0
 var _stopped: bool = false
 ## How deep runs are nested now: a line heard meanwhile is what a running command produced, and no action hears it.
 var _running: int = 0
+var by_hand: bool = false
+var listening: Callable = func() -> bool: return true
+var allowance: Callable = Callable()
 ## Seconds, for the fire bound; a test sets it.
 var clock: Callable = func() -> float: return Time.get_ticks_msec() / 1000.0
 ## An action's key -> the times it fired within FIRE_WINDOW_S.
@@ -439,14 +446,24 @@ func _run_one(part: String, context: Dictionary, depth: int, strict: bool) -> vo
 	if _commands > MAX_COMMANDS:
 		_fail("More than %d commands from one line: stopped." % MAX_COMMANDS)
 		return
+	if InputProfile.is_comment(part):
+		return
 	var client: Array[String] = split_client(part)
+	if client.is_empty() and part.begins_with("#"):
+		_fail("%s is no client command (#help lists them)." % InputBindings.first_word(part))
+		return
 	if not client.is_empty():
 		var args: String = client[1]
-		if client[0] not in RAW:
+		if KEEPS_COMMANDS.has(client[0]):
+			context = context.duplicate()
+			args = _kept(client[0], args, context, strict)
+		elif client[0] not in RAW:
 			args = substitute(args, context, strict)
-			if _stopped:
-				return
+		if _stopped or not _allowed():
+			return
+		by_hand = depth == 0 and not strict
 		client_command(client[0], args, context)
+		by_hand = false
 		return
 	var space: int = part.find(" ")
 	var word: String = part if space < 0 else part.substr(0, space)
@@ -465,9 +482,33 @@ func _run_one(part: String, context: Dictionary, depth: int, strict: bool) -> vo
 			inner[str(n)] = words[n - 1] if n <= words.size() else ""
 		_run_line(alias_of(word), inner, depth + 1, true)
 		return
-	var text: String = substitute(part, context, strict)
-	if not _stopped:
+	var text: String = substitute(part, context, strict).replace("\n", " ")
+	if text.strip_edges().begins_with("#"):
+		_fail("A line that starts with # is not sent to MUME: %s" % text.left(60))
+	if not _stopped and _allowed():
 		_send(text)
+
+func _kept(verb: String, args: String, context: Dictionary, strict: bool) -> String:
+	var values: Dictionary = {}
+	var equals: int = args.find("=") if KEEPS_COMMANDS[verb] else -1
+	var head: String = args.left(maxi(equals, 0))
+	var command: String = args.substr(equals + 1)
+	if KEEPS_COMMANDS[verb]:
+		head = substitute(args if equals < 0 else head, context, strict)
+		if "=" in head:
+			_fail("#%s: a label holds no =." % verb)
+			return ""
+		if equals < 0:
+			return head
+	values[KEPT_TEXT] = unbrace(substitute(command, context, strict, values).strip_edges())
+	context[KEPT] = values
+	return command if equals < 0 else "%s=%s" % [head, command]
+
+func _allowed() -> bool:
+	if not allowance.is_valid() or allowance.call():
+		return true
+	_stopped = true
+	return false
 
 func _send(text: String) -> void:
 	_text += text.length()
@@ -490,7 +531,7 @@ func stopped() -> bool:
 
 ## The variables of `text` filled in: $0-$9 from `context`, then a click's things, the player's own and the game's.
 ## `strict`: an unknown variable stops the invocation with a notice; otherwise it stays as written.
-func substitute(text: String, context: Dictionary, strict: bool) -> String:
+func substitute(text: String, context: Dictionary, strict: bool, read: Dictionary = {}) -> String:
 	if not "$" in text:
 		return text
 	var out: String = ""
@@ -514,7 +555,7 @@ func substitute(text: String, context: Dictionary, strict: bool) -> String:
 			continue
 		# A name inside braces may hold variables of its own (FEAT.400: `${map.door.$1}`): they are filled first.
 		if "$" in name:
-			name = substitute(name, context, strict)
+			name = substitute(name, context, strict, read)
 			if _stopped:
 				return ""
 		var value: Variant = value_of(name, context)
@@ -527,6 +568,7 @@ func substitute(text: String, context: Dictionary, strict: bool) -> String:
 				return ""
 			out += text.substr(i, end - i)
 		else:
+			read[name] = str(value)
 			out += str(value)
 		i = end
 	return out
@@ -626,11 +668,11 @@ func variables_of(line: String, depth: int = 0, set_before: PackedStringArray = 
 ## A variable's value: the invocation's own ($0-$9, a click's things), the player's (#var), the game's; null when
 ## none knows it. $0-$9 outside an Alias or a prompt are empty.
 func value_of(name: String, context: Dictionary) -> Variant:
+	if context.has(name):
+		return str(context[name])
 	if read_only(name):
 		var data: Variant = game_var.call(name) if game_var.is_valid() else null
 		return str(data) if data != null else null
-	if context.has(name):
-		return str(context[name])
 	if name.length() == 1 and name >= "0" and name <= "9":
 		return ""
 	if vars.has(name):
@@ -664,9 +706,8 @@ func client_command(name: String, args: String, context: Dictionary) -> void:
 		"uninclude": _include(args, false)
 		"action": _action(args)
 		"unaction": _unaction(args, "action")
-		"gag": _gag(args)
 		"ungag": _unaction(args, "gag")
-		"level", "mark", "reaction": _rule(name, args)
+		"gag", "level", "mark", "reaction": _rule(name, args)
 		"unlevel", "unmark", "unreaction": _unaction(args, name.trim_prefix("un"))
 		_:
 			if handlers.has(name):
@@ -703,12 +744,13 @@ func _list(args: String) -> void:
 
 func _layer_option(args: String, default_core: bool = true) -> Array:
 	var text: String = args.strip_edges()
-	if text.begins_with("-char"):
+	var option: String = text.get_slice(" ", 0)
+	if option == "-char":
 		if character.character.is_empty():
 			_fail("No character is played: -char has no profile to go to.")
 			return [null, ""]
 		return [character, text.trim_prefix("-char").strip_edges()]
-	if text.begins_with("-core"):
+	if option == "-core":
 		return [core, text.trim_prefix("-core").strip_edges()]
 	return [core if default_core else null, text]
 
@@ -770,6 +812,9 @@ func _var(args: String, context: Dictionary = {}) -> void:
 	if parts.size() < 2:
 		var known: Variant = value_of(parts[0], {})
 		said.emit("$%s=%s" % [parts[0], known] if known != null else "$%s is not set." % parts[0], false)
+		return
+	if picked[0] != null and not InputProfile.keeps_var(parts[0], parts[1]):
+		_fail("#var: the value of %s cannot be written to a file." % parts[0])
 		return
 	set_var(parts[0], parts[1], context)
 	if picked[0] != null:
@@ -845,22 +890,31 @@ func _bind(args: String) -> void:
 var developer: Callable = func() -> bool: return true
 
 func _unbind(args: String) -> void:
-	var picked: Array = _layer_option(args)
+	var picked: Array = _layer_option(args, false)
 	if _stopped:
 		return
-	var layer: InputProfile = picked[0]
 	var key: String = InputBindings.key_of(str(picked[1]))
 	if key.is_empty():
 		_fail("#unbind: %s is not a key, a mouse button or a click." % picked[1])
 		return
+	var layer: InputProfile = picked[0] if picked[0] != null else _binding_owner(key)
 	layer.bindings.erase(key)
 	var context: String = key.get_slice("|", 0)
 	var input: String = key.substr(key.find("|") + 1)
-	var below: bool = not binding(context, input).is_empty()
-	if below:
+	if not binding(context, input).is_empty():
 		layer.bindings[key] = ""
-	said.emit("%s unbound (%s)." % [InputBindings.shown_key(key), layer.name], false)
+	var left: String = binding(context, input)
+	said.emit("%s unbound (%s)%s." % [InputBindings.shown_key(key), layer.name,
+		"" if left.is_empty() else ", still %s in a later file" % left], false)
 	changed.emit("bindings", layer)
+
+func _binding_owner(key: String) -> InputProfile:
+	if character.character.is_empty():
+		return core
+	for layer: InputProfile in own_layers():
+		if (layer == character or layer.under == character.name) and layer.bindings.has(key):
+			return character
+	return core
 
 func reset_binding(key: String) -> void:
 	for layer: InputProfile in [core, character]:
@@ -949,7 +1003,12 @@ func _include(args: String, adding: bool) -> void:
 	changed.emit("includes", layer)
 
 func _help(args: String = "") -> void:
-	var wanted: String = args.strip_edges().to_lower()
+	var wanted: String = args.strip_edges().to_lower().trim_prefix("#")
+	var pages: Array[String] = help_groups()
+	var is_page: bool = not args.strip_edges().begins_with("#") and pages.any(func(page: String) -> bool: return page.to_lower() == wanted)
+	if not is_page and (BUILT_INS.has(wanted) or help.has(wanted)):
+		said.emit(str(BUILT_INS.get(wanted, help.get(wanted, ""))), false)
+		return
 	var lines: PackedStringArray = []
 	if wanted.is_empty() or wanted == "rules":
 		for name: String in BUILT_INS:
@@ -965,16 +1024,23 @@ func _help(args: String = "") -> void:
 		if not by_group.has(group):
 			by_group[group] = PackedStringArray()
 		by_group[group].append(help[name])
-	for group: String in GROUPS:
+	for group: String in pages:
 		if by_group.has(group):
 			lines.append("— %s —" % group)
 			lines.append_array(by_group[group])
 	if lines.is_empty():
-		said.emit("#help: no group %s (%s)." % [args.strip_edges(), ", ".join(GROUPS)], true)
+		said.emit("#help: no group or command %s (%s)." % [args.strip_edges(), ", ".join(pages)], true)
 		return
-	said.emit("Client commands, typed with # (#help GROUP: one page; %s):\n%s" % [", ".join(GROUPS), "\n".join(lines)], false)
+	said.emit("Client commands, typed with # (#help GROUP: one page, #help COMMAND: one command; %s):\n%s" % [", ".join(pages), "\n".join(lines)], false)
 
-const GROUPS: Array[String] = ["Things", "Moving", "Camera", "Windows", "Text", "Sound", "Rules", "Slots", "Project", "Developer"]
+func help_groups() -> Array[String]:
+	var out: Array[String] = GROUPS.duplicate()
+	for name: String in groups:
+		if groups[name] not in out:
+			out.append(groups[name])
+	return out
+
+const GROUPS: Array[String] = ["Things", "Moving", "Camera", "Windows", "Text", "Sound", "Rules", "Slots", "Group", "Scripts", "Project", "Developer"]
 
 ## The group of a command line's first word: "" for a word that is no Client command (it goes to MUME), "Rules" for
 ## the language's own.
@@ -1079,7 +1145,7 @@ func _action(args: String) -> void:
 	# `#action +label` / `-label`: switched on or off where it stands.
 	if (text.begins_with("+") or text.begins_with("-")) and not text.contains(" ") and not text.contains("="):
 		var label: String = text.substr(1)
-		if not set_action_on(label, text.begins_with("+")):
+		if not set_action_on(label, text.begins_with("+"), "action"):
 			_fail("#action: no action labelled %s." % label)
 		return
 	var action: Dictionary = InputProfile.parse_action(text)
@@ -1112,7 +1178,7 @@ func _rule(verb: String, args: String) -> void:
 		said.emit(_listing(verb), false)
 		return
 	if (text.begins_with("+") or text.begins_with("-")) and not text.contains(" ") and not text.contains("="):
-		if not set_action_on(text.substr(1), text.begins_with("+")):
+		if not set_action_on(text.substr(1), text.begins_with("+"), verb):
 			_fail("#%s: no %s labelled %s." % [verb, verb, text.substr(1)])
 		return
 	var rule: Dictionary = InputProfile.parse_rule(verb, text)
@@ -1120,24 +1186,9 @@ func _rule(verb: String, args: String) -> void:
 		_fail(str(rule["error"]) + ".")
 		return
 	layer.actions[InputProfile.action_key(rule)] = rule
-	said.emit("%s %s (%s)." % [RULE_NAMES[verb], InputProfile.action_line(rule).trim_prefix("#" + verb + " "), layer.name], false)
-	changed.emit("actions", layer)
-
-func _gag(args: String) -> void:
-	var picked: Array = _layer_option(args)
-	if _stopped:
-		return
-	var layer: InputProfile = picked[0]
-	var text: String = str(picked[1])
-	if text.is_empty():
-		said.emit(_listing("gag"), false)
-		return
-	var action: Dictionary = InputProfile.parse_gag(text)
-	if action.has("error"):
-		_fail(str(action["error"]) + ".")
-		return
-	layer.actions[InputProfile.action_key(action)] = action
-	said.emit("Gag %s (%s): such lines stay out of the Log." % [action["pattern"], layer.name], false)
+	_tripped.erase(InputProfile.action_key(rule))
+	said.emit("%s %s (%s)%s." % [RULE_NAMES[verb], InputProfile.action_line(rule).trim_prefix("#" + verb + " "), layer.name,
+		": such lines stay out of the Log" if verb == "gag" else ""], false)
 	changed.emit("actions", layer)
 
 ## #unaction / #ungag: a label, a pattern, or for #ungag the N-th of #gag's list.
@@ -1179,8 +1230,8 @@ func _unaction(args: String, rule: String) -> void:
 ## Switches the action or Gag named `label` (a label, a pattern) on or off where _locate() finds it (Character first);
 ## false where none is. One of an include file or a shipped layer (read only) is copied into the profile above it and
 ## switched there (FEAT.394, FIX.801).
-func set_action_on(label: String, on: bool) -> bool:
-	for rule: String in RULE_NAMES:
+func set_action_on(label: String, on: bool, only_rule: String = "") -> bool:
+	for rule: String in ([only_rule] if not only_rule.is_empty() else RULE_NAMES.keys()):
 		var found: Array = _locate(label, rule)
 		if found.is_empty():
 			continue
@@ -1252,19 +1303,21 @@ func _listing(rule: String) -> String:
 ## (hear()). What follows the last newline waits for the next chunk; at a go-ahead it is the prompt, which no action
 ## hears (powwow's #prompt is not here).
 func hear_output(text: String, go_ahead: bool = false) -> void:
-	var body: String = _partial + AnsiText.strip(text).replace("\r", "")
-	var lines: PackedStringArray = body.split("\n")
+	var lines: PackedStringArray = (_partial + text.replace("\r", "")).split("\n")
 	_partial = "" if go_ahead else lines[-1]
 	lines.remove_at(lines.size() - 1)
 	for line: String in lines:
-		hear(line)
+		var plain: String = AnsiText.strip(line)
+		if listening.call():
+			line_heard.emit(fates.clean(plain))
+		hear(plain)
 
 ## One line of MUME's: every action that is on and matches runs its commands, each run bounded as a typed line is.
 ## Not while a command runs (the line is what it produced), not the player's own command echoed, and not a Gag
 ## (those act on the Log: fate_of_entry()). Returns how many actions fired.
 func hear(raw: String) -> int:
 	var line: String = fates.clean(raw)
-	if line.is_empty() or _running > 0:
+	if line.is_empty() or _running > 0 or not listening.call():
 		return 0
 	var echoed: int = _sent_recent.find(line)
 	if echoed >= 0:
