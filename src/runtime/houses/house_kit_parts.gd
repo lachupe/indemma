@@ -34,8 +34,11 @@ class Fill:
 
 	func take(rows: PackedInt32Array, parts: Array[Dictionary], flat: bool = false) -> void:
 		var level: Level = Level.RELIEF if flat else Level.BOTH
-		if parts.any(func(shape: Dictionary) -> bool: return (shape["bold"] as PackedInt32Array).size() < (shape["index"] as PackedInt32Array).size()):
-			level = Level.FAR
+		for shape: Dictionary in parts:
+			var bold: PackedInt32Array = shape["bold"]
+			var index: PackedInt32Array = shape["index"]
+			if bold.size() < index.size():
+				level = Level.FAR
 		for at: int in rows:
 			taken[at] = level
 
@@ -402,7 +405,8 @@ static func rooted(shape: Dictionary, share: float) -> Dictionary:
 	if is_equal_approx(share, 1.0):
 		return shape
 	var short := shape.duplicate()
-	var vertices: PackedVector3Array = (shape["vertices"] as PackedVector3Array).duplicate()
+	var held: PackedVector3Array = shape["vertices"]
+	var vertices := held.duplicate()
 	for i: int in vertices.size():
 		vertices[i].y *= share if vertices[i].y < 0.0 else 1.0
 	short["vertices"] = vertices
