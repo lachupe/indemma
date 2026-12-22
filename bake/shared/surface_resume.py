@@ -254,21 +254,18 @@ def _write(path, data):
     os.replace(partial, path)
 
 
-def save(folder, key, state, parts=None, keep=1, reads=None):
+def save(folder, key, state, parts, reads, keep=1):
     """`state` kept under `key` in `folder` (written whole, then renamed), with its `parts` (key_parts()) and the reads of its making (`reads`:
-    bake/shared/reads.py data_fingerprint()) beside it when given; the older entries beyond `keep` and the half-written ones of dead processes
-    removed."""
+    bake/shared/reads.py data_fingerprint()) beside it. The state is written last: an entry that has one is whole. The older entries beyond
+    `keep` and the half-written ones of dead processes removed."""
     os.makedirs(folder, exist_ok=True)
     sweep_parts(folder)
-    made_reads = os.path.join(folder, key + ".reads.json")
-    if os.path.exists(made_reads):
-        os.remove(made_reads)
-    if parts is not None:
-        _write(os.path.join(folder, key + ".parts.json"), json.dumps(parts, indent=0, sort_keys=True).encode())
     path = os.path.join(folder, key + ".pkl")
+    if os.path.exists(path):
+        os.remove(path)
+    _write(os.path.join(folder, key + ".parts.json"), json.dumps(parts, indent=0, sort_keys=True).encode())
+    _write(os.path.join(folder, key + ".reads.json"), json.dumps(reads).encode())
     _write(path, pickle.dumps(state, protocol=pickle.HIGHEST_PROTOCOL))
-    if reads is not None:
-        _write(made_reads, json.dumps(reads).encode())
     for old in sorted(glob.glob(os.path.join(folder, "*.pkl")), key=os.path.getmtime, reverse=True)[keep:]:
         for name in (old, old[:-len(".pkl")] + ".parts.json", old[:-len(".pkl")] + ".reads.json"):
             try:

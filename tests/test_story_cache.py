@@ -81,7 +81,7 @@ class Fixture(unittest.TestCase):
 
     def fill(self, folder):
         record = self.record()
-        key, count = story_cache.store(folder, self.base(), record.hand_up(), b'{"shifts":{}}', self.root)
+        key, count = story_cache.store(folder, self.base(), record.hand_up(), b'{"shifts":{}}', [], self.root)
         return key
 
 
@@ -127,6 +127,19 @@ class Record(Fixture):
             key = self.fill(folder)
             self.assertEqual(story_cache.lookup(folder, self.base(), self.root), (key, b'{"shifts":{}}'))
 
+    def test_an_entry_without_the_files_of_its_making_is_not_read_back(self):
+        with tempfile.TemporaryDirectory() as folder:
+            os.remove(os.path.join(folder, self.fill(folder) + ".reads.json"))
+            self.assertIsNone(story_cache.lookup(folder, self.base(), self.root)[0])
+
+    def test_a_dead_bakes_entry_has_no_state_before_it_is_whole(self):
+        from bake.shared import surface_resume
+        with tempfile.TemporaryDirectory() as folder:
+            written, write_file = [], surface_resume._write
+            with unittest.mock.patch.object(surface_resume, "_write", side_effect=lambda path, data: (written.append(path), write_file(path, data))):
+                key = self.fill(folder)
+            self.assertEqual(written[-1], os.path.join(folder, key + ".pkl"))
+
     def test_a_hit_hands_the_passes_code_to_the_records_running(self):
         with tempfile.TemporaryDirectory() as folder:
             self.fill(folder)
@@ -140,7 +153,7 @@ class Record(Fixture):
         write(data, "{}")
         with tempfile.TemporaryDirectory() as folder:
             record = self.record()
-            story_cache.store(folder, self.base(), record.files, b"{}", self.root, made_reads=[["f", data, reads.file_sha(data)]])
+            story_cache.store(folder, self.base(), record.files, b"{}", [["f", data, reads.file_sha(data)]], self.root)
             with surface_resume.making("outer") as (made, _record):
                 self.assertIsNotNone(story_cache.lookup(folder, self.base(), self.root)[0])
             self.assertIn(["f", data, reads.file_sha(data)], reads.data_fingerprint(made))
@@ -154,7 +167,7 @@ class Record(Fixture):
                 record = self.record()
                 with open(data) as handle:
                     handle.read()
-            key, _ = story_cache.store(folder, self.base(), record.files, b"{}", self.root, made_reads=reads.data_fingerprint(made))
+            key, _ = story_cache.store(folder, self.base(), record.files, b"{}", reads.data_fingerprint(made), self.root)
             self.assertEqual(story_cache.lookup(folder, self.base(), self.root)[0], key)
             write(data, '{"a": 1}')
             self.assertIsNone(story_cache.lookup(folder, self.base(), self.root)[0])
@@ -174,7 +187,7 @@ class Record(Fixture):
                     finally:
                         os._exit(0)
                 os.waitpid(child, 0)
-            key, _ = story_cache.store(folder, self.base(), record.files, b"{}", self.root, made_reads=reads.data_fingerprint(made))
+            key, _ = story_cache.store(folder, self.base(), record.files, b"{}", reads.data_fingerprint(made), self.root)
             self.assertEqual(story_cache.lookup(folder, self.base(), self.root)[0], key)
             write(data, '{"a": 1}')
             self.assertIsNone(story_cache.lookup(folder, self.base(), self.root)[0])
@@ -232,7 +245,7 @@ class Record(Fixture):
         write(people, "{}")
         with tempfile.TemporaryDirectory() as folder:
             record = self.record()
-            key, _ = story_cache.store(folder, self.base(arguments={"people": people}), record.files, b"{}", self.root)
+            key, _ = story_cache.store(folder, self.base(arguments={"people": people}), record.files, b"{}", [], self.root)
             moved = os.path.join(self.project, "elsewhere", "people.json")
             write(moved, "{}")
             other = argparse.Namespace(**dict(vars(self.args), out="/b", surface_workers=4))

@@ -186,11 +186,14 @@ because they use its list of files. A line in these modules that changes a resul
 *Held by* review. *From* 0472.
 
 **4.9 A result kept inside a step names every file its making used.** Not only the files it opened: also one that was read when a module was
-imported, one that came from memory, and those of another kept result it took. A result that is read back hands the same files on, as if it
-had been made here. So there is one way to record a making, `making()` in `bake/shared/surface_resume.py`, and after `reads.unchanged()` said
-yes always comes `reads.hand_on()` (`bake/shared/reads.py`). `TaskStore` does both by itself.
+imported, one that came from memory, and those of another kept result it took. What the making is handed as a value is not named as a file:
+the value stands in the key (4.1). A result that is read back hands the same files on, as if it had been made here. A result whose list of
+files is missing is not read back. So a making is recorded with `making()` in `bake/shared/surface_resume.py`, and where `reads.unchanged()`
+said yes `reads.hand_on()` follows (`bake/shared/reads.py`). Two callers do all this by themselves: `TaskStore` and `call_cache.kept()`.
+The runner compares the files of a whole step (`bake/step_folders.py`) and the verdicts those of a check by their own digest
+(`bake/verification/checks.py`); no kept result lies around either, so they hand nothing on.
 *Held by* `test_bake_rules_page.KeptResults`, `test_bake_replay_keeps.KeyHoldsEveryInput`,
-`test_solve_regions.ReadsKeepTheWindows`, `test_story_cache.Record`. *From* 0459, 0525.
+`test_solve_regions.ReadsKeepTheWindows`, `test_story_cache`. *From* 0459, 0525.
 
 ## 5. Bake code
 

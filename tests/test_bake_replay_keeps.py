@@ -297,7 +297,7 @@ class KeyHoldsEveryInput(unittest.TestCase):
         dead, mine = (os.path.join(folder, "k.pkl.%d.part" % pid) for pid in (2 ** 22 + 7, os.getpid()))
         for path in (dead, mine):
             open(path, "w").close()
-        surface_resume.save(folder, "other", {"shifts": {}})
+        surface_resume.save(folder, "other", {"shifts": {}}, {}, [])
         self.assertEqual((os.path.exists(dead), os.path.exists(mine)), (False, True))
 
 

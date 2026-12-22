@@ -351,8 +351,9 @@ _PROCESS = []
 
 
 def start_process():
-    """The process's own recording, from its first import on (bake/shared/step_record.py, tools/world_bake.py): what its imports read as well
-    as its stages. One a process: a second call returns the one running."""
+    """The process's own recording, from this call on (bake/shared/step_record.py, bake/world_bake.py). A file read at an import before it is
+    not in it: the code record of a making knows that one (bake/shared/code_ran.py handed_data()). One a process: a second call returns the
+    one running."""
     if _PROCESS and _PROCESS[0] in _ACTIVE:
         return _PROCESS[0]
     rec = start()
