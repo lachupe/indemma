@@ -988,6 +988,30 @@ def verify_held(folder, fine, expect, sheets=None):
         hod.SHEET_FAIL, len(b), hod.SHEET_UNDER, [(r["room"], r["under"]) for r in bad_b[:6]]), "held_sheets")
 
 
+def path_climbs(folder):
+    from bake.layout_py.world_surface import WorldRows
+    from bake.shared import game_file
+    from bake.ways import way_records
+    path = os.path.join(folder, "layout.var")
+    if not os.path.exists(path):
+        return []
+
+    def points(flat):
+        return way_records.Packed(tuple(flat[i:i + 3]) for i in range(0, len(flat), 3))
+
+    doc = game_file.read_file(path)
+    rows, found = WorldRows.from_doc(doc, path, ("grounds",)), []
+    for room in sorted(doc["tables"]["grounds"]["index"]):
+        for climb in rows.row("grounds", room).get("pc") or []:
+            way = dict(climb["way"], profile=points(climb["way"]["profile"]))
+            if "course" in way:
+                way["course"] = points(way["course"])
+            if "legs" in way:
+                way["legs"] = [points(leg) for leg in way["legs"]]
+            found.append(("%s|%s at %s" % (climb["from"], climb["to"], room), way))
+    return found
+
+
 def verify_ground_ways(folder, fine, world, expect):
     from bake.ways import ground_between, ledge_course, way_records
     from bake.shared import land_samples
@@ -1005,12 +1029,11 @@ def verify_ground_ways(folder, fine, world, expect):
         return land_samples.sample_drawn(fine, cuts, box, x / CELL_UNITS, -z / CELL_UNITS)
 
     seen, off, broken, stray, without, drawn = set(), [], [], [], [], 0
-    for _room, _direction, end in way_records.ends(way_records.read(path)):
-        way = way_records.ground_way(end)
-        if not way or not way.get("land"):
-            continue
-        key = "|".join(sorted((str(way.get("lo")), str(way.get("hi")))))
-        if key in seen:
+    ways = [way_records.ground_way(end) for _room, _direction, end in way_records.ends(way_records.read(path))]
+    keyed = [("|".join(sorted((str(way.get("lo")), str(way.get("hi"))))), way) for way in ways if way]
+    climbs = path_climbs(folder)
+    for key, way in keyed + climbs:
+        if not way.get("land") or key in seen:
             continue
         seen.add(key)
         stages = way.get("stages") or []
@@ -1037,10 +1060,10 @@ def verify_ground_ways(folder, fine, world, expect):
             if worst > 0.01:
                 off.append((round(worst, 3), key, way.get("piece")))
     off.sort(reverse=True)
-    expect(not off and not broken and not stray, "ground ways on the shipped land: %d ways, %d ledges drawn, %d ladders where the face holds no course %s; "
+    expect(not off and not broken and not stray, "ground ways on the shipped land: %d ways, %d climbs of steep paths among them, %d ledges drawn, %d ladders where the face holds no course %s; "
            "%d off the land by more than 0.01 %s; %d ledges not whole, not against their face or not walked to from both ends %s; "
            "%d other pieces that carry a ledge's course or legs %s" % (
-               len(seen), drawn, len(without), sorted(without), len(off), off[:8], len(broken), broken[:8], len(stray), stray[:8]),
+               len(seen), sum(key in seen for key, _way in climbs), drawn, len(without), sorted(without), len(off), off[:8], len(broken), broken[:8], len(stray), stray[:8]),
            "ground_ways", len(off) + len(broken) + len(stray))
 
 

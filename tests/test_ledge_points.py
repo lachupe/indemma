@@ -207,6 +207,19 @@ class LedgePoints(unittest.TestCase):
                 walk = self.swept(case)
             self.assertGreater(walk["step off"]["low"] + walk["top leg"]["low"], 0.3, name)
 
+    def test_every_facet_of_the_shelf_faces_away_from_its_rock(self):
+        for case in self.cases:
+            if not case["course"]:
+                continue
+            course = [tuple(p) for p in case["course"]]
+            for _along, _room, points in ledge_walk.cuts(course, case["legs"]):
+                self.assertGreater(sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(points, points[1:] + points[:1])), 0.0, case["name"])
+            out, found = ledge_walk.facets(course, case["legs"])
+            self.assertGreater(len(found), 24 * (len(course) - 3), case["name"])
+            self.assertEqual(ledge_walk.wrong_way(out, found), [], case["name"])
+            turned = [(i, [corners[0], corners[2], corners[1]], [points[0], points[2], points[1]]) for i, corners, points in found[:1]]
+            self.assertEqual(len(ledge_walk.wrong_way(out, turned)), 1, case["name"])
+
     def test_a_lane_that_jumps_out_of_the_face_is_refused(self):
         case = next(case for case in self.cases if case["name"] == "a sheer face")
         course = [tuple(p) for p in case["course"]]

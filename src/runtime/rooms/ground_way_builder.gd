@@ -361,15 +361,13 @@ static func ledge(st: SurfaceTool, course: PackedVector3Array, legs: Array = [])
 	for section: Array in sections:
 		cuts.append(ledge_cut(section[1], section[3], float(section[2]), section[4], int(section[5])))
 	var out: Vector3 = sections[0][3]
-	# The way each strip of the section faces, outer foot to inner foot: out and down, out, the lip's back, the tread four times, the notch's
-	# foot, the cheek's top, the land, the back in the rock, the underside twice.
-	var towards: Array[Vector3] = [out + Vector3.DOWN * 0.3, out + Vector3.UP * 0.4, Vector3.UP - out * 0.6, Vector3.UP, Vector3.UP,
-		Vector3.UP, Vector3.UP, out + Vector3.UP * 0.3, Vector3.UP, Vector3.UP - out * 0.3, -out, Vector3.DOWN + out * 0.4, Vector3.DOWN + out * 0.4]
+	var lanes: Vector3 = out.cross(Vector3.UP)
 	for i: int in range(cuts.size() - 1):
 		var a: Array[Vector3] = cuts[i]
 		var b: Array[Vector3] = cuts[i + 1]
 		var along: float = float(sections[i][2])
 		var turn: int = i * a.size()
+		var turned: bool = ((sections[i + 1][1] as Vector3) - (sections[i][1] as Vector3)).dot(lanes) > 0.0
 		for k: int in range(a.size()):
 			var next: int = (k + 1) % a.size()
 			var walked: bool = k >= 3 and k <= 6
@@ -382,11 +380,11 @@ static func ledge(st: SurfaceTool, course: PackedVector3Array, legs: Array = [])
 			colour = Color(colour.r * (1.0 + warm), colour.g, colour.b * (1.0 - warm), 1.0)
 			# Cut now one way and now the other, so that the facets do not line up.
 			if hashed(turn + k, 43.0) < 0.5:
-				facet(st, a[k], a[next], b[next], towards[k], colour)
-				facet(st, a[k], b[next], b[k], towards[k], colour)
+				wound(st, a[k], a[next], b[next], turned, colour)
+				wound(st, a[k], b[next], b[k], turned, colour)
 			else:
-				facet(st, a[k], a[next], b[k], towards[k], colour)
-				facet(st, a[next], b[next], b[k], towards[k], colour)
+				wound(st, a[k], a[next], b[k], turned, colour)
+				wound(st, a[next], b[next], b[k], turned, colour)
 	# The two ends closed, so that no edge of the rock shows hollow.
 	for end: int in [0, cuts.size() - 1]:
 		var cap: Array[Vector3] = cuts[end]
@@ -443,11 +441,14 @@ static func land_lit(arrays: Array) -> void:
 ## face's rock is lit, so that a facet turned from the sun is a shade darker and not black; no UV of its own (the face's rock reads the
 ## texture's corner); `colour` its shade.
 static func facet(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, toward: Vector3, colour: Color) -> void:
+	# Godot's front faces wind clockwise: the cross product of the order laid points away from the front.
+	wound(st, a, b, c, (b - a).cross(c - a).dot(toward) > 0.0, colour)
+
+static func wound(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, turned: bool, colour: Color) -> void:
 	var normal: Vector3 = (b - a).cross(c - a)
 	if normal.length() < 0.000001:
 		return
-	# Godot's front faces wind clockwise: the cross product of the order laid points away from the front.
-	if normal.dot(toward) > 0.0:
+	if turned:
 		var swap: Vector3 = b
 		b = c
 		c = swap

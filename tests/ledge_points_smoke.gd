@@ -78,6 +78,36 @@ func check_sections(name: String, course: PackedVector3Array, legs: Array, shelf
 		check(near - GroundWayBuilder.LUMP_PULL.y * 0.5 * Vector2(size.x, size.z).length() > EntityView.HEIGHT * RoomOccupants.BODY_SHARE - NEAR,
 			"%s: a block on the lip keeps off the body, %.2f from the lane" % [name, near])
 
+func check_winding(name: String, course: PackedVector3Array, legs: Array) -> void:
+	var sections: Array = GroundWayBuilder.ledge_sections(course, legs)
+	var corners: Dictionary[Vector3, Vector2i] = {}
+	var sides: int = 0
+	for i: int in range(sections.size()):
+		var section: Array = sections[i]
+		var cut: Array[Vector3] = GroundWayBuilder.ledge_cut(section[1], section[3], section[2], section[4], section[5])
+		sides = cut.size()
+		for k: int in range(sides):
+			corners[cut[k]] = Vector2i(i, k)
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	GroundWayBuilder.ledge(st, course, legs)
+	var vertices: PackedVector3Array = st.commit_to_arrays()[Mesh.ARRAY_VERTEX]
+	var lanes: Vector3 = (sections[0][3] as Vector3).cross(Vector3.UP)
+	var seen: int = 0
+	var wrong: int = 0
+	for t: int in range(0, vertices.size() - 2, 3):
+		if not (corners.has(vertices[t]) and corners.has(vertices[t + 1]) and corners.has(vertices[t + 2])):
+			continue
+		var front: Vector3 = -(vertices[t + 1] - vertices[t]).cross(vertices[t + 2] - vertices[t])
+		for p: int in range(3):
+			for q: int in range(3):
+				var from: Vector2i = corners[vertices[t + p]]
+				var to: Vector2i = corners[vertices[t + q]]
+				if from.x == to.x and (from.y + 1) % sides == to.y:
+					seen += 1
+					wrong += int(front.dot((vertices[t + q] - vertices[t + p]).cross(lanes)) <= 0.0)
+	check(seen > 24 * (sections.size() - 1) and wrong == 0, "%s: every facet faces away from its rock: %d of %d do not" % [name, wrong, seen])
+
 ## The rock over a point `out` from the face `across` the lanes: every stretch of height [from, to] a strip's slice there holds.
 static func rock_at(rings: Array, treads: Array[Vector3], across: float, out: float) -> Array[Vector2]:
 	var found: Array[Vector2] = []
@@ -168,6 +198,7 @@ func run() -> void:
 		if not course.is_empty():
 			var walked: Array = [points(case["legs"][0]), points(case["legs"][1])]
 			check_sections(str(case["name"]), course, walked, case["shelf"], case["cuts"])
+			check_winding(str(case["name"]), course, walked)
 			var met: Dictionary[String, float] = swept(course, walked)
 			for part: String in PARTS:
 				check(met[part] <= float(case["walk"][part]) + (SWEPT_NEAR if float(case["walk"][part]) > 0.0 else 0.0),

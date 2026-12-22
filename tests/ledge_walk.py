@@ -98,6 +98,38 @@ def cuts(course, legs):
     return found
 
 
+def facets(course, legs):
+    """The facets between the sections as GroundWayBuilder.ledge() winds them, clockwise seen from the front: (tread, [(ring, corner of the section)],
+    [the three points]), from the course's foot."""
+    foot, treads = np.array(course[0]), [np.array(p) for p in course[1:-1]]
+    out = np.array([foot[0] - course[-1][0], 0.0, foot[2] - course[-1][2]])
+    out, up = out / np.linalg.norm(out), np.array([0.0, 1.0, 0.0])
+    rings = [[p - foot + out * x + up * y for x, y in points] for p, (_along, _room, points) in zip(treads, cuts(course, legs))]
+    found = []
+    for i, ring in enumerate(rings[:-1]):
+        turned = (treads[i + 1] - treads[i]).dot(np.cross(out, up)) > 0.0
+        for k in range(len(ring)):
+            a, a_next, b, b_next = (i, k), (i, (k + 1) % len(ring)), (i + 1, k), (i + 1, (k + 1) % len(ring))
+            halves = ((a, a_next, b_next), (a, b_next, b)) if hashed(i * len(ring) + k, 43.0) < 0.5 else ((a, a_next, b), (a_next, b_next, b))
+            for half in halves:
+                corners = [half[0], half[2], half[1]] if turned else list(half)
+                points = [rings[n][m] for n, m in corners]
+                if np.linalg.norm(np.cross(points[1] - points[0], points[2] - points[0])) >= 0.000001:
+                    found.append((i, corners, points))
+    return out, found
+
+
+def wrong_way(out, found, sides=13):
+    """The facets whose front is not the side the section turns away from its rock: every one stands on an edge of one section."""
+    wrong = []
+    for i, corners, points in found:
+        first, last = next((p, q) for p in range(3) for q in range(3) if corners[p][0] == corners[q][0] and (corners[p][1] + 1) % sides == corners[q][1])
+        away = np.cross(points[last] - points[first], np.cross(out, (0.0, 1.0, 0.0)))
+        if -np.cross(points[1] - points[0], points[2] - points[0]).dot(away) <= 0.0:
+            wrong.append((i, corners))
+    return wrong
+
+
 class Rock:
     """The drawn rock of a ledge in its own frame: x along the lanes, y out from the face, height."""
 
