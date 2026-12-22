@@ -17,6 +17,14 @@
   "space:tharbad": {"wall": "stone", "state": "old", "storeys": 2, "why": "Main Street 11539: 'either side lined with dark and dreary stone houses'. The inns 11532 and 11561 have rooms upstairs."},
   "space:fornost-erain": {"wall": "stone", "storeys": 2, "why": "The houses its plan draws beside them are of stone, two and three storeys high."}
  },
+ "joined": {
+  "most_cells": 2,
+  "why": "Rooms under one roof only in a town and only by a row here (ADR 0501). The user, 2026-12-22: 'in a city this makes more sense then outside. Outside a house coverind 2-3 rooms will look too big'. Two cells are House kit's limit.",
+  "houses": [
+  ]
+ },
+ "kept": {
+ },
  "waits": {
   "mume:6157068": {"room": "11534", "why": "The user, 2026-12-20: 'The way you placed stable is ok, btw. There was a ticket to pull it in into the southern room - keep it as you did it'."},
   "mume:4289277": {"room": "11532", "why": "The Thirsty Ranger, one house with 11533: it waits for the walkable roofs over it and for the joining of side rooms."},
