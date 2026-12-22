@@ -1,7 +1,7 @@
 ---
 id: "FIX.1191"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ landed: "a54906f7a06e 2026-12-20"
 implementers: ["agy-ca702afd"]
 review: {"reviewer": "fresh reviewer 8a8836e8 (Antigravity subagent)", "day": "2026-12-19", "sha": "a54906f7a0", "verdict": "land", "check": ["test_aloft_trees_clear_below.py"], "source": "reviewer's own transcript, Antigravity session 8a8836e8 (verdict PASS); it judged the diff of a54906f7a0, compared line by line on 2026-12-22", "landed": "a54906f7a06e 2026-12-20", "topic": {}, "recorded_by": "de1f7735-7aa1-43a8-b8e6-bbcdf0609d17"}
 requests: ["8374f7f73ebadac0319322d008e30b8e"]
-stage: "shots"
-stage_note: "waits for the picture from its request's camera, table picture-orders-1222.md"
+visual_proof: {"landed": "a54906f7a06e 2026-12-20", "scope": "f93171a39540521e918b0e96d4442156be856ba5683f0e4d0423e7de638490be", "cameras": ["1378|665.82:21.36:600.54:186.7:18.6"], "pictures": ["<keep>/finds/after-pictures/FIX.1191/563af80e377ddc487c24116516ae0a536aea5ddfceab44a779f06cb79f026e19-2026-12-22-1378-player.png", "<keep>/finds/after-pictures/FIX.1191/63851ac65eb97f77011ebf918095c281b3b16fd32e2c05d046c452cc22689ba9-2026-12-22-1378-overview.png"], "condition": "Trees of a platform room do not hang over the room below (1378)", "head": "f8f05de054525a51b6ecc9060fa08fe56ebda73f", "reason": "yes: from the player's camera at Among Long Grass 1378 the dark block of tree crowns over the water beside the house is gone; bank, hedge, river and house stand clear (fix1191.png, release v0.3.0, independent verifier); whole-room view fix1191-whole.png: the meadow round the figure is open, no crown or branch over it"}
+closed: "2026-12-22"
 ---
 
 # FIX.1191 — A platform room's trees hang over the room below it (Among Long Grass 1378 under the tree room)
@@ -84,3 +84,9 @@ Reopened 2026-12-22: request camera in request 8374f7f73ebadac0319322d008e30b8e 
 ## Request link 2026-12-22
 
 the request's words, room and day are this ticket's own; the intake held it for this ticket (requests 8374f7f73ebadac0319322d008e30b8e)
+
+## Verification 2026-12-22: passed
+
+The pictures the verifier passed it on (kept, FIX.791):
+- <keep>/finds/after-pictures/FIX.1191/563af80e377ddc487c24116516ae0a536aea5ddfceab44a779f06cb79f026e19-2026-12-22-1378-player.png
+- <keep>/finds/after-pictures/FIX.1191/63851ac65eb97f77011ebf918095c281b3b16fd32e2c05d046c452cc22689ba9-2026-12-22-1378-overview.png

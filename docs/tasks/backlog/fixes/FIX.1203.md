@@ -1,7 +1,7 @@
 ---
 id: "FIX.1203"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P0"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ verification: {"visual": "707 A Hunting Cabin shows no window outside its walls"
 topic_plan: "self"
 fast_check: "room_windows_smoke"
 deep_check: "a picture of 707 after landing, from the request's camera"
-stage: "shots"
-stage_note: "waits for the picture from its request's camera, table picture-orders-1222.md"
+visual_proof: {"landed": "bca573bbb597 2026-12-17", "scope": "44e8fb24562818d1c1106982da3f3398fee4bd55b5e9efc72594ef6beacf8cdb", "cameras": ["707|285.37:34.6:156.85:241.5:14.3"], "pictures": ["<keep>/finds/after-pictures/FIX.1203/99dd6b031dc82d79f1d80bf6a8db9e1d6e9a3c9b443bc38c4f1251b8216e0daf-2026-12-22-707-player.png", "<keep>/finds/after-pictures/FIX.1203/563e6dd4500698f7f66cf15fd525aec4a345218d4ecdaaa416b83e324287d74a-2026-12-22-707-overview.png"], "condition": "707 A Hunting Cabin shows no window outside its walls", "head": "f8f05de054525a51b6ecc9060fa08fe56ebda73f", "reason": "yes: from the player's camera at A Hunting Cabin 707 no window frame, pane or shutter stands on the slope or over the water where they hung in the player's picture (fix1203.png, release v0.3.0, independent verifier); whole-room view fix1203-whole.png: no window anywhere round the cabin or the dock"}
+closed: "2026-12-22"
 ---
 
 # FIX.1203 — A window is a finish of the wall it sits in: RoomWindows places windows on the room's grid side, so they hang in the open beside smaller or squeezed houses
@@ -77,3 +77,9 @@ the request's words, room and day are this ticket's own; the intake held it for 
 ## Picture check
 
 Capture rooms: 707
+
+## Verification 2026-12-22: passed
+
+The pictures the verifier passed it on (kept, FIX.791):
+- <keep>/finds/after-pictures/FIX.1203/99dd6b031dc82d79f1d80bf6a8db9e1d6e9a3c9b443bc38c4f1251b8216e0daf-2026-12-22-707-player.png
+- <keep>/finds/after-pictures/FIX.1203/563e6dd4500698f7f66cf15fd525aec4a345218d4ecdaaa416b83e324287d74a-2026-12-22-707-overview.png

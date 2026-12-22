@@ -1,7 +1,7 @@
 ---
 id: "FIX.1274"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ landed: "9e300a2672d2 2026-12-19"
 implementers: ["agy-ca702afd"]
 review: {"reviewer": "fresh reviewer 3e661500 (Antigravity subagent)", "day": "2026-12-19", "sha": "9e300a2672", "verdict": "land", "check": ["test_props_bake.py", "test_props_sky_layer.py"], "source": "reviewer's own transcript, Antigravity session 3e661500 (verdict PASS); it judged the diff of 9e300a2672, compared line by line on 2026-12-22", "landed": "9e300a2672d2 2026-12-19", "topic": {}, "recorded_by": "de1f7735-7aa1-43a8-b8e6-bbcdf0609d17"}
 requests: ["c53e824b44415fe14dcfbf107497ad16"]
-stage: "shots"
-stage_note: "waits for the picture from its request's camera, table picture-orders-1222.md"
+visual_proof: {"landed": "9e300a2672d2 2026-12-19", "scope": "78be99931634006dd9fe3d453cd937e91e46ea619108453866fe1f0b8b13a224", "cameras": ["33|150.75:-4.72:5.1:16.5:20.9"], "pictures": ["<keep>/finds/after-pictures/FIX.1274/04a2e2d9db6c496ac70bf6bebb06e34955d8f19f91b2293bfd7fbd26d18bbcdf-2026-12-22-33-player.png", "<keep>/finds/after-pictures/FIX.1274/f913e4de9e76568e9b518b954e6e140f04595855e64eec72b4f9020d99d52e55-2026-12-22-33-overview.png"], "condition": "No unwanted crystal clusters appear in Felak Barazinkheled (33) or similar dwarf halls", "head": "f8f05de054525a51b6ecc9060fa08fe56ebda73f", "reason": "yes: from the player's camera at Felak Barazinkheled 33 the three white crystal clusters are gone and the whole visible floor is clear (fix1274.png, release v0.3.0, independent verifier); whole-room view fix1274-whole.png: no crystal in the room or in the hall to the west"}
+closed: "2026-12-22"
 ---
 
 # FIX.1274 — Crystal clusters still appear on floor in Felak Barazinkheled (33)
@@ -80,3 +80,9 @@ Reopened 2026-12-22: request camera in request c53e824b44415fe14dcfbf107497ad16 
 ## Request link 2026-12-22
 
 the request's words, room and day are this ticket's own; the intake held it for this ticket (requests c53e824b44415fe14dcfbf107497ad16)
+
+## Verification 2026-12-22: passed
+
+The pictures the verifier passed it on (kept, FIX.791):
+- <keep>/finds/after-pictures/FIX.1274/04a2e2d9db6c496ac70bf6bebb06e34955d8f19f91b2293bfd7fbd26d18bbcdf-2026-12-22-33-player.png
+- <keep>/finds/after-pictures/FIX.1274/f913e4de9e76568e9b518b954e6e140f04595855e64eec72b4f9020d99d52e55-2026-12-22-33-overview.png
