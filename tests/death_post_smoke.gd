@@ -107,6 +107,8 @@ func sober_sign(thing: Node3D) -> bool:
 		return false
 	for piece: Node in thing.find_children("*", "MeshInstance3D", true, false):
 		var part := piece as MeshInstance3D
+		if part.has_meta(SignKit.KIT):
+			continue
 		var look := part.material_override as StandardMaterial3D
 		if look == null or look.emission_enabled or look.shading_mode == BaseMaterial3D.SHADING_MODE_UNSHADED or part.mesh is SphereMesh:
 			return false
@@ -172,13 +174,11 @@ func check_signs(window: MapWindow) -> void:
 		check(road.basis.z.dot(-normal) > 0.99, "%s faces the room" % road.name)
 		check(sober_sign(road), "%s is sober: wood and worn paint, shaded, no glow, floating words, light or skull" % road.name)
 		var high: float = bounds_of(road).end.y
-		check(high > SignKit.WARNING_CENTRE + SignKit.DIAMOND * 0.4 and high < SignKit.WARNING_CENTRE + SignKit.DIAMOND * 0.6,
-			"%s's diamond tops it at about %.2f: %.2f" % [road.name, SignKit.WARNING_CENTRE + SignKit.DIAMOND * 0.5, high])
-		# One silhouette for every warning: the diamond, banded, as wide as it is tall.
+		check(high > SignKit.WARNING_CENTRE + 0.2 and high < SignKit.WARNING_CENTRE + 0.5, "%s's board tops it at about breast height: %.2f" % [road.name, high])
 		var band := road.find_child("Band", true, false) as MeshInstance3D
-		var board: AABB = band.mesh.get_aabb() if band != null else AABB()
-		check(band != null and band.mesh is ArrayMesh and absf(board.size.x - board.size.y) < 0.05 and road.find_child("Board", true, false) != null,
-			"%s is the warnings' diamond: %s" % [road.name, board.size])
+		var board := road.find_child("Board", true, false) as MeshInstance3D
+		check(band != null and board != null and str(board.get_meta(SignKit.KIT, "")) == SignKit.WARNING_MODEL,
+			"%s is painted on the installed medieval board" % road.name)
 	check((fall.find_child("Band", true, false) as MeshInstance3D).material_override.albedo_color.is_equal_approx(SignKit.MADDER)
 		and (climb.find_child("Band", true, false) as MeshInstance3D).material_override.albedo_color.is_equal_approx(SignKit.OCHRE),
 		"Harm is banded in madder, advice in ochre")
@@ -278,7 +278,7 @@ func run() -> void:
 		check(stake != null and (stake.material_override as StandardMaterial3D).albedo_color.is_equal_approx(SignKit.DEATH_POST)
 			and band != null and (band.material_override as StandardMaterial3D).albedo_color.is_equal_approx(SignKit.MADDER),
 			"on the darker post, banded in madder")
-		var painted: Node3D = post.find_child("Board", true, false) as Node3D
+		var painted: Node3D = post.find_child("Symbol", true, false) as Node3D
 		check(painted != null and sober_sign(painted) and post.find_children("*", "Label3D", true, false).is_empty()
 			and post.find_children("*", "Light3D", true, false).is_empty() and post.find_children("*", "RoomObjectView", true, false).size() == 1
 			and str(post.find_children("*", "RoomObjectView", true, false)[0].get_meta("warning", "")) == SignKit.DEATH,

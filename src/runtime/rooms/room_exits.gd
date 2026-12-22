@@ -200,7 +200,8 @@ static func has_signs(catalogue: MapCatalogue, id: String, direction: String) ->
 	return not sign_kinds(catalogue, id, direction).is_empty()
 
 const POST_HEIGHT: float = 1.4
-const POST_ASIDE: float = 1.0
+const SIGN_CLEAR: float = 0.63
+const POST_ASIDE: float = SIGN_CLEAR + SignKit.BOARD_WIDTH * 0.5
 const POST_INSET: float = 0.6
 const POST_FROM_MOUTH: float = 1.3
 const POST_NAME: String = "DeathPost"
@@ -256,8 +257,9 @@ const SIGN_SUNDEATH: String = SignKit.SUNDEATH
 const SIGN_NO_PORTAL: String = SignKit.NO_PORTAL
 const SIGN_PREFIX: String = "Sign_"
 const SIGN_INSET: float = 1.0
-const SIGN_ASIDE: float = 1.0
-const SIGN_SPACING: float = 0.8
+const SIGN_ASIDE: float = SIGN_CLEAR + SignKit.BOARD_WIDTH * 0.5
+const SIGN_GAP: float = 0.1
+const SIGN_SPACING: float = SignKit.BOARD_WIDTH + SIGN_GAP
 
 static func stand_signs(view: MapRoomView, marks: Node3D, direction: String, point: Vector3, signs: PackedStringArray) -> void:
 	var side: int = Grid.SIDES.find(direction)
