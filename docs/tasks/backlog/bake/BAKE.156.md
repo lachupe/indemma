@@ -62,3 +62,7 @@ Implemented: nothing
 Validation: open
 Next action: a worker on the order, after BAKE.154 has its review
 Blockers / unverified: the seconds of the preparation in the windows' processes are not measured
+
+## Note 2026-12-22
+
+Carries cut F of BAKE.103 as its first commit (7ff76dbb0e: nobody parses the map only for room ids and keys, the ingest's room pieces hold both), by the Bake session's decision of 2026-12-22: both make step 5 cold, so it is solved cold once. The branch perf/bake-156-window-problem-1222 stands on BAKE.103's tip and lands after it.
