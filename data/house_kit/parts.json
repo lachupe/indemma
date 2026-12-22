@@ -25,7 +25,8 @@
    "files": ["beam-a", "beam-b", "beam-c"], "made": [2.0, 0.18, 0.1], "hold": [0.15, 0.04, 0.02], "along": true,
    "roles": ["detail", "exterior", "frame", "solid"], "size": [[0.32, 0.1, 0.02], [17.0, 0.35, 0.35]],
    "deep": {"top_rail": 0.08, "mid_rail": 0.08, "stud": 0.07, "brace": 0.05, "sill_beam": 0.38,
-            "gable_beam": 0.08, "gable_post": 0.07, "bargeboard": 0.09, "joist_head": 0.12}
+            "gable_beam": 0.08, "gable_post": 0.07, "bargeboard": 0.09, "joist_head": 0.12},
+   "hides": {"back": ["top_rail", "mid_rail", "stud", "brace", "gable_beam", "gable_post", "joist_head"], "ends": ["stud", "gable_post"]}
   },
   "post": {
    "files": ["post"], "made": [0.5, 4.15, 0.5], "hold": [0.05, 0.2, 0.05], "roles": ["solid"],
@@ -33,11 +34,11 @@
   },
   "shutter_left": {
    "files": ["shutter-left"], "made": [0.76, 1.8, 0.05], "hold": [0.05, 0.3, 0.02], "size": [[0.25, 1.0, 0.0], [1.0, 2.7, 0.2]],
-   "tail": "shutter-l", "takes": ["shutter"]
+   "tail": "shutter-l", "takes": ["shutter"], "hides": {"back": ["shutter"]}
   },
   "shutter_right": {
    "files": ["shutter-right"], "made": [0.76, 1.8, 0.05], "hold": [0.05, 0.3, 0.02], "size": [[0.25, 1.0, 0.0], [1.0, 2.7, 0.2]],
-   "tail": "shutter-r", "takes": ["shutter"]
+   "tail": "shutter-r", "takes": ["shutter"], "hides": {"back": ["shutter"]}
   },
   "door_leaf": {
    "files": ["door-leaf-left", "door-leaf-right"], "made": [1.2, 2.6, 0.1], "hold": [0.05, 0.3, 0.04], "size": [[0.7, 1.7, 0.08], [1.8, 4.0, 0.2]],

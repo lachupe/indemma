@@ -155,8 +155,14 @@ RIDGE_SIZE, LEAF, COURSE, RISER, TREAD, PLINTH, HEADER = (SHARED.ridge, SHARED.l
                                                          SHARED.plinth, SHARED.header)
 LEAN_MIN_PITCH = SHARED.lean_min_pitch
 ROOF_STAND_IN = SHARED.roof
-RIDGE_CAPS = {"thatch": (q("0.75"), q("0.16"))}
 RIDGE_CAP = (q("0.3"), q("0.06"))
+STRAW_BLOCK = 2.4
+STRAW_REACH = 0.62
+STRAW_SCALLOP = ((0.0, 0.0), (0.2, 0.22), (0.5, 0.3), (0.8, 0.22), (1.0, 0.0))
+STRAW_LIFT = 0.12
+SPAR = 0.045
+SPAR_LINES = (0.24, 0.52)
+STRAW_LIP = ((-0.01, 0.06), (-0.02, -0.05), (-0.09, -0.12), (-0.2, -0.1), (-0.5, 0.45))
 
 
 @dataclass(frozen=True)
@@ -313,7 +319,7 @@ MATERIALS: dict[str, str] = {
     "stair_tread": "oak", "base_course": "stone", "quoin": "stone", "ladder_rung": "timber", "ladder_rail": "timber", "sill_beam": "timber", "storey_course": "plaster", "joist_end": "timber", "joist_head": "timber", "jetty_bracket": "timber", "soffit": "plank", "hatch": "plank",
     "stud": "timber", "top_rail": "timber", "mid_rail": "timber", "brace": "timber", "shutter": "shutter", "mullion": "timber", "window_board": "plank", "window_pane": "glass",
     "dormer_wall": "plaster", "dormer_roof": "shingle", "dormer_window": "glass", "gable_beam": "timber", "gable_post": "timber", "bargeboard": "timber",
-    "window_sill": "stone", "window_hood": "timber", "portcullis": "iron", "chimney_pot": "red_brick", "thatch_eave": "thatch_comb", "thatch_ridge": "thatch_comb",
+    "window_sill": "stone", "window_hood": "timber", "portcullis": "iron", "chimney_pot": "red_brick", "thatch_eave": "thatch_comb", "thatch_ridge": "thatch_comb", "ridge_spar": "timber",
     "wall": "plaster", "wall_half": "plaster", "plain_end": "plaster", "secret_panel": "plaster", "secret_leaf": "plaster",
     "backing": "rubble", "window": "timber", "door": "timber", "gate": "timber", "post_outside": "timber", "post_inside": "timber",
     "post_tee": "timber", "post_cross": "timber",

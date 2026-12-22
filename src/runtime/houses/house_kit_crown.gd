@@ -13,6 +13,7 @@ const RELIEF_SHADER: Shader = preload("res://src/runtime/houses/shaders/house_re
 const WINDOW_SHADER: Shader = preload("res://src/runtime/world/shaders/window_glow.gdshader")
 const ALBEDO_PATH: String = "res://assets/house_materials/house_albedo_height.webp"
 const NORMAL_PATH: String = "res://assets/house_materials/house_normal_rough.webp"
+const GOLDEN: float = 0.6180339887498949
 
 
 static func _as_float(v: Variant, fallback: float = 0.0) -> float:
@@ -484,7 +485,7 @@ static func owned_in(room_ids: PackedStringArray) -> PackedStringArray:
 
 static func shade_of(house: String) -> float:
 	var spread := TypedRead.num(TypedRead.dict(_spec_doc(), "variation"), "house")
-	return spread * (float(house.hash() % 1000) / 499.5 - 1.0)
+	return spread * (2.0 * fposmod(house.hash() * GOLDEN, 1.0) - 1.0)
 
 
 static func _crown_material(kind: String, colour: String) -> Material:
@@ -591,12 +592,12 @@ class Sheet:
 				var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 				var facing: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
 				var courses: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV2]
-				var shades: PackedColorArray = arrays[Mesh.ARRAY_COLOR]
+				var painted: PackedColorArray = arrays[Mesh.ARRAY_COLOR]
 				vertices.append_array(points)
 				normals.append_array(facing)
 				marks.append_array(courses)
 				coords.resize(vertices.size())
-				tones.append_array(shades)
+				tones.append_array(painted)
 		return PackedInt32Array(range(from, vertices.size()))
 
 	static func drawable(index: PackedInt32Array) -> PackedInt32Array:
@@ -919,7 +920,7 @@ static func draw_plans(roof: MapRoof, anchor_id: String, targets: Array[Dictiona
 		roof.pieces.append(node)
 		roof.labels.append("HouseKitCrown")
 	for at: Vector3 in pour.lanterns:
-		PropLights.attach_porch(holder, at)
+		roof.glows.append(PropLights.attach_porch(holder, at))
 	if not panes.poses.is_empty():
 		roof.window_panes = panes.node()
 		holder.add_child(roof.window_panes)

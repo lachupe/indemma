@@ -2773,7 +2773,7 @@
   },
   {
    "id": "way.side_drawn",
-   "sees": "what fills a side way's window in the game: its cover while a secret is unknown, its leaf while shut, nothing while open; nothing at all on a face the row marks `falls` (WayObject.draws_face(), FIX.1095)",
+   "sees": "what fills a side way's window in the game: its cover while a secret is unknown, its leaf while shut, nothing while open; nothing at all on a face the row marks `falls` (WayObject.draws_face(), FIX.1095); where a model draws the way (WayObject.model_face()), the model owns the face it stands on and WayObject every other face of a way with a door, shown while the model is taken off (InsideOnly, FIX.1327)",
    "stage": "6 game",
    "owner": "src/runtime/rooms/way_object.gd:filling",
    "record": "",
@@ -5710,7 +5710,6 @@
    "record": "data/overlays/house_census.json#rooms.house_in_place (written through tools/house_waves.py write_census())",
    "readers": [
     "bake/room_rules/side_records/door_models.py:building_model",
-    "bake/layout_py/map_buildings.py:chosen",
     "tools/found_gd/rooms/map_buildings.gd:chosen",
     "tools/found_gd/rooms/settlements.gd",
     "src/shared/map/map_overlay.gd:house_models",
@@ -8132,7 +8131,7 @@
   },
   {
    "id": "model.face_leaf",
-   "sees": "whether a building or entrance model carries a way's door itself on the face the way meets (its own leaf the door state moves, HouseDoor, in the doorway it was cut from), so the model draws that door and WayObject none; elsewhere WayObject's leaf (FIX.934; the user: \"refactor, not per-case fixes\"; the owner rule: \"there might be a miniature or instance logo behind. In this case the miniatore or instance should always take ownership though\")",
+   "sees": "whether a building or entrance model carries a way's door itself on the face the way meets (its own leaf the door state moves, HouseDoor, in the doorway it was cut from), so the model draws that door on the face it stands on and WayObject the other face (WayObject.model_face(), FIX.1327); elsewhere WayObject's leaf (FIX.934; the user: \"refactor, not per-case fixes\"; the owner rule: \"there might be a miniature or instance logo behind. In this case the miniatore or instance should always take ownership though\")",
    "stage": "5 planes stage (the side stage)",
    "owner": "tools/model_doors.py:measure",
    "record": "data/model_doors.json (each model's leaf_ nodes per face and the doorway they stand in, measured on its mesh by tools/model_doors.py); bake/room_rules/model_doors.py:Faces answers per way face (the model file, the face of it the way meets, its own leaf), side_pieces.face_walls() hands it to bake/ways/way_records.py:set_walls, which writes the face's `model` {file, face} and, where the model's own leaf is the way's door, the row's drawer \"model:<space>\" (MODEL_LEAF_BY) into data/world/ways.json.gz#sides; the house model's file and turn are the house record's (fact house.front, edges.json.gz#houses)",
@@ -8623,7 +8622,7 @@
   },
   {
    "id": "way.window_at",
-   "sees": "where on a room's side a way's window stands: the middle of the stretch of the side its exit leads across (a long side has a stretch a cell), else of the first stretch nobody else stands on, else of the middle stretch",
+   "sees": "where on a room's side a way's window stands: where a hand stood the front of a portal that does not shut (`hand_front.along`, way_sides.py:hand_placed()), else the middle of the stretch its two rooms share, whatever the way's kind and whether it shuts (centre_windows(), MAPEDIT.1490); where they share none (another frame or storey, or apart), the middle of the cell of the side its exit leads across, else of the first stretch nobody else stands on, else of the middle stretch",
    "stage": "4 edges",
    "owner": "bake/edges/way_sides.py:face_of",
    "record": "data/world/edges.json.gz#sides (rows[].faces.a|b.window.at, WaySides.face_of(); carried into data/world/ways.json.gz#sides); a way that touches a cave shell room crosses its side at ONE place, read from these faces by bake/cave_shell/rooms.py:set_crossings (the built room's face where one of the two rooms is built, else, where the two faces of a row stand apart because each was set at a cell of its own room, the face nearer the middle of the side the rooms share; held off the ends of that side), and bake/ways/way_records.py:set_shell_crossings moves the other face's window along its side onto it after the shell step (a reconciliation of two faces of one way, not a second place: gone once face_of() sets both faces of a row at one plan point)",
@@ -10271,8 +10270,8 @@
    "id": "house.inside",
    "sees": "what stands round the body inside a building whose model stands: the model kept (a ruin with its chosen model, roofless; a model that is its rooms' inside, ADR 0093), with no room ceiling, no kit walls seen from inside and no room sides under it; or the model taken off, with the rooms' kit walls seen from inside and their ceilings (FIX.951: the user's ruins stood under a plank ceiling inside, 1020 and 2227); the edge bake reads the same answer from the layout (each room's keeps_inside, bake/layout_rooms/layout_emit.py): `models_inside` lists the rooms whose model stays, and every face of a room whose model the client takes off is a built kit face (bake/edges/kit_face.py stated()), so the side stage lays inside walls exactly where the client takes the model off (FIX.951 slice B)",
    "stage": "bake (layout: the buildings' roof facts)",
-   "owner": "tools/found_gd/rooms/map_buildings.gd:keeps_inside",
-   "record": "data/world/layout.var buildings.clusters[key].roof.keeps_inside (MapBuildings.roof_facts); data/world layout rooms[id].keeps_inside (bake/layout_rooms/layout_emit.py), read by the edge step",
+   "owner": "bake/layout_py/map_buildings.py:keeps_inside",
+   "record": "data/world/layout.var buildings.clusters[key].roof.keeps_inside (roof_facts()); data/world layout rooms[id].keeps_inside (bake/layout_rooms/layout_emit.py), read by the edge step",
    "readers": [
     "src/runtime/map/building_index.gd",
     "src/runtime/rooms/map_roof.gd",
@@ -10302,6 +10301,38 @@
    "drawn_check": "tests/smial_roofs_smoke.gd (a lid that keeps its inside stays up with the body inside; one that does not is put away) and tests/buildings_smoke.gd (a ruin with a chosen model and a house_inside model keep their inside, a closed house does not)",
    "ticket": "FIX.951",
    "state": "settled"
+  },
+  {
+   "id": "house.unwalled",
+   "sees": "a building on the land whose asked model is refused and which has no kit house: nothing stands there, so its rooms are lit as open, have no first-person ceiling and carry no lid; in a frame its kit walls stand and it is roofed as any other. The room's own sky (look_sky) is unchanged",
+   "stage": "bake (layout: the buildings' roof facts); the game adds only whether a kit house owns the room",
+   "owner": "bake/layout_py/map_buildings.py:unwalled",
+   "record": "data/world/layout.var buildings.clusters[key].roof.unwalled (records()), asked in the game through BuildingIndex.unwalled() and BuildingIndex.sky_over() alone",
+   "readers": [
+    "src/runtime/map/building_index.gd",
+    "src/runtime/render/map_lighting.gd",
+    "src/runtime/rooms/map_room_view.gd",
+    "src/runtime/world/window_roofs.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\"unwalled\"",
+     "paths": [
+      "src/runtime/**/*.gd"
+     ],
+     "allow": [
+      "src/runtime/map/building_index.gd"
+     ]
+    }
+   ],
+   "guards": [
+    "tests/test_edges_houses.py",
+    "tests/lighting_smoke.gd"
+   ],
+   "drawn_check": "tests/lighting_smoke.gd (one room, refused or not: its light, its ceiling and its lid's answer agree, and a kit house walls it)",
+   "ticket": "FIX.1396",
+   "state": "open"
   },
   {
    "id": "house.model_over",

@@ -397,7 +397,9 @@ class RoofBuilder:
             ua = float(r.u0) + (hr - r.top - self.knee(r, 0, hr)) / tan if ("end", 0) in planes else lo
             ub = float(r.u1) - (hr - r.top - self.knee(r, 1, hr)) / tan if ("end", 1) in planes else hi
             if ub - ua > 1e-6:
-                if self.fixture.old and ub - ua >= 6.0:
+                if self.cover.key == "thatch":
+                    self.straw_ridge(r, ua, ub, vr, hr, tan, storey)
+                elif self.fixture.old and ub - ua >= 6.0:
                     mid = (ua + ub) / 2
                     sag = 0.15
                     half = (ub - ua) / 2 - 0.05
@@ -415,10 +417,10 @@ class RoofBuilder:
                                (seg, float(P.RIDGE_SIZE), float(P.RIDGE_SIZE)),
                                yaw=self.frame.turn, roll=tilt, storey=storey, group="lid")
                 else:
-                    wide, lift = (float(v) for v in P.RIDGE_CAPS.get(self.cover.key, P.RIDGE_CAP))
+                    wide, lift = (float(v) for v in P.RIDGE_CAP)
                     crest = hr + self.thick * math.sqrt(1 + tan * tan)
                     caps = [self.plane(crest + lift + s * vr * tan, 0.0, -s * tan) for s in (-1, 1)]
-                    self.b.add_hull(f"roof/{r.key}/ridge", "thatch_ridge" if self.cover.key == "thatch" else "ridge", "cutaway", "roof",
+                    self.b.add_hull(f"roof/{r.key}/ridge", "ridge", "cutaway", "roof",
                                     {"rule": "ridge caps the peak", "range": r.key},
                                     H.column(self.poly(ua + 0.04, ub - 0.04, vr - wide, vr + wide), (crest - wide * tan - 0.05, 0.0, 0.0), caps),
                                     storey=storey, group="lid")
@@ -470,16 +472,15 @@ class RoofBuilder:
             for side in (-1, 1):
                 if eaves[side] <= 0.1:
                     continue
-                edge = float(r.v1 if side > 0 else r.v0) + side * (eaves[side] - 0.24)
-                ey = hr - abs(edge - vr) * tan + 0.06
+                edge = float(r.v1 if side > 0 else r.v0) + side * eaves[side]
+                low = hr - abs(edge - vr) * tan
                 for a, c, kind in self.pieces(r, side):
                     aa, cc = a + 0.02, c - 0.02
                     if kind == "eave" and cc - aa > 0.6:
-                        cx, cz = self.frame.xz((aa + cc) / 2, edge)
-                        self.b.add(f"roof/{r.key}/thatch-eave-{'s' if side > 0 else 'n'}-{aa:g}", "thatch_eave", "box",
-                                   "detail", "roof", {"rule": "rolled thatch eave", "range": r.key},
-                                   (cx, ey, cz), (cc - aa, 0.5, 0.46), yaw=self.frame.turn,
-                                   storey=storey, group="lid")
+                        near, far = ([self.point(u, edge + side * out, low + up) for out, up in P.STRAW_LIP] for u in (aa, cc))
+                        self.b.add_hull(f"roof/{r.key}/thatch-eave-{'s' if side > 0 else 'n'}-{aa:g}", "thatch_eave",
+                                        "detail", "roof", {"rule": "the thatch ends in a thick cut lip", "range": r.key},
+                                        H.bridge(near, far, open_sides=(3, 4)), storey=storey, group="lid")
         if r.free:
             self.high_wall(r, hr, tan, storey)
         if self.form == "flat":
@@ -488,6 +489,42 @@ class RoofBuilder:
             self.place(f"roof/{r.key}/flashing-high", "flashing", "box", {"rule": "flashing along the taller wall",
                        "range": r.key}, (lo + hi) / 2, hr + self.thick + 0.1, vr - r.high * 0.1, (hi - lo, 0.2, 0.2),
                        storey=storey)
+
+    def point(self, u: float, v: float, y: float) -> tuple[float, float, float]:
+        x, z = self.frame.xz(u, v)
+        return x, y, z
+
+    def straw_ridge(self, r: Range, ua: float, ub: float, vr: float, hr: float, tan: float, storey: int) -> None:
+        crest = hr + (self.thick + P.STRAW_LIFT) * math.sqrt(1 + tan * tan)
+        lo, hi = ua + 0.04, ub - 0.04
+        count = max(1, round((hi - lo) / P.STRAW_BLOCK))
+        wide = (hi - lo) / count
+        lean = math.sqrt(1 + tan * tan)
+
+        def at(side: int, u: float, down: float, out: float = 0.0) -> tuple[float, float, float]:
+            return self.point(u, vr + side * (down + out * tan / lean), crest - down * tan + out / lean)
+
+        def rod(key: str, side: int, a: tuple, c: tuple) -> None:
+            long = math.hypot(c[0] - a[0], (c[1] - a[1]) * lean)
+            du, dv = (c[1] - a[1]) * lean / long * P.SPAR / 2, (c[0] - a[0]) / long / lean * P.SPAR / 2
+            ends = [[at(side, u - du, d + dv, -0.01), at(side, u, d, P.SPAR * 0.7), at(side, u + du, d - dv, -0.01)] for u, d in (a, c)]
+            self.b.add_hull(key, "ridge_spar", "detail", "roof", {"rule": "hazel spars hold the ridge down", "range": r.key},
+                            H.bridge(*ends, open_sides=(2,), lid=False, base=False), storey=storey, group="lid")
+
+        for side in (-1, 1):
+            name = f"roof/{r.key}/ridge-{'s' if side > 0 else 'n'}"
+            for i in range(count):
+                u = lo + i * wide
+                edge = [(u, 0.0)] + [(u + share * wide, P.STRAW_REACH + drop) for share, drop in P.STRAW_SCALLOP] + [(u + wide, 0.0)]
+                top, foot = ([at(side, *p, out) for p in edge] for out in (0.0, -P.STRAW_LIFT - 0.03))
+                foot[0], foot[-1] = (self.point(v, vr, crest - (P.STRAW_LIFT + 0.03) * lean) for v in (u, u + wide))
+                shut = {len(edge) - 1} | ({0} if i else set()) | ({len(edge) - 2} if i < count - 1 else set())
+                self.b.add_hull(f"{name}-{i}", "thatch_ridge", "cutaway", "roof", {"rule": "cut straw blocks cap the peak", "range": r.key},
+                                H.bridge(top, foot, open_sides=tuple(shut), base=False), storey=storey, group="lid")
+                low, high = P.SPAR_LINES if i % 2 else P.SPAR_LINES[::-1]
+                rod(f"{name}-spar-{i}", side, (u, low), (u + wide, high))
+            for k, down in enumerate(P.SPAR_LINES):
+                rod(f"{name}-rod-{k}", side, (lo, down), (hi, down))
 
     def spans(self, r: Range, side: int, keep) -> list[tuple[Fraction, Fraction]]:
         v = r.v0 - EPS if side < 0 else r.v1 + EPS

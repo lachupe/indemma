@@ -14,6 +14,7 @@ import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
+from bake.room_rules import model_doors  # noqa: E402
 from bake.ways import way_records  # noqa: E402
 
 WORLD = os.path.join(ROOT, "data", "world")
@@ -126,6 +127,19 @@ class Carried(unittest.TestCase):
             if plain(decided) != plain(staged) and not gem_drawn(decided, staged) and not yard_gated(decided, staged):
                 drifted.append(key)
         self.assertEqual(drifted, [], "rows changed between the edge step and the ways file: %s" % drifted[:5])
+
+    def test_a_model_draws_a_door_inside_one_frame_only_where_its_face_has_a_leaf(self):
+        carried = section("ways.json.gz")
+        if carried is None:
+            self.skipTest("no baked ways")
+        bare = []
+        for key, row in way_records.sides({"sides": carried}).items():
+            faces, drawer = list(row["faces"].values()), str(row["drawer"])
+            if "closed" not in row["states"] or not drawer.startswith("model:space:") or len(faces) != 2 or faces[0]["frame"] != faces[1]["frame"]:
+                continue
+            if not any(model_doors.own_leaf(face["model"]["file"], face["model"]["face"]) for face in faces if face.get("model")):
+                bare.append(key)
+        self.assertEqual(bare, [])
 
     def test_take_in_writes_only_a_ring_gates_drawer(self):
         # the Coordinator, 2026-12-03: socket_bed.gates_of() owns "a ring gate stands on this way"; take_in() writes only that answer
