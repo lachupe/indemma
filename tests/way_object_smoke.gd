@@ -374,7 +374,7 @@ func check_kit_fronts() -> void:
 	var window := Vector2(2.7, 3.4)
 	var open: Dictionary = WayFixture.row_between("41", 1, "42", {"kind": "none"}, true, window.x, window.y, 0.6)
 	var curtained: Dictionary = WayFixture.row_between("43", 1, "44", {"kind": "curtain", "material": "cloth", "hinge": "b"}, true, window.x, window.y, 0.6)
-	var leaf_face: float = -(0.6 + WayObject.thickness_of(curtained, "b")) * 0.5
+	var leaf_face: float = -WayObject.leaf_end(curtained, "b")
 	var said: PackedStringArray = []
 	for pair: Array in [["worked", "elven"], ["worked", "dwarven"], ["worked", "mannish"], ["worked", "orcish"], ["worked", "orcish_hewn"], ["natural", ""]]:
 		var name: String = "%s %s" % pair

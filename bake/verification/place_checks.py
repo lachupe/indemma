@@ -237,14 +237,17 @@ def plot_faults(plots, frames, sides, houses):
         if rows is None:
             out.append((rooms[0], "its rooms lie in no one frame"))
             continue
-        for room in rooms:
-            row = rows[room]
-            if max(abs(row[axis + 2] - plot.size[axis]) for axis in (0, 1)) * CELL_UNITS > SIZE_OFF or abs(row[6] - 1.0) > LEVEL_OFF:
-                out.append((room, "its rectangle is %.2f by %.2f at scale %.2f, its house %.2f by %.2f" % (row[2], row[3], row[6], *plot.size)))
+        if len(rooms) != len(plot.cells):
+            out.append((rooms[0], "its house has %d rooms, its design %d" % (len(rooms), len(plot.cells))))
+            continue
+        for room, cell in zip(rooms, plot.cells, strict=True):
+            row, planned = rows[room], tuple(count * size for count, size in zip(plot.span(cell), plot.size, strict=True))
+            if max(abs(row[axis + 2] - planned[axis]) for axis in (0, 1)) * CELL_UNITS > SIZE_OFF or abs(row[6] - 1.0) > LEVEL_OFF:
+                out.append((room, "its rectangle is %.2f by %.2f at scale %.2f, its house's %.2f by %.2f" % (row[2], row[3], row[6], *planned)))
             if abs(row[5] - rows[rooms[0]][5]) > LEVEL_OFF:
                 out.append((room, "its floor is %.2f, its house's %.2f" % (row[5], rows[rooms[0]][5])))
         try:
-            cells = plot_table.cells_in(rows, rooms)
+            cells = plot_table.cells_in(rows, rooms, plot.size)
         except plot_table.NoPlot as why:
             out.append((rooms[0], str(why)))
             continue

@@ -622,6 +622,19 @@ class InsideOnly(unittest.TestCase):
         self.assertEqual(head["inside_only"].get("b:north|"), ["b"])
         self.assertEqual(head["model_unreached"], ["b:north|"])
 
+    def test_the_header_names_the_ways_that_own_a_line_and_the_held_sides_that_offered_no_wall(self):
+        import json
+        import struct
+        ground = tk.ground_of(lambda X, Y: np.full(X.shape, 10.0))
+        world, edges = twin_map("INDOORS", True)
+        composed = sc.compose(world, edges)
+        result = sp.run(world, edges, {"sides": composed["sides"], "runs": composed["runs"]}, ground)
+        drawn = next(key for key, ps in result["pieces"].items() if ps)
+        data = sp.encode(dict(result, line_owners=[drawn, "gone:north|"], offered=["x:north|"], held={"x:north|": "stretch", "y:north|": "stretch", "z:north|": "gem"}))
+        raw = __import__("compression.zstd").zstd.decompress(data[1:]) if data[:1] == b"Z" else __import__("zlib").decompress(data[1:])
+        head = json.loads(raw[8:8 + struct.unpack("<I", raw[4:8])[0]])
+        self.assertEqual((head["line_owners"], head["unoffered"]), ([drawn], ["y:north|"]))
+
     def test_inside_only_lists_only_sides_with_pieces(self):
         from bake.side_pieces import side_frames as sf
         parts = [("", 0, {"inside": {"k:north|": ["k"], "gone:north|": ["gone"]}})]

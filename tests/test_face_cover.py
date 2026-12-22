@@ -68,6 +68,102 @@ class TheCoverIsTheFacesOwnWall(unittest.TestCase):
         self.assertIsNone(side_pieces.cover_of(face(covered=False), "a", "kit", "worked", KIT_REC, set()))
 
 
+KEY = "1:north|2:south"
+AWAY = {"north": "south", "south": "north", "east": "west", "west": "east"}
+
+
+class TheCoverStandsAsHighAsTheCourseBeside(unittest.TestCase):
+    """FIX.1517: a hedge's or a rock face's cover was laid as wide as the window, so about 1 high in a course of 2 to 6: a notch, and the leaf over it."""
+
+    def side(self, direction):
+        out = side_pieces.pw.SIDES[direction]
+        mid, along = (out[0] * 8.0, out[1] * 8.0), (abs(out[1]), abs(out[0]))
+        ends = [(mid[0] + s * along[0], mid[1] + s * along[1]) for s in (-8.0, 8.0)]
+        return side_pieces.Geo(KEY, ends[0], ends[1], out, -1.6, 1.6, side_pieces.sc.run_course(KEY, 1, 3.2))
+
+    def piece(self, g, u, wide, kind="hedgerow", role="enclosure", tall=None, mesh=None):
+        p = side_pieces.make(g, side_pieces.random.Random(1), kind, role, u, wide, 0.0)
+        p.h, p.mesh = tall or p.h, mesh or p.mesh
+        return p
+
+    def cover(self, pieces, direction="north", kind="hedgerow", face_of="a"):
+        g = self.side(direction)
+        ps = [self.piece(g, *row[:2], **(row[2] if len(row) > 2 else {})) for row in pieces]
+        window = {"at": [0.0, 0.0], "width": 1.2, "height": 2.2, "depth": 1.2}
+        far = "b" if face_of == "a" else "a"
+        looks = {face_of: direction, far: AWAY[direction]}
+        row = {"key": KEY, "drawer": "way_object", "kind": "door", "leaf": {"kind": "thicket", "hinge": "a", "size": [1.2, 2.2]},
+               "faces": {f: {"room": "1" if f == "a" else "2", "dir": looks[f], "frame": "world", "covered": f == face_of, "secret": f == face_of, "window": dict(window)}
+                         for f in "ab"}}
+        middle = g.xy(8.0, 0.0)
+        rec = {"enclosure": {"kind": kind, "family": "natural"}, "family": "natural",
+               "entrance": {"at": [middle[0] + side_pieces.PLAN_SHIFT, middle[1] + side_pieces.PLAN_SHIFT], "width": 1.2}}
+        answers, _, _ = side_pieces.face_walls({"pieces": {KEY: ps}, "geos": {KEY: g}, "sides": {KEY: rec}}, [], {KEY: row}, {})
+        got = answers[KEY]["faces"][face_of]
+        self.assertEqual(got["wall"], "course:" + kind)
+        return got["cover"]["stones"], ps, g
+
+    def top(self, stones):
+        return max(s[3] + s[6] for s in stones)
+
+    def seen(self, p):
+        return p.h * (1.0 - p.blo)
+
+    def test_a_cover_is_as_high_as_the_lower_of_the_two_beside_it(self):
+        for kind in ("hedgerow", "forest_edge", "cliff_face", "shore", "bank"):
+            for wide in ((4.4, 5.6), (5.6, 4.4), (5.0, 5.0)):
+                with self.subTest(kind=kind, wide=wide):
+                    stones, ps, _ = self.cover([(4.0, wide[0], {"kind": kind}), (12.0, wide[1], {"kind": kind})], kind=kind)
+                    low = min(ps, key=self.seen)
+                    self.assertAlmostEqual(self.top(stones), self.seen(low), places=2)
+                    self.assertLessEqual(self.top(stones), min(self.seen(p) for p in ps) + 0.01, "it stands out from neither neighbour")
+
+    def test_the_height_comes_from_a_piece_of_the_courses_own_size(self):
+        stones, ps, _ = self.cover([(4.0, 4.4), (12.0, 5.6)])
+        tall = max(stones, key=lambda s: s[3] + s[6])
+        self.assertEqual((tall[0], tall[5], tall[6]), (ps[0].mesh, round(2.0 * ps[0].wr, 3), round(ps[0].h, 3)))
+        self.assertAlmostEqual(tall[3], -ps[0].blo * ps[0].h, places=2, msg="as deep in the ground as the piece beside it")
+
+    def test_a_tree_behind_the_hedge_is_not_the_hedges_height(self):
+        plain, _, _ = self.cover([(4.0, 4.4), (12.0, 4.4)], kind="forest_edge")
+        wooded, _, _ = self.cover([(4.0, 4.4), (12.0, 4.4)] + [(u, 0.8, {"tall": 6.5, "mesh": "tree", "role": "small"}) for u in (6.6, 9.4)], kind="forest_edge")
+        self.assertEqual(wooded, plain)
+
+    def test_a_rock_grown_tall_on_a_slope_is_not_copied_stretched(self):
+        rock = {"kind": "cliff_face", "tall": 4.7}
+        stones, ps, _ = self.cover([(6.0, 1.9, rock), (10.0, 1.9, rock)], kind="cliff_face")
+        self.assertTrue(all(s[6] <= side_pieces.piece_height("cliff_face", s[5]) + 0.01 for s in stones), stones)
+        self.assertLess(self.top(stones), self.seen(ps[0]))
+
+    def test_beside_a_missing_neighbour_the_cover_leans_on_the_one_that_stands(self):
+        for direction in AWAY:
+            for face_of in "ab":
+                for u in (4.0, 12.0):
+                    with self.subTest(direction=direction, face=face_of, u=u):
+                        stones, ps, g = self.cover([(u, 4.4)], direction, face_of=face_of)
+                        tall = max(stones, key=lambda s: s[3] + s[6])
+                        self.assertAlmostEqual(self.top(stones), self.seen(ps[0]), places=2)
+                        out = side_pieces.pw.SIDES[direction]
+                        middle = g.xy(8.0, 0.0)
+                        toward = (ps[0].x - middle[0]) * -out[1] + (ps[0].y - middle[1]) * out[0]
+                        self.assertGreater(tall[2] * toward, 0.0, "it runs into the course, not past the end of it")
+                        self.assertLessEqual(abs(tall[2]) - ps[0].ar, -0.6 + 0.01, "and still closes the window from edge to edge")
+
+    def test_with_no_course_beside_it_the_cover_stays_as_laid(self):
+        far, _, _ = self.cover([(1.0, 1.2), (15.0, 1.2)])
+        self.assertEqual(far, side_pieces.course_stones("hedgerow", 1.2, None, KEY, "a"))
+
+    def test_the_same_way_gets_the_same_cover_every_bake(self):
+        beside = [(4.0, 4.4), (12.0, 5.6)]
+        self.assertEqual(self.cover(beside)[0], self.cover(beside)[0])
+
+    def test_built_courses_take_no_growth_from_beside(self):
+        for kind in ("fence", "palisade", "building_back"):
+            with self.subTest(kind=kind):
+                got, _, _ = self.cover([(4.0, 4.4), (12.0, 4.4)], kind=kind)
+                self.assertEqual(got, side_pieces.course_stones(kind, 1.2, None, KEY, "a"))
+
+
 class TheWallAcrossTheWay(unittest.TestCase):
     """FIX.1195: how deep a way's window, its cover and its leaf stand is read from the one wall laid beside the way, on the side the face looks from."""
 

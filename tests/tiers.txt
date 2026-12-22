@@ -329,6 +329,7 @@ selection_target_smoke fast
 group_asks_smoke fast
 height_story_smoke fast
 storey_rule_smoke fast
+storey_slot_smoke fast
 vocab_parity_smoke fast
 bake_folder_smoke fast own
 fall_rule_smoke fast
@@ -789,7 +790,7 @@ transcript_key_smoke fast
 frame_shore_smoke fast
 house_furniture_smoke fast
 house_roof_detail_smoke fast
-house_parts_smoke fast
+house_parts_smoke fast own
 small_town_smoke map
 overlay_disk_guard_smoke fast
 client_scripts_smoke fast
@@ -800,3 +801,4 @@ village_lids_smoke fast
 lids_ahead_smoke fast
 covered_house_lids_smoke map
 kit_stair_smoke fast
+covered_side_leaf_smoke fast

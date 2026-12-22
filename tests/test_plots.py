@@ -1,23 +1,28 @@
+import contextlib
+import copy
+import io
 import itertools
 import json
 import os
 import sys
+import tempfile
 import unittest
 from dataclasses import replace
+from pathlib import Path
 from types import SimpleNamespace
 from typing import ClassVar
 from unittest import mock
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT]
-from bake.edges import plots, way_sides  # noqa: E402
+from bake.edges import doors, plots, records, way_sides  # noqa: E402
 from bake.room_rules.room_facts.catalogue import Catalogue  # noqa: E402
 from bake.room_rules.side_records import house_type, kit_house, plot_house  # noqa: E402
 from bake.shared import paths  # noqa: E402
 from bake.verification import place_checks  # noqa: E402
 from tests.test_edges_doors import way as real_way  # noqa: E402
 from tests.test_edges_doors import world as real_world  # noqa: E402
-from tools.house_lab import bree_crowns, plot_houses, trade_front  # noqa: E402
+from tools.house_lab import bree_crowns, laid_town, plot_houses, trade_front  # noqa: E402
 
 STORED = sorted(name.removesuffix(".json") for name in os.listdir(os.path.join(ROOT, plots.FOLDER)))
 FRAME = "space:made-up"
@@ -76,7 +81,9 @@ class Designs(unittest.TestCase):
             first = next(iter(plot.cells))
             for axis, low, high in ((0, "west", "east"), (2, "north", "south")):
                 size = 16.0 * plot.size[axis // 2]
-                cells = [(cell[axis // 2] - first[axis // 2]) * (1 if axis == 0 else -1) for cell in plot.cells]
+                middle = first[axis // 2] + (plot.span(first)[axis // 2] - 1) / 2
+                tiles = [cell[axis // 2] + more for cell in plot.cells for more in range(plot.span(cell)[axis // 2])]
+                cells = [(tile - middle) * (1 if axis == 0 else -1) for tile in tiles]
                 walls = [p["origin"][axis] for p in made["miniature_ground"] if p["part"] in ("wall", "wall_half", "window", "door") and p["shape"] == "box" and round(p["yaw"]) % 180 == (90 if axis == 0 else 0)]
                 for side, wall, line in ((low, min(walls), (min(cells) - 0.5) * size), (high, max(walls), (max(cells) + 0.5) * size)):
                     with self.subTest(name=name, side=side):
@@ -92,6 +99,40 @@ class Designs(unittest.TestCase):
                     parts = {made["miniature_ground"][at]["part"] for at in frame["rows"]}
                     if side in plot.closed[cell]:
                         self.assertNotIn("window", parts, (name, room, side))
+
+
+class RoomsOfOneRectangle(unittest.TestCase):
+    WHOLE = "house-limewash-kept-mannish-1.0.0.0.0-s1-100x100-0.0.w275x340"
+    HALVES = "house-limewash-kept-mannish-1.0.0.0.0-s1-50x100-0.0.w275x340-1.0"
+    QUARTERS = "house-limewash-kept-mannish-1.0.0.0.0-s1-50x50-0.0.w110x260-0.1.xw-1.0.1x2.n110x260"
+
+    def test_the_name_holds_the_tiles_a_room_covers(self):
+        plot = plots.Plot.read(self.QUARTERS)
+        self.assertEqual((plot.name, plot.spans, plot.outline), (self.QUARTERS, {(1, 0): (1, 2)}, (1.0, 1.0)))
+        self.assertEqual(plot.offsets, [(0, 0), (0, 1), (1, 0.5)])
+        self.assertEqual(plot.stretches("west"), [((0, 0), 0.5, 1.0), ((0, 1), 0.0, 0.5)])
+
+    def test_two_halves_look_from_outside_like_one_room_of_their_size(self):
+        whole, halves = (made["miniature_ground"] + made["placements"] for made in map(plot_houses.built, (self.WHOLE, self.HALVES)))
+        self.assertEqual(*([[p[fact] for fact in ("part", "shape", "size", "yaw", "pitch", "material")] for p in rows] for rows in (whole, halves)))
+        for one, other in zip(whole, halves, strict=True):
+            for at, moved in enumerate((4.0, 0.0, 0.0)):
+                self.assertAlmostEqual(one["origin"][at] + moved, other["origin"][at], places=3)
+
+    def test_every_piece_of_a_side_belongs_to_one_room_of_that_side(self):
+        whole, halves = (plot_houses.built(name) for name in (self.WHOLE, self.HALVES))
+        for side in plots.SIDES:
+            rows = [at for frame in halves["frames"].values() for at in frame.get(side, {}).get("rows", [])]
+            self.assertEqual(sorted(rows), sorted(whole["frames"]["0.0"][side]["rows"]), side)
+
+    def test_a_doorway_stands_on_its_own_room_and_a_room_without_windows_has_none(self):
+        made = plot_houses.built(self.QUARTERS)
+        self.assertEqual((made["size"], made["spans"], made["offsets"]), ([0.5, 0.5], [[1, 1], [1, 1], [1, 2]], [(0, 0), (0, 1), (1, 0.5)]))
+        for room, side, axis, at in (("0.0", "west", 2, 0.0), ("1.0", "north", 0, 8.0)):
+            (_, door), = trade_front.openings_of(made, room, side, "door")
+            self.assertAlmostEqual(door["origin"][axis], at, places=2)
+        self.assertEqual(trade_front.openings_of(made, "0.1", "west", "window"), [])
+        self.assertTrue(trade_front.openings_of(made, "0.1", "north", "window"))
 
 
 class TradeFronts(unittest.TestCase):
@@ -163,6 +204,18 @@ class Looks(unittest.TestCase):
         rows = {"1": row(0, 0), "2": row(9, 9)}
         self.assertEqual(plots.looks(rows, [house("1"), house("2")])["mume:1"], plots.looks(rows, [house("1")])["mume:1"])
 
+    def test_a_joined_house_takes_its_look_last_so_no_other_house_changes(self):
+        rows = {str(x): row(x, 0) for x in range(6)}
+        plain = [house(room) for room in ("1", "3", "5")]
+        before = plots.looks(rows, plain)
+        after = plots.looks(rows, [*plain, house("0", joined=True), house("2", joined=True), house("4", joined=True)])
+        self.assertEqual({key: after[key] for key in before}, before)
+        for first, second in (("10", "1010"), ("104", "1104"), ("108", "1108")):
+            rows = {first: row(0, 0), second: row(1, 0)}
+            alone = plots.looks(rows, [house(second)])["mume:" + second]
+            self.assertNotEqual(plots.looks(rows, [house(first), house(second)])["mume:" + second], alone, "a plain neighbour before it does change its look")
+            self.assertEqual(plots.looks(rows, [house(first, joined=True), house(second)])["mume:" + second], alone)
+
 
 class Table(unittest.TestCase):
     ROWS: ClassVar[dict] = {"1": row(0, 0), "2": row(1, 0), "3": row(0, -1, sky="open")}
@@ -176,6 +229,21 @@ class Table(unittest.TestCase):
         self.assertEqual({side: sorted(plot.cells[(0, 0)]) for side, plot in apart.items()}, {"1": ["east", "south"], "2": ["west"]})
         joined = self.design([house("1", "2")])["1"]
         self.assertEqual([sorted(ways) for ways in joined.cells.values()], [["south"], []])
+
+    def test_rooms_of_half_and_quarter_cells_are_one_house_seen_as_a_whole(self):
+        rows = {"1": row(0, 0.5, wide=0.5, deep=0.5), "2": row(0, 0, wide=0.5, deep=0.5), "3": row(0.5, 0, wide=0.5), "4": row(0.5, 1, sky="open"), "5": row(-1, 0), "6": row(0, -1, wide=0.5)}
+        ways = [way("3", "north", "4", width=1.1, height=2.6), way("1", "east", "3"), way("1", "south", "2", secret=True)]
+        plot = self.design([house("1", "2", "3")], ways, rows)["1"]
+        self.assertEqual((plot.size, plot.cells, plot.spans), ((0.5, 0.5), {(0, 1): {}, (0, 0): {}, (1, 0): {"north": plots.Way(1.1, 2.6)}}, {(1, 0): (1, 2)}))
+        self.assertEqual((plot.around["west"]["held"], plot.around["south"]["held"]), ([(0.0, 16.0)], [(0.0, 8.0)]))
+        self.assertEqual(plot.closed, {(0, 1): {"west"}, (0, 0): {"south", "west"}, (1, 0): set()})
+        read = plots.Plot.read(plot.name)
+        self.assertEqual((read.name, read.cells, read.spans, read.closed), (plot.name, plot.cells, plot.spans, plot.closed))
+
+    def test_a_house_of_part_rooms_fills_a_rectangle(self):
+        rows = {"1": row(0, 0, wide=0.5), "2": row(0.5, 0, wide=0.5, deep=0.5), "3": row(0, 1, sky="open")}
+        with self.assertRaisesRegex(plots.NoPlot, "fill no rectangle"):
+            self.design([house("1", "2")], [], rows)
 
     def test_a_secret_way_is_no_doorway(self):
         self.assertEqual(self.design([house("1")], [way("1", "south", "3", secret=True)])["1"].cells, {(0, 0): {}})
@@ -231,6 +299,72 @@ class Table(unittest.TestCase):
             plots.built([{"rooms": ["1"], "design": "nobody-built-this"}])
 
 
+class ReadAgain(unittest.TestCase):
+    ROWS: ClassVar[dict] = {"1": row(0, 0), "3": row(0, -1, sky="open")}
+    STATED: ClassVar[dict] = {"kind": "door", "said": "stated"}
+    UNSAID: ClassVar[dict] = {"kind": "door", "said": "context"}
+
+    def doorways(self, sides):
+        made = plots.table([house("1")], {FRAME: {"rooms": self.ROWS}}, list(sides.values()))
+        return sorted(plots.Plot.read(made[0]["design"]).cells[(0, 0)])
+
+    def read_again(self, baked, reading, door_flags=("HIDDEN",)):
+        flags = ("EXIT", "DOOR")
+        step = real_world({"1": {"south": real_way(["3"], flags, door_flags)}, "3": {"north": real_way(["1"], flags, door_flags)}}, [("1", "south", "3")])
+        sides = {baked["key"]: copy.deepcopy(baked)}
+        with mock.patch.object(doors, "door_read", return_value=reading):
+            laid_town.read_again(sides, records.Records(step))
+        return sides
+
+    def test_a_way_the_last_bake_read_as_it_is_read_now_keeps_its_row(self):
+        for baked, reading, door_flags in ((way("1", "south", "3", secret=True), self.UNSAID, ("HIDDEN",)), (way("1", "south", "3", secret=True, covered=False), self.STATED, ("HIDDEN",)),
+                                           (way("1", "south", "3"), self.UNSAID, ())):
+            self.assertEqual(self.read_again(baked, reading, door_flags), {baked["key"]: baked})
+
+    def test_a_reading_changed_since_the_last_bake_changes_the_design(self):
+        for was_covered, reading, before, after in ((True, self.STATED, [], ["south"]), (False, self.UNSAID, ["south"], [])):
+            baked = way("1", "south", "3", secret=True, covered=was_covered)
+            self.assertEqual(self.doorways({baked["key"]: baked}), before)
+            self.assertEqual(self.doorways(self.read_again(baked, reading)), after)
+
+    def test_a_door_hidden_since_the_last_bake_is_no_doorway(self):
+        baked = way("1", "south", "3")
+        self.assertEqual(self.doorways({baked["key"]: baked}), ["south"])
+        self.assertEqual(self.doorways(self.read_again(baked, self.UNSAID)), [])
+
+    def test_a_way_gone_since_the_last_bake_is_no_doorway(self):
+        step = real_world({"1": {}, "3": {}}, [("1", "south", "3")])
+        sides = {baked["key"]: baked for baked in (way("1", "south", "3"), way("1", "west", "9"))}
+        self.assertEqual(self.doorways(sides), ["south", "west"])
+        laid_town.read_again(sides, records.Records(step))
+        self.assertEqual(sides, {})
+        self.assertEqual(self.doorways(sides), [])
+
+    def test_a_neighbour_roofed_over_since_the_last_bake_holds_the_wall(self):
+        rows = {**self.ROWS, "2": row(1, 0, sky="open")}
+        for now, held in ((row(1, 0, sky="open", floor=2.0), []), (row(1, 0), [(0.0, 16.0)])):
+            again = {**rows, "2": laid_town.row_again((1, 0, 1, 1), rows["2"], now)}
+            made = plots.table([house("1")], {FRAME: {"rooms": again}}, [])[0]["design"]
+            self.assertEqual(plots.Plot.read(made).around["east"]["held"], held)
+        self.assertEqual(laid_town.row_again((1, 0, 1, 1), rows["2"], row(1, 0, sky="open", floor=2.0)), rows["2"])
+
+
+class Check(unittest.TestCase):
+    def test_the_check_ends_on_where_its_doorway_sizes_come_from_whatever_it_found(self):
+        for asked, code in (({"made-up"}, 0), ({"made-up", "nobody-built-this"}, 1)):
+            with self.subTest(code=code), tempfile.TemporaryDirectory() as folder:
+                out, said, left = Path(folder) / "plots", io.StringIO(), 0
+                out.mkdir()
+                (out / "made-up.json").write_text("{}", encoding="utf-8")
+                with mock.patch.object(plot_houses, "OUT", out), mock.patch.object(plot_houses, "text_of", return_value="{}"), mock.patch.object(sys, "argv", ["plot_houses", "--check"]), \
+                        mock.patch.object(plot_houses, "needed", return_value=plot_houses.Needed(asked, set())), contextlib.redirect_stdout(said):
+                    try:
+                        plot_houses.main()
+                    except SystemExit as stopped:
+                        left = stopped.code
+                self.assertEqual((left, said.getvalue().splitlines()[-1]), (code, "doorway sizes come from the last bake; the edge step names the final list"))
+
+
 class Footing(unittest.TestCase):
     def world(self, views, people="mannish", skies=None, ups=None):
         layout = SimpleNamespace(of=lambda room: views[room], scale_of=lambda room: views[room].get("scale", 1.0), floor=lambda room: views[room].get("floor", 0.0),
@@ -259,6 +393,29 @@ class Footing(unittest.TestCase):
         self.assertEqual(plot_house.footing(self.world(whole), ["1", "2"]), "plot")
         self.assertEqual(plot_house.footing(self.world({**whole, "2": {"exits": {"west": ["1"]}, "floor": 1.0}}), ["1", "2"]), "fitted")
         self.assertEqual(plot_house.footing(self.world({"1": {}, "2": {}}), ["1", "2"]), "fitted")
+
+    def joined(self, views, icon="town", floors=None, asked="1", **facts):
+        w = self.world({room: {**view, "floor": (floors or {}).get(room, 0.0)} for room, view in views.items()})
+        w.catalogue.keys, w.catalogue.ids = {room: "mume:" + room for room in views}, {"mume:" + room: room for room in views}
+        w.layout.space, w.layout.house = (lambda space: {"icon": icon}), (lambda room: [room])
+        said = {"rooms": ["mume:1", "mume:2"], "source": "a person", "why": "one house", **facts}
+        with mock.patch.object(plot_house, "table", return_value={**plot_house.table(), "joined": {"most_cells": 2, "houses": [said]}}):
+            return plot_house.own_rooms(w, [asked])
+
+    def test_rooms_are_one_house_only_where_a_hand_says_so(self):
+        halves = {"1": {"centre": (0.25, 0.5), "size": (0.5, 1.0)}, "2": {"centre": (0.75, 0.5), "size": (0.5, 1.0)}}
+        for asked in halves:
+            self.assertEqual(self.joined(halves, asked=asked), ["1", "2"])
+            self.assertEqual(self.joined(halves, asked=asked, rooms=["mume:8", "mume:9"]), [asked])
+
+    def test_a_join_that_breaks_its_rule_stops_the_step(self):
+        halves = {"1": {"centre": (0.25, 0.5), "size": (0.5, 1.0)}, "2": {"centre": (0.75, 0.5), "size": (0.5, 1.0)}}
+        large = {"1": {"centre": (0.5, 0.5), "size": (1.0, 1.0)}, "2": {"centre": (1.75, 0.5), "size": (1.5, 1.0)}}
+        apart = {**halves, "2": {"centre": (1.75, 0.5), "size": (0.5, 1.0)}}
+        for views, facts, why in ((halves, {"icon": "village"}, "outside a town"), (large, {}, "more than 2 cells"), (apart, {}, "one rectangle"), (halves, {"floors": {"2": 1.0}}, "one floor"),
+                                  (halves, {"why": ""}, "its reason"), (halves, {"source": ""}, "its source"), (halves, {"rooms": ["mume:1"]}, "two rooms")):
+            with self.subTest(why=why), self.assertRaisesRegex(plot_house.BadJoin, why):
+                self.joined(views, **facts)
 
     def test_the_kind_comes_from_every_room_that_says_it_is_a_house(self):
         views = {"1": {"exits": {"east": ["2"], "up": ["3"]}}, "2": {}, "3": {"storey": 1}}
@@ -373,6 +530,7 @@ class Footing(unittest.TestCase):
                 drawn |= {room for crown in json.load(handle)["crowns"].values() for room in crown["rooms"]}
         for plan in plot_house.table()["own_plans"].values():
             self.assertEqual(drawn & {row["room"] for row in plan.get("leaves", {}).values()}, set())
+        self.assertEqual(drawn & {room for row in plot_house.table()["joined"]["houses"] for room in row["room"].split(", ")}, set())
 
     def test_a_house_whose_parts_are_not_made_yet_waits_and_says_why(self):
         w = self.world({"1": {"exits": {"east": ["2"]}}, "2": {}}, skies={"2": "open"})
@@ -417,6 +575,13 @@ class Shipped(unittest.TestCase):
         self.assertEqual(len(self.faults(ways=(*self.WAYS, way("2", "south", "3")))), 1)
         self.assertEqual(len(self.faults(ways=(way("1", "south", "3", width=2.1),))), 1)
         self.assertEqual(len(self.faults(ways=(way("1", "south", "3", at=1.0),))), 1)
+
+    def test_the_rooms_of_a_joined_house_are_held_each_to_its_own_rectangle(self):
+        rows = {"1": row(0, 0.5, wide=0.5, deep=0.5), "2": row(0, 0, wide=0.5, deep=0.5), "3": row(0.5, 0, wide=0.5), "4": row(0.5, -1, sky="open")}
+        ways = (way("3", "south", "4", width=1.1, height=2.6),)
+        made = plots.table([house("1", "2", "3")], {FRAME: {"rooms": rows}}, ways)
+        self.assertEqual(self.faults(rows=rows, ways=ways, design=made), [])
+        self.assertEqual(len(self.faults(rows={**rows, "3": row(0.5, 0, wide=0.5, deep=0.5)}, ways=ways, design=made)), 1)
 
     def test_a_room_has_one_house(self):
         self.assertEqual(len(self.faults(houses=[{"rooms": ["2"], "model": "hut"}])), 1)

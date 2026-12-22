@@ -13,35 +13,23 @@ extends RefCounted
 ## miniature draws.
 const TERRACE_TOP: float = -0.02
 
-## How tall the slab under room `id` is, in units: from the top of the walls of the building room straight under it up
-## to its floor; 0 where there is none (the room encloses itself, nothing roofed stands under it in its frame, or its
-## floor is no higher than those walls). `under` receives the room below, or for a wall top over open ground the wall
-## top itself, whose stone the slab is (MapPresentation.wall_top()), or for the top of a green earth wall with nothing
-## under it the room itself (MapPresentation.earth_wall_top()).
 static func terrace_gap(catalogue: MapCatalogue, id: String, under: Array[String] = []) -> float:
 	var layout: MapLayout = catalogue.layout
-	if layout == null or BakedRooms.flag(catalogue, id, "encloses"):
+	if layout == null:
 		return 0.0
+	if BakedRooms.flag(catalogue, id, "encloses"):
+		return storey_slot(catalogue, id, under)
 	var frame: StringName = layout.space_of(id)
 	var cell: Vector3i = layout.cell_of(id)
 	var rect: Rect2 = layout.rect_in(id, frame)
 	var height: float = cell.z * Grid.LEVEL_HEIGHT + layout.ground.room_floor(id)
-	# The storey under it, and its own storey: a stack drawn in one cell lifts its upper room by its floor rather than
-	# a storey (the Post Office's platform, 1750, stands 4.6 over 1751 on the same storey of the Grey Havens' patch).
 	var candidates: Array[String] = layout.taken_by(rect, frame, cell.z - 1)
 	candidates.append_array(layout.taken_by(rect, frame, cell.z, [id]))
-	# A wall room of Caras Galadhon on its own cell of the city's ring reaches a sliver over the side of the room its way
-	# down leads to (tools/place_by_hand/caras_galadhon_wall.json, FIX.212), so that the two meet over and under: that
-	# room stands beside it, not under it, and its earth stops at that room's side (earth_slab_rect()).
 	var earth: bool = BakedRooms.flag(catalogue, id, "earth_wall_top")
 	if earth:
 		candidates = candidates.filter(func(other: String) -> bool: return not reaches_over(layout, id, other, frame))
-		# A wall room of a miniature drawn in its place's frame (the Southern Wall, 22041 and 22042, a storey of the gate's
-		# stack stack:mume:10019152) stands over that frame's rooms too: Galadriel's Garden (21958) and the Fountain Stream
-		# (21959). Its earth would bury them: none where a room of the frame drawn stands under it.
 		if buries_drawn(catalogue, layout, id):
 			return 0.0
-	# The highest open floor under it, for a wall top over a street or a yard (below).
 	var ground: float = -INF
 	for other: String in candidates:
 		var below: float = layout.cell_of(other).z * Grid.LEVEL_HEIGHT + layout.ground.room_floor(other)
@@ -56,23 +44,43 @@ static func terrace_gap(catalogue: MapCatalogue, id: String, under: Array[String
 			continue
 		under.append(other)
 		return minf(gap, Grid.LEVEL_HEIGHT)
-	# A wall top over a street or a yard (FIX.71: Atop the City Wall 1710 over Rampart Road, the Watchtower 1703 over
-	# Valinor Street) stands on the wall's own masonry, from the floor of the room under it up to its floor, not floating
-	# a storey over the street: the slab is the wall's mass, in the wall top's own stone (build_terrace()).
 	if ground > -INF and height - ground + TERRACE_TOP > 0.01 and BakedRooms.flag(catalogue, id, "wall_top"):
 		under.append(id)
 		return minf(height - ground, Grid.LEVEL_HEIGHT)
-	# The top of Caras Galadhon's green earth wall (MapPresentation.earth_wall_top()) with nothing drawn under it stands
-	# on the wall's mass, a slab of green earth from its frame's ground up to its floor (build_terrace()). Not where a
-	# room stands under it in its cell (the Wall above the Gates, 22040, over the Peleryn of the Guards 21957): the
-	# slab would bury that room.
 	if ground == -INF and height + TERRACE_TOP > 0.01 and earth:
 		under.append(id)
 		return minf(height, Grid.LEVEL_HEIGHT)
 	return 0.0
 
-## The slab under an open room standing on a building (terrace_gap()): a box over the room's own floor (the view's
-## frame is its rectangle), from `gap` under the floor to just under it, in the stone of the building below.
+static func storey_slot(catalogue: MapCatalogue, id: String, under: Array[String]) -> float:
+	if not walled_storey(catalogue, id):
+		return 0.0
+	var layout: MapLayout = catalogue.layout
+	var frame: StringName = layout.frame_of(id)
+	var height: float = SpaceRead.floor_in_frame(layout, id, frame)
+	var candidates: Array[String] = layout.taken_by(layout.rect_of(id), frame, layout.storey_of(id) - 1)
+	candidates.append_array(layout.taken_by(layout.rect_of(id), frame, layout.storey_of(id), [id]))
+	var slot: float = Grid.LEVEL_HEIGHT
+	var below: String = ""
+	for other: String in candidates:
+		if not walled_storey(catalogue, other):
+			continue
+		var top: float = SpaceRead.floor_in_frame(layout, other, frame) + storey_walls(catalogue, other)
+		if height - top + TERRACE_TOP > 0.01 and height - top < slot:
+			slot = height - top
+			below = other
+	if below.is_empty():
+		return 0.0
+	under.append(below)
+	return slot
+
+static func walled_storey(catalogue: MapCatalogue, id: String) -> bool:
+	return BakedRooms.flag(catalogue, id, "encloses") and BakedRooms.flag(catalogue, id, "built") and BakedRooms.sky(catalogue, id) == BakedRooms.ROOFED
+
+static func storey_walls(catalogue: MapCatalogue, id: String) -> float:
+	var socket: Vector2 = BuildingIndex.resolved(catalogue, "sockets").get(id, Vector2.ZERO)
+	return socket.y if socket.y > 0.0 else MapRoof.wall_height() * catalogue.layout.scale_of(id)
+
 static func build_terrace(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	if view.surfaced:
 		return
@@ -99,7 +107,6 @@ static func build_terrace(view: MapRoomView, catalogue: MapCatalogue, overlay: M
 	else:
 		var colours: Array = Palette.for_room(overlay.resolve(catalogue, under[0]))
 		slab = terrace_slab(gap, (colours[0] as Color).lerp(Color.WHITE, 0.35))
-	# A way down through the floor goes through the slab under it too (open_over()).
 	if "down" in view.vertical_exits:
 		open_over(slab, RoomExits.stair_hole(view))
 	RoomGroundFrame.ground_node(view).add_child(slab)
