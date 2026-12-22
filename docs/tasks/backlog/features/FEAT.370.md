@@ -110,3 +110,7 @@ Built on fix/slot-keys-1221 (ADR 0452): numbers 1 to 6 kept by each button, show
 ## Note 2026-12-22
 
 The Alt+1 to Alt+6 slice (fix/slot-keys-1221 @ feff8d1d32) was reviewed LAND; it does not close this ticket. Exception to ADR 0483's one second rest, kept on purpose by the UX review session and still to be told to the user: when the rescue button changes from one hurt member to another, its number passes on at once with no rest, because the command is the same (#rescue worst). Buttons with no number: doors, #button, Flee, Save. Low, open: put() with a label and an instead_of that both stand leaves the old button (quick_buttons.gd:134).
+
+## New lead 2026-12-22
+
+Taken over from the session "Client" by the session "UX & UI track: finish and land" (edit machine), at the word of the user. The work is on merge/client-1222 @ cd504c9ae9, not final; 407759b05b is not to be landed. Fresh reviews per ticket run now; the full Godot run follows about 16:00.
