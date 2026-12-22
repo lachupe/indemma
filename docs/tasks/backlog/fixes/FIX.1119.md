@@ -10,6 +10,7 @@ landed: "4249cb7e7845 2026-12-19"
 stage: "shots"
 branch: "claude/fix-1119-1120-growth-df1d6c@4249cb7e784540160c8a2603bf3c46199d1f5a34"
 stage_note: "landed 2026-12-19; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
+requests: ["fe1fb12acd407c53afd20a5e0947c15b"]
 ---
 
 # FIX.1119 — Grass cover drawn in square blocks over the fields at Far Downs (2043), new
@@ -81,3 +82,7 @@ Unverified: no capture of Far Downs (2043). Heath tufts, marsh blades, weeds and
 ## Independent review
 
 Reviewer: an independent reviewer (not named), 2026-12-12. Judged SHA: 0164239f6c. That is older than what landed: the landed commit 4249cb7e78 was made on top of it. Verdict: LAND, remaining items not blocking. Original: <storage>/reviews/neon/fix-grass-squares-1119.md.
+
+## Request link 2026-12-22
+
+the request's words, room and day are this ticket's own; the intake held it for this ticket (requests fe1fb12acd407c53afd20a5e0947c15b)
