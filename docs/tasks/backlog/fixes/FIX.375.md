@@ -87,3 +87,7 @@ Not this cause: a side closed by a drop (MAPEDIT.1063). That is FIX.1350.
 Moved here from FIX.1350 on 2026-12-22: 14517 north (MAPEDIT.979, the user, 2026-11-17: "north is not blocked"). It is no drop: beyond the line the land stands 0.2 to 7.3 over the room's floor (9.54) and only 6% of it steps down. It is 81% closed at 1.0, with two gaps of 3.0, on the shipped world of 2026-12-22. Its picture comes first. Capture line: `m979:14517:side:north`
 
 Capture lines: `m406:11425:side:south`, `m407:11426:side:south`, `m410:11435:side:south`, `m411:11432:side:west`, `m700:5443:side:north`, `m745:5444:side:south`, `m751:117141:side:west`, `m893:11031:side:south`, `m1062:106078:side:west`, `m1104:99326:side:east`
+
+## Built, not ready 2026-12-22
+
+Branch fix/375-closed-sides-1222 @ ba5d100886 closes a side at eye height (1.7 over the higher of floor and footing, no gap over 0.9), by the land or by a raised course; the rule is in bake/side_pieces/side_rise.py. Measured offline: failing sides 12501 to 4262 of 14437, of which 3183 are drops (FIX.1350); pieces +5.5%. Not ready: (1) 310 failures in the offline stage, cause not found; (2) one doorway gets narrower (110553 east, 2.0 to 1.39) and 110582 east gets more pieces in it; (3) on closed field sides an unbroken course at eye height goes from 20% to 87%, so open plains may read as a maze. The design question of (3) is with an adviser; no bake before it is answered and pictures exist. MAPEDIT.979 (14517 north) belongs here.
