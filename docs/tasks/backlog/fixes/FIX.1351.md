@@ -46,6 +46,8 @@ Area: ways / doors. Priority: the way looks shut when it is open.
 ## Validation
 
 A rule test on the made-up case above; the rooms on pictures after the bake.
+Capture rooms: 108901
+
 Capture lines:
 
 ```

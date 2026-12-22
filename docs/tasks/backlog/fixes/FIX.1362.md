@@ -43,6 +43,8 @@ Read: `src/runtime/bodies/sign_kit.gd:282` `warning_sign()` builds each warning 
 ## Validation
 
 A rule test on the made-up case above; the rooms on pictures after the bake.
+Capture rooms: 9581, 117078
+
 Capture lines:
 
 ```
