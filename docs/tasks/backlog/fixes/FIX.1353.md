@@ -80,3 +80,7 @@ Implemented: nothing (filed while covering all open map edits)
 Validation: none
 Next action: refine and route, then a fixer
 Blockers / unverified: see the proof levels under Cause
+
+## Handoff 2026-12-22
+
+Implemented on fix/1353-pier-over-water-1222 (af03311e9c, tip 5be167571e). One rule, fact layout.shared_place: land_read.shares_by_design() and its mirror SpaceNesting.shares_by_design(), asked by the layout's warning and the editor's clash list. Laid out in Python: no warning on the shipped layout nor with the held pier edit; one without the rule. Tests: tests/test_layout_spaces.py green; layout_order_smoke, clashes_smoke and big_places_smoke written or kept, not run (gate freeze). The pier edit also needs FIX.1426 (same branch) and HS.1065 (deck at 0.5) with its author corrected: a worker wrote it, not the user.
