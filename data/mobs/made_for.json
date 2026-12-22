@@ -175,15 +175,11 @@
    "model": "res://assets/creatures/tripo/Black_Alder_Walker_Tripo.glb",
    "mobs": [
     "ash tree with mottled bark",
-    "giant and ancient yew",
     "line:a black alder looms threateningly over its surroundings",
     "line:a large extending poplar tree with dark branches grows here",
     "line:an imposing beech tree sways gently in the wind",
     "line:an old, wise tree with penetrating green eyes stands here",
-    "mature linden tree",
-    "menacing looking tree",
-    "tall birch",
-    "withered old tree"
+    "mature linden tree"
    ],
    "on": "2026-10-29",
    "pack": "tripo-studio-beasts-2-2026-10-29",
@@ -410,6 +406,19 @@
    "pack": "tripo-studio-people-1-2026-10-28"
   },
   {
+   "model": "res://assets/creatures/tripo/Croft_Terrier_Tripo.glb",
+   "on": "2026-12-22",
+   "pack": "tripo-creatures-2026-12-22",
+   "mobs": [
+    "beagle",
+    "line:a small, loyal beagle is here, eager to please",
+    "little dog",
+    "small dog",
+    "small loyal dog"
+   ],
+   "request": "mob:small-loyal-dog"
+  },
+  {
    "model": "res://assets/creatures/tripo/Cutpurse_Sly_Tripo.glb",
    "mobs": [
     "experienced smuggler",
@@ -453,6 +462,39 @@
    ],
    "on": "2026-10-28",
    "pack": "tripo-studio-orcs-trolls-1-2026-10-28"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Delver_Youngling_Tripo.glb",
+   "on": "2026-12-22",
+   "pack": "tripo-creatures-2026-12-22",
+   "mobs": [
+    "alert young dwarf",
+    "dwarven child",
+    "young dwarf"
+   ],
+   "request": "mob:young-dwarf"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Drover_Shagcoat_Tripo.glb",
+   "on": "2026-12-22",
+   "pack": "tripo-creatures-2026-12-22",
+   "mobs": [
+    "goatherd's dog",
+    "loyal shepherd's dog",
+    "shepherd's dog"
+   ],
+   "request": "mob:shepherd-s-dog"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Dunland_Stalker_Tripo.glb",
+   "on": "2026-12-22",
+   "pack": "tripo-creatures-2026-12-22",
+   "mobs": [
+    "dunlending hunter",
+    "dunlending huntsman",
+    "dunlending trapper"
+   ],
+   "request": "mob:dunlending-hunter"
   },
   {
    "model": "res://assets/creatures/tripo/Eagle_Great_Tripo.glb",
@@ -536,12 +578,8 @@
   {
    "model": "res://assets/creatures/tripo/Feral_Canid_Tripo.glb",
    "mobs": [
-    "goatherd's dog",
     "line:a furious, wild dog is snarling here and lurking to rip you apart",
     "line:a stray dog snuffles around as he searches for something of interest",
-    "little dog",
-    "loyal shepherd's dog",
-    "small loyal dog",
     "stray dog",
     "wild dog"
    ],
@@ -643,6 +681,16 @@
    ]
   },
   {
+   "model": "res://assets/creatures/tripo/Gnarled_Frowner_Tripo.glb",
+   "on": "2026-12-22",
+   "pack": "tripo-creatures-2026-12-22",
+   "mobs": [
+    "menacing looking tree",
+    "withered old tree"
+   ],
+   "request": "mob:menacing-looking-tree"
+  },
+  {
    "model": "res://assets/creatures/tripo/Goldberry_Riverdaughter_Tripo.glb",
    "notables": [
     "goldberry"
@@ -707,6 +755,17 @@
    "notables": [
     "theddins-mines-spider"
    ]
+  },
+  {
+   "model": "res://assets/creatures/tripo/Great_Evergreen_Tripo.glb",
+   "on": "2026-12-22",
+   "pack": "tripo-creatures-2026-12-22",
+   "mobs": [
+    "giant and ancient yew",
+    "giant yew",
+    "tall scots pine"
+   ],
+   "request": "mob:giant-and-ancient-yew"
   },
   {
    "model": "res://assets/creatures/tripo/Great_Rattus_Tripo.glb",
@@ -842,10 +901,7 @@
    "mobs": [
     "dunlending forester",
     "dunlending herdsman in ragged leather",
-    "dunlending hunter",
-    "dunlending huntsman",
     "dunlending outcast",
-    "dunlending trapper",
     "dunlending warrior",
     "rhudaurian guard",
     "swarthy dunlending warrior",
@@ -862,6 +918,16 @@
    ],
    "on": "2026-10-28",
    "pack": "tripo-studio-people-1-2026-10-28"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Hoary_Delver_Tripo.glb",
+   "on": "2026-12-22",
+   "pack": "tripo-creatures-2026-12-22",
+   "mobs": [
+    "line:a sturdy old dwarf wonders if you want something",
+    "wizened dwarf"
+   ],
+   "request": "mob:wizened-dwarf"
   },
   {
    "model": "res://assets/creatures/tripo/Hoary_Withywindle_Willow_Tripo.glb",
@@ -885,21 +951,16 @@
   {
    "model": "res://assets/creatures/tripo/Hooded_Delver_Tripo.glb",
    "mobs": [
-    "alert young dwarf",
     "clint",
     "dwarf",
-    "dwarven child",
     "dwarven dye-maker",
     "dwarven peasant",
     "dwarven potter",
     "dwarven steward",
     "line:a dwarven peasant runs like crazy to keep his house clean",
     "line:a dwarven stablehand checks on the horses",
-    "line:a sturdy old dwarf wonders if you want something",
     "rumpled-looking dwarf",
-    "vubur the innkeeper",
-    "wizened dwarf",
-    "young dwarf"
+    "vubur the innkeeper"
    ],
    "on": "2026-10-28",
    "pack": "tripo-studio-people-2-2026-10-28",
@@ -1313,6 +1374,17 @@
    "pack": "tripo-studio-orcs-trolls-1-2026-10-28"
   },
   {
+   "model": "res://assets/creatures/tripo/Pale_Birch_Tripo.glb",
+   "on": "2026-12-22",
+   "pack": "tripo-creatures-2026-12-22",
+   "mobs": [
+    "birch tree",
+    "slender hornbeam",
+    "tall birch"
+   ],
+   "request": "mob:birch-tree"
+  },
+  {
    "model": "res://assets/creatures/tripo/Peregrine_Tripo.glb",
    "mobs": [
     "cute young hawk",
@@ -1332,12 +1404,9 @@
     "barman watches you calmly",
     "beggar",
     "crooked man",
-    "line:a bedraggled man stumbles as best he can across the terrain",
-    "man",
     "man passes by",
     "merchant",
     "old man",
-    "one of the citizens of tharbad",
     "storyteller",
     "townsman",
     "weak old man",
@@ -1457,6 +1526,17 @@
    "pack": "tripo-studio-beasts-2-2026-10-29"
   },
   {
+   "model": "res://assets/creatures/tripo/Roadworn_Wayfarer_Tripo.glb",
+   "on": "2026-12-22",
+   "pack": "tripo-creatures-2026-12-22",
+   "mobs": [
+    "line:a bedraggled man stumbles as best he can across the terrain",
+    "man",
+    "one of the citizens of tharbad"
+   ],
+   "request": "mob:man"
+  },
+  {
    "model": "res://assets/creatures/tripo/Rock_Whistler_Tripo.glb",
    "mobs": [
     "gopher",
@@ -1551,12 +1631,9 @@
    "model": "res://assets/creatures/tripo/Shire_Smallfolk_Tripo.glb",
    "mobs": [
     "aloof hobbit",
-    "bob the hobbit stable-lad",
-    "chief of the stoor village",
     "drunk hobbit",
     "fisherhobbit",
     "hobbit",
-    "hobbit child",
     "hobbit farmer",
     "hobbit fishtrader",
     "hobbit innkeeper",
@@ -1566,19 +1643,14 @@
     "hobbit trader",
     "lean and well-travelled hobbit",
     "line:a hobbit fishtrader loudly advertises his fresh fish here",
-    "line:a stoor goes about his daily business",
     "line:a well-fed hobbit has set up an inn here, renting out rooms",
     "mr. mugwort",
     "neglectful hobbit farmer",
-    "nob the hobbit",
     "old hobbit",
     "small hobbit bartender",
-    "smiling hobbit child",
-    "stoor child",
     "wealthy hobbit merchant",
     "wise old hobbit",
-    "wise old hobbit sage",
-    "young hobbit"
+    "wise old hobbit sage"
    ],
    "on": "2026-10-28",
    "pack": "tripo-studio-people-2-2026-10-28"
@@ -1590,6 +1662,20 @@
    ],
    "on": "2026-10-28",
    "pack": "tripo-studio-people-2-2026-10-28"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Shire_Youngling_Tripo.glb",
+   "on": "2026-12-22",
+   "pack": "tripo-creatures-2026-12-22",
+   "mobs": [
+    "bob the hobbit stable-lad",
+    "hobbit child",
+    "nob the hobbit",
+    "smiling hobbit child",
+    "stoor child",
+    "young hobbit"
+   ],
+   "request": "mob:young-hobbit"
   },
   {
    "model": "res://assets/creatures/tripo/Silent_Knife_Tripo.glb",
@@ -1650,7 +1736,6 @@
     "elven bartender",
     "elven beekeeper",
     "elven boat-fisher",
-    "elven boy",
     "elven caretaker",
     "elven citizen",
     "elven farmer",
@@ -1660,7 +1745,6 @@
     "elven merchant",
     "elven navigator",
     "elven tailor",
-    "elven youth",
     "helpful elven citizen",
     "line:a lonely, sad-looking elf is sitting here in deep thoughts",
     "lonely elf",
@@ -1675,6 +1759,16 @@
    "settled": [
     "notable angdil: its old body Elf_Noble_Male_Meshy.glb was never drawn for its pinned name; bound with the pin (FEAT.507 seed)"
    ]
+  },
+  {
+   "model": "res://assets/creatures/tripo/Silvan_Youngling_Tripo.glb",
+   "on": "2026-12-22",
+   "pack": "tripo-creatures-2026-12-22",
+   "mobs": [
+    "elven boy",
+    "elven youth"
+   ],
+   "request": "mob:elven-youth"
   },
   {
    "model": "res://assets/creatures/tripo/Small_Wood_Sprite_Tripo.glb",
@@ -1721,6 +1815,16 @@
    ],
    "on": "2026-10-28",
    "pack": "tripo-studio-people-2-2026-10-28"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Stoor_Riverfolk_Tripo.glb",
+   "on": "2026-12-22",
+   "pack": "tripo-creatures-2026-12-22",
+   "mobs": [
+    "chief of the stoor village",
+    "line:a stoor goes about his daily business"
+   ],
+   "request": "mob:line-a-stoor-goes-about-his-daily-business"
   },
   {
    "model": "res://assets/creatures/tripo/Straw_Hat_Yeoman_Tripo.glb",
