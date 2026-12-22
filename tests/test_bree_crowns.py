@@ -215,6 +215,7 @@ class BreeCrownsTest(unittest.TestCase):
         with open(CROWNS_PATH, encoding="utf-8") as handle:
             doc = json.load(handle)
         self.assertEqual(doc.get("schema"), "house-kit-crowns-1")
+        self.assertEqual(doc.get("space"), bree_crowns.TOWN_FRAMES[0])
         crowns = doc.get("crowns") or {}
         self.assertGreaterEqual(len(crowns), 40)
         self.assertIn("117079", crowns)

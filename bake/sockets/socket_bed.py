@@ -411,6 +411,8 @@ def resolve(rows, id_of, pieces, works=None):
                     "base": row.get("base", "pad"), "share": row.get("share", "auto"), "size": (float(size[0]), float(size[1])),
                     "floor": float((gem or {}).get("floor", 0.0)), "sink": float((gem or {}).get("sink", 0.0)) if row.get("base") == "sunk" else 0.0,
                     "model_height": float((gem or {}).get("model_height", 0.0))})
+        if row.get("settlement"):
+            out[-1]["settlement"] = True
         if turn_auto:
             out[-1]["turn_auto"] = True
         if "level" in row:
@@ -694,6 +696,8 @@ def lay(rooms, plate_by_id, sockets, rivers=(), undo=None, beds=None, pt_of=None
             row["ditch"] = dict(s["ditch"])         # (socket_fit.hold_beds() digs it, held_box() leaves it out of post()'s reading)
         if s.get("also"):
             row["also"] = list(s["also"])           # the other spaces whose outside this gem is (one model over two places: Fornost)
+        if s.get("settlement"):
+            row["settlement"] = True
         if s.get("leaves"):
             row["leaves"] = [dict(leaf) for leaf in s["leaves"]]      # the model's movable leaves, each tied to its exit (leaves_of())
         out.append(row)
@@ -808,6 +812,14 @@ def lay(rooms, plate_by_id, sockets, rivers=(), undo=None, beds=None, pt_of=None
                 row["fails"] = [socket_fit.fault("R12", None, "hint %(hint)s %(part)s: %(detail)s" % f) for f in laid_out["faults"]]
                 row["reason"] = "the fit check: " + "; ".join("%(rule)s %(room)s %(detail)s" % f for f in row["fails"])
                 continue
+        if s.get("enclosure"):
+            row["enclosure"] = dict(s["enclosure"], gates=gates)
+        if s.get("settlement"):
+            row["enclosure"].update(socket_fit.hedge_line(row))
+            row["fails"] = socket_fit.settlement_faults(row, gem_layout.pieces())
+            if row["fails"]:
+                row["reason"] = "the fit check: " + "; ".join("%(rule)s %(room)s %(detail)s" % f for f in row["fails"])
+                continue
         if undo is not None:
             undo[s["id"]] = {i: (dict(plate_by_id[i]), rooms[i]["f"]) for i in members}
         if members:
@@ -829,8 +841,6 @@ def lay(rooms, plate_by_id, sockets, rivers=(), undo=None, beds=None, pt_of=None
             row.update(floors={}, carrier=beds[bid]["main"], bed=bid, approaches=walks)
             if undo is not None:
                 undo[s["id"]]["bed"] = bid
-        if s.get("enclosure"):
-            row["enclosure"] = dict(s["enclosure"], gates=gates)
         row.update(level=level, laid=True, drawn=True)
     return out
 

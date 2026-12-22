@@ -4,10 +4,12 @@ import math
 import os
 import sys
 
-import bpy
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
+from bake.shared import paths as store_paths  # noqa: E402
+import bpy  # noqa: E402
 from mathutils import Euler, Matrix, Vector
 
-ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+ROOT = store_paths.ROOT
 PACK = os.path.join(ROOT, "assets", "house_materials")
 TABLE = os.path.join(ROOT, "data", "house_kit", "materials.json")
 

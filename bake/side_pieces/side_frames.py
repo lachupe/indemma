@@ -21,7 +21,7 @@ face alone (bake/side_pieces/side_portals.py, keyed face_key()), as a way of one
 is its own wall or course (rests(), keyed rest_key()). Left to the room's own builders, unlisted: a tree room's ways. A room drawn smaller than its cell (a miniature realised into a frame) is laid on its own rectangle at its scale, as the world's (bake/side_pieces/side_small.py, FEAT.210 step 2). A frame's piece is in the frame's own coordinates (cell X's middle at 16 X), its z off
 its storey's level (floor - storey * LEVEL_HEIGHT), its tile row [tx, ty, first, count, frame, storey] (encode()).
 FIX.418: the flat ground knows the frame's water rooms and deathtraps (flat_ground(): never drawn, a hole), so no piece stands in the water or over
-the drop (T9, the footing), and a side with no floor either side (over_drop()) is the drop's (DROP, the header's `held`): nothing is kept
+the drop (T9, the footing), and a side with no floor either side (over_drop()) or along a town's dike (over_dike()) is the drop's (DROP, the header's `held`): nothing is kept
 on it, whatever the seeded laying did (drop_keys(), FIX.439).
 
     python3 -m bake.side_pieces.side_frames --map MAP [--edges FILE] [--out FILE]     the report over data/world (with --out, side_pieces.bin with frames)
@@ -61,6 +61,7 @@ RING = "r"
 KIT = "k"
 ALOFT = "a"
 DROP = "drop"
+DIKE_SAMPLES = 32
 LAID = (COURSE, ALOFT)
 FULL = 0.999
 PER = grid.FINE
@@ -385,9 +386,25 @@ def over_drop(here, e):
     return bool(rooms) and all(room in here and here[room].get("deathtrap") for room in rooms)
 
 
-def drop_keys(course, sides, edge_of, here, listed=frozenset(), held=None):
-    """The course keys of a storey that are the drop's (DROP): a composed course (its record has a blocker, no plate) whose edge is over_drop(),
-    not a city's or interface side nor a model's room. Decided from the map alone, before and whatever the laying: no piece is kept on such a
+def over_dike(here, e, land):
+    """Whether a town's dike (Land.dug) runs under more than half of edge `e`'s line: the dike is the edge there, and what is left of a course
+    beside it would stand alone and close nothing."""
+    if land is None or land.dug is None:
+        return False
+    line = pw.stretch_of(here, e)
+    if line is None:
+        return False
+    (x0, y0), (x1, y1) = line
+    along = (np.arange(DIKE_SAMPLES) + 0.5) / DIKE_SAMPLES
+    cols = np.floor((x0 + (x1 - x0) * along - land.west) * PER).astype(int)
+    rows = np.floor((land.north + 1 - y0 - (y1 - y0) * along) * PER).astype(int)
+    inside = (rows >= 0) & (rows < land.dug.shape[0]) & (cols >= 0) & (cols < land.dug.shape[1])
+    return bool((land.dug[rows[inside], cols[inside]] > 0.0).sum() > DIKE_SAMPLES / 2)
+
+
+def drop_keys(course, sides, edge_of, here, listed=frozenset(), held=None, land=None):
+    """The course keys of a storey that are the drop's (DROP): a composed course (its record has a blocker, no plate) whose edge is over_drop() or, in the
+    frame's `land`, over_dike(), not a city's or interface side nor a model's room. Decided from the map alone, before and whatever the laying: no piece is kept on such a
     side, so whether it shows the drop never rests on where the seeded stones happened to fall (FIX.439: a taller wall's draws turned two such
     sides from a stray stone into the drop and one back)."""
     held = held or {}
@@ -395,7 +412,7 @@ def drop_keys(course, sides, edge_of, here, listed=frozenset(), held=None):
     for key in course:
         rec = sides.get(key) or {}
         if "blocker" in rec and not rec.get("plate") and key not in listed and held.get(key) != "model" and key in edge_of \
-                and over_drop(here, edge_of[key]):
+                and (over_drop(here, edge_of[key]) or over_dike(here, edge_of[key], land)):
             out.add(key)
     return out
 
@@ -501,7 +518,7 @@ def lay_storey(base, frame_rooms, rids, edges_of, city=frozenset(), deck=0, mode
     footing = None if support is None else on_land.lower(ground, support)
     result = sp.run(world, chosen, doc, ground, support=footing, beside=beside)
     edge_of = {e["key"]: e for e in chosen}
-    drops = drop_keys(course, doc["sides"], edge_of, here, set(result["interface"]), result["held"])
+    drops = drop_keys(course, doc["sides"], edge_of, here, set(result["interface"]), result["held"], land)
     near = drops & (side_city.near_keys(world, chosen) - side_city.city_keys(world, chosen))
     result["interface"], drops = list(result["interface"]) + sorted(near), drops - near
     result["pieces"] = {k: ps for k, ps in result["pieces"].items() if (k in kept or k.startswith("ring:")) and k not in drops | near}

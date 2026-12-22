@@ -53,6 +53,37 @@ def lay(rooms, s, rivers=()):
     return sbed.lay(rooms, plates(rooms), [s], rivers)[0]
 
 
+class Settlement(unittest.TestCase):
+    """MAPEDIT.1477: a town drawn small stands inside its hedge, so its row's own parts belong to a gate; its hedge's line is the one the ring is laid on."""
+    RECORDS = {"gate": {"width": 4.0, "depth": 2.0}}
+
+    def row(self, *at, **more):
+        row = dict({"id": "gem.t", "centre": [0.0, 0.0], "turn": 0.0, "scale": 1.0, "size": [15.0, 15.0], "half": [8.0, 8.0],
+                    "enclosure": {"kind": "hedge", "inset": 1.5, "gates": [{"side": "west", "offset": 0.0, "room": "1"}]},
+                    "parts": [{"piece": "gate", "at": list(at), "turn": 90}]}, **more)
+        row["enclosure"] = dict(row["enclosure"], **fit.hedge_line(row))
+        return row
+
+    def test_the_game_is_told_the_line_the_hedge_is_laid_on(self):
+        for more in ({}, {"ditch": {"side": ["west"], "width": 2.0, "depth": 1.0}}):
+            row = self.row(-6.0, 0.0, **more)
+            for side, at in fit.ring_lines(row, 1.5).items():
+                self.assertAlmostEqual(row["enclosure"]["lines"][side], at, places=3)
+
+    def test_a_lower_hedge_is_no_thicker(self):
+        tall = self.row(-6.0, 0.0)
+        low = fit.hedge_line(dict(tall, enclosure=dict(tall["enclosure"], height=0.8)))
+        self.assertLess(low["thick"], tall["enclosure"]["thick"])
+
+    def test_a_part_on_the_line_at_its_gate_stands(self):
+        self.assertEqual(fit.settlement_faults(self.row(-6.0, 0.0), self.RECORDS), [])
+
+    def test_a_part_inside_the_hedge_or_away_from_every_gate_is_told(self):
+        for at in ((0.0, 0.0), (-6.0, 4.0), (6.0, 0.0), (-11.0, 0.0)):
+            told = fit.settlement_faults(self.row(*at), self.RECORDS)
+            self.assertEqual([f["rule"] for f in told], ["R12"], at)
+
+
 class Geometry(unittest.TestCase):
     def assertFails(self, row, rule, room=None):
         self.assertFalse(row["laid"])

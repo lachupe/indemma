@@ -46,6 +46,7 @@ from __future__ import annotations
 import math
 
 from bake.shared import exit_rule
+from bake.shared import course_heights
 from bake.sockets import bed_outline
 from bake.inputs.ditch_spec import BEARING, ditch_fault, ditch_sides
 from bake.shared.surface_math import rim_radius
@@ -527,6 +528,38 @@ def ring_lines(row, inset):
         if dug.any():
             lines[side] = min(lines[side], (float(open_along(side, ex, ey)[dug].min()) - step) / float(row.get("scale") or 1.0))
     return lines
+
+
+def hedge_line(row):
+    """What the game reads of a gem's hedge (`enclosure`): `lines`, where it stands on each side (ring_lines()), and `thick`, how thick it is."""
+    ring = row["enclosure"]
+    lines = ring_lines(row, float(ring["inset"]))
+    height = float(ring.get("height") or course_heights.height_of("hedge"))
+    return {"lines": {side: round(at, 4) for side, at in lines.items()}, "thick": round(course_heights.hedge_width(height), 4)}
+
+
+def settlement_faults(row, records):
+    """The faults (R12) of a settlement's parts (`row` with its `enclosure` as the game reads it): the town inside the hedge is its own houses,
+    so each part belongs to a gate. None stands inside the hedge, and each reaches the hedge's line where a gate opens it."""
+    ring, out = row["enclosure"], []
+    for n, part in enumerate(row.get("parts") or ()):
+        record = records.get(part["piece"]) or {}
+        k, turn = float(part.get("scale") or 1.0), math.radians(float(part.get("turn") or 0.0))
+        wide, deep = (float(record.get(side) or 0.0) * k / 2.0 for side in ("width", "depth"))
+        reach = (abs(wide * math.cos(turn)) + abs(deep * math.sin(turn)), abs(wide * math.sin(turn)) + abs(deep * math.cos(turn)))
+        east, north = (float(v) for v in part["at"])
+        if -ring["lines"]["west"] + NEAR < east < ring["lines"]["east"] - NEAR and -ring["lines"]["south"] + NEAR < north < ring["lines"]["north"] - NEAR:
+            out.append(fault("R12", None, "part %d %s stands inside the settlement's hedge" % (n, part["piece"])))
+            continue
+        met = False
+        for gate in ring["gates"]:
+            across = gate["side"] in ("east", "west")
+            out_at, along, far, wide_at = (east, north, *reach) if across else (north, east, *reversed(reach))
+            line = ring["lines"][gate["side"]] * (1 if gate["side"] in ("east", "north") else -1)
+            met = met or abs(out_at - line) <= far + FLOOR_TOL and abs(along - gate["offset"]) <= wide_at
+        if not met:
+            out.append(fault("R12", None, "part %d %s meets no gate of the settlement's hedge" % (n, part["piece"])))
+    return out
 
 
 def ditch_part(row, ex, ey):

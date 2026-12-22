@@ -8,13 +8,15 @@ import json
 import os
 import sys
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path[:0] = [ROOT, os.path.join(ROOT, "tools")]
+sys.path[:0] = [os.path.dirname(os.path.dirname(os.path.abspath(__file__))), os.path.dirname(os.path.abspath(__file__))]
 
+from bake.inputs import hand_layers  # noqa: E402
 from bake.room_rules.side_records.kit_house import RUIN_NAMES  # noqa: E402
-from bake.shared import game_file  # noqa: E402
+from bake.shared import game_file, paths as store_paths  # noqa: E402
 from bake.tools import place_walls_census as walls  # noqa: E402
 import house_census  # noqa: E402
+
+ROOT = store_paths.ROOT
 
 KIT, OLD, MODEL, STAYS = "kit", "old", "model", "stays"
 DRAWERS = {
@@ -71,6 +73,7 @@ class Baked:
         self.bree = self.read(os.path.join(kit, "bree_crowns.json"))["crowns"]
         self.fornost = self.read(os.path.join(kit, "fornost_crowns.json"))["crowns"]
         self.outer = self.read(os.path.join(kit, "outer_crowns.json"))["spaces"]
+        self.settlements = {row["space"] for row in hand_layers.gems() if row.get("settlement")}
         self.plots = self.read(os.path.join(kit, "street_plots.json"))
         self.lanes = self.read(os.path.join(kit, "street_widths.json"))
         self.standing = self.read(os.path.join(kit, "standing.json"))
@@ -178,7 +181,7 @@ def icon_drawer(world, space, record, way, front, facts, people):
         return "legend_home" if facts.get("lh") else ""
     if way.get("dir") in ("up", "down"):
         return ""
-    if space in world.outer:
+    if space in world.outer or space in world.settlements:
         return "kit_portal"
     if icon not in BUILDING_ICONS | FORT_ICONS:
         return ""

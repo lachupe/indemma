@@ -15,6 +15,8 @@ const WINDOW_SHADER: Shader = preload("res://src/runtime/world/shaders/window_gl
 const ALBEDO_PATH: String = "res://assets/house_materials/house_albedo_height.webp"
 const NORMAL_PATH: String = "res://assets/house_materials/house_normal_rough.webp"
 const GOLDEN: float = 0.6180339887498949
+const LAP: float = 0.01
+const LAP_STEP: float = 0.016
 
 
 static func _as_float(v: Variant, fallback: float = 0.0) -> float:
@@ -53,6 +55,14 @@ static func _room_groups() -> Dictionary:
 static func wall_plans() -> Dictionary:
 	var doc: Dictionary = JsonFile.fixed(PATH)
 	return doc.get("crowns", {})
+
+
+static func town_crowns(space: StringName) -> Dictionary:
+	for path: String in [PATH, FORNOST_PATH]:
+		var doc := TypedRead.dict_of(JsonFile.fixed(path))
+		if TypedRead.text(doc, "space") == space:
+			return TypedRead.dict(doc, "crowns")
+	return {}
 
 
 # Authored widths in metres at each end and the centre. An unspecified
@@ -174,6 +184,20 @@ static func material_for(kind: String, painted: String = "", shader: Shader = RE
 		return MaterialLibrary.textured(kind, load(str(entry["picture"])) as Texture2D)
 	var col_str: String = painted if not painted.is_empty() else str(entry.get("colour", entry.get("tint", "8a857c")))
 	return MaterialLibrary.standard(Color(col_str), _as_float(entry.get("rough", 1.0), 1.0), 0, _as_float(entry.get("metal", 0.0)))
+
+
+static func mean_tone(kind: String, painted: String = "") -> Color:
+	var spec := _spec_doc()
+	var entry := TypedRead.dict(TypedRead.dict(spec, "materials"), kind)
+	var layer := _layer_index_of(spec, TypedRead.text(entry, "layer"))
+	if layer < 0:
+		return Color(painted if not painted.is_empty() else TypedRead.text(entry, "colour", TypedRead.text(entry, "tint", "8a857c")))
+	var tint := Color(painted if not painted.is_empty() else TypedRead.text(entry, "tint", "ffffff")).srgb_to_linear()
+	var mean := Color(TypedRead.text(TypedRead.dict_of(TypedRead.arr(spec, "layers")[layer]), "mean")).srgb_to_linear()
+	if not painted.is_empty():
+		var grain := lerpf(mean.r * 0.299 + mean.g * 0.587 + mean.b * 0.114, 0.78, 0.5)
+		mean = mean.lerp(Color(grain, grain, grain), TypedRead.num(entry, "coat"))
+	return (mean * tint).linear_to_srgb()
 
 
 static func _roof_cap(tool: SurfaceTool, size: Vector3, pose: Transform3D, straw: bool) -> void:
@@ -303,6 +327,29 @@ static func bearing_mesh(roof: MapRoof) -> ArrayMesh:
 			_append_box(tool, size, Transform3D(Basis.IDENTITY, middle))
 			any = true
 	return GpuReadback.made(tool) if any else null
+
+
+static func lapped(boards: Array[AABB], out: Vector3) -> Array[AABB]:
+	var laid: Array[AABB] = []
+	for i: int in boards.size():
+		var before := maxi(i - 1, 0)
+		var after := mini(i + 1, boards.size() - 1)
+		var way := (boards[after].get_center() - boards[before].get_center()).abs()
+		var axis := Vector3.AXIS_X if way.x > way.z else Vector3.AXIS_Z
+		var board := boards[i]
+		var wide := maxf(board.size[axis], way[axis] / maxi(after - before, 1) + LAP)
+		var lap := (wide - board.size[axis]) * 0.5
+		var rising := boards[after].get_center()[axis] > boards[before].get_center()[axis]
+		var below := (i > 0) if rising else (i < boards.size() - 1)
+		var above := (i < boards.size() - 1) if rising else (i > 0)
+		if below:
+			board.position[axis] -= lap
+			board.size[axis] += lap
+		if above:
+			board.size[axis] += lap
+		board.position += out * LAP_STEP * (i % 2)
+		laid.append(board)
+	return laid
 
 
 static func add_course(holder: Node3D, label: String, boxes: Array[AABB], material: Material) -> void:
@@ -730,23 +777,133 @@ static func _append_relief(tool: SurfaceTool, size: Vector3, pose: Transform3D, 
 		_emit_quad(tool, a + deep, b + deep, b, a, facing.normalized())
 
 
-static func storey_plan(crown: Dictionary, offset: Vector3, openings: Array[AABB]) -> Dictionary:
+static func storey_target(catalogue: MapCatalogue, crown: Dictionary, room: String, offset: Vector3) -> Dictionary:
+	return storey_plan(crown, offset, storey_openings(catalogue, room), storey_blind(catalogue, room))
+
+
+static func storey_plan(crown: Dictionary, offset: Vector3, openings: Array[AABB], blind := PackedStringArray()) -> Dictionary:
 	var skin := crown.duplicate()
+	var rows := TypedRead.arr(crown, "placements")
+	var fitted := _fitted_bays(rows, openings, blind)
 	var pieces: Array = []
 	var broken: Dictionary[String, bool] = {}
-	for piece: Dictionary in TypedRead.arr(crown, "placements"):
-		if TypedRead.flag(piece, "ground") and not openings.is_empty():
+	for home: String in fitted:
+		pieces.append_array(fitted[home])
+	for piece: Dictionary in rows:
+		if TypedRead.flag(piece, "ground"):
+			var key := TypedRead.text(piece, "key")
+			var home := key.get_base_dir()
+			while not home.is_empty() and not fitted.has(home):
+				home = home.get_base_dir()
+			if not home.is_empty():
+				continue
 			var size := _as_vec3(piece.get("size"))
-			var turn := Basis(Vector3.UP, deg_to_rad(TypedRead.num(piece, "yaw")))
 			var centre := _as_vec3(piece.get("origin")) + Vector3.UP * Grid.LEVEL_HEIGHT
-			var box := Transform3D(turn, centre) * AABB(-size * 0.5, size)
+			var box := Transform3D(HouseKitParts.turn_of(piece), centre) * AABB(-size * 0.5, size)
 			if openings.any(func(gap: AABB) -> bool: return gap.intersects(box)):
-				broken[TypedRead.text(piece, "key").get_base_dir()] = true
+				broken[key.get_base_dir()] = true
 				continue
 		pieces.append(piece)
 	skin["placements"] = pieces.filter(func(piece: Dictionary) -> bool:
 		return TypedRead.text(piece, "shape") != "anchor" or not broken.has(TypedRead.text(piece, "key").get_base_dir()))
 	return {"crown": skin, "shift": offset + Vector3.UP * Grid.LEVEL_HEIGHT}
+
+
+static func _fitted_bays(rows: Array, openings: Array[AABB], blind: PackedStringArray) -> Dictionary[String, Array]:
+	var fitted: Dictionary[String, Array] = {}
+	var bays := HouseKitParts.bays_in(rows)
+	for home: String in bays:
+		var bay := bays[home]
+		var anchor := TypedRead.dict_of(rows[bay.anchor])
+		var part := TypedRead.text(anchor, "part")
+		var field := HouseKitParts._row_at(rows, bay, "field-left")
+		if not TypedRead.flag(anchor, "ground") or not part in ["window", "door"] or field.is_empty():
+			continue
+		var turn := HouseKitParts.turn_of(anchor)
+		var foot := HouseKitParts.point(anchor, "origin")
+		var half := HouseKitParts.point(anchor, "size").x * 0.5
+		var top := HouseKitParts.point(field, "origin").y + HouseKitParts.point(field, "size").y * 0.5 - foot.y
+		var span := AABB(Vector3(-half, 0.0, -1.0), Vector3(half * 2.0, top, 2.0))
+		var way := AABB()
+		for gap: AABB in openings:
+			var here := Transform3D(turn, foot + Vector3.UP * Grid.LEVEL_HEIGHT).affine_inverse() * gap
+			if here.intersects(span):
+				way = here
+		var areas: Dictionary[String, Rect2] = {}
+		if way.has_volume():
+			var lintel := HouseKitParts._row_at(rows, bay, "lintel")
+			var post := HouseKitParts.point(HouseKitParts._row_at(rows, bay, "jamb-left"), "size").x
+			var beam := HouseKitParts.point(lintel, "size")
+			var over := turn.inverse() * (HouseKitParts.point(lintel, "origin") - foot)
+			var clear := AABB(Vector3(over.x - beam.x * 0.5, 0.0, -1.0), Vector3(beam.x, over.y - beam.y * 0.5, 2.0))
+			if lintel.is_empty() or part == "door" and clear.grow(HouseKitParts.LEAST).encloses(way):
+				continue
+			areas = _doorway_areas(half, top, way, post, beam.y)
+		elif blind.has(facing_side(turn)):
+			areas["field-left"] = Rect2(-half, 0.0, half * 2.0, top)
+		else:
+			continue
+		var made: Array = []
+		if way.has_volume():
+			anchor = anchor.duplicate()
+			anchor["part"] = "door"
+			made.append(anchor)
+		for tail: String in areas:
+			var area := areas[tail]
+			var source := HouseKitParts._row_at(rows, bay, tail)
+			if source.is_empty() or area.size.x <= HouseKitParts.LEAST or area.size.y <= HouseKitParts.LEAST:
+				continue
+			made.append(_fitted_row(source, anchor, area))
+			var plinth := HouseKitParts._row_at(rows, bay, tail + "/plinth")
+			if is_zero_approx(area.position.y) and not plinth.is_empty():
+				var deep := HouseKitParts.point(plinth, "size").y
+				var low := HouseKitParts.point(plinth, "origin").y - foot.y - deep * 0.5
+				made.append(_fitted_row(plinth, anchor, Rect2(area.position.x, low, area.size.x, deep)))
+		fitted[home] = made
+	return fitted
+
+
+static func _doorway_areas(half: float, top: float, way: AABB, post: float, beam: float) -> Dictionary[String, Rect2]:
+	var left := way.position.x
+	var right := way.end.x
+	var head := way.end.y + beam
+	return {
+		"jamb-left": Rect2(left - post, 0.0, post, head),
+		"jamb-right": Rect2(right, 0.0, post, head),
+		"lintel": Rect2(left, way.end.y, right - left, beam),
+		"field-left": Rect2(-half, 0.0, left - post + half, top),
+		"field-right": Rect2(right + post, 0.0, half - right - post, top),
+		"field-head": Rect2(left - post, head, right - left + post * 2.0, top - head),
+	}
+
+
+static func _fitted_row(row: Dictionary, anchor: Dictionary, area: Rect2) -> Dictionary:
+	var turn := HouseKitParts.turn_of(anchor)
+	var foot := HouseKitParts.point(anchor, "origin")
+	var out := (turn.inverse() * (HouseKitParts.point(row, "origin") - foot)).z
+	var at := foot + turn * Vector3(area.get_center().x, area.get_center().y, out)
+	var made := row.duplicate()
+	made["origin"] = [at.x, at.y, at.z]
+	made["size"] = [area.size.x, area.size.y, HouseKitParts.point(row, "size").z]
+	return made
+
+
+static func facing_side(turn: Basis) -> String:
+	for side: int in Grid.SIDES.size():
+		if RectIndex.side_normal(side).dot(turn.z) > 0.99:
+			return Grid.SIDES[side]
+	return ""
+
+
+static func storey_blind(catalogue: MapCatalogue, room: String) -> PackedStringArray:
+	var blind := PackedStringArray()
+	if catalogue == null or catalogue.layout == null or not WayRecords.ours(catalogue):
+		return blind
+	for side: int in Grid.SIDES.size():
+		for other: String in catalogue.layout.beside(room, side):
+			if BakedRooms.look_sky(catalogue, other) != BakedRooms.OPEN and not blind.has(Grid.SIDES[side]):
+				blind.append(Grid.SIDES[side])
+	return blind
 
 
 static func storey_openings(catalogue: MapCatalogue, room: String) -> Array[AABB]:
@@ -757,10 +914,10 @@ static func storey_openings(catalogue: MapCatalogue, room: String) -> Array[AABB
 		var face := HouseDoor.entry_face(catalogue, room, side)
 		if face.is_empty() or TypedRead.flag(face, "secret"):
 			continue
-		var width := TypedRead.num(TypedRead.dict(face, "window"), "width")
-		if width > 0.0:
-			var gap := AABB(Vector3(-width * 0.5, 0, -1), Vector3(width, Grid.LEVEL_HEIGHT, 2))
-			openings.append(WayObject.window_transform(face) * gap)
+		var window := TypedRead.dict(face, "window")
+		var size := Vector2(TypedRead.num(window, "width"), TypedRead.num(window, "height"))
+		if size.x > 0.0 and size.y > 0.0:
+			openings.append(WayObject.window_transform(face) * AABB(Vector3(-size.x * 0.5, 0, -1), Vector3(size.x, size.y, 2)))
 	return openings
 
 
@@ -784,9 +941,9 @@ static func build(roof: MapRoof, anchor_id: String) -> bool:
 					used[member] = true
 				var delta: Vector3i = roof.cells[i] - anchor_cell
 				var shift := Vector3(float(delta.x) * Grid.SIZE, 0.0, -float(delta.y) * Grid.SIZE)
-				targets.append(storey_plan(crown, shift, storey_openings(roof.map_catalogue, rid)))
+				targets.append(storey_target(roof.map_catalogue, crown, rid, shift))
 		elif outside.has(anchor_id):
-			targets.append(storey_plan(TypedRead.dict(outside, anchor_id), Vector3.ZERO, storey_openings(roof.map_catalogue, anchor_id)))
+			targets.append(storey_target(roof.map_catalogue, TypedRead.dict(outside, anchor_id), anchor_id, Vector3.ZERO))
 	if targets.is_empty():
 		return false
 	return draw_plans(roof, anchor_id, targets)

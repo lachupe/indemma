@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import gzip
 import json
 import sys
 from dataclasses import replace
@@ -17,13 +16,7 @@ from tools.house_lab import plan
 from tools.house_lab.plan import Face, Look, Opening, Shared, room
 
 OUT_PATH = ROOT / "data" / "house_kit" / "outer_crowns.json"
-BREE_CROWNS_PATH = ROOT / "data" / "house_kit" / "bree_crowns.json"
 EDGES_PATH = ROOT / "data" / "world" / "edges.json.gz"
-
-MINI_PARTS = frozenset((
-    "wall", "wall_half", "gable", "roof_plane", "thatch_eave", "thatch_ridge",
-    "dormer_wall", "dormer_roof", "chimney", "chimney_cap", "blind_glass", "plinth",
-))
 
 CROWN_PARTS = frozenset((
     "chimney", "chimney_cap", "chimney_pot", "gable_beam", "gable_post",
@@ -171,78 +164,6 @@ def _extract_outer(fixture: plan.Fixture, member_rooms: list[str]) -> dict:
     }
 
 
-def _build_city_miniature(crowns_path: Path, space_id: str, target_span: float = 14.5, y_boost: float = 1.4) -> dict:
-    with open(crowns_path, encoding="utf-8") as handle:
-        cdoc = json.load(handle)
-    with gzip.open(EDGES_PATH, "rt", encoding="utf-8") as handle:
-        ed = json.load(handle)
-    frooms = ed["frames"][space_id]["rooms"]
-    crowns = cdoc["crowns"]
-    anchors = [a for a in crowns if a in frooms]
-    xs = [frooms[a][0] * 16.0 for a in anchors]
-    zs = [-frooms[a][1] * 16.0 for a in anchors]
-    es = [frooms[a][5] for a in anchors]
-    cx = (min(xs) + max(xs)) * 0.5
-    cz = (min(zs) + max(zs)) * 0.5
-    base_e = min(es)
-    span = max(max(xs) - min(xs) + 32.0, max(zs) - min(zs) + 32.0, 16.0)
-    sc = target_span / span
-    sy = sc * y_boost
-    kept = []
-    for anchor in anchors:
-        row = frooms[anchor]
-        bx = row[0] * 16.0 - cx
-        bz = -row[1] * 16.0 - cz
-        by = row[5] - base_e
-        source = crowns[anchor]
-        for p in source["placements"] + source.get("miniature_ground", []):
-            part = p.get("part", "")
-            if part not in MINI_PARTS or p["role"] == "anchor":
-                continue
-            ox, oy, oz = p["origin"]
-            sx_p, sy_p, sz_p = p["size"]
-            mx = round((bx + ox) * sc, 4)
-            my = round((by + oy) * sy, 4)
-            mz = round((bz + oz) * sc, 4)
-            if part == "plinth":
-                my = round(my - 0.35, 4)
-                msy = round(sy_p * sy + 0.70, 4)
-            else:
-                msy = round(sy_p * sy, 4)
-            out = {
-                "key": f"{anchor}/{p['key']}",
-                "part": part,
-                "shape": p["shape"],
-                "role": p["role"],
-                "layer": p["layer"],
-                "origin": [mx, my, mz],
-                "size": [round(sx_p * sc, 4), msy, round(sz_p * sc, 4)],
-                "yaw": p["yaw"],
-                "pitch": p["pitch"],
-                "material": p.get("material", ""),
-            }
-            if p.get("roll"):
-                out["roll"] = p["roll"]
-            if p.get("colour"):
-                out["colour"] = p["colour"]
-            if p.get("apex") is not None:
-                out["apex"] = p["apex"]
-            if p.get("shape") == "hull":
-                out["points"] = [
-                    [round(pt[0] * sc, 4), round(pt[1] * sy, 4), round(pt[2] * sc, 4)]
-                    for pt in p["points"]
-                ]
-                out["faces"] = p["faces"]
-            kept.append(out)
-    return {
-        "key": f"{space_id}-miniature",
-        "family": "timber",
-        "old": False,
-        "rooms": anchors,
-        "placements": kept,
-    }
-
-
 def portal_plan(fixture: plan.Fixture, members: list[str], space: str, rows: dict) -> dict:
     entries = [(key, face) for key, row in rows.items() if row.get("drawer") == "model:" + space
                for face in row["faces"].values() if face["room"] in members and face.get("exit")]
@@ -279,8 +200,6 @@ def build_outer_crowns() -> dict:
     spaces = {
         "space:house-15120": portal_plan(_khuzur_fixture(), ["15120", "15121"], "space:house-15120", rows),
     }
-    if BREE_CROWNS_PATH.exists():
-        spaces["space:bree"] = _build_city_miniature(BREE_CROWNS_PATH, "space:bree")
     return {"schema": "house-kit-outer-1", "spaces": spaces}
 
 

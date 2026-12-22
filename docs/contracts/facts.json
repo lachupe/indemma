@@ -3469,15 +3469,16 @@
   },
   {
    "id": "course.height",
-   "sees": "how tall a fence or a palisade stands along a side and beside its gate (MAPEDIT.901)",
+   "sees": "how tall a fence, a palisade or a hedge stands along a side and beside its gate, and how thick a hedge of that height is (MAPEDIT.901, MAPEDIT.1477)",
    "stage": "shared data",
    "owner": "data/course_heights.json",
    "record": "data/course_heights.json",
    "readers": [
-    "bake/land/course_heights.py",
+    "bake/shared/course_heights.py",
     "src/runtime/rooms/course_heights.gd",
     "bake/side_pieces/side_pieces.py",
     "bake/side_pieces/side_bodies.py",
+    "bake/sockets/socket_fit.py:hedge_line",
     "src/runtime/rooms/room_borders.gd"
    ],
    "mirrors": [],
@@ -7950,8 +7951,37 @@
    "state": "settled"
   },
   {
+   "id": "town.outside",
+   "sees": "what a town looks like from outside its hedge: its own houses, in their form, paint and roofs, at their rooms' places and heights, inside the line its hedge is laid on, the ground between them as turf, its roads to the gates and its hillside homes; never house models beside them",
+   "stage": "game runtime",
+   "owner": "src/runtime/houses/small_town.gd",
+   "record": "data/house_kit/bree_crowns.json#crowns.small",
+   "readers": [
+    "src/runtime/world/gem_stand.gd:stand"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\\b(seat_city|_build_city_miniature|town_parts)\\s*\\(",
+     "allow": [],
+     "known": [],
+     "removed_by": "MAPEDIT.1477",
+     "sample": [
+      "def seat_city(plan, half_width, half_depth, road_half):",
+      "\tvar parts := town_parts(holder, row)"
+     ]
+    }
+   ],
+   "guards": [
+    "tests/test_small_form.py"
+   ],
+   "drawn_check": "tests/small_town_smoke.gd (every home of the town is drawn once and none twice, on the drawn ground, inside the hedge's own line, in two draws, its roads leaving level by the gates)",
+   "ticket": "MAPEDIT.1477",
+   "state": "open"
+  },
+  {
    "id": "town.dike",
-   "sees": "where a town's dike runs, how deep, and which bridge spans it: the one line its space states, dug in the town's own land clear of its rooms and whole under a road out, and on the sides of its picture from outside that the line closes, the hedge there on its inner lip; its hedges stand no green ditch mounds of their own",
+   "sees": "where a town's dike runs, how deep, and which bridge spans it: the one line its space states, dug in the town's own land clear of its rooms and whole under a road out, and on the sides of its picture from outside that the line closes, the hedge there on its inner lip; its hedges stand no green ditch mounds of their own, and a side whose line it takes keeps no fence",
    "stage": "1 the hand",
    "owner": "bake/inputs/earthworks_spec.py",
    "record": "data/overlays/layout_hand.json#spaces.earthworks",
@@ -7962,8 +7992,11 @@
     "bake/side_pieces/frame_land.py:make",
     "bake/side_pieces/side_frames.py:flat_ground",
     "bake/side_pieces/side_frames.py:lay_storey",
+    "bake/side_pieces/side_frames.py:over_dike",
+    "bake/sockets/socket_bed.py:lay",
     "bake/sockets/socket_bed.py:resolve",
     "bake/sockets/socket_fit.py:ring_lines",
+    "src/runtime/houses/small_town.gd:seat",
     "src/runtime/world/instance_surround.gd:gather_some",
     "src/runtime/world/surround_mesh.gd:earthworks_of",
     "src/shared/map/frame_land_file.gd:land_under_deck"

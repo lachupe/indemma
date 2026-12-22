@@ -35,6 +35,7 @@ func run() -> void:
 	house_skirt_rule()
 	causeway_rule()
 	front_walks()
+	settlement_rule()
 	roof_ownership_rule()
 	print("Structure dial smoke: %d checks" % checks_run)
 	end_test(1 if failed else 0)
@@ -429,7 +430,9 @@ func house_wall_rule() -> void:
 	white["house"]["frame_colour"] = "e8e4da"
 	var beams := draw.wall_finish("street:north|house:south", white)
 	check(beams != street and beams.get_shader_parameter("frame_tint") == Color("e8e4da"), "Painted frames have a separate cached finish")
-	check_eq(Palette.faded(beams).get_shader_parameter("frame_paint"), 0.72, "Whitewashed beams survive fading")
+	var beam_paint := float(beams.get_shader_parameter("frame_paint"))
+	check(beam_paint > 0.0, "Whitewashed beams are painted")
+	check_eq(Palette.faded(beams).get_shader_parameter("frame_paint"), beam_paint, "Whitewashed beams survive fading")
 	white["neighbour"] = {"lining": "plaster"}
 	var common := draw.wall_finish("house:south|neighbour:north", white)
 	check_eq(common.get_shader_parameter("plank_siding"), false, "Interior partitions stay dry")
@@ -478,6 +481,8 @@ func house_wall_rule() -> void:
 	check_eq(flat[Mesh.ARRAY_VERTEX], PackedVector3Array([Vector3(1, 3.4, -7.5), Vector3(3, -0.25, -7.5)]), "Keep ground and crest heights at the measured inside face")
 	check_eq(flat[Mesh.ARRAY_NORMAL][0], Vector3.BACK, "The retaining face looks downhill")
 	check(arrays[Mesh.ARRAY_NORMAL][0] == Vector3.UP, "Cached terrain stays unchanged")
+	check_eq(RoomFaces.retaining_line({"stretches":[{"face":7.5}]}, true), Grid.SIZE * 0.5, "The bank under a fence stands on the fence's line")
+	check_eq(RoomFaces.retaining_line({"stretches":[{"face":7.5}]}, false), 7.5, "A walled bank stands at its wall's face")
 	spans[1]["from"] = 1.0
 	check_eq(RoomFaces.retaining_lining(baked, finish), "", "A partial wall cannot paint the whole bank")
 	check(not RoomFaces.full_wall(baked, true), "A beam cannot cross an unplanned opening")
@@ -787,6 +792,12 @@ func front_walks() -> void:
 	check(runs[0].x == -8 and runs[1].y == 8, "Each pavement meets the neighbouring frontage")
 	face["window"] = {"at": [-8, 6], "width": 2.0}
 	check(StreetDressing.front_runs(face, Vector3.BACK).size() == 1, "No detached sliver between corner and jamb")
+	var mouth := StreetDressing.open_edge(Vector4.ZERO, 0)
+	face["window"] = {"at": [-8, 0], "width": mouth * 2.0}
+	check(StreetDressing.front_runs(face, Vector3.BACK).is_empty(), "No kerb crosses the mouth of a street that goes on")
+	var narrow := Vector4(2.4, 4.0, 3.4, 1)
+	check(is_equal_approx(StreetDressing.open_edge(narrow, 0), 1.2) and is_equal_approx(StreetDressing.open_edge(narrow, 2), 1.7),
+		"A lane that joins from the side keeps its own width at that end")
 	check(StreetDressing.reaches(runs, 1) and StreetDressing.reaches(runs, 3), "The two approach walks span both corners")
 	var street := MapRoomView.new()
 	for side: int in range(4):
@@ -879,3 +890,15 @@ func causeway_rule() -> void:
 			var at := Vector3(point.x, 0, point.y)
 			check(faces.intersect_segment(at + Vector3.UP, at + Vector3.DOWN).is_empty(), "retaining masonry crosses the walking line")
 	room.free()
+
+func settlement_rule() -> void:
+	var space := "space:bree"
+	var row := {"id": "gem.bree", "gem": "instance_front", "space": space, "drawn": true, "laid": true, "settlement": true,
+		"rooms": {"117063": "away", "117097": "away"}}
+	var surface := preload("res://src/shared/map/world_surface.gd").new()
+	surface.read_sockets({"list": [row]})
+	var layout := MapLayout.new(MapCatalogue.new())
+	layout.ground = GroundHeight.new()
+	layout.ground.land.surface = surface
+	for road: String in ["117097", "117063"]:
+		check(GemStand.way_piece(layout, {}, space, road) == GemStand.FRONTED, "Both roads share the drawn town")

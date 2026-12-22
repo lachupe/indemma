@@ -218,28 +218,33 @@ static func resolved(map_data: MapCatalogue, section: String) -> Dictionary:
 		return {}
 	return TypedRead.dict(TypedRead.dict_of(map_data.derived_get(PLANS, &"current")), section)
 
-func register_hillside_home(room: String) -> void:
-	if not BakedRooms.flag(catalogue, room, "home") or BakedRooms.sky(catalogue, room) != BakedRooms.ROOFED \
-			or BakedRooms.look_sky(catalogue, room) != BakedRooms.UNDERGROUND:
-		return
-	var layout := catalogue.layout
-	if RectIndex.authored_dims(layout, room) != Vector2.ONE or layout.frame_of(room) == MapLayout.WORLD:
-		return
-	var cell := RectIndex.authored_cell(layout, room)
+static func hillside_ways(map_data: MapCatalogue, room: String) -> Array[Array]:
 	var ways: Array[Array] = []
-	var edges := BakedEdges.of(catalogue)
+	if not BakedRooms.flag(map_data, room, "home") or BakedRooms.sky(map_data, room) != BakedRooms.ROOFED \
+			or BakedRooms.look_sky(map_data, room) != BakedRooms.UNDERGROUND:
+		return ways
+	var layout := map_data.layout
+	if RectIndex.authored_dims(layout, room) != Vector2.ONE or layout.frame_of(room) == MapLayout.WORLD:
+		return ways
+	var cell := RectIndex.authored_cell(layout, room)
+	var edges := BakedEdges.of(map_data)
 	for side: int in Grid.SIDES.size():
 		var edge := edges.record_at(room, side)
 		if edge == null:
 			continue
 		var outside := edge.far_of(room)
-		if outside.is_empty() or not catalogue.rooms.has(outside) or layout.frame_of(outside) != layout.frame_of(room):
+		if outside.is_empty() or not map_data.rooms.has(outside) or layout.frame_of(outside) != layout.frame_of(room):
 			continue
 		if RectIndex.authored_cell(layout, outside) != cell + Grid.OFFSETS[side]:
 			continue
 		ways.append([cell, side, outside, not edge.door.is_empty(), room])
+	return ways
+
+func register_hillside_home(room: String) -> void:
+	var ways := hillside_ways(catalogue, room)
 	if ways.is_empty():
 		return
+	var cell := RectIndex.authored_cell(catalogue.layout, room)
 	var roof := {"smial": true, "wall_entrances": true, "ways": ways, "house": {}}
 	var house := {"rooms": [room], "front": front_of(roof, [cell])}
 	planned_clusters[room] = {"anchor": room, "rooms": [room], "cells": [cell], "capped": [false],

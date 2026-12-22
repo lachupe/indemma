@@ -11,6 +11,7 @@ from bake.ways import way_records
 from tools.house_lab import bree, framing
 from tools.house_lab import parts as P
 from tools.house_lab import plan
+from tools.house_lab.small_form import small_form
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT_PATH = ROOT / "data" / "house_kit" / "bree_crowns.json"
@@ -650,6 +651,7 @@ def build_crowns() -> dict:
         crown["placements"] = [p for p in crown["placements"] if not p.get("ground")]
         if sign:
             crown["placements"].append(inn_sign(dict(crown, placements=ground), *sign))
+        crown["small"] = small_form(ground + crown["placements"])
         upper = [round(p["origin"][1] - p["size"][1] / 2, 4)
                  for p in crown["placements"] if p["part"] in ("wall", "wall_half")]
         crown["wall_top"] = min(upper) if upper else max(
@@ -659,7 +661,7 @@ def build_crowns() -> dict:
     east_gate = "120214:west|120219:east"
     if ed["sides"]["rows"][east_gate]["leaf"]["kind"] != "iron_gate":
         raise ValueError(f"{east_gate}: expected the paired iron gate")
-    return {"schema": "house-kit-crowns-1", "crowns": crowns,
+    return {"schema": "house-kit-crowns-1", "space": TOWN_FRAMES[0], "crowns": crowns,
             "gate_models": {east_gate: {"bars": 5}, "11507:south|11602:north": {"arch_radius": 1.35},
                             "3373:north|3855:south": {"lift_frame": "space:fornost-erain", "bars": 7,
                                                       "outer_pair": "opening_door_leaf_studded_gate"}}}

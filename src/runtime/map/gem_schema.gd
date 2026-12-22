@@ -108,6 +108,9 @@ static func gem_fault(value: Variant) -> String:
 		return "enclosure is not {kind, ...}"
 	if row.has("enclosure") and str(row["enclosure"]["kind"]) == "hedge" and not hedge_open_ok(TypedRead.dict_of(row["enclosure"]).get("open", [])):
 		return "hedge open is not a list of [side, from, to]"
+	var ring: Dictionary = TypedRead.dict(row, "enclosure")
+	if ring.has("height") and (not OverlaySchema.finite_number(ring["height"]) or TypedRead.num(ring, "height") <= 0.0):
+		return "enclosure height is not a number over 0"
 	var parts: Variant = row.get("parts", [])
 	if not parts is Array:
 		return "parts is not a list"
@@ -115,6 +118,10 @@ static func gem_fault(value: Variant) -> String:
 		var part: Variant = parts[n]
 		if not _gem_part_ok(part):
 			return "part %d is not {piece[, at [east, north], turn, scale, count, corner, near, role, rise]}" % n
+	if row.has("settlement"):
+		var settlement_why: String = settlement_fault(row)
+		if not settlement_why.is_empty():
+			return settlement_why
 	if row.has("exits"):
 		var exits_why: String = exits_fault(row["exits"])
 		if not exits_why.is_empty():
@@ -122,6 +129,19 @@ static func gem_fault(value: Variant) -> String:
 	for field: String in ["reason", "author", "made"]:
 		if str(row.get(field, "")).strip_edges().is_empty():
 			return "no reason, author or made"
+	return ""
+
+
+static func settlement_fault(row: Dictionary) -> String:
+	var enclosure: Dictionary = TypedRead.dict(row, "enclosure")
+	if not row["settlement"] is bool or row.get("gem") != "instance_front" or not row.get("size") is Array or not OverlaySchema.finite_number(enclosure.get("inset")):
+		return "settlement is not true or false on an instance_front with a size and an enclosure inset"
+	if not TypedRead.flag(row, "settlement"):
+		return ""
+	var parts: Array = TypedRead.arr(row, "parts")
+	for n: int in parts.size():
+		if not TypedRead.dict_of(parts[n]).has("at"):
+			return "part %d of the settlement has no at" % n
 	return ""
 
 
