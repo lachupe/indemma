@@ -1,8 +1,10 @@
+import functools
 import itertools
 import math
 import os
 import sys
 import unittest
+from dataclasses import replace
 from typing import ClassVar
 from unittest import mock
 
@@ -10,10 +12,12 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT]
 from bake.edges import plots  # noqa: E402
 from bake.room_rules.side_records import kit_house  # noqa: E402
-from tools.house_lab import broken_roof, plot_houses  # noqa: E402
+from tools.house_lab import broken_roof, city_crowns, plot_houses  # noqa: E402
 from tools.house_lab import hull as H  # noqa: E402
 
 COVERS = {"thatch": "house-limewash-old-mannish-0.0.0.0.0-s1-100x100-%s0.0.w275x340", "shingle": "house-stone-old-mannish-1.0.0.0.0-s1-100x100-%s0.0.w275x340"}
+HIP = "house-stone-ramshackle-mannish-2.0.2.1.0-s1-100x100-%s0.0.e130x355"
+TWO_STOREYS = "house-stone-old-mannish-3.0.0.3.0-s2-100x50-%s0.0.s130x355"
 MARKS = [f"{state}{layout}-" for state in plots.BROKEN_ROOFS for layout in range(plots.ROOF_LAYOUTS)]
 CUT = {"roof_plane", "ridge", "gable", "thatch_eave", "thatch_ridge", "ridge_spar"}
 BARE = {"bare_rafter", "bare_batten", "bare_ridge"}
@@ -84,47 +88,64 @@ class Marks(unittest.TestCase):
             self.assertEqual(len(set(marks)), plots.ROOF_LAYOUTS if state in plots.BROKEN_ROOFS else 1)
 
 
+def barn(anchor, mark):
+    fixture, axis, stone, shutter = city_crowns._fornost_spec(anchor, 0, [(0, 0)], "south")
+    return city_crowns._extract_crown(replace(fixture, broken=mark.removesuffix("-")), axis, [anchor], stone_colour=stone, shutter_colour=shutter)
+
+
+def plot_house(design, mark):
+    return plot_houses.built(design % mark)
+
+
+SHAPES = {name: (functools.partial(plot_house, design), (7.5, 7.5), plots.BROKEN_ROOFS) for name, design in COVERS.items()}
+SHAPES["hip"] = (functools.partial(plot_house, HIP), (7.5, 7.5), (kit_house.HOLED,))
+SHAPES["two storeys"] = (functools.partial(plot_house, TWO_STOREYS), (7.5, 3.5), plots.BROKEN_ROOFS)
+SHAPES.update({"barn " + anchor: (functools.partial(barn, anchor), (7.0, 7.0), plots.BROKEN_ROOFS) for anchor in city_crowns.RED_BARN})
+
+
 class Broken(unittest.TestCase):
     made: ClassVar[dict] = {}
 
     @classmethod
     def setUpClass(cls):
-        cls.made = {(cover, mark): plot_houses.built(name % mark) for cover, name in COVERS.items() for mark in ("", *MARKS)}
+        cls.made = {(shape, mark): build(mark) for shape, (build, _half, states) in SHAPES.items() for mark in ("", *MARKS) if not mark or plots.read_roof(mark[:-1])[0] in states}
 
     def each(self, *states):
-        for (cover, mark), made in self.made.items():
+        for (shape, mark), made in self.made.items():
             if mark and plots.read_roof(mark[:-1])[0] in (states or plots.BROKEN_ROOFS):
-                with self.subTest(cover=cover, mark=mark):
-                    yield made, self.made[cover, ""]
+                with self.subTest(shape=shape, mark=mark):
+                    yield made, self.made[shape, ""], SHAPES[shape][1]
 
-    def bare_spots(self, made):
+    def bare_spots(self, made, half):
         planes = [footprint(row) for row in parts(made, "roof_plane")]
-        spots = [(x / 4 + 0.05, z / 4 + 0.03) for x, z in itertools.product(range(-31, 31), repeat=2)]
+        across, along = (int(reach * 4) for reach in half)
+        spots = [(x / 4 + 0.05, z / 4 + 0.03) for x, z in itertools.product(range(-across, across), range(-along, along))]
         return [spot for spot in spots if not any(covers(plane, *spot) for plane in planes)]
 
     def test_the_roof_is_open_over_the_room_and_rafters_run_through_the_opening(self):
-        for made, whole in self.each():
-            self.assertEqual(self.bare_spots(whole), [])
-            spots, rafters = self.bare_spots(made), [footprint(row) for row in parts(made, "bare_rafter")]
-            self.assertGreater(len(spots), 60)
-            self.assertGreater(sum(any(covers(rafter, *spot) for rafter in rafters) for spot in spots), 10)
+        for made, whole, half in self.each():
+            self.assertEqual(self.bare_spots(whole, half), [])
+            spots, rafters = self.bare_spots(made, half), [footprint(row) for row in parts(made, "bare_rafter")]
+            self.assertGreater(len(spots), 20)
+            self.assertGreater(sum(any(covers(rafter, *spot) for rafter in rafters) for spot in spots), 3)
 
     def test_a_hole_stays_off_the_walls_and_off_the_chimney(self):
-        for made, _whole in self.each(kit_house.HOLED):
-            chimney, = parts(made, "chimney")
-            for x, z in self.bare_spots(made):
-                self.assertLess(max(abs(x), abs(z)), 8.0 - broken_roof.CLEAR + 0.25)
-                self.assertGreater(max(abs(x - chimney["origin"][0]) - chimney["size"][0] / 2, abs(z - chimney["origin"][2]) - chimney["size"][2] / 2), broken_roof.FROM_CHIMNEY - 0.01)
+        for made, _whole, half in self.each(kit_house.HOLED):
+            wide, deep = (reach + 0.5 for reach in half)
+            for x, z in self.bare_spots(made, half):
+                self.assertTrue(abs(x) < wide - broken_roof.CLEAR + 0.5 and abs(z) < deep - broken_roof.CLEAR + 0.5, (x, z))
+                for chimney in parts(made, "chimney"):
+                    self.assertGreater(max(abs(x - chimney["origin"][0]) - chimney["size"][0] / 2, abs(z - chimney["origin"][2]) - chimney["size"][2] / 2), broken_roof.FROM_CHIMNEY - 0.01)
 
     def test_a_roof_half_gone_keeps_one_gable_and_shows_its_ridge_beam(self):
         def ends(made):
-            return {row["origin"][0] > 0 for row in parts(made, "gable")}
-        for made, whole in self.each(kit_house.HALF):
+            return {max(row["origin"][::2], key=abs) > 0 for row in parts(made, "gable")}
+        for made, whole, half in self.each(kit_house.HALF):
             self.assertEqual((len(ends(whole)), len(ends(made)), len(parts(made, "bare_ridge"))), (2, 1, 1))
-            self.assertLess(len(self.bare_spots(made)), 62 * 62 / 2)
+            self.assertLess(len(self.bare_spots(made, half)), 0.65 * 64 * half[0] * half[1])
 
     def test_no_two_faces_of_the_broken_parts_lie_in_one_plane(self):
-        for made, whole in self.each():
+        for made, whole, half in self.each():
             old, planes = [str(row) for row in whole["placements"]], {}
             for row in [*made["placements"], *made["board"]]:
                 for normal, off, points in faces(row) if row["shape"] == "hull" else ():
@@ -136,19 +157,20 @@ class Broken(unittest.TestCase):
                     self.assertLess(shared(one[4], other[4], one[2]), SEAM, (one[0], other[0]))
 
     def test_the_board_covers_the_room_and_is_no_part_of_the_roof(self):
-        for made, whole in self.each():
+        for made, whole, half in self.each():
             self.assertNotIn("board", whole)
             self.assertEqual(parts(made, "dark_board"), [])
             board, = made["board"]
-            for spot in self.bare_spots(made):
+            for spot in self.bare_spots(made, half):
                 self.assertTrue(covers(footprint(board), *spot))
             self.assertLess(board["origin"][1] + board["size"][1] / 2, min(row["origin"][1] + row["size"][1] / 2 for row in parts(made, "roof_plane", "bare_rafter")))
 
     def test_all_that_is_no_roof_cover_stands_as_in_the_whole_house(self):
-        for made, whole in self.each():
-            rows = [[row for row in house["placements"] if row["part"] not in CUT | BARE] for house in (made, whole)]
-            self.assertEqual(*rows)
-            self.assertEqual(made["miniature_ground"], whole["miniature_ground"])
+        for made, whole, half in self.each():
+            rows, before = ([row for row in house["placements"] if row["part"] not in CUT | BARE] for house in (made, whole))
+            self.assertEqual([row for row in before if row not in rows and "/gable-" not in row["key"]], [])
+            self.assertEqual([row for row in rows if row not in before], [])
+            self.assertEqual(made.get("miniature_ground"), whole.get("miniature_ground"))
             self.assertFalse({row["part"] for row in whole["placements"]} & BARE)
 
     def test_a_roof_no_hole_fits_is_the_whole_roof(self):

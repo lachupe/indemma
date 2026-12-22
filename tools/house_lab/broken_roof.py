@@ -11,7 +11,7 @@ from tools.house_lab import parts as P
 BAND = 0.75
 CLEAR, FROM_CHIMNEY, FROM_END = 1.0, 0.6, 2.4
 RAFTER, RAFTER_DEEP, RAFTER_EACH, SINK, SEAT = 0.16, 0.2, 1.05, 0.02, 0.4
-BATTEN, STUB = 0.1, 0.6
+BATTEN, STUB = 0.12, 0.6
 BEAM, BEAM_DEEP, BEAM_BACK = 0.24, 0.3, 1.0
 LIP, LIP_LOW = 0.45, 0.15
 BARE_REACH = 2.3
@@ -66,8 +66,6 @@ def shingled(shape: list[tuple[float, float]]) -> list[tuple[tuple[float, float]
 
 
 class BrokenRoof:
-    """Cuts the holes, or the half that is gone, out of the planes of one range and lays the bare timber under them."""
-
     def __init__(self, roof, mark: str):
         self.roof, (self.state, self.layout) = roof, plots.read_roof(mark)
         self.straw = roof.cover.key == "thatch"
@@ -180,7 +178,6 @@ class BrokenRoof:
         return band.left if self.torn_end else band.right
 
     def kept(self, r, side: int, low: float, high: float) -> tuple[float, float]:
-        """The stretch of the ridge (side 0) or of an eave that the torn end leaves standing."""
         if r is not self.range or self.torn_end < 0:
             return low, high
         ends = [self.edge_of(gap.bands[0])[0] for gap in self.gaps] if side == 0 else [self.edge_of(gap.bands[-1])[1] for gap in self.gaps if gap.side == side]

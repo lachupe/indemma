@@ -371,7 +371,7 @@ def _fornost_spec(anchor: str, idx: int, cells: list[tuple[int, int]], door_side
         fix, axz = _build_fixture(
             key, about, cells, 2, ridge, "gable", "shingle", 48.0,
             door_side=door_side, stone_to=0,
-            face=plan.Face(pattern="boards", infill="plank", paint="terracotta", windows="plain"),
+            face=plan.Face(pattern="boards", infill="plank", paint="ox_red", windows="plain"),
             chimney=False, old=True,
         )
         return fix, axz, "", ""
