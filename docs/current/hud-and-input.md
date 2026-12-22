@@ -290,7 +290,10 @@ packages the decoder knows, and any text in the form of a kind id (the client ho
 `ImportantLog.incoming`, the router's positions and `on_every`, registered after the readers, so `$gmcp` is current) and raises them
 to `CommandEngine.hear_event()`, which looks the name up in a dictionary built with the effective rules. The payload is flattened to
 `event.FIELD` by `GmcpValues.flat()`. An event heard while a command runs waits for the end of the outermost run; one heard while an
-event rule runs, a script it started included, is dropped (the loop bound; after a script's wait the fire limit bounds it). `connected`, `disconnected` and `left` run outside play, with everything for MUME refused
+event rule runs, a script it started included, is dropped (the loop bound; after a script's wait the fire limit bounds it).
+`target` comes when the target or its word (`TargetState.target_word()`) changed: compared at a pick and, while a rule asks for it,
+after the readers of `Char.Vitals` and `Room.Chars`; picks made while a package is handled are raised once, when its readers are done.
+`connected`, `disconnected` and `left` run outside play, with everything for MUME refused
 (`CommandEngine.withheld`, read by `CommandSink.refusal()`).
 
 **Shipped reactions** (FEAT.547; `docs/current/session-and-protocol.md`): under the rules table's Reactions filter stand the shipped

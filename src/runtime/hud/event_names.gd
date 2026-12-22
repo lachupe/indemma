@@ -15,7 +15,7 @@ const OWN: Dictionary[String, String] = {
 	PLAYING: "your character is in the game; no fields",
 	LEFT: "your character left the game (rented, quit, the menu, MUME gone); no fields; runs client commands only",
 	ROOM: "you came to another room; $event.id (MUME's number, empty where it gives none), $event.name",
-	TARGET: "your target changed; $event.word (what $target holds then, empty without a target), $event.name",
+	TARGET: "your target, or the word for it, changed; $event.word (what $target holds then, empty without a target), $event.name",
 }
 const KIND_FIELDS: String = "$event.line, $event.kind, $event.level, $event.who and $event.said where someone speaks"
 const NO_SENDS: String = "An #event rule for connected, disconnected or left runs client commands only: nothing is sent to MUME."

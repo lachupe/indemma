@@ -676,7 +676,7 @@ func _begin() -> void:
 	if targets == null:
 		return
 	var pick: int = targets.selected
-	if pick == _target_pick and not _target_synced:
+	if pick == _target_pick and not _target_synced and engine.vars.has("target"):
 		return
 	_target_pick = pick
 	var word: String = targets.target_word()
