@@ -198,7 +198,7 @@ class MadeUp:
         begun["settle_floors"] = {at(4, 3), at(14, 3)}
         self.begun = solve_prepare.Begun(
             layer=made_up_layer(self.rooms), in_spaces={"950"}, house_rooms=set(), spaces=spaces, solve_out={"950"}, way_in=way_in, beds={},
-            stand_in=stand_in, solve_body=body, id_of_key={}, story=begun, readings=made_up_readings(), land=made_up_land())
+            stand_in=stand_in, solve_body=body, story=begun, readings=made_up_readings(), land=made_up_land())
         self.rest = ({at(1, 1): 0.5, at(14, 1): 2.0}, [(at(6, 4), "north", "down", 3.0, "FL.1")], {(at(0, 1), "west"), (at(15, 0), "north")})
 
     @staticmethod

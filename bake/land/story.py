@@ -659,7 +659,7 @@ def story_begin(rooms, body, left_out, hand_path, elevation_folder=None, id_of_k
     story = {"world": world, "links": links, "land": land, "enforced": enforced, "cycle": cycle, "needs": needs,
              "statement_edges": edges, "fall_edges": len(falls), "water_falls": fall_rows, "water_fall_edges": water_edges, "unions": [sorted(g, key=int) for g in merged], "statements": results,
              "storeys": storeys, "dropped": dropped, "squeezed": squeezed, "occupied": occupied, "unpaired": unpaired, "elevation_zero": zeros,
-             "elevation_outcomes": elevation_outcomes, "hand_path": hand_path, "clues": len(clue_rows), "stacked_links": sum(1 for link in links if stacked(link))}
+             "elevation_outcomes": elevation_outcomes, "clues": len(clue_rows), "stacked_links": sum(1 for link in links if stacked(link))}
     return story
 
 
@@ -1188,8 +1188,8 @@ def story_finish(story, rooms, fine, fine_rooms, box, fixed=None):
     # FIX.832: each `elevation` line and each `set_in` statement answered (bake/inputs/hand_receipts.py, the one writer of the receipts)
     book = hand_receipts.new_book()
     hand_receipts.elevation_receipts(book, story.get("elevation_outcomes") or [], floors)
-    if story.get("hand_path"):
-        hand_receipts.set_in_receipts(book, os.path.basename(story["hand_path"]), hand_layers.statements(story["hand_path"]), statements)
+    hand = hand_layer_files.path_of("heights")
+    hand_receipts.set_in_receipts(book, os.path.basename(hand), hand_layers.statements(hand), statements)
     # FIX.798 call C: the hand's face lines, a side each (Fable's review: through note(), no format of their own)
     from bake.side_plan import side_hand
     lines, refused = side_hand.face_lines(hand_layer_files.OVERLAYS)          # (where room_heights() reads them for the bound)
