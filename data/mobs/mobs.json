@@ -29002,7 +29002,13 @@
     "archetype": "man",
     "at": "2026-12-22",
     "by": "hand",
-    "height": 1.95
+    "height": 1.95,
+    "accessories": [
+     {
+      "kind": "staff",
+      "tint": "#2e2c2a"
+     }
+    ]
    }
   },
   "old man willow": {

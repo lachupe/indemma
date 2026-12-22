@@ -47,6 +47,12 @@
 			"title": "Saruman",
 			"archetype": "man",
 			"height": 1.95,
+			"accessories": [
+				{
+					"kind": "staff",
+					"tint": "#2e2c2a"
+				}
+			],
 			"verified": false,
 			"evidence": "The MUME wiki lists him as 'old man (saruman)', level 33, in Isengard; that short name is too common to match, so only his own names count. Very likely he: 'An old man, swathed in a great light-coloured cloak, is standing here.' in 20357 Mountains, at the edge of Fangorn; there the short name 'an old man' is bound to a townsman and wins. Its body Man_Wizard_Male_Meshy.glb since 2026-10-09 (TODO A.18), the Standout 7 one after it. Tripo body of its own, 2026-12-22 (FEAT.662)."
 		},
