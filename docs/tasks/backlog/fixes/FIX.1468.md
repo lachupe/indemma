@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Found 2026-12-22, by the review of PERF.167's merge (by reading, not reproduced)
+
+src/runtime/editor/props/overlay_editor.gd apply() writes the overlay and rebuilds the room, but RoomFill.settle_knowledge (src/runtime/rooms/room_fill.gd) drops kept facts only for new knowledge or a new layout version. With prepare_wall_facts on, the floor, the own wear, the side kits and the deck arms (deck_ways) of the edited room and its neighbours stay as they were until the next start: a deck added or removed keeps its old arms. Already so on main before PERF.167. Cause to change: an overlay change must unmake the rows of the room and the rooms beside it, by the one rule finds use (forget_closures). Acceptance: after an overlay edit the kept facts of the room and its neighbours equal ShellFacts.of. Related: FIX.1021.
