@@ -31,6 +31,8 @@ Check the ticket and later decisions before reopening an old item.
   generates images. DeepSeek is not used for now (0455).
 - Remove a bug class at its source (0019). One writer per fact (0212). The user's words and questions to the user: 0508, 0201.
 - Where files live: [repository and storage guide](../manual/store-and-machine.md#where-a-file-goes), 0514.
+- New commits in the public indemma-libs carry the author name `lachupe`, as in the client; history stays as it is. In a new clone or
+  submodule: `git config --local user.name lachupe` (the user, 2026-12-22; here).
 - When a feature depends on final room positions, settle the geometry first. Check the drawn result and interaction as well as
   layout. Keep before/after edits reproducible, with
   reasons, undo and named places to look at. Headless tests do not show that something reads well on screen (here).
