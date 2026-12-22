@@ -1214,6 +1214,7 @@
     "bake.side_pieces.support",
     "bake.side_pieces.tile_pieces",
     "bake.side_pieces.town_houses",
+    "bake.side_pieces.tree_heights",
     "bake.side_pieces.walk_step",
     "bake.side_pieces.way_clear",
     "bake.side_pieces.yard_kinds"

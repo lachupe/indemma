@@ -50,6 +50,7 @@ func run() -> void:
 	check_bare()
 	check_bridge_is_the_arch()
 	check_side()
+	check_lone_tree_height()
 	check_stable()
 	check_ways_and_people()
 	OS.set_environment(GraphicsSettings.LAND_FEATURES_ENV, "0")
@@ -186,6 +187,24 @@ func check_side() -> void:
 		if checked >= ROOMS_EACH:
 			break
 	check_that(checked > 0, "some room whose words name a side was checked: %s" % [of_side.slice(0, TRIED_EACH)])
+
+func check_lone_tree_height() -> void:
+	var span: Vector2 = TreeHeights.span("lone_in_words")
+	var alone: Array = of_kind.get("lone_tree", []).filter(func(id: String) -> bool: return entries_of(id).size() == 1)
+	var measured: int = 0
+	for id: String in alone.slice(0, TRIED_EACH):
+		var view: MapRoomView = build(id)
+		for node: Node in feature_batches(view):
+			var piece: String = str(node.name).trim_prefix(FeatureDressing.BATCH_PREFIX)
+			if NatureKit.is_tree(piece):
+				for pose: Transform3D in BatchPoses.of(node):
+					var tall: float = NatureKit.height_of(piece) * pose.basis.get_scale().y
+					measured += 1
+					check_that(tall >= span.x - 0.01 and tall <= span.y + 0.01, "%s's lone tree stands in its class: %.2f of %s" % [id, tall, str(span)])
+		view.free()
+		if measured >= ROOMS_EACH:
+			break
+	check_that(measured > 0, "some lone tree is measured: %s" % [alone.slice(0, TRIED_EACH)])
 
 const WAY_ROOMS: int = 6
 
