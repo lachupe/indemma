@@ -61,3 +61,6 @@ Validation: none
 Next action: compile, smoke test, join a second running client
 Blockers / unverified: all of it
 
+## The user's decisions, 2026-12-22
+
+In this session, verbatim, asked whether the "Attached session may act" tick goes so that commands can be sent as the character with the developer options alone: "Yes, you can send commands, execute scripts etc". Through the Client session the same day: "Attached session is allowed to drive whatever is needed. Player scripts needs to be on too, agreed. Allow connections only from localhost per default. From one IP only. Default localhost." and "Yes! Attached can do anything". So: no second tick; each action of a visitor is shown in the terminal; the acceptance line about the tick is void. Typed code (gd, theirs) needs Player scripts on; calling a function of the game (call) does not. Another address than localhost: later, with encryption.
