@@ -5,6 +5,8 @@ import re
 import sys
 import tempfile
 import unittest
+from types import SimpleNamespace
+from unittest import mock
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
@@ -13,7 +15,7 @@ import numpy as np  # noqa: E402
 import shader_inputs  # noqa: E402
 from bake.surface import cover_field as cf, land_table
 from bake.far import far_levels as fl, far_levels_file as flf, far_packed
-from bake.shared import keyed_table, manifest  # noqa: E402
+from bake.shared import keyed_table, manifest, pool_size  # noqa: E402
 from test_cover_field import made_up  # noqa: E402
 from far_draw_fake import Drawer, packet  # noqa: E402
 
@@ -98,9 +100,19 @@ class World:
         return fl.Reads(all_land(), self.window, grids, fl.Rows(self.rows), self.shared)
 
 
+PIECES = ("far_levels.tile", "far_levels.tile_in", "far_packed.tile", "far_packed.tile_in")
+
+
+def workers(count):
+    return mock.patch.dict(os.environ, {pool_size.ENV: str(count)})
+
+
 class FarLevels(unittest.TestCase):
     def setUp(self):
         from bake.shared import store as store_mod
+        alone = workers(1)
+        alone.start()
+        self.addCleanup(alone.stop)
         self.tmp = tempfile.TemporaryDirectory()
         self.store = store_mod.Store(os.path.join(self.tmp.name, "p.sqlite"))
         self.levels = fl.LEVELS
@@ -151,6 +163,79 @@ class FarLevels(unittest.TestCase):
         rows = (np.arange(side) - level["apron"] + 0.5) * level["texel"] + key[2] * fl.span_of(level)
         want = cf.at_points(self.window, np.full(side, middle[3]), rows, land_table.FAR_FADE)
         self.assertTrue(np.array_equal(got[:, :, 3, :].transpose(1, 0, 2).reshape(side, cf.DRAWN_BYTES), want[:, :cf.DRAWN_BYTES]))
+
+    def noted(self, call, path):
+        def run(*args):
+            with open(path, "a") as handle:
+                handle.write("%d\n" % os.getpid())
+            return call(*args)
+        return run
+
+    def made_on(self, count):
+        from bake.shared import store as store_mod
+        store = store_mod.Store(os.path.join(self.tmp.name, "workers-%d.sqlite" % count))
+        notes = {name: os.path.join(self.tmp.name, "%s-%d" % (name, count)) for name in ("cover", "compressed", "packed")}
+        with workers(count), mock.patch.object(fl, "cover_pictures", self.noted(fl.cover_pictures, notes["cover"])), \
+                mock.patch.object(fl.TileFiles, "compressed", self.noted(fl.TileFiles.compressed, notes["compressed"])), \
+                mock.patch.object(far_packed, "pack_drawn", self.noted(far_packed.pack_drawn, notes["packed"])):
+            blobs = fl.build(World(self.window).reads(), Drawer(), store=store, say=lambda line: None)
+        makers = {}
+        for name, path in notes.items():
+            with open(path) as handle:
+                makers[name] = [int(line) for line in handle]
+        return blobs, {kind: store.reader().all_bytes(kind) for kind in PIECES}, makers
+
+    def test_a_pool_makes_the_tiles_one_worker_makes_and_the_parent_only_hands_out(self):
+        count = len(fl.tiles_of(all_land()))
+        blobs, pieces, alone = self.made_on(1)
+        self.assertEqual(len(blobs), count)
+        self.assertEqual({name: set(pids) for name, pids in alone.items()}, dict.fromkeys(alone, {os.getpid()}))
+        pooled_blobs, pooled_pieces, makers = self.made_on(2)
+        self.assertEqual(pooled_blobs, blobs)
+        self.assertEqual(pooled_pieces, pieces)
+        for name, pids in makers.items():
+            self.assertEqual(len(pids), count, name)
+            self.assertNotIn(os.getpid(), pids, name)
+
+    def test_a_field_made_to_compare_a_tile_is_the_one_it_is_drawn_with(self):
+        world = World(self.window)
+        fl.build(world.reads(), Drawer(), store=self.store, say=lambda line: None)
+        after = world.copy()
+        after.window.base[30, 40] ^= 1
+        made, real = [], fl.cover_pictures
+        drawer = Drawer()
+        with mock.patch.object(fl, "cover_pictures", lambda window, key: made.append(key) or real(window, key)):
+            fl.build(after.reads(), drawer, store=self.store, say=lambda line: None)
+        self.assertTrue(drawer.calls[0])
+        self.assertEqual(sorted(set(drawer.calls[0]) - set(made)), [])
+        self.assertEqual(sorted(made), sorted(set(made)))
+
+    def test_every_part_is_logged_with_its_own_seconds_and_only_godot_draws(self):
+        clock = [0.0]
+
+        def taking(seconds, call):
+            def run(*args):
+                clock[0] += seconds
+                return call(*args)
+            return run
+
+        drawer = Drawer()
+        drawer.driver = taking(7000.0, drawer.driver)
+        draw = taking(5000.0, drawer)
+        draw.driver = drawer.driver
+        count = len(fl.tiles_of(all_land()))
+        parts = {"named the driver": 7000.0, "cover fields": 1.0 * count, "Godot and the card": 5000.0, "compressed": 0.5 * count, "tiles packed": 2.0 * count}
+        said, timed = [], SimpleNamespace(monotonic=lambda: clock[0])
+        with mock.patch.object(fl, "time", timed), mock.patch.object(far_packed, "time", timed), \
+                mock.patch.object(fl, "cover_pictures", taking(1.0, fl.cover_pictures)), \
+                mock.patch.object(fl.TileFiles, "compressed", taking(0.5, fl.TileFiles.compressed)), \
+                mock.patch.object(far_packed, "pack_drawn", taking(2.0, far_packed.pack_drawn)):
+            fl.build(World(self.window).reads(), draw, store=self.store, say=said.append)
+        seconds = {line: float(found.group(1)) for line in said for found in [re.search(r" in ([0-9.]+) s\b", line)] if found}
+        for part, want in parts.items():
+            self.assertEqual([seconds[line] for line in seconds if part in line], [want], part)
+        self.assertEqual(sum(seconds.values()), clock[0])
+        self.assertEqual([seconds[line] for line in seconds if re.search(r"\b(draw|draws|drawing|drew)\b", line)], [5000.0])
 
     def expected(self, before, after, keys):
         a, b = before.reads(), after.reads()
@@ -251,6 +336,9 @@ class FarLevels(unittest.TestCase):
         fl.build(world.reads(), again, store=self.store, say=lambda line: None)
         self.assertEqual(again.calls, [])
 
+    def planned(self, said):
+        return next(line for line in said if line.startswith("far levels plan: "))
+
     def test_the_plan_on_another_driver_lists_every_tile_and_writes_nothing(self):
         world = World(self.window)
         keys = fl.tiles_of(all_land())
@@ -261,7 +349,7 @@ class FarLevels(unittest.TestCase):
         said = []
         dirty = fl.build(world.reads(), Drawer(driver="another driver"), store=self.store, say=said.append, plan_only=True)
         self.assertEqual(sorted(dirty), sorted(keys))
-        self.assertIn("ctx driver %d" % len(keys), said[0])
+        self.assertIn("ctx driver %d" % len(keys), self.planned(said))
         self.assertIn("draws on another driver; the kept tiles were drawn on test driver", "\n".join(said))
         self.assertEqual(self.store.db.execute("SELECT value FROM meta WHERE name='seq'").fetchone(), seq)
 
@@ -270,9 +358,9 @@ class FarLevels(unittest.TestCase):
         fl.build(world.reads(), Drawer(), store=self.store, say=lambda line: None)
 
         class Fails(Drawer):
-            def __call__(self, field, todo):
-                got, drew, _ = Drawer.__call__(self, field, todo)
-                return got, drew, "the harness exited 1"
+            def __call__(self, files, todo):
+                drew, _ = Drawer.__call__(self, files, todo)
+                return drew, "the harness exited 1"
 
         with self.assertRaises(RuntimeError) as failed:
             fl.build(world.reads(), Fails(driver="another driver"), store=self.store, say=lambda line: None)
@@ -281,6 +369,18 @@ class FarLevels(unittest.TestCase):
         blobs = fl.build(world.reads(), rerun, store=self.store, say=lambda line: None)
         self.assertEqual(rerun.calls, [])
         self.assertEqual(blobs, self.cold_on(world, "another driver"))
+
+    def test_a_tile_written_in_part_is_not_kept(self):
+        class Cut(Drawer):
+            def __call__(self, files, todo):
+                drew, failure = Drawer.__call__(self, files, todo)
+                os.truncate(files.drawn(todo[4]), 100)
+                return drew, failure
+
+        world = World(self.window)
+        with self.assertRaises(RuntimeError):
+            fl.build(world.reads(), Cut(), store=self.store, say=lambda line: None)
+        self.assertEqual(self.redrawn(world), [fl.tiles_of(all_land())[4]])
 
     def test_a_draw_on_another_driver_than_planned_keeps_none_of_its_tiles(self):
         world = World(self.window)
@@ -328,8 +428,8 @@ class FarLevels(unittest.TestCase):
         dirty = fl.build(world.reads(), Drawer(), store=self.store, say=said.append, plan_only=True)
         self.assertEqual(self.store.db.execute("SELECT value FROM meta WHERE name='seq'").fetchone(), seq)
         self.assertTrue(dirty)
-        self.assertIn("window fields.grounds %d" % len(dirty), said[0])
-        lines = [line for line in said if line.startswith("  ")]
+        self.assertIn("window fields.grounds %d" % len(dirty), self.planned(said))
+        lines = [line for line in said if " texel " in line]
         self.assertEqual(len(lines), len(dirty))
         self.assertTrue(all("rooms changed here: 5" in line for line in lines))
         self.assertEqual(sorted(self.redrawn(world)), sorted(dirty))
