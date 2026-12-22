@@ -28287,7 +28287,8 @@
 			"added": "2026-11-19",
 			"notes": [
 				"150 credits (10 x 15), jobs trees1119-001..010, raw models kept in keep/meshy/trees-1119/; never decimated, smoothing angle 35.",
-				"Split, finished and registered by tools/meshy_kit/install.py from data/props/meshy_kits/trees-1119.json."
+				"Split, finished and registered by tools/meshy_kit/install.py from data/props/meshy_kits/trees-1119.json.",
+				"Tree_Broad_Oak_LOD1.glb and _LOD2.glb: made from Tree_Broad_Oak.glb with tools/blender/tree_levels.py (FEAT.321, 2026-12-22) and installed with tools/plant_levels.py; they draw patches of its own sheet."
 			],
 			"imported": "assets/props/meshy-trees-1119",
 			"files": [
@@ -28325,6 +28326,16 @@
 					"path": "assets/props/meshy-trees-1119/Tree_Broad_Oak.glb",
 					"bytes": 790216,
 					"sha256": "2061a53e861697f59fd85e6ce16f812767a91d8e148671e6513e5714e34b4c43"
+				},
+				{
+					"path": "assets/props/meshy-trees-1119/Tree_Broad_Oak_LOD1.glb",
+					"bytes": 97872,
+					"sha256": "e880208d25a718e0d474b3886c60bf00a024f91bf9903c86f52d56e429a19107"
+				},
+				{
+					"path": "assets/props/meshy-trees-1119/Tree_Broad_Oak_LOD2.glb",
+					"bytes": 21996,
+					"sha256": "f4c4720c4fb09311dab9608779e67bb41ba348636e3b7623865c04e2bcdea182"
 				},
 				{
 					"path": "assets/props/meshy-trees-1119/Tree_Broad_Oak_Image_0.jpg",

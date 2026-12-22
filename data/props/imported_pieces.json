@@ -8462,6 +8462,10 @@
 		},
 		"trees_1119_broad_oak": {
 			"path": "res://assets/props/meshy-trees-1119/Tree_Broad_Oak.glb",
+			"lod": [
+				"res://assets/props/meshy-trees-1119/Tree_Broad_Oak_LOD1.glb",
+				"res://assets/props/meshy-trees-1119/Tree_Broad_Oak_LOD2.glb"
+			],
 			"width": 13.6638,
 			"depth": 9.2964,
 			"height": 12,
