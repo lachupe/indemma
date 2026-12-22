@@ -74,4 +74,8 @@ Checked at f2ebdd82b3: fixed in code and baked data, nothing seen in the game ye
 
 ## Covers, player report 2026-12-22
 
-The user in play, 2026-12-22, version 0.3.0, at Hummock Lane (117710), verbatim: "this ugly cover of this type of houses got to be fixed. Both the color, the simplistic structure and the fact that it has this tearing on the left side" | Request | Room | Words | Picture | | --- | --- | --- | --- | | a249447102492a7185a51ae917251fe1 | 117710 | this ugly cover of this type of houses got to be fixed. Both the color, the simplistic structure and the fact that it has this tearing on the left side | <keep>/finds/request-pictures/a249447102492a7185a51ae917251fe1.webp |
+The user in play, 2026-12-22, version 0.3.0, at Hummock Lane (117710), verbatim: "this ugly cover of this type of houses got to be fixed. Both the color, the simplistic structure and the fact that it has this tearing on the left side"
+
+| Request | Room | Words | Picture |
+| --- | --- | --- | --- |
+| a249447102492a7185a51ae917251fe1 | 117710 | this ugly cover of this type of houses got to be fixed. Both the color, the simplistic structure and the fact that it has this tearing on the left side | <keep>/finds/request-pictures/a249447102492a7185a51ae917251fe1.webp |

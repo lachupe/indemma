@@ -13,17 +13,16 @@ requests: ["8aa8578ebc64da950c73547ec7ddc2be"]
 # FIX.1538 — Harry's Manor: the foot of the front wall flickers as the camera moves (117691)
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user in play, 2026-12-22: "The place where the wall contacts the ground (front wall) flickers when i move the camera around"
+Outcome: the wall foot stays steady while the camera moves.
+Depends on: not analysed yet
+Constraints: not analysed yet
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: not analysed yet
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- the wall foot stays steady while the camera moves.
 
 ## Validation
 
@@ -49,4 +48,12 @@ Blockers / unverified: <explicit, or none>
 
 ## Request
 
-The user in play, 2026-12-22, version 0.3.0, at Harry's Manor (117691), verbatim: "The place where the wall contacts the ground (front wall) flickers when i move the camera around" | Request | Room | Words | Picture | | --- | --- | --- | --- | | 8aa8578ebc64da950c73547ec7ddc2be | 117691 | The place where the wall contacts the ground (front wall) flickers when i move the camera around | <keep>/finds/request-pictures/8aa8578ebc64da950c73547ec7ddc2be.webp | Capture rooms: 117691 Done when: the wall foot stays steady while the camera moves.
+The user in play, 2026-12-22, version 0.3.0, at Harry's Manor (117691), verbatim: "The place where the wall contacts the ground (front wall) flickers when i move the camera around"
+
+| Request | Room | Words | Picture |
+| --- | --- | --- | --- |
+| 8aa8578ebc64da950c73547ec7ddc2be | 117691 | The place where the wall contacts the ground (front wall) flickers when i move the camera around | <keep>/finds/request-pictures/8aa8578ebc64da950c73547ec7ddc2be.webp |
+
+Capture rooms: 117691
+
+Done when: the wall foot stays steady while the camera moves.

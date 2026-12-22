@@ -13,17 +13,16 @@ requests: ["229bb89084b6efee1cd65b11607e4f56"]
 # FIX.1537 — A plain white ball hangs beside the player on Windblown Jetty (1732)
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user in play, 2026-12-22: "what is this ball?#"
+Outcome: no unexplained white ball stands or floats on the jetty.
+Depends on: not analysed yet
+Constraints: not analysed yet
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: not analysed yet
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- no unexplained white ball stands or floats on the jetty.
 
 ## Validation
 
@@ -49,4 +48,12 @@ Blockers / unverified: <explicit, or none>
 
 ## Request
 
-The user in play, 2026-12-22, version 0.3.0, at Windblown Jetty (1732), verbatim: "what is this ball?#" | Request | Room | Words | Picture | | --- | --- | --- | --- | | 229bb89084b6efee1cd65b11607e4f56 | 1732 | what is this ball?# | <keep>/finds/request-pictures/229bb89084b6efee1cd65b11607e4f56.webp | Capture rooms: 1732 Done when: no unexplained white ball stands or floats on the jetty.
+The user in play, 2026-12-22, version 0.3.0, at Windblown Jetty (1732), verbatim: "what is this ball?#"
+
+| Request | Room | Words | Picture |
+| --- | --- | --- | --- |
+| 229bb89084b6efee1cd65b11607e4f56 | 1732 | what is this ball?# | <keep>/finds/request-pictures/229bb89084b6efee1cd65b11607e4f56.webp |
+
+Capture rooms: 1732
+
+Done when: no unexplained white ball stands or floats on the jetty.

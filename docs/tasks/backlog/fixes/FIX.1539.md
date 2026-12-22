@@ -13,17 +13,16 @@ requests: ["68390e639d1fb94caf5f4d9c131aed4c"]
 # FIX.1539 — Tranquil Grassy Park: the north door and the size of the house are still broken (117087)
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user in play, 2026-12-22: "This door north, size of the house both still broken"
+Outcome: the house north of 117087 has a believable size and its door sits in its front wall.
+Depends on: not analysed yet
+Constraints: not analysed yet
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: not analysed yet
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- the house north of 117087 has a believable size and its door sits in its front wall.
 
 ## Validation
 
@@ -49,4 +48,12 @@ Blockers / unverified: <explicit, or none>
 
 ## Request
 
-The user in play, 2026-12-22, version 0.3.0, at Tranquil Grassy Park (117087), verbatim: "This door north, size of the house both still broken" | Request | Room | Words | Picture | | --- | --- | --- | --- | | 68390e639d1fb94caf5f4d9c131aed4c | 117087 | This door north, size of the house both still broken | <keep>/finds/request-pictures/68390e639d1fb94caf5f4d9c131aed4c.webp | Capture rooms: 117087 Done when: the house north of 117087 has a believable size and its door sits in its front wall.
+The user in play, 2026-12-22, version 0.3.0, at Tranquil Grassy Park (117087), verbatim: "This door north, size of the house both still broken"
+
+| Request | Room | Words | Picture |
+| --- | --- | --- | --- |
+| 68390e639d1fb94caf5f4d9c131aed4c | 117087 | This door north, size of the house both still broken | <keep>/finds/request-pictures/68390e639d1fb94caf5f4d9c131aed4c.webp |
+
+Capture rooms: 117087
+
+Done when: the house north of 117087 has a believable size and its door sits in its front wall.

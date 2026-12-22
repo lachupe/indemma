@@ -13,17 +13,16 @@ requests: ["bd7daf15984b6efde911a4b98b24f72e"]
 # FIX.1536 — Forlond north gate: the archway and the small city icon behind it are broken (146)
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user in play, 2026-12-22: "Gotta fix this archway and small city icon behind it#"
+Outcome: the gate at 146 reads as the city gate and the city icon behind it fits it.
+Depends on: not analysed yet
+Constraints: not analysed yet
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: not analysed yet
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- the gate at 146 reads as the city gate and the city icon behind it fits it.
 
 ## Validation
 
@@ -49,4 +48,12 @@ Blockers / unverified: <explicit, or none>
 
 ## Request
 
-The user in play, 2026-12-22, version 0.3.0, at Before the North Gate of Forlond (146), verbatim: "Gotta fix this archway and small city icon behind it#" | Request | Room | Words | Picture | | --- | --- | --- | --- | | bd7daf15984b6efde911a4b98b24f72e | 146 | Gotta fix this archway and small city icon behind it# | <keep>/finds/request-pictures/bd7daf15984b6efde911a4b98b24f72e.webp | Capture rooms: 146 Done when: the gate at 146 reads as the city gate and the city icon behind it fits it.
+The user in play, 2026-12-22, version 0.3.0, at Before the North Gate of Forlond (146), verbatim: "Gotta fix this archway and small city icon behind it#"
+
+| Request | Room | Words | Picture |
+| --- | --- | --- | --- |
+| bd7daf15984b6efde911a4b98b24f72e | 146 | Gotta fix this archway and small city icon behind it# | <keep>/finds/request-pictures/bd7daf15984b6efde911a4b98b24f72e.webp |
+
+Capture rooms: 146
+
+Done when: the gate at 146 reads as the city gate and the city icon behind it fits it.

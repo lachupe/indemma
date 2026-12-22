@@ -13,17 +13,16 @@ requests: ["fcedda06da91aff3b030b51f07eef0e8"]
 # FIX.1533 — The bridge covers the north exit at Under the Bridge (11595)
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user in play, 2026-12-22: "The exit north disappeared, it is covered bz the bridge"
+Outcome: the north exit is visible and passable under the bridge.
+Depends on: not analysed yet
+Constraints: not analysed yet
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: not analysed yet
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- the north exit is visible and passable under the bridge.
 
 ## Validation
 
@@ -49,4 +48,12 @@ Blockers / unverified: <explicit, or none>
 
 ## Request
 
-The user in play, 2026-12-22, version 0.3.0, at Under the Bridge (11595), verbatim: "The exit north disappeared, it is covered bz the bridge" | Request | Room | Words | Picture | | --- | --- | --- | --- | | fcedda06da91aff3b030b51f07eef0e8 | 11595 | The exit north disappeared, it is covered bz the bridge | <keep>/finds/request-pictures/fcedda06da91aff3b030b51f07eef0e8.webp | Capture rooms: 11595 Done when: the north exit is visible and passable under the bridge.
+The user in play, 2026-12-22, version 0.3.0, at Under the Bridge (11595), verbatim: "The exit north disappeared, it is covered bz the bridge"
+
+| Request | Room | Words | Picture |
+| --- | --- | --- | --- |
+| fcedda06da91aff3b030b51f07eef0e8 | 11595 | The exit north disappeared, it is covered bz the bridge | <keep>/finds/request-pictures/fcedda06da91aff3b030b51f07eef0e8.webp |
+
+Capture rooms: 11595
+
+Done when: the north exit is visible and passable under the bridge.

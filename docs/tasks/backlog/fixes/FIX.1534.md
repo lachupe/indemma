@@ -13,17 +13,16 @@ requests: ["64000360554edf060e551e2d485824b1"]
 # FIX.1534 — Left mouse button stays held: in high view every mouse move pans the map
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user in play, 2026-12-22: "Somehow I cannot "unclick" the left mouse. In high viev every mouse move panes the map"
+Outcome: releasing the left button always ends the drag.
+Depends on: not analysed yet
+Constraints: not analysed yet
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: not analysed yet
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- releasing the left button always ends the drag.
 
 ## Validation
 
@@ -49,4 +48,12 @@ Blockers / unverified: <explicit, or none>
 
 ## Request
 
-The user in play, 2026-12-22, version 0.3.0, at Under the Bridge (11595), verbatim: "Somehow I cannot "unclick" the left mouse. In high viev every mouse move panes the map" | Request | Room | Words | Picture | | --- | --- | --- | --- | | 64000360554edf060e551e2d485824b1 | 11595 | Somehow I cannot "unclick" the left mouse. In high viev every mouse move panes the map | <keep>/finds/request-pictures/64000360554edf060e551e2d485824b1.webp | Capture rooms: 11595 Done when: releasing the left button always ends the drag.
+The user in play, 2026-12-22, version 0.3.0, at Under the Bridge (11595), verbatim: "Somehow I cannot "unclick" the left mouse. In high viev every mouse move panes the map"
+
+| Request | Room | Words | Picture |
+| --- | --- | --- | --- |
+| 64000360554edf060e551e2d485824b1 | 11595 | Somehow I cannot "unclick" the left mouse. In high viev every mouse move panes the map | <keep>/finds/request-pictures/64000360554edf060e551e2d485824b1.webp |
+
+Capture rooms: 11595
+
+Done when: releasing the left button always ends the drag.
