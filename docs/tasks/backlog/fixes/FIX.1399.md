@@ -54,3 +54,7 @@ Next action: design the placement, then build
 ## Built and reviewed, 2026-12-22
 
 fix/alt-hints-1222 @ b037cae241, on fix/slot-keys-1221 (lands after FIX.1397). One layout for all hints; icons named with their current key; a hint keeps its place in a fight; the newest three log lines stay clear (decided by the UX session, the user may change it). Fresh review: HOLD on b4c3f800b7, its three findings fixed in b037cae241. Not run in Godot yet; seven smokes queued. Open: the time of the first show, and a picture of a fight with Alt held for the user.
+
+## Before landing 2026-12-22
+
+The first show of the hints is estimated at 8 to 25 ms on the desktop, 15 to 50 ms on a middling machine, at every Alt hold: spread place() over frames, about 2 ms each. Then rebase on fix/slot-keys-1221 and test again.
