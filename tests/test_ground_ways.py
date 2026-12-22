@@ -375,6 +375,7 @@ class PierWays(unittest.TestCase):
         anchor = ground_placed.Ground().placed(pier.ways, "pier", "down", "sea", way, "", "pier", None, [False] * 4)
         self.assertEqual((anchor["branch"], anchor["way"], anchor["drawn_here"]), ("deck ladder", "rope_ladder", True))
         self.assertEqual(min(point[1] for point in anchor["ground_way"]["profile"]), 0.5)
+        self.assertEqual([end[2] for end in anchor["support"]["line"]], [1.0, 0.0])
 
     def test_a_deck_as_high_over_its_water_as_a_ladder_is_long_has_no_base_and_one_nearer_its_bank_no_ladder(self):
         pier = Pier(deck=1.5)
