@@ -6,7 +6,10 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "The land shows ground texture when the view opens, on the desktop and the laptop"}
+topic_plan: "docs/plan/shader-track.md"
+fast_check: "land bake smoke"
+deep_check: "land bake log times and one laptop capture batch"
 ---
 
 # FIX.1415 — The land stays a flat blur for minutes: its detail waits for every other compile, and the only stand-in is 2 units a texel
