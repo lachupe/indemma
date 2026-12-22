@@ -133,9 +133,13 @@ func read_through(_package: String) -> void:
 
 func sent(package: String, payload: Variant) -> void:
 	var from: int = Time.get_ticks_usec()
-	if package == Protocol.MMAPPER_INPUT_COMMAND and ports.ui.login_dialog() != null and ports.ui.login_dialog().kind == LoginDialog.KIND_NAME:
+	if package == Protocol.MMAPPER_INPUT_COMMAND:
 		var command: Dictionary = payload
-		keep_private(str(command.get("text", "")), false)
+		var line: String = str(command.get("text", ""))
+		if not ports.session.remote_echo():
+			keep_private(line, true)
+		elif ports.ui.login_dialog() != null and ports.ui.login_dialog().kind == LoginDialog.KIND_NAME:
+			keep_private(line, false)
 	settle()
 	tell("client", {"package": package, "payload": cut(JSON.stringify(payload), PAYLOAD_MOST)})
 	_frame_usec += Time.get_ticks_usec() - from
@@ -211,8 +215,16 @@ func cut(text: String, most: int) -> String:
 
 func masked(told: Dictionary) -> Dictionary:
 	var text: String = JSON.stringify(told)
-	var found: bool = false
-	for pair: PackedStringArray in hidden():
+	var clean_text: String = without(text, hidden())
+	_letters = clean_text.length()
+	if clean_text == text:
+		return told
+	var clean: Variant = parsed(clean_text)
+	return clean if clean is Dictionary else failed("the answer held a secret and could not be cleaned")
+
+static func without(json_text: String, secrets: Array[PackedStringArray]) -> String:
+	var text: String = json_text
+	for pair: PackedStringArray in secrets:
 		var written: String = pair[0]
 		for depth: int in QUOTED_DEEP:
 			var quoted: String = JSON.stringify(written)
@@ -222,12 +234,7 @@ func masked(told: Dictionary) -> Dictionary:
 			written = quoted
 			if text.containsn(written):
 				text = replaced(text, written, pair[1])
-				found = true
-	_letters = text.length()
-	if not found:
-		return told
-	var clean: Variant = parsed(text)
-	return clean if clean is Dictionary else failed("the answer held a secret and could not be cleaned")
+	return text
 
 static func parsed(text: String) -> Variant:
 	var json := JSON.new()
@@ -253,7 +260,14 @@ static func in_word(letter: String) -> bool:
 	return letter == "_" or letter.is_valid_int() or letter.to_lower() != letter.to_upper()
 
 static func starts_word(text: String, at: int) -> bool:
-	return at == 0 or not in_word(text[at - 1]) or (at >= 2 and text[at - 2] == "\\" and text[at - 1] in "nrt")
+	if at == 0 or not in_word(text[at - 1]) or (at >= 2 and text[at - 2] == "\\" and text[at - 1] in "bfnrtv"):
+		return true
+	if text[at - 1] != "m":
+		return false
+	var code: int = at - 2
+	while code >= 0 and text[code] in "0123456789;":
+		code -= 1
+	return code >= 0 and text[code] == "["
 
 func about() -> Dictionary:
 	return {
@@ -321,17 +335,18 @@ func save(label: String) -> Dictionary:
 	var told: Dictionary[String, Dictionary] = {}
 	for word: String in ["about", "state", "errors", "frames", "dialogs"]:
 		told[word] = await ask(word)
-	var writing: IoJob = IoQueue.run(write_moment.bind(folder, kept, told), folder)
+	var writing: IoJob = IoQueue.run(write_moment.bind(folder, kept, told, hidden()), folder)
 	while writing.is_alive():
 		await root.get_tree().process_frame
-	if not bool(writing.wait_to_finish()):
+	var written: bool = writing.wait_to_finish()
+	if not written:
 		return failed("the moment cannot be written to %s" % folder)
 	return {"saved": ProjectSettings.globalize_path(folder), "entries": kept.size()}
 
-static func write_moment(folder: String, kept: Array, told: Dictionary[String, Dictionary]) -> bool:
+static func write_moment(folder: String, kept: Array, told: Dictionary[String, Dictionary], secrets: Array[PackedStringArray]) -> bool:
 	var lines: PackedStringArray = []
 	for entry: Dictionary in kept:
-		lines.append(JSON.stringify(entry))
+		lines.append(without(JSON.stringify(entry), secrets))
 	var written: bool = IoQueue.write_replace(folder.path_join("wire.jsonl"), "\n".join(lines) + "\n")
 	for word: String in told:
 		written = written and IoQueue.write_replace(folder.path_join(word + ".json"), JsonFile.text(told[word], JsonFile.Style.TAB, false))

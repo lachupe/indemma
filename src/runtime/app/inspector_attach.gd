@@ -237,7 +237,7 @@ func answer(ask: Dictionary, here: int) -> void:
 	say(reply)
 
 func shown_as(word: String, rest: String) -> String:
-	if word in TYPING and (ports.ui.console.input.secret or ports.ui.login_dialog().kind == LoginDialog.KIND_PASSWORD):
+	if word in TYPING and (not ports.session.remote_echo() or ports.ui.console.input.secret or ports.ui.login_dialog().kind == LoginDialog.KIND_PASSWORD):
 		return word
 	var line: String = str(inspector.masked({"did": " ".join([word, rest])}).get("did", word))
 	return line if line.length() <= SHOWN_MOST else "%s… (%d letters)" % [line.left(SHOWN_MOST), line.length()]
