@@ -10,12 +10,13 @@ verification: {"measurement": "two captures of one list on one commit: every vie
 topic_plan: "docs/plan/shader-track.md"
 fast_check: "a capture of two views with a 240-frame wait between them logs the same hour at both shots"
 deep_check: "two captures of one list on one commit (A, A'): every view max 0 or a scattered 1 step"
-implementers: ["6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "Shaders track"]
 stage: "in-progress"
 branch: "fix/1474-capture-hour-1222"
 worktree: "mume3d-capture-hour-1474"
 stage_note: "worker on the capture console's hour pin"
 assignment: {"session": "6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "name": "Shaders track", "machine": "archalpha", "worktree": "mume3d-capture-hour-1474", "branch": "fix/1474-capture-hour-1222", "started": "2026-12-22T07:26:17Z"}
+implementers: ["6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "Shaders track", "agent a9aaf3a4"]
+review: {"reviewer": "agent a86c5e0a (fresh, second look)", "model": "opus xhigh", "day": "2026-12-22", "sha": "1a4841ad4d", "verdict": "land", "check": ["capture_console_smoke"], "remaining": "ticket-2: the pinA/pinA2 capture proof (two captures of one list on one commit, max 0 or a scattered 1), run with FIX.1475 and FIX.1478 cherry-picked; 107091d95c after the review only deletes comment lines (lead-checked: 0 added lines)", "source": "<storage>/topics/shaders-1221/1474-review-r2.md", "topic": {}, "recorded_by": "6046e22c-8cfd-419c-b4c0-1a2dccc455f2"}
 ---
 
 # FIX.1474 — Captures pin the world hour at every shot: the clock ran on after #hour, so each run lit each view at another hour
@@ -55,3 +56,15 @@ Implemented: none
 Validation: none
 Next action: one worker (Opus, medium): the change in tools/lib/capture_console.gd, two reviews, then the A/A' proof on the test machine.
 Blockers / unverified: whether set_preview() also pins the moon and season as the shot needs.
+
+## Independent review 2026-12-22 · 1a4841ad4d · agent a86c5e0a (fresh, second look)
+
+- reviewer: agent a86c5e0a (fresh, second look)
+- model: opus xhigh
+- day: 2026-12-22
+- sha: 1a4841ad4d
+- verdict: land
+- check: capture_console_smoke
+- remaining: ticket-2: the pinA/pinA2 capture proof (two captures of one list on one commit, max 0 or a scattered 1), run with FIX.1475 and FIX.1478 cherry-picked; 107091d95c after the review only deletes comment lines (lead-checked: 0 added lines)
+- source: <storage>/topics/shaders-1221/1474-review-r2.md
+- recorded_by: 6046e22c-8cfd-419c-b4c0-1a2dccc455f2
