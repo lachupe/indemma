@@ -8,16 +8,18 @@ records gives the same file, and the receipts of the stages before stay in it.
 """
 import json
 import os
-from pathlib import Path
 import tempfile
 import unittest
+from pathlib import Path
+from typing import ClassVar
 from unittest import mock
 
 from bake.inputs import hand_receipts as hr
 from bake.layout import baked_layout
 from bake.layout_py import godot_values as gv
 from bake.shared.store import Store
-from bake.ways import way_encode, way_receipts as wr
+from bake.ways import way_encode
+from bake.ways import way_receipts as wr
 
 HAND, READ = "layout_hand.json", "readings.json"
 
@@ -86,7 +88,7 @@ class Ways(unittest.TestCase):
 
 
 class WayModels(unittest.TestCase):
-    LINE = {"up": "some_stair"}
+    LINE: ClassVar[dict] = {"up": "some_stair"}
 
     def test_taken_moved(self):
         carries = room("1", {"way_models": self.LINE})
@@ -98,7 +100,7 @@ class WayModels(unittest.TestCase):
 
 
 class Paths(unittest.TestCase):
-    CELLS = [[1, 0], [2, 0]]
+    CELLS: ClassVar[list] = [[1, 0], [2, 0]]
 
     def test_cells(self):
         line = {"east": self.CELLS}
