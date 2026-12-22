@@ -1,7 +1,7 @@
 ---
 id: "FIX.1270"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P0"
 area: "fix"
 renamed_from: []
@@ -10,11 +10,9 @@ verification: {"measurement": "Moving down from room 614 completes without sever
 topic_plan: "self"
 fast_check: "Focused vertical-exit transition / animation perf smoke test"
 deep_check: "quick_gate.sh"
-implementers: ["agy-ca702afd"]
 landed: "f1bef829a7f0 2026-12-19"
-stage: "live"
-branch: "fix/1270-down-exit-stutter-1219@f1bef829a7f0eb3d614ada7ca69f22767b6ef628"
-stage_note: "Coordinator \u00b7 measurement \u00b7 Moving down from room 614 completes without severe frame-time hitch or animation struggle"
+implementers: ["agy-ca702afd"]
+review: {"reviewer": "fresh reviewer 0316dbaf (Antigravity subagent)", "day": "2026-12-19", "sha": "f1bef829a7", "verdict": "land", "check": ["climb_way_animation_smoke"], "source": "reviewer's own transcript, Antigravity session 0316dbaf (verdict PASS); it judged the diff of f1bef829a7, compared line by line on 2026-12-22", "landed": "f1bef829a7f0 2026-12-19", "topic": {}, "recorded_by": "de1f7735-7aa1-43a8-b8e6-bbcdf0609d17"}
 ---
 
 # FIX.1270 — Severe animation stutter when moving down from Passage through the Trees (614)
@@ -56,3 +54,13 @@ Blockers / unverified: <explicit, or none>
 ## Player request
 - Request `ac3f7dd036dced66463ed08839c2b2c2` (2026-12-18T22:51:11.370Z, install `10947ad3`), rooms: Passage through the Trees (614)
   > for some reason, going down leads to BIG struggles in the animation. Feels like even powerful PC is struggling with something
+
+## Independent review 2026-12-19 · f1bef829a7 · fresh reviewer 0316dbaf (Antigravity subagent)
+
+- reviewer: fresh reviewer 0316dbaf (Antigravity subagent)
+- day: 2026-12-19
+- sha: f1bef829a7
+- verdict: land
+- check: climb_way_animation_smoke
+- source: reviewer's own transcript, Antigravity session 0316dbaf (verdict PASS); it judged the diff of f1bef829a7, compared line by line on 2026-12-22
+- recorded_by: de1f7735-7aa1-43a8-b8e6-bbcdf0609d17
