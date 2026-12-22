@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "ab88b36453a84ef4002457d774c7c679"
 requested_at: "2026-11-07T17:17:06Z"
+closed: "2026-11-15"
 ---
 
 # MAPEDIT.479 — probably to fix the previous problem with the roof drawin through the road - make this room an insta

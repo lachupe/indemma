@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "dee08f5bbbb5be761ec3e06e56f84ef6"
 requested_at: "2026-11-01T00:11:36Z"
+closed: "2026-11-15"
 ---
 
 # MAPEDIT.317 — place this and the southern room below the actual room above

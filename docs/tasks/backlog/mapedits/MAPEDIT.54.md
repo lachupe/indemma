@@ -6,6 +6,7 @@ priority: "P1"
 area: "geometry/presentation"
 legacy_id: "MAPEDIT.54"
 owner: "unassigned"
+closed: "2026-10-18"
 ---
 
 # MAPEDIT.54 — Layout batch B: the cliff below the ledge (8570 squeezed into 8571's cell, 8569 and 8551 the free cell east)

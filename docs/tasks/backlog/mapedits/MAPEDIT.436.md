@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "780fe9be45f847102b44caaf22f5705c"
 requested_at: "2026-11-07T01:45:46Z"
+closed: "2026-11-15"
 ---
 
 # MAPEDIT.436 — and this should also be normal not a miniature, just one more level higher, on the tower

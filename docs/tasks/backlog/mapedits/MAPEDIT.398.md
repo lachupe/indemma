@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "252f32ed6620ca834a50232627cffa1d"
 requested_at: "2026-11-07T01:05:43Z"
+closed: "2026-11-15"
 ---
 
 # MAPEDIT.398 — this 4 rooms should be a miniature in the 2 available rooms where they would be placed in the world

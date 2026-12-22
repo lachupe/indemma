@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "39bcfdcb02e387a16e3633a232640b2b"
 requested_at: "2026-11-07T01:34:01Z"
+closed: "2026-11-15"
 ---
 
 # MAPEDIT.425 — all this rooms east and west should be BELOW the city. THis rooms are actually the river below the b

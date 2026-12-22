@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "db99fecfaae6284b3861facbd8636ff4"
 requested_at: "2026-11-09T22:44:18Z"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.535 — place this room storey below. It may be north of the previous, but keep it one level lower

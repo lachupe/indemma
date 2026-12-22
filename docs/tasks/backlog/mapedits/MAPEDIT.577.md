@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "0705a8d288501073fe50bd78887555f9"
 requested_at: "2026-11-13T16:15:04Z"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.577 — this room got to be higher, likely even just above the southern room. May be 50% above the southern 

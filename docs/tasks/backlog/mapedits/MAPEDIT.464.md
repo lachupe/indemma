@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "e5d45234f86df7dd4f7e73efd2bc6653"
 requested_at: "2026-11-07T01:47:34Z"
+closed: "2026-11-15"
 ---
 
 # MAPEDIT.464 — this and eastern room should be squeezed as well and placed 1e (and 1n)

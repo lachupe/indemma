@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "f3d962edf3cb9f475c9bfa4de888a531"
 requested_at: "2026-11-13T18:57:36Z"
+closed: "2026-11-14"
 ---
 
 # MAPEDIT.599 — this room may be full size, as well as room 1e

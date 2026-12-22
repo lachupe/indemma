@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "da8f041847b9b79cef64a2ed28255421"
 requested_at: "2026-11-07T00:16:47Z"
+closed: "2026-11-15"
 ---
 
 # MAPEDIT.343 — and this and eastern rooms are NOT parts of the instance, but parts of the world E E

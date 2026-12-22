@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "8c20a8ec3bcfd5c3c5c815fccadb5da9"
 requested_at: "2026-11-07T01:23:14Z"
+closed: "2026-11-15"
 ---
 
 # MAPEDIT.417 — remove the old shacks spread around in the city, north is a house, normal, may be even specially ren

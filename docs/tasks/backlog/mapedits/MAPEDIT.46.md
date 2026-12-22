@@ -6,6 +6,7 @@ priority: "P1"
 area: "geometry/presentation"
 legacy_id: "MAPEDIT.46"
 owner: "unassigned"
+closed: "2026-11-02"
 ---
 
 # MAPEDIT.46 — Land bake at the Lhun mouth: 104357 an island, sea west of 104361/104362

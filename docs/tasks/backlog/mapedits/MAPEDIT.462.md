@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "dffabf64131b3737698dc0c6e9cec8df"
 requested_at: "2026-11-07T01:38:35Z"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.462 — this room should be 1s of the grocery, place it properly

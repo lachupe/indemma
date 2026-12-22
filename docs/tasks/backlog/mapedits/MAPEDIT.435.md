@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "2c58724bf234e8ca2f1d908b807fb711"
 requested_at: "2026-11-07T01:45:23Z"
+closed: "2026-11-15"
 ---
 
 # MAPEDIT.435 — this room apparently is one east and up, on the tower top

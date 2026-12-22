@@ -6,6 +6,7 @@ priority: "P2"
 area: "geometry/presentation"
 legacy_id: "MAPEDIT.48"
 owner: "unassigned"
+closed: "2026-10-24"
 ---
 
 # MAPEDIT.48 — Angmar citadel: check MAPEDIT.46 against the room descriptions (roofs?), then re-read the place

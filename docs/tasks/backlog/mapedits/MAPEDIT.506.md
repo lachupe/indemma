@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "5caf0989b45c817b57c2b1add6023513"
 requested_at: "2026-11-07T17:42:52Z"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.506 — what is the problem with rendering rooms which are slightly lower then current room? room to the sou

@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "fb7fee0feb7833c84a0484a03de14231"
 requested_at: "2026-11-09T22:38:10Z"
+closed: "2026-12-16"
 ---
 
 # MAPEDIT.529 — this room and western room lack exits. For example this room lacks exits west and south. They might 

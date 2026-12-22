@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "68fc86f5dbaf88ec8ccdce8215bebec9"
 requested_at: "2026-11-09T22:49:28Z"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.536 — descriptions states this and surrounding rooms are cobblestone streets, but they are rendered as dir

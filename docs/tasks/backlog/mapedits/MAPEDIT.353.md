@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "fd3f4e80a29ebaa125ebdb8c072e0998"
 requested_at: "2026-11-07T00:30:55Z"
+closed: "2026-11-15"
 ---
 
 # MAPEDIT.353 — the entrance to the south is again very distance, like a room away and yet it also just stands there

@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "7ae3d81d751671c8451a4339b8b30417"
 requested_at: "2026-11-13T19:09:18Z"
+closed: "2026-11-14"
 ---
 
 # MAPEDIT.605 — make this normal room, not miniature.

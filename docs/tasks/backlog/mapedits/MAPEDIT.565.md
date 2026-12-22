@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "663b799d9588c8a231c6d0b1efd35736"
 requested_at: "2026-11-10T23:51:29Z"
+closed: "2026-11-14"
 ---
 
 # MAPEDIT.565 — remove all buildings here

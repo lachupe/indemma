@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "52f72747b3568342624a99bc8db9a39d"
 requested_at: "2026-11-07T01:57:19Z"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.470 — no exit north

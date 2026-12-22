@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "c5bc3e18605d9cce690a91305ada6b48"
 requested_at: "2026-11-07T17:46:43Z"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.513 — and place this room and its child to the south right below the upper room

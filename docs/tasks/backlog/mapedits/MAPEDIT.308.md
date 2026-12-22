@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "d5bde27af3aa09c318f35621b678b877"
 requested_at: "2026-10-31T23:50:39Z"
+closed: "2026-11-15"
 ---
 
 # MAPEDIT.308 — we should actually try and place the old forest part in the actual old forest, not as an instance. I

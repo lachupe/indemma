@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "4927adbe939cfd9cb551d0fa2b6bfb0b"
 requested_at: "2026-11-09T23:09:10Z"
+closed: "2026-11-14"
 ---
 
 # MAPEDIT.553 — this and up exit room are not a miniature. Up is on top of the rock or hill, this is squeezed in wit

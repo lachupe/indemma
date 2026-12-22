@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "99779d7eb2a18bf998b20e2a01eea887"
 requested_at: "2026-11-07T00:35:36Z"
+closed: "2026-11-15"
 ---
 
 # MAPEDIT.358 — this room and then W W S rooms (3) should be also part of the same instance and placed correctly

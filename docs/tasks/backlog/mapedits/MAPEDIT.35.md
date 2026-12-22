@@ -6,6 +6,7 @@ priority: "P1"
 area: "geometry/presentation"
 legacy_id: "MAPEDIT.35"
 owner: "unassigned"
+closed: "2026-11-02"
 ---
 
 # MAPEDIT.35 — Misty Mountains (NOC pack): the Snowy Peak 8560 and A Mountainside 8559 in the empty cell west of 8501; the gaps round 8762, 8333/8334, the Hut 17788, 8290 and 8289

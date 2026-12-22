@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "87a40d11deb882411ec77528898faada"
 requested_at: "2026-11-01T00:04:48Z"
+closed: "2026-11-15"
 ---
 
 # MAPEDIT.314 — this zone needs an adjustment. this room needs to be squeezed with the room south and room E and roo

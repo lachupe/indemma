@@ -6,6 +6,7 @@ priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-20"
 ---
 
 # MAPEDIT.321 — Door of 8437 Trail at a Cave stands far under the water beside it: read the room text first

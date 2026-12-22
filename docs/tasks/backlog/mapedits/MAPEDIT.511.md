@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "7218edf2cf3acae57c8849869033b475"
 requested_at: "2026-11-07T17:45:13Z"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.511 — place this room back where it belongs, 1s of 1n and squeeze souther room into it

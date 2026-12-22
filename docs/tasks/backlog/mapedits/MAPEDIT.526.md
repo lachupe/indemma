@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "01485027f3d979be2ee99c033816306f"
 requested_at: "2026-11-09T22:31:50Z"
+closed: "2026-11-14"
 ---
 
 # MAPEDIT.526 — 11897 should be squeezed with this room and eatern room. sort of 3 room miniature?

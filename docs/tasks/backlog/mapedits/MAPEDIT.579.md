@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "b3c468d1a88c518ba26d55b4f932b846"
 requested_at: "2026-11-13T16:19:07Z"
+closed: "2026-12-16"
 ---
 
 # MAPEDIT.579 — it seems this room is just below the bridge to the east. And the bridge to the east must be way high

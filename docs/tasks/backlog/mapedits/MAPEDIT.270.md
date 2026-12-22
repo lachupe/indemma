@@ -9,6 +9,7 @@ owner: "unassigned"
 request_id: "940315a550a4626a5a3c1be9829d9b54"
 requested_at: "2026-10-31T23:23:06Z"
 superseded_by: "FIX.795"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.270 — exit down is flickering

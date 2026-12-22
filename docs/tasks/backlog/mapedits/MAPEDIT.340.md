@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "5385f346200f6e6936f96e8f1e1ad259"
 requested_at: "2026-11-07T00:14:53Z"
+closed: "2026-11-15"
 ---
 
 # MAPEDIT.340 — at least up to this room, everything is an instance

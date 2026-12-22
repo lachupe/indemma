@@ -7,6 +7,7 @@ area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 superseded_by: "MAPEDIT.1460"
+closed: "2026-12-21"
 ---
 
 # MAPEDIT.568 — Lhun-mouth piers out of the elf-village miniature, over the water

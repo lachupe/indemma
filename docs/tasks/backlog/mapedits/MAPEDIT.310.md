@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "b5a7d92cffe9516bda6df56ed6d1a698"
 requested_at: "2026-10-31T23:52:09Z"
+closed: "2026-11-15"
 ---
 
 # MAPEDIT.310 — the zone to the south would probably also still fit in the world at least the upper parts

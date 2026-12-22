@@ -6,6 +6,7 @@ priority: "P1"
 area: "geometry/presentation"
 legacy_id: "MAPEDIT.50"
 owner: "unassigned"
+closed: "2026-10-24"
 ---
 
 # MAPEDIT.50 — A Steep Slope (8165-8193) a miniature of 22 rooms at MMapper's relative positions north-east of 8186

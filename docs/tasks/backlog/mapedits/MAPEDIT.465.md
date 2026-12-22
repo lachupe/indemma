@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "6460d9f1f64641f3e4db4c7bc45d8617"
 requested_at: "2026-11-07T01:53:15Z"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.465 — the up and down exits should be closer to each other and probably have something connecting them

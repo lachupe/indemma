@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "152a2eed47bbddc47ba28208dfed3f7b"
 requested_at: "2026-11-13T16:10:17Z"
+closed: "2026-11-20"
 ---
 
 # MAPEDIT.574 — there should be an entrance to the south! Some cave, little at least.

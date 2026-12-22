@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "556d68becf7c8abccec666a07e102978"
 requested_at: "2026-11-07T17:39:37Z"
+closed: "2026-11-20"
 ---
 
 # MAPEDIT.503 — the room to the south is broken, it is rendering as transparent. May be room 99390 may be drawn belo

@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "243284a3f2f5ba9fdc5727788f7a2e97"
 requested_at: "2026-11-07T01:07:45Z"
+closed: "2026-11-15"
 ---
 
 # MAPEDIT.402 — also no exit south. I guess this should be city icon here

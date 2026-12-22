@@ -6,6 +6,7 @@ priority: "P1"
 area: "geometry/presentation"
 legacy_id: "MAPEDIT.33"
 owner: "unassigned"
+closed: "2026-11-02"
 ---
 
 # MAPEDIT.33 — Rivendell: arrows, jumps and strange layouts all over the place

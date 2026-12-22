@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "63bd3c6245236cb66bb140e5b04118c8"
 requested_at: "2026-11-07T17:10:47Z"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.471 — If not yet handled, a few issues here. Durins chimney passes the room, exit east should be a miniatu

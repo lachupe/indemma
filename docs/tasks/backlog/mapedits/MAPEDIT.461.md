@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "e4889a021319dbf51af4862295cd4c6f"
 requested_at: "2026-11-07T01:19:12Z"
+closed: "2026-11-28"
 ---
 
 # MAPEDIT.461 — instance with two entrances

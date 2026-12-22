@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "18f937bd9ed73264377b228223ba77fd"
 requested_at: "2026-11-01T00:12:06Z"
+closed: "2026-11-15"
 ---
 
 # MAPEDIT.318 — this room is sort of a bridge. you may even probably make it one

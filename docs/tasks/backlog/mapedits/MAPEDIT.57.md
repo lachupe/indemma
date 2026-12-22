@@ -6,6 +6,7 @@ priority: "P1"
 area: "geometry/presentation"
 legacy_id: "MAPEDIT.57"
 owner: "unassigned"
+closed: "2026-10-18"
 ---
 
 # MAPEDIT.57 — Layout batch E: the lake shore 8490, the tree 22735 over 8425, the river trail 8202

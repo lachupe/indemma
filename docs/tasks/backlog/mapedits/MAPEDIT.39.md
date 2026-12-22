@@ -6,6 +6,7 @@ priority: "P2"
 area: "geometry/presentation"
 legacy_id: "MAPEDIT.39"
 owner: "unassigned"
+closed: "2026-10-24"
 ---
 
 # MAPEDIT.39 — The house 108320 with 108301 as one instance over two cells: 108301's and the free cell west of 1358

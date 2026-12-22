@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "9b6942b9b2aac3d84fa4fb1211922159"
 requested_at: "2026-10-31T23:34:36Z"
+closed: "2026-11-15"
 ---
 
 # MAPEDIT.291 — place the northern house actually one north from here

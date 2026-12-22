@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "dd8e175bcb2650ba3e2ad2d6e72eb527"
 requested_at: "2026-11-07T00:43:27Z"
+closed: "2026-11-15"
 ---
 
 # MAPEDIT.368 — isn't there a room to the east? the minimap suggests so

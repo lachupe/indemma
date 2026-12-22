@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "c10691eeb5f081814d87f956b9edfd28"
 requested_at: "2026-11-07T17:13:02Z"
+closed: "2026-11-15"
 ---
 
 # MAPEDIT.474 — i changed my mind, remove this and eastern room from their corresponding instances and place them in

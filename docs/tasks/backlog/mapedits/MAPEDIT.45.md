@@ -6,6 +6,7 @@ priority: "P1"
 area: "geometry/presentation"
 legacy_id: "MAPEDIT.45"
 owner: "unassigned"
+closed: "2026-11-02"
 ---
 
 # MAPEDIT.45 — NOC round 2: the user's walk of the baked block (collected, processed at once on the user's word)

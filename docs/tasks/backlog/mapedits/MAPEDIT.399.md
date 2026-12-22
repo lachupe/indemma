@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "631b4e8d1272405e85e24d4e2a859c0e"
 requested_at: "2026-11-07T01:05:55Z"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.399 — chimney again

@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "dcd89b4f2b539e2b9a1351a5c337b19d"
 requested_at: "2026-11-09T22:54:30Z"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.538 — this whole layer rooms 13325, 13326 13327 13328 13333 13332 13331. This rooms fit well surrounding t

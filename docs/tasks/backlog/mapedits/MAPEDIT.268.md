@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "b4d3311e6e4740f74a0dccc19643c4d9"
 requested_at: "2026-10-31T23:21:14Z"
+closed: "2026-11-15"
 ---
 
 # MAPEDIT.268 — this whole place should be an instance, it takes too much space on the map! Entrances are this room,

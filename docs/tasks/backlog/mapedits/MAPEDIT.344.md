@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "9e13fd35244c83285dd1fc65083a3789"
 requested_at: "2026-11-07T00:17:37Z"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.344 — in this rooms there are circles of stones marking exits down. Replace the entrance to the exit d

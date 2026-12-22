@@ -6,6 +6,7 @@ priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-20"
 ---
 
 # MAPEDIT.326 — Below the Cliff Wall (17155-17159): an instance, not a miniature

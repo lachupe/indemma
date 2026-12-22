@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "5e01eac892401528be8c2a1b6447dea0"
 requested_at: "2026-11-07T17:16:05Z"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.478 — this room has a roof of the underlying house drawn on top of it, it interferes with this rooms rende

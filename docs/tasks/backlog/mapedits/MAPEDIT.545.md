@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "b166ea7727a1a086bb7cc13712e8edb4"
 requested_at: "2026-11-09T23:00:59Z"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.545 — this room is broken, needs to be a proper pier or dock, not a square watery room

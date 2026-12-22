@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "1b751403e2a22e4f413126755860fff7"
 requested_at: "2026-11-07T01:40:44Z"
+closed: "2026-11-15"
 ---
 
 # MAPEDIT.431 — this room should sit in the city, exactly next to the bridge

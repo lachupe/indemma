@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "692f2447832c0a052923dc79ef4d2bbb"
 requested_at: "2026-11-07T00:13:29Z"
+closed: "2026-11-15"
 ---
 
 # MAPEDIT.338 — I'd put this and souther room down half a step, so that the rooms W S E (and north of it) are spaced

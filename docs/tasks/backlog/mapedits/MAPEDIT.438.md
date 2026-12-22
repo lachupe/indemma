@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "bcbfcef3d2dff78d941ac2d738179be7"
 requested_at: "2026-11-07T01:49:14Z"
+closed: "2026-11-15"
 ---
 
 # MAPEDIT.438 — this is the beginning of tharbad sewers, this room and all rooms below up to a few exits should be p

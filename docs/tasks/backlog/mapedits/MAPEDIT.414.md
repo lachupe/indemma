@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "a302b8a5e6c614c0ed3bcbbc60733bc2"
 requested_at: "2026-11-07T01:17:44Z"
+closed: "2026-11-15"
 ---
 
 # MAPEDIT.414 — an instance and rooms below

@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "712e84e8c08f6211093ff960699324e9"
 requested_at: "2026-11-07T17:25:47Z"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.491 — exit west deserves a note where it leads

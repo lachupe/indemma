@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "073bf6e888487c12b933d346105191be"
 requested_at: "2026-11-07T00:45:58Z"
+closed: "2026-11-15"
 ---
 
 # MAPEDIT.371 — dune?? this room claims to be a dune slack?

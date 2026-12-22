@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "27e5fe022f57d1c321a7ca02f0bcf6b1"
 requested_at: "2026-11-09T22:41:40Z"
+closed: "2026-11-14"
 ---
 
 # MAPEDIT.532 — as well as this and room 12338 should be part of souther instance

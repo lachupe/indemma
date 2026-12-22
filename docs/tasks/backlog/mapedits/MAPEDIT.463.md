@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "e93f5669e53c760d48df6fe100f1db7b"
 requested_at: "2026-11-07T01:44:53Z"
+closed: "2026-11-15"
 ---
 
 # MAPEDIT.463 — this two rooms need to be normal, placed where they belong on the rooftops as it seems

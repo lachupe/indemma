@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "cadca4e5fe537cb26d27a8fed4f2122d"
 requested_at: "2026-11-07T00:37:14Z"
+closed: "2026-11-15"
 ---
 
 # MAPEDIT.361 — windmill is not this little icon in the room, it is to the east. Make it an instance and place a mod

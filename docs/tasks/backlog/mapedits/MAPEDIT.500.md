@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "48753277cfb6b28e85ddbcdaf85dd7ee"
 requested_at: "2026-11-07T17:35:45Z"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.500 — the bridge needs some connection to the east though. three way bridge or something?

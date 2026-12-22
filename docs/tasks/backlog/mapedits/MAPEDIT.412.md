@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "8ebf449e839abb65cc0fe71e5e1e0b0f"
 requested_at: "2026-11-07T01:16:41Z"
+closed: "2026-11-15"
 ---
 
 # MAPEDIT.412 — two rooms W and W N got to be a house, representing an instance, or may be a small village with 3 en

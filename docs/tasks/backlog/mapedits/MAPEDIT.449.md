@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "5f31ac1ec61d2fbd49a6973c6f4f5144"
 requested_at: "2026-11-01T11:45:30Z"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.449 — deathtreap to the east is just a small hill. What is it really?

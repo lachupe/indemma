@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "54959bc902a5247eb8a1843b98a029e6"
 requested_at: "2026-11-07T01:29:18Z"
+closed: "2026-11-15"
 ---
 
 # MAPEDIT.421 — actually squeeze this room into the western one. And then move all room west of here one east. I mea

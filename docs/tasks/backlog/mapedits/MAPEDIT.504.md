@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "a1ec3e8c396fa6d0daec197fd4b1e039"
 requested_at: "2026-11-07T17:39:48Z"
+closed: "2026-11-20"
 ---
 
 # MAPEDIT.504 — previous ticket means this room as base room

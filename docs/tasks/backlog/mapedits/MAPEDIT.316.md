@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "7a8211c95435a1237cf1b0e9f7d77827"
 requested_at: "2026-11-01T00:10:09Z"
+closed: "2026-11-15"
 ---
 
 # MAPEDIT.316 — we can actually move a block of rooms to the north here. this room, room 3443 and all rooms to the s

@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "19ee25ffde9f624cd04232d58eb83d83"
 requested_at: "2026-11-07T01:43:33Z"
+closed: "2026-11-15"
 ---
 
 # MAPEDIT.433 — this room probably too, just a bit lower, so that the eastern room fits under the bridge and this al

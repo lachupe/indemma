@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "4088ce043b77f383984543dc086e927a"
 requested_at: "2026-11-09T23:18:11Z"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.559 — the room description explicitely states - surroinded by densely packed trees. And I see exacly ONE t

@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "bbbe5f941cf3eb93fda8973f8d9f714d"
 requested_at: "2026-11-02T22:44:24Z"
+closed: "2026-11-15"
 ---
 
 # MAPEDIT.569 — there should be no wall in the souther direction. There is an exit. room south should be literally s

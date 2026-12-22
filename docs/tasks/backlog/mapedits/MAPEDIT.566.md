@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "101b52c414569c086605b8011ce98d2b"
 requested_at: "2026-11-11T22:00:40Z"
+closed: "2026-11-20"
 ---
 
 # MAPEDIT.566 — move this 4 rooms (11581, 11582, 11584, 11579) all together one east

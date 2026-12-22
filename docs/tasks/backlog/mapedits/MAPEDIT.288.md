@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "996e86b29a2ec8354221b29227ff1207"
 requested_at: "2026-10-31T23:33:03Z"
+closed: "2026-11-15"
 ---
 
 # MAPEDIT.288 — this may be a half-a-room north of michel delving, also in the world

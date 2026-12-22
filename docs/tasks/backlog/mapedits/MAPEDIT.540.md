@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "a85b34ce5fdda7085a22d8f7610c2814"
 requested_at: "2026-11-09T22:56:54Z"
+closed: "2026-11-14"
 ---
 
 # MAPEDIT.540 — This lower level may be placed rather well next to the upper layer with down exit leading like south

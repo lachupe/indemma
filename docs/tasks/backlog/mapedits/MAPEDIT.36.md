@@ -6,6 +6,7 @@ priority: "P1"
 area: "geometry/presentation"
 legacy_id: "MAPEDIT.36"
 owner: "unassigned"
+closed: "2026-11-02"
 ---
 
 # MAPEDIT.36 — Misty Mountains (NOC): the big shift two north from 8237-8239 and the line of 8258, east and south of it

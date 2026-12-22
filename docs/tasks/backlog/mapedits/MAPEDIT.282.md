@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "b0ec5ba148426503c3387da0e5f3a25b"
 requested_at: "2026-10-31T23:29:04Z"
+closed: "2026-11-15"
 ---
 
 # MAPEDIT.282 — sounds like this is a much higher hill then it is right now

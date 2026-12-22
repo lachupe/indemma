@@ -6,6 +6,7 @@ priority: "P1"
 area: "geometry/presentation"
 legacy_id: "MAPEDIT.58"
 owner: "unassigned"
+closed: "2026-11-02"
 ---
 
 # MAPEDIT.58 — Layout batch F: 16346 into 16255's cell, the Small Hut 7730 a miniature, Hidden Valley 8348 and the Hut door, Zaugurz's mouth at 8604, Farm Courtyard 110450

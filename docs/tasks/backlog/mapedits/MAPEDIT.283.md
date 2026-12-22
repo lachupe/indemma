@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "a065dd0cc93e28f3f401d2215182db5b"
 requested_at: "2026-10-31T23:29:26Z"
+closed: "2026-11-15"
 ---
 
 # MAPEDIT.283 — this should be part of the instance (one to the west)

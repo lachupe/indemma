@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "4ffc334542457a9b90cfafb6fb661bd0"
 requested_at: "2026-11-07T17:18:47Z"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.482 — why is there a sort of paved road seen below the bridge? This rendered piece is not necessary in our

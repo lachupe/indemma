@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "550a6bde033ae7261f393fad9ecbd3bc"
 requested_at: "2026-11-09T23:06:38Z"
+closed: "2026-11-14"
 ---
 
 # MAPEDIT.549 — move this and following rooms (S and E) one west

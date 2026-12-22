@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "dd64f6d02a854d374563d09db247957f"
 requested_at: "2026-11-09T23:17:13Z"
+closed: "2026-11-14"
 ---
 
 # MAPEDIT.558 — there needs to be a village icon like exactly between this and geometrically southern room!

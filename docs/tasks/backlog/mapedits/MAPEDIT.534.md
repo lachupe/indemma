@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "92b34bde4c7822d2ba645dcc6b4adb4e"
 requested_at: "2026-11-09T22:43:29Z"
+closed: "2026-11-14"
 ---
 
 # MAPEDIT.534 — keep this are one instance. i mean this 3 rooms (E and E N) and the zone to the N

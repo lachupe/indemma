@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "48d9a0d0609c186996a8a33aa35445c7"
 requested_at: "2026-11-07T17:36:49Z"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.501 — this and northern room should be both part of the city instance. The city may keep 2x2 icon space.

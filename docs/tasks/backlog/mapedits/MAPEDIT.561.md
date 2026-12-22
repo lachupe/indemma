@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "624db8c0b1178943d25b4bf407240fdd"
 requested_at: "2026-11-09T23:19:08Z"
+closed: "2026-11-20"
 ---
 
 # MAPEDIT.561 — to the east is not a cave, its a building

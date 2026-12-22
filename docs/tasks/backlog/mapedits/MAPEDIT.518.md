@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "97176375af4fa504e109128ef9ee214e"
 requested_at: "2026-11-07T17:50:31Z"
+closed: "2026-11-14"
 ---
 
 # MAPEDIT.518 — turns out this room is taken in the world and the icon for the village has to me placed west and squ

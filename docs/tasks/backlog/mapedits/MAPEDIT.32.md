@@ -6,6 +6,7 @@ priority: "P1"
 area: "geometry/presentation"
 legacy_id: "MAPEDIT.32"
 owner: "unassigned"
+closed: "2026-10-24"
 ---
 
 # MAPEDIT.32 — Small Hut (7730): squeeze it into a miniature; it takes too much map for what it is

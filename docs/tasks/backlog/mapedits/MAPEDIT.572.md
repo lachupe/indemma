@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "55e21a423ab8f59cc5578c0722154697"
 requested_at: "2026-11-13T16:09:11Z"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.572 — make this place an isntance AND move this and southern rooms 1s, where they belong

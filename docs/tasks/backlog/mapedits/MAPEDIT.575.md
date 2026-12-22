@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "6737afb42d156f051843fc7c79921779"
 requested_at: "2026-11-13T16:10:58Z"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.575 — this is a fucking cave, not an indoors building.

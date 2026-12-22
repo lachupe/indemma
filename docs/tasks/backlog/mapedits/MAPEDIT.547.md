@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "c8c2eee4636823093a880b3345f80aad"
 requested_at: "2026-11-09T23:02:19Z"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.547 — bug, in this room character actually sinks and stand onm the bottom of the river

@@ -6,6 +6,7 @@ priority: "P2"
 area: "geometry/presentation"
 legacy_id: "MAPEDIT.47"
 owner: "unassigned"
+closed: "2026-10-18"
 ---
 
 # MAPEDIT.47 — Angmar citadel: roofs and the rock in the yard (Gates to the Citadel 102823)

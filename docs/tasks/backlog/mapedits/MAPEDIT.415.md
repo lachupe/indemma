@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "0be5b3cd1bbd797019ef0d5f654fa40d"
 requested_at: "2026-11-07T01:21:08Z"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.415 — this should be a hill! and western room should have a "drawn on its western side

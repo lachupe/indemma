@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "a6b6d0b9a293a1cf51116cf11a633291"
 requested_at: "2026-11-07T17:48:01Z"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.515 — i doubt this room has saurons redeye murals. Pick something different or remake the mural for this r

@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "52391eb038e13502eff64e76252f4ce7"
 requested_at: "2026-11-13T19:00:08Z"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.600 — is this rooms only exit south secret from both sides? Why is there no door?

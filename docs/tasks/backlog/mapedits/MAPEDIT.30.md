@@ -6,6 +6,7 @@ priority: "P1"
 area: "geometry/presentation"
 legacy_id: "MAPEDIT.30"
 owner: "unassigned"
+closed: "2026-11-02"
 ---
 
 # MAPEDIT.30 — Fornost: Ruins at the Wooden Wall (3934) filled with the land round it; miniatures filled with terrain, map-wide

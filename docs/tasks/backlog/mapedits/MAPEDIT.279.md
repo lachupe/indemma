@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "e33316e84c0bc2244467d5285550225a"
 requested_at: "2026-10-31T23:27:35Z"
+closed: "2026-11-15"
 ---
 
 # MAPEDIT.279 — this room should be below the one to the up, it's a bottom of the well

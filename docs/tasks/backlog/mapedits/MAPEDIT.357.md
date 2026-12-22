@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "e70c99d35a496cb5b7b8ae5344197252"
 requested_at: "2026-11-07T00:35:00Z"
+closed: "2026-11-15"
 ---
 
 # MAPEDIT.357 — this room, room s and room d must be part of the same instance that is east of here. The rooms may t

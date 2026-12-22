@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "67b17afa58c36f0c47a4dff6968cccd0"
 requested_at: "2026-11-07T01:39:45Z"
+closed: "2026-11-15"
 ---
 
 # MAPEDIT.429 — and this two squeezed rooms may be moved 1n as well

@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "18e88213c131d3481db8032a8ccd7a4f"
 requested_at: "2026-11-07T01:49:53Z"
+closed: "2026-11-15"
 ---
 
 # MAPEDIT.439 — this and western room should be placed next to northern rooms, it is one level

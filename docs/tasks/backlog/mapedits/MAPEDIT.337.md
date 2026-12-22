@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "bb2adbd728fab746077ac92ce41d3fad"
 requested_at: "2026-11-07T00:12:47Z"
+closed: "2026-11-15"
 ---
 
 # MAPEDIT.337 — this rooms need to be place 2west and one UP, and be above the main tunnel. Exit west and returning 

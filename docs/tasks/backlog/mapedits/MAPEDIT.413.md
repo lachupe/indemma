@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "90e355ed3ab0c53390a7d78e4b0220de"
 requested_at: "2026-11-07T01:17:17Z"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.413 — the bridge is annoyingly flickering, it is drawn twice or something

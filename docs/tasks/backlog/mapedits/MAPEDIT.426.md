@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "bf9937cf35b455bed152d0456cf774bc"
 requested_at: "2026-11-07T01:36:08Z"
+closed: "2026-11-15"
 ---
 
 # MAPEDIT.426 — this room should for sure already be part of the sewers, so this and all doors below belog to the th

@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "3bc0d0081a9a0503e184def1af7fc7cd"
 requested_at: "2026-11-07T17:25:16Z"
+closed: "2026-12-16"
 ---
 
 # MAPEDIT.490 — this room and all consequent rooms south may be placed where they belog - next to the nothern room

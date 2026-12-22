@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "5f2c6eb0da24574896245fa8f5ee1f05"
 requested_at: "2026-11-07T17:26:45Z"
+closed: "2026-11-28"
 ---
 
 # MAPEDIT.492 — why is a blue sky visible via the hole in the door? This rooms are supposed to be sewers, the underg

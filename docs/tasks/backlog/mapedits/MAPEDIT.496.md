@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "de719ab56d124e7431d9e52ef67d584f"
 requested_at: "2026-11-07T17:33:16Z"
+closed: "2026-11-20"
 ---
 
 # MAPEDIT.496 — interestingly enough, this small instance MAY be drawn on the actual city. This rooms are the roof t

@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "be25ac25e47c2b7a3d4de6141c925ae6"
 requested_at: "2026-11-07T01:56:18Z"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.468 — this room need to be where its parent rooms are

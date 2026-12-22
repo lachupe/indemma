@@ -6,6 +6,7 @@ priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.327 — Log jam on the Anduin (105752, 105754, 111075): broken; rework as a bridge-like crossing, check the mapping

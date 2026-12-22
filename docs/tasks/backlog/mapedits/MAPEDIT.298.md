@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "f1577a6f3d091a0d2463eb851f8ad3d5"
 requested_at: "2026-10-31T23:42:17Z"
+closed: "2026-11-15"
 ---
 
 # MAPEDIT.298 — it seems the dwaling small city should be an instance, unless it fits its rooms perfectly after the 

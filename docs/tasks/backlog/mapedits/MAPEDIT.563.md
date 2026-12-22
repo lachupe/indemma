@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "c33ba698d5e1af4dc7a25dc610d17d05"
 requested_at: "2026-11-10T23:38:55Z"
+closed: "2026-11-11"
 ---
 
 # MAPEDIT.563 — starting from this room, the rest should be ins

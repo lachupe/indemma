@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "a92d20cd90cb6feacdf62da506b87ce3"
 requested_at: "2026-11-09T22:52:56Z"
+closed: "2026-11-14"
 ---
 
 # MAPEDIT.537 — all this vertical shaft rooms may be placed where they belong. I mean 13322, 13324, 13329, 13352, 13

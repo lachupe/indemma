@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "5064db7d9aafd934b12805fb6c663962"
 requested_at: "2026-11-07T01:46:51Z"
+closed: "2026-11-15"
 ---
 
 # MAPEDIT.437 — this room and western room should also be moved 1n together with the lower rooms

@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "34c0f3f68d891c807a66633a1cdfa21c"
 requested_at: "2026-11-13T16:09:42Z"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.573 — i bet this whole place has no paved road and no proper walls of stone. This is a dunlending place.

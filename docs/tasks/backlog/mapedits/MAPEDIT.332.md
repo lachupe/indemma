@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "7998a72557aa18a103386900c97a5c3a"
 requested_at: "2026-11-06T23:56:30Z"
+closed: "2026-11-15"
 ---
 
 # MAPEDIT.332 — the tower to the east sits like two east. It needs to be replaced with proper, lower, thicker tower,

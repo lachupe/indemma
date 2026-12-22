@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "9a7dce89473c0b7cde544d5f9c74a7fa"
 requested_at: "2026-11-07T17:46:22Z"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.512 — place this room right below upper room. Also this whole place is NOT a legendhome. I mean all rooms 

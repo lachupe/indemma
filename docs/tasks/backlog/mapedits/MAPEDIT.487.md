@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "29854986aca7edb2b78d8b96a2bd631d"
 requested_at: "2026-11-07T17:23:03Z"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.487 — this exit south deserves a note, where it leads to

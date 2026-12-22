@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "d0c435464848509d207291f183c83bb6"
 requested_at: "2026-11-07T01:25:05Z"
+closed: "2026-11-15"
 ---
 
 # MAPEDIT.419 — i would squeeze this and souther room, and actually make chief home 1 room model and then also move 

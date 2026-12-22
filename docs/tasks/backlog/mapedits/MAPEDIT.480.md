@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "8f5ad0e49a316537196d576f2ae7aef2"
 requested_at: "2026-11-07T17:17:46Z"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.480 — draw water to the south and a wall to the west

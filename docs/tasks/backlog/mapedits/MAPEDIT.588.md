@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "11520a3fd2b96352ac487c170d4959f7"
 requested_at: "2026-11-12T22:16:12Z"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.588 — This room is "inside a tree" Not a dwarven building. Outside it's also presented as a hut, But it ha

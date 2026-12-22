@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "408009da1b7ea6b61754ad62629a328d"
 requested_at: "2026-11-07T17:52:33Z"
+closed: "2026-11-14"
 ---
 
 # MAPEDIT.522 — the mill is still in the SW corner of the room, and erast is till just a buildinmg

@@ -6,6 +6,7 @@ priority: "P1"
 area: "geometry/presentation"
 legacy_id: "MAPEDIT.51"
 owner: "unassigned"
+closed: "2026-10-24"
 ---
 
 # MAPEDIT.51 — The Dry Cave 8112 (cave:mume:14647630) an instance

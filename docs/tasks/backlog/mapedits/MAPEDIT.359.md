@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "1e468b0549366d9069b1470e20a2e82c"
 requested_at: "2026-11-07T00:36:14Z"
+closed: "2026-11-15"
 ---
 
 # MAPEDIT.359 — this room also, must be part of the instance

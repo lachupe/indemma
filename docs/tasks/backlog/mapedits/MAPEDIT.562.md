@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "c6b25685efe06a0e1ce2161257872cfc"
 requested_at: "2026-11-09T23:20:44Z"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.562 — north should be a nice tower, not this icon. May be a specially rendered after the rooms layout, if 

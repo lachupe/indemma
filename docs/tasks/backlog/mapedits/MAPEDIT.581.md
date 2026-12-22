@@ -6,6 +6,7 @@ priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.581 — 13289 Riverbluff Walk: unidentified green wavy strips on the east side; missing cliff south, iron railing, slope north

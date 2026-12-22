@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "0db8dfc840da4643be8e8868354a52e1"
 requested_at: "2026-11-07T17:15:27Z"
+closed: "2026-12-16"
 ---
 
 # MAPEDIT.477 — this room is also sinking

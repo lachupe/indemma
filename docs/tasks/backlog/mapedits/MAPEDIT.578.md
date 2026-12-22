@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "15540cff88f997aca721f0a3f827d99f"
 requested_at: "2026-11-13T16:17:56Z"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.578 — this is a mountain cliff - where is the cliff? East is some mouintain plateau, but its flat land. 2 

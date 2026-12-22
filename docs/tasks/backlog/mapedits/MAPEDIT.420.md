@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "4852b1c701fbb250ee9cfce73305f34c"
 requested_at: "2026-11-07T01:25:57Z"
+closed: "2026-11-15"
 ---
 
 # MAPEDIT.420 — you should actually draw a river to the west and east down this bridge as well as bridge 11526 and a

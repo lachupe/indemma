@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "e5edf9301b0e2efedec64f47b0208fd6"
 requested_at: "2026-10-31T23:31:09Z"
+closed: "2026-11-15"
 ---
 
 # MAPEDIT.286 — at least this room should be still in the world and on the map. Its a road

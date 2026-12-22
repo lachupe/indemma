@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "259af55ebe61ff5b7ad2258c0a72f505"
 requested_at: "2026-11-07T17:43:19Z"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.507 — why is this room not on the same level as room to the west and not rendered?

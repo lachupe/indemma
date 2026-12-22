@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "c9e77bd64cb8a09f01cd8b913a0d7f10"
 requested_at: "2026-11-09T22:54:57Z"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.539 — south lacks proper entrance and instance icon

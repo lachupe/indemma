@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "ad2ece6c35a193b7061ce8aefcd5a908"
 requested_at: "2026-11-13T19:07:54Z"
+closed: "2026-11-14"
 ---
 
 # MAPEDIT.604 — easy solution to the miniature problem and western wall - move this room 1n, where it belongs

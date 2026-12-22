@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "753c8cb67497381ce120655f9a97603e"
 requested_at: "2026-11-07T17:11:23Z"
+closed: "2026-11-20"
 ---
 
 # MAPEDIT.472 — add an "instance entrance" here - for the western entrance into tharbard

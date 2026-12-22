@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "65881f40ff19d9883b0002f1e4eb1c6a"
 requested_at: "2026-11-13T19:02:05Z"
+closed: "2026-11-14"
 ---
 
 # MAPEDIT.601 — make this, eastern and western rooms a miniature or squeezed in. and then place this whole rooms whe

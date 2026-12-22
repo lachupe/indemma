@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "5774e28ae7288f3d6a62b78a788cb17b"
 requested_at: "2026-11-09T22:59:59Z"
+closed: "2026-11-14"
 ---
 
 # MAPEDIT.544 — this layer may be placed above the lower with the bridge standing above the lower rooms

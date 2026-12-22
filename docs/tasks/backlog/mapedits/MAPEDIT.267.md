@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "1d927c4a22c03f2b8ee8ace947deaa7d"
 requested_at: "2026-10-31T23:19:39Z"
+closed: "2026-11-02"
 ---
 
 # MAPEDIT.267 — this and eastern room may then also be normal rooms an placen 1n and n e

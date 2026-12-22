@@ -6,6 +6,7 @@ priority: "P1"
 area: "geometry/presentation"
 legacy_id: "MAPEDIT.37"
 owner: "unassigned"
+closed: "2026-10-25"
 ---
 
 # MAPEDIT.37 — Grey Havens: Rocky Crag (1619) open onto the Fishing Pier; a wall to the east

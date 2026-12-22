@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "2ad8553b4a30491394c5188d0a3172a0"
 requested_at: "2026-11-07T00:29:54Z"
+closed: "2026-11-15"
 ---
 
 # MAPEDIT.352 — why are there houses in this and nothern room?

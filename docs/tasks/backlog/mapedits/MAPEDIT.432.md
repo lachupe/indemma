@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "bdfda694187340683c1cc596fa1c6d77"
 requested_at: "2026-11-07T01:42:52Z"
+closed: "2026-11-15"
 ---
 
 # MAPEDIT.432 — this room, room 1w and room 2w my be placed below the bridge in the city

@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "9b8f2caa06db476d8ce579080ec76542"
 requested_at: "2026-11-07T00:40:41Z"
+closed: "2026-11-15"
 ---
 
 # MAPEDIT.365 — this and norther rooms are an instance, actually a tree

@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "256f67b55f881abda474c1649c6c3383"
 requested_at: "2026-11-07T17:34:22Z"
+closed: "2026-11-20"
 ---
 
 # MAPEDIT.499 — it might make sense to extend the bridge one more north, make the bridge span 2 rooms

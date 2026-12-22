@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "34f1bf1c6ab144dc9e231f757dc435f0"
 requested_at: "2026-10-31T23:43:03Z"
+closed: "2026-11-15"
 ---
 
 # MAPEDIT.299 — i think the rooms E and E E should fit well. there is space for them now

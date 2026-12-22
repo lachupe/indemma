@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "76bc5f2ea9fd8efa89b72d9cfdda9b01"
 requested_at: "2026-11-07T01:57:01Z"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.469 — also, the below the bridge type of room, the bridge has to get transparent

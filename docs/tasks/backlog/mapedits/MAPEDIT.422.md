@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "01b8b9aaf1701b31ce2c5cd3833bf485"
 requested_at: "2026-11-07T01:29:38Z"
+closed: "2026-12-16"
 ---
 
 # MAPEDIT.422 — soimehow again durins chimney

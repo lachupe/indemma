@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "e721b2d226839c52e5865bcef0847809"
 requested_at: "2026-11-07T01:13:36Z"
+closed: "2026-11-28"
 ---
 
 # MAPEDIT.459 — this whole place got to be an instance! including the room east i guess

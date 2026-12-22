@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "a67b0c131c03df2e290113e5475f4d73"
 requested_at: "2026-11-07T01:54:59Z"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.466 — this room is BELOW the bridge

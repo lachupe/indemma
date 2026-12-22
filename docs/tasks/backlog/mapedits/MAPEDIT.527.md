@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "194f87d70c43ec38731dd812b107cab0"
 requested_at: "2026-11-09T22:32:45Z"
+closed: "2026-11-20"
 ---
 
 # MAPEDIT.527 — actually no, 99326 should be squeezed with 11898 and 11897 with 99327

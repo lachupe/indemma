@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "2af11ad62ff3a49f125e949f09bfb3f1"
 requested_at: "2026-11-06T23:41:28Z"
+closed: "2026-11-07"
 ---
 
 # MAPEDIT.455 — Test map request

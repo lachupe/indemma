@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "ccc27f4851014650ab66a8e549661e72"
 requested_at: "2026-11-07T00:29:17Z"
+closed: "2026-11-15"
 ---
 
 # MAPEDIT.351 — this is not a multistorey house to the east, but a farm with some hose and some outside rooms

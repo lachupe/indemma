@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "06927c30b324d6e82236bc87a9a87d67"
 requested_at: "2026-11-13T19:12:48Z"
+closed: "2026-11-20"
 ---
 
 # MAPEDIT.606 — proper entrnce is missing, to the south

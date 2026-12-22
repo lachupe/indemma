@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "6137f7348c7e2cd870533e55bd35a9ab"
 requested_at: "2026-11-07T00:21:27Z"
+closed: "2026-11-15"
 ---
 
 # MAPEDIT.347 — yet again, there is exit north. It is an instance, but on the map I see a whole room space to the no

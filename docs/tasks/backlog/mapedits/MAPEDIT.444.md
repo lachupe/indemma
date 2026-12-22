@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "5eedf2e026cf146868b150a4c128f30c"
 requested_at: "2026-11-07T01:52:39Z"
+closed: "2026-11-14"
 ---
 
 # MAPEDIT.444 — should be instance together with room d

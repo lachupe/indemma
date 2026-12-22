@@ -6,6 +6,7 @@ priority: "P2"
 area: "geometry/presentation"
 legacy_id: "MAPEDIT.38"
 owner: "unassigned"
+closed: "2026-10-24"
 ---
 
 # MAPEDIT.38 — A Shack (108324): smaller, on the west side of its cell or squeezed into the room west of it

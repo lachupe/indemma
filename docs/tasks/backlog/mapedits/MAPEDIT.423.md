@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "6051893a726cce448ab19e028bfad443"
 requested_at: "2026-11-07T01:30:56Z"
+closed: "2026-11-15"
 ---
 
 # MAPEDIT.423 — move this room 1east, no need to make it a miniature

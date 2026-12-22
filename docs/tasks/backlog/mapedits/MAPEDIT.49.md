@@ -6,6 +6,7 @@ priority: "P1"
 area: "geometry/presentation"
 legacy_id: "MAPEDIT.49"
 owner: "unassigned"
+closed: "2026-10-24"
 ---
 
 # MAPEDIT.49 — Stone bridge 8088: the ledge 8207 in the west half of the bridge's cell, 8194 south and 8195 east of it

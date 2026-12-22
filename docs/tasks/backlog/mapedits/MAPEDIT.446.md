@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "42f74a792e29c6d9642e14ff95f1c2e5"
 requested_at: "2026-11-07T01:54:12Z"
+closed: "2026-11-14"
 ---
 
 # MAPEDIT.446 — i guess this room should be higher and instance 1s of it should be on the river coast hillside as an

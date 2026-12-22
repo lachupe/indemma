@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "3b2d273f51b5d05a86aa4e3ff62dad5d"
 requested_at: "2026-11-06T23:58:47Z"
+closed: "2026-11-15"
 ---
 
 # MAPEDIT.333 — the same to the east. The hut, entrance to the instance to the east also sits way too far to the eas

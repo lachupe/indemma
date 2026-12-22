@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "5c95016be2fb936f410f16a7da41c93a"
 requested_at: "2026-11-13T19:04:55Z"
+closed: "2026-11-27"
 ---
 
 # MAPEDIT.603 — eastern wall is missing. It should be rendered by a miniature to the east, i guess, but it does not

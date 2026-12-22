@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "1424a947614f77dc750c5a6ab209fb7a"
 requested_at: "2026-11-07T17:52:00Z"
+closed: "2026-11-14"
 ---
 
 # MAPEDIT.521 — this room is to half covered by the village icon, which is not correct

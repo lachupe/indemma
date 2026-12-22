@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "f76aa6907c536ca1e230cb508470b416"
 requested_at: "2026-10-31T23:47:43Z"
+closed: "2026-11-15"
 ---
 
 # MAPEDIT.304 — make this complex an instance

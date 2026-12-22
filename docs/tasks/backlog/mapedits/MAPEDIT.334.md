@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "628e9f9e5416deb7ef570b535f1b50ff"
 requested_at: "2026-11-06T23:59:39Z"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.334 — is there already a ticket about this place? At least this room and i bet room west also is actuallz 

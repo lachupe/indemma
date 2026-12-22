@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "49ef4aa72c7f950214e15df09cb429ed"
 requested_at: "2026-11-09T23:14:26Z"
+closed: "2026-11-14"
 ---
 
 # MAPEDIT.556 — place this and rooms west and 2 west on up from 14872 and then west of it

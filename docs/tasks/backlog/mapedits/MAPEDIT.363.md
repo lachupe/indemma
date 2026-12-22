@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "9265a173dac86d8d82753e70e887f6c5"
 requested_at: "2026-11-07T00:38:33Z"
+closed: "2026-11-15"
 ---
 
 # MAPEDIT.363 — we need some temple model to the west

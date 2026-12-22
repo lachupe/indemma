@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "264ad11a22eefff48d92587409b0d11c"
 requested_at: "2026-11-07T01:31:19Z"
+closed: "2026-11-15"
 ---
 
 # MAPEDIT.424 — no need to keep this room in a miniature, place it properly one north

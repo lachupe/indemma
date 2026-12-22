@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "3b240db3669f6d82cbb8501806bf445e"
 requested_at: "2026-11-07T01:21:50Z"
+closed: "2026-11-15"
 ---
 
 # MAPEDIT.416 — this is already part of the city, i guess. tharbad should be huge icon, like 6 rooms 2x3 from here t

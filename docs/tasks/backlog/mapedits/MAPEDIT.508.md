@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "940a4cbbc5db993744178d830d1b4eb3"
 requested_at: "2026-11-07T17:44:04Z"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.508 — why is upper room then also not right above this one?

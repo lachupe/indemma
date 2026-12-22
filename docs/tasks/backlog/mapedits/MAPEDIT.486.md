@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "87b1480086951ac84f8b6e3c307c961c"
 requested_at: "2026-11-07T17:21:23Z"
+closed: "2026-11-20"
 ---
 
 # MAPEDIT.486 — this room should be part of the southern instance

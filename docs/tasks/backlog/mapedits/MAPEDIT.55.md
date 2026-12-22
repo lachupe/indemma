@@ -6,6 +6,7 @@ priority: "P1"
 area: "geometry/presentation"
 legacy_id: "MAPEDIT.55"
 owner: "unassigned"
+closed: "2026-10-24"
 ---
 
 # MAPEDIT.55 — Layout batch C: instances (the tunnel run 8625-8627/116218/116219, the glacier, the Dank Grotto caves, the Smelly Cavern, the fall pit and the pool join the waterfall path)

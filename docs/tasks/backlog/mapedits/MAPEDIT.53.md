@@ -6,6 +6,7 @@ priority: "P1"
 area: "geometry/presentation"
 legacy_id: "MAPEDIT.53"
 owner: "unassigned"
+closed: "2026-11-02"
 ---
 
 # MAPEDIT.53 — Layout batch A: Dangerous Climb (8264, 116255 squeezed, 116256 a whole cell, 116257 the summit alone)

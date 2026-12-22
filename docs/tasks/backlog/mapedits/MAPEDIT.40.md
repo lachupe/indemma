@@ -6,6 +6,7 @@ priority: "P2"
 area: "geometry/presentation"
 legacy_id: "MAPEDIT.40"
 owner: "unassigned"
+closed: "2026-10-24"
 ---
 
 # MAPEDIT.40 — Tharbad's small palace (the Chief of Thieves): more room to the east, or one instance entered like a small house

@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "4de921becc5e3a10ada7d1d24d54d57c"
 requested_at: "2026-11-13T19:03:47Z"
+closed: "2026-11-27"
 ---
 
 # MAPEDIT.602 — There still should be a wall to the south, as well as in western room

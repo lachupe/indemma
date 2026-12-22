@@ -6,6 +6,7 @@ priority: "P2"
 area: "geometry/presentation"
 legacy_id: "MAPEDIT.29"
 owner: "unassigned"
+closed: "2026-11-02"
 ---
 
 # MAPEDIT.29 — Fornost's western ruins miniature (space:mume:13322210) partly covered by the hill on its north side (116725)

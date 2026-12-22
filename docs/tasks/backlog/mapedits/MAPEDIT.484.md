@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "a6bb5303e8c45e4e5319132dbdce17d9"
 requested_at: "2026-11-07T17:20:01Z"
+closed: "2026-11-20"
 ---
 
 # MAPEDIT.484 — actually this room and eastern room do not need to be squeezed, they should be properly connected to

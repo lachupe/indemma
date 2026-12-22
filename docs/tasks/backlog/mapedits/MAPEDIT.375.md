@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "c9d23511d1f79c1dd6863210d77543e5"
 requested_at: "2026-11-07T00:49:35Z"
+closed: "2026-11-15"
 ---
 
 # MAPEDIT.375 — there is a farm to the west, but the entrance is a cottage again and it stands right in the middle o

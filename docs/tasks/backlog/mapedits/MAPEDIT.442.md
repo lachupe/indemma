@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "391fb8dbbc876b990410c883612c015e"
 requested_at: "2026-11-07T01:51:59Z"
+closed: "2026-11-15"
 ---
 
 # MAPEDIT.442 — again, exit is already to the east, but it is too far east

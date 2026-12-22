@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "38603652af74ec3162b03130a11f4945"
 requested_at: "2026-11-01T11:44:34Z"
+closed: "2026-11-15"
 ---
 
 # MAPEDIT.448 — There is one building, no need to place cottages all over it in this and adjacent rooms

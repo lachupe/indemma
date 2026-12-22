@@ -6,6 +6,7 @@ priority: "P1"
 area: "geometry/presentation"
 legacy_id: "MAPEDIT.56"
 owner: "unassigned"
+closed: "2026-10-24"
 ---
 
 # MAPEDIT.56 — Layout batch D: Deep Valley 8106-8110 (west rim raised, the valley lowered) (done, L5) -- only the back door 8107 to 8130 remains (needs a door look)

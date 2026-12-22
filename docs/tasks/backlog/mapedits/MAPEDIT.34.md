@@ -6,6 +6,7 @@ priority: "P1"
 area: "geometry/presentation"
 legacy_id: "MAPEDIT.34"
 owner: "unassigned"
+closed: "2026-11-02"
 ---
 
 # MAPEDIT.34 — Fornost's Old Castle: a decayed castle with a tower where the instance begins (3986), not a huge roofed building; straight walls on the Sloping Path (3976); The Dungeons (4008) under the land

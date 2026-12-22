@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "8a411802fa541c2364fa4f4ca3330f18"
 requested_at: "2026-11-09T23:15:33Z"
+closed: "2026-11-20"
 ---
 
 # MAPEDIT.557 — i think this and western room need to be higher, also to place the instance entrance like W N (geome

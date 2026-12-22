@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "9ca3edc9b409a82335e626387f90c1b2"
 requested_at: "2026-10-31T23:38:53Z"
+closed: "2026-11-15"
 ---
 
 # MAPEDIT.294 — the entrance to the north is totally unrecognizable. Its way too far east

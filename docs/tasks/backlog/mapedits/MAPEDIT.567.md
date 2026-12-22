@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "c30c739cfa4df06c4118668d827443bd"
 requested_at: "2026-11-11T22:02:29Z"
+closed: "2026-11-20"
 ---
 
 # MAPEDIT.567 — move this room and it's upper room S W. Keep it on the same level, where it is, just place it south 

@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "64572a5679364d9147c1a9537e5d2d08"
 requested_at: "2026-11-07T17:51:26Z"
+closed: "2026-11-14"
 ---
 
 # MAPEDIT.520 — the buildings to the east is the village, we have it. remove the cottages

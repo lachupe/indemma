@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "41ddce6a8b7ad7d900138edd50a54358"
 requested_at: "2026-11-07T17:33:30Z"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.497 — and give the rooms some roof look?

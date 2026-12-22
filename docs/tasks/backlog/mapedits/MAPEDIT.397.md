@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "6adb056305d6bb6d95583aa38356f2fe"
 requested_at: "2026-11-07T01:03:10Z"
+closed: "2026-11-15"
 ---
 
 # MAPEDIT.397 — this room does not look nice, may it its better as an instance - an actual trunk between two rooms?

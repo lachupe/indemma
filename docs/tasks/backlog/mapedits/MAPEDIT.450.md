@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "6ed5dac66568f55c8cf5c09b45a2b9f0"
 requested_at: "2026-11-01T11:46:21Z"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.450 — shouldnt rehorn be actually way closer to the north here?

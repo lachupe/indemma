@@ -6,6 +6,7 @@ priority: "P1"
 area: "tharbad"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-15"
 ---
 
 # MAPEDIT.525 — Tharbad: 11581 and 11582 stand one room north of their parents 11579 and 11584 (hand placement)

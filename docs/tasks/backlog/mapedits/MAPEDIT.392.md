@@ -10,6 +10,7 @@ request_id: "46baa05ca1f9d96185f8af57268788ae"
 requested_at: "2026-11-07T01:00:10Z"
 landed: "c808784a56b8 2026-12-15"
 asked_user: "2026-12-16 c808784a56b8 aed5342f9719af9d the user decided 2026-12-16: \"put all fixes and mapedits together to acceptance tool (board i guess), if there are rooms where I can see it\""
+closed: "2026-12-18"
 ---
 
 # MAPEDIT.392 — east is small village, needs some proper handling

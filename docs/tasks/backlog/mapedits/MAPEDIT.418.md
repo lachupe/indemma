@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "a1f13d5e9b1db373d7679c7f63222df0"
 requested_at: "2026-11-07T01:23:26Z"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.418 — remove this small houses

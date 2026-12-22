@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "da59a176db498e844305efa7c7142524"
 requested_at: "2026-11-07T17:11:43Z"
+closed: "2026-11-20"
 ---
 
 # MAPEDIT.473 — and add an entrance to the east here, also to the tharbad

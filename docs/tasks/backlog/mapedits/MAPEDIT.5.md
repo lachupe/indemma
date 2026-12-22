@@ -9,6 +9,7 @@ owner: "unassigned"
 source: "docs/history/todo-before-2026-10-12.md"
 source_sha256: "36da875343fa5f127512ab6b306c26d6144408ba8b946b10ef9aa39d0a350ec8"
 source_lines: "397-402"
+closed: "2026-10-29"
 ---
 
 # MAPEDIT.5 The sea's sides: an explicit list, the shoreline rule dropped

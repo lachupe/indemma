@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "de4c347b084034c84b5f33ebd29652f7"
 requested_at: "2026-11-07T01:13:10Z"
+closed: "2026-11-15"
 ---
 
 # MAPEDIT.408 — this room got to be higher

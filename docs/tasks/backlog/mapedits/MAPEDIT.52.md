@@ -6,6 +6,7 @@ priority: "P1"
 area: "geometry/presentation"
 legacy_id: "MAPEDIT.52"
 owner: "unassigned"
+closed: "2026-11-02"
 ---
 
 # MAPEDIT.52 — Mountain Lake block: the cliff trail 8483-8486 and the waterfall path 8464-8471 two instances, the lakes 8487-8489 whole cells, a river below the spring, the peak 8260 at 2/3

@@ -6,6 +6,7 @@ priority: "P1"
 area: "geometry/presentation"
 legacy_id: "MAPEDIT.59"
 owner: "unassigned"
+closed: "2026-10-29"
 ---
 
 # MAPEDIT.59 — Layout batch G: the Lhun mouth (MAPEDIT.46): 104357 an island, sea west of 104361/104362

@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "f6138dcb484dcad71866d884570ad82d"
 requested_at: "2026-11-07T00:15:47Z"
+closed: "2026-11-15"
 ---
 
 # MAPEDIT.341 — why is there a yellow arrow going east from this room? there is a normal connection

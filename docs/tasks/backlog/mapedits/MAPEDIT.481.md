@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "2a16ab0fe6e3dfa8a2927252af53b72a"
 requested_at: "2026-11-07T17:17:55Z"
+closed: "2026-11-20"
 ---
 
 # MAPEDIT.481 — and actually a wall to the east

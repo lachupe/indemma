@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "5f16a6d8b49a288729494d3c289e354c"
 requested_at: "2026-10-31T23:33:59Z"
+closed: "2026-11-15"
 ---
 
 # MAPEDIT.290 — or actually, there is almost enough space, just squeeze eastern room into this one

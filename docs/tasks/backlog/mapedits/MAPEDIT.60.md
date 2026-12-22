@@ -6,6 +6,7 @@ priority: "P1"
 area: "geometry/presentation"
 legacy_id: "MAPEDIT.60"
 owner: "unassigned"
+closed: "2026-10-24"
 ---
 
 # MAPEDIT.60 — The quarry cave 8566 (cave:mume:8635837) an instance

@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "4443102f070d41c31c45ef44e468b3e0"
 requested_at: "2026-11-07T01:40:11Z"
+closed: "2026-11-15"
 ---
 
 # MAPEDIT.430 — the this room may also fit into the city, 2s of grocery

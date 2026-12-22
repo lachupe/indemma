@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "8ec599ae7af4bd94c3daadf743a22cac"
 requested_at: "2026-11-07T01:10:03Z"
+closed: "2026-11-15"
 ---
 
 # MAPEDIT.404 — this and eastn rooms should be instance
