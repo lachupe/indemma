@@ -386,12 +386,15 @@ give way to the hints. `hold_seconds` 0 (always) walks the HUD's controls five t
 some control moved or changed its words; the layout itself runs again only when one did.
 
 The layout is spread over frames: `lay_out()` does at most `TESTS_A_FRAME` rectangle tests a frame, and a frame that
-walks the controls lays nothing out. The time is charged to `FrameBudget`, so scenery yields; the hints do not ask it for
-a share, as a fight online can leave none. The bubbles show together when every one has its place, so none moves after
+walks the controls lays nothing out. The time is booked under `hud.key_hints.layout`; the hints do not ask `FrameBudget`
+for a share, as a fight online can leave none. The bubbles show together when every one has its place, so none moves after
 it is seen; until then the finished layout before it stays. Letting Alt go drops the layout under way, another window
 size also hides the old bubbles at once, and a panel that opens is seen at the next walk, which starts again and keeps
-the places still free. The finished layout is kept with what it was made from (window, rectangles, hints), and the next
-hold shows it at once if a walk finds the same.
+the places still free. A layout starts again at most once and then runs to its end, as in a fight nearly every walk can
+find a change; the walk after it sees what changed since. The finished layout is kept with what it was made from
+(window, rectangles, sizes of the bubbles), and the next hold shows it at once if a walk finds the same. A bubble's size
+takes every digit as a 0, so seconds that run change its words in place. A tool that takes a picture calls
+`hud.hints.settle()` first.
 
 The icons at the lower right (`SystemButtons`) have their name and the key bound now as their hint, or the name alone
 where nothing is bound. (`tests/key_hints_smoke.gd`.)

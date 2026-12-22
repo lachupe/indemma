@@ -318,6 +318,7 @@ func take_band(name: String) -> void:
 	for bar: Node in app.hud.find_children("*", "VitalBar", true, false):
 		(bar as VitalBar).settle()
 	for i: int in range(4): await process_frame
+	app.hud.hints.settle()
 	await RenderingServer.frame_post_draw
 	var image: Image = root.get_texture().get_image()
 	var path: String = out.path_join(name + ".png")

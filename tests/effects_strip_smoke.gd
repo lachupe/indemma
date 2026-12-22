@@ -537,8 +537,7 @@ func run() -> void:
 	check(link.sent.slice(mark).is_empty(), "a double click on a trouble casts nothing: %s" % [link.sent.slice(mark)])
 	effects.close_card()
 	hud.hints.set_shown(true)
-	while hud.hints.busy():
-		hud.hints.lay_out()
+	hud.hints.settle()
 	check(Array(hud.hints.texts()).any(func(text: String) -> bool: return text.begins_with("armour · on ")) and "noquit" in hud.hints.texts(), "its hint among the HUD's while Alt is held: %s" % [hud.hints.texts()])
 	hud.hints.set_shown(false)
 

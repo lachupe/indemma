@@ -1,6 +1,8 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
+const RESTLESS_CALLS: int = 24
+
 var failed: bool = false
 
 func _initialize() -> void:
@@ -31,8 +33,8 @@ func finish(hints: KeyHints) -> void:
 		hints.lay_out()
 
 func look(hints: KeyHints) -> void:
-	hints.look_up()
-	finish(hints)
+	check(hints.shown, "the hints are up before they are read")
+	hints.settle()
 
 func slices(hints: KeyHints, about: String) -> int:
 	var count: int = 0
@@ -55,7 +57,7 @@ func run() -> void:
 	await in_the_hud()
 	await in_a_fight()
 	if not failed:
-		print("PASS: hints are hidden until Alt alone has been held for the hold time and gone when it is let go, another key with Alt asks for nothing, the setting makes them always or never; only visible controls with a hint get a bubble, over the control and inside the window; a crowded screen is laid out in bounded pieces over several frames and shown whole, letting go, another window size or a panel ends a layout midway, and a second hold shows the finished one again unless something changed; the stats corner is three bare lines whose words keep their clicks and say what a click does only as hints; in a fight, at every size and scale, every hint has its place, none covers another, a control's words or the log's newest lines, what comes and goes moves no hint that is clear of it, and every icon at the lower right shows its name and its key of now, while a button that shows its key has no hint that says it again")
+		print("PASS: hints are hidden until Alt alone has been held for the hold time and gone when it is let go, another key with Alt asks for nothing, the setting makes them always or never; only visible controls with a hint get a bubble, over the control and inside the window; a crowded screen is laid out in bounded pieces over several frames and shown whole, letting go, another window size or a panel ends a layout midway, a screen that changes at every look still gets its hints, seconds that run move none, and a second hold shows the finished one again unless something changed; the stats corner is three bare lines whose words keep their clicks and say what a click does only as hints; in a fight, at every size and scale, every hint has its place, none covers another, a control's words or the log's newest lines, what comes and goes moves no hint that is clear of it, and every icon at the lower right shows its name and its key of now, while a button that shows its key has no hint that says it again")
 	peeks.free()
 	end_test(1 if failed else 0)
 
@@ -259,7 +261,7 @@ func in_slices() -> void:
 	check("Ctrl+Q" in hints.texts() and not "Shift+F0" in hints.texts(), "and shows the key of now: %s" % [hints.texts()])
 	crowd_is_clear(hints, page, "after a changed key")
 	hints.peek_shown(false)
-	KeyHints.set_hint(hinted[0], "Ctrl+E")
+	KeyHints.set_hint(hinted[0], "Ctrl+Shift+E")
 	hints.peek_shown(true)
 	hints.process_frame_work(0.0)
 	hints.process_frame_work(0.0)
@@ -289,9 +291,56 @@ func in_slices() -> void:
 	hints.process_frame_work(0.0)
 	check(not hints.busy() and hints.get_viewport_rect() == before and hints.texts().size() == 60,
 		"and back at its first size midway, the finished layout stands again: %d" % hints.texts().size())
+	ticking(hints, page, hinted)
+	restless(hints, page, hinted)
 	hints.queue_free()
 	page.queue_free()
 	await process_frame
+
+func ticking(hints: KeyHints, page: Control, hinted: Array[Button]) -> void:
+	KeyHints.set_hint(hinted[0], "armour · on 12 s")
+	hints.peek_shown(false)
+	hints.peek_shown(true)
+	slices(hints, "with an effect's seconds")
+	var stood: Array[Rect2] = hints.rects()
+	KeyHints.set_hint(hinted[0], "armour · on 13 s")
+	hints.process_frame_work(KeyHints.LOOKUP_SECONDS)
+	check(not hints.busy() and hints.rects() == stood and "armour · on 13 s" in hints.texts() and not "armour · on 12 s" in hints.texts(),
+		"seconds that run are said in the same place, with no new layout: %s" % [hints.texts()])
+	hints.peek_shown(false)
+	KeyHints.set_hint(hinted[1], "bless · on 3 s")
+	hints.peek_shown(true)
+	hints.process_frame_work(0.0)
+	hints.process_frame_work(0.0)
+	var under_way: KeyHints.Layout = hints.layout
+	KeyHints.set_hint(hinted[1], "bless · on 4 s")
+	hints.process_frame_work(KeyHints.LOOKUP_SECONDS)
+	check(under_way != null and hints.layout == under_way, "seconds that run midway begin no layout again")
+	slices(hints, "with seconds that ran midway")
+	check("bless · on 4 s" in hints.texts(), "and the bubble says the seconds of now: %s" % [hints.texts()])
+	crowd_is_clear(hints, page, "with seconds that ran midway")
+
+func restless(hints: KeyHints, page: Control, hinted: Array[Button]) -> void:
+	hints.peek_shown(false)
+	KeyHints.set_hint(hinted[1], "Shift+F1")
+	KeyHints.set_hint(hinted[0], "step")
+	hints.peek_shown(true)
+	var fresh: int = calls_until(hints, hinted[0], "Shift+F1")
+	check(fresh <= RESTLESS_CALLS, "a screen that changes at every look still gets its hints: %d calls" % fresh)
+	crowd_is_clear(hints, page, "on a restless screen")
+	KeyHints.set_hint(hinted[1], "Ctrl+Shift+Alt+End")
+	var standing: int = calls_until(hints, hinted[0], "Ctrl+Shift+Alt+End")
+	check(standing <= RESTLESS_CALLS, "and hints that are up follow it: %d calls" % standing)
+	crowd_is_clear(hints, page, "after a change on a restless screen")
+
+func calls_until(hints: KeyHints, moving: Button, wanted: String) -> int:
+	var calls: int = 0
+	while calls <= RESTLESS_CALLS and not wanted in hints.texts():
+		calls += 1
+		KeyHints.set_hint(moving, "step".repeat(calls % 5 + 1))
+		hints.process_frame_work(KeyHints.LOOKUP_SECONDS)
+		check(hints.tests <= KeyHints.TESTS_A_FRAME, "a restless screen's frame has its limit too: %d" % hints.tests)
+	return calls
 
 func corner() -> void:
 	var stats := StatsBar.new()

@@ -216,13 +216,15 @@ var hold_seconds: float = DEFAULT_HOLD
 var shown: bool = false
 var peeked: bool = false
 var tests: int = 0
+var layout: Layout = null
 var _found: Array[Bubble] = []
 var _seen: Array = []
 var _view := Rect2()
-var _layout: Layout = null
 var _standing: bool = false
 var _looked: bool = false
 var _worked: bool = false
+var _restarted: bool = false
+var _sizes: Dictionary[String, Vector2] = {}
 var _since_lookup: float = LOOKUP_SECONDS
 var _style: StyleBoxFlat = HudStyle.soft_panel(Color(0.04, 0.05, 0.07, 0.92), 5, PAD.x, PAD.y)
 
@@ -257,6 +259,10 @@ func peek_shown(on: bool) -> void:
 	peeked = on
 	set_shown(wanted())
 
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_THEME_CHANGED:
+		_sizes.clear()
+
 func _process(delta: float) -> void:
 	FrameBudget.begin(&"hud.key_hints")
 	process_frame_work(delta)
@@ -273,7 +279,7 @@ func process_frame_work(delta: float) -> void:
 		return
 	var resized: bool = get_viewport_rect() != _view
 	var due: bool = _since_lookup >= LOOKUP_SECONDS
-	if _layout != null and not resized and not (due and _worked):
+	if layout != null and not resized and (_restarted or not (due and _worked)):
 		lay_out()
 	elif due or resized:
 		look_up()
@@ -289,7 +295,7 @@ func set_shown(on: bool) -> void:
 	if on == shown:
 		return
 	shown = on
-	_layout = null
+	layout = null
 	_standing = false
 	_looked = on
 	if on:
@@ -307,50 +313,72 @@ func look_up() -> void:
 		collect(scope, view, Rect2(), found, blocks)
 	if view != _view:
 		_view = view
-		_layout = null
+		layout = null
 		_standing = false
 		queue_redraw()
 	var now: Array = [view, blocks]
 	for bubble: Bubble in found:
-		now.append([bubble.id, bubble.text, bubble.of])
+		bubble.box = bubble_size(bubble.text)
+		now.append([bubble.id, bubble.box, bubble.of])
 	if now == _seen:
-		_layout = null
-		if not _standing:
+		layout = null
+		var changed: bool = reworded(_found, found)
+		if changed or not _standing:
 			_standing = true
 			queue_redraw()
-	elif _layout == null or now != _layout.seen:
+	elif layout != null and now == layout.seen:
+		reworded(layout.bubbles, found)
+	else:
 		var last: Dictionary[int, Bubble] = last_places()
 		for bubble: Bubble in found:
-			bubble.box = bubble_size(bubble.text)
 			if last.has(bubble.id) and last[bubble.id].of == bubble.of:
 				bubble.rect = last[bubble.id].rect
-		_layout = Layout.new(now, view, found, blocks)
+		_restarted = layout != null
+		layout = Layout.new(now, view, found, blocks)
+
+static func reworded(stood: Array[Bubble], found: Array[Bubble]) -> bool:
+	var words: Dictionary[int, String] = {}
+	for bubble: Bubble in found:
+		words[bubble.id] = bubble.text
+	var changed: bool = false
+	for bubble: Bubble in stood:
+		if bubble.text != words[bubble.id]:
+			bubble.text = words[bubble.id]
+			changed = true
+	return changed
 
 func last_places() -> Dictionary[int, Bubble]:
 	var last: Dictionary[int, Bubble] = {}
 	if _standing:
 		for bubble: Bubble in _found:
 			last[bubble.id] = bubble
-	if _layout != null:
-		for bubble: Bubble in _layout.placed():
+	if layout != null:
+		for bubble: Bubble in layout.placed():
 			last[bubble.id] = bubble
 	return last
 
 func busy() -> bool:
-	return _layout != null
+	return layout != null
+
+func settle() -> void:
+	if not shown:
+		return
+	look_up()
+	while busy():
+		lay_out()
 
 func lay_out() -> void:
-	var started: int = Time.get_ticks_usec()
-	var done: bool = _layout.work(TESTS_A_FRAME)
+	FrameBudget.begin(LAYOUT)
+	var done: bool = layout.work(TESTS_A_FRAME)
 	_worked = true
-	tests = _layout.tests
+	tests = layout.tests
 	if done:
-		_seen = _layout.seen
-		_found = _layout.placed()
-		_layout = null
+		_seen = layout.seen
+		_found = layout.placed()
+		layout = null
 		_standing = true
 		queue_redraw()
-	FrameBudget.charge(LAYOUT, Time.get_ticks_usec() - started)
+	FrameBudget.end(LAYOUT)
 
 func collect(node: Node, seen: Rect2, over: Rect2, found: Array[Bubble], blocks: Array[Rect2]) -> void:
 	for child: Node in node.get_children():
@@ -378,8 +406,12 @@ func collect(node: Node, seen: Rect2, over: Rect2, found: Array[Bubble], blocks:
 					if control.has_method(KEPT_CLEAR):
 						covered = at
 			if control.clip_contents:
+				if not at.has_area():
+					continue
 				part = at
 		elif child is CanvasItem and not (child as CanvasItem).visible:
+			continue
+		elif child is CanvasLayer and not (child as CanvasLayer).visible:
 			continue
 		collect(child, part, covered, found, blocks)
 
@@ -423,9 +455,14 @@ static func in_order(blocks: Array[Rect2], by_foot: bool) -> Array[Rect2]:
 	return ordered
 
 func bubble_size(text: String) -> Vector2:
-	var font: Font = get_theme_default_font()
-	var words: Vector2 = font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE)
-	return Vector2(words.x + PAD.x * 2.0, font.get_height(FONT_SIZE) + PAD.y * 2.0).ceil()
+	var widest: String = text
+	for digit: int in range(1, 10):
+		widest = widest.replace(str(digit), "0")
+	if not _sizes.has(widest):
+		var font: Font = get_theme_default_font()
+		var words: Vector2 = font.get_string_size(widest, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE)
+		_sizes[widest] = Vector2(words.x + PAD.x * 2.0, font.get_height(FONT_SIZE) + PAD.y * 2.0).ceil()
+	return _sizes[widest]
 
 static func gap_to(of: Rect2, box: Rect2) -> float:
 	return (of.position - box.end).max(box.position - of.end).max(Vector2.ZERO).length() if box.has_area() else INF
