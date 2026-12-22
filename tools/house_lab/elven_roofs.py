@@ -4,6 +4,7 @@ import argparse
 import collections
 import gzip
 import json
+import math
 import re
 import sys
 from pathlib import Path
@@ -11,13 +12,14 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT), str(ROOT / "tools")]
 
-from bake.shared.grid import LEVEL_HEIGHT  # noqa: E402
+from bake.shared.grid import CELL_UNITS, LEVEL_HEIGHT  # noqa: E402
 from tools.house_lab import block_roof as B  # noqa: E402
 
 LOOKS_PATH = ROOT / "data" / "house_kit" / "elven_looks.json"
 OUT_PATH = ROOT / "data" / "house_kit" / "elven_roofs.json"
 WORDS_PATH = ROOT / "data" / "vocab" / "room_words.json"
 PEOPLE = ("elven", "silvan")
+EDGE = 0.01
 
 
 def read(path: Path):
@@ -119,8 +121,42 @@ def roof_cell(room: str, row: list) -> B.Cell:
     return B.Cell(room, *middle(row), row[2], row[3])
 
 
+def tiles_over(roof: dict, row: list, other: list) -> float:
+    (x, y), (ox, oy) = middle(row), middle(other)
+    across, down = (ox - x) * CELL_UNITS, (y - oy) * CELL_UNITS
+    top = -math.inf
+    for piece in roof["placements"]:
+        if piece["part"] != "roof_plane":
+            continue
+        (px, py, pz), (wide, high, deep) = piece["origin"], piece["size"]
+        if abs(px - across) < (wide + other[2] * CELL_UNITS) / 2 - EDGE and abs(pz - down) < (deep + other[3] * CELL_UNITS) / 2 - EDGE:
+            top = max(top, py + high / 2)
+    return top
+
+
+def through_floors(roofs: dict[str, dict], rows: dict, thick: float) -> dict[str, dict[str, float]]:
+    out: dict[str, dict[str, float]] = {}
+    for room, roof in roofs.items():
+        for other, row in rows.items():
+            rise = level_of(row) - level_of(rows[room])
+            over = tiles_over(roof, rows[room], row) - rise if other != room and rise > EDGE else 0.0
+            if over > thick:
+                out.setdefault(room, {})[other] = round(over, 2)
+    return out
+
+
 def roofs_in(world, frame: str, rows: dict, looks: dict, name: str = "") -> dict[str, dict]:
     held = {room: said for room, said in roofed_rooms(world, rows).items() if rows.get(room) and rows[room][8] == "roofed" and float(rows[room][6]) == 1.0}
+    thick = shape_of(looks, name)["profile"]["thick"]
+    while True:
+        roofs = laid_roofs(world, frame, rows, looks, held, name)
+        pierced = {held[room]["house"] for room in through_floors(roofs, rows, thick)}
+        if not pierced:
+            return roofs
+        held = {room: said for room, said in held.items() if said["house"] not in pierced}
+
+
+def laid_roofs(world, frame: str, rows: dict, looks: dict, held: dict[str, dict], name: str = "") -> dict[str, dict]:
     levels = collections.defaultdict(list)
     for room in sorted(held, key=int):
         levels[(level_of(rows[room]), held[room]["look"])].append(roof_cell(room, rows[room]))
