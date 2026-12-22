@@ -6,7 +6,10 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "after build, rebatch and free of a chunk with a model kind that is not palette-drawn and has rank-fill poses, every clutter total equals the pieces its batches hold"}
+topic_plan: "self"
+fast_check: "a new smoke beside tests/cover_plan_smoke.gd (the fixer names it): totals against the batches' instance counts after each step"
+deep_check: "none beyond the smoke; optional: one view after a long camera path reports the same totals as from a fresh start (FIX.1493's shot reply)"
 ---
 
 # FIX.1499 — Ground clutter's totals add every pose a chunk builds but subtract only the drawn ones, so they creep up and the clutter caps close early
