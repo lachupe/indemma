@@ -201,19 +201,14 @@ def _plain(value):
     return json.loads(json.dumps(value, default=default))
 
 
-EDGE_TOPOLOGY = {"ground", "mouth_land", "seats", "land_faces", "house_faults"}
-
-
 class Verdicts:
     """The checks' verdicts in the store (bake/shared/store.py; store None: the checkout's, store_path()). verify_fine(pieces=Verdicts(...)), then
     done(). `reused` / `ran` name the checks each way."""
 
     def __init__(self, store=None, quiet=False, stage=RELEASE):
-        from bake.shared import common, paths, step_record
+        from bake.shared import step_record
         from bake.shared.dirty import Dirty
         from bake.shared.store import load
-        scratch = common.env("BAKE_STEP_SCRATCH")
-        self.portal = paths.read_json(os.path.join(scratch, "portal_change.json"), missing_ok=True) if scratch else None
         self.stage, self.kind = stage, VERDICTS[stage]
         self.d = Dirty(STEPS[stage], [], store=store, calculation=__file__)
         self.kept = {} if self.d.all else {k: load(v) for k, v in self.d.all_bytes(self.kind).items()}
@@ -258,31 +253,13 @@ class Verdicts:
         self.digests[(kind, name)] = out
         return out
 
-    def _fresh(self, name, entry, code):
+    def _fresh(self, entry, code):
         if self.outside_ok is None:
             self.outside_ok = bool(self.outside) and all(self.digest(k, n) == d for (k, n), d in self.outside.items())
             if not self.outside_ok:
                 self.outside = {}
-        if entry is None or not self.outside_ok or entry.get("code") != code:
-            return False
-        edge = "@edges.json.gz"
-        moved = False
-        for k, n, d in entry["reads"]:
-            if self.digest(k, n) == d:
-                continue
-            if name not in EDGE_TOPOLOGY or not self.portal or n != edge or k not in ("f", "s"):
-                return False
-            moved = True
-        if not moved:
-            return True
-        if self.portal.get("after") != self.digest("f", edge) or ["f", edge, self.portal.get("before")] not in entry["reads"]:
-            return False
-        updated = [[k, n, self.digest(k, n)] for k, n, _ in entry["reads"]]
-        self._moved(name, entry, updated)
-        return True
-
-    def _moved(self, name, entry, reads):
-        self.d.put(self.kind, name, dict(entry, reads=reads))
+        return (entry is not None and self.outside_ok and entry.get("code") == code
+                and all(self.digest(k, n) == d for k, n, d in entry["reads"]))
 
     def run(self, name, fn, records, code=""):
         """The check `name` (fn() appends to `records` and prints): its verdict back where its reads are unchanged, else run and kept."""
@@ -290,7 +267,7 @@ class Verdicts:
         import io
         import sys
         entry = self.kept.get(name)
-        if self._fresh(name, entry, code):
+        if self._fresh(entry, code):
             if not self.quiet:
                 sys.stdout.write(entry["out"])
             records.extend(entry["records"])
@@ -326,12 +303,9 @@ class Verdicts:
 
 
 class Judged(Verdicts):
-    def _moved(self, name, entry, reads):
-        pass
-
     def run(self, name, fn, records, code=""):
         entry = self.kept.get(name)
-        if self._fresh(name, entry, code):
+        if self._fresh(entry, code):
             if not self.quiet:
                 sys.stdout.write(entry["out"])
             records.extend(entry["records"])
