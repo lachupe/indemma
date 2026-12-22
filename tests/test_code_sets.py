@@ -94,7 +94,7 @@ class Declared(unittest.TestCase):
 
     def test_the_kernels_native_py_compiles_are_declared_with_it(self):
         solved = {"bake/shared/story_sweeps.c", "bake/shared/mountain_kernels.cpp"}
-        for step, kernels in (("solve_regions.heights.real", solved), ("surface", solved | {"bake/shared/surface_kernels.cpp"})):
+        for step, kernels in (("solve_regions.heights.real", solved), ("surface", solved | {"bake/shared/plate_fit.c", "bake/shared/surface_kernels.cpp"})):
             held = code_sets.declared(step)
             self.assertIn("bake/shared/native.py", held, step)
             self.assertEqual({name for name in held if name.endswith((".c", ".cpp"))}, kernels, step)
