@@ -153,3 +153,7 @@ Release 3695962465 contains wall and lining on both sides of 3905 east and 10326
 ## Note 2026-12-21
 
 Fornost 103261/3905 on ed272faa163e. DeepSeek review and independent Godot offline check with retained instance transforms. 11 of 11 mesh samples hit from each side along the actual common span at eye level. storage/topics/feat-633/review-43/face-final.txt. Check cutaway and original camera in face-review.views after clearance.
+
+## Note 2026-12-22
+
+Cause found 2026-12-22, storage topics/feat-633/review-43/claude-1221/partial-reports.md. The empty frame is the neighbour house outside window showing through the shared wall. Being fixed on fix/partial-reports-1222.
