@@ -3638,13 +3638,15 @@
 			"request": "MAPEDIT.1208"
 		},
 		{
-			"id": "HS.822",
-			"kind": "level", "anchor": "11923",
-			"rooms": ["11897", "11923"],
-			"reason": "MAPEDIT.1106 (the user, at Before a Wooden Bridge 11897: \"to previous ticket. landing to this room, It should be lifted a bit, water removed and bdige got to lead to it.\") and MAPEDIT.1105 (at Bridge across the Mitheithel 11924: \"the bridge needs some landing into the room it goes in. Right now it just hangs there\"): the bridge 11924 runs from Trail by the Bridge 11923 (west bank, floor 2.25) to Before a Wooden Bridge 11897 (east bank, 1.05: the deck at 2.65 hung 1.6 over it). 11897's words: \"a grassy peninsula, extending into the waters of the Hoarwell. If you head west, you will shortly cross a worn wooden bridge\" (marshiness 0: dry). Both banks level, so the bridge lands on both; 11897's north half stands as a bank over the Glanduin Delta 99327 in the cell's south half (no exit between them). Check at the next bake: heights.json statements for HS.822, 11897's floor near 11923's. Undo: drop this statement and bake again. Anchor 11923 (the room that stays): chosen by UI Fixes for FIX.798 step 5 (2026-12-03) from this reason, not by the user.",
+			"id": "HS.1063",
+			"kind": "above",
+			"rooms": ["11897", "99327"],
+			"by_at_least": 2.0,
+			"by_at_most": 2.2,
+			"reason": "MAPEDIT.1338 (the user, 2026-12-01, at Before a Wooden Bridge 11897: \"the fence south should cover the WHOLE side. The room must be like 0.5 - 1 m HIGHER and not covered by the water\"), MAPEDIT.1106 (\"landing to this room, It should be lifted a bit, water removed and bdige got to lead to it.\") and MAPEDIT.1105 (\"The terrain of the eastern room need to be raised, then the bridge will make landing on the eastern side\"): the east bank 11897 stood at 1.04, 1.21 over the Glanduin Delta 99327 (-0.17); 2.0 to 2.2 over it is 0.8 to 1.0 higher. Replaces HS.822 (level 11897 with 11923), which left 11897 at 1.04 and brought the west bank 11923 down to it. Undo: drop this statement and put HS.822 back.",
 			"author": "the user",
-			"made": "2026-12-01",
-			"request": "MAPEDIT.1106"
+			"made": "2026-12-21",
+			"request": "MAPEDIT.1338"
 		},
 		{
 			"id": "HS.823",

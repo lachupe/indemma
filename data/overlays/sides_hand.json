@@ -549,6 +549,14 @@
    ],
    "origin": "hand",
    "evidence": "MAPEDIT.642 (the user, 2026-11-14, at Wide Cavern 117954 and its parent Cedar Brake 117952: \"North is still fully accessable.\"): Cedar Brake has no way north (its ways are south to 117821 and down to the cavern), and nothing stood on that side; its words: \"A large bowled brake of cedar trees\": the brake's trees close it. The cavern's mouth stands east and stays open. Undo: drop this line, then run tools/side_kinds.py again"
+  },
+  "mapedit1338-11897-fence-south": {
+   "kind": "fence",
+   "sides": [
+    "11897 south"
+   ],
+   "origin": "hand",
+   "evidence": "MAPEDIT.1338 (the user, 2026-12-01, at Before a Wooden Bridge 11897: \"the fence south should cover the WHOLE side. The room must be like 0.5 - 1 m HIGHER and not covered by the water\"): the closed south side is one fence from corner to corner. Undo: drop this line"
   }
  }
 }
