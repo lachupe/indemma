@@ -49,7 +49,7 @@ Read and compared 2026-12-22; no new run was made.
 
 - Until 2026-12-08/10 the land drew its full shader wherever no level was ready. 8551323e46 and 54c1ad001d removed that shader; since then the stand-in is the shipped far levels, 2 units a texel at the finest.
 - LandBake.warm_step() starts only when WorkerClock.compiled() says that no worker is in a long run: it waits behind the warm-up's compiles and other long work on the same threads.
-- Laptop, Mobile, cold start, 2026-12-21 (<storage>/topics/aa706/laptop-mobile/run/godot.log): waited 193 s for other compiles, own shaders compiled in 144 s, then the levels filled in 495 s, 89 s and 670 s (tiles restarted by the capture's jumps are in these times). Test machine, Forward+: waited 15-33 s, compiled in 4-19 s, filled mostly in 2-8 s, some 20-42 s and one 158 s.
+- Laptop, Mobile, cold start, 2026-12-21 (<storage>/topics/aa706/laptop-mobile/run/godot.log): waited 193 s, then 144 s more that the log calls its own compile but which was also a wait on a swapping laptop (corrected 2026-12-22, <storage>/topics/shaders-1221/fix1415-reading.md), then the levels filled in 495 s, 89 s and 670 s (tiles restarted by the capture's jumps are in these times). Test machine, Forward+: waited 15-33 s, compiled in 4-19 s, filled mostly in 2-8 s, some 20-42 s and one 158 s.
 - The user's picture at 5702 of 2026-12-17 shows the stand-in: ground with no texture at all around the figure.
 - FIX.1242 (2026-12-19) gave the stand-in near detail; it did not shorten the wait. Whether it covers play distance is not checked.
 - The same Shire farm, 2026-11-24 against 2026-12-21, once the levels are drawn: the ground pictures are all there. What differs then is light and haze.

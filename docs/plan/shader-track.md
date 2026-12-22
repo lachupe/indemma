@@ -72,6 +72,20 @@ is no proof that compiling has ended, only a wait of up to 5 s; an exact proof (
 - Step 1's check must fail, not warn: today `tests/warm_kinds_smoke.gd` only warns of an unheld file, and it looks through the same
   folder list that misses the houses.
 
+## The user's decisions, 2026-12-22
+
+- "make sure you eradicate silly, stupid, unnecessary and slow things out of our shaders." Each shader is judged twice: "slow, minimal
+  settings laptops and normal big desktops. May be we need two versions of shaders, if needed." Two versions come from one source by a define, the
+  preset picks one, and only that one is compiled at start.
+- "And then put them all together to be warmed up and precompiled properly!" The last step holds, warms and bakes every version; a release
+  that misses one of our drawn shaders fails its check.
+- "Lets disable and retire volumentric clouds for now." They are removed with their setting; the flat sky stays.
+- Rock floor: its 55 noises a pixel become a precomputed texture, after a before and after picture.
+- House walls (new since 2026-12-19): the solution is agreed with the House kit session.
+- FIX.1415 (the land's late detail) is worked as a performance fix. The 144 s first read as the land's compile time was a wait on a swapping laptop.
+- Measured by the shader code audit (<storage>/topics/shader-audit-1222/): the land bake, both floors and both sampled lands are the bad
+  ones. Dead code in them goes first, because no picture can change.
+
 ## Waiting for the user
 
 1. The anti-aliasing default per renderer, by pictures in step 2. Proposal: SMAA on Forward+, FXAA on Mobile, none on
