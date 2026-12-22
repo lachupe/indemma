@@ -62,3 +62,7 @@ Each linked player report needs separate evidence. A passing fixture alone leave
 ## Handoff / resume
 
 Keep open for visual verification, independent review and the user’s prototype check. See the [walkthrough](../../../plan/house-kit-track.md#bree-overnight-work-2026-12-20).
+
+## Check 2026-12-22 (House kit)
+
+Checked at f2ebdd82b3: fixed in code and baked data, nothing seen in the game yet. Closes after one look on the landed build (view in the House kit capture list).
