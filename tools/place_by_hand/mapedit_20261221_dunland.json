@@ -1,0 +1,229 @@
+{
+ "name": "mapedit-20261221-dunland",
+ "who": "the user, 2026-12-01 (MAPEDIT.519, 555, 1144, 1167, 1290, 1347)",
+ "rooms": [
+  {
+   "room": "map:8624",
+   "frame": "space:the-zaugurz-outpost",
+   "at": [
+    447.625,
+    -34,
+    0
+   ],
+   "size": [
+    1.25,
+    1
+   ],
+   "evidence": "MAPEDIT.1167 (the user, 2026-11-24, at Sloping Tunnel 8624: \"place this piece next to the room south. same instance, normal connection\"; MAPEDIT.55, the user, 2026-10-18: \"8625 and 8624 belong to the same instance\"): Sloping Tunnel stands straight north of Branching Tunnels 8623 (447.625,-35), as wide as it, in the Outpost; its south way is a plain step. Undo: drop this line (spec mapedit-20261221-dunland)"
+  },
+  {
+   "room": "map:8625",
+   "frame": "space:the-zaugurz-outpost",
+   "at": [
+    446.5,
+    -34,
+    0
+   ],
+   "size": [
+    1,
+    1
+   ],
+   "evidence": "MAPEDIT.1167 (the user, 2026-11-24, at Sloping Tunnel 8624: \"place this piece next to the room south. same instance, normal connection\"; MAPEDIT.55, the user, 2026-10-18: \"8625 and 8624 belong to the same instance\"): the tunnel west of 8624, against it. Undo: drop this line (spec mapedit-20261221-dunland)"
+  },
+  {
+   "room": "map:8626",
+   "frame": "space:the-zaugurz-outpost",
+   "at": [
+    445.5,
+    -34,
+    0
+   ],
+   "size": [
+    1,
+    1
+   ],
+   "evidence": "MAPEDIT.1167 (the user, 2026-11-24, at Sloping Tunnel 8624: \"place this piece next to the room south. same instance, normal connection\"; MAPEDIT.55, the user, 2026-10-18: \"8625 and 8624 belong to the same instance\"): the tunnel west of 8625, against it; its way up leads to 8627. Undo: drop this line (spec mapedit-20261221-dunland)"
+  },
+  {
+   "room": "map:8627",
+   "frame": "space:the-zaugurz-outpost",
+   "at": [
+    445.5,
+    -34,
+    1
+   ],
+   "size": [
+    1,
+    1
+   ],
+   "evidence": "MAPEDIT.1167 (the user, 2026-11-24, at Sloping Tunnel 8624: \"place this piece next to the room south. same instance, normal connection\"; MAPEDIT.55, the user, 2026-10-18: \"8625 and 8624 belong to the same instance\"): Steep Tunnel one storey over 8626; its one-way south still leaves to Trail End 123122. Undo: drop this line (spec mapedit-20261221-dunland)"
+  },
+  {
+   "room": "map:116218",
+   "frame": "space:the-zaugurz-outpost",
+   "at": [
+    445.5,
+    -34,
+    2
+   ],
+   "size": [
+    1,
+    1
+   ],
+   "evidence": "MAPEDIT.1167 (the user, 2026-11-24, at Sloping Tunnel 8624: \"place this piece next to the room south. same instance, normal connection\"; MAPEDIT.55, the user, 2026-10-18: \"8625 and 8624 belong to the same instance\"): Cave Overlooking a Trail one storey over 8627, through its trapdoor. Undo: drop this line (spec mapedit-20261221-dunland)"
+  },
+  {
+   "room": "map:116219",
+   "frame": "space:the-zaugurz-outpost",
+   "at": [
+    445.5,
+    -33,
+    2
+   ],
+   "size": [
+    1,
+    1
+   ],
+   "evidence": "MAPEDIT.1167 (the user, 2026-11-24, at Sloping Tunnel 8624: \"place this piece next to the room south. same instance, normal connection\"; MAPEDIT.55, the user, 2026-10-18: \"8625 and 8624 belong to the same instance\"): Frost-rimmed Cavern north of 116218. Undo: drop this line (spec mapedit-20261221-dunland)"
+  },
+  {
+   "room": "map:14934",
+   "frame": "space:valley-cave",
+   "at": [
+    354,
+    -154,
+    0
+   ],
+   "size": [
+    1,
+    1
+   ],
+   "evidence": "MAPEDIT.555 (the user, 2026-11-09, at Gully 14934: \"this roum look much better as an instance with the rock lid etc. There is exactly place for it. Or at least there needs to be a rock mass to the north\"): the Gully stands south of Valley Cave 14935 in the cave's instance, under rock (\"overhanging so much that it almost forms a cave\" is 14935's wording of the same gully). Undo: drop this line (spec mapedit-20261221-dunland)",
+   "fields": {
+    "sky": "underground",
+    "masonry": "natural"
+   }
+  },
+  {
+   "room": "map:13404",
+   "frame": "space:hall-of-celebration",
+   "fields": {
+    "masonry": "worked",
+    "materials": {
+     "culture": "elven",
+     "family": "worked",
+     "walls": "dressed_stone",
+     "floor": "flagstones",
+     "roof": "stone",
+     "state": "abandoned",
+     "how": {
+      "culture": "stated",
+      "walls": "stated",
+      "floor": "stated",
+      "roof": "stated",
+      "state": "stated"
+     },
+     "evidence": "MAPEDIT.1290 (the user, 2026-12-01, at Living Quarters 13404: \"THis exact room is not a cave, its a noldor indoors\"); the reading said earth floor, timber roof and ruined; \"Now the inhabitants are gone\" reads abandoned. Undo: drop this line (spec mapedit-20261221-dunland)"
+    }
+   },
+   "evidence": "MAPEDIT.1290 (the user, 2026-12-01, at Living Quarters 13404: \"THis exact room is not a cave, its a noldor indoors\"): dressed stone walls, a flagstone floor and a stone roof of the Noldor (culture elven, the list has no Noldor). Undo: drop this line (spec mapedit-20261221-dunland)"
+  },
+  {
+   "room": "map:13419",
+   "frame": "space:hall-of-celebration",
+   "fields": {
+    "masonry": "worked",
+    "materials": {
+     "culture": "dwarven",
+     "family": "worked",
+     "walls": "rough_stone",
+     "floor": "earth",
+     "roof": "stone",
+     "state": "abandoned",
+     "how": {
+      "culture": "stated",
+      "walls": "stated",
+      "floor": "implied",
+      "roof": "implied",
+      "state": "stated"
+     },
+     "evidence": "MAPEDIT.1347 (the user, 2026-12-01, at A Crude Stone Shelter 13419: \"this seems to be a crude stone house actually\"); \"the stone that constructs the house\" (13420), \"naturally hard-packed dirt\" (13418). Undo: drop this line (spec mapedit-20261221-dunland)"
+    }
+   },
+   "evidence": "MAPEDIT.1347 (the user, 2026-12-01, at A Crude Stone Shelter 13419: \"this seems to be a crude stone house actually\"): rough field-stone walls under a stone roof, not living rock. Undo: drop this line (spec mapedit-20261221-dunland)"
+  }
+ ],
+ "spaces": {
+  "space:the-zaugurz-outpost": {
+   "add": [
+    "map:8594",
+    "map:8624",
+    "map:8625",
+    "map:8626",
+    "map:8627",
+    "map:116218",
+    "map:116219"
+   ],
+   "portals": {
+    "map:8604 east": {
+     "at": [
+      449.0,
+      -42.0
+     ],
+     "size": [
+      1.0,
+      1.0
+     ]
+    }
+   },
+   "evidence": "MAPEDIT.1167 (the user, 2026-11-24, at Sloping Tunnel 8624: \"place this piece next to the room south. same instance, normal connection\"; MAPEDIT.55, the user, 2026-10-18: \"8625 and 8624 belong to the same instance\"): the whole tunnel run (8624, 8625, 8626, 8627, 116218, 116219) joins the Outpost, whose room 8623 is its way south; 8594 (MAPEDIT.1311) and the front portal are stated as they were. Undo: drop this line (spec mapedit-20261221-dunland)"
+  },
+  "space:the-tunnel-under-trail-end": {
+   "state": "rejected",
+   "evidence": "MAPEDIT.1167 (the user, 2026-11-24, at Sloping Tunnel 8624: \"place this piece next to the room south. same instance, normal connection\"; MAPEDIT.55, the user, 2026-10-18: \"8625 and 8624 belong to the same instance\"): all six rooms are in the Zaugurz Outpost now, so the separate instance (MAPEDIT.55 L3) goes. Undo: drop this line (spec mapedit-20261221-dunland)"
+  },
+  "space:valley-cave": {
+   "add": [
+    "map:14934"
+   ],
+   "front": "map:14931 east",
+   "display": "instance",
+   "icon": "cave",
+   "evidence": "MAPEDIT.555 (the user, 2026-11-09, at Gully 14934: \"this roum look much better as an instance with the rock lid etc. There is exactly place for it. Or at least there needs to be a rock mass to the north\"): the Gully and its Valley Cave are one instance, entered east from A Boggy Split 14931. Undo: drop this line (spec mapedit-20261221-dunland)"
+  },
+  "space:entrance-to-the-ruins": {
+   "model": "res://assets/props/meshy-mapedit-models/Ruined_Village_Street_Mannish.glb",
+   "portals": {
+    "map:120597 south": {
+     "at": [
+      214.0,
+      -107.0
+     ],
+     "size": [
+      1.0,
+      1.0
+     ],
+     "facing": 0.0,
+     "evidence": "MAPEDIT.519 (the user, 2026-11-07, at 120597: \"why is this village round? Is it actually?\"; 2026-11-14: \"Well, it is NOT round. replace the model. Do not draw it over like 5 rooms also\"): the street model keeps to the one free cell south of 120597. || MAPEDIT.353 (the user, 2026-11-07: \"the entrance to the south is again very distance, like a room away and yet it also just stands there almost in the open.\") Undo: drop this line (spec mapedit-20261221-dunland)"
+    }
+   },
+   "evidence": "MAPEDIT.519 (the user, 2026-11-07, at 120597: \"why is this village round? Is it actually?\"; 2026-11-14: \"Well, it is NOT round. replace the model. Do not draw it over like 5 rooms also\"): the round ruined village gives way to the ruined street, 7.1 wide and 15.8 long, open at both ends. Undo: drop this line (spec mapedit-20261221-dunland)"
+  }
+ },
+ "watch": [
+  8604,
+  8623,
+  8624,
+  8627,
+  116219,
+  123122,
+  14931,
+  14934,
+  14935,
+  13404,
+  13406,
+  13419,
+  13420,
+  120597
+ ]
+}

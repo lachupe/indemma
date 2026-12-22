@@ -5,7 +5,6 @@ takes from its own place in the tree (the map, the overlays, data/world, the sto
 layers that name rooms are the shipped ones with every row taken out, and the made-up rows laid in."""
 from __future__ import annotations
 
-import gzip
 import hashlib
 import json
 import os
@@ -17,14 +16,15 @@ import time
 PROJECT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, PROJECT)
 
-from bake.shared import paths  # noqa: E402
+from bake.shared import found_layer, hand_layer_files, paths  # noqa: E402
+from bake.shared.gzip_io import gzip_writer  # noqa: E402
 
 OWN = ("bake", "data", "tools")
 UNREAD = ("docs", "tests")
 SHELL = ("PATH", "HOME", "USER", "LOGNAME", "LANG", "LANGUAGE", "TZ")
 LAID = ("data/map", "data/world", "data/overlays")
 WORLD_KEPT = ("rule_settings.json",)
-WORLD_EMPTIED = ("features.json.gz", "features_hand.json", "massifs.json", "mouths_hand.json", "terrain_facts_hand.json", "map_lineage.json")
+WORLD_EMPTIED = ("features.json.gz", "features_hand.json", "massifs.json", "mouths_hand.json", hand_layer_files.LAYERS["facts"][0], "map_lineage.json")
 VALE, HOLLOW = "the Made-up Vale", "the Made-up Hollow"
 HEIGHTS = "made-up-heights"
 CAVE, HOUSE, TREE = "space:made-up-hollow", "space:a-cosy-kitchen", "space:a-stand-of-oaks"
@@ -182,8 +182,8 @@ def emptied(doc):
 def write_json(path, doc):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     data = json.dumps(doc, ensure_ascii=False, indent=1, sort_keys=True).encode()
-    with open(path, "wb") as handle:
-        handle.write(gzip.compress(data, mtime=0) if path.endswith(".gz") else data)
+    with gzip_writer(path) if path.endswith(".gz") else open(path, "wb") as handle:
+        handle.write(data)
 
 
 def recipe():
@@ -258,7 +258,8 @@ def massifs():
                                       "made": "2026-12-22"}]}
 
 
-LAID_DOWN = {"data/world/bake.json": recipe, "data/world/pandora_areas.json": areas, "data/overlays/massifs.json": massifs, "data/overlays/heights_hand.json": heights,
+LAID_DOWN = {"data/world/bake.json": recipe, "data/world/pandora_areas.json": areas, "data/overlays/massifs.json": massifs,
+             os.path.relpath(hand_layer_files.path_of("heights"), PROJECT): heights,
              "data/count_bands.json": bands, "data/cave_shell_waves.json": shell_waves, "data/cave_shell_pilot.json": shell_hand}
 
 
@@ -312,7 +313,7 @@ def stamp(root, env=None):
     code = ("import json, sys\nfrom bake.layout_py import found_fresh as f\nprint(json.dumps(f.current_stamps(sys.argv[1])))")
     said = subprocess.run([sys.executable, "-c", code, os.path.join(root, "data", "map")], cwd=root, env=env, check=True, stdout=subprocess.PIPE,
                           text=True).stdout
-    now, path = json.loads(said), os.path.join(root, "data/overlays/found.json")
+    now, path = json.loads(said), os.path.join(root, found_layer.REL)
     doc = paths.read_json(path)
     doc["found"].update(rules=now["rules"], layers={"rule_inputs": now["rule_inputs"], "layout_inputs": now["layout_inputs"]})
     doc["bake"]["layers"] = now["layout_inputs"]
@@ -325,7 +326,7 @@ def lay_map(root, world, env=None):
     folder = os.path.join(root, "data", "map")
     shutil.rmtree(folder, ignore_errors=True)
     map_seed.write(folder, seed(world))
-    write_json(os.path.join(root, "data/overlays/found.json"), found(world))
+    write_json(os.path.join(root, found_layer.REL), found(world))
     write_json(os.path.join(root, "data/world/relief.json"), relief(world))
     stamp(root, env)
 
@@ -389,8 +390,8 @@ def make(root, store):
         if name.endswith((".json", ".json.gz")) and name != "found.json":
             write_json(os.path.join(root, "data/overlays", name), emptied(paths.read_json(os.path.join(overlays, name))))
     os.makedirs(os.path.join(root, "data/world/readings"))
-    with open(os.path.join(root, "data/world/readings/made-up.jsonl.gz"), "wb") as handle:
-        handle.write(gzip.compress("".join(json.dumps(row, sort_keys=True) + "\n" for row in readings()).encode(), mtime=0))
+    with gzip_writer(os.path.join(root, "data/world/readings/made-up.jsonl.gz")) as handle:
+        handle.write("".join(json.dumps(row, sort_keys=True) + "\n" for row in readings()).encode())
     for name in WORLD_KEPT:
         shutil.copy2(os.path.join(PROJECT, "data/world", name), os.path.join(root, "data/world", name))
     for name in WORLD_EMPTIED:

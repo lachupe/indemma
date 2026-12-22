@@ -474,7 +474,6 @@
     "space:rocky-ledge",
     "space:rough-cavern",
     "space:roughly-hewn-tunnel",
-    "space:secret-clearing",
     "space:seedy-hideout",
     "space:sleeping-chambers",
     "space:small-cave-5",
@@ -487,7 +486,6 @@
     "space:the-grey-tiled-tunnel",
     "space:the-lorien-surroundings",
     "space:the-orkish-commander-s-hideout",
-    "space:the-tunnel-under-trail-end",
     "space:the-zaugurz-outpost",
     "space:thorny-cavern",
     "space:tunnel-under-the-cemetery",
@@ -528,8 +526,7 @@
    "frames": [
     "space:dol-guldur",
     "space:goblin-town",
-    "space:moria",
-    "space:the-trollshaws"
+    "space:moria"
    ]
   },
   {

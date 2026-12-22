@@ -1,3 +1,7 @@
+---
+status: current
+checked: 2026-12-22
+---
 # Houses: who draws them, and the parts they are made of
 
 FEAT.633. The user, 2026-12-21, on the systems that draw a house: "This is actually quite scary". One system is the

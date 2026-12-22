@@ -1,0 +1,2163 @@
+{
+ "name": "mapedit-20261221-trolls",
+ "who": "the user, 2026-11-25",
+ "rooms": [
+  {
+   "room": "map:6860",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    353.5,
+    -41.0,
+    1
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): as the spaces are laid out as one, the warrens' own split ways are closed with it: Cave 6900 over the Caved-in Tunnel 6832 (its hole), A Stone Stair 6860 over At a Nexus 6831 and A Deserted Cave 6861 over Chamber of the Trolls 17928 (its way up). Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:6861",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    354.5,
+    -41.25,
+    1
+   ],
+   "size": [
+    1.0,
+    1.5
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): as the spaces are laid out as one, the warrens' own split ways are closed with it: Cave 6900 over the Caved-in Tunnel 6832 (its hole), A Stone Stair 6860 over At a Nexus 6831 and A Deserted Cave 6861 over Chamber of the Trolls 17928 (its way up). Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:6893",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    353.0,
+    -50.0,
+    1
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): keeps its place in the passage south of Cave 6900 (its way north), stated so that the whole passage holds together: its older places are the Pandora layer's. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:6895",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    353.0,
+    -49.0,
+    1
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): keeps its place in the passage south of Cave 6900 (its way north), stated so that the whole passage holds together: its older places are the Pandora layer's. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:6896",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    353.0,
+    -48.0,
+    1
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): keeps its place in the passage south of Cave 6900 (its way north), stated so that the whole passage holds together: its older places are the Pandora layer's. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:6897",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    353.0,
+    -47.0,
+    1
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): keeps its place in the passage south of Cave 6900 (its way north), stated so that the whole passage holds together: its older places are the Pandora layer's. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:6898",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    353.0,
+    -45.5,
+    1
+   ],
+   "size": [
+    1.0,
+    2.0
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): keeps its place in the passage south of Cave 6900 (its way north), stated so that the whole passage holds together: its older places are the Pandora layer's. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:6899",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    353.0,
+    -43.0,
+    1
+   ],
+   "size": [
+    1.0,
+    3.0
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): keeps its place in the passage south of Cave 6900 (its way north), stated so that the whole passage holds together: its older places are the Pandora layer's. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:6900",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    352.5,
+    -40.75,
+    1
+   ],
+   "size": [
+    1.0,
+    1.5
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): as the spaces are laid out as one, the warrens' own split ways are closed with it: Cave 6900 over the Caved-in Tunnel 6832 (its hole), A Stone Stair 6860 over At a Nexus 6831 and A Deserted Cave 6861 over Chamber of the Trolls 17928 (its way up). Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:6901",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    352.0,
+    -49.0,
+    1
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): keeps its place in the passage south of Cave 6900 (its way north), stated so that the whole passage holds together: its older places are the Pandora layer's. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:6902",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    351.0,
+    -49.0,
+    1
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): keeps its place in the passage south of Cave 6900 (its way north), stated so that the whole passage holds together: its older places are the Pandora layer's. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109516",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    354.25,
+    -40.0,
+    -4
+   ],
+   "size": [
+    0.5,
+    1.0
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): the slope of Brink of a Basin 109512 climbs straight over it (109516), on to 109517, and the Cave-in 109532 west of that has its hole straight over the dead end of the red tunnel 109535; the slope and the red tunnel's end share the cell (354,-40), half each, with rock between. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109517",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    354.5,
+    -40.0,
+    -3
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): the slope of Brink of a Basin 109512 climbs straight over it (109516), on to 109517, and the Cave-in 109532 west of that has its hole straight over the dead end of the red tunnel 109535; the slope and the red tunnel's end share the cell (354,-40), half each, with rock between. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109518",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    354.0,
+    -38.5,
+    -5
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): Troll Burrow 109529 straight under Troll Burrow 109528, its way up, and straight south of Troll Burrow 109849, its way north, the joint of the two spaces; Edge of an Underground Basin 109518 makes room half a cell south, still west of 109513 and over Bottom of a Basin 109519. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109529",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    354.0,
+    -37.75,
+    -5
+   ],
+   "size": [
+    1.0,
+    0.5
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): Troll Burrow 109529 straight under Troll Burrow 109528, its way up, and straight south of Troll Burrow 109849, its way north, the joint of the two spaces; Edge of an Underground Basin 109518 makes room half a cell south, still west of 109513 and over Bottom of a Basin 109519. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109532",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    353.5,
+    -40.0,
+    -3
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): the slope of Brink of a Basin 109512 climbs straight over it (109516), on to 109517, and the Cave-in 109532 west of that has its hole straight over the dead end of the red tunnel 109535; the slope and the red tunnel's end share the cell (354,-40), half each, with rock between. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109535",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    353.75,
+    -40.0,
+    -4
+   ],
+   "size": [
+    0.5,
+    1.0
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): the slope of Brink of a Basin 109512 climbs straight over it (109516), on to 109517, and the Cave-in 109532 west of that has its hole straight over the dead end of the red tunnel 109535; the slope and the red tunnel's end share the cell (354,-40), half each, with rock between. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109641",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    352.0,
+    -37.0,
+    1
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109642",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    352.0,
+    -36.0,
+    1
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109643",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    351.0,
+    -36.0,
+    1
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109644",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    351.0,
+    -35.0,
+    1
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109645",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    351.0,
+    -34.0,
+    1
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109646",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    350.0,
+    -36.0,
+    1
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109647",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    352.0,
+    -35.0,
+    1
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109648",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    350.0,
+    -35.0,
+    1
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109649",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    350.0,
+    -34.0,
+    1
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109650",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    350.0,
+    -34.0,
+    0
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109651",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    350.0,
+    -35.0,
+    0
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109652",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    351.0,
+    -35.0,
+    0
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109653",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    351.0,
+    -34.0,
+    0
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109654",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    352.0,
+    -34.0,
+    0
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109655",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    352.0,
+    -34.0,
+    -1
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109656",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    351.0,
+    -34.0,
+    -1
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109657",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    350.0,
+    -34.0,
+    -1
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109658",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    350.0,
+    -34.0,
+    -2
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109659",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    351.0,
+    -34.0,
+    -2
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109660",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    352.0,
+    -34.0,
+    -2
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109661",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    351.0,
+    -33.0,
+    -2
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109662",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    352.0,
+    -33.0,
+    -2
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109663",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    353.0,
+    -33.0,
+    -2
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109664",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    352.0,
+    -34.0,
+    -3
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109665",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    353.0,
+    -34.0,
+    -3
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109666",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    353.0,
+    -35.0,
+    -3
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109667",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    352.0,
+    -35.0,
+    -3
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109668",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    352.0,
+    -36.0,
+    -3
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109669",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    352.0,
+    -36.0,
+    -4
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109670",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    352.0,
+    -36.0,
+    -5
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109671",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    353.0,
+    -36.0,
+    -5
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109672",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    354.0,
+    -36.0,
+    -5
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109673",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    355.0,
+    -36.0,
+    -5
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109674",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    355.0,
+    -35.0,
+    -5
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109675",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    355.0,
+    -34.0,
+    -5
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109676",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    354.0,
+    -34.0,
+    -5
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109677",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    354.0,
+    -33.0,
+    -5
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109678",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    354.0,
+    -32.0,
+    -5
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109679",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    353.0,
+    -32.0,
+    -5
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109680",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    355.0,
+    -32.0,
+    -5
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109681",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    352.0,
+    -32.0,
+    -5
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109682",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    351.0,
+    -32.0,
+    -5
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109683",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    351.0,
+    -32.5,
+    -4
+   ],
+   "evidence": "MAPEDIT.1214 (the user, 2026-11-25, at Precipitous Slope 109757: \"and place this one above down exit too, or rather U N of the down exit\"): the same rule for the other ways up and down of the caves: the Brink 109683 over the ravine 109682 and the cavern 109701 under the Limestone Shaft 109702; half a cell south, since the loop over 109700 is one cell longer on the map than its ways allow. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109684",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    355.0,
+    -31.0,
+    -5
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109685",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    355.0,
+    -30.0,
+    -5
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109686",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    353.0,
+    -33.0,
+    -3
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109687",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    352.0,
+    -33.0,
+    -3
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109688",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    351.0,
+    -33.0,
+    -3
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109692",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    350.0,
+    -33.0,
+    -3
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109693",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    351.0,
+    -32.0,
+    -3
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109694",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    349.0,
+    -33.0,
+    -3
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109695",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    349.0,
+    -32.0,
+    -3
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109696",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    349.0,
+    -31.0,
+    -3
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109697",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    350.0,
+    -31.0,
+    -3
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109698",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    350.0,
+    -32.0,
+    -3
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109699",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    351.0,
+    -31.0,
+    -3
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109700",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    351.0,
+    -31.5,
+    -4
+   ],
+   "evidence": "MAPEDIT.1214 (the user, 2026-11-25, at Precipitous Slope 109757: \"and place this one above down exit too, or rather U N of the down exit\"): the same rule for the other ways up and down of the caves: the Brink 109683 over the ravine 109682 and the cavern 109701 under the Limestone Shaft 109702; half a cell south, since the loop over 109700 is one cell longer on the map than its ways allow. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109701",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    352.0,
+    -31.5,
+    -4
+   ],
+   "evidence": "MAPEDIT.1214 (the user, 2026-11-25, at Precipitous Slope 109757: \"and place this one above down exit too, or rather U N of the down exit\"): the same rule for the other ways up and down of the caves: the Brink 109683 over the ravine 109682 and the cavern 109701 under the Limestone Shaft 109702; half a cell south, since the loop over 109700 is one cell longer on the map than its ways allow. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109702",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    352.0,
+    -32.0,
+    -3
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109703",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    352.0,
+    -32.0,
+    -2
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109704",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    351.0,
+    -32.0,
+    -2
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109706",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    355.0,
+    -30.0,
+    -6
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109707",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    355.0,
+    -31.0,
+    -6
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109708",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    356.0,
+    -31.0,
+    -6
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109709",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    356.0,
+    -32.0,
+    -6
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109710",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    357.0,
+    -32.0,
+    -6
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109711",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    357.0,
+    -33.0,
+    -6
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109712",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    357.0,
+    -34.0,
+    -6
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109713",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    357.0,
+    -34.0,
+    -5
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109714",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    357.0,
+    -34.0,
+    -4
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): the Crumbling Passage stands with 109714 over 109713, its way down, and 109718 straight north of 109746, its way south, one piece with the warrens. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109715",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    357.0,
+    -35.0,
+    -4
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): the Crumbling Passage stands with 109714 over 109713, its way down, and 109718 straight north of 109746, its way south, one piece with the warrens. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109716",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    357.0,
+    -36.0,
+    -4
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): the Crumbling Passage stands with 109714 over 109713, its way down, and 109718 straight north of 109746, its way south, one piece with the warrens. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109717",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    356.0,
+    -36.0,
+    -4
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): the Crumbling Passage stands with 109714 over 109713, its way down, and 109718 straight north of 109746, its way south, one piece with the warrens. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109718",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    356.0,
+    -37.0,
+    -4
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): the Crumbling Passage stands with 109714 over 109713, its way down, and 109718 straight north of 109746, its way south, one piece with the warrens. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109719",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    357.0,
+    -32.0,
+    -5
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109733",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    357.0,
+    -32.0,
+    -4
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109734",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    357.0,
+    -32.0,
+    -3
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109735",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    357.0,
+    -32.0,
+    -2
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109736",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    357.0,
+    -32.0,
+    -1
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109737",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    357.0,
+    -32.0,
+    0
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109738",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    357.0,
+    -32.0,
+    1
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109739",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    357.0,
+    -31.0,
+    1
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109740",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    357.0,
+    -33.0,
+    1
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109741",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    356.0,
+    -31.0,
+    1
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109742",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    358.0,
+    -31.0,
+    1
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109743",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    358.0,
+    -32.0,
+    1
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109744",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    356.0,
+    -35.0,
+    -4
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): the Crumbling Passage stands with 109714 over 109713, its way down, and 109718 straight north of 109746, its way south, one piece with the warrens. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109745",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    358.0,
+    -35.0,
+    -4
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): the Crumbling Passage stands with 109714 over 109713, its way down, and 109718 straight north of 109746, its way south, one piece with the warrens. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109746",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    356.0,
+    -38.0,
+    -4
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): the Crumbling Passage goes on straight south from 109718 and ends with 109748 over the Rubble Pile 109509, its hole. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109747",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    356.0,
+    -39.0,
+    -4
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): the Crumbling Passage goes on straight south from 109718 and ends with 109748 over the Rubble Pile 109509, its hole. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109748",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    356.0,
+    -40.0,
+    -4
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): the Crumbling Passage goes on straight south from 109718 and ends with 109748 over the Rubble Pile 109509, its hole. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109749",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    355.0,
+    -30.5,
+    -4
+   ],
+   "evidence": "MAPEDIT.1213 (the user, 2026-11-25, at Unfinished Troll Burrow 109749: \"place this rooms above the down exit\"): the unfinished burrow runs north from 109749, which stands over its way down 109685, to 109754 beside the shaft 109755; 109750 and 109751 are half a cell deep each so that both ends of the strip stack. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109750",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    355.0,
+    -29.75,
+    -4
+   ],
+   "size": [
+    1.0,
+    0.5
+   ],
+   "evidence": "MAPEDIT.1213 (the user, 2026-11-25, at Unfinished Troll Burrow 109749: \"place this rooms above the down exit\"): the unfinished burrow runs north from 109749, which stands over its way down 109685, to 109754 beside the shaft 109755; 109750 and 109751 are half a cell deep each so that both ends of the strip stack. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109751",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    355.0,
+    -29.25,
+    -4
+   ],
+   "size": [
+    1.0,
+    0.5
+   ],
+   "evidence": "MAPEDIT.1213 (the user, 2026-11-25, at Unfinished Troll Burrow 109749: \"place this rooms above the down exit\"): the unfinished burrow runs north from 109749, which stands over its way down 109685, to 109754 beside the shaft 109755; 109750 and 109751 are half a cell deep each so that both ends of the strip stack. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109752",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    355.0,
+    -28.5,
+    -4
+   ],
+   "evidence": "MAPEDIT.1213 (the user, 2026-11-25, at Unfinished Troll Burrow 109749: \"place this rooms above the down exit\"): the unfinished burrow runs north from 109749, which stands over its way down 109685, to 109754 beside the shaft 109755; 109750 and 109751 are half a cell deep each so that both ends of the strip stack. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109753",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    355.0,
+    -27.5,
+    -4
+   ],
+   "evidence": "MAPEDIT.1213 (the user, 2026-11-25, at Unfinished Troll Burrow 109749: \"place this rooms above the down exit\"): the unfinished burrow runs north from 109749, which stands over its way down 109685, to 109754 beside the shaft 109755; 109750 and 109751 are half a cell deep each so that both ends of the strip stack. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109754",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    355.0,
+    -26.5,
+    -4
+   ],
+   "evidence": "MAPEDIT.1213 (the user, 2026-11-25, at Unfinished Troll Burrow 109749: \"place this rooms above the down exit\"): the unfinished burrow runs north from 109749, which stands over its way down 109685, to 109754 beside the shaft 109755; 109750 and 109751 are half a cell deep each so that both ends of the strip stack. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109755",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    354.0,
+    -26.5,
+    -4
+   ],
+   "evidence": "MAPEDIT.1214 (the user, 2026-11-25, at Precipitous Slope 109757: \"and place this one above down exit too, or rather U N of the down exit\"): the Narrow Shaft lies under Precipitous Slope 109757, which stands half a cell north of it: above its down exit, and north of it. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109756",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    355.0,
+    -25.5,
+    -4
+   ],
+   "evidence": "MAPEDIT.1213 (the user, 2026-11-25, at Unfinished Troll Burrow 109749: \"place this rooms above the down exit\"): the unfinished burrow runs north from 109749, which stands over its way down 109685, to 109754 beside the shaft 109755; 109750 and 109751 are half a cell deep each so that both ends of the strip stack. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109757",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    354.0,
+    -26.0,
+    -3
+   ],
+   "evidence": "MAPEDIT.1214 (the user, 2026-11-25, at Precipitous Slope 109757: \"and place this one above down exit too, or rather U N of the down exit\"): stands over the Narrow Shaft 109755, its way down, and half a cell north of it. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109758",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    354.0,
+    -25.0,
+    -3
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109759",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    354.0,
+    -24.0,
+    -3
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109760",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    354.0,
+    -23.0,
+    -3
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109761",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    354.0,
+    -22.0,
+    -3
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109763",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    355.0,
+    -23.0,
+    -3
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109764",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    356.0,
+    -23.0,
+    -3
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109765",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    357.0,
+    -23.0,
+    -3
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109766",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    357.0,
+    -24.0,
+    -3
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109767",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    353.0,
+    -23.0,
+    -3
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109768",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    352.0,
+    -23.0,
+    -3
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109769",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    351.0,
+    -23.0,
+    -3
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109770",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    352.0,
+    -22.0,
+    -3
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109771",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    352.0,
+    -24.0,
+    -3
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109772",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    352.0,
+    -25.0,
+    -3
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109773",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    351.0,
+    -25.0,
+    -3
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109774",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    351.0,
+    -24.0,
+    -3
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109775",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    350.0,
+    -25.0,
+    -3
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109776",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    352.0,
+    -25.0,
+    -2
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109777",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    353.0,
+    -25.0,
+    -2
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109778",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    353.0,
+    -24.0,
+    -2
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109779",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    354.0,
+    -24.0,
+    -2
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109780",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    354.0,
+    -25.0,
+    -2
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109781",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    355.0,
+    -24.0,
+    -2
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109782",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    354.0,
+    -23.0,
+    -2
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109783",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    355.0,
+    -23.0,
+    -2
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109784",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    356.0,
+    -24.0,
+    -2
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109785",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    357.0,
+    -23.5,
+    -2
+   ],
+   "evidence": "MAPEDIT.1215 (the user, 2026-11-25, at Confluence of Tunnels 109785: \"also, move close to its parent\"): its north way led two cells away to 109796 with nothing between; the two rooms each move half a cell and meet; it stays east of 109784 and over 109766, its other ways. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109786",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    354.0,
+    -24.5,
+    -1
+   ],
+   "evidence": "MAPEDIT.1214 (the user, 2026-11-25, at Precipitous Slope 109757: \"and place this one above down exit too, or rather U N of the down exit\"): the same rule for the other ways up and down of the caves: the Accessway 109786 over the Stone Stairs 109780 and the Slanting Burrow 109788 over 109790, half a cell each; 109789 and Before a Great Portal 119701 stay beside and over them. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109787",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    354.0,
+    -23.5,
+    -1
+   ],
+   "evidence": "MAPEDIT.1214 (the user, 2026-11-25, at Precipitous Slope 109757: \"and place this one above down exit too, or rather U N of the down exit\"): the same rule for the other ways up and down of the caves: the Accessway 109786 over the Stone Stairs 109780 and the Slanting Burrow 109788 over 109790, half a cell each; 109789 and Before a Great Portal 119701 stay beside and over them. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109788",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    354.0,
+    -22.5,
+    -1
+   ],
+   "evidence": "MAPEDIT.1214 (the user, 2026-11-25, at Precipitous Slope 109757: \"and place this one above down exit too, or rather U N of the down exit\"): the same rule for the other ways up and down of the caves: the Accessway 109786 over the Stone Stairs 109780 and the Slanting Burrow 109788 over 109790, half a cell each; 109789 and Before a Great Portal 119701 stay beside and over them. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109789",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    353.0,
+    -23.5,
+    -1
+   ],
+   "evidence": "MAPEDIT.1214 (the user, 2026-11-25, at Precipitous Slope 109757: \"and place this one above down exit too, or rather U N of the down exit\"): the same rule for the other ways up and down of the caves: the Accessway 109786 over the Stone Stairs 109780 and the Slanting Burrow 109788 over 109790, half a cell each; 109789 and Before a Great Portal 119701 stay beside and over them. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109790",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    354.0,
+    -22.0,
+    -2
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109792",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    355.0,
+    -22.0,
+    -2
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109793",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    353.0,
+    -22.0,
+    -2
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109795",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    356.0,
+    -22.0,
+    -2
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109796",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    357.0,
+    -22.5,
+    -2
+   ],
+   "evidence": "MAPEDIT.1215 (the user, 2026-11-25, at Confluence of Tunnels 109785: \"also, move close to its parent\"): half a cell south, so that Confluence of Tunnels 109785 meets it, still east of 109795. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109825",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    354.0,
+    -21.0,
+    -3
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109826",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    354.0,
+    -20.0,
+    -3
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109827",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    354.0,
+    -23.0,
+    -4
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109828",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    354.0,
+    -22.0,
+    -4
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109829",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    355.0,
+    -23.0,
+    -4
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109830",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    354.0,
+    -24.0,
+    -4
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109831",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    355.0,
+    -24.0,
+    -4
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109832",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    354.0,
+    -22.0,
+    -5
+   ],
+   "evidence": "MAPEDIT.1221 (the user, 2026-11-25, at Rancid Pond 109832: \"place where it belongs, below up exit\"): straight under End of a Tunnel 109828, its way up. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109833",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    354.5,
+    -20.0,
+    -5
+   ],
+   "size": [
+    1.0,
+    3.0
+   ],
+   "evidence": "MAPEDIT.1221 (the user, 2026-11-25, at Rancid Pond 109832: \"place where it belongs, below up exit\"): the tunnel \"makes its way from south to north\" between the two stacked ends of the strip, three cells long, half under each, so that both ways up stack and none has to slope. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109834",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    355.0,
+    -18.0,
+    -5
+   ],
+   "evidence": "MAPEDIT.1221 (the user, 2026-11-25, at Rancid Pond 109832: \"place where it belongs, below up exit\"): the pond strip's other end, straight under Faltering Troll Lair 109835, its way up. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109835",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    355.0,
+    -18.0,
+    -4
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109836",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    355.0,
+    -19.0,
+    -4
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109837",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    354.0,
+    -18.0,
+    -4
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109838",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    354.0,
+    -19.0,
+    -4
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109839",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    356.0,
+    -19.0,
+    -4
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109840",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    353.0,
+    -19.0,
+    -4
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109841",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    356.0,
+    -19.0,
+    -3
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109842",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    356.0,
+    -20.0,
+    -3
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109843",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    355.0,
+    -20.0,
+    -3
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109845",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    355.0,
+    -19.0,
+    -3
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109847",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    353.0,
+    -20.0,
+    -4
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109848",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    352.0,
+    -20.0,
+    -4
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:109849",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    354.0,
+    -37.0,
+    -5
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:113398",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    351.0,
+    -31.0,
+    -2
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:113399",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    351.0,
+    -30.0,
+    -2
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:113400",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    351.0,
+    -29.0,
+    -2
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:113401",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    351.0,
+    -28.0,
+    -2
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:113402",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    351.0,
+    -27.0,
+    -2
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:113403",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    351.0,
+    -26.0,
+    -2
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:113404",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    350.0,
+    -26.0,
+    -2
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:113405",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    350.0,
+    -25.0,
+    -2
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:116570",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    352.0,
+    -21.0,
+    -4
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:116571",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    352.0,
+    -22.0,
+    -4
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:116572",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    353.0,
+    -22.0,
+    -4
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:116573",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    353.0,
+    -21.0,
+    -4
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:119701",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    353.0,
+    -23.5,
+    0
+   ],
+   "evidence": "MAPEDIT.1214 (the user, 2026-11-25, at Precipitous Slope 109757: \"and place this one above down exit too, or rather U N of the down exit\"): the same rule for the other ways up and down of the caves: the Accessway 109786 over the Stone Stairs 109780 and the Slanting Burrow 109788 over 109790, half a cell each; 109789 and Before a Great Portal 119701 stay beside and over them. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:120209",
+   "frame": "space:the-troll-warrens",
+   "at": [
+    351.0,
+    -21.0,
+    -4
+   ],
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone."
+  },
+  {
+   "room": "map:110040",
+   "frame": "space:smugglers-burrow",
+   "fields": {
+    "masonry": "hewn",
+    "note": "MAPEDIT.1207 (the user, 2026-11-25, at Smugglers' Burrow 110040: \"i think this and eastern rooms may also be a cave\") and MAPEDIT.1252 (the user, 2026-11-28: \"caves terrain broken and door north has no wall around it\"): masonry hewn, as its neighbours 110037, 110038, 110042 and 110054 read, so the cave shell draws it and not a mannish stone wall kit: the burrow is dug earth held by beams (\"beams of wood installed to prevent the earth above from collapsing\", \"a tiny earth cave\" west). Undo: drop this field and its note"
+   },
+   "evidence": "MAPEDIT.1207 (the user, 2026-11-25, at Smugglers' Burrow 110040: \"i think this and eastern rooms may also be a cave\") and MAPEDIT.1252 (the user, 2026-11-28: \"caves terrain broken and door north has no wall around it\"): masonry hewn, as its neighbours 110037, 110038, 110042 and 110054 read, so the cave shell draws it and not a mannish stone wall kit: the burrow is dug earth held by beams (\"beams of wood installed to prevent the earth above from collapsing\", \"a tiny earth cave\" west). Undo: drop this field and its note"
+  },
+  {
+   "room": "map:110039",
+   "frame": "space:smugglers-burrow",
+   "fields": {
+    "masonry": "hewn",
+    "note": "MAPEDIT.1207 (the user, 2026-11-25, at Smugglers' Burrow 110040: \"i think this and eastern rooms may also be a cave\") and MAPEDIT.1252 (the user, 2026-11-28: \"caves terrain broken and door north has no wall around it\"): masonry hewn, as its neighbours 110037, 110038, 110042 and 110054 read, so the cave shell draws it and not a mannish stone wall kit: the room east of it, the same dug burrow (\"sturdy wooden beams, installed to keep the ceiling from collapsing\"). Undo: drop this field and its note"
+   },
+   "evidence": "MAPEDIT.1207 (the user, 2026-11-25, at Smugglers' Burrow 110040: \"i think this and eastern rooms may also be a cave\") and MAPEDIT.1252 (the user, 2026-11-28: \"caves terrain broken and door north has no wall around it\"): masonry hewn, as its neighbours 110037, 110038, 110042 and 110054 read, so the cave shell draws it and not a mannish stone wall kit: the room east of it, the same dug burrow (\"sturdy wooden beams, installed to keep the ceiling from collapsing\"). Undo: drop this field and its note"
+  }
+ ],
+ "spaces": {
+  "space:the-troll-warrens": {
+   "add": [
+    "map:109641",
+    "map:109642",
+    "map:109643",
+    "map:109644",
+    "map:109645",
+    "map:109646",
+    "map:109647",
+    "map:109648",
+    "map:109649",
+    "map:109650",
+    "map:109651",
+    "map:109652",
+    "map:109653",
+    "map:109654",
+    "map:109655",
+    "map:109656",
+    "map:109657",
+    "map:109658",
+    "map:109659",
+    "map:109660",
+    "map:109661",
+    "map:109662",
+    "map:109663",
+    "map:109664",
+    "map:109665",
+    "map:109666",
+    "map:109667",
+    "map:109668",
+    "map:109669",
+    "map:109670",
+    "map:109671",
+    "map:109672",
+    "map:109673",
+    "map:109674",
+    "map:109675",
+    "map:109676",
+    "map:109677",
+    "map:109678",
+    "map:109679",
+    "map:109680",
+    "map:109681",
+    "map:109682",
+    "map:109683",
+    "map:109684",
+    "map:109685",
+    "map:109686",
+    "map:109687",
+    "map:109688",
+    "map:109692",
+    "map:109693",
+    "map:109694",
+    "map:109695",
+    "map:109696",
+    "map:109697",
+    "map:109698",
+    "map:109699",
+    "map:109700",
+    "map:109701",
+    "map:109702",
+    "map:109703",
+    "map:109704",
+    "map:109706",
+    "map:109707",
+    "map:109708",
+    "map:109709",
+    "map:109710",
+    "map:109711",
+    "map:109712",
+    "map:109713",
+    "map:109714",
+    "map:109715",
+    "map:109716",
+    "map:109717",
+    "map:109718",
+    "map:109719",
+    "map:109733",
+    "map:109734",
+    "map:109735",
+    "map:109736",
+    "map:109737",
+    "map:109738",
+    "map:109739",
+    "map:109740",
+    "map:109741",
+    "map:109742",
+    "map:109743",
+    "map:109744",
+    "map:109745",
+    "map:109749",
+    "map:109750",
+    "map:109751",
+    "map:109752",
+    "map:109753",
+    "map:109754",
+    "map:109755",
+    "map:109756",
+    "map:109757",
+    "map:109758",
+    "map:109759",
+    "map:109760",
+    "map:109761",
+    "map:109763",
+    "map:109764",
+    "map:109765",
+    "map:109766",
+    "map:109767",
+    "map:109768",
+    "map:109769",
+    "map:109770",
+    "map:109771",
+    "map:109772",
+    "map:109773",
+    "map:109774",
+    "map:109775",
+    "map:109776",
+    "map:109777",
+    "map:109778",
+    "map:109779",
+    "map:109780",
+    "map:109781",
+    "map:109782",
+    "map:109783",
+    "map:109784",
+    "map:109785",
+    "map:109786",
+    "map:109787",
+    "map:109788",
+    "map:109789",
+    "map:109790",
+    "map:109792",
+    "map:109793",
+    "map:109795",
+    "map:109796",
+    "map:109825",
+    "map:109826",
+    "map:109827",
+    "map:109828",
+    "map:109829",
+    "map:109830",
+    "map:109831",
+    "map:109832",
+    "map:109833",
+    "map:109834",
+    "map:109835",
+    "map:109836",
+    "map:109837",
+    "map:109838",
+    "map:109839",
+    "map:109840",
+    "map:109841",
+    "map:109842",
+    "map:109843",
+    "map:109845",
+    "map:109847",
+    "map:109848",
+    "map:109849",
+    "map:113398",
+    "map:113399",
+    "map:113400",
+    "map:113401",
+    "map:113402",
+    "map:113403",
+    "map:113404",
+    "map:113405",
+    "map:116570",
+    "map:116571",
+    "map:116572",
+    "map:116573",
+    "map:119701",
+    "map:120209"
+   ],
+   "portals": {
+    "map:6057 north": {
+     "icon": "cave"
+    }
+   },
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): the 170 rooms of space:the-trollshaws and the 152 of the warrens are one space, joined at Troll Burrow 109529 north / 109849 south and Crumbling Passage 109718 south / 109746 north. The warrens keep their id, their front (6087 east) and every place of their own; the northern caves come in as `add`, and their front, Rocky Ravine 6057 north, stays as a way in with its cave mouth. Undo: drop this line and the rejection of space:the-trollshaws, with the spec's room lines"
+  },
+  "space:the-trollshaws": {
+   "state": "rejected",
+   "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): its rooms are rooms of space:the-troll-warrens now. Undo: drop this line"
+  }
+ },
+ "watch": [
+  6057,
+  6087,
+  6023,
+  6029,
+  6035,
+  6056,
+  6080,
+  6110,
+  6114,
+  109449,
+  6883
+ ]
+}

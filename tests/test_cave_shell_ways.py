@@ -808,3 +808,46 @@ class SidePassage(unittest.TestCase):
         doc = {"schema": 1, "ends": {"2": {"up": end}}}
         R.spot_ways(p, doc, set())
         self.assertEqual(p.passages, [])
+
+
+class FloorStep(unittest.TestCase):
+    """FIX.1355: two shell rooms side by side on one storey with a step between their floors, their records as the ways step writes them."""
+
+    STEP = 2.0
+
+    def place(self, terrain="CAVERN", hidden=False, **scene):
+        from tests.test_ground_ways import cave_ways
+        ways = cave_ways(step=self.STEP, **scene)
+        ends = {rid: ways.records(rid) for rid in ("1", "2")}
+        row = lambda west, floor, kind: [west, 0.0, 1.0, 1.0, 0, floor, 1.0, "", "", kind]
+        edge = {"key": "1|down", "a": "1", "b": "2", "dir_a": "down", "dir_b": "up", "exit_a": True, "exit_b": True, "passage": "vertical",
+                "kind": "vertical", "way_kind": "slope", "discovery": {"secret": hidden}}
+        both = lambda value: {"1": value, "2": value}
+        return R.load_from({"frame": "space:test", "rows": {"1": row(0.0, 0.0, "CAVERN"), "2": row(1.0, -self.STEP, terrain)}, "mine": [edge],
+                            "pilot": {}, "doors": {}, "names": both({"name": "Cavern", "desc": ""}), "art": {}, "forms": both("natural"),
+                            "chambers": both(True), "shown": False, "ceilings": {}, "envelopes": {}, "floor_rows": [],
+                            "records": {"schema": 1, "ends": ends, "sides": {"rows": {}}}, "index": {}})
+
+    def line(self, p):
+        (_k, _far, foot, head), = p.passages
+        t = np.linspace(0.0, 1.0, 33)
+        return foot[0] + (head[0] - foot[0]) * t, foot[1] + (head[1] - foot[1]) * t, foot[2] + (head[2] - foot[2]) * t
+
+    def test_no_rib_stands_and_the_hollow_is_open_all_along_one_ramp(self):
+        for terrain in ("CAVERN", sorted(R.WET_TERRAINS)[0]):
+            p = self.place(terrain)
+            self.assertEqual(p.ribs, [])
+            x, y, ramp = self.line(p)
+            self.assertEqual((round(float(ramp[0]), 2), round(float(ramp[-1]), 2)), (-self.STEP, 0.0))
+            f = StoreyField(p, 0)
+            self.assertLess(float(f(x, y).max()), -0.8, terrain)
+            ground = mesh.floor_field(f, x, y, f(x, y), mesh.SEED)
+            out = ramp > -self.STEP + 0.5
+            self.assertLess(float(np.abs(ground - mesh.FLOOR_OVER - ramp)[out].max()), 0.05, terrain)
+            _fl, ce = mesh.heights(f, x, y)
+            self.assertGreater(float((ce - ground).min()), 2.5, terrain)
+
+    def test_a_closed_pair_keeps_its_rib(self):
+        for scene in ({"flags": ["DOOR"]}, {"flags": ["CLIMB"]}, {"back": False}, {"hidden": True}):
+            p = self.place(**scene)
+            self.assertEqual((p.passages, len(p.ribs)), ([], 1), scene)

@@ -27,7 +27,8 @@ static func legend_house(catalogue: MapCatalogue, overlay: MapOverlay, record: D
 	var front: String = SpaceSchema.front_room(record)
 	var inside: Dictionary = overlay.resolve(catalogue, entrance) if catalogue.rooms.has(entrance) else {}
 	var terrain: String = catalogue.layout.terrain_of(entrance) if catalogue.rooms.has(entrance) else "INDOORS"
-	var family: String = str(inside.get("masonry", CaveRule.default_family(terrain, str(inside.get("look_sky", inside.get("sky", "")))))) if catalogue.rooms.has(entrance) else WallKits.DEFAULT_FAMILY
+	var family: String = str(inside.get("masonry", CaveRule.default_family(terrain, str(inside.get("look_sky", inside.get("sky", ""))),
+		RoomFacts.up_a_tree(catalogue, overlay, entrance)))) if catalogue.rooms.has(entrance) else WallKits.DEFAULT_FAMILY
 	var culture: String = PlacePeople.kit_culture(catalogue, front) if catalogue.rooms.has(front) else ""
 	if culture.is_empty():
 		culture = town_culture(catalogue, front)
