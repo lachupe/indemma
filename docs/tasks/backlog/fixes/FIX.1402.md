@@ -5,11 +5,17 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bake"
 verification: {"scenario": "A value one of the four steps reads in a hand layer changes: the step wakes; another part of the layer changes: it stays asleep. A step that opens a layer or the map undeclared stops with the file's name"}
 topic_plan: "self"
 fast_check: "test_step_folders: a made-up step that opens a layer undeclared stops with its name, one that declares it wakes when the part it reads changes and only then"
 deep_check: "The next bake: the done.json of 7k, 7c, 7s and 8f name the layers they open, and no step of the recipe is stopped"
+implementers: ["2745cdd2-aab8-5221-8987-7075e448bfa1", "Bake"]
+stage: "in-progress"
+branch: "fix/1402-unwatched-layers-1222"
+worktree: "mume3d-bakeholes"
+stage_note: "A subsession of the Bake session does it; the Bake session checks"
+assignment: {"session": "2745cdd2-aab8-5221-8987-7075e448bfa1", "name": "Bake", "machine": "archalpha", "worktree": "mume3d-bakeholes", "branch": "fix/1402-unwatched-layers-1222", "started": "2026-12-22T00:00:21Z"}
 ---
 
 # FIX.1402 — A changed cave ceiling, road material or town edge can stay out of the world: steps 7k, 7c, 7s and 8f open hand layers nothing watches
