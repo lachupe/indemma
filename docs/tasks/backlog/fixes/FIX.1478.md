@@ -5,7 +5,7 @@ status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "927ad807-151c-5fc8-8bcf-b5815dc2ebac"
+owner: "Shaders track"
 verification: {"measurement": "two captures of one list on one commit with @hide figure,particles,boats (FIX.1474 and FIX.1475 applied): every view max 0 or a scattered 1 step (tools/capture_diff.py --threshold=0)"}
 topic_plan: "docs/plan/shader-track.md"
 fast_check: "capture_console_smoke (#hide figure: check_hidden)"
@@ -13,9 +13,10 @@ deep_check: "pinA and pinA2: one list twice on one commit, every view max 0 or a
 landed: "9625fb7040e4 2026-12-22"
 implementers: ["6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "927ad807-151c-5fc8-8bcf-b5815dc2ebac", "Shaders track"]
 stage: "handed-over"
-branch: "fix/1478-capture-still-1222"
+branch: "land/capture-tools-1222@81210ec176"
 worktree: "mume3d"
-assignment: {"session": "927ad807-151c-5fc8-8bcf-b5815dc2ebac", "name": "927ad807-151c-5fc8-8bcf-b5815dc2ebac", "machine": "archalpha", "worktree": "mume3d", "branch": "fix/1478-capture-still-1222", "started": "2026-12-22T22:34:23Z"}
+stage_note: "Handed over again by the session Shader after the smoke repair."
+assignment: {"session": "927ad807-151c-5fc8-8bcf-b5815dc2ebac", "name": "Shaders track", "machine": "archalpha", "worktree": "mume3d", "branch": "land/capture-tools-1222@81210ec176", "started": "2026-12-22T23:00:17Z"}
 ---
 
 # FIX.1478 — Captures with the player's figure or particles in view differ between runs: the figure fidgets on the wall clock and its loops start at a load-dependent frame; particles have no fixed seed
