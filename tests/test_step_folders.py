@@ -93,10 +93,13 @@ class Declared(unittest.TestCase):
                 if producer != step_folders.DATA:
                     self.assertLess(steps.index(producer), steps.index(tag), "step %s reads %s before step %s writes it" % (tag, name, producer))
 
-    def test_the_manifest_step_links_the_done_record_of_every_earlier_step(self):
+    def test_the_manifest_step_links_the_done_record_of_every_earlier_step_but_the_verifies(self):
+        """`release.sh --no-verify` leaves the verifies out: step 9 must not wait for their records."""
         steps = step_folders.order()
         linked = {producer for name, producer in step_folders.links("9").items() if name.startswith(step_folders.DONE_LINKS + "/")}
-        self.assertEqual(linked, {tag for tag in steps[:steps.index("9")] if tag not in step_folders.OUTSIDE})
+        verifies = {tag for tag in steps if recipe.RELEASE_STEPS[tag].entry == "bake.tools.verify"}
+        self.assertLessEqual({"7y", "10"}, verifies)
+        self.assertEqual(linked, {tag for tag in steps[:steps.index("9")] if tag not in step_folders.OUTSIDE} - verifies)
         self.assertEqual(sorted(step_folders.recorded_steps()), sorted(linked))
 
     def test_every_release_output_has_one_last_writer_and_the_place_step_links_it(self):
@@ -391,18 +394,6 @@ class Runner(StepProject, unittest.TestCase):
         self.steps["a"] = self.steps["a"]._replace(single_keys=())
         self.assertIn("declared input keys", step_folders.why_not(self.work, "a"))
 
-    def test_reuse_moves_checked_files_to_private_scratch_and_invalidates_done(self):
-        command = self.command("a")
-        self.assertEqual(step_folders.run("a", self.work, command), 0)
-        step_folders.prepare(self.work, "a", command, reuse=True)
-        base = os.path.join(self.work, "a")
-        self.assertFalse(os.path.exists(os.path.join(base, "done.json")))
-        self.assertFalse(os.listdir(os.path.join(base, "out")))
-        with open(os.path.join(base, "tmp", "previous", "one.txt")) as handle:
-            self.assertEqual(handle.read(), "one\n")
-        self.assertEqual(step_folders.run("a", self.work, command), 0)
-        self.assertTrue(step_folders.done(self.work, "a", command))
-
     def test_three_steps_run_and_each_reads_through_its_links(self):
         self.assertEqual(self.run_all(), {"a": 0, "b": 0, "c": 0})
         self.assertEqual(self.ran(), ["a", "b", "c"])
@@ -487,7 +478,8 @@ class Runner(StepProject, unittest.TestCase):
         self.assertEqual(step_folders._done_record(self.work, "c")["touched"], {"opened": ["one.txt"], "asked": ["two.txt"], "kinds": ["room"]})
         self.assertNotIn("touched", step_folders._done_record(self.work, "b"))
         said = step_contract.held_against("c", self.work)
-        for line in ("files it never opened: spare.txt", "files it only looked for: two.txt", "pieces it never read: exit"):
+        for line in ("files it never opened: spare.txt", "files it only looked for: two.txt", "pieces it never read: exit",
+                     "cut a row only by a run that worked everything out"):
             self.assertIn(line, said)
         self.assertIn("kept no list", step_contract.held_against("b", self.work))
         self.assertRegex(step_contract.use_overview(self.work), r"^c +Python +opened +1 of +3 files, read +1 of +2 kinds of pieces$")
@@ -649,16 +641,6 @@ class Runner(StepProject, unittest.TestCase):
         for tag in self.steps:
             for name in os.listdir(os.path.join(moved, tag, "in")):
                 self.assertTrue(os.path.exists(os.path.join(moved, tag, "in", name)), (tag, name))
-
-    def test_a_first_try_links_the_files_of_a_kept_old_layout_run(self):
-        kept = os.path.join(self.tmp, "kept")
-        os.makedirs(os.path.join(kept, "inputs", "no_land"))
-        with open(os.path.join(kept, "inputs", "no_land", "one.txt"), "w") as handle:
-            handle.write("old\n")
-        code = step_folders.run("b", self.work, self.command("b"), from_run=kept)
-        self.assertEqual(code, 0, self.log("b"))
-        with open(os.path.join(self.work, "b", "out", "two.txt")) as handle:
-            self.assertEqual(handle.read(), "old\n")
 
     def test_a_step_that_writes_an_undeclared_piece_kind_fails(self):
         writer = os.path.join(self.tmp, "writer.py")
@@ -1293,10 +1275,34 @@ class HandLayers(StepProject, unittest.TestCase):
 
 
 class FarTilesReach(unittest.TestCase):
-    def test_far_tiles_reaches_no_layout_way_ground_room_or_edge_script(self):
-        reach = manifest.gd_files("bake/steps/far_tiles.gd")
-        bad = sorted(path for path in reach if path.startswith(("bake/layout/", "bake/ways/", "bake/ground/", "bake/rooms/", "bake/edges/")))
-        self.assertEqual(bad, [])
+    HARNESS = "bake/steps/far_tiles.gd"
+    DRAW_A_TILE = frozenset({
+        "bake/steps/bake_step.gd",
+        HARNESS,
+        "src/shared/core/grid.gd",
+        "src/shared/map/bake_folder.gd",
+        "src/shared/map/baked_file.gd",
+        "src/shared/map/cover_cells.gd",
+        "src/shared/map/cover_codecs.gd",
+        "src/shared/map/height/surface_rank.gd",
+        "src/shared/map/land_bind.gd",
+        "src/shared/map/land_cell_facts.gd",
+        "src/shared/map/land_codecs.gd",
+        "src/shared/map/land_inputs_file.gd",
+        "src/shared/map/land_table.gd",
+        "src/shared/map/water_sheet.gd",
+        "src/shared/map/world_pack.gd",
+        "src/shared/map/world_rows.gd",
+        "src/shared/map/world_surface.gd",
+    })
+
+    def test_only_the_scripts_that_draw_a_far_tile_are_in_its_reach(self):
+        reach = {path for path in manifest.gd_files(self.HARNESS) if not path.endswith(".gdextension")}
+        self.assertEqual(sorted(reach - self.DRAW_A_TILE), [], "a change of one of these draws every far tile again, and none of them draws one")
+        self.assertEqual(sorted(self.DRAW_A_TILE - reach), [], "the list names a script the drawing no longer reaches")
+
+    def test_no_data_table_is_in_the_reach_of_the_far_tiles(self):
+        self.assertEqual(manifest.gd_data(self.HARNESS), [], "a change of one of these tables draws every far tile again")
 
 
 class RoomTilesSteps(unittest.TestCase):

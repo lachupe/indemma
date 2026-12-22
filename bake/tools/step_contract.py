@@ -110,7 +110,7 @@ def text(tag):
     if tag in step_folders.OUTSIDE:
         return "\n".join(out[:-1 if out[-1] == "It may read" else None] + ["", "It stands outside the rules for what a step writes, and it always runs: it " + code.always])
     out += lines_of("any other committed file under data/ or assets/", ["noted when its Python opens it, and a change wakes the step"])
-    out += lines_of("the map and the hand layers", ["they count only through the pieces and files named above; the runner stops a step whose Python opens one besides them"])
+    out += lines_of("the map and the per-room layers (bake/shared/overlay_defaults.py)", ["they count only through the pieces and files named above; the runner stops a step whose Python opens one besides them"])
     if step_folders.kind_writes(tag):
         out += ["  the pieces it wrote in the bake before, of every kind it writes"]
     out += ["", "It must write"]
@@ -129,6 +129,8 @@ def held_against(tag, work):
     out = ["What its row names and the run at %s did not use" % work]
     for label, names in unused(tag, held):
         out += lines_of(label, names) if names else []
+    if len(out) > 1:
+        out.append("  a run that took kept results opens less than a run from nothing: cut a row only by a run that worked everything out")
     if recipe.GODOT_RUN in recipe.RELEASE_STEPS[tag].files:
         out.append("  what its scripts in Godot opened is not in the list")
     return "\n".join(out if len(out) > 1 else out + ["  nothing"])

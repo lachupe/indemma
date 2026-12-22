@@ -119,7 +119,7 @@ class OneList(unittest.TestCase):
         return len(call.args) > list(inspect.signature(run).parameters).index("layers")
 
     def test_the_rooms_rules_of_a_layout_run_read_the_same_layers(self):
-        for path in ("bake/layout_rooms/solve.py", "bake/layout_rooms/portal_move.py"):
+        for path in ("bake/layout_rooms/solve.py",):
             with open(os.path.join(ROOT, path), encoding="utf-8") as handle:
                 calls = [call for call in ast.walk(ast.parse(handle.read())) if isinstance(call, ast.Call)
                          and ast.unparse(call.func) == "Overlay.load"]
@@ -207,6 +207,20 @@ class TheReleaseCheck(unittest.TestCase):
         moved = Small(os.path.join(self.tmp, "moved"), hand={"rooms": {"mume:105": {"local": {"space": CAVE, "at": [22, 0, -1]}}}})
         self.lay(moved.placed_by_the_rules(), baked_layout.SEAT)
         self.assertEqual(self.verdict(), (["layout_pieces"], False))
+
+    def test_a_kept_verdict_ends_when_the_layout_of_step_8_changed_and_no_file_did(self):
+        self.assertEqual(self.verdict(), (["layout_pieces"], True))
+        moved = Small(os.path.join(self.tmp, "moved"), hand={"rooms": {"mume:105": {"local": {"space": CAVE, "at": [22, 0, -1]}}}})
+        self.lay(moved.placed_by_the_rules(), baked_layout.WORLD)
+        self.assertEqual(self.verdict(), (["layout_pieces"], False))
+
+    def test_a_kept_verdict_names_every_piece_kind_the_check_reads(self):
+        with piece_store.recording() as record:
+            layout_pieces.of_folder(self.folder)
+        pieces = OnlyTheLayout(quiet=True)
+        named = {word.rsplit(":", 1)[0] for word in checks.layouts_code(True, pieces).split()}
+        pieces.done()
+        self.assertEqual(record.read - named, set())
 
 
 if __name__ == "__main__":

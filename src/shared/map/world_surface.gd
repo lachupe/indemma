@@ -732,7 +732,7 @@ func load_land_cells(folder: String) -> bool:
 
 func load_side_banks(folder: String) -> bool:
 	side_banks = null
-	var banks_path: String = WorldPack.twin_of(folder.path_join(LandRead.SIDE_BANKS))
+	var banks_path: String = WorldPack.twin_of(folder.path_join(BakeFolder.SIDE_BANKS))
 	if not WorldPack.exists(banks_path):
 		error = "%s: no side banks (no %s; bake/edge_land/side_banks.py, FEAT.586)" % [folder, banks_path.get_file()]
 		return false
@@ -750,32 +750,6 @@ func inflate(path: String, size: int) -> PackedByteArray:
 	if bytes.is_empty():
 		error = "Cannot read %s, or it does not inflate to the %d bytes world.json says" % [path, size]
 	return bytes
-
-## Whether this surface was baked for the map `catalogue` holds: most of the rooms the bake stood on
-## (world.json's anchors, one for each named place) stand at the same cells under the same names, found
-## by id or by name at the cell. A made-up map, or another world, gets no land. A surface baked before
-## the anchors existed fits any map.
-func fits(catalogue: MapCatalogue) -> bool:
-	if not loaded or catalogue == null:
-		return false
-	var anchors: Array = info.get("anchors", [])
-	if anchors.is_empty():
-		return true
-	var found: int = 0
-	for anchor: Variant in anchors:
-		if not anchor is Dictionary:
-			continue
-		var id: String = str(anchor.get("room", ""))
-		var cell := Vector3i(int(anchor.get("x", 0)), int(anchor.get("y", 0)), 0)
-		var name: String = str(anchor.get("name", ""))
-		if catalogue.rooms.has(id) and str(catalogue.rooms[id]["name"]) == name and catalogue.coordinate(id) == cell:
-			found += 1
-			continue
-		for other: String in catalogue.layout.rooms_at(MapLayout.WORLD, cell):
-			if str(catalogue.rooms[other]["name"]) == name:
-				found += 1
-				break
-	return found * 10 >= anchors.size() * 7
 
 ## Makes the textures, once: on the main thread.
 func textures() -> void:
@@ -922,7 +896,7 @@ static func input_files(land_dir: String) -> PackedStringArray:
 				seen[twin_name] = true
 	for name: String in BakeFolder.NAMED:
 		add_name.call(name)
-	for name: String in [LandCellFacts.FILE, LandRead.SIDE_BANKS]:
+	for name: String in [LandCellFacts.FILE, BakeFolder.SIDE_BANKS]:
 		add_name.call(name)
 	var seen_docs: Dictionary = {}
 	var world_doc_path: String = land_dir.path_join(BakeFolder.WORLD)

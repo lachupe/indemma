@@ -689,16 +689,24 @@ def opening_sides(C):
     return out
 
 
+def covered(cells, ex_c, ny_c):
+    off = np.full(ex_c.shape, np.inf)
+    for x, y in (c[:2] for c in cells):
+        off = np.minimum(off, np.hypot(np.maximum(np.abs(ex_c - x) - 0.5, 0.0), np.maximum(np.abs(ny_c - y) - 0.5, 0.0)) * 16.0)
+    return 1.0 - smoothstep(0.0, DOOR_OPEN_FADE, off)
+
+
 def door_openings(C, rooms, planes, pv, reg_set, ex_c, ny_c, owner, land_before, decked=()):
     """The openings of the portals' doors in a window (the user, 2026-10-21: "Doors beat side facts"): for every way of opening_sides() on a
     compass side of a room of the world's storey 0 (a portal's door in a face, DOOR_ICONS; a building's front, its pad), a box round its door (surface_bake.door_point(): on the side's line,
     at the footprint's middle along it) DOOR_OPEN_HALF either way along the side, from DOOR_OPEN_IN inside the side to the footprint's middle (DOOR_OPEN_OUT at least) past
-    it, fading out over DOOR_OPEN_FADE; no building's front of a room in `decked` (its floor a deck). Returns (weight 0..1, target: the
+    it, fading out over DOOR_OPEN_FADE, and all of the footprint's cells where the way names a ground room; no building's front of a room in `decked` (its floor a deck). Returns (weight 0..1, target: the
     door's floor, the records). One rule:
     in an opening no side fact's strip, catalogue wall or footprint hold stands; the facts keep the rest of their side."""
     w = np.zeros(ex_c.shape)
     t = np.full(ex_c.shape, np.inf)
     recs = []
+    from bake.edges.door_sites import approach, level_of, out_reach
     from bake.planes import building_fronts as bf
     for (rid, letter), e in sorted(opening_sides(C).items()):
         if rid not in rooms or rid not in planes or any(len(c) > 2 and int(c[2]) != 0 for c in e.get("cells") or []):
@@ -717,21 +725,22 @@ def door_openings(C, rooms, planes, pv, reg_set, ex_c, ny_c, owner, land_before,
         cells = e.get("cells") or []
         mid = (sum(float(c[0] if ex else c[1]) for c in cells) / len(cells)) if cells else None
         side_at = dx if ex else dy
-        from bake.edges.door_sites import out_reach
         deep = min(max(DOOR_OPEN_OUT, ((mid - side_at) * (ex or ny) * 16.0) if mid is not None else 0.0), 16.0) if cells \
             else out_reach(cells, DOOR_OPEN_FADE)[0]
         if front:
             deep = min(max(deep, bf.SIZES[e["icon"]][1] + bf.BACK_PAD), 16.0)
-        reach = (np.abs(along) <= half + DOOR_OPEN_FADE) & (out >= -DOOR_OPEN_IN - DOOR_OPEN_FADE) & (out <= deep + DOOR_OPEN_FADE)
+        spread = covered(cells, ex_c, ny_c) if e.get("ground_room") else np.zeros(ex_c.shape)
+        reach = (spread > 0) | (np.abs(along) <= half + DOOR_OPEN_FADE) & (out >= -DOOR_OPEN_IN - DOOR_OPEN_FADE) & (out <= deep + DOOR_OPEN_FADE)
         if not reach.any():
             continue
-        floor = float(planes[rid][0])
+        level = level_of(e, lambda i: float(planes[i][0]) if i in planes else None)
+        floor = approach(float(planes[rid][0]), level, out, r["w" if ex else "h"] / 2.0)
         wk = ((1.0 - smoothstep(half, half + DOOR_OPEN_FADE, np.abs(along)))
               * smoothstep(-DOOR_OPEN_IN - DOOR_OPEN_FADE, -DOOR_OPEN_IN, out) * (1.0 - smoothstep(deep, deep + DOOR_OPEN_FADE, out)))
-        wk = np.where(reach, wk, 0.0)
+        wk = np.maximum(np.where(reach, wk, 0.0), spread)
         w = np.maximum(w, wk)
         t = np.where(wk > 0, np.minimum(t, floor + 0.05), t)
-        recs.append({"room": rid, "side": letter, "floor": round(floor, 2), "points": int((wk > 0).sum()), "in_region": rid in reg_set,
+        recs.append({"room": rid, "side": letter, "floor": round(level, 2), "points": int((wk > 0).sum()), "in_region": rid in reg_set,
                      "front": e["icon"] if front else ""})
     return w, np.where(np.isfinite(t), t, land_before), recs
 

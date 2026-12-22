@@ -1,0 +1,339 @@
+{
+ "cases": [
+  {
+   "name": "a road in rock over laid flagstones",
+   "west_room": {
+    "terrain": "ROAD",
+    "patch": {
+     "sky": "underground",
+     "materials": {
+      "floor": "flagstones"
+     }
+    }
+   },
+   "east_room": {
+    "terrain": "ROAD",
+    "patch": {
+     "sky": "underground",
+     "materials": {
+      "floor": "flagstones"
+     }
+    }
+   },
+   "west_style": "paved",
+   "east_style": "paved",
+   "edge_width": 3.8
+  },
+  {
+   "name": "a road in rock over laid cobbles",
+   "west_room": {
+    "terrain": "ROAD",
+    "patch": {
+     "sky": "underground",
+     "materials": {
+      "floor": "cobbles"
+     }
+    }
+   },
+   "east_room": {
+    "terrain": "ROAD",
+    "patch": {
+     "sky": "underground",
+     "materials": {
+      "floor": "cobbles"
+     }
+    }
+   },
+   "west_style": "paved",
+   "east_style": "paved",
+   "edge_width": 3.8
+  },
+  {
+   "name": "a road in rock over laid tiles",
+   "west_room": {
+    "terrain": "ROAD",
+    "patch": {
+     "sky": "underground",
+     "materials": {
+      "floor": "tiles"
+     }
+    }
+   },
+   "east_room": {
+    "terrain": "ROAD",
+    "patch": {
+     "sky": "underground",
+     "materials": {
+      "floor": "tiles"
+     }
+    }
+   },
+   "west_style": "paved",
+   "east_style": "paved",
+   "edge_width": 3.8
+  },
+  {
+   "name": "a road in rock over laid marble",
+   "west_room": {
+    "terrain": "ROAD",
+    "patch": {
+     "sky": "underground",
+     "materials": {
+      "floor": "marble"
+     }
+    }
+   },
+   "east_room": {
+    "terrain": "ROAD",
+    "patch": {
+     "sky": "underground",
+     "materials": {
+      "floor": "marble"
+     }
+    }
+   },
+   "west_style": "paved",
+   "east_style": "paved",
+   "edge_width": 3.8
+  },
+  {
+   "name": "a road in rock over laid broken",
+   "west_room": {
+    "terrain": "ROAD",
+    "patch": {
+     "sky": "underground",
+     "materials": {
+      "floor": "broken"
+     }
+    }
+   },
+   "east_room": {
+    "terrain": "ROAD",
+    "patch": {
+     "sky": "underground",
+     "materials": {
+      "floor": "broken"
+     }
+    }
+   },
+   "west_style": "paved",
+   "east_style": "paved",
+   "edge_width": 3.8
+  },
+  {
+   "name": "a road under a roof over laid flagstones",
+   "west_room": {
+    "terrain": "ROAD",
+    "patch": {
+     "sky": "roofed",
+     "materials": {
+      "floor": "flagstones"
+     }
+    }
+   },
+   "east_room": {
+    "terrain": "ROAD",
+    "patch": {
+     "sky": "roofed",
+     "materials": {
+      "floor": "flagstones"
+     }
+    }
+   },
+   "west_style": "paved",
+   "east_style": "paved",
+   "edge_width": 3.8
+  },
+  {
+   "name": "the same road under the open sky",
+   "west_room": {
+    "terrain": "ROAD",
+    "patch": {
+     "sky": "open",
+     "materials": {
+      "floor": "flagstones"
+     }
+    }
+   },
+   "east_room": {
+    "terrain": "ROAD",
+    "patch": {
+     "sky": "open",
+     "materials": {
+      "floor": "flagstones"
+     }
+    }
+   },
+   "west_style": "dirt",
+   "east_style": "dirt",
+   "edge_width": 3.6
+  },
+  {
+   "name": "a road in rock over earth",
+   "west_room": {
+    "terrain": "ROAD",
+    "patch": {
+     "sky": "underground",
+     "materials": {
+      "floor": "earth"
+     }
+    }
+   },
+   "east_room": {
+    "terrain": "ROAD",
+    "patch": {
+     "sky": "underground",
+     "materials": {
+      "floor": "earth"
+     }
+    }
+   },
+   "west_style": "dirt",
+   "east_style": "dirt",
+   "edge_width": 3.6
+  },
+  {
+   "name": "a road in rock with no floor said",
+   "west_room": {
+    "terrain": "ROAD",
+    "patch": {
+     "sky": "underground"
+    }
+   },
+   "east_room": {
+    "terrain": "ROAD",
+    "patch": {
+     "sky": "underground",
+     "materials": {
+      "floor": "rock"
+     }
+    }
+   },
+   "west_style": "dirt",
+   "east_style": "dirt",
+   "edge_width": 3.6
+  },
+  {
+   "name": "a road in rock over planks",
+   "west_room": {
+    "terrain": "ROAD",
+    "patch": {
+     "sky": "underground",
+     "materials": {
+      "floor": "planks"
+     }
+    }
+   },
+   "east_room": {
+    "terrain": "ROAD",
+    "patch": {
+     "sky": "underground",
+     "materials": {
+      "floor": "rushes"
+     }
+    }
+   },
+   "west_style": "dirt",
+   "east_style": "dirt",
+   "edge_width": 3.6
+  },
+  {
+   "name": "a laid floor beside an earthen one",
+   "west_room": {
+    "terrain": "ROAD",
+    "patch": {
+     "sky": "underground",
+     "materials": {
+      "floor": "flagstones"
+     }
+    }
+   },
+   "east_room": {
+    "terrain": "ROAD",
+    "patch": {
+     "sky": "underground",
+     "materials": {
+      "floor": "earth"
+     }
+    }
+   },
+   "west_style": "paved",
+   "east_style": "dirt",
+   "edge_width": 3.7
+  },
+  {
+   "name": "the hand's side and the hand's road over a laid floor",
+   "west_room": {
+    "terrain": "ROAD",
+    "patch": {
+     "trodden": {
+      "east": "trail"
+     },
+     "road_style": "gravel",
+     "sky": "underground",
+     "materials": {
+      "floor": "marble"
+     }
+    }
+   },
+   "east_room": {
+    "terrain": "ROAD",
+    "patch": {
+     "road_style": "dirt",
+     "sky": "underground",
+     "materials": {
+      "floor": "marble"
+     }
+    }
+   },
+   "west_style": "trail",
+   "east_style": "dirt",
+   "edge_width": 2.6
+  },
+  {
+   "name": "a hand's line on another side leaves this one to the floor",
+   "west_room": {
+    "terrain": "ROAD",
+    "patch": {
+     "trodden": {
+      "north": "trail"
+     },
+     "sky": "underground",
+     "materials": {
+      "floor": "marble"
+     }
+    }
+   },
+   "east_room": {
+    "terrain": "ROAD",
+    "patch": {
+     "sky": "underground",
+     "materials": {
+      "floor": "marble"
+     }
+    }
+   },
+   "west_style": "paved",
+   "east_style": "paved",
+   "edge_width": 3.8
+  },
+  {
+   "name": "a cavern with a laid floor beside one without",
+   "west_room": {
+    "terrain": "CAVERN",
+    "patch": {
+     "materials": {
+      "floor": "flagstones"
+     }
+    }
+   },
+   "east_room": {
+    "terrain": "CAVERN",
+    "patch": {}
+   },
+   "west_style": "paved",
+   "east_style": "gravel",
+   "edge_width": 3.3
+  }
+ ]
+}
