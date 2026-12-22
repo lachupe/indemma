@@ -9,6 +9,9 @@ It runs offline in Python (`bake/world_bake.py` and its modules) on the map, Ard
 writes `data/world/`. This page covers its stages, inputs, outputs, recipes, determinism and timings. How the analysis that
 feeds it is made is in [map-knowledge.md](map-knowledge.md); how the client reads the land is in ground-and-ways.md.
 
+What a step and bake code may do stands in [the rules of the bake](../contracts/bake-rules.md); where this page says something else,
+the rules hold.
+
 Start with [the release bake, step by step](bake-steps.md): the runner, every release step (inputs, outputs, the hard
 part, how it redoes an edit), why the bake is as complicated as it is and the simplification candidates. Where this page
 and that one disagree, that one was checked against the code last (2026-12-13; it lists this page's stale places).

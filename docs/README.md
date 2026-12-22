@@ -22,6 +22,7 @@ What the code does now, one document per area (each names its files, rules and t
 
 - [architecture](current/architecture.md): layers, the ratchet, contexts, core services, native twins.
 - [testing and tools](current/testing-and-tools.md): smokes, tiers, the gate, the verifier, landing, captures, the map report.
+- [the rules of the bake](contracts/bake-rules.md): what a step and bake code may do, each rule with what holds it.
 - [bake pipeline](current/bake-pipeline.md): the world bake's stages, inputs, outputs and recipes.
 - [map knowledge](current/map-knowledge.md): readings, proofreading, terrain facts, Pandora, relief, the found layer.
 - [ground and ways](current/ground-and-ways.md): one ground, heights, edges, bridges, ways up and down, paths.

@@ -9,6 +9,9 @@ and why the whole thing is as complicated as it is. Every statement here comes f
 (`bake/recipe.py`, `bake/step_folders.py`, `bake/release.sh`, `bake/folders.json` and each step's entry module). Where an
 older page says otherwise, the code wins; the stale places are listed at the end.
 
+The rules that every step and all bake code keep stand on one page: [the rules of the bake](../contracts/bake-rules.md). This page
+describes; that one decides.
+
 Deeper detail lives elsewhere: the land stages' internals in [the bake pipeline](bake-pipeline.md); the plan and the open
 work in [the bake track](../plan/bake-track.md); the commands in [found and bake](../manual/found-and-bake.md).
 
@@ -33,7 +36,7 @@ Out: the files the game loads from `data/world/` (the land, water, paint, cover,
 room tiles, far levels and their records), `manifest.json` (what was made from what) and `verified.json` (the verify's
 stamp). The store push (step 12) uploads them as the world pack.
 
-In between: 35 steps, 8 of which start Godot. A cold release takes about 65 minutes on the test machine; most of it is
+In between: [the steps](../contracts/bake-rules.md#9-the-steps), three of which start Godot. A cold release takes about 65 minutes on the test machine; most of it is
 four steps (`3` edges, `5` and `7` the two land stages, `8f` the far levels).
 
 ```

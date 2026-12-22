@@ -5,8 +5,9 @@ import tempfile
 import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path.insert(0, os.path.join(ROOT, "bake", "tools"))
-import stage_twice  # noqa: E402
+sys.path.insert(0, ROOT)
+
+from bake.tools import stage_twice  # noqa: E402
 
 BOX = {"west": 0, "east": 9, "south": 0, "north": 9}
 

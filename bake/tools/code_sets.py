@@ -13,10 +13,8 @@ import collections
 import os
 import sys
 
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
-
-from bake.shared import code_ran, manifest  # noqa: E402
-from bake.shared.store import Store, Tx, store_path  # noqa: E402
+from bake.shared import code_ran, manifest
+from bake.shared.store import Store, Tx, store_path
 
 SUFFIX = ".code"
 NOT_HELD = {

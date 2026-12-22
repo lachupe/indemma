@@ -3,11 +3,9 @@ from __future__ import annotations
 
 import argparse
 import collections
-import os
 import sys
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import key_reach  # noqa: E402
+from bake.tools import key_reach
 
 
 def graph_of(tree, files):

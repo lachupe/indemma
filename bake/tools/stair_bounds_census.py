@@ -8,7 +8,7 @@ of is counted apart. A room whose front stair leans on a support with a point of
 that reaches it (planes_region.core_reaching()), its block widened to it, as the stage asks; "reaches another core" where that core
 would lie on another room's. Read on a landed world: the land is the world's final land, not the land the stage read, so the land bound is near.
 
-    python3 bake/tools/stair_bounds_census.py data/world [--json OUT]
+    python3 -m bake.tools.stair_bounds_census data/world [--json OUT]
 """
 from __future__ import annotations
 
@@ -20,12 +20,11 @@ import sys
 
 import numpy as np
 
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
-from bake.planes import planes_faces as pf  # noqa: E402
-from bake.planes import planes_region  # noqa: E402
-from bake.shared import land_samples  # noqa: E402
-from bake.ways import way_records  # noqa: E402
-from bake.shared.grid import FINE  # noqa: E402
+from bake.planes import planes_faces as pf
+from bake.planes import planes_region
+from bake.shared import land_samples
+from bake.ways import way_records
+from bake.shared.grid import FINE
 
 BOUNDS = ("block", "face", "core", "land")
 TERRAINS = ("field", "forest", "hills", "mountains", "rock", "city")
