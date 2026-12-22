@@ -685,7 +685,7 @@ func follow(current: String) -> void:
 	var entrance: int = int(record.get("front_level", 0))
 	var shown: Vector2i = StoreyRead.shown_storeys(layout, space, current) + Vector2i.ONE * entrance
 	body_room = current if catalogue.rooms.has(current) and layout.space_of(current) == space else ""
-	if shown == levels and _followed:
+	if shown == levels and _followed and not covers_changed():
 		stand_over_body()
 		return
 	_followed = true
@@ -715,6 +715,17 @@ func follow(current: String) -> void:
 var drawn_signature: int = 0
 
 var _followed: bool = false
+
+var lid_covers: Dictionary[String, Array] = {}
+
+func lids_seen() -> BuildingIndex.Seen:
+	return window.roofing.lids_seen() if window != null else null
+
+func covers_changed() -> bool:
+	for key: String in lid_covers:
+		if BuildingIndex.covers(buildings.building(key), catalogue.layout, lids_seen()) != lid_covers[key]:
+			return true
+	return false
 
 func cellar_only() -> bool:
 	return display == "miniature" and levels.y < int(record.get("front_level", 0))
@@ -865,6 +876,7 @@ func drop_lid(key: String) -> void:
 	remove_child(old)
 	old.queue_free()
 	roofs.erase(key)
+	lid_covers.erase(key)
 
 func stand_lid(key: String, made: HouseDraft = null) -> void:
 	var id: String = lids_waiting[key]
@@ -880,6 +892,8 @@ func take_over(old: LocalSpaceRoot) -> void:
 			old.roofs.erase(key)
 			lid.reparent(self, false)
 			roofs[key] = lid
+			if old.lid_covers.has(key):
+				lid_covers[key] = old.lid_covers[key]
 
 func settle_lids() -> void:
 	for key: String in lids_waiting.keys():
@@ -893,7 +907,7 @@ func stand_over_body() -> void:
 			stand_lid(key)
 
 func lid_cluster(key: String) -> Dictionary:
-	return BuildingIndex.on_level(buildings.building(key), levels.y, levels.y, catalogue.layout)
+	return BuildingIndex.on_level(buildings.building(key), levels.y, levels.y, catalogue.layout, lids_seen())
 
 func add_lid_for(id: String, made: HouseDraft = null) -> void:
 	var key: String = lid_key(id)
@@ -916,6 +930,8 @@ func add_lid_for(id: String, made: HouseDraft = null) -> void:
 			"roof": Color(0.63, 0.47, 0.33) * wash, "gable": Color(0.58, 0.53, 0.45) * wash})
 		fit_lid(roof, cluster)
 		roofs[key] = roof
+		if buildings.building(key).has("over"):
+			lid_covers[key] = BuildingIndex.covers(buildings.building(key), catalogue.layout, lids_seen())
 		if window != null:
 			WindowRoofs.follow_turf_walls(window, roof, roof.holds(window.current))
 	if window != null:

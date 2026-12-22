@@ -251,7 +251,9 @@ class WhichRoomsStandAsOneBuilding(Made):
         rooms = {rid: {**room, "map_position_enu": [at * 5, 0, 0]} for at, (rid, room) in enumerate(step.catalogue.rooms.items())}
         frames = SimpleNamespace(frame_of={}, group_of={}, spaces={})
         rects = SimpleNamespace(sizes={}, centres={}, scales={}, realised={}, authored={})
-        layout = SimpleNamespace(rooms=rooms, frames=frames, rects=rects, places=SimpleNamespace(local={}), cells={}, _world_cells={}, props={})
+        layout = SimpleNamespace(rooms=rooms, frames=frames, rects=rects, places=SimpleNamespace(local={}), cells={}, _world_cells={}, props={},
+                                 ground=SimpleNamespace(land=SimpleNamespace(source=map_buildings.choice.NONE)), lifted=SimpleNamespace(lifts={}, subs={}),
+                                 land=SimpleNamespace(elevation={}))
         index = map_buildings.MapBuildings(step, layout)
         settings = mock.patch.object(map_buildings.rule_settings, "of", return_value=SimpleNamespace(house_max_rooms=6))
         settings.start()

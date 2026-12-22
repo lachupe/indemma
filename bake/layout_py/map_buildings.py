@@ -4,14 +4,16 @@ house_front, house_key and keeps_inside ask it."""
 from __future__ import annotations
 
 from bake.layout_py import godot_math as gm
+from bake.layout_py import ground_choice as choice
 from bake.layout_py import map_layout as ml
 from bake.layout_py import rect_index as rx
 from bake.layout_py import rule_settings, space_nesting, space_schema
-from bake.layout_py.godot_values import Vector3i
+from bake.layout_py.godot_values import Rect2, Vector3i
 from bake.room_rules import model_doors
 from bake.room_rules.room_facts import presentation, words
 from bake.room_rules.side_records import boundary, door_models, kit_house
 from bake.shared import exit_rule
+from bake.shared.grid import LEVEL_HEIGHT
 
 UP = Vector3i(0, 0, 1)
 HEIGHT_TOLERANCE = 0.02
@@ -457,10 +459,31 @@ class MapBuildings:
                 cells.append(cell)
                 low, high = gm.min3i(low, cell), gm.max3i(high, cell)
         span = gm.sub3i(high, low)
-        capped = [self.occupied(gm.add3i(cell, UP), frame) for cell in cells]
+        own = [self.occupied(gm.add3i(cell, UP), frame) for cell in cells]
+        over = [[] if held else self.over(room, self.drawn_part(room, cell)) for room, cell, held in zip(each, cells, own, strict=True)]
         eaves = [[self.eave_reaches(gm.add3i(cell, ml.OFFSETS[side]), cells, frame) for side in range(4)] for cell in cells]
-        return {"rooms": each, "cells": cells, "anchor": key, "ridge_x": span[0] >= span[1], "capped": capped, "eaves": eaves,
-                "house": house_plan(layout.rooms, each, cells)}
+        found = {"rooms": each, "cells": cells, "anchor": key, "ridge_x": span[0] >= span[1], "capped": [held or bool(rooms) for held, rooms in zip(own, over, strict=True)],
+                 "eaves": eaves, "house": house_plan(layout.rooms, each, cells)}
+        return {**found, "over": over} if any(over) else found
+
+    def drawn_part(self, room, cell):
+        layout = self.layout
+        authored, drawn, square = rx.authored_rect(layout, room), ml.rect_of(layout, room), rx.cell_rect(cell)
+        low = [max(authored[i], square[i]) for i in (0, 1)]
+        high = [min(authored[i] + authored[i + 2], square[i] + square[i + 2]) for i in (0, 1)]
+        scale = [drawn[i + 2] / authored[i + 2] for i in (0, 1)]
+        return Rect2(*(drawn[i] + (low[i] - authored[i]) * scale[i] for i in (0, 1)), *((high[i] - low[i]) * scale[i] for i in (0, 1)))
+
+    def over(self, room, part):
+        layout = self.layout
+        frame, space, storey, raised = ml.frame_of(layout, room), ml.space_of(layout, room), ml.storey_of(layout, room), choice.raise_of(layout, room)
+        found = []
+        for level in (storey, storey + 1):
+            for other in ml.taken_by(layout, part, frame, level, [room]):
+                rise = (level - storey) * LEVEL_HEIGHT + choice.raise_of(layout, other) - raised
+                if ml.space_of(layout, other) != space and rx.same_band(rise, LEVEL_HEIGHT) and self.w.catalogue.drawn(other):
+                    found.append(other)
+        return sorted(found, key=by_id)
 
     def occupied(self, cell, frame=ml.WORLD):
         return not ml.is_free(self.layout, rx.cell_rect(cell), frame, cell[2])

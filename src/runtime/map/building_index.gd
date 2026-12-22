@@ -434,8 +434,31 @@ static func front_of(roof: Dictionary, from: Array) -> Array:
 			best = way
 	return best
 
-static func on_level(cluster: Dictionary, level: int, top: int = level, layout: MapLayout = null) -> Dictionary:
-	var part: Dictionary = level_part(cluster, level, top)
+class Seen extends RefCounted:
+	var top: int
+	var body: String
+
+	func _init(highest: int, room: String) -> void:
+		top = highest
+		body = room
+
+	func shows(layout: MapLayout, room: String) -> bool:
+		if layout.storey_of(room) > top:
+			return false
+		if not layout.realised(room):
+			return true
+		var shown := StoreyRead.shown_storeys(layout, layout.space_of(room), body)
+		var storey := int(layout.lifted.subs.get(room, 0))
+		return shown.x <= storey and storey <= shown.y
+
+static func covers(cluster: Dictionary, layout: MapLayout, seen: Seen) -> Array[bool]:
+	var found: Array[bool] = []
+	for rooms: Array in TypedRead.arr(cluster, "over"):
+		found.append(seen != null and layout != null and rooms.any(func(room: String) -> bool: return seen.shows(layout, room)))
+	return found
+
+static func on_level(cluster: Dictionary, level: int, top: int = level, layout: MapLayout = null, seen: Seen = null) -> Dictionary:
+	var part: Dictionary = level_part(cluster, level, top, covers(cluster, layout, seen))
 	return part if layout == null or part.is_empty() else main_footprint(part, layout)
 
 static func footprint_groups(rects: Array[Rect2]) -> Array[Array]:
@@ -503,7 +526,7 @@ static func footprint_part(cluster: Dictionary, best: Array) -> Dictionary:
 	return {"rooms": rooms, "cells": cells, "anchor": anchor, "ridge_x": span.x >= span.y, "capped": capped, "eaves": eaves,
 		"house": cluster.get("house", {}), "roof": cluster.get("roof", {})}
 
-static func level_part(cluster: Dictionary, level: int, top: int) -> Dictionary:
+static func level_part(cluster: Dictionary, level: int, top: int, covered: Array[bool] = []) -> Dictionary:
 	if cluster.is_empty():
 		return {}
 	var rooms: Array[String] = []
@@ -512,6 +535,7 @@ static func level_part(cluster: Dictionary, level: int, top: int) -> Dictionary:
 	var capped: Array[bool] = []
 	var all_eaves: Array = cluster.get("eaves", [])
 	var all_capped: Array = cluster.get("capped", [])
+	var over := TypedRead.arr(cluster, "over")
 	var same_caps: bool = true
 	for i: int in range(TypedRead.arr(cluster, "cells").size()):
 		var cell: Vector3i = cluster["cells"][i]
@@ -521,7 +545,8 @@ static func level_part(cluster: Dictionary, level: int, top: int) -> Dictionary:
 		cells.append(cell)
 		eaves.append(all_eaves[i] if i < all_eaves.size() else [true, true, true, true])
 		var was: bool = i < all_capped.size() and TypedRead.flag_of(all_capped[i])
-		var drawn_over: bool = was and level + 1 <= top
+		var elsewhere: bool = i < over.size() and not TypedRead.arr_of(over[i]).is_empty()
+		var drawn_over: bool = was and (level + 1 <= top if not elsewhere else i < covered.size() and covered[i])
 		capped.append(drawn_over)
 		same_caps = same_caps and drawn_over == was
 	if rooms.is_empty():
