@@ -130,6 +130,7 @@ func run() -> void:
 	check_unstamped(rows)
 	check_behind_falls(rows)
 	check_covers()
+	check_half_covered_door()
 	check_hand_open_face()
 	check_kit_fronts()
 	check_leaf_by_the_jamb()
@@ -502,6 +503,16 @@ func covered_row(cover: Dictionary, flanks: Array = []) -> Dictionary:
 	if not flanks.is_empty():
 		row["faces"]["a"]["flanks"] = flanks
 	return row
+
+func check_half_covered_door() -> void:
+	for open_face: String in ["a", "b"]:
+		var hidden: String = "b" if open_face == "a" else "a"
+		var row: Dictionary = WayFixture.row_between("21", 1, "22", {"kind": "plank", "material": "timber", "hinge": open_face}, true, 1.4, 2.4, 0.6, true)
+		row["faces"][open_face]["cover"] = null
+		check(WayObject.filling(row, open_face, false, false) == WayObject.LEAF and WayObject.filling(row, hidden, false, false) == WayObject.COVER,
+				"a secret one room names shows its leaf there and its cover in the other room (%s open)" % open_face)
+		check(WayObject.filling(row, open_face, false, true) == WayObject.LEAF and WayObject.filling(row, hidden, false, true) == WayObject.NOTHING,
+				"found, the one leaf stands for both rooms (%s open)" % open_face)
 
 func check_hand_open_face() -> void:
 	var row: Dictionary = WayFixture.row_between("21", 1, "22", {"kind": "boulder", "material": "rock", "size": [1.1, 2.6]}, false, 1.1, 2.6)

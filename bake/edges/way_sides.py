@@ -83,6 +83,10 @@ def secret_on(e, f):
     return bool(part(e, "discovery").get("secret_" + f, False))
 
 
+def covered_on(e, f):
+    return bool(part(e, "discovery").get("covered_" + f, secret_on(e, f)))
+
+
 def hand_along(e, f):
     portal = part(e, "portal")
     front = part(portal, "hand_front")
@@ -140,11 +144,10 @@ def face_of(step, e, f, rid, door, size, scale):
     frame = step.layout.frame_of(rid) if step.layout.of(rid) else WORLD
     secret = secret_on(e, f)
     leafless = bool(door) and doors.hand_open(step, rid, SIDES.index(direction))
-    covered = secret and not leafless and not bool(door.get("described", False))
     made = {"room": rid, "frame": "world" if frame == WORLD else str(frame), "dir": direction, "exit": bool(e.get("exit_" + f, False)),
             "far": far_of(e, f), "secret": secret,
             "window": {"at": [snapped(east), snapped(-south)], "width": kit_face.written(float(size[0]) * scale), "height": float(size[1])},
-            "covered": covered}
+            "covered": covered_on(e, f)}
     if leafless:
         made["leafless"] = True
     if behind_falls(step, rid, direction):
@@ -325,7 +328,7 @@ def row(step, e):
     if any(face.get("falls") for face in faces.values()):
         by["falls"] = ("the room's waterfall comes down on the side with its dark opening behind (mouth_water.opening_behind()): the falling "
                        "water and its opening are the way in, never a rock or a door piece (MAPEDIT.25, FIX.1095); WayObject draws nothing there")
-    by["cover"] = "MapPresentation.secret_door() (discovery) and the door's words (described); its look the side stage's (face.cover)"
+    by["cover"] = "Doors.covers(): a secret the face's own room does not describe openly (ADR 0504, FIX.1508); its look the side stage's (face.cover)"
     leaf = leaf_details(step, fitted(leaf_of(door, portal, size, scale, by, disagree), opening, door, e, by), door, e, by)
     frame = frame_of(e, portal, by, disagree)
     drawer, by_drawer = drawer_of(step, e, portal, faces, shuts)
