@@ -5,7 +5,12 @@ status: "open"
 priority: "P0"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "Bake"
+stage: "in-progress"
+branch: "perf/bake-memory-setting-1222"
+worktree: "mume3d-bakeslow"
+stage_note: "The user, 2026-12-22, on whether the Bake session may take this over: \"Take over, decide what you do. I know some steps are not doable without godot due to shader use, but i think this is mostly one or two.\" Order of work: 1 close the holes (FIX.1402 unwatched layers, FIX.1401 one layer list, then compare a kept bake with a fresh one); 2 delete repeated work (PERF.177 second land pass, FEAT.599 one layout instead of seven, the edge table read once); 3 quieter alarms (PERF.173 rules file by part, PERF.174 far view, code lists per maker); 4 finished results beside the line; 5 lower floors (PERF.76, PERF.77). A Godot step goes to Python only where that saves time or removes a twin; the far view stays in Godot for its shader. Evidence: <storage>/bake-review-1221/STUDY.md."
+assignment: {"session": "2745cdd2-aab8-5221-8987-7075e448bfa1", "name": "Bake", "machine": "archalpha", "worktree": "mume3d-bakeslow", "branch": "perf/bake-memory-setting-1222", "started": "2026-12-22T01:02:01Z"}
 ---
 
 # FEAT.586 — The bake is Python: every Godot step ported, steps talk through the store, the last step writes the game's binaries
