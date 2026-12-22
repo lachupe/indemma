@@ -60,3 +60,7 @@ Commit: fix/crown-dots-1346 @ 81b788b1ad (one file, src/runtime/world/shaders/pa
 ## Review 2026-12-22
 
 Cure written on fix/crown-dots-1346 @ 81b788b1ad: leaf tufts left out along the line of sight in place of the 4x4 screen pattern. Independent review: pictures may be taken, landing waits for pictures, GPU time and the queued Godot tests. Open for the pictures: do holes slide on turn, tilt and zoom; do trunks near the figure look bare (then back to 0.9 near the figure). Trunks, walls and props still use the 4x4 pattern in the sight cone at a low camera, a separate fault. Findings in <storage>/topics/bree-finish/crown-review.md. This replaces the older 'Implemented: nothing' above.
+
+## Handover 2026-12-22
+
+Pictures of 81b788b1ad taken: no dot grid in the 13 looked at, the character stays visible, some loose leaf scraps above big trunks. Open: compare m0, yaw1 and yaw2 at full size for holes that slide. No picture of the old shader in the same views. Context: docs/plan/bree-finish.md, Handover.
