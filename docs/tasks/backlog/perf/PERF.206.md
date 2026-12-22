@@ -6,7 +6,10 @@ priority: "P1"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "Standing at 8778 and 6321 the frame is settled within seconds after arriving, and a settled frame does no work whose inputs have not changed"}
+topic_plan: "self"
+fast_check: "a smoke that counts the standing work of a settled view with unchanged inputs, red on the old behaviour"
+deep_check: "a drawn run at 8778 and 6321 from arrival to reach_settled, before and after, asked of Performance"
 ---
 
 # PERF.206 — The forest's standing frame: 26 to 37 ms while the graphics card needs 7 to 10
