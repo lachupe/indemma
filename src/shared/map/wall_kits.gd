@@ -24,9 +24,6 @@ static func row(kit: String) -> Dictionary:
 static func windows() -> Dictionary:
 	return table()["windows"]
 
-static func solid_for_art() -> Array:
-	return table()["solid_for_art"]
-
 static func windowed(kit: String) -> bool:
 	var details: Array = [TypedRead.dict(row(kit), "files").get("wall_detail", "")] + variants_of(kit, "wall_detail")
 	return details.any(func(file: Variant) -> bool: return windows().has(str(file)))

@@ -15,7 +15,7 @@ from bake.shared import glb, keyed_table
 from bake.shared.paths import ROOT
 from bake.side_pieces import side_kits as sk
 from bake.side_pieces import side_pieces_file
-from bake.verification import world_rules
+from bake.verification import checks, world_rules
 from tests.test_edges_doors import PAIR, way, world
 from tests.test_side_kits import KIT_TABLE, ground_of, house_map, laid
 
@@ -135,6 +135,22 @@ class TheWall(unittest.TestCase):
         self.assertEqual(self.files(pieces, "h:east|", sk.KIT), {WINDOWED})
 
     def test_the_release_names_a_window_left_in_a_wall_filled_with_art(self):
+        windows = {wall_kits.kit_file(file) for file in wall_kits.windows()}
+        for edges, header, rows, wanted in self.releases():
+            self.assertEqual(world_rules.art_window_faults(edges, header, rows, windows), wanted)
+
+    def test_the_verify_reads_the_shipped_file_and_fails_on_such_a_window(self):
+        for edges, header, rows, wanted in self.releases():
+            asked = []
+            with tempfile.TemporaryDirectory() as folder:
+                with open(os.path.join(folder, "side_pieces.bin"), "wb") as handle:
+                    handle.write(b"-")
+                shipped = mock.Mock(folder=folder, edges=lambda edges=edges: {"edges": edges})
+                with mock.patch.object(side_pieces_file, "of_bytes", return_value=(header, rows)):
+                    checks.verify_art_walls(shipped, lambda ok, _told, name, count, asked=asked: asked.append((bool(ok), name, count)))
+            self.assertEqual(asked, [(not wanted, "art_walls", len(wanted))])
+
+    def releases(self):
         for art, wanted in ((True, []), (False, ["h:north: a window in a wall filled with art"])):
             edges, pieces = self.built(art)
             for edge in edges:
@@ -145,8 +161,7 @@ class TheWall(unittest.TestCase):
             rows = np.zeros(len(laid_here), side_pieces_file.RECORD)
             rows["mesh"] = [meshes.index(p.mesh) for p in laid_here]
             rows["yaw"] = [round(p.yaw % (2 * np.pi) / (2 * np.pi) * 65535) for p in laid_here]
-            windows = {wall_kits.kit_file(file) for file in wall_kits.windows()}
-            self.assertEqual(world_rules.art_window_faults(edges, {"meshes": meshes, "edges": [SIDE]}, rows, windows), wanted)
+            yield edges, {"meshes": meshes, "edges": [SIDE]}, rows, wanted
 
 
 if __name__ == "__main__":
