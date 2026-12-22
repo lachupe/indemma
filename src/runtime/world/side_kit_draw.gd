@@ -760,7 +760,7 @@ static func pave_wall(catalogue: MapCatalogue, edge: String, tile: Vector4i, mes
 	for at: int in range(12, rows.size(), 12):
 		run = run.merge(BatchPoses.from_rows(rows, at) * mesh.get_aabb())
 	var boundary := edge if ring.is_empty() else str(ring[0])
-	for face: String in boundary.split("|", false):
+	for face: String in boundary.trim_prefix(SidePieces.REST).split("|", false):
 		var id := face.get_slice(":", 0)
 		var side := Grid.SIDES.find(face.get_slice(":", 1))
 		if side < 0 or not layout.rooms.has(id):
@@ -855,9 +855,9 @@ const BROW_OUT: float = 0.16
 static func brow_room(catalogue: MapCatalogue, edge: String, sockets: Dictionary) -> String:
 	var above := ""
 	var house := ""
-	for face: String in edge.split("|", false):
-		var id := face.get_slice(":", 0)
-		if not catalogue.rooms.has(id) or not ExitRule.of_room(catalogue.rooms, id, face.get_slice(":", 1)).is_empty():
+	for face: Array in SidePieces.sides_of(edge):
+		var id := str(face[0])
+		if not catalogue.rooms.has(id) or not ExitRule.of_room(catalogue.rooms, id, RectIndex.side_name(int(face[1]))).is_empty():
 			return ""
 		if sockets.has(id):
 			house = id

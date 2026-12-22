@@ -142,12 +142,12 @@ def shell_rooms(path):
 
 
 def rooms_of_key(key):
-    """The rooms piece key `key` belongs to (SidePieces.rooms_of()): an edge's two, a lip's, ring's or rest's one."""
-    if key.startswith(("lip:", "ring:", "rest:")):
+    """The rooms piece key `key` belongs to (SidePieces.rooms_of()): an edge's or a shared rest's two, a lip's, ring's or lone rest's one."""
+    if key.startswith(("lip:", "ring:")) or key.startswith("rest:") and "|" not in key:
         head = key.split("#")[0]
         return [head.split("/")[-1]]
-    if key.startswith("steps:"):
-        key = key[len("steps:"):]
+    for prefix in ("steps:", "rest:"):
+        key = key.removeprefix(prefix)
     return [half.split(":")[0] for half in key.split("|") if half.split(":")[0]]
 
 

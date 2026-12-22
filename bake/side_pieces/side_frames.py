@@ -315,14 +315,50 @@ def rest_key(room, side, i):
     return "%s%s/%s#%d" % (REST, side, room, i)
 
 
+def shared_rest_key(room, side, other, facing):
+    """The pseudo side of a stretch two rooms leave over face to face (rests()): "rest:<room>:<side>|<other>:<facing>", shown with both."""
+    return "%s%s:%s|%s:%s" % (REST, room, side, other, facing)
+
+
 REST_LEAST = 0.01
+
+
+def uncovered(low, high, spans):
+    """The stretches of `low` to `high` that no span (low, high) of `spans` reaches, longer than REST_LEAST."""
+    at, left = low, []
+    for lo, hi in sorted((max(lo, low), min(hi, high)) for lo, hi in spans if min(hi, high) - max(lo, low) > 1e-6):
+        if lo - at > REST_LEAST:
+            left.append((at, lo))
+        at = max(at, hi)
+    if high - at > REST_LEAST:
+        left.append((at, high))
+    return left
+
+
+def rest_edge(key, line, low, high, faces_left):
+    """The closed edge `key` along `low` to `high` of line (axis, place), with the facts of each (room, side, its edge) of `faces_left` as its
+    faces a and b."""
+    (k, place), rest = line, {"key": key, "kind": "closed", "kind_by": "the room's own wall past its ways (FIX.417)"}
+    rest["stretch"] = [[low, place], [high, place]] if k == 1 else [[place, low], [place, high]]
+    for to, (room, side, face) in zip("ab", faces_left):
+        f = "a" if face.get("a") == room and face.get("dir_a") == side else "b"
+        rest.update({to: room, "dir_" + to: side})
+        for name in ("kit", "closure", "outdoors"):
+            if face.get(name + "_" + f) is not None:
+                rest[name + "_" + to] = face[name + "_" + f]
+    kit = rest.get("kit_a") or rest.get("kit_b")
+    if kit:
+        rest["side_kit"] = kit.get("face_kit")
+    return rest
 
 
 def rests(here, rects, edges, deck=0, city=frozenset()):
     """The closed edges of a storey's rooms' own walls past their ways (FIX.417): a room wider than a cell met by fewer rooms across than its side is
     long has an edge per room across, each on the stretch the two share (coarse_bodies.stretch_of()), and the rest of the side, where no edge stands,
     is the room's own wall or course by its side's letter, as a side with no way (a closed edge with no room across): one edge per stretch left,
-    keyed rest_key(), with the room's face facts (kit, closure) and its `stretch`. Stretches are read on `here`'s rooms, as the laying reads them;
+    keyed rest_key(), with the room's face facts (kit, closure) and its `stretch`. A stretch two rooms leave over face to face is one closed edge of
+    both (shared_rest_key()), so whoever lays an edge lays it once: the kit's wall where a face has one, back to back where both have, else one
+    course. Stretches are read on `here`'s rooms, as the laying reads them;
     `rects` the storey's rooms' rectangles (a side met by a room of another deck has no rest: that room's own); `edges` the edges
     of `here`'s rooms; none on a side whose edge is a city's (`city`). The stretches of one line are the edges on it whichever room's they are (a room across with no way here has its own)."""
     geo = {rid: dict({"rect": r}, **({"scale": here[rid]["scale"]} if "scale" in here[rid] else {})) for rid, r in rects.items() if rid in here}
@@ -339,7 +375,7 @@ def rests(here, rects, edges, deck=0, city=frozenset()):
                 on = abs(r[k] - p[k]) < 1e-6 and side in (("north", "south") if k == 1 else ("east", "west")) \
                     and min(q[1 - k], t[1 - k]) - max(p[1 - k], r[1 - k]) > 1e-6
                 mine[(room, side)].append((p[1 - k], q[1 - k], e) if on else (r[1 - k], t[1 - k], e))
-    out = []
+    bare = defaultdict(list)
     for rid in sorted(here):
         if here[rid].get("deck", 0) != deck or rid not in geo:
             continue
@@ -352,27 +388,23 @@ def rests(here, rects, edges, deck=0, city=frozenset()):
             if any(o not in here for x in own for o in (x[2].get("a"), x[2].get("b")) if o in rects):
                 continue
             spans = [(lo, hi) for lo, hi, _ in own] + [(lo, hi) for lo, hi, d, o in lines.get((k, round(p[k], 4)), ()) if d == deck and not under(here, rid, o)]
-            cover = sorted((max(lo, p[1 - k]), min(hi, q[1 - k])) for lo, hi in spans if min(hi, q[1 - k]) - max(lo, p[1 - k]) > 1e-6)
-            at, left = p[1 - k], []
-            for lo, hi in cover:
-                if lo - at > REST_LEAST:
-                    left.append((at, lo))
-                at = max(at, hi)
-            if q[1 - k] - at > REST_LEAST:
-                left.append((at, q[1 - k]))
-            face = own[0][2]
-            f = "a" if face.get("a") == rid and face.get("dir_a") == side else "b"
-            for i, (lo, hi) in enumerate(left):
-                st = [[lo, p[1]], [hi, p[1]]] if k == 1 else [[p[0], lo], [p[0], hi]]
-                rest = {"key": rest_key(rid, side, i), "a": rid, "dir_a": side, "kind": "closed", "kind_by": "the room's own wall past its ways (FIX.417)",
-                        "stretch": st, "rest": face["key"]}
-                for name in ("kit", "closure", "outdoors"):
-                    if face.get(name + "_" + f) is not None:
-                        rest[name + "_a"] = face[name + "_" + f]
-                if rest.get("kit_a"):
-                    rest["side_kit"] = rest["kit_a"].get("face_kit")
-                out.append(rest)
-    return out
+            bare[(k, round(p[k], 4))] += [(lo, hi, (rid, side, own[0][2]), p[k]) for lo, hi in uncovered(p[1 - k], q[1 - k], spans)]
+    out = []
+    for (k, _), left in bare.items():
+        cover, count = defaultdict(list), defaultdict(int)
+        for lo, hi, face, place in left:
+            for low, high, across, _ in left:
+                if face[1] in ("north", "east") and across[1] == sc.opposite(face[1]) and min(hi, high) - max(lo, low) > REST_LEAST:
+                    both = (max(lo, low), min(hi, high))
+                    pair = sorted((face, across), key=lambda f: f[0])
+                    out.append(rest_edge(shared_rest_key(*pair[0][:2], *pair[1][:2]), (k, place), *both, pair))
+                    cover[face[:2]].append(both)
+                    cover[across[:2]].append(both)
+        for lo, hi, face, place in left:
+            for low, high in uncovered(lo, hi, cover[face[:2]]):
+                out.append(rest_edge(rest_key(*face[:2], count[face[:2]]), (k, place), low, high, [face]))
+                count[face[:2]] += 1
+    return sorted(out, key=lambda e: (e["a"], SIDES.index(e["dir_a"]), e["stretch"]))
 
 
 def over_drop(here, e):

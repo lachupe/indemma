@@ -8,6 +8,8 @@ var failed: bool = false
 func check_shared_stretches() -> void:
 	var spans: Array = [{"kind": "wall", "from": -4.0, "to": 4.0, "face": 7.5}]
 	check_eq(SidePieces.sides_of("rest:north/a#0"), [["a", 1]] as Array[Array], "a side left over between two ways belongs to its room")
+	check_eq(SidePieces.sides_of("rest:a:east|b:west"), [["a", 2], ["b", 0]] as Array[Array], "a stretch two rooms leave over belongs to both")
+	check_eq(SidePieces.rooms_of("rest:a:east|b:west"), PackedStringArray(["a", "b"]), "a stretch two rooms leave over is shown with both")
 	check_eq(SidePieces.sides_of("a:east|b:west"), [["a", 2], ["b", 0]] as Array[Array], "a way belongs to the rooms on both its sides")
 	for side: int in 4:
 		var room := Rect2(0.0, 0.0, 1.5, 1.5)

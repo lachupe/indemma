@@ -108,5 +108,58 @@ class Stretches(unittest.TestCase):
         self.assertEqual(entrance_stretch.entrance_off(CELL / 2, 2.0, CELL, whole, rooms, CELL), ["along off its room's side"])
 
 
+def crossing(house="s", grown=0.25):
+    """Four rooms round one crossing, each a quarter cell off the next: `w` west of `e` and `s` south of `n`, so that `s` (south-west) and `n`
+    (north-east) meet along `grown` of a side no edge names. The rooms of `house` have a house's walls, the others are open ground."""
+    rows = {"s": [299.5, 89.5, 1.0, 1.0, 0, 0.0, 1.0], "e": [300.5, 89.5, 1.0, 1.0 - grown, 0, 0.0, 1.0],
+            "n": [300.5, 90.5 - grown, 1.0, 1.0 + grown, 0, 0.0, 1.0], "w": [299.5, 90.5, 1.0, 1.0, 0, 0.0, 1.0]}
+    face = tk.stone("building", "mannish", roofed=True)
+    edges = []
+    for a, side, b in (("s", "east", "e"), ("n", "west", "w"), ("s", "north", "w"), ("e", "north", "n"), ("s", "west", ""), ("s", "south", ""),
+                       ("e", "south", ""), ("e", "east", ""), ("n", "east", ""), ("n", "north", ""), ("w", "north", ""), ("w", "west", "")):
+        kits = {k: face for k, room in (("kit_a", a), ("kit_b", b)) if room in house and room}
+        edges.append(dict(tf.closed(a, side, b, sc.opposite(side) if b else ""), side_kit="mannish" if kits else "", outside_kit="mannish", **kits))
+    for rid, row in rows.items():
+        row.append("kkkk" if rid in house else "----")
+    return {"frames": {HALL: {"kind": "portal", "rooms": rows}}, "edges": edges}, {r: tf.fact("INDOORS" if r in house else "CITY") for r in rows}
+
+
+class Facing(unittest.TestCase):
+    def setUp(self):
+        sk.use({"edges": [], "kit_table": tk.KIT_TABLE})
+
+    def tearDown(self):
+        sk.use({"edges": []})
+
+    def left(self, table):
+        rows = table["frames"][HALL]["rooms"]
+        rects = {rid: sf.rect_of(row) for rid, row in rows.items()}
+        return sf.rests({rid: {"rect": rect, "floor": 0.0} for rid, rect in rects.items()}, rects, table["edges"])
+
+    def test_a_stretch_two_rooms_leave_over_face_to_face_is_one_edge_of_both(self):
+        for house in ("s", "n", "sn", ""):
+            table, _ = crossing(house)
+            left = self.left(table)
+            self.assertEqual([e["key"] for e in left], [sf.shared_rest_key("n", "west", "s", "east")], house)
+            self.assertEqual(left[0]["stretch"], [[301, 90.75], [301, 91.0]])
+            self.assertEqual(sorted(e["dir_" + k] for e in left for k in "ab" if e.get("kit_" + k)),
+                             sorted({"s": "east", "n": "west"}[rid] for rid in house))
+
+    def test_the_house_walls_a_stretch_it_shares_with_a_street(self):
+        for house in ("s", "n", "sn"):
+            table, facts = crossing(house)
+            framed = tf.laid(table, facts)
+            laid = {k: ps for k, ps in framed[0]["result"]["pieces"].items() if k.startswith(sf.REST) and ps}
+            self.assertEqual(list(laid), [sf.shared_rest_key("n", "west", "s", "east")], house)
+            self.assertTrue(all(p.role.startswith("kit_") for ps in laid.values() for p in ps), house)
+
+    def test_what_faces_nobody_stays_the_rooms_own(self):
+        table, _ = crossing("s")
+        table["frames"][HALL]["rooms"]["n"][1:4] = [90.375, 1.0, 1.125]
+        left = {e["key"]: e["stretch"] for e in self.left(table)}
+        self.assertEqual(left, {sf.shared_rest_key("n", "west", "s", "east"): [[301, 90.875], [301, 91.0]],
+                                sf.rest_key("s", "east", 0): [[301, 90.75], [301, 90.875]]})
+
+
 if __name__ == "__main__":
     unittest.main()

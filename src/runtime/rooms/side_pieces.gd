@@ -108,6 +108,9 @@ static func pseudo(key: String) -> bool:
 static func is_rest(key: String) -> bool:
 	return key.begins_with(REST)
 
+static func is_lone_rest(key: String) -> bool:
+	return is_rest(key) and not key.contains("|")
+
 static func is_ring(key: String) -> bool:
 	return key.begins_with("ring:")
 
@@ -119,17 +122,17 @@ static func way_key(key: String) -> String:
 
 static func sides_of(key: String) -> Array[Array]:
 	var found: Array[Array] = []
-	if is_rest(key):
+	if is_lone_rest(key):
 		found.append([rooms_of(key)[0], Grid.SIDES.find(key.get_slice("/", 0).trim_prefix(REST))])
 		return found
-	for face: String in key.split("|", false):
+	for face: String in key.trim_prefix(REST).split("|", false):
 		found.append([face.get_slice(":", 0), Grid.SIDES.find(face.get_slice(":", 1))])
 	return found
 
 static func rooms_of(key: String) -> PackedStringArray:
-	if is_lip(key) or is_ring(key) or is_rest(key):
+	if is_lip(key) or is_ring(key) or is_lone_rest(key):
 		return PackedStringArray([key.get_slice("#", 0).get_slice("/", key.get_slice("#", 0).count("/")), ""])
-	var halves: PackedStringArray = way_key(key).split("|")
+	var halves: PackedStringArray = way_key(key).trim_prefix(REST).split("|")
 	return PackedStringArray([halves[0].get_slice(":", 0), halves[1].get_slice(":", 0) if halves.size() > 1 else ""])
 
 static func drawn_in(catalogue: MapCatalogue, id: String, side: int) -> bool:
@@ -196,8 +199,8 @@ func covered_rooms(catalogue: MapCatalogue, edge: String) -> PackedStringArray:
 	var listed: Array = inside_only[edge]
 	var fronts := BuildingIndex.resolved(catalogue, "fronts")
 	var rooms := PackedStringArray()
-	for face: String in edge.split("|", false):
-		var id := face.get_slice(":", 0)
+	for face: Array in sides_of(edge):
+		var id := str(face[0])
 		rooms.append(id)
 		if id in listed and fronts.has(id):
 			return PackedStringArray()
@@ -318,7 +321,7 @@ func keys_along(ways: BakedEdges, layout: MapLayout, id: String, side: int) -> P
 	var face := "%s:%s" % [id, Grid.SIDES[side]]
 	for other: String in layout.beside(id, side):
 		var far := "%s:%s" % [other, Grid.SIDES[(side + 2) % 4]]
-		for key: String in [face + "|" + far, far + "|" + face]:
+		for key: String in [face + "|" + far, far + "|" + face, REST + face + "|" + far, REST + far + "|" + face]:
 			if edge_index.has(key) and not keys.has(key):
 				keys.append(key)
 	var i := 0
