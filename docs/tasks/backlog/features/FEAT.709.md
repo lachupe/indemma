@@ -76,3 +76,7 @@ The next bake may start about 16:30 instead of 22:00 (the user, through House ki
 ## The land check runs on step 5 alone, 2026-12-22
 
 Tried on bake1300's kept run: 'bake.tools.verify 5/out --stage=land' (58 s, a store of its own through MUME_BAKE_STORE) gives the same four reds as 7y on the finished land. Missing there are only ledges.json, paint.bin and paint_ways.bin. So a land check right behind step 5 would have stopped this bake about 10 minutes earlier (6e to 7c took 588 s), and a repair can be judged on one step 5 run. An idea for later, not built: with the land laid once (BAKE.102) only 7p, 7v and 7c stand between 5 and the paint checks.
+
+## Step seconds, bake1300 second run, 2026-12-22
+
+7y: 38.9 s, green, 31 checks, none reused. Steps 3y, 7sy, 7ky and 8y come with the next bake.
