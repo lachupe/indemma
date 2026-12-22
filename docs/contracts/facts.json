@@ -6560,7 +6560,7 @@
    "sees": "which events a player's #event rule may name and when it runs: the client's own events, every package the decoder knows, a kind of line by its id; once per event, its fields as $event.FIELD, after the readers hold the package; not for what an event rule itself caused; outside play only connected, disconnected and left, with nothing sent to MUME",
    "stage": "6 game",
    "owner": "src/runtime/hud/event_names.gd:is_known",
-   "record": "data/config/docs/MANUAL.txt",
+   "record": "",
    "readers": [
     "src/runtime/hud/input_profile.gd",
     "src/runtime/hud/command_engine.gd",
@@ -6580,7 +6580,7 @@
    "sees": "whether and when a #in or #at timer runs its command: once, only while the character plays and this client drives, never after link down or after the character leaves",
    "stage": "6 game",
    "owner": "src/runtime/app/rule_timers.gd:tick",
-   "record": "data/config/docs/MANUAL.txt",
+   "record": "",
    "readers": [
     "src/runtime/app/command_runner.gd",
     "src/runtime/app/session_controller.gd"
@@ -13431,6 +13431,10 @@
    "record": "data/config/system/reactions.txt; the player's #reaction lines (InputProfile.actions)",
    "readers": [
     "src/runtime/hud/effect_notices.gd",
+    "src/runtime/hud/reaction_places.gd",
+    "src/runtime/hud/command_engine.gd",
+    "src/runtime/hud/hud.gd",
+    "src/runtime/audio/mob_voices.gd",
     "src/runtime/hud/group_calls.gd",
     "src/runtime/hud/floating_messages.gd",
     "src/runtime/hud/text_dialogs.gd",

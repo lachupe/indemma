@@ -76,13 +76,18 @@ func enter_the_game() -> void:
 	app.hud.frame.set_profile("man", PLAYED)
 
 func stand_in(id: String) -> void:
-	app.navigator.confirm_room(id, true)
+	be_placed(id)
 	link.feed([ProtocolFrames.room_chars_set([{"id": 4, "name": "a Bree guard", "type": "npc", "position": "standing"}])])
 	for _frame: int in range(90):
 		await process_frame
 	await HeadlessWorld.settle_quiet(self, app, 6000)
 	while app.loading_panel != null and not app.loading_panel.gone():
 		await process_frame
+
+func be_placed(id: String) -> void:
+	var room: Dictionary = app.catalogue.rooms[id]
+	var server: int = str(room.get("server_id", "")).to_int()
+	link.feed([["MMapper.Map.Position", {"serverId": server, "name": str(room.get("name", ""))}]])
 
 func typed(line: String) -> void:
 	app.console.submit(line)
@@ -103,13 +108,14 @@ func place_buttons() -> void:
 	typed("#quick -for 60 Rest=rest")
 	await take("place-buttons")
 	var labels: Array[String] = app.hud.quick.drawn_labels()
+	need(app.body_view.body_placed(), "the client knows where the character is")
 	need("Pull lever" in labels and "Greet" in labels and "Rest" in labels, "the lever's, the guard's and the session's button stand: %s" % [labels])
 
 func neighbour() -> String:
 	var here: String = app.body_view.body_room
 	for direction: String in CommandRunner.STEPS:
 		for target: String in app.catalogue.known_targets(here, direction):
-			if target != here:
+			if target != here and not str(app.catalogue.rooms[target].get("server_id", "")).is_empty():
 				return target
 	return ""
 
@@ -118,9 +124,10 @@ func event_rules() -> void:
 	var next: String = neighbour()
 	need(not next.is_empty(), "the lever's room has a way out")
 	if not next.is_empty():
-		app.navigator.confirm_room(next, true)
+		be_placed(next)
 	await take("event-rules", 6)
 	need(said("enter") and said("aimed"), "#event lists the rules")
+	need(app.hud.group_calls().banner_text().begins_with("You reach"), "the event rule's banner stands: %s" % app.hud.group_calls().banner_text())
 
 func timers() -> void:
 	typed("#in shield (90000) cast 'shield'")

@@ -794,7 +794,7 @@ func place_line(kind: String, verdict: Dictionary) -> void:
 	if zone in [Reactions.TOAST, Reactions.CARD] and attention >= 3 and TypedRead.int_of(verdict, "level") > 0:
 		return
 	if zone in [Reactions.LOG, Reactions.TRANSCRIPT] or (zone == Reactions.COMMS and kind in CommsFeed.KINDS) \
-			or (zone == Reactions.FLOAT and kind == LastTeller.DIRECT):
+			or (zone == Reactions.FLOAT and kind in [LastTeller.DIRECT, LastTeller.GROUP]):
 		return
 	hud.reaction_places.show(zone, TypedRead.text(verdict, "cleaned"),
 		Reactions.hex(TypedRead.text(TypedRead.dict(verdict, "mark"), "colour")))

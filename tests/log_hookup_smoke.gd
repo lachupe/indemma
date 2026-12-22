@@ -105,7 +105,10 @@ func moved_lines() -> void:
 	for zone: String in ["banner", "float"]:
 		seq += 1
 		rules.run_client("reaction", "comm.gtell zone=" + zone)
-		log_line(seq, "Woden tells the group 'plan %d'" % seq, "d.tag.comm.gtell", "screen")
+		var told: String = "Woden tells the group 'plan %d'" % seq
+		if zone == "float":
+			link.feed([["MMapper.Xml.Element", {"tag": "tell", "category": "communication", "text": told}]])
+		log_line(seq, told, "d.tag.comm.gtell", "screen")
 		only_in(["log", zone], "plan %d" % seq)
 	rules.run_client("unreaction", "comm.gtell")
 
