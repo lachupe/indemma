@@ -78,3 +78,7 @@ Main thread, 880 rooms on a loaded machine: slot search per tree median 0.07 ms,
 Next bake: step 8t re-emits the prop poses and stores the new places; until then a pose that no longer fits is searched when the room is built.
 Next action: pictures by `<storage>/topics/bree-finish/trees-order.txt` (ready, not sent), judged before any landing
 Blockers / unverified: the look, Trees light, graphics cost of about 850 more and larger trees, crowns with the dot grid of FIX.1346. A rope or a hanged body that hangs on a wall (116739, 111283) is not tied to its two trees. Trees do not know feat/house-cities-1221's closer fronts yet beyond the room's drawn size and alley plots.
+
+## Handover 2026-12-22
+
+Reworked after the HOLD: feat/named-trees-717 @ e9cbe6f699. Four smokes pass on it, seven to rerun, second review owed. Reading error in bake/props/decide.py (6972, 99113) open. State: <storage>/topics/bree-finish/trees-rework/STATE.md. The count table and Handoff above are of the first round.
