@@ -17,8 +17,8 @@ const META: StringName = &"front_stand"
 ## InlayDoor. docs/contracts/facts.json `building.front_row` lists the same (`game_reads`); the bake writes every key but its INTERNAL ones
 ## (bake/planes/building_fronts.py written()), and tests/test_building_fronts.py fails a read key the bake would drop (the boathouse of 21446 E
 ## lost `on_water` that way and stood under the river). A new read key goes here and in the row's list.
-const ROW_KEYS: Array[String] = ["along", "back", "depth", "gap", "gate", "inside", "laid", "model", "no_ground", "on_water", "piece", "tall",
-	"width", "with"]
+const ROW_KEYS: Array[String] = ["along", "back", "depth", "gap", "gate", "inside", "laid", "model", "no_ground", "on_water", "piece", "rise",
+	"tall", "width", "with"]
 
 static func of(catalogue: MapCatalogue, way: Dictionary) -> Dictionary:
 	var seats: Variant = KeptClear.mouth_seats(catalogue)
@@ -60,6 +60,9 @@ static func with_entrance(catalogue: MapCatalogue, shown: Dictionary, way: Dicti
 	var out: Dictionary = shown.duplicate()
 	out[PortalIcon.ENTRANCE_PIECE] = piece
 	return out
+
+static func rise_of(front: Dictionary) -> float:
+	return float(front.get("rise", 0.0))
 
 ## The side's middle (at the room's floor) and its outward normal, in the window's frame, `along` units along it (east along a north or
 ## south side, north along an east or west one).
@@ -108,10 +111,10 @@ static func stand(root: LocalSpaceRoot, front: Dictionary, origin: Vector3i) -> 
 		var outside := RectIndex.room_transform(layout, room, MapLayout.WORLD, origin)
 		var foot: Vector3 = root.icon.get_meta(HouseKitCrown.DOOR_FOOT_META)
 		var side: String = root.icon.get_meta(HouseKitCrown.DOOR_SIDE_META)
-		placed = HouseDoor.on_threshold(outside, face, foot, side)
+		placed = HouseDoor.on_threshold(outside, face, foot, side).translated(Vector3.UP * rise_of(front))
 	else:
 		var line := side_line(layout, room, direction, float(front.get("along", 0.0)), origin)
-		placed = placed_of(ModelFooting.bounds(root.icon), line[0], line[1], front)
+		placed = placed_of(ModelFooting.bounds(root.icon), (line[0] as Vector3) + Vector3.UP * rise_of(front), line[1], front)
 	root.icon.transform = root.transform.affine_inverse() * placed
 	root.icon.set_meta(META, front)
 	if bool(front.get("on_water", false)):
@@ -157,7 +160,7 @@ static func add_gate(root: LocalSpaceRoot, front: Dictionary, origin: Vector3i) 
 	var normal: Vector3 = line[1]
 	var box: AABB = ModelFooting.bounds(gate)
 	var turn := Basis(Vector3.UP, atan2(normal.x, normal.z))
-	gate.transform = root.transform.affine_inverse() * Transform3D(turn, (line[0] as Vector3) - turn * Vector3(box.get_center().x, box.position.y, box.position.z))
+	gate.transform = root.transform.affine_inverse() * Transform3D(turn, (line[0] as Vector3) + Vector3.UP * rise_of(front) - turn * Vector3(box.get_center().x, box.position.y, box.position.z))
 	gate.set_meta(META, front)
 	return gate
 

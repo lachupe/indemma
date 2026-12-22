@@ -209,6 +209,47 @@ class Rules(unittest.TestCase):
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
 
+    def test_hollow_or_built_as_the_found_tool_answers_it(self):
+        from bake.room_rules.room_facts import look
+        with open(os.path.join(ROOT, "tests", "fixtures", "parity", "room_hollow.json"), encoding="utf-8") as handle:
+            cases = json.load(handle)["cases"]
+        self.assertTrue(cases)
+        for case in cases:
+            asked = (case["terrain"], case["sky"], case["up_a_tree"])
+            self.assertEqual(look.hollow(*asked), case["hollow"], case)
+            self.assertEqual(look.default_family(*asked), "natural" if case["hollow"] else "worked", case)
+
+    def test_a_tunnel_up_a_tree_is_hollow_under_any_look(self):
+        from bake.room_rules.room_facts import facts, presentation
+        rooms = {
+            51: ["151", "Confusion of Webs", "Mirkwood", "TUNNEL", (0, 0, 0), {"east": [52]}, {}, "Webs close in."],
+            52: ["152", "Webbed Platform", "Mirkwood", "CAVERN", (1, 0, 0), {"west": [51], "east": [53]}, {}, "Webs overhead."],
+            53: ["153", "Highest Tree", "Mirkwood", "FOREST", (2, 0, 0), {"west": [52]}, {}, "The top of the tree."],
+        }
+        said = {"51": {"sky": "open", "look_sky": "roofed", "up_a_tree": True}, "52": {"sky": "roofed", "up_a_tree": True},
+                "53": {"sky": "open", "up_a_tree": True}}
+        with tempfile.TemporaryDirectory(prefix="room_facts_web_") as tmp:
+            write_map(os.path.join(tmp, "map"), rooms)
+            write_project(os.path.join(tmp, "project"))
+            catalogue = Catalogue.read(os.path.join(tmp, "map"))
+            views = layout_views(catalogue)
+            views.pop("meta")
+            overlay = Overlay.load(catalogue, os.path.join(tmp, "project"))
+            overlay.data["rooms"].update(said)
+            w = World(catalogue, overlay, People({}), Layout({catalogue.ids[k]: v for k, v in views.items()}))
+            w.prepare()
+            for rid in ("51", "52"):
+                row = facts.room_of(w, rid)
+                self.assertTrue(row["cave"], rid)
+                self.assertEqual((row["masonry"], row["kit"], row["look_sky"]), ("natural", "", "roofed"), rid)
+                self.assertNotIn("wall_kit", row["look"], rid)
+                self.assertTrue(presentation.in_rock(w, rid), rid)
+                self.assertEqual(presentation.stated_kind(w, rid), "rock", rid)
+            top = facts.room_of(w, "53")
+            self.assertFalse(top["cave"])
+            self.assertEqual((top["sky"], top["look_sky"]), ("open", "open"))
+            self.assertFalse(presentation.in_rock(w, "53"))
+
     def test_the_rooms_of_one_lying_trunk_carry_one_log_and_other_rooms_none(self):
         from bake.room_rules.room_facts import facts
         rooms = {

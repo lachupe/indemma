@@ -96,6 +96,9 @@ class ClimbedWaysLean(unittest.TestCase):
         self.assertEqual(faults(), [])
         self.assertEqual(faults(line=[[0.5, 1.0, 5.0], [0.5, 1.0, 1.0]]), ["1 up: its ladder stands on the deck"])
         self.assertEqual(faults(line=[[4.0, 1.0, 1.5], [4.0, 1.0, 1.0]]), ["1 up: its ladder climbs 0.50"])
+        low = {"line": [[4.0, 1.0, 1.5], [4.0, 1.0, 1.0]], "pier": True}
+        self.assertEqual(faults(land=0.95, **low), [], "a short ladder over water stands on its bed")
+        self.assertEqual(faults(land=0.5, **low), ["1 up: its ladder climbs 0.50"])
         self.assertEqual(set(faults(land=1.5)), {"1 up: the land stands 0.50 over its ladder's foot"})
 
 

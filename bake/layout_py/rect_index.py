@@ -52,6 +52,13 @@ def rects_overlap(a, b):
     return min(a_end[0], b_end[0]) - max(a[0], b[0]) > RECT_EPSILON and min(a_end[1], b_end[1]) - max(a[1], b[1]) > RECT_EPSILON
 
 
+def smaller_inside(inner, outer):
+    inner_end, outer_end = gm.rect_end(inner), gm.rect_end(outer)
+    return inner[0] >= outer[0] - RECT_EPSILON and inner[1] >= outer[1] - RECT_EPSILON \
+        and inner_end[0] <= outer_end[0] + RECT_EPSILON and inner_end[1] <= outer_end[1] + RECT_EPSILON \
+        and gm.rect_area(inner) < gm.rect_area(outer) - RECT_EPSILON
+
+
 def cell_rect(cell):
     return Rect2(gm.r(cell[0] - 0.5), gm.r(cell[1] - 0.5), 1.0, 1.0)
 

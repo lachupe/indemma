@@ -696,7 +696,7 @@ static func own_words(catalogue: MapCatalogue, id: String) -> String:
 static func said_over(text: String) -> String:
 	if _said.is_empty():
 		var says := TypedRead.dict(JsonFile.fixed(CEILINGS), "says")
-		_said = {VAULT: RegEx.create_from_string(TypedRead.text(says, "stone")), TIMBER: RegEx.create_from_string(TypedRead.text(says, "timber"))}
+		_said = {VAULT: WordLists.compiled(TypedRead.text(says, "stone")), TIMBER: WordLists.compiled(TypedRead.text(says, "timber"))}
 	var stone := matches(_said[VAULT], text)
 	return "" if stone == matches(_said[TIMBER], text) else (VAULT if stone else TIMBER)
 

@@ -9,6 +9,7 @@ line's order. At o units off the line (bake/planes/abrupt_face.py sweep(), the c
     sheer 84, knife or narrow 74, broad 52, a plain ridge a hill's 78; abrupt_face.angle("ridge")), then the lip (LIP), the rim the land
     of the room across at its edge where one stands there, else the lowest land on that side of the member's cell: a side whose rim is
     not RIM_UNDER under the strip is no face (a one-sided rim, R4);
+  - no held point lies on a cell of a space's footprint: that land is the footprint's (space.ground_level);
   - nothing is raised: every value is at most the land there (ctx.B), so a crest only carves its own body's flanks.
 A member's stand is narrowed to its strip on its face sides (a knife ridge is a path, not a room-wide floor; canyon_planes._take()).
 Where the room across a face names a cliff toward the crest (its words' face on that side CLIFF_WORDS or steeper: "a steep escarpment
@@ -103,7 +104,7 @@ def _lay(ctx, known, segs, rows, cells, part, value, mine, top_of):
     (held points, face sides, face sides at the side line) laid."""
     ex_all = east_cells(ctx.box, np.arange(ctx.i0, ctx.i1))
     ny_all = north_cells(ctx.box, np.arange(ctx.j0, ctx.j1))
-    jj, ii = np.nonzero(_cells_mask(ctx, cells))
+    jj, ii = np.nonzero(_cells_mask(ctx, cells - set(getattr(ctx.pc, "footprint_cells", ()))))
     if not len(jj) or not segs:
         return 0, 0, 0
     px, py = ex_all[ii], ny_all[jj]
