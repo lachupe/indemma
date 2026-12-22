@@ -15,6 +15,7 @@ landed: "f85a77eefc86 2026-12-19"
 stage: "shots"
 branch: "fix/1239-door-leaf-fit-opening-1219@2b6254aee6bfe5a7cee55e90f7ae7062a7a241d9"
 stage_note: "Verifier \u00b7 visual \u00b7 Door leaves fit their own openings (sill, width, height) in 8567, 116313, 117114, 11995 \u00b7 capture --queue"
+requests: ["500da91e07b5ff42e699e5d73165e07d", "d5423a592a21c2812b19ed30a8d07b7e", "6402bcaca501594f1a495b2b44a01bf8", "373abcb6758d3a9cb2a4f83206dcaab7"]
 ---
 
 # FIX.1239 — A door's leaf is not fitted to its own opening: a found rock door hangs above or stands small before its cave mouth, a plank gate towers over a low field wall (8567, 116313, 117114, 11995)
@@ -74,3 +75,7 @@ For the verifier, two rooms:
 - 118096 (MAPEDIT.1382, please add): "doors are broken"
 
 Capture lines: `dreadful-door:116313:side:west`, `log-yard-door:118096:orbit:0:0.6:8`
+
+## Request link 2026-12-22
+
+the request's words, room and day are this ticket's own; the intake held it for this ticket (requests 500da91e07b5ff42e699e5d73165e07d, d5423a592a21c2812b19ed30a8d07b7e, 6402bcaca501594f1a495b2b44a01bf8, 373abcb6758d3a9cb2a4f83206dcaab7)
