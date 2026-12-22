@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Vegetation"
 verification: {"scenario": "Every piece with authored levels draws those levels and no other, and each level covers the full model's outline", "visual": "Hazel and juniper at their last level show whole shrubs from the front, turned round and from 40 degrees above"}
 topic_plan: "self"
 fast_check: "test_plant_levels.py: every installed level covers at least 80 % of the full model's outline"
 deep_check: "far_levels_smoke builds each piece with authored levels; the line-up in the game's renderer"
+implementers: ["Vegetation", "e0f06ebb-e2f5-5894-a9cd-12baaa4c4a24"]
+stage: "in-progress"
+branch: "fix/1413-far-shrubs-1222"
+worktree: "mume3d-farshrub"
+assignment: {"session": "e0f06ebb-e2f5-5894-a9cd-12baaa4c4a24", "name": "Vegetation", "machine": "archalpha", "worktree": "mume3d-farshrub", "branch": "fix/1413-far-shrubs-1222", "started": "2026-12-22T02:26:05Z"}
 ---
 
 # FIX.1413 — Hazel and juniper shrubs fall apart into loose shards in the far distance: the automatic outline level draws a hull through a see-through leaf sheet
