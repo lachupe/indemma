@@ -9,7 +9,7 @@ owner: "unassigned"
 landed: "a233975447 2026-12-06"
 stage: "shots"
 requests: []
-dropped_requests: ["FIX.922"]
+dropped_requests: ["FIX.922", "FIX.934"]
 ---
 
 # FIX.953 — Legend home 110118 (Chamber of Lightning) drawn as a bare brown box behind 105224's north arch
@@ -72,3 +72,7 @@ Recorded verified ancestor `a233975447` (on `origin/main` in `bake1218b`) and st
 ## Request link 2026-12-22
 
 a session found this fault in its own pictures while checking FIX.922; no player reported it (requests none. dropped FIX.922, which held camera unclear: the text of FIX.922 names MAPEDIT.1358; say whose request it is with task_index.py set FIX.922 --request=ID, or --drop-request=ID --note=WHY where it is only quoted)
+
+## Request link 2026-12-22
+
+FIX.934 is the other ticket the session was checking when it found this fault (requests none. dropped FIX.934, which held camera unclear: the text of FIX.934 names FIX.922; say whose request it is with task_index.py set FIX.934 --request=ID, or --drop-request=ID --note=WHY where it is only quoted)
