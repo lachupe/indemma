@@ -3,7 +3,9 @@
 
     python3 tools/plant_levels.py FULL.glb LEVEL1.glb [LEVEL2.glb ...] --to=assets/props/tevy-shrubs/Tevy_Bilberry_Bush
 
-Writes <to>.glb, <to>_LOD1.glb, <to>_LOD2.glb ... The game draws every level of a mesh with the full model's materials
+Writes <to>.glb, <to>_LOD1.glb, <to>_LOD2.glb ... and the full model's pictures as <to>_<picture name>.png or .jpg, the files
+Godot draws: it writes them itself only at a model's first import (tools/texture_imports.py drops what makes it do so again).
+A picture's .import file stays as it is. The game draws every level of a mesh with the full model's materials
 (NatureMeshes.with_lod_blocks), so here
 
 - a level's material takes the name of the full model's it stands for,
@@ -40,6 +42,7 @@ LEVEL_SUFFIX = re.compile(r"(_lod\d+|_far|_\d+)$")
 TYPES = {5120: np.int8, 5121: np.uint8, 5122: np.int16, 5123: np.uint16, 5125: np.uint32, 5126: np.float32}
 WIDTHS = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4, "MAT4": 16}
 SHEETS = ("color", "normal")
+PICTURE_SUFFIXES = {"image/png": ".png", "image/jpeg": ".jpg"}
 OTHER_SHEETS = ("occlusionTexture", "emissiveTexture")
 
 
@@ -106,6 +109,14 @@ class Model:
         picture.save(out, format="PNG")
         self.pictures[source] = out.getvalue()
         self.doc["images"][source].update({"name": name, "mimeType": "image/png"})
+
+    def picture_files(self):
+        images = self.doc.get("images", [])
+        names = [image.get("name", "") + PICTURE_SUFFIXES.get(image.get("mimeType"), "") for image in images]
+        if len(set(names)) != len(names) or any(name in ("", *PICTURE_SUFFIXES.values()) or not name.endswith(tuple(PICTURE_SUFFIXES.values()))
+                                                for name in names):
+            raise Refused("its pictures need a name each and must be PNG or JPEG: %s" % names)
+        return {name: self.image_bytes(index) for index, name in enumerate(names)}
 
     def drop_pictures(self):
         for material in self.doc["materials"]:
@@ -350,6 +361,12 @@ def pack(files):
     return [model.packed() for model in models]
 
 
+def replace_file(path, data):
+    with open(path + ".new", "wb") as file:
+        file.write(data)
+    os.replace(path + ".new", path)
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("files", nargs="+", metavar="GLB", help="the full model, then its levels from near to far")
@@ -363,15 +380,17 @@ def main(argv=None):
             sources.append(file.read())
     try:
         made = pack(sources)
+        pictures = Model(made[0]).picture_files()
     except Refused as why:
         print("plant_levels: %s: %s" % (given.to, why), file=sys.stderr)
         return 1
     for number, data in enumerate(made):
         path = given.to + ("_LOD%d.glb" % number if number else ".glb")
-        with open(path + ".new", "wb") as file:
-            file.write(data)
-        os.replace(path + ".new", path)
+        replace_file(path, data)
         print("%s %d bytes (from %d)" % (path, len(data), len(sources[number])))
+    for name, data in pictures.items():
+        replace_file("%s_%s" % (given.to, name), data)
+        print("%s_%s %d bytes" % (given.to, name, len(data)))
     return 0
 
 

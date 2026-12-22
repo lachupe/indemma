@@ -1,14 +1,16 @@
 """tools/plant_levels.py: every level of a plant draws its own picture through the full model's material, and the installed levels hold
-no picture of their own. A level's solid parts look the same with back faces left out, as the game draws them.
+no picture of their own. The full model's pictures beside it are the ones in it. A level's solid parts look the same with back faces left out, as the game draws them.
 
     python3 -m unittest tests.test_plant_levels
 """
+import contextlib
 import importlib.util
 import io
 import json
 import os
 import pathlib
 import struct
+import tempfile
 import unittest
 
 import numpy as np
@@ -127,6 +129,22 @@ class PlantLevels(unittest.TestCase):
             self.assertFalse({"images", "textures", "samplers"} & set(level.doc))
             self.assertNotIn("Texture", json.dumps(level.doc["materials"]))
             self.assertEqual(len(level.doc["bufferViews"]), 2)
+
+    def test_the_pictures_beside_the_model_are_the_ones_in_it(self):
+        with tempfile.TemporaryDirectory() as folder:
+            place = pathlib.Path(folder)
+            (place / "full.glb").write_bytes(glb("heath", leaves(64), flat(32)))
+            (place / "far.glb").write_bytes(glb("heath_far", card(64), flat(32)))
+            (place / "Heath_heath_levels_color.png").write_bytes(png(leaves(64)))
+            (place / "Heath_heath_levels_color.png.import").write_text("kept")
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(plant_levels.main([str(place / "full.glb"), str(place / "far.glb"), "--to=%s" % (place / "Heath")]), 0)
+            full = plant_levels.Model((place / "Heath.glb").read_bytes())
+            images = full.doc["images"]
+            self.assertEqual({p.name for p in place.glob("Heath_*.png")}, {"Heath_%s.png" % image["name"] for image in images})
+            for number, image in enumerate(images):
+                self.assertEqual((place / ("Heath_%s.png" % image["name"])).read_bytes(), full.image_bytes(number))
+            self.assertEqual((place / "Heath_heath_levels_color.png.import").read_text(), "kept")
 
     def test_the_sides_of_a_card_move_apart_each_to_its_own_side(self):
         _full, far = self.packed(glb("heath", leaves(64), flat(32)), glb("heath_far", card(64), flat(32), both_sides=True, double_sided=False))
