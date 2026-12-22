@@ -13,10 +13,10 @@ fast_check: "the counter's smoke and shader_warmup_smoke (the fixer names the ne
 deep_check: "the warm-cache Bree tour on the test machine (the release check rule, item 5), then the laptop batch"
 implementers: ["6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "Shaders track"]
 stage: "handed-over"
-branch: "land/warm-counter-1222@67c1d632dd"
+branch: "land/warm-counter-1222@4fc79a2a1e"
 worktree: "mume3d-warm-counter-18"
-stage_note: "First half (the counter) handed over by the session Shader: gate passed 21:49. The guard (1b-ii) is still open: do not close on landing."
-assignment: {"session": "6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "name": "Shaders track", "machine": "archalpha", "worktree": "mume3d-warm-counter-18", "branch": "land/warm-counter-1222@67c1d632dd", "started": "2026-12-22T20:51:16Z"}
+stage_note: "One package with PERF.126, 190, FIX.1418 and the counter of PERF.18, merged with 5152721b2c, gate passed 00:25. PERF.18 stays open for its second half."
+assignment: {"session": "6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "name": "Shaders track", "machine": "archalpha", "worktree": "mume3d-warm-counter-18", "branch": "land/warm-counter-1222@4fc79a2a1e", "started": "2026-12-22T23:25:44Z"}
 ---
 
 # PERF.18 — shader compiles in play: close the warm-up's gaps
