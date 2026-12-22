@@ -201,7 +201,6 @@ Indemma. **Settings** has these pages:
 
 | Page | What is there |
 |---|---|
-| Developer | One switch, Developer options, off as shipped; the page's other rows show once it is ticked |
 | Interface & HUD | Palette, panels, quick actions, group frames, room description, key hints |
 | Graphics | Preset, renderer and drawing options |
 | Camera & View | First person, walking camera, labels, see-through walls, exit lines |
@@ -212,6 +211,7 @@ Indemma. **Settings** has these pages:
 | Connection & Proxy | The connection to MUME or MMapper |
 | Profiles & Data | Session logs, map requests, the data collection program, run reports, Player scripts (off as shipped) |
 | Log & Transcript | What the Log and the transcript show |
+| Developer | One switch, Developer options, off as shipped; the page's other rows show once it is ticked |
 
 Offline, the World menu and the buttons under the minimap set the time, weather and ground.
 

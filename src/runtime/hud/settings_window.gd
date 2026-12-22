@@ -16,7 +16,7 @@ const INPUT: String = "Mouse & Controls"
 const CLIENT: String = "Client Settings"
 const CONNECTION: String = "Connection & Proxy"
 const DATA: String = "Profiles & Data"
-const TABS: PackedStringArray = [DEVELOPER, INTERFACE, GRAPHICS, CAMERA, SOUND, GAMEPLAY, INPUT, CLIENT, CONNECTION, DATA]
+const TABS: PackedStringArray = [INTERFACE, GRAPHICS, CAMERA, SOUND, GAMEPLAY, INPUT, CLIENT, CONNECTION, DATA, DEVELOPER]
 const RAIL_GROUPS: Dictionary[String, String] = {
 	INTERFACE: "Look",
 	SOUND: "Feel",
@@ -129,6 +129,13 @@ func _init() -> void:
 				rail_gap.custom_minimum_size.y = 4.0
 				rail.add_child(rail_gap)
 			HudStyle.group_heading(rail, RAIL_GROUPS[tab]).name = "Group" + RAIL_GROUPS[tab].replace(" ", "").replace("&", "")
+		elif tab == DEVELOPER:
+			var apart := MarginContainer.new()
+			apart.name = "DeveloperApart"
+			apart.add_theme_constant_override("margin_top", 6)
+			apart.add_theme_constant_override("margin_bottom", 4)
+			apart.add_child(HudStyle.rule())
+			rail.add_child(apart)
 		var button := HudStyle.window_button(null, tab, &"", func() -> void: show_category(tab))
 		button.name = tab
 		button.toggle_mode = true

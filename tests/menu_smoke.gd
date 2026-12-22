@@ -13,7 +13,6 @@ static var player_tree: PackedStringArray = [
 	"Settings › Graphics",
 	"Settings › Client Settings",
 	"Settings › Log & Transcript",
-	"Settings › Developer › Developer options",
 	"Settings › Interface & HUD › Palette › Westmarch",
 	"Settings › Interface & HUD › Palette › Imladris",
 	"Settings › Interface & HUD › Palette › Gondor",
@@ -123,6 +122,7 @@ static var player_tree: PackedStringArray = [
 	"Settings › Profiles & Data › Send report about this run…",
 	"Settings › Profiles & Data › How map requests work…",
 	"Settings › Profiles & Data › Player scripts",
+	"Settings › Developer › Developer options",
 	"Settings › Log & Transcript › Room descriptions in the transcript",
 	"Settings › Log & Transcript › Boards and viewed texts in the transcript",
 	"Settings › Log & Transcript › Stat in the transcript",
@@ -840,7 +840,9 @@ func headings_shown(settings: SettingsWindow) -> PackedStringArray:
 
 func developer_page_checks(registry: MenuRegistry) -> void:
 	var settings: SettingsWindow = app.main_menu.settings
-	check(SettingsWindow.TABS[0] == SettingsWindow.DEVELOPER, "Developer is the first page")
+	check(SettingsWindow.TABS[-1] == SettingsWindow.DEVELOPER and settings.rail.get_child(-1) == settings.rail_buttons[SettingsWindow.DEVELOPER],
+		"Developer is the last entry in the list on the left")
+	check(settings.rail.get_child(-2).name == "DeveloperApart", "a line keeps it apart from the group above")
 	settings.open(SettingsWindow.DEVELOPER)
 	settings.close()
 	settings.open()
