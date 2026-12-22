@@ -15,7 +15,7 @@ const ELSEWHERE: Dictionary[String, Array] = {
 	"event": ["client_events_smoke", "#event"], "unevent": ["client_events_smoke", "#unevent"],
 	"menu": ["thing_card_smoke", "show_room_context"],
 }
-const TEXTS: Array[String] = ["a;drop all", "{drop all}", "}", "{", "\"drop\" 'all'", "$target $1 $x", "$$", "\;drop all",
+const TEXTS: Array[String] = ["a;drop all", "{drop all}", "}", "{", "\"drop\" 'all'", "$target $1 $x", "$$", "\\;drop all",
 	"#gd OS.get_name()", "one\ndrop all"]
 
 var ROOT: String = "user://client_effects_smoke-%d" % OS.get_process_id()

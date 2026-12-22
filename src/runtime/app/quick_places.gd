@@ -40,7 +40,8 @@ func release() -> void:
 	objects = Callable()
 
 func is_playing() -> bool:
-	return playing.is_valid() and bool(playing.call())
+	var now: bool = playing.is_valid() and playing.call()
+	return now
 
 func read() -> void:
 	_laid.clear()
@@ -59,7 +60,8 @@ func lines_at(place: String, words: PackedStringArray) -> Array[QuickLine]:
 	var ranked: Dictionary[int, QuickLine] = {}
 	for word: String in words:
 		for held: Array in _laid.get("%s %s" % [place, word], []):
-			ranked[int(held[0])] = held[1]
+			var rank: int = held[0]
+			ranked[rank] = held[1]
 	var order: Array[int] = []
 	for rank: int in ranked:
 		order.append(rank)
@@ -99,7 +101,8 @@ func item_here(word: String) -> bool:
 func sync() -> void:
 	var found: Array[QuickButtons.Entry] = []
 	if is_playing():
-		add_entries(found, QuickLine.ROOM, names_of.call(QuickLine.HERE))
+		var here: PackedStringArray = names_of.call(QuickLine.HERE)
+		add_entries(found, QuickLine.ROOM, here)
 		for where: String in _laid:
 			var place: String = where.get_slice(" ", 0)
 			var word: String = where.get_slice(" ", 1)

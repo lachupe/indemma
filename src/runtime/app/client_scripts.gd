@@ -375,7 +375,8 @@ func stop_all(why: String = "") -> void:
 func may_send(script: ClientScript) -> bool:
 	if run_of(script) == null:
 		return false
-	if engine.cap.take(float(engine.clock.call())):
+	var at: float = engine.clock.call()
+	if engine.cap.take(at):
 		return true
 	say("Your rules and scripts sent %d lines or commands within a second: script %s stopped." % [SENDS_A_SECOND, script.script_name], true)
 	stop_script(script)

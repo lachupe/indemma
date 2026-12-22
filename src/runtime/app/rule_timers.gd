@@ -34,7 +34,10 @@ func _process(_delta: float) -> void:
 
 static func second_now() -> int:
 	var time: Dictionary = Time.get_time_dict_from_system()
-	return int(time["hour"]) * 3600 + int(time["minute"]) * 60 + int(time["second"])
+	var hour: int = time["hour"]
+	var minute: int = time["minute"]
+	var second: int = time["second"]
+	return hour * 3600 + minute * 60 + second
 
 func release() -> void:
 	timers.clear()
