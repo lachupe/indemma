@@ -100,6 +100,19 @@ Such a leaf may list `finishes`, a colour for each metal it can be made of. The 
 the House of the Mirdain has a bronze and a silver pair of one model. A metal it does not list changes nothing, and no other leaf lists any. A secret door wears its finish like any other door; one without a finish keeps the grey of a secret leaf.
 Until it is found, the covered side shows the wall. Where the leaf itself is the cover, it is drawn without its finish.
 
+## Rivendell's great house
+
+`tools/blender/rivendell_parts.py` models the wall parts of the Last Homely House (FEAT.407, ADR 0174): white stone outside, pale oak inside. No kit names them yet, so no room wears them.
+`flat_relief.py` beside it lays shallow carving into a flat face as one closed surface, without a picture. Stone, oak and pane are the surfaces `body`, `trim` and `accent`.
+
+| Part | Size | Stands |
+|---|---|---|
+| `bay-plain`, `bay-window` | 4.0 x 4.15 x 0.6 | as the wall kits' bays: carved face at -Z, back on Z = 0. The window is 1.8 x 2.0 clear, sill at 1.10, open through the wall |
+| `panel`, `panel-window` | 4.0 x 4.15 x 0.15 | the lining of the room's face, seen from -Z; the second leaves the window free |
+| `pier` | 0.6 x 0.6 x 4.15 | on its own axis, on every joint of the 4 m grid |
+| `arch` | 3.4 x 2.35 x 0.6, from 1.80 to 4.15 high | on its own axis, between two piers. Clear 2.8 at the springing and 3.55 between the shafts below, crown at 3.60 |
+| `balustrade-run`, `balustrade-post` | 2.0 x 1.0 x 0.3; 0.4 x 0.4 x 1.15 | two runs a bay, a post over each joint of the 4 m grid; it covers the last 0.2 of the runs beside it |
+
 ## Dwarven stairs
 
 `assets/house_parts/dwarven/stair-*.glb` (`tools/blender/dwarven_stairs.py`, the stone of the kit's walls): step 2.0 wide, 0.20 x 0.30, its pivot in the middle of the tread's
