@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Note 2026-12-22
+
+2026-12-22: cause and evidence in <storage>/topics/vegetation-1221/lime-bushes.md. FieldFoliage puts bright greens in vertex colours on a white material (field_foliage.gd:21-24, 103-109); palette.gdshaderinc:414-419 multiplies vertex colour in after the desaturation. On every preset. Direction: one leaf colour on the material, vertex colours only light and dark. Far leaves (24 flat leaves from about 6 m on the laptop) are a second step after FIX.1395 lands. Picture: <storage>/topics/aa706/laptop-mobile/bree-day-10-off.png, room 117063.
