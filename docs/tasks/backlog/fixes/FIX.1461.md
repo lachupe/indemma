@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "the tests name every table of every row"}
+topic_plan: "self"
+fast_check: "tests/test_landing_kind.py"
+deep_check: "the gate of the next landing"
 ---
 
 # FIX.1461 — The landing tool calls a table that wakes bake steps runtime code, and may answer from a list that other code made
