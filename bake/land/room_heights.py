@@ -462,7 +462,7 @@ def occupied_cells(rooms, absent):
 
 
 def room_heights(rooms, settings, prior_of, body, absent=frozenset(), layer=None, readings=None, land=None, seen=None, way_in=None,
-                 clock=None, statement_edges=(), occupied=None, faces_across=()):
+                 statement_edges=(), occupied=None, faces_across=()):
     """The height of every room of `body` on level 0: the heightmap's shape, lifted where MUME
     has hills and mountains, stepped where its words and exits say the ground rises, and limited to
     steps a player walks without trouble. A room of level 0 off the body takes no height here: it stands on the prior
@@ -481,8 +481,7 @@ def room_heights(rooms, settings, prior_of, body, absent=frozenset(), layer=None
     `occupied`: occupied_cells() of the map where `rooms` are not all of its rooms, None where they are. `faces_across`: the hand's face lines between
     two of the rooms (bake/side_plan/side_hand.py faces_across()), handed on in the solve.
     `way_in` (bake/inputs/spaces.py way_in_of()): a room every exit of which leads into a space is heard through the spaces' front rooms (cut_off_ways()).
-    The returned solve holds "first_solve" (on the grid). `clock` (bake/shared/common.py Clock, or None): each part lapped on it (print only)."""
-    lap = clock.lap if clock is not None else (lambda name: None)
+    The returned solve holds "first_solve" (on the grid)."""
     ids = [i for i, r in rooms.items() if r["z"] == 0 and i in body and i not in absent]
     members = set(ids)
     prior = {i: prior_of(*drawn_cell(rooms[i])) for i in ids}
@@ -538,12 +537,10 @@ def room_heights(rooms, settings, prior_of, body, absent=frozenset(), layer=None
             named[room_id] = hand[room_id]
     weight_of_prior = settings["prior_weight"]
     height = dict(prior)
-    lap("wires")
     anchors = {i: (weight_of_prior, prior[i]) for i in ids}
     solver.gauss_seidel(ids, height, heard, anchors, sweeps=FIRST_SOLVE_SWEEPS)
     solver.on_grid(height)
     first_solve = dict(height)
-    lap("first_solve")
     limits = []
     limit_of = {}
     for (a, b), e in edges.items():
@@ -568,7 +565,6 @@ def room_heights(rooms, settings, prior_of, body, absent=frozenset(), layer=None
         held = set(channel)
         reading_report, reading_orders = reading_pass(rooms, ids, members, edges, wire_d, limit_of, held, named, channel,
                                                       height, weight_of_prior, prior, readings, set(silent))
-    lap("readings")
     profile, fall_left = river_fall(flows, [limit_of[(up, down) if up < down else (down, up)] for up, down in flows], height)
     moved_by = {i: profile[i] - height[i] for i in sorted(channel, key=int)}
     profile_moved = sorted((abs(v) for v in moved_by.values()), reverse=True)
@@ -585,12 +581,10 @@ def room_heights(rooms, settings, prior_of, body, absent=frozenset(), layer=None
                            "solve": [round(min(height[i] for i in stretch), 2), round(max(height[i] for i in stretch), 2)],
                            "now": [round(min(profile[i] for i in stretch), 2), round(max(profile[i] for i in stretch), 2)]})
     reach_rows.sort(key=lambda row: (-max(row["raised_by"], row["let_down_by"]), row["x"], row["y"]))
-    lap("river_profile")
     spread = river_spread(ids, rooms, neighbours, moved_by, settings.get("river_follow_leak", 0.03), silent)
     land_moved = sorted((abs(spread[i]) for i in ids if i not in channel), reverse=True)
     for i in ids:
         height[i] = profile[i] if i in channel else height[i] + spread[i]
-    lap("river_spread")
     if reading_report is not None:
         reading_report["orders"]["after_the_rivers"] = order_states(reading_orders, height, members)
     # The solve before the names' lifts, the clamps and the water: what an area's own solve starts from and holds the rooms round it at.
@@ -625,7 +619,6 @@ def room_heights(rooms, settings, prior_of, body, absent=frozenset(), layer=None
         solver.clamp_steps(height, [(a, b, limit) + held(a, b) for a, b, limit in limits], passes=CLAMP_PASSES)
     if reading_report is not None:
         reading_report["orders"]["after_the_lifts_and_the_clamps"] = order_states(reading_orders, height, members)
-    lap("faces_and_clamps")
     # Water lies below the dry ground round it: a river or a lake never stands over its banks. Each
     # water room is let down to stand `water_below` under the lowest dry ground beside it on the grid:
     # a dry room's height, or the land's where no room of the map stands at all.
@@ -644,7 +637,6 @@ def room_heights(rooms, settings, prior_of, body, absent=frozenset(), layer=None
     lowered.sort()
     if reading_report is not None:
         reading_report["orders"]["after_the_water"] = order_states(reading_orders, height, members)
-    lap("water")
     def place(i):
         return {"room": i, "name": rooms[i]["name"], "at": [rooms[i]["x"], rooms[i]["y"]]}
 
@@ -675,7 +667,6 @@ def room_heights(rooms, settings, prior_of, body, absent=frozenset(), layer=None
             {"room": str(entry.get("room")), "skipped": "not a room of the main body on level 0"}
             for entry in settings["lifts"] for i in [str(entry.get("room"))]]
     # The knowledge layer's surface areas, each solved again from its facts with the rooms round it held.
-    lap("river_report")
     first = None
     area_reports = {}
     if solved is not None:
@@ -686,7 +677,6 @@ def room_heights(rooms, settings, prior_of, body, absent=frozenset(), layer=None
         for area in layer["surface"]:
             extra = area_reading_facts(area, readings, rooms)
             area_reports[area["name"]] = solve_area(dict(area, facts=area["facts"] + extra) if extra else area, graph)
-    lap("areas")
     if silent:
         # The silent rooms last, from the rooms round them as every step above left them.
         window = listen(silent, height, neighbours, prior, weight_of_prior, lambda i: 0.0 if i in channel else named.get(i, 0.0), limit_of)
@@ -697,9 +687,7 @@ def room_heights(rooms, settings, prior_of, body, absent=frozenset(), layer=None
                 row["placed"] = [{"room": i, "name": rooms[i]["name"], "height": round(height[i], 2),
                                   "hears": len(neighbours[i]), "limits": [round(v, 2) if abs(v) < float("inf") else None for v in window[i]]}
                                  for i in row["rooms"] if i in silent]
-    lap("silent")
     canyons = landform_field.room_canyons(height, land, ids, {i: rooms[i]["terrain"] in WATERY for i in ids}, neighbours, limits, held, channel | set(raised_pair), lambda c: solver.clamp_steps(height, c, passes=CLAMP_PASSES), first)    # FEAT.227: last, after every re-solve (the Redhorn area stood 15252 back up)
-    lap("canyons")
     before_the_cut = {i: height[i] for i in channel}
     ring = water_rules.cut_channel(flows, height)
     cut = sorted(before_the_cut[i] - height[i] for i in channel if before_the_cut[i] - height[i] > 1e-9)
@@ -710,7 +698,6 @@ def room_heights(rooms, settings, prior_of, body, absent=frozenset(), layer=None
                           "p90": round(cut[9 * len(cut) // 10], 2) if cut else 0, "max": round(cut[-1], 2) if cut else 0},
         "in_a_ring_of_flow_exits": [place(i) for i in ring],
         "rising_in_the_solve": sum(1 for up, down in flows if height[down] > height[up] + 1e-9)})
-    lap("river_cut")
     short = landform_field.faces_short(height, land, members=ids)
     steps = sorted(abs(height[b] - height[a]) for a, b, _ in limits)
     report = {"rooms": len(ids), "detached_rooms": sum(1 for i, r in rooms.items() if r["z"] == 0 and i not in absent) - len(ids),
@@ -765,7 +752,6 @@ def room_heights(rooms, settings, prior_of, body, absent=frozenset(), layer=None
                                         "owner": graph.owner if first is not None else {}, "silent": silent, "faces": landform_field.face_pairs(land, set(ids)), "canyon_faces": landform_field.canyon_pairs(land, set(ids)),
                                         "drops_across": drops_across(layer["surface"] if layer else (), rooms, set(ids)),
                                         "faces_across": list(faces_across)})
-    lap("report")
     return result
 
 
