@@ -42,8 +42,8 @@ import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(1, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
-import packs as pack_rules  # noqa: E402
 sys.path.insert(2, os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "tools"))
+import packs as pack_rules  # noqa: E402
 import shader_materials  # noqa: E402
 
 MAGIC = 0x43504447  # "GDPC"

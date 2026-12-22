@@ -23,9 +23,10 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from bake.shared import paths as store_paths  # noqa: E402
 sys.path.insert(1, os.path.dirname(os.path.abspath(__file__)))
 import shader_materials  # noqa: E402
+
+from bake.shared import paths as store_paths  # noqa: E402
 
 ROOT = store_paths.ROOT
 DATA = os.path.join(ROOT, 'tests', 'shader_inputs_ratchet.json')
