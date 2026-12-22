@@ -5,11 +5,17 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Shaders track"
 verification: {"measurement": "two captures of one list on one commit: every view max 0 or a scattered 1 step (tools/capture_diff.py --threshold=0)", "scenario": "a capture of two views with a 240-frame wait between them logs the same hour at both shots"}
 topic_plan: "docs/plan/shader-track.md"
 fast_check: "a capture of two views with a 240-frame wait between them logs the same hour at both shots"
 deep_check: "two captures of one list on one commit (A, A'): every view max 0 or a scattered 1 step"
+implementers: ["6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "Shaders track"]
+stage: "in-progress"
+branch: "fix/1474-capture-hour-1222"
+worktree: "mume3d-capture-hour-1474"
+stage_note: "worker on the capture console's hour pin"
+assignment: {"session": "6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "name": "Shaders track", "machine": "archalpha", "worktree": "mume3d-capture-hour-1474", "branch": "fix/1474-capture-hour-1222", "started": "2026-12-22T07:26:17Z"}
 ---
 
 # FIX.1474 — Captures pin the world hour at every shot: the clock ran on after #hour, so each run lit each view at another hour
