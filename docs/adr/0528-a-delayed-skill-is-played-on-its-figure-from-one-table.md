@@ -23,7 +23,8 @@ each other.
    (extremely rare; the user, 2026-12-22, wording from memory: "X fails to backstab you.", in no log): the thrust lands, with no wound and no blood. Noticed: the victim whirls round. Victim gone or a break: back
    to the place. No circling in first person or in the saddle.
 4. Sneaking on, the player's figure walks crouched and a step takes up to 0.6 s in place of 0.33 s; hidden, it stays crouched. No fidget breaks a held pose.
-5. Corrupt and create focus play in stages, each starting at MUME's own line, never on a clock of the client's.
+5. Corrupt and create focus play in stages, each starting at MUME's own line, never on a clock of the client's. Another's
+   corrupt shows from the lightning on: the gesture that opens it opens a focus too (log of 2006-04-19). A stage that names nobody is drawn on nobody.
 6. The player's own action that turns the spinner for 2 s with no prompt and no line known is `busy`: the figure looks about. In the logs
    about 1 % of the moves (466 of 43,767) turn it that long, the commonest of them long actions themselves (seeking the path to Rivendell). A `shoot` or `load` command under way is not `busy`:
    MUME prints nothing when one starts, but the command says what the spinner is for.
