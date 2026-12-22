@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "Both ends of one way are the same kind"}
+topic_plan: "self"
+fast_check: "tests/test_way_kinds.py, the made-up way with two door names"
+deep_check: "The list of changed pairs, pictures after the bake"
 ---
 
 # FIX.1441 — The two ends of one way up or down can be different things, because each end reads its own door name first (93650 up a trapdoor, 93651 down a hole)
