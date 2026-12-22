@@ -18,7 +18,7 @@ RULE = re.compile(r"^\*\*(\d+)\.(\d+) ")
 NAMED = re.compile(r"`(test_\w+)((?:\.\w+)*)`")
 
 WORKS_ON_FINISHED_FILES = ("bake.bake_inputs", "bake.tools.verify")
-FILES_FROM_OTHER_STEPS = {"7p": 3, "7c": 2, "7s": 14, "8s": 23, "8": 60, "8o": 4, "8i": 4, "8g": 25, "8f": 26, "8t": 28}
+FILES_FROM_OTHER_STEPS = {"7p": 3, "7c": 2, "7s": 14, "8s": 22, "8": 56, "8o": 4, "8i": 4, "8g": 25, "8f": 26, "8t": 28}
 
 HAND_KEPT = {
     ("bake/inputs/layout_members.py", "tokens.index_version"),
