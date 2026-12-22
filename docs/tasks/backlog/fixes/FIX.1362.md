@@ -10,12 +10,13 @@ verification: {"visual": "9581 north shows no diamond outline; 117078 shows a tr
 topic_plan: "self"
 fast_check: "rule test: warning and trade sign on installed models"
 deep_check: "landing gate and pictures"
-implementers: ["Mapedits", "f2e52c7c-4b4f-5760-984a-1531eee40cce"]
 stage: "handed-over"
 branch: "fix/client-bundle-mapedits-1222@d893412e0ceddbd725e1c543cb19a6c49703aa41"
 worktree: "mume3d-fixmeclient"
 stage_note: "review of the merge 2026-12-22: three faults, fixed in d893412e0c; no bake"
 assignment: {"session": "f2e52c7c-4b4f-5760-984a-1531eee40cce", "name": "Mapedits", "machine": "archalpha", "worktree": "mume3d-fixmeclient", "branch": "fix/client-bundle-mapedits-1222@d893412e0ceddbd725e1c543cb19a6c49703aa41", "started": "2026-12-22T09:45:54Z"}
+implementers: ["Mapedits", "f2e52c7c-4b4f-5760-984a-1531eee40cce"]
+review: {"reviewer": "client-bundle-review-4", "model": "opus", "day": "2026-12-22", "sha": "d893412e0ced", "verdict": "land", "check": ["sign_kit_smoke", "prop_prefabs_smoke"], "remaining": "Pictures of 9581 and 117078; whether the symbols read at play distance", "source": "arch: storage/mapedit-batch/1221/wave3/client/REVIEW-4.md", "topic": {}, "recorded_by": "c6c9811a-82aa-45a9-bad3-5069b77dd55f"}
 ---
 
 # FIX.1362 — Every sign in the game is a modern diamond board: use the installed medieval sign models
@@ -74,3 +75,15 @@ Implemented: nothing (filed while covering all open map edits)
 Validation: none
 Next action: refine and route, then a fixer
 Blockers / unverified: see the proof levels under Cause
+
+## Independent review 2026-12-22 · d893412e0ced · client-bundle-review-4
+
+- reviewer: client-bundle-review-4
+- model: opus
+- day: 2026-12-22
+- sha: d893412e0ced
+- verdict: land
+- check: sign_kit_smoke, prop_prefabs_smoke
+- remaining: Pictures of 9581 and 117078; whether the symbols read at play distance
+- source: arch: storage/mapedit-batch/1221/wave3/client/REVIEW-4.md
+- recorded_by: c6c9811a-82aa-45a9-bad3-5069b77dd55f
