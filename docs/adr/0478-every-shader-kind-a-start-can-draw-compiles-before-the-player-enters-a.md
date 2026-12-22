@@ -29,7 +29,16 @@ Note: Accepted (merges six accepted decisions; no new rule).
 5. Apply has one path: a row whose new feature is not compiled yet is held at its old word (`GraphicsSettings.hold`, read by
    `.live`), FeatureWarm compiles the new kinds in its blind view, the row says "Compiling shaders", then the hold drops.
 6. Land detail stays on `LandBake.warm_step`, in its own render target; on a change the land is drawn unbaked until the new bake
-   fills.
+   fills. The land's variants (the warm-up's heavy kinds) are compiled before anything is baked (FIX.1415, 2026-12-22, decided by
+   the Shaders track lead while the user slept). Ahead: where this start's warm-up showed both variants
+   (`ShaderWarmup.compiled_ahead`: shown after a wait that did not time out, or by the plain pass, whose draw compiles them), the
+   land bakes at once, and it reads this again every frame it waits. Otherwise LandBake shows hidden pieces of both variants, lets
+   2 frames draw and waits two rounds of `CompileWait.begin_rounds()` on every start, warm or cold: a round is one high-priority
+   marker task run, then every worker thread broken off once since (`WorkerClock.through()`, item 10); where the threads' clocks
+   cannot be read, the marker plus 300 ms. Two, because a pipeline's task waits inside its worker for its shader's source compile,
+   and the stamp cannot see an edited shader. What the second round costs on a warm start is not measured yet (expected: tens of
+   ms). The wait is capped at 300 s from the land's setup, a queued marker included (`way=capped`; the bake may then compile at
+   draw); this replaces FIX.573's "no cap". Never the pool's quiet.
 
 **The stamp** (from 0242)
 7. An uncapped pass writes `user://warm_up_stamp.json` for its device: the Godot build, the game's version and shipped kinds, the
@@ -82,5 +91,6 @@ The kinds are drawn, so each one left out compiles under the player's feet: on M
 - 0420: carried in 2-6. 0429: carried in 12.
 
 ## Sources
-ADRs 0242, 0243, 0410, 0419, 0420, 0429; `src/runtime/render/shader_warmup.gd`, `feature_groups.gd`, `start_ladder.gd`;
+ADRs 0242, 0243, 0410, 0419, 0420, 0429; FIX.1415; `src/runtime/render/shader_warmup.gd`, `feature_groups.gd`, `start_ladder.gd`,
+`compile_wait.gd`, `src/runtime/world/land_bake.gd`;
 docs/current/world-streaming.md; docs/renderer-choice.md.
