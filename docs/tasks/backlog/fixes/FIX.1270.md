@@ -13,6 +13,7 @@ deep_check: "quick_gate.sh"
 landed: "f1bef829a7f0 2026-12-19"
 implementers: ["agy-ca702afd"]
 review: {"reviewer": "fresh reviewer 0316dbaf (Antigravity subagent)", "day": "2026-12-19", "sha": "f1bef829a7", "verdict": "land", "check": ["climb_way_animation_smoke"], "source": "reviewer's own transcript, Antigravity session 0316dbaf (verdict PASS); it judged the diff of f1bef829a7, compared line by line on 2026-12-22", "landed": "f1bef829a7f0 2026-12-19", "topic": {}, "recorded_by": "de1f7735-7aa1-43a8-b8e6-bbcdf0609d17"}
+requests: ["ac3f7dd036dced66463ed08839c2b2c2"]
 ---
 
 # FIX.1270 — Severe animation stutter when moving down from Passage through the Trees (614)
@@ -68,3 +69,7 @@ Blockers / unverified: <explicit, or none>
 ## Note 2026-12-22
 
 Reopened 2026-12-22: request camera in request ac3f7dd036dced66463ed08839c2b2c2 (<keep>/finds/remote/records), room 614, camera pose 171.19:47.88:388.3:6.6:33.9, field of view 40. Picture missing: no passed picture of the whole room from this camera on or after the landing f1bef829a7f0 2026-12-19. The review of 2026-12-22 and its named check stand.
+
+## Request link 2026-12-22
+
+the request's words, room and day are this ticket's own; the intake held it for this ticket (requests ac3f7dd036dced66463ed08839c2b2c2)
