@@ -282,6 +282,21 @@ class LandBase(unittest.TestCase):
         return subprocess.run(["bash", "tools/land.sh", "--session=test", *args], cwd=wt, capture_output=True, text=True,
                               env={**self.env, **env})
 
+    def look_ahead(self, checkout, free, then):
+        """A stub look-ahead in `checkout`, `free` GB on the disk until it is stopped and `then` after: (the landing's environment, how often it was stopped)."""
+        stubs = Path(self.tmp.name, "stubs")
+        stubs.mkdir(exist_ok=True)
+        disk, stopped = stubs / "free", stubs / "stopped"
+        disk.write_text(str(free))
+        stopped.write_text("")
+        (stubs / "df").write_text('#!/usr/bin/env bash\necho head\necho "disk 0 0 $(( $(cat "$STUB_DISK/free") * 1048576 )) 0% /stub"\n')
+        (stubs / "df").chmod(0o755)
+        (checkout / "bake/look_ahead.py").write_text(
+            "import os, pathlib, sys\nassert sys.argv[1:] == ['stop']\nstubs = pathlib.Path(os.environ['STUB_DISK'])\n"
+            "(stubs / 'free').write_text('%d')\nopen(stubs / 'stopped', 'a').write('x')\n" % then)
+        env = {"PATH": "%s:%s" % (stubs, self.env.get("PATH", os.environ["PATH"])), "STUB_DISK": str(stubs), "DISK_FLOOR_GB": "40", "DISK_FREE_GB": ""}
+        return env, lambda: len(stopped.read_text())
+
     def commit(self, wt, message, **files):
         for name, text in files.items():
             path = wt / name.replace("__", "/").replace("_dot_", ".")
@@ -822,20 +837,28 @@ class LandFromSha(LandBase):
     def test_a_look_aheads_copy_never_keeps_a_landing_under_the_disk_floor(self):
         """Its copy may leave less than the floor free: whatever the options, it is stopped and the floor asked again (BAKE.173)."""
         sha = self.branch_sha()
-        stubs, copy_kept = Path(self.tmp.name, "stubs"), Path(self.tmp.name, "look-ahead-copy")
-        stubs.mkdir()
-        (stubs / "df").write_text('#!/usr/bin/env bash\nfree=500; [[ ! -e "$STUB_COPY" ]] || free=5\necho head\n'
-                                  'echo "disk 0 0 $(( free * 1048576 )) 0% /stub"\n')
-        (stubs / "df").chmod(0o755)
-        (self.main / "bake/look_ahead.py").write_text("import os, sys\nassert sys.argv[1:] == ['stop']\nos.remove(os.environ['STUB_COPY'])\n")
-        env = {"PATH": "%s:%s" % (stubs, self.env.get("PATH", os.environ["PATH"])), "STUB_COPY": str(copy_kept), "DISK_FLOOR_GB": "40"}
-        for number, options in enumerate((["--no-tests"], ["--gate", "--dry-run"], ["--gate"])):
+        for number, (options, ends) in enumerate(((["--no-tests"], 5), (["--gate", "--dry-run"], 0), (["--gate"], 0))):
             with self.subTest(options):
-                copy_kept.write_text("")
+                env, stops = self.look_ahead(self.main, free=5, then=500)
                 done = self.land(self.main, f"--sha={sha}", f"--name=y{number}", *options, **env)
-                self.assertNotEqual(done.returncode, 6, done.stdout + done.stderr)
+                self.assertEqual(done.returncode, ends, done.stdout + done.stderr)
                 self.assertNotIn("DISK FLOOR", done.stderr)
-                self.assertFalse(copy_kept.exists())
+                self.assertEqual(stops(), 1)
+
+    def test_the_floor_still_refuses_where_the_look_aheads_copy_was_not_what_filled_the_disk(self):
+        env, stops = self.look_ahead(self.main, free=5, then=30)
+        done = self.land(self.main, f"--sha={self.branch_sha()}", "--name=y", "--no-tests", **env)
+        self.assertEqual(done.returncode, 6, done.stdout + done.stderr)
+        self.assertEqual(done.stderr.count("DISK FLOOR: 30 GB free"), 1, done.stderr)
+        self.assertNotIn("5 GB free", done.stderr)
+        self.assertEqual(stops(), 1)
+        self.assertFalse(self.made("y").exists())
+
+    def test_a_floor_that_holds_leaves_the_look_ahead_alone(self):
+        env, stops = self.look_ahead(self.main, free=500, then=500)
+        done = self.land(self.main, f"--sha={self.branch_sha()}", "--name=y", "--no-tests", **env)
+        self.assertEqual(done.returncode, 5, done.stdout + done.stderr)
+        self.assertEqual(stops(), 0)
 
     def test_no_worktree_while_it_waits_in_the_queue(self):
         sha = self.branch_sha()
@@ -899,7 +922,7 @@ class AWorldFreshButNotOneVerifiedBake(LandBase):
     it (4): both need a bake, never a fresh landing. 0 (verified, unpublished) is publish_pending's. Stub planner, store check and
     release."""
 
-    def land_with(self, pending, *args, foreign=False):
+    def land_with(self, pending, *args, foreign=False, disk=None):
         wt = self.worktree("world-%d" % pending)
         copy_lineage_checker(wt)
         map_folder = write_lineage_fixture(wt, foreign=foreign)
@@ -907,12 +930,13 @@ class AWorldFreshButNotOneVerifiedBake(LandBase):
         release.parent.mkdir(exist_ok=True)
         release.write_text("#!/usr/bin/env bash\necho \"stub release $*\"\nexit 1\n")
         release.chmod(0o755)
+        env, self.stops = self.look_ahead(wt, *disk) if disk else ({"DISK_FREE_GB": "500"}, None)
         self.commit(wt, "a change\n\nChangelog: Change (T.6)", bake__needs_dot_py="import sys\nsys.exit(0)\n",
                     tools__store_check_dot_py="import sys\nprint('world says %d')\nsys.exit(%d)\n" % (pending, pending),
                     change_dot_txt="c")
         before = git(self.scratch.origin, "rev-parse", "main").stdout
         gate = Path(self.tmp.name, "gate-ran")
-        done = self.land(wt, "--gate", *args, DISK_FREE_GB="500", MUME_MAP=str(map_folder), STUB_GATE_MARK=str(gate))
+        done = self.land(wt, "--gate", *args, MUME_MAP=str(map_folder), STUB_GATE_MARK=str(gate), **env)
         return done, git(self.scratch.origin, "rev-parse", "main").stdout != before
 
     def test_not_one_world_needs_a_bake(self):
@@ -927,6 +951,20 @@ class AWorldFreshButNotOneVerifiedBake(LandBase):
         self.assertIn("stub release --run", done.stdout + done.stderr)
         self.assertIn("world says 4", done.stdout + done.stderr)
         self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
+        self.assertFalse(moved)
+
+    def test_a_dry_run_with_bake_stops_the_look_ahead_only_under_the_disk_floor(self):
+        done, moved = self.land_with(4, "--dry-run", "--bake", disk=(5, 500))
+        self.assertIn("stub release --run", done.stdout + done.stderr)
+        self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
+        self.assertEqual(self.stops(), 1)
+        self.assertFalse(moved)
+
+    def test_no_bake_starts_under_the_disk_floor_once_the_look_ahead_is_stopped(self):
+        done, moved = self.land_with(4, "--dry-run", "--bake", disk=(5, 30))
+        self.assertEqual(done.returncode, 6, done.stdout + done.stderr)
+        self.assertNotIn("stub release", done.stdout + done.stderr)
+        self.assertEqual(self.stops(), 1)
         self.assertFalse(moved)
 
     def test_bake_refuses_a_map_of_another_lineage_before_gate_or_release(self):
