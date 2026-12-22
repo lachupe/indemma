@@ -66,3 +66,7 @@ Blockers / unverified: seen in the files and the code; not yet in a picture of t
 ## Note 2026-12-22
 
 2026-12-22: fresh review on daf4739484: LAND after pictures, no blocking defect (<storage>/topics/vegetation-1221/review-fix1395.md). Low findings left open: no test on LEVEL_PIXELS/lod_keys; far_levels_smoke skips pieces whose files are missing; the store pack still holds the 28 pictures no longer in data/release/props.txt (needs push --prune). Pictures pending.
+
+## Note 2026-12-22
+
+2026-12-22: line-ups before (9bb3d5e71c) and after (daf4739484) drawn by the game's own meshes, <storage>/topics/fix1395/laptop/pairs.jpg: bilberry and heather's last level went from giant leaves and bars to whole small bushes, front and turned; every other level looks the same. Seen and left: a flat horizontal card in the bilberry, the far heather denser and darker than its near levels. Room 2226 in the game: not yet, first try stopped by the laptop's memory guard, retry about 02:15 to 02:45.
