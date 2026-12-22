@@ -16,7 +16,9 @@ elven houses that touch, in that shape (`curved`), with a steep straight one (`s
 ## Decision
 - The kit's elven roofs in the Grey Havens and Rivendell are steep and slightly curved: steepest at the ridge, easing towards the eave, and still falling
   at the lip. The shape is `gentle` in `data/house_kit/elven_looks.json`, whose `shape` names the one in use.
-- Gables and spires stay. The ridge is a plain roll and the gable's edge a plain board, without knobs, scallops or curled feet.
+- Gables and spires stay.
+- House kit's choice, not the user's word: the ridge is a plain roll and the gable's edge a plain board, without knobs, scallops or curled feet. The user
+  spoke of the curve only and may change this after seeing the roof.
 - The colours of ADR 0174 stay: white tile in Rivendell, grey slate elsewhere, dark wood on Rivendell's pavilions.
 - `slender` and `curved` stay in the file for comparison and are not drawn.
 
