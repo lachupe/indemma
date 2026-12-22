@@ -250,7 +250,7 @@ class Verdicts(Folder):
 class SheetRecord(Folder):
     RULES = "bake/verification/world_rules.py"
 
-    def judged(self, asked):
+    def judged(self, asked, more=0):
         from bake.land.land_pieces import StepPieces
         from bake.shared import code_ran
         from bake.verification import world_rules
@@ -265,13 +265,15 @@ class SheetRecord(Folder):
             def fn():
                 world_rules.off_model_faults([])
                 self.check("rules", ["a.json", "hand"])(records)
+                records[-1]["count"] += more
 
             pieces.run("rules", fn, records)
             with redirect_stdout(io.StringIO()):
                 checks_module.end_sheets(pieces, sheets)
             self.assertIs(code_ran.current(), pieces.d.run)
             pieces.done()
-            return pieces
+            self.assertEqual(len(records), 1)
+            return pieces, records[0]["count"]
 
     def test_an_edit_of_a_rule_that_ran_beside_the_sheets_runs_its_check_again(self):
         from bake.shared import code_ran
@@ -279,10 +281,15 @@ class SheetRecord(Folder):
             with self.subTest(asked=asked):
                 if asked:
                     os.remove(os.path.join(self.tmp, "store.sqlite"))
-                self.assertEqual(self.judged(asked).ran, ["rules"])
-                self.assertEqual(self.judged(asked).reused, ["rules"])
+                first, count = self.judged(asked)
+                self.assertEqual((first.ran, count), (["rules"], 4))
+                again, count = self.judged(asked)
+                self.assertEqual((again.reused, count), (["rules"], 4))
                 with mock.patch.object(code_ran, "unchanged", lambda recorded, *_a, **_k: self.RULES not in recorded):
-                    self.assertEqual(self.judged(asked).ran, ["rules"])
+                    edited, count = self.judged(asked, more=7)
+                self.assertEqual((edited.ran, count), (["rules"], 11))
+                kept, count = self.judged(asked)
+                self.assertEqual((kept.reused, count), (["rules"], 11))
 
 
 class Stages(Folder):
