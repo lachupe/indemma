@@ -70,3 +70,7 @@ Blockers / unverified: the look in the game's own renderer, including how it tre
 ## Note 2026-12-22
 
 2026-12-22: seen in <storage>/topics/fix1395/laptop/pairs.jpg, level 3 of hazel (about 55 triangles) and juniper (65), same on main 9bb3d5e71c and on daf4739484. Shows under 25 px of screen height, about 83 m and more for a 1.4 m shrub on Balanced and Full. Read from code: NatureMeshes._far_level() adds _outline_far() after an authored last level of over 300 triangles; its hull takes the leaf sheet's UVs, so most of it is cut away. Direction: an authored far card for both, as bilberry and heather have, and no automatic hull behind authored levels.
+
+## Brightness accepted by the Vegetation session, review done 2026-12-22
+
+The 15 % brightness line is missed at 25 pixels: bilberry up to 1.37 and heather up to 1.33 times the full model (the old cards 1.8 to 3.6). The Vegetation session accepted this from the offline sheets; the user has not seen them yet. Fresh review of 4c506495f4: code sound, land after import, store push, smokes and an in-game line-up. The oak levels (FEAT.321) land first, because the store already holds the oak's props pack; then merge main here and push without --take-mine or --prune.
