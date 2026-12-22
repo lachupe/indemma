@@ -19,7 +19,7 @@ from typing import NamedTuple
 SKILL = Path(__file__).resolve().parent.parent / "skills/session/indemma-deepseek/SKILL.md"
 PAGE = "https://api-docs.deepseek.com/quick_start/pricing"
 OK, PEAK, STALE = 0, 3, 4
-UTC = dt.timezone.utc
+UTC = dt.UTC
 
 
 class Window(NamedTuple):
