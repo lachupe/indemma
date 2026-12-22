@@ -60,10 +60,11 @@ const LISTING_WAIT_S: float = 10.0
 const CUTS_ALLOWED: int = 2
 const GAINS: PackedStringArray = ["get", "remove", "receive"]
 const LOSSES: PackedStringArray = ["wear", "wield", "hold", "put", "drop", "give"]
-const USES_UP: PackedStringArray = ["eat"]
+const USES_UP: PackedStringArray = ["eat", "recite"]
 const BRINGS_UNNAMED: PackedStringArray = ["butcher", "scalp", "cook", "empty"]
 enum Moves {NONE, LEAVING, COMING}
-const EQUAL_KINDS: PackedStringArray = ["potion", "scroll", "food", "herb"]
+const EQUAL_KINDS: PackedStringArray = ["food", "herb"]
+const EQUAL_NOUNS: PackedStringArray = ["potion", "scroll"]
 const UNCLEAR: PackedStringArray = ["unknown", "ambiguous"]
 const READING: String = "Reading your inventory again…"
 const ASKING: String = "Asking what you carry…"
@@ -124,7 +125,7 @@ func listen(link: MumeLink) -> void:
 		PackageRouter.of(_link).off(receive)
 	_link = link
 	PackageRouter.of(link).on_each([Protocol.MMAPPER_CHAR_EQUIPMENT, Protocol.MMAPPER_CHAR_INVENTORY, Protocol.MMAPPER_CHAR_CONTAINER,
-		Protocol.MMAPPER_CHAR_ITEM, Protocol.MMAPPER_CHAR_COMMAND], receive)
+		Protocol.MMAPPER_CHAR_ITEM, Protocol.MMAPPER_CHAR_COMMAND, Protocol.MMAPPER_COMBAT_EVENT], receive)
 
 func receive(package: String, payload: Variant) -> void:
 	if not payload is Dictionary:
@@ -141,6 +142,8 @@ func receive(package: String, payload: Variant) -> void:
 		Protocol.MMAPPER_CHAR_COMMAND:
 			on_command(payload)
 			command_observed.emit(payload)
+		Protocol.MMAPPER_COMBAT_EVENT:
+			on_recited(payload)
 
 func on_equipment(payload: Dictionary) -> void:
 	var items: Array[Dictionary] = _items(payload.get("items"), true)
@@ -285,6 +288,17 @@ func carried_lost(item: String) -> void:
 			inventory.remove_at(rows[0])
 	doubt_carried()
 
+func on_recited(event: Dictionary) -> void:
+	var read_out: String = _text(event.get("effect"))
+	if classifier == null or _text(event.get("kind")) != "cast" or _text(event.get("phase")) != "done" \
+			or _text(event.get("actor")) != "you" or classifier.noun(read_out) != "scroll":
+		return
+	for item: Dictionary in inventory:
+		if classifier.normalise(_text(item.get("name"))) == classifier.normalise(read_out):
+			carried_lost(_text(item.get("name")))
+			return
+	doubt_carried()
+
 func carried_unknown() -> void:
 	carried_unclear = inventory_known
 	doubt_carried()
@@ -319,7 +333,10 @@ func only_one(items: Array, word: String, named: String) -> bool:
 	return rows.size() <= 1 or (equal_kind(named) and rows.all(func(other: Dictionary) -> bool: return other.get("name") == named))
 
 func equal_kind(named: String) -> bool:
-	return classifier != null and str(classifier.classify(named)["category"]) in EQUAL_KINDS
+	if classifier == null:
+		return false
+	var sorted: Dictionary = classifier.classify(named)
+	return str(sorted["category"]) in EQUAL_KINDS or classifier.singular(str(sorted["noun"])) in EQUAL_NOUNS
 
 func moves_under_way() -> Moves:
 	if under_way(GAINS + BRINGS_UNNAMED):

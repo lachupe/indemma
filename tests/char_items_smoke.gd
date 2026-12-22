@@ -326,6 +326,27 @@ func equal_things() -> void:
 	items.on_item({"action": "get", "item": "a blue potion", "text": "You get a blue potion."})
 	check(words_of(items) == ["", "helm", "", "", "sword"], "until another kind shares the word: %s" % [words_of(items)])
 	items.free()
+	items = carrying(["a small metal flask", "a small metal flask", "a letter", "a letter"])
+	items.on_item({"action": "get", "item": "a pot helm", "text": "You get a pot helm."})
+	check(words_of(items) == ["helm", "", "", "", ""], "of two flasks one may be empty, and two letters say different things: %s" % [words_of(items)])
+	items.free()
+	var scrolls: Array[String] = ["a blue scroll", "a black scroll", "a purple scroll", "a long sword"]
+	items = carrying(scrolls)
+	check(words_of(items) == ["scroll", "2.scroll", "3.scroll", "sword"], "three scrolls are counted: %s" % [words_of(items)])
+	items.on_command({"id": "r1", "command": "recite scroll", "action": "recite", "status": "pending"})
+	items.on_command({"id": "r1", "status": "unknown"})
+	check(words_of(items) == ["", "", "", "sword"], "one is being recited: %s" % [words_of(items)])
+	items.on_inventory(listed(scrolls))
+	var others: Array[Dictionary] = [{"actor": "Bill", "phase": "done", "effect": "blue scroll"},
+		{"actor": "you", "phase": "started", "effect": "blue scroll"}, {"actor": "you", "phase": "done", "detail": "armour"}]
+	for event: Dictionary in others:
+		items.receive(Protocol.MMAPPER_COMBAT_EVENT, event.merged({"kind": "cast"}))
+	check(not items.carried_doubted, "nobody else's scroll, no start and no spell of the player's own takes one")
+	items.receive(Protocol.MMAPPER_COMBAT_EVENT, {"kind": "cast", "phase": "done", "actor": "you", "effect": "blue scroll",
+		"text": "You recite a blue scroll which dissolves."})
+	check(names_of(items) == ["a black scroll", "a purple scroll", "a long sword"] and words_of(items) == ["", "", "sword"],
+		"dissolved after the list came, it is gone and the scrolls wait: %s %s" % [names_of(items), words_of(items)])
+	items.free()
 	items = carrying(["a sable pouch", "a sable pouch", "a great helm"])
 	items.on_item({"action": "receive", "item": "a great helm", "text": "Bill gives you a great helm."})
 	check(words_of(items) == ["", "", "", ""], "two pouches may hold different things, two helms be of different condition: %s" % [words_of(items)])
