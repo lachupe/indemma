@@ -1,15 +1,15 @@
 ---
 id: "FIX.1223"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
 landed: "93a0a91cb729 2026-12-17"
-stage: "live"
-stage_note: "Coordinator \u00b7 identify builder with ticket_review.py attribute FIX.1223 --session=ID \u00b7 Coordinator \u00b7 blocked \u00b7 set a verification method and pass condition with task_index.py route"
+implementers: ["db542ac0-5eb8-5e4d-b6e7-e5644d9a611e"]
+review: {"reviewer": "independent reviewer (not named)", "day": "2026-12-17", "sha": "ae6d4e180e", "verdict": "land", "check": ["test_status_store.py"], "source": "<storage>/ticket-analysis-1216/refresh-order-1223-review.md; the first part in landing-bugs-1224-1223-review.md", "landed": "93a0a91cb729 2026-12-17", "topic": {}, "recorded_by": "de1f7735-7aa1-43a8-b8e6-bbcdf0609d17"}
 ---
 
 # FIX.1223 — Status board store: a conflicted pull --rebase in append() is left in progress and commit() commits the conflict markers into the event log
@@ -60,3 +60,13 @@ reported on every sync, never merged: such a store needs its own machine name (I
 ## Independent review
 
 Reviewer: an independent reviewer (not named), 2026-12-17. Judged SHA: ae6d4e180e. It contains the landed commit 93a0a91cb7. Verdict: LAND. Original: <storage>/ticket-analysis-1216/refresh-order-1223-review.md.
+
+## Independent review 2026-12-17 · ae6d4e180e · independent reviewer (not named)
+
+- reviewer: independent reviewer (not named)
+- day: 2026-12-17
+- sha: ae6d4e180e
+- verdict: land
+- check: test_status_store.py
+- source: <storage>/ticket-analysis-1216/refresh-order-1223-review.md; the first part in landing-bugs-1224-1223-review.md
+- recorded_by: de1f7735-7aa1-43a8-b8e6-bbcdf0609d17
