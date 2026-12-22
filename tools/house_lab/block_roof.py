@@ -174,7 +174,7 @@ class Rows:
             return 0.0, min(own, 2.0 * own - t) if (fall, half) in self.inner else own
         if meets:
             return None
-        return 0.0, min(t, self.far(half))
+        return 0.0, min(t, self.cell.reach(half) if past and (fall, half) in self.cover.short else self.far(half))
 
     def build(self) -> list[dict]:
         for fall in SIDES:
@@ -286,8 +286,10 @@ class Rows:
         size = self.look["sizes"]["eave_run"]
         ends = {}
         for half in halves:
-            if half in self.cover.gables:
-                ends[half] = self.cell.reach(half) if (fall, half) in self.cover.short else self.end(half)
+            if (fall, half) in self.cover.short:
+                ends[half] = self.cell.reach(half)
+            elif half in self.cover.gables:
+                ends[half] = self.end(half)
             elif half in self.run:
                 ends[half] = self.cell.reach(half)
             else:
@@ -312,13 +314,19 @@ class Rows:
 
     def diagonal(self, one: str, other: str, part: str) -> None:
         a, b = SIDES[one], SIDES[other]
-        both = min(self.far(one), self.far(other)) if part == "hip_run" else self.half + (self.profile.eave if (one, other) in self.inner else 0.0)
+        cut = (one, other) in self.cover.short or (other, one) in self.cover.short
+        ends = [self.cell.reach(side) if cut else self.far(side) for side in (one, other)]
+        both = min(ends) if part == "hip_run" else self.half + (self.profile.eave if (one, other) in self.inner else 0.0)
         stops = [t for t in self.breaks if t < both] + [both]
         size = self.look["sizes"][part]
         place = lambda t: (t * (a[0] + b[0]), self.height(t), t * (a[1] + b[1]))
         for i, (t0, t1) in enumerate(pairwise(stops)):
             self.chord(f"{part}/{one}-{other}-{i}", part, place(t0), place(t1), self.look["seat"][part], size[1], size[2], extra=0.05)
-        if part == "hip_run" and one in self.cover.over and other in self.cover.over:
+        if part == "hip_run" and cut:
+            for side, fall in ((one, other), (other, one)):
+                if side in self.cover.over and fall in self.cover.over:
+                    self.past_end(f"end/{side}-{fall}", side, fall, True)
+        elif part == "hip_run" and one in self.cover.over and other in self.cover.over:
             size = self.look["sizes"]["eave_corner"]
             out = self.cell.reach(one) - self.look["root"] + size[0] / 2, self.cell.reach(other) - self.look["root"] + size[2] / 2
             self.piece(f"corner/{one}-{other}/anchor", "eave_corner",
@@ -354,18 +362,23 @@ class Rows:
         self.hull(key, "gable", H.column(corners, (low, 0.0, 0.0), [(tops[0] - rise * a, rise * e[0], rise * e[1])]), self.look["gable"])
 
     def closed(self, side: str) -> None:
-        under = self.profile.wall_top + self.look["sizes"]["eave_run"][1] - 0.1
         for fall in ACROSS["x" if side in ("east", "west") else "z"]:
-            sign = 1.0 if sum(SIDES[fall]) > 0 else -1.0
-            eaves = side in self.cover.gables and fall in self.cover.over
-            stops = self.breaks + ([self.far(fall)] if eaves else [])
-            for i, (t0, t1) in enumerate(pairwise(stops)):
-                past = t1 > self.half + 1e-6
-                spots = sorted((round(sign * t, 6), self.height(t) - self.profile.thick / 2) for t in (t0, t1))
-                if past and self.height(t0) - self.profile.thick / 2 - under <= 0.1:
-                    continue
-                tops = tuple(max(top, under + 0.001) if past else top for _, top in spots)
-                self.wall(f"gable/{side}-{fall}-{i}", side, (spots[0][0], spots[1][0]), tops, under if past else None, past and (fall, side) in self.cover.short)
+            for i, (t0, t1) in enumerate(pairwise(self.breaks)):
+                spots = self.spots(fall, t0, t1)
+                self.wall(f"gable/{side}-{fall}-{i}", side, (spots[0][0], spots[1][0]), (spots[0][1], spots[1][1]))
+            if side in self.cover.gables and fall in self.cover.over:
+                self.past_end(f"gable/{side}-{fall}-{len(self.breaks) - 1}", side, fall, (fall, side) in self.cover.short)
+
+    def spots(self, fall: str, t0: float, t1: float) -> list[tuple[float, float]]:
+        sign = 1.0 if sum(SIDES[fall]) > 0 else -1.0
+        return sorted((round(sign * t, 6), self.height(t) - self.profile.thick / 2) for t in (t0, t1))
+
+    def past_end(self, key: str, side: str, fall: str, flush: bool) -> None:
+        under = self.profile.wall_top + self.look["sizes"]["eave_run"][1] - 0.1
+        if self.height(self.half) - self.profile.thick / 2 - under <= 0.1:
+            return
+        spots = self.spots(fall, self.half, self.far(fall))
+        self.wall(key, side, (spots[0][0], spots[1][0]), (max(spots[0][1], under + 0.001), max(spots[1][1], under + 0.001)), under, flush)
 
     def gable(self, side: str) -> None:
         falls = ACROSS["x" if side in ("east", "west") else "z"]

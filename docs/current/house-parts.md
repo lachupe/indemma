@@ -107,10 +107,10 @@ swept, with knobs on the ridge and curled verge feet). Foot and lift together ar
 `tools/house_lab/block_roof.py` plans a block of any outline: the longest runs of cells carry the ridges, a run that ends on another joins it, runs side by side share a
 gutter. Every quarter of a cell is a slope, a hip or a valley, so a corner never gets a pyramid. The curve is laid as strips, 5 cm from it at most.
 Where the next room belongs to another house, each house closes its own half with a wall under the tiles: whoever enters one house never sees the attic of the next.
-Only rooms with nothing above them get a roof; a room under another storey has none, whatever place that storey belongs to: the baked buildings name it (`capped`, `over`).
-A side whose baked eave is shut (`eaves`) gets neither eave nor overhanging gable. A lower roof whose gable would stand in an upper storey's wall ends there.
-An eave stops at the wall where its tiles would come up through the floor of a room one storey higher. Where that room only meets the house at a corner, the eave runs on and ends at the
-house's corner, without the gable's overhang (`clear_of_floors` in `tools/house_lab/elven_roofs.py`).
+Only rooms with nothing above them get a roof; a room under another storey has none, whatever place that storey belongs to: the baked buildings say so (`capped`, `over`).
+A lower roof whose gable would stand in an upper storey's wall ends there. An eave or a gable ends on the wall where its tiles would come up through the floor of a higher room beside it.
+Where that room only meets the house at a corner, the eaves run on and end at the house's corner (`clear_of_floors` in `tools/house_lab/elven_roofs.py`).
+`tools/roofs_through_floors.py` names every house of the baked map, of any people, whose roof still stands over such a floor.
 The roof sits on the highest wall under it. Where a side stands lower (the next room is smaller, the ground falls), the gap is closed in the plan's `wall_head`, the plaster of the gables;
 a plan without one is timber framed and gets a beam. A building's wall keeps its full height beside a terrace: the parapet belongs to the terrace's open sides (`LOWERED` in `bake/edges/kit_face.py`).
 An eave is a `profile` row: the model near by, and from about 30 m its own outline (`points`, `faces`), which stays under the tiles.

@@ -5,15 +5,15 @@ import sys
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
+from typing import ClassVar
 from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path[:0] = [str(ROOT), str(ROOT / "tools")]
+sys.path.insert(0, str(ROOT))
 
 from bake.layout_py import map_buildings  # noqa: E402
 from bake.layout_py.godot_values import Vector2, Vector3i  # noqa: E402
 from bake.shared.grid import LEVEL_HEIGHT  # noqa: E402
-from tools.house_lab import block_roof, elven_roofs  # noqa: E402
 
 PLACE, HOUSE = "space:place", "space:house"
 
@@ -40,10 +40,10 @@ def index(rooms: dict[str, dict]) -> map_buildings.MapBuildings:
 
 
 class RoomsOverAHouse(unittest.TestCase):
-    house: dict = {"space": HOUSE, "cell": (0, 0, 0)}
+    house: ClassVar[dict] = {"space": HOUSE, "cell": (0, 0, 0)}
 
     def setUp(self):
-        flat = mock.patch.object(map_buildings.choice, "fine_floor", lambda layout, room: math.nan)
+        flat = mock.patch.object(map_buildings.choice, "fine_floor", return_value=math.nan)
         flat.start()
         self.addCleanup(flat.stop)
 
@@ -64,15 +64,6 @@ class RoomsOverAHouse(unittest.TestCase):
         part = made.drawn_part("1", made.layout.rects.authored["1"]["cell"])
         self.assertEqual([round(value, 3) for value in part], [-0.25, -0.25, 0.5, 0.5])
         self.assertEqual(made.over("1", part), ["2"])
-
-
-class ShutEaves(unittest.TestCase):
-    def test_a_side_the_bake_shut_gets_neither_eave_nor_overhang(self):
-        row = [-0.5, -0.5, 1.0, 1.0, 0, 0.0, 1.0, "kkkk", "roofed"]
-        for side in block_roof.SIDES:
-            cell = elven_roofs.roof_cell("1", row)
-            cover = block_roof.covers([cell], elven_roofs.stops({"1": row}, {}, {"1": {"shut": [side]}}, [cell]))[0]
-            self.assertEqual(set(cover.over), set(block_roof.SIDES) - {side})
 
 
 if __name__ == "__main__":
