@@ -72,3 +72,7 @@ The next bake may start about 16:30 instead of 22:00 (the user, through House ki
 ## Step seconds, bake1300 first run, 2026-12-22
 
 7y ran 38 s on the whole map with nothing kept (31 checks, 33 s of processor). It stopped the bake after step 7c, 34 minutes into the bake, before the side pieces, caves, layout and far levels: four reds (11846 west door, 3248 ringed stand, HS.1063, the river of gem.tharbad). The package log showed only the last of the four: land.log keeps the end of a failed step's log.
+
+## The land check runs on step 5 alone, 2026-12-22
+
+Tried on bake1300's kept run: 'bake.tools.verify 5/out --stage=land' (58 s, a store of its own through MUME_BAKE_STORE) gives the same four reds as 7y on the finished land. Missing there are only ledges.json, paint.bin and paint_ways.bin. So a land check right behind step 5 would have stopped this bake about 10 minutes earlier (6e to 7c took 588 s), and a repair can be judged on one step 5 run. An idea for later, not built: with the land laid once (BAKE.102) only 7p, 7v and 7c stand between 5 and the paint checks.
