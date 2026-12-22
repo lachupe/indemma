@@ -12,39 +12,50 @@ verification: {}
 # FIX.1500 — Laptop setting: drawn bushes fall to their coarsest shape about 8 m away, with huge flat leaves
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-22, on a laptop picture: "huge leafs. Plausible or a bug?"
+Outcome: a drawn bush, hedge, tussock or thicket changes level at a stated height in real pixels on every preset, by `NatureMeshes.lod_keys()`. Shapes and colours are not changed.
+Depends on: FEAT.728, FIX.1414
+Constraints: Balanced and Full unchanged; one rule for authored and drawn levels.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: `model.replacement`, `data/props/rules.json:model_set`
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- On every Small props setting a drawn bush changes at 83 and 28 px of its height, one that starts at its middle level at 42 px.
+- On Balanced and Full every key is what it was.
+- A before and after picture on the Laptop preset, and the FPS in the same run as FEAT.728.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Fast: `far_levels_smoke` (check_level_pixels, check_bush over near, normal and far). Deep: `cover_plan_smoke`, `barrier_preload_smoke`.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Fix (d26f1fbfd3): `BUSH_PIXELS` and `BUSH_PIXELS_FROM_MIDDLE` go through `lod_keys()`, combined hedges too; `BUSH_LOD_ERROR` and its step are gone.
+
+Calculated for Laptop (Forward+, so Barrier detail is full and an ordinary bush starts at its near shape), rooms' own bushes and tufts, 5 rooms round. Bush near / middle / far: 2,550 / 480 / 126 triangles.
+
+| room | view | bushes near / middle / far, triangles before | after |
+|---|---|---|---|
+| 21662, the richest surroundings | zoom 21 | 0/0/309, 38,934 | 0/136/173, 87,078 |
+| | zoom 40 | 0/0/565, 71,190 | 0/6/559, 73,314 |
+| | zoom 110 | 0/0/1,931, 243,306 | the same |
+| 116267 | zoom 21 | 0/0/130, 16,380 | 0/59/71, 37,266 |
+| | zoom 40, 110 | 35,154 and 102,312 | 36,216 and the same |
+
+From the eyes, bushes and tufts, mean of four directions: 21662 215,075 to 269,213, 116267 73,157 to 96,843, 8778 45,571 to 53,039. The count does not speak against 42 px. If the light presets started every bush at its middle shape, the same views would take 165,949, 51,297 and 34,365, less than before the fix: a choice.
+
+FIX.1414 (0fd216aff3) merges without a conflict and in meaning: it changes the bushes' colours, material and the sides' tint, no key and no shape; the test's changed parts do not overlap.
+Not touched: the ground cover's clumps (`CoverSettle.LOD_KEY_RADIUS`) have keys of their own that do not count in the threshold either. Not measured.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-22, before any Godot run
+Commit: d26f1fbfd3 on fix/1500-bush-switch-1222, on top of FEAT.728's cac2739cf5
+Implemented: the sizes through one rule, tests, docs
+Validation: Python tests of the facts registry, plant levels and data pass; no Godot run yet
+Next action: after the bake far_levels_smoke, cover_plan_smoke, barrier_preload_smoke, the quick gate, a review
+Blockers / unverified: looks and FPS on the laptop
 
 ## Finding 2026-12-22
 

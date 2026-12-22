@@ -69,24 +69,36 @@ Which level the rooms' own trees draw on Laptop, calculated from the shipped pla
 | 116267, 40 | 342 | 253,476 | 189/153, 360,775, 1.4x | 342/0, 593,120, 2.3x | 342/0, 593,120, 2.3x | 335/7, 581,528, 2.3x | 329/13, 585,281, 2.3x |
 | 116267, 110 | 873 | 566,568 | 0/873, 256,004, 0.5x | 873/0, 1,431,444, 2.5x | 443/430, 845,908, 1.5x | 78/795, 358,556, 0.6x | 284/589, 652,376, 1.2x |
 
-   The last column needs `bias_of()` to go under 1, which would change Balanced and Full too: not done, a choice.
-   Balanced and Full: threshold 1, so every key is what it was. The four Tevy shrubs on the light presets (props of the kind bush, 0.9 to 1.4 m tall): the full model (8,388 to 14,460 triangles) now within 3 to 5 m of the character's eyes, the middle one to 10 to 16 m; before, the far level from about 2 m. From the map camera at zoom 21 juniper and bilberry draw their middle level (about 2,700), hazel and heather the far one as before; from zoom 40 all draw the far one. The drawn bushes (`BUSH_LOD_ERROR`) have the same mistake and are unchanged: a ticket of its own.
-5. **Missing levels** (B2). Without every level file the piece is its stand-in; a level that exists but cannot be read gives no mesh, never the full model.
-6. **Width** (B3). `NatureMeshes.drawn_radius_of()` is the one answer for the game's own code (15 uses in 8 files), and the registry forbids `NatureKit.radius_of(` there. No baked place moves. Placed in play, so they may shift on the light kit: hung crowns, border trees, props without a baked place, small trees cleared under a prop, spacing in the forest between rooms.
+   **Open finding, on every preset:** `FarLevels.bias_of()` never goes under 1, so a tree at a third of its model's size changes at 43 px, not at the stated 130 (on the full kit 67 and 22, not 200 and 66). Trees keep fine levels longer than meant. The last column shows what the real size would save on Laptop. Decided 2026-12-22 by the Vegetation session: measure at 130 px first, leave `bias_of()` alone, since changing it changes Balanced and Full.
+   Balanced and Full: threshold 1, so every key is what it was. The four Tevy shrubs start at their middle level too (next point). The drawn bushes had the same mistake: FIX.1500.
+5. **Shrubs with levels** (decided by the Vegetation session, 2026-12-22): hazel, juniper, bilberry and heather start at their middle level on the light kit, by the same rule and guard; further levels at 130 and 50 px. They have no stand-in, so with a level file missing they stay their full model. One shrub as a bush prop, 1080 high, triangles on Laptop:
+
+| shrub, drawn height | zoom 21: before / after | eyes at 3 m: before / after | eyes at 6 m: before / after |
+|---|---|---|---|
+| hazel, 1.07 m | 180 / 1,070 | 1,070 / 2,554 | 180 / 2,554 |
+| juniper, 1.40 m | 180 / 1,184 | 1,184 / 2,706 | 1,184 / 2,706 |
+| bilberry, 1.40 m | 180 / 180 | 180 / 2,834 | 180 / 2,834 |
+| heather, 0.86 m | 180 / 180 | 180 / 1,936 | 180 / 180 |
+
+   Before: the trees' branch without this ticket, where the last level came in at 150 to 396 px. The first version of the size rule (0d029a629a) drew 8,388 to 14,460 at 3 m. From zoom 40 on all draw 180.
+6. **Missing levels** (B2). Without every level file the piece is its stand-in; a level that exists but cannot be read gives no mesh, never the full model.
+7. **Width** (B3). `NatureMeshes.drawn_radius_of()` is the one answer for the game's own code (15 uses in 8 files), and the registry forbids `NatureKit.radius_of(` there. No baked place moves. Placed in play, so they may shift on the light kit: hung crowns, border trees, props without a baked place, small trees cleared under a prop, spacing in the forest between rooms.
 
 Weighted by the 128,964 trees placed in the light kit: stand-in 668 triangles, middle 1,879 (2.8 times), far 294 (0.44 times). Stand-ins also get coarser made levels far off, so 0.44 is an upper bound of the gain there.
 
 Stand-ins no longer drawn, for removal if the trial stays (their rows still give the light kit's heights, so rows and files go only together with a bake): Light_Tree_Broadleaf, _Slender, _Fir, _Round_Dark, _Mallorn, _Pine, _Willow, _Dead_Spreading, _Dead_Tall, _Young. Light_Tree_Ancient_Giant stays: Tree_Ancient_Giant has no levels.
+
+From the character's eyes, mean of four directions, rooms' own trees at 130 px: 8778 63,614 to 175,691 triangles, 116267 228,290 to 554,431, 21662 240,861 to 624,337. This is where the trial costs most.
 
 Before any run or trial: 36 of the 38 level files are not in the store (the props pack at FEAT.321's tip holds the oak's two). Until they are, those trees stay stand-ins on the light kit.
 
 ## Handoff / resume
 
 Updated: 2026-12-22, before any Godot run
-Commit: 0d029a629a on feat/728-laptop-trees-1222
+Commit: cac2739cf5 on feat/728-laptop-trees-1222
 Implemented: the light kit's start at the middle level, the two loaders, tests, docs and the facts row
 Validation: test_fact_owners, test_plant_levels, test_data_not_code pass; facts check clean; merges clean with main and perf/dial-lod-1222. No Godot test, parse check, gate, picture or measurement yet
-Next action: merge feat/321-all-tree-levels-1222 once it holds FIX.1413 and drop the outline lines of _with_own_levels(); after the bake, copy the level files, import, run the smokes under Validation, the quick gate, a new review
+Next action: after the bake, push or copy the level files, import, run the smokes under Validation, the quick gate, a new review. test_plant_levels skips here without the files; with them Tree_Dead_Spreading_LOD2 stays red until it is made again
 Blockers / unverified: looks and FPS on the laptop; wider crowns of yew, leaning dead tree and young fir; thinner woods of beech and ash
 
 ## Request and decision 2026-12-22
