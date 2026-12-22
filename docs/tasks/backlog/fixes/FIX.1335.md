@@ -11,10 +11,11 @@ worker_size: "medium"
 topic_plan: "self"
 fast_check: "the ticket's own test in indemma-libs"
 deep_check: "indemma-libs ctest, all suites"
-implementers: ["650beea8-1922-568e-b4e9-39c31cd8a06e", "C++ libraries review and sync"]
 landed: "indemma-libs:b9d9515db1f4 2026-12-22"
+implementers: ["650beea8-1922-568e-b4e9-39c31cd8a06e", "C++ libraries review and sync"]
+review: {"reviewer": "indemma-reviewer, fresh subagent of 2026-12-22", "day": "2026-12-22", "sha": "indemma-libs:923a4f244776", "verdict": "land", "check": ["indemma-libs:TestDoorTracker"], "source": "<storage>/readings/cpp-review-1221/review-batch.md", "landed": "indemma-libs:b9d9515db1f4 2026-12-22", "topic": {}, "recorded_by": "930ca363-2328-486c-9f19-35345df82498"}
 stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 indemma-libs readers and rules, fed the ticket's lines, give the result the acceptance names"
+stage_note: "Missing to close: the named check on main (indemma-libs:TestDoorTracker) \u00b7 planned: scenario \u00b7 indemma-libs readers and rules, fed the ticket's lines, give the result the acceptance names"
 ---
 
 # FIX.1335 — The room's door list grows with every line when two doors share a name
@@ -60,3 +61,13 @@ indemma-libs fix/review-batch-1222 @ 923a4f244776ea2f516f8dd54a7d271f8eb30c88, o
 ## Ready to land 2026-12-22
 
 indemma-libs fix/review-batch-1222 @ 56b0a5aad199a52d72dcfd38a3392589dca5b502: review findings repaired and read again by the lead session, 35 of 35 suites (worker's run). Lands after FIX.1406 and FIX.1330, on which it is built.
+
+## Independent review 2026-12-22 · indemma-libs:923a4f244776 · indemma-reviewer, fresh subagent of 2026-12-22
+
+- reviewer: indemma-reviewer, fresh subagent of 2026-12-22
+- day: 2026-12-22
+- sha: indemma-libs:923a4f244776
+- verdict: land
+- check: indemma-libs:TestDoorTracker
+- source: <storage>/readings/cpp-review-1221/review-batch.md
+- recorded_by: 930ca363-2328-486c-9f19-35345df82498
