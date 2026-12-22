@@ -6,6 +6,7 @@ priority: "P2"
 area: "gameplay/input"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-01"
 ---
 
 # FEAT.369 — Client language 4: read-only game data ($gmcp.*, $map.door.* by Discovery setting) and #door

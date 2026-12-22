@@ -7,6 +7,7 @@ area: "feature"
 renamed_from: []
 owner: "unassigned"
 landed: "2b637edee775 2026-12-09"
+closed: "2026-12-10"
 ---
 
 # FEAT.552 — Room acoustics: the listener's room gives every world sound its echo (halls, caves, stairwells, small rooms, open land, forest)

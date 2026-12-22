@@ -6,6 +6,7 @@ priority: "P1"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-16"
 ---
 
 # FEAT.393 — Every hand-named model is drawn as told, the land shaped to fit (one hand row, check 1)

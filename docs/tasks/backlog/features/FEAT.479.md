@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "ce9091487bab 2026-12-04"
 proven: "2bf649aadea6 2026-12-07 peeks_smoke,stat_peek_smoke"
+closed: "2026-12-07"
 ---
 
 # FEAT.479 — Stat peek: a held button sends stat and turns the lower-right corner into MUME's stat text with our effect icons

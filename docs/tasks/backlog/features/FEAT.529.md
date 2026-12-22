@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "6c8db6de4303 2026-12-06"
 asked_user: "2026-12-08 6c8db6de4303 df0fc0743ba2f85b the user decided 2026-12-08 to skip pictures for these tickets and take them to his acceptance page"
+closed: "2026-12-10"
 ---
 
 # FEAT.529 — Zone music: each area's track with slow crossfades

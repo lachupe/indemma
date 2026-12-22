@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "852ba2b1bfd4 2026-12-15"
 proven: "109fe22c1752 2026-12-15 test_session_brief.py,test_status_board.py,test_status_dispatch.py,test_status_messages.py,test_status_page.py,test_status_runtime.py,test_status_service.py,test_status_store.py,test_status_wake.py"
+closed: "2026-12-15"
 ---
 
 # FEAT.620 — Persistent status service and readable session/topic reporting

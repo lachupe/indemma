@@ -6,6 +6,7 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-18"
 ---
 
 # FEAT.499 — Capture: #cam way up|down aims the eyes at a way's opening in the room

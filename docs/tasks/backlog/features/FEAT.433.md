@@ -7,6 +7,7 @@ area: "feature"
 renamed_from: []
 owner: "unassigned"
 landed: "aed458f61 2026-12-01"
+closed: "2026-12-18"
 ---
 
 # FEAT.433 — Shared window states: pending, error, empty and selected, with a receipt beside the action

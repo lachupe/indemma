@@ -6,6 +6,7 @@ priority: "P1"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-18"
 ---
 
 # FEAT.519 — World pack: the game reads the bake's JSON outputs as Godot-binary twins

@@ -6,6 +6,7 @@ priority: "P2"
 area: "feature"
 legacy_id: "FEAT.58"
 owner: "unassigned"
+closed: "2026-12-17"
 ---
 
 # FEAT.58 — Details dialog: right-click a figure to examine it, with health, equipment stats, peek and actions

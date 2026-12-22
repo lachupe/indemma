@@ -7,6 +7,7 @@ area: "feature"
 renamed_from: []
 owner: "unassigned"
 landed: "4f38e1f9de79 2026-12-09"
+closed: "2026-12-10"
 ---
 
 # FEAT.542 — Spell groups and caster voices for sound: spells.json group, CasterVoice, sounded facts

@@ -9,6 +9,7 @@ owner: "unassigned"
 source: "docs/history/todo-before-2026-10-12.md"
 source_sha256: "36da875343fa5f127512ab6b306c26d6144408ba8b946b10ef9aa39d0a350ec8"
 source_lines: "1007-1019,1062-1088"
+closed: "2026-10-17"
 ---
 
 # FEAT.5 Dwarven architecture for Moria and the dwarven halls

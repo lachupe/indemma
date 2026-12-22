@@ -6,6 +6,7 @@ priority: "P1"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-29"
 ---
 
 # FEAT.233 — Theme the base controls (buttons, fields, tabs, drop-downs, menus)

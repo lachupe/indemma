@@ -6,6 +6,7 @@ priority: "P1"
 area: "performance/memory"
 legacy_id: "FEAT.148"
 owner: "unassigned"
+closed: "2026-11-03"
 ---
 
 # FEAT.148 — PERF M1: model textures VRAM-compressed with mipmaps

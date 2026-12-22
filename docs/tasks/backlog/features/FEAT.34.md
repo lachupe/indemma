@@ -6,6 +6,7 @@ priority: "P1"
 area: "hud/log"
 legacy_id: "FEAT.34"
 owner: "unassigned"
+closed: "2026-10-25"
 ---
 
 # FEAT.34 — Gag engine: client-side C++ Line rule matcher, gags.txt, groups, hit counts, reload

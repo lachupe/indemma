@@ -6,6 +6,7 @@ priority: "P1"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-02"
 ---
 
 # FEAT.271 — Houses: a model outside on a prepared flat socket, the inside as an instance or miniature; no outside kit walls

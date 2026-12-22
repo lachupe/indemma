@@ -6,6 +6,7 @@ priority: "P1"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-27"
 ---
 
 # FEAT.314 — Simpler distant versions of kit wall pieces and props (laptop perf)

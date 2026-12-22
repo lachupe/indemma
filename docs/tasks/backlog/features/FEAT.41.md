@@ -6,6 +6,7 @@ priority: "P1"
 area: "gameplay/comm"
 legacy_id: "FEAT.41"
 owner: "unassigned"
+closed: "2026-11-02"
 ---
 
 # FEAT.41 — Tells: remember the last teller, a short key to answer

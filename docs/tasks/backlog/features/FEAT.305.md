@@ -7,6 +7,7 @@ area: "feature"
 renamed_from: []
 owner: "unassigned"
 landed: "dab29d520c54 2026-12-02"
+closed: "2026-12-03"
 ---
 
 # FEAT.305 — A small natural hill for caves the words set into a hillside (MAPEDIT.574): pocket body and terrace sized to the opening, not 24 x 20

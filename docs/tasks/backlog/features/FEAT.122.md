@@ -6,6 +6,7 @@ priority: "P1"
 area: "geometry/heights"
 legacy_id: "FEAT.122"
 owner: "unassigned"
+closed: "2026-10-29"
 ---
 
 # FEAT.122 — Silent rooms in the height solve: a listed room takes its height from its neighbours and pushes on none

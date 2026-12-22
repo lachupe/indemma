@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "1ae320bef47e 2026-12-06"
 proven: "2bf649aadea6 2026-12-07 audio_command_smoke"
+closed: "2026-12-07"
 ---
 
 # FEAT.535 — Sound commands: #audio to play, loop, stop and list sounds and set each bus's volume and mute; sounds start from typed events only

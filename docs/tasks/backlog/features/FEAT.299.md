@@ -6,6 +6,7 @@ priority: "P1"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-20"
 ---
 
 # FEAT.299 — Distance dial: figures, mobs and loot keep a readable size; labels by importance

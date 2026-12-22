@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "1e3efec05ebc 2026-12-05"
 proven: "2bf649aadea6 2026-12-07 launcher_wipe_smoke,test_launcher_export.py"
+closed: "2026-12-07"
 ---
 
 # FEAT.510 — Launcher: wipe local settings for a fresh start

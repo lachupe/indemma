@@ -6,6 +6,7 @@ priority: "P2"
 area: "geometry/landmarks"
 legacy_id: "FEAT.127"
 owner: "unassigned"
+closed: "2026-10-29"
 ---
 
 # FEAT.127 — Famous landmarks missing from the map: list what lore and the words say should be there, check it against the land

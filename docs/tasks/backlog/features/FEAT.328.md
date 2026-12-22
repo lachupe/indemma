@@ -6,6 +6,7 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-27"
 ---
 
 # FEAT.328 — Landmark props on the distance dial: a room's one striking thing (standing stone, cairn, statue, ruined tower, lone rock) stays one and readable far off

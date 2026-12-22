@@ -6,6 +6,7 @@ priority: "P1"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-27"
 ---
 
 # FEAT.296 — Distance dial: hedges, walls and rock lines lower with distance

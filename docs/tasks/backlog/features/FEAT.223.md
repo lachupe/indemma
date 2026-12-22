@@ -7,6 +7,7 @@ area: "bake/performance"
 renamed_from: []
 owner: "unassigned"
 superseded_by: "PERF.79"
+closed: "2026-12-21"
 ---
 
 # FEAT.223 — The planes stage's global parts by area: a one-room edit bakes in minutes

@@ -6,6 +6,7 @@ priority: "P1"
 area: "gameplay/input"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-29"
 ---
 
 # FEAT.366 — Client language 1b: selection apart from the target; $target and $door the player's; door clicks; one #examine

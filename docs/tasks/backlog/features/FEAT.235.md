@@ -6,6 +6,7 @@ priority: "P3"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-29"
 ---
 
 # FEAT.235 — Type scale: six named sizes, floor 10

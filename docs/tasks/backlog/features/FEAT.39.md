@@ -6,6 +6,7 @@ priority: "P1"
 area: "session/logs"
 legacy_id: "FEAT.39"
 owner: "unassigned"
+closed: "2026-11-02"
 ---
 
 # FEAT.39 — Session logs to files for debugging

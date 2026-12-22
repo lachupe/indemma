@@ -6,6 +6,7 @@ priority: "P3"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-12"
 ---
 
 # FEAT.269 — Kind decisions: how each thing the rooms name is shown (props, terrain, ground cover, models)

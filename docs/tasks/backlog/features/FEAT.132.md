@@ -6,6 +6,7 @@ priority: "P2"
 area: "review/architecture"
 legacy_id: "FEAT.132"
 owner: "unassigned"
+closed: "2026-11-03"
 ---
 
 # FEAT.132 — Review 2026-10-28, architecture: 30 ticket drafts to split and run (ARCH.1-30)

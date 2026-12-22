@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "d775ca3c4097 2026-12-03"
 proven: "8876c97b1b79 2026-12-07 test_fixes_trailer.py,test_landing.py,test_room_changes.py,test_stage_evidence.py,test_tied_feed.py,test_verify_tickets.py"
+closed: "2026-12-07"
 ---
 
 # FEAT.468 — The verification feed, slice 1: tied edits feed themselves from the package's prints; pass or fail only; test-only tickets close on their gate; per-root report

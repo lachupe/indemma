@@ -6,6 +6,7 @@ priority: "P2"
 area: "geometry/exits"
 legacy_id: "FEAT.158"
 owner: "unassigned"
+closed: "2026-12-01"
 ---
 
 # FEAT.158 — One-way kind on EdgeWay, read-only, with the one-ways census as a tool (one-ways study step 1)

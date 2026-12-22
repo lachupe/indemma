@@ -7,6 +7,7 @@ area: "feature"
 renamed_from: []
 owner: "unassigned"
 superseded_by: "FEAT.576"
+closed: "2026-12-21"
 ---
 
 # FEAT.411 — Settings profiles: pick which shipped/own rule sets a character loads, at creation and from the profile card

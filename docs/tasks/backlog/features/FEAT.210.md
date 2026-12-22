@@ -6,6 +6,7 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-26"
 ---
 
 # FEAT.210 — Small rooms and miniature villages: their sides from the bake (FEAT.67 S3.4 step E, split out)

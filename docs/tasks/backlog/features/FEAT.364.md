@@ -6,6 +6,7 @@ priority: "P2"
 area: "gameplay/input"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-01"
 ---
 
 # FEAT.364 — Client language 1c: typed geometry-editor commands removed; #goto, #createticket, # for bare client words

@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "c051a6d5e483 2026-12-03"
 proven: "2bf649aadea6 2026-12-07 avatar_state_smoke"
+closed: "2026-12-07"
 ---
 
 # FEAT.477 — Avatar state first in each status row: standing, fighting (red), resting, sleeping, incap, dead

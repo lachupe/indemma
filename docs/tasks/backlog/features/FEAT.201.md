@@ -6,6 +6,7 @@ priority: "P2"
 area: "geometry/landmarks"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-27"
 ---
 
 # FEAT.201 — Palisade ring on a miniature's footprint: one palisade round a miniature village (12998), not per-room runs

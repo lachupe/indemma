@@ -6,6 +6,7 @@ priority: "P2"
 area: "gameplay/input"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-01"
 ---
 
 # FEAT.368 — Client language 3: #action triggers, #gag as their shorthand, lines routed to output zones

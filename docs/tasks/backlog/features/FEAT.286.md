@@ -6,6 +6,7 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-29"
 ---
 
 # FEAT.286 — Retire the live map editor: map edits only through in-game requests and offline layout files

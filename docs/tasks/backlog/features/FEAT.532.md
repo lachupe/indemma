@@ -7,6 +7,7 @@ area: "feature"
 renamed_from: []
 owner: "unassigned"
 landed: "3bdc54d1b38a 2026-12-09"
+closed: "2026-12-10"
 ---
 
 # FEAT.532 — Fight and world sounds from their sources: tells while idle, damage and heavy damage, swings, hits, casting, spells landing, blows on others

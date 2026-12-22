@@ -6,6 +6,7 @@ priority: "P1"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-18"
 ---
 
 # FEAT.291 — Low third-person outdoor view: the landscape camera as a selectable mode

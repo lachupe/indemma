@@ -6,6 +6,7 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-30"
 ---
 
 # FEAT.431 — One decision footer and type scale for every window: Cancel left of one brass primary, outcome-named actions, errors at the field

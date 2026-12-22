@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "91001b94b674 2026-12-15"
 asked_user: "2026-12-16 91001b94b674 496932ba334cdc50 the user decided 2026-12-16: \"Yes, do as you said, close and put stuff on acceptance tab.\" (features and the board fixes to the acceptance page)"
+closed: "2026-12-18"
 ---
 
 # FEAT.619 — Ship neutral starter aliases and bindings, keep personal files importable and let players rebind fixed inputs

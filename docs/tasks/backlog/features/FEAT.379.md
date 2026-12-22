@@ -6,6 +6,7 @@ priority: "P3"
 area: "code quality"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-01"
 ---
 
 # FEAT.379 — Strict GDScript typing: untyped and unsafe warnings as errors

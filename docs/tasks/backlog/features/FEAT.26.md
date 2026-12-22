@@ -6,6 +6,7 @@ priority: "P1"
 area: "hud"
 legacy_id: "FEAT.26"
 owner: "unassigned"
+closed: "2026-11-02"
 ---
 
 # FEAT.26 — Room details window: deeper general and developer information; room info and log fonts, wrap, visible resize

@@ -6,6 +6,7 @@ priority: "P2"
 area: "feature"
 legacy_id: "FEAT.102"
 owner: "unassigned"
+closed: "2026-11-02"
 ---
 
 # FEAT.102 — Character textures setting: Low 1K, Medium 2K, High 4K for player-race bodies

@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "0c6dbdc05709 2026-12-14"
 asked_user: "2026-12-16 0c6dbdc05709 07739294fc08fae1 the user decided 2026-12-16: \"Yes, do as you said, close and put stuff on acceptance tab.\" (features and the board fixes to the acceptance page)"
+closed: "2026-12-18"
 ---
 
 # FEAT.612 — Visuals 4: Bree architectural silhouettes, hero props, curbs and wall-base grounding

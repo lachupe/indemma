@@ -6,6 +6,7 @@ priority: "P1"
 area: "gameplay/equipment"
 legacy_id: "FEAT.38"
 owner: "unassigned"
+closed: "2026-11-02"
 ---
 
 # FEAT.38 — Equipment swap sets: owned gear per slot, swap aliases and offers on the panel

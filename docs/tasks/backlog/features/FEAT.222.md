@@ -6,6 +6,7 @@ priority: "P2"
 area: "tools/bake"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-01"
 ---
 
 # FEAT.222 — One preview bake: bake into scratch, run one named test or capture, verify later on the same output

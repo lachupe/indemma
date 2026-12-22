@@ -7,6 +7,7 @@ area: "props/archways"
 legacy_id: "FEAT.143"
 owner: "unassigned"
 superseded_by: "FIX.1241"
+closed: "2026-12-21"
 ---
 
 # FEAT.143 — Special archways (FEAT.97 kind 3): spec choosing the looks, generated placeholders first, Meshy after ~11-06

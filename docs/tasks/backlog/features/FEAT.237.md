@@ -6,6 +6,7 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-29"
 ---
 
 # FEAT.237 — The first minute: start, login, account screens

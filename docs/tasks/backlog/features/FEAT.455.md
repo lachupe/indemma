@@ -6,6 +6,7 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-18"
 ---
 
 # FEAT.455 — Troll height in caves: troll rooms stacked under a room above are held to 4.3 m (6858 under 6859)

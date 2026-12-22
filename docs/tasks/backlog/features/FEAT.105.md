@@ -6,6 +6,7 @@ priority: "P2"
 area: "feature"
 legacy_id: "FEAT.105"
 owner: "unassigned"
+closed: "2026-10-24"
 ---
 
 # FEAT.105 — Space model: the layout's computed geometry in Portal terms (FEAT.83 follow-up)

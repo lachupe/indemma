@@ -6,6 +6,7 @@ priority: "P3"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-29"
 ---
 
 # FEAT.239 — Button order and danger emphasis in dialog feet

@@ -6,6 +6,7 @@ priority: "P3"
 area: "land/readings"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-12"
 ---
 
 # FEAT.196 — Land cover, seasons and rock faces from the rooms' words (study)

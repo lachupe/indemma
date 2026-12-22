@@ -7,6 +7,7 @@ area: "bake/speed"
 renamed_from: []
 owner: "unassigned"
 superseded_by: "PERF.76"
+closed: "2026-12-21"
 ---
 
 # FEAT.182 — Planes tiles in parity order: a 4-deep chain instead of 23 (changes the land once)

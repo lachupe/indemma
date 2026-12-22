@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "a27833ebd048 2026-12-05"
 asked_user: "2026-12-08 a27833ebd048 4f27d3e19077cf25 the user decided 2026-12-08 to skip pictures for these tickets and take them to his acceptance page"
+closed: "2026-12-12"
 ---
 
 # FEAT.441 — Indemma: the player-facing places that still say mume3d (window title, launcher, releases, about) (ADR 0192)

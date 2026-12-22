@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "3ee6c8501ab8 2026-12-06"
 asked_user: "2026-12-08 3ee6c8501ab8 f418d20bc9097296 the user decided 2026-12-08 to skip pictures for these tickets and take them to his acceptance page"
+closed: "2026-12-10"
 ---
 
 # FEAT.531 — Room-word sounds: what a room's description names sounds from where it is (water, fire, forge, bells, birds)

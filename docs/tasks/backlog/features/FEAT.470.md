@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "cd78c7bed111 2026-12-03"
 proven: "8876c97b1b79 2026-12-07 net_fuzz_smoke"
+closed: "2026-12-07"
 ---
 
 # FEAT.470 — ADR 0223 slice 5: a GDScript fuzz of the package decoder and the readers behind it

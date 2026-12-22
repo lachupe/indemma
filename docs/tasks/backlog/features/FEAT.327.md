@@ -6,6 +6,7 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-27"
 ---
 
 # FEAT.327 — Mobile iGPU default: 3D render scale below 1.0 (laptop pixel-bound at 1920x1200)

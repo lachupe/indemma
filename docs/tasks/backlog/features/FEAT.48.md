@@ -6,6 +6,7 @@ priority: "P2"
 area: "hud"
 legacy_id: "FEAT.48"
 owner: "unassigned"
+closed: "2026-10-16"
 ---
 
 # FEAT.48 — Free space of room info and Log passes the mouse to the world

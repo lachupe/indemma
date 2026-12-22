@@ -6,6 +6,7 @@ priority: "P1"
 area: "feature"
 legacy_id: "FEAT.107"
 owner: "unassigned"
+closed: "2026-10-29"
 ---
 
 # FEAT.107 — Faster release bake: planes tiles side by side, stage 2 from stage 1's snapshot, cached stages

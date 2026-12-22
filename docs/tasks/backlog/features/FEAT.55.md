@@ -6,6 +6,7 @@ priority: "P1"
 area: "geometry/presentation"
 legacy_id: "FEAT.55"
 owner: "unassigned"
+closed: "2026-10-25"
 ---
 
 # FEAT.55 — Render audit: one owner for height, placement checked, a map doctor (why the broken spots persist)

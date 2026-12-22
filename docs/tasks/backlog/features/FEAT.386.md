@@ -6,6 +6,7 @@ priority: "P2"
 area: "ui/menu"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-01"
 ---
 
 # FEAT.386 — Settings and Developer menu cleanup: Rules, Load map XML, Demo studio, Save the mob database, Overlay submenu

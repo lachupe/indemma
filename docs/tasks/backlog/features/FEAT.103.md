@@ -6,6 +6,7 @@ priority: "P2"
 area: "ways"
 legacy_id: "FEAT.103"
 owner: "unassigned"
+closed: "2026-11-02"
 ---
 
 # FEAT.103 — Ways up and down: a look under each piece, not ladders everywhere

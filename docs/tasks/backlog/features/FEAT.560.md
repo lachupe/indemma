@@ -7,6 +7,7 @@ area: "feature"
 renamed_from: []
 owner: "unassigned"
 superseded_by: "FEAT.506"
+closed: "2026-12-21"
 ---
 
 # FEAT.560 — Player feedback inside the client (design note, not built)

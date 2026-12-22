@@ -6,6 +6,7 @@ priority: "P2"
 area: "architecture"
 legacy_id: "FEAT.138"
 owner: "unassigned"
+closed: "2026-10-28"
 ---
 
 # FEAT.138 — ARCH.3: the state moves with the code: a private_reach lint, the forwarder lint widened, the Split-files rule

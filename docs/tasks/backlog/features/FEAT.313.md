@@ -6,6 +6,7 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-01"
 ---
 
 # FEAT.313 — People's paved floors: dwarven tiles, one culture-floor rule (Elves' paving joins it)

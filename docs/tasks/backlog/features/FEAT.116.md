@@ -6,6 +6,7 @@ priority: "P1"
 area: "geometry/presentation"
 legacy_id: "FEAT.116"
 owner: "unassigned"
+closed: "2026-12-02"
 ---
 
 # FEAT.116 — Town houses at the right scale: drop the small cottages from cities; new house models sized for our rooms

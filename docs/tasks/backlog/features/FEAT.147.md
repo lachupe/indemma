@@ -6,6 +6,7 @@ priority: "P2"
 area: "architecture/session"
 legacy_id: "FEAT.147"
 owner: "unassigned"
+closed: "2026-12-01"
 ---
 
 # FEAT.147 — ARCH.1: one command sink and one client-verb registry

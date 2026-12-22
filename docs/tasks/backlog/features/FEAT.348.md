@@ -7,6 +7,7 @@ area: "feature"
 renamed_from: []
 owner: "unassigned"
 proven: "2ee3a12a30ec 2026-12-02 gem_stand_smoke,gems_schema_smoke,test_gem_draft.py,test_gems.py,test_socket_fit.py"
+closed: "2026-12-12"
 ---
 
 # FEAT.348 — Sockets step 2a: exit table, turn auto, gem draft tool (no bake change)

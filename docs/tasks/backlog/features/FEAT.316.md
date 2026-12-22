@@ -6,6 +6,7 @@ priority: "P1"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-27"
 ---
 
 # FEAT.316 — On-screen labels and texts in third person: configurable, and shown by distance tied to the dial and zoom

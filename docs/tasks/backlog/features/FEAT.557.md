@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "d99ac042ec60 2026-12-08"
 proven: "f12c91a40ecf 2026-12-08 test_ask_user.py"
+closed: "2026-12-08"
 ---
 
 # FEAT.557 — An ask-user route into stage user for tickets no picture or test can judge (sound, performance)

@@ -6,6 +6,7 @@ priority: "P2"
 area: "feature"
 legacy_id: "FEAT.109"
 owner: "unassigned"
+closed: "2026-10-24"
 ---
 
 # FEAT.109 — Retire the Pandora and ways-reading layers into the hand layer

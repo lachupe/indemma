@@ -6,6 +6,7 @@ priority: "P1"
 area: "review/bake"
 legacy_id: "FEAT.133"
 owner: "unassigned"
+closed: "2026-11-03"
 ---
 
 # FEAT.133 — Review 2026-10-28, bake: 22 ticket drafts to split and run (BAKE.1-22)

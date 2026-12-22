@@ -6,6 +6,7 @@ priority: "P1"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-18"
 ---
 
 # FEAT.556 — A Minimum graphics preset, applied before the first start on fragile adapters (the Mac with a Radeon Pro first)

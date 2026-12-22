@@ -6,6 +6,7 @@ priority: "P2"
 area: "geometry/landmarks"
 legacy_id: "FEAT.129"
 owner: "unassigned"
+closed: "2026-10-29"
 ---
 
 # FEAT.129 — Landmarks, second pass: every landmark in depth, local spaces measured from inside, a terrain search of the descriptions per area

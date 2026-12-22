@@ -7,6 +7,7 @@ area: "feature"
 legacy_id: "FEAT.123"
 owner: "unassigned"
 superseded_by: "FEAT.208"
+closed: "2026-12-21"
 ---
 
 # FEAT.123 — One-direction room scaling: a room narrower one way only, the player and mobs scaled with it

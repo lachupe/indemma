@@ -6,6 +6,7 @@ priority: "P1"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-18"
 ---
 
 # FEAT.566 — A plain land shader for Minimum and Compatibility

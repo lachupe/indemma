@@ -6,6 +6,7 @@ priority: "P1"
 area: "feature"
 legacy_id: "FEAT.52"
 owner: "unassigned"
+closed: "2026-10-24"
 ---
 
 # FEAT.52 — Misty block land rework: peaks on rising land, slopes not cell-line ramps

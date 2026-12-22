@@ -6,6 +6,7 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-18"
 ---
 
 # FEAT.512 — Wimpy from the HP bar: a click on the bar sets wimpy to that level; a button and a binding set wimpy 999

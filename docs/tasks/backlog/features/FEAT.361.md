@@ -7,6 +7,7 @@ area: "feature"
 renamed_from: []
 owner: "unassigned"
 proven: "2ee3a12a30ec 2026-12-02 test_count_bands.py,test_place_walls.py"
+closed: "2026-12-12"
 ---
 
 # FEAT.361 — Miniature wall detectors as bake-verify warn bands (FEAT.360 classes a-d into data/count_bands.json)

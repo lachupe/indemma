@@ -6,6 +6,7 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-01"
 ---
 
 # FEAT.256 — Godot Window popups stand in the dialog region (inventory bulk and destination dialogs, Keys help)

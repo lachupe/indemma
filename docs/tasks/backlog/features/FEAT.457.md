@@ -6,6 +6,7 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-09"
 ---
 
 # FEAT.457 — Client language in tt++ form with Mudlet's rule shape: aliases, keys, variables, actions

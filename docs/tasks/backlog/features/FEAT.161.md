@@ -7,6 +7,7 @@ area: "geometry/exits"
 legacy_id: "FEAT.161"
 owner: "unassigned"
 superseded_by: "FEAT.159"
+closed: "2026-12-12"
 ---
 
 # FEAT.161 — Silent one-ways (274, most NO RETURN marks): how they read without words

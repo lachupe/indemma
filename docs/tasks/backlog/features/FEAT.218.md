@@ -6,6 +6,7 @@ priority: "P2"
 area: "ui/offline"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-01"
 ---
 
 # FEAT.218 — Offline mode answers 'open <dir>' and 'close <dir>' as the game does online: the leaf opens or shuts, the exit is passable or blocked, the same message lines

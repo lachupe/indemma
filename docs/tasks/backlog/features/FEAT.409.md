@@ -6,6 +6,7 @@ priority: "P2"
 area: "hud/input"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-29"
 ---
 
 # FEAT.409 — Mood change shows no confirmation: a Stat button and binding, and the mood shown as sent until stat confirms

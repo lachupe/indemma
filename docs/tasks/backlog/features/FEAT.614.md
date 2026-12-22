@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "5909c3f711c1 2026-12-13"
 asked_user: "2026-12-16 5909c3f711c1 3e64d6a90e9f4d8d the user decided 2026-12-16: \"Yes, do as you said, close and put stuff on acceptance tab.\" (features and the board fixes to the acceptance page)"
+closed: "2026-12-18"
 ---
 
 # FEAT.614 — Visuals 6: Oblique 3/4 town camera framing and diagonal default yaw

@@ -7,6 +7,7 @@ area: "feature"
 renamed_from: []
 owner: "unassigned"
 superseded_by: "FEAT.582"
+closed: "2026-12-21"
 ---
 
 # FEAT.563 — After the group reading gr-1: apply it: instance profiles, contradictions report, Emyn canyons, ambient effects and critters

@@ -6,6 +6,7 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-18"
 ---
 
 # FEAT.288 — Land cover drawing: cover codec and the ground texture array (phases 0 and 2)

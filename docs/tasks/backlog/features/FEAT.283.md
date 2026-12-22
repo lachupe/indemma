@@ -6,6 +6,7 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-15"
 ---
 
 # FEAT.283 — Corpse words choose the body, skeleton or carcass model; the bone cave of the Lhun Valley by hand

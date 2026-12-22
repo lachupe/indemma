@@ -7,6 +7,7 @@ area: "feature"
 renamed_from: []
 owner: "unassigned"
 superseded_by: "FEAT.673"
+closed: "2026-12-21"
 ---
 
 # FEAT.444 — Automatic player scaling in crowded places

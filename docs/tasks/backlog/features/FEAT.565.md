@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "2d505ce0c5a1 2026-12-10"
 asked_user: "2026-12-16 2d505ce0c5a1 334a51c29ed3a04f the user decided 2026-12-16: \"Yes, do as you said, close and put stuff on acceptance tab.\" (features and the board fixes to the acceptance page)"
+closed: "2026-12-18"
 ---
 
 # FEAT.565 — One start ladder: every risky stage of a start recorded before it runs, and a start after a death comes up safer

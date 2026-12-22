@@ -7,6 +7,7 @@ area: "feature"
 renamed_from: []
 owner: "unassigned"
 superseded_by: "FEAT.214"
+closed: "2026-12-21"
 ---
 
 # FEAT.356 — Orc dressing on cave-shell rock: Goblin-town's red-eye banners came with the orc wall kit

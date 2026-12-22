@@ -7,6 +7,7 @@ area: "feature"
 renamed_from: []
 owner: "unassigned"
 superseded_by: "FIX.1155"
+closed: "2026-12-15"
 ---
 
 # FEAT.449 — coordinator_status.sh prints the current coordinator (holder line, --claim)

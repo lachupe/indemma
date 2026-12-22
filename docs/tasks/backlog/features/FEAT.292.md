@@ -6,6 +6,7 @@ priority: "P1"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-18"
 ---
 
 # FEAT.292 — Camera-relative WASD in the low third-person view

@@ -6,6 +6,7 @@ priority: "P2"
 area: "feature"
 legacy_id: "FEAT.30"
 owner: "unassigned"
+closed: "2026-11-02"
 ---
 
 # FEAT.30 — Info window: quiet info on opening, Refresh, ability sets, new layout

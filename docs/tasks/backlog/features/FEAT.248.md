@@ -6,6 +6,7 @@ priority: "P1"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-18"
 ---
 
 # FEAT.248 — Road surface kinds on country ways from the readings' ground.path

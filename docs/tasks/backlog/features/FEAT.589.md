@@ -7,6 +7,7 @@ area: "feature"
 renamed_from: []
 owner: "unassigned"
 superseded_by: "FEAT.467"
+closed: "2026-12-21"
 ---
 
 # FEAT.589 — News reader: MUME's news posts read in a window

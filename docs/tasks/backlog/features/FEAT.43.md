@@ -6,6 +6,7 @@ priority: "P1"
 area: "hud/log"
 legacy_id: "FEAT.43"
 owner: "unassigned"
+closed: "2026-10-25"
 ---
 
 # FEAT.43 — Highlights that draw focus: a Highlight Line rule with stronger effects and colours

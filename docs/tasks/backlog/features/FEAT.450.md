@@ -6,6 +6,7 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-09"
 ---
 
 # FEAT.450 — The launcher as one archive per platform, with its default sources compiled into launcher.pck

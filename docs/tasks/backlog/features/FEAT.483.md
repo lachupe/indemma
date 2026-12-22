@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "f1e828f546a7 2026-12-13"
 asked_user: "2026-12-16 f1e828f546a7 7681f7bd0ccbc624 the user decided 2026-12-16: \"Yes, do as you said, close and put stuff on acceptance tab.\" (features and the board fixes to the acceptance page)"
+closed: "2026-12-18"
 ---
 
 # FEAT.483 — Rescue from a heard call: a 'Rescue X' pill when a group member or ally says or tells resc, kept within MUME's PK rules

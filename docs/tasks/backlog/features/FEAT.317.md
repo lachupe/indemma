@@ -6,6 +6,7 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-20"
 ---
 
 # FEAT.317 — Dwarven grand floors: a border course along the walls

@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "a6d73232a219 2026-12-03"
 proven: "2bf649aadea6 2026-12-07 log_settings_smoke,peeks_smoke,settings_sections_smoke,time_gutter_smoke,transcript_filter_smoke"
+closed: "2026-12-07"
 ---
 
 # FEAT.485 — Timestamps on a key in the Transcript and the Log

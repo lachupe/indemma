@@ -6,6 +6,7 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-15"
 ---
 
 # FEAT.284 — Rough stone wall kit: the Meshy set replaces the code-built boxes (FIX.516 follow-up)

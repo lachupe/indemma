@@ -7,6 +7,7 @@ area: "bake/instances"
 renamed_from: []
 owner: "unassigned"
 superseded_by: "FEAT.229"
+closed: "2026-12-21"
 ---
 
 # FEAT.228 — Footprints, plinths, instance sites and icons (Prancing Pony, Ost-in-Edhil)

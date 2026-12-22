@@ -6,6 +6,7 @@ priority: "P2"
 area: "feature"
 legacy_id: "FEAT.49"
 owner: "unassigned"
+closed: "2026-10-29"
 ---
 
 # FEAT.49 — The bake's skirt: ease the land down to a miniature's footprint edge so no hillside rises over it

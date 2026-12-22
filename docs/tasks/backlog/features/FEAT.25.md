@@ -7,6 +7,7 @@ area: "interface/inventory"
 legacy_id: "FEAT.25"
 owner: "unassigned"
 source: "User request and attached inventory reference, 2026-10-12"
+closed: "2026-11-02"
 ---
 
 # FEAT.25 Inventory redesign: anatomical equipment layout, shared hands and combat feedback

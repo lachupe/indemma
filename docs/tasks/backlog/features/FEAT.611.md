@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "5909c3f711c1 2026-12-13"
 asked_user: "2026-12-16 5909c3f711c1 b3fc50d07d6e9265 the user decided 2026-12-16: \"Yes, do as you said, close and put stuff on acceptance tab.\" (features and the board fixes to the acceptance page)"
+closed: "2026-12-18"
 ---
 
 # FEAT.611 — Visuals 3: PBR roughness and specular variation in palette.gdshader

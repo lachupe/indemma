@@ -6,6 +6,7 @@ priority: "P1"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-20"
 ---
 
 # FEAT.287 — Sockets and gems: one bed in the land or a frame's floor that takes a model, a miniature or an instance front, with a fit check

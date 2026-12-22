@@ -6,6 +6,7 @@ priority: "P1"
 area: "client/hud"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-27"
 ---
 
 # FEAT.281 — Data collection program: a one-time 'please participate' banner for everyone not yet in it, then an entry in the menu

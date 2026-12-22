@@ -9,6 +9,7 @@ owner: "unassigned"
 landed: "7a24580ef1ed 2026-12-13"
 prove_by: "test_status_messages.py,test_status_store.py,test_status_wake.py"
 asked_user: "2026-12-16 7a24580ef1ed 4e4dafe3abb5ea59 the user decided 2026-12-16: \"Yes, do as you said, close and put stuff on acceptance tab.\" (features and the board fixes to the acceptance page)"
+closed: "2026-12-17"
 ---
 
 # FEAT.608 — Board messages wake idle sessions: a waiter, a blocking Stop hook, checked receivers, quiet broadcasts

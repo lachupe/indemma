@@ -7,6 +7,7 @@ area: "feature"
 legacy_id: "FEAT.51"
 owner: "unassigned"
 superseded_by: "FEAT.141"
+closed: "2026-12-21"
 ---
 
 # FEAT.51 — A join pass ahead of runtime: plain compass exits whose rooms do not touch closed by a reviewed tool run

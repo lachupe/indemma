@@ -6,6 +6,7 @@ priority: "P1"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-20"
 ---
 
 # FEAT.320 — Forest rooms read: where the room ends and which exits are open (Mirkwood)

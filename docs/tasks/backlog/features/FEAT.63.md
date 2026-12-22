@@ -7,6 +7,7 @@ area: "assets/tools"
 legacy_id: "FEAT.29 (dressing branch, 2026-10-14; renumbered 63 on landing)"
 owner: "unassigned"
 source: "User request in conversation, 2026-10-14"
+closed: "2026-10-29"
 ---
 
 # FEAT.63 — Tripo P2.0 support in tools/tripo/tripo.py

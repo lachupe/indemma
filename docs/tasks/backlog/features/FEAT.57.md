@@ -6,6 +6,7 @@ priority: "P2"
 area: "feature"
 legacy_id: "FEAT.57"
 owner: "unassigned"
+closed: "2026-10-17"
 ---
 
 # FEAT.57 — Log & Transcript settings: a gear on the prompt line, one dialog, split scrollback

@@ -6,6 +6,7 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-16"
 ---
 
 # FEAT.454 — Sound: music, ambience, fight and spell sounds on one engine (layers, distance, priority)

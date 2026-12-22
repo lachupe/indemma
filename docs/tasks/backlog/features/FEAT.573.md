@@ -7,6 +7,7 @@ area: "feature"
 renamed_from: []
 owner: "unassigned"
 landed: "210c3cb055c6 2026-12-10"
+closed: "2026-12-16"
 ---
 
 # FEAT.573 — The launcher picks the first start's preset from a rough hardware table (GPU generation, RAM), Forward+ and a middle preset otherwise

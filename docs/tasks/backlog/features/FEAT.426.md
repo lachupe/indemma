@@ -6,6 +6,7 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-09"
 ---
 
 # FEAT.426 — Static Qt Core for macOS (one universal build on a Mac CI runner), and the Linux and Windows builder images in the GitHub container registry

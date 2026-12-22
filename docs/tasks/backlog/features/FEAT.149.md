@@ -6,6 +6,7 @@ priority: "P1"
 area: "performance/memory"
 legacy_id: "FEAT.149"
 owner: "unassigned"
+closed: "2026-11-09"
 ---
 
 # FEAT.149 — PERF M2: the room budget never plans past its own low-water mark

@@ -6,6 +6,7 @@ priority: "P2"
 area: "geometry/sides"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-09"
 ---
 
 # FEAT.215 — Question for the user: should the field sides that face a miniature's cell lay anything (hedge, wall, bank) or stay open?

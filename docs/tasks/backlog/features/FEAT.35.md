@@ -6,6 +6,7 @@ priority: "P1"
 area: "hud/log"
 legacy_id: "FEAT.35"
 owner: "unassigned"
+closed: "2026-10-25"
 ---
 
 # FEAT.35 — Gag editor: click a Log line to make a Gag (spans, placeholders, alternatives, colour)

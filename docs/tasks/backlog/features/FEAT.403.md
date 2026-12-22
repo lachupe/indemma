@@ -6,6 +6,7 @@ priority: "P2"
 area: "editor/props"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-18"
 ---
 
 # FEAT.403 — Props editor: the Codex review's small fixes (guide, search by shown names, clear Reset room and Put back)

@@ -6,6 +6,7 @@ priority: "P1"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-18"
 ---
 
 # FEAT.303 — Active area: one defined place in a room for figures, mobs and loot; placement rules and forest density rebuilt round it

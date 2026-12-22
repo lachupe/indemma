@@ -7,6 +7,7 @@ area: "feature"
 renamed_from: []
 owner: "unassigned"
 landed: "c9538ed978ea 2026-12-18"
+closed: "2026-12-18"
 ---
 
 # FEAT.544 — Player sounds and music: a sounds folder that overrides catalogue sounds by name and adds the player's own

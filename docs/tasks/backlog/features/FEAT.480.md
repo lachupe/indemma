@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "4c9c4cf54218 2026-12-03"
 proven: "2bf649aadea6 2026-12-07 badges_smoke,fight_prompt_smoke"
+closed: "2026-12-07"
 ---
 
 # FEAT.480 — Fight line reads like MUME's prompt: your HP, the target and its condition, the tank and its condition

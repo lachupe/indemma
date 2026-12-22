@@ -6,6 +6,7 @@ priority: "P1"
 area: "geometry/exits"
 legacy_id: "FEAT.142"
 owner: "unassigned"
+closed: "2026-11-08"
 ---
 
 # FEAT.142 — EdgeWay: one owner record per edge, read-only first, with the exits census as a tool (exits packages 0, 0b, 1)

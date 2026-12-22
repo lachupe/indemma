@@ -6,6 +6,7 @@ priority: "P2"
 area: "gameplay/input"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-01"
 ---
 
 # FEAT.394 — Config layers: shipped core, personal include files, character file; review every alias

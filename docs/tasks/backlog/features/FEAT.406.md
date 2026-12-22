@@ -6,6 +6,7 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-30"
 ---
 
 # FEAT.406 — Apply gathered finds (examines, looks, exits) into the game's data once their topic is done

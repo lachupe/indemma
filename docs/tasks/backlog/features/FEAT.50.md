@@ -6,6 +6,7 @@ priority: "P2"
 area: "feature"
 legacy_id: "FEAT.50"
 owner: "unassigned"
+closed: "2026-10-16"
 ---
 
 # FEAT.50 — Unqalome's icy chasm: everything ice or iced over, more ice the deeper, slippery ground

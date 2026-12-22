@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "ae4a59978ed1 2026-12-03"
 proven: "2bf649aadea6 2026-12-07 link_quality_smoke"
+closed: "2026-12-07"
 ---
 
 # FEAT.465 — Link mark: with the built-in MMapper show MUME's link quality (ping, loss, jitter) instead of MMapper's states

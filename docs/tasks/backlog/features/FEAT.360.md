@@ -7,6 +7,7 @@ area: "feature"
 renamed_from: []
 owner: "unassigned"
 verified_before: "2026-12-02"
+closed: "2026-12-12"
 ---
 
 # FEAT.360 — Miniature wall detectors: four classes counted from the shipped world (batch D1)

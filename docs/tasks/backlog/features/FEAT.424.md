@@ -6,6 +6,7 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-09"
 ---
 
 # FEAT.424 — Release launcher: picks the renderer and graphics preset on first start by test starts, then downloads and installs the packs and updates

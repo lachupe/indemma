@@ -6,6 +6,7 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-28"
 ---
 
 # FEAT.362 — Review the client input system (keys window, #do actions, door and target variables) against its original design

@@ -6,6 +6,7 @@ priority: "P2"
 area: "feature"
 legacy_id: "FEAT.31"
 owner: "unassigned"
+closed: "2026-12-01"
 ---
 
 # FEAT.31 — Oil flasks refill the lantern: inventory actions on the flask and the lantern

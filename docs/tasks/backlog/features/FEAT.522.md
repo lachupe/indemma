@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "159a7eb9311a 2026-12-10"
 asked_user: "2026-12-16 159a7eb9311a 5b71c0d3841d01f2 the user decided 2026-12-16: \"Yes, do as you said, close and put stuff on acceptance tab.\" (features and the board fixes to the acceptance page)"
+closed: "2026-12-18"
 ---
 
 # FEAT.522 — The MMapper batch for effect events (MMapper and client decoding)

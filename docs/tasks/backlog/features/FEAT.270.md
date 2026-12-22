@@ -7,6 +7,7 @@ area: "feature"
 renamed_from: []
 owner: "unassigned"
 superseded_by: "FEAT.513"
+closed: "2026-12-21"
 ---
 
 # FEAT.270 — Fresh corpses: a killed mob or player lies as its own model in its death pose

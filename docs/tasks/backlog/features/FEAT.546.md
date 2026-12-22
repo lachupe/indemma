@@ -7,6 +7,7 @@ area: "feature"
 renamed_from: []
 owner: "unassigned"
 superseded_by: "FEAT.456"
+closed: "2026-12-09"
 ---
 
 # FEAT.546 — One store and one pass for the player's line rules

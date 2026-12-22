@@ -6,6 +6,7 @@ priority: "P2"
 area: "client/share"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-01"
 ---
 
 # FEAT.280 — mrequest only uploads to the Worker; no local mapedit inbox on any machine

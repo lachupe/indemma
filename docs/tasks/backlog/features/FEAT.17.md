@@ -9,6 +9,7 @@ owner: "unassigned"
 source: "docs/history/todo-before-2026-10-12.md"
 source_sha256: "36da875343fa5f127512ab6b306c26d6144408ba8b946b10ef9aa39d0a350ec8"
 source_lines: "1185-1197"
+closed: "2026-11-02"
 ---
 
 # FEAT.17 Murals: carvings, paintings and scrawls on the walls where the text names them

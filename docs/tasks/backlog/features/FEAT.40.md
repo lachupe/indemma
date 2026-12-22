@@ -7,6 +7,7 @@ area: "gameplay/tracking"
 legacy_id: "FEAT.40"
 owner: "unassigned"
 superseded_by: "FEAT.486"
+closed: "2026-12-03"
 ---
 
 # FEAT.40 — Tracks: read the tracks in a room, quick track and pursue

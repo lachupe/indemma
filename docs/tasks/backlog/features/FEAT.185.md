@@ -6,6 +6,7 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-03"
 ---
 
 # FEAT.185 — One money widget: gold, silver and copper as numbers with coin icons, used everywhere money is shown

@@ -6,6 +6,7 @@ priority: "P2"
 area: "geometry/space-model"
 legacy_id: "FEAT.119"
 owner: "unassigned"
+closed: "2026-10-29"
 ---
 
 # FEAT.119 — Miniatures that stand on their own cells are rooms of the world, not spaces

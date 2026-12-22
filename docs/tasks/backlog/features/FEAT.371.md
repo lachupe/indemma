@@ -6,6 +6,7 @@ priority: "P2"
 area: "editor"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-01"
 ---
 
 # FEAT.371 — Prop editor (OverlayEditor) split out of the geometry editor and kept

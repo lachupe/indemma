@@ -6,6 +6,7 @@ priority: "P1"
 area: "feature"
 legacy_id: "FEAT.37"
 owner: "unassigned"
+closed: "2026-10-29"
 ---
 
 # FEAT.37 — Test tiers: a nightly tier; timing checks only on an idle machine; slimmer instance_cache and local_spaces

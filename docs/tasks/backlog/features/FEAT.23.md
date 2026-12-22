@@ -6,6 +6,7 @@ priority: "P1"
 area: "geometry/presentation"
 legacy_id: "FEAT.23"
 owner: "unassigned"
+closed: "2026-10-29"
 ---
 
 # FEAT.23 — File mapedit requests in the client and process compatible edits in batches

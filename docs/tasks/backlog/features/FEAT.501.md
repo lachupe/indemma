@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "870c7c74e66e 2026-12-04"
 asked_user: "2026-12-08 870c7c74e66e 8a2698e993db282a the user decided 2026-12-08 to skip pictures for these tickets and take them to his acceptance page"
+closed: "2026-12-12"
 ---
 
 # FEAT.501 — Minimap: exits between rooms drawn as yellow lines, as MMapper and the normal view draw them

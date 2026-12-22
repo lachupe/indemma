@@ -6,6 +6,7 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-16"
 ---
 
 # FEAT.528 — Sound engine: buses, listener at the body, Settings > Sound, and the sound strip over the minimap (mute, music, ambience, volume)

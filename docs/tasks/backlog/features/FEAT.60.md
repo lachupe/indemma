@@ -6,6 +6,7 @@ priority: "P2"
 area: "feature"
 legacy_id: "FEAT.60"
 owner: "unassigned"
+closed: "2026-10-25"
 ---
 
 # FEAT.60 — One action bar for any command: skills, spells, aliases, commands, with or without a key

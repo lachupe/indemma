@@ -6,6 +6,7 @@ priority: "P1"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-03"
 ---
 
 # FEAT.183 — Shop: list the single pieces of a stack (shop.pieces) so one with its own price and state can be picked and bought

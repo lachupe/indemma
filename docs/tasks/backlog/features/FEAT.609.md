@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "f6e9f08c1bea 2026-12-13"
 asked_user: "2026-12-16 f6e9f08c1bea a82e8e31ef3da4cb the user decided 2026-12-16: \"Yes, do as you said, close and put stuff on acceptance tab.\" (features and the board fixes to the acceptance page)"
+closed: "2026-12-18"
 ---
 
 # FEAT.609 — Visuals 1: Lighting and post-processing pass (AgX, subtle bloom, SSAO/SSR, sky ambient, aerial haze)

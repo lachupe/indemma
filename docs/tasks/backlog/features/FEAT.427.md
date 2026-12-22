@@ -6,6 +6,7 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-01"
 ---
 
 # FEAT.427 — Rename the core's Godot wrapper: native/mume_core and libmume_core to mumecore_godot, class MumeCore to MumeCoreGodot

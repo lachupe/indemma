@@ -7,6 +7,7 @@ area: "session/data"
 renamed_from: []
 owner: "unassigned"
 superseded_by: "FEAT.405"
+closed: "2026-12-21"
 ---
 
 # FEAT.203 — Sharing finds with the project: ask at first start, explain what is sent, a setting, and send examines, looks and exits too

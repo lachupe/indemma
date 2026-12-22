@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "52054e8f8631 2026-12-06"
 proven: "2bf649aadea6 2026-12-07 fx_player_smoke,spell_sounds_smoke,test_spell_table.py"
+closed: "2026-12-07"
 ---
 
 # FEAT.536 — Spell table and FxPlayer's sounded signal: every spell and cast names its sound moments, drawn or not

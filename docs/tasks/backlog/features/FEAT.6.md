@@ -9,6 +9,7 @@ owner: "unassigned"
 source: "docs/history/todo-before-2026-10-12.md"
 source_sha256: "36da875343fa5f127512ab6b306c26d6144408ba8b946b10ef9aa39d0a350ec8"
 source_lines: "1020-1051"
+closed: "2026-10-16"
 ---
 
 # FEAT.6 Zones on the zoomed-out map: outlines, a hover name, a zone page, found zones

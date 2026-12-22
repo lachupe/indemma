@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "f4e0167c1432 2026-12-05"
 proven: "2bf649aadea6 2026-12-07 launcher_chunks_smoke,test_release_delta.py"
+closed: "2026-12-07"
 ---
 
 # FEAT.511 — Release download parts of about 100 MB, and files of the same bytes uploaded once

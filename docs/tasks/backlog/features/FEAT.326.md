@@ -6,6 +6,7 @@ priority: "P1"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-27"
 ---
 
 # FEAT.326 — land_package --resume: a failed package keeps its branch and bake, takes fixes on top, rebakes only what they touch

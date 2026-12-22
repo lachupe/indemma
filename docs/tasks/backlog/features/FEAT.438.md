@@ -7,6 +7,7 @@ area: "feature"
 renamed_from: []
 owner: "unassigned"
 landed: "bd1a407c0 2026-12-02"
+closed: "2026-12-18"
 ---
 
 # FEAT.438 — Consent and developer dialogs: lead with state, name the outcome

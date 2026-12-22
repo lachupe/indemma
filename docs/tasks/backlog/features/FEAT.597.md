@@ -6,6 +6,7 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-18"
 ---
 
 # FEAT.597 — Copy / Reset Char…: copy another character's rules, reset to a class starter or wipe to System + Core, a .bak first; no Open folder or Import buttons

@@ -6,6 +6,7 @@ priority: "P1"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-18"
 ---
 
 # FEAT.516 — Piece store slice 2: edges as pieces, edges.json.gz from one Python exporter, the rooms mode and edges_merge deleted (option A)

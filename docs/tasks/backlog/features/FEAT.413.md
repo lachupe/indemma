@@ -6,6 +6,7 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-29"
 ---
 
 # FEAT.413 — Mood: a click opens the list of moods; keys and in-fight quick actions for aggressive and wimpy

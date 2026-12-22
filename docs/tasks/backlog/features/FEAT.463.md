@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "2cacd5c18407 2026-12-03"
 proven: "2bf649aadea6 2026-12-07 live_capture_smoke,mapedit_request_smoke,menu_smoke"
+closed: "2026-12-07"
 ---
 
 # FEAT.463 — Report button in the top bar runs #createticket; a wizard page explains map requests

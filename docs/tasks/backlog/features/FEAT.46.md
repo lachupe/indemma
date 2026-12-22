@@ -6,6 +6,7 @@ priority: "P1"
 area: "hud"
 legacy_id: "FEAT.46"
 owner: "unassigned"
+closed: "2026-10-25"
 ---
 
 # FEAT.46 — Alias panel in the stats corner: any alias placed as a button

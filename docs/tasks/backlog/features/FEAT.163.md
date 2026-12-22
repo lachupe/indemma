@@ -7,6 +7,7 @@ area: "feature"
 legacy_id: "FEAT.163"
 owner: "unassigned"
 superseded_by: "PERF.79"
+closed: "2026-12-21"
 ---
 
 # FEAT.163 — Incremental release bake: start at the earliest changed stage, re-solve only the touched tiles

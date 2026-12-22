@@ -6,6 +6,7 @@ priority: "P2"
 area: "gameplay/input"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-01"
 ---
 
 # FEAT.365 — Client language 1a: every key and menu entry a binding to a command; #do and the key table removed

@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "9186efbf31ce 2026-12-03"
 proven: "8876c97b1b79 2026-12-07 key_cycles_smoke,key_hints_smoke,key_presses_smoke,peeks_smoke,test_default_bindings.py,test_input_owner.py"
+closed: "2026-12-07"
 ---
 
 # FEAT.478 — Press and release bindings (+cmd / -cmd), combos that fire on the second key, held and switching effects

@@ -5,6 +5,7 @@ status: "done"
 priority: "P2"
 area: "inventory/room items/looting"
 legacy_id: "FEAT.24"
+closed: "2026-12-17"
 ---
 
 # FEAT.24 — Ground items visible at a glance, selective models and shared looting dialog

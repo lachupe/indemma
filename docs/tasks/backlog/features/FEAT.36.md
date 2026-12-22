@@ -6,6 +6,7 @@ priority: "P3"
 area: "feature"
 legacy_id: "FEAT.36"
 owner: "unassigned"
+closed: "2026-10-16"
 ---
 
 # FEAT.36 — A Log filter to hide the client's own automatic commands (the (auto) lines), all or per source

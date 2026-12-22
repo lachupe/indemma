@@ -6,6 +6,7 @@ priority: "P1"
 area: "gameplay/input"
 legacy_id: "FEAT.45"
 owner: "unassigned"
+closed: "2026-11-02"
 ---
 
 # FEAT.45 — Two-key combos: hold two letters together, the binding fires when both are released

@@ -6,6 +6,7 @@ priority: "P1"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-27"
 ---
 
 # FEAT.383 — Natural land light: the land lit by the sky and the sun like everything else (shadows, sky ambient, bounce light), as a Graphics choice beside today's map light

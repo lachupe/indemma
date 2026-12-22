@@ -6,6 +6,7 @@ priority: "P2"
 area: "feature"
 legacy_id: "FEAT.32"
 owner: "unassigned"
+closed: "2026-12-17"
 ---
 
 # FEAT.32 — Sell your own items in a shop from the inventory, not only the shop window's Yours tab

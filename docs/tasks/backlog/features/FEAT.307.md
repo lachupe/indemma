@@ -6,6 +6,7 @@ priority: "P1"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-20"
 ---
 
 # FEAT.307 — Third person: the mouse turns the camera without a button held

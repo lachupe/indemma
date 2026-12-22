@@ -6,6 +6,7 @@ priority: "P2"
 area: "feature"
 legacy_id: "FEAT.28"
 owner: "unassigned"
+closed: "2026-11-02"
 ---
 
 # FEAT.28 — Review and redo the procedurally built props: a list with descriptions and generation prompts

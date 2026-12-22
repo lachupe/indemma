@@ -6,6 +6,7 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-20"
 ---
 
 # FEAT.318 — Desolation states: ruined, burned, overgrown land, roads and farms from the rooms' words

@@ -6,6 +6,7 @@ priority: "P2"
 area: "feature"
 legacy_id: "FEAT.59"
 owner: "unassigned"
+closed: "2026-12-17"
 ---
 
 # FEAT.59 — No menu bar in play: a corner game menu, one tabbed Settings window, settings where they belong

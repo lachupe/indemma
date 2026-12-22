@@ -6,6 +6,7 @@ priority: "P1"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-30"
 ---
 
 # FEAT.417 — Play knowledge leaves the client only as reviewed updates: no writes to tracked data

@@ -6,6 +6,7 @@ priority: "P2"
 area: "tools"
 legacy_id: "FEAT.47"
 owner: "unassigned"
+closed: "2026-10-29"
 ---
 
 # FEAT.47 — One data store outside git for both machines (laptop and desktop): assets, maps and releases

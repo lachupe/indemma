@@ -6,6 +6,7 @@ priority: "P3"
 area: "feature"
 legacy_id: "FEAT.106"
 owner: "unassigned"
+closed: "2026-10-24"
 ---
 
 # FEAT.106 — A space's seed and placing order by stored numbers, not the id before the rekey (FEAT.83 follow-up)

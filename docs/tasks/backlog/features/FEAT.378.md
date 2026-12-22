@@ -7,6 +7,7 @@ area: "feature"
 renamed_from: []
 owner: "unassigned"
 superseded_by: "FEAT.723"
+closed: "2026-12-22"
 ---
 
 # FEAT.378 — Volumetric sky clouds behind Game > Graphics (study: clayjohn-style raymarch in sky.gdshader, flat layer fallback)

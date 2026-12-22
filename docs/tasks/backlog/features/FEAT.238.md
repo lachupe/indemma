@@ -6,6 +6,7 @@ priority: "P3"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-18"
 ---
 
 # FEAT.238 — Bundle a monospace font

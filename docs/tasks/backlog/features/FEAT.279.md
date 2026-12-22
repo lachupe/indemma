@@ -6,6 +6,7 @@ priority: "P2"
 area: "services/finds"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-01"
 ---
 
 # FEAT.279 — Worker queue: a request is deleted from the Cloudflare Worker once it is filed or rejected; no per-machine pull position

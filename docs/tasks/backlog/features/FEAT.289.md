@@ -6,6 +6,7 @@ priority: "P2"
 area: "bake/land"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-17"
 ---
 
 # FEAT.289 — Bake terrain hints from the lc-3 land reading: shape and rock first

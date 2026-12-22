@@ -7,6 +7,7 @@ area: "feature"
 renamed_from: []
 owner: "unassigned"
 superseded_by: "PERF.110"
+closed: "2026-12-21"
 ---
 
 # FEAT.388 — Measure and safely reuse unchanged release edges

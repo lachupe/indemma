@@ -7,6 +7,7 @@ area: "feature"
 renamed_from: []
 owner: "unassigned"
 superseded_by: "FEAT.625"
+closed: "2026-12-21"
 ---
 
 # FEAT.373 — Bounce light trial: SSAO/SSIL and SDFGI as graphics options

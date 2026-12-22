@@ -6,6 +6,7 @@ priority: "P2"
 area: "feature"
 legacy_id: "FEAT.54"
 owner: "unassigned"
+closed: "2026-10-16"
 ---
 
 # FEAT.54 — The Grey Havens' gulf: walkable sea and deep sea apart, blue, with waves

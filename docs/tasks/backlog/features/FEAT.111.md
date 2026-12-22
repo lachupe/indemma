@@ -6,6 +6,7 @@ priority: "P2"
 area: "feature"
 legacy_id: "FEAT.111"
 owner: "unassigned"
+closed: "2026-10-29"
 ---
 
 # FEAT.111 — Partial bake: re-bake only what a change reaches, spreading until it settles

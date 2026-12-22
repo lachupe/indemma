@@ -6,6 +6,7 @@ priority: "P1"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-02"
 ---
 
 # FEAT.297 — Distance dial: buildings at 0.8 of the room, landmarks keep their size

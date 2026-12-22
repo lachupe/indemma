@@ -6,6 +6,7 @@ priority: "P1"
 area: "hud/presentation"
 legacy_id: "FEAT.27"
 owner: "unassigned"
+closed: "2026-11-02"
 ---
 
 # FEAT.27 — Compact room information and details, explanatory tooltips, stats and equipment icons

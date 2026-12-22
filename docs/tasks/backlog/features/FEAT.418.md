@@ -6,6 +6,7 @@ priority: "P2"
 area: "release"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-09"
 ---
 
 # FEAT.418 — Release build for Linux, Windows and macOS with an update-ready data split

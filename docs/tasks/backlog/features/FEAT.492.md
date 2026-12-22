@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "0ac8ff8a3f52 2026-12-16"
 asked_user: "2026-12-16 0ac8ff8a3f52 d48bc874491c12cd the user decided 2026-12-16: \"Yes, do as you said, close and put stuff on acceptance tab.\" (features and the board fixes to the acceptance page)"
+closed: "2026-12-18"
 ---
 
 # FEAT.492 — Group manager window: core avatars, small bars, hidden, capacity, scale and where each card stands

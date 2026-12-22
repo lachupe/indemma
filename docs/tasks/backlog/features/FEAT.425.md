@@ -6,6 +6,7 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-09"
 ---
 
 # FEAT.425 — Release pipeline on GitHub CI: executable, native libraries and launcher for Linux, Windows and macOS; packs from the desktop

@@ -6,6 +6,7 @@ priority: "P1"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-25"
 ---
 
 # FEAT.355 — Capture console: one running client takes a queue of setup and screenshot commands

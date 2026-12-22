@@ -7,6 +7,7 @@ area: "feature"
 renamed_from: []
 owner: "unassigned"
 superseded_by: "FEAT.588"
+closed: "2026-12-21"
 ---
 
 # FEAT.590 — Player-made HUD values: #show zones for the floating tells and the fight band, and gauges
