@@ -685,7 +685,7 @@ func follow(current: String) -> void:
 	var entrance: int = int(record.get("front_level", 0))
 	var shown: Vector2i = StoreyRead.shown_storeys(layout, space, current) + Vector2i.ONE * entrance
 	body_room = current if catalogue.rooms.has(current) and layout.space_of(current) == space else ""
-	if shown == levels and _followed:
+	if shown == levels and _followed and not covers_changed():
 		return
 	_followed = true
 	levels = shown
@@ -697,6 +697,7 @@ func follow(current: String) -> void:
 		remove_child(roofs[key])
 		roofs[key].queue_free()
 	roofs.clear()
+	lid_covers.clear()
 	for id: String in wanted:
 		add_lid_for(id)
 	var entrance_drawn: bool = shown.x <= entrance and entrance <= shown.y
@@ -708,6 +709,17 @@ func follow(current: String) -> void:
 var drawn_signature: int = 0
 
 var _followed: bool = false
+
+var lid_covers: Dictionary[String, Array] = {}
+
+func lids_seen() -> BuildingIndex.Seen:
+	return window.roofing.lids_seen() if window != null else null
+
+func covers_changed() -> bool:
+	for key: String in lid_covers:
+		if BuildingIndex.covers(buildings.building(key), catalogue.layout, lids_seen()) != lid_covers[key]:
+			return true
+	return false
 
 func cellar_only() -> bool:
 	return display == "miniature" and levels.y < int(record.get("front_level", 0))
@@ -850,7 +862,10 @@ func add_lid_for(id: String) -> void:
 	if key.is_empty() or shell != null or natural:
 		return
 	if not roofs.has(key):
-		var cluster: Dictionary = BuildingIndex.on_level(buildings.building(key), levels.y, levels.y, catalogue.layout)
+		var building := buildings.building(key)
+		if building.has("over"):
+			lid_covers[key] = BuildingIndex.covers(building, catalogue.layout, lids_seen())
+		var cluster: Dictionary = BuildingIndex.on_level(building, levels.y, levels.y, catalogue.layout, lids_seen())
 		if cluster.is_empty():
 			return
 		var roof := MapRoof.new()

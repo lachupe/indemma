@@ -165,6 +165,14 @@ func run() -> void:
 		and not bool(BuildingIndex.on_level(covered, covered_level)["capped"][0]),
 		"MAPEDIT.33: with only its own storey drawn, nothing covers the house and it gets its lid")
 	check(bool(covered["capped"][0]), "MAPEDIT.33: and the building's own record is left as it was")
+	var beneath := covered.duplicate()
+	beneath["over"] = [["4"]]
+	var over_level: int = catalogue.layout.storey_of("4")
+	check(bool(BuildingIndex.on_level(beneath, covered_level, covered_level, catalogue.layout, BuildingIndex.Seen.new(over_level, ""))["capped"][0]),
+		"FIX.1496: a room of another place drawn over the house is its cover while that room's storey is shown")
+	check(not bool(BuildingIndex.on_level(beneath, covered_level, covered_level, catalogue.layout, BuildingIndex.Seen.new(over_level - 1, ""))["capped"][0])
+		and not bool(BuildingIndex.on_level(beneath, covered_level, covered_level + 1, catalogue.layout)["capped"][0]),
+		"FIX.1496: seen from under that room, the house has its lid")
 	var climbing: Dictionary = index.building("23")
 	check(not bool(climbing["eaves"][0][1]), "No eave reaches over ground that rises a storey")
 	var hidden := MapRoof.new()

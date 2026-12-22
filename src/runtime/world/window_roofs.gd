@@ -116,7 +116,7 @@ func lay_lid(roof: MapRoof, cluster: Dictionary) -> void:
 func add_roof(key: String) -> void:
 	var level: int = roof_level(key)
 	var top: int = top_storey()
-	var cluster: Dictionary = BuildingIndex.on_level(window.buildings.building(key), level, top, window.catalogue.layout)
+	var cluster: Dictionary = BuildingIndex.on_level(window.buildings.building(key), level, top, window.catalogue.layout, lids_seen())
 	if cluster.is_empty() or BuildingIndex.unwalled(window.catalogue, TypedRead.text(cluster, "anchor")) or walked_over(key, cluster, level):
 		return
 	var roof := MapRoof.new()
@@ -130,6 +130,7 @@ func add_roof(key: String) -> void:
 	MaterialLibrary.keep_under(roof)
 	roof.set_meta("level", level)
 	roof.set_meta("over_drawn", level + 1 <= top)
+	roof.set_meta("covers", covers_of(key))
 	roofs[key] = roof
 	roof_changes += 1
 	follow_turf_walls(window, roof, roof.holds(window.current))
@@ -153,6 +154,12 @@ func walked_over(key: String, cluster: Dictionary, level: int) -> bool:
 ## The highest storey the window draws (window_rooms()): the body's, or the top of its frame through the eyes in a
 ## space that shows what lies below. A room over a building covers it in place of a lid only on a storey up to this
 ## (BuildingIndex.on_level(), MAPEDIT.33).
+func lids_seen() -> BuildingIndex.Seen:
+	return BuildingIndex.Seen.new(top_storey(), window.current)
+
+func covers_of(key: String) -> Array[bool]:
+	return BuildingIndex.covers(window.buildings.building(key), window.catalogue.layout, lids_seen())
+
 func top_storey() -> int:
 	if window.view_regime() == ViewRegime.EYES and window.catalogue != null and window.catalogue.rooms.has(window.current) \
 			and StoreyRead.below_shown(window.catalogue.layout, window.catalogue.layout.frame_of(window.current)):
@@ -182,6 +189,8 @@ func roof_stale(key: String) -> bool:
 		return false
 	var level: int = roof_level(key)
 	if stale_roofs.has(key) or int(roofs[key].get_meta("level", window.horizon.level)) != level:
+		return true
+	if roofs[key].get_meta("covers", []) != covers_of(key):
 		return true
 	if bool(roofs[key].get_meta("over_drawn", false)) == (level + 1 <= top_storey()):
 		return false

@@ -18,6 +18,7 @@ LOOKS_PATH = ROOT / "data" / "house_kit" / "elven_looks.json"
 OUT_PATH = ROOT / "data" / "house_kit" / "elven_roofs.json"
 WORDS_PATH = ROOT / "data" / "vocab" / "room_words.json"
 PEOPLE = ("elven", "silvan")
+EAVE_SIDES = ("west", "north", "east", "south")
 
 
 def read(path: Path):
@@ -47,9 +48,11 @@ def roofed_rooms(world, rows: dict) -> dict[str, dict]:
         if any(open_kind.search(world.words(room)[0]) for room in cluster["rooms"]):
             continue
         many, capped = collections.Counter(cluster["rooms"]), dict(zip(cluster["rooms"], cluster["capped"], strict=True))
+        eaves = dict(zip(cluster["rooms"], cluster["eaves"], strict=True))
         for room, count in many.items():
             if count == 1:
-                out[str(room)] = {"look": str(roof.get("elven_roof", "")), "house": str(key), "capped": bool(capped.get(room, False))}
+                out[str(room)] = {"look": str(roof.get("elven_roof", "")), "house": str(key), "capped": bool(capped.get(room, False)),
+                                  "shut": [side for side, free in zip(EAVE_SIDES, eaves[room], strict=True) if not free]}
     return out
 
 
@@ -73,7 +76,7 @@ def touching(one: list, other: list) -> str:
 
 
 def stops(rows: dict, stands: dict, held: dict[str, dict], cells: list[B.Cell]) -> set[tuple[str, str]]:
-    out = set()
+    out = {(cell.key, side) for cell in cells for side in held[cell.key]["shut"]}
     for cell in cells:
         for other, row in rows.items():
             side = touching(rows[cell.key], row) if other != cell.key and row[4] == rows[cell.key][4] and float(row[5]) > float(rows[cell.key][5]) - 0.01 else ""
