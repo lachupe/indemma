@@ -1,6 +1,6 @@
 ---
 status: current
-checked: 2026-12-13
+checked: 2026-12-21
 ---
 # The release bake, step by step
 
@@ -560,14 +560,9 @@ The plan and the tickets are in [the bake track](../plan/bake-track.md); this is
 
 ## Stale places in older docs
 
-- [bake-pipeline.md](bake-pipeline.md): its step table says 4 is Godot (Python since 12-13), 1r writes `relief.json` (it
-  puts `relief` pieces), 1t is "measured by the next cold bake" (2.4 s) and there are 10 Godot steps (9); its Inputs table
-  names `data/world/reading_facts.json` and `--readings FILE` (the facts are `fact` pieces; `--readings store|off`).
 - [bake-track.md](../plan/bake-track.md) section 4 (dated 12-12): 1m, 1t and 4 are done, and 1t and 4 are Python.
 - ADR 0328: its consequence "the file-copy keep (`bake/shared/step_keep.py`) goes" is done; its rule that only the exporters
   at the end write files does not hold yet for 20 steps.
-- This page before 2026-12-13 described a 12-04 bake (reading facts under `data/world/`, the bake facts in Godot, found land
-  after the bake outside the steps).
 
 ## Appendix: the tile formats
 
