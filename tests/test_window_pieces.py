@@ -84,11 +84,6 @@ class Fixture(unittest.TestCase):
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
         self.folder = folder.name
-        scratch = os.path.join(self.folder, "scratch")
-        os.mkdir(scratch)
-        patch = mock.patch.dict(os.environ, {"SCRATCH": scratch})
-        patch.start()
-        self.addCleanup(patch.stop)
         self.rooms = {name: {"name": name, "x": x, "y": 10, "z": 0} for name, x in (("1", 10), ("2", 11), ("3", 600), ("4", 1200))}
         self.beside, self.shifts, self.solve, self.prepared_from = "map one", None, solve, None
         self.store = Store(os.path.join(self.folder, "store.sqlite"))
@@ -219,6 +214,14 @@ class KeptWindows(Fixture):
 
 class FilesAndCode(Fixture):
     """What a solve uses beside its problem names itself: a file it opens, one another call read before it in the same process, a kernel, its code."""
+
+    def setUp(self):
+        super().setUp()
+        scratch = os.path.join(self.folder, "scratch")
+        os.mkdir(scratch)
+        patch = mock.patch.dict(os.environ, {"SCRATCH": scratch})
+        patch.start()
+        self.addCleanup(patch.stop)
 
     def opening(self, path):
         def solve_from_a_file(problem):
