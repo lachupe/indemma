@@ -63,3 +63,7 @@ indemma-libs fix/review-batch-1222 @ 923a4f244776ea2f516f8dd54a7d271f8eb30c88, o
 ## Review 2026-12-22
 
 Fresh review: FIX FIRST. Paging back or redisplaying (b, r) publishes page 1 as whole or doubles rows; repair under way on the same branch. FIX.1335, PERF.163, FIX.1336 and the FIX.1440 part: LAND. Client, later and no regression: a listing with complete:false may only add or update things, never conclude that one is gone, and must not mark equipment or inventory as known. Details: <storage>/readings/cpp-review-1221/review-batch.md.
+
+## Ready to land 2026-12-22
+
+indemma-libs fix/review-batch-1222 @ 56b0a5aad199a52d72dcfd38a3392589dca5b502: review findings repaired and read again by the lead session, 35 of 35 suites (worker's run). Lands after FIX.1406 and FIX.1330, on which it is built.
