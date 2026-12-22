@@ -39,7 +39,7 @@ Outcome: every bake piece's key (its digest) includes the hash of the code that 
 touches and a primed store never hands back a result of old code. The hand-kept version strings in the keys go.
 Depends on: none
 Constraints: ADR 0314 / 0324 / 0355 (the one code rule: bake/shared/code_ran.py records the code a step ran; a step's record is its
-freshness key); FEAT.517 B1 (pieces: "a bake on a primed store gives the bytes a bake on an empty one gives").
+freshness key); BAKE.123 B1 (pieces: "a bake on a primed store gives the bytes a bake on an empty one gives").
 
 Fact and owner: new fact (the piece key covers its producing code); owner proposed bake/shared/surface_pieces.py:Hasher and
 bake/shared/step_pieces.py, fed by bake/shared/code_ran.py.
@@ -69,7 +69,7 @@ unverified (check first: if the store drops a step's kinds when its record chang
 
 ## Decisions and evidence
 
-- Filed by the FEAT.517 needles worker at the coordinator's ask; storage/branch-review-1216/d-517-notes.md.
+- Filed by the BAKE.123 needles worker at the coordinator's ask; storage/branch-review-1216/d-517-notes.md.
 
 ## Handoff / resume
 

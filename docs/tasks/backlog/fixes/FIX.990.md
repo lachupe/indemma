@@ -19,7 +19,7 @@ Remove computed piece kinds that no current step owns. A retired kind must not s
 
 Area: the step manifest, piece store, and the bake driver's `begin()` transaction.
 
-Fact: `bake.piece_kind_owner` (`bake/bake_store_driver.py:recipe_writer`), which implements the one-owner-per-kind rule of [ADR 0256](../../../adr/archive/0256-bake-results-live-in-a-local-piece-store-inputs-stay-text-in-git.md) and [FEAT.517](../features/FEAT.517.md).
+Fact: `bake.piece_kind_owner` (`bake/bake_store_driver.py:recipe_writer`), which implements the one-owner-per-kind rule of [ADR 0256](../../../adr/archive/0256-bake-results-live-in-a-local-piece-store-inputs-stay-text-in-git.md) and [FEAT.517](../bake/BAKE.123.md).
 
 ## Acceptance
 

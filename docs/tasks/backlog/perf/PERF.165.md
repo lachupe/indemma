@@ -34,7 +34,7 @@ Outcome: a bake pool costs its work and nothing else. Two faults with one place 
 
 Scope: `bake/shared/pool_size.py`, `bake/shared/dirty.py as_worker()`, their tests. Not in scope: `piece_runner.py` (in the key of most steps),
 the pools' worker counts, the recorded peaks.
-Depends on: none. Related: PERF.2 (one memory rule for the pools), PERF.77, PERF.110, PERF.151 (the study of the single-core steps).
+Depends on: none. Related: PERF.2 (one memory rule for the pools), PERF.77, PERF.110, BAKE.118 (the study of the single-core steps).
 Constraints: ADR 0324 (the runner decides no output), ADR 0140 (workers do not bake).
 
 Fact and owner: none decided; the memory rule stays `pool_size.workers_for()`.
@@ -43,7 +43,7 @@ Fact and owner: none decided; the memory rule stays `pool_size.workers_for()`.
 
 - The count of a worker's pages takes at most COUNT_SHARE of the time between two counts, whatever the length of its tasks.
 - A pool never leaves pages its parent wrote as a worker's own in the record, also not while its workers leave one after another. (A pool the memory rule
-  gives a single worker still does, as before: PERF.171.)
+  gives a single worker still does, as before: BAKE.106.)
 - The record holds what a worker copied from its parent up to its last count. A pool that lives under a second or two can note too little, a longer one
   misses its last one or two seconds; new memory of the worker's own is always in it.
 - A collection in a pool's worker copies nothing of the parent's heap.
@@ -75,9 +75,9 @@ The review (2026-12-22, a fresh reviewer, `<storage>/bake-review-1221/checks/rev
   nobody had written any, by chance in 37 of 100 pools of 12 workers. The second commit (99e80a7f6d) takes that count out. None of 140 such pools shows it
   since, and a test holds it (it fails on the first commit).
 - No pool of the bake is left with too small a number by that: pools under two seconds stay under their floors even when counted exactly.
-- Two older faults of the same count are PERF.171: a pool of one worker, and pages swapped out while the pool runs.
+- Two older faults of the same count are BAKE.106: a pool of one worker, and pages swapped out while the pool runs.
 
-For the coordinator: the record keeps the largest number ever seen, so side_land stays at one worker until PERF.171. Do not delete entries by hand, above all
+For the coordinator: the record keeps the largest number ever seen, so side_land stays at one worker until BAKE.106. Do not delete entries by hand, above all
 not edges, frame_storeys and rooms: their numbers stand three to five times over their floors.
 
 ## Independent review 2026-12-22 · 99e80a7f6d · a fresh review agent (REVIEW-165-166)

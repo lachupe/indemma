@@ -64,16 +64,16 @@ itself needs no extra bake.
 
 | Topic | Owner session | Tickets | Branch | State |
 |---|---|---|---|---|
-| Store ownership, journal and parity | Bake reshaping | FEAT.517 | — | Guard and per-kind reporting in place. The file wrapper plan is superseded. |
-| Step folders, code sets and unchanged-input replay | Bake reshaping | PERF.91, PERF.79, ADR 0314/0324/0346 | feat/step-folders-int | Folder checks for the 26 measured steps. Prove replay as each step moves. |
-| Planes and faces speed | Bake reshaping | PERF.76, PERF.77 | — | Tile replay exists. Global passes have separate performance work. |
+| Store ownership, journal and parity | Bake reshaping | BAKE.123 | — | Guard and per-kind reporting in place. The file wrapper plan is superseded. |
+| Step folders, code sets and unchanged-input replay | Bake reshaping | BAKE.110, BAKE.109, ADR 0314/0324/0346 | feat/step-folders-int | Folder checks for the 26 measured steps. Prove replay as each step moves. |
+| Planes and faces speed | Bake reshaping | BAKE.108, PERF.77 | — | Tile replay exists. Global passes have separate performance work. |
 | Direct piece reads and writes, cache removal and final binary exports | Bake reshaping | FEAT.586 | — | Open across both land stages and their consumers |
-| Area masks, terrain facts and story-off inputs | Bake reshaping | FEAT.607, FEAT.598, FEAT.600 | — | Remove the Pandora map dependency and the remaining Godot calculations |
-| Layout, ways, edges and raised faces | Bake reshaping | FEAT.599, FEAT.601, PERF.110 | feat/ways-store | Ways landed. FEAT.599 owns the shared face rule and FEAT.601 its use on land. PERF.110 covers the cold edge run. |
-| Independent land steps | Bake reshaping | FEAT.586 (stage 1), FEAT.604 (stage 2) | — | Verify paint tile reuse after interrupting 7p |
-| Found, readings’ sides and props decisions | Bake reshaping | FEAT.605, FEAT.606 | — | Migrate the landing paths and committed-layer readers |
-| Far tiles | Bake reshaping | FEAT.602 | — | Replace Godot drawing and compare decoded tiles |
-| Ground and tree production, tile packaging and loading | Bake reshaping with the perf session | FEAT.603, PERF.36 | perf/36-tiles-store | FEAT.603 covers the single producer. PERF.36 owns tile integration, including future props from FEAT.606. |
+| Area masks, terrain facts and story-off inputs | Bake reshaping | BAKE.132, BAKE.124, BAKE.125 | — | Remove the Pandora map dependency and the remaining Godot calculations |
+| Layout, ways, edges and raised faces | Bake reshaping | BAKE.119, BAKE.126, PERF.110 | feat/ways-store | Ways landed. BAKE.119 owns the shared face rule and BAKE.126 its use on land. PERF.110 covers the cold edge run. |
+| Independent land steps | Bake reshaping | FEAT.586 (stage 1), BAKE.129 (stage 2) | — | Verify paint tile reuse after interrupting 7p |
+| Found, readings’ sides and props decisions | Bake reshaping | BAKE.130, BAKE.131 | — | Migrate the landing paths and committed-layer readers |
+| Far tiles | Bake reshaping | BAKE.127 | — | Replace Godot drawing and compare decoded tiles |
+| Ground and tree production, tile packaging and loading | Bake reshaping with the perf session | BAKE.128, PERF.36 | perf/36-tiles-store | BAKE.128 covers the single producer. PERF.36 owns tile integration, including future props from BAKE.131. |
 | Room build speed: baked prop placement, ground and side layouts read, not worked out per room | Performance track (the laptop, after the split) | PERF.89 in PERF.36, PERF.108; run-time side PERF.102-107, PERF.109 ([room build track](room-build-track.md)) | — | after the split |
 | Side tiles as baked chunks (8c producer, 8ce exporter; the game fills ready buffers) | FEAT.655 worker | FEAT.655, ADR 0415 | feat/world-chunks-1217 | 7s puts tile pieces; 8c reads only them (Dirty, code it ran); game side done; needs the bake |
 | Cave shell file onto the RTL1 tables | Caves owner | PERF.97 | — | open |
@@ -96,31 +96,31 @@ reads layout, overlay and way binaries. Check both sides in `bake/recipe.py` bef
 | Tag | Step | Engine | Run | P | D | R | E | X | I | F | Work that closes it | State |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | begin | ingest | Python | — | + | + | + | + | + | + | + | — | holds |
-| 1 | found pass 1 (Godot found tool) | Godot | not run | - | - | - | - | - | + | - | FEAT.605 moves derivation into the release and preserves the designated found writer | open; outside the folder rule |
-| 1s | readings' sides | Python | not run | + | - | - | - | - | + | - | FEAT.605 moves sides and readers to pieces, including landings | open; outside the folder rule |
-| 1m | Pandora match | Python | 5 s | + | - | + | - | - | + | + | FEAT.607 computes area masks and borders from MMapper alone for 1t, 1r, 5 and 7 | open |
-| 1t | terrain facts | Python + Godot | 96 s | ~ | - | + | - | - | + | + | FEAT.598 ports elevation and moves the Python facts and both stage readers to pieces | open |
-| 1r | relief | Python | 3 s | + | - | + | - | - | + | + | Read area pieces (FEAT.607) and pass relief through the store (FEAT.586) | open |
+| 1 | found pass 1 (Godot found tool) | Godot | not run | - | - | - | - | - | + | - | BAKE.130 moves derivation into the release and preserves the designated found writer | open; outside the folder rule |
+| 1s | readings' sides | Python | not run | + | - | - | - | - | + | - | BAKE.130 moves sides and readers to pieces, including landings | open; outside the folder rule |
+| 1m | Pandora match | Python | 5 s | + | - | + | - | - | + | + | BAKE.132 computes area masks and borders from MMapper alone for 1t, 1r, 5 and 7 | open |
+| 1t | terrain facts | Python + Godot | 96 s | ~ | - | + | - | - | + | + | BAKE.124 ports elevation and moves the Python facts and both stage readers to pieces | open |
+| 1r | relief | Python | 3 s | + | - | + | - | - | + | + | Read area pieces (BAKE.132) and pass relief through the store (FEAT.586) | open |
 | 2 | reading facts | Python | 14 s | + | ~ | + | + | - | + | + | Both stages read `fact` pieces (FEAT.586) | open |
 | 2p | people | Python | 6 s | + | ~ | + | + | - | + | + | Migrate stage and layout readers to `people` pieces (FEAT.586) | open |
-| props | props decisions | Python | 22 s | + | + | + | + | + | + | + | FEAT.606: pieces only; Godot steps are handed the pieces as a layer in their own tmp until they are ported | holds |
-| 3l | rooms layout | Python + Godot | 94 s | ~ | ~ | + | + | - | + | + | FEAT.599 covers no-land layout, front stairs and the shared raised-face rule | open |
+| props | props decisions | Python | 22 s | + | + | + | + | + | + | + | BAKE.131: pieces only; Godot steps are handed the pieces as a layer in their own tmp until they are ported | holds |
+| 3l | rooms layout | Python + Godot | 94 s | ~ | ~ | + | + | - | + | + | BAKE.119 covers no-land layout, front stairs and the shared raised-face rule | open |
 | 3 | edges | Python | 813 s | + | ~ | + | + | - | + | + | Both stages read edge pieces (FEAT.586). PERF.110 parallelized the cold calculation. The December 15 release took 98 s. | open |
 | 3r | rooms | Python | 53 s | + | ~ | + | + | - | + | + | Move room readers to `room_fact` pieces (FEAT.586) | open |
-| 4 | bake facts | Godot | 64 s | - | - | + | - | - | + | + | FEAT.600 supplies story-off settle and census pieces to both stages | open |
-| 5 | stage 1, land (`tools/world_bake.py`) | Python | 745 s | + | ~ | + | ~ | - | ~ | + | FEAT.586 moves inputs, caches and results to pieces and splits the stage. PERF.79 checks replay. | open |
-| 6e | edges on the land | Python + Godot | 93 s | ~ | ~ | + | + | - | + | + | FEAT.601 uses FEAT.599’s rule for uncached faces and migrates resolved edge readers | open |
-| 6c | cave shell's rooms | Python | 8 s | + | + | + | ~ | + | + | + | Read resolved edges as pieces (FEAT.601) | partly |
-| 6w | ledges and way ends | Python + Godot | 228 s | ~ | + | + | + | + | + | + | FEAT.599 ports stage 1 layout. Consume resolved edge pieces (FEAT.601). | partly |
-| 7 | stage 2, world | Python | 645 s | + | ~ | + | ~ | - | ~ | + | FEAT.586 removes file dependencies. PERF.79 checks replay. FEAT.604 split the five steps after planes and faces. The timing predates the split. | 7p interruption check pending |
-| 8s | ways seated | Python + Godot | 201 s | ~ | + | + | + | + | + | + | FEAT.599 ports final-land layout and preserves way seating | partly |
+| 4 | bake facts | Godot | 64 s | - | - | + | - | - | + | + | BAKE.125 supplies story-off settle and census pieces to both stages | open |
+| 5 | stage 1, land (`tools/world_bake.py`) | Python | 745 s | + | ~ | + | ~ | - | ~ | + | FEAT.586 moves inputs, caches and results to pieces and splits the stage. BAKE.109 checks replay. | open |
+| 6e | edges on the land | Python + Godot | 93 s | ~ | ~ | + | + | - | + | + | BAKE.126 uses BAKE.119’s rule for uncached faces and migrates resolved edge readers | open |
+| 6c | cave shell's rooms | Python | 8 s | + | + | + | ~ | + | + | + | Read resolved edges as pieces (BAKE.126) | partly |
+| 6w | ledges and way ends | Python + Godot | 228 s | ~ | + | + | + | + | + | + | BAKE.119 ports stage 1 layout. Consume resolved edge pieces (BAKE.126). | partly |
+| 7 | stage 2, world | Python | 645 s | + | ~ | + | ~ | - | ~ | + | FEAT.586 removes file dependencies. BAKE.109 checks replay. BAKE.129 split the five steps after planes and faces. The timing predates the split. | 7p interruption check pending |
+| 8s | ways seated | Python + Godot | 201 s | ~ | + | + | + | + | + | + | BAKE.119 ports final-land layout and preserves way seating | partly |
 | 8w | way records | Python | 6 s | + | + | + | ~ | ~ | + | + | Move readers to way pieces and export the game binary only at the end (FEAT.586) | partly |
-| 8 | found land, layout into the store | Python + Godot | 102 s | ~ | ~ | + | ~ | ~ | + | + | FEAT.599 covers placement search and read-back, layout and overlay pieces | open |
+| 8 | found land, layout into the store | Python + Godot | 102 s | ~ | ~ | + | ~ | ~ | + | + | BAKE.119 covers placement search and read-back, layout and overlay pieces | open |
 | 8o | ground owners | Python | 5 s | + | - | + | - | - | + | + | FEAT.586 moves ground ownership to pieces | open |
 | 8i | land's inputs | Python | 10 s | + | + | + | + | ~ | + | + | Consume land pieces and defer binary export (FEAT.586) | partly |
-| 8x | layout export | Python | 8 s | + | + | + | ~ | ~ | + | + | Move 8t to pieces and defer layout export (FEAT.599) | partly |
-| 8f | far levels (Godot draws dirty tiles) | Python + Godot | 368 s | ~ | + | + | + | ~ | + | + | FEAT.602 replaces drawing and checks decoded BC3 results against Godot | partly |
-| 8t | room tiles | Python + Godot | 177 s | ~ | + | + | + | + | + | + | FEAT.603 and PERF.36 keep one producer and replace its freshness stamp | partly |
+| 8x | layout export | Python | 8 s | + | + | + | ~ | ~ | + | + | Move 8t to pieces and defer layout export (BAKE.119) | partly |
+| 8f | far levels (Godot draws dirty tiles) | Python + Godot | 368 s | ~ | + | + | + | ~ | + | + | BAKE.127 replaces drawing and checks decoded BC3 results against Godot | partly |
+| 8t | room tiles | Python + Godot | 177 s | ~ | + | + | + | + | + | + | BAKE.128 and PERF.36 keep one producer and replace its freshness stamp | partly |
 | 8tp | room tiles packed | Python | 38 s | + | + | + | + | + | + | + | — | holds |
 | 8te | room tiles export | Python | 1 s | + | + | + | + | + | + | + | — | holds |
 | 9 | manifest and binary twins | Python | 7 s | + | ~ | + | - | - | + | + | FEAT.586 exports only final game binaries from pieces | open |
@@ -129,7 +129,7 @@ reads layout, overlay and way binaries. Check both sides in `bake/recipe.py` bef
 All 26 measured steps passed the folder checks. **21 wrote files**, including exporters and verification.
 Five wrote pieces only (6c, 6w, 8s, 8t, 8tp). **15 of the 26** show D as partial or open. The two skipped
 steps are additional work. Nine commands involved Godot (1t, 3l, 4, 6e, 6w, 8s, 8, 8f, 8t), accounting for
-23.7 minutes including Python work and slot waits. Props (FEAT.606) has no release tag yet.
+23.7 minutes including Python work and slot waits. Props (BAKE.131) has no release tag yet.
 
 ### Queue follow-up
 
@@ -139,24 +139,24 @@ Two private runs at `e9d819d698` moved the top of the tower (101424) and the bur
 
 | Follow-up | Evidence still needed |
 |---|---|
-| [PERF.79](../tasks/backlog/perf/PERF.79.md) · release replay | Compare a coordinated release bake and the next unchanged run on identical inputs. Record per-step work and timing, including Land and World. |
-| [PERF.114](../tasks/backlog/perf/PERF.114.md) · static room tiles | The private trial verified and migrated a saved input signature. Measure the first normal upgrade from an old store separately. Then check edit, undo and unchanged results through 8te without changing stored signatures by hand. |
-| [PERF.121](../tasks/backlog/perf/PERF.121.md) · prop totals | Recompute the report without repeating 30,057 room decisions. |
-| [PERF.122](../tasks/backlog/perf/PERF.122.md) · sides | Account for the 49–63 seconds in 7s when only one frame changed. |
-| [PERF.123](../tasks/backlog/perf/PERF.123.md) · ways and overlay | Bound calculation and encoding to changed records. Measure final file copying separately. |
-| [PERF.124](../tasks/backlog/perf/PERF.124.md) · raw map and membership | Prove local scope across old and new neighbours, floors and frame boundaries. |
-| [PERF.125](../tasks/backlog/perf/PERF.125.md) · exporter code | Separate exporter edits from changes that truly require terrain work. |
+| [BAKE.109](../tasks/backlog/bake/BAKE.109.md) · release replay | Compare a coordinated release bake and the next unchanged run on identical inputs. Record per-step work and timing, including Land and World. |
+| [BAKE.111](../tasks/backlog/bake/BAKE.111.md) · static room tiles | The private trial verified and migrated a saved input signature. Measure the first normal upgrade from an old store separately. Then check edit, undo and unchanged results through 8te without changing stored signatures by hand. |
+| [BAKE.112](../tasks/backlog/bake/BAKE.112.md) · prop totals | Recompute the report without repeating 30,057 room decisions. |
+| [BAKE.113](../tasks/backlog/bake/BAKE.113.md) · sides | Account for the 49–63 seconds in 7s when only one frame changed. |
+| [BAKE.114](../tasks/backlog/bake/BAKE.114.md) · ways and overlay | Bound calculation and encoding to changed records. Measure final file copying separately. |
+| [BAKE.115](../tasks/backlog/bake/BAKE.115.md) · raw map and membership | Prove local scope across old and new neighbours, floors and frame boundaries. |
+| [BAKE.116](../tasks/backlog/bake/BAKE.116.md) · exporter code | Separate exporter edits from changes that truly require terrain work. |
 
 ### Work, in order
 
 | Work | Owner | Tickets | State |
 |---|---|---|---|
 | Put way and room-tile results in the store | Bake reshaping and perf session | FEAT.586, PERF.36 | Ways, ground and trees have pieces. Their producers still read files. |
-| Replace generated layer inputs and the map match | Bake reshaping | FEAT.605, FEAT.606, FEAT.607 | Preserve found approval and hand overrides. Migrate readers with the writers. |
-| Port shared layout and elevation, terrain facts, census and land faces | Bake reshaping | FEAT.599, FEAT.598, FEAT.600, FEAT.601 | Coordinate the shared calculations. PERF.110 covers cold edge performance. |
-| Move both land stages and remaining file caches to pieces | Bake reshaping | FEAT.586, PERF.79 | Use FEAT.517’s journal to check changed pieces and PERF.79 to measure unchanged replay. |
-| Split the land stages into independent release steps | Bake reshaping | FEAT.586, FEAT.604 | Keep planes and faces together in step 7. Check selective tile replay across 7p, 7v, 7c, 7s and 7k. |
-| Replace Godot drawing and room production | Bake reshaping and perf session | FEAT.602, FEAT.603, PERF.36 | Verify against the original render and decoded room results. |
+| Replace generated layer inputs and the map match | Bake reshaping | BAKE.130, BAKE.131, BAKE.132 | Preserve found approval and hand overrides. Migrate readers with the writers. |
+| Port shared layout and elevation, terrain facts, census and land faces | Bake reshaping | BAKE.119, BAKE.124, BAKE.125, BAKE.126 | Coordinate the shared calculations. PERF.110 covers cold edge performance. |
+| Move both land stages and remaining file caches to pieces | Bake reshaping | FEAT.586, BAKE.109 | Use BAKE.123’s journal to check changed pieces and BAKE.109 to measure unchanged replay. |
+| Split the land stages into independent release steps | Bake reshaping | FEAT.586, BAKE.129 | Keep planes and faces together in step 7. Check selective tile replay across 7p, 7v, 7c, 7s and 7k. |
+| Replace Godot drawing and room production | Bake reshaping and perf session | BAKE.127, BAKE.128, PERF.36 | Verify against the original render and decoded room results. |
 | Finish exporters and checks | Bake reshaping | FEAT.586 | Remove intermediate file reads and resume dependencies. Export game binaries only. |
 
 ## 5. Cleanup first, per session
@@ -179,7 +179,7 @@ Each owner removes what it left and marks the row. The census of 2026-12-11 (`<s
 
 FEAT.586 moves remaining caches for coarse bodies, side plans, story shifts and surface state to the store.
 Coordinate cave shell task storage with PERF.78.
-Remove each file handoff together with its consumer reads. FEAT.600 deletes the unused `bake_input.json`.
+Remove each file handoff together with its consumer reads. BAKE.125 deletes the unused `bake_input.json`.
 
 ## 6. No sudden files
 
@@ -315,7 +315,7 @@ Inventory from 2026-12-10, extended with FEAT.598–607 and PERF.110 on 2026-12-
 - FEAT.135 (P2, open): Review 2026-10-28, agentic development: 15 ticket drafts to split and run (AGT.1-15)
 - FEAT.154 (P2, open): Performance advisers 2026-10-29: shader variant defines and the draw-compile gate, import-cache pruning (813 MB main, ~68 GB worktrees), GPU
 - FEAT.181 (P2, open): The map tier faster: less start-up per test, longest tests first
-- FEAT.311 (P2, open): Fast development cycle: local bake by changed tiles, land the verified trial
+- BAKE.121 (P2, open): Fast development cycle: local bake by changed tiles, land the verified trial
 - FEAT.389 (P2, open): Pilot batch recovery on three ordinary landing packages
 - FEAT.403 (P2, needs-verification): Props editor: the Codex review's small fixes (guide, search by shown names, clear Reset room and Put back)
 - FEAT.421 (P2, open): Live captures go to the project's Worker (upload from user://captures)
@@ -372,35 +372,35 @@ Inventory from 2026-12-10, extended with FEAT.598–607 and PERF.110 on 2026-12-
 ### Bake pipeline and speed (41)
 
 - FEAT.586 (P0, open): The bake is Python: every Godot step ported, steps talk through the store, the last step writes the game's binaries
-- PERF.48 (P0, open): The world bake much faster: cave shell pooled, exact savings, empty-reach landings bake nothing, content keys, C++ where it keeps bytes
+- BAKE.107 (P0, open): The world bake much faster: cave shell pooled, exact savings, empty-reach landings bake nothing, content keys, C++ where it keeps bytes
 - PERF.51 (P0, open): The overlay is merged once, not in every Godot
 - FEAT.360 (P1, open): Miniature wall detectors: four classes counted from the shipped world (batch D1)
 - FEAT.361 (P1, open): Miniature wall detectors as bake-verify warn bands (FEAT.360 classes a-d into data/count_bands.json)
 - FEAT.516 (P1, open) — Edge pieces and the original exporter. FEAT.586 replaces the remaining file handoff.
-- FEAT.517 (P1, open) — Piece store ownership, parity and the change log per kind
+- BAKE.123 (P1, open) — Piece store ownership, parity and the change log per kind
 - FEAT.518 (P1, open): Heights on a 1/1024 grid, local re-solve, per-part stops and a tolerance compare: the spread of a height edit stops under a threshold
-- [FEAT.598](../tasks/backlog/features/FEAT.598.md) (P1, open) — Terrain facts in Python from elevation records and area pieces (1t)
-- [FEAT.599](../tasks/backlog/features/FEAT.599.md) (P1, open) — One Python layout for 3l, 6w, 8s and 8
-- [FEAT.600](../tasks/backlog/features/FEAT.600.md) (P1, open) — Story-off settle input and rectangle census as pieces (4)
-- [FEAT.601](../tasks/backlog/features/FEAT.601.md) (P1, open) — Answer uncached land faces in Python (6e)
-- [FEAT.603](../tasks/backlog/features/FEAT.603.md) (P1, open) — One ground and tree producer for room tiles (8t)
+- [BAKE.124](../tasks/backlog/bake/BAKE.124.md) (P1, open) — Terrain facts in Python from elevation records and area pieces (1t)
+- [BAKE.119](../tasks/backlog/bake/BAKE.119.md) (P1, open) — One Python layout for 3l, 6w, 8s and 8
+- [BAKE.125](../tasks/backlog/bake/BAKE.125.md) (P1, open) — Story-off settle input and rectangle census as pieces (4)
+- [BAKE.126](../tasks/backlog/bake/BAKE.126.md) (P1, open) — Answer uncached land faces in Python (6e)
+- [BAKE.128](../tasks/backlog/bake/BAKE.128.md) (P1, open) — One ground and tree producer for room tiles (8t)
 - [PERF.110](../tasks/backlog/perf/PERF.110.md) (P1, done) — Cold edge calculation in 98 s with matching output in the controlled comparison
-- PERF.76 (P1, open): Planes and faces follow the 8-cell tile decision (ADR 0261): stage 2 redoes what the ledges touch, not 59 of 62 tiles
+- BAKE.108 (P1, open): Planes and faces follow the 8-cell tile decision (ADR 0261): stage 2 redoes what the ledges touch, not 59 of 62 tiles
 - PERF.77 (P1, open): Planes and faces: the whole-map passes after the tiles run per piece on the pool, not on one core
 - PERF.78 (P1, done) — Cave shell replay verified with matching bytes. Large storey meshes remain whole.
-- PERF.79 (P1, open): A bake with unchanged inputs replays in seconds: stage 1 and stage 2 still take 15 minutes
+- BAKE.109 (P1, open): A bake with unchanged inputs replays in seconds: stage 1 and stage 2 still take 15 minutes
 - PERF.80 (P1, open): A package resume re-runs only what its fix touched, not preflight and the whole gate
 - PERF.82 (P1, open): A landing imports only when something to import changed; a text-only landing waits for no Godot slot
-- [FEAT.602](../tasks/backlog/features/FEAT.602.md) (P2, open) — Draw far tiles without Godot (8f)
-- [FEAT.604](../tasks/backlog/features/FEAT.604.md) (P2, open) — Split stage 2 into independently resumable release steps
-- [FEAT.605](../tasks/backlog/features/FEAT.605.md) (P2, open) — Bring found refresh and readings’ sides into the piece store (1 and 1s)
-- [FEAT.606](../tasks/backlog/features/FEAT.606.md) (P2, open) — Move the existing props writer into the release recipe
-- [FEAT.607](../tasks/backlog/features/FEAT.607.md) (P2, open) — Build area masks from MMapper without the Pandora map (1m)
+- [BAKE.127](../tasks/backlog/bake/BAKE.127.md) (P2, open) — Draw far tiles without Godot (8f)
+- [BAKE.129](../tasks/backlog/bake/BAKE.129.md) (P2, open) — Split stage 2 into independently resumable release steps
+- [BAKE.130](../tasks/backlog/bake/BAKE.130.md) (P2, open) — Bring found refresh and readings’ sides into the piece store (1 and 1s)
+- [BAKE.131](../tasks/backlog/bake/BAKE.131.md) (P2, open) — Move the existing props writer into the release recipe
+- [BAKE.132](../tasks/backlog/bake/BAKE.132.md) (P2, open) — Build area masks from MMapper without the Pandora map (1m)
 - FEAT.150 (P2, open): PERF S1: LandBake re-bakes only the chunks a change touches (PERF.1 narrowed)
 - FEAT.163 (P2, open): Incremental release bake: start at the earliest changed stage, re-solve only the touched tiles
 - FEAT.180 (P2, open): FEAT.126 rr-8: a full fresh reread of whole rooms with a refined prompt
 - FEAT.205 (P2, open): Sides: a sides-only recheck of side_pieces and T0-T9 on the last trial's cached planes
-- FEAT.207 (P2, open): The land bake re-bakes only what an edit reaches: a hand edit's impact assessed per place, not the whole map
+- BAKE.120 (P2, open): The land bake re-bakes only what an edit reaches: a hand edit's impact assessed per place, not the whole map
 - FEAT.223 (P2, open): The planes stage's global parts by area: a one-room edit bakes in minutes
 - FEAT.225 (P2, open): Reading v2: map facts, neighbourhood compiler, lc-2 room reading, group and area readings
 - FEAT.275 (P2, open): S2 Fallback census with a ratchet, and 'fallback' shown in the room panel's Drawn line
@@ -410,7 +410,7 @@ Inventory from 2026-12-10, extended with FEAT.598–607 and PERF.110 on 2026-12-
 - PERF.58 (P2, needs-verification): Tests that re-lay the layout free the old one and give memory back (found_equivalence, ground_model, adopt_overlay, layout_pipeline)
 - PERF.59 (P2, needs-verification): Read-only map tests share one loaded world (a world product held for the process)
 - FEAT.182 (P3, open): Planes tiles in parity order: a 4-deep chain instead of 23 (changes the land once)
-- FEAT.502 (P3, open): Nightly audit of code_stages: sys.setprofile records the first stage each bake function runs in, fails where code_stages says later
+- BAKE.122 (P3, open): Nightly audit of code_stages: sys.setprofile records the first stage each bake function runs in, fails where code_stages says later
 - FEAT.70 (P3, parked): Finish the sides readings (groups B, C, the rest) - TOKEN HEAVY
 
 ### Store, machines, assets (9)

@@ -27,12 +27,12 @@ card apart, and only the scripts the drawing runs can wake it.
 Cause, three parts:
 1. *One core.* `draw()` in `bake/far/far_levels.py` calls the cover field tile after tile before Godot starts. Tiles do not depend on each other, and step 7c sends
    the same formula through the pool (`cover_field.py`, `piece_runner.as_done`). A tile goes in whole, so much of the time is fresh memory.
-2. *A log line that hides it.* The clock starts before the cover fields, and the line calls everything "drawing on" the graphics card. FEAT.602 (far tiles without
+2. *A log line that hides it.* The clock starts before the cover fields, and the line calls everything "drawing on" the graphics card. BAKE.127 (far tiles without
    Godot) was built on that number.
 3. *A code key that is too wide.* Seven words in `src/shared/map/world_surface.gd` and `bake_folder.gd` pull the whole map model into the key: 61 scripts, 17 needed.
    So a door or prop rule redraws the far mountains. The guard in `tests/test_step_folders.py` looks in other folders and stays green.
 
-Depends on: none. Related: FEAT.602, PERF.173 (the prop rules), PERF.165 (what a pool worker costs in memory).
+Depends on: none. Related: BAKE.127, BAKE.105 (the prop rules), PERF.165 (what a pool worker costs in memory).
 Constraints: the same bytes in every tile; ADR 0312 (the far view is shipped, not drawn in play), ADR 0140 (workers do not bake). `bake/surface/cover_field.py` is in
 step 7c's key too: a change there runs 7c once. The three parts land together, since each makes all tiles cold once.
 

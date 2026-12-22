@@ -54,7 +54,7 @@ Bake side tests; the doors smokes; an edge bake and census; off-screen pictures 
 - The plan: storage-notes/discussions/FEAT217-PLAN-door-look-in-bake-2026-11-09.md (§6 decisions). Coordinator 2026-11-09:
   reach ceiling +1 for door_look.gd with its reason; materials are the kits' own list.
 - The user, 2026-11-09: (b) an exit with no baked look shows a plain plank door, counted "unbaked" in the census; never an
-  open gap and never a door guessed from the words. (a) A hand door edit re-bakes the touched doors at once: FEAT.207 step 3
+  open gap and never a door guessed from the words. (a) A hand door edit re-bakes the touched doors at once: BAKE.120 step 3
   (the quick re-bake), scheduled right after this record lands, as P2.2's bake job.
 
 ## Handoff / resume
@@ -90,7 +90,7 @@ Implemented: bake-B (P2.2): bake/side_frame.py frame_of(etype, family, state, fl
   written by KitFace.table()); side_frames' plank doors: flush. The old entrance `leaf` (what hangs: closed, locked, secret, none) is now `state`.
   Header row entrances[key] = [along, width, type, mesh, {frame, leaf, material, leaf_size}] (side_frame.header_look()); SidePieces reads rows by
   index, so 4-element bins still read. Sides with reason kit_client, local_space or diagonal: no entrance, only the edges' door record.
-  Refit (FEAT.207 3d): `python3 -m bake.side_compose refit --sides=KEPT --doors=PATCH.json --edges=K1,K2 --out=OUT.json` (bake/side_refit.py; run as a module from the
+  Refit (BAKE.120 3d): `python3 -m bake.side_compose refit --sides=KEPT --doors=PATCH.json --edges=K1,K2 --out=OUT.json` (bake/side_refit.py; run as a module from the
   project root: test_bake_layering forbids the sys.path edit `python3 bake/side_compose.py` would need):
   OUT = {schema, base (the patch's), sides (sha256 of KEPT), edges: {key: {entrance (the full entrance record with state and look, as the bake
   writes it), header (the 5th element; null for a secret), relay (frame changed: pieces stand as the last full bake laid them)}}, skipped: {key:

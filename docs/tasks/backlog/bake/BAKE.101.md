@@ -23,7 +23,7 @@ Cause, in `tools/store_check.py`:
 3. The pack's list holds the sum of `data/world/manifest.json`, and that holds every step's code sums. So any code change makes "another world" of equal files.
    Nothing reads that field back.
 
-Depends on: none. Related: FIX.671, FIX.686, FIX.788, FIX.791 and FIX.853 (the order of this push, `world` and `world-prev`), PERF.79 (the step's seconds in a table).
+Depends on: none. Related: FIX.671, FIX.686, FIX.788, FIX.791 and FIX.853 (the order of this push, `world` and `world-prev`), BAKE.109 (the step's seconds in a table).
 Constraints: the user's rule of 2026-10-29 stays: the branch holds one commit without a parent. GitHub holds the world before `main` names it.
 Not in scope: sending in the background beside the verify, and files named by their own sum in place of git (both in the notes).
 

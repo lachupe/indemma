@@ -1,0 +1,55 @@
+---
+id: "BAKE.103"
+kind: "bake"
+status: "open"
+priority: "P1"
+area: "perf"
+renamed_from: ["PERF.198"]
+owner: "unassigned"
+verification: {"measurement": "Seconds of 6w and 8s after a changed door, and of a full bake"}
+topic_plan: "self"
+fast_check: "tests.test_land_ways, tests.test_transform_edge_land, tests.test_layout_land_ground, tests.test_land_surface_pieces"
+deep_check: "rehearsal bake, old against new on a store copy, next normal bake"
+---
+
+# BAKE.103 — Steps 6w and 8s load the whole edge table for doors nobody reads, and four more steps read it through text
+## Goal and scope
+
+Request: the user, 2026-12-21, on the study of every bake step: "Small change in the code. One door swings in the other direction. [...] Code changes -> everyone after just says, OH all changed! and
+recalculated the whole bake. So, can the step take a change detection protected (cheaply) input, only recalculate what is required."
+On 2026-12-22 the user gave the bake to the Bake session: "Take over, decide what you do."
+Outcome: a changed door costs the two steps that lay out the map (`6w`, before the ways are cut into the land; `8s`, on the finished land) about two seconds each instead of 85 and 75, and a full bake about 110 seconds less.
+Today both load the whole edge table (283 MB of pieces, through JSON text and back) and hang it on the catalogue as "doors" that no bake code asks for. `6w` needs only the side rows, to copy them into `way_side`.
+Four more steps (5, 6c, 7, 8) read the table through the same text; five places parse the whole map only to pair room ids with room keys; both layouts store 361 land heights around rooms that cannot ask for them.
+Constraints: every way, side row and ledge keeps its bytes. ADR 0019 (one way, the old path deleted), rule 1.3 (one writer): `way_side` moves from `6w` to `6e`, which decides it.
+Not in scope: one layout for `8s` and `8` (BAKE.119), the second pass of the ways (FIX.1305 part b, BAKE.102).
+Depends on: PERF.180 (the shortcut for one moved portal goes).
+
+Fact and owner: `way_side`, the row of a side with the land's answers. Owner today `6w`, afterwards `6e`.
+
+## Acceptance
+
+- `6w` and `8s` name no edge kind but `land_answer`, and load no edge table; `bake/layout_py/edge_doors.py` is gone.
+- After a change of one door, `6e` puts one `way_side` and neither `6w` nor `8s` decides a room.
+- `load_table()` writes and parses no text and gives the same table in the same order.
+- Nobody parses the map only for ids and keys.
+- The pieces `way_end`, `way_side`, `ledge_course`, `way_ground_seat` and `way_height` of a full run are byte for byte the ones of the old code.
+
+## Validation
+
+Fast: `tests.test_land_ways`, `tests.test_transform_edge_land`, `tests.test_layout_land_ground`, `tests.test_land_surface_pieces`, and new tests for the owner's change and for the table's order. Deeper: the rehearsal bake
+(`tools/rehearsal.py`), a comparison of old and new on a copy of the last landing's store, then the next normal bake.
+
+## Decisions and evidence
+
+- Decided by the Bake session on 2026-12-22 under the user's order above.
+- `<storage>/bake-review-1221/steps/6w.md` and `8s.md`, sections 6, 7 and 13: what is read, by whom, and the seconds. The worker's order: `<storage>/bake-review-1221/checks/layoutcuts/JOB.md`.
+
+## Handoff / resume
+
+Updated: 2026-12-22 (Europe/Berlin)
+Commit: none
+Implemented: nothing yet
+Validation: none
+Next action: a worker of the Bake session, as soon as PERF.180 stands on the branch
+Blockers / unverified: none

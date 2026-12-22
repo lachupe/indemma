@@ -41,7 +41,7 @@ Two more forms of the same hole: a layer that comes with a kept result (the deso
 `sources=True` of a transformer step is summed by nothing, so it declares nothing.
 Exclusions: narrowing the inputs of steps 5 and 7. **This ticket comes first**: their one sum over all inputs is what wakes the others today.
 
-Depends on: none. Related: FIX.1180 (forked tiles lose their code record), PERF.146, FEAT.604.
+Depends on: none. Related: FIX.1180 (forked tiles lose their code record), BAKE.117, BAKE.129.
 Constraints: ADR 0356 (per-room data comes as pieces), ADR 0328.
 
 Fact and owner: none decided; the freshness rule stays `bake/step_folders.py why_not()`.

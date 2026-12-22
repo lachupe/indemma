@@ -29,7 +29,7 @@ The settling now looks at the points the write changed and those beside them; no
 the needle rule: `spikes()` over a grid and `spikes_at()` at single points share one comparison.
 
 Scope: `bake/shared/land_mask.py`, `bake/shared/needles.py`, `tests/test_land_mask.py`. Not in scope: the passes that call it.
-Depends on: none. Related: PERF.151 (proposal B1 of its study), FEAT.517 (the needles).
+Depends on: none. Related: BAKE.118 (proposal B1 of its study), BAKE.123 (the needles).
 Constraints: the same bytes for every land; ADR 0140 (workers do not bake).
 
 Fact and owner: a needle of land, `bake/shared/needles.py` (unchanged).

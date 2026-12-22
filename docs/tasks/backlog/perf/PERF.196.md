@@ -29,7 +29,7 @@ Measured on step 8 in the week to 2026-12-21: 63 files named, 26 opened, 15 kind
 The same fault is known, uncounted, for 7, 7k, 8s, 8o, 8f and 8t.
 Depends on: PERF.180 (the portal shortcut), which takes the kinds that steps 7 and 8 name only for it.
 Constraints: the release's results stay the same, byte for byte. Rules 2.1 and 4.2 of docs/contracts/bake-rules.md. ADR 0459.
-Not in scope: reading only a part of a big file (PERF.173), and what a script in Godot opens (no record there; by reading the script).
+Not in scope: reading only a part of a big file (BAKE.105), and what a script in Godot opens (no record there; by reading the script).
 
 Fact and owner: none changes.
 

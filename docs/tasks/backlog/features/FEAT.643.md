@@ -12,12 +12,12 @@ verification: {}
 # FEAT.643 — Move the remaining raw masked land writes onto land_mask.write() and delete the ratchet
 ## Goal and scope
 
-Request: FEAT.517 needles (the user: "would be great to find what leads to the needles. This points to some mistake or issue with
+Request: BAKE.123 needles (the user: "would be great to find what leads to the needles. This points to some mistake or issue with
 calculation"; "The needles got to be fixed though"); the coordinator, 2026-12-16: move the raw masked writes the ratchet holds onto
 land_mask.write() and delete the ratchet (the user's rule, 12-05: rip out, no staged migrations).
 Outcome: no bake module writes the land through a raw mask; bake/shared/land_mask.py write() is the one way; tests/land_mask_ratchet.json
 is deleted and tests/test_land_mask.py's contract allows none.
-Depends on: FEAT.517 needles slice (feat/517-mask-needles-1216: land_mask.py, the surface and water passes)
+Depends on: BAKE.123 needles slice (feat/517-mask-needles-1216: land_mask.py, the surface and water passes)
 Constraints: fact land.masked_write (owner bake/shared/land_mask.py:write); bake/shared/needles.py owns the word.
 
 Fact and owner: land.masked_write, bake/shared/land_mask.py:write (add each moved writer to the row's readers).
@@ -39,11 +39,11 @@ layout_rooms/layout_emit.py and a docstring in surface/land_heights.py: tighten 
 ## Validation
 
 tests/test_land_mask.py (contract with no ratchet; one made-up case per moved stage where it can run without the map); the land bake's
-needle count compared with the FEAT.517 slice's bake.
+needle count compared with the BAKE.123 slice's bake.
 
 ## Decisions and evidence
 
-- Filed by the FEAT.517 needles worker at the coordinator's ask; storage/branch-review-1216/d-517-notes.md.
+- Filed by the BAKE.123 needles worker at the coordinator's ask; storage/branch-review-1216/d-517-notes.md.
 
 ## Handoff / resume
 

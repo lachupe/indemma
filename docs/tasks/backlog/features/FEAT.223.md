@@ -6,7 +6,7 @@ priority: "P2"
 area: "bake/performance"
 renamed_from: []
 owner: "unassigned"
-superseded_by: "PERF.79"
+superseded_by: "BAKE.109"
 closed: "2026-12-21"
 ---
 

@@ -6,7 +6,7 @@ priority: "P2"
 area: "feature"
 legacy_id: "FEAT.163"
 owner: "unassigned"
-superseded_by: "PERF.79"
+superseded_by: "BAKE.109"
 closed: "2026-12-21"
 ---
 

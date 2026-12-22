@@ -17,7 +17,7 @@ On 2026-12-22 the user gave the bake to the Bake session: "Take over, decide wha
 Outcome: the shortcut that handles one moved portal outside the normal way of a step is gone, and with it `from_run` (the folder layout before 12 December).
 It was built on 2026-12-15 to move one portal room fast. No release bake used it (0 of 49 in the week to 2026-12-21). It is 7 modules with 720 lines, about 200 lines in
 `bake/step_folders.py` and special cases in six more files. Steps 7 and 8 declare piece kinds only for it, which wakes them for nothing.
-Depends on: FIX.1402 (unwatched layers), which changes the same file; this branch stands on it. Before: PERF.177 (second land pass), which would have to carry the shortcut along.
+Depends on: FIX.1402 (unwatched layers), which changes the same file; this branch stands on it. Before: BAKE.102 (second land pass), which would have to carry the shortcut along.
 Constraints: the release's results stay the same, byte for byte. ADR 0019 (one way, the old path deleted).
 Not in scope: a fast look at one edit. That is a preview's job, and lower floors of the normal steps serve it better.
 

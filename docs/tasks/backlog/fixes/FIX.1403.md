@@ -29,7 +29,7 @@ records outside it"). `verify.code` holds 39 files, `verify.sheet.code` 76, and 
 `seat_census.py`, `landmarks.py`, `house_faults.py`, `held_over_drops.py` and `socket_fit.py`.
 So an edit of one of these rules keeps the old verdict: an old "ok" stays ok, a repaired false red stays red.
 
-Depends on: none. Related: PERF.79 (which kept the verdicts), FIX.1155.
+Depends on: none. Related: BAKE.109 (which kept the verdicts), FIX.1155.
 Constraints: ADR 0314, 0324 (code decides), ADR 0409 (what the gate may keep).
 
 Fact and owner: none decided; the verdict store stays `bake/verification/checks.py`.

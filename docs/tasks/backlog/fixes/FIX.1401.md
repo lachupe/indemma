@@ -44,7 +44,7 @@ Causes, from the code:
 2. Only step 8 merges the editor's layer `data/world_overlay.json` (`bake/layout_py/found_tool.py game_layers()`): a-hobbit-hole, and room 119480.
 3. The check that should see it skips every room inside a nested space (`bake/tools/layout_pieces.py differences()`), so step 10 reports 0 differences.
 
-Depends on: none. Related: FEAT.599 (one Python layout for 3l, 6w, 8s and 8), which must not carry these differences over.
+Depends on: none. Related: BAKE.119 (one Python layout for 3l, 6w, 8s and 8), which must not carry these differences over.
 Constraints: ADR 0266 (the game lays nothing out); the spot 8s decided is the one the ways and sides stand on.
 
 Fact and owner: way.vertical, `bake/ways/placed_ways.py:records`.

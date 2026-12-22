@@ -22,7 +22,7 @@ A step's result depends only on what it declares, so any step can be rerun alone
 
 ### Stage 2 boundaries approved on 2026-12-12
 
-For [FEAT.604](../../tasks/backlog/features/FEAT.604.md), the user approved splitting the work after
+For [FEAT.604](../../tasks/backlog/bake/BAKE.129.md), the user approved splitting the work after
 planes and faces into five steps (board question `53c70abeda44`, answer `8c202cd853e0`).
 Step 7 keeps planes and faces together. The five steps that follow are paint (`7p`), ring gates (`7v`),
 cover and ground field (`7c`), side pieces (`7s`), and cave shell and play zones (`7k`).

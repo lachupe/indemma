@@ -60,7 +60,7 @@ it, so the world pack carries the data twice (`rooms.json.gz` 13 MB and `rooms.v
 pattern. Wanted: one export at the end of the bake writes the files the game reads, binary only; the bake's checks and tools
 read the store; a person who wants JSON asks an export command for it.
 
-Not in this ticket: the land stages' own time (PERF.76, PERF.77, PERF.79), the cave shell (PERF.78), the landing tools'
+Not in this ticket: the land stages' own time (BAKE.108, PERF.77, BAKE.109), the cave shell (PERF.78), the landing tools'
 resume (PERF.80).
 
 Owned paths: `bake/steps/`, `bake/layout/`, `tools/found.gd` and its tool, `bake/release.sh`, `bake/godot_variant.py`,
@@ -104,7 +104,7 @@ Updated: 2026-12-09
 Commit: none
 Implemented: nothing
 Validation: none
-Next action: the Bake reshaping session plans the slices (FEAT.517 is theirs) and starts with the edges on the land
+Next action: the Bake reshaping session plans the slices (BAKE.123 is theirs) and starts with the edges on the land
 Blockers / unverified: why the edges on the land took 211 s with unchanged inputs is not read yet
 
 ### Slice 1a: the baked layout through the store, no layout JSON (branch `feat/layout-pieces`, 2026-12-09)

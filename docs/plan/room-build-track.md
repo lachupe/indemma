@@ -58,7 +58,7 @@ one-room edit comparison. The coordinator keeps these branches out of that compa
    available to murals from the final quantized pieces in 7s. Preserve the edge owner, record order, live exclusions,
    discovery, slopes and which shell draws a wall. Validate the reader against the same pieces, then compare the Halls
    and Bree after a package bake. Startup time saved here cannot be counted as a faster prop swap.
-2. **Prop placement (PERF.36).** Keep the existing choice of items in `props_room` (FEAT.606) and the existing
+2. **Prop placement (PERF.36).** Keep the existing choice of items in `props_room` (BAKE.131) and the existing
    room tile producer for ground and trees. Use the finished wall spans, ground, ceiling, openings, footprints and
    host order to resolve static placements per room. Begin with wall fixtures including lamps. Keep the order and
    occupied footprints of neighbouring items when migrating a family. Export stable item and model keys, local

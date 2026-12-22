@@ -34,7 +34,7 @@ make a new array for every expression. Without the wish the kernel still gives a
 
 Scope: `bake/shared/step_record.py`, for the setting and for the seconds. Not in scope: the machine's own settings (they need root and
 change every program), and the C library's allocator, see the evidence.
-Depends on: none. Related: PERF.166 (the pass that was measured), PERF.76, PERF.77 (the land's whole-map passes), PERF.151.
+Depends on: none. Related: PERF.166 (the pass that was measured), BAKE.108, PERF.77 (the land's whole-map passes), BAKE.118.
 Constraints: ADR 0140 (workers do not bake); the same bytes for every file. The setting stays out of `manifest.KNOBS`: it decides no output, so it wakes no step.
 
 Fact and owner: none decided.
