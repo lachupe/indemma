@@ -10,12 +10,13 @@ verification: {"scenario": "With a named test gone, a step without its line, or 
 topic_plan: "self"
 fast_check: "tests.test_bake_rules_page"
 deep_check: "fresh review of the whole page"
-implementers: ["2745cdd2-aab8-5221-8987-7075e448bfa1", "Bake"]
 stage: "handed-over"
 branch: "docs/bake-rules-1222@dd34bf42de"
 worktree: "mume3d-bakerules"
 stage_note: "Reviewed (LAND). Text, one printing command and tests; no bake. Conflicts with prep/nobake4-1222 are settled in merge/bake-rules-1222 @ ff954bbced"
 assignment: {"session": "2745cdd2-aab8-5221-8987-7075e448bfa1", "name": "Bake", "machine": "archalpha", "worktree": "mume3d-bakerules", "branch": "docs/bake-rules-1222@dd34bf42de", "started": "2026-12-22T03:11:45Z"}
+implementers: ["2745cdd2-aab8-5221-8987-7075e448bfa1", "Bake"]
+review: {"reviewer": "a fresh review agent (REVIEW-724)", "day": "2026-12-22", "sha": "dd34bf42de", "verdict": "land", "check": ["test_bake_rules_page.py"], "source": "<storage>/bake-review-1221/checks/rules/REVIEW-724.md: two looks, then dd34bf42de confirmed", "topic": {}, "recorded_by": "2745cdd2-aab8-5221-8987-7075e448bfa1"}
 ---
 
 # FEAT.724 — The rules for bake steps and bake code stand on one page, each with what holds it
@@ -59,3 +60,13 @@ Implemented: page, command, tests and pointers
 Validation: the tests above
 Next action: a fresh review, then hand over
 Blockers / unverified: none
+
+## Independent review 2026-12-22 · dd34bf42de · a fresh review agent (REVIEW-724)
+
+- reviewer: a fresh review agent (REVIEW-724)
+- day: 2026-12-22
+- sha: dd34bf42de
+- verdict: land
+- check: test_bake_rules_page.py
+- source: <storage>/bake-review-1221/checks/rules/REVIEW-724.md: two looks, then dd34bf42de confirmed
+- recorded_by: 2745cdd2-aab8-5221-8987-7075e448bfa1
