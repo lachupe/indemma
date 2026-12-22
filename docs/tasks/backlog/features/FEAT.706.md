@@ -73,3 +73,7 @@ The user on the Forward+ pictures (question: is SMAA right as the Forward+ defau
 ## Mobile pictures 2026-12-22
 
 Laptop, Mobile, integrated graphics, d8f41ebc0a: 24 of 32 pictures, night missing and not repeated. SMAA keeps thin timbers and leaf edges sharper than FXAA there too. FXAA and SMAA compiled nothing on switching, MSAA 2x compiled 11 to 92 pipelines. The GPU times are noise (the base moved from 70 to 45 ms between neighbours) and decide nothing. Mobile's Auto stays FXAA until a quiet measurement. Pictures: <storage>/topics/aa706/laptop-mobile, comparison <storage>/topics/aa706/mobile-compare.png.
+
+## Review 2026-12-22
+
+Independent review found that a failed start could store Minimum after the smoothing was laid; cured in RendererChoice.check_at_start. Stays open after landing for: a night sky with and without debanding, a quiet GPU measurement, and whether the first FXAA or SMAA on Mobile re-queues all surfaces when the game started on Off with the classic atmosphere at 100 % (no preset is in that state).
