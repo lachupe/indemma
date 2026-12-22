@@ -664,6 +664,7 @@
     "bake.planes.face_angles": "the abrupt faces' angles (ANGLE_EARTH): the horn rule's face angle is the planes' one",
     "bake.planes.face_parts": "the abrupt faces' parts (BED, WALL): the horn rule reads which part of a face a point lies on",
     "bake.rooms.room_graph": "the rooms' graph rule: the height solve walks the rooms by it",
+    "bake.surface.land_compile": "the landform objects' compiler (compile_into): step 5h compiles them once, before its passes, and hands their files on",
     "bake.water.falls": "the chasms' rule (fall_edges, fall_groups): the story's solve stands a fall's top over its foot by it",
     "bake.water.marsh": "the one marsh rule (is_marshy): a land room that is a marsh is no bank of a water room (bank_levels.land_beside)",
     "bake.water.rect_faces": "the one rule of which rect faces lie across a line (faces_across): the sea cliffs find the water's faces by it"

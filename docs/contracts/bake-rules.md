@@ -318,7 +318,8 @@ takes the whole map.
 | `1t` | collects the height facts of every area | area |
 | `3` | decides what stands on every side of a room: wall, opening, door or way | side |
 | `3r` | decides the facts of a room that the game reads: sky, ground, ways | room |
-| `5` | lays the land: heights, water, cliffs, and the floors in the ground | tile |
+| `5h` | solves the height of every room and lays the coarse land | room |
+| `5` | lays the land on those heights: water, cliffs, and the floors in the ground | tile |
 | `6e` | answers the sides that step 3 left open because they depend on the land | side |
 | `6c` | names the rooms and frames that belong to a cave shell | cave |
 | `6w` | decides how every way climbs on the land and where it ends | room |
@@ -356,9 +357,10 @@ it deletes the line. Whoever finds another breach adds a line, with a ticket.
 |---|---|---|
 | 1.1 | `5` also decides houses and sides, `7p` the last heights of the walks and `7c` the ground field; `7s` also writes the rooms' own land | FEAT.586 |
 | 1.4 | The layout is laid five times in one bake: once each in `3l`, `6e`, `6w`, `8s` and `8` | BAKE.119 |
-| 1.4 | Steps from `5` on take the rooms' places from a copy that a Godot tool lays out before the bake (`bake` in `found.json`) | BAKE.133 |
+| 1.4 | `5` reads the map and fits Arda to it once more after `5h`; the parts of `5` that ask for either become steps of their own | BAKE.153 |
+| 1.4 | Steps from `5h` on take the rooms' places from a copy that a Godot tool lays out before the bake (`bake` in `found.json`) | BAKE.133 |
 | 1.4 | `8f` makes the three small land pictures of `8i` once more | BAKE.104 |
-| 1.5 | Only a test or a tool started by hand reads `8o`'s file, `corridors.bin` of `7p`, `cover.json` of `7c`, `side_ways.json.gz` of `7s`, and `ground.bin`, `masses.json` and `unstacked_ups.json` of `5`; `paint_classes.bin` of `5` is opened only to compare its own sum | FEAT.586 |
+| 1.5 | Only a test or a tool started by hand reads `8o`'s file, `corridors.bin` of `7p`, `cover.json` of `7c`, `side_ways.json.gz` of `7s`, `ground.bin` of `5h`, and `masses.json` and `unstacked_ups.json` of `5`; `paint_classes.bin` of `5` is opened only to compare its own sum | FEAT.586 |
 | 1.6 | `8t` builds the rooms in Godot, although no shader draws there | FEAT.586 |
 | 1.7 | `8f` saves its tiles only after all of them are drawn. Whether a cold run still takes longer than five minutes, the next bake tells | PERF.174 |
 | 2.1 4.1 | After a bake that kept its rooms, `8t` watches one of the 91 model parts it uses, so a changed part does not wake it | BAKE.149 |
@@ -367,8 +369,8 @@ it deletes the line. Whoever finds another breach adds a line, with a ticket.
 | 2.5 | `mountain_block` of `5` holds two clocks; `edge_land.inputs` of `6e`, `baked_export` of `8x`, `room_tiles.export` of `8te` and `side_chunk.export` of `8ce` hold positions in the store; the kept verdicts of `7y` and `10` hold such positions and full paths | FEAT.586 |
 | 2.5 | `room_tiles.bin` of `8te` holds the sums of the scripts that made it | BAKE.104 |
 | 2.6 | Ten steps from `7p` to `8t` read files of other steps | FEAT.586 |
-| 3.1 3.2 | `1m`, `1r`, `1t`, `3l`, `5`, `6e`, `6c`, `6w`, `7`, `7p`, `7c`, `7s`, `8s`, `8`, `8o`, `8g` and `8t` work on the whole map, or gather all of it, after a small edit; `props` does after a change of the map | BAKE.109 |
-| 3.3 | `world_edges`, `surface_doc`, `world_meta` and `surface_inputs` are documents about the whole map, each in one piece | FEAT.586 |
+| 3.1 3.2 | `1m`, `1r`, `1t`, `3l`, `5h`, `5`, `6e`, `6c`, `6w`, `7`, `7p`, `7c`, `7s`, `8s`, `8`, `8o`, `8g` and `8t` work on the whole map, or gather all of it, after a small edit; `props` does after a change of the map | BAKE.109 |
+| 3.3 | `world_edges`, `surface_doc`, `world_meta`, `surface_inputs` and the two of `heights_objects` are documents about the whole map, each in one piece | FEAT.586 |
 | 3.5 | The passes of step 5 after its tiles run over the whole map, on one core | PERF.77 |
 | 3.7 | `6e`, `6c`, `7p`, `7c`, `7s`, `8i`, `8tp` and `8c` have no test of their own, only the rehearsal bake, whose differences warn; `8t` has neither | FEAT.586 |
 | 4.2 | `8t` makes rooms again whose data did not change | BAKE.149 |

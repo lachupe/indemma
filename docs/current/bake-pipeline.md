@@ -76,19 +76,32 @@ and that one disagree, that one was checked against the code last (2026-12-13; i
 | `data/world/bake.json` | The recipe: sources, box, named places, rivers, roads, coast, heights, facts, palette; input only, no bake writes it (BAKE.3) |
 | `data/world/*.bin`, `heights.json`, `surface.json`, `water.json`, `world.json` ... | The outputs (below) |
 
+## The heights and the land
+
+Two programs lay the land, one after the other: `bake/land/heights_step.py` (release step 5h) solves the heights and makes the coarse land, and
+`bake/world_bake.py` (step 5) lays the fine land on them. Between them stand pieces of the bake store (`bake/land/heights_pieces.py`), no file.
+`bake/recipe.py` holds both command lines, the same `heights_command()` for the release and the baseline.
+
+`heights_step.main()` runs three passes (`heights_pieces.PASSES`), each read, fit, solve and land (below). The two trial passes then stamp the
+rooms' floors (`fine_stage()`, the floors alone); what the land did to them (`story.floor_shifts()`) is what the next pass allows for. The last
+trial's shifts are kept by `bake/shared/story_cache.py` under `<storage>/cache/bake-story` (`MUME_BAKE_CALL_CACHE=off`: none), keyed on the inputs, the knobs, and the code
+files the passes really ran (recorded with `sys.monitoring`, plus the modules whose values those read and the code of the caches a pass
+may hit; not manifest.py, needs.py). A hit skips the trial passes (`the trial passes: their shifts read back from the story cache`); a
+miss logs the parts that changed. Both programs' logs say each stage's seconds; the committed `world.json` holds no run's clock.
+
 ## The stages
 
-`main()` builds a `BakeContext` and runs `STAGES` in order. A stage reads the context fields set before it and sets its own;
-it returns `None` to continue or an exit code to stop (`BAKE_STOP_AFTER=story`, `--story-shifts-only`).
+`world_bake.main()` builds a `BakeContext` and runs `STAGES` in order. A stage reads the context fields set before it and sets its own;
+it returns `None` to continue or an exit code to stop. Stages 1 to 4 are step 5h's, 1, 2 and 5 to 8 step 5's.
 
 1. **read** (`read_stage`): `bake.json`, the Arda paths (`--arda`, else `sources.default_root` relative to `data/world`),
-   the map's rooms, and the client's spaces, positions and rectangles from found.json's `bake` section (or `--spaces FILE`).
+   the map's rooms, and the client's spaces, positions and rectangles from found.json's `bake` section.
    Rooms moved or sized by the layout are applied (`apply_positions`, `apply_rects`).
 2. **fit** (`fit_stage`): the warp from MUME cells to Arda through the named places, river and road rooms and the coast
    (`fit_warp`). `fit.folds` must be 0; the scale (km per room) is recorded. With the warp, `arda_cache.prepared()` makes Arda's
    heightmap (small, for the rooms' prior), the heightmap bent to the land's texels and the ground and classes bent to theirs, which
    the solve and land stages take. It keys them by the sha256 of the code, the Arda files, the recipe and the
-   rooms' cells, names, terrain and areas; the story passes and later bakes read them back (about 8 s a pass).
+   rooms' cells, names, terrain and areas; the later passes, step 5 and later bakes read them back (about 8 s a pass).
    `MUME_BAKE_ARDA_CACHE=off` makes them every time; `MUME_CACHE` moves the cache (default `<storage>/cache`).
 3. **solve** (`solve_stage`): the map's main body (rooms joined by exits shorter than `heights.displaced_cut`), the spaces'
    rooms left out, the knowledge layer per area (`load_layer`), the readings' heights (`load_reading_facts`), the
@@ -100,22 +113,15 @@ it returns `None` to continue or an exit code to stop (`BAKE_STOP_AFTER=story`, 
 4. **land** (`land_stage`): the coarse land (2 texels a cell): surface areas solved again (`area_land`), the ground and
    classes images, rivers carved, the hand's rivers and summits, the coast carve, hand seats, rivers let down where they
    rise.
-5. **fine_field** (`fine_field_stage` over `fine_stage()`): the rooms of storey 0 stamped on the fine grid, settled by
-   `--settle`, the hand's floors, then the surface (`surface_stage` → `surface_bake.build()`, unless `--surface off`).
-   With `--story-shifts-out` the floor shifts are written; `--story-shifts-only` stops here.
-6. **write** (`write_stage`): `height_fine.bin`, `height.bin` derived from it, the surface files, `heights.json`,
-   `ground.bin`, `classes.bin`, `unstacked_ups.json`, `world.json`. The outputs' sha256 are `manifest.json`'s (written at the bake's end; the verify
+5. **heights** (`heights_stage`): what step 5h handed on, laid on this run's rooms and spaces (`heights_pieces.take()`). A part asked for that is not
+   handed on stops the step with its name.
+6. **fine_field** (`fine_field_stage` over `fine_stage()`): the rooms of storey 0 stamped on the fine grid, settled by
+   the settle input, the hand's floors, then the surface (`surface_stage` → `surface_bake.build()`, unless `--surface off`).
+7. **write** (`write_stage`): `height_fine.bin`, `height.bin` derived from it, the surface files, `heights.json`,
+   `classes.bin`, `unstacked_ups.json`, `world.json`. The outputs' sha256 are `manifest.json`'s (written at the bake's end; the verify
    holds every file to it); `bake.json` is never written (BAKE.3 step 3).
-7. **planes** (`planes_stage`): with `--planes-faces misty|all`, the planes-and-faces stage on the written world, in a fresh Python
+8. **planes** (`planes_stage`): with `--planes-faces misty|all`, the planes-and-faces stage on the written world, in a fresh Python
    process (`planes_faces_stage.in_a_process()`: inside the bake's own process it ran about half as fast again; `MUME_PLANES_IN_PROCESS=1`).
-
-`--story-passes N` runs N-1 trial passes that write only floor shifts, each fed to the next, then the bake. The passes run in the
-bake's own process (`world_bake.main()` once a pass). Their shifts file is kept by `bake/shared/story_cache.py` under
-`<storage>/cache/bake-story` (`--story-cache DIR|off`), keyed on the inputs tagged read..fine_field, the arguments and knobs, and the code
-files the passes really ran (recorded with `sys.monitoring`, plus the modules whose values those read and the code of the caches a pass
-may hit; not manifest.py, needs.py). A hit skips the passes (`story passes: the shifts read back from the story cache`); a
-miss logs the parts that changed; `--story-check` runs them anyway and fails unless the bytes are the same. The bake's log
-says each stage's seconds (`the clock:`, from `ctx.mark()`); the committed `world.json` holds no run's clock.
 
 ### The surface
 
@@ -190,8 +196,8 @@ which check reads it.
 |---|---|---|---|
 | `read` | `bake/land/read_stage.py`, `bake/shared/mapxml.py`, `bake/inputs/spaces.py` | rooms, spaces, positions, rects, trodden paths | `found_bake()` refuses a stale `bake` section; `tests.test_world_bake_found` |
 | `fit` | `bake/land/fit_stage.py`, `bake/land/warp.py`, `bake/land/arda_cache.py`, `bake/land/arda.py` | the warp, Arda bent to the cells (height field: Arda's level) | the warp's folds (stops the bake); `world.json` `fit` |
-| `solve` | `bake/land/solve_stage.py`, `solve_prepare.py`, `window_solve.py`, `bake/land/room_heights.py`, `knowledge.py`, `area_solve.py`, `readings.py`, `story.py` | every room's height, the story (height field: the prior) | `BAKE_STOP_AFTER=story`; `tests.test_room_heights`; statements |
-| `land` | `bake/land/land_stage.py`, `bake/land/relief_land.py`, `bake/land/hand.py` (rivers, summits), the coast carve | the coarse land, `ground`, `classes` | `relist_rising()` (FLOW exits, logged); `tests.test_world_bake` |
+| `heights` | step 5h: `bake/land/heights_step.py`, `bake/land/solve_stage.py`, `solve_prepare.py`, `window_solve.py`, `bake/land/room_heights.py`, `knowledge.py`, `area_solve.py`, `readings.py`, `story.py` | every room's height, the story | `tests.test_room_heights`; statements |
+| `heights` | step 5h: `bake/land/land_stage.py`, `bake/land/relief_land.py`, `bake/land/hand.py` (rivers, summits), the coast carve | the coarse land, `ground`, `classes` | `relist_rising()` (FLOW exits, logged); `tests.test_world_bake` |
 | `fine_field.stamped` | `bake/land/fine_stage.py`, `bake/land/fine.py`, `bake/land/settle.py`, `bake/mountain/field.py` | the rooms stamped on the fine grid, the mountains' field | floors, plates |
 | `fine_field` | `tools/surface_bake.py` and `bake/surface_*.py`, `bake/water/water_bake.py` | the solved surface, the water, the paint | plates, floors, banks, pits; `tests.test_water_bake`; contract 8 (quick bake) |
 | `write` | `write_stage`, `bake/edges/door_sites.py` `hold()`, `bake/shared/fineio.py` | the world's files | the verify (sha256, derivation, doors, parity) |
@@ -215,7 +221,7 @@ A join case: `MUME_BAKE_JOIN_CASE=<new folder>` on a bake makes the planes stage
 | Command | What |
 |---|---|
 | `world_bake.py FLAGS --snapshots --out DIR` | A bake that keeps its snapshots (the same bytes as without) |
-| `world_bake.py FLAGS --from-stage=NAME --out DIR [--snapshot-run=RUN]` | NAME and the stages after it, from the snapshot of the stage before (the newest run that has one); no story passes (the snapshot holds their shifts). Give the same FLAGS: a difference is logged, not refused |
+| `world_bake.py FLAGS --from-stage=NAME --out DIR [--snapshot-run=RUN]` | NAME and the stages after it, from the snapshot of the stage before (the newest run that has one). Give the same FLAGS: a difference is logged, not refused |
 
 ## Inputs
 
@@ -223,18 +229,18 @@ A join case: `MUME_BAKE_JOIN_CASE=<new folder>` on a bake makes the planes stage
 |---|---|---|
 | The map | `--map`, default `default_map()`: `map.conf`, which is `store_paths.map_path()` (`MUME_MAP`, else the tracked seed in `data/map/`) | `read_map()` |
 | Arda: `arda-dem/` and `me-gis/` | Use `python3 tools/store_paths.py arda`. The store's `arda/` takes precedence over the pulled copy. `--arda DIR` overrides | `arda_dem()`, `read_shp()` |
-| The client's spaces, positions, rects, paths | `data/overlays/found.json` section `bake` (`found bake-input`); `--spaces FILE` wins | `client_spaces()`, `bake_paths()` |
+| The client's spaces, positions, rects, paths | `data/overlays/found.json` section `bake` (`found bake-input`) | `client_spaces()`, `bake_paths()` |
 | Settle finds | the settle input made by `bake/room_rules/settle_input.py` from step `3l` and `3r` pieces | `fine_stage()`, story |
-| Reading facts | the `fact` pieces of step 2 (`bake/facts/transform_facts.py`, ADR 0256); `--readings store\|off` | `load_reading_facts()`, `room_planes.story_orders()` |
+| Reading facts | the `fact` pieces of step 2 (`bake/facts/transform_facts.py`, ADR 0256) | `load_reading_facts()`, `room_planes.story_orders()` |
 | Knowledge layer | `data/world/{pandora_areas,terrain_facts_hand,relief}.json`, release steps 1m (`area_mask` pieces), 1t (`terrain_fact` and `terrain_fact_area` pieces from 1m masks and 3l `layout_elevation`, no Godot) and 1r (`relief` pieces); `bake.json` `facts.areas` | `load_layer()`. The areas' room masks come from MMapper's graph alone (bake/inputs/area_masks.py, FEAT.607; where the hand's `terrain_facts_hand` lines attach), no height and no Pandora map; `relief.json`, the relief READING, is the Misty block's height prior (`prior: relief`) |
-| Hand statements | `data/overlays/heights_hand.json` (`--statements`) | `story_begin()`, `pf.HOLD` |
+| Hand statements | `data/overlays/heights_hand.json` | `story_begin()`, `pf.HOLD` |
 | Hand land | `data/overlays/{rivers_hand,land_hand,sea_sides_hand,massifs}.json`, `data/overlays/readings.json` (side facts' hand cliffs) | `bake/land/hand.py`, `massifs.py`, `side_facts.py` |
 | Feature catalogue | `data/world/features.json.gz` | `land_features.py` |
 | Hand sides | every `data/overlays/*.json`'s rooms' `boundaries` but `readings_sides.json`'s (summed by those alone) | the side kinds (`readings_sides.hand_sides()`) |
 | Vocabulary | `data/vocab/step_words.json`, `data/vocab/terrain_kinds.json` | `bake/shared/vocab.py`, at import |
 
-`found_bake()` refuses a `bake` section made for another map, or stamped for other layers than found.json's header,
-unless `--allow-stale-bake`. Run the found refresh first ([map-knowledge.md](map-knowledge.md), "The found layer").
+`found_bake()` refuses a `bake` section made for another map, or stamped for other layers than found.json's header.
+Run the found refresh first ([map-knowledge.md](map-knowledge.md), "The found layer").
 
 ## Outputs and their readers
 
@@ -269,8 +275,8 @@ The bake's outputs above (but `world.json`, `massifs.json` and `steps.json`) are
 ## Contracts
 
 1. MMapper's coordinates are never changed; Arda is bent to MUME. A warp that folds stops the bake (`fit_stage`).
-2. A draft area is never baked into `data/world`; name another `--out` (`solve_stage`).
-3. The bake reads the spaces only from a fresh found layer or a given `--spaces` file (`found_bake()`).
+2. A draft area is never baked (`load_layer()`).
+3. The bake reads the spaces only from a fresh found layer (`found_bake()`).
 4. `height.bin` is derived from `height_fine.bin` (`derived_coarse()`), so the two never disagree; the verify checks the
    grid's sha256 and round trip, the derivation and that floors are flat (`verify_fine()`).
 5. The planes stage keeps the hand statements' rooms and the lakes' rooms at the story's floors (`planes_faces_stage.run`, `pf.HOLD`).
@@ -527,8 +533,8 @@ side pieces' keys (`bake/side_pieces/side_keys.py`). A part is read back where t
 changed: never by a tolerance, a touched area or a file's hash. Every global solve starts clean (the user, 2026-12-05: "we always start
 clean, from clean inputs"), so an incremental release is byte-equal to a cold one; no solve state is stored.
 
-A trial: `--out DIR` (nothing in `data/world` changes). A draft area:
-`--areas=noc,misty-block --out DIR`; one setting: `--set misty-block.prior=relief`; the land without the layer: `--areas=none`.
+A trial: `bake/release.sh --out=DIR` (nothing in `data/world` changes). A draft area, one setting of an area or the land without an area: the same
+in a scratch checkout, with `draft` in its `data/world/pandora_areas.json` or the setting in its `data/world/bake.json` changed.
 
 ### The preview bake (FEAT.222)
 
@@ -614,8 +620,8 @@ kernels (`manifest.code_and_kernels()`) and the handed values, and beside it the
 | `baseline.sh run fast\|full OUT` | Bake the frozen inputs into `OUT/world` |
 | `python3 -m bake.tools.compare A B` | Any two bake dirs: exit 0 equal, 1 differ |
 
-- fast: `--surface quick --story-passes 1 --planes-faces off --surface-dump OUT/inputs.pkl`.
-- full: the release flags.
+- fast: step 5h, then `--surface quick --planes-faces off --surface-dump OUT/inputs.pkl`.
+- full: step 5h, then the release flags.
 - `compare.py` hashes every `*.bin`, and loads every `*.json(.gz)` without run-varying keys (`timings`, `seconds`,
   `made`, `cg_*`, run paths) before comparing.
 - `MUME_BAKE_BASELINE` moves the store; `MUME_BAKE_INPUTS=<sha8>` picks other frozen inputs.

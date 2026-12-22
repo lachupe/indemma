@@ -37,7 +37,7 @@ room tiles, far levels and their records), `manifest.json` (what was made from w
 stamp). The store push (step 12) uploads them as the world pack.
 
 In between: [the steps](../contracts/bake-rules.md#9-the-steps), three of which start Godot. A cold release took about 65 minutes on the test machine while the land was laid twice (until BAKE.102); most of it is
-three steps (`3` edges, `5` the land, `8f` the far levels).
+four steps (`3` edges, `5h` the heights, `5` the land, `8f` the far levels).
 
 ```
 found_fresh (read-only freshness check on found.json and readings_sides.json, ADR 0352)
@@ -346,35 +346,49 @@ and stops if either layer is stale. Step 8 still decides placements that depend 
 - **Redo**: per room: a room wakes when anything in its `room_fact_reads` changed, when a room it leads to or from changed,
   or when a section no room owns changed (`wakes()`, `:45`). Woken rooms run in chunks on the fork pool.
 
+### 5h: the heights of the rooms and the coarse land
+
+One run of `bake/land/heights_step.py` (`recipe.heights_command()`, for the release and both baselines). Three passes, each read, fit, solve
+and land: two trials, then the real one, because rivers and decks move floors after the solve. A trial ends at its rooms' floors, stamped by
+the function step 5 stamps with; what the land did to them is what the next pass allows for.
+
+- **Does**: lays Arda's heightmap under MUME's rooms, bent to MMapper's cells (`fit_warp`, `bake/land/warp.py`); solves
+  one floor height per land room from the prior, the exits and the facts (`room_heights`, `bake/land/room_heights.py`)
+  with the story's ups, downs and storeys (`story_enforce`, `bake/land/story.py`); makes the coarse land (2 texels a cell).
+- **Reads**: the map, Arda, `bake.json`, `found.json`'s `bake` section, the hand layers and the readings that move a height (`recipe.HEIGHTS_SOURCES` names the
+  room layers), masks, facts, relief, people and the settle input's pieces.
+- **Writes**: `heights_*` (`bake/land/heights_pieces.py`): a room, a row of the story, a pair of a channel, a course of the hand's rivers, a line of the
+  report, a block of 128 cells of a grid. Nobody but step 5 reads them, and step 5 stops with the name of a part it asks for and `5h` does
+  not hand on. `ground.bin`, a picture for tools. For its own next run: the windows and the areas of each pass.
+- **Redo**: the shifts of the trial passes are read back from the story cache (`bake/shared/story_cache.py`). The heights are solved in windows
+  (`bake/land/solve_regions.py`), three passes: every window prepares its problem from this bake's inputs, and is solved again only where a
+  value of the problem, the code that ran inside its solve, or a file that solve used (word lists and `bake.json`) moved
+  (`bake/land/window_pieces.py`). The log says per pass how many windows were prepared, solved and read back, and for each solved one the
+  field that moved or the file of code. The coarse land is laid again each run.
+- **What wakes step 5 after it**: a height, a row or a line of the report that moved. A run of `5h` that moves none leaves step 5 asleep.
+
 ### 5: the land
 
 One run of `bake/world_bake.py` (tier `release-land`, `--tile-pieces`). Its stages
-(`STAGES`): read, fit, solve, land, fine field, write, planes. Details: [the bake pipeline](bake-pipeline.md#the-stages).
+(`STAGES`): read, fit, heights, fine field, write, planes. Details: [the bake pipeline](bake-pipeline.md#the-stages).
 
-- **Does**: lays Arda's heightmap under MUME's rooms, bent to MMapper's cells (`fit_warp`, `bake/land/warp.py:456`); solves
-  one floor height per land room from the prior, the exits and the facts (`room_heights`, `bake/land/room_heights.py:440`)
-  with the story's ups, downs and storeys (`story_enforce`, `bake/land/story.py:769`); makes the coarse land, then the fine
+- **Does**: takes the heights and the coarse land of `5h`, then makes the fine
   grid (8 points a cell, about 52 million points): rooms stamped, the surface solved per tile with overlaps
   (`bake/surface/surface_bake.py:702`), rivers and lakes, crags and blades; then the planes and faces stage solves the land
   again tile by tile to match the words (cliffs, banks, beds, cave mouths), in a fresh process
   (`tools/planes_faces_stage.py`; tiles in colour order, `tiles_side_by_side`, `:109`).
 - **Reads**: the map, Arda, `bake.json`, `found.json`'s `bake` section, the hand layers, 3's edges; the store's people
   and front stairs (`people`, `layout_stair`), masks, facts, relief, settle, census and `layout_room`.
-- **Writes**: the 40 land files (`recipe.LAND_FILES`), the release's own: no later step writes one of them again; land kinds (land blocks,
+- **Writes**: the land files (`recipe.LAND_FILES`), the release's own: no later step writes one of them again; land kinds (land blocks,
   surface tiles, planes tiles, `land_cells.land`, `side_bank.land`...); the stamped grid and the solved surface for its own next run
   (`land_keep.*`, `bake/shared/surface_resume.py`). Read by every step after it.
 - **Hands over** at its end (`world_bake.hand_over()`): the land's rasters and tables for the layout (`land_surface.land`), the surface's
   inputs for 7p, `world.json` and `surface.json` for the paint, the cover and the sides (`world_meta.world`, `surface_doc.world`), the
   story's receipt book for 7s, each room's ground and the coarse marks for 7's side plan (`side_ground`, `coarse_mark`).
-- **Hard part**: three story passes (two trials that only shift floors, then the real one) because rivers and decks move
-  floors after the solve; the planes tiles depend on their neighbours, so they run nearly as a chain; the whole must be
+- **Hard part**: the planes tiles depend on their neighbours, so they run nearly as a chain; the whole must be
   byte-reproducible for any worker count (fixed tile order, solved in float64 and rounded to float16 once, `PYTHONHASHSEED=0`).
 - **Redo**: every stage runs; inside, surface, mountain, planes and paint tiles are read back where their input hash is
-  unchanged; the story passes are read back from the story cache (`bake/shared/story_cache.py`). The rooms' heights are solved in windows
-  (`bake/land/solve_regions.py`), three passes: every window prepares its problem from this bake's inputs, and is solved again only where a
-  value of the problem, the code that ran inside its solve, or a file that solve used (word lists and `bake.json`) moved
-  (`bake/land/window_pieces.py`). The log says per pass how many windows were prepared, solved and read back, and for each solved one the
-  field that moved or the file of code. The other global solves always run.
+  unchanged. The global solves always run.
 - **The tiles of the planes stage**: what one reads, what its kept result holds and when it is read back: [below](#the-tiles-of-the-planes-stage).
 - **Traps**: it lays the land by the edge table before the land's answers and by its own side plan. Both leave its folder at the end:
   the release's are 7's, with the answers. `world.json` leaves too (7c writes the final pair), and `corridors.bin` (7p writes it).

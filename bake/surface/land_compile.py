@@ -78,10 +78,10 @@ def surface_of(settle):
 
 
 def compile_into(map_path, out, settle=None, spaces=None, found=None, allow_stale=False):
-    """The bake's call (world_bake.py, at the start of every run): the objects for the map into OUT/landform_groups.json and
-    OUT/room_land.json.gz, which bake/land/landform_field.py reads in every stage after; their inputs are the manifest's (bake/needs.py), the
-    settle's bridges among them (`settle`), and the drawn layout the bake stamps (`spaces`, `found`: world_bake's --spaces and
-    --found, bake/inputs/spaces.py client_spaces())."""
+    """The bake's call (bake/land/heights_step.py, at the start of step 5h): the objects for the map into OUT/landform_groups.json and
+    OUT/room_land.json.gz, which bake/land/landform_field.py reads in every stage after (step 5 takes them as pieces); their inputs are the manifest's (bake/needs.py), the
+    settle's bridges among them (`settle`), and the drawn layout the bake stamps (`spaces`, `found`:
+    bake/inputs/spaces.py client_spaces())."""
     from bake.land import landform_field
     from bake.inputs.hand_readers import read_land_extras
     from bake.side_plan.open_sides import hand_open_sides
