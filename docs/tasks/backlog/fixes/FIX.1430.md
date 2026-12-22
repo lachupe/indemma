@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Orga"
 verification: {"test": "The board shows planned, handed-over and not handed-over branches from commits, plan events and requests"}
 topic_plan: "self"
 fast_check: "tests/test_status_landings.py"
 deep_check: "tests/test_status_board.py, test_status_page.py, test_landing_kind.py"
+implementers: ["Orga", "de1f7735-7aa1-43a8-b8e6-bbcdf0609d17"]
+stage: "in-progress"
+branch: "fix/board-shows-queue-1222"
+worktree: "mume3d-boardq"
+assignment: {"session": "de1f7735-7aa1-43a8-b8e6-bbcdf0609d17", "name": "Orga", "machine": "archalpha", "worktree": "mume3d-boardq", "branch": "fix/board-shows-queue-1222", "started": "2026-12-22T02:33:56Z"}
 ---
 
 # FIX.1430 — The status board shows where every unlanded branch is: planned, handed over or not handed over
