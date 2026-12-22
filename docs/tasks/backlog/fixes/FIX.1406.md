@@ -60,3 +60,7 @@ One case of FEAT.715 (one owner for the channel to MUME: which reply answers whi
 ## Released by ADR 0520, 2026-12-22
 
 The concept is decided; this is its first step. Matching as in concept.md 1.5: words, then the empty line, then the order. pretype is switched on at login with it.
+
+## Review 2026-12-22
+
+Read the whole change at 61876f6f. One fault: a casting spinner inside a hidden read counted as answer text, so examine, look, exits, time or who could end with the wrong answer. Fix and test row (spinner before examine) written in worktree mume3d-libs-1406, not built or committed yet: waits for 0.3.0 to be published. Known and left: answer text that follows a tell in the same block, after a leading empty line, is shown and the read times out; nothing is hidden from the player. The spam plan spam-in-replies (MUME Testing) runs on the final SHA.
