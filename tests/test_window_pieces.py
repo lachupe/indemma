@@ -84,7 +84,9 @@ class Fixture(unittest.TestCase):
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
         self.folder = folder.name
-        patch = mock.patch.dict(os.environ, {"SCRATCH": os.path.join(self.folder, "scratch")})
+        scratch = os.path.join(self.folder, "scratch")
+        os.mkdir(scratch)
+        patch = mock.patch.dict(os.environ, {"SCRATCH": scratch})
         patch.start()
         self.addCleanup(patch.stop)
         self.rooms = {name: {"name": name, "x": x, "y": 10, "z": 0} for name, x in (("1", 10), ("2", 11), ("3", 600), ("4", 1200))}
