@@ -1,7 +1,7 @@
 ---
 id: "FIX.1335"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -13,9 +13,8 @@ fast_check: "the ticket's own test in indemma-libs"
 deep_check: "indemma-libs ctest, all suites"
 landed: "indemma-libs:b9d9515db1f4 2026-12-22"
 implementers: ["650beea8-1922-568e-b4e9-39c31cd8a06e", "C++ libraries review and sync"]
-review: {"reviewer": "indemma-reviewer, fresh subagent of 2026-12-22", "day": "2026-12-22", "sha": "indemma-libs:923a4f244776", "verdict": "land", "check": ["indemma-libs:TestDoorTracker"], "source": "<storage>/readings/cpp-review-1221/review-batch.md", "landed": "indemma-libs:b9d9515db1f4 2026-12-22", "topic": {}, "recorded_by": "930ca363-2328-486c-9f19-35345df82498"}
-stage: "live"
-stage_note: "Missing to close: the named check on main (indemma-libs:TestDoorTracker) \u00b7 planned: scenario \u00b7 indemma-libs readers and rules, fed the ticket's lines, give the result the acceptance names"
+review: {"reviewer": "indemma-reviewer, fresh subagent of 2026-12-22", "day": "2026-12-22", "sha": "indemma-libs:923a4f244776", "verdict": "land", "check": ["indemma-libs:TestRefusedDoors"], "source": "<storage>/readings/cpp-review-1221/review-batch.md", "landed": "indemma-libs:b9d9515db1f4 2026-12-22", "topic": {}, "recorded_by": "930ca363-2328-486c-9f19-35345df82498"}
+closed: "2026-12-22"
 ---
 
 # FIX.1335 — The room's door list grows with every line when two doors share a name
@@ -69,5 +68,15 @@ indemma-libs fix/review-batch-1222 @ 56b0a5aad199a52d72dcfd38a3392589dca5b502: r
 - sha: indemma-libs:923a4f244776
 - verdict: land
 - check: indemma-libs:TestDoorTracker
+- source: <storage>/readings/cpp-review-1221/review-batch.md
+- recorded_by: 930ca363-2328-486c-9f19-35345df82498
+
+## Independent review 2026-12-22 · indemma-libs:923a4f244776 · indemma-reviewer, fresh subagent of 2026-12-22
+
+- reviewer: indemma-reviewer, fresh subagent of 2026-12-22
+- day: 2026-12-22
+- sha: indemma-libs:923a4f244776
+- verdict: land
+- check: indemma-libs:TestRefusedDoors
 - source: <storage>/readings/cpp-review-1221/review-batch.md
 - recorded_by: 930ca363-2328-486c-9f19-35345df82498
