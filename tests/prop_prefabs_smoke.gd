@@ -10,7 +10,7 @@ func run() -> void:
 	end_test(0)
 
 func check_kinds() -> void:
-	var kinds: Dictionary = PropNames.kinds()
+	var kinds: Dictionary = PropNames.kind_rows()
 	var tried: int = 0
 	var whole: int = 0
 	for name: String in kinds:

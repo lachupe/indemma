@@ -8,7 +8,6 @@ footprint that are not the city's) is left bare.
 """
 from __future__ import annotations
 
-import json
 import math
 
 from bake.shared.grid import CELL_UNITS as CELL  # noqa: E402
@@ -133,10 +132,9 @@ def town_edges(map_path, overlays_dir):
     """({room: area} of the map's rooms with an area, {area: edge} of the areas regions.json states a town edge for, MapOverlay.town_edge()):
     the stated town edges of outer_faces() and the town's ring (city_ring.towns())."""
     import os
-    from bake.shared import mapxml
-    with open(os.path.join(overlays_dir, "regions.json"), encoding="utf-8") as handle:
-        areas = json.load(handle).get("areas") or {}
-    stated = {name: str(a["town_edge"]) for name, a in areas.items() if isinstance(a, dict) and a.get("town_edge")}
+    from bake.shared import keyed_table, mapxml
+    areas = keyed_table.load(os.path.join(overlays_dir, "regions.json"))["areas"]
+    stated = {name: str(edge) for name, edge in keyed_table.column(areas, "town_edge").items() if edge}
     return {m.id: m.area for m in mapxml.rooms_of(map_path) if m.area}, stated
 
 

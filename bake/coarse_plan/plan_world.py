@@ -245,16 +245,15 @@ def load_world(map_path, floors, overlays_dir, drawn, hill):
     stand on the world's land: bake/inputs/spaces.py land_floors()), regions.json (region by area, filler, biome), the hand's rooms (land_hand ridges,
     massifs) and the landmarks. `hill`: the rooms of hill land (bake/land/landform_field.py hill_rooms()). `drawn`: the edge bake's `world`
     (FrameGeometry.world_moved(): the world's rooms the game draws off their MMapper cell); such a room stands where it is drawn (drawn_at())."""
-    from bake.shared import mapxml
+    from bake.shared import keyed_table, mapxml
     from bake.inputs import room_reading as rr
     from bake.inputs import sky as room_sky
     skies = room_sky.stamp(rr.load(map_path))
     floors = {str(rid): float(f) for rid, f in floors.items()}
-    with open(os.path.join(overlays_dir, "regions.json"), encoding="utf-8") as handle:
-        regions = json.load(handle)
-    area_region = {name: v.get("region", "") for name, v in regions.get("areas", {}).items()}
-    filler = {name: v["filler"] for name, v in regions.get("regions", {}).items() if isinstance(v.get("filler"), dict)}
-    biomes = {name: v.get("biome", "") for name, v in regions.get("regions", {}).items()}
+    regions = keyed_table.load(os.path.join(overlays_dir, "regions.json"))
+    area_region = keyed_table.column(regions["areas"], "region")
+    filler = {name: held for name, held in keyed_table.column(regions["regions"], "filler").items() if isinstance(held, dict)}
+    biomes = keyed_table.column(regions["regions"], "biome")
     rooms = {}
     for m in mapxml.rooms_of(map_path):
         if m.id in floors:

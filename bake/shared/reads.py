@@ -143,12 +143,12 @@ class Recording:
 
     def rows(self, leave=()):
         """The (kind, path) of every file the recording names, sorted: opened, looked at or held (hold()), without what ignored() names, the paths
-        under `leave` (inputs keyed by value) and the bytes and stat of a file read as the found layer's view (kind "v", which stands for them)."""
+        under `leave` (inputs keyed by value) with their parts, and the bytes and stat of a file read as the found layer's view (kind "v", which stands for them)."""
         held = machinery()
         rows = {*self.reads, *((_data_kind(path, sha), path) for path, sha in self.data.items())}
         viewed = {path for kind, path in rows if kind == "v"}
         return sorted((kind, path) for kind, path in rows
-                      if not (ignored(path, kind, held) or _under(path, leave) or (kind in ("f", "s") and path in viewed)))
+                      if not (ignored(path, kind, held) or _under(_file_of(kind, path), leave) or (kind in ("f", "s") and path in viewed)))
 
     def moved(self, kind, path, now):
         """Whether the file changed since it was read: `now` (digest()) is not what it summed to at the reading, or an opened one has another stamp."""
@@ -257,9 +257,15 @@ def _imports_from(path):
     return any(path in list(getattr(module, "__path__", None) or ()) for module in list(sys.modules.values()))
 
 
+def _file_of(kind, path):
+    """The file a read of `path` is of: of a part of a table file (bake/shared/keyed_table.py) that file, whatever its last field is called."""
+    return (parted(path) or (path,))[0] if kind == "v" else path
+
+
 def ignored(path, kind="f", held=None):
     """Whether a read of `path` is none of the run's inputs: code, the system, the interpreter's own files, the keyed caches and the
     store (machinery(); `held` when the caller made it once), and the import system's listing of a folder it imports from."""
+    path = _file_of(kind, path)
     if path.endswith(IGNORED_SUFFIXES) or "__pycache__" in path or path.startswith(SYSTEM):
         return True
     if any(path.startswith(p + os.sep) for p in {sys.prefix, sys.base_prefix, sys.exec_prefix} if p):

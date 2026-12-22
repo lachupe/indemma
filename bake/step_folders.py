@@ -485,7 +485,7 @@ def watches(tag, layer):
     if not code.sources or code.entry in recipe.TRANSFORMERS:
         return False
     named = code.sources if isinstance(code.sources, tuple) else bake_inputs.INPUTS
-    return layer == MAP or layer in {name.partition(bake_inputs.PART)[0] for name in named}
+    return layer == MAP or layer in named
 
 
 def _record_problems(tag, record):
@@ -547,7 +547,7 @@ def check(work, tag, record=None, ran=None):
     selected_map = _selected_map(before["argv"], work)
     layers = opened_layers(record, selected_map) if record is not None else []
     problems += ["opened %s, which nothing it declares watches: a change of it would leave the step asleep (bake/recipe.py: `entry` or map pieces, "
-                 "Code.sources or Code.data, or <file>#<part> with its fields in bake_inputs.FIELD_PARTS)" % ("the map" if layer == MAP else layer) for layer in layers if not watches(tag, layer)]
+                 "Code.sources or Code.data, or take its parts through bake/shared/keyed_table.py)" % ("the map" if layer == MAP else layer) for layer in layers if not watches(tag, layer)]
     if record is not None:
         problems += _record_problems(tag, record)
         problems += ["read piece kind %s, which it does not declare" % kind for kind in sorted(set(record.get("kinds", {})) - set(written) - read_kinds)]

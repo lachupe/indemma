@@ -447,8 +447,8 @@ check it out and build baked world out of it"): step 1m puts the area masks into
 MMapper's graph and `pandora_areas.json` alone, FEAT.607; no step reads the Pandora map), and the knowledge layer's map-bound files are steps
 1t (the terrain facts, Python on the store's pieces, after 3l whose `layout_elevation` pieces it reads) and 1r (the relief reading, a
 committed reading, checked by the rooms it names), each declaring its sources (`Code.sources`: the map, files under the project; their bytes are part
-of `done.json`, so a map edit runs them again); a source named `<file>#<part>` counts by the fields one step takes from a hand layer (`bake_inputs.FIELD_PARTS`), so another field
-leaves the step asleep. A step that opens the map or a hand layer (`overlay_defaults.DEFAULTS`), itself or through a kept result, and declares it in no way
+of `done.json`, so a map edit runs them again). A file of `keyed_table.TABLES` read through `keyed_table.load()` counts by the parts the step read (`<file>#<section>/...` in the
+`data` of its `done.json`), so another field leaves the step asleep. A step that opens the map or a hand layer (`overlay_defaults.DEFAULTS`), itself or through a kept result, and declares it in no way
 (`entry` or map pieces, `Code.sources`, `Code.data`) stops with the file's name (`step_folders.watches()`); its `done.json` lists the opened ones under `layers`.
 What a Godot process opens is not recorded. Steps 1t, 1r and 5 read the masks from the store, step 5 the facts (`terrain_fact` pieces) and the relief too. 1t refuses a store
 whose 3l did not stamp the producer schema in its `layout_room` meta piece. The facts are pieces of the store, no file, and are not committed. A successful run moves its scratch folder under `<scratch>/bake-kept`. A failed one is kept for its resume
