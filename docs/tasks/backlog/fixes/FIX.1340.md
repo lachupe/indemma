@@ -52,3 +52,7 @@ Implemented: `kit_load.gd`, `room_fill.gd`, `model_preload.gd` and the tests
 Validation: queued
 Next action: read the results, gate, hand over
 Blockers / unverified: the smokes have not run on the change yet
+
+## Proof, 2026-12-22
+
+room_tiles_smoke and kit_load_smoke passed on feat/707-play-server @ 2d2a797896 (main merged in). Fresh review: LAND. The third check, tools/play_server.py check with the real client, is queued.
