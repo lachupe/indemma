@@ -13,6 +13,10 @@ var rules := RulesChoice.new()
 var ai_button := Button.new()
 var reset_keys_button := Button.new()
 var close_button := Button.new()
+var question := VBoxContainer.new()
+var question_label := HudStyle.label("", HudStyle.SMALL_SIZE, &"warning")
+var keep_button := Button.new()
+var replace_button := Button.new()
 var note := HudStyle.label("", HudStyle.SMALL_SIZE, &"text_dim")
 
 func _init() -> void:
@@ -40,7 +44,18 @@ func _init() -> void:
 	column.add_child(action_card(
 		"Reset bindings to shipped defaults",
 		"Clears custom key and mouse bindings in Core and this character; keeps aliases, actions, gags and variables.",
-		HudStyle.window_button(reset_keys_button, "Reset bindings", &"danger", func() -> void: bindings_reset_asked.emit())))
+		HudStyle.window_button(reset_keys_button, "Reset bindings", &"danger", ask_reset)))
+	question.name = "Question"
+	question.visible = false
+	question.add_theme_constant_override("separation", HudStyle.GAP_ROW)
+	question_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	question.add_child(question_label)
+	var answers := HBoxContainer.new()
+	answers.add_theme_constant_override("separation", HudStyle.GAP)
+	answers.add_child(HudStyle.window_button(keep_button, "Keep them", &"", func() -> void: question.visible = false))
+	answers.add_child(HudStyle.window_button(replace_button, "Reset them", &"danger", reset))
+	question.add_child(answers)
+	column.add_child(question)
 	column.add_child(note)
 
 func action_card(heading: String, explain: String, button: Button) -> PanelContainer:
@@ -70,7 +85,17 @@ func open(user_root: String, played: String, display_label: String, class_id: St
 	intro.text = "What a character starts from: a class starter, another character's file or nothing. Graphics, Sound and HUD settings are untouched."
 	rules.show_for(user_root, played, label, class_id, race_id, other_labels)
 	note.text = ""
+	question.visible = false
 	DialogStack.present(self)
+
+func ask_reset() -> void:
+	question_label.text = "Every key and click of your own goes out of core.txt%s. Reset them? Each file is kept beside itself as .bak." % (
+		" and %s" % ConfigTree.character_path(rules.root, rules.character).get_file() if not rules.character.is_empty() else "")
+	question.visible = true
+
+func reset() -> void:
+	question.visible = false
+	bindings_reset_asked.emit()
 
 func done(words: String) -> void:
 	note.text = words

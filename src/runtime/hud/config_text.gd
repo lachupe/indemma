@@ -107,5 +107,5 @@ static func cleaned(text: String, source: String) -> Dictionary:
 		left_out.append("%s:%d: %s: %s" % [source, from + 1, first, why])
 		rows[from] = "# Left out, it could not be read: %s" % first
 		for at: int in range(from + 1, mini(int(statement["end"]), rows.size())):
-			rows[at] = "#"
+			rows[at] = InputProfile.commented(rows[at])
 	return {"text": InputProfile.without_scripts("\n".join(rows)), "left_out": left_out}

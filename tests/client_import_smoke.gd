@@ -18,6 +18,42 @@ func statements_of(text: String) -> String:
 		out.append(str(statement["line"]))
 	return "\n".join(out)
 
+func parts(dialog: ClientDocsDialog) -> void:
+	dialog.import_input.text = "```core.txt\n#alias one=say one\nnot a rule\n```\nand the rest\n```core.txt\n#alias two=say two\n#script x\n```\n"
+	dialog.update_import_preview()
+	check(dialog.parsed_files.size() == 1 and statements_of(str(dialog.parsed_files[0]["body"])) == "#alias one=say one\n#alias two=say two",
+		"two blocks for one file are joined in their order: %s" % [dialog.parsed_files])
+	check(dialog.left_out.text.contains("not a rule") and dialog.left_out.text.contains("#script x"), "what each left out is listed: %s" % dialog.left_out.text)
+	dialog.import_input.text = "```core.txt\n#alias a=look\n#nosuch thing={\n  say one\n  say two\n}\n#alias s={\n  #script x\n  say three\n}\n```\n"
+	dialog.update_import_preview()
+	var body: String = str(dialog.parsed_files[0]["body"])
+	for row: String in ["#   say one", "#   say two", "#   #script x", "#   say three", "# }"]:
+		check(row in body.split("\n"), "a block left out stands whole in the comment, '%s': %s" % [row, body])
+	check(statements_of(body) == "#alias a=look", "and none of it is a rule: %s" % body)
+
+func many_files(rules: String) -> void:
+	root.size = Vector2i(1280, 800)
+	var hud := Hud.new()
+	root.add_child(hud)
+	hud.attach(ConsolePanel.new(), [] as Array[Control])
+	await settle()
+	var dialog := ClientDocsDialog.new()
+	dialog.config_root = func() -> String: return rules
+	hud.add_popup(dialog)
+	for number: int in 40:
+		write(dialog.import_folder().path_join("include/piece%d.txt" % number), "#alias p%d=look\nnot a rule\n" % number)
+	dialog.open(ClientDocsDialog.IMPORT_TAB)
+	dialog.read_import_folder()
+	await settle(4)
+	var window: Rect2 = dialog.get_global_rect()
+	var button: Rect2 = dialog.import_apply.get_global_rect()
+	check(dialog.parsed_files.size() >= 40 and window.encloses(button) and Rect2(Vector2.ZERO, hud.screen).encloses(window),
+		"with forty files the Import button still stands in the window: %s in %s" % [button, window])
+	dialog.get_parent().queue_free()
+	hud.windows.taken.clear()
+	hud.queue_free()
+	await settle()
+
 func run() -> void:
 	var rules: String = test_path("client_import")
 	var core: String = ConfigTree.core_path(rules)
@@ -74,6 +110,18 @@ func run() -> void:
 	await settle()
 	check(statements_of(ConfigTree.text_at(core)) == "#alias fromfile=say file", "a file's script line never reaches core.txt: %s" % ConfigTree.text_at(core))
 	check(ConfigTree.text_at(ConfigTree.character_path(rules, "Woland")).count("#include core") == 1, "a file that includes the core keeps one include")
+
+	parts(dialog)
+	await many_files(rules)
+	DirAccess.remove_absolute(CharConfigCopy.backup_path(core))
+	DirAccess.make_dir_recursive_absolute(CharConfigCopy.backup_path(core).path_join("in the way"))
+	var held: String = ConfigTree.text_at(core)
+	var times: int = told.size()
+	dialog.import_input.text = "```core.txt\n#alias lost=say lost\n```\n"
+	dialog.update_import_preview()
+	dialog.apply_import()
+	check(ConfigTree.text_at(core) == held and told.size() == times and dialog.import_status.text.contains("Nothing was imported"),
+		"with no backup possible nothing is imported, and it is said: %s" % dialog.import_status.text)
 
 	var fresh: String = test_path("client_import_fresh")
 	dialog.config_root = func() -> String: return fresh

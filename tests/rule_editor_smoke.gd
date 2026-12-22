@@ -64,6 +64,9 @@ func run() -> void:
 	await settle()
 	listed()
 	edited()
+	neighbours()
+	names_taken()
+	outside()
 	raw_lines()
 	system_lines()
 	opened()
@@ -126,6 +129,68 @@ func edited() -> void:
 	var before: String = core_text()
 	dialog.save_entry()
 	check(core_text() == before and dialog.note.text.begins_with("Not saved"), "a name that is none is refused: %s" % dialog.note.text)
+	dialog.set_layer_filter("all")
+
+func neighbours() -> void:
+	var held: String = "# --- Kinds\n#alias first=say first\n#event >enter room=#show status $event.name\n#quick -room 12 Rest=rest\n#bind F9=#slot 2 Idle=#action !hail\n#alias last=say last\n"
+	engine.tree.put_text(engine.core, core_text() + held)
+	engine.core = engine.tree.read_core()
+	engine.restack()
+	dialog.show_tab("aliases")
+	dialog.set_layer_filter("core")
+	for edit: Array in [["first", "say 1st"], ["last", "say 3rd"], ["zz", "say far"]]:
+		dialog.pick(row_of(edit[0]))
+		dialog.command_field.text = edit[1]
+		dialog.save_entry()
+	check(core_text().ends_with(held.replace("say first", "say 1st").replace("say last", "say 3rd")),
+		"an event, a place's button and a slot's switch keep place and text when their neighbours change: %s" % core_text())
+	check(core_text().contains("#alias zz=say far"), "and when a line far off does")
+	dialog.pick(row_of("first"))
+	dialog.input_field.text = "renamed"
+	dialog.save_entry()
+	check(core_text().contains("#alias renamed=say 1st\n#event >enter room=#show status $event.name\n#quick -room 12 Rest=rest\n"),
+		"and through a rename beside them: %s" % core_text())
+	dialog.set_layer_filter("all")
+
+func names_taken() -> void:
+	dialog.show_tab("aliases")
+	dialog.set_layer_filter("core")
+	var before: String = core_text()
+	dialog.pick(row_of("kk"))
+	dialog.input_field.text = "zz"
+	dialog.save_entry()
+	check(core_text() == before and dialog.note.text.contains("Not saved") and dialog.note.text.contains("zz"),
+		"a rename onto a name that stands there is refused: %s" % dialog.note.text)
+	dialog.new_entry()
+	dialog.layer_picker.select(0)
+	dialog.input_field.text = "zz"
+	dialog.command_field.text = "say new"
+	dialog.save_entry()
+	check(core_text() == before, "and so is a new line of that name")
+	dialog.set_layer_filter("all")
+	dialog.show_tab("bindings")
+	dialog.new_entry()
+	dialog.layer_picker.select(0)
+	dialog.input_field.text = "F9"
+	dialog.command_field.text = "say nine"
+	dialog.save_entry()
+	check(core_text() == before and dialog.save_button.text == KeysDialog.MOVE_WORDS, "a key of the player's own is asked about first: %s" % dialog.note.text)
+	dialog.save_entry()
+	check(core_text().contains("#bind F9=say nine") and not core_text().contains("#slot 2 Idle"), "and replaced at the second press")
+
+func outside() -> void:
+	dialog.show_tab("aliases")
+	dialog.set_layer_filter("core")
+	write(ConfigTree.core_path(rules), core_text() + "#alias byhand=say by hand\n")
+	dialog.pick(row_of("kk"))
+	dialog.input_field.text = "kill"
+	dialog.save_entry()
+	check(core_text().contains("#alias byhand=say by hand\n") and core_text().contains("#alias kill=kill $target"),
+		"a line added in another editor stays through a rename here: %s" % core_text())
+	check(row_of("byhand") >= 0, "and is listed")
+	dialog.pick(row_of("kill"))
+	dialog.input_field.text = "kk"
+	dialog.save_entry()
 	dialog.set_layer_filter("all")
 
 func raw_lines() -> void:

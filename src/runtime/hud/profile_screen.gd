@@ -88,6 +88,8 @@ const CAMERA_NAMES: Array[String] = ["High view", "Third person", "First person"
 const OFFLINE_NAME_PROMPT: String = "Optional: an offline character may be nameless."
 const NO_CLASS_FILE: String = "None"
 const LEFT_OUT_SHOWN: int = 5
+const GROUP_KINDS: Dictionary[String, String] = {"aliases": ProfileStoreScript.GROUP_ALIASES,
+	"bindings": ProfileStoreScript.GROUP_BINDINGS, "vars": ProfileStoreScript.GROUP_VARIABLES, "buttons": ProfileStoreScript.GROUP_ACTION_BAR}
 const SETUP_TITLE: String = "Keys, aliases and actions"
 var setup_page := SetupPage.new()
 var picker_rules := RulesChoice.new()
@@ -291,6 +293,7 @@ func build_creation() -> void:
 	add_field(grid, "Start from", start_from)
 	_start_controls.append_array([grid.get_child(grid.get_child_count() - 2), start_from])
 	other_profile.item_selected.connect(func(_index: int) -> void: update_start(true))
+	other_profile.tooltip_text = "Its actions, gags, levels, marks, events and quick buttons of places come too, whatever is ticked"
 	add_field(grid, "Profile", other_profile)
 	_other_controls.append_array([grid.get_child(grid.get_child_count() - 2), other_profile])
 	template_class.name = "TemplateClass"
@@ -734,7 +737,7 @@ func leave_setup() -> void:
 
 func finish_setup(class_id: String, empty: bool) -> void:
 	if empty and CharConfigCopy.set_up(rules_root, "", "", true).is_empty():
-		setup_page.say("The files cannot be written here.")
+		setup_page.say("Nothing changed: %s." % (CharConfigCopy.problem if not CharConfigCopy.problem.is_empty() else "the files cannot be written here"))
 		return
 	template_class.select(maxi(0, _template_class_ids.find(class_id)))
 	leave_setup()
@@ -1070,13 +1073,15 @@ func look_prefs() -> Dictionary:
 		prefs["ornament"] = String(ornament)
 	return prefs
 
+static func kinds_of(groups: PackedStringArray) -> Array[String]:
+	var out: Array[String] = []
+	for kind: String in InputProfile.KINDS:
+		if GROUP_KINDS.get(kind, "") in groups or not GROUP_KINDS.has(kind):
+			out.append(kind)
+	return out
+
 func start_config(profile: Dictionary, groups: PackedStringArray, source: String) -> PackedStringArray:
-	var kinds: Array[String] = []
-	var by_group: Dictionary[String, String] = {ProfileStoreScript.GROUP_ALIASES: "aliases", ProfileStoreScript.GROUP_BINDINGS: "bindings",
-		ProfileStoreScript.GROUP_VARIABLES: "vars", ProfileStoreScript.GROUP_ACTION_BAR: "buttons"}
-	for group: String in by_group:
-		if group in groups:
-			kinds.append(by_group[group])
+	var kinds: Array[String] = kinds_of(groups)
 	if start_choice() == ProfileStoreScript.START_IMPORT:
 		return ConfigTree.start_character_text(rules_root, ProfileStoreScript.plays_of(profile), FileAccess.get_file_as_string(import_file()))
 	if start_choice() == ProfileStoreScript.START_TEMPLATES:

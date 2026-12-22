@@ -43,6 +43,7 @@ character, **Bring my own** converts another client's settings or reads your fil
 no rules. Settings > Client Settings > **Setup…** opens the same page again. A click on a profile shows what the
 character starts from (a starter, another character's file, nothing) and changes it. A file with lines of your own is
 asked about first and kept beside itself as `NAME.txt.bak`; an older `.bak` is kept as `NAME.txt.bak-1`.
+The kept files stand in the same list, to go back to. Where the `.bak` cannot be written, nothing is replaced.
 
 ## 2. The shape of a file
 
@@ -56,6 +57,8 @@ asked about first and kept beside itself as `NAME.txt.bak`; an older `.bak` is k
 - Settings > Client Settings names each rule's file under **From**. Choose one file to see it in its own order under
   its section headings, or sort all files by name or by file. **Show overridden** adds the rules another file replaces,
   struck through. A new rule can be put in any section of the file, and **Open file** opens the file as text.
+- A file changed in a text editor meanwhile keeps those changes when the game saves. Where both changed the same rule,
+  the game's stands and the file as it was is kept as `.bak`, with a notice.
 - A shipped rule is never changed: Save puts your own over it, in the character's file unless you choose Core.
 - A later line for the same name or key replaces an earlier one in the same file.
 
@@ -360,7 +363,8 @@ than ten times in two seconds is switched off for the session, as an action is: 
   Review files before importing them. Actions can send commands automatically.
 - Settings > Client Settings > AI Setup & Convert > Import AI Reply reads whole files: pasted, loaded, or put into
   `config/import/` as core.txt and characters/NAME.txt. It lists every line it cannot read and every script line, and
-  leaves them out as comments. The files replace yours, and yours are kept as `.bak`.
+  leaves them out as comments. The files replace yours, and yours are kept as `.bak`. Several blocks for one file are
+  joined in their order.
 - `#reload` reads the files again after you edit them in a text editor.
 
 ## 11. What the game already does: do not write it again

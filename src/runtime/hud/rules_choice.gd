@@ -23,6 +23,8 @@ var replace_button := Button.new()
 var note := HudStyle.text("", HudStyle.TINY_SIZE, &"text_dim")
 var _choices: Array[PackedStringArray] = []
 var _current: int = 0
+var _suggested: String = ""
+var _others: Dictionary = {}
 
 func _init() -> void:
 	name = "RulesChoice"
@@ -69,6 +71,8 @@ func show_for(user_root: String, of_character: String, name_shown: String, class
 	fill(ConfigTree.template_for(class_id, race_id), others)
 
 func fill(suggested: String, others: Dictionary) -> void:
+	_suggested = suggested
+	_others = others
 	pick.clear()
 	_choices.clear()
 	_current = 0
@@ -79,6 +83,12 @@ func fill(suggested: String, others: Dictionary) -> void:
 		add_choice("%s's own file (%d %s)" % [shown_name, rules, "rule" if rules == 1 else "rules"], KEEP, "")
 	elif state == "none":
 		add_choice(NO_FILE, KEEP, "")
+	if can_change:
+		var path: String = ConfigTree.character_path(root, character)
+		for kept: String in CharConfigCopy.kept_files(path):
+			var held: int = ConfigTree.rules_in(ConfigTree.text_at(kept))
+			if held > 0 and ConfigTree.text_at(kept) != ConfigTree.text_at(path):
+				add_choice("Kept before: %s (%d %s)" % [kept.get_file(), held, "rule" if held == 1 else "rules"], "", "", kept)
 	for id: String in ConfigTree.template_classes():
 		if state == "template" and str(setup["id"]) == id:
 			_current = _choices.size()
@@ -92,16 +102,16 @@ func fill(suggested: String, others: Dictionary) -> void:
 	add_choice(NOTHING, "", "")
 	var wanted: int = _current
 	if state == "none" and not suggested.is_empty():
-		wanted = _choices.find(PackedStringArray([suggested, ""]))
+		wanted = _choices.find(PackedStringArray([suggested, "", ""]))
 	pick.select(maxi(wanted, 0))
 	show_choice()
 
-func add_choice(words: String, class_id: String, from_character: String) -> void:
+func add_choice(words: String, class_id: String, from_character: String, kept: String = "") -> void:
 	pick.add_item(words)
-	_choices.append(PackedStringArray([class_id, from_character]))
+	_choices.append(PackedStringArray([class_id, from_character, kept]))
 
-func choose(class_id: String, from_character: String = "") -> bool:
-	var index: int = _choices.find(PackedStringArray([class_id, from_character]))
+func choose(class_id: String, from_character: String = "", kept: String = "") -> bool:
+	var index: int = _choices.find(PackedStringArray([class_id, from_character, kept]))
 	if index < 0:
 		return false
 	pick.select(index)
@@ -142,12 +152,12 @@ func replace_it() -> void:
 		return
 	var chosen: PackedStringArray = _choices[pick.selected]
 	var words: String = pick.get_item_text(pick.selected)
-	var written: PackedStringArray = CharConfigCopy.restart(root, character, chosen[0], chosen[1])
+	var written: PackedStringArray = CharConfigCopy.restart(root, character, chosen[0], chosen[1]) if chosen[2].is_empty() \
+		else CharConfigCopy.restore(root, character, chosen[2])
 	if written.is_empty():
-		say("Nothing changed: %s's file cannot be written here." % shown_name)
+		say("Nothing changed: %s." % (CharConfigCopy.problem if not CharConfigCopy.problem.is_empty() else "%s's file cannot be written here" % shown_name))
 		return
-	_current = pick.selected
-	show_choice()
+	fill(_suggested, _others)
 	say("%s now has: %s.%s" % [shown_name, words,
 		" The file before is kept as %s." % written[0].get_file() if written[0].ends_with(CharConfigCopy.BACKUP) else ""])
 	changed.emit(character, note.text)

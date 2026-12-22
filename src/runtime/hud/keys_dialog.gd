@@ -34,6 +34,7 @@ const INPUT_HINTS: Dictionary[String, String] = {"bindings": "Key…", "aliases"
 	"vars": "Variable name", "actions": "[>label] pattern", "gags": "[>label] pattern"}
 const SORT_WORDS: Array[String] = ["By name", "By file", "In file order"]
 const LAST_SECTION: String = "Last section"
+const MOVE_WORDS: String = "Move it here"
 const TRIGGER_MODES: Array[String] = ["", "press", "release", "hold"]
 const TRIGGER_LABELS: Array[String] = ["Auto", "On press", "On release", "Hold"]
 const BUILTIN_VARS: PackedStringArray = ["target", "door", "mob", "player", "item", "follower", "me", "0", "1", "2"]
@@ -58,6 +59,7 @@ var sort_by: String = RuleRows.BY_NAME
 var picked_from: String = ""
 var picked_key: String = ""
 var raw_line: bool = false
+var move_onto: String = ""
 var _file_ids: Array[String] = []
 var filter := LineEdit.new()
 var list: Tree = _TradeWindow.table(4)
@@ -540,6 +542,7 @@ func show_fields() -> void:
 	section_picker.visible = picked_key.is_empty() and section_picker.item_count > 1
 
 func forget_pick() -> void:
+	move_onto = ""
 	picked = []
 	picked_from = ""
 	picked_key = ""
@@ -738,6 +741,7 @@ func pick(index: int) -> void:
 		return
 	var row: Array = shown[index]
 	select_index(index)
+	move_onto = ""
 	picked_from = str(row[3])
 	picked_key = str(row[RuleRows.INFO]["key"])
 	raw_line = bool(row[RuleRows.INFO]["raw"])
@@ -928,25 +932,35 @@ func save_raw() -> void:
 		return
 	var key: String = trial.taken_key
 	var into: InputProfile = target_layer()
+	if stands_already(into, key, trial.line_of(key)):
+		refuse_name(into, key)
+		return
 	rename_in_file(into, key, line)
 	into.held(key)[RuleRows.id_of(key)] = trial.held(key)[RuleRows.id_of(key)]
 	engine.changed.emit(InputProfile.kind_of_key(key), into)
 	refresh()
 	pick(shown.find_custom(func(row: Array) -> bool: return str(row[RuleRows.INFO]["key"]) == key and str(row[3]) == into.name))
 
+func stands_already(into: InputProfile, key: String, line: String) -> bool:
+	if key.is_empty() or (picked_from == into.name and key == picked_key) or not into.has_line(key):
+		return false
+	return into.line_of(key) != line and not (key.begins_with("bind|") and str(into.held(key)[RuleRows.id_of(key)]).is_empty())
+
+func refuse_name(into: InputProfile, key: String) -> void:
+	note.text = "Not saved: %s already has %s. Pick that line to change it, or choose another name." % [shown_source(into.name),
+		into.line_of(key).get_slice("\n", 0)]
+
 func rename_in_file(into: InputProfile, key: String, line: String) -> bool:
 	if picked_key.is_empty() or picked_from != into.name or key == picked_key or key.is_empty() \
 			or into.has_line(key) or not into.has_line(picked_key):
 		return false
-	engine.tree.put_text(into, ConfigText.renamed(ConfigTree.text_at(engine.tree.own_path(into)), picked_key, line))
+	if not engine.tree.put_text(into, ConfigText.renamed(ConfigTree.text_at(engine.tree.own_path(into)), picked_key, line)):
+		return false
 	into.held(picked_key).erase(RuleRows.id_of(picked_key))
 	return true
 
-func run_in_place(moving: String) -> void:
+func run_in_place(moving: String, key: String, line: String) -> void:
 	var into: InputProfile = target_layer()
-	var trial := InputProfile.new()
-	var key: String = trial.taken_key if trial.read_line(entry_line(false, true)).is_empty() else ""
-	var line: String = trial.line_of(key) if not key.is_empty() else ""
 	var before: String = ConfigTree.text_at(engine.tree.own_path(into))
 	var was: String = picked_key
 	var old: Variant = into.held(was).get(RuleRows.id_of(was)) if not was.is_empty() else null
@@ -967,18 +981,32 @@ func save_entry() -> void:
 	if not problems.is_empty():
 		note.text = "Not saved: " + " · ".join(problems)
 		return
+	var into: InputProfile = target_layer()
+	engine.tree.catch_up(into)
+	engine.rules_edited()
 	if raw_line:
 		save_raw()
 		return
+	var trial := InputProfile.new()
+	var key: String = trial.taken_key if trial.read_line(entry_line(false, true)).is_empty() else ""
+	var line: String = trial.line_of(key) if not key.is_empty() else ""
+	var over_character: bool = hides_character_key(key)
+	if (stands_already(into, key, line) or over_character) and (tab != "bindings" or move_onto != key):
+		if tab != "bindings":
+			refuse_name(into, key)
+			return
+		move_onto = key
+		save_button.text = MOVE_WORDS
+		note.text = "Not saved: %s is taken by a line of yours, %s. \"%s\" replaces it." % [InputBindings.shown_key(key),
+			(engine.character if over_character else into).line_of(key).get_slice("\n", 0), MOVE_WORDS]
+		return
 	var moving: String = moved_from()
-	if tab == "bindings" and layer_picker.selected == 0 and not owner_of(input_field.text.strip_edges()).is_empty():
-		var key: String = binding_key()
-		if engine.character.bindings.has(key) and not str(engine.character.bindings[key]).is_empty():
-			engine.run("#unbind -char %s" % InputBindings.shown_key(key))
+	if over_character:
+		engine.run("#unbind -char %s" % InputBindings.shown_key(key.trim_prefix("bind|")))
 	save_button.text = "Save"
 	var saved_name: String = input_field.text.strip_edges()
 	var saved_to: String = target_layer().name
-	run_in_place(moving)
+	run_in_place(moving, key, line)
 	if not moving.is_empty() and not engine.stopped():
 		var layer: String = "-char " if layer_picker.selected == 1 else ""
 		engine.run("#unbind %s%s" % [layer, moving])
@@ -988,6 +1016,12 @@ func save_entry() -> void:
 		if str(shown[index][0]) == saved_name and (str(shown[index][3]) == saved_to or not overridden_box.button_pressed) and (tab != "bindings" or str(shown[index][1]) == InputBindings.CONTEXTS[context_picker.selected]):
 			pick(index)
 			break
+
+func hides_character_key(key: String) -> bool:
+	if tab != "bindings" or key.is_empty() or layer_picker.selected != 0 or (picked_from == "core" and key == picked_key):
+		return false
+	var id: String = RuleRows.id_of(key)
+	return not str(engine.character.bindings.get(id, "")).is_empty() and engine.character.bindings[id] != command_text()
 
 func moved_from() -> String:
 	if tab != "bindings" or picked.size() < 3 or str(picked[0]).is_empty():
@@ -1104,7 +1138,8 @@ func take(written: String) -> void:
 	update_buttons()
 	show_conflict()
 	if not owner.is_empty():
-		save_button.text = "Move it here"
+		save_button.text = MOVE_WORDS
+		move_onto = "bind|" + binding_key()
 		note.text = "%s is taken: %s. \"Move it here\" takes it from there%s; Press… for another key." % [written, owner,
 			"" if not command.is_empty() else " (type the command first)"]
 		if is_inside_tree():
@@ -1116,7 +1151,8 @@ func take(written: String) -> void:
 			command_field.grab_focus()
 		return
 	save_entry()
-	note.text = "%s now does: %s." % [written, command]
+	if move_onto.is_empty():
+		note.text = "%s now does: %s." % [written, command]
 
 func show_state() -> void:
 	var row: Array = picked_row()

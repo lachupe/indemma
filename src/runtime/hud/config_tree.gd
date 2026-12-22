@@ -17,6 +17,7 @@ static var _system: Array[InputProfile] = []
 
 var root: String = ""
 var notices: PackedStringArray = []
+var took_outside: bool = false
 
 func _init(user_root: String = "") -> void:
 	root = user_root
@@ -44,6 +45,11 @@ static func has(path: String) -> bool:
 
 static func text_at(path: String) -> String:
 	return IoQueue.read_text(path)
+
+static func wrote(path: String, text: String) -> bool:
+	IoQueue.replace(path, text)
+	IoQueue.settle(path)
+	return FileAccess.file_exists(path) and FileAccess.get_file_as_string(path) == text
 
 func include_path(name: String) -> String:
 	if not valid(name):
@@ -108,6 +114,7 @@ func _read(layer: InputProfile, path: String) -> void:
 		return
 	var text: String = text_at(path)
 	layer.clear()
+	layer.seen = text
 	notices.append_array(layer.read_text(text, path.get_file()))
 
 func laid(core: InputProfile, character: InputProfile) -> Array[InputProfile]:
@@ -176,17 +183,43 @@ func save(layer: InputProfile) -> PackedStringArray:
 		return PackedStringArray(["%s is read only: its lines are changed in core.txt or a character's file" % layer.name])
 	var path: String = own_path(layer)
 	layer.path = path
-	var text: String = layer.written_over(text_at(path))
-	IoQueue.replace(path, text)
+	var said: PackedStringArray = []
+	var clashes: PackedStringArray = catch_up(layer)
+	if not clashes.is_empty():
+		if not CharConfigCopy.keep(path):
+			return PackedStringArray(["%s was changed outside too and is not saved: %s" % [path.get_file(), CharConfigCopy.problem]])
+		layer.seen = text_at(path)
+		said.append("%s was changed outside too: your change here stands, the file as it was is kept as %s (%s)" % [path.get_file(),
+			CharConfigCopy.backup_path(path.get_file()), " · ".join(clashes)])
+	var text: String = layer.written_over(layer.seen)
+	if not wrote(path, text):
+		said.append("%s cannot be written: this change lasts for this session only" % path.get_file())
+		return said
+	layer.seen = text
 	layer.note_lines(text)
-	return PackedStringArray()
+	return said
+
+func catch_up(layer: InputProfile) -> PackedStringArray:
+	var path: String = own_path(layer)
+	if not has(path):
+		return PackedStringArray()
+	var text: String = text_at(path)
+	if text == layer.seen:
+		return PackedStringArray()
+	var clashes: PackedStringArray = layer.take_outside(text)
+	took_outside = true
+	if clashes.is_empty():
+		layer.seen = text
+	return clashes
 
 func own_path(layer: InputProfile) -> String:
 	return core_path(root) if layer.character.is_empty() else character_path(root, layer.character)
 
-func put_text(layer: InputProfile, text: String) -> void:
-	if not ScriptRun.refuses(root, "ConfigTree"):
-		IoQueue.replace(own_path(layer), text)
+func put_text(layer: InputProfile, text: String) -> bool:
+	if ScriptRun.refuses(root, "ConfigTree") or not wrote(own_path(layer), text):
+		return false
+	layer.seen = text
+	return true
 
 func origin_path(layer: InputProfile, key: String = "") -> String:
 	if layer.name != "system":
@@ -255,10 +288,12 @@ static func setup_of(user_root: String, character: String) -> Dictionary:
 	for id: String in template_classes():
 		if text == head + text_at(template_path(id)):
 			return {"state": "template", "id": id, "rules": 0}
+	return {"state": "own", "id": "", "rules": rules_in(text)}
+
+static func rules_in(text: String) -> int:
 	var held := InputProfile.new()
-	held.clear()
 	held.read_text(text)
-	return {"state": "own", "id": "", "rules": held.keys().size() - held.includes.size()}
+	return held.keys().size() - held.includes.size()
 
 static func core_is_own(user_root: String) -> bool:
 	var path: String = core_path(user_root)
@@ -292,10 +327,13 @@ static func start_character(user_root: String, character: String, class_id: Stri
 	var into: String = character_path(user_root, character)
 	if has(into):
 		return written
-	var from: String = character_path(user_root, from_character) if not from_character.is_empty() else ""
-	if from.is_empty() or from == into or not has(from):
-		from = template_path(class_id) if valid(class_id) else ""
-	var body: String = InputProfile.only_kinds(text_at(from), kinds) if not from.is_empty() and has(from) else ""
-	IoQueue.replace(into, "#include %s\n" % CORE + body)
+	IoQueue.replace(into, start_text(user_root, character, class_id, kinds, from_character))
 	written.append(into)
 	return written
+
+static func start_text(user_root: String, character: String, class_id: String, kinds: Array[String], from_character: String) -> String:
+	var from: String = character_path(user_root, from_character) if not from_character.is_empty() else ""
+	if from.is_empty() or from == character_path(user_root, character) or not has(from):
+		from = template_path(class_id) if valid(class_id) else ""
+	var body: String = InputProfile.only_kinds(text_at(from), kinds) if not from.is_empty() and has(from) else ""
+	return "#include %s\n" % CORE + body

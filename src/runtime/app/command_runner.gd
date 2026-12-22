@@ -1254,6 +1254,7 @@ func load_rules(character: String, display_name: String = "") -> void:
 		_mirrored = true
 	engine.tree.root = root
 	engine.tree.notices = []
+	engine.tree.took_outside = false
 	var core: InputProfile = engine.tree.read_core()
 	var mine: InputProfile = engine.tree.read_character(character)
 	problems = engine.tree.notices.duplicate()
@@ -1299,7 +1300,8 @@ func on_changed(kind: String, layer: InputProfile) -> void:
 func save(layer: InputProfile) -> void:
 	for line: String in engine.tree.save(layer):
 		engine.said.emit("Rules: " + line, true)
-	_stamps = rules_stamps()
+	if not engine.tree.took_outside:
+		_stamps = rules_stamps()
 
 func rules_stamps() -> Dictionary[String, String]:
 	var stamps: Dictionary[String, String] = {}
@@ -1324,7 +1326,7 @@ func poll_rules() -> bool:
 		_stamps = now
 		FrameBudget.end(&"session.rules")
 		return false
-	if now == _stamps:
+	if now == _stamps and not engine.tree.took_outside:
 		FrameBudget.end(&"session.rules")
 		return false
 	var changed: PackedStringArray = []
@@ -1478,7 +1480,6 @@ func on_dialog_asked(what: String) -> void:
 		"setup": open_setup()
 		"export": export_file("")
 		"reload": reload(true)
-		"reset": reset_bindings()
 
 func open_client_docs(tab_index: int = 0) -> void:
 	if docs_dialog == null:
@@ -1531,10 +1532,10 @@ func open_copy_reset() -> void:
 		DialogStack.join(copy_reset, copy_reset.close)
 		copy_reset.changed.connect(rules_file_changed)
 		copy_reset.bindings_reset_asked.connect(func() -> void:
-			reset_bindings()
+			var words: String = reset_bindings()
 			if dialog != null:
 				dialog.refresh()
-			copy_reset.done("Bindings reset to shipped defaults."))
+			copy_reset.done(words))
 		copy_reset.ai_docs_asked.connect(func() -> void:
 			copy_reset.close()
 			open_client_docs())
@@ -1549,11 +1550,21 @@ func rules_file_changed(character: String, _words: String) -> void:
 	if dialog != null:
 		dialog.refresh()
 
-func reset_bindings() -> void:
-	engine.core.bindings.clear()
-	save(engine.core)
+func reset_bindings() -> String:
+	var owned: Array[InputProfile] = [engine.core]
 	if not engine.character.character.is_empty():
-		engine.character.bindings.clear()
-		save(engine.character)
+		owned.append(engine.character)
+	for layer: InputProfile in owned:
+		if not CharConfigCopy.keep(engine.tree.own_path(layer)):
+			var why: String = "Nothing was reset: %s." % CharConfigCopy.problem
+			engine.said.emit(why, true)
+			return why
+	for layer: InputProfile in owned:
+		engine.tree.catch_up(layer)
+		layer.bindings.clear()
+		save(layer)
+	engine.rules_edited()
 	main_menu.lay_keys(main_menu.key_profile())
-	engine.said.emit("Keys and clicks back to their defaults.", false)
+	var words: String = "Keys and clicks back to their defaults; the files before are kept as .bak."
+	engine.said.emit(words, false)
+	return words

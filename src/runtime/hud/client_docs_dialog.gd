@@ -5,6 +5,7 @@ signal imported(files: PackedStringArray)
 signal folder_asked(path: String)
 
 const IMPORT_TAB: int = 1
+const FILES_NAMED: int = 4
 const SAVE_NAME: String = "indemma-ai-guide.md"
 
 var config_root: Callable = Callable()
@@ -114,13 +115,18 @@ func _init() -> void:
 	import_input.add_theme_font_size_override("font_size", HudStyle.TINY_SIZE)
 	import_input.text_changed.connect(update_import_preview)
 	import_tab.add_child(import_input)
+	var found := VBoxContainer.new()
+	found.add_theme_constant_override("separation", HudStyle.GAP)
+	var found_body: ScrollContainer = HudStyle.scroll_body(found)
+	found_body.custom_minimum_size.y = 120.0
+	import_tab.add_child(found_body)
 	var summary_card := PanelContainer.new()
 	summary_card.name = "ImportPreviewCard"
 	summary_card.add_theme_stylebox_override("panel", HudStyle.panel(&"surface_well", 8.0, true))
 	import_summary.name = "ImportSummary"
 	import_summary.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	summary_card.add_child(import_summary)
-	import_tab.add_child(summary_card)
+	found.add_child(summary_card)
 	left_out.name = "LeftOut"
 	left_out.editable = false
 	left_out.wrap_mode = TextEdit.LINE_WRAPPING_BOUNDARY
@@ -128,7 +134,7 @@ func _init() -> void:
 	left_out.add_theme_font_override(&"font", HudStyle.monospace())
 	left_out.add_theme_font_size_override("font_size", HudStyle.TINY_SIZE)
 	left_out.visible = false
-	import_tab.add_child(left_out)
+	found.add_child(left_out)
 	import_status.name = "ImportStatus"
 	import_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	import_tab.add_child(import_status)
@@ -227,7 +233,9 @@ func read_import_folder() -> void:
 	import_status.text = "No core.txt, characters/NAME.txt or include/NAME.txt in %s." % ProjectSettings.globalize_path(import_folder()) if files.is_empty() \
 		else "Read from the import folder; press Import to use them."
 	if not skipped.is_empty():
-		import_status.text += " Not a name the game knows, skipped: %s." % ", ".join(skipped)
+		import_status.text += " %d skipped, not a name the game knows." % skipped.size()
+		left_out.text = ("Skipped: %s\n" % ", ".join(skipped) + left_out.text).strip_edges()
+		left_out.visible = true
 	HudStyle.tint(import_status, &"warning" if files.is_empty() or not skipped.is_empty() else &"text_dim")
 
 func show_files(files: Array[Dictionary]) -> void:
@@ -257,19 +265,21 @@ func apply_import() -> void:
 	if ScriptRun.refuses(base, "ClientDocsDialog"):
 		return
 	var written: PackedStringArray = []
+	var texts: Dictionary[String, String] = {}
 	var dropped: int = 0
 	for item: Dictionary in parsed_files:
 		var rel: String = str(item["path"])
 		var errors: PackedStringArray = item["errors"]
-		var dest: String = ConfigTree.folder(base).path_join(rel)
-		CharConfigCopy.keep(dest)
-		IoQueue.replace(dest, str(item["body"]))
-		IoQueue.settle(dest)
+		texts[ConfigTree.folder(base).path_join(rel)] = str(item["body"])
 		dropped += errors.size()
 		written.append(rel)
-	if not ConfigTree.has(ConfigTree.core_path(base)):
-		IoQueue.replace(ConfigTree.core_path(base), ConfigTree.EMPTY_CORE)
-	import_status.text = "Imported %s and reloaded rules.%s" % [", ".join(written),
+	if not texts.has(ConfigTree.core_path(base)) and not ConfigTree.has(ConfigTree.core_path(base)):
+		texts[ConfigTree.core_path(base)] = ConfigTree.EMPTY_CORE
+	if CharConfigCopy.replace_all(texts).is_empty():
+		import_status.text = "Nothing was imported: %s." % CharConfigCopy.problem
+		HudStyle.tint(import_status, &"warning")
+		return
+	import_status.text = "Imported %s and reloaded rules.%s" % [", ".join(written) if written.size() <= FILES_NAMED else "%d files" % written.size(),
 		" %d %s left out; see the comments in the files." % [dropped, "line was" if dropped == 1 else "lines were"] if dropped > 0 else ""]
 	HudStyle.tint(import_status, &"good" if dropped == 0 else &"warning")
 	imported.emit(written)

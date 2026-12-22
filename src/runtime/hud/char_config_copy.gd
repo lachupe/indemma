@@ -3,21 +3,71 @@ extends RefCounted
 
 const BACKUP: String = ".bak"
 
+static var problem: String = ""
+
 static func backup_path(path: String) -> String:
 	return path + BACKUP
 
-static func keep(path: String) -> String:
+static func keep(path: String) -> bool:
+	problem = ""
 	if not ConfigTree.has(path):
-		return ""
+		return true
 	var now: String = ConfigTree.text_at(path)
 	var kept: String = backup_path(path)
-	if ConfigTree.has(kept) and ConfigTree.text_at(kept) != now:
-		var older: String = older_path(kept, ConfigTree.text_at(kept))
-		IoQueue.replace(older, ConfigTree.text_at(kept))
-		IoQueue.settle(older)
-	IoQueue.replace(kept, now)
-	IoQueue.settle(kept)
-	return kept
+	if ConfigTree.has(kept):
+		var before: String = ConfigTree.text_at(kept)
+		if before == now:
+			return true
+		var older: String = older_path(kept, before)
+		if not ConfigTree.wrote(older, before):
+			return failed(older)
+	return ConfigTree.wrote(kept, now) or failed(kept)
+
+static func failed(path: String) -> bool:
+	problem = "%s cannot be written" % path.get_file()
+	return false
+
+static func replace_all(texts: Dictionary[String, String]) -> PackedStringArray:
+	var written: PackedStringArray = []
+	var before: Dictionary[String, String] = {}
+	for path: String in texts:
+		if not keep(path):
+			return PackedStringArray()
+		if ConfigTree.has(path):
+			before[path] = ConfigTree.text_at(path)
+	var done: PackedStringArray = []
+	for path: String in texts:
+		if not ConfigTree.wrote(path, texts[path]):
+			for back: String in done:
+				if before.has(back):
+					ConfigTree.wrote(back, before[back])
+				else:
+					DirAccess.remove_absolute(back)
+			failed(path)
+			return PackedStringArray()
+		done.append(path)
+		if before.has(path):
+			written.append(backup_path(path))
+		written.append(path)
+	return written
+
+static func kept_files(path: String) -> PackedStringArray:
+	var out: PackedStringArray = []
+	var file: String = backup_path(path)
+	var number: int = 0
+	while ConfigTree.has(file):
+		out.append(file)
+		number += 1
+		file = "%s-%d" % [backup_path(path), number]
+	return out
+
+static func restore(user_root: String, character: String, kept: String) -> PackedStringArray:
+	problem = ""
+	if character.is_empty() or not ConfigTree.has(kept) or ScriptRun.refuses(user_root, "CharConfigCopy"):
+		problem = "%s is not there" % kept.get_file()
+		return PackedStringArray()
+	var texts: Dictionary[String, String] = {ConfigTree.character_path(user_root, character): ConfigTree.text_at(kept)}
+	return replace_all(texts)
 
 static func older_path(kept: String, text: String) -> String:
 	var number: int = 1
@@ -34,17 +84,18 @@ static func players_files(user_root: String, character: String) -> PackedStringA
 	return out
 
 static func set_up(user_root: String, character: String, class_id: String, empty: bool) -> PackedStringArray:
-	var written: PackedStringArray = []
+	problem = ""
 	if ScriptRun.refuses(user_root, "CharConfigCopy"):
-		return written
-	var core: String = ConfigTree.core_path(user_root)
-	var kept: String = keep(core)
-	if not kept.is_empty():
-		written.append(kept)
-	IoQueue.replace(core, ConfigTree.EMPTY_CORE if empty else ConfigTree.text_at(ConfigTree.TEMPLATES.path_join(ConfigTree.CORE + ".txt")))
-	written.append(core)
-	written.append_array(restart(user_root, character, "" if empty else class_id))
-	return written
+		return PackedStringArray()
+	var texts: Dictionary[String, String] = {
+		ConfigTree.core_path(user_root): ConfigTree.EMPTY_CORE if empty else core_template()}
+	if not character.is_empty():
+		texts[ConfigTree.character_path(user_root, character)] = ConfigTree.start_text(user_root, character,
+			"" if empty else class_id, InputProfile.KINDS, "")
+	return replace_all(texts)
+
+static func core_template() -> String:
+	return ConfigTree.text_at(ConfigTree.TEMPLATES.path_join(ConfigTree.CORE + ".txt"))
 
 static func characters(user_root: String) -> PackedStringArray:
 	var out: PackedStringArray = []
@@ -57,19 +108,16 @@ static func characters(user_root: String) -> PackedStringArray:
 	return out
 
 static func restart(user_root: String, character: String, class_id: String, from_character: String = "") -> PackedStringArray:
-	var written: PackedStringArray = []
+	problem = ""
 	if character.is_empty() or ScriptRun.refuses(user_root, "CharConfigCopy"):
-		return written
+		return PackedStringArray()
 	var into: String = ConfigTree.character_path(user_root, character)
 	if not from_character.is_empty() and (into == ConfigTree.character_path(user_root, from_character)
 			or not ConfigTree.has(ConfigTree.character_path(user_root, from_character))):
-		return written
-	if ConfigTree.has(into):
-		written.append(keep(into))
-		IoQueue.settle(into)
-		DirAccess.remove_absolute(into)
-	for path: String in ConfigTree.start_character(user_root, character, class_id, InputProfile.KINDS, from_character):
-		if path == into:
-			IoQueue.settle(into)
-			written.append(path)
-	return written
+		problem = "%s has no file to copy" % from_character
+		return PackedStringArray()
+	var texts: Dictionary[String, String] = {
+		into: ConfigTree.start_text(user_root, character, class_id, InputProfile.KINDS, from_character)}
+	if not ConfigTree.has(ConfigTree.core_path(user_root)):
+		texts[ConfigTree.core_path(user_root)] = core_template()
+	return replace_all(texts)

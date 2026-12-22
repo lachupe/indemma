@@ -56,6 +56,16 @@ func run() -> void:
 	check(ConfigTree.text_at(CharConfigCopy.backup_path(idwar)) == OWN and choice.note.text.contains("idwar.txt.bak"),
 		"and Idwar's lines are kept in the .bak, comments too: %s" % choice.note.text)
 
+	check(choice.choose("", "", CharConfigCopy.backup_path(idwar)) and choice.pick.get_item_text(choice.pick.selected).contains("idwar.txt.bak (1 rule)"),
+		"the file kept is offered under its name: %s" % choice.pick.get_item_text(choice.pick.selected))
+	choice.replace_it()
+	await settle()
+	check(ConfigTree.text_at(idwar) == OWN, "and gives the player's lines back: %s" % ConfigTree.text_at(idwar))
+	check(choice.pick.get_item_text(choice.pick.selected).contains("own file (1 rule)") and choice.change.disabled, "what is said to be there is there")
+	choice.choose("", "woland")
+	choice.replace_it()
+	await settle()
+
 	click(screen, "woland")
 	check(choice.pick.get_item_text(choice.pick.selected) == "Mage starter", "an untouched starter is named: %s" % choice.pick.get_item_text(choice.pick.selected))
 	choice.choose("", "")

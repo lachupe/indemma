@@ -68,7 +68,7 @@ func write() -> void:
 	question.visible = false
 	var written: PackedStringArray = CharConfigCopy.set_up(root, character, _class, _empty)
 	if written.is_empty():
-		page.say("Nothing changed: the files cannot be written here.")
+		page.say("Nothing changed: %s." % (CharConfigCopy.problem if not CharConfigCopy.problem.is_empty() else "the files cannot be written here"))
 		return
 	var names: PackedStringArray = []
 	for path: String in written:

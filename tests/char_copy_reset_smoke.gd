@@ -19,6 +19,60 @@ func laid_clean(rules: String, character: String) -> InputProfile:
 	check(tree.notices.is_empty(), "%s reads back without a notice: %s" % [character, tree.notices])
 	return played
 
+func blocked(path: String) -> void:
+	DirAccess.make_dir_recursive_absolute(path.path_join("in the way"))
+
+func backup_fails() -> void:
+	var rules: String = test_path("char_copy_reset_blocked")
+	var core: String = ConfigTree.core_path(rules)
+	var idwar: String = ConfigTree.character_path(rules, "Idwar")
+	write(core, "#alias mine=say mine\n")
+	write(idwar, "#include core\n#alias his=say his\n")
+	write(ConfigTree.character_path(rules, "Woland"), "#include core\n#alias other=say other\n")
+	blocked(CharConfigCopy.backup_path(idwar))
+	for source: Array in [["warrior", ""], ["", "Woland"], ["", ""]]:
+		check(CharConfigCopy.restart(rules, "Idwar", source[0], source[1]).is_empty() and CharConfigCopy.problem.contains("idwar.txt.bak"),
+			"with no .bak written nothing is replaced, and why is said: %s" % CharConfigCopy.problem)
+		check(ConfigTree.text_at(idwar).contains("#alias his"), "the player's lines still stand: %s" % ConfigTree.text_at(idwar))
+	check(CharConfigCopy.set_up(rules, "Idwar", "", true).is_empty() and ConfigTree.text_at(core).contains("mine"),
+		"Start empty leaves the core too when the character's file has no backup")
+	var older: String = ConfigTree.character_path(rules, "Fresh")
+	write(older, "#include core\n#alias now=say now\n")
+	write(CharConfigCopy.backup_path(older), "#alias before=say before\n")
+	blocked(CharConfigCopy.backup_path(older) + "-1")
+	check(CharConfigCopy.restart(rules, "Fresh", "").is_empty() and ConfigTree.text_at(CharConfigCopy.backup_path(older)).contains("before")
+		and ConfigTree.text_at(older).contains("now"), "a .bak that cannot be moved on is not written over")
+	var texts: Dictionary[String, String] = {core: "#alias new=say new\n", rules.path_join("in the way"): "x"}
+	blocked(rules.path_join("in the way"))
+	check(CharConfigCopy.replace_all(texts).is_empty() and ConfigTree.text_at(core) == "#alias mine=say mine\n", "a set of files is replaced whole or not at all")
+
+func joined_with_outside() -> void:
+	var rules: String = test_path("char_copy_reset_outside")
+	var core: String = ConfigTree.core_path(rules)
+	write(core, "# Mine\n#alias aa=say aa\n#alias bb=say bb\n#alias cc=say cc\n")
+	var tree := ConfigTree.new(rules)
+	var layer: InputProfile = tree.read_core()
+	write(core, "# Mine\n# by hand\n#alias aa=say outside\n#alias cc=say cc\n#alias dd=say dd\n")
+	layer.aliases["cc"] = "say client"
+	check(tree.save(layer).is_empty() and tree.took_outside, "a file changed outside is read before it is saved")
+	check_eq(ConfigTree.text_at(core), "# Mine\n# by hand\n#alias aa=say outside\n#alias cc=say client\n#alias dd=say dd\n",
+		"both the outside changes and the client's stand")
+	check(layer.aliases["aa"] == "say outside" and layer.aliases.has("dd") and not layer.aliases.has("bb"), "and the client holds them: %s" % [layer.aliases])
+	write(core, "#alias aa=say outside again\n")
+	layer.aliases["aa"] = "say client again"
+	var said: PackedStringArray = tree.save(layer)
+	check(said.size() == 1 and said[0].contains("core.txt.bak"), "the same line changed on both sides is said: %s" % [said])
+	check(ConfigTree.text_at(core).contains("#alias aa=say client again")
+		and ConfigTree.text_at(CharConfigCopy.backup_path(core)) == "#alias aa=say outside again\n", "and the outside file is kept")
+	DirAccess.remove_absolute(CharConfigCopy.backup_path(core))
+	blocked(CharConfigCopy.backup_path(core))
+	write(core, "#alias aa=say third\n")
+	layer.aliases["aa"] = "say fourth"
+	check(tree.save(layer).size() == 1 and ConfigTree.text_at(core) == "#alias aa=say third\n", "with no backup possible the outside file stays")
+	DirAccess.remove_absolute(core)
+	tree.save(layer)
+	check(ConfigTree.text_at(core).contains("#alias aa=say fourth"), "a file taken away is written again whole")
+
 func run() -> void:
 	var rules: String = test_path("char_copy_reset")
 	var idwar_path: String = ConfigTree.character_path(rules, "Idwar")
@@ -58,6 +112,9 @@ func run() -> void:
 	check(CharConfigCopy.restart(rules, "Idwar", "", "Nobody").is_empty(), "a missing source changes nothing")
 	check(CharConfigCopy.restart(rules, "", class_id).is_empty(), "no character, nothing written")
 
+	backup_fails()
+	joined_with_outside()
+
 	var dialog := CharCopyResetDialog.new()
 	root.add_child(dialog)
 	var told: Array[String] = []
@@ -75,6 +132,17 @@ func run() -> void:
 		"offline profile displays its human name, never offline-1: %s" % dialog.title.text)
 	dialog.open(rules, "", "", "", "")
 	check(dialog.rules.change.disabled and dialog.rules.pick.disabled, "with no character played nothing can be pressed")
+
+	var resets: Array[bool] = []
+	dialog.bindings_reset_asked.connect(func() -> void: resets.append(true))
+	dialog.open(rules, "Idwar", "", "", "")
+	dialog.reset_keys_button.pressed.emit()
+	check(dialog.question.visible and resets.is_empty() and dialog.question_label.text.contains("idwar.txt"), "Reset bindings asks first, naming the files")
+	dialog.keep_button.pressed.emit()
+	check(not dialog.question.visible and resets.is_empty(), "Keep them resets nothing")
+	dialog.reset_keys_button.pressed.emit()
+	dialog.replace_button.pressed.emit()
+	check(resets.size() == 1 and not dialog.question.visible, "Reset them does")
 
 	var settings := SettingsWindow.new()
 	root.add_child(settings)
