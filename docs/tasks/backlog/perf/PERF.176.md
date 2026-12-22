@@ -13,10 +13,10 @@ deep_check: "none: static rows; the release tour of PERF.18 catches what slips"
 review: {"reviewer": "fresh reviewer aee8a0e7 (Claude Opus, xhigh, clean context, not the builder)", "model": "opus", "day": "2026-12-22", "sha": "6d45eed82bf9", "verdict": "land", "check": ["test_fact_owners.py"], "measured": "new makers caught before landing: 0 of 22 plants before (no rows on main), 22 of 22 after; main and set-up checkouts with store packs: 0 red (466 rows); facts check 48 s, as main's", "source": "<storage>/topics/shaders-1221/176-review-r2.md", "topic": {}, "recorded_by": "6046e22c-8cfd-419c-b4c0-1a2dccc455f2"}
 implementers: ["6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "Shaders track"]
 stage: "handed-over"
-branch: "perf/176-forbid-rows-1222@7f76e780b702501e63d5c341bd6e9310d73f9b7f"
+branch: "perf/176-forbid-rows-1222@6f7f8e80c6"
 worktree: "mume3d-contracts-176"
-stage_note: "PLEASE LAND sent; no bake (runtime code only: tools/facts.py, tests, facts.json)"
-assignment: {"session": "6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "name": "Shaders track", "machine": "archalpha", "worktree": "mume3d-contracts-176", "branch": "perf/176-forbid-rows-1222@7f76e780b702501e63d5c341bd6e9310d73f9b7f", "started": "2026-12-22T06:30:49Z"}
+stage_note: "merged with prep/bake1300-1222 @ 5515a6d33a (coordinator's request): one Tree with the git-would-commit file list, read-once speed kept; anti_aliasing.gd a known copy of render.global_features (PERF.207). facts check 484 rows clean; test_fact_owners 35 passed/262 subtests; fresh reader's look LAND (<storage>/topics/shaders-1221/176-merge-look.md). For the no-bake package after the bake."
+assignment: {"session": "6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "name": "Shaders track", "machine": "archalpha", "worktree": "mume3d-contracts-176", "branch": "perf/176-forbid-rows-1222@6f7f8e80c6", "started": "2026-12-22T06:57:11Z"}
 ---
 
 # PERF.176 — Contracts keep shader compiles out of play: base materials only from MaterialLibrary, global pipeline features only from their owners
