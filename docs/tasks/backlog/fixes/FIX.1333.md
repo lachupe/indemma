@@ -59,3 +59,7 @@ Blockers / unverified: none
 ## Fixed 2026-12-22
 
 indemma-libs fix/review-batch-1222 @ 923a4f244776ea2f516f8dd54a7d271f8eb30c88, on FIX.1330. Worker's run: all 35 suites. A fresh review is running. FIX.1336's items one by one: <storage>/readings/cpp-review-1221/fix-1336-items.md. FIX.1333 adds complete:false to a listing left at the pager; the protocol spec must name it. PERF.163: an edited rule 77-103 ms before, 0.007 ms after.
+
+## Review 2026-12-22
+
+Fresh review: FIX FIRST. Paging back or redisplaying (b, r) publishes page 1 as whole or doubles rows; repair under way on the same branch. FIX.1335, PERF.163, FIX.1336 and the FIX.1440 part: LAND. Client, later and no regression: a listing with complete:false may only add or update things, never conclude that one is gone, and must not mark equipment or inventory as known. Details: <storage>/readings/cpp-review-1221/review-batch.md.
