@@ -66,3 +66,7 @@ FIX.1479 leaves specs out of the apply because their owner states them as applie
 ## Preflight half built
 
 2026-12-22 16:38: place_by_hand.py check takes all map edit files and loads the map once; branch perf/bake-158-one-map-check-1222 @ a2fec00156. Measured in bake1300: 26 files x 72 s, about 25 of 33 minutes, in each of its preflights. Tests with a made-up layout green (place_by_hand 43, preflight 16, specs_apply 2). Open: one real run on the 26 files, its reports compared with the kept ones of the package; the apply half.
+
+## Review and repair
+
+2026-12-22 16:45: a DeepSeek review found that two specs of one name would share one report, so a lost line could be missed. Repaired in 7e458ad274 with a test (refused before the map is loaded). It found the reports equal to the single ones by reading; the comparison on the real map is still open.
