@@ -115,7 +115,7 @@ static var _faded: Dictionary[String, ShaderMaterial] = {}
 const FADE_OPACITY: float = 0.24
 static var _canopies: Dictionary[String, ShaderMaterial] = {}
 static var _both: Dictionary[int, ShaderMaterial] = {}
-static var _opened: Dictionary[int, ShaderMaterial] = {}
+const OPENED: StringName = &"opened_twin"
 
 ## A material that draws `source`'s texture in `tint`, at `saturation`.
 ##
@@ -402,12 +402,12 @@ static func opens(material: ShaderMaterial) -> bool:
 	return material != null and material.shader in [SHADER, BOTH_SHADER]
 
 static func opened(material: ShaderMaterial) -> ShaderMaterial:
-	var key: int = material.get_instance_id()
-	if _opened.has(key):
-		return _opened[key]
+	var whole := both(material)
+	if whole.has_meta(OPENED):
+		return whole.get_meta(OPENED)
 	var copy: ShaderMaterial = twin(material, BOTH_SHADER)
 	copy.set_shader_parameter("opens", true)
-	_opened[key] = copy
+	whole.set_meta(OPENED, copy)
 	return copy
 
 static func is_palette(shader: Shader) -> bool:
