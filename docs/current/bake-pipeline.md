@@ -317,7 +317,7 @@ The Godot steps go through `./run.sh --headless`, which takes a slot.
 The release bake makes the world in a scratch folder and places it into `data/world`. `bake/release.sh` holds the steps: `release.sh --dry-run` (the default without `--run`)
 prints each one's command, and with `--run` it runs them in order at the machine's NICE, prints each step's wall time and stops at the
 first failure. It commits nothing. The commands of the inputs and of both bake stages come from `bake/recipe.py` (one recipe in
-code; the quick world and the baseline read it too), so this page does not copy them. `--out=DIR` makes a trial (no found refresh, no
+code; the baseline reads it too), so this page does not copy them. `--out=DIR` makes a trial (no found refresh, no
 push); `--no-found` and `--no-push` leave steps out.
 
 1. The found layer fresh for the change (`tools/found_refresh.sh --map=MAP`, by the found layer's owner).

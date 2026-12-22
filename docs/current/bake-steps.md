@@ -514,7 +514,7 @@ Each world file's final writer is `recipe.world_file()` (`TAIL_FILES`).
 | The sandbox (bwrap) and folder checks | steps read each other's scratch and the last release | Yes. They cost 0.4-5 s a step and have caught real breaks. |
 | The overlay stack, hand layers, found layer | Authored changes are reversible and traceable. The map seed owns the grid. | Yes. Authoring owns the refresh (ADR 0352). |
 | float32 exactness in ports | a port proves byte equality with the Godot it replaces | Only during the switch. After it, only where the game still computes the same fact live. |
-| Non-release tiers of `world_bake.py` | the baseline, the quick world, the in-process tail | Doubtful: two code paths for one job. |
+| Non-release tiers of `world_bake.py` | the baseline, the in-process tail | Doubtful: two code paths for one job. |
 | Two incremental frameworks | the transformer driver came first, `Dirty` later | One would do. |
 | JSON beside binary twins | tools read JSON, the game reads `.var` (ADR 0262) | Open in ADR 0328: list per exporter which JSON a tool really needs. |
 | Declarations in five places | `RELEASE_STEPS`, `folders.json`, `STEP_CODE`, `bake_inputs.INPUTS`, `manifest.OUTPUTS` | Each is checked, but a new step touches all five. |

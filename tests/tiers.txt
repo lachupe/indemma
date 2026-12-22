@@ -104,7 +104,6 @@ shop_window_smoke fast
 shop_mend_smoke fast
 trade_windows_smoke fast
 travel_zoom_smoke map
-# parked 2026-11-05 (the user): map camera at a place edge, run by name when the camera changes (FEAT.181)
 unit_frame_smoke fast
 weapon_assets_smoke fast
 weapons_smoke fast
@@ -283,7 +282,6 @@ catacomb_entrance_smoke map
 smial_roofs_smoke map
 readings_places_smoke map
 console_lines_smoke map
-# parked 2026-12-09 (the user: "Disable, land", huntbake): on the huntbake bake the rock at five rooms' edges stands off the edge's floor (37221, 38115, 41092); 13 of its 18 reds went with opening the map as the game does; run by name when cave floors change
 drawn_ground_smoke map
 lava_smoke map
 console_lines_smoke@drawn capture xvfb --
@@ -376,7 +374,6 @@ containers_smoke fast
 context_menu_smoke fast
 discovery_city_edges_smoke map
 discovery_smoke map
-# parked 2026-11-05 (the user): room editor, run by name when the editor changes (FEAT.181)
 entrances_smoke map
 exit_lines_smoke map
 exit_teardown_smoke map
@@ -417,7 +414,6 @@ portal_icons_smoke map
 profiles_smoke fast
 props_placed_smoke map
 props_seeding_smoke map
-# parked 2026-12-09 (the user: "Disable, land", huntbake): its five made-up maps are never baked and it edits its overlay between checks; the game reads baked looks only (17 checks red on any bake); run by name once the fixtures are baked per step
 props_smoke map
 rectangles_smoke map
 redhorn_pass_smoke map

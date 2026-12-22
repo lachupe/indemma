@@ -1442,10 +1442,6 @@
    "B905": 1,
    "I001": 1
   },
-  "bake/tools/door_shapes_check.py": {
-   "I001": 1,
-   "RUF021": 2
-  },
   "bake/tools/doors_census.py": {
    "E501": 1,
    "I001": 1

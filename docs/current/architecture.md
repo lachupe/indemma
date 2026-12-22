@@ -285,8 +285,8 @@ config to a made ctx and to what `RoomBands` assigns. The CPU hashes behind the 
    main thread. Speed is measured by probe legs (`tools/perf_probe.gd`), not by wall-clock asserts in ordinary
    tests; timing checks live in the nightly tier. Checked by `tests/frame_budget_smoke.gd`.
 9. **The overlay save never overwrites a newer file.** `OverlayDocument` compares the file on disk with what it read
-   or last saved. If it differs, the game writes its own version beside it and says so. No test
-   holds this since the room editor's own was retired.
+   or last saved. If it differs, the game writes its own version beside it and says so. Checked by
+   `tests/overlay_disk_guard_smoke.gd`.
 10. **A move changes no logic; a logic change moves no code.** A function group moved out of a large file keeps its
     callers working through one-line forwarders until they are repointed. The explorer's menu and input methods
     listed above stay as forwarders for good. This is a review rule; the equivalence checks in

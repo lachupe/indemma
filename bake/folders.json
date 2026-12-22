@@ -1763,7 +1763,6 @@
   "bake.tools.closed_opened_census",
   "bake.tools.code_sets",
   "bake.tools.compare",
-  "bake.tools.door_shapes_check",
   "bake.tools.doors_census",
   "bake.tools.edges_proof",
   "bake.tools.fixture_edges",
