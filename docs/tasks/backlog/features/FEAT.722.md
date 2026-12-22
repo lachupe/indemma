@@ -45,3 +45,7 @@ Rule tests; the registry walk in tests/client_verbs_smoke.gd; quick_gate.
 Updated: 2026-12-22 CET
 Next action: after feat/client-script-1221 and feat/720-inspector have landed
 Blockers / unverified: both branches
+
+## Note 2026-12-22
+
+2026-12-22: the tests land with feat/client-language-1222 @ 407759b05b; the command #inspect is feat/722-inspect-1222 and lands after feat/720-inspector.
