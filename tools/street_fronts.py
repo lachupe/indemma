@@ -2,6 +2,8 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
+import multiprocessing
 import random
 import re
 import sys
@@ -12,28 +14,36 @@ if not __package__:
     sys.path.insert(0, str(ROOT))
 
 UNIT = 8
-LANE = 2
-ALLEY = 3
+LANE = 4
+ALLEY = 2
 ALLEY_CENTRE = 3.0
+STEPS = (0, 2, 3, 4)
+LONGEST = 13
 DOORWAY = 2
-REPAIRS = 5
-CHOICES = 6
-TRIES = 90
+REPAIRS = 4
+CHOICES = 5
+TRIES = 8
+WORKERS = 2
+MOVES = 4000
+WARMTH = 0.6
+GROWTH = 0.04
 BROAD = re.compile(r"\b(wide|square|plaza|gate|yard|range|sign|entrance|front)\b", re.IGNORECASE)
 OFFSETS = {"west": (-1, 0), "north": (0, 1), "east": (1, 0), "south": (0, -1)}
 OPPOSITE = {"west": "east", "east": "west", "north": "south", "south": "north"}
 SPEC_DIR = ROOT / "tools" / "place_by_hand"
 WIDTHS = ROOT / "data" / "house_kit" / "street_widths.json"
+FENCES = ROOT / "data" / "house_kit" / "street_fences.json"
 CROWNS = ROOT / "data" / "house_kit" / "bree_crowns.json"
 TICKET = re.compile(r"\b[A-Z]+\.\d+\b")
 WORDS = "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\""
 
 
 class Town:
-    def __init__(self, cells: dict, taken: dict, streets: set, houses: set, open_rooms: set, exits: dict, fixed: dict, profiles: dict):
+    def __init__(self, cells: dict, taken: dict, streets: set, houses: set, open_rooms: set, exits: dict, fixed: dict, profiles: dict,
+                 held: frozenset = frozenset()):
         self.cells, self.taken = cells, taken
         self.streets, self.houses, self.open_rooms = streets, houses, open_rooms
-        self.exits, self.fixed, self.profiles = exits, fixed, profiles
+        self.exits, self.fixed, self.profiles, self.held = exits, fixed, profiles, held
         at = {cell: room for room, cell in cells.items()}
         self.at = at
         self.beside = {room: {side: at.get((x + dx, y + dy)) for side, (dx, dy) in OFFSETS.items()} for room, (x, y) in cells.items()}
@@ -43,7 +53,7 @@ class Town:
 
     def rects(self, trims: dict) -> dict | None:
         found = {}
-        for room in {room for room, _ in trims} | {self.beside[room][side] for room, side in trims}:
+        for room in sorted({room for room, _ in trims} | {self.beside[room][side] for room, side in trims}):
             x, y = self.cells[room]
             box = [x * UNIT, y * UNIT, (x + 1) * UNIT, (y + 1) * UNIT]
             for index, (side, sign) in enumerate((("west", 1), ("south", 1), ("east", -1), ("north", -1))):
@@ -97,11 +107,14 @@ class Town:
                     faults.append(("side", room, side))
         return faults
 
-    def repaired(self, trims: dict, depth: int, seen: set) -> dict | None:
-        key = frozenset(trims.items())
-        if key in seen:
-            return None
-        seen.add(key)
+    def moved(self, trims: dict, room: str, side: str, trim: int) -> dict:
+        found = {want: size for want, size in trims.items() if want != (room, side)}
+        return {**found, (room, side): trim} if trim else found
+
+    def movable(self, room: str) -> list:
+        return [side for side, other in self.beside[room].items() if other and self.grows(other) and (room, side) not in self.held]
+
+    def repaired(self, trims: dict, depth: int, locked: frozenset) -> dict | None:
         faults = self.faults(trims)
         if not faults:
             return trims
@@ -112,51 +125,105 @@ class Town:
             near.update(self.at.get((x // UNIT + dx, y // UNIT + dy)) for dx in (-1, 0, 1) for dy in (-1, 0, 1))
         options = []
         for room in sorted((near - {None}) & self.streets):
-            for side, other in self.beside[room].items():
-                if (room, side) in trims or not other or not self.grows(other):
-                    continue
-                for trim in sorted(set(trims.values())):
-                    wider = {**trims, (room, side): trim}
-                    left = len(self.faults(wider))
-                    if left < len(faults):
-                        options.append((left, room, side, trim))
-        for _, room, side, trim in sorted(options)[:CHOICES]:
-            found = self.repaired({**trims, (room, side): trim}, depth - 1, seen)
-            if found:
+            for side in self.movable(room):
+                for trim in STEPS:
+                    if (room, side) in locked or trim == trims.get((room, side), 0):
+                        continue
+                    other = self.moved(trims, room, side, trim)
+                    left = self.faults(other)
+                    if len(left) < len(faults) and all(fault[0] != "side" for fault in left):
+                        options.append((len(left), self.cost(other), room, side, trim))
+        for _, _, room, side, trim in sorted(options)[:CHOICES]:
+            found = self.repaired(self.moved(trims, room, side, trim), depth - 1, locked | {(room, side)})
+            if found is not None:
                 return found
         return None
 
-    def axis(self, room: str) -> tuple:
-        return ("north", "south") if self.profiles[room]["axis"] == "ew" else ("west", "east")
+    def lanes(self) -> list:
+        found = []
+        for room in sorted(self.streets):
+            profile = self.profiles.get(room)
+            for axis, sides in enumerate((("west", "east"), ("south", "north"))):
+                walk = [side for side in self.exits[room] if side not in sides and self.beside[room][side] not in self.houses]
+                along = profile is not None and (profile["axis"] == "ew") == (axis == 1)
+                if along or walk and any(self.beside[room][side] in self.houses for side in sides):
+                    found.append((room, axis, ALLEY if along and profile["centre"] <= ALLEY_CENTRE else LANE, 3 if profile else 1))
+        return found
 
-    def wanted(self) -> list:
-        fronts = [(room, side) for room in sorted(self.streets) for side, other in self.beside[room].items() if other in self.houses]
-        yards = [(room, side) for room in sorted(self.streets & set(self.profiles)) for side in self.axis(room)
-                 if self.beside[room][side] in self.open_rooms | self.streets]
-        return fronts + yards
+    def owners(self, rects: dict) -> dict:
+        return {(x, y): room for room, box in rects.items() for x in range(box[0], box[2]) for y in range(box[1], box[3])}
 
-    def worth(self, trims: dict) -> float:
-        total = -0.05 * len(trims)
-        for room in self.streets:
-            faced = {side for side, other in self.beside[room].items() if other in self.houses and (room, side) in trims}
-            weight = 3 if room in self.profiles else 1
-            total += weight * (len(faced) + 2 * any(OPPOSITE[side] in faced for side in faced))
-            if room in self.profiles:
-                total += sum(1 for side in self.axis(room) if (room, side) in trims and side not in faced)
+    def fronted(self, rects: dict, owner: dict, room: str, side: str) -> bool:
+        box, (dx, dy) = rects[room], OFFSETS[side]
+        line = {"west": box[0], "east": box[2] - 1, "south": box[1], "north": box[3] - 1}[side]
+        cells = [(line + dx, y) for y in range(box[1], box[3])] if dx else [(x, line + dy) for x in range(box[0], box[2])]
+        fronts = self.houses | (self.open_rooms if room in self.profiles else set())
+        beyond = [owner.get(cell) or self.at.get((cell[0] // UNIT, cell[1] // UNIT)) for cell in cells]
+        return 2 * sum(other in fronts for other in beyond) >= len(beyond)
+
+    def widths(self, trims: dict, rects: dict) -> list:
+        owner = self.owners(rects)
+        found = []
+        for room, axis, wanted, weight in self.lanes():
+            sides = [side for side in (("west", "east"), ("south", "north"))[axis] if (room, side) in trims]
+            given = sum(trims[(room, side)] for side in sides if self.fronted(rects, owner, room, side))
+            found.append((room, axis, UNIT - given, wanted, weight))
+        return found
+
+    def cost(self, trims: dict) -> float:
+        rects = self.rects(trims)
+        if rects is None:
+            return math.inf
+        total = 0.03 * len(trims)
+        for room, axis, width, wanted, weight in self.widths(trims, rects):
+            left = rects[room][axis + 2] - rects[room][axis] if room in rects else UNIT
+            total += weight * (max(0, width - wanted) + max(0, wanted - left)) / 2
+        for room in sorted(set(rects) - self.streets):
+            box = rects[room]
+            wide, deep = box[2] - box[0], box[3] - box[1]
+            if max(wide, deep) > LONGEST:
+                return math.inf
+            total += GROWTH * ((wide - UNIT) ** 2 + (deep - UNIT) ** 2) / 4
         return total
 
-    def solved(self) -> dict:
-        rng, best = random.Random(0), {}
-        for _ in range(TRIES):
-            sizes = {room: ALLEY if row["centre"] <= ALLEY_CENTRE and rng.random() < 0.7 else LANE for room, row in self.profiles.items()}
-            order = sorted(self.wanted(), key=lambda want: (want[0] not in self.profiles) + rng.random() * 1.5)
-            trims = {}
-            for room, side in order:
-                if (room, side) not in trims:
-                    trims = self.repaired({**trims, (room, side): sizes.get(room, LANE)}, REPAIRS, set()) or trims
-            if self.worth(trims) > self.worth(best):
-                best = trims
+    def moves(self) -> list:
+        return [(room, side) for room in sorted(self.streets) for side in self.movable(room)]
+
+    def searched(self, seed: int) -> tuple:
+        rng, here = random.Random(seed), {}
+        cost = self.cost(here)
+        best = (cost, [], here)
+        moves = self.moves()
+        for step in range(MOVES if moves else 0):
+            room, side = rng.choice(moves)
+            trim = rng.choice(STEPS)
+            if trim == here.get((room, side), 0):
+                continue
+            tried = self.repaired(self.moved(here, room, side, trim), REPAIRS, frozenset({(room, side)}))
+            if tried is None:
+                continue
+            after = self.cost(tried)
+            if after <= cost or rng.random() < math.exp((cost - after) / (WARMTH * (1 - step / MOVES))):
+                here, cost = tried, after
+                best = min(best, (cost, sorted(here.items()), here), key=lambda one: one[:2])
         return best
+
+    def settled(self, trims: dict) -> dict:
+        cost, better = self.cost(trims), True
+        while better:
+            better = False
+            for room, side in self.moves():
+                for trim in STEPS:
+                    if trim == trims.get((room, side), 0):
+                        continue
+                    tried = self.repaired(self.moved(trims, room, side, trim), REPAIRS, frozenset({(room, side)}))
+                    if tried is not None and self.cost(tried) < cost - 1e-9:
+                        trims, cost, better = tried, self.cost(tried), True
+        return trims
+
+    def solved(self) -> dict:
+        with multiprocessing.Pool(min(TRIES, WORKERS)) as pool:
+            return self.settled(min(pool.map(self.searched, range(TRIES)), key=lambda one: one[:2])[2])
 
 
 def dry_layout():
@@ -202,7 +269,11 @@ def town_of(state, facts: dict, frame: str, own: set, keep: set) -> Town:
                     low, high = ((edge + 0.5) * UNIT for edge in (rect[axis], rect[axis] + rect[axis + 2]))
                     if min(high, (cells[room][axis] + 1) * UNIT) > max(low, cells[room][axis] * UNIT):
                         fixed[room][side] = (low, high)
-    return Town(cells, taken, streets, houses, open_sky - streets, exits, fixed, profiles)
+    held = set()
+    for edge in json.loads(FENCES.read_text(encoding="utf-8")):
+        for room, side in (face.split(":") for face in edge.split("|")):
+            held.update((room, other) for other in OFFSETS if other != OPPOSITE[side])
+    return Town(cells, taken, streets, houses, open_sky - streets, exits, fixed, profiles, frozenset(held))
 
 
 def described(town: Town, trims: dict, room: str) -> str:
@@ -262,8 +333,8 @@ def main() -> None:
     spec = spec_of(town, trims, taken.frame, taken.name, older_moves(taken.name))
     path = SPEC_DIR / (taken.name + ".json")
     path.write_text(json.dumps(spec, indent="\t", ensure_ascii=False) + "\n", encoding="utf-8")
-    left = [want for want in town.wanted() if want not in trims]
-    print("%s: %d rooms, %d edges moved, not moved %s" % (path.name, len(spec["rooms"]), len(trims), left))
+    wide = ["%s %g m" % (room, width * 16 / UNIT) for room, _, width, wanted, _ in town.widths(trims, town.rects(trims)) if width > wanted]
+    print("%s: %d rooms, %d edges moved, still wider than asked: %s" % (path.name, len(spec["rooms"]), len(trims), ", ".join(wide)))
 
 
 if __name__ == "__main__":
