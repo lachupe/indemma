@@ -5,11 +5,17 @@ status: "open"
 priority: "P2"
 area: "perf"
 renamed_from: []
-owner: "unassigned"
+owner: "Shaders track"
 verification: {"scenario": "A plant of each forbidden pattern turns the contract check red naming file, line and row"}
 topic_plan: "docs/plan/shader-track.md"
 fast_check: "tools/facts.py check; tests/test_fact_owners.py"
 deep_check: "none: static rows; the release tour of PERF.18 catches what slips"
+implementers: ["6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "Shaders track"]
+stage: "in-progress"
+branch: "perf/176-forbid-rows-1222"
+worktree: "mume3d-contracts-176"
+stage_note: "Step 1c contracts; worker Opus medium; no Godot"
+assignment: {"session": "6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "name": "Shaders track", "machine": "archalpha", "worktree": "mume3d-contracts-176", "branch": "perf/176-forbid-rows-1222", "started": "2026-12-22T04:46:19Z"}
 ---
 
 # PERF.176 — Contracts keep shader compiles out of play: base materials only from MaterialLibrary, global pipeline features only from their owners
