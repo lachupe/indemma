@@ -1,0 +1,887 @@
+{
+ "name": "mapedit-20261221-mirkwood",
+ "who": "map-edit wave 2026-12-21, Mirkwood, from the user's tickets",
+ "rooms": [
+  {
+   "room": "map:115146",
+   "frame": "",
+   "at": [
+    510,
+    -153,
+    0
+   ],
+   "evidence": "MAPEDIT.995 (the user, 2026-11-18): \"this \"plane\" may go back into the world. Needs proper baking, hills on the southern side, etc. With that place i mean all rooms south, south west, east up to exits down.\": Barren Hillocks 115146 of the Barren Hillocks back in the world, the twelve rooms as they lie to each other, Barren Hillocks 115146 south of its hidden way at 115237 (510,-152). Undo: drop this line"
+  },
+  {
+   "room": "map:115147",
+   "frame": "",
+   "at": [
+    511,
+    -153,
+    0
+   ],
+   "evidence": "MAPEDIT.995 (the user, 2026-11-18): \"this \"plane\" may go back into the world. Needs proper baking, hills on the southern side, etc. With that place i mean all rooms south, south west, east up to exits down.\": Rocky Hills 115147 of the Barren Hillocks back in the world, the twelve rooms as they lie to each other, Barren Hillocks 115146 south of its hidden way at 115237 (510,-152). Undo: drop this line"
+  },
+  {
+   "room": "map:115148",
+   "frame": "",
+   "at": [
+    512,
+    -153,
+    0
+   ],
+   "evidence": "MAPEDIT.995 (the user, 2026-11-18): \"this \"plane\" may go back into the world. Needs proper baking, hills on the southern side, etc. With that place i mean all rooms south, south west, east up to exits down.\": Heinous Rising 115148 of the Barren Hillocks back in the world, the twelve rooms as they lie to each other, Barren Hillocks 115146 south of its hidden way at 115237 (510,-152). Undo: drop this line"
+  },
+  {
+   "room": "map:115154",
+   "frame": "",
+   "at": [
+    513,
+    -153,
+    0
+   ],
+   "evidence": "MAPEDIT.995 (the user, 2026-11-18): \"this \"plane\" may go back into the world. Needs proper baking, hills on the southern side, etc. With that place i mean all rooms south, south west, east up to exits down.\": On a Narrowing Ledge 115154 of the Barren Hillocks back in the world, the twelve rooms as they lie to each other, Barren Hillocks 115146 south of its hidden way at 115237 (510,-152). Undo: drop this line"
+  },
+  {
+   "room": "map:116022",
+   "frame": "",
+   "at": [
+    509,
+    -154,
+    0
+   ],
+   "evidence": "MAPEDIT.995 (the user, 2026-11-18): \"this \"plane\" may go back into the world. Needs proper baking, hills on the southern side, etc. With that place i mean all rooms south, south west, east up to exits down.\": Naked Hillside 116022 of the Barren Hillocks back in the world, the twelve rooms as they lie to each other, Barren Hillocks 115146 south of its hidden way at 115237 (510,-152). Undo: drop this line"
+  },
+  {
+   "room": "map:115145",
+   "frame": "",
+   "at": [
+    510,
+    -154,
+    0
+   ],
+   "evidence": "MAPEDIT.995 (the user, 2026-11-18): \"this \"plane\" may go back into the world. Needs proper baking, hills on the southern side, etc. With that place i mean all rooms south, south west, east up to exits down.\": Carved Boulders 115145 of the Barren Hillocks back in the world, the twelve rooms as they lie to each other, Barren Hillocks 115146 south of its hidden way at 115237 (510,-152). Undo: drop this line"
+  },
+  {
+   "room": "map:115149",
+   "frame": "",
+   "at": [
+    511,
+    -154,
+    0
+   ],
+   "evidence": "MAPEDIT.995 (the user, 2026-11-18): \"this \"plane\" may go back into the world. Needs proper baking, hills on the southern side, etc. With that place i mean all rooms south, south west, east up to exits down.\": Craggy Hillside 115149 of the Barren Hillocks back in the world, the twelve rooms as they lie to each other, Barren Hillocks 115146 south of its hidden way at 115237 (510,-152). Undo: drop this line"
+  },
+  {
+   "room": "map:115150",
+   "frame": "",
+   "at": [
+    512,
+    -154,
+    0
+   ],
+   "evidence": "MAPEDIT.995 (the user, 2026-11-18): \"this \"plane\" may go back into the world. Needs proper baking, hills on the southern side, etc. With that place i mean all rooms south, south west, east up to exits down.\": Merciless Outcroppings 115150 of the Barren Hillocks back in the world, the twelve rooms as they lie to each other, Barren Hillocks 115146 south of its hidden way at 115237 (510,-152). Undo: drop this line"
+  },
+  {
+   "room": "map:115151",
+   "frame": "",
+   "at": [
+    513,
+    -154,
+    0
+   ],
+   "evidence": "MAPEDIT.995 (the user, 2026-11-18): \"this \"plane\" may go back into the world. Needs proper baking, hills on the southern side, etc. With that place i mean all rooms south, south west, east up to exits down.\": Pernicious Slope 115151 of the Barren Hillocks back in the world, the twelve rooms as they lie to each other, Barren Hillocks 115146 south of its hidden way at 115237 (510,-152). Undo: drop this line"
+  },
+  {
+   "room": "map:115143",
+   "frame": "",
+   "at": [
+    509,
+    -155,
+    0
+   ],
+   "evidence": "MAPEDIT.995 (the user, 2026-11-18): \"this \"plane\" may go back into the world. Needs proper baking, hills on the southern side, etc. With that place i mean all rooms south, south west, east up to exits down.\": Blood-dripping Spines 115143 of the Barren Hillocks back in the world, the twelve rooms as they lie to each other, Barren Hillocks 115146 south of its hidden way at 115237 (510,-152). Undo: drop this line"
+  },
+  {
+   "room": "map:115153",
+   "frame": "",
+   "at": [
+    510,
+    -155,
+    0
+   ],
+   "evidence": "MAPEDIT.995 (the user, 2026-11-18): \"this \"plane\" may go back into the world. Needs proper baking, hills on the southern side, etc. With that place i mean all rooms south, south west, east up to exits down.\": Choked Underbrush 115153 of the Barren Hillocks back in the world, the twelve rooms as they lie to each other, Barren Hillocks 115146 south of its hidden way at 115237 (510,-152). Undo: drop this line"
+  },
+  {
+   "room": "map:115152",
+   "frame": "",
+   "at": [
+    513,
+    -155,
+    0
+   ],
+   "evidence": "MAPEDIT.995 (the user, 2026-11-18): \"this \"plane\" may go back into the world. Needs proper baking, hills on the southern side, etc. With that place i mean all rooms south, south west, east up to exits down.\": Terrace of Treacherous Rock 115152 of the Barren Hillocks back in the world, the twelve rooms as they lie to each other, Barren Hillocks 115146 south of its hidden way at 115237 (510,-152). Undo: drop this line"
+  },
+  {
+   "room": "map:115335",
+   "frame": "space:dol-guldur",
+   "at": [
+    501,
+    -174,
+    -1
+   ],
+   "evidence": "MAPEDIT.996 (the user, 2026-11-20): \"May be they are one instance, but connection S is still miles apart. Place rooms next to each other\": the 22 rooms of the Narrow Passage mine move as one block (11 west, 32 south) in the Dol Guldur caves, so Massive Pile of Rubble 116618 stands at (502,-176) next to its south room, Precarious, Glistening Grotto 116244 (502,-177); Bottom of an Old Mine Shaft 115335. Undo: drop this line"
+  },
+  {
+   "room": "map:115336",
+   "frame": "space:dol-guldur",
+   "at": [
+    501,
+    -175,
+    -1
+   ],
+   "evidence": "MAPEDIT.996 (the user, 2026-11-20): \"May be they are one instance, but connection S is still miles apart. Place rooms next to each other\": the 22 rooms of the Narrow Passage mine move as one block (11 west, 32 south) in the Dol Guldur caves, so Massive Pile of Rubble 116618 stands at (502,-176) next to its south room, Precarious, Glistening Grotto 116244 (502,-177); Old Mine Tunnel 115336. Undo: drop this line"
+  },
+  {
+   "room": "map:115337",
+   "frame": "space:dol-guldur",
+   "at": [
+    501,
+    -176,
+    -1
+   ],
+   "evidence": "MAPEDIT.996 (the user, 2026-11-20): \"May be they are one instance, but connection S is still miles apart. Place rooms next to each other\": the 22 rooms of the Narrow Passage mine move as one block (11 west, 32 south) in the Dol Guldur caves, so Massive Pile of Rubble 116618 stands at (502,-176) next to its south room, Precarious, Glistening Grotto 116244 (502,-177); Craggy Tunnel 115337. Undo: drop this line"
+  },
+  {
+   "room": "map:116618",
+   "frame": "space:dol-guldur",
+   "at": [
+    502,
+    -176,
+    -1
+   ],
+   "evidence": "MAPEDIT.996 (the user, 2026-11-20): \"May be they are one instance, but connection S is still miles apart. Place rooms next to each other\": the 22 rooms of the Narrow Passage mine move as one block (11 west, 32 south) in the Dol Guldur caves, so Massive Pile of Rubble 116618 stands at (502,-176) next to its south room, Precarious, Glistening Grotto 116244 (502,-177); Massive Pile of Rubble 116618. Undo: drop this line"
+  },
+  {
+   "room": "map:115328",
+   "frame": "space:dol-guldur",
+   "at": [
+    500,
+    -175,
+    0
+   ],
+   "evidence": "MAPEDIT.996 (the user, 2026-11-20): \"May be they are one instance, but connection S is still miles apart. Place rooms next to each other\": the 22 rooms of the Narrow Passage mine move as one block (11 west, 32 south) in the Dol Guldur caves, so Massive Pile of Rubble 116618 stands at (502,-176) next to its south room, Precarious, Glistening Grotto 116244 (502,-177); Tunnel Entrance 115328. Undo: drop this line"
+  },
+  {
+   "room": "map:115329",
+   "frame": "space:dol-guldur",
+   "at": [
+    500,
+    -174,
+    0
+   ],
+   "evidence": "MAPEDIT.996 (the user, 2026-11-20): \"May be they are one instance, but connection S is still miles apart. Place rooms next to each other\": the 22 rooms of the Narrow Passage mine move as one block (11 west, 32 south) in the Dol Guldur caves, so Massive Pile of Rubble 116618 stands at (502,-176) next to its south room, Precarious, Glistening Grotto 116244 (502,-177); Collapsed Tunnel 115329. Undo: drop this line"
+  },
+  {
+   "room": "map:115330",
+   "frame": "space:dol-guldur",
+   "at": [
+    499,
+    -174,
+    0
+   ],
+   "evidence": "MAPEDIT.996 (the user, 2026-11-20): \"May be they are one instance, but connection S is still miles apart. Place rooms next to each other\": the 22 rooms of the Narrow Passage mine move as one block (11 west, 32 south) in the Dol Guldur caves, so Massive Pile of Rubble 116618 stands at (502,-176) next to its south room, Precarious, Glistening Grotto 116244 (502,-177); Old Mineshaft 115330. Undo: drop this line"
+  },
+  {
+   "room": "map:115334",
+   "frame": "space:dol-guldur",
+   "at": [
+    501,
+    -174,
+    0
+   ],
+   "evidence": "MAPEDIT.996 (the user, 2026-11-20): \"May be they are one instance, but connection S is still miles apart. Place rooms next to each other\": the 22 rooms of the Narrow Passage mine move as one block (11 west, 32 south) in the Dol Guldur caves, so Massive Pile of Rubble 116618 stands at (502,-176) next to its south room, Precarious, Glistening Grotto 116244 (502,-177); Decaying Mineshaft 115334. Undo: drop this line"
+  },
+  {
+   "room": "map:115332",
+   "frame": "space:dol-guldur",
+   "at": [
+    500,
+    -173,
+    0
+   ],
+   "evidence": "MAPEDIT.996 (the user, 2026-11-20): \"May be they are one instance, but connection S is still miles apart. Place rooms next to each other\": the 22 rooms of the Narrow Passage mine move as one block (11 west, 32 south) in the Dol Guldur caves, so Massive Pile of Rubble 116618 stands at (502,-176) next to its south room, Precarious, Glistening Grotto 116244 (502,-177); Black Tunnel 115332. Undo: drop this line"
+  },
+  {
+   "room": "map:115333",
+   "frame": "space:dol-guldur",
+   "at": [
+    501,
+    -173,
+    0
+   ],
+   "evidence": "MAPEDIT.996 (the user, 2026-11-20): \"May be they are one instance, but connection S is still miles apart. Place rooms next to each other\": the 22 rooms of the Narrow Passage mine move as one block (11 west, 32 south) in the Dol Guldur caves, so Massive Pile of Rubble 116618 stands at (502,-176) next to its south room, Precarious, Glistening Grotto 116244 (502,-177); Dirty Tunnel 115333. Undo: drop this line"
+  },
+  {
+   "room": "map:116191",
+   "frame": "space:dol-guldur",
+   "at": [
+    500,
+    -172,
+    0
+   ],
+   "evidence": "MAPEDIT.996 (the user, 2026-11-20): \"May be they are one instance, but connection S is still miles apart. Place rooms next to each other\": the 22 rooms of the Narrow Passage mine move as one block (11 west, 32 south) in the Dol Guldur caves, so Massive Pile of Rubble 116618 stands at (502,-176) next to its south room, Precarious, Glistening Grotto 116244 (502,-177); Disused Storage Chamber 116191. Undo: drop this line"
+  },
+  {
+   "room": "map:116189",
+   "frame": "space:dol-guldur",
+   "at": [
+    501,
+    -172,
+    0
+   ],
+   "evidence": "MAPEDIT.996 (the user, 2026-11-20): \"May be they are one instance, but connection S is still miles apart. Place rooms next to each other\": the 22 rooms of the Narrow Passage mine move as one block (11 west, 32 south) in the Dol Guldur caves, so Massive Pile of Rubble 116618 stands at (502,-176) next to its south room, Precarious, Glistening Grotto 116244 (502,-177); Narrow Passage 116189. Undo: drop this line"
+  },
+  {
+   "room": "map:116190",
+   "frame": "space:dol-guldur",
+   "at": [
+    502,
+    -172,
+    0
+   ],
+   "evidence": "MAPEDIT.996 (the user, 2026-11-20): \"May be they are one instance, but connection S is still miles apart. Place rooms next to each other\": the 22 rooms of the Narrow Passage mine move as one block (11 west, 32 south) in the Dol Guldur caves, so Massive Pile of Rubble 116618 stands at (502,-176) next to its south room, Precarious, Glistening Grotto 116244 (502,-177); Narrow Passage 116190. Undo: drop this line"
+  },
+  {
+   "room": "map:116192",
+   "frame": "space:dol-guldur",
+   "at": [
+    503,
+    -172,
+    0
+   ],
+   "evidence": "MAPEDIT.996 (the user, 2026-11-20): \"May be they are one instance, but connection S is still miles apart. Place rooms next to each other\": the 22 rooms of the Narrow Passage mine move as one block (11 west, 32 south) in the Dol Guldur caves, so Massive Pile of Rubble 116618 stands at (502,-176) next to its south room, Precarious, Glistening Grotto 116244 (502,-177); Narrow Passage 116192. Undo: drop this line"
+  },
+  {
+   "room": "map:116193",
+   "frame": "space:dol-guldur",
+   "at": [
+    504,
+    -172,
+    0
+   ],
+   "evidence": "MAPEDIT.996 (the user, 2026-11-20): \"May be they are one instance, but connection S is still miles apart. Place rooms next to each other\": the 22 rooms of the Narrow Passage mine move as one block (11 west, 32 south) in the Dol Guldur caves, so Massive Pile of Rubble 116618 stands at (502,-176) next to its south room, Precarious, Glistening Grotto 116244 (502,-177); Watchful Hall 116193. Undo: drop this line"
+  },
+  {
+   "room": "map:116210",
+   "frame": "space:dol-guldur",
+   "at": [
+    505,
+    -172,
+    0
+   ],
+   "evidence": "MAPEDIT.996 (the user, 2026-11-20): \"May be they are one instance, but connection S is still miles apart. Place rooms next to each other\": the 22 rooms of the Narrow Passage mine move as one block (11 west, 32 south) in the Dol Guldur caves, so Massive Pile of Rubble 116618 stands at (502,-176) next to its south room, Precarious, Glistening Grotto 116244 (502,-177); Dusty Chamber 116210. Undo: drop this line"
+  },
+  {
+   "room": "map:116211",
+   "frame": "space:dol-guldur",
+   "at": [
+    505,
+    -171,
+    0
+   ],
+   "evidence": "MAPEDIT.996 (the user, 2026-11-20): \"May be they are one instance, but connection S is still miles apart. Place rooms next to each other\": the 22 rooms of the Narrow Passage mine move as one block (11 west, 32 south) in the Dol Guldur caves, so Massive Pile of Rubble 116618 stands at (502,-176) next to its south room, Precarious, Glistening Grotto 116244 (502,-177); Dragon's Hoard 116211. Undo: drop this line"
+  },
+  {
+   "room": "map:116216",
+   "frame": "space:dol-guldur",
+   "at": [
+    506,
+    -171,
+    0
+   ],
+   "evidence": "MAPEDIT.996 (the user, 2026-11-20): \"May be they are one instance, but connection S is still miles apart. Place rooms next to each other\": the 22 rooms of the Narrow Passage mine move as one block (11 west, 32 south) in the Dol Guldur caves, so Massive Pile of Rubble 116618 stands at (502,-176) next to its south room, Precarious, Glistening Grotto 116244 (502,-177); Treasure-filled Part of a Dragon's Hoard 116216. Undo: drop this line"
+  },
+  {
+   "room": "map:116212",
+   "frame": "space:dol-guldur",
+   "at": [
+    505,
+    -170,
+    0
+   ],
+   "evidence": "MAPEDIT.996 (the user, 2026-11-20): \"May be they are one instance, but connection S is still miles apart. Place rooms next to each other\": the 22 rooms of the Narrow Passage mine move as one block (11 west, 32 south) in the Dol Guldur caves, so Massive Pile of Rubble 116618 stands at (502,-176) next to its south room, Precarious, Glistening Grotto 116244 (502,-177); Vast Dragon's Hoard 116212. Undo: drop this line"
+  },
+  {
+   "room": "map:116215",
+   "frame": "space:dol-guldur",
+   "at": [
+    506,
+    -170,
+    0
+   ],
+   "evidence": "MAPEDIT.996 (the user, 2026-11-20): \"May be they are one instance, but connection S is still miles apart. Place rooms next to each other\": the 22 rooms of the Narrow Passage mine move as one block (11 west, 32 south) in the Dol Guldur caves, so Massive Pile of Rubble 116618 stands at (502,-176) next to its south room, Precarious, Glistening Grotto 116244 (502,-177); Vast Dragon's Hoard 116215. Undo: drop this line"
+  },
+  {
+   "room": "map:116213",
+   "frame": "space:dol-guldur",
+   "at": [
+    505,
+    -169,
+    0
+   ],
+   "evidence": "MAPEDIT.996 (the user, 2026-11-20): \"May be they are one instance, but connection S is still miles apart. Place rooms next to each other\": the 22 rooms of the Narrow Passage mine move as one block (11 west, 32 south) in the Dol Guldur caves, so Massive Pile of Rubble 116618 stands at (502,-176) next to its south room, Precarious, Glistening Grotto 116244 (502,-177); Dark Corner in a Dragon's Hoard 116213. Undo: drop this line"
+  },
+  {
+   "room": "map:116214",
+   "frame": "space:dol-guldur",
+   "at": [
+    506,
+    -169,
+    0
+   ],
+   "evidence": "MAPEDIT.996 (the user, 2026-11-20): \"May be they are one instance, but connection S is still miles apart. Place rooms next to each other\": the 22 rooms of the Narrow Passage mine move as one block (11 west, 32 south) in the Dol Guldur caves, so Massive Pile of Rubble 116618 stands at (502,-176) next to its south room, Precarious, Glistening Grotto 116244 (502,-177); Far Corner in a Dragon's Hoard 116214. Undo: drop this line"
+  },
+  {
+   "room": "map:108657",
+   "frame": "",
+   "at": [
+    571,
+    -77,
+    0
+   ],
+   "evidence": "MAPEDIT.1070 (the user, 2026-11-19): \"this area shoud fit well into the world, i mean from here to there E E S S S, all rooms\"; 2026-11-20: \"Still outside. it does fit\": An Old Overgrown Path 108657 south of 107274's row in the free cell (571,-77). Undo: drop this line"
+  },
+  {
+   "room": "map:108658",
+   "frame": "",
+   "at": [
+    570,
+    -77,
+    0
+   ],
+   "evidence": "MAPEDIT.1070 (the user, 2026-11-19): \"this area shoud fit well into the world, i mean from here to there E E S S S, all rooms\"; 2026-11-20: \"Still outside. it does fit\": Amidst Twisted Trees 108658 west of 108657 in the free cell (570,-77). Undo: drop this line"
+  },
+  {
+   "room": "map:111965",
+   "frame": "",
+   "at": [
+    591,
+    -63,
+    0
+   ],
+   "evidence": "MAPEDIT.1086 (the user, 2026-12-01): \"My bad! This actually should be a room in the world one east and terrain wise lower then 111885\": Dark Valley in the Hills 111965 in the free cell one east of 111885 (590,-63). Undo: drop this line"
+  },
+  {
+   "room": "map:111727",
+   "frame": "space:roughly-hewn-tunnel",
+   "at": [
+    584,
+    -60,
+    0
+   ],
+   "evidence": "MAPEDIT.1136 (the user, 2026-12-11): move Dark Burrow 111727 next to its parent 111726 (the Sleeping Barrack) and move the room below, 111728, with it so the way down stays straight: Dark Burrow 111727 next to its parent. Undo: drop this line"
+  },
+  {
+   "room": "map:111728",
+   "frame": "space:roughly-hewn-tunnel",
+   "at": [
+    584,
+    -60,
+    -1
+   ],
+   "evidence": "MAPEDIT.1136 (the user, 2026-12-11): move Dark Burrow 111727 next to its parent 111726 (the Sleeping Barrack) and move the room below, 111728, with it so the way down stays straight: Roughly-hewn Tunnel 111728 moves with it so that every way of the tunnel still meets. Undo: drop this line"
+  },
+  {
+   "room": "map:111729",
+   "frame": "space:roughly-hewn-tunnel",
+   "at": [
+    584,
+    -59,
+    -1
+   ],
+   "evidence": "MAPEDIT.1136 (the user, 2026-12-11): move Dark Burrow 111727 next to its parent 111726 (the Sleeping Barrack) and move the room below, 111728, with it so the way down stays straight: Roughly-hewn Tunnel 111729 moves with it so that every way of the tunnel still meets. Undo: drop this line"
+  },
+  {
+   "room": "map:112338",
+   "frame": "space:roughly-hewn-tunnel",
+   "at": [
+    583,
+    -59,
+    -1
+   ],
+   "evidence": "MAPEDIT.1136 (the user, 2026-12-11): move Dark Burrow 111727 next to its parent 111726 (the Sleeping Barrack) and move the room below, 111728, with it so the way down stays straight: Cramped Storage Cave 112338 moves with it so that every way of the tunnel still meets. Undo: drop this line"
+  },
+  {
+   "room": "map:111732",
+   "frame": "space:roughly-hewn-tunnel",
+   "at": [
+    585,
+    -59,
+    -1
+   ],
+   "evidence": "MAPEDIT.1136 (the user, 2026-12-11): move Dark Burrow 111727 next to its parent 111726 (the Sleeping Barrack) and move the room below, 111728, with it so the way down stays straight: Scorched Chamber 111732 moves with it so that every way of the tunnel still meets. Undo: drop this line"
+  },
+  {
+   "room": "map:112333",
+   "frame": "space:roughly-hewn-tunnel",
+   "at": [
+    584,
+    -58,
+    -1
+   ],
+   "evidence": "MAPEDIT.1136 (the user, 2026-12-11): move Dark Burrow 111727 next to its parent 111726 (the Sleeping Barrack) and move the room below, 111728, with it so the way down stays straight: Rough-hewn Tunnel 112333 moves with it so that every way of the tunnel still meets. Undo: drop this line"
+  },
+  {
+   "room": "map:112332",
+   "frame": "space:roughly-hewn-tunnel",
+   "at": [
+    584,
+    -58,
+    0
+   ],
+   "evidence": "MAPEDIT.1136 (the user, 2026-12-11): move Dark Burrow 111727 next to its parent 111726 (the Sleeping Barrack) and move the room below, 111728, with it so the way down stays straight: Gruesome Cavern 112332 moves with it so that every way of the tunnel still meets. Undo: drop this line"
+  },
+  {
+   "room": "map:111838",
+   "frame": "space:roughly-hewn-tunnel",
+   "at": [
+    583,
+    -58,
+    0
+   ],
+   "evidence": "MAPEDIT.1136 (the user, 2026-12-11): move Dark Burrow 111727 next to its parent 111726 (the Sleeping Barrack) and move the room below, 111728, with it so the way down stays straight: Damp Cave 111838 moves with it so that every way of the tunnel still meets. Undo: drop this line"
+  },
+  {
+   "room": "map:111839",
+   "frame": "space:roughly-hewn-tunnel",
+   "at": [
+    583,
+    -57,
+    0
+   ],
+   "evidence": "MAPEDIT.1136 (the user, 2026-12-11): move Dark Burrow 111727 next to its parent 111726 (the Sleeping Barrack) and move the room below, 111728, with it so the way down stays straight: Collapsed Dead-end 111839 moves with it so that every way of the tunnel still meets. Undo: drop this line"
+  },
+  {
+   "room": "map:111408",
+   "frame": "",
+   "at": [
+    599.0,
+    -76.0,
+    0
+   ],
+   "evidence": "MAPEDIT.1140 (the user, 2026-12-01): \"whole block like 4 room east X like 9 rooms south and rooms E E N W, may all be move 1 north\"; at its twin MAPEDIT.1139 (2026-12-08): \"Well, move it 2 rooms north then. right now the gap is too big\": Black Brook in a Dark Mountainous Grove 111408 with the whole block of 30 rooms two cells north (only Twisted Mountain Forest 111407 and three ways into instances join it). Undo: drop this line"
+  },
+  {
+   "room": "map:111409",
+   "frame": "",
+   "at": [
+    600.0,
+    -76.0,
+    0
+   ],
+   "evidence": "MAPEDIT.1140 (the user, 2026-12-01): \"whole block like 4 room east X like 9 rooms south and rooms E E N W, may all be move 1 north\"; at its twin MAPEDIT.1139 (2026-12-08): \"Well, move it 2 rooms north then. right now the gap is too big\": Boulder-strewn Forested Mountainside 111409 with the whole block of 30 rooms two cells north (only Twisted Mountain Forest 111407 and three ways into instances join it). Undo: drop this line"
+  },
+  {
+   "room": "map:111410",
+   "frame": "",
+   "at": [
+    601.0,
+    -76.0,
+    0
+   ],
+   "evidence": "MAPEDIT.1140 (the user, 2026-12-01): \"whole block like 4 room east X like 9 rooms south and rooms E E N W, may all be move 1 north\"; at its twin MAPEDIT.1139 (2026-12-08): \"Well, move it 2 rooms north then. right now the gap is too big\": Massive Forlorn Tree 111410 with the whole block of 30 rooms two cells north (only Twisted Mountain Forest 111407 and three ways into instances join it). Undo: drop this line"
+  },
+  {
+   "room": "map:111411",
+   "frame": "",
+   "at": [
+    602.0,
+    -76.0,
+    0
+   ],
+   "evidence": "MAPEDIT.1140 (the user, 2026-12-01): \"whole block like 4 room east X like 9 rooms south and rooms E E N W, may all be move 1 north\"; at its twin MAPEDIT.1139 (2026-12-08): \"Well, move it 2 rooms north then. right now the gap is too big\": Slab-covered Slope 111411 with the whole block of 30 rooms two cells north (only Twisted Mountain Forest 111407 and three ways into instances join it). Undo: drop this line"
+  },
+  {
+   "room": "map:111412",
+   "frame": "",
+   "at": [
+    602.0,
+    -75.0,
+    0
+   ],
+   "evidence": "MAPEDIT.1140 (the user, 2026-12-01): \"whole block like 4 room east X like 9 rooms south and rooms E E N W, may all be move 1 north\"; at its twin MAPEDIT.1139 (2026-12-08): \"Well, move it 2 rooms north then. right now the gap is too big\": Burned, Blackened Glade 111412 with the whole block of 30 rooms two cells north (only Twisted Mountain Forest 111407 and three ways into instances join it). Undo: drop this line"
+  },
+  {
+   "room": "map:111414",
+   "frame": "",
+   "at": [
+    601.0,
+    -77.0,
+    0
+   ],
+   "evidence": "MAPEDIT.1140 (the user, 2026-12-01): \"whole block like 4 room east X like 9 rooms south and rooms E E N W, may all be move 1 north\"; at its twin MAPEDIT.1139 (2026-12-08): \"Well, move it 2 rooms north then. right now the gap is too big\": Black Forest 111414 with the whole block of 30 rooms two cells north (only Twisted Mountain Forest 111407 and three ways into instances join it). Undo: drop this line"
+  },
+  {
+   "room": "map:111415",
+   "frame": "",
+   "at": [
+    602.0,
+    -77.0,
+    0
+   ],
+   "evidence": "MAPEDIT.1140 (the user, 2026-12-01): \"whole block like 4 room east X like 9 rooms south and rooms E E N W, may all be move 1 north\"; at its twin MAPEDIT.1139 (2026-12-08): \"Well, move it 2 rooms north then. right now the gap is too big\": Depths of Mirkwood 111415 with the whole block of 30 rooms two cells north (only Twisted Mountain Forest 111407 and three ways into instances join it). Undo: drop this line"
+  },
+  {
+   "room": "map:111811",
+   "frame": "",
+   "at": [
+    601.0,
+    -78.0,
+    0
+   ],
+   "evidence": "MAPEDIT.1140 (the user, 2026-12-01): \"whole block like 4 room east X like 9 rooms south and rooms E E N W, may all be move 1 north\"; at its twin MAPEDIT.1139 (2026-12-08): \"Well, move it 2 rooms north then. right now the gap is too big\": Ancient Grove 111811 with the whole block of 30 rooms two cells north (only Twisted Mountain Forest 111407 and three ways into instances join it). Undo: drop this line"
+  },
+  {
+   "room": "map:111812",
+   "frame": "",
+   "at": [
+    602.0,
+    -78.0,
+    0
+   ],
+   "evidence": "MAPEDIT.1140 (the user, 2026-12-01): \"whole block like 4 room east X like 9 rooms south and rooms E E N W, may all be move 1 north\"; at its twin MAPEDIT.1139 (2026-12-08): \"Well, move it 2 rooms north then. right now the gap is too big\": Black Forest before an Incline 111812 with the whole block of 30 rooms two cells north (only Twisted Mountain Forest 111407 and three ways into instances join it). Undo: drop this line"
+  },
+  {
+   "room": "map:111814",
+   "frame": "",
+   "at": [
+    602.0,
+    -79.0,
+    0
+   ],
+   "evidence": "MAPEDIT.1140 (the user, 2026-12-01): \"whole block like 4 room east X like 9 rooms south and rooms E E N W, may all be move 1 north\"; at its twin MAPEDIT.1139 (2026-12-08): \"Well, move it 2 rooms north then. right now the gap is too big\": Crags above Mirkwood 111814 with the whole block of 30 rooms two cells north (only Twisted Mountain Forest 111407 and three ways into instances join it). Undo: drop this line"
+  },
+  {
+   "room": "map:111815",
+   "frame": "",
+   "at": [
+    601.0,
+    -79.0,
+    0
+   ],
+   "evidence": "MAPEDIT.1140 (the user, 2026-12-01): \"whole block like 4 room east X like 9 rooms south and rooms E E N W, may all be move 1 north\"; at its twin MAPEDIT.1139 (2026-12-08): \"Well, move it 2 rooms north then. right now the gap is too big\": Sloping Black Forest 111815 with the whole block of 30 rooms two cells north (only Twisted Mountain Forest 111407 and three ways into instances join it). Undo: drop this line"
+  },
+  {
+   "room": "map:111817",
+   "frame": "",
+   "at": [
+    600.0,
+    -78.0,
+    0
+   ],
+   "evidence": "MAPEDIT.1140 (the user, 2026-12-01): \"whole block like 4 room east X like 9 rooms south and rooms E E N W, may all be move 1 north\"; at its twin MAPEDIT.1139 (2026-12-08): \"Well, move it 2 rooms north then. right now the gap is too big\": Narrow Forest Passage 111817 with the whole block of 30 rooms two cells north (only Twisted Mountain Forest 111407 and three ways into instances join it). Undo: drop this line"
+  },
+  {
+   "room": "map:111818",
+   "frame": "",
+   "at": [
+    599.0,
+    -78.0,
+    0
+   ],
+   "evidence": "MAPEDIT.1140 (the user, 2026-12-01): \"whole block like 4 room east X like 9 rooms south and rooms E E N W, may all be move 1 north\"; at its twin MAPEDIT.1139 (2026-12-08): \"Well, move it 2 rooms north then. right now the gap is too big\": At a Ruined Shelter 111818 with the whole block of 30 rooms two cells north (only Twisted Mountain Forest 111407 and three ways into instances join it). Undo: drop this line"
+  },
+  {
+   "room": "map:111819",
+   "frame": "",
+   "at": [
+    600.0,
+    -79.0,
+    0
+   ],
+   "evidence": "MAPEDIT.1140 (the user, 2026-12-01): \"whole block like 4 room east X like 9 rooms south and rooms E E N W, may all be move 1 north\"; at its twin MAPEDIT.1139 (2026-12-08): \"Well, move it 2 rooms north then. right now the gap is too big\": Boulders in the Forest 111819 with the whole block of 30 rooms two cells north (only Twisted Mountain Forest 111407 and three ways into instances join it). Undo: drop this line"
+  },
+  {
+   "room": "map:111820",
+   "frame": "",
+   "at": [
+    600.0,
+    -80.0,
+    0
+   ],
+   "evidence": "MAPEDIT.1140 (the user, 2026-12-01): \"whole block like 4 room east X like 9 rooms south and rooms E E N W, may all be move 1 north\"; at its twin MAPEDIT.1139 (2026-12-08): \"Well, move it 2 rooms north then. right now the gap is too big\": Ascent of Trees 111820 with the whole block of 30 rooms two cells north (only Twisted Mountain Forest 111407 and three ways into instances join it). Undo: drop this line"
+  },
+  {
+   "room": "map:111821",
+   "frame": "",
+   "at": [
+    599.0,
+    -79.0,
+    0
+   ],
+   "evidence": "MAPEDIT.1140 (the user, 2026-12-01): \"whole block like 4 room east X like 9 rooms south and rooms E E N W, may all be move 1 north\"; at its twin MAPEDIT.1139 (2026-12-08): \"Well, move it 2 rooms north then. right now the gap is too big\": Gully in the Forest 111821 with the whole block of 30 rooms two cells north (only Twisted Mountain Forest 111407 and three ways into instances join it). Undo: drop this line"
+  },
+  {
+   "room": "map:111822",
+   "frame": "",
+   "at": [
+    598.0,
+    -79.0,
+    0
+   ],
+   "evidence": "MAPEDIT.1140 (the user, 2026-12-01): \"whole block like 4 room east X like 9 rooms south and rooms E E N W, may all be move 1 north\"; at its twin MAPEDIT.1139 (2026-12-08): \"Well, move it 2 rooms north then. right now the gap is too big\": Corrupted Forest 111822 with the whole block of 30 rooms two cells north (only Twisted Mountain Forest 111407 and three ways into instances join it). Undo: drop this line"
+  },
+  {
+   "room": "map:111823",
+   "frame": "",
+   "at": [
+    600.0,
+    -81.0,
+    0
+   ],
+   "evidence": "MAPEDIT.1140 (the user, 2026-12-01): \"whole block like 4 room east X like 9 rooms south and rooms E E N W, may all be move 1 north\"; at its twin MAPEDIT.1139 (2026-12-08): \"Well, move it 2 rooms north then. right now the gap is too big\": Woods upon an Escarpment 111823 with the whole block of 30 rooms two cells north (only Twisted Mountain Forest 111407 and three ways into instances join it). Undo: drop this line"
+  },
+  {
+   "room": "map:111824",
+   "frame": "",
+   "at": [
+    599.0,
+    -80.0,
+    0
+   ],
+   "evidence": "MAPEDIT.1140 (the user, 2026-12-01): \"whole block like 4 room east X like 9 rooms south and rooms E E N W, may all be move 1 north\"; at its twin MAPEDIT.1139 (2026-12-08): \"Well, move it 2 rooms north then. right now the gap is too big\": High Forest 111824 with the whole block of 30 rooms two cells north (only Twisted Mountain Forest 111407 and three ways into instances join it). Undo: drop this line"
+  },
+  {
+   "room": "map:111825",
+   "frame": "",
+   "at": [
+    599.0,
+    -81.0,
+    0
+   ],
+   "evidence": "MAPEDIT.1140 (the user, 2026-12-01): \"whole block like 4 room east X like 9 rooms south and rooms E E N W, may all be move 1 north\"; at its twin MAPEDIT.1139 (2026-12-08): \"Well, move it 2 rooms north then. right now the gap is too big\": Along a Forest Escarpment 111825 with the whole block of 30 rooms two cells north (only Twisted Mountain Forest 111407 and three ways into instances join it). Undo: drop this line"
+  },
+  {
+   "room": "map:111826",
+   "frame": "",
+   "at": [
+    601.0,
+    -81.0,
+    0
+   ],
+   "evidence": "MAPEDIT.1140 (the user, 2026-12-01): \"whole block like 4 room east X like 9 rooms south and rooms E E N W, may all be move 1 north\"; at its twin MAPEDIT.1139 (2026-12-08): \"Well, move it 2 rooms north then. right now the gap is too big\": Between Cliff and Bark 111826 with the whole block of 30 rooms two cells north (only Twisted Mountain Forest 111407 and three ways into instances join it). Undo: drop this line"
+  },
+  {
+   "room": "map:111827",
+   "frame": "",
+   "at": [
+    601.0,
+    -80.0,
+    0
+   ],
+   "evidence": "MAPEDIT.1140 (the user, 2026-12-01): \"whole block like 4 room east X like 9 rooms south and rooms E E N W, may all be move 1 north\"; at its twin MAPEDIT.1139 (2026-12-08): \"Well, move it 2 rooms north then. right now the gap is too big\": Mountains of Mirkwood 111827 with the whole block of 30 rooms two cells north (only Twisted Mountain Forest 111407 and three ways into instances join it). Undo: drop this line"
+  },
+  {
+   "room": "map:111828",
+   "frame": "",
+   "at": [
+    602.0,
+    -80.0,
+    0
+   ],
+   "evidence": "MAPEDIT.1140 (the user, 2026-12-01): \"whole block like 4 room east X like 9 rooms south and rooms E E N W, may all be move 1 north\"; at its twin MAPEDIT.1139 (2026-12-08): \"Well, move it 2 rooms north then. right now the gap is too big\": Corrugated Wooded Terrain 111828 with the whole block of 30 rooms two cells north (only Twisted Mountain Forest 111407 and three ways into instances join it). Undo: drop this line"
+  },
+  {
+   "room": "map:111829",
+   "frame": "",
+   "at": [
+    602.0,
+    -81.0,
+    0
+   ],
+   "evidence": "MAPEDIT.1140 (the user, 2026-12-01): \"whole block like 4 room east X like 9 rooms south and rooms E E N W, may all be move 1 north\"; at its twin MAPEDIT.1139 (2026-12-08): \"Well, move it 2 rooms north then. right now the gap is too big\": Dark Forest Slope 111829 with the whole block of 30 rooms two cells north (only Twisted Mountain Forest 111407 and three ways into instances join it). Undo: drop this line"
+  },
+  {
+   "room": "map:111832",
+   "frame": "",
+   "at": [
+    602.0,
+    -82.0,
+    0
+   ],
+   "evidence": "MAPEDIT.1140 (the user, 2026-12-01): \"whole block like 4 room east X like 9 rooms south and rooms E E N W, may all be move 1 north\"; at its twin MAPEDIT.1139 (2026-12-08): \"Well, move it 2 rooms north then. right now the gap is too big\": Dark Forest 111832 with the whole block of 30 rooms two cells north (only Twisted Mountain Forest 111407 and three ways into instances join it). Undo: drop this line"
+  },
+  {
+   "room": "map:111833",
+   "frame": "",
+   "at": [
+    601.0,
+    -82.0,
+    0
+   ],
+   "evidence": "MAPEDIT.1140 (the user, 2026-12-01): \"whole block like 4 room east X like 9 rooms south and rooms E E N W, may all be move 1 north\"; at its twin MAPEDIT.1139 (2026-12-08): \"Well, move it 2 rooms north then. right now the gap is too big\": Depression in the Forest 111833 with the whole block of 30 rooms two cells north (only Twisted Mountain Forest 111407 and three ways into instances join it). Undo: drop this line"
+  },
+  {
+   "room": "map:111834",
+   "frame": "",
+   "at": [
+    600.0,
+    -82.0,
+    0
+   ],
+   "evidence": "MAPEDIT.1140 (the user, 2026-12-01): \"whole block like 4 room east X like 9 rooms south and rooms E E N W, may all be move 1 north\"; at its twin MAPEDIT.1139 (2026-12-08): \"Well, move it 2 rooms north then. right now the gap is too big\": Edge of the Deep Forest 111834 with the whole block of 30 rooms two cells north (only Twisted Mountain Forest 111407 and three ways into instances join it). Undo: drop this line"
+  },
+  {
+   "room": "map:111835",
+   "frame": "",
+   "at": [
+    601.0,
+    -83.0,
+    0
+   ],
+   "evidence": "MAPEDIT.1140 (the user, 2026-12-01): \"whole block like 4 room east X like 9 rooms south and rooms E E N W, may all be move 1 north\"; at its twin MAPEDIT.1139 (2026-12-08): \"Well, move it 2 rooms north then. right now the gap is too big\": Old Forest Road 111835 with the whole block of 30 rooms two cells north (only Twisted Mountain Forest 111407 and three ways into instances join it). Undo: drop this line"
+  },
+  {
+   "room": "map:111836",
+   "frame": "",
+   "at": [
+    602.0,
+    -83.0,
+    0
+   ],
+   "evidence": "MAPEDIT.1140 (the user, 2026-12-01): \"whole block like 4 room east X like 9 rooms south and rooms E E N W, may all be move 1 north\"; at its twin MAPEDIT.1139 (2026-12-08): \"Well, move it 2 rooms north then. right now the gap is too big\": Narrow Old Forest Road 111836 with the whole block of 30 rooms two cells north (only Twisted Mountain Forest 111407 and three ways into instances join it). Undo: drop this line"
+  },
+  {
+   "room": "map:111837",
+   "frame": "",
+   "at": [
+    600.0,
+    -83.0,
+    0
+   ],
+   "evidence": "MAPEDIT.1140 (the user, 2026-12-01): \"whole block like 4 room east X like 9 rooms south and rooms E E N W, may all be move 1 north\"; at its twin MAPEDIT.1139 (2026-12-08): \"Well, move it 2 rooms north then. right now the gap is too big\": Obstruction in the Old Forest Road 111837 with the whole block of 30 rooms two cells north (only Twisted Mountain Forest 111407 and three ways into instances join it). Undo: drop this line"
+  },
+  {
+   "room": "map:111407",
+   "frame": "",
+   "at": [
+    599,
+    -74.5,
+    0
+   ],
+   "size": [
+    1,
+    2
+   ],
+   "evidence": "MAPEDIT.1140 (the user, 2026-12-01): \"whole block like 4 room east X like 9 rooms south and rooms E E N W, may all be move 1 north\"; at its twin MAPEDIT.1139 (2026-12-08): \"Well, move it 2 rooms north then. right now the gap is too big\"; MAPEDIT.1139: \"this room may be place normally and scaled ok. as it is\": Twisted Mountain Forest 111407 two cells deep instead of four, between Forest on a Mountain Slope 111406 west and Black Brook 111408 south. Undo: drop this line"
+  },
+  {
+   "room": "map:112027",
+   "frame": "",
+   "at": [
+    600.5,
+    -75,
+    0
+   ],
+   "size": [
+    1,
+    1
+   ],
+   "evidence": "MAPEDIT.1340 (the user, 2026-12-01, at Bottom of a Chasm 112027, carried by MAPEDIT.1140): \"this room could be moved east and take a whole room space\": a whole cell, a quarter cell further east, its west side still on Bottom of a Chasm 112026. Undo: drop this line"
+  },
+  {
+   "room": "map:112028",
+   "frame": "",
+   "at": [
+    601.25,
+    -75,
+    0
+   ],
+   "size": [
+    0.5,
+    1
+   ],
+   "evidence": "MAPEDIT.1340 (the user, 2026-12-01, at Bottom of a Chasm 112027, carried by MAPEDIT.1140): \"this room could be moved east and take a whole room space\": Crumbling Edge of a Chasm 112028 keeps the east half of its cell, under Chasm Edge 111686, its way north. Undo: drop this line"
+  }
+ ],
+ "spaces": {
+  "space:barren-hillocks": {
+   "state": "rejected",
+   "rooms": [
+    "map:115146",
+    "map:115147",
+    "map:115148",
+    "map:115154",
+    "map:116022",
+    "map:115145",
+    "map:115149",
+    "map:115150",
+    "map:115151",
+    "map:115143",
+    "map:115153",
+    "map:115152"
+   ],
+   "evidence": "MAPEDIT.995 (the user, 2026-11-18): \"this \"plane\" may go back into the world. Needs proper baking, hills on the southern side, etc. With that place i mean all rooms south, south west, east up to exits down.\": the rule's instance of the twelve rooms is turned down, so they stand in the world. Undo: drop this line"
+  },
+  "space:secret-clearing": {
+   "state": "rejected",
+   "rooms": [
+    "map:107268",
+    "map:107269",
+    "map:107270",
+    "map:107271",
+    "map:107272",
+    "map:107273",
+    "map:107274",
+    "map:107275",
+    "map:108657",
+    "map:108658",
+    "map:111069",
+    "map:111070"
+   ],
+   "evidence": "MAPEDIT.1070 (the user, 2026-11-19): \"this area shoud fit well into the world, i mean from here to there E E S S S, all rooms\"; 2026-11-20: \"Still outside. it does fit\": the instance is turned down; its ten rooms stand in the world, the two tunnel rooms 111069 and 111070 under them keep an instance of their own. Undo: drop this line"
+  },
+  "space:narrow-tunnel-4": {
+   "replace": true,
+   "rooms": [
+    "map:111069",
+    "map:111070"
+   ],
+   "display": "instance",
+   "icon": "cave",
+   "family": "cave",
+   "name": "Narrow Tunnel",
+   "number": 66,
+   "front": "map:108657 south",
+   "evidence": "MAPEDIT.1070 (the user, 2026-11-19): \"this area shoud fit well into the world, i mean from here to there E E S S S, all rooms\"; 2026-11-20: \"Still outside. it does fit\": the Narrow and Rocky Tunnels 111069 and 111070, entered from 108657 south, a small cave instance of their own once the clearing stands in the world. Undo: drop this line"
+  },
+  "space:dark-valley-in-the-hills": {
+   "state": "rejected",
+   "rooms": [
+    "map:111965"
+   ],
+   "evidence": "MAPEDIT.1086 (the user, 2026-12-01): \"My bad! This actually should be a room in the world one east and terrain wise lower then 111885\": the one-room instance is turned down. Undo: drop this line"
+  }
+ },
+ "watch": [
+  115237,
+  115247,
+  123120,
+  115185,
+  115245,
+  115246,
+  115254,
+  116244,
+  115326,
+  107267,
+  107340,
+  111885,
+  111726,
+  111713,
+  111406,
+  112026,
+  111686,
+  111687
+ ]
+}

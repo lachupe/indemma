@@ -128,7 +128,8 @@ tint, exposure, zenith, horizon (`SKIES`).
 - A cave's mouth takes `MOUTH_SHARE` = 0.35 of the open sky (0.12 one room in), plus daylight standing in the mouth
   (`build_mouth_lights()`). A dark wood (`gloom`, `canopy`) dims the open sky under its crowns (`DarkWood.under_trees()`; its murk begins past the character, FIX.300).
 - Lamps are lit only within `LAMP_NEAR` = 24 to `LAMP_FAR` = 40 units of the body. The carried light reaches
-  `LANTERN_RANGE` = 26 and follows MUME's light symbol. Orcs and trolls see in the dark (`DARK_SIGHT_RACES`).
+  `LANTERN_RANGE` = 26 and follows MUME's light symbol. Under rock, and only there, its strength is `CaveLight.LANTERN` = 1.1 and it falls to half
+  of its light at `CaveLight.LANTERN_POOL` = 3 body lengths; both are proposals until the user has seen them. Orcs and trolls see in the dark (`DARK_SIGHT_RACES`).
 - The zoom never changes the light. `closeness()` (zoom 110 to 220) only thins the falling weather, the horizon's
   relief and the distant map's readable reach.
 - The distant map gets no light. It is darkened through `MapHorizon.set_darkness()` and `set_tint()`.
@@ -236,7 +237,7 @@ parts (`shape` ridge, line or box, `height`, `open`, `sight`) and seeing regions
 3. A room's water is drawn once: by its own floor, or by the land's reach where the land holds it
    (`WaterReaches._cell_drawn`, `GroundHeight.land_holds()`; no test names it).
 4. Joined reaches make one sheet with no vertical steps. A curtain hangs only at a named fall (`WaterSheet`;
-   `tests/water_sheet_smoke.gd`, `tests/water_flume_smoke.gd`, `bake/tools/water_spikes.py` with
+   `tests/water_sheet_smoke.gd`, `bake/tools/water_spikes.py` with
    `tests/test_water_spikes.py`).
 5. A figure in water is never sunk to the head (`tests/water_depth_smoke.gd`).
 6. Sea rooms, deep sea and the instance sea each take their own colour (`SeaLevel`; `tests/sea_colour_smoke.gd`,
@@ -249,7 +250,7 @@ parts (`shape` ridge, line or box, `height`, `open`, `sight`) and seeing regions
 - Fast tier: `weather_smoke` (clock, weather, sky model, dome, cover, previews, headless), `look_sky_smoke`, `room_sky_smoke`,
   `call_lightning_smoke`, `waterfall_addons_smoke`.
 - Map tier: `lighting_smoke`, `horizon_smoke`, `water_sheet_smoke`, `waterfalls_smoke`,
-  `water_flume_smoke`, `water_depth_smoke`, `waterfront_smoke`, `sea_colour_smoke`, `instance_sea_smoke`,
+  `water_depth_smoke`, `waterfront_smoke`, `sea_colour_smoke`, `instance_sea_smoke`,
   `hud_log_clock_smoke`.
 - Python (`python3 -m unittest`): `tests.test_water_bake`, `tests.test_water_spikes`,
   `tests.test_readings_water`.

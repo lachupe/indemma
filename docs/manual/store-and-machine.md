@@ -237,6 +237,12 @@ Never bypass it, and never take another session's lock.
 Scripts and imports are killed after `INDEMMA_TIMEOUT` seconds (900, 0 for none; exit 124). A tool's log goes to
 `INDEMMA_TOOL_LOGS` (kept a week). Without `--headless`, `DISPLAY` stays set: a window can open.
 
+A drawn `--script` run sees the player's `user://` through links under `INDEMMA_TOOL_DATA`
+(`~/.local/share/indemma-tools/data`), with its own pipeline cache (`vulkan/`), warm-up stamp and start record, so a tool
+never costs the player's next start its compiled shaders. `INDEMMA_PLAYERS_ROOT` names that folder, so ScriptRun still
+keeps a tool from writing the player's rules and profiles. `XDG_DATA_HOME` given by the caller wins. Everything but the
+game runs without the player's frame cap (`--max-fps 0`).
+
 ## Jobs: job.sh and wait_for.sh
 
 A long job is recorded (`tools/job.sh start NAME -- CMD`, its log `<storage>/jobs/NAME.log`) and waited for on its record

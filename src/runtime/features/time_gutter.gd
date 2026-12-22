@@ -159,6 +159,14 @@ static func paragraph_at(label: RichTextLabel, y: float) -> int:
 			high = middle - 1
 	return maxi(low, 0)
 
+func kept_clear() -> Array[Rect2]:
+	var words: Array[Rect2] = []
+	for label: RichTextLabel in labels:
+		if label is PassingText and label.is_visible_in_tree():
+			for newest: Rect2 in (label as PassingText).kept_clear():
+				words.append(Rect2(global_position.x, newest.position.y, size.x, newest.size.y))
+	return words
+
 func _draw() -> void:
 	if labels.is_empty() or not clock_text.is_valid():
 		return

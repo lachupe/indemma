@@ -1,0 +1,427 @@
+# tier: fast
+extends "res://tests/test_support.gd"
+
+const HALL: Dictionary = {
+	"1": {"cell": Vector3i(0, 0, 0), "terrain": "INDOORS", "name": "A Wide Hall", "exits": {"up": "2", "down": "3"}},
+	"2": {"cell": Vector3i(0, 0, 1), "terrain": "INDOORS", "name": "A Loft", "exits": {"down": "1"}},
+	"3": {"cell": Vector3i(0, 0, -1), "terrain": "INDOORS", "name": "A Cellar", "exits": {"up": "1"}},
+}
+const FLOOR: Rect2 = Rect2(-8.0, -8.0, 16.0, 16.0)
+const NORTH := Vector3(0.0, 0.0, -1.0)
+const COUNTS: Array[int] = [1, 3, 10]
+const BODY: float = 0.6
+const FEET: float = 0.2
+const LAST_ROW: float = 5.2
+const STAIR_WELL: float = 1.8
+const PINPOINT: float = 0.1
+const FIRST: int = 41
+const HORDE: int = 30
+
+var failed: bool = false
+var app: MapExplorer
+var link: OfflineLink = detached_link()
+var chars: RoomChars
+var occupants: RoomOccupants
+var view: MapRoomView
+var viewer: Vector3
+var facing: Vector3
+var from_eyes: bool
+
+func run() -> void:
+	stage()
+	for eyes: bool in [false, true]:
+		for way: Vector3 in [NORTH, Vector3.RIGHT]:
+			for count: int in COUNTS:
+				look(eyes, way)
+				one_well_under_a_fighter(count)
+				every_place_a_well(count)
+				no_wells(count)
+			look(eyes, way)
+			shrinking_fight()
+			horde()
+		look(eyes, NORTH)
+		pair_and_joiner()
+		await rider()
+		join_and_leave()
+		moved_one_stays_when_its_wanted_place_clears()
+		target_moves_away()
+		pair_formed_anew()
+		strip_of_floor()
+		feet_only_floor()
+		all_well()
+	rows_out_of_wells()
+	occupants.queue_free()
+	view.queue_free()
+	chars.free()
+	await settle()
+	await room_drawn_late()
+	print("fight wells smoke " + ("FAILED" if failed else "OK"))
+	end_test(1 if failed else 0)
+
+func stage() -> void:
+	chars = RoomChars.new()
+	occupants = RoomOccupants.new()
+	root.add_child(occupants)
+	occupants.bind(chars)
+	view = MapRoomView.new()
+	view.id = "made-up"
+	root.add_child(view)
+	RoomArea.keep(view, RoomArea.plain())
+
+func look(eyes: bool, way: Vector3) -> void:
+	from_eyes = eyes
+	facing = way
+	viewer = -way * 3.0
+
+func says(what: String) -> String:
+	return "%s, facing %s, %s" % ["from the eyes" if from_eyes else "on the map", facing, what]
+
+func fighters(count: int, foe: Variant = "you") -> void:
+	var crowd: Array = []
+	for index: int in range(count):
+		crowd.append({"id": FIRST + index, "name": "an orc", "type": "npc", "position": "standing", "fighting": foe})
+	chars.apply_set(crowd)
+
+func lay(drawn: bool, floor_rect: Rect2 = FLOOR) -> Dictionary[int, Vector3]:
+	occupants.ground_view = view if drawn else null
+	occupants.set_viewer(viewer, facing, true, floor_rect, [], facing, from_eyes)
+	return places()
+
+func places() -> Dictionary[int, Vector3]:
+	var found: Dictionary[int, Vector3] = {}
+	for id: int in occupants.views:
+		found[id] = occupants.stand_point(id, occupants.mob_of(id))
+	return found
+
+func set_wells(wells: Array[Rect2]) -> void:
+	view.kept_clear.assign(wells)
+
+func well_at(at: Vector3, size: float) -> Rect2:
+	return Rect2(at.x - size * 0.5, at.z - size * 0.5, size, size)
+
+func in_well(at: Vector3, radius: float = BODY) -> bool:
+	return RoomExits.in_stairwell(view, view.to_local(at), radius)
+
+func nobody_in_a_well(found: Dictionary[int, Vector3], where: String, radius: float = BODY) -> void:
+	var inside: PackedStringArray = []
+	for id: int in found:
+		if in_well(found[id], radius):
+			inside.append("%d at %s" % [id, found[id]])
+	check(inside.is_empty(), "%s: nobody stands in a well: %s" % [where, inside])
+
+func nobody_on_another(found: Dictionary[int, Vector3], where: String, least: float = BODY) -> void:
+	var ids: Array[int] = []
+	ids.assign(found.keys())
+	for a: int in range(ids.size()):
+		check(flat(found[ids[a]], viewer) >= least - 0.01, "%s: %d is off the player: %.2f" % [where, ids[a], flat(found[ids[a]], viewer)])
+		for b: int in range(a):
+			var gap: float = flat(found[ids[a]], found[ids[b]])
+			check(gap >= least - 0.01, "%s: %d and %d stand apart: %.2f" % [where, ids[a], ids[b], gap])
+
+func flat(a: Vector3, b: Vector3) -> float:
+	return Vector2(a.x - b.x, a.z - b.z).length()
+
+func round_the_player(found: Dictionary[int, Vector3], where: String) -> void:
+	for id: int in found:
+		check(flat(found[id], viewer) <= LAST_ROW, "%s: %d stands round the player: %.2f away" % [where, id, flat(found[id], viewer)])
+		var heading: Vector3 = occupants.views[id].global_transform.basis.z
+		var towards: Vector3 = viewer - found[id]
+		check(Vector2(heading.x, heading.z).normalized().dot(Vector2(towards.x, towards.z).normalized()) > 0.99, "%s: %d faces the player" % [where, id])
+
+func one_well_under_a_fighter(count: int) -> void:
+	fighters(count)
+	var plain: Dictionary[int, Vector3] = lay(false)
+	check(plain.size() == count, says("%d fighters stand: %d" % [count, plain.size()]))
+	for hit: int in plain:
+		var where: String = says("%d fighters, a well where %d would stand" % [count, hit])
+		set_wells([well_at(plain[hit], STAIR_WELL)])
+		check(in_well(plain[hit], FEET), where + ": the well is under it")
+		var found: Dictionary[int, Vector3] = lay(true)
+		nobody_in_a_well(found, where)
+		nobody_on_another(found, where)
+		round_the_player(found, where)
+		for id: int in plain:
+			if not in_well(plain[id]):
+				check(found[id].is_equal_approx(plain[id]), "%s: %d, whose place is clear, keeps it: %s" % [where, id, found[id]])
+		if count == 1 and from_eyes:
+			var towards: Vector3 = found[hit] - viewer
+			towards.y = 0.0
+			check(towards.angle_to(facing) <= RoomOccupants.EYES_LIMIT - atan2(RoomOccupants.BODY_HALF_WIDTH, towards.length()) + 0.001,
+				"%s: it stays in view: %s" % [where, towards])
+		occupants.relayout(false)
+		var again: Dictionary[int, Vector3] = places()
+		for id: int in found:
+			check(again[id].is_equal_approx(found[id]), "%s: %d stays when nothing changed" % [where, id])
+
+func every_place_a_well(count: int) -> void:
+	fighters(count)
+	var plain: Dictionary[int, Vector3] = lay(false)
+	var wells: Array[Rect2] = []
+	for id: int in plain:
+		wells.append(well_at(plain[id], PINPOINT))
+	set_wells(wells)
+	var where: String = says("%d fighters, a well at each one's place" % count)
+	var found: Dictionary[int, Vector3] = lay(true)
+	nobody_in_a_well(found, where)
+	nobody_on_another(found, where)
+
+func no_wells(count: int) -> void:
+	fighters(count)
+	set_wells([])
+	var plain: Dictionary[int, Vector3] = lay(false)
+	var found: Dictionary[int, Vector3] = lay(true)
+	for id: int in plain:
+		check(found[id].is_equal_approx(plain[id]), says("%d fighters, no well: %d stands as ever" % [count, id]))
+
+func pair_and_joiner() -> void:
+	chars.apply_set([{"id": 10, "name": "an orc", "type": "npc", "position": "standing", "fighting": 11},
+		{"id": 11, "name": "a dwarf", "type": "npc", "position": "standing", "fighting": 10},
+		{"id": 12, "name": "a warg", "type": "npc", "position": "standing", "fighting": 10}])
+	set_wells([])
+	var plain: Dictionary[int, Vector3] = lay(true)
+	for hit: int in plain:
+		var where: String = says("a pair and a joiner, a well where %d would stand" % hit)
+		set_wells([well_at(plain[hit], PINPOINT)])
+		check(in_well(plain[hit], 0.0), where + ": the well is under it")
+		var found: Dictionary[int, Vector3] = lay(true)
+		nobody_in_a_well(found, where)
+		nobody_on_another(found, where)
+		check(absf(flat(found[10], found[11]) - RoomOccupants.PAIR_GAP) < 0.01, "%s: the pair stands at its reach: %.2f" % [where, flat(found[10], found[11])])
+
+func rider() -> void:
+	chars.apply_set([{"id": 1, "name": "a trained horse", "type": "npc", "position": "standing"},
+		{"id": 2, "name": "an orc", "type": "npc", "position": "riding", "riding": 1, "fighting": "you"}])
+	await settle(20)
+	set_wells([])
+	var plain: Vector3 = lay(true)[1]
+	var where: String = says("a rider, a well under its mount")
+	set_wells([well_at(plain, PINPOINT)])
+	check(in_well(plain, 0.0), where + ": the well is under it")
+	var found: Vector3 = lay(true)[1]
+	check(not in_well(found), "%s: the mount stands out of it: %s" % [where, found])
+	check(flat(found, viewer) <= LAST_ROW + 1.0, "%s: and by the player: %.2f" % [where, flat(found, viewer)])
+
+func join_and_leave() -> void:
+	var middle: Vector3 = viewer + facing * RoomOccupants.MELEE_ROWS[0].x
+	set_wells([well_at(middle, 2.0)])
+	for count: int in [1, 2, 3]:
+		fighters(count)
+		var plain: Dictionary[int, Vector3] = lay(false)
+		for id: int in plain:
+			check(in_well(plain[id]), says("%d fighters: %d would stand in the well" % [count, id]))
+	fighters(1)
+	var before: Dictionary[int, Vector3] = lay(true)
+	for step: int in range(4):
+		var where: String = says("joining and leaving, step %d" % step)
+		if step < 2:
+			chars.apply_add({"id": FIRST + 1 + step, "name": "an orc", "type": "npc", "position": "standing", "fighting": "you"})
+		else:
+			chars.apply_remove(FIRST + step - 2)
+		var found: Dictionary[int, Vector3] = places()
+		check(found.size() == [2, 3, 2, 1][step], "%s: %d stand" % [where, found.size()])
+		nobody_in_a_well(found, where)
+		nobody_on_another(found, where)
+		for id: int in found:
+			if before.has(id):
+				check(found[id].is_equal_approx(before[id]), "%s: %d keeps the place it has: %s, was %s" % [where, id, found[id], before[id]])
+		before = found
+
+func shrinking_fight() -> void:
+	var near: float = RoomOccupants.MELEE_ROWS[0].x
+	var in_first_row: int = int(RoomOccupants.MELEE_ROWS[0].y)
+	set_wells([])
+	fighters(10)
+	var plain: Dictionary[int, Vector3] = lay(false)
+	var wells: Array[Rect2] = []
+	for id: int in plain:
+		if id >= FIRST + in_first_row:
+			wells.append(well_at(plain[id], PINPOINT))
+	for last: int in range(FIRST + in_first_row, FIRST + 10):
+		var where: String = says("ten fighters falling until %d is left" % last)
+		set_wells([])
+		fighters(1)
+		var alone: Vector3 = lay(false)[FIRST]
+		fighters(10)
+		set_wells(wells)
+		check(not in_well(alone), where + ": the place of one alone is clear")
+		var found: Dictionary[int, Vector3] = lay(true)
+		check(flat(found[last], viewer) > near + 0.5, "%s: it starts in a farther row: %.2f" % [where, flat(found[last], viewer)])
+		for id: int in range(FIRST, FIRST + 10):
+			if id == last:
+				continue
+			chars.apply_remove(id)
+			var before: float = flat(found[last], viewer)
+			found = places()
+			nobody_in_a_well(found, where)
+			nobody_on_another(found, where)
+			check(flat(found[last], viewer) <= before + 0.01, "%s: it never steps back: %.2f, was %.2f" % [where, flat(found[last], viewer), before])
+		check(found.size() == 1 and flat(found[last], viewer) <= near + 0.01, "%s: it stands in reach: %.2f" % [where, flat(found[last], viewer)])
+		occupants.relayout(false)
+		check(places()[last].is_equal_approx(found[last]), where + ": and stays there")
+
+func horde() -> void:
+	set_wells([])
+	fighters(HORDE)
+	var plain: Dictionary[int, Vector3] = lay(false)
+	check(plain.size() == HORDE, says("%d fighters stand: %d" % [HORDE, plain.size()]))
+	var wells: Array[Rect2] = []
+	for id: int in plain:
+		wells.append(well_at(plain[id], PINPOINT))
+	set_wells(wells)
+	var where: String = says("%d fighters, a well at each one's place" % HORDE)
+	var found: Dictionary[int, Vector3] = lay(true)
+	nobody_in_a_well(found, where)
+	nobody_on_another(found, where)
+	occupants.relayout(false)
+	var again: Dictionary[int, Vector3] = places()
+	for id: int in found:
+		check(again[id].is_equal_approx(found[id]), "%s: %d stays when nothing changed" % [where, id])
+
+func fighter(id: int, name: String, foe: Variant) -> Dictionary:
+	return {"id": id, "name": name, "type": "npc", "position": "standing", "fighting": foe}
+
+func moved_one_stays_when_its_wanted_place_clears() -> void:
+	set_wells([well_at(viewer + facing * RoomOccupants.MELEE_ROWS[0].x, PINPOINT)])
+	fighters(1)
+	check(in_well(lay(false)[FIRST]), says("alone, the fighter would stand in the well"))
+	var moved: Vector3 = lay(true)[FIRST]
+	var where: String = says("a fighter moved off a well")
+	for change: int in range(4):
+		if change < 2:
+			chars.apply_add(fighter(FIRST + 1 + change, "an orc", "you"))
+		else:
+			chars.apply_remove(FIRST + change - 1)
+		var found: Dictionary[int, Vector3] = places()
+		check(found[FIRST].is_equal_approx(moved), "%s: it keeps its place at change %d: %s, was %s" % [where, change, found[FIRST], moved])
+		nobody_in_a_well(found, where)
+		nobody_on_another(found, where)
+	fighters(3)
+	var plain: Dictionary[int, Vector3] = lay(false)
+	check(not in_well(plain[FIRST]) and not in_well(plain[FIRST + 2]), where + ": with three, the places at either end are clear")
+
+func target_moves_away() -> void:
+	var spot: Vector3 = viewer + facing * 4.0
+	var away: Vector3 = spot + Vector3(-3.0, 0.0, 0.0)
+	set_wells([])
+	chars.apply_set([fighter(20, "a shopkeeper", null), fighter(12, "a warg", 20)])
+	occupants.set_spots({"shopkeeper": spot}, Vector3.ZERO)
+	var plain: Dictionary[int, Vector3] = lay(false)
+	var where: String = says("one fighting a keeper")
+	check(flat(plain[20], spot) < 0.01, "%s: the keeper is at its spot: %s" % [where, plain[20]])
+	set_wells([well_at(plain[12], PINPOINT)])
+	var moved: Vector3 = lay(true)[12]
+	check(not in_well(moved), "%s: it is moved off the well: %s" % [where, moved])
+	occupants.set_spots({"shopkeeper": spot}, Vector3.ZERO)
+	check(places()[12].is_equal_approx(moved), "%s: it keeps its place while the keeper stands: %s" % [where, places()[12]])
+	check(flat(moved, away) > flat(moved, spot) + 0.5, where + ": the keeper's new spot is farther from it")
+	occupants.set_spots({"shopkeeper": away}, Vector3.ZERO)
+	var found: Vector3 = places()[12]
+	check(absf(flat(found, away) - RoomOccupants.PAIR_GAP) < 0.01, "%s: the keeper gone from it, it follows: %.2f off" % [where, flat(found, away)])
+	check(not in_well(found), "%s: and stands in no well: %s" % [where, found])
+	occupants.set_spots({}, Vector3.ZERO)
+
+func pair_formed_anew() -> void:
+	chars.apply_set([fighter(10, "an orc", 11), fighter(11, "a dwarf", 10), fighter(12, "a warg", 10)])
+	set_wells([])
+	var plain: Dictionary[int, Vector3] = lay(true)
+	set_wells([well_at(plain[12], PINPOINT)])
+	var where: String = says("a joiner moved off a well, then fought by its foe")
+	check(not in_well(lay(true)[12]), where + ": it is moved")
+	chars.apply_update({"id": 10, "fighting": 12})
+	var found: Dictionary[int, Vector3] = places()
+	var between: Vector3 = found[12] - found[10]
+	check(absf(flat(found[10], found[12]) - RoomOccupants.PAIR_GAP) < 0.01 and absf(between.dot(facing)) < 0.01,
+		"%s: the new pair stands side on at its reach: %s" % [where, between])
+	nobody_in_a_well(found, where)
+	nobody_on_another(found, where)
+
+func strip_of_floor() -> void:
+	set_wells([Rect2(-9.0, -9.0, 18.0, 14.0)])
+	viewer = Vector3(0.0, 0.0, 6.0)
+	for count: int in COUNTS:
+		fighters(count)
+		var where: String = says("%d fighters, a strip of floor out of the wells" % count)
+		for id: int in lay(false):
+			check(in_well(places()[id]), "%s: %d would stand in the well" % [where, id])
+		var found: Dictionary[int, Vector3] = lay(true)
+		nobody_in_a_well(found, where)
+		nobody_on_another(found, where)
+
+func feet_only_floor() -> void:
+	set_wells([Rect2(-9.0, -9.0, 18.0, 15.6)])
+	viewer = Vector3(0.0, 0.0, 5.0)
+	check(in_well(Vector3(0.0, 0.0, 7.0)) and not in_well(Vector3(0.0, 0.0, 7.0), FEET), says("the floor's edge has room for the feet alone"))
+	fighters(3)
+	var where: String = says("3 fighters, floor for the feet alone")
+	var found: Dictionary[int, Vector3] = lay(true)
+	nobody_in_a_well(found, where, FEET)
+	nobody_on_another(found, where)
+
+func all_well() -> void:
+	set_wells([Rect2(-9.0, -9.0, 18.0, 18.0)])
+	viewer = -facing * 3.0
+	for count: int in COUNTS:
+		fighters(count)
+		var found: Dictionary[int, Vector3] = lay(true)
+		for id: int in found:
+			check(flat(found[id], viewer) < 0.01, says("%d fighters, no floor but wells: %d stands on the player's own place: %s" % [count, id, found[id]]))
+
+func rows_out_of_wells() -> void:
+	look(false, NORTH)
+	viewer = Vector3(0.0, 0.0, 6.0)
+	set_wells([Rect2(-9.0, -9.0, 18.0, 13.0)])
+	fighters(8, null)
+	var found: Dictionary[int, Vector3] = lay(true, Rect2(-3.0, -8.0, 6.0, 16.0))
+	check(occupants.overflow_count() == 8, "a crowd with no place left stands in the rows: %d" % occupants.overflow_count())
+	nobody_in_a_well(found, "the rows")
+	nobody_on_another(found, "the rows", occupants.person_room())
+
+func room_drawn_late() -> void:
+	var map: MapCatalogue = made_up_catalogue(HALL)
+	var overlay := MapOverlay.new()
+	bake_made_up(map, overlay)
+	app = load("res://scenes/world.tscn").instantiate()
+	app.auto_load = false
+	app.persist_settings = false
+	app.link.free()
+	app.link = link
+	root.add_child(app)
+	current_scene = app
+	await process_frame
+	app.catalogue = map
+	app.overlay = overlay
+	app.window.configure(map, overlay, "1")
+	app.navigator.confirm_room("1", true)
+	await settle(20)
+	app.window.settle_now()
+	await settle()
+	occupants = app.occupants
+	view = app.window.view_of("1")
+	check(view != null and app.body_view.body_room == "1", "the hall is drawn with the body in it")
+	if view == null:
+		return
+	var kept: Array[Rect2] = view.kept_clear.duplicate()
+	for count: int in COUNTS:
+		var crowd: Array = []
+		for index: int in range(count):
+			crowd.append({"id": FIRST + index, "name": "an orc", "type": "npc", "position": "standing", "fighting": "you"})
+		link.feed([[Protocol.ROOM_CHARS_SET, crowd]])
+		set_wells(kept)
+		app.navigator.place_people("1")
+		viewer = occupants.viewer
+		occupants.ground_view = null
+		occupants.set_viewer(viewer, occupants.viewer_facing, true, occupants.room_rect, [], occupants.look, occupants.eyes)
+		var plain: Dictionary[int, Vector3] = {}
+		for id: int in occupants.views:
+			plain[id] = occupants.world_of(occupants.stand_point(id, occupants.mob_of(id)))
+		check(plain.size() == count, "%d fighters stand in the hall: %d" % [count, plain.size()])
+		view.kept_clear.append(well_at(view.to_local(plain[FIRST]), STAIR_WELL))
+		var where: String = "%d fighters, the hall drawn after they were placed" % count
+		check(in_well(plain[FIRST], FEET), where + ": one was put where a well turns out to be")
+		app.navigator.room_dressed("1")
+		check(occupants.ground_view == view and occupants.viewer.is_equal_approx(viewer), where + ": the room is laid again round the same place")
+		var found: Dictionary[int, Vector3] = {}
+		for id: int in occupants.views:
+			found[id] = occupants.world_of(occupants.stand_point(id, occupants.mob_of(id)))
+		nobody_in_a_well(found, where)
+		nobody_on_another(found, where)

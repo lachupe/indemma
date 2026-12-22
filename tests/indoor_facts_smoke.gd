@@ -1,4 +1,4 @@
-# tier: map
+# tier: fast
 extends "res://tests/test_support.gd"
 
 # The action model is told when the player's room is indoors (the user's inn, 2026-10-02: the smart panel offered
@@ -7,9 +7,9 @@ extends "res://tests/test_support.gd"
 # calm.ride and the rules' indoor rows read it. With the map: an indoor room and an outdoor one are looked up in
 # it, the body is put in each, and the model's facts are read.
 #
-#   ./run.sh --headless --script tests/indoor_facts_smoke.gd -- --map=/path/to/arda.xml
+#   ./run.sh --headless --script tests/indoor_facts_smoke.gd
 
-const MapSource = preload("res://tests/map_source.gd")
+const SmallWorld = preload("res://tests/small_world.gd")
 
 var app: Node3D
 var failed: bool = false
@@ -25,17 +25,13 @@ func first_room(indoors: bool) -> String:
 	return ""
 
 func run() -> void:
-	var map_path: String = real_map_path()
-	if map_path.is_empty():
-		return
 	app = load("res://scenes/world.tscn").instantiate()
 	app.auto_load = false
 	app.persist_settings = false
 	root.add_child(app)
 	current_scene = app
 	await settle(4)
-	app.startup_watch.begin_load(map_path, MapSource.OVERLAY)
-	if not await await_until(func() -> bool: return not app.loading, 300.0, "the map load"):
+	if not await SmallWorld.load_into(self, app):
 		return
 	var inside: String = first_room(true)
 	var outside: String = first_room(false)

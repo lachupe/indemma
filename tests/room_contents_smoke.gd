@@ -160,6 +160,11 @@ func looked_checks() -> void:
 	check(str(contents.looked_into(0).get("listingMode")) == "separate", "and the same look paired again keeps that")
 	link.receive('MMapper.Char.Container {"keyword":"backpack","where":"used","closed":false,"items":[]}')
 	check(contents.looked.size() == 1, "the player's own backpack is not the room's")
+	link.receive('MMapper.Char.Container {"complete":false,"keyword":"chest","where":"here","closed":false,"target":"chest",'
+		+ '"items":[{"name":"a gold ring","count":1,"text":"a gold ring"}]}')
+	link.receive('MMapper.Room.Container {"complete":false,"action":"look","index":0,"result":"contents","target":"chest",'
+		+ '"items":[{"name":"a gold ring","count":1,"text":"a gold ring"}],"text":"chest (here) :"}')
+	check((contents.looked_into(0)["items"] as Array).size() == 2, "a look cut at the pager takes nothing out of the chest")
 	link.receive('MMapper.Char.Container {"keyword":"chest","where":null,"closed":true,"target":"chest","contentsKnown":false,"items":[]}')
 	check(contents.looked.is_empty(), "a closed reply forgets what was inside")
 	link.receive('MMapper.Char.Container {"keyword":"chest","where":"here","closed":false,"items":[]}')

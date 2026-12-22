@@ -279,9 +279,11 @@ func setup_link() -> void:
 	if room_event_feed != null:
 		ports.ui.add_node(room_event_feed)
 		room_event_feed.listen(ports.session.link_now())
+		room_event_feed.stealth.connect(func(phase: String, who: String, detail: String, _event: Dictionary) -> void: combat.acts.on_stealth(phase, who, detail))
 	ports.ui.add_node(combat)
 	combat.bind(combat_feed, vitals, room_chars, occupants, actor)
 	combat.voices.profile = ports.session.profile
+	combat.acts.door_way = door_named
 	combat.notice.connect(func(text: String) -> void: console.write_notice(text, "#e0876a"))
 	CombatGroup.bind_group(combat, group)
 	ports.ui.add_node(social_feed)
@@ -474,6 +476,7 @@ func setup_actions(gate: SessionGate) -> void:
 			group.group_reset, group.following.changed, char_sheet.affects.changed]:
 		source.connect(queue_facts)
 	char_modes.changed.connect(func(_key: String) -> void: queue_facts())
+	char_modes.changed.connect(show_stealth)
 	room_chars.occupant_added.connect(func(_id: int, _mob: Dictionary) -> void: queue_facts())
 	room_chars.occupant_removed.connect(func(_id: int, _mob: Dictionary) -> void: queue_facts())
 	room_chars.occupant_updated.connect(func(_id: int, _mob: Dictionary, _changed: PackedStringArray) -> void: queue_facts())
@@ -567,6 +570,19 @@ func update_facts() -> void:
 		char_sheet.affects, extra))
 	if actions.current_facts().engaged():
 		navigator.stop_route(Navigator.FIGHT)
+
+func show_stealth(_key: String = "") -> void:
+	actor.set_sneaking(char_modes.sneak_state() == "on")
+	actor.set_hiding(char_modes.flag("hidden") == 1)
+
+func door_named(object: String) -> String:
+	var only: String = ""
+	var doors: Array[Dictionary] = actions.current_facts().doors
+	for door: Dictionary in doors:
+		if not object.is_empty() and str(door.get("name", "")).to_lower() == object.to_lower():
+			return str(door.get("dir", ""))
+		only = str(door.get("dir", ""))
+	return only if doors.size() == 1 else ""
 
 func door_state() -> DoorStateScript:
 	if _door_state == null:
@@ -710,7 +726,8 @@ func on_entity_seen(_element: Dictionary) -> void:
 func on_speech_heard(element: Dictionary) -> void:
 	hud.messages.speech(element)
 	console.write_to("comms", XmlStream.text(element))
-	remember_teller(LastTeller.from_speech(element), XmlStream.text(element), LastTeller.Source.MARKUP)
+	for kind: String in [LastTeller.DIRECT, LastTeller.GROUP]:
+		hear_tell(kind, LastTeller.from_speech(element, kind), XmlStream.text(element), LastTeller.Source.MARKUP)
 	hud.group_calls().speech(element)
 	if readers != null and readers.comms_feed != null:
 		readers.comms_feed.on_speech(element)
@@ -720,7 +737,8 @@ func on_magic_seen(_element: Dictionary) -> void:
 
 func on_channel_text(payload: Dictionary) -> void:
 	note_unread(Protocol.COMM_CHANNEL_TEXT + " " + str(payload.get("channel", "?")))
-	remember_teller(LastTeller.from_channel(payload), TypedRead.text(payload, "text"), LastTeller.Source.CHANNEL)
+	for kind: String in [LastTeller.DIRECT, LastTeller.GROUP]:
+		hear_tell(kind, LastTeller.from_channel(payload, kind), TypedRead.text(payload, "text"), LastTeller.Source.CHANNEL)
 	hud.group_calls().channel_text(payload)
 	if readers != null and readers.comms_feed != null:
 		readers.comms_feed.on_channel_text(payload)
@@ -730,16 +748,17 @@ func on_group_tell(_package: String, payload: Variant) -> void:
 	var speaker: String = TypedRead.text(fields, "speaker")
 	if readers != null and readers.comms_feed != null:
 		readers.comms_feed.on_group_tell(fields)
-	notify_tell(LastTeller.GROUP, LastTeller.teller(speaker), AnsiText.plain(TypedRead.text(fields, "text")), LastTeller.Source.GROUP)
+	notify_tell(LastTeller.GROUP, LastTeller.teller(speaker), TypedRead.text(fields, "text"), LastTeller.Source.GROUP)
 
-func remember_teller(named: String, text: String, source: LastTeller.Source) -> void:
+func hear_tell(kind: String, named: String, text: String, source: LastTeller.Source) -> void:
 	if named.is_empty():
 		return
-	commands.told_by(named)
+	if kind == LastTeller.DIRECT:
+		commands.told_by(named)
 	var plain: String = AnsiText.plain(text)
 	var parts: Dictionary = GroupCalls.split_line(plain)
 	var words: String = TypedRead.text(parts, "said") if LastTeller.teller(TypedRead.text(parts, "who")) == named else plain
-	notify_tell(LastTeller.DIRECT, named, words, source)
+	notify_tell(kind, named, words, source)
 
 func notify_tell(kind: String, speaker: String, words: String, source: LastTeller.Source, verdict: Dictionary = {}) -> void:
 	if speaker.is_empty() or words.is_empty() or ports.ui.sound == null or ports.ui.sound.notes == null or commands == null:
@@ -928,12 +947,10 @@ func note_group_tell_sent(text: String) -> void:
 func on_log_line(entry: Dictionary) -> void:
 	if str(entry.get("route", "log")) != "screen":
 		return
-	var tags: Variant = entry.get("tags", [])
-	var tag_list: Array = TypedRead.arr_of(tags)
-	if tags is Array and "comm.tell" in tag_list:
-		return
 	var text: String = str(entry.get("text", entry.get("plain", "")))
 	if text.strip_edges().is_empty():
+		return
+	if LastTeller.DIRECT in TypedRead.arr_of(entry.get("tags", [])) or LastTeller.is_group_tell(AnsiText.plain(text)):
 		return
 	hud.messages.add_marked(AnsiText.coloured(AnsiText.trim(text.replace("\r", ""))))
 

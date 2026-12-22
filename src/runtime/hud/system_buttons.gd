@@ -1,26 +1,6 @@
 class_name SystemButtons
 extends HBoxContainer
 
-# The lowest strip at the lower right (docs/specs/hud-v1.md §9, "Advanced stats and action access"; the mockup's
-# "Account Inventory Info Trade/Prac …"): shortcuts to the windows the menu already opens, each running the menu's own
-# entry (MenuRegistry.run()), so a button does exactly what the menu does and nothing is sent by itself:
-#
-#   Account     Game › Characters…       the account screen
-#   Inventory   Character › Inventory
-#   Info        Character › Character sheet
-#   Skills      Character › Skills and spells (FEAT.59: it had no button, only the menu bar)
-#   Trading     Character › Shop         the room's shop or its place, off where there is neither
-#   Inn         Character › Inn          the room's inn, off where there is none
-#   Guild       Character › Guild        the room's guild, off where there is none
-#   …           a small menu of the rest: Trophies, Profile… (also the avatar) and Log off… (also the game menu)
-#
-# Right-aligned in the lower right (StatusCorner). Each button is a 16 px line glyph (assets/ui/icons/system, single
-# colour: drawn in `text`, `focus` under the pointer; docs/current/ui-style.md 11.1-11.2; the item pictures before them
-# read as inventory items, not controls) in a framed 24 x 24 square, its name and key its tooltip
-# ("Inventory · I"); a button its menu entry greys is dim with the reason as its tooltip ("No shop in this room").
-# Framed buttons since HUD v1's third round (the user, 2026-10-10: "Inventory etc. should be buttons, not text"),
-# pictures since round 4 (the user, 2026-10-11: "replace 'Account' 'Inventory' etc with buttons with icons").
-
 const ENTRIES: Array = [
 	["Account", &"game.characters"],
 	["Profile", &"game.profile"],
@@ -61,13 +41,11 @@ class BadgeOverlay extends Control:
 		draw_circle(at, 3.5, HudStyle.ink(self, &"accent"))
 
 var registry: MenuRegistry
-## The key shown for a menu entry's command ("" for none): the menu's own bindings (Hud binds it).
 var key_of: Callable = Callable()
 var more := Button.new()
 var menu := PopupMenu.new()
 var _since: float = 0.0
 var _more_ids: Array[StringName] = []
-## The made buttons and the menu entry each runs, for refresh().
 var _entries: Array = []
 
 func _init() -> void:
@@ -101,7 +79,6 @@ func _init() -> void:
 			run(_more_ids[index]))
 	add_child(menu)
 
-## Makes `button` its glyph alone, square, its name the tooltip; a missing glyph keeps the word.
 static func pictured(button: Button, words: String) -> void:
 	button.tooltip_text = words
 	var path: String = GLYPH_PATH % str(GLYPHS.get(words, ""))
@@ -115,7 +92,6 @@ static func pictured(button: Button, words: String) -> void:
 	tint(button)
 	HudStyle.frame_grounds(button)
 
-## The glyph's ink: `text` at rest, `focus` under the pointer and pressed, `text_dim` while off (guide 5.1).
 static func tint(button: Button) -> void:
 	var rest: Color = HudStyle.ink(button, &"text")
 	var lit: Color = HudStyle.ink(button, &"focus")
@@ -131,7 +107,6 @@ func bind(source: MenuRegistry, keys: Callable = Callable()) -> void:
 	key_of = keys
 	refresh()
 
-## Runs the menu's entry `id`; false where it is unknown or greyed.
 func run(id: StringName) -> bool:
 	return registry != null and registry.run(id)
 
@@ -152,8 +127,6 @@ func open_more() -> void:
 	var at: Vector2 = more.get_global_rect().position - Vector2(0.0, float(menu.get_contents_minimum_size().y) + 4.0)
 	menu.popup(Rect2i(Vector2i(at), Vector2i.ZERO))
 
-## Each button is off where its menu entry is unknown or greyed (Trading, Inn and Guild where the room has none); its
-## tooltip names it and its key, or says why it is off (guide 7.2 a, c).
 func refresh() -> void:
 	for pair: Array in _entries:
 		var button: Button = pair[0]
@@ -162,14 +135,17 @@ func refresh() -> void:
 		var tip: String = tooltip_for(str(button.name), entry, button.disabled)
 		if button.tooltip_text != tip:
 			button.tooltip_text = tip
+		KeyHints.set_hint(button, KeyHints.worded(key_for(entry), str(button.name)))
 
-## A button's tooltip: "Inventory · I", or the reason it is off.
+func key_for(entry: MenuRegistry.Entry) -> String:
+	return str(key_of.call(entry.key)) if entry != null and key_of.is_valid() and not entry.key.is_empty() else ""
+
 func tooltip_for(words: String, entry: MenuRegistry.Entry, off: bool) -> String:
 	if off:
 		if entry != null and not entry.off_reason.is_empty():
 			return entry.off_reason
 		return str(OFF_REASONS.get(words, OFF_REASON))
-	var key: String = str(key_of.call(entry.key)) if entry != null and key_of.is_valid() and not entry.key.is_empty() else ""
+	var key: String = key_for(entry)
 	return words if key.is_empty() else "%s · %s" % [words, key]
 
 func set_badge(button_name: String, count: int) -> void:
@@ -193,7 +169,6 @@ func repaint() -> void:
 			if badge != null and badge.count > 0:
 				badge.queue_redraw()
 
-## Its frame's work, named in the long-frame log (FrameBudget.begin()).
 func _process(delta: float) -> void:
 	FrameBudget.begin(&"hud.system_buttons")
 	process_frame_work(delta)

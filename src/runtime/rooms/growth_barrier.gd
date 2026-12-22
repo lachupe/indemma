@@ -70,31 +70,27 @@ const DENSE_WORDS: Array[String] = ["dense", "tangle", "impassable", "impenetrab
 const DENSE_RISE: float = 1.15
 const DENSE_DARK: float = 0.25
 
-## Three arrangements a look, one per side by its seed. `core` heights of the masses (least, most); `stems` pitch between stem groups
-## along the side; `pair` the chance a group is a crossing pair; `stem_len` stems' length; `snag` the share that is deadwood;
-## `trees` pitch between crowned trees (0: none), `tree_h`; `logs` fallen trunks (least, most); `brambles` how many; `scrub` pitch;
-## `dark` how dark the core stands (0..1).
 const ARRANGEMENTS: Dictionary = {
 	"forest": [
 		{"name": "leaning wood", "core": Vector2(2.4, 3.0), "stems": Vector2(1.5, 2.6), "pair": 0.7, "stem_len": Vector2(3.2, 4.6),
-			"snag": 0.3, "trees": Vector2(3.6, 5.2), "tree_h": Vector2(5.0, 7.0), "logs": Vector2i(1, 2), "brambles": Vector2i(1, 3),
+			"snag": 0.3, "trees": Vector2(3.6, 5.2), "growth": "barrier_leaning_wood", "logs": Vector2i(1, 2), "brambles": Vector2i(1, 3),
 			"scrub": Vector2(2.4, 3.6), "dark": 0.55},
 		{"name": "windfall", "core": Vector2(2.4, 2.8), "stems": Vector2(1.8, 3.0), "pair": 0.55, "stem_len": Vector2(3.0, 4.4),
-			"snag": 0.6, "trees": Vector2(4.6, 6.4), "tree_h": Vector2(4.6, 6.4), "logs": Vector2i(2, 4), "brambles": Vector2i(2, 4),
+			"snag": 0.6, "trees": Vector2(4.6, 6.4), "growth": "barrier_windfall", "logs": Vector2i(2, 4), "brambles": Vector2i(2, 4),
 			"scrub": Vector2(2.6, 4.0), "dark": 0.5},
 		{"name": "dark wall", "core": Vector2(2.6, 3.4), "stems": Vector2(1.4, 2.2), "pair": 0.8, "stem_len": Vector2(3.4, 4.8),
-			"snag": 0.2, "trees": Vector2(3.2, 4.4), "tree_h": Vector2(5.4, 7.2), "logs": Vector2i(1, 2), "brambles": Vector2i(1, 2),
+			"snag": 0.2, "trees": Vector2(3.2, 4.4), "growth": "barrier_dark_wall", "logs": Vector2i(1, 2), "brambles": Vector2i(1, 2),
 			"scrub": Vector2(2.2, 3.2), "dark": 0.8},
 	],
 	"thicket": [
 		{"name": "bramble tangle", "core": Vector2(2.4, 2.8), "stems": Vector2(1.2, 2.0), "pair": 0.75, "stem_len": Vector2(2.8, 3.8),
-			"snag": 0.35, "trees": Vector2.ZERO, "tree_h": Vector2.ZERO, "logs": Vector2i(0, 1), "brambles": Vector2i(5, 8),
+			"snag": 0.35, "trees": Vector2.ZERO, "logs": Vector2i(0, 1), "brambles": Vector2i(5, 8),
 			"scrub": Vector2(1.8, 2.8), "dark": 0.55},
 		{"name": "briar and deadwood", "core": Vector2(2.4, 2.9), "stems": Vector2(1.4, 2.4), "pair": 0.6, "stem_len": Vector2(3.0, 4.2),
-			"snag": 0.7, "trees": Vector2(8.0, 12.0), "tree_h": Vector2(3.8, 5.0), "logs": Vector2i(1, 3), "brambles": Vector2i(4, 6),
+			"snag": 0.7, "trees": Vector2(8.0, 12.0), "growth": "barrier_deadwood", "logs": Vector2i(1, 3), "brambles": Vector2i(4, 6),
 			"scrub": Vector2(2.2, 3.2), "dark": 0.6},
 		{"name": "saplings in brush", "core": Vector2(2.4, 3.0), "stems": Vector2(1.1, 1.8), "pair": 0.85, "stem_len": Vector2(3.2, 4.4),
-			"snag": 0.15, "trees": Vector2(6.0, 9.0), "tree_h": Vector2(4.0, 5.4), "logs": Vector2i(0, 1), "brambles": Vector2i(3, 5),
+			"snag": 0.15, "trees": Vector2(6.0, 9.0), "growth": "barrier_saplings", "logs": Vector2i(0, 1), "brambles": Vector2i(3, 5),
 			"scrub": Vector2(1.8, 2.6), "dark": 0.45},
 	],
 }
@@ -273,11 +269,11 @@ static func plan(key: String, look: String, dense: bool, gaps: Array[Vector2], l
 	# The crowned trees of the wood behind, nearer the cell line, leaning a little either way.
 	var trees: Vector2 = arrangement["trees"]
 	if trees.x > 0.0:
-		var tree_h: Vector2 = arrangement["tree_h"]
+		var growth: String = arrangement["growth"]
 		var t: float = -SPAN + rng.randf_range(0.4, trees.x)
 		var tree_sign: float = 1.0 if rng.randf() < 0.5 else -1.0
 		while t < SPAN:
-			var height: float = rng.randf_range(tree_h.x, tree_h.y) * rise
+			var height: float = TreeHeights.draw(growth, rng) * rise
 			var lean: float = rng.randf_range(TREE_LEAN.x, TREE_LEAN.y)
 			var back: float = rng.randf_range(0.2, 0.5)
 			var yaw: float = rng.randf_range(0.0, TAU)

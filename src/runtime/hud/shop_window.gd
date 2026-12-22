@@ -790,7 +790,7 @@ func rebuild_yours() -> void:
 	var items: Array[Dictionary] = sellable()
 	if items.is_empty():
 		yours_rows.add_child(HudStyle.text("Nothing carried that this shop would buy" if feature != null
-			and feature.inventory_known() else "Asking what you carry…", HudStyle.SMALL_SIZE, &"text_dim"))
+			and feature.inventory_known() else feature.unknown_note() if feature != null else "Asking what you carry…", HudStyle.SMALL_SIZE, &"text_dim"))
 	var found: bool = false
 	for at: int in items.size():
 		var item: Dictionary = items[at]
@@ -930,7 +930,7 @@ func rebuild_mend() -> void:
 	if not found:
 		mend_picked = ""
 	if listed == 0:
-		mend_rows.add_child(HudStyle.text("Asking what you carry…" if not feature.inventory_known()
+		mend_rows.add_child(HudStyle.text(feature.unknown_note() if not feature.inventory_known()
 			else "Nothing carried that this keeper could mend or resize", HudStyle.SMALL_SIZE, &"text_dim"))
 	update_receipts()
 	update_buttons()

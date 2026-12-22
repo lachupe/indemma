@@ -1,0 +1,127 @@
+{
+  "name": "mapedit-20261221-rivendell-goblins",
+  "who": "the user, 2026-11-16 to 2026-11-25 (MAPEDIT.964, 1230, 1235)",
+  "rooms": [
+    {
+      "room": "map:101448",
+      "frame": "space:a-rough-hewn-tunnel",
+      "evidence": "MAPEDIT.964 (the user, 2026-11-17, at A Domed Chamber 101448: \"black altar in this room (and a few similar) is very important! we need a model and central east placement\"): the gem gem.black-altar-101448 is the room's black altar; the plain altar its contents gave is taken off, so that one altar stands there and not two. Undo: drop `suppress`",
+      "fields": {
+        "suppress": [
+          "altar"
+        ]
+      }
+    },
+    {
+      "room": "map:15932",
+      "frame": "space:a-small-earth-chamber",
+      "evidence": "MAPEDIT.964 (the user, 2026-11-17, at A Domed Chamber 101448: \"black altar in this room (and a few similar) is very important! we need a model and central east placement\"): the gem gem.black-altar-15932 is the room's black altar; the plain altar its contents gave is taken off, so that one altar stands there and not two. Undo: drop `suppress`",
+      "fields": {
+        "suppress": [
+          "altar"
+        ]
+      }
+    },
+    {
+      "room": "map:119746",
+      "frame": "space:the-last-bridge-fortress",
+      "evidence": "MAPEDIT.964 (the user, 2026-11-17, at A Domed Chamber 101448: \"black altar in this room (and a few similar) is very important! we need a model and central east placement\"): the gem gem.black-altar-119746 is the room's black altar; the plain altar its contents gave is taken off, so that one altar stands there and not two. Undo: drop `suppress`",
+      "fields": {
+        "suppress": [
+          "altar"
+        ]
+      }
+    },
+    {
+      "room": "map:116468",
+      "frame": "space:ruined-crypt",
+      "evidence": "MAPEDIT.964 (the user, 2026-11-17, at A Domed Chamber 101448: \"black altar in this room (and a few similar) is very important! we need a model and central east placement\"): the gem gem.black-altar-116468 is the room's black altar; the plain altar its contents gave is taken off, so that one altar stands there and not two. Undo: drop `suppress`",
+      "fields": {
+        "suppress": [
+          "altar"
+        ]
+      }
+    },
+    {
+      "room": "map:38169",
+      "frame": "space:moria",
+      "evidence": "MAPEDIT.964 (the user, 2026-11-17, at A Domed Chamber 101448: \"black altar in this room (and a few similar) is very important! we need a model and central east placement\"): the gem gem.black-altar-38169 is the room's black altar; the plain altar its contents gave is taken off, so that one altar stands there and not two. Undo: drop `suppress`",
+      "fields": {
+        "suppress": [
+          "altar"
+        ]
+      }
+    },
+    {
+      "room": "map:2086",
+      "frame": "space:black-forest",
+      "evidence": "MAPEDIT.964 (the user, 2026-11-17, at A Domed Chamber 101448: \"black altar in this room (and a few similar) is very important! we need a model and central east placement\"): the gem gem.black-altar-2086 is the room's black altar; the plain altar its contents gave is taken off, so that one altar stands there and not two. Undo: drop `suppress`",
+      "fields": {
+        "suppress": [
+          "altar"
+        ]
+      }
+    },
+    {
+      "room": "map:115539",
+      "frame": "space:trail-in-the-camp",
+      "evidence": "MAPEDIT.964 (the user, 2026-11-17, at A Domed Chamber 101448: \"black altar in this room (and a few similar) is very important! we need a model and central east placement\"): the gem gem.black-altar-115539 is the room's black altar; the plain altar its contents gave is taken off, so that one altar stands there and not two. Undo: drop `suppress`",
+      "fields": {
+        "suppress": [
+          "altar"
+        ]
+      }
+    },
+    {
+      "room": "map:118460",
+      "frame": "space:small-cave-5",
+      "evidence": "MAPEDIT.1235 (the user, 2026-11-25, at Small Cave 118460: \"big, blakc altar is missing or should be more prominent\"): the gem gem.black-altar-118460 is the altar; the plain one is taken off. Undo: drop `suppress`",
+      "fields": {
+        "suppress": [
+          "altar"
+        ]
+      }
+    },
+    {
+      "room": "map:7304",
+      "frame": "",
+      "evidence": "MAPEDIT.1230 (the user, 2026-11-25, at Small Ruin 7304: \"the house here is not proper thing, this are ruins. add some rubble and ruined walls or something like this. down is an exit to the cellar\"): the whole timber house is taken off (the gems gem.small-ruin-7304 and gem.small-ruin-rubble-7304 stand instead), a broken wall stands in the north-west corner, and the way down to the cellar lies beside the ruin, west of its wall, no longer in the far corner. Undo: drop this line",
+      "fields": {
+        "suppress": [
+          "house"
+        ],
+        "place": {
+          "exit:down": {
+            "at": [
+              -5.6,
+              -4.5
+            ]
+          }
+        },
+        "hand": [
+          {
+            "prop": "ruins",
+            "pieces": [
+              "single_pillar_pale_broken",
+              "arcane_ruin_stack_tall_narrow",
+              "arcane_column_drum_a",
+              "rustic_stones_heap_wide"
+            ],
+            "anchor": "floor",
+            "at": [
+              -5.2,
+              5.0
+            ],
+            "facing": 0.0,
+            "height": 2.4,
+            "tint": "none",
+            "evidence": "MAPEDIT.1230 (the user, 2026-11-25, at Small Ruin 7304: \"the house here is not proper thing, this are ruins. add some rubble and ruined walls or something like this. down is an exit to the cellar\"): a broken wall in the north-west corner, clear of the ways north and west. Undo: drop this prop"
+          }
+        ]
+      }
+    }
+  ],
+  "watch": [
+    7304
+  ]
+}

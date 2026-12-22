@@ -1,0 +1,17 @@
+{
+	"name": "hobbit-garden",
+	"who": "the user, 2026-09-26, in the layout editor",
+	"rooms": [
+		{
+			"room": "map:119480",
+			"frame": "space:a-hobbit-hole",
+			"at": [
+				178,
+				-69,
+				0
+			],
+			"evidence": "A Pretty Garden stands on the ground west of the hobbit hole's room, whose words are \"Right to the east lies a small, round door which leads into the hobbit hole.\" Until 2026-12-22 this line stood in data/world_overlay.json, which no step of the bake reads. Undo: drop this line (spec hobbit-garden)"
+		}
+	],
+	"spaces": {}
+}

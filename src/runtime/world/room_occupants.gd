@@ -237,13 +237,23 @@ var views: Dictionary[int, EntityView] = {}
 var slots: Dictionary[int, int] = {}
 ## Where each character laid out on the floor stands (relayout()), kept while it stays; those
 ## fighting, where they fight instead (_fight_at); those the floor had no place for, in the rows
-## ahead (_overflow, the row, the place in it and how many share it).
+## ahead (_overflow).
 var _spot_of: Dictionary[int, Vector3] = {}
 var _fight_at: Dictionary[int, Vector3] = {}
 ## Where the fighter of each place in _fight_at is: the place itself for one on its feet, the saddle for a mount
 ## carrying a rider that fights (stance_place()).
 var _fight_point: Dictionary[int, Vector3] = {}
-var _overflow: Dictionary[int, Vector3i] = {}
+class FightPlace extends RefCounted:
+	var foe: int = -1
+	var point := Vector3.ZERO
+	var reach: float = 0.0
+	var moved: bool = false
+
+const FIGHT_REACH_SLACK: float = 0.1
+var _fight_held: Dictionary[int, FightPlace] = {}
+## The room round each place (RoomOccupantsFight.room_for()), read once at the start of a layout.
+var fight_rooms: Dictionary[int, float] = {}
+var _overflow: Dictionary[int, Vector3] = {}
 ## Where each keyword's group gathers, kept while any of it is in the room.
 var _kind_centre: Dictionary[String, Vector3] = {}
 ## Where two fighting each other stand between, by "lower id:higher id", kept while they fight.
@@ -273,6 +283,7 @@ var ground_view: MapRoomView = null
 ## Who fights whom by the text before Room.Chars says so (hint_engaged()): id to the room's id of
 ## the other, or RoomChars.PLAYER. Room.Chars' `fighting` wins as soon as it names anyone.
 var _hint_foe: Dictionary[int, int] = {}
+var _kept: Dictionary[int, int] = {}
 ## Until when (msec) changes to the keepers' spots are walked rather than put (set_spots()): just
 ## after the room was laid out again for the other view (relay_view()).
 var _walk_until: int = 0
@@ -593,22 +604,50 @@ static func flat_or(direction: Vector3, fallback: Vector3) -> Vector3:
 static func flat_distance(a: Vector3, b: Vector3) -> float:
 	return Vector2(a.x - b.x, a.z - b.z).length()
 
-## Every place given is forgotten: the room is laid out afresh.
+func clear_fight() -> void:
+	_fight_at.clear()
+	_fight_point.clear()
+
+func fight_points() -> Dictionary[int, Vector3]:
+	return _fight_point
+
+func stand_fighter(id: int, foe: int, base: Vector3, point: Vector3, place_at: Vector3, moved: bool) -> void:
+	_fight_point[id] = point
+	_fight_at[id] = place_at
+	var held := FightPlace.new()
+	held.foe = foe
+	held.point = point
+	held.reach = flat_distance(point, base)
+	held.moved = moved
+	_fight_held[id] = held
+
+func held_fight_point(id: int, foe: int, base: Vector3, moved_only: bool) -> Vector3:
+	var held: FightPlace = _fight_held.get(id)
+	if held == null or held.foe != foe or (moved_only and not held.moved) \
+			or flat_distance(held.point, base) > held.reach + FIGHT_REACH_SLACK * room_scale:
+		return Vector3(NAN, NAN, NAN)
+	return held.point
+
+func forget_held_fight(id: int) -> void:
+	_fight_held.erase(id)
+
+func forget_ended_fights() -> void:
+	for id: int in _fight_held.keys():
+		if not _fight_point.has(id):
+			_fight_held.erase(id)
+
 func forget_places() -> void:
 	_pitch_for = -1
 	_spot_of.clear()
-	_fight_at.clear()
-	_fight_point.clear()
+	clear_fight()
+	_fight_held.clear()
 	_overflow.clear()
 	_kind_centre.clear()
 	_pair_centre.clear()
 	_party_at.clear()
 	_party_as.clear()
 
-## Where a character stands: its role's spot where the room has one, and otherwise by the one it
-## fights, its place on the floor (relayout()), or in the ring around the room's crowd spot.
 func stand_point(id: int, mob: Dictionary) -> Vector3:
-	# A rider stands where its mount does; the player's own mount, where the player does.
 	var rider: EntityView = views.get(id)
 	if rider != null and rider.saddle.mount != null:
 		var mount: int = id_of(rider.saddle.mount)
@@ -621,16 +660,15 @@ func stand_point(id: int, mob: Dictionary) -> Vector3:
 		return grounded(role_spots[role])
 	if ahead and _fight_at.has(id):
 		return grounded(_fight_at[id])
-	# The player's own stand by the player, whatever a hand did with the room's crowd.
 	if _party_at.has(id):
 		return grounded(_party_at[id])
+	if ahead and _spot_of.has(id):
+		return grounded(_spot_of[id])
+	if _overflow.has(id):
+		return grounded(_overflow[id])
 	if ahead:
-		if _spot_of.has(id):
-			return grounded(_spot_of[id])
-		# Only a newcomer being fitted in has no place yet, and one the floor had none for: in the rows.
-		var place: Vector3i = _overflow.get(id, Vector3i(0, 0, 1))
-		return grounded(ordered_point(place.x, place.y, place.z))
-	return grounded(place_point(int(slots.get(id, 0)), 0))
+		return grounded(RoomOccupantsFloor.out_of_wells(self, ordered_point(0, 0, 1)))
+	return grounded(place_point(int(slots.get(id, 0))))
 
 ## What a room line says of one walking about the place rather than keeping it (FIX.186): "A wealthy merchant is slowly
 ## strolling around here." is no shopkeeper, whatever his name's word.
@@ -792,7 +830,6 @@ func relayout(animate: bool, except: int = -1) -> void:
 			slots[laid[index]] = index
 		RoomOccupantsCrowd.lay_floor(self, laid)
 	else:
-		# The rings round a hand's crowd spot are the crowd's; the player's own still stand by the player.
 		var taken: Array[Vector3] = []
 		for corpse: Vector3 in corpse_points():
 			taken.append(Vector3(corpse.x, corpse.z, CORPSE_ROOM * room_scale))
@@ -802,13 +839,7 @@ func relayout(animate: bool, except: int = -1) -> void:
 		for id: int in laid:
 			if not _party_at.has(id):
 				ring.append(id)
-		var empty: Array[int] = places_on_corpses(ring.size())
-		var place: int = 0
-		for id: int in ring:
-			while place in empty:
-				place += 1
-			slots[id] = place
-			place += 1
+		stand_in_rings(ring, taken)
 	if animate:
 		walk_changed(laid, before, except)
 
@@ -817,7 +848,7 @@ func relayout(animate: bool, except: int = -1) -> void:
 func walk_changed(ids: Array, before: Dictionary, except: int = -1) -> void:
 	for value: Variant in ids:
 		var id: int = int(value)
-		if id == except or not views.has(id) or not before.has(id) or _dead.has(id) or views[id].is_down():
+		if id == except or not views.has(id) or not before.has(id) or _dead.has(id) or _kept.has(id) or views[id].is_down():
 			continue
 		var view: EntityView = views[id]
 		if view.saddle.mount != null or view == own_mount_view():
@@ -1027,28 +1058,28 @@ static func row_of(place: int, total: int) -> Vector3i:
 		row += 1
 	return Vector3i(0, 0, 1)
 
-## Where the `place`-th of `total` places stands in the rings around the room's crowd spot a hand
-## placed.
-func place_point(place: int, _total: int) -> Vector3:
-	return RoomOccupantsFloor.out_of_wells(self, anchor + slot_offset(place) * room_scale)
+func place_point(place_index: int) -> Vector3:
+	return anchor + slot_offset(place_index) * room_scale
 
-## The places in the rings, of those the `count` living would take in order, that are left empty
-## because a corpse lies there. Each one skipped moves the rest along a place and can bring another
-## onto a corpse, so it is looked at again; no more places are skipped than there are corpses.
-func places_on_corpses(count: int) -> Array[int]:
+func stand_in_rings(ring: Array[int], taken: Array[Vector3]) -> void:
+	_overflow.clear()
 	var corpses: Array[Vector3] = corpse_points()
-	var empty: Array[int] = []
-	while empty.size() < corpses.size():
-		var total: int = count + empty.size()
-		var clash: int = -1
-		for place: int in range(total):
-			if not place in empty and on_corpse(place_point(place, total), corpses):
-				clash = place
-				break
-		if clash < 0:
-			break
-		empty.append(clash)
-	return empty
+	var beyond: Array[int] = []
+	var slot: int = 0
+	for id: int in ring:
+		while slot < SLOT_COUNT and (on_corpse(place_point(slot), corpses) or RoomOccupantsFloor.in_well(self, place_point(slot))):
+			slot += 1
+		slots[id] = mini(slot, SLOT_COUNT - 1)
+		if slot >= SLOT_COUNT:
+			beyond.append(id)
+			continue
+		var at: Vector3 = place_point(slot)
+		taken.append(Vector3(at.x, at.z, person_room()))
+		slot += 1
+	for id: int in beyond:
+		var at: Vector3 = RoomOccupantsFloor.out_of_wells(self, place_point(SLOT_COUNT - 1), taken)
+		_overflow[id] = at
+		taken.append(Vector3(at.x, at.z, person_room()))
 
 static func on_corpse(point: Vector3, corpses: Array[Vector3]) -> bool:
 	for corpse: Vector3 in corpses:
@@ -1056,15 +1087,13 @@ static func on_corpse(point: Vector3, corpses: Array[Vector3]) -> bool:
 			return true
 	return false
 
-## A place in a row ahead of the player: `index` counted from the left of `count` people, the row
-## centred on straight ahead, spaced as a full row would be so that neighbours keep their gaps.
 func ordered_point(row: int, index: int, count: int) -> Vector3:
 	var right := Vector3(-viewer_facing.z, 0.0, viewer_facing.x)
 	var capacity: int = ROW_SLOTS[mini(row, ROW_SLOTS.size() - 1)]
 	var step: float = 2.0 * ROW_SPREAD / float(capacity)
 	var angle: float = (float(index) - float(count - 1) * 0.5) * step
 	var distance: float = ROW_DISTANCE[mini(row, ROW_DISTANCE.size() - 1)] * room_scale
-	return RoomOccupantsFloor.out_of_wells(self, inside(viewer + viewer_facing * (cos(angle) * distance) + right * (sin(angle) * distance)))
+	return inside(viewer + viewer_facing * (cos(angle) * distance) + right * (sin(angle) * distance))
 
 # -- For the fight: finding figures, and picking them ----------------------------------
 
@@ -1318,6 +1347,7 @@ func rebuild() -> void:
 			carried.retire()
 	forget_places()
 	_hint_foe.clear()
+	_kept.clear()
 	_dead.clear()
 	# A corpse still lying is in the room left behind (or, after a `look`, is drawn from the listing that follows,
 	# ContainerView), and keeps nobody off a place here: the rooms above and below share its x and z. It fades where
@@ -1506,7 +1536,7 @@ func rest_facing(figure: EntityView, from: Vector3) -> Vector3:
 	var foe: int = foe_of(id_of(figure))
 	if foe == RoomChars.PLAYER and player != null and is_instance_valid(player) and player.is_inside_tree() \
 			and is_inside_tree():
-		return to_local(player.global_position) - from
+		return to_local(player.bound_for()) - from
 	if foe >= 0:
 		# Where the other is going, if it is still on its way there: the two walk to their places at once.
 		var other: EntityView = mover(views[foe])
@@ -1548,7 +1578,7 @@ func turn_to_rest(figure: EntityView, seconds: float = EntityView.TURN_SECONDS) 
 ## fights nobody else; the player's own figure is left to the player. A fight ended turns it back to the player.
 func face_foe(id: int) -> void:
 	var view: EntityView = views.get(id)
-	if view == null or _dead.has(id) or view == own_mount_view():
+	if view == null or _dead.has(id) or _kept.has(id) or view == own_mount_view():
 		return
 	var mount: EntityView = mover(view)
 	if mount.moving():
@@ -1556,7 +1586,7 @@ func face_foe(id: int) -> void:
 		return
 	turn_to_rest(view)
 	var foe: int = foe_of(id)
-	if foe < 0 or not views.has(foe) or _dead.has(foe) or mover(views[foe]).moving():
+	if foe < 0 or not views.has(foe) or _dead.has(foe) or _kept.has(foe) or mover(views[foe]).moving():
 		return
 	var back: int = foe_of(foe)
 	if back == -1 or back == id:
@@ -1567,15 +1597,39 @@ func face_foe(id: int) -> void:
 			other.face_towards((view.position if view.saddle.mount != null else mount.position) - other.position)
 
 
+func keep_still(id: int) -> void:
+	if views.has(id):
+		_kept[id] = int(_kept.get(id, 0)) + 1
+
+func let_go(id: int) -> void:
+	if not _kept.has(id):
+		return
+	_kept[id] -= 1
+	if _kept[id] > 0:
+		return
+	_kept.erase(id)
+	if not views.has(id) or _dead.has(id) or views[id].is_down():
+		return
+	var view: EntityView = views[id]
+	if view.saddle.mount != null or view == own_mount_view():
+		return
+	var spot: Vector3 = stand_point(id, mob_of(id))
+	if flat_distance(view.position, spot) < 0.05:
+		turn_to_rest(view)
+	else:
+		walk_to(view, spot)
+
 ## `id` is no longer in the room: its place, and what the text said it fought, go with it.
 func forget(id: int) -> void:
 	slots.erase(id)
 	_spot_of.erase(id)
 	_fight_at.erase(id)
+	_fight_held.erase(id)
 	_party_at.erase(id)
 	_party_as.erase(id)
 	_overflow.erase(id)
 	_hint_foe.erase(id)
+	_kept.erase(id)
 	_entering.erase(id)
 
 

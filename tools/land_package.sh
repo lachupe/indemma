@@ -2,8 +2,8 @@
 # Lands a package of handed-over branches in one run (the user, 2026-11-07: "pack everything that needs a bake and a gate into
 # one package, run and land it"; "all landings should happen over scripts"). The coordinator's tool; arch runs it.
 #
-#   tools/land_package.sh NAME [--alone] [--allow-stale-tools] [--changelog-file=FILE] [--spec-order=FILE] [--sides-probe=warn:REASON] BRANCH [BRANCH ...]
-#   tools/land_package.sh --resume NAME [--dry-run] [--bake-from=TAG [--bake-manual]] [--sides-probe=warn:REASON] [BRANCH ...]     a failed package continues (FEAT.326): land/NAME, its worktree and
+#   tools/land_package.sh NAME [--alone] [--allow-stale-tools] [--changelog-file=FILE] [--spec-order=FILE] [--specs-applied=FILE] [--sides-probe=warn:REASON] [--rehearsal=warn:REASON] BRANCH [BRANCH ...]
+#   tools/land_package.sh --resume NAME [--dry-run] [--bake-from=TAG [--bake-manual]] [--sides-probe=warn:REASON] [--rehearsal=warn:REASON] [BRANCH ...]     a failed package continues (FEAT.326): land/NAME, its worktree and
 #                         its bake stay; origin/main (when it moved) and the listed branches' new commits (the fixes) are merged on top; --bake-manual
 #                         is refused when main brings commits; the run starts at the
 #                         first phase not done (FIX.1074: <storage>/packages/NAME/phases); when the merge brought new commits, the
@@ -25,12 +25,14 @@
 #   3. tools/sync_checkout.sh brings the store and the import along; tools/hand_ids.py check (no id twice);
 #   4. the hand specs whose content the package changed (tools/place_by_hand/*.json) are applied with --force (which takes
 #      only older work, FIX.560), those of --spec-order's list first (one file name per line, the owners' order), and the
-#      hand layer committed;
+#      hand layer committed; those of --specs-applied's list (one file name per line, stated by the specs' owner: already applied
+#      and committed on the branch) are not applied again, but the preflight checks them like the others. A name the package
+#      did not change is refused. The list is kept in <storage>/packages/NAME/specs-stated, so a resume without the option holds it;
 #   5. the found layer is refreshed (its one writer is the coordinator): run, accept with flagged entries within
 #      data/count_bands.json's band (FEAT.358: a warn line), bake-input, status;
-#   5a. the preflight (tools/preflight.sh, FEAT.357, about two and a half minutes): the Python tests that read committed data and no baked
+#   5a. the preflight (tools/preflight.sh, FEAT.357, about a minute; two to four before a bake, four to seven when the rehearsal bake runs): the Python tests that read committed data and no baked
 #      file, every map-bound file made from the map, `place_by_hand.py check` of the specs step 4 applied, the bake's input guards and the
-#      side rules with the package's code on the kept release's world (Fable's exits3 review R4). A red here needs no bake to show,
+#      side rules with the package's code on the kept release's world (Fable's exits3 review R4), the rehearsal bake. A red here needs no bake to show,
 #      so the package fails before one (s1126a, 2026-11-26: two such reds came only after a 33-min bake, a resume each);
 #   5c. the band dry run: data/count_bands.json rows the package changed, judged on today's shipped world (a warning, bake/tools/band_dry_run.py);
 #   6. tools/land.sh --session=Coordinator --gate --bake: it decides whether a bake is needed (bake/needs.py), bakes when it
@@ -61,12 +63,13 @@ case "${1:-}" in
 esac
 [[ $# -ge $(( resume || continuing ? 1 : 2 )) ]] || { sed -n '2,32p' "$0" | sed 's/^# \{0,1\}//'; exit 5; }
 name="$1"; shift
-changelogs=() orders=() alone=0 allow_stale=0 sides_warn="" bake_from="" bake_manual=""
+changelogs=() orders=() stated=() alone=0 allow_stale=0 sides_warn="" rehearsal_warn="" bake_from="" bake_manual=""
 branches=()
 for argument in "$@"; do
   case "$argument" in
     --changelog-file=*) changelogs+=("$(realpath "${argument#--changelog-file=}")") ;;
     --spec-order=*) orders+=("$(realpath "${argument#--spec-order=}")") ;;
+    --specs-applied=*) stated+=("$(realpath -m "${argument#--specs-applied=}")") ;;
     --alone) alone=1 ;;
     --dry-run) dry=1 ;;
     --allow-stale-tools) allow_stale=1 ;;
@@ -74,6 +77,8 @@ for argument in "$@"; do
     --bake-manual) bake_manual="--bake-manual" ;;
     --sides-probe=warn:?*) sides_warn="${argument#--sides-probe=warn:}" ;;
     --sides-probe=*) echo "land_package.sh: --sides-probe=warn:REASON (the reason is recorded in steps.log)" >&2; exit 5 ;;
+    --rehearsal=warn:?*) rehearsal_warn="${argument#--rehearsal=warn:}" ;;
+    --rehearsal=*) echo "land_package.sh: --rehearsal=warn:REASON (the reason is recorded in steps.log)" >&2; exit 5 ;;
     -*) echo "land_package.sh: unknown argument $argument" >&2; exit 5 ;;
     *)
       branch_name="${argument#refs/remotes/origin/}"
@@ -81,6 +86,10 @@ for argument in "$@"; do
       branches+=("$branch_name")
       ;;
   esac
+done
+spec_names() { sed 's/^[[:space:]]*//; s/[[:space:]]*$//; /^$/d' "$1" 2>/dev/null; }
+for f in "${stated[@]+"${stated[@]}"}"; do
+  [[ -n "$(spec_names "$f")" ]] || { echo "land_package.sh: --specs-applied=$f: the file is missing or names no spec" >&2; exit 5; }
 done
 (( ! continuing || ${#branches[@]} == 0 )) || { echo "land_package.sh: --continue takes no branch" >&2; exit 5; }
 (( ${#branches[@]} || resume || continuing )) || { echo "land_package.sh: name at least one branch" >&2; exit 5; }
@@ -218,7 +227,9 @@ carried_options() {
   local f
   for f in "${changelogs[@]+"${changelogs[@]}"}"; do carry+=("--changelog-file=$f"); done
   for f in "${orders[@]+"${orders[@]}"}"; do carry+=("--spec-order=$f"); done
+  for f in "${stated[@]+"${stated[@]}"}"; do carry+=("--specs-applied=$f"); done
   [[ -z "$sides_warn" ]] || carry+=("--sides-probe=warn:$sides_warn")
+  [[ -z "$rehearsal_warn" ]] || carry+=("--rehearsal=warn:$rehearsal_warn")
   [[ -z "$bake_from" ]] || carry+=("--bake-from=$bake_from")
   [[ -z "$bake_manual" ]] || carry+=("$bake_manual")
 }
@@ -294,6 +305,28 @@ room_prints_before() {
   step "room prints before: $(tr ',' '\n' <<< "$rooms" | wc -l) rooms of the package's Fixes: and tied tickets ($(python3 -c 'import json, sys; print(len(json.load(open(sys.argv[1])).get("tied", {})))' "$log_dir/room-plan.json") tied)"
 }
 
+refuse_specs() {
+  step "REFUSED: --specs-applied names ${*}, which no branch of the package changes; correct the list and start again"
+  say "coordinator: package $name REFUSED: --specs-applied names a spec the package does not change ($(date +%H:%M))."
+  next_package
+  exit 5
+}
+state_specs() {
+  local f s ref refs=() touched="" strange=()
+  (( resume )) || rm -f "$log_dir/specs-stated"
+  (( ${#stated[@]} )) || return 0
+  for f in "${stated[@]}"; do [[ -n "$(spec_names "$f")" ]] || fail "--specs-applied=$f: the file is missing or names no spec"; done
+  (( ! resume )) || refs+=("land/$name")
+  for b in "${branches[@]+"${branches[@]}"}"; do
+    git rev-parse --verify -q "refs/remotes/origin/$b" > /dev/null || fail "branch origin/$b does not exist (check the branch name or push it first)"
+    refs+=("origin/$b")
+  done
+  for ref in "${refs[@]}"; do touched+="$(git diff --name-only "origin/main...$ref" -- tools/place_by_hand/)"$'\n'; done
+  while IFS= read -r s; do grep -qxF "tools/place_by_hand/$s" <<< "$touched" || strange+=("$s"); done < <(for f in "${stated[@]}"; do spec_names "$f"; done)
+  (( ${#strange[@]} == 0 )) || refuse_specs "${strange[@]}"
+  for f in "${stated[@]}"; do spec_names "$f"; done | awk '!seen[$0]++' > "$log_dir/specs-stated"
+}
+
 if (( ! continuing )); then
   while IFS= read -r line; do [[ "$line" != "stays queued: "* ]] || step "the queue: $line"; done \
     < <(cd "$here" && python3 tools/landing_queue.py "--queue=$storage/landing-queue.txt" began -- "${orig[@]}" 2>/dev/null)
@@ -305,6 +338,7 @@ if (( ! continuing )); then
         branch) branches+=("$value") ;;
         changelog) changelogs+=("$value") ;;
         order) orders+=("$value") ;;
+        stated) stated+=("$value") ;;
         option) step "batched: $value of that line is NOT taken over" ;;
       esac
     done < <(cd "$here" && python3 tools/landing_queue.py absorb "${have[@]}")
@@ -313,6 +347,7 @@ if (( ! continuing )); then
   (( resume )) || step "STARTED $name (${#branches[@]} branches)"
   phase=fetch
   cd "$here" && git fetch -q origin || fail "fetch"
+  state_specs
   if (( resume )) && [[ ! -d "$wt" ]]; then fail "resume: no landing worktree $wt"; fi
   if [[ ! -d "$wt" ]]; then
     source "$here/tools/lib/disk_floor.sh"
@@ -449,10 +484,27 @@ phase_specs() {
   local really order s kept apply_from
   mapfile -t really < "$log_dir/specs-changed.txt"
   step "specs changed in content: ${#really[@]}"
+  if [[ -s "$log_dir/specs-stated" ]]; then
+    local package=() left=() strange=() apply=()
+    mapfile -t package < <(python3 tools/place_by_hand.py changed "$base" HEAD 2>> "$log_dir/apply.log")
+    while IFS= read -r s; do
+      if [[ " ${package[*]} " == *" tools/place_by_hand/$s "* ]]; then left+=("tools/place_by_hand/$s"); else strange+=("$s"); fi
+    done < "$log_dir/specs-stated"
+    if (( ${#strange[@]} && ${#stated[@]} )); then
+      fail "--specs-applied names ${strange[*]}, which the merged package does not change (specs-changed.txt); nothing was applied"
+    fi
+    (( ${#strange[@]} == 0 )) || step "specs stated as applied but no longer in the package: ${strange[*]}"
+    for s in "${really[@]+"${really[@]}"}"; do [[ " ${left[*]} " == *" $s "* ]] || apply+=("$s"); done
+    really=("${apply[@]+"${apply[@]}"}")
+    step "specs left out of the apply, stated as applied by their owner (${stated[*]:-$log_dir/specs-stated}): ${#left[@]}; the preflight checks them"
+    printf '%s\n' "${left[@]+"${left[@]}"}" | grep . > "$log_dir/specs-applied"
+  else
+    : > "$log_dir/specs-applied"
+  fi
   for order in "${orders[@]+"${orders[@]}"}"; do while read -r s; do
     [[ -n "$s" && " ${really[*]} " == *" tools/place_by_hand/$s "* ]] && specs+=("tools/place_by_hand/$s"); done < "$order"; done
   for s in "${really[@]+"${really[@]}"}"; do [[ " ${specs[*]} " == *" $s "* ]] || specs+=("$s"); done
-  printf '%s\n' "${specs[@]+"${specs[@]}"}" | grep . > "$log_dir/specs-applied"
+  printf '%s\n' "${specs[@]+"${specs[@]}"}" | grep . >> "$log_dir/specs-applied"
   (( ${#specs[@]} )) || return 0
   step "apply ${#specs[@]} specs --force"
   apply_from=$(( $(wc -l < "$log_dir/apply.log" 2>/dev/null || echo 0) + 1 ))
@@ -486,7 +538,7 @@ phase_found() {
   git add data/overlays/found.json && git -c user.email=lachupe@gmail.com commit -q -m "found.json refreshed for package $name" || step "found unchanged"
 }
 phase_preflight() {
-  local specs=() sides_flag=() code
+  local specs=() sides_flag=() rehearsal_flag=() code
   mapfile -t specs < <(cat "$log_dir/specs-applied" 2>/dev/null)
   step "preflight: tools/preflight.sh (${#specs[@]} applied spec(s) checked)"
   keep_log "$log_dir/preflight.log"
@@ -494,11 +546,18 @@ phase_preflight() {
     sides_flag=(--sides-probe=warn)
     step "WARN: the side probe's red is held as a warning by the coordinator (--sides-probe=warn): $sides_warn"
   fi
-  tools/preflight.sh "--out=$log_dir/preflight" "--map=$map" "${sides_flag[@]+"${sides_flag[@]}"}" "${specs[@]+"${specs[@]}"}" > "$log_dir/preflight.log" 2>&1
+  if [[ -n "$rehearsal_warn" ]]; then
+    rehearsal_flag=(--rehearsal=warn)
+    step "WARN: the rehearsal bake's red is held as a warning by the coordinator (--rehearsal=warn): $rehearsal_warn"
+  fi
+  tools/preflight.sh "--out=$log_dir/preflight" "--map=$map" "${sides_flag[@]+"${sides_flag[@]}"}" "${rehearsal_flag[@]+"${rehearsal_flag[@]}"}" "${specs[@]+"${specs[@]}"}" > "$log_dir/preflight.log" 2>&1
   code=$?
   grep '^preflight: ' "$log_dir/preflight.log" | tail -n 12 >> "$log_dir/steps.log"
   if grep -q 'SIDES PROBE NOT RUN' "$log_dir/preflight.log"; then
     say "coordinator: package $name: $(grep -m 1 '^preflight: SIDES PROBE NOT RUN' "$log_dir/preflight.log" | sed 's/^preflight: //')"
+  fi
+  if grep -qE '^preflight: (WARN: )?REHEARSAL ' "$log_dir/preflight.log"; then
+    say "coordinator: package $name: $(grep -m 1 -E '^preflight: (WARN: )?REHEARSAL ' "$log_dir/preflight.log" | sed 's/^preflight: //')"
   fi
   (( code == 0 )) || fail "preflight (preflight.log)"
 }

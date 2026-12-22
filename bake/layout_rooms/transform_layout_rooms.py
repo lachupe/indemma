@@ -12,7 +12,7 @@ state, every float as Godot's JSON text gives it.
     python3 -m bake.layout_rooms.transform_layout_rooms --map=M --front-stairs=FILE --people=FILE [--store=P] [--readings=DIR] [--no-ingest]
 
 A move inside a stable portal frame updates the views of that frame and its connections. A structural edit, unknown
-history or code change rebuilds the full layout. An isolated storey in a pinned portal needs only the local frame."""
+history or code change rebuilds the full layout."""
 from __future__ import annotations
 
 import json
@@ -54,10 +54,8 @@ def produce(map_path, tx, project=PROJECT, say=print, made=None):
                                plate_rim.HOLE_MARGIN)
     made.readers.attach(made.world)
     views, spaces = made.emit.rooms()
-    settle = layout_emit.settle_of(catalogue, layout)
-    settle["land"]["river_cells"] = sorted(list(cell) for cell in layout.land.river_cells)
     return layout_emit.godot_json({"schema": SCHEMA, "paths_drawn": layout.paths_drawn, "has_elevation": ml.has_elevation(layout), "spaces": spaces,
-                                   "rooms": views, "front_stairs": stairs, "settle": settle,
+                                   "rooms": views, "front_stairs": stairs, "settle": layout_emit.settle_of(catalogue, layout),
                                    "elevation": layout_emit.elevation_of(layout)})
 
 
@@ -133,15 +131,6 @@ def wakes(changed, tx, got):
     frames = moved_frames(changed, tx)
     if not frames:
         return None
-    if len(changed) == 1:
-        from bake.layout_rooms import portal_move
-        frame, space = next(iter(frames.items()))
-        key = input_view.room_named(next(iter(changed))[1])
-        local = portal_move.move(tx, got, key, frame, space)
-        if local is not None:
-            print("layout_rooms: isolated storey in", frame)
-            got.notes["local"] = local
-            return {key for kind, key in local}
     made = prepared(RUN["map"], tx, got.project)
     got.notes[NAME] = made
     selected = connected(made, frames)
@@ -160,8 +149,6 @@ def wakes(changed, tx, got):
 
 def compute(calls, tx, got):
     notes = got.notes
-    if "local" in notes:
-        return notes["local"]
     state = notes.get(NAME)
     if state is not None and "selected" in notes:
         from bake.layout_rooms import layout_emit
@@ -215,7 +202,7 @@ def words(argv=None):
 
 
 STEP = Step(NAME, INPUTS, REACH, all_calls, compute, makers, export,
-            wakes=wakes, SKIPPABLE=SKIPPABLE, INDEXES=INDEXES, field_outputs=(OUTPUT,))
+            wakes=wakes, SKIPPABLE=SKIPPABLE, INDEXES=INDEXES)
 
 
 def main(argv=None):

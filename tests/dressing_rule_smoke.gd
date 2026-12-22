@@ -1,4 +1,5 @@
 # tier: map
+# world: readonly
 extends "res://tests/test_support.gd"
 
 # One wall dressing per complex (ComplexRule, FIX.537; the user, 2026-11-15: "Blue mountains is one complex, more or less. It shouldn't
@@ -18,14 +19,12 @@ extends "res://tests/test_support.gd"
 #   ./run.sh --headless --script tests/dressing_rule_smoke.gd -- --map=$(tools/store_paths.py map)
 
 const Census = preload("res://tools/dressing_census.gd")
-const MapReportTool = preload("res://tools/map_report.gd")
-const MapSource = preload("res://tests/map_source.gd")
 
 func run() -> void:
 	var map_path: String = real_map_path()
 	if map_path.is_empty():
 		return
-	var loaded: Dictionary = MapReportTool.load_map(map_path, MapSource.layers())
+	var loaded: Dictionary = open_baked_parts(map_path)
 	if loaded.has("error"):
 		check(false, "The map loads: %s" % loaded["error"])
 		end_test(1)

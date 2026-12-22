@@ -8,8 +8,6 @@ extends RefCounted
 #   #hide LAYER,LAYER... | none        land, distant, horizon, spaces, rooms, bake, edges, surround, water (none: all back)
 #   #hide pieces ACCENT,... | none     a side's barrier pieces of those accents (rocks, lip, cairns...), face (every face_*
 #                                      dressing), terrain-rock (the rooms' own rock dressing): which draws a rock along a rim
-#   #dial on|off|all                   the distance dial as data/render/distance_dial.json has it, off (the pictures of
-#                                      before), or every rank drawn (no saving); the rooms are drawn again
 #   #fine on|off                       Graphics > Fine ground (off as the laptop preset has it)
 #   #grid off|full|soft                the room grid's mode (FEAT.385)
 #   #accent NAME                       the look every accent takes (PropLooks.ACCENT_LOOKS), to picture each
@@ -104,10 +102,11 @@ func land(off: bool) -> void:
 		terrain.push()
 
 func dial(args: PackedStringArray) -> String:
-	if args.is_empty() or not args[0] in ["on", "off", "all"]:
-		return "#dial takes on, off or all"
+	if args.is_empty() or not args[0] in ["on", "off", "all", "levels-off"]:
+		return "#dial takes on, off, all or levels-off"
+	app.dial.levels_wanted = args[0] != "levels-off"
 	match args[0]:
-		"on": DistanceDial.use(app.catalogue, DistanceDial.numbers())
+		"on", "levels-off": DistanceDial.use(app.catalogue, DistanceDial.numbers())
 		"off": DistanceDial.use(app.catalogue, DistanceDial.with("on", false))
 		"all": DistanceDial.use(app.catalogue, DistanceDial.with("saving", false))
 	app.window.reload_visuals()

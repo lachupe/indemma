@@ -42,6 +42,7 @@ var _frames: int = 0
 var on_workers: bool = PerformanceSwitches.live(PerformanceSwitches.PREPARE_COVER)
 var _looks: Dictionary = {}
 var _looks_kit: String = ""
+var _levels := ChunkLevels.new()
 
 const SOURCE: StringName = &"cover_clutter_source"
 const PLANS: StringName = &"cover_clutter_plans"
@@ -89,6 +90,8 @@ func process_frame_work() -> void:
 	if window == null or window.catalogue == null:
 		return
 	visible = shown and window.details_shown and window.active_frame == MapLayout.WORLD
+	if visible:
+		_levels.follow(window, dial_of(window))
 	var terrain: Object = window.surround.terrain
 	var surface: Object = terrain.get("surface") if visible and terrain != null else null
 	if surface != null and (not bool(surface.get("loaded")) or (surface.get("cover_cells") as Array).is_empty()):
@@ -245,7 +248,7 @@ func clear_of(window: MapWindow, chunk: Vector2i, size: int) -> Array:
 	var seen: Dictionary = {}
 	var catalogue: MapCatalogue = window.catalogue
 	var has_ways: bool = catalogue != null and (catalogue.has_meta(&"way_records")
-		or WorldPack.exists(BakeFolder.in_map(catalogue, WayRecords.NAME)))
+		or WorldPack.exists(MapBake.in_map(catalogue, WayRecords.NAME)))
 	var swings: bool = has_ways and WayRecords.ours(catalogue)
 	for i: int in range(-CLEAR_RING, size + CLEAR_RING):
 		for j: int in range(-CLEAR_RING, size + CLEAR_RING):
@@ -357,6 +360,7 @@ func build_chunk(window: MapWindow, chunk: Vector2i, until: int = 0) -> bool:
 		_totals[key] = int(_totals.get(key, 0)) + (by_mesh[key] as Array).size()
 	add_child(node)
 	chunks[chunk] = node
+	_levels.take(node)
 	chunk_builds += 1
 	var stand_ins: PackedStringArray = ModelMeshes.under(node)
 	if not stand_ins.is_empty():
@@ -403,6 +407,8 @@ func rebatch(node: Node3D) -> void:
 		node.add_child(batch_of(key, by_mesh[key]))
 		_totals[key] = int(_totals.get(key, 0)) + (by_mesh[key] as Array).size()
 	node.remove_meta(POSES)
+	_levels.drop(node)
+	_levels.take(node)
 
 func batch_of(key: String, poses: Array) -> MultiMeshInstance3D:
 	var mesh: Mesh = model_mesh(key.trim_prefix("model|")) if key.begins_with("model|") else _meshes[key]
@@ -417,6 +423,8 @@ func batch_of(key: String, poses: Array) -> MultiMeshInstance3D:
 	var ranks := PackedFloat32Array()
 	var base: int = 0
 	var feet := AABB()
+	var customs := PackedColorArray()
+	var stand: float = 1.0
 	for k: int in range(kept.size()):
 		var pose: Transform3D = kept[k][0]
 		multi.set_instance_transform(k, pose)
@@ -424,6 +432,9 @@ func batch_of(key: String, poses: Array) -> MultiMeshInstance3D:
 		if on:
 			var custom: Color = kept[k][1]
 			multi.set_instance_custom_data(k, custom)
+			customs.append(custom)
+			var size: Vector3 = pose.basis.get_scale()
+			stand = maxf(stand, maxf(size.x, maxf(size.y, size.z)))
 			if custom.r > 0.0:
 				ranks.append(custom.r)
 			else:
@@ -439,13 +450,15 @@ func batch_of(key: String, poses: Array) -> MultiMeshInstance3D:
 	if on and not ranks.is_empty():
 		batch.set_meta(DialRanks.BASE, base)
 		batch.set_meta(DialRanks.STARTS, ranks)
-		batch.set_meta(DialRanks.FEET, feet)
+	batch.set_meta(DialRanks.FEET, feet)
+	DialLevels.keep(batch, DialLevels.far_of(customs), stand)
 	return batch
 
 func count_shown(window: MapWindow) -> void:
 	var dial: Dictionary = dial_of(window)
-	if not DistanceDial.saving(dial) or not is_inside_tree():
+	if not is_inside_tree():
 		return
+	var saving: bool = DistanceDial.saving(dial)
 	var focus: Vector3 = window.get_meta(DialFollow.FOCUS_META, Vector3(INF, INF, INF))
 	if not focus.is_finite():
 		return
@@ -454,7 +467,7 @@ func count_shown(window: MapWindow) -> void:
 		for child: Node in node.get_children():
 			var batch := child as MultiMeshInstance3D
 			if batch != null and batch.has_meta(DialRanks.STARTS):
-				batch.multimesh.visible_instance_count = DialFollow.shown(dial, batch, focus, zoom)
+				batch.multimesh.visible_instance_count = DialFollow.shown(dial, batch, focus, zoom) if saving else -1
 
 func free_chunk(chunk: Vector2i) -> void:
 	if not chunks.has(chunk):
@@ -469,6 +482,7 @@ func free_chunk(chunk: Vector2i) -> void:
 			var family: String = family_of(key)
 			_totals["all|" + family] = maxi(0, int(_totals.get("all|" + family, 0)) - count)
 	chunks.erase(chunk)
+	_levels.drop(node)
 	remove_child(node)
 	node.queue_free()
 

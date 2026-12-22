@@ -7,6 +7,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -64,10 +65,14 @@ def check_name(line: str) -> str:
     return text.strip().split(": ", 1)[0].strip()
 
 
+PYTHON_SUITE = "python_unittests"
+FAILED_MODULES = "=== FAILED modules:"
+
+
 def checks_of(results: Path | None, names: list[str]) -> dict[str, list[str]]:
     """{test: its failing checks' names} of the reds `names`, read from each test's log beside `results` (tests/run_all.sh writes
-    NAME.log there; tools/py_tests.sh NAME.py.log): a Godot check's "FAILED CHECK: <name>: <numbers>", a Python test's "FAIL: <test>" or "ERROR: <test>". A test
-    whose log is missing is left out."""
+    NAME.log there; tools/py_tests.sh NAME.py.log): a Godot check's "FAILED CHECK: <name>: <numbers>", a Python test's "FAIL: <test>" or
+    "ERROR: <test>", and of the whole Python suite its failed modules too. A test whose log is missing is left out."""
     out: dict[str, list[str]] = {}
     if results is None:
         return out
@@ -80,6 +85,10 @@ def checks_of(results: Path | None, names: list[str]) -> dict[str, list[str]]:
         found = {check_name(line) for line in lines if "FAILED CHECK:" in line}
         if log.name.endswith(".py.log"):
             found |= {check_name(line) for line in lines if line.startswith(("FAIL: ", "ERROR: "))}
+        if name == PYTHON_SUITE:
+            found |= {check_name(line) for line in lines if re.match(r"(FAIL|ERROR): \S+ \(", line)}
+        if FAILED_MODULES in lines:
+            found |= {line for line in lines[lines.index(FAILED_MODULES) + 1:] if re.fullmatch(r"test_\w+\.py", line)}
         out[name] = sorted(found)
     return out
 

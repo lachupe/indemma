@@ -720,7 +720,7 @@ func describe(entry: Dictionary) -> String:
 		return ""
 	var parts: PackedStringArray = []
 	var key: String = hint_of(str(entry["name"]))
-	if not key.is_empty():
+	if not cells and not key.is_empty():
 		parts.append(key)
 	parts.append(command_for(entry, aim_of(entry)))
 	if not str(entry.get("ask", "")).is_empty():

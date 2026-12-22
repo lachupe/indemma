@@ -22,9 +22,6 @@ from bake.surface.surface_solve import quick_solve, release_solve
 from bake.surface.surface_window import raster_areas, raster_corridors, raster_cuts, raster_plates, raster_summits, tension_window, window_B
 
 
-VERSION = "surface-6"
-
-
 def tile_digest(C, win, idx, B, mode, wet=None, T=None):
     """A hash of everything a tile's solution depends on (SS-2) but the code (a kept tile names the code its making ran: the surface step's
     recorded set, bake/shared/dirty.py; a quick cache file keeps its own), its window and mode, the fork context's scalars, its land B, its wet and
@@ -37,7 +34,7 @@ def tile_digest(C, win, idx, B, mode, wet=None, T=None):
         h.update(b"%d\0" % len(chunk))
         h.update(chunk)
 
-    put(repr((VERSION, win, mode, C.detail, getattr(C, "box", None), getattr(C, "rows", None),
+    put(repr((win, mode, C.detail, getattr(C, "box", None), getattr(C, "rows", None),
               getattr(C, "columns", None))).encode())
     for array in (B, wet, T):
         put(b"none" if array is None else array.dtype.str.encode() + repr(array.shape).encode() + np.ascontiguousarray(array).tobytes())
