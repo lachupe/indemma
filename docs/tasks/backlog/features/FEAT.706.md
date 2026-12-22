@@ -69,3 +69,7 @@ Blockers / unverified: the default waits for the user's look
 ## The user's decision, 2026-12-21
 
 The user on the Forward+ pictures (question: is SMAA right as the Forward+ default?): '1 sounds good to me. Could it be a setting?' SMAA is the Forward+ default. It is a setting: Graphics > Anti-aliasing (Auto, Off, FXAA, SMAA). Mobile's default waits for the laptop's pictures. Forward+ measured at d8f41ebc0a (17 of 32 pictures, <storage>/topics/aa706/FINDINGS.md): compiles on switching FXAA 0, SMAA 0, MSAA 2x 148 and 42; edge crawl against off SMAA -2 to -9 %, FXAA -15 to -28 %; the GPU times of that run are invalid (base moved 3.7 to 6.2 ms). Open: GPU times on a quiet card, debanding on a night sky, Mobile, and Minimum installs from before the row, which read Auto.
+
+## Mobile pictures 2026-12-22
+
+Laptop, Mobile, integrated graphics, d8f41ebc0a: 24 of 32 pictures, night missing and not repeated. SMAA keeps thin timbers and leaf edges sharper than FXAA there too. FXAA and SMAA compiled nothing on switching, MSAA 2x compiled 11 to 92 pipelines. The GPU times are noise (the base moved from 70 to 45 ms between neighbours) and decide nothing. Mobile's Auto stays FXAA until a quiet measurement. Pictures: <storage>/topics/aa706/laptop-mobile, comparison <storage>/topics/aa706/mobile-compare.png.
