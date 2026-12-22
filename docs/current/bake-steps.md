@@ -191,7 +191,7 @@ from the cold proof of the tail split on 12-13; steps ported off Godot on 12-13 
 | 8t | room tiles produced | Godot shards (`bake/room_tiles/produce.gd`) | 177 s | world files, 8's `overlay.var` (the props in it), 8x, 3r, 8w, features | store `room_tiles.in`, `.ground`, `.trees`, `.file` |
 | 8tp | room tiles packed | Python | 38 s | store room tile kinds | store `room_tiles.tile`, `.tile_of` |
 | 8te | room tiles export | Python | 1 s | store room tile kinds | `room_tiles.bin` **E** |
-| 8m | room table | Python | MEASURE | the map seed | `map.var` **E** |
+| 8m | room table | Python | 4 s | the map seed | `map.var` **E** |
 | 9 | manifest | Python | 7 s | every release file | `manifest.json` **E** |
 | 10 | verify | Python | 48 s | every release file, 9; store layout, ledges, far tiles | `verified.json` **E**; verdict pieces |
 | 11 | place | Python | small | every release file, 9, 10 | `data/world/` |

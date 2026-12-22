@@ -141,7 +141,9 @@ func _exits_of_body(id: String) -> Dictionary:
 	return room_table.exits(id) if discovery == null else discovery.exits(self, id)
 
 func known_outgoing(id: String, direction: String) -> Array[String]:
-	return room_table.outgoing(id, direction) if discovery == null or not room_table.has(id) else discovery.known_outgoing(self, id, direction)
+	if discovery == null or not room_table.has(id):
+		return room_table.outgoing(id, direction)
+	return discovery.known_outgoing(self, id, direction)
 
 func known_targets(id: String, direction: String) -> Array[String]:
 	if not room_table.has(id):

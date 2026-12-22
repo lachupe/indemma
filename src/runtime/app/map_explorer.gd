@@ -712,7 +712,8 @@ func update_room_details(away_first: bool = false) -> void:
 			"flags": flags,
 			"open": get_node_or_null("DoorState") != null and TypedRead.flag_of(get_node("DoorState").call("is_open",
 				DoorStateScript.key_of(catalogue, body_view.current), direction))})
-	hud.info.show_room(str(room["name"]), catalogue.field(body_view.current, "description"), body_view.current, str(room.get("server_id", "")))
+	hud.info.show_room(catalogue.room_table.name_of(body_view.current), catalogue.field(body_view.current, "description"), body_view.current,
+		catalogue.room_table.server_of(body_view.current))
 	var place: Array = DrawnPlace.place_of(catalogue.layout, body_view.current)
 	var place_kind: String = place[0]
 	var place_mmapper: Vector3i = place[1]

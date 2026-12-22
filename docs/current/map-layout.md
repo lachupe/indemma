@@ -14,6 +14,7 @@ looks like is in [room-rendering.md](room-rendering.md); the ground under it in 
 |---|---|
 | `src/shared/core/grid.gd` | `Grid`: a cell is 16 units, a level 4.6, the four sides in the order every per-side array uses |
 | `src/shared/map/map_catalogue.gd` | `MapCatalogue`: the map read (rooms, exits, cells, infomarks), room fingerprints and keys, made on the loader thread |
+| `src/shared/map/room_table.gd` | `RoomTable`: every room and exit of the map as columns by room number, behind functions; no caller holds a room's record |
 | `src/shared/map/map_overlay.gd` | `MapOverlay`: the layered overlay, `resolve()` of a room's fields, `DEFAULTS` (the shipped layers) |
 | `src/shared/map/overlay_schema.gd` | `OverlaySchema`: sections, room fields (`FIELDS`), space fields (`SPACE_FIELDS`), valid values, `SCHEMA` 3 |
 | `src/shared/map/overlay_keys.gd` | `OverlayKeys`: room keys in a file (`mume:`, `mm:`, `local:`) bound to map ids on read, made portable on write |
@@ -45,7 +46,7 @@ Indemma's [map seed](map-seed.md) owns the integer grid and room graph (ADR 0265
 `Grid.SIDES` is `west, north, east, south` and `Grid.OFFSETS` the step to each neighbour (MMapper's y points north).
 `MapRoomView` keeps aliases of these.
 
-`MapCatalogue` reads the seed on the loader thread and makes `layout` (a `MapLayout`) over its own rooms and cells.
+`MapCatalogue` takes the bake's `map.var` where it was made of this very seed, else reads the seed's text, on the loader thread, and makes `layout` (a `MapLayout`) over its own rooms and cells.
 Every room of the map is in it, also with Discovery mode on; the views ask `DiscoveryPolicy` what they may draw.
 
 **Room keys.** In a file a room is named by its identity (ADR 0255, FIX.915), never by the map file's hash nor by its words:

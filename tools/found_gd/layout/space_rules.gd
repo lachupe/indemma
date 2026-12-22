@@ -680,8 +680,7 @@ func kind_of(record: Dictionary) -> void:
 			cellars += 1
 		if _terrain[room] == "CITY" or _terrain[room] == "ROAD":
 			streets += 1
-		var fields: Dictionary = _rooms[_ids[room]]["fields"]
-		if fields.has("align") and str(fields["align"][0]) == "EVIL":
+		if _rooms.field(_ids[room], "align") == "EVIL":
 			evil += 1
 		var in_name: int = kinds_in(name_words(room))
 		var in_text: int = kinds_in(text_of(room)) if n % stride == 0 else 0

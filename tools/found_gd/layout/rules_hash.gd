@@ -7,7 +7,7 @@ const SOURCES: Array[String] = ["res://tools/found_gd/layout/space_rules.gd", "r
 	"res://src/shared/map/room_words.gd", "res://src/shared/map/space_ids.gd", "res://src/shared/map/room_key.gd",
 	"res://tools/found_gd/rooms/found_family.gd", "res://tools/found_gd/rooms/space_kind.gd", "res://src/shared/map/exit_rule.gd"]
 
-const RULE_READS: Dictionary[String, String] = {"MapCatalogue": "input", "MapOverlay": "input", "MapLayout": "input",
+const RULE_READS: Dictionary[String, String] = {"MapCatalogue": "input", "MapOverlay": "input", "MapLayout": "input", "RoomTable": "input",
 	"RuleSettings": "input", "Grid": "value", "WordLists": "value", "Vocab": "value", "SpaceSchema": "value"}
 
 const RULE_WORDS: Array[String] = ["space_rules_map.DEATH_FIRE", "space_rules_map.DEATH_WATER", "space_rules_map.DEATH_FALL",

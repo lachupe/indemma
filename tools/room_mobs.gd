@@ -478,7 +478,7 @@ static func build(catalogue: MapCatalogue, mobs: Dictionary, looks: CreatureCata
 				else ("stand-in" if appearance.has("stand_in") else ("townsfolk" if kind.is_empty() else ""))
 			at[same] = entries.size()
 			entries.append(entry)
-		for text: Variant in fields.get("contents", []):
+		for text: Variant in catalogue.room_table.values(id, "contents"):
 			for raw: String in str(text).split("\n", false):
 				var line: String = raw.strip_edges()
 				if line.is_empty():

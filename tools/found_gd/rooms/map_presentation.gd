@@ -48,7 +48,9 @@ static func local_boundary(catalogue: MapCatalogue, overlay: MapOverlay, id: Str
 	var laid: MapLayout = on(catalogue, layout)
 	var patch: Dictionary = overlay.resolve(catalogue, id)
 	var entry: Dictionary = {} if ignore_exit else catalogue.exits_of(id).get(SIDES[side], {})
-	var leads: Array[String] = [] if ignore_exit else catalogue.known_outgoing(id, SIDES[side])
+	var leads: Array[String] = []
+	if not ignore_exit:
+		leads = catalogue.known_outgoing(id, SIDES[side])
 	if not ignore_exit and not entry.is_empty():
 		entry = LegendHomeWay.back_door(catalogue, id, side, entry, laid)
 	var inlaid: bool = not ignore_exit and inlaid_door(patch, side)

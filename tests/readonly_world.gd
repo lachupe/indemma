@@ -57,7 +57,7 @@ static func _seal(result: BakedMapLoad.Loaded) -> String:
 	for id: StringName in SpaceRead.space_ids(layout):
 		var record: Dictionary = layout.space(id)
 		hashing.update(("s|%s|%s|%s|%s\n" % [id, record.get("parent", ""), record.get("display", ""), layout.frame_transform(id)]).to_utf8_buffer())
-	var rooms: Array = result.catalogue.rooms.keys()
+	var rooms: Array = result.catalogue.room_table.ids()
 	rooms.sort()
 	for room: Variant in rooms:
 		var id: String = str(room)

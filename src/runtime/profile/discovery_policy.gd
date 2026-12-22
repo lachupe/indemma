@@ -234,7 +234,9 @@ func exits(map: MapCatalogue, id: String) -> Dictionary:
 	return filtered
 
 func known_outgoing(map: MapCatalogue, id: String, direction: String) -> Array[String]:
-	return [] if way_unknown(map, id, direction) else map.room_table.outgoing(id, direction)
+	if way_unknown(map, id, direction):
+		return []
+	return map.room_table.outgoing(id, direction)
 
 func known_targets(map: MapCatalogue, id: String, direction: String) -> Array[String]:
 	if way_unknown(map, id, direction):

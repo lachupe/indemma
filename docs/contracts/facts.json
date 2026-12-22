@@ -9272,6 +9272,68 @@
    "state": "settled"
   },
   {
+   "id": "map.room_table",
+   "sees": "what the map says of a room (its name, texts, words, place, server id) and of an exit (its flags, door, the rooms it leads to), read by room id or by room number, and that no reader holds a record it could change",
+   "stage": "release world pack",
+   "owner": "src/shared/map/room_table.gd",
+   "record": "data/world/map.var (bake/rooms/map_table.py, step 8m): the seed as the table's columns, taken where its head holds the hash of the seed being read, else the seed's text packed at the start; a world-pack output carried by the store push",
+   "readers": [
+    "src/shared/map/map_catalogue.gd",
+    "src/shared/map/map_layout.gd"
+   ],
+   "mirrors": [
+    {
+     "file": "bake/rooms/map_table.py",
+     "of": "src/shared/map/room_table.gd",
+     "parity": "tests/room_table_smoke.gd"
+    }
+   ],
+   "forbid": [
+    {
+     "pattern": "^[^#]*\\b(map|catalogue|layout|_catalogue|_map|_layout|catalogue_data)\\.(rooms|cells|server_ids)\\b(?!\\()",
+     "paths": [
+      "src/**/*.gd",
+      "tools/**/*.gd",
+      "bake/**/*.gd",
+      "tests/**/*.gd"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "PERF.168",
+     "sample": [
+      "\tvar terrain: String = str(catalogue.rooms[id][\"fields\"][\"terrain\"][0])",
+      "\tfor id: String in layout.cells.get(cell, []):"
+     ]
+    },
+    {
+     "pattern": "^[^#]*\"outgoing\"",
+     "paths": [
+      "src/**/*.gd",
+      "tools/found_gd/**/*.gd",
+      "bake/**/*.gd"
+     ],
+     "allow": [
+      "src/shared/map/map_seed.gd",
+      "src/shared/map/room_table.gd",
+      "src/runtime/demo/demo_stage.gd"
+     ],
+     "known": [],
+     "removed_by": "PERF.168",
+     "sample": [
+      "\tvar to: Array = entry.get(\"outgoing\", [])"
+     ]
+    }
+   ],
+   "guards": [
+    "tests/test_map_table.py",
+    "tests/room_table_smoke.gd",
+    "tests/secret_owner_smoke.gd"
+   ],
+   "drawn_check": "tests/room_table_smoke.gd (every room of the shipped map: the packed table and the seed's text give the same record, and the packed one is the one read)",
+   "ticket": "PERF.168",
+   "state": "settled"
+  },
+  {
    "id": "map.bake_folder",
    "sees": "everything drawn from a map's own baked records (cave shells, ways, front stairs, mouth seats, room floors, frame lands, people, edges and side pieces, rooms, play zones, features, room notes, layout, compiled overlay): read from the bake of the map that is loaded, never the shipped bake under a made-up or other map",
    "stage": "shared map",
