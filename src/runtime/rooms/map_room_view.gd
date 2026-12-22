@@ -53,6 +53,7 @@ var aloft: bool = false
 var tree_model: String = ""
 var frontage: int = 0
 var sky: String = BakedRooms.OPEN
+var ceiled: bool = false
 var ceiling: MeshInstance3D
 var anchors: Dictionary = {}
 var lamp_source: Variant = null
@@ -134,6 +135,7 @@ func begin_build(catalogue: MapCatalogue, overlay: MapOverlay, room_id: String, 
 	if surfaced:
 		Placement.keep_land(self, catalogue.layout)
 	sky = BakedRooms.look_sky(catalogue, id)
+	ceiled = BuildingIndex.sky_over(catalogue, id) != BakedRooms.OPEN
 	lidded = index != null and not index.key_of(id).is_empty()
 	biome_density = BakedRooms.number(catalogue, id, "biome_density")
 	region = overlay.region_of(catalogue, id)
@@ -852,7 +854,7 @@ var kept_clear: Array[Rect2] = []
 const CEILING_HEIGHT: float = 3.3
 
 func set_ceiling(on: bool) -> void:
-	if sky == BakedRooms.OPEN or CaveRoomField.takes_ceiling(self):
+	if not ceiled or CaveRoomField.takes_ceiling(self):
 		return
 	if on and model_walled.is_valid() and bool(model_walled.call(id)): on = false
 	if on and overhead:
