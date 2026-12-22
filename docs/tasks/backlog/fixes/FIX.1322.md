@@ -6,15 +6,15 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "Big Stabilization"
-verification: {"scenario": "way_records_smoke is green after open_air_climb_smoke in one process"}
-topic_plan: "self"
-fast_check: "tests/test_shared_statics.py"
-deep_check: "The fast tier in one shared runner"
 implementers: ["509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "Big Stabilization"]
 stage: "handed-over"
 branch: "fix/1322-rules-mode-1222"
 worktree: "mume3d-f1310"
 assignment: {"session": "509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "name": "Big Stabilization", "machine": "archalpha", "worktree": "mume3d-f1310", "branch": "fix/1322-rules-mode-1222", "started": "2026-12-22T02:37:15Z"}
+verification: {"scenario": "The smoke answers the same in any test order"}
+topic_plan: "self"
+fast_check: "The made-up case of the acceptance as a rule test"
+deep_check: "The ticket's rooms after the bake or in play"
 ---
 
 # FIX.1322 — way_records_smoke fails inside the verifier's fast tier and passes alone on the same head: the rules' mode of WayRules.rules_on() may be left on by another test
