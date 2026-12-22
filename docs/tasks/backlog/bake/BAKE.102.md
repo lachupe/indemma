@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "perf"
 renamed_from: ["PERF.177"]
-owner: "unassigned"
+owner: "Bake"
 verification: {"measurement": "seconds of steps 5 and 7 and of the whole bake before and after; the land differs from the last world with the pass only at the points the pass had moved"}
 topic_plan: "self"
 fast_check: "tests/test_bake_recipe.py"
 deep_check: "the small step against the kept bake's pieces, rehearsal bake, next normal bake"
+implementers: ["2745cdd2-aab8-5221-8987-7075e448bfa1", "Bake"]
+stage: "in-progress"
+branch: "perf/bake-102-land-once-1222"
+worktree: "mume3d-bakeholes"
+assignment: {"session": "2745cdd2-aab8-5221-8987-7075e448bfa1", "name": "Bake", "machine": "archalpha", "worktree": "mume3d-bakeholes", "branch": "perf/bake-102-land-once-1222", "started": "2026-12-22T05:25:51Z"}
 ---
 
 # BAKE.102 — Step 7 lays the whole land a second time: the pass goes, a small step keeps what it really gives
