@@ -63,9 +63,19 @@ class TheKitTable(unittest.TestCase):
         for kit, roofed in wall_kits.table()["roofed"].items():
             self.assertTrue(wall_kits.has(kit) and wall_kits.has(roofed), kit)
         for kit, row in wall_kits.kits().items():
-            for field in ("beside_roof", "outside"):
+            for field in ("beside_roof", "outside", "inside"):
                 if field in row:
                     self.assertTrue(wall_kits.has(row[field]), "%s.%s" % (kit, field))
+
+    def test_a_kit_and_its_inside_partner_are_of_one_base(self):
+        for kit in wall_kits.kits():
+            partner = wall_kits.inside_kit(kit)
+            if partner:
+                self.assertEqual(wall_kits.base(kit), wall_kits.base(partner), "%s.inside" % kit)
+
+    def test_a_kit_and_its_inside_partner_list_the_same_pieces(self):
+        for kit in wall_kits.kits():
+            self.assertEqual(wall_kits.pair_mismatch(kit), "", kit)
 
     def test_a_side_between_two_kits_takes_one_of_them_whichever_face_asks(self):
         names = list(wall_kits.kits())

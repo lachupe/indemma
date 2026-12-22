@@ -1724,7 +1724,7 @@
   },
   {
    "id": "side.wall_owner",
-   "sees": "which room's wall a side between two rooms is: one owner a side, whose wear (family, kit, look, tint, palette) both faces read, each under its own roof; a hand's kit first, then the cave's rock, the building against a room that is none, the room that states a wear against one that states none, else the first building; the room that is no building sees the owner's outside (its kit's outside, else its look)",
+   "sees": "which room's wall a side between two rooms is: one owner a side, whose wear (family, kit, look, tint, palette) both faces read, each under its own roof; a hand's kit first even on a street, then the cave's rock, the building against a room that is none, the room that states a wear against one that states none, else the first building; the room that is no building sees the owner's outside (its kit's outside, else its look); a face without a roof is always an outer face and keeps no partner, and a rock face keeps its rock; a kit whose row names an inside partner shows the kit on the outer face and the partner on the room's own face against the open air, a court or street or another building, and between two roofed rooms each face shows its own partner whatever the house, a split way showing the outer kit on its far side; a face that keeps its own wear on a wall another owns (a cave, a roofed room of another house or another pair, a hand's kit, a room whose own look or marble, dressed stone, hewn rock or brick its own words name) is `inner`, and a face that is not walled keeps no own wall unless its hand gives one; a room's own kit comes only from the hand, its own words give only a look or the outer kit; the side step stands the outer face, lines the partner from the wall's own module in each bay with the owner's face and index (the same piece, blind or bare on either closing both) (`side_kits.modules()`, `kit_lining`), a pair lists the same pieces, windows, halves, shares and variants or the bake stops naming the kit, and a kit and its inside partner are one wall only as that pair's own pieces (`side_one_wall`)",
    "stage": "3 bake Python",
    "owner": "bake/edges/kit_face.py:one_wall",
    "record": "data/world/edges.json.gz (owned_by, kit_a, kit_b)",
@@ -1736,7 +1736,8 @@
    "forbid": [],
    "guards": [
     "tests/test_edges_kits.py",
-    "tests/test_one_wall_a_side.py"
+    "tests/test_one_wall_a_side.py",
+    "tests/test_wall_inside_partner.py"
    ],
    "drawn_check": "bake/side_pieces/side_pieces.py verify(): T11, the side stage stops on any side whose kit pieces are not one wear's (bake/side_pieces/side_one_wall.py failing())",
    "ticket": "MAPEDIT.1393",
@@ -11711,7 +11712,7 @@
   },
   {
    "id": "wall.kit_table",
-   "sees": "which pieces, variants, door leaves and colour each wall kit has, the stone pictures a kit is drawn in instead of its own (RockMass.STONE_MAPS), which kit stands under a roof, how often a wall is varied, the pieces a side that looks at the open lays bay by bay (`front`), how far the window in a windowed panel reaches to either side of the panel's middle (`windows`), which covers of wall art need a wall with no window (`solid_for_art`), the gate leaves no kit owns (iron, timber), which wall look hangs one, the pack each family of walls (natural, worked) is laid of, the wider gate a kit has for a way cut in rock (`gate_hewn`, taken in place of its gate and of its open arch where the wall's owner is a room cut in rock, and by every open way only where `wide_open_ways` is true), the leaf made for one of its gates (`gate_leaves`, before any other leaf of the kit), the opening a look's built gate has and which looks' gate is a model, the file each way piece (gate, open gate, rock gate) has in a pack, and the gate model a palisade ring has (a town's, the Dunlendings' and orcs', the bronze gate a place names) with its size",
+   "sees": "which pieces, variants, door leaves and colour each wall kit has, the stone pictures a kit is drawn in instead of its own (RockMass.STONE_MAPS), which kit stands under a roof, how often a wall is varied, the pieces a side that looks at the open lays bay by bay (`front`), how far the window in a windowed panel reaches to either side of the panel's middle (`windows`), which covers of wall art need a wall with no window (`solid_for_art`), the gate leaves no kit owns (iron, timber), which wall look hangs one, the pack each family of walls (natural, worked) is laid of, the wider gate a kit has for a way cut in rock (`gate_hewn`, taken in place of its gate and of its open arch where the wall's owner is a room cut in rock, and by every open way only where `wide_open_ways` is true), the leaf made for one of its gates (`gate_leaves`, before any other leaf of the kit), the opening a look's built gate has and which looks' gate is a model, the file each way piece (gate, open gate, rock gate) has in a pack, and the gate model a palisade ring has (a town's, the Dunlendings' and orcs', the bronze gate a place names) with its size, and the inside partner a kit names (`inside`), of the kit's own base, whose row wakes the wall when it changes and lists the same pieces, windows, halves, shares and variants as its outer kit, shown on the room face of a wall while the kit shows outside",
    "stage": "shared data",
    "owner": "data/props/wall_kits.json",
    "record": "",
@@ -11805,7 +11806,8 @@
     "tests/test_art_walls.py",
     "tests/test_wall_kits.py",
     "tests/wall_kits_smoke.gd",
-    "tests/wall_kits_parity_smoke.gd"
+    "tests/wall_kits_parity_smoke.gd",
+    "tests/test_wall_inside_partner.py"
    ],
    "drawn_check": "tests/wall_kits_smoke.gd",
    "ticket": "",
