@@ -9,6 +9,7 @@ owner: "unassigned"
 verification: {}
 landed: "9983a0f6f3 2026-12-16"
 stage: "shots"
+requests: ["0a3dde6a9191faf8795b86227f746bd3", "bfdc2930e7edfabb8474c03c6917fbfb", "MAPEDIT.1385", "MAPEDIT.1391", "MAPEDIT.1409", "MAPEDIT.1410", "MAPEDIT.1429", "MAPEDIT.1401", "MAPEDIT.1392", "MAPEDIT.1456"]
 ---
 
 # FIX.1192 — A way up or down is never a plain slab, block or plank: a hole with its opening, a ladder, a stair or a hatch lying on the room's ground, one arrow per way
@@ -111,3 +112,7 @@ Recorded verified ancestor `9983a0f6f3` (`8ef1ceedc7..9983a0f6f3`, on `origin/ma
 ## Independent review
 
 Reviewer: an independent reviewer (not named), 2026-12-16. Handed over at f49e822969; the message names no separate SHA for the review. That is older than what landed: the landed commit 9983a0f6f3 was made on top of it. Verdict: LAND. Original: status board, message 9b576f8a4c46, from mume-bf.
+
+## Request link 2026-12-22
+
+two requests the intake held for this ticket, and the eight reports its request quotes; its acceptance asks that these rooms show the named way (requests 0a3dde6a9191faf8795b86227f746bd3, bfdc2930e7edfabb8474c03c6917fbfb, MAPEDIT.1385, MAPEDIT.1391, MAPEDIT.1409, MAPEDIT.1410, MAPEDIT.1429, MAPEDIT.1401, MAPEDIT.1392, MAPEDIT.1456)
