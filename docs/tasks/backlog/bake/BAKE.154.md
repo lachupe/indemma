@@ -74,13 +74,17 @@ Rides in a normal bake (ADR 0524); its step 5 log says how many windows were rea
 - 2026-12-22, Bake session, after the first review (`<storage>/bake-review-1221/checks/review/REVIEW-154.md`): the general repair, not the three files by hand. `reads.start_process()` does not take in what was read at imports,
   because the record of the making holds it already for every module that ran in it.
 - The first bake with it solves all height windows and runs both trial passes once more, because their records name more files than the kept ones.
+- Measured on the rehearsal's map, 2026-12-22 (`<storage>/bake-review-1221/checks/opens/names-compare.txt`): a height window names 298 entries before and 187 after. 112 left it (murals, props, light readings), one came (`found_facts.json`). The files of A and B stand in every window with their sums.
+- Measured by one byte more in one file (`<storage>/bake-review-1221/checks/opens/oneedit/`): `data/props/murals.json` made all windows of all three passes again before; now both windows, the stamp, the surface and the shifts are read back and only `manifest.json` differs.
+  `terrain_kinds.json`, `readings_sides.json` and `landmarks_hand.json` still make all windows again, as they must.
+- What it spares by main's history: of the 683 commits since 8 December that touch `data/`, 96 changed a file that a window named before, 27 one that it names now (11 of them the gems). The rest goes with BAKE.156 and BAKE.153.
 - Older tickets on the same symptom: FIX.982 (a fork made the cache keep nothing), FIX.995 (hand readings read whole), BAKE.109 (a bake with unchanged inputs).
 
 ## Handoff / resume
 
-Updated: 2026-12-22 08:55 (Europe/Berlin)
+Updated: 2026-12-22 09:20 (Europe/Berlin)
 Commit: 48d1431557 on perf/bake-154-handed-sums-1222 (on the state of the 13:00 bake)
 Implemented: the one line in `bake/shared/story_cache.py`; one way to record a making, rule 4.9, the tests
-Validation: the tests of the touched modules green (22 modules, one at a time)
-Next action: names of every kept result before and after on the rehearsal map, a second look by a fresh reviewer; the 22:00 bake
+Validation: the tests of the touched modules green (21 modules, one at a time); the rehearsal bake passed; the names and the one-byte runs above
+Next action: a second look by a fresh reviewer; the 22:00 bake
 Blockers / unverified: how many bakes it spares by itself is not measured yet
