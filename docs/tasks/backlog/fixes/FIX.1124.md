@@ -44,3 +44,7 @@ Blockers / unverified: none
 ## Refresh 2026-12-22
 
 Likely gone: 91001b94b6 (2026-12-14, two days after this was filed) makes `files_under()` in src/runtime/hud/config_tree.gd return when the folder is missing. Not proven. Next: one start on fresh user data, count the four lines, then close or go on.
+
+## Note 2026-12-22
+
+Fixed on main by 91001b94b6 (2026-12-14). Evidence: files_under() in src/runtime/hud/config_tree.gd:51 is the only reader of a user folder and returns before listing when dir_exists_absolute() is false; the other listing reads SYSTEM, a shipped folder. 66 game test logs of 2026-12-22 hold no 'Couldn't open directory' line. Not done: a start of the installed release on an empty user folder. Proposed: close as fixed; the next release check on a fresh install (launcher check) covers the rest.
