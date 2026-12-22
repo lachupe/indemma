@@ -12,6 +12,8 @@ sys.path[:0] = [os.path.dirname(os.path.dirname(os.path.abspath(__file__))), os.
 import house_drawers  # noqa: E402
 
 from bake.room_rules.side_records import house_type  # noqa: E402
+from bake.shared import map_seed  # noqa: E402
+from bake.shared import paths as store_paths  # noqa: E402
 
 COMPASS = ("west", "north", "east", "south")
 DOOR, IN_VIEW, ROOFED, ALONE = "door on open ground", "seen, no door on open ground", "room of a roofed place", "alone in its place"
@@ -58,12 +60,13 @@ def gets(said, terrains, seen, people, town):
 
 def typed(world):
     views = Views(world)
+    keys = {str(room.id): room.key for room in map_seed.read_cached(store_paths.map_path()).rooms}
     out = []
     for row in house_drawers.roofs(world):
         if row["drawer"] != "roof_older":
             continue
         rooms = [room for room in row["rooms"] if room in world.rooms]
-        said = house_type.type_of([world.words(room) for room in rooms], row["ruined"])
+        said = house_type.type_of([world.words(room) for room in rooms], row["ruined"], [keys.get(room, "") for room in rooms])
         seen = views.of(rooms)
         terrains = [world.rooms[room]["floor_terrain"] for room in rooms]
         town = (world.spaces.get(row["frame"]) or {}).get("icon") == "town"

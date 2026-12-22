@@ -427,10 +427,10 @@ def ways_in(sides: dict, members: list[str]) -> dict[str, dict[str, dict]]:
     found: dict[str, dict[str, dict]] = {}
     for key, row in sides.items():
         faces = list(row["faces"].values())
-        if row["drawer"] != "way_object" or all(face["room"] in members for face in faces):
+        if row["drawer"] != "way_object" or all(face["room"] in members for face in faces) or plots_beside.concealed(faces):
             continue
         for face in faces:
-            if face["room"] in members and face.get("exit") and not face.get("secret") and face["dir"] in SIDES:
+            if face["room"] in members and face.get("exit") and face["dir"] in SIDES:
                 found.setdefault(face["room"], {})[face["dir"]] = {"source": key, **face["window"]}
     return found
 

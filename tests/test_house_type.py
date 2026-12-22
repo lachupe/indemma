@@ -33,6 +33,19 @@ class Words(unittest.TestCase):
         self.assertEqual(said("Tent Stable").type, "open")
         self.assertEqual(said("Simple Smithy", description="A furnace looms in the back of the tent. It smokes.").type, "open")
         self.assertEqual(said("Simple Smithy", description="A furnace smokes. The smith sleeps in a tent outside.").type, "smithy")
+        self.assertEqual(said("Guard Post", description="Holes are cut into the leather wall. The air inside the tent smells of beer.").type, "open")
+
+    def test_a_store_of_arms_or_goods_is_no_shop(self):
+        for name, kind in (("Makeshift Armoury", "store"), ("A Large Warehouse", "store"), ("Weapon Shop", "shop"), ("A Small Corral", "shed")):
+            self.assertEqual(said(name).type, kind, name)
+
+    def test_a_type_a_person_decided_stands_before_the_words_and_says_why(self):
+        for key, row in house_type.table()["decided"].items():
+            answer = house_type.type_of([("A Bedroom", "")], keys=["", key])
+            self.assertEqual((answer.type, answer.by), (row["type"], "decided"))
+            self.assertIn(row["type"], house_type.buildings())
+            self.assertTrue(row["why"])
+        self.assertEqual(house_type.type_of([("A Bedroom", "")], keys=["mume:nobody"]).type, house_type.ROOM)
 
     def test_a_building_that_houses_something_is_not_called_a_house(self):
         self.assertEqual(said("Hythe", description="This structure is designed to house slender boats.").type, house_type.UNDECIDED)

@@ -16,6 +16,7 @@ NEAR = 1.01
 TRIES = 96
 CHOICES = ("roofs", "paints", "accents", "patterns", "ridges")
 RIDGES = ("x", "z")
+CLOSED, FRONT, BOARD = "x", "f", "b"
 
 
 class NoPlot(ValueError):
@@ -53,27 +54,30 @@ class Plot:
     cells: dict
     around: dict = field(default_factory=dict)
     closed: dict = field(default_factory=dict)
+    front: tuple = ()
 
     @property
     def name(self):
         cells = [".".join(["%d.%d" % cell, *(LETTER[side] + ways[side].word for side in SIDES if side in ways),
-                           *(["x" + "".join(LETTER[side] for side in SIDES if side in self.closed[cell])] if self.closed.get(cell) else [])]) for cell, ways in self.cells.items()]
+                           *([CLOSED + "".join(LETTER[side] for side in SIDES if side in self.closed[cell])] if self.closed.get(cell) else []),
+                           *([(BOARD if self.front[2] else FRONT) + LETTER[self.front[1]]] if self.front and self.front[0] == cell else [])]) for cell, ways in self.cells.items()]
         return "-".join([self.kind, self.wall, self.state, self.people, ".".join(map(str, self.look)), "s%d" % self.storeys, "%dx%d" % tuple(round(v * 100) for v in self.size),
                          *cells, *("%s_%s" % (LETTER[side], beside_word(self.around[side], self.storeys)) for side in SIDES if beside_word(self.around[side], self.storeys))])
 
     @classmethod
     def read(cls, name):
         kind, wall, state, people, look, storeys, size, *rest = name.split("-")
-        cells, around, closed = {}, {side: read_beside("") for side in SIDES}, {}
+        cells, around, closed, front = {}, {side: read_beside("") for side in SIDES}, {}, ()
         for word in rest:
             if word[0] in SIDE:
                 around[SIDE[word[0]]] = read_beside(word[2:])
                 continue
             x, y, *ways = word.split(".")
             cell = (int(x), int(y))
-            closed[cell] = {SIDE[letter] for way in ways if way[0] == "x" for letter in way[1:]}
-            cells[cell] = {SIDE[way[0]]: Way.read(way[1:]) for way in ways if way[0] != "x"}
-        return cls(kind, wall, state, people, tuple(map(int, look.split("."))), int(storeys[1:]), tuple(int(v) / 100 for v in size.split("x")), cells, around, closed)
+            closed[cell] = {SIDE[letter] for way in ways if way[0] == CLOSED for letter in way[1:]}
+            cells[cell] = {SIDE[way[0]]: Way.read(way[1:]) for way in ways if way[0] in SIDE}
+            front = next(((cell, SIDE[way[1]], way[0] == BOARD) for way in ways if way[0] in (FRONT, BOARD)), front)
+        return cls(kind, wall, state, people, tuple(map(int, look.split("."))), int(storeys[1:]), tuple(int(v) / 100 for v in size.split("x")), cells, around, closed, front)
 
 
 def beside_word(found, storeys):
@@ -104,9 +108,18 @@ def read_beside(word):
     return found
 
 
+def roofs_of(people, kind):
+    held, dress = plot_house.table()["types"][kind], plot_house.table()["dresses"][people]
+    found = [roof for roof in dress.get("trade_roofs", {}).get(kind, dress["roofs"])
+             if roof[0] in held.get("coverings", (roof[0],)) and (not held.get("gable_front") or roof[2] == "gable")]
+    if not found:
+        raise NoPlot("the %s people have no roof a %s may wear: data/house_kit/plot_houses.json dresses.%s" % (people, kind, people))
+    return found
+
+
 def looks_of(house):
     dress, walls = plot_house.table()["dresses"][house["people"]], plot_house.table()["walls"][house["wall"]]
-    return {"roofs": dress["roofs"], "paints": walls["paints"], "accents": dress["accents"], "patterns": dress["patterns"], "ridges": RIDGES}
+    return {"roofs": roofs_of(house["people"], house["kind"]), "paints": walls["paints"], "accents": dress["accents"], "patterns": dress["patterns"], "ridges": RIDGES}
 
 
 def drawn(key, choice, turn, count):
@@ -148,10 +161,10 @@ def ways_of(sides, members):
     found = {}
     for row in sides:
         faces = list(row["faces"].values())
-        if all(face["room"] in members for face in faces):
+        if all(face["room"] in members for face in faces) or plots_beside.concealed(faces):
             continue
         for face in faces:
-            if face["room"] in members and face.get("exit") and not face.get("secret") and face["dir"] in SIDES:
+            if face["room"] in members and face.get("exit") and face["dir"] in SIDES:
                 window = face["window"]
                 found.setdefault(face["room"], {})[face["dir"]] = Way(window["width"], window["height"], window["at"][0 if face["dir"] in ("north", "south") else 1])
     return found
@@ -176,15 +189,19 @@ def table(houses, frames, sides):
             by_room.setdefault(face["room"], {})[row["key"]] = row
     out = []
     for frame, own in sorted(by_frame.items()):
-        rows = frames[frame]["rooms"]
+        stacked = {room for house in own for room in house.get("over_or_under", ())}
+        rows = {room: row for room, row in frames[frame]["rooms"].items() if room not in stacked}
         around, look = plots_beside.standing(rows, [house["rooms"] for house in own]), looks(rows, own)
         for house in own:
             members = house["rooms"]
             ways = ways_of([row for key, row in sorted({key: row for room in members for key, row in by_room.get(room, {}).items()}.items())], members)
             cells = cells_in(rows, members)
+            dark = house.get("windowless") or ()
+            front = next((one for one in house.get("fronts") or () if one["side"] in ways.get(one["room"], {})), {})
             plot = Plot(house["kind"], house["wall"], house["state"], house["people"], look[house["key"]], house["storeys"], tuple(rows[members[0]][2:4]),
                         {cells[room]: ways.get(room, {}) for room in members}, around[members[0]],
-                        {cells[room]: plots_beside.closed_sides(rows, room, members) for room in members})
+                        {cells[room]: set(SIDES) if room in dark else plots_beside.closed_sides(rows, room, members) for room in members},
+                        (cells[front["room"]], front["side"], front["board"]) if front else ())
             out.append({"rooms": members, "design": plot.name})
     return out
 

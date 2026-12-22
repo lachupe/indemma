@@ -12,6 +12,10 @@ JETTY = 0.3
 SEAM = 2e-3
 
 
+def concealed(faces: list[dict]) -> bool:
+    return any(face.get("secret") and face.get("covered", True) for face in faces)
+
+
 def _along(rect: list, other: list, side: str) -> tuple[float, float]:
     along = 1 if side in ("east", "west") else 0
     return max(r[along] for r in (rect, other)), min(r[along] + r[along + 2] for r in (rect, other))

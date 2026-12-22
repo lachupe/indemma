@@ -13,7 +13,7 @@ if not __package__:
 
 from bake.edges import plots
 from bake.room_rules.side_records import plot_house
-from tools.house_lab import bree, bree_crowns, plan
+from tools.house_lab import bree, bree_crowns, plan, trade_front
 from tools.house_lab import parts as P
 
 OUT = ROOT / plots.FOLDER
@@ -40,15 +40,17 @@ def fixture_of(plot: plots.Plot) -> tuple[plan.Fixture, tuple[float, float]]:
     table = plot_house.table()
     dress, wall, kind = table["dresses"][plot.people], table["walls"][plot.wall], table["types"][plot.kind]
     roof, paint, accent, pattern, ridge = plot.look
-    covering, pitch, ends = dress["roofs"][roof]
+    covering, pitch, ends = plots.roofs_of(plot.people, plot.kind)[roof]
     cells = list(plot.cells)
     wide, deep = (max(cell[axis] for cell in cells) + 1 for axis in (0, 1))
     axis = plots.RIDGES[ridge] if wide == deep else "x" if wide > deep else "z"
+    if plot.front:
+        axis = "z" if plot.front[1] in ("north", "south") else "x"
     face = plan.Face(pattern="" if wall["infill"] in ("stone", "red_brick") else dress["patterns"][pattern], infill=wall["infill"], paint=wall["paints"][paint],
                      windows=kind["windows"] or "plain", accent=dress["accents"][accent])
     fixture, anchor = bree_crowns._multi_room_fixture(plot.name, cells, plot.storeys, axis, covering, pitch, face, ends, kind["chimney"])
     fixture = replace(fixture, openings=tuple(o for side in wall_sides(cells) for o in panes(plot, fixture, *side, kind["panes"])))
-    return replace(fixture, old=plot.state != "kept"), anchor
+    return replace(fixture, old=plot.state != "kept", dormers=kind.get("dormers", 0) if ends == "gable" else 0), anchor
 
 
 def built(name: str) -> dict:
@@ -67,6 +69,8 @@ def built(name: str) -> dict:
     crown = bree_crowns._extract_crown(fixture, anchor, members, offsets, ways, rows, plot.around)
     bree_crowns.dressed(crown, offsets)
     crown["finish"]["lining"] = plot_house.table()["walls"][plot.wall]["lining"]
+    if plot.front:
+        trade_front.dress(crown, "%d.%d" % plot.front[0], plot.front[1], plot_house.table()["types"][plot.kind], plot.front[2], P.PAINTS[plot_house.table()["dresses"][plot.people]["accents"][plot.look[2]]])
     return {"schema": "plot-house-1", **crown}
 
 
@@ -103,7 +107,7 @@ def needed() -> Needed:
         plot = {} if found else plot_house.part(world, rooms)
         if plot:
             parts[room] = {"plot": plot}
-    frames, sides = laid_town.laid_out(tuple(plot_house.table()["frames"]))
+    frames, sides = laid_town.laid_out(tuple(sorted({world.layout.frame_of(room) for room in parts})))
     return Needed({plot["design"] for plot in plots.table(houses.plots(parts), frames, list(sides.values()))}, fitted)
 
 
