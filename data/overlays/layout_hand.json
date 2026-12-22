@@ -149,7 +149,7 @@
 		"mm:117716": {
 			"elevation": 5.7,
 			"instance_grade": 1.4,
-			"local": {"at": [243.125, -105.0, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: it reaches 4 m further east, up to the lane. Undo: drop this line (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [243.0, -104.0, 0.0]},
+			"local": {"at": [243.125, -105.0, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: it reaches 4 m further east, up to the lane. Undo: set `at` back to [243, -105], where FIX.52 put this room, and drop the size; without the line FIX.52 is undone too (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [243.0, -104.0, 0.0]},
 			"size": {"cells": [1.25, 1.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19; the size its position's evidence gives (tools/place_by_hand.py, bree-street-fronts)", "in": "local", "origin": "hand"}
 		},
 		"mm:117717": {
@@ -177,7 +177,7 @@
 		"mm:119385": {
 			"elevation": 4.6,
 			"instance_grade": 0.9,
-			"local": {"at": [243.125, -103.0, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: it reaches 4 m further east, up to the lane. Undo: drop this line (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [243.0, -102.0, 0.0]},
+			"local": {"at": [243.125, -103.0, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: it reaches 4 m further east, up to the lane. Undo: set `at` back to [243, -103], where FIX.52 put this room, and drop the size; without the line FIX.52 is undone too (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [243.0, -102.0, 0.0]},
 			"size": {"cells": [1.25, 1.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19; the size its position's evidence gives (tools/place_by_hand.py, bree-street-fronts)", "in": "local", "origin": "hand"}
 		},
 		"mm:119386": {
@@ -213,7 +213,7 @@
 		},
 		"mm:119479": {
 			"elevation": 0.0,
-			"local": {"at": [239.125, -117.875, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: it reaches 4 m further north, up to the lane, it reaches 4 m further east, up to the lane. Undo: drop this line (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [239.0, -118.0, 0.0]},
+			"local": {"at": [239.125, -117.875, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: it reaches 4 m further north, up to the lane, it reaches 4 m further east, up to the lane. Undo: drop this line and its size (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [239.0, -118.0, 0.0]},
 			"size": {"cells": [1.25, 1.25], "evidence": "MAPEDIT.1490, the user, 2026-12-19; the size its position's evidence gives (tools/place_by_hand.py, bree-street-fronts)", "in": "local", "origin": "hand"}
 		},
 		"mm:119720": {
@@ -243,13 +243,13 @@
 		"mm:119754": {
 			"elevation": 3.1,
 			"instance_grade": 0.2,
-			"local": {"at": [243.0, -100.125, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: it reaches 4 m further south, up to the lane. Undo: drop this line (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [243.0, -99.0, 0.0]},
+			"local": {"at": [243.0, -100.125, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: it reaches 4 m further south, up to the lane. Undo: set `at` back to [243, -100], where FIX.52 put this room, and drop the size; without the line FIX.52 is undone too (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [243.0, -99.0, 0.0]},
 			"size": {"cells": [1.0, 1.25], "evidence": "MAPEDIT.1490, the user, 2026-12-19; the size its position's evidence gives (tools/place_by_hand.py, bree-street-fronts)", "in": "local", "origin": "hand"}
 		},
 		"mm:119755": {
 			"elevation": 3.1,
 			"instance_grade": 0.2,
-			"local": {"at": [245.0, -100.125, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: it reaches 4 m further south, up to the lane. Undo: drop this line (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [245.0, -99.0, 0.0]},
+			"local": {"at": [245.0, -100.125, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: it reaches 4 m further south, up to the lane. Undo: set `at` back to [245, -100], where FIX.52 put this room, and drop the size; without the line FIX.52 is undone too (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [245.0, -99.0, 0.0]},
 			"size": {"cells": [1.0, 1.25], "evidence": "MAPEDIT.1490, the user, 2026-12-19; the size its position's evidence gives (tools/place_by_hand.py, bree-street-fronts)", "in": "local", "origin": "hand"}
 		},
 		"mm:12": {
@@ -947,7 +947,7 @@
 		},
 		"mume:10599315": {
 			"elevation": 0.4,
-			"local": {"at": [244.0, -113.125, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: its west edge moves in 4 m, its east edge moves in 4 m, it reaches 4 m further south, up to the lane. Undo: drop this line (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [244.0, -113.0, 0.0]},
+			"local": {"at": [244.0, -113.125, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: its west edge moves in 4 m, its east edge moves in 4 m, it reaches 4 m further south, up to the lane. Undo: drop this line and its size (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [244.0, -113.0, 0.0]},
 			"scale": 1,
 			"size": {"cells": [0.5, 1.25], "evidence": "MAPEDIT.1490, the user, 2026-12-19; the size its position's evidence gives (tools/place_by_hand.py, bree-street-fronts)", "in": "local", "origin": "hand"}
 		},
@@ -1120,7 +1120,7 @@
 		},
 		"mume:10953752": {
 			"elevation": 0.0,
-			"local": {"at": [240.125, -117.875, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: its west edge moves in 4 m, it reaches 4 m further north, up to the lane. Undo: drop this line (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [240.0, -118.0, 0.0]},
+			"local": {"at": [240.125, -117.875, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: its west edge moves in 4 m, it reaches 4 m further north, up to the lane. Undo: drop this line and its size (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [240.0, -118.0, 0.0]},
 			"scale": 1,
 			"size": {"cells": [0.75, 1.25], "evidence": "MAPEDIT.1490, the user, 2026-12-19; the size its position's evidence gives (tools/place_by_hand.py, bree-street-fronts)", "in": "local", "origin": "hand"}
 		},
@@ -1229,7 +1229,7 @@
 		},
 		"mume:1108641": {
 			"elevation": 0.1,
-			"local": {"at": [244.125, -114.125, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: its west edge moves in 4 m, its north edge moves in 4 m. Undo: drop this line (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [244.0, -114.0, 0.0]},
+			"local": {"at": [244.125, -114.125, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: its west edge moves in 4 m, its north edge moves in 4 m. Undo: drop this line and its size (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [244.0, -114.0, 0.0]},
 			"scale": 1,
 			"size": {"cells": [0.75, 0.75], "evidence": "MAPEDIT.1490, the user, 2026-12-19; the size its position's evidence gives (tools/place_by_hand.py, bree-street-fronts)", "in": "local", "origin": "hand"}
 		},
@@ -1261,7 +1261,7 @@
 		"mume:11144691": {
 			"elevation": 6.0,
 			"instance_grade": 1.6,
-			"local": {"at": [243.875, -106.0, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: its east edge moves in 4 m. Undo: drop this line (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [244.0, -106.0, 0.0]},
+			"local": {"at": [243.875, -106.0, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: its east edge moves in 4 m. Undo: drop this line and its size (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [244.0, -106.0, 0.0]},
 			"scale": 1,
 			"size": {"cells": [0.75, 1.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19; the size its position's evidence gives (tools/place_by_hand.py, bree-street-fronts)", "in": "local", "origin": "hand"}
 		},
@@ -1788,7 +1788,7 @@
 		},
 		"mume:11996876": {
 			"elevation": 0.6,
-			"local": {"at": [240.875, -114.8125, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: it reaches 4 m further west, up to the lane, it reaches 6 m further north, up to the lane. Undo: drop this line (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [241.0, -115.0, 0.0]},
+			"local": {"at": [240.875, -114.8125, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: it reaches 4 m further west, up to the lane, it reaches 6 m further north, up to the lane. Undo: drop this line and its size (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [241.0, -115.0, 0.0]},
 			"size": {"cells": [1.25, 1.375], "evidence": "MAPEDIT.1490, the user, 2026-12-19; the size its position's evidence gives (tools/place_by_hand.py, bree-street-fronts)", "in": "local", "origin": "hand"}
 		},
 		"mume:12007643": {
@@ -2175,7 +2175,7 @@
 		"mume:12546817": {
 			"elevation": 5.4,
 			"instance_grade": 1.4,
-			"local": {"at": [243.875, -107.0, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: its east edge moves in 4 m. Undo: drop this line (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [244.0, -107.0, 0.0]},
+			"local": {"at": [243.875, -107.0, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: its east edge moves in 4 m. Undo: drop this line and its size (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [244.0, -107.0, 0.0]},
 			"scale": 1,
 			"size": {"cells": [0.75, 1.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19; the size its position's evidence gives (tools/place_by_hand.py, bree-street-fronts)", "in": "local", "origin": "hand"}
 		},
@@ -2195,7 +2195,7 @@
 		},
 		"mume:12574319": {
 			"elevation": 0.7,
-			"local": {"at": [239.0, -110.125, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: it reaches 4 m further south, up to the lane. Undo: drop this line (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [239.0, -110.0, 0.0]},
+			"local": {"at": [239.0, -110.125, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: it reaches 4 m further south, up to the lane. Undo: drop this line and its size (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [239.0, -110.0, 0.0]},
 			"size": {"cells": [1.0, 1.25], "evidence": "MAPEDIT.1490, the user, 2026-12-19; the size its position's evidence gives (tools/place_by_hand.py, bree-street-fronts)", "in": "local", "origin": "hand"}
 		},
 		"mume:1258012": {
@@ -2352,7 +2352,7 @@
 		},
 		"mume:12836483": {
 			"elevation": 0.1,
-			"local": {"at": [245.0, -114.875, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: it reaches 4 m further north, up to the lane. Undo: drop this line (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [245.0, -115.0, 0.0]},
+			"local": {"at": [245.0, -114.875, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: it reaches 4 m further north, up to the lane. Undo: drop this line and its size (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [245.0, -115.0, 0.0]},
 			"size": {"cells": [1.0, 1.25], "evidence": "MAPEDIT.1490, the user, 2026-12-19; the size its position's evidence gives (tools/place_by_hand.py, bree-street-fronts)", "in": "local", "origin": "hand"}
 		},
 		"mume:12838040": {
@@ -2867,7 +2867,7 @@
 		},
 		"mume:13833775": {
 			"elevation": 0.0,
-			"local": {"at": [239.875, -119.0, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: its east edge moves in 4 m. Undo: drop this line (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [240.0, -119.0, 0.0]},
+			"local": {"at": [239.875, -119.0, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: its east edge moves in 4 m. Undo: drop this line and its size (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [240.0, -119.0, 0.0]},
 			"scale": 1,
 			"size": {"cells": [0.75, 1.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19; the size its position's evidence gives (tools/place_by_hand.py, bree-street-fronts)", "in": "local", "origin": "hand"}
 		},
@@ -2973,7 +2973,7 @@
 		},
 		"mume:14062611": {
 			"elevation": 0.4,
-			"local": {"at": [239.0, -111.125, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: its north edge moves in 4 m. Undo: drop this line (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [239.0, -111.0, 0.0]},
+			"local": {"at": [239.0, -111.125, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: its north edge moves in 4 m. Undo: drop this line and its size (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [239.0, -111.0, 0.0]},
 			"scale": 1,
 			"size": {"cells": [1.0, 0.75], "evidence": "MAPEDIT.1490, the user, 2026-12-19; the size its position's evidence gives (tools/place_by_hand.py, bree-street-fronts)", "in": "local", "origin": "hand"}
 		},
@@ -3118,7 +3118,7 @@
 		},
 		"mume:14338230": {
 			"elevation": 1.1,
-			"local": {"at": [241.0, -112.0, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: its west edge moves in 4 m, its east edge moves in 4 m. Undo: drop this line (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [241.0, -112.0, 0.0]},
+			"local": {"at": [241.0, -112.0, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: its west edge moves in 4 m, its east edge moves in 4 m. Undo: drop this line and its size (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [241.0, -112.0, 0.0]},
 			"scale": 1,
 			"size": {"cells": [0.5, 1.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19; the size its position's evidence gives (tools/place_by_hand.py, bree-street-fronts)", "in": "local", "origin": "hand"}
 		},
@@ -3223,7 +3223,7 @@
 		},
 		"mume:14475497": {
 			"elevation": 0.1,
-			"local": {"at": [243.125, -113.8125, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: it reaches 6 m further north, up to the lane, it reaches 4 m further east, up to the lane. Undo: drop this line (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [243.0, -114.0, 0.0]},
+			"local": {"at": [243.125, -113.8125, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: it reaches 6 m further north, up to the lane, it reaches 4 m further east, up to the lane. Undo: drop this line and its size (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [243.0, -114.0, 0.0]},
 			"size": {"cells": [1.25, 1.375], "evidence": "MAPEDIT.1490, the user, 2026-12-19; the size its position's evidence gives (tools/place_by_hand.py, bree-street-fronts)", "in": "local", "origin": "hand"}
 		},
 		"mume:1447882": {
@@ -3396,7 +3396,7 @@
 		},
 		"mume:14742156": {
 			"elevation": 0.5,
-			"local": {"at": [243.125, -113.0, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: its north edge moves in 6 m, it reaches 4 m further east, up to the lane, its south edge moves in 6 m. Undo: drop this line (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [243.0, -113.0, 0.0]},
+			"local": {"at": [243.125, -113.0, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: its north edge moves in 6 m, it reaches 4 m further east, up to the lane, its south edge moves in 6 m. Undo: drop this line and its size (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [243.0, -113.0, 0.0]},
 			"scale": 1,
 			"size": {"cells": [1.25, 0.25], "evidence": "MAPEDIT.1490, the user, 2026-12-19; the size its position's evidence gives (tools/place_by_hand.py, bree-street-fronts)", "in": "local", "origin": "hand"}
 		},
@@ -3516,7 +3516,7 @@
 		},
 		"mume:14932423": {
 			"elevation": 0.0,
-			"local": {"at": [239.0, -116.875, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: its south edge moves in 4 m. Undo: drop this line (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [239.0, -117.0, 0.0]},
+			"local": {"at": [239.0, -116.875, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: its south edge moves in 4 m. Undo: drop this line and its size (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [239.0, -117.0, 0.0]},
 			"scale": 1,
 			"size": {"cells": [1.0, 0.75], "evidence": "MAPEDIT.1490, the user, 2026-12-19; the size its position's evidence gives (tools/place_by_hand.py, bree-street-fronts)", "in": "local", "origin": "hand"}
 		},
@@ -3672,7 +3672,7 @@
 		},
 		"mume:15177935": {
 			"elevation": 2.4,
-			"local": {"at": [241.125, -110.0, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: its west edge moves in 4 m. Undo: drop this line (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [241.0, -110.0, 0.0]},
+			"local": {"at": [241.125, -110.0, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: its west edge moves in 4 m. Undo: drop this line and its size (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [241.0, -110.0, 0.0]},
 			"scale": 1,
 			"size": {"cells": [0.75, 1.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19; the size its position's evidence gives (tools/place_by_hand.py, bree-street-fronts)", "in": "local", "origin": "hand"}
 		},
@@ -3743,7 +3743,7 @@
 		},
 		"mume:15299102": {
 			"elevation": 0.9,
-			"local": {"at": [244.875, -112.0, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: it reaches 4 m further west, up to the lane. Undo: drop this line (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [245.0, -112.0, 0.0]},
+			"local": {"at": [244.875, -112.0, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: it reaches 4 m further west, up to the lane. Undo: drop this line and its size (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [245.0, -112.0, 0.0]},
 			"size": {"cells": [1.25, 1.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19; the size its position's evidence gives (tools/place_by_hand.py, bree-street-fronts)", "in": "local", "origin": "hand"}
 		},
 		"mume:15299366": {
@@ -3797,7 +3797,7 @@
 		},
 		"mume:15405842": {
 			"elevation": 0.0,
-			"local": {"at": [239.875, -114.8125, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: it reaches 6 m further north, up to the lane, its east edge moves in 4 m. Undo: drop this line (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [240.0, -115.0, 0.0]},
+			"local": {"at": [239.875, -114.8125, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: it reaches 6 m further north, up to the lane, its east edge moves in 4 m. Undo: drop this line and its size (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [240.0, -115.0, 0.0]},
 			"size": {"cells": [0.75, 1.375], "evidence": "MAPEDIT.1490, the user, 2026-12-19; the size its position's evidence gives (tools/place_by_hand.py, bree-street-fronts)", "in": "local", "origin": "hand"}
 		},
 		"mume:15406372": {
@@ -3816,7 +3816,7 @@
 		},
 		"mume:15410579": {
 			"elevation": -0.5,
-			"local": {"at": [238.0, -113.125, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: it reaches 4 m further south, up to the lane. Undo: drop this line (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [238.0, -113.0, 0.0]},
+			"local": {"at": [238.0, -113.125, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: it reaches 4 m further south, up to the lane. Undo: drop this line and its size (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [238.0, -113.0, 0.0]},
 			"size": {"cells": [1.0, 1.25], "evidence": "MAPEDIT.1490, the user, 2026-12-19; the size its position's evidence gives (tools/place_by_hand.py, bree-street-fronts)", "in": "local", "origin": "hand"}
 		},
 		"mume:15418117": {
@@ -3912,7 +3912,7 @@
 		"mume:15525201": {
 			"elevation": 3.0,
 			"instance_grade": 0.3,
-			"local": {"at": [245.0, -101.125, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: its north edge moves in 4 m. Undo: drop this line (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [245.0, -100.0, 0.0]},
+			"local": {"at": [245.0, -101.125, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: its north edge moves in 4 m. Undo: set `at` back to [245, -101], where FIX.52 put this room, and drop the size; without the line FIX.52 is undone too (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [245.0, -100.0, 0.0]},
 			"scale": 1,
 			"size": {"cells": [1.0, 0.75], "evidence": "MAPEDIT.1490, the user, 2026-12-19; the size its position's evidence gives (tools/place_by_hand.py, bree-street-fronts)", "in": "local", "origin": "hand"}
 		},
@@ -4011,7 +4011,7 @@
 		"mume:15710865": {
 			"elevation": 3.8,
 			"instance_grade": 0.6,
-			"local": {"at": [240.125, -109.0, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: it reaches 4 m further east, up to the lane. Undo: drop this line (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [240.0, -109.0, 0.0]},
+			"local": {"at": [240.125, -109.0, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: it reaches 4 m further east, up to the lane. Undo: drop this line and its size (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [240.0, -109.0, 0.0]},
 			"size": {"cells": [1.25, 1.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19; the size its position's evidence gives (tools/place_by_hand.py, bree-street-fronts)", "in": "local", "origin": "hand"}
 		},
 		"mume:15719660": {
@@ -4140,7 +4140,7 @@
 		"mume:15911067": {
 			"elevation": 5.4,
 			"instance_grade": 1.4,
-			"local": {"at": [244.125, -105.0, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: its west edge moves in 4 m. Undo: drop this line (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [244.0, -104.0, 0.0]},
+			"local": {"at": [244.125, -105.0, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: its west edge moves in 4 m. Undo: set `at` back to [244, -105], where FIX.52 put this room, and drop the size; without the line FIX.52 is undone too (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [244.0, -104.0, 0.0]},
 			"scale": 1,
 			"size": {"cells": [0.75, 1.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19; the size its position's evidence gives (tools/place_by_hand.py, bree-street-fronts)", "in": "local", "origin": "hand"}
 		},
@@ -4729,7 +4729,7 @@
 		},
 		"mume:1868444": {
 			"elevation": 0.0,
-			"local": {"at": [246.0, -113.875, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: its south edge moves in 4 m. Undo: drop this line (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [246.0, -114.0, 0.0]},
+			"local": {"at": [246.0, -113.875, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: its south edge moves in 4 m. Undo: drop this line and its size (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [246.0, -114.0, 0.0]},
 			"scale": 1,
 			"size": {"cells": [1.0, 0.75], "evidence": "MAPEDIT.1490, the user, 2026-12-19; the size its position's evidence gives (tools/place_by_hand.py, bree-street-fronts)", "in": "local", "origin": "hand"}
 		},
@@ -4776,12 +4776,12 @@
 		},
 		"mume:1963579": {
 			"elevation": 1.2,
-			"local": {"at": [243.125, -112.1875, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: it reaches 4 m further east, up to the lane, it reaches 6 m further south, up to the lane. Undo: drop this line (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [243.0, -112.0, 0.0]},
+			"local": {"at": [243.125, -112.1875, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: it reaches 4 m further east, up to the lane, it reaches 6 m further south, up to the lane. Undo: drop this line and its size (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [243.0, -112.0, 0.0]},
 			"size": {"cells": [1.25, 1.375], "evidence": "MAPEDIT.1490, the user, 2026-12-19; the size its position's evidence gives (tools/place_by_hand.py, bree-street-fronts)", "in": "local", "origin": "hand"}
 		},
 		"mume:1973068": {
 			"elevation": 0.0,
-			"local": {"at": [240.0, -116.875, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: its south edge moves in 4 m. Undo: drop this line (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [240.0, -117.0, 0.0]},
+			"local": {"at": [240.0, -116.875, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: its south edge moves in 4 m. Undo: drop this line and its size (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [240.0, -117.0, 0.0]},
 			"scale": 1,
 			"size": {"cells": [1.0, 0.75], "evidence": "MAPEDIT.1490, the user, 2026-12-19; the size its position's evidence gives (tools/place_by_hand.py, bree-street-fronts)", "in": "local", "origin": "hand"}
 		},
@@ -4918,7 +4918,7 @@
 		"mume:2265412": {
 			"elevation": 8.4,
 			"instance_grade": 2.7,
-			"local": {"at": [241.875, -107.0, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: it reaches 4 m further west, up to the lane. Undo: drop this line (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [242.0, -107.0, 0.0]},
+			"local": {"at": [241.875, -107.0, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: it reaches 4 m further west, up to the lane. Undo: drop this line and its size (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [242.0, -107.0, 0.0]},
 			"size": {"cells": [1.25, 1.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19; the size its position's evidence gives (tools/place_by_hand.py, bree-street-fronts)", "in": "local", "origin": "hand"}
 		},
 		"mume:2268241": {
@@ -4939,7 +4939,7 @@
 		"mume:2277632": {
 			"elevation": 3.8,
 			"instance_grade": 0.6,
-			"local": {"at": [241.125, -109.0, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: its west edge moves in 4 m. Undo: drop this line (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [241.0, -109.0, 0.0]},
+			"local": {"at": [241.125, -109.0, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: its west edge moves in 4 m. Undo: drop this line and its size (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [241.0, -109.0, 0.0]},
 			"scale": 1,
 			"size": {"cells": [0.75, 1.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19; the size its position's evidence gives (tools/place_by_hand.py, bree-street-fronts)", "in": "local", "origin": "hand"}
 		},
@@ -5122,7 +5122,7 @@
 		},
 		"mume:2654619": {
 			"elevation": 1.9,
-			"local": {"at": [246.875, -108.0, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: it reaches 4 m further west, up to the lane. Undo: drop this line (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [247.0, -108.0, 0.0]},
+			"local": {"at": [246.875, -108.0, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: it reaches 4 m further west, up to the lane. Undo: drop this line and its size (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [247.0, -108.0, 0.0]},
 			"size": {"cells": [1.25, 1.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19; the size its position's evidence gives (tools/place_by_hand.py, bree-street-fronts)", "in": "local", "origin": "hand"}
 		},
 		"mume:2657111": {
@@ -5153,7 +5153,7 @@
 		},
 		"mume:2690211": {
 			"elevation": -0.5,
-			"local": {"at": [238.0, -114.125, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: its north edge moves in 4 m. Undo: drop this line (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [238.0, -114.0, 0.0]},
+			"local": {"at": [238.0, -114.125, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: its north edge moves in 4 m. Undo: drop this line and its size (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [238.0, -114.0, 0.0]},
 			"scale": 1,
 			"size": {"cells": [1.0, 0.75], "evidence": "MAPEDIT.1490, the user, 2026-12-19; the size its position's evidence gives (tools/place_by_hand.py, bree-street-fronts)", "in": "local", "origin": "hand"}
 		},
@@ -5286,7 +5286,7 @@
 		},
 		"mume:295304": {
 			"elevation": 0.0,
-			"local": {"at": [245.0, -114.0, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: its north edge moves in 4 m, its south edge moves in 4 m. Undo: drop this line (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [245.0, -114.0, 0.0]},
+			"local": {"at": [245.0, -114.0, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: its north edge moves in 4 m, its south edge moves in 4 m. Undo: drop this line and its size (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [245.0, -114.0, 0.0]},
 			"scale": 1,
 			"size": {"cells": [1.0, 0.5], "evidence": "MAPEDIT.1490, the user, 2026-12-19; the size its position's evidence gives (tools/place_by_hand.py, bree-street-fronts)", "in": "local", "origin": "hand"}
 		},
@@ -5922,7 +5922,7 @@
 		"mume:4035729": {
 			"elevation": 5.2,
 			"instance_grade": 1.3,
-			"local": {"at": [241.125, -108.0, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: its west edge moves in 4 m. Undo: drop this line (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [241.0, -108.0, 0.0]},
+			"local": {"at": [241.125, -108.0, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: its west edge moves in 4 m. Undo: drop this line and its size (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [241.0, -108.0, 0.0]},
 			"scale": 1,
 			"size": {"cells": [0.75, 1.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19; the size its position's evidence gives (tools/place_by_hand.py, bree-street-fronts)", "in": "local", "origin": "hand"}
 		},
@@ -6394,7 +6394,7 @@
 		},
 		"mume:4878120": {
 			"elevation": 0.9,
-			"local": {"at": [244.0, -112.0, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: its west edge moves in 4 m, its east edge moves in 4 m. Undo: drop this line (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [244.0, -112.0, 0.0]},
+			"local": {"at": [244.0, -112.0, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: its west edge moves in 4 m, its east edge moves in 4 m. Undo: drop this line and its size (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [244.0, -112.0, 0.0]},
 			"scale": 1,
 			"size": {"cells": [0.5, 1.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19; the size its position's evidence gives (tools/place_by_hand.py, bree-street-fronts)", "in": "local", "origin": "hand"}
 		},
@@ -6435,7 +6435,7 @@
 		},
 		"mume:4956618": {
 			"elevation": 1.0,
-			"local": {"at": [240.125, -113.1875, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: it reaches 4 m further east, up to the lane, it reaches 6 m further south, up to the lane. Undo: drop this line (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [240.0, -113.0, 0.0]},
+			"local": {"at": [240.125, -113.1875, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: it reaches 4 m further east, up to the lane, it reaches 6 m further south, up to the lane. Undo: drop this line and its size (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [240.0, -113.0, 0.0]},
 			"size": {"cells": [1.25, 1.375], "evidence": "MAPEDIT.1490, the user, 2026-12-19; the size its position's evidence gives (tools/place_by_hand.py, bree-street-fronts)", "in": "local", "origin": "hand"}
 		},
 		"mume:4958286": {
@@ -6793,7 +6793,7 @@
 		},
 		"mume:557048": {
 			"elevation": 0.0,
-			"local": {"at": [246.0, -114.875, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: it reaches 4 m further north, up to the lane. Undo: drop this line (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [246.0, -115.0, 0.0]},
+			"local": {"at": [246.0, -114.875, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: it reaches 4 m further north, up to the lane. Undo: drop this line and its size (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [246.0, -115.0, 0.0]},
 			"size": {"cells": [1.0, 1.25], "evidence": "MAPEDIT.1490, the user, 2026-12-19; the size its position's evidence gives (tools/place_by_hand.py, bree-street-fronts)", "in": "local", "origin": "hand"}
 		},
 		"mume:5573316": {
@@ -6966,7 +6966,7 @@
 		},
 		"mume:5870120": {
 			"elevation": 0.8,
-			"local": {"at": [246.125, -111.0, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: its west edge moves in 4 m. Undo: drop this line (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [246.0, -111.0, 0.0]},
+			"local": {"at": [246.125, -111.0, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: its west edge moves in 4 m. Undo: drop this line and its size (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [246.0, -111.0, 0.0]},
 			"scale": 1,
 			"size": {"cells": [0.75, 1.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19; the size its position's evidence gives (tools/place_by_hand.py, bree-street-fronts)", "in": "local", "origin": "hand"}
 		},
@@ -7112,7 +7112,7 @@
 		},
 		"mume:6129391": {
 			"elevation": 0.0,
-			"local": {"at": [240.875, -119.0, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: it reaches 4 m further west, up to the lane. Undo: drop this line (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [241.0, -119.0, 0.0]},
+			"local": {"at": [240.875, -119.0, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: it reaches 4 m further west, up to the lane. Undo: drop this line and its size (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [241.0, -119.0, 0.0]},
 			"size": {"cells": [1.25, 1.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19; the size its position's evidence gives (tools/place_by_hand.py, bree-street-fronts)", "in": "local", "origin": "hand"}
 		},
 		"mume:6130636": {
@@ -7172,7 +7172,7 @@
 		},
 		"mume:6234266": {
 			"elevation": 1.0,
-			"local": {"at": [240.125, -111.0, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: its north edge moves in 4 m, it reaches 4 m further east, up to the lane, its south edge moves in 4 m. Undo: drop this line (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [240.0, -111.0, 0.0]},
+			"local": {"at": [240.125, -111.0, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: its north edge moves in 4 m, it reaches 4 m further east, up to the lane, its south edge moves in 4 m. Undo: drop this line and its size (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [240.0, -111.0, 0.0]},
 			"scale": 1,
 			"size": {"cells": [1.25, 0.5], "evidence": "MAPEDIT.1490, the user, 2026-12-19; the size its position's evidence gives (tools/place_by_hand.py, bree-street-fronts)", "in": "local", "origin": "hand"}
 		},
@@ -7288,7 +7288,7 @@
 		"mume:6488040": {
 			"elevation": 4.0,
 			"instance_grade": 0.7,
-			"local": {"at": [243.0, -101.125, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: its north edge moves in 4 m. Undo: drop this line (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [243.0, -100.0, 0.0]},
+			"local": {"at": [243.0, -101.125, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: its north edge moves in 4 m. Undo: set `at` back to [243, -101], where FIX.52 put this room, and drop the size; without the line FIX.52 is undone too (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [243.0, -100.0, 0.0]},
 			"scale": 1,
 			"size": {"cells": [1.0, 0.75], "evidence": "MAPEDIT.1490, the user, 2026-12-19; the size its position's evidence gives (tools/place_by_hand.py, bree-street-fronts)", "in": "local", "origin": "hand"}
 		},
@@ -7345,7 +7345,7 @@
 		"mume:6574329": {
 			"elevation": 2.9,
 			"instance_grade": 0.2,
-			"local": {"at": [241.875, -112.0, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: it reaches 4 m further west, up to the lane. Undo: drop this line (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [242.0, -112.0, 0.0]},
+			"local": {"at": [241.875, -112.0, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: it reaches 4 m further west, up to the lane. Undo: drop this line and its size (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [242.0, -112.0, 0.0]},
 			"size": {"cells": [1.25, 1.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19; the size its position's evidence gives (tools/place_by_hand.py, bree-street-fronts)", "in": "local", "origin": "hand"}
 		},
 		"mume:657768": {
@@ -7496,7 +7496,7 @@
 		},
 		"mume:6790524": {
 			"elevation": 1.6,
-			"local": {"at": [241.125, -111.0, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: its west edge moves in 4 m. Undo: drop this line (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [241.0, -111.0, 0.0]},
+			"local": {"at": [241.125, -111.0, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: its west edge moves in 4 m. Undo: drop this line and its size (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [241.0, -111.0, 0.0]},
 			"scale": 1,
 			"size": {"cells": [0.75, 1.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19; the size its position's evidence gives (tools/place_by_hand.py, bree-street-fronts)", "in": "local", "origin": "hand"}
 		},
@@ -8019,7 +8019,7 @@
 		"mume:7722841": {
 			"elevation": 4.5,
 			"instance_grade": 0.8,
-			"local": {"at": [244.875, -106.125, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: it reaches 4 m further west, up to the lane, it reaches 4 m further south, up to the lane. Undo: drop this line (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [245.0, -106.0, 0.0]},
+			"local": {"at": [244.875, -106.125, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: it reaches 4 m further west, up to the lane, it reaches 4 m further south, up to the lane. Undo: drop this line and its size (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [245.0, -106.0, 0.0]},
 			"size": {"cells": [1.25, 1.25], "evidence": "MAPEDIT.1490, the user, 2026-12-19; the size its position's evidence gives (tools/place_by_hand.py, bree-street-fronts)", "in": "local", "origin": "hand"}
 		},
 		"mume:7731901": {
@@ -8065,7 +8065,7 @@
 		"mume:7799271": {
 			"elevation": 4.2,
 			"instance_grade": 0.8,
-			"local": {"at": [244.875, -107.125, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: it reaches 4 m further west, up to the lane, its north edge moves in 4 m. Undo: drop this line (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [245.0, -107.0, 0.0]},
+			"local": {"at": [244.875, -107.125, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: it reaches 4 m further west, up to the lane, its north edge moves in 4 m. Undo: drop this line and its size (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [245.0, -107.0, 0.0]},
 			"scale": 1,
 			"size": {"cells": [1.25, 0.75], "evidence": "MAPEDIT.1490, the user, 2026-12-19; the size its position's evidence gives (tools/place_by_hand.py, bree-street-fronts)", "in": "local", "origin": "hand"}
 		},
@@ -8101,7 +8101,7 @@
 		},
 		"mume:7892977": {
 			"elevation": 2.7,
-			"local": {"at": [243.1875, -111.0, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: it reaches 6 m further east, up to the lane. Undo: drop this line (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [243.0, -111.0, 0.0]},
+			"local": {"at": [243.1875, -111.0, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: it reaches 6 m further east, up to the lane. Undo: drop this line and its size (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [243.0, -111.0, 0.0]},
 			"size": {"cells": [1.375, 1.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19; the size its position's evidence gives (tools/place_by_hand.py, bree-street-fronts)", "in": "local", "origin": "hand"}
 		},
 		"mume:7900035": {
@@ -8141,7 +8141,7 @@
 		"mume:7954567": {
 			"elevation": 5.8,
 			"instance_grade": 1.5,
-			"local": {"at": [240.125, -108.0, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: it reaches 4 m further east, up to the lane. Undo: drop this line (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [240.0, -108.0, 0.0]},
+			"local": {"at": [240.125, -108.0, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: it reaches 4 m further east, up to the lane. Undo: drop this line and its size (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [240.0, -108.0, 0.0]},
 			"size": {"cells": [1.25, 1.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19; the size its position's evidence gives (tools/place_by_hand.py, bree-street-fronts)", "in": "local", "origin": "hand"}
 		},
 		"mume:7956268": {
@@ -8423,7 +8423,7 @@
 		"mume:8414000": {
 			"elevation": 4.1,
 			"instance_grade": 0.6,
-			"local": {"at": [240.125, -110.125, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: it reaches 4 m further east, up to the lane, it reaches 4 m further south, up to the lane. Undo: drop this line (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [240.0, -110.0, 0.0]},
+			"local": {"at": [240.125, -110.125, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: it reaches 4 m further east, up to the lane, it reaches 4 m further south, up to the lane. Undo: drop this line and its size (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [240.0, -110.0, 0.0]},
 			"size": {"cells": [1.25, 1.25], "evidence": "MAPEDIT.1490, the user, 2026-12-19; the size its position's evidence gives (tools/place_by_hand.py, bree-street-fronts)", "in": "local", "origin": "hand"}
 		},
 		"mume:8426527": {
@@ -8467,7 +8467,7 @@
 		},
 		"mume:8483210": {
 			"elevation": 1.7,
-			"local": {"at": [244.9375, -111.0, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: it reaches 6 m further west, up to the lane, it reaches 4 m further east, up to the lane. Undo: drop this line (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [245.0, -111.0, 0.0]},
+			"local": {"at": [244.9375, -111.0, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: it reaches 6 m further west, up to the lane, it reaches 4 m further east, up to the lane. Undo: drop this line and its size (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [245.0, -111.0, 0.0]},
 			"size": {"cells": [1.625, 1.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19; the size its position's evidence gives (tools/place_by_hand.py, bree-street-fronts)", "in": "local", "origin": "hand"}
 		},
 		"mume:8484482": {
@@ -8685,7 +8685,7 @@
 		},
 		"mume:8862351": {
 			"elevation": 0.7,
-			"local": {"at": [241.125, -113.1875, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: its west edge moves in 4 m, it reaches 6 m further south, up to the lane. Undo: drop this line (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [241.0, -113.0, 0.0]},
+			"local": {"at": [241.125, -113.1875, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: its west edge moves in 4 m, it reaches 6 m further south, up to the lane. Undo: drop this line and its size (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [241.0, -113.0, 0.0]},
 			"size": {"cells": [0.75, 1.375], "evidence": "MAPEDIT.1490, the user, 2026-12-19; the size its position's evidence gives (tools/place_by_hand.py, bree-street-fronts)", "in": "local", "origin": "hand"}
 		},
 		"mume:8875886": {
@@ -8852,7 +8852,7 @@
 		},
 		"mume:9161489": {
 			"elevation": 0.3,
-			"local": {"at": [241.0, -114.0, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: its north edge moves in 6 m, its south edge moves in 6 m. Undo: drop this line (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [241.0, -114.0, 0.0]},
+			"local": {"at": [241.0, -114.0, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: its north edge moves in 6 m, its south edge moves in 6 m. Undo: drop this line and its size (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [241.0, -114.0, 0.0]},
 			"scale": 1,
 			"size": {"cells": [1.0, 0.25], "evidence": "MAPEDIT.1490, the user, 2026-12-19; the size its position's evidence gives (tools/place_by_hand.py, bree-street-fronts)", "in": "local", "origin": "hand"}
 		},
@@ -9011,7 +9011,7 @@
 		},
 		"mume:9413760": {
 			"elevation": -0.1,
-			"local": {"at": [240.0, -114.0, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: its north edge moves in 6 m, its south edge moves in 6 m. Undo: drop this line (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [240.0, -114.0, 0.0]},
+			"local": {"at": [240.0, -114.0, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: its north edge moves in 6 m, its south edge moves in 6 m. Undo: drop this line and its size (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [240.0, -114.0, 0.0]},
 			"scale": 1,
 			"size": {"cells": [1.0, 0.25], "evidence": "MAPEDIT.1490, the user, 2026-12-19; the size its position's evidence gives (tools/place_by_hand.py, bree-street-fronts)", "in": "local", "origin": "hand"}
 		},
@@ -9034,7 +9034,7 @@
 		},
 		"mume:9449823": {
 			"elevation": 1.4,
-			"local": {"at": [240.125, -111.875, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: it reaches 4 m further north, up to the lane, it reaches 4 m further east, up to the lane. Undo: drop this line (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [240.0, -112.0, 0.0]},
+			"local": {"at": [240.125, -111.875, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: it reaches 4 m further north, up to the lane, it reaches 4 m further east, up to the lane. Undo: drop this line and its size (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [240.0, -112.0, 0.0]},
 			"size": {"cells": [1.25, 1.25], "evidence": "MAPEDIT.1490, the user, 2026-12-19; the size its position's evidence gives (tools/place_by_hand.py, bree-street-fronts)", "in": "local", "origin": "hand"}
 		},
 		"mume:946555": {
@@ -9063,7 +9063,7 @@
 		},
 		"mume:9512230": {
 			"elevation": 0.7,
-			"local": {"at": [244.875, -113.125, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: it reaches 4 m further west, up to the lane, it reaches 4 m further south, up to the lane. Undo: drop this line (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [245.0, -113.0, 0.0]},
+			"local": {"at": [244.875, -113.125, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: it reaches 4 m further west, up to the lane, it reaches 4 m further south, up to the lane. Undo: drop this line and its size (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [245.0, -113.0, 0.0]},
 			"size": {"cells": [1.25, 1.25], "evidence": "MAPEDIT.1490, the user, 2026-12-19; the size its position's evidence gives (tools/place_by_hand.py, bree-street-fronts)", "in": "local", "origin": "hand"}
 		},
 		"mume:9528885": {
@@ -9086,7 +9086,7 @@
 		},
 		"mume:9545381": {
 			"elevation": 1.4,
-			"local": {"at": [244.0, -111.0, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: its west edge moves in 6 m, its east edge moves in 6 m. Undo: drop this line (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [244.0, -111.0, 0.0]},
+			"local": {"at": [244.0, -111.0, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: its west edge moves in 6 m, its east edge moves in 6 m. Undo: drop this line and its size (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [244.0, -111.0, 0.0]},
 			"scale": 1,
 			"size": {"cells": [0.25, 1.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19; the size its position's evidence gives (tools/place_by_hand.py, bree-street-fronts)", "in": "local", "origin": "hand"}
 		},
@@ -9154,7 +9154,7 @@
 		"mume:9651502": {
 			"elevation": 6.8,
 			"instance_grade": 2.0,
-			"local": {"at": [240.875, -107.0, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: its east edge moves in 4 m. Undo: drop this line (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [241.0, -107.0, 0.0]},
+			"local": {"at": [240.875, -107.0, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: its east edge moves in 4 m. Undo: drop this line and its size (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [241.0, -107.0, 0.0]},
 			"scale": 1,
 			"size": {"cells": [0.75, 1.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19; the size its position's evidence gives (tools/place_by_hand.py, bree-street-fronts)", "in": "local", "origin": "hand"}
 		},
@@ -9226,7 +9226,7 @@
 		"mume:9813515": {
 			"elevation": 4.3,
 			"instance_grade": 0.9,
-			"local": {"at": [244.125, -103.0, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: its west edge moves in 4 m. Undo: drop this line (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [244.0, -102.0, 0.0]},
+			"local": {"at": [244.125, -103.0, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: its west edge moves in 4 m. Undo: set `at` back to [244, -103], where FIX.52 put this room, and drop the size; without the line FIX.52 is undone too (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [244.0, -102.0, 0.0]},
 			"scale": 1,
 			"size": {"cells": [0.75, 1.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19; the size its position's evidence gives (tools/place_by_hand.py, bree-street-fronts)", "in": "local", "origin": "hand"}
 		},
@@ -9266,7 +9266,7 @@
 		},
 		"mume:9896707": {
 			"elevation": 2.2,
-			"local": {"at": [245.875, -108.0, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: its east edge moves in 4 m. Undo: drop this line (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [246.0, -108.0, 0.0]},
+			"local": {"at": [245.875, -108.0, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: its east edge moves in 4 m. Undo: drop this line and its size (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [246.0, -108.0, 0.0]},
 			"scale": 1,
 			"size": {"cells": [0.75, 1.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19; the size its position's evidence gives (tools/place_by_hand.py, bree-street-fronts)", "in": "local", "origin": "hand"}
 		},

@@ -25,6 +25,7 @@ OPPOSITE = {"west": "east", "east": "west", "north": "south", "south": "north"}
 SPEC_DIR = ROOT / "tools" / "place_by_hand"
 WIDTHS = ROOT / "data" / "house_kit" / "street_widths.json"
 CROWNS = ROOT / "data" / "house_kit" / "bree_crowns.json"
+TICKET = re.compile(r"\b[A-Z]+\.\d+\b")
 WORDS = "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\""
 
 
@@ -215,12 +216,33 @@ def described(town: Town, trims: dict, room: str) -> str:
     return ", ".join(said)
 
 
-def spec_of(town: Town, trims: dict, frame: str, name: str) -> dict:
+def older_moves(name: str) -> dict:
+    found = {}
+    for path in sorted(SPEC_DIR.glob("*.json")):
+        spec = json.loads(path.read_text(encoding="utf-8"))
+        if spec.get("name") == path.stem != name:
+            for row in spec.get("rooms", ()):
+                ticket = TICKET.search(row.get("evidence", ""))
+                if "at" in row and ticket:
+                    found[(row["room"].removeprefix("map:"), row["frame"], *map(float, row["at"][:2]))] = ticket.group()
+    return found
+
+
+def undo(town: Town, older: dict, frame: str, room: str) -> str:
+    x, y = town.cells[room]
+    ticket = older.get((room, frame, float(x), float(y)))
+    if not ticket:
+        return "Undo: drop this line and its size"
+    return "Undo: set `at` back to [%d, %d], where %s put this room, and drop the size; without the line %s is undone too" % (x, y, ticket, ticket)
+
+
+def spec_of(town: Town, trims: dict, frame: str, name: str, older: dict) -> dict:
     rows = []
     for room, box in sorted(town.rects(trims).items(), key=lambda item: int(item[0])):
         size = [(box[2] - box[0]) / UNIT, (box[3] - box[1]) / UNIT]
         row = {"room": "map:" + room, "frame": frame, "at": [(box[0] + box[2]) / 2 / UNIT - 0.5, (box[1] + box[3]) / 2 / UNIT - 0.5, 0],
-               "size": size, "evidence": "%s. Houses stand up to the lane, the cell is unchanged: %s. Undo: drop this line" % (WORDS, described(town, trims, room))}
+               "size": size, "evidence": "%s. Houses stand up to the lane, the cell is unchanged: %s. %s"
+               % (WORDS, described(town, trims, room), undo(town, older, frame, room))}
         if size[0] * size[1] < 1.0:
             row["fields"] = {"scale": 1}
         rows.append(row)
@@ -237,7 +259,7 @@ def main() -> None:
     facts = godot_variant.json_value(str(ROOT / "data/world/rooms.json.gz"))["rooms"]
     town = town_of(dry_layout(), facts, taken.frame, own_rooms(taken.name), set(taken.keep))
     trims = town.solved()
-    spec = spec_of(town, trims, taken.frame, taken.name)
+    spec = spec_of(town, trims, taken.frame, taken.name, older_moves(taken.name))
     path = SPEC_DIR / (taken.name + ".json")
     path.write_text(json.dumps(spec, indent="\t", ensure_ascii=False) + "\n", encoding="utf-8")
     left = [want for want in town.wanted() if want not in trims]

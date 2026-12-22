@@ -1,6 +1,6 @@
 import unittest
 
-from tools.street_fronts import OFFSETS, UNIT, Town
+from tools.street_fronts import OFFSETS, UNIT, Town, spec_of, undo
 
 
 def town(rows, houses, exits, profiles, fixed=None):
@@ -35,6 +35,13 @@ class Fronts(unittest.TestCase):
     def test_a_way_to_a_room_that_does_not_move_keeps_its_doorway(self):
         held = town([["1", "2", "3"]], {"1", "3"}, {}, {}, {"2": {"north": (8, 10)}})
         self.assertIn(("side", "2", "north"), held.faults({("2", "west"): 2}))
+
+    def test_undoing_a_row_names_the_older_ticket_that_put_the_room_there(self):
+        older = {("1", "space:x", 0.0, 0.0): "FIX.52"}
+        self.assertIn("set `at` back to [0, 0], where FIX.52 put this room", undo(LANE, older, "space:x", "1"))
+        self.assertEqual(undo(LANE, older, "space:x", "3"), "Undo: drop this line and its size")
+        rows = spec_of(LANE, {("2", "west"): 2}, "space:x", "x", older)["rooms"]
+        self.assertEqual(["FIX.52" in row["evidence"] for row in rows], [True, False])
 
     def test_sides_are_opposed(self):
         self.assertEqual([sum(step) for step in zip(*OFFSETS.values())], [0, 0])
