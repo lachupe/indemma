@@ -13,7 +13,6 @@ var rounds_done: int = 0
 var _clock: WorkerClock = WorkerClock.new()
 var _marker: int = -1
 var _marker_low: int = -1
-static var _let_go: PackedInt64Array = []
 var _begun: bool = false
 var _since_ms: int = 0
 var _asked_since: int = 0
@@ -25,6 +24,11 @@ var _settle_unasked: bool = false
 var _quick: bool = false
 var _rounds: int = 0
 var _round_least_ms: int = 0
+
+
+func _init(threads: WorkerClock = null) -> void:
+	if threads != null:
+		_clock = threads
 
 
 static func pipelines_asked() -> int:
@@ -79,7 +83,7 @@ func _reset() -> void:
 
 
 func through(now: int = Time.get_ticks_msec()) -> bool:
-	_collect()
+	Workers.collect_let_go()
 	if not _begun:
 		return true
 	if _marker >= 0:
@@ -128,7 +132,11 @@ func finish() -> void:
 
 
 func markers_out() -> int:
-	return _let_go.size() + (1 if _marker >= 0 else 0) + (1 if _marker_low >= 0 else 0)
+	return Workers.let_go_out() + (1 if _marker >= 0 else 0) + (1 if _marker_low >= 0 else 0)
+
+
+func marker_ran() -> bool:
+	return _marker < 0 or WorkerThreadPool.is_task_completed(_marker)
 
 
 func _compiled() -> bool:
@@ -137,22 +145,12 @@ func _compiled() -> bool:
 
 func _let_go_markers() -> void:
 	if _marker >= 0:
-		_let_go.append(_marker)
+		Workers.let_go(_marker)
 		_marker = -1
 	if _marker_low >= 0:
-		_let_go.append(_marker_low)
+		Workers.let_go(_marker_low)
 		_marker_low = -1
-	_collect()
-
-
-static func _collect() -> void:
-	var out: PackedInt64Array = []
-	for task: int in _let_go:
-		if WorkerThreadPool.is_task_completed(task):
-			WorkerThreadPool.wait_for_task_completion(task)
-		else:
-			out.append(task)
-	_let_go = out
+	Workers.collect_let_go()
 
 
 static func _noop() -> void:

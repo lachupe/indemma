@@ -65,56 +65,55 @@ func run() -> void:
 	print("land_bake_held_smoke: %d checks, %s" % [checks_run, "FAILED" if failed else "passed"])
 	end_test(1 if failed else 0)
 
-func warm_bake() -> Node:
+func warm_bake(record: FeatureWarm, frame: Array[int]) -> Node:
 	var bake: Node = LandBakeScript.new()
-	bake._bake_shader = LandBakeScript.variant("LAND_BAKE")
-	bake._sampled_shader = LandBakeScript.variant("LAND_SAMPLED")
+	bake.pick_variants(false)
+	bake.materials_unseen = record.unseen
+	bake.frames_drawn = func() -> int: return frame[0]
+	bake.clock_ms = func() -> int: return 1000
 	return bake
 
 func check_warm_ways() -> void:
-	var shown_before: Dictionary[String, bool] = ShaderWarmup.shown_through.duplicate()
 	var bake_path: String = LandBakeScript.variant("LAND_BAKE").resource_path
 	var sampled_path: String = LandBakeScript.variant("LAND_SAMPLED").resource_path
 	for each: Array in [[[], 1, "nothing compiled ahead"], [[bake_path], 1, "only the bake's variant compiled ahead"],
 			[[bake_path, sampled_path], 2, "both variants shown by this start's warm-up"]]:
-		ShaderWarmup.shown_through.clear()
-		for path: String in each[0]:
-			ShaderWarmup.shown_through[path] = true
-		var bake: Node = warm_bake()
+		var record := FeatureWarm.new()
+		record.see(PackedStringArray(each[0]))
+		var frame: Array[int] = [0]
+		var bake: Node = warm_bake(record, frame)
 		for step: int in range(4):
 			bake.warm_step()
 		check_eq(int(bake.warm_stage), int(each[1]), "%s: the land %s" % [each[2],
 			"bakes at once" if each[1] == 2 else "shows its pieces and does not bake in the frame it shows them"])
-		check((bake._warm_pieces as Array).is_empty() == (each[1] == 2), "%s: hidden pieces only where it waits" % each[2])
+		check((int(bake.pieces_out()) == 0) == (each[1] == 2), "%s: hidden pieces only where it waits" % each[2])
 		bake.free()
-	ShaderWarmup.shown_through.clear()
-	var warmup := ShaderWarmup.new()
-	warmup._wait = CompileWait.new()
-	var kind: Dictionary = {"m": bake_path}
-	warmup._wait.timed_out = true
-	warmup._note_shown(kind)
-	check(not ShaderWarmup.compiled_ahead(bake_path), "a kind the warm-up showed after a wait that timed out is not compiled ahead")
-	warmup._wait.timed_out = false
-	warmup._note_shown(kind)
-	check(ShaderWarmup.compiled_ahead(bake_path), "one it showed after its wait went through is")
-	warmup.free()
+		record.free()
+	var unwired: Node = LandBakeScript.new()
+	unwired.pick_variants(false)
+	check(not unwired.compiled_ahead(), "a land bake given no record takes nothing as compiled ahead")
+	unwired.free()
+	var timed := CompileWait.new()
+	timed.timed_out = true
+	check(not ShaderWarmup.shown_compiled(false, timed), "a kind the warm-up showed after a wait that timed out is not compiled ahead")
+	timed.timed_out = false
+	check(ShaderWarmup.shown_compiled(false, timed), "one it showed after its wait went through is")
 	await check_rounds(bake_path, sampled_path)
-	ShaderWarmup.shown_through = shown_before
 
 func marker_ran(wait: CompileWait) -> bool:
-	return await await_until(func() -> bool:
-		return wait._marker < 0 or WorkerThreadPool.is_task_completed(wait._marker), 10.0, "the round's marker")
+	return await await_until(wait.marker_ran, 10.0, "the round's marker")
 
 func check_rounds(bake_path: String, sampled_path: String) -> void:
-	ShaderWarmup.shown_through.clear()
-	var bake: Node = warm_bake()
-	bake._wait._clock = ThroughClock.new()
+	var record := FeatureWarm.new()
+	var frame: Array[int] = [0]
+	var bake: Node = warm_bake(record, frame)
+	bake.wait = CompileWait.new(ThroughClock.new())
 	bake.warm_step()
-	bake._pieces_frame = Engine.get_frames_drawn() - LandBakeScript.PIECES_FRAMES
+	frame[0] += LandBakeScript.PIECES_FRAMES
 	bake.warm_step()
-	check(bake._wait.begun(), "the wait begins once the pieces have been drawn")
+	check(bake.wait.begun(), "the wait begins once the pieces have been drawn")
 	for done: int in range(LandBakeScript.WARM_ROUNDS):
-		check(await marker_ran(bake._wait), "round %d's marker runs" % (done + 1))
+		check(await marker_ran(bake.wait), "round %d's marker runs" % (done + 1))
 		bake.warm_step()
 		check_eq(int(bake.warm_stage), 1, "round %d's marker ran, its threads are not yet read" % (done + 1))
 		bake.warm_step()
@@ -123,25 +122,24 @@ func check_rounds(bake_path: String, sampled_path: String) -> void:
 			"bakes" if last else "still waits"])
 	check_eq(LandBakeScript.WARM_ROUNDS, 2, "two rounds on every start, warm or cold")
 	check_eq(str(bake.stats.get("warm_way", "")), "pieces", "the way is pieces")
-	check((bake._warm_pieces as Array).is_empty(), "the pieces are freed")
-	check_eq(int(bake._wait.markers_out()), 0, "no marker is left out")
+	check_eq(int(bake.pieces_out()), 0, "the pieces are freed")
+	check_eq(int(bake.wait.markers_out()), 0, "no marker is left out")
 	bake.free()
-	var ahead: Node = warm_bake()
-	ahead._wait._clock = ThroughClock.new()
+	var ahead: Node = warm_bake(record, frame)
+	ahead.wait = CompileWait.new(ThroughClock.new())
 	ahead.warm_step()
-	ahead._pieces_frame = Engine.get_frames_drawn() - LandBakeScript.PIECES_FRAMES
+	frame[0] += LandBakeScript.PIECES_FRAMES
 	ahead.warm_step()
-	ShaderWarmup.shown_through[bake_path] = true
-	ShaderWarmup.shown_through[sampled_path] = true
+	record.see(PackedStringArray([bake_path, sampled_path]))
 	ahead.warm_step()
 	check_eq(int(ahead.warm_stage), 2, "variants the warm-up shows while the land waits end its wait")
 	check_eq(str(ahead.stats.get("warm_way", "")), "ahead", "by the warm-up's way")
-	check((ahead._warm_pieces as Array).is_empty(), "and free its pieces")
+	check_eq(int(ahead.pieces_out()), 0, "and free its pieces")
 	ahead.free()
-	ShaderWarmup.shown_through.clear()
+	record.free()
 	await await_until(func() -> bool:
-		CompileWait._collect()
-		return CompileWait._let_go.is_empty(), 10.0, "the markers let go before")
+		Workers.collect_let_go()
+		return Workers.let_go_out() == 0, 10.0, "the markers let go before")
 	var capped := CompileWait.new()
 	capped.cap_ms = 0
 	var gate := Semaphore.new()
@@ -151,11 +149,11 @@ func check_rounds(bake_path: String, sampled_path: String) -> void:
 	capped.begin_rounds(2, Time.get_ticks_msec() - 1, 0)
 	check(capped.through(), "the cap holds while a round's marker is still queued")
 	check(capped.timed_out and not capped.begun(), "and the wait ends timed out")
-	check_eq(capped.markers_out(), 1, "the queued marker is let go, not waited on")
+	check_eq(capped.markers_out(), 1, "the queued marker is let go to Workers, not waited on")
 	gate.post(blockers.size())
 	for task: int in blockers:
 		WorkerThreadPool.wait_for_task_completion(task)
 	await await_until(func() -> bool:
-		CompileWait._collect()
+		Workers.collect_let_go()
 		return capped.markers_out() == 0, 10.0, "the let-go marker")
-	check_eq(capped.markers_out(), 0, "a marker let go is collected once it has run")
+	check_eq(capped.markers_out(), 0, "a marker let go is collected by Workers once it has run")

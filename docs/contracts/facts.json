@@ -7176,14 +7176,15 @@
   },
   {
    "id": "start.held_kinds",
-   "sees": "which shader kinds a start compiles and when: a kind whose Graphics row's choice is off never (ADR 0420); every other drawn kind before entry, on every scope and preset (Minimum included), the twins too, light before heavy, heavy ones alone and last; LET ME IN lets the player in early and the rest compile in the background; a start proven warm compiles them after the view (ADR 0419); the land bake bakes at once only where this start's warm-up showed both its variants after a wait that did not time out (ShaderWarmup.compiled_ahead, read again each frame it waits); else LandBake.warm_step shows hidden pieces of them and waits two CompileWait rounds on every start, warm or cold (FIX.1415)",
+   "sees": "which shader kinds a start compiles and when: a kind whose Graphics row's choice is off never (ADR 0420); every other drawn kind before entry, on every scope and preset (Minimum included), the twins too, light before heavy, heavy ones alone and last; LET ME IN lets the player in early and the rest compile in the background; a start proven warm compiles them after the view (ADR 0419); the land bake bakes at once only where this start's warm-up showed both its variants after a wait that did not time out (MapLighting's FeatureWarm.seen, the game's one record of what is compiled: the warm-up writes it through materials_compiled, LandBake reads it through materials_unseen, read again each frame it waits); else LandBake.warm_step shows hidden pieces of them and waits two CompileWait rounds on every start, warm or cold (FIX.1415)",
    "stage": "game runtime",
    "owner": "src/runtime/render/shader_warmup.gd:pick",
    "record": "data/render/warm_kinds.json#needs (heavy, feature by material); no per-machine record: a kind drawn but not held is one log line and the unheld_kinds tally of the long-frame log (ADR 0271 item 3)",
    "readers": [
     "src/runtime/render/shader_warmup.gd",
     "src/runtime/app/startup_watch.gd",
-    "src/runtime/world/land_bake.gd"
+    "src/runtime/world/land_bake.gd",
+    "src/runtime/render/feature_warm.gd"
    ],
    "mirrors": [],
    "forbid": [

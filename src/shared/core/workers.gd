@@ -18,6 +18,7 @@ class State:
 	var running_name: Dictionary[int, String] = {}
 	var running_since: Dictionary[int, int] = {}
 	var ran_worst: Dictionary[String, int] = {}
+	var let_go: PackedInt64Array = []
 
 static var _s: State = State.new()
 
@@ -76,6 +77,22 @@ static func take_long_jobs(least_ms: int) -> PackedStringArray:
 	_s.ran_worst.clear()
 	_s.jobs_lock.unlock()
 	return found
+
+static func let_go(task: int) -> void:
+	if task >= 0:
+		_s.let_go.append(task)
+
+static func collect_let_go() -> void:
+	var out: PackedInt64Array = []
+	for task: int in _s.let_go:
+		if WorkerThreadPool.is_task_completed(task):
+			WorkerThreadPool.wait_for_task_completion(task)
+		else:
+			out.append(task)
+	_s.let_go = out
+
+static func let_go_out() -> int:
+	return _s.let_go.size()
 
 static func start(work: Callable, key: Variant = null, high: bool = true, description: String = "", queued: bool = false) -> int:
 	var gate: String = key if key is String else ""
