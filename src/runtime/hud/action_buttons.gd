@@ -1068,6 +1068,9 @@ func exchange(place: int, item: Variant) -> void:
 	exchanged[who] = mine
 	rebuild()
 
+func is_exchanged(place: int) -> bool:
+	return _under.has(place)
+
 func forget_exchange(place: int) -> bool:
 	var mine: Dictionary = exchanged.get(character(), {})
 	return mine.erase(place)

@@ -202,8 +202,8 @@ func _init(explorer_ports: Contexts) -> void:
 		load_map(args), "Developer", "Load map XML")
 	add("savemobs", "#savemobs: write the mob database now (it saves itself a minute after a change and at the session's end)",
 		func(_a: String, _c: Dictionary) -> void: session_controller.save_mobs(), "Developer", "Save the mob database")
-	add("slot", "#slot N: press cell N of the action bar (bind a key to it: #bind 1=#slot 1) · #slot N SKILL · #slot N [-ask [LABEL:]] [NAME]=COMMAND: a skill or spell, or a command line, put on cell N (1-12 its skills and spells, 13-24 its commands row; Settings › Client Settings › Slots & Quick does the same); -ask: a click asks for input under LABEL (the cell's name where none) and runs COMMAND with it as $0, $1 ...", func(args: String, _c: Dictionary) -> void: put_slot(args), "Slots", "Cell")
-	add("unslot", "#unslot N: empty cell N of the action bar", func(args: String, _c: Dictionary) -> void: put_slot(args.strip_edges() + " " + EMPTY_SLOT), "Slots", "Empty a cell")
+	add("slot", "#slot N: press cell N of the action bar (bind a key to it: #bind 1=#slot 1) · #slot N SKILL · #slot N [-ask [LABEL:]] [NAME]=COMMAND: a skill or spell, or a command line, put on cell N (1-12 its skills and spells, 13-24 its commands row; Settings › Client Settings › Slots & Quick does the same); -ask: a click asks for input under LABEL (the cell's name where none) and runs COMMAND with it as $0, $1 ... · #slot N NAME=#action !LABEL: a switch, the cell shows on or off (#gag, #level, #mark too) · put by an action it is never saved: it lasts until the game closes or you put something on that cell", func(args: String, context: Dictionary) -> void: put_slot(args, context), "Slots", "Cell")
+	add("unslot", "#unslot N: empty cell N of the action bar (by an action: until the game closes)", func(args: String, context: Dictionary) -> void: put_slot(args.strip_edges() + " " + EMPTY_SLOT, context), "Slots", "Empty a cell")
 	add("quick", QuickButtons.QUICK_HELP, func(args: String, context: Dictionary) -> void: quick_reply(ports.ui.hud.quick.quick_command(args, kept_values(context))), "Slots", "Quick button")
 	add("unquick", QuickButtons.UNQUICK_HELP, func(args: String, _c: Dictionary) -> void: quick_reply(ports.ui.hud.quick.unquick_command(args)), "Slots", "Remove a quick button")
 	add("calls", "#calls: the group's six calls (flee, rescue, disengage, wait, ride, go) in a list over the fight bar; again closes it",
@@ -288,20 +288,13 @@ func ask_button(initial: String, option: String, section: bool = false) -> void:
 	else:
 		prompt.ask("button (label=command):", "#button %s$0" % layer, initial)
 
-## #slot N [SKILL] (8.11): a skill or spell put in the cell of slot N, as Slots & Quick puts it: in that very cell,
-## whatever cells before it are free (FIX.238); no name empties the slot. `#slot N =COMMAND` or
-## `#slot N LABEL=COMMAND` (FEAT.60) puts a command cell there instead: a click sends the line as a Binding does, with the
-## label made from the line where none is given. Slots 13-24 are the commands row, which has no keys.
-## `#slot N -ask [ASK:] [LABEL]=COMMAND` (decision 6) makes that cell ask for input: a click opens the Prompted field
-## under ASK (a word ending in ":", the cell's label where none is given) and runs COMMAND with the text as $0, $1 ...
-func put_slot(args: String) -> void:
+func put_slot(args: String, context: Dictionary) -> void:
 	var text: String = args.strip_edges()
 	var digits: int = 0
 	while digits < text.length() and text[digits] >= "0" and text[digits] <= "9":
 		digits += 1
 	var number: int = text.left(digits).to_int()
 	var rest: String = text.substr(digits).strip_edges()
-	# A bare `#slot N` presses the cell, so a key bound to it follows whatever stands there (spec, "Slots").
 	if digits > 0 and rest.is_empty():
 		var fight: FightKeys = ports.ui.hud.fight_keys()
 		if fight != null and fight.playing() and not fight.press_slot(number):
@@ -315,6 +308,9 @@ func put_slot(args: String) -> void:
 	for row: ActionButtons in cell_rows():
 		if digits > 0 and row.cells and number >= row.first_slot and number < row.first_slot + row.places:
 			var place: int = number - row.first_slot
+			if not engine.rule.is_empty():
+				exchange_slot(row, place, rest, ask_label, context)
+				return
 			var equals: int = rest.find("=")
 			if equals >= 0:
 				var parts: Array[String] = CommandEngine.split_assignment(rest)
@@ -335,6 +331,48 @@ func put_slot(args: String) -> void:
 			engine.said.emit("Slot %d: %s." % [number, skill if not skill.is_empty() else "empty"], false)
 			return
 	engine.said.emit("#slot wants a slot number, 1 to %d, while the skill cells stand." % (FightKeys.SLOTS + ActionButtons.EXTRAS_PLACES), true)
+
+func exchange_slot(row: ActionButtons, place: int, rest: String, ask_label: String, context: Dictionary) -> void:
+	var number: int = row.first_slot + place
+	if not "=" in rest:
+		if not ask_label.is_empty() or "$" in rest:
+			engine.said.emit("#slot %d: %s." % [number, "-ask is for a command cell (NAME=COMMAND)" if not ask_label.is_empty() \
+				else "a skill or a spell is named as it is, without a variable"], true)
+			return
+		row.exchange(place, rest.to_lower())
+		return
+	var parts: Array[String] = CommandEngine.split_assignment(rest)
+	var line: String = parts[1] if parts.size() > 1 else ""
+	if line.is_empty():
+		engine.said.emit("#slot %d: a command is wanted after '='." % number, true)
+		return
+	var label: String = engine.substitute(parts[0], context, true).strip_edges()
+	if engine.stopped():
+		return
+	if label.is_empty():
+		label = ActionButtons.command_label(line)
+	var asks: bool = not ask_label.is_empty()
+	var ask: String = label.to_lower() + ":" if ask_label == ASK_OWN else engine.substitute(ask_label, context, true)
+	if engine.stopped():
+		return
+	row.exchange(place, {"label": label, "command": line, "ask": ask, "values": held_values(line, context, asks)})
+
+func held_values(line: String, context: Dictionary, asks: bool) -> Dictionary:
+	var values: Dictionary = {}
+	var at: int = line.find("$")
+	while at >= 0:
+		var found: Array = CommandEngine.variable_at(line, at)
+		var named: String = found[0]
+		var next: int = found[1]
+		if line.substr(at + 1, 1) == "$":
+			next = at + 2
+		elif "$" in named:
+			values.merge(held_values(named, context, asks))
+			named = engine.substitute(named, context, false)
+		if context.has(named) and not (asks and named.length() == 1 and named.is_valid_int()):
+			values[named] = str(context[named])
+		at = line.find("$", next)
+	return values
 
 ## `-ask` of #slot, taken off the front of `rest`: [the input label ("" for none, ASK_OWN for the cell's own), the rest].
 ## The label is the next word where it ends in ":" and holds no "="; "tell:" in `-ask tell: Tell=tell $0`.
@@ -373,6 +411,8 @@ func setup() -> void:
 	for cells: ActionButtons in cell_rows():
 		cells.run = func(command: String) -> void: run(command)
 		cells.run_cell = run_cell
+		cells.engine = engine
+		cells.bindings = bindings()
 		cells.edit_slot = open_slot
 	ports.ui.hud.action_bar.engine = engine
 	ports.ui.hud.quick.run = func(command: String, values: Dictionary) -> void: run(command, values)
@@ -1168,11 +1208,19 @@ func load_rules(character: String, display_name: String = "") -> void:
 	engine.character = mine
 	problems.append_array(engine.restack())
 	engine.start_vars(switched)
+	mark_cells()
 	_stamps = rules_stamps()
 	for line: String in problems:
 		ports.ui.console.write_to("info", "Rules: " + line, "#c4a000")
 	if dialog != null:
 		dialog.character_label = character_display_name
+
+func mark_cells() -> void:
+	if ports.ui.hud == null:
+		return
+	for row: ActionButtons in cell_rows():
+		if row != null:
+			row.touched()
 
 func lay_bindings() -> PackedStringArray:
 	var resolver: InputBindings = bindings()
@@ -1182,12 +1230,14 @@ func lay_bindings() -> PackedStringArray:
 	engine.developer = func() -> bool: return resolver.developer
 	return resolver.lay(engine.own_layers())
 
-func on_changed(_kind: String, layer: InputProfile) -> void:
+func on_changed(kind: String, layer: InputProfile) -> void:
+	if kind == "tripped":
+		return
 	save(layer)
-	if _kind == "includes":
+	if kind == "includes":
 		for line: String in engine.restack():
 			ports.ui.console.write_to("info", "Rules: " + line, "#c4a000")
-	if _kind in ["bindings", "includes"]:
+	if kind in ["bindings", "includes"]:
 		main_menu.lay_keys(main_menu.key_profile())
 
 func save(layer: InputProfile) -> void:
@@ -1276,6 +1326,7 @@ func import_file(args: String) -> void:
 		engine.vars.erase(variable)
 	errors.append_array(engine.restack())
 	engine.start_vars()
+	mark_cells()
 	main_menu.lay_keys(main_menu.key_profile())
 	engine.said.emit("Imported %d aliases, %d bindings, %d variables, %d actions, %d buttons and %d lists into %s from %s.%s" % [
 		trial.aliases.size(), trial.bindings.size(), trial.vars.size(), trial.actions.size(), trial.buttons.size(), trial.lists.size(),
