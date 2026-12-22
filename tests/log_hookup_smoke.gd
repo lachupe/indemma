@@ -211,8 +211,18 @@ func run() -> void:
 	var levelled: Array = rules.core.actions.values().filter(func(rule: Dictionary) -> bool: return InputProfile.rule_of(rule) == "level")
 	check(levelled.size() == 1 and int(levelled[0]["level"]) == 3 and int(rules.fate_of_entry(menu.entry)["level"]) == 3,
 		"Set level writes a #level line that rules the line: %s" % [levelled])
-	for rule: Dictionary in levelled:
-		rules.remove_rule_of(rule)
+	var fate: LineFateDialog = app.session_controller.fate_dialog
+	var level_key: String = InputProfile.action_key(levelled[0])
+	var answers: Array[RuleSave.Answer] = []
+	await await_frames_until(func() -> bool: return not rules.tree.saving(), 20.0)
+	rules.tree.saved.connect(func(answer: RuleSave.Answer) -> void: answers.append(answer))
+	fate.open_rule(rules.rule_now(level_key))
+	fate.level_button.select(6)
+	fate.save()
+	await await_frames_until(func() -> bool: return not rules.tree.saving(), 20.0)
+	check(not fate.visible and int(rules.rule_now(level_key).get("level", -1)) == 5 and answers.size() == 1 and answers[0].written,
+		"the app's own window saves an edit in one save: %s, %d saves" % [fate.error_label.text, answers.size()])
+	rules.remove_rule_of(rules.rule_now(level_key))
 	menu.choose(LogMenu.EDIT_FATE)
 	await settle(1)
 	var dialog: LineFateDialog = app.session_controller.fate_dialog

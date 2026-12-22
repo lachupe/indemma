@@ -1382,7 +1382,10 @@ func _shown_action(layer: InputProfile, key: String) -> Dictionary:
 	return action
 
 func _locate(word: String, rule: String, layer: InputProfile = null) -> Array:
-	for key: String in [">" + word.trim_prefix(">"), ("" if rule == "action" else rule + " ") + word]:
+	return _locate_keys(PackedStringArray([">" + word.trim_prefix(">"), ("" if rule == "action" else rule + " ") + word]), rule, layer)
+
+func _locate_keys(keys: PackedStringArray, rule: String, layer: InputProfile = null) -> Array:
+	for key: String in keys:
 		var from: InputProfile = layer if layer != null else holder(PackedStringArray(["action|" + key]))
 		if from != null and from.actions.has(key) and InputProfile.rule_of(from.actions[key]) == rule:
 			return [from if layer != null else owner_of(from), key, from]
@@ -1448,19 +1451,20 @@ func _unaction(args: String, rule: String) -> void:
 	if _stopped:
 		return
 	var word: String = str(picked[1]).strip_edges()
-	var name: String = "#un" + ("action" if rule == "action" else rule)
-	var what: String = RULE_NAMES[rule]
 	if rule == "gag" and word.is_valid_int():
 		var listed: Array[Dictionary] = gags()
 		var number: int = int(word)
 		if number < 1 or number > listed.size():
-			_fail("%s: no Gag %d (#gag lists them)." % [name, number])
+			_fail("#ungag: no Gag %d (#gag lists them)." % number)
 			return
 		var chosen: Dictionary = listed[number - 1]
 		word = str(chosen["label"]) if not str(chosen["label"]).is_empty() else str(chosen["pattern"])
-	var found: Array = _locate(word, rule, picked[0])
+	_remove(_locate(word, rule, picked[0]), word, rule)
+
+func _remove(found: Array, word: String, rule: String) -> void:
+	var what: String = RULE_NAMES[rule]
 	if found.is_empty():
-		_fail("%s: no %s %s." % [name, what, word])
+		_fail("#un%s: no %s %s." % [rule, what, word])
 		return
 	var layer: InputProfile = found[0]
 	var key: String = found[1]
@@ -1516,13 +1520,15 @@ func set_action_on(label: String, on: bool, only_rule: String = "") -> bool:
 		return true
 	return false
 
-func set_key_on(key: String, on: bool) -> bool:
+func rule_now(key: String) -> Dictionary:
 	_actions_built()
-	var action: Dictionary = _by_key.get(key, {})
+	return _by_key.get(key, {})
+
+func set_key_on(key: String, on: bool) -> bool:
+	var action: Dictionary = rule_now(key)
 	if action.is_empty():
 		return false
-	var label: String = str(action["label"])
-	var found: Array = _locate(label if not label.is_empty() else str(action["pattern"]), InputProfile.rule_of(action))
+	var found: Array = _locate_keys(PackedStringArray([key]), InputProfile.rule_of(action))
 	if found.is_empty():
 		return false
 	_switch(found, on)
@@ -1554,8 +1560,7 @@ func _switch(found: Array, on: bool) -> void:
 	hold(layer, "action|" + key, row)
 
 func home_of(action: Dictionary) -> InputProfile:
-	var label: String = str(action.get("label", ""))
-	var found: Array = _locate(label if not label.is_empty() else str(action["pattern"]), InputProfile.rule_of(action))
+	var found: Array = _locate_keys(PackedStringArray([InputProfile.action_key(action)]), InputProfile.rule_of(action))
 	return core if found.is_empty() else found[0]
 
 func reactions_without(layer: InputProfile, key: String) -> Reactions:
@@ -1576,7 +1581,77 @@ func reactions_without(layer: InputProfile, key: String) -> Reactions:
 
 func remove_rule_of(action: Dictionary) -> void:
 	var label: String = str(action.get("label", ""))
-	_unaction(label if not label.is_empty() else str(action["pattern"]), InputProfile.rule_of(action))
+	var rule_kind: String = InputProfile.rule_of(action)
+	_remove(_locate_keys(PackedStringArray([InputProfile.action_key(action)]), rule_kind), label if not label.is_empty() else str(action["pattern"]), rule_kind)
+
+class RuleChange extends RefCounted:
+	var layer: InputProfile
+	var order: Array[String] = []
+	var before: Dictionary[String, InputProfile.Line] = {}
+	var after: Dictionary[String, String] = {}
+
+func change_rules(lines: Array[Array], old: Dictionary, answer: Callable) -> void:
+	var fresh: Dictionary[String, Dictionary] = {}
+	for line: Array in lines:
+		var parsed: Dictionary = InputProfile.parse_rule(str(line[0]), str(line[1]))
+		if parsed.has("error"):
+			answer.call(str(parsed["error"]))
+			return
+		fresh[InputProfile.action_key(parsed)] = parsed
+	var old_key: String = InputProfile.action_key(old)
+	var found: Array = [] if old.is_empty() else _locate_keys(PackedStringArray([old_key]), InputProfile.rule_of(old))
+	var change := RuleChange.new()
+	change.layer = _layer_named(TypedRead.text(old, "layer")) if found.is_empty() else found[0]
+	change.order.assign(change.layer.actions.keys())
+	var touched: Array[String] = []
+	touched.assign(fresh.keys())
+	var gives_way: bool = not found.is_empty() and not fresh.has(old_key)
+	if gives_way:
+		touched.append(old_key)
+	for key: String in touched:
+		_tripped.erase(key)
+		change.before[key] = change.layer.line_held("action|" + key)
+	for key: String in fresh:
+		hold(change.layer, "action|" + key, fresh[key])
+	if gives_way:
+		_give_way(change.layer, old_key, found[2])
+	for key: String in touched:
+		change.after[key] = change.layer.line_of("action|" + key) if change.layer.actions.has(key) else ""
+	changed.emit("edited", change.layer)
+	tree.save(change.layer, _change_saved.bind(change, answer))
+
+func _layer_named(named: String) -> InputProfile:
+	return character if named == character.name and named != core.name else core
+
+func _give_way(layer: InputProfile, key: String, from: InputProfile) -> void:
+	var row: Dictionary = from.actions[key].duplicate()
+	drop(layer, "action|" + key)
+	if holder(PackedStringArray(["action|" + key])) != null:
+		row["on"] = false
+		hold(layer, "action|" + key, row)
+
+func _change_saved(saved: RuleSave.Answer, change: RuleChange, answer: Callable) -> void:
+	if not saved.written:
+		_take_back(change)
+	if answer.is_valid():
+		answer.call(saved.error)
+
+func _take_back(change: RuleChange) -> void:
+	var layer: InputProfile = change.layer
+	for key: String in change.before:
+		var stands: String = layer.line_of("action|" + key) if layer.actions.has(key) else ""
+		if stands == change.after[key]:
+			layer.put_line("action|" + key, change.before[key])
+	var now: Dictionary[String, Dictionary] = layer.actions.duplicate()
+	layer.actions.clear()
+	for key: String in change.order:
+		if now.has(key):
+			layer.actions[key] = now[key]
+	layer.actions.merge(now)
+	restack()
+	changed.emit("edited", layer)
+	if tree.saving(tree.own_path(layer)):
+		tree.save(layer)
 
 func rules_of(rule: String) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []

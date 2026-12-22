@@ -1293,7 +1293,7 @@ func lay_bindings() -> PackedStringArray:
 	return resolver.lay(engine.own_layers())
 
 func on_changed(kind: String, layer: InputProfile) -> void:
-	if kind == "tripped":
+	if kind in ["tripped", "edited"]:
 		return
 	engine.tree.save(layer)
 	if kind == "quicks":

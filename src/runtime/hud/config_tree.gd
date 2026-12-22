@@ -241,15 +241,19 @@ func _read_include(name: String) -> InputProfile:
 	_faults[name] = faults
 	return made
 
-func save(layer: InputProfile) -> void:
+func save(layer: InputProfile, then: Callable = Callable()) -> void:
 	var path: String = own_path(layer)
 	var refused := RuleSave.Answer.new()
 	refused.path = path
 	if ScriptRun.refuses(root, "ConfigTree"):
-		refused.said.append("%s: a script run may not write the player's rules (FIX.697)" % root)
+		refused.fail("%s: a script run may not write the player's rules (FIX.697)" % root)
 	elif layer.name.begins_with("include:") or layer.name == "system":
-		refused.said.append("%s is read only: its lines are changed in core.txt or a character's file" % layer.name)
-	if not refused.said.is_empty():
+		refused.fail("%s is read only: its lines are changed in core.txt or a character's file" % layer.name)
+	if not refused.error.is_empty():
+		if then.is_valid():
+			then.call(refused)
+		else:
+			refused.said.append(refused.error)
 		saved.emit(refused)
 		return
 	layer.path = path
@@ -258,7 +262,7 @@ func save(layer: InputProfile) -> void:
 	if not _saves.has(path):
 		_saves[path] = RuleSave.new(path, layer)
 		_saves[path].answered.connect(_answered)
-	_saves[path].ask()
+	_saves[path].ask(then)
 
 func _answered(answer: RuleSave.Answer) -> void:
 	saved.emit(answer)
@@ -275,7 +279,7 @@ func finish_one(path: String) -> void:
 	if not _saves.has(path):
 		return
 	var held: RuleSave = _saves[path]
-	if held.saving():
+	while held.saving():
 		IoQueue.settle(path)
 		held.deliver()
 	_saves.erase(path)

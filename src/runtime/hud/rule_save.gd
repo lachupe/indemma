@@ -14,6 +14,8 @@ class Answer extends RefCounted:
 	var number: int = 0
 	var path: String = ""
 	var said: PackedStringArray = []
+	var error: String = ""
+	var unsaved: String = ""
 	var written: bool = false
 	var applied: bool = false
 	var relaid: bool = false
@@ -23,6 +25,14 @@ class Answer extends RefCounted:
 	var read: InputProfile
 	var taken: PackedStringArray = []
 
+	func fail(why: String, after: String = "") -> void:
+		error = why
+		unsaved = after
+
+class Wait extends RefCounted:
+	var number: int = 0
+	var then: Callable
+
 var path: String = ""
 var layer: InputProfile
 var _asked: int = 0
@@ -31,6 +41,7 @@ var _applied: int = 0
 var _lock := Mutex.new()
 var _request: Request = null
 var _answers: Array[Answer] = []
+var _waits: Array[Wait] = []
 var _written: int = 0
 var _written_text: String = ""
 var _written_state: InputProfile = null
@@ -42,8 +53,13 @@ func _init(of_path: String, of_layer: InputProfile) -> void:
 func saving() -> bool:
 	return _answered < _asked
 
-func ask() -> void:
+func ask(then: Callable = Callable()) -> void:
 	_asked += 1
+	if then.is_valid():
+		var wait := Wait.new()
+		wait.number = _asked
+		wait.then = then
+		_waits.append(wait)
 	var request := Request.new()
 	request.number = _asked
 	request.applied = _applied
@@ -55,9 +71,10 @@ func ask() -> void:
 	var waiting: bool = _request != null
 	_request = request
 	_lock.unlock()
-	if waiting:
-		return
-	IoQueue.in_order(work.bind(self), path)
+	if not waiting:
+		IoQueue.in_order(work.bind(self), path)
+	if then.is_valid():
+		IoQueue.hurry_shared()
 	if IoQueue.shared() == null:
 		deliver()
 
@@ -85,7 +102,7 @@ func _write(request: Request) -> Answer:
 	var known: String = _written_text if ahead else request.seen
 	var held: Variant = ConfigTree.whole_text(path) if FileAccess.file_exists(path) else known
 	if held == null:
-		answer.said.append("%s, so it is not saved over: this change is written with your next one, once it can be read" % ConfigTree.unread(path))
+		answer.fail(ConfigTree.unread(path), ", so it is not saved over: this change is written with your next one, once it can be read")
 		return answer
 	var text: String = str(held)
 	var state: InputProfile = request.mine
@@ -99,7 +116,7 @@ func _write(request: Request) -> Answer:
 		if why.is_empty() and not clashes.is_empty():
 			why = CharConfigCopy.keep(path)
 		if not why.is_empty():
-			answer.said.append("%s was changed outside too and is not saved: %s" % [path.get_file(), why])
+			answer.fail("%s was changed outside too and is not saved: %s" % [path.get_file(), why])
 			return answer
 		if lost:
 			answer.said.append("%s lost lines outside the game: the file as it stood before is kept as %s" % [path.get_file(),
@@ -112,7 +129,7 @@ func _write(request: Request) -> Answer:
 	IoQueue.write_replace(path, out)
 	answer.stamp = ConfigTree.stamp_of(path)
 	if not ConfigTree.holds(path, out):
-		answer.said.append("%s cannot be written: this change lasts for this session only" % path.get_file())
+		answer.fail("%s cannot be written" % path.get_file(), ": this change lasts for this session only")
 		return answer
 	answer.written = true
 	answer.text = out
@@ -129,9 +146,17 @@ func deliver() -> void:
 	_answers = []
 	_lock.unlock()
 	for answer: Answer in got:
+		var covered: int = answer.number - _answered
 		_answered = answer.number
 		if answer.written and answer.number == _asked:
 			_applied = answer.number
 			answer.applied = true
 			answer.relaid = layer.take_saved(answer.text, answer.state, answer.read, answer.taken)
+		var told: Array[Wait] = []
+		while not _waits.is_empty() and _waits[0].number <= answer.number:
+			told.append(_waits.pop_front())
+		if not answer.error.is_empty() and told.size() < covered:
+			answer.said.append(answer.error + answer.unsaved)
+		for wait: Wait in told:
+			wait.then.call(answer)
 		answered.emit(answer)
