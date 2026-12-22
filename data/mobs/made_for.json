@@ -1685,7 +1685,6 @@
     "line:a well-fed hobbit has set up an inn here, renting out rooms",
     "mr. mugwort",
     "neglectful hobbit farmer",
-    "nob",
     "old hobbit",
     "otho sackville",
     "small hobbit bartender",
@@ -1715,6 +1714,7 @@
    "mobs": [
     "bob the hobbit stable-lad",
     "hobbit child",
+    "nob",
     "nob the hobbit",
     "smiling hobbit child",
     "stoor child",

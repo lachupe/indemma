@@ -28418,7 +28418,8 @@
    "model": {
     "archetype": "hobbit",
     "at": "2026-12-22",
-    "by": "hand"
+    "by": "hand",
+    "height": 1.0
    }
   },
   "nob the hobbit": {
