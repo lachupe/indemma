@@ -95,7 +95,8 @@ For "something is wrong right now": a session joins the player's own running gam
   `call` and `feed` can go round it.
 - Not from a visit: switching Player scripts on (the player does it before the visit), changing the inspector itself, reading or
   changing a field for a pass phrase. The account's name and the pass phrase are masked in every answer, but a picture taken at the
-  login prompt shows the name.
+  login prompt shows the name. A phrase is known by being typed or sent while MUME hides it: typed at an open prompt it is
+  a line like any other, and one under four letters is not masked.
 - The call is a file only the player's own user can read, taken back after a minute. The game calls out to this computer alone, and
   the play server must show the word written in that file before the game says or does anything. Linux only so far.
 - This is the player's own character on the real MUME, without the relay's guard. Send only while the player is there and asked for it;
