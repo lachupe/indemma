@@ -25,6 +25,7 @@ var _owned_needs: Dictionary = {}
 var _owned: Dictionary = {}
 var unread: PackedStringArray = []
 var warmed: Dictionary[String, String] = {}
+var _bare: Dictionary[String, bool] = {}
 
 
 static func shipped_of(source: String) -> Array[Dictionary]:
@@ -171,6 +172,8 @@ func drawn_by_owners() -> void:
 					pieces.append(piece)
 				for shape: Node in pieces:
 					for kind: Dictionary in warm.kinds_of(shape as GeometryInstance3D):
+						if bool(entry.get("bare", false)) and not found.has(ShaderWarmup.kind_id(kind)):
+							_bare[ShaderWarmup.kind_id(kind)] = true
 						take(kind, CATALOGUE)
 						own_need(script, str(kind["m"]), entry)
 				piece.free()
@@ -221,7 +224,7 @@ func put_over() -> void:
 			var id: String = ShaderWarmup.id_of(entry["material"])
 			for key: String in found:
 				var kind: Dictionary = found[key]
-				var under: bool = on.has(str(kind["m"])) or (on.has(str(kind["s"])) and not drawn_over.has(key))
+				var under: bool = on.has(str(kind["m"])) or (on.has(str(kind["s"])) and not drawn_over.has(key) and not _bare.has(key))
 				if under and not str(kind["m"]).begins_with(ShaderWarmup.NODE):
 					var over: Dictionary = {"m": id, "f": kind["f"], "p": kind["p"], "i": kind["i"]}
 					formats[ShaderWarmup.kind_id(over)] = over

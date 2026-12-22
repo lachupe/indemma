@@ -590,18 +590,23 @@ static func _vertical_span(p: Dictionary, origin: Vector3) -> Vector2:
 
 
 static func warm_drawn() -> Array[Dictionary]:
-	var holder := Node3D.new()
 	var doc: Dictionary = JsonFile.fixed(PATH)
 	var crowns := TypedRead.dict(doc, "crowns")
-	for anchor: String in crowns:
-		var roof := MapRoof.new()
-		holder.add_child(roof)
-		draw_plans(roof, anchor, [{"crown": TypedRead.dict(crowns, anchor), "shift": Vector3.ZERO}])
 	var designs: Dictionary = JsonFile.fixed(RING_PATH)
-	for design: String in designs:
-		stand_house(holder, design, Vector3.ZERO, design)
-	add_course(holder, "Course", [AABB(Vector3.ZERO, Vector3.ONE)], material_for("stone"))
-	return [{"piece": holder}]
+	var drawn: Array[Dictionary] = []
+	for faded: bool in [false, true]:
+		var holder := Node3D.new()
+		for anchor: String in crowns:
+			var roof := MapRoof.new()
+			holder.add_child(roof)
+			draw_plans(roof, anchor, [{"crown": TypedRead.dict(crowns, anchor), "shift": Vector3.ZERO}])
+		for design: String in designs:
+			stand_house(holder, design, Vector3.ZERO, design)
+		for node: Node in holder.find_children("*", "Node3D", true, false):
+			if node is MapRoof:
+				(node as MapRoof).set_faded(faded)
+		drawn.append({"piece": holder, "bare": true})
+	return drawn
 
 
 static func draw_plans(roof: MapRoof, anchor_id: String, targets: Array[Dictionary]) -> bool:

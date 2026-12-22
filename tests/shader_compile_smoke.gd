@@ -30,7 +30,6 @@ extends "res://tests/test_support.gd"
 # gl_compatibility, mobile) fails the run when Godot is running another renderer than the one asked for (a
 # fallback). --extra=<res:// or absolute path> adds a shader file to the list, to see the test catch a broken one.
 
-const SHADER_ROOT: String = "res://src"
 const FRAMES_EACH: int = 4
 const NO_INSTANCE_UNIFORM_SHADERS: PackedStringArray = [
 	"res://src/runtime/world/shaders/palette.gdshaderinc",
@@ -97,13 +96,13 @@ func run() -> void:
 	var wanted := option("renderer")
 	check(wanted == "" or wanted == method, "Asked for the %s renderer, running %s (Godot fell back?)" % [wanted, method])
 
-	var files: PackedStringArray = []
+	var files: PackedStringArray = PackedStringArray(ShaderCatalogue.files())
 	var includes: PackedStringArray = []
-	collect(SHADER_ROOT, files, includes)
+	collect(ShaderCatalogue.UNDER, includes)
 	var extra := option("extra")
 	if extra != "":
 		files.append(extra)
-	check(files.size() >= 10, "Found %d .gdshader files under %s" % [files.size(), SHADER_ROOT])
+	check(files.size() >= 10, "Found %d .gdshader files under %s" % [files.size(), ShaderCatalogue.UNDER])
 	var shaders: Array[Dictionary] = []
 	for path in files:
 		var shader := load_shader(path)
@@ -150,14 +149,12 @@ func finish() -> void:
 	print("Shader compile smoke: " + ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
 
-func collect(directory: String, files: PackedStringArray, includes: PackedStringArray) -> void:
+func collect(directory: String, includes: PackedStringArray) -> void:
 	for name in DirAccess.get_files_at(directory):
-		if name.ends_with(".gdshader"):
-			files.append(directory.path_join(name))
-		elif name.ends_with(".gdshaderinc"):
+		if name.ends_with(".gdshaderinc"):
 			includes.append(directory.path_join(name))
 	for name in DirAccess.get_directories_at(directory):
-		collect(directory.path_join(name), files, includes)
+		collect(directory.path_join(name), includes)
 
 ## A shader from the project by resource path, or from anywhere by its text (an --extra outside the project).
 func load_shader(path: String) -> Shader:

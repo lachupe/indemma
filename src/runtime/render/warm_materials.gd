@@ -3,9 +3,17 @@ extends RefCounted
 
 const FADED: float = 0.5
 
-static func compile_only(piece: GeometryInstance3D) -> void:
+static func compile_only(piece: GeometryInstance3D, shown: bool = false) -> bool:
+	var faded: bool = piece.transparency == FADED
 	if RenderPath.method() == "forward_plus":
-		piece.transparency = FADED
+		piece.transparency = 0.0 if shown else FADED
+	return faded
+
+static func unfade(pieces: Array[Node3D]) -> void:
+	for index: int in range(pieces.size()):
+		if is_instance_valid(pieces[index]):
+			compile_only(pieces[index] as GeometryInstance3D, true)
+	pieces.clear()
 
 static func drawn(warm: ShaderWarmup) -> Array[Material]:
 	if warm.known.is_empty():
@@ -14,14 +22,21 @@ static func drawn(warm: ShaderWarmup) -> Array[Material]:
 		RenderingServer.get_rendering_device() != null)
 	var found: Array[Material] = []
 	for id: String in ShaderWarmup.materials_of(parts[0]):
-		if id.begins_with(ShaderWarmup.STD):
-			var plain: BaseMaterial3D = ShaderWarmup.plain_from(id)
-			if plain != null:
-				MaterialLibrary.keep(plain)
-				found.append(plain)
-		elif id.begins_with("res://"):
-			found.append_array(made([id]))
+		var material: Material = material_of(id)
+		if material != null:
+			found.append(material)
 	return found
+
+static func material_of(id: String) -> Material:
+	if id.begins_with(ShaderWarmup.STD):
+		var plain: BaseMaterial3D = ShaderWarmup.plain_from(id)
+		if plain != null:
+			MaterialLibrary.keep(plain)
+		return plain
+	if not id.begins_with("res://"):
+		return null
+	var one: Array[Material] = made([id])
+	return one[0] if not one.is_empty() else null
 
 static func of(ids: Array[String]) -> Array[Material]:
 	var paths: Array[String] = []

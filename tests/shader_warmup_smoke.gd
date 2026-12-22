@@ -348,6 +348,24 @@ func warm_stamp(list: String, folder: String, wanted: int) -> void:
 	DirAccess.remove_absolute(pipes)
 	DirAccess.remove_absolute(stamp)
 
+func fade_steps(stage: Node, shown_frames: Dictionary[Node, int], faded: float) -> Array[String]:
+	var wrong: Array[String] = []
+	if stage == null:
+		return wrong
+	for found: Node in stage.find_children("*", "GeometryInstance3D", true, false):
+		var piece := found as GeometryInstance3D
+		if not piece.has_meta(&"warm_kind"):
+			continue
+		var frame: int = shown_frames.get(piece, 0)
+		if piece.visible:
+			frame += 1
+			shown_frames[piece] = frame
+		var kind: Dictionary = piece.get_meta(&"warm_kind")
+		if not is_equal_approx(piece.transparency, faded if frame <= 1 else 0.0):
+			wrong.append("%s at shown frame %d: %.2f" % [ShaderWarmup.kind_id(kind), frame, piece.transparency])
+	return wrong
+
+
 func pass_spreads() -> void:
 	var folder: String = "user://shader_warmup_smoke-%d" % OS.get_process_id()
 	DirAccess.make_dir_recursive_absolute(folder)
@@ -385,11 +403,18 @@ func pass_spreads() -> void:
 	var most_in_frame: int = 0
 	var frames: int = 0
 	var seen: int = 0
+	var faded: float = WarmMaterials.FADED if RenderPath.method() == "forward_plus" else 0.0
+	var shown_frames: Dictionary[Node, int] = {}
+	var fade_wrong: Array[String] = []
 	while warmup.holding_load() and frames < 2000:
 		await process_frame
 		frames += 1
 		most_in_frame = maxi(most_in_frame, warmup.shown - seen)
 		seen = warmup.shown
+		fade_wrong.append_array(fade_steps(warmup.get_node_or_null("WarmStage"), shown_frames, faded))
+	var twice: int = shown_frames.values().count(2)
+	check(fade_wrong.is_empty() and twice > 0,
+		"every piece is faded from its binding through its first shown frame and opaque from its second (%d seen twice): %s" % [twice, fade_wrong])
 	OS.remove_logger(journal)
 	IoQueue.settle(journal.path)
 	var log_text := FileAccess.get_file_as_string(journal.path)

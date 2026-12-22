@@ -346,9 +346,6 @@ if (( ${#tests[@]} )); then
       echo "quick_gate: WARN $name: ${BASH_REMATCH[1]} error lines (first: ${first:-none found in the log})"
     fi
   done < "$out/tests/results.txt"
-  for log in "$out"/tests/warm_kinds_smoke*.log; do
-    [[ -f "$log" ]] && grep -E '^warm_kinds_smoke: (STALE|WARNING)' "$log" | sed 's/^warm_kinds_smoke: /quick_gate: WARN warm_kinds: /'
-  done
   tests_line="$(python3 tools/gate_json.py get "$out/tests/summary.json" line 2>/dev/null)"
   [[ -z "$tests_line" ]] || echo "quick_gate: tests: $tests_line"
   if (( godot_code != 0 && godot_code != 75 )); then

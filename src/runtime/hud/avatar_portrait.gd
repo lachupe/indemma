@@ -12,7 +12,7 @@ var catalogue := Catalogue.new()
 var _image := TextureRect.new()
 
 static func warm_drawn() -> Array[Dictionary]:
-	return [{"shader": CIRCLE_SHADER.resource_path, "warmed": "its material is made with each portrait (MaterialLibrary.shaded), the unit frame's at the HUD's start"}]
+	return [{"shader": CIRCLE_SHADER.resource_path, "warmed": "only its source: the material is made with each portrait (MaterialLibrary.shaded), the unit frame's as the HUD is built; the canvas pipeline compiles at its first draw (a canvas warm-up is PERF.18)"}]
 
 func _init() -> void:
 	name = "Portrait"

@@ -324,6 +324,7 @@ var steps: int = 0
 var step_lines: PackedStringArray = []
 ## Pass.PLAIN: the piece shown in the frame just drawn.
 var _plain_piece: Node3D = null
+var _unfade: Array[Node3D] = []
 var _released_frames: int = -1
 var _released_ms: int = 0
 var _counted: Dictionary[String, int] = {}
@@ -1113,8 +1114,6 @@ func _plain_place() -> Transform3D:
 	var at: Vector3 = camera.project_position(get_viewport().get_visible_rect().size * 0.5, camera.near + PLAIN_AHEAD)
 	return Transform3D(camera.global_basis.orthonormalized().scaled(Vector3.ONE * PLAIN_SCALE), at)
 
-## Frees the pass's own view and stage at once, before this frame is drawn (the modes that take them down early;
-## _close() lets them go as the frame ends).
 func _free_view() -> void:
 	_building = true
 	_batch.clear()
@@ -1317,6 +1316,7 @@ func _advance(frame_ms: float) -> void:
 		_queue.clear()
 		_end_set()
 		return
+	WarmMaterials.unfade(_unfade)
 	match stage:
 		Stage.PUMP:
 			# The view, two frames after the pass began (the program's first frame is long by itself), then two empty
@@ -1387,8 +1387,6 @@ func _advance(frame_ms: float) -> void:
 					break
 			_mark(Stage.REVEAL, 2, _queue.is_empty())
 		Stage.REVEAL:
-			# The batch before the one just bound: its pipelines were asked for a whole batch earlier. A frame that was
-			# long after pieces were shown waited for theirs all the same: the next ones wait a while, and come singly.
 			if _showed and frame_ms > SLOW_MS:
 				_show = 1
 				_pause_until_ms = now + clampi(int(frame_ms * 2.0), 200, 4000)
@@ -1402,6 +1400,7 @@ func _advance(frame_ms: float) -> void:
 				var piece := _showing.pop_front() as Node3D
 				report_kind("show", piece.get_meta(&"warm_kind"), shown + 1)
 				piece.visible = true
+				_unfade.append(piece)
 				shown += 1
 				_showed = true
 			if _showed:
@@ -1419,8 +1418,9 @@ func _advance(frame_ms: float) -> void:
 					_end_set()
 		Stage.PLAIN:
 			if _plain_piece != null:
-				_plain_piece.visible = false
-				_plain_piece = null
+				if not WarmMaterials.compile_only(_plain_piece as GeometryInstance3D, true):
+					_plain_piece.visible = false
+					_plain_piece = null
 			elif _queue.is_empty():
 				_end_set()
 			else:
@@ -1835,17 +1835,13 @@ func _make_material(id: String) -> void:
 	if _materials.has(id):
 		return
 	report_shader("material", "pass=%s id=%s" % ["tail" if tail else "start", id], id)
-	if id.begins_with(STD):
-		var plain: BaseMaterial3D = plain_from(id)
-		if plain != null:
-			MaterialLibrary.keep(plain)
-			_held.append(plain)
-			_materials[id] = plain
-	elif id.begins_with("res://"):
-		var shader := load(id) as Shader if ResourceLoader.exists(id) else null
-		if shader != null and shader.get_mode() == Shader.MODE_SPATIAL:
-			shader.get_rid()
-			_held.append(shader)
+	var made: Material = WarmMaterials.material_of(id)
+	if made is BaseMaterial3D:
+		_held.append(made)
+		_materials[id] = made
+	elif made is ShaderMaterial:
+		(made as ShaderMaterial).shader.get_rid()
+		_held.append((made as ShaderMaterial).shader)
 	_piece = _short(id)
 
 func _provided(ids: Array[String]) -> void:

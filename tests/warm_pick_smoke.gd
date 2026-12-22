@@ -101,6 +101,9 @@ func check_compile_only() -> void:
 	var feature: MeshInstance3D = FeatureWarm.piece_of(kind(ShaderWarmup.PALETTE, ShaderWarmup.PRIMITIVE_FORMAT))
 	check(feature != null and is_equal_approx(own.transparency, faded) and is_equal_approx(feature.transparency, faded),
 		"a piece made only to compile is faded on Forward+ alone, the warm-up's and FeatureWarm's alike (%s)" % RenderPath.method())
+	var unfaded: bool = WarmMaterials.compile_only(own, true)
+	check(unfaded == (faded > 0.0) and is_equal_approx(own.transparency, 0.0) and not WarmMaterials.compile_only(own, true),
+		"after its first shown frame it is opaque, and says whether it was faded until then")
 	own.free()
 	if feature != null:
 		feature.free()

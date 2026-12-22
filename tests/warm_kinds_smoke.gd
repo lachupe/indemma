@@ -38,6 +38,7 @@ func run() -> void:
 	gate_on_a_tree()
 	walks_expire()
 	walk_alone_named()
+	bare_carries_nothing()
 	print("warm_kinds_smoke: ", "FAILED" if failed else "passed")
 	end_test(1 if failed else 0)
 
@@ -67,6 +68,22 @@ func walk_alone_named() -> void:
 	census.found.assign({"a": {"m": "walked", "s": Census.WALK}, "b": {"m": "owned", "s": Census.CATALOGUE},
 		"c": {"m": "owned", "s": Census.WALK}, "d": {"m": "worn", "s": Census.FIGURE}})
 	check(census.walk_only() == PackedStringArray(["walked"]), "a material only the walk holds is named, one an owner also draws is not")
+
+
+func bare_carries_nothing() -> void:
+	var census := Census.new()
+	var files: Array[String] = ShaderCatalogue.spatial()
+	var bare: Dictionary = {"m": files[0], "f": Mesh.ARRAY_FORMAT_VERTEX | Mesh.ARRAY_FORMAT_NORMAL, "p": Mesh.PRIMITIVE_TRIANGLES, "i": false, "s": Census.CATALOGUE}
+	var kit: Dictionary = {"m": files[1], "f": Mesh.ARRAY_FORMAT_VERTEX | Mesh.ARRAY_FORMAT_COLOR, "p": Mesh.PRIMITIVE_TRIANGLES, "i": false, "s": Census.CATALOGUE}
+	census.found.assign({ShaderWarmup.kind_id(bare): bare, ShaderWarmup.kind_id(kit): kit})
+	census._bare[ShaderWarmup.kind_id(bare)] = true
+	census._overs.append({"material": MaterialLibrary.shaded(load(files[2]) as Shader), "on": [Census.CATALOGUE]})
+	census.put_over()
+	var formats: Array[int] = []
+	for key: String in census.found:
+		if str(census.found[key]["m"]) == files[2]:
+			formats.append(int(census.found[key]["f"]))
+	check(formats.size() == 1 and formats[0] == int(kit["f"]), "an over on the catalogues rides a catalogue's format, not a piece its owner says nothing is drawn over: %s" % [formats])
 
 
 func gate_on_a_tree() -> void:
