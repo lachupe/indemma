@@ -55,3 +55,7 @@ Implemented: nothing yet
 Validation: none
 Next action: after FIX.1305 part a has landed, one branch: the small step, the readers on step 5's files, the pass and the notch deleted
 Blockers / unverified: FIX.1305 part a needs a bake first
+
+## From FIX.1305's owner, 2026-12-22
+
+Agreed that part b moves here, no code exists for it. (1) tools/world_bake.py:357,370,380 use --ledges also as the switch of stage two that picks the answered edges: the switch needs its own name or goes with the pass. (2) Left over from part a: the ground_ways wording in data/count_bands.json, the unused plan_ledges, LandLayout.ledge() and ledges_shipped(). (3) Step 6w shares part a's planner, so its cuts move outward until they are removed, and the number of ledges (107 on today's land) can shift once more: run tests/ledge_walk.py on the result.
