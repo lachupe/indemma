@@ -6,7 +6,10 @@ priority: "P1"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "As shipped a run leaves the height alone; a wheel turn while moving sets only the moving height, one at rest only the resting height"}
+topic_plan: "self"
+fast_check: "tests/travel_zoom_smoke.gd"
+deep_check: "tests/menu_smoke.gd, tests/map_smoke.gd, tests/third_person_camera_smoke.gd"
 ---
 
 # FEAT.726 — High view: a setting for the camera on the move, with a resting height and a moving height
