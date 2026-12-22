@@ -3,9 +3,8 @@ a space and the warning of rooms crowded into one cell."""
 from __future__ import annotations
 
 from bake.layout_py import godot_math as gm
-from bake.layout_py import land_read
+from bake.layout_py import land_read, rect_index
 from bake.layout_py import map_layout as ml
-from bake.layout_py import rect_index
 from bake.layout_py.godot_values import Rect2, Vector2, Vector3i
 
 
