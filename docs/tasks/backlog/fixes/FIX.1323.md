@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "No fighter stands in a stairwell"}
+topic_plan: "self"
+fast_check: "The made-up case of the acceptance as a rule test"
+deep_check: "The ticket's rooms in play or a real package"
 ---
 
 # FIX.1323 — Fighters can stand in a stairwell: RoomOccupantsFight.fight_places() never asks about wells, and out_of_wells returns a bad point when a room's whole lattice is wells
