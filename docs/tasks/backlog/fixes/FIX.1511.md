@@ -71,3 +71,7 @@ HOLD at 04ba0fc4c9 for one line only (a closed shop still asked for the inventor
 ## Quiet listing 2026-12-22
 
 With the C++ session: the listing after a deal goes as a quiet read, so a list longer than a page no longer leaves the pager open and the next Buy refused (the open question of the review). Needs a third look at that one change, and the smokes after LANDED.
+
+## Library 2026-12-22
+
+The quiet listing is only fully sure with indemma-libs 3b9f3ba4 (an older core can end a hidden read on somebody else's line). At 13:25 that commit is not on the libraries' origin/main (516bdb8); the C++ session has it with the coordinator. No hold for this ticket: other quiet reads live with the same limit today, a cut list keeps the rows held back, and the listing is asked for again. Look again at the hand-over.
