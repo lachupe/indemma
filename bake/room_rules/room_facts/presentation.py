@@ -17,6 +17,7 @@ ROCK_LOOK = ("HILLS", "MOUNTAINS", "TUNNEL", "CAVERN", "WATER", "RAPIDS", "SHALL
 SEA_EDGE, OPEN_WATER = "sea_edge", "open_water"
 DECK_FRONTS = ("pier", "jetty", "dock", "landing", "vessel")
 INLAID_LOOKS = ("inlay", "rockdoor")
+LAID_STONE = (*look.STONE_FLOORS, "broken")
 ROAD_WIDTH = {"trail": 1.6, "dirt": 3.6, "gravel": 2.8, "paved": 3.8}
 TRAIL = {"classification": "trail", "style": "trail", "width": 1.6}
 CLIMB_RISE = 0.75
@@ -405,23 +406,34 @@ def path_rooms(w, rid):
     return found
 
 
+def stands_on_laid_stone(w, rid):
+    materials = w.resolve(rid).get("materials")
+    return isinstance(materials, dict) and str(materials.get("floor", "")) in LAID_STONE and w.sky.look_sky(rid) != sky_mod.OPEN
+
+
+def way_style(w, rid, direction):
+    patch = w.resolve(rid)
+    said = (patch.get("trodden") or {}).get(direction, patch.get("road_style"))
+    if said is not None:
+        return str(said)
+    own = w.floors.terrain_of(rid)
+    if own in ("CITY", "INDOORS") or stands_on_laid_stone(w, rid):
+        return "paved"
+    if own in ("HILLS", "MOUNTAINS", "TUNNEL", "CAVERN"):
+        return "gravel"
+    return "dirt" if own == "ROAD" else "trail"
+
+
 def road(w, rid, direction):
     entry = w.catalogue.rooms[rid]["exits"].get(direction, {})
     if not visible_exit(entry):
         return {}
     own = w.floors.terrain_of(rid)
     road_to_road = any(t in w.catalogue.rooms and own == "ROAD" and w.catalogue.field(t, "terrain") == "ROAD" for t in entry["outgoing"])
-    patch = w.resolve(rid)
-    if not road_to_road and "ROAD" not in entry["flags"] and direction not in (patch.get("trodden") or {}):
+    if not road_to_road and "ROAD" not in entry["flags"] and direction not in (w.resolve(rid).get("trodden") or {}):
         return {}
-    classification = "road" if own == "ROAD" else "trail"
-    style = "dirt" if classification == "road" else "trail"
-    if own in ("CITY", "INDOORS"):
-        style = "paved"
-    elif own in ("HILLS", "MOUNTAINS", "TUNNEL", "CAVERN"):
-        style = "gravel"
-    style = str((patch.get("trodden") or {}).get(direction, patch.get("road_style", style)))
-    return {"classification": classification, "style": style, "width": float(ROAD_WIDTH[style])}
+    style = way_style(w, rid, direction)
+    return {"classification": "road" if own == "ROAD" else "trail", "style": style, "width": float(ROAD_WIDTH[style])}
 
 
 def path_arms(w, rid):

@@ -2262,6 +2262,36 @@
    "state": "settled"
   },
   {
+   "id": "way.style",
+   "sees": "what a way between two rooms is drawn as (trail, dirt with ruts, gravel, paved) and how wide: the hand's line first (the side's `trodden`, the room's `road_style`), then paved in a room under a roof or in rock whose words lay a stone floor (flagstones, cobbles, tiles, marble, broken: LAID_STONE), then the terrain's own; under the open sky the terrain decides, whatever the floor. Paved over laid stone shows the bare floor only because the shader says so: terrain_body.gdshaderinc floor_is_street() answers true for every kind of LAID_STONE and a paved way there draws the ground itself; a kind left out of it would lay setts on that floor (tests/test_way_style.py works the shader's own expressions out for every kind). The floor it reads is the room's resolved materials.floor, which must be the floor room_floors.json lays (verify rule way_floors)",
+   "stage": "3 bake Python",
+   "owner": "bake/room_rules/room_facts/presentation.py:way_style",
+   "record": "data/world/rooms.json.gz rooms.*.exits.*.road and rooms.*.roads (style, width, edge_width, partner_style), and its twin rooms.var",
+   "readers": [
+    "bake/room_rules/room_facts/facts.py",
+    "bake/ways/way_receipts.py",
+    "src/shared/map/known_ways.gd",
+    "src/shared/rooms/room_floor.gd",
+    "src/runtime/world/shaders/terrain_body.gdshaderinc"
+   ],
+   "mirrors": [
+    {
+     "file": "tools/found_gd/rooms/map_presentation.gd",
+     "of": "bake/room_rules/room_facts/presentation.py",
+     "parity": "tests/test_way_style.py"
+    }
+   ],
+   "forbid": [],
+   "guards": [
+    "tests/test_way_style.py",
+    "tests/way_style_smoke.gd",
+    "bake/verification/place_checks.py"
+   ],
+   "drawn_check": "tests/test_way_style.py DrawnFloor (what the shader's own expressions draw for a way of each style over each floor kind: a paved way over every laid stone is the floor, a dirt one a track); bake/verification/place_checks.py way_floor_faults() on the shipped rooms",
+   "ticket": "FIX.1408",
+   "state": "settled"
+  },
+  {
    "id": "side.border",
    "sees": "what borders a side of a room where nothing is built, for each run of the side (the rooms across it): the place (field, ruins, hills, mountains, forest, swamp, water, town), the accent each class of side takes (hedge, fence, wall, cairns, rocks, a lip at a drop, trees, reeds), a stated style, growth, a wall the words name, and the opening a way leaves through each barrier (gate, gateway, stile, cleft, gap, ford, door, arch, portal); the edge record's `runs_a` / `runs_b`",
    "stage": "4 edges",

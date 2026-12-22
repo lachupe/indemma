@@ -166,6 +166,23 @@ class Slope(unittest.TestCase):
         self.assertEqual(pc.slope_faults({"1": {"s": "line"}}, self.rooms, self.plates, self.fine - 5.0), [])
 
 
+class WayFloors(unittest.TestCase):
+    def faults(self, said="marble", laid="marble", left="", sky="underground", road="paved"):
+        room = {"look_sky": sky, "look": {"materials": {"floor": said}} if said else {}, "exits": {"east": {"road": {"style": road} if road else {}}}}
+        return pc.way_floor_faults({"1": room}, {"rooms": {"1": laid} if laid else {}, "left": {left: ["1"]} if left else {}})
+
+    def test_the_floor_a_way_reads_is_the_floor_that_is_laid(self):
+        self.assertEqual(self.faults(), [])
+        for given in ({"laid": ""}, {"said": ""}, {"laid": "earth"}, {"said": "earth"}, {"laid": "flagstones"}):
+            with self.subTest(given):
+                self.assertEqual([rid for rid, _why in self.faults(**given)], ["1"])
+
+    def test_a_floor_the_style_does_not_read_is_not_judged(self):
+        for given in ({"laid": "", "left": "shell"}, {"laid": "", "sky": "open"}, {"laid": "", "road": ""}, {"said": "", "laid": "rock"}):
+            with self.subTest(given):
+                self.assertEqual(self.faults(**given), [])
+
+
 class StandingHouse(unittest.TestCase):
     FILE = "res://src/runtime/houses/hut.tscn"
     TABLE: ClassVar[dict] = {FILE: {"size": [8.0, 6.0, 10.0], "faces": {"front": {"leaves": ["leaf"], "opening": {"width": 1.4, "height": 2.6, "depth": 0.1, "shape": "square"}}}}}

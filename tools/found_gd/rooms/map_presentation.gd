@@ -4,6 +4,7 @@ extends RefCounted
 const SIDES: Array[String] = ["west", "north", "east", "south"]
 const OFFSETS: Array[Vector3i] = [Vector3i(-1, 0, 0), Vector3i(0, 1, 0), Vector3i(1, 0, 0), Vector3i(0, -1, 0)]
 const BOUNDARY_RANK: Dictionary = {"none": 0, "fence": 1, "hedge": 2, "rock": 3, "stone": 4}
+const LAID_STONE: Array[String] = ["flagstones", "cobbles", "tiles", "marble", "broken"]
 const ROAD_WIDTH: Dictionary = {"trail": 1.6, "dirt": 3.6, "gravel": 2.8, "paved": 3.8}
 const MapElevationScript = preload("res://tools/found_gd/ground/map_elevation.gd")
 
@@ -743,6 +744,23 @@ static func stated_boundary(catalogue: MapCatalogue, overlay: MapOverlay, id: St
 			return true
 	return false
 
+static func stands_on_laid_stone(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> bool:
+	var materials: Variant = overlay.resolve(catalogue, id).get("materials")
+	return materials is Dictionary and str((materials as Dictionary).get("floor", "")) in LAID_STONE \
+		and SkyRule.on(catalogue, overlay).look_sky(id) != SkyRule.OPEN
+
+static func way_style(catalogue: MapCatalogue, overlay: MapOverlay, id: String, direction: String) -> String:
+	var patch: Dictionary = overlay.resolve(catalogue, id)
+	var said: Variant = (patch.get("trodden", {}) as Dictionary).get(direction, patch.get("road_style"))
+	if said != null:
+		return str(said)
+	var terrain: String = PlaceFloor.terrain_of(catalogue, id)
+	if terrain in ["CITY", "INDOORS"] or stands_on_laid_stone(catalogue, overlay, id):
+		return "paved"
+	if terrain in ["HILLS", "MOUNTAINS", "TUNNEL", "CAVERN"]:
+		return "gravel"
+	return "dirt" if terrain == "ROAD" else "trail"
+
 static func road(catalogue: MapCatalogue, overlay: MapOverlay, id: String, direction: String, whole: bool = false) -> Dictionary:
 	var entry: Dictionary = (catalogue.rooms[id]["exits"] if whole else catalogue.exits_of(id)).get(direction, {})
 	if not visible_exit(entry): return {}
@@ -752,13 +770,8 @@ static func road(catalogue: MapCatalogue, overlay: MapOverlay, id: String, direc
 		if catalogue.rooms.has(target) and terrain == "ROAD" and catalogue.field(target, "terrain") == "ROAD":
 			road_to_road = true
 	if not road_to_road and not "ROAD" in entry["flags"] and not (overlay.resolve(catalogue, id).get("trodden", {}) as Dictionary).has(direction): return {}
-	var classification: String = "road" if terrain == "ROAD" else "trail"
-	var style: String = "dirt" if classification == "road" else "trail"
-	if terrain in ["CITY", "INDOORS"]: style = "paved"
-	elif terrain in ["HILLS", "MOUNTAINS", "TUNNEL", "CAVERN"]: style = "gravel"
-	var patch: Dictionary = overlay.resolve(catalogue, id)
-	style = str((patch.get("trodden", {}) as Dictionary).get(direction, patch.get("road_style", style)))
-	return {"classification": classification, "style": style, "width": float(ROAD_WIDTH[style])}
+	var style: String = way_style(catalogue, overlay, id, direction)
+	return {"classification": "road" if terrain == "ROAD" else "trail", "style": style, "width": float(ROAD_WIDTH[style])}
 
 static func roads(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> Dictionary:
 	if not BuildClock.on:
