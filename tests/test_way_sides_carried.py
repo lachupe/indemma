@@ -9,6 +9,7 @@ import os
 import sys
 import unittest
 from typing import ClassVar
+from unittest import mock
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
@@ -42,6 +43,26 @@ class Carried(unittest.TestCase):
             row["faces"]["b"]["window"]["depth"] = 1.0
         self.assertEqual(self.drifted(staged), [])
         self.assertEqual(self.drifted(lambda row: row.update(drawer="model:space:h", by={"drawer": way_records.MODEL_LEAF_BY})), [])
+
+    def test_a_standing_houses_own_door_is_no_drift_and_any_other_opening_is(self):
+        doors = {"res://a/house.json": {"width": 1.5, "height": 2.7}}
+        decided = dict(self.ROW, by={"drawer": "WayObject", "window": "the doorway piece's opening"})
+
+        def drifted(file, yard=False):
+            row = json.loads(json.dumps(decided))
+            row.update(drawer="model:world", by={"drawer": way_records.MODEL_LEAF_BY}, opening={"width": 1.5, "height": 2.7})
+            row["leaf"].update(size=[1.5, 2.7], opening={"width": 1.5, "height": 2.7})
+            row["faces"]["a"].update(wall="model:world", model={"file": file, "face": "front"})
+            for face in row["faces"].values():
+                face["window"].update(width=1.5, height=2.7)
+            if yard:
+                row["by"]["leaf"] = way_records.YARD_GATE_BY
+                row["leaf"]["per_face"] = {"a": {}, "b": {"kind": "field_gate"}}
+                row["faces"]["b"]["window"]["height"] = 0.9
+            with mock.patch.object(way_rules.model_doors, "standing_opening", side_effect=lambda model: doors.get(model["file"], {})):
+                return way_rules.drifted({"schema": 1, "rows": {"k": decided}}, {"schema": 1, "rows": {"k": row}})
+        self.assertEqual((drifted("res://a/house.json"), drifted("res://a/house.json", yard=True)), ([], []))
+        self.assertEqual(drifted("res://a/hut.glb"), ["k"])
 
     def test_only_the_shell_moves_a_window_along_its_side(self):
         def moved(row):

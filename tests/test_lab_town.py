@@ -2022,7 +2022,7 @@ class RoofFormsAndFoundations(unittest.TestCase):
         self.assertIn("pitch_outside_covering", self.codes(replace(base, look=plan.Look(pitch=46.0, covering="thatch"))))
         self.assertIn("eave_outside_covering", self.codes(replace(base, look=plan.Look(eave=P.q("1.2"), covering="thatch"))))
         with self.assertRaises(ValueError):
-            plan.build(replace(base, look=plan.Look(covering="tile")))
+            plan.build(replace(base, look=plan.Look(covering="canvas")))
 
     def test_a_one_sided_roof_names_its_high_side_and_only_it_does(self):
         base = town.plain("harry")

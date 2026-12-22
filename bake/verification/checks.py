@@ -30,6 +30,8 @@ from bake.inputs import hand_receipts
 from bake.inputs.hand_readers import read_hand_summits, read_land_extras
 from bake.shared.manifest import outputs_off
 from bake.planes.mouth_faults import mouth_faults
+from bake.sockets import waterway
+from bake.verification.place_checks import verify_places, verify_standing_houses
 from bake.land.settle import DECK_UNDERSIDE, deck_end_gap, passage_floor
 from bake.land.story import ground_at
 from bake.shared.story_levels import STORY_LEVEL_TOLERANCE, STORY_STEP_DEFAULT
@@ -55,10 +57,10 @@ STAGES = {
         "fine_file", "doors", "surface_floors", "ledges_parity", "pits", "held", "straight_faces", "open_sides", "mouth_land", "water_verdict",
         "planes_tiles", "canyon_exits", "ground", "seats", "land_faces", "statements", "guarantees", "summit_floors", "deck_ends", "deck_passage",
         "gem_thresholds", "house_faults", "house_pads", "dry_plates_sea", "gem_rims", "landmarks", "edge_table", "side_letters", "footprint_levels",
-        "way_in_words", "water_spikes")),
+        "way_in_words", "water_spikes", "places")),
     SIDES: Stage("7sy", "verify_sides_verdict", "verify.sides", ("frame_water", "secret_faces", "side_rows", "support")),
     CAVES: Stage("7ky", "verify_caves_verdict", "verify.caves", ("masonry",)),
-    PIECES: Stage("8y", "verify_pieces_verdict", "verify.pieces", ("ground_ways", "layout_pieces", "way_records", "way_sides", "hand_receipts", "door_parts")),
+    PIECES: Stage("8y", "verify_pieces_verdict", "verify.pieces", ("ground_ways", "layout_pieces", "way_records", "way_sides", "hand_receipts", "door_parts", "standing_houses")),
     RELEASE: Stage("10", "verify_verdict", "verify", ("far_levels", "manifest")),
 }
 
@@ -494,7 +496,7 @@ def _verify_fine(folder, ledges, pieces, exported=False):
             for key, plate in plates.items():
                 if plate.get("kind") == "bridge" or key in skip:
                     continue
-                if "water" in plate or is_deck(plate):
+                if "water" in plate or is_deck(plate) or waterway.on_slab(plate):
                     continue
                 fx = (plate["c"][0] - box["west"] + 0.5) * FINE - 0.5
                 fy = (box["north"] + 0.5 - plate["c"][1]) * FINE - 0.5
@@ -612,6 +614,8 @@ def _verify_fine(folder, ledges, pieces, exported=False):
     run("house_pads", lambda: verify_house_pads(folder, expect))
     run("dry_plates_sea", lambda: verify_dry_plates_sea(folder, expect))
     run("gem_rims", lambda: verify_gem_rims(folder, expect))
+    run("places", lambda: verify_places(folder, w.fine(), w.world(), expect), surface=True)
+    run("standing_houses", lambda: verify_standing_houses(folder, expect), surface=True)
     run("landmarks", lambda: verify_landmarks(folder, expect))
     for name, files, check in SHIPPED:
         run(name, lambda check=check: check(w, expect), files=files)

@@ -1,0 +1,13 @@
+{
+ "schema": "house-ceilings-1",
+ "says": {
+  "stone": "\\bceilings?\\b[^.;!?]{0,60}\\b(is|are|of|consists?)\\b[^.;!?]{0,60}\\b(stone|rock|marble|granite|brick)\\b|\\b(stone|rock|marble|granite|brick)\\b[^.;!?]{0,30}\\b(lines?|covers?|forms?)\\b[^.;!?]{0,40}\\bceiling\\b|\\bvaulted (stone )?ceiling\\b",
+  "timber": "\\bceilings?\\b[^.;!?]{0,60}\\b(is|are|of|consists?)\\b[^.;!?]{0,60}\\b(wood|wooden|timbers?|oak|oaken|planks|boards|thatch)\\b|\\b(wood|wooden|timbers?|oak|oaken|planks|boards)\\b[^.;!?]{0,30}\\b(lines?|covers?|forms?)\\b[^.;!?]{0,40}\\bceiling\\b|\\b(wooden|oaken|beamed|timbered) ceiling\\b"
+ },
+ "keeps": ["elven", "silvan", "dwarven", "hobbit", "orc", "orcish", "trollish"],
+ "stone_over": ["temple", "shrine", "chapel", "sanctum", "crypt", "tomb", "hall", "halls", "tower", "watchtower", "guardtower", "guardpost", "outpost", "barracks", "keep", "guard", "castle", "fortress", "gatehouse", "vault", "vaults", "citadel", "gate", "gates", "battlement", "minas", "throne", "altar", "ruins"],
+ "no_house": ["road", "square", "passage", "passageway", "checkpoint", "junction", "tunnel", "prison", "dungeon", "catacombs", "cistern", "barrow", "grave", "pit", "tube", "cellar", "cellars", "basement"],
+ "stone_walls": ["marble", "hewn_rock"],
+ "houses": ["house", "home", "cottage", "farmhouse", "farm", "inn", "tavern", "shop", "store", "mill", "hut", "cabin", "stable", "stables", "barn", "lodge", "villa", "mansion", "smithy", "residence"],
+ "strongholds": ["castle", "fortress", "citadel", "keep", "tower", "dungeon", "dungeons", "catacombs", "hall"]
+}

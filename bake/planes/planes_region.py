@@ -1364,7 +1364,8 @@ def water_step(ctx):
     keep_off_rooms = surface_math.circle_extreme(rooms_cores.astype(np.float64), blade_census.CENSUS_WIDTH + 1, True) > 0
     ctx.carve_keep_off = (keep_off_dry, keep_off_rooms); C.canyon_halves = canyon_planes.bed_halves(getattr(ctx.pc, "canyons", None))
     h, wet_new, lev_new, water_info = pf.carve_and_fill(h, win, rooms, win_ids, plates, planes, klass, owner, is_bridge, C, descs, today_land,
-                                                     fine_today, runs_today, levels_today, box, ctx.carve_keep_off, ctx.pc.waded, abrupt_face.wall_points(ctx.canyon_part, ctx.canyon_held) | ctx.hill_held)
+                                                     fine_today, runs_today, levels_today, box, ctx.carve_keep_off, ctx.pc.waded, abrupt_face.wall_points(ctx.canyon_part, ctx.canyon_held) | ctx.hill_held,
+                                                     ctx.pc.waterways)
     timing["water"] = round(time.time() - t, 2)
     game_water = {k: water_info.pop(k) for k in ("_reaches", "_steps", "_label", "_reach_level", "_bars", "_cut_banks")}
     h_nostyle = h.copy()

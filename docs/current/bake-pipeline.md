@@ -406,7 +406,7 @@ the folder check after it is 0.4-5 s. A Godot step's time includes its wait for 
 | 8o | who draws the ground at every point | Python | 7; store 4 | ground_owners.json.gz | 4.6 s |
 | 8i | the land's inputs: country, regions' rock, owned cells, palette | Python | 7; store 4 | land_inputs.bin, 6 kinds | 10.3 s |
 | 8x | the game's layout binary from the store | Python | store 4 | layout.var, room_rows.bin, 1 kind | 7.5 s |
-| 8y | verify the ways, the hand receipts and the layout, before the first Godot step | Python | 7 7c 7k 8w 8x; store (layout) | verdict pieces | not timed |
+| 8y | verify the ways, the hand receipts, the layout and the standing houses, before the first Godot step | Python | 3r 7 7c 7k 8w 8x; store (layout) | verdict pieces | not timed |
 | 8g | the far land's ground rasters as the far draw binds them: grounds, roads, offsets, cover cells, room mask (the game's GroundRaster) | Godot | 7; store 4 | 2 kinds | |
 | 8f | the far levels drawn and packed: the planner keys every tile by the bytes the far shader samples in its footprint (the stored rasters, heights, classes, sea mask, faces, land layers, its field picture) and Godot draws only the tiles whose bytes changed or have no kept draw on this driver; `python3 -m bake.far.far_levels --plan --in=DIR` lists them with the parts and rooms that changed, drawing nothing | Godot | 7; store 7 | far_levels.0-3.bin, 13 kinds | 367.9 s |
 | 8t | the rooms' ground and trees produced where their input changed | Godot shards | 3r 7 8 8w 8x, features.json.gz | 4 kinds | 177.0 s |

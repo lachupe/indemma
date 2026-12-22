@@ -310,7 +310,7 @@
   "bake/land/bank_levels.py": {
    "I001": 1
   },
-  "bake/land/course_heights.py": {
+  "bake/shared/course_heights.py": {
    "I001": 1
   },
   "bake/land/course_joins.py": {

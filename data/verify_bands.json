@@ -1,6 +1,11 @@
 {
  "_doc": "The checks only the release verify makes (bake/verification/checks.py), in the form of data/count_bands.json. No baking step reads this file, so a new check here bakes nothing again; count_bands.json is an input of steps 5 and 7.",
  "rule": {
+  "gems_drawn": "a place built from parts that the bake did not lay and draw falls back to its old drawing: a defect",
+  "gem_channels": "a river led through a place that is dry, at another level or not cut to its bed anywhere is a defect",
+  "gem_rings": "a ring of wall with an open stretch, a module off its line or a module in an opening is a defect",
+  "hand_slopes": "a hand slope whose land falls under the lower of its two floors is a defect",
+  "standing_houses": "a standing house off its door size (a scene of its own size also off its plan), on a pad in a river, or with a way down over one is a defect",
   "way_records": "an exit up or down of the map with no way record, or whose record leads to another room, is a defect",
   "way_kinds": "a way whose record holds another kind than its edge's is a defect",
   "ways_on_ground": "a way over the ground that ends off its two rooms or off the drawn land is a defect",

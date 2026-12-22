@@ -165,7 +165,7 @@ LAND_VERIFY_FILES = ("classes.bin", "cuts.bin", "edges.json.gz", "faces.bin", "h
                      "room_land.json.gz", "sea_mask.bin", "sea_mask.json", "side_probes.json", "sites.json", "surface.json", "surface_mask.bin",
                      "water.bin", "water.json", "water_sheet.bin", "world.json")
 SIDES_VERIFY_FILES = ("cuts.bin", "edges.json.gz", "frame_land.bin", "height_fine.bin", "side_pieces.bin", "water_sheet.bin", "world.json")
-PIECES_VERIFY_FILES = ("cave_shell.bin", "cuts.bin", "edges.json.gz", "height_fine.bin", "heights.json", "ledges.json", "world.json")
+PIECES_VERIFY_FILES = ("cave_shell.bin", "cuts.bin", "edges.json.gz", "height_fine.bin", "heights.json", "ledges.json", "surface.json", "world.json")
 EDGE_PIECES = tuple(("store", kind) for kind in ("door", "edge", "edge_land"))
 
 
@@ -301,7 +301,7 @@ RELEASE_STEPS = {
                reads=tuple(("store", kind) for kind in LAYOUT_KINDS),
                writes=("layout.var", "room_rows.bin", ("store", "baked_export"))),
     "8y": Code(sources=True, data=VERIFY_DATA, entry="bake.tools.verify",
-               reads=world_files(PIECES_VERIFY_FILES) + (("8w", WAYS_RECORDS), ("8w", hand_receipts.FILE), ("8x", "layout.var"), ("8x", "room_rows.bin"))
+               reads=world_files(PIECES_VERIFY_FILES) + (("3r", "rooms.json.gz"), ("8w", WAYS_RECORDS), ("8w", hand_receipts.FILE), ("8x", "layout.var"), ("8x", "room_rows.bin"))
                + tuple(("store", kind) for kind in LAYOUT_KINDS + ("baked_export",)),
                writes=verdicts("pieces")),
     "8g": Code(rows=("far_rasters",), files=(GODOT_RUN,), entry="bake.far.far_rasters",

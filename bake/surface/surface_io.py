@@ -117,6 +117,8 @@ def surface_inputs(rooms, specs, info, fixed, deathtraps, realised, coarse, wate
                  "x": room["x"], "y": room["y"], "z": room["z"], "rect": tuple(rect_of(room))}
         if room.get("house_floor"):
             entry.update(terrain=house_pads.land_terrain(i, rooms), house_floor=True)
+        if room.get("built_floor"):
+            entry["built_floor"] = True
         if i in deathtraps or i in fixed or room["terrain"] == "SHALLOW" or (room["terrain"] == "INDOORS" and CARVED_ROCK.search(room.get("desc") or "")):
             entry["desc"] = room["desc"]
         if room.get("deck_front"):
