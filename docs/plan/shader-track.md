@@ -233,6 +233,19 @@ Facts and owners: `start.held_kinds` (src/runtime/render/shader_warmup.gd:pick),
   cascades row, so the full preset reads as custom and gets the laptop scope.
 - Warm-up state per run: the `warm_scope` lines in the data folder's logs; compiles in play: the long-frame log.
 
+### The same picture with a branch (the lead, 2026-12-22, the user asleep)
+
+Measured on PERF.185's GPU kit (weak chip): a branch that skips work where its weight is 0 leaves the skipped pixels
+exact, but changes the GPU compiler's rounding where the work is still done (up to 11 ulp in room water; 1.2e-4 where a
+noise amplifies it). The phi between a result and its readers changes which inexact folds the compiler makes. So for
+every "same picture" step with a branch:
+- Gate only the expensive calls (noises, hashes); keep the arithmetic as on main, in one place, computed once.
+- The GPU kit shows the skipped pixels bit-exact (the sign of zero only in NORMAL, where the skip makes it) and every
+  control seen. Pixels where the work is still done are reported by size, not hidden and not called "the same".
+- The in-game views decide: main twice first (the capture noise); a view where nothing is computed differently shows
+  max 0; any difference beyond the noise goes to the user's look with its count, largest step and a mask ("a look
+  change without the user's look" stays forbidden).
+
 ## Mac baking (parked)
 
 Run 50046177000 on GitHub's macos-15: Metal works ("Apple Paravirtual device (Apple5)"), the Forward+ export took
