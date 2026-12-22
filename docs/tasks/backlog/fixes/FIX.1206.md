@@ -47,3 +47,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Check 2026-12-22 (House kit)
+
+Checked at f2ebdd82b3: still real in code, 2 row sides in the world. Taken after the wall depth work on the same branch.
