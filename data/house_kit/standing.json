@@ -1,11 +1,11 @@
 {
   "res://src/runtime/houses/sentry_box.tscn": {
-    "size": [16.0, 4.65, 16.0],
+    "size": [8.0, 6.7, 10.0],
     "doorways": ["front"],
     "faces": {
       "front": {
         "leaves": ["leaf_oak"],
-        "opening": {"width": 1.6, "height": 2.65, "depth": 0.14, "sill": 0.0, "shape": "square"}
+        "opening": {"width": 1.4, "height": 2.6, "depth": 0.14, "sill": 0.0, "shape": "square"}
       }
     }
   }

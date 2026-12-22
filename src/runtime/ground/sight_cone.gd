@@ -1,7 +1,7 @@
 class_name SightCone
 extends RefCounted
 
-# What stands between the map camera and the figure: the one test of it (FIX.672). The leaves (palette_canopy.gdshader's
+# What stands between the map camera and the figure: the one test of it (FIX.672). The leaves (sight_cone.gdshaderinc's
 # foliage_amount() is this rule written out; change one, change the other) and the lids (MapRoof.blocks()) both ask it, and
 # SightClear sends the shaders its eye and radius. Pure geometry, in a layer both may use.
 #
@@ -55,6 +55,11 @@ static func amount(eye: Vector3, figure: Vector3, radius: float, point: Vector3)
 
 static func left_out(eye: Vector3, figure: Vector3, radius: float, point: Vector3, in_the_way: float) -> float:
 	return amount(eye, figure, radius, point) * (1.0 - in_the_way)
+
+const KNEE: float = 0.1
+
+static func house_amount(eye: Vector3, figure: Vector3, radius: float, point: Vector3) -> float:
+	return 0.0 if point.y < figure.y - KNEE * radius else amount(eye, figure, radius, point)
 
 ## Whether any of `box` (global, a lid) stands in the cone from the eye to the figure: the cone widened on the ground only
 ## (never up or down), tested along the line every couple of units, from the eye itself (a lid the camera is under or inside

@@ -5,6 +5,7 @@ import math
 
 from tools.house_lab import climb as climb_mod
 from tools.house_lab import far as far_mod
+from tools.house_lab import framing
 from tools.house_lab import hull as H
 from tools.house_lab import parts as P
 from tools.house_lab import plan as plan_mod
@@ -1293,6 +1294,31 @@ def front_faults(doc: dict, m) -> list[str]:
             for key, frame, plaster in front_shares(doc) if frame > float(m.frame_share) * plaster + 1e-6] + frame_gaps(doc, m)
 
 
+def _timber_axes(p: dict) -> tuple[tuple, tuple, tuple]:
+    yaw, roll = math.radians(p["local"]["yaw"]), math.radians(p["roll"])
+    along = (math.cos(yaw), 0.0, -math.sin(yaw))
+    x = tuple(a * math.cos(roll) + u * math.sin(roll) for a, u in zip(along, (0.0, 1.0, 0.0), strict=False))
+    y = tuple(u * math.cos(roll) - a * math.sin(roll) for a, u in zip(along, (0.0, 1.0, 0.0), strict=False))
+    return x, y, (math.sin(yaw), 0.0, math.cos(yaw))
+
+
+def timber_faults(doc: dict) -> list[str]:
+    held = [(p, _timber_axes(p)) for p in doc["placements"] if p["shape"] == "box" and (p["part"] in framing.TIMBERS or p["material"] == "timber")]
+    out = []
+    for p, axes in held:
+        if p["part"] not in framing.TIMBERS:
+            continue
+        long = 0 if p["size"][0] >= p["size"][1] else 1
+        for hand in (-1, 1):
+            ends = [[o + hand * (p["size"][long] / 2 - back) * a + face * p["size"][1 - long] / 2 * c
+                     for o, a, c in zip(p["local"]["origin"], axes[long], axes[1 - long], strict=False)]
+                    for back, face in ((0.0, 0), (framing.POST / 2, -1), (framing.POST / 2, 1))]
+            if not any(q is not p and all(abs(sum((e - o) * a for e, o, a in zip(end, q["local"]["origin"], axis, strict=False))) <= size / 2 + room
+                       for axis, size, room in zip(frame, q["size"], (0.03, 0.03, 0.05), strict=False)) for end in ends for q, frame in held):
+                out.append(f"{p['key']}: its end at ({', '.join(f'{v:.2f}' for v in ends[0])}) meets no timber")
+    return out
+
+
 def run_all(fixture, headings=(0, 90, 180, 270)) -> dict[str, list[str]]:
     faults: dict[str, list[str]] = {}
     for h in headings:
@@ -1306,7 +1332,7 @@ def run_all(fixture, headings=(0, 90, 180, 270)) -> dict[str, list[str]]:
                      ("base", base_closed_faults(doc)), ("column", column_faults(doc)),
                      ("level", level_faults(doc))]
         if P.MEASURES[fixture.family].trim is not None:
-            found_all.append(("front", front_faults(doc, P.MEASURES[fixture.family])))
+            found_all += [("front", front_faults(doc, P.MEASURES[fixture.family])), ("timber", timber_faults(doc))]
         if fixture.roof == plan_mod.BATTLEMENTS:
             found_all.append(("battlement", battlement_faults(doc)))
         if doc["roof"] is not None:
@@ -1503,9 +1529,10 @@ def _edge_samples(f: dict, axis: str, along: tuple[float, float], at: float, out
             yield (at - out_dir * 0.01, -u), (at + out_dir * 0.01, -u)
 
 
-def drawn_gables(doc: dict) -> list[tuple[dict, dict | None]]:
-    placed = {p["key"]: p for p in doc["placements"]}
-    return [(g, placed.get(g["key"])) for g in doc["roof"]["gables"]]
+def drawn_gables(doc: dict) -> list[tuple[dict, list[dict]]]:
+    walls = [p for p in doc["placements"] if p["part"] == "gable"]
+    whole = {p["key"] for p in walls}
+    return [(g, [p for p in walls if g["key"] in whole and f"{p['key']}/".startswith(g["key"] + "/")]) for g in doc["roof"]["gables"]]
 
 
 def roof_form_faults(doc: dict) -> list[str]:
@@ -1523,7 +1550,7 @@ def roof_form_faults(doc: dict) -> list[str]:
         if form == "low" and not f["walkable"]:
             out.append(f"{f['key']} at {deg:.2f} degrees is too steep to walk on")
     for g, drawn in drawn_gables(doc):
-        if drawn is None:
+        if not drawn:
             out.append(f"{g['key']} is listed but not drawn")
             continue
         fields = [f for f in roof["fields"] if f["range"] == g["range"]]
@@ -1536,7 +1563,7 @@ def roof_form_faults(doc: dict) -> list[str]:
         for i in range(1, 20):
             x = ax + dx * i / 20 + (nx / norm if g["step"] else 0.0) * 1e-3
             z = az + dz * i / 20 + (nz / norm if g["step"] else 0.0) * 1e-3
-            want, cut = roof_under(fields, x, z), hull_section(drawn, x, z)
+            want, cut = roof_under(fields, x, z), max((c for p in drawn if (c := hull_section(p, x, z))), key=lambda c: c[1], default=None)
             if want is None or cut is None or abs(cut[1] - want) > 1e-3:
                 out.append(f"{g['key']} stands {'nothing' if cut is None else f'{cut[1]:.3f}'} high at ({x:.2f}, {z:.2f}), "
                            f"not up to the roof's underside {'(none)' if want is None else f'{want:.3f}'}")
@@ -1745,15 +1772,17 @@ def seat_faults(doc: dict) -> list[str]:
         if p is None:
             out.append(f"{f['key']} is listed but not drawn")
             continue
+        inner = edge + math.copysign(0.02, f["ridge"] - edge)
+        x, z = (mid_u, inner) if f["axis"] == "x" else (inner, -mid_u)
         cut = hull_section(p, x, z)
         if cut is None or abs(cut[0] - field_height(f, x, z)) > 0.01:
             out.append(f"{f['key']}: drawn underside {'(none)' if cut is None else f'{cut[0]:.4f}'} differs from the field "
                        f"{field_height(f, x, z):.4f}")
-    for g, p in drawn_gables(doc):
-        if p is None:
+    for g, drawn in drawn_gables(doc):
+        if not drawn:
             out.append(f"{g['key']} is listed but not drawn")
             continue
-        base = p["local"]["origin"][1] - p["size"][1] / 2
+        base = min(p["local"]["origin"][1] - p["size"][1] / 2 for p in drawn)
         if abs(base - g["base"]) > JOINT_TOLERANCE:
             out.append(f"{g['key']}: gable base {base} is not the wall top {g['base']}")
     return out

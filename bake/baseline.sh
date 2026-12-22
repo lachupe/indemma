@@ -80,7 +80,7 @@ Made $(date -Is) by \`bake/baseline.sh freeze\` in $root at commit $(git rev-par
 - $(basename "$map"): a copy of $map (map.conf's map).
 - 2/out/reading_facts.json: replaced by store pieces from bake.step_folders try 2, 2p, props, 3l, 3, 3r; the land stages make the settle input from the 3l and 3r pieces (bake/room_rules/settle_input.py).
 - arda.path: the Arda inputs (arda-dem/, me-gis/) read in place, not copied: $arda.
-- No --ledges (tools/height_quick_world.sh's recipe has none); found.json's \`bake\` section is read from the checkout
+- No --ledges; found.json's \`bake\` section is read from the checkout
   (data/overlays/found.json, tracked), so a check on a branch whose found.json changed is not comparable.
 - SHA256SUMS: the files above. Logs: try-logs/step*.try.log and the step.log in each step folder.
 EOF

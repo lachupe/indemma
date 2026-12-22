@@ -48,7 +48,6 @@
   "src/runtime/hud/hud.gd": 1336,
   "tests/local_spaces_synthetic_smoke.gd": 1037,
   "bake/inputs/room_reading.py": 2045,
-  "tests/editor_smoke.gd": 818,
   "src/runtime/rooms/rock_mass.gd": 1091,
   "src/runtime/world/map_horizon.gd": 1411,
   "src/runtime/features/console_panel.gd": 1421,

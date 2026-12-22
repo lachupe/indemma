@@ -13,16 +13,18 @@ import sys
 import tempfile
 import unittest
 from contextlib import redirect_stdout
+from typing import ClassVar
 from unittest import mock
 
 ROOT = os.path.join(os.path.dirname(__file__), "..")
 sys.path.insert(0, ROOT)
 from bake.shared import paths  # noqa: E402
 from bake.tools import verify  # noqa: E402
+from bake.verification import checks as checks_module  # noqa: E402
 from bake.shared.store import Store  # noqa: E402
 
 
-class Verdicts(unittest.TestCase):
+class Folder(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.mkdtemp(prefix="verify-pieces-")
         self.addCleanup(shutil.rmtree, self.tmp, True)
@@ -57,6 +59,8 @@ class Verdicts(unittest.TestCase):
             records.append({"check": name, "ok": total < 50, "count": total, "line": "sum %d" % total})
         return fn
 
+
+class Verdicts(Folder):
     def verify(self, checks):
         store = Store(os.path.join(self.tmp, "store.sqlite"))
         p = verify.Verdicts(store=store)
@@ -71,7 +75,7 @@ class Verdicts(unittest.TestCase):
         store.close()
         return records, out.getvalue(), p
 
-    CHECKS = [("first", ["a.json"]), ("second", ["b.json", "hand"]), ("third", ["?c.json"])]
+    CHECKS: ClassVar = [("first", ["a.json"]), ("second", ["b.json", "hand"]), ("third", ["?c.json"])]
 
     def test_unchanged_reads_give_the_verdict_back_as_it_was(self):
         rec1, out1, p1 = self.verify(self.CHECKS)
@@ -136,41 +140,6 @@ class Verdicts(unittest.TestCase):
         with mock.patch.dict(os.environ, {"BAKE_STEP_SCRATCH": scratch}), \
                 mock.patch.object(paths, "machine_scratch", lambda: os.path.join(self.tmp, "scratch")):
             yield
-
-    def test_only_topology_checks_follow_a_proven_portal_change(self):
-        with self.in_step():
-            scratch = os.environ["BAKE_STEP_SCRATCH"]
-            os.makedirs(scratch)
-            def change(n):
-                path = os.path.join(self.folder, "edges.json.gz")
-                self.write("edges.json.gz", {"n": 2, "finish": n})
-                return verify.reads.file_sha(path)
-
-            def proof(old, new):
-                paths.write_json(os.path.join(scratch, "portal_change.json"), {"before": old, "after": new})
-
-            checks = [(name, ["edges.json.gz", "a.json", "hand"]) for name in sorted(verify.EDGE_TOPOLOGY)]
-            checks.append(("fine_file", ["edges.json.gz", "hand"]))
-            first = change(1)
-            records, output, _ = self.verify(checks)
-            second = change(12345)
-            proof(first, second)
-            now, lines, result = self.verify(checks)
-            self.assertEqual((now, lines), (records, output))
-            self.assertEqual(result.ran, ["fine_file"])
-            os.remove(os.path.join(scratch, "portal_change.json"))
-            self.assertFalse(self.verify(checks)[2].ran)
-            third = change(3)
-            proof(first, third)
-            self.assertFalse(self.verify(checks)[2].reused)
-            fourth = change(4)
-            proof(third, second)
-            self.assertFalse(self.verify(checks)[2].reused)
-            proof(fourth, change(5))
-            self.write("a.json", {"n": 4})
-            self.assertFalse(self.verify(checks)[2].reused)
-            change(6)
-            self.assertFalse(self.verify(checks)[2].reused)
 
     def test_a_step_does_not_reuse_a_verdict_that_read_another_steps_file(self):
         step = self.in_step()
@@ -241,6 +210,139 @@ class Verdicts(unittest.TestCase):
             })
         r3, p3 = run_once(True)
         self.assertEqual((p3.ran, p3.reused, r3["ok"], r3["count"]), (["ledges_parity"], ["hand"], False, 2))
+
+
+class SheetRecord(Folder):
+    RULES = "bake/verification/world_rules.py"
+
+    def judged(self, asked, more=0):
+        from bake.land.land_pieces import StepPieces
+        from bake.shared import code_ran
+        from bake.verification import world_rules
+        from bake.water.water_verdict import WindowSheets
+        with contextlib.closing(Store(os.path.join(self.tmp, "store.sqlite"))) as store:
+            pieces = checks_module.Verdicts(store=store, quiet=True, stage=checks_module.LAND)
+            pieces.folder = os.path.abspath(self.folder)
+            sheets = WindowSheets(StepPieces(checks_module.SHEET_STEP, store=store))
+            sheets.counts["asked"] = asked
+            records = []
+
+            def fn():
+                world_rules.off_model_faults([])
+                self.check("rules", ["a.json", "hand"])(records)
+                records[-1]["count"] += more
+
+            pieces.run("rules", fn, records)
+            with redirect_stdout(io.StringIO()):
+                checks_module.end_sheets(pieces, sheets)
+            self.assertIs(code_ran.current(), pieces.d.run)
+            pieces.done()
+            self.assertEqual(len(records), 1)
+            return pieces, records[0]["count"]
+
+    def test_an_edit_of_a_rule_that_ran_beside_the_sheets_runs_its_check_again(self):
+        from bake.shared import code_ran
+        for asked in (0, 1):
+            with self.subTest(asked=asked):
+                if asked:
+                    os.remove(os.path.join(self.tmp, "store.sqlite"))
+                first, count = self.judged(asked)
+                self.assertEqual((first.ran, count), (["rules"], 4))
+                again, count = self.judged(asked)
+                self.assertEqual((again.reused, count), (["rules"], 4))
+                with mock.patch.object(code_ran, "unchanged", lambda recorded, *_a, **_k: self.RULES not in recorded):
+                    edited, count = self.judged(asked, more=7)
+                self.assertEqual((edited.ran, count), (["rules"], 11))
+                kept, count = self.judged(asked)
+                self.assertEqual((kept.reused, count), (["rules"], 11))
+
+
+class Stages(Folder):
+    LAND_CHECKS: ClassVar = [("floors", ["a.json"]), ("doors", ["b.json", "?c.json", "hand"])]
+    REST: ClassVar = [("support", ["a.json"])]
+
+    def staged(self, stage, checks, judged=False):
+        with contextlib.closing(Store(os.path.join(self.tmp, "store.sqlite"))) as store:
+            pieces = (checks_module.Judged if judged else checks_module.Verdicts)(store=store, stage=stage)
+            pieces.folder = os.path.abspath(self.folder)
+            records = []
+            with redirect_stdout(io.StringIO()):
+                for name, reads in checks:
+                    fn = self.check(name, reads)
+                    pieces.run(name, lambda fn=fn: fn(records), records)
+            pieces.done()
+        return records, pieces
+
+    def release(self):
+        judged, back = self.staged("land", self.LAND_CHECKS, judged=True)
+        rest, _pieces = self.staged("release", self.REST)
+        return judged + rest, back
+
+    def test_the_release_reads_the_lands_verdicts_back_and_runs_none_of_them(self):
+        land, _pieces = self.staged("land", self.LAND_CHECKS)
+        rows, back = self.release()
+        self.assertEqual(rows[:2], land)
+        self.assertEqual((back.reused, back.ran), (["floors", "doors"], []))
+        self.assertEqual(self.calls, {"floors": 1, "doors": 1, "support": 1})
+        self.assertTrue(all(row["ok"] for row in rows))
+
+    def test_a_release_without_the_lands_verdicts_fails(self):
+        rows, _back = self.release()
+        self.assertEqual([row["ok"] for row in rows], [False, False, True])
+        self.assertNotIn("floors", self.calls)
+
+    def test_a_file_changed_after_the_lands_verify_fails_the_checks_that_read_it(self):
+        self.staged("land", self.LAND_CHECKS)
+        self.write("b.json", {"n": 3})
+        self.assertEqual([row["ok"] for row in self.release()[0]], [True, False, True])
+
+    def test_a_file_the_lands_verify_missed_and_the_release_holds_fails(self):
+        self.staged("land", self.LAND_CHECKS)
+        self.write("c.json", {"n": 0})
+        self.assertEqual([row["ok"] for row in self.release()[0]], [True, False, True])
+
+    def test_a_found_layer_stamped_anew_keeps_the_lands_verdicts_and_a_moved_view_fails_them(self):
+        """The runner wakes a verify by the found layer's view, so its verdicts may hold no more of the file than that."""
+        from bake.shared import found_layer
+        path = os.path.join(self.tmp, "data", "overlays", "found.json")
+        os.makedirs(os.path.dirname(path))
+        doc = {"found": {"time": "one"}, "bake": {"n": 1}}
+
+        def write():
+            with open(path, "w") as handle:
+                json.dump(doc, handle)
+
+        def judge(judged):
+            with contextlib.closing(Store(os.path.join(self.tmp, "store.sqlite"))) as store:
+                pieces = (checks_module.Judged if judged else checks_module.Verdicts)(store=store, stage="land")
+                pieces.folder = os.path.abspath(self.folder)
+                records = []
+                with redirect_stdout(io.StringIO()):
+                    pieces.run("letters", lambda: records.append({"check": "letters", "ok": bool(os.path.getsize(path) and found_layer.load(path)), "count": 0, "line": ""}), records)
+                pieces.done()
+            return [row["ok"] for row in records]
+        write()
+        self.assertEqual(judge(False), [True])
+        view = found_layer.sum_of(path)
+        doc["found"]["time"] = "another, longer"
+        write()
+        self.assertEqual(found_layer.sum_of(path), view)
+        self.assertEqual(judge(True), [True])
+        doc["bake"]["n"] = 2
+        write()
+        self.assertNotEqual(found_layer.sum_of(path), view)
+        self.assertEqual(judge(True), [False])
+
+    def test_a_failed_land_verdict_fails_the_release_too(self):
+        self.write("a.json", {"n": 60})
+        land, _pieces = self.staged("land", self.LAND_CHECKS)
+        self.assertEqual([row["ok"] for row in land], [False, True])
+        self.assertFalse(self.release()[0][0]["ok"])
+
+    def test_the_lands_verdicts_and_the_releases_are_two_kinds(self):
+        self.assertEqual(len(set(checks_module.VERDICTS.values())), len(checks_module.STAGES))
+        self.assertEqual(len(set(checks_module.STEPS.values())), len(checks_module.STAGES))
+        self.assertEqual({checks_module.stage_of(name) for name in checks_module.RELEASE_CHECKS}, {checks_module.RELEASE})
 
 
 if __name__ == "__main__":

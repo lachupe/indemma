@@ -1,4 +1,5 @@
 # tier: map
+# world: readonly
 extends "res://tests/test_support.gd"
 
 # The ways into buildings drawn as a model stand on their room's side line (FEAT.224 tower entrances, 2026-11-12; the user at End of the
@@ -10,7 +11,6 @@ extends "res://tests/test_support.gd"
 #   ./run.sh --headless --script tests/building_fronts_smoke.gd -- --map=/path/to/arda.xml
 
 const MapSource = preload("res://tests/map_source.gd")
-const MapReportTool = preload("res://tools/map_report.gd")
 const Census = preload("res://tools/building_fronts_census.gd")
 const RATCHET: String = "res://tests/building_fronts_ratchet.json"
 
@@ -27,7 +27,7 @@ func run() -> void:
 		end_test(0)
 		return
 	var map_path: String = MapSource.require()
-	var loaded: Dictionary = MapReportTool.load_map(map_path, MapSource.stack([MapSource.OVERLAY]))
+	var loaded: Dictionary = open_baked_parts(map_path)
 	check(not loaded.has("error"), "the map loads: %s" % str(loaded.get("error", "")))
 	if loaded.has("error"):
 		end_test(1)
@@ -49,5 +49,8 @@ func run() -> void:
 	for row: Dictionary in census["rows"]:
 		if bool(row.get("moved", false)):
 			check(not bool(row.get("buried", false)), "%s %s (%s, moved): land %s over its base, inside the land" % [row["room"], row["dir"], row["space"], row.get("land_over_base", "-")])
+		if not is_zero_approx(float(row.get("rise", 0.0))):
+			check(absf(float(row["base_over_floor"])) <= 0.3 and float(row["land_over_base"]) <= 0.5, "%s %s (%s): its base stands on the ground the bake laid at its row's rise %s: %s over it, land %s over the base" % [
+				row["room"], row["dir"], row["space"], row["rise"], row["base_over_floor"], row["land_over_base"]])
 	print("building_fronts_smoke: %s" % JSON.stringify(counts, "", true))
 	end_test(1 if failed else 0)

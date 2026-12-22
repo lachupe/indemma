@@ -323,14 +323,15 @@ def door_area(C, r, letter, f_here):
     its mouth and the door is not set against a wall of land. Its cheeks either side of the door and its back lean back DOOR_LEAN up to the
     face's top and wander DOOR_WANDER (8604 High Ledge: a rect's sides stood as two tall flat cut cheeks). The coarse land is not levelled
     (that made a square shelf)."""
-    from bake.edges.door_sites import DOOR_LEAN_INSIDE, out_reach
+    from bake.edges.door_sites import DOOR_LEAN_INSIDE, level_of, out_reach
     ex, ny = SIDE_VEC[letter]
     cx, cy = door_point(C, r, letter)
     ci, cj = pt_of(cx, cy)
     entrance = (C.portal_sides.get((r["id"], letter)) if getattr(C, "portal_sides", None) else None) or {}
     cells = entrance.get("cells") or []
     deep = min(DOOR_DEEP, out_reach(cells)[1])
-    return make_area("niche", (ci, cj, ex, ny, DOOR_HALF, deep), f_here + 0.05, mode="min", weight=10.0, fade=1.5, room=r["id"], why="portal door",
+    level = level_of({"room": r["id"], "ground_room": entrance.get("ground_room")}, lambda i: f_here if i == str(r["id"]) else (C.rooms.get(i) or {}).get("f"))
+    return make_area("niche", (ci, cj, ex, ny, DOOR_HALF, deep), level + 0.05, mode="min", weight=10.0, fade=1.5, room=r["id"], why="portal door",
                      rise=FACE_TOP, lean=DOOR_LEAN if cells else DOOR_LEAN_INSIDE)
 
 

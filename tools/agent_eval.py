@@ -25,7 +25,7 @@ class Case:
 
 
 def decision(number):
-    path, = (ROOT / "docs/adr").glob(f"{number}-*.md")
+    path, = (ROOT / "docs/adr").rglob(f"{number}-*.md")
     return path.read_text().split("## Decision\n", 1)[1].split("\n## ", 1)[0].strip()
 
 
