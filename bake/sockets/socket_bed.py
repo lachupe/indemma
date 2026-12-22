@@ -37,7 +37,7 @@ from bake.shared import keyed_table
 from bake.sockets import bed_outline
 from bake.sockets import curtain_walls, gem_layout
 from bake.sockets import waterway
-from bake.inputs import ditch_spec, hand_layers
+from bake.inputs import ditch_spec, earthworks_spec, hand_layers
 from bake.shared.surface_recipe import CLASS_OF
 
 UP_WAY = 2.0            # units: a way up from a room stands this over it (surface_io.UP_WAY, planes_faces.STEP_DEFAULT)
@@ -337,11 +337,13 @@ def plug_parts(plugs, size, pieces=None):
     return out
 
 
-def resolve(rows, id_of, pieces):
+def resolve(rows, id_of, pieces, works=None):
     """The gems_hand.json rows the bake lays (socket land), with bake room ids: [{"id", "gem", "piece", "space", "rooms" {id: place},
     "cells" [(x, y)] or None (a size centred on the rooms), "span" (w, h) cells, "turn", "base", "share", "size" (w, d), "floor", "sink"}],
-    and [(row id, reason)] for the rows not laid. `id_of` {overlay key: bake room id}; `pieces` gem_pieces()."""
+    and [(row id, reason)] for the rows not laid. `id_of` {overlay key: bake room id}; `pieces` gem_pieces();
+    `works` earthworks_spec.dikes(), read from the hand's layout when not given."""
     out, refused = [], []
+    works = earthworks_spec.dikes() if works is None else works
     for row in rows:
         ident = str(row.get("id"))
         if row.get("socket") == "floor":
@@ -421,7 +423,12 @@ def resolve(rows, id_of, pieces):
                 out.pop()
                 continue
         if row.get("ditch"):
-            out[-1]["ditch"] = dict(row["ditch"])       # the dike before its gate, held under the bed's level (socket_fit.ditch_part())
+            ditch = earthworks_spec.outside_ditch(row, works)
+            if ditch is None:
+                refused.append((ident, "ditch names no side and %s has no dike along its sides" % row.get("space")))
+                out.pop()
+                continue
+            out[-1]["ditch"] = ditch
         told = row.get("told") if row.get("told") is not None else (gem or {}).get("told")
         out[-1].update(scale=1.0 if row.get("scale", "auto" if size_auto else None) in (None, "auto") else float(row["scale"]),
                        told=float(told) if told else None, offset=tuple(float(v) for v in row.get("offset") or (0.0, 0.0)),

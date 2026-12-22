@@ -89,7 +89,8 @@ def flat_ground(rooms, deck=0, land=None, storey=0):
     rectangle, so that deck's walls stand on their own floor (FEAT.67 S3.4 C1b: 110120's walls over 119851 in Rivendell stood on the lower floor).
     Its `closed` (side_water.WATER, PIT; FIX.418) marks, under the room that wins there, a water room (SURFACE_WATER) and a deathtrap
     (never drawn: a hole with no floor, the falls among them): the map's facts, as the land's water sheet and chasms are, so T9 and the footing
-    keep a frame's pieces dry and off the drop."""
+    keep a frame's pieces dry and off the drop. A town's fosse (Land.dug_points()) is such a drop, under a bridge's room too, whose
+    floor stays its deck: a house's wall beside the bridge stands level."""
     from bake.side_pieces import side_pieces as sp
     from bake.side_pieces import side_water as sw
     xs = [r["rect"][0] for r in rooms.values()] + [r["rect"][2] for r in rooms.values()]
@@ -117,6 +118,7 @@ def flat_ground(rooms, deck=0, land=None, storey=0):
         for rid in sorted(own, key=lambda r: -rooms[r]["floor"]):
             x0, y0, x1, y1 = rooms[rid]["rect"]
             grid[np.ix_((py >= y0) & (py <= y1), (px >= x0) & (px <= x1))] = rooms[rid]["floor"]
+    roomed = ~np.isnan(grid)
     for _ in range(SPREAD):
         if not np.isnan(grid).any():
             break
@@ -124,7 +126,11 @@ def flat_ground(rooms, deck=0, land=None, storey=0):
         near = np.fmin.reduce([pad[:-2, 1:-1], pad[2:, 1:-1], pad[1:-1, :-2], pad[1:-1, 2:]])
         grid = np.where(np.isnan(grid), near, grid)
     if land is not None:
-        grid = np.where(np.isnan(grid), land.at_points(west, north, grid.shape) - storey * LEVEL_HEIGHT, grid)
+        lies = land.at_points(west, north, grid.shape) - storey * LEVEL_HEIGHT
+        grid = np.where(np.isnan(grid), lies, grid)
+        dug = land.dug_points(west, north, grid.shape) & (grid >= lies)
+        grid = np.where(dug & ~roomed, lies, grid)
+        closed[dug] = sw.PIT
     low = min(r["floor"] for r in rooms.values())
     grid = np.where(np.isnan(grid), low, grid)
     ground = sp.Ground(grid.astype(np.float32), west, north, wide, deep, PER)
@@ -448,6 +454,7 @@ def lay_storey(base, frame_rooms, rids, edges_of, city=frozenset(), deck=0, mode
         world["plates"] = {rid: r for rid, r in dict(base.get("plates") or {}, **base["rooms"]).items() if rid not in world["rooms"]}
     world["town_edge"] = base.get("town_edge")
     world["ring"] = base.get("ring")
+    world["diked"] = land is not None and land.dug is not None
     ring_sides = city_ring.outline(world["ring"])
     here = world["rooms"]
     if not here:
@@ -550,14 +557,15 @@ def lay_storey(base, frame_rooms, rids, edges_of, city=frozenset(), deck=0, mode
     return result
 
 
-def lay(map_path, table, overlays_dir, land_dir, city=frozenset(), town=None, edges=None, land=None, memo=None, shell=None):
+def lay(map_path, table, overlays_dir, land_dir, city=frozenset(), town=None, edges=None, land=None, memo=None, shell=None, dikes=None):
     """Every frame's storeys with course sides or kit walls: [{"frame", "storey", "result"}], sorted by frame and storey. `city`: the keys the land's
     pass lists as a city's interface (no piece there); `town`
     the towns' stated edges (side_city.town_edges(), read from the map when None); `edges` the land pass's edges (side_portals.split(): a way
     between two frames as its two faces, each laid in its own frame, S4c C1), the table's when None. `land`: (the folder whose world water
     names a body's kind, the folder frame_land.bin is written into or None, the land pass's world rooms): the frames' own land is made first
     (bake/side_pieces/frame_land.py, FEAT.231 B), and a storey's ground past its rooms is that land. `shell`: the cave shell's record
-    (bake/cave_shell/shell_members.py record_of()) the frames' land lays the shell's frames by."""
+    (bake/cave_shell/shell_members.py record_of()) the frames' land lays the shell's frames by. `dikes`: a list that takes what is wrong with the
+    towns' dikes (frame_land.dike_faults())."""
     frames = table.get("frames") or {}
     if not frames:
         return []
@@ -573,8 +581,12 @@ def lay(map_path, table, overlays_dir, land_dir, city=frozenset(), town=None, ed
     base["sea_cliffs"] = side_hand.sea_cliffs(map_path, overlays_dir)
     lands = None
     if land is not None:
+        from bake.inputs import earthworks_spec
         from bake.side_pieces import frame_land
-        lands = frame_land.run(table, base["rooms"], land[0], land[2], land[1], overlays_dir, memo, shell)
+        works = earthworks_spec.on_map(map_path, overlays_dir)
+        lands = frame_land.run(table, base["rooms"], land[0], land[2], land[1], overlays_dir, memo, shell, works)
+        if dikes is not None:
+            dikes += frame_land.dike_faults(works, lands, table, base["rooms"])
     return lay_frames(base, table, city, edges, lands, memo)
 
 
@@ -771,7 +783,8 @@ def lay_all(map_path, table, overlays_dir, result, world, heights_rows, edges, l
     `support`, the world's support). `land` (the folder of the bake's world water, the folder frame_land.bin goes into): the frames' own land first (lay())."""
     city = set(result["interface"])
     taken = city | {k for k, ps in result["pieces"].items() if ps} | set(result.get("land") or ()) | set(result.get("held") or ())
-    return lay(map_path, table, overlays_dir, land[0], city, world.get("town_edge"), edges, (land[0], land[1], world["rooms"]), memo, shell) + world_storeys(world, off_storeys(heights_rows), edges, support, taken, result["ways"].values())
+    dikes = result.setdefault("dikes", [])
+    return lay(map_path, table, overlays_dir, land[0], city, world.get("town_edge"), edges, (land[0], land[1], world["rooms"]), memo, shell, dikes) + world_storeys(world, off_storeys(heights_rows), edges, support, taken, result["ways"].values())
 
 
 def table_rooms(world, table, map_path, overlays_dir):
