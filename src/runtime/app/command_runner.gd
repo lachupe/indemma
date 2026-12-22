@@ -1243,6 +1243,10 @@ static func over_gui(viewport: Viewport) -> bool:
 
 func load_rules(character: String, display_name: String = "") -> void:
 	var switched: bool = character != character_name
+	if switched:
+		engine.forget_fired()
+		if not character_name.is_empty():
+			timers.forget()
 	character_name = character
 	character_display_name = display_name.strip_edges()
 	if character_display_name.is_empty() and not character.is_empty():
