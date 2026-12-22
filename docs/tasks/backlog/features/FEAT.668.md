@@ -70,3 +70,7 @@ Blockers / unverified: <explicit, or none>
 - check: thing_card_smoke, keeper_card_smoke
 - source: reviewer's own transcript, Antigravity session 4ee6e93f (verdict PASS at b699fdec84)
 - recorded_by: de1f7735-7aa1-43a8-b8e6-bbcdf0609d17
+
+## Note 2026-12-22
+
+Reopened 2026-12-22: request camera in request 87b56c54177ea871accdbee7e639eb40 (<keep>/finds/remote/records), room 117080, camera pose 3487.87:6.6:1181.92:0.7:28.4, field of view 40. Picture missing: no passed picture of the whole room from this camera on or after the landing b699fdec848d 2026-12-19. The review of 2026-12-22 and its named check stand.
