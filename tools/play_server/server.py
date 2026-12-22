@@ -1,0 +1,439 @@
+from __future__ import annotations
+
+import asyncio
+import collections
+import contextlib
+import json
+import os
+import re
+import secrets
+import signal
+import time
+
+from bake.shared import paths
+from tools import play_story
+from tools.play_server import attendance, stand_in, wire
+from tools.play_server.reactions import Reactions
+from tools.play_server.relay import Relay
+
+ROOT = paths.ROOT
+WORLDS = ("stand-in", "mume")
+IDLE_S = 1800
+CLIENT_LIMIT_S = 900
+READY_S = 3600
+COMMAND_S = 240
+LINE_LIMIT = 1 << 26
+READING = ("state", "look", "engine", "log", "read", "reads", "placed", "lands", "is", "isnt", "has", "above", "buttons", "windows", "find", "shot", "wait", "follow", "unfollow")
+NOBODY = "nobody attends: the player types `tools/play_server.py attend --character=NAME` in their own terminal first"
+
+
+def socket_path(name):
+    return os.path.join(attendance.folder(), name + ".sock")
+
+
+class PlayError(RuntimeError):
+    pass
+
+
+class PlayServer:
+    def __init__(self, name, world, folder, pictures=False, size="1600x900", login_file="", upstream=None, client=True):
+        self.name, self.folder, self.pictures, self.size, self.client = name, folder, pictures, size, client
+        self.world = world
+        self.login_file = login_file
+        self.token = secrets.token_hex(16)
+        self.record = wire.Record(os.path.join(folder, "wire.jsonl"))
+        self.upstream = upstream or (Relay(session=name) if world == "mume" else stand_in.StandIn(os.path.join(ROOT, "data", "map")))
+        self.process, self.driver, self.waiting, self.number = None, None, {}, 0
+        self.ready, self.stopped = asyncio.Event(), asyncio.Event()
+        self.problem = ""
+        self.reactions = Reactions(live=world == "mume")
+        self.heard, self.last_heard = {}, 0
+        self.record.listener = self.hear
+        self.mark, self.touched, self.asked_to_end = 0, time.monotonic(), False
+        self.answering = 0
+        self.turn = asyncio.Lock()
+        self.tasks = set()
+
+    async def open(self):
+        self.game = await asyncio.start_server(self.on_game, "127.0.0.1", 0)
+        self.drive = await asyncio.start_server(self.on_driver, "127.0.0.1", 0, limit=LINE_LIMIT)
+        path = socket_path(self.name)
+        if os.path.exists(path):
+            os.remove(path)
+        self.control = await asyncio.start_unix_server(self.on_control, path, limit=LINE_LIMIT)
+        os.chmod(path, 0o600)
+        self.game_port = self.game.sockets[0].getsockname()[1]
+        self.drive_port = self.drive.sockets[0].getsockname()[1]
+        if self.client:
+            await self.launch()
+        self.spawn(self.watch_idle())
+
+    def spawn(self, work):
+        task = asyncio.create_task(work)
+        self.tasks.add(task)
+        task.add_done_callback(self.tasks.discard)
+        return task
+
+    def hear(self, entry):
+        if entry["from"] == "mume":
+            self.last_heard = entry["n"]
+            if "gmcp" in entry:
+                self.heard.setdefault(entry["gmcp"], collections.deque(maxlen=64)).append((entry["n"], entry["payload"]))
+        for name, command in self.reactions.due(entry):
+            self.spawn(self.react(name, command))
+
+    async def react(self, name, command):
+        answer = await self.answer({"command": command}, by_reaction=True)
+        self.record.add("reaction", {"reaction": name, **answer})
+
+    def flowed(self, told):
+        if not told.get("package"):
+            self.record.add("core" if "why" in told else "engine", told)
+            return
+        waiting = self.heard.get(told["package"], ())
+        for number, payload in list(waiting):
+            if payload[:len(told["payload"])] == told["payload"] and not told.get("by_hand"):
+                while waiting and waiting[0][0] <= number:
+                    waiting.popleft()
+                told["wire"] = number
+                break
+        else:
+            told["after"] = self.last_heard
+        self.record.add("core", told)
+
+    async def launch(self):
+        login = self.login_file
+        if self.world == "stand-in":
+            login = os.path.join(self.folder, "login.env")
+            with os.fdopen(os.open(login, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), "w") as handle:
+                handle.write("account=%s\npassword=%s\n" % (stand_in.ACCOUNT, stand_in.PASSWORD))
+        script = ["--script", "tools/play_driver.gd", "--", "--map=" + os.path.join(ROOT, "data", "map"), "--no-profile", "--link=embedded", "--mume-host=127.0.0.1",
+                  "--mume-port=%d" % self.game_port, "--mume-insecure", "--play-port=%d" % self.drive_port, "--login-file=" + login]
+        environment = {**os.environ, "INDEMMA_PLAY_TOKEN": self.token, "INDEMMA_NO_PING": "1"}
+        limit = 60 * attendance.LONGEST_MINUTES if self.world == "mume" else CLIENT_LIMIT_S
+        environment["GODOT_SLOT_TIMEOUT"] = environment["INDEMMA_TIMEOUT"] = str(limit)
+        if self.world == "mume":
+            environment["GODOT_SLOT_UNCAPPED"] = "1"
+        if self.pictures:
+            words = ["tools/headless_gpu_run.sh", "--out=" + os.path.join(self.folder, "gpu"), "--method=forward_plus", "--gpu=auto",
+                     "--size=" + self.size, "--timeout=%d" % limit, "--done=^play_driver: stopped", "--"] + script
+        else:
+            environment["XDG_DATA_HOME"] = os.path.join(self.folder, "data")
+            words = ["./run.sh", "--headless"] + script
+        with open(os.path.join(self.folder, "client.log"), "wb") as log:
+            self.process = await asyncio.create_subprocess_exec("tools/godot_slot.sh", *words, cwd=ROOT, env=environment, stdout=log,
+                                                                stderr=log, stdin=asyncio.subprocess.DEVNULL, start_new_session=True)
+        self.spawn(self.watch_client())
+
+    async def watch_client(self):
+        code = await self.process.wait()
+        self.record.add("server", {"client_ended": code})
+        self.driver = None
+        self.ready.set()
+        for future in self.waiting.values():
+            if not future.done():
+                future.set_result({"ok": False, "error": "the client ended (exit %d), see client.log" % code})
+
+    def idle(self):
+        if self.answering or self.in_the_game() or self.waiting_for_a_slot():
+            self.touched = time.monotonic()
+        return time.monotonic() - self.touched > IDLE_S
+
+    async def watch_idle(self):
+        while not self.stopped.is_set():
+            await asyncio.sleep(5)
+            if not self.in_the_game():
+                self.asked_to_end = False
+            if self.idle():
+                self.record.add("server", {"stopped": "no command for %d minutes" % (IDLE_S // 60)})
+                await self.stop()
+
+    async def on_game(self, reader, writer):
+        self.record.add("server", {"client": "connected"})
+        try:
+            await self.upstream.serve(reader, writer, self.record)
+        except (OSError, TimeoutError, ValueError) as error:
+            self.record.add("server", {"error": "%s: %s" % (type(error).__name__, error)})
+        finally:
+            self.record.add("server", {"client": "disconnected"})
+            writer.close()
+
+    async def on_driver(self, reader, writer):
+        try:
+            hello = json.loads(await reader.readline() or b"{}")
+            if not isinstance(hello, dict) or not secrets.compare_digest(str(hello.get("token", "")), self.token):
+                return
+            self.driver = writer
+            while True:
+                line = await reader.readline()
+                if not line:
+                    return
+                message = json.loads(line)
+                if message.get("ready"):
+                    self.record.add("server", {"ready": message})
+                    self.problem = str(message.get("problem", ""))
+                    self.ready.set()
+                elif "flow" in message:
+                    self.flowed(message["flow"])
+                elif message.get("id") in self.waiting:
+                    future = self.waiting.pop(message["id"])
+                    if not future.done():
+                        future.set_result(message)
+        except (ConnectionError, ValueError):
+            return
+        finally:
+            writer.close()
+
+    async def on_control(self, reader, writer):
+        try:
+            while True:
+                line = await reader.readline()
+                if not line:
+                    return
+                answer = await self.answer(json.loads(line))
+                writer.write(json.dumps(answer, ensure_ascii=False).encode("utf-8") + b"\n")
+                await writer.drain()
+        except (ConnectionError, ValueError):
+            return
+        finally:
+            writer.close()
+
+    async def answer(self, request, by_reaction=False):
+        command = str(request.get("command", "")).strip()
+        if command.partition(" ")[0] in ("watch", "status"):
+            try:
+                return {"ok": True, "command": command, **await self.do(command)}
+            except ValueError as error:
+                return {"ok": False, "command": command, "error": str(error)}
+        self.touched = time.monotonic()
+        self.answering += 1
+        try:
+            return {"ok": True, "command": command, **await self.do(command, by_reaction)}
+        except (PlayError, ValueError) as error:
+            return {"ok": False, "command": command, "error": str(error)}
+        finally:
+            self.answering -= 1
+            self.touched = time.monotonic()
+
+    async def do(self, command, by_reaction=False):
+        word, _, rest = command.partition(" ")
+        start = self.mark if by_reaction or word in READING else self.record.count
+        rest = rest.strip()
+        if word == "status":
+            return self.status()
+        if word == "watch":
+            return self.watch(rest)
+        if word == "expect":
+            return await self.expect(rest)
+        if word in ("mark", "note"):
+            self.record.add("test" if word == "mark" else "note", {"test" if word == "mark" else "note": rest})
+            return {}
+        if word == "react":
+            self.complain(self.reactions.add(rest))
+            return {"reactions": self.reactions.told()}
+        if word == "unreact":
+            self.complain(self.reactions.remove(rest))
+            return {"reactions": self.reactions.told()}
+        if word == "reactions":
+            return {"reactions": self.reactions.told()}
+        if word == "attended":
+            if self.world == "mume" and self.present() is None:
+                raise PlayError(NOBODY)
+            return {}
+        if word == "placed":
+            return {"placed": self.placed(self.mark)}
+        if word == "lands":
+            return await self.lands(rest)
+        if word == "world":
+            action, _, value = rest.partition(" ")
+            self.mark = start
+            self.complain(self.upstream.play(action, value))
+            return {}
+        if word == "refused":
+            if not isinstance(self.upstream, Relay):
+                raise PlayError("only the way to mume.org refuses lines")
+            self.complain(self.upstream.passes(rest))
+            return {}
+        if word == "line":
+            self.mark = start
+            self.complain(self.upstream.line(rest))
+            return {}
+        if word == "stop":
+            self.refuse_leaving_the_character(rest)
+            self.spawn(self.stop())
+            return {"folder": self.folder}
+        if word == "ready":
+            await self.wait_until_ready(int(rest) if rest.isdigit() else READY_S)
+            return {}
+        present = self.present()
+        if word in ("login", "enter") and self.world == "mume" and present is None:
+            raise PlayError(NOBODY)
+        async with self.turn:
+            self.mark = start
+            if word == "enter":
+                name = present["character"] if self.world == "mume" else stand_in.CHARACTER
+                return await self.drive_client("send", "play " + name)
+            return await self.drive_client(word, rest)
+
+    def present(self):
+        return self.upstream.guard.attended() if isinstance(self.upstream, Relay) else None
+
+    def last_client_line(self):
+        try:
+            with open(os.path.join(self.folder, "client.log"), encoding="utf-8", errors="replace") as handle:
+                lines = [line.strip() for line in handle if line.strip()]
+        except OSError:
+            return ""
+        return lines[-1][:200] if lines else ""
+
+    def waiting_for_a_slot(self):
+        return self.client and not self.ready.is_set() and self.last_client_line().startswith("godot_slot.sh: waiting")
+
+    async def wait_until_ready(self, seconds):
+        if not self.client:
+            raise PlayError("this server runs without a client")
+        try:
+            await asyncio.wait_for(self.ready.wait(), seconds)
+        except TimeoutError:
+            raise PlayError("the client was not ready within %d s: %s" % (seconds, self.last_client_line())) from None
+        if self.driver is None:
+            raise PlayError("the client is not running: %s" % self.last_client_line())
+        if self.problem:
+            raise PlayError(self.problem)
+
+    def complain(self, why):
+        if why:
+            raise PlayError(why)
+
+    def in_the_game(self):
+        return isinstance(self.upstream, Relay) and self.upstream.guard.phase == "playing"
+
+    def told_to_end(self):
+        if self.in_the_game() and not self.asked_to_end:
+            self.asked_to_end = True
+            self.record.add("server", {"kept": "asked to end while the character is in the game: rent first; asked again it ends and leaves it there"})
+            return
+        self.spawn(self.stop())
+
+    def refuse_leaving_the_character(self, rest):
+        if self.in_the_game() and rest != "linkless":
+            raise PlayError("the character is still in the game: rent first (or `stop linkless`, which leaves it there)")
+
+    async def drive_client(self, word, rest):
+        await self.wait_until_ready(READY_S)
+        if word == "shot":
+            if not self.pictures:
+                raise PlayError("this session draws nothing: start it with --pictures")
+            if not re.fullmatch(r"[A-Za-z0-9_-]{1,60}", rest):
+                raise PlayError("shot NAME: letters, digits, - and _")
+            rest = os.path.join(self.folder, "shots", rest + ".png")
+            os.makedirs(os.path.dirname(rest), exist_ok=True)
+        self.number += 1
+        future = asyncio.get_running_loop().create_future()
+        self.waiting[self.number] = future
+        self.driver.write(json.dumps({"id": self.number, "word": word, "rest": rest}).encode("utf-8") + b"\n")
+        try:
+            message = await asyncio.wait_for(future, COMMAND_S)
+        except TimeoutError:
+            self.waiting.pop(self.number, None)
+            raise PlayError("the client did not answer `%s` within %d s" % (word, COMMAND_S)) from None
+        if not message.get("ok"):
+            raise PlayError(str(message.get("error", "the client refused it")))
+        return {k: v for k, v in message.items() if k not in ("id", "ok")}
+
+    def status(self):
+        ended = self.process.returncode if self.process else None
+        return {"name": self.name, "world": self.world, "folder": self.folder, "pictures": self.pictures, "pid": os.getpid(),
+                "client_running": self.process is not None and ended is None, "client_ready": self.driver is not None and self.ready.is_set(),
+                "client_says": "" if self.ready.is_set() else self.last_client_line(), "last": self.record.count, "game_port": self.game_port, "other_end": self.upstream.status()}
+
+    def watch(self, rest):
+        options = dict(part.partition("=")[::2] for part in rest.split())
+        since = int(options["since"]) if options.get("since", "").isdigit() else max(0, self.record.count - 40)
+        return {"lines": self.record.since(since, int(options.get("limit") or 200), options.get("from", ""), options.get("holds", "")),
+                "last": self.record.count}
+
+    def placed(self, since):
+        rows, shown = [], []
+        for entry in self.record.entries:
+            if entry["n"] <= since:
+                continue
+            if entry["from"] == "mume" and "text" in entry:
+                rows += [{"n": entry["n"], "line": " ".join(line.split()), "tabs": []} for line in play_story.spoken(entry["text"]).split("\n") if line.strip()]
+            for tab, lines in entry.get("shown", {}).items():
+                shown += [(tab, " ".join(line.split())) for line in lines]
+        for tab, line in shown:
+            for row in rows:
+                if tab not in row["tabs"] and (row["line"] in line or (len(line) > 12 and line in row["line"])):
+                    row["tabs"].append(tab)
+                    break
+        return rows
+
+    async def lands(self, rest):
+        found = re.match(r"(?:(\d+)s\s+)?(\S+)\s+(.+)", rest)
+        if not found:
+            raise PlayError("lands [SECONDSs] TAB[,TAB]|nowhere WORDS")
+        wanted = [] if found.group(2) == "nowhere" else sorted(found.group(2).split(","))
+        deadline, mark = time.monotonic() + int(found.group(1) or 2), self.mark
+        while True:
+            rows = [r for r in self.placed(mark) if found.group(3).lower() in r["line"].lower()]
+            good = rows and all(sorted(r["tabs"]) == wanted for r in rows)
+            if time.monotonic() > deadline or (good and wanted):
+                break
+            await asyncio.sleep(0.1)
+        if not good:
+            raise PlayError("'%s' lands in %s, not %s" % (found.group(3), [r["tabs"] or "nowhere" for r in rows] if rows else "no line of MUME's", found.group(2)))
+        return {"placed": rows}
+
+    async def expect(self, rest):
+        found = re.match(r"(?:(\d+)s\s+)?(?:from=([a-z]+)\s+)?(.+)", rest)
+        if not found:
+            raise PlayError("expect [SECONDSs] [from=mume|core|engine|client|guard|note] PATTERN")
+        who, mark = found.group(2) or "mume", self.mark
+        deadline = time.monotonic() + int(found.group(1) or 15)
+        try:
+            pattern = re.compile(found.group(3), re.IGNORECASE)
+        except re.error as error:
+            raise PlayError("not a pattern: %s" % error) from None
+        while True:
+            heard = [e for e in self.record.entries if e["n"] > mark and e["from"] == who]
+            text = "".join(e.get("text", "") for e in heard)
+            packages = "\n".join("%s %s" % (e["gmcp"], e["payload"]) if "gmcp" in e else json.dumps(e, ensure_ascii=False)
+                                 for e in heard if "text" not in e)
+            match = pattern.search(text) or pattern.search(wire.plain(text)) or pattern.search(packages)
+            if match:
+                return {"found": match.group(0)}
+            if time.monotonic() > deadline:
+                raise PlayError("%s never said /%s/; it said: %s" % ("MUME" if who == "mume" else who, found.group(3), (wire.plain(text) or packages)[-300:] or "nothing"))
+            await asyncio.sleep(0.05)
+
+    async def stop(self):
+        if self.stopped.is_set():
+            return
+        if self.in_the_game():
+            self.record.add("server", {"left": "the character stays in the game without a link"})
+        if self.driver is not None:
+            self.driver.write(b'{"id":0,"word":"stop","rest":""}\n')
+        if self.process is not None and self.process.returncode is None:
+            try:
+                await asyncio.wait_for(self.process.wait(), 40)
+            except TimeoutError:
+                os.killpg(self.process.pid, signal.SIGTERM)
+                await asyncio.sleep(5)
+                if self.process.returncode is None:
+                    os.killpg(self.process.pid, signal.SIGKILL)
+        await self.upstream.close()
+        for server in (self.game, self.drive, self.control):
+            server.close()
+        with contextlib.suppress(FileNotFoundError):
+            os.remove(socket_path(self.name))
+        self.record.close()
+        self.stopped.set()
+
+
+async def serve(server):
+    loop = asyncio.get_running_loop()
+    for number in (signal.SIGTERM, signal.SIGINT):
+        loop.add_signal_handler(number, server.told_to_end)
+    await server.open()
+    await server.stopped.wait()
