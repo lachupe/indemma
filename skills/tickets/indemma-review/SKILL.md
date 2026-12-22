@@ -9,7 +9,7 @@ description: >-
 # Independent completion review
 
 Runs in a fresh session outside the implementation. Check `tools/status.py capacity` first. Use an available capable
-model. A fresh Codex reviewer is valid when Codex is the only option. If none can run, leave the review pending.
+model, never Codex (ADR 0455). If none can run, leave the review pending.
 
 1. Work in a checkout whose main holds the landing (the records are the records branch, ADR 0400). Use `tools/ticket_review.py list` and
    `tools/ticket_review.py prepare ID [ID...] > REVIEW.json` in scratch. Include only ready, related tickets.

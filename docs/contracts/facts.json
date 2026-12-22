@@ -4556,6 +4556,25 @@
    "state": "settled"
   },
   {
+   "id": "plant.level_files",
+   "sees": "what a plant's authored distance levels draw: every level's file bears the full model's material names and no picture of its own, a far card's picture stands beside the full model's on one sheet, and the two sides of a card stand apart (the game draws all levels of a mesh with the full model's materials, NatureMeshes.with_lod_blocks())",
+   "stage": "tools",
+   "owner": "tools/plant_levels.py:pack",
+   "record": "data/props/imported_pieces.json (a piece's `lod`)",
+   "readers": [
+    "src/runtime/rooms/nature_meshes.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_plant_levels.py",
+    "tests/far_levels_smoke.gd"
+   ],
+   "drawn_check": "tests/test_plant_levels.py (each level's UVs, read from the full model's sheet, give the picture the level was made with; no installed level holds a picture or a name of its own) and tests/far_levels_smoke.gd (each piece with authored levels as the game builds it)",
+   "ticket": "FIX.1395",
+   "state": "settled"
+  },
+  {
    "id": "mesh.arrays",
    "sees": "that building rooms never waits for the GPU to give a mesh's vertices or a batch's rows back (a long frame; on a Mac with a GPU watchdog a lost device): every mesh the game makes in code is born through GpuReadback, which says what is kept of its arrays: made() / add_held() hold the arrays it was made from until first read (then what the renderer would give back, or the arrays as made where that cannot be worked out: custom channels, Compatibility), commit() / add_surface() keep them as given with their levels, shown() / add_shown() keep none for a sheet nothing reads (land, water, the far ground: a read of one is an error in a debug build). A copy (copy()) is made from the kept arrays. A batch's rows are read from BatchPoses, never from the MultiMesh",
    "stage": "game runtime",

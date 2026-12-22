@@ -59,7 +59,7 @@ class RecordsBranchTest(unittest.TestCase):
         records.seed(seed, "HEAD")
         self.main_sha = git(seed, "rev-parse", "HEAD")
         git(seed, "rm", "-rq", "docs")
-        (seed / ".gitignore").write_text("".join(f"/{name}\n" for name in (*records.LINKS, ".records*")))
+        (seed / ".gitignore").write_text("".join(f"/{name}\n" for name in (*records.LINKS, ".records*", ".rgignore")))
         git(seed, "add", ".gitignore")
         git(seed, "commit", "-qm", "records leave main")
         git(seed, "push", "-q", "origin", "main")

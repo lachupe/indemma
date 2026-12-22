@@ -32481,64 +32481,25 @@
 			],
 			"added": "2026-12-21",
 			"notes": [
-				"Tevy models.json entry 'hazel-shrub' version 1 (2026-10-26), CC0-1.0: /models/hazel-shrub/v1/lod0.glb, lod1.glb and lod2.glb with embedded PNG textures."
+				"Tevy models.json entry 'hazel-shrub' version 1 (2026-10-26), CC0-1.0: /models/hazel-shrub/v1/lod0.glb, lod1.glb and lod2.glb with embedded PNG textures.",
+				"Installed with tools/plant_levels.py (FIX.1395): the levels share the full model's sheets and material names; the originals are in keep/tevy/shrubs-2026-12-21."
 			],
 			"imported": "assets/props/tevy-shrubs",
 			"files": [
 				{
 					"path": "assets/props/tevy-shrubs/Tevy_Hazel_Shrub.glb",
-					"bytes": 1663032,
-					"sha256": "ddc126d43b1ece4bb3711f730965e09bcb948823f6aefcaa6f3e099ccddce9d3"
+					"bytes": 1663024,
+					"sha256": "394502c195302615edc65ee4cacb309b900c1d5b028318a616553cda0fb2313c"
 				},
 				{
 					"path": "assets/props/tevy-shrubs/Tevy_Hazel_Shrub_LOD1.glb",
-					"bytes": 436548,
-					"sha256": "e4ca11a0e4faebb83f1ca23db29d56be2788a1af26d3f30235e54ab0256424c6"
-				},
-				{
-					"path": "assets/props/tevy-shrubs/Tevy_Hazel_Shrub_LOD1_hazel_bark_color_32.png",
-					"bytes": 6235,
-					"sha256": "32e027245a848b40e64ccfae136c03868eea7ff44e9d64704c6441f7ed283ec1"
-				},
-				{
-					"path": "assets/props/tevy-shrubs/Tevy_Hazel_Shrub_LOD1_hazel_bark_normal_32.png",
-					"bytes": 5121,
-					"sha256": "92ac4f1113413da515a92e0608b472fa8561f9d241d9cc801b13102cc2fc51e6"
-				},
-				{
-					"path": "assets/props/tevy-shrubs/Tevy_Hazel_Shrub_LOD1_hazel_leaves_color_512.png",
-					"bytes": 147636,
-					"sha256": "58cd0ce15a813e10fe5cd77763f5ffab57b8145b8d12f8a94782b14b31fc79d0"
-				},
-				{
-					"path": "assets/props/tevy-shrubs/Tevy_Hazel_Shrub_LOD1_hazel_leaves_normal_256.png",
-					"bytes": 49906,
-					"sha256": "48a2fba171e0725e4353db6ef6e4831a1641475bbbfb5dfb00c83d503072f8d1"
+					"bytes": 226756,
+					"sha256": "6cd61e112c43958c11d7bec0d817420c6392070aa4fa08111dd2e9e00eed5c9c"
 				},
 				{
 					"path": "assets/props/tevy-shrubs/Tevy_Hazel_Shrub_LOD2.glb",
-					"bytes": 164756,
-					"sha256": "cbdedd7001964c34b3ebb7d813aa008310497fe010dae9dff70e8f3ed4c19d03"
-				},
-				{
-					"path": "assets/props/tevy-shrubs/Tevy_Hazel_Shrub_LOD2_hazel_bark_color_16.png",
-					"bytes": 1825,
-					"sha256": "d0c3a4d91e1fce766c1cfc929c525901b663ef77bb6a2752517b7f489593fbf5"
-				},
-				{
-					"path": "assets/props/tevy-shrubs/Tevy_Hazel_Shrub_LOD2_hazel_bark_normal_16.png",
-					"bytes": 1171,
-					"sha256": "71b4eeab94e8f620dc8576ed6b0606c2f9ce5639b94963202000946181729502"
-				},
-				{
-					"path": "assets/props/tevy-shrubs/Tevy_Hazel_Shrub_LOD2_hazel_leaves_color_256.png",
-					"bytes": 42470,
-					"sha256": "9ebd0233bf17e05f6fcbb4d69a5a12c904e0cee07eb2c76cad6f6a71e343f471"
-				},
-				{
-					"path": "assets/props/tevy-shrubs/Tevy_Hazel_Shrub_LOD2_hazel_leaves_normal_128.png",
-					"bytes": 14803,
-					"sha256": "cad548a4ed4ddc3b251e1f375ec59dcc0753efd13b61f4b3af64794a16ce8951"
+					"bytes": 103664,
+					"sha256": "1157dee27dcf55b57d092fdeea9abd1d37cc804e227c764d2b906a6bbe0157b1"
 				},
 				{
 					"path": "assets/props/tevy-shrubs/Tevy_Hazel_Shrub_hazel_bark_color_64.png",
@@ -32575,64 +32536,25 @@
 			],
 			"added": "2026-12-21",
 			"notes": [
-				"Tevy models.json entry 'juniper-shrub' version 1 (2026-10-26), CC0-1.0: /models/juniper-shrub/v1/lod0.glb, lod1.glb and lod2.glb with embedded PNG textures."
+				"Tevy models.json entry 'juniper-shrub' version 1 (2026-10-26), CC0-1.0: /models/juniper-shrub/v1/lod0.glb, lod1.glb and lod2.glb with embedded PNG textures.",
+				"Installed with tools/plant_levels.py (FIX.1395): the levels share the full model's sheets and material names; the originals are in keep/tevy/shrubs-2026-12-21."
 			],
 			"imported": "assets/props/tevy-shrubs",
 			"files": [
 				{
 					"path": "assets/props/tevy-shrubs/Tevy_Juniper_Shrub.glb",
-					"bytes": 2386136,
-					"sha256": "d1fdcd629bd88d668100f65e3176978beb48da5413dcbd942ba46428a3da1f32"
+					"bytes": 2386128,
+					"sha256": "51ecd2d8e306226030de502725812c4fdb0a0f81083a5c3ef1380c87cb8d2332"
 				},
 				{
 					"path": "assets/props/tevy-shrubs/Tevy_Juniper_Shrub_LOD1.glb",
-					"bytes": 644028,
-					"sha256": "305e48831cc817a5c7b20417e049cd585ee2343f78e393d16083b9e22475ad5d"
-				},
-				{
-					"path": "assets/props/tevy-shrubs/Tevy_Juniper_Shrub_LOD1_juniper_bark_color_32.png",
-					"bytes": 4847,
-					"sha256": "71762102e13742ba735a4453ff0cc7c700883a1938c8c0ef694f9f65674fcaa4"
-				},
-				{
-					"path": "assets/props/tevy-shrubs/Tevy_Juniper_Shrub_LOD1_juniper_bark_normal_32.png",
-					"bytes": 4740,
-					"sha256": "710a64e5d43caedc6c7c48da2bcbaf3bed993ddf0f3fd65f554343419b03f7aa"
-				},
-				{
-					"path": "assets/props/tevy-shrubs/Tevy_Juniper_Shrub_LOD1_juniper_needles_color_512.png",
-					"bytes": 235057,
-					"sha256": "b698e08eac2253d327dc97965ff45fdd5c153f035ed92108a6e55f0ee663ce81"
-				},
-				{
-					"path": "assets/props/tevy-shrubs/Tevy_Juniper_Shrub_LOD1_juniper_needles_normal_256.png",
-					"bytes": 71251,
-					"sha256": "0c5e5883bb6ead7e1aada0858f9726a52d70e2bf99afc9f71bddc05a32d822aa"
+					"bytes": 327296,
+					"sha256": "e271ff5b813208d91e50a3226c9ae239aca8b28f3ab169611d218e4f238adfee"
 				},
 				{
 					"path": "assets/props/tevy-shrubs/Tevy_Juniper_Shrub_LOD2.glb",
-					"bytes": 233524,
-					"sha256": "0bd5cb3dbb6621b866b87e95b06b408bc2701a478f7d7daf8f12227161f346ff"
-				},
-				{
-					"path": "assets/props/tevy-shrubs/Tevy_Juniper_Shrub_LOD2_juniper_bark_color_16.png",
-					"bytes": 1587,
-					"sha256": "f6100b0d351993f701683d3c4a707dd546292de019a84f3b81e7aae55308b8a4"
-				},
-				{
-					"path": "assets/props/tevy-shrubs/Tevy_Juniper_Shrub_LOD2_juniper_bark_normal_16.png",
-					"bytes": 1388,
-					"sha256": "c9aed1adfdb2655542915e1b0536068cffbd27a9bdb732f9236f1b03e1d211f5"
-				},
-				{
-					"path": "assets/props/tevy-shrubs/Tevy_Juniper_Shrub_LOD2_juniper_needles_color_256.png",
-					"bytes": 65725,
-					"sha256": "34a1ae20854656520264914b9cc8f3ebb2d2084e9a21b78dfb8140d0349bc039"
-				},
-				{
-					"path": "assets/props/tevy-shrubs/Tevy_Juniper_Shrub_LOD2_juniper_needles_normal_128.png",
-					"bytes": 19543,
-					"sha256": "4c80311858f9b9b9e0d91c3e5f8623c8168d2598bee72dd371711db83c88203f"
+					"bytes": 144452,
+					"sha256": "cf197811737f39afbeedf94e53b370ae8eb760c16b4b0786460199082232c0cc"
 				},
 				{
 					"path": "assets/props/tevy-shrubs/Tevy_Juniper_Shrub_juniper_bark_color_64.png",
@@ -32669,54 +32591,35 @@
 			],
 			"added": "2026-12-21",
 			"notes": [
-				"Tevy models.json entry 'bilberry-bush' version 1 (2026-10-26), CC0-1.0: /models/bilberry-bush/v1/lod0.glb, lod1.glb and lod2.glb with embedded PNG textures."
+				"Tevy models.json entry 'bilberry-bush' version 1 (2026-10-26), CC0-1.0: /models/bilberry-bush/v1/lod0.glb, lod1.glb and lod2.glb with embedded PNG textures.",
+				"Installed with tools/plant_levels.py (FIX.1395): the levels share the full model's sheets and material names; the originals are in keep/tevy/shrubs-2026-12-21."
 			],
 			"imported": "assets/props/tevy-shrubs",
 			"files": [
 				{
 					"path": "assets/props/tevy-shrubs/Tevy_Bilberry_Bush.glb",
-					"bytes": 1268912,
-					"sha256": "540ac979fda2ca05eb1a254bfebcd2b4886bb9fea03ce3116593c5072ae65583"
+					"bytes": 1504448,
+					"sha256": "b5933d690bf669e80e42dcdaaf6c32a193a417a19b7672f96fd9606beca99d04"
 				},
 				{
 					"path": "assets/props/tevy-shrubs/Tevy_Bilberry_Bush_LOD1.glb",
-					"bytes": 407472,
-					"sha256": "e91ebeee00e9a5c33984ec9fb3c5e7aab2774bad580e139e758667d652b3d9f6"
-				},
-				{
-					"path": "assets/props/tevy-shrubs/Tevy_Bilberry_Bush_LOD1_bilberry_color_512.png",
-					"bytes": 69615,
-					"sha256": "95cad26fb5d493b31979040b336ffd5b52e9f63dfdfb0803423489eed29ba9f9"
-				},
-				{
-					"path": "assets/props/tevy-shrubs/Tevy_Bilberry_Bush_LOD1_bilberry_normal_256.png",
-					"bytes": 45530,
-					"sha256": "cc4bf2bfb3e98c854fc8dadc1d4d3a2bd0a1703f59cf321f3ad486304f480054"
+					"bytes": 291868,
+					"sha256": "99d20e11714d899c8f6c662d9fdd9f28b98bca59aeb84b14966027692271bb3f"
 				},
 				{
 					"path": "assets/props/tevy-shrubs/Tevy_Bilberry_Bush_LOD2.glb",
-					"bytes": 287364,
-					"sha256": "88585f5edcc5fc59150d1dae0ba47193e2027709494a2162dd106ab7bd56bf0d"
+					"bytes": 8416,
+					"sha256": "efa16bfdb9b3b56761869de6ae99107866c50c62d4f7331491b9c273b352901b"
 				},
 				{
-					"path": "assets/props/tevy-shrubs/Tevy_Bilberry_Bush_LOD2_bilberry_impostor_color.png",
-					"bytes": 170271,
-					"sha256": "d9d45548cf0562181e70ea871daaf82d0bd6d74a367c8b254fec3e1f57f65435"
+					"path": "assets/props/tevy-shrubs/Tevy_Bilberry_Bush_bilberry_levels_color.png",
+					"bytes": 359333,
+					"sha256": "a0183163d37b167ec63bd9e14d51794d36da10942332bbb4684cd7d5462a7e3f"
 				},
 				{
-					"path": "assets/props/tevy-shrubs/Tevy_Bilberry_Bush_LOD2_bilberry_impostor_normal.png",
-					"bytes": 108211,
-					"sha256": "fe6e9f800aaf7ce77c14e16cb34b8c9a77dfe74dc3551ef20121d7c348214fc3"
-				},
-				{
-					"path": "assets/props/tevy-shrubs/Tevy_Bilberry_Bush_bilberry_color.png",
-					"bytes": 214929,
-					"sha256": "e24d07cb912035b4c8f2c4938077b3cac6c2505f6b14b3b85a07f18d84735cd1"
-				},
-				{
-					"path": "assets/props/tevy-shrubs/Tevy_Bilberry_Bush_bilberry_normal.png",
-					"bytes": 151101,
-					"sha256": "fd9f5d614dd72aefc61f7c207ce1422895c332c668f0d8b4dc0526ac2dcf2488"
+					"path": "assets/props/tevy-shrubs/Tevy_Bilberry_Bush_bilberry_levels_normal.png",
+					"bytes": 242225,
+					"sha256": "4b6fe2a4ab5633c24be247498ca830297330a5ad08b73e1af48718d9f6f2ff09"
 				}
 			]
 		},
@@ -32733,54 +32636,35 @@
 			],
 			"added": "2026-12-21",
 			"notes": [
-				"Tevy models.json entry 'heather-clump' version 1 (2026-10-26), CC0-1.0: /models/heather-clump/v1/lod0.glb, lod1.glb and lod2.glb with embedded PNG textures."
+				"Tevy models.json entry 'heather-clump' version 1 (2026-10-26), CC0-1.0: /models/heather-clump/v1/lod0.glb, lod1.glb and lod2.glb with embedded PNG textures.",
+				"Installed with tools/plant_levels.py (FIX.1395): the levels share the full model's sheets and material names; the originals are in keep/tevy/shrubs-2026-12-21."
 			],
 			"imported": "assets/props/tevy-shrubs",
 			"files": [
 				{
 					"path": "assets/props/tevy-shrubs/Tevy_Heather_Clump.glb",
-					"bytes": 1318548,
-					"sha256": "d7e3475e3ec186e694d7dee058de5e221158d5ad28a1a9590b2721ecb05bedd3"
+					"bytes": 1800280,
+					"sha256": "fadf64051ee893eb1d8ed02f8405a79fec91aaa48f57bef202ac66c0a061068b"
 				},
 				{
 					"path": "assets/props/tevy-shrubs/Tevy_Heather_Clump_LOD1.glb",
-					"bytes": 448740,
-					"sha256": "7d57f59c9d2036dc92fa44662c641a9dcd4114565ef954a44df02a9476e83b7d"
-				},
-				{
-					"path": "assets/props/tevy-shrubs/Tevy_Heather_Clump_LOD1_heather_color_512.png",
-					"bytes": 133831,
-					"sha256": "47439649af0d7ae73d07a4d9e6840a3208aceca6e306dc0c44e4f5b349c79d98"
-				},
-				{
-					"path": "assets/props/tevy-shrubs/Tevy_Heather_Clump_LOD1_heather_normal.png",
-					"bytes": 86898,
-					"sha256": "a9e2524f7f2eb1b4daba9174e0999e5fac6d5cd92e6f2aaff8a5ad4d9ca0b6fa"
+					"bytes": 227552,
+					"sha256": "043186f3b71aa5fc1bcce08e46d2309ba2397dd948a812594d4e9b83714e472d"
 				},
 				{
 					"path": "assets/props/tevy-shrubs/Tevy_Heather_Clump_LOD2.glb",
-					"bytes": 257160,
-					"sha256": "cd232c119a7b0695d56236606b6e3f48c56ad4f26cc84c0f9142b112bc8cbc1e"
+					"bytes": 8408,
+					"sha256": "4b6e40b012a0c151567181379dbcb9f7d0ec6dfa308a4f43a8b1cfe901271f11"
 				},
 				{
-					"path": "assets/props/tevy-shrubs/Tevy_Heather_Clump_LOD2_heather_impostor_color.png",
-					"bytes": 153059,
-					"sha256": "b7df259a1c6eddb51d3d2f0b31c3aecaac77ff44aef827aeb8e7f034b91a296b"
+					"path": "assets/props/tevy-shrubs/Tevy_Heather_Clump_heather_levels_color.png",
+					"bytes": 474307,
+					"sha256": "ad7bcb62e098e2b8f07eac87c5b5cba5ec395b6b1328cd6358c5f43a09ffa07c"
 				},
 				{
-					"path": "assets/props/tevy-shrubs/Tevy_Heather_Clump_LOD2_heather_impostor_normal.png",
-					"bytes": 95227,
-					"sha256": "af3be11aee74749b6b9206703d55a37a25e2a451a3bf50b433d1d328e9ae3963"
-				},
-				{
-					"path": "assets/props/tevy-shrubs/Tevy_Heather_Clump_heather_color.png",
-					"bytes": 372615,
-					"sha256": "8bd2d4886062e70f8f40ba7e4676ddcd1ace1a10b1e53b476f90566e7f2397bd"
-				},
-				{
-					"path": "assets/props/tevy-shrubs/Tevy_Heather_Clump_heather_normal.png",
-					"bytes": 86898,
-					"sha256": "a9e2524f7f2eb1b4daba9174e0999e5fac6d5cd92e6f2aaff8a5ad4d9ca0b6fa"
+					"path": "assets/props/tevy-shrubs/Tevy_Heather_Clump_heather_levels_normal.png",
+					"bytes": 466928,
+					"sha256": "0cbaf0ba528c548c8ed54267df5dfa7a3b77f9bac3a81a158d77e326d2218ad9"
 				}
 			]
 		}

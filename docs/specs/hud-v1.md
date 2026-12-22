@@ -310,7 +310,7 @@ Reuse session models; keep layout controls from becoming a second parser or comm
 | `src/runtime/hud/effects_strip.gd`, `effect_bubbles.gd` | Single effect state presented as persistent slots and transient changes |
 | `src/runtime/features/console_panel.gd`, `transcript_filter.gd` | Retained stream/views, two log modes without tabs, resizable preview, reader state and shared draft |
 | `src/runtime/hud/floating_messages.gd`, `group_calls.gd`, `action_notice.gd` | Route existing tells/calls/notices through shared event identity |
-| `src/runtime/app/input_controller.gd`, `src/runtime/hud/key_map.gd`, `fight_keys.gd` | Explicit input contexts, one consumed event, profile-compatible dispatch |
+| `src/runtime/app/input_controller.gd`, `src/runtime/hud/input_bindings.gd`, `fight_keys.gd` | Explicit input contexts, one consumed event, profile-compatible dispatch |
 | `src/runtime/hud/action_buttons.gd`, `smart_panel.gd`, `quick_strip.gd`, `door_row.gd` | Reuse action execution; new layout and twelve-slot assignment |
 | `src/runtime/session/action_model.gd` | Existing capability/refusal/override model; no autonomous sends |
 | `src/runtime/app/session_controller.gd` | Keep the existing session ownership and command/login routing |

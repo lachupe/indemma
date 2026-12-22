@@ -1,13 +1,13 @@
 ---
 status: current
-checked: 2026-10-30
+checked: 2026-12-21
 ---
 # Performance
 
 What a frame costs and where, how to measure it without fooling yourself, and what has been done about it. The first
 optimization round of this kind ran on 2026-10-23 on the ThinkPad (Intel Arrow Lake iGPU); its record is below, with
 the numbers, the dead ends and the open points, so the next round starts from it. Code wins where this differs.
-Current state, every load test and every change: [perf/progress.md](../perf/progress.md).
+Load tests and changes up to 2026-12-07: [perf/progress.md](../perf/progress.md).
 
 ## File map
 
@@ -20,7 +20,7 @@ Current state, every load test and every change: [perf/progress.md](../perf/prog
 | `src/runtime/world/land_bake.gd`, `far_levels_window.gd` | `LandBake`: the land's colour, normal and cover baked into 3 wrap-round near levels round the camera, a chunk a frame (Forward+ and Mobile, Land detail on); `FarLevelsWindow`: the far levels read from the release (PERF.38, PERF.62) |
 | `src/runtime/world/land_rings.gd` | `LandRings`: each ring's spacing, grid, centre, square and hole (rings 1-7 hollow, PERF.37) |
 | `src/runtime/world/ring0_tiles.gd` | `Ring0Tiles`: ring 0 as world-fixed tiles, 4x4 only in the lattice quads a cut crosses and the ring round them (`GroundHeight.quad_refined()`) (`tile_arrays()`, `folded()`) |
-| `bake/ground/ground_height.gd` | `drawn_ring0()`, `drawn_tiled()`: the surface ring 0 draws, where figures stand (`ring0_at()`) |
+| `src/shared/map/height/ground_height.gd` | `drawn_ring0()`, `drawn_tiled()`: the surface ring 0 draws, where figures stand (`ring0_at()`) |
 | `src/runtime/render/graphics_settings.gd`, `src/runtime/hud/graphics_dialog.gd` | Graphics > Land detail (off, low, medium, high) and Land mesh (4, adaptive, 2, 1); the presets |
 | `src/runtime/render/shader_warmup.gd`, `src/runtime/app/startup_watch.gd` | the start's shader warm-up: only the kinds the settings, the start's place and the adapter's record call for (`ShaderWarmup.pick()`, the `needs` of `data/render/warm_kinds.json`); the land bake's variants are LandBake's own (`LandBake.warm_step()`) |
 | `src/runtime/core/frame_budget.gd`, `src/runtime/render/worker_clock.gd` | the long-frame log and its owners; the worker threads' run time |
@@ -152,17 +152,17 @@ completion. That still needs a matched reference view, including objects with no
 
 ## Measuring
 
-- **Where.** Iterate, capture and gate on the desktop (`ssh arch`, RTX 3060 Ti). Time on the ThinkPad only, in short
+- **Where.** Iterate, capture and gate on the test machine (RTX 3060 Ti). Time on the ThinkPad only, in short
   runs: its GPU is the one that is slow, but long runs heat it and the user's work shares it.
 - **Pairs under one clock.** The ThinkPad's GPU clock swings 430-1450 MHz (power limit PL4, heat): the same view went
   147 -> 314 ms in one run, and on 2026-10-23 night it fell to ~430 MHz for whole runs. Numbers from two runs do not
   compare. Compare inside one run: `frame_cost_probe` samples each row between two base samples, and has rows that
   switch the thing under test and back:
   - `--alt-land=res://x.gdshader --alt-repeat=N`: another land shader, `alt_shader` against `base_pair`;
-  - `--bake --bake-repeat=N`: `live_ring0` (ring 0 drawn live) against `baked_ring0` (a control pair, both baked);
+  - `--bake --bake-repeat=N`: `base_live` (ring 0 drawn live) against `baked_ring0`;
   - `--mesh-rows --mesh-repeat=N`: Land mesh switched for the row (`mesh_4`, `mesh_2` against `--land-mesh`).
   A `base_pair` or `baked_ring0` row measures nothing but the noise; read it as that. `--only=` keeps the rows named:
-  a `live` column needs the `live_ring0` row kept (the record below once read a control row as live).
+  keep the live row where a `live` column is wanted.
 - **GPU ms, not wall ms.** Off screen the wall time is the compositor's pacing (~55 ms on cage while the GPU was busy
   15-20 ms). Frames of exactly ~1000 ms are a window out of sight paced by Wayland (`ShaderWarmup.OUT_OF_SIGHT_MS`);
   they are not the game's cost.
@@ -230,7 +230,7 @@ from the shipped far levels alone.
 - `changed()` queues every chunk of the near levels again, the old texels shown until then. No mipmaps: the shader picks
   the level by the pixel's size.
 - The variants are compiled before anything is baked (`warm_step()`, no time cap, FIX.573), and the start's warm-up
-  compiles the same materials (`StartupWatch.warm_materials()`).
+  compiles the same materials (`WarmMaterials.of()`).
 - The shader writes `to_output()` of sRGB colours and the viewport stores sRGB: the textures are read through a UNORM
   view where the viewport's format is sRGB.
 
