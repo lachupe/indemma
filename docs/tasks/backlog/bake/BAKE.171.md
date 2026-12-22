@@ -12,40 +12,36 @@ verification: {}
 # BAKE.171 — A merged repair runs the whole preflight again: parts whose inputs did not change are asked once more, 121 of the 300 minutes of the 13:00 package on 22 December
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-21: "My wish would be that it runs in 30 seconds. I know this is not possible, but right now landing some 10 tickets takes 4 hours." Filed by the Bake session on 2026-12-22.
+Outcome: when a repair is merged into a stopped package, the preflight asks again only the parts whose inputs moved. Measured in bake1300 (<storage>/packages/bake1300/steps.log): five preflights, four of them whole, 33 to 35 minutes each. bake1300 merged its last repair (three files: step_folders.py, release.sh, one test) at 16:53 and asked 697 Python modules, the side probe, the rehearsal bake and 26 map edit files again. Today only the rehearsal bake knows a tree that passed. In scope: the parts of tools/preflight.sh (Python modules, map-bound files, map edit files, input guards, side probe) and the phases sync, specs, found, bands of tools/land_package.sh, which all start again when the merge brings a commit.
+Depends on: BAKE.158, both halves, and one measured resume after it (decided by the Bake session, 2026-12-22 17:18).
+Constraints: no third way to know that nothing moved: the fine key of `tools/test_cache.py` or the rehearsal's passed trees.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: none changes.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+a part is left out only on a proof that nothing it read has moved, never by a list kept by hand; a red or cut-off part is always asked again; the log says for every part 'asked' or 'held from HH:MM'; a repair that touches no map edit file and no layout code asks for no layout; a changed test module or a file it read asks that module again. Tests with a made-up tree for each. BAKE.158 makes one map question of the many; this ticket leaves out the repeats.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+`tests/test_preflight.py`, with a made-up tree for each case of the acceptance. Deeper: the next resumed package, its steps.log.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- 2026-12-22 17:18, the Bake session: this ticket WAITS. First BAKE.158 lands, then one resume is measured, then it is decided whether this is worth building.
+- Why, from steps.log of bake1300 (preflight of 15:41, 1971 s): the parts run side by side, so only the slowest counts. The 26 map edit files took about 1900 s, one after the other; Python 242 s, the side probe 195 s, the rehearsal 163 s.
+  BAKE.158 makes the map edit files one question, about 80 s by estimate. A preflight then takes about 4.5 minutes instead of 33, and this ticket can save at most 4 minutes a resume.
+- Holding the side probe or the rehearsal saves no time while Python is asked whole. Python and the side probe would have to be held together: to about 1.5 minutes by estimate; one alone gains about one minute.
+- The proof is there already: `tools/test_cache.py` keeps a list, recorded with strace, of every file, folder and missing path a smoke touched, and trusts it only while nothing on it has moved. The Python modules would join it and `python-passes` would go.
+- Never to be held: modules that read git, the network or the clock; those that watch processes (test_godot_slot, test_landing).
+- The page with the table of parts and the risks: `<storage>/bake-review-1221/checks/bake171/PAGE.md`.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
-
-## Goal and acceptance
-
-Outcome: when a repair is merged into a stopped package, the preflight asks again only the parts whose inputs moved. Measured in bake1300 (<storage>/packages/bake1300/steps.log): five preflights, four of them whole, 33 to 35 minutes each. bake1300 merged its last repair (three files: step_folders.py, release.sh, one test) at 16:53 and asked 697 Python modules, the side probe, the rehearsal bake and 26 map edit files again. Today only the rehearsal bake knows a tree that passed. In scope: the parts of tools/preflight.sh (Python modules, map-bound files, map edit files, input guards, side probe) and the phases sync, specs, found, bands of tools/land_package.sh, which all start again when the merge brings a commit. Acceptance: a part is left out only on a proof that nothing it read has moved, never by a list kept by hand; a red or cut-off part is always asked again; the log says for every part 'asked' or 'held from HH:MM'; a repair that touches no map edit file and no layout code asks for no layout; a changed test module or a file it read asks that module again. Tests with a made-up tree for each. BAKE.158 makes one map question of the many; this ticket leaves out the repeats.
+Updated: 2026-12-22 (Europe/Berlin)
+Commit: none
+Implemented: nothing
+Validation: none
+Next action: after BAKE.158 has landed, read the seconds of the first resumed package
+Blockers / unverified: the 80 seconds of BAKE.158 on the real map
