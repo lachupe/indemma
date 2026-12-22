@@ -14,6 +14,7 @@ implementers: ["60a59fa4", "60a59fa4-9e14-4e7b-9232-08bcdf18b42f", "9ede0b25-032
 landed: "4100114ff182 2026-12-20"
 stage: "live"
 stage_note: "Coordinator \u00b7 scenario \u00b7 the rock mesh rule check passes: every mesh of the drawer is closed and faces outward"
+requests: ["4e62b9498f2905f0d842b017cd9fa0b9"]
 ---
 
 # FIX.1205 — Black triangles on the rock models above Greenway: holes or back faces in the drawn rock
@@ -59,3 +60,7 @@ Blockers / unverified: the in-game picture of 120520; the open edges of m1121_st
 
 Capture rooms: 120520
 Look from the south at the rock in the upper part.
+
+## Request link 2026-12-22
+
+the request's words, room and day are this ticket's own; the intake held it for this ticket (requests 4e62b9498f2905f0d842b017cd9fa0b9)
