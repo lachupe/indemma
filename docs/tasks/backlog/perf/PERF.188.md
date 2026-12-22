@@ -89,13 +89,15 @@ ADR 0428's order is of FEAT.664's slices; floors and dressing are both prepared 
 
 **Not shown yet**: the real cost of the upload, the standing frame and the pictures. A headless run has no renderer, so it only shows what nodes cost.
 
-Before a second family moves: a drawn walk before and after (upload, standing frame, draws).
+**Expected gain, corrected 2026-12-22.** Headless, 2,000 batches of 8 rows, no renderer (`<storage>/perf/rooms-1222/batch-cost.log`): a batch's node costs 4.8 us to make and 3.5 us to free; a server instance 0.4 us and 0.4 us. So about 7 us a batch. A step of 17 rooms at an assumed 15 batches a room gains about 2 ms. The real number of batches a room is not counted yet; the walk probe prints it. The 297-319 ms a forest leg in the table is mostly upload and row work, which this change keeps. So this family proves the path; it is not the large gain.
+
+**The order after family 1 is not decided** (Performance, 2026-12-22). A drawn walk decides it: `<storage>/perf/rooms-1222/walk/` (`series.sh MAIN_ROOT BRANCH_ROOT`, same route as FEAT.664's proofs, scopes laid one level deeper by `lay_scopes.py` in throwaway checkouts). Not run yet.
 
 ## Handoff / resume
 
 Updated: 2026-12-22
-Commit: none
-Implemented: nothing
-Validation: none
-Next action: the design, then the first family
-Blockers / unverified: PERF.167 and PERF.168 change the same room files and land first
+Commit: perf/188-rooms-without-nodes, WIP, pushed (tip on the branch)
+Implemented: the design, reviewed and corrected; ADR 0428 amended. Family 1, the stored dressing rows, drawn through `RoomDressing` and `DrawnBatch` without nodes; `lay_rows`' nodes are gone; every reader found in src, tests and tools asks `MapRoomView.dressing`; `tests/room_dressing_smoke.gd` is new; the facts row `room.dressing_rows` forbids finding laid dressing by node name.
+Validation: `tools/facts.py check` has no problem. NO GODOT HAS RUN ON THIS CODE: not even a parse. The smokes wait for memory in the slot queue (`<storage>/perf/rooms-1222/smokes1.log`).
+Next action: run room_dressing, dressing_rows, distance_dial, play_zone, then terrain, active_area, roads, variance, feature_dressing, filler_dial, tree_kit_switch, props, props_secret_exits, kit_load, ice_coat, architecture smokes; fix; a fresh code review; the drawn walk; matched pictures. No second family before the walk's table is read.
+Blockers / unverified: pictures, standing frame, upload cost, batches a room, all of the ticket's acceptance. `tools/batch_probe.gd` classes nodes only, so it no longer counts this dressing. PERF.167 and PERF.168 land first and touch map_room_view.gd, dial_follow.gd, cover_clutter.gd, local_space_root.gd and map_window.gd: merge main after them.
