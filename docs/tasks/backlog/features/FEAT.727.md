@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Found 2026-12-22 (Big Stabilization)
+
+Turn storage/topics/stabilize-1221/quick.sh, layers.py and storage/coordinator/arch_quick.py into one tool in tools/, a few seconds, no Godot. Asked for by the coordinator 2026-12-22; it found four real faults in open branches on its first run. After the 13:00 bake.
