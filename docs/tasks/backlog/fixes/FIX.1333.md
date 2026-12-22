@@ -5,12 +5,18 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "C++ libraries review and sync"
 verification: {"scenario": "indemma-libs readers and rules, fed the ticket's lines, give the result the acceptance names"}
 worker_size: "medium"
 topic_plan: "self"
 fast_check: "the ticket's own test in indemma-libs"
 deep_check: "indemma-libs ctest, all suites"
+implementers: ["650beea8-1922-568e-b4e9-39c31cd8a06e", "C++ libraries review and sync"]
+stage: "in-progress"
+branch: "fix/review-batch-1222"
+worktree: "mume3d-libs-batch"
+stage_note: "Batch of review findings, on FIX.1330"
+assignment: {"session": "650beea8-1922-568e-b4e9-39c31cd8a06e", "name": "C++ libraries review and sync", "machine": "archalpha", "worktree": "mume3d-libs-batch", "branch": "fix/review-batch-1222", "started": "2026-12-22T02:25:45Z"}
 ---
 
 # FIX.1333 — A listing cut by MUME's pager is published as complete and its rest is dropped (equipment, stat)
