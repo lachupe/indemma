@@ -18,10 +18,20 @@ OPEN = ("pending", "working")
 STATES = ("open", "closed")
 MAX_TEXT = 300
 SHA = re.compile(r"(?<![0-9A-Za-z])[0-9a-f]{7,40}(?![0-9A-Za-z])", re.I)
-PAIR = r"\s*[ :,-]\s*(?:origin/)?([^\s@]+)\s*@\s*([0-9a-f]{7,40})\b"
-ASKED = re.compile(r"\b(?:PLEASE\s+LAND|LAND\s+PLEASE)\b" + PAIR, re.I)
-WITHDRAWN = re.compile(r"\bWITHDRAW\b(?:\s+PLEASE\s+LAND\b)?" + PAIR, re.I)
-
+MARK = r"[`'\"*]*"
+VERB = re.compile(r"\b(?:(?P<back>withdr(?:awn|aws?|ew))\b(?:\W+(?:(?:my|the|this)\W+)?PLEASE\s+LAND\b)?|PLEASE\s+LAND\b|LAND\s+PLEASE\b)", re.I)
+STOP = re.compile(r"[.;!?](?=\s|$)|\n")
+ITEM = re.compile(r"(?:^|(?<=\s))(?:\(?[A-Za-z0-9]{1,2}\)|\d{1,2}\.|[-*•])\s+")
+JOINED = re.compile(r"[\s,;+&]*(?:\([^()]*\))?[\s,;+&]*(?:and\b)?(?:\s*then\b)?\s*", re.I)
+HELD = re.compile(r"\b(?:not|never|don't|until|once|unless|before|will|(?:I|we|to)\s+send)\b", re.I)
+LATER = re.compile(r"\bnot\s+(?:yet|ready|now|for\s+landing|before|the\s+final)\b|\bonly\s+(?:after|once|when)\b|\b(?-i:OUT)\b", re.I)
+GONE = re.compile(r"[\s,:-]*(?:is\s+|are\s+)?(?:now\s+)?withdrawn\b", re.I)
+ELSEWHERE = re.compile(r"\b(?:indemma-libs|libs|mmapper)\W+$", re.I)
+LEAD_CHARS = 60
+NAMED_CHARS = 60
+EXCERPT_CHARS = 180
+MERGING = ("STARTED", "room prints", "merged ")
+OPTIONS = {"plan": {"bake", "no-bake", "window", "order", "note", "add", "drop"}, "landings": {"why", "send"}}
 
 class Unlanded:
     def __init__(self, board: dict):
@@ -31,6 +41,8 @@ class Unlanded:
         self.reached: dict[str, list[str]] = {}
         names = "|".join(re.escape(name) for name in sorted(self.tips, key=len, reverse=True))
         self.named = re.compile(rf"(?<![\w/.-])(?:origin/)?({names})(?![\w/-]|\.\w)") if names else None
+        self.paired = re.compile(rf"(?<![\w/.-]){MARK}(?:origin/)?(?P<name>{names}){MARK}\s*(?:@|,|:|\(|\bat\b)?\s*{MARK}"
+                                 rf"(?P<sha>[0-9a-f]{{7,40}})(?![0-9A-Za-z]){MARK}\)?") if names else None
 
     def commits(self, sha: str) -> list[str]:
         if sha not in self.graph:
@@ -54,42 +66,102 @@ class Unlanded:
         named = [(match.start(), match[1]) for match in self.named.finditer(text)] if self.named else []
         found: dict[str, str] = {}
         for match in SHA.finditer(text) if named else ():
-            fits = [(at, name) for at, name in named if self.commit(name, match[0])]
+            fits = [(at, name) for at, name in named if abs(match.start() - at - len(name)) <= NAMED_CHARS and self.commit(name, match[0])]
             if fits:
                 name = next((name for at, name in reversed(fits) if at < match.start()), fits[0][1])
                 found[name] = self.newer(name, self.commit(name, match[0]), found.get(name))
         return found
-
-    def exact(self, pattern: re.Pattern, text: str) -> dict[str, str]:
-        return {match[1]: full for match in pattern.finditer(text) if (full := self.commit(match[1], match[2]))}
 
     def newer(self, name: str, one: str, other: str | None) -> str:
         commits = self.commits(self.tips[name]["sha"])
         return one if other is None or commits.index(one) <= commits.index(other) else other
 
 
-def requests(board: dict, unlanded: Unlanded) -> dict[str, dict]:
+def orders(text: str, unlanded: Unlanded) -> tuple[list[tuple[str, str]], list[tuple[str, str]]]:
+    """The branch and commit pairs a text hands over, and those it withdraws."""
+    pairs = [match for match in unlanded.paired.finditer(text) if not ELSEWHERE.search(text[: match.start()])] if unlanded.paired else []
+    handed, back = [], []
+
+    def sentence_before(at: int) -> str:
+        return text[max((stop.end() for stop in STOP.finditer(text, 0, at)), default=0):at]
+
+    def later(match: re.Match) -> bool:
+        end = min((other.start() for other in [*pairs, *verbs] if other.start() >= match.end()), default=len(text))
+        stops = [stop.end() for stop in STOP.finditer(text, match.end(), end)]
+        return bool(LATER.search(text[match.end(): stops[1] if len(stops) > 1 else end]))
+
+    def listed(verb: re.Match, end: int) -> list[re.Match]:
+        marks = [mark.end() for mark in ITEM.finditer(text, verb.end(), end)]
+        firsts = [next((match for match in pairs if match.start() >= mark), None) for mark in marks]
+        return [match for mark, match in zip(marks, firsts, strict=True) if match and match.end() <= end
+                and match.start() - mark <= LEAD_CHARS and not STOP.search(text, mark, match.start())
+                and not unlanded.named.search(text[mark:match.start()])]
+
+    def governed(verb: re.Match, end: int) -> list[re.Match]:
+        found: list[re.Match] = []
+        for match in pairs:
+            if not verb.end() <= match.start() < end:
+                continue
+            lead = text[found[-1].end() if found else verb.end():match.start()]
+            joined = JOINED.fullmatch(lead) if found else (
+                len(lead) <= LEAD_CHARS and not re.search(r"[()]", lead) and not STOP.search(lead)
+                and not HELD.search(lead) and not unlanded.named.search(lead))
+            if not joined:
+                break
+            found.append(match)
+        return found
+
+    verbs = [verb for verb in VERB.finditer(text) if not verb["back"] or governed(verb, len(text))]
+    for at, verb in enumerate(verbs):
+        end = verbs[at + 1].start() if at + 1 < len(verbs) else len(text)
+        if HELD.search(sentence_before(verb.start())):
+            continue
+        if verb["back"]:
+            back += governed(verb, end)
+        else:
+            handed += [match for match in governed(verb, end) or listed(verb, end) if not later(match)]
+    back += [match for match in pairs if GONE.match(text, match.end())]
+    return ([(match["name"], match["sha"]) for match in handed if match not in back], [(match["name"], match["sha"]) for match in back])
+
+
+def excerpt(text: str, name: str, sha: str) -> str:
+    text = " ".join(text.split())
+    near = max(0, next((match.start() for match in SHA.finditer(text) if sha.startswith(match[0].lower())), text.find(name)))
+    start = max(0, min(near, text.find(name) if abs(text.find(name) - near) < EXCERPT_CHARS else near) - 40)
+    cut = text[start:start + EXCERPT_CHARS]
+    return ("…" if start else "") + cut + ("…" if start + EXCERPT_CHARS < len(text) else "")
+
+
+def requests(board: dict, unlanded: Unlanded, landed) -> tuple[dict[str, dict], dict[str, dict]]:
+    """By branch: the newest hand-over that stands or was withdrawn, and the last request that only names a commit."""
     routes = {"coordinator"} | {event["session"].casefold() for event in board["events"]
                                 if event.get("session") and event.get("role") == "coordinator"}
-    asked: dict[str, list[tuple[str, dict]]] = {}
+    asked: dict[str, dict] = {}
+    named: dict[str, dict] = {}
     for entry in status_messages.Messages(board["events"]).entries:
-        if status_messages.recipient(entry) not in routes:
-            continue
         text = entry.get("text", "")
-        withdrawn = unlanded.exact(WITHDRAWN, text)
-        for name in withdrawn:
-            asked.pop(name, None)
-        for name, sha in (unlanded.pairs(text) if entry.get("request") else unlanded.exact(ASKED, text)).items():
-            if name not in withdrawn:
-                asked.setdefault(name, []).append((sha, entry))
-    found = {}
-    for name, said in asked.items():
-        newest = said[0][0]
-        for sha, _ in said:
-            newest = unlanded.newer(name, sha, newest)
-        entries = [entry for sha, entry in said if sha == newest]
-        found[name] = {"sha": newest, "entries": entries}
-    return found
+        if status_messages.recipient(entry) not in routes or not (entry.get("request") or VERB.search(text)):
+            continue
+        handed, back = orders(text, unlanded)
+        for name, said in back:
+            now, sha = asked.get(name), unlanded.commit(name, said)
+            if now and (now["sha"].startswith(said.lower()) or (sha and now["sha"] in unlanded.commits(sha))):
+                now["withdrawn"] = entry
+        for name, said in handed:
+            now, sha = asked.get(name), unlanded.commit(name, said)
+            if landed(sha or said.lower()):
+                continue
+            sha = sha or said.lower()
+            if now and not now["withdrawn"] and now["sha"] == sha:
+                now["entries"].append(entry)
+            elif not now or now["withdrawn"] or not unlanded.commit(name, now["sha"]) or not unlanded.commit(name, sha) \
+                    or unlanded.newer(name, sha, now["sha"]) == sha:
+                asked[name] = {"sha": sha, "entries": [entry], "withdrawn": None}
+        spoken = {name for name, _ in [*handed, *back]}
+        for name, sha in unlanded.pairs(text).items():
+            if name not in spoken and (entry.get("request") or not spoken):
+                named[name] = {"sha": sha, "entry": entry, "excerpt": excerpt(text, name, sha)}
+    return asked, named
 
 
 def plan(events: list[dict]) -> list[dict]:
@@ -104,8 +176,14 @@ def plan(events: list[dict]) -> list[dict]:
     return sorted(found.values(), key=lambda event: (event.get("order", 0), event["at"]))
 
 
-def planned_commits(events: list[dict]) -> list[str]:
-    return list(dict.fromkeys(one["sha"] for package in plan(events) for one in package["entries"]))
+def commits_to_check(board: dict) -> list[str]:
+    unlanded = Unlanded(board)
+    said = [one["sha"] for package in plan(board["events"]) for one in package["entries"] if one["sha"] not in unlanded.graph]
+    for entry in status_messages.Messages(board["events"]).entries:
+        text = entry.get("text", "")
+        if VERB.search(text) and unlanded.paired:
+            said += [match["sha"] for match in unlanded.paired.finditer(text) if not unlanded.commit(match["name"], match["sha"])]
+    return list(dict.fromkeys(said))
 
 
 def running(events: list[dict], now: datetime.datetime) -> dict[str, dict]:
@@ -123,63 +201,95 @@ def owner(board: dict, name: str, history: dict, request: dict | None) -> dict:
     return {"event": last, "worktree": trees[0] if trees else ""}
 
 
+def pending(entry: dict) -> bool:
+    return entry.get("resolution", {}).get("state", "pending") in OPEN
+
+
+def ended_request(said: dict | None) -> str:
+    if not said:
+        return ""
+    if said["withdrawn"]:
+        return f"withdrawn by {status_messages.sender_of(said['withdrawn'])}"
+    return "" if any(map(pending, said["entries"])) else f"request {said['entries'][-1]['resolution']['state']}"
+
+
+class Packages:
+    def __init__(self, board: dict, unlanded: Unlanded, now: datetime.datetime):
+        self.unlanded, self.active = unlanded, running(board["events"], now)
+        self.landing = {branch["name"].removeprefix("land/"): branch["sha"] for branch in board.get("local_branches", [])
+                        if branch["name"].startswith("land/")}
+        self.started = {event.get("package", ""): event["at"] for event in reversed(board["events"])
+                        if event["kind"] == "package"}
+        self.started.update({event.get("package", ""): event["at"] for event in board["events"]
+                             if event["kind"] == "package" and event.get("step", "").startswith("STARTED")})
+        done = {event.get("package") for event in board["events"] if event["kind"] == "package"
+                and event.get("step", "").startswith("LANDED")} - set(self.active)
+        self.done = [self.landing[name] for name in done if name in self.landing]
+        self.known = set(board.get("landed", ()))
+
+    def landed(self, sha: str) -> bool:
+        return sha in self.known or any(sha in self.unlanded.commits(tip) for tip in self.done)
+
+    def of(self, name: str, sha: str, at: str) -> str:
+        for package, event in self.active.items():
+            tip = self.landing.get(package)
+            if tip and sha in self.unlanded.commits(tip):
+                return package
+            if tip and not event.get("step", "").startswith(MERGING):
+                continue
+            for carrier in (one.removeprefix("origin/") for one in event.get("branches", [])):
+                held = carrier in self.unlanded.tips and sha in self.unlanded.commits(self.unlanded.tips[carrier]["sha"])
+                if at <= self.started[package] and (carrier == name or held):
+                    return package or "without a name"
+        return ""
+
+
 def where(board: dict, found: dict[str, dict], now: datetime.datetime) -> dict:
     unlanded = Unlanded(board)
-    asked, active = requests(board, unlanded), running(board["events"], now)
-    landed = set(board.get("landed_plan", ()))
+    packages = Packages(board, unlanded, now)
+    asked, named = requests(board, unlanded, packages.landed)
     places: dict[str, dict] = {}
 
     def place(name: str, state: str, sha: str, **more) -> dict:
         tip = unlanded.tips.get(name, {}).get("sha", "")
         after = unlanded.commits(tip or sha)
-        history = found.get(name, {})
         return {"branch": name, "state": state, "sha": sha, "tip": tip, "moved": bool(tip) and tip != sha,
                 "ahead": after.index(sha) if sha in after else None, "commits": len(after),
-                "owner": owner(board, name, history, more.get("request")), **more}
+                "owner": owner(board, name, found.get(name, {}), more.get("request")), **more}
 
-    def package_of(name: str, sha: str) -> str:
-        for package, event in active.items():
-            for carrier in event.get("branches", []):
-                carrier = carrier.removeprefix("origin/")
-                if carrier == name or (carrier in unlanded.tips and sha in unlanded.commits(unlanded.tips[carrier]["sha"])):
-                    return package or "without a name"
-        return ""
-
-    packages = []
+    planned, since = [], {}
     for event in plan(board["events"]):
         rows = []
         for one in event["entries"]:
-            if one["sha"] in landed:
+            name, sha = one["branch"], one["sha"]
+            if packages.landed(sha):
                 continue
-            request = next(iter(asked.get(one["branch"], {}).get("entries", [])), None)
-            row = place(one["branch"], "planned", one["sha"], request=request, package=event["package"],
-                        running=package_of(one["branch"], one["sha"]))
-            rows.append(row)
-            places.setdefault(one["branch"], row)
+            said = asked.get(name)
+            blocked = named[name]["entry"].get("resolution", {}).get("state") == "blocked" if name in named and not said else False
+            rows.append(place(name, "planned", sha, request=said["entries"][0] if said else None, package=event["package"],
+                              running=packages.of(name, sha, event["at"]), ended="request blocked" if blocked else ended_request(said)))
+            places.setdefault(name, rows[-1])
+            since[name] = event["at"]
         if rows:
-            packages.append({**event, "rows": rows})
-    closed = {}
+            planned.append({**event, "rows": rows})
     for name, said in asked.items():
-        if name in places:
+        if name in places or said["withdrawn"] or not (entries := list(filter(pending, said["entries"]))):
             continue
-        history = found.get(name, {})
-        entries = [entry for entry in said["entries"] if entry.get("resolution", {}).get("state", "pending") in OPEN
-                   and history.get("landed", {}).get("at", "") < entry["at"]]
-        if not entries:
-            closed[name] = said["entries"][-1].get("resolution", {}).get("state", "landed")
-            continue
-        package = package_of(name, said["sha"])
-        if package:
-            places[name] = place(name, "in a package", said["sha"], request=entries[0], package=package)
-        else:
-            last = history.get("package", {})
-            fresh = [entry for entry in entries if entry["at"] > last.get("at", "")] or entries
-            places[name] = place(name, "handed over", said["sha"], request=fresh[0])
+        package = packages.of(name, said["sha"], entries[0]["at"])
+        places[name] = place(name, "in a package" if package else "handed over", said["sha"], request=entries[0], package=package)
+        since[name] = entries[-1]["at"]
     for name, tip in unlanded.tips.items():
-        if name not in places and (package := package_of(name, tip["sha"])):
+        if name not in places and (package := packages.of(name, tip["sha"], status_store.stamp(
+                datetime.datetime.fromtimestamp(tip["committed"], datetime.UTC)))):
             places[name] = place(name, "in a package", tip["sha"], package=package)
     carriers = [(name, set(unlanded.commits(one["sha"]))) for name, one in places.items()]
-    left = []
+    to_read = []
+    for name, said in named.items():
+        entry = said["entry"]
+        if pending(entry) and not packages.landed(said["sha"]) and entry["at"] > since.get(name, ""):
+            to_read.append(place(name, "named in a request", said["sha"], request=entry, excerpt=said["excerpt"]))
+            places.setdefault(name, to_read[-1])
+    left, older = [], 0
     unpushed = {branch["name"]: branch for branch in board.get("local_branches", []) if branch["name"] not in unlanded.tips}
     for name, tip in {**unlanded.tips, **unpushed}.items():
         if name in places:
@@ -187,10 +297,12 @@ def where(board: dict, found: dict[str, dict], now: datetime.datetime) -> dict:
         if inside := next((carrier for carrier, commits in carriers if tip["sha"] in commits), ""):
             places[name] = place(name, "inside", tip["sha"], inside=inside)
         elif (now.timestamp() - tip["committed"]) / 3600 <= RECENT_HOURS:
-            places[name] = place(name, "not handed over", tip["sha"], committed=tip["committed"], closed=closed.get(name, ""),
+            places[name] = place(name, "not handed over", tip["sha"], committed=tip["committed"], ended=ended_request(asked.get(name)),
                                  pushed=name not in unpushed)
             left.append(places[name])
-    return {"places": places, "plan": packages, "running": sorted(filter(None, active)),
+        else:
+            older += 1
+    return {"places": places, "plan": planned, "named": to_read, "older": older,
             "handed over": [one for one in places.values() if one["state"] == "handed over"],
             "not handed over": sorted(left, key=lambda one: -one["committed"])}
 
@@ -200,8 +312,9 @@ def moved(one: dict) -> str:
         return "not on origin"
     if not one["moved"]:
         return ""
-    more = f" (+{one['ahead']})" if one["ahead"] else " (rewritten)"
-    return f"tip moved since: {one['tip'][:10]}{more}"
+    if one["ahead"] is None:
+        return f"{'planned' if one['state'] == 'planned' else 'handed-over'} commit rewritten, send the new SHA"
+    return f"tip moved since: {one['tip'][:10]} (+{one['ahead']})"
 
 
 def gate(events: list[dict]) -> dict:
@@ -246,13 +359,23 @@ def pinned(word: str, root: Path = ROOT) -> dict:
     return {"branch": name, "sha": full}
 
 
+def known(command: str, named: dict) -> None:
+    if wrong := sorted(set(named) - OPTIONS[command] - {"no-fetch"}):
+        raise ValueError(f"{command} has no --{' --'.join(wrong)}")
+
+
 def set_plan(named: dict, words: list[str], root: Path = ROOT, write=status_store.append) -> dict | None:
+    known("plan", named)
     name, branches = (words[0], words[1:]) if words else ("", [])
     if not name or "@" in name or "/" in name:
         raise ValueError("name the package first: plan NAME BRANCH@SHA...")
     if "bake" in named and "no-bake" in named:
         raise ValueError("--bake or --no-bake, not both")
-    dropping = bool(named.get("drop"))
+    if "order" in named and not str(named["order"]).isdigit():
+        raise ValueError("--order=N is a whole number")
+    if isinstance(named.get("drop"), str):
+        raise ValueError("plan --drop NAME [BRANCH...]")
+    dropping = "drop" in named
     if dropping:
         entries = [{"branch": word.removeprefix("origin/").partition("@")[0]} for word in branches]
     else:
@@ -275,10 +398,13 @@ def set_plan(named: dict, words: list[str], root: Path = ROOT, write=status_stor
                 return {"package": name, "drop": True}
         elif entries:
             kept = {**(kept if named.get("add") else {}), **{one["branch"]: one for one in entries}}
+        for other in packages.values():
+            if twice := [one["branch"] for one in other["entries"] if one["branch"] in kept and other["package"] != name]:
+                raise ValueError(f"{', '.join(twice)} already in {other['package']}: plan --drop {other['package']} {' '.join(twice)}")
         if not kept:
             raise ValueError("a planned package names at least one branch")
         last = max((event.get("order", 0) for event in packages.values()), default=0)
-        order = int(named["order"]) if str(named.get("order", "")).isdigit() else old.get("order", last + 1)
+        order = int(named["order"]) if "order" in named else old.get("order", last + 1)
         bake = True if named.get("bake") else False if named.get("no-bake") else old.get("bake", False)
         return {"package": name, "entries": list(kept.values()), "order": order, "bake": bake,
                 "window": texts["window"] or old.get("window", ""), "note": texts["note"] or old.get("note", "")}
@@ -287,6 +413,7 @@ def set_plan(named: dict, words: list[str], root: Path = ROOT, write=status_stor
 
 
 def set_gate(named: dict, state: str, root: Path = ROOT, write=status_store.append) -> dict | None:
+    known("landings", named)
     if state not in STATES:
         raise ValueError("landings open|closed --why=TEXT --send=TEXT")
     texts = {key: said_text(named, key) for key in ("why", "send")}

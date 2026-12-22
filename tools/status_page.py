@@ -1099,7 +1099,7 @@ def glass(board: dict, now: datetime.datetime) -> str:
             out.append(work_row(board, one, part))
         out.append('</tbody></table></div>' if entries else '<p class="dim">None</p>')
         out.append("</div>")
-    return "".join(out) + not_handed_over(places, now) + "</section>"
+    return "".join(out) + named_in_requests(places) + not_handed_over(places, now) + "</section>"
 
 
 def place_line(one: dict, now: datetime.datetime) -> str:
@@ -1115,10 +1115,17 @@ def planned(places: dict, now: datetime.datetime) -> str:
     return "".join(out) + ("" if places["plan"] else '<p class="dim">None</p>') + "</div>"
 
 
+def named_in_requests(places: dict) -> str:
+    return (f'<details id="named-in-requests"><summary>Named in a request, read it · {len(places["named"])}</summary>'
+            + "".join(f'<div class="busy-line"><b>{e(one["branch"])}</b> <code>{e(one["sha"][:10])}</code> '
+                      f'<span class="dim">{e(one["by"])} · {linked(one["excerpt"])}</span></div>' for one in places["named"]) + "</details>")
+
+
 def not_handed_over(places: dict, now: datetime.datetime) -> str:
     left, inside = places["not handed over"], status_board.inside_lines(places)
     return (f'<details id="not-handed-over"><summary>Not handed over · {len(left)}</summary>'
             + "".join(place_line(one, now) for one in left)
+            + (f'<p class="dim">and {places["older"]} older</p>' if places["older"] else "")
             + "".join(f'<p class="dim">{e(line)}</p>' for line in inside) + "</details>")
 
 

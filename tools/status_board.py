@@ -150,9 +150,8 @@ def unlanded_at(root, main: str = "origin/main") -> dict[str, list[str]]:
     return {words[0]: words[1:] for words in map(str.split, listed.splitlines())}
 
 
-def landed_plan(root, events: list[dict], unlanded: dict, main: str = "origin/main") -> list[str]:
-    return [sha for sha in status_landings.planned_commits(events) if sha not in unlanded
-            and status_store.git(root, "merge-base", "--is-ancestor", sha, main).returncode == 0]
+def landed_of(root, shas: list[str], main: str = "origin/main") -> list[str]:
+    return [sha for sha in shas if status_store.git(root, "merge-base", "--is-ancestor", sha, main).returncode == 0]
 
 
 def created_at(root, ref: str = records.REF) -> dict[str, int]:
@@ -196,7 +195,7 @@ def collect(root=ROOT, store: Path | None = None, fetch: bool = True) -> dict:
             "events": status_store.read_events(store) if ready else [],
             "machines": status_store.read_machines(store) if ready else []})
     board["unlanded"] = unlanded_at(root)
-    board["landed_plan"] = landed_plan(root, board["events"], board["unlanded"])
+    board["landed"] = landed_of(root, status_landings.commits_to_check(board))
     try:
         board["landing_kinds"] = landing_kinds(root, board)
     except Exception:
@@ -214,7 +213,7 @@ def handed_over(board: dict) -> set[str]:
     return names
 
 
-WHERE = ("events", "branches", "machines", "local_branches", "unlanded", "landed_plan")
+WHERE = ("events", "branches", "machines", "local_branches", "unlanded", "landed")
 
 
 def where(board: dict, now: datetime.datetime) -> dict:
@@ -228,8 +227,10 @@ def places_of(*read) -> dict:
 
 
 def landing_kinds(root, board: dict) -> dict[str, dict]:
-    tips = {branch["name"]: branch["sha"] for branch in board["branches"]}
-    return {name: landing_kind.of_branch(Path(root), tips[name], name) for name in sorted(handed_over(board)) if name in tips}
+    shas = {branch["name"]: branch["sha"] for branch in board["branches"]}
+    shas.update({name: one["sha"] for name, one in where(board, status_store.now())["places"].items() if one["state"] in TAKEN})
+    return {name: {**landing_kind.of_branch(Path(root), shas[name], name), "sha": shas[name]}
+            for name in sorted(handed_over(board)) if name in shas}
 
 
 def named_merge(subject: str) -> tuple[str, str] | None:
@@ -850,9 +851,9 @@ BAKE_PART = "waiting for a bake"
 WAITING_PARTS = ("waiting", BAKE_PART)
 
 
-def landing_of(board: dict, branches: list[str], now: datetime.datetime) -> dict:
+def landing_of(board: dict, branches: list[str], now: datetime.datetime, sha: str = "") -> dict:
     known = [board.get("landing_kinds", {}).get(name) for name in branches]
-    known = [one for one in known if one and one.get("kind")]
+    known = [one for one in known if one and one.get("kind") and (not sha or one.get("sha", sha) == sha)]
     if not known:
         return {}
     kind = landing_kind.worst([one["kind"] for one in known])
@@ -935,7 +936,7 @@ def queue(board: dict, now: datetime.datetime, shown: int = LANDED_SHOWN) -> dic
                             age_hours(now, status_store.moment(ready["at"]).timestamp()),
                             f"handed over {name} @ {place['sha'][:10]}", ready.get("machine", "")))
         waiting[-1].update(session_id=ready.get("session", ""), activity="Waiting", detail="for the coordinator to take it",
-                           branches=[name], sha=place["sha"], landing=landing_of(board, [name], now),
+                           branches=[name], sha=place["sha"], landing=landing_of(board, [name], now, place["sha"]),
                            moved=status_landings.moved(place))
     baking = [one for one in waiting if one["landing"].get("bake")]
     waiting = [one for one in waiting if not one["landing"].get("bake")]
@@ -969,7 +970,9 @@ def named_places(board: dict, now: datetime.datetime) -> dict:
     names = {event["session"]: event["name"] for event in board["events"] if event.get("session") and event.get("name")}
     for place in places["places"].values():
         place.update(by=landing_owner(place, names), tickets=branch_tickets(board, found, [place["branch"]]),
-                     landing=landing_of(board, [place["branch"]], now))
+                     landing=landing_of(board, [place["branch"]], now, place["sha"]))
+    for place in places["named"]:
+        place["by"] = landing_owner(place, names)
     return places
 
 
@@ -990,10 +993,10 @@ def few(tickets: list[str], shown: int = TICKETS_SHOWN) -> str:
 def place_bits(one: dict, now: datetime.datetime) -> list[str]:
     if one["state"] == "planned":
         kind = one["landing"].get("label", "")
-        bits = [kind, f"running in {one['running']}" if one["running"] else "", status_landings.moved(one)]
+        bits = [kind, f"running in {one['running']}" if one["running"] else "", status_landings.moved(one), one["ended"]]
     else:
         bits = [plural(one["commits"], "commit"), f"{span(age_hours(now, one['committed']))} old",
-                "" if one["pushed"] else "not pushed", f"hand-over {one['closed']}" if one["closed"] else ""]
+                "" if one["pushed"] else "not pushed", one["ended"]]
         if one["by"] not in ("unknown", one["owner"]["worktree"]):
             bits.append(one["owner"]["worktree"])
     return list(filter(None, [one["by"] if one["by"] != "unknown" else "no owner recorded", few(one["tickets"]), *bits]))
@@ -1018,11 +1021,15 @@ def plan_lines(places: dict, now: datetime.datetime) -> list[str]:
 def landing_lines(board: dict, now: datetime.datetime, rows: int) -> list[str]:
     places = named_places(board, now)
     left = places["not handed over"]
-    out = [f"  {status_landings.gate_line(board, now)}", *plan_lines(places, now)]
+    named = [f"    {one['branch']} @ {one['sha'][:10]} · {one['by']} · {one['request'].get('id', '')} · {one['excerpt']}" for one in places["named"]]
+    out = [f"  {status_landings.gate_line(board, now)}", *plan_lines(places, now),
+           f"  named in a request, read it: {len(named)}", *named]
     out.append(f"  not handed over (commits in the last {status_landings.RECENT_HOURS} h): {len(left)}")
     out += [f"    {one['branch']} · {' · '.join(place_bits(one, now))}" for one in left[:rows]]
     if len(left) > rows:
         out.append(f"    and {len(left) - rows} more (--rows=N)")
+    if places["older"]:
+        out.append(f"    and {places['older']} older")
     return out + [f"    {line}" for line in inside_lines(places)]
 
 

@@ -293,7 +293,7 @@ class Queue(unittest.TestCase):
 
         self.assertEqual(waiting(checked), [])
         self.assertEqual(waiting(dict(request, to="worker")), [])
-        self.assertEqual(waiting(dict(request, text="PLEASE LAND docs/a @ bbbbbbbbbb")), [])
+        self.assertIn("rewritten", waiting(dict(request, text="PLEASE LAND docs/a @ bbbbbbbbbb"))[0]["moved"])
         self.assertEqual(waiting(request, event("package", 1, branches=["docs/a"], step="merge")), [])
         for state in ("blocked", "superseded", "done"):
             self.assertEqual(waiting(checked, request, event("message_state", 2, of="r", state=state)), [])

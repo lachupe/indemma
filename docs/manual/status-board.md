@@ -89,7 +89,7 @@ Unconfirmed reports age after 30 minutes. A job can confirm activity; registrati
 topic states also include done. `handoff` remains the explicit change-of-lead/pause record. `brief --topic=NAME`
 shows the handover and any newer current report. Tool reports cannot replace an agent's handover.
 
-For an actionable message, use `say --request --to=coordinator "…"`; a hand-over names `BRANCH @ SHA` ([Landings](#landings)).
+For an actionable message, use `say --request --to=coordinator "…"`; a hand-over says `PLEASE LAND BRANCH @ SHA` ([Landings](#landings)).
 `ack ID` means read.
 `resolve ID --state=working|blocked|done|superseded "Evidence"` updates its handling separately. The user can mark a
 request handled on the page. Only the sender, recipient, designated coordinator or user can resolve it. Older messages
@@ -564,16 +564,18 @@ A board request is not an operating-system interrupt. Check the inbox between st
 must send. Read it before a hand-over. The coordinator sets it:
 `tools/status.py landings open|closed --why="…" --send="…"`.
 
-**Hand over** with `tools/status.py say --request --to=coordinator "BRANCH @ SHA …"`. The push comes first.
+**Hand over** with `tools/status.py say --request --to=coordinator "PLEASE LAND BRANCH @ SHA …"`. The push comes first.
 
-- A request to the coordinator counts for every branch it names with a commit of that branch, whatever the other
-  words. `PLEASE LAND BRANCH @ SHA` counts without `--request` too. A branch without a commit never counts, so do not
-  write `BRANCH @ SHA` in a request about something else.
-- A later message with a newer commit replaces the earlier one. An older commit changes nothing.
-- `WITHDRAW BRANCH @ SHA` takes it back. A request resolved as blocked, done or superseded leaves Waiting; an
-  acknowledgement does not.
-- When origin has a newer tip the board says "tip moved since". Only the named commit is handed over.
-- A failed package gives its branches back to Waiting.
+- Only `PLEASE LAND` or `LAND PLEASE` with the branch and a commit of it counts, not a negated one ("not yet", "I will
+  send"). Several branches: `A @ SHA and B @ SHA`, or a list below the words with one `BRANCH @ SHA` at each item's start.
+- Any other request that names a branch and a commit of it stands under *Named in a request, read it* with an excerpt.
+  It does not wait to land. The coordinator reads it and resolves it.
+- A later `PLEASE LAND` with a newer commit replaces the earlier one. An older commit changes nothing.
+- `WITHDRAW BRANCH @ SHA` takes back that commit and the older ones. A request resolved as blocked, done or superseded
+  leaves Waiting; an acknowledgement does not. In the plan the branch then says "withdrawn by X" or "request blocked".
+- When origin has a newer tip the board says "tip moved since". Only the named commit is handed over. After a rebase it
+  says "handed-over commit rewritten, send the new SHA".
+- A failed package gives its branches back to Waiting. A newer commit handed over while a package runs waits.
 
 **Plan** (the coordinator only):
 
@@ -583,10 +585,10 @@ must send. Read it before a hand-over. The coordinator sets it:
     tools/status.py plan --list
 
 `plan NAME BRANCH@SHA...` replaces the package's branches; without branches it changes only the options given. A branch
-without a commit is pinned to origin's tip. A branch leaves the plan by itself once its commit is on main.
+without a commit is pinned to origin's tip and stands in one package only. A branch leaves the plan by itself once its commit is on main.
 
 **Not handed over** folds the branches with commits in the last 48 hours that are in no plan, package or hand-over, with
-owner, age and commit count. Branches of the board's host that are not on origin say "not pushed". A branch whose tip is
+owner, age and commit count, and counts the older ones. Branches of the board's host that are not on origin say "not pushed". A branch whose tip is
 already in a planned or handed-over commit is listed as "inside" that branch.
 
 ## Where the state lives

@@ -14130,7 +14130,7 @@
   },
   {
    "id": "landing.place",
-   "sees": "where an unlanded branch is on the status board: planned, handed over, in a package, inside another branch or not handed over",
+   "sees": "where an unlanded branch is on the status board: planned, handed over, in a package, named in a request to read, inside another branch or not handed over",
    "stage": "status board",
    "owner": "tools/status_landings.py:where",
    "record": "",

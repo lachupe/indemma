@@ -802,13 +802,13 @@ def handoff(named: dict, rest: list[str]) -> int:
 def landings(command: str, named: dict, rest: list[str]) -> int:
     import status_board
     import status_landings
-    if not rest:
+    if not rest and not set(named) - {"list", "no-fetch"}:
         data, now = status_board.collect(fetch=not named.get("no-fetch")), store.now()
         shown = status_board.plan_lines(status_board.named_places(data, now), now) if command == "plan" else [status_landings.gate_line(data, now)]
         print("\n".join(shown))
         return 0
     try:
-        written = status_landings.set_plan(named, rest) if command == "plan" else status_landings.set_gate(named, rest[0])
+        written = status_landings.set_plan(named, rest) if command == "plan" else status_landings.set_gate(named, " ".join(rest))
     except ValueError as error:
         print(f"status: {error}", file=sys.stderr)
         return 2

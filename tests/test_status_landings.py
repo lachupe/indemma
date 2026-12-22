@@ -5,6 +5,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import unittest.mock
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -43,7 +44,7 @@ def planned(hours: float, package: str, *entries: tuple[str, str], **fields) -> 
 
 
 def board(*events: dict, branches=(("fix/a", TIP), ("fix/b", OTHER)), **more) -> dict:
-    return {"main": "abc", "notes": [], "records": [], "goals": "", "machines": [], "unlanded": GRAPH, "landed_plan": [],
+    return {"main": "abc", "notes": [], "records": [], "goals": "", "machines": [], "unlanded": GRAPH, "landed": [],
             "branches": [branch(*one) for one in branches], "events": sorted(events, key=lambda one: one["at"]), **more}
 
 
@@ -56,14 +57,41 @@ class Requests(unittest.TestCase):
         one = places(*events, **more)[name]
         return one["state"], one["sha"]
 
-    def test_a_request_counts_by_branch_and_commit_whatever_its_words(self):
-        for text in (f"A) fix/a @ {TIP}. FIX.1, reviewed, no bake.", f"Ready: origin/fix/a, its tip is {TIP[:10]} (reviewed)",
-                     f"{TIP[:7]} on `fix/a` can go"):
+    def test_a_positive_please_land_with_branch_and_commit_is_a_hand_over(self):
+        for text in (f"PLEASE LAND fix/a @ {TIP}. FIX.1, reviewed, no bake.", f"Done.\nLAND PLEASE: `fix/a` @ `{TIP[:10]}` (reviewed)",
+                     f"Please land the branch origin/fix/a ({TIP[:7]})", f"PLEASE LAND fix/b @ {OTHER} (text only) and fix/a @ {TIP}",
+                     f"PLEASE LAND, two hand-overs from us (both reviewed).\nA) fix/b @ {OTHER}. No bake (prints withdrawn for the freeze; 5 may "
+                     f"differ).\nB) fix/a @ {TIP}. NEEDS BAKE.",
+                     f"PLEASE LAND two branches, in this order, because the new core sends speech twice. 1. lachupe/indemma fix/a @ {TIP} (FIX.1)"):
             self.assertEqual(self.state(asked(3, text)), ("handed over", TIP), text)
 
+    def test_any_other_request_with_branch_and_commit_is_to_be_read_and_does_not_wait(self):
+        for text in (f"Performance: (1) Please leave fix/a @ {TIP} OUT of the next package for now. Its review says LAND WITH NOTES",
+                     f"Hand-overs: (2) FIX.1414, fix/a @ {TIP}: for your ONE combined gate, NOT yet for landing. I send PLEASE LAND after the pictures.",
+                     f"House kit: fix/a is now {TIP[:10]} (last fixes merged). NOT the final SHA yet, that follows by 11:30.",
+                     f"I need arch: import, inspector_smoke. Branch fix/a @ {TIP}, worktree x. Please tell me when I may.",
+                     f"PLEASE LAND fix/a @ {TIP} only after the pictures", f"Not a PLEASE LAND fix/a @ {TIP}",
+                     f"I will send PLEASE LAND fix/a @ {TIP} at noon"):
+            data = board(asked(3, text))
+            read = status_board.where(data, NOW)
+            self.assertEqual([(one["branch"], one["sha"]) for one in read["named"]], [("fix/a", TIP)], text)
+            self.assertEqual((read["places"]["fix/a"]["state"], status_board.queue(data, NOW)["waiting"]), ("named in a request", []), text)
+            shown = status_landings.excerpt(text, "fix/a", TIP)
+            self.assertIn("fix/a", shown)
+            self.assertIn(shown, status_board.render(data, NOW))
+            self.assertIn("Named in a request, read it · 1", status_page.glass(data, NOW))
+
+    def test_a_later_word_on_a_handed_over_branch_is_shown_beside_it(self):
+        read = status_board.where(board(asked(5, f"PLEASE LAND fix/a @ {MID}"),
+                                        asked(3, f"PLEASE LAND fix/b @ {OTHER}. Also: fix/a carries one commit too many ({TIP[:10]}). "
+                                                 f"The hand-over stands at {MID[:10]}")), NOW)
+        self.assertEqual((read["places"]["fix/a"]["state"], read["places"]["fix/a"]["sha"]), ("handed over", MID))
+        self.assertEqual([(one["branch"], one["sha"]) for one in read["named"]], [("fix/a", TIP)])
+
     def test_no_commit_no_other_branch_and_no_other_receiver_is_a_hand_over(self):
-        for request in (asked(3, "PLEASE LAND fix/a, it is ready"), asked(3, f"fix/a @ {OTHER}"), asked(3, f"fix/a-b @ {TIP}"),
-                        asked(3, f"fix/a @ {TIP}", to="Shaders"), asked(3, f"fix/a @ {TIP} is not ready yet", request=False)):
+        for request in (asked(3, "PLEASE LAND fix/a, it is ready"), asked(3, f"PLEASE LAND fix/a-b @ {TIP}"),
+                        asked(3, f"PLEASE LAND fix/a @ {TIP}", to="Shaders"), asked(3, f"fix/a @ {TIP} is ready", request=False),
+                        asked(3, f"PLEASE LAND indemma-libs fix/a @ {OTHER}")):
             self.assertEqual(self.state(request)[0], "not handed over", request["text"])
 
     def test_please_land_is_a_request_without_the_flag(self):
@@ -71,37 +99,63 @@ class Requests(unittest.TestCase):
 
     def test_the_session_that_coordinates_receives_requests(self):
         hello = event("hello", 9, session="lead", role="coordinator")
-        self.assertEqual(self.state(hello, asked(3, f"fix/a @ {TIP}", to="lead"))[0], "handed over")
+        self.assertEqual(self.state(hello, asked(3, f"PLEASE LAND fix/a @ {TIP}", to="lead"))[0], "handed over")
 
     def test_a_newer_commit_replaces_the_older_one_and_never_the_reverse(self):
-        first, second = asked(5, f"fix/a @ {MID}"), asked(3, f"take fix/a @ {TIP} instead")
+        first, second = asked(5, f"PLEASE LAND fix/a @ {MID}"), asked(3, f"PLEASE LAND fix/a @ {TIP} instead")
         self.assertEqual(self.state(first, second), ("handed over", TIP))
-        self.assertEqual(self.state(first, asked(3, f"fix/a @ {OLD} was the first part")), ("handed over", MID))
+        self.assertEqual(self.state(first, asked(3, f"PLEASE LAND fix/a @ {OLD}")), ("handed over", MID))
         closed = event("message_state", 2, of="m3", state="done")
         self.assertEqual(self.state(first, second, closed)[0], "not handed over")
 
     def test_a_tip_that_moved_is_said_with_the_commits_after_it(self):
-        one = places(asked(3, f"fix/a @ {OLD}"))["fix/a"]
+        one = places(asked(3, f"PLEASE LAND fix/a @ {OLD}"))["fix/a"]
         self.assertEqual(status_landings.moved(one), f"tip moved since: {TIP[:10]} (+2)")
 
-    def test_a_branch_named_only_as_the_base_is_not_handed_over(self):
+    def test_a_rewritten_commit_asks_for_the_new_one_and_a_landed_one_is_gone(self):
+        gone = "f" * 40
+        data = board(asked(3, f"PLEASE LAND fix/a @ {gone}"))
+        self.assertIn("handed-over commit rewritten, send the new SHA", status_board.render(data, NOW))
+        self.assertEqual(status_landings.commits_to_check(data), [gone])
+        self.assertEqual(self.state(asked(3, f"PLEASE LAND fix/a @ {gone}"), landed=[gone])[0], "not handed over")
+        self.assertEqual(self.state(asked(4, f"PLEASE LAND fix/a @ {gone}"), asked(2, f"PLEASE LAND fix/a @ {TIP}")), ("handed over", TIP))
+
+    def test_the_branch_above_another_is_not_handed_over_with_it(self):
         stacked = (("fix/a", MID), ("fix/top", TIP))
-        found = places(asked(3, f"fix/top builds on fix/a @ {MID}"), branches=stacked)
+        found = places(asked(3, f"PLEASE LAND fix/a @ {MID}, fix/top builds on it"), branches=stacked)
         self.assertEqual((found["fix/a"]["state"], found["fix/top"]["state"]), ("handed over", "not handed over"))
 
-    def test_withdraw_takes_a_hand_over_back(self):
-        request = asked(5, f"fix/a @ {TIP}")
-        self.assertEqual(self.state(request, asked(3, f"WITHDRAW fix/a @ {TIP}: it overlaps", request=False))[0], "not handed over")
-        self.assertEqual(self.state(request, asked(3, f"WITHDRAW fix/a @ {TIP}"), asked(1, f"fix/a @ {TIP}"))[0], "handed over")
+    def test_withdraw_takes_back_that_commit_and_what_it_holds(self):
+        request = asked(5, f"PLEASE LAND fix/a @ {MID}")
+        for text in (f"WITHDRAW PLEASE LAND fix/a @ {MID} (sent 12-21): it overlaps", f"WITHDRAWN: fix/a @ {MID[:10]}",
+                     f"I withdraw my hand-over of `fix/a` @ `{MID}`", f"fix/a @ {MID} is withdrawn", f"WITHDRAW fix/a @ {TIP}"):
+            found = places(request, asked(3, text, request=False, name="Bake"))["fix/a"]
+            self.assertEqual((found["state"], found["ended"]), ("not handed over", "withdrawn by Bake"), text)
+        for text in (f"WITHDRAW fix/a @ {MID}. PLEASE LAND fix/a @ {TIP}", f"PLEASE LAND fix/a @ {TIP}. WITHDRAW fix/a @ {MID}"):
+            self.assertEqual(self.state(request, asked(3, text)), ("handed over", TIP), text)
+        self.assertEqual(self.state(asked(5, f"PLEASE LAND fix/a @ {TIP}"), asked(3, f"WITHDRAW fix/a @ {MID}")), ("handed over", TIP))
+        self.assertEqual(self.state(request, asked(3, f"WITHDRAW fix/a @ {MID}"), asked(1, f"PLEASE LAND fix/a @ {MID}"))[0], "handed over")
+
+    def test_a_newer_commit_handed_over_while_a_package_runs_waits(self):
+        first, second = asked(5, f"PLEASE LAND fix/a @ {MID}"), asked(1, f"PLEASE LAND fix/a @ {TIP}")
+        started = event("package", 3, package="p", branches=["fix/a"], step="STARTED p")
+        gate = event("package", 0.5, package="p", branches=["fix/a"], step="land.sh --gate --bake")
+        for local in ([], [branch("land/p", MID)]):
+            self.assertEqual(self.state(first, started, gate, local_branches=local), ("in a package", MID))
+            self.assertEqual(self.state(first, started, second, gate, local_branches=local), ("handed over", TIP))
+        self.assertEqual(self.state(first, started, second, event("package", 0.1, package="p", branches=["fix/a"], step="LANDED abc"),
+                                    local_branches=[branch("land/p", MID)]), ("handed over", TIP))
+        self.assertEqual(self.state(first, started, event("package", 0.1, package="p", branches=["fix/a"], step="LANDED abc"),
+                                    local_branches=[branch("land/p", MID)])[0], "not handed over")
 
     def test_a_failed_package_gives_its_branches_back(self):
-        request, started = asked(5, f"fix/a @ {TIP}"), event("package", 2, package="p", branches=["fix/a"], step="STARTED p")
+        request, started = asked(5, f"PLEASE LAND fix/a @ {TIP}"), event("package", 2, package="p", branches=["fix/a"], step="STARTED p")
         self.assertEqual(self.state(request, started)[0], "in a package")
         self.assertEqual(self.state(request, started, event("package", 1, package="p", branches=["fix/a"], step="FAILED: gate"))[0], "handed over")
 
     def test_a_branch_inside_a_running_prep_branch_is_in_that_package(self):
         started = event("package", 1, package="p", branches=["prep/x"], step="STARTED p")
-        found = places(asked(5, f"fix/a @ {MID}"), started, branches=(("fix/a", MID), ("prep/x", TIP)))
+        found = places(asked(5, f"PLEASE LAND fix/a @ {MID}"), started, branches=(("fix/a", MID), ("prep/x", TIP)))
         self.assertEqual((found["fix/a"]["state"], found["fix/a"]["package"]), ("in a package", "p"))
 
 
@@ -109,7 +163,7 @@ class Plan(unittest.TestCase):
     def test_a_landed_branch_leaves_the_plan_and_an_empty_package_goes(self):
         said = planned(3, "p", ("fix/a", TIP), ("fix/b", OTHER))
         rows = lambda landed: [[one["branch"] for one in package["rows"]]
-                               for package in status_board.where(board(said, landed_plan=landed), NOW)["plan"]]
+                               for package in status_board.where(board(said, landed=landed), NOW)["plan"]]
         self.assertEqual((rows([]), rows([TIP]), rows([TIP, OTHER])), ([["fix/a", "fix/b"]], [["fix/b"]], []))
 
     def test_packages_keep_their_order_the_last_word_wins_and_a_drop_ends_it(self):
@@ -120,12 +174,26 @@ class Plan(unittest.TestCase):
         self.assertEqual([p["package"] for p in status_landings.plan([first, second, event("plan", 1, package="one", drop=True)])], ["two"])
 
     def test_a_planned_branch_waits_in_one_place_only(self):
-        data = board(asked(5, f"fix/a @ {MID}"), planned(3, "p", ("fix/a", MID), bake=True, window="13:00"))
+        data = board(asked(5, f"PLEASE LAND fix/a @ {MID}"), planned(3, "p", ("fix/a", MID), bake=True, window="13:00"))
         self.assertEqual(status_board.queue(data, NOW)["waiting"], [])
         text, page = status_board.render(data, NOW), status_page.glass(data, NOW)
         for shown in (text, page):
             for expected in ("p · bake · 13:00 · 1 branch", "Caves", f"tip moved since: {TIP[:10]} (+1)"):
                 self.assertIn(expected, shown)
+
+    def test_a_planned_branch_shows_a_withdrawn_or_blocked_request(self):
+        request, package = asked(5, f"PLEASE LAND fix/a @ {TIP}"), planned(4, "p", ("fix/a", TIP))
+        for said, expected in ((asked(3, f"WITHDRAW fix/a @ {TIP}", name="Bake"), "withdrawn by Bake"),
+                               (event("message_state", 3, of="m5", state="blocked"), "request blocked")):
+            self.assertIn(expected, status_board.render(board(request, package, said), NOW))
+        leave = asked(5, f"Please leave fix/a @ {TIP} OUT")
+        self.assertIn("request blocked", status_board.render(board(leave, package, event("message_state", 3, of="m5", state="blocked")), NOW))
+
+    def test_the_bake_label_is_that_of_the_commit_taken(self):
+        data = board(planned(4, "p", ("fix/a", MID)), landing_kinds={"fix/a": {"kind": "needs bake", "label": "needs bake", "bake": True, "sha": TIP}})
+        self.assertNotIn("needs bake", status_board.render(data, NOW))
+        with unittest.mock.patch.object(status_board.landing_kind, "of_branch", side_effect=lambda root, sha, name: {"kind": sha}):
+            self.assertEqual(status_board.landing_kinds(ROOT, data)["fix/a"], {"kind": MID, "sha": MID})
 
     def test_the_command_pins_commits_and_only_the_coordinator_plans(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -156,8 +224,10 @@ class Plan(unittest.TestCase):
                 for words in (["p", f"fix/a@{base}"], ["p", "fix/none"], ["fix/a"], ["q"]):
                     with self.assertRaises(ValueError):
                         plan(words)
-                with self.assertRaises(ValueError):
-                    plan(["p", "fix/none"], drop=True)
+                for words, named in ((["p", "fix/none"], {"drop": True}), ([], {"drop": True}), (["p"], {"order": "first"}),
+                                     (["p"], {"order": True}), (["q", "fix/a"], {}), (["p"], {"windw": "13:00"})):
+                    with self.assertRaises(ValueError, msg=str(named)):
+                        plan(words, **named)
                 self.assertEqual(plan(["p", "fix/a"], drop=True)["drop"], True)
                 self.assertEqual(status_landings.set_gate({"why": "bake", "send": "SHA"}, "closed", root, write)["state"], "closed")
             with patch_status_env(INDEMMA_SESSION_ID="worker"), self.assertRaises(ValueError):
@@ -178,7 +248,8 @@ class Plan(unittest.TestCase):
             unlanded = status_board.unlanded_at(tmp)
             self.assertEqual(unlanded, {shas[1]: [shas[0]]})
             said = planned(3, "p", ("fix/l", shas[0]), ("fix/a", shas[1]), ("fix/gone", OTHER))
-            self.assertEqual(status_board.landed_plan(tmp, [said], unlanded), [shas[0]])
+            data = {"events": [said], "branches": [branch("fix/a", shas[1])], "unlanded": unlanded}
+            self.assertEqual(status_board.landed_of(tmp, status_landings.commits_to_check(data)), [shas[0]])
 
 
 class NotHandedOver(unittest.TestCase):
@@ -191,14 +262,16 @@ class NotHandedOver(unittest.TestCase):
         self.assertEqual(left["fix/a"], "caves-tree · 3 commits · 5 h old")
         self.assertIn("Bake", left["fix/b"])
         self.assertIn("not pushed", left["fix/here"])
+        self.assertIn("and 1 older", status_board.render(data, NOW))
+        self.assertIn("and 1 older", status_page.glass(data, NOW))
 
     def test_a_tip_inside_a_taken_commit_is_named_there(self):
         slices = (("fix/a", TIP), ("fix/part", OLD))
-        for taken in (asked(3, f"fix/a @ {MID}"), planned(3, "p", ("fix/a", MID))):
+        for taken in (asked(3, f"PLEASE LAND fix/a @ {MID}"), planned(3, "p", ("fix/a", MID))):
             data = board(taken, branches=slices)
             self.assertEqual(status_board.where(data, NOW)["not handed over"], [])
             self.assertIn("inside fix/a: fix/part", status_board.render(data, NOW))
-        behind = places(asked(3, f"fix/a @ {OLD}"), branches=(("fix/a", TIP), ("fix/part", MID)))
+        behind = places(asked(3, f"PLEASE LAND fix/a @ {OLD}"), branches=(("fix/a", TIP), ("fix/part", MID)))
         self.assertEqual(behind["fix/part"]["state"], "not handed over")
 
 
