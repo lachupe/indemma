@@ -119,3 +119,7 @@ indemma-libs feat/715-command-list-1222 @ 1279413ae8b95c3ae15cee7e5972443d13a47f
 ## Review of step 2, 2026-12-22
 
 Fresh review: FIX FIRST (<storage>/topics/feat-715/review-step2.md). Found sound: nothing is sent twice, lost, held or reordered by the core, no password leak, FIX.1406, 1331 and 1330 hold. Decided by this session within ADR 0520, reversible: a dialog's step waits for its own words until the 5 s end, though the list says unclear at once; words that fit an older unclear purchase and a newer one settle neither. Written into concept.md 1.5. Repair under way on the same branch.
+
+## Note 2026-12-22
+
+Contract command-state.md checked from the UI side; the libraries session takes all three points: dropped only when the line can no longer reach MUME (tested with a stalled connection), otherwise unclear with mayHaveHappened; a refused count for a series; reason quote for a price question. The UI half waits for the SHA of the repaired contract.
