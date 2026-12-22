@@ -13,9 +13,8 @@ func _init(owner_window: MapWindow) -> void:
 
 ## Lets go of the links so the subsystems do not hold each other alive.
 func unlink() -> void:
-	if draft != null and draft.task >= 0:
-		draft.finish_task()
 	let_go_draft()
+	end_dropped(true)
 	local_spaces = null
 
 const SEEN_AS: StringName = &"roof_seen_as"
@@ -69,6 +68,7 @@ class LidJob:
 
 var draft: HouseDraft = null
 var drafted: LidJob = null
+var dropped: Array[HouseDraft] = []
 
 var longest_lid_usec: int = 0
 var longest_lid: String = ""
@@ -139,6 +139,7 @@ func stand(job: LidJob) -> void:
 		stand_lid(job.key)
 
 func drafting(until: int) -> bool:
+	end_dropped(false)
 	if draft != null and not drafted.waits(roofs_dirty):
 		let_go_draft()
 	return draft != null and not draft.step(until)
@@ -170,10 +171,19 @@ func begin_draft(job: LidJob) -> bool:
 	return true
 
 func let_go_draft() -> void:
-	if draft != null:
-		draft.drop()
+	if draft != null and draft.task >= 0:
+		dropped.append(draft)
 	draft = null
 	drafted = null
+
+func end_dropped(all: bool) -> void:
+	var left: Array[HouseDraft] = []
+	for old: HouseDraft in dropped:
+		if all or Workers.is_done(old.task):
+			old.finish_task()
+		else:
+			left.append(old)
+	dropped = left
 
 func take_draft(key: String, root: LocalSpaceRoot = null) -> HouseDraft:
 	if draft == null or drafted.key != key or drafted.spaced != (root != null) or (root != null and drafted.root != root):
