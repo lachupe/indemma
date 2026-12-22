@@ -137,12 +137,13 @@ class Falls(unittest.TestCase):
         self.assertEqual(report['waterfalls (Y.15)']['rows']['a hand layer sets the waterfall: the hand wins'], 1)
 
 
-class Dry(unittest.TestCase):
-    ROOMS = {1: dict(room('A Peninsula', 'SHALLOW'), desc='You see a grassy\npeninsula, in the river.'), 2: dict(room('A Field', 'FIELD'), desc='Grass.')}
-    KEYS = {1: 'k1', 2: 'k2'}
+DRY_ROOMS = {1: dict(room('A Peninsula', 'SHALLOW'), desc='You see a grassy\npeninsula, in the river.'), 2: dict(room('A Field', 'FIELD'), desc='Grass.')}
+DRY_KEYS = {1: 'k1', 2: 'k2'}
 
+
+class Dry(unittest.TestCase):
     def dry(self, stated, hand=()):
-        return rw.dry_rooms(self.ROOMS, self.KEYS, stated, hand)
+        return rw.dry_rooms(DRY_ROOMS, DRY_KEYS, stated, hand)
 
     def test_a_quoted_room_of_water_is_dry_and_loses_its_current(self):
         dry = self.dry({'k1': {'ground': 'land', 'quote': 'a grassy peninsula'}})

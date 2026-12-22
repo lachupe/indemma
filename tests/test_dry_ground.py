@@ -45,14 +45,15 @@ def settling(rooms):
     return settle.Settling(rooms, cells, {"surface_ids": list(rooms), "bridges": ["4"]}, lambda x, y: 0.0)
 
 
-class Settled(unittest.TestCase):
-    FLOORS = {"1": 0.0, "2": 0.0, "3": 0.0, "4": 4.0, "5": 4.0}
+FLOORS = {"1": 0.0, "2": 0.0, "3": 0.0, "4": 4.0, "5": 4.0}
 
+
+class Settled(unittest.TestCase):
     def test_unstated_it_is_water_and_no_bank(self):
         rooms = ford()
         attach_natural(rooms, settled({}))
         self.assertTrue(water_rules.water_room(rooms["2"]))
-        self.assertNotIn(("4", "2"), list(settle.deck_banks(settling(rooms), self.FLOORS)))
+        self.assertNotIn(("4", "2"), list(settle.deck_banks(settling(rooms), FLOORS)))
 
     def test_stated_dry_it_has_no_reach_and_the_deck_lands_on_it(self):
         rooms = ford()
@@ -62,7 +63,7 @@ class Settled(unittest.TestCase):
         self.assertEqual(sorted(water), ["1", "3"])
         self.assertEqual(water_rules.channel_pairs([("1", "2"), ("2", "3")], rooms), [])
         self.assertNotIn("2", water_levels.water_levels(water, {i: 0.0 for i in water}, {}, set(), []))
-        floors = dict(self.FLOORS)
+        floors = dict(FLOORS)
         self.assertIn(("4", "2"), list(settle.deck_banks(settling(rooms), floors)))
         moved, unmet = settle.deck_ends(settling(rooms), floors)
         self.assertEqual((list(moved), unmet), (["2"], []))
