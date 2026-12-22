@@ -211,8 +211,8 @@ func line_menu() -> void:
 	for index: int in menu.item_count:
 		if not menu.is_item_separator(index):
 			items.append(menu.get_item_text(index))
-	check(items == ["Copy line", "Tell Kili…", "Edit Line Fate…", "Quick Gag line", "Quick Highlight line"],
-		"a Log line's menu offers Copy, contextual action, Fate, Quick Gag and Quick Highlight: %s" % [items])
+	check(items == ["Copy line", "Tell Kili…", "Edit Line Fate…", "Set level", "Quick Gag line", "Quick Highlight line"],
+		"a Log line's menu offers Copy, contextual action, Fate, Set level, Quick Gag and Quick Highlight: %s" % [items])
 	menu.fill({})
 	check(menu.item_count == 0, "off a line, nothing")
 	var label := console.transcript as PassingText

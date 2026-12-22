@@ -67,6 +67,25 @@ static func walk(held: Variant, path: PackedStringArray) -> Variant:
 			return null
 	return at
 
+static func flat(root: String, payload: Variant) -> Dictionary:
+	var out: Dictionary = {}
+	_flatten(root, payload, out)
+	return out
+
+static func _flatten(name: String, held_there: Variant, out: Dictionary) -> void:
+	if held_there is Dictionary:
+		var fields: Dictionary = held_there
+		for key: Variant in fields:
+			_flatten("%s.%s" % [name, key], fields[key], out)
+	elif held_there is Array:
+		var entries: Array = held_there
+		for at: int in range(entries.size()):
+			_flatten("%s.%d" % [name, at], entries[at], out)
+	else:
+		var found: Variant = scalar(held_there)
+		if found != null:
+			out[name] = found
+
 ## A scalar as a command reads it: a whole number without its ".0", true and false as words; null for none.
 static func scalar(found: Variant) -> Variant:
 	match typeof(found):

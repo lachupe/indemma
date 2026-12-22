@@ -97,7 +97,8 @@ func _ready() -> void:
 		hud.add_popup(window)
 		DialogStack.join(window, back)
 		window.set_meta(DialogStack.KEEPS_LOOK, true)
-		hud.menu.registry.add_check(&"character.sheet", "Character", "Character sheet", toggle, is_open, 10, "#window sheet")
+		hud.menu.windows.add("sheet", "Character sheet", open, close, is_open)
+		hud.menu.registry.add_check(&"character.sheet", "Character", "Character sheet", hud.menu.windows.toggle.bind("sheet"), hud.menu.windows.is_open.bind("sheet"), 10, "#window sheet")
 	if "--character-sheet" in OS.get_cmdline_user_args():
 		call_deferred("open")
 
@@ -105,12 +106,6 @@ func _ready() -> void:
 
 func is_open() -> bool:
 	return window.visible
-
-func toggle() -> void:
-	if is_open():
-		close()
-	else:
-		open()
 
 ## Shows the sheet as it stands and asks MUME for the Info sheet once, quietly. Closes the other dialog
 ## of DIALOGS, and leaves the pointer where it is.
@@ -210,9 +205,6 @@ func ask(command: String, by_player: bool = true) -> void:
 
 # -- Keys -----------------------------------------------------------------------------------------------
 
-## P opens and closes the sheet; while it is open Escape frees the pointer in the first-person view
-## (when the eyes have it) or else closes the sheet, and the other letters stay off the world. I is
-## let through, for the inventory beside it. The keypad is the explorer's, read before this.
 func _unhandled_key_input(event: InputEvent) -> void:
 	var key := event as InputEventKey
 	if key == null or not key.pressed or key.echo or ctx == null:
@@ -221,17 +213,13 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		return
 	if ctx.ui.profile_open():
 		return
-	if bindings.is_bound_to(key, "#window sheet"):
-		toggle()
-		get_viewport().set_input_as_handled()
-		return
 	if not is_open():
 		return
 	if bindings.is_bound_to(key, "#back"):
 		back()
 		get_viewport().set_input_as_handled()
 		return
-	if bindings.is_bound_to(key, "#window inventory"):
+	if bindings.is_bound_to(key, "#window sheet") or bindings.is_bound_to(key, "#window inventory"):
 		return
 	if DialogStack.swallows_letters(key):
 		get_viewport().set_input_as_handled()

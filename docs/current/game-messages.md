@@ -19,7 +19,8 @@ This page is the catalogue by kind and the design of the place table; the table 
 | `data/ui/affects.json` | the 41 effects the client can show, with their words | the client (CharAffects, EffectsStrip) |
 | `data/ui/effect_timings.json` | a community timer tool's table: 47 effects with their start and end lines, 37 with a timing, and three other timers (a blinded target, a stored spell, a follower) | the census; no client code yet |
 | `data/combat/combat-powwow-patterns.tsv` | the user's powwow patterns, 261 of them on spells and effects | the census |
-| `data/ui/message_places.json` | each effect's class and where each message is shown | the census and its test; the client in the code step |
+| `data/config/system/reactions.txt` | where each message is shown and its sound (`effect.CLASS.PHASE`, `moment.NAME.PHASE`) | the client (`Reactions`) and the test |
+| `data/ui/message_places.json` | each effect's class and where its state stands | the census and its test; the client in the code step |
 
 `tools/messages_census.py` joins them and writes a report (per class, per effect, and every community line MMapper does
 not read); the report is remade by the command, so it is kept in `storage/`, not here. First run, 2026-11-30: 68

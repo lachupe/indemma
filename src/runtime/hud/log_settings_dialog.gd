@@ -50,12 +50,6 @@ func open() -> void:
 func close() -> void:
 	visible = false
 
-func toggle() -> void:
-	if visible:
-		close()
-	else:
-		open()
-
 func place() -> void:
 	if not is_inside_tree():
 		return

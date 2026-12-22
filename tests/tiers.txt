@@ -227,9 +227,11 @@ quiet_read_smoke fast
 important_log_smoke fast
 line_assembly_smoke fast
 client_actions_smoke fast
+client_events_smoke fast
 client_effects_smoke fast
 client_inspect_smoke fast
 line_fates_smoke fast
+reactions_smoke fast
 room_card_smoke fast
 thing_card_smoke fast
 fixture_verbs_smoke fast
@@ -369,6 +371,7 @@ offline_avatar_smoke fast
 quiet_looks_smoke fast
 skills_window_smoke fast
 slot_bindings_smoke fast
+slot_switch_smoke fast
 water_flume_smoke fast
 water_sheet_smoke fast
 sea_beyond_smoke fast
@@ -698,6 +701,7 @@ room_acoustics_smoke map
 wall_fade_cone_smoke fast
 main_thread_writes_smoke fast
 quick_buttons_smoke fast
+quick_places_smoke fast
 input_output_delay_smoke fast
 ui_sounds_smoke map
 place_bed_smoke fast
@@ -741,10 +745,16 @@ offline_kind_contract_smoke fast
 offline_wizard_smoke fast
 room_transform_parity_smoke fast
 client_settings_smoke fast
+client_import_smoke fast
+first_setup_smoke fast
+rules_choice_smoke fast
+rule_editor_smoke fast
 item_condition_smoke fast
 character_sheet_layout_smoke fast
 known_route_smoke fast
 client_blocks_smoke fast
+client_conditions_smoke fast
+client_timers_smoke fast
 client_manual_smoke fast
 drift_toasts_smoke fast
 rescue_call_smoke fast
@@ -795,9 +805,11 @@ trunk_outside_smoke fast
 unbaked_read_smoke fast
 group_manage_smoke fast
 lazy_hud_windows_smoke fast
+window_registry_smoke fast
 offline_world_smoke fast
 run_report_smoke fast
 transcript_key_smoke fast
 frame_shore_smoke fast
 house_furniture_smoke fast
 house_roof_detail_smoke fast
+client_scripts_smoke fast

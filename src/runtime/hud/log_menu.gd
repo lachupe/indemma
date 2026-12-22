@@ -6,12 +6,16 @@ const COPY: int = 2
 const CONTEXT_ACTION: int = 3
 const QUICK_GAG: int = 4
 const QUICK_HIGHLIGHT: int = 5
+const SET_LEVEL: int = 6
+const LEVELS: int = 10
 
 var edit_fate: Callable
 var copy_line: Callable
 var open_link: Callable
 var quick_gag: Callable
 var quick_highlight: Callable
+var set_level: Callable
+var level_menu := PopupMenu.new()
 var entry: Dictionary = {}
 var _context_kind: String = ""
 var _context_payload: String = ""
@@ -19,6 +23,11 @@ var _context_payload: String = ""
 func _init() -> void:
 	name = "LogMenu"
 	id_pressed.connect(choose)
+	level_menu.name = "Levels"
+	for level: int in range(LEVELS + 1):
+		level_menu.add_radio_check_item("0 · hidden" if level == 0 else str(level), level)
+	level_menu.id_pressed.connect(choose_level)
+	add_child(level_menu)
 
 static func _is_alpha(ch: String) -> bool:
 	var c: int = ch.unicode_at(0)
@@ -98,11 +107,15 @@ func fill(on_entry: Dictionary) -> void:
 		_context_payload = str(ctx[2])
 		add_item(str(ctx[0]), CONTEXT_ACTION)
 	var local_line: bool = bool(entry.get("local", false))
-	var has_rules: bool = edit_fate.is_valid() or (not local_line and (quick_gag.is_valid() or quick_highlight.is_valid()))
+	var has_rules: bool = edit_fate.is_valid() or (not local_line and (quick_gag.is_valid() or quick_highlight.is_valid() or set_level.is_valid()))
 	if has_rules:
 		add_separator("")
 		if edit_fate.is_valid():
 			add_item("Edit Line Fate…", EDIT_FATE)
+		if not local_line and set_level.is_valid():
+			add_submenu_node_item("Set level", level_menu, SET_LEVEL)
+			for level: int in range(LEVELS + 1):
+				level_menu.set_item_checked(level, level == TypedRead.int_of(entry, "priority", -1))
 		if not local_line and quick_gag.is_valid():
 			add_item("Quick Gag line", QUICK_GAG)
 		if not local_line and quick_highlight.is_valid():
@@ -113,6 +126,10 @@ func open_at(on_entry: Dictionary, at: Vector2) -> void:
 	if item_count == 0:
 		return
 	popup(Rect2i(Vector2i(at), Vector2i.ZERO))
+
+func choose_level(level: int) -> void:
+	if set_level.is_valid():
+		set_level.call(entry, level)
 
 func choose(id: int) -> void:
 	var plain: String = str(entry.get("plain", entry.get("text", ""))).strip_edges()

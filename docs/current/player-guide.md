@@ -45,6 +45,12 @@ An online **profile** uses the MUME character's name. It stores sex, side, race 
 scout, healer, mage), a body chosen in a turning preview, and the map mode. A click on the portrait top left opens
 it. The profile's body is the player's figure, at its race's height.
 
+The first character you make shows a page about keys, aliases and actions: **Use Azazello's** takes the proposed ones,
+**Bring my own…** converts another client's or reads your files, and **Start empty** leaves only the shipped keys.
+Later characters only choose a starter. In **Game › Profile…**, a click on a profile shows what its keys and aliases
+start from; pick another starter, another character's file or nothing, then **Use this**. Lines of your own are asked
+about first and kept as a `.bak` file.
+
 ## The screen
 
 | Where | What |
@@ -111,7 +117,7 @@ the keys still play while it is open.
 | Space | A tap flees when let go; held, a click on a neighbouring room escapes that way |
 | F1 | Hit the target |
 | F5 / F6 / F7 / F8 | Open / close / unlock / lock the current door |
-| Alt+1 to Alt+6 | Press the quick action button that shows that key, in the bar above the slots |
+| Alt+1 to Alt+6 | Press the quick action button that shows that key, in the bar above the slots; `#quick -room Pull lever=pull lever` saves one for the room you stand in |
 | Shift+F9 | Rescue the group member worst off |
 | Keypad 9 / keypad . | `look` / `score` |
 | Ctrl + keypad direction / Alt + keypad direction | Open / close the door that way by its name (`open $map.door.north north` sends `open gate north`, or `open exit north`); keypad 5 the current door |
@@ -121,7 +127,8 @@ Assist has no key as shipped. A new character's starter file binds F2 to F4 to a
 
 The twelve slots of the action bar have no keys as shipped, but every one can be bound: `#bind 1=#slot 1`, or
 Settings › Client Settings › Bindings. A slot holds a skill, a spell, a command or one of your aliases, and its key stays with
-the slot when you change what it holds. To report a bug, click the flag at the top right.
+the slot when you change what it holds. A slot can also be an action's switch (`#slot 2 Idle=#action !idle`): it shows on or off, and a press
+turns it. To report a bug, click the flag at the top right.
 The cells are filled from the character's own `prac` table; a right click on a cell opens the picker. An attack on
 a friend or a keeper waits for a second, deliberate press. Each blow plays as an exchange, and the camera closes in
 on a fight. A pick sends nothing.
@@ -185,6 +192,10 @@ to record a key or mouse button. Save it for all characters or the current one. 
 and **Reset to shipped** restores the default. The command line has its own context so a history key can have
 a different job in play. Search for `#edit` to find these shortcuts or `#camera` to change zoom and drag controls.
 You can reopen the editor from the game menu if you change its shortcut.
+
+**From** in each list names the file a line comes from. Choose a file to read it in its own order, or tick
+**Show overridden** to see the lines another file replaces. **Open file** opens it as text, and **Setup…** shows the
+proposed setup again.
 
 ## Menus and settings
 

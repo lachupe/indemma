@@ -25,8 +25,8 @@ extends HBoxContainer
 const GAME: String = "Game"
 const SIDE: float = 14.0
 
-## What the menus hold: features register their entries there (MenuRegistry), and the drop-downs are drawn from it.
 var registry := MenuRegistry.new()
+var windows := WindowRegistry.new()
 ## Whose keys the entries show (Hud gives its own); none shows none.
 var bindings: InputBindings = null
 ## The game-menu button in the corner, and the magnifier and the room grid's toggle left of it.
@@ -83,12 +83,10 @@ func _init() -> void:
 	menu_button.pressed.connect(open_game_menu)
 	add_child(menu_button)
 
-## The entries go with the menu: a lambda registered with a feature's local `var registry := menu.registry` holds the
-## registry, a cycle that left the whole tree alive at exit (112 objects, 2026-10-01). On deletion, not _exit_tree(),
-## which a reparent also sends.
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_PREDELETE:
 		registry.clear()
+		windows.clear()
 
 # -- Drawn from the registry ------------------------------------------------------------------------
 

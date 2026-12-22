@@ -17,6 +17,10 @@ func typed(line: String) -> void:
 func row_named(dialog: KeysDialog, named: String) -> int:
 	return dialog.shown.find_custom(func(row: Array) -> bool: return str(row[0]) == named)
 
+func file_words(dialog: KeysDialog, id: String) -> String:
+	var at: int = dialog._file_ids.find(id)
+	return dialog.file_picker.get_item_text(at) if at >= 0 else ""
+
 func run() -> void:
 	app = load("res://scenes/world.tscn").instantiate()
 	app.auto_load = false
@@ -67,8 +71,7 @@ func run() -> void:
 	check(row_named(dialog, "cr") < 0 and dialog.shown.all(func(row: Array) -> bool: return str(row[3]).begins_with("character")),
 		"the character's filter shows its rows only")
 	dialog.set_layer_filter("all")
-	check(dialog.layer_buttons["char"].text.to_lower() == "tester" and not dialog.layer_buttons["char"].disabled,
-		"the character's filter is named after it: %s" % dialog.layer_buttons["char"].text)
+	check(file_words(dialog, "char").to_lower() == "tester", "the character's file is named after it: %s" % file_words(dialog, "char"))
 
 	dialog.new_entry()
 	dialog.input_field.text = "prep"
@@ -161,18 +164,19 @@ func run() -> void:
 	app.commands.docs_dialog.apply_import()
 	await settle()
 	check(app.commands.engine.alias_of("aiheal") == "cast 'cure light'" and IoQueue.has_file(app.commands.engine.core.path + ".bak"),
-		"Apply & Reload writes .bak backup, writes core.txt, and reloads rules")
+		"Import writes .bak backup, writes core.txt, and reloads rules")
 	app.commands.docs_dialog.import_input.text = "```core.txt\n#if {1} {\nsay bad\n```\n"
 	app.commands.docs_dialog.update_import_preview()
-	check(app.commands.docs_dialog.import_apply.disabled and app.commands.docs_dialog.import_summary.text.contains("errors"),
-		"Import AI Reply rejects syntax errors and reports error count: %s" % app.commands.docs_dialog.import_summary.text)
+	check(app.commands.docs_dialog.import_apply.disabled and app.commands.docs_dialog.import_summary.text.contains("2 left out")
+		and app.commands.docs_dialog.left_out.text.contains("never closed"),
+		"a file with no line that can be read is not imported, and its line is listed: %s" % app.commands.docs_dialog.left_out.text)
 	app.commands.docs_dialog.close()
 	app.commands.load_rules("offline-1", "Bereg")
 	dialog.open()
 	await settle()
-	check(dialog.layer_buttons["char"].text == "Bereg" and dialog.layer_picker.get_item_text(1) == "Bereg"
+	check(file_words(dialog, "char") == "Bereg" and dialog.layer_picker.get_item_text(1) == "Bereg"
 		and not dialog.syntax_label.text.contains("offline-1"),
-		"offline character shows display name Bereg instead of offline-1: %s / %s" % [dialog.layer_buttons["char"].text, dialog.syntax_label.text])
+		"offline character shows display name Bereg instead of offline-1: %s / %s" % [file_words(dialog, "char"), dialog.syntax_label.text])
 	settings.close()
 	app.queue_free()
 	await settle(2)

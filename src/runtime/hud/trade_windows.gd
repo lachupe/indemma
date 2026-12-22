@@ -115,7 +115,8 @@ func _ready() -> void:
 	var hud: Hud = ctx.ui.hud
 	if hud != null:
 		bindings = hud.bindings
-		hud.menu.registry.add_check(&"character.trophies", "Character", "Trophies", toggle_trophies, func() -> bool: return trophies != null and trophies.visible, 30)
+		hud.menu.windows.add("trophies", "Trophies", open_trophies, func() -> void: close(trophies), trophies_open)
+		hud.menu.registry.add_check(&"character.trophies", "Character", "Trophies", hud.menu.windows.toggle.bind("trophies"), hud.menu.windows.is_open.bind("trophies"), 30, "#window trophies")
 
 func _mount_window(window: Control) -> void:
 	window.closed.connect(func() -> void: close(window))
@@ -212,11 +213,8 @@ func open_trophies() -> void:
 	if state.trophies.is_empty():
 		target.ask("char.trophies", {}, AutoCommands.SOURCE_TROPHIES, "trop")
 
-func toggle_trophies() -> void:
-	if trophies != null and trophies.visible:
-		close(trophies)
-	else:
-		open_trophies()
+func trophies_open() -> bool:
+	return trophies != null and trophies.visible
 
 func on_top(window: Control) -> void:
 	opened.erase(window)

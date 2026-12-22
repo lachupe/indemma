@@ -31,6 +31,7 @@ func build() -> void:
 	made.line_heard.connect(scripts.hear_line)
 	made.handlers["script"] = func(args: String, _c: Dictionary) -> void: scripts.run_command(args)
 	made.handlers["gd"] = func(args: String, _c: Dictionary) -> void: scripts.run_expression(args)
+	made.clock = func() -> float: return scripts._now
 	root.add_child(scripts)
 	scripts.set_process(false)
 
@@ -342,8 +343,25 @@ func run() -> void:
 	stopped_scripts()
 	other_peoples_files()
 	manual_examples()
+	let_go_at_exit()
 	scripts.queue_free()
 	await process_frame
 	if not failed:
 		print("PASS: client scripts")
 	end_test(1 if failed else 0)
+
+func held_run(script_name: String) -> WeakRef:
+	return weakref(scripts.running(script_name))
+
+func let_go_at_exit() -> void:
+	scripts.stop_all()
+	scripts.allowed = true
+	scripts.tick(2.0)
+	answers.clear()
+	asked("{await wait(5.0); return 1}")
+	var one: WeakRef = held_run(ClientScripts.RUN_NAME)
+	var body: WeakRef = body_of(ClientScripts.RUN_NAME)
+	check(scripts.runs.size() == 1 and answers.is_empty(), "an evaluation waits: %s" % [answers])
+	scripts.release()
+	check(one.get_ref() == null and body.get_ref() == null, "the game's end lets a waiting #gd go, its script and its run")
+	check(answers.is_empty(), "and nobody is answered then: %s" % [answers])

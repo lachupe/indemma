@@ -46,8 +46,13 @@ func _ready() -> void:
 
 	if text_reader != null:
 		text_reader.login_unread_noticed.connect(func(summary: String, _counts: Dictionary, primary_board: String) -> void:
-			unread_banner.show_unread(summary, primary_board)
-			hud.queue_layout())
+			var answer: Reactions.Answer = hud.reactions.answer(Reactions.UNREAD_BOARDS)
+			hud.reactions.ring(answer)
+			if answer.zone == Reactions.CARD:
+				unread_banner.show_unread(summary, primary_board)
+				hud.queue_layout()
+			elif answer.zone != Reactions.NONE:
+				hud.reaction_places.show(answer.zone, summary, answer.colour))
 		text_reader.global_unread_changed.connect(func(_counts: Dictionary) -> void:
 			hud.system.set_badge("News", text_reader.total_global_unread()))
 		text_reader.document_opened.connect(func(scope: String, doc: Dictionary) -> void:
@@ -94,10 +99,15 @@ func _ready() -> void:
 			track_pill.show_hunting(active, info)
 			hud.queue_layout())
 
-	hud.menu.registry.add_check(&"game.news", "HUD", "News & global boards", toggle_news, is_news_open, 22, "#window news")
-	hud.menu.registry.add_check(&"game.reader", "HUD", "Room board & reader", toggle_reader, is_reader_open, 23, "#window reader")
-	hud.menu.registry.add_check(&"game.comms", "HUD", "Communications", toggle_comms, is_comms_open, 24, "#window comms")
-	hud.menu.registry.add_check(&"game.intel", "HUD", "Track, locate & scout", toggle_intel, is_intel_open, 25, "#window intel")
+	var windows: WindowRegistry = hud.menu.windows
+	windows.add("news", "News & global boards", open_news_section.bind(""), func() -> void: global_reader.close(), is_news_open)
+	windows.add("reader", "Room board & reader", open_reader, func() -> void: room_reader.close(), is_reader_open)
+	windows.add("comms", "Communications", open_comms, close_comms, is_comms_open)
+	windows.add("intel", "Track, locate & scout", open_intel.bind(""), func() -> void: skill_intel.close(), is_intel_open)
+	hud.menu.registry.add_check(&"game.news", "HUD", "News & global boards", windows.toggle.bind("news"), windows.is_open.bind("news"), 22, "#window news")
+	hud.menu.registry.add_check(&"game.reader", "HUD", "Room board & reader", windows.toggle.bind("reader"), windows.is_open.bind("reader"), 23, "#window reader")
+	hud.menu.registry.add_check(&"game.comms", "HUD", "Communications", windows.toggle.bind("comms"), windows.is_open.bind("comms"), 24, "#window comms")
+	hud.menu.registry.add_check(&"game.intel", "HUD", "Track, locate & scout", windows.toggle.bind("intel"), windows.is_open.bind("intel"), 25, "#window intel")
 
 	var args: PackedStringArray = OS.get_cmdline_user_args()
 	if "--news-reader" in args:
@@ -190,52 +200,24 @@ func is_comms_open() -> bool:
 func is_intel_open() -> bool:
 	return skill_intel != null and skill_intel.wanted
 
-func toggle_news() -> void:
-	if is_news_open():
-		global_reader.close()
-	else:
-		open_news_section("")
-
 func open_news_section(section: String = "") -> void:
 	if room_reader != null and room_reader.visible:
 		room_reader.close()
 	ensure_global_reader().open_section(section)
-
-func toggle_reader() -> void:
-	if is_reader_open():
-		room_reader.close()
-	else:
-		open_reader()
 
 func open_reader() -> void:
 	if global_reader != null and global_reader.visible:
 		global_reader.close()
 	ensure_room_reader().open()
 
-func toggle_comms() -> void:
-	ensure_comms_drawer().toggle()
-	if ctx != null and ctx.ui.hud != null:
-		ctx.ui.hud.queue_layout()
-
 func open_comms() -> void:
 	ensure_comms_drawer().open()
 	if ctx != null and ctx.ui.hud != null:
 		ctx.ui.hud.queue_layout()
 
-func comms_command(args: String) -> String:
-	if args.strip_edges().is_empty():
-		toggle_comms()
-		return ""
-	var feed: CommsFeed = ensure_comms_drawer().feed
-	if feed == null:
-		return "no Communications feed"
-	return feed.show_command(args)
-
-func toggle_intel() -> void:
-	if is_intel_open():
-		skill_intel.close()
-	else:
-		open_intel("")
+func close_comms() -> void:
+	comms_drawer.close()
+	ctx.ui.hud.queue_layout()
 
 func open_intel(tab: String = "") -> void:
 	ensure_skill_intel().open(tab)

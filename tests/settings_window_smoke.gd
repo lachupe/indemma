@@ -43,7 +43,7 @@ func run() -> void:
 	registry.add_check(&"view.walls", interface, "See-through walls", func() -> void: state["walls"] = not state["walls"],
 		func() -> bool: return state["walls"], 51)
 	var data: String = SettingsWindow.PATH + "/" + SettingsWindow.DATA
-	registry.add(&"map.load", data, "Load map XML…", func() -> void: state["pressed"] += 1, 10).when(func() -> bool: return state["ready"])
+	registry.add(&"map.load", data, "Load a map folder…", func() -> void: state["pressed"] += 1, 10).when(func() -> bool: return state["ready"])
 	registry.add_submenu(data, "Shown", 20)
 	for shown: String in ["Off", "All"]:
 		registry.add_radio(StringName("data.shown." + shown), data + "/Shown", shown, func() -> void: state["shown"] = shown,
@@ -234,10 +234,8 @@ func run() -> void:
 	await process_frame
 	var lines := window.controls.get(&"view.exit_lines") as CheckBox
 	check(lines != null and lines.button_pressed, "an entry registered later has its row")
-	window.toggle(SettingsWindow.INTERFACE)
-	check(not window.visible, "toggle() on the open tab closes")
-	window.toggle(SettingsWindow.GAMEPLAY)
-	check(window.visible and window.current() == SettingsWindow.GAMEPLAY, "and on another tab opens it")
+	window.open(SettingsWindow.GAMEPLAY)
+	check(window.visible and window.current() == SettingsWindow.GAMEPLAY, "open() on another tab shows it")
 	window.close()
 	check(not window.visible, "close() closes")
 

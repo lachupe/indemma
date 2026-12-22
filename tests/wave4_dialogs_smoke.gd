@@ -444,7 +444,7 @@ func check_text_dialogs_auto_open() -> void:
 	readers.text_reader.feed_terminal("A private note.\no HP:Fine>", true)
 	readers.forget(SessionReaders.LEFT_GAME)
 	dialogs.forget()
-	dialogs.toggle_news()
+	dialogs.open_news_section("")
 	dialogs.open_reader()
 	check(dialogs.global_reader.pane.current_doc.is_empty() and dialogs.global_reader.board_query.text.is_empty()
 		and dialogs.global_reader.pane.find_query.is_empty() and dialogs.room_reader.pane.current_doc.is_empty()

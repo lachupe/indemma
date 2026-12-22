@@ -20,7 +20,6 @@ const SlotMenu = preload("res://src/runtime/hud/slot_menu.gd")
 const STORE_DIR: String = "user://skills"
 
 var ctx: Contexts = null
-var bindings: InputBindings = InputBindings.as_shipped()
 var window := WindowScript.new()
 var skills: KnownSkills = null
 ## Where the kept tables are; the tests give their own.
@@ -41,7 +40,6 @@ func _ready() -> void:
 		return
 	var hud: Hud = ctx.ui.hud
 	if hud != null:
-		bindings = hud.bindings
 		hud.add_popup(window, false)
 		window.slot_of = hud.slot_of
 		var menu := SlotMenu.new()
@@ -50,7 +48,8 @@ func _ready() -> void:
 			menu.open_for(entry_name, at, hud.slot_of, hud.name_in_slot, func(command: String) -> void:
 				ctx.commands.run(command)
 				window.rebuild.call_deferred()))
-		hud.menu.registry.add_check(&"character.skills", "Character", "Skills and spells", toggle, is_open, 11, "#window skills")
+		hud.menu.windows.add("skills", "Skills and spells", open, close, is_open)
+		hud.menu.registry.add_check(&"character.skills", "Character", "Skills and spells", hud.menu.windows.toggle.bind("skills"), hud.menu.windows.is_open.bind("skills"), 11, "#window skills")
 	DialogStack.join(window, close)
 	if ctx.session.skills != null:
 		bind(ctx.session.skills)
@@ -62,12 +61,6 @@ func bind(source: KnownSkills) -> void:
 
 func is_open() -> bool:
 	return window.visible
-
-func toggle() -> void:
-	if is_open():
-		close()
-	else:
-		open()
 
 func open() -> void:
 	load_kept()
@@ -109,14 +102,3 @@ func load_kept() -> void:
 		for key: Variant in kept:
 			if not skills.pct.has(str(key)) and (kept[key] is int or kept[key] is float):
 				skills.pct[str(key)] = int(kept[key])
-
-## A Binding of the player's on `skills` opens and closes the window; it has no key as shipped.
-func _unhandled_key_input(event: InputEvent) -> void:
-	var key := event as InputEventKey
-	if key == null or not key.pressed or key.echo or ctx == null:
-		return
-	if ctx.ui.pickers_open() or ctx.ui.profile_open():
-		return
-	if bindings.is_bound_to(key, "#window skills"):
-		toggle()
-		get_viewport().set_input_as_handled()

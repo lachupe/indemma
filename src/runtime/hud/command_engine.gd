@@ -36,7 +36,6 @@ extends RefCounted
 
 ## Says something to the player: a notice line, `bad` for an error.
 signal said(text: String, bad: bool)
-## The rules changed ("aliases", "bindings", "vars", "buttons", "actions"): the runner lays the keys again and saves.
 signal changed(kind: String, layer: InputProfile)
 signal line_heard(line: String)
 
@@ -49,27 +48,31 @@ const FIRE_LIMIT: int = 10
 const FIRE_WINDOW_S: float = 2.0
 ## The player's commands kept to tell their echo from MUME's lines.
 const ECHO_KEPT: int = 8
-## The Client commands whose arguments are kept as written: what they hold runs later, with its own arguments.
-## The Gags' rules use $, braces and * of their own (FEAT.34).
-## The roots of the read-only names (FEAT.369): what the game sends, and the client's local map.
-const READ_ONLY_ROOTS: PackedStringArray = ["gmcp", "map"]
+const READ_ONLY_ROOTS: PackedStringArray = ["gmcp", "map", EventNames.ROOT]
 const TELLER: String = "tell"
 const TELLERS: String = "tellers"
 const READ_ONLY_NAMES: PackedStringArray = [TELLER, TELLERS]
 const RAW: Array[String] = ["alias", "bind", "list", "prompt", "send", "unalias", "unbind", "gag", "ungag", "button", "unbutton", "slot",
-	"action", "unaction", "level", "unlevel", "mark", "unmark", "reaction", "unreaction", "gd"]
+	"action", "unaction", "level", "unlevel", "mark", "unmark", "reaction", "unreaction", "event", "unevent", "gd", "in", "at"]
+const TIMERS: Array[String] = ["in", "at"]
+const BRANCHES: Array[String] = ["if", "else"]
+const NEVER_SENDS: Array[String] = ["show", "audio", "quick", "unquick", "in", "at"]
+enum Branch { NONE, TAKEN, OPEN }
 const KEEPS_COMMANDS: Dictionary[String, bool] = {"quick": true, "aim": false}
 const KEPT: String = "@kept"
+const EVENT_SOURCE: String = "event "
 const KEPT_TEXT: String = "@text"
-const RULE_NAMES: Dictionary[String, String] = {"action": "Action", "gag": "Gag", "level": "Level", "mark": "Mark", "reaction": "Reaction"}
+const RULE_NAMES: Dictionary[String, String] = {"action": "Action", "gag": "Gag", "level": "Level", "mark": "Mark", "reaction": "Reaction",
+	"event": "Event rule"}
 const RULE_HINTS: Dictionary[String, String] = {
 	"action": "#action [>label] PATTERN={COMMANDS} adds one.", "gag": "#gag PATTERN adds one.",
-	"level": "#level PATTERN=N adds one.", "mark": "#mark PATTERN=COLOUR adds one.", "reaction": "#reaction KIND level=N adds one.",
+	"level": "#level PATTERN=N adds one.", "mark": "#mark PATTERN=COLOUR adds one.", "reaction": "#reaction ID zone=ZONE changes one.",
+	"event": "#event [>label] NAME={COMMANDS} adds one.",
 }
 const BUILT_INS: Dictionary[String, String] = {
 	"alias": "#alias [-char] name=commands · #alias lists them",
 	"unalias": "#unalias [-char] name",
-	"var": "#var name=value (this session) · #var -core|-char name=value (also its starting value) · #var lists them",
+	"var": "#var name=value (this session) · #var name=($name + 1): worked out · #var -core|-char name=value (also its starting value) · #var lists them",
 	"unvar": "#unvar [-core|-char] name",
 	"bind": "#bind [-char] [context:]input=command · contexts: dialog, text, play, global · press:KEY, release:KEY, hold:KEY:"
 		+ " when it runs (none: on press; on release when a combo names the key) · W+E: both keys, run once all are up · #bind lists them",
@@ -80,7 +83,7 @@ const BUILT_INS: Dictionary[String, String] = {
 	"unbutton": "#unbutton [-char] label",
 	"print": "#print TEXT: a line for the player alone, its variables filled in (#print --[ Cloak: $cloak); never sent",
 	"action": "#action [-char] [>label] PATTERN={COMMANDS}: run COMMANDS when a line of MUME's matches"
-		+ " ($1..$9 one word, &1..&9 any text, ^ at the start; $0 the line) · #action +label / -label: on, off · #action lists them",
+		+ " ($1..$9 one word, &1..&9 any text, ^ at the start; $0 the line) · #action +label / -label: on, off, !label: the other way · #action lists them",
 	"unaction": "#unaction [-char] label|PATTERN",
 	"gag": "#gag [-char] [>label] PATTERN: lines that match are kept out of the Log (the Transcript keeps them) · #gag lists them",
 	"ungag": "#ungag [-char] label|PATTERN|N (N from #gag's list)",
@@ -88,9 +91,15 @@ const BUILT_INS: Dictionary[String, String] = {
 	"unlevel": "#unlevel [-char] label|PATTERN",
 	"mark": "#mark [-char] [>label] PATTERN=COLOUR [bold] [pulse|notice] [{$1}]: lines that match are drawn in COLOUR in the Log, the part {$1} only · #mark lists them",
 	"unmark": "#unmark [-char] label|PATTERN",
-	"reaction": "#reaction [-char] KIND [level=N] [zone=log|comms|toast] [colour=C] [bold] [pulse|notice] [sound=ID|off]"
-		+ " · #reaction KIND off: the shipped reaction of a kind of line, changed · #reaction lists them",
+	"reaction": "#reaction [-char] ID [level=N] [zone=ZONE] [colour=C] [bold] [pulse|notice] [sound=ID|off]: what the client"
+		+ " does by itself on a kind of event, changed in the fields named · #reaction ID off|on: shown and sounded nowhere, or again"
+		+ " · zones: log, comms, info, toast, change, banner, line, float, card, none · #reaction lists them, #reaction GROUP one group, #unreaction ID takes yours away",
 	"unreaction": "#unreaction [-char] label|KIND",
+	"event": "#event [-char] [>label] NAME={COMMANDS}: run COMMANDS when NAME happens, its fields read as $event.FIELD"
+		+ " · #help events: the names and fields · #event +label / -label: on, off · #event lists them",
+	"unevent": "#unevent [-char] label|NAME",
+	"if": "#if (CONDITION) COMMAND: run COMMAND when the condition holds, {COMMANDS} for several (#if ($n > 3 && $target != \"\") {flee;stand})",
+	"else": "#else COMMAND: right after an #if (behind a ; or on the next row), what runs when its condition does not hold",
 	"help": "#help [GROUP|COMMAND]: the client commands, a group a page, or one command",
 	"include": "#include [-char] NAME: the include file NAME (config/include/NAME.txt)"
 		+ " laid under the profile, whose own entries win · #include lists the files laid, lowest first",
@@ -137,8 +146,10 @@ var _stopped: bool = false
 var _running: int = 0
 var by_hand: bool = false
 var rule: String = ""
+var rule_starts: Callable = Callable()
 var listening: Callable = func() -> bool: return true
 var allowance: Callable = Callable()
+var cap := SendCap.new()
 ## Seconds, for the fire bound; a test sets it.
 var clock: Callable = func() -> float: return Time.get_ticks_msec() / 1000.0
 ## An action's key -> the times it fired within FIRE_WINDOW_S.
@@ -150,17 +161,22 @@ var _sent_recent: PackedStringArray = []
 ## A line of MUME's in progress (hear_output(): text after its last newline).
 var _partial: String = ""
 var fates := LineFates.new()
+var reactions := Reactions.new()
 var _by_key: Dictionary[String, Dictionary] = {}
 ## The effective actions, built once per change of the rules (PERF.49; _actions_built(), the one builder): every line
 ## heard (hear()) and every Log entry (gag_of()) reads them, so a line never walks the layers nor copies an action.
 ## Forgotten by rules_edited(): the `changed` signal, a layer set, restack().
 var _built: Array[Dictionary] = []
+var _events: Dictionary[String, Array] = {}
+var _waiting: Array[Dictionary] = []
+var withheld: String = ""
 var _fresh: bool = false
 ## How many times the effective actions were built (a test counts them: once per change, never per line).
 var actions_builds: int = 0
 
 func _init() -> void:
 	changed.connect(rules_edited.unbind(2))
+	reactions.refresh = effective_actions
 
 # -- Parsing -------------------------------------------------------------------------------------------------------
 
@@ -425,69 +441,196 @@ func _enter() -> Array:
 	_begin()
 	return saved
 
-## At the top the run's own state stays, for stopped() to read.
 func _leave(saved: Array) -> void:
 	_running -= 1
 	if _running == 0:
+		_run_waiting()
 		return
 	_commands = saved[0]
 	_text = saved[1]
 	_stopped = saved[2]
 
 func _run_line(line: String, context: Dictionary, depth: int, strict: bool) -> void:
+	var before: Branch = Branch.NONE
 	for part: String in split_commands(line):
 		if _stopped:
 			return
-		_run_one(part.strip_edges(), context, depth, strict)
+		before = _run_one(part.strip_edges(), context, depth, strict, before)
 
-func _run_one(part: String, context: Dictionary, depth: int, strict: bool) -> void:
+func _run_one(part: String, context: Dictionary, depth: int, strict: bool, before: Branch) -> Branch:
 	if part.is_empty():
-		return
+		return before
 	_commands += 1
 	if _commands > MAX_COMMANDS:
 		_fail("More than %d commands from one line: stopped." % MAX_COMMANDS)
-		return
+		return Branch.NONE
 	if InputProfile.is_comment(part):
-		return
+		return before
 	var client: Array[String] = split_client(part)
 	if client.is_empty() and part.begins_with("#"):
 		_fail("%s is no client command (#help lists them)." % InputBindings.first_word(part))
-		return
+		return Branch.NONE
 	if not client.is_empty():
 		var args: String = client[1]
+		if client[0] in BRANCHES:
+			return _run_branch(client[0], args, context, depth, strict, before)
+		if client[0] == "var" and _run_sum(args, context, strict):
+			return Branch.NONE
 		if KEEPS_COMMANDS.has(client[0]):
 			context = context.duplicate()
 			args = _kept(client[0], args, context, strict)
 		elif client[0] not in RAW:
 			args = substitute(args, context, strict)
-		if _stopped or not _allowed():
-			return
+		if _stopped or not _allowed(client[0]):
+			return Branch.NONE
 		by_hand = depth == 0 and not strict
 		client_command(client[0], args, context)
 		by_hand = false
-		return
+		return Branch.NONE
 	var space: int = part.find(" ")
 	var word: String = part if space < 0 else part.substr(0, space)
 	if has_alias(word):
 		if depth >= MAX_DEPTH:
 			_fail("Alias %s: more than %d aliases deep (does it call itself?)." % [word, MAX_DEPTH])
-			return
+			return Branch.NONE
 		var rest: String = "" if space < 0 else part.substr(space + 1).strip_edges()
-		# The rest of the line is the Alias's argument, already substituted where it was written; it is data now.
 		var inner: Dictionary = context.duplicate()
 		inner["0"] = substitute(rest, context, strict)
 		if _stopped:
-			return
+			return Branch.NONE
 		var words: PackedStringArray = words_of(str(inner["0"]))
 		for n: int in range(1, 10):
 			inner[str(n)] = words[n - 1] if n <= words.size() else ""
 		_run_line(alias_of(word), inner, depth + 1, true)
-		return
+		return Branch.NONE
 	var text: String = substitute(part, context, strict).replace("\n", " ")
 	if text.strip_edges().begins_with("#"):
 		_fail("A line that starts with # is not sent to MUME: %s" % text.left(60))
 	if not _stopped and _allowed():
 		_send(text)
+	return Branch.NONE
+
+func _run_branch(verb: String, args: String, context: Dictionary, depth: int, strict: bool, before: Branch) -> Branch:
+	var command: String = args
+	var runs: bool = before == Branch.OPEN
+	var condition: String = ""
+	if verb == "if":
+		var parts: PackedStringArray = RuleExpression.split(args)
+		if parts.is_empty():
+			_fail("#if wants (CONDITION) COMMAND, the condition in brackets.")
+			return Branch.NONE
+		condition = parts[0]
+		command = parts[1]
+	elif before == Branch.NONE:
+		_fail("#else has no #if just before it.")
+		return Branch.NONE
+	var fault: String = command_fault(command)
+	if not fault.is_empty():
+		_fail("#%s: %s." % [verb, fault])
+		return Branch.NONE
+	if verb == "if":
+		var worked: Variant = work_out(condition, context)
+		if _stopped:
+			return Branch.NONE
+		runs = RuleExpression.truth(worked)
+	var inner: Array[String] = split_client(command)
+	var chained: bool = not inner.is_empty() and inner[0] == "if"
+	if not runs:
+		return Branch.TAKEN if chained else Branch.OPEN if verb == "if" else Branch.NONE
+	if chained:
+		return _run_one(command, context, depth, strict, Branch.NONE)
+	if command.begins_with("{"):
+		_run_line(unbrace(command), context, depth, strict)
+	else:
+		_run_one(command, context, depth, strict, Branch.NONE)
+	return Branch.TAKEN if verb == "if" else Branch.NONE
+
+static func command_fault(command: String) -> String:
+	if command.is_empty():
+		return "a command is wanted after it"
+	if command.begins_with("{"):
+		var close: int = matching_brace(command, 0)
+		if close < 0:
+			return "the { is never closed"
+		return "" if close == command.length() - 1 else "a ; is wanted between the } and what follows it"
+	var at: int = command.find(" #else")
+	if at < 0:
+		return ""
+	var depth_at: PackedInt32Array = nesting(command)["depth"]
+	while at >= 0:
+		if depth_at[at] == 0 and command.substr(at + 6, 1) in ["", " "]:
+			return "a ; is wanted before #else"
+		at = command.find(" #else", at + 1)
+	return ""
+
+func work_out(condition: String, context: Dictionary) -> Variant:
+	var expression: RuleExpression = RuleExpression.read(condition)
+	var answer: Variant = expression.answer(value_of.bind(context))
+	if not expression.error.is_empty():
+		_fail("(%s): %s." % [condition.left(60), expression.error])
+	return answer
+
+func _run_sum(args: String, context: Dictionary, strict: bool) -> bool:
+	var equals: int = args.find("=")
+	var parts: PackedStringArray = RuleExpression.split(args.substr(equals + 1)) if equals >= 0 else PackedStringArray()
+	if parts.is_empty() or not parts[1].is_empty() or not RuleExpression.read(parts[0]).is_sum():
+		return false
+	var head: String = substitute(args.left(equals), context, strict)
+	if _stopped or not _allowed("var"):
+		return true
+	var worked: Variant = work_out(parts[0], context)
+	if not _stopped:
+		_var(head + "=", context, PackedStringArray([RuleExpression.written(worked)]))
+	return true
+
+func _flat(command: String, depth: int = 0) -> Array[Array]:
+	var out: Array[Array] = []
+	if depth > MAX_COMMANDS:
+		return out
+	for raw_part: String in split_commands(unbrace(command.strip_edges())):
+		var part: String = raw_part.strip_edges()
+		if InputProfile.is_comment(part):
+			continue
+		var client: Array[String] = split_client(part)
+		if client.is_empty():
+			out.append(["", part])
+			continue
+		if client[0] not in BRANCHES:
+			out.append([client[0], client[1]])
+			continue
+		var parts: PackedStringArray = RuleExpression.split(client[1]) if client[0] == "if" else PackedStringArray(["", client[1]])
+		if parts.size() == 2:
+			out.append([client[0], parts[0]])
+			out.append_array(_flat(parts[1], depth + 1))
+	return out
+
+static func _set_by(args: String) -> String:
+	var assignment: Array[String] = split_assignment(args)
+	var words: PackedStringArray = words_of(assignment[0])
+	return words[-1] if assignment.size() > 1 and not words.is_empty() else ""
+
+func kept_values(command: String, context: Dictionary) -> Dictionary:
+	var parts: Array[Array] = _flat(command)
+	var known: Dictionary = context.duplicate()
+	var own: PackedStringArray = []
+	for part: Array in parts:
+		var named: String = _set_by(str(part[1])) if part[0] == "var" else ""
+		if not named.is_empty():
+			own.append(named)
+			known[named] = ""
+	var values: Dictionary = {}
+	for n: int in range(10):
+		if context.has(str(n)):
+			values[str(n)] = str(context[str(n)])
+	for part: Array in parts:
+		if part[0] in RAW and part[0] not in TIMERS:
+			continue
+		substitute(str(part[1]), known, true, values)
+		if _stopped:
+			return {}
+	for named: String in own:
+		values.erase(named)
+	return values
 
 func _kept(verb: String, args: String, context: Dictionary, strict: bool) -> String:
 	var values: Dictionary = {}
@@ -505,13 +648,26 @@ func _kept(verb: String, args: String, context: Dictionary, strict: bool) -> Str
 	context[KEPT] = values
 	return command if equals < 0 else "%s=%s" % [head, command]
 
-func _allowed() -> bool:
-	if not allowance.is_valid() or allowance.call():
+func _allowed(verb: String = "") -> bool:
+	if allowance.is_valid():
+		if allowance.call():
+			return true
+		_stopped = true
+		return false
+	if rule.is_empty() or BUILT_INS.has(verb) or verb in NEVER_SENDS:
+		return true
+	var now: float = float(clock.call())
+	if cap.take(now):
 		return true
 	_stopped = true
+	if cap.tell(now):
+		said.emit("Your rules and scripts sent %d commands within a second: %s stopped, and what goes over is not sent." % [SendCap.A_SECOND, rule], true)
 	return false
 
 func _send(text: String) -> void:
+	if not withheld.is_empty():
+		_fail(withheld)
+		return
 	_text += text.length()
 	if _text > MAX_TEXT:
 		_fail("More than %d characters from one line: stopped." % MAX_TEXT)
@@ -638,21 +794,19 @@ static func variables_in(text: String) -> PackedStringArray:
 func variables_of(line: String, depth: int = 0, set_before: PackedStringArray = []) -> PackedStringArray:
 	var found: PackedStringArray = []
 	var assigned: PackedStringArray = set_before.duplicate()
-	for raw_part: String in split_commands(line):
-		var part: String = raw_part.strip_edges()
+	for piece: Array in _flat(line):
+		var verb: String = piece[0]
+		var part: String = piece[1]
 		var reads: PackedStringArray = []
-		var client: Array[String] = split_client(part)
-		if not client.is_empty():
-			if client[0] in RAW:
-				continue
-			reads = variables_in(client[1])
-			if client[0] == "var":
-				var assignment: Array[String] = split_assignment(client[1])
-				if assignment.size() > 1:
-					reads = variables_in(assignment[1])
-					var target: PackedStringArray = words_of(assignment[0])
-					if not target.is_empty():
-						assigned.append(target[-1])
+		if verb in RAW or verb in BRANCHES:
+			continue
+		if not verb.is_empty():
+			reads = variables_in(part)
+			if verb == "var":
+				var named: String = _set_by(part)
+				if not named.is_empty():
+					reads = variables_in(split_assignment(part)[1])
+					assigned.append(named)
 		else:
 			var space: int = part.find(" ")
 			var word: String = part if space < 0 else part.substr(0, space)
@@ -708,8 +862,8 @@ func client_command(name: String, args: String, context: Dictionary) -> void:
 		"action": _action(args)
 		"unaction": _unaction(args, "action")
 		"ungag": _unaction(args, "gag")
-		"gag", "level", "mark", "reaction": _rule(name, args)
-		"unlevel", "unmark", "unreaction": _unaction(args, name.trim_prefix("un"))
+		"gag", "level", "mark", "reaction", "event": _rule(name, args)
+		"unlevel", "unmark", "unreaction", "unevent": _unaction(args, name.trim_prefix("un"))
 		_:
 			if handlers.has(name):
 				handlers[name].call(args, context)
@@ -742,6 +896,9 @@ func _list(args: String) -> void:
 	layer.lists[named] = ", ".join(InputBindings.list_options(parts[1]))
 	said.emit("#list %s=%s (%s)." % [named, layer.lists[named], layer.name], false)
 	changed.emit("bindings", layer)
+
+func layer_of(option: String) -> InputProfile:
+	return _layer_option(option)[0]
 
 func _layer_option(args: String, default_core: bool = true) -> Array:
 	var text: String = args.strip_edges()
@@ -792,11 +949,13 @@ func _unalias(args: String) -> void:
 	said.emit("Alias %s removed (%s)." % [name, layer.name], false)
 	changed.emit("aliases", layer)
 
-func _var(args: String, context: Dictionary = {}) -> void:
+func _var(args: String, context: Dictionary = {}, worked: PackedStringArray = []) -> void:
 	var picked: Array = _layer_option(args, false)
 	if _stopped:
 		return
 	var parts: Array[String] = split_assignment(picked[1])
+	if not worked.is_empty():
+		parts = [parts[0], worked[0]]
 	if parts[0].is_empty():
 		var lines: PackedStringArray = []
 		for name: String in vars:
@@ -1005,10 +1164,13 @@ func _include(args: String, adding: bool) -> void:
 
 func _help(args: String = "") -> void:
 	var wanted: String = args.strip_edges().to_lower().trim_prefix("#")
+	if wanted == EventNames.PAGE:
+		said.emit(EventNames.help_text(), false)
+		return
 	var pages: Array[String] = help_groups()
 	var is_page: bool = not args.strip_edges().begins_with("#") and pages.any(func(page: String) -> bool: return page.to_lower() == wanted)
 	if not is_page and (BUILT_INS.has(wanted) or help.has(wanted)):
-		said.emit(str(BUILT_INS.get(wanted, help.get(wanted, ""))), false)
+		said.emit(str(BUILT_INS.get(wanted, help.get(wanted, ""))) + ("\n" + reactions.overview() if wanted == "reaction" else ""), false)
 		return
 	var lines: PackedStringArray = []
 	if wanted.is_empty() or wanted == "rules":
@@ -1069,31 +1231,70 @@ func effective_actions() -> Array[Dictionary]:
 func rules_edited() -> void:
 	_fresh = false
 
-## The one builder of the effective actions (PERF.49): built when the rules changed since, else the list kept.
 func _actions_built() -> Array[Dictionary]:
 	if _fresh:
 		return _built
+	var laid: Array[InputProfile] = layers()
+	var rows: Array[Dictionary] = Reactions.rows_of(laid)
+	var kept: Dictionary[String, Dictionary] = {}
+	for row: Dictionary in rows:
+		kept["%d %s" % [row["rank"], row["key"]]] = row
 	var out: Array[Dictionary] = []
 	var at: Dictionary[String, int] = {}
-	for layer: InputProfile in layers():
-		for key: String in layer.actions:
+	var ruled: Array[Dictionary] = []
+	var ruled_at: Dictionary[String, int] = {}
+	for rank: int in range(laid.size()):
+		for key: String in laid[rank].actions:
+			var shown: Dictionary = _shown_action(laid[rank], key)
+			var of_line: Dictionary = shown
+			if InputProfile.rule_of(shown) == "reaction":
+				var place: String = "%d %s" % [rank, key]
+				if not kept.has(place):
+					continue
+				of_line = kept[place].duplicate()
+				if at.has(key):
+					shown = Reactions.merged(out[at[key]], shown)
+					if Reactions.MARK_FIELDS.any(func(field: String) -> bool: return of_line.has(field)):
+						for field: String in Reactions.MARK_FIELDS:
+							if shown.has(field):
+								of_line[field] = shown[field]
+				if ruled_at.has(key):
+					var under: Dictionary = ruled[ruled_at[key]]
+					under["key"] = "%s (%s)" % [key, under["layer"]]
+				ruled_at[key] = ruled.size()
+				ruled.append(of_line)
+			elif ruled_at.has(key):
+				ruled[ruled_at[key]] = of_line
+			else:
+				ruled_at[key] = ruled.size()
+				ruled.append(of_line)
 			if at.has(key):
-				out[at[key]] = _shown_action(layer, key)
+				out[at[key]] = shown
 			else:
 				at[key] = out.size()
-				out.append(_shown_action(layer, key))
+				out.append(shown)
 	_by_key.clear()
 	for action: Dictionary in out:
 		_by_key[str(action["key"])] = action
 	var specs: Array = []
+	for action: Dictionary in ruled:
+		if InputProfile.rule_of(action) != "event":
+			specs.append(InputProfile.fate_spec(action))
+	var events: Dictionary[String, Array] = {}
 	for action: Dictionary in out:
-		specs.append(InputProfile.fate_spec(action))
-	var problems: PackedStringArray = fates.set_rows(specs)
-	if not problems.is_empty():
-		push_warning("line rules: %s" % "; ".join(problems))
+		if InputProfile.rule_of(action) == "event" and bool(action["on"]):
+			var event: String = str(action["pattern"])
+			if not events.has(event):
+				events[event] = []
+			events[event].append(action)
+	_events = events
 	_built = out
 	_fresh = true
 	actions_builds += 1
+	reactions.lay(rows)
+	var problems: PackedStringArray = fates.set_rows(specs)
+	if not problems.is_empty():
+		push_warning("line rules: %s" % "; ".join(problems))
 	return _built
 
 func _shown_action(layer: InputProfile, key: String) -> Dictionary:
@@ -1143,11 +1344,7 @@ func _action(args: String) -> void:
 	if text.is_empty():
 		said.emit(_listing("action"), false)
 		return
-	# `#action +label` / `-label`: switched on or off where it stands.
-	if (text.begins_with("+") or text.begins_with("-")) and not text.contains(" ") and not text.contains("="):
-		var label: String = text.substr(1)
-		if not set_action_on(label, text.begins_with("+"), "action"):
-			_fail("#action: no action labelled %s." % label)
+	if _switched("action", text):
 		return
 	var action: Dictionary = InputProfile.parse_action(text)
 	if action.has("error"):
@@ -1178,10 +1375,13 @@ func _rule(verb: String, args: String) -> void:
 	if text.is_empty():
 		said.emit(_listing(verb), false)
 		return
-	if (text.begins_with("+") or text.begins_with("-")) and not text.contains(" ") and not text.contains("="):
-		if not set_action_on(text.substr(1), text.begins_with("+"), verb):
-			_fail("#%s: no %s labelled %s." % [verb, verb, text.substr(1)])
+	if _switched(verb, text):
 		return
+	if verb == "reaction" and not text.contains(" "):
+		var page: String = reactions.page(text)
+		if not page.is_empty():
+			said.emit(page, false)
+			return
 	var rule: Dictionary = InputProfile.parse_rule(verb, text)
 	if rule.has("error"):
 		_fail(str(rule["error"]) + ".")
@@ -1216,7 +1416,10 @@ func _unaction(args: String, rule: String) -> void:
 	var key: String = found[1]
 	if found[2] != layer:
 		layer.actions[key] = (found[2] as InputProfile).actions[key].duplicate()
-		layer.actions[key]["on"] = false
+		if _is_shipped_reaction(layer.actions[key]):
+			layer.actions[key] = Reactions.bare(str(layer.actions[key]["pattern"]), true)
+		else:
+			layer.actions[key]["on"] = false
 		_tripped.erase(key)
 		said.emit("%s %s is in %s, which is read only: switched off in %s (#%s +%s switches it on again)." % [
 			what, word, (found[2] as InputProfile).name, layer.name, rule, word], false)
@@ -1228,6 +1431,32 @@ func _unaction(args: String, rule: String) -> void:
 		"; the one in %s applies again" % under.name if under != null else ""], false)
 	changed.emit("actions", layer)
 
+static func switch_of(command: String) -> Array[String]:
+	var client: Array[String] = split_client(command.strip_edges())
+	if client.size() < 2 or not RULE_NAMES.has(client[0]) or client[1].length() < 2 or not client[1].begins_with("!"):
+		return []
+	for other: String in [" ", "=", ";"]:
+		if client[1].contains(other):
+			return []
+	return [client[0], client[1].substr(1)]
+
+func switch_state(verb: String, label: String) -> String:
+	_actions_built()
+	for key: String in [">" + label.trim_prefix(">"), ("" if verb == "action" else verb + " ") + label]:
+		var action: Dictionary = _by_key.get(key, {})
+		if not action.is_empty() and InputProfile.rule_of(action) == verb:
+			return "on" if bool(action["on"]) and not _tripped.has(key) else "off"
+	return ""
+
+func _switched(verb: String, text: String) -> bool:
+	if text.length() < 2 or not text[0] in "+-!" or text.contains(" ") or text.contains("="):
+		return false
+	var label: String = text.substr(1)
+	var on: bool = text[0] == "+" or (text[0] == "!" and switch_state(verb, label) != "on")
+	if not set_action_on(label, on, verb):
+		_fail("#%s: no %s labelled %s." % [verb, verb, label])
+	return true
+
 ## Switches the action or Gag named `label` (a label, a pattern) on or off where _locate() finds it (Character first);
 ## false where none is. One of an include file or a shipped layer (read only) is copied into the profile above it and
 ## switched there (FEAT.394, FIX.801).
@@ -1237,10 +1466,7 @@ func set_action_on(label: String, on: bool, only_rule: String = "") -> bool:
 		if found.is_empty():
 			continue
 		var layer: InputProfile = found[0]
-		if found[2] != layer:       # read only where it stands: copied into the profile above it, switched there
-			layer.actions[found[1]] = (found[2] as InputProfile).actions[found[1]].duplicate()
-		layer.actions[found[1]]["on"] = on
-		_tripped.erase(str(found[1]))
+		_switch(found, on)
 		said.emit("%s %s %s (%s)." % [RULE_NAMES[rule], label, "on" if on else "off", layer.name], false)
 		changed.emit("actions", layer)
 		return true
@@ -1255,13 +1481,34 @@ func set_key_on(key: String, on: bool) -> bool:
 	var found: Array = _locate(label if not label.is_empty() else str(action["pattern"]), InputProfile.rule_of(action))
 	if found.is_empty():
 		return false
-	var layer: InputProfile = found[0]
-	if found[2] != layer:
-		layer.actions[found[1]] = (found[2] as InputProfile).actions[found[1]].duplicate()
-	layer.actions[found[1]]["on"] = on
-	_tripped.erase(str(found[1]))
-	changed.emit("actions", layer)
+	_switch(found, on)
+	changed.emit("actions", found[0])
 	return true
+
+func _is_shipped_reaction(action: Dictionary) -> bool:
+	return InputProfile.rule_of(action) == "reaction" and str(action.get("label", "")).is_empty() \
+		and reactions.ships(str(action["pattern"]))
+
+func _switch(found: Array, on: bool) -> void:
+	var layer: InputProfile = found[0]
+	var key: String = found[1]
+	var from: InputProfile = found[2]
+	var row: Dictionary = from.actions[key].duplicate()
+	_tripped.erase(key)
+	if not _is_shipped_reaction(row):
+		row["on"] = on
+		layer.actions[key] = row
+		return
+	if from != layer:
+		row = Reactions.bare(str(row["pattern"]), not on)
+	row["on"] = true
+	row["off"] = not on
+	layer.actions[key] = row
+	if on and not Reactions.names_field(row):
+		layer.actions.erase(key)
+		rules_edited()
+		if reactions.answer(str(row["pattern"])).off:
+			layer.actions[key] = row
 
 func remove_rule_of(action: Dictionary) -> void:
 	var label: String = str(action.get("label", ""))
@@ -1287,7 +1534,7 @@ func _listing(rule: String) -> String:
 	var number: int = 0
 	var verb: String = "#" + rule
 	for action: Dictionary in effective_actions():
-		if InputProfile.rule_of(action) != rule:
+		if InputProfile.rule_of(action) != rule or (rule == "reaction" and Reactions.is_system(action)):
 			continue
 		number += 1
 		var state: String = "" if bool(action["on"]) else ", off"
@@ -1296,9 +1543,10 @@ func _listing(rule: String) -> String:
 		var line: String = InputProfile.action_line(action).trim_prefix(verb + " ")
 		var count: int = fates.hits(str(action["key"])) if rule != "action" else 0
 		lines.append("%d. %s (%s%s%s)" % [number, line, action["layer"], state, ", %d hits" % count if count > 0 else ""])
+	var after: String = "\n" + reactions.overview() if rule == "reaction" else ""
 	if lines.is_empty():
-		return "No %ss yet. %s" % [RULE_NAMES[rule], RULE_HINTS[rule]]
-	return "%ss:\n" % RULE_NAMES[rule] + "\n".join(lines)
+		return "No %ss yet. %s" % [RULE_NAMES[rule], RULE_HINTS[rule]] + after
+	return "%ss:\n" % RULE_NAMES[rule] + "\n".join(lines) + after
 
 ## Terminal output of MUME's as it arrives (a chunk; `go_ahead` where it ends at a prompt): each whole line heard
 ## (hear()). What follows the last newline waits for the next chunk; at a go-ahead it is the prompt, which no action
@@ -1340,14 +1588,62 @@ func hear(raw: String) -> int:
 
 func run_rule(source: String, commands: String, context: Dictionary) -> void:
 	var saved: Array = _enter()
-	var outer: String = rule
-	rule = source
-	_run_line(commands, context, 0, true)
-	rule = outer
+	as_rule(source, _run_line.bind(commands, context, 0, true))
 	_leave(saved)
 
-## The fire bound: false (and the action switched off for the session, said once) where it fired FIRE_LIMIT times
-## within FIRE_WINDOW_S already.
+func as_rule(source: String, body: Callable) -> void:
+	if rule.is_empty() and rule_starts.is_valid():
+		rule_starts.call()
+	var outer: String = rule
+	rule = source
+	body.call()
+	rule = outer
+
+func wants_event(event: String) -> bool:
+	_actions_built()
+	return _events.has(event)
+
+func hear_event(event: String, payload: Variant) -> int:
+	if not wants_event(event) or rule.begins_with(EVENT_SOURCE) or not _hears_event(event):
+		return 0
+	var context: Dictionary = GmcpValues.flat(EventNames.ROOT, payload)
+	if _running > 0:
+		if _waiting.size() < MAX_COMMANDS:
+			_waiting.append({"event": event, "context": context})
+		return 0
+	return _run_event(event, context)
+
+func _hears_event(event: String) -> bool:
+	return EventNames.outside_play(event) or bool(listening.call())
+
+func _run_waiting() -> void:
+	if _waiting.is_empty():
+		return
+	var due: Array[Dictionary] = _waiting
+	_waiting = []
+	var own: Array = [_commands, _text, _stopped]
+	for heard: Dictionary in due:
+		var event: String = heard["event"]
+		var context: Dictionary = heard["context"]
+		if wants_event(event) and _hears_event(event):
+			_run_event(event, context)
+	_commands = own[0]
+	_text = own[1]
+	_stopped = own[2]
+
+func _run_event(event: String, context: Dictionary) -> int:
+	var fired: int = 0
+	var outer: String = withheld
+	withheld = EventNames.NO_SENDS if EventNames.outside_play(event) else ""
+	for action: Dictionary in _events[event]:
+		if _tripped.has(str(action["key"])) or not _may_fire(action):
+			continue
+		fired += 1
+		var label: String = str(action["label"])
+		run_rule(EVENT_SOURCE + (label if not label.is_empty() else event), str(action["commands"]), context)
+	withheld = outer
+	return fired
+
 func _may_fire(action: Dictionary) -> bool:
 	var key: String = str(action["key"])
 	var now: float = float(clock.call())
@@ -1359,9 +1655,12 @@ func _may_fire(action: Dictionary) -> bool:
 	if kept.size() >= FIRE_LIMIT:
 		_tripped[key] = true
 		_fired.erase(key)
-		said.emit("Action %s fired %d times in %d seconds: off for this session (#action +%s to switch it on again)." % [
-			action["label"] if not str(action["label"]).is_empty() else action["pattern"], FIRE_LIMIT, int(FIRE_WINDOW_S),
-			action["label"] if not str(action["label"]).is_empty() else "LABEL"], true)
+		var verb: String = InputProfile.rule_of(action)
+		var label: String = str(action["label"])
+		said.emit("%s %s fired %d times in %d seconds: off for this session (#%s +%s to switch it on again)." % [RULE_NAMES[verb],
+			label if not label.is_empty() else str(action["pattern"]), FIRE_LIMIT, int(FIRE_WINDOW_S), verb,
+			label if not label.is_empty() else "LABEL"], true)
+		changed.emit("tripped", character)
 		return false
 	kept.append(now)
 	_fired[key] = kept

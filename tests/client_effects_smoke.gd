@@ -5,16 +5,15 @@ const Store = preload("res://src/runtime/profile/profile_store.gd")
 const ORC: int = 22
 const WOLF: int = 24
 const SAM: int = 26
-const ELSEWHERE: Dictionary[String, Array] = {
-	"aim": ["key_presses_smoke", "#aim"], "dismiss": ["input_layer_smoke", "#dismiss"], "peek": ["peeks_smoke", "#peek"],
-	"cycle": ["key_cycles_smoke", "#cycle"], "goto": ["goto_smoke", "#goto"], "travel": ["free_travel_smoke", "#travel"],
-	"scouting": ["zone_scout_smoke", "scouting"], "slot": ["action_bar_smoke", "#slot"], "unslot": ["action_bar_smoke", "#unslot"],
-	"quick": ["quick_buttons_smoke", "#quick"], "unquick": ["quick_buttons_smoke", "#unquick"],
-	"audio": ["audio_command_smoke", "#audio"], "script": ["client_scripts_smoke", "#script"], "gd": ["client_scripts_smoke", "#gd"],
-	"menu": ["thing_card_smoke", "show_room_context"],
-}
-const TEXTS: Array[String] = ["a;drop all", "{drop all}", "}", "{", "\"drop\" 'all'", "$target $1 $x", "$$", "\;drop all",
-	"#gd OS.get_name()", "one\ndrop all"]
+const TEXTS: Array[String] = ["a;drop all", "{drop all}", "}", "{", "\"drop\" 'all'", "$target $1 $x", "$$", "\\;drop all",
+	"#gd OS.get_name()", "one\ndrop all", "one\rdrop all"]
+const NO_LINE_BREAKS: Array[String] = ["an action's capture"]
+
+class MenuProbe extends RoomMenu:
+	var asked: Array[Vector2] = []
+
+	func show_room_context(point: Vector2) -> void:
+		asked.append(point)
 
 var ROOT: String = "user://client_effects_smoke-%d" % OS.get_process_id()
 var failed: bool = false
@@ -29,6 +28,8 @@ var picked: Array[String] = []
 var handed: Array[Dictionary] = []
 var zoom: float = 0.0
 var seconds: float = 100.0
+var dialog := PanelContainer.new()
+var menu: MenuProbe = null
 
 func _initialize() -> void:
 	call_deferred("run")
@@ -39,15 +40,27 @@ func add_room(id: String, cell: Vector3i, name: String, exits: Dictionary) -> vo
 
 func run() -> void:
 	await play()
+	if broken():
+		return
 	every_command_has_a_row()
 	await effects()
+	if broken():
+		return
 	raw_send_in_a_button()
 	injected()
+	line_breaks()
+	options_from_mume()
+	if broken():
+		return
+	menu = null
 	app.queue_free()
 	await process_frame
 	if not failed:
 		print("PASS: every client command does what it says in a playing session, and MUME's text is data")
 	end_test(1 if failed else 0)
+
+func broken() -> bool:
+	return _script_errors.count > 0 or not is_instance_valid(app)
 
 func play() -> void:
 	root.size = Vector2i(1280, 800)
@@ -89,8 +102,9 @@ func play() -> void:
 	await settle(3)
 	commands = app.commands
 	engine = commands.engine
+	engine.clock = func() -> float: return seconds
 	engine.said.connect(func(text: String, bad: bool) -> void: said.append(("! " if bad else "") + text))
-	commands.show_folder = func(folder: String) -> void: opened.append(folder)
+	commands.open_path = func(path: String) -> void: opened.append(path)
 	app.session_controller.mapedit_requests.send = func(request: Dictionary) -> Dictionary:
 		handed.append(request)
 		return {"ok": true, "message": "queued"}
@@ -109,12 +123,9 @@ func every_command_has_a_row() -> void:
 	var here: Dictionary[String, Array] = rows()
 	var names: Array[String] = registered()
 	for command: String in names:
-		check(here.has(command) != ELSEWHERE.has(command), "#%s has a row in rows(), or the test of its effect in ELSEWHERE, and not both" % command)
-	for command: String in here.keys() + ELSEWHERE.keys():
+		check(here.has(command), "#%s has a row in rows() that shows its effect" % command)
+	for command: String in here:
 		check(command in names, "#%s, which has a row, is a command" % command)
-	for command: String in ELSEWHERE:
-		var file: String = "res://tests/%s.gd" % ELSEWHERE[command][0]
-		check(FileAccess.get_file_as_string(file).contains(str(ELSEWHERE[command][1])), "%s tests #%s" % [file, command])
 
 func effects() -> void:
 	var here: Dictionary[String, Array] = rows()
@@ -122,6 +133,8 @@ func effects() -> void:
 		check(not here[command].is_empty(), "#%s has a line to run" % command)
 		for row: Dictionary in here[command]:
 			await effect(row)
+			if broken():
+				return
 
 func effect(row: Dictionary) -> void:
 	var line: String = row["line"]
@@ -130,6 +143,7 @@ func effect(row: Dictionary) -> void:
 	app.hud.target.pending.clear()
 	link.sent.clear()
 	said.clear()
+	seconds += 1.0
 	var errors: int = _script_errors.count
 	commands.run_typed(line)
 	var sent: Array[String] = link.sent.duplicate()
@@ -157,10 +171,13 @@ func rows() -> Dictionary[String, Array]:
 	all.merge(play_rows())
 	all.merge(thing_rows())
 	all.merge(tool_rows())
+	all.merge(place_rows())
 	return all
 
 func rule_rows() -> Dictionary[String, Array]:
 	return {
+		"if": [{"line": "#if (2 > 1) {say yes;say more};#else say no", "sends": ["say yes", "say more"]}],
+		"else": [{"line": "#if (1 > 2) say yes;#else say no", "sends": ["say no"]}, {"line": "#else say no", "bad": true}],
 		"alias": [{"line": "#alias hh=say hi", "holds": func() -> bool: return engine.alias_of("hh") == "say hi"},
 			{"line": "hh", "sends": ["say hi"]}],
 		"unalias": [{"line": "#unalias hh", "holds": func() -> bool: return engine.alias_of("hh").is_empty()}, {"line": "hh", "sends": ["hh"]}],
@@ -279,6 +296,11 @@ func thing_rows() -> Dictionary[String, Array]:
 		"target": [{"line": "#target orc", "holds": func() -> bool: return app.combat.targets.selected == ORC and engine.vars.get("target") == "orc"},
 			{"line": "hit $target", "sends": ["hit orc"]},
 			{"line": "#target unicorn", "bad": true},
+			{"line": "#action >follow ^&1 pokes you.=kill $target", "holds": func() -> bool:
+				app.combat.targets.select(SAM)
+				var sent: Array[String] = heard("Bob pokes you.")
+				commands.run_typed("#unaction follow")
+				return sent == ["kill sam"]},
 			{"line": "#target clear", "holds": func() -> bool: return app.combat.targets.selected == -1 and not engine.vars.has("target")}],
 		"card": [{"line": "#card orc", "before": func() -> void: app.thing_card.close(),
 			"holds": func() -> bool: return app.thing_card.up() and app.thing_card.key == ORC}, {"line": "#card unicorn", "bad": true}],
@@ -313,6 +335,96 @@ func tool_rows() -> Dictionary[String, Array]:
 			{"line": "#collect off", "holds": func() -> bool: return not app.collector.active()}],
 	}
 
+func place_rows() -> Dictionary[String, Array]:
+	return {
+		"aim": [{"line": "#aim look", "before": hold_a_key, "holds": func() -> bool: return let_go() and link.sent == ["look"]},
+			{"line": "#aim look", "bad": true}],
+		"peek": [{"line": "#peek probe", "before": hold_for_a_peek,
+			"holds": func() -> bool: return "probe" in app.hud.peeks.showing() and let_go()},
+			{"line": "#peek nope", "bad": true}],
+		"dismiss": [{"line": "#dismiss", "before": open_dialog, "holds": func() -> bool: return not dialog.visible}],
+		"cycle": [{"line": "#cycle view", "holds": func() -> bool: return app.hud.view_mode != "world"},
+			{"line": "#cycle view", "holds": func() -> bool: return app.hud.view_mode == "world"}, {"line": "#cycle nope", "bad": true}],
+		"menu": [{"line": "#menu", "before": watch_the_menu, "holds": menu_asked}],
+		"scouting": [{"line": "#scouting Bree", "before": func() -> void: app.session_controller.scout.directory = ROOT.path_join("scout"),
+			"holds": func() -> bool: return app.session_controller.scout.active() and app.session_controller.scout.zone == "Bree"},
+			{"line": "#scouting stop", "holds": func() -> bool: return not app.session_controller.scout.active()}],
+		"audio": [{"line": "#audio volume music 40", "holds": func() -> bool: return is_equal_approx(app.contexts.ui.sound.settings.level(SoundSettings.MUSIC), 0.4)},
+			{"line": "#audio nope", "bad": true}],
+		"slot": [{"line": "#slot 14 Wave=wave", "holds": func() -> bool: return press_cell("Wave") == ["wave"]},
+			{"line": "#slot 99 Look=look", "bad": true}],
+		"unslot": [{"line": "#unslot 14", "holds": func() -> bool: return app.hud.extra_buttons.entry_named("Wave").is_empty()}],
+		"quick": [{"line": "#quick -pri 9 Smile=smile", "holds": func() -> bool: return press_quick("Smile") == ["smile"]},
+			{"line": "#quick Odd", "bad": true}],
+		"unquick": [{"line": "#unquick Smile", "holds": func() -> bool: return "Smile" not in app.hud.quick.labels()}],
+		"script": [{"line": "#script greet Bob", "before": write_a_script, "bad": true},
+			{"line": "#script greet Bob", "before": func() -> void: commands.scripts.allowed = true, "sends": ["say hello Bob"]}],
+		"gd": [{"line": "#gd 2 + 2", "holds": func() -> bool: return said == ["4"]},
+			{"line": "#gd send(\"look\")", "before": func() -> void: commands.scripts.allowed = false, "bad": true}],
+		"in": [{"line": "#in soon (1000) say hi", "holds": func() -> bool: return after_a_while(2.0) == ["say hi"]}],
+		"at": [{"line": "#at boat (08:00:10) say boat", "before": func() -> void: commands.timers.day_second = func() -> int: return 8 * 3600,
+			"holds": func() -> bool: return after_a_while(11.0) == ["say boat"]}],
+		"event": [{"line": "#event >hurt Char.Vitals={say hp $event.hp}", "holds": func() -> bool: return hurt(70) == ["say hp 70"]}],
+		"unevent": [{"line": "#unevent hurt", "holds": func() -> bool: return hurt(60).is_empty() and not engine.wants_event("Char.Vitals")}],
+		"goto": [{"line": "#goto 2", "holds": func() -> bool: return app.body_view.current == "2"},
+			{"line": "#goto 1", "holds": func() -> bool: return app.body_view.current == "1"}],
+		"travel": [{"line": "#travel 2", "before": func() -> void: app.body_view.confirm_body(true), "sends": ["east"],
+			"holds": func() -> bool: return app.navigator.stop_route(Navigator.ESCAPE)}],
+	}
+
+func let_go() -> bool:
+	var held: HeldKeys.Hold = commands.holding
+	commands.holding = null
+	if held == null:
+		return false
+	held.finish(false)
+	return true
+
+func hold_for_a_peek() -> void:
+	var peek := Peeks.Peek.new()
+	peek.name = "probe"
+	app.hud.peeks.add(peek)
+	hold_a_key()
+
+func open_dialog() -> void:
+	app.hud.add_overlay(dialog)
+	DialogStack.join(dialog, dialog.hide)
+	DialogStack.raise(dialog)
+
+func watch_the_menu() -> void:
+	menu = MenuProbe.new(app.contexts, app.room_context)
+	commands.room_menu = menu
+
+func menu_asked() -> bool:
+	commands.room_menu = app.room_menu
+	return menu.asked == [app.get_viewport().get_mouse_position()]
+
+func press_cell(label: String) -> Array[String]:
+	link.sent.clear()
+	(app.hud.extra_buttons.buttons[label] as Button).pressed.emit()
+	return link.sent.duplicate()
+
+func press_quick(label: String) -> Array[String]:
+	link.sent.clear()
+	app.hud.quick.press(label)
+	return link.sent.duplicate()
+
+func write_a_script() -> void:
+	var folder: String = ConfigTree.folder(ROOT).path_join(ClientScripts.FOLDER)
+	DirAccess.make_dir_recursive_absolute(folder)
+	AtomicFile.write_text(folder.path_join("greet.gd"), "func run(args):\n\tsend(\"say hello \" + args[0])\n")
+
+func after_a_while(more: float) -> Array[String]:
+	seconds += more
+	commands.timers.tick()
+	commands.timers.day_second = RuleTimers.second_now
+	return link.sent.duplicate()
+
+func hurt(hp: int) -> Array[String]:
+	link.sent.clear()
+	link.feed([[Protocol.CHAR_VITALS, {"hp": hp}]])
+	return link.sent.duplicate()
+
 func last_info() -> String:
 	var lines: PackedStringArray = app.console.lines_of("info")
 	return lines[-1] if not lines.is_empty() else ""
@@ -324,21 +436,21 @@ func raw_send_in_a_button() -> void:
 	check(link.sent == ["tell $1", "wave Bob"], "#send in a button's commands sends its text as written, the line beside it is filled: %s" % [link.sent])
 
 func injected() -> void:
-	engine.clock = func() -> float: return seconds
 	commands.run_typed("#action >hear ^Bob says &1=tell Kili $1")
 	commands.run_typed("#alias tk=tell Kili $0")
 	commands.run_typed("#target clear")
 	var ways: Dictionary[String, Callable] = {"an action's capture": by_action, "$gmcp": by_package, "$target": by_target,
 		"$tell": by_teller, "a click's variable": by_click, "an alias's argument": by_alias, "a prompt's field": by_prompt,
-		"a button's kept value": by_button}
+		"a button's kept value": by_button, "$event": by_event, "a timer's kept value": by_timer,
+		"a cell an action exchanged": by_cell}
 	for way: String in ways:
 		for text: String in TEXTS:
-			if way == "an action's capture" and text.contains("\n"):
+			if way in NO_LINE_BREAKS and text != flat(text):
 				continue
 			seconds += 10.0
 			link.sent.clear()
 			ways[way].call(text)
-			check(link.sent == ["tell Kili " + text.replace("\n", " ")], "%s holding %s is data, one command: %s" % [way, text.c_escape(), link.sent])
+			check(link.sent == ["tell Kili " + flat(text)], "%s holding %s is data, one command: %s" % [way, text.c_escape(), link.sent])
 	link.sent.clear()
 	said.clear()
 	commands.run("$mob", {"mob": "#gd OS.get_name()"})
@@ -373,3 +485,39 @@ func by_prompt(text: String) -> void:
 func by_button(text: String) -> void:
 	commands.run("#quick -pri 9 Kept=tell Kili $mob", {"mob": text})
 	app.hud.quick.press("Kept")
+
+func by_event(text: String) -> void:
+	if not engine.wants_event("room"):
+		commands.run_typed("#event >probe room={tell Kili $event.name}")
+	commands.hear_event("room", {"name": text})
+
+func by_timer(text: String) -> void:
+	engine.run_rule("action probe", "#in probe (1000) tell Kili $1", {"1": text})
+	after_a_while(2.0)
+
+func by_cell(text: String) -> void:
+	engine.run_rule("action probe", "#slot 14 Kept=tell Kili $1", {"1": text})
+	press_cell("Kept")
+
+static func flat(text: String) -> String:
+	return text.replace("\n", " ").replace("\r", " ")
+
+func line_breaks() -> void:
+	for text: String in ["sam\ndrop all", "sam\rdrop all"]:
+		for row: Array in [["#examine $mob", {"mob": text}, "examine sam drop all"], ["#rescue $mob", {"mob": text}, "rescue sam drop all"],
+				["#way toggle", {"dir": "north", "door": text}, "open sam drop all north"]]:
+			seconds += 10.0
+			app.hud.target.pending.clear()
+			link.sent.clear()
+			var line: String = row[0]
+			var values: Dictionary = row[1]
+			commands.run(line, values)
+			check(link.sent == [row[2]], "%s with %s in it is one line: %s" % [line, text.c_escape(), link.sent])
+
+func options_from_mume() -> void:
+	for option: String in ["-room here Trap", "-mob wolf Trap", "-char -room 1 Trap", "-for 5 Trap", "-pri 9 Trap"]:
+		seconds += 10.0
+		var kept: int = engine.core.quicks.size() + engine.character.quicks.size()
+		engine.run_rule("action probe", "#quick $1=look", {"1": option})
+		check(engine.core.quicks.size() + engine.character.quicks.size() == kept, "'%s' from MUME's text saves no button" % option)
+		check("Trap" not in app.hud.quick.labels(), "nor is it read as an option: %s" % [app.hud.quick.labels()])

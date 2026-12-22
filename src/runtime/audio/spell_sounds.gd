@@ -33,11 +33,7 @@ func bind(player: FxPlayer) -> void:
 	if player != null and player != fx:
 		fx = player
 		fx.sounded.connect(on_sounded)
-	var ids: Array[String] = []
-	for event: String in sounds.heard:
-		if EVENTS.any(func(root: String) -> bool: return event.begins_with(root)) and not ids.has(sounds.heard[event]):
-			ids.append(sounds.heard[event])
-	shots.warm(ids)
+	shots.warm(sounds.reactions.sounds_under(EVENTS))
 
 static func word(text: String) -> String:
 	return text.strip_edges().to_lower().replace(" ", "_").replace("-", "_")
@@ -66,7 +62,7 @@ static func sized(shot: ShotVoices.Shot, level: int) -> void:
 
 func spell_id(facts: Dictionary) -> String:
 	var named: String = NAMED + SoundCatalogue.PART + word(TypedRead.text(facts, "spell"))
-	return sounds.heard[named] if sounds.heard.has(named) else sounds.heard_on(group_event(facts))
+	return sounds.heard_on(named if sounds.reactions.names(named) else group_event(facts))
 
 func shot_of(id: String, personal: bool, place: SoundPlace.Place) -> ShotVoices.Shot:
 	if id.is_empty():

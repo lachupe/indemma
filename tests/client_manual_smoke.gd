@@ -5,6 +5,8 @@ const KNOWN_TAGS: PackedStringArray = ["client", "typed", "sent", "script", "tex
 
 var sent: Array[String] = []
 var bad: Array[String] = []
+var now: float = 0.0
+var timers: RuleTimers
 
 func _initialize() -> void:
 	call_deferred("run")
@@ -15,6 +17,12 @@ func engine() -> CommandEngine:
 	made.said.connect(func(text: String, is_bad: bool) -> void:
 		if is_bad:
 			bad.append(text))
+	made.clock = func() -> float: return now
+	timers = RuleTimers.new()
+	timers.engine = made
+	timers.said.connect(made.said.emit)
+	made.handlers["in"] = timers.run_in
+	made.handlers["at"] = timers.run_at
 	return made
 
 func client_examples(fences: Array[Dictionary]) -> int:
@@ -41,6 +49,9 @@ func typed_examples(fences: Array[Dictionary]) -> int:
 		var made: CommandEngine = engine()
 		for statement: Dictionary in InputProfile.statements(str(fences[at]["body"])):
 			made.run_typed(str(statement["line"]))
+		now += 10.0
+		timers.tick()
+		timers.free()
 		check(bad.is_empty(), "MANUAL.md:%d runs with no error notice: %s" % [fences[at]["line"], bad])
 		if at + 1 < fences.size() and fences[at + 1]["tag"] == "sent":
 			var wanted: PackedStringArray = str(fences[at + 1]["body"]).strip_edges().split("\n")
