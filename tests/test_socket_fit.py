@@ -12,6 +12,7 @@
 import os
 import sys
 import unittest
+from typing import ClassVar
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
@@ -55,7 +56,7 @@ def lay(rooms, s, rivers=()):
 
 class Settlement(unittest.TestCase):
     """MAPEDIT.1477: a town drawn small stands inside its hedge, so its row's own parts belong to a gate; its hedge's line is the one the ring is laid on."""
-    RECORDS = {"gate": {"width": 4.0, "depth": 2.0}}
+    RECORDS: ClassVar[dict] = {"gate": {"width": 4.0, "depth": 2.0}}
 
     def row(self, *at, **more):
         row = dict({"id": "gem.t", "centre": [0.0, 0.0], "turn": 0.0, "scale": 1.0, "size": [15.0, 15.0], "half": [8.0, 8.0],

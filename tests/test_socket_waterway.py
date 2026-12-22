@@ -6,7 +6,7 @@ import numpy as np
 
 from bake.inputs import hand_layers, waterway_spec
 from bake.planes import planes_faces
-from bake.sockets import bed_outline, curtain_walls, gem_layout, socket_bed, socket_fit, waterway
+from bake.sockets import bed_outline, socket_bed, socket_fit, waterway
 
 BOX = dict(west=0, east=5, north=0, south=-5)
 WIN = (0, 48, 0, 48)

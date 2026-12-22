@@ -180,7 +180,7 @@ def town_of(state, facts: dict, frame: str, own: set) -> Town:
     plans = json.loads(CROWNS.read_text(encoding="utf-8"))["crowns"].values()
     single = {plan["rooms"][0] for plan in plans if len(plan["rooms"]) == 1}
     cells, taken = {}, {}
-    for room, row in facts.items():
+    for room in facts:
         if ml.frame_of(layout, room) != frame or ml.storey_of(layout, room) != 0:
             continue
         cell = ml.cell_of(layout, room)

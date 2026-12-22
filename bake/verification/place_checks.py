@@ -13,8 +13,8 @@ import os
 import numpy as np
 
 from bake.inputs.curtain_spec import WALL_KITS
-from bake.shared.grid import CELL_UNITS, FINE
 from bake.layout_py import map_layout
+from bake.shared.grid import CELL_UNITS, FINE
 from bake.sockets import curtain_walls, waterway
 from bake.ways import room_clear, way_records
 
@@ -116,7 +116,7 @@ def ring_faults(row, spec, records):
         lies = side in ("north", "south")
         band = (lo, hi, near, far) if lies else (near, far, lo, hi)
         bands.append((min(band[0], band[0] - thick), band[1] + thick, band[2], band[3]) if lies else (band[0], band[1], band[2] - thick, band[3] + thick))
-        def corner(end):
+        def corner(end, near=near, far=far, lies=lies):
             cell = (end, end, near, far) if lies else (near, far, end, end)
             return (cell[0] - thick, cell[1] + thick, cell[2], cell[3]) if lies else (cell[0], cell[1], cell[2] - thick, cell[3] + thick)
         met = [s for s in walls + closing if _overlap(s, band) > 0.0]

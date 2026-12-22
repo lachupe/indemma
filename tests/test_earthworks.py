@@ -7,6 +7,7 @@ import os
 import sys
 import tempfile
 import unittest
+from typing import ClassVar
 from unittest import mock
 
 import numpy as np
@@ -15,7 +16,9 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from bake.edges import edge_pieces  # noqa: E402
 from bake.inputs import earthworks_spec, hand_layers  # noqa: E402
-from bake.side_pieces import frame_earthworks as fe, frame_land as fl, side_frames, side_water  # noqa: E402
+from bake.side_pieces import frame_earthworks as fe  # noqa: E402
+from bake.side_pieces import frame_land as fl
+from bake.side_pieces import side_frames, side_water
 from bake.sockets import socket_bed  # noqa: E402
 
 DEPTH = 3.0
@@ -94,7 +97,7 @@ class Dug(unittest.TestCase):
         self.assertTrue((land.dug[land.water != 0] == 0.0).all())
 
     def test_a_road_out_crosses_it_on_whole_ground(self):
-        rows, stated = town(), works()
+        rows = town()
         ways = [("a", "west")]
         self.assertGreater(cut_at(fl.make(rows, works=works(((-1, -2), (-1, 2)), ())), -1, 0), DEPTH / 2.0)
         road = works(((-1, -2), (-1, 2)), ())
@@ -238,7 +241,7 @@ class Made(unittest.TestCase):
         facts = {r: {"x": 0, "y": 0, "z": 0, "terrain": "FIELD", "region": "r", "name": "A Street", "text": ""} for r in town()}
         run = side_pieces.run
         for stated in ({}, {"space:t": works()}):
-            with mock.patch.object(side_pieces, "run", side_effect=lambda world, *a, **k: told.setdefault(bool(stated), world["diked"]) and None or run(world, *a, **k)):
+            with mock.patch.object(side_pieces, "run", side_effect=lambda world, *a, stated=stated, **k: (told.setdefault(bool(stated), world["diked"]) and None) or run(world, *a, **k)):
                 side_frames.lay_frames(side_frames.pw.make_world(facts), dict(table, frames={"space:t": table["frames"]["space:t"]}),
                                        lands=fl.make_all(table, works=stated))
         self.assertEqual(told, {False: False, True: True})
@@ -277,14 +280,13 @@ class Stated(unittest.TestCase):
 
     def test_a_bridge_off_the_map_is_refused(self):
         folder = self.layout({"space:t": {"earthworks": works(spans=("mume:1",))}})
-        with mock.patch.object(earthworks_spec.mapxml, "rooms_of", return_value=[]):
-            with self.assertRaisesRegex(ValueError, "mume:1"):
-                earthworks_spec.on_map("", folder)
+        with mock.patch.object(earthworks_spec.mapxml, "rooms_of", return_value=[]), self.assertRaisesRegex(ValueError, "mume:1"):
+            earthworks_spec.on_map("", folder)
 
 
 class Outside(unittest.TestCase):
     """The town's picture from outside has its dike on the sides the town's own dike closes."""
-    ID_OF = {"mume:1": "1", "mume:2": "2"}
+    ID_OF: ClassVar[dict] = {"mume:1": "1", "mume:2": "2"}
 
     def resolve(self, **more):
         gem = dict({"id": "gem.t", "socket": "land", "gem": "instance_front", "model": "composed:t", "space": "space:t", "rooms": {"mume:1": "away", "mume:2": "away"},

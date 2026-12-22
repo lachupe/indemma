@@ -10,11 +10,13 @@ import sys
 
 sys.path[:0] = [os.path.dirname(os.path.dirname(os.path.abspath(__file__))), os.path.dirname(os.path.abspath(__file__))]
 
+import house_census  # noqa: E402
+
 from bake.inputs import hand_layers  # noqa: E402
 from bake.layout_py.map_buildings import RUIN_NAMES  # noqa: E402
-from bake.shared import game_file, paths as store_paths  # noqa: E402
+from bake.shared import game_file  # noqa: E402
+from bake.shared import paths as store_paths
 from bake.tools import place_walls_census as walls  # noqa: E402
-import house_census  # noqa: E402
 
 ROOT = store_paths.ROOT
 
@@ -134,7 +136,7 @@ def roofs(world):
         people = roof["culture_around"]
         frame = world.frame_of.get(key, "")
         for drawer, rooms in split(world, members, roof, people, kit, planned):
-            sites = {cell for room, cell in zip(cluster["rooms"], cluster["cells"]) if room in rooms}
+            sites = {cell for room, cell in zip(cluster["rooms"], cluster["cells"], strict=False) if room in rooms}
             found.append(row(drawer, rooms[0], rooms, world, people, frame, len(sites), stay_reason(world, "", rooms, people) if drawer == "roof_stays" else ""))
     return found
 

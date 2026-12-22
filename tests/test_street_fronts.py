@@ -36,7 +36,7 @@ class Fronts(unittest.TestCase):
         self.assertIn(("side", "2", "north"), held.faults({("2", "west"): 2}))
 
     def test_sides_are_opposed(self):
-        self.assertEqual([sum(step) for step in zip(*OFFSETS.values())], [0, 0])
+        self.assertEqual([sum(step) for step in zip(*OFFSETS.values(), strict=False)], [0, 0])
 
 
 if __name__ == "__main__":

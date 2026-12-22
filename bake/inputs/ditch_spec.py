@@ -15,7 +15,7 @@ def ditch_fault(ditch):
     "depth": units over 0, optional "gaps": [[side, from, to]] where the land is left whole: a road crossing the dike, from and to units along
     that side, east for a north or south side, north for an east or west one}. The same rule as GemSchema.ditch_fault()."""
     sides = ditch_sides(ditch) if isinstance(ditch, dict) else []
-    if not isinstance(ditch, dict) or "side" in ditch and not sides or any(side not in BEARING for side in sides):
+    if not isinstance(ditch, dict) or ("side" in ditch and not sides) or any(side not in BEARING for side in sides):
         return "ditch is not {side, width, depth}"
     for key in ("width", "depth"):
         v = ditch.get(key)

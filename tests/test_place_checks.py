@@ -6,6 +6,7 @@ that holds its rule and names the fault once the rule is broken.
 import os
 import sys
 import unittest
+from typing import ClassVar
 from unittest import mock
 
 import numpy as np
@@ -119,7 +120,7 @@ class SlabOverTheRiver(unittest.TestCase):
 
 @mock.patch.object(pc, "WALL_KITS", KITS)
 @mock.patch.object(curtain_walls, "WALL_KITS", KITS)
-@mock.patch.object(curtain_walls, "fault", lambda spec: "")
+@mock.patch.object(curtain_walls, "fault", new=mock.Mock(return_value=""))
 class Ring(unittest.TestCase):
     def test_a_ring_as_the_walls_are_laid_holds(self):
         self.assertEqual(pc.ring_faults(walled(), SPEC, RECORDS), [])
@@ -166,12 +167,12 @@ class Slope(unittest.TestCase):
 
 class StandingHouse(unittest.TestCase):
     FILE = "res://src/runtime/houses/hut.tscn"
-    TABLE = {FILE: {"size": [8.0, 6.0, 10.0], "faces": {"front": {"leaves": ["leaf"], "opening": {"width": 1.4, "height": 2.6, "depth": 0.1, "shape": "square"}}}}}
+    TABLE: ClassVar[dict] = {FILE: {"size": [8.0, 6.0, 10.0], "faces": {"front": {"leaves": ["leaf"], "opening": {"width": 1.4, "height": 2.6, "depth": 0.1, "shape": "square"}}}}}
 
     def faults(self, part=(10.0, 8.0), pads=(), opening=(1.4, 2.6), down=(-4.0, 6.5), rows=()):
         cut = {"width": opening[0], "height": opening[1]}
         ways = {"8:east|9:west": {"faces": {"a": {"model": {"file": self.FILE, "face": "front"}, "window": cut}, "b": None}, "opening": cut, "leaf": {"opening": cut}}}
-        with mock.patch.object(model_doors, "table", lambda: self.TABLE):
+        with mock.patch.object(model_doors, "table", return_value=self.TABLE):
             return pc.standing_house_faults({"9": self.FILE}, {"9": {"part": list(part), "middle": [2.0, 2.0]}}, pads, ways,
                                             {"9": {"down": {"way": "trapdoor", "at": list(down), "size": [2.0, 2.0], "facing": 0.0}}}, rows)
 

@@ -21,7 +21,7 @@ def fault(row):
     if not isinstance(openings, list) or len(openings) < 2 or not all(isinstance(o, dict) for o in openings):
         return "waterway needs two openings"
     at = [o.get("vertex") for o in openings]
-    if any(type(i) is not int for i in at) or at != sorted(set(at)) or not 0 < at[0] or at[-1] >= len(path) - 1:
+    if any(type(i) is not int for i in at) or at != sorted(set(at)) or at[0] <= 0 or at[-1] >= len(path) - 1:
         return "invalid waterway opening positions"
     for o in openings:
         if o.get("side") not in SIDES or not number(o.get("crown")) or o["crown"] <= 0:

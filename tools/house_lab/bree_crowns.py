@@ -363,7 +363,7 @@ def _centre_of(anchor_xz: tuple[float, float], offset: tuple[int, int]) -> tuple
 def with_ways(fixture: plan.Fixture, anchor_xz: tuple[float, float], offsets: list, members: list[str], ways: dict) -> plan.Fixture:
     kept = [o for o in fixture.openings if o.kind != "door"]
     ground = [room for room in fixture.rooms if room.storey == 0]
-    for rid, offset in zip(members, offsets):
+    for rid, offset in zip(members, offsets, strict=False):
         x, z = _centre_of(anchor_xz, offset)
         host = next(room for room in ground if room.x0 < x < room.x1 and room.z0 < z < room.z1)
         for side, window in ways.get(rid, {}).items():
@@ -393,7 +393,7 @@ def ground_frames(doc: dict, anchor_xz: tuple[float, float], offsets: list, memb
         return out
     runs = [r for r in doc["runs"] if r["kind"] == "exterior" and r["storey"] == 0]
     centres = [_centre_of(anchor_xz, offset) for offset in offsets]
-    for rid, offset in zip(members, offsets):
+    for rid, offset in zip(members, offsets, strict=False):
         x, z = _centre_of(anchor_xz, offset)
         for run in runs:
             yaw = math.radians(run["local"]["yaw"])
@@ -417,7 +417,7 @@ def ground_frames(doc: dict, anchor_xz: tuple[float, float], offsets: list, memb
                 if not (corner or key.startswith(run["key"] + "/")) or min(beside, key=lambda at: (abs(t - at), at)) != along:
                     continue
                 opening = p["part"] in OPENINGS and (p["shape"] == "anchor" or tail in GROUND_BAY or tail.startswith("mullion"))
-                if opening or p["material"] == "timber" and p["part"] in GROUND_FRAME:
+                if opening or (p["material"] == "timber" and p["part"] in GROUND_FRAME):
                     keys.append(key)
             out.setdefault(rid, {})[side] = {"way": [*window["at"], window["width"], window["height"]] if window else [], "out": round(out_by, 4), "rows": keys}
     return out
@@ -437,11 +437,11 @@ def inn_sign(crown: dict, room: str, side: str, picture: str) -> dict:
     x, z = crown["offsets"][crown["rooms"].index(room)]
     aside = door["size"][0] / 2 + SIGN_BESIDE
     middle = (P.CELL * x, -P.CELL * z)
-    reach = sum((o - m) * a for o, m, a in zip((door["origin"][0], door["origin"][2]), middle, along)) + aside + SIGN_REACH
+    reach = sum((o - m) * a for o, m, a in zip((door["origin"][0], door["origin"][2]), middle, along, strict=False)) + aside + SIGN_REACH
     if reach > P.CELL / 2:
         raise ValueError(f"{room}: no wall beside the door for a sign")
     face = P.CELL / 2 + frame["out"]
-    at = [m + a * (face) + s * (reach - SIGN_REACH) for m, a, s in zip(middle, away, along)]
+    at = [m + a * (face) + s * (reach - SIGN_REACH) for m, a, s in zip(middle, away, along, strict=False)]
     return {"key": f"sign/{side}", "part": "inn_sign", "shape": "anchor", "role": "detail", "layer": "wall",
             "origin": [round(at[0], 4), SIGN_HIGH, round(at[1], 4)], "size": [0.0, 0.0, 0.0], "yaw": door["yaw"], "pitch": 0.0, "material": picture}
 

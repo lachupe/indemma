@@ -14,7 +14,7 @@ def box_of(p: dict) -> tuple[list[float], list[float]]:
     wide, high, deep = p["size"]
     turned = round(p["yaw"]) % 180 == 90
     half = [(deep if turned else wide) / 2, high / 2, (wide if turned else deep) / 2]
-    return [o - h for o, h in zip(p["origin"], half)], [o + h for o, h in zip(p["origin"], half)]
+    return [o - h for o, h in zip(p["origin"], half, strict=False)], [o + h for o, h in zip(p["origin"], half, strict=False)]
 
 
 class CityCrownsTest(unittest.TestCase):

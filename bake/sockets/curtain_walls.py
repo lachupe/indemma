@@ -71,7 +71,7 @@ def parts(row, gem, records):
         return []
     hx, hy = float(gem["size"][0]) / 2.0, float(gem["size"][1]) / 2.0
     k = float(spec.get("height", wall["height"])) / float(wall["height"])
-    length, thick = float(wall["width"]) * k, float(wall.get("depth", 1.0)) * k
+    _length, thick = float(wall["width"]) * k, float(wall.get("depth", 1.0)) * k
     out = []
     # the towers, and how far each side's run keeps off its corners
     keep = {(side, end): 0.0 for side in SIDES for end in (-1, 1)}
@@ -247,7 +247,7 @@ def ring_parts(row, spec, records):
     out = []
 
     def cut_by(box, lap=0.0):
-        for i, (side, line, lo, hi, _a, _b) in enumerate(edges):
+        for i, (side, line, _lo, _hi, _a, _b) in enumerate(edges):
             axis = 0 if side in ("north", "south") else 1
             sign = 1 if side in ("north", "east") else -1
             band = sorted((sign * line, sign * (line - thick)))
