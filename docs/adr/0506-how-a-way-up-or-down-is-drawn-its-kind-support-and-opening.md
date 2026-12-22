@@ -39,6 +39,9 @@ Note: Accepted (merges accepted decisions; no new decision).
 - A tree deck: a ladder or rope beside it, never a slope or flight taken from the lower room's words (the user, 2026-12-04).
 - A pier or dock over water: a ladder past the end it runs out to, or the water side nearest a hand's bare point, whatever the deck's width
   and never a column through it, its foot on the water or on ground that stands higher (FIX.1200).
+- A deck less than 1.0 over its water: the way still ends on the surface, and the ladder goes on under it until it is 1.0 long or stands on
+  the bed. Onto a bank less than 1.0 under the deck there is no ladder (the adviser, 2026-12-22, from the user's "ladder would be better";
+  FIX.1426).
 
 **In caves**
 - Two cave rooms side by side on two storeys with no passage in the rock: a ladder against the lower room's wall up through its ceiling, and

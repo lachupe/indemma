@@ -31,7 +31,9 @@ Request, the user's words:
 
 Outcome:
 
-`warn_shared_cells()` skips a dry room over a water room that its own way down leads to, by the same rule as `deck_over()`.
+`warn_shared_cells()` and the editor's clash list share one narrow rule: a dry room inside a water room's rectangle, smaller than it, with a
+way down to it, is by design. (Narrowed 2026-12-22: the earlier wording, any dry room with a way down to water, also covers 129 ways of
+ledges, plateaus and cellars and would hide a real collision.)
 
 Area: layout checks. Priority: a finished edit waits for it.
 
@@ -48,6 +50,7 @@ Proven by running it: `warn_shared_cells()` in `bake/layout_py/space_nesting.py`
 ## Acceptance
 
 - Made-up case: a pier over water joined by its way down gives no warning. The same two rooms without that way still warn.
+- A dry room as large as the water room, or one reaching out of its rectangle, still warns.
 - 110713 and 110704 share the cell, and the smoke passes.
 
 ## Validation

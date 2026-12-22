@@ -14,38 +14,38 @@ deep_check: "a picture of 110713 after the bake with the pier edit"
 ---
 
 # FIX.1426 — A deck less than 1.0 over its water gets a short ladder reaching into the water, not only an arrow
+
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request, the user's words at Narrow Pier 110713 (MAPEDIT.1409, 2026-12-08):
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+> this concrete squarew block as exit down is strange here. ladder would be better
+
+The pier edit (MAPEDIT.1460, MAPEDIT.568) brings the deck down to 0.5 over its water, where the bake made no deck ladder and the way
+fell through to a default ladder standing free in the room's corner. The adviser, 2026-12-22 (second stabilization batch, FIX.1353): a
+ladder, as asked, reaching into the water, as its own ticket; the pier edit waits for it.
+
+Outcome: a deck nearer its water than a ladder is long has a ladder at least 1.0 long, its way ending on the surface and its base going
+on under it. Extends FIX.1200. Fact: `way.vertical`, `bake/ways/deck_ends.py`.
+
+### Cause
+
+Proven by running: `deck_ends.LADDER_LEAST = 1.0` refused every ladder shorter than 1.0. It was chosen in FIX.795 step 4 (003f02848e)
+for bridges over a bank: beside a bridge the search passes the high end of the bank and takes the first spot at least 1.0 lower. On the
+shipped map four bridges (11924, 220, 238, 116112) would climb up their banks without it. A pier's end over water (FIX.1200) took the
+same number, though no bank stands there to step onto.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Made-up case: a deck 0.5 over its water has a deck ladder. Its way ends on the surface and its base is 1.0 under the deck, or on the
+  bed where that is higher.
+- A deck less than 1.0 over a bank still has no ladder, and one 1.0 or more over its water keeps its record.
+- Every deck of the shipped map keeps its way (none is a low deck with a ladder). The held pier 110713 at 0.5 gets its ladder.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
-
-## Decisions and evidence
-
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+tests/test_ground_ways.py, tests/test_climb_to_bridge_no_stairs.py; 110713 on a picture after the bake with the pier edit.
+Capture rooms: 110713
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
