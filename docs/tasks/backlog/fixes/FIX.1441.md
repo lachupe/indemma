@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Big Stabilization"
 verification: {"scenario": "Both ends of one way are the same kind"}
 topic_plan: "self"
 fast_check: "tests/test_way_kinds.py, the made-up way with two door names"
 deep_check: "The list of changed pairs, pictures after the bake"
+implementers: ["509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "Big Stabilization"]
+stage: "in-progress"
+branch: "fix/1441-one-way-one-kind-1222"
+worktree: "mume3d-f1387"
+assignment: {"session": "509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "name": "Big Stabilization", "machine": "archalpha", "worktree": "mume3d-f1387", "branch": "fix/1441-one-way-one-kind-1222", "started": "2026-12-22T03:20:34Z"}
 ---
 
 # FIX.1441 — The two ends of one way up or down can be different things, because each end reads its own door name first (93650 up a trapdoor, 93651 down a hole)
