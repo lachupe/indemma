@@ -59,3 +59,7 @@ Implemented: nothing yet
 Validation: none
 Next action: a worker of the Bake session, as soon as PERF.180 stands on the branch
 Blockers / unverified: none
+
+## Note 2026-12-22
+
+Cut F (nobody parses the map only for ids and keys) left this ticket on 2026-12-22 by the Bake session's decision and rides with BAKE.156: the code records of step 5 name world_bake.py and stair_pieces.py in every height window, story pass, surface part and plane tile, so F solves the step cold (5 to 7 minutes) for about 3 s saved a step. So that acceptance line moves to BAKE.156. The fact is named side_way now, written by 6e; way_side is retired by step 7. A door changed in the map or by a hand line is BAKE.160. Branch perf/bake-103-edge-table-out-1222 @ 35c8a42a41.
