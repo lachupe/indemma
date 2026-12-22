@@ -5,12 +5,18 @@ status: "open"
 priority: "P1"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "C++ libraries review and sync"
 verification: {"scenario": "play server: spam and trade plans pass with the real client; ctest covers the list and its states"}
 worker_size: "large"
 topic_plan: "self"
 fast_check: "indemma-libs test of the command list"
 deep_check: "play server plans with the real client"
+implementers: ["650beea8-1922-568e-b4e9-39c31cd8a06e", "C++ libraries review and sync"]
+stage: "in-progress"
+branch: "feat/715-command-list-1222"
+worktree: "mume3d-libs-715"
+stage_note: "Step 2 of the concept: one list with ids and MMapper.Command.State, core half"
+assignment: {"session": "650beea8-1922-568e-b4e9-39c31cd8a06e", "name": "C++ libraries review and sync", "machine": "archalpha", "worktree": "mume3d-libs-715", "branch": "feat/715-command-list-1222", "started": "2026-12-22T02:00:17Z"}
 ---
 
 # FEAT.715 — One owner for the channel to MUME: who may send, in what order, and which reply answers which command
