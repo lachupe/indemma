@@ -129,10 +129,11 @@ func land(off: bool) -> void:
 		terrain.push()
 
 func dial(args: PackedStringArray) -> String:
-	if args.is_empty() or not args[0] in ["on", "off", "all"]:
-		return "#dial takes on, off or all"
+	if args.is_empty() or not args[0] in ["on", "off", "all", "levels-off"]:
+		return "#dial takes on, off, all or levels-off"
+	app.dial.levels_wanted = args[0] != "levels-off"
 	match args[0]:
-		"on": DistanceDial.use(app.catalogue, DistanceDial.numbers())
+		"on", "levels-off": DistanceDial.use(app.catalogue, DistanceDial.numbers())
 		"off": DistanceDial.use(app.catalogue, DistanceDial.with("on", false))
 		"all": DistanceDial.use(app.catalogue, DistanceDial.with("saving", false))
 	app.window.reload_visuals()

@@ -383,8 +383,8 @@ requested, and is named as off-screen in the report.
     the hide), so a list tells whether a cap was reached at a view.
   - `#hide pieces ACCENT,...|none`: a side's barrier pieces of those accents (rocks, lip, cairns...), `face` (every
     face_* dressing), `terrain-rock` (the rooms' own rock dressing): which draws a rock along a rim.
-  - `#dial on|off|all`: the distance dial as data/render/distance_dial.json has it, off (the pictures of before), or
-    every rank drawn (no saving); the rooms are drawn again.
+  - `#dial on|off|all|levels-off`: the distance dial as data/render/distance_dial.json has it, off (the pictures of
+    before), every rank drawn (no saving), or the dial without its lighter levels; the rooms are drawn again.
   - `#fine on|off`: Graphics > Fine ground (off as the laptop preset has it). `#water plain|low|high`: Graphics >
     Water. `#grid off|full|soft`: the room grid's mode (FEAT.385).
   - `#accent NAME`: the look every accent takes (PropLooks.ACCENT_LOOKS), to picture each.

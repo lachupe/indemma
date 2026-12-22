@@ -41,6 +41,7 @@ const SHORT: int = 32
 ## merge clears the old value. Without this bit a null field is taken out, as the readers cast it (FIX.839); taken out
 ## of an update it kept the old value (keeper_card_smoke, 2026-12-03: a keeper fought the player forever).
 const CLEARED: int = 64
+const COLOURLESS: int = 128
 const ANY: int = TEXT | SHORT | NUMBER | BOOL | OBJECT | LIST
 ## What int() and float() take without a script error (a text gives 0 where it is no number).
 const WHOLE: int = NUMBER | TEXT | SHORT | BOOL
@@ -82,7 +83,7 @@ const SHAPES: Dictionary = {
 	Protocol.CHAR_NAME: {"name": TEXT},
 	Protocol.CHAR_STATUS_VARS: OBJECT,
 	Protocol.CHAR_VITALS: OBJECT,
-	Protocol.COMM_CHANNEL_TEXT: OBJECT,
+	Protocol.COMM_CHANNEL_TEXT: {"talker": ANY | COLOURLESS, "text": ANY, "destination": ANY | COLOURLESS},
 	Protocol.EVENT_DARKNESS: OBJECT,
 	Protocol.EVENT_MOON: {"what": TEXT},
 	Protocol.EVENT_SUN: {"what": TEXT},
@@ -102,24 +103,24 @@ const SHAPES: Dictionary = {
 	Protocol.MMAPPER_ACCOUNT_REPLY: {"kind": TEXT, "text": TEXT},
 	Protocol.MMAPPER_CHAR_AFFECTS: {"affects": [LIST, {}, OBJECT, 0]},
 	Protocol.MMAPPER_CHAR_CONSIDER: {"grade": NUMBER, "target": TEXT, "text": TEXT, "verdict": TEXT},
-	Protocol.MMAPPER_CHAR_CONTAINER: {"closed": FLAG, "items": ITEMS},
-	Protocol.MMAPPER_CHAR_EQUIPMENT: {"items": ITEMS},
+	Protocol.MMAPPER_CHAR_CONTAINER: {"closed": FLAG, "complete": BOOL, "items": ITEMS},
+	Protocol.MMAPPER_CHAR_EQUIPMENT: {"complete": BOOL, "items": ITEMS},
 	Protocol.MMAPPER_CHAR_FOLLOWERS: {"followers": [LIST, {}, OBJECT, LinkLimits.PEOPLE_MOST]},
 	Protocol.MMAPPER_CHAR_ITEM: {"replies": [LIST, {}, OBJECT, 0], "items": ITEMS},
-	Protocol.MMAPPER_CHAR_INVENTORY: {"items": ITEMS, "peek": FLAG},
-	Protocol.MMAPPER_CHAR_LANGUAGES: {"languages": [LIST, {}, {"speaking": FLAG}, 0]},
+	Protocol.MMAPPER_CHAR_INVENTORY: {"complete": BOOL, "items": ITEMS, "peek": FLAG},
+	Protocol.MMAPPER_CHAR_LANGUAGES: {"complete": BOOL, "languages": [LIST, {}, {"speaking": FLAG}, 0]},
 	Protocol.MMAPPER_CHAR_LEVEL: {"level": NUMBER, "neededTp": NUMBER, "neededXp": NUMBER, "text": TEXT,
 		"tp": NUMBER, "xp": NUMBER},
 	Protocol.MMAPPER_CHAR_NEEDS: {"hungry": BOOL, "thirsty": BOOL},
 	Protocol.MMAPPER_CHAR_REFUSED: {"action": TEXT, "reason": TEXT, "text": TEXT, "target": TEXT, "dir": TEXT},
-	Protocol.MMAPPER_CHAR_SCORE: {"gold": WHOLE, "silver": WHOLE, "copper": WHOLE},
+	Protocol.MMAPPER_CHAR_SCORE: {"complete": BOOL, "gold": WHOLE, "silver": WHOLE, "copper": WHOLE},
 	Protocol.MMAPPER_CHAR_SKILLS: {"complete": FLAG, "rows": [LIST, {}, {"trained": FLAG}, 0]},
-	Protocol.MMAPPER_CHAR_STAT: {"gold": WHOLE, "silver": WHOLE, "copper": WHOLE},
+	Protocol.MMAPPER_CHAR_STAT: {"complete": BOOL, "gold": WHOLE, "silver": WHOLE, "copper": WHOLE},
 	Protocol.MMAPPER_CHAR_TROPHIES: {"complete": FLAG, "paged": FLAG, "rows": [LIST, {}, {"player": FLAG}, 0]},
 	Protocol.MMAPPER_CHAR_WIMPY: {"wimpy": NUMBER},
 	Protocol.MMAPPER_COMBAT_EVENT: {"actor": TEXT, "effect": TEXT, "kind": TEXT, "outcome": TEXT, "part": TEXT,
 		"severity": TEXT, "target": TEXT, "text": TEXT, "verb": TEXT},
-	Protocol.MMAPPER_COMM_GROUP: {"line": TEXT, "speaker": TEXT, "text": TEXT},
+	Protocol.MMAPPER_COMM_GROUP: {"line": TEXT | COLOURLESS, "speaker": TEXT | COLOURLESS, "text": TEXT | COLOURLESS},
 	Protocol.MMAPPER_GUILD_PRACTISED: {"rows": [LIST, {}, OBJECT, 0]},
 	Protocol.MMAPPER_GUILD_TEACHER: {"rows": [LIST, {}, OBJECT, 0]},
 	Protocol.MMAPPER_INPUT_REPLY: {"lines": LIST, "ids": [LIST, {}, WHOLE, 0]},
@@ -127,7 +128,7 @@ const SHAPES: Dictionary = {
 	Protocol.MMAPPER_LOG_RULES: {"user": LIST, "disabled": LIST},
 	Protocol.MMAPPER_MAP_POSITION: {"area": TEXT, "exits": OBJECT, "name": TEXT, "terrain": TEXT,
 		"serverId": NUMBER | TEXT},
-	Protocol.MMAPPER_ROOM_CONTAINER: {"closed": FLAG, "items": ITEMS},
+	Protocol.MMAPPER_ROOM_CONTAINER: {"closed": FLAG, "complete": BOOL, "items": ITEMS},
 	Protocol.MMAPPER_ROOM_CONTENTS: {"entered": BOOL, "objects": [LIST, {}, ROOM_OBJECT, 0], "seen": BOOL,
 		"serverId": NUMBER | TEXT},
 	Protocol.MMAPPER_ROOM_DOOR: {"doors": [LIST, {}, OBJECT, 0]},
@@ -138,7 +139,7 @@ const SHAPES: Dictionary = {
 		"lines": LIST, "raw": LIST, "reasons": LIST, "room": NUMBER | TEXT, "text": TEXT, "uncertain": BOOL},
 	Protocol.MMAPPER_ROOM_SOCIAL: {"actor": TEXT, "form": TEXT, "social": TEXT, "target": TEXT, "text": TEXT},
 	Protocol.MMAPPER_SESSION_ERROR: {"code": TEXT, "message": TEXT},
-	Protocol.MMAPPER_SESSION_STATE: {"echo": BOOL, "game": TEXT, "hidden": NUMBER, "itemCommands": NUMBER,
+	Protocol.MMAPPER_SESSION_STATE: {"commandState": NUMBER, "echo": BOOL, "game": TEXT, "hidden": NUMBER, "itemCommands": NUMBER,
 		"log": NUMBER, "packages": LIST, "quiet": NUMBER, "role": TEXT, "trade": NUMBER, "upstream": TEXT, "viewer": TEXT},
 	Protocol.MMAPPER_SHOP_LIST: {"complete": FLAG, "paged": FLAG, "rows": [LIST, {}, {"price_exact": FLAG}, 0]},
 	Protocol.MMAPPER_TERMINAL_OUTPUT: {"text": TEXT, "source": TEXT, "goAhead": BOOL, "format": TEXT,
@@ -296,7 +297,6 @@ static func shape_problem(package: String, value: Variant) -> String:
 		return ""
 	return problem(SHAPES[package], value, "the body")
 
-## "" where `value` has the shape `shape` (the forms of SHAPES), else what is wrong with it; `at` names it.
 static func problem(shape: Variant, value: Variant, at: String) -> String:
 	var types: int = OBJECT
 	var fields: Dictionary = {}
@@ -327,6 +327,8 @@ static func problem(shape: Variant, value: Variant, at: String) -> String:
 			var wrong: String = problem(fields[field], found, "%s.%s" % [at, field])
 			if not wrong.is_empty():
 				return wrong
+			if found is String and fields[field] is int and (int(fields[field]) & COLOURLESS) != 0:
+				(value as Dictionary)[field] = AnsiText.plain(str(found))
 		for field: Variant in nulls:
 			(value as Dictionary).erase(field)
 	elif value is Array:
