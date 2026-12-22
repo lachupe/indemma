@@ -367,7 +367,7 @@ static func filling(row_in: Dictionary, f: String, open: bool, found: bool) -> S
 
 static func covered(row_in: Dictionary, f: String) -> bool:
 	var face_row: Dictionary = (row_in.get("faces", {}) as Dictionary).get(f, {})
-	return bool(face_row.get("secret", false)) and face_row.get("cover") is Dictionary
+	return DiscoveryPolicy.face_conceals(face_row) and face_row.get("cover") is Dictionary
 
 static func hangs_leaf(row_in: Dictionary, f: String) -> bool:
 	var leaf: Dictionary = row_in.get("leaf", {}) if row_in.get("leaf") is Dictionary else {}

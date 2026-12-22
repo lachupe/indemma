@@ -143,7 +143,8 @@ func run() -> void:
 	check(plain.any(func(piece: Array) -> bool: return piece[0] == "GroundFrame"), "a side without a way has the house's own frame")
 	check_eq(pavement(bare_town).size(), 1, "and a pavement in one run")
 	var hidden: Dictionary[String, Array] = {"from both sides": ["covered", "covered"], "from the street": ["", "covered"],
-		"from inside": ["covered", ""], "named openly": ["open", "open"]}
+		"from inside": ["covered", ""], "named openly": ["open", "open"],
+		"from both sides, named inside": ["open", "covered"], "from both sides, named in the street": ["covered", "open"]}
 	for kind: String in hidden:
 		var map := town(way_row(str(hidden[kind][0]), str(hidden[kind][1])))
 		var policy := DiscoveryPolicy.of(map)
@@ -155,7 +156,7 @@ func run() -> void:
 		policy.configure(map, {}, true)
 		looks(map, secret, plain, cut, "hidden %s, not found" % kind)
 		policy.visit("lane")
-		looks(map, secret and kind != "from inside", plain, cut, "hidden %s, the street visited" % kind)
+		looks(map, secret and not kind in ["from inside", "from both sides, named in the street"], plain, cut, "hidden %s, the street visited" % kind)
 		policy.visit("home")
 		looks(map, kind == "from both sides", plain, cut, "hidden %s, the house visited" % kind)
 		policy.learn("home", "north")

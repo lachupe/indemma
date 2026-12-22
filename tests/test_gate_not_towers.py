@@ -133,9 +133,9 @@ class GateNotTowers(unittest.TestCase):
         from bake.side_pieces import side_portals as sp
         looks = {"1:east": {"secret": True, "leaf": "kit", "flags": ["HIDDEN"], "cover": "rocks"}, "2:west": {"secret": True, "leaf": "slab", "flags": ["HIDDEN"], "cover": "rocks"}}
 
-        def laid(a, b, hidden_b=True):
-            return sp.shared({"key": "1:east|2:west", "a": "1", "b": "2", "dir_a": "east", "dir_b": "west", "door": dict(looks["1:east"]), "way_kind": "hidden",
-                              "discovery": {"secret": True, "secret_a": True, "secret_b": hidden_b, "covered_a": a, "covered_b": b}}, looks)
+        def laid(a, b, hidden_b=True, held=looks):
+            return sp.shared({"key": "1:east|2:west", "a": "1", "b": "2", "dir_a": "east", "dir_b": "west", "door": dict(looks["1:east"], described=not a), "way_kind": "hidden",
+                              "discovery": {"secret": True, "secret_a": True, "secret_b": hidden_b, "covered_a": a, "covered_b": b}}, held)
         self.assertFalse(laid(True, True)["door"].get("described"))
         self.assertTrue(laid(False, False)["door"]["described"])
         for covered, leaf in (((True, False), "slab"), ((False, True), "kit")):
@@ -144,6 +144,8 @@ class GateNotTowers(unittest.TestCase):
             self.assertEqual([half["secret_faces"][face]["cover"] for face in ("1:east", "2:west")], ["rocks" if c else "" for c in covered])
             self.assertTrue(all(face["secret"] for face in half["secret_faces"].values()))
         self.assertEqual(laid(False, False, hidden_b=False)["secret_faces"]["1:east"]["cover"], "")
+        lone = laid(False, True, held={"2:west": looks["2:west"]})
+        self.assertEqual(("secret_faces" in lone, lone["door"]["described"]), (False, False), "the face that shows the door holds none: a secret of both faces")
 
 if __name__ == "__main__":
     unittest.main()

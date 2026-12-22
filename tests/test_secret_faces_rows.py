@@ -45,6 +45,8 @@ class Rule(unittest.TestCase):
             made = edge("1", "2", True, True)
             made["discovery"].update(covered_a=covered[0], covered_b=covered[1])
             self.assertEqual(world_rules.secret_face_faults([made], {"entrances": {}}), faults, covered)
+            for face, shows in (("1:east", not covered[0]), ("2:west", not covered[1])):
+                self.assertEqual(world_rules.secret_face_faults([made], {"entrances": {}}, doors={face: {"leaf": "kit"}}), faults if shows else [], (covered, face))
 
     def test_the_rows_of_the_file(self):
         header = {"edges": ["a", "b", "c"], "land": ["d"], "held": {"e": 1}}

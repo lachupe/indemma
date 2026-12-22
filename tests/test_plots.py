@@ -456,6 +456,14 @@ class Table(unittest.TestCase):
                 self.assertEqual(list(self.design([house("1")], [one])["1"].cells[(0, 0)]), doorways, (hides, covered))
                 self.assertEqual(list(bree_crowns.ways_in({one["key"]: {**one, "drawer": "way_object"}}, ["1"]).get("1", {})), doorways, (hides, covered))
 
+    def test_a_door_hidden_from_both_and_named_by_one_room_alone_is_a_hidden_way_of_the_house(self):
+        for hides in ("a", "b"):
+            one = way("1", "south", "3", secret=True, covered=False)
+            one["faces"][hides]["covered"] = True
+            made = self.design([house("1")], [one])["1"]
+            self.assertEqual((made.cells, list(made.hidden[(0, 0)]), bool(made.painted)), ({(0, 0): {}}, ["south"], True), hides)
+            self.assertEqual(bree_crowns.ways_in({one["key"]: {**one, "drawer": "way_object"}}, ["1"]).get("1", {}), {}, hides)
+
     def test_a_trade_front_faces_its_street_and_never_a_secret_way(self):
         fronts = [{"room": "1", "side": side, "board": "tankard"} for side in ("south", "west")]
         inn, rows = [house("1", kind="inn", fronts=fronts)], {**self.ROWS, "4": row(-1, 0, sky="open")}

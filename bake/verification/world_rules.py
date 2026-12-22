@@ -138,15 +138,15 @@ def receipt_faults(receipts, asked, whole=()):
 
 
 def one_hidden(edge, doors=None):
-    """Whether one face only shows a way's door (bake/side_portals.shared()): hidden from the other alone, the seen face holding a door of `doors`
-    (FIX.632), or hidden from both and covered on one (FIX.1508)."""
+    """Whether one face only shows a way's door (bake/side_portals.shared()), hidden from the other alone or hidden from both and covered on one
+    (FIX.1508), and that face holds a door of `doors` (FIX.632)."""
     hidden = edge.get("discovery") or {}
     if not edge.get("b") or edge.get("dir_a") not in WALKED or "secret_a" not in hidden:
         return False
-    if bool(hidden["secret_a"]) == bool(hidden.get("secret_b")):
-        return bool(hidden.get("covered_a")) != bool(hidden.get("covered_b"))
-    faces = dict(faces_of(edge))
-    return doors is None or bool(doors.get(faces["b" if hidden["secret_a"] else "a"]))
+    word = "secret_" if bool(hidden["secret_a"]) != bool(hidden.get("secret_b")) else "covered_"
+    if bool(hidden.get(word + "a")) == bool(hidden.get(word + "b")):
+        return False
+    return doors is None or bool(doors.get(dict(faces_of(edge))["b" if hidden.get(word + "a") else "a"]))
 
 
 def header_rows(header, drawn):

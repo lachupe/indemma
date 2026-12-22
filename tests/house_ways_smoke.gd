@@ -12,6 +12,7 @@ func run() -> void:
 	painted_while_shut("south", 1)
 	painted_while_shut("north", 0)
 	painted_until_seen_from_inside()
+	painted_until_seen_from_the_street()
 	painted_before_anyone_enters()
 	walls_built_again()
 	print("house_ways_smoke: %s" % ("FAILED" if failed else "ok"))
@@ -189,14 +190,26 @@ func painted_while_shut(side: String, at: int) -> void:
 	check_eq(walls_of(map), off, said + ": Discovery off again, and it is gone")
 
 func painted_until_seen_from_inside() -> void:
-	var map := painted_town("south", way_row("", "covered"))
+	for inside: String in ["", "open"]:
+		var map := painted_town("south", way_row(inside, "covered"))
+		var policy := DiscoveryPolicy.of(map)
+		policy.configure(map, {}, true)
+		policy.visit("lane")
+		check(has_painted(map), "a door the street hides: the street does not show it")
+		policy.visit("home")
+		check(not has_painted(map), "whoever stood in the house knows its door")
+		check(names_of(walls_of(map)[0]).has("HouseTrade"), "and the found side has its part in the same step")
+
+func painted_until_seen_from_the_street() -> void:
+	var map := painted_town("south", way_row("covered", "open"))
 	var policy := DiscoveryPolicy.of(map)
 	policy.configure(map, {}, true)
+	policy.visit("yard")
+	check(has_painted(map), "a door the street's words name: not known before a visit to that street")
 	policy.visit("lane")
-	check(has_painted(map), "a door hidden from the street alone: the street does not show it")
-	policy.visit("home")
-	check(not has_painted(map), "whoever stood in the house knows its door")
-	check(names_of(walls_of(map)[0]).has("HouseTrade"), "and the found side has its part in the same step")
+	check(not has_painted(map), "whoever stood in that street knows it")
+	check(names_of(walls_of(map)[0]).has("HouseTrade"), "and its side has its part")
+	check(policy.way_unknown(map, "lane", "south") and policy.way_unknown(map, "home", "north"), "it stays a secret for exits, labels and paths until found")
 
 func painted_before_anyone_enters() -> void:
 	var map := painted_town("south")

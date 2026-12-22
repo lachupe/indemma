@@ -2930,7 +2930,7 @@
   },
   {
    "id": "face.covered",
-   "sees": "whether a face of a way with a secret door hides it from its room until it is found: the face is secret and its OWN room's words or a hand do not describe the door openly (ADR 0504: \"a HIDDEN door whose own room's words describe the gate or door openly\"). Each face asks for itself, so of a door hidden from both rooms the one that names it shows it and the other keeps its cover (FIX.1508). A face that is not covered stays a secret for exits, labels, paths and the map until found (way.secret)",
+   "sees": "whether a face of a way with a secret door hides it from its room until it is found: the face is secret and its OWN room's words or a hand do not describe the door openly (ADR 0504: \"a HIDDEN door whose own room's words describe the gate or door openly\"). Each face asks for itself, so of a door hidden from both rooms the one that names it shows it and the other keeps its cover (FIX.1508). In the game DiscoveryPolicy.face_conceals() alone answers it. A house front is one piece: a way covered on either face is a hidden way of its design, and is drawn on both sides of the wall once found or once the room that shows it was visited (house.side_concealed). A face that is not covered stays a secret for exits, labels, paths and the map until found (way.secret)",
    "stage": "4 edges",
    "owner": "bake/edges/doors.py:covers",
    "record": "data/world/edges.json.gz#edges[].discovery.covered_a|covered_b (written by bake/edges/step.py:emitted), carried as #sides rows[].faces.a|b.covered",
@@ -2944,11 +2944,19 @@
     "bake/side_pieces/side_pieces.py:cover_of",
     "bake/ways/way_records.py:set_walls",
     "bake/verification/world_rules.py:one_hidden",
-    "tools/house_lab/bree_crowns.py:ways_in"
+    "bake/edges/plots.py:ways_of",
+    "bake/edges/plots.py:shut",
+    "tools/house_lab/bree_crowns.py:ways_in",
+    "tools/house_lab/laid_town.py:read_again",
+    "src/runtime/profile/discovery_policy.gd:face_conceals",
+    "src/runtime/rooms/way_object.gd:covered"
    ],
    "mirrors": [],
    "forbid": [],
    "guards": [
+    "tests/test_plots.py",
+    "tests/hidden_house_side_smoke.gd",
+    "tests/house_ways_smoke.gd",
     "tests/test_edges_doors.py",
     "tests/test_edges_sides.py",
     "tests/test_gate_not_towers.py",

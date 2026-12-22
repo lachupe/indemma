@@ -223,7 +223,7 @@ def shared(e, doors=None):
     disc = e["discovery"]
     seen = "b" if (disc["secret_a"] if one else covered_on(e, "a")) else "a"
     if doors is not None and not doors.get("%s:%s" % faces(e)[0 if seen == "a" else 1]):
-        return e
+        return described(e)
     doors = doors or {}
     out = dict(e, discovery=dict(disc, secret=False))
     secret_faces = {}

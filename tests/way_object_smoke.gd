@@ -508,7 +508,7 @@ func check_half_covered_door() -> void:
 	for open_face: String in ["a", "b"]:
 		var hidden: String = "b" if open_face == "a" else "a"
 		var row: Dictionary = WayFixture.row_between("21", 1, "22", {"kind": "plank", "material": "timber", "hinge": open_face}, true, 1.4, 2.4, 0.6, true)
-		row["faces"][open_face]["cover"] = null
+		row["faces"][open_face].merge({"covered": false, "cover": null}, true)
 		check(WayObject.filling(row, open_face, false, false) == WayObject.LEAF and WayObject.filling(row, hidden, false, false) == WayObject.COVER,
 				"a secret one room names shows its leaf there and its cover in the other room (%s open)" % open_face)
 		check(WayObject.filling(row, open_face, false, true) == WayObject.LEAF and WayObject.filling(row, hidden, false, true) == WayObject.NOTHING,
