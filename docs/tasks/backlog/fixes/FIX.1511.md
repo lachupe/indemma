@@ -79,3 +79,7 @@ The quiet listing is only fully sure with indemma-libs 3b9f3ba4 (an older core c
 ## Third look 2026-12-22
 
 LAND at 11e0bd0986, once the smokes are green. Its one medium point (the asking stopped for a refused first list and for a cut one) is mended in the next commit with a test; that commit needs a short look with the test results. Left as they are: a possible Info line "not read (MUME busy)" at the first ask, and a second Buy pressed within a moment may be refused as busy, with nothing sent. A list longer than a page is whole only with indemma-libs 3b9f3ba4; until then Yours shows its first page, with right words. Open: the picture of the long Sell button.
+
+## Note 2026-12-23
+
+The user looked at the seven Client pictures (New profile form, setup page, aliases list, place buttons, event rules, timers, long Sell button) and was asked whether the Client branch may land with this look once its tests are green. Answer, relayed by the session Wrapping up in the night of 2026-12-22 to 23: "Yes, land it". Pictures: <storage>/client-1222/pictures/1222-2325 and 1222-2110.
