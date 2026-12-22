@@ -7,6 +7,7 @@ func run() -> void:
 	check_text_feed()
 	check_reader_state()
 	check_comms_feed()
+	check_group_tell_evening()
 	check_skill_intel()
 	end_test(1 if failed else 0)
 
@@ -262,10 +263,10 @@ func check_comms_feed() -> void:
 	comms.on_speech({
 		"tag": "tell",
 		"category": "communication",
-		"text": "Woden tells the group 'works'",
-		"children": [{"tag": "player", "text": "Woden"}],
+		"text": "Thorin tells the group 'works'",
+		"children": [{"tag": "player", "text": "Thorin"}],
 	})
-	comms.on_group_tell({"speaker": "Woden", "text": "works"})
+	comms.on_group_tell({"speaker": "Thorin", "text": "works"})
 	comms.on_speech({
 		"tag": "tell",
 		"category": "communication",
@@ -276,7 +277,7 @@ func check_comms_feed() -> void:
 	var tell_rows: Array[Dictionary] = comms.messages_for("tell")
 	check(group_rows.size() == 3 and tell_rows.size() == 1,
 		"group tells in <tell> markup land once in group tab and never in tells: group=%d tell=%d" % [group_rows.size(), tell_rows.size()])
-	check(str(group_rows[1]["speaker"]) == "Woden" and str(group_rows[2]["speaker"]).is_empty()
+	check(str(group_rows[1]["speaker"]) == "Thorin" and str(group_rows[2]["speaker"]).is_empty()
 		and bool(group_rows[2]["self"]),
 		"incoming group tell names speaker and outgoing self group tell has empty speaker")
 	check(int(comms.unread_by_channel.get("group", 0)) == 1 and int(comms.unread_by_channel.get("tell", 0)) == 0,
@@ -285,7 +286,7 @@ func check_comms_feed() -> void:
 		and CommsFeed.group_tell_command_text("gtell watch west") == "watch west"
 		and CommsFeed.group_tell_command_text("tg omw") == "omw"
 		and CommsFeed.group_tell_command_text("tell groupie hi").is_empty()
-		and CommsFeed.group_tell_command_text("tell woden hi").is_empty(),
+		and CommsFeed.group_tell_command_text("tell thorin hi").is_empty(),
 		"group_tell_command_text extracts outgoing group tell bodies cleanly")
 	comms.on_speech({"tag": "tell", "category": "communication", "text": "You tell Elrond 'On my way.'"})
 	comms.on_channel_text({"channel": "tells", "talker": "you", "destination": "Beren", "text": "Wait at the gate."})
@@ -333,6 +334,42 @@ func check_comms_feed() -> void:
 	check(comms.shown == PackedStringArray(["song", "pray"]), "a session reset keeps the chips")
 	comms.restore_shown({})
 	check(comms.all_shown(), "a profile with no chips kept shows every channel")
+	comms.free()
+
+func group_tell_markup(speaker: String, words: String) -> Dictionary:
+	var named: String = "\u001b[32;1m%s" % speaker
+	return {"tag": "tell", "category": "communication",
+		"text": "%s\u001b[0;32m tells the group '%s'\u001b[0m" % [named, words],
+		"children": [{"tag": "character", "category": "entity", "text": named + "\u001b[0;32m",
+			"children": [{"tag": "player", "category": "entity", "text": named}]}]}
+
+func check_group_tell_evening() -> void:
+	var comms := CommsFeed.new()
+	var t: Array[float] = [1734115200.0]
+	comms.clock = func() -> float: return t[0]
+	comms.on_group_tell({"speaker": "you", "text": CommsFeed.group_tell_command_text("tell group test")}, LastTeller.Source.SENT)
+	t[0] += 7.5
+	var heard: PackedStringArray = ["works", "wolves go east", "east", "east"]
+	for words: String in heard:
+		comms.on_speech(group_tell_markup("Thorin", words))
+		comms.on_group_tell({"speaker": "Thorin", "text": words})
+		t[0] += 0.4
+	var rows: Array[Dictionary] = comms.messages_for("group")
+	var plains: PackedStringArray = []
+	for row: Dictionary in rows:
+		plains.append(str(row["plain"]))
+	check(plains == PackedStringArray(["You tell the group 'test'", "Thorin tells the group 'works'", "Thorin tells the group 'wolves go east'",
+			"Thorin tells the group 'east'", "Thorin tells the group 'east'"]),
+		"every group tell stands once in Communications, a short one after a longer one that holds its words and a repeated one too: %s" % [plains])
+	check(comms.messages_for("tell").is_empty() and str(rows.back()["speaker"]) == "Thorin" and comms.last_tell_speaker.is_empty(),
+		"MUME's coloured, nested markup of a group tell names the speaker and never lands in Tells")
+	comms.on_group_tell({"speaker": "you", "text": "ready"}, LastTeller.Source.SENT)
+	comms.on_speech({"tag": "tell", "category": "communication", "text": "You tell the group 'ready'"})
+	comms.on_group_tell({"speaker": "you", "text": "ready"})
+	check(comms.messages_for("group").size() == rows.size() + 1, "an own group tell MUME does echo still stands once")
+	comms.on_channel_text({"channel": "tells", "talker": "Thorin", "text": "Thorin tells the group 'don't wait'"})
+	comms.on_speech(group_tell_markup("Thorin", "don't wait"))
+	check(comms.messages_for("group").size() == rows.size() + 2, "the channel's whole line and the markup after it are one group tell")
 	comms.free()
 
 func check_skill_intel() -> void:

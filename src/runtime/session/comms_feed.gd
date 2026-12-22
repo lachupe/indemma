@@ -51,6 +51,7 @@ var drawer_open: bool = false
 var unread_by_channel: Dictionary = {}
 var last_watched_speaker: String = ""
 var last_tell_speaker: String = ""
+var receipts := LastTeller.new()
 
 func _init() -> void:
 	name = "CommsFeed"
@@ -70,6 +71,7 @@ func forget() -> void:
 	unread_by_channel.clear()
 	last_watched_speaker = ""
 	last_tell_speaker = ""
+	receipts.forget()
 	feed.clear()
 	cleared.emit()
 	unread_changed.emit(0, {})
@@ -85,7 +87,7 @@ func on_speech(element: Dictionary) -> void:
 	if tag_name == "tell" and is_group_tell_line(plain):
 		channel = "group"
 	var speaker: String = "" if channel == "group" and self_spoken else _speaker_from_element(element, plain)
-	if channel == "group" and _is_recent_duplicate("group", "you" if self_spoken else speaker, group_tell_body(plain)):
+	if _is_copy(channel, "you" if self_spoken else speaker, spoken_words(plain), LastTeller.Source.MARKUP):
 		return
 	var enemy: bool = not XmlStream.find_tag(element, Protocol.XML_TAG_ENEMY).is_empty() \
 		or tag_name == Protocol.XML_TAG_ENEMY
@@ -93,7 +95,7 @@ func on_speech(element: Dictionary) -> void:
 	var bbcode: String = AnsiText.coloured(AnsiText.trim(raw_text.replace("\r", "")))
 	_record_entry(channel, tag_name, speaker, plain, bbcode, enemy, emote, self_spoken)
 
-func on_group_tell(payload: Dictionary) -> void:
+func on_group_tell(payload: Dictionary, source: LastTeller.Source = LastTeller.Source.GROUP) -> void:
 	var speaker: String = TypedRead.text(payload, "speaker").strip_edges()
 	var text: String = TypedRead.text(payload, "text").replace("\r", "").strip_edges()
 	if text.is_empty():
@@ -102,7 +104,7 @@ func on_group_tell(payload: Dictionary) -> void:
 	var self_spoken: bool = speaker.to_lower() == "you"
 	if self_spoken:
 		plain = "You tell the group '%s'" % text
-	if _is_recent_duplicate("group", speaker, text):
+	if _is_copy("group", _first_word_cleaned(speaker), text, source):
 		return
 	_record_entry("group", "group", "" if self_spoken else speaker, plain, AnsiText.escape(plain), false, false, self_spoken)
 
@@ -118,8 +120,9 @@ func on_channel_text(payload: Dictionary) -> void:
 	if channel == "tell" and is_group_tell_line(text):
 		channel = "group"
 	var self_spoken: bool = talker.to_lower() == "you" or _is_self_spoken(text)
-	var dedup_body: String = group_tell_body(text) if channel == "group" else text
-	if _is_recent_duplicate(channel, "you" if self_spoken else talker, dedup_body):
+	var who: String = "you" if self_spoken else _first_word_cleaned(talker)
+	var whole_line: bool = _is_self_spoken(text) or _first_word_cleaned(text).to_lower() == who.to_lower()
+	if _is_copy(channel, who, spoken_words(text) if whole_line else text, LastTeller.Source.CHANNEL):
 		return
 	var plain: String = "%s (%s): %s" % [talker if not talker.is_empty() else "Someone", raw_chan, text]
 	var destination: String = TypedRead.text(payload, "destination").strip_edges() if self_spoken else ""
@@ -244,18 +247,9 @@ func _record_entry(channel: String, tag_name: String, speaker: String, plain: St
 		unread_changed.emit(feed.unread, unread_by_channel.duplicate())
 	message_added.emit(entry)
 
-func _is_recent_duplicate(channel: String, speaker: String, text: String) -> bool:
+func _is_copy(channel: String, speaker: String, words: String, source: LastTeller.Source) -> bool:
 	var now_t: float = float(clock.call()) if clock.is_valid() else 0.0
-	var start: int = maxi(feed.entries.size() - 4, 0)
-	for i: int in range(start, feed.entries.size()):
-		var prev: Dictionary = feed.entries[i]
-		if now_t - float(prev.get("received", 0.0)) > 2.0:
-			continue
-		if str(prev.get("channel", "")) == channel:
-			var prev_plain: String = str(prev.get("plain", "")).to_lower()
-			if prev_plain.contains(text.to_lower()) and (speaker.is_empty() or prev_plain.contains(speaker.to_lower())):
-				return true
-	return false
+	return not receipts.first_copy(channel, speaker, words, source, now_t)
 
 static func _speaker_from_element(element: Dictionary, plain: String) -> String:
 	for part: Dictionary in XmlStream.participants(element):
@@ -276,12 +270,11 @@ static func is_group_tell_line(plain: String) -> bool:
 		or lower.begins_with("you tell the group '") \
 		or lower.begins_with("you tell your group '")
 
-static func group_tell_body(plain: String) -> String:
-	var trimmed: String = plain.strip_edges()
-	var open_at: int = trimmed.find("'")
-	var close_at: int = trimmed.rfind("'")
-	if open_at >= 0 and close_at > open_at:
-		return trimmed.substr(open_at + 1, close_at - open_at - 1)
+static func spoken_words(line: String) -> String:
+	var trimmed: String = line.strip_edges()
+	var open_at: int = trimmed.find(" '")
+	if open_at >= 0 and trimmed.ends_with("'") and trimmed.length() > open_at + 2:
+		return trimmed.substr(open_at + 2, trimmed.length() - open_at - 3)
 	return trimmed
 
 static func group_tell_command_text(command: String) -> String:

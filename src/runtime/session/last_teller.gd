@@ -1,7 +1,7 @@
 class_name LastTeller
 extends RefCounted
 
-enum Source { MARKUP, CHANNEL, GROUP, LOG }
+enum Source { MARKUP, CHANNEL, GROUP, LOG, SENT }
 
 const DIRECT: String = "comm.tell"
 const GROUP: String = "comm.gtell"

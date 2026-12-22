@@ -107,8 +107,8 @@ func run() -> void:
 		"own group tell shows up in the Log even when MUME only replies Ok.: %s" % after_send_log)
 	link.feed([["MMapper.Log.Line", line(4, "You tell the group 'on my way'", 10, "screen", ["comm", "comm.gtell"])]])
 	link.feed([[Protocol.MMAPPER_XML_ELEMENT, {"tag": "tell", "category": "communication",
-		"text": "Woden tells the group 'works'", "children": [{"tag": "player", "text": "Woden"}]}]])
-	link.feed([ProtocolFrames.comm_group("Woden", "works")])
+		"text": "Thorin tells the group 'works'", "children": [{"tag": "player", "text": "Thorin"}]}]])
+	link.feed([ProtocolFrames.comm_group("Thorin", "works")])
 	await settle(1)
 	var log_matches: int = 0
 	for log_line: String in console.lines_of("log"):
@@ -126,7 +126,7 @@ func run() -> void:
 	await settle(1)
 	check(app.readers.comms_feed.shown == PackedStringArray(["group"]) and app.readers.comms_feed.shown_settings() == {"comms_channels": ["group"]},
 		"#comms only group, run as a binding runs it, leaves the Group chip alone on and is what the profile keeps")
-	check(drawer.log_view.text.contains("You tell the group 'on my way'") and drawer.log_view.text.contains("Woden")
+	check(drawer.log_view.text.contains("You tell the group 'on my way'") and drawer.log_view.text.contains("Thorin")
 		and drawer.log_view.text.contains("tells the group 'works'"),
 		"CommsDrawer Group tab renders both own and incoming group tells: %s" % drawer.log_view.text)
 	(drawer.chip_buttons["tell"] as Button).pressed.emit()
