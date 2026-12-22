@@ -52,3 +52,7 @@ Fast: the completeness test of the generated materials; a packer test on a fixtu
 ## Decisions and evidence
 
 - 2026-12-22: cause proven by the shader audit (A3). Filed by the Shaders track.
+
+## Note 2026-12-22
+
+Round 1 @ 487a3a090b: (a) data/render/shader_materials + tools/shader_materials.py, (c) packer.unbaked; (b) not buildable in Python (cache name = sha1 of compiled code), options in <storage>/topics/shaders-1221/1418-notes.md
