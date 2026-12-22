@@ -725,7 +725,7 @@
     "clips": {
      "idle": "Idle_FoldArms"
     },
-    "height": 1.85
+    "height": 1.95
    }
   },
   "angrim's ghost": {
@@ -1046,12 +1046,6 @@
     "sides": {
      "do_not_anger": "flags"
     }
-   },
-   "model": {
-    "archetype": "man",
-    "at": "2026-12-22",
-    "by": "hand",
-    "height": 1.8
    }
   },
   "arwen undómiel": {
@@ -24849,15 +24843,6 @@
     "sides": {
      "do_not_anger": "flags"
     }
-   },
-   "model": {
-    "archetype": "orc",
-    "at": "2026-12-22",
-    "by": "hand",
-    "clips": {
-     "idle": "Idle_FoldArms"
-    },
-    "height": 1.5
    }
   },
   "lion": {
@@ -25973,13 +25958,6 @@
      "race": "name",
      "side": "name"
     }
-   },
-   "model": {
-    "archetype": "elf",
-    "at": "2026-12-22",
-    "by": "hand",
-    "girth": 1.12,
-    "height": 1.8
    }
   },
   "man": {
@@ -39776,12 +39754,6 @@
       ]
      }
     ]
-   },
-   "model": {
-    "archetype": "man",
-    "at": "2026-12-22",
-    "by": "hand",
-    "height": 1.8
    }
   },
   "weasel": {

@@ -380,7 +380,16 @@
 			"role": "notable",
 			"title": "Dwarven overseer",
 			"archetype": "dwarf",
-			"height": 1.35,
+			"models": [
+				"res://assets/creatures/meshy/players/Dwarf_Warrior_Male_Meshy.glb"
+			],
+			"height": 1.3,
+			"accessories": [
+				{
+					"kind": "circlet",
+					"tint": "#4a4a4a"
+				}
+			],
 			"evidence": "resolves to dwarf by name. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30."
 		},
 		"scaly-beast": {

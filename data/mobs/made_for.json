@@ -366,12 +366,10 @@
    "on": "2026-12-22",
    "pack": "tripo-folk-2026-12-22",
    "mobs": [
-    "line:you catch sight of the lithe form of kraksh, the scoutmaster",
     "thrakghash of the mordor flame"
    ],
    "notables": [
     "grobb",
-    "kraksh",
     "thrakghash"
    ]
   },
@@ -571,23 +569,23 @@
    "pack": "tripo-folk-2026-12-22",
    "mobs": [
     "althof the shopkeeper",
-    "frar the baker",
-    "rekk the pipeweed trader"
+    "frar the baker"
    ],
    "notables": [
     "althof",
-    "frar",
-    "nordri",
-    "rekk"
+    "frar"
    ]
   },
   {
    "model": "res://assets/creatures/tripo/Dwarven_Craftsman_Russet_Tripo.glb",
    "on": "2026-12-22",
    "pack": "tripo-folk-2026-12-22",
+   "mobs": [
+    "rekk the pipeweed trader"
+   ],
    "notables": [
-    "frag",
-    "overseer"
+    "nordri",
+    "rekk"
    ]
   },
   {
@@ -692,13 +690,11 @@
    "pack": "tripo-folk-2026-12-22",
    "mobs": [
     "erestor the high mage of rivendell",
-    "filatior the elven acolyte",
-    "malindon the elven mage"
+    "filatior the elven acolyte"
    ],
    "notables": [
     "erestor",
-    "filatior",
-    "malindon"
+    "filatior"
    ]
   },
   {
@@ -2018,9 +2014,6 @@
    ],
    "on": "2026-10-28",
    "pack": "tripo-studio-people-2-2026-10-28",
-   "settled": [
-    "notable angdil: its old body Elf_Noble_Male_Meshy.glb was never drawn for its pinned name; bound with the pin (FEAT.507 seed)"
-   ],
    "record": [
     "model coverage census 2026-12-21 (tools/model_coverage.gd): drawn with the townsfolk fallback; words in data/things/mob briefs"
    ]
@@ -2187,15 +2180,11 @@
    "on": "2026-12-22",
    "pack": "tripo-folk-2026-12-22",
    "mobs": [
-    "armourer",
-    "tall, muscular blacksmith",
-    "weaponsmith"
+    "tall, muscular blacksmith"
    ],
    "notables": [
-    "armourer",
     "burly-blacksmith",
-    "tall-muscular-blacksmith",
-    "weaponsmith"
+    "tall-muscular-blacksmith"
    ]
   },
   {
