@@ -12,36 +12,27 @@ verification: {}
 # FIX.1434 — The import of an assistant's rules overwrites whole files without checking the backup, and a second import destroys the good one
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+client_docs_dialog.gd:221-226 writes its own .bak, does not check that it worked, and overwrites it at the next import.
+Outcome: the import uses the one backup path of FIX.1420 (CharConfigCopy.replace_files()).
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Where a backup cannot be written, the import changes nothing and says so.
+- After two imports the rules from before the first one still stand in a backup.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+A headless test with a failing backup and with two imports in a row.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Found and confirmed by reading in the review of FIX.1420 (<storage>/topics/ux-review-1221/review-1420.md), 2026-12-22. Older than that branch.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-22 Europe/Berlin
+Commit: none
+Implemented: nothing
+Validation: none
+Next action: build on fix/settings-rules-1222, after its reworked replace_files()
+Blockers / unverified: none
