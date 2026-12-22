@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "UX & UI track: finish and land"
 verification: {"scenario": "Two helms, one taken away, no new listing: the next command takes the helm the player clicked, or nothing is sent and the window says why"}
 topic_plan: "self"
 fast_check: "tests/inventory_actions_smoke.gd"
 deep_check: "tests/char_items_smoke.gd, tests/inventory_model_smoke.gd, tests/shop_window_smoke.gd"
+implementers: ["UX & UI track: finish and land", "f708b176-5c50-4943-8d0a-8f53ec85d8a5"]
+stage: "in-progress"
+branch: "fix/carried-doubt-1222"
+worktree: "carried-doubt-1222"
+assignment: {"session": "f708b176-5c50-4943-8d0a-8f53ec85d8a5", "name": "UX & UI track: finish and land", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "carried-doubt-1222", "branch": "fix/carried-doubt-1222", "started": "2026-12-22T12:29:49Z"}
 ---
 
 # FIX.1512 — Inventory window: Sell and Offer use the places of before a deal until the list is read again
