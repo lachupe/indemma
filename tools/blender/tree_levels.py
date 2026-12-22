@@ -5,7 +5,7 @@ the tree: tools/plant_levels.py writes the full model again as well, so packing 
 
     $BLENDER_BIN -b --factory-startup -P tools/blender/tree_levels.py -- \
         --input assets/props/meshy-trees-1119/Tree_Broad_Oak.glb --output-stem <scratch>/raw/Tree_Broad_Oak \
-        --plates 400 59 --limbs 34 8 --sides 14 5 --limb-sides 4 3 --steep 1.2 1.2 --fit 0.1 0.3 --patch 40 20
+        --plates 410 60 --limbs 34 7 --sides 14 5 --limb-sides 4 3 --steep 1.5 1.1 --fit 0.1 0.3 --patch 40 20
     python3 tools/plant_levels.py assets/props/meshy-trees-1119/Tree_Broad_Oak.glb <scratch>/raw/Tree_Broad_Oak_LOD1.glb \
         <scratch>/raw/Tree_Broad_Oak_LOD2.glb --to=<scratch>/final/Tree_Broad_Oak
 

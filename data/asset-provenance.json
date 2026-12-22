@@ -28329,13 +28329,13 @@
 				},
 				{
 					"path": "assets/props/meshy-trees-1119/Tree_Broad_Oak_LOD1.glb",
-					"bytes": 97872,
-					"sha256": "e880208d25a718e0d474b3886c60bf00a024f91bf9903c86f52d56e429a19107"
+					"bytes": 142128,
+					"sha256": "3af26d6ecf2ca098e5333764f794049d574106a5cbb3500711b75742c30399b7"
 				},
 				{
 					"path": "assets/props/meshy-trees-1119/Tree_Broad_Oak_LOD2.glb",
-					"bytes": 21996,
-					"sha256": "f4c4720c4fb09311dab9608779e67bb41ba348636e3b7623865c04e2bcdea182"
+					"bytes": 22332,
+					"sha256": "058392019c6b13a900195d46317eabc29454a5b5aa79e4a91c99837e2a6db3e6"
 				},
 				{
 					"path": "assets/props/meshy-trees-1119/Tree_Broad_Oak_Image_0.jpg",
