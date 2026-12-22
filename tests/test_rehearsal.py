@@ -30,7 +30,9 @@ class Tables(unittest.TestCase):
 
     def test_a_step_that_runs_godot_is_left_out(self):
         commands = step_folders.release_commands("/nowhere/work", "/nowhere/map")
-        self.assertEqual([tag for tag in recipe.RELEASE_STEPS if step_folders.uses_godot(tag, commands[tag]) and tag not in rehearsal.LEFT_OUT], [])
+        godot = [tag for tag in recipe.RELEASE_STEPS if tag not in step_folders.OUTSIDE and step_folders.uses_godot(step_folders._code(tag), commands[tag])]
+        self.assertIn("8f", godot)
+        self.assertEqual([tag for tag in godot if tag not in rehearsal.LEFT_OUT], [])
 
     def test_a_known_difference_names_a_rehearsed_step_and_a_compared_run(self):
         for row in rehearsal.KNOWN:

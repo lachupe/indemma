@@ -15,6 +15,8 @@ import sys
 PROJECT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, PROJECT)
 
+from bake.shared import paths  # noqa: E402
+
 OWN = ("bake", "data", "tools")
 LAID = ("data/map", "data/world", "data/overlays")
 WORLD_KEPT = ("rule_settings.json",)
@@ -64,7 +66,7 @@ SPACES = {
 OUT = {"north": (0, 1), "south": (0, -1), "east": (1, 0), "west": (-1, 0)}
 FACING = {"north": 180, "south": 0, "east": 270, "west": 90}
 CHAMBERS = (HALL, PIT)
-BOX = {"west": -14, "east": 17, "south": -13, "north": 14, "ground_texels_per_room": 2}
+BOX = {"west": -5, "east": 8, "south": -5, "north": 8, "ground_texels_per_room": 2}
 ARDA_SIDE = 400
 ARDA_METRES = 2001300.0
 CELL_METRES = 1500.0
@@ -173,11 +175,6 @@ def emptied(doc):
     return {name: value if name in keep or not isinstance(value, (dict, list)) else type(value)() for name, value in doc.items()}
 
 
-def read_json(path):
-    with (gzip.open if path.endswith(".gz") else open)(path, "rt", encoding="utf-8") as handle:
-        return json.load(handle)
-
-
 def write_json(path, doc):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     data = json.dumps(doc, ensure_ascii=False, indent=1, sort_keys=True).encode()
@@ -187,7 +184,7 @@ def write_json(path, doc):
 
 def recipe():
     """The bake's recipe (data/world/bake.json) for the made-up box: its rules and numbers kept, every row that names a room taken out."""
-    doc = read_json(os.path.join(PROJECT, "data/world/bake.json"))
+    doc = paths.read_json(os.path.join(PROJECT, "data/world/bake.json"))
     centre = ARDA_METRES / 2.0
     corners = ((LANE, 0, 0), (END, 2, 0), (FIELD, 0, 1), (CRAG, 3, 1))
     doc["box"] = dict(BOX)
@@ -222,7 +219,7 @@ def relief(world):
 
 def bands():
     """The checks' table with no count of today's world: a total held against the last landed one has nothing to be held against here."""
-    doc = read_json(os.path.join(PROJECT, "data/count_bands.json"))
+    doc = paths.read_json(os.path.join(PROJECT, "data/count_bands.json"))
     for row in doc["counting"].values():
         if row["basis"] == "landed":
             row.update(base=0, warn=0, fail=None)
@@ -240,7 +237,7 @@ def shell_waves():
 
 def shell_hand():
     """The cave shell's hand table with the made-up cave's rows."""
-    doc = emptied(read_json(os.path.join(PROJECT, "data/cave_shell_pilot.json")))
+    doc = emptied(paths.read_json(os.path.join(PROJECT, "data/cave_shell_pilot.json")))
     doc.update(frames=[CAVE], finish={"natural": [HALL], "rough": [PASSAGE], "finished": []}, ceiling={HALL: 9.0})
     return doc
 
@@ -299,7 +296,7 @@ def stamp(root):
     code = ("import json, sys\nfrom bake.layout_py import found_fresh as f\nprint(json.dumps(f.current_stamps(sys.argv[1])))")
     said = subprocess.run([sys.executable, "-c", code, os.path.join(root, "data", "map")], cwd=root, check=True, stdout=subprocess.PIPE, text=True).stdout
     now, path = json.loads(said), os.path.join(root, "data/overlays/found.json")
-    doc = read_json(path)
+    doc = paths.read_json(path)
     doc["found"].update(rules=now["rules"], layers={"rule_inputs": now["rule_inputs"], "layout_inputs": now["layout_inputs"]})
     doc["bake"]["layers"] = now["layout_inputs"]
     write_json(path, doc)
@@ -345,13 +342,13 @@ def make(root, store):
     overlays = os.path.join(PROJECT, "data", "overlays")
     for name in sorted(os.listdir(overlays)):
         if name.endswith((".json", ".json.gz")) and name != "found.json":
-            write_json(os.path.join(root, "data/overlays", name), emptied(read_json(os.path.join(overlays, name))))
+            write_json(os.path.join(root, "data/overlays", name), emptied(paths.read_json(os.path.join(overlays, name))))
     os.makedirs(os.path.join(root, "data/world/readings"))
     for name in WORLD_KEPT:
         shutil.copy2(os.path.join(PROJECT, "data/world", name), os.path.join(root, "data/world", name))
     for name in WORLD_EMPTIED:
-        write_json(os.path.join(root, "data/world", name), emptied(read_json(os.path.join(PROJECT, "data/world", name))))
+        write_json(os.path.join(root, "data/world", name), emptied(paths.read_json(os.path.join(PROJECT, "data/world", name))))
     for rel, made in LAID_DOWN.items():
         write_json(os.path.join(root, rel), made())
-    write_json(os.path.join(root, "data/world_overlay.json"), emptied(read_json(os.path.join(PROJECT, "data/world_overlay.json"))))
+    write_json(os.path.join(root, "data/world_overlay.json"), emptied(paths.read_json(os.path.join(PROJECT, "data/world_overlay.json"))))
     write_arda(os.path.join(store, "arda"))

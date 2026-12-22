@@ -233,14 +233,14 @@ def run_steps(folder, name, first, last):
     tags = steps()
     with code_ran.source_cache(work):
         for tag in tags[tags.index(first):tags.index(last) + 1]:
-            seq, began = step_folders._store_seq(), time.time()
+            seq, began, used = step_folders._store_seq(), time.time(), cpu()
             if tag == STAND_IN:
                 stand_in(paths.map_path())
                 code = 0
             else:
                 code = step_folders.run(tag, work, commands[tag])
             seconds, kinds = time.time() - began, step_folders.kind_writes(tag)
-            row = {"tag": tag, "code": code, "seconds": round(seconds, 1), "mb": resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss >> 10,
+            row = {"tag": tag, "code": code, "seconds": round(seconds, 1), "cpu": round(cpu() - used, 1), "mb": resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss >> 10,
                    "moved": moved(seq, kinds), "files": files(os.path.join(work, tag, "out")), "pieces": {} if code else pieces(kinds)}
             note(folder, name, row)
             print("%s: step %s: exit %d, %.1f s" % (name, tag, code, seconds), flush=True)
@@ -248,6 +248,11 @@ def run_steps(folder, name, first, last):
                 raise Failed("run `%s`, step %s stopped (exit %d):\n%s" % (name, tag, code, tail(os.path.join(work, tag, step_folders.LOG))))
     if last == tags[-1] and name in {run.after for run in RUNS.values()}:
         finish(folder, name, work)
+
+
+def cpu():
+    used = resource.getrusage(resource.RUSAGE_CHILDREN)
+    return used.ru_utime + used.ru_stime
 
 
 def moved(seq, kinds):
@@ -368,12 +373,13 @@ def whole(a):
     from bake.shared import paths
     folder = os.path.abspath(a.out) if a.out else tempfile.mkdtemp(prefix="rehearsal-", dir=paths.scratch())
     began = time.time()
+    os.makedirs(folder, exist_ok=True)
     try:
         rehearse(folder, a.workers, a.beside)
         rows = [row for name in RUNS for row in notes(folder, name).values()]
         holds = verdict(folder)
-        print("rehearsal: %s: %d steps, %d runs, %.0f s, largest process %d MB" % ("passed" if holds else "FAILED", len(steps()) - 1, len(RUNS), time.time() - began,
-                                                                                  max(row["mb"] for row in rows)))
+        print("rehearsal: %s: %d steps, %d runs, %.0f s (%.0f s of the processor), largest process %d MB" % (
+            "passed" if holds else "FAILED", len(steps()) - 1, len(RUNS), time.time() - began, sum(row["cpu"] for row in rows), max(row["mb"] for row in rows)))
         return 0 if holds else 1
     finally:
         if not a.keep:
