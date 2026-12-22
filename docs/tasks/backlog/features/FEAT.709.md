@@ -64,3 +64,7 @@ Implemented: 3y, 7sy, 7ky, 8y beside 7y and 10; see above
 Validation: tests/test_verify_pieces.py, tests/test_bake_recipe.py, rehearsal
 Next action: ride in the bake of 2026-12-22 22:00; then read the seconds per stage from its log. 10g waits for the user
 Blockers / unverified: none
+
+## Merged behind the bake's cuts, 2026-12-22
+
+The next bake may start about 16:30 instead of 22:00 (the user, through House kit). 8b32abaac5 conflicts with perf/bake-cuts-2200-1222 (land laid once), so feat/709-after-cuts-1222 @ 11f2bcd66d merges both: it lands right after the bake's branch, never 8b32abaac5. The ledges' judging (--ledges, ledges_parity) is gone with the second land pass; 8y also judges the climbs of steep paths. 16 test modules green; a fresh review of the merge runs. Open: merge the bake branch's new tip after bake1300, one rehearsal, PLEASE LAND.
