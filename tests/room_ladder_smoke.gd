@@ -173,7 +173,7 @@ func check_steps_into(window: MapWindow) -> void:
 					ahead_early.append(id)
 	check(not propped, "the room stepped into outside the window passes it up to its shell: its props wait for the whole window")
 	check(ahead_early.is_empty(), "no other room outside the window passes the window's queue: %s" % [ahead_early])
-	window.hint_line([at(Vector2i(-2, -6))])
+	window.hint_line([at(Vector2i(-6, 6))])
 	window.reach_preload.plan_ahead()
 	window.reach_preload.look_ahead(-1)
 	while passing(window) == 0 and one_piece(window):
