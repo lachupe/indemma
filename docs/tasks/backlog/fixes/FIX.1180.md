@@ -13,10 +13,9 @@ fast_check: "tests/test_piece_code.py and tests/test_planes_tiles.py"
 deep_check: "After the bake land and water files are byte-equal to the last release and a second bake solves no tile"
 implementers: ["509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "Big Stabilization"]
 stage: "handed-over"
-branch: "prep/stabilize-c-1222@516e10dfbc"
+branch: "prep/stabilize-c-1222@b110c66bd3"
 worktree: "mume3d-f1180"
-stage_note: "Handed over 2026-12-22 by Big Stabilization; reviews REVIEW-1..7.md in <storage>/topics/stabilize-1221"
-assignment: {"session": "509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "name": "Big Stabilization", "machine": "archalpha", "worktree": "mume3d-f1180", "branch": "prep/stabilize-c-1222@516e10dfbc", "started": "2026-12-22T01:49:16Z"}
+assignment: {"session": "509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "name": "Big Stabilization", "machine": "archalpha", "worktree": "mume3d-f1180", "branch": "prep/stabilize-c-1222@b110c66bd3", "started": "2026-12-22T02:04:57Z"}
 ---
 
 # FIX.1180 — The planes' forked tiles lose part of their code record, and borrowed surface objects skip the code check
