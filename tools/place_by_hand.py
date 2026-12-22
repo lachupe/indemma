@@ -944,19 +944,21 @@ def rooms_checked(spec):
 
 
 def check_files(paths, logs=""):
-    specs = []
+    specs = {}
     for path in paths:
+        name = os.path.splitext(os.path.basename(path))[0]
+        if name in specs:
+            sys.exit("place_by_hand.py check: two specs are named %s, their reports would be one file" % name)
         with open(path) as handle:
-            specs.append((path, json.load(handle)))
-    answer = probe(set().union(*(rooms_checked(spec) for _path, spec in specs)))
+            specs[name] = json.load(handle)
+    answer = probe(set().union(*(rooms_checked(spec) for spec in specs.values())))
     if logs:
         os.makedirs(logs, exist_ok=True)
     bad = 0
-    for path, spec in specs:
+    for name, spec in specs.items():
         if not logs:
             bad += check(spec, answer)
             continue
-        name = os.path.splitext(os.path.basename(path))[0]
         with open(os.path.join(logs, "check-%s.log" % name), "w") as handle, contextlib.redirect_stdout(handle):
             bad += check(spec, answer)
     return bad

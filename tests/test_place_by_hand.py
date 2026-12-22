@@ -224,6 +224,16 @@ class MadeUpLayer(unittest.TestCase):
         self.assertEqual(together, alone)
         self.assertEqual(len(os.listdir(logs)), len(paths))
 
+    def test_two_specs_of_one_name_are_refused(self):
+        paths, asked = self.specs_and_layout()
+        other = os.path.join(self.dir.name, "other")
+        os.makedirs(other)
+        with open(os.path.join(other, "one.json"), "w") as handle:
+            json.dump({"watch": [4]}, handle)
+        with self.assertRaisesRegex(SystemExit, "two specs are named one"):
+            pbh.check_files([*paths, os.path.join(other, "one.json")], os.path.join(self.dir.name, "logs"))
+        self.assertEqual(asked, [])
+
     def test_a_layout_that_fails_leaves_no_report(self):
         paths, _asked = self.specs_and_layout()
         pbh.probe = lambda ids: sys.exit("the probe failed")
