@@ -49,3 +49,7 @@ Blockers / unverified: <explicit, or none>
 ## Note 2026-12-22
 
 2026-12-22 20:05 coordinator: bake1300 lands with 9 of these rooms (107107 108048 108049 108051 108064 108065 108068 108069 108073) on House kit's old-roof list (test_house_drawers_ratchet, fix/bake1300-roof-record-1222 @ e2ee312b5d) by the user's 'land it' (~19:55). Real fault: spider web tunnels get a house roof. Cure @ bf8aff15a0 goes into the next bake (with House kit B found.json refresh); after it the 9 leave the list (lower the ratchet). The other 3 (5995, 103028, 112597) are real houses.
+
+## Note 2026-12-22
+
+Correction 20:10 (House kit f25ee9cf25f5): the right cure is in pkg/house-b-1222 @ d10e0bc361 (rooms up a tree only, found tool twin mended); bf8aff15a0 is outdated. Next bake holds for B.
