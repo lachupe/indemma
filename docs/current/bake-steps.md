@@ -79,6 +79,8 @@ reach of its Godot scripts with the engine and the shaders' includes, its named 
 `assets/` file it read (`reads`), the knobs, its normalised arguments, the sum of its sources, the `done.json` key of every
 step it reads, the seq of every piece kind it read and wrote, and the sums of its `out/`. `why_not()` checks the code, the
 static sums and the reads with `ran_moved()`, the one check NEEDS BAKE uses too; a `done.json` of another format runs the step.
+`touched` lists what the run used of its row: the files of `in/` it opened, those it only looked for, and the kinds it read. It decides
+nothing; `python3 -m bake.tools.step_contract TAG --run=WORK` prints from it what the row names and the run did not use.
 Its own `key` is the hash of its `out/` sums and written seqs; later steps compare that.
 
 ### Two levels of reuse

@@ -20,6 +20,7 @@ sys.path.insert(0, ROOT)
 
 from bake import place, recipe, step_folders  # noqa: E402
 from bake.shared import manifest, paths as store_paths, store as piece_store  # noqa: E402
+from bake.tools import step_contract  # noqa: E402
 
 UNCHECKED = ("1", "1s", "12")
 GODOT_EMPTIES_ITS_LAND = ("4",)
@@ -460,6 +461,36 @@ class Runner(StepProject, unittest.TestCase):
             code = step_folders.run("c", self.work, [sys.executable, "-m", "foldtest.reader", os.path.join(self.work, "c", "in", "two.txt"),
                                                      os.path.join(self.work, "c", "out", "three.txt")])
         self.assertEqual(code, 0, self.log("c"))
+
+    def test_a_run_notes_what_of_its_row_it_used(self):
+        code = os.path.join(self.tmp, "code")
+        os.makedirs(os.path.join(code, "foldtest"))
+        for name, text in (("__init__.py", ""), ("entry.py", "import os, sys\n"
+                                                 "from bake.shared import paths, store\n"
+                                                 "inside, out = sys.argv[1:]\n"
+                                                 "text = open(os.path.join(inside, 'one.txt')).read() if os.path.exists(os.path.join(inside, 'two.txt')) else ''\n"
+                                                 "held = store.Store(paths.bake_store())\n"
+                                                 "held.reader().get('room', 'nowhere')\n"
+                                                 "held.close()\n"
+                                                 "open(out, 'w').write(text)\n")):
+            with open(os.path.join(code, "foldtest", name), "w") as handle:
+                handle.write(text)
+        self.steps["a"] = recipe.Code(writes=("one.txt", "spare.txt"))
+        self.steps["c"] = recipe.Code(reads=(("a", "*.txt"), ("b", "two.txt"), ("store", "room"), ("store", "exit")), writes=("three.txt",), entry="foldtest.entry")
+        own = os.path.join(self.work, "a", "out")
+        self.assertEqual(step_folders.run("a", self.work, self.command("a", "echo one > %s/one.txt; echo spare > %s/spare.txt" % (own, own))), 0, self.log("a"))
+        self.assertEqual(step_folders.run("b", self.work, self.command("b")), 0, self.log("b"))
+        with mock.patch.dict(os.environ, {"PYTHONPATH": code + os.pathsep + ROOT}):
+            status = step_folders.run("c", self.work, [sys.executable, "-m", "foldtest.entry", os.path.join(self.work, "c", "in"),
+                                                       os.path.join(self.work, "c", "out", "three.txt")])
+        self.assertEqual(status, 0, self.log("c"))
+        self.assertEqual(step_folders._done_record(self.work, "c")["touched"], {"opened": ["one.txt"], "asked": ["two.txt"], "kinds": ["room"]})
+        self.assertNotIn("touched", step_folders._done_record(self.work, "b"))
+        said = step_contract.held_against("c", self.work)
+        for line in ("files it never opened: spare.txt", "files it only looked for: two.txt", "pieces it never read: exit"):
+            self.assertIn(line, said)
+        self.assertIn("kept no list", step_contract.held_against("b", self.work))
+        self.assertRegex(step_contract.use_overview(self.work), r"^c +Python +opened +1 of +3 files, read +1 of +2 kinds of pieces$")
 
     def run_module(self, source):
         code = os.path.join(self.tmp, "code")

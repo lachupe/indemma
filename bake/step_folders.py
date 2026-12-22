@@ -524,6 +524,18 @@ def _record_problems(tag, record):
     return problems
 
 
+def touched(tag, record):
+    """What of its row one run of step `tag` used, by its Python record: {"opened": files of in/, "asked": files of in/ it only looked for,
+    "kinds": piece kinds it read}. A script in Godot leaves no record, and a result kept from an earlier run opens nothing."""
+    inside, seen = "work/%s/in/" % tag, {}
+    for how, name, _sum in record.get("reads", ()):
+        if name.startswith(inside):
+            seen.setdefault(name[len(inside):], set()).add(how)
+    named = [name for name in sorted(seen) if name in links(tag)]
+    return {"opened": [name for name in named if seen[name] != {"s"}], "asked": [name for name in named if seen[name] == {"s"}],
+            "kinds": sorted(set(record.get("kinds", {})) & set(kind_reads(tag)))}
+
+
 def _outside_problems(work, tag, record=None):
     """([problems], the step's BEFORE record): what changed outside the step's folder and the piece kinds written without a declaration;
     the kinds the step's record says it wrote count whether or not the journal saw a change."""
@@ -585,6 +597,8 @@ def check(work, tag, record=None, ran=None):
             change["frame_after"] = done["inputs"]["7s:frame_land.bin"]
         done["portal_change"] = change
     done["output_files"] = _output_files(out, done["out"])
+    if record is not None:
+        done["touched"] = touched(tag, record)
     if ran is not None:
         done["ran_s"] = round(ran, 1)
     done["key"] = hashlib.sha256(json.dumps({"out": done["out"], "written": done["written"]}, sort_keys=True).encode()).hexdigest()
