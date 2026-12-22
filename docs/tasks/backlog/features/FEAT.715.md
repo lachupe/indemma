@@ -143,3 +143,7 @@ UI half: build on indemma-libs fix/1332-new-session-1222 @ 8616a94e and the clie
 ## Note 2026-12-22
 
 The libraries' tip is now indemma-libs fix/1406-coloured-tell-1222 @ 3b9f3ba4 (replaces 8616a94e and 057e8ef9); the client side is docs/command-list-protocol-1222 @ ffd87fb596. The UI half starts on these once Client's bundle has landed.
+
+## Input for step 4, 2026-12-22
+
+MUME Testing: the client asked for prac in the same instant as the reply to its read before, and the core refused it as not idle (500 ms after the last sent line). Today the client must ask again. To settle in step 4: a hidden read asked within that half second waits its turn in the queue instead of being refused; a fight or the player's own lines still go first.
