@@ -231,11 +231,11 @@ commit's `Fixes:` trailer names (`tools/land_stages.py`) to stage `shots` and wr
 in one commit beside the CHANGELOG entry. The trailer is the ONLY source of "landed" (FIX.791): an id in a subject, a body, a
 branch field or a file name lands nothing, so an intake, verdict or triage commit can never put a ticket on the page.
 A fix commit carries it in its last paragraph, like `Changelog:` (`Fixes: MAPEDIT.1119, MAPEDIT.795`); name only the tickets
-the branch really changed, never one it left. The package prints those tickets' rooms (tools/room_fingerprint.gd --rooms) on
+the branch really changed, never one it left. The package prints those tickets' rooms (tools/room_fingerprint.gd --rooms: the room's view and the space roots and side doors a window draws for it, tools/lib/space_roots.gd) on
 main's world before its merges and on the landed world after; tools/room_changes.py writes per ticket whether they changed
 (<storage>/room-changes/ID.json, steps.log "room changes: N changed, M UNCHANGED"); an UNCHANGED ticket goes back to the
 pool at the feed with a `## Verification DAY: failed` section (steps.log "feed: held"), so it never waits for pictures;
-capture shows the word to the verifier and apply refuses a pass on an unchanged room (FIX.791 step 5). After each package the coordinator runs:
+two prints of different formats (the file's `_format`) give no word: no ticket is judged changed or unchanged and the pictures decide; capture shows the word to the verifier and apply refuses a pass on an unchanged room (FIX.791 step 5). After each package the coordinator runs:
 
 ```
 python3 tools/verify_tickets.py capture --queue          # or IDS...; --plan-only; --local (this machine's Godot)

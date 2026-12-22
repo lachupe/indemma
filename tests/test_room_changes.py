@@ -65,6 +65,25 @@ class RoomChangesTest(unittest.TestCase):
         self.assertIsNone(room_changes.changed("MAPEDIT.9", self.out))
         self.assertIsNone(room_changes.changed("MAPEDIT.3", self.out))
 
+    def test_prints_of_two_formats_give_no_word_and_never_changed(self):
+        old = {"4": ["room 4"], "5": ["room 5"]}
+        new = {"4": ["room 4", "entrance space:a from 4"], "5": ["room 5"], room_changes.FORMAT_KEY: "v2"}
+        self.assertFalse(room_changes.comparable(old, new))
+        room_changes.judge({"FIX.1": ["5"], "FIX.3": ["5"]}, old, dict(old), "abc", self.out)
+        self.assertIs(room_changes.changed("FIX.1", self.out), False, "an older word stands before the formats differ")
+        self.assertEqual(room_changes.judge({"FIX.1": ["4", "5"]}, old, new, "abc", self.out, landed={"FIX.1"}), {})
+        self.assertIsNone(room_changes.changed("FIX.1", self.out), "no word leaves no older word standing")
+        self.assertIs(room_changes.changed("FIX.3", self.out), False, "a ticket that did not land keeps its word")
+        tied = {"FIX.2": {"root": "FIX.1", "tip": None, "rooms": ["5"]}}
+        room_changes.judge_tied(tied, old, dict(old), "abc", self.out / "tied")
+        self.assertTrue((self.out / "tied" / "FIX.2.json").exists())
+        self.assertEqual(room_changes.judge_tied(tied, old, new, "abc", self.out / "tied"), {})
+        self.assertFalse((self.out / "tied" / "FIX.2.json").exists(), "no word removes the older tied word too")
+        again = dict(new)
+        self.assertTrue(room_changes.comparable(new, again))
+        self.assertEqual(room_changes.judge({"FIX.1": ["5"]}, new, again, "abc", self.out), {"FIX.1": False})
+        self.assertEqual(room_changes.digest(new["5"]), room_changes.digest(old["5"]), "a room's digest does not carry the format")
+
     def test_a_room_in_one_print_only_changed(self):
         result = room_changes.judge({"MAPEDIT.4": ["4"]}, {}, {"4": ["new room"]}, "abc", self.out)
         self.assertEqual(result, {"MAPEDIT.4": True})
