@@ -119,3 +119,7 @@ cut 4 GPU kit for land_mesh 1 prepared (not run, freeze): storage topics/shaders
 ## Request link 2026-12-22
 
 FIX.1415 is a dependency and a quoted source, not a request with a camera (requests none. dropped FIX.1415, which held camera unclear: the text of FIX.1415 names FIX.1242; say whose request it is with task_index.py set FIX.1415 --request=ID, or --drop-request=ID --note=WHY where it is only quoted)
+
+## Note 2026-12-22
+
+2026-12-22 17:17 lead: lands in a BAKE package by hand: land_vertex.gdshaderinc is in world_terrain_bake's include closure (far step wakes); landing_kind says runtime only until FIX.1419 lands. Out of the 22:00 bake (Shader 15:34); proof pinC after the coordinator's GO.
