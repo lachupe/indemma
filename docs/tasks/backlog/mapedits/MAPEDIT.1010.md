@@ -83,3 +83,7 @@ for these room keys, record the authored edit/provenance and undo, and link the
 shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome / batch / undo / visual acceptance: pending.
+
+## After bake1300, 2026-12-22
+
+Landed in main 89cca6448a without an independent review that names it; stays open until its picture is judged.
