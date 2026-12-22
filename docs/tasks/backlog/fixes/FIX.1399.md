@@ -50,3 +50,7 @@ Updated: 2026-12-21 (CET)
 Commit: none
 Implemented: nothing yet
 Next action: design the placement, then build
+
+## Built and reviewed, 2026-12-22
+
+fix/alt-hints-1222 @ b037cae241, on fix/slot-keys-1221 (lands after FIX.1397). One layout for all hints; icons named with their current key; a hint keeps its place in a fight; the newest three log lines stay clear (decided by the UX session, the user may change it). Fresh review: HOLD on b4c3f800b7, its three findings fixed in b037cae241. Not run in Godot yet; seven smokes queued. Open: the time of the first show, and a picture of a fight with Alt held for the user.
