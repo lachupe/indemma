@@ -8,10 +8,10 @@ renamed_from: []
 owner: "Skills and animations"
 review: {"reviewer": "indemma-reviewer-medium (fresh subagent)", "model": "claude-opus-5-6", "day": "2026-12-22", "sha": "534f7033d7cb", "verdict": "land", "check": ["skill_acts_smoke"], "remaining": "others' sneaking faded and the hidden player's own translucency are not built; the user's look is outstanding", "source": "feat524-review-2.md in the side-session notes; libraries judged at b5dabeb1fb, checks TestCombatLines", "topic": {}, "recorded_by": "02a725fe-e164-4782-b5b4-03d9faa32d39"}
 implementers: ["02a725fe-e164-4782-b5b4-03d9faa32d39", "Skills and animations"]
-stage: "handed-over"
+stage: "baking"
 branch: "feat/skill-acts-524-1222"
 worktree: "skill-acts-524-7f3b3c"
-stage_note: "PLEASE LAND sent 2026-12-22 23:4x: 1c5f756f93 on main efd2add370, gate --landing 7 of 7, no bake, with indemma-libs 780a841e14. Fading (feat/skill-fade-524-1222 294d063d39) stays back for the user's look at two pictures."
+stage_note: "package nb2"
 assignment: {"session": "02a725fe-e164-4782-b5b4-03d9faa32d39", "name": "Skills and animations", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "skill-acts-524-7f3b3c", "branch": "feat/skill-acts-524-1222", "started": "2026-12-22T08:32:20Z"}
 ---
 
