@@ -860,11 +860,35 @@
 			"source": "tripo-studio/supermobs-1119/necromancer/necromancer-rigged.glb",
 			"finish": "--smooth"
 		},
+		"res://assets/creatures/tripo/Night_Ferryman_Moss_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Night_Ferryman_Moss_Tripo.glb",
+			"source": "tripo-studio/tc1222g/finished/G05-night-ferryman.glb",
+			"finish": "--smooth --turn -90.0"
+		},
+		"res://assets/creatures/tripo/Night_Ferryman_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Night_Ferryman_Tripo.glb",
+			"source": "tripo-studio/tc1222g/finished/G05-night-ferryman.glb",
+			"finish": "--smooth --turn -90.0"
+		},
 		"res://assets/creatures/tripo/Ohurk_Uai_Grunt_Tripo.glb": {
 			"class": "big",
 			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Ohurk_Uai_Grunt_Tripo.glb",
 			"source": "tripo-studio/orcs-trolls-1/ohurk-uai-soldier/ohurk-uai-soldier-rigged.glb",
 			"finish": "--smooth"
+		},
+		"res://assets/creatures/tripo/Old_Boatman_Russet_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Old_Boatman_Russet_Tripo.glb",
+			"source": "tripo-studio/tc1222g/finished/G06-old-boatman.glb",
+			"finish": "--smooth --turn -90.0"
+		},
+		"res://assets/creatures/tripo/Old_Boatman_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Old_Boatman_Tripo.glb",
+			"source": "tripo-studio/tc1222g/finished/G06-old-boatman.glb",
+			"finish": "--smooth --turn -90.0"
 		},
 		"res://assets/creatures/tripo/Old_Treefolk_Tripo.glb": {
 			"class": "big",
@@ -939,11 +963,23 @@
 			"source": "tripo-studio/supermobs-1119/quickbeam/quickbeam-rigged.glb",
 			"finish": "--smooth"
 		},
+		"res://assets/creatures/tripo/Ragged_Idler_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Ragged_Idler_Tripo.glb",
+			"source": "tripo-studio/tc1222g/finished/G02-ragged-idler.glb",
+			"finish": "--smooth --turn -90.0"
+		},
 		"res://assets/creatures/tripo/Red_Eyed_Shroud_Tripo.glb": {
 			"class": "big",
 			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Red_Eyed_Shroud_Tripo.glb",
 			"source": "tripo-studio/people-1/dark-wraith/dark-wraith-rigged.glb",
 			"finish": "--smooth"
+		},
+		"res://assets/creatures/tripo/Red_Fist_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Red_Fist_Tripo.glb",
+			"source": "tripo-studio/tc1222g/finished/G07-red-fist.glb",
+			"finish": "--smooth --turn -90.0"
 		},
 		"res://assets/creatures/tripo/Restless_Revenant_Tripo.glb": {
 			"class": "big",
@@ -962,6 +998,24 @@
 			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Rime_Horror_Tripo.glb",
 			"source": "tripo-studio/supermobs-1119/ice-demon/ice-demon-rigged.glb",
 			"finish": "--smooth"
+		},
+		"res://assets/creatures/tripo/River_Master_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/River_Master_Tripo.glb",
+			"source": "tripo-studio/tc1222g/finished/G08-river-master.glb",
+			"finish": "--smooth --turn -90.0"
+		},
+		"res://assets/creatures/tripo/Road_Captain_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Road_Captain_Tripo.glb",
+			"source": "tripo-studio/tc1222g/finished/G09-road-captain.glb",
+			"finish": "--smooth --turn -90.0"
+		},
+		"res://assets/creatures/tripo/Road_Stray_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Road_Stray_Tripo.glb",
+			"source": "tripo-studio/tc1222g/finished/G01-road-stray.glb",
+			"finish": "--smooth --turn -90.0"
 		},
 		"res://assets/creatures/tripo/Roadworn_Wayfarer_Tripo.glb": {
 			"class": "big",
@@ -1089,6 +1143,12 @@
 			"source": "tripo-studio/people-2/farmer/farmer-rigged.glb",
 			"finish": "--smooth"
 		},
+		"res://assets/creatures/tripo/Tavern_Bruiser_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Tavern_Bruiser_Tripo.glb",
+			"source": "tripo-studio/tc1222g/finished/G04-tavern-bruiser.glb",
+			"finish": "--smooth --turn -90.0"
+		},
 		"res://assets/creatures/tripo/Tharbad_Chief_Tripo.glb": {
 			"class": "big",
 			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Tharbad_Chief_Tripo.glb",
@@ -1148,6 +1208,12 @@
 			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Wandering_Recluse_Tripo.glb",
 			"source": "tripo-studio/people-2/solitary-hermit/solitary-hermit-rigged.glb",
 			"finish": "--smooth"
+		},
+		"res://assets/creatures/tripo/Watchful_Guard_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Watchful_Guard_Tripo.glb",
+			"source": "tripo-studio/tc1222g/finished/G03-watchful-guard.glb",
+			"finish": "--smooth --turn -90.0"
 		},
 		"res://assets/creatures/tripo/White_Hand_Captain_Tripo.glb": {
 			"class": "big",
