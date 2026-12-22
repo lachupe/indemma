@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Note 2026-12-22
+
+2026-12-22 20:05 coordinator: bake1300 lands with 9 of these rooms (107107 108048 108049 108051 108064 108065 108068 108069 108073) on House kit's old-roof list (test_house_drawers_ratchet, fix/bake1300-roof-record-1222 @ e2ee312b5d) by the user's 'land it' (~19:55). Real fault: spider web tunnels get a house roof. Cure @ bf8aff15a0 goes into the next bake (with House kit B found.json refresh); after it the 9 leave the list (lower the ratchet). The other 3 (5995, 103028, 112597) are real houses.
