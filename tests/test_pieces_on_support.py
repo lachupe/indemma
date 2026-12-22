@@ -15,7 +15,6 @@ from bake.shared import fineio, land_codecs
 from bake.side_pieces import support
 
 
-
 class SupportSurface(unittest.TestCase):
     def test_no_floor_is_a_ground_of_its_own(self):
         # a built floor the land holds over its outline, a deck drawn as a strip its way keeps clear: reading either's level as ground stood

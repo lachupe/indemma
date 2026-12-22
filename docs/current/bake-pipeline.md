@@ -386,6 +386,7 @@ the folder check after it is 0.4-5 s. A Godot step's time includes its wait for 
 | 1t | terrain facts of this map and its area masks | Python | store 1m `area_mask`, 3l `layout_elevation` | store `terrain_fact`, `terrain_fact_area` | 2.4 s |
 | 3 | edges: every side of every room one edge with its kind | Python | store 7 | store 14 kinds (no file) | 812.8 s |
 | 3r | rooms: every room's facts | Python, parallel | store 3 | rooms.json.gz/var, 3 kinds | 53.0 s |
+| 3y | verify the edges and the doors; a fault stops the bake before the land | Python | store (edge, door, edge_land) | verdict pieces | not timed |
 | 5 | land bake, stage 1 (no ledges) | Python, parallel tiles | 2p 3l; store 1m 1r 1t 2 3 3l 3r | 52 land files (4.5 GB), 57 kinds | 745.4 s |
 | 6e | edges on the land: the edge table answered by stage 1's land | Python | 2p 3l 3r 5; store 11 | edges_land.json.gz, 3 kinds | 92.8 s as Godot |
 | 6c | the cave shell's rooms and frames | Python | store 3 6e | 2 kinds | 7.7 s |
@@ -396,22 +397,27 @@ the folder check after it is 0.4-5 s. A Godot step's time includes its wait for 
 | 7c | the cover map, the ground field and the final world.json (the paint's fields merged) | Python | 7; store (paint.world.entry) | cover.bin/json, ground_field.bin, world.json/var; cover_field.world kinds | |
 | 7y | verify the land: every check whose files are finished here; a fault stops the bake | Python | 3 7 7p 7c; store (ledges) | verdict pieces | 53 s |
 | 7s | the side pieces, the frames' land, the way walls, the hand lines' sides in the receipt book | Python | 7; store (shell, receipt book) | side_pieces.bin, side_ways.json.gz, frame_land.bin; side kinds, way_wall, receipt book | |
+| 7sy | verify the sides: the frames' water, the hidden doors, what stands on the land; counts of the sides nothing holds | Python | 7 7c 7s | verdict pieces | not timed; its checks take 13 s one by one |
 | 7k | the cave shell and the play zones | Python, parallel | 7 (edges.json.gz); store (way ends, sides, gates, walls) | cave_shell.bin, play_zones(_cave).json, play_zones.var; shell way kinds | |
+| 7ky | verify the caves: each cave room in its owner's stone | Python | 7k | verdict pieces | not timed; 5 s alone |
 | 8s | the ground ways seated on the final land, every way's heights | Python | 2p 3l 3r 6e 7; store 17 | 8 kinds | 201.0 s as Godot |
 | 8w | the game's way records from the pieces, the way lines' hand receipts | Python | store 12 | ways.json.gz/var, hand_receipts.json | 5.7 s |
 | 8 | found land: the layout into the store | Python | 2p 3l 3r 7 8w | found_land.json, overlay.var, 4 kinds | 102.1 s as Godot |
 | 8o | who draws the ground at every point | Python | 7; store 4 | ground_owners.json.gz | 4.6 s |
 | 8i | the land's inputs: country, regions' rock, owned cells, palette | Python | 7; store 4 | land_inputs.bin, 6 kinds | 10.3 s |
 | 8x | the game's layout binary from the store | Python | store 4 | layout.var, room_rows.bin, 1 kind | 7.5 s |
+| 8y | verify the ways, the hand receipts and the layout, before the first Godot step | Python | 7 7c 7k 8w 8x; store (layout) | verdict pieces | not timed |
 | 8g | the far land's ground rasters as the far draw binds them: grounds, roads, offsets, cover cells, room mask (the game's GroundRaster) | Godot | 7; store 4 | 2 kinds | |
 | 8f | the far levels drawn and packed: the planner keys every tile by the bytes the far shader samples in its footprint (the stored rasters, heights, classes, sea mask, faces, land layers, its field picture) and Godot draws only the tiles whose bytes changed or have no kept draw on this driver; `python3 -m bake.far.far_levels --plan --in=DIR` lists them with the parts and rooms that changed, drawing nothing | Godot | 7; store 7 | far_levels.0-3.bin, 13 kinds | 367.9 s |
 | 8t | the rooms' ground and trees produced where their input changed | Godot shards | 3r 7 8 8w 8x, features.json.gz | 4 kinds | 177.0 s |
 | 8tp | the room tiles packed where a room changed | Python | store 3 | 3 kinds | 38.4 s |
 | 8te | room_tiles.bin from the store | Python | store 4 | room_tiles.bin | 0.7 s |
 | 9 | the release's manifest and the game's binary twins of its JSON files | Python | every release file | manifest.json | 6.8 s |
-| 10 | verify the release: what 7y could not judge, 7y's verdicts read back | Python | every release file, 9; store 7 7y | verified.json | 18 s |
+| 10 | verify the release: the far levels and the manifest; every earlier verdict read back | Python | every release file, 9; store 3 3y 6w 7y 7sy 7ky 8f 8y | verified.json | 18 s before its checks moved |
 
-Step 7's tail (7p 7v 7c 7y 7s 7k, FEAT.604) was one step (645.2 s with step 7, cold); each world file's final step is `bake/recipe.py world_file()`. Three steps run Godot (8g, 8f, 8t); the rest are Python. 6c, 6w, 7v, 7y, 8s, 8g, 8t and 8tp write only pieces. The four
+Step 7's tail (7p 7v 7c 7y 7s 7sy 7k 7ky, FEAT.604) was one step (645.2 s with step 7, cold); each world file's final step is `bake/recipe.py world_file()`. Three steps run Godot (8g, 8f, 8t); the rest are Python. 3y, 6c, 6w, 7v, 7y, 7sy, 7ky, 8s, 8y, 8g, 8t and 8tp write only pieces.
+The verify stands in six steps (3y 7y 7sy 7ky 8y 10), each behind the last writer of what its checks read: `STAGES` in `bake/verification/checks.py`. A red
+check stops the bake at its step. The four
 longest (3, 5, 7, 8f) are two thirds of the bake. The end results: the release files in `data/world` (step 11), manifest.json,
 verified.json, and the pieces pushed with the store (step 12).
 

@@ -1,6 +1,6 @@
 """way.side (FIX.794, FIX.793 S3): every way through a side is decided once, by WaySides' rows() in the edge step (edges.json.gz "sides"), and the
 way records carry those rows unchanged into ways.json.gz "sides" for the game. The two files of one bake are held to it by the verify's check
-`way_sides` (step 10, bake/verification/way_rules.py drifted()); here its rule and the few stages that may write a row, on made-up rows.
+`way_sides` (step 8y, bake/verification/way_rules.py drifted()); here its rule and the few stages that may write a row, on made-up rows.
 
     python3 -m unittest tests.test_way_sides_carried
 """

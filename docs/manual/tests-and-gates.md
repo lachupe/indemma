@@ -26,7 +26,7 @@ Ask what the rule is about. The test declares only what it needs; when it runs f
 | The rule is about | Write | It runs |
 |---|---|---|
 | Code, or a committed file | A Python test on made-up input, no header | At night, on the land list if listed, and before every bake |
-| What the bake wrote | A check in `bake/verification/` with its row in `data/verify_bands.json`; its test holds a made-up red and green case | In the bake: land checks at step 7y, the rest at step 10. The test before the bake |
+| What the bake wrote | A check in `bake/verification/` with its place in `STAGES` and its row in `data/verify_bands.json`; its test holds a made-up red and green case | In the bake, right behind the last step that writes what it reads: 3y, 7y, 7sy, 7ky, 8y or 10. The test before the bake |
 | Whether the client behaves | A `# tier: fast` smoke on `tests/small_world.gd` | When changed, and at night |
 | Whether the game reads or draws the baked world | A `# tier: map` smoke with `# world: readonly` on line 2, unless it changes the world | When changed, and at night; all read-only ones share one world |
 | Length, stress or a sweep over every body | `nightly`, or a `NAME@full` variant beside a short default | At night |

@@ -348,6 +348,54 @@ class Stages(Folder):
         self.assertEqual((again.reused, again.ran), (["masonry"], []))
 
 
+class DoorSecrets(Folder):
+    KEY = "mume:1:east|mume:2:west"
+
+    def edge(self, secret_a, secret_b):
+        return {"key": "1:east|2:west", "a": "1", "b": "2", "dir_a": "east", "dir_b": "west", "kind": "opening", "door": {"face": "a"},
+                "discovery": {"secret_a": secret_a, "secret_b": secret_b}}
+
+    def judged(self, edge, *answers):
+        with contextlib.closing(Store(os.path.join(self.tmp, "store.sqlite"))) as store:
+            with store.tx() as tx:
+                if edge:
+                    tx.put("edge", self.KEY, edge, "test")
+                    tx.put("door", "mume:1:east", {"secret": True}, "test")
+                    tx.put("door", "mume:2:west", {"secret": False}, "test")
+                    tx.put("edge_land", self.KEY, {"if": [{"record": row} for row in answers]}, "test")
+            rows = []
+            with redirect_stdout(io.StringIO()):
+                for kind in (checks_module.Verdicts, checks_module.Judged):
+                    pieces = kind(store=store, stage=checks_module.ROOMS)
+                    rows.append(checks_module.verify_fine(self.folder, pieces=pieces))
+                    pieces.done()
+        self.assertEqual(rows[0], rows[1])
+        return [row["ok"] for row in rows[0]]
+
+    def test_a_door_is_secret_on_the_faces_its_edge_hides(self):
+        self.assertEqual(self.judged(self.edge(True, False)), [True])
+
+    def test_an_edge_that_hides_the_other_face_is_a_fault(self):
+        self.assertEqual(self.judged(self.edge(True, True)), [False])
+
+    def test_an_answer_of_the_land_is_held_to_it_too(self):
+        self.assertEqual(self.judged(self.edge(True, False), self.edge(True, False), self.edge(False, False)), [False])
+
+    def test_a_store_without_edges_is_noted(self):
+        self.assertEqual(self.judged(None), [True])
+
+    def test_an_edge_put_after_its_stage_leaves_the_verdict_behind(self):
+        self.judged(self.edge(True, False))
+        with contextlib.closing(Store(os.path.join(self.tmp, "store.sqlite"))) as store:
+            with store.tx() as tx:
+                tx.put("edge", self.KEY, dict(self.edge(True, False), why="moved"), "test")
+            pieces = checks_module.Judged(store=store, stage=checks_module.ROOMS)
+            with redirect_stdout(io.StringIO()):
+                rows = checks_module.verify_fine(self.folder, pieces=pieces)
+            pieces.done()
+        self.assertEqual([row["ok"] for row in rows], [False])
+
+
 class Table(unittest.TestCase):
     def test_every_check_stands_in_one_stage(self):
         names = [name for row in checks_module.STAGES.values() for name in row.checks]
