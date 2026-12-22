@@ -5,10 +5,10 @@ import numpy as np
 from bake.shared import walk_opening
 from bake.room_rules import wall_kits
 from bake.inputs import folk
-from bake.edges import door_look, doors, kit_face, portal_look, way_opening
+from bake.edges import door_look, doors, kit_face, portal_look, portals, way_opening
 from bake.room_rules.room_facts.catalogue import SIDES
 from bake.room_rules.room_facts.layout import WORLD
-from bake.room_rules.side_records import geometry
+from bake.room_rules.side_records import door_models, geometry
 from bake.water import mouth_water
 
 SCHEMA = 1
@@ -284,12 +284,19 @@ def within(layout, e, space):
     return all(layout.frame_of(str(e.get(f, ""))) == space for f in FACES if e.get(f))
 
 
+def hobbit_door(step, e, portal):
+    return str(portal.get("piece", "")) in door_models.HOUSE_ICONS and str(part(e, "door").get("leaf", "")) in door_look.BUILT_LEAVES \
+        and portals.Portals(step).hobbit_house(e)
+
+
 def model_of(step, e, portal):
     model = "" if portal.get("piece") == "window" else str(portal.get("entrance_model", ""))
     if not model and portal and str(portal.get("piece", "")) not in LAND_PIECES:
         model = str(portal.get("model", ""))
     if model:
         return "model:" + str(portal.get("space", "")), "the portal's entrance model draws leaf, cover and frame"
+    if hobbit_door(step, e, portal):
+        return "model:" + str(portal.get("space", "")), "the hobbit's house at this front has a round door of its own (SmialModel, FIX.1539)"
     layout = step.layout
     spaces = {f: layout.space_of(str(e.get(f, ""))) for f in FACES if e.get(f) and layout.of(str(e.get(f, "")))}
     for f, space in spaces.items():

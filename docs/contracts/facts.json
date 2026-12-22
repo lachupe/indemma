@@ -2744,7 +2744,8 @@
    ],
    "guards": [
     "tests/test_way_sides_carried.py",
-    "tests/test_edges_sides.py"
+    "tests/test_edges_sides.py",
+    "tests/test_edges_portals.py"
    ],
    "drawn_check": "",
    "ticket": "FIX.794 step 1 (writer); step 2 WayObject reads it; FIX.793 S3 the stretch table reads the window",

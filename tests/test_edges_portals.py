@@ -6,11 +6,11 @@ from unittest import mock
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT]
-from bake.room_rules import model_pool  # noqa: E402
+from bake.room_rules import model_doors, model_pool  # noqa: E402
 from bake.inputs import reading_rows
 from bake.layout_py import layout_placement
 from bake.room_rules.side_records import door_models
-from bake.edges import portal_look, portals  # noqa: E402
+from bake.edges import portal_look, portals, way_sides  # noqa: E402
 from tests.test_edges_doors import PAIR, door, emitted, piece, table, way, world  # noqa: E402
 
 SPACE = "space:made-up"
@@ -430,6 +430,35 @@ class TheFrontAndTheLeaf(unittest.TestCase):
         step = entered_world(said={"1": "You can squeeze down into a dark hole here."})
         self.assertTrue(emitted(step)["1:east|2:west"]["portal"]["ramp"])
         self.assertFalse(emitted(entered_world())["1:east|2:west"]["portal"]["ramp"])
+
+
+class TheDoorOfAHobbitsHouse(unittest.TestCase):
+    def drawer(self, leaf="plank", **said):
+        way_in = row(**said)
+        way_in["into"].update(icon="house")
+        step = entered_world({"1": {"east": door(["2"])}, "2": {"west": door(["1"])}}, {"1": [way_in]})
+        step.catalogue.rooms["2"]["name"] = "A Snug Hobbit Hole"
+        made = emitted(step)["1:east|2:west"]
+        made["door"] = dict(made["door"], leaf=leaf)
+        piece(step, "2").update(frame=SPACE, space=SPACE)
+        return way_sides.row(step, made)["drawer"]
+
+    def test_the_house_at_its_front_carries_the_ways_door(self):
+        self.assertEqual(self.drawer(), "model:" + SPACE)
+
+    def test_a_thicket_or_a_field_gate_before_the_house_stays(self):
+        for leaf in ("thicket", "field_gate"):
+            self.assertEqual(self.drawer(leaf), "way_object", leaf)
+
+    def test_a_way_that_is_not_the_front_keeps_its_leaf(self):
+        self.assertEqual(self.drawer(front={"room": "9", "to": "2", "dir": "north"}), "way_object")
+
+    def test_every_house_the_game_may_stand_there_has_a_door_of_its_own(self):
+        with open(os.path.join(ROOT, "data/props/hobbit_holes.json"), encoding="utf-8") as handle:
+            models = json.load(handle)["models"]
+        for name, model in models.items():
+            if "retired" not in model:
+                self.assertTrue(model_doors.own_leaf(model["path"], "front"), name)
 
 
 if __name__ == "__main__":
