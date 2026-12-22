@@ -374,13 +374,7 @@ requested, and is named as off-screen in the report.
     `surround`, `water`; `figure` (every drawn part of the player's figure, its mount and the peek's ghost, so their
     shadows go too; the carried lantern stays, it lights the room), `particles` (every GPUParticles3D and
     CPUParticles3D, and the weather's rain, snow and bolts) and `boats` (every boat afloat). These three move on the
-    wall clock or from an unseeded start, so no two runs draw them alike (FIX.1478). `cover` leaves out the ground
-    clutter, both CoverClutter layers (cover and grass) only, not PlaceCover's ground cover or MapFiller's trees, through
-    CoverClutter.shown (never `visible`, which its frame step sets): hidden, each layer keeps its chunks and totals undrawn
-    (its frame step sets `visible` false) and stops building; shown again, it draws the same chunks and goes on from
-    where it stood (FIX.1493). Each `#shot` reply carries `clutter`: per layer its totals (CoverClutter.totals()) and
-    the caps in force for its tier (with `fill_share`), as they stand at the picture's frame (hidden: as they stood at
-    the hide), so a list tells whether a cap was reached at a view.
+    wall clock or from an unseeded start, so no two runs draw them alike (FIX.1478).
   - `#hide pieces ACCENT,...|none`: a side's barrier pieces of those accents (rocks, lip, cairns...), `face` (every
     face_* dressing), `terrain-rock` (the rooms' own rock dressing): which draws a rock along a rim.
   - `#dial on|off|all|levels-off`: the distance dial as data/render/distance_dial.json has it, off (the pictures of before), or

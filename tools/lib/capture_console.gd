@@ -495,7 +495,6 @@ func _shot(args: PackedStringArray, reply: Dictionary) -> String:
 		for frame: int in range(BLACK_WAIT_FRAMES):
 			await RenderingServer.frame_post_draw
 		picture = tree.root.get_texture().get_image()
-	reply["clutter"] = looks.clutter()
 	looks.show_all()
 	if app.world_clock.known():
 		reply["hour"] = app.world_clock.hour
