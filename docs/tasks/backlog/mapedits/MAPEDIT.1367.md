@@ -136,3 +136,7 @@ See the [Rivendell brief](../../../plan/rivendell-art.md) for the user's separat
 ## Decision 2026-12-11 (mapedit-decide-1211)
 
 The user, 2026-12-11: raise the river a bit. Direction: the Bruinen sits higher in Rivendell's gorge so the city and its bridge read from outside; start with a hand height line near 7491 and judge it on a picture.
+
+## Note 2026-12-22
+
+2026-12-22, the user: the valley is too deep and a huge cliff; the whole placement of the miniature is now FEAT.733, the first part of Rivendell. Judge bake1300's raised river as its starting point.
