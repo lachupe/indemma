@@ -8,7 +8,7 @@ import os
 import sys
 
 from bake.inputs.rect_points import drawn_at, drawn_cell
-from bake.inputs.spaces import way_in_of
+from bake.inputs.way_in import way_in_of
 from bake.land import house_solve, land_lay, landform_field, settle_rows, solve_regions, water_falls
 from bake.land.area_solve import drops_across
 from bake.land.held import Asked, Held, LeftOut

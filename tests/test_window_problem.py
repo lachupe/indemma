@@ -18,7 +18,7 @@ sys.path.insert(0, ROOT)
 
 import test_warm_read_back as warm  # noqa: E402
 
-from bake.inputs.spaces import way_in_of  # noqa: E402
+from bake.inputs.way_in import way_in_of  # noqa: E402
 from bake.land import landform_field, solve_prepare, solve_regions, story, window_pieces, window_solve  # noqa: E402
 from bake.land.held import Asked, Growing, Held, NotHeld  # noqa: E402
 from bake.land.knowledge import LAYER_DEFAULTS  # noqa: E402

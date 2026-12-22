@@ -94,7 +94,7 @@ from bake.shared import manifest, story_cache, tile_keep  # noqa: E402
 from bake import bake_inputs  # noqa: E402
 from bake.inputs.rect_points import rect_of  # noqa: E402
 from bake.inputs.spaces import (FOUND_PATH, land_cells, apply_positions, apply_rects, mmapper_cells, bake_paths, client_spaces, found_bake, placed_cell,  # noqa: E402,F401
-                         spaces_of, drawn_floors, off_land, land_kept, story_rows, vacated_cells, lay_vacated, land_spaces, way_in_of)
+                         spaces_of, drawn_floors, off_land, land_kept, story_rows, vacated_cells, lay_vacated, land_spaces)
 from bake.shared import game_rows, godot_variant, stage_clocks, step_pieces  # noqa: E402
 from bake.shared.common import flow_order  # noqa: E402,F401
 from bake.shared.ctx import configured_workers  # noqa: E402
