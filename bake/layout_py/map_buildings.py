@@ -267,7 +267,7 @@ class MapBuildings:
             and rx.rects_overlap(ml.rect_of(layout, room), ml.rect_of(layout, other))
 
     def housed(self, rid):
-        if look.hollow_room(self.w, rid) and not self.w.resolve(rid).get("building"):
+        if self.w.up_a_tree(rid) and look.hollow_room(self.w, rid) and not self.w.resolve(rid).get("building"):
             return False
         if self.encloses(rid):
             return True

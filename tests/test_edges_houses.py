@@ -288,6 +288,12 @@ class WhichRoomsStandAsOneBuilding(Made):
                 step.catalogue.rooms["1"]["fields"]["terrain"] = ["TUNNEL"]
                 self.assertEqual(self.index(step).key_of("1"), key)
 
+    def test_a_cellar_cave_on_the_ground_is_asked_as_before(self):
+        step = town(2, hand={"1": {"sky": "underground"}}, names={"1": "A Cave under the House"})
+        step.catalogue.rooms["1"]["fields"]["terrain"] = ["CAVERN"]
+        with mock.patch.object(map_buildings.MapBuildings, "encloses", return_value=True):
+            self.assertTrue(self.index(step).housed("1"))
+
 
 class TheRoomsUnderAModel(Made):
     def test_every_room_of_every_house_is_under_its_houses_model(self):
