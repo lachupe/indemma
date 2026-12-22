@@ -1,7 +1,7 @@
 ---
 id: "FEAT.651"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
@@ -11,8 +11,7 @@ topic_plan: "docs/plan/loading-track.md"
 fast_check: "tools/asset_list.py and the release set check before and after"
 deep_check: "None: no room places the file"
 landed: "a02c4899dff3 2026-12-17"
-stage: "live"
-stage_note: "Coordinator \u00b7 identify builder with ticket_review.py attribute FEAT.651 --session=ID \u00b7 Coordinator \u00b7 scenario \u00b7 The release set's video total falls by the file's size or the file is a normal size"
+user_word: {"quote": "its gone, close", "day": "2026-12-17", "source": "status page answer a07837f96a1f, 2026-12-17 22:07 UTC, to the question about FEAT.651", "recorded_by": "de1f7735-7aa1-43a8-b8e6-bbcdf0609d17"}
 ---
 
 # FEAT.651 — Fornost_Tile.glb takes 235 MB of video memory and is placed nowhere: retired, with the Rivendell valley model
@@ -65,3 +64,9 @@ Blockers / unverified: no capture Godot run; video memory 235 MB is the study's 
 ## Independent review
 
 Reviewer: an independent reviewer (not named), 2026-12-16. Judged SHA: a02c4899df. That is the landed commit. Verdict: LAND. Original: <storage>/reviews/feat651-review.md.
+
+## Closed by the user, 2026-12-17
+
+> its gone, close
+
+Source: status page answer a07837f96a1f, 2026-12-17 22:07 UTC, to the question about FEAT.651. Recorded by de1f7735-7aa1-43a8-b8e6-bbcdf0609d17.
