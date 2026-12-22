@@ -53,3 +53,7 @@ The user asked whether the houses go to the House kit session. Proposed to it: o
 ## Split agreed with House kit, 2026-12-22
 
 House kit (board 1378006ff7e7): kit houses bring their own levels, built into the same mesh, now an acceptance line of FEAT.692; do not pass them through leveled() again. Going, not to be repaired: Timbered_House, Cozy_Cottage, Hobbit_Stone_Cottage, Tudor_Cottage, Hobbit_Mossy_House. Staying, this ticket's: the two watchtowers, Bree_East_Gate_Tower, city gates and forts, orcish and troll places, crypts, trees, tents and hives (162 places: tools/house_drawers.py, row stays) and models placed by hand. The full list follows. portal_icon.gd is held by House kit until 13:00 on 2026-12-22: tell them before touching it.
+
+## Triangles or pixels, 2026-12-22
+
+The 2026-12-07 tours (docs/perf/tour-results.md) speak against triangles as the main GPU cost: Bree road 0.80 M and Mirkwood road 2.50 M drawn primitives take 16.5 and 16.2 ms on the RTX 3060 Ti, 0.86 M and 2.59 M take 137.6 and 138.0 ms on the laptop (both Full, Forward+). Different scenes and an old build, so no proof. The laptop decides on 2026-12-22: probe/pixels-triangles-1222 takes half the resolution at the same triangles, and the coarsest levels at the same pixels, in one run at 117089 and 8778.
