@@ -12,39 +12,39 @@ verification: {}
 # FIX.1414 — Bushes and hedges draw bright lime beside near-black trees: the drawn leaves carry a saturated green the room's muting never reaches
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: Graphics, 2026-12-22, board 3cd738c7d80c, room 117063 on the laptop: "The bushes and hedges are bright lime with large flat facets, the trees beside them almost black".
+Outcome: bushes, hedges, thickets and grass tufts drawn in code take their colour from their material, so each room mutes them like every other plant.
+Out of scope: shapes, triangles and level distances (the large far leaves follow under FEAT.113); the darkness of the trees (sky light and shade, Graphics).
+Depends on: nothing.
+Constraints: the shader stays as it is; twigs stay brown, dry bushes straw.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: the leaf colour, `src/runtime/rooms/field_foliage.gd:leaf_colour`.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- In room 117063 on the laptop preset the bushes and hedges are a muted green close to the trees, not lime.
+- Twigs are still brown, dry bushes and the tussock still straw.
+- Shapes and triangle counts are the same as before on every level.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+cover_plan_smoke, graphics_settings_smoke, barrier_preload_smoke, gpu_readback_smoke, meshy_looks_smoke.
+Capture rooms: 117063
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- Cause and measurements: `<storage>/topics/vegetation-1221/lime-bushes.md`; the fix and its computed colours: `<storage>/topics/vegetation-1221/fix1414.md`.
+- Computed for room 117063: leaf mean (87,101,54) before, (49,51,36) after, the same as the bush texture these plants replaced.
+- The tussock has a straw colour of its own (Vegetation, 2026-12-22): the shared green would draw it much darker than its old model.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-22 CET
+Commit: fix/lime-bushes-1222 @ 5455abf53bc719f29e83d7bf6e7e766a651edc7b
+Implemented: colour on the material, neutral tones in the vertices
+Validation: gate queued (job plants-gates-1222)
+Next action: gate, one picture before and after, fresh review
+Blockers / unverified: nothing seen in a running game yet
 
 ## Note 2026-12-22
 
