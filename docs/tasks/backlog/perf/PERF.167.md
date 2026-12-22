@@ -99,3 +99,7 @@ Review: LAND WITH NOTES. Performance holds the hand-over: before.log against aft
 ## First builds measured again, 2026-12-22
 
 Hold lifted. 400 rooms walked from room 6321, headless, arch, alternating, one Godot at a time, load 7 to 9. Base 9bb3d5e71c, branch ada369779c. First build, mean ms a room: base 4.43 and 4.82, branch 4.72 and 4.56 (a warm-up run of the base before them 4.54, not counted). Repeated builds: base 2.48 to 2.61, branch 2.53 to 2.64. The facts phase is the same (1.20 to 1.30 first, 0.33 to 0.35 after). 95th percentile of the first pass: base 6.1 and 6.3, branch 7.1 and 6.8, two runs each: a small rise, not explained. The earlier 19.0 against 9.1 was the loaded machine. So the packed wall facts cost no speed and gain none in building; what they give is 570 MB of heap. Evidence: <storage>/perf/window-1222 (cold-2 to cold-5). Before landing: main has gained ShellFacts.deck_ways (FIX.752, df8eb6afcc), which conflicts in shell_facts.gd and room_tiles_smoke.gd and needs a place in the packed records; then doors, segments and instance_cache smokes, and the ADR line on why a row is rewritten.
+
+## Note 2026-12-22
+
+2026-12-22 23:45 coordinator: NOT on main: reverted out of no-bake package h (efd2add370) because its world_rows.gd change reruns bake steps 8f/8g/8t. Goes into the next bake as new commits (revert-of-revert or cherry-pick). The 'landed' line from old trailers is wrong.
