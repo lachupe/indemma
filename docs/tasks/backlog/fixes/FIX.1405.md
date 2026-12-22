@@ -50,3 +50,7 @@ Implemented: tools/room_notes.py says_same(): two items are one thing only when 
 Validation: over all 29991 room records old and new room_entry differ in 126 rooms, 132 lines come back (all on Missing, none lost); thirty read, 29 are a different thing, one ("inn ruins south" beside "remains of a two-storey inn south") is the same inn, missed because stem_set() drops words of three letters.
 Next action: regenerate data/world/room_notes.json.gz with tools/room_record.py notes (needs data/world/room_records of the main checkout); no bake, no client twin.
 Blockers / unverified: the three-letter word gap is not part of this ticket.
+
+## Lead's reading 2026-12-22
+
+Code read and agreed (fix/1405-card-same-side-1222 @ 61483050a1): a shared side word is no shared thing; 132 missing lines come back in 126 rooms. NOT visible to anybody until data/world/room_notes.json.gz is made anew, and it must not be made from the main checkout's data/world/room_records: those are of 2026-11-12, older than the re-keying of every room (FIX.915, 2026-12-05). Order: a fresh room_record run on the world of the 13:00 bake, then room_record.py notes. Known leftover: words under four letters never match, so 'inn ruins south' stands beside 'remains of a two-storey inn south'.
