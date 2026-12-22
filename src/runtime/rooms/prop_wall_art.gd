@@ -121,7 +121,7 @@ static func wall_parts(room: MapRoomView, side: int) -> Array[Dictionary]:
 		return none
 	var sockets: Dictionary = BuildingIndex.resolved(catalogue, "sockets")
 	if not sockets.has(room.id) or bool(RoomBuild.side(room, side).get("outside_model", false)):
-		return pieces.wall_parts(ways, catalogue.layout, room.id, side, windowed_files())
+		return pieces.wall_parts(ways, catalogue.layout, room.id, side)
 	var finishes: Dictionary = BuildingIndex.resolved(catalogue, "finishes")
 	var outer: bool = false
 	for key: String in pieces.keys_along(ways, catalogue.layout, room.id, side):
@@ -129,12 +129,6 @@ static func wall_parts(room: MapRoomView, side: int) -> Array[Dictionary]:
 	var rect: Rect2 = catalogue.layout.rect_of(room.id)
 	var cells: Vector2 = Vector2(rect.size.y, rect.size.x) if side % 2 == 0 else rect.size
 	return house_parts(TypedRead.dict(finishes, room.id), side, outer, cells)
-
-static func windowed_files() -> PackedStringArray:
-	var files := PackedStringArray()
-	for kit: String in WINDOWED_KITS:
-		files.append(str(TypedRead.dict(WallKits.row(kit), "files").get("wall_detail", "")))
-	return files
 
 static func house_parts(finish: Dictionary, side: int, outer: bool, cells: Vector2) -> Array[Dictionary]:
 	var half: float = Grid.SIZE / 2.0
@@ -199,10 +193,8 @@ static func opening_stretch(stretch: Dictionary) -> bool:
 	if kind in PLAIN_WALL or kind == "pier":
 		return false
 	if kind == "wall_detail":
-		return str(stretch.get("kit", "")) in WINDOWED_KITS
+		return WallKits.windowed(str(stretch.get("kit", "")))
 	return true
-
-const WINDOWED_KITS: Array[String] = ["elven_house", "elven_house_ruined"]
 
 static func fresco_slot(room: MapRoomView, sides: Array[Dictionary], taken: Array[Vector3], toward: String) -> Dictionary:
 	var named: int = BakedRooms.SIDES.find(toward) if not toward.is_empty() else -1
@@ -443,7 +435,7 @@ static func close_windows(room: MapRoomView, side: int) -> void:
 		if piece == null or piece.mesh == null or RoomSides.piece_kind(piece) != "wall_detail":
 			continue
 		var kit: String = room.side_kits[side] if side < room.side_kits.size() else room.wall_kit
-		if not str(piece.get_meta("wall_kit", kit)) in WINDOWED_KITS:
+		if not WallKits.windowed(str(piece.get_meta("wall_kit", kit))):
 			continue
 		piece.mesh = plain.mesh
 		piece.material_override = plain.material_override
@@ -565,7 +557,7 @@ static func place_wall_art(group: Node3D, room: MapRoomView, sides: Array[Dictio
 		var choices: Array[Dictionary] = art_choices(spec, art, room, catalogue, overlay, key)
 		var places: Array[Dictionary] = []
 		for side: int in ([] if choices.is_empty() else art_sides(room, sides, taken, art, walls)):
-			if str(art.get("cover", "")) in WALL_COVERS:
+			if str(art.get("cover", "")) in WallKits.solid_for_art():
 				close_windows(room, side)
 				walls[side] = wall_stretches(room, side)
 			var normal: Vector3 = room.normals[side]

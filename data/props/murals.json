@@ -2843,7 +2843,10 @@
 						"any"
 					],
 					"wish": "elven painted battle scenes, Elves in bright mail against orcs, on stone",
-					"quote": "paintings with battle scenes on the wall"
+					"quote": "paintings with battle scenes on the wall",
+					"also": [
+						"elf-centre-wyrm-victory"
+					]
 				}
 			]
 		},

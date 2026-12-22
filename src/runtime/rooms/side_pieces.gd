@@ -705,7 +705,7 @@ func wall_face_depths(ways: BakedEdges, id: String, side: int, normal: Vector3) 
 		return Vector2(jamb.x if jamb.x >= 0.0 else maxf(wall.x, 0.0), jamb.y if jamb.y >= 0.0 else maxf(wall.y, 0.0))
 	return Vector2(-1.0, -1.0)
 
-func wall_parts(ways: BakedEdges, layout: MapLayout, id: String, side: int, windowed: PackedStringArray) -> Array[Dictionary]:
+func wall_parts(ways: BakedEdges, layout: MapLayout, id: String, side: int) -> Array[Dictionary]:
 	var parts: Array[Dictionary] = []
 	var rect: Rect2 = layout.rect_of(id)
 	var cells: Vector2 = Vector2(rect.size.y, rect.size.x) if side % 2 == 0 else rect.size
@@ -717,6 +717,7 @@ func wall_parts(ways: BakedEdges, layout: MapLayout, id: String, side: int, wind
 		if key.is_empty() or not draws(key):
 			continue
 		var found: Array[Dictionary] = []
+		var holes: Array[Dictionary] = []
 		var plain: float = INF
 		for row: int in side_rows(id, edge_index[key]):
 			var reach: float = reaches(row, normal).x
@@ -728,12 +729,16 @@ func wall_parts(ways: BakedEdges, layout: MapLayout, id: String, side: int, wind
 			var file: String = meshes[data[offset]].trim_suffix(":m").trim_suffix(":lining").trim_prefix("kit:wallkits/")
 			plain = minf(plain, reach)
 			found.append({"from": (along - half) / cells.x, "to": (along + half) / cells.x,
-				"face": Grid.SIZE * 0.5 - reach * deep, "kind": "window" if file in windowed else "wall", "reach": reach,
+				"face": Grid.SIZE * 0.5 - reach * deep, "kind": "wall", "reach": reach,
 				"rough": file.begins_with("kit:cavekit/")})
+			if WallKits.windows().has(file):
+				var hole: float = float(WallKits.windows()[file]) * half * 2.0 / float((kit_meshes[meshes[data[offset]]] as Dictionary)["width"])
+				holes.append({"from": (along - hole) / cells.x, "to": (along + hole) / cells.x, "face": Grid.SIZE * 0.5 - reach * deep, "kind": "window"})
 		for part: Dictionary in found:
 			if part["kind"] == "wall" and float(part["reach"]) > plain + PIER_REACH:
 				part["kind"] = "pier"
 		parts.append_array(found)
+		parts.append_array(holes)
 	return parts
 
 const PIER_REACH: float = 0.1
