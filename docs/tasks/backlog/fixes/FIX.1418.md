@@ -12,36 +12,34 @@ verification: {}
 # FIX.1418 — Release 0.3.0 bakes none of our floors, palette or house walls and about 305 copies of the standard material; the release check must fail on a drawn shader missing from the bake
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: The user, 2026-12-22, verbatim, relayed by the session "Shader" to the Shaders track: "If needed run highest effort levels, if needed ultracode - make sure you eradicate silly, stupid, unnecessary and slow things out of our shaders. Make sure to analyse them from two perspectives - slow, minimal settings laptops and normal big desktops. May be we need two versions of shaders, if needed. And then put them all together to be warmed up and precompiled properly!"; the session "Shader" (2026-12-22): "make the release check fail when one of our drawn shaders is missing from the
+bake". Found by the session "Shader code audit": <storage>/topics/shader-audit-1222/findings.md, A3.
+Outcome: the release's baked shaders are ours: every spatial shader file the game draws is baked for Forward+ and Mobile, and the
+baked standard materials nobody draws are left out.
+Evidence (A3): release 0.3.0's indemma.pck holds 308 Forward+ and 308 Mobile scene shaders, 243 of its 349 MB. Three are ours (the
+land's saved ShaderMaterials, src/runtime/world/land_materials/*.tres); 305 are Godot's standard material from imported models'
+own materials, of which 49 (Forward+) and 40 (Mobile) were ever created in any cache on the test machine. Godot's shader baker visits
+exported Material resources only (editor/export/shader_baker_export_plugin.cpp), never a bare .gdshader, and every other shader of ours
+gets its material from ShaderMaterial.new() (27 places), so 54 of 57 are compiled from source on a player's first start.
+Change (the audit's proposal, to check): (a) one generated saved ShaderMaterial per spatial shader file of the catalogue (PERF.126's
+ShaderCatalogue), with a test that none is missing; (b) the packer drops baked standard materials not in data/render/warm_kinds.json
+(packer.py with_baked already rewrites these files).
+Depends on: PERF.126 (the catalogue and the held set). Last of the track's shader work ("put them all together"), but its cause is known.
+Constraints: ADR 0269 (Forward+ shader baker), ADR 0478; the release is the coordinator's: no export or package by a worker.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: `tools/facts.py who baked` (the packer and the export preset).
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- `scripts/unpack_spirv.py` (audit) on the next pack: every drawn shader file of ours baked for both renderers; the pack about 196 MB
+  smaller.
+- The release check fails when a drawn shader of ours is missing from the bake (plant one and show it red).
+- A first start's verbose log shows no "Shader cache miss" for ours.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Fast: the completeness test of the generated materials; a packer test on a fixture. Deep: the coordinator's next package.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
-
-## Handoff / resume
-
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+- 2026-12-22: cause proven by the shader audit (A3). Filed by the Shaders track.

@@ -12,36 +12,37 @@ verification: {}
 # PERF.183 — House walls: one projection on flat faces, parallax near only, lean and full from one source, age in the mesh, the cutaway as a second material
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: The user, 2026-12-22, verbatim, relayed by the session "Shader" to the Shaders track: "If needed run highest effort levels, if needed ultracode - make sure you eradicate silly, stupid, unnecessary and slow things out of our shaders. Make sure to analyse them from two perspectives - slow, minimal settings laptops and normal big desktops. May be we need two versions of shaders, if needed. And then put them all together to be warmed up and precompiled properly!". Agreed between the House kit and the session "Shader" at the user's request (2026-12-22), the Shaders track
+writes the change and the House kit reviews the look. Their answer (what the lean version must keep, the accepted looks, the views,
+the file names): <storage>/topics/feat-633/review-43/claude-1221/shader-answer.md; the parts' UV branch: goal-4.md section 5 of round 1
+in the same folder.
+Outcome: house walls cost a few reads a pixel: one projection on flat faces; parallax near only and faded out; a lean and a full
+version from one source; shade and age baked into the mesh as CUSTOM0 (they never change after building); house_cutaway as a second
+material of the same shader swapped in play instead of an instance uniform, with discard only in the cutaway's version if the audit's
+number earns that version; the authored parts read along their own UVs (2 reads instead of 18, grain along the beam). Review
+findings H1 (18 array reads a pixel), H3 (instance uniforms on every piece).
+Depends on: feat/house-kit-parts-1221 (the House kit's 13:00 package) as the base; PERF.126 (the guarantee: CUSTOM0 is a new vertex
+format and the cutaway a swap on a standing piece, so both materials must be declared and warmed on every house format). Touches
+house_kit_crown.gd, side_kit_draw.gd, map_roof.gd, which the House kit's second package changes too: send the House kit the SHA before
+hand-over to order the two.
+Check first: house_shade is set only by the house lab (tools/lib/house_lab_looks.gd), by the session "Shader"'s search: then drop it
+from the game's shader rather than baking it.
+Constraints: no look change without the House kit's and the user's look; the lean version keeps what shader-answer.md names.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: `tools/facts.py who house_relief` (the House kit's crowns and walls; the shader's look is theirs).
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Reads a pixel, instructions, compile time and pipelines of the house wall shader before and after (the audit's scripts); GPU time
+  in Bree on the laptop and the desktop.
+- The views of shader-answer.md before and after, judged by the House kit, then the user.
+- Both cutaway materials held on every house format (warm_kinds_smoke); no instance uniform left on house pieces.
+- discard timed on the laptop before a third version is made.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Fast: house tests (find them), warm_kinds_smoke, shader_compile_smoke. Deep: the laptop batch, the House kit's look.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
-
-## Handoff / resume
-
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+- 2026-12-22: agreed by the House kit and the session "Shader" (above). Filed by the Shaders track.

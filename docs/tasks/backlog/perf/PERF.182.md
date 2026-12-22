@@ -12,36 +12,26 @@ verification: {}
 # PERF.182 — Lean and full versions of a shader where the numbers earn them: one source, a define, chosen by the preset, only the chosen one warmed
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: The user, 2026-12-22, verbatim, relayed by the session "Shader" to the Shaders track: "If needed run highest effort levels, if needed ultracode - make sure you eradicate silly, stupid, unnecessary and slow things out of our shaders. Make sure to analyse them from two perspectives - slow, minimal settings laptops and normal big desktops. May be we need two versions of shaders, if needed. And then put them all together to be warmed up and precompiled properly!"
+Outcome: where the numbers of the shader audit (<storage>/topics/shader-audit-1222/) show a shader too slow on minimal-settings laptops
+but worth its cost on desktops, it gets a lean and a full version from ONE source, chosen by a define; the preset chooses it as an ADR
+0478 feature (FeatureGroups), and only the chosen version is warmed and drawn. No second copy of any code.
+Depends on: the audit's numbers on the laptop and the desktop; the dead-code cuts first (they may make a version unnecessary).
+Candidates to judge by number, never by guess: floors (terrain, terrain_land), the sampled lands, house walls (PERF.183 has its own).
+Constraints: ADR 0478 (one list, features); no look change in the full version; the lean version's looks shown to the user.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: FeatureGroups (src/runtime/render/feature_groups.gd) for the choice; each shader's owner for its define.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- For each shader judged: the numbers (GPU ms at a named view on the laptop and the desktop, compile time, pipelines) and the verdict
+  (one version or two) written in the ticket.
+- Each two-version shader: one file, a define, a feature group the preset picks, warm_pick_smoke proving only the chosen one is held.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Fast: warm_pick_smoke, shader_compile_smoke. Deep: the laptop batch with both versions.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
-
-## Handoff / resume
-
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+- 2026-12-22: the user's words above; "only where the audit's numbers earn them" (session "Shader"). Filed by the Shaders track.

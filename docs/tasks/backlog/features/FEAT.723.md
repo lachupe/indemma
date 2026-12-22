@@ -12,36 +12,29 @@ verification: {}
 # FEAT.723 — Retire volumetric clouds: the flat sky stays, a stored volumetric choice reads as flat
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: The user, 2026-12-22, verbatim, relayed by the session "Shader" to the Shaders track: "Are volumetric clouds even working? I didn't like the way they looked. Lets disable and retire volumentric clouds for now."
+Outcome: volumetric clouds are gone from the game: sky_volumetric.gdshader, the VOLUMETRIC_CLOUDS code, the 3D detail texture
+(SkyDome.detail()), the Graphics row's choice, the feature group (FeatureGroups CLOUDS_VOLUMETRIC), the Full preset's word, the
+held kinds, tests, probes and docs. A stored "volumetric" setting reads as flat without an error or a warning to the player. The flat
+sky stays exactly as it is (same pictures).
+Depends on: PERF.126 (it declares both sky shaders and regenerates the held set: start from its tip or after it lands).
+Constraints: ADR 0478 (features and the held set); the decision is recorded in a new ADR that retires FEAT.378's feature.
+Close FEAT.378 as retired by the user. Tell the session "Graphics" (the Graphics row is theirs).
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: `tools/facts.py who sky_clouds` (GraphicsSettings, FeatureGroups, SkyDome).
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- No file, setting, group, kind, test or doc names volumetric clouds; `rg -i volumetric` over src/, tools/, tests/, data/ finds none
+  of them.
+- A settings file holding the old volumetric word loads as flat, tested.
+- The flat sky draws the same pictures (pixel difference of one sky view before and after).
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Fast: graphics settings tests, warm_pick_smoke, warm_kinds_smoke, sky tests (find them). Deep: one sky picture before and after,
+with the next laptop batch.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
-
-## Handoff / resume
-
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+- 2026-12-22: retired by the user (words above). Filed by the Shaders track.
