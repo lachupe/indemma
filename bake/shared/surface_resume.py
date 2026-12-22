@@ -71,9 +71,8 @@ class StoreKeep(NamedTuple):
                     say("  %s: no state kept under %s; %s" % (self.slot, key[:12], why))
                 state = None
             else:
-                seen = meta.get("reads")
-                moved = [read[1] for read in seen if not reads.unchanged([read])] if seen else []
-                recorded = meta.get("code")
+                seen, recorded = meta["reads"], meta["code"]
+                moved = [read[1] for read in seen if not reads.unchanged([read])]
                 if moved:
                     if say is not None:
                         say("  %s: the state under %s read files that changed: %s" % (self.slot, key[:12], ", ".join(moved[:4])))
@@ -84,7 +83,7 @@ class StoreKeep(NamedTuple):
                             self.slot, key[:12], ", ".join(code_ran.changed_files(recorded)[:4]) if recorded else "no code recorded"))
                     state = None
                 else:
-                    reads.hand_on(seen or ())
+                    reads.hand_on(seen)
                     n = int(meta["chunks"])
                     chunks = []
                     for i in range(n):
@@ -103,7 +102,7 @@ class StoreKeep(NamedTuple):
             store.close()
         return state
 
-    def save(self, key, state, parts=None, reads=None, code=None):
+    def save(self, key, state, parts, reads, code):
         from bake.shared import paths
         from bake.shared.store import Store
         kind = self.kind()

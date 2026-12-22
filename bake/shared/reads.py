@@ -456,7 +456,8 @@ def digest(kind, path):
     if kind == "v":
         if parted(path) or os.path.isdir(path):
             from bake.shared.data_sums import file_sha as data_sha
-            return data_sha(path)
+            now = data_sha(path)
+            return "none" if now == "missing" else now
         if not os.path.isfile(path):
             return "none"
         from bake.shared import found_layer

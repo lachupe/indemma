@@ -249,7 +249,7 @@ def load_today(keep):
     world. The land and the runs are read only, so a tile that writes into them fails, in a process of its own as in the stage's. Asked once before
     the tiles fork, it unpacks the land for all of them."""
     meta = _live_json(keep, "world.json")["height_fine"]
-    fine = _live_array(keep, meta["file"], meta["codec"], "<f2", (meta["height"], meta["width"])).view()
+    fine = _live_array(keep, meta["file"], meta["codec"], "<f2", (meta["height"], meta["width"]))[:]
     fine.flags.writeable = False
     doc = _live_json(keep, "water.json")
     levels = np.zeros(len(doc["reaches"]) + 1, np.float32)

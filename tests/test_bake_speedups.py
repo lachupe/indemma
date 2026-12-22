@@ -671,7 +671,7 @@ class SurfaceResume(unittest.TestCase):
         said = []
         with tempfile.TemporaryDirectory() as folder:
             keep = surface_resume.StoreKeep(store_path=os.path.join(folder, "keep.sqlite"))
-            keep.save(surface_resume.key_of_parts(parts), {"x": 1}, parts)
+            keep.save(surface_resume.key_of_parts(parts), {"x": 1}, parts, [], None)
             other = dict(inputs, sea_level=-123.0)
             moved = surface_resume.parts_of(other, "quick", None)
             self.assertIsNone(keep.load(surface_resume.key_of_parts(moved), moved, said.append))

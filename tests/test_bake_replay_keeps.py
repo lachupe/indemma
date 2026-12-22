@@ -18,7 +18,7 @@ ROOT = os.path.dirname(TESTS)
 sys.path.insert(0, ROOT)
 from bake import recipe
 from tests import scratch_tree  # noqa: E402
-from bake.shared import code_ran, paths, reads, surface_resume, tile_keep  # noqa: E402
+from bake.shared import code_ran, keyed_table, paths, reads, surface_resume, tile_keep  # noqa: E402
 from bake.shared.store import ENV as STORE_ENV, Tx  # noqa: E402
 
 
@@ -52,7 +52,7 @@ class Keeps(unittest.TestCase):
     def test_the_next_run_reads_a_kept_state_back_and_a_miss_names_what_moved(self):
         parts = surface_resume.key_parts("fine stamp", {"rooms": {"1": 2.0}})
         key = surface_resume.key_of_parts(parts)
-        tile_keep.resume_of(args()).within("stamp").save(key, {"state": 1}, parts, code=code_ran.sums([os.path.abspath(__file__)]))
+        tile_keep.resume_of(args()).within("stamp").save(key, {"state": 1}, parts, [], code=code_ran.sums([os.path.abspath(__file__)]))
         kept = tile_keep.resume_of(args()).within("stamp")
         said = []
         self.assertEqual(kept.load(key, parts, said.append), {"state": 1})
@@ -114,7 +114,7 @@ class KeyHoldsEveryInput(unittest.TestCase):
             handle.write("def make():\n    return 1\n")
         parts = surface_resume.key_parts("fine stamp", {"a": 1})
         key = surface_resume.key_of_parts(parts)
-        self.kept.save(key, {"state": 1}, parts, code=code_ran.sums([module]))
+        self.kept.save(key, {"state": 1}, parts, [], code=code_ran.sums([module]))
         self.assertEqual(self.kept.load(key, parts), {"state": 1})
         with open(module, "w") as handle:
             handle.write("def make():\n    return 22\n")
@@ -145,15 +145,15 @@ class KeyHoldsEveryInput(unittest.TestCase):
         parts = surface_resume.key_parts("fine stamp", {"a": 1})
         key = surface_resume.key_of_parts(parts)
         code = code_ran.sums([os.path.abspath(__file__)])
-        self.kept.save(key, {"state": 1}, parts, code=code)
+        self.kept.save(key, {"state": 1}, parts, [], code=code)
         with mock.patch.object(Tx, "put_bytes", side_effect=OSError("killed")), self.assertRaises(OSError):
-            self.kept.save(key, {"state": 2}, parts, code=code)
+            self.kept.save(key, {"state": 2}, parts, [], code=code)
         self.assertEqual(self.kept.load(key, parts), {"state": 1})
 
     def test_a_state_without_a_code_set_is_not_read_back(self):
         parts = surface_resume.key_parts("fine stamp", {"a": 1})
         key = surface_resume.key_of_parts(parts)
-        self.kept.save(key, {"state": 1}, parts)
+        self.kept.save(key, {"state": 1}, parts, [], None)
         self.assertIsNone(self.kept.load(key, parts))
 
     def test_a_module_imported_lazily_after_the_windows_counts_its_data_file(self):
@@ -189,6 +189,17 @@ class KeyHoldsEveryInput(unittest.TestCase):
         said = []
         self.assertIsNone(self.kept.load(key, parts, said.append))
         self.assertIn(self.data, said[0])
+
+    def test_a_table_that_is_not_there_keeps_the_state_until_it_comes(self):
+        table = os.path.join(self.tmp.name, "readings_sides.json")
+        with surface_resume.making("fine stamp") as (made, _record), self.assertRaises(FileNotFoundError):
+            keyed_table.load(table)
+        self.assertIn(table, [name.partition("#")[0] for _kind, name, _sum in reads.data_fingerprint(made)])
+        key, parts = self.keep(made)
+        self.assertEqual(self.kept.load(key, parts), {"state": 1})
+        with open(table, "w") as handle:
+            handle.write('{"rooms": {}}')
+        self.assertIsNone(self.kept.load(key, parts))
 
     def test_a_file_only_a_forked_worker_read_misses_when_it_changes(self):
         with reads.recording() as made:
@@ -374,7 +385,7 @@ class StoreKeepTests(unittest.TestCase):
         with open(table, "w") as handle:
             handle.write("{}")
         keep = surface_resume.StoreKeep(store_path=self.store_path)
-        keep.save("k1", {"state": 1}, reads=[["f", table, reads.file_sha(table)]], code=code_ran.sums([os.path.abspath(__file__)]))
+        keep.save("k1", {"state": 1}, {}, reads=[["f", table, reads.file_sha(table)]], code=code_ran.sums([os.path.abspath(__file__)]))
         with surface_resume.making("surface state") as (outer, _record):
             self.assertEqual(keep.load("k1"), {"state": 1})
         self.assertIn(["f", table, reads.file_sha(table)], reads.data_fingerprint(outer))
@@ -383,12 +394,12 @@ class StoreKeepTests(unittest.TestCase):
         code = code_ran.sums([os.path.abspath(__file__)])
         keep = surface_resume.StoreKeep(store_path=self.store_path)
         self.assertIsNone(keep.load("k1"))
-        keep.save("k1", {"surface": [1, 2, 3]}, parts={"p": "1"}, code=code)
-        keep.within("stamp").save("k2", {"stamp": [4, 5]}, parts={"p": "2"}, code=code)
+        keep.save("k1", {"surface": [1, 2, 3]}, parts={"p": "1"}, reads=[], code=code)
+        keep.within("stamp").save("k2", {"stamp": [4, 5]}, parts={"p": "2"}, reads=[], code=code)
         self.assertEqual(keep.load("k1", parts={"p": "1"}), {"surface": [1, 2, 3]})
         self.assertEqual(keep.within("stamp").load("k2", parts={"p": "2"}), {"stamp": [4, 5]})
         self.assertIsNone(keep.load("k2", parts={"p": "2"}))
-        keep.save("k3", {"surface": [4]}, parts={"p": "3"}, code=code)
+        keep.save("k3", {"surface": [4]}, parts={"p": "3"}, reads=[], code=code)
         self.assertIsNone(keep.load("k1", parts={"p": "1"}))
 
     def test_its_writer_is_a_writer_of_the_recipe_and_a_missing_chunk_is_a_miss(self):
@@ -397,7 +408,7 @@ class StoreKeepTests(unittest.TestCase):
         self.assertTrue(bake_store_driver.recipe_writer(surface_resume.STORE_BY))
         code = code_ran.sums([os.path.abspath(__file__)])
         keep = surface_resume.StoreKeep(store_path=self.store_path)
-        keep.save("k1", {"surface": [1, 2, 3]}, parts={"p": "1"}, code=code)
+        keep.save("k1", {"surface": [1, 2, 3]}, parts={"p": "1"}, reads=[], code=code)
         store = Store(self.store_path)
         try:
             with store.tx() as tx:
