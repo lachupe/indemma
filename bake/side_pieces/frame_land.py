@@ -1137,6 +1137,30 @@ def make_all(table, facts=None, world_kind=None, folder=None, shells=None, lines
     return out
 
 
+def dike_faults(works, lands, table, facts):
+    """What is wrong with the towns' stated dikes (`works`, earthworks_spec.on_map()) in their made `lands`, a line each naming the town and the
+    place: a town with no dug land, a bridge of another frame, a stretch or a bridge's middle left whole (frame_earthworks.breaks())."""
+    out = []
+    if not works:
+        return out
+    ways = ways_out(dict(table, frames={fid: f for fid, f in (table.get("frames") or {}).items() if fid in works}))
+    for fid, stated in sorted(works.items()):
+        land, rows = lands.get(fid), ((table.get("frames") or {}).get(fid) or {}).get("rooms") or {}
+        if land is None or land.dug is None:
+            out.append("%s: its dike is not dug in its land" % fid)
+            continue
+        away = [rid for rid in stated.get("spans", ()) if rid not in rows]
+        if away:
+            out.append("%s: its dike's bridge %s is no room of the town" % (fid, ", ".join(away)))
+            continue
+        rects = {rid: lattice_rect(row) for rid, row in rows.items()}
+        for (x, y), units in frame_earthworks.breaks(stated, land.dug, rects, ways.get(fid, ()), *point_axes(land.west, land.north, land.wide, land.deep)):
+            near = min(sorted(rects), key=lambda rid: float(frame_earthworks.box_distance(rects[rid], x + 0.5, y + 0.5)))
+            out.append("%s: its dike is whole ground for %d units from cell (%s, %s), by %s %s" % (
+                fid, units, x, y, near, (facts.get(near) or {}).get("name") or ""))
+    return out
+
+
 def encode(lands, shells=None, ways=None):
     """frame_land.bin's bytes (the module's text): the lands, the shell planes of `shells` ({frame id: ShellPlane}) and the frames' ways
     out `ways` (ways_out())."""

@@ -415,6 +415,7 @@ static func gather_some(state: Dictionary, until: int) -> bool:
 	var kinds: Dictionary = state["kinds"]
 	var counts: Dictionary = state["counts"]
 	var looking_out: Dictionary = state["looking_out"]
+	var lands: FrameLandFile = FrameLandFile.of(catalogue)
 	var at: int = state["at"]
 	while at < rooms.size():
 		var id: String = rooms[at]
@@ -432,6 +433,8 @@ static func gather_some(state: Dictionary, until: int) -> bool:
 				var axis := RoomFloor.dry_span(catalogue, id)
 				if axis != Vector2.ZERO:
 					hole["dry_dike"] = axis
+			if bool(state["land"]) and lands.dike_under(space, id):
+				hole["over_dike"] = true
 			if (state["left"] as Dictionary).has(id):
 				hole["left_to_land"] = true
 			var apart: bool = false
