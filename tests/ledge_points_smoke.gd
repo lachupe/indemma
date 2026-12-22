@@ -48,6 +48,8 @@ const SWEPT_NEAR: float = 0.6
 const RAYS_OUT: Array[float] = [-0.3, 0.2, 0.6]
 const RAYS_UP: Array[float] = [-0.6, -0.15]
 const SHEET: float = 0.01
+const SAME: float = 0.001
+const ASIDE: float = 0.0137
 
 ## The room the walk needs is the fixture's (LedgeShelf.room()), and so are the sections the builder cuts to it, point by point; the blocks on
 ## the lip keep off the body on their own lane.
@@ -83,36 +85,49 @@ func check_sections(name: String, course: PackedVector3Array, legs: Array, shelf
 
 func check_winding(name: String, course: PackedVector3Array, legs: Array) -> void:
 	var sections: Array = GroundWayBuilder.ledge_sections(course, legs)
-	var corners: Dictionary[Vector3, Vector2i] = {}
-	var sides: int = 0
-	for i: int in range(sections.size()):
-		var section: Array = sections[i]
+	var cuts: Array = []
+	var ring_of: Dictionary[Vector3, int] = {}
+	for section: Array in sections:
 		var cut: Array[Vector3] = GroundWayBuilder.ledge_cut(section[1], section[3], section[2], section[4], section[5])
-		sides = cut.size()
-		for k: int in range(sides):
-			corners[cut[k]] = Vector2i(i, k)
+		for point: Vector3 in cut:
+			ring_of[point] = cuts.size()
+		cuts.append(cut)
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	GroundWayBuilder.ledge(st, course, legs)
 	var vertices: PackedVector3Array = st.commit_to_arrays()[Mesh.ARRAY_VERTEX]
 	var lanes: Vector3 = (sections[0][3] as Vector3).cross(Vector3.UP)
-	var seen: int = 0
+	var edges: Dictionary = {}
+	for i: int in range(cuts.size() - 1):
+		var apart: float = absf(((sections[i + 1][1] as Vector3) - (sections[i][1] as Vector3)).dot(lanes))
+		for ring: Array[Vector3] in [cuts[i], cuts[i + 1]]:
+			for k: int in range(ring.size()):
+				var to: Vector3 = ring[(k + 1) % ring.size()]
+				if apart > SAME and ring[k].distance_to(to) > SAME:
+					edges[[i, ring[k], to]] = false
+	var judged: int = 0
 	var wrong: int = 0
 	for t: int in range(0, vertices.size() - 2, 3):
-		if not (corners.has(vertices[t]) and corners.has(vertices[t + 1]) and corners.has(vertices[t + 2])):
+		if not (ring_of.has(vertices[t]) and ring_of.has(vertices[t + 1]) and ring_of.has(vertices[t + 2])):
 			continue
-		if corners[vertices[t]].x == corners[vertices[t + 1]].x and corners[vertices[t]].x == corners[vertices[t + 2]].x:
+		var strip: int = mini(ring_of[vertices[t]], mini(ring_of[vertices[t + 1]], ring_of[vertices[t + 2]]))
+		if strip == maxi(ring_of[vertices[t]], maxi(ring_of[vertices[t + 1]], ring_of[vertices[t + 2]])):
 			continue
 		var front: Vector3 = -(vertices[t + 1] - vertices[t]).cross(vertices[t + 2] - vertices[t])
+		var stands: bool = false
+		var away: bool = false
 		for p: int in range(3):
 			for q: int in range(3):
-				var from: Vector2i = corners[vertices[t + p]]
-				var to: Vector2i = corners[vertices[t + q]]
-				if from.x == to.x and (from.y + 1) % sides == to.y:
-					seen += 1
-					wrong += int(front.dot((vertices[t + q] - vertices[t + p]).cross(lanes)) <= 0.0)
-	check(seen > 24 * (sections.size() - 1) and wrong == 0, "%s: every facet faces away from its rock: %d of %d do not" % [name, wrong, seen])
-
+				var edge: Array = [strip, vertices[t + p], vertices[t + q]]
+				if edges.has(edge):
+					edges[edge] = true
+					stands = true
+					away = away or front.dot((vertices[t + q] - vertices[t + p]).cross(lanes)) > 0.0
+		judged += int(stands)
+		wrong += int(stands and not away)
+	var bare: int = edges.values().count(false)
+	check(not edges.is_empty() and bare == 0, "%s: a facet is judged on every edge of every strip: %d of %d edges have none" % [name, bare, edges.size()])
+	check(wrong == 0, "%s: every facet faces away from its rock: %d of %d do not" % [name, wrong, judged])
 	check_hollow(name, vertices, sections, lanes)
 
 static func ends_at(sections: Array, i: int, lanes: Vector3) -> bool:
@@ -121,42 +136,65 @@ static func ends_at(sections: Array, i: int, lanes: Vector3) -> bool:
 	var p: Vector3 = sections[i][1]
 	return (p - (sections[i - 1][1] as Vector3)).dot(lanes) * ((sections[i + 1][1] as Vector3) - p).dot(lanes) < 0.0
 
+## A point sure to be in the rock of a section: the middle of the widest facet that closes it (GroundWayBuilder.ledge_end()).
+static func within(section: Array, lanes: Vector3) -> Vector3:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	GroundWayBuilder.ledge_end(st, GroundWayBuilder.ledge_cut(section[1], section[3], section[2], section[4], section[5]), lanes, false)
+	var ends: PackedVector3Array = st.commit_to_arrays()[Mesh.ARRAY_VERTEX]
+	var widest: float = 0.0
+	var middle := Vector3.INF
+	for t: int in range(0, ends.size() - 2, 3):
+		var wide: float = (ends[t + 1] - ends[t]).cross(ends[t + 2] - ends[t]).length()
+		if wide > widest:
+			widest = wide
+			middle = (ends[t] + ends[t + 1] + ends[t + 2]) / 3.0
+	return middle
+
 func check_hollow(name: String, vertices: PackedVector3Array, sections: Array, lanes: Vector3) -> void:
 	var rays: int = 0
 	var back: int = 0
+	var unseen: int = 0
 	var out: Vector3 = sections[0][3]
 	for toward: Vector3 in [lanes, -lanes, Vector3.UP, Vector3.UP + lanes, Vector3.UP - lanes]:
 		for i: int in range(sections.size()):
 			if not (ends_at(sections, i, lanes) if toward.y == 0.0 else i % 6 == 0):
 				continue
 			var section: Array = sections[i]
+			var beside: Array = sections[i + 1 if i + 1 < sections.size() else i - 1]
+			var aside: Vector3 = lanes * signf(((beside[1] as Vector3) - (section[1] as Vector3)).dot(lanes)) * ASIDE
+			var aims: Array[Vector3] = [within(section, lanes)]
 			for off_face: float in RAYS_OUT:
 				for high: float in (RAYS_UP if toward.y == 0.0 else [0.0]):
-					var from: Vector3 = (section[1] as Vector3) + out * off_face + Vector3.UP * high - toward * 40.0 + lanes * 0.0137
-					var first: float = INF
-					var front: float = INF
-					for t: int in range(0, vertices.size() - 2, 3):
-						var one: Vector3 = vertices[t + 1] - vertices[t]
-						var two: Vector3 = vertices[t + 2] - vertices[t]
-						var side: Vector3 = toward.cross(two)
-						var flat: float = one.dot(side)
-						if absf(flat) < 0.0000001:
-							continue
-						var gone: Vector3 = from - vertices[t]
-						var u: float = gone.dot(side) / flat
-						if u < 0.0 or u > 1.0:
-							continue
-						var over: Vector3 = gone.cross(one)
-						var v: float = toward.dot(over) / flat
-						if v < 0.0 or u + v > 1.0:
-							continue
-						var far: float = two.dot(over) / flat
-						first = minf(first, far)
-						if one.cross(two).dot(toward) > 0.0:
-							front = minf(front, far)
-					rays += int(first < INF)
-					back += int(first < INF and front > first + SHEET)
-	check(rays > 0 and back == 0, "%s: the rock is closed along the lanes and from below: %d of %d looks meet the back of a facet first" % [name, back, rays])
+					aims.append((section[1] as Vector3) + out * off_face + Vector3.UP * high)
+			for aim: int in range(aims.size()):
+				var from: Vector3 = aims[aim] - toward * 40.0 + aside
+				var first: float = INF
+				var front: float = INF
+				for t: int in range(0, vertices.size() - 2, 3):
+					var one: Vector3 = vertices[t + 1] - vertices[t]
+					var two: Vector3 = vertices[t + 2] - vertices[t]
+					var side: Vector3 = toward.cross(two)
+					var flat: float = one.dot(side)
+					if absf(flat) < 0.0000001:
+						continue
+					var gone: Vector3 = from - vertices[t]
+					var u: float = gone.dot(side) / flat
+					if u < 0.0 or u > 1.0:
+						continue
+					var over: Vector3 = gone.cross(one)
+					var v: float = toward.dot(over) / flat
+					if v < 0.0 or u + v > 1.0:
+						continue
+					var far: float = two.dot(over) / flat
+					first = minf(first, far)
+					if one.cross(two).dot(toward) > 0.0:
+						front = minf(front, far)
+				rays += int(first < INF)
+				back += int(first < INF and front > first + SHEET)
+				unseen += int(aim == 0 and first == INF)
+	check(unseen == 0, "%s: a look at the middle of a section meets rock from every side: %d met none" % [name, unseen])
+	check(back == 0, "%s: the rock is closed along the lanes and from below: %d of %d looks meet the back of a facet first" % [name, back, rays])
 
 ## The rock over a point `out` from the face `across` the lanes: every stretch of height [from, to] a strip's slice there holds.
 static func rock_at(rings: Array, treads: Array[Vector3], across: float, out: float) -> Array[Vector2]:

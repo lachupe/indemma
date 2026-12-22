@@ -22,6 +22,8 @@ EVERY = 0.1
 RINGS = 8
 RAYS_OUT = (-0.45, -0.15, 0.2, 0.55, 0.9, 1.2)
 SHEET = 0.005
+SAME = 0.001
+ASIDE = 0.0137
 RAYS_UP = (-1.0, -0.6, -0.25, 0.15)
 
 
@@ -121,15 +123,19 @@ def ears(ring):
     return found
 
 
-def facets(course, legs):
-    """The facets of the sections and of the ends that close them as GroundWayBuilder.ledge() winds them, clockwise seen from the front: (tread, [(ring, corner of the section)],
-    [the three points]), from the course's foot."""
+def rings_of(course, legs):
     foot, treads = np.array(course[0]), [np.array(p) for p in course[1:-1]]
     out = np.array([foot[0] - course[-1][0], 0.0, foot[2] - course[-1][2]])
     out, up = out / np.linalg.norm(out), np.array([0.0, 1.0, 0.0])
     sections = [points for _along, _room, points in cuts(course, legs)]
-    rings = [[p - foot + out * x + up * y for x, y in points] for p, points in zip(treads, sections)]
-    found = []
+    return out, treads, sections, [[p - foot + out * x + up * y for x, y in points] for p, points in zip(treads, sections)]
+
+
+def facets(course, legs):
+    """The facets of the sections and of the ends that close them as GroundWayBuilder.ledge() winds them, clockwise seen from the front: (tread, [(ring, corner of the section)],
+    [the three points]), from the course's foot."""
+    out, treads, sections, rings = rings_of(course, legs)
+    up, found = np.array([0.0, 1.0, 0.0]), []
 
     def lay(i, half, turned):
         corners = [half[0], half[2], half[1]] if turned else list(half)
@@ -156,52 +162,81 @@ def facets(course, legs):
     return out, found
 
 
-def wrong_way(out, found, sides=13):
-    """The facets between sections whose front is not the side the section turns away from its rock: every one stands on an edge of one section."""
-    wrong = []
+def judged(course, legs, found):
+    """(facets judged, those whose front is not the side the section turns away from its rock, edges no judged facet stands on): the facets between
+    sections, by their points alone, against every edge of the two sections of every strip that has a length. check_winding() of
+    tests/ledge_points_smoke.gd does the same on the mesh drawn."""
+    out, treads, _sections, rings = rings_of(course, legs)
+    lanes = np.cross(out, (0.0, 1.0, 0.0))
+    ring_of = {tuple(p): i for i, ring in enumerate(rings) for p in ring}
+    edges = {}
+    for i, (a, b) in enumerate(zip(rings, rings[1:])):
+        for ring in (a, b) if abs((treads[i + 1] - treads[i]).dot(lanes)) > SAME else ():
+            for p, q in zip(ring, ring[1:] + ring[:1]):
+                if np.linalg.norm(q - p) > SAME:
+                    edges[i, tuple(p), tuple(q)] = False
+    seen, wrong = 0, []
     for i, corners, points in found:
-        if len({ring for ring, _corner in corners}) == 1:
+        keys = [tuple(p) for p in points]
+        strip = min(ring_of[key] for key in keys)
+        if strip == max(ring_of[key] for key in keys):
             continue
-        first, last = next((p, q) for p in range(3) for q in range(3) if corners[p][0] == corners[q][0] and (corners[p][1] + 1) % sides == corners[q][1])
-        away = np.cross(points[last] - points[first], np.cross(out, (0.0, 1.0, 0.0)))
-        if -np.cross(points[1] - points[0], points[2] - points[0]).dot(away) <= 0.0:
+        front = -np.cross(points[1] - points[0], points[2] - points[0])
+        stands = [(p, q) for p in range(3) for q in range(3) if (strip, keys[p], keys[q]) in edges]
+        edges.update({(strip, keys[p], keys[q]): True for p, q in stands})
+        seen += bool(stands)
+        if stands and not any(front.dot(np.cross(points[q] - points[p], lanes)) > 0.0 for p, q in stands):
             wrong.append((i, corners))
-    return wrong
+    return seen, wrong, [edge for edge, met in edges.items() if not met]
 
 
-def hollow(course, found):
-    """(rays, those that meet the back of a facet first (no front within SHEET of it), those that meet no front at all): along the lanes at every section from both sides, and
+def ends_of(course):
+    """The sections where the rock ends: the first, the last and those where the lanes turn."""
+    across = [p[0] for p in ledge_shelf._frame(course)]
+    return {i for i in range(len(across)) if i in (0, len(across) - 1) or (across[i] - across[i - 1]) * (across[i + 1] - across[i]) < 0.0}
+
+
+def within(section, ring):
+    """A point sure to be in the rock of a section: the middle of the widest facet that closes it (ledge_end())."""
+    return max((np.array([ring[k] for k in ear]) for ear in ears(section)), key=lambda t: np.linalg.norm(np.cross(t[1] - t[0], t[2] - t[0]))).mean(0)
+
+
+def hollow(course, legs, found):
+    """(rays, those that meet the back of a facet first (no front within SHEET of it), those that meet no front at all, looks at the middle of a section that meet nothing): along the lanes at every section from both sides, and
     straight up and slanting up along the lanes from below, all begun outside the rock."""
-    foot, top = course[0], course[-1]
-    out = np.array([foot[0] - top[0], 0.0, foot[2] - top[2]])
-    out, up = out / np.linalg.norm(out), np.array([0.0, 1.0, 0.0])
-    lanes = np.cross(out, up)
+    out, treads, sections, rings = rings_of(course, legs)
+    up = np.array([0.0, 1.0, 0.0])
+    foot, lanes = np.array(course[0]), np.cross(out, up)
+    middles = [within(section, ring) for section, ring in zip(sections, rings)]
     corners = np.array([points for _i, _corners, points in found])
     one, two = corners[:, 1] - corners[:, 0], corners[:, 2] - corners[:, 0]
     fronts = -np.cross(one, two)
-    rays = back = none = 0
+    rays = back = none = unseen = 0
     for toward in (lanes, -lanes, up, up + lanes, up - lanes):
         side = np.cross(toward, two)
         flat = (one * side).sum(1)
         met = np.abs(flat) > 1e-12
         a, e, f, s, d, n = corners[met, 0], one[met], two[met], side[met], flat[met], fronts[met]
-        for p in course[1:-1]:
-            for x in RAYS_OUT:
-                for y in RAYS_UP if toward[1] == 0.0 else (0.0,):
-                    start = np.array(p) - foot + out * x + up * y - toward * 100.0 + lanes * 0.0137
-                    gone = start - a
-                    u = (gone * s).sum(1) / d
-                    q = np.cross(gone, e)
-                    v = (q @ toward) / d
-                    hit = (u >= 0.0) & (v >= 0.0) & (u + v <= 1.0)
-                    if not hit.any():
-                        continue
-                    far = (f * q).sum(1)[hit] / d[hit]
-                    faces = n[hit] @ toward < 0.0
-                    rays += 1
-                    back += not faces[far <= far.min() + SHEET].any()
-                    none += not faces.any()
-    return rays, back, none
+        for i, p in enumerate(treads):
+            aside = treads[i + 1] - p if i + 1 < len(treads) else treads[i - 1] - p
+            aside = lanes * math.copysign(ASIDE, aside.dot(lanes))
+            aims = [middles[i]] + [p - foot + out * x + up * y for x in RAYS_OUT for y in (RAYS_UP if toward[1] == 0.0 else (0.0,))]
+            for k, aim in enumerate(aims):
+                start = aim - toward * 100.0 + aside
+                gone = start - a
+                u = (gone * s).sum(1) / d
+                q = np.cross(gone, e)
+                v = (q @ toward) / d
+                hit = (u >= 0.0) & (v >= 0.0) & (u + v <= 1.0)
+                if not hit.any():
+                    unseen += k == 0
+                    continue
+                far = (f * q).sum(1)[hit] / d[hit]
+                faces = n[hit] @ toward < 0.0
+                rays += 1
+                back += not faces[far <= far.min() + SHEET].any()
+                none += not faces.any()
+    return rays, back, none, unseen
 
 
 class Rock:

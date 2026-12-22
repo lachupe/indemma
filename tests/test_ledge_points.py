@@ -214,12 +214,17 @@ class LedgePoints(unittest.TestCase):
             course = [tuple(p) for p in case["course"]]
             for _along, _room, points in ledge_walk.cuts(course, case["legs"]):
                 self.assertGreater(sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(points, points[1:] + points[:1])), 0.0, case["name"])
-            out, found = ledge_walk.facets(course, case["legs"])
-            self.assertGreater(len(found), 24 * (len(course) - 3), case["name"])
-            self.assertEqual(ledge_walk.wrong_way(out, found), [], case["name"])
-            turned = [(i, [corners[0], corners[2], corners[1]], [points[0], points[2], points[1]]) for i, corners, points in found
-                      if len({ring for ring, _corner in corners}) > 1][:1]
-            self.assertEqual(len(ledge_walk.wrong_way(out, turned)), 1, case["name"])
+            _out, found = ledge_walk.facets(course, case["legs"])
+            seen, wrong, bare = ledge_walk.judged(course, case["legs"], found)
+            self.assertGreater(seen, 0, case["name"])
+            self.assertEqual((wrong, bare), ([], []), case["name"])
+            at = next(n for n, (_i, corners, _points) in enumerate(found) if len({ring for ring, _corner in corners}) > 1)
+            i, corners, points = found[at]
+            turned = found[:at] + [(i, [corners[k] for k in (0, 2, 1)], [points[k] for k in (0, 2, 1)])] + found[at + 1:]
+            self.assertEqual(len(ledge_walk.judged(course, case["legs"], turned)[1]), 1, case["name"])
+            self.assertEqual(len(ledge_walk.judged(course, case["legs"], found[:at] + found[at + 1:])[2]), 1, case["name"])
+            strip = [row for row in found if row[0] != 5]
+            self.assertGreater(len(ledge_walk.judged(course, case["legs"], strip)[2]), 0, case["name"])
 
     def test_the_rock_is_closed_from_every_side(self):
         for case in self.cases:
@@ -227,14 +232,13 @@ class LedgePoints(unittest.TestCase):
                 continue
             course = [tuple(p) for p in case["course"]]
             _out, found = ledge_walk.facets(course, case["legs"])
-            rays, back, none = ledge_walk.hollow(course, found)
-            self.assertGreater(rays, 1000, case["name"])
-            self.assertEqual((back, none), (0, 0), case["name"])
+            _rays, back, none, unseen = ledge_walk.hollow(course, case["legs"], found)
+            self.assertEqual((back, none, unseen), (0, 0, 0), case["name"])
             ends = {i for i, corners, _points in found if len({ring for ring, _corner in corners}) == 1}
-            self.assertGreaterEqual(len(ends), 3, case["name"])
+            self.assertEqual(ends, ledge_walk.ends_of(course), case["name"])
             turn = sorted(ends)[1]
             holed = [row for row in found if row[0] != turn or len({ring for ring, _corner in row[1]}) > 1]
-            self.assertGreater(ledge_walk.hollow(course, holed)[1], 0, case["name"])
+            self.assertGreater(ledge_walk.hollow(course, case["legs"], holed)[1], 0, case["name"])
 
     def test_an_end_covers_its_section_and_no_more(self):
         for case in self.cases:
