@@ -925,10 +925,10 @@
   },
   {
    "id": "room.floor",
-   "sees": "how high a room's floor stands; the story decides a land room's (storey 0), its frame's land a frame room's, its seat a miniature's land room's, and every later pass keeps what an earlier one guaranteed",
+   "sees": "how high a room's floor stands; the story decides a land room's (storey 0), its frame's land a frame room's, its seat a miniature's land room's, and every later pass keeps what an earlier one guaranteed; a room stacked over or under another stands a storey off the final floor of that room, seated by the story and again by the planes stage once the land is final (a room over water whose way down leads into that water, and a room with none under it, keep the ground of the story plus the storey)",
    "stage": "3 bake Python",
    "owner": "bake/land/story.py",
-   "record": "data/world/heights.json rooms[].floor; story.guarantees (every bound the story gave, read back by bake/verification/checks.py guarantee_faults())",
+   "record": "data/world/heights.json rooms[].floor; story.guarantees (every bound the story gave, read back by bake/verification/checks.py guarantee_faults()); storey_seats {over: {room: [the rooms it stands on]}, ways: [[upper, lower, step, exit]]}, which reseat_storeys() reads for the second seating",
    "readers": [
     "bake/land/fine_stage.py",
     "bake/land/hand.py",
@@ -942,7 +942,7 @@
    "guards": [
     "bake/verification/checks.py"
    ],
-   "drawn_check": "tests/test_floor_guarantees.py (the bake's story records its guarantees; bake/verification/checks.py reads each back from the final floors and lists the broken ones by kind)",
+   "drawn_check": "tests/test_floor_guarantees.py (the bake's story records its guarantees; bake/verification/checks.py reads each back from the final floors and lists the broken ones by kind); tests/test_storey_seats.py (bake/verification/checks.py storey_seat_faults() reads every seat back)",
    "ticket": "FIX.365 (the later passes that still write floors: keep_statements, the water's levels, the planes solve; FIX.533, FIX.607, FIX.618, FIX.366 are kinds of the read-back's list)",
    "state": "open"
   },
@@ -14643,7 +14643,6 @@
    "bake/held_over_drops.py",
    "bake/land/hand.py",
    "bake/land/landform_field.py",
-   "bake/land/story.py",
    "bake/planes/mouth_setin.py",
    "bake/tools/cave_shell_census.py",
    "tools/arrow_census.py",
