@@ -74,8 +74,7 @@ static func worked(catalogue: MapCatalogue, id: String, direction: String) -> bo
 	var other: String = far_end(catalogue, id, direction)
 	if not other.is_empty():
 		ends.append(other)
-	var exit: Dictionary = (catalogue.rooms[id].get("exits", {}) as Dictionary).get(direction, {})
-	if "ROAD" in (exit.get("flags", []) as Array):
+	if "ROAD" in flags_of(ends_of(catalogue, id, direction)):
 		return true
 	for room: String in ends:
 		if catalogue.field(room, "terrain", "") in ["CITY", "INDOORS", "ROAD"]:
@@ -93,18 +92,39 @@ static func worked(catalogue: MapCatalogue, id: String, direction: String) -> bo
 static func hand_kind(catalogue: MapCatalogue, overlay: MapOverlay, id: String, direction: String) -> String:
 	if overlay == null:
 		return ""
-	var own: String = str((overlay.resolve(catalogue, id).get("ways", {}) as Dictionary).get(direction, ""))
-	if own in WayShape.kinds():
-		return own
-	var other: String = far_end(catalogue, id, direction)
-	if other.is_empty():
-		return ""
-	var theirs: String = str((overlay.resolve(catalogue, other).get("ways", {}) as Dictionary).get(
-		MapPresentation.opposite(direction), ""))
-	return theirs if theirs in WayShape.kinds() else ""
+	for end: Dictionary in ends_of(catalogue, id, direction):
+		var line: String = str((overlay.resolve(catalogue, str(end["room"])).get("ways", {}) as Dictionary).get(end["direction"], ""))
+		if line in WayShape.kinds():
+			return line
+	return ""
 
 static func far_end(catalogue: MapCatalogue, id: String, direction: String) -> String:
 	return ExitRule.far(catalogue.exits_of(id).get(direction, {}), id, direction, catalogue.rooms)
+
+static func ends_of(catalogue: MapCatalogue, id: String, direction: String) -> Array[Dictionary]:
+	var own: Dictionary = {"room": id, "direction": direction, "entry": catalogue.exits_of(id).get(direction, {})}
+	var other: String = far_end(catalogue, id, direction)
+	var back: String = MapPresentation.opposite(direction)
+	if other.is_empty() or far_end(catalogue, other, back) != id:
+		return [own]
+	var theirs: Dictionary = {"room": other, "direction": back, "entry": catalogue.exits_of(other).get(back, {})}
+	if direction == "up":
+		return [own, theirs]
+	return [theirs, own]
+
+static func flags_of(ends: Array[Dictionary]) -> Array[String]:
+	var result: Array[String] = []
+	for end: Dictionary in ends:
+		for flag: String in (end["entry"] as Dictionary).get("flags", []):
+			result.append(flag)
+	return result
+
+static func door_said(names: Array[String]) -> Dictionary:
+	for rule: Dictionary in _door_rules:
+		for name: String in names:
+			if (rule["name"] as RegEx).search(RoomWords.normalize(name)) != null:
+				return {"kind": str(rule["kind"]), "name": name}
+	return {"kind": "", "name": names[0]}
 
 static func derived_way(catalogue: MapCatalogue, id: String, direction: String, overlay: MapOverlay) -> Dictionary:
 	var key: String = id + ":" + direction
@@ -129,12 +149,17 @@ static func derive(catalogue: MapCatalogue, id: String, direction: String, overl
 			"door": false}
 	var opposite: String = MapPresentation.opposite(direction)
 	var entry: Dictionary = catalogue.exits_of(id).get(direction, {})
-	var flags: Array = (entry.get("flags", []) as Array).duplicate()
-	var ends: Array[String] = terrains_of(catalogue, id, direction)
-	if ends.has("UNDERWATER") and ends.all(func(terrain: String) -> bool: return terrain in Vocab.terrain("water_and_under")):
+	var ends: Array[Dictionary] = ends_of(catalogue, id, direction)
+	var flags: Array[String] = flags_of(ends)
+	var terrains: Array[String] = terrains_of(catalogue, id, direction)
+	if terrains.has("UNDERWATER") and terrains.all(func(terrain: String) -> bool: return terrain in Vocab.terrain("water_and_under")):
 		return {"kind": "water", "origin": "terrain", "evidence": "both ends are water, one the bottom of it",
 			"material": "earth", "door": "DOOR" in flags}
-	var door_name: String = str(entry.get("door_name", ""))
+	var door_names: Array[String] = []
+	for end: Dictionary in ends:
+		var door_name: String = str((end["entry"] as Dictionary).get("door_name", ""))
+		if not door_name.is_empty():
+			door_names.append(door_name)
 	var candidates: Array[Dictionary] = []
 	var deck: String = deck_over_water(catalogue, overlay, id, direction)
 	if not entry.is_empty() and deck in ["", id]:
@@ -143,12 +168,6 @@ static func derive(catalogue: MapCatalogue, id: String, direction: String, overl
 	if not other.is_empty():
 		if deck in ["", other]:
 			gather(catalogue, other, opposite, candidates)
-		var back: Dictionary = catalogue.exits_of(other).get(opposite, {})
-		if id in back.get("outgoing", []):
-			flags.append_array(back.get("flags", []))
-			if door_name.is_empty():
-				door_name = str(back.get("door_name", ""))
-	var terrains: Array[String] = terrains_of(catalogue, id, direction)
 	var door: bool = "DOOR" in flags
 	var result: Dictionary = {"door": door}
 	if not candidates.is_empty():
@@ -174,12 +193,10 @@ static func derive(catalogue: MapCatalogue, id: String, direction: String, overl
 		return result
 	var kind: String = ""
 	if door:
-		if not door_name.is_empty():
-			for rule: Dictionary in _door_rules:
-				if (rule["name"] as RegEx).search(RoomWords.normalize(door_name)) != null:
-					kind = str(rule["kind"])
-					break
-			result["evidence"] = "the door's name: " + door_name
+		if not door_names.is_empty():
+			var door_rule: Dictionary = door_said(door_names)
+			kind = door_rule["kind"]
+			result["evidence"] = "the door's name: " + str(door_rule["name"])
 		else:
 			var unnamed: Dictionary = _rules.get("unnamed_door", {})
 			kind = str(unnamed.get("built", "trapdoor")) if terrains.has("INDOORS") or terrains.has("CITY") \

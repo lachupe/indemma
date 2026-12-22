@@ -56,6 +56,27 @@ def far_end(w, rid, direction):
     return presentation.far_end(w, rid, direction)
 
 
+def ends_of(w, rid, direction):
+    own = (rid, direction, w.catalogue.exits_of(rid).get(direction, {}))
+    other, back = far_end(w, rid, direction), OPPOSITE[direction]
+    if not other or far_end(w, other, back) != rid:
+        return [own]
+    theirs = (other, back, w.catalogue.exits_of(other).get(back, {}))
+    return [own, theirs] if direction == "up" else [theirs, own]
+
+
+def flags_of(ends):
+    return [flag for _room, _direction, entry in ends for flag in entry.get("flags", ())]
+
+
+def door_said(names):
+    for kind, pattern in rules()["doors"]:
+        for name in names:
+            if pattern.search(words.normalize(name)):
+                return kind, name
+    return "", names[0]
+
+
 def way_of(w, rid, direction):
     derived = derive(w, rid, direction)
     result = dict(derived)
@@ -78,7 +99,7 @@ def worked(w, rid, direction):
     other = far_end(w, rid, direction)
     if other:
         ends.append(other)
-    if "ROAD" in w.catalogue.exits_of(rid).get(direction, {}).get("flags", ()):
+    if "ROAD" in flags_of(ends_of(w, rid, direction)):
         return True
     built = way_shape.built_spaces()
     for room in ends:
@@ -96,14 +117,11 @@ def worked(w, rid, direction):
 
 def hand_kind(w, rid, direction):
     kinds = way_shape.names("kinds")
-    own = str((w.resolve(rid).get("ways") or {}).get(direction, ""))
-    if own in kinds:
-        return own
-    other = far_end(w, rid, direction)
-    if not other:
-        return ""
-    theirs = str((w.resolve(other).get("ways") or {}).get(OPPOSITE[direction], ""))
-    return theirs if theirs in kinds else ""
+    for room, way_direction, _entry in ends_of(w, rid, direction):
+        line = str((w.resolve(room).get("ways") or {}).get(way_direction, ""))
+        if line in kinds:
+            return line
+    return ""
 
 
 def deck_over_water(w, rid, direction):
@@ -124,27 +142,21 @@ def derive(w, rid, direction):
     data = table["data"]
     opposite = OPPOSITE[direction]
     entry = w.catalogue.exits_of(rid).get(direction, {})
-    flags = list(entry.get("flags", ()))
-    ends = terrains_of(w, rid, direction)
+    ends = ends_of(w, rid, direction)
+    flags = flags_of(ends)
+    terrains = terrains_of(w, rid, direction)
     wet = water_and_under()
-    if "UNDERWATER" in ends and all(t in wet for t in ends):
+    if "UNDERWATER" in terrains and all(t in wet for t in terrains):
         return {"kind": "water", "origin": "terrain", "evidence": "both ends are water, one the bottom of it", "material": "earth",
                 "door": "DOOR" in flags}
-    door_name = str(entry.get("door_name", ""))
+    door_names = [str(end.get("door_name", "")) for _room, _direction, end in ends if end.get("door_name")]
     candidates = []
     deck = deck_over_water(w, rid, direction)
     if entry and deck in ("", rid):
         gather(w, rid, direction, candidates)
     other = far_end(w, rid, direction)
-    if other:
-        if deck in ("", other):
-            gather(w, other, opposite, candidates)
-        back = w.catalogue.exits_of(other).get(opposite, {})
-        if rid in back.get("outgoing", ()):
-            flags.extend(back.get("flags", ()))
-            if not door_name:
-                door_name = str(back.get("door_name", ""))
-    terrains = ends
+    if other and deck in ("", other):
+        gather(w, other, opposite, candidates)
     door = "DOOR" in flags
     result = {"door": door}
     if candidates:
@@ -169,11 +181,8 @@ def derive(w, rid, direction):
         return result
     kind = ""
     if door:
-        if door_name:
-            for door_kind, pattern in table["doors"]:
-                if pattern.search(words.normalize(door_name)):
-                    kind = door_kind
-                    break
+        if door_names:
+            kind, door_name = door_said(door_names)
             result["evidence"] = "the door's name: " + door_name
         else:
             unnamed = data.get("unnamed_door", {})
