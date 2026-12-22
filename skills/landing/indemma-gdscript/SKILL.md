@@ -5,6 +5,7 @@ description: >-
   guessing, scan your own diff for the quiet Godot 3 and string-based idioms no check catches yet, and finish with the
   gate. Use before any .gd edit or review, on a typing or gdlint failure, or when unsure of an engine class, signal or
   method.
+disable-model-invocation: true
 ---
 
 # GDScript in Indemma

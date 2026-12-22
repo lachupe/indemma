@@ -255,7 +255,7 @@ line and the player's own echoed commands are never gagged. The Log's menu ("Edi
 (FEAT.34) and `highlights.txt` (FEAT.43) were migrated once (`RulesMigration`, markers `rules-migrated-feat368` and
 `rules-migrated-feat456-marks`); a rule powwow's syntax cannot say (`re:`, a colour condition) is kept as a comment or listed in the report.
 
-**Scripts** (FEAT.580, [ADR 0302](../adr/0302-the-client-language-stays-powwow-form-one-line-engine-in-the-libraries.md) item 10):
+**Scripts** (FEAT.580, [ADR 0481](../adr/0481-every-input-runs-a-command-line-in-powwow-s-form-and-one-line-engine-d.md) item 16):
 `ClientScripts` (`src/runtime/app/client_scripts.gd`) runs `config/scripts/NAME.gd` for `#script NAME ARGS` and one line for
 `#gd`; `ClientScript` is what a script extends (send, command, show, value, set_value, gmcp, on_line, on_gmcp, after, every,
 wait, tree, stop). Off as shipped; the switch is the setting `player_scripts` (Settings › Profiles & Data › Player scripts) or
