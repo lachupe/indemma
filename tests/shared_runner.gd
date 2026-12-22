@@ -55,6 +55,7 @@ const STATICS: Dictionary = {
 	"res://src/runtime/rooms/rock_mass.gd": ["forced"],
 	"res://src/runtime/world/exit_lines.gd": ["shown"],
 	"res://src/runtime/rooms/prop_looks.gd": ["accent_look"],
+	"res://tools/found_gd/ways/way_rules.gd": ["_rules", "shell_given", "shell_rooms"],
 }
 
 ## Counts what the engine logs, from any thread, for the test that is running: the runner's own count, which goes on
