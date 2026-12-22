@@ -17,6 +17,7 @@ from bake.shared import game_file, mapxml  # noqa: E402
 from bake.shared.grid import CELL_UNITS, LEVEL_HEIGHT  # noqa: E402
 
 ROOF_CODE = ROOT / "src" / "runtime" / "rooms" / "map_roof.gd"
+RAISED = "fornost_crowns.json"
 CROWNS = ("bree_crowns.json", "fornost_crowns.json", "elven_roofs.json")
 ELVEN = ("elven", "silvan")
 NEAR = 0.01
@@ -75,7 +76,7 @@ class Drawn:
         return self.frames[self.frame_of[room]][room]
 
     def around(self, room: str) -> dict[str, list]:
-        return {other: row for other, row in self.frames[self.frame_of[room]].items() if other != room}
+        return {other: row for other, row in self.frames[self.frame_of[room]].items() if other != room and not self.world.rooms.get(other, {}).get("deathtrap")}
 
 
 def shared(one: list, other: list) -> float:
@@ -94,7 +95,7 @@ def clipped(face: list[list[float]], axis: int, bound: float, sign: float) -> li
     return out
 
 
-def reach_of(pieces: list[dict], own: list, other: list) -> float | None:
+def reach_of(pieces: list[dict], own: list, other: list) -> tuple[float, float] | None:
     across = (other[0] + other[2] / 2 - own[0] - own[2] / 2) * CELL_UNITS
     down = (own[1] + own[3] / 2 - other[1] - other[3] / 2) * CELL_UNITS
     wide, deep = other[2] * CELL_UNITS / 2 - NEAR, other[3] * CELL_UNITS / 2 - NEAR
@@ -108,15 +109,21 @@ def reach_of(pieces: list[dict], own: list, other: list) -> float | None:
             for axis, bound, sign in ((0, across + wide, 1.0), (0, across - wide, -1.0), (2, down + deep, 1.0), (2, down - deep, -1.0)):
                 held = clipped(held, axis, bound, sign) if held else held
             tops += [point[1] for point in held]
-    return max(tops, default=None)
+    return (min(tops), max(tops)) if tops else None
+
+
+def over_member(drawn: Drawn, plan: dict, room: str, row: list) -> bool:
+    return any(shared(drawn.row(member), row) > SHARE for member in plan.get("rooms", ()) if member != room and member in drawn.frame_of)
 
 
 def census(drawn: Drawn, planned: bool = True) -> list[dict]:
     world, heights = drawn.world, lid_heights()
-    plans = {}
+    plans, lifts = {}, {}
     for name in CROWNS if planned else CROWNS[:-1]:
         held = house_drawers.Baked.read(str(ROOT / "data" / "house_kit" / name))
         plans.update(held.get("roofs") or held["crowns"])
+        if name == RAISED:
+            lifts = dict.fromkeys(held["crowns"], LEVEL_HEIGHT)
     for room, design in drawn.plots.items():
         plans[room] = house_drawers.Baked.read(str(ROOT / plots.FOLDER / f"{design}.json"))
     out = []
@@ -137,8 +144,9 @@ def census(drawn: Drawn, planned: bool = True) -> list[dict]:
                 if covered or rise <= heights["wall"][0] * own[5]:
                     continue
                 if plan:
-                    top = reach_of(plan["placements"], own, row)
-                    least = most = -1.0 if top is None or other in members else top - rise
+                    found = reach_of(plan["placements"], own, row) if other not in members and not over_member(drawn, plan, room, row) else None
+                    low_high = [height + lifts.get(room, 0.0) - rise for height in found] if found else [0.0, -1.0]
+                    least = most = low_high[1] if low_high[0] < heights["wall"][0] else -1.0
                 else:
                     least, most = (low * own[5] - rise, high * own[5] - rise) if share > SHARE else (-1.0, -1.0)
                 if most > NEAR:

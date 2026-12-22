@@ -110,6 +110,9 @@ Where the next room belongs to another house, each house closes its own half wit
 Only rooms with nothing above them get a roof; a room under another storey has none, whatever place that storey belongs to: the baked buildings say so (`capped`, `over`).
 A lower roof whose gable would stand in an upper storey's wall ends there. An eave or a gable ends on the wall where its tiles would come up through the floor of a higher room beside it.
 Where that room only meets the house at a corner, the eaves run on and end at the house's corner (`clear_of_floors` in `tools/house_lab/elven_roofs.py`).
+The rule is one for every people, `tools/house_lab/past_walls.py`: tiles may pass their wall unless they come between the floor and the walls' top of a higher room beside the house. An eave
+that hangs high over a hill path stays. The houses of men (`bree_crowns.py`, `city_crowns.py`) keep their gables and eaves and lose only the stretch of tiles that would lie in the room.
+A room over the house itself is no matter of this rule but of `capped`.
 `tools/roofs_through_floors.py` names every house of the baked map, of any people, whose roof still stands over such a floor.
 The roof sits on the highest wall under it. Where a side stands lower (the next room is smaller, the ground falls), the gap is closed in the plan's `wall_head`, the plaster of the gables;
 a plan without one is timber framed and gets a beam. A building's wall keeps its full height beside a terrace: the parapet belongs to the terrace's open sides (`LOWERED` in `bake/edges/kit_face.py`).

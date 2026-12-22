@@ -18,6 +18,7 @@ from bake.edges.plots_beside import SIDES, standing, surroundings
 from tools.house_lab import bree, framing, laid_town
 from tools.house_lab import parts as P
 from tools.house_lab import plan
+from tools.house_lab.past_walls import higher_rooms
 from tools.house_lab.small_form import small_form
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -628,6 +629,7 @@ def _extract_crown(fixture: plan.Fixture, anchor_xz: tuple[float, float], member
     if rows is not None:
         around = around or surroundings(rows, member_rooms)
         fixture, anchor_xz = stood_out(fixture, anchor_xz, around, size)
+        fixture = replace(fixture, higher=higher_rooms(rows, member_rooms[0], member_rooms, float(P.STOREY), anchor_xz))
     if ways is not None:
         fixture = with_ways(fixture, anchor_xz, offsets, member_rooms, ways, size)
     if size != (1.0, 1.0):
