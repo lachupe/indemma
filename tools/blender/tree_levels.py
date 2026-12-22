@@ -17,8 +17,9 @@ model's own trunk up to its first fork, its foot spread in roots when it has mor
 along the model's own limbs, closed to a point where they end. Each part takes its colour from a patch of the model's own
 sheet, the one nearest in colour to the faces it stands for. A crown that is not plain green takes --own-leaves, a model
 whose leaves are partly one piece with its wood --leafy-wood. --closer follows a leaning trunk and fits whole plates too;
-thin crowns take a smaller --cell and --limb-width, bark that is not of one colour --true-bark. Last, plate corners move where that brings the outline, seen
-from all round and from above with back faces left out, nearer the model's. The origin, scale and foot are the model's.
+thin crowns take a smaller --cell and --limb-width, bark that is not of one colour --true-bark, which also gives the near
+trunk more rings. Last, plate corners move where that brings the outline, seen from all round and from above with back
+faces left out, nearer the model's. The origin, scale and foot are the model's.
 
 Prints one line per level starting "TREE " with a JSON object: output, triangles, plates, limbs, least outline overlap, height
 of the fork, lowest and highest corner.
@@ -583,7 +584,8 @@ def trunk(tree, build, nodes, sides, outline, closer):
     for node in nodes:
         counts[node["band"]] = counts.get(node["band"], 0) + 1
     fork = min((node["middle"][2] for node in nodes if counts[node["band"]] > 1), default=points[:, 2].max())
-    heights = [0.0, 0.07, 0.18, 0.5, 1.0] if sides > 6 else [0.0, 0.18, 1.0]
+    finer = [0.28, 0.38] if build.true_bark and fork > tree.height * BAND else []
+    heights = [0.0, 0.07, 0.18, *finer, 0.5, 1.0] if sides > 6 else [0.0, 0.18, 1.0]
     rings, stem = [], None
     line = sorted((*node["middle"][[2, 0, 1]], node["radius"]) for node in nodes
                   if closer and counts[node["band"]] == 1 and node["middle"][2] <= fork)
