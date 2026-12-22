@@ -435,6 +435,7 @@ func lid_fit_checks(map_path: String) -> void:
 	print("Terraces: %d open rooms stand on a slab over a building; the Post Office's platform's is %.2f over %s" % [terraces, post, under])
 	check(post > 0.0 and under == ["1751"], "The platform over the Post Office stands on a slab over it: %.2f, %s" % [post, under])
 	check(terraces > 0, "Open rooms over buildings have slabs: %d" % terraces)
+	check_storey_slots(laid.catalogue, laid.overlay)
 	var slab: MeshInstance3D = RoomPlinths.terrace_slab(0.45, Color.WHITE)
 	var box: AABB = slab.transform * slab.mesh.get_aabb()
 	check(absf(box.position.y + 0.45) < 0.01 and absf(box.end.y - RoomPlinths.TERRACE_TOP) < 0.01,
@@ -703,3 +704,40 @@ func farm_checks(index: MapBuildings, holder: Node3D) -> void:
 			"and the stone under the turf's edge comes off with it")
 		farm_roof.queue_free()
 
+func check_storey_slots(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
+	var layout: MapLayout = catalogue.layout
+	var build := RoomBuild.new(catalogue, overlay)
+	var slots: int = 0
+	var open: Array[String] = []
+	var sunk: Array[String] = []
+	for id: String in catalogue.rooms:
+		if not catalogue.drawn(id) or not RoomPlinths.walled_storey(catalogue, id):
+			continue
+		var frame: StringName = layout.frame_of(id)
+		var floor_: float = SpaceRead.floor_in_frame(layout, id, frame)
+		var head: float = -INF
+		var foot: float = INF
+		var candidates: Array[String] = layout.taken_by(layout.rect_of(id), frame, layout.storey_of(id) - 1)
+		candidates.append_array(layout.taken_by(layout.rect_of(id), frame, layout.storey_of(id), [id]))
+		for other: String in candidates:
+			if not RoomPlinths.walled_storey(catalogue, other):
+				continue
+			var below: float = SpaceRead.floor_in_frame(layout, other, frame)
+			var top: float = 0.0
+			for side: int in Grid.SIDES.size():
+				top = maxf(top, build.wall_top_by_bake(other, side))
+			if top > 0.0 and below + top < floor_ - 0.03 and below + top > head:
+				head = below + top
+				foot = below + RoomPlinths.storey_walls(catalogue, other)
+		if floor_ - head >= Grid.LEVEL_HEIGHT:
+			continue
+		slots += 1
+		var slab: float = floor_ - RoomPlinths.terrace_gap(catalogue, id)
+		if slab > head + 0.01:
+			open.append("%s %.2f" % [id, slab - head])
+		if slab < minf(head, foot) - 0.01:
+			sunk.append("%s %.2f" % [id, slab])
+	print("Storey slots: %d, open %d" % [slots, open.size()])
+	check(slots > 0, "Storeys of buildings stand over each other: %d" % slots)
+	check(open.is_empty(), "No slot stands open between two storeys: %s" % [open])
+	check(sunk.is_empty(), "No storey's slab hangs into the room below: %s" % [sunk])
