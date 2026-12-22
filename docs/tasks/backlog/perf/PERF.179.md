@@ -88,3 +88,7 @@ The audit's first driver times were wall times on an overloaded machine, the bak
 ## Note 2026-12-22
 
 2026-12-22 05:40 review r2 of cuts 2-3 (fresh, high effort; <storage>/topics/shaders-1221/179-review-r2.md): PASS WITH FIXES. (1) the underwater floor block (terrain_type 7) was still compiled in terrain_land: #endif two lines too high; fixed with cut 4, expected terrain_land 166,919 -> 118,840 written out, stone copies 27 -> 17. (2) a Python test over tools/shader_inputs.py guards the rules. (3) ten dead locals behind #ifndef LAND_FLOOR. Lead decision on the pixel diff: 0 differing pixels everywhere; main is captured twice first for the capture's own noise; anything beyond it goes to the user's look. FEAT.716 resolution for the second lander: take 716's ground line, delete floor_ground, bed_floor returns loose_floor(p, BED_SILT * ground_mottle(p, false), pixel) * BED_WET (exact: the bed runs only for terrain types 4-6, where 716's argument is false); rerun the t4/5/6 x fk 8/10 proof pairs.
+
+## Note 2026-12-22
+
+cut 4 (ring 0 snapping as loops) pushed @ 81452eab3e; notes <storage>/topics/shaders-1221/179-cut4-notes.md; next: r2 fixes
