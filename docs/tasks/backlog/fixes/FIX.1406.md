@@ -64,3 +64,7 @@ The concept is decided; this is its first step. Matching as in concept.md 1.5: w
 ## Review 2026-12-22
 
 Read the whole change at 61876f6f. One fault: a casting spinner inside a hidden read counted as answer text, so examine, look, exits, time or who could end with the wrong answer. Fix and test row (spinner before examine) written in worktree mume3d-libs-1406, not built or committed yet: waits for 0.3.0 to be published. Known and left: answer text that follows a tell in the same block, after a leading empty line, is shown and the read times out; nothing is hidden from the player. The spam plan spam-in-replies (MUME Testing) runs on the final SHA.
+
+## Tested 2026-12-22
+
+72c4300d adds the spinner fix. Library tests 32 of 32; the new row fails without the fix. Sent to MUME Testing for spam-in-replies (eight cases). Lands after FIX.1331's core half (516bdb82), on which it is built.
