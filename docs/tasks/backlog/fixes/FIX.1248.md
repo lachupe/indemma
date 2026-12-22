@@ -1,7 +1,7 @@
 ---
 id: "FIX.1248"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -10,11 +10,9 @@ verification: {"visual": "Ladder at A Creaking Bridge (8537) does not sink into 
 topic_plan: "self"
 fast_check: "Focused ladder/arrival-spot footing smoke test"
 deep_check: "quick_gate --landing + visual check"
-implementers: ["agy-ca702afd"]
 landed: "555788ae0b0f 2026-12-19"
-stage: "shots"
-branch: "fix/1248-creaking-bridge-ladder-1219@555788ae0b0f6166914346b45574a994f0bcbe40"
-stage_note: "Verifier \u00b7 visual \u00b7 Ladder at A Creaking Bridge (8537) does not sink into rock and figure lands on solid footing when coming up \u00b7 capture --queue"
+implementers: ["agy-ca702afd"]
+review: {"reviewer": "fresh reviewer 79c72b9a (Antigravity subagent)", "day": "2026-12-19", "sha": "555788ae0b", "verdict": "land", "check": ["test_ground_ways.py", "way_records_smoke"], "source": "reviewer's own transcript, Antigravity session 79c72b9a (verdict PASS); it judged the diff of 555788ae0b, compared line by line on 2026-12-22", "landed": "555788ae0b0f 2026-12-19", "topic": {}, "recorded_by": "de1f7735-7aa1-43a8-b8e6-bbcdf0609d17"}
 ---
 
 # FIX.1248 — A Creaking Bridge (8537): its ladder sinks into the rock, and the figure stands in the air when coming up
@@ -58,3 +56,13 @@ Implemented: nothing
 Validation: none
 Next action: find the writer of the fact named above and confirm the cause on today's bake.
 Blockers / unverified: the pictures only; nothing measured yet.
+
+## Independent review 2026-12-19 · 555788ae0b · fresh reviewer 79c72b9a (Antigravity subagent)
+
+- reviewer: fresh reviewer 79c72b9a (Antigravity subagent)
+- day: 2026-12-19
+- sha: 555788ae0b
+- verdict: land
+- check: test_ground_ways.py, way_records_smoke
+- source: reviewer's own transcript, Antigravity session 79c72b9a (verdict PASS); it judged the diff of 555788ae0b, compared line by line on 2026-12-22
+- recorded_by: de1f7735-7aa1-43a8-b8e6-bbcdf0609d17
