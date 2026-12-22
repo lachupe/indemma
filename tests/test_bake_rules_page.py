@@ -20,13 +20,31 @@ WORKS_ON_FINISHED_FILES = ("bake.bake_inputs", "bake.tools.verify")
 FILES_FROM_OTHER_STEPS = {"7p": 3, "7c": 2, "7s": 14, "8s": 25, "8": 64, "8o": 4, "8i": 4, "8g": 27, "8f": 28, "8t": 29}
 
 HAND_KEPT = {
+    ("bake/inputs/layout_members.py", "tokens.index_version"),
     ("bake/land/arda_cache.py", "VERSION"),
     ("bake/shared/call_cache.py", "VERSION"),
     ("bake/shared/manifest.py", "VERSION"),
     ("bake/shared/surface_resume.py", "VERSION"),
     ("bake/surface/surface_tile.py", "VERSION"),
     ("bake/water/water_pieces.py", "VERSION"),
+    ("bake/ways/way_trace.py", "dependencies.index_version"),
 }
+FILE_FORMATS = {
+    ("bake/far/far_levels_file.py", "VERSION"): "far_levels.N.bin",
+    ("bake/land_inputs/land_inputs.py", "VERSION"): "land_inputs.bin",
+    ("bake/layout_py/overlay_bake.py", "VERSION"): "overlay.var",
+    ("bake/layout_py/world_surface.py", "ROWS_VERSION"): "the row files",
+    ("bake/shared/bc3.py", "VERSION"): "BC3 blocks in the picture files",
+    ("bake/shared/game_file.py", "ROWS_VERSION"): "the row files",
+    ("bake/shared/glb.py", "VERSION"): "GLB models",
+    ("bake/side_chunks/export.py", "VERSION"): "side_chunks.bin",
+    ("bake/side_pieces/side_frames.py", "WAYS_VERSION"): "side_ways.json.gz",
+    ("bake/surface/cover_field.py", "VERSION"): "ground_field.bin",
+    ("bake/tiles/pack.py", "ROOMS_VERSION"): "the tile packs",
+}
+RAISED = re.compile(r"version|epoch|revision|generation", re.I)
+OWN_PROCESSES = {"bake/planes/planes_faces_stage.py", "bake/shared/piece_runner.py"}
+STARTS = ("Process", "fork", "forkpty", "Pool", "ThreadPool", "ProcessPoolExecutor", "ThreadPoolExecutor", "Thread")
 
 
 def page():
@@ -60,6 +78,16 @@ def rules(text):
     return {key: "\n".join(lines) for key, lines in out.items()}
 
 
+def bake_modules():
+    for folder, dirs, files in os.walk(os.path.join(ROOT, "bake")):
+        dirs[:] = sorted(name for name in dirs if name != "__pycache__")
+        for name in sorted(files):
+            if name.endswith(".py"):
+                path = os.path.join(folder, name)
+                with open(path, encoding="utf-8") as handle:
+                    yield os.path.relpath(path, ROOT).replace(os.sep, "/"), ast.parse(handle.read())
+
+
 def parsed(module):
     path = os.path.join(ROOT, "tests", module + ".py")
     if not os.path.isfile(path):
@@ -89,7 +117,7 @@ class Page(unittest.TestCase):
 
     def test_every_rule_says_what_holds_it_and_where_it_comes_from(self):
         bare = ["%d.%d" % key for key, text in rules(page()).items()
-                if not re.search(r"\*Held by\* \S", text) or not re.search(r"\*From\* .*\b\d{4}\b", text)]
+                if not re.search(r"\*Held (?:in part )?by\* \S", text) or not re.search(r"\*From\* .*\b\d{4}\b", text)]
         self.assertEqual(bare, [])
 
     def test_every_test_it_names_exists(self):
@@ -131,24 +159,51 @@ class FilesBetweenSteps(unittest.TestCase):
         self.assertEqual(fewer, {}, "fewer than before: lower the number in FILES_FROM_OTHER_STEPS")
 
 
-class HandKeptNumbers(unittest.TestCase):
-    def test_no_new_text_with_a_version_raised_by_hand(self):
-        found = set()
-        for folder, dirs, files in os.walk(os.path.join(ROOT, "bake")):
-            dirs[:] = [name for name in dirs if name != "__pycache__"]
-            for name in files:
-                if name.endswith(".py"):
-                    found |= self.texts(os.path.join(folder, name))
-        self.assertEqual(sorted(found - HAND_KEPT), [], "rule 4.3: a key holds the code and data that ran, never a number somebody must raise")
-        self.assertEqual(sorted(HAND_KEPT - found), [], "gone: take it out of HAND_KEPT")
+def constant(node):
+    if isinstance(node, ast.Tuple):
+        return bool(node.elts) and all(constant(part) for part in node.elts)
+    return isinstance(node, ast.Constant) and isinstance(node.value, (int, float, str, bytes)) and not isinstance(node.value, bool)
 
-    def texts(self, path):
-        with open(path, encoding="utf-8") as handle:
-            tree = ast.parse(handle.read())
-        rel = os.path.relpath(path, ROOT).replace(os.sep, "/")
-        return {(rel, target.id) for node in tree.body if isinstance(node, ast.Assign) for target in node.targets
-                if isinstance(target, ast.Name) and re.search(r"VERSION|EPOCH|REVISION|GENERATION", target.id)
-                and isinstance(node.value, ast.Constant) and isinstance(node.value.value, (str, bytes)) and re.search(rb"\d" if isinstance(node.value.value, bytes) else r"\d", node.value.value)}
+
+def raised_by_hand(tree):
+    out = set()
+    for node in tree.body:
+        targets = node.targets if isinstance(node, ast.Assign) else [node.target] if isinstance(node, ast.AnnAssign) and node.value else []
+        out |= {ast.unparse(target) for target in targets if isinstance(target, (ast.Name, ast.Attribute))
+                and RAISED.search(ast.unparse(target)) and constant(node.value)}
+    return out
+
+
+class HandKeptNumbers(unittest.TestCase):
+    def test_no_new_number_that_somebody_must_raise(self):
+        found = {(rel, name) for rel, tree in bake_modules() for name in raised_by_hand(tree)}
+        self.assertEqual(sorted(found - HAND_KEPT - set(FILE_FORMATS)), [],
+                         "rule 4.3: a key holds the code and data that ran. Only the format of a file is a number: name the file in FILE_FORMATS")
+        self.assertEqual(sorted((HAND_KEPT | set(FILE_FORMATS)) - found), [], "gone: take it out of the list")
+
+    def test_a_number_is_seen_in_every_form(self):
+        for line in ("VERSION = 3", "VERSION = 'surface-6'", "VERSION = b'x 2'", "VERSION: int = 3", "FIELD_VERSION = (1, 'a')", "f.index_version = 2",
+                     "EPOCH = 1.5"):
+            self.assertEqual(len(raised_by_hand(ast.parse(line))), 1, line)
+        for line in ("VERSION = file_version()", "SCHEMA = 3", "VERSIONS = []", "def f():\n    version = 3"):
+            self.assertEqual(raised_by_hand(ast.parse(line)), set(), line)
+
+
+def starts_a_process(tree):
+    return any(isinstance(node, ast.Call) and (node.func.attr if isinstance(node.func, ast.Attribute) else getattr(node.func, "id", "")) in STARTS
+               for node in ast.walk(tree))
+
+
+class OwnProcesses(unittest.TestCase):
+    def test_only_the_pool_and_the_plane_tiles_start_processes(self):
+        found = {rel for rel, tree in bake_modules() if starts_a_process(tree)}
+        self.assertEqual(sorted(found - OWN_PROCESSES), [], "rule 3.5: hand the units to bake/shared/piece_runner.py")
+        self.assertEqual(sorted(OWN_PROCESSES - found), [], "gone: take it out of OWN_PROCESSES")
+
+    def test_a_start_is_seen_in_every_form(self):
+        for line in ("os.fork()", "ctx.Process(target=f).start()", "Thread(target=f)", "mp.Pool(4)", "futures.ThreadPoolExecutor(2)"):
+            self.assertTrue(starts_a_process(ast.parse(line)), line)
+        self.assertFalse(starts_a_process(ast.parse("piece_runner.imap(f, items)")))
 
 
 class Contract(unittest.TestCase):
@@ -161,6 +216,18 @@ class Contract(unittest.TestCase):
                     self.assertIn(name, words, "%s: %s" % (tag, name))
             for kind in set(step_folders.kind_reads(tag)) | set(step_folders.kind_writes(tag)):
                 self.assertIn(kind, words, "%s: %s" % (tag, kind))
+            for name in step_folders.static_data(tag):
+                self.assertIn(name, words, "%s: %s" % (tag, name))
+
+    def test_a_file_that_another_step_writes_too_is_named_with_that_step(self):
+        for tag in step_folders.order():
+            said = step_contract.text(tag)
+            for name, others in step_contract.other_writers(tag).items():
+                self.assertIn(name, said.split("step %s writes too" % " ".join(others))[-1].split(), "%s: %s" % (tag, name))
+
+    def test_a_step_outside_the_rules_says_so_and_no_other_does(self):
+        said = [tag for tag in step_folders.order() if "outside the rules" in step_contract.text(tag)]
+        self.assertEqual(said, list(step_folders.OUTSIDE))
 
 
 if __name__ == "__main__":

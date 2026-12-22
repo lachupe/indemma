@@ -33,7 +33,16 @@ def committed(tag):
     code = recipe.RELEASE_STEPS[tag]
     sources = bake_inputs.INPUTS if code.sources is True else code.sources or ()
     linked = {path for source, path in code.reads if source == step_folders.DATA}
-    return sorted(set(sources) | set(step_folders.step_data(tag)) | linked)
+    return sorted(set(sources) | set(step_folders.step_data(tag)) | set(step_folders.static_data(tag)) | linked)
+
+
+def other_writers(tag):
+    mine, out = set(step_folders.file_writes(tag)), {}
+    for other in step_folders.order():
+        if other != tag:
+            for name in mine & set(step_folders.file_writes(other)):
+                out.setdefault(name, []).append(other)
+    return out
 
 
 def readers_of_files(tag):
@@ -80,13 +89,18 @@ def text(tag):
         if producer in kinds and producer != tag:
             out += lines_of("pieces of %s" % (producer if producer == BEGIN else "step " + producer), kinds[producer])
     if committed(tag):
-        out += lines_of("committed", committed(tag))
-    if tag in kinds:
-        out += lines_of("its own pieces of the bake before", kinds[tag])
-    out += ["", "It must write, and nobody else may"]
+        out += lines_of("committed files that its row or its scripts name", committed(tag))
+    if tag in step_folders.OUTSIDE:
+        return "\n".join(out[:-1 if out[-1] == "It may read" else None] + ["", "It stands outside the rules for what a step writes, and it always runs: it " + code.always])
+    out += ["  any other committed file: noted when its Python opens it, and a change wakes the step; for the map and the hand layers only the log names it"]
+    if step_folders.kind_writes(tag):
+        out += ["  the pieces it wrote in the bake before, of every kind it writes"]
+    out += ["", "It must write"]
     for label, readers in (("files", readers_of_files(tag)), ("pieces", readers_of_kinds(tag))):
         for tags, names in by_readers(readers):
             out += lines_of("%s, read by %s" % (label, "step " + " ".join(tags) if tags else "no other step"), sorted(names))
+    for tags, names in by_readers(other_writers(tag)):
+        out += lines_of("of these files step %s writes too, against rule 1.3" % " ".join(tags), sorted(names))
     return "\n".join(out)
 
 
