@@ -39,3 +39,7 @@ Blockers / unverified: no real package run; a receipt lists what was written, no
 ## Note 2026-12-23
 
 2026-12-23, Tools sweep laptop: fix/specs-applied-2-1222 @ de55f11164 is not handed over for landing. BAKE.158 (c33611c25b, review LAND, contained in prep/bake2-1222) removes --specs-applied and its kept list, as the Constraints of this ticket foresee. Landing both would bring the removed option back. To do once that bake is on main: check that the option is gone, then supersede this ticket by BAKE.158. If BAKE.158 is dropped from the bake, this branch is wanted again; it merges clean on main 5152721b2c and still lacks its review.
+
+## Note 2026-12-23
+
+2026-12-23 00:29, Bake workers (72d053088f58): drop fix/specs-applied-2-1222; BAKE.158 replaces it and lands with prep/bake2-1222 (bfa1af6bb8). Supersede this ticket by BAKE.158 once that is on main.
