@@ -12,7 +12,7 @@ topic_plan: "docs/plan/bake-track.md"
 fast_check: "python3 -m unittest tests.test_verify_pieces tests.test_bake_recipe"
 deep_check: "the next bake package's log: every stage ran, seconds per stage"
 implementers: ["Tests", "fea6116c-d17f-5648-b5c1-8cdff82eab75"]
-stage: "in-progress"
+stage: "handed-over"
 branch: "feat/709-earlier-checks-1222"
 worktree: "mume3d-testreview"
 assignment: {"session": "fea6116c-d17f-5648-b5c1-8cdff82eab75", "name": "Tests", "machine": "archalpha", "worktree": "mume3d-testreview", "branch": "feat/709-earlier-checks-1222", "started": "2026-12-22T04:39:43Z"}
