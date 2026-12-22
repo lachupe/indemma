@@ -54,3 +54,7 @@ Implemented: nothing yet
 Validation: none
 Next action: refine, then fix on an indemma-libs branch.
 Blockers / unverified: none
+
+## Fixed 2026-12-22
+
+indemma-libs fix/review-batch-1222 @ 923a4f244776ea2f516f8dd54a7d271f8eb30c88, on FIX.1330. Worker's run: all 35 suites. A fresh review is running. FIX.1336's items one by one: <storage>/readings/cpp-review-1221/fix-1336-items.md. FIX.1333 adds complete:false to a listing left at the pager; the protocol spec must name it. PERF.163: an edited rule 77-103 ms before, 0.007 ms after.
