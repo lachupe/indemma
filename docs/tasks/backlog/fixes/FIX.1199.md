@@ -16,6 +16,7 @@ stage: "shots"
 branch: "claude/fix-928-1199-doors-2ba7d1"
 stage_note: "Verifier \u00b7 visual \u00b7 with Discovery on 3029 north, 6859 east, 106590 east, 5617 west and 891 show the face's own wall across the doorway; found, the door \u00b7 capture --queue"
 requests: ["5f6d1301c6de5ccdc1522e4ee6f7df4a", "MAPEDIT.1385", "MAPEDIT.1391", "MAPEDIT.1410", "MAPEDIT.1429"]
+dropped_requests: ["FIX.1192"]
 ---
 
 # FIX.1199 — A hidden door's cover is cut from its own face's wall (course, hedge, cave rock), never a stretched kit piece or a plain block
@@ -167,3 +168,7 @@ Capture lines: `m1410:106590:side:east`
 ## Request link 2026-12-22
 
 the request the intake held for this ticket, and the four hidden doors its request names (requests 5f6d1301c6de5ccdc1522e4ee6f7df4a, MAPEDIT.1385, MAPEDIT.1391, MAPEDIT.1410, MAPEDIT.1429)
+
+## Request link 2026-12-22
+
+FIX.1192 is only the refinement that split this ticket off (requests 5f6d1301c6de5ccdc1522e4ee6f7df4a, MAPEDIT.1385, MAPEDIT.1391, MAPEDIT.1410, MAPEDIT.1429. dropped FIX.1192, which held camera in room 117087 at 3533:1.69:1216:8.4:-0.3; camera in room 5615 at 4832.44:13.88:499.13:7.6:34.3; camera in room 3029 at 2534.28:27.7:729.55:14.7:42.1; camera in room 6859 at 5347.01:16.34:99.39:354:37; camera in room 110713 at 421.75:8.39:815:232.5:8; camera in room 106590 at 8000:6.15:909:112.3:-0.5; camera in room 5617 at 4864:1.14:483:297.7:-7.1; camera in room 104838 at 7664.85:1.55:846.77:44.1:21.9; camera in room 6859 at 5342.7:20.16:99.3:6:43.3; camera in room 102652 at 2544.98:6.3:716.04:342.1:25.2)
