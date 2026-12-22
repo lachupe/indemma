@@ -8,9 +8,10 @@ import unittest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT, os.path.join(ROOT, "tools")]
 
+import ticket_ids  # noqa: E402
+
 from bake import recipe, step_folders  # noqa: E402
 from bake.tools import step_contract  # noqa: E402
-import ticket_ids  # noqa: E402
 
 PAGE = os.path.join(ROOT, "docs", "contracts", "bake-rules.md")
 RULE = re.compile(r"^\*\*(\d+)\.(\d+) ")
