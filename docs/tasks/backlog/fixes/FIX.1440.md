@@ -50,3 +50,7 @@ Blockers / unverified: none
 ## Built 2026-12-22
 
 fix/log-group-1222 @ 34041dcde5: LastTeller.is_group_tell() is the one rule, for the reply key, the sounds, Communications and the group calls. Never compiled or run. Next: fresh review, then tests.
+
+## Review 2026-12-22
+
+Fix first (<storage>/topics/ux-review-1221/review-1440.md): MMapper.Comm.Group carries colour codes in the speaker (mumexmlparser.cpp:577), so live copies never pair. The client cleans it once on arrival; the library session is asked to repair the source. FIX.1266 on the same branch: land after tests.
