@@ -19,6 +19,7 @@ const TOLD: Dictionary[String, Array] = {
 	"moment.secret.record": ["info", "#a8bc92"], "link.connecting": ["", ""], "link.connected": ["", ""], "link.lost": ["", "#ef2929"],
 	"map.unplaced": ["", "#c4a000"], "link.old": ["", "#c4a000"], "link.away": ["", "#888a85"],
 }
+const NEVER_RAISED: Array[String] = ["death lost", "experience got", "achievement lost", "secret lost"]
 const ALERTED: Array[String] = ["moment.death.got", "moment.level.lost"]
 
 var failed: bool = false
@@ -72,7 +73,12 @@ func shipped_values() -> void:
 	for effect: String in effects:
 		var phases: Dictionary = TypedRead.dict(effects, effect)
 		for phase: String in phases:
-			check_eq(made.answer(places.reaction_id(effect, phase)).zone, str(phases[phase]), "%s %s" % [effect, phase])
+			var moment: String = "%s %s" % [effect, phase]
+			var id: String = places.reaction_id(effect, phase)
+			if moment in NEVER_RAISED:
+				check(not made.names(id), "no line for a moment nothing raises: " + moment)
+			else:
+				check_eq(made.answer(id).zone, str(phases[phase]), moment)
 	for id: String in SHOWN:
 		check_eq(made.answer(id).zone, SHOWN[id], "the place of " + id)
 	for id: String in ALERTED:
@@ -240,7 +246,7 @@ func calls() -> void:
 	var hud: Hud = hud_with(made)
 	var group: GroupCalls = hud.group_calls()
 	made.reactions.rang.connect(func(sound: String) -> void: rung.append(sound))
-	var call_now: Dictionary = {"who": "Sam", "call": "flee", "direction": "", "named": "", "leader": true}
+	var call_now: Dictionary = {"who": "Sam", "call": "flee", "word": "FLEE", "direction": "", "named": "", "leader": true}
 	var id: String = GroupCalls.reaction_id(call_now)
 	check_eq(id, "call.flee.leader", "a call has an id")
 	group.show_call(call_now, made.reactions.answer(id))
