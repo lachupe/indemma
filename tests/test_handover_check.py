@@ -256,7 +256,7 @@ class Handover(unittest.TestCase):
 
     def test_a_branch_its_record_hands_over_needs_a_fixes_or_root_trailer_naming_the_ticket(self):
         """FIX.1189: a ticket at stage gate whose branch carried its id in the subject only landed and stayed at gate."""
-        for name in ("land_stages.py", "task_index.py", "verification_routes.py", "request_cameras.py", "trailers.py"):
+        for name in ("land_stages.py", "task_index.py", "verification_routes.py", "request_cameras.py", "indemma_libs.py", "trailers.py"):
             shutil.copy2(REAL / "tools" / name, self.repo / "tools" / name)
         record = write_record(self.repo, "FIX.5", "Handed over on feat/x")
         record.write_text(record.read_text().replace('area: "fix"', 'area: "fix"\nstage: "gate"\nbranch: "feat/x"', 1))

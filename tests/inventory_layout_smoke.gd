@@ -26,6 +26,7 @@ func _initialize() -> void:
 
 func run() -> void:
 	await inventory_by_width()
+	await ground_share()
 	chooser_words()
 	loot_count()
 	await sheet_by_task()
@@ -106,6 +107,41 @@ func inventory_by_width() -> void:
 	view.open_destinations("move")
 	check_eq(view.destination_dialog.ok_button_text, "Move here", "Move to… moves here")
 	view.destination_dialog.hide()
+	view.queue_free()
+
+func ground_share() -> void:
+	var view: View = View.new()
+	root.add_child(view)
+	Demo.new(view)
+	view.visible = true
+	view.split.split_offset = 0
+	for extent: Vector2 in [Vector2(1240, 640), Vector2(1280, 800), Vector2(1880, 900), Vector2(1920, 1080)]:
+		view.size = extent
+		await settle()
+		var share: float = view.ground_panel.size.y / view.split.size.y
+		check(share >= 0.30 and share <= 0.36, "%s: the ground opens on a third of the space: %.2f" % [extent, share])
+	view.split.split_offset = -120
+	view.split.drag_ended.emit()
+	await settle()
+	var moved: float = view.ground_panel.size.y
+	check(moved > view.split.size.y * 0.4, "a split moved up gives the ground more: %.0f of %.0f" % [moved, view.split.size.y])
+	view.ground_toggle.button_pressed = false
+	view.ground_toggle.pressed.emit()
+	await settle()
+	check(view.ground_panel.size.y < 60.0, "a folded ground takes its head only: %.0f" % view.ground_panel.size.y)
+	view.ground_toggle.button_pressed = true
+	view.ground_toggle.pressed.emit()
+	view.maximize_ground()
+	await settle()
+	view.restore_ground()
+	await settle()
+	check(is_equal_approx(view.ground_panel.size.y, moved), "folding and maximizing keep the split: %.0f, was %.0f" % [view.ground_panel.size.y, moved])
+	var again: View = View.new()
+	root.add_child(again)
+	check_eq(again.split.split_offset, -120, "the next window opens with the split the player set")
+	again.queue_free()
+	view.split.split_offset = 0
+	view.split.drag_ended.emit()
 	view.queue_free()
 
 func chooser_words() -> void:

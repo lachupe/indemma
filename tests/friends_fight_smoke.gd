@@ -608,7 +608,6 @@ func hearing() -> void:
 
 # -- Nothing by itself ---------------------------------------------------------------------------
 
-## MMapper.Comm.Group (ARCH.8 slice 6): a group tell is read from the package alone; the text form is ignored.
 func group_channel() -> void:
 	var shown: Callable = func() -> String: return calls.banner_text() + calls.line_text()
 	clock_now += 10.0
@@ -617,16 +616,23 @@ func group_channel() -> void:
 	var from_text: String = shown.call()
 	clock_now += 10.0
 	calls.forget()
-	var frame: Array = ProtocolFrames.comm_group("Gandalf", "FLEE east")
-	calls.receive_group(frame[0], frame[1])
+	var link := OfflineLink.new()
+	calls.listen(PackageRouter.of(link))
+	link.channel_text.connect(calls.channel_text)
+	var coloured: String = "\u001b[32;1mGandalf\u001b[0;32m"
+	link.feed([ProtocolFrames.comm_group(coloured, "FLEE east")])
 	var from_package: String = shown.call()
-	check(from_package.contains("FLEE east"), "the Comm.Group package is a call: \"%s\"" % from_package)
-	check(from_text.is_empty(), "the text form is ignored: \"%s\"" % from_text)
-	var own: Array = ProtocolFrames.comm_group("you", "FLEE east")
+	check(from_package == "Gandalf: FLEE east", "the Comm.Group package is a call, its speaker coloured as MUME writes him: \"%s\"" % from_package)
 	clock_now += 10.0
 	calls.forget()
-	calls.receive_group(own[0], own[1])
+	link.feed([[Protocol.COMM_CHANNEL_TEXT, {"channel": "says", "talker": coloured, "text": "\u001b[1mFLEE east\u001b[0m"}]])
+	check(shown.call() == "Gandalf: FLEE east", "so is a coloured channel text: \"%s\"" % shown.call())
+	check(from_text.is_empty(), "the text form is ignored: \"%s\"" % from_text)
+	clock_now += 10.0
+	calls.forget()
+	link.feed([ProtocolFrames.comm_group("you", "FLEE east")])
 	check(shown.call().is_empty(), "the player's own group tell is no call")
+	link.free()
 
 func nothing_by_itself() -> void:
 	sent.clear()

@@ -11,10 +11,15 @@ import functools
 import json
 import math
 import re
+import sys
 from pathlib import Path
 from typing import NamedTuple
 
 import ticket_ids
+
+ROOT = str(Path(__file__).resolve().parent.parent)
+if ROOT not in sys.path:
+    sys.path.append(ROOT)
 
 REQUEST = re.compile(r"[0-9a-f]{32}")
 REQUEST_IN_TEXT = re.compile(r"\b[0-9a-f]{32}\b")

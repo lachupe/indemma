@@ -33,13 +33,10 @@ func refresh(developer: bool) -> void:
 		(pair[0] as RichTextLabel).text = str(pair[2]) + text if not text.is_empty() else ""
 		(pair[0] as RichTextLabel).visible = (developer or _free_travel) and not text.is_empty()
 
-## The room details' "Drawn here" section with the same two rows, so Copy all carries them. Not a developer section: a
-## room with no notes has no rows.
 static func section(notes: Dictionary) -> Dictionary:
-	var found: Dictionary = RoomDossier.section("Drawn here", false)
+	var found: Dictionary = RoomDossier.section("Drawn here", true)
 	for pair: Array in [["Drawn", "d"], ["Missing", "m"], ["Read, not drawn", "r"]]:
 		var text: String = RoomNotes.line(notes, str(pair[1]))
 		if not text.is_empty():
-			# Not RoomDossier.add(): it cuts a value at VALUE_LIMIT, and this section lists every item.
 			(found["rows"] as Array).append({"label": pair[0], "value": text, "source": RoomNotes.FILE, "routine": not RoomDossier.overridden(RoomNotes.FILE)})
 	return found

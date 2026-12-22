@@ -134,6 +134,13 @@ func decoder_checks() -> void:
 	check(heard.slice(-2) == [Protocol.GROUP_ADD, Protocol.ROOM_CHARS_SET]
 		and link.decoder.drops.get(ProtocolDecoder.DROP_BAD_SHAPE, 0) == bad.size(),
 		"numeric labels in Group.Add and Room.Chars.Set go through: %s" % str(heard.slice(-2)))
+	var spoken: Array = []
+	router.on_each([Protocol.MMAPPER_COMM_GROUP, Protocol.COMM_CHANNEL_TEXT], func(_package: String, payload: Variant) -> void: spoken.append(payload))
+	link.receive(Protocol.MMAPPER_COMM_GROUP + ' {"speaker": "\\u001b[32;1mKili\\u001b[0;32m", "text": "[1] works\\u001b[0m", "line": "\\u001b[32;1mKili\\u001b[0;32m tells the group \'[1] works\'\\u001b[0m"}')
+	link.receive(Protocol.COMM_CHANNEL_TEXT + ' {"channel": "tells", "talker": "\\u001b[32;1mKili\\u001b[0;32m", "text": "\\u001b[32mhi\\u001b[0m", "destination": 7}')
+	check(spoken == [{"speaker": "Kili", "text": "[1] works", "line": "Kili tells the group '[1] works'"},
+			{"channel": "tells", "talker": "Kili", "text": "\u001b[32mhi\u001b[0m", "destination": 7.0}],
+		"no name carries colour codes, nor does a group tell; a channel's text keeps its colour for the feed, brackets stay and an odd type goes through: %s" % str(spoken))
 	check(link.decoder.knows(Protocol.MMAPPER_LOG_LINE) and not link.decoder.knows(Protocol.SUBSCRIBE_CHAR),
 		"Protocol's package names are known, its subscriptions are not names")
 	utf8_checks(link.decoder)
