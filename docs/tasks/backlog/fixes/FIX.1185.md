@@ -1,7 +1,7 @@
 ---
 id: "FIX.1185"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -10,12 +10,10 @@ verification: {"test": "sync_checkout shows full actionable error context on fai
 topic_plan: "self"
 fast_check: "tests/test_sync_checkout.py"
 deep_check: "none: CLI error reporting"
-implementers: ["agy-ca702afd"]
 landed: "0ca33f0a4fde 2026-12-20"
-stage: "shots"
-branch: "fix/1185-sync-checkout-error-tail-1220"
-stage_note: "landed 2026-12-20, test-only: python3 tools/verify_tickets.py prove FIX.1185 (no pictures)"
 prove_by: "test_sync_checkout.py,test_sync_checkout_pull_reason.py"
+implementers: ["agy-ca702afd"]
+review: {"reviewer": "fresh reviewer af18dc67 (Antigravity subagent)", "day": "2026-12-20", "sha": "0ca33f0a4f", "verdict": "land", "check": ["test_sync_checkout.py"], "source": "reviewer's own transcript, Antigravity session af18dc67 (verdict PASS); it judged the diff of 0ca33f0a4f, compared line by line on 2026-12-22", "landed": "0ca33f0a4fde 2026-12-20", "topic": {}, "recorded_by": "de1f7735-7aa1-43a8-b8e6-bbcdf0609d17"}
 ---
 
 # FIX.1185 — sync_checkout shows only the last 8 lines of a failed store pull
@@ -56,3 +54,13 @@ Next action: give to a worker.
 ## Refresh 2026-12-22
 
 Landed 2026-12-20: 0ca33f0a4f. "Next action: give to a worker" is older. Test-only. Reviewed before landing (the record did not say so): PASS (status board, 2026-12-20). Open: the named check (tests/test_sync_checkout.py).
+
+## Independent review 2026-12-20 · 0ca33f0a4f · fresh reviewer af18dc67 (Antigravity subagent)
+
+- reviewer: fresh reviewer af18dc67 (Antigravity subagent)
+- day: 2026-12-20
+- sha: 0ca33f0a4f
+- verdict: land
+- check: test_sync_checkout.py
+- source: reviewer's own transcript, Antigravity session af18dc67 (verdict PASS); it judged the diff of 0ca33f0a4f, compared line by line on 2026-12-22
+- recorded_by: de1f7735-7aa1-43a8-b8e6-bbcdf0609d17
