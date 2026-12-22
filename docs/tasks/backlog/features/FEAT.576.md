@@ -93,3 +93,7 @@ Taken over from the session "Client" by the session "UX & UI track: finish and l
 ## Tested 2026-12-22
 
 On merge/client-1222 @ a5b0c00eb3 the touched smokes are green (line_fates, log_hookup, rule_save, fight_sounds, reactions, first_setup, client_settings, architecture, scripts_compile and 21 more; logs in <storage>/client-1222/touched). Open: the full Godot run at the word of the coordinator, a last look at the final commit, PLEASE LAND.
+
+## Asked by the user 2026-12-22
+
+The user asked whether the profile creation form was reworked, as a screenshot looked like the older one. Checked: main still has the form of 2026-12-13; merge/client-1222 adds only the first setup page and the choice of rules, and takes nothing out. new-profile-starter.png of 09:40 looked old because the capture tool drew the form without its window, spread over the screen and under the HUD; the tool is repaired (f5cc2bb702). Retaken with the full run.
