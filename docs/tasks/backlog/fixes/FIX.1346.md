@@ -1,22 +1,21 @@
 ---
 id: "FIX.1346"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Graphics"
+owner: "unassigned"
 verification: {"visual": "No dot grid in Mirkwood, still and moving"}
 topic_plan: "docs/plan/visuals-track.md"
 fast_check: "graphics_settings_smoke"
 deep_check: "Forest pictures and a slow sweep at 100 and 75 percent"
-review: {"reviewer": "Crown merge look 2026-12-22", "model": "sonnet", "day": "2026-12-22", "sha": "8029ebd071", "verdict": "land", "check": ["shader_compile_smoke", "foliage_clear_rules_smoke", "closer_sight_smoke"], "remaining": "Not looked at: a climb, Mobile. Trunks, walls and props keep the old pattern: FIX.1489.", "source": "<storage>/topics/bree-finish/crown-review.md; merge look by a fresh reader, 2026-12-22", "topic": {}, "recorded_by": "20fc4e28-ddee-4260-b159-8c08b483f308"}
 implementers: ["20fc4e28-ddee-4260-b159-8c08b483f308", "3b786bc1-5468-50ca-bf93-782cf7ba770d", "Crown dots", "Graphics"]
-stage: "baking"
-branch: "fix/crown-dots-1346@8029ebd071"
-worktree: "mume3d-daylight712"
-stage_note: "package nb3"
-assignment: {"session": "20fc4e28-ddee-4260-b159-8c08b483f308", "name": "Graphics", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-daylight712", "branch": "fix/crown-dots-1346@8029ebd071", "started": "2026-12-22T10:13:43Z"}
+landed: "41d0abe10a69 2026-12-23"
+landed_work: "8029ebd0711c"
+review: {"reviewer": "Crown merge look 2026-12-22", "model": "sonnet", "day": "2026-12-22", "sha": "8029ebd071", "verdict": "land", "check": ["shader_compile_smoke", "foliage_clear_rules_smoke", "closer_sight_smoke"], "remaining": "Not looked at: a climb, Mobile. Trunks, walls and props keep the old pattern: FIX.1489.", "source": "<storage>/topics/bree-finish/crown-review.md; merge look by a fresh reader, 2026-12-22", "topic": {}, "recorded_by": "20fc4e28-ddee-4260-b159-8c08b483f308", "landed": "41d0abe10a69 2026-12-23"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: Not looked at: a climb, Mobile. Trunks, walls and props keep the old pattern: FIX.1489."
 ---
 
 # FIX.1346 — Opened tree crowns show as a dot grid in forests instead of fading out

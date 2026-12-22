@@ -5,14 +5,12 @@ status: "needs-verification"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "Skills and animations"
-landed: "534f7033d7cb 2026-12-22"
+owner: "unassigned"
 implementers: ["02a725fe-e164-4782-b5b4-03d9faa32d39", "Skills and animations"]
-stage: "baking"
-branch: "feat/skill-fade-524-1222"
-worktree: "skill-acts-524-7f3b3c"
-stage_note: "package nb3"
-assignment: {"session": "02a725fe-e164-4782-b5b4-03d9faa32d39", "name": "Skills and animations", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "skill-acts-524-7f3b3c", "branch": "feat/skill-fade-524-1222", "started": "2026-12-22T23:05:16Z"}
+landed: "40e23593a32b 2026-12-23"
+landed_work: "030d5665f738"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
 ---
 
 # FEAT.524 — Skills through animation-library clips, and stealth
