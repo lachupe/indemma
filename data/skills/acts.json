@@ -1,0 +1,41 @@
+{
+	"_about": [
+		"How a delayed skill is played on a figure (facts row skill.act). Read by SkillActs only. acts: skill (MMapper.Combat.Event kind skill, detail) -> pose: the pose held while it runs (EntityView.POSE_CLIPS); seconds: how long it takes in the logs (the median), which ends it on a figure whose end MUME does not tell; at: what it is done at, a corpse or a door, walked up to when it stands near.",
+		"beats: stage (the event's quality, started, done or broken) -> pose, action (EntityView.ACTION_CLIPS), and fx, a cue of data/fx/effects.json, drawn again every so many seconds, times times (0: until the next beat).",
+		"Timings: indemma-knowledge readings/skill-acts-2026-12-22."
+	],
+	"acts": {
+		"bash": {"pose": "combat_shield", "seconds": 2.0},
+		"backstab": {"pose": "crouch", "seconds": 3.5},
+		"hide": {"pose": "crouch", "seconds": 1.5},
+		"bandage": {"pose": "bind", "seconds": 11.5},
+		"smear": {"pose": "bind", "seconds": 1.5},
+		"pick": {"pose": "work", "seconds": 4.0, "at": "door"},
+		"push": {"pose": "push", "seconds": 4.0, "at": "door"},
+		"search": {"pose": "look", "seconds": 1.5},
+		"reveal": {"pose": "look", "seconds": 3.0},
+		"track": {"pose": "work", "seconds": 4.0},
+		"butcher": {"pose": "work", "seconds": 4.5, "at": "corpse"},
+		"scalp": {"pose": "work", "seconds": 4.5, "at": "corpse"},
+		"drain": {"pose": "work", "seconds": 1.5, "at": "corpse"},
+		"pyre": {"pose": "work", "seconds": 3.5, "at": "corpse"},
+		"crush": {"pose": "work", "seconds": 1.5},
+		"mix": {"pose": "work", "seconds": 14.0},
+		"busy": {"pose": "look", "seconds": 20.0},
+		"corrupt": {"pose": "cast", "seconds": 90.0, "beats": {
+			"started": {"fx": "act/release/dark"},
+			"aura": {"pose": "cast", "fx": "act/gloom/dark", "every": 1.5},
+			"resist": {"pose": "cast", "fx": "act/gloom/dark", "every": 1.0},
+			"lightning": {"action": "reel", "fx": "act/arcs/lightning", "every": 0.45, "times": 12},
+			"contest": {"pose": "kneel", "fx": "act/gloom/dark", "every": 2.0},
+			"done": {"action": "cast_release", "fx": "act/arcs/dark"},
+			"broken": {"action": "shake"}
+		}},
+		"focus": {"pose": "cast", "seconds": 13.0, "beats": {
+			"started": {"fx": "act/gloom/arcane", "every": 1.2},
+			"collapse": {"pose": "down", "action": "reel", "fx": "act/gloom/dark", "every": 1.2},
+			"light": {"pose": "kneel", "fx": "act/bloom/holy", "times": 2, "every": 1.0},
+			"done": {"action": "cast_release", "fx": "act/release/arcane"}
+		}}
+	}
+}
