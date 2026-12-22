@@ -1,6 +1,6 @@
 ---
 status: current
-checked: 2026-10-30
+checked: 2026-12-21
 ---
 # Map layout
 
@@ -81,7 +81,7 @@ never merged), `regions.json`, the seeds (`pandora_seed.json`: Pandora's first p
 `relief_scale.json`), the generated readings layers (sides, props, water, skies, places, light, mist, ground, place,
 materials, ceilings, envelopes, climbs), `readings.json`, `layout_hand.json`, `readings_places_over.json`. Pandora seeds
 positions only: a reading or a hand line wins over every seed line, field by field. The user's file is
-last and is the one edited. `OverlayIO.load_files()` lays each over the one before field by field; a save writes only
+last and is the one edited. `load_files()` (`bake/layout_py/overlay_load.py`; for tools `OverlayMerge`) lays each over the one before field by field; a save writes only
 what differs from the layers under it (`OverlayIO.difference()`). Each generated layer's writer is named beside its
 constant in `overlay_schema.gd`; [map-knowledge.md](map-knowledge.md#the-generated-layers) covers them.
 
@@ -158,9 +158,9 @@ its shape at the room's scale (`LocalSpaceRoot.unstretch_by()`), and its people 
 the middle of the stretch they share (`RectIndex.way_crossing()`), moved off it by the pair's own small seeded shift,
 at most `CROSSING_SHIFT` (2 units), between two one-cell rooms of open country (`crossing_shift()`); both rooms' road
 ends, the opening and the exit's marker stand there. A road through a room eases from crossing to crossing and
-meanders (`road_line.gdshaderinc`, `MapTerrain.road_line()`), the same lines on the floor and on the land. The window
+meanders (`road_line.gdshaderinc`, `RoadLines.road_line()`), the same lines on the floor and on the land. The window
 holds the rooms whose rectangle meets a square of `reach` units round the body's room, same frame and storey, nearest
-first (`MapWindow`, `MapLayout.near_point()`).
+first (`MapWindow`, `RectIndex.near_point()`).
 
 **The rules' moves.** With rules applied, `place_detached()` (rule L-4) moves a small group MMapper drew away from the
 room it opens onto to where its exits say; `place_cellars()` and `place_treetops()` do the same for cellars and rooms up
@@ -196,7 +196,7 @@ storey the window does not draw. Big cities, big zones and heavy underground pla
 A group exists for editing: `sdraw group` (`GeometryOps.group_space()`) writes what `realise()` drew as room lines in the
 frame round the miniature (centre, storey, size, a `scale` only where `scale_of()` would not give it, a loft's lift as
 `elevation`), each `origin: macro`; `geo normalise SPACE` runs it as a script. `msquash`, `mpack` and `sscale` on a group
-write sizes and centres in one diff through `GeometryOps.place_rects()`, every rectangle checked first. `mrelax X0 Y0 X1
+write sizes and centres in one diff through `OpsRooms.place_rects()`, every rectangle checked first. `mrelax X0 Y0 X1
 Y1` (`geo relax`) lays rooms out again inside a box with `RelaxSolver`: rooms keep within 0.25 to 1 cells, ways across
 pull their rooms together, overlaps are pushed apart; the result is kept only where it is no worse than the start or the
 rooms as they stand (fewer overlaps, then fewer ways apart, then fewer rooms squeezed), and lines are written `origin:
@@ -239,8 +239,9 @@ The user's rules for laying out a place (2026-10-03/04):
 
 ### The layout of one map
 
-`LayoutPipeline.load()` runs the stages in order ([world-streaming.md](world-streaming.md#loading-a-map)); the layout's
-part is `MapLayout.apply_spaces(section, rules, positions)`:
+The bake lays the map out (`bake/layout_py/`) and the game reads the result
+([world-streaming.md](world-streaming.md#loading-a-map)). The tools' twin in GDScript is `LayoutPipeline.load()`. The
+names below are the twin's; the spaces' part is `LayoutSpaces.apply_spaces()`:
 
 1. Everything the last layout worked out is dropped, so nothing stale is read.
 2. Each entry is resolved; groups are set apart. The smallest space naming a room holds it. Each space's main way
@@ -268,7 +269,7 @@ part is `MapLayout.apply_spaces(section, rules, positions)`:
    footprint then stands on the level the bake gave it (heights.json `level` of its rooms, `LayoutLand.space_level()`, FIX.366: the
    front room's baked floor, or the land under its rooms; the bake lays the land at it under every room of the space), and a room of it lifted
    off that ground lays its own floor over the land (`GroundHeight.lifted_off_land()`, MAPEDIT.120-124).
-7. `LayoutPipeline.commit()`, on the main thread: `seat_vertical()` seats each space entered by a way up or down so its
+7. Last, `seat_vertical()` seats each space entered by a way up or down so its
    way back stands right over or under the anchor's way (`RoomLayout`'s `exit:up` / `exit:down`).
 
 **The fit and the display** (`LayoutPlacement.place()`): the fit grows a rectangle of free cells out from the anchor's
@@ -307,7 +308,7 @@ from the CC0 kits and falls back to plain shapes where a kit is missing.
 
 ### Storeys drawn
 
-The window draws one storey of a frame. For a miniature, `Storeys.shown_storeys()` gives the storeys drawn with the body
+The window draws one storey of a frame. For a miniature, `StoreyRead.shown_storeys()` gives the storeys drawn with the body
 in it: the entrance's storey; with the body on or above it, from the entrance's up to the body's (a building cut open at
 the body's storey); on a storey under the entrance's (a cellar), that one alone, open to the sky. A space's `below`
 says more: `seen` draws its lower storeys under a see-through floor from outside (the wreck under the Shallow Gulf);
@@ -316,7 +317,7 @@ says more: `seen` draws its lower storeys under a see-through floor from outside
 ### Drawing a space
 
 `LocalSpaceRoot` is a child of the window for each space of the drawn frame whose anchor the window holds. A portal is
-its `PortalIcon` on the footprint (`MapLayout.footprint_transform()`). A miniature's rooms are built by the window as
+its `PortalIcon` on the footprint (`RectIndex.footprint_transform()`). A miniature's rooms are built by the window as
 its own rooms; the root keeps, in the miniature's own frame, the lids of its buildings, the rock over a cave drawn in
 place (`build_cap()`, a door cut where its way in is a door), the closed masses in its holes and the footprint's
 ground, which meets the land along a wandering line. What is over the room the body is in comes off (`update_lids()`).
@@ -368,7 +369,7 @@ the ground under its footprint. The rooms of a compact space stand level in thei
 - **The East Gate of Moria** (`gate:hand:great-gates`, spaces.json): a miniature at scale 1 on the cell west of A Rocky
   Path (16292), `stands: anchor` on the road's floor, holding the Threshold of Moria (16350, the east 0.625 of the cell)
   and The Great Gates (17903, the west 0.375) side by side. The Threshold's hand `climb` lays the marble stair up to
-  the terrace (`RoomWaysBuilder.ledge_stair()`); the gate is Moria's outside at 17903's west door, a side door a hand
+  the terrace (a model piece, `GroundWayBuilder`); the gate is Moria's outside at 17903's west door, a side door a hand
   may stand at a room of a miniature (`SpaceEntries.place_side_doors()`). `tests/great_gates_smoke.gd`.
 - **Durin's Tower** (`tower:hand:durins-tower`): a portal of one room (38004), entered south from Upon the Peak of
   Zirakzigil (38005), drawn as `Durins_Tower.glb`; its way down is Moria's top room, Beneath the Tower (38942).
@@ -381,7 +382,7 @@ the ground under its footprint. The rooms of a compact space stand level in thei
   stair, whose words say it spirals or winds, with a way up and down and at most one along the ground, is a quarter turn
   round a newel in one corner of its cell (the user's sketch, 2026-10-25): a few wedge steps with a small rise filling
   the square, the corner past their arc rock, the cell's sides rough rock seen from inside; four designs by rotation,
-  the next quarter each storey, counterclockwise going up. No walls of its own, no way pieces; its spots and ways stand on the steps (`SpiralStair.lay_places()` from `RoomLayout.resolve()`). Applied in
+  the next quarter each storey, counterclockwise going up. No walls of its own, no way pieces; its spots and ways stand on the steps (`bake/ways/spiral_ways.py` `lay_ways()`). Applied in
   this round to the Endless Stair's rooms alone (`SpiralStair.APPLIED_NAMES`); the foot (38236) and the landing (38003)
   stay rooms. The Chimney is hidden from inside the stair's shaft.
 - **Ruined catacomb entrances**: sixteen spaces under a ruin carry `stairwell_model` `Ruined_Catacomb_Entrance.glb`,
@@ -398,12 +399,12 @@ the ground under its footprint. The rooms of a compact space stand level in thei
 4. A size outside 0.25 to 6 cells is refused (`RectIndex.valid_dims()`); a rectangle another room of the same band
    takes is refused (`is_free()`).
 5. Nothing the rules find is written to an overlay; hand changes are one line each and deleting the line reverts them
-   (`SpaceRules`, `MapLayout.apply_spaces()`).
+   (`SpaceRules`, `LayoutSpaces.apply_spaces()`).
 6. A save writes only what differs from the layers under it (`OverlayIO.difference()`); generated layers are never
    edited by hand (their writers in `overlay_schema.gd`).
 7. Placing is in `placing_order()`, so renaming a space never moves its neighbours (`tests/layout_order_smoke.gd`).
 8. A miniature stands unturned and its rooms are rectangles of the frame round it (`LayoutPlacement.place()`,
-   `MapLayout.realise()`).
+   `LayoutSeat.realise()`).
 9. Deathtraps are never drawn (`MapLayout.deathtrap()`).
 10. The minimap stays MMapper's grid; nothing here changes it.
 

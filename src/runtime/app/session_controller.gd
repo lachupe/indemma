@@ -347,13 +347,19 @@ func setup_link() -> void:
 		if source in ["mmapper", "simulated-output"]:
 			console.write_to("info", text)
 		collector.capture.output_received(text, source, go_ahead)
-		hear_text(text)
+		var readable: String = AnsiText.folded(text)
+		hear_text(readable)
 		if source in ["mud", "simulated-output"]:
 			if readers != null:
-				readers.feed_terminal(text, go_ahead)
+				readers.feed_terminal(readable, go_ahead)
 			if commands != null:
-				commands.engine.hear_output(text, go_ahead)
+				commands.engine.hear_output(readable, go_ahead)
 	)
+	if commands != null:
+		commands.engine.listening = gate.playing
+	PackageRouter.of(ports.session.link_now()).on_every(func(package: String, payload: Variant) -> void:
+		if commands != null and not commands.scripts.runs.is_empty() and gate.playing():
+			commands.scripts.hear_package(package, payload))
 	PackageRouter.of(ports.session.link_now()).on_error(func(code: String, message: String) -> void:
 		console.write_notice("MMapper refused that (%s): %s" % [code, message], "#ef2929")
 	)
@@ -911,7 +917,7 @@ func note_group_tell_sent(text: String) -> void:
 	if body.is_empty():
 		return
 	if readers != null and readers.comms_feed != null:
-		readers.comms_feed.on_group_tell({"speaker": "you", "text": body})
+		readers.comms_feed.on_group_tell_sent(body)
 	var line: String = "You tell the group '%s'" % body
 	if important_log != null:
 		important_log.add_local_group_tell(line)
@@ -950,6 +956,8 @@ func on_link_state(state: String) -> void:
 		console.set_read_only(true, "Not connected to MMapper")
 		if commands != null and commands.input_controller != null:
 			commands.input_controller.cancel_holds()
+		if commands != null:
+			commands.scripts.stop_all("the link dropped")
 		navigator.end_peek()
 		navigator.stop_route(Navigator.LINK_DOWN)
 		ports.body_view.confirm_body(false)

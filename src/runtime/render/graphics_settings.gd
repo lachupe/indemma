@@ -48,9 +48,6 @@ const SSAO_INTENSITY: float = 1.2
 const SSAO_RADIUS: float = 1.0
 const SSIL_INTENSITY: float = 0.8
 const TRIAL_LANTERN_ENV: String = "INDEMMA_TRIAL_LANTERN"
-const SKY_CLOUDS_KEY: String = "sky_clouds"
-const SKY_CLOUDS_CHOICES: Array[String] = ["flat", "volumetric"]
-const SKY_CLOUDS_DEFAULT: String = "flat"
 const LAND_LIGHT_KEY: String = "land_light"
 const LAND_LIGHT_CHOICES: Array[String] = ["map", "natural"]
 const LAND_LIGHT_DEFAULT: String = "map"
@@ -64,6 +61,9 @@ const ENHANCED_GLOW_STRENGTH: float = 0.85
 const ENHANCED_GLOW_BLOOM: float = 0.05
 const ENHANCED_GLOW_THRESHOLD: float = 1.15
 const ENHANCED_GLOW_SCALE: float = 2.0
+const GLOW_LEVELS: int = 7
+const GLOW_LEVEL_SEEN: float = 0.01
+const GLOW_MIPS_PAST_LEVEL: int = 3
 const ENHANCED_CONTRAST: float = 1.0
 const ENHANCED_SATURATION: float = 1.06
 const ENHANCED_SSAO_RADIUS: float = 0.88
@@ -108,16 +108,16 @@ const PROJECT_SIZE := Vector2i(1280, 800)
 
 const PRESETS: Dictionary[String, Dictionary] = {
 	"minimum": {"scale": 0.5, "fps": 30, "shadows": false, "props": "near", "trees": "light", "tree_shadows": "off",
-		"land": "off", "fine": false, "water": "plain", "clouds": "flat", "atmosphere": "classic", "cascades": 2,
+		"land": "off", "fine": false, "water": "plain", "atmosphere": "classic", "cascades": 2,
 		"model_textures": "low", "character_textures": "low", "full_textures": false, "land_light": "map",
 		"barrier": "light", "cache_max": 4096},
 	"laptop": {"scale": 0.7, "fps": 30, "shadows": false, "props": "near", "trees": "light", "tree_shadows": "off",
-		"land": "low", "land_mesh": "2", "fine": false, "water": "plain", "clouds": "flat", "atmosphere": "classic",
+		"land": "low", "land_mesh": "2", "fine": false, "water": "plain", "atmosphere": "classic",
 		"cascades": 2, "model_textures": "low", "dynamic_scale": true, "cache_max": 4096},
 	"balanced": {"scale": 0.75, "fps": 60, "shadows": true, "props": "normal", "trees": "full", "tree_shadows": "near",
-		"land": "medium", "fine": true, "water": "low", "clouds": "flat", "atmosphere": "enhanced", "cascades": 2, "cache_max": 0},
+		"land": "medium", "fine": true, "water": "low", "atmosphere": "enhanced", "cascades": 2, "cache_max": 0},
 	"full": {"scale": 1.0, "fps": 0, "shadows": true, "props": "far", "trees": "full", "tree_shadows": "all", "land": "high",
-		"fine": true, "water": "high", "clouds": "volumetric", "atmosphere": "enhanced", "cascades": 4, "cache_max": 0},
+		"fine": true, "water": "high", "atmosphere": "enhanced", "cascades": 4, "cache_max": 0},
 }
 const PRESET_START_ROWS: Array[String] = ["warm_up", "model_textures", "character_textures", "full_textures", "land_light",
 	"barrier"]
@@ -137,7 +137,7 @@ static func store(key: String, value: Variant, path: String = CFG) -> bool:
 	return stored(key, null, path) == value
 
 const START_KEYS: Array[String] = [WARM_KEY, SHADOWS_KEY, PROPS_KEY, TREES_KEY, TREE_SHADOWS_KEY, CASCADES_KEY, LAND_DETAIL_KEY,
-	LAND_MESH_KEY, WATER_KEY, GROUND_FINE_KEY, SKY_CLOUDS_KEY, ATMOSPHERE_KEY, LAND_LIGHT_KEY, TEXTURES_KEY, CHARACTER_TEXTURES_KEY,
+	LAND_MESH_KEY, WATER_KEY, GROUND_FINE_KEY, ATMOSPHERE_KEY, LAND_LIGHT_KEY, TEXTURES_KEY, CHARACTER_TEXTURES_KEY,
 	BARRIER_DETAIL_KEY, FULL_TEXTURES_KEY, DYNAMIC_SCALE_KEY, CACHE_MAX_KEY]
 
 static func forget(key: String, path: String = CFG) -> void:
@@ -431,19 +431,6 @@ static func barrier_detail_for(word: String, method: String) -> String:
 		return "full" if method == "forward_plus" else "light"
 	return word
 
-static func sky_clouds_in(path: String = CFG) -> String:
-	return _word(stored(SKY_CLOUDS_KEY, SKY_CLOUDS_DEFAULT, path), SKY_CLOUDS_CHOICES, SKY_CLOUDS_DEFAULT)
-
-static func live_sky_clouds() -> String:
-	var word: String = _word(live(SKY_CLOUDS_KEY, SKY_CLOUDS_DEFAULT), SKY_CLOUDS_CHOICES, SKY_CLOUDS_DEFAULT)
-	return sky_clouds_for(word, RenderingServer.get_current_rendering_method())
-
-static func sky_clouds_for(word: String, method: String) -> String:
-	return "flat" if method == "gl_compatibility" else word
-
-static func write_sky_clouds(word: String, path: String = CFG) -> bool:
-	return word in SKY_CLOUDS_CHOICES and store(SKY_CLOUDS_KEY, word, path)
-
 static func land_light_in(path: String = CFG) -> String:
 	return str(lighting_in(path)[LAND_LIGHT_KEY])
 
@@ -512,6 +499,24 @@ static func apply_atmosphere(environment: Environment, enhanced: bool) -> void:
 	environment.adjustment_brightness = 1.0
 	environment.adjustment_contrast = ENHANCED_CONTRAST
 	environment.adjustment_saturation = ENHANCED_SATURATION
+
+static func glow_least_side(environment: Environment) -> int:
+	if environment == null or not environment.glow_enabled:
+		return 1
+	var highest: int = 0
+	for level: int in range(GLOW_LEVELS):
+		if environment.get_glow_level(level) > GLOW_LEVEL_SEEN:
+			highest = level
+	return 1 << (highest + GLOW_MIPS_PAST_LEVEL)
+
+static func glow_fit(wanted: Vector2i) -> Vector2i:
+	var least: int = 1
+	for enhanced: bool in [false, true]:
+		var environment := Environment.new()
+		apply_atmosphere(environment, enhanced)
+		least = maxi(least, glow_least_side(environment))
+	var long_side: int = maxi(maxi(wanted.x, wanted.y), 1)
+	return wanted * ceili(float(least) / float(long_side))
 
 static func live_barrier_detail() -> String:
 	var forced: String = OS.get_environment(BARRIER_DETAIL_ENV)
@@ -682,7 +687,6 @@ static func preset_rows(path: String = CFG) -> Dictionary:
 		"shadows": shadows_in(path), "props": prop_detail_in(path), "trees": trees if not trees.is_empty() else TREES_DEFAULT,
 		"tree_shadows": tree_shadows_in(path), "land": str(stored(LAND_DETAIL_KEY, "", path)),
 		"fine": stored(GROUND_FINE_KEY, "", path), "water": str(stored(WATER_KEY, "", path)),
-		"clouds": str(stored(SKY_CLOUDS_KEY, "", path)),
 		"atmosphere": str(stored(ATMOSPHERE_KEY, "", path)),
 		"cascades": cascades_in(path) if not str(stored(CASCADES_KEY, "", path)).is_empty() else "",
 		"warm_up": warm_up_in(path),
@@ -725,7 +729,6 @@ static func preset_of(rows: Dictionary) -> String:
 				and str(rows.get("land", "")) in ["", preset["land"]] \
 				and (rows.get("fine", "") is String or rows.get("fine") == preset["fine"]) \
 				and str(rows.get("water", "")) in ["", preset["water"]] \
-				and str(rows.get("clouds", "")) in ["", preset["clouds"]] \
 				and str(rows.get("atmosphere", "")) in ["", preset["atmosphere"]] \
 				and (rows.get("cascades", "") is String or rows.get("cascades") == preset["cascades"]) \
 				and (rows.get("cache_max", "") is String or TypedRead.int_val(rows.get("cache_max")) == int(preset["cache_max"])) \
@@ -758,7 +761,6 @@ static func store_preset(name: String, path: String = CFG) -> bool:
 	held = write_tree_shadows(str(preset["tree_shadows"]), path) and held
 	held = write_land_detail(str(preset["land"]), path) and held
 	held = write_ground_fine(bool(preset["fine"]), path) and held
-	held = write_sky_clouds(str(preset["clouds"]), path) and held
 	held = write_atmosphere(str(preset["atmosphere"]), path) and held
 	held = _reset_lighting(path) and held
 	held = write_water(str(preset["water"]), path) and held

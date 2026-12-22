@@ -10,7 +10,7 @@ description: >-
 
 # Map edits
 
-Runs: a fresh Sonnet worker in its own worktree for a briefed batch; Opus when the cause is unknown or a rule changes ([agent workflow, "Fresh agents and models"](../../../docs/agent-workflow.md#fresh-agents-and-models)).
+Runs: an Opus subsession in its own worktree for a briefed batch (higher effort when the cause is unknown or a rule changes) ([agent workflow, "Fresh agents and models"](../../../docs/agent-workflow.md#fresh-agents-and-models)).
 
 Commands, examples and traps: docs/manual/map-edits.md (the script header of `tools/place_by_hand.py` has every field). Policy: docs/agent-workflow.md, "Small map edits in batches".
 

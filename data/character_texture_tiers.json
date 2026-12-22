@@ -320,6 +320,12 @@
 			"source": "tripo-studio/orcs-trolls-1/huge-olog-hai-troll/huge-olog-hai-troll-rigged.glb",
 			"finish": "--smooth"
 		},
+		"res://assets/creatures/tripo/Arwen_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Arwen_Tripo.glb",
+			"source": "tripo-studio/tc1221/finished/009-arwen-undomiel.glb",
+			"finish": "--smooth --turn -90.0"
+		},
 		"res://assets/creatures/tripo/Barliman_Butterbur_Tripo.glb": {
 			"class": "big",
 			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Barliman_Butterbur_Tripo.glb",
@@ -380,11 +386,23 @@
 			"source": "tripo-studio/people-2/bounder/bounder-rigged.glb",
 			"finish": "--smooth"
 		},
+		"res://assets/creatures/tripo/Broghha_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Broghha_Tripo.glb",
+			"source": "tripo-studio/tc1221/finished/021-broghha.glb",
+			"finish": "--smooth --turn -90.0"
+		},
 		"res://assets/creatures/tripo/Brownhide_Ork_Tripo.glb": {
 			"class": "big",
 			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Brownhide_Ork_Tripo.glb",
 			"source": "tripo-studio/orcs-trolls-1/brown-skinned-orc/brown-skinned-orc-rigged.glb",
 			"finish": "--smooth"
+		},
+		"res://assets/creatures/tripo/Brushman_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Brushman_Tripo.glb",
+			"source": "tripo-studio/tc1221/finished/029-brushman.glb",
+			"finish": "--smooth --turn -90.0"
 		},
 		"res://assets/creatures/tripo/Cirdan_Shipwright_Tripo.glb": {
 			"class": "big",
@@ -428,6 +446,12 @@
 			"source": "tripo-studio/orcs-trolls-1/large-earth-troll/large-earth-troll-rigged.glb",
 			"finish": "--smooth"
 		},
+		"res://assets/creatures/tripo/Eblees_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Eblees_Tripo.glb",
+			"source": "tripo-studio/tc1221/finished/017-eblees.glb",
+			"finish": "--smooth --turn -90.0"
+		},
 		"res://assets/creatures/tripo/Eldar_Lord_Tripo.glb": {
 			"class": "big",
 			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Eldar_Lord_Tripo.glb",
@@ -445,6 +469,12 @@
 			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Forsaken_Host_Tripo.glb",
 			"source": "tripo-studio/supermobs-1119/forsaken-innkeeper/forsaken-innkeeper-rigged.glb",
 			"finish": "--smooth"
+		},
+		"res://assets/creatures/tripo/Galadriel_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Galadriel_Tripo.glb",
+			"source": "tripo-studio/tc1221/finished/013-galadriel.glb",
+			"finish": "--smooth --turn -90.0"
 		},
 		"res://assets/creatures/tripo/Gate_Gobbler_Tripo.glb": {
 			"class": "big",
@@ -524,6 +554,12 @@
 			"source": "tripo-studio/supermobs-1119/old-man-willow/old-man-willow-rigged.glb",
 			"finish": "--smooth"
 		},
+		"res://assets/creatures/tripo/Hobwill_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Hobwill_Tripo.glb",
+			"source": "tripo-studio/tc1221/finished/033-hobwill.glb",
+			"finish": "--smooth --turn -90.0"
+		},
 		"res://assets/creatures/tripo/Hooded_Delver_Tripo.glb": {
 			"class": "big",
 			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Hooded_Delver_Tripo.glb",
@@ -559,6 +595,12 @@
 			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Karcarak_Guardchief_Tripo.glb",
 			"source": "tripo-studio/supermobs-1119/karcarak/karcarak-rigged.glb",
 			"finish": "--smooth"
+		},
+		"res://assets/creatures/tripo/Linden_Spirit_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Linden_Spirit_Tripo.glb",
+			"source": "tripo-studio/tc1221/finished/043-linden-spirit.glb",
+			"finish": "--smooth --turn -90.0"
 		},
 		"res://assets/creatures/tripo/Linen_Haunt_Tripo.glb": {
 			"class": "big",
@@ -625,6 +667,12 @@
 			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Ohurk_Uai_Grunt_Tripo.glb",
 			"source": "tripo-studio/orcs-trolls-1/ohurk-uai-soldier/ohurk-uai-soldier-rigged.glb",
 			"finish": "--smooth"
+		},
+		"res://assets/creatures/tripo/Old_Treefolk_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Old_Treefolk_Tripo.glb",
+			"source": "tripo-studio/tc1221/finished/042-huorn.glb",
+			"finish": "--smooth --turn -90.0"
 		},
 		"res://assets/creatures/tripo/Orc_Warrior_Male_Tripo.glb": {
 			"class": "player",
@@ -771,6 +819,12 @@
 			"source": "tripo-studio/people-2/elf/elf-rigged.glb",
 			"finish": "--smooth"
 		},
+		"res://assets/creatures/tripo/Small_Wood_Sprite_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Small_Wood_Sprite_Tripo.glb",
+			"source": "tripo-studio/tc1221/finished/025-small-wood-sprite.glb",
+			"finish": "--smooth --turn -90.0"
+		},
 		"res://assets/creatures/tripo/Star_Captain_Tripo.glb": {
 			"class": "big",
 			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Star_Captain_Tripo.glb",
@@ -818,6 +872,24 @@
 			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Wandering_Recluse_Tripo.glb",
 			"source": "tripo-studio/people-2/solitary-hermit/solitary-hermit-rigged.glb",
 			"finish": "--smooth"
+		},
+		"res://assets/creatures/tripo/White_Hand_Captain_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/White_Hand_Captain_Tripo.glb",
+			"source": "tripo-studio/tc1221/finished/044-tall-orc.glb",
+			"finish": "--smooth --turn -90.0"
+		},
+		"res://assets/creatures/tripo/Wuda_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Wuda_Tripo.glb",
+			"source": "tripo-studio/tc1221/finished/001-wuda.glb",
+			"finish": "--smooth --turn -90.0"
+		},
+		"res://assets/creatures/tripo/Wyrdda_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Wyrdda_Tripo.glb",
+			"source": "tripo-studio/tc1221/finished/005-wyrdda.glb",
+			"finish": "--smooth --turn -90.0"
 		},
 		"res://assets/creatures/tripo/Young_Stonehide_Tripo.glb": {
 			"class": "big",
