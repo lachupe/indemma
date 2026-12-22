@@ -48,11 +48,53 @@ Fact and owner: run `tools/facts.py who map_catalogue.gd`; the file's shape gets
 
 - The mechanical move of the readers suits a Sonnet worker once the typed functions stand; the file, the bake step and the functions are the Opus part.
 
+### Design (part 1, 2026-12-22, awaiting review)
+
+Measured on the seed with Python, no Godot: 30,057 rooms hold 3,248 distinct exit sets, 1,592 exit shapes, 4,853 distinct sets of short fields, 15,893 names and 11.2 MB of distinct texts; every one of 85,646 targets is a room of the map. `map_seed.read` takes 2.0 s, the sha256 of the 20 MB seed 21 ms (warm). Scripts: `<storage>/perf/world-store-1221/perf168/`.
+Correction to the scope: a text count finds far more than 75 readers, about 540 uses of `.rooms` on a map in `src/`, 420 in `tools/found_gd`, 340 in other tools and 790 in tests. So the class below keeps the calls that can keep their text.
+
+**(a) The file and the table.** `RoomTable` (`src/shared/map/room_table.gd`) is the one holder; `MapCatalogue.rooms` and `MapLayout.rooms` become that object. `cells` and `server_ids` go.
+- Columns, one entry a room: id, server id, x, y, z, name number, field-record number, exit-set number, first target slot, and the text numbers of description, contents, note and fingerprint (-1: absent).
+- Shared records, read-only at every depth: field records (area, terrain, mobflag and the other short fields, key to values), exit shapes (flags, door_flags, door_name, fields, map_door), exit sets (direction to shape). A room's `exits(id)` is its shared set, so nothing is allocated or rebuilt. An exit's rooms are not in the shape: they are a range in one target list.
+- Texts: names once each as strings; description, contents, note and fingerprint as UTF-8 in one byte blob, decoded when asked.
+- Indexes: sorted cell keys and sorted server ids, each with its room number. Every id mentioned gets a number, so a target may be named before its room is added. Room ids stay strings (tests use words), id to number is one dictionary.
+- Head: format, version, the seed's hash (MapCatalogue.source_hash's formula), the map version and the markers.
+- Written as `map.var` by a new last-stage exporter, step `8m`, module `bake/rooms/map_table.py` (not `bake/shared`, which would wake other steps), through `game_file.encode`. Its only input is the seed; it is a release file read by 9, 10 and 11 alone.
+- One-room edit: no other step reads `map.var` or a room number, so no key of today's steps changes. The edit adds this step's own run, about 2 s to read the seed plus the packing (to be measured). It writes nothing when the bytes are equal. Landing the change itself wakes the Godot steps once, because their scripts change.
+
+**(b) After an edit of the seed, before a bake.** The seed text wins, as today. `load_map` hashes the seed (it already does) and takes `map.var` from the bake folder only when the file's seed hash is equal; otherwise `MapSeed` parses the text and `RoomTable` packs it. The bake's Godot steps have no `map.var` in their folder and take the text path too, so they gain no new input. The rest of the world stays that of the last bake, as today. Nothing changes for the user, so this is not a question for the user. The start says which source it took.
+
+**(c) Tests and the demo stage.** `index_room(record)` stays and packs one record into the same table. Edits become `set_exit`, `drop_exit`, `set_field`, `set_name`, `set_server`; an edited room gets new ranges and record numbers, shared records are never written. Two packers exist (Python for the file, GDScript for text, tests and demo); a test over every room of the shipped map and the parity fixture hold them equal. The game itself never edits the table in play: `demo_stage.gd` is the only writer in `src/`.
+
+**(d) Functions and callers** (counts are text matches, rounded by regex, `src` / `found_gd` / other tools / tests):
+| Function on RoomTable | Replaces | Callers |
+|---|---|---|
+| `has`, `size`, `is_empty` | the same words | text unchanged: has 332 / 183 / 98 / 167 |
+| `ExitRule.of_room(rooms, id, dir)` | the same, typed RoomTable | text unchanged: 65 / 77 / 51 / 58 |
+| `exits_of(id)` on MapCatalogue (Discovery's filter) | the same | text unchanged: 40 / 59 / 11 / 33 |
+| `ids()` | `for id in rooms`, `keys()` | loops 7 / 29 / 47 / 161, keys and values 7 / 6 / 22 / 43 |
+| `name_of(id)` | `rooms[id]["name"]` | 38 / 36 / 70 / 91 |
+| `server_of(id)` | `["server_id"]` | 24 / 0 / 9 / 12 |
+| `exits(id)` | `rooms[id]["exits"]` | 24 / 46 / 10 / 84 |
+| `outgoing(id, dir)` | `entry["outgoing"]` | about 15 in src, 55 in tools |
+| `field`, `values`, `fields` | `rooms[id]["fields"]` | 4 / 13 / 1 / 8 |
+| `cell_of(id)` | `["map_position_enu"]` | 4 / 2 / 7 / 0 |
+| `rooms_at(cell)`, `has_cell` | `cells` | 6 / 9 / 0 / 13 |
+| `by_server(server)`, `servers()` | `server_ids` | 19 / 4 / 4 / 23 |
+| by hand | a whole record in a variable | 19 / 17 / 14 / 12 |
+| the setters of (c) | writes | about 1 / 0 / 2 / 170 |
+`MapLayout._world_cells` stays the layout's own index: from the baked layout in the game, built from the table for an unbaked map.
+Risk: a reader left on `entry.get("outgoing", [])` would silently get an empty list. A facts row for the table forbids `"outgoing"` outside MapSeed, RoomTable and the made-up maps of tests, and `rooms[`, `.rooms.get(`, `.cells` and `.server_ids` of a map (0 allowed).
+
+**(e) Commits.** 1: RoomTable's functions over today's dictionaries, as `table` on MapCatalogue and MapLayout. 2: the readers move, tree green after each folder (src, found_gd, tools, tests), `outgoing` first and by hand. 3: the packed inside, the dictionaries deleted, `table` renamed to `rooms`, the all-rooms test. 4: `map_table.py`, step 8m, loading the file, the parity test. 5: the facts row, contract check, docs.
+
+Not known yet: heap and `map` stage after the change, step 8m's run time, the packed size on disk.
+
 ## Handoff / resume
 
-Updated: 2026-12-21
-Commit: none
-Implemented: nothing
+Updated: 2026-12-22
+Commit: none on the branch yet
+Implemented: nothing; the design is in Decisions
 Validation: none
-Next action: after PERF.167, the design of the file and the typed functions
+Next action: the design's review, then commit 1 of (e)
 Blockers / unverified: needs a coordinator bake to land
