@@ -32,8 +32,8 @@ from bake.shared.gzip_io import gzip_writer  # noqa: E402
 ROOT = store_paths.ROOT
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
 import discover  # noqa: E402
-import room_fallbacks
 import readings_ground as rg  # noqa: E402
+import room_fallbacks
 import room_record_checks as chk  # noqa: E402
 from readings_materials import natural_cave  # noqa: E402
 

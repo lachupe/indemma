@@ -9,6 +9,7 @@ import unittest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
 import readings_ground as rg  # noqa: E402
+
 from bake.room_rules.room_facts import overlay as room_overlay  # noqa: E402
 from bake.tools import room_facts_fixture as fixture  # noqa: E402
 

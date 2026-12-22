@@ -11,6 +11,7 @@ import unittest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
 import readings_ground as rg  # noqa: E402
+
 from bake.layout_py import overlay_load  # noqa: E402
 
 LAYER = os.path.join(ROOT, 'data', 'overlays', 'readings_ground.json')
