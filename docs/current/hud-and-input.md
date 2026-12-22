@@ -123,10 +123,10 @@ it, with a path, an order, an action, and optionally a tick state (`add_check`, 
 
 | Path | Shown by |
 |---|---|
-| `Game` | the corner game-menu button (`EdgeMenu`): Settings…, Keys and mouse…, Log off…, Exit client |
+| `Game` | the corner game-menu button (`EdgeMenu`): Settings…, Client Settings…, Keymap…, Guide…, Log off…, Exit Indemma |
 | `Settings/Profiles & Data` | Shared data includes Data collection program…, Send report about this run… and How map requests work…. The report asks for confirmation every time and leaves program membership unchanged. |
-| `Settings/<tab>` | `SettingsWindow` categories: Developer first, then three rail groups: Look & Play (Interface & HUD, Graphics & Camera, Sound & Alerts, Gameplay & Discovery, the last holding the Comfort rows), Built-in client (Client Settings), Account (Profiles & Data) |
-| `Settings/Developer` | The first page (`MenuRegistry.DEVELOPER`): the switch "Developer options", then Map overlay (the overlay editor and its files), Sky and weather preview (one list each for time of day, moon, weather, fog and ground) and Tools (Mobs, Demo studio…). `MenuRegistry.needs_developer()` leaves out every entry of the page but the switch while the options are off, and Settings then opens on Interface & HUD instead. A feature adds a group with `add_separator()` and its rows under this path. |
+| `Settings/<tab>` | `SettingsWindow` categories: Developer first, then five rail groups: Look (Interface & HUD, Graphics, Camera & View), Feel (Sound & Alerts, Gameplay & Discovery, the last holding the Comfort rows), Input (Mouse & Controls), Client (Client Settings), Account (Connection & Proxy, Profiles & Data) |
+| `Settings/Developer` | The first page (`MenuRegistry.DEVELOPER`): the switch "Developer options", then Map overlay (the overlay editor and its files), Sky and weather preview (one list each for time of day, moon, weather, fog and ground) and Tools (Mobs, Demo studio…). `MenuRegistry.needs_developer()` leaves out every entry of the page but the switch while the options are off, and Settings then opens on Interface & HUD instead. Switching them off closes the overlay editor and ends the previews chosen on the page (`SkyPreview.end_choices()`); offline the World menu keeps them. A feature adds a group with `add_separator()` and its rows under this path. |
 | `Settings › Log & Transcript` | After Client Settings; opens the dedicated Log & Transcript dialog, the same one the prompt gear opens; it is not a Settings tab. |
 | `Settings/Log & Transcript` | After Profiles & Data, in order: Room descriptions in the transcript, Boards and viewed texts in the transcript, Stat in the transcript, Automatic commands in the Log. Both shortcuts update the same settings as the dialog. |
 | `Minimap/<section>` | the minimap's right-click menu (`RoomMenu.add_minimap_sections()`): View (High view, Third person, First person, Reset view, Nearby view, Whole map, Face north; FEAT.291's view modes), Map (Find a room…, Go through, Discovery mode, Exit lines inside places) |
@@ -137,7 +137,8 @@ it, with a path, an order, an action, and optionally a tick state (`add_check`, 
 Off the menu by the user's choice (FEAT.386, ADR 0165), each still a command: the rules files (`#rules`, `#import`,
 `#export`, `#reload`; also the Keys and aliases footer), Load map XML (`#loadmap [FILE]`, or `--map=FILE` at launch) and
 Save the mob database (`#savemobs`; the database saves itself, and the mob panel has "Save database"). Settings ›
-Profiles & Data holds Capture, Open session logs, Picture with map requests and Player scripts (off as shipped).
+Profiles & Data holds Capture, Open session logs, Picture with map requests and, under Scripts, Player scripts (off as
+shipped).
 
 `SettingsWindow` draws a tab from its `Settings/<tab>` entries (a check is a check box, a submenu of choices a
 drop-down, a labelled separator a new column; a lone check of a submenu stands beside its drop-down, and a submenu

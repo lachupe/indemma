@@ -246,6 +246,6 @@ func run() -> void:
 	await process_frame
 	await process_frame
 	if not failed:
-		print("PASS: nine categories; settings rows drawn from the registry, in headed groups, controls in one column, keys right;"
+		print("PASS: ten categories; settings rows drawn from the registry, in headed groups, controls in one column, keys right;"
 			+ " a row does its entry and shows its value; greyed rows off; pages; toggle and close; the Workspace size")
 	end_test(1 if failed else 0)

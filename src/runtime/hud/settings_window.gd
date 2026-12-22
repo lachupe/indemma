@@ -292,6 +292,7 @@ func add_page(tab: String, page: Control) -> void:
 
 func open(tab: String = "") -> void:
 	tabs.current_tab = TABS.find(landing_tab(tab))
+	mark_category()
 	DialogStack.present(self)
 	for other: String in TABS:
 		if other != current() and not pages.has(other):

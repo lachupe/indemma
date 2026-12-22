@@ -71,18 +71,28 @@ func run() -> void:
 	var saved := MapOverlay.new()
 	check(OverlayMerge.load_files(saved, [TEST_OVERLAY], app.catalogue), "the studio's overlay reads back")
 	check(MapOverlay.names_in(saved.room_entry(DemoStage.room_of("indoor")).get("hand", [])).has("bed"), "with the bed in it")
-	# The Overlay menu's "Default overlay" is turned back to the studio's file.
 	app.overlay_path = OverlaySchema.GAME_OVERLAY
 	await process_frame
 	await process_frame
 	check(app.overlay_path == TEST_OVERLAY, "the game's overlay is never the one edited: " + str(app.overlay_path))
 	await mob_checks(app, studio)
+	preview_checks(app)
 	check(FileAccess.get_md5(OverlaySchema.GAME_OVERLAY) == game_overlay, "data/world_overlay.json is untouched")
 	check(FileAccess.get_md5(MobDatabase.DEFAULT_PATH) == game_mobs, "data/mobs/mobs.json is untouched")
 	app.queue_free()
 	await process_frame
 	print("demo_studio_smoke: %s" % ("FAILED %d" % failures if failures > 0 else "ok"))
 	end_test(1 if failures > 0 else 0)
+
+func preview_checks(app: Node3D) -> void:
+	var registry: MenuRegistry = app.hud.menu.registry
+	app.world_clock.set_preview(12.5, 0.0)
+	app.weather.set_preview("clear", "none", "none")
+	app.ground_cover.set_preview(Vector4.ZERO)
+	registry.set_developer(false)
+	check(app.world_clock.previewing() and app.weather.previewing() and app.ground_cover.previewing(),
+		"the studio's own hour, sky and ground stay when the developer options go off")
+	registry.set_developer(true)
 
 func menu_has(app: Node3D, menu: String, label: String) -> bool:
 	var popup: PopupMenu = app.hud.menu.popup_of(menu)

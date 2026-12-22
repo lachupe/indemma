@@ -3,6 +3,8 @@ extends RefCounted
 
 const GROUP: String = "Sky and weather preview"
 const AS_MUME: String = "As MUME says"
+const CLOCK_NOTE: String = "Time of day and Moon are one preview: \"As MUME says\" in either list ends both."
+const WEATHER_NOTE: String = "Weather, The Darkness and Fog are one preview: \"As MUME says\" in either list ends all three."
 const GROUNDS: Array = [
 	["Some snow", Vector4(0.4, 0.0, 0.0, 0.0)],
 	["Deep snow", Vector4(1.0, 0.3, 0.9, 0.0)],
@@ -39,6 +41,14 @@ static func build(menu: EdgeMenu, clock: WorldClock, weather: WeatherState, ligh
 		build_ground(registry, page, ground)
 	build_comfort(registry, lighting)
 
+static func end_choices(clock: WorldClock, weather: WeatherState, ground: GroundCover) -> void:
+	if not clock.preview_choice.is_empty():
+		clock.stop_preview()
+	if not weather.preview_choice.is_empty():
+		weather.stop_preview()
+	if ground != null and not ground.preview_choice.is_empty():
+		ground.stop_preview()
+
 static func build_clock(registry: MenuRegistry, page: String, clock: WorldClock) -> void:
 	var by_game := func() -> bool: return not clock.previewing()
 	var time: String = registry.add_submenu(page, "Time of day", 220).child_path()
@@ -57,7 +67,7 @@ static func build_clock(registry: MenuRegistry, page: String, clock: WorldClock)
 		func(id: StringName) -> void: clock.set_preview(1.0, 1.0, id))
 	add_clock_choice(registry, clock, &"sky.time.lapse", time, "A day in two minutes",
 		func(id: StringName) -> void: clock.set_time_lapse(120.0, id))
-	var moon: String = registry.add_submenu(page, "Moon", 230).child_path()
+	var moon: String = registry.add_submenu(page, "Moon", 230).noted(CLOCK_NOTE).child_path()
 	registry.add_radio(&"sky.moon.mume", moon, AS_MUME, clock.stop_preview, by_game, 0)
 	for entry: Array in MOONS:
 		var fullness: float = entry[1]
@@ -75,16 +85,18 @@ static func build_weather(registry: MenuRegistry, page: String, weather: Weather
 	registry.add_radio(&"sky.weather.mume", skies, AS_MUME, weather.stop_preview, by_game, 0)
 	for entry: Array in SKIES:
 		var sky: String = entry[1]
-		registry.add_radio(id_of("sky.weather", entry[0]), skies, entry[0], func() -> void: weather.set_preview(sky),
+		var id: StringName = id_of("sky.weather", entry[0])
+		registry.add_radio(id, skies, entry[0], func() -> void: weather.set_preview(sky, "", "", id),
 			func() -> bool: return weather.previewing() and shown_sky(weather) == sky, 10)
 	registry.add_check(&"sky.weather.darkness", skies, "The Darkness",
-		func() -> void: weather.set_preview("", "", "none" if weather.darkness != "none" else "grow"),
+		func() -> void: weather.set_preview("", "", "none" if weather.darkness != "none" else "grow", &"sky.weather.darkness"),
 		func() -> bool: return weather.previewing() and weather.darkness != "none", 50)
-	var fogs: String = registry.add_submenu(page, "Fog", 250).child_path()
+	var fogs: String = registry.add_submenu(page, "Fog", 250).noted(WEATHER_NOTE).child_path()
 	registry.add_radio(&"sky.fog.mume", fogs, AS_MUME, weather.stop_preview, by_game, 0)
 	for entry: Array in FOGS:
 		var fog: String = entry[1]
-		registry.add_radio(id_of("sky.weather", entry[0]), fogs, entry[0], func() -> void: weather.set_preview("", fog),
+		var id: StringName = id_of("sky.weather", entry[0])
+		registry.add_radio(id, fogs, entry[0], func() -> void: weather.set_preview("", fog, "", id),
 			func() -> bool: return weather.previewing() and weather.fog == fog, 10)
 
 static func shown_sky(weather: WeatherState) -> String:
@@ -96,7 +108,8 @@ static func build_ground(registry: MenuRegistry, page: String, ground: GroundCov
 		func() -> bool: return not ground.previewing(), 0)
 	for entry: Array in GROUNDS:
 		var cover: Vector4 = entry[1]
-		registry.add_radio(id_of("sky.ground", entry[0]), grounds, entry[0], func() -> void: ground.set_preview(cover),
+		var id: StringName = id_of("sky.ground", entry[0])
+		registry.add_radio(id, grounds, entry[0], func() -> void: ground.set_preview(cover, id),
 			func() -> bool: return ground.previewing() and ground.preview.is_equal_approx(cover), 10)
 
 static func build_comfort(registry: MenuRegistry, lighting: MapLighting) -> void:

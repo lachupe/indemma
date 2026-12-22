@@ -7,8 +7,8 @@
 # allowance is the count plus a tenth, rounded up to ten, since the counts move between runs. Lower an allowance when
 # a fix lowers its count; never raise one to make a test pass without saying why in CHANGELOG.md.
 #
-# The 112 objects (4 resources) that every test starting the app used to leave were the menu: a Game › Developer
-# menu lambda held the MenuRegistry it was kept in, a RefCounted cycle that kept the registry, its entries, MainMenu
+# The 112 objects (4 resources) that every test starting the app used to leave were the menu: a developer
+# entry's lambda held the MenuRegistry it was kept in, a RefCounted cycle that kept the registry, its entries, MainMenu
 # and four scripts alive (fixed 2026-10-01; EdgeMenu now clears its registry when it is deleted). With them went the
 # 218 to 324 of body_scale, discovery, elevation, room_moves, demo_studio, roads and local_spaces.
 #

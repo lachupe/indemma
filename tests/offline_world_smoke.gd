@@ -82,6 +82,12 @@ func run() -> void:
 
 	world.set_darkness(true)
 	check(weather.darkness != "none", "World › The Darkness")
+	registry.set_developer(true)
+	registry.run(&"sky.time.noon")
+	registry.run(&"sky.weather.storm")
+	registry.set_developer(false)
+	check(clock.previewing() and weather.previewing() and world.ground.previewing(),
+		"offline, the hour, the sky and the ground stay the World menu's when the developer options go off")
 	world.set_on(false)
 	hud.menu.ensure_built()
 	await settle()

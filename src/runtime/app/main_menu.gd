@@ -145,7 +145,9 @@ func build_menu() -> void:
 		if graphics != null:
 			graphics.set_developer(on)
 		if not on and editor.enabled:
-			editor.toggle())
+			editor.toggle()
+		if not on and not ports.ui.hud.menu.registry.offline:
+			SkyPreview.end_choices(ports.session.readers.world_clock, ports.session.readers.weather, ports.ui.ground_cover))
 	ports.ui.hud.minimap.take_presses = func() -> bool: return input_controller.flee_held()
 	ports.ui.hud.minimap.room_pressed.connect(input_controller.escape_towards)
 	ports.ui.hud.orders.door = input_controller.door_word

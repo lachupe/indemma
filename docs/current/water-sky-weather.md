@@ -195,8 +195,10 @@ does.
     noise in the play and survey views ([study](../references/volumetric-clouds-2026-11-27.md)).
   - Under a roof or rock the flat backdrop takes over.
   - The shader keeps no clock of its own: every value comes from the game, so a capture shows the game's frame.
-- `SkyPreview` (Settings › Developer › Sky and weather preview) takes over the clock, weather or ground until "Follow the game". Whatever MUME says
-  meanwhile is kept.
+- `SkyPreview` (Settings › Developer › Sky and weather preview) takes over the clock, weather or ground until "Follow the game",
+  the list's "As MUME says" or the developer options going off. Whatever MUME says meanwhile is kept. The clock, the
+  weather and the ground each keep the name of the page's choice (`preview_choice`); a preview made without one (the demo
+  studio's, the offline world's) is not the page's to end.
 
 ## The horizon
 

@@ -38,6 +38,7 @@ var shown: Dictionary = {}
 var roof_believed: Dictionary = {}
 var roof_shown: Dictionary = {}
 var preview: Vector4 = Vector4(-1.0, 0.0, 0.0, 0.0)
+var preview_choice: StringName = &""
 var _wet_before: Dictionary = {}
 var _weather_previewed: bool = false
 var _map_image: Image = Image.create(MAP_SIZE, MAP_SIZE, false, Image.FORMAT_RGBA8)
@@ -105,12 +106,14 @@ func on_ground(fields: Dictionary) -> void:
 	_stale = true
 	changed.emit()
 
-func set_preview(cover: Vector4) -> void:
+func set_preview(cover: Vector4, choice: StringName = &"") -> void:
+	preview_choice = choice
 	preview = Vector4(maxf(cover.x, 0.0), cover.y, cover.z, cover.w)
 	_stale = true
 	changed.emit()
 
 func stop_preview() -> void:
+	preview_choice = &""
 	preview = Vector4(-1.0, 0.0, 0.0, 0.0)
 	_stale = true
 	changed.emit()

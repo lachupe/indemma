@@ -25,6 +25,7 @@ var last_event: Dictionary = {}
 var ground: Dictionary = {}
 var _game: Dictionary = {}
 var _previewing: bool = false
+var preview_choice: StringName = &""
 var weather_lines: int = 0
 var last_weather_line: String = ""
 
@@ -156,7 +157,9 @@ func fog_weight() -> float:
 func previewing() -> bool:
 	return _previewing
 
-func set_preview(preview_sky: String = "", preview_fog: String = "", preview_darkness: String = "") -> void:
+func set_preview(preview_sky: String = "", preview_fog: String = "", preview_darkness: String = "",
+		choice: StringName = &"") -> void:
+	preview_choice = choice
 	if not _previewing:
 		_game = snapshot()
 		_previewing = true
@@ -175,6 +178,7 @@ func stop_preview() -> void:
 	if not _previewing:
 		return
 	_previewing = false
+	preview_choice = &""
 	for key: String in _game:
 		set(key, _game[key])
 	_game = {}

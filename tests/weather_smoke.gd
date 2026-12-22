@@ -845,6 +845,16 @@ func menu() -> void:
 	check(weather.darkness != "none", "The Darkness can be previewed")
 	edge.registry.run(ids["The Darkness"])
 	check(weather.darkness == "none", "and taken away again")
+	edge.registry.run(ids["The Darkness"])
+	edge.registry.run(&"sky.fog.mume")
+	check(not weather.previewing() and weather.sky == "clear" and weather.darkness == "none"
+		and edge.registry.find(StringName(MenuRegistry.DEVELOPER + "/Fog")).note == SkyPreview.WEATHER_NOTE,
+		"As MUME says under Fog ends the weather and the Darkness too, and the row says so")
+	edge.registry.run(&"sky.moon.mume")
+	check(not clock.previewing() and edge.registry.find(StringName(MenuRegistry.DEVELOPER + "/Moon")).note == SkyPreview.CLOCK_NOTE,
+		"As MUME says under Moon ends the previewed hour too, and the row says so")
+	edge.registry.run(ids["Night, full moon"])
+	edge.registry.run(ids["Storm"])
 	var saved: Array[int] = [0]
 	lighting.settings_changed.connect(func() -> void: saved[0] += 1)
 	edge.registry.run(SkyPreview.id_of("game.flashes", "off"))

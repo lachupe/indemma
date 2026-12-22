@@ -872,10 +872,18 @@ func developer_page_checks(registry: MenuRegistry) -> void:
 	settings.close()
 	settings.open()
 	check(settings.current() == SettingsWindow.DEVELOPER, "with the options on, Settings opens again on the page left")
+	var clock: WorldClock = app.world_clock
+	var weather: WeatherState = app.weather
+	var ground: GroundCover = app.ground_cover
+	settings.run(&"sky.time.noon")
+	settings.run(&"sky.weather.storm")
+	settings.run(&"sky.ground.frost")
+	check(clock.previewing() and weather.previewing() and ground.previewing(), "an hour, a sky and a ground chosen on the page are previewed")
 	(settings.controls[MenuRegistry.DEVELOPER_SWITCH] as CheckBox).button_pressed = false
 	await settle(3)
 	check(rows_shown(settings) == [MenuRegistry.DEVELOPER_SWITCH] and headings_shown(settings).is_empty(),
 		"unticked, everything but the switch is gone again: %s" % [rows_shown(settings)])
+	check(not clock.previewing() and not weather.previewing() and not ground.previewing(), "and the previews chosen there end with it")
 	registry.remove(&"test.feature_row")
 	registry.remove(heading.id)
 	settings.open(SettingsWindow.INTERFACE)
