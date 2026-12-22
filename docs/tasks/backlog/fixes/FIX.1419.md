@@ -16,6 +16,8 @@ worktree: "mume3d-bakeslow"
 assignment: {"session": "2745cdd2-aab8-5221-8987-7075e448bfa1", "name": "Bake", "machine": "archalpha", "worktree": "mume3d-bakeslow", "branch": "tmp/bake-next-1222", "started": "2026-12-22T04:28:22Z"}
 implementers: ["2745cdd2-aab8-5221-8987-7075e448bfa1", "Bake"]
 review: {"reviewer": "Fresh reader of the four tickets, 2026-12-22", "day": "2026-12-22", "sha": "eaf3b2be12", "verdict": "land", "check": ["test_godot_reach.py", "test_landing_kind.py"], "source": "<storage>/bake-review-1221/checks/review/REVIEW-FOUR.md", "topic": {}, "recorded_by": "2745cdd2-aab8-5221-8987-7075e448bfa1"}
+requests: []
+dropped_requests: ["PERF.179"]
 ---
 
 # FIX.1419 — The landing kind calls a shader change runtime code only, but the bake's far step wakes on it: the Godot reach never follows shaders or their includes
@@ -72,3 +74,7 @@ manifest.GODOT_CODE names the three Godot entry scripts by hand, beside STEP_COD
 - check: test_godot_reach.py, test_landing_kind.py
 - source: <storage>/bake-review-1221/checks/review/REVIEW-FOUR.md
 - recorded_by: 2745cdd2-aab8-5221-8987-7075e448bfa1
+
+## Request link 2026-12-22
+
+PERF.179 is only quoted: its branch showed the fault; FIX.1419 answers no request with a camera (requests none. dropped PERF.179, which held camera unclear: the text of PERF.179 names FIX.1415; say whose request it is with task_index.py set PERF.179 --request=ID, or --drop-request=ID --note=WHY where it is only quoted)
