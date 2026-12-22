@@ -59,10 +59,11 @@ def side_in(item):
 
 
 SIDE_WORDS = ('north', 'east', 'south', 'west')
+SMALL_WORDS = ('the', 'and', 'for', 'its', 'off', 'out', 'all', 'one', 'two')
 
 
 def stem_set(s):
-    return {w[:4] for w in re.findall(r'[a-z]+', s.lower()) if len(w) > 3}
+    return {w[:4] for w in re.findall(r'[a-z]+', s.lower()) if len(w) > 2 and w not in SMALL_WORDS}
 
 
 UNNAMED_KINDS = ('other', 'built')

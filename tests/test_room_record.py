@@ -226,6 +226,8 @@ class Notes(unittest.TestCase):
         self.assertEqual(got["m"], ["other east"])
         got = room("objects", ("cliff (south)", "missing"), ("ridge (south)", "missing"))
         self.assertEqual(sorted(got["m"]), ["cliff south", "ridge south"])
+        self.assertEqual(room("objects", ("hut (south)", "drawn"), ("hut (south)", "missing")), {"d": ["hut south"]})
+        self.assertEqual(room("objects", ("inn (south)", "missing"), ("old inn (south)", "missing")).get("d", []), [])
 
     def test_a_stand_in_outside_the_kind_s_words_is_not_drawn(self):
         src = made_up()
