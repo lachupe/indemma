@@ -50,3 +50,7 @@ Next action: gate, hand over with MAPEDIT.1465
 Blockers / unverified: no picture before the package bake
 
 Capture rooms: 1647
+
+## Left open by the review 2026-12-22
+
+The code and the smoke are right by reading. Missing: the picture from 1647 with the camera stored in MAPEDIT.1465; a sea band stays in the north-east by design, so only the picture tells whether the east reads as land. (Orga reviewer subsession; <storage>/orga-audit-1221/review-30.md)
