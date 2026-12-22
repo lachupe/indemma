@@ -366,11 +366,30 @@ requested, and is named as off-screen in the report.
   `xvfb-run -a -s "-screen 0 1280x800x24" env -u WAYLAND_DISPLAY ./run.sh --display-driver x11 --fixed-fps 30 --script
   tools/capture_console.gd -- --map=MAP --out=DIR --capture-script=FILE` (or `--capture-inbox=DIR`, a live queue).
   A line `#view name:room:eyes|orbit|overview|side|outside|way|prop|look:...` is one picture; set-ups are `#hour`,
-  `#season`, `#weather`, `#hud`, `#open`, `#mobs`, `#doors`, `#profile`; diagnostics `#hide`, `#dial`, `#fine`,
-  `#accent`, `#stats` (draw calls, frame time, memory) and `#dump sides|near` (tools/lib/capture_looks.gd). Every
-  command is listed at the top of tools/lib/capture_console.gd. `tools/verify_capture.sh VIEWS OUT` runs a view list on
-  the GPU. Add `--rendering-method gl_compatibility --rendering-driver opengl3` before `--script` for the Compatibility
-  look. The HUD and the prop tooltip are hidden.
+  `#season`, `#weather`, `#hud`, `#open`, `#mobs`, `#doors`, `#profile`. Every command is listed at the top of
+  tools/lib/capture_console.gd. Add `--rendering-method gl_compatibility --rendering-driver opengl3` before `--script`
+  for the Compatibility look. The HUD and the prop tooltip are hidden. The diagnostics (tools/lib/capture_looks.gd):
+  - `#hide LAYER,...` leaves those layers out of every later `#shot` and puts them back after each picture;
+    `#hide none` brings every layer back. Layers: `land`, `distant`, `horizon`, `spaces`, `rooms`, `bake`, `edges`,
+    `surround`, `water`; `figure` (every drawn part of the player's figure, its mount and the peek's ghost, so their
+    shadows go too; the carried lantern stays, it lights the room), `particles` (every GPUParticles3D and
+    CPUParticles3D, and the weather's rain, snow and bolts) and `boats` (every boat afloat). These three move on the
+    wall clock or from an unseeded start, so no two runs draw them alike (FIX.1478).
+  - `#hide pieces ACCENT,...|none`: a side's barrier pieces of those accents (rocks, lip, cairns...), `face` (every
+    face_* dressing), `terrain-rock` (the rooms' own rock dressing): which draws a rock along a rim.
+  - `#dial on|off|all|levels-off`: the distance dial as data/render/distance_dial.json has it, off (the pictures of before), or
+    every rank drawn (no saving); the rooms are drawn again.
+  - `#fine on|off`: Graphics > Fine ground (off as the laptop preset has it). `#water plain|low|high`: Graphics >
+    Water. `#grid off|full|soft`: the room grid's mode (FEAT.385).
+  - `#accent NAME`: the look every accent takes (PropLooks.ACCENT_LOOKS), to picture each.
+  - `#stats [FRAMES]`: draw calls, primitives and ms a frame over FRAMES (10), resident memory, the dressing.
+  - `#dump sides ID,...|near X0 Z0 X1 Z1`: what stands on a room's sides (SideNodes), or every drawn node in a box.
+- `tools/verify_capture.sh VIEWS OUT` runs a view list on the GPU: a view a line (`name:room:...`, as `#view` takes
+  it), `#` lines for comments, and set-up lines `@hour`, `@season`, `@weather`, `@hud`, `@open`, `@close`, `@mobs`,
+  `@ground`, `@discovery`, `@doors`, `@grid` and `@hide`, each with its words. A set-up line becomes its `#` command
+  where it stands and is replayed at the top of each later run where the list is split; any other `@` line stops the
+  script. A list shot twice to compare pictures carries `@hide figure,particles,boats`. A layer `#hide` does not know is
+  an error reply in the run's log, not a stop.
 - `tools/batch_captures.sh OUT [fp|gl] [--views=...]`: the fixed batching poses (`p1-*`) through the slots.
   `tools/capture_diff.py` compares two sets, and `tools/render_capture_set.sh` takes a renderer set.
 - Repeatable pictures (FEAT.381): every capture run passes `--fixed-fps 30` (the three scripts above do; CAPTURE_FPS
