@@ -110,6 +110,7 @@ static func cells_of(pieces: Array, base: int, on: bool, beyond: bool) -> Array:
 		var rows := PackedFloat32Array()
 		rows.resize(chosen.size() * stride)
 		var poses: Array = []
+		var custom_of := PackedColorArray()
 		var own: int = 0
 		var at: int = 0
 		for k: int in chosen:
@@ -125,9 +126,10 @@ static func cells_of(pieces: Array, base: int, on: bool, beyond: bool) -> Array:
 			if on:
 				rows[at] = 1.0; rows[at + 1] = 1.0; rows[at + 2] = 1.0; rows[at + 3] = 1.0
 				var custom: Color = pieces[k][3]
+				custom_of.append(custom)
 				rows[at + 4] = custom.r; rows[at + 5] = custom.g; rows[at + 6] = custom.b; rows[at + 7] = custom.a
 				at += 8
-		made.append([rows, chosen.size(), own, FarLevels.bias_of(poses), poses, beyond])
+		made.append([rows, chosen.size(), own, FarLevels.bias_of(poses), poses, beyond, DialLevels.far_of(custom_of)])
 	return made
 
 static func sample(image: Image, box: Array, p: Vector2) -> Color:

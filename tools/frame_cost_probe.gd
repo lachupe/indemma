@@ -86,6 +86,9 @@ func run() -> void:
 		print("FC done")
 		quit(3)
 		return
+	if HeadlessWorld.argument("dial-levels", "on") == "off":
+		DistanceDial.use(app.catalogue, DistanceDial.with("levels", false))
+	print("FC dial levels %s" % HeadlessWorld.argument("dial-levels", "on"))
 	app.world_clock.set_preview(12.5, 0.0)
 	app.weather.set_preview(HeadlessWorld.argument("sky", "clear"), "none", "none")
 	var settle_s: float = float(HeadlessWorld.argument("settle", "4"))

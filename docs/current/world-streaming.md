@@ -118,6 +118,13 @@ loaded but unused. Either way the rooms stay flat.
   `DrawReach.far_bias()` (`follow_window()`): it keeps the layers in a field of 32-unit cells by their plan when they
   enter the tree and, when the square moves, writes `lod_bias` only on the layers of the cells the old or the new square
   crosses, and only where the value changes; on Full (bias 1.0) it does nothing (scope `far.bias`).
+- **The dial's sizes and the mesh levels** (PERF.178): Godot sees neither an instance's scale nor the shader's shrink, so
+  a dialled batch carries the largest size one of its pieces can have before the next count (`DialLevels`) as a share of
+  its level bias. `DrawReach.settle()` is the one writer: own scale x dial share x ring share (facts row `level.bias`).
+  Rooms are sized with the ranks' count (`DialFollow.count()`), the forest band's and the ground cover's chunks by
+  `ChunkLevels`, when the figure moved `SLACK` / 2 or the zoom entered another band. A coarser level is taken only past
+  `DialLevels.HOLD`, a finer one at once. Off with the dial, through the eyes, beside the figure, and for pieces that
+  keep a full length (line classes). `#dial levels-off` and `frame_cost_probe.gd --dial-levels=off` draw without it.
 - **The grid guides** (`WindowGuides`): one MultiMesh under the window while the grid is on, filled from the owner pass
   (`update_owners()` records which sides show a guide); none while it is off.
 - **The rooms at rest** (`resting`): rooms built and hidden that left the window or were built ahead. `wake()` takes

@@ -22,12 +22,14 @@ const BANDS: float = 20.0
 ## CoverClutter.count_shown()).
 const FOCUS_META: StringName = &"dial_focus"
 const ZOOM_META: StringName = &"dial_zoom"
+const LEVELS_META: StringName = &"dial_levels"
 var _numbers: Dictionary = {}
 var _focus_sent := Vector3(INF, INF, INF)
 var _zoom_sent: float = -1.0
 var _revision: int = -1
 var _rooms: int = -1
 var _band: int = -1
+var _levels: bool = false
 var _focus_counted := Vector3(INF, INF, INF)
 var _square_sent := Rect2()
 
@@ -50,9 +52,6 @@ static func window_square(window: MapWindow) -> Rect2:
 	var half: float = (float(window.reach_for(window.current)) + 0.5) * Grid.SIZE
 	return Rect2(middle.x - half, middle.z - half, half * 2.0, half * 2.0)
 
-## One frame: the figure at `focus`, the map camera of `size` (or the eyes, `first_person`), the window's rooms; `third`: third
-## person is shown, whose words over the world reach as far as the dial and the zoom say (LabelKinds, FEAT.316) and, where they
-## overlap on `camera`'s screen, give way to the more important (LabelKinds.declutter(), FEAT.299); `delta` the frame's time.
 func follow(window: MapWindow, focus: Vector3, size: float, first_person: bool, third: bool = false, camera: Camera3D = null,
 		delta: float = 0.0) -> void:
 	var dial: Dictionary = DistanceDial.numbers(window.catalogue if window != null else null)
@@ -84,19 +83,28 @@ func follow(window: MapWindow, focus: Vector3, size: float, first_person: bool, 
 		RenderingServer.global_shader_parameter_set("dial_window", Vector4(square.position.x, square.position.y, square.end.x, square.end.y))
 	if window != null and window.is_inside_tree():
 		DrawReach.follow_window(window.get_tree(), square)
-	if window == null or not DistanceDial.saving(dial):
+	if window == null:
 		return
-	var band: int = ceili(zoom * BANDS - 0.0001)
-	if window.revision == _revision and window.views.size() == _rooms and band == _band \
+	var levels: bool = levels_on(dial, first_person)
+	if levels != bool(window.get_meta(LEVELS_META, false)):
+		window.set_meta(LEVELS_META, levels)
+	if not DistanceDial.saving(dial):
+		return
+	var band: int = DialLevels.band_of(zoom)
+	if window.revision == _revision and window.views.size() == _rooms and band == _band and levels == _levels \
 			and Vector2(focus.x - _focus_counted.x, focus.z - _focus_counted.z).length() < SLACK * 0.5:
 		return
 	_revision = window.revision
 	_rooms = window.views.size()
 	_band = band
+	_levels = levels
 	_focus_counted = focus
 	for view: Variant in window.views.values():
 		if is_instance_valid(view) and view is Node3D and (view as Node3D).is_inside_tree():
-			count(dial, view, focus, float(band) / BANDS)
+			count(dial, view, focus, float(band) / BANDS, levels)
+
+static func levels_on(dial: Dictionary, first_person: bool) -> bool:
+	return not first_person and DistanceDial.on(dial) and DistanceDial.saving(dial) and bool(dial.get("levels", true))
 
 ## The held size rule (FEAT.299, ReadableSize) for the figure at `focus` and t_zoom `zoom`: (point, pixels) -> the factor a
 ## CRITICAL thing at `point`, a figure-sized one of which stands `pixels` tall on screen, is drawn at (DistanceDial.held()).
@@ -139,17 +147,21 @@ static func holds_here(window: MapWindow) -> bool:
 	var room := window.views.get(window.current) as MapRoomView
 	return room != null and DialRanks.on_dial(room, window.catalogue)
 
-## Sets the counts of `room`'s batches for the figure at `focus` and a zoom of at most `zoom`.
-static func count(dial: Dictionary, room: Node3D, focus: Vector3, zoom: float) -> void:
+static func count(dial: Dictionary, room: Node3D, focus: Vector3, zoom: float, levels: bool = true) -> void:
 	var live: Array = []
+	var drawn: Array[MultiMeshInstance3D] = []
 	for held: Variant in room.get_meta(DialRanks.BATCHES, []):
 		var batch := (held as WeakRef).get_ref() as MultiMeshInstance3D
 		if batch == null or batch.multimesh == null:
 			continue
 		live.append(held)
 		if batch.is_inside_tree():
-			batch.multimesh.visible_instance_count = shown(dial, batch, focus, zoom)
+			if batch.has_meta(DialRanks.STARTS):
+				batch.multimesh.visible_instance_count = shown(dial, batch, focus, zoom)
+			drawn.append(batch)
 	room.set_meta(DialRanks.BATCHES, live)
+	if not drawn.is_empty():
+		DialLevels.size_room(dial, room, drawn, focus, DialLevels.least_zoom(zoom), levels)
 
 ## How many of `batch`'s pieces can show before the next count: its own, and the extras whose start lies under the largest t
 ## any of its pieces can have.

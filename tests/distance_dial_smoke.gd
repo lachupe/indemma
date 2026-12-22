@@ -3,6 +3,7 @@ extends "res://tests/test_support.gd"
 
 
 const LayoutOrder = preload("res://tests/layout_order_smoke.gd")
+const CoverClutterScript = preload("res://src/runtime/world/cover_clutter.gd")
 
 var failed: bool = false
 var shipped: Dictionary = {}
@@ -60,6 +61,7 @@ func run() -> void:
 	var fewer: Array[String] = []
 	var kept_out: Array[String] = []
 	var unseen: Array[String] = []
+	var levels: Dictionary = {"coarse": [], "near": [], "jumps": [], "sized": 0, "far": []}
 	var extras: int = 0
 	var own: int = 0
 	var more_far: int = 0
@@ -140,6 +142,7 @@ func run() -> void:
 					if DistanceDial.size_at(shipped, DistanceDial.t_at(shipped, at, moved, zoom), custom(batch, i)) > 0.0:
 						unseen.append("%s %s #%d of %d drawn" % [id, name, i, shown])
 						break
+		levels_of_room(after, rng, levels)
 		before.free()
 		after.free()
 	check(same.is_empty(), "Near is today: the rooms' own pieces as with the dial off (places, colours, full size), the extras at nothing: %s" % [same.slice(0, 8)])
@@ -147,13 +150,114 @@ func run() -> void:
 	check(fewer.is_empty() and more_far > 0, "No room shows fewer pieces farther off, and %d of %d show more far than near: %s" % [more_far, map.rooms.size(), fewer.slice(0, 8)])
 	check(kept_out.is_empty() and extras > 0, "No extra of %d stands on the walkable cross, a road or a stairwell at any size it has: %s" % [extras, kept_out.slice(0, 8)])
 	check(unseen.is_empty(), "What the counts leave undrawn is at nothing before the next count: %s" % [unseen.slice(0, 8)])
+	check((levels["coarse"] as Array).is_empty() and int(levels["sized"]) > 0, "A batch's level is picked for no less than the largest size a piece of it has before the next count (%d sized): %s"
+		% [levels["sized"], (levels["coarse"] as Array).slice(0, 6)])
+	check((levels["near"] as Array).is_empty(), "Beside the figure, and with the dial's levels off, a batch has its own level bias: %s" % [(levels["near"] as Array).slice(0, 6)])
+	check((levels["far"] as Array).is_empty(), "Far off a batch's level is picked for the size it is drawn at: %s" % [(levels["far"] as Array).slice(0, 6)])
+	check((levels["jumps"] as Array).is_empty(), "Back and forth over one count's border no level changes twice: %s" % [(levels["jumps"] as Array).slice(0, 6)])
 	for kind_class: int in [DistanceDial.TREE, DistanceDial.UNDERGROWTH, DistanceDial.STONE]:
 		check(int(classes.get(kind_class, 0)) > 0, "Some pieces are of class %s: %s" % [DistanceDial.NAMES[kind_class], classes])
 	print("Distance dial smoke: %d rooms, %d own pieces, %d extras; by class %s" % [map.rooms.size(), own, extras, classes])
 	off_means_off(map, overlay)
 	budget_only_lowers(map, overlay)
 	extras_are_a_prefix(map, overlay)
+	cover_levels()
 	finish()
+
+func dialled(view: Node3D) -> Array[MultiMeshInstance3D]:
+	var found: Array[MultiMeshInstance3D] = []
+	for child: Node in view.get_children():
+		var batch := child as MultiMeshInstance3D
+		if batch != null and batch.has_meta(DialRanks.CUSTOM):
+			found.append(batch)
+	return found
+
+func own_bias(batch: MultiMeshInstance3D) -> float:
+	return float(batch.get_meta(DrawReach.META_OWN_BIAS, 1.0))
+
+func largest_drawn(batch: MultiMeshInstance3D, focus: Vector3, zooms: Array[float]) -> float:
+	var most: float = 0.0
+	var poses: Array = BatchPoses.of(batch)
+	for i: int in range(poses.size()):
+		var data: Color = custom(batch, i)
+		var foot: Vector3 = batch.global_transform * ((poses[i] as Transform3D) * DistanceDial.pivot_of(data))
+		for zoom: float in zooms:
+			most = maxf(most, DistanceDial.size_at(shipped, DistanceDial.t_at(shipped, foot, focus, zoom), data))
+	return most
+
+func levels_of_room(view: MapRoomView, rng: RandomNumberGenerator, found: Dictionary) -> void:
+	var step: float = 1.0 / DialFollow.BANDS
+	for trial: int in range(16):
+		var focus := view.global_position + Vector3(rng.randf_range(-130.0, 130.0), 0.0, rng.randf_range(-130.0, 130.0))
+		var zoom: float = [0.0, 0.0, 0.35, 0.8][trial % 4]
+		DialFollow.count(shipped, view, focus, zoom)
+		var moved: Vector3 = focus + Vector3(rng.randf_range(-1.0, 1.0), 0.0, rng.randf_range(-1.0, 1.0)).normalized() * DialFollow.SLACK * 0.5
+		for batch: MultiMeshInstance3D in dialled(view):
+			var most: float = largest_drawn(batch, moved, [zoom, maxf(zoom - step * 0.99, 0.0)])
+			if batch.lod_bias < own_bias(batch) * most - 0.0005:
+				found["coarse"].append("%s: %.3f for a size of %.3f" % [batch.name, batch.lod_bias / own_bias(batch), most])
+			if batch.lod_bias < own_bias(batch) * 0.999:
+				found["sized"] = int(found["sized"]) + 1
+	var away: Vector3 = view.global_position + Vector3(1000.0, 0.0, 0.0)
+	DialFollow.count(shipped, view, away, 1.0)
+	for batch: MultiMeshInstance3D in dialled(view):
+		var far: float = 0.0
+		for i: int in range(batch.multimesh.instance_count):
+			far = maxf(far, DistanceDial.size_at(shipped, 1.0, custom(batch, i)))
+		if batch.lod_bias > own_bias(batch) * minf(far / (1.0 - DialLevels.HOLD), 1.0) + 0.0005:
+			found["far"].append("%s: %.3f for a size of %.3f" % [batch.name, batch.lod_bias / own_bias(batch), far])
+	DialFollow.count(shipped, view, away, 1.0, false)
+	near_bias(view, "levels off", found)
+	DialFollow.count(shipped, view, away, 1.0)
+	DialFollow.count(shipped, view, view.global_position, 0.0)
+	near_bias(view, "beside", found)
+	for band: int in range(1, int(DialFollow.BANDS)):
+		DialFollow.count(shipped, view, view.global_position, band * step)
+		var seen: Dictionary = {}
+		for turn: int in range(6):
+			DialFollow.count(shipped, view, view.global_position, (band + (turn + 1) % 2) * step)
+			for batch: MultiMeshInstance3D in dialled(view):
+				var values: Array = seen.get_or_add(batch.name, [])
+				if values.is_empty() or not is_equal_approx(values[-1], batch.lod_bias):
+					values.append(batch.lod_bias)
+		for name: Variant in seen:
+			if (seen[name] as Array).size() > 2:
+				found["jumps"].append("%s at band %d: %s" % [name, band, seen[name]])
+
+func near_bias(view: Node3D, when: String, found: Dictionary) -> void:
+	for batch: MultiMeshInstance3D in dialled(view):
+		if not is_equal_approx(batch.lod_bias, own_bias(batch)):
+			found["near"].append("%s %s: %.3f of %.3f" % [when, batch.name, batch.lod_bias, own_bias(batch)])
+
+func cover_levels() -> void:
+	var clutter: Node3D = CoverClutterScript.new()
+	var window := MapWindow.new()
+	root.add_child(window)
+	(clutter.get("_meshes") as Dictionary)["clump|one"] = BoxMesh.new()
+	var data := Color(0.0, 2.0, 0.5, 0.0)
+	var small: MultiMeshInstance3D = clutter.batch_of("clump|one", [[Transform3D(Basis.from_scale(Vector3.ONE * 0.5), Vector3.ZERO), data]])
+	var large: MultiMeshInstance3D = clutter.batch_of("clump|one", [[Transform3D(Basis.from_scale(Vector3.ONE * 1.5), Vector3.ZERO), data]])
+	var chunk := Node3D.new()
+	chunk.add_child(small)
+	chunk.add_child(large)
+	root.add_child(chunk)
+	var levels := ChunkLevels.new()
+	levels.take(chunk)
+	window.set_meta(DialFollow.LEVELS_META, true)
+	window.set_meta(DialFollow.ZOOM_META, 0.0)
+	window.set_meta(DialFollow.FOCUS_META, Vector3.ZERO)
+	levels.follow(window, shipped)
+	check(is_equal_approx(small.lod_bias, 1.0) and is_equal_approx(large.lod_bias, 1.0), "Ground cover beside the figure keeps its level bias")
+	window.set_meta(DialFollow.FOCUS_META, Vector3(1000.0, 0.0, 0.0))
+	levels.follow(window, shipped)
+	check(is_equal_approx(small.lod_bias, 0.5) and is_equal_approx(large.lod_bias, 0.75),
+		"far off its level is picked for the size it is drawn at, a clump stood larger than its mesh for its own: %.3f and %.3f" % [small.lod_bias, large.lod_bias])
+	window.set_meta(DialFollow.LEVELS_META, false)
+	levels.follow(window, shipped)
+	check(is_equal_approx(small.lod_bias, 1.0) and is_equal_approx(large.lod_bias, 1.0), "and in first person or with the dial's levels off it has its own again")
+	chunk.free()
+	window.free()
+	clutter.free()
 
 func off_means_off(map: MapCatalogue, overlay: MapOverlay) -> void:
 	DistanceDial.use(map, shipped)
