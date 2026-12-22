@@ -49,6 +49,9 @@ class HouseRow extends SidePieces:
 		edges = [FRONT, BACK, LENT_SIDE, PARTY, INN_FRONT, INN_EAST, INN_BACK, STREET]
 		for key: String in edges:
 			edge_index[key] = edge_index.size()
+			room_a.append(rooms_of(key)[0])
+			room_b.append(rooms_of(key)[1])
+			_lit.append(0)
 			closed.append(1)
 			_walls.append(-1)
 		closed[edge_index[LENT_SIDE]] = 0
@@ -61,12 +64,14 @@ class HouseRow extends SidePieces:
 	func lay_street(spans: Array) -> void:
 		_shapes = [spans]
 
-	func stand_post(key: String, tile_key: Vector2i, spot: Vector2, top: float) -> void:
+	func stand_post(key: String, tile_key: Vector2i, spot: Vector2, top: float, foot := 0.0, wide := 1.3) -> void:
 		data.resize(RECORD)
 		data.fill(0)
 		data.encode_u16(2, roundi(spot.x / TILE * 65535.0))
 		data.encode_u16(4, roundi(spot.y / TILE * 65535.0))
-		data.encode_u16(12, roundi(top * 100.0))
+		data.encode_s16(6, roundi(foot * 100.0))
+		data.encode_u16(10, roundi(wide * 100.0))
+		data.encode_u16(12, roundi((top - foot) * 100.0))
 		data.encode_u32(17, edge_index[key])
 		tiles = {tile_key: Vector2i(0, 1)}
 
@@ -91,7 +96,10 @@ func run() -> void:
 	ground_frame_rule()
 	house_row_rule()
 	lent_corner_rule()
+	known_corner_rule()
+	every_corner_rule()
 	corner_tile_rule()
+	border_corner_rule()
 	planned_face_rule()
 	glazed_bays()
 	sentry_box()
@@ -480,12 +488,12 @@ func house_walls(pieces: HouseRow) -> Array[String]:
 			walls.append(key)
 	return walls
 
-func house_row(pieces: HouseRow, town: MapCatalogue, draw: SideKitDraw) -> Node3D:
+func house_row(pieces: HouseRow, town: MapCatalogue, draw: SideKitDraw, at := Vector4i.ZERO) -> Node3D:
 	var groups := {}
 	for key: String in house_walls(pieces):
 		groups[key] = {}
 	var tile := Node3D.new()
-	draw.build(pieces, tile, {"groups": groups, "lines": {}, "locals": {}}, town)
+	draw.build(pieces, tile, {"groups": groups, "lines": {}, "locals": {}, "tile": at}, town)
 	return tile
 
 func house_row_rule() -> void:
@@ -576,13 +584,72 @@ func lent_corner_rule() -> void:
 	var low := HouseRow.new()
 	low.stand_post(HouseRow.STREET, Vector2i.ZERO, pivot, 3.8)
 	var capped := house_row(low, house_row_town(low), SideKitDraw.new())
-	var bottom := INF
-	var top := -INF
-	for point: Vector3 in post_at(capped, front):
-		bottom = minf(bottom, point.y)
-		top = maxf(top, point.y)
-	check(absf(bottom - 3.8) < 0.1 and absf(top - 4.15) < 0.001, "Over a street post lower than the wall the house's post begins where that one ends")
+	var reach := reach_of(post_at(capped, front))
+	check(absf(reach.x - 3.8) < 0.1 and absf(reach.y - 4.15) < 0.001, "Over a street post lower than the wall the house's post begins where that one ends")
 	capped.free()
+
+func reach_of(points: PackedVector3Array) -> Vector2:
+	var reach := Vector2(INF, -INF)
+	for point: Vector3 in points:
+		reach = Vector2(minf(reach.x, point.y), maxf(reach.y, point.y))
+	return reach
+
+func known_corner_rule() -> void:
+	var front := Vector2(8, -8)
+	var whole := whole_post()
+	var open_front := [{"kind": "gate", "from": -8.0, "to": -7.5}, {"kind": "wall", "from": -7.5, "to": 8.0}]
+	var closed_front := [{"kind": "wall", "from": -8.0, "to": 8.0}]
+	for row: Array in [["as high as the wall", closed_front, 4.4, 0], ["lower than the wall", closed_front, 3.8, 1], ["beside a gate at the corner", open_front, 4.4, 0]]:
+		var said := str(row[0])
+		var pieces := HouseRow.new()
+		pieces.lay_street(TypedRead.arr_of(row[1]))
+		pieces.stand_post(HouseRow.STREET, Vector2i.ZERO, Vector2(8.5, 7.5), TypedRead.num_of(row[2]))
+		var town := house_row_town(pieces)
+		var policy := DiscoveryPolicy.of(town)
+		policy.configure(town, {}, true)
+		policy.visit("home")
+		pieces.forget_lit()
+		var before := house_row(pieces, town, SideKitDraw.new())
+		var unknown := post_at(before, front)
+		check_eq(unknown.size(), whole, "The street unknown, the house closes its corner itself, a street post " + said)
+		check(absf(reach_of(unknown).x) < 0.1 and absf(reach_of(unknown).y - 4.15) < 0.001, "From its floor to the top of its wall, a street post " + said)
+		policy.visit("lane")
+		pieces.forget_lit()
+		check(not SideKitDraw.outdated(before, town), "A visit elsewhere builds nothing again, a street post " + said)
+		policy.visit("alley")
+		pieces.forget_lit()
+		check(SideKitDraw.outdated(before, town), "The street known, the house's tile is built again, a street post " + said)
+		before.free()
+		var after := house_row(pieces, town, SideKitDraw.new())
+		var known := post_at(after, front)
+		check_eq(known.size(), whole * TypedRead.int_val(row[3]), "The street known, its own post closes the corner as far as it reaches, " + said)
+		check(known.is_empty() or absf(reach_of(known).x - TypedRead.num_of(row[2])) < 0.1, "And the house's post begins where it ends, " + said)
+		check(not SideKitDraw.outdated(after, town), "And nothing is built twice, a street post " + said)
+		after.free()
+
+func every_corner_rule() -> void:
+	var whole := whole_post()
+	var front := Vector2(40, -8)
+	var back := Vector2(40, -24)
+	var spot := Vector2(40.5, 7.5)
+	for row: Array in [["as high as the wall", 4.4, 0.0, 1.3, 0], ["from below the floor", 4.4, -0.5, 1.3, 0], ["lower than the wall", 3.8, 0.0, 1.3, 1],
+			["that begins above the floor", 6.8, 0.46, 1.3, 1], ["thinner than the wall", 4.4, 0.0, 0.65, 1]]:
+		var said := str(row[0])
+		var pieces := HouseRow.new()
+		pieces.stand_post(HouseRow.STREET, Vector2i.ZERO, spot, TypedRead.num_of(row[1]), TypedRead.num_of(row[2]), TypedRead.num_of(row[3]))
+		var tile := house_row(pieces, house_row_town(pieces), SideKitDraw.new())
+		var post := post_at(tile, front)
+		check_eq(post.size(), whole * TypedRead.int_val(row[4]), "House posts at a corner of its own walls beside a baked post " + said)
+		check_eq(post_at(tile, back).size(), whole, "The other corner keeps the house's, beside a baked post " + said)
+		if not post.is_empty():
+			var foot := TypedRead.num_of(row[1]) if said == "lower than the wall" else 0.0
+			check(absf(reach_of(post).x - foot) < 0.1 and absf(reach_of(post).y - 4.15) < 0.001, "The house's post closes what is left open by a baked post " + said)
+		tile.free()
+	var upstairs := HouseRow.new()
+	var town := house_row_town(upstairs)
+	check(SideKitDraw.lays_baked(upstairs, town, HouseRow.STREET), "A street's post counts")
+	town.layout.lifted.subs["alley"] = 1
+	check(not SideKitDraw.lays_baked(upstairs, town, HouseRow.STREET), "A post of a storey shown only to who stands in it does not")
 
 func corner_tile_rule() -> void:
 	for side: int in Grid.SIDES.size():
@@ -597,6 +664,27 @@ func corner_tile_rule() -> void:
 	pieces.stand_post(HouseRow.STREET, Vector2i(1, 0), Vector2(0.5, 31.5), 4.4)
 	check_eq(pieces.posts_near(Vector4i.ZERO, Vector3(SidePieces.TILE, 0, -32), JoinedWalls.PIER_REACH).size(), 1, "A baked post past the tile's border is seen from this side")
 	check_eq(pieces.posts_near(Vector4i(0, 0, 1, 0), Vector3(0, 0, -32), JoinedWalls.PIER_REACH).size(), 1, "And from its own")
+
+func border_corner_rule() -> void:
+	var whole := whole_post()
+	var alley_post := Vector2(0.5, SidePieces.TILE - 0.5)
+	for baked: bool in [false, true]:
+		var pieces := HouseRow.new()
+		if baked:
+			pieces.stand_post(HouseRow.STREET, Vector2i(1, 0), alley_post, 4.4)
+		var town := house_row_town(pieces)
+		var ids: Array = town.rooms.keys()
+		for id: String in ids:
+			town.layout.rects.centres[id] = town.layout.centre_of(id) + Vector2(3.5, 3.5)
+			RectIndex.enter(town.layout.index_of(MapLayout.WORLD), id, town.layout.cells_under(id))
+		var found := 0
+		for x: int in 2:
+			for y: int in 2:
+				var tile := house_row(pieces, town, SideKitDraw.new(), Vector4i(0, 0, x, y))
+				found += post_at(tile, Vector2(1 - x, y - 1) * SidePieces.TILE).size()
+				tile.free()
+		check_eq(found, 0 if baked else whole, "A corner where four tiles meet has one post over all of them, a baked one there: %s" % baked)
+		check_eq(pieces.tiles_of_room("alley").has(Vector4i(0, 0, 1, 1)), baked, "The tile that holds the corner follows the room whose post stands past its border")
 
 func planned_face_rule() -> void:
 	var draw := SideKitDraw.new()

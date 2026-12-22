@@ -9,6 +9,7 @@ const INNER_FRONT: float = 0.44
 const GLASS_BACK: float = 0.15
 const CORNER_WALL: float = 0.7
 const POST_SHORT: float = 0.05
+const WALL_DEEP: float = 1.0
 const CLOSED_META: StringName = &"side_kit_closed"
 const MASKED_META: StringName = &"side_kit_masked"
 
@@ -600,7 +601,8 @@ static func wall_bed(catalogue: MapCatalogue, rooms: PackedStringArray, level: i
 	return bed
 
 static func join_corner(holder: Node3D, pieces: SidePieces, catalogue: MapCatalogue, id: String,
-		seat: Vector3, line: Vector3, half: float, stretch: Vector2, spans: Array, bed: float, tile: Vector4i, bases: Array[AABB], finish: Dictionary) -> void:
+		seat: Vector3, line: Vector3, half: float, stretch: Vector2, spans: Array, bed: float, tile: Vector4i, bases: Array[AABB], finish: Dictionary) -> PackedStringArray:
+	var relied := PackedStringArray()
 	var side := int(seat.z)
 	var rect := catalogue.layout.rect_of(id)
 	var timber := TypedRead.text(finish, "material") not in ["stone", "brick", "rubble"]
@@ -616,33 +618,76 @@ static func join_corner(holder: Node3D, pieces: SidePieces, catalogue: MapCatalo
 			continue
 		var borrowed := pieces.lent(edge)
 		var rooms := corner_rooms(pieces, catalogue, id, edge, next)
-		if turn == 1 and not borrowed or holds_house(catalogue, rooms, id) or not corner_walled(catalogue, pieces, id, edge, side, next):
+		if turn == 1 and not borrowed or holds_house(catalogue, rooms, id):
+			continue
+		var open := PackedStringArray()
+		if borrowed:
+			var across := walls_across(catalogue, pieces, id, side, next)
+			if across.is_empty():
+				continue
+			for key: String in across:
+				if not across[key]:
+					open.append(key)
+		elif not walled_at(edge_spans(catalogue, pieces, edge), pieces.stretch_of(catalogue.layout, edge, id), next, RectIndex.side_line(rect, side)):
 			continue
 		var corner := line + RectIndex.side_normal(next) * half
 		if not tile_holds(corner, next):
 			continue
-		var laid := baked_post_top(pieces, catalogue, tile, corner) if borrowed else -INF
-		if laid >= head - POST_SHORT:
+		var posts_there := baked_posts(pieces, catalogue, tile, corner, seat.x)
+		relied.append_array(open)
+		for row: int in posts_there:
+			relied.append(pieces.edge_of_row(row))
+		var laid := baked_top(pieces, catalogue, posts_there, seat.x)
+		if any_stands(pieces, catalogue, open) or laid >= head - POST_SHORT:
 			continue
 		corner.y = maxf(seat.x, laid)
 		var foot := maxf(wall_bed(catalogue, rooms, tile.y, bed), laid)
 		corner_blocks(corner, RectIndex.side_normal(side) + RectIndex.side_normal(next), head - corner.y, maxf(0.0, seat.x - foot), timber, bases, posts)
 	if not posts.is_empty():
 		HouseKitCrown.add_course(holder, "CornerPost", posts, HouseKitCrown.material_for("timber", TypedRead.text(finish, "frame_colour")))
+	return relied
 
 static func tile_holds(corner: Vector3, next: int) -> bool:
 	var inside := corner - RectIndex.side_normal(next) * 0.3
 	return Rect2(Vector2.ZERO, Vector2.ONE * SidePieces.TILE).has_point(Vector2(inside.x, -inside.z))
 
-static func baked_post_top(pieces: SidePieces, catalogue: MapCatalogue, tile: Vector4i, corner: Vector3) -> float:
-	var top := -INF
+static func baked_posts(pieces: SidePieces, catalogue: MapCatalogue, tile: Vector4i, corner: Vector3, floor_y: float) -> PackedInt32Array:
+	var rows: Array[int] = []
 	for row: int in pieces.posts_near(tile, corner, JoinedWalls.PIER_REACH):
-		if shows_baked(pieces, catalogue, pieces.edge_of_row(row)):
-			top = maxf(top, pieces.top_of_row(row))
+		if pieces.width_of_row(row) >= WALL_DEEP and pieces.top_of_row(row) > floor_y and lays_baked(pieces, catalogue, pieces.edge_of_row(row)):
+			rows.append(row)
+	return stacked(pieces, rows, floor_y)
+
+static func stacked(pieces: SidePieces, rows: Array[int], floor_y: float) -> PackedInt32Array:
+	var found := PackedInt32Array()
+	var ordered := rows.duplicate()
+	ordered.sort_custom(func(one: int, other: int) -> bool: return pieces.foot_of_row(one) < pieces.foot_of_row(other))
+	var top := floor_y
+	for row: int in ordered:
+		if pieces.foot_of_row(row) > top + POST_SHORT:
+			break
+		found.append(row)
+		top = maxf(top, pieces.top_of_row(row))
+	return found
+
+static func baked_top(pieces: SidePieces, catalogue: MapCatalogue, rows: PackedInt32Array, floor_y: float) -> float:
+	var shown: Array[int] = []
+	for row: int in rows:
+		if pieces.stands(pieces.edge_index[pieces.edge_of_row(row)], catalogue):
+			shown.append(row)
+	var top := -INF
+	for row: int in stacked(pieces, shown, floor_y):
+		top = maxf(top, pieces.top_of_row(row))
 	return top
 
-static func shows_baked(pieces: SidePieces, catalogue: MapCatalogue, edge: String) -> bool:
-	if not pieces.draws(edge) or not inside_rooms(pieces, catalogue, edge).is_empty():
+static func any_stands(pieces: SidePieces, catalogue: MapCatalogue, keys: PackedStringArray) -> bool:
+	for key: String in keys:
+		if pieces.stands(pieces.edge_index[key], catalogue):
+			return true
+	return false
+
+static func lays_baked(pieces: SidePieces, catalogue: MapCatalogue, edge: String) -> bool:
+	if not pieces.draws(edge) or not pieces.seen_outside(pieces.edge_index[edge], catalogue) or not inside_rooms(pieces, catalogue, edge).is_empty():
 		return false
 	if TypedRead.dict_of(JsonFile.fixed(StreetDressing.FENCES)).has(edge) and StreetDressing.fence_side(catalogue, edge, edge.get_slice(":", 0)) >= 0:
 		return false
@@ -674,24 +719,19 @@ static func holds_house(catalogue: MapCatalogue, rooms: PackedStringArray, own: 
 			return true
 	return false
 
-static func corner_walled(catalogue: MapCatalogue, pieces: SidePieces, id: String, edge: String, side: int, next: int) -> bool:
+static func walls_across(catalogue: MapCatalogue, pieces: SidePieces, id: String, side: int, next: int) -> Dictionary[String, bool]:
 	var layout := catalogue.layout
 	var corner := RectIndex.side_line(layout.rect_of(id), side)
-	if not pieces.lent(edge):
-		return walled_at(edge_spans(catalogue, pieces, edge), pieces.stretch_of(layout, edge, id), next, corner)
-	var walled := false
+	var walls: Dictionary[String, bool] = {}
 	var back := (next + 2) % 4
 	for other: String in layout.beside(id, next):
 		for key: String in pieces.keys_along(BakedEdges.of(catalogue), layout, other, back):
 			if not pieces.draws(key) or pieces.held.has(key):
 				continue
 			var stretch := pieces.stretch_of(layout, key, other)
-			if corner < stretch.x - MapLayout.RECT_EPSILON or corner > stretch.y + MapLayout.RECT_EPSILON:
-				continue
-			if not walled_at(edge_spans(catalogue, pieces, key), stretch, back, corner):
-				return false
-			walled = true
-	return walled
+			if corner >= stretch.x - MapLayout.RECT_EPSILON and corner <= stretch.y + MapLayout.RECT_EPSILON:
+				walls[key] = walled_at(edge_spans(catalogue, pieces, key), stretch, back, corner)
+	return walls
 
 static func walled_at(spans: Array, stretch: Vector2, side: int, corner: float) -> bool:
 	if spans.is_empty():
@@ -1041,7 +1081,7 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 		var joins := seats.is_empty() and JoinedWalls.joined_on(edge)
 		var untold := seats.is_empty() and not holder.has_meta(InsideOnly.META) and UntoldWalls.tells_on(edge)
 		if not seats.is_empty() or hides_way or paints or joins or untold:
-			holder.set_meta(CLOSED_META, [edge, side_state(catalogue, edge)])
+			holder.set_meta(CLOSED_META, [edge, side_state(catalogue, edge), PackedStringArray()])
 		if not spans.is_empty():
 			var bed := wall_bed(catalogue, edge_rooms, tile.y, seats[0].x)
 			var way := TypedRead.dict(WayRecords.sides(catalogue), edge) if course.is_empty() else TypedRead.dict(course, "way")
@@ -1064,7 +1104,11 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 			if owners == 1:
 				windows = along_side(catalogue.layout, owner, int(seats[0].z), boundary, tile, windows)
 			if owners == 1 and seats.size() == 1:
-				join_corner(holder, pieces, catalogue, owner, seats[0], boundary, line_at.w, pieces.stretch_of(catalogue.layout, edge, owner), spans, bed, tile, bases, TypedRead.dict(finishes, owner))
+				var relied := join_corner(holder, pieces, catalogue, owner, seats[0], boundary, line_at.w,
+					pieces.stretch_of(catalogue.layout, edge, owner), spans, bed, tile, bases, TypedRead.dict(finishes, owner))
+				if not relied.is_empty():
+					holder.set_meta(CLOSED_META, [edge, side_state(catalogue, edge, relied), relied])
+					follow_edges(pieces, relied, tile)
 			if owners == 1 and finish.get_shader_parameter("plank_siding") == true and framing.is_empty():
 				framing = ["battens"]
 			if owners == 1 and seats.size() == 1:
@@ -1192,12 +1236,26 @@ static func outdated(node: Node3D, catalogue: MapCatalogue) -> bool:
 	for holder: Node in node.get_children():
 		if holder.has_meta(CLOSED_META):
 			var held: Array = holder.get_meta(CLOSED_META)
-			if side_state(catalogue, str(held[0])) != held[1]:
+			var relied: PackedStringArray = held[2]
+			if side_state(catalogue, str(held[0]), relied) != held[1]:
 				return true
 	return false
 
-static func side_state(catalogue: MapCatalogue, edge: String) -> Array:
-	return [closes_edge(catalogue, edge), PaintedArch.shown_on(catalogue, edge)] + JoinedWalls.whole_on(catalogue, edge) + UntoldWalls.shown_on(catalogue, edge) + HouseWays.side_state(catalogue, edge)
+static func follow_edges(pieces: SidePieces, keys: PackedStringArray, tile: Vector4i) -> void:
+	for key: String in keys:
+		var edge := pieces.edge_index[key]
+		pieces.add_room_tile(pieces.room_a[edge], tile)
+		pieces.add_room_tile(pieces.room_b[edge], tile)
+
+static func standing_of(catalogue: MapCatalogue, keys: PackedStringArray) -> Array:
+	if keys.is_empty():
+		return []
+	var pieces := SidePieces.of(BakedEdges.of(catalogue))
+	return Array(keys).map(func(key: String) -> bool: return pieces.stands(pieces.edge_index[key], catalogue))
+
+static func side_state(catalogue: MapCatalogue, edge: String, relied := PackedStringArray()) -> Array:
+	return standing_of(catalogue, relied) + [closes_edge(catalogue, edge), PaintedArch.shown_on(catalogue, edge)] \
+		+ JoinedWalls.whole_on(catalogue, edge) + UntoldWalls.shown_on(catalogue, edge) + HouseWays.side_state(catalogue, edge)
 
 static func poses_of(rows: PackedFloat32Array) -> Array:
 	var out: Array = []

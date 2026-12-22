@@ -11996,6 +11996,38 @@
    "state": "settled"
   },
   {
+   "id": "house.corner_post",
+   "sees": "which post closes a corner of a finished house that no other finished house shares: the bake's, where one as wide as the wall is deep begins no higher than the house's floor and its side is drawn for what the player knows; the house's own on top of it up to the wall's top where it ends lower; the house's own from the floor where there is none, it is thinner, begins higher, or its side is not known. The fade, the storey the player stands in and the inside view do not count",
+   "stage": "6 game",
+   "owner": "src/runtime/world/side_kit_draw.gd:join_corner",
+   "record": "none stored; the holder of the wall keeps the sides its corners rely on and whether each stood (CLOSED_META), and SideDraw builds the tile again when that changes",
+   "readers": [
+    "src/runtime/world/side_draw.gd",
+    "src/runtime/rooms/side_pieces.gd:stands"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\\bpieces\\.lit\\(",
+     "paths": [
+      "src/*"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.1292 (the drawer and the corner each asked half of whether a side is drawn; both ask SidePieces.stands())",
+     "sample": [
+      "\treturn pieces.closed[edge] == 1 and pieces.lit(edge, catalogue)"
+     ]
+    }
+   ],
+   "guards": [
+    "tests/structure_dial_smoke.gd"
+   ],
+   "drawn_check": "tests/structure_dial_smoke.gd (the posts of a built row of houses counted by their points at each corner: a street's post high, low, thin or begun above the floor, its street unknown and then known, and a corner where four tiles meet)",
+   "ticket": "FIX.1292",
+   "state": "settled"
+  },
+  {
    "id": "house.door_part",
    "sees": "what a wall of a plot house with a hidden way shows once that way is known: the wall's ground frame with the doorway, its windows, and its trade's counter and sign, in place of the base's; with Discovery off always. The base (roof, upper storey, every wall) is the house without its hidden ways, the same bytes wherever they are",
    "stage": "6 game",

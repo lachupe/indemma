@@ -347,7 +347,7 @@ func follow_inside(room: String, standing: String = "") -> void:
 	SideKitDraw.follow_inside(built, room)
 
 func shows(edge: int) -> bool:
-	return pieces.closed[edge] == 1 and pieces.lit(edge, catalogue) and pieces.drawn_with(edge, catalogue, _body)
+	return pieces.stands(edge, catalogue) and pieces.drawn_with(edge, catalogue, _body)
 
 func mask_of(tile: Vector4i, posed: Dictionary) -> PackedByteArray:
 	var edges := PackedInt32Array(posed["edges"])

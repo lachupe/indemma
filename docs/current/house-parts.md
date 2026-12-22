@@ -357,12 +357,17 @@ out (`out`). Where two houses meet at a corner only, `standing` lets both step o
 house's space; it gives up the sides without a street first. On a side with a street before it a house of two storeys or more also gets a jetty of 0.3 m, when wall, jetty and eave of two such houses leave
 the lane open to the sky. The plan's own depths alone say how proud a timber stands. Behind a planned
 frame the live wall gives way: the outer faces of its plaster, beams and battens and of the fill round a doorway stand one lap (`HouseKitCrown.LAP_STEP`, 1.6 cm)
-further in than on a wall without a plan (`SideKitDraw.set_back`), so none lies in a timber's plane. What hangs on the frame (a sign, a jamb, a shutter, a painted door)
-needs no offset of its own.
+further in than on a wall without a plan (`SideKitDraw.set_back`), so none lies in a timber's plane. What hangs on the frame (a sign, a shutter, a painted door)
+and the frame's own jambs need no offset of their own; only the wall's fill round a doorway is set back with the plaster.
 
-**A corner of a house has one post.** Where the street's own key lays a side of the house, the house's standing wall closes the corner, if both walls are solid for
-0.7 m there. Where that corner already shows a post of the bake, the house adds none; if the baked post ends below the top of the house's wall, the house's post begins on
-top of it. A baked post on a side that the house's panels replace is not shown and does not count.
+**A corner of a house has one post.** At a corner that no other finished house shares, the house's wall sets a post if both walls are solid for 0.7 m there; where the street's own key
+lays a side of the house, the wall that stands does it at either end. A post of the bake takes its place (`SideKitDraw.baked_posts`) when it is as wide as the wall is deep (1 m), begins no
+higher than the floor and is seen from outside. If it ends below the top of the house's wall, the house's post begins on top of it. A baked post that is thinner or begins above
+the floor leaves the corner open, so the house's post stands whole there and the two stand in each other. A baked post on a side that the house's panels replace is not drawn and does not count.
+
+With Discovery on a baked post counts only while its side is drawn (`SidePieces.stands`, which `SideDraw.shows` asks too): before that the house closes its corner itself, whatever the street has
+there, so the corner tells nothing of a street not yet known. The house's tile is built again when a side its corner relies on comes to be drawn. The fade, the storey the
+player stands in and the inside view never change the choice.
 
 **A house is planned at the size its room has, and nothing stretches it.** `size` in a crown is the room's size in cells, and every reader takes it from there: `BuildingIndex.fits`
 (a room of another size gets no plan), `LidPlacement.of_house` (a planned lid stands on the middle of its anchor room, unscaled), `SideKitDraw`

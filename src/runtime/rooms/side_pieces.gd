@@ -600,8 +600,17 @@ func lit(edge: int, map: MapCatalogue) -> bool:
 		_lit[edge] = known
 	return known == 1
 
+func stands(edge: int, map: MapCatalogue) -> bool:
+	return closed[edge] == 1 and lit(edge, map)
+
 func drawn_with(edge: int, map: MapCatalogue, body: String) -> bool:
-	if map == null or body.is_empty() or map.layout.lifted.subs.is_empty():
+	return map == null or body.is_empty() or on_storey_of(edge, map, body)
+
+func seen_outside(edge: int, map: MapCatalogue) -> bool:
+	return on_storey_of(edge, map, "")
+
+func on_storey_of(edge: int, map: MapCatalogue, body: String) -> bool:
+	if map.layout.lifted.subs.is_empty():
 		return true
 	return StoreyRead.drawn_with(map.layout, room_a[edge], body) \
 		or (not room_b[edge].is_empty() and StoreyRead.drawn_with(map.layout, room_b[edge], body))
@@ -688,6 +697,12 @@ func posts_near(tile_key: Vector4i, at: Vector3, reach: float) -> PackedInt32Arr
 
 func edge_of_row(row: int) -> String:
 	return edges[data.decode_u32(row * RECORD + 17)]
+
+func foot_of_row(row: int) -> float:
+	return data.decode_s16(row * RECORD + 6) / 100.0
+
+func width_of_row(row: int) -> float:
+	return data.decode_u16(row * RECORD + 10) / 100.0
 
 func top_of_row(row: int) -> float:
 	return (data.decode_s16(row * RECORD + 6) + data.decode_u16(row * RECORD + 12)) / 100.0
