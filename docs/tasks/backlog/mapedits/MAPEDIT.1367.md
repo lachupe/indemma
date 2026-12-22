@@ -5,14 +5,9 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "Mapedits batch processing"
+owner: "unassigned"
 request_id: "e7346fae8624b35b653607ba2a50653f"
 requested_at: "2026-12-05T01:25:10Z"
-stage: "in-progress"
-branch: "mapedit/1221-pkg-1221"
-worktree: "mume3d-me1221pkg"
-stage_note: "Map-edit package 2026-12-21: edit written and reviewed, applied after 0.3.0, rides in the next shared bake"
-assignment: {"session": "f2e52c7c-4b4f-5760-984a-1531eee40cce", "name": "Mapedits batch processing", "machine": "archalpha", "worktree": "mume3d-me1221pkg", "branch": "mapedit/1221-pkg-1221", "started": "2026-12-21T21:59:25Z"}
 ---
 
 # MAPEDIT.1367 — hanging rivendell bridge and huge cliffs around. The city is quite invisile from the outside. May be
