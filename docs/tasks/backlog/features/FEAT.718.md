@@ -5,18 +5,19 @@ status: "needs-verification"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "Tools sweep laptop"
+owner: "Scripts"
 verification: {"test": "no retired name in use, joined tools unchanged, quick gate green"}
 topic_plan: "self"
 fast_check: "tests/test_vocab_parity.py"
 deep_check: "tools/quick_gate.sh"
 landed: "cb297ac247ed 2026-12-22"
 review: {"reviewer": "fresh indemma-reviewer agent a7e034ce28f1ebe59", "model": "opus", "day": "2026-12-22", "sha": "4d94045b67", "verdict": "hold", "check": ["test_model_census.py", "test_room_key_stable.py", "scripts_compile_smoke"], "remaining": "delete tools/model_usage_merge.py and its ruff_baseline row; run the release tests, test_door_fit, test_project_audit and long_frames_smoke once", "source": "side-session note FEAT.718-review-2026-12-22.md", "landed": "cb297ac247ed 2026-12-22", "holders": ["fresh indemma-reviewer agent a7e034ce28f1ebe59"], "topic": {}, "recorded_by": "72ac41ca-b99c-4a1e-ab1d-e227e0e85303"}
-implementers: ["72ac41ca-b99c-4a1e-ab1d-e227e0e85303", "9529373c-d0f6-52ef-9ab8-ba77213a3f0d", "Scripts sweep", "Tools sweep laptop", "mume-9e"]
-stage: "in-progress"
-branch: "fix/718-usage-merge-1222"
+implementers: ["72ac41ca-b99c-4a1e-ab1d-e227e0e85303", "9529373c-d0f6-52ef-9ab8-ba77213a3f0d", "Scripts", "Scripts sweep", "Tools sweep laptop", "mume-9e"]
+stage: "handed-over"
+branch: "fix/718-usage-merge-1222@9c78b588cac525b0a1798aa0427f41dc9111789f"
 worktree: "tools-sweep-718-587a29"
-assignment: {"session": "72ac41ca-b99c-4a1e-ab1d-e227e0e85303", "name": "Tools sweep laptop", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "tools-sweep-718-587a29", "branch": "fix/718-usage-merge-1222", "started": "2026-12-22T08:33:39Z"}
+stage_note: "Handed over without a green single gate, by the coordinator's freeze d0a9c3f67b93. The one gate run on this SHA had long_frames_smoke added and FAILED on that smoke alone (older red, FIX.1498); its 14 Python modules passed. The plain landing gate was not run: the package gate must be green."
+assignment: {"session": "72ac41ca-b99c-4a1e-ab1d-e227e0e85303", "name": "Scripts", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "tools-sweep-718-587a29", "branch": "fix/718-usage-merge-1222@9c78b588cac525b0a1798aa0427f41dc9111789f", "started": "2026-12-22T16:13:09Z"}
 ---
 
 # FEAT.718 — Retire unused tools, join duplicate ones and remove finished proofs of concept
