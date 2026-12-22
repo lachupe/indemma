@@ -170,3 +170,7 @@ Antigravity Landscape takes over Land improvement per user. Work only in the fre
 ## Corrected Antigravity recipient
 
 User confirmed Vegetation Models Code Migration (5d807855-35d8-466d-b2ab-9113382142e6) is the intended session. This supersedes Antigravity Landscape (d4b4bef6), which was stopped. Same checkout, evidence and DeepSeek workflow as above.
+
+## Note 2026-12-22
+
+2026-12-22: next small-plant job after FIX.1395: the light set's bushes and hedges draw lime with large flat facets beside near-black trees on Mobile (laptop picture, room 117063, <storage>/topics/aa706/laptop-mobile/bree-day-10-off.png, from Graphics). Cause not traced.
