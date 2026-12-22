@@ -70,3 +70,7 @@ Blockers / unverified: whether any of the 34 views shows particles or a flickeri
 - remaining: capture_console_smoke once on the merged package tip; ticket-1 pinA/pinA2 measurement on the GPU
 - source: <storage>/topics/shaders-1221/1478-review-r2.md
 - recorded_by: 6046e22c-8cfd-419c-b4c0-1a2dccc455f2
+
+## Note 2026-12-22
+
+2026-12-22 23:45 coordinator: NOT on main. Merged into package h, then reverted out before it landed as efd2add370: capture_console_smoke '#discovery keeps the view and every character setting' red alone; first-parent bisect: first bad = merge of FIX.1474 (e95d44c037); 1478/1484/1493 build on it. The 'landed' line comes from old trailers and is wrong. Needs a new PLEASE LAND with new commits (Shader told).
