@@ -1,6 +1,6 @@
 ---
 status: current
-checked: 2026-12-15
+checked: 2026-12-21
 ---
 # Setting up Indemma on another machine
 
@@ -125,7 +125,7 @@ The desktop: `GODOT_SLOTS=12`, `NICE=0`, `STAGGER=0`, `SCRATCH=<storage>/tmp`. T
    `~/opt/blender`; then `~/opt/blender/blender -b --online-mode --command extension install
    -s -e mpfb`; the MakeHuman system assets (CC0, 281 MB) from
    https://files2.makehumancommunity.org/asset_packs/makehuman_system_assets/makehuman_system_assets_cc0.zip
-   installed with `tools/blender/install_assets.py`. See tools/blender/PROOF-2026-09-29.md.
+   installed with `tools/blender/install_assets.py`.
 8. p7zip for the .7z archives: `sudo apt install p7zip-full`.
 9. For making models with Meshy or Tripo, or importing a kit: the key, the source folders (`keep/meshy`, `keep/images`,
    `keep/tripo` beside the main checkout, and `manual_downloads`: `tools/store_paths.py` prints

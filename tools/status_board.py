@@ -723,7 +723,7 @@ def respond_to_alert(board: dict, data: dict, write) -> tuple[int, str]:
         values = {**status_messages.author(True), "alert_key": issue["key"]}
         if action == "acknowledge":
             if issue["acknowledged"]:
-                raise ValueError("Already acknowledged")
+                raise ValueError("Already marked seen")
             return values
         prior = issue.get("assignment") or {}
         if issue.get("investigation") or (prior and prior.get("resolution", {}).get("state") not in ("done", "superseded")):
@@ -742,7 +742,7 @@ def respond_to_alert(board: dict, data: dict, write) -> tuple[int, str]:
         return 409, str(error)
     if not written:
         return 500, "Could not save this action"
-    return 200, "Acknowledged" if action == "acknowledge" else "Request sent"
+    return 200, "Marked seen" if action == "acknowledge" else "Request sent"
 
 
 def session_name(one: dict) -> str:
