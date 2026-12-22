@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "bake"
 renamed_from: []
-owner: "unassigned"
+owner: "Bake"
 verification: {"measurement": "files a height window names in its kept piece, before and after, on the rehearsal map; and windows read back in step 5 of the next normal bake"}
 topic_plan: "self"
 fast_check: "tests/test_story_cache.py"
 deep_check: "rehearsal bake, comparison of the files opened with the files named, next normal bake"
+implementers: ["2745cdd2-aab8-5221-8987-7075e448bfa1", "Bake"]
+stage: "in-progress"
+branch: "perf/bake-154-handed-sums-1222"
+worktree: "mume3d-farview"
+assignment: {"session": "2745cdd2-aab8-5221-8987-7075e448bfa1", "name": "Bake", "machine": "archalpha", "worktree": "mume3d-farview", "branch": "perf/bake-154-handed-sums-1222", "started": "2026-12-22T05:55:34Z"}
 ---
 
 # BAKE.154 — Every kept height hangs on 1,087 files it does not use: the story cache sums all inputs of the bake to keep the sums of its arguments
