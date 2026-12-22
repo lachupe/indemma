@@ -40,3 +40,7 @@ Fast: warm_pick_smoke, lighting_smoke. Deep: one start per land light on the tes
 Updated: 2026-12-22
 Next action: find the writer of warm_kinds.json's needs; start on PERF.126's landed main.
 Blockers / unverified: the audit's numbers come from its own test versions, not from a branch.
+
+## Reading 2026-12-22 (Shaders track lead)
+
+Who writes warm_kinds.json's needs: the census, from each owner's warm_drawn() entry 'needs' (tools/warm_kinds_census.gd own_need, lines 203-215 at PERF.126's tip 46e03efc1f: one table per shader id, two owners must agree). The two lands' entries are WorldTerrain.warm_drawn() (src/runtime/world/world_terrain.gd:208-218 on PERF.126: {heavy} for SHADER, {heavy, device} for LAND_SAMPLED LAND_LIT); the bake shader's is land_bake.gd:248; water's features come from water_shaders.gd:53-54. So the change is a feature word in WorldTerrain.warm_drawn's two needs and a FeatureGroups.CHOICES row (feature_groups.gd:14) keyed by the land light, then a census write; warm_kinds.json is never edited by hand. PERF.126 rewrites those same lines, so PERF.190 starts on PERF.126's landed main (or on its tip). GraphicsSettings.effective_land_light() (graphics_settings.gd:487) returns live_land_light(): the row must follow that effective value, not the stored setting.
