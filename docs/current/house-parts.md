@@ -111,7 +111,8 @@ through the parts table on its wall. When the way's opening is no longer the exp
 
 **The upper storey never stands behind the ground floor.** The live ground wall stands 0.46 m outside its cell (`SideKitDraw.PROUD`), so the
 exporter (`stood_out`) builds the whole plan that much larger on every side of the building that no roofed room touches, and a frame says how far it stands
-out (`out`). On a side with a street before it a house of two storeys or more also gets a jetty of 0.3 m, when wall, jetty and eave of two such houses leave
+out (`out`). Where two houses meet at a corner only, `standing` lets both step out along one axis and neither along the other, so that no wall enters another
+house's space; it gives up the sides without a street first. On a side with a street before it a house of two storeys or more also gets a jetty of 0.3 m, when wall, jetty and eave of two such houses leave
 the lane open to the sky. The plan's own depths alone say how proud a timber stands. A single house is planned at its room's own size (`size`, in cells).
 
 ## Named, not modelled yet
