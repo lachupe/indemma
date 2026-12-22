@@ -91,7 +91,7 @@ class HouseParts(unittest.TestCase):
 
     def test_the_held_ends_leave_a_middle_to_stretch(self):
         for name, spec in {**TABLE["bays"]["slots"], **TABLE["pieces"]}.items():
-            for made, hold in zip(spec["made"], spec["hold"]):
+            for made, hold in zip(spec["made"], spec["hold"], strict=False):
                 self.assertGreater(made / 2, hold, name)
 
     def test_each_accepted_size_outgrows_the_held_ends(self):
@@ -99,7 +99,7 @@ class HouseParts(unittest.TestCase):
             least = [low + 2 * spec.get("grow", 0) * (axis != 1) for axis, low in enumerate(spec["size"][0])]
             for deep in list(spec.get("deep", {}).values()) or [None]:
                 want = least[:2] + [deep if deep is not None else max(least[2], 0.04)]
-                self.assertTrue(all(w >= 2 * h - 1e-9 for w, h in zip(want, spec["hold"])), name)
+                self.assertTrue(all(w >= 2 * h - 1e-9 for w, h in zip(want, spec["hold"], strict=False)), name)
 
 
 if __name__ == "__main__":

@@ -556,7 +556,7 @@ def settlement_faults(row, records):
             across = gate["side"] in ("east", "west")
             out_at, along, far, wide_at = (east, north, *reach) if across else (north, east, *reversed(reach))
             line = ring["lines"][gate["side"]] * (1 if gate["side"] in ("east", "north") else -1)
-            met = met or abs(out_at - line) <= far + FLOOR_TOL and abs(along - gate["offset"]) <= wide_at
+            met = met or (abs(out_at - line) <= far + FLOOR_TOL and abs(along - gate["offset"]) <= wide_at)
         if not met:
             out.append(fault("R12", None, "part %d %s meets no gate of the settlement's hedge" % (n, part["piece"])))
     return out

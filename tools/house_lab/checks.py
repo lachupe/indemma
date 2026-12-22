@@ -1297,8 +1297,8 @@ def front_faults(doc: dict, m) -> list[str]:
 def _timber_axes(p: dict) -> tuple[tuple, tuple, tuple]:
     yaw, roll = math.radians(p["local"]["yaw"]), math.radians(p["roll"])
     along = (math.cos(yaw), 0.0, -math.sin(yaw))
-    x = tuple(a * math.cos(roll) + u * math.sin(roll) for a, u in zip(along, (0.0, 1.0, 0.0)))
-    y = tuple(u * math.cos(roll) - a * math.sin(roll) for a, u in zip(along, (0.0, 1.0, 0.0)))
+    x = tuple(a * math.cos(roll) + u * math.sin(roll) for a, u in zip(along, (0.0, 1.0, 0.0), strict=False))
+    y = tuple(u * math.cos(roll) - a * math.sin(roll) for a, u in zip(along, (0.0, 1.0, 0.0), strict=False))
     return x, y, (math.sin(yaw), 0.0, math.cos(yaw))
 
 
@@ -1311,10 +1311,10 @@ def timber_faults(doc: dict) -> list[str]:
         long = 0 if p["size"][0] >= p["size"][1] else 1
         for hand in (-1, 1):
             ends = [[o + hand * (p["size"][long] / 2 - back) * a + face * p["size"][1 - long] / 2 * c
-                     for o, a, c in zip(p["local"]["origin"], axes[long], axes[1 - long])]
+                     for o, a, c in zip(p["local"]["origin"], axes[long], axes[1 - long], strict=False)]
                     for back, face in ((0.0, 0), (framing.POST / 2, -1), (framing.POST / 2, 1))]
-            if not any(q is not p and all(abs(sum((e - o) * a for e, o, a in zip(end, q["local"]["origin"], axis))) <= size / 2 + room
-                       for axis, size, room in zip(frame, q["size"], (0.03, 0.03, 0.05))) for end in ends for q, frame in held):
+            if not any(q is not p and all(abs(sum((e - o) * a for e, o, a in zip(end, q["local"]["origin"], axis, strict=False))) <= size / 2 + room
+                       for axis, size, room in zip(frame, q["size"], (0.03, 0.03, 0.05), strict=False)) for end in ends for q, frame in held):
                 out.append(f"{p['key']}: its end at ({', '.join(f'{v:.2f}' for v in ends[0])}) meets no timber")
     return out
 

@@ -35,7 +35,7 @@ class BreeCrownsTest(unittest.TestCase):
             self.assertEqual([sum(side["out"] for side in found[room].values()) for room in ("a", "b", "far")], [3, 3, 4])
             alone = bree_crowns.standing(rows, [["a"]])["a"]
             self.assertFalse(bree_crowns._met(bree_crowns._spread(rows, ["a"], "a", alone), dict(zip(("west", "east", "south", "north"), (
-                near[0] - 0.5, near[0] + 0.5, near[1] - 0.5, near[1] + 0.5)))))
+                near[0] - 0.5, near[0] + 0.5, near[1] - 0.5, near[1] + 0.5), strict=False))))
 
     def test_no_wall_enters_another_houses_space(self):
         with open(CROWNS_PATH, encoding="utf-8") as handle:
@@ -54,7 +54,7 @@ class BreeCrownsTest(unittest.TestCase):
                     turn = math.radians(p["yaw"])
                     along, across = abs(math.cos(turn)), abs(math.sin(turn))
                     half = [(along * p["size"][i] + across * p["size"][2 - i]) / 2 for i in (0, 2)]
-                    x, z = (o + m * size for o, m in zip((p["origin"][0], p["origin"][2]), (rows[anchor][0], -rows[anchor][1])))
+                    x, z = (o + m * size for o, m in zip((p["origin"][0], p["origin"][2]), (rows[anchor][0], -rows[anchor][1]), strict=False))
                     yield p["key"], (x - half[0], z - half[1], x + half[0], z + half[1])
 
         def shared(a, b):

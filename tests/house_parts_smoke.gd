@@ -26,6 +26,7 @@ func run() -> void:
 	bars()
 	unknown()
 	bays_round_ways()
+	hung_signs()
 	end_test()
 
 
@@ -216,3 +217,18 @@ func bays_round_ways() -> void:
 	door[0]["part"] = "door"
 	check_eq(fitted(door, way_through(1.1, 2.6)).size(), door.size(), "A doorway the way fits through stays as planned")
 	check(is_equal_approx(HouseKitParts.point(fitted(door, way_through(2.6, 3.4))["lintel"], "size").x, 2.6), "A wider way widens its doorway")
+
+
+func hung_signs() -> void:
+	var spec := {"pieces": [{"procedural": "trade_sign"}]}
+	var painting := HouseKitCrown.material_for("prancing_pony")
+	for time: String in ["first", "second"]:
+		var holder := Node3D.new()
+		MapProps.dress(holder, spec, "prancing_pony", {"position": Vector3.ZERO}, null, false)
+		var painted := 0
+		for found: Node in holder.find_children("*", "MeshInstance3D", true, false):
+			var board := found as MeshInstance3D
+			for surface: int in board.get_surface_override_material_count():
+				painted += int(board.get_surface_override_material(surface) == painting)
+		check_eq(painted, 1, "The %s inn sign in a street shows its painting" % time)
+		holder.free()

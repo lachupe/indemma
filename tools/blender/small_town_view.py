@@ -12,8 +12,9 @@ from mathutils import Matrix, Vector
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from bake.shared import paths as store_paths  # noqa: E402
 import house_parts_view as view  # noqa: E402
+
+from bake.shared import paths as store_paths  # noqa: E402
 
 ROOT = store_paths.ROOT
 
@@ -71,7 +72,7 @@ def tone(doc, kind, painted):
     if painted:
         grain = (mean[0] * 0.299 + mean[1] * 0.587 + mean[2] * 0.114 + 0.78) / 2
         mean = [v + (grain - v) * row.get("coat", 0.0) for v in mean]
-    return [from_linear(a * b) for a, b in zip(mean, tint)]
+    return [from_linear(a * b) for a, b in zip(mean, tint, strict=False)]
 
 
 def load(name):
@@ -253,7 +254,7 @@ class Town:
     @staticmethod
     def turf(x, z):
         wave = (math.sin(x * 0.11 + math.cos(z * 0.09) * 2) + 1) / 2
-        return [a + (b - a) * wave for a, b in zip(srgb(TURF), srgb(FLECK))]
+        return [a + (b - a) * wave for a, b in zip(srgb(TURF), srgb(FLECK), strict=False)]
 
     def ground(self, doc):
         xs, zs = self.lines(0), self.lines(1)
@@ -270,10 +271,7 @@ class Town:
                 on = [r for r in self.roads if r[0] < x < r[1] and r[2] < z < r[3]]
                 if not on and all(p[1] <= 0 for p in corners):
                     continue
-                if on:
-                    paint = [street if any(r[4] for r in on) else path] * 4
-                else:
-                    paint = [self.turf(a, b) for a, b in ((xs[i], zs[j + 1]), (xs[i + 1], zs[j + 1]), (xs[i + 1], zs[j]), (xs[i], zs[j]))]
+                paint = [street if any(r[4] for r in on) else path] * 4 if on else [self.turf(a, b) for a, b in ((xs[i], zs[j + 1]), (xs[i + 1], zs[j + 1]), (xs[i + 1], zs[j]), (xs[i], zs[j]))]
                 out.append((paint, corners))
         for sign, z, far, near, wide, narrow, bare in self.mouths:
             corners = [(sign * far, LIFT, z + wide), (sign * far, LIFT, z - wide), (sign * near, LIFT, z - narrow), (sign * near, LIFT, z + narrow)]
@@ -311,7 +309,7 @@ class Town:
             half = (p["x1"] - p["x0"] if ox else p["z1"] - p["z0"]) / 2
             base = (mx + ox * half, mz + oz * half)
 
-            def spot(u, y, d):
+            def spot(u, y, d, base=base, ox=ox, oz=oz, p=p):
                 return self.at(base[0] + oz * u + ox * d, self.stand(p["floor"], y), base[1] - ox * u + oz * d)
 
             def disc(u, y, r, d, colour, low=0.0):
@@ -416,7 +414,7 @@ def seen_from(eye, target, fov, size, town, houses):
     ahead = (Vector(target) - at).normalized()
     right = ahead.cross(Vector((0.0, 0.0, 1.0))).normalized()
     over, tall = right.cross(ahead), math.tan(math.radians(fov) / 2)
-    for anchor, (_, corners) in zip(town.owners, houses):
+    for anchor, (_, corners) in zip(town.owners, houses, strict=False):
         points = [Vector((x, -z, y)) for x, y, z in corners]
         middle = sum(points, Vector()) / len(points)
         area = sum(((points[i] - points[0]).cross(points[i + 1] - points[0])).length for i in range(1, len(points) - 1)) / 2

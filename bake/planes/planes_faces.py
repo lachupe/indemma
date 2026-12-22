@@ -1114,14 +1114,14 @@ def carve_and_fill(h, win, rooms, win_ids, plates, planes, klass, owner, is_brid
         wet &= ~nc
     channel = np.zeros((H, W), bool)
     channel_key = {}
-    for n_way, course in enumerate(waterways):
+    for course in waterways:
         run, run_level = waterway.window(course, win, box["west"], box["north"], FINE)
         run &= ~water_owner
         channel |= run
         out = np.where(run, run_level - waterway.BED_DEPTH, out)
         lev = np.where(run, run_level, lev)
         wet |= run
-        channel_key.update({(j, i): ("course", course["id"], float(run_level[j, i])) for j, i in zip(*np.nonzero(run))})
+        channel_key.update({(j, i): ("course", course["id"], float(run_level[j, i])) for j, i in zip(*np.nonzero(run), strict=False)})
     land_held = land_held & ~channel
     union = UnionFind(key=int)
     for i in water_ids:
