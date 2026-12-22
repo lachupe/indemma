@@ -35,7 +35,7 @@ from bake.land.warp import DEM_LEFT, DEM_TOP
 from bake.land.window_pieces import value_bytes
 from bake.sockets import gem_nodes, socket_bed
 from bake.shared import hand_layer_files
-from bake.shared import code_ran, common, reads  # noqa: E402
+from bake.shared import code_ran, common, piece_runner, reads  # noqa: E402
 from bake.shared.store import ENV as STORE_ENV, Store  # noqa: E402
 from bake import world_bake  # noqa: E402
 
@@ -128,13 +128,14 @@ class Fixture:
 
 
     @classmethod
-    def write_map(cls, terrain):
+    def write_map(cls, terrain, ways=()):
+        """The rooms 1 to ROOMS on a line, 5 cells apart; `terrain` {room: terrain}, `ways` [(room, direction, room it leads to)] beside the line's own."""
         os.makedirs(os.path.join(cls.map, "rooms"), exist_ok=True)
         with open(os.path.join(cls.map, "map.txt"), "w") as handle:
             handle.write("type mmapper2xml\nversion 1.0.0\nposition 0 0 0\n")
         rooms = []
         for n in range(1, ROOMS + 1):
-            exits = "".join("exit %s\n  to %d\n" % (way, to) for way, to in (("east", n + 1), ("west", n - 1)) if 1 <= to <= ROOMS)
+            exits = "".join("exit %s\n  to %d\n" % (way, to) for way, to in [("east", n + 1), ("west", n - 1), *((way, to) for one, way, to in ways if one == n)] if 1 <= to <= ROOMS)
             rooms.append("room mm:%d\nid %d\nname A field\narea the Fields\nterrain %s\ncoord %d 0 0\n%s"
                          % (n, n, terrain.get(n, "FIELD"), n * 5, exits))
         with open(os.path.join(cls.map, "rooms", "000.txt"), "w") as handle:
@@ -227,6 +228,10 @@ class Fixture:
     def holding(cls, *rooms):
         blocks = cls.warm["real"][0].blocks
         return sorted({b for b in blocks for n in rooms if solve_regions.in_window({"x": 5 * n, "y": 0}, b)})
+
+    @classmethod
+    def holding_all(cls, *rooms):
+        return sorted(set.intersection(*(set(cls.holding(room)) for room in rooms)))
 
     @classmethod
     def edited(cls, kept=True, **layers):
@@ -372,9 +377,21 @@ class KeyedByValue(Fixture, unittest.TestCase):
     def test_a_layout_entry_that_moves_no_height_reads_every_window_back(self):
         self.assert_solving(self.edited(layout=dict(self.entry(38, wall_kit="timber"), spaces={})), [])
 
-    def test_a_statement_solves_the_windows_holding_a_room_it_names(self):
-        said = {"id": "HS.1", "kind": "above", "rooms": ["38", "39"], "by_at_least": 3.0, "reason": "test", "author": "test", "made": "2026-12-22"}
-        self.assert_solving(self.edited(statements=[said]), self.holding(38, 39), "story.statements")
+    @staticmethod
+    def above(upper, lower):
+        return {"id": "HS.1", "kind": "above", "rooms": [upper, lower], "by_at_least": 3.0, "reason": "test", "author": "test", "made": "2026-12-22"}
+
+    def test_a_statement_solves_the_windows_that_stand_its_rooms(self):
+        self.assertEqual(self.holding(39), self.holding(40))
+        self.assert_solving(self.edited(statements=[self.above("39", "40")]), self.holding(39), "story.statement_edges")
+
+    def test_a_statement_over_a_windows_edge_solves_the_window_that_stands_both_rooms(self):
+        both = self.holding_all(38, 39)
+        self.assertEqual(len(both), 1)
+        self.assert_solving(self.edited(statements=[self.above("38", "39")]), both, "story.statement_edges")
+
+    def test_a_statement_no_solve_can_keep_reads_every_window_back(self):
+        self.assert_solving(self.edited(statements=[self.above("39", "999")]), [])
 
     def test_a_settle_floor_of_one_room_solves_the_windows_holding_it(self):
         self.assert_solving(self.edited(settle=dict(self.settle, bridges=["38"])), self.holding(38), "story.settle_floors")
@@ -425,6 +442,60 @@ class MovedBed(Fixture, unittest.TestCase):
         kept, cold = self.edited(gems=[self.gem(96, 1)]), self.edited(kept=False, gems=[self.gem(96, 1)])
         self.assert_solving(kept, self.holding(19), "rooms")
         self.assertEqual(kept[1], cold[1])
+
+    def test_one_worker_for_all_windows_gives_what_a_worker_for_each_gives(self):
+        bed, runs = socket_bed.bed_id("gem.test"), []
+        for workers in (1, len(self.warm["real"][0].blocks)):
+            with mock.patch.object(piece_runner, "workers_for", mock.Mock(return_value=workers)):
+                runs.append(self.edited(kept=False))
+        one, each = runs
+        for name in PASSES:
+            for block, payload in one[0][name][1].items():
+                self.assertEqual(bed in payload["rh_height"], block in self.holding(19), (name, block))
+                self.assertEqual(value_bytes(payload), value_bytes(each[0][name][1][block]), (name, block))
+        self.assertEqual(one[1], each[1])
+
+
+class StoryAcrossWindows(Fixture, unittest.TestCase):
+    """What the hand and the settle say of two rooms reaches the windows that stand both: rooms 38 and 39 lie on either side of the first window's edge,
+    joined here by a way up as well. A level statement joins room 5 to room 50, which the first window does not stand."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.start()
+        cls.write_map({}, ways=((38, "up", 39), (39, "down", 38)))
+        cls.statements = [{"id": "HS.1", "kind": "level", "rooms": ["5", "50"], "anchor": "5", "reason": "test", "author": "test", "made": "2026-12-22"}]
+        write_json(os.path.join(cls.overlays, "heights_hand.json"), {"statements": cls.statements})
+        cls.bake()
+        cls.warm = cls.bake()
+
+    assert_solving = KeyedByValue.assert_solving
+    entry = staticmethod(KeyedByValue.entry)
+
+    def story(self, edited, block):
+        return edited[0]["real"][1][block]["story"]
+
+    def test_a_hand_waterfall_solves_the_windows_that_stand_its_top_and_its_foot(self):
+        for top, side, foot in ((1, "east", 2), (39, "west", 38)):
+            windows = self.holding_all(top, foot)
+            edited = self.edited(readings=self.entry(top, waterfall={"origin": "hand", "role": "top", "side": side}))
+            self.assert_solving(edited, windows, "story.water_fall_edges")
+            for block in windows:
+                self.assertIn(["fall", str(top), str(foot)], [row[:3] for row in self.story(edited, block)["guarantees"]])
+
+    def test_a_river_under_a_deck_solves_the_window_its_statement_reaches(self):
+        self.assertTrue(set(self.holding(5)).isdisjoint(self.holding(50)))
+        edited = self.edited(settle=dict(self.settle, under=[["50", "49", "48", "51"]]))
+        self.assert_solving(edited, self.holding(5), "story.unions")
+        self.assertEqual(self.story(edited, self.holding(5)[0])["held_why"].get("5"), "anchor")
+
+    def test_an_elevation_step_solves_the_window_that_stands_its_way(self):
+        windows = self.holding_all(38, 39)
+        edited = self.edited(readings=self.entry(39, elevation=8))
+        self.assert_solving(edited, windows, "story.needs")
+        for block in windows:
+            before, after = (run["real"][1][block]["height"] for run in (self.warm, edited[0]))
+            self.assertGreater(after["39"] - after["38"], before["39"] - before["38"])
 
 
 class HouseLines(Fixture, unittest.TestCase):
