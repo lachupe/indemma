@@ -297,6 +297,10 @@ func mud_crossing() -> void:
 	var deck := BridgeModel.stand(look, holder, 0, {"bed_drop": 6.1, "landings": [Vector2(-4, 8)]})
 	holder.add_child(deck)
 	var treads := deck.get_node("Treads") as MeshInstance3D
+	WallFade.fade_all(deck, true)
+	for part: Node in deck.find_children("*", "MeshInstance3D", true, false):
+		check(part.has_meta("solid_materials"), "The boardwalk opens over a swimmer: %s" % part.name)
+	WallFade.fade_all(deck, false)
 	var walk := (deck.get_node("BridgeModel") as MeshInstance3D).get_aabb().merge(treads.get_aabb())
 	check(walk.position.x < -8 and walk.end.x > 8, "planks reach both banks")
 	check(walk.end.z > 8 and walk.position.z > -3, "walk reaches the east quay only")
