@@ -109,3 +109,7 @@ cut 4 @ 81452eab3e + r2 fixes @ 365ac2655a pushed, READY FOR REVIEW; proofs in <
 ## Note 2026-12-22
 
 cut 4 GPU kit for land_mesh 1 prepared (not run, freeze): storage topics/shaders-1221/179-measure/c4/gpu_mesh1, 96 frags compile; notes section 9
+
+## Note 2026-12-22
+
+2026-12-22 04:32, land_mesh 1 GPU check GREEN (replaces the in-game mesh 1 views; <storage>/topics/shaders-1221/179-measure/c4/gpu_mesh1, uniforms from world_terrain.gd :294/:390 and LandBind.ring: ring0_step 2.0, spacing 2.0, ring_half 192, coarse 8, split_on; a 209 x 209 lattice = every ring 0 vertex of mesh 1, its edge, the ring 1 band and beyond): small AMD chip all 96 programs 'pairs 96, pairs with any differing pixel 0'; RTX the 12 programs that run cut 4's code (sampled, split on, on the lattice) 'pairs 12, pairs with any differing pixel 0'. The one path no kit takes is Godot's own SPIR-V compiled as a real vertex stage; the in-game default-mesh views (run B) close it.
