@@ -1,4 +1,4 @@
-# tier: map
+# tier: fast
 extends "res://tests/test_support.gd"
 
 # The character sheet (TODO 10.4, src/runtime/hud/character_sheet.gd and character_sheet_window.gd) in the
@@ -12,9 +12,9 @@ extends "res://tests/test_support.gd"
 # Refresh and the Unmodified, Unaffected and Reference buttons ask quietly; MMapper.Char.Abilities
 # fills the abilities' columns. Opening the inventory closes the sheet and the other way round.
 #
-#   ./run.sh --headless --script tests/character_sheet_smoke.gd -- --map=/path/to/arda.xml
+#   ./run.sh --headless --script tests/character_sheet_smoke.gd
 
-const MapSource = preload("res://tests/map_source.gd")
+const SmallWorld = preload("res://tests/small_world.gd")
 const SheetScript = preload("res://src/runtime/hud/character_sheet.gd")
 
 const STAT_FRAME: String = ('MMapper.Char.Stat {"affects":["armour","shield"],"alert":"normal","armour":0,"db":24,'
@@ -85,9 +85,6 @@ func age_by(seconds: float) -> void:
 		sheet.received_at[part] = float(sheet.received_at[part]) - seconds
 
 func run() -> void:
-	var map_path: String = real_map_path()
-	if map_path.is_empty():
-		return
 	app = load("res://scenes/world.tscn").instantiate()
 	app.auto_load = false
 	app.persist_settings = false
@@ -97,12 +94,7 @@ func run() -> void:
 	root.add_child(app)
 	current_scene = app
 	await settle()
-	app.startup_watch.begin_load(map_path, MapSource.OVERLAY)
-	if not await await_until(func() -> bool: return not app.loading, 300.0, "the map load"):
-		return
-	if app.catalogue == null:
-		check(false, "the map loads")
-		end_test(1)
+	if not await SmallWorld.load_into(self, app):
 		return
 	app.navigator.confirm_room("1", true)
 	await settle()

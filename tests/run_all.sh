@@ -29,7 +29,7 @@ for argument in "$@"; do
     --record-deps) record=1; shared=0 ;;
     python_unittests) python=1 ;;
     test_*.py) python=1; pymodules+=("$argument") ;;
-    height_checks) names+=(height_invariants_smoke height_invariants_smoke@quick ways_ends_smoke ways_ends_smoke@quick) ;;
+    height_checks) names+=(height_invariants_smoke ways_ends_smoke) ;;
     -*) echo "run_all.sh: unknown argument $argument" >&2; exit 5 ;;
     *) names+=("${argument%.gd}") ;;
   esac
@@ -92,9 +92,6 @@ for name in "${names[@]}"; do
 done
 mkdir -p "$out" || exit 1
 ready_or_stop "$out/ready.txt" run_all.sh
-if printf '%s\n' "${names[@]}" | grep -q '@quick$'; then
-  tools/height_quick_world.sh || echo "run_all.sh: the quick bake could not be made; the @quick tests will say so" >&2
-fi
 mapfile -t names < <(printf '%s\n' "${names[@]}" | awk 'NF && !seen[$0]++')
 mkdir -p "$out" || exit 1
 run_began=$(date +%s)
@@ -375,16 +372,7 @@ if (( python )); then
   ( started=$(date +%s)
     selected=("${pymodules[@]}")
     if (( ! ${#selected[@]} )); then
-      declare -A excluded=()
-      if [[ -f tests/python_on_demand.txt ]]; then
-        while read -r module; do
-          [[ "$module" == test_*.py ]] && excluded[$module]=1
-        done < tests/python_on_demand.txt
-      fi
-      for path in tests/test_*.py; do
-        module="${path##*/}"
-        [[ -n "${excluded[$module]:-}" ]] || selected+=("$module")
-      done
+      for path in tests/test_*.py; do selected+=("${path##*/}"); done
     fi
     (( cache == 1 )) || export PY_TEST_REUSE=0
     mkdir -p "$out/python"

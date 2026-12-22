@@ -81,7 +81,7 @@ class Recipe(unittest.TestCase):
     def test_only_stage_one_is_lean(self):
         common = dict(arda="/a")
         self.assertIn("--lean-land", recipe.command("release-land", MAP, "/o", **common))
-        for tier in ("release-world", "baseline-full", "quick"):
+        for tier in ("release-world", "baseline-full"):
             self.assertNotIn("--lean-land", recipe.command(tier, MAP, "/o", workers=1, dump="/d", **common))
 
     def test_release_sh_passes_it_to_stage_one_only(self):

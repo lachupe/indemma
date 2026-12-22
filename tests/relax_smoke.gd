@@ -1,4 +1,4 @@
-# tier: map
+# tier: fast
 extends "res://tests/test_support.gd"
 
 # The relax solver (docs/current/map-layout.md, "Groups, macros and the relax solver"), headless.
@@ -8,20 +8,12 @@ extends "res://tests/test_support.gd"
 # whole; three rooms at cells 0, 1 and 3 with a way from the second to the third, in a box of three cells, end
 # touching at about 0.75; a pinned room stays where it stood; the same problem solved twice gives the same answer.
 #
-# With --map (the real map, adra.xml): Hobbiton south of the Water with the shipped layers only, on a copy of the
-# overlay (never the real file). Since 2026-10-02 Hobbiton ships as the user laid it out in the editor: seven small
-# hand miniatures (HOBBITON_ROOMS) with the Small Street nested in the first. Each is `sselect`ed and `sdraw group`ed, the
-# nested street left a miniature, then their rooms are `mselect`ed and `mrelax`ed into the box they are drawn in (the
-# union of their rectangles before the plan), planned as the tool plans a script: the plan runs (the solver's
-# rectangles pass place_rects(): no overlap, no cell a footprint claims, sizes in bounds), every line says origin relax
-# and its box, every room written stands inside the box and is MIN_SIDE of a cell or more either way. The design's
-# other bar, no way across between two of its rooms jumping in the map report, is held (MAX_JUMPS, 0).
-# Laid out again, a footprint refuses a rectangle by its own rectangle, not the whole cells it claims (R5b P3): the
-# part of a claimed cell beside a nested footprint is not refused for it, a rectangle over it is. Skipped without a
-# map.
+# On a made-up map with a house drawn as a miniature, whose footprint is smaller than the cells it claims: rooms relaxed
+# into a box round it stand, laid out again, inside the box, off the footprint and touching no room of the others; a
+# rectangle beside the footprint, in a cell it claims, is not refused for it, one over it is (R5b P3), and the solver
+# fixes the footprint's rectangle, not its cells.
 #
 #   ./run.sh --headless --script tests/relax_smoke.gd
-#   ./run.sh --headless --script tests/relax_smoke.gd -- --map=$(tools/store_paths.py map)
 
 var failed: bool = false
 
@@ -73,7 +65,7 @@ func run() -> void:
 	gap_closed()
 	pinned_stays()
 	same_twice()
-	await hobbiton()
+	beside_a_footprint()
 	end_test(1 if failed else 0)
 
 ## Four rooms west to east, each way both ways, in a box three cells wide: 0.75 each, touching, in order.
@@ -161,149 +153,80 @@ func same_twice() -> void:
 		outcomes.append(solve.solve())
 	check(outcomes[0] == outcomes[1], "The same input twice gives the same output: %s / %s" % [outcomes[0], outcomes[1]])
 
-## The hand miniatures Hobbiton ships as (data/overlays/spaces.json, the user's layout, 2026-10-02), the one holding
-## the nested Small Street first: `sdraw group` refuses a nested space before its parent.
-## A room of each (space_holding()): the Square, White Square, the Mill Yard, the Green Dragon, Bywater, the Road to the Hill, the East Road.
-const HOBBITON_ROOMS: Array[String] = ["mume:4824327", "mume:11173232", "mume:2137388", "mume:3511474", "mume:14646427", "mume:11988921", "mume:9940631"]
-## The relaxed rooms' smallest side, in cells, and the jumps left between two of them (see the header). The design's
-## 0.6 does not fit here: the seven miniatures put 21 rooms in a box of four cells by two, 0.38 of a cell each (the
-## smallest relaxed side was 0.4 on 2026-10-02). The design's 0 jumps is met.
-const MIN_SIDE: float = 0.35
-const MAX_JUMPS: int = 0
+func add_room(map: MapCatalogue, id: String, at: Vector3i, terrain: String) -> void:
+	map.index_room({"room_id": id, "server_id": str(5000 + int(id)), "name": "Room " + id,
+		"map_position_enu": [at.x, at.y, at.z], "fields": {"terrain": [terrain]}, "exits": {}})
 
-## Hobbiton relaxed into the box it is drawn in (see the header).
-func hobbiton() -> void:
-	var map_path: String = ""
-	for argument: String in OS.get_cmdline_user_args():
-		if argument.begins_with("--map="):
-			map_path = argument.trim_prefix("--map=")
-	if map_path.is_empty() or not MapSeed.is_seed(map_path):
-		print("Hobbiton relaxed: skipped, no --map")
-		return
-	var tool: Object = load("res://tools/geo_tool.gd").new()
-	var stack: Dictionary = tool.call("stack_for", PackedStringArray(["--shipped"]))
-	var trouble: String = tool.call("load_world", map_path, stack["layers"], stack["edited"])
-	check(trouble.is_empty(), "The real map loads with the shipped layers: %s" % trouble)
-	if not trouble.is_empty():
-		return
-	var ops: GeometryOps = tool.get("ops")
-	var layout: MapLayout = ops.layout
-	var members: Array[String] = []
-	var lines: Array[String] = []
-	var shipped: Array[String] = []
-	var hobbiton: Array[String] = []
-	for room: String in HOBBITON_ROOMS:
-		hobbiton.append(str(space_holding(layout, room)))
-	for id: String in hobbiton:
-		if str(layout.space(StringName(id)).get("display", "")) == "miniature":
-			shipped.append(id)
-		members.append_array(SpaceRead.members_of(layout, StringName(id)))
-		lines.append_array(["sselect " + id, "sdraw group"])
-	check(shipped.size() == hobbiton.size() and members.size() >= 20,
-		"Hobbiton ships as the user's %d hand miniatures (%d of them laid out so), %d rooms" % [
-			hobbiton.size(), shipped.size(), members.size()])
-	if members.is_empty():
-		return
-	# The box: the rectangle Hobbiton's rooms are drawn in now, the corners given as mrelax takes them.
-	var bounds: Rect2 = layout.rect_of(members[0])
-	var keys: PackedStringArray = []
-	for room: String in members:
-		bounds = bounds.merge(layout.rect_of(room))
-		keys.append("map:" + room)
-	var corners: PackedStringArray = []
-	for value: float in [bounds.position.x + 0.5, bounds.position.y + 0.5, bounds.end.x - 0.5, bounds.end.y - 0.5]:
-		corners.append(str(snappedf(value, 0.001)))
-	lines.append_array(["mselect " + " ".join(keys), "mrelax " + " ".join(corners)])
-	# On a copy: plan() lays its own copy over this one, and nothing here saves a file.
-	var trial: GeometryOps = ops.copy_on(ops.overlay.snapshot())
-	var started: int = Time.get_ticks_msec()
-	var planned: Dictionary = trial.plan(lines, EditSelection.new())
-	var took: int = Time.get_ticks_msec() - started
-	for step: Dictionary in planned["steps"]:
-		var result: GeometryOps.OpResult = step["result"]
-		print("  %s\n    %s%s" % [step["line"], result.message.get_slice("\n", 0), ("\n    " + str(step["warning"]).replace("\n", "\n    ")) if not str(step["warning"]).is_empty() else ""])
-	check(bool(planned["ok"]), "Hobbiton normalised and relaxed into its box %s (%d rooms): the plan runs" % [bounds, members.size()])
-	if not bool(planned["ok"]):
-		return
-	var relax_step: GeometryOps.OpResult = (planned["steps"] as Array).back()["result"]
-	var evidence: Array = []
-	for key: Variant in relax_step.diff["rooms"]:
-		var position: Dictionary = relax_step.diff["rooms"][key]["after"].get("position", {})
-		if position.get("origin") != "relax" or not str(position.get("evidence", "")).begins_with("relax box "):
-			evidence.append(key)
-	check(evidence.is_empty() and not (relax_step.diff["rooms"] as Dictionary).is_empty(),
-		"Every line mrelax writes says origin relax and its box as evidence: %s" % [evidence])
-	var report: Dictionary = planned["after"].get("report", {})
-	var inside: Array = []
-	for jump: Dictionary in report.get("jumps", []):
-		if str(jump["rooms"][0]) in members and str(jump["rooms"][1]) in members:
-			inside.append("%s %s (%s)" % [jump["keys"], jump["names"], jump["kind"]])
-	check(report.has("jumps"), "The map after it is measured: %s" % [report.keys()])
-	trial.write(planned["diff"])
-	var fresh: MapLayout = trial.fresh_layout()
-	var small: Array = []
-	var outside: Array = []
-	var least := Vector2(INF, INF)
-	var moved: int = 0
-	for room: String in members:
-		var dims: Vector2 = fresh.dims_of(room)
-		least = least.min(dims)
-		if (relax_step.diff["rooms"] as Dictionary).has(room):
-			moved += 1
-			if dims.x < MIN_SIDE - 0.0001 or dims.y < MIN_SIDE - 0.0001:
-				small.append("%s %s" % [room, dims])
-			if not bounds.grow(0.001).encloses(fresh.rect_of(room)) or fresh.frame_of(room) != MapLayout.WORLD:
-				outside.append("%s %s" % [room, fresh.rect_of(room)])
-	check(outside.is_empty() and moved > 0, "Every room mrelax writes stands inside its box, in the world, laid out again: %s" % [outside])
-	check(small.is_empty(), "Every room relaxed is %s of a cell or more either way (smallest %s): %s" % [MIN_SIDE, least, small])
-	# The design's other bar (docs/current/map-layout.md, "Groups, macros and the relax solver"): no jump between two of its rooms.
-	print("Hobbiton relaxed, the design's bar: %s jumps between two of its rooms (bar 0): %s" % [inside.size(), inside])
-	check(inside.size() <= MAX_JUMPS, "Hobbiton relaxed leaves at most %d jumps between two of its rooms: %s" % [MAX_JUMPS, inside])
-	footprint_by_rectangle(trial, fresh, bounds)
-	print("Hobbiton relaxed: %d rooms, %d written by mrelax, jumps in the whole report %s, plan %d ms" % [members.size(), moved,
-		(report.get("totals", {}) as Dictionary).get("jumps", "?"), took])
+func both(map: MapCatalogue, a: String, direction: String, b: String) -> void:
+	map.rooms[a]["exits"][direction] = {"flags": ["EXIT"], "door_flags": [], "door_name": "", "outgoing": [b]}
+	map.rooms[b]["exits"][MapPresentation.opposite(direction)] = {"flags": ["EXIT"], "door_flags": [], "door_name": "", "outgoing": [a]}
 
-## R5b P3: a nested footprint in Hobbiton's box, laid out again, refuses a rectangle by its own rectangle: the part of a
-## cell it claims beside it is not refused for it (rect_blocker()), a rectangle over it is, and relax_problem() fixes its
-## rectangle, not its cells.
-func footprint_by_rectangle(trial: GeometryOps, fresh: MapLayout, bounds: Rect2) -> void:
-	var laid := GeometryOps.new(trial.catalogue, trial.overlay, fresh, trial.land)
-	var chosen: Dictionary = {}
-	var beside := Rect2()
-	for entry: Dictionary in SpaceRead.claim_rects(fresh, MapLayout.WORLD):
-		var rect: Rect2 = entry["rect"]
-		if not bounds.grow(0.001).encloses(rect):
-			continue
-		for cell: Vector3i in RectIndex.rect_cells(rect, int(entry["level"])):
-			var square: Rect2 = RectIndex.cell_rect(cell)
-			if rect.position.x > square.position.x + 0.01:
-				beside = Rect2(square.position, Vector2(rect.position.x - square.position.x, 1.0))
-			elif rect.end.x < square.end.x - 0.01:
-				beside = Rect2(Vector2(rect.end.x, square.position.y), Vector2(square.end.x - rect.end.x, 1.0))
-			elif rect.position.y > square.position.y + 0.01:
-				beside = Rect2(square.position, Vector2(1.0, rect.position.y - square.position.y))
-			elif rect.end.y < square.end.y - 0.01:
-				beside = Rect2(Vector2(square.position.x, rect.end.y), Vector2(1.0, square.end.y - rect.end.y))
-			if beside.has_area() and SpaceRead.footprints(fresh, MapLayout.WORLD).has(cell):
-				chosen = entry
-				break
-			beside = Rect2()
-		if not chosen.is_empty():
-			break
-	check(not chosen.is_empty(), "Hobbiton's box holds a nested footprint smaller than the cells it claims: %s" % [SpaceRead.claim_rects(fresh, MapLayout.WORLD).size()])
-	if chosen.is_empty():
+func beside_a_footprint() -> void:
+	var map := MapCatalogue.new()
+	BakedFixture.bake_input(map)
+	add_room(map, "1", Vector3i(0, 0, 0), "ROAD")
+	add_room(map, "2", Vector3i(1, 0, 0), "ROAD")
+	add_room(map, "3", Vector3i(2, 0, 0), "ROAD")
+	add_room(map, "5", Vector3i(0, 1, 0), "FIELD")
+	add_room(map, "40", Vector3i(0, 2, 0), "INDOORS")
+	add_room(map, "41", Vector3i(1, 2, 0), "INDOORS")
+	add_room(map, "42", Vector3i(1, 2, 0), "FIELD")
+	both(map, "1", "east", "2")
+	both(map, "2", "east", "3")
+	both(map, "1", "north", "5")
+	both(map, "5", "north", "40")
+	both(map, "40", "east", "41")
+	var overlay := MapOverlay.new()
+	check(OverlayMerge.load_files(overlay, [MapOverlay.REGIONS], map), "The made-up overlay loads: %s" % overlay.error)
+	var house: StringName = &"space:room-40"
+	overlay.set_space_entry(house, {"display": "miniature"})
+	relayout(map, overlay)
+	var ops := GeometryOps.new(map, overlay, map.layout, Callable())
+	var sel := EditSelection.new()
+	for line: String in ["sselect %s" % house, "ssize 1.4 0.6", "sset -0.5 2"]:
+		var sized: GeometryOps.OpResult = ops.run(line, sel)
+		check(sized.ok, "The house's footprint is sized by hand: %s" % sized.message)
+		sel = sized.selection
+		ops.write(sized.diff)
+	relayout(map, overlay)
+	ops.laid_out_again(map.layout)
+	var claims: Array = SpaceRead.claim_rects(map.layout, MapLayout.WORLD)
+	var claimed: Dictionary = SpaceRead.footprints(map.layout, MapLayout.WORLD)
+	check(claims.size() == 1 and (claims[0]["rect"] as Rect2).is_equal_approx(Rect2(-1.2, 1.7, 1.4, 0.6)) and claimed.size() == 2,
+		"The house's footprint is smaller than the two cells it claims: %s, %s" % [claims, claimed])
+	if claims.is_empty():
 		return
-	var storey: int = int(chosen["level"])
-	var id: String = str(chosen["space"])
-	var moving: Dictionary = {}
-	for room: String in OpsOccupancy.rooms_over(laid, MapLayout.WORLD, beside.grow(0.5), storey):
-		moving[room] = true
-	var free: Dictionary = OpsOccupancy.rect_blocker(laid, MapLayout.WORLD, beside, storey, moving, 0.0)
-	check(not id in (free.get("ids", []) as Array), "Beside %s's footprint %s, in a cell it claims, %s is not refused for it: %s" % [id, chosen["rect"], beside, free])
-	var over: Rect2 = (chosen["rect"] as Rect2).grow(-0.05)
-	var taken: Dictionary = OpsOccupancy.rect_blocker(laid, MapLayout.WORLD, over, storey, moving, 0.0)
-	check(taken.get("code") == &"footprint_taken" and id in (taken.get("ids", []) as Array), "Over %s's footprint, %s is refused for it: %s" % [id, over, taken])
-	var solver: RelaxSolver = OpsRelax.relax_problem(laid, [], storey, MapLayout.WORLD, bounds, {}, {}, 0.0, 1.0, 1)
-	var fixed_cells: Array = solver.fixed.filter(func(rect: Rect2) -> bool: return rect.is_equal_approx(RectIndex.cell_rect(RectIndex.cell_at(rect.get_center(), storey))))
-	var has_it: bool = solver.fixed.any(func(rect: Rect2) -> bool: return rect.is_equal_approx(chosen["rect"]))
-	check(has_it, "relax_problem() fixes the footprint's rectangle, not its cells: %s (whole cells among them %s)" % [solver.fixed, fixed_cells.size()])
+	var footprint: Rect2 = claims[0]["rect"]
+	var beside: Dictionary = OpsOccupancy.rect_blocker(ops, MapLayout.WORLD, Rect2(footprint.end.x, 1.5, 0.3, 1.0), 0, {}, 0.0)
+	check(beside.is_empty(), "Beside the footprint, in a cell it claims, a rectangle is not refused: %s" % beside)
+	var over: Dictionary = OpsOccupancy.rect_blocker(ops, MapLayout.WORLD, footprint.grow(-0.05), 0, {}, 0.0)
+	check(over.get("code") == &"footprint_taken" and str(house) in (over.get("ids", []) as Array), "Over the footprint a rectangle is refused for it: %s" % over)
+	var box: Rect2 = cells_box(0, 1, 1, 2)
+	var problem: RelaxSolver = OpsRelax.relax_problem(ops, [], 0, MapLayout.WORLD, cells_box(-1, 1, 1, 2), {}, {}, 0.0, 1.0, 1)
+	var fixes: Callable = func(wanted: Rect2) -> bool: return problem.fixed.any(func(rect: Rect2) -> bool: return rect.is_equal_approx(wanted))
+	check(fixes.call(footprint) and not fixes.call(RectIndex.cell_rect(Vector3i(0, 2, 0))),
+		"relax_problem() fixes the footprint's rectangle, not its cells: %s" % [problem.fixed])
+	var group: Array[String] = ["1", "2", "3", "42"]
+	sel.rooms = group
+	var relaxed: GeometryOps.OpResult = ops.run("mrelax 0 1 1 2", sel)
+	var lines: Dictionary = relaxed.diff.get("rooms", {})
+	check(relaxed.ok and lines.size() == group.size(), "Four rooms relaxed into a box round the footprint, every one written: %s" % relaxed.message)
+	for id: String in lines:
+		var position: Dictionary = lines[id]["after"].get("position", {})
+		check(position.get("origin") == "relax" and position.get("evidence") == "relax box 0 1 1 2 scale auto", "The line of a relaxed room says relax and its box: %s" % position)
+	ops.write(relaxed.diff)
+	relayout(map, overlay)
+	claims = SpaceRead.claim_rects(map.layout, MapLayout.WORLD)
+	check(claims.size() == 1 and (claims[0]["rect"] as Rect2).is_equal_approx(footprint), "Laid out again, the footprint stands where it stood: %s" % [claims])
+	var in_claimed_cell: int = 0
+	for id: String in group:
+		var rect: Rect2 = map.layout.rect_of(id)
+		check(map.layout.frame_of(id) == MapLayout.WORLD and box.grow(0.001).encloses(rect), "Laid out again, a relaxed room stands inside its box: %s %s" % [id, rect])
+		check(not RectIndex.rects_overlap(rect, footprint), "Laid out again, a relaxed room stands off the footprint: %s %s" % [id, rect])
+		for other: String in group:
+			check(other == id or not RectIndex.rects_overlap(rect, map.layout.rect_of(other)), "Laid out again, two relaxed rooms do not overlap: %s %s" % [id, other])
+		in_claimed_cell += int(RectIndex.rects_overlap(rect, RectIndex.cell_rect(Vector3i(0, 2, 0))))
+	check(in_claimed_cell > 0, "One of them stands beside the footprint in a cell it claims")
+
+func relayout(map: MapCatalogue, overlay: MapOverlay) -> void:
+	LayoutSpaces.apply_spaces(map.layout, overlay.spaces(), SpaceRulesLoad.derive(map, overlay, false), OverlayPositions.room_positions(overlay))

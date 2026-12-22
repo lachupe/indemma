@@ -1,4 +1,4 @@
-# tier: map
+# tier: fast
 extends "res://tests/far_ring_smoke.gd"
 
 func run() -> void:

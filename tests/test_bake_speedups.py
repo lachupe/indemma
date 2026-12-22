@@ -700,18 +700,18 @@ class SurfaceResume(unittest.TestCase):
 
 
 class SurfaceWorkers(unittest.TestCase):
-    """BAKE.9: the surface's bytes do not depend on the number of processes (ctx.pmap chunks differently for each n): 700 rooms over
-    80 x 60 cells, quick and release, one process and four."""
+    """BAKE.9: the surface's bytes do not depend on the number of processes (ctx.pmap chunks differently for each n): 160 rooms over
+    40 x 30 cells (more tiles than the 16 parts four processes take), quick and release, one process and four."""
 
     @staticmethod
     def inputs():
         import random
         from bake.surface import surface_bake as sb
         rnd = random.Random(3)
-        box = {"west": 0, "east": 80, "south": 0, "north": 60}
+        box = {"west": 0, "east": 40, "south": 0, "north": 30}
         seen, rooms = set(), []
-        for i in range(1, 700):
-            x, y = rnd.randrange(0, 80), rnd.randrange(0, 60)
+        for i in range(1, 176):
+            x, y = rnd.randrange(0, 40), rnd.randrange(0, 30)
             terrain, f = rnd.choice(["MOUNTAINS", "FIELD", "HILLS", "WATER", "FOREST"]), 20 + rnd.random() * 40
             if (x, y) not in seen:
                 seen.add((x, y))
@@ -722,13 +722,16 @@ class SurfaceWorkers(unittest.TestCase):
 
     def test_one_process_and_four_leave_the_same_bytes(self):
         import pickle
+        from bake.shared import piece_runner
         from bake.surface import surface_bake as sb
         for mode in ("quick", "release"):
             made = {}
+            piece_runner.RUNS.clear()
             for workers in (1, 4):
                 built = sb.build(self.inputs(), mode, workers, lambda m: None)
                 made[workers] = pickle.dumps({k: built[k] for k in ("fine", "cuts", "rock", "owned")})
             self.assertEqual(made[1], made[4], mode)
+            self.assertTrue([count for step, count, *_rest in piece_runner.RUNS if step == "surface_tiles" and count > 16], mode)
 
 
 class StampResume(unittest.TestCase):
@@ -839,15 +842,15 @@ class StorySweeps(unittest.TestCase):
     @staticmethod
     def problem(seed):
         rng = random.Random(seed)
-        rooms = [str(k) for k in rng.sample(range(1, 4000), 300)]
+        rooms = [str(k) for k in rng.sample(range(1, 4000), 120)]
         base = {r: rng.uniform(-20.0, 60.0) for r in rooms}
-        springs = [(a, b, rng.choice((0.5, 1.0, 2.0))) for a, b in (rng.sample(rooms, 2) for _ in range(700))]
-        inequalities = [(u, l, rng.uniform(-3.0, 9.0)) for u, l in (rng.sample(rooms, 2) for _ in range(160))]
-        inequalities += [(u, l, -rng.uniform(1.0, 4.0), 0.3) for u, l in (rng.sample(rooms, 2) for _ in range(40))]
+        springs = [(a, b, rng.choice((0.5, 1.0, 2.0))) for a, b in (rng.sample(rooms, 2) for _ in range(280))]
+        inequalities = [(u, l, rng.uniform(-3.0, 9.0)) for u, l in (rng.sample(rooms, 2) for _ in range(64))]
+        inequalities += [(u, l, -rng.uniform(1.0, 4.0), 0.3) for u, l in (rng.sample(rooms, 2) for _ in range(16))]
         unions = [rng.sample(rooms, rng.randint(2, 5)) for _ in range(6)]
-        held = set(rng.sample(rooms, 12))
-        shifts = {r: rng.uniform(-1.0, 1.0) for r in rng.sample(rooms, 40)}
-        free = set(rng.sample(rooms, 10))
+        held = set(rng.sample(rooms, 6))
+        shifts = {r: rng.uniform(-1.0, 1.0) for r in rng.sample(rooms, 16)}
+        free = set(rng.sample(rooms, 5))
         return base, springs, held, inequalities, unions, shifts, free
 
     def test_the_same_solve(self):

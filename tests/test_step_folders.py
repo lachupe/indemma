@@ -18,7 +18,7 @@ from unittest import mock
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
-from bake import recipe, step_folders  # noqa: E402
+from bake import place, recipe, step_folders  # noqa: E402
 from bake.shared import manifest, paths as store_paths, store as piece_store  # noqa: E402
 
 UNCHECKED = ("1", "1s", "12")
@@ -110,6 +110,9 @@ class Declared(unittest.TestCase):
         wrong = sorted("%s from %s, its last writer is %s" % (name, placed.get(name), last[name]) for name in manifest.OUTPUTS
                        if placed.get(name) != last[name])
         self.assertEqual(wrong, [])
+
+    def test_the_place_step_copies_every_file_it_links(self):
+        self.assertEqual(sorted(set(step_folders.links("11")) - set(manifest.OUTPUTS) - {place.STAMP}), [], "linked, but place.py leaves it out")
 
     def test_every_path_under_the_work_folder_is_the_steps_own(self):
         problems = []
@@ -262,6 +265,7 @@ class MapStamps(unittest.TestCase):
     def test_a_change_of_their_code_is_a_bake_change_and_the_pandora_map_is_none(self):
         from bake import bake_inputs, needs
         from bake.shared import manifest
+        triggers, reach = bake_inputs.trigger_paths(), manifest.godot_reach()
         for tag in ("1m", "1r", "1t"):
             code = recipe.RELEASE_STEPS[tag]
             python = [code.entry] + [entry for name in code.rows for entry in manifest.step_row(name).python]
@@ -269,7 +273,7 @@ class MapStamps(unittest.TestCase):
                                         for module in python]
             self.assertTrue(files, tag)
             for rel in files:
-                self.assertNotEqual(bake_inputs.kind_of_path(rel), "not", (tag, rel))
+                self.assertNotEqual(bake_inputs.kind_of_path(rel, triggers, reach), "not", (tag, rel))
         self.assertNotIn("arg:pandora", needs.now("/nowhere/map.xml")["inputs"])
         self.assertNotIn("pandora", needs.HELD_ARGUMENTS)
 
@@ -506,15 +510,15 @@ class Runner(StepProject, unittest.TestCase):
         self.run_all()
         self.assertEqual(self.ran(), ["b", "c"])
 
-    def map_step(self, seed, form):
-        self.steps["a"] = recipe.Code(writes=("one.txt",), sources=True)
+    def map_step(self, seed, form, sources=("map",)):
+        self.steps["a"] = recipe.Code(writes=("one.txt",), sources=sources)
         standard = "echo a >> %s; echo one > %s/a/out/one.txt" % (self.counter, self.work)
         return {"a": ["bash", "-c", standard, "x"] + form(seed)}
 
-    def check_map_change(self, seed, form):
+    def check_map_change(self, seed, form, sources=("map",)):
         with open(os.path.join(seed, "map.txt"), "w") as handle:
             handle.write("room 1\n")
-        first = self.map_step(seed, form)
+        first = self.map_step(seed, form, sources)
         for tag in self.steps:
             self.assertEqual(step_folders.run(tag, self.work, first.get(tag) or self.command(tag)), 0)
         self.ran()
@@ -531,7 +535,7 @@ class Runner(StepProject, unittest.TestCase):
     def test_a_changed_map_runs_the_step_and_the_same_output_leaves_the_later_steps_done(self):
         seed = os.path.join(self.tmp, "map")
         os.makedirs(seed)
-        self.check_map_change(seed, lambda path: ["--map=" + path])
+        self.check_map_change(seed, lambda path: ["--map=" + path], sources=True)
 
     def test_a_map_given_as_two_words_counts(self):
         seed = os.path.join(self.tmp, "map")
@@ -1158,8 +1162,12 @@ class NineWritesTheManifestOnly(unittest.TestCase):
 
 
 class VerifyDataFiles(unittest.TestCase):
-    def test_step_ten_names_the_data_files_verify_reads(self):
-        self.assertEqual(sorted(recipe.RELEASE_STEPS["10"].data), ["data/count_bands.json", "data/world/mouths_hand.json"])
+    def test_both_verify_steps_name_the_data_files_verify_reads(self):
+        from bake.shared import count_bands
+        from bake.verification import checks
+        read = sorted([os.path.relpath(path, manifest.PROJECT) for path in (count_bands.TABLE, checks.OWN_BANDS)] + [checks.MOUTHS_HAND])
+        for tag in ("7y", "10"):
+            self.assertEqual(sorted(recipe.RELEASE_STEPS[tag].data), read, tag)
 
 
 class DataReads(unittest.TestCase):

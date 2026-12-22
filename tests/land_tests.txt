@@ -10,6 +10,17 @@ found_fresh_smoke         rules
 overlay_compiled_smoke    overlay_merge
 
 test_agent_skills.py            any
+test_project_audit.py           any
+test_tiers_declared.py          gd
+test_place_reading.py           data,bake
+test_bake_folders.py            bake
+test_bake_call_arity.py         bake
+test_place_by_hand.py           hand
+test_godot_slot.py              slot
+test_landing.py                 landing
+test_quick_gate_cache.py        gates
+test_quick_gate_gate.py         gates
+test_quick_gate_verifier.py     gates
 test_hud_style_contract.py      gd
 test_found_gd_outside_bake.py   gd,bake
 test_code_map.py                py

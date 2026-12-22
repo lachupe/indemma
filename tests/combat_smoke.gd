@@ -1,4 +1,4 @@
-# tier: map
+# tier: fast
 extends "res://tests/test_support.gd"
 
 # Checks the fight: MMapper's combat events decoded, the words floated beside a blow, targets
@@ -14,6 +14,7 @@ extends "res://tests/test_support.gd"
 # recoil -- is in tests/combat_timing_smoke.gd, which runs alone (tests/tiers.txt `serial`); this one runs beside the
 # other tests.
 
+const SideBySide = preload("res://tests/side_by_side.gd")
 const CrosshairMark = preload("res://src/runtime/hud/crosshair.gd")
 
 var failed: bool = false
@@ -43,28 +44,25 @@ func run() -> void:
 	fix16_rest_feed_checks()
 	word_checks()
 	target_checks()
-	await layout_checks()
-	await crowd_checks()
-	await body_checks()
-	await director_checks()
-	await state_checks()
-	await bash_checks()
-	await cast_checks()
-	await ring_checks()
-	await ring_view_checks()
-	await flee_checks()
-	await death_checks()
-	await unarmed_checks()
-	await own_blow_checks()
-	await exchange_checks()
 	weight_word_checks()
-	await fix16_checks()
-	await fix16_step2_checks()
-	await fix16_step3_checks()
-	await fix16_rest_checks()
+	await SideBySide.play(self, [short_checks, bash_checks, own_blow_checks, exchange_checks, fix16_checks, fix16_step2_checks,
+		fix16_step3_checks, fix16_rest_checks] as Array[Callable])
+	await director_checks()
+	await ring_view_checks()
 	await camera_checks()
 	print("combat smoke OK")
 	end_test(0)
+
+func short_checks() -> void:
+	await layout_checks()
+	await crowd_checks()
+	await body_checks()
+	await state_checks()
+	await cast_checks()
+	await ring_checks()
+	await flee_checks()
+	await death_checks()
+	await unarmed_checks()
 
 func feed_checks() -> void:
 	var link := MumeLink.new()

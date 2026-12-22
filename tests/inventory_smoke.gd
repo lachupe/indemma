@@ -1,4 +1,4 @@
-# tier: map
+# tier: fast
 extends "res://tests/test_support.gd"
 
 # The inventory window, headless, in the explorer. MMapper.Char frames are fed through a fake
@@ -14,9 +14,9 @@ extends "res://tests/test_support.gd"
 # The doll's figure is the player's own body on a stage of its own (FEAT.25); its look is checked on the screen.
 # The doll's own rules (the Hands, the slots, the sheet) are tests/equipment_doll_smoke.gd's.
 #
-#   ./run.sh --headless --script tests/inventory_smoke.gd -- --map=/path/to/arda.xml
+#   ./run.sh --headless --script tests/inventory_smoke.gd
 
-const MapSource = preload("res://tests/map_source.gd")
+const SmallWorld = preload("res://tests/small_world.gd")
 const InventoryScript = preload("res://src/runtime/hud/inventory.gd")
 const CharItemsScript = preload("res://src/runtime/session/char_items.gd")
 
@@ -125,9 +125,6 @@ func drag(from: Variant, onto: Control) -> String:
 	return link.sent.back()
 
 func run() -> void:
-	var map_path: String = real_map_path()
-	if map_path.is_empty():
-		return
 	app = load("res://scenes/world.tscn").instantiate()
 	app.auto_load = false
 	app.persist_settings = false
@@ -137,12 +134,7 @@ func run() -> void:
 	root.add_child(app)
 	current_scene = app
 	await settle()
-	app.startup_watch.begin_load(map_path, MapSource.OVERLAY)
-	if not await await_until(func() -> bool: return not app.loading, 300.0, "the map load"):
-		return
-	if app.catalogue == null:
-		check(false, "the map loads")
-		end_test(1)
+	if not await SmallWorld.load_into(self, app):
 		return
 	app.navigator.confirm_room("1", true)
 	await settle()

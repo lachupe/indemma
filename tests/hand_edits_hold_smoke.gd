@@ -1,8 +1,8 @@
 # tier: map
+# world: readonly
 extends "res://tests/test_support.gd"
 
 
-const MapReportTool = preload("res://tools/map_report.gd")
 const MapSource = preload("res://tests/map_source.gd")
 
 const TOLERANCE: float = 0.01
@@ -21,7 +21,7 @@ func run() -> void:
 		failed = true
 		end_test(1)
 		return
-	var loaded: Dictionary = MapReportTool.load_map(map_path, MapSource.stack(MapSource.overlays(OS.get_cmdline_user_args())))
+	var loaded: Dictionary = open_baked_parts(map_path)
 	if loaded.has("error"):
 		push_error("FAIL " + str(loaded["error"]))
 		end_test(1)

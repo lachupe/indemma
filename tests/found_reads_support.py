@@ -57,6 +57,7 @@ class Module:
     def __init__(self, rel, text, known_modules):
         self.rel = rel
         self.name = module_name(rel)
+        self.text = text
         self.tree = ast.parse(text, rel)
         self.known = known_modules
         self.imports = {}
@@ -331,14 +332,14 @@ def opens(modules, skip=()):
     for module in modules.values():
         if module.name == SEED[0] or module.rel in skip:
             continue
-        scopes = [(fn, found_names(module, fn, set())) for fn in module.functions.values()] + [(module.tree, set())]
+        if "open" not in module.text:
+            continue
         seen = set()
-        for scope, names in scopes:
-            for node in ast.walk(scope):
-                if id(node) in seen or not isinstance(node, ast.Call) or not node.args:
-                    continue
-                if (dotted(node.func) or "").rpartition(".")[2] != "open":
-                    continue
+        for scope in [*module.functions.values(), module.tree]:
+            asked = [node for node in ast.walk(scope) if isinstance(node, ast.Call) and node.args and id(node) not in seen
+                     and (dotted(node.func) or "").rpartition(".")[2] == "open"]
+            names = found_names(module, scope, set()) if asked and scope is not module.tree else set()
+            for node in asked:
                 seen.add(id(node))
                 if module.names_found(node.args[0], names) or spells_found(node.args[0]):
                     out.append("%s:%d open(%s)" % (module.rel, node.lineno, ast.unparse(node.args[0])))
@@ -390,14 +391,15 @@ def spelled(modules, skip=()):
     for module in modules.values():
         if module.name == SEED[0] or module.rel in skip:
             continue
-        docstrings = {id(node.body[0].value) for node in ast.walk(module.tree)
+        nodes = list(ast.walk(module.tree))
+        docstrings = {id(node.body[0].value) for node in nodes
                       if isinstance(node, (ast.Module, ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)) and node.body
                       and isinstance(node.body[0], ast.Expr) and isinstance(node.body[0].value, ast.Constant)}
-        inner = {id(child) for node in ast.walk(module.tree) if isinstance(node, (ast.BinOp, ast.JoinedStr)) and static_text(node) is not None
+        inner = {id(child) for node in nodes if isinstance(node, (ast.BinOp, ast.JoinedStr)) and static_text(node) is not None
                  for child in ast.walk(node) if child is not node}
         parts = path_parts(module.tree)
-        for node in ast.walk(module.tree):
-            if id(node) in docstrings or id(node) in inner:
+        for node in nodes:
+            if not isinstance(node, (ast.Constant, ast.BinOp, ast.JoinedStr)) or id(node) in docstrings or id(node) in inner:
                 continue
             text = static_text(node)
             if names_found_file(text) or (text == FOUND_FILE and id(node) in parts):

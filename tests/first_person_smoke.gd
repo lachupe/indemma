@@ -1,4 +1,4 @@
-# tier: map
+# tier: fast
 extends "res://tests/test_support.gd"
 
 # The player's figure walking into each room the way it went and ending with its back to where it
@@ -7,9 +7,9 @@ extends "res://tests/test_support.gd"
 # stay solid and ceilings over rooms that have one, and a clean way back to the map camera; and the pointer held the same
 # way in third person with "Mouse turns the camera in third person" ticked (FEAT.307, third_person_mouse()).
 #
-#   ./run.sh --headless --script tests/first_person_smoke.gd -- --map=/path/to/arda.xml
+#   ./run.sh --headless --script tests/first_person_smoke.gd
 
-const MapSource = preload("res://tests/map_source.gd")
+const SmallWorld = preload("res://tests/small_world.gd")
 
 var failed: bool = false
 var app: Node3D
@@ -61,9 +61,6 @@ func free_click(press: InputEventMouseButton, spot: Vector2) -> void:
 	await settle(2)
 
 func run() -> void:
-	var map_path: String = real_map_path()
-	if map_path.is_empty():
-		return
 	app = load("res://scenes/world.tscn").instantiate()
 	app.auto_load = false
 	app.link.free()
@@ -74,8 +71,7 @@ func run() -> void:
 	app.persist_settings = false
 	root.add_child(app)
 	await settle()
-	app.startup_watch.begin_load(map_path, MapSource.OVERLAY)
-	if not await await_until(func() -> bool: return not app.loading, 300.0, "the map load"):
+	if not await SmallWorld.load_into(self, app):
 		return
 	app.navigator.confirm_room("1", true)
 	await settle(5)
@@ -117,15 +113,15 @@ func run() -> void:
 	app.link.feed([["Room.Chars.Set", []]])
 
 	# Up the stairs: out of the stairwell of the room above, and off it.
-	app.navigator.confirm_room("1", true)
+	app.navigator.confirm_room(SmallWorld.HALL, true)
 	await settle(2)
-	app.navigator.confirm_room("69")
-	var stair: Vector3 = app.walker.stair_point("69", "down")
-	check(stair != app.window.spot("69", "player"), "the room above has a way down to arrive by")
-	var off_stair: Vector3 = app.walker.player_spot("69", "down")
+	app.navigator.confirm_room(SmallWorld.UPPER_ROOM)
+	var stair: Vector3 = app.walker.stair_point(SmallWorld.UPPER_ROOM, "down")
+	check(stair != app.window.spot(SmallWorld.UPPER_ROOM, "player"), "the room above has a way down to arrive by")
+	var off_stair: Vector3 = app.walker.player_spot(SmallWorld.UPPER_ROOM, "down")
 	# It is first seen on the way itself, below the floor, and comes up it to the mouth (RoomWays).
-	check(app.walker.stairwell_box("69", "down").grow(0.3).has_point(actor.position) and actor.position.y < app.window.center("69").y - 0.5,
-		"the figure comes up out of the stairwell: %s in %s" % [actor.position, app.walker.stairwell_box("69", "down")])
+	check(app.walker.stairwell_box(SmallWorld.UPPER_ROOM, "down").grow(0.3).has_point(actor.position) and actor.position.y < app.window.center(SmallWorld.UPPER_ROOM).y - 0.5,
+		"the figure comes up out of the stairwell: %s in %s" % [actor.position, app.walker.stairwell_box(SmallWorld.UPPER_ROOM, "down")])
 	check(actor.target_position.distance_to(off_stair) < 0.01 and off_stair.distance_to(stair) > 1.0,
 		"and walks a step off it, into the room")
 	await wait_walk(actor)
@@ -194,16 +190,6 @@ func run() -> void:
 		"the figure the camera rides in is not drawn")
 	check(fps.camera.global_position.distance_to(actor.global_position + Vector3.UP * FirstPersonView.EYE) < 1.0,
 		"the camera is at the figure's eyes")
-	var roofed: MapRoomView = null
-	var open: MapRoomView = null
-	for view: MapRoomView in app.window.views.values():
-		if view.sky != SkyRule.OPEN and roofed == null:
-			roofed = view
-		if view.sky == SkyRule.OPEN and open == null:
-			open = view
-	check(roofed != null and roofed.ceiling != null and roofed.ceiling.visible, "a roofed or underground room has a ceiling")
-	check(open == null or open.ceiling == null, "a room under the open sky has none")
-
 	# The pace leaves the first-person view alone: its camera is the character's eyes.
 	var map_size: float = app.rig.camera.size
 	var fov: float = fps.camera.fov
@@ -243,23 +229,26 @@ func run() -> void:
 	# other, where the room has them; with no such way the letters keep their compass.
 	var has_way := func(id: String, way: String) -> bool:
 		return app.catalogue.rooms[id]["exits"].get(way, {}).get("flags", []).has("EXIT")
+	app.navigator.confirm_room(SmallWorld.HALL, true)
 	await wait_walk(actor)
 	await settle(30)
-	check(has_way.call("1", "up") and has_way.call("69", "down"), "fpsvertical: room 1 has a way up to 69, and 69 a way down")
+	var roofed: MapRoomView = app.window.view_of(SmallWorld.HALL)
+	check(roofed != null and roofed.sky != SkyRule.OPEN and roofed.ceiling != null and roofed.ceiling.visible, "a roofed or underground room has a ceiling")
+	check(has_way.call(SmallWorld.HALL, "up") and has_way.call(SmallWorld.UPPER_ROOM, "down"), "fpsvertical: the hall has a way up, and the room above a way down")
 	fps.yaw = -PI * 0.5
 	fps.pitch = 1.2
 	fps.orient()
 	check(app.camera_controller.fps_direction("north") == "up", "fpsvertical: looking steeply up, W is up: %s" % app.camera_controller.fps_direction("north"))
 	check(app.camera_controller.fps_direction("west") == fps.relative("west") and app.camera_controller.fps_direction("east") == fps.relative("east"),
 		"fpsvertical: and A and D keep their compass")
-	check(app.camera_controller.fps_direction("south") == ("down" if has_way.call("1", "down") else fps.relative("south")),
+	check(app.camera_controller.fps_direction("south") == ("down" if has_way.call(SmallWorld.HALL, "down") else fps.relative("south")),
 		"fpsvertical: and S is down only where the room has a way down: %s" % app.camera_controller.fps_direction("south"))
 	await key(KEY_W, 119)
-	check(app.body_view.current == "69", "fpsvertical: W looking steeply up climbs: %s" % app.body_view.current)
+	check(app.body_view.current == SmallWorld.UPPER_ROOM, "fpsvertical: W looking steeply up climbs: %s" % app.body_view.current)
 	await wait_walk(actor)
 	await settle(30)
 	# In the room above, eyes on its way down, at an angle well short of steep.
-	var well: AABB = app.walker.stairwell_box("69", "down")
+	var well: AABB = app.walker.stairwell_box(SmallWorld.UPPER_ROOM, "down")
 	check(well.has_volume(), "fpsvertical: the room above has a stairwell to look at")
 	var rim: Vector3 = well.get_center()
 	# The floor the way down is cut in, a rim's height below the top of the box.
@@ -270,29 +259,31 @@ func run() -> void:
 	fps.orient()
 	check(absf(fps.pitch) < FirstPersonView.STEEP_PITCH, "fpsvertical: the way down is looked at, not steeply: %f" % fps.pitch)
 	check(fps.looked_at({"down": well}) == "down", "fpsvertical: the crosshair is on the way down")
-	check(app.camera_controller.fps_direction("south") == ("up" if has_way.call("69", "up") else fps.relative("south")),
+	check(app.camera_controller.fps_direction("south") == ("up" if has_way.call(SmallWorld.UPPER_ROOM, "up") else fps.relative("south")),
 		"fpsvertical: S looking at the way down is up only where the room has one: %s" % app.camera_controller.fps_direction("south"))
 	await key(KEY_W, 119)
-	check(app.body_view.current == "1", "fpsvertical: W looking at the way down goes down: %s" % app.body_view.current)
+	check(app.body_view.current == SmallWorld.HALL, "fpsvertical: W looking at the way down goes down: %s" % app.body_view.current)
 	await wait_walk(actor)
 	await settle(30)
 	# S is the other way: backing down from a steep look up, and up from a steep look down.
 	fps.pitch = -1.2
 	fps.orient()
 	await key(KEY_S, 115)
-	check(app.body_view.current == "69", "fpsvertical: S looking steeply down climbs, the way behind: %s" % app.body_view.current)
+	check(app.body_view.current == SmallWorld.UPPER_ROOM, "fpsvertical: S looking steeply down climbs, the way behind: %s" % app.body_view.current)
 	await wait_walk(actor)
 	await settle(30)
 	fps.pitch = 1.2
 	fps.orient()
 	await key(KEY_S, 115)
-	check(app.body_view.current == "1", "fpsvertical: S looking steeply up goes down: %s" % app.body_view.current)
+	check(app.body_view.current == SmallWorld.HALL, "fpsvertical: S looking steeply up goes down: %s" % app.body_view.current)
 	await wait_walk(actor)
 	await settle(30)
 	# A room with no way up or down: a steep look changes nothing.
 	app.navigator.confirm_room("5")
 	await wait_walk(actor)
 	await settle(30)
+	var open: MapRoomView = app.window.view_of("5")
+	check(open != null and open.sky == SkyRule.OPEN and open.ceiling == null, "a room under the open sky has none")
 	check(not has_way.call("5", "up") and not has_way.call("5", "down"), "fpsvertical: room 5 has no way up or down")
 	fps.yaw = -PI * 0.5
 	for steep: float in [1.2, -1.2]:
@@ -453,9 +444,15 @@ func run() -> void:
 	check(is_equal_approx(app.rig.yaw, 0.7) and is_equal_approx(app.rig.pitch, 1.05),
 		"and at the angle it had before: %f, %f" % [app.rig.yaw, app.rig.pitch])
 	check(app.window.transparent_walls == walls, "walls are see-through again where they were")
-	check(roofed == null or not is_instance_valid(roofed) or not roofed.ceiling.visible, "ceilings are gone")
 	check(actor.get_children().any(func(child: Node) -> bool: return child is Node3D and (child as Node3D).visible),
 		"and the figure is drawn again")
+	var outside: String = app.body_view.current
+	app.navigator.confirm_room(SmallWorld.HALL, true)
+	await settle(5)
+	roofed = app.window.view_of(SmallWorld.HALL)
+	check(roofed != null and (roofed.ceiling == null or not roofed.ceiling.visible), "ceilings are gone")
+	app.navigator.confirm_room(outside, true)
+	await settle(5)
 	await key(KEY_V, 86, true)
 	check(app.first_person, "and Shift+V takes the eyes again")
 	# Camera: with no angle kept to go back to -- the first-person view was on as the explorer

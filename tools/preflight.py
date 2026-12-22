@@ -3,7 +3,8 @@ map-bound file made from the landing's map"). tools/preflight.sh runs them; tool
 before tools/land.sh and its bake, so a red that needs no bake costs a minute, not a bake and a resume (s1126a, 2026-11-26: after a
 33-min bake its gate failed on test_house_walls and test_place_reading, neither of which reads a baked file).
 
-    python3 tools/preflight.py modules [--why]      the preflight tier: the Python test modules it runs, one a line (--why: every module and its class)
+    python3 tools/preflight.py modules [--why] [--bake]      the preflight tier: the Python test modules it runs, one a line (--why: every module
+                                                       and its class; --bake: a bake follows, every module that needs no baked world)
     python3 tools/preflight.py map-bound [--map=PATH]   every map-bound file made from this map (exit 1 when one is not)
     python3 tools/preflight.py map-lineage [--map=PATH]   refuse a map of another lineage before a bake
     python3 tools/preflight.py sides [--map=PATH] [--world=DIR] [--scratch=DIR]   the side rules with this tree's code on the shipped world
@@ -17,6 +18,9 @@ THE TIER is chosen by rule, not by a list (tests/test_preflight.py holds the rul
   bake writes (bake/shared/manifest.py OUTPUTS, RELEASE_COMMITS' readings_sides.json, PACK_EXTRAS) and runs none of the gate or
   landing scripts (those test the machinery that is running, and the branch's own gate ran them). A module with a check of the baked world
   beside checks of committed files is split in two (tests/test_house_walls.py and tests/test_house_walls_baked.py).
+
+  When a bake follows, the tier is every module that neither declares # reads: world nor tests the machinery (--bake): minutes beside a
+  bake of an hour, which a red test of the code it runs would otherwise waste.
 
 MAP-BOUND FILES (made from one map; a new map needs each made again, COORDINATOR-TODO "The new map", 2026-11-25):
   the area masks (pieces) and the terrain facts are the release's steps 1m and 1t, made from the map in every bake, and the relief reading
@@ -90,8 +94,20 @@ def classes(folder=TESTS, names=None):
     return out
 
 
-def modules(folder=TESTS, names=None):
-    return [name for name, why in classes(folder, names).items() if why == "preflight"]
+def declared_in_vain(folder=TESTS, names=None):
+    """The modules that say they read the baked world and name nothing of it: they would wait for a bake they do not need."""
+    named = re.compile(r"""(?<![\w.])(%s)(?!\w)|data/world|["']world["']|MUME_WORLD""" % "|".join(re.escape(n) for n in (baked_names() if names is None else names)))
+    found = []
+    for name, why in classes(folder, names).items():
+        with open(os.path.join(folder, name), encoding="utf-8") as handle:
+            if why == "baked: declared" and not named.search(handle.read()):
+                found.append(name)
+    return found
+
+
+def modules(folder=TESTS, names=None, bake=False):
+    waits = ("baked: declared", "change-only", "machinery")
+    return [name for name, why in classes(folder, names).items() if (not why.startswith(waits) if bake else why == "preflight")]
 
 
 def map_bound(map_path, root=ROOT, tier=None):
@@ -305,6 +321,7 @@ def main(argv=None):
     sub = parser.add_subparsers(dest="command", required=True)
     listing = sub.add_parser("modules")
     listing.add_argument("--why", action="store_true")
+    listing.add_argument("--bake", action="store_true")
     bound = sub.add_parser("map-bound")
     bound.add_argument("--map", default="")
     lineage = sub.add_parser("map-lineage")
@@ -320,10 +337,11 @@ def main(argv=None):
         print("sides-save: %d bake-only files of %s kept in %s" % (save_sides(args.world), args.world, sides_store()))
         return 0
     if args.command == "modules":
+        chosen = set(modules(bake=args.bake))
         for name, why in classes().items():
             if args.why:
                 print("%-44s %s" % (name, why))
-            elif why == "preflight":
+            elif name in chosen:
                 print(name)
         return 0
     map_path = args.map or paths.map_path()

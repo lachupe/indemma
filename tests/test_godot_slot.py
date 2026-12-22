@@ -347,7 +347,10 @@ class GodotSlot(unittest.TestCase):
 
     def test_no_more_at_once_than_the_limit(self):
         self.limit(2)
-        runs = [self.marked(f"r{i}", 0.6, GODOT_SLOTS="8") for i in range(5)]
+        script = f'''echo "$1 start $(date +%s.%N)" >> "{self.log}"
+            for _ in $(seq 200); do [ "$(grep -c " start " "{self.log}")" -ge 2 ] && break; sleep 0.05; done
+            sleep 0.3; echo "$1 end $(date +%s.%N)" >> "{self.log}"'''
+        runs = [self.start("sh", "-c", script, "sh", f"r{i}", GODOT_SLOTS="8") for i in range(5)]
         self.finish(*runs)
         events = self.events()
         most = 0

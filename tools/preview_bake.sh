@@ -246,6 +246,16 @@ fail() { echo "preview_bake: FAILED: $*" >&2; echo "preview_bake: VERDICT: FAILE
 # found.json is left out: the preview refreshes it for a moved room and puts it back (below), so it is not the branch's state.
 state_hash() { local x=':(exclude)data/overlays/found.json'; { git rev-parse HEAD; git diff HEAD -- . "$x" | sha256sum; git status --porcelain=v1 --untracked-files=all -- . "$x" | sha256sum; } | sha256sum | cut -d' ' -f1; }
 stamp_get() { sed -n "s/^$1=//p" "$out/preview.stamp" 2>/dev/null | head -n1; }
+refuse_other_state() {
+  [[ -f "$out/preview.stamp" ]] || { echo "preview_bake: refused: no preview output at $out (bake first: tools/preview_bake.sh --steps=...)" >&2; exit 5; }
+  if [[ "$(stamp_get head)" != "$(git rev-parse HEAD)" ]]; then
+    echo "preview_bake: refused: the output was baked at $(stamp_get head | cut -c1-9), the branch head is now $(git rev-parse --short HEAD): bake again" >&2; exit 5
+  fi
+  if [[ "$(stamp_get state)" != "$(state_hash)" ]]; then
+    echo "preview_bake: refused: tracked files changed since the bake (the inputs are not the output's): bake again" >&2; exit 5
+  fi
+}
+if (( only_verify )); then refuse_other_state; fi
 
 # Every entry of data/world that the output does not hold becomes a link to it (read only use: a step unlinks before it writes).
 link_world() {
@@ -361,13 +371,7 @@ fi
 
 # --- verify: the bake's checks and the suite, on this same output ----------------------------------------------------------
 if (( verify )); then
-  [[ -f "$out/preview.stamp" ]] || { echo "preview_bake: refused: no preview output at $out (bake first: tools/preview_bake.sh --steps=...)" >&2; exit 5; }
-  if [[ "$(stamp_get head)" != "$(git rev-parse HEAD)" ]]; then
-    echo "preview_bake: refused: the output was baked at $(stamp_get head | cut -c1-9), the branch head is now $(git rev-parse --short HEAD): bake again" >&2; exit 5
-  fi
-  if [[ "$(stamp_get state)" != "$(state_hash)" ]]; then
-    echo "preview_bake: refused: tracked files changed since the bake (the inputs are not the output's): bake again" >&2; exit 5
-  fi
+  refuse_other_state
   echo "[verify] on $out (no new bake)"
   if [[ -f "$out/world.json" && ! -L "$out/world.json" ]]; then
     run_step world_verify "${cmd_worldverify[@]}"

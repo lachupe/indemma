@@ -49,6 +49,7 @@ func run() -> void:
 	check_nearest_land()
 	check_large()
 	check_schema()
+	check_ground_between_rooms()
 	InstanceSurround.threaded = true
 	await check_explorer()
 	for path: String in scratch:
@@ -286,6 +287,34 @@ func check_schema() -> void:
 	check(not OverlaySchema.valid_value("looks_out", {"side": "up"}) and not OverlaySchema.valid_value("looks_out", "east")
 		and not OverlaySchema.valid_value("looks_out", {"side": "east", "far": 3}), "but not up, not as a bare word, and nothing else in it")
 	check(OverlaySchema.patch_error({"looks_out": {"side": "west"}}).is_empty(), "The field is in the room schema")
+
+func check_ground_between_rooms() -> void:
+	var sloping := PackedFloat32Array()
+	sloping.resize(ReliefMaths.LIFT_AT + 9)
+	for entry: Array in [[1, -0.5], [3, 0.5], [5, -0.5], [6, 0.5], [7, 0.5], [8, -0.5]]:
+		sloping[ReliefMaths.LIFT_AT + int(entry[0])] = float(entry[1])
+	var holes: Array[Dictionary] = [
+		{"rect": Rect2(0.0, 0.0, 16.0, 16.0), "floor": 0.0, "sky": SkyRule.UNDERGROUND},
+		{"rect": Rect2(0.0, 32.0, 16.0, 16.0), "floor": 12.0, "sky": SkyRule.UNDERGROUND},
+		{"rect": Rect2(16.0, 0.0, 16.0, 16.0), "floor": 1.0, "sky": SkyRule.UNDERGROUND, "relief": sloping},
+	]
+	var field := SurroundField.new(holes, {"rock": Color(0.3, 0.3, 0.3)}, 7)
+	var last: float = NAN
+	var steepest: float = 0.0
+	for step: int in range(0, 33):
+		field.sample(Vector2(8.0, 16.0 + step * 0.5))
+		if not is_nan(last):
+			steepest = maxf(steepest, absf(field.s_base - last))
+		last = field.s_base
+	check(steepest < 1.0, "Between two rooms twelve apart the rock's ground rises evenly: %.2f at the most over half a unit" % steepest)
+	field.sample(Vector2(8.0, 16.2))
+	check(absf(field.s_base) < 0.4, "At the lower room's edge the rock's ground is that room's floor: %.2f" % field.s_base)
+	field.sample(Vector2(8.0, 31.8))
+	check(absf(field.s_base - 12.0) < 0.4, "At the higher room's edge it is that room's: %.2f" % field.s_base)
+	field.sample(Vector2(31.0, 16.2))
+	check(absf(field.s_base - 1.5) < 0.3, "Beside a sloping room's high end the rock's ground is that end's: %.2f" % field.s_base)
+	field.sample(Vector2(17.0, -0.2))
+	check(absf(field.s_base - 0.5) < 0.4, "Beside its low end, the low end's (between it and the room next to it): %.2f" % field.s_base)
 
 func check_explorer() -> void:
 	var xml_path: String = "user://instance-surround-test-%d.xml" % OS.get_process_id()

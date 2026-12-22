@@ -385,10 +385,9 @@ task records once per request id and deletes each on the Worker once processed (
 | `tests/geometry_ops_smoke.gd` | Every verb and refusal code, plan and apply, no scene | fast |
 | `tests/mapedit_request_smoke.gd`, `tests/test_finds_pull.py`, `tests/test_mapedit_inbox.py` | Request capture; the Worker queue; ticket writing | fast; python_unittests |
 | `tests/editor_move_layout_smoke.gd` | A move laid out again | fast |
-| `tests/editor_smoke.gd` | Origins, `place`/`remove`/`hand`, undo, places, line-per-thing saves, fingerprints, recovery, file watch | parked |
 | `tests/client_verbs_smoke.gd` | No bare client word but `offline-step` and `offline-door`; former m-/s- words go to MUME | fast |
-| `tests/geo_tool_smoke.gd` (`@render`: capture) | The tool in-process; with a map, query and verify | map |
-| `tests/relax_smoke.gd` | `mrelax` | map |
+| `tests/geo_tool_smoke.gd` (`@render`: capture) | The tool in-process, on a made-up map | fast |
+| `tests/relax_smoke.gd` | `mrelax` | fast |
 | `tests/overlay_keys_smoke.gd` | Stable keys and rekey | parked |
 
 Run them with `tests/run_all.sh NAME ...` or through the quick gate (`docs/current/testing-and-tools.md`).

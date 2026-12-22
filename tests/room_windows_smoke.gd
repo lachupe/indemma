@@ -1,8 +1,8 @@
 # tier: map timeout=900
+# world: readonly
 extends "res://tests/test_support.gd"
 
 const MapSource = preload("res://tests/map_source.gd")
-const MapReportTool = preload("res://tools/map_report.gd")
 const HUNTING_CABIN: String = "707"
 
 var failed: bool = false
@@ -12,7 +12,7 @@ func _initialize() -> void: call_deferred("run")
 
 func run() -> void:
 	made_up_checks()
-	var loaded: Dictionary = MapReportTool.load_map(MapSource.require(), MapSource.stack([MapSource.OVERLAY]))
+	var loaded: Dictionary = open_baked_parts(MapSource.require())
 	check(not loaded.has("error"), "the map loads: %s" % str(loaded.get("error", "")))
 	if loaded.has("error"):
 		end_test(1)

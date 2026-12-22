@@ -1,4 +1,6 @@
 import ast
+import atexit
+import gc
 import inspect
 import os
 import textwrap
@@ -147,14 +149,16 @@ def stored_names(node):
 
 
 def own_statements(body):
-    stack = list(body)
+    stack, out = list(body), []
     while stack:
         node = stack.pop()
-        yield node
+        out.append(node)
         if not isinstance(node, SCOPES):
             stack.extend(ast.iter_child_nodes(node))
+    return out
 
 
+BINDS = (ast.Import, ast.ImportFrom, ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef, ast.Name, ast.Assign)
 FUNCTIONS = {}
 EFFECTIVE = {}
 
@@ -184,7 +188,8 @@ def module_functions_of(tree, module, source):
 
 def bind_imports(body, env, source, package, module=None):
     modules, functions = dict(env[0]), dict(env[1])
-    for node in own_statements(body):
+    own = [node for node in own_statements(body) if isinstance(node, BINDS)]
+    for node in own:
         if isinstance(node, ast.Import):
             for alias in node.names:
                 local = alias.asname or alias.name.split(".")[0]
@@ -203,7 +208,7 @@ def bind_imports(body, env, source, package, module=None):
                     modules[local] = whole
                 elif source.is_module(base):
                     functions[local] = (base, [alias.name])
-    for node in own_statements(body):
+    for node in own:
         if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
             modules.pop(node.name, None)
             functions.pop(node.name, None)
@@ -211,7 +216,7 @@ def bind_imports(body, env, source, package, module=None):
             modules.pop(node.id, None)
             functions.pop(node.id, None)
     stores = {}
-    for node in own_statements(body):
+    for node in own:
         if isinstance(node, ast.Name) and isinstance(node.ctx, ast.Store):
             stores[node.id] = stores.get(node.id, 0) + 1
         elif isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
@@ -225,7 +230,7 @@ def bind_imports(body, env, source, package, module=None):
         for node in body:
             if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and final.get(node.name) is not None:
                 functions[node.name] = (module, [node.name])
-    for node in own_statements(body):
+    for node in own:
         if not (isinstance(node, ast.Assign) and len(node.targets) == 1 and isinstance(node.targets[0], ast.Name)):
             continue
         name, parts = node.targets[0].id, dotted(node.value)
@@ -429,6 +434,8 @@ def problems_in(tree, label, source, package="", module=None):
 
 class BakeCallArity(unittest.TestCase):
     def test_every_call_of_a_bake_module_function_fits_its_signature(self):
+        gc.disable()
+        atexit.register(gc.freeze)
         repo, found, unresolved = Repo(), [], []
         for path in python_files():
             with open(path, encoding="utf-8") as handle:

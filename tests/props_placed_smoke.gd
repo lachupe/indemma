@@ -1,10 +1,9 @@
 # tier: map
+# world: readonly
 extends "res://tests/test_support.gd"
 
 const RoomSignatures = preload("res://tools/room_signatures.gd")
 const PropsPlacedDump = preload("res://tools/props_placed_dump.gd")
-const HeadlessWorld = preload("res://tools/lib/headless_world.gd")
-const MapReportTool = preload("res://tools/map_report.gd")
 const ROOMS: int = 40
 
 var failed: bool = false
@@ -13,7 +12,7 @@ func run() -> void:
 	var map_path: String = real_map_path()
 	if map_path.is_empty():
 		return
-	var loaded: Dictionary = MapReportTool.load_map(map_path, HeadlessWorld.layers())
+	var loaded: Dictionary = open_baked_parts(map_path)
 	if loaded.has("error"):
 		check(false, "The map loads: %s" % loaded["error"])
 		return

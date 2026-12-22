@@ -26,7 +26,7 @@ class Checker(unittest.TestCase):
         self.addCleanup(self._tmp.cleanup)
         self.tests = Path(self._tmp.name)
         (self.tests / "a_smoke.gd").write_text("# tier: fast own\nextends X\n")
-        (self.tests / "b_smoke.gd").write_text("# tier: map serial timeout=900\nextends X\n")
+        (self.tests / "b_smoke.gd").write_text("# tier: map serial timeout=900\nextends X\nvar map := load_real_map()\n")
         (self.tests / "tiers.txt").write_text(
             "# prelude\n# why a is own\na_smoke fast own\nb_smoke map serial timeout=900\n"
             "b_smoke@v capture xvfb -- --x\npython_unittests fast\n")
@@ -58,6 +58,13 @@ class Checker(unittest.TestCase):
         self.assertTrue(any("is not `# world: readonly`" in p for p in tiers.check(self.tests)))
         (self.tests / "a_smoke.gd").write_text("# tier: fast own\nextends X\n# world: readonly\n")
         self.assertTrue(any("not the second line" in p for p in tiers.check(self.tests)))
+
+    def test_a_map_smoke_opens_the_real_map_itself_or_through_a_helper(self):
+        (self.tests / "b_smoke.gd").write_text("# tier: map serial timeout=900\nconst Kit = preload(\"res://tests/kit.gd\")\n")
+        (self.tests / "kit.gd").write_text("extends RefCounted\n")
+        self.assertTrue(any("b_smoke.gd: tier `map`, but it opens no real map" in p for p in tiers.check(self.tests)))
+        (self.tests / "kit.gd").write_text("extends RefCounted\nstatic func folder() -> String: return BakeFolder.folder()\n")
+        self.assertEqual(tiers.check(self.tests), [])
 
     def test_disagreement_fails(self):
         (self.tests / "a_smoke.gd").write_text("# tier: fast\nextends X\n")

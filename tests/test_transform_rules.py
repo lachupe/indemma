@@ -32,6 +32,7 @@ from bake.people import transform_people
 from bake.inputs import landform_facts
 from bake.inputs import transform
 from bake import bake_inputs  # noqa: E402
+from bake.shared import found_layer
 from bake.shared.store import Store  # noqa: E402
 from tests.step_codes import codes  # noqa: E402
 
@@ -134,6 +135,19 @@ def differ(a, b):
     return [n for n in FILES if not filecmp.cmp(os.path.join(a, n), os.path.join(b, n), shallow=False)]
 
 
+def summed_once():
+    """found_layer.sum_of() held by the file's stat: each run asks it several times for the shipped found.json, which no edit here touches."""
+    real, held = found_layer.sum_of, {}
+
+    def sum_of(path=None):
+        at = os.stat(path or found_layer.PATH)
+        key = (path, at.st_mtime_ns, at.st_size, at.st_ino)
+        if key not in held:
+            held[key] = real(path)
+        return held[key]
+    return mock.patch.object(found_layer, "sum_of", sum_of)
+
+
 def deep(d):
     return json.loads(json.dumps(d))
 
@@ -141,6 +155,7 @@ def deep(d):
 class Rules(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
+        cls.enterClassContext(summed_once())
         cls.tmp = tempfile.TemporaryDirectory()
         cls.base = write_inputs(os.path.join(cls.tmp.name, "base"), BASE, READINGS, LAYERS)
         cls.store = os.path.join(cls.tmp.name, "base.sqlite")
@@ -331,8 +346,11 @@ class OneWriter(unittest.TestCase):
                 rel = os.path.relpath(path, ROOT)
                 if rel in self.WRITERS:
                     continue
-                tree = ast.parse(open(path, encoding="utf-8").read())
-                for node in ast.walk(tree):
+                with open(path, encoding="utf-8") as handle:
+                    text = handle.read()
+                if not any(name in text for name in (*self.OLD, "open")):
+                    continue
+                for node in ast.walk(ast.parse(text)):
                     if isinstance(node, ast.FunctionDef) and node.name in self.OLD:
                         out.append("%s:%d defines %s" % (rel, node.lineno, node.name))
                     if not isinstance(node, ast.Call):
@@ -341,9 +359,9 @@ class OneWriter(unittest.TestCase):
                     if name in self.OLD:
                         out.append("%s:%d calls %s" % (rel, node.lineno, name))
                     if name == "open" and len(node.args) >= 2 and isinstance(node.args[1], ast.Constant) and "w" in str(node.args[1].value):
-                        text = ast.unparse(node.args[0])
-                        if "people" in text.lower() or "reading_facts" in text:
-                            out.append("%s:%d opens %s for writing" % (rel, node.lineno, text))
+                        target = ast.unparse(node.args[0])
+                        if "people" in target.lower() or "reading_facts" in target:
+                            out.append("%s:%d opens %s for writing" % (rel, node.lineno, target))
         return out
 
     def test_no_other_writer(self):

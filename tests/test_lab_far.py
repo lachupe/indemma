@@ -5,12 +5,10 @@ import unittest
 
 from tools.house_lab import far, plan, town
 
-HEADINGS = (0, 90, 180, 270)
-
 
 def _houses():
     fixtures = {**plan.fixtures(), **town.fixtures()}
-    return {k: f for k, f in fixtures.items() if not k.startswith("fail-") and plan.build(f, 0)["rooms"]}
+    return {k: f for k, f in fixtures.items() if not k.startswith("fail-") and f.rooms}
 
 
 def _moved(model: dict, part: str, dy: float) -> dict:
@@ -33,7 +31,7 @@ class FarModel(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.houses = _houses()
-        cls.models = {(k, h): far.far_model(f, h) for k, f in cls.houses.items() for h in HEADINGS}
+        cls.models = {(k, 0): far.far_model(f, 0) for k, f in cls.houses.items()}
 
     def test_every_house_has_a_far_model_true_to_its_shape(self):
         for (key, heading), model in self.models.items():

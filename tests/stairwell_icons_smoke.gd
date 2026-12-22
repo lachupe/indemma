@@ -1,4 +1,5 @@
 # tier: map
+# world: readonly
 extends "res://tests/test_support.gd"
 
 # FIX.518 (the user, 2026-11-14: "all exits down into an instance are broken right now. All are replaced by default rocks and a black
@@ -11,8 +12,6 @@ extends "res://tests/test_support.gd"
 #   ./run.sh --headless --script tests/stairwell_icons_smoke.gd -- --map=$(tools/store_paths.py map)
 # Without --map only the rule's half runs.
 
-const MapReportTool = preload("res://tools/map_report.gd")
-const MapSource = preload("res://tests/map_source.gd")
 
 var failed: bool = false
 
@@ -38,7 +37,7 @@ func run() -> void:
 ## Every space of the map entered by a way up or down (MapLayout.front_way()), a legend's home's hatch aside: its stairwell model is
 ## one of STAIRWELL_ICONS, the hand's icon whatever it is.
 func map_checks(map_path: String) -> void:
-	var loaded: Dictionary = MapReportTool.load_map(map_path, MapSource.layers())
+	var loaded: Dictionary = open_baked_parts(map_path)
 	if loaded.has("error"):
 		check(false, str(loaded["error"]))
 		return

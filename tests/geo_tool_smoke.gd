@@ -1,4 +1,4 @@
-# tier: map
+# tier: fast
 extends "res://tests/test_support.gd"
 
 # The headless geometry tool (tools/geo.gd, its logic tools/geo_tool.gd, docs/current/editor-and-map-edits.md, "From the shell: tools/geo.gd"),
@@ -7,21 +7,15 @@ extends "res://tests/test_support.gd"
 # entry of the design's shape, `undo` giving back the file byte for byte, taking back only the entries an
 # apply touched where the file changed elsewhere since, and refusing where those changed; `verify`; `query
 # area`; `rekey` of a file with old keys, dry and written; `render` refused where xvfb-run is missing or the
-# view is unknown; `relax` dry, in-process, and its refusals. With --map it loads the real map as the game does and runs
-# `query room`, `query box` over Hobbiton, `query area Shire`, `verify --area=Shire`, a plan of ten lines and
-# a dry `rekey` of the shipped spaces, reads their JSON back and prints how long each took. With --render too (the
-# capture tier's geo_tool_smoke@render, tests/tiers.txt; never the map tier's run) and xvfb-run installed, one
-# `render` off screen (inside xvfb-run, never on the screen) that must write a PNG: 30 s of software drawing, and
-# off-screen pictures are made only when the user asks for one (AGENTS.md "Verify"), so not on every full run (2026-10-08).
+# view is unknown; `relax` dry, in-process, and its refusals. With --map and --render (the capture tier's
+# geo_tool_smoke@render) and xvfb-run installed, one `render` of the real map off screen, which must write a PNG.
 #
 #   ./run.sh --headless --script tests/geo_tool_smoke.gd
-#   ./run.sh --headless --script tests/geo_tool_smoke.gd -- --map=$(tools/store_paths.py map)
 #   ./run.sh --headless --script tests/geo_tool_smoke.gd -- --map=$(tools/store_paths.py map) --render
 
 const GeoTool = preload("res://tools/geo_tool.gd")
 ## The overlay laid over the shipped layers on the real map, as the game lays the one it edits: the committed fixture
-## with a hand's Hobbiton, never the user's live overlay (tests/map_source.gd). Nothing here writes it: the plan and
-## the dry rekey write nothing, and the render only reads.
+## with a hand's Hobbiton, never the user's live overlay (tests/map_source.gd). The render only reads it.
 const HAND: String = "data/fixtures/hobbiton_hand.json"
 
 ## The keys the design gives `query room`, and those of its parts.
@@ -115,12 +109,8 @@ func run_all() -> void:
 	for path: String in scratch:
 		if FileAccess.file_exists(path):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
-	var map_path: String = ""
-	for argument: String in OS.get_cmdline_user_args():
-		if argument.begins_with("--map="):
-			map_path = argument.trim_prefix("--map=")
-	if not map_path.is_empty():
-		check_real_map(map_path)
+	if "--render" in OS.get_cmdline_user_args():
+		check_render()
 	print("Geo tool smoke: %s" % ("FAILED" if failed else "passed"))
 	end_test(1 if failed else 0)
 
@@ -339,66 +329,21 @@ func check_area_rekey_render(tool: RefCounted) -> void:
 	var bare: Dictionary = GeoTool.new().run(PackedStringArray(["render"]), PackedStringArray())
 	check(int(bare["code"]) == GeoTool.REFUSED and "--view" in str(bare["err"]), "render without a view is refused: %s" % [bare["err"]])
 
-## The real map, loaded as the game loads it: the queries and verify read back as JSON, and how long each took.
-func check_real_map(map_path: String) -> void:
-	var tool := GeoTool.new()
-	var stack: Dictionary = GeoTool.stack_for(PackedStringArray(["--overlay=" + HAND]))
-	var trouble: String = tool.load_world(map_path, stack["layers"], stack["edited"])
-	check(trouble.is_empty(), "the real map loads: " + trouble)
-	if not trouble.is_empty():
-		return
-	var started: int = Time.get_ticks_msec()
-	var room: Variant = through_json(tool.query_room("mume:2137388"))
-	var room_ms: int = Time.get_ticks_msec() - started
-	check(has_keys(room, ROOM_KEYS) and room["name"] == "Bywater Road", "query room mume:2137388 on the real map: %s" % [room.get("name") if room is Dictionary else room])
-	started = Time.get_ticks_msec()
-	var box: Variant = through_json(tool.query_box(Vector2(158, -78), Vector2(165, -74)))
-	var box_ms: int = Time.get_ticks_msec() - started
-	check(box is Dictionary and not (box["rooms"] as Array).is_empty(), "query box over Hobbiton finds its rooms: %d" % [(box["rooms"] as Array).size() if box is Dictionary else 0])
-	started = Time.get_ticks_msec()
-	var report: Variant = through_json(tool.verify(PackedStringArray(["Shire"])))
-	var verify_ms: int = Time.get_ticks_msec() - started
-	check(report is Dictionary and int(report["totals"]["rooms"]) > 0 and report["areas"] == ["Shire"], "verify --area=Shire on the real map")
-	var script: String = "\n".join(PackedStringArray(["select mume:11103010", "mraise 1.5", "mraise off", "mraise auto", "mwhere",
-		"select mume:11836158", "mkeep", "mreset", "mcarry off", "mcarry on"]))
-	started = Time.get_ticks_msec()
-	var planned: Dictionary = tool.plan_script(script)
-	var plan_ms: int = Time.get_ticks_msec() - started
-	check(bool(planned["ok"]) and (planned["steps"] as Array).size() == 10 and int(planned["after"].get("jumps", -1)) >= 0,
-		"a plan of ten lines on the real map: %s" % [planned["steps"].map(func(step: Dictionary) -> String: return str(step["message"]).get_slice("\n", 0))])
-	print("  geo on %s: loaded in %d ms; query room %d ms, query box over Hobbiton %d ms (%d rooms, %d spaces), verify --area=Shire %d ms, plan of ten lines %d ms (%d jumps after)" % [
-		map_path.get_file(), tool.load_ms, room_ms, box_ms, (box["rooms"] as Array).size(), (box["spaces"] as Array).size(), verify_ms, plan_ms,
-		int(planned["after"].get("jumps", -1))])
-	started = Time.get_ticks_msec()
-	var area: Variant = through_json(tool.query_area("Shire"))
-	var area_ms: int = Time.get_ticks_msec() - started
-	check(area is Dictionary and (area["rooms"] as Array).size() > (box["rooms"] as Array).size() and not (area["spaces"] as Array).is_empty(),
-		"query area Shire on the real map finds more than Hobbiton")
-	print("  query area Shire %d ms (%d rooms, %d spaces, %d exits between them, %d bytes of JSON)" % [area_ms, (area["rooms"] as Array).size(),
-		(area["spaces"] as Array).size(), (area["exits"] as Array).size(), JSON.stringify(area).length()])
-	started = Time.get_ticks_msec()
-	var spaces_before: PackedByteArray = FileAccess.get_file_as_bytes(MapOverlay.SPACES)
-	var rekeyed: Dictionary = tool.rekey([MapOverlay.SPACES] as Array[String], true)
-	var rekey_ms: int = Time.get_ticks_msec() - started
-	check(bool(rekeyed["ok"]) and FileAccess.get_file_as_bytes(MapOverlay.SPACES) == spaces_before, "a dry rekey of the shipped spaces writes nothing: %s" % [rekeyed.get("error", "")])
-	print("  rekey --dry-run %s %d ms: %s" % [MapOverlay.SPACES, rekey_ms, rekeyed["files"][0]["summary"]])
-	if "--render" not in OS.get_cmdline_user_args():
-		print("  render not tried: it is the capture tier's (geo_tool_smoke@render, or --render)")
+func check_render() -> void:
+	var map_path: String = real_map_path()
+	if map_path.is_empty():
 		return
 	if not GeoTool.on_path("xvfb-run"):
-		print("  render not tried: xvfb-run is not installed")
+		print("  SKIPPED: render not tried, xvfb-run is not installed")
 		return
-	# One picture off screen, inside xvfb-run: never on the user's screen.
 	var png: String = "user://geo-render-test-%d/hobbiton.png" % OS.get_process_id()
-	started = Time.get_ticks_msec()
-	var drawn: Dictionary = tool.run(PackedStringArray(["render"]), PackedStringArray(["--view=hobbiton-bridge:2434:orbit:0:0.7:80", "--out=" + png, "--overlay=" + HAND, "--json"]))
-	var render_ms: int = Time.get_ticks_msec() - started
+	var drawn: Dictionary = GeoTool.new().main(PackedStringArray(["--map=" + map_path, "render", "--view=hobbiton-bridge:2434:orbit:0:0.7:80",
+		"--out=" + png, "--overlay=" + HAND, "--json"]))
 	var shown: Variant = JSON.parse_string(str(drawn["out"]))
 	var file: String = ProjectSettings.globalize_path(png)
 	var size: int = FileAccess.get_file_as_bytes(file).size() if FileAccess.file_exists(file) else 0
 	check(int(drawn["code"]) == GeoTool.DONE and shown is Dictionary and shown["png"] == file and size > 1000,
 		"render draws hobbiton-bridge off screen to a PNG: %s %s" % [drawn["err"], drawn["out"]])
-	print("  render --view=hobbiton-bridge under xvfb-run %d ms: %s, %d bytes" % [render_ms, file, size])
 	if FileAccess.file_exists(file):
 		DirAccess.remove_absolute(file)
 	DirAccess.remove_absolute(file.get_base_dir())

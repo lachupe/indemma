@@ -1,4 +1,4 @@
-# tier: map
+# tier: fast
 extends "res://tests/test_support.gd"
 
 # The shader warm-up (ShaderWarmup; archive: tasks/igpu-rerun/TASK.md (git tag docs-archive-2026-10-21), "followups: the warm-up, 2026-10-02"): the kinds
@@ -25,21 +25,16 @@ extends "res://tests/test_support.gd"
 #     cache's chunk is put back;
 #   - a kind met that the shipped list lacks is counted once and written nowhere; a kind known is not, nor a shader
 #     made in code; under --warm-record every kind met goes to the walk's file;
-#   - in the game on adra.xml with the shipped layers: a walk into Bree and one into Moria's gate meet at most
-#     UNKNOWN_MOST kinds the shipped list lacks (they are printed: run tools/warm_kinds.sh --walk when they grow);
-#   - where the renderer draws and counts (off screen under xvfb on Mobile or Forward+, with --warm-up=on): the load
-#     waits for the pass, and the walks after it ask the renderer for no pipeline at a draw and for at most
-#     ASKED_MOST in all (headless nothing is compiled and this part is skipped: four checks, named in a line
-#     "SKIPPED, not checked" of the output. No tier runs the test off screen, so the suite never runs them: they are
-#     for the second command below, by hand).
+#   - in the game on the real map, only where the renderer draws and counts (off screen under xvfb on Mobile or Forward+,
+#     with --warm-up=on: the second command below, by hand, no tier runs it): the load waits for the pass, a walk into
+#     Bree and one into Moria's gate ask the renderer for no pipeline at a draw and for at most ASKED_MOST in all, and
+#     the kinds they meet that the shipped list lacks are printed (tools/warm_kinds.sh --walk when they grow).
 #
-#   ./run.sh --headless --script tests/shader_warmup_smoke.gd -- --map=$(tools/store_paths.py map)
+#   ./run.sh --headless --script tests/shader_warmup_smoke.gd
 #   xvfb-run -a -s "-screen 0 1280x800x24" env -u WAYLAND_DISPLAY ./run.sh --display-driver x11 \
 #       --rendering-method mobile --script tests/shader_warmup_smoke.gd -- --map=$(tools/store_paths.py map) --warm-up=on
 #
 # The shipped list is written by tools/warm_kinds.sh (ADR 0271).
-#
-# Map tier.
 
 const MapSource = preload("res://tests/map_source.gd")
 const DIRECTIONS: Array[String] = ["north", "east", "south", "west", "up", "down"]
@@ -63,16 +58,18 @@ func _initialize() -> void:
 	call_deferred("run")
 
 func run() -> void:
-	var map_path: String = real_map_path()
-	if map_path.is_empty():
+	var drawn: bool = DisplayServer.get_name() != "headless" and "--warm-up=on" in OS.get_cmdline_user_args()
+	var map_path: String = real_map_path() if drawn else ""
+	if drawn and map_path.is_empty():
 		return
-	# The first four need no map (made-up sets and the shipped list); the map is asked for first all the same, so that
-	# a run without one says so at once. Only in_the_game() loads it.
 	shipped_list()
 	pieces()
 	await pass_spreads()
 	record()
-	await in_the_game(map_path)
+	if drawn:
+		await in_the_game(map_path)
+	else:
+		print("  SKIPPED: the walk in the game, checked only off screen (xvfb) with --warm-up=on")
 	print("shader_warmup_smoke: " + ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
 
@@ -453,32 +450,6 @@ func pass_spreads() -> void:
 	await warm_stamp(list, folder, wanted)
 	await clock_through()
 	warmup.queue_free()
-	# A cold pass: the view opens with the root's 3D off, and is shown once its rooms are built.
-	var cold := ShaderWarmup.new()
-	cold.shipped_path = list
-	cold.materials_provider = WarmMaterials.of
-	root.add_child(cold)
-	cold.begin(true)
-	frames = 0
-	while cold.holding_load() and frames < 2000:
-		await process_frame
-		frames += 1
-	cold.cold = true
-	cold.view_opening(root)
-	check(cold.holding_view() and root.disable_3d, "after a cold pass the view opens with the root's 3D off")
-	for index: int in range(6):
-		cold.view_built(false)
-		await process_frame
-	check(cold.holding_view() and root.disable_3d and str(cold.progress()["piece"]) == "the first view", "held while its rooms are built")
-	frames = 0
-	while cold.holding_view() and frames < 600:
-		cold.view_built(true)
-		await process_frame
-		frames += 1
-	check(not root.disable_3d and frames < 600, "and shown once they are (%d frames after)" % frames)
-	root.disable_3d = false
-	cold.queue_free()
-	await process_frame
 	await modes(list)
 
 ## A warm-up over the made-up set at `list`, in the tree, not begun.
@@ -499,10 +470,33 @@ func through(warmup: ShaderWarmup) -> int:
 
 ## The modes of the candidate (docs/current/world-streaming.md, "Start-up, renderers and the shader warm-up"), each over the made-up set.
 func modes(list: String) -> void:
+	var cold: ShaderWarmup = made(list)
 	var none: ShaderWarmup = made(list)
 	none.hold = ShaderWarmup.Hold.NONE
-	none.begin(true)
-	await through(none)
+	var held: ShaderWarmup = made(list)
+	var early: ShaderWarmup = made(list)
+	early.free_early = true
+	for warmup: ShaderWarmup in [cold, none, held, early]:
+		warmup.begin(true)
+	for warmup: ShaderWarmup in [cold, none, held, early]:
+		await through(warmup)
+	var frames: int = 0
+	cold.cold = true
+	cold.view_opening(root)
+	check(cold.holding_view() and root.disable_3d, "after a cold pass the view opens with the root's 3D off")
+	for index: int in range(6):
+		cold.view_built(false)
+		await process_frame
+	check(cold.holding_view() and root.disable_3d and str(cold.progress()["piece"]) == "the first view", "held while its rooms are built")
+	frames = 0
+	while cold.holding_view() and frames < 600:
+		cold.view_built(true)
+		await process_frame
+		frames += 1
+	check(not root.disable_3d and frames < 600, "and shown once they are (%d frames after)" % frames)
+	root.disable_3d = false
+	cold.queue_free()
+	await process_frame
 	none.cold = true
 	none.view_opening(root)
 	check(not none.holding_view() and not root.disable_3d, "--warm-hold=none: a view after a cold pass is not held")
@@ -531,9 +525,6 @@ func modes(list: String) -> void:
 		"every kind the set had left is compiled in the tail after the view (%d of %d)" % [hurried.tail_kinds, left_before])
 	hurried.queue_free()
 	await process_frame
-	var held: ShaderWarmup = made(list)
-	held.begin(true)
-	await through(held)
 	held.cold = true
 	held.view_opening(root)
 	check(held.holding_view() and root.disable_3d and held.offers_let_in(), "a cold pass's held first view offers LET ME IN")
@@ -547,10 +538,6 @@ func modes(list: String) -> void:
 	held.queue_free()
 	await process_frame
 	# The blind hold with the pass's view freed early: gone in the frame the view is shown.
-	var early: ShaderWarmup = made(list)
-	early.free_early = true
-	early.begin(true)
-	await through(early)
 	early.cold = true
 	early.view_opening(root)
 	check(early.holding_view() and root.disable_3d and early.get_node_or_null("WarmView") != null,
@@ -579,7 +566,7 @@ func modes(list: String) -> void:
 	hidden.hold = ShaderWarmup.Hold.HIDDEN
 	hidden.begin(true)
 	var had_view: bool = false
-	var frames: int = 0
+	frames = 0
 	while hidden.holding_load() and frames < 2000:
 		await process_frame
 		frames += 1
@@ -751,9 +738,7 @@ func in_the_game(map_path: String) -> void:
 	app.initial_reference = "local:117089"
 	app.startup.log_path = ""
 	app.startup_watch.begin_load(map_path, MapSource.OVERLAY)
-	# Whether the renderer draws and counts: only off screen under xvfb with --warm-up=on. Headless the pass never
-	# begins, and the four checks under `if drawn` below are not run; the line at the end says so.
-	var drawn: bool = warmup.begun
+	check(warmup.begun, "the pass begins with the load")
 	var held: int = 0
 	while app.loading:
 		await process_frame
@@ -763,20 +748,17 @@ func in_the_game(map_path: String) -> void:
 		failed = true
 		return
 	app.window.budget.log_path = ""
-	if drawn:
-		check(warmup.set_done and warmup.shown > 0, "the load waited for the pass (%d frames held): %d of %d kinds shown, %d not made" % [
-			held, warmup.shown, warmup.total, warmup.skipped])
-		# The Compatibility renderer's pass (MapLighting.warm_up()) is not this renderer's, with --warm-up=on either.
-		var old: Dictionary = app.lighting.warm_progress()
-		check(not MapLighting.warm_wanted() and not bool(old["warmed"]) and not bool(old["active"])
-			and app.lighting.get_node_or_null("WarmUp") == null, "and MapLighting's own pass did not run beside it")
+	check(warmup.set_done and warmup.shown > 0, "the load waited for the pass (%d frames held): %d of %d kinds shown, %d not made" % [
+		held, warmup.shown, warmup.total, warmup.skipped])
+	var old: Dictionary = app.lighting.warm_progress()
+	check(not MapLighting.warm_wanted() and not bool(old["warmed"]) and not bool(old["active"])
+		and app.lighting.get_node_or_null("WarmUp") == null, "and MapLighting's own pass did not run beside it")
 	await settle_scene()
 	var waited: int = 0
 	while warmup.progress()["active"] and waited < 3000:
 		await process_frame
 		waited += 1
-	if drawn:
-		check(not warmup.progress()["active"] and not root.disable_3d, "the pass is over and the view shown: %s" % warmup.summary())
+	check(not warmup.progress()["active"] and not root.disable_3d, "the pass is over and the view shown: %s" % warmup.summary())
 	var unknown_before: int = warmup.met.size()
 	var asked_before: int = CompileWait.pipelines_asked()
 	var draw_before: int = RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_DRAW)
@@ -789,16 +771,10 @@ func in_the_game(map_path: String) -> void:
 	if warmup.met.size() > UNKNOWN_MOST:
 		print("WARNING: the start and the walks into Bree and Moria's gate meet %d kinds the shipped list lacks, more than %d (%d of them in the walks): run tools/warm_kinds.sh --walk" % [
 			warmup.met.size(), UNKNOWN_MOST, unknown.size()])
-	if drawn:
-		var asked: int = CompileWait.pipelines_asked() - asked_before
-		var at_draw: int = RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_DRAW) - draw_before
-		check(at_draw == 0 and asked <= ASKED_MOST, "after the pass the walks ask for no pipeline at a draw (%d) and for at most %d in all (%d)" % [
-			at_draw, ASKED_MOST, asked])
-	else:
-		print(("  SKIPPED, not checked (%s, %s: nothing is compiled or counted here), 4 checks: the load waited for the pass; "
-			+ "MapLighting's own pass did not run beside it; the pass is over and the view shown; after the pass the walks ask "
-			+ "for no pipeline at a draw and for at most %d in all. They run only off screen (xvfb) with --warm-up=on, "
-			+ "which no tier of the suite does.") % [DisplayServer.get_name(), RenderPath.method(), ASKED_MOST])
+	var asked: int = CompileWait.pipelines_asked() - asked_before
+	var at_draw: int = RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_DRAW) - draw_before
+	check(at_draw == 0 and asked <= ASKED_MOST, "after the pass the walks ask for no pipeline at a draw (%d) and for at most %d in all (%d)" % [
+		at_draw, ASKED_MOST, asked])
 
 func settle_scene() -> void:
 	var quiet: int = 0

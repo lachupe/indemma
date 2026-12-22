@@ -92,7 +92,8 @@ The changelog comes from the merged branches' `Changelog:` trailers; a `--change
 file and nothing was dropped. A package whose world needs no bake but whose props layer is stale bakes the layer itself.
 **Preflight (FEAT.357).** Right after the found step, before `land.sh` and its bake, `tools/preflight.sh` (about two and a half
 minutes) runs what can fail without a bake: the Python modules of the preflight tier (`tools/preflight.py modules`: by rule those that read
-committed data and no file the bake writes; `--why` gives every module's class), every map-bound file checked against the map
+committed data and no file the bake writes; `--why` gives every module's class; when `bake/needs.py` says a bake follows,
+`modules --bake`: every module that needs no baked world, but those of the landing machinery and the change-only ones), every map-bound file checked against the map
 (`tools/preflight.py map-bound`: the stamped files, `relief.json` through the bake's own refusal, the room-keyed files, and the tier's
 modules that check the rest), and `place_by_hand.py check` of the specs the package applied (a stale, lost or clashing line fails;
 exits that do not meet are counted), and two pre-bake probes (Fable's exits3 review R4): the bake's input guards
@@ -308,7 +309,7 @@ The standing rules behind the skill indemma-run-batch (moved from AGENTS.md, 202
 **For**: report branch, SHA and gate evidence so the integrator can land without asking.
 
 ```
-tools/quick_gate.sh --landing --add-test=editor_smoke  # hand-over gate plus the editor check
+tools/quick_gate.sh --landing --add-test=clashes_smoke  # hand-over gate plus the clash check
 tools/handover_check.sh --what="FEAT.80 mput in worlds" --left="a look in the live editor"
 git push -u origin feat/my-edits
 ```

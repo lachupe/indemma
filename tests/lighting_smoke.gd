@@ -1,4 +1,5 @@
 # tier: map
+# world: readonly
 extends "res://tests/test_support.gd"
 
 
@@ -39,8 +40,6 @@ func add_lamp_town(catalogue: MapCatalogue) -> Array[String]:
 
 
 func run() -> void:
-	if not bake_ready():
-		return
 	var catalogue := MapCatalogue.new()
 	add_sky_rooms(catalogue)
 	add_mouth_rooms(catalogue)

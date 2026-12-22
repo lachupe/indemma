@@ -91,50 +91,6 @@ func _watch_script_errors() -> ScriptErrors:
 	OS.add_logger(errors)
 	return errors
 
-var bake_mode: String = _choose_bake()
-var bake_refused: String = _refuse_stale_bake()
-
-func _choose_bake() -> String:
-	for argument: String in OS.get_cmdline_user_args():
-		if argument == "--bake=quick":
-			OS.set_environment(BakeFolder.WORLD_FINE_ENV, quick_world_dir())
-	if BakeFolder.trial().is_empty():
-		return "release"
-	var info: Variant = BakeFolder.read_world()
-	var surface: Variant = (info as Dictionary).get("surface", {}) if info is Dictionary else {}
-	return str((surface as Dictionary).get("mode", "release")) if surface is Dictionary else "release"
-
-func _refuse_stale_bake() -> String:
-	if not OS.get_cmdline_user_args().has("--bake=quick"):
-		return ""
-	var dir: String = quick_world_dir()
-	var why: String = ""
-	if not FileAccess.file_exists(dir.path_join("world.json")):
-		why = "no quick bake in %s (tools/height_quick_world.sh makes it)" % dir
-	elif not quick_world_current():
-		why = "the quick bake in %s is not current: it was made by other bake code or from another map (tools/height_quick_world.sh makes it again)" % dir
-	if not why.is_empty():
-		_support_failures.append("--bake=quick: " + why)
-		printerr("test_support: FAILED: --bake=quick: " + why)
-	return why
-
-static func quick_world_dir() -> String:
-	var dir: String = OS.get_environment("MUME_QUICK_WORLD")
-	if dir.is_empty():
-		var output: Array = []
-		OS.execute("git", ["rev-parse", "--path-format=absolute", "--git-common-dir"], output)
-		dir = (str(output[0]) if not output.is_empty() else "").strip_edges().path_join("height-quick-world")
-	return dir
-
-static func quick_world_current() -> bool:
-	return OS.execute("bash", [ProjectSettings.globalize_path("res://tools/height_quick_world.sh"), "--check"], []) == 0
-
-func bake_ready() -> bool:
-	if bake_refused.is_empty():
-		return true
-	end_test(1)
-	return false
-
 static func _default_deadline() -> float:
 	var given: String = OS.get_environment("INDEMMA_TIMEOUT")
 	var limit: float = given.to_float() if given.is_valid_float() else 900.0
@@ -264,13 +220,21 @@ func bake_made_up(map: MapCatalogue, overlay: MapOverlay = null) -> void:
 	check_eq(BakedFixture.ways(map, overlay), "", "the made-up map's edges and ways are baked")
 
 func open_baked_map(map_path: String) -> BakedMapLoad.Loaded:
+	var laid: BakedMapLoad.Loaded = load(WORLD_HOLDER).laid(map_path) if world_readonly else _own_baked_map(map_path)
+	check(laid.error.is_empty(), "the baked map is opened as the game opens it %s" % laid.error)
+	return laid
+
+func _own_baked_map(map_path: String) -> BakedMapLoad.Loaded:
 	var opts := BakedMapLoad.Options.new()
 	opts.seeding = RoomSeeding.seeded_items
 	var laid: BakedMapLoad.Loaded = BakedMapLoad.open_map(map_path, opts)
-	check(laid.error.is_empty(), "the baked map is opened as the game opens it %s" % laid.error)
 	if laid.error.is_empty():
 		BakedMapLoad.commit(laid.overlay)
 	return laid
+
+func open_baked_parts(map_path: String) -> Dictionary:
+	var laid: BakedMapLoad.Loaded = open_baked_map(map_path)
+	return {"catalogue": laid.catalogue, "overlay": laid.overlay} if laid.error.is_empty() else {"error": laid.error}
 
 func made_up_catalogue(rooms: Dictionary) -> MapCatalogue:
 	var map := MapCatalogue.new()

@@ -1,10 +1,10 @@
-# tier: map
+# tier: fast
 extends "res://tests/test_support.gd"
 
 # The view modes (FEAT.291): high view, third person, first person; V goes round them in that order and Shift+V the
 # other way, each has its own action, the mode is the one value the settings file and the profile keep, and third
-# person stands at the high view's tilt under a roof or in an instance and is itself again outside. The rooms are found
-# by rule on the map (an outdoor room with a way into an indoor one; a room of an instance), never named.
+# person stands at the high view's tilt under a roof or in an instance and is itself again outside. The rooms are
+# the small world's: a lane with a way into the hall, the hall, and the instance.
 #   - A settings file written before the mode (first_person: true) starts in first person.
 #   - Three presses of V outdoors go high -> third -> first -> high; Shift+V goes the other way; the direct actions go
 #     to their mode. Third person is low (its preset), keeps the way the camera faces; the high view faces north.
@@ -13,9 +13,9 @@ extends "res://tests/test_support.gd"
 #   - The mode and the orbit modes' tilts and zooms are the profile's: kept in its preferences and given back when it is
 #     played; a profile saved with first_person: true plays in first person, and the old key goes once the mode is saved.
 #
-#   ./run.sh --headless --script tests/view_modes_smoke.gd -- --map=/path/to/arda.xml
+#   ./run.sh --headless --script tests/view_modes_smoke.gd
 
-const MapSource = preload("res://tests/map_source.gd")
+const SmallWorld = preload("res://tests/small_world.gd")
 const Store = preload("res://src/runtime/profile/profile_store.gd")
 
 var failed: bool = false
@@ -39,9 +39,6 @@ func mode() -> StringName:
 	return app.camera_controller.mode()
 
 func run() -> void:
-	var map_path: String = real_map_path()
-	if map_path.is_empty():
-		return
 	check(CameraController.mode_in({"first_person": true}) == CameraController.FIRST_PERSON, "an old file's first_person: true is first person")
 	check(CameraController.mode_in({"first_person": false}) == CameraController.HIGH_VIEW and CameraController.mode_in({}) == CameraController.HIGH_VIEW
 		and CameraController.mode_in(null) == CameraController.HIGH_VIEW, "and nothing, or false, the high view")
@@ -57,22 +54,16 @@ func run() -> void:
 	await settle()
 	# As the explorer reads the user settings at its start (MapExplorer: start_view_mode = CameraController.mode_in(settings)).
 	app.start_view_mode = CameraController.mode_in({"first_person": true})
-	app.startup_watch.begin_load(map_path, MapSource.OVERLAY)
-	if not await await_until(func() -> bool: return not app.loading, 300.0, "the map load"):
+	if not await SmallWorld.load_into(self, app):
 		return
 	await settle(5)
 	check(app.first_person and mode() == CameraController.FIRST_PERSON, "a settings file with first_person: true starts in first person")
 	check(str(app.settings.saved().get("view_mode", "")) == "first" and not app.settings.saved().has("first_person"),
 		"and the file is written with the mode alone: %s" % [app.settings.saved().get("view_mode")])
 
-	var places: Dictionary = find_places()
-	var outdoors: String = places.get("outdoors", "")
-	var indoors: String = places.get("indoors", "")
-	var instance: String = places.get("instance", "")
-	check(not outdoors.is_empty() and not indoors.is_empty(), "the map has an outdoor room with a way into an indoor one: %s, %s" % [outdoors, indoors])
-	if outdoors.is_empty():
-		end_test(1)
-		return
+	var outdoors: String = "1"
+	var indoors: String = SmallWorld.HALL
+	var instance: String = SmallWorld.INSTANCE
 	app.navigator.confirm_room(outdoors, true)
 	await settle(5)
 	app.camera_controller.focus_room()
@@ -140,15 +131,12 @@ func run() -> void:
 	check(is_equal_approx(app.rig.pitch, third.x) and app.rig.third and app.rig.least_pitch < 0.0,
 		"back outdoors it is third person again, its tilt free to under the figure's level: %.2f (least %.2f)" % [app.rig.pitch,
 			app.rig.least_pitch])
-	if not instance.is_empty():
-		app.navigator.confirm_room(instance, true)
-		await settle(8)
-		check(is_equal_approx(app.rig.pitch, high.x), "in an instance (%s) too: %.2f" % [instance, app.rig.pitch])
-		app.navigator.confirm_room(outdoors, true)
-		await settle(8)
-		check(is_equal_approx(app.rig.pitch, third.x), "and out of it third person again: %.2f" % app.rig.pitch)
-	else:
-		print("view modes: no instance room found on this map; the instance case is not checked")
+	app.navigator.confirm_room(instance, true)
+	await settle(8)
+	check(is_equal_approx(app.rig.pitch, high.x), "in an instance (%s) too: %.2f" % [instance, app.rig.pitch])
+	app.navigator.confirm_room(outdoors, true)
+	await settle(8)
+	check(is_equal_approx(app.rig.pitch, third.x), "and out of it third person again: %.2f" % app.rig.pitch)
 	# First person and back from third person, indoors and out.
 	app.commands.run_bound("#view first")
 	await settle(2)
@@ -193,30 +181,3 @@ func run() -> void:
 	check(mode() == CameraController.THIRD_PERSON, "a profile with a view of its own keeps it: %s" % mode())
 	print("View modes smoke: %d checks" % checks_run)
 	end_test(1 if failed else 0)
-
-## An outdoor room of the world with a way into an indoor room of the world, and a room of an instance, by rule.
-func find_places() -> Dictionary:
-	var catalogue: MapCatalogue = app.catalogue
-	var layout: MapLayout = catalogue.layout
-	var found: Dictionary = {}
-	var ids: Array = catalogue.rooms.keys()
-	ids.sort()
-	for id: String in ids:
-		if found.has("instance") and found.has("outdoors"):
-			break
-		if not found.has("instance") and layout.realised(id) and layout.frame_of(id) != MapLayout.WORLD:
-			found["instance"] = id
-		if found.has("outdoors") or not layout.realised(id) or layout.frame_of(id) != MapLayout.WORLD \
-				or MapPresentation.is_indoor(catalogue, app.overlay, id):
-			continue
-		var exits: Dictionary = catalogue.exits_of(id)
-		for direction: String in exits:
-			for target: String in ExitRule.of_room(catalogue.rooms, id, direction):
-				if catalogue.rooms.has(target) and layout.realised(target) and layout.frame_of(target) == MapLayout.WORLD \
-						and MapPresentation.is_indoor(catalogue, app.overlay, target):
-					found["outdoors"] = id
-					found["indoors"] = target
-					break
-			if found.has("outdoors"):
-				break
-	return found

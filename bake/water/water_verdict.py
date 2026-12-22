@@ -1,6 +1,6 @@
 """The water's rules as code (water track S1, docs: the design's section 3): fault functions that say, of a baked world's final land, where
 the water, its banks, its closed sides, its decks and its steps break a rule any correct map satisfies. A rule names no room and no map
-number; a count of faults is a report (the census, verify's notes, the ratchet of tests/test_water_verdict_ratchet.py that may only go down).
+number; a count of faults is a report (the census, verify's notes).
 
     R1 bank_faults       no dry point within BANK_REACH of water stands under the lowest sheet of the water within that reach (a door's threshold is left: it opens onto water on purpose)
     R2 shore_faults      the land of every dry point beside water (the shore ring) is not under the water's sheet beside it

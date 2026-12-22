@@ -3,7 +3,7 @@ extends "res://tests/test_support.gd"
 
 # FEAT.403, the props editor's kind search: it reads names as they are shown, so a space and an underscore are the same
 # ("weapon rack" finds weapon_rack), a typed look or side is left off, and a search that finds nothing says so in the list
-# and chooses nothing. editor_smoke.gd has the editor itself.
+# and chooses nothing.
 #
 #   ./run.sh --headless --script tests/editor_kind_search_smoke.gd
 

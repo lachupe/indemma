@@ -1,4 +1,5 @@
 # tier: map
+# world: readonly
 extends "res://tests/test_support.gd"
 
 # Every way in's piece stands at the side its way leaves the room by (FIX.531, the user, 2026-11-15: "One of the most critical issues is
@@ -12,7 +13,6 @@ extends "res://tests/test_support.gd"
 #   ./run.sh --headless --script tests/entrance_position_smoke.gd -- --map=/path/to/arda.xml
 
 const MapSource = preload("res://tests/map_source.gd")
-const MapReportTool = preload("res://tools/map_report.gd")
 const Census = preload("res://tools/entrance_position_census.gd")
 const RATCHET: String = "res://tests/entrance_position_ratchet.json"
 const HELD: Array[String] = ["middle", "outside", "wrong_side", "undrawn"]
@@ -23,7 +23,7 @@ func _initialize() -> void: call_deferred("run")
 
 func run() -> void:
 	var map_path: String = MapSource.require()
-	var loaded: Dictionary = MapReportTool.load_map(map_path, MapSource.stack([MapSource.OVERLAY]))
+	var loaded: Dictionary = open_baked_parts(map_path)
 	check(not loaded.has("error"), "the map loads: %s" % str(loaded.get("error", "")))
 	if loaded.has("error"):
 		end_test(1)

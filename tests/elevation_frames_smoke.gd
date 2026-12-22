@@ -15,6 +15,7 @@ static func land(x: int, y: int) -> float:
 
 func run() -> void:
 	check_made_up()
+	check_shell_level()
 	var map_path: String = ""
 	for argument: String in OS.get_cmdline_user_args():
 		if argument.begins_with("--map="):
@@ -53,6 +54,33 @@ func check_made_up() -> void:
 	var drawn: Dictionary = LandRead.border_way(layout, "1", "up")
 	check(LandRead.has_ledge(layout, "1") and str(drawn.get("kind", "")) == "stairs" and is_equal_approx(float(drawn.get("rise", 0.0)), 6.0),
 		"and the way up is drawn as steps cut into the slope by the grid's rise of 6: %s" % [drawn])
+
+static func level_land(_x: int, _y: int) -> float:
+	return 10.0
+
+func check_shell_level() -> void:
+	var map := MapCatalogue.new()
+	LayoutOrder.add_room(map, "1", Vector3i(0, 0, 1), "HILLS", {"east": "2"}, {}, "A Slope")
+	LayoutOrder.add_room(map, "2", Vector3i(1, 0, 1), "HILLS", {"west": "1"}, {}, "A Cave")
+	var layout: MapLayout = map.layout
+	BakedFixture.land(layout, level_land)
+	LayoutSpaces.apply_spaces(layout, {}, null, {})
+	LayoutLand.apply_elevation(layout, {"heights": {"2": 1.0}})
+	var east: int = 1 + Grid.SIDES.find("east")
+	var was_given: bool = WayRules.shell_given
+	var was_rooms: Dictionary = WayRules.shell_rooms
+	WayRules.shell_given = true
+	WayRules.shell_rooms = {}
+	check(is_equal_approx(MapElevation.controls(map, "1")[east], 0.5) and not MapElevation.controls(map, "2").is_empty(),
+		"Two rooms the relief draws meet halfway: %s" % [MapElevation.controls(map, "1")])
+	WayRules.shell_rooms = {"2": true}
+	var beside: PackedFloat32Array = MapElevation.controls(map, "1")
+	check(is_equal_approx(beside[east], 1.0), "Beside a room the cave shell draws, the ground comes up to its floor at their side: %s" % [beside])
+	check(MapElevation.controls(map, "2").is_empty(), "The shell's room keeps its own level: the relief lifts nothing in it")
+	WayRules.shell_rooms = {"1": true, "2": true}
+	check(MapElevation.controls(map, "1").is_empty() and MapElevation.controls(map, "2").is_empty(), "Two shell rooms: the shell alone shapes their floors")
+	WayRules.shell_given = was_given
+	WayRules.shell_rooms = was_rooms
 
 func check_map(map_path: String) -> void:
 	var world: Node = load("res://scenes/world.tscn").instantiate()
