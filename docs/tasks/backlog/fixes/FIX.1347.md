@@ -11,10 +11,11 @@ topic_plan: "self"
 fast_check: "The made-up case of the acceptance as a rule test"
 deep_check: "The ticket's rooms after the bake or in play"
 implementers: ["509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "Big Stabilization"]
-stage: "in-progress"
-branch: "fix/1347-stated-dry-1222"
+stage: "handed-over"
+branch: "fix/1347-stated-dry-1222@9b475cef74"
 worktree: "mume3d-f1131"
-assignment: {"session": "509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "name": "Big Stabilization", "machine": "archalpha", "worktree": "mume3d-f1131", "branch": "fix/1347-stated-dry-1222", "started": "2026-12-22T01:33:02Z"}
+stage_note: "LAND (REVIEW-15). Later land bake; after the merge run tools/readings_water.py --dry-rooms-only and commit."
+assignment: {"session": "509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "name": "Big Stabilization", "machine": "archalpha", "worktree": "mume3d-f1131", "branch": "fix/1347-stated-dry-1222@9b475cef74", "started": "2026-12-22T08:03:48Z"}
 ---
 
 # FIX.1347 — Rooms whose words say dry land or a dry bed are still laid as water, and a bridge gets no bank there
