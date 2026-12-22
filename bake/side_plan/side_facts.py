@@ -473,7 +473,7 @@ TERRAIN_ROOMS = ("HILLS", "MOUNTAINS")
 NEAR_BEYOND = ((0, -1), (0, 1), (1, -1), (1, 0), (1, 1), (2, 0))
 # rooms the side strips' clearance cone does not see (no stand area of their own: a house, a cave, a town) and rooms of a way up or
 # down (the stage holds the land between such a pair under the upper floor, planes_faces.UPDOWN_REACH): no mass beside them
-NO_MASS_BESIDE = ("INDOORS", "CAVERN", "TUNNEL", "CITY")
+NO_MASS_BESIDE = vocab.terrain("walled")
 # ... and a room whose name says it is a cave's mouth or a way under the rock (119109 Mouth of a Cavernous Passage beside the Cavernous
 # Maw): its mouth is the cave's, never under a mass
 CAVE_MOUTH = re.compile(r"\b(caves?|cavern\w*|grottos?|mouth|maw|tunnels?|mines?|mineshafts?|passages?)\b", re.I)

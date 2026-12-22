@@ -60,7 +60,8 @@ static func window_x(land: Dictionary, per: int, origin: Vector3i, i: int) -> fl
 static func window_z(land: Dictionary, per: int, origin: Vector3i, j: int) -> float:
 	return (float(j) / per - float(land["north"]) - 0.5 + origin.y) * Grid.SIZE
 
-static func make(land: FrameLandFile, frame: StringName, origin: Vector3i, grounds: Array, shown: int, floors: Array = []) -> Dictionary:
+static func make(land: FrameLandFile, frame: StringName, origin: Vector3i, grounds: Array, shown: int, floors: Array = [],
+		voids: Array[Rect2] = []) -> Dictionary:
 	var e: Dictionary = land.entry(frame)
 	var header: Dictionary = land.header
 	var body: PackedByteArray = land.body
@@ -70,6 +71,20 @@ static func make(land: FrameLandFile, frame: StringName, origin: Vector3i, groun
 	var wide: int = int(e["wide"]) * per
 	var deep: int = int(e["deep"]) * per
 	var lift: float = float(origin.z) * float(header.get("level_height", 4.6))
+	var blocked := PackedByteArray()
+	if not voids.is_empty():
+		blocked.resize(wide * deep)
+		blocked.fill(0)
+		var west: float = float(e["west"])
+		var north: float = float(e["north"])
+		for rect: Rect2 in voids:
+			var i0: int = maxi(floori((rect.position.x / Grid.SIZE - west + float(origin.x) + 0.5) * per), 0)
+			var i1: int = mini(ceili((rect.end.x / Grid.SIZE - west + float(origin.x) + 0.5) * per) - 1, wide - 1)
+			var j0: int = maxi(floori((rect.position.y / Grid.SIZE + north - float(origin.y) + 0.5) * per), 0)
+			var j1: int = mini(ceili((rect.end.y / Grid.SIZE + north - float(origin.y) + 0.5) * per) - 1, deep - 1)
+			for j: int in range(j0, j1 + 1):
+				for i: int in range(i0, i1 + 1):
+					blocked[j * wide + i] = 1
 	var families: Array = header.get("families", [])
 	var count: int = int(e["count"])
 	var at: int = int(e["offset"])
@@ -112,6 +127,9 @@ static func make(land: FrameLandFile, frame: StringName, origin: Vector3i, groun
 		var z1: float = window_z(e, per, origin, j + 1)
 		while i < wide:
 			var k: int = j * wide + i
+			if not blocked.is_empty() and blocked[k] != 0:
+				i += 1
+				continue
 			var kind: int = kinds[k]
 			if kind == ROCK:
 				i += 1
@@ -152,7 +170,7 @@ static func make(land: FrameLandFile, frame: StringName, origin: Vector3i, groun
 				continue
 			var run: int = i + 1
 			while run < wide and run - i < RUN_MOST and kinds[j * wide + run] == kind and waters[j * wide + run] == w and heights[j * wide + run] == h \
-					and not tapered(corners, wide, j, run):
+					and not tapered(corners, wide, j, run) and (blocked.is_empty() or blocked[j * wide + run] == 0):
 				run += 1
 			var x0: float = window_x(e, per, origin, i)
 			var x1: float = window_x(e, per, origin, run)
@@ -168,6 +186,8 @@ static func make(land: FrameLandFile, frame: StringName, origin: Vector3i, groun
 		for i: int in range(wide - 1):
 			var k: int = j * wide + i
 			if kinds[k] == ROCK or kinds[k + 1] == ROCK:
+				continue
+			if not blocked.is_empty() and blocked[k] != 0 and blocked[k + 1] != 0:
 				continue
 			var step: float = heights[k] - heights[k + 1]
 			if is_zero_approx(step):
@@ -190,7 +210,8 @@ static func make(land: FrameLandFile, frame: StringName, origin: Vector3i, groun
 		while i < wide:
 			var k: int = j * wide + i
 			var step: float = heights[k] - heights[k + wide]
-			if kinds[k] == ROCK or kinds[k + wide] == ROCK or is_zero_approx(step):
+			if kinds[k] == ROCK or kinds[k + wide] == ROCK or is_zero_approx(step) \
+					or (not blocked.is_empty() and blocked[k] != 0 and blocked[k + wide] != 0):
 				i += 1
 				continue
 			var run: int = i + 1
@@ -199,6 +220,7 @@ static func make(land: FrameLandFile, frame: StringName, origin: Vector3i, groun
 			var start := verts.size()
 			while run < wide and not edge_tapered(corners, first, first + 1) and kinds[j * wide + run] != ROCK and kinds[j * wide + run + wide] != ROCK \
 					and not edge_tapered(corners, (j + 1) * (wide + 1) + run, (j + 1) * (wide + 1) + run + 1) \
+					and (blocked.is_empty() or blocked[j * wide + run] == 0 or blocked[(j + 1) * wide + run] == 0) \
 					and heights[j * wide + run] == heights[k] and heights[j * wide + run + wide] == heights[k + wide] \
 					and faces[j * wide + run] == faces[k] and faces[j * wide + run + wide] == faces[k + wide] \
 					and retaining_body(j * wide + run, j * wide + run + wide, step, kinds, waters, cover, levels, sockets) == retaining:
@@ -214,7 +236,7 @@ static func make(land: FrameLandFile, frame: StringName, origin: Vector3i, groun
 			if retaining != 0:
 				mark_masonry(masonry, verts, cols, start, retaining, levels.get(retaining, lo))
 			i = run
-	add_far(e, per, origin, kinds, waters, far, ground, bed, [verts, norms, cols], sheets, shown, cut + lift, lift)
+	add_far(e, per, origin, kinds, waters, far, ground, bed, [verts, norms, cols], sheets, shown, cut + lift, lift, voids)
 	var water: Dictionary = {}
 	for id: Variant in sheets:
 		water[id] = [(sheets[id] as Dictionary)["verts"], (sheets[id] as Dictionary)["norms"], (sheets[id] as Dictionary)["cols"]]
@@ -276,7 +298,7 @@ static func join_banks(corners: PackedFloat32Array, heights: PackedFloat32Array,
 static func floors_of(holes: Array[Dictionary]) -> Array:
 	var out: Array = []
 	for hole: Dictionary in holes:
-		if bool(hole.get("virtual", false)) or bool(hole.get("left_to_land", false)) or not hole.has("floor"):
+		if bool(hole.get("virtual", false)) or bool(hole.get("left_to_land", false)) or bool(hole.get("void", false)) or not hole.has("floor"):
 			continue
 		var floor: float = float(hole["floor"])
 		if hole.has("socket"):
@@ -299,7 +321,10 @@ static func floors_of(holes: Array[Dictionary]) -> Array:
 			for k: int in range(9):
 				least = minf(least, relief[ReliefMaths.LIFT_AT + k])
 			floor += least
-		out.append({"rect": hole["rect"], "floor": floor})
+		var plot := {"rect": hole["rect"], "floor": floor}
+		if bool(hole.get("over_dike", false)):
+			plot["over_dike"] = true
+		out.append(plot)
 	return out
 
 static func drawn_heights(land: FrameLandFile, frame: StringName, origin: Vector3i, shown: int, floors: Array = [], plots := PackedByteArray(),
@@ -341,10 +366,12 @@ static func under_floors(heights: PackedFloat32Array, e: Dictionary, per: int, o
 	var west: float = window_x(e, per, origin, 0)
 	var north: float = window_z(e, per, origin, 0)
 	var grades: Dictionary[int, Vector2] = {}
+	var dug: Dictionary[int, bool] = {}
 	for found: Variant in floors:
 		var rect: Rect2 = (found as Dictionary)["rect"]
 		var top: float = float((found as Dictionary)["floor"]) + SurfaceRank.offset(SurfaceRank.Layer.FRAME_LAND)
 		var socket := bool(found.get("socket", false))
+		var over_dike := bool(found.get("over_dike", false))
 		var storey := int(found.get("storey", 0))
 		var limit := rect.grow(1.5 + minf(step, 2.0)) if socket else rect
 		var i0: int = maxi(ceili((limit.position.x - west) / step - 0.5), 0)
@@ -372,10 +399,12 @@ static func under_floors(heights: PackedFloat32Array, e: Dictionary, per: int, o
 						sockets[k] = 1
 				else:
 					heights[k] = minf(heights[k], top)
-				if not plots.is_empty() and plots[k] == OPEN:
+				if over_dike:
+					dug[k] = true
+				elif not plots.is_empty() and plots[k] == OPEN:
 					plots[k] = ROOM
 	for k: int in grades:
-		if plots[k] == OPEN:
+		if plots[k] == OPEN and not dug.has(k):
 			heights[k] = lerpf(grades[k].y, heights[k], smoothstep(1.5, 1.5 + minf(step, 2.0), grades[k].x))
 
 ## The taper's band in points: EDGE_CELLS cells at `per` points a cell, at most a quarter of the land's narrower side (`wide` by `deep`
@@ -482,7 +511,7 @@ static func sheet_patch(sheets: Dictionary, w: int, a: Vector3, b: Vector3, c: V
 	quad(sheet["verts"], sheet["norms"], sheet["cols"], a, b, c, d, Vector3.UP, Color.WHITE)
 
 static func add_far(e: Dictionary, per: int, origin: Vector3i, kinds: PackedByteArray, waters: PackedByteArray, far: float, ground: Color,
-		bed: Color, arrays: Array, sheets: Dictionary, shown: int, cut: float, lift: float) -> void:
+		bed: Color, arrays: Array, sheets: Dictionary, shown: int, cut: float, lift: float, voids: Array[Rect2] = []) -> void:
 	if is_nan(far):
 		return
 	var wide: int = int(e["wide"]) * per
@@ -515,6 +544,22 @@ static func add_far(e: Dictionary, per: int, origin: Vector3i, kinds: PackedByte
 	strips.append([Rect2(east, north - FAR, FAR, FAR), border_sea(e, kinds, waters, wide, deep, 0, wide - 1)])
 	strips.append([Rect2(west - FAR, south, FAR, FAR), border_sea(e, kinds, waters, wide, deep, 1, 0)])
 	strips.append([Rect2(east, south, FAR, FAR), border_sea(e, kinds, waters, wide, deep, 1, wide - 1)])
+	for hole: Rect2 in voids:
+		var remaining: Array = []
+		for band: Array in strips:
+			var area: Rect2 = band[0]
+			var overlap := area.intersection(hole)
+			if not overlap.has_area():
+				remaining.append(band)
+				continue
+			for part: Rect2 in [
+				Rect2(area.position, Vector2(area.size.x, overlap.position.y - area.position.y)),
+				Rect2(area.position.x, overlap.end.y, area.size.x, area.end.y - overlap.end.y),
+				Rect2(area.position.x, overlap.position.y, overlap.position.x - area.position.x, overlap.size.y),
+				Rect2(overlap.end.x, overlap.position.y, area.end.x - overlap.end.x, overlap.size.y)]:
+				if part.has_area():
+					remaining.append([part, band[1]])
+		strips = remaining
 	for strip: Array in strips:
 		var rect: Rect2 = strip[0]
 		var w: int = strip[1]

@@ -266,26 +266,7 @@ float road_fbm(vec2 p, float pixel) {
 	}
 	return sum / total;
 }
-// Loose stones, at most one to a cell of `cell` units, at a jittered point: x is how much of
-// this point a stone covers, y how lit its face is from the north-west, z its own tone.
-vec3 road_stones(vec2 p, float cell, float chance, float pixel) {
-	vec2 q = p / cell;
-	ivec2 c = ivec2(floor(q));
-	if (cell_hash(c + ivec2(31, 17)) > chance) {
-		return vec3(0.0);
-	}
-	vec2 f = fract(q);
-	vec2 centre = 0.3 + vec2(cell_hash(c), cell_hash(c + ivec2(7, 3))) * 0.4;
-	float radius = mix(0.12, 0.24, cell_hash(c + ivec2(5, 11)));
-	vec2 d = (f - centre) * vec2(1.0, 0.75 + cell_hash(c + ivec2(2, 9)) * 0.5);
-	// Some round, some angular, rather than a scatter of identical pebbles.
-	float angular = cell_hash(c + ivec2(4, 21));
-	float reach = mix(length(d), max(abs(d.x), abs(d.y)) * 1.12, angular * 0.8);
-	float soft = pixel / cell * 1.5 + 0.015;
-	float covered = 1.0 - smoothstep(radius - soft, radius + soft, reach);
-	float lit = clamp(0.55 - dot(d / radius, vec2(0.45, 0.45)), 0.0, 1.0);
-	return vec3(covered * (1.0 - smoothstep(0.2, 0.5, pixel / cell)), lit, cell_hash(c + ivec2(13, 29)));
-}
+#include "res://src/runtime/world/shaders/loose_stones.gdshaderinc"
 // A road through open country, `style` 0 a footpath, 1 an earth road, 2 a stony one in the hills:
 // a worn earth track, two wheel ruts where carts go, grass creeping in at the verges and along the
 // crown between the ruts, loose stones, and patches of dust and damp. All of it follows the map
@@ -658,17 +639,7 @@ vec3 rushes(vec2 p, float pixel) {
 vec3 gravel_floor(vec2 p, vec3 ground, float pixel) {
 	bool wet_bed = OWN_BED || terrain_type == 7;
 	vec3 bed = mix(ground, mix(vec3(0.5, 0.48, 0.43), vec3(0.6, 0.57, 0.51), road_fbm(p * 3.0, pixel)), 0.55);
-	for (int layer = 0; layer < 2; layer++) {
-		float cell = layer == 0 ? (wet_bed ? 0.46 : 0.3) : (wet_bed ? 0.21 : 0.14);
-		vec3 stone = road_stones(p + float(layer) * 17.3, cell, wet_bed ? 0.95 : (layer == 0 ? 0.55 : 0.75), pixel);
-		vec3 pebble = mix(vec3(0.44, 0.42, 0.38), vec3(0.64, 0.61, 0.55), stone.z);
-		if (wet_bed) {
-			pebble = mix(vec3(0.26, 0.20, 0.16), vec3(0.75, 0.41, 0.27), stone.z);
-			pebble = mix(pebble, vec3(0.94, 0.79, 0.52), smoothstep(0.52, 0.93, stone.z));
-		}
-		bed = mix(bed, pebble * (0.85 + stone.y * 0.3), stone.x * 0.85);
-	}
-	return bed;
+	return gravel_stones(p, bed, pixel, wet_bed);
 }
 const vec3 BED_SILT = vec3(0.285, 0.27, 0.21);
 const vec3 BED_WET = vec3(0.78, 0.8, 0.8);
@@ -2217,9 +2188,9 @@ void fragment() {
 		if (yard_sample.x > 0.0 && terrain_type == 0) {
 			vec2 inward = 8.0 * room_scale - abs(real);
 			float border = smoothstep(0.0, 1.6, min(inward.x, inward.y));
-			float dry = (1.0 - water_cover) * (1.0 - road_water) * (1.0 - road) * (1.0 - rocky);
+			float yard_dry = (1.0 - water_cover) * (1.0 - road_water) * (1.0 - road) * (1.0 - rocky);
 			float earth = smoothstep(0.27, 0.74, road_noise(p * 0.27) * 0.7 + road_noise(p * 1.35) * 0.3);
-			float yard = border * dry * (1.0 - smoothstep(0.075, 0.21, pixel));
+			float yard = border * yard_dry * (1.0 - smoothstep(0.075, 0.21, pixel));
 			albedo *= mix(vec3(1.0), mix(vec3(0.81, 0.85, 0.72), vec3(1.04, 0.95, 0.86), earth), yard);
 			floor_picture(p, grain_dx, grain_dy, yard_sample, 4.2, yard * (1.0 - earth), albedo, floor_slope);
 			grains.x += yard * earth;

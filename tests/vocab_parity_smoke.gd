@@ -147,13 +147,22 @@ func run() -> void:
 	run_ground_colours()
 	run_old_copies()
 	run_hashes()
-	for kind: String in ["enclosed", "enclosed_terrain", "water", "water_and_under", "open_water", "water_deep_and_under", "natural", "closed_to_open_door", "rock_look", "surround_skipped"]:
+	for kind: String in ["enclosed", "built_or_dug", "walled", "indoor", "town",
+			"water", "water_and_under", "open_water", "water_deep_and_under", "natural", "closed_to_open_door", "rock_look", "surround_skipped"]:
 		var want: Array = file_array("terrain_kinds", kind)
 		checks_run += 1
 		if want.is_empty():
 			failed = true
 			printerr("FAIL terrain_kinds.json: %s is empty" % kind)
 		same("Vocab.terrain(%s)" % kind, Array(Vocab.terrain(kind)), want)
+		var members: Array = []
+		for terrain: String in Vocab.terrain("every"):
+			if Vocab.has_terrain(kind, terrain):
+				members.append(terrain)
+		members.sort()
+		var expected: Array = want.duplicate()
+		expected.sort()
+		same("Vocab.has_terrain(%s)" % kind, members, expected)
 	run_water_consts()
 	run_directions()
 	var steps: Dictionary = (JsonFile.read(Vocab.DIR + "step_words.json") as Dictionary)["elevation"]

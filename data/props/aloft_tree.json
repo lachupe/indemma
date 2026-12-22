@@ -4,9 +4,11 @@
 		"A lone room up a tree: a room the bake draws up a tree (found.json bake.aloft) with no other such room in a cell beside it on its storey, nor over or under it. bake/room_rules/aloft_tree.py decides it; the side canopy lays no leaves round it and the room's facts carry `tree_model`, which the game stands (RoomTrees.build_tree_model) in place of the deck and its own tree while the figure is elsewhere.",
 		"`model` is a piece of data/props/imported_pieces.json. While that piece has no row there no room is drawn as a tree model and the rooms keep the canopy and the deck, so a requested model drops in by being installed under this name.",
 		"`kept_areas`: areas whose lone rooms up a tree keep their own look (the canopy and the deck) and are never drawn as this model. Lorien keeps the mallorn (the user, 2026-12-19: \"Yes, Lórien too\", then \"or wait, keep the mallorn\"); its march flets stand in the Lorien Surroundings.",
+		"A room up a tree alone in its own space (a perch reached by a way up, such as 21431 over 21382) is lone too: its facts carry the model, and the rim of the way up into it (PortalIcon.build_tree_model_rim) stands the model with its platform at the landing, in place of the bare trunk (FIX.1314).",
+		"The model: building:tree-platform-eriador (data/things/building/tree-platform-eriador.json, made 2026-12-21), its plank deck 7.06 over its foot at the installed 15 m; the game scales it so that deck meets the room's, about 10.7 m tall over one storey.",
 		"`platform` is the height of the model's platform over its foot at the installed size, in units, carried in the room facts as `tree_platform`: the game scales the model so its platform meets the room's deck."
 	],
-	"model": "houses_treehouse",
-	"platform": 4.79,
+	"model": "tree_platform_eriador",
+	"platform": 7.06,
 	"kept_areas": ["Lorien", "the Lorien Surroundings"]
 }

@@ -1931,10 +1931,13 @@
 			]
 		},
 		"timber_supports": {
-			"_comment": "Crude troll shoring, two barely trimmed trunks under a wedged beam: 6858 \"Crude wooden supports hold up a massive ceiling of hard dirt and roots\". (the Troll Warrens (FEAT.285 method, data/props/meshy_kits/troll-warrens-1130.json)). By hand lines; the words' rule later.",
+			"_comment": "Crude troll shoring, two barely trimmed trunks under a wedged beam: 6858 \"Crude wooden supports hold up a massive ceiling of hard dirt and roots\". (the Troll Warrens (FEAT.285 method, data/props/meshy_kits/troll-warrens-1130.json)). Wooden pillars, props and supports of a reading draw it where the room lies under rock or earth or its words name beams over them (bake/props/looks.py y13_look()); one frame is two posts (posts_each), and it reaches the ceiling (to_ceiling).",
 			"place": "quadrant",
 			"footprint": 1.6,
 			"max": 3,
+			"scatter_max": 3,
+			"posts_each": 2,
+			"to_ceiling": true,
 			"pieces": [
 				{
 					"piece": "trw_timber_supports",
@@ -3388,7 +3391,7 @@
 			}
 		},
 		"bush": {
-			"_comment": "Also the Meshy kit rustic-timber-stone's (seven leafy bushes) Also the Meshy kit stone-towers-garden's (three round shrubs and three twiggy ones) Also the Meshy kit models-1121's (the wild rose, the blackthorn, the hawthorn (PERF.35))",
+			"_comment": "Also the Meshy kit rustic-timber-stone's (seven leafy bushes) Also the Tevy free shrubs kit's (hazel, juniper, bilberry, heather) Also the Meshy kit models-1121's (the wild rose, the blackthorn, the hawthorn (PERF.35))",
 			"on_land": true,
 			"scatter_max": 8,
 			"place": "edge",
@@ -3407,12 +3410,10 @@
 						"rustic_bush_e",
 						"rustic_bush_f",
 						"rustic_bush_wide",
-						"towers_shrub_bushy_dense",
-						"towers_shrub_bushy_pale",
-						"towers_shrub_bushy_round",
-						"towers_twiggy_shrub_a",
-						"towers_twiggy_shrub_b",
-						"towers_twiggy_shrub_c",
+						"tevy_hazel_shrub",
+						"tevy_juniper_shrub",
+						"tevy_bilberry_bush",
+						"tevy_heather_clump",
 						"m1121_wild_rose",
 						"m1121_blackthorn",
 						"m1121_hawthorn"
@@ -4824,7 +4825,7 @@
 			"_comment": "Fallen stone the words name: rubble, a cave-in, a rockfall, heaps of broken stone. A heap of broken blocks with a pile of stone and a boulder beside it, tumbled at the edge of the floor where there is room (a corner has four places, and a field's scatter takes most of them). Also the Meshy kit rustic-timber-stone's (five heaps of stones) Also the Meshy kit singles-2026-10-07b's (the same three rocks as the boulder beside the heap, held to a metre) The heap is the Meshy kit ruins-props-1219's rubble heap in place of the built boxes (2026-12-19); the stones and the boulder beside it stay.",
 			"scatter_max": 10,
 			"place": "edge",
-			"footprint": 1.15,
+			"footprint": 1.45,
 			"max": 1,
 			"pieces": [
 				{

@@ -434,6 +434,9 @@ func prepare_map() -> void:
 func preparing() -> bool:
 	return _preparing
 
+func filling() -> bool:
+	return _filling
+
 func preparation_progress() -> Vector2i:
 	return _progress
 
@@ -548,6 +551,12 @@ func centre_on(view_id: String, body_id: String) -> void:
 		if shares_cell(id):
 			redraw_tile_of(source.cell(id))
 	place_tiles()
+
+func kept_clear() -> Array[Rect2]:
+	var words: Array[Rect2] = []
+	if not large:
+		words.append(get_global_rect())
+	return words
 
 func place(rect: Rect2, open_large: bool, cell: float = 0.0) -> void:
 	var mode_changed: bool = open_large != large or not is_equal_approx(cell, large_cell)
@@ -843,6 +852,9 @@ func make_tiles() -> void:
 		make_tile(place, step, behind)
 		made += 1
 	_filling = made < missing.size() + missing_behind.size()
+	var level: int = source.cell(centre).z
+	let_go_tiles(_tiles, _wanted, _wanted.size() * TILES_KEPT, _here, level)
+	let_go_tiles(_behind, _wanted_behind, _wanted.size() * TILES_KEPT, _here, MAIN_LEVEL)
 
 func look_tile(place: Vector3i, started: int) -> bool:
 	for y: int in range(place.y * TILE, (place.y + 1) * TILE):

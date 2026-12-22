@@ -18,6 +18,7 @@ import status  # noqa: E402
 import status_page  # noqa: E402
 import status_store  # noqa: E402
 import status_wake  # noqa: E402
+import ticket_ids  # noqa: E402
 from tests.status_support import patch_status_env, status_env  # noqa: E402
 
 NOW = status_store.moment("2026-12-09T12:00:00Z")
@@ -36,7 +37,7 @@ def event(kind: str, hours: float, **fields) -> dict:
 
 
 def record(ident: str, status: str = "open", **fields) -> dict:
-    kind = {"FIX": "fix", "FEAT": "feature", "MAPEDIT": "mapedit", "PERF": "perf"}[ident.split(".")[0]]
+    kind = next(name for name, kind in ticket_ids.KINDS.items() if kind.prefix == ident.split(".")[0])
     return {"id": ident, "kind": kind, "status": status, "priority": "P2", "title": f"{ident} — a title", **fields}
 
 
@@ -89,29 +90,6 @@ class Slices(unittest.TestCase):
 
 
 class Lost(unittest.TestCase):
-    def test_overdue_landing_requires_a_current_request_after_the_last_pickup(self):
-        ready = event("handover", 7, branch="fix/a", sha="a" * 40, result="ok")
-        request = event("message", 5, id="r", request=True, name="Sounds", to="coordinator", text="PLEASE LAND fix/a @ aaaaaaaaaa")
-        queued = event("queue", 4, package="p", branches=["fix/a"])
-
-        def waiting(*events):
-            data = {"branches": [branch("fix/a", 8)], "events": list(events)}
-            return status_board.ready_not_taken(data, status_board.slices(events), NOW)
-
-        self.assertEqual(waiting(ready), [])
-        self.assertEqual(waiting(ready, request)[0]["by"], "Sounds")
-        self.assertEqual(waiting(request, queued), [])
-        self.assertEqual(waiting(request, queued, dict(request, id="new", at=ago(3)))[0]["hours"], 3)
-        self.assertEqual(waiting(dict(request, at=ago(1))), [])
-        self.assertEqual(waiting(request, event("message_state", 2, of="r", state="blocked")), [])
-
-    def test_silent_branches_are_the_unlanded_ones_nothing_touched_for_a_day(self):
-        branches = [branch("old", 30), branch("fresh", 2), branch("gated", 30), branch("queued", 30), branch("ancient", 24 * 40)]
-        found = status_board.slices([event("gate", 3, branch="gated", result="passed"),
-                                     event("queue", 26, package="p", branches=["queued"])])
-        silent, forgotten = status_board.silent_branches(branches, found, NOW)
-        self.assertEqual(([b["name"] for b in silent], forgotten), (["old"], 1))
-
     def test_a_ticket_in_work_is_adrift_without_a_live_branch(self):
         records = [record("FIX.1", stage="fixing"), record("FIX.2", stage="gate", branch="fix/gone@abc"),
                    record("FIX.3", stage="fixing", branch="fix/quiet"), record("FIX.4", stage="fixing", branch="fix/busy"),
@@ -315,9 +293,8 @@ class Queue(unittest.TestCase):
             return status_board.queue(data, NOW)["waiting"]
 
         self.assertEqual(waiting(checked), [])
-        self.assertEqual(waiting(dict(request, request=False)), [])
         self.assertEqual(waiting(dict(request, to="worker")), [])
-        self.assertEqual(waiting(dict(request, text="PLEASE LAND docs/a @ bbbbbbbbbb")), [])
+        self.assertIn("rewritten", waiting(dict(request, text="PLEASE LAND docs/a @ bbbbbbbbbb"))[0]["moved"])
         self.assertEqual(waiting(request, event("package", 1, branches=["docs/a"], step="merge")), [])
         for state in ("blocked", "superseded", "done"):
             self.assertEqual(waiting(checked, request, event("message_state", 2, of="r", state=state)), [])
@@ -326,14 +303,14 @@ class Queue(unittest.TestCase):
 
     def test_queued_package_preserves_handover_until_pickup(self):
         request = event("message", 3, id="r", request=True, to="coordinator",
-                        text="LAND PLEASE: docs/a @ aaaaaaaaaa and PLEASE LAND docs/b @ aaaaaaaaaa")
+                        text="LAND PLEASE: docs/a @ aaaaaaaaaa and PLEASE LAND docs/b @ bbbbbbbbbb")
         queued = event("queue", 2, package="p", branches=["docs/a"])
-        data = dict(self.board([request, queued], []), branches=[branch(name, 10) for name in ("docs/a", "docs/b", "other")])
+        data = dict(self.board([request, queued], []), branches=[branch("docs/a", 10), branch("docs/b", 10, "b" * 40), branch("other", 10, "c" * 40)])
         data["machines"][0]["queue"] = ["p docs/a"]
         found = status_board.queue(data, NOW)
         self.assertEqual(len(found["job queue"]), 1)
         self.assertEqual([r["what"] for r in found["waiting"]],
-                         ["handed over docs/a @ aaaaaaaaaa", "handed over docs/b @ aaaaaaaaaa"])
+                         ["handed over docs/a @ aaaaaaaaaa", "handed over docs/b @ bbbbbbbbbb"])
         data["events"].append(event("package", 1, package="p", branches=["docs/a"], step="STARTED"))
         self.assertEqual(len(status_board.queue(data, NOW)["waiting"]), 1)
 

@@ -48,6 +48,30 @@ class Rule(unittest.TestCase):
         resolved, _ = socket_bed.resolve(rows, ID_OF, {})
         return gem_fronts.fronts_of(resolved)
 
+    def test_two_roads_share_one_detached_front_and_both_open_the_hedge(self):
+        row = gem_row("gem.camp", "space:camp", {"mume:1": "away"})
+        row["exits"] = [{"key": "1 east", "side": "W", "way": "gate"},
+                        {"key": "2 west", "side": "E", "way": "opening", "main": True}]
+        row["enclosure"] = {"kind": "hedge"}
+        resolved, refused = socket_bed.resolve([row], ID_OF, {})
+        self.assertEqual(refused, [])
+        front, = resolved
+        self.assertEqual(front["rooms"], {"1": "away", "2": "away"})
+        rooms = {"1": {"cx": 589, "cy": -70}, "2": {"cx": 591, "cy": -70}}
+        gates = socket_bed.gates_of(front, rooms, (590, -70), list(front["rooms"]))
+        self.assertEqual({g["room"]: g["side"] for g in gates}, {"1": "west", "2": "east"})
+        edges = table()
+        edges[1].update(dir_a="west", dir_b="east", key="2:west|11:east")
+        self.assertEqual(gem_fronts.apply(edges, gem_fronts.fronts_of(resolved)), {"gem.camp": 2})
+        self.assertEqual(edges[3]["portal"]["piece"], "waymark")
+
+    def test_exit_does_not_convert_a_room_on_the_model_into_an_approach(self):
+        row = gem_row("gem.camp", "space:camp", {"mume:1": "on"})
+        row["exits"] = [{"key": "2 west", "side": "E", "way": "opening"}]
+        resolved, refused = socket_bed.resolve([row], ID_OF, {})
+        self.assertEqual(refused, [])
+        self.assertEqual(resolved[0]["rooms"], {"1": "on"})
+
     def test_fronted_way_has_no_pieces_plain_way_keeps_them(self):
         edges = table()
         marked = gem_fronts.apply(edges, self.fronts([gem_row("gem.camp", "space:camp", {"mume:1": "away", "mume:2": "away"})]))

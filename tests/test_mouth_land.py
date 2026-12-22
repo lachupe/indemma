@@ -594,6 +594,64 @@ class UpBank(unittest.TestCase):
 
 
 class Band(unittest.TestCase):
+    def test_pocket_rear_beside_a_kept_path(self):
+        out, along = np.meshgrid([1.0, 3.0, 5.0, 7.0], [-4.0, -2.0, 0.0, 2.0, 4.0])
+        heights = np.tile([0.0, 4.6, 4.5, 0.0], (5, 1))
+        heights[2, 2] = -0.9
+        held = out >= 5.0
+        for direction in range(4):
+            o, a, h, k = [np.rot90(arr, direction) for arr in (out, along, heights, held)]
+            bits = np.full(o.shape, 2 if direction % 2 == 0 else 1, np.uint8)
+            old = bits.copy()
+            ml.band_back(bits, h, k, k, o, a, (2.0, 0.0))
+            bit = 1 if direction % 2 == 0 else 2
+            changed = (bits & bit) != 0
+            self.assertEqual(int(changed.sum()), 3)
+            self.assertTrue(np.all(np.abs(a[changed]) <= 2.0))
+            self.assertTrue(np.all((bits & old) == old))
+            raster = old * (65 if bit == 1 else 21)
+            original = raster.copy()
+            ml.merge_cuts(raster, bits & ~old)
+            np.testing.assert_array_equal(raster & original, original)
+            shift = ml.land_codecs.q_shift(bit)
+            for row, col in zip(*np.nonzero(changed)):
+                frac = ml.land_codecs.cut_crossing(int(raster[row, col]), shift)
+                start = o[row, col]
+                end = o[row + int(bit == 2), col + int(bit == 1)]
+                self.assertAlmostEqual(start + (end - start) * frac, 4.125)
+            if direction == 0:
+                x = np.array([0.425, 0.75, 1.0])
+                y = np.zeros_like(x)
+                heights_at = ml.land_codecs.split_heights(
+                    4.6 - 5.5 * x, [np.full_like(x, v) for v in (4.6, -0.9, 4.6, 4.5)],
+                    *[np.full(3, value, dtype=np.uint8) for value in (bits[2, 1], bits[2, 2], bits[3, 1])], x, y)
+                np.testing.assert_allclose(heights_at, [4.6, -0.9, -0.9])
+            self.assertEqual(float(heights[2, 2]), -0.9)
+            isolated = k & (a == 0)
+            bits = old.copy()
+            ml.band_back(bits, h, k, isolated, o, a, (2.0, 0.0))
+            np.testing.assert_array_equal(bits, old)
+            for mask in (np.ones_like(k), np.zeros_like(k)):
+                bits = old.copy()
+                ml.band_back(bits, h, mask, mask, o, a, (2.0, 0.0))
+                np.testing.assert_array_equal(bits, old)
+
+
+    def test_band_cuts_stop_at_the_taper_on_a_slope(self):
+        step = 16.0 / FINE
+        out, along = np.meshgrid(np.arange(0.0, 8.0, step), np.arange(-16.0, 17.0, step))
+        lift, phi = ml.shape("rock_face", "20712:e", out, along, 16.0, band=True)
+        bits, edges = ml.cut_bits((phi,), out + lift, np.zeros(out.shape, bool))
+        self.assertGreater(edges, 0)
+        self.assertFalse(np.any(bits[np.abs(along) >= 8.0 + ml.BAND_END]))
+        self.assertEqual(list(np.flatnonzero(bits[along[:, 0] == 0.0] & 1)), [0, 2])
+
+    def test_band_cuts_at_front_and_back(self):
+        out = np.array([ml.BAND_FOOT - 0.1, ml.BAND_FOOT + 0.1, ml.BAND_DEPTH - 0.1, ml.BAND_DEPTH + 0.1])
+        lift, phi = ml.shape("rock_face", "20712:e", out, np.zeros_like(out), 16.0, band=True)
+        np.testing.assert_array_equal(np.sign(phi), [-1, 1, 1, -1])
+        np.testing.assert_array_equal(lift > 0, [False, True, True, False])
+
     """E12: the cell beyond the mouth holds another room (101, its plate in it): a lip on the side line, never the neighbour's land."""
     NEIGHBOUR = {"c": [5.0, 6.0], "f": 16.5, "tilt": [0.0, 0.0], "part": [16.0, 16.0]}
 
@@ -1155,9 +1213,9 @@ class HillBehindThePlate(unittest.TestCase):
             behind = across & (out >= line)
             need = np.minimum(15.0 + top - ml.TOLERANCE, h.astype(np.float64))
             self.assertTrue(behind.any() and (new[behind] >= need[behind] - 1e-4).all(),
-                            (name, [(float(o), float(z)) for o, z in zip(out[behind & (new < need)], new[behind & (new < need)])]))
+                            (name, [(float(o), float(z)) for o, z in zip(out[behind & (new < need)], new[behind & (new < need)], strict=True)]))
             back_row = across & (out >= line) & (out < line + 2.0)
-            for j, i in zip(*np.nonzero(back_row)):           # north: the point south of a back row's is the last floor row
+            for j, i in zip(*np.nonzero(back_row), strict=True):
                 b = int(bits[j, i])
                 self.assertTrue(b & lc.CUT_SOUTH, (name, float(out[j, i]), float(along[j, i])))
                 drawn = float(out[j, i]) - (((b >> lc.SOUTH_Q_SHIFT) & 7) + 0.5) / lc.Q_STEPS * 2.0

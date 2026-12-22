@@ -40,7 +40,7 @@ const POINTER_SPAN_USEC: int = 10_000_000
 const PROBE_FRAMES: int = 3
 const PROBE_FIRST_USEC: int = 1_000_000
 const PROBE_MAX_USEC: int = 60_000_000
-const DIM_FPS: int = 10
+const DIM_FPS: int = GraphicsSettings.DIM_DEFAULT
 
 enum State { DRAWING, STOPPED, PROBING }
 

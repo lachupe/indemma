@@ -658,7 +658,7 @@ static func entrance_model_of(facts: Dictionary) -> String:
 	var evil: bool = bool(facts.get("evil", false))
 	var region: String = str(facts.get("region", ""))
 	if bool(facts.get("front_way", false)):
-		var chosen: String = entrance_model(icon, kind, dark, evil, region, name, words, str(facts.get("own_names", "")))
+		var chosen: String = entrance_model(icon, kind, dark, evil, region, name, words, str(facts.get("own_names", "")), facts)
 		return "" if chosen in CITY_OWN_SHAPE and bool(facts.get("city", false)) else chosen
 	if not icon.is_empty() and fort_gate(kind, name, inside, outside):
 		return "evil" if entrance_model("gate", "keep", dark, evil, region, name, words) == "evil" else FORT_GATE
@@ -706,13 +706,18 @@ static func fort_gate(kind: String, name: String, inside_name: String, outside_n
 		return false
 	return WordLists.rx("entrance_models.FORT_DOOR_WORDS").search((inside_name + " " + outside_name).to_lower()) != null
 
-static func entrance_model(icon: String, kind: String, dark: bool, evil: bool, region: String, name: String, words: String, own: String = "") -> String:
+static func entrance_model(icon: String, kind: String, dark: bool, evil: bool, region: String, name: String, words: String, own: String = "", evidence: Dictionary = {}) -> String:
 	if kind in OWN_SHAPE_KINDS:
 		return ""
 	if icon in ENTRANCE_ICONS["chapel"]:
 		return "chapel"
 	var said: String = (name + " " + words).to_lower()
 	var home: String = (name + " " + own).to_lower() if not own.is_empty() else said
+	if icon in HOUSE_ICONS and not evidence.is_empty():
+		said = name.to_lower()
+		if named_house(region, said).is_empty():
+			said += " " + str(evidence.get("inside_name", "")).to_lower()
+		home = said
 	if evil or kind == "dark tower" or region in EVIL_REGIONS or _said("entrance_models.EVIL_WORDS", said):
 		return "evil" if icon in ENTRANCE_ICONS["evil"] else ""
 	if icon in HOUSE_ICONS and (_said("entrance_models.RUIN_WORDS", home) or _said("entrance_models.HOUSE_RUIN_WORDS", home)):
@@ -736,19 +741,56 @@ static func entrance_model(icon: String, kind: String, dark: bool, evil: bool, r
 			return "ruined_tower"
 		return "white_tower" if region in WHITE_TOWER_REGIONS or _said("entrance_models.WHITE_TOWER_WORDS", name.to_lower()) else "tower"
 	if icon in HOUSE_ICONS:
-		return TEMPLE if kind == TEMPLE else house_look(region, home)
+		if kind == TEMPLE:
+			return TEMPLE
+		if evidence.is_empty():
+			evidence = {"own_names": own if not own.is_empty() else words}
+		return house_look(region, name.to_lower(), bool(evidence.get("in_place", false)), evidence)
 	return ""
 
-static func house_look(region: String, said: String, building: bool = false) -> String:
+static func named_house(region: String, said: String) -> String:
 	var shire: bool = region in SHIRE_REGIONS
 	if shire and WordLists.rx("smial.HOLE_WORDS").search(said) != null:
 		return "smial"
 	for family: Array in HOUSE_FAMILIES:
 		if _said(str(family[0]), said):
 			return HOBBIT_HOUSE if shire and str(family[1]) in SHIRE_HOUSE_LOOKS else str(family[1])
+	return ""
+
+static func house_look(region: String, said: String, building: bool = false, evidence: Dictionary = {}) -> String:
+	var primary: String = named_house(region, said)
+	if not primary.is_empty():
+		return primary
+	var inside: String = str(evidence.get("inside_name", "")).to_lower()
+	var subject: RegExMatch = WordLists.rx("entrance_models.BUILDING_SUBJECT").search(str(evidence.get("description", "")))
+	for local: String in [inside, subject.get_string(1).to_lower() if subject != null else ""]:
+		var family: String = named_house(region, local)
+		if not family.is_empty():
+			return family
+	var instance: String = str(evidence.get("instance_look", ""))
+	if not instance.is_empty():
+		return HOBBIT_HOUSE if region in SHIRE_REGIONS and instance in SHIRE_HOUSE_LOOKS else instance
 	if not building and _said("entrance_models.NOT_BUILDING_WORDS", said):
 		return ""
-	if shire:
+	var members: Array[String] = []
+	var ruined: bool = true
+	var outdoors: bool = true
+	for part: String in str(evidence.get("own_names", "")).to_lower().split(" . "):
+		ruined = ruined and (_said("entrance_models.RUIN_WORDS", part) or _said("entrance_models.HOUSE_RUIN_WORDS", part))
+		outdoors = outdoors and _said("entrance_models.NOT_BUILDING_WORDS", part)
+		var member: String = named_house(region, part)
+		if not member in members:
+			members.append(member)
+	if ruined:
+		return "ruined_house"
+	if outdoors and not building:
+		return ""
+	if members.size() == 1 and not members[0].is_empty():
+		return members[0]
+	var door: String = named_house(region, str(evidence.get("named", "")).to_lower())
+	if not door.is_empty() and door != "tree":
+		return door
+	if region in SHIRE_REGIONS:
 		return HOBBIT_HOUSE
 	if region in TOWN_REGIONS:
 		return "cottage"
@@ -758,11 +800,12 @@ static func house_look(region: String, said: String, building: bool = false) -> 
 		return "elven_house"
 	return "cabin"
 
-static func in_place_model(icon: String, region: String, name: String, words: String, seed: String) -> String:
-	var look: String = entrance_model(icon, "", false, false, region, name, "", name)
+static func in_place_model(icon: String, region: String, name: String, words: String, seed: String, storeys: int = 0) -> String:
+	var evidence: Dictionary = {"description": words, "in_place": true}
+	var look: String = entrance_model(icon, "", false, false, region, name, "", "", evidence)
 	if look.is_empty():
-		look = house_look(region, (name + " " + words).to_lower(), true)
-	var piece: String = pick_piece(look, seed)
+		look = house_look(region, name.to_lower(), true, evidence)
+	var piece: String = pool_pick(fitting(pieces_of(look), storeys), seed)
 	return path_of_piece(piece) if not piece.is_empty() else ""
 
 static func pick_piece(look: String, seed: String) -> String:
@@ -998,10 +1041,13 @@ static func standing_model(catalogue: MapCatalogue, overlay: MapOverlay, room: S
 
 static func building_in_place(catalogue: MapCatalogue, overlay: MapOverlay, room: String, said: Dictionary) -> String:
 	var rooms: Array[String] = Settlements.in_place_rooms(catalogue, overlay, room, str(said.get("with", "")))
+	var levels: Array[int] = []
 	var names: PackedStringArray = []
 	var words: PackedStringArray = []
 	for id: String in rooms:
+		if catalogue.layout != null:
+			levels.append(catalogue.layout.storey_of(id))
 		names.append(str(catalogue.field(id, "name", "")))
 		words.append(str(catalogue.field(id, "description", "")))
 	return in_place_model(str(said.get("icon", "")), Settlements.region_around(catalogue, overlay, rooms), " ".join(names), " ".join(words),
-		str(said.get("with", "")))
+		str(said.get("with", "")), 0 if levels.is_empty() else int(levels.max()) - int(levels.min()) + 1)

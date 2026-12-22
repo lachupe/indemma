@@ -30,6 +30,8 @@ const TOPS: String = "mouth_tops"
 const SKIRT_TOPS: String = "mouth_skirt_tops"
 const OPEN_AIR: String = "open_air"
 const INTO_TREE: String = "into_tree"
+const TREE_MODEL: String = "tree_model"
+const TREE_PLATFORM: String = "tree_platform"
 const TREE_MARKS: Array[String] = ["aloft", "one_tree"]
 const DECK: String = "way_deck"
 const COLUMN_COLLAR: float = 0.35
@@ -92,7 +94,7 @@ static func stamped(view: MapRoomView, direction: String, anchor: Dictionary) ->
 	out[FINISH] = WayShape.finish(view.hewn, view.masonry, view.in_rock(), view.natural_rock())
 	out[SEED] = seed_of(view.id, direction)
 	out[OPEN_AIR] = open_air(view.catalogue_of(), view.id, direction, anchor)
-	out[INTO_TREE] = into_tree_of(view.catalogue_of(), view.id, direction)
+	out.merge(tree_of(view.catalogue_of(), view.id, direction), true)
 	out[DECK] = view.aloft
 	return out
 
@@ -128,6 +130,15 @@ static func into_tree_of(catalogue: MapCatalogue, id: String, direction: String)
 		if BakedRooms.flag(catalogue, far, key):
 			return true
 	return named_up_a_tree(RoomWords.name_of(catalogue, far))
+
+static func tree_of(catalogue: MapCatalogue, id: String, direction: String) -> Dictionary:
+	var into: bool = into_tree_of(catalogue, id, direction)
+	var far: String = KnownWays.far_end(catalogue, id, direction, DiscoveryPolicy.of(catalogue)) if into else ""
+	return {INTO_TREE: into, TREE_MODEL: BakedRooms.word(catalogue, far, TREE_MODEL) if into else "",
+		TREE_PLATFORM: BakedRooms.number(catalogue, far, TREE_PLATFORM) if into else 0.0}
+
+static func tree_model_of(anchor: Dictionary) -> String:
+	return str(anchor.get(TREE_MODEL, "")) if into_tree(anchor) else ""
 
 static func named_up_a_tree(name: String) -> bool:
 	var said: String = name.to_lower()

@@ -1065,7 +1065,10 @@ func escape() -> void:
 	if creation.visible and back_button.visible:
 		back()
 	elif picker.visible:
-		cancel()
+		if confirm_row.visible:
+			close_confirmation()
+		else:
+			cancel()
 
 func _unhandled_key_input(event: InputEvent) -> void:
 	if not visible:

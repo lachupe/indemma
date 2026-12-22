@@ -33,12 +33,6 @@ func enclave_ahead() -> bool:
 	return window.resting_pool.resting.has(ENCLAVE) and window.active_frame == layout.frame_of(GROVE) \
 		and window.key_storey(ENCLAVE) == window.drawn_storey
 
-## On a worker: holds its thread until `holder` says stop (30 s at the most).
-static func hold(holder: Dictionary) -> void:
-	var since: int = Time.get_ticks_msec()
-	while not bool(holder.get("stop", false)) and Time.get_ticks_msec() - since < 30000:
-		OS.delay_msec(10)
-
 func run() -> void:
 	var map_path: String = real_map_path()
 	if map_path.is_empty():
@@ -84,18 +78,36 @@ func free_pool() -> void:
 	app.navigator.request_room(GROVE, false)
 	await await_frames_until(func() -> bool: return window.drawn_whole(), 120.0)
 
+class GrovePlans extends RoomPlans:
+	func end(view: MapRoomView, tail: Callable) -> bool:
+		if view.id in NEAR:
+			open_jobs(view).append(PlanJob.new())
+		return super.end(view, tail)
+
+
+class StalledPlans extends JobQueue:
+	var paused: bool = true
+	var held_jobs: int = 0
+
+	func _start(job: JobQueue.Job, queued: bool = true) -> void:
+		if paused and queued:
+			job.held = true
+			held_jobs += 1
+		else:
+			super._start(job, queued)
+
+
 func starved_pool() -> void:
-	print("A relocation into the grove, the queues' share of the pool held busy")
+	print("A relocation into the grove, plan dispatch held")
 	app.navigator.request_room("1917", true)
 	await await_frames_until(func() -> bool: return window.drawn_whole(), 120.0)
 	window.resting_pool.flush_resting()
-	var holder: Dictionary = {"stop": false}
-	var tasks: Array[int] = []
-	while tasks.size() < Workers.queued_most():
-		var task: int = Workers.start(hold.bind(holder), null, true, "plans_late_smoke blocker", true)
-		if task < 0:
-			break
-		tasks.append(task)
+	window.plans.finish_all()
+	var stalled := StalledPlans.new()
+	var grove := GrovePlans.new()
+	grove.kit = window.plans.kit
+	grove.queue = stalled
+	window.plans = grove
 	var late_before: int = window.resting_pool.late_count
 	var started: int = Time.get_ticks_msec()
 	app.navigator.request_room(GROVE, true)
@@ -109,9 +121,8 @@ func starved_pool() -> void:
 	app.navigator.request_room(ENCLAVE, false)
 	var up_in_step: bool = window.views.has(ENCLAVE)
 	var up: bool = await await_frames_until(func() -> bool: return window.views.has(ENCLAVE) and window.drawn_whole(), STARVED_SECONDS)
-	holder["stop"] = true
-	for task: int in tasks:
-		WorkerThreadPool.wait_for_task_completion(task)
+	stalled.paused = false
+	check(stalled.held_jobs > 0, "the plan queue refused work while the grove loaded")
 	check(drawn, "with no plan coming, the rooms round the grove stand drawn within %.0f s: %.1f s (missing: %s)" % [STARVED_SECONDS, waited, missing_then])
 	check(late >= NEAR.size(), "they were finished on the main thread, the worker stalled: %d rooms" % late)
 	check(whole, "and every room the window draws stands in the end (%d plans still waiting, of rooms at rest)" % still)

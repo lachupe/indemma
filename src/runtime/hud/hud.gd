@@ -57,6 +57,7 @@ var info := InfoBar.new()
 var menu := EdgeMenu.new()
 var sound_strip := SoundStrip.new()
 var pregame_bar := HBoxContainer.new()
+var characters_button := Button.new()
 var settings_button := Button.new()
 var quit_button := Button.new()
 var menu_back := Panel.new()
@@ -160,6 +161,7 @@ func _init() -> void:
 	menu_layer.name = "MenuLayer"
 	menu_layer.layer = 2
 	menu.bindings = bindings
+	quick.bindings = bindings
 	top.name = "MinimapLayer"
 	top.layer = 3
 	bars.name = "BottomBars"
@@ -354,6 +356,10 @@ func build_pregame_bar() -> void:
 	quit_button.name = "QuitButton"
 	HudStyle.soft_button(quit_button, "Quit")
 	quit_button.pressed.connect(func() -> void: menu.registry.run(&"game.quit"))
+	characters_button.name = "BackToCharacters"
+	HudStyle.soft_button(characters_button, "Back to characters")
+	characters_button.visible = false
+	pregame_bar.add_child(characters_button)
 	pregame_bar.add_child(settings_button)
 	pregame_bar.add_child(quit_button)
 	pregame_bar.minimum_size_changed.connect(queue_layout)

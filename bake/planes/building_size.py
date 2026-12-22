@@ -108,9 +108,13 @@ READ = None
 
 
 def model_size(path):
-    """Transformed (x, y, z) size of a GLB scene, or None for a scene without geometry."""
+    """Transformed (x, y, z) size of a registered house or GLB scene, or None for a scene without geometry."""
     if READ is not None:
         READ.add(("size", path))
+    if not str(path).endswith(".glb"):
+        from bake.room_rules import model_doors
+        size = model_doors.standing_house(path).get("size")
+        return tuple(size) if size else None
     return glb.measure(os.path.join(ROOT, str(path).removeprefix("res://")), path, BOUNDS, _scene_size)
 
 

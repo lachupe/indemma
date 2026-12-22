@@ -56,8 +56,8 @@ vec3 retaining_stone(vec3 colour, vec2 wall, float away, bool wet) {
 	if (!wet) {
 		return colour * stone * mix(0.74, 1.0, smoothstep(0.0, 0.6, wall.y));
 	}
-	float dry = smoothstep(0.05, 0.83, wall.y + (mottling - 0.5) * 0.6);
-	return colour * stone * mix(vec3(0.36, 0.47, 0.33), vec3(1.0), dry);
+	float stone_dry = smoothstep(0.05, 0.83, wall.y + (mottling - 0.5) * 0.6);
+	return colour * stone * mix(vec3(0.36, 0.47, 0.33), vec3(1.0), stone_dry);
 }
 
 vec3 frame_surface(vec3 colour, vec3 world, vec3 face, float away, vec2 masonry) {

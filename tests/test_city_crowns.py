@@ -7,6 +7,15 @@ import unittest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FORNOST_PATH = os.path.join(ROOT, "data", "house_kit", "fornost_crowns.json")
 
+WALLS = ("wall", "wall_half", "base_course", "quoin")
+
+
+def box_of(p: dict) -> tuple[list[float], list[float]]:
+    wide, high, deep = p["size"]
+    turned = round(p["yaw"]) % 180 == 90
+    half = [(deep if turned else wide) / 2, high / 2, (wide if turned else deep) / 2]
+    return [o - h for o, h in zip(p["origin"], half, strict=False)], [o + h for o, h in zip(p["origin"], half, strict=False)]
+
 
 class CityCrownsTest(unittest.TestCase):
     def _check_city(self, path: str, min_buildings: int, expected_anchors: tuple[str, ...]) -> dict:
@@ -66,6 +75,30 @@ class CityCrownsTest(unittest.TestCase):
                 self.assertAlmostEqual(y - h / 2, float((i - 1) * city_crowns.P.LEVEL + city_crowns.P.STOREY))
                 self.assertAlmostEqual(y + h / 2, float(i * city_crowns.P.LEVEL))
 
+    def test_the_ground_storey_closes_round_every_corner(self) -> None:
+        from tools.house_lab import city_crowns
+        half = float(city_crowns.P.CELL) / 2
+        with open(FORNOST_PATH, encoding="utf-8") as handle:
+            houses = dict(json.load(handle)["crowns"])
+        with open(os.path.join(ROOT, "data", "house_kit", "ring_houses.json"), encoding="utf-8") as handle:
+            houses.update(json.load(handle))
+        for name, house in houses.items():
+            ground = [box_of(p) for p in house["placements"] if p.get("ground") and p["shape"] == "box" and p["part"] != "plinth"]
+            walls = [box_of(p) for p in house["placements"] if p["part"] in WALLS and p["role"] == "exterior"]
+            under = max(high[1] for (_, high), p in ((box_of(p), p) for p in house["placements"]) if p.get("ground") and p["role"] == "exterior" and p["part"] in WALLS) - 0.05
+            for axis, along in ((0, 2), (2, 0)):
+                for hand in (-1, 1):
+                    face = max(hand * box[hand > 0][axis] for box in walls)
+                    self.assertAlmostEqual(face % (2 * half), half, places=3, msg=f"{name} stands off its cell")
+                    inside = hand * (face - 0.02)
+                    spans = sorted((low[along], high[along]) for low, high in ground
+                                   if low[axis] < inside < high[axis] and low[1] < under < high[1])
+                    reach = min(low[along] for low, _ in walls)
+                    for start, end in spans:
+                        self.assertLessEqual(start, reach + 1e-3, f"{name} has a slit in its wall")
+                        reach = max(reach, end)
+                    self.assertAlmostEqual(reach, max(high[along] for _, high in walls), places=3, msg=name)
+
     def test_requested_street_plots_have_sealed_fronts(self) -> None:
         from tools.house_lab import city_crowns
         with open(os.path.join(ROOT, "data", "house_kit", "street_plots.json"), encoding="utf-8") as handle:
@@ -96,6 +129,41 @@ class CityCrownsTest(unittest.TestCase):
         )
         self.assertTrue(has_parapet)
         self.assertTrue(has_thatch)
+
+    def test_fornost_crowns_stand_at_their_authored_footing(self) -> None:
+        from tools.house_lab import city_crowns
+        level = float(city_crowns.P.LEVEL)
+        with open(FORNOST_PATH, encoding="utf-8") as handle:
+            crowns = json.load(handle)["crowns"]
+        self.assertTrue(crowns)
+        for anchor, entry in crowns.items():
+            placements = entry["placements"]
+            feet = [p for p in placements if p.get("ground") and p["part"] in ("wall", "wall_half", "base_course")]
+            self.assertTrue(feet, anchor)
+            bottoms = [p["origin"][1] - p["size"][1] / 2 + level for p in feet]
+            tops = [p["origin"][1] + p["size"][1] / 2 + level for p in feet]
+            self.assertAlmostEqual(min(bottoms), 0.0, places=4, msg=anchor)
+            self.assertAlmostEqual(max(tops), entry["wall_top"], places=4, msg=anchor)
+            plinths = [p for p in placements if p.get("ground") and p["part"] == "plinth"]
+            self.assertTrue(plinths, anchor)
+            self.assertLess(min(p["origin"][1] - p["size"][1] / 2 + level for p in plinths), 0.0, anchor)
+            self.assertGreater(max(p["origin"][1] + p["size"][1] / 2 + level for p in plinths), 0.0, anchor)
+            by_key = {p["key"]: p for p in placements}
+            glass = [p for p in placements if p["part"] == "blind_glass"]
+            self.assertTrue(glass, anchor)
+            for pane in glass:
+                prefix = pane["key"][:-6]
+                self.assertIn(prefix + "/hood", by_key, anchor)
+                self.assertIn(prefix + "/sill-ledge", by_key, anchor)
+                hood = by_key[prefix + "/hood"]
+                ledge = by_key[prefix + "/sill-ledge"]
+                hood_bottom = hood["origin"][1] - hood["size"][1] / 2 + level
+                ledge_top = ledge["origin"][1] + ledge["size"][1] / 2 + level
+                pane_bottom = pane["origin"][1] - pane["size"][1] / 2 + level
+                pane_top = pane["origin"][1] + pane["size"][1] / 2 + level
+                self.assertGreaterEqual(pane_bottom, ledge_top - 0.05, (anchor, pane["key"]))
+                self.assertLessEqual(pane_top, hood_bottom + 0.05, (anchor, pane["key"]))
+                self.assertLess(pane_bottom, pane_top, (anchor, pane["key"]))
 
 
 if __name__ == "__main__":

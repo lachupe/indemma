@@ -36,7 +36,8 @@ from bake.shared import exit_rule
 from bake.shared import keyed_table
 from bake.sockets import bed_outline
 from bake.sockets import curtain_walls, gem_layout
-from bake.inputs import ditch_spec, hand_layers
+from bake.sockets import waterway
+from bake.inputs import ditch_spec, earthworks_spec, hand_layers
 from bake.shared.surface_recipe import CLASS_OF
 
 UP_WAY = 2.0            # units: a way up from a room stands this over it (surface_io.UP_WAY, planes_faces.STEP_DEFAULT)
@@ -336,11 +337,13 @@ def plug_parts(plugs, size, pieces=None):
     return out
 
 
-def resolve(rows, id_of, pieces):
+def resolve(rows, id_of, pieces, works=None):
     """The gems_hand.json rows the bake lays (socket land), with bake room ids: [{"id", "gem", "piece", "space", "rooms" {id: place},
     "cells" [(x, y)] or None (a size centred on the rooms), "span" (w, h) cells, "turn", "base", "share", "size" (w, d), "floor", "sink"}],
-    and [(row id, reason)] for the rows not laid. `id_of` {overlay key: bake room id}; `pieces` gem_pieces()."""
+    and [(row id, reason)] for the rows not laid. `id_of` {overlay key: bake room id}; `pieces` gem_pieces();
+    `works` earthworks_spec.dikes(), read from the hand's layout when not given."""
     out, refused = [], []
+    works = earthworks_spec.dikes() if works is None else works
     for row in rows:
         ident = str(row.get("id"))
         if row.get("socket") == "floor":
@@ -390,6 +393,9 @@ def resolve(rows, id_of, pieces):
         if missing:
             refused.append((ident, missing))
             continue
+        if row["gem"] == "instance_front" and set(rooms.values()) == {"away"}:
+            for entry in table:
+                rooms[entry["room"]] = "away"
         turn_auto = row.get("turn") == "auto"       # S3: solve() picks one of the four quarter turns
         listed_parts, hint_faults = gem_layout.expand(list(row.get("parts") or (gem_layout.KITS.get(row.get("kit")) or {}).get("parts") or ())
                                                       + curtain_walls.parts(row, gem, gem_layout.pieces()),
@@ -405,12 +411,26 @@ def resolve(rows, id_of, pieces):
                     "base": row.get("base", "pad"), "share": row.get("share", "auto"), "size": (float(size[0]), float(size[1])),
                     "floor": float((gem or {}).get("floor", 0.0)), "sink": float((gem or {}).get("sink", 0.0)) if row.get("base") == "sunk" else 0.0,
                     "model_height": float((gem or {}).get("model_height", 0.0))})
+        if row.get("settlement"):
+            out[-1]["settlement"] = True
         if turn_auto:
             out[-1]["turn_auto"] = True
         if "level" in row:
             out[-1]["level"] = row["level"]
+        if row.get("waterway"):
+            try:
+                out[-1]["waterway"] = waterway.resolved(dict(row["waterway"], openings=curtain_walls.ring_openings(row, gem_layout.pieces())), id_of)
+            except KeyError as missing:
+                refused.append((ident, f"unmapped waterway room {missing}"))
+                out.pop()
+                continue
         if row.get("ditch"):
-            out[-1]["ditch"] = dict(row["ditch"])       # the dike before its gate, held under the bed's level (socket_fit.ditch_part())
+            ditch = earthworks_spec.outside_ditch(row, works)
+            if ditch is None:
+                refused.append((ident, "ditch names no side and %s has no dike along its sides" % row.get("space")))
+                out.pop()
+                continue
+            out[-1]["ditch"] = ditch
         told = row.get("told") if row.get("told") is not None else (gem or {}).get("told")
         out[-1].update(scale=1.0 if row.get("scale", "auto" if size_auto else None) in (None, "auto") else float(row["scale"]),
                        told=float(told) if told else None, offset=tuple(float(v) for v in row.get("offset") or (0.0, 0.0)),
@@ -572,7 +592,11 @@ def door_point(s, half, centre, side, offset):
         gx, gy, nx, ny = (o, hy, 0.0, 1.0) if side == "north" else (o, -hy, 0.0, -1.0)
     a = math.radians(s["turn"])
     c, sn = math.cos(a), math.sin(a)
-    return (centre[0] + (c * gx - sn * gy) / CELL, centre[1] + (sn * gx + c * gy) / CELL), (c * nx - sn * ny, sn * nx + c * ny)
+    point = (centre[0] + (c * gx - sn * gy) / CELL, centre[1] + (sn * gx + c * gy) / CELL)
+    normal = (c * nx - sn * ny, sn * nx + c * ny)
+    if s.get("bed_cells"):
+        point = bed_outline.threshold(s["bed_cells"], point, normal)
+    return point, normal
 
 
 def measured_at(s, side):
@@ -664,12 +688,16 @@ def lay(rooms, plate_by_id, sockets, rivers=(), undo=None, beds=None, pt_of=None
                "fallback": socket_fit.fallback()}
         if s["cells"] is not None:
             row["cells"] = [list(c) for c in s["cells"]]
+        if s.get("waterway"):
+            row["waterway"] = s["waterway"]
         if s.get("plug"):
             row["plug"] = [dict(pl) for pl in s["plug"]]      # the pieces the game stands in the model's unused openings (GemStand.stand_plugs())
         if s.get("ditch"):
             row["ditch"] = dict(s["ditch"])         # (socket_fit.hold_beds() digs it, held_box() leaves it out of post()'s reading)
         if s.get("also"):
             row["also"] = list(s["also"])           # the other spaces whose outside this gem is (one model over two places: Fornost)
+        if s.get("settlement"):
+            row["settlement"] = True
         if s.get("leaves"):
             row["leaves"] = [dict(leaf) for leaf in s["leaves"]]      # the model's movable leaves, each tied to its exit (leaves_of())
         out.append(row)
@@ -692,6 +720,12 @@ def lay(rooms, plate_by_id, sockets, rivers=(), undo=None, beds=None, pt_of=None
         if row["fails"]:
             row["reason"] = "the fit check: " + "; ".join("%(rule)s %(room)s %(detail)s" % f for f in row["fails"])
             continue
+        if s.get("waterway"):
+            bad = waterway.course_faults(row, rooms)
+            if bad:
+                row["fails"] = [socket_fit.fault("R8", room, detail) for room, detail in bad]
+                row["reason"] = "the fit check: " + "; ".join("%(rule)s %(room)s %(detail)s" % f for f in row["fails"])
+                continue
         sill, why = sill_of(s)
         if why:
             row["fails"] = [socket_fit.fault("R14", (members or away)[0], why)]
@@ -713,6 +747,12 @@ def lay(rooms, plate_by_id, sockets, rivers=(), undo=None, beds=None, pt_of=None
             # when every way climbs): the bed is cut to it, never above it
             bid = bed_id(s["id"])
             walks = approaches(s, rooms, away, (cx, cy), half, gates)
+            if s.get("waterway"):
+                bad = waterway.approach_faults(s.get("exits"), rooms, walks)
+                if bad:
+                    row["fails"] = [socket_fit.fault("R8", room, detail) for room, detail in bad]
+                    row["reason"] = "the fit check: " + "; ".join("%(rule)s %(room)s %(detail)s" % f for f in row["fails"])
+                    continue
             ways = [(floor_of[w["room"]], w["room"], bid, w["direction"], w["climb"]) for w in walks]
             level, source = away_level(s, [w[0] for w in ways if not w[4]] or [w[0] for w in ways])
             if sill > 0.0:
@@ -772,6 +812,14 @@ def lay(rooms, plate_by_id, sockets, rivers=(), undo=None, beds=None, pt_of=None
                 row["fails"] = [socket_fit.fault("R12", None, "hint %(hint)s %(part)s: %(detail)s" % f) for f in laid_out["faults"]]
                 row["reason"] = "the fit check: " + "; ".join("%(rule)s %(room)s %(detail)s" % f for f in row["fails"])
                 continue
+        if s.get("enclosure"):
+            row["enclosure"] = dict(s["enclosure"], gates=gates)
+        if s.get("settlement"):
+            row["enclosure"].update(socket_fit.hedge_line(row))
+            row["fails"] = socket_fit.settlement_faults(row, gem_layout.pieces())
+            if row["fails"]:
+                row["reason"] = "the fit check: " + "; ".join("%(rule)s %(room)s %(detail)s" % f for f in row["fails"])
+                continue
         if undo is not None:
             undo[s["id"]] = {i: (dict(plate_by_id[i]), rooms[i]["f"]) for i in members}
         if members:
@@ -793,8 +841,6 @@ def lay(rooms, plate_by_id, sockets, rivers=(), undo=None, beds=None, pt_of=None
             row.update(floors={}, carrier=beds[bid]["main"], bed=bid, approaches=walks)
             if undo is not None:
                 undo[s["id"]]["bed"] = bid
-        if s.get("enclosure"):
-            row["enclosure"] = dict(s["enclosure"], gates=gates)
         row.update(level=level, laid=True, drawn=True)
     return out
 

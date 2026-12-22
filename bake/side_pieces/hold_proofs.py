@@ -1,3 +1,4 @@
+from bake.shared import vocab
 from bake.side_pieces.closer_band import COVER_MOST
 from bake.side_pieces.gap_rule import GAP_MOST, merge
 
@@ -39,13 +40,21 @@ def header_proof(reason, e):
     if kind == OPEN_BY:
         return bool(open_by(e))
     return None
-BUILT_TERRAIN = ("INDOORS", "CITY", "TUNNEL", "CAVERN")
+BUILT_TERRAIN = vocab.terrain("walled")
 
 
 def open_air(terrain, sky=None):
     """Whether a room of `terrain` (and frame row `sky`, where known; else built terrain is roofed) is under the open sky in natural terrain: its
     side with no exit is the land's (the frame's land, the open world; the user's rule: no kit walls on the open world grid)."""
     return (sky if sky is not None else "roofed" if terrain in BUILT_TERRAIN else "open") == "open" and terrain not in BUILT_TERRAIN
+
+
+def bare_in_air(e, rid, terrain):
+    """Whether edge `e`'s side of room `rid` is the open land's with no wall of its own: the room is natural ground (open_air() of its `terrain`), or
+    the edge bake calls the face outdoors (`outdoors_a`/`outdoors_b`, KitFace.outdoors(): a room MMapper calls INDOORS that no building
+    walls in) and gives it no kit facts. The one answer the model hold asks (side_small.model_unseen())."""
+    face = "a" if rid == e.get("a") else "b"
+    return open_air(terrain) or (bool(e.get("outdoors_" + face)) and not e.get("kit_" + face))
 
 
 def model_shown(kind, beside=False):

@@ -1,12 +1,12 @@
 from __future__ import annotations
 
 from bake.room_rules import model_pool
-from bake.inputs import hand_layers
 from bake.shared import vocab
 from bake.shared.common import PROJECT
-from bake.edges import door_look, doors
-from bake.room_rules.room_facts import reads, sky, words
+from bake.edges import door_look, doors, hand_entrances
+from bake.room_rules.room_facts import sky, words
 from bake.room_rules.side_records import boundary
+from bake.room_rules.side_records.door_models import OWN_SHAPE_KINDS, entrance_model
 
 HOLLOW = r"\b(?:(?:hollow|hole|opening|cavity|knothole)s? (?:in|of|at the (?:foot|base) of) (?:a|an|the|its)? ?(?:\w+ ){0,3}(?:tree|trunk)s?|hollow (?:tree|trunk)s?|(?:inside|within|into) (?:a|an|the) (?:\w+ ){0,3}(?:tree|trunk))\b"
 TREE = r"\b(?:trees?|trunks?|roots)\b"
@@ -32,34 +32,12 @@ IN_PIECE_PROPS = ("cairn_chamber", "hut", "roofless_watchtower", "timber_outlook
 GRID_SIZE = 16.0
 DARK_KEEP_LEAST = GRID_SIZE * 2.5
 FORT_GATE = "fort_gate"
-ENTRANCE_ICONS = {
-    "ruin": ("door", "gate", "house", "hut", "stair"), "evil": ("door", "gate"), "guardpost": ("gate", "house", "hut"),
-    "tower": ("tower",), "cottage": ("house",), "chapel": ("chapel",), "dwarf_portal": ("cave", "door", "gate"), "arch_natural": ("cave",),
-    "arch_mannish": ("door", "gate"), "wall_door": ("door",),
-}
-OWN_SHAPE_KINDS = ("barrow", "cave", "mine")
-EVIL_REGIONS = ("angmar", "dol_guldur", "goblin_caves", "isengard", "mordor")
-WHITE_TOWER_REGIONS = ("grey_havens", "lindon", "rivendell", "lorien", "valinor")
-HOUSE_ICONS = ("house", "hut")
 CITY_OWN_SHAPE = ("cottage", "cabin")
-TOWN_REGIONS = ("bree",)
-DUNLAND_REGIONS = ("dunland",)
-HOUSE_FAMILIES = (
-    ("entrance_models.SMIAL_WORDS", "smial"), ("entrance_models.CAVE_WORDS", "cave_door"), ("entrance_models.TENT_WORDS", "tent"),
-    ("entrance_models.TREE_WORDS", "tree"), ("entrance_models.MILL_WORDS", "mill"), ("entrance_models.BOATHOUSE_WORDS", "boathouse"),
-    ("entrance_models.FARM_WORDS", "farm"), ("entrance_models.BARN_WORDS", "barn"), ("entrance_models.INN_WORDS", "inn"),
-    ("entrance_models.SHELTER_WORDS", "shelter"), ("entrance_models.CABIN_WORDS", "cabin"),
-)
-SHIRE_REGIONS = ("shire", "buckland")
-HOBBIT_HOUSE = "hobbit_house"
-TEMPLE = "temple"
-SHIRE_HOUSE_LOOKS = ("smial", "inn", "cabin")
 MOUTH_READING_CONFIDENT = 0.5
 MOUTH_READING_VALUES = {"rock_face": "rock_face", "outcrop": "outcrop", "arch": "outcrop", "hillside": "hump", "fissure": "fissure"}
 MOUTH_HAND_VALUES = ("outcrop", "rock_face", "hump", "fissure", "hole", "bank")
 MOUTH_SEATED = ("outcrop", "rock_face", "hump", "fissure", "bank")
 MOUTH_ROCK_SIDES = ("rock", "cliff")
-SHORT_SIDES = {"north": "n", "east": "e", "south": "s", "west": "w", "up": "u", "down": "d"}
 
 
 def said(text, pattern):
@@ -111,61 +89,6 @@ def fort_gate(kind, name, inside_name, outside_name):
     return listed("entrance_models.FORT_DOOR_WORDS", (inside_name + " " + outside_name).lower())
 
 
-def house_look(region, told, building=False):
-    shire = region in SHIRE_REGIONS
-    if shire and listed("smial.HOLE_WORDS", told):
-        return "smial"
-    for key, look in HOUSE_FAMILIES:
-        if listed(key, told):
-            return HOBBIT_HOUSE if shire and look in SHIRE_HOUSE_LOOKS else look
-    if not building and listed("entrance_models.NOT_BUILDING_WORDS", told):
-        return ""
-    if shire:
-        return HOBBIT_HOUSE
-    if region in TOWN_REGIONS:
-        return "cottage"
-    if region in DUNLAND_REGIONS:
-        return "dunland_house"
-    if region in WHITE_TOWER_REGIONS:
-        return "elven_house"
-    return "cabin"
-
-
-def entrance_model(icon, kind, dark, evil, region, name, told, own=""):
-    if kind in OWN_SHAPE_KINDS:
-        return ""
-    if icon in ENTRANCE_ICONS["chapel"]:
-        return "chapel"
-    both = (name + " " + told).lower()
-    home = (name + " " + own).lower() if own else both
-    if evil or kind == "dark tower" or region in EVIL_REGIONS or listed("entrance_models.EVIL_WORDS", both):
-        return "evil" if icon in ENTRANCE_ICONS["evil"] else ""
-    if icon in HOUSE_ICONS and (listed("entrance_models.RUIN_WORDS", home) or listed("entrance_models.HOUSE_RUIN_WORDS", home)):
-        return "ruined_house"
-    if listed("entrance_models.RUIN_WORDS", both) and icon in ENTRANCE_ICONS["ruin"] and icon not in HOUSE_ICONS:
-        return "ruin"
-    if icon in ENTRANCE_ICONS["dwarf_portal"] and listed("entrance_models.DWARF_WORDS", both):
-        return "dwarf_portal"
-    if icon in ENTRANCE_ICONS["arch_natural"] and listed("entrance_models.ARCH_WORDS", both):
-        return "arch_natural"
-    if icon in ENTRANCE_ICONS["arch_mannish"] and listed("entrance_models.ARCH_WORDS", both):
-        return "arch_elven" if region in WHITE_TOWER_REGIONS or listed("entrance_models.ELVEN_WORDS", both) else "arch_mannish"
-    if icon in ENTRANCE_ICONS["wall_door"] and listed("entrance_models.WALL_DOOR_WORDS", both):
-        return "wall_door"
-    guarded = icon in ENTRANCE_ICONS["guardpost"] and listed("entrance_models.GUARD_WORDS", both)
-    if region in SHIRE_REGIONS and (icon in ENTRANCE_ICONS["tower"] or guarded):
-        return "cottage"
-    if guarded:
-        return "guardpost"
-    if icon in ENTRANCE_ICONS["tower"] and not dark and not listed("entrance_models.NOT_TOWER_WORDS", both):
-        if listed("entrance_models.RUIN_WORDS", both):
-            return "ruined_tower"
-        return "white_tower" if region in WHITE_TOWER_REGIONS or listed("entrance_models.WHITE_TOWER_WORDS", name.lower()) else "tower"
-    if icon in HOUSE_ICONS:
-        return TEMPLE if kind == TEMPLE else house_look(region, home)
-    return ""
-
-
 def entrance_model_of(facts):
     if facts.get("hobbit_house", False):
         return ""
@@ -180,7 +103,7 @@ def entrance_model_of(facts):
     told = " ".join((inside, outside)).strip()
     dark, evil, region = bool(facts.get("dark", False)), bool(facts.get("evil", False)), str(facts.get("region", ""))
     if front_way:
-        chosen = entrance_model(icon, kind, dark, evil, region, name, told, str(facts.get("own_names", "")))
+        chosen = entrance_model(icon, kind, dark, evil, region, name, told, str(facts.get("own_names", "")), facts)
         return "" if chosen in CITY_OWN_SHAPE and facts.get("city", False) else chosen
     if icon and fort_gate(kind, name, inside, outside):
         return "evil" if entrance_model("gate", "keep", dark, evil, region, name, told) == "evil" else FORT_GATE
@@ -333,18 +256,5 @@ def mouth_words(catalogue, outside, inside):
     return " ".join(mouth)
 
 
-def hand_sites():
-    return hand_layers.read("instances").get("spaces") or {}
-
-
 def hand_mouth(space, rid, direction):
-    reads.touch(reads.room_token("space", space))
-    row = hand_sites().get(space, {})
-    if not isinstance(row, dict):
-        return ""
-    side = SHORT_SIDES.get(direction, direction)
-    for site in row.get("sites", [row]):
-        for entrance in site.get("entrances", ()) if isinstance(site, dict) else ():
-            if isinstance(entrance, dict) and str(int(entrance.get("room", -1))) == rid and str(entrance.get("side", "")) == side:
-                return str(entrance.get("mouth", ""))
-    return ""
+    return str(hand_entrances.of(space, rid, direction).get("mouth", ""))

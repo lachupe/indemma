@@ -61,6 +61,9 @@ func configure(native: Object) -> void:
 	numbers = (spec["numbers"] as Dictionary).duplicate()
 	numbers["BAND_DEPTH"] = Vector2(0.7, 2.7)
 	check("BAND_DEPTH" in str(native.call(&"configure", with(spec, "numbers", numbers))), "a vector that drifted is named")
+	var heights: Dictionary = (spec["tree_heights"] as Dictionary).duplicate()
+	heights.erase("hedge_tree")
+	check("hedge_tree" in str(native.call(&"configure", with(spec, "tree_heights", heights))), "a missing tree height is named")
 	var keys: Dictionary = (spec["ctx_keys"] as Dictionary).duplicate()
 	keys.erase("wooded")
 	check("wooded" in str(native.call(&"configure", with(spec, "ctx_keys", keys))), "a missing ctx key is named")
@@ -278,6 +281,11 @@ func bodies(native: Object) -> void:
 		mine["out"] = {"adds": adds, "depth": 0.0, "missed": false}
 		check(bool(native.call(&"body", mine)), "body %d is the C++ one's kind" % b)
 		var a: Dictionary = ctx["out"]
+		var tallest: float = TreeHeights.most("side_band") * maxf(1.0, float(ctx["tall"]))
+		for add: Array in a["adds"]:
+			if add[1] == "tree":
+				var tree: float = (add[2] as Mesh).get_aabb().size.y * (add[4] as Transform3D).basis.get_scale().y
+				check(tree <= tallest + 0.01, "body %d: a band's tree stands in its class: %.2f of %.2f" % [b, tree, tallest])
 		var c: Dictionary = mine["out"]
 		var same: bool = absf(float(a["depth"]) - float(c["depth"])) <= 1e-4 and not bool(c["missed"]) \
 			and (a["adds"] as Array).size() == (c["adds"] as Array).size() and str(ctx["style"]) == str(mine["style"]) \

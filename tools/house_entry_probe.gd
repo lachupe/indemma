@@ -20,6 +20,8 @@ func run() -> void:
 	for value: String in _World.values("partition"):
 		entries.append(value)
 		partitions[value] = true
+	for route: String in _World.values("walk"):
+		entries.append(route.get_slice(",", 0) + ":walk," + route)
 	for value: String in _World.values("entry"):
 		entries.append(value)
 	if entries.is_empty():
@@ -37,7 +39,6 @@ func run() -> void:
 	app.link = offline
 	root.add_child(app)
 	current_scene = app
-	app.initial_reference = "local:" + entries[0].get_slice(":", 0)
 	app.startup_watch.begin_load(path, _World.OVERLAY)
 	if not await await_until(func() -> bool: return not app.loading, 240.0, "map"):
 		return
@@ -128,6 +129,9 @@ func partition(room: String, direction: String) -> void:
 		check(shown, key + " missing from " + id)
 
 func exercise(room: String, direction: String) -> void:
+	if direction.begins_with("walk,"):
+		await walk(direction.trim_prefix("walk,").split(","))
+		return
 	if partitions.has(room + ":" + direction):
 		await partition(room, direction)
 		return
@@ -167,11 +171,14 @@ func exercise(room: String, direction: String) -> void:
 			label + " missing visible entrance on the street")
 	if not WayRecords.shuts(row):
 		check(TypedRead.arr(row, "states") == ["open"], label + " expected an open arch")
-		verify_arch(row, room, direction)
+		var start := await verify_arch(row, room, direction)
 		await command(direction, far)
-		verify_arch(row, far, back)
+		var other := await verify_arch(row, far, back)
+		if layout.frame_of(room) == layout.frame_of(far):
+			check(absf(start - other) < 0.04, label + " arch floors disagree across opening")
 		await command(back, room)
-		verify_arch(row, room, direction)
+		var returned := await verify_arch(row, room, direction)
+		check(absf(returned - start) < 0.04, label + " arch moved on return")
 		return
 	if app.session_controller.offline_doors.door_at(room, direction).get("locked", false):
 		check(false, label + " is locked")
@@ -209,12 +216,14 @@ func walled_outside(sill: Transform3D, width: float) -> bool:
 			return true
 	return false
 
-func verify_arch(row: Dictionary, room: String, direction: String) -> void:
+func verify_arch(row: Dictionary, room: String, direction: String) -> float:
+	if app.window.hooks_building():
+		await await_until(func() -> bool: return not app.window.hooks_building(), 60, room + " wall meshes")
 	var view := app.window.view_of(room)
 	var label := room + ":" + direction
 	check(view != null, label + " missing room")
 	if view == null:
-		return
+		return NAN
 	check(HouseDoor.leaves_of(view, direction).is_empty(), label + " model door blocks arch")
 	var count := 0
 	var floor_at_arch := NAN
@@ -269,6 +278,7 @@ func verify_arch(row: Dictionary, room: String, direction: String) -> void:
 		var hits := passage_hits(sill, [piece])
 		check(hits == 0, label + " obstruction " + str(piece.get_path()) + " hits " + str(hits))
 	print(label, " arch objects ", count, " nearby meshes ", tested, " wall spans ", TypedRead.arr(wall, "stretches").size())
+	return sill.origin.y
 
 func command(text: String, expected: String) -> void:
 	app.session_controller.run_line(text)
@@ -301,7 +311,7 @@ func verify_door(row: Dictionary, room: String, direction: String, opened: bool)
 			var ground := DrawnGround.in_room(other, local)
 			check(absf(ground - local.y) < 0.04, label + " sill misses floor on " + id)
 			var node := way.get_node_or_null(WayObject.LEAF_NODE)
-			if node == null:
+			if node == null or not way.is_visible_in_tree():
 				continue
 			sill = way.global_transform
 			owners += 1
@@ -373,13 +383,15 @@ func passage_hits(sill: Transform3D, leaves: Array[MeshInstance3D]) -> int:
 
 func check_swing(row: Dictionary, frame: StringName, leaves: Array[MeshInstance3D], label: String) -> void:
 	var count := 0
-	for face: Dictionary in TypedRead.dict(row, "faces").values():
+	var faces := TypedRead.dict(row, "faces")
+	for f: String in faces:
+		var face := TypedRead.dict(faces, f)
 		var id := TypedRead.text(face, "room")
 		var room := app.window.view_of(id)
 		if room == null or app.catalogue.layout.frame_of(id) != frame:
 			continue
 		var area := RoomArea.dressing_of(room)
-		if area.indoor and TypedRead.text(TypedRead.dict(row, "leaf"), "kind") == "plank":
+		if area.indoor and DoorwayOpenings.reach_in(ActiveArea.leaf_on(row, f)) > 0.0:
 			var centre := WayObject.window_transform(face).origin
 			check(not area.clears_swing(centre, 0.1), label + " indoor furniture ignores the working door in " + id)
 		var furniture := room.get_node_or_null("HouseFurniture")
@@ -412,3 +424,27 @@ func swing_clear(leaf: MeshInstance3D, prop: Node3D, box: AABB) -> bool:
 		if box.intersects(pose * panel) and panel.intersects(pose.affine_inverse() * box):
 			return false
 	return true
+
+func walk(route: PackedStringArray) -> void:
+	check(route.size() >= 2, "A walk needs at least two stops")
+	app.navigator.request_room(route[0], true)
+	await settle(4)
+	if not await await_until(func() -> bool: return app.window.current == route[0] and app.window.drawn_whole(), 60, route[0]):
+		return
+	for i: int in range(1, route.size()):
+		var here := route[i - 1]
+		var far := route[i]
+		var directions: Array[String] = []
+		for side: String in Grid.SIDES:
+			if far in ExitRule.of_room(app.catalogue.rooms, here, side):
+				directions.append(side)
+		if directions.size() != 1:
+			check(false, here + " needs one unambiguous exit to " + far)
+			return
+		var direction := directions[0]
+		if WayRecords.shuts(WayRecords.side_row(app.catalogue, here, direction)):
+			await command("open " + direction, here)
+		await command(direction, far)
+		if app.body_view.body_room != far:
+			return
+	print("Walked ", " -> ".join(route))

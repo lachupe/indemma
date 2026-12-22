@@ -153,7 +153,9 @@ static func catalogue_look(key: String, said: String, slot: Dictionary = {}) -> 
 	# A bridge the catalogue draws by a model of its own (BridgeModel, FIX.491): the model is its deck, whatever the words' token said.
 	var model: String = bridge_model(key)
 	if not model.is_empty():
-		slot[BridgeModel.FIT_SLOT] = bridge_fit(key)
+		var fit: Dictionary = bridge_fit(key)
+		fit["openings"] = TypedRead.arr(slot, "openings").duplicate()
+		slot[BridgeModel.FIT_SLOT] = fit
 		return BridgeModel.LOOK + model
 	if not said in PLAIN_LOOKS:
 		return said

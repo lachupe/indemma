@@ -29,11 +29,41 @@ func run() -> void:
 		var mesh: Mesh = NatureMeshes.mesh(piece)
 		if mesh != null:
 			checked += check_mesh(piece, mesh, missing)
+	check_authored_levels()
 	if checked == 0:
 		skip("no kit or prop model installed")
 		return
 	check(missing.is_empty(), "every heavy kit module and prop model has far levels (%d of %d without: %s)" % [missing.size(), checked, ", ".join(missing.slice(0, 12))])
 	end_test(1 if failed else 0)
+
+func check_authored_levels() -> void:
+	if not NatureKit.available():
+		return
+	for given: Variant in ImportedPieces.names():
+		var piece: String = str(given)
+		var paths: Array[String] = NatureMeshes.lod_paths_of(NatureMeshes.entry_of(piece))
+		if paths.is_empty() or not paths.all(func(path: String) -> bool: return ResourceLoader.exists(path)):
+			continue
+		var mesh: Mesh = NatureMeshes.mesh(piece)
+		check(mesh != null, "%s: a piece with authored levels has a mesh" % piece)
+		if mesh == null:
+			continue
+		var whole: Array = mesh.get_meta(GpuReadback.WHOLE) if mesh.has_meta(GpuReadback.WHOLE) else []
+		var enough: bool = mesh.get_surface_count() > 0 and whole.size() == mesh.get_surface_count()
+		var coarsest_key: float = -1.0
+		for surface: int in range(mesh.get_surface_count()):
+			var lods: Dictionary = (whole[surface] as Dictionary) if enough and whole[surface] is Dictionary else {}
+			enough = enough and lods.size() >= 2
+			for key: Variant in lods:
+				coarsest_key = maxf(coarsest_key, float(key))
+		var triangles: int = 0
+		if enough and coarsest_key >= 0.0:
+			for surface: int in range(mesh.get_surface_count()):
+				var lods: Dictionary = whole[surface] as Dictionary
+				if lods.has(coarsest_key):
+					triangles += (lods[coarsest_key] as PackedInt32Array).size() / 3
+		check(enough and triangles > 0 and triangles <= 300,
+			"%s: carries its LODs (at least two levels a surface) and its coarsest level is at most 300 triangles (%d)" % [piece, triangles])
 
 ## Checks `mesh`'s surfaces; 1 where it is heavy (a surface of TRIANGLES_LEAST or more), its name added to `missing` where such a surface
 ## has no levels.

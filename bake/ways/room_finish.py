@@ -2,11 +2,12 @@
 or natural or built ground."""
 from __future__ import annotations
 
+from bake.shared import vocab
 from bake.room_rules.room_facts import look, sky as sky_mod
 from bake.shared import way_shape as ws
 
 DUG = ("TUNNEL", "CAVERN")
-BUILT = ("CITY", "INDOORS")
+BUILT = vocab.terrain("town")
 
 
 def finish(hewn, masonry, in_rock, natural_ground):

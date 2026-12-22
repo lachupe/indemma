@@ -31,7 +31,7 @@ LAND = ('high', 'low', 'cut')
 
 
 UNDER_TERRAIN = ('CAVERN', 'TUNNEL')
-BUILT_TERRAIN = ('INDOORS', 'CITY')
+BUILT_TERRAIN = vocab.terrain("town")
 
 
 def family(room, facts, fam_of, word_label):

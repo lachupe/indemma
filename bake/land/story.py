@@ -29,7 +29,7 @@ from bake.shared.grid import FINE, rects_overlap, rects_touch
 from bake.land.room_heights import flat_clusters
 from bake.land.set_in import SET_IN_SIDES, story_set_in  # noqa: F401  (FIX.618 (a): a set_in's orders, bake/land/set_in.py)
 from bake.inputs.rect_points import rect_of
-from bake.inputs.spaces import cut_off_ways
+from bake.inputs.spaces import cut_off_ways, drawn_floors
 from bake.land.water_falls import hand_falls, story_fall_rows, story_water_falls  # noqa: F401  (FEAT.137 P3: moved to bake/land/water_falls.py)
 
 HERE = TOOLS  # the tools folder (world_bake.py's HERE)
@@ -53,7 +53,7 @@ from bake.shared.story_levels import STORY_LEVEL_TOLERANCE, STORY_STEP_DEFAULT, 
 # (and never under the words' own step), so heights.json `unmet` keeps listing the pairs that read flat, not every one short of a storey.
 STORY_UPDOWN_LEAST = STORY_STOREY
 STORY_UPDOWN_GIVE = 1.0
-STORY_INDOOR = ("TUNNEL", "CAVERN", "INDOORS", "CITY", "UNDERWATER")
+STORY_INDOOR = vocab.terrain("built_or_dug")
 STORY_NEAR = 3                        # MapElevation.NEAR / room_heights(): a way up or down this near is a pair of the land
 # SPEC section 4 (b): flet, talan, tree house, platform, tower, battlements, rampart, wall walk, in/on/up a tree, in the branches;
 # the plurals and a tree's top (MapElevation's tree_top) are added.
@@ -79,7 +79,8 @@ STORY_CAP = 2 * STORY_STOREY          # a guard on the automatic rules only (exi
                                       # a room a hand statement names (and the level group it stands in) has no cap at all (the user, 2026-10-17:
                                       # "Just move whatever is needed wherever needed, esp if I asked to do so"); every room that stops at the cap
                                       # is listed (world.json heights.story.capped)
-STORY_STOREY_WAY_ROUNDS = 8           # story_storey_ways(): passes over the ways off storey 0 (a chain of platforms takes one a link)
+STORY_STOREY_WAY_ROUNDS = 8
+STOREY_CAP_WHY = "storey_cap"
 
 
 def story_step_of(room):
@@ -679,7 +680,7 @@ DIP_TARGET = 0.5                       # and it is raised to this far under the 
 DIP_WORDS = re.compile(r"\b(?:dips?|hollows?|pits?|fords?|basins?|depressions?|rills?|gullys?|gullies|gulch|ravines?|chasms?|gorges?|canyons?|"
                        r"craters?|sinks?|troughs?|dells?|dales?|bottom|valleys?|creeks?|streams?|brooks?|rivers?|lakes?|pools?|ponds?|"
                        r"marsh|bogs?|swamps?|fens?|moats?|ditch(?:es)?|trenches|trench|holes?|wells?|shafts?|sunken|low-lying|drops? (?:down|away))\b")
-DIP_TERRAIN = {"TUNNEL", "CAVERN", "INDOORS", "CITY", "UNDERWATER"}
+DIP_TERRAIN = set(STORY_INDOOR)
 
 
 def story_dips(rooms, moved, limits, held, inequalities, rounds=4):
@@ -944,36 +945,73 @@ def ground_at(fine, box, east, north):
 
 
 def story_floors(story, rooms, fine, fine_rooms, box, fixed=None):
-    """Every floor of the story's rooms, as the client reads them: a stamped room's `floor`; a room off storey 0 the ground at
-    the centre of its rect (read from the fine grid) plus its storey * 4.6 (SPEC section 4). {room: floor}."""
     floors = {i: float(entry["floor"]) for i, entry in fine_rooms.items()}
     for i, entry in (fixed or {}).items():
-        floors[i] = float(entry["floor"])                    # a bridge or a deck: not in the grid, its floor is the ported rule's (step 2a)
+        floors[i] = float(entry["floor"])
     for i, entry in story["storeys"].items():
         west, south, wide, deep = rect_of(rooms[i])
         floors[i] = ground_at(fine, box, west + wide / 2.0, south + deep / 2.0) + entry["storey"] * STORY_STOREY
     return floors
 
 
-def story_storey_ways(story, rooms, floors):
-    """FIX.716 (b): every way up or down with an end off storey 0 climbs its step in its sense ("exits always win"). Those ways are in no
-    solve (story_begin()'s `enforced` holds the land's pairs only), and story_floors() stands a room off storey 0 on the ground at its rect's
-    middle plus its storey, which may be under the plate of the room its way leads from (22735 In a Tree stood 18.2, under 8425 Small
-    Forest's 19.18; 21953 Small Talan under 21952 Large Talan). The end off storey 0 moves, and away from the land only: a room over it
-    (storey > 0) rises, one under it (storey < 0) sinks; where neither end moves that way, the end off storey 0 does (an upper under the
-    land rises toward it, a lower over it sinks). By at most STORY_CAP a room; a room on storey 0 never moves. `floors` changes in place.
-    Returns (moved {room: change}, short [(upper, lower, need, got)] still short after it)."""
-    storeys = story.get("storeys") or {}
-    rows = [(l["upper"], l["lower"], story_step(rooms[l["upper"]], rooms[l["lower"]])) for l in story.get("links") or ()
-            if (l["upper"] in storeys or l["lower"] in storeys) and l["upper"] in floors and l["lower"] in floors]
-    moved = collections.defaultdict(float)
+def stacked_storeys(rows):
+    return {i: int(row["storey"]) for i, row in rows.items() if row.get("storey")}
+
+
+def storey_seats(story, rooms, floors):
+    storeys = stacked_storeys(story.get("storeys") or {})
+    ways, below = [], collections.defaultdict(set)
+    for link in story.get("links") or ():
+        upper, lower = link["upper"], link["lower"]
+        below[upper].add(lower)
+        if (upper in storeys or lower in storeys) and upper in floors and lower in floors:
+            ways.append([upper, lower, story_step(rooms[upper], rooms[lower]), link["exit"]])
+    rects = {i: rect_of(rooms[i]) for i in story["world"] if i in floors} if storeys else {}
+    over = {}
+    for i, storey in storeys.items():
+        sign = 1 if storey > 0 else -1
+        rect, nearest = rect_of(rooms[i]), {}
+        for other, theirs in rects.items():
+            level = storeys.get(other, 0) * sign
+            if not 0 <= level < storey * sign or not rects_overlap(rect, theirs):
+                continue
+            if storey > 0 and rooms[other]["terrain"] in WATERY and other in below[i]:
+                continue
+            nearest.setdefault(level, []).append(other)
+        if nearest:
+            over[i] = sorted(nearest[max(nearest)], key=int)
+    return {"over": over, "ways": ways}
+
+
+def storey_seat(room, storeys, over, floors):
+    stands = [floors[other] for other in over if other in floors]
+    if not stands:
+        return None
+    base = max(stands) if storeys[room] > 0 else min(stands)
+    return base + (storeys[room] - storeys.get(over[0], 0)) * STORY_STOREY
+
+
+def seat_storeys(floors, storeys, seats):
+    moved, short = collections.defaultdict(float), []
+    for level in sorted({abs(storey) for storey in storeys.values()}):
+        for room, over in seats["over"].items():
+            seat = storey_seat(room, storeys, over, floors) if abs(storeys.get(room, 0)) == level else None
+            if seat is not None:
+                floors[room] = seat
+        waiting = {room for room, storey in storeys.items() if abs(storey) > level}
+        ways = [way for way in seats["ways"] if not waiting & {way[0], way[1]}]
+        short = story_storey_ways(storeys, ways, floors, moved)
+    return {room: round(by, 3) for room, by in moved.items() if by}, short
+
+
+def story_storey_ways(storeys, ways, floors, moved):
     for _ in range(STORY_STOREY_WAY_ROUNDS):
         changed = False
-        for upper, lower, need in rows:
+        for upper, lower, need, _exit in ways:
             short = need - (floors[upper] - floors[lower])
             if short <= STORY_TOLERANCE:
                 continue
-            up, low = int((storeys.get(upper) or {}).get("storey", 0)), int((storeys.get(lower) or {}).get("storey", 0))
+            up, low = storeys.get(upper, 0), storeys.get(lower, 0)
             room, sign = (upper, 1.0) if up > 0 else (lower, -1.0) if low < 0 else (upper, 1.0) if up else (lower, -1.0) if low else (None, 0.0)
             if room is None:
                 continue
@@ -985,8 +1023,43 @@ def story_storey_ways(story, rooms, floors):
             changed = True
         if not changed:
             break
-    short = [(u, l, need, round(floors[u] - floors[l], 3)) for u, l, need in rows if floors[u] - floors[l] < need - STORY_TOLERANCE]
-    return {r: round(v, 3) for r, v in moved.items() if v}, short
+    return [way for way in ways if floors[way[0]] - floors[way[1]] < way[2] - STORY_TOLERANCE]
+
+
+def storey_unmet(floors, moved, short):
+    rows = []
+    for upper, lower, need, way in short:
+        ends = (lower, upper) if way == "up" else (upper, lower)
+        rows.append({"a": ends[0], "b": ends[1], "dir": way, "need": round(need, 3), "got": round(floors[upper] - floors[lower], 3),
+                     "why": STOREY_CAP_WHY, "solved": None, "shift": [moved.get(upper), moved.get(lower)]})
+    return rows
+
+
+def unmet_order(row):
+    return row["why"], int(row["a"]), int(row["b"])
+
+
+def unmet_counts(unmet):
+    return {"unmet": len(unmet), "unmet_by_why": dict(sorted(collections.Counter(row["why"] for row in unmet).items()))}
+
+
+def reseat_storeys(document):
+    seats = document.get("storey_seats")
+    if not seats:
+        return {}
+    rooms = document["rooms"]
+    storeys = stacked_storeys(rooms)
+    floors = drawn_floors(rooms, fixed=document.get("fixed"))
+    moved, short = seat_storeys(floors, storeys, seats)
+    changed = {}
+    for room in storeys:
+        was, now = rooms[room]["floor"], round(floors[room], 3)
+        if now != was:
+            changed[room] = [was, now]
+            rooms[room]["floor"] = now
+    document["unmet"] = sorted([row for row in document["unmet"] if row["why"] != STOREY_CAP_WHY] + storey_unmet(floors, moved, short), key=unmet_order)
+    document["story"].update(unmet_counts(document["unmet"]), storey_ways_moved=len(moved))
+    return changed
 
 
 def unstacked_pairs(rooms, links):
@@ -1022,6 +1095,7 @@ def story_document(document, story, finished):
     document["storeys_dropped"] = story["dropped"]
     document["squeezed"] = story["squeezed"]            # rooms the story halved with the occupant of the cell they were dropped on (round 3)
     document["occupied"] = story["occupied"]            # dropped rooms that kept their storey because the cell is held and no squeeze fits
+    document["storey_seats"] = finished["seats"]
     document["unmet"] = finished["unmet"]
     document["statements"] = finished["statements"]
     document["elevation_unpaired"] = story["unpaired"]
@@ -1063,7 +1137,8 @@ def story_finish(story, rooms, fine, fine_rooms, box, fixed=None):
     direction of the exit (an up exit's target over its room, a down exit's room over its target), the pair is unmet where
     it is short of `need`."""
     floors = story_floors(story, rooms, fine, fine_rooms, box, fixed)
-    storey_moved, storey_short = story_storey_ways(story, rooms, floors)
+    seats = storey_seats(story, rooms, floors)
+    storey_moved, storey_short = seat_storeys(floors, stacked_storeys(story.get("storeys") or {}), seats)
     held_why = story.get("held_why") or {}
     cluster_of = story.get("cluster_of") or {}
     unmet = []
@@ -1096,12 +1171,7 @@ def story_finish(story, rooms, fine, fine_rooms, box, fixed=None):
                           "why": why_of(upper, lower, cycle),
                           "solved": round(solved[upper] - solved[lower], 3) if upper in solved and lower in solved else None,
                           "shift": [round(floors[r] - solved[r], 3) if r in solved else None for r in (upper, lower)]})
-    link_of = {(l["upper"], l["lower"]): l for l in story["links"]}
-    for upper, lower, need, got in storey_short:
-        link = link_of[(upper, lower)]
-        unmet.append({"a": link["from"], "b": link["to"], "dir": link["exit"], "need": round(need, 3), "got": got, "why": "storey_cap",
-                      "solved": None, "shift": [storey_moved.get(upper), storey_moved.get(lower)]})
-    unmet.sort(key=lambda row: (row["why"], int(row["a"]), int(row["b"])))
+    unmet = sorted(unmet + storey_unmet(floors, storey_moved, storey_short), key=unmet_order)
     statements = []
     for row in story["statements"]:
         row = dict(row)
@@ -1109,9 +1179,8 @@ def story_finish(story, rooms, fine, fine_rooms, box, fixed=None):
         if row["held"] is None:
             row.update(statement_held(row, [floors.get(r) for r in row["rooms"]]))
         statements.append(row)
-    why_counts = collections.Counter(row["why"] for row in unmet)
     summary = {"links": len(story["links"]), "enforced": len(story["enforced"]), "stacked_links": story["stacked_links"],
-               "unmet": len(unmet), "unmet_by_why": dict(sorted(why_counts.items())), "storeys": len(story["storeys"]),
+               **unmet_counts(unmet), "storeys": len(story["storeys"]),
                "storeys_dropped": len(story["dropped"]), "statements": len(statements),
                "statements_held": sum(1 for s in statements if s["held"]), "clues": story["clues"],
                "elevation_unpaired": len(story["unpaired"]), "elevation_zero": story["elevation_zero"],
@@ -1127,5 +1196,5 @@ def story_finish(story, rooms, fine, fine_rooms, box, fixed=None):
     lines, refused = side_hand.face_lines(hand_layer_files.OVERLAYS)          # (where room_heights() reads them for the bound)
     side_hand.face_line_receipts(book, "sides_hand.json", lines, refused, rooms, floors)
     summary["hand_receipts"] = hand_receipts.counts(book)
-    return {"shifts": shifts, "floors": floors, "unmet": unmet, "statements": statements, "unstacked": unstacked_pairs(rooms, story["links"]),
+    return {"shifts": shifts, "floors": floors, "seats": seats, "unmet": unmet, "statements": statements, "unstacked": unstacked_pairs(rooms, story["links"]),
             "summary": summary, "receipts": book}

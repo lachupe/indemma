@@ -1,3 +1,4 @@
+import json
 import os
 import sys
 import unittest
@@ -6,6 +7,9 @@ from unittest import mock
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT]
 from bake.room_rules import model_pool  # noqa: E402
+from bake.inputs import reading_rows
+from bake.layout_py import layout_placement
+from bake.room_rules.side_records import door_models
 from bake.edges import portal_look, portals  # noqa: E402
 from tests.test_edges_doors import PAIR, door, emitted, piece, table, way, world  # noqa: E402
 
@@ -194,6 +198,83 @@ class TheMouthOfACave(unittest.TestCase):
             self.assertTrue(held.mouth_facts("1", "east", "2")["rock_side"])
         with mock.patch.object(portals.accents, "closure", lambda _step, _rid, side: {"kind": "cliff" if side == 2 else "none"}):
             self.assertFalse(held.mouth_facts("1", "east", "2")["rock_side"])
+
+
+class SettlementEvidence(unittest.TestCase):
+    def test_generic_layout_icons_reach_the_front_as_settlements(self):
+        for site, found, icon, kind in (("village", {"icon": "house", "kind": "inn"}, "village", "village"),
+                                        ("fort", {}, "gate", "keep"), ("town", {"icon": "hut"}, "town", "town"),
+                                        ("city", {}, "town", "town")):
+            with self.subTest(site=site):
+                hand = {"display": "instance", "family": "space"}
+                record = {"entry": {**found, **hand}, "hand": hand, "found": found, "name": "The Road", "icon_guess": "house"}
+                for display in ("", "instance"):
+                    layout_placement.take_kind(record, display, site)
+                    self.assertEqual((record["icon"], record["kind"], record["icon_rung"]), (icon, kind, "reading"))
+                way_in = row()
+                way_in["into"].update({key: record[key] for key in ("icon", "icon_by", "kind")})
+                step = entered_world(rows={"1": [way_in]})
+                with mock.patch.object(portal_look, "installed", return_value=[]):
+                    portal = emitted(step)["1:east|2:west"]["portal"]
+                self.assertEqual(portal["piece"], icon)
+
+    def test_forest_does_not_replace_a_fort_gate(self):
+        record = {"entry": {}, "name": "The Ford", "forest_way": True}
+        self.assertEqual(layout_placement.take_kind(record, "portal", "fort")["icon"], "gate")
+
+    def test_specific_forms_and_authored_choices_win(self):
+        for hand, found, expected in (({"icon": "hut"}, {}, "hut"), ({"family": "village"}, {}, "village"),
+                                      ({"model": "chosen"}, {}, "house"), ({"kind": "path"}, {}, "path"),
+                                      ({}, {"icon": "tower"}, "tower"), ({}, {"icon": "cave"}, "cave"),
+                                      ({}, {"icon": "village"}, "village")):
+            with self.subTest(hand=hand, found=found):
+                record = {"entry": {**found, **hand}, "hand": hand, "found": found, "name": "The Ford"}
+                self.assertEqual(layout_placement.take_kind(record, "", "fort")["icon"], expected)
+
+    def test_only_agreeing_sites_classify_a_whole_space(self):
+        rows = {"one": {"type": "village", "sites": [{"type": "village"}, {"type": "inn"}]},
+                "two": {"type": "fort", "sites": [{"type": "fort"}]},
+                "three": {"type": "town"}, "four": {"type": "village", "sites": [{"type": "house"}]}}
+        rows["five"] = {"type": "fort", "sites": [{"type": "fort"}, {}]}
+        self.assertEqual(reading_rows.space_types(rows), {"two": "fort", "three": "town"})
+
+
+class BuildingEvidence(unittest.TestCase):
+    def test_house_evidence_matches_the_shared_cases(self):
+        with open(os.path.join(ROOT, "tests/fixtures/house_evidence.json"), encoding="utf-8") as handle:
+            for row_ in json.load(handle)["rows"]:
+                facts = dict(row_, front_way=True, icon="house", kind="house")
+                self.assertEqual(portal_look.entrance_model_of(facts), row_["want"], row_)
+
+    def test_read_only_the_site_entered(self):
+        reading = {"type": "house", "sites": [{"type": "tent", "ways": ["a"]}, {"type": "mill", "ways": ["b"]}]}
+        self.assertEqual(portals.site_type(reading, "a"), "tent")
+        self.assertEqual(portals.site_type(reading, "b"), "mill")
+        self.assertEqual(portals.site_type(reading, "other"), "")
+        del reading["sites"][0]["type"]
+        self.assertEqual(portals.site_type(reading, "a"), "")
+
+    def test_hand_and_doubt_exclude_the_instance_guess(self):
+        rows = {"one": {"type": "tent", "conf": 0.9}, "two": {"type": "tent", "conf": 0.9, "doubt_on": ["type"]},
+                "three": {"type": "mill", "conf": 0.9}, "four": {"type": "mill", "conf": 0.1}}
+        with mock.patch.object(reading_rows.paths, "read_json", return_value={"rows": rows}), \
+                mock.patch.object(reading_rows.hand_layers, "read", return_value={"spaces": {"one": {}}}):
+            self.assertEqual(reading_rows.instance_readings(ROOT), {"three": rows["three"]})
+
+    def test_entrance_reads_the_inside_before_the_site(self):
+        for description, want in (("You enter a large smial.", "smial"), ("The table is laid.", "tent")):
+            way_in = row()
+            way_in["into"].update(icon="house", name="Main Hall")
+            step = entered_world(rows={"1": [way_in]}, said={"1": "You enter the old mill.", "2": description})
+            step.instance_readings = {SPACE: {"type": "tent"}}
+            with mock.patch.object(portal_look, "installed", return_value=[]):
+                portal = emitted(step)["1:east|2:west"]["portal"]
+            self.assertEqual(portal["entrance_model"], want)
+
+    def test_in_place_reads_description_before_defaulting(self):
+        with mock.patch.object(door_models, "pieces_of", return_value=[]) as pool:
+            door_models.in_place_model("house", "bree", "A House", "You enter the old mill.", "seed")
+        pool.assert_called_once_with("mill")
 
 
 class TheEntranceModel(unittest.TestCase):

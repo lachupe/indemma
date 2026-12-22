@@ -175,6 +175,12 @@ func on_map(map_path: String) -> void:
 	var field: GroundField = GroundField.new(app.catalogue, walker.land_height(), app.window.views, Callable(), app.window.shaped)
 	field.origin = app.window.origin  # as the walker sets it (ground_at())
 	grid_matches(field)
+	var reaches := preload("res://src/runtime/world/water_reaches.gd").new()
+	reaches.catalogue = app.catalogue
+	var cell: Vector3i = app.catalogue.layout.cell_of("5939")
+	check(reaches.gravel_at(cell.x, cell.y), "the world water sheet reads the creek's gravel bed")
+	check(not reaches.gravel_at(cell.x - 1, cell.y), "the neighbouring forest has no gravel bed")
+	reaches.free()
 	var creek: MapRoomView = app.window.view_of("5939")
 	check(creek != null and creek.has_meta("pool"), "5939 is built as a lone creek run")
 	if creek != null:

@@ -190,7 +190,8 @@ func check_owned_footprint_no_hole(catalogue: MapCatalogue) -> void:
 			for hook: Node in app.window.get_children():
 				if foot.has_area() and hook.get_script() != null and str(hook.get_script().resource_path).ends_with("cover_clutter.gd"):
 					var middle: Vector2 = foot.get_center()
-					check(is_nan(float(hook.call("ground_for", app.window, Vector2(middle.x * Grid.SIZE, -middle.y * Grid.SIZE)))),
+					var settle := CoverSettle.new(str(hook.get("layer")), layout, claims, app.world_surface, [null, Vector2i.ZERO], app.window.origin, Vector3.ZERO, false, {}, {})
+					check(is_nan(settle.ground_at(Vector2(middle.x * Grid.SIZE, -middle.y * Grid.SIZE), CoverSettle.PATH_CLEAR, 1.0)),
 						"FIX.566: no cover stands on %s's piece (%s)" % [space, hook.get("layer")])
 	check(seen > 0, "MAPEDIT.1117: the map has a footprint the land owns over a room the land draws")
 

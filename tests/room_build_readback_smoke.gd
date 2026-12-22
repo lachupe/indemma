@@ -7,6 +7,8 @@ const Maps = preload("res://tests/local_spaces_maps.gd")
 const WALK: Array[String] = ["3", "30", "5", "40", "8", "83"]
 
 func run() -> void:
+	var had_disk := OS.has_environment(GpuReadback.DISK_ENV)
+	var disk := OS.get_environment(GpuReadback.DISK_ENV)
 	OS.set_environment(GpuReadback.DISK_ENV, "0")
 	var xml_path: String = "user://room-build-readback-%d.xml" % OS.get_process_id()
 	var overlay_path: String = "user://room-build-readback-%d.json" % OS.get_process_id()
@@ -25,6 +27,10 @@ func run() -> void:
 	for path: String in scratch:
 		DirAccess.remove_absolute(path)
 	print("Room build readback smoke: %s (%s)" % ["FAILED" if failed else "ok", str(GpuReadback.count())])
+	if had_disk:
+		OS.set_environment(GpuReadback.DISK_ENV, disk)
+	else:
+		OS.unset_environment(GpuReadback.DISK_ENV)
 	end_test(1 if failed else 0)
 
 func rooms_walked(xml_path: String, overlay_path: String) -> void:

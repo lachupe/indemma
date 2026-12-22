@@ -1,45 +1,22 @@
 class_name PropArrangement
 extends RefCounted
 
-# How many of a thing a room's words say stand in it, and where (TODO FIX.119; the user, 2026-10-08: "Very often
-# descriptions mention "columns at the walls" and in the room there is like exactly one column randomly somewhere").
-#
-# read() takes the room's words (its description, and what a reading said of the thing: its `what` and `where`, kept in
-# the item's evidence) and the words that name the thing, and answers by the sentences that name it:
-#   plural   whether any names several ("pillars", "a colonnade");
-#   count    a number stated before the word ("four stone pillars", "a pair of columns"), 0 where none is;
-#   kind     the arrangement: "flank" (a pair at a way or a thing), "corners", "rows" (two lines down the room),
-#            "walls" (against the walled sides), "ring", "centre", or "" where the words place nothing;
-#   toward   the side a flanking pair stands at, where the sentence names one ("north"), else "".
-# spots() turns that into places on a room's floor. A singular with no place keeps the kind's own single place
-# (spots() answers none, and MapProps stands one as before).
-#
-# Measured on adra.xml, 2026-10-09: 475 rooms name columns, pillars, a colonnade, pilasters or piers, 379 in the
-# plural; 187 place them (against the walls or sides 58, rows 42, a ring 18, the middle 32, flanking 10, corners 5; 61
-# say what they hold up). Of the 379 plural rooms the client drew two columns at quarter points in 120, one at a
-# quarter point in 119 and none in 140.
-
-# The words for a column, singular and plural.
-# (the list: data/vocab/room_words.json, "prop_arrangement.COLUMN_WORDS")
-# (the list: data/vocab/room_words.json, "prop_arrangement.COLUMN_PLURAL"; the default of `plural_form` of read())
-
-# What makes the word a likeness or another thing: "like", "as", "resembling" a few words before it; "of smoke", "of
-# light", "of rock" after it.
-# (the list: data/vocab/room_words.json, "prop_arrangement.LIKENESS")
-# (the list: data/vocab/room_words.json, "prop_arrangement.NOT_BUILT")
-
-## A number stated just before the thing: at most three words between ("eight large sandstone pillars").
 const NUMBERS: Dictionary[String, int] = {"two": 2, "a pair of": 2, "twin": 2, "three": 3, "four": 4, "five": 5, "six": 6,
 	"seven": 7, "eight": 8, "nine": 9, "ten": 10, "twelve": 12, "a dozen": 12}
 
-## The arrangements in the order they are asked: the first whose words the sentence holds is the one.
 const KINDS: Array[String] = ["flank", "corners", "rows", "walls", "ring", "centre"]
-# (the lists: data/vocab/room_words.json, "prop_arrangement.KIND_FLANK" ... "KIND_CENTRE", one for each of KINDS, in that order)
 
-## The number words' patterns, compiled once at class load.
+const SUBJECT: String = "(?:an?|the|some|several|many|few|two|three|four|five|six|you|there|its?|on|in|at|to|along|against|between|behind|above|around|near)"
+const STAND: String = "(?:stands?|sits?|lines?|flanks?|frames?|rises?|runs?|surrounds?|encircles?|supports?|holds?|forms?|marks?|is|are)"
+const SEAM: String = "[,;:!?()]| -+ |(?<!ed )\\bwith\\b(?!(?: (?!that\\b|which\\b)[\\w'-]+)+ " + STAND + "\\b)|\\b(?:while|whilst|where|but)\\b|\\band (?=" + SUBJECT + "\\b)"
+const PLACE: String = "(?:in|at|on|along|against|around|round|by|beside|down|near|towards?|to|from|between|within|inside|across|through|throughout|atop|behind|before|above|under|beneath|below)"
+const PLACE_ALONE: String = "^(?!.*\\b(?:is|are|was|were|stands?|stood|sits?|lies?|hangs?|runs?|leads?|rises?|grows?|you|there|which|that)\\b)(?:and |all |both |one |two )*" + PLACE + "\\b"
+const SAME_SUBJECT: String = PLACE_ALONE + "|^(?:and )?(?:\\w+ly )?(?:\\w+ing|" + STAND + ")\\b"
+const WHERE: String = "^(?:where|(?:in|on|at|around|along) which)\\b"
+const CLAUSE_EDGE: String = " ,;:!?()-"
+
 static var _number_rx: Dictionary[String, RegEx] = _number_regexes()
 
-## The arrangements' patterns, in the order of KINDS.
 static func kind_rules() -> Array[RegEx]:
 	return [WordLists.rx("prop_arrangement.KIND_FLANK"), WordLists.rx("prop_arrangement.KIND_CORNERS"), WordLists.rx("prop_arrangement.KIND_ROWS"),
 		WordLists.rx("prop_arrangement.KIND_WALLS"), WordLists.rx("prop_arrangement.KIND_RING"), WordLists.rx("prop_arrangement.KIND_CENTRE")]
@@ -50,15 +27,40 @@ static func _number_regexes() -> Dictionary[String, RegEx]:
 		out[word] = RegEx.create_from_string("\\b%s\\b(?: [\\w-]+){0,3} ?$" % word)
 	return out
 
-## What `text` (lower case, as RoomWords.normalize() leaves it) says of the things `words` names; see the header.
+static func clauses(sentence: String, at: int) -> Array[String]:
+	var starts: Array[int] = [0]
+	for seam: RegExMatch in WordLists.compiled(SEAM).search_all(sentence):
+		if seam.get_start() > 0:
+			starts.append(seam.get_start())
+	var parts := PackedStringArray()
+	var own: int = 0
+	for index: int in range(starts.size()):
+		var end: int = starts[index + 1] if index + 1 < starts.size() else sentence.length()
+		parts.append(sentence.substr(starts[index], end - starts[index]).lstrip(CLAUSE_EDGE).rstrip(CLAUSE_EDGE))
+		if starts[index] <= at:
+			own = index
+	var first: int = 0 if WordLists.compiled(WHERE).search(parts[own]) != null else own
+	while first > 0 and WordLists.compiled(PLACE_ALONE).search(parts[first - 1]) != null:
+		first -= 1
+	var last: int = own + 1
+	while last < parts.size() and WordLists.compiled(SAME_SUBJECT).search(parts[last]) != null:
+		last += 1
+	return [parts[own], ", ".join(parts.slice(first, last))]
+
+static func place_of(said: String) -> Dictionary:
+	var kinds: Array[RegEx] = kind_rules()
+	for index: int in range(kinds.size()):
+		if kinds[index].search(said) != null:
+			var side: RegExMatch = WordLists.rx("prop_arrangement.SIDE_WORDS").search(said) if KINDS[index] == "flank" else null
+			return {"kind": KINDS[index], "toward": side.get_string(1) if side != null else ""}
+	return {"kind": "", "toward": ""}
+
 static func read(text: String, words: String = "", plural_form: String = "") -> Dictionary:
 	var result: Dictionary = {"named": false, "plural": false, "count": 0, "kind": "", "toward": ""}
 	var name: RegEx = WordLists.rx("prop_arrangement.COLUMN_WORDS") if words.is_empty() else RegEx.create_from_string(words)
 	var several: RegEx = WordLists.rx("prop_arrangement.COLUMN_PLURAL") if plural_form.is_empty() else RegEx.create_from_string(plural_form)
 	var rank: int = KINDS.size()
-	var kinds: Array[RegEx] = kind_rules()
 	for found: RegExMatch in name.search_all(text):
-		# A likeness is not the thing: "poplars grow here like green pillars", "rise as columns of smoke".
 		var lead: String = text.substr(maxi(found.get_start() - 40, 0), found.get_start() - maxi(found.get_start() - 40, 0))
 		if WordLists.rx("prop_arrangement.LIKENESS").search(lead) != null or WordLists.rx("prop_arrangement.NOT_BUILT").search(text.substr(found.get_end(), 12)) != null:
 			continue
@@ -72,13 +74,15 @@ static func read(text: String, words: String = "", plural_form: String = "") -> 
 		var from: int = maxi(text.rfind(".", found.get_start()) + 1, 0)
 		var to: int = text.find(".", found.get_end())
 		var sentence: String = text.substr(from, (to if to >= 0 else text.length()) - from)
-		for index: int in range(mini(rank, KINDS.size())):
-			if kinds[index].search(sentence) != null:
-				rank = index
-				result["kind"] = KINDS[index]
-				var side: RegExMatch = WordLists.rx("prop_arrangement.SIDE_WORDS").search(sentence)
-				result["toward"] = side.get_string(1) if side != null and KINDS[index] == "flank" else ""
-				break
+		var said: Array[String] = clauses(sentence, found.get_start() - from)
+		var place: Dictionary = place_of(said[0])
+		if str(place["kind"]).is_empty():
+			place = place_of(said[1])
+		var ranked: int = KINDS.find(str(place["kind"]))
+		if ranked >= 0 and ranked < rank:
+			rank = ranked
+			result["kind"] = place["kind"]
+			result["toward"] = place["toward"]
 	if int(result["count"]) > 1:
 		result["plural"] = true
 	return result

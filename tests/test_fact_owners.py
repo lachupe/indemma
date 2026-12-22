@@ -5,6 +5,7 @@ a file that says it copies a rule and is no registered mirror is red. Rules any 
 import json
 import os
 import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -17,6 +18,13 @@ import facts  # noqa: E402
 class TheTree(unittest.TestCase):
     def test_the_registry_holds_the_tree(self):
         self.assertEqual(facts.problems(ROOT), [])
+
+    def test_terrain_classes_and_sky_have_no_outstanding_copies(self):
+        registry = {row["id"]: row for row in facts.load(ROOT)["rows"]}
+        for name in ("room.sky", "terrain.class"):
+            self.assertTrue(registry[name]["forbid"])
+            for rule in registry[name]["forbid"]:
+                self.assertEqual(rule.get("known", []), [], name)
 
     def test_the_architecture_page_shows_the_registry(self):
         with open(os.path.join(ROOT, facts.MAP_PAGE), encoding="utf-8") as handle:
@@ -68,6 +76,17 @@ class Fixture(FactRegistry, unittest.TestCase):
         self.assertEqual(len(found), 1)
         self.assertIn("tools/census.py copies it", found[0])
         self.assertIn("src/grid.gd:LEVEL", found[0])
+
+    def test_a_copy_in_the_native_sources_is_red_and_a_fetched_library_is_not_read(self):
+        rule = dict(self.storey, pattern=r"\bLEVEL\w* = 4\.6\b", allow=[], known=[])
+        registry = self.registry(row(forbid=[rule]))
+        for fetched in ("native/godot-cpp/src/a.cpp", "native/build-core/a.h", "native/tracy/tracy-src/a.cpp"):
+            self.put(fetched, "constexpr double LEVEL = 4.6;\n")
+        self.assertEqual(facts.problems(self.root, registry), [])
+        self.put("native/band_body/src/body.cpp", "constexpr double LEVEL = 4.6;\n")
+        found = facts.problems(self.root, registry)
+        self.assertEqual(len(found), 1)
+        self.assertIn("native/band_body/src/body.cpp copies it", found[0])
 
     def test_a_known_copy_deleted_must_leave_the_list(self):
         self.put("bake/frame.py", "from bake.shared.grid import LEVEL_HEIGHT\n")
@@ -124,6 +143,53 @@ class Fixture(FactRegistry, unittest.TestCase):
         self.assertTrue(any("over the ceiling" in line for line in facts.problems(self.root, data)))
 
 
+SEARCHED = {"bake/door.py": "if storey == 0:\n    draw(Door)\n", "bake/gate.py": "GATE = DOOR  # x\n", "src/lamp.gd": "\tvar lamp := 46\n",
+            "tools/two.py": "alpha\nbeta\n"}
+FOUND = {
+    "Door|lamp": {"bake/door.py", "src/lamp.gd"},
+    "(?:Door|GATE|absent)": {"bake/door.py", "bake/gate.py"},
+    "(?i)door": {"bake/door.py", "bake/gate.py"},
+    "(?i:door)": {"bake/door.py", "bake/gate.py"},
+    "(?i:door)  # x": {"bake/gate.py"},
+    r"(?<!\()\bDoor|DOOR(?!\))": {"bake/gate.py"},
+    "(?=.*Door)draw|(?<=lamp )": {"bake/door.py", "src/lamp.gd"},
+    "(?!.*DOOR)GATE|^if": {"bake/door.py"},
+    r"alpha\s+beta|alpha\nbeta": set(),
+    "(?m)^beta$": {"tools/two.py"},
+    r"alpha$|\A\tvar": {"tools/two.py", "src/lamp.gd"},
+    "(?:storey)?lamp": {"src/lamp.gd"},
+    "(?:Door)*(lamp|)46": {"src/lamp.gd"},
+    "(?:al){1,2}pha": {"tools/two.py"},
+    "(?>GATE)|(Door)?draw": {"bake/door.py", "bake/gate.py"},
+    "(?x) st or ey": {"bake/door.py"},
+    "[Dd]oor": {"bake/door.py"},
+    r"\d\d": {"src/lamp.gd"},
+    r"[^\W\d_]{6}\b": {"bake/door.py"},
+    "": set(SEARCHED),
+}
+
+
+class Search(FactRegistry, unittest.TestCase):
+    """Tree.matches() skips a file that lacks a pattern's needed literals: never one with a matching line, whatever the pattern's form."""
+
+    def setUp(self):
+        super().setUp()
+        shutil.rmtree(self.root)
+        for rel, text in SEARCHED.items():
+            self.put(rel, text)
+
+    def test_every_form_of_pattern_finds_its_files(self):
+        tree = facts.Tree(self.root)
+        self.assertEqual({pattern: tree.matches(pattern) for pattern in FOUND}, FOUND)
+
+    def test_paths_narrow_the_files(self):
+        self.assertEqual(facts.Tree(self.root).matches("Door|lamp", ["src/*.gd"]), {"src/lamp.gd"})
+
+    def test_a_pattern_without_a_certain_literal_is_searched_everywhere(self):
+        for pattern in ("(?i)door", "(?i:door)", r"\d\d", "", "(?:storey)?", "Door|", "(?!Door)", "(?<!Door)x*"):
+            self.assertEqual(facts.needed_literals(pattern), (), pattern)
+
+
 DIFF_ONE_SIDE = """diff --git a/bake/shared/keys.py b/bake/shared/keys.py
 --- a/bake/shared/keys.py
 +++ b/bake/shared/keys.py
@@ -174,6 +240,159 @@ class Handover(FactRegistry, unittest.TestCase):
     def test_a_known_file_changed_elsewhere_is_no_refusal(self):
         other = DIFF_COPY_PATCHED.replace("-STOREY = 4.5  # Grid.LEVEL\n+STOREY = 4.6  # Grid.LEVEL", "+def unrelated():")
         self.assertEqual(facts.refusals(self.data, other, "x\n", self.root), [])
+
+
+class ShaderCompileRows(FactRegistry, unittest.TestCase):
+    ROWS = ("render.base_materials", "render.global_features", "render.shader_sources")
+
+    def rules(self):
+        registry = {entry["id"]: entry for entry in facts.load(ROOT)["rows"]}
+        for ident in self.ROWS:
+            self.assertTrue(registry[ident]["forbid"], ident)
+            for rule in registry[ident]["forbid"]:
+                yield ident, dict(rule, known=[])
+
+    def planted(self, rule):
+        if not rule.get("files"):
+            return "src/runtime/planted.gd"
+        return "elsewhere/planted" + rule["files"][0].lstrip("*")
+
+    def found(self, ident, rule):
+        return facts.problems(self.root, self.registry(row(id=ident, forbid=[rule])))
+
+    def test_a_plant_of_each_pattern_is_red_naming_file_line_and_row_and_green_once_removed(self):
+        for ident, rule in self.rules():
+            where = self.planted(rule)
+            for sample in rule["sample"]:
+                with self.subTest(row=ident, sample=sample):
+                    self.put(where, "\n" + sample + "\n")
+                    found = self.found(ident, rule)
+                    self.assertEqual(len(found), 1, found)
+                    self.assertTrue(found[0].startswith("%s: %s copies it at line 2 " % (ident, where)), found[0])
+                    os.remove(os.path.join(self.root, where))
+                    self.assertEqual(self.found(ident, rule), [])
+
+    def test_the_owners_and_allowed_places_may_hold_it(self):
+        for ident, rule in self.rules():
+            for allowed in rule["allow"]:
+                where = allowed.replace("*", "planted" + (rule.get("files") or ["*.gd"])[0].lstrip("*"))
+                with self.subTest(row=ident, allowed=allowed):
+                    self.put(where, rule["sample"][0] + "\n")
+                    self.assertEqual(self.found(ident, rule), [])
+                    os.remove(os.path.join(self.root, where))
+
+    def test_a_script_comment_naming_it_is_no_copy(self):
+        for ident, rule in self.rules():
+            if rule.get("files"):
+                continue
+            for sample in rule["sample"]:
+                with self.subTest(row=ident, sample=sample):
+                    self.put("src/runtime/planted.gd", "# " + sample + "\n\t## " + sample + "\n")
+                    self.assertEqual(self.found(ident, rule), [])
+
+    RED = (
+        ("render.base_materials", "src/runtime/planted.gd", 'm.set_deferred("emission_enabled", true)'),
+        ("render.base_materials", "src/runtime/planted.gd", 'm["transparency"] = BaseMaterial3D.TRANSPARENCY_ALPHA'),
+        ("render.base_materials", "src/runtime/planted.gd", "m.set_transparency(BaseMaterial3D.TRANSPARENCY_ALPHA)"),
+        ("render.base_materials", "src/runtime/planted.gd", "class_name GlowMaterial extends StandardMaterial3D"),
+        ("render.base_materials", "src/runtime/planted.gd", '_paint(Color("#ff0000"), StandardMaterial3D.new())'),
+        ("render.base_materials", "src/runtime/planted.gd", 'var s := "a \\" b"; var m := StandardMaterial3D.new()'),
+        ("render.base_materials", "src/runtime/planted.gd", 'var s := """# a"""; var m := StandardMaterial3D.new()'),
+        ("render.base_materials", "src/runtime/planted.gd", "label.no_depth_test = true"),
+        ("render.base_materials", "src/runtime/planted.gd", "sprite.shaded = false"),
+        ("render.base_materials", "src/runtime/planted.tscn", '[sub_resource type="StandardMaterial3D" id="1"]'),
+        ("render.shader_sources", "src/runtime/planted.tscn", '[gd_resource type="VisualShader" load_steps=3 format=3]'),
+        ("render.shader_sources", "src/runtime/planted.gd", 'const WATER := "res://assets/water.gdshader"'),
+        ("render.shader_sources", "src/runtime/planted.gd", "RenderingServer.shader_set_code(rid, text)"),
+        ("render.shader_sources", "src/runtime/planted.gd", "mat.shader.code = text"),
+        ("render.global_features", "src/runtime/planted.gd", 'env.set_deferred("glow_enabled", true)'),
+        ("render.global_features", "src/runtime/planted.gd", 'env.call("set_glow_enabled", true)'),
+        ("render.global_features", "src/runtime/planted.gd", "RenderingServer.directional_shadow_atlas_set_size(4096, true)"),
+        ("render.global_features", "src/runtime/planted.gd", 'var mesh = ClassDB.instantiate("TextMesh")'),
+        ("render.global_features", "src/runtime/planted.gd", "sub.own_world_3d = true"),
+        ("render.base_materials", "src/runtime/planted.gd", "sprite.transparent = false"),
+        ("render.global_features", "src/runtime/planted.gd", "sun.set_shadow(true)"),
+        ("render.global_features", "src/runtime/planted.gd", "sub.set_use_own_world_3d(true)"),
+        ("render.base_materials", "src/runtime/planted.gd", "m.stencil_reference = 3"),
+        ("render.base_materials", "src/runtime/planted.gd", 'm.call("set_flag", BaseMaterial3D.FLAG_UNSHADED, true)'),
+        ("render.global_features", "src/runtime/planted.tscn", '[node name="Probe" type="ReflectionProbe" parent="."]'),
+    )
+    GREEN = (
+        "m.albedo_texture = p",
+        "if env.background_mode == Environment.BG_CANVAS:",
+        'print("m.emission_enabled = true")',
+        'push_warning("use StandardMaterial3D.new() only in MaterialLibrary")',
+        'print("a \\" StandardMaterial3D.new() \\" b")',
+        'var note := """said "StandardMaterial3D.new()" # here"""',
+        "# var m := StandardMaterial3D.new()",
+        "var shaded := true",
+        'size["grow"] = "ne"',
+        "debug_draw = false",
+        "environment.glow_enabled = false",
+        'if material.shader.resource_path.ends_with("way_piece.gdshader"):',
+        'const WATER := preload("res://src/runtime/world/shaders/water_surface.gdshader")',
+        "get_window().transparent_bg = true",
+        "sun.set_shadow(false)",
+        "glow.set_shadow_enabled(true)",
+        'm.call("set_emission_enabled", true)',
+        "if m.stencil_reference == 3:",
+        "\tshaded = arrays[Mesh.ARRAY_COLOR]",
+        "\ttexture_filter = CanvasItem.TEXTURE_FILTER_NEAREST",
+    )
+
+    def all_rows(self):
+        rules = {}
+        for ident, rule in self.rules():
+            rules.setdefault(ident, []).append(rule)
+        return self.registry(*[row(id=ident, forbid=found) for ident, found in rules.items()])
+
+    def test_the_lines_the_review_found_are_red_and_the_harmless_ones_green(self):
+        data = self.all_rows()
+        for ident, where, line in self.RED:
+            with self.subTest(red=line):
+                self.put(where, line + "\n")
+                found = facts.problems(self.root, data)
+                self.assertTrue(any(entry.startswith("%s: %s copies it at line 1 " % (ident, where)) for entry in found), found)
+                os.remove(os.path.join(self.root, where))
+        for line in self.GREEN:
+            with self.subTest(green=line):
+                self.put("src/runtime/planted.gd", line + "\n")
+                self.assertEqual(facts.problems(self.root, data), [])
+
+
+class WhatGitWouldCommit(unittest.TestCase):
+    LOOK = '[sub_resource type="StandardMaterial3D" id="1"]\n'
+
+    def setUp(self):
+        self.root = tempfile.mkdtemp(prefix="fact_owners_git_")
+        self.addCleanup(shutil.rmtree, self.root)
+        subprocess.run(["git", "init", "-q", self.root], check=True)
+        self.put("src/grid.gd", "const LEVEL: float = 4.6\n")
+        registry = {entry["id"]: entry for entry in facts.load(ROOT)["rows"]}
+        rule = next(rule for rule in registry["render.base_materials"]["forbid"] if rule.get("files"))
+        self.data = {"rows": [row(id="render.base_materials", forbid=[dict(rule, known=[])])], "unchecked_ceiling": 1}
+
+    def put(self, rel, text):
+        path = os.path.join(self.root, rel)
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "w") as handle:
+            handle.write(text)
+
+    def test_a_material_in_an_ignored_folder_is_green(self):
+        self.put(".gitignore", "assets/murals/\n")
+        self.put("assets/murals/look.tres", self.LOOK)
+        self.assertEqual(facts.problems(self.root, self.data), [])
+
+    def test_the_same_material_not_ignored_is_red(self):
+        self.put("assets/murals/look.tres", self.LOOK)
+        found = facts.problems(self.root, self.data)
+        self.assertEqual(len(found), 1, found)
+        self.assertTrue(found[0].startswith("render.base_materials: assets/murals/look.tres copies it at line 1 "), found[0])
+
+    def test_a_material_in_a_gdignore_folder_is_green(self):
+        self.put("assets/raw/.gdignore", "")
+        self.put("assets/raw/look.tres", self.LOOK)
+        self.assertEqual(facts.problems(self.root, self.data), [])
 
 
 class Registry(unittest.TestCase):

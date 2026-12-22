@@ -5,6 +5,8 @@ and prints, plain git in a scratch folder, no Godot.
 
     python3 -m unittest tests/test_tied_feed.py
 """
+import contextlib
+import io
 import json
 import os
 import subprocess
@@ -21,7 +23,7 @@ import land_stages  # noqa: E402
 import room_changes  # noqa: E402
 import task_index  # noqa: E402
 import verify_tickets  # noqa: E402
-from test_accept import write_record  # noqa: E402
+from test_accept import approve, write_record  # noqa: E402
 
 accept.map_names = dict
 def git(root, *args):
@@ -29,6 +31,7 @@ def git(root, *args):
 
 
 COVERED = "Covered by {root} (the user's root-cause run). Fix it there, not per room.\n"
+CAMERA = '\n```json\n{"picture": {"camera": {"position": [1, 2, 3], "fov_degrees": 40}}}\n```\n'
 
 
 class Scratch(unittest.TestCase):
@@ -65,7 +68,8 @@ class TiedFeed(Scratch):
         write_record(self.root, "FIX.795", "fix", stage="gate", body="The ways up and down, placed once.\n")
         path = self.root / "docs/tasks/backlog/fixes/FIX.795.md"
         path.write_text(path.read_text().replace('"b@abc1234"', '"fix/way-records-795@abc1234"'))
-        write_record(self.root, "MAPEDIT.1", "mapedit", body="Room 1001 has a way down.\n\n" + COVERED.format(root="FIX.795"))
+        write_record(self.root, "MAPEDIT.1", "mapedit",
+                     body="Room 1001 has a way down.\n" + CAMERA + "\n" + COVERED.format(root="FIX.795"))
         write_record(self.root, "MAPEDIT.2", "mapedit", body="Room 1002.\n\n" + COVERED.format(root="FIX.795"))
         write_record(self.root, "MAPEDIT.3", "mapedit", body=COVERED.format(root="FIX.798"))
         write_record(self.root, "MAPEDIT.4", "mapedit", status="done", body=COVERED.format(root="FIX.795"))
@@ -106,6 +110,40 @@ class TiedFeed(Scratch):
         self.assertEqual(land_stages.feed(self.root, judged, sha, day="2026-12-03")["already"], ["MAPEDIT.1"],
                          "a second feed never moves it again")
 
+    def test_a_changed_tied_ticket_closes_on_the_review_of_its_root_work(self):
+        work = self.commit("the root's work", tests__props_smoke_gd="extends SceneTree\n")
+        head = self.commit("Release bake for the landing", data__layout="rows\n")
+        tied = {"MAPEDIT.2": {"root": "FIX.795", "rooms": ["1002"], "tip": work}}
+        judged = room_changes.judge_tied(tied, {"1002": ["room 1002"]}, {"1002": ["room 1002", "way down"]},
+                                         head, self.changes, "w9", landed_tips={work})
+        for sha, status in ((self.base, "needs-verification"), (work, "done")):
+            with self.subTest(status):
+                approve(self.root, "MAPEDIT.2", sha=sha[:12])
+                task_index.set_stage(self.root, self.record("MAPEDIT.2"), "none")
+                land_stages.feed(self.root, judged, head, day="2026-12-03")
+                row = self.record("MAPEDIT.2")
+                self.assertEqual((row["status"], row["landed"]), (status, f"{head[:12]} 2026-12-03"))
+        queued = Path(os.environ["MUME_STORAGE"]) / "verify-queue"
+        self.assertEqual(list(queued.glob("*.json")) if queued.exists() else [], [])
+
+    def test_a_refused_tied_ticket_keeps_its_landed_sha_and_others_proceed(self):
+        task_index.block(self.root, self.record("MAPEDIT.2"), "Which way?")
+        judged = {"MAPEDIT.1": {"root": "FIX.795", "changed": True, "prints": {"1001": "d1"}},
+                  "MAPEDIT.2": {"root": "FIX.795", "changed": True, "prints": {"1002": "d2"}}}
+        sha = self.commit("landed")
+        with contextlib.redirect_stderr(io.StringIO()) as said:
+            land_stages.feed(self.root, judged, sha, day="2026-12-03")
+        blocked = self.record("MAPEDIT.2")
+        self.assertEqual(blocked["landed"], f"{sha[:12]} 2026-12-03")
+        self.assertEqual(blocked.get("blocked_on"), "user")
+        self.assertNotIn("stage", blocked)
+        self.assertIn("blocked_on: user", said.getvalue())
+        other = self.record("MAPEDIT.1")
+        self.assertEqual((other["status"], other["stage"], other["landed"]),
+                         ("needs-verification", "shots", f"{sha[:12]} 2026-12-03"))
+        queued = [json.loads(p.read_text())["ids"] for p in (Path(os.environ["MUME_STORAGE"]) / "verify-queue").glob("*.json")]
+        self.assertEqual(queued, [["MAPEDIT.1"]])
+
     def test_a_root_whose_branch_did_not_land_judges_nothing(self):
         tied = {"MAPEDIT.1": {"root": "FIX.795", "rooms": ["1001"], "tip": "dropped"}}
         self.assertEqual(room_changes.judge_tied(tied, {"1001": ["a"]}, {"1001": ["b"]}, "x", self.changes,
@@ -130,14 +168,15 @@ class UnchangedFixes(Scratch):
 
     def setUp(self):
         super().setUp()
-        write_record(self.root, "MAPEDIT.5", "mapedit", body="Room 1005 one west.\n")
-        write_record(self.root, "MAPEDIT.6", "mapedit", body="Room 1006 one north.\n")
-        write_record(self.root, "MAPEDIT.7", "mapedit", stage="user", body="Room 1007.\n")
+        write_record(self.root, "MAPEDIT.5", "mapedit", body="Room 1005 one west.\n" + CAMERA)
+        write_record(self.root, "MAPEDIT.6", "mapedit", body="Room 1006 one north.\n" + CAMERA)
+        write_record(self.root, "MAPEDIT.7", "mapedit", stage="user", body="Room 1007.\n" + CAMERA)
         write_record(self.root, "FIX.8", "fix", body="props_smoke reads the cave field. Room 1008.\n")
         self.base = self.commit("records")
         self.commit("check\n\nFixes: FIX.8", tests__props_smoke_gd="extends SceneTree\n")
-        self.commit("moves\n\nFixes: MAPEDIT.5, MAPEDIT.6, MAPEDIT.7", data__layout="rows\n")
+        moves = self.commit("moves\n\nFixes: MAPEDIT.5, MAPEDIT.6, MAPEDIT.7", data__layout="rows\n")
         self.head = self.commit("CHANGELOG")
+        task_index.set_field(self.root, self.record("MAPEDIT.7"), "landed", f"{moves[:12]} 2026-12-03")
         land_stages.move(self.root, self.base, day="2026-12-03")
 
     def judged(self):
@@ -190,6 +229,71 @@ class UnchangedFixes(Scratch):
             land_stages.main_feed([f"--judged={feed}", f"--root={self.root}"])
         self.assertIn("held: 1 MAPEDIT.5", out)
         self.assertEqual(self.record("MAPEDIT.5")["status"], "open")
+
+
+class VerificationPolicy(Scratch):
+    """A landed verification ticket keeps its landing, routes without queueing non-camera pictures, and refuses closure without review."""
+
+    def ticket(self, ident, kind="feature", verification=None, camera=False):
+        write_record(self.root, ident, kind,
+                     body="## Goal and scope\n\nLanding fixture.\n\n## Acceptance\n\n- The fixture result is visible.\n\n"
+                          "## Validation\n\ntest_fixture.py\n\nCapture rooms: 2226\n" + (CAMERA if camera else ""))
+        row = self.record(ident)
+        for key, value in {"verification": verification or {"visual": "the meadow fills"},
+                           "topic_plan": "self", "fast_check": "unit check", "deep_check": "landing gate",
+                           "implementers": ["worker"]}.items():
+            task_index.set_field(self.root, row, key, value)
+        return row
+
+    def test_a_non_camera_verification_ticket_keeps_its_landing_and_is_not_queued_for_pictures(self):
+        self.ticket("FEAT.9", "feature", {"visual": "Fuller meadow"})
+        self.ticket("FIX.10", "fix", {"measurement": "Load stays below 16ms"})
+        self.base = self.commit("records")
+        fixed = self.commit("landed\n\nFixes: FEAT.9, FIX.10", src__meadow_gd="extends Node\n")
+        with contextlib.redirect_stderr(io.StringIO()) as said:
+            land_stages.move(self.root, self.base, day="2026-12-21")
+        feat = self.record("FEAT.9")
+        self.assertEqual(feat["landed"], f"{fixed[:12]} 2026-12-21")
+        self.assertNotEqual(feat["status"], "done")
+        self.assertNotIn("review", feat)
+        self.assertEqual(feat["stage"], "live")
+        with self.assertRaisesRegex(task_index.StageRefused, "independent review"):
+            task_index.set_status(self.root, feat, "done")
+        fix = self.record("FIX.10")
+        self.assertEqual((fix["status"], fix["stage"], fix["landed"]),
+                         ("needs-verification", "live", f"{fixed[:12]} 2026-12-21"))
+        self.assertIn("measurement", fix["stage_note"])
+        queued = [json.loads(p.read_text())["ids"] for p in (Path(os.environ["MUME_STORAGE"]) / "verify-queue").glob("*.json")]
+        self.assertEqual(queued, [])
+
+    def test_a_camera_bearing_visual_ticket_stages_shots(self):
+        self.ticket("FIX.13", "fix", {"visual": "The path is clear"}, camera=True)
+        self.base = self.commit("records")
+        fixed = self.commit("landed\n\nFixes: FIX.13", src__meadow_gd="extends Node\n")
+        land_stages.move(self.root, self.base, day="2026-12-21")
+        row = self.record("FIX.13")
+        self.assertEqual((row["status"], row["stage"], row["landed"]),
+                         ("needs-verification", "shots", f"{fixed[:12]} 2026-12-21"))
+        queued = [json.loads(p.read_text())["ids"] for p in (Path(os.environ["MUME_STORAGE"]) / "verify-queue").glob("*.json")]
+        self.assertEqual(queued, [["FIX.13"]])
+
+    def test_a_policy_refusal_keeps_the_landed_sha_and_other_tickets_proceed(self):
+        self.ticket("FIX.11", "fix", {"visual": "A clear view"}, camera=True)
+        task_index.block(self.root, self.record("FIX.11"), "Which view?")
+        self.ticket("FIX.12", "fix", {"visual": "The path is clear"}, camera=True)
+        self.base = self.commit("records")
+        fixed = self.commit("landed\n\nFixes: FIX.11, FIX.12", src__meadow_gd="extends Node\n")
+        with contextlib.redirect_stderr(io.StringIO()) as said:
+            land_stages.move(self.root, self.base, day="2026-12-21")
+        blocked = self.record("FIX.11")
+        self.assertEqual(blocked["landed"], f"{fixed[:12]} 2026-12-21")
+        self.assertEqual(blocked.get("blocked_on"), "user")
+        self.assertNotIn("stage", blocked)
+        self.assertNotIn("review", blocked)
+        self.assertIn("blocked_on: user", said.getvalue())
+        other = self.record("FIX.12")
+        self.assertEqual((other["status"], other["stage"], other["landed"]),
+                         ("needs-verification", "shots", f"{fixed[:12]} 2026-12-21"))
 
 
 class Verdicts(Scratch):
@@ -261,8 +365,9 @@ class TestOnly(Scratch):
 
     def setUp(self):
         super().setUp()
-        write_record(self.root, "FIX.786", "fix", body="props_smoke red on main: the check reads the cave field. Room 116785.\n")
-        write_record(self.root, "FIX.787", "fix", body="The lamp in props_smoke: the drawer changed.\n")
+        write_record(self.root, "FIX.786", "fix",
+                     body="props_smoke red on main: the check reads the cave field. Room 116785.\n")
+        write_record(self.root, "FIX.787", "fix", body="The lamp in props_smoke: the drawer changed.\n" + CAMERA)
         self.base = self.commit("records")
 
     def gate(self, sha, passed=(), reds=()):
@@ -291,8 +396,9 @@ class TestOnly(Scratch):
         ticket.write_text(ticket.read_text().replace("test_agent_types", "test_other"))
         self.assertEqual(land_stages.test_only(self.root, row, self.base, tip), [])
 
-    def test_a_test_only_ticket_is_proven_by_its_gate_and_closes_without_pictures(self):
-        self.commit("the check reads the field\n\nFixes: FIX.786", tests__props_smoke_gd="extends SceneTree\n")
+    def test_a_reviewed_test_only_ticket_is_proven_by_its_gate_and_closes_without_pictures(self):
+        fixed = self.commit("the check reads the field\n\nFixes: FIX.786", tests__props_smoke_gd="extends SceneTree\n")
+        approve(self.root, "FIX.786", sha=fixed[:12])
         self.commit("the drawer\n\nFixes: FIX.787", src__lamp_gd="extends Node\n")
         gated = git(self.root, "rev-parse", "HEAD")
         self.gate(gated, passed=["props_smoke"])
@@ -326,7 +432,7 @@ class TestOnly(Scratch):
         self.assertEqual(passed, {"test_cached.py", "test_tool.py"})
         self.gate(fixed, passed=passed)
         land_stages.move(self.root, self.base, day="2026-12-03")
-        self.assertEqual(self.record("FIX.786")["status"], "done")
+        self.assertEqual(self.record("FIX.786")["proven"], f"{fixed[:12]} 2026-12-03 test_cached.py,test_tool.py")
 
     def test_only_validation_names_are_proof_when_the_ticket_has_a_validation_section(self):
         text = "Other issue: unrelated_smoke\n## Validation\nRun test_actual.py\n## Handoff\nold_smoke"
@@ -334,12 +440,25 @@ class TestOnly(Scratch):
 
     def test_recording_an_earlier_fix_does_not_make_it_test_only(self):
         path = self.root / self.record("FIX.786")["path"]
-        path.write_text(path.read_text() + "Previously landed.\n")
+        path.write_text(path.read_text() + "Previously landed.\n" + CAMERA)
         self.commit("record earlier client work\n\nFixes: FIX.786")
         land_stages.move(self.root, self.base, day="2026-12-03")
         row = self.record("FIX.786")
         self.assertEqual(row["stage"], "shots")
         self.assertNotIn(land_stages.PROVE_FIELD, row)
+
+    def test_a_reviewed_fix_without_a_camera_closes_on_landing(self):
+        self.commit("the smoke", tests__props_smoke_gd="extends SceneTree\n")
+        path = self.root / self.record("FIX.787")["path"]
+        path.write_text(path.read_text().replace(CAMERA, ""))
+        fixed = self.commit("the drawer\n\nFixes: FIX.787", src__lamp_gd="extends Node\n")
+        approve(self.root, "FIX.787", sha=fixed[:12])
+        land_stages.move(self.root, self.base, day="2026-12-03")
+        row = self.record("FIX.787")
+        self.assertEqual((row["status"], row.get("stage")), ("done", None))
+        self.assertEqual(row["landed"], f"{git(self.root, 'rev-parse', 'HEAD')[:12]} 2026-12-03")
+        queued = Path(os.environ["MUME_STORAGE"]) / "verify-queue"
+        self.assertEqual(list(queued.glob("*.json")) if queued.exists() else [], [])
 
     def test_a_changed_file_alone_is_no_proof_that_its_test_passed(self):
         fixed = self.commit("changed check\n\nFixes: FIX.786", tests__props_smoke_gd="extends SceneTree\n")
@@ -367,6 +486,15 @@ class TestOnly(Scratch):
         self.assertEqual((row["stage"], row[land_stages.PROVE_FIELD]), ("shots", "props_smoke"))
         index = verify_tickets.plan_capture(["FIX.786"], None, self.root.parent / "shots", root=self.root)
         self.assertEqual(index["tickets"], [], "no picture and no room for a test-only ticket")
+
+    def test_a_test_only_fix_without_camera_closes_without_stale_prove_by(self):
+        fixed = self.commit("the check reads the field\n\nFixes: FIX.786", tests__props_smoke_gd="extends SceneTree\n")
+        approve(self.root, "FIX.786", sha=fixed[:12])
+        land_stages.move(self.root, self.base, day="2026-12-03")
+        row = self.record("FIX.786")
+        self.assertEqual((row["status"], row.get("stage")), ("done", None))
+        self.assertEqual(row["landed"], f"{git(self.root, 'rev-parse', 'HEAD')[:12]} 2026-12-03")
+        self.assertNotIn(land_stages.PROVE_FIELD, row)
 
 
 if __name__ == "__main__":

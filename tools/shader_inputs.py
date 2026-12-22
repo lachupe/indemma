@@ -4,6 +4,7 @@
     python3 tools/shader_inputs.py                 # a table: shader, variant, renderer, declared, used
     python3 tools/shader_inputs.py --json          # the same rows as data
     python3 tools/shader_inputs.py --over=16       # only the rows over 16 declared
+    python3 tools/shader_inputs.py --write-report  # write the base-variant counts to data/render/shader_inputs.json
 
 A shader is read as the engine reads it: comments stripped, `#include "res://..."` followed, `#define`, `#undef`, `#ifdef`,
 `#ifndef`, `#if`, `#elif`, `#else`, `#endif` evaluated (`defined(X)`, `&&`, `||`, `!`, `==`, `!=`, and CURRENT_RENDERER against
@@ -26,10 +27,12 @@ from bake.shared import paths as store_paths  # noqa: E402
 
 ROOT = store_paths.ROOT
 DATA = os.path.join(ROOT, 'tests', 'shader_inputs_ratchet.json')
+REPORT = os.path.join(ROOT, 'data', 'render', 'shader_inputs.json')
 FAMILIES = ('rd', 'mobile', 'compatibility')
 ENTRY_POINTS = ('vertex', 'fragment', 'light', 'sky')
 RENDERER_NAMES = {'RENDERER_COMPATIBILITY': 'compatibility', 'RENDERER_MOBILE': 'mobile', 'RENDERER_FORWARD_PLUS': 'forward_plus'}
 CURRENT = {'rd': 'forward_plus', 'mobile': 'mobile', 'compatibility': 'compatibility'}
+REPORT_FAMILIES = {'rd': 'forward_plus', 'mobile': 'mobile', 'compatibility': 'gl_compatibility'}
 BASE = 'base'
 
 
@@ -270,6 +273,19 @@ def key_of(row):
     return '%s::%s::%s' % (row['shader'], row['variant'], row['renderer'])
 
 
+def report_of(rows):
+    report = {family: {} for family in REPORT_FAMILIES.values()}
+    for row in rows:
+        if row['variant'] != BASE:
+            continue
+        report[REPORT_FAMILIES[row['renderer']]]['res://' + row['shader']] = [row['declared'], row['used']]
+    return report
+
+
+def report_text(rows):
+    return json.dumps(report_of(rows), sort_keys=True, separators=(',', ':')) + '\n'
+
+
 def check(rows, data):
     """What breaks the rule: a row over the limit with no ceiling or over its ceiling, a ceiling above its present count
     (lower it in the change that lowers the count), a ceiling naming a row that no longer exists."""
@@ -297,8 +313,14 @@ def main(argv=None):
     parser.add_argument('--json', action='store_true', help='rows as JSON')
     parser.add_argument('--over', type=int, default=None, help='only rows declaring more than N')
     parser.add_argument('--lower-ratchet', action='store_true', help='write the present counts of the listed ceilings into the data file (only lowers)')
+    parser.add_argument('--write-report', action='store_true', help='write the base-variant counts to data/render/shader_inputs.json')
     args = parser.parse_args(argv)
     rows = count_all()
+    if args.write_report:
+        os.makedirs(os.path.dirname(REPORT), exist_ok=True)
+        with open(REPORT, 'w', encoding='utf-8') as handle:
+            handle.write(report_text(rows))
+        return 0
     if args.lower_ratchet:
         data = load_data()
         present = {key_of(row): row['declared'] for row in rows}

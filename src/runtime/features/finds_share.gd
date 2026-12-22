@@ -131,8 +131,11 @@ func ask_run_report() -> void:
 			+ "Your sharing preferences stay unchanged.")
 		report_dialog.ok_button_text = "Send report"
 		report_dialog.confirmed.connect(queue_run_report)
-		add_child(report_dialog)
-	report_dialog.popup_centered()
+		if ctx != null and ctx.ui.hud != null:
+			ctx.ui.hud.add_child(report_dialog)
+		else:
+			add_child(report_dialog)
+	WindowPlace.popup(report_dialog)
 
 func queue_run_report() -> void:
 	var budget: FrameBudget = FrameBudget.shared()

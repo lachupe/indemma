@@ -1,4 +1,5 @@
 # tier: map
+# world: readonly
 extends "res://tests/test_support.gd"
 
 
@@ -518,7 +519,7 @@ func check_rocks() -> void:
 	var brightest_albedo: float = 0.0
 	var stone_albedo: float = -1.0
 	for piece: String in pieces:
-		var entry: Dictionary = NatureKit.PIECES.get(piece, {})
+		var entry: Dictionary = NatureKit.entry_of(piece)
 		check(not entry.is_empty(), "Rock %s is a piece" % piece)
 		var mesh: Mesh = NatureMeshes.mesh(piece)
 		if str(entry.get("pack", "")) == "emaceart" and not TownKit.available():
@@ -527,7 +528,10 @@ func check_rocks() -> void:
 		if mesh == null:
 			continue
 		loaded += 1
-		packs[str(entry.get("pack", ""))] = true
+		var source: String = entry.get("kit", entry.get("pack", ""))
+		check(not source.is_empty(), "Rock %s names its source" % piece)
+		if not source.is_empty():
+			packs[source] = true
 		var albedo: float = rock_albedo(mesh)
 		check(albedo < ROCK_ALBEDO_MAX, "Rock %s is not near white: albedo %.2f" % [piece, albedo])
 		if albedo > brightest_albedo:
@@ -590,17 +594,32 @@ func rock_albedo(mesh: Mesh) -> float:
 	var material: ShaderMaterial = Palette.shade(mesh.surface_get_material(surface) as StandardMaterial3D, Palette.COUNTRY,
 		Palette.SATURATION)
 	if mesh == NatureMeshes.mesh("grey_boulder"):
-		check(int(material.get_shader_parameter("detail_kind")) == Palette.DETAIL_ROCK, "The palette adds procedural grain to kit stone")
-		check(int(Palette.faded(material).get_shader_parameter("detail_kind")) == Palette.DETAIL_ROCK,
+		var texture: Texture2D = material.get_shader_parameter("source_texture")
+		check(texture != null and Palette.faded(material).get_shader_parameter("source_texture") == texture,
+			"The textured grey boulder keeps its surface when faded")
+		var stone := StandardMaterial3D.new()
+		stone.resource_name = "stone"
+		var plain := Palette.shade(stone, Palette.COUNTRY, Palette.SATURATION)
+		check(int(plain.get_shader_parameter("detail_kind")) == Palette.DETAIL_ROCK, "The palette adds procedural grain to kit stone")
+		check(int(Palette.faded(plain).get_shader_parameter("detail_kind")) == Palette.DETAIL_ROCK,
 			"The palette keeps the kit stone's grain when faded")
 	return shaded_albedo(mesh, surface, material)
 
 func luminance(colour: Color) -> float:
 	return colour.r * 0.2126 + colour.g * 0.7152 + colour.b * 0.0722
 
+func vertex_light(mesh: Mesh, surface: int) -> float:
+	var colours: Variant = GpuReadback.arrays(mesh, surface)[Mesh.ARRAY_COLOR]
+	if not colours is PackedColorArray or (colours as PackedColorArray).is_empty():
+		return 1.0
+	var total: float = 0.0
+	for colour: Color in colours as PackedColorArray:
+		total += luminance(colour)
+	return total / float((colours as PackedColorArray).size())
+
 func shaded_albedo(mesh: Mesh, surface: int, material: ShaderMaterial) -> float:
 	var tint: Color = material.get_shader_parameter("tint")
-	var light: float = luminance(tint)
+	var light: float = luminance(tint) * vertex_light(mesh, surface)
 	if not bool(material.get_shader_parameter("use_texture")):
 		return light
 	var texture: Texture2D = material.get_shader_parameter("source_texture")

@@ -8,11 +8,11 @@ from bake.layout_py import map_layout as ml
 from bake.layout_py import rect_index as rx
 from bake.layout_py import rule_settings, space_nesting, space_schema
 from bake.layout_py.godot_values import Vector3i
+from bake.room_rules import model_doors
 from bake.room_rules.room_facts import presentation, words
-from bake.room_rules.side_records import boundary, door_models
+from bake.room_rules.side_records import boundary, door_models, kit_house
 from bake.shared import exit_rule
 
-RUIN_NAMES = ("ruin", "ruins", "ruined", "roofless")
 UP = Vector3i(0, 0, 1)
 HEIGHT_TOLERANCE = 0.02
 SIDES = ("west", "north", "east", "south")
@@ -40,32 +40,20 @@ def by_id(rid):
     return to_int(rid), rid
 
 
-def ruined(w, rooms):
-    return any(room in w.catalogue.rooms and words.names_word(words.room_words(w.catalogue, room)["name"].lower(), RUIN_NAMES) for room in rooms)
-
-
-def chosen(w, room):
-    if room not in w.catalogue.rooms:
-        return {}
-    said = w.resolve(room)
-    path = str(said.get("house_model", ""))
-    if path and door_models.exists(path):
-        return {"house_model": path}
-    in_place = said.get("house_in_place")
-    if isinstance(in_place, dict) and in_place:
-        return {"house_in_place": in_place}
-    hut = door_models.hut_model(w, [room])
-    return {"hut": hut} if hut else {}
+def asked(w, rooms):
+    return bool(door_models.asked_for(w, rooms)[1])
 
 
 def house_inside(w, rooms):
     return any(bool(w.resolve(str(rid)).get("house_inside", False)) for rid in rooms)
 
 
-def keeps_inside(w, rooms):
-    if house_inside(w, rooms):
-        return True
-    return ruined(w, rooms) and any(chosen(w, room) for room in rooms)
+def keeps_inside(w, rooms, house):
+    return bool(house) and (house_inside(w, rooms) or kit_house.named_ruin(w, rooms))
+
+
+def unwalled(w, layout, rooms, roof):
+    return ml.space_of(layout, rooms[0]) == ml.WORLD and not roof["model_over"] and asked(w, rooms)
 
 
 def ways_out(rooms_of, rooms, cells, start):
@@ -124,8 +112,29 @@ def domes(w, rooms):
     return found
 
 
-def house_record(w, plan):
-    return door_models.house_record(w, plan)
+def house_front_of(plan):
+    front = plan.get("front", [])
+    if not front:
+        return {}
+    return {"room": str(front[4]), "dir": SIDES[int(front[1])], "to": str(front[2]), "door": bool(front[3])}
+
+
+def house_record(w, plan, ways):
+    rooms = plan["rooms"]
+    front_asked = house_front_of(plan)
+    choice = door_models.standing_for(w, rooms, front_asked)
+    if not choice["model"]:
+        return {}
+    front = choice["front"]
+    way = plan["front"]
+    if front != front_asked:
+        way = next((way for way in ways if way[4] == front["room"] and SIDES[way[1]] == front["dir"]), None)
+        if way is None:
+            return {}
+    record = {"rooms": rooms, "model": choice["model"], "front": way}
+    if model_doors.standing_house(choice["model"]):
+        record["masonry_foundation"] = True
+    return record
 
 
 def roof_facts(w, rooms_of, rooms, cells, around):
@@ -137,12 +146,13 @@ def roof_facts(w, rooms_of, rooms, cells, around):
         if str(room) in w.catalogue.rooms and str(room) not in near:
             near.append(str(room))
     smial = bool(own) and presentation.is_smial(w, own)
-    house = house_record(w, house_plan(rooms_of, rooms, cells))
-    return {"ways": ways_out(rooms_of, rooms, cells, cells), "smial": smial,
+    ways = ways_out(rooms_of, rooms, cells, cells)
+    house = house_record(w, house_plan(rooms_of, rooms, cells), ways)
+    return {"ways": ways, "smial": smial,
             "elven_roof": presentation.nearest_named(w, near, lambda room: w.sky.stated(room, "elven_roof")),
             "culture_around": presentation.nearest_named(w, near, w.people.kit_culture),
             "house": house, "model_over": smial or bool(str(house.get("model", ""))),
-            "keeps_inside": keeps_inside(w, own), "domes": domes(w, own)}
+            "keeps_inside": keeps_inside(w, own, house), "domes": domes(w, own)}
 
 
 def records(w, layout, rooms):
@@ -157,6 +167,7 @@ def records(w, layout, rooms):
         if own not in clusters:
             cluster = dict(index.building(own))
             cluster["roof"] = roof_facts(w, layout.rooms, cluster["rooms"], cluster["cells"], cluster["rooms"])
+            cluster["roof"]["unwalled"] = unwalled(w, layout, cluster["rooms"], cluster["roof"])
             clusters[own] = cluster
     return {"keys": keys, "clusters": clusters, "holes": hole_records(w, layout)}
 
@@ -223,11 +234,11 @@ class MapBuildings:
             for room in found:
                 self.keys[room] = ""
             for building in self.off_streets(found):
-                if ruined(w, building) and not self.chosen_in(building):
+                if kit_house.named_ruin(w, building) and not asked(w, building):
                     continue
                 self.register(building)
             return self.keys[rid]
-        if not self.sunk(found) and not self.under_rock(found) and not self.streets(found) and (not ruined(w, found) or self.chosen_in(found)):
+        if not self.sunk(found) and not self.under_rock(found) and not self.streets(found) and (not kit_house.named_ruin(w, found) or asked(w, found)):
             self.register(found)
         else:
             for room in found:
@@ -258,10 +269,7 @@ class MapBuildings:
     def housed(self, rid):
         if self.encloses(rid):
             return True
-        return ruined(self.w, [rid]) and self.chosen_in([rid])
-
-    def chosen_in(self, rooms):
-        return any(chosen(self.w, room) for room in rooms)
+        return kit_house.named_ruin(self.w, [rid]) and asked(self.w, [rid])
 
     def by_height(self, group):
         layout = self.layout
@@ -480,4 +488,7 @@ class MapBuildings:
         key = self.key_of(rid)
         if not key:
             return False
-        return keeps_inside(self.w, [str(room) for room in self.building(key).get("rooms", [])])
+        building, rooms_of = self.building(key), self.layout.rooms
+        rooms, cells = building["rooms"], building["cells"]
+        house = house_record(self.w, building["house"], ways_out(rooms_of, rooms, cells, cells))
+        return keeps_inside(self.w, building["house"]["rooms"], house)

@@ -425,6 +425,212 @@
    ],
    "origin": "hand",
    "evidence": "the user, 2026-12-08 (MAPEDIT.1399, Outside the West Gate of Bree): \"comooon, make this wall one wooden palisade and gate. as in the movie! override the bushes here\""
+  },
+  "tharbad-south-verge": {
+   "kind": "slope",
+   "sides": [
+    "11603 south"
+   ],
+   "origin": "hand",
+   "evidence": "MAPEDIT.1505 (the user, 2026-12-20, remove the unnecessary walls on the southern approach). The road's south side is the grass slope up to Small Hill 11781, no wall, no brambles and no cliff; the hill's cliff over the pool stays (mapedit457-small-hill-west). Undo: drop this line."
+  },
+  "mapedit345-old-east-road-117097": {
+   "kind": "hedge",
+   "sides": [
+    "117097 north",
+    "117097 south"
+   ],
+   "origin": "hand",
+   "evidence": "MAPEDIT.345 (the user, 2026-11-07, at 117097 Old East Road: \"exits S and N look open and approachable. Why?\"): no exit north or south; a low row of stones stood there. A roadside hedge on both sides. Its words: \"bordered by grass and small bushes\". Kind chosen by the map-edit worker, not by the user. Undo: drop this line from sides_hand.json and bake again."
+  },
+  "mapedit349-rolling-hillocks-120267-north": {
+   "kind": "growth",
+   "sides": [
+    "120267 north"
+   ],
+   "origin": "hand",
+   "evidence": "MAPEDIT.349 (the user, 2026-11-07, at 120267 Rolling Hillocks: \"exit north here lookquite approachable\"): no exit north. Its words: \"A firm line of tall fir trees crowns the rocky expanse\". Side chosen for the fir line by the map-edit worker; the words give no direction. Undo: drop this line from sides_hand.json and bake again."
+  },
+  "mapedit369-deep-valley-120799-south": {
+   "kind": "growth",
+   "sides": [
+    "120799 south"
+   ],
+   "origin": "hand",
+   "evidence": "MAPEDIT.369 (the user, 2026-11-07, at 120799 Deep Valley in the Woody Hills: \"south seems walkable\"): no exit south, and the floors stand 0.35 apart, so the land closes nothing. Its words: \"the woody hill range\", \"a hardy brush grows, clinging tenaciously to the rocky soil\". Kind chosen by the map-edit worker. Undo: drop this line from sides_hand.json and bake again."
+  },
+  "mapedit382-uneven-hillside-122636-south": {
+   "kind": "cliff",
+   "sides": [
+    "122636 south"
+   ],
+   "origin": "hand",
+   "evidence": "MAPEDIT.382 (the user, 2026-11-07, at 122636 Uneven Hillside: \"south looks walkable\"): no exit south; 121456 below it says \"Steep cliffs stretch upward to the west\", not north; the cliff on this side is chosen by the map-edit worker. Floors 12.3 over 6.8 before. Way `down` and the default step of 6 chosen by the map-edit worker. Undo: drop this line from sides_hand.json and bake again.",
+   "way": "down"
+  },
+  "mapedit523-dead-end-120445-rocks": {
+   "kind": "mountain",
+   "sides": [
+    "120445 east",
+    "120445 south"
+   ],
+   "origin": "hand",
+   "evidence": "MAPEDIT.523 (the user, 2026-11-07, at 120445 Dead End: \"this room for example lacks proper side for the east and south\"). Its words: \"Tall rock formations block all movement except back to the north\". Undo: drop this line from sides_hand.json and bake again."
+  },
+  "mapedit590-greenway-120423-east": {
+   "kind": "cliff",
+   "sides": [
+    "120423 east"
+   ],
+   "origin": "hand",
+   "evidence": "MAPEDIT.590 (the user, 2026-11-12, at 120423 Greenway: \"this exit east should be more cliffy\"): 120306 Hilly Passage, \"one of the tall ridges of the South Downs\", stood 4.6 over the road behind earth mounds. The default step of 6 chosen by the map-edit worker. Undo: drop this line from sides_hand.json and bake again.",
+   "way": "up"
+  },
+  "mapedit591-wild-grasses-120484-south": {
+   "kind": "growth",
+   "sides": [
+    "120484 south"
+   ],
+   "origin": "hand",
+   "evidence": "MAPEDIT.591 (the user, 2026-11-12, at 120484 Wild Grasses: \"exit sound nor there. something must block it\"): no exit south; a row of low scree stood there. Neither room names what blocks it; the valley and the trough beside it have trees and brush (120473, 120482). Kind chosen by the map-edit worker. Undo: drop this line from sides_hand.json and bake again."
+  },
+  "mapedit592-594-greenway-west-hills": {
+   "kind": "cliff",
+   "sides": [
+    "120692 east",
+    "120481 east",
+    "120472 east"
+   ],
+   "origin": "hand",
+   "evidence": "MAPEDIT.592, 593, 594 (the user, 2026-11-12, at 120692 Verdant Hills, 120481 Rolling Hills and 120472 Eastern End of a Valley: \"east is a slope, looks very much walkable, but it shouldb not be\"): the hills over the Greenway; the road says \"Steep hills rise east and west\" (120507) and \"A steep hill rises west and north\" (120506). Floors before: 4.3, 7.8 and 9.8 over the road. The default step of 6 chosen by the map-edit worker. Undo: drop this line from sides_hand.json and bake again.",
+   "way": "down"
+  },
+  "mapedit595-wheat-field-120827-west": {
+   "kind": "reeds",
+   "sides": [
+    "120827 west"
+   ],
+   "origin": "hand",
+   "evidence": "MAPEDIT.595 (the user, 2026-11-12, at 120827 Abandoned Wheat Field: \"is that shallow ditch that curves to the north and blocks the travel or is it a row of rocks?\"). Its words: \"A shallow ditch curves around the field from the north to the west. Dense, tall grasses fill the ditch, blocking travel\": tall grass in place of the boulders; the north side has its ditch already. A hand line cannot lay the ditch itself. Undo: drop this line from sides_hand.json and bake again."
+  },
+  "mapedit596-597-thistle-thicket": {
+   "kind": "thorns",
+   "sides": [
+    "120846 east",
+    "120845 east",
+    "120845 south"
+   ],
+   "origin": "hand",
+   "evidence": "MAPEDIT.596 (the user, 2026-11-12, at 120846: \"here the description literally states, to the east there is dense thicket of stems and thorns, which makes travel impossible\") and MAPEDIT.597 (at 120845: \"here the desc states prickly thistles grow in abundance and become impassibly thick to travel east and south\"): one thicket along the Greenway; 120511 says \"the impassable bush thicket to the west\". Undo: drop this line from sides_hand.json and bake again."
+  },
+  "mapedit598-ancient-wall": {
+   "kind": "ruin",
+   "sides": [
+    "120823 south",
+    "120825 east"
+   ],
+   "origin": "hand",
+   "evidence": "MAPEDIT.598 (the user, 2026-11-12, at 120824 Path along Some Hills: \"south is some ancient wall. same in the room east, about the same in the room south\"): the wall beside the path in the room east (120823) and the room south (120825), which were mostly bushes. Its words: \"The remains of an ancient stone wall\". 120824's own south is a walked exit and stays open. Undo: drop this line from sides_hand.json and bake again."
+  },
+  "mapedit677-grassy-peak-118019-east": {
+   "kind": "cliff",
+   "sides": [
+    "118019 east"
+   ],
+   "origin": "hand",
+   "evidence": "MAPEDIT.677 (the user, 2026-11-13, at 118019 Grassy Peak of a Down: \"east is not an exit\"; 2026-11-14: \"Still open\"): a gentle slope with loose scree. 118016 east of it: \"The hillside falls away steeply ... making travel impossible except back to the east\"; 118019: \"the sharp rocks along the edges ... prevent further travel to the lands below\". Way `down` follows the floors (15.8 over 11.2); its other words, \"beneath the cliff to the east\", were not followed. Undo: drop this line from sides_hand.json and bake again.",
+   "way": "down"
+  },
+  "mapedit642-117952-north": {
+   "kind": "growth",
+   "sides": [
+    "117952 north"
+   ],
+   "origin": "hand",
+   "evidence": "MAPEDIT.642 (the user, 2026-11-14, at Wide Cavern 117954 and its parent Cedar Brake 117952: \"North is still fully accessable.\"): Cedar Brake has no way north (its ways are south to 117821 and down to the cavern), and nothing stood on that side; its words: \"A large bowled brake of cedar trees\": the brake's trees close it. The cavern's mouth stands east and stays open. Undo: drop this line, then run tools/side_kinds.py again"
+  },
+  "mapedit1338-11897-fence-south": {
+   "kind": "fence",
+   "sides": [
+    "11897 south"
+   ],
+   "origin": "hand",
+   "evidence": "MAPEDIT.1338 (the user, 2026-12-01, at Before a Wooden Bridge 11897: \"the fence south should cover the WHOLE side. The room must be like 0.5 - 1 m HIGHER and not covered by the water\"): the closed south side is one fence from corner to corner. Undo: drop this line"
+  },
+  "mapedit728-old-castle-ruin-walls": {
+   "kind": "ruin",
+   "sides": [
+    "5047 west",
+    "5047 north",
+    "5048 east",
+    "5048 west"
+   ],
+   "origin": "hand",
+   "evidence": "MAPEDIT.683 (the user, 2026-11-13, at Castle Yard 5047: \"This whole place is a castle, ruined castle, with rubble and castle walls. I assume of numenor origin. This room and up of it too.\"); MAPEDIT.728 (the user, 2026-11-14, at Old Castle Gate 5048: \"There is an archway - a great one! But there is no wall, the archway should have walls next to it.\"); request REQ-40 of FIX.793 (the user, 2026-12-01, at Castle Yard 5047: \"walls loom from all sides. Replace this bushes and strange side-wall with proper numenorean ruin walls at least. Also north should be without opening around the gate\"): the ruin's wall on the closed sides of the yard and the gate and beside the gate. Undo: drop this line"
+  },
+  "mapedit403-stumps-west": {
+   "kind": "cliff",
+   "sides": [
+    "11482 west",
+    "11481 west",
+    "11480 west",
+    "11479 west"
+   ],
+   "origin": "hand",
+   "evidence": "MAPEDIT.403 (the user, 2026-11-07, at Field of Stumps 11482: \"this whole line to the south is missing a side to the west. there is no exit west!\"): the closed west sides of 11482, 11481, 11480 and 11479 one escarpment, the land beyond standing over them; the words of Scattered Woods 11419, northwest of 11482: \"Flanked to the south and west by a steep escarpment, the woods give shelter from the winds on plains beyond the ridge\". 11478 south of them already stands under risen land. Way `up` chosen by the map editor from those words, not by the user. Undo: drop this line.",
+   "way": "up"
+  },
+  "mapedit114-north-bruinen-east": {
+   "kind": "cliff",
+   "sides": [
+    "6981 east"
+   ],
+   "origin": "hand",
+   "evidence": "MAPEDIT.114 (the user, 2026-10-25, at North Bruinen 6981: \"east seems available\"; the user's look, 2026-11-02: \"Still looks quite available\"): no way east; its words \"the moors which rise up on the east side of the bank\": the closed east side a cut bank up to the moors. Way `up` from those words. Undo: drop this line.",
+   "way": "up"
+  },
+  "mapedit977-hollin-crown-east": {
+   "kind": "cliff",
+   "sides": [
+    "14551 east"
+   ],
+   "origin": "hand",
+   "evidence": "MAPEDIT.977 (the user, 2026-11-17, at Hills of Hollin 14551: \"exit east is missing blocking side\"): no way between 14551 and A Natural Crown 14550; 14551's words \"the rocky peak to the east\", and At the Base of the Natural Crown 14549, south of the crown: \"A steep climb it is, but you could probably make it\": the crown stands over the hills. Way `up` chosen by the map editor from those words, not by the user. Undo: drop this line.",
+   "way": "up"
+  },
+  "mapedit1144-13235-corral-north": {
+   "kind": "wall",
+   "sides": [
+    "13235 north"
+   ],
+   "origin": "hand",
+   "evidence": "MAPEDIT.1144 (the user, 2026-11-20, at 13235: \"north is still missing a wall\") and MAPEDIT.1145 (from 13233: \"north west (two rooms to the north) is still missing a wall\"): a stone wall on the corral's own north line, in line with 13236's; no palisade, because MAPEDIT.764 turned down a double one. Undo: drop this line"
+  },
+  "mapedit9-15161-south-boulders": {
+   "kind": "rock",
+   "sides": [
+    "15161 south"
+   ],
+   "origin": "hand",
+   "evidence": "MAPEDIT.9 (the user, 2026-10-05, screenshot at The Redhorn Pass 15161; its words: \"a steep slope covered by fallen boulders blocks your way south\"): the closed south side is a field of boulders. Undo: drop this line."
+  },
+  "mapedit792-animal-pen-granite": {
+   "kind": "rock",
+   "sides": [
+    "8343 east",
+    "8343 south",
+    "8343 west"
+   ],
+   "origin": "hand",
+   "evidence": "MAPEDIT.792 (the user, 2026-11-17, at Animal Pen 8343: \"why is there this row of trees in the first place? Desc of this room says - only granite\"; and \"Fading works. But why are there trees in the first place?\") and MAPEDIT.941 (the user: \"make this rooms floor more even and if possible, as description suggests \\\"enclosed ingranite\\\"\"): the pen's three closed sides are rock; the south one was a row of 16 bushes up to 3.6 high, with more west and east. The north side, with the gate, is not in this line: the bake lays 21 thickets, 3 tufts and 2 posts there. Undo: drop this line."
+  },
+  "mapedit753-15279-north-rock": {
+   "kind": "rock",
+   "sides": [
+    "15279 north"
+   ],
+   "origin": "hand",
+   "evidence": "MAPEDIT.753 (the user, 2026-11-14, at Mountain Trail 15279: \"There are walls on the west. City walls. or house walls, hanging in the air. This needs to be fixed and removed\"; its words: \"There is no vegetation around, just the rock walls rising high to the west and north\"): the closed north side, with no room across, is rock; it carried 13 dressed wall blocks. The west side has none. Undo: drop this line."
   }
  }
 }

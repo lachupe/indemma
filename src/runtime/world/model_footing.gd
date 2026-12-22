@@ -61,10 +61,8 @@ static func knob_on_land(root: LocalSpaceRoot, origin: Vector3i) -> void:
 				icon.pieces.erase(piece)
 				icon.remove_child(piece)
 				piece.queue_free()
-		# (the stones: a built place's flat border is a box, level on its room's floor)
-		var stones: Array[MeshInstance3D] = icon.pieces.filter(func(piece: MeshInstance3D) -> bool: return piece.mesh is ArrayMesh)
-		if not stones.is_empty():
-			Placement.drape(icon, stones, LandPoints.ground_through(root.catalogue.layout, origin, root.transform), icon.position.y)
+		if not icon.pieces.is_empty():
+			Placement.drape(icon, icon.pieces, LandPoints.ground_through(root.catalogue.layout, origin, root.transform), icon.position.y)
 		return
 	if icon == null or not icon.has_meta(CaveMouth.KNOB) or root.catalogue == null or not applies(root):
 		return      # (a knob in a room of a miniature stands on that room's floor, as seat() left it)
@@ -706,7 +704,7 @@ static func seat(root: LocalSpaceRoot, origin: Vector3i, look: Dictionary) -> Di
 		where.close_air = false
 		footing = Placement.Footing.SINK
 	elif stood:
-		var floor_y: float = door_floor(root, origin)
+		var floor_y: float = door_floor(root, origin) + BuildingFront.rise_of(icon.get_meta(BuildingFront.META) as Dictionary)
 		where.level = (root.transform.affine_inverse() * Vector3(0.0, floor_y, 0.0)).y if not is_nan(floor_y) \
 			else icon.position.y + Placement.bottom_of(icon, box)
 	elif icon.earthen:
@@ -789,3 +787,271 @@ static func add_foot(icon: PortalIcon, box: AABB, depth: float, look: Dictionary
 		return
 	var block := ShapeLibrary.make_box(Vector3(high.x - low.x, depth, high.y - low.y))
 	icon.add_piece(block, Transform3D(Basis(), Vector3((low.x + high.x) * 0.5, top - depth * 0.5, (low.y + high.y) * 0.5)), rock, Placement.FOOT)
+
+static func house_skirt(outline: PackedVector2Array, top: float, soil: Callable, scale: float) -> ArrayMesh:
+	if outline.size() < 4 or scale <= 0.0:
+		return null
+	var rim := PackedVector2Array()
+	var bottom := PackedFloat32Array()
+	var centre := Vector2.ZERO
+	var exposed := false
+	for i: int in range(outline.size() - 1):
+		var a := outline[i]
+		var b := outline[i + 1]
+		var count := maxi(1, ceili(a.distance_to(b) * scale / 0.5))
+		for j: int in range(count):
+			var p := a.lerp(b, float(j) / count)
+			var ground := float(soil.call(p))
+			if not is_finite(ground):
+				return null
+			exposed = exposed or (top - ground) * scale > 0.08
+			rim.append(p)
+			centre += p
+			bottom.append(minf(top, ground) - 0.12 / scale)
+	if not exposed:
+		return null
+	centre /= rim.size()
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i: int in range(rim.size()):
+		var j := (i + 1) % rim.size()
+		var a := Vector3(rim[i].x, top, rim[i].y)
+		var b := Vector3(rim[j].x, top, rim[j].y)
+		var out := (a + b) * 0.5 - Vector3(centre.x, top, centre.y)
+		MapRoof.facing_quad(tool, a, b, Vector3(b.x, bottom[j], b.z), Vector3(a.x, bottom[i], a.z), out)
+	return GpuReadback.made(tool)
+
+
+const SLAB_THICK: float = 0.45
+const CHANNEL_CLEAR: float = 0.25
+const BANK_THICK: float = 0.5
+const SUPPORT_STEP: float = 0.5
+
+static func polygon_unique(outline: PackedVector2Array) -> PackedVector2Array:
+	var unique := PackedVector2Array()
+	for point: Vector2 in outline:
+		if unique.is_empty() or unique[unique.size() - 1].distance_to(point) > 0.0001:
+			unique.append(point)
+	if unique.size() > 1 and unique[0].distance_to(unique[unique.size() - 1]) <= 0.0001:
+		unique.remove_at(unique.size() - 1)
+	return unique
+
+static func segment_distance(point: Vector2, a: Vector2, b: Vector2) -> float:
+	var ab := b - a
+	var length_sq := ab.length_squared()
+	if length_sq <= 0.0:
+		return point.distance_to(a)
+	var t := clampf((point - a).dot(ab) / length_sq, 0.0, 1.0)
+	return point.distance_to(a + ab * t)
+
+static func path_distance(point: Vector2, path: PackedVector2Array) -> float:
+	var least := INF
+	for i: int in range(path.size() - 1):
+		least = minf(least, segment_distance(point, path[i], path[i + 1]))
+	return least
+
+static func polygon_distance(point: Vector2, polygon: PackedVector2Array) -> float:
+	var least := INF
+	for i: int in range(polygon.size()):
+		least = minf(least, segment_distance(point, polygon[i], polygon[(i + 1) % polygon.size()]))
+	return least
+
+static func polygon_centre(polygon: PackedVector2Array) -> Vector2:
+	var centre := Vector2.ZERO
+	for point: Vector2 in polygon:
+		centre += point
+	return centre / maxf(float(polygon.size()), 1.0)
+
+static func waterway_under(layout: MapLayout, roof: MapRoof, origin: Vector3i, hull: PackedVector2Array) -> Dictionary:
+	if layout.ground == null or layout.ground.land == null or layout.ground.land.surface == null or hull.size() < 3:
+		return {}
+	var surface := layout.ground.land.surface
+	var polygon := polygon_unique(hull)
+	if polygon.size() < 3:
+		return {}
+	var scale := maxf(absf(roof.scale.x), 0.001)
+	var back: Transform3D = roof.transform.affine_inverse()
+	var shift := Vector3(origin.x * Grid.SIZE, 0.0, -origin.y * Grid.SIZE)
+	var best := {}
+	var best_gap := INF
+	var footprint := Rect2(polygon[0], Vector2.ZERO)
+	for point: Vector2 in polygon:
+		footprint = footprint.expand(point)
+	for row: Dictionary in surface.sockets:
+		if not row.has("waterway") or not row["waterway"] is Dictionary:
+			continue
+		var spec: Dictionary = row["waterway"]
+		var raw_path: Variant = spec.get("path", [])
+		var centre: Variant = row.get("centre", [])
+		if not raw_path is Array or (raw_path as Array).size() < 2 or not centre is Array or (centre as Array).size() < 2:
+			continue
+		var width := float(spec.get("width", 0.0))
+		if width <= 0.0:
+			continue
+		var local_path := PackedVector2Array()
+		for raw: Variant in (raw_path as Array):
+			if not raw is Array or (raw as Array).size() < 2:
+				continue
+			var world := Vector3(float(centre[0]) * Grid.SIZE + float(raw[0]), 0.0, -float(centre[1]) * Grid.SIZE - float(raw[1]))
+			var local: Vector3 = back * (world - shift)
+			local_path.append(Vector2(local.x, local.z))
+		if local_path.size() < 2:
+			continue
+		var half := width * 0.5 / scale
+		var bounds := Rect2(local_path[0], Vector2.ZERO)
+		for point: Vector2 in local_path:
+			bounds = bounds.expand(point)
+		if not footprint.intersects(bounds.grow(half + CHANNEL_CLEAR), true):
+			continue
+		var near := false
+		for i: int in range(local_path.size() - 1):
+			var a := local_path[i]
+			var b := local_path[i + 1]
+			var count := maxi(1, ceili(a.distance_to(b) / SUPPORT_STEP))
+			for k: int in range(count + 1):
+				var point := a.lerp(b, float(k) / float(count))
+				if Geometry2D.is_point_in_polygon(point, polygon) or polygon_distance(point, polygon) <= half + CHANNEL_CLEAR:
+					near = true
+					break
+			if near:
+				break
+		if not near:
+			continue
+		var gap := path_distance(polygon_centre(polygon), local_path) - half
+		if gap < best_gap:
+			best_gap = gap
+			best = {"path": local_path, "half": half}
+	return best
+
+static func waterway_support(outline: PackedVector2Array, top: float, soil: Callable, scale: float, channel: Dictionary) -> ArrayMesh:
+	var polygon := polygon_unique(outline)
+	if polygon.size() < 3 or scale <= 0.0:
+		return null
+	var path: PackedVector2Array = channel.get("path", PackedVector2Array())
+	var half := float(channel.get("half", 0.0))
+	var clearance := half + CHANNEL_CLEAR / scale
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var any := false
+	var slab_bottom := top - SLAB_THICK / scale
+	var centre := polygon_centre(polygon)
+	for i: int in range(polygon.size()):
+		var a := polygon[i]
+		var b := polygon[(i + 1) % polygon.size()]
+		var out := ((a + b) * 0.5) - centre
+		var out3 := Vector3(out.x, 0.0, out.y)
+		MapRoof.facing_quad(tool, Vector3(a.x, top, a.y), Vector3(b.x, top, b.y), Vector3(b.x, slab_bottom, b.y), Vector3(a.x, slab_bottom, a.y), out3)
+		MapRoof.facing_triangle(tool, Vector3(centre.x, top, centre.y), Vector3(a.x, top, a.y), Vector3(b.x, top, b.y), Vector3.UP)
+		MapRoof.facing_triangle(tool, Vector3(centre.x, slab_bottom, centre.y), Vector3(a.x, slab_bottom, a.y), Vector3(b.x, slab_bottom, b.y), Vector3.DOWN)
+		any = true
+	var step := SUPPORT_STEP / maxf(scale, 0.01)
+	for i: int in range(polygon.size()):
+		var a := polygon[i]
+		var b := polygon[(i + 1) % polygon.size()]
+		var count := maxi(1, ceili(a.distance_to(b) / step))
+		for j: int in range(count):
+			var p0 := a.lerp(b, float(j) / float(count))
+			var p1 := a.lerp(b, float(j + 1) / float(count))
+			var mid := (p0 + p1) * 0.5
+			if path_distance(mid, path) <= clearance:
+				continue
+			var ground0 := float(soil.call(p0))
+			var ground1 := float(soil.call(p1))
+			if not is_finite(ground0) or not is_finite(ground1):
+				return null
+			var bottom0 := minf(top, ground0) - 0.12 / scale
+			var bottom1 := minf(top, ground1) - 0.12 / scale
+			var out := mid - centre
+			MapRoof.facing_quad(tool, Vector3(p0.x, top, p0.y), Vector3(p1.x, top, p1.y),
+				Vector3(p1.x, bottom1, p1.y), Vector3(p0.x, bottom0, p0.y), Vector3(out.x, 0.0, out.y))
+			any = true
+	if path.size() >= 2:
+		for i: int in range(path.size() - 1):
+			var a := path[i]
+			var b := path[i + 1]
+			var count := maxi(1, ceili(a.distance_to(b) / step))
+			for j: int in range(count):
+				var q0 := a.lerp(b, float(j) / float(count))
+				var q1 := a.lerp(b, float(j + 1) / float(count))
+				var direction := q1 - q0
+				if direction.length_squared() < 1e-8:
+					continue
+				direction = direction.normalized()
+				var normal := Vector2(-direction.y, direction.x)
+				for side: float in [-1.0, 1.0]:
+					var bank := normal * (clearance + BANK_THICK * 0.5 / scale) * side
+					var w0 := q0 + bank
+					var w1 := q1 + bank
+					if not Geometry2D.is_point_in_polygon((w0 + w1) * 0.5, polygon):
+						continue
+					if minf(path_distance(w0, path), path_distance(w1, path)) < clearance + BANK_THICK * 0.49 / scale:
+						continue
+					var ground0 := float(soil.call(w0))
+					var ground1 := float(soil.call(w1))
+					if not is_finite(ground0) or not is_finite(ground1):
+						continue
+					var bottom0 := minf(top, ground0) - 0.12 / scale
+					var bottom1 := minf(top, ground1) - 0.12 / scale
+					var thick := normal * BANK_THICK * side / scale
+					var inner := normal * clearance * side
+					var face0 := Vector3(q0.x + inner.x, 0.0, q0.y + inner.y)
+					var face1 := Vector3(q1.x + inner.x, 0.0, q1.y + inner.y)
+					var back0 := face0 + Vector3(thick.x, 0.0, thick.y)
+					var back1 := face1 + Vector3(thick.x, 0.0, thick.y)
+					var toward := Vector3(-normal.x * side, 0.0, -normal.y * side)
+					MapRoof.facing_quad(tool, Vector3(face0.x, top, face0.z), Vector3(face1.x, top, face1.z),
+						Vector3(face1.x, bottom1, face1.z), Vector3(face0.x, bottom0, face0.z), toward)
+					MapRoof.facing_quad(tool, Vector3(back0.x, top, back0.z), Vector3(back1.x, top, back1.z),
+						Vector3(back1.x, bottom1, back1.z), Vector3(back0.x, bottom0, back0.z), -toward)
+					any = true
+	return GpuReadback.made(tool) if any else null
+
+static func support_house(roof: MapRoof, layout: MapLayout, origin: Vector3i) -> void:
+	if not TypedRead.flag(roof.house, "masonry_foundation"):
+		return
+	if not roof.has_meta("turf_model") or roof.named_model.is_empty() or roof.dug_in or roof.rooms.size() != 1:
+		return
+	if not layout.has_land() or not layout.on_its_ground(roof.anchor_id) or layout.terrain_of(roof.anchor_id) != "INDOORS":
+		return
+	var box := roof.turf_extent
+	var scale := roof.scale.y
+	if scale <= 0.0 or box.size.y <= 0.0:
+		return
+	var top := box.position.y
+	var floor_y := roof.position.y + origin.z * Grid.LEVEL_HEIGHT + top * scale
+	var drop := floor_y - ground_under(layout, box, roof.transform, origin).x
+	if drop <= 0.08:
+		var low := Vector2(box.position.x, box.position.z)
+		var high := Vector2(box.end.x, box.end.z)
+		var extent := PackedVector2Array([low, Vector2(low.x, high.y), high, Vector2(high.x, low.y)])
+		if waterway_under(layout, roof, origin, extent).is_empty():
+			return
+	var points := PackedVector2Array()
+	for piece: MeshInstance3D in roof.pieces:
+		if roof.label_of(piece) != MapRoof.TURF_MODEL or piece.has_meta(HouseDoor.LEAF):
+			continue
+		for surface: int in range(piece.mesh.get_surface_count()):
+			var vertices: PackedVector3Array = GpuReadback.arrays(piece.mesh, surface)[Mesh.ARRAY_VERTEX]
+			for vertex: Vector3 in vertices:
+				var p := piece.transform * vertex
+				if p.y <= top + box.size.y * 0.08:
+					points.append(Vector2(p.x, p.z))
+	if points.size() < 3:
+		return
+	var hull := Geometry2D.convex_hull(points)
+	if hull.size() < 3:
+		return
+	var soil := func(point: Vector2) -> float:
+		var at := roof.transform * Vector3(point.x, top, point.y)
+		return top + (layout.ground.at_local(Vector2(at.x, at.z), origin) - floor_y) / scale
+	var channel := waterway_under(layout, roof, origin, hull)
+	if channel.is_empty() and drop <= 0.08:
+		return
+	if not channel.is_empty():
+		var support := waterway_support(hull, top, soil, scale, channel)
+		if support != null:
+			roof.add_mesh(support, HouseKitCrown.material_for("stone"), Placement.FOOT)
+		return
+	var skirt := house_skirt(hull, top, soil, scale)
+	if skirt != null:
+		roof.add_mesh(skirt, HouseKitCrown.material_for("stone"), Placement.FOOT)

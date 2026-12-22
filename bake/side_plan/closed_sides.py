@@ -41,6 +41,7 @@ import re
 
 import numpy as np
 
+from bake.shared import vocab
 from bake.shared import land_samples
 from bake.side_plan import side_facts
 from bake.shared import words
@@ -91,7 +92,7 @@ WORD_DIRECTION = {"n": re.compile(r"\bnorth", re.I), "s": re.compile(r"\bsouth",
 
 
 CLIFFISH = re.compile(BARRIER.pattern + "|" + words.SHEER.pattern + "|" + words.HARD_ROCK.pattern, re.I)   # what a words' cliff fact says
-SOLID_ACROSS = ("CAVERN", "TUNNEL", "INDOORS")      # a room across of these terrains closes a closed side (pattern 3)
+SOLID_ACROSS = vocab.terrain("indoor")
 
 
 def barrier_sides(desc, cliff=False, spoken=False):

@@ -29,6 +29,7 @@ struct CoverMix {
 	float sandy;
 	float muddy;
 	float open;
+	float meadow;
 	int road_surface;
 	int road_condition;
 	int road_surface_b;
@@ -38,6 +39,10 @@ struct CoverMix {
 
 bool cover_is_grass(int kind) {
 	return kind <= 0 || kind >= COVER_BASE_KIND_COUNT || cover_table(COVER_BASE_ROW, kind * COVER_BASE_WIDTH + 9) > 0.5;
+}
+
+bool cover_is_meadow(int kind) {
+	return kind == COVER_GRASS_KIND || kind == COVER_MEADOW_KIND || kind == COVER_PASTURE_KIND;
 }
 
 int cover_base_row(int kind, int column) {
@@ -140,6 +145,7 @@ CoverMix cover_empty() {
 	m.sandy = 0.0;
 	m.muddy = 0.0;
 	m.open = 0.0;
+	m.meadow = 0.0;
 	m.road_surface = 0;
 	m.road_condition = 0;
 	m.road_surface_b = 0;
@@ -239,6 +245,20 @@ CoverMix cover_read(vec2 xz) {
 		int both = cover_byte(rest.r);
 		int state_a = both & COVER_STATE_MASK;
 		int state_b = (both >> COVER_FIELD_STATE_B_SHIFT) & COVER_STATE_MASK;
+		float grass_living = 0.0;
+		if (field_pictures > COVER_FIELD_GRASS_PICTURE) {
+			vec4 grass = field_picture(local, layer, COVER_FIELD_GRASS_PICTURE);
+			int first = cover_byte(grass.r);
+			if (((first >> COVER_FIELD_GRASS_STATE_SHIFT) & COVER_STATE_MASK) == COVER_STATE_GROWING) {
+				int grass_a = first & COVER_KIND_MASK;
+				int grass_b = cover_byte(grass.g) & COVER_KIND_MASK;
+				float share = grass.b;
+				float living = (cover_is_meadow(grass_a) ? share : 0.0) + (cover_is_meadow(grass_b) ? 1.0 - share : 0.0);
+				grass_living = grass.a * living;
+				m.meadow += wc * grass_living;
+			}
+		}
+		float loam_keep = 1.0 - smoothstep(0.0, 0.36, grass_living);
 		float held = 0.0;
 		for (int e = 0; e < COVER_FIELD_ENTRIES; e++) {
 			float w = weights[e] * wc;
@@ -248,6 +268,12 @@ CoverMix cover_read(vec2 xz) {
 			int key = cover_byte(keys[e]);
 			int kind = key & COVER_KIND_MASK;
 			int variant = key >> COVER_FIELD_VARIANT_SHIFT;
+			if (kind == COVER_LOAM_KIND && loam_keep < 1.0) {
+				w *= loam_keep;
+				if (w <= 0.0) {
+					continue;
+				}
+			}
 			float ridge = cover_ridge(kind, rows, xz, px);
 			if (ridge > 0.0) {
 				cover_add_rows(m, kind, w * ridge, state_a == 1 || variant == COVER_VARIANT_STUBBLE);

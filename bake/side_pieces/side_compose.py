@@ -31,6 +31,7 @@ import sys
 import zlib
 from collections import Counter, defaultdict
 
+from bake.shared import vocab
 from bake.ways import way_records
 from bake.land import landform_field
 from bake.coarse_plan import plan_world as pw
@@ -57,7 +58,7 @@ WAVE = (8.0, 20.0)
 SWELL = 40.0
 ENTRANCE_RUN_LEAST = 3.0
 JOIN_UNITS = 6.0
-PLATE_TERRAINS = ("CITY", "BUILDING", "INDOORS", "TUNNEL", "CAVERN")
+PLATE_TERRAINS = vocab.terrain("walled") + ("BUILDING",)
 WATER = pw.WET_TERRAINS
 SEED_NAMES = {"gate": 3.0, "gateway": 3.2}
 

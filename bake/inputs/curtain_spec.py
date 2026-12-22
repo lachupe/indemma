@@ -19,12 +19,32 @@ def number(v):
     return isinstance(v, (int, float)) and not isinstance(v, bool) and v == v and abs(v) != float("inf")
 
 
+def ring_fault(ring):
+    outline = ring.get("outline") if isinstance(ring, dict) else None
+    if not isinstance(outline, list) or len(outline) < 4 or any(
+            not isinstance(p, list) or len(p) != 2 or not all(map(number, p)) for p in outline):
+        return "curtain ring needs an outline of points"
+    if any((a[0] == b[0]) == (a[1] == b[1]) for a, b in zip(outline, outline[1:] + outline[:1], strict=True)):
+        return "curtain ring outline has a side off the axes"
+    if sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(outline, outline[1:] + outline[:1], strict=True)) >= 0:
+        return "curtain ring outline is not clockwise"
+    for tower in ring.get("towers", []):
+        if not (isinstance(tower, list) and len(tower) == 2 and number(tower[0]) and tower[0] in range(len(outline)) and tower[1] in SIDES):
+            return "curtain ring towers is not a list of [corner, side]"
+    for box in ring.get("closed", []):
+        if not (isinstance(box, list) and len(box) == 4 and all(map(number, box)) and box[0] < box[2] and box[1] < box[3]):
+            return "curtain ring closed is not a list of [west, south, east, north]"
+    return ""
+
+
 def fault(spec):
     """Why a row's `curtain` is refused ("" when sound). The same rule as GemSchema.curtain_fault()."""
     if not isinstance(spec, dict):
         return "curtain is not an object"
     if spec.get("kit") not in WALL_KITS:
         return "curtain kit is not one of %s" % ", ".join(sorted(WALL_KITS))
+    if "ring" in spec and ring_fault(spec["ring"]):
+        return ring_fault(spec["ring"])
     for key in ("height", "tower_height", "gate_scale"):
         if key in spec and not (number(spec[key]) and spec[key] > 0):
             return "curtain %s is not a number over 0" % key

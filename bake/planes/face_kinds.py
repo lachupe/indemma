@@ -191,9 +191,14 @@ def edge_kind(a, b, side, drop=0.0, water=NO_WATER, abrupt=None):
             entries.append(a.sides[side])
         if b is not None and OPPOSITE[side] in b.sides:
             entries.append(b.sides[OPPOSITE[side]])
-    decided = [e for e in entries if any(str(why).startswith(DECIDING) for why in e.get("reason", ()))]
-    if decided and decided[0]["kind"] in ROCK_SIDES:
-        return ROCK, "side %s (decided)" % decided[0]["kind"]
+    decided = set()
+    for source in DECIDING:
+        decided = {e["kind"] for e in entries if any(str(why).startswith(source) for why in e.get("reason", ()))}
+        if decided:
+            break
+    for kind in ROCK_SIDES:
+        if kind in decided:
+            return ROCK, "side %s (decided)" % kind
     if water == SEA and (drop >= CHALK_DROP or any(sea_cliff_words(r) for r in rooms)):
         return CHALK, "a sea cliff"
     if not decided and any(HARD_WORDS.search(r.desc) for r in rooms):
@@ -272,10 +277,11 @@ def tag_points(fine, bits):
     steep[:-1, :] |= step_y
     steep[1:, :] |= step_y
     j, i = np.nonzero(cut | steep)
-    b = bits[j, i]
-    gx = fine[j, np.minimum(i + 1, fine.shape[1] - 1)] - fine[j, np.maximum(i - 1, 0)]
-    gy = fine[np.minimum(j + 1, fine.shape[0] - 1), i] - fine[np.maximum(j - 1, 0), i]
-    axis = np.where((b & 1) != 0, 0, np.where((b & 2) != 0, 1, np.where(np.abs(gx) >= np.abs(gy), 0, 1))).astype(np.int8)
+    b = bits[j, i] & 3
+    centre = fine[j, i]
+    gx = np.maximum(np.abs(fine[j, np.minimum(i + 1, fine.shape[1] - 1)] - centre), np.abs(centre - fine[j, np.maximum(i - 1, 0)]))
+    gy = np.maximum(np.abs(fine[np.minimum(j + 1, fine.shape[0] - 1), i] - centre), np.abs(centre - fine[np.maximum(j - 1, 0), i]))
+    axis = np.where(b == 1, 0, np.where(b == 2, 1, gy > gx)).astype(np.int8)
     return j, i, axis
 
 
@@ -292,12 +298,14 @@ def across(shape, j, i, axis, k):
 
 def point_drops(fine, j, i, axis):
     """Each point's face height: the most the land differs between DROP_REACH points either way across its fall."""
-    drop = np.zeros(len(j), np.float32)
+    low = high = fine[j, i].astype(np.float32)
     for k in range(1, DROP_REACH + 1):
-        ja, ia = across(fine.shape, j, i, axis, k)
-        jb, ib = across(fine.shape, j, i, axis, -k)
-        drop = np.maximum(drop, np.abs(fine[ja, ia].astype(np.float32) - fine[jb, ib].astype(np.float32)))
-    return drop
+        for offset in (-k, k):
+            jj, ii = across(fine.shape, j, i, axis, offset)
+            values = fine[jj, ii].astype(np.float32)
+            low = np.minimum(low, values)
+            high = np.maximum(high, values)
+    return high - low
 
 
 def point_waters(water, sea, j, i, axis, shape):
@@ -574,7 +582,9 @@ def run(world, map_path, say=print, write=True, rooms_out=None, abrupt=None):
     summits = summit_cells(read_hand_summits(), (box["west"], box["north"]))
     if abrupt is None:
         from bake.land import landform_field
-        abrupt = abrupt_face.faces_of(landform_field.face_pairs(landform_field.load(world.folder)), "hill")
+        from bake.shared import hand_layer_files
+        from bake.side_plan import side_hand
+        abrupt = abrupt_face.hill_faces(landform_field.load(world.folder), side_hand.slopes(side_hand.hand_sides(hand_layer_files.OVERLAYS)))
     sockets = ((world.load("surface.json").get("sockets") or {}).get("list") or []) if world.exists("surface.json") else []
     faces, room_faces, census = point_kinds(fine, bits, rooms, cells, say, box=(box["west"], box["north"]), water=water, sea=sea,
                                             summits=summits, abrupt=abrupt, mouths=mouth_sides(world),

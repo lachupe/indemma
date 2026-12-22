@@ -3,6 +3,7 @@ overlay layers merged with the props layer and found.json bound, the space rules
 placements and the decks. The state equals the B3 boundary dump (FEAT.599, made by the Godot layout before 3l left it) field by field; `compare` proves it."""
 from __future__ import annotations
 
+from bake.inputs import reading_rows
 from bake.layout_py import layout_found, layout_land, map_catalogue, map_layout, overlay_load, rule_settings, rule_views, space_rules_load, world_surface
 
 NOT_LAYOUT = (
@@ -15,7 +16,8 @@ CACHES = (
 
 
 class State:
-    def __init__(self, layout, catalogue, overlay=None, rules=None, extra=None):
+    def __init__(self, layout, catalogue, overlay=None, rules=None, extra=None, space_types=None):
+        self.space_types = space_types
         self.layout, self.catalogue, self.overlay, self.rules, self.extra = layout, catalogue, overlay, rules, extra
 
 
@@ -57,7 +59,7 @@ def load(map_path, project, people, props=None, props_path="", bake_folder="", l
     placed = layout_found.SEARCHED if search else layout_found.stored_placements(overlay.props["found_land"], moves)
     layout.props["found_placed"] = {"fits": placed["fits"]} if placed["state"] == "stored" else {}
     extra = {"moves": moves, "placed": placed, "spaces": data["spaces"], "positions": layout_found.room_positions(data)}
-    return State(layout, made, overlay, rules, extra)
+    return State(layout, made, overlay, rules, extra, reading_rows.space_types(reading_rows.instance_readings(project)))
 
 
 def set_decks(layout, catalogue, overlay):

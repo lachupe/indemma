@@ -26,11 +26,13 @@
 #                            godot_young S: one younger than S seconds runs; proc_parent PID: its parent
 #   work_slice_prepare       FIX.827: sets $work_wrap, the words that run a command in the machine's one work slice
 #                            (`systemd-run --user --scope ... --slice=indemma-work.slice`), after setting the slice's MemoryHigh
-#                            (MemTotal less PLAYER_RESERVE_GB), CPUWeight and IOWeight; empty where WORK_SLICE is 0, the caller is
-#                            in the slice already, or the machine has no user systemd (said once a boot)
+#                            (MemTotal less player_reserve), CPUWeight and IOWeight; empty where WORK_SLICE is 0, the caller is
+#                            in the slice already (its limits are set anew all the same), or the machine has no user systemd (said once a boot)
 #   player_playing           succeeds while the user's game runs: a Godot (or an exported game) that is not headless, runs
-#                            no --script and was not started through the slots (no GODOT_SLOT_HELD); GODOT_SLOT_PLAYER=1|0 says so
-#                            instead (tests)
+#                            no --script and was not started through the slots (no GODOT_SLOT_HELD); GODOT_SLOT_PLAYER=1|0, or
+#                            a file that holds 1 or 0, says so instead (tests). An open launcher or editor counts, and so does a
+#                            game that hangs, until its process is gone
+#   player_reserve           the GB kept free for the player now, in $reserve_gb: PLAYER_RESERVE_GB while player_playing, else 0
 #   work_priority            sets $work_prio, the words that lower a command while the user plays: `nice -n PLAYER_NICE
 #                            ionice -c 3` (never below NICE), else `nice -n NICE`
 #   pressure_ok              fails while the memory pressure (`some avg10` of GODOT_SLOT_PRESSURE, else /proc/pressure/memory)
@@ -112,13 +114,64 @@ machine_valid() {
     *) true ;;
   esac
 }
+scratch_slug() {
+  local raw="${1:-}" fallback="${2:-default}" clean
+  clean="$(printf '%s' "$raw" | sed -E 's/[^A-Za-z0-9._-]+/-/g; s/^[.-]+//; s/[.-]+$//')"
+  echo "${clean:-$fallback}"
+}
+scratch_agent() {
+  local raw="${INDEMMA_AGENT:-${INDEMMA_HARNESS:-}}"
+  if [[ -z "$raw" ]]; then
+    if [[ -n "${CLAUDECODE:-}" ]]; then raw="claude"
+    elif [[ -n "${CODEX_THREAD_ID:-}${CODEX_SANDBOX:-}" ]]; then raw="codex"
+    elif [[ -n "${ANTIGRAVITY_CLI_ALIAS:-}${ANTIGRAVITY_EDITOR_APP_ROOT:-}" ]]; then raw="antigravity"
+    else raw="manual"; fi
+  fi
+  scratch_slug "$raw" "manual"
+}
+scratch_session() {
+  local raw="${INDEMMA_SESSION_NAME:-${INDEMMA_SESSION_ID:-}}"
+  if [[ -z "$raw" ]]; then
+    raw="$(basename "$machine_lib_root")"
+  fi
+  scratch_slug "$raw" "default"
+}
+scratch_ticket() {
+  local raw="${INDEMMA_TICKET:-}" branch=""
+  if [[ -z "$raw" ]]; then
+    branch="$(git -C "$machine_lib_root" symbolic-ref --quiet --short HEAD 2>/dev/null || true)"
+    if [[ "$branch" =~ (^|[^A-Za-z])(FIX|FEAT|PERF|MAPEDIT|fix|feat|perf|mapedit)[./_-]([0-9]+)([^0-9]|$) ||
+          "$branch" =~ (^|[^A-Za-z])(BAKE|bake)[./_-]([1-9][0-9][0-9])([^0-9]|$) ]]; then
+      raw="${BASH_REMATCH[2]^^}.${BASH_REMATCH[3]}"
+    elif [[ -n "$branch" ]]; then
+      raw="$branch"
+    fi
+  fi
+  scratch_slug "$raw" "general"
+}
+scratch_root() {
+  local base
+  base="$(conf_get SCRATCH)"
+  [[ -n "$base" ]] || base="$(machine_default SCRATCH)"
+  echo "${base%/}"
+}
+scratch_scoped_path() {
+  local base="${1%/}"
+  echo "$base/$(scratch_agent)/$(scratch_session)/$(scratch_ticket)"
+}
 machine_resolve() {
   local v=""
   [[ "$1" == GODOT_SLOTS ]] || v="${!1-}"
   if [[ -n "$v" ]] && machine_valid "$1" "$v"; then machine_value="$v" machine_from="environment"; return; fi
   v="$(conf_get "$1")"
-  if [[ -n "$v" ]] && machine_valid "$1" "$v"; then machine_value="$v" machine_from="$(conf_file)"; return; fi
-  machine_value="$(machine_default "$1")" machine_from="default"
+  if [[ -n "$v" ]] && machine_valid "$1" "$v"; then
+    if [[ "$1" == SCRATCH ]]; then v="$(scratch_scoped_path "$v")"; fi
+    machine_value="$v" machine_from="$(conf_file)"
+    return
+  fi
+  v="$(machine_default "$1")"
+  if [[ "$1" == SCRATCH ]]; then v="$(scratch_scoped_path "$v")"; fi
+  machine_value="$v" machine_from="default"
 }
 machine_export() {
   local key
@@ -180,18 +233,19 @@ work_wrap=()
 work_slice_prepare() {
   work_wrap=()
   machine_resolve WORK_SLICE; [[ "$machine_value" == 1 ]] || return 0
-  grep -q "/$work_slice_name/" "${GODOT_SLOT_CGROUP:-/proc/self/cgroup}" 2>/dev/null && return 0
-  local total reserve cpu io high
+  local total cpu io high inside=0 reserve_gb
+  grep -q "/$work_slice_name/" "${GODOT_SLOT_CGROUP:-/proc/self/cgroup}" 2>/dev/null && inside=1
   total="$(awk '/^MemTotal:/ { print $2 }' "${GODOT_SLOT_MEMINFO:-/proc/meminfo}" 2>/dev/null)"
-  machine_resolve PLAYER_RESERVE_GB; reserve="$machine_value"
+  player_reserve
   machine_resolve WORK_CPU_WEIGHT; cpu="$machine_value"
   machine_resolve WORK_IO_WEIGHT; io="$machine_value"
-  high="$(awk -v t="${total:-0}" -v r="$reserve" 'BEGIN { h = int(t - r * 1048576); print (h > 1048576 ? h : 1048576) }')"
+  high="$(awk -v t="${total:-0}" -v r="$reserve_gb" 'BEGIN { h = int(t - r * 1048576); print (h > 1048576 ? h : 1048576) }')"
   if command -v systemd-run > /dev/null 2>&1 && command -v systemctl > /dev/null 2>&1 && [[ "${total:-0}" =~ ^[0-9]+$ ]] && (( total > 0 )) \
       && systemctl --user set-property --runtime "$work_slice_name" "MemoryHigh=${high}K" "CPUWeight=$cpu" "IOWeight=$io" > /dev/null 2>&1; then
-    work_wrap=(systemd-run --user --scope --quiet --collect "--slice=$work_slice_name" --)
+    (( inside )) || work_wrap=(systemd-run --user --scope --quiet --collect "--slice=$work_slice_name" --)
     return 0
   fi
+  (( inside )) && return 0
   local said="${XDG_RUNTIME_DIR:-${TMPDIR:-/tmp}}/indemma-work-slice.said"
   if [[ ! -e "$said" ]]; then
     : > "$said" 2>/dev/null
@@ -199,18 +253,25 @@ work_slice_prepare() {
   fi
 }
 player_playing() {
-  case "${GODOT_SLOT_PLAYER:-}" in 1) return 0 ;; 0) return 1 ;; esac
-  local p comm args
+  local p comm args said="${GODOT_SLOT_PLAYER:-}"
+  [[ "$said" == /* ]] && { read -r said < "$said"; } 2>/dev/null
+  case "$said" in 1) return 0 ;; 0) return 1 ;; esac
   for p in /proc/[0-9]*; do
     [[ -O "$p" ]] || continue
     { comm="$(< "$p/comm")"; } 2>/dev/null || continue
     case "$comm" in godot_slot*) continue ;; Godot*|godot*|indemma_*) ;; *) continue ;; esac
     args="$(tr '\0' ' ' < "$p/cmdline" 2>/dev/null)" || continue
+    [[ -n "$args" ]] || continue
     [[ " $args " == *" --headless "* || " $args " == *" --script "* ]] && continue
     tr '\0' '\n' < "$p/environ" 2>/dev/null | grep -q '^GODOT_SLOT_HELD=' && continue
     return 0
   done
   return 1
+}
+player_reserve() {
+  reserve_gb=0
+  player_playing || return 0
+  machine_resolve PLAYER_RESERVE_GB; reserve_gb="$machine_value"
 }
 work_priority() {
   local base n

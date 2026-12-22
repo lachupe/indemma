@@ -47,19 +47,29 @@ class Decide(unittest.TestCase):
             found = self.kind(changed, needs)
             self.assertEqual((found["kind"], found["label"], found["bake"]), (landing_kind.BAKE, "needs bake", True), changed)
 
-    def test_the_pipeline_found_rules_and_a_bake_perf_branch_are_full_bake_and_land_alone(self):
+    def test_a_shader_that_a_bake_step_draws_with_needs_a_bake(self):
+        from bake.shared import manifest
+        kind = landing_kind.bake_kinds(ROOT)
+        includes = sorted(rel for row in manifest.STEP_CODE.values() for rel in row.godot if rel.endswith(".gdshaderinc"))
+        self.assertTrue(includes)
+        for rel in includes:
+            self.assertEqual(landing_kind.decide(rows(rel), "", "perf/x", kind)["label"], "needs bake", rel)
+
+    def test_the_pipeline_found_rules_and_a_bake_perf_branch_are_full_bake_and_ride_with_others(self):
         for changed, branch, rule_files in ((rows("bake/recipe.py"), "feat/x", frozenset()),
                                             (rows("bake/shared/call_cache.py"), "fix/y", frozenset()),
                                             (rows("tools/found_gd/layout/rules_hash.gd"), "fix/y", {"tools/found_gd/layout/rules_hash.gd"}),
                                             (rows("bake/cave_shell/tone.py"), "perf/faster-7k", frozenset())):
             found = self.kind(changed, "", branch, rule_files)
             self.assertEqual((found["kind"], found["label"], found["bake"], found["alone"]),
-                             (landing_kind.FULL, "full bake (maybe)", True, True), changed)
+                             (landing_kind.FULL, "full bake (maybe)", True, False), changed)
 
-    def test_a_landing_tool_lands_alone_without_a_bake(self):
-        found = self.kind(rows("tools/land_package.sh"))
-        self.assertEqual((found["kind"], found["bake"], found["alone"]), (landing_kind.RUNTIME, False, True))
-        self.assertIn("R3", found["why"])
+    def test_a_landing_tool_lands_alone_with_or_without_a_bake(self):
+        for changed, kind, bake in ((rows("tools/land_package.sh"), landing_kind.RUNTIME, False),
+                                    (rows("bake/recipe.py", "tools/land_package.sh"), landing_kind.FULL, True)):
+            found = self.kind(changed)
+            self.assertEqual((found["kind"], found["bake"], found["alone"]), (kind, bake, True), changed)
+            self.assertIn("R3", found["why"])
 
     def test_the_raw_diff_marks_symlinks_added_and_removed(self):
         raw = (":000000 120000 0 1 A\t.agents/skills/x\n:120000 000000 1 0 D\t.agents/skills/y\n"
@@ -108,7 +118,7 @@ class Board(unittest.TestCase):
         window = landing_kind.window(NOW)["label"]
         marks = {one["branches"][0]: status_board.landing_mark(one["landing"]) for part in status_board.WAITING_PARTS for one in found[part]}
         self.assertEqual(marks, {"docs/a": "docs only", "fix/b": "runtime code only", "fix/c": f"needs bake · bake window {window}",
-                                 "feat/d": f"full bake (maybe) · lands alone (R3) · bake window {window}"})
+                                 "feat/d": f"full bake (maybe) · bake window {window}"})
         text = status_board.render(data, NOW)
         self.assertIn(f"waiting for a bake (the next bake window: {window}): 2", text)
         self.assertIn("handed over fix/c @ aaaaaaaaaa [needs bake", text)
@@ -116,6 +126,10 @@ class Board(unittest.TestCase):
         self.assertIn(f"next bake window {window}", page)
         self.assertIn('class="landing-kind needs-bake"', page)
         self.assertIn("<strong>4</strong> waiting to land", status_overview.pulse(data, NOW, 0))
+
+    def test_a_landing_tool_branch_is_marked_alone_on_the_board(self):
+        one, = status_board.queue(self.board({"fix/e": "tools/land.sh"}), NOW)["waiting"]
+        self.assertEqual(status_board.landing_mark(one["landing"]), "runtime code only · lands alone (R3)")
 
     def test_a_branch_of_unknown_kind_waits_unmarked(self):
         data = self.board({"fix/b": "x.gd"})

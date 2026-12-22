@@ -1,6 +1,6 @@
 {
  "store": "storage/images",
- "count": 1086,
+ "count": 1087,
  "images": [
   {
    "id": "angmar/buildings/dark-fortress-tower",
@@ -15578,6 +15578,35 @@
    ],
    "kept_at": [
     "mume3d-image-prompts/docs/image-batches/urgent-inbox/026-town-wall-corner-tower.png"
+   ]
+  },
+  {
+   "id": "things/building/tree-platform-eriador",
+   "file": "tree-platform-eriador.png",
+   "sha256": "5f18b738d9099766a08a32a6c78b1d9dc481a2c3316434a29230cbd6952a987d",
+   "made": "2026-12-21",
+   "provider": "codex",
+   "model": "",
+   "how": "import",
+   "prompt": "A single 3D game asset, one object only, isolated on a plain light grey background, no ground beyond its own base, no shadow on the background, no text, seen from a high three-quarter angle, the whole object visible with empty space all round it. One old broad Eriador oak about 15 m tall with a wide rounded crown about 13 m across: a thick furrowed grey-brown trunk with a strong root flare, a few heavy lower boughs, the crown made of a few large separate rounded leaf masses with gaps between them. A plain square plank platform about 6 m across is laid across the lower boughs at about 4.5 m above the roots, with a rough pole rail round its edge and a rope ladder hanging from it to the ground. No house, no hut, no roof, no door, no hole or opening in the trunk, no carving, no lanterns. Solid chunky forms, the platform clearly readable under the crown. Stylised hand-painted game art with smooth, rounded, chunky sculpted forms and detail in the paint; not low-poly, not faceted, not photorealistic. Even soft studio light, no cast shadows, muted Tolkien-like colours: dull greens and weathered grey-brown bark.",
+   "settings": {},
+   "from": [],
+   "subject": "building:tree-platform-eriador",
+   "verdict": "ok",
+   "notes": [],
+   "used_by": [
+    {
+     "tool": "meshy",
+     "job": "tree-platform-eriador-1221",
+     "step": "image3d",
+     "model": "meshy-t2.5",
+     "task": "01a295ff-37e2-77c2-91e3-f324e0284a5e",
+     "credits": 15,
+     "at": "2026-12-21 01:28"
+    }
+   ],
+   "kept_at": [
+    "keep/image-batches/2026-12-21-tree-platform-inbox/001-tree-platform-eriador.png"
    ]
   },
   {

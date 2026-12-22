@@ -770,7 +770,7 @@ def floor_words(_cache=[]):
 # The terrains under the open sky, where no hall floor is laid (FIX.738: "Outside a Dwarven Home" took the homes' floor).
 OPEN_TERRAINS = ('FIELD', 'FOREST', 'HILLS', 'MOUNTAINS', 'BRUSH', 'WATER', 'SHALLOW', 'RAPIDS', 'UNDERWATER')
 # Where a work room's kind floor is written (FIX.738): the terrains whose floor bake/rooms/room_floors.py lays.
-WORK_FLOOR_TERRAINS = ('INDOORS', 'CITY')
+WORK_FLOOR_TERRAINS = vocab.terrain("town")
 
 
 def hall_kind(room, words):

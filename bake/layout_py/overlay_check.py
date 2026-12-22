@@ -12,6 +12,7 @@ from bake.inputs.tree_flag import UP_A_TREE
 from bake.layout_py import godot_math as gm
 from bake.layout_py import map_layout, space_ids, space_schema
 from bake.layout_py.godot_values import godot_str
+from bake.room_rules import model_doors
 from bake.room_rules.room_facts import world
 from bake.shared import grid, keys, vocab, way_shape
 from bake.shared import keyed_table
@@ -38,6 +39,7 @@ FIELDS = {
     "snow": "scale", "land": "land", "suppress": "names", "accents": "names", "props": "props", "add": "props",
     "baked_props": "baked_props", "hand": "hand_props", "remove": "removals", "place": "places", "fingerprints": "fingerprints",
     "curated": "flag", "landmark": "landmark", "note": "text", "server_id": "text", "ways": "ways", "elevation": "elevation",
+    "instance_grade": "instance_grade",
     "climb": "climb", "position": "position", "local": "local", "size": "size", "scale": "room_scale", "relief_scale": "relief_scale",
     "water_pace": "water_pace", "waterfall": "waterfall", "mist": "mist", "lamp": "lamp", "waterfront": "waterfront",
     "particles": "reading_kind", "ground_cover": "reading_kind", "materials": "materials", "looks_out": "looks_out", UP_A_TREE: "flag",
@@ -220,6 +222,14 @@ def listed(words):
 
 def resource_exists(path):
     return isinstance(path, str) and path.startswith(RES) and os.path.isfile(os.path.join(PROJECT, path[len(RES):]))
+
+
+def valid_house_model(value):
+    if not isinstance(value, str) or not resource_exists(value):
+        return False
+    if value.endswith(".tscn"):
+        return bool(model_doors.standing_house(value))
+    return value.endswith(MODEL_SUFFIX)
 
 
 def imported_pieces(project=PROJECT):
@@ -982,11 +992,12 @@ CHECKS = {
     "one_sided_doors": lambda value: per_side(value, lambda word: not blank(word)),
     "side_kinds": valid_side_kinds,
     "ways": lambda value: way_shape.valid_ways(value),
-    "house_model": lambda value: isinstance(value, str) and value.startswith(RES) and value.endswith(MODEL_SUFFIX) and resource_exists(value),
+    "house_model": lambda value: valid_house_model(value),
     "house_in_place": valid_house_in_place,
     "built_floor": valid_built_floor,
     "way_models": valid_way_models,
     "path_course": valid_path_course,
+    "instance_grade": lambda value: finite_number(value) and abs(float(value)) <= grid.LEVEL_HEIGHT,
     "elevation": lambda value: value is None or (finite_number(value) and abs(float(value)) <= 9.2),
     "climb": lambda value: value is None or valid_climb(value),
     "position": valid_position,

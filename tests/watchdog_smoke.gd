@@ -43,6 +43,14 @@ func run() -> void:
 	check_eq(str(TypedRead.dict_of(crashed["marker"]).get("state", "")), UncleanExit.CRASHED, "a crash marks the run crashed")
 	check(str(crashed["log"]).contains("Program crashed with signal"), "the crash's backtrace is in the game's log")
 
+	var last := str(crashed["log"])
+	check(last.contains("SHADER phase=bind ") and last.contains("index=72 kind=res://fixture.gdshader#3#3#0")
+		and not last.contains("SHADER phase=pass_end "), "The interrupted shader request survives the crash")
+	var killed := child("killed")
+	var engine_log := str(killed["engine_log"])
+	check(killed["code"] != 0 and killed["code"] != 3 and engine_log.contains("SHADER phase=bind ")
+		and engine_log.contains("index=72 kind=res://fixture.gdshader#3#3#0") and not engine_log.contains(GameLog.CRASH_CUE),
+		"The engine log retains the shader request after an abrupt kill without the crash handler")
 	var clean: Dictionary = child("clean")
 	check_eq(clean["code"], 0, "a clean end exits 0")
 	check(TypedRead.dict_of(clean["marker"]).is_empty() and not FileAccess.file_exists(clean["marker_path"]),
@@ -81,7 +89,9 @@ func child(mode: String) -> Dictionary:
 	if DirAccess.dir_exists_absolute(logs):
 		for old: String in DirAccess.get_files_at(logs):
 			DirAccess.remove_absolute(logs.path_join(old))
-	var words := PackedStringArray([OS.get_executable_path(), "--headless", "--path",
+	var engine_path := ProjectSettings.globalize_path(test_path("watchdog-engine-%s.log" % mode))
+	DirAccess.remove_absolute(engine_path)
+	var words := PackedStringArray([OS.get_executable_path(), "--headless", "--log-file", engine_path, "--path",
 		ProjectSettings.globalize_path("res://"), "--script", "res://tests/watchdog_child.gd", "--", "--mode=" + mode,
 		"--marker=" + marker_path, "--logs=" + logs, "--hold-s=%s" % HOLD_S])
 	var quoted := PackedStringArray()
@@ -101,5 +111,7 @@ func child(mode: String) -> Dictionary:
 	print("watchdog_smoke: %s ended with %d after %.1f s; log %s" % [mode, code, seconds, log_path.get_file()])
 	if log_path.is_empty():
 		print("  | " + "\n  | ".join(str("\n".join(PackedStringArray(output))).split("\n").slice(-20)))
-	return {"code": code, "seconds": seconds, "log": text, "log_path": log_path,
+	var engine_log := FileAccess.get_file_as_string(engine_path)
+	DirAccess.remove_absolute(engine_path)
+	return {"engine_log": engine_log, "code": code, "seconds": seconds, "log": text, "log_path": log_path,
 		"marker": UncleanExit.read(marker_path), "marker_path": marker_path}

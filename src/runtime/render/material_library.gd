@@ -79,6 +79,7 @@ const FRONT_DEPTH: String = "front_depth|"
 const FRONT_DEPTH_PRIORITY: int = 1
 const FRONT_COLOUR_PRIORITY: int = 2
 const PINNED: String = "scene|"
+const TEXTURE: String = "texture|"
 ## The procedural props' shared meshes (shapes()): one ShapeLibrary, held here so that it needs no static var of its own.
 const SHAPES: String = "shapes|"
 const PREFABS: String = "held|"
@@ -156,8 +157,26 @@ static func front_depth_kind(cull: BaseMaterial3D.CullMode) -> String:
 static func kind_path(kind: String) -> String:
 	return KINDS_DIR.path_join(kind + ".tres")
 
+static func texture_layers(path: String) -> TextureLayered:
+	assert(Threads.main(), "MaterialLibrary is main-thread only")
+	var key: String = TEXTURE + path
+	var found: TextureLayered = _cache.get(key) as TextureLayered
+	if found != null:
+		return found
+	if path.is_empty() or not ResourceLoader.exists(path):
+		return null
+	var read: Resource = _read(path)
+	if not read is TextureLayered:
+		return null
+	found = read as TextureLayered
+	_cache[key] = found
+	return found
+
+static func _read(path: String) -> Resource:
+	return load(path)
+
 static func _from_kind(kind: String) -> BaseMaterial3D:
-	var template := load(kind_path(kind)) as BaseMaterial3D
+	var template := _read(kind_path(kind)) as BaseMaterial3D
 	assert(template != null, "MaterialLibrary: no saved kind %s (tools/material_kinds.sh)" % kind)
 	return template.duplicate() as BaseMaterial3D
 
@@ -445,7 +464,7 @@ static func pin(path: String) -> void:
 	if path.is_empty() or _cache.has(PINNED + path) or not keeping() or not ResourceLoader.exists(path):
 		return
 	assert(Threads.main(), "MaterialLibrary is main-thread only")
-	_cache[PINNED + path] = load(ModelTextures.resolve(path))
+	_cache[PINNED + path] = _read(ModelTextures.resolve(path))
 
 ## The shared procedural shapes the built props are drawn with (ShapeLibrary, TODO P.1 L1): one library, made at the
 ## first asking and held in this cache, so that it goes with clear().

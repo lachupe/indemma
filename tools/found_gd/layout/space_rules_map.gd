@@ -30,7 +30,6 @@ const SKY_ROOFED: int = 2
 const SKY_ROCK: int = 3
 const SKY_NAMES: Array[String] = ["", "open", "roofed", "underground"]
 const CAVE_TERRAIN: Array[String] = ["TUNNEL", "CAVERN"]
-const TOWN_TERRAIN: Array[String] = ["CITY", "INDOORS"]
 
 
 # --- What the rules found ------------------------------------------------------------------------

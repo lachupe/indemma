@@ -2,7 +2,7 @@
 status: current
 checked: 2026-11-27
 ---
-# Profiling: Tracy, perf_quick, gdlint
+# Profiling: Tracy, perf_quick, gdlint, ruff
 
 Commands for finding where the time goes. The long, comparable load tour is [tools/perf_tour.sh](../../tools/perf_tour.sh)
 (PERF.1, its table in `docs/perf/tour-results.md`); the one-line probes are in [store-and-machine.md](store-and-machine.md#godot_slotsh-and-runsh).
@@ -111,3 +111,56 @@ python3 tools/gdlint_check.py format FILE.gd      # gdformat --check: a report, 
 `python3-venv` (sudo); until then copy the venv from a machine with the same Python. The baseline
 is a ratchet: `prune` lowers it; `baseline` (take it again) is for a gdtoolkit upgrade and needs the user's word. gdformat
 stays a report: reformatting the tree would conflict with every open branch.
+
+## ruff (in the quick gate)
+
+**For**: Python lint, the same way as gdlint. `tools/quick_gate.sh` runs it on the branch's changed `.py` files (all of
+them when `ruff.toml`, `tools/ruff_check.py`, `tools/lint_baseline.py`, `tools/requirements-dev.txt` or the baseline
+changed): `quick_gate: ruff: N
+scripts, nothing new` or `FAILED` with the new findings and their lines. The rules are in `ruff.toml` (E, F, W, I, B, UP,
+SIM, RUF, PT, matched to our style: lines to 200, unittest asserts, `sys.path` before imports, one-line statements,
+%-formatting allowed); `tools/ruff_baseline.json` holds the findings of 2026-12-21 per script and rule (4443 in 1220
+scripts). Only findings above the baseline fail; long lines (E501) only warn. The baseline logic is shared with gdlint
+(`tools/lint_baseline.py`).
+
+```
+tools/dev_venv.sh                                 # once per machine: ruff (tools/requirements-dev.txt) into <storage>/tools/dev-venv
+python3 tools/ruff_check.py check bake/needs.py   # one script against the baseline
+python3 tools/ruff_check.py check                 # the whole tree (under a second)
+python3 tools/ruff_check.py prune                 # after fixing findings: lower the baseline to today's counts
+python3 tools/ruff_check.py format FILE.py        # ruff format --check: a report, never a failure
+```
+
+**Traps**: not installed, the gate says `ruff: WARN: not installed` and passes. ruff is pinned: an upgrade changes what
+it finds, so it comes with a new take (`baseline`, the user's word). Fix a finding rather than adding `# noqa` (no
+comments in code); `ruff format` stays a report for the same reason as gdformat. A type checker is a later ticket.
+
+## GPU profiling during play
+
+In the launcher, open **Tools → Profile GPU on next Play** and start the game. A fresh launcher starts with
+profiling off. For a direct Godot run put `--gpu-profile` before the engine's `--` separator and
+`--gpu-telemetry` after it. Use a renderer that supports GPU timestamps, such as Forward+ with Vulkan.
+
+The timestamped `user://logs/indemma-*.log` holds Godot's `GPU PROFILE` tables and `GPU TELEMETRY` readings.
+On NVIDIA systems with nvidia-smi, one monitor asks for graphics and memory clocks in MHz, GPU utilization
+in percent, board power in watts, temperature in Celsius and used video memory in MiB every two seconds.
+Readings cover the whole device and include its name and index. Unsupported readings are null. Missing
+monitor support leaves pass profiling available. Profiling adds work and log traffic. Leave it off for ordinary play.
+
+Keep the camera fixed for at least 30 seconds in the slow scene. Save the game log together with
+`frames.history.jsonl`, which records the room, camera, scale, frame rate and renderer state. For a scaling
+test change just the render scale, wait for the picture to settle, repeat the sample, then restore the original
+scale and measure again. Compare the same pass across intervals. At 50% scale the 3D image has one quarter
+as many pixels. Some passes use fixed-size buffers or run at display resolution.
+
+To summarize a game interval, use the local timestamps printed at the start of the log lines. The start is
+inclusive and the end exclusive. Without a range the tool uses the full timestamped game log. Raw quick-probe
+output keeps its second-half convention.
+
+```sh
+python3 tools/perf_quick_summary.py GAME.log --start 2026-12-20T12:53:53 --end 2026-12-20T12:54:53
+```
+
+Godot reports interval averages for the printed passes and an individual frame time in each table header.
+Small passes can be omitted. The sum of the pass rows can therefore differ from the header and from the
+root viewport measurement. Keep CPU and GPU timelines separate because the work overlaps.

@@ -2,7 +2,6 @@ class_name SpaceEntries
 extends RefCounted
 
 
-const SIDE_DOOR_TERRAINS: Array[String] = ["TUNNEL", "CAVERN", "INDOORS"]
 const SIDE_DOOR_GROUNDS: Array[String] = ["FIELD", "FOREST", "HILLS", "MOUNTAINS", "BRUSH", "ROAD", "SHALLOW", "CITY", "WATER", "RAPIDS"]
 const MARKER: String = "waymark"
 
@@ -75,7 +74,7 @@ static func place_side_doors(layout: MapLayout) -> void:
 				continue
 			var cell: Vector3i = layout.cell_of(outside) + Grid.OFFSETS[side]
 			var one_building: bool = (record.get("members", []) as Array).size() <= ONE_BUILDING and str(record.get("icon", "")) in ["house", "hut"]
-			var marker: bool = hand.is_empty() and (from_water or not layout.terrain_of(member) in SIDE_DOOR_TERRAINS or one_building)
+			var marker: bool = hand.is_empty() and (from_water or not Vocab.has_terrain("indoor", layout.terrain_of(member)) or one_building)
 			var inside: bool = marker or not (layout.cell_free(stands_in, cell) and layout.in_miniature(stands_in, cell))
 			if not inside:
 				layout.doors.take_side_cell(stands_in, cell, space)

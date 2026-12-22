@@ -13,13 +13,14 @@ import accept  # noqa: E402
 
 accept.map_names = dict
 import task_index  # noqa: E402
+import ticket_ids  # noqa: E402
 
 REQUEST = {"context": {"current_room": "11", "viewed_room": "22"}, "description": "the bridge is too low",
            "rooms": [{"map_id": "11", "name": "Somewhere Else"}, {"map_id": "22", "name": "Under the Bridge"}]}
 
 
 def write_record(root: Path, ident: str, kind: str, status="open", stage=None, body=""):
-    folder = {"mapedit": "mapedits", "fix": "fixes", "feature": "features"}[kind]
+    folder = ticket_ids.KINDS[kind].folder
     front = {"id": ident, "kind": kind, "status": status, "priority": "P1", "renamed_from": [], "owner": "unassigned"}
     if stage:
         front.update({"stage": stage, "branch": "b@abc1234"})
@@ -30,6 +31,16 @@ def write_record(root: Path, ident: str, kind: str, status="open", stage=None, b
     path.write_text("---\n" + "".join(f"{k}: {json.dumps(v)}\n" for k, v in front.items()) + "---\n\n"
                     f"# {ident} — Title of {ident}\n\n{body}")
     return path
+
+
+def approve(root: Path, ident: str, check=("props_smoke",), sha: str | None = None, **more) -> dict:
+    row = next(r for r in task_index.load(root) if r["id"] == ident)
+    review = {"reviewer": "fresh reviewer", "day": "2026-12-01", "sha": sha or str(row.get("landed") or "abc1234").split()[0],
+              "verdict": "land", "check": list(check), "source": "reviews/one.md", **more}
+    task_index.set_field(root, row, "review", review)
+    if not row.get("implementers"):
+        task_index.set_field(root, row, "implementers", ["builder"])
+    return review
 
 
 class Records(unittest.TestCase):
@@ -197,6 +208,17 @@ class ApplyTest(Records):
         self.assertEqual(task_index.problems(task_index.load(self.root), self.root), [])
         self.assertEqual(accept.apply(file, self.root), [])
         self.assertEqual((self.root / broken["path"]).read_text().count("## Acceptance"), 1)
+
+    def test_a_done_with_a_comment_of_no_words_keeps_the_rest_of_the_file(self):
+        for number, comment in enumerate(("👍", "<3 it", "")):
+            with self.subTest(comment):
+                write_record(self.root, "FIX.9", "fix", stage="user")
+                write_record(self.root, "FIX.2", "fix", stage="user")
+                file = self.results([{"id": "FIX.9", "verdict": "done", "comment": comment},
+                                     {"id": "FIX.2", "verdict": "broken", "comment": f"no {number}"}], f"r{number}.json")
+                accept.apply(file, self.root)
+                self.assertEqual(self.record("FIX.9")["status"], "done")
+                self.assertEqual(self.record("FIX.2")["status"], "open")
 
     def test_broken_without_comment_preserves_reason_once(self):
         file = self.results([{"id": "FIX.2", "verdict": "broken"}])

@@ -43,12 +43,15 @@ class PlanesContext:
     vacated_cells: set = field(default_factory=set)
     waded: set = field(default_factory=set)
     abrupt_faces: dict = field(default_factory=dict)
+    hill_exclusions: dict = field(default_factory=dict)
+    hand_slopes: dict = field(default_factory=dict)
     canyons: list = field(default_factory=list)
     crests: list = field(default_factory=list)
     saddles: list = field(default_factory=list)
     global_planes: dict = field(default_factory=dict)
     front_stairs: dict = field(default_factory=dict)
     front_stairs_at_face: dict = field(default_factory=dict)
+    waterways: list = field(default_factory=list)
 
     def start_keep(self):
         assert self.world_out is not None and os.path.realpath(self.world_out) == os.path.realpath(self.world)

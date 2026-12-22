@@ -11,7 +11,7 @@ from bake.shared import grid, ground_reach, vec32 as v32, vocab
 
 MOST_FREE = 3
 PIVOT_BARRED = vocab.terrain("pivot_barred")
-BUILT_TERRAIN = ("CITY", "INDOORS")
+BUILT_TERRAIN = vocab.terrain("town")
 SHEER_GRADE = 0.6
 GENTLE = 0.16
 SIDES = ml.HORIZONTAL

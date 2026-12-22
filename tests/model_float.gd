@@ -15,12 +15,28 @@ const MARGIN: float = 0.05
 static func air(root: LocalSpaceRoot, origin: Vector3i) -> float:
 	var icon: PortalIcon = root.icon
 	if icon.has_meta(Placement.DRAPED):
-		return 0.0
+		var air_gap: float = 0.0
+		if icon.has_meta(StoneRing.META):
+			var ground: Callable = LandPoints.ground_through(root.catalogue.layout, origin, root.transform)
+			for piece: MeshInstance3D in icon.pieces:
+				if str(piece.get_meta("label", "")) != "Border":
+					continue
+				var gap: float = INF
+				for surface: int in piece.mesh.get_surface_count():
+					for vertex: Vector3 in GpuReadback.arrays(piece.mesh, surface)[Mesh.ARRAY_VERTEX] as PackedVector3Array:
+						var at: Vector3 = icon.transform * piece.transform * vertex
+						gap = minf(gap, at.y - float(ground.call(at)))
+				air_gap = maxf(air_gap, gap)
+		return air_gap
 	var placed: Transform3D = root.transform * icon.transform
 	var lowest: float = placed.origin.y + ModelFooting.bounds(icon).position.y
 	for piece: MeshInstance3D in icon.pieces:
 		if Placement.is_foot(piece) and piece.mesh != null:
 			lowest = minf(lowest, (placed * piece.transform * piece.mesh.get_aabb()).position.y)
+	for child: Node in icon.get_children():
+		var foot: MeshInstance3D = child as MeshInstance3D
+		if foot != null and Placement.is_foot(foot) and foot.mesh != null:
+			lowest = minf(lowest, (placed * foot.transform * foot.mesh.get_aabb()).position.y)
 	# The free rock in a room of water (CaveMouth.WATER, `knob_water`: ModelFooting.knob_on_land() sinks its sill KNOB_SINK under the room's
 	# floor, which is the water's surface) rests on the water: measured against that water level, not the river bed under it (the
 	# coordinator's call, 2026-11-16, at 116953 W and 13448 N). The one exception to the lowest ground.

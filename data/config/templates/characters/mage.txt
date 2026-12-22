@@ -1,6 +1,7 @@
 # Mage starter. This file belongs to this character.
 
 # --- Combat keys
+# F2 to F4 cast the mage attacks at the target; edit or remove them for this character.
 #bind F2=cast 'burning hands' $target
 #bind F3=cast 'lightning bolt' $target
 #bind F4=cast 'fireball' $target

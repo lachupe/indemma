@@ -66,6 +66,24 @@ class EdgeKind(unittest.TestCase):
                       Room("2", "HILLS", massif=True)):
             self.assertEqual(fk.edge_kind(Room("1", "HILLS"), other, "n")[0], ROCK, other.terrain)
 
+    def test_shared_material_is_independent_of_room_order(self):
+        for bank_source, cliff_source, expected in (("words", "hand", ROCK), ("hand", "reading", EARTH), ("words", "words", ROCK)):
+            bank = Room("1", "HILLS", "", sides={"e": side("bank", bank_source)})
+            cliff = Room("2", "HILLS", "", sides={"w": side("cliff", cliff_source)})
+            self.assertEqual(fk.edge_kind(bank, cliff, "e")[0], expected)
+            self.assertEqual(fk.edge_kind(cliff, bank, "w"), fk.edge_kind(bank, cliff, "e"))
+
+    def test_narrow_ridge_and_crossing_cuts_keep_the_steep_axis_and_drop(self):
+        fine = np.zeros((7, 7), np.float32)
+        fine[3, :] = 10.0
+        for bits, expected in ((0, 1), (3, 1), (1, 0), (2, 1)):
+            cuts = np.zeros_like(fine, dtype=np.uint8)
+            cuts[3, 3] = bits
+            j, i, axis = fk.tag_points(fine, cuts)
+            centre = (j == 3) & (i == 3)
+            self.assertEqual(axis[centre].tolist(), [expected])
+            self.assertEqual(fk.point_drops(fine, j, i, axis)[centre].tolist(), [10.0 if expected else 0.0])
+
     def test_hard_words_are_rock(self):
         self.assertEqual(fk.edge_kind(Room("1", "FOREST", "A sheer cliff rises here."), None, "s")[0], ROCK)
 
@@ -254,17 +272,33 @@ class FacesMap(unittest.TestCase):
 class HillsEarthCliffs(unittest.TestCase):
     """side_kinds_step() on a made-up pair of rooms (package 7)."""
 
-    def kinds(self, hi_cls, lo_cls, drop, stony=False, lo_terrain="FIELD", hi_klass="natural", hill=False, facts=None):
+    def kinds(self, hi_cls, lo_cls, drop, stony=False, lo_terrain="FIELD", hi_klass="natural", hill=False, facts=None, excluded="", walked=False, slopes=None):
         rooms = {"1": {"cls": hi_cls, "terrain": "HILLS"}, "2": {"cls": lo_cls, "terrain": lo_terrain}}
         floors = {"1": drop, "2": 0.0}
         ctx = types.SimpleNamespace(
             klass={"1": hi_klass, "2": "water" if lo_terrain in pf.WATER_TERRAINS else "natural"}, rooms=rooms, timing={}, win_ids=["1", "2"],
-            pairs={("1", "2"): {"mid": (0.5, 0.0), "letter": "e", "walked": False, "climb": False}},
+            pairs={("1", "2"): {"mid": (0.5, 0.0), "letter": "e", "walked": walked, "climb": False}},
             pv=lambda i, x, y: floors[i],
             words={i: ({}, None, None, None, {"stony": stony}) for i in ("1", "2")})
         ctx.pc = types.SimpleNamespace(side_facts=facts or {}, rock_edges={}, abrupt_faces={frozenset(("1", "2")): "hill"} if hill else {})
+        ctx.pc.hill_exclusions = {frozenset(("1", "2")): excluded} if excluded else {}
+        ctx.pc.hand_slopes = slopes or {}
         planes_region.side_kinds_step(ctx)
         return ctx.side_kinds[0]
+
+    def test_a_barrier_stops_the_terrain_class_from_recreating_a_hill_cliff(self):
+        for hi, lo in (("hills", "field"), ("field", "hills")):
+            rec = self.kinds(hi, lo, 6.0, excluded="thorns")
+            self.assertEqual((rec["kind"], rec["why"]), ("slope", "thorns"))
+        self.assertEqual(self.kinds("hills", "field", 6.0, excluded="thorns", walked=True)["kind"], "walk")
+
+    def test_a_hand_slope_is_a_slope_whatever_the_words_or_the_hill(self):
+        facts = {"1": {"e": {"angle": 84.0}}}
+        for slopes in ({"1": {"e": "line"}}, {"2": {"w": "line"}}):
+            rec = self.kinds("hills", "field", 6.0, facts=facts, slopes=slopes)
+            self.assertEqual((rec["kind"], rec["angle"]), ("face", pf.ANGLE_SLOPE), slopes)
+        for slopes in ({"1": {"w": "line"}}, {"2": {"e": "line"}}):
+            self.assertEqual(self.kinds("hills", "field", 6.0, slopes=slopes)["angle"], pf.ANGLE_EARTH, slopes)
 
     def test_a_hill_face_is_a_cliff_whatever_gentler_fact_or_land(self):
         """FEAT.226: a hill face (landform_field.face_pairs()) is at least the earth cliff over the hills' face drop, a gentle side fact

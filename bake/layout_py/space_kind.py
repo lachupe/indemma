@@ -1,4 +1,4 @@
-"""SpaceKind (tools/found_gd/rooms/space_kind.gd): a space's icon and kind from the hand, the found rule and its rooms' names."""
+"""Resolve the layout icon and kind from authored choices, settlement readings, found rules and room names."""
 from __future__ import annotations
 
 from bake.shared import vocab
@@ -43,7 +43,8 @@ def _below(hand, found, name, guess):
 
 
 def wood_takes(kind_of):
-    return str(kind_of["by"]) != "hand" and str(kind_of["icon"]) in FOREST_OVER and str(kind_of["kind"]) not in FOREST_KEEPS
+    return (kind_of["by"] != "hand" and kind_of.get("rung") != "reading"
+            and kind_of["icon"] in FOREST_OVER and kind_of["kind"] not in FOREST_KEEPS)
 
 
 def of(hand, found, name, guess, place=None):
@@ -53,6 +54,10 @@ def of(hand, found, name, guess, place=None):
     kind = said if said != "" else str(base["icon"])
     out = dict(base)
     out.update({"kind": kind, "under": ""})
+    if base["by"] != "hand" and base["icon"] in NAMED_OVER and "model" not in hand and "kind" not in hand:
+        settlement = _table("settlement_readings").get(place.get("site_type", ""))
+        if settlement:
+            out.update(settlement, by="rule", rung="reading")
     if bool(place.get("path", False)):
         out.update({"icon": "path", "by": "rule", "rung": "path", "kind": "path"})
     elif bool(place.get("forest", False)) and wood_takes(out) and str(place.get("display", "")) in ("", "portal"):

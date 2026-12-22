@@ -1,8 +1,8 @@
-# tier: map
+# tier: fast
 extends "res://tests/test_support.gd"
 
 const CaptureDir = preload("res://tests/capture_dir.gd")
-const MapSource = preload("res://tests/map_source.gd")
+const SmallWorld = preload("res://tests/small_world.gd")
 var app: Node3D
 var failed: bool = false
 
@@ -35,13 +35,8 @@ func run() -> void:
 	app.persist_settings = false
 	root.add_child(app)
 	current_scene = app
-	var map_path: String = real_map_path()
-	if map_path.is_empty():
+	if not await SmallWorld.load_into(self, app):
 		return
-	app.startup_watch.begin_load(map_path, MapSource.OVERLAY)
-	if not await await_until(func() -> bool: return not app.loading, 300.0, "the map load"):
-		return
-	if app.catalogue == null: check(false, "Map loaded"); end_test(1); return
 	var point: Vector2 = aim("5")
 	check(app.room_menu.room_at_screen(point) == "5", "Perspective picking matches room coordinates")
 	var yaw: float = app.rig.yaw
@@ -73,16 +68,13 @@ func run() -> void:
 	point = aim("5")
 	check(app.room_menu.room_at_screen(point) == "5", "Orthographic picking works")
 	app.rig.camera.projection = Camera3D.PROJECTION_PERSPECTIVE
-	# The map's first rooms are the Blue Mountains city's, a local space of its own: the distant map is
-	# the world's from a room of the world.
-	app.navigator.confirm_room("90", true)
-	for i: int in range(30): await process_frame
-	var remote: String = ""
-	for id: String in app.window.horizon.indices:
-		if app.catalogue.coordinate(id).distance_to(app.catalogue.coordinate(app.body_view.current)) > 300:
-			remote = id
-			break
-	check(not remote.is_empty() and not app.window.views.has(remote), "Target initially exists only in distant terrain")
+	var remote: String = "11"
+	app.window.radius = 1
+	app.navigator.confirm_room(SmallWorld.UNNUMBERED, true)
+	check(await await_frames_until(func() -> bool:
+		return app.window.horizon.frame == MapLayout.WORLD and not app.window.horizon.building \
+			and not app.window.horizon.making_any() and app.window.horizon.indices.has(remote) and not app.window.views.has(remote), 30.0),
+		"Target initially exists only in distant terrain")
 	point = aim(remote)
 	await right_click(point)
 	check(app.room_context.visible and app.room_menu.room_id == remote, "Distant terrain uses the same room menu")

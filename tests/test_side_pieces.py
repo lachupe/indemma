@@ -553,6 +553,11 @@ class Exits(unittest.TestCase):
             self.assertIn(key, result["pieces"])
             self.assertEqual(result["counts"]["entrances"], 1, way)
 
+    def test_a_natural_width_below_walk_clearance_is_refused(self):
+        with mock.patch.dict(way_windows.WIDTHS, {"cleft": 2.2}):
+            with self.assertRaisesRegex(ValueError, "below walk clearance 2.6"):
+                self.setup("cleft")
+
     def test_t3_the_way_is_clear_of_tall_pieces(self):
         world, doc, result = self.setup("gate")
         way = result["ways"]["a:east|b:west"]
@@ -1135,6 +1140,19 @@ class SecondLook(unittest.TestCase):
         edges = [dict(e, kit_a=None, closure_a={"kind": "hedge"}) if e["key"].endswith("|") else e for e in edges]
         composed = sc.compose(world, edges)
         self.assertEqual({composed["sides"]["c%d:north|" % x]["blocker"] for x in range(4)}, {"hedgerow"})
+
+    def test_a_towns_hedge_stands_mounds_only_where_its_land_has_no_dike(self):
+        rooms = {"c%d" % x: room(x, 0) for x in range(4)}
+        edges = [dict(closed(r, "north"), closure_a={"kind": "hedge"}) for r in rooms]
+        kinds = {}
+        for diked in (False, True):
+            world = pw.make_world(rooms, landmarks=[{"id": "town", "kind": "settlement", "rooms": list(rooms)}])
+            world.update(plates={}, town_edge=({}, {"Town": "hedge"}), diked=diked)
+            composed = sc.compose(world, edges)
+            self.assertEqual({rec.get("by") for rec in composed["sides"].values()}, {"town_edge"})
+            result = sp.run(world, edges, {"sides": composed["sides"], "runs": composed["runs"]}, flat_ground())
+            kinds[diked] = {p.kind for ps in result["pieces"].values() for p in ps}
+        self.assertEqual(kinds, {False: {"hedgerow", "bank", "ditch"}, True: {"hedgerow"}})
 
     def test_a_hedge_between_two_rooms_of_a_settlement_is_laid_as_the_lands(self):
         # S4b B6: a hedge or a row of rocks between two of a town's rooms (Bree's lanes) is the bake's course, as on the open land

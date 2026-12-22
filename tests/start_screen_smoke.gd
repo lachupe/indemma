@@ -17,6 +17,13 @@ var start: StartController
 func _initialize() -> void:
 	call_deferred("run")
 
+func escape_once() -> void:
+	var escape := InputEventKey.new()
+	escape.pressed = true
+	escape.keycode = KEY_ESCAPE
+	root.push_input(escape)
+	await settle()
+
 func run() -> void:
 	root.size = Vector2i(1600, 900)
 	app = load("res://scenes/world.tscn").instantiate()
@@ -57,6 +64,12 @@ func run() -> void:
 	check(screen.log_in_button.disabled and screen.offline_button.disabled,
 		"while the world loads, Play online and Play offline wait")
 	check(loading.details.is_visible_in_tree(), "the startup details open over the start screen")
+	for step: int in 2:
+		await escape_once()
+		check(not loading.details.visible and screen.is_visible_in_tree() and start.phase == "choose",
+			"Escape %d leaves the startup choices accessible" % (step + 1))
+	loading.details_button.pressed.emit()
+	await settle()
 	app.hud.settings_button.pressed.emit()
 	await settle()
 	check(app.main_menu.settings.is_visible_in_tree() and not loading.details.visible
@@ -77,6 +90,17 @@ func run() -> void:
 	check(not screen.log_in_button.disabled and not screen.offline_button.disabled,
 		"once the world has loaded, Play online and Play offline open")
 	check(not loading.details.visible, "and the startup details close so they do not cover the start window")
+	var original_link := screen.link_picker.selected
+	var original_opens: int = link.opened
+	app.hud.settings_button.pressed.emit()
+	await settle()
+	check(app.main_menu.settings.is_visible_in_tree(), "Settings opens over the ready choices")
+	for step: int in 3:
+		await escape_once()
+		check(not app.main_menu.settings.visible and screen.is_visible_in_tree() and start.phase == "choose"
+			and not screen.log_in_button.disabled and not screen.offline_button.disabled
+			and screen.link_picker.selected == original_link and link.opened == original_opens,
+			"Escape %d leaves both play choices ready without changing or opening the link" % (step + 1))
 	var veil: LogoScreen = app.hud.gate.veil
 	check(veil.mouse_filter == Control.MOUSE_FILTER_STOP and veil.ground.mouse_filter == Control.MOUSE_FILTER_STOP,
 		"the backdrop takes the clicks, so none reaches the world behind it")

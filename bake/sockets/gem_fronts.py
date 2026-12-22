@@ -17,7 +17,7 @@ call restore() with that file's rows, so a gem that failed keeps the old pieces 
 fallback itself (GemStand.fronts(), LocalSpaceRoot.configure_portal())."""
 from __future__ import annotations
 
-from bake.sockets import socket_bed, socket_fit
+from bake.sockets import socket_bed, socket_fit, waterway
 from bake.inputs import hand_layers
 
 FRONTING = ("instance_front", "miniature")      # the gem kinds that are a space's outside (GemSchema: their row names the `space`)
@@ -31,7 +31,9 @@ def fronts_of(rows):
         space = row.get("space")
         if space and row.get("gem") in FRONTING:
             for one in [space] + list(row.get("also") or ()):      # (`also`: the other spaces the one model is the outside of)
-                out[str(one)] = (str(row.get("id", "")), {str(r) for r in (row.get("rooms") or {})})
+                rooms = {str(r) for r in (row.get("rooms") or {})}
+                rooms.update(waterway.portals(row.get("waterway")))
+                out[str(one)] = (str(row.get("id", "")), rooms)
     return out
 
 

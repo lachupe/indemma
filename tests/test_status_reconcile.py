@@ -202,7 +202,7 @@ class Service(unittest.TestCase):
         self.git(self.root, "checkout", "-qb", "work")
         self.path = write_record(self.root, "FIX.1", "fix")
         copy_status_tools(self.root / "tools")
-        for tool in ("task_index.py", "verification_routes.py"):
+        for tool in ("task_index.py", "verification_routes.py", "request_cameras.py", "indemma_libs.py"):
             shutil.copy(ROOT / "tools" / tool, self.root / "tools")
         (self.root / ".git/info/exclude").write_text("tools/\n")
         self.commit()
@@ -378,7 +378,7 @@ class Service(unittest.TestCase):
         self.assertEqual(state["state"], "online")
         tick.assert_not_called()
 
-    def test_refresh_landing_restart_and_writeback_only_on_exact_record(self):
+    def test_refresh_ignores_reconciliation_and_tick_keeps_restart_and_writeback(self):
         self.stage("gate")
         self.commit()
         now = store.now()
@@ -387,6 +387,10 @@ class Service(unittest.TestCase):
             state = status_service.refresh({}, lambda: snapshot.copy(), self.root)
         self.assertEqual(state["state"], "online")
         first = state["reconciliation"]
+        self.assertEqual(first, {})
+        self.assertFalse(any(e.get("reconciliation") for e in store.read_events()))
+        self.assertEqual(len(status_workers.board_at(self.root)["reconciliation"]), 0)
+        first = reconcile.tick(self.root, first, now)
         self.assertEqual(first["corrections"], 1)
         self.assertEqual(reconcile.tick(self.root, first, now + datetime.timedelta(seconds=1)), first)
         self.assertEqual(reconcile.tick(self.root, {}, now)["corrections"], 0)

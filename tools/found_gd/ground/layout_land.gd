@@ -420,7 +420,7 @@ static func miniature_ground(layout: MapLayout, record: Dictionary) -> String:
 		if not layout.rooms.has(id):
 			continue
 		var terrain: String = layout.terrain_of(id)
-		if terrain in MapLayout.BUILT_OR_DUG or terrain in Vocab.terrain("water"):
+		if Vocab.has_terrain("built_or_dug", terrain) or terrain in Vocab.terrain("water"):
 			continue
 		counts[terrain] = counts.get(terrain, 0) + 1
 		if counts[terrain] > counts.get(best, 0):

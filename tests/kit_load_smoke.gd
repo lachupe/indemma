@@ -649,6 +649,8 @@ func models_listed_and_loaded() -> void:
 	var variants: Dictionary[String, bool] = ModelPreload.variant_files()
 	var shipped: PackedStringArray = ModelPreload.model_files()
 	check(not shipped.is_empty(), "model files are shipped")
+	for path: String in OverlaySchema.house_designs():
+		check(path in shipped and path in listed, "registered house must be loaded before play " + path)
 	var unshipped: Array = Array(shipped).filter(func(path: String) -> bool: return not variants.has(path) and not path in listed)
 	check(unshipped.is_empty(), "every shipped model file but a texture variant is loaded before play (%d missed, first %s)" % [unshipped.size(), unshipped.slice(0, 3)])
 	var named: Array[String] = []
@@ -699,7 +701,7 @@ func models_listed_and_loaded() -> void:
 		return monitor.state_of(ModelPreload.STEP) == "done", FRAMES_MOST_S)
 	check(ended, "the Loading step ends with an animated model in its list (%s): its read needs the main loop's turns, which the step gives" % ANIMATED)
 	check_eq(KitLoad.kept_in(), Vector2i(models.size(), models.size()), "every listed model is in and kept")
-	check(KitLoad.is_ready(), "the models are ready once the step ends")
+	check(not KitLoad.models_awaited(), "the models are ready once the step ends")
 	KitLoad.close()
 	check(await await_frames_until(func() -> bool: return not KitLoad.reading(), FRAMES_MOST_S), "the reader ends")
 	DirAccess.remove_absolute(monitor.log_path)
@@ -734,7 +736,7 @@ func reads_after_ready_counted() -> void:
 	KitLoad.ask(paths[2])
 	check_eq(KitLoad.counts()["after_ready"], before + 1.0, "a read under way is counted once")
 	KitLoad.close()
-	check(not KitLoad.is_ready(), "the exit ends the ready state")
+	check(KitLoad.models_awaited(), "the exit ends the ready state")
 
 func props_ready_independently() -> void:
 	ModelMeshes.forget("")

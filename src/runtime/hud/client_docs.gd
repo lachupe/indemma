@@ -63,8 +63,8 @@ static func _line_file_hint(line: String) -> String:
 static func _has_rules(text: String) -> bool:
 	for row: String in text.split("\n"):
 		var s: String = row.strip_edges()
-		for verb: String in ["#alias ", "#bind ", "#var ", "#action ", "#gag ", "#button ", "#list ", "#include "]:
-			if s.begins_with(verb):
+		for verb: String in InputProfile.rule_verbs():
+			if s.begins_with("#%s " % verb):
 				return true
 	return false
 
@@ -115,6 +115,7 @@ static func _append_import_entry(out: Array[Dictionary], seen: Dictionary[String
 	var profile := InputProfile.new()
 	profile.clear()
 	var errors: PackedStringArray = profile.read_text(body, target)
+	errors.append_array(profile.refuse_scripts(target))
 	var item: Dictionary = {
 		"path": target,
 		"body": body,

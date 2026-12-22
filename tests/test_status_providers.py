@@ -1,9 +1,13 @@
+import contextlib
 import datetime
+import io
 import os
+import shlex
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -118,6 +122,23 @@ class Providers(unittest.TestCase):
         self.assertEqual((argv[0], argv[-1], stdin), ("agy", "--print=P", None))
         self.assertEqual(argv[argv.index("--effort") + 1], "medium")
 
+    def test_one_start_may_name_its_model_and_effort(self):
+        def said(*options):
+            out, err = io.StringIO(), io.StringIO()
+            with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err), \
+                    patch("context_pack.worker", return_value=SimpleNamespace(tier="standard", name="indemma-fixer")), \
+                    patch("context_pack.pack", return_value="P"), patch("context_pack.named_files", return_value=[]):
+                code = providers.main(["start", options[0], "fixer", "FIX.1", "--dry-run", *options[1:]])
+            return code, shlex.split(out.getvalue().splitlines()[0]) if out.getvalue() else [], err.getvalue()
+        code, plain, _ = said("claude")
+        self.assertEqual((code, plain[plain.index("--model") + 1]), (0, "sonnet"))
+        self.assertNotIn("--effort", plain)
+        code, chosen, _ = said("claude", "--model=opus", "--effort=medium")
+        self.assertEqual((code, chosen[chosen.index("--model") + 1], chosen[chosen.index("--effort") + 1]), (0, "opus", "medium"))
+        code, argv, err = said("codex", "--effort=medium")
+        self.assertEqual((code, argv), (2, []))
+        self.assertIn("--effort", err)
+
     def test_coordinator_uses_low_effort_and_cheaper_routine_checks(self):
         self.assertEqual(providers.model("codex", {}, "coordinator"), "gpt-6.2-sol")
         self.assertEqual(providers.model("claude", {}, "coordinator"), "sonnet")
@@ -145,7 +166,7 @@ class Providers(unittest.TestCase):
         status_dispatch.save(home / "state.json", dict(signals=["old"], next_check=self.now))
         with status_workers.locked() as data:
             data.update(routing=dict(workers=["codex"], coordinator=["prclaude"]), capacity=self.cap)
-        event = dict(id="old", kind="message", text="test", session="other", at=status_store.stamp(), to="coordinator")
+        event = dict(id="old", kind="message", text="test", session="other", at=status_store.stamp(), to="coordinator", request=True)
         with patch.object(status_dispatch.subprocess, "Popen") as run, patch.object(status_store, "append"):
             run.return_value.returncode = 0
             result = status_dispatch.tick(self.root, [event], [], self.now)
@@ -160,7 +181,7 @@ class Providers(unittest.TestCase):
         status_dispatch.save(home / "config.json", config)
         with status_workers.locked() as data:
             data.update(routing=self.routes, capacity={})
-        event = dict(id="pick", kind="message", text="test", session="other", at=status_store.stamp(), to="coordinator")
+        event = dict(id="pick", kind="message", text="test", session="other", at=status_store.stamp(), to="coordinator", request=True)
         with patch.object(status_dispatch.subprocess, "Popen") as run, patch.object(status_store, "append"):
             result = status_dispatch.tick(self.root, [event], [], self.now)
             self.assertEqual(result["state"], "waiting")

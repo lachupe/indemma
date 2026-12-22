@@ -12,6 +12,7 @@ import os
 import re
 from dataclasses import dataclass, field, replace
 
+from bake.shared import vocab
 from bake.cave_shell.frame_rule import WET_TERRAINS
 from bake.cave_shell import space, tone, ways
 from bake.side_pieces import shell_rock
@@ -65,7 +66,7 @@ def folk_of(name, area):
     """Who a room was dug for: "troll" where its area or its name names trolls, else ""."""
     return "troll" if TROLL_WORDS.search(area or "") or TROLL_WORDS.search(name or "") else ""
 FINISHES = ("natural", "rough", "finished")
-CAVE_TERRAINS = ("TUNNEL", "CAVERN", "INDOORS")
+CAVE_TERRAINS = vocab.terrain("indoor")
 STEP = {"north": (0, 1), "south": (0, -1), "east": (1, 0), "west": (-1, 0)}
 TOUCH = 1e-3          # cells: two rectangles this close share a side
 SHARED_LEAST = 0.2    # cells: the least length of a shared side
@@ -874,6 +875,7 @@ def load_from(inputs) -> Place:
                 other = b if s == "a" else a
                 place.stubs.append((k, STEP[d], way, other))
     spot_ways(place, records, hidden, index)
+    joined.update(frozenset((k, far)) for k, far, _foot, _head in place.passages)
     place.floor_models = floor_models(rooms, names, inputs["floor_rows"])
     shell = [r for r in rooms.values() if r.shell]
     for i, a in enumerate(shell):

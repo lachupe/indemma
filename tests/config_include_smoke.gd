@@ -252,7 +252,10 @@ func new_character() -> void:
 		check(engine.tree.notices.is_empty() and engine.restack().is_empty() and not engine.character.is_empty(),
 			"the %s's files read clean: %s" % [class_id, engine.tree.notices])
 		for layer: InputProfile in engine.own_layers():
-			check(layer.bindings.is_empty() and layer.actions.is_empty() and layer.vars.is_empty(),
+			var class_keys: bool = layer == engine.character and layer.bindings.keys().all(
+				func(key: String) -> bool: return key in ["play|F2", "play|F3", "play|F4"])
+			check(layer.actions.is_empty() and layer.vars.is_empty()
+				and (layer.bindings.is_empty() or class_keys),
 				"new characters inherit the system controls without automation or personal variables")
 		for alias: String in ["a", "cma", "qd", "bb", "tt"]:
 			check(not engine.has_alias(alias), "a fresh character leaves %s to MUME" % alias)

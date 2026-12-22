@@ -943,7 +943,7 @@ class Mesher:
 	const MASS_SHADES: Array[float] = [0.86, 0.92, 0.97, 1.0, 1.04]
 	const MASS_JITTER: Array[float] = [0.06, -0.08, 0.12, 0.02, -0.05, 0.1, -0.1, 0.04, 0.09, -0.03, 0.0, 0.11, -0.07, 0.05, -0.12, 0.08]
 	const MASS_BULGE: float = 2.4
-	const MASS_LIFT: float = 1.1
+	const MASS_JITTER_Y: float = 1.1
 	const MASS_GRAIN: float = 1.3
 	const HOLD_STEP: float = 0.6
 	const HOLD_SIZE := Vector3(0.8, 0.18, 0.34)
@@ -982,7 +982,7 @@ class Mesher:
 					var out: Vector3 = (ring[k] - centre) * Vector3(1.0, 0.0, 1.0)
 					ring[k] += out.normalized() * jitter * MASS_BULGE
 					if i > 0:
-						ring[k].y += MASS_JITTER[(i * 7 + k) % MASS_JITTER.size()] * MASS_LIFT
+						ring[k].y += MASS_JITTER[(i * 7 + k) % MASS_JITTER.size()] * MASS_JITTER_Y
 			rings.append(ring)
 		for i: int in range(rings.size() - 1):
 			var lower: PackedVector3Array = rings[i]

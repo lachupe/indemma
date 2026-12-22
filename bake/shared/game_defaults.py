@@ -16,7 +16,7 @@ ROOM = {
     "natural_ground": False, "encloses": False, "stops_eave": False, "mark_rooms": [], "path_rooms": [], "course_kinds": [], "waded": False,
     "pool": FOUR_ZERO, "roads": {}, "path_arms": [], "sea_cliff": FOUR_FALSE, "sea_edge": FOUR_FALSE, "stated": FOUR_FALSE,
     "climb": FOUR_FALSE, "inlaid": FOUR_FALSE, "maze": False, "watery": False, "shire": False, "wall_look": "", "wall_tint": WHITE,
-    "tint_by_culture": False, "culture_tint": WHITE, "aloft": False, "canopy": "", "gnarled": False, "one_tree": False, "tree_model": "", "tree_platform": 0.0, "culture": "",
+    "tint_by_culture": False, "culture_tint": WHITE, "aloft": False, "canopy": "", "gnarled": False, "one_tree": False, "tree_model": "", "tree_platform": 0.0, "trunk_outside": {}, "culture": "",
     "read_culture": "", "people": "", "people_by": "", "house_model": "", "smial": False, "home": False, "open_water": False,
     "sea_words": 0.0, "spiral": False, "rock": "", "ceiling_art": False, "edge_styles": [[], [], [], []], "sides": {},
 }

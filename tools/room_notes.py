@@ -21,6 +21,7 @@ import os
 import re
 
 import room_record_checks as chk
+from bake.shared import vocab
 from bake.shared.gzip_io import gzip_writer
 
 SCHEMA = 1
@@ -81,7 +82,7 @@ PEOPLE = {'numenorean': 'Númenórean', 'dwarven': 'dwarven', 'elven': 'elven', 
 MOUTH_KINDS = ('cave', 'cave_system', 'mine', 'lair', 'den', 'burrow', 'nest', 'tunnel')    # found kinds whose way in is a mouth in rock or earth
 
 
-WALLED = ('INDOORS', 'TUNNEL', 'CAVERN')    # rooms with walls of their own; a road has no wall kit, a city's walls are the city's (11215)
+WALLED = vocab.terrain("indoor")
 
 
 def builder(item, terrain=None):
@@ -300,6 +301,14 @@ def room_entry(record):
             got = [r for r in got if not any(r['stems'] and len(r['stems'] & s['stems']) * 2 >= len(r['stems']) for s in shown)]
         if got:
             found[line] = [r['text'] for r in got]
+    if record.get('fallbacks'):
+        labels = []
+        for item in record['fallbacks']:
+            name = clean(item['drawn'])
+            label = fit('%s %s' % (name, item['direction']))
+            reason = 'fallback, storey mismatch' if item['kind'] == 'storeys' else 'fallback for ' + item['wanted']
+            labels.append('%s (%s)' % (label, reason))
+        found['d'] = labels + found.get('d', [])
     return found
 
 
@@ -314,6 +323,8 @@ def make(records_dir, out_path):
         for line in gzip.decompress(raw).decode('utf-8').splitlines():
             if line.strip():
                 record = json.loads(line)
+                if 'fallbacks' not in record:
+                    raise ValueError('rebuild room records before generating notes with model fallbacks')
                 entry = room_entry(record)
                 if entry:
                     rooms[record['key']] = entry

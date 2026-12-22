@@ -137,7 +137,7 @@ static func drawn_of(catalogue: MapCatalogue, record: Dictionary, way: Dictionar
 ## a mouth). {"look": one of LOOKS, "why": a `none`'s reason, "sill": a bank way's sill over the river (BankMouth.SILL, else 0),
 ## "whole": the whole free rock (`free_rock`, KNOB_FREE), "clear": its back on the side line, clear of a town's footprint across the side
 ## (104383 S into the Grey Havens: town_across(), a placement input)}. A way the bake wrote no word for (a made-up map's; a world without
-## the table is rebaked, tests/test_wayin_drawn.py holds every way of the world to its word) is said and drawn as the plain inset.
+## the table is rebaked, the bake's check way_in_words holds every way of the world to its word) is said and drawn as the plain inset.
 ## The leaf or the cover of the way is never the mouth's: WayObject draws it (way.side_drawn).
 static func look_of(catalogue: MapCatalogue, record: Dictionary, way: Dictionary = {}) -> Dictionary:
 	way = EntranceModels.way_of(catalogue, record, way) if catalogue != null else way
@@ -145,8 +145,9 @@ static func look_of(catalogue: MapCatalogue, record: Dictionary, way: Dictionary
 	var word: String = str(row.get("drawn", ""))
 	var look: String = str(LOOK_OF_WORD.get(word, INSET))
 	if row.is_empty():
-		push_warning("CaveMouth: %s has no `%s` word for %s:%s (fact wayin.drawn; a made-up map's way, or the world lacks the table: rebake)"
-			% [SEATS, DRAWN, way.get("room"), way.get("dir")])
+		if catalogue != null:
+			push_warning("CaveMouth: %s has no `%s` word for %s:%s (fact wayin.drawn; a made-up map's way, or the world lacks the table: rebake)"
+				% [SEATS, DRAWN, way.get("room"), way.get("dir")])
 	elif not LOOK_OF_WORD.has(word):
 		push_error("CaveMouth: %s:%s has the word %s, no cave mouth's (bake/planes/mouth_choice.py MOUTHS): drawn as the inset"
 			% [way.get("room"), way.get("dir"), word])
@@ -241,6 +242,15 @@ static func knob_frame(seed: int, free: bool = false, hand: String = "") -> Dict
 	var closed: bool = picked in FREE_FRAMES
 	var frame: Dictionary = {"model": picked, "scale": [fit, fit, fit if closed else minf(fit, most.z / size.z)]}
 	return frame
+
+static func knob_opening(word: String) -> Vector2:
+	if not str(LOOK_OF_WORD.get(word, NONE)) in [KNOB_LOOK, BANK]:
+		return Vector2.ZERO
+	var frame: Dictionary = knob_frame(0, word == "free_rock")
+	if not TypedRead.text(frame, "model") in FREE_FRAMES:
+		return Vector2.ZERO
+	var opening: Dictionary = MouthFrame.opening_of(frame)
+	return Vector2(TypedRead.num(opening, "clear"), TypedRead.num(opening, "height"))
 
 ## The mouth of a cave the bake laid no pocket for (look_of() KNOB, or BankMouth's rock), on `icon`: the crawl opening between its two rough rocks under its
 ## slabs (PortalIcon.build_inset(crawl)), in a knob of the country's rock heaped behind and beside it, so that it reads as a rock with a

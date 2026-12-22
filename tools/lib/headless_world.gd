@@ -61,7 +61,7 @@ static func require_land(app: MapExplorer, tool: String) -> bool:
 		why = "no land was read"
 	elif not surface.loaded:
 		why = surface.error
-	elif not surface.fits(app.catalogue):
+	elif not MapBake.fits(surface, app.catalogue):
 		why = "the land was baked for another map"
 	if why.is_empty():
 		return true
@@ -247,6 +247,23 @@ static func settle_quiet(tree: SceneTree, app: MapExplorer, most: int, quiet_fra
 		await tree.process_frame
 		frames += 1
 		quiet = 0 if busy(app) else quiet + 1
+
+static func apply_preset(root: Window, name: String, cascades: int = 0) -> bool:
+	if name.is_empty():
+		return true
+	var own: String = OS.get_environment("INDEMMA_TOUR_DATA")
+	if own.is_empty() or not OS.get_user_data_dir().begins_with(own):
+		push_error("apply_preset: only in the run's own user:// (INDEMMA_TOUR_DATA)")
+		return false
+	if not GraphicsSettings.store_preset(name):
+		push_error("apply_preset: no preset " + name)
+		return false
+	if cascades > 0 and not GraphicsSettings.write_cascades(cascades):
+		push_error("apply_preset: shadow cascades not written")
+		return false
+	RenderScale.choose(root, float(argument("scale", str(GraphicsSettings.PRESETS[name]["scale"]))))
+	print("PRESET %s %s cascades=%d" % [name, JSON.stringify(GraphicsSettings.PRESETS[name]), GraphicsSettings.live_cascades()])
+	return true
 
 static func empty_view_reason(warming: String, draws: int, draws_expected: bool = true) -> String:
 	if not warming.is_empty():

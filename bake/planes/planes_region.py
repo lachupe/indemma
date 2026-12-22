@@ -104,6 +104,7 @@ class RegionContext:
     top_t: np.ndarray
     band_t: np.ndarray
     fp_list: list
+    hill_held: np.ndarray
     canyon_part: np.ndarray; canyon_v: np.ndarray; canyon_deck: np.ndarray; canyon_held: np.ndarray; crest_part: np.ndarray; crest_v: np.ndarray; crest_report: dict  # noqa: E702
     core_narrowed: dict
     ledge_w: np.ndarray
@@ -338,11 +339,15 @@ def side_kinds_step(ctx):
         letter_of = {a: la, b: opp[la]}
         rec = {"a": a, "b": b, "side": la, "drop": round(d, 2), "hi": hi}
         sc = land_pair_scale(rooms[a], rooms[b])
-        owner = ctx.pc.abrupt_faces.get(frozenset((a, b))); cls_hi = "hills" if owner == "hill" else rooms[hi]["cls"]
+        boundary = frozenset((a, b))
+        owner = ctx.pc.abrupt_faces.get(boundary)
+        cls_hi = "hills" if owner == "hill" else rooms[hi]["cls"]
         if pr["walked"]:
             gw = surface_recipe.G_CLIMB if pr["climb"] else max(surface_recipe.G_WALK[rooms[a]["cls"]], surface_recipe.G_WALK[rooms[b]["cls"]])
             rec["kind"] = "walk"
             rec["stair"] = bool(d > 1e-6 and d / (8.0 * sc) > gw)
+        elif not owner and boundary in ctx.pc.hill_exclusions:
+            rec.update(kind="slope", why=ctx.pc.hill_exclusions[boundary])
         elif d <= (pf.BANK_FACE_DROP if pf.cut_bank(rooms[hi], rooms[lo], klass[hi]) else pf.face_drop(cls_hi) * sc):
             rec["kind"] = "slope"
         else:
@@ -865,8 +870,14 @@ def face_bands_step(ctx):
         vl = surface_plates.plate_plane(pl, (XX - pl["ci"]) * pf.UNIT, -(YY - pl["cj"]) * pf.UNIT)
         dl = vh - vl
         gap = sdh + sdl
-        wdt, t0, room_w, want = abrupt_face.band(dl, gap, rec["angle"])
-        half = gap / 2.0
+        natural = klass.get(hi) not in ("built", "bridge") and klass.get(lo) not in ("built", "bridge")
+        if natural:
+            l_hi = rec["side"] if hi == rec["a"] else pf.OPP[rec["side"]]
+            line = face_line.toward(surface_math.east_units(ctx.box, XX), surface_math.north_units(ctx.box, YY), l_hi)
+        else:
+            line = None
+        hill = natural and ctx.pc.abrupt_faces.get(frozenset((a, b))) == "hill"
+        wdt, t0, room_w, want = abrupt_face.placed_band(dl, gap, rec["angle"], line, hill)
         need84 = dl / math.tan(math.radians(84.0))
         fd = rec.get("face_drop", pf.FACE_DROP)
         fr = rec.get("face_ramp", pf.FACE_RAMP)
@@ -875,13 +886,7 @@ def face_bands_step(ctx):
             rec["does_not_fit_at_84"] = {"points": int(nofit.sum()), "drop": round(float(dl[nofit].max()), 1),
                                         "room_units": round(float(room_w[nofit].min()), 1)}
         rec["steepened"] = bool((want > room_w + 1e-6).any())
-        if klass.get(hi) in ("built", "bridge") or klass.get(lo) in ("built", "bridge"):
-            o_ = 0.0
-        else:
-            l_hi = rec["side"] if hi == rec["a"] else pf.OPP[rec["side"]]
-            o_ = face_line.bounded(face_line.toward(surface_math.east_units(ctx.box, XX), surface_math.north_units(ctx.box, YY), l_hi),
-                                   -(half - pf.UNIT) - t0, (half - pf.UNIT) - t0 - wdt)
-        tt = tt - t0 - o_
+        tt = tt - t0
         inband = (tt >= -0.5 * pf.UNIT) & (tt <= wdt + 0.5 * pf.UNIT) & (dl > 0)
         top = (tt < -0.5 * pf.UNIT) & (dl > fd) & (sdh <= pf.TOP_REACH)
         tw_ = pf.W_TOP * noise.smoothstep(fd, fd + fr, dl)
@@ -1270,7 +1275,11 @@ def held_points_step(ctx):
     fixed = hard | edge
     rfix = np.where(edge & ~hard, today_land - B, np.where(hard, pvalue - B, 0.0))
     ctx.abut, ctx.fixed, ctx.pvalue, ctx.rfix, ctx.today_land = abut, fixed, pvalue, rfix, today_land
-    ctx.canyon_held = canyon_planes.settle(ctx) & ~hard & ~edge; abrupt_face.hold(fixed, rfix, B, ctx.canyon_held, ctx.canyon_v)  # noqa: E702
+    ctx.canyon_held = canyon_planes.settle(ctx) & ~fixed
+    abrupt_face.hold(fixed, rfix, B, ctx.canyon_held, ctx.canyon_v)
+    hill = abrupt_face.hill_points(ctx, pf.W_BAND)
+    abrupt_face.hold(fixed, rfix, B, hill, ctx.band_t)
+    ctx.hill_held = hill
 
 
 def membrane_step(ctx):
@@ -1355,7 +1364,8 @@ def water_step(ctx):
     keep_off_rooms = surface_math.circle_extreme(rooms_cores.astype(np.float64), blade_census.CENSUS_WIDTH + 1, True) > 0
     ctx.carve_keep_off = (keep_off_dry, keep_off_rooms); C.canyon_halves = canyon_planes.bed_halves(getattr(ctx.pc, "canyons", None))
     h, wet_new, lev_new, water_info = pf.carve_and_fill(h, win, rooms, win_ids, plates, planes, klass, owner, is_bridge, C, descs, today_land,
-                                                     fine_today, runs_today, levels_today, box, ctx.carve_keep_off, ctx.pc.waded, abrupt_face.wall_points(ctx.canyon_part, ctx.canyon_held))
+                                                     fine_today, runs_today, levels_today, box, ctx.carve_keep_off, ctx.pc.waded, abrupt_face.wall_points(ctx.canyon_part, ctx.canyon_held) | ctx.hill_held,
+                                                     ctx.pc.waterways)
     timing["water"] = round(time.time() - t, 2)
     game_water = {k: water_info.pop(k) for k in ("_reaches", "_steps", "_label", "_reach_level", "_bars", "_cut_banks")}
     h_nostyle = h.copy()

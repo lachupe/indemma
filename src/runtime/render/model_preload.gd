@@ -48,7 +48,11 @@ static func listed(shipped_files: PackedStringArray = PackedStringArray(), playe
 	return found
 
 static func model_files() -> PackedStringArray:
-	return PackedStringArray(shipped(ASSETS))
+	var files := PackedStringArray(shipped(ASSETS))
+	for path: String in OverlaySchema.house_designs():
+		if path.begins_with("res://src/runtime/houses/") and path.ends_with(".tscn"):
+			files.append(path)
+	return files
 
 static func shipped(folder: String) -> Array[String]:
 	var found: Array[String] = []
@@ -98,6 +102,7 @@ func begin(monitor: StartupMonitor, given: PackedStringArray = PackedStringArray
 	files = model_files()
 	models = given if not given.is_empty() else listed(files, played)
 	if models.is_empty():
+		KitLoad.models_ready()
 		monitor.skip(STEP, "no models listed")
 		return
 	if not KitLoad.playing():

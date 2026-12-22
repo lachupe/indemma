@@ -14,6 +14,7 @@ sys.path.insert(0, ROOT)
 from bake.inputs import sky as room_sky  # noqa: E402
 from bake.props import decide as pb  # noqa: E402
 from bake.props import released  # noqa: E402
+from bake.props.looks import timber_frame  # noqa: E402
 from bake.props.water import UNDER_WATER_TERRAIN  # noqa: E402
 from bake.shared import paths as store_paths  # noqa: E402
 
@@ -30,16 +31,28 @@ def hand_entries():
 
 
 class SkyLayer(unittest.TestCase):
-    def test_every_item_has_the_sky_and_water_it_needs(self):
+    @classmethod
+    def setUpClass(cls):
         try:
             path = store_paths.map_path()
-        except Exception:
-            self.skipTest('no map here')
+        except Exception as error:
+            raise unittest.SkipTest('no map here') from error
         if not path or not os.path.exists(path):
-            self.skipTest('no map here')
-        rooms = released.rooms()
-        mm = room_sky.stamp(pb.rr.load(path))
-        keys, _ = pb.rr.by_key(mm)
+            raise unittest.SkipTest('no map here')
+        cls.rooms = released.rooms()
+        cls.mm = room_sky.stamp(pb.rr.load(path))
+        cls.keys, _ = pb.rr.by_key(cls.mm)
+
+    def test_wooden_supports_under_rock_are_timber(self):
+        items = [(key, item) for i, key in self.keys.items() if room_sky.of_room(self.mm[i]) == room_sky.UNDERGROUND
+                 for item in (self.rooms.get(key) or {}).get('baked_props', []) if item.get('origin') == 'reading']
+        if not any(pb.kind_of(item['prop']) == 'timber_supports' for _, item in items):
+            self.skipTest('the world was baked before FIX.1388 (NEEDS BAKE)')
+        wrong = [key for key, item in items if pb.kind_of(item['prop']) == 'column' and timber_frame(item['evidence'], True, False)]
+        self.assertEqual(wrong, [], 'wooden supports under rock drawn as columns (%d)' % len(wrong))
+
+    def test_every_item_has_the_sky_and_water_it_needs(self):
+        rooms, mm, keys = self.rooms, self.mm, self.keys
         hand = pb.hand_rooms(hand_entries())
         with open(pb.RULES, encoding='utf-8') as handle:
             on_land = {kind for kind, spec in json.load(handle)['kinds'].items() if spec.get('on_land')}

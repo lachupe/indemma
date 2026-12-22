@@ -12,15 +12,14 @@ extends SceneTree
 #   ./run.sh --headless --no-header --script tools/geo.gd -- --map=$(tools/store_paths.py map) apply hobbiton.geo
 #   ./run.sh --headless --no-header --script tools/geo.gd -- --map=$(tools/store_paths.py map) --json verify --area=Shire
 #   ./run.sh --headless --no-header --script tools/geo.gd -- undo
-#   ./run.sh --headless --no-header --script tools/geo.gd -- --map=$(tools/store_paths.py map) --shipped normalise village:hobbiton --dry-run
-#   ./run.sh --headless --no-header --script tools/geo.gd -- --map=$(tools/store_paths.py map) --shipped relax --space=village:hobbiton --dry-run
+#   ./run.sh --headless --no-header --script tools/geo.gd -- --map=$(tools/store_paths.py map) normalise village:hobbiton --dry-run
+#   ./run.sh --headless --no-header --script tools/geo.gd -- --map=$(tools/store_paths.py map) relax --space=village:hobbiton --dry-run
 #   ./run.sh --headless --no-header --script tools/geo.gd -- --map=$(tools/store_paths.py map) --json query area Shire
 #   ./run.sh --headless --no-header --script tools/geo.gd -- --map=$(tools/store_paths.py map) rekey --dry-run data/overlays/spaces.json
 #   ./run.sh --headless --no-header --script tools/geo.gd -- --map=$(tools/store_paths.py map) render --view=hobbiton-bridge --out=/tmp/h.png
 #
 # --overlay=PATH, repeatable: the files laid over the shipped layers, the last the one written; with none, the
-# overlay the explorer last opened (its user settings, Settings), else data/world_overlay.json. --shipped writes
-# data/overlays/layout_hand.json instead. --json prints JSON on stdout; errors go to stderr. --no-header (Godot's
+# hand layer, data/overlays/layout_hand.json. --json prints JSON on stdout; errors go to stderr. --no-header (Godot's
 # own, before --script) keeps the engine's first line off stdout, so that the JSON is all there is.
 # Exit codes: 0 done, 1 refused or failed, 2 a usage or load error. `render` runs tools/capture_console.gd in
 # a subprocess under xvfb-run only, and is refused (exit 1) where xvfb-run is missing: it never draws on the

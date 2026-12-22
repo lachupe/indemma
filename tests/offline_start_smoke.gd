@@ -10,6 +10,17 @@ var link: OfflineLink
 func _initialize() -> void:
 	call_deferred("run")
 
+func send(code: Key) -> void:
+	var down := InputEventKey.new()
+	down.keycode = code
+	down.pressed = true
+	Input.parse_input_event(down)
+	await settle(2)
+	var up: InputEventKey = down.duplicate()
+	up.pressed = false
+	Input.parse_input_event(up)
+	await settle(1)
+
 func click(list: OfflineScreen, slug: String, twice: bool = false) -> void:
 	list.row_panels[slug].click(twice)
 	await settle()
@@ -44,6 +55,7 @@ func run() -> void:
 	await settle()
 	var list: OfflineScreen = start.offline_screen
 	check(list.visible and not start.screen.visible and start.phase == "offline_list", "Play offline lists the offline characters")
+	check(not list.showing_mume, "a fresh open shows the Offline list")
 	check(list.row_panels.keys() == ["offline-1"], "the offline character alone: %s" % [list.row_panels.keys()])
 	list.kind_button.pressed.emit()
 	await settle()
@@ -70,8 +82,7 @@ func run() -> void:
 	check(not list.visible and start.screen.visible and start.phase == "choose", "Back: the start window again")
 	start.screen.offline_button.pressed.emit()
 	await settle()
-	list.kind_button.pressed.emit()
-	await settle()
+	check(list.showing_mume and list.selected == "woland", "Back preserves the selected MUME profile")
 
 	list.new_button.pressed.emit()
 	await settle()
@@ -80,9 +91,7 @@ func run() -> void:
 	check(creation.back_button.visible and creation.back_button.text == "Cancel", "with Cancel")
 	creation.back_button.pressed.emit()
 	await settle()
-	check(not creation.visible and list.visible, "Cancel: the list again")
-	list.kind_button.pressed.emit()
-	await settle()
+	check(not creation.visible and list.visible and list.showing_mume and list.selected == "woland", "Cancel restores the same list and character")
 
 	await click(list, "idwar")
 	check(list.selected == "idwar" and list.play_button.text == "Play Idwar", "a click selects")
@@ -96,6 +105,7 @@ func run() -> void:
 	start.screen.visible = true
 	start.screen.offline_button.pressed.emit()
 	await settle()
+	check(not list.showing_mume and list.row_panels.keys() == ["offline-1"], "a fresh open after playing shows the Offline list again")
 	list.kind_button.pressed.emit()
 	await settle()
 	await click(list, "woland", true)
@@ -104,6 +114,9 @@ func run() -> void:
 	start.screen.visible = true
 	start.screen.offline_button.pressed.emit()
 	await settle()
+	list.kind_button.pressed.emit()
+	await settle()
+	check(list.showing_mume and not list.selected.is_empty(), "Start a new offline character from the MUME list")
 	list.new_button.pressed.emit()
 	await settle()
 	creation.name_field.text = "Celeborn"
@@ -113,4 +126,31 @@ func run() -> void:
 	check(str(app.profile.get("name", "")) == "Celeborn" and ProfileStoreScript.offline_only(app.profile) and start.phase == "offline" and not list.visible,
 		"an offline character made from the list is played")
 	check(link.opened == 0, "offline never opened the link")
+
+	start.phase = "choose"
+	start.screen.visible = true
+	start.screen.offline_button.pressed.emit()
+	await settle()
+	check(list.visible and not list.showing_mume and list.selected == "offline-2",
+		"a fresh open selects the last offline character")
+	list.select("offline-1")
+	list.new_button.pressed.emit()
+	await settle()
+	check(creation.visible and creation.offline, "New offline character opens the offline wizard")
+	await send(KEY_ESCAPE)
+	check(not creation.visible and list.visible and not list.showing_mume and list.selected == "offline-1",
+		"Escape from the offline wizard returns to the selected offline character")
+	await send(KEY_ESCAPE)
+	check(not list.visible and start.screen.visible and start.phase == "choose",
+		"Escape returns from the offline list to the start window")
+	start.screen.offline_button.pressed.emit()
+	await settle()
+	check(list.visible and not list.showing_mume and list.selected == "offline-1",
+		"reentering after Escape keeps the selected offline character while the list is unchanged")
+	await send(KEY_ESCAPE)
+	app.profiles.create_offline({"race": "elf", "class": "mage"})
+	start.screen.offline_button.pressed.emit()
+	await settle()
+	check(list.visible and not list.showing_mume and list.selected == "offline-3",
+		"a changed offline list opens on its last character")
 	end_test(0)

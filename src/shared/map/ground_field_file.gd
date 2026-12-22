@@ -61,7 +61,7 @@ func has(at: Vector2i) -> bool:
 	return _where.has(at)
 
 func drawn_tile(at: Vector2i) -> Array[Image]:
-	return tile(at).slice(0, CoverCodecs.FIELD_PICTURES)
+	return tile(at).slice(0, CoverCodecs.FIELD_NEAR_PICTURES)
 
 func tile(at: Vector2i) -> Array[Image]:
 	var images: Array[Image] = []

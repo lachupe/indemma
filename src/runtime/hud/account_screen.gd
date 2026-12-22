@@ -3,6 +3,7 @@ extends PanelContainer
 
 signal play_requested(character: String)
 signal closed
+signal restore_available(available: bool)
 signal offline_requested
 signal log_out_requested
 signal settings_requested
@@ -514,6 +515,7 @@ func sort_by(word: String) -> void:
 	send_line("list " + word)
 
 func update_visible() -> void:
+	restore_available.emit(game in MENU_WORDS and dismissed and not held)
 	var show: bool = (game in MENU_WORDS or viewing) and not dismissed and not held
 	for part: Control in [info_selected, play_selected, create_button, manage_button, tab_row]:
 		part.visible = not viewing and not creating

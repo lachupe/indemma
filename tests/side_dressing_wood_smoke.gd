@@ -10,7 +10,7 @@ func room_with(toward: Vector3, open: Array) -> DressingSite:
 	var facts: Array[Dictionary] = []
 	for side: int in range(4):
 		facts.append({"toward": toward if side == 1 else Vector3.ZERO})
-	site.sides_known = facts
+	site.sides = facts
 	site.border_open = open
 	SideDressing.wood_sides(site)
 	return site

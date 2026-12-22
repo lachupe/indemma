@@ -1,0 +1,22 @@
+# Step 4: picture the rooms with Codex
+
+Read when step 4 starts. Use a study picture only for an unresolved visual question. Start with silhouette, scale and use.
+Where we do not know what a room should hold, ask for a picture and read it.
+
+- One prompt per key room from steps 1 and 3: the room's own words verbatim, its size, its light, the floor, walls
+  and ceiling, and "an empty game room interior, eye level from the doorway, no people". Keep prompts in the folder.
+- Generate with the local Codex CLI: `codex exec --skip-git-repo-check -s workspace-write "Generate one image from the
+  exact prompt in ./ROOM.txt and save it as ./ROOM.png"`, run in an empty scratch folder. File each picture through
+  `tools/images/img.py import FILE ID --provider codex --prompt-file ROOM.txt`.
+- Read each picture: list what it adds that the words support (a prop, a material, a light), what it invents
+  against the words (drop it), and what our catalogue already has for it (`docs/current/assets-and-models.md`,
+  catalogues; reuse first). Write `pictures.md`: per room, keep, drop, have, need.
+
+## Traps
+
+- Codex fills old stone with Gondor's White Tree, ivy and blood. Name the place's own ornament in every prompt and
+  forbid the rest; read each picture for drops before taking anything from it.
+- Codex refuses some prompts with "Invalid prompt: your prompt was flagged as potentially violating our usage policy"
+  and, with its output hidden, that looks like a hang until the timeout. Keep its output in a log and grep `^ERROR` after
+  each call; on a refusal rewrite the prompt plainly (a tower window "looking far below" was refused; "distant hills
+  through the arch" was not) instead of retrying the same words.

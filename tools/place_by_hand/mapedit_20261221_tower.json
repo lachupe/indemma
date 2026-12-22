@@ -1,0 +1,70 @@
+{
+ "name": "mapedit-20261221-dark-tower",
+ "who": "the user, 2026-12-21 (mapedit batch 1221, wave 2, the dark tower: MAPEDIT.1202, 1203, 1204)",
+ "rooms": [
+  {
+   "room": "map:5993",
+   "frame": "",
+   "at": [
+    344.0,
+    -65.0,
+    0
+   ],
+   "evidence": "MAPEDIT.1202 (the user, 2026-11-25, at Forest by a Dark Tower 5993: \"this room has to be lower, on the ground literally\"); MAPEDIT.1203 (the user, 2026-11-25, at Outside an Old Tower 5996: \"west is some kind of tower, in sense a caslte, a fort. not just 1 tower\"): the forest floor west of the tower stands in the world in its own cell, east of 5992, south of 6142, north of 6155. Undo: drop this line"
+  }
+ ],
+ "spaces": {
+  "space:a-dirty-livingroom": {
+   "rooms": [
+    "map:5995",
+    "map:5994",
+    "map:17767",
+    "map:17768",
+    "map:17769",
+    "map:17770"
+   ],
+   "display": "instance",
+   "icon": "tower",
+   "kind": "tower",
+   "front": "map:5996 west",
+   "into": "map:5995",
+   "model": "res://assets/props/meshy-icons/Castle_Ruined_Broken_Road_Leaves.glb",
+   "portals": {
+    "map:5996 west": {
+     "at": [
+      346.0,
+      -65.0
+     ],
+     "size": [
+      0.95,
+      0.95
+     ]
+    },
+    "map:17771 up": {
+     "look": "none",
+     "evidence": "MAPEDIT.1204: the climb from Up in the Canopy 17771 to the Top of the Tower 17770 stays a plain climb with no stair head in the canopy. Undo: drop this line"
+    }
+   },
+   "evidence": "MAPEDIT.1203 (the user, 2026-11-25, at Outside an Old Tower 5996: \"west is some kind of tower, in sense a caslte, a fort. not just 1 tower\"); MAPEDIT.1204 (the user, 2026-11-25, at A Dirty Livingroom 5995: \"i'd make it an instance, with proper tower design and towertop\"); MAPEDIT.1202 (the user, 2026-11-25, at Forest by a Dark Tower 5993: \"this room has to be lower, on the ground literally\"): the six rooms inside are one instance entered west from 5996; outside stands the installed walled castle with its high crenellated round tower, 15.2 m a side. Forest by a Dark Tower 5993 and Up in the Canopy 17771 are the wood beside it and stay in the world. Undo: drop this line and the line of 5993"
+  }
+ },
+ "watch": [
+  5988,
+  5990,
+  5992,
+  5993,
+  5994,
+  5995,
+  5996,
+  6142,
+  6143,
+  6144,
+  6155,
+  6156,
+  17767,
+  17768,
+  17769,
+  17770,
+  17771
+ ]
+}

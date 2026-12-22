@@ -2,6 +2,8 @@
 data/count_bands.json). Rules, not today's numbers: the bands on made-up counts, and every check of the release verify declared
 either rule or counting (a check that is neither fails here, so a new check has to choose)."""
 import ast
+import contextlib
+import io
 import os
 import re
 import sys
@@ -10,8 +12,9 @@ import unittest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 from bake.shared import count_bands as cb  # noqa: E402
+from bake.verification import checks  # noqa: E402
 
-VERIFY = os.path.join(ROOT, "bake", "verification", "checks.py")
+VERIFY = [os.path.join(ROOT, "bake", "verification", name) for name in ("checks.py", "place_checks.py")]
 USERS = ("tools/land_package.sh", "bake/props/decide.py", "tests/test_props_registry.py", "bake/tools/cave_shell_census.py", "bake/tools/vertical_ways_census.py",
     "bake/tools/place_walls_census.py", "tools/side_closers_census.py", "bake/tools/materials_census.py", "bake/tools/two_surfaces_census.py")
 
@@ -31,7 +34,7 @@ def verify_checks(source):
             if isinstance(name, ast.Constant) and isinstance(name.value, str):
                 rules.add(name.value)
             else:
-                problems.append("line %d: expect() names no check: declare it in data/count_bands.json and name it" % node.lineno)
+                problems.append("line %d: expect() names no check: declare it in data/verify_bands.json and name it" % node.lineno)
         elif isinstance(func, ast.Attribute) and func.attr == "count" and isinstance(func.value, ast.Name) and func.value.id == "expect":
             name = node.args[0]
             if isinstance(name, ast.Constant) and isinstance(name.value, str):
@@ -78,24 +81,35 @@ class Bands(unittest.TestCase):
         name = next(n for n, r in cb.load()["counting"].items() if r.get("fail") is not None)
         row = cb.row_of(name)
         far = row["base"] * 100 + 1000 if row["side"] == "most" else -1
-        self.assertEqual(cb.main(["judge", name, str(row["base"])]), 0)
-        self.assertEqual(cb.main(["judge", name, str(far)]), 1)
+        with contextlib.redirect_stdout(io.StringIO()) as said:
+            self.assertEqual(cb.main(["judge", name, str(row["base"])]), 0)
+            self.assertEqual(cb.main(["judge", name, str(far)]), 1)
+        lines = said.getvalue().splitlines()
+        self.assertTrue(lines[0].startswith("ok: "))
+        self.assertTrue(lines[1].startswith("FAIL: "))
 
 
 class Declared(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.table = cb.load()
-        with open(VERIFY, encoding="utf-8") as handle:
-            cls.found = verify_checks(handle.read())
+        cls.table = checks.verify_bands()
+        text = ""
+        for path in VERIFY:
+            with open(path, encoding="utf-8") as handle:
+                text += handle.read().replace("from __future__ import annotations\n", "")
+        cls.found = verify_checks(text)
 
     def test_every_verify_check_is_rule_or_counting(self):
         rules, counting, prefixes, problems = self.found
         self.assertEqual(problems, [])
-        self.assertEqual(sorted(rules - set(self.table["rule"])), [], "rule checks not declared in data/count_bands.json `rule`")
+        self.assertEqual(sorted(rules - set(self.table["rule"])), [], "rule checks not declared in data/verify_bands.json `rule`")
         self.assertEqual(sorted(counting - set(self.table["counting"])), [], "counting checks with no row in `counting`")
         for prefix in prefixes:
             self.assertTrue(any(n.startswith(prefix) for n in self.table["counting"]), prefix)
+
+    def test_no_check_stands_in_both_tables(self):
+        shared, own = cb.load(), cb.load(checks.OWN_BANDS)
+        self.assertEqual(sorted((set(shared["rule"]) | set(shared["counting"])) & (set(own["rule"]) | set(own["counting"]))), [])
 
     def test_no_check_is_both(self):
         self.assertEqual(sorted(set(self.table["rule"]) & set(self.table["counting"])), [])

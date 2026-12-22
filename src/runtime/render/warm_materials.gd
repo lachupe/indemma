@@ -2,13 +2,19 @@ class_name WarmMaterials
 extends RefCounted
 
 const FOLDER: String = "res://src/runtime/world/shaders"
+const SHARED_FOLDER: String = "res://src/shared/world/shaders"
+const FOLDERS: PackedStringArray = [FOLDER, SHARED_FOLDER]
 
 static func shader_paths() -> Array[String]:
 	var found: Array[String] = []
-	for file: String in DirAccess.get_files_at(FOLDER):
-		var name: String = file.trim_suffix(".remap")
-		if name.ends_with(".gdshader"):
-			found.append(FOLDER + "/" + name)
+	for folder: String in FOLDERS:
+		if not DirAccess.dir_exists_absolute(folder):
+			continue
+		for file: String in DirAccess.get_files_at(folder):
+			var name: String = file.trim_suffix(".remap")
+			if name.ends_with(".gdshader"):
+				found.append(folder + "/" + name)
+	found.sort()
 	return found
 
 static func all() -> Array[Material]:
@@ -29,10 +35,17 @@ static func of(ids: Array[String]) -> Array[Material]:
 static func made(paths: Array[String]) -> Array[Material]:
 	var found: Array[Material] = []
 	for path: String in paths:
+		var first: bool = not ResourceLoader.has_cached(path)
+		if first:
+			ShaderWarmup.report_shader("material_load", "%s load" % path, path)
 		var shader := load(path) as Shader if ResourceLoader.exists(path) else null
 		if shader == null or shader.get_mode() != Shader.MODE_SPATIAL:
+			if first:
+				ShaderWarmup.report_shader("material_load", "%s skipped %s" % [path, "missing" if shader == null else "not spatial"], path)
 			continue
 		var material := ShaderMaterial.new()
 		material.shader = shader
 		found.append(material)
+		if first:
+			ShaderWarmup.report_shader("material_load", "%s loaded" % path, path)
 	return found

@@ -176,24 +176,29 @@ static func model_ground(view: MapRoomView, catalogue: MapCatalogue) -> float:
 	var grounds: Array[float] = side_grounds(view)
 	if grounds.any(func(ground: float) -> bool: return not is_nan(ground)):
 		return tree_ground_height(grounds)
-	return -tree_storeys(view, catalogue) * Grid.LEVEL_HEIGHT
+	return -maxi(tree_storeys(view, catalogue), 1) * Grid.LEVEL_HEIGHT
 
-static func build_tree_model(view: MapRoomView, catalogue: MapCatalogue, piece: String, platform: float) -> bool:
-	var mesh: Mesh = NatureMeshes.mesh(piece)
-	if mesh == null or platform <= 0.0:
-		push_warning("RoomTrees: the tree model %s of room %s is not loaded; the room keeps its own tree" % [piece, view.id])
-		return false
-	var ground: float = model_ground(view, catalogue)
-	var size: float = (DECK_TOP - ground + MODEL_SINK) / platform
-	var rng := RandomNumberGenerator.new()
-	rng.seed = (view.edge_key(0) + ":tree_model").hash()
+static func model_mesh(piece: String, platform: float) -> Mesh:
+	return NatureMeshes.mesh(piece) if not piece.is_empty() and platform > 0.0 else null
+
+static func model_placed(mesh: Mesh, ground: float, deck: float, platform: float, turn: float) -> Transform3D:
+	var size: float = (deck - ground + MODEL_SINK) / platform
 	var box: AABB = mesh.get_aabb()
 	var base := Vector3(box.get_center().x, box.position.y, box.get_center().z)
+	return Transform3D(Basis(Vector3.UP, turn).scaled(Vector3.ONE * size), Vector3(0.0, ground - MODEL_SINK, 0.0)) \
+		* Transform3D(Basis.IDENTITY, -base)
+
+static func build_tree_model(view: MapRoomView, catalogue: MapCatalogue, piece: String, platform: float) -> bool:
+	var mesh: Mesh = model_mesh(piece, platform)
+	if mesh == null:
+		push_warning("RoomTrees: the tree model %s of room %s is not loaded; the room keeps its own tree" % [piece, view.id])
+		return false
+	var rng := RandomNumberGenerator.new()
+	rng.seed = (view.edge_key(0) + ":tree_model").hash()
 	var model := MeshInstance3D.new()
 	model.name = MODEL_NODE
 	model.mesh = mesh
-	model.transform = Transform3D(Basis(Vector3.UP, rng.randf_range(0.0, TAU)).scaled(Vector3.ONE * size), Vector3(0.0, ground - MODEL_SINK, 0.0)) \
-		* Transform3D(Basis.IDENTITY, -base)
+	model.transform = model_placed(mesh, model_ground(view, catalogue), DECK_TOP, platform, rng.randf_range(0.0, TAU))
 	for surface: int in range(mesh.get_surface_count()):
 		model.set_surface_override_material(surface, Palette.shade(mesh.surface_get_material(surface) as StandardMaterial3D, view.kit_tint, view.kit_saturation))
 	model.set_meta("decorative", true)

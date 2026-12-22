@@ -426,6 +426,7 @@ func tree_checks() -> void:
 			var fault: String = tree_fault(icon)
 			check(fault == "", "a %s up into a tree (open sky %s) has a trunk under its landing and no rock rim (%s)" % [kind, open_air, fault])
 			icon.queue_free()
+	model_rim_checks()
 	var rooms: Dictionary = {"1": {"cell": Vector3i(0, 0, 0), "exits": {"up": "2"}}, "2": {"cell": Vector3i(0, 0, 1), "name": "On the Branches of the Tree", "exits": {"down": "1"}},
 		"3": {"cell": Vector3i(3, 0, 0), "exits": {"up": "4"}}, "4": {"cell": Vector3i(3, 0, 1), "name": "Upon a Mossy Rock", "exits": {"down": "3"}}}
 	var map: MapCatalogue = made_up_catalogue(rooms)
@@ -439,6 +440,46 @@ func tree_checks() -> void:
 	check(WayMouth.into_tree_of(map, "1", "up"), "a way up whose far room is named up a tree leads into a tree")
 	check(not WayMouth.into_tree_of(map, "3", "up"), "a way up onto a rock does not lead into a tree")
 	check(not WayMouth.into_tree_of(map, "2", "down"), "a way down never leads into a tree")
+	rows["2"]["tree_model"] = TREE_PIECE
+	rows["2"]["tree_platform"] = 4.79
+	rows["4"]["tree_model"] = TREE_PIECE
+	rows["4"]["tree_platform"] = 4.79
+	BakedFixture.room_rows(map, rows)
+	var into: Dictionary = WayMouth.tree_of(map, "1", "up")
+	check(WayMouth.tree_model_of(into) == TREE_PIECE and float(into[WayMouth.TREE_PLATFORM]) == 4.79,
+		"a way up into a lone room up a tree carries that room's tree model and platform (%s)" % into)
+	check(WayMouth.tree_model_of(WayMouth.tree_of(map, "3", "up")).is_empty(), "a way up onto a rock carries no tree model")
+
+const TREE_PIECE: String = "houses_treehouse"
+
+func model_rim_checks() -> void:
+	var mesh: Mesh = RoomTrees.model_mesh(TREE_PIECE, 4.79)
+	if mesh == null:
+		failed = true
+		push_error("the tree model %s is not loaded" % TREE_PIECE)
+		return
+	var kinds: Array[String] = ["tree"]
+	kinds.append_array(WayShape.open_air_faced())
+	for kind: String in kinds:
+		var icon := PortalIcon.new()
+		root.add_child(icon)
+		icon.build_shaft_rim({"way": "up", "kind": kind, "size": Vector2(2.4, 1.8), WayMouth.OPEN_AIR: true, WayMouth.INTO_TREE: true,
+			WayMouth.TREE_MODEL: TREE_PIECE, WayMouth.TREE_PLATFORM: 4.79}, {}, "")
+		var model := icon.get_node_or_null(RoomTrees.MODEL_NODE) as MeshInstance3D
+		check(model != null and model.mesh == mesh, "the rim of a %s up into a lone room up a tree stands that room's tree model" % kind)
+		check(icon.get_node_or_null("Trunk") == null and icon.get_node_or_null("RockFace") == null, "a %s rim with the tree model draws no bare trunk nor rock" % kind)
+		if model != null:
+			var box: AABB = mesh.get_aabb()
+			var platform: Vector3 = model.transform * Vector3(box.get_center().x, box.position.y + 4.79, box.get_center().z)
+			check(absf(platform.y - PortalIcon.LANDING_TOP) < 0.01, "the tree model's platform meets the landing (%.3f)" % platform.y)
+			check((model.transform * Vector3(0.0, box.position.y, 0.0)).y < 0.0, "the tree model stands on the ground under the landing")
+		icon.queue_free()
+	var bare := PortalIcon.new()
+	root.add_child(bare)
+	bare.build_shaft_rim({"way": "up", "kind": "climb", "size": Vector2(2.4, 1.8), WayMouth.OPEN_AIR: true, WayMouth.INTO_TREE: false,
+		WayMouth.TREE_MODEL: TREE_PIECE, WayMouth.TREE_PLATFORM: 4.79}, {}, "")
+	check(bare.get_node_or_null(RoomTrees.MODEL_NODE) == null, "a way up that does not lead into a tree never stands a tree model")
+	bare.queue_free()
 
 func built_into_tree(kind: String) -> RoomWaysBuilder.Mesher:
 	var anchor: Dictionary = {"way": kind, WayMouth.FINISH: WayMouth.NATURAL, WayMouth.SEED: 0,

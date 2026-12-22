@@ -68,6 +68,53 @@ class LoneTreeRoom(unittest.TestCase):
         self.assertEqual(aloft_tree.installed_model(pieces={name: {"path": "res://a.glb"}}), name)
         self.assertGreater(float(data["platform"]), 0.0)
 
+    def test_the_named_model_is_installed_with_its_platform_inside_it(self):
+        from bake.shared import keyed_table
+        name = aloft_tree.installed_model()
+        self.assertTrue(name, "data/props/aloft_tree.json names a model that is installed")
+        piece = keyed_table.load(keyed_table.path_of(keyed_table.PIECES))[name]
+        self.assertLess(aloft_tree.platform_of(name), float(piece["height"]))
+
+
+class TreeRoomInASpace(unittest.TestCase):
+    class Layout:
+        WORLD = ""
+
+        def __init__(self, rooms):
+            self.rooms = rooms
+
+        def frame_of(self, rid):
+            return self.rooms[rid][0]
+
+        def cell_of(self, rid):
+            return self.rooms[rid][1]
+
+        def frame_rooms(self, frame):
+            return [rid for rid, (at, _) in self.rooms.items() if at == frame]
+
+    class Catalogue:
+        def field(self, rid, key):
+            return "the Road to Grey Havens"
+
+    def facts(self, rooms, aloft):
+        from types import SimpleNamespace
+        from unittest import mock
+        from bake.room_rules.room_facts import presentation
+        w = SimpleNamespace(layout=self.Layout(rooms), catalogue=self.Catalogue())
+        with mock.patch.object(presentation, "stands_aloft", lambda world, rid: rid in aloft), \
+                mock.patch.object(aloft_tree, "found_aloft", lambda: frozenset()), \
+                mock.patch.object(aloft_tree, "model_now", lambda: MODEL), \
+                mock.patch.object(aloft_tree, "kept_areas", lambda: frozenset()):
+            return {rid: presentation.tree_model(w, rid) for rid in rooms}
+
+    def test_a_lone_room_up_a_tree_in_a_space_is_the_tree_model(self):
+        rooms = {"perch": ("space:perch", (0, 0, 0)), "foot": ("", (0, 0, 0))}
+        self.assertEqual(self.facts(rooms, {"perch"}), {"perch": MODEL, "foot": ""})
+
+    def test_two_rooms_up_one_tree_in_a_space_keep_their_canopy(self):
+        rooms = {"low": ("space:tall", (0, 0, 0)), "high": ("space:tall", (0, 0, 1)), "elsewhere": ("space:other", (0, 0, 1))}
+        self.assertEqual(self.facts(rooms, {"low", "high", "elsewhere"}), {"low": "", "high": "", "elsewhere": MODEL})
+
 
 class CanopyOfATreeRoom(unittest.TestCase):
     def world(self):

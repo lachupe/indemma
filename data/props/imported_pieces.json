@@ -7488,7 +7488,14 @@
 			"centre": true,
 			"kit": "icons-1117",
 			"item": 5,
-			"what": "one huge dead hollow oak fallen on its side, 36 m long, an open dark end at each end (a torn root plate at the thick end), mossy furrowed bark, resting on its two ends with the middle clear; slightly bowed in plan"
+			"what": "one huge dead hollow oak fallen on its side, 36 m long, an open dark end at each end (a torn root plate at the thick end), mossy furrowed bark, resting on its two ends with the middle clear; slightly bowed in plan",
+			"entrance": {
+				"looks": [
+					"fallen_trunk"
+				],
+				"root": -1,
+				"body": 3.3
+			}
 		},
 		"icons_hythe_boathouse_elven": {
 			"folk": "elven",
@@ -11213,6 +11220,7 @@
 		"mapedits_c_tharbad_gate_tower": {
 			"path": "res://assets/props/meshy-mapedits-c/Tharbad_Gate_Tower.glb",
 			"width": 30.8295,
+			"wall_width": 21.6,
 			"depth": 23.9366,
 			"height": 17.5,
 			"centre": true,
@@ -12667,6 +12675,72 @@
 			"kit": "ruins-props-1219",
 			"item": 1,
 			"what": "a pile of large dressed grey granite building stones, stacked unevenly, chips and moss at their foot (about 1.5 m across, 1 m high)"
+		},
+		"tree_platform_eriador": {
+			"path": "res://assets/props/meshy-tree-platform/Tree_Platform_Eriador.glb",
+			"width": 14.4734,
+			"depth": 14.2101,
+			"height": 15,
+			"centre": true,
+			"kit": "tree-platform-eriador",
+			"item": 1,
+			"what": "an old broad Eriador oak about 15 m tall, crown about 14 m across, a plain square plank platform with a pole rail laid across its lower boughs near half its height, a ladder down; no house, no door, no hole in the trunk"
+		},
+		"tevy_hazel_shrub": {
+			"path": "res://assets/props/tevy-shrubs/Tevy_Hazel_Shrub.glb",
+			"lod": [
+				"res://assets/props/tevy-shrubs/Tevy_Hazel_Shrub_LOD1.glb",
+				"res://assets/props/tevy-shrubs/Tevy_Hazel_Shrub_LOD2.glb"
+			],
+			"width": 6.8986,
+			"depth": 5.9781,
+			"height": 4.6339,
+			"centre": true,
+			"kit": "tevy-shrubs",
+			"item": 1,
+			"what": "multi-stemmed hazel shrub about 4.5 m tall with an open crown of round toothed leaves, catkins and nuts"
+		},
+		"tevy_juniper_shrub": {
+			"path": "res://assets/props/tevy-shrubs/Tevy_Juniper_Shrub.glb",
+			"lod": [
+				"res://assets/props/tevy-shrubs/Tevy_Juniper_Shrub_LOD1.glb",
+				"res://assets/props/tevy-shrubs/Tevy_Juniper_Shrub_LOD2.glb"
+			],
+			"width": 2.1629,
+			"depth": 1.8232,
+			"height": 2.7762,
+			"centre": true,
+			"kit": "tevy-shrubs",
+			"item": 2,
+			"what": "dense column of prickly blue-green juniper needles on peeling red-brown stems with blue-black berries"
+		},
+		"tevy_bilberry_bush": {
+			"path": "res://assets/props/tevy-shrubs/Tevy_Bilberry_Bush.glb",
+			"lod": [
+				"res://assets/props/tevy-shrubs/Tevy_Bilberry_Bush_LOD1.glb",
+				"res://assets/props/tevy-shrubs/Tevy_Bilberry_Bush_LOD2.glb"
+			],
+			"width": 0.3619,
+			"depth": 0.3245,
+			"height": 0.359,
+			"centre": true,
+			"kit": "tevy-shrubs",
+			"item": 3,
+			"what": "low bilberry shrub about 35 cm tall with small oval leaves and a few ripe blue berries"
+		},
+		"tevy_heather_clump": {
+			"path": "res://assets/props/tevy-shrubs/Tevy_Heather_Clump.glb",
+			"lod": [
+				"res://assets/props/tevy-shrubs/Tevy_Heather_Clump_LOD1.glb",
+				"res://assets/props/tevy-shrubs/Tevy_Heather_Clump_LOD2.glb"
+			],
+			"width": 0.7315,
+			"depth": 0.689,
+			"height": 0.3951,
+			"centre": true,
+			"kit": "tevy-shrubs",
+			"item": 4,
+			"what": "flowering heather clump about 40 cm tall with dark green shoots and purple flower spikes"
 		}
 	}
 }

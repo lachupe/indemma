@@ -8,7 +8,7 @@ static func of(catalogue: MapCatalogue, key: String) -> Dictionary:
 	if catalogue == null:
 		return {}
 	if not catalogue.has_meta(HELD):
-		var path: String = BakeFolder.in_map(catalogue, FILE)
+		var path: String = MapBake.in_map(catalogue, FILE)
 		var data: Variant = JsonFile.read_quiet(path) if FileAccess.file_exists(path) else null
 		catalogue.set_meta(HELD, (data as Dictionary).get("rooms", {}) if data is Dictionary else {})
 	var entry: Variant = (catalogue.get_meta(HELD) as Dictionary).get(key, {})

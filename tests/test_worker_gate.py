@@ -52,6 +52,17 @@ class WorkerGate(Scratch):
         self.assertIn("gdlint", record["bad_checks"])
         self.assertFalse(gate_results.accepted(record, handover=True)[0])
 
+    def test_ruff_failure_blocks_the_worker_and_only_changed_python_is_checked(self):
+        self.write("tools/ruff_check.py", "import sys\nprint('ruff: args', sys.argv[1:])\nsys.exit(int(sys.argv[1] == 'check'))\n")
+        self.git("update-ref", "refs/remotes/origin/main", self.commit("fake ruff"))
+        self.write("tools/tool.py", "x = 1\n")
+        done = self.run_in("tools/quick_gate.sh", "--no-fetch", "--no-cache")
+        self.assertEqual(done.returncode, 1, done.stdout)
+        self.assertIn("ruff-files.txt", done.stdout)
+        record = json.loads((self.repo / ".git/gate-results" / f"{self.git('rev-parse', 'HEAD')}.json").read_text())
+        self.assertIn("ruff", record["bad_checks"])
+        self.assertFalse(gate_results.accepted(record, handover=True)[0])
+
     def test_worker_record_cannot_authorize_landing_and_phases_keep_map_checks(self):
         self.write("tests/architecture_smoke.gd", "# architecture\n")
         with (self.repo / "tests/tiers.txt").open("a") as out:

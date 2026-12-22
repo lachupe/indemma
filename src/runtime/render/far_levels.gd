@@ -25,6 +25,8 @@ static func with_levels(mesh: Mesh) -> Mesh:
 	if not mesh is ArrayMesh or mesh.get_script() != null or mesh.has_meta(MADE) or (mesh as ArrayMesh).get_blend_shape_count() > 0:
 		return mesh
 	var source := mesh as ArrayMesh
+	if carries_lods(source):
+		return mesh
 	var size: float = source.get_aabb().get_longest_axis_size()
 	if size <= 0.0 or not heavy(source):
 		return mesh
@@ -71,6 +73,18 @@ static func heavy(mesh: ArrayMesh) -> bool:
 		if (indexed if indexed > 0 else mesh.surface_get_array_len(surface)) / 3 >= TRIANGLES_LEAST:
 			return true
 	return false
+
+static func carries_lods(mesh: ArrayMesh) -> bool:
+	if mesh.get_surface_count() == 0:
+		return false
+	var found: bool = false
+	for surface: int in range(mesh.get_surface_count()):
+		if mesh.surface_get_primitive_type(surface) != Mesh.PRIMITIVE_TRIANGLES:
+			continue
+		found = true
+		if not has_own(mesh, surface):
+			return false
+	return found
 
 static func without(mesh: Mesh) -> StringName:
 	if mesh == null:

@@ -11,11 +11,49 @@
  "decision": null,
  "family": "building",
  "id": "building:tree-platform-eriador",
- "jobs": [],
- "models": [],
- "pictures": [],
+ "jobs": [
+  {
+   "at": "2026-12-21",
+   "credits": 15,
+   "job": "tree-platform-eriador-1221",
+   "model": "meshy-t2.5",
+   "texture_model": "meshy-n1",
+   "polys_asked": 6000,
+   "status": "SUCCEEDED",
+   "step": "image3d",
+   "task": "01a295ff-37e2-77c2-91e3-f324e0284a5e",
+   "tool": "meshy"
+  }
+ ],
+ "models": [
+  {
+   "by": "Laptop stabilization worker, on off-screen Blender stills (front, quarter, back, top) on the test machine, 2026-12-21",
+   "bytes": 4600964,
+   "file": "model.glb",
+   "installed": {
+    "asset": "assets/props/meshy-tree-platform/Tree_Platform_Eriador.glb",
+    "pack": "meshy-tree-platform-eriador-2026-12-21",
+    "piece": "tree_platform_eriador"
+   },
+   "job": "tree-platform-eriador-1221",
+   "md5": "97fc3972c14a3b576a8f5c95d21a3a50",
+   "verdict": "accepted",
+   "when": "2026-12-21",
+   "why": "a broad oak with a plank platform, pole rail and ladder in its lower boughs, no house or door, as the picture; 5598 triangles, never decimated. The ladder came rigid, not rope; the crown came brighter green than the picture (toned toward olive at install). Its deck stands at 0.47 of its height (7.06 of 15 m), so with the deck at one storey the tree is about 10.7 m tall, under the asked 14-16 m"
+  }
+ ],
+ "pictures": [
+  {
+   "batch": "2026-12-21-tree-platform",
+   "by": "codex (local Codex CLI)",
+   "id": "things/building/tree-platform-eriador",
+   "sha256": "5f18b738d9099766a08a32a6c78b1d9dc481a2c3316434a29230cbd6952a987d",
+   "verdict": "ok",
+   "when": "2026-12-21"
+  }
+ ],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "hand"
  }

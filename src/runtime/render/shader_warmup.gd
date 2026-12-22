@@ -145,7 +145,8 @@ const SPRITE_PROPERTIES: PackedStringArray = ["billboard", "shaded", "double_sid
 	"alpha_cut", "alpha_antialiasing_mode", "texture_filter", "transparent"]
 const PALETTE: String = "res://src/runtime/world/shaders/palette.gdshader"
 const PALETTE_FADE: String = "res://src/runtime/world/shaders/palette_fade.gdshader"
-const SHADER_FOLDER: String = "res://src/runtime/world/shaders"
+const SHADER_FOLDER: String = WarmMaterials.FOLDER
+const SHADER_FOLDERS: PackedStringArray = WarmMaterials.FOLDERS
 const SENTINEL_FRAMES: int = 120
 ## The pipeline cache's chunk on an Intel adapter while a start lasts (default_chunk()): what the round of 2026-10-07
 ## ran with. ANV's pipelines are about 0.4 MB each and the cache 135 to 168 MB there.
@@ -194,6 +195,7 @@ var warm_start: bool = false
 var let_in_pressed: bool = false
 var feature_groups: PackedStringArray = []
 var features_compiled: Callable
+var materials_compiled: Callable
 ## How the shader cache's files are counted, and where the pipeline cache is looked for (the tests give their own).
 var cache_files: Callable = ShaderWarmup.shader_cache_files
 var pipeline_cache_folder: String = PIPELINE_CACHE
@@ -596,7 +598,42 @@ func _exit_tree() -> void:
 
 # --- The kinds ----------------------------------------------------------------------------------------------------
 
-## What tells one kind from another.
+static func report_shader(phase: String, detail: String, shader_path: String = "") -> void:
+	if phase in ["start", "apply", "compat_start"]:
+		say_now("SHADER limits=" + JSON.stringify(SystemReport.limits()))
+	if not shader_path.is_empty():
+		var inputs := TypedRead.dict_of(JsonFile.fixed("res://data/render/shader_inputs.json"))
+		var counts := TypedRead.arr(TypedRead.dict(inputs, RenderPath.method()), shader_path)
+		detail += " tex_declared=%d tex_used=%d" % counts if counts.size() == 2 else " tex_declared=unknown tex_used=unknown"
+	var frame := Engine.get_process_frames()
+	var memory := ProcessMemory.read()
+	var available := TypedRead.num(OS.get_memory_info(), "available", -1.0)
+	var sample := "pipelines=%d rss_mb=%d peak_mb=%d swap_mb=%d available_mb=%d" % [pipelines_all(), memory["rss_mb"], memory["peak_mb"],
+		memory["swap_mb"], roundi(available / 1048576.0) if available >= 0.0 else -1]
+	sample += " video_mb=%s texture_mb=%d buffer_mb=%d" % [SystemReport.video_mem_used_mb(),
+		roundi(Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED) / 1048576.0),
+		roundi(Performance.get_monitor(Performance.RENDER_BUFFER_MEM_USED) / 1048576.0)]
+	say_now("SHADER phase=%s ms=%d frame=%d %s %s" % [
+		phase, Time.get_ticks_msec(), frame, sample, detail])
+
+
+static func graphics_context() -> String:
+	return "renderer=%s gpu=%s api=%s features=%s choices=%s land=%s/%s/%s shadows=%s cascades=%d model_textures=%s full_textures=%s character_textures=%s atlas=%s" % [
+		RenderPath.method(), RenderingServer.get_video_adapter_name(), RenderingServer.get_video_adapter_api_version(),
+		",".join(FeatureGroups.live_chosen()), JSON.stringify(FeatureGroups.live_words()), GraphicsSettings.live_land_detail(),
+		GraphicsSettings.live_land_mesh(), GraphicsSettings.live_land_light(), GraphicsSettings.live_shadows(), GraphicsSettings.live_cascades(),
+		GraphicsSettings.live_model_textures(), GraphicsSettings.live_full_textures(), GraphicsSettings.live_character_textures(), GraphicsSettings.live_atlas()]
+
+
+func report_kind(phase: String, kind: Dictionary, index: int) -> void:
+	var need := need_of(kind, needs)
+	var left := _queue.size() + _batch.size() + _showing.size() + _later.size()
+	if phase in ["bind", "show"]:
+		left += 1
+	report_shader(phase, "pass=%s index=%d shown=%d left=%d feature=%s heavy=%s kind=%s" % [
+		"tail" if tail else "start", index, shown, left, need.get("feature", ""), is_heavy(need), kind_id(kind)], TypedRead.text(kind, "m"))
+
+
 static func kind_id(kind: Dictionary) -> String:
 	return "%s#%d#%d#%d" % [str(kind.get("m", "")), int(kind.get("f", 0)), int(kind.get("p", Mesh.PRIMITIVE_TRIANGLES)),
 		1 if bool(kind.get("i", false)) else 0]
@@ -932,6 +969,7 @@ func begin(force: bool = false) -> void:
 		read_kinds()
 	needs = read_needs(shipped_path)
 	features_on = FeatureGroups.live_chosen()
+	report_shader("start", "%s %s device=%s groups=%s" % [graphics_context(), flags(), sentinel_key, ",".join(feature_groups)])
 	_enter_pass()
 	var parts: Array = pick(drawn_kinds(), needs, features_on)
 	_queue = parts[0]
@@ -944,6 +982,7 @@ func begin(force: bool = false) -> void:
 	_wait = CompileWait.new()
 	_wait.cap_ms = VIEW_CAP_MS
 	var observed: Dictionary = stamp_now()
+	report_shader("plan", "kinds=%d excluded=%d view=%s cache_files=%d" % [total, dropped, observed["view"], observed["shader_cache_files"]])
 	_cache_files0 = int(observed["shader_cache_files"])
 	_started_ms = Time.get_ticks_msec()
 	_pipelines0 = pipelines_all()
@@ -990,6 +1029,13 @@ static func pick(drawable: Array[Dictionary], table: Dictionary, given: PackedSt
 static func need_of(kind: Dictionary, table: Dictionary) -> Dictionary:
 	var found: Variant = table.get(str(kind["m"]), {})
 	return found if found is Dictionary else {}
+
+static func shown_compiled(plain: bool, wait: CompileWait) -> bool:
+	return plain or wait == null or not wait.timed_out
+
+func _note_shown(kind: Dictionary) -> void:
+	if materials_compiled.is_valid() and shown_compiled(pass_mode == Pass.PLAIN, _wait):
+		materials_compiled.call(PackedStringArray([str(kind["m"])]))
 
 static func is_heavy(need: Dictionary) -> bool:
 	return bool(need.get("heavy", false))
@@ -1042,7 +1088,7 @@ func _make_view() -> void:
 	_building = true
 	_view = SubViewport.new()
 	_view.name = "WarmView"
-	_view.size = Vector2i(128, 128)
+	_view.size = GraphicsSettings.glow_fit(Vector2i(128, 128))
 	_view.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	add_child(_view)
 	var camera := Camera3D.new()
@@ -1101,6 +1147,7 @@ func holding_load() -> bool:
 ## until they are compiled (see the header), or with Hold.HIDDEN its camera sees nothing of them; with Hold.NONE, and
 ## after the plain pass, it opens as after a warm one. `viewport` is the root's.
 func view_opening(viewport: Viewport) -> void:
+	report_shader("view_open", "stage=%s cold=%s" % [Stage.keys()[stage], cold])
 	_view_opened = true
 	if stage != Stage.AWAIT_VIEW:
 		return
@@ -1183,6 +1230,7 @@ func _released() -> void:
 		return
 	_released_frames = 0
 	_released_ms = Time.get_ticks_msec()
+	report_shader("view_shown", "shown=%d of %d capped=%s warm_start=%s" % [shown, total, capped, warm_start])
 	for counter: String in COUNTERS:
 		_counted[counter] = RenderingServer.get_rendering_info(COUNTERS[counter])
 
@@ -1319,6 +1367,8 @@ func _advance(frame_ms: float) -> void:
 				_paced("marks", 1)
 				_wait.begin(_since_ms, _asked_since, _wait_since_ms, _settle, _after_mark == Stage.ATTACH, warm_start)
 			elif _wait.through(now):
+				report_shader("wait_timeout" if _wait.timed_out else "wait_end", "next=%s marker_ms=%d quiet_ms=%d shown=%d" % [
+					STAGE_NAMES[_after_mark], _wait.marker_ms, _wait.quiet_ms, shown])
 				_paced("marker", _wait.marker_ms)
 				_paced("quiet", _wait.quiet_ms)
 				stage = _after_mark
@@ -1360,7 +1410,10 @@ func _advance(frame_ms: float) -> void:
 			if now < _pause_until_ms:
 				return
 			for index: int in range(mini(_show, _showing.size())):
-				(_showing.pop_front() as Node3D).visible = true
+				var piece := _showing.pop_front() as Node3D
+				report_kind("show", piece.get_meta(&"warm_kind"), shown + 1)
+				_note_shown(piece.get_meta(&"warm_kind"))
+				piece.visible = true
 				shown += 1
 				_showed = true
 			if _showed:
@@ -1389,6 +1442,8 @@ func _advance(frame_ms: float) -> void:
 				_stage_root.global_transform = _plain_place()
 				_plain_piece = _make_piece(kind)
 				if _plain_piece != null:
+					report_kind("show", kind, shown + 1)
+					_note_shown(kind)
 					_plain_piece.position = Vector3.ZERO
 					_plain_piece.visible = true
 					shown += 1
@@ -1505,6 +1560,7 @@ static func _files_under(path: String, depth: int) -> int:
 	return count
 
 func _end_set() -> void:
+	report_shader("pass_end", "pass=%s shown=%d skipped=%d capped=%s" % ["tail" if tail else "start", shown, skipped, capped])
 	if tail:
 		_end_tail()
 		return
@@ -1578,6 +1634,7 @@ func _begin_tail() -> void:
 	_queue = by_cost(_later, needs)
 	_later = []
 	tail_kinds = _queue.size()
+	report_shader("tail", "kinds=%d" % tail_kinds)
 	_kick = materials_of(_queue, needs)
 	_kick.append_array(unlisted(_kick))
 	_batch_size = BATCH_FIRST
@@ -1790,6 +1847,7 @@ func out_of_sight() -> bool:
 func _make_material(id: String) -> void:
 	if _materials.has(id):
 		return
+	report_shader("material", "pass=%s id=%s" % ["tail" if tail else "start", id], id)
 	if id.begins_with(STD):
 		var plain: BaseMaterial3D = plain_from(id)
 		if plain != null:
@@ -1843,6 +1901,7 @@ static func _short(id: String) -> String:
 
 ## Puts a kind on the stage, hidden: null where it cannot be made (counted in `skipped`).
 func _make_piece(kind: Dictionary) -> Node3D:
+	report_kind("bind", kind, _made + 1)
 	var id: String = str(kind["m"])
 	var spot := Vector3(_made % 16 * 0.3 - 2.4, 0.0, -float((_made / 16) % 16) * 0.3)
 	_made += 1
@@ -1861,6 +1920,7 @@ func _make_piece(kind: Dictionary) -> Node3D:
 				instance.skin = _skin
 			piece = instance
 	if piece == null:
+		report_kind("skipped", kind, _made)
 		skipped += 1
 		return null
 	piece.visible = false

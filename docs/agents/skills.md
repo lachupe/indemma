@@ -14,6 +14,7 @@ Starting, keeping and ending a session; the board, reports and the plan.
 - indemma-start-session — start or reset a session: goals, roadmap, role, where state lives.
 - indemma-context-check — context past 35-40 %: state note at a clean point, keep working.
 - indemma-channel — board messages, questions, acks, waiters, PLEASE LAND and LANDED.
+- indemma-deepseek — peak price check before a DeepSeek run; offer something else while it is costly.
 - indemma-report — the user's standing status report in its fixed format.
 - indemma-track-check — hold the discussion to the track goal at resume, steering, dispatch, landing and review.
 - indemma-goals — goals and progress from tickets and landings.
@@ -40,6 +41,7 @@ Finishing a branch, the coordinator's batch and bake, the store and shipping.
 - indemma-gate-and-hand-over — a worker finishes a branch: tests, gate, push, PLEASE LAND.
 - indemma-run-batch — the coordinator's landing batch: package, bake, resume, land.
 - indemma-found-and-bake — the found layer and release bake; does a branch need a bake.
+- indemma-gdscript — write or review GDScript: the style page, engine API lookup, the diff scan, the gate.
 - indemma-store-and-machine — the store, packs, keep/ and storage/, machine.conf and slots.
 - indemma-where-files-go — repo, knowledge, store, keep/ or storage/ for a file.
 - indemma-profiling — fps, frame time and stutters: perf_quick, Tracy, perf tours.
@@ -74,7 +76,7 @@ Asking for, making, fixing, rigging and cataloguing models.
 
 The live game, the picture machine and what players' clients learn.
 
-- indemma-live-play — online tests with the user's character (only on request).
+- indemma-live-play — whole-session tests: the stand-in MUME, or online with the user there.
 - indemma-take-pictures — the laptop's picture job from the coordinator's views lists.
 - indemma-apply-finds — apply players' play updates (items, exits, mobs) to the data.
 

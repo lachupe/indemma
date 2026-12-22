@@ -1,0 +1,4715 @@
+{
+ "about": "ruff findings allowed per script and rule (tools/ruff_check.py); counts only fall: prune",
+ "taken": "2026-12-21, ruff 0.17.8",
+ "scripts": {
+  "bake/bake_inputs.py": {
+   "E501": 1,
+   "F401": 1,
+   "I001": 3
+  },
+  "bake/bake_store_driver.py": {
+   "B905": 1,
+   "I001": 1
+  },
+  "bake/cave_shell/aprons.py": {
+   "B905": 1
+  },
+  "bake/cave_shell/checks.py": {
+   "I001": 1
+  },
+  "bake/cave_shell/field.py": {
+   "B905": 2,
+   "E501": 2,
+   "I001": 1,
+   "RUF007": 2
+  },
+  "bake/cave_shell/formations.py": {
+   "I001": 1,
+   "SIM108": 2,
+   "SIM114": 1
+  },
+  "bake/cave_shell/frame_slice.py": {
+   "RUF023": 1
+  },
+  "bake/cave_shell/masonry.py": {
+   "F401": 1,
+   "I001": 1
+  },
+  "bake/cave_shell/mesh.py": {
+   "B023": 35,
+   "B905": 2,
+   "I001": 1,
+   "RUF007": 1,
+   "SIM108": 1
+  },
+  "bake/cave_shell/outline.py": {
+   "B007": 1,
+   "B905": 1
+  },
+  "bake/cave_shell/query.py": {
+   "B905": 1
+  },
+  "bake/cave_shell/rooms.py": {
+   "E501": 2,
+   "F401": 1,
+   "F811": 7,
+   "I001": 2,
+   "RUF021": 1
+  },
+  "bake/cave_shell/secrets.py": {
+   "B023": 2,
+   "I001": 1
+  },
+  "bake/cave_shell/shell_members.py": {
+   "I001": 1
+  },
+  "bake/cave_shell/step.py": {
+   "E501": 2,
+   "I001": 3,
+   "SIM115": 1
+  },
+  "bake/cave_shell/tone.py": {
+   "F541": 1,
+   "RUF021": 1,
+   "SIM102": 1
+  },
+  "bake/cave_shell/ways.py": {
+   "B023": 4,
+   "B905": 2
+  },
+  "bake/cave_shell/zones.py": {
+   "B905": 1
+  },
+  "bake/coarse_plan/coarse_bodies.py": {
+   "F401": 1,
+   "F811": 1,
+   "F841": 2,
+   "I001": 2,
+   "RUF021": 1,
+   "SIM102": 4
+  },
+  "bake/coarse_plan/plan_world.py": {
+   "E501": 1,
+   "I001": 2,
+   "RUF021": 2
+  },
+  "bake/edge_land/answered_edges.py": {
+   "F401": 1,
+   "I001": 1
+  },
+  "bake/edge_land/answers.py": {
+   "B905": 1,
+   "I001": 1
+  },
+  "bake/edge_land/land_cells.py": {
+   "I001": 1
+  },
+  "bake/edge_land/transform_edge_land.py": {
+   "I001": 2,
+   "SIM102": 1
+  },
+  "bake/edges/accents.py": {
+   "SIM110": 1
+  },
+  "bake/edges/door_look.py": {
+   "I001": 1
+  },
+  "bake/edges/door_sites.py": {
+   "I001": 1
+  },
+  "bake/edges/doors.py": {
+   "I001": 2,
+   "SIM108": 1
+  },
+  "bake/edges/doorway_openings.py": {
+   "I001": 1
+  },
+  "bake/edges/doorways.py": {
+   "B905": 1
+  },
+  "bake/edges/edge_pieces.py": {
+   "I001": 1
+  },
+  "bake/edges/frames.py": {
+   "B905": 1,
+   "I001": 1,
+   "RUF021": 1
+  },
+  "bake/edges/kit_face.py": {
+   "B905": 1,
+   "I001": 1
+  },
+  "bake/edges/one_way.py": {
+   "I001": 1
+  },
+  "bake/edges/per_room.py": {
+   "I001": 1
+  },
+  "bake/edges/portal_look.py": {
+   "E501": 2,
+   "I001": 1
+  },
+  "bake/edges/portals.py": {
+   "I001": 1
+  },
+  "bake/edges/queued.py": {
+   "B905": 1,
+   "I001": 1
+  },
+  "bake/edges/records.py": {
+   "I001": 1
+  },
+  "bake/edges/runs.py": {
+   "B905": 1,
+   "I001": 1,
+   "RUF007": 1
+  },
+  "bake/edges/step.py": {
+   "E501": 1,
+   "F401": 4,
+   "I001": 1
+  },
+  "bake/edges/transform_edges.py": {
+   "I001": 1,
+   "SIM114": 1
+  },
+  "bake/edges/way_opening.py": {
+   "I001": 1
+  },
+  "bake/edges/way_sides.py": {
+   "B905": 2,
+   "I001": 1
+  },
+  "bake/facts/terrain_facts.py": {
+   "B007": 2,
+   "I001": 1,
+   "SIM103": 1
+  },
+  "bake/facts/transform_facts.py": {
+   "I001": 1
+  },
+  "bake/far/far_levels.py": {
+   "F401": 1,
+   "I001": 1
+  },
+  "bake/far/far_levels_file.py": {
+   "B905": 2,
+   "F401": 1
+  },
+  "bake/far/far_packed.py": {
+   "I001": 1
+  },
+  "bake/far/far_rasters.py": {
+   "B904": 1
+  },
+  "bake/far/far_world.py": {
+   "I001": 1
+  },
+  "bake/ground_owners/ground_owners.py": {
+   "B905": 1
+  },
+  "bake/held_over_drops.py": {
+   "I001": 1
+  },
+  "bake/inputs/core_claims.py": {
+   "B905": 1
+  },
+  "bake/inputs/folk.py": {
+   "I001": 1
+  },
+  "bake/inputs/hand_layers.py": {
+   "E501": 2,
+   "I001": 1,
+   "RUF021": 2,
+   "SIM102": 3
+  },
+  "bake/inputs/hand_readers.py": {
+   "B023": 1,
+   "F401": 1,
+   "I001": 1
+  },
+  "bake/inputs/ingest.py": {
+   "I001": 1,
+   "RUF021": 1,
+   "SIM102": 1
+  },
+  "bake/inputs/miniature_levels.py": {
+   "E501": 1,
+   "F401": 1,
+   "I001": 1,
+   "SIM108": 1
+  },
+  "bake/inputs/overlay_layer.py": {
+   "SIM108": 1
+  },
+  "bake/inputs/pandora_match.py": {
+   "B023": 1,
+   "B905": 1,
+   "F401": 1,
+   "I001": 2,
+   "SIM110": 1,
+   "SIM905": 1
+  },
+  "bake/inputs/readings_sides.py": {
+   "B007": 1,
+   "E501": 2,
+   "F401": 1,
+   "I001": 1,
+   "RUF021": 1,
+   "SIM115": 1
+  },
+  "bake/inputs/regions.py": {
+   "I001": 1
+  },
+  "bake/inputs/room_reading.py": {
+   "B006": 2,
+   "B007": 5,
+   "B904": 1,
+   "E501": 1,
+   "I001": 1,
+   "RUF001": 1,
+   "SIM401": 1,
+   "UP028": 1
+  },
+  "bake/inputs/side_readings.py": {
+   "I001": 1,
+   "SIM115": 1
+  },
+  "bake/inputs/sky.py": {
+   "I001": 1
+  },
+  "bake/inputs/spaces.py": {
+   "B035": 1,
+   "F401": 1,
+   "I001": 1
+  },
+  "bake/inputs/transform.py": {
+   "I001": 1,
+   "SIM108": 1,
+   "UP035": 1
+  },
+  "bake/land/arda.py": {
+   "B905": 3,
+   "I001": 1,
+   "RUF007": 3
+  },
+  "bake/land/arda_cache.py": {
+   "B905": 1,
+   "I001": 1,
+   "SIM105": 1
+  },
+  "bake/land/arda_rivers.py": {
+   "B905": 1
+  },
+  "bake/land/area_solve.py": {
+   "B007": 1,
+   "E501": 5,
+   "I001": 1,
+   "SIM114": 1
+  },
+  "bake/land/bank_levels.py": {
+   "I001": 1
+  },
+  "bake/shared/course_heights.py": {
+   "I001": 1
+  },
+  "bake/land/course_joins.py": {
+   "I001": 1
+  },
+  "bake/land/fine.py": {
+   "B007": 2,
+   "F401": 2,
+   "F841": 4,
+   "I001": 1,
+   "SIM300": 1
+  },
+  "bake/land/fine_stage.py": {
+   "E501": 1,
+   "I001": 4
+  },
+  "bake/land/hand.py": {
+   "B905": 2,
+   "E501": 1,
+   "F401": 1,
+   "I001": 1,
+   "RUF007": 1,
+   "SIM115": 3
+  },
+  "bake/land/horn_rule.py": {
+   "B905": 1,
+   "RUF007": 1
+  },
+  "bake/land/horns.py": {
+   "B905": 4,
+   "E501": 2,
+   "F841": 1,
+   "I001": 1,
+   "RUF007": 3
+  },
+  "bake/land/knowledge.py": {
+   "F401": 2,
+   "I001": 1
+  },
+  "bake/land/land_blend.py": {
+   "E501": 1
+  },
+  "bake/land/land_lay.py": {
+   "I001": 1
+  },
+  "bake/land/land_stage.py": {
+   "F401": 1,
+   "I001": 1
+  },
+  "bake/land/landform_field.py": {
+   "RUF012": 3
+  },
+  "bake/land/pits.py": {
+   "B905": 1,
+   "I001": 1
+  },
+  "bake/land/readings.py": {
+   "F401": 2,
+   "I001": 1,
+   "SIM102": 1
+  },
+  "bake/land/reads_before_windows.py": {
+   "I001": 1
+  },
+  "bake/land/relief_land.py": {
+   "B905": 1,
+   "I001": 2
+  },
+  "bake/land/room_heights.py": {
+   "B905": 3,
+   "E501": 3,
+   "F401": 2,
+   "I001": 1,
+   "RUF007": 1
+  },
+  "bake/land/sea.py": {
+   "B905": 1
+  },
+  "bake/land/sea_cliffs.py": {
+   "I001": 2
+  },
+  "bake/land/set_in.py": {
+   "I001": 1
+  },
+  "bake/land/settle.py": {
+   "B905": 1,
+   "E501": 1,
+   "F401": 2,
+   "SIM102": 1,
+   "SIM109": 2
+  },
+  "bake/land/settle_rows.py": {
+   "E501": 1
+  },
+  "bake/land/solve_regions.py": {
+   "I001": 1
+  },
+  "bake/land/solve_stage.py": {
+   "E501": 4,
+   "F841": 3,
+   "SIM105": 1
+  },
+  "bake/land/story.py": {
+   "E501": 2,
+   "F401": 5,
+   "F811": 1,
+   "I001": 2,
+   "RUF021": 1,
+   "SIM114": 2
+  },
+  "bake/land/valleys.py": {
+   "B905": 1,
+   "E501": 1
+  },
+  "bake/land/warp.py": {
+   "B905": 2,
+   "F841": 1,
+   "I001": 1,
+   "RUF007": 1
+  },
+  "bake/land/water_falls.py": {
+   "E501": 1
+  },
+  "bake/land/window_shared.py": {
+   "I001": 1
+  },
+  "bake/land_inputs/land_inputs.py": {
+   "B905": 2,
+   "I001": 2,
+   "SIM115": 1,
+   "UP034": 1
+  },
+  "bake/layout/baked_layout.py": {
+   "B905": 1
+  },
+  "bake/layout/land_layout.py": {
+   "B905": 2,
+   "SIM102": 1
+  },
+  "bake/layout/layout_rows.py": {
+   "B905": 2
+  },
+  "bake/layout/transform_layout.py": {
+   "I001": 1
+  },
+  "bake/layout_py/boundary_dump.py": {
+   "I001": 1,
+   "UP015": 2
+  },
+  "bake/layout_py/elevation_read.py": {
+   "B905": 1,
+   "F401": 1,
+   "SIM110": 1
+  },
+  "bake/layout_py/exact_compare.py": {
+   "B905": 3,
+   "RUF023": 1
+  },
+  "bake/layout_py/found_fresh.py": {
+   "B904": 2
+  },
+  "bake/layout_py/found_review.py": {
+   "B007": 1,
+   "SIM105": 1
+  },
+  "bake/layout_py/godot_math.py": {
+   "B905": 1
+  },
+  "bake/layout_py/godot_values.py": {
+   "F401": 1,
+   "RUF023": 1
+  },
+  "bake/layout_py/ground_choice.py": {
+   "B905": 1,
+   "F401": 2,
+   "I001": 1
+  },
+  "bake/layout_py/ground_edges.py": {
+   "B905": 1,
+   "I001": 1,
+   "SIM103": 1,
+   "SIM108": 2
+  },
+  "bake/layout_py/ground_model.py": {
+   "SIM108": 1
+  },
+  "bake/layout_py/ground_records.py": {
+   "I001": 1
+  },
+  "bake/layout_py/land_input.py": {
+   "SIM108": 1
+  },
+  "bake/layout_py/layout_facts.py": {
+   "I001": 1,
+   "SIM110": 1
+  },
+  "bake/layout_py/layout_found.py": {
+   "I001": 1
+  },
+  "bake/layout_py/layout_land.py": {
+   "I001": 1
+  },
+  "bake/layout_py/layout_placement.py": {
+   "I001": 1,
+   "RUF019": 1
+  },
+  "bake/layout_py/layout_seat.py": {
+   "I001": 1
+  },
+  "bake/layout_py/layout_spaces.py": {
+   "I001": 1
+  },
+  "bake/layout_py/map_catalogue.py": {
+   "B905": 1,
+   "I001": 1
+  },
+  "bake/layout_py/map_elevation.py": {
+   "F401": 1,
+   "F841": 1,
+   "I001": 1,
+   "SIM110": 1
+  },
+  "bake/layout_py/map_layout.py": {
+   "F401": 1,
+   "F811": 2,
+   "I001": 1,
+   "RUF021": 1
+  },
+  "bake/layout_py/overlay_check.py": {
+   "I001": 1
+  },
+  "bake/layout_py/overlay_load.py": {
+   "B905": 1,
+   "F401": 1,
+   "I001": 1
+  },
+  "bake/layout_py/overlay_reads.py": {
+   "SIM108": 1,
+   "SIM110": 1
+  },
+  "bake/layout_py/path_rules.py": {
+   "B905": 3,
+   "F401": 1,
+   "I001": 1,
+   "SIM109": 1,
+   "SIM110": 1
+  },
+  "bake/layout_py/rect_index.py": {
+   "B905": 1,
+   "F401": 1,
+   "F811": 1,
+   "I001": 1,
+   "SIM110": 2
+  },
+  "bake/layout_py/room_positions.py": {
+   "F401": 1,
+   "I001": 1,
+   "RUF019": 1,
+   "SIM109": 1,
+   "SIM114": 1
+  },
+  "bake/layout_py/rule_settings.py": {
+   "E501": 3,
+   "I001": 1
+  },
+  "bake/layout_py/rule_views.py": {
+   "I001": 1
+  },
+  "bake/layout_py/space_doors.py": {
+   "F401": 1,
+   "I001": 1,
+   "SIM108": 1
+  },
+  "bake/layout_py/space_elevation.py": {
+   "I001": 1,
+   "SIM102": 3,
+   "SIM212": 1
+  },
+  "bake/layout_py/space_entries.py": {
+   "I001": 1,
+   "SIM108": 1
+  },
+  "bake/layout_py/space_nesting.py": {
+   "F401": 2
+  },
+  "bake/layout_py/space_rules_load.py": {
+   "I001": 1
+  },
+  "bake/layout_py/storey_rule.py": {
+   "B023": 4,
+   "B905": 1,
+   "I001": 2
+  },
+  "bake/layout_py/storeys.py": {
+   "B008": 1,
+   "F401": 1,
+   "I001": 1
+  },
+  "bake/layout_py/terrain_facts.py": {
+   "I001": 1,
+   "SIM110": 1
+  },
+  "bake/layout_py/water_flow.py": {
+   "I001": 1
+  },
+  "bake/layout_py/world_surface.py": {
+   "SIM108": 1,
+   "SIM401": 14
+  },
+  "bake/layout_rooms/front_stairs.py": {
+   "I001": 1
+  },
+  "bake/layout_rooms/layout_emit.py": {
+   "F401": 2,
+   "I001": 1
+  },
+  "bake/layout_rooms/stair_pieces.py": {
+   "I001": 1
+  },
+  "bake/layout_rooms/transform_layout_rooms.py": {
+   "F841": 1,
+   "I001": 1
+  },
+  "bake/mountain/field.py": {
+   "B905": 2,
+   "F401": 1,
+   "I001": 1
+  },
+  "bake/needs.py": {
+   "I001": 1
+  },
+  "bake/paint/paint_stage.py": {
+   "I001": 3
+  },
+  "bake/paint/paint_tiles.py": {
+   "B905": 2
+  },
+  "bake/paint/surface_paint.py": {
+   "B007": 5,
+   "I001": 1,
+   "SIM108": 1
+  },
+  "bake/people/transform_people.py": {
+   "I001": 1
+  },
+  "bake/planes/abrupt_face.py": {
+   "F401": 4,
+   "I001": 2
+  },
+  "bake/planes/barrier_words.py": {
+   "I001": 1
+  },
+  "bake/planes/building_fronts.py": {
+   "B905": 2,
+   "E501": 1,
+   "I001": 8,
+   "RUF021": 1
+  },
+  "bake/planes/building_size.py": {
+   "B905": 1,
+   "I001": 1
+  },
+  "bake/planes/canyon_planes.py": {
+   "E501": 1,
+   "I001": 1
+  },
+  "bake/planes/crest_planes.py": {
+   "B023": 1,
+   "B905": 1,
+   "E501": 1,
+   "I001": 1,
+   "RUF007": 1
+  },
+  "bake/planes/deck_ends.py": {
+   "B007": 2,
+   "I001": 1
+  },
+  "bake/planes/entrance_fronts.py": {
+   "F401": 2,
+   "I001": 2
+  },
+  "bake/planes/face_kinds.py": {
+   "F401": 1,
+   "F841": 1,
+   "I001": 2,
+   "RUF023": 1,
+   "SIM115": 1
+  },
+  "bake/planes/footprint_levels.py": {
+   "I001": 2
+  },
+  "bake/planes/house_faults.py": {
+   "I001": 1
+  },
+  "bake/planes/instance_rules.py": {
+   "I001": 1,
+   "RUF001": 1,
+   "RUF021": 1
+  },
+  "bake/planes/join_pieces.py": {
+   "F401": 1,
+   "I001": 1
+  },
+  "bake/planes/land_features.py": {
+   "B007": 1,
+   "B023": 21,
+   "E501": 1,
+   "F401": 1,
+   "I001": 2,
+   "SIM102": 1
+  },
+  "bake/planes/massifs.py": {
+   "B905": 3,
+   "F401": 1,
+   "I001": 1,
+   "SIM115": 1,
+   "SIM300": 2
+  },
+  "bake/planes/mouth_choice.py": {
+   "I001": 1
+  },
+  "bake/planes/mouth_deck.py": {
+   "I001": 1
+  },
+  "bake/planes/mouth_frames.py": {
+   "E501": 1,
+   "I001": 1
+  },
+  "bake/planes/mouth_grid.py": {
+   "B905": 4
+  },
+  "bake/planes/mouth_held.py": {
+   "B905": 1,
+   "I001": 1
+  },
+  "bake/planes/mouth_land.py": {
+   "B905": 2,
+   "E501": 2,
+   "F401": 1,
+   "I001": 4
+  },
+  "bake/planes/mouth_setin.py": {
+   "I001": 1
+  },
+  "bake/planes/mouth_sunk.py": {
+   "E501": 1
+  },
+  "bake/planes/planes_context.py": {
+   "PT018": 1
+  },
+  "bake/planes/planes_faces.py": {
+   "B007": 9,
+   "B023": 4,
+   "B905": 4,
+   "E713": 1,
+   "F401": 5,
+   "F841": 1,
+   "I001": 4,
+   "SIM108": 1,
+   "SIM114": 1,
+   "SIM115": 1
+  },
+  "bake/planes/planes_faces_stage.py": {
+   "B007": 1,
+   "E501": 1,
+   "I001": 7,
+   "SIM115": 8
+  },
+  "bake/planes/planes_join.py": {
+   "B905": 2,
+   "E501": 5,
+   "I001": 9
+  },
+  "bake/planes/planes_keep.py": {
+   "B905": 3,
+   "I001": 1
+  },
+  "bake/planes/planes_region.py": {
+   "B007": 1,
+   "B905": 1,
+   "E501": 5,
+   "F401": 1,
+   "F841": 4,
+   "I001": 1
+  },
+  "bake/planes/room_planes.py": {
+   "B007": 7,
+   "B905": 1,
+   "I001": 1
+  },
+  "bake/planes/side_kinds.py": {
+   "B905": 1,
+   "I001": 1,
+   "SIM108": 1
+  },
+  "bake/planes/sites.py": {
+   "B905": 4,
+   "F401": 1,
+   "I001": 1
+  },
+  "bake/planes/word_cliffs.py": {
+   "B007": 1,
+   "B905": 4,
+   "F401": 1,
+   "I001": 2,
+   "SIM108": 1
+  },
+  "bake/play_zones.py": {
+   "B905": 6,
+   "I001": 1
+  },
+  "bake/props/contents.py": {
+   "B905": 1
+  },
+  "bake/props/decide.py": {
+   "B007": 1,
+   "F401": 1,
+   "F601": 1,
+   "I001": 1
+  },
+  "bake/props/transform_props.py": {
+   "F401": 1,
+   "I001": 2
+  },
+  "bake/props/word_rules.py": {
+   "SIM110": 1
+  },
+  "bake/recipe.py": {
+   "E501": 2,
+   "F841": 1,
+   "I001": 1
+  },
+  "bake/room_rules/model_doors.py": {
+   "I001": 1
+  },
+  "bake/room_rules/model_pool.py": {
+   "I001": 1
+  },
+  "bake/room_rules/room_facts/catalogue.py": {
+   "I001": 1
+  },
+  "bake/room_rules/room_facts/facts.py": {
+   "I001": 1
+  },
+  "bake/room_rules/room_facts/floor.py": {
+   "SIM110": 1,
+   "SIM212": 1
+  },
+  "bake/room_rules/room_facts/look.py": {
+   "B905": 1,
+   "I001": 1
+  },
+  "bake/room_rules/room_facts/maze.py": {
+   "B905": 1
+  },
+  "bake/room_rules/room_facts/overlay.py": {
+   "F401": 1,
+   "I001": 1
+  },
+  "bake/room_rules/room_facts/presentation.py": {
+   "I001": 1,
+   "RUF021": 1
+  },
+  "bake/room_rules/room_facts/sky.py": {
+   "I001": 1
+  },
+  "bake/room_rules/room_facts/stored_layout.py": {
+   "I001": 1
+  },
+  "bake/room_rules/room_facts/water.py": {
+   "I001": 1
+  },
+  "bake/room_rules/room_facts/wear.py": {
+   "E501": 1
+  },
+  "bake/room_rules/room_facts/words.py": {
+   "I001": 1
+  },
+  "bake/room_rules/room_facts/world.py": {
+   "F401": 2,
+   "I001": 1
+  },
+  "bake/room_rules/settle_input.py": {
+   "I001": 1,
+   "SIM102": 1
+  },
+  "bake/room_rules/side_records/boundary.py": {
+   "B905": 1,
+   "F402": 1,
+   "I001": 1,
+   "RUF021": 1,
+   "SIM102": 1,
+   "SIM114": 1
+  },
+  "bake/room_rules/side_records/door_models.py": {
+   "I001": 1
+  },
+  "bake/room_rules/wall_kits.py": {
+   "I001": 1
+  },
+  "bake/room_tiles/produce.py": {
+   "B904": 1,
+   "SIM115": 1
+  },
+  "bake/rooms/drawn_sides.py": {
+   "I001": 1
+  },
+  "bake/rooms/room_floors.py": {
+   "F401": 1,
+   "F811": 1,
+   "RUF021": 3
+  },
+  "bake/rooms/trail_rooms.py": {
+   "I001": 1,
+   "SIM110": 1
+  },
+  "bake/rooms/transform_rooms.py": {
+   "I001": 1,
+   "SIM108": 1
+  },
+  "bake/shape_checks.py": {
+   "B007": 11,
+   "B905": 6,
+   "E501": 1,
+   "F401": 2,
+   "F841": 2,
+   "I001": 2,
+   "RUF007": 1,
+   "SIM115": 6
+  },
+  "bake/shared/call_cache.py": {
+   "B905": 1,
+   "F401": 1,
+   "I001": 2,
+   "SIM105": 1
+  },
+  "bake/shared/code_ran.py": {
+   "B007": 1
+  },
+  "bake/shared/common.py": {
+   "F401": 1,
+   "SIM105": 1
+  },
+  "bake/shared/cover_codecs.py": {
+   "E501": 1
+  },
+  "bake/shared/dirty.py": {
+   "E501": 1,
+   "F401": 1
+  },
+  "bake/shared/game_file.py": {
+   "B905": 1
+  },
+  "bake/shared/grid.py": {
+   "F401": 1
+  },
+  "bake/shared/gzip_io.py": {
+   "SIM117": 1,
+   "UP035": 1
+  },
+  "bake/shared/keys.py": {
+   "F401": 1
+  },
+  "bake/shared/land_mask.py": {
+   "B905": 1
+  },
+  "bake/shared/lexicon.py": {
+   "I001": 1
+  },
+  "bake/shared/manifest.py": {
+   "E501": 2,
+   "F601": 2,
+   "I001": 1
+  },
+  "bake/shared/map_seed.py": {
+   "B905": 1,
+   "I001": 1,
+   "RUF023": 1
+  },
+  "bake/shared/mapxml.py": {
+   "F401": 2,
+   "I001": 1
+  },
+  "bake/shared/paths.py": {
+   "E401": 2,
+   "I001": 2,
+   "UP017": 1
+  },
+  "bake/shared/piece_runner.py": {
+   "B905": 3,
+   "E501": 1,
+   "I001": 1
+  },
+  "bake/shared/reads.py": {
+   "SIM105": 1
+  },
+  "bake/shared/rect_index.py": {
+   "SIM102": 1
+  },
+  "bake/shared/shapefile.py": {
+   "B905": 1,
+   "I001": 1
+  },
+  "bake/shared/snapshots.py": {
+   "E501": 1
+  },
+  "bake/shared/solver.py": {
+   "B007": 3,
+   "B905": 1
+  },
+  "bake/shared/stage_clocks.py": {
+   "B905": 2
+  },
+  "bake/shared/step_record.py": {
+   "E501": 1
+  },
+  "bake/shared/store.py": {
+   "I001": 2,
+   "SIM105": 1
+  },
+  "bake/shared/story_cache.py": {
+   "E501": 2,
+   "I001": 2
+  },
+  "bake/shared/surface_math.py": {
+   "F811": 2
+  },
+  "bake/shared/surface_resume.py": {
+   "B904": 1,
+   "I001": 1,
+   "SIM105": 2
+  },
+  "bake/shared/tile_order.py": {
+   "PT018": 1
+  },
+  "bake/shared/tile_pieces.py": {
+   "F841": 1,
+   "RUF022": 1
+  },
+  "bake/shared/touched.py": {
+   "E501": 1
+  },
+  "bake/shared/vec32.py": {
+   "B905": 4
+  },
+  "bake/shared/vocab.py": {
+   "E501": 1,
+   "I001": 1
+  },
+  "bake/shared/way_shape.py": {
+   "B905": 1,
+   "SIM103": 1
+  },
+  "bake/shared/world_io.py": {
+   "SIM300": 2
+  },
+  "bake/side_chunks/export.py": {
+   "I001": 1
+  },
+  "bake/side_chunks/produce.py": {
+   "I001": 1
+  },
+  "bake/side_chunks/table.py": {
+   "B905": 1,
+   "RUF023": 1
+  },
+  "bake/side_pieces/canyon_dress.py": {
+   "B905": 1
+  },
+  "bake/side_pieces/city_ring.py": {
+   "B007": 2,
+   "B023": 2,
+   "B905": 6,
+   "E501": 2,
+   "F841": 1,
+   "I001": 4,
+   "RUF021": 12,
+   "SIM300": 1
+  },
+  "bake/side_pieces/closer_band.py": {
+   "B905": 1
+  },
+  "bake/side_pieces/frame_land.py": {
+   "B905": 2,
+   "E501": 2,
+   "I001": 4
+  },
+  "bake/side_pieces/gap_rule.py": {
+   "B905": 1
+  },
+  "bake/side_pieces/hold_proofs.py": {
+   "RUF021": 3
+  },
+  "bake/side_pieces/kit_batches.py": {
+   "B905": 2,
+   "RUF007": 2
+  },
+  "bake/side_pieces/side_bodies.py": {
+   "B905": 1,
+   "E501": 1,
+   "I001": 2,
+   "RUF021": 1
+  },
+  "bake/side_pieces/side_canopy.py": {
+   "F401": 2,
+   "I001": 1
+  },
+  "bake/side_pieces/side_census.py": {
+   "B905": 3,
+   "SIM300": 1
+  },
+  "bake/side_pieces/side_city.py": {
+   "I001": 2,
+   "RUF021": 2,
+   "SIM102": 1
+  },
+  "bake/side_pieces/side_compose.py": {
+   "B007": 1,
+   "B023": 2,
+   "E501": 8,
+   "F401": 2,
+   "F841": 3,
+   "I001": 1,
+   "RUF021": 5,
+   "SIM110": 1
+  },
+  "bake/side_pieces/side_fallen.py": {
+   "I001": 1
+  },
+  "bake/side_pieces/side_frame.py": {
+   "E501": 1,
+   "F841": 1,
+   "RUF021": 2
+  },
+  "bake/side_pieces/side_frames.py": {
+   "B905": 3,
+   "E501": 11,
+   "F841": 1,
+   "I001": 3,
+   "RUF021": 6,
+   "SIM300": 1,
+   "UP034": 1
+  },
+  "bake/side_pieces/side_houses.py": {
+   "I001": 3
+  },
+  "bake/side_pieces/side_keys.py": {
+   "I001": 6
+  },
+  "bake/side_pieces/side_kits.py": {
+   "B905": 4,
+   "E501": 3,
+   "F401": 2,
+   "I001": 1,
+   "RUF021": 5
+  },
+  "bake/side_pieces/side_land.py": {
+   "B007": 1,
+   "B905": 2,
+   "E501": 1,
+   "I001": 1
+  },
+  "bake/side_pieces/side_miniature.py": {
+   "I001": 2,
+   "RUF021": 1
+  },
+  "bake/side_pieces/side_pieces.py": {
+   "B007": 1,
+   "B008": 2,
+   "B023": 4,
+   "B905": 4,
+   "E501": 20,
+   "F401": 3,
+   "F841": 1,
+   "I001": 5,
+   "RUF023": 1,
+   "SIM108": 1,
+   "SIM300": 1,
+   "UP034": 1
+  },
+  "bake/side_pieces/side_portals.py": {
+   "B905": 3,
+   "I001": 2
+  },
+  "bake/side_pieces/side_small.py": {
+   "E501": 1,
+   "F401": 1,
+   "I001": 6,
+   "RUF021": 2
+  },
+  "bake/side_pieces/side_stones.py": {
+   "F841": 1
+  },
+  "bake/side_pieces/side_stretches.py": {
+   "B007": 2,
+   "B905": 2,
+   "RUF007": 2
+  },
+  "bake/side_pieces/side_takers.py": {
+   "I001": 1
+  },
+  "bake/side_pieces/side_variants.py": {
+   "B905": 1
+  },
+  "bake/side_pieces/side_wall_openings.py": {
+   "RUF021": 1
+  },
+  "bake/side_pieces/side_water.py": {
+   "B905": 3
+  },
+  "bake/side_pieces/support.py": {
+   "I001": 1
+  },
+  "bake/side_pieces/way_clear.py": {
+   "SIM300": 1
+  },
+  "bake/side_plan/closed_sides.py": {
+   "E501": 3,
+   "I001": 3
+  },
+  "bake/side_plan/open_sides.py": {
+   "I001": 1
+  },
+  "bake/side_plan/side_facts.py": {
+   "I001": 3,
+   "SIM115": 2
+  },
+  "bake/side_plan/side_hand.py": {
+   "I001": 1
+  },
+  "bake/side_plan/side_record.py": {
+   "E501": 1
+  },
+  "bake/sockets/gem_fronts.py": {
+   "I001": 1
+  },
+  "bake/sockets/gem_layout.py": {
+   "B007": 1,
+   "I001": 1,
+   "SIM108": 2
+  },
+  "bake/sockets/gem_nodes.py": {
+   "I001": 1,
+   "RUF021": 2
+  },
+  "bake/sockets/socket_bed.py": {
+   "I001": 2,
+   "RUF021": 1
+  },
+  "bake/sockets/socket_fit.py": {
+   "B007": 2,
+   "B905": 1,
+   "I001": 4
+  },
+  "bake/step_folders.py": {
+   "B904": 2,
+   "E501": 1,
+   "I001": 1,
+   "SIM103": 1,
+   "SIM115": 1
+  },
+  "bake/straight_faces.py": {
+   "B905": 1,
+   "I001": 1,
+   "SIM108": 1
+  },
+  "bake/surface/corridor_rows.py": {
+   "B905": 1
+  },
+  "bake/surface/cover_field.py": {
+   "B905": 2,
+   "I001": 1
+  },
+  "bake/surface/cover_stage.py": {
+   "E501": 1,
+   "I001": 1
+  },
+  "bake/surface/desolation.py": {
+   "E501": 1,
+   "I001": 3
+  },
+  "bake/surface/house_pads.py": {
+   "I001": 1
+  },
+  "bake/surface/land_compile.py": {
+   "E501": 2,
+   "I001": 3,
+   "SIM115": 1,
+   "UP015": 1
+  },
+  "bake/surface/land_crest.py": {
+   "B905": 1,
+   "I001": 2,
+   "RUF007": 1
+  },
+  "bake/surface/land_edges.py": {
+   "I001": 1,
+   "RUF021": 2,
+   "SIM108": 1
+  },
+  "bake/surface/land_fields.py": {
+   "E501": 3
+  },
+  "bake/surface/land_heights.py": {
+   "F841": 1,
+   "SIM114": 1
+  },
+  "bake/surface/land_hills.py": {
+   "E501": 1,
+   "I001": 1
+  },
+  "bake/surface/land_looks.py": {
+   "F401": 1
+  },
+  "bake/surface/land_names.py": {
+   "I001": 1
+  },
+  "bake/surface/land_sides.py": {
+   "I001": 1
+  },
+  "bake/surface/land_trench.py": {
+   "I001": 1
+  },
+  "bake/surface/land_world.py": {
+   "I001": 1
+  },
+  "bake/surface/ridge_lips.py": {
+   "B905": 3,
+   "I001": 1
+  },
+  "bake/surface/road_surfaces.py": {
+   "PT018": 2
+  },
+  "bake/surface/surface_bake.py": {
+   "B905": 4,
+   "F841": 1,
+   "I001": 1,
+   "RUF007": 1,
+   "SIM401": 1
+  },
+  "bake/surface/surface_blades.py": {
+   "B905": 1,
+   "I001": 1,
+   "RUF007": 1,
+   "SIM300": 2
+  },
+  "bake/surface/surface_borders.py": {
+   "B905": 1,
+   "I001": 1,
+   "SIM108": 1
+  },
+  "bake/surface/surface_corridors.py": {
+   "I001": 1
+  },
+  "bake/surface/surface_cuts.py": {
+   "B905": 2,
+   "E501": 1,
+   "I001": 1,
+   "RUF007": 2
+  },
+  "bake/surface/surface_features.py": {
+   "I001": 1
+  },
+  "bake/surface/surface_io.py": {
+   "E501": 2,
+   "I001": 2
+  },
+  "bake/surface/surface_outputs.py": {
+   "I001": 1
+  },
+  "bake/surface/surface_plates.py": {
+   "B007": 1,
+   "B905": 3,
+   "F811": 1,
+   "I001": 1,
+   "SIM300": 1
+  },
+  "bake/surface/surface_rivers.py": {
+   "B905": 1,
+   "I001": 1,
+   "SIM108": 1
+  },
+  "bake/surface/surface_solve.py": {
+   "B007": 1
+  },
+  "bake/surface/surface_tile.py": {
+   "I001": 1
+  },
+  "bake/surface/surface_window.py": {
+   "F841": 1,
+   "I001": 1
+  },
+  "bake/tiles/pack.py": {
+   "I001": 1
+  },
+  "bake/tools/band_dry_run.py": {
+   "I001": 1
+  },
+  "bake/tools/cave_owner_census.py": {
+   "B023": 2,
+   "I001": 1,
+   "RUF021": 1
+  },
+  "bake/tools/cave_shell_census.py": {
+   "B007": 4,
+   "B905": 4,
+   "F401": 1,
+   "I001": 1,
+   "RUF007": 2
+  },
+  "bake/tools/compare.py": {
+   "B905": 1,
+   "I001": 1
+  },
+  "bake/tools/doors_census.py": {
+   "E501": 1,
+   "I001": 1
+  },
+  "bake/tools/edges_proof.py": {
+   "I001": 1
+  },
+  "bake/tools/ground_census.py": {
+   "E501": 1,
+   "I001": 1
+  },
+  "bake/tools/ground_spikes.py": {
+   "F401": 1,
+   "I001": 1
+  },
+  "bake/tools/key_reach.py": {
+   "B023": 1,
+   "B905": 2,
+   "E501": 1,
+   "SIM114": 1
+  },
+  "bake/tools/landmarks.py": {
+   "B905": 1,
+   "I001": 1
+  },
+  "bake/tools/layout_pieces.py": {
+   "B905": 1,
+   "I001": 1
+  },
+  "bake/tools/marsh_census.py": {
+   "F401": 2,
+   "I001": 1,
+   "SIM300": 1
+  },
+  "bake/tools/materials_census.py": {
+   "I001": 1
+  },
+  "bake/tools/pandora_survey.py": {
+   "F401": 2,
+   "I001": 1
+  },
+  "bake/tools/pieces_proof.py": {
+   "I001": 1
+  },
+  "bake/tools/place_walls_census.py": {
+   "E501": 7,
+   "F401": 1,
+   "F841": 1,
+   "I001": 7,
+   "RUF012": 1,
+   "RUF021": 4,
+   "RUF023": 1
+  },
+  "bake/tools/road_looks_census.py": {
+   "F401": 1,
+   "F841": 2
+  },
+  "bake/tools/room_facts_fixture.py": {
+   "B905": 1,
+   "I001": 5,
+   "RUF019": 3
+  },
+  "bake/tools/seat_census.py": {
+   "I001": 1,
+   "RUF021": 1
+  },
+  "bake/tools/separator_audit.py": {
+   "F401": 2,
+   "I001": 2
+  },
+  "bake/tools/stage_twice.py": {
+   "B905": 3,
+   "I001": 1,
+   "RUF007": 1
+  },
+  "bake/tools/stair_bounds_census.py": {
+   "I001": 1,
+   "SIM115": 5
+  },
+  "bake/tools/two_surfaces_census.py": {
+   "B905": 1,
+   "I001": 2
+  },
+  "bake/tools/verify.py": {
+   "F401": 23,
+   "I001": 2
+  },
+  "bake/tools/vertical_ways_census.py": {
+   "I001": 2,
+   "SIM109": 1
+  },
+  "bake/tools/walk_depth.py": {
+   "I001": 2
+  },
+  "bake/tools/wall_owners_census.py": {
+   "B905": 1,
+   "I001": 1,
+   "SIM115": 1
+  },
+  "bake/tools/ways_census.py": {
+   "I001": 2,
+   "RUF021": 1
+  },
+  "bake/verification/checks.py": {
+   "F401": 1,
+   "I001": 4,
+   "SIM115": 3
+  },
+  "bake/water/banks.py": {
+   "B905": 2,
+   "I001": 1
+  },
+  "bake/water/bridges_under.py": {
+   "B007": 1,
+   "F401": 1,
+   "I001": 1
+  },
+  "bake/water/dock_root.py": {
+   "I001": 2
+  },
+  "bake/water/dock_water.py": {
+   "I001": 1
+  },
+  "bake/water/dock_wet.py": {
+   "B905": 1,
+   "I001": 1
+  },
+  "bake/water/falls.py": {
+   "B023": 1,
+   "F401": 1,
+   "F811": 1,
+   "I001": 1
+  },
+  "bake/water/marsh.py": {
+   "B905": 2,
+   "F402": 1,
+   "I001": 1,
+   "SIM300": 24
+  },
+  "bake/water/mouth_water.py": {
+   "F401": 1,
+   "I001": 1
+  },
+  "bake/water/outlines.py": {
+   "B905": 1,
+   "E501": 2,
+   "RUF034": 1
+  },
+  "bake/water/water_bake.py": {
+   "B007": 3,
+   "B023": 7,
+   "B905": 8,
+   "E501": 3,
+   "F841": 1,
+   "I001": 2,
+   "SIM108": 2,
+   "SIM300": 4
+  },
+  "bake/water/water_channels.py": {
+   "I001": 1
+  },
+  "bake/water/water_courses.py": {
+   "E501": 1,
+   "I001": 1
+  },
+  "bake/water/water_ends.py": {
+   "F401": 1
+  },
+  "bake/water/water_grid.py": {
+   "I001": 1
+  },
+  "bake/water/water_joins.py": {
+   "F401": 5,
+   "I001": 1
+  },
+  "bake/water/water_model.py": {
+   "B905": 2,
+   "RUF007": 1
+  },
+  "bake/water/water_pieces.py": {
+   "F401": 3
+  },
+  "bake/water/water_spikes.py": {
+   "B905": 3,
+   "SIM115": 1
+  },
+  "bake/water/water_verdict.py": {
+   "B007": 2,
+   "B905": 5,
+   "E501": 1,
+   "I001": 5,
+   "SIM108": 1
+  },
+  "bake/ways/deck_ends.py": {
+   "I001": 1
+  },
+  "bake/ways/gate_pieces.py": {
+   "I001": 1
+  },
+  "bake/ways/gate_queue.py": {
+   "SIM108": 1
+  },
+  "bake/ways/ground_anchor.py": {
+   "I001": 1
+  },
+  "bake/ways/ground_between.py": {
+   "B905": 1,
+   "I001": 1
+  },
+  "bake/ways/ground_ends.py": {
+   "I001": 1
+  },
+  "bake/ways/ground_faces.py": {
+   "SIM102": 1
+  },
+  "bake/ways/ground_passage.py": {
+   "I001": 1
+  },
+  "bake/ways/ground_piece.py": {
+   "I001": 1
+  },
+  "bake/ways/ground_placed.py": {
+   "I001": 1
+  },
+  "bake/ways/ground_plan.py": {
+   "I001": 1
+  },
+  "bake/ways/inside_stand.py": {
+   "I001": 1
+  },
+  "bake/ways/kinds.py": {
+   "F401": 1,
+   "I001": 1
+  },
+  "bake/ways/land_ways.py": {
+   "F401": 1,
+   "I001": 1
+  },
+  "bake/ways/ledge_courses.py": {
+   "I001": 1
+  },
+  "bake/ways/placed_ways.py": {
+   "B905": 1,
+   "F841": 1,
+   "I001": 1,
+   "SIM401": 1
+  },
+  "bake/ways/room_clear.py": {
+   "I001": 1,
+   "SIM109": 1
+  },
+  "bake/ways/room_finish.py": {
+   "I001": 1
+  },
+  "bake/ways/seat_pieces.py": {
+   "I001": 1
+  },
+  "bake/ways/seat_queue.py": {
+   "I001": 3
+  },
+  "bake/ways/shell_ways.py": {
+   "I001": 1
+  },
+  "bake/ways/way_columns.py": {
+   "I001": 1
+  },
+  "bake/ways/way_heights.py": {
+   "I001": 1
+  },
+  "bake/ways/way_lean.py": {
+   "F401": 1,
+   "I001": 1
+  },
+  "bake/ways/way_records.py": {
+   "E501": 2,
+   "I001": 1
+  },
+  "bake/world_bake.py": {
+   "E501": 20,
+   "F401": 62,
+   "F811": 1,
+   "I001": 5,
+   "UP045": 2
+  },
+  "tests/cover_field_sample.py": {
+   "I001": 1
+  },
+  "tests/far_levels_sample.py": {
+   "I001": 1
+  },
+  "tests/fixtures/key_reach/bake/beta.py": {
+   "F401": 1
+  },
+  "tests/fixtures/key_reach/tools/entry.py": {
+   "I001": 1
+  },
+  "tests/found_reads_support.py": {
+   "B023": 1,
+   "B905": 2
+  },
+  "tests/import_contracts_support.py": {
+   "B905": 1,
+   "RUF021": 1,
+   "SIM108": 1,
+   "SIM114": 5
+  },
+  "tests/quick_gate_support.py": {
+   "E501": 3,
+   "F401": 2,
+   "I001": 2
+  },
+  "tests/shared_split.py": {
+   "E501": 1,
+   "I001": 1,
+   "SIM115": 3
+  },
+  "tests/test_abrupt_face.py": {
+   "B905": 2,
+   "I001": 2,
+   "SIM905": 1
+  },
+  "tests/test_accept.py": {
+   "I001": 1,
+   "PT008": 3
+  },
+  "tests/test_agent_efficiency.py": {
+   "I001": 1
+  },
+  "tests/test_agent_skills.py": {
+   "SIM115": 3
+  },
+  "tests/test_agent_types.py": {
+   "I001": 2
+  },
+  "tests/test_aloft_tree.py": {
+   "I001": 1,
+   "PT008": 3,
+   "RUF012": 2
+  },
+  "tests/test_arch_verdicts.py": {
+   "I001": 1
+  },
+  "tests/test_arda_rivers.py": {
+   "B905": 4
+  },
+  "tests/test_arrow_census.py": {
+   "RUF015": 1
+  },
+  "tests/test_ask_user.py": {
+   "I001": 1
+  },
+  "tests/test_asset_jobs.py": {
+   "I001": 1
+  },
+  "tests/test_asset_list.py": {
+   "I001": 2,
+   "RUF012": 2
+  },
+  "tests/test_asset_names.py": {
+   "I001": 1
+  },
+  "tests/test_assets_tool.py": {
+   "I001": 1
+  },
+  "tests/test_bake_call_arity.py": {
+   "B905": 1,
+   "RUF012": 1
+  },
+  "tests/test_bake_clock.py": {
+   "PT008": 6
+  },
+  "tests/test_bake_import_contracts.py": {
+   "I001": 1
+  },
+  "tests/test_bake_input_reads.py": {
+   "I001": 1
+  },
+  "tests/test_bake_inputs_contract.py": {
+   "I001": 1
+  },
+  "tests/test_bake_knobs.py": {
+   "E501": 1
+  },
+  "tests/test_bake_layering.py": {
+   "SIM115": 1
+  },
+  "tests/test_bake_manifest.py": {
+   "I001": 3,
+   "RUF012": 1,
+   "SIM115": 1
+  },
+  "tests/test_bake_needs.py": {
+   "F401": 1,
+   "I001": 1,
+   "SIM115": 1
+  },
+  "tests/test_bake_recipe.py": {
+   "E501": 4,
+   "I001": 1,
+   "RUF012": 2
+  },
+  "tests/test_bake_replay_keeps.py": {
+   "I001": 1,
+   "SIM117": 4
+  },
+  "tests/test_bake_rules.py": {
+   "B007": 1,
+   "B905": 4,
+   "E501": 2,
+   "I001": 1,
+   "RUF007": 4,
+   "SIM115": 1
+  },
+  "tests/test_bake_scratch.py": {
+   "SIM117": 1
+  },
+  "tests/test_bake_script_paths.py": {
+   "I001": 1,
+   "SIM105": 1
+  },
+  "tests/test_bake_snapshots.py": {
+   "B017": 1,
+   "I001": 3
+  },
+  "tests/test_bake_spaces.py": {
+   "I001": 1
+  },
+  "tests/test_bake_speedups.py": {
+   "B007": 4,
+   "B905": 4,
+   "E501": 1,
+   "I001": 9,
+   "PT008": 7,
+   "SIM115": 8
+  },
+  "tests/test_baked_layout_pieces.py": {
+   "I001": 1,
+   "SIM117": 1
+  },
+  "tests/test_banks.py": {
+   "F841": 1,
+   "I001": 1
+  },
+  "tests/test_bare_mouth.py": {
+   "I001": 1
+  },
+  "tests/test_battlements.py": {
+   "B007": 3,
+   "I001": 1
+  },
+  "tests/test_bed_outline.py": {
+   "I001": 1
+  },
+  "tests/test_bed_rim.py": {
+   "I001": 1
+  },
+  "tests/test_blender_kit.py": {
+   "F401": 1,
+   "I001": 1
+  },
+  "tests/test_bridge_catalogue.py": {
+   "I001": 1
+  },
+  "tests/test_bridges_under.py": {
+   "E501": 1,
+   "F841": 3,
+   "I001": 1,
+   "RUF012": 6
+  },
+  "tests/test_building_fronts.py": {
+   "B905": 1,
+   "I001": 1,
+   "RUF012": 1
+  },
+  "tests/test_building_rooms.py": {
+   "E501": 1
+  },
+  "tests/test_building_size.py": {
+   "I001": 1
+  },
+  "tests/test_bulk_images.py": {
+   "SIM115": 2
+  },
+  "tests/test_call_cache.py": {
+   "I001": 1,
+   "SIM117": 1
+  },
+  "tests/test_canyon_body.py": {
+   "I001": 2
+  },
+  "tests/test_canyon_rivers.py": {
+   "I001": 1
+  },
+  "tests/test_capture_review.py": {
+   "E501": 1
+  },
+  "tests/test_cave_owner_census.py": {
+   "I001": 1
+  },
+  "tests/test_cave_shell.py": {
+   "B007": 1,
+   "E501": 1,
+   "F841": 5,
+   "I001": 7,
+   "PT008": 2,
+   "SIM300": 2
+  },
+  "tests/test_cave_shell_census.py": {
+   "B905": 1,
+   "I001": 2
+  },
+  "tests/test_cave_shell_closed.py": {
+   "B905": 1,
+   "I001": 1
+  },
+  "tests/test_cave_shell_identity.py": {
+   "I001": 2
+  },
+  "tests/test_cave_shell_ways.py": {
+   "F841": 1,
+   "I001": 4
+  },
+  "tests/test_cavern_space.py": {
+   "I001": 1
+  },
+  "tests/test_changelog_roll.py": {
+   "SIM115": 6
+  },
+  "tests/test_chatgpt_review.py": {
+   "I001": 1,
+   "UP012": 1
+  },
+  "tests/test_city_ring.py": {
+   "E501": 1,
+   "I001": 4,
+   "RUF012": 1
+  },
+  "tests/test_climb_to_bridge_no_stairs.py": {
+   "B905": 1,
+   "RUF012": 1
+  },
+  "tests/test_closed_opened_census.py": {
+   "RUF012": 2
+  },
+  "tests/test_coarse_bodies.py": {
+   "B007": 7,
+   "B905": 3,
+   "I001": 6,
+   "PT008": 2,
+   "RUF007": 1
+  },
+  "tests/test_coast_stands_back.py": {
+   "B007": 1,
+   "F401": 1
+  },
+  "tests/test_code_one_rule.py": {
+   "F401": 1,
+   "I001": 2
+  },
+  "tests/test_code_ran.py": {
+   "F841": 1,
+   "I001": 1,
+   "RUF012": 1,
+   "SIM117": 10
+  },
+  "tests/test_code_sets.py": {
+   "F401": 1,
+   "I001": 1
+  },
+  "tests/test_constraint_pieces.py": {
+   "B905": 1,
+   "I001": 1
+  },
+  "tests/test_context_pack.py": {
+   "I001": 1
+  },
+  "tests/test_core_claims.py": {
+   "RUF012": 2
+  },
+  "tests/test_count_bands.py": {
+   "RUF012": 2
+  },
+  "tests/test_course_heights.py": {
+   "I001": 1
+  },
+  "tests/test_cover_bin_readers.py": {
+   "SIM115": 1
+  },
+  "tests/test_cover_codecs.py": {
+   "B905": 2,
+   "I001": 1,
+   "SIM115": 2
+  },
+  "tests/test_cover_field.py": {
+   "I001": 3
+  },
+  "tests/test_cover_look.py": {
+   "B007": 1,
+   "I001": 1,
+   "SIM115": 1
+  },
+  "tests/test_cover_stage.py": {
+   "B905": 2,
+   "I001": 1
+  },
+  "tests/test_crest_compile.py": {
+   "B905": 1,
+   "I001": 1
+  },
+  "tests/test_crest_land.py": {
+   "F401": 1,
+   "I001": 1
+  },
+  "tests/test_culture_floors.py": {
+   "SIM115": 3
+  },
+  "tests/test_curtain_walls.py": {
+   "I001": 1
+  },
+  "tests/test_cut_off_ways.py": {
+   "I001": 1
+  },
+  "tests/test_data_not_code.py": {
+   "I001": 1
+  },
+  "tests/test_deck_abutments.py": {
+   "SIM115": 1
+  },
+  "tests/test_deck_owner.py": {
+   "I001": 2
+  },
+  "tests/test_desolation.py": {
+   "SIM117": 1
+  },
+  "tests/test_dirty.py": {
+   "I001": 2,
+   "SIM117": 1
+  },
+  "tests/test_discover.py": {
+   "SIM115": 1
+  },
+  "tests/test_door_fit.py": {
+   "I001": 5,
+   "RUF012": 3
+  },
+  "tests/test_doorways.py": {
+   "SIM300": 1
+  },
+  "tests/test_drawn_cell.py": {
+   "SIM105": 1
+  },
+  "tests/test_drawn_sides.py": {
+   "I001": 1
+  },
+  "tests/test_edge_record.py": {
+   "B905": 2
+  },
+  "tests/test_edge_records.py": {
+   "I001": 1
+  },
+  "tests/test_edges_checks.py": {
+   "I001": 1,
+   "PT008": 3,
+   "RUF012": 2,
+   "SIM117": 3
+  },
+  "tests/test_edges_door_look.py": {
+   "I001": 1
+  },
+  "tests/test_edges_doors.py": {
+   "I001": 1,
+   "PT008": 4
+  },
+  "tests/test_edges_doorways.py": {
+   "I001": 1,
+   "PT008": 3
+  },
+  "tests/test_edges_earth_wall.py": {
+   "I001": 1
+  },
+  "tests/test_edges_frames.py": {
+   "PT008": 12
+  },
+  "tests/test_edges_houses.py": {
+   "B905": 1,
+   "PT008": 8
+  },
+  "tests/test_edges_kits.py": {
+   "I001": 1,
+   "PT008": 3
+  },
+  "tests/test_edges_land_if.py": {
+   "B007": 1,
+   "E501": 1,
+   "I001": 1
+  },
+  "tests/test_edges_per_room.py": {
+   "B007": 1,
+   "B023": 1,
+   "F401": 1,
+   "I001": 1,
+   "PT008": 1,
+   "SIM117": 1
+  },
+  "tests/test_edges_portals.py": {
+   "I001": 1,
+   "PT008": 2,
+   "RUF012": 1
+  },
+  "tests/test_edges_records.py": {
+   "I001": 1,
+   "RUF012": 2
+  },
+  "tests/test_edges_runs.py": {
+   "B905": 1,
+   "PT008": 2,
+   "RUF007": 1
+  },
+  "tests/test_edges_side_look.py": {
+   "I001": 1
+  },
+  "tests/test_edges_sides.py": {
+   "I001": 1,
+   "PT008": 5,
+   "RUF012": 4
+  },
+  "tests/test_edges_unfound_closure.py": {
+   "B023": 3,
+   "I001": 1
+  },
+  "tests/test_entrance_census.py": {
+   "I001": 1
+  },
+  "tests/test_entrance_fronts.py": {
+   "RUF012": 1
+  },
+  "tests/test_entrance_report.py": {
+   "B023": 3,
+   "I001": 2
+  },
+  "tests/test_exit_rule.py": {
+   "E501": 1,
+   "I001": 1,
+   "RUF015": 1
+  },
+  "tests/test_exit_window_stage.py": {
+   "I001": 1
+  },
+  "tests/test_exit_windows.py": {
+   "RUF012": 1
+  },
+  "tests/test_export_filters.py": {
+   "B023": 1
+  },
+  "tests/test_ext_review.py": {
+   "F401": 1,
+   "I001": 1,
+   "UP012": 1
+  },
+  "tests/test_face_cover.py": {
+   "B905": 1,
+   "RUF007": 1
+  },
+  "tests/test_face_kinds.py": {
+   "I001": 1
+  },
+  "tests/test_face_line.py": {
+   "RUF012": 1
+  },
+  "tests/test_fact_owners.py": {
+   "RUF012": 2
+  },
+  "tests/test_falls.py": {
+   "I001": 1,
+   "SIM115": 1
+  },
+  "tests/test_far_levels.py": {
+   "B905": 1,
+   "I001": 1,
+   "RUF012": 1,
+   "RUF015": 1,
+   "SIM115": 2
+  },
+  "tests/test_far_levels_file.py": {
+   "B905": 2,
+   "I001": 1,
+   "RUF007": 1,
+   "RUF012": 1,
+   "SIM117": 1
+  },
+  "tests/test_far_levels_not_drawn_in_play.py": {
+   "I001": 1,
+   "SIM115": 1
+  },
+  "tests/test_finds_pull.py": {
+   "I001": 2
+  },
+  "tests/test_finds_updates.py": {
+   "I001": 1
+  },
+  "tests/test_fixes_trailer.py": {
+   "RUF012": 1
+  },
+  "tests/test_folk_people.py": {
+   "I001": 1
+  },
+  "tests/test_folk_sizes.py": {
+   "B007": 1,
+   "I001": 1
+  },
+  "tests/test_found_fresh.py": {
+   "I001": 2,
+   "SIM117": 1
+  },
+  "tests/test_found_gd_outside_bake.py": {
+   "I001": 1
+  },
+  "tests/test_found_layer_sum.py": {
+   "I001": 1,
+   "SIM117": 1
+  },
+  "tests/test_found_review.py": {
+   "B023": 6,
+   "SIM117": 3
+  },
+  "tests/test_frame_land.py": {
+   "B007": 1,
+   "B905": 1,
+   "E501": 1,
+   "I001": 2
+  },
+  "tests/test_front_stair_plates.py": {
+   "I001": 1,
+   "RUF012": 3
+  },
+  "tests/test_front_stairs.py": {
+   "E501": 1,
+   "F401": 1,
+   "I001": 2,
+   "RUF015": 1,
+   "SIM114": 1
+  },
+  "tests/test_game_file.py": {
+   "I001": 1
+  },
+  "tests/test_gate_not_towers.py": {
+   "I001": 1
+  },
+  "tests/test_gdlint_check.py": {
+   "F401": 1
+  },
+  "tests/test_gem_draft.py": {
+   "I001": 1
+  },
+  "tests/test_gem_fit.py": {
+   "I001": 1,
+   "RUF012": 2
+  },
+  "tests/test_gem_layout.py": {
+   "I001": 2,
+   "RUF012": 1
+  },
+  "tests/test_gem_leaves.py": {
+   "I001": 1,
+   "RUF012": 1
+  },
+  "tests/test_gem_nodes.py": {
+   "I001": 1
+  },
+  "tests/test_gem_study.py": {
+   "I001": 1
+  },
+  "tests/test_gems.py": {
+   "I001": 1
+  },
+  "tests/test_godot_reach.py": {
+   "I001": 1
+  },
+  "tests/test_godot_read.py": {
+   "F401": 1
+  },
+  "tests/test_godot_slot.py": {
+   "B007": 1
+  },
+  "tests/test_godot_step_sums.py": {
+   "F401": 1
+  },
+  "tests/test_ground_ways.py": {
+   "B905": 2,
+   "I001": 2,
+   "RUF012": 1
+  },
+  "tests/test_hand_face_lines.py": {
+   "I001": 2,
+   "RUF012": 1
+  },
+  "tests/test_hand_layers.py": {
+   "I001": 2,
+   "RUF012": 1
+  },
+  "tests/test_hand_parity.py": {
+   "I001": 1
+  },
+  "tests/test_hand_receipts.py": {
+   "F401": 1,
+   "I001": 1,
+   "RUF012": 3,
+   "SIM117": 1
+  },
+  "tests/test_hand_room_key_readers.py": {
+   "I001": 1
+  },
+  "tests/test_hand_room_keys.py": {
+   "F401": 1,
+   "I001": 1
+  },
+  "tests/test_hand_statement_asks.py": {
+   "I001": 1
+  },
+  "tests/test_hand_walks.py": {
+   "I001": 1,
+   "RUF012": 1
+  },
+  "tests/test_handover_home.py": {
+   "PT008": 1
+  },
+  "tests/test_height_grid.py": {
+   "F841": 1
+  },
+  "tests/test_held_over_drops.py": {
+   "SIM115": 5
+  },
+  "tests/test_horn_land.py": {
+   "I001": 1
+  },
+  "tests/test_horns.py": {
+   "I001": 1
+  },
+  "tests/test_house_lab.py": {
+   "B905": 2,
+   "F401": 1,
+   "F841": 1
+  },
+  "tests/test_house_pads.py": {
+   "I001": 1
+  },
+  "tests/test_house_waves.py": {
+   "F401": 1,
+   "I001": 2,
+   "RUF012": 6
+  },
+  "tests/test_image_library.py": {
+   "SIM115": 3
+  },
+  "tests/test_import_cache.py": {
+   "I001": 1,
+   "SIM117": 2
+  },
+  "tests/test_import_item_stats.py": {
+   "E501": 4
+  },
+  "tests/test_ingest.py": {
+   "B023": 1,
+   "I001": 1
+  },
+  "tests/test_input_guards.py": {
+   "RUF021": 1
+  },
+  "tests/test_inside_doors.py": {
+   "RUF012": 3
+  },
+  "tests/test_item_artwork.py": {
+   "E501": 1,
+   "F401": 1,
+   "I001": 1
+  },
+  "tests/test_jobs_wait.py": {
+   "SIM115": 2
+  },
+  "tests/test_join_pieces.py": {
+   "I001": 5
+  },
+  "tests/test_keyed_table.py": {
+   "I001": 1,
+   "SIM117": 1
+  },
+  "tests/test_kit_batches.py": {
+   "B905": 1
+  },
+  "tests/test_knowledge_layer.py": {
+   "I001": 1,
+   "RUF015": 1
+  },
+  "tests/test_knowledge_push.py": {
+   "I001": 1
+  },
+  "tests/test_lab_bree.py": {
+   "I001": 1
+  },
+  "tests/test_lab_plots.py": {
+   "B905": 2,
+   "RUF007": 1
+  },
+  "tests/test_lab_town.py": {
+   "B007": 4,
+   "B023": 15,
+   "B905": 8,
+   "F402": 2,
+   "PT008": 2,
+   "RUF007": 4,
+   "RUF012": 2
+  },
+  "tests/test_land_bind.py": {
+   "I001": 1
+  },
+  "tests/test_land_cells.py": {
+   "I001": 1
+  },
+  "tests/test_land_codecs.py": {
+   "F401": 1,
+   "I001": 1
+  },
+  "tests/test_land_compile.py": {
+   "B904": 1,
+   "F401": 3,
+   "I001": 1
+  },
+  "tests/test_land_files_same.py": {
+   "I001": 1,
+   "PT008": 1
+  },
+  "tests/test_land_inputs.py": {
+   "I001": 1,
+   "SIM300": 1
+  },
+  "tests/test_land_mask.py": {
+   "PT018": 1,
+   "RUF012": 1
+  },
+  "tests/test_land_pieces.py": {
+   "I001": 1
+  },
+  "tests/test_land_placer_reach.py": {
+   "I001": 1
+  },
+  "tests/test_land_reading_first.py": {
+   "I001": 4
+  },
+  "tests/test_land_stage.py": {
+   "I001": 1,
+   "PT008": 3
+  },
+  "tests/test_land_surface_pieces.py": {
+   "I001": 2
+  },
+  "tests/test_land_ways.py": {
+   "F401": 1,
+   "I001": 4,
+   "SIM102": 3,
+   "SIM117": 1
+  },
+  "tests/test_landform_facts.py": {
+   "I001": 1
+  },
+  "tests/test_landform_field.py": {
+   "I001": 3
+  },
+  "tests/test_landing.py": {
+   "B007": 1,
+   "F541": 1,
+   "I001": 1
+  },
+  "tests/test_landing_kind.py": {
+   "F401": 1
+  },
+  "tests/test_landing_queue.py": {
+   "I001": 1
+  },
+  "tests/test_landmarks.py": {
+   "I001": 1
+  },
+  "tests/test_layout_found_land.py": {
+   "I001": 1,
+   "SIM117": 1
+  },
+  "tests/test_layout_g1.py": {
+   "RUF012": 1
+  },
+  "tests/test_layout_ground.py": {
+   "F401": 1,
+   "F601": 3,
+   "I001": 1
+  },
+  "tests/test_layout_ground_records.py": {
+   "I001": 1,
+   "PT008": 3
+  },
+  "tests/test_layout_land_elevation.py": {
+   "I001": 1
+  },
+  "tests/test_layout_land_ground.py": {
+   "F401": 2,
+   "RUF015": 1
+  },
+  "tests/test_layout_land_input.py": {
+   "I001": 1,
+   "SIM102": 1,
+   "SIM115": 28
+  },
+  "tests/test_layout_paths.py": {
+   "PT008": 7
+  },
+  "tests/test_layout_pieces.py": {
+   "I001": 2
+  },
+  "tests/test_layout_py.py": {
+   "E501": 1,
+   "I001": 1
+  },
+  "tests/test_layout_spaces.py": {
+   "I001": 1
+  },
+  "tests/test_leaf_seat.py": {
+   "E501": 1,
+   "I001": 1
+  },
+  "tests/test_lean_land.py": {
+   "I001": 1,
+   "SIM117": 1
+  },
+  "tests/test_ledge_rule_owner.py": {
+   "SIM115": 1
+  },
+  "tests/test_ledge_trail.py": {
+   "I001": 1,
+   "SIM115": 1
+  },
+  "tests/test_long_climb_ramp.py": {
+   "B905": 3,
+   "RUF007": 2
+  },
+  "tests/test_look_rule.py": {
+   "PT008": 1,
+   "SIM115": 1,
+   "SIM117": 1
+  },
+  "tests/test_machine.py": {
+   "I001": 1
+  },
+  "tests/test_made_for.py": {
+   "I001": 1
+  },
+  "tests/test_map_rekey.py": {
+   "I001": 2
+  },
+  "tests/test_map_seed.py": {
+   "I001": 1
+  },
+  "tests/test_mapedit_inbox.py": {
+   "I001": 1
+  },
+  "tests/test_mapxml.py": {
+   "I001": 1,
+   "SIM115": 1
+  },
+  "tests/test_marsh.py": {
+   "SIM115": 2,
+   "SIM300": 6
+  },
+  "tests/test_massifs.py": {
+   "B007": 1,
+   "I001": 1
+  },
+  "tests/test_meshy_dry.py": {
+   "I001": 1,
+   "SIM115": 4,
+   "SIM117": 1
+  },
+  "tests/test_meshy_image3d.py": {
+   "I001": 1,
+   "PT008": 1,
+   "SIM115": 1
+  },
+  "tests/test_meshy_v2.py": {
+   "I001": 1,
+   "PT008": 2,
+   "SIM115": 3,
+   "SIM117": 1
+  },
+  "tests/test_miniature_levels.py": {
+   "I001": 1
+  },
+  "tests/test_miniature_terraces.py": {
+   "B905": 2,
+   "RUF007": 2,
+   "RUF012": 2
+  },
+  "tests/test_mm2_xml.py": {
+   "I001": 1
+  },
+  "tests/test_mountain_native.py": {
+   "B023": 5,
+   "B905": 1
+  },
+  "tests/test_mountain_regions.py": {
+   "I001": 1,
+   "SIM115": 1
+  },
+  "tests/test_mouth_frames.py": {
+   "I001": 1
+  },
+  "tests/test_mouth_land.py": {
+   "B023": 4,
+   "B905": 2,
+   "I001": 6,
+   "PT008": 3,
+   "RUF012": 4
+  },
+  "tests/test_mouth_off_line.py": {
+   "I001": 1
+  },
+  "tests/test_mouth_relief.py": {
+   "B023": 1,
+   "I001": 2
+  },
+  "tests/test_mouth_setin.py": {
+   "I001": 1
+  },
+  "tests/test_move_paths.py": {
+   "F401": 1
+  },
+  "tests/test_native_cache.py": {
+   "PT008": 1
+  },
+  "tests/test_native_ready.py": {
+   "F401": 1
+  },
+  "tests/test_never_a_lone_arch.py": {
+   "I001": 1,
+   "RUF021": 2
+  },
+  "tests/test_off_storey_rows.py": {
+   "RUF012": 2
+  },
+  "tests/test_one_canopy_rule.py": {
+   "E501": 1,
+   "I001": 1
+  },
+  "tests/test_one_wall_a_side.py": {
+   "B007": 1,
+   "I001": 1
+  },
+  "tests/test_open_land_cave_kits.py": {
+   "F401": 1,
+   "I001": 1
+  },
+  "tests/test_open_way_out.py": {
+   "I001": 1
+  },
+  "tests/test_open_world_kits.py": {
+   "F401": 1,
+   "I001": 1
+  },
+  "tests/test_overlay_inheritance.py": {
+   "I001": 1,
+   "RUF012": 1
+  },
+  "tests/test_overlay_layer.py": {
+   "I001": 1
+  },
+  "tests/test_package_locks.py": {
+   "SIM115": 1
+  },
+  "tests/test_package_prechecks.py": {
+   "E501": 1
+  },
+  "tests/test_package_status.py": {
+   "SIM115": 2
+  },
+  "tests/test_paint_stage.py": {
+   "I001": 1,
+   "SIM115": 4
+  },
+  "tests/test_pandora_match.py": {
+   "PT008": 2
+  },
+  "tests/test_pandora_place.py": {
+   "B905": 1,
+   "RUF007": 1
+  },
+  "tests/test_perf_quick_summary.py": {
+   "W291": 3
+  },
+  "tests/test_perf_tour.py": {
+   "SIM115": 1
+  },
+  "tests/test_piece_kinds.py": {
+   "SIM117": 3
+  },
+  "tests/test_piece_runner.py": {
+   "I001": 5
+  },
+  "tests/test_piece_store.py": {
+   "SIM117": 4
+  },
+  "tests/test_pits_reach.py": {
+   "RUF012": 1
+  },
+  "tests/test_place_by_hand.py": {
+   "RUF012": 1
+  },
+  "tests/test_place_reading.py": {
+   "E501": 1,
+   "I001": 1
+  },
+  "tests/test_place_readings_apply.py": {
+   "I001": 1,
+   "RUF012": 7
+  },
+  "tests/test_planes_keep.py": {
+   "I001": 1
+  },
+  "tests/test_planes_pieces.py": {
+   "I001": 1
+  },
+  "tests/test_planes_state.py": {
+   "SIM115": 1
+  },
+  "tests/test_planes_tiles.py": {
+   "I001": 1,
+   "PT008": 1
+  },
+  "tests/test_plate_centre_paint.py": {
+   "I001": 1,
+   "SIM300": 2
+  },
+  "tests/test_plate_rim_contract.py": {
+   "B905": 1,
+   "I001": 1
+  },
+  "tests/test_play_zones.py": {
+   "I001": 1
+  },
+  "tests/test_preflight.py": {
+   "B023": 1,
+   "E501": 1,
+   "I001": 2
+  },
+  "tests/test_preflight_sides.py": {
+   "I001": 1,
+   "SIM115": 1
+  },
+  "tests/test_preview_bake.py": {
+   "SIM115": 1
+  },
+  "tests/test_project_audit.py": {
+   "F401": 1
+  },
+  "tests/test_props_bake.py": {
+   "B905": 1,
+   "I001": 1,
+   "RUF012": 3,
+   "SIM115": 2
+  },
+  "tests/test_props_frontage_rule.py": {
+   "F401": 2,
+   "I001": 1
+  },
+  "tests/test_props_readers.py": {
+   "F401": 1,
+   "RUF012": 1,
+   "SIM117": 2
+  },
+  "tests/test_props_registry.py": {
+   "I001": 1
+  },
+  "tests/test_props_seen_beyond_layer.py": {
+   "F401": 1
+  },
+  "tests/test_props_step.py": {
+   "I001": 2
+  },
+  "tests/test_py_tests.py": {
+   "I001": 1
+  },
+  "tests/test_quick_gate_cache.py": {
+   "E501": 1,
+   "I001": 1
+  },
+  "tests/test_readings_climbs.py": {
+   "RUF015": 5
+  },
+  "tests/test_readings_ground.py": {
+   "SIM115": 1
+  },
+  "tests/test_readings_light.py": {
+   "B905": 1,
+   "SIM115": 1
+  },
+  "tests/test_readings_materials.py": {
+   "B905": 1
+  },
+  "tests/test_readings_mist.py": {
+   "I001": 1,
+   "SIM115": 1
+  },
+  "tests/test_readings_place.py": {
+   "SIM115": 1
+  },
+  "tests/test_readings_places.py": {
+   "I001": 1,
+   "RUF012": 2
+  },
+  "tests/test_readings_sides.py": {
+   "B007": 2
+  },
+  "tests/test_readings_skies.py": {
+   "F401": 1,
+   "I001": 2,
+   "SIM115": 1
+  },
+  "tests/test_records.py": {
+   "I001": 1,
+   "SIM117": 1
+  },
+  "tests/test_rect_points.py": {
+   "RUF012": 1
+  },
+  "tests/test_release_app_data.py": {
+   "I001": 1
+  },
+  "tests/test_release_publish.py": {
+   "I001": 1
+  },
+  "tests/test_release_set.py": {
+   "RUF012": 1
+  },
+  "tests/test_release_sparse_checkouts.py": {
+   "I001": 1,
+   "SIM108": 1
+  },
+  "tests/test_relief_read.py": {
+   "B905": 7,
+   "I001": 2,
+   "RUF007": 7
+  },
+  "tests/test_relief_reading_sides.py": {
+   "RUF012": 1
+  },
+  "tests/test_relief_show.py": {
+   "I001": 1
+  },
+  "tests/test_remote_gate.py": {
+   "E501": 1
+  },
+  "tests/test_rim_easing_owner.py": {
+   "E501": 1
+  },
+  "tests/test_road_builders_stones.py": {
+   "SIM115": 2
+  },
+  "tests/test_rock_edges.py": {
+   "RUF012": 1
+  },
+  "tests/test_room_changes.py": {
+   "I001": 1
+  },
+  "tests/test_room_facts.py": {
+   "I001": 2
+  },
+  "tests/test_room_fallbacks.py": {
+   "I001": 1,
+   "RUF015": 1
+  },
+  "tests/test_room_heights.py": {
+   "I001": 1
+  },
+  "tests/test_room_key_makers.py": {
+   "I001": 1,
+   "RUF021": 2
+  },
+  "tests/test_room_reading.py": {
+   "I001": 2,
+   "RUF015": 2
+  },
+  "tests/test_room_record.py": {
+   "F401": 1,
+   "F841": 1,
+   "RUF012": 1
+  },
+  "tests/test_room_record_report.py": {
+   "RUF015": 1
+  },
+  "tests/test_room_tiles.py": {
+   "B023": 2
+  },
+  "tests/test_scratch_layout.py": {
+   "I001": 2
+  },
+  "tests/test_sea_cells.py": {
+   "I001": 1
+  },
+  "tests/test_seated_faces.py": {
+   "I001": 1
+  },
+  "tests/test_session_brief.py": {
+   "I001": 1
+  },
+  "tests/test_set_in_sides.py": {
+   "I001": 1
+  },
+  "tests/test_shader_inputs.py": {
+   "E501": 1
+  },
+  "tests/test_shader_tables.py": {
+   "SIM115": 1
+  },
+  "tests/test_shelf_land.py": {
+   "I001": 1
+  },
+  "tests/test_shell_members.py": {
+   "I001": 1,
+   "SIM117": 2
+  },
+  "tests/test_shell_rock.py": {
+   "I001": 1
+  },
+  "tests/test_side_bare_edges.py": {
+   "I001": 1
+  },
+  "tests/test_side_building_rows.py": {
+   "I001": 1
+  },
+  "tests/test_side_chunks.py": {
+   "I001": 1,
+   "SIM117": 1
+  },
+  "tests/test_side_compose.py": {
+   "E401": 1,
+   "I001": 2
+  },
+  "tests/test_side_families.py": {
+   "I001": 1
+  },
+  "tests/test_side_floor_batches.py": {
+   "I001": 1
+  },
+  "tests/test_side_frame.py": {
+   "RUF012": 1
+  },
+  "tests/test_side_frames.py": {
+   "B007": 2,
+   "B905": 2,
+   "E501": 2,
+   "I001": 1
+  },
+  "tests/test_side_frames_pool.py": {
+   "I001": 1
+  },
+  "tests/test_side_hand.py": {
+   "E501": 1,
+   "I001": 1,
+   "PT008": 2,
+   "RUF012": 1
+  },
+  "tests/test_side_holds.py": {
+   "I001": 1
+  },
+  "tests/test_side_houses.py": {
+   "I001": 1
+  },
+  "tests/test_side_keys.py": {
+   "F401": 1,
+   "I001": 1
+  },
+  "tests/test_side_kinds.py": {
+   "F401": 1,
+   "I001": 1,
+   "RUF012": 3,
+   "SIM115": 2,
+   "SIM401": 1
+  },
+  "tests/test_side_kits.py": {
+   "B007": 1,
+   "B905": 1,
+   "E501": 3,
+   "I001": 2,
+   "PT008": 1,
+   "RUF007": 1,
+   "RUF012": 4,
+   "RUF015": 1
+  },
+  "tests/test_side_land.py": {
+   "B905": 1,
+   "F401": 1,
+   "I001": 1,
+   "SIM115": 1
+  },
+  "tests/test_side_listing.py": {
+   "I001": 1
+  },
+  "tests/test_side_miniature.py": {
+   "B007": 1
+  },
+  "tests/test_side_pieces.py": {
+   "B905": 5,
+   "E501": 1,
+   "F841": 1,
+   "I001": 5,
+   "PT008": 4,
+   "RUF007": 4,
+   "RUF012": 1,
+   "SIM117": 1
+  },
+  "tests/test_side_portals.py": {
+   "B905": 1,
+   "I001": 1
+  },
+  "tests/test_side_record.py": {
+   "RUF012": 1
+  },
+  "tests/test_side_small.py": {
+   "B905": 1,
+   "E501": 1,
+   "F401": 1,
+   "I001": 3,
+   "RUF012": 3
+  },
+  "tests/test_side_sparse.py": {
+   "I001": 1
+  },
+  "tests/test_side_stages_drawn.py": {
+   "PT008": 2
+  },
+  "tests/test_side_stretch.py": {
+   "B905": 1,
+   "RUF007": 1
+  },
+  "tests/test_side_stretches.py": {
+   "RUF012": 2
+  },
+  "tests/test_side_stretches_census.py": {
+   "RUF012": 2
+  },
+  "tests/test_side_takers.py": {
+   "I001": 1
+  },
+  "tests/test_silent_rooms.py": {
+   "I001": 1
+  },
+  "tests/test_sites.py": {
+   "I001": 1
+  },
+  "tests/test_slot_peaks.py": {
+   "RUF012": 1
+  },
+  "tests/test_small_inputs_pieces.py": {
+   "I001": 5,
+   "SIM117": 2
+  },
+  "tests/test_snug_body.py": {
+   "F841": 1,
+   "I001": 1
+  },
+  "tests/test_socket_bed.py": {
+   "I001": 2,
+   "RUF012": 2
+  },
+  "tests/test_socket_fit.py": {
+   "E501": 1,
+   "RUF012": 2
+  },
+  "tests/test_solve_regions.py": {
+   "B023": 2,
+   "I001": 1,
+   "PT008": 1
+  },
+  "tests/test_solver.py": {
+   "B007": 1,
+   "B905": 2,
+   "I001": 1
+  },
+  "tests/test_sound_catalogue.py": {
+   "I001": 1,
+   "RUF024": 1
+  },
+  "tests/test_spec_names.py": {
+   "SIM115": 3
+  },
+  "tests/test_special_places.py": {
+   "I001": 1
+  },
+  "tests/test_stage_evidence.py": {
+   "B023": 1,
+   "I001": 1
+  },
+  "tests/test_statement_intent.py": {
+   "I001": 1
+  },
+  "tests/test_status_accept.py": {
+   "SIM117": 2
+  },
+  "tests/test_status_board.py": {
+   "I001": 1,
+   "SIM114": 1
+  },
+  "tests/test_status_disk.py": {
+   "SIM117": 2
+  },
+  "tests/test_status_dispatch.py": {
+   "F401": 1,
+   "I001": 2
+  },
+  "tests/test_status_messages.py": {
+   "F401": 1,
+   "I001": 1,
+   "SIM117": 1
+  },
+  "tests/test_status_page.py": {
+   "E501": 2,
+   "I001": 1,
+   "RUF012": 2
+  },
+  "tests/test_status_providers.py": {
+   "I001": 1
+  },
+  "tests/test_status_reconcile.py": {
+   "I001": 1
+  },
+  "tests/test_status_reports.py": {
+   "I001": 1
+  },
+  "tests/test_status_runs.py": {
+   "I001": 1
+  },
+  "tests/test_status_runtime.py": {
+   "B023": 1,
+   "I001": 1
+  },
+  "tests/test_status_service.py": {
+   "F401": 1
+  },
+  "tests/test_status_store.py": {
+   "I001": 1
+  },
+  "tests/test_status_topic.py": {
+   "I001": 1,
+   "RUF001": 2
+  },
+  "tests/test_status_wake.py": {
+   "I001": 1
+  },
+  "tests/test_status_workers.py": {
+   "I001": 1,
+   "SIM117": 1
+  },
+  "tests/test_step_code.py": {
+   "I001": 1,
+   "SIM117": 1
+  },
+  "tests/test_step_folders.py": {
+   "B007": 2,
+   "B905": 1,
+   "I001": 1,
+   "PT008": 2,
+   "SIM114": 1,
+   "SIM117": 1
+  },
+  "tests/test_step_record_contract.py": {
+   "RUF021": 2
+  },
+  "tests/test_store_check.py": {
+   "E401": 1,
+   "I001": 2,
+   "SIM115": 3,
+   "SIM117": 1
+  },
+  "tests/test_store_pack_push.py": {
+   "I001": 1,
+   "SIM115": 6
+  },
+  "tests/test_store_paths.py": {
+   "F401": 1,
+   "I001": 1
+  },
+  "tests/test_store_reads_people_stairs.py": {
+   "I001": 1
+  },
+  "tests/test_stored_input_stamps.py": {
+   "I001": 2
+  },
+  "tests/test_stored_layout.py": {
+   "B023": 2
+  },
+  "tests/test_story_cache.py": {
+   "E501": 1
+  },
+  "tests/test_story_steps_held.py": {
+   "I001": 1,
+   "RUF012": 1
+  },
+  "tests/test_support_surface.py": {
+   "I001": 1
+  },
+  "tests/test_surface_blend.py": {
+   "I001": 1
+  },
+  "tests/test_surface_native.py": {
+   "B023": 4,
+   "I001": 1
+  },
+  "tests/test_surface_pieces.py": {
+   "B905": 3,
+   "I001": 1,
+   "RUF007": 1
+  },
+  "tests/test_surface_rank.py": {
+   "F401": 1,
+   "I001": 1
+  },
+  "tests/test_task_index.py": {
+   "F401": 1,
+   "I001": 1
+  },
+  "tests/test_task_migration.py": {
+   "F401": 2
+  },
+  "tests/test_terrain_facts.py": {
+   "E501": 1,
+   "I001": 3,
+   "SIM115": 1
+  },
+  "tests/test_terrain_facts_readings.py": {
+   "I001": 1
+  },
+  "tests/test_texture_imports.py": {
+   "F401": 1
+  },
+  "tests/test_things.py": {
+   "I001": 1
+  },
+  "tests/test_tied_feed.py": {
+   "F841": 1
+  },
+  "tests/test_tile_pack.py": {
+   "B905": 2
+  },
+  "tests/test_tools_conventions.py": {
+   "I001": 1
+  },
+  "tests/test_tools_outputs_not_in_docs.py": {
+   "E401": 1,
+   "I001": 1,
+   "SIM117": 1
+  },
+  "tests/test_tools_reach_bake.py": {
+   "F841": 1
+  },
+  "tests/test_trail_paint.py": {
+   "I001": 1
+  },
+  "tests/test_transform_edge_land.py": {
+   "F401": 1,
+   "I001": 4,
+   "SIM115": 2,
+   "SIM117": 1
+  },
+  "tests/test_transform_edges.py": {
+   "I001": 1,
+   "PT008": 2,
+   "RUF012": 1
+  },
+  "tests/test_transform_rules.py": {
+   "I001": 1,
+   "RUF012": 1,
+   "SIM117": 1
+  },
+  "tests/test_ui_theme_files.py": {
+   "B905": 1
+  },
+  "tests/test_under_water_rooms.py": {
+   "I001": 1,
+   "RUF012": 2
+  },
+  "tests/test_underground_scale.py": {
+   "I001": 1
+  },
+  "tests/test_updown_steps.py": {
+   "B007": 1
+  },
+  "tests/test_user_paths.py": {
+   "RUF021": 1
+  },
+  "tests/test_vacated_cells.py": {
+   "I001": 2
+  },
+  "tests/test_valleys.py": {
+   "F401": 1,
+   "I001": 1,
+   "RUF012": 1
+  },
+  "tests/test_verification_routes.py": {
+   "F841": 1,
+   "I001": 1,
+   "SIM117": 1
+  },
+  "tests/test_verify_pieces.py": {
+   "I001": 1,
+   "PT008": 1
+  },
+  "tests/test_verify_tickets.py": {
+   "F541": 1,
+   "I001": 1,
+   "PT008": 3
+  },
+  "tests/test_vertical_ways_census.py": {
+   "I001": 1,
+   "RUF012": 1
+  },
+  "tests/test_vocab_parity.py": {
+   "I001": 3
+  },
+  "tests/test_wall_kits.py": {
+   "I001": 1
+  },
+  "tests/test_wall_kits_parity.py": {
+   "I001": 1,
+   "PT008": 2
+  },
+  "tests/test_warm_read_back.py": {
+   "I001": 1,
+   "PT008": 4
+  },
+  "tests/test_warp_vector.py": {
+   "B905": 8,
+   "F401": 1
+  },
+  "tests/test_water_bake.py": {
+   "B007": 2,
+   "B905": 1,
+   "E501": 1,
+   "F401": 1,
+   "I001": 1,
+   "RUF007": 1,
+   "RUF012": 2,
+   "SIM300": 4
+  },
+  "tests/test_water_falls.py": {
+   "I001": 1
+  },
+  "tests/test_water_keys.py": {
+   "B905": 1,
+   "F401": 5,
+   "I001": 7
+  },
+  "tests/test_water_model.py": {
+   "I001": 1
+  },
+  "tests/test_water_of_the_land.py": {
+   "I001": 1,
+   "RUF012": 3
+  },
+  "tests/test_water_rules.py": {
+   "I001": 1
+  },
+  "tests/test_water_verdict.py": {
+   "B905": 1,
+   "I001": 2,
+   "RUF012": 3
+  },
+  "tests/test_way_encode.py": {
+   "B905": 1
+  },
+  "tests/test_way_head_mouths.py": {
+   "B905": 1
+  },
+  "tests/test_way_heights.py": {
+   "I001": 1
+  },
+  "tests/test_way_kinds.py": {
+   "I001": 1
+  },
+  "tests/test_way_pieces.py": {
+   "I001": 2
+  },
+  "tests/test_way_placement.py": {
+   "F841": 1,
+   "I001": 1
+  },
+  "tests/test_way_plate_fit.py": {
+   "B023": 2
+  },
+  "tests/test_way_records_contract.py": {
+   "E501": 1
+  },
+  "tests/test_way_seat.py": {
+   "SIM117": 1
+  },
+  "tests/test_way_trace.py": {
+   "I001": 1
+  },
+  "tests/test_way_width.py": {
+   "I001": 1
+  },
+  "tests/test_word_cliffs.py": {
+   "E501": 1,
+   "PT008": 1
+  },
+  "tests/test_worker_gate.py": {
+   "I001": 1
+  },
+  "tests/test_worktree_remove.py": {
+   "I001": 1
+  },
+  "tests/test_world_bake.py": {
+   "B905": 9,
+   "E501": 1,
+   "F401": 1,
+   "I001": 5,
+   "RUF007": 7,
+   "RUF012": 2,
+   "SIM115": 1
+  },
+  "tests/test_world_bake_found.py": {
+   "E501": 1,
+   "I001": 1
+  },
+  "tests/test_world_edges.py": {
+   "I001": 1
+  },
+  "tests/test_world_gzip.py": {
+   "I001": 1
+  },
+  "tests/test_world_io.py": {
+   "B007": 1,
+   "SIM115": 3
+  },
+  "tests/test_world_pieces.py": {
+   "I001": 1,
+   "SIM117": 1
+  },
+  "tools/accept.py": {
+   "B905": 3,
+   "I001": 1
+  },
+  "tools/adr_index.py": {
+   "B905": 1
+  },
+  "tools/agent_efficiency.py": {
+   "B905": 3,
+   "SIM905": 1
+  },
+  "tools/animation_inventory.py": {
+   "F401": 1,
+   "RUF021": 1,
+   "SIM114": 1
+  },
+  "tools/arrow_census.py": {
+   "I001": 2,
+   "RUF021": 1,
+   "SIM102": 1,
+   "SIM108": 1,
+   "UP035": 1
+  },
+  "tools/asset_census.py": {
+   "I001": 1
+  },
+  "tools/asset_find.py": {
+   "I001": 1,
+   "SIM115": 2
+  },
+  "tools/asset_list.py": {
+   "B905": 1,
+   "I001": 1
+  },
+  "tools/asset_names.py": {
+   "I001": 1
+  },
+  "tools/assets.py": {
+   "B007": 1,
+   "I001": 2
+  },
+  "tools/avatar_write_metadata.py": {
+   "I001": 2
+  },
+  "tools/blender/body_depth.py": {
+   "E401": 1,
+   "I001": 2
+  },
+  "tools/blender/body_proportions.py": {
+   "E401": 1,
+   "I001": 2
+  },
+  "tools/blender/bush_reduce.py": {
+   "E401": 1,
+   "I001": 2
+  },
+  "tools/blender/chain_rig.py": {
+   "E401": 1,
+   "I001": 2
+  },
+  "tools/blender/clip_kit.py": {
+   "B905": 1,
+   "RUF007": 1
+  },
+  "tools/blender/close_door.py": {
+   "B905": 1,
+   "E401": 1,
+   "I001": 2
+  },
+  "tools/blender/close_fists.py": {
+   "E401": 1,
+   "I001": 2,
+   "SIM108": 1
+  },
+  "tools/blender/cut_above.py": {
+   "E401": 1,
+   "I001": 2
+  },
+  "tools/blender/cut_box.py": {
+   "E401": 1,
+   "I001": 2
+  },
+  "tools/blender/cut_opening.py": {
+   "B905": 1,
+   "E401": 1,
+   "F841": 1,
+   "I001": 2
+  },
+  "tools/blender/door_leaves.py": {
+   "B007": 5,
+   "B905": 1,
+   "E401": 2,
+   "E501": 1,
+   "I001": 2,
+   "SIM115": 2
+  },
+  "tools/blender/drop_plate.py": {
+   "B905": 1,
+   "E401": 1,
+   "I001": 2
+  },
+  "tools/blender/export.py": {
+   "E401": 1,
+   "I001": 1
+  },
+  "tools/blender/fbx_to_glb.py": {
+   "B905": 3,
+   "E401": 1,
+   "I001": 2
+  },
+  "tools/blender/finger_weights.py": {
+   "B007": 1,
+   "E401": 1,
+   "F401": 1,
+   "F841": 4,
+   "I001": 2
+  },
+  "tools/blender/fit_box.py": {
+   "E401": 1,
+   "I001": 2
+  },
+  "tools/blender/fit_corner.py": {
+   "E401": 2,
+   "I001": 2
+  },
+  "tools/blender/hobbit_hole_measure.py": {
+   "RUF015": 1
+  },
+  "tools/blender/house_normalise.py": {
+   "B905": 1,
+   "E401": 2,
+   "E501": 1,
+   "I001": 2
+  },
+  "tools/blender/inspect.py": {
+   "E501": 1,
+   "I001": 1
+  },
+  "tools/blender/memorial_fit.py": {
+   "E401": 1,
+   "I001": 2
+  },
+  "tools/blender/meshy_finish.py": {
+   "B905": 1,
+   "E401": 1,
+   "I001": 2
+  },
+  "tools/blender/mirror_depth.py": {
+   "E401": 1,
+   "I001": 2
+  },
+  "tools/blender/mirror_flank.py": {
+   "E401": 1,
+   "I001": 2
+  },
+  "tools/blender/normalise_weapon.py": {
+   "E401": 1,
+   "F841": 2,
+   "I001": 3,
+   "RUF015": 1,
+   "RUF017": 1,
+   "SIM108": 2,
+   "UP034": 2
+  },
+  "tools/blender/plain_back.py": {
+   "E401": 1,
+   "I001": 2
+  },
+  "tools/blender/player_texture_variants.py": {
+   "E401": 1,
+   "I001": 2
+  },
+  "tools/blender/recolour_texture.py": {
+   "B905": 1,
+   "E401": 1,
+   "I001": 2
+  },
+  "tools/blender/render_views.py": {
+   "E401": 1,
+   "F401": 1,
+   "I001": 2
+  },
+  "tools/blender/reproportion.py": {
+   "E401": 1,
+   "I001": 2
+  },
+  "tools/blender/smob_mithnaur_clips.py": {
+   "B007": 3,
+   "B023": 1,
+   "B905": 3,
+   "RUF007": 1,
+   "SIM108": 1
+  },
+  "tools/blender/smob_scaly_beast_clips.py": {
+   "B905": 2,
+   "I001": 1
+  },
+  "tools/blender/split_sheet.py": {
+   "E401": 1,
+   "I001": 1,
+   "RUF015": 1,
+   "SIM115": 1
+  },
+  "tools/blender/square_outline.py": {
+   "E401": 1,
+   "I001": 2
+  },
+  "tools/blender/straighten.py": {
+   "E401": 1,
+   "F841": 1,
+   "I001": 2
+  },
+  "tools/blender/stretch_band.py": {
+   "E401": 1,
+   "I001": 2
+  },
+  "tools/blender/tripo_body_clips.py": {
+   "I001": 1
+  },
+  "tools/blender/tripo_quadruped_retarget.py": {
+   "B905": 2,
+   "F841": 2,
+   "I001": 1
+  },
+  "tools/blender/tripo_spider_clips.py": {
+   "B905": 3,
+   "F841": 1,
+   "I001": 1,
+   "RUF007": 2
+  },
+  "tools/blender/tripo_tentacle_clips.py": {
+   "B905": 1,
+   "F401": 1,
+   "F841": 1,
+   "I001": 1,
+   "RUF007": 1
+  },
+  "tools/blender/widen_opening.py": {
+   "E401": 1,
+   "I001": 2
+  },
+  "tools/build_social_icons.py": {
+   "I001": 1,
+   "SIM115": 2
+  },
+  "tools/capture_review.py": {
+   "SIM105": 1
+  },
+  "tools/cave_shell_identity.py": {
+   "I001": 3,
+   "SIM105": 1
+  },
+  "tools/cavern_space.py": {
+   "B905": 1
+  },
+  "tools/changelog_roll.py": {
+   "SIM115": 1
+  },
+  "tools/chatgpt_review.py": {
+   "I001": 2
+  },
+  "tools/claude_allowlist.py": {
+   "SIM102": 1
+  },
+  "tools/claude_batch.py": {
+   "B904": 2
+  },
+  "tools/code_map.py": {
+   "F841": 1,
+   "I001": 1
+  },
+  "tools/discover.py": {
+   "SIM115": 1,
+   "SIM905": 5
+  },
+  "tools/door_fit.py": {
+   "I001": 1
+  },
+  "tools/edges_parity.py": {
+   "B905": 1,
+   "I001": 1
+  },
+  "tools/edges_per_room.py": {
+   "I001": 1
+  },
+  "tools/entrance_census.py": {
+   "E501": 1,
+   "I001": 1,
+   "RUF021": 1
+  },
+  "tools/entrance_report.py": {
+   "I001": 2
+  },
+  "tools/exits_census.py": {
+   "B007": 2,
+   "I001": 3,
+   "PT018": 1,
+   "RUF021": 1,
+   "SIM102": 1,
+   "SIM115": 5
+  },
+  "tools/ext_review.py": {
+   "I001": 1
+  },
+  "tools/facts.py": {
+   "SIM108": 1
+  },
+  "tools/faine_order.py": {
+   "B023": 2
+  },
+  "tools/feature_catalogue.py": {
+   "E501": 2,
+   "F401": 1,
+   "I001": 3,
+   "SIM108": 1,
+   "SIM115": 3,
+   "UP015": 1
+  },
+  "tools/feed_backfill.py": {
+   "I001": 1
+  },
+  "tools/finds.py": {
+   "F401": 1,
+   "I001": 1,
+   "UP017": 1
+  },
+  "tools/fix915_rekey.py": {
+   "B023": 4,
+   "E501": 2,
+   "I001": 2
+  },
+  "tools/gate_auto.py": {
+   "I001": 1
+  },
+  "tools/gate_json.py": {
+   "B905": 1,
+   "SIM105": 1
+  },
+  "tools/gate_lists.py": {
+   "SIM108": 1
+  },
+  "tools/gem_draft.py": {
+   "I001": 1
+  },
+  "tools/gem_fit.py": {
+   "B007": 1,
+   "F401": 1,
+   "I001": 1
+  },
+  "tools/gem_leaves.py": {
+   "I001": 1
+  },
+  "tools/gem_shots.py": {
+   "I001": 1
+  },
+  "tools/gem_spec.py": {
+   "I001": 1,
+   "SIM115": 3
+  },
+  "tools/gem_study.py": {
+   "B006": 1,
+   "B905": 1,
+   "I001": 2,
+   "SIM115": 2
+  },
+  "tools/gen_cover_codecs.py": {
+   "B007": 1,
+   "E501": 5,
+   "SIM115": 1,
+   "SIM118": 1
+  },
+  "tools/gen_land_codecs.py": {
+   "SIM115": 1
+  },
+  "tools/gen_surface_rank.py": {
+   "SIM115": 1
+  },
+  "tools/hand_ids.py": {
+   "F401": 1,
+   "SIM105": 1
+  },
+  "tools/hand_merge.py": {
+   "B007": 1,
+   "SIM109": 1,
+   "SIM115": 1
+  },
+  "tools/hand_move.py": {
+   "F401": 1
+  },
+  "tools/handover_check.py": {
+   "E501": 1,
+   "I001": 2,
+   "UP017": 1
+  },
+  "tools/height_audit.py": {
+   "E401": 1,
+   "I001": 1,
+   "SIM115": 1
+  },
+  "tools/height_invariants.py": {
+   "SIM115": 6
+  },
+  "tools/house_census.py": {
+   "B905": 2,
+   "E501": 3,
+   "I001": 1,
+   "RUF021": 1
+  },
+  "tools/house_lab/bree.py": {
+   "I001": 1
+  },
+  "tools/house_lab/bree_crowns.py": {
+   "I001": 1
+  },
+  "tools/house_lab/checks.py": {
+   "B007": 3,
+   "B023": 2,
+   "B905": 10,
+   "F841": 3,
+   "I001": 1,
+   "RUF007": 2,
+   "RUF021": 1,
+   "SIM102": 1
+  },
+  "tools/house_lab/city_crowns.py": {
+   "I001": 1
+  },
+  "tools/house_lab/climb.py": {
+   "B905": 1,
+   "RUF007": 1,
+   "RUF009": 1
+  },
+  "tools/house_lab/far.py": {
+   "B905": 1
+  },
+  "tools/house_lab/footprint.py": {
+   "B905": 2,
+   "F841": 1,
+   "RUF007": 1,
+   "RUF009": 1
+  },
+  "tools/house_lab/fornost.py": {
+   "I001": 1,
+   "SIM108": 1
+  },
+  "tools/house_lab/hull.py": {
+   "B905": 7
+  },
+  "tools/house_lab/murals.py": {
+   "UP033": 1
+  },
+  "tools/house_lab/outer_crowns.py": {
+   "I001": 1
+  },
+  "tools/house_lab/parts.py": {
+   "E501": 1,
+   "RUF009": 3
+  },
+  "tools/house_lab/plan.py": {
+   "B007": 2,
+   "B023": 7,
+   "B905": 7,
+   "E501": 2,
+   "I001": 1,
+   "RUF007": 3,
+   "RUF009": 4,
+   "UP037": 3
+  },
+  "tools/house_lab/plan_audit.py": {
+   "I001": 1
+  },
+  "tools/house_lab/roof.py": {
+   "B905": 5,
+   "RUF007": 4,
+   "RUF021": 1,
+   "SIM108": 1
+  },
+  "tools/house_lab/town.py": {
+   "B905": 7,
+   "I001": 1,
+   "RUF007": 3,
+   "RUF009": 3
+  },
+  "tools/house_lab/vary.py": {
+   "UP033": 1
+  },
+  "tools/house_models.py": {
+   "E501": 8,
+   "I001": 1
+  },
+  "tools/house_spaces.py": {
+   "E501": 1,
+   "F401": 2,
+   "I001": 3,
+   "RUF021": 1,
+   "SIM115": 1
+  },
+  "tools/house_waves.py": {
+   "B007": 1,
+   "B023": 13,
+   "E501": 7,
+   "F841": 1,
+   "I001": 2,
+   "RUF021": 3
+  },
+  "tools/images/bulk_images.py": {
+   "I001": 1,
+   "SIM103": 1,
+   "SIM115": 2
+  },
+  "tools/images/img.py": {
+   "SIM115": 4
+  },
+  "tools/images/model_frames.py": {
+   "F401": 1,
+   "I001": 1
+  },
+  "tools/images/tripo_install.py": {
+   "I001": 1,
+   "SIM115": 4
+  },
+  "tools/images/tripo_sort.py": {
+   "B905": 1,
+   "SIM115": 2
+  },
+  "tools/import_cache.py": {
+   "B905": 1,
+   "SIM105": 1
+  },
+  "tools/import_item_stats.py": {
+   "I001": 1,
+   "RUF001": 1
+  },
+  "tools/import_mobs.py": {
+   "B904": 1,
+   "B905": 1
+  },
+  "tools/import_mumedb.py": {
+   "E501": 1,
+   "I001": 1,
+   "SIM113": 1,
+   "UP017": 1
+  },
+  "tools/input_guards.py": {
+   "I001": 1
+  },
+  "tools/item_artwork.py": {
+   "E501": 7,
+   "I001": 2,
+   "RUF001": 1
+  },
+  "tools/item_defaults.py": {
+   "I001": 2
+  },
+  "tools/ladybird_variant.py": {
+   "B905": 2,
+   "SIM300": 1
+  },
+  "tools/land_features.py": {
+   "F401": 2,
+   "I001": 2
+  },
+  "tools/land_stages.py": {
+   "I001": 2,
+   "SIM102": 1
+  },
+  "tools/landing_kind.py": {
+   "UP017": 1
+  },
+  "tools/landing_queue.py": {
+   "B905": 1
+  },
+  "tools/layout_compare.py": {
+   "B007": 1
+  },
+  "tools/layout_editor/export.py": {
+   "I001": 1,
+   "UP017": 1
+  },
+  "tools/layout_editor/server.py": {
+   "I001": 1,
+   "SIM105": 1,
+   "UP017": 1
+  },
+  "tools/lc_score.py": {
+   "B007": 1
+  },
+  "tools/lib/log_guard.py": {
+   "SIM105": 2
+  },
+  "tools/lib/peak_rss.py": {
+   "SIM105": 1
+  },
+  "tools/machine_host.py": {
+   "B904": 1
+  },
+  "tools/make_boot_splash.py": {
+   "B905": 1
+  },
+  "tools/map_import.py": {
+   "B905": 3
+  },
+  "tools/map_own.py": {
+   "E501": 1
+  },
+  "tools/mapedit_batch.py": {
+   "I001": 1,
+   "SIM115": 3,
+   "UP032": 1
+  },
+  "tools/mapedit_inbox.py": {
+   "I001": 1,
+   "RUF001": 1,
+   "SIM105": 1
+  },
+  "tools/merge_allowlist.py": {
+   "SIM115": 2
+  },
+  "tools/merge_mumedb.py": {
+   "B905": 1,
+   "I001": 1,
+   "RUF001": 1
+  },
+  "tools/meshy/character_tiers.py": {
+   "B905": 2,
+   "I001": 2
+  },
+  "tools/meshy/cut_sheet.py": {
+   "B905": 1,
+   "SIM115": 1
+  },
+  "tools/meshy/meshy.py": {
+   "B905": 1,
+   "I001": 1,
+   "RUF007": 1,
+   "SIM115": 3
+  },
+  "tools/meshy/prompt.py": {
+   "B007": 1
+  },
+  "tools/meshy/recolour_glb_texture.py": {
+   "I001": 1,
+   "SIM115": 2
+  },
+  "tools/meshy/test_prompt.py": {
+   "SIM115": 1
+  },
+  "tools/meshy/texture_variants.py": {
+   "B905": 4,
+   "SIM117": 1
+  },
+  "tools/meshy_kit/bridge_walk.py": {
+   "E401": 1,
+   "I001": 2,
+   "SIM115": 2
+  },
+  "tools/meshy_kit/cave_sheet.py": {
+   "E401": 1,
+   "I001": 1,
+   "SIM115": 2
+  },
+  "tools/meshy_kit/dark_hollow.py": {
+   "I001": 2
+  },
+  "tools/meshy_kit/drop_floaters.py": {
+   "E401": 1,
+   "I001": 1,
+   "SIM115": 1
+  },
+  "tools/meshy_kit/install.py": {
+   "B905": 4,
+   "E401": 1,
+   "I001": 3,
+   "RUF007": 1,
+   "SIM115": 12
+  },
+  "tools/meshy_kit/split.py": {
+   "E401": 1,
+   "I001": 1,
+   "SIM115": 2,
+   "SIM300": 1
+  },
+  "tools/meshy_kit/stamp_sources.py": {
+   "E401": 1,
+   "I001": 2,
+   "SIM115": 2
+  },
+  "tools/messages_census.py": {
+   "B905": 1,
+   "F401": 1,
+   "SIM115": 1
+  },
+  "tools/missing_scenery.py": {
+   "B007": 1,
+   "E501": 1,
+   "I001": 2,
+   "SIM905": 1
+  },
+  "tools/mm2_xml.py": {
+   "SIM905": 11
+  },
+  "tools/model_census.py": {
+   "E401": 1,
+   "I001": 2,
+   "SIM108": 1,
+   "SIM115": 6
+  },
+  "tools/model_doors.py": {
+   "E501": 1
+  },
+  "tools/model_writeup.py": {
+   "I001": 1,
+   "RUF001": 1,
+   "SIM105": 1
+  },
+  "tools/mouth_frames_measure.py": {
+   "I001": 1,
+   "SIM115": 3
+  },
+  "tools/murals/install.py": {
+   "B905": 2,
+   "E401": 1,
+   "I001": 2,
+   "SIM115": 3
+  },
+  "tools/murals_on_rock.py": {
+   "E401": 1,
+   "I001": 1
+  },
+  "tools/native_libs.py": {
+   "E401": 1,
+   "I001": 2,
+   "SIM115": 4
+  },
+  "tools/one_place/mapdata.py": {
+   "E401": 1,
+   "I001": 2,
+   "SIM115": 1
+  },
+  "tools/one_place/survey.py": {
+   "B007": 1,
+   "E401": 1,
+   "I001": 1,
+   "SIM115": 1
+  },
+  "tools/pack_cave_stone.py": {
+   "B905": 1
+  },
+  "tools/package_culprit.py": {
+   "UP035": 1
+  },
+  "tools/package_status.py": {
+   "B905": 1
+  },
+  "tools/pandora_place.py": {
+   "B007": 2,
+   "B905": 5,
+   "E501": 1,
+   "I001": 3,
+   "RUF015": 1,
+   "SIM115": 1
+  },
+  "tools/pandora_spaces.py": {
+   "B905": 2,
+   "E501": 1,
+   "I001": 1
+  },
+  "tools/pandora_spaces_show.py": {
+   "B905": 2,
+   "E501": 1,
+   "I001": 1
+  },
+  "tools/perf_tour.py": {
+   "B905": 1,
+   "SIM108": 1
+  },
+  "tools/pieces_hang.py": {
+   "I001": 1
+  },
+  "tools/place_by_hand.py": {
+   "I001": 3,
+   "RUF021": 1
+  },
+  "tools/place_culture.py": {
+   "B007": 4,
+   "I001": 1,
+   "SIM201": 1
+  },
+  "tools/place_envelopes.py": {
+   "F401": 1,
+   "I001": 3
+  },
+  "tools/place_reading.py": {
+   "I001": 1
+  },
+  "tools/place_reading_show.py": {
+   "B905": 1,
+   "I001": 1,
+   "W291": 1
+  },
+  "tools/place_readings_apply.py": {
+   "B023": 7,
+   "I001": 2,
+   "SIM108": 1
+  },
+  "tools/planes_seed_identity.py": {
+   "SIM115": 1
+  },
+  "tools/planes_tile_replay.py": {
+   "I001": 1,
+   "SIM115": 1
+  },
+  "tools/preflight.py": {
+   "I001": 4
+  },
+  "tools/proofreading_rules.py": {
+   "F401": 1,
+   "RUF021": 3,
+   "RUF034": 1
+  },
+  "tools/props_census.py": {
+   "E401": 1,
+   "I001": 2,
+   "RUF021": 1,
+   "SIM115": 3
+  },
+  "tools/props_freeze.py": {
+   "B905": 1,
+   "E501": 1
+  },
+  "tools/props_reread.py": {
+   "B905": 1,
+   "I001": 1
+  },
+  "tools/reading_targets.py": {
+   "B007": 6,
+   "I001": 4,
+   "RUF021": 2,
+   "SIM102": 1,
+   "SIM115": 3
+  },
+  "tools/readings_ceilings.py": {
+   "E501": 1,
+   "I001": 1
+  },
+  "tools/readings_climbs.py": {
+   "I001": 1
+  },
+  "tools/readings_cloud/check_heights.py": {
+   "I001": 1,
+   "RUF001": 1
+  },
+  "tools/readings_cloud/find_candidates.py": {
+   "E501": 12,
+   "I001": 1,
+   "SIM905": 1
+  },
+  "tools/readings_cloud/propose_heights.py": {
+   "B007": 1,
+   "I001": 1
+  },
+  "tools/readings_contradictions.py": {
+   "I001": 1
+  },
+  "tools/readings_exits.py": {
+   "I001": 1
+  },
+  "tools/readings_ground.py": {
+   "I001": 2,
+   "SIM115": 1
+  },
+  "tools/readings_group.py": {
+   "B007": 1,
+   "F401": 1,
+   "I001": 2
+  },
+  "tools/readings_instances.py": {
+   "B905": 2,
+   "F401": 2,
+   "F405": 21,
+   "I001": 1,
+   "SIM105": 1
+  },
+  "tools/readings_instances_group.py": {
+   "B007": 1,
+   "B905": 2,
+   "I001": 1,
+   "RUF021": 1
+  },
+  "tools/readings_land.py": {
+   "B007": 1,
+   "E501": 3,
+   "I001": 1
+  },
+  "tools/readings_light.py": {
+   "B007": 1,
+   "B905": 1,
+   "I001": 1,
+   "SIM105": 1,
+   "SIM115": 1
+  },
+  "tools/readings_materials.py": {
+   "B006": 1,
+   "E501": 1,
+   "I001": 1,
+   "RUF021": 3,
+   "SIM115": 3
+  },
+  "tools/readings_mist.py": {
+   "B007": 1,
+   "I001": 1
+  },
+  "tools/readings_place.py": {
+   "E501": 1,
+   "I001": 1,
+   "SIM105": 1,
+   "SIM114": 1
+  },
+  "tools/readings_places.py": {
+   "B008": 3,
+   "I001": 1
+  },
+  "tools/readings_skies.py": {
+   "I001": 1,
+   "SIM115": 2
+  },
+  "tools/readings_sound.py": {
+   "I001": 1
+  },
+  "tools/readings_water.py": {
+   "I001": 1,
+   "RUF015": 1,
+   "SIM108": 1,
+   "SIM115": 1
+  },
+  "tools/records.py": {
+   "B905": 1,
+   "F841": 1,
+   "SIM109": 1
+  },
+  "tools/release/macapp/app_data.py": {
+   "E401": 1,
+   "I001": 2
+  },
+  "tools/release/macapp/launcher_app.py": {
+   "F401": 2,
+   "SIM108": 1
+  },
+  "tools/release/native_store.py": {
+   "B904": 1,
+   "E401": 1,
+   "I001": 1
+  },
+  "tools/release/packs.py": {
+   "B905": 1
+  },
+  "tools/release/publish.py": {
+   "B904": 1,
+   "I001": 1,
+   "SIM115": 1
+  },
+  "tools/release/publish_base.py": {
+   "I001": 1,
+   "SIM117": 1
+  },
+  "tools/release_set.py": {
+   "SIM114": 1
+  },
+  "tools/relief_read.py": {
+   "B007": 8,
+   "B905": 3,
+   "E501": 12,
+   "I001": 1,
+   "RUF007": 2,
+   "RUF021": 2,
+   "SIM108": 1,
+   "SIM114": 1,
+   "SIM115": 2
+  },
+  "tools/relief_reading_sides.py": {
+   "E501": 1,
+   "I001": 1
+  },
+  "tools/relief_show.py": {
+   "B007": 2,
+   "B905": 3,
+   "E501": 1,
+   "F401": 1,
+   "I001": 2,
+   "RUF007": 1,
+   "SIM115": 1
+  },
+  "tools/rename_repos.py": {
+   "B007": 3,
+   "I001": 1,
+   "SIM103": 2
+  },
+  "tools/research/test_log_rules_seed.py": {
+   "B007": 1
+  },
+  "tools/river_ends.py": {
+   "B905": 4,
+   "E501": 2,
+   "RUF007": 3
+  },
+  "tools/room_notes.py": {
+   "F841": 1,
+   "I001": 1,
+   "SIM108": 1,
+   "SIM905": 1
+  },
+  "tools/room_objects.py": {
+   "F401": 1,
+   "SIM115": 4
+  },
+  "tools/room_record.py": {
+   "B007": 2,
+   "E501": 1,
+   "I001": 3,
+   "SIM905": 1
+  },
+  "tools/room_record_checks.py": {
+   "SIM905": 1
+  },
+  "tools/room_scout.py": {
+   "B007": 1,
+   "I001": 1
+  },
+  "tools/rooms_where_diff.py": {
+   "SIM115": 1
+  },
+  "tools/see_through.py": {
+   "B905": 2,
+   "E401": 1,
+   "F401": 3,
+   "F841": 2,
+   "I001": 2,
+   "SIM115": 4
+  },
+  "tools/shape_checks.py": {
+   "SIM115": 1
+  },
+  "tools/side_closers_census.py": {
+   "B905": 3,
+   "E501": 2,
+   "I001": 3,
+   "RUF021": 1,
+   "RUF023": 1
+  },
+  "tools/side_trace.py": {
+   "B007": 1,
+   "SIM115": 6
+  },
+  "tools/sides_findings.py": {
+   "B007": 1,
+   "F401": 1,
+   "I001": 1,
+   "SIM115": 1
+  },
+  "tools/skill_help_build.py": {
+   "E501": 2,
+   "I001": 1
+  },
+  "tools/small_pictures.py": {
+   "I001": 2,
+   "SIM108": 1
+  },
+  "tools/social_lines.py": {
+   "B905": 1
+  },
+  "tools/socials_art_manifest.py": {
+   "E501": 1,
+   "I001": 1,
+   "SIM115": 2
+  },
+  "tools/sound_coverage.py": {
+   "I001": 1
+  },
+  "tools/sound_loops.py": {
+   "I001": 2
+  },
+  "tools/space_ids.py": {
+   "I001": 2
+  },
+  "tools/space_numbers.py": {
+   "I001": 1
+  },
+  "tools/special_places.py": {
+   "B007": 1,
+   "E501": 1,
+   "RUF001": 1,
+   "SIM114": 1,
+   "SIM905": 2
+  },
+  "tools/status.py": {
+   "F541": 1,
+   "I001": 4,
+   "SIM105": 2
+  },
+  "tools/status_accept.py": {
+   "RUF001": 3
+  },
+  "tools/status_board.py": {
+   "B905": 3,
+   "I001": 1,
+   "SIM102": 1
+  },
+  "tools/status_capacity.py": {
+   "UP017": 1
+  },
+  "tools/status_disk.py": {
+   "SIM105": 1
+  },
+  "tools/status_dispatch.py": {
+   "B904": 1
+  },
+  "tools/status_followup.py": {
+   "SIM102": 1
+  },
+  "tools/status_overview.py": {
+   "I001": 1,
+   "RUF001": 1
+  },
+  "tools/status_page.py": {
+   "E501": 2,
+   "F841": 1,
+   "I001": 1,
+   "SIM201": 1,
+   "UP017": 3
+  },
+  "tools/status_providers.py": {
+   "B905": 1,
+   "RUF021": 1
+  },
+  "tools/status_reconcile.py": {
+   "B023": 5
+  },
+  "tools/status_reports.py": {
+   "I001": 1
+  },
+  "tools/status_runs.py": {
+   "UP017": 1
+  },
+  "tools/status_store.py": {
+   "UP017": 2
+  },
+  "tools/status_topic.py": {
+   "RUF001": 3,
+   "UP017": 1
+  },
+  "tools/status_transcript.py": {
+   "I001": 1
+  },
+  "tools/status_usage.py": {
+   "B905": 1,
+   "I001": 2
+  },
+  "tools/status_worker_run.py": {
+   "E501": 1
+  },
+  "tools/status_worker_ui.py": {
+   "E501": 1,
+   "I001": 1,
+   "RUF021": 1
+  },
+  "tools/status_workers.py": {
+   "F401": 1,
+   "RUF001": 1
+  },
+  "tools/store_check.py": {
+   "B007": 4,
+   "B023": 3,
+   "E401": 1,
+   "I001": 3,
+   "SIM108": 1,
+   "SIM115": 2
+  },
+  "tools/sweep_scratch.py": {
+   "I001": 1,
+   "SIM103": 1,
+   "SIM105": 3
+  },
+  "tools/task_index.py": {
+   "B007": 1,
+   "E501": 1,
+   "SIM102": 1,
+   "SIM105": 1
+  },
+  "tools/texture_imports.py": {
+   "E501": 1,
+   "SIM108": 2
+  },
+  "tools/thingsdb/core.py": {
+   "I001": 2
+  },
+  "tools/town_roofs.py": {
+   "E401": 1,
+   "I001": 3,
+   "PT018": 1,
+   "SIM115": 4
+  },
+  "tools/tripo/tripo.py": {
+   "B905": 1,
+   "I001": 1,
+   "SIM115": 7
+  },
+  "tools/typing_warnings.py": {
+   "RUF015": 1,
+   "SIM105": 1,
+   "SIM115": 1
+  },
+  "tools/underground_scale.py": {
+   "B007": 1
+  },
+  "tools/updown_steps.py": {
+   "F401": 1,
+   "I001": 1,
+   "SIM115": 4
+  },
+  "tools/verification_routes.py": {
+   "I001": 1
+  },
+  "tools/verify_tickets.py": {
+   "B023": 1,
+   "I001": 1
+  },
+  "tools/vocab_directions.py": {
+   "E501": 1,
+   "I001": 1
+  },
+  "tools/worktree_remove.py": {
+   "I001": 1
+  },
+  "tools/world_caves_spec.py": {
+   "I001": 1,
+   "RUF021": 1
+  },
+  "tools/write_guard.py": {
+   "B905": 1
+  },
+  "tools/zone_rooms.py": {
+   "F401": 1,
+   "I001": 1,
+   "SIM115": 1
+  }
+ }
+}

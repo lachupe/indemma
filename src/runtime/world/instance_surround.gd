@@ -63,10 +63,16 @@ const TileShader: Shader = preload("res://src/runtime/world/shaders/horizon.gdsh
 const ReliefShader: Shader = preload("res://src/runtime/world/shaders/horizon_relief.gdshader")
 const TILE_WEDGE_SHADER: Shader = preload("res://src/runtime/world/shaders/horizon_wedge.gdshader")
 const RELIEF_WEDGE_SHADER: Shader = preload("res://src/runtime/world/shaders/horizon_relief_wedge.gdshader")
+const FRAME_SOIL := preload("res://src/runtime/world/shaders/frame_soil.gdshader")
 
 static func warm_drawn() -> Array[Dictionary]:
+	var faces := SurroundFaces.new()
+	faces.triangle(Vector3.ZERO, Vector3.RIGHT, Vector3.BACK, Color.WHITE, Color.WHITE, Color.WHITE, Vector3.UP, Vector3.UP, Vector3.UP)
+	var soil := MeshInstance3D.new()
+	soil.mesh = faces.mesh()
+	soil.material_override = MaterialLibrary.shaded(FRAME_SOIL)
 	return [{"material": MaterialLibrary.shaded(TILE_WEDGE_SHADER), "on": [TileShader.resource_path]},
-		{"material": MaterialLibrary.shaded(RELIEF_WEDGE_SHADER), "on": [ReliefShader.resource_path]}]
+		{"material": MaterialLibrary.shaded(RELIEF_WEDGE_SHADER), "on": [ReliefShader.resource_path]}, {"piece": soil}]
 
 const CACHE_MOST: int = 16
 const JOB_OWNER: StringName = &"surround"
@@ -409,6 +415,7 @@ static func gather_some(state: Dictionary, until: int) -> bool:
 	var kinds: Dictionary = state["kinds"]
 	var counts: Dictionary = state["counts"]
 	var looking_out: Dictionary = state["looking_out"]
+	var lands: FrameLandFile = FrameLandFile.of(catalogue)
 	var at: int = state["at"]
 	while at < rooms.size():
 		var id: String = rooms[at]
@@ -426,6 +433,8 @@ static func gather_some(state: Dictionary, until: int) -> bool:
 				var axis := RoomFloor.dry_span(catalogue, id)
 				if axis != Vector2.ZERO:
 					hole["dry_dike"] = axis
+			if bool(state["land"]) and lands.dike_under(space, id):
+				hole["over_dike"] = true
 			if (state["left"] as Dictionary).has(id):
 				hole["left_to_land"] = true
 			var apart: bool = false
@@ -931,8 +940,6 @@ func take(made: Dictionary, job: Dictionary) -> void:
 		"take_ms": (Time.get_ticks_usec() - taking) / 1000.0,
 		"kept": made.is_empty(), "vertices": kept["vertices"], "tiles": kept["tiles"], "rooms": kinds.size(), "tufts": tufts.tuft_count,
 		"skies": counts.duplicate(), "rock": kept["rock_points"], "ground": kept["ground_points"]}
-
-const FRAME_SOIL := preload("res://src/runtime/world/shaders/frame_soil.gdshader")
 
 func frame_material(fallback: ShaderMaterial) -> ShaderMaterial:
 	if _catalogue == null or RenderPath.method() == "gl_compatibility":

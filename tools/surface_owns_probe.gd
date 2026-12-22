@@ -22,7 +22,7 @@ func why(catalogue: MapCatalogue, id: String) -> String:
 		return "cell not owned"
 	if ground.is_fixed(id):
 		return "fixed (a deck)"
-	if layout.terrain_of(id) in GroundHeight.PLATE_TERRAINS:
+	if Vocab.has_terrain("enclosed", layout.terrain_of(id)):
 		return "terrain " + str(layout.terrain_of(id))
 	return "retired"
 

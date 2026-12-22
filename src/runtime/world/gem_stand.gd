@@ -27,6 +27,7 @@ const LEAST_BRIGHTNESS: float = 0.45
 const NODE_NAME: String = "Gem"
 ## A gem model's front faces north at turn 0, as a prop facing 0 does (Compass.yaw_of(0.0)); `turn` turns it counter clockwise.
 const FRONT_YAW: float = PI
+const CHANNEL_BED: float = 0.65
 
 ## Stands the drawn gem room `view` carries (carrier()) under it; null where it carries none, or its model is not installed. A gem that
 ## failed the fit check and keeps the place's old drawing (the row's `fallback` "old", the bake's switch) stands its model alone (old()).
@@ -37,6 +38,8 @@ static func stand(view: MapRoomView, catalogue: MapCatalogue) -> Node3D:
 	for floor_row: Variant in layout.ground.land.surface.floor_gems_of(view.id):
 		stand_floor(view, floor_row as Dictionary, layout)
 	var row: Dictionary = layout.ground.land.surface.socket_of(view.id)
+	if not row.is_empty() and not pictured(row):
+		return null
 	if row.is_empty():
 		return old(view, layout.ground.land.surface.failed_socket_of(view.id), layout.cell_of(view.id))
 	hang_gates(view, catalogue, row)        # the leaves of the gates its ways in from this room pass (FIX.604)
@@ -62,7 +65,16 @@ static func stand(view: MapRoomView, catalogue: MapCatalogue) -> Node3D:
 		holder.add_child(model)
 	var gate := GemLeaves.outer_pair(catalogue, view.id, row)
 	var halves: Array[MeshInstance3D] = []
-	for part: Variant in (row.get("parts", []) as Array) + (row.get("plug", []) as Array):
+	if TypedRead.flag(row, "settlement"):
+		var town := SmallTown.stand(catalogue, row, view)
+		town.transform = Transform3D(Basis(Vector3.UP, -FRONT_YAW), Vector3.UP * TypedRead.num(row, "sink"))
+		holder.add_child(town)
+	var parts := TypedRead.arr(row, "parts") + TypedRead.arr(row, "plug")
+	var quay_base := 0.0
+	var masonry: Array[AABB] = []
+	if row.has("waterway"):
+		quay_base = channel_foot(row)
+	for part: Variant in parts:
 		var p: Dictionary = part
 		var asked: Dictionary = {"piece": str(p["piece"])}
 		if p.get("tint") is String:
@@ -73,8 +85,21 @@ static func stand(view: MapRoomView, catalogue: MapCatalogue) -> Node3D:
 		lift(node, view)
 		node.transform = part_spot(p, float(row.get("sink", 0.0))) * node.transform
 		holder.add_child(node)
+		if TypedRead.flag(p, "quay") and quay_base < 0:
+			var bounds := node.transform * node.get_aabb()
+			var bottom := quay_base
+			var foot := bounds.position
+			foot.y = bottom
+			var size := bounds.size
+			size.y = bounds.position.y - bottom + 0.05
+			if size.y > 0.0:
+				masonry.append(AABB(foot, size))
 		if p["piece"] == gate.get("outer_pair"):
 			halves.append(node)
+	if not masonry.is_empty():
+		HouseKitCrown.add_course(holder, "QuayFoundations", masonry, HouseKitCrown.material_for("rubble", "82786a"))
+	if row.has("waterway"):
+		WaterArch.stand(holder, row, quay_base)
 	if halves.size() == 2:
 		GemLeaves.hang_pair(view, holder, gate["direction"], halves)
 	var ring: Node3D = PalisadeRing.of_row(row)     # its enclosure, as the bake decided it (gates on its ways in)
@@ -170,7 +195,14 @@ static func carrier(row: Dictionary) -> String:
 ## Whether local space `space` has a drawn gem as its outside (WorldSurface.socket_of_space()): LocalSpaceRoot then stands no model, ground
 ## or ring of its own at its way in (the gem is all of them).
 static func fronts(layout: MapLayout, space: String) -> bool:
-	return layout != null and layout.ground != null and layout.ground.land.surface != null and not layout.ground.land.surface.socket_of_space(space).is_empty()
+	if layout == null or layout.ground == null or layout.ground.land.surface == null:
+		return false
+	var row := layout.ground.land.surface.socket_of_space(space)
+	return not row.is_empty() and pictured(row)
+
+
+static func pictured(row: Dictionary) -> bool:
+	return not TypedRead.flag(row, "settlement") or SmallTown.drawable(row)
 
 ## What way_piece() gives for a way the drawn gem draws itself: no piece stands there.
 const FRONTED: String = "<gem>"
@@ -193,7 +225,15 @@ static func way_piece(layout: MapLayout, portal: Dictionary, space: String, room
 static func fronted_way(layout: MapLayout, space: String, room: String) -> bool:
 	if not fronts(layout, space):
 		return false
-	return (layout.ground.land.surface.socket_of_space(space).get("rooms", {}) as Dictionary).has(room)
+	var row := layout.ground.land.surface.socket_of_space(space)
+	return TypedRead.dict(row, "rooms").has(room) or TypedRead.arr(TypedRead.dict(row, "waterway"), "openings").any(
+		func(opening: Dictionary) -> bool: return str(opening.get("portal", "")) == room)
+
+static func channel_foot(row: Dictionary) -> float:
+	var foot := 0.0
+	for level: Variant in TypedRead.arr(TypedRead.dict(row, "waterway"), "levels"):
+		foot = minf(foot, float(level) - float(row["level"]) - CHANNEL_BED)
+	return foot
 
 ## Where the gem's model stands in the frame of the room in `cell` whose floor is `room_floor`: its bottom at the bed's level less its
 ## sink, its middle at the socket's centre, turned by its turn, at its `scale` (sockets S3: uniform, the bake's solved one; the model, its

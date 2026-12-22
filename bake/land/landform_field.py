@@ -240,7 +240,9 @@ def hill_lifts(height, land, members=None, skip=(), step_max=STEP_MAX, face_leas
     if rims is None:
         rims = summit_rims(land, known)
     comparisons = [(top, rim) for top, rim in rims.items() if rim and top not in skip]
-    bodies, every = [], hill_rooms(land)
+    bodies, faces_of = [], {}
+    for i, j in face_pairs(land, known):
+        faces_of.setdefault(i, []).append(j)
     for hill in land.hills:
         body = [i for i in hill["members"] if i in known and i not in skip]
         if not body:
@@ -248,14 +250,10 @@ def hill_lifts(height, land, members=None, skip=(), step_max=STEP_MAX, face_leas
         inside = set(body)
         faces, joins = [], []
         for i in body:
+            faces.extend((i, j) for j in faces_of.get(i, ()) if j in known)
             for e in ((land.rows.get(i) or {}).get("edges") or {}).values():
-                for j in _targets(e):
-                    if j not in known or j == i:
-                        continue
-                    if e.get("edge") == "face" and j not in every:     # a face to another hill: neither chases the other
-                        faces.append((i, j))
-                    elif e.get("edge") in ("walk", "smooth") and j in inside:
-                        joins.append((i, j))
+                if e.get("edge") in ("walk", "smooth"):
+                    joins.extend((i, j) for j in _targets(e) if j in inside and j != i)
         top_pairs = level_pairs(land, inside)
         bodies.append((faces, joins, top_pairs))
     for _ in range(ROUNDS):
@@ -305,18 +303,32 @@ def face_rows(faces, height, weight=FACE_WEIGHT, tolerance=FACE_TOLERANCE):
     return [(i, j, FACE_LEAST, weight) for i, j in faces or () if i in height and j in height and solver.stands(height[i] - height[j], FACE_LEAST - tolerance)]
 
 
-def face_pairs(land, members=None):
-    """[(member, room across)] of every closed side from a hill member to different land (a face to another hill's member is none)."""
+def hill_boundaries(land, members=None):
+    """Different land across a closed hill side, excluding horizontal exits in either direction."""
     every = hill_rooms(land)
-    out = set()
-    for hill in land.hills:
-        for i in hill["members"]:
-            if members is not None and i not in members:
+    for i in sorted(every if members is None else every.intersection(members)):
+        edges = land.rows.get(i, {}).get("edges") or {}
+        for e in edges.values():
+            if e.get("edge") != "face":
                 continue
-            for e in ((land.rows.get(i) or {}).get("edges") or {}).values():
-                if e.get("edge") == "face":
-                    out.update((i, j) for j in _targets(e) if j not in every and j != i)
-    return sorted(out)
+            for j in _targets(e):
+                if j in every:
+                    continue
+                across = land.rows.get(j, {}).get("edges") or {}
+                if any(side.get("edge") == "walk" and target in _targets(side)
+                       for sides, target in ((edges, j), (across, i)) for side in sides.values()):
+                    continue
+                yield i, j, e.get("hill_exclusion", "")
+
+
+def face_pairs(land, members=None):
+    """Hill boundaries eligible for lift, a steep profile and cliff material."""
+    return sorted({(i, j) for i, j, excluded in hill_boundaries(land, members) if not excluded})
+
+
+def side_toward(land, i, j):
+    """The letter of the closed side of room `i` that room `j` lies across (a pair of face_pairs())."""
+    return next(letter for letter, e in land.rows[str(i)]["edges"].items() if e.get("edge") == "face" and str(j) in _targets(e))
 
 
 def faces_beyond(height, land, members=None, face_least=FACE_LEAST, lift_most=FACE_LIFT_MOST):

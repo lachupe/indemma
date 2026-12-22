@@ -5,7 +5,6 @@ extends RefCounted
 const COMPLEX: String = "complex"
 const NATURAL: String = "natural"
 const OWN: String = "own"
-const WALLED: Array[String] = ["INDOORS", "TUNNEL", "CAVERN", "CITY"]
 const UNCUT_WALLS: Array[String] = ["living_rock", "earth"]
 const OTHER_WALLS: Array[String] = ["timber", "living_wood", "wattle", "hide"]
 const KIT_WALLS: Array[String] = ["dressed_stone", "hewn_rock", "marble", "brick"]

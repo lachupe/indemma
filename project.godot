@@ -49,6 +49,7 @@ gdscript/warnings/directory_rules={
 "res://tools": 0
 }
 settings/gdscript/always_track_call_stacks=true
+settings/profiler/max_timestamp_query_elements=512
 
 [display]
 

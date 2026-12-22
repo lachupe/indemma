@@ -1,6 +1,7 @@
 # Warrior starter. This file belongs to this character.
 
 # --- Combat keys
+# F2 to F4 use the warrior attacks on the target; edit or remove them for this character.
 #bind F2=bash
 #bind F3=bash $target
 #bind F4=bash dis $target

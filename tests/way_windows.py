@@ -5,7 +5,7 @@ so the stop still guards a real bake. The sizes are the fixtures' (a door 1.2 x 
 """
 from bake.side_pieces import side_compose as sc
 
-WIDTHS = {"door": 1.2, "hidden": 1.2, "gate": 3.0, "gateway": 2.8, "arch": 2.8, "portal": 2.4, "cleft": 2.2, "ford": 3.0, "stile": 1.0}
+WIDTHS = {"door": 1.2, "hidden": 1.2, "gate": 3.0, "gateway": 2.8, "arch": 2.8, "portal": 2.4, "cleft": 2.6, "ford": 3.0, "stile": 1.0}
 
 _real = sc.window_for
 

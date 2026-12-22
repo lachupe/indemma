@@ -1179,7 +1179,8 @@ func build_shaft_rim(stairwell: Dictionary, look: Dictionary, place: String) -> 
 		return
 	var reach: Vector2 = landing_reach(size)
 	if WayMouth.rim_tree(way_kind, stairwell):
-		build_tree_rim(reach, look)
+		if not build_tree_model_rim(stairwell, look):
+			build_tree_rim(reach, look)
 		return
 	var rock: bool = WayMouth.rim_rock(way_kind, stairwell)
 	var wooden: bool = not rock or face_stuff == "wood"
@@ -1204,6 +1205,14 @@ func build_shaft_rim(stairwell: Dictionary, look: Dictionary, place: String) -> 
 			[Vector3(0.12, 0.12, reach.y), Vector3(reach.x * 0.5, WAY_UP + 0.75, 0.0)]]:
 		var bar := ShapeLibrary.make_box(rail[0])
 		add_piece(bar, Transform3D(Basis(), rail[1]), material, "Rail")
+
+func build_tree_model_rim(stairwell: Dictionary, look: Dictionary) -> bool:
+	var platform: float = float(stairwell.get(WayMouth.TREE_PLATFORM, 0.0))
+	var mesh: Mesh = RoomTrees.model_mesh(WayMouth.tree_model_of(stairwell), platform)
+	if mesh == null:
+		return false
+	add_piece(mesh, RoomTrees.model_placed(mesh, 0.0, LANDING_TOP, platform, 0.0), kit_material(mesh, look), RoomTrees.MODEL_NODE)
+	return true
 
 func build_tree_rim(reach: Vector2, look: Dictionary) -> void:
 	var tree := RoomWaysBuilder.Mesher.new(false, Vector2.ZERO)

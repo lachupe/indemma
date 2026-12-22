@@ -281,6 +281,12 @@ func line_rect(index: int) -> Rect2:
 			return Rect2(0.0, bottom, size.x, height)
 	return Rect2()
 
+func kept_clear() -> Array[Rect2]:
+	var rows: Array[Rect2] = []
+	for index: int in range(lines.size()):
+		rows.append(get_global_transform() * line_rect(index))
+	return rows
+
 func _draw() -> void:
 	var font: Font = get_theme_default_font()
 	for index: int in range(lines.size() - 1, -1, -1):

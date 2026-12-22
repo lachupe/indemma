@@ -25,7 +25,7 @@ def region(hi_cls="hills", lo_cls="field", hi_words=None, facts=None):
     return SimpleNamespace(
         words={"1": (hi_words or {}, [], None, [], PLAIN), "2": ({}, [], None, [], PLAIN)},
         rooms={"1": {"cls": hi_cls}, "2": {"cls": lo_cls}}, klass={"1": "natural", "2": "natural"}, prim_rooms={},
-        pc=SimpleNamespace(side_facts=facts or {}, rock_edges={}))
+        pc=SimpleNamespace(side_facts=facts or {}, rock_edges={}, hand_slopes={}))
 
 
 LETTERS = {"1": "s", "2": "n"}

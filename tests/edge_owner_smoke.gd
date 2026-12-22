@@ -35,6 +35,7 @@ func show(id: String) -> void:
 	app.window.reload_visuals(true)
 	for i: int in range(20):
 		await process_frame
+	app.window.settle_now()
 
 ## The window built round each place in turn: every pair of rooms with one room across each other, as {label: [mine, theirs]}.
 func sweep(places: Array[String]) -> Dictionary:

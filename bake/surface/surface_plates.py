@@ -8,6 +8,7 @@ import math
 
 import numpy as np
 
+from bake.shared import vocab
 from bake.shared.rect_index import RectIndex
 from bake.sockets import socket_bed
 from bake.shared.ctx import pt_of
@@ -46,7 +47,7 @@ def make_rooms(inputs):
                "sides": inputs["info"][i]["sides"] if i in inputs["info"] else "FFFF", "words": bool(spec.get("words")),
                "exits": m.get("exits", []), "realised": i in realised, "kind": "blob", "order": order, "cell": (m.get("x"), m.get("y")),
                "natural": bool(m.get("natural")), "water_body": m.get("water_body"), "marsh": m.get("marsh", 0.0), "miniature": miniatures.get(i) if i in realised else None,
-               "deck_front": m.get("deck_front")}
+               "deck_front": m.get("deck_front"), "built_floor": bool(m.get("built_floor"))}
         if i in land_rooms and i in realised:
             rec.update(land_room=True, lift=float(land_rooms[i]["lift"]), space=str(land_rooms[i]["space"]), scale=float(land_rooms[i].get("scale", 1.0)))
         if i in traps:
@@ -173,7 +174,7 @@ def plate_kind(r):
     return "floor" if r["terrain"] in PLATE_TERRAINS and not r.get("natural") else "blob"
 
 
-PLATE_TERRAINS = ("INDOORS", "TUNNEL", "CAVERN", "UNDERWATER")
+PLATE_TERRAINS = vocab.terrain("enclosed")
 TERRACE_WANDER = 2.4
 FLOOR_OVER = 0.5
 

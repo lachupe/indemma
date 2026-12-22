@@ -21,7 +21,7 @@ func _initialize() -> void:
 		return
 	var started: int = Time.get_ticks_msec()
 	var tool := GeoTool.new()
-	var stack: Dictionary = GeoTool.stack_for(PackedStringArray(["--shipped"]))
+	var stack: Dictionary = GeoTool.stack_for(PackedStringArray())
 	var trouble: String = tool.load_world(map_path, stack["layers"], "")
 	if not trouble.is_empty():
 		printerr(trouble)
@@ -90,7 +90,7 @@ func sky_branch(rule: SkyRule.OnLayout, id: String) -> String:
 		return "deathtrap"
 	if ground in SkyRule.CAVE_TERRAIN:
 		return "cave_terrain"
-	if ground in SkyRule.TOWN_TERRAIN:
+	if Vocab.has_terrain("town", ground):
 		if rule.under_rock(id):
 			return "town_under_rock"
 		if rule.enclosed_by_rock(id):
@@ -99,7 +99,7 @@ func sky_branch(rule: SkyRule.OnLayout, id: String) -> String:
 			return "town_roofed_words"
 	if rule.indoor(id):
 		return "indoor"
-	if ground in SkyRule.TOWN_TERRAIN and rule.sealed_by_rock(id):
+	if Vocab.has_terrain("town", ground) and rule.sealed_by_rock(id):
 		return "sealed_by_rock"
 	if rule.reads_water and ground in SkyRule.WATER_TERRAIN and rule.sunless_water(id):
 		return "sunless_water"
@@ -122,7 +122,7 @@ func indoor_branch(rule: SkyRule.OnLayout, id: String) -> String:
 	var ground: String = rule.terrain(id)
 	if ground == "INDOORS" and rule.deathtrap(id):
 		return "deathtrap"
-	if ground in SkyRule.INDOOR_TERRAIN:
+	if Vocab.has_terrain("indoor", ground):
 		return "terrain"
 	if ground == "CITY" and rule.sundeath(id) == "NO_SUNDEATH":
 		return "city_no_sun"

@@ -203,7 +203,7 @@ bottom edge until MUME answers or `PENDING_SECONDS` pass; the control is not pre
 a state by itself: the state changes when MUME says so.
 
 6.2 **The outcome is said beside the action** by `ActionReceipt`, one line, left of the button it reports on:
-done `good`, a quote `accent`, partial `partial`, refused MUME's own words in `warning`. It stays 4 s, or until the
+done `good`, a quote `accent`, partial and unclear `partial`, refused MUME's own words in `warning`. It stays 4 s, or until the
 next action. Nothing is reported only in the Log.
 
 6.3 **A local action** (sort, filter, tab, tick, copy) takes effect in the same frame and needs no receipt; Copy
@@ -455,7 +455,8 @@ line beside the action it reports on (left of Grab all in the loot foot, in give
 ticked, in the inn's action foot). Pending is dim and disables the buttons it guards until an answer comes (or it is
 given up after `PENDING_SECONDS`, nothing resent); done is `good`; a quote (the inn's offer, a keeper's value) is
 `accent` and never "done"; partial is `partial` and the window marks the rows it names ("left"); refused carries MUME's
-words in `warning`. An empty list is one short line with its frame hidden (`ActionReceipt.show_empty()`). A selection
+words in `warning`; unclear (the action may have gone through, its answer was not read) is `partial` and says what to
+check. In the trade windows the request, not `PENDING_SECONDS`, ends the pending state. An empty list is one short line with its frame hidden (`ActionReceipt.show_empty()`). A selection
 stays as it was while its action is pending. tests/action_receipt_smoke.gd holds the rules.
 
 **Laid out by task** (FEAT.434, the dialogs review page 4; FIX.820): the inventory's doll always stands beside the
@@ -486,9 +487,9 @@ The interface review decisions are recorded in FEAT.475 and the linked ADRs. Lat
 
 | Question | Decision | ADR |
 |---|---|---|
-| Q1 the windows' type | one step over the HUD: 16 / 14 / 13 / 12 / 11, list rows at the controls' size | [0224](../adr/0224-windows-type-one-step-over-the-hud.md) (supersedes 0195's numbers) |
-| Q2 a UI scale setting | yes, Auto (half as fast as the window) by default, steps 85-150 % | [0225](../adr/0225-one-ui-scale-setting-auto-grows-half-as-fast.md) |
-| Q3 tooltips in play | allowed, to name only (7.2); never help | [0226](../adr/0226-tooltips-name-never-explain.md) (supersedes 0115 in part) |
+| Q1 the windows' type | one step over the HUD: 16 / 14 / 13 / 12 / 11, list rows at the controls' size | [0491](../adr/0491-windows-keep-the-player-s-room-and-controls-in-view-fit-their-content.md) (supersedes 0195's numbers) |
+| Q2 a UI scale setting | yes, Auto (half as fast as the window) by default, steps 85-150 % | [0491](../adr/0491-windows-keep-the-player-s-room-and-controls-in-view-fit-their-content.md) |
+| Q3 tooltips in play | allowed, to name only (7.2); never help | [0488](../adr/0488-plain-controls-tooltips-only-name-game-information-hovers-explain-and.md) (supersedes 0115 in part) |
 | Q4 which highlight | the default mark: the primary's standing `focus` edge on every dialog's default (5 intro; amended by the user 2026-12-03); the hover as 5.1 | [0227](../adr/0227-one-highlight-character-list-columns-one-loading-line.md) |
 | Q5 the character list's columns | Name, Class and level, Race, Last on, Status; MUME's "retired" shown as its word, not dimmed or sorted last (a rent state; read again 2026-12-03) | [0227](../adr/0227-one-highlight-character-list-columns-one-loading-line.md) |
 | Q6 the loading bar in play | one line, 560 wide over the action block, gone 4 s after ready | 0227 |

@@ -58,6 +58,7 @@ import zlib
 
 import numpy as np
 
+from bake.shared import vocab
 from bake.shared import cover_codecs as cc
 from bake.surface import cover_field
 from bake.surface import desolation
@@ -74,7 +75,7 @@ AREAS = os.path.join(PROJECT, "data", "vocab", "cover_areas.json")
 SCHEMA = 1
 
 OPEN = ("FIELD", "HILLS", "MOUNTAINS", "BRUSH", "ROAD", "FOREST", "SHALLOW")
-NO_CROP = ("ROAD", "CITY", "INDOORS", "WATER", "SHALLOW", "RAPIDS", "UNDERWATER", "TUNNEL", "CAVERN")
+NO_CROP = vocab.terrain("built_or_dug") + vocab.terrain("water") + ("ROAD",)
 CROPS = ("crop_grain", "crop_vegetables", "crop_other", "vineyard", "orchard")
 OPEN_CONF = 0.4
 CROP_CONF = 0.7

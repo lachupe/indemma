@@ -6,7 +6,7 @@ import copy
 
 from bake.room_rules import wall_kits
 from bake.shared import vocab
-from bake.room_rules.room_facts import overlay as overlay_mod, sky as sky_mod, words
+from bake.room_rules.room_facts import overlay as overlay_mod, sky as sky_mod, trees, words
 
 MASONRY = ("natural", "worked", "hewn")
 FAMILY_OF_WALLS = {"dressed_stone": "worked", "rough_stone": "worked", "hewn_rock": "worked", "living_rock": "natural", "marble": "worked",
@@ -28,7 +28,7 @@ STREET_ROADS = {"earth": "dirt", "sand": "gravel", "gravel": "gravel"}
 TIMBER_CULTURES = ("dunlending",)
 
 COMPLEX, NATURAL, OWN = "complex", "natural", "own"
-WALLED = ("INDOORS", "TUNNEL", "CAVERN", "CITY")
+WALLED = vocab.terrain("walled")
 UNCUT_WALLS = ("living_rock", "earth")
 OTHER_WALLS = ("timber", "living_wood", "wattle", "hide")
 KIT_WALLS = ("dressed_stone", "hewn_rock", "marble", "brick")
@@ -56,8 +56,17 @@ def cave(terrain):
     return terrain in ("TUNNEL", "CAVERN")
 
 
-def default_family(terrain, sky=""):
-    return "natural" if cave(terrain) and sky != "roofed" else "worked"
+def hollow(terrain, sky, up_a_tree):
+    return cave(terrain) and (up_a_tree or sky != "roofed")
+
+
+def hollow_room(w, rid):
+    terrain = w.catalogue.field(rid, "terrain", "FIELD")
+    return cave(terrain) and hollow(terrain, w.sky.look_sky(rid), w.up_a_tree(rid))
+
+
+def default_family(terrain, sky="", up_a_tree=False):
+    return "natural" if hollow(terrain, sky, up_a_tree) else "worked"
 
 
 def kit_base(kit):
@@ -402,7 +411,8 @@ def resolve(catalogue, overlay, people, floors, rid):
         result["culture"] = builders
     said = result.get("materials")
     kit = kit_for(str(result.get("culture", "")), str(said.get("state", "")) if isinstance(said, dict) else "",
-                  str(result.get("masonry", default_family(terrain, str(result.get("look_sky", result.get("sky", "")))))),
+                  str(result.get("masonry", default_family(terrain, str(result.get("look_sky", result.get("sky", ""))),
+                                                           cave(terrain) and trees.up_a_tree(catalogue, overlay, rid)))),
                   roofed(terrain, result), wall_look(said),
                   str(said.get("walls", "")) if isinstance(said, dict) else "")
     if cut_kit:

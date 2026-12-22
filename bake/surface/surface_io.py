@@ -9,6 +9,7 @@ import os
 
 import numpy as np
 
+from bake.shared import vocab
 from bake.shared import keys
 from bake.surface import house_pads
 from bake.planes.building_size import model_size
@@ -98,7 +99,7 @@ def climb_lifts(out, members, realised, rooms):
                         out[m]["lift"] += short
 
 
-BUILT_TERRAINS = ("INDOORS", "TUNNEL", "CAVERN", "UNDERWATER", "CITY")
+BUILT_TERRAINS = vocab.terrain("built_or_dug")
 
 
 def surface_inputs(rooms, specs, info, fixed, deathtraps, realised, coarse, water, box, texels, fine, detail, extras):
@@ -116,6 +117,8 @@ def surface_inputs(rooms, specs, info, fixed, deathtraps, realised, coarse, wate
                  "x": room["x"], "y": room["y"], "z": room["z"], "rect": tuple(rect_of(room))}
         if room.get("house_floor"):
             entry.update(terrain=house_pads.land_terrain(i, rooms), house_floor=True)
+        if room.get("built_floor"):
+            entry["built_floor"] = True
         if i in deathtraps or i in fixed or room["terrain"] == "SHALLOW" or (room["terrain"] == "INDOORS" and CARVED_ROCK.search(room.get("desc") or "")):
             entry["desc"] = room["desc"]
         if room.get("deck_front"):
@@ -176,15 +179,19 @@ def write_surface(folder, result, box, texels):
 def surface_entrances(spaces):
     """Every way into a space from a room of the world, for the surface (surface_bake.room_cuts(), plate_rule()): {"room", "side"
     (north/east/south/west/up/down), "display" ("portal", "miniature", "hidden" or "plain"), "icon", "main", "by", "cells" ([x, y]: a portal's
-    footprint, the cells its model takes)}, the main one of each space first. None where the client's answer says no entrances (an answer
+    footprint, the cells its model takes)}, and `ground_room` where the way's cells lie on a footprint a hand gave a ground room, the main one
+    of each space first. None where the client's answer says no entrances (an answer
     made before them): the surface then takes every compass exit off the grid for a portal's door, as it did."""
     if all(space.get("portals") is None for space in spaces.values()):
         return None
     found = []
     for space_id in sorted(spaces):
+        ground = spaces[space_id].get("ground_room")
+        footprint = set(map(tuple, spaces[space_id].get("footprint") or ()))
         for p in spaces[space_id]["portals"] or []:
+            stands = {"ground_room": ground} if ground and footprint.intersection(map(tuple, p["cells"])) else {}
             found.append({"space": space_id, "room": p["room"], "side": p["dir"], "display": p["display"], "icon": p["icon"],
-                          "main": p["front"], "by": p["by"], "cells": [list(c) for c in p["cells"]]})
+                          "main": p["front"], "by": p["by"], "cells": [list(c) for c in p["cells"]], **stands})
     return found
 
 

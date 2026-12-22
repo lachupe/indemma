@@ -123,7 +123,7 @@ func add_roof(key: String) -> void:
 	var level: int = roof_level(key)
 	var top: int = top_storey()
 	var cluster: Dictionary = BuildingIndex.on_level(window.buildings.building(key), level, top, window.catalogue.layout)
-	if cluster.is_empty() or walked_over(key, cluster, level):
+	if cluster.is_empty() or BuildingIndex.unwalled(window.catalogue, TypedRead.text(cluster, "anchor")) or walked_over(key, cluster, level):
 		return
 	var roof := MapRoof.new()
 	roof.map_catalogue = window.catalogue
@@ -131,6 +131,8 @@ func add_roof(key: String) -> void:
 	window.add_child(roof)
 	lay_lid(roof, cluster)
 	roof.build(cluster, roof_look(str(cluster["anchor"])))
+	if window.active_frame == MapLayout.WORLD:
+		ModelFooting.support_house(roof, window.catalogue.layout, window.origin)
 	MaterialLibrary.keep_under(roof)
 	roof.set_meta("level", level)
 	roof.set_meta("over_drawn", level + 1 <= top)
@@ -257,7 +259,7 @@ func set_ceilings(on: bool, lazily: bool = false) -> void:
 		var view: MapRoomView = window.views[id]
 		view.overhead = window.over_head(id)
 		if on and lazily and view.ceiling == null and not near.has(id):
-			if view.sky != BakedRooms.OPEN:
+			if view.ceiled:
 				ceilings_pending.append(id)
 			continue
 		view.set_ceiling(on and not window.turf_walled(id))   # none under a house model while the body is outside (show_ceilings())

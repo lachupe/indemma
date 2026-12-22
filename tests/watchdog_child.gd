@@ -19,6 +19,8 @@ func _initialize() -> void:
 			logs = argument.get_slice("=", 1)
 		elif argument.begins_with("--hold-s="):
 			hold_s = argument.get_slice("=", 1).to_float()
+	if mode == "killed":
+		IoQueue.install(root)
 	var game_log: GameLog = GameLog.made(logs)
 	OS.add_logger(game_log)
 	print("watchdog_child: log %s" % game_log.path)
@@ -41,7 +43,12 @@ func _process(_delta: float) -> bool:
 			print("watchdog_child: clean end")
 			OS.remove_logger(game)
 			quit(0)
+		"killed":
+			ShaderWarmup.report_shader("bind", "index=72 kind=res://fixture.gdshader#3#3#0")
+			OS.kill(OS.get_process_id())
+			quit(3)
 		"crash":
+			ShaderWarmup.report_shader("bind", "index=72 kind=res://fixture.gdshader#3#3#0")
 			OS.crash("watchdog_child: a crash on purpose")
 		_:
 			if mode == "hold":

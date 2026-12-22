@@ -1,6 +1,10 @@
 from __future__ import annotations
 
+from functools import cached_property
+
 from bake.edges import accents, checks, doors as door_rules, exits, frames, houses, kinds, kit_face, land_ask, land_if, one_way, portal_look, portals as portal_rules, records, runs, way_sides
+from bake.inputs import reading_rows
+from bake.shared.common import PROJECT
 from bake.room_rules import wall_kits
 from bake.room_rules.room_facts import presentation as p, reads, words
 from bake.room_rules.room_facts.catalogue import OPPOSITE, SIDES, Catalogue
@@ -14,10 +18,15 @@ from bake.room_rules.side_records import boundary
 
 
 class Step(World):
-    def __init__(self, catalogue, overlay, people, layout):
+    def __init__(self, catalogue, overlay, people, layout, project=PROJECT):
         super().__init__(catalogue, overlay, people, layout, reads.Valued())
+        self.project = project
         self.land = land_ask.Asked()
         self.records = None
+
+    @cached_property
+    def instance_readings(self):
+        return reading_rows.instance_readings(self.project)
 
     def look_on(self, rid, side):
         return SecretsHidden.known(self.catalogue, lambda: self.found_look(rid, side))

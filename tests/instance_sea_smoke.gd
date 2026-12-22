@@ -228,11 +228,6 @@ func check_watery_cave(catalogue: MapCatalogue) -> void:
 	var layout: MapLayout = catalogue.layout
 	var window: MapWindow = app.window
 	var surround: InstanceSurround = window.surround
-	# Harlond's gate as the user laid it out (FIX.70, MAPEDIT.1, seen 2026-10-08): Near a Dock left the cell west of
-	# Harlond East Gate (1122, 62,-76) for the cave's instance; that cell is the Grey Havens' outside (its model), which
-	# no room of the world shares; the cave's mouth stands small inside The Gulf of Lhun (104383, 61,-75) against its south side
-	# (MAPEDIT.125, 2026-10-26: "It should be lower, and smaller, like squeezed in the room"; it was FIX.70's south half of the cell),
-	# and the gulf has its whole cell back.
 	var gate: Vector3i = layout.cell_of("1122")
 	var west := Vector3i(gate.x - 1, gate.y, gate.z)
 	var claims: Dictionary = SpaceRead.footprints(layout, MapLayout.WORLD)
@@ -258,8 +253,30 @@ func check_watery_cave(catalogue: MapCatalogue) -> void:
 	check(SeaLevel.open_water(catalogue, WATERY_DOCK, "", app.overlay), "Near a Dock is the sea's water by its words")
 	var storey: int = RectIndex.authored_cell(layout, WATERY_DOCK).z
 	var level: float = SeaLevel.sea_level(catalogue, frame, storey, app.overlay)
-	check(not is_nan(level) and surround.waters.sea != null and absf(surround.waters.sea_y - (level - RectIndex.units(window.origin).y)) < 0.001,
-		"The watery cave's instance has its sea at sea_level(): %.2f, the surround's %.2f" % [level, surround.waters.sea_y])
+	var land: FrameLandFile = FrameLandFile.of(catalogue)
+	var entry: Dictionary = land.entry(frame)
+	var sea_body: Dictionary = {}
+	for body: Variant in (entry.get("bodies", []) as Array):
+		if str((body as Dictionary).get("kind", "")) == "sea":
+			sea_body = body as Dictionary
+			break
+	var drawn: Node = surround.find_child("FrameLand", true, false)
+	check(not is_nan(level) and FrameLandFile.has(catalogue, frame) and not sea_body.is_empty()
+			and is_equal_approx(float(sea_body.get("level", NAN)), level)
+			and (sea_body.get("rooms", []) as Array).has(WATERY_DOCK) and FrameLandFile.sea_room(layout, WATERY_DOCK),
+		"The watery cave's frame land keeps the sea at sea_level(): %s, body %s" % [level, sea_body])
+	check(surround.waters.sea == null and is_nan(surround.waters.sea_y) and drawn != null and drawn.get_node_or_null("Land") != null
+			and surround.find_child("Ground", true, false) == null,
+		"In the watery cave the window draws the frame's land, no surround sea or ground: sea %s, sea_y %s" % [surround.waters.sea, surround.waters.sea_y])
+	var sheet: MeshInstance3D = drawn.get_node_or_null("Water%d" % int(sea_body.get("id", 0))) as MeshInstance3D if drawn != null else null
+	check(sheet != null and sheet.mesh != null, "The watery cave's sea body %s has its sheet" % [sea_body.get("rooms", [])])
+	if sheet != null and sheet.mesh != null:
+		var wanted: float = float(sea_body.get("level", NAN)) - RectIndex.units(window.origin).y
+		var flat: bool = true
+		for point: Vector3 in sheet.mesh.get_faces():
+			flat = flat and absf(point.y - wanted) < 0.01
+		check(flat, "flat at the body's level %.2f" % wanted)
+		check(sheet.material_override == SurroundSea.sea_material(), "drawn in the sea's shader")
 	var rects: Array[Rect2] = []
 	for id: String in SpaceRead.members_at(layout, frame, storey):
 		if catalogue.drawn(id):
@@ -275,21 +292,16 @@ func check_watery_cave(catalogue: MapCatalogue) -> void:
 			covered = covered or SurroundMesh.signed_distance(at, other) < InstanceSurround.TILE * 0.5
 		if covered:
 			continue
-		if surround.waters.sea_share(at) >= 0.5:
+		var probe: Dictionary = land.body_at(frame, Vector2(at.x / Grid.SIZE + window.origin.x, window.origin.y - at.y / Grid.SIZE))
+		if str(probe.get("kind", "")) == "sea" and is_equal_approx(float(probe.get("level", NAN)), level):
 			seas.append(side)
 		else:
-			dry.append("%s %.2f" % [side, surround.waters.sea_share(at)])
-	check(not seas.is_empty(), "Beyond Near a Dock the surround is sea: %s (not: %s)" % [seas, dry])
-	# The cave's rooms under rock: since FIX.70 the rules' cave behind A Watery Cave (Tunnel's End 1125 to In a Dark Hole
-	# 1130) is a miniature drawn in place in this instance (its own cells, at full size), so its rock is the cave's own
-	# (drawn in place); the sea stops at its footprint as at a room. A probe a little past a side of each, where no room
-	# stands and farther from Near a Dock than the shore's wandering band (WANDER + BLEND) past it, is not sea.
+			dry.append("%s %s" % [side, str(probe.get("kind", "land"))])
+	check(not seas.is_empty(), "Beyond Near a Dock the frame land is sea: %s (not: %s)" % [seas, dry])
 	app.navigator.request_room("1126", true)
 	await settle_scene()
 	check(window.active_frame == frame, "1126 is drawn in the same instance: %s" % window.active_frame)
 	var cave: Array[String] = []
-	# MAPEDIT.132 (2026-10-26) made the tunnels one instance with A Watery Cave: its rooms under rock may stand in the
-	# instance itself as well as in a space nested in it.
 	var holders: Array[StringName] = [frame]
 	for sid: StringName in SpaceRead.space_ids(layout):
 		if StringName(str(layout.space(sid).get("parent", ""))) == frame:
@@ -316,7 +328,8 @@ func check_watery_cave(catalogue: MapCatalogue) -> void:
 			if covered or SurroundMesh.signed_distance(at, dock) < 2.0 + InstanceSurround.WANDER + InstanceSurround.BLEND:
 				continue
 			rock_probes += 1
-			if surround.waters.sea_share(at) >= 0.5:
+			var probe: Dictionary = land.body_at(frame, Vector2(at.x / Grid.SIZE + window.origin.x, window.origin.y - at.y / Grid.SIZE))
+			if str(probe.get("kind", "")) == "sea":
 				wet.append("%s %s" % [id, side])
 	check(rock_probes > 0 and wet.is_empty(), "Round its rooms under rock away from the mouth there is no sea: %d probes, sea at %s" % [
 		rock_probes, wet])

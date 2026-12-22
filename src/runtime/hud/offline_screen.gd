@@ -15,6 +15,7 @@ var store: ProfileStore
 var races: ProfileRaces
 var row_panels: Dictionary[String, ListRow] = {}
 var selected: String = ""
+var _restore_selection: bool = false
 
 var title := HudStyle.text("Play offline", HudStyle.WINDOW_SIZE, &"title")
 var subtitle := HudStyle.text("Offline, the map is travelled freely; MUME is not asked.", HudStyle.TINY_SIZE, &"text_dim")
@@ -81,20 +82,28 @@ func bind(profiles: ProfileStore, table: ProfileRaces) -> void:
 	races = table
 
 func open() -> void:
-	show_kind(false)
+	if _restore_selection and not selected.is_empty():
+		var previous := row_panels.keys()
+		show_kind(showing_mume, selected)
+		if previous != row_panels.keys():
+			show_kind(false)
+	else:
+		show_kind(false)
+	_restore_selection = false
 	visible = true
 
-func show_kind(mume: bool) -> void:
+func show_kind(mume: bool, keep_selected: String = "") -> void:
 	showing_mume = mume
-	selected = ""
+	selected = keep_selected
 	list_heading.text = "MUME characters, played offline" if mume else "Offline characters"
 	kind_button.text = "Offline characters…" if mume else "MUME characters…"
 	empty_label.text = "No MUME profiles." if mume else "No offline characters yet · New offline character…"
 	build_rows()
-	if store != null:
+	if store != null and not row_panels.has(selected):
 		select(store.last_slug(not mume))
 
-func close() -> void:
+func close(restore_selection: bool = false) -> void:
+	_restore_selection = restore_selection
 	visible = false
 
 func build_rows() -> void:

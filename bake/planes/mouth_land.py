@@ -305,11 +305,12 @@ def shape(value, key, out, along, run, hgt_scale=1.0, ex=None, ny=None, letter="
     sa, sb = seed_of(key)
     top = (value_noise(out / 6.0 + sa, along / 6.0 + sb) - 0.5) * 2.0
     if band:
-        phi = out - BAND_FOOT
+        rise = out - BAND_FOOT
+        phi = np.minimum(np.minimum(rise, BAND_DEPTH - out), run / 2.0 + BAND_END - np.abs(along))
         s = along + run / 2.0
         taper = smoothstep(-BAND_END, 0.0, s) * (1.0 - smoothstep(run, run + BAND_END, s))
-        held = smoothstep(0.0, 1.0, phi) * (1.0 - smoothstep(BAND_DEPTH - BAND_FOOT - 1.5, BAND_DEPTH - BAND_FOOT, phi))
-        lift = np.where(phi > 0.0, (BAND_HEIGHT * hgt_scale + BAND_CRAG * top) * taper * held, 0.0)
+        held = smoothstep(0.0, 1.0, rise) * (1.0 - smoothstep(BAND_DEPTH - BAND_FOOT - 1.5, BAND_DEPTH - BAND_FOOT, rise))
+        lift = np.where(rise > 0.0, (BAND_HEIGHT * hgt_scale + BAND_CRAG * top) * taper * held, 0.0)
         return np.maximum(lift, 0.0), phi
     crag = CRAG[value] * top
     height = HEIGHTS[value] * hgt_scale
@@ -802,6 +803,46 @@ def tilted(plate, letter):
     return abs(float(floor_at(plate, letter, np.array(mx), np.array(my))) - door_floor(plate)) > LIP
 
 
+def merge_cuts(sub, bits):
+    for bit, shift in land_codecs.CUT_EDGES:
+        mask = (bits & bit) != 0
+        sub[mask] &= ~np.uint8(bit | (land_codecs.Q_MASK << shift))
+    sub |= bits
+
+
+def band_back(bits, new, held, path, out, along, seat):
+    height, width = new.shape
+    for da, db, bit, shift in ((0, 1, 1, 2), (1, 0, 2, 5)):
+        a, b = np.s_[:height - da, :width - db], np.s_[da:, db:]
+        forward = out[b] > out[a]
+        inside = np.minimum(out[a], out[b])
+        across = np.abs(along[a] - seat[1])
+        edge = (inside >= seat[0] + POCKET_DEPTH) & (inside < BAND_DEPTH) & (np.maximum(out[a], out[b]) >= BAND_DEPTH)
+        edge &= np.where(forward, ~held[a] & path[b], path[a] & ~held[b])
+        drop = np.where(forward, new[a] - new[b], new[b] - new[a])
+        steep = edge & (across < POCKET_HALF) & (drop >= CUT_LEAST)
+        if not steep.any():
+            continue
+        paired = edge.copy()
+        if db:
+            paired[1:] &= edge[:-1]
+            paired[:-1] &= edge[1:]
+        else:
+            paired[:, 1:] &= edge[:, :-1]
+            paired[:, :-1] &= edge[:, 1:]
+        steep &= paired
+        close = steep.copy()
+        if db:
+            close[1:] |= steep[:-1]
+            close[:-1] |= steep[1:]
+        else:
+            close[:, 1:] |= steep[:, :-1]
+            close[:, :-1] |= steep[:, 1:]
+        add = edge & close & ((bits[a] & bit) == 0)
+        q = np.where(forward, land_codecs.Q_STEPS // 2, land_codecs.Q_STEPS // 2 - 1)
+        bits[a][add] |= (bit | (q[add] << shift)).astype(np.uint8)
+
+
 def cut_bits(fields, new, keep):
     """The cut bits (as word_cliffs, cuts.bin: east bit 0, south bit 1, the crossing in bits 2-4 / 5-7) where one of `fields` (positive
     inside) changes sign between two points whose land differs by CUT_LEAST or more, not on `keep`; the first field wins an edge. (bits,
@@ -1027,7 +1068,16 @@ def lay_once(m, plate, h, win, box, keep, stands, walks=None, band=False, parts=
     else:
         row["unseated"] = fault
     footprint = ((psi > -FACE_DEPTH) | area) & ~held
-    return _laid(row, new_p, hd, (wall,) + ((psi, phi) if value in ROCK else ()), held, footprint, band, lift, along, run)
+    result = _laid(row, new_p, hd, (wall,) + ((psi, phi) if value in ROCK else ()), held, footprint, band, lift, along, run)
+    if band and value in ROCK and fault is None:
+        bits = result[1]
+        path = walked & ~other_any & ~floor_points(plate, box, win)
+        for key in ("water", "mouth"):
+            if parts.get(key) is not None:
+                path &= ~parts[key]
+        band_back(bits, new_p, held, path, out, along, seat)
+        row["cut_edges"] = int(np.count_nonzero(bits & 1) + np.count_nonzero(bits & 2))
+    return result
 
 
 def _laid(row, new, hd, fields, keep, footprint, band, lift, along, run):
@@ -1339,8 +1389,7 @@ class _Laying:
             row["canyon"] = {str(k): runs_of(beside & (part_ == k), j0, i0) for k in (abrupt_face.BED, abrupt_face.WALL, abrupt_face.LIP) if (beside & (part_ == k)).any()}
         if bits is not None and self.cuts is not None and bits.any():
             sub = self.cuts[j0:j1, i0:i1]
-            sub[bits > 0] = 0
-            sub |= bits
+            merge_cuts(sub, bits)
             if m["value"] in ROCK and self.rock is not None:
                 rock_texels(fine, self.rock, win)
         self.laid += 1

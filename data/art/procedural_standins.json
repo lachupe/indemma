@@ -536,6 +536,7 @@
     "build_home": "a hobbit-hole model (SmialModel)",
     "build_hole": "dispatches to a model or the hill",
     "build_smial_model": "the Meshy hobbit-hole models",
+    "build_tree_model_rim": "places the installed tree-platform model (RoomTrees)",
     "build_dark_tower": "the castle kit's tower pieces",
     "build_trail": "rustic kit pieces (cairns, outcrops, menhir)",
     "build_thicket": "the nature kit's pieces",

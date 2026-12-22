@@ -20,6 +20,12 @@ func run() -> void:
 	end_test(1 if failed else 0)
 
 func look_checks() -> void:
+	var evidence_path := "res://tests/fixtures/house_evidence.json"
+	var evidence_rows: Array = TypedRead.arr(TypedRead.dict_of(JSON.parse_string(FileAccess.get_file_as_string(evidence_path))), "rows")
+	check(not evidence_rows.is_empty(), "House evidence fixtures load")
+	for evidence: Dictionary in evidence_rows:
+		var facts: Dictionary = evidence.merged({"front_way": true, "icon": "house", "kind": "house"})
+		check(DoorLook.entrance_model_of(facts) == str(evidence["want"]), "house selection from %s" % [evidence])
 	var cases: Array[Array] = [
 		["door", "temple", false, false, "eriador", "Ruined Temple", "", "ruin"],
 		["stair", "stair", false, false, "", "Steps", "the crumbling steps lead down", "ruin"],
@@ -435,7 +441,12 @@ func parity_checks() -> void:
 
 const HAND_LAYER: String = "res://data/overlays/layout_hand.json"
 const MapSource = preload("res://tests/map_source.gd")
+const BakedSide = preload("res://tests/baked_side.gd")
 const RATCHET: String = "res://tests/drawn_models_ratchet.json"
+const MODEL_DOORS_PATH: String = "res://data/model_doors.json"
+const DOOR_SIDES: Array[String] = ["west", "north", "east", "south"]
+const ROOF_LABELS: Array[String] = ["Roof", "Slopes", "Gables", "StoneRoof", "StoneDeck", "HouseKitCrown"]
+static var _model_doors: Dictionary = {}
 
 class MapHolder extends Node3D:
 	var catalogue: MapCatalogue
@@ -453,6 +464,310 @@ static func model_lines() -> Dictionary:
 				if path is String and (path as String).begins_with("res://"):
 					(out[section] as Dictionary)[str(key)] = [path, layer[1]]
 	return out
+
+static func model_doors() -> Dictionary:
+	if _model_doors.is_empty():
+		_model_doors = TypedRead.dict(TypedRead.dict_of(JSON.parse_string(FileAccess.get_file_as_string(MODEL_DOORS_PATH))), "models")
+	return _model_doors
+
+static func model_key(path: String) -> String:
+	var name: String = path.trim_prefix("res://assets/")
+	return name.trim_suffix(".glb") if name.ends_with(".glb") else name
+
+static func model_face(front_side: String, side: String) -> String:
+	if side == front_side:
+		return "front"
+	if side == DOOR_SIDES[(DOOR_SIDES.find(front_side) + 2) % 4]:
+		return "back"
+	var turn: int = posmod(DOOR_SIDES.find(side) - DOOR_SIDES.find(front_side), 4)
+	return "left" if turn == 1 else "right"
+
+static func model_family(path: String) -> Array[String]:
+	var pieces: Dictionary = TypedRead.dict(TypedRead.dict_of(JsonFile.fixed("res://data/props/imported_pieces.json")), "pieces")
+	var looks: Dictionary = {}
+	for name_v: Variant in pieces:
+		var row: Dictionary = TypedRead.dict_of(pieces[name_v])
+		if str(row.get("path", "")) != path:
+			continue
+		var looks_v: Variant = TypedRead.dict(row, "entrance").get("looks", [])
+		if looks_v is Array:
+			for look_v: Variant in looks_v as Array:
+				looks[str(look_v)] = true
+	var out: Array[String] = []
+	for look: String in looks:
+		for name: String in DoorLook.pieces_of(look):
+			var other: String = str(TypedRead.dict_of(pieces[name]).get("path", ""))
+			if not other.is_empty() and other != path and not other in out:
+				out.append(other)
+	out.sort()
+	return out
+
+static func candidate_rejected(path: String, sides: Array[String]) -> String:
+	if sides.is_empty():
+		return "the candidate %s has no exit sides to judge" % path.get_file()
+	var pool: Array[String] = [path]
+	for alt: String in model_family(path):
+		if not alt in pool:
+			pool.append(alt)
+	for candidate: String in pool:
+		var row: Dictionary = TypedRead.dict(model_doors(), model_key(candidate))
+		if row.is_empty():
+			if candidate == path:
+				return "the candidate %s is not in the model doorway table" % path.get_file()
+			continue
+		var doorways: Array = TypedRead.arr(row, "doorways")
+		for front: String in sides:
+			var offers: bool = true
+			for side: String in sides:
+				if not model_face(front, side) in doorways:
+					offers = false
+					break
+			if offers:
+				if candidate == path:
+					return "the candidate %s offers a doorway on every side out from %s" % [path.get_file(), front]
+				return "the family alternative %s of %s offers a doorway on every side out from %s" % [candidate.get_file(), path.get_file(), front]
+	return ""
+
+static func vec3_of(value: Variant) -> Vector3:
+	if value is Vector3:
+		return value as Vector3
+	if value is Array and (value as Array).size() >= 3:
+		return Vector3(float((value as Array)[0]), float((value as Array)[1]), float((value as Array)[2]))
+	return Vector3.ZERO
+
+static func turf_ways_problem(roof: MapRoof, ways_out: Array) -> String:
+	if roof.turf_front.size() < 3:
+		return "the turf fallback has no front"
+	var front_id: String = "%s:%d:%s" % [str(roof.turf_front[0]), int(roof.turf_front[1]), str(roof.turf_front[2])]
+	var front_side: String = "%s:%d" % [str(roof.turf_front[0]), int(roof.turf_front[1])]
+	var front_found: bool = false
+	var expected: Dictionary = {}
+	for each: Variant in ways_out:
+		var way: Array = each as Array
+		var id: String = "%s:%d:%s" % [str(way[0]), int(way[1]), str(way[2])]
+		if id == front_id:
+			front_found = true
+		if "%s:%d" % [str(way[0]), int(way[1])] != front_side:
+			expected[id] = true
+	if not front_found:
+		return "the turf front %s is not a way out" % front_id
+	var opened: Dictionary = {}
+	for each: Variant in roof.turf_open:
+		var way: Array = each as Array
+		var id: String = "%s:%d:%s" % [str(way[0]), int(way[1]), str(way[2])]
+		if not expected.has(id):
+			return "the turf opens %s, not another way out" % id
+		opened[id] = true
+	if opened.size() != expected.size():
+		var closed: Array[String] = []
+		for id: String in expected:
+			if not opened.has(id):
+				closed.append(id)
+		return "the turf leaves ways out closed: %s" % [closed]
+	return ""
+
+static func visible_wall_problem(catalogue: MapCatalogue, cluster: Dictionary, ways_out: Array, require_any: bool) -> String:
+	var ways: BakedEdges = BakedEdges.of(catalogue)
+	var pieces: SidePieces = SidePieces.of(ways) if ways != null and ways.loaded() else null
+	if pieces == null or not pieces.loaded:
+		return "the side pieces table is not loaded"
+	var exits: Dictionary = {}
+	for each: Variant in ways_out:
+		var way: Array = each as Array
+		exits["%s:%d" % [str(way[4]), int(way[1])]] = true
+	var structural: Array[String] = ["enclosure", "frame", "lintel"]
+	var applicable: int = 0
+	var framed_exits: int = 0
+	for room_v: Variant in TypedRead.arr(cluster, "rooms"):
+		var room: String = str(room_v)
+		if not catalogue.rooms.has(room):
+			continue
+		for side: int in range(Grid.SIDES.size()):
+			var key: String = pieces.key_of(ways, room, side)
+			if key.is_empty() or key in pieces.land_edges or pieces.held.has(key):
+				continue
+			if not pieces.draws(key) or not pieces.covered_rooms(catalogue, key).is_empty():
+				continue
+			var laid: Array[Dictionary] = BakedSide.pieces_of(catalogue, room, side)
+			var wall_layout: Array = pieces.wall_layout(key)
+			var edge_at: int = int(pieces.edge_index.get(key, -1))
+			var visible: bool = false
+			if exits.has("%s:%d" % [room, side]):
+				visible = not wall_layout.is_empty()
+				if not visible:
+					for one: Dictionary in laid:
+						var role: String = str(one.get("role", ""))
+						if role.begins_with("kit_") or role in structural:
+							visible = true
+							break
+				framed_exits += 1 if visible else 0
+				continue
+			if edge_at >= 0 and pieces.kit_edges[edge_at] == 1:
+				visible = not wall_layout.is_empty()
+				if not visible:
+					for one: Dictionary in laid:
+						if str(one.get("role", "")).begins_with("kit_"):
+							visible = true
+							break
+			else:
+				visible = not laid.is_empty()
+			applicable += 1
+			if not visible:
+				return "%s side %s has no visible wall pieces" % [room, Grid.SIDES[side]]
+	if require_any and applicable == 0 and framed_exits == 0:
+		return "the building has no visible wall on any applicable side"
+	return ""
+
+static func exit_openings_problem(catalogue: MapCatalogue, ways_out: Array) -> String:
+	for each: Variant in ways_out:
+		var way: Array = each as Array
+		var room: String = str(way[4])
+		var side: String = Grid.SIDES[int(way[1])]
+		var row: Dictionary = WayRecords.side_row(catalogue, room, side)
+		if row.is_empty():
+			return "%s %s has no way row" % [room, side]
+		var faces: Dictionary = TypedRead.dict(row, "faces")
+		var face_key: String = ""
+		for key: String in faces:
+			var face: Dictionary = TypedRead.dict(faces, key)
+			if str(face.get("room", "")) == room and str(face.get("dir", "")) == side:
+				face_key = key
+				break
+		if face_key.is_empty():
+			return "%s %s has no face in its way row" % [room, side]
+		var face: Dictionary = TypedRead.dict(faces, face_key)
+		if TypedRead.flag(face, "falls"):
+			return "%s %s falls, not a usable way" % [room, side]
+		var drawer: String = str(row.get("drawer", ""))
+		if drawer == WayObject.DRAWER:
+			if not WayObject.draws_face(row, face_key):
+				return "%s %s way is not drawn" % [room, side]
+		elif WayObject.model_space(row).is_empty():
+			return "%s %s way has no drawer" % [room, side]
+		var refusal: String = WayObject.refusal(row, face_key)
+		if not refusal.is_empty():
+			return "%s %s way is refused: %s" % [room, side, refusal]
+		var window: Dictionary = TypedRead.dict(face, "window")
+		if not window.has("width") or not window.has("height"):
+			return "%s %s has no window on its way face: %s" % [room, side, face]
+		if TypedRead.num(window, "width") <= 0.0 or TypedRead.num(window, "height") <= 0.0:
+			return "%s %s has no real window opening: %s" % [room, side, window]
+		var opening: Dictionary = TypedRead.dict(row, "opening")
+		if not opening.is_empty() and (TypedRead.num(opening, "width") <= 0.0 or TypedRead.num(opening, "height") <= 0.0):
+			return "%s %s has no real opening: %s" % [room, side, opening]
+	return ""
+
+static func candidates_problem(facts: Dictionary, paths: Dictionary) -> String:
+	var sides: Array[String] = []
+	for each: Variant in TypedRead.arr(facts, "ways"):
+		var side: String = Grid.SIDES[int((each as Array)[1])]
+		if not side in sides:
+			sides.append(side)
+	for path_v: Variant in paths:
+		var why: String = candidate_rejected(str(path_v), sides)
+		if not why.is_empty():
+			return why
+	return ""
+
+static func room_fallback_problem(catalogue: MapCatalogue, cluster: Dictionary, roof: MapRoof, paths: Dictionary) -> String:
+	var facts: Dictionary = TypedRead.dict(cluster, "roof")
+	var ways_out: Array = TypedRead.arr(facts, "ways")
+	var why: String = candidates_problem(facts, paths)
+	if not why.is_empty():
+		return why
+	var house: Dictionary = TypedRead.dict(facts, "house")
+	if not str(house.get("model", "")).is_empty():
+		return "the roof record still stands a model"
+	if roof.has_meta("turf_model") or roof.has_meta("model") or not drawn_model(roof, "").is_empty():
+		return "the fallback still draws a named model"
+	var cells: Array = TypedRead.arr(cluster, "cells")
+	var capped: Array = TypedRead.arr(cluster, "capped")
+	var any_covered: bool = false
+	var turf_fallback: bool = roof.covering == "turf" or TypedRead.flag(facts, "smial")
+	for i: int in range(cells.size()):
+		if i >= capped.size() or not bool(capped[i]):
+			any_covered = true
+			break
+	if any_covered:
+		if roof.pieces.is_empty():
+			return "MapRoof built no geometry"
+		for piece: MeshInstance3D in roof.pieces:
+			if piece.mesh == null or piece.mesh.get_surface_count() == 0 or not piece.is_visible_in_tree():
+				return "a fallback roof piece is missing or hidden"
+		var extent: Vector3 = roof.extent.size
+		if extent.x <= 0.0 or extent.y <= 0.0 or extent.z <= 0.0:
+			return "the fallback roof has no visible extent"
+		var labels: Array[String] = roof.labels
+		if turf_fallback:
+			if roof.covering != "turf":
+				return "a smial fallback is not built as turf"
+			for want: String in ["Turf", "Front", "Door"]:
+				if not want in labels:
+					return "the turf fallback has no %s" % want
+			var turf_why: String = turf_ways_problem(roof, ways_out)
+			if not turf_why.is_empty():
+				return turf_why
+		else:
+			var roofed: bool = false
+			for label: String in labels:
+				if label in ROOF_LABELS:
+					roofed = true
+					break
+			if not roofed:
+				return "the fallback drew no roof: %s" % [labels]
+	var wall_why: String = visible_wall_problem(catalogue, cluster, ways_out, not turf_fallback)
+	if not wall_why.is_empty():
+		return wall_why
+	return exit_openings_problem(catalogue, ways_out)
+
+static func crown_problem(made: LocalSpaceRoot, catalogue: MapCatalogue, id: String, want: String) -> String:
+	if made.icon == null or not made.icon.is_visible_in_tree():
+		return "no visible icon"
+	if made.icon.has_meta("model") or not made.icon.find_children("Model", "MeshInstance3D", true, false).is_empty():
+		return "the competing named house is drawn"
+	if not drawn_model(made, want).is_empty():
+		return "a named model is drawn: %s" % drawn_model(made, want)
+	var plan: Dictionary = HouseKitCrown.portal_plan(id)
+	if plan.is_empty() or not HouseKitCrown.has_space(id):
+		return "no active outer crown plan"
+	if not made.icon.has_meta(HouseKitCrown.DOOR_FOOT_META) or not made.icon.has_meta(HouseKitCrown.DOOR_SIDE_META):
+		return "the icon carries no crown doorway"
+	if str(made.icon.get_meta(HouseKitCrown.DOOR_SIDE_META)) != str(plan.get("door_side", "")):
+		return "the crown doorway faces %s, not %s" % [made.icon.get_meta(HouseKitCrown.DOOR_SIDE_META), plan.get("door_side", "")]
+	if plan.has("door_foot") and not (made.icon.get_meta(HouseKitCrown.DOOR_FOOT_META) as Vector3).is_equal_approx(vec3_of(plan.get("door_foot"))):
+		return "the crown threshold moved"
+	if made.entry.is_empty() or catalogue == null:
+		return "no world front way"
+	var row: Dictionary = WayRecords.side_row(catalogue, made.outside_room(), str(made.entry.get("dir", "")))
+	if row.is_empty() or not HouseKitCrown.portal_fits(plan, row, id, catalogue):
+		return "the crown does not fit the world front"
+	var body: Array[MeshInstance3D] = []
+	var leaves: Array[MeshInstance3D] = []
+	for piece: MeshInstance3D in made.icon.pieces:
+		if piece.mesh == null or piece.mesh.get_surface_count() == 0 or not piece.is_visible_in_tree():
+			return "a crown piece is missing or hidden"
+		if piece.has_meta(HouseDoor.LEAF):
+			leaves.append(piece)
+		else:
+			body.append(piece)
+	if body.is_empty() or leaves.is_empty():
+		return "the crown has no walls or no leaf"
+	if made.icon.extent.size.x <= 0.0 or made.icon.extent.size.y <= 0.0 or made.icon.extent.size.z <= 0.0:
+		return "the crown has no visible extent"
+	var leaf_key: String = ""
+	var leaf_size := Vector3.ZERO
+	for item: Variant in TypedRead.arr(plan, "placements"):
+		var placement: Dictionary = item as Dictionary
+		if str(placement.get("part", "")) == "door_leaf":
+			leaf_key = str(placement.get("key", ""))
+			leaf_size = vec3_of(placement.get("size"))
+			break
+	for leaf: MeshInstance3D in leaves:
+		if str(leaf.get_meta(HouseDoor.LEAF)) != leaf_key:
+			return "a leaf is not of the crown doorway"
+	if leaf_key.is_empty() or leaves.size() != DoorwayOpenings.leaves(str(plan.get("leaf_kind", "")), leaf_size.x):
+		return "the crown hangs %d leaves for %s" % [leaves.size(), plan.get("leaf_kind", "")]
+	return ""
 
 func drawn_checks() -> void:
 	var map_path: String = real_map_path()
@@ -478,12 +793,15 @@ func drawn_checks() -> void:
 		if id.is_empty() or not catalogue.rooms.has(id) or index.key_of(id).is_empty():
 			continue
 		var building_key: String = index.key_of(id)
-		var entry: Dictionary = wanted.get(building_key, {"paths": {}, "by": {}, "label": "%s %s" % [key, catalogue.rooms[id].get("name", "")]})
+		var entry: Dictionary = wanted.get(building_key, {"paths": {}, "by": {}, "hand": {}, "census": {}, "label": "%s %s" % [key, catalogue.rooms[id].get("name", "")]})
 		(entry["paths"] as Dictionary)[str(line[0])] = true
 		(entry["by"] as Dictionary)[str(line[1])] = true
+		var own: Dictionary = entry["hand"] if str(line[1]) == "hand" else entry["census"]
+		own[str(line[0])] = key
 		wanted[building_key] = entry
 	var wrong: Array[String] = []
-	var drawn: Dictionary = {"hand": 0, "census": 0}
+	var named: Dictionary = {"hand": 0, "census": 0}
+	var fallbacks: Array[String] = []
 	var reported: Array[String] = []
 	for hand_first: bool in [true, false]:
 		for building_key: String in wanted:
@@ -500,22 +818,53 @@ func drawn_checks() -> void:
 				reported.append("%s: model over a building capped by rooms not its own, cappers %s" % [entry["label"], roof.get_meta(MapRoof.CAPPED_BY)])
 			if roof.has_meta(MapRoof.FRONT_GUESSED):
 				reported.append("%s: no way out, the model faces its first open side" % entry["label"])
-			if not (entry["paths"] as Dictionary).has(got):
-				wrong.append("%s (%s): drawn %s, its lines %s" % [entry["label"], "hand" if hand_first else "census", got if not got.is_empty() else "nothing",
-					(entry["paths"] as Dictionary).keys()])
+			var accepted: bool = false
+			var fallback: bool = false
+			var why: String = ""
+			if hand_first:
+				accepted = (entry["hand"] as Dictionary).has(got)
+				if not accepted:
+					why = "hand line not drawn"
+			elif not (entry["hand"] as Dictionary).is_empty():
+				why = "a hand line of this building stands, not this census line"
+			elif (entry["census"] as Dictionary).has(got):
+				accepted = true
+			elif got.is_empty():
+				why = room_fallback_problem(catalogue, index.building(building_key), roof, entry["census"] as Dictionary)
+				if why.is_empty():
+					accepted = true
+					fallback = true
+				else:
+					why = "drawn nothing; fallback refused: " + why
+			elif HouseKitCrown.is_plan(got):
+				why = candidates_problem(TypedRead.dict(index.building(building_key), "roof"), entry["census"] as Dictionary)
+				accepted = why.is_empty()
+				fallback = accepted
 			else:
-				drawn["hand" if hand_first else "census"] += 1
+				why = "drawn unexpected model %s" % got
+			if accepted:
+				if fallback:
+					fallbacks.append("%s: %s" % [entry["label"], (entry["census"] as Dictionary).keys()])
+				else:
+					named["hand" if hand_first else "census"] += 1
+			else:
+				wrong.append("%s (%s): drawn %s, its lines %s: %s" % [entry["label"], "hand" if hand_first else "census",
+					got if not got.is_empty() else "nothing", (entry["paths"] as Dictionary).keys(), why])
 			roof.free()
 	var ceiling: Dictionary = TypedRead.dict_of(JSON.parse_string(FileAccess.get_file_as_string(RATCHET)))
 	print("room models standing by a fallback (%d, reported, FIX.851): %s" % [reported.size(), reported])
+	print("room model lines with a justified visible kit fallback (%d): %s" % [fallbacks.size(), fallbacks])
 	print("room model lines drawn nowhere (%d): %s" % [wrong.size(), wrong])
-	check(wrong.size() <= TypedRead.int_of(ceiling, "rooms_not_drawn"), "every room model line stands drawn over its building (hand %d, census %d); drawn nowhere %d, the ceiling %d (%s): %s" % [
-		drawn["hand"], drawn["census"], wrong.size(), TypedRead.int_of(ceiling, "rooms_not_drawn"), RATCHET, wrong.slice(0, 12)])
+	check(wrong.size() <= TypedRead.int_of(ceiling, "rooms_not_drawn"),
+		("every room model line stands drawn or has a justified visible kit fallback over its building (hand %d, census %d named, %d fallbacks); "
+		+ "drawn nowhere %d, the ceiling %d (%s): %s") % [named["hand"], named["census"], fallbacks.size(), wrong.size(),
+			TypedRead.int_of(ceiling, "rooms_not_drawn"), RATCHET, wrong.slice(0, 12)])
 	var layout: MapLayout = catalogue.layout
 	var space_wrong: Array[String] = []
 	var spaces_drawn: Dictionary = {"hand": 0, "census": 0}
 	var not_on_land: int = 0
 	var superseded: Array[String] = []
+	var crowns: Array[String] = []
 	for hand_first: bool in [true, false]:
 		for id: String in TypedRead.dict(lines, "spaces"):
 			var line: Array = (lines["spaces"] as Dictionary)[id]
@@ -547,17 +896,32 @@ func drawn_checks() -> void:
 			made.configure(catalogue, laid.overlay, StringName(id), index, Vector3i.ZERO, MapLayout.WORLD)
 			made.follow("")
 			var got: String = drawn_model(made, str(line[0]))
-			if got != str(line[0]):
-				space_wrong.append("%s (%s): drawn %s, its line %s" % [id, line[1], got if not got.is_empty() else "nothing", str(line[0]).get_file()])
+			var by: String = str(line[1])
+			var want: String = str(line[0])
+			if by == "hand":
+				if got == want:
+					spaces_drawn["hand"] += 1
+				else:
+					space_wrong.append("%s (hand): drawn %s, its line %s" % [id, got if not got.is_empty() else "nothing", want.get_file()])
+			elif HouseKitCrown.has_space(id):
+				var crown_why: String = crown_problem(made, catalogue, id, want)
+				if crown_why.is_empty():
+					spaces_drawn["census"] += 1
+					crowns.append("%s: %s (crown %s)" % [id, want.get_file(), HouseKitCrown.portal_plan(id).get("key", "")])
+				else:
+					space_wrong.append("%s (census): drawn %s, its line %s: %s" % [id, got if not got.is_empty() else "nothing", want.get_file(), crown_why])
+			elif got == want:
+				spaces_drawn["census"] += 1
 			else:
-				spaces_drawn[str(line[1])] += 1
+				space_wrong.append("%s (census): drawn %s, its line %s" % [id, got if not got.is_empty() else "nothing", want.get_file()])
 			made.free()
 	print("place model superseded by its hand gem (%d, a warning: the line stays the gem's fallback): %s" % [superseded.size(), superseded])
+	print("place model superseded by its active kit crown (%d): %s" % [crowns.size(), crowns])
 	print("place model lines drawn nowhere (%d): %s" % [space_wrong.size(), space_wrong])
 	check(space_wrong.size() <= TypedRead.int_of(ceiling, "places_not_drawn"),
-		"every place's model line stands drawn at its world front (hand %d, census %d; %d not world fronts); drawn nowhere %d, the ceiling %d: %s" % [
+		"every place's model line stands drawn or under its active kit crown at its world front (hand %d, census %d; %d not world fronts); drawn nowhere %d, the ceiling %d: %s" % [
 		spaces_drawn["hand"], spaces_drawn["census"], not_on_land, space_wrong.size(), TypedRead.int_of(ceiling, "places_not_drawn"), space_wrong.slice(0, 12)])
-	print("entrance_models_smoke drawn: rooms hand %d census %d, places hand %d census %d, %d ms" % [drawn["hand"], drawn["census"],
+	print("entrance_models_smoke drawn: rooms hand %d census %d named, %d fallbacks, places hand %d census %d, %d ms" % [named["hand"], named["census"], fallbacks.size(),
 		spaces_drawn["hand"], spaces_drawn["census"], Time.get_ticks_msec() - started])
 	holder.free()
 

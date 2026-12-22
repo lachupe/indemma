@@ -24,7 +24,7 @@ def ticket_control(board, topic, ticket, live):
     jobs = [j for j in data["jobs"] if j["ticket"] == ticket["id"]]
     pending = next((j for j in jobs if j["state"] in (*status_workers.ACTIVE, "queued", "review")), None)
     if pending:
-        return f'<a href="#workers">Worker · {e(pending["state"])}</a>'
+        return f'Worker · {e(pending["state"])}'
     if board.get("ticket_checks", {}).get(ticket["id"], ("ready",))[0] != "ready":
         return ""
     if live and ticket.get("status") == "open" and not ticket.get("stage") and ticket.get("owner") in (None, "", "unassigned"):

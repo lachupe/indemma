@@ -12,7 +12,8 @@ tools/proofreading_rules.py's classes.json), the room's own `sky`, `environment`
   A5  the Blue Mountains' dwarven rooms (S14)                              sky underground
   A6  hollow trees and treehouses (I9, S13)                                sky roofed, environment interior
   A7  rooms on branches and in tree houses (T1, T2)                        up_a_tree
-  A8  Mirkwood's spider-web tunnels (S9, T3)                               sky open (the canopy a lighting hint), up_a_tree
+  A8  Mirkwood's spider-web tunnels (S9, T3)                               sky open (the canopy a lighting hint), up_a_tree; look_sky
+      roofed where the game says no sun comes and readings_places.json states no sky (closed_over(), FIX.1366)
 
 and, beyond the classes, `up_a_tree` for every other room with a current reading (ARCH.26, "the reading is the one
 source"): the reading's verdict, true or false, whatever its basis. The client reads it as what is said of the room
@@ -68,6 +69,7 @@ from bake.shared import paths as store_paths  # noqa: E402
 
 LAYER = os.path.join(rr.ROOT, 'data', 'overlays', 'readings_skies.json')
 READINGS_LAYER = os.path.join(rr.ROOT, 'data', 'overlays', 'readings.json')
+PLACES_LAYER = os.path.join(rr.ROOT, 'data', 'overlays', 'readings_places.json')
 CLASSES = os.path.join(store_paths.readings_runs(), 'proofreading', 'final', 'classes.json')
 
 # The accepted groups (review.md A2-A8): the classes each takes and what it writes. `check` is the reading's verdict
@@ -308,6 +310,18 @@ SKY_RELEASED = {key: SKY_HELD.pop(key) for key in SKY_RELEASED_KEYS if key not i
 # The rooms whose reading's sky is written as `look_sky` (the look alone), not `sky` (TODO B.6 P3b, the user, 2026-10-10:
 # "Look-only sky"). To undo one, take its key off this tuple.
 LOOK_ONLY_KEYS = SKY_STOPPED_KEYS
+HOLLOW_TERRAIN = ('TUNNEL', 'CAVERN')
+LID_NOTE = ('look only (`look_sky`, FIX.1366): a tunnel up a tree over a floor no sun reaches is drawn closed; its sky stays as '
+            'stated, which places it')
+LID_WAITS = {
+    'mume:2175070': 'Mirkwood web tunnel 107061, in no frame of the cave shell: its lid waits for a picture',
+    'mume:9288483': 'Mirkwood web tunnel 107062, in no frame of the cave shell: its lid waits for a picture',
+}
+
+
+def closed_over(room, write):
+    return write.get('sky') == 'open' and write.get('up_a_tree') is True and room.get('terrain') in HOLLOW_TERRAIN \
+        and room['flags'].get('sundeath') == 'NO_SUNDEATH'
 
 
 def look_note(key):
@@ -331,7 +345,7 @@ def verdict(reading, name):
     return v if isinstance(v, list) and v else None
 
 
-def plan(mm, keys, index, readings, classes, decided, with_skies=False):
+def plan(mm, keys, index, readings, classes, decided, with_skies=False, looked=frozenset()):
     """(rooms, report): the layer's rooms by overlay key and what was left out."""
     by_id = {c['id']: c for c in classes if c.get('id')}
     report = collections.OrderedDict()
@@ -380,8 +394,6 @@ def plan(mm, keys, index, readings, classes, decided, with_skies=False):
                     continue
                 if (key in SKY_RELEASED or look) and mm[i]['flags'].get('sundeath') == 'NO_SUNDEATH' \
                         and 'open' in (write.get('sky'), write.get('look_sky')):
-                    # The sun flag always wins (the user, 2026-10-10, TODO B.6 P3 answer 4): a released room gets no open
-                    # sky over a sunless floor. (The rooms written before keep what they had: A8's webs are open and dim.)
                     count['NO_SUNDEATH: the flag wins'] += 1
                     continue
                 said = decided.get(key)
@@ -392,6 +404,13 @@ def plan(mm, keys, index, readings, classes, decided, with_skies=False):
                         conflicts.append({'key': key, 'name': mm[i]['name'], 'group': group, 'class': cid,
                                           'readings.json vs reading': differs})
                     continue
+                lid = closed_over(mm[i], write) and key not in looked
+                if lid and key in LID_WAITS:
+                    count['look_sky waits for a picture (LID_WAITS), ' + group] += 1
+                    lid = False
+                if lid:
+                    write['look_sky'] = 'roofed'
+                    count['look_sky written (a closed hollow up a tree), ' + group] += 1
                 entry = rooms.setdefault(key, {})
                 for f, value in write.items():
                     entry[f] = value
@@ -401,6 +420,8 @@ def plan(mm, keys, index, readings, classes, decided, with_skies=False):
                     note += '; ' + released_note(key)
                 if look:
                     note += '; ' + look_note(key)
+                if lid:
+                    note += '; ' + LID_NOTE
                 entry['note'] = (entry['note'] + '; ' + note) if 'note' in entry else note
                 count['written, ' + group] += 1
                 if look:
@@ -468,6 +489,14 @@ def decided_by(path):
     return out
 
 
+def looked_by(path):
+    if not os.path.exists(path):
+        return frozenset()
+    with open(path, encoding='utf-8') as handle:
+        rooms = json.load(handle).get('rooms', {})
+    return frozenset(key for key, entry in rooms.items() if isinstance(entry, dict) and ('sky' in entry or 'look_sky' in entry))
+
+
 def layer(rooms, report):
     return overlay_layer.layer(
         comment=[
@@ -501,7 +530,7 @@ def main():
     readings = rr.stored_readings([a.readings])
     classes = json.load(open(store_paths.require(a.classes), encoding='utf-8'))
     decided = decided_by(READINGS_LAYER)
-    rooms, report = plan(mm, keys, index, readings, classes, decided, not a.hold_skies)
+    rooms, report = plan(mm, keys, index, readings, classes, decided, not a.hold_skies, looked_by(PLACES_LAYER))
     rooms, report = trees(mm, index, readings, decided, rooms, report)
     print(json.dumps(report, ensure_ascii=False, indent=1))
     if a.report:

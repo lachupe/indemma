@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Route landed tickets to their requested verification. Legacy records retain the original workflow.
+"""Close landed tickets, or stage them for what they still miss.
 
     python3 tools/land_stages.py --base=REV [--head=HEAD] [--stage=shots] [--dry-run]
 
@@ -18,9 +18,10 @@ commit carries no `Fixes:` and so can never land a ticket (on 2026-12-01, 32 tic
 because the commit that FILED them, or a spec named by a date, matched their number).
 
 Each active record a trailer names gets `landed: "<sha> <day>"` (the commit carrying the trailer, an ancestor of main once
-pushed; the latest landing wins) and, when it has not reached the stage yet, the stage (task_index.STAGES order: a record
-already at or past it, live or user, keeps its stage, FIX.585). An open record becomes needs-verification. Done and
-superseded records are left. Prints one line `ID path` per changed record (nothing when none), so the caller can stage them.
+pushed; the latest landing wins), a review recorded before the landing is bound to it, and task_index.settle() asks the one
+closing rule (verification_routes.missing(), ADR 0521): done when nothing is missing, `shots` when the request's camera waits for
+pictures, else `live` with what is missing in its note. Done and superseded records are left. Prints one line `ID path` per
+changed record (nothing when none), so the caller can stage them.
 """
 from __future__ import annotations
 
@@ -34,12 +35,14 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import indemma_libs
 import records
 import task_index
+import ticket_ids
 import verification_routes as routes
 import trailers  # noqa: E402
 
-IDS = re.compile(r"(?<![\w.-])((?:MAPEDIT|FIX|FEAT|PERF)\.\d+)\b")
+IDS = ticket_ids.IN_TRAILER
 
 
 def git(root: Path, *args: str) -> str:
@@ -48,12 +51,18 @@ def git(root: Path, *args: str) -> str:
 
 def fixes(root: Path, base: str, head: str = "HEAD", key: str = "Fixes") -> dict[str, str]:
     """Per ticket id: the newest commit of base..head whose `Fixes:` trailer (or `key`'s) names it (tools/trailers.py: every
-    trailing trailer paragraph, not only git's last one)."""
+    trailing trailer paragraph, not only git's last one). A trailer that names a former id names the ticket that holds it."""
     found: dict[str, str] = {}
     for sha, values in trailers.log(root, f"{base}..{head}", key):
         for ident in IDS.findall(" ".join(values)):
             found.setdefault(ident, sha)
-    return found
+    if not found:
+        return found
+    held = task_index.by_id(task_index.load(root))
+    current: dict[str, str] = {}
+    for ident, sha in found.items():
+        current.setdefault(held.current(ident), sha)
+    return current
 
 
 def before(current: str, stage: str) -> bool:
@@ -69,54 +78,49 @@ def landed(rows: list[dict], fixed: dict[str, str]) -> list[dict]:
     return [row for row in rows if row["id"] in fixed and row["status"] not in task_index.FINAL]
 
 
-def has_request_camera(text: str) -> bool:
-    for match in re.finditer(r"```json\s*(\{.*?\})\s*```", text, re.S):
-        try:
-            block = json.loads(match.group(1))
-        except ValueError:
-            continue
-        pic = block.get("picture") if isinstance(block, dict) else None
-        cam = pic.get("camera") if isinstance(pic, dict) else None
-        if isinstance(cam, dict) and cam.get("position"):
-            return True
-    return False
-
-
-def stage_one(root: Path, row: dict, sha: str, day: str, stage: str, note: str, proof: bool = False) -> bool:
+def stage_one(root: Path, row: dict, sha: str, day: str, stage: str, note: str, tests: list[str] | tuple = (),
+              proven: str = "", work: str = "") -> bool:
+    row = task_index.fresh(root, row)
     previous = row.get("landed")
-    if "verification" in row and previous != f"{sha[:12]} {day}":
-        for field in routes.EVIDENCE_FIELDS:
+    value = previous if str(previous or "").split(" ")[0] == indemma_libs.short(sha) else f"{indemma_libs.short(sha)} {day}"
+    if previous != value:
+        for field in routes.outdated(row, () if routes.review_of(row).get("landed") else ("review",)):
             if field in row:
                 task_index.unset_field(root, row, field)
     if row.get(PROVE_FIELD):
         task_index.unset_field(root, row, PROVE_FIELD)
-    task_index.set_landed(root, row, f"{sha[:12]} {day}")
-    row = next(r for r in task_index.load(root) if r["id"] == row["id"])
-    if stage == "shots":
-        text = (root / row["path"]).read_text()
-        if row.get("kind") in ("fix", "mapedit") and has_request_camera(text):
-            if row["status"] in ("open", "in-progress"):
-                task_index.set_status(root, row, "needs-verification")
-            if previous == row["landed"] and row.get("stage") == "user":
-                return False
-            task_index.set_stage(root, row, "shots", note=note)
-            return True
-        if row["status"] in ("open", "in-progress", "needs-verification"):
-            task_index.set_status(root, row, "done")
-        task_index.set_stage(root, row, "none")
-        return False
+    task_index.set_landed(root, row, value)
+    if work:
+        task_index.set_field(root, row, "landed_work", work[:12])
+    row = task_index.fresh(root, row)
+    if routes.review_of(row) and not row["review"].get("landed"):
+        task_index.set_field(root, row, "review", {**row["review"], "landed": value})
     if row["status"] in ("open", "in-progress"):
         task_index.set_status(root, row, "needs-verification")
-    if before(row.get("stage", ""), stage):
-        task_index.set_stage(root, row, stage, note=note)
-    return False
+    if stage != "shots":
+        if before(row.get("stage", ""), stage):
+            task_index.set_stage(root, row, stage, note=note)
+        return False
+    camera = bool(routes.request_cameras(root, row, (root / row["path"]).read_text()).cameras)
+    if row.get("stage") == "user" and (previous == value or not camera):
+        return False
+    if proven:
+        task_index.set_proven(root, row, proven)
+    task_index.set_stage(root, row, "none")
+    gaps = task_index.settle(root, row, note)
+    row = task_index.fresh(root, row)
+    if gaps and tests and not proven and routes.PICTURES not in gaps and row.get("stage") == "live":
+        task_index.set_stage(root, row, "shots", note=f"test-only: python3 tools/verify_tickets.py prove {row['id']} · "
+                             + routes.to_close(row, gaps))
+        task_index.set_field(root, row, PROVE_FIELD, ",".join(tests))
+    return routes.PICTURES in gaps and row.get("stage") == "shots"
 
 
 HEIGHTS = Path("data") / "world" / "heights.json"
 
 
-def unheld_asks(root: Path, ticket: str) -> list[str]:
-    """['HS.n: why', ...] of the hand's height statements whose `request` names `ticket` and that the bake in `root` (its
+def unheld_asks(root: Path, ticket: str, former: list[str] | tuple = ()) -> list[str]:
+    """['HS.n: why', ...] of the hand's height statements whose `request` names `ticket` (or a former id of it) and that the bake in `root` (its
     data/world/heights.json) did not hold; [] where every one holds or the bake wrote no file."""
     path = root / HEIGHTS
     if not path.exists():
@@ -125,7 +129,7 @@ def unheld_asks(root: Path, ticket: str) -> list[str]:
         data = json.load(handle)
     out = {}
     for row in (data.get("statements") or []) + (data.get("hand_floors") or []):
-        if row.get("held") is False and ticket in IDS.findall(str(row.get("request") or "")):
+        if row.get("held") is False and {ticket, *former}.intersection(IDS.findall(str(row.get("request") or ""))):
             out.setdefault(str(row.get("id") or "?"), str(row.get("why") or "not held"))
     return ["%s: %s" % (ident, why) for ident, why in sorted(out.items())]
 
@@ -135,6 +139,15 @@ def queue_quietly(ids: list[str], sha: str, day: str) -> None:
         queue_landing(ids, sha, day)
     except Exception as error:  # noqa: BLE001  the queue never fails a landing; the debt line shows what waits
         print(f"land_stages: the verify queue was not written ({error})", file=sys.stderr)
+
+
+def branch_tip(root: Path, row: dict, sha: str, head: str, remote: str = "origin") -> str:
+    name, _, handed = str(row.get("branch") or "").partition("@")
+    for rev in (f"refs/remotes/{remote}/{name}" if name else "", handed):
+        tip = _commit(root, rev) if rev else ""
+        if tip and task_index.is_ancestor(root, sha, tip) and task_index.is_ancestor(root, tip, head):
+            return tip
+    return ""
 
 
 def move(root: Path, base: str, head: str = "HEAD", stage: str = "shots", dry: bool = False,
@@ -147,27 +160,22 @@ def move(root: Path, base: str, head: str = "HEAD", stage: str = "shots", dry: b
         note = f"landed {day}; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
         pictured = []
         for row in chosen:
-            tests = test_only(root, row, base, fixed[row["id"]])
-            if tests and stage == "shots":
-                gate = gate_proof(root, head, fixed[row["id"]], tests)
-                if gate:
+            try:
+                tests = test_only(root, row, base, fixed[row["id"]])
+                gate = gate_proof(root, head, fixed[row["id"]], tests) if tests else ""
+                asks = unheld_asks(root, row["id"], ticket_ids.former(row)) if stage == "shots" and not tests else []
+                if asks:
                     task_index.set_landed(root, row, f"{fixed[row['id']][:12]} {day}")
-                    task_index.close_proven(root, next(r for r in task_index.load(root) if r["id"] == row["id"]),
-                                            f"{gate[:12]} {day} {','.join(tests)}")
+                    evidence = f"\n## Verification {day}: failed\n\nBake {fixed[row['id']][:12]} did not hold these statements. " + " / ".join(asks) + "\n"
+                    task_index.return_to_backlog(root, row, evidence)
                     continue
-                stage_one(root, row, fixed[row["id"]], day, stage,
-                          f"landed {day}, test-only: python3 tools/verify_tickets.py prove {row['id']} (no pictures)", proof=True)
-                task_index.set_field(root, next(r for r in task_index.load(root) if r["id"] == row["id"]),
-                                     PROVE_FIELD, ",".join(tests))
-                continue
-            asks = unheld_asks(root, row["id"]) if stage == "shots" else []
-            if asks:
-                task_index.set_landed(root, row, f"{fixed[row['id']][:12]} {day}")
-                evidence = f"\n## Verification {day}: failed\n\nBake {fixed[row['id']][:12]} did not hold these statements. " + " / ".join(asks) + "\n"
-                task_index.return_to_backlog(root, row, evidence)
-                continue
-            if stage_one(root, row, fixed[row["id"]], day, stage, note):
-                pictured.append(row["id"])
+                if stage_one(root, row, fixed[row["id"]], day, stage, note, tests,
+                             f"{gate[:12]} {day} {','.join(tests)}" if gate else "", branch_tip(root, row, fixed[row["id"]], head)):
+                    pictured.append(row["id"])
+            except task_index.StageRefused as error:
+                task_index.set_landed(root, next(r for r in task_index.load(root) if r["id"] == row["id"]),
+                                      f"{fixed[row['id']][:12]} {day}")
+                print(f"land_stages: {error}", file=sys.stderr)
         if pictured and stage == "shots":
             queue_quietly(pictured, git(root, "rev-parse", head).strip(), day)
     return chosen
@@ -258,7 +266,7 @@ def gate_proof(root: Path, head: str, fixed: str, tests: list[str]) -> str:
     return str(record.get("head") or "")
 
 
-COVERED_LINE = re.compile(r"^Covered by ((?:MAPEDIT|FIX|FEAT|PERF)\.\d+)\b", re.M)
+COVERED_LINE = re.compile(rf"^Covered by ({ticket_ids.ID})\b", re.M)
 
 
 def covered_by(row: dict, text: str) -> list[str]:
@@ -283,11 +291,12 @@ def roots(root: Path, base: str, ref: str, branch: str, rows: list[dict]) -> lis
 def tied(root: Path, rows: list[dict], root_ids: list[str]) -> dict[str, str]:
     """Active ticket id -> the first of `root_ids` its record is covered by (a root itself is not tied to another)."""
     wanted = set(root_ids)
+    held = task_index.by_id(rows)
     out: dict[str, str] = {}
     for row in rows:
         if row["status"] in task_index.FINAL or row["id"] in wanted:
             continue
-        hits = [r for r in covered_by(row, (root / row["path"]).read_text()) if r in wanted]
+        hits = [r for r in held.all_current(covered_by(row, (root / row["path"]).read_text())) if r in wanted]
         if hits:
             out[row["id"]] = sorted(hits, key=root_ids.index)[0]
     return out
@@ -298,7 +307,7 @@ def feed(root: Path, judged: dict, sha: str, day: str | None = None, dry: bool =
     "changed"}): a changed one gets `landed: <sha> <day>` and stage shots (stage_one(); never backwards) and is queued for
     pictures; an unchanged one stays where it is and is listed. {"staged", "already", "unchanged", "gone"}."""
     day = day or datetime.date.today().isoformat()
-    rows = {r["id"]: r for r in task_index.load(root)}
+    rows = task_index.by_id(task_index.load(root))
     out: dict[str, list[str]] = {"staged": [], "already": [], "unchanged": [], "gone": []}
     pictured = []
     for ident, entry in sorted(judged.items()):
@@ -312,14 +321,19 @@ def feed(root: Path, judged: dict, sha: str, day: str | None = None, dry: bool =
         else:
             out["staged"].append(ident)
             if not dry:
-                if "verification" in row:
-                    authors = set(rows.get(entry.get("root"), {}).get("implementers", []))
-                    if authors:
-                        task_index.set_field(root, row, "implementers", sorted(authors | set(row.get("implementers", []))))
-                note = (f"landed {day}: its rooms changed in the package of {entry.get('root', '?')} (tied feed); "
-                        "next: tools/verify_tickets.py capture --queue, a verifier's verdicts, apply")
-                if stage_one(root, row, sha, day, "shots", note):
-                    pictured.append(ident)
+                try:
+                    if "verification" in row:
+                        authors = set(rows.get(entry.get("root"), {}).get("implementers", []))
+                        if authors:
+                            task_index.set_field(root, row, "implementers", sorted(authors | set(row.get("implementers", []))))
+                    note = (f"landed {day}: its rooms changed in the package of {entry.get('root', '?')} (tied feed); "
+                            "next: tools/verify_tickets.py capture --queue, a verifier's verdicts, apply")
+                    if stage_one(root, row, sha, day, "shots", note, work=str(entry.get("tip") or "")):
+                        pictured.append(row["id"])
+                except task_index.StageRefused as error:
+                    task_index.set_landed(root, next(r for r in task_index.load(root) if r["id"] == row["id"]),
+                                          f"{sha[:12]} {day}")
+                    print(f"land_stages: {error}", file=sys.stderr)
     if pictured:
         queue_quietly(pictured, sha, day)
     return out
@@ -331,7 +345,7 @@ def hold_unchanged(root: Path, judged: dict, sha: str, day: str | None = None, d
     pictures that apply must refuse. A record at user, one proven by its tests (prove_by) or a closed one is left, and so
     is one whose `landed:` commit is not in `sha`: a newer landing staged it, and a replayed feed never undoes that."""
     day = day or datetime.date.today().isoformat()
-    rows = {r["id"]: r for r in task_index.load(root)}
+    rows = task_index.by_id(task_index.load(root))
     held = []
     for ident, entry in sorted(judged.items()):
         row = rows.get(ident)
@@ -387,9 +401,12 @@ def queue_landing(ids: list[str], sha: str, day: str, folder: Path | None = None
 
 
 def unknown(root: Path, base: str, head: str = "HEAD") -> list[str]:
-    """The ids a `Fixes:` trailer of base..head names that no record holds: such a landing is refused."""
+    """The ids a `Fixes:` trailer of base..head names that no record holds, a number no ticket can have (BAKE.5) included:
+    such a landing is refused."""
     known = {r["id"] for r in task_index.load(root)}
-    return sorted(i for i in fixes(root, base, head) if i not in known)
+    slips = {word for _, values in trailers.log(root, f"{base}..{head}", "Fixes")
+             for word in ticket_ids.WRITTEN.findall(" ".join(values)) if not IDS.fullmatch(word)}
+    return sorted(slips.union(i for i in fixes(root, base, head) if i not in known))
 
 
 CLAIMING_STAGES = ("handed-over", "gate", "package", "baking")
@@ -523,6 +540,8 @@ def main(argv: list[str] | None = None) -> int:
     argv = sys.argv[1:] if argv is None else argv
     if argv[:1] == ["feed"]:
         return main_feed(argv[1:])
+    if argv[:1] == ["libs"]:
+        return main_libs(argv[1:])
     if argv[:1] == ["mark"]:
         return main_mark(argv[1:])
     if argv[:1] == ["unknown"]:
@@ -555,6 +574,56 @@ def main(argv: list[str] | None = None) -> int:
                     print(row["id"], row["path"], "released")
             except (OSError, ValueError, KeyError) as error:
                 print(f"Assignment sync deferred: {error}", file=sys.stderr)
+    return 0
+
+
+def libs_landing(root: Path, ids: list[str], commit: str, day: str) -> None:
+    rows = task_index.by_id(task_index.load(root))
+    wrong = [i for i in ids if i not in rows or rows[i]["status"] in task_index.FINAL]
+    if wrong:
+        raise ValueError(f"no active record: {', '.join(wrong)}")
+    sha = indemma_libs.PREFIX + indemma_libs.bare(commit)
+    if not re.fullmatch(indemma_libs.COMMIT, sha):
+        raise ValueError(f"{commit} is no commit id")
+    if indemma_libs.repo() is None:
+        raise ValueError("no indemma-libs checkout on this machine (INDEMMA_LIBS_DIR), so its main is unknown")
+    if not indemma_libs.fetch():
+        raise ValueError("indemma-libs could not be fetched, so its main is unknown")
+    if not indemma_libs.is_ancestor(sha, indemma_libs.MAIN):
+        raise ValueError(f"{commit} is not on indemma-libs' main")
+    for ident in ids:
+        row, stage = rows[ident], task_index.canonical_stage(rows[ident].get("stage"))
+        if row.get("landed") and not indemma_libs.named(row["landed"]):
+            raise ValueError(f"{row['id']} landed in this repository ({row['landed']}): it closes on the review of that landing, which "
+                             "names the library suite as a second check")
+        if stage in routes.WORKING:
+            raise ValueError(f"{row['id']} is at stage {stage}: a ticket with work in this repository lands by its branch here and names "
+                             f"the library suite as a second check; one done in the libraries alone is released first (task_index.py release {row['id']})")
+        newest = indemma_libs.newest_naming([row["id"], *ticket_ids.former(row)])
+        if not newest or not indemma_libs.is_ancestor(indemma_libs.PREFIX + newest, sha):
+            raise ValueError(f"{commit} does not hold the newest commit on indemma-libs' main that names {row['id']} "
+                             f"({newest[:12] or 'none names it'})")
+    for ident in ids:
+        stage_one(root, rows[ident], sha, day, "shots", "")
+
+
+def main_libs(argv: list[str]) -> int:
+    """`libs ID... --commit=SHA`: the work of these tickets landed on indemma-libs' main, not here."""
+    parser = argparse.ArgumentParser(prog="land_stages.py libs")
+    parser.add_argument("ids", nargs="+")
+    parser.add_argument("--commit", required=True)
+    parser.add_argument("--root", default=str(task_index.ROOT), help=argparse.SUPPRESS)
+    args = parser.parse_args(argv)
+    root = Path(args.root)
+    try:
+        with records.write(f"Pipeline: {', '.join(args.ids)} landed in indemma-libs {args.commit[:20]}"[:200], root):
+            libs_landing(root, args.ids, args.commit, datetime.date.today().isoformat())
+    except ValueError as error:
+        print(f"land_stages: {error}", file=sys.stderr)
+        return 1
+    for row in task_index.load(root):
+        if row["id"] in args.ids:
+            print(row["id"], row["status"], row.get("stage_note", ""))
     return 0
 
 

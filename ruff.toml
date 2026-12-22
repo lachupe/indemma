@@ -1,0 +1,16 @@
+# ruff (pinned in tools/requirements-dev.txt), matched to the code as it is (measured 2026-12-21 on 1914 tracked
+# scripts with E, F, W, I, B, UP, SIM, RUF, PT selected and lines to 200: 44k findings, 61% PT009, 17% UP031).
+# Rules the whole tree breaks by its own style are off; the rest stay as ruff has them. tools/ruff_check.py runs it;
+# the gate fails only on findings beyond tools/ruff_baseline.json (tests and gates manual, "ruff").
+target-version = "py314"
+line-length = 200
+extend-exclude = ["data", "native"]
+
+[lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF", "PT"]
+# Off: unittest is the test runner (PT009, PT027 ask for pytest's assert); tools and tests set sys.path before
+# their imports (E402); compact one-line statements and named lambdas (E701, E702, E731); geometry names such as
+# l and I (E741); %-formatting (UP031); list + list (RUF005), int(round(x)) (RUF046) and unused names in an
+# unpacking that documents a tuple's shape (RUF059). RUF100 is off because the tree's 2.2k `# noqa: E402` and kin
+# turn "unused" once those rules are off; removing them is its own change.
+ignore = ["PT009", "PT027", "E402", "E701", "E702", "E731", "E741", "UP031", "RUF005", "RUF046", "RUF059", "RUF100"]

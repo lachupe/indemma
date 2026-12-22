@@ -6,7 +6,6 @@ const WorldSurfaceScript = preload("res://src/shared/map/world_surface.gd")
 
 const MOST_FREE: int = 3
 const PIVOT_BARRED: Array[String] = ["WATER", "RAPIDS", "SHALLOW", "UNDERWATER", "CITY", "INDOORS"]
-const BUILT_TERRAIN: Array[String] = ["CITY", "INDOORS"]
 const SHEER: float = 0.6
 const GENTLE: float = 0.16
 const OPPOSITE: Dictionary = {"west": "east", "east": "west", "north": "south", "south": "north"}
@@ -423,7 +422,7 @@ static func banded(ctx: Context, id: String, side: int, own: Dictionary[String, 
 		if stated(ctx, other, back) or door_in(ctx, other, back, own):
 			return true
 		var entry: Dictionary = (ctx.catalogue.rooms[other]["exits"] as Dictionary).get(back, {})
-		if layout.terrain_of(other) in BUILT_TERRAIN and not "EXIT" in (entry.get("flags", []) as Array):
+		if Vocab.has_terrain("town", layout.terrain_of(other)) and not "EXIT" in (entry.get("flags", []) as Array):
 			return true
 	return false
 

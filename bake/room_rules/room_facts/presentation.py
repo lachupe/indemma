@@ -17,6 +17,7 @@ ROCK_LOOK = ("HILLS", "MOUNTAINS", "TUNNEL", "CAVERN", "WATER", "RAPIDS", "SHALL
 SEA_EDGE, OPEN_WATER = "sea_edge", "open_water"
 DECK_FRONTS = ("pier", "jetty", "dock", "landing", "vessel")
 INLAID_LOOKS = ("inlay", "rockdoor")
+LAID_STONE = (*look.STONE_FLOORS, "broken")
 ROAD_WIDTH = {"trail": 1.6, "dirt": 3.6, "gravel": 2.8, "paved": 3.8}
 TRAIL = {"classification": "trail", "style": "trail", "width": 1.6}
 CLIMB_RISE = 0.75
@@ -325,7 +326,7 @@ def walled_building(w, rid):
 def stated_kind(w, rid):
     t = terrain(w, rid, "FIELD")
     if is_indoor(w, rid):
-        return "rock" if t in ("TUNNEL", "CAVERN") and w.sky.look_sky(rid) != "roofed" else "stone"
+        return "rock" if look.hollow_room(w, rid) else "stone"
     return "stone" if t in ("CITY", "INDOORS") else "rock" if t in ROCK_LOOK else "hedge"
 
 
@@ -353,7 +354,7 @@ def climb_side(w, rid, side):
 
 
 def in_rock(w, rid):
-    if look.cave(terrain(w, rid)) and w.sky.look_sky(rid) != "roofed":
+    if look.hollow_room(w, rid):
         return True
     entry = w.overlay.rooms().get(rid)
     return isinstance(entry, dict) and (str(entry.get("masonry", "")) in ("natural", "hewn") or terrain(w, rid) == "INDOORS"
@@ -405,23 +406,34 @@ def path_rooms(w, rid):
     return found
 
 
+def stands_on_laid_stone(w, rid):
+    materials = w.resolve(rid).get("materials")
+    return isinstance(materials, dict) and str(materials.get("floor", "")) in LAID_STONE and w.sky.look_sky(rid) != sky_mod.OPEN
+
+
+def way_style(w, rid, direction):
+    patch = w.resolve(rid)
+    said = (patch.get("trodden") or {}).get(direction, patch.get("road_style"))
+    if said is not None:
+        return str(said)
+    own = w.floors.terrain_of(rid)
+    if own in ("CITY", "INDOORS") or stands_on_laid_stone(w, rid):
+        return "paved"
+    if own in ("HILLS", "MOUNTAINS", "TUNNEL", "CAVERN"):
+        return "gravel"
+    return "dirt" if own == "ROAD" else "trail"
+
+
 def road(w, rid, direction):
     entry = w.catalogue.rooms[rid]["exits"].get(direction, {})
     if not visible_exit(entry):
         return {}
     own = w.floors.terrain_of(rid)
     road_to_road = any(t in w.catalogue.rooms and own == "ROAD" and w.catalogue.field(t, "terrain") == "ROAD" for t in entry["outgoing"])
-    patch = w.resolve(rid)
-    if not road_to_road and "ROAD" not in entry["flags"] and direction not in (patch.get("trodden") or {}):
+    if not road_to_road and "ROAD" not in entry["flags"] and direction not in (w.resolve(rid).get("trodden") or {}):
         return {}
-    classification = "road" if own == "ROAD" else "trail"
-    style = "dirt" if classification == "road" else "trail"
-    if own in ("CITY", "INDOORS"):
-        style = "paved"
-    elif own in ("HILLS", "MOUNTAINS", "TUNNEL", "CAVERN"):
-        style = "gravel"
-    style = str((patch.get("trodden") or {}).get(direction, patch.get("road_style", style)))
-    return {"classification": classification, "style": style, "width": float(ROAD_WIDTH[style])}
+    style = way_style(w, rid, direction)
+    return {"classification": "road" if own == "ROAD" else "trail", "style": style, "width": float(ROAD_WIDTH[style])}
 
 
 def path_arms(w, rid):
@@ -652,16 +664,57 @@ def one_tree(w, rid):
 
 def tree_model(w, rid):
     from bake.room_rules import aloft_tree
-    aloft = aloft_tree.found_aloft()
+    frame = w.layout.frame_of(rid)
+    if frame == w.layout.WORLD:
+        aloft = aloft_tree.found_aloft()
+    elif stands_aloft(w, rid):
+        aloft = frozenset(str(r) for r in w.layout.frame_rooms(frame) if stands_aloft(w, r))
+    else:
+        return ""
     if rid not in aloft:
         return ""
-    return aloft_tree.tree_model(rid, aloft, lambda r: w.layout.cell_of(r) if w.layout.frame_of(r) == w.layout.WORLD else None,
+    return aloft_tree.tree_model(rid, aloft, lambda r: w.layout.cell_of(r) if w.layout.frame_of(r) == frame else None,
                                  lambda r: w.catalogue.field(r, "area"))
 
 
 def tree_platform(w, rid):
     from bake.room_rules import aloft_tree
     return aloft_tree.platform_of(tree_model(w, rid))
+
+
+def trunk_rooms(w):
+    c = w.catalogue
+    out = {}
+    for rid in c.rooms:
+        cell = w.layout.cell_of(rid)
+        exits = {d: c.targets(rid, d) for d in c.rooms[rid]["exits"]}
+        out[rid] = (c.name(rid), c.field(rid, "description"), exits, (cell[0], cell[1]))
+    return out
+
+
+def trunk_of(w, rid):
+    from bake.room_rules import trunks
+    from bake.room_rules.room_facts import reads
+    kept = w.catalogue.__dict__.setdefault("_trunks", {})
+    if id(w.layout) not in kept:
+        kept[id(w.layout)] = reads.unread(lambda: trunks.trunks_of(trunk_rooms(w)))
+    trunk = kept[id(w.layout)].get(rid)
+    if trunk is None:
+        return None
+    for member in trunk.members:
+        w.catalogue.name(member)
+        w.layout.cell_of(member)
+        reads.touch_all(t for d in w.catalogue.rooms[member]["exits"] for t in w.catalogue.targets(member, d))
+    return trunk
+
+
+def trunk_outside(w, rid):
+    from bake.room_rules import trunk_outside as outside
+    trunk = trunk_of(w, rid)
+    if trunk is None:
+        return {}
+    exits = lambda r: {d: w.catalogue.targets(r, d) for d in w.catalogue.rooms[r]["exits"]}
+    return outside.outside(trunk, rid, w.layout.cell_of, exits, w.layout.scale_of)
 
 
 def is_bridge(w, rid):

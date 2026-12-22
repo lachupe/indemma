@@ -30,6 +30,13 @@ def stray(s, reach, cells):
     return sorted(c for c in reach - set(listed) if not (w <= c[0] <= e and so <= c[1] <= n))
 
 
+def span_of(s):
+    if not s.get("bed_cells"):
+        return s["span"]
+    west, south, east, north = box_of(s["bed_cells"])
+    return east - west + 1, north - south + 1
+
+
 def room_of(s, share, cell, border):
     """The room (units, east and north) the cells give a bed less its border and its `offset`. With a list, twice the least distance from the
     bed's centre to the list's box on each axis, at the share."""
@@ -64,6 +71,11 @@ def in_notch(notches, x, y):
 
 def keep(row, inside, ex, ey, cell):
     """`inside` less the row's notches; `ex`, `ey` the points east and north of the gem's own frame (bed_points(), verify.under_bed())."""
+    if row.get("waterway"):
+        from bake.sockets.waterway import nearest
+        spec = row["waterway"]
+        distance, _ = nearest(spec, ex, ey)
+        inside = inside & (distance > spec["width"] / 2)
     notches = row.get("notches")
     if not notches:
         return inside
@@ -75,6 +87,8 @@ def keep(row, inside, ex, ey, cell):
 
 def with_notches(plate, row):
     """A bed's plate carrying its row's notches (carve() reads them)."""
+    if row.get("waterway"):
+        plate["waterway"] = row["waterway"]
     if row.get("notches"):
         plate["notches"] = row["notches"]
     return plate
@@ -82,6 +96,10 @@ def with_notches(plate, row):
 
 def carve(p, dx, dy, sd, cell):
     """The signed distance `sd` of a socket plate with its notches cut out; the plate unchanged without any. `dx`, `dy` units from its middle."""
+    if p.get("waterway"):
+        from bake.sockets.waterway import nearest
+        distance, _ = nearest(p["waterway"], np.asarray(dx), np.asarray(dy))
+        sd = np.maximum(sd, p["waterway"]["width"] / 2 - distance)
     notches = p.get("notches")
     if not notches:
         return sd
@@ -92,3 +110,17 @@ def carve(p, dx, dy, sd, cell):
         inside_notch = np.hypot(np.maximum(qx, 0), np.maximum(qy, 0)) + np.minimum(np.maximum(qx, qy), 0)
         sd = np.maximum(sd, -inside_notch)
     return sd
+
+
+def threshold(cells, point, normal):
+    axis = int(abs(normal[1]) > 0.999)
+    if abs(normal[axis]) < 0.999:
+        return point
+    across = 1 - axis
+    sign = 1 if normal[axis] > 0 else -1
+    ends = [sign * c[axis] + 0.5 for c in cells if abs(c[across] - point[across]) <= 0.5]
+    if not ends or sign * point[axis] <= max(ends):
+        return point
+    result = list(point)
+    result[axis] = sign * max(ends)
+    return tuple(result)

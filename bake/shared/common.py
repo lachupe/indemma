@@ -18,7 +18,7 @@ TOOLS = os.path.join(PROJECT, "tools")
 
 OUTDOOR = {"FIELD", "FOREST", "HILLS", "MOUNTAINS", "ROAD", "BRUSH", "SHALLOW", "WATER", "RAPIDS"}
 ENCLOSED = set(vocab.terrain("enclosed"))
-ENCLOSED_TERRAIN = set(vocab.terrain("enclosed_terrain"))
+ENCLOSED_TERRAIN = set(vocab.terrain("built_or_dug"))
 WATER_TERRAINS = vocab.terrain("water")    # the bake's terrains of water (terrain_kinds.json; the client's adds UNDERWATER)
 WATERY = set(WATER_TERRAINS)
 COMPASS = {"north", "south", "east", "west"}

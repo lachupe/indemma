@@ -29,6 +29,7 @@ func unlink() -> void:
 var _faded_decks: Dictionary[int, int] = {}
 var _uncovered: int = 0
 var _tree_inside: int = 0
+var _trunk_inside: int = 0
 var over_rooms: Dictionary[String, bool] = {}
 var cut_rooms: Dictionary[String, float] = {}
 var _cut_views: Dictionary[int, Vector2] = {}
@@ -87,6 +88,7 @@ func forget_covers() -> void:
 	_faded_decks = {}
 	_uncovered = 0
 	_tree_inside = 0
+	_trunk_inside = 0
 	over_rooms = {}
 	cut_rooms = {}
 	_cut_views = {}
@@ -104,6 +106,8 @@ func release(view: MapRoomView) -> void:
 	_cut_views.erase(view.get_instance_id())
 	if _tree_inside == view.get_instance_id():
 		_tree_inside = 0
+	if _trunk_inside == view.get_instance_id():
+		_trunk_inside = 0
 	var cover: Node3D = instance_from_id(_uncovered) as Node3D if _uncovered != 0 else null
 	if cover != null and is_instance_valid(cover) and view.is_ancestor_of(cover):
 		cover.visible = true
@@ -192,6 +196,7 @@ func fade_walls(camera: Camera3D, focus: Vector3) -> void:
 		roofing.update_roofs(camera, focus)
 	update_cover()
 	update_tree()
+	update_trunk()
 	var spaces_for: Array[int] = [_fade_pass, window.current.hash(), over_rooms.hash()]
 	var holding: bool = false
 	for root: LocalSpaceRoot in local_spaces.space_roots.values():
@@ -317,7 +322,9 @@ func update_bridge() -> void:
 
 func update_storey_cuts() -> void:
 	var catalogue: MapCatalogue = window.catalogue
-	var cuts: Dictionary[String, float] = storey_cuts(catalogue.layout, window.views) if catalogue != null else {}
+	var cuts: Dictionary[String, float] = {}
+	if catalogue != null:
+		cuts = storey_cuts(catalogue.layout, window.views)
 	cut_rooms = cuts
 	var wanted: Dictionary[int, Vector2] = {}
 	for id: String in cuts:
@@ -534,6 +541,19 @@ func update_cover() -> void:
 	_uncovered = roof.get_instance_id() if roof != null else 0
 	if roof != null:
 		roof.visible = false
+
+func update_trunk() -> void:
+	var drawer: String = TrunkOutside.drawer_of(window.catalogue, window.current)
+	var view: MapRoomView = window.views.get(drawer) as MapRoomView if not drawer.is_empty() else null
+	var now: int = view.get_instance_id() if view != null and view.has_node(TrunkOutside.NODE) else 0
+	if now == _trunk_inside:
+		return
+	var before: MapRoomView = instance_from_id(_trunk_inside) as MapRoomView if _trunk_inside != 0 else null
+	if before != null and is_instance_valid(before):
+		TrunkOutside.show_up(before, false)
+	_trunk_inside = now
+	if now != 0:
+		TrunkOutside.show_up(view, true)
 
 func update_tree() -> void:
 	var view: MapRoomView = window.views.get(window.current) as MapRoomView

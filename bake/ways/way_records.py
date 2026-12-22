@@ -22,7 +22,8 @@ import json
 import math
 import os
 
-from bake.shared import vec32 as v32
+from bake.room_rules import model_doors
+from bake.shared import vec32 as v32, walk_opening
 from bake.side_pieces.leaf_frame import FIELD_GATE_H, FRAME_POST_H, UNFRAMED_LEAVES
 from bake.side_pieces.yard_kinds import YARD_KINDS
 
@@ -138,14 +139,14 @@ def plain_windows(doc, rooms, index=None):
 
 
 def set_shell_windows(doc, widths):
-    """The cave shell's openings written into the side rows: {(row key, face): width} (plain_windows(): a face with nothing in its opening on
-    a shell room), each face's window that wide; the shell is the one writer of a plain window's width on its rooms. The number written."""
     rows = sides(doc)
     written = 0
     for (key, name), width in sorted(widths.items()):
-        face = ((rows.get(key) or {}).get("faces") or {}).get(name)
+        row = rows.get(key) or {}
+        face = (row.get("faces") or {}).get(name)
         if face is None:
             continue
+        walk_opening.require_width(row, float(width))
         face.setdefault("window", {})["width"] = round(float(width), 2)
         written += 1
     return written
@@ -508,7 +509,8 @@ def set_walls(doc, answers):
         if own and isinstance(leaf, dict) and leaf.get("kind", "none") != "none" and row.get("drawer", "way_object") == "way_object":
             row["drawer"] = own
             row.setdefault("by", {})["drawer"] = MODEL_LEAF_BY
-        cut = ans.get("opening")
+        cut = next((c for face in faces.values() if face.get("model") and (c := model_doors.standing_opening(face["model"]))), None) \
+            or ans.get("opening")
         if cut:
             if not (float(cut["width"]) > 0.0 and float(cut["height"]) > 0.0 and cut.get("shape") in CUT_SHAPES):
                 raise ValueError("%s: opening %r is not way.side_opening's shape" % (key, cut))
@@ -741,7 +743,8 @@ PASSAGE = "side passage"
 
 def shell_passages(doc, rooms, hidden):
     """[(room, far room, foot, head)] of the side passages (FIX.795 step 3: the branch bake/steps/bake_ways.gd gave a way between two shell
-    rooms side by side on two storeys) of `rooms`, each as its own room's record gives it: `foot` and `head` (east, north, up) in units from
+    rooms side by side on two storeys, or on one with a step between their floors) of `rooms`, each as its own room's record gives it (on two
+    storeys either room's, on one storey the record of the room that draws the piece alone): `foot` and `head` (east, north, up) in units from
     that room's middle and floor, the foot the lower room's end, the head the upper's. The shell opens the rock of the room's storey along it
     (bake/cave_shell/field.py: its hollow; mesh.py: its ramped ground and roof). A hidden way's (`hidden`) is left rock."""
     out = []
@@ -757,9 +760,6 @@ def shell_passages(doc, rooms, hidden):
 
 SEATED_BY = "seated_by"
 FLOOR_RISE = "floor_rise"
-
-
-ARRIVE_OFF = "arrive_off"
 
 
 def set_shell(doc, seated):
@@ -782,8 +782,6 @@ def set_shell(doc, seated):
                 end["support"] = a["support"]
         if a.get("arrow_off") is not None:
             arrow = [round(float(a["arrow_off"][0]), 2), round(float(a["arrow_off"][1]), 2)]
-            if end.get(ARRIVE_OFF) is not None and end.get("arrow_off") is not None:
-                end[ARRIVE_OFF] = [round(float(end[ARRIVE_OFF][i]) + arrow[i] - float(end["arrow_off"][i]), 2) for i in (0, 1)]
             end["arrow_off"] = arrow
         if d == "up":
             end[FLOOR_RISE] = round(float(a.get(FLOOR_RISE) or 0.0), 2)

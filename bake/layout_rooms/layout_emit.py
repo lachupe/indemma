@@ -321,7 +321,7 @@ class Emit:
             "authored_storey": lambda rid: rx.authored_cell(layout, rid)[2],
             "stands": lambda rid: r.stands(rid),
             "house": lambda rid: strs(r.plan_of(rid).get("rooms", [])),
-            "house_front": lambda rid: house_front_of(r.plan_of(rid)),
+            "house_front": lambda rid: map_buildings.house_front_of(r.plan_of(rid)),
             "house_key": lambda rid: r.key_of(rid),
             "keeps_inside": lambda rid: r.keeps_inside(rid),
             "is_deck": lambda rid: ml.is_deck(layout, rid),
@@ -371,13 +371,6 @@ class Emit:
                 if str(frame) not in spaces:
                     spaces[str(frame)] = frame_space(layout, frame)
         return rooms, spaces
-
-
-def house_front_of(plan):
-    front = plan.get("front", [])
-    if not front:
-        return {}
-    return {"room": str(front[4]), "dir": SIDES[int(front[1])], "to": str(front[2]), "door": bool(front[3])}
 
 
 def elevation_of(layout):
@@ -436,9 +429,10 @@ def settle_of(catalogue, layout):
                 spaces[str(space)] = {"floor": str(level.get("floor", "")), "land": float(level.get("land", 0.0)), "cells": cells,
                                       "front_room": space_schema.front_room(record), "miniature": ml.miniature_space(layout, space)}
     house_floors = [rid for rid in surface_ids if ground_choice.house(catalogue, layout, rid)]
+    built_floors = [rid for rid in catalogue.rooms if ml.hand_built_floor(layout, rid)]
     return {"storeys": layout.storey_rule,
             "land": {"bridges": bridges, "decks": decks, "under": under, "afloat": afloat, "over_by_hand": over, "frames": frames, "spaces": spaces,
-                     "house_floors": house_floors, "land": land, "way_down_reach": plate_fit.small_plate_reach(), "way_hole_margin": plate_rim.HOLE_MARGIN}}
+                     "house_floors": house_floors, "built_floors": built_floors, "land": land, "way_down_reach": plate_fit.small_plate_reach(), "way_hole_margin": plate_rim.HOLE_MARGIN}}
 
 
 class Readers:

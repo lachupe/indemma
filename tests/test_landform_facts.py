@@ -12,7 +12,6 @@ landform verdicts as height hints, on made-up rooms.
 
     python3 -m unittest tests.test_landform_facts
 """
-# reads: world
 import os
 import sys
 import unittest

@@ -28,6 +28,10 @@ const vec3 GS_MOSS_TINT = vec3(0.86, 0.98, 0.84);
 const vec3 GS_EARTH = vec3(0.43, 0.38, 0.29);
 const vec3 GS_MUD = vec3(0.31, 0.28, 0.22);
 const vec3 GS_STONES = vec3(0.47, 0.45, 0.40);
+const vec3 GS_GRASS_DEEP = vec3(0.27, 0.37, 0.19);
+const vec3 GS_GRASS_GREEN = vec3(0.34, 0.44, 0.21);
+const vec3 GS_GRASS_OLIVE = vec3(0.42, 0.44, 0.22);
+const vec3 GS_GRASS_WARM = vec3(0.50, 0.47, 0.25);
 
 GroundPoint gs_plain(vec3 grass_palette, vec2 dx, vec2 dy) {
 	GroundPoint gp;
@@ -57,6 +61,23 @@ float gs_flat_light(vec3 grass_palette, CoverMix cm, vec2 xz) {
 }
 
 #ifdef GROUND_SURFACE
+
+vec3 gs_grass_palette(float swath, vec4 zone, vec4 spot, vec4 near, vec4 far, float lush) {
+	float broad = smoothstep(0.28, 0.72, swath + (zone.g - 0.5) * 0.16 + (far.b - 0.5) * 0.08);
+	float fine = clamp(near.r * 0.52 + spot.r * 0.28 + far.g * 0.20, 0.0, 1.0);
+	float lift = clamp(near.g * 0.45 + spot.g * 0.30 + far.r * 0.25, 0.0, 1.0);
+	vec3 cool = mix(GS_GRASS_DEEP, GS_GRASS_GREEN, fine);
+	vec3 warm = mix(GS_GRASS_OLIVE, GS_GRASS_WARM, lift);
+	vec3 rich = mix(cool, warm, broad);
+	rich = mix(rich, rich * vec3(0.9, 1.05, 0.88), lush * (1.0 - broad * 0.45));
+	rich *= mix(0.89, 1.11, fine);
+	return rich;
+}
+
+vec3 gs_grass_rich(vec3 texture_ratio, float swath, vec4 zone, vec4 spot, vec4 near, vec4 far, float lush) {
+	vec3 rich = gs_grass_palette(swath, zone, spot, near, far, lush);
+	return rich * max(mix(vec3(1.0), texture_ratio, 0.68), vec3(0.0));
+}
 
 GroundPoint ground_point(vec2 xz, vec2 dx, vec2 dy, vec3 grass_palette, float wood, CoverMix cm, float slope,
 		float wet, float shore, float crowns, float shown, vec4 near, vec4 far) {
@@ -95,7 +116,17 @@ GroundPoint ground_point(vec2 xz, vec2 dx, vec2 dy, vec3 grass_palette, float wo
 		grass = g_short.rgb;
 		gh = g_short.a;
 		bump = gs_bump3(s_short);
-		grass_colour = grass_palette * grass * tint;
+		vec2 swath_xz = cover_abs(xz);
+		vec4 swath_zone = texture(noise_map, swath_xz / 173.0 + vec2(0.19, 0.61));
+		vec4 swath_spot = texture(noise_map, swath_xz / 41.0 + vec2(0.83, 0.27));
+		float grass_swath = swath_zone.a * 0.7 + swath_spot.b * 0.3;
+		vec3 grass_tint = mix(vec3(0.94, 1.01, 0.97), vec3(1.05, 1.02, 0.86), smoothstep(0.3, 0.7, grass_swath));
+		grass_tint *= mix(0.95, 1.04, near.a);
+		grass_colour = grass_palette * grass * grass_tint;
+		float meadow_rich = smoothstep(0.0, 0.35, cm.meadow);
+		vec3 rich = gs_grass_rich(grass, grass_swath, swath_zone, swath_spot, near, far, 0.45 + 0.55 * meadow_rich);
+		float grade = clamp((0.66 + 0.26 * meadow_rich) * mix(0.82, 1.0, smoothstep(0.2, 0.7, grass_swath)) * grass_share * own, 0.0, 0.92);
+		grass_colour = mix(grass_colour, rich, grade);
 		float worn_reach = spot.g * 0.7 + texture(noise_map, xz / 9.3 + vec2(0.41, 0.07)).b * 0.3 + slope * 0.6 - wet * 0.4;
 		float worn = smoothstep(0.66, 0.82, worn_reach) * 0.7 * (1.0 - afar * 0.5);
 		if (worn > 0.0) {

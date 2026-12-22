@@ -128,7 +128,7 @@ FINE_COARSE = {'cliff': 'rock', 'crag': 'rock', 'scree': 'rock', 'ruin_wall': 's
 # an earthen wall is a bank.
 EARTHEN = re.compile(r'\bearth(?:en)?\b', re.I)
 # Where a slope or bank stays plain rock: the mountains, a town, under rock or a roof.
-NO_BANK_TERRAIN = ('MOUNTAINS', 'CITY', 'TUNNEL', 'CAVERN', 'INDOORS', 'UNDERWATER')
+NO_BANK_TERRAIN = vocab.terrain("built_or_dug") + ("MOUNTAINS",)
 # A built wall the words call ruined is a ruin wall (low broken stone with gaps).
 RUINED = re.compile(r'\b(?:ruin\w*|crumbl\w*|tumbl\w*|broken|collapsed|fallen|decay\w*|remains|half-buried|'
                     r'overgrown)\b', re.I)
@@ -149,8 +149,8 @@ NOT_WOODEN_GATE = re.compile(r'iron|metal|steel|stone|marble|granite|rust\w*|por
 FENCE_GATE = re.compile(r'\b(?:fence\w*|palings?|corral|stakes?|posts?|rails?|paddock|pen)\b', re.I)
 NAMED_GATE = re.compile(r'\bGates?\b|\bpaved\b')
 HEDGE_GATE = re.compile(r'\bhedge\w*|\bbush\w*|\bthicket', re.I)
-TOWN_TERRAIN = ('CITY', 'INDOORS')
-NOT_OPEN = ('CITY', 'INDOORS', 'TUNNEL', 'CAVERN', 'WATER', 'SHALLOW', 'RAPIDS', 'UNDERWATER')
+TOWN_TERRAIN = vocab.terrain("town")
+NOT_OPEN = vocab.terrain("built_or_dug") + vocab.terrain("water")
 
 
 # A "wall" the words make natural (a rock wall, the walls of a cavern, walls of natural earth) is rock; one they
