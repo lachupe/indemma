@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Evidence, 2026-12-22
+
+Found by the review of FEAT.524's fading. Godot 4.7.2's class reference on GeometryInstance3D.transparency: only supported on Forward+, ignored on Mobile and Compatibility; the renderer source agrees. BodyFade.apply() fades figures at doors with it, so on Mobile (the automatic choice on integrated graphics, ADR 0031) a figure pops in and out at a door. BodyFade.veil() (branch feat/skill-fade-524-1222) shows the way with MaterialLibrary.see_through(); a fade needs steps, so mind the number of twins (one per material and opacity). Done: a figure walking in or out fades on all three renderers, seen in a picture on Mobile.
