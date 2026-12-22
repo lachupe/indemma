@@ -19,7 +19,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
 from bake import place, recipe, step_folders  # noqa: E402
-from bake.shared import manifest, paths as store_paths, store as piece_store  # noqa: E402
+from bake.shared import manifest, paths as store_paths, pool_size, store as piece_store  # noqa: E402
 from bake.tools import step_contract  # noqa: E402
 
 UNCHECKED = ("1", "1s", "12")
@@ -1604,6 +1604,21 @@ class GodotReads(unittest.TestCase):
         code = step_folders.run("b", self.work, [self.run_sh, script])
         self.assertEqual(code, 0, self.log("b"))
         self.assertFalse(os.path.exists(marker))
+
+    def test_a_godot_steps_pool_keeps_its_measured_peak_in_the_named_record(self):
+        common = os.path.join(self.root, "main", ".git")
+        record = os.path.join(common, "bake-pools", "worker-peaks.json")
+        os.makedirs(os.path.dirname(record))
+        script = "PYTHONPATH=%s python3 -B -c 'from bake.shared import pool_size; pool_size.note_peak(\"far\", 700)' && cat %s/b/in/one.txt > %s/b/out/two.txt" % (
+            ROOT, self.work, self.work)
+        with mock.patch.dict(os.environ, {pool_size.RECORD_ENV: record}), mock.patch.object(step_folders.paths, "common_dir", return_value=common):
+            code = step_folders.run("b", self.work, [self.run_sh, script])
+            self.assertEqual(code, 0, self.log("b"))
+            with open(record) as handle:
+                self.assertEqual(json.load(handle), {"far": 700})
+            code = step_folders.run("b", self.work, [self.run_sh, "echo x > %s" % os.path.join(common, "stray.txt")])
+        self.assertNotEqual(code, 0)
+        self.assertFalse(os.path.exists(os.path.join(common, "stray.txt")))
 
     def test_a_godot_step_cannot_write_into_its_in_or_another_steps_folder(self):
         code = step_folders.run("b", self.work, [self.run_sh, "echo x > %s/b/in/new.txt" % self.work])

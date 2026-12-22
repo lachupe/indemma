@@ -1118,7 +1118,7 @@ def carve_and_fill(h, win, rooms, win_ids, plates, planes, klass, owner, is_brid
     channel_key = {}
     for course in waterways:
         run, run_level = waterway.window(course, win, box["west"], box["north"], FINE)
-        run &= ~water_owner
+        run &= ~(water_owner & wet)
         channel |= run
         out = np.where(run, run_level - waterway.BED_DEPTH, out)
         lev = np.where(run, run_level, lev)

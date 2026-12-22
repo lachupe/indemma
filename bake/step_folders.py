@@ -46,7 +46,7 @@ import sys
 import time
 
 from bake import recipe
-from bake.shared import common, found_layer, manifest, overlay_defaults, paths, reads
+from bake.shared import common, found_layer, manifest, overlay_defaults, paths, pool_size, reads
 
 STORE = "store"
 DATA = "data"
@@ -1009,6 +1009,9 @@ def _writable_binds(work_real, world_real, project_real, parent_real, code, env)
         add(slot_dir, allow_project=allow_slot)
     if common_slots:
         add(common_slots, allow_project=True)
+    peaks = env.get(pool_size.RECORD_ENV)
+    if peaks:
+        add(os.path.dirname(os.path.abspath(peaks)), allow_project=bool(common) and _under(os.path.dirname(peaks), common))
     if code is not None:
         reads_store = any(source == STORE for source, _name in code.reads)
         writes_store = any(not isinstance(entry, str) and entry[0] == STORE for entry in code.writes)

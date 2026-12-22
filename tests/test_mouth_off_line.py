@@ -51,6 +51,17 @@ class OffLine(unittest.TestCase):
         self.assertTrue(np.array_equal(new[held], lip[held]), "another's land kept")
         self.assertTrue(np.all(new <= lip + 1e-9) and np.all(new >= before - 1e-9), "only a slope between the two")
 
+    def test_a_face_is_judged_on_the_land_as_the_world_stores_it(self):
+        win, out, along = window()
+        j0, j1, i0, i1 = win
+        lip = np.where(out > 2.0, 16.4995, np.where(out > 0.0, 19.0, 15.0))
+        land = np.full(SHAPE, 15.0)
+        land[j0:j1, i0:i1] = lip
+        self.assertEqual(failing(land.astype(np.float64)), [], "the case: no face before the land is stored")
+        self.assertTrue(failing(ml.stored(land)), "the case: a face once it is stored")
+        land[j0:j1, i0:i1] = ml.off_line(lip, np.full(out.shape, 15.0), out, along, (0.0, 0.0), np.ones(out.shape, bool), OPENING)
+        self.assertEqual(failing(ml.stored(land)), [])
+
     def test_the_lands_own_face_is_left_alone(self):
         win, out, along = window()
         lip = np.where(out > 0.0, 19.3, 15.0)
