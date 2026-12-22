@@ -1740,7 +1740,7 @@ sent empty:
   | `corrupt` | With a powerful magical gesture, ... ; X makes a powerful magical gesture. `step`: `aura`, `resist`, `lightning`, `contest` | (`done`: With a thundering noise, a mithril circlet is twisted into ... ; X cackles as ...) |
   | `focus` | A nucleus of pure energy coalesces in front of you... `step`: `collapse`, `light` | (`done`: You extract the matter from the Void and create your focus.) |
   | `backstab` | (kind `backstab`, `attempt`) | (`done` at a prompt that brought no result: the victim left) |
-  | `busy` | no line: the player's own spinner turned 8 times (2 s) with no prompt, no cast and no skill above | |
+  | `busy` | no line: the player's own spinner turned 8 times (2 s) with no prompt, no cast, no skill above and no `shoot` or `load` command under way | |
 
   Its Log tag is `combat.skill` alone, not `combat`, so these lines rank as before.
 - `bash` has no `phase` for a bash that landed (`actor` bashed `target`, who is down; also
@@ -1768,6 +1768,7 @@ sent empty:
   | `attempt` | X tries to sneak behind you! / X tries to sneak behind Y... | X / you or Y | |
   | `failed` | Oops, your victim seems to have sensed a danger! / Oops, your victim caught you by surprise! | you / | `sensed` / `caught` |
   | `failed` | X easily avoids your backstab. / X tried to sneak up and backstab you, but you avoid it easily. | you / X, or X / you | `avoided` |
+  | `failed` | X fails to backstab you. / X fails to backstab Y. / You fail to backstab X. (from the user's memory, 2026-12-22; no log has it) | X / you or Y, or you / X | `absorbed`: it landed and did no damage |
   | `refused` | You can't backstab a fighting person, too alert! / Backstab whom? / For a successful backstab you need to be wielding a suitable weapon. | you / | `fighting` / `no-target` / `weapon` |
 
   The player's own `attempt` carries as `target` the word typed after `backstab` (`2.orc`), since the line names nobody.

@@ -3,6 +3,9 @@ extends RefCounted
 
 const TABLE: JSON = preload("res://data/skills/acts.json")
 const BACKSTAB: String = "backstab"
+const AVOIDED: String = "avoided"
+const ABSORBED: String = "absorbed"
+const UNHURT: PackedStringArray = [AVOIDED, ABSORBED]
 const STALK_SHARE: float = 0.9
 const RUSH_SECONDS: float = 0.3
 const CLOSE: float = 0.35
@@ -261,7 +264,7 @@ static func arc_behind(from: Vector3, victim: Vector3, ahead: Vector3, reach: fl
 		points.append(victim + Vector3(sin(start + turn * share), 0.0, cos(start + turn * share)) * out)
 	return points
 
-func on_stab(attacker: EntityView, victim: EntityView, attacker_id: int, avoided: bool = false) -> void:
+func on_stab(attacker: EntityView, victim: EntityView, attacker_id: int, unhurt: String = "") -> void:
 	var wait: float = 0.0
 	var act: Act = null
 	if attacker != null and victim != null and attacker != victim:
@@ -278,10 +281,10 @@ func on_stab(attacker: EntityView, victim: EntityView, attacker_id: int, avoided
 				wait = RUSH_SECONDS
 		act.until = _now() + wait + LATE_SECONDS + STAY_SECONDS
 		_keep(act, victim)
-	if victim != null and not avoided:
+	if victim != null and unhurt.is_empty():
 		var lead: float = attacker.actions.impact_seconds("stab") if attacker != null else 0.0
 		_falls[victim.get_instance_id()] = _now() + wait + lead + FALL_DELAY
-	CombatBlows.later(dir, _now() + wait, [attacker, victim], _strike.bind(act, weakref(attacker), weakref(victim), attacker_id, avoided))
+	CombatBlows.later(dir, _now() + wait, [attacker, victim], _strike.bind(act, weakref(attacker), weakref(victim), attacker_id, unhurt))
 
 func _keep(act: Act, victim: EntityView) -> void:
 	var id: int = dir.occupants.id_of(victim) if dir.occupants != null else -1
@@ -300,7 +303,7 @@ func _let_go(act: Act) -> void:
 func _current(act: Act) -> bool:
 	return act == null or (is_instance_valid(act.view) and act_of(act.view) == act)
 
-func _strike(act: Act, attacker_ref: WeakRef, victim_ref: WeakRef, attacker_id: int, avoided: bool) -> void:
+func _strike(act: Act, attacker_ref: WeakRef, victim_ref: WeakRef, attacker_id: int, unhurt: String) -> void:
 	if not _current(act):
 		return
 	var attacker: EntityView = attacker_ref.get_ref() if attacker_ref != null else null
@@ -313,12 +316,12 @@ func _strike(act: Act, attacker_ref: WeakRef, victim_ref: WeakRef, attacker_id: 
 			attacker.stop_moving(false)
 		if victim != null and victim != attacker:
 			attacker.saddle.face_foe(victim.global_position, victim)
-		attacker.actions.brace(STAB_WEIGHT, "" if avoided else "hit")
+		attacker.actions.brace(STAB_WEIGHT, "" if unhurt == AVOIDED else "hit")
 		CombatStates.lunge(dir, attacker, "stab", attacker_id)
 		lands = attacker.actions.impact_in()
-	CombatBlows.later(dir, _now() + lands, [attacker, victim], _pierced.bind(act, attacker_ref, victim_ref, avoided))
+	CombatBlows.later(dir, _now() + lands, [attacker, victim], _pierced.bind(act, attacker_ref, victim_ref, unhurt))
 
-func _pierced(act: Act, attacker_ref: WeakRef, victim_ref: WeakRef, avoided: bool) -> void:
+func _pierced(act: Act, attacker_ref: WeakRef, victim_ref: WeakRef, unhurt: String) -> void:
 	if not _current(act):
 		return
 	var attacker: EntityView = attacker_ref.get_ref() if attacker_ref != null else null
@@ -327,11 +330,15 @@ func _pierced(act: Act, attacker_ref: WeakRef, victim_ref: WeakRef, avoided: boo
 		act.until = _now() + TURN_DELAY + STAY_SECONDS
 	if victim == null or not victim.is_inside_tree():
 		return
-	if avoided:
-		victim.actions.act("dodge")
-		CombatBlows.say(dir, victim, "Dodge", CombatDirector.DEFENCE)
-	else:
-		_wound(attacker, victim)
+	match unhurt:
+		AVOIDED:
+			victim.actions.act("dodge")
+			CombatBlows.say(dir, victim, "Dodge", CombatDirector.DEFENCE)
+		ABSORBED:
+			victim.actions.hit_stop(STAB_STOP)
+			CombatBlows.say(dir, victim, "Absorbed", CombatDirector.DEFENCE)
+		_:
+			_wound(attacker, victim)
 	CombatBlows.later(dir, _now() + TURN_DELAY, [attacker, victim], _turn_on.bind(act, attacker_ref, victim_ref))
 
 func _wound(attacker: EntityView, victim: EntityView) -> void:

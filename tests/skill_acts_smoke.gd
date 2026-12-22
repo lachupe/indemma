@@ -18,6 +18,7 @@ func run() -> void:
 	await home_checks()
 	await cut_checks()
 	await avoided_checks()
+	await absorbed_checks()
 	end_test(0)
 
 func table_checks() -> void:
@@ -115,7 +116,9 @@ func stab_checks() -> void:
 	check(shown == str(actor.clips.get("crouch", "")), "crouched, waiting: %s" % shown)
 	feed.receive(EVENT, {"kind": "backstab", "actor": "you", "target": "a burly orc"})
 	check(actor.actions.acting == "stab", "the blow is a stab: %s" % actor.actions.acting)
+	var bled: float = orc.marks.bleed_at
 	check(await until(func() -> bool: return orc.actions.acting == "stabbed"), "the victim takes it in the back")
+	check(orc.marks.bleed_at > bled, "and bleeds")
 	check(behindness(actor, orc) > 0.9, "before it turns")
 	check(await until(func() -> bool: return behindness(actor, orc) < -0.8), "and then turns on the player")
 	check(await until(func() -> bool: return director.acts.act_of(actor) == null and not actor.moving()), "the act ends")
@@ -284,17 +287,36 @@ func avoided_checks() -> void:
 	var actor: EntityView = room["actor"]
 	var feed: CombatFeed = room["feed"]
 	var orc: EntityView = (room["occupants"] as RoomOccupants).views[10]
+	var bled: float = orc.marks.bleed_at
 	feed.receive(EVENT, {"kind": "backstab", "phase": "failed", "detail": "avoided", "actor": "you", "target": "a burly orc"})
 	check(await until(func() -> bool: return actor.actions.acting == "stab"), "a stab that is avoided is still a stab")
 	check(await until(func() -> bool: return orc.actions.acting == "dodge"), "which the victim dodges")
 	check(await until(func() -> bool: return behindness(actor, orc) < -0.8), "and turns on the player")
-	check(await until(func() -> bool: return orc.actions.acting.is_empty()) and not orc.affects.has("bleeding"), "unhurt")
+	check(await until(func() -> bool: return orc.actions.acting.is_empty()) and is_equal_approx(orc.marks.bleed_at, bled), "unhurt")
 	await end_room(room)
 	room = await fight_room(["an experienced trapper"])
 	actor = room["actor"]
 	feed = room["feed"]
 	feed.receive(EVENT, {"kind": "backstab", "phase": "failed", "detail": "avoided", "actor": "an experienced trapper", "target": "you"})
 	check(await until(func() -> bool: return actor.actions.acting == "dodge"), "the player dodges one from behind too")
+	await end_room(room)
+
+func absorbed_checks() -> void:
+	var room: Dictionary = await fight_room(["a burly orc"])
+	var actor: EntityView = room["actor"]
+	var feed: CombatFeed = room["feed"]
+	var orc: EntityView = (room["occupants"] as RoomOccupants).views[10]
+	var bled: float = orc.marks.bleed_at
+	var reactions: Array[String] = []
+	feed.receive(EVENT, {"kind": "backstab", "phase": "failed", "detail": "absorbed", "actor": "you", "target": "a burly orc"})
+	check(await until(func() -> bool: return actor.actions.acting == "stab"), "a stab absorbed is still a stab")
+	var turned := func() -> bool:
+		if not orc.actions.acting.is_empty() and orc.actions.acting not in reactions:
+			reactions.append(orc.actions.acting)
+		return behindness(actor, orc) < -0.8
+	check(await until(turned), "and the victim turns on the player")
+	check("stabbed" not in reactions and "hit_body" not in reactions and "dodge" not in reactions, "neither hurt nor dodging: %s" % [reactions])
+	check(is_equal_approx(orc.marks.bleed_at, bled), "with no wound")
 	await end_room(room)
 
 func sneak_checks() -> void:
