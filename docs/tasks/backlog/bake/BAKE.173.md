@@ -7,6 +7,8 @@ area: "bake"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+implementers: ["Bake workers and the Bake session"]
+review: {"reviewer": "Fresh reader of the look-ahead (Bake workers, laptop)", "day": "2026-12-22", "sha": "057dc7ed04", "verdict": "land", "check": ["test_look_ahead.py"], "measured": "no speed claim; the look-ahead and landing modules green at 057dc7ed04; the box probe on the test machine returned 0", "remaining": "sums of the real store and folder before and after at the first red bake; land.sh --sha with --no-tests or --dry-run asks for the disk floor without stopping a look-ahead", "source": "<storage>/bake-review-1221/checks/bake173/REVIEW.md, Second read", "topic": {}, "recorded_by": "2745cdd2-aab8-5221-8987-7075e448bfa1"}
 ---
 
 # BAKE.173 — A bake goes on past a red check and names every fault in one run: on 22 December one package stopped seven times in seven hours, each time for the next fault
@@ -53,3 +55,15 @@ Measured in bake1300 (<storage>/packages/bake1300/steps.log), 11:36 to 18:18, 40
 ## Changed after the user's objection
 
 The user, 2026-12-22 about 18:30: 'If we let it run to the end, it will make restoring and resuming at least hard or even impossible'. Right: the store (pieces.sqlite, 9.2 GB) is one file, written in place, without a copy; steps after a red one would write results of faulty data into it, and only the change detection would clean them out. So the real bake does NOT go on. It stops at the red check exactly as today, with its folder and its store untouched, and resumes as today. Instead a LOOK-AHEAD starts: the store and the run's folder are copied (46 GB were free; the disk has no cheap copies), the rest of the steps run on the copy only to name further faults, then the copy is deleted. Nothing of the copy ever comes back: no piece, no kept result, no stamp. This replaces 'the bake goes on' in the goal above. Acceptance added: store and folder of the real run are byte for byte the same before and after a look-ahead; it stops at once when a resume or a landing starts; it starts only with enough disk and memory free; faults in steps that read the red step's output are marked 'may follow from the first'. To solve: a step's done.json names its store (_store_id()), a copy must not make every step run again.
+
+## Independent review 2026-12-22 · 057dc7ed04 · Fresh reader of the look-ahead (Bake workers, laptop)
+
+- reviewer: Fresh reader of the look-ahead (Bake workers, laptop)
+- day: 2026-12-22
+- sha: 057dc7ed04
+- verdict: land
+- check: test_look_ahead.py
+- measured: no speed claim; the look-ahead and landing modules green at 057dc7ed04; the box probe on the test machine returned 0
+- remaining: sums of the real store and folder before and after at the first red bake; land.sh --sha with --no-tests or --dry-run asks for the disk floor without stopping a look-ahead
+- source: <storage>/bake-review-1221/checks/bake173/REVIEW.md, Second read
+- recorded_by: 2745cdd2-aab8-5221-8987-7075e448bfa1
