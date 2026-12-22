@@ -465,7 +465,7 @@ func resume(blend: float = EntityView.BLEND_SECONDS) -> void:
 func play(pose: String, blend: float = EntityView.BLEND_SECONDS) -> void:
 	if view.animator == null:
 		return
-	var gait: bool = pose == "walk" or pose == "jog" or pose == "run"
+	var gait: bool = pose in EntityView.GAITS
 	# Nothing gets a figure that is down back on its feet to walk: it would slide along the floor
 	# walking in place, and a looping walk would outlast the move. A rider's mount does the walking.
 	if gait and (view.is_down() or view.target() == "ride"):
@@ -473,12 +473,16 @@ func play(pose: String, blend: float = EntityView.BLEND_SECONDS) -> void:
 	var shown: String = pose
 	# Concentrating on a spell outranks the guard; standing in a fight is standing on guard,
 	# where the model has either.
-	if pose == "idle" and view.casting and view.clips.has("cast"):
+	if pose == "idle" and not view.held.is_empty() and view.clips.has(view.held):
+		pose = view.held
+	elif pose == "idle" and view.casting and view.clips.has("cast"):
 		pose = "cast"
 	elif pose == "idle" and view.engaged and not view.weapons.guard().is_empty():
 		# The guard follows the weapon in hand (weapons: see guard()).
 		pose = view.weapons.guard()
-	var swimming: bool = view.swims() and (gait or pose in ["idle", "cast"] or pose.begins_with("combat"))
+	elif pose == "idle" and view.hiding and view.clips.has("crouch"):
+		pose = "crouch"
+	var swimming: bool = view.swims() and (gait or pose in ["idle", "cast", view.held, "crouch"] or pose.begins_with("combat"))
 	if swimming:
 		pose = "swim" if gait else "swim_idle"
 	elif pose == "idle" and view.holds_torch_up() and view.clips.has("idle_torch"):
@@ -486,7 +490,11 @@ func play(pose: String, blend: float = EntityView.BLEND_SECONDS) -> void:
 	var clip: String = str(view.clips.get(pose, pose if view.animator.has_animation(pose) else ""))
 	set_speed(view.gait_scale if gait and view.moving() and not swimming else 1.0)
 	if not clip.is_empty() and view.animator.current_animation != clip:
-		view.animator.play(clip, blend)
+		var span: Vector2 = EntityView.LOOPED_SPANS.get(clip.get_file().split("|")[-1].to_lower(), Vector2.ZERO)
+		if span.y > 0.0:
+			view.animator.play_section(clip, span.x, span.y, blend)
+		else:
+			view.animator.play(clip, blend)
 	view.shown = shown
 	enliven(shown, clip)
 	view.settle_in_water(pose if swimming else "")

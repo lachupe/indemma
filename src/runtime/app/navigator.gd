@@ -230,7 +230,8 @@ func take_room(id: String, relocate: bool = false, received_ms: int = -1) -> boo
 	ports.ui.ground_cover.body_room = id
 	ports.ui.lighting.stepped()
 	ports.body.set_came_from(walker.arrival_side(from, id) if crossed else walker.came_in_by(from, id, way))
-	var duration: float = ports.body.timing.observe(Time.get_ticks_msec() if received_ms < 0 else received_ms)
+	var duration: float = ports.body.timing.observe(Time.get_ticks_msec() if received_ms < 0 else received_ms,
+		ports.body.actor.sneaking)
 	if not ports.body_view.peeking:
 		view_room(id, relocate)
 	ports.body.actor.visible = true

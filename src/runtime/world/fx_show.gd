@@ -7,13 +7,13 @@ const BEAM_SHADER: Shader = preload("res://src/runtime/world/shaders/fx_beam.gds
 
 const LOOKS: PackedStringArray = ["gather", "release", "fizzle", "backfire", "fireball", "darts", "bolt", "flame", "grasp",
 	"harm", "dispel", "spray", "chill", "smother", "breath", "skybolt", "debris", "quake", "dust", "heal", "aura", "ward",
-	"disc", "sparks"]
+	"disc", "sparks", "shroud", "arcs"]
 const CARRIERS: PackedStringArray = ["fireball", "darts", "bolt", "flame", "grasp", "harm", "dispel", "spray", "chill",
 	"smother", "breath", "skybolt", "debris"]
 const AFTER: Dictionary[String, float] = {"release": 0.45, "fizzle": 0.9, "backfire": 0.6, "fireball": 0.75, "darts": 0.35,
 	"bolt": 0.32, "flame": 0.6, "grasp": 0.35, "harm": 0.75, "dispel": 0.65, "spray": 0.45, "chill": 0.55, "smother": 0.6,
 	"breath": 0.45, "skybolt": 0.6, "debris": 0.6, "quake": 1.1, "dust": 0.95, "heal": 1.6, "aura": 0.9, "ward": 0.75,
-	"disc": 0.7, "sparks": 0.5}
+	"disc": 0.7, "sparks": 0.5, "shroud": 1.7, "arcs": 0.5}
 const LEAD: Dictionary[String, float] = {"harm": 0.2, "dispel": 0.28, "spray": 0.3, "chill": 0.14, "smother": 0.28,
 	"breath": 0.4, "debris": 0.42}
 const KILL_AFTER: Dictionary[String, float] = {"fireball": 0.6, "darts": 0.4, "bolt": 0.35, "flame": 0.6, "grasp": 0.35,
@@ -263,6 +263,8 @@ func advance(now: float) -> bool:
 		"disc": _disc(t)
 		"heal": _heal(t)
 		"sparks": _sparks(t)
+		"shroud": _shroud(t)
+		"arcs": _arcs(now, t)
 	return true
 
 func _glow(at: Vector3, across: float, strength: float, core: float = 0.35, flicker: float = 0.0, tint: Color = colour) -> void:
@@ -608,6 +610,32 @@ func _heal(t: float) -> void:
 		"gravity": Vector3(0.0, 1.4, 0.0), "radius": 0.3, "dot": 0.9})
 	if t > whole - 0.45:
 		_glow(chest_of(view), 0.7, 0.45 * sin(PI * clampf((t - (whole - 0.45)) / 0.45, 0.0, 1.0)), 0.2)
+
+func _shroud(t: float) -> void:
+	if not _alive(caster):
+		return
+	var k: float = clampf(t / float(AFTER["shroud"]), 0.0, 1.0)
+	var swell: float = sin(PI * k)
+	_glow(origin(), 0.5 + 0.25 * swell, 0.85 * swell, 0.1, 0.35)
+	_ring(origin(), 0.9, 1.0 - 0.7 * k, 0.6 * swell)
+	_throw("smoke", puffs, origin(), 9.0 * size, {"life": 1.2, "explosive": 0.1, "speed": Vector2(0.05, 0.25),
+		"gravity": Vector3(0.0, 0.25, 0.0), "radius": 0.2, "dot": 3.0, "colour": colour.darkened(0.55), "light": 0.0, "alpha": 0.5})
+
+func _arcs(now: float, t: float) -> void:
+	if not _alive(caster):
+		return
+	var fade: float = 1.0 - clampf(t / float(AFTER["arcs"]), 0.0, 1.0)
+	var seed: float = floor(now * 18.0) * 0.31
+	var beams: Array[MeshInstance3D] = [beam_a, beam_b, beam_c]
+	var tall: float = height_of(caster)
+	for index: int in range(beams.size()):
+		var angle: float = seed * 9.0 + TAU * float(index) / float(beams.size())
+		var end: Vector3 = caster.global_position + Vector3(cos(angle), 0.0, sin(angle)) * tall * 0.4 \
+			+ Vector3.UP * tall * (0.1 + 0.8 * fmod(absf(seed) * 3.0 + 0.37 * index, 1.0))
+		_beam(beams[index], origin(), end, {"width": 0.025, "jag": 0.12, "rate": 26.0, "strength": 1.2 * fade, "ends": 0.1,
+			"seed": fmod(absf(seed) + 0.31 * float(index), 1.0), "colour": colour.lightened(0.3)})
+	_glow(origin(), 0.5, 1.2 * fade, 0.5, 0.6, colour.lightened(0.3))
+	_throw("burst", sparks, origin(), 12.0 * size, {"life": 0.35, "speed": Vector2(1.0, 2.4)})
 
 func _sparks(_t: float) -> void:
 	_throw("clang", sparks, point, 14.0, {"life": 0.35, "speed": Vector2(1.2, 2.8), "dot": 0.9})

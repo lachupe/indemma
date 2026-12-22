@@ -10,7 +10,6 @@ const PACKAGE: String = Protocol.MMAPPER_ROOM_EVENT
 const STUB_UNTIL: Dictionary[String, String] = {
 	Protocol.ROOM_EVENT_TRAVEL: "FEAT.523",
 	Protocol.ROOM_EVENT_CREATE: "FEAT.523",
-	Protocol.ROOM_EVENT_STEALTH: "FEAT.524",
 	Protocol.ROOM_EVENT_WARD: "FEAT.523",
 }
 const PHASES: Dictionary[String, Array] = {

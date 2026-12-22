@@ -52,5 +52,8 @@ func shot_checks() -> void:
 	check(skills.skill_shot(SkillSounds.BASH, "a burly orc", null, SkillSounds.BUSY + 1) == null, "and is dropped in a busy fight")
 	check(skills.skill_shot("", "you", null, 0) == null and skills.skill_shot("nothing.known", "you", null, 0) == null,
 		"no event, no sound")
+	check(skills.told_event("step", "corrupt", "lightning") == "skill.use.corrupt.lightning", "a stage with a row of its own sounds")
+	check(skills.told_event("step", "corrupt", "contest").is_empty() and skills.told_event("done", "hide", "").is_empty(),
+		"a stage or an end with no row is silent")
 	skills.free()
 	engine.queue_free()

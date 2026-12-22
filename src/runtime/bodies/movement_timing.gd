@@ -20,14 +20,18 @@ const SHARE: float = 0.8 / PACE
 ## The shortest a walk is ever given, for confirmations arriving together.
 const BURST_SECONDS: float = 0.04 / PACE
 
+const SNEAK_STEP_SECONDS: float = 0.6
+const SNEAK_SHARE: float = 0.8
+
 var last_received_ms: int = -1
 var duration: float = STEP_SECONDS
 
-func observe(received_ms: int) -> float:
+func observe(received_ms: int, sneaking: bool = false) -> float:
+	var alone: float = SNEAK_STEP_SECONDS if sneaking else STEP_SECONDS
 	if last_received_ms >= 0:
 		var interval: float = float(maxi(0, received_ms - last_received_ms)) / 1000.0
-		duration = clampf(interval * SHARE, BURST_SECONDS, STEP_SECONDS)
+		duration = clampf(interval * (SNEAK_SHARE if sneaking else SHARE), BURST_SECONDS, alone)
 	else:
-		duration = STEP_SECONDS
+		duration = alone
 	last_received_ms = received_ms
 	return duration
