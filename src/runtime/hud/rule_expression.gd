@@ -65,17 +65,20 @@ static func split(text: String) -> PackedStringArray:
 
 static func read(text: String) -> RuleExpression:
 	var made := RuleExpression.new()
-	made._take_apart(text)
-	if made.error.is_empty() and made._pieces.is_empty():
-		made.error = "there is nothing in the brackets"
-	if made.error.is_empty() and made._pieces.size() > MOST_PIECES:
-		made.error = "it is too long"
-	if not made.error.is_empty():
-		return made
-	made._root = made._level(1)
-	if made.error.is_empty() and made._at < made._pieces.size():
-		made.error = "a sign is missing before %s" % made._pieces[made._at].text
+	made.take(text)
 	return made
+
+func take(text: String) -> void:
+	_take_apart(text)
+	if error.is_empty() and _pieces.is_empty():
+		error = "there is nothing in the brackets"
+	if error.is_empty() and _pieces.size() > MOST_PIECES:
+		error = "it is too long"
+	if not error.is_empty():
+		return
+	_root = _level(1)
+	if error.is_empty() and _at < _pieces.size():
+		error = "a sign is missing before %s" % _pieces[_at].text
 
 func is_sum() -> bool:
 	return not _foreign and _pieces.any(func(piece: Piece) -> bool: return piece.kind != Kind.SIGN)

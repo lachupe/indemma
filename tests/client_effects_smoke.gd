@@ -238,7 +238,7 @@ func hold_a_key() -> void:
 func pointer_is_held() -> bool:
 	var held: HeldKeys.Hold = commands.holding
 	commands.holding = null
-	return held != null and app.camera_controller._free_hold == held
+	return held != null and app.camera_controller.pointer_wanted(null)
 
 func answered() -> bool:
 	var asked: bool = commands.prompt.visible and commands.prompt.caption.text == "tell:" and link.sent.is_empty()

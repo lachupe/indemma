@@ -147,7 +147,8 @@ func toggle(words: String) -> Array[String]:
 	return sent.duplicate()
 
 func outlined(cell: Button) -> bool:
-	return cell.get_theme_stylebox("normal") == strip._styles["armed"]
+	var style := cell.get_theme_stylebox("normal") as StyleBoxFlat
+	return style != null and style.border_color == SmartPanel.WARM and style.get_border_width(SIDE_TOP) == 1
 
 func armed_keys() -> Array[String]:
 	var found: Array[String] = []

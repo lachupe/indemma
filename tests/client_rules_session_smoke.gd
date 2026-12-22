@@ -106,14 +106,15 @@ func trip() -> void:
 
 func another_character() -> void:
 	commands.load_rules("kili")
-	typed("#action >go ^Go north=#print gone")
+	typed("#action -core >go ^Go north=#print gone")
 	typed("#in probe (60000) look")
+	check_eq(engine.switch_state("action", "go"), "on", "the rule is on")
 	trip()
-	check(engine._tripped.size() == 1, "an action that fires too often is off: %s" % [bad])
+	check(engine.switch_state("action", "go") == "off", "an action that fires too often is off: %s" % [bad])
 	commands.load_rules("kili")
-	check(engine._tripped.size() == 1 and commands.timers.timers.size() == 1, "the same character's rules read again leave it so, and its timers")
+	check(engine.switch_state("action", "go") == "off" and commands.timers.timers.size() == 1, "the same character's rules read again leave it so, and its timers")
 	commands.load_rules("fili")
-	check(engine._tripped.is_empty() and engine._fired.is_empty() and commands.timers.timers.is_empty(), "another character starts afresh")
+	check(engine.switch_state("action", "go") == "on" and commands.timers.timers.is_empty(), "another character starts afresh")
 
 func leaving() -> void:
 	typed("#in probe (1000) look")
