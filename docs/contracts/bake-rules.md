@@ -232,6 +232,15 @@ owner, call it or read its record. If it has none, add the row in the same branc
 comments, and delete the ones in the code you change.
 *Held by* review. *From* 0019, and `AGENTS.md` for the comments.
 
+**5.12 A wall kit's inside partner is the edge step's choice of face; the side step lays the pair.** A kit in `data/props/wall_kits.json`
+may name an inside partner (`inside`) of its own base, and the two rows list the same pieces, windows, halves, shares and variants; the side step stops naming the kit otherwise. A face without a roof is always an outer face and keeps no partner, and a face of rock
+keeps its rock. A hand's kit comes first, even on a street; otherwise a room's own kit comes only from the hand and its own words give only a look or the outer kit. Against the open air, a court or street, or a room of another building the edge step writes the kit on the outer face and
+the partner on the room's own face; between two roofed rooms each face shows its own partner, whatever the house; a split way shows the outer kit on its far side. A room whose own words or hand state another wall keeps it on its inner face, as does a face that keeps its own wear on a wall another owns (a cave, a roofed room of another house or another pair); a face that is not walled keeps none unless its hand gives one, and own words naming marble, dressed stone, hewn rock or brick keep the outer kit. The side step lays the outer face as the standing wall and the partner as its `kit_lining` veneer from
+the wall's own module in each bay with the owner's face and index, a blind or bare face closing both, and treats a kit and its inside partner as one wall only as that pair's own pieces.
+*Held by* `tests/test_wall_inside_partner.py`, `tests/test_edges_kits.py`, `tests/test_side_kits.py`, `tests/test_one_wall_a_side.py`,
+`tests/test_wall_kits.py`.
+*From* 0174.
+
 ## 6. Edits made by hand
 
 **6.1 An edit counts everywhere right after it is made.** A place, a size, a frame or a space that a person gives stands in one file,

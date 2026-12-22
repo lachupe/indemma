@@ -269,6 +269,8 @@ roof. `shades` darkens the foot and the head of a wall part by its height in its
 A roof has a cap over its ridge. Thatch has cut straw blocks there, scalloped along their lower edge and held by hazel spars, and a cut lip under its eaves, all of
 the straw of its field. A thatched ridge never sags. The city seen small keeps plain rolls (`outer_crowns.json`).
 
+A wall kit's part has one material and its own picture; `SideKitDraw` shades that picture by its kit's colour and the room's tone, never by the names of its surfaces.
+
 ## The town from outside
 
 A hand row of `gems_hand.json` with `settlement: true` draws its space from outside as the town itself (`SmallTown`, stood by
