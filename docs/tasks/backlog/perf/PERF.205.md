@@ -85,6 +85,28 @@ By reading only: the code at 4d94045b67 and the four logs of the walk of 2026-12
 
 Opus review: GO WITH CHANGES for part 1, all taken: the worker gets plain values and returns values, the encode runs on the worker too, a direct build runs the same code inline and waits for nothing, a second pool's result for the same model is dropped, the smoke counts the ties themselves on the main thread beside the reads. Part 2 needs one measurement first: a prefab made late (PropPrefabs.made_late) fits the same facts as FloorClear.tops.
 
+## First part done, 2026-12-22 (fixer)
+
+Branch `perf/205-no-long-step-frames` @ `2fe6ad6647`; second fresh Opus review: LAND. The ticket stays open.
+
+- Change: a body `RigPool` makes ahead has its head tied on a worker (`HeadTies.Job`); the main thread only sets the
+  finished surfaces. The one read of the model's file for it is `GpuReadback.read_source`, counted on the main thread.
+- Proof: `tests/body_ties_worker_smoke.gd` counts, no clock. With the tie put back into the step it is red on both
+  counts (3 ties, 3 reads, 0 wanted).
+- Same result: 29 bodies compared old against new, surfaces and kept arrays equal; the control shows the comparison sees a difference.
+- Gain, headless only: the pool's longest step per body fell from 10.8 to 107.9 ms (median 17.6) to 2.1 to 14.2 ms (median 2.5),
+  17 bodies, three runs each. The upload to the graphics card and the drawn frame are not measured; the next drawn walk shows them.
+- What the player sees meanwhile: the figure stands with its name plate and no body, as before (`RoomOccupantsBodies.build_view`
+  puts it in `_unbodied`, `give_bodies` asks `RigPool.first_use` each frame; `RoomMobs.step` does the same with `_due`). From the ask
+  to the body, medians of three runs, 18 bodies at 60 frames a second: 23 ms (2 frames) longer in the median, 80 ms (6 frames) at worst.
+  Most of the wait, old and new, is the contact scan at 2 ms a frame.
+- The player's own body at login and the profile screen is built directly (`EntityView.rebody`, `BodyModel.build_model`): it still ties
+  in one go, unchanged.
+- Shadow mesh: 818 creature models hold 821 skinned meshes and none has one, so that path is removed.
+
+Still open besides props and walls: the first body that needs the animation library holds one step of about 140 to 200 ms (headless; the
+library's own first build); whether that falls in play is not known. The Compatibility renderer still ties on the main thread.
+
 ## Open: a wait for the disk in play, 2026-12-22
 
 The forest frame of branch-warm (354 ms: crowd 226, readback.source 83) is not explained by vertices: its long-frame line says the main thread ran 67 ms and was blocked 287 ms, 263 ms of it in folio_wait_bit_common (the disk). Files read on the main thread while a body is made; which ones is not known. A different fault from the vertex loops. The worker of part 1 takes the model file's read for the ties off the main thread; whether that was this one is not proved.
