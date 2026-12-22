@@ -242,9 +242,16 @@ every "same picture" step with a branch:
 - Gate only the expensive calls (noises, hashes); keep the arithmetic as on main, in one place, computed once.
 - The GPU kit shows the skipped pixels bit-exact (the sign of zero only in NORMAL, where the skip makes it) and every
   control seen. Pixels where the work is still done are reported by size, not hidden and not called "the same".
-- The in-game views decide: main twice first (the capture noise); a view where nothing is computed differently shows
-  max 0; any difference beyond the noise goes to the user's look with its count, largest step and a mask ("a look
-  change without the user's look" stays forbidden).
+- The in-game views decide: main twice first (the capture noise), then main against the branch; a view where nothing is
+  computed differently shows max 0.
+- The threshold for the other views is the session "Shader"'s call, 2026-12-22, reversible, made so that rounding
+  nobody can see does not wait for the user (the user is told in the morning). Its words: "At most 1 step of 255 in
+  any channel, scattered, no shape in the mask: the same picture. It lands, and the ticket states the count and the
+  largest step." "More than 1 step anywhere, or a mask that shows a shape, an edge or a flicker between frames: it
+  does not land as \"same\". First look for the cause (an amplifying noise, half precision). If it stays, a fresh
+  reviewer who does not know which picture is which says whether a person can see it. Visible or unsure goes to the
+  user." The kit's half-precision counts (PERF.191's rapids) go by the same rule: give the largest step, not only the
+  count. "This is no looser test for changed looks: a changed look on purpose still always waits for him."
 
 ## Mac baking (parked)
 
