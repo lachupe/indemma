@@ -12,10 +12,10 @@ fast_check: "capture_console_smoke (#hide figure: check_hidden)"
 deep_check: "pinA and pinA2: one list twice on one commit, every view max 0 or a scattered 1"
 landed: "9625fb7040e4 2026-12-22"
 implementers: ["6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "927ad807-151c-5fc8-8bcf-b5815dc2ebac", "Shaders track"]
-stage: "handed-over"
+stage: "baking"
 branch: "land/capture-tools-1222@81210ec176"
 worktree: "mume3d"
-stage_note: "Handed over again by the session Shader after the smoke repair."
+stage_note: "package nb3"
 assignment: {"session": "927ad807-151c-5fc8-8bcf-b5815dc2ebac", "name": "Shaders track", "machine": "archalpha", "worktree": "mume3d", "branch": "land/capture-tools-1222@81210ec176", "started": "2026-12-22T23:00:17Z"}
 ---
 

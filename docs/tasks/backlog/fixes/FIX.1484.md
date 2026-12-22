@@ -12,10 +12,10 @@ fast_check: "tests/capture_console_smoke.gd"
 deep_check: "pinA/pinA2 capture pair on the test machine"
 landed: "7498fc826f87 2026-12-22"
 implementers: ["6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "927ad807-151c-5fc8-8bcf-b5815dc2ebac", "FIX.1484 fixer", "Shaders track"]
-stage: "handed-over"
+stage: "baking"
 branch: "land/capture-tools-1222@81210ec176"
 worktree: "mume3d"
-stage_note: "Handed over again by the session Shader after the smoke repair."
+stage_note: "package nb3"
 assignment: {"session": "927ad807-151c-5fc8-8bcf-b5815dc2ebac", "name": "Shaders track", "machine": "archalpha", "worktree": "mume3d", "branch": "land/capture-tools-1222@81210ec176", "started": "2026-12-22T23:00:20Z"}
 ---
 

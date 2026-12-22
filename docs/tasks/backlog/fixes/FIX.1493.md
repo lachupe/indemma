@@ -13,10 +13,10 @@ deep_check: "PERF.179's proof runs on the test machine with @hide figure,particl
 landed: "debd285f4671 2026-12-22"
 prove_by: "capture_console_smoke"
 implementers: ["6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "927ad807-151c-5fc8-8bcf-b5815dc2ebac", "Shaders track"]
-stage: "handed-over"
+stage: "baking"
 branch: "land/capture-tools-1222@81210ec176"
 worktree: "mume3d"
-stage_note: "Handed over again by the session Shader after the smoke repair."
+stage_note: "package nb3"
 assignment: {"session": "927ad807-151c-5fc8-8bcf-b5815dc2ebac", "name": "Shaders track", "machine": "archalpha", "worktree": "mume3d", "branch": "land/capture-tools-1222@81210ec176", "started": "2026-12-22T23:00:24Z"}
 ---
 

@@ -8,10 +8,10 @@ renamed_from: []
 owner: "Skills and animations"
 landed: "534f7033d7cb 2026-12-22"
 implementers: ["02a725fe-e164-4782-b5b4-03d9faa32d39", "Skills and animations"]
-stage: "handed-over"
+stage: "baking"
 branch: "feat/skill-fade-524-1222"
 worktree: "skill-acts-524-7f3b3c"
-stage_note: "PLEASE LAND sent 2026-12-23 00:0x: fading 030d5665f7 on main 5152721b2c, gate --landing 5 of 5, no bake; the user's yes to the look is in the notes."
+stage_note: "package nb3"
 assignment: {"session": "02a725fe-e164-4782-b5b4-03d9faa32d39", "name": "Skills and animations", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "skill-acts-524-7f3b3c", "branch": "feat/skill-fade-524-1222", "started": "2026-12-22T23:05:16Z"}
 ---
 
