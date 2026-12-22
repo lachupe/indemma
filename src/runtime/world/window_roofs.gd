@@ -45,43 +45,127 @@ func renew_roof(roof: MapRoof) -> bool:
 	roofs_dirty[key] = true
 	return true
 
-## Syncs the lids waiting (roofs_dirty, sync_roofs_near()), oldest first: one at least and more until the
-## microsecond `until` (the lids' share of the frame's budget, _process()); all of them for `until` < 0. How many
-## were synced.
+class LidJob:
+	extends RefCounted
+
+	var key: String = ""
+	var root: LocalSpaceRoot = null
+	var ring: float = INF
+	var order: int = 0
+
+	func before(other: LidJob) -> bool:
+		return ring < other.ring if ring != other.ring else order < other.order
+
+var longest_lid_usec: int = 0
+var longest_lid: String = ""
+
+func lids_waiting() -> bool:
+	return not roofs_dirty.is_empty() or local_spaces.space_roots.values().any(func(root: LocalSpaceRoot) -> bool: return not root.lids_waiting.is_empty())
+
+func lids_missing() -> bool:
+	return lidded(window.views).size() < window.views.size() \
+		or local_spaces.space_roots.values().any(func(root: LocalSpaceRoot) -> bool: return root.lacks_lid())
+
+func waiting_lids() -> Array[LidJob]:
+	var jobs: Array[LidJob] = []
+	for key: String in roofs_dirty:
+		jobs.append(lid_job(key, null, jobs.size()))
+	for root: LocalSpaceRoot in local_spaces.space_roots.values():
+		for key: String in root.lids_waiting:
+			jobs.append(lid_job(key, root, jobs.size()))
+	if jobs.size() > 1:
+		jobs.sort_custom(func(a: LidJob, b: LidJob) -> bool: return a.before(b))
+	return jobs
+
+func lid_job(key: String, root: LocalSpaceRoot, order: int) -> LidJob:
+	var job := LidJob.new()
+	job.key = key
+	job.root = root
+	job.order = order
+	if window.catalogue.rooms.has(window.current):
+		var body: Vector2 = window.catalogue.layout.centre_of(window.current)
+		for room: String in TypedRead.arr(window.buildings.building(key), "rooms"):
+			if window.catalogue.rooms.has(room):
+				var apart: Vector2 = (window.catalogue.layout.centre_of(room) - body).abs()
+				job.ring = minf(job.ring, maxf(apart.x, apart.y))
+	return job
+
 func sync_dirty_roofs(until: int) -> int:
 	var done: int = 0
-	for key: String in roofs_dirty.keys():
+	if not lids_waiting():
+		return done
+	for job: LidJob in waiting_lids():
 		if until >= 0 and done > 0 and Time.get_ticks_usec() >= until:
 			return done
-		roofs_dirty.erase(key)
-		var one: Dictionary[String, bool] = {key: true}
-		sync_roofs_near(one)
+		if job.root == null:
+			stand_lid(job.key)
+		else:
+			stand_space_lid(job.root, job.key)
 		done += 1
 	return done
 
+func stand_lid(key: String) -> void:
+	var began: int = Time.get_ticks_usec()
+	roofs_dirty.erase(key)
+	var one: Dictionary[String, bool] = {key: true}
+	sync_roofs_near(one)
+	note_lid(key, Time.get_ticks_usec() - began)
+	if not roofs.has(key):
+		lidless[key] = true
+	var rooms: Array[String] = []
+	rooms.assign(TypedRead.arr(window.buildings.building(key), "rooms"))
+	window.horizon.sync_rooms(window.shown_near(), rooms)
+
+func stand_space_lid(root: LocalSpaceRoot, key: String) -> void:
+	var began: int = Time.get_ticks_usec()
+	root.stand_lid(key)
+	roof_changes += 1
+	note_lid(key, Time.get_ticks_usec() - began)
+	if not root.lacks_lid():
+		window.horizon.sync_spaces(window.shown_spaces())
+
+var lidless: Dictionary[String, bool] = {}
+
+func note_lid(key: String, usec: int) -> void:
+	if usec > longest_lid_usec:
+		longest_lid_usec = usec
+		longest_lid = key
+
+func body_key() -> String:
+	return window.buildings.key_of(window.current) if window.catalogue.rooms.has(window.current) \
+		and not window.catalogue.layout.realised(window.current) else ""
+
+func stand_over_body() -> void:
+	var key: String = body_key()
+	if roofs_dirty.has(key) and (not roofs.has(key) or roof_stale(key)):
+		stand_lid(key)
+
+func lidded(views: Dictionary[String, MapRoomView]) -> Dictionary[String, MapRoomView]:
+	if roofs_dirty.is_empty():
+		return views
+	var whole: Dictionary[String, MapRoomView] = {}
+	for id: String in views:
+		var key: String = "" if window.catalogue.layout.realised(id) else window.buildings.key_of(id)
+		if not roofs_dirty.has(key) or roofs.has(key) or lidless.has(key):
+			whole[id] = views[id]
+	return whole
+
 func sync_roofs(keep_old: bool = false) -> void:
 	roof_changes += 1
-	var near: Dictionary[String, bool] = keys_of(window.views)
+	if not keep_old:
+		lidless.clear()
 	var wanted: Dictionary[String, bool] = keys_of(window.far_rooms)
-	wanted.merge(near)
+	wanted.merge(keys_of(window.views))
 	for key: String in roofs.keys():
 		if not wanted.has(key):
 			roofs_dirty[key] = true
 			continue
-		if not roof_stale(key) or (keep_old and stale_roofs.has(key)):
-			continue
-		var old: MapRoof = roofs[key]
-		window.remove_child(old)
-		old.queue_free()
-		roofs.erase(key)
-		stale_roofs.erase(key)
-	for key: String in wanted:
-		if roofs.has(key):
-			continue
-		if near.has(key):
-			add_roof(key)
-		else:
+		if roof_stale(key) and not (keep_old and stale_roofs.has(key)):
 			roofs_dirty[key] = true
+	for key: String in wanted:
+		if not roofs.has(key):
+			roofs_dirty[key] = true
+	stand_over_body()
 	for roof: MapRoof in roofs.values():
 		roof.fit(window.views, window.catalogue)
 

@@ -165,7 +165,9 @@ func renew_root(root: LocalSpaceRoot) -> bool:
 	space_roots.erase(key)
 	var door: String = side_door_room(key)
 	if door.is_empty():
-		build_space(key, root.drawn_signature).follow(window.current)
+		var made: LocalSpaceRoot = build_space(key, root.drawn_signature)
+		made.follow(window.current)
+		made.settle_lids()
 	else:
 		build_side_door(key, door, int(str(key).get_slice("|", 2)), window.active_frame, true)
 	window.remove_child(root)
@@ -300,6 +302,7 @@ func build_space_ahead() -> bool:
 			root.configure(window.catalogue, window.overlay, key, window.buildings, window.origin, frame)
 			MaterialLibrary.keep_under(root)
 			root.follow(window.current)
+			root.settle_lids()
 			spaces_built += 1
 			if here:
 				resting_spaces[key] = root
@@ -381,7 +384,14 @@ func settle_spaces() -> void:
 			var yard: MapRoomView = window.view_of(root.outside_room())
 			if yard != null:
 				yard.visible = window.details_shown and not root.cellar_only()
-	window.horizon.sync_spaces(space_roots if window.details_shown else {})
+	window.horizon.sync_spaces(window.shown_spaces())
+
+func lidded_roots() -> Dictionary:
+	var whole: Dictionary[StringName, LocalSpaceRoot] = {}
+	for space: StringName in space_roots:
+		if not space_roots[space].lacks_lid():
+			whole[space] = space_roots[space]
+	return whole
 
 func held_spaces(holding: Dictionary[String, bool], frame: StringName = window.active_frame) -> Array[StringName]:
 	var index: Dictionary = SpaceRead.spaces_held_by(window.catalogue.layout, frame)

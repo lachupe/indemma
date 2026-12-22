@@ -686,6 +686,7 @@ func follow(current: String) -> void:
 	var shown: Vector2i = StoreyRead.shown_storeys(layout, space, current) + Vector2i.ONE * entrance
 	body_room = current if catalogue.rooms.has(current) and layout.space_of(current) == space else ""
 	if shown == levels and _followed:
+		stand_over_body()
 		return
 	_followed = true
 	levels = shown
@@ -693,12 +694,18 @@ func follow(current: String) -> void:
 	for level: int in range(shown.x, shown.y + 1):
 		wanted.append_array(SpaceRead.members_at(layout, space, level))
 	wanted = wanted.filter(func(id: String) -> bool: return catalogue.drawn(id))
-	for key: String in roofs:
-		remove_child(roofs[key])
-		roofs[key].queue_free()
-	roofs.clear()
+	lids_waiting.clear()
 	for id: String in wanted:
-		add_lid_for(id)
+		var key: String = lid_key(id)
+		if not key.is_empty() and not lids_waiting.has(key):
+			lids_waiting[key] = id
+	for key: String in roofs.keys():
+		if not lids_waiting.has(key):
+			drop_lid(key)
+	if window == null:
+		settle_lids()
+	else:
+		stand_over_body()
 	var entrance_drawn: bool = shown.x <= entrance and entrance <= shown.y
 	for mass: Node3D in masses:
 		mass.visible = entrance_drawn
@@ -845,9 +852,41 @@ func under_shell(current: String) -> bool:
 		return false
 	return SpaceRead.within(catalogue.layout, catalogue.layout.space_of(current), space)
 
+var lids_waiting: Dictionary[String, String] = {}
+
+func lid_key(id: String) -> String:
+	return "" if buildings == null or shell != null or natural else buildings.key_of(id)
+
+func lacks_lid() -> bool:
+	return lids_waiting.keys().any(func(key: String) -> bool: return not roofs.has(key))
+
+func drop_lid(key: String) -> void:
+	var old: MapRoof = roofs[key]
+	remove_child(old)
+	old.queue_free()
+	roofs.erase(key)
+
+func stand_lid(key: String) -> void:
+	var id: String = lids_waiting[key]
+	lids_waiting.erase(key)
+	if roofs.has(key):
+		drop_lid(key)
+	add_lid_for(id)
+
+func settle_lids() -> void:
+	for key: String in lids_waiting.keys():
+		stand_lid(key)
+
+func stand_over_body() -> void:
+	if body_room.is_empty():
+		return
+	for key: String in lids_waiting.keys():
+		if TypedRead.arr(buildings.building(key), "rooms").has(body_room):
+			stand_lid(key)
+
 func add_lid_for(id: String) -> void:
-	var key: String = buildings.key_of(id) if buildings != null else ""
-	if key.is_empty() or shell != null or natural:
+	var key: String = lid_key(id)
+	if key.is_empty():
 		return
 	if not roofs.has(key):
 		var cluster: Dictionary = BuildingIndex.on_level(buildings.building(key), levels.y, levels.y, catalogue.layout)
