@@ -35,7 +35,6 @@ func run() -> void:
 func started() -> ShaderWarmup:
 	var warm := ShaderWarmup.new()
 	warm.play.start()
-	warm._frame = 100
 	return warm
 
 
@@ -45,8 +44,7 @@ func rise(draw: int, surface: int, canvas: int) -> Dictionary[String, int]:
 
 func draw_after_the_start(budget: FrameBudget) -> void:
 	var warm := started()
-	var piece := MeshInstance3D.new()
-	warm._node_added(piece)
+	warm.piece_frame = 0
 	var lines: PackedStringArray = warm.count_play(rise(1, 0, 0), LONG_MS)
 	check(lines.size() == 1 and lines[0].contains("DRAW") and lines[0].contains("freeze"),
 		"a DRAW compile after the start is logged as a freeze in a long frame, even with a piece waiting: %s" % [lines])
@@ -56,17 +54,15 @@ func draw_after_the_start(budget: FrameBudget) -> void:
 	check_eq(warm.play.counts["draw_long"], 1, "only those of a long frame count as long")
 	check_eq(budget.tallies.get(&"play_draw", -1), 3, "the DRAW count is tallied for the frame budget")
 	check(warm.play.words().contains("draw=3 draw_long=1"), "the tour's words carry the DRAW counts: %s" % warm.play.words())
-	piece.free()
 	warm.free()
 
 
 func surface_with_and_without_a_piece(budget: FrameBudget) -> void:
 	var warm := started()
-	var piece := MeshInstance3D.new()
-	warm._node_added(piece)
+	warm.piece_frame = 0
 	check(warm.count_play(rise(0, 4, 0), LONG_MS).is_empty() and warm.play.counts["surface"] == 0,
 		"a SURFACE rise a waiting piece explains is not counted")
-	warm._frame += WarmPlayCount.PIECE_FRAMES + 1
+	warm.piece_frame = -(WarmPlayCount.PIECE_FRAMES + 1)
 	var lines: PackedStringArray = warm.count_play(rise(0, 4, 0), LONG_MS)
 	check(lines.size() == 1 and lines[0].contains("SURFACE") and lines[0].contains("freeze"),
 		"a SURFACE rise no waiting piece explains is logged as a freeze in a long frame: %s" % [lines])
@@ -76,13 +72,11 @@ func surface_with_and_without_a_piece(budget: FrameBudget) -> void:
 	check_eq(budget.tallies.get(&"play_surface", -1), 5, "the SURFACE count is tallied for the frame budget")
 	warm.stage = ShaderWarmup.Stage.PUMP
 	check(warm.count_play(rise(0, 2, 0), LONG_MS).is_empty(), "a SURFACE rise while the warm-up runs is its own")
-	piece.free()
 	warm.free()
 
 
 func canvas_counted_not_red() -> void:
 	var warm := started()
-	warm._frame += 50
 	check(warm.count_play(rise(0, 0, 2), LONG_MS).is_empty(), "a CANVAS compile is not red")
 	check_eq(warm.play.counts["canvas"], 2, "a CANVAS compile is counted")
 	check(warm.count_play(rise(0, 0, 0), LONG_MS).is_empty(), "no rise, no line")

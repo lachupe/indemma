@@ -23,7 +23,7 @@ static func build(mobile: bool, under: String = ShaderCatalogue.UNDER) -> WarmFi
 	var first := WarmFirst.new()
 	first.name = "WarmFirst"
 	for path: String in canvas_shaders(under):
-		first.add_canvas(load(path) as Shader)
+		first.add_canvas(ShaderCatalogue.shader_of(path))
 	if mobile:
 		first.add_view(SEPARATE_SCALE)
 		first.add_view(1.0)
@@ -31,10 +31,8 @@ static func build(mobile: bool, under: String = ShaderCatalogue.UNDER) -> WarmFi
 
 
 func add_canvas(shader: Shader) -> void:
-	var material := ShaderMaterial.new()
-	material.shader = shader
 	var item := ColorRect.new()
-	item.material = material
+	item.material = MaterialLibrary.shaded(shader)
 	item.size = Vector2(SIDE, SIDE)
 	item.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	items.append(item)

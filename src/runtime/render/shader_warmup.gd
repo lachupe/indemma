@@ -233,7 +233,7 @@ var kinds: Array[Dictionary] = []
 var shipped_count: int = 0
 var unheld: int = 0
 var play: WarmPlayCount = WarmPlayCount.new()
-var _piece_frame: int = -1000
+var piece_frame: int = -1000
 ## How the pass went, for the log's line and the tests: the kinds to show, kinds shown, kinds that could not be
 ## made, the frames it ran, the longest of them (ms), the most of one frame its own script took (usec), the pipelines asked for meanwhile.
 var total: int = 0
@@ -875,7 +875,7 @@ func _node_added(node: Node) -> void:
 		return
 	_pending.append(node.get_instance_id())
 	_pending_frame.append(_frame)
-	_piece_frame = _frame
+	piece_frame = _frame
 
 func _examine() -> void:
 	var asked: int = CompileWait.pipelines_asked()
@@ -940,7 +940,7 @@ func note(kind: Dictionary) -> bool:
 	return true
 
 func count_play(rose: Dictionary[String, int], frame_ms: float) -> PackedStringArray:
-	return play.count_rise(rose, WarmPlayCount.explained_by(stage != Stage.OFF, _frame, _piece_frame), frame_ms)
+	return play.count_rise(rose, WarmPlayCount.explained_by(stage != Stage.OFF, _frame, piece_frame), frame_ms)
 
 func save_walk() -> void:
 	if _dirty_since_ms < 0 or walk_path.is_empty():
