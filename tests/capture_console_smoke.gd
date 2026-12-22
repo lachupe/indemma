@@ -186,6 +186,9 @@ func check_settle(console: CaptureConsole) -> void:
 	check(not lines.at_rest() and not console.events.parts()["camera_settled"], "Exit lines still easing hold camera_settled back")
 	console.events.mark()
 	check(bool((await console.run("#wait camera_settled"))["ok"]) and lines.at_rest(), "and it fires once they rest")
+	for word: String in ["on", "off"]:
+		check(bool((await console.run("#cam cut " + word))["ok"]) and bool((await console.run("#wait camera_settled"))["ok"])
+			and app.camera_controller.land_cut_at_rest(), "#cam cut %s: camera_settled fires with the land's cut at rest" % word)
 	check(fired_resting > 0 and fired_moving.is_empty(),
 		"rooms_ready and camera_settled fire only with the window building nothing and the exit lines and the land's cut at rest: %s" % [fired_moving])
 

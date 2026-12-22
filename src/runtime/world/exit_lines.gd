@@ -155,6 +155,9 @@ func wanted_strength() -> float:
 func at_rest() -> bool:
 	return strength == wanted_strength()
 
+func building() -> bool:
+	return _waiting
+
 static func camera_strength(camera: Camera3D) -> float:
 	if camera == null:
 		return 1.0
