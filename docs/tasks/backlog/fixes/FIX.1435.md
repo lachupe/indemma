@@ -63,3 +63,7 @@ fix/settings-rules-1222 does not land. Client's merge/client-1222 does not cover
 ## Reviewed 2026-12-22
 
 Two looks by one fresh reviewer: LAND at 35805080df, once line_fates_smoke, log_hookup_smoke, rule_save_smoke, config_include_smoke, client_settings_smoke and scripts_compile_smoke pass. Merged into merge/client-1222 (cd504c9ae9) and lands inside it. Tests run on that merged commit.
+
+## Tested 2026-12-22
+
+On merge/client-1222 @ a5b0c00eb3 the touched smokes are green (line_fates, log_hookup, rule_save, fight_sounds, reactions, first_setup, client_settings, architecture, scripts_compile and 21 more; logs in <storage>/client-1222/touched). Open: the full Godot run at the word of the coordinator, a last look at the final commit, PLEASE LAND.
