@@ -6,8 +6,10 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 topic_plan: "docs/plan/shader-track.md"
+verification: {"visual": "room 34296 where marble meets basalt (34297): the stone seam shows no thin line and the rest of the wall is unchanged, PERF.192 tip against FIX.1436 tip; the user looks"}
+fast_check: "shader_compile_smoke on the three renderers; the GPU kit's FIX-against-PERF report"
+deep_check: "the look pair at 34296 and the bench (textureGrad cost on the weak chip)"
 ---
 
 # FIX.1436 — The cave shell reads its second stone with texture() inside a per-pixel branch: an undefined mip level, thin seams possible
