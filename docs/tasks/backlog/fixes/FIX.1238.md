@@ -95,3 +95,7 @@ Reviewer: an independent reviewer (not named), 2026-12-18. Judged SHA: 1dee8aa7e
 - check: door_over_zone_smoke
 - source: reviewer's own transcript, Antigravity session e68e2747 (verdict PASS at ea5f662b15)
 - recorded_by: de1f7735-7aa1-43a8-b8e6-bbcdf0609d17
+
+## Note 2026-12-22
+
+Reopened 2026-12-22: request camera in request 9a6da16ab024d823fb290aa494be9bb4 (<keep>/finds/remote/records), room 891, camera pose 544.54:10.32:184.19:358.9:19.5, field of view 40. Picture missing: no passed picture of the whole room from this camera on or after the landing ea5f662b15b6 2026-12-19. The review of 2026-12-22 and its named check stand.
