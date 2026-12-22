@@ -2,8 +2,9 @@
 (data/overlays/layout_hand.json), and every way stands on the stretch its two rooms share by the edge step's own rule
 (bake/edges/way_sides.py centre_windows()). A room's storey, sky and terrain (bake/edges/frames.py row_of()) and whether a face is walked,
 secret or covered (bake/edges/step.py row_of()) are asked of the edge step again, over the rooms, readings and hand's rows as they are now.
-A way without a row there is left out. The rest is read from the last bake: which rooms and ways can be there, a room's floor, a way's door
-and the size of its opening. So the houses are planned, audited and tested before the bake that draws them."""
+A way without a row there is left out. A room is of the town the layout holds it in now, whichever frame the last bake gave it
+(rows_in()). The rest is read from the last bake: which rooms and ways can be there, a room's floor, a way's door and the size of its
+opening. So the houses are planned, audited and tested before the bake that draws them."""
 from __future__ import annotations
 
 import copy
@@ -57,6 +58,15 @@ def row_again(rect: tuple, row: list, now: list) -> list:
     return [*map(float, rect), *(now[at] if at in (STOREY, SKY, TERRAIN) else row[at] for at in range(len(rect), len(row)))]
 
 
+def rows_in(table: dict, frame_of, frames: tuple[str, ...]) -> dict[str, dict[str, list]]:
+    held: dict[str, dict[str, list]] = {frame: {} for frame in frames}
+    for town in table.values():
+        for room, row in town["rooms"].items():
+            if frame_of(room) in held:
+                held[frame_of(room)][room] = row
+    return held
+
+
 def read_again(sides: dict, held: records.Records) -> None:
     today = {made["key"]: edge_step.row_of(held, made) for made in held.paired() if made["key"] in sides}
     for key in [key for key in sides if not today.get(key)]:
@@ -74,7 +84,8 @@ def laid_out(frames: tuple[str, ...]) -> tuple[dict, dict]:
     layout, held = made.state.layout, records_over(world)
     table = baked("edges.json.gz")
     towns = {frame: {"rooms": {room: row_again(map_layout.rect_of(layout, room), row, edge_frames.row_of(held.step, room))
-                               for room, row in table["frames"][frame]["rooms"].items()}} for frame in frames}
+                               for room, row in rows.items()}}
+             for frame, rows in rows_in(table["frames"], functools.partial(map_layout.frame_of, layout), frames).items()}
     rooms = {room for town in towns.values() for room in town["rooms"]}
     edges = {edge["key"]: edge for edge in table["edges"]}
     sides = {key: copy.deepcopy(row) for key, row in way_records.read_sides(way_records.path_in(WORLD)).items()
