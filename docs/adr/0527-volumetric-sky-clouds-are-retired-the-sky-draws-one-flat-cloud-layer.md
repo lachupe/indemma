@@ -1,6 +1,6 @@
 # 0527 — Volumetric sky clouds are retired; the sky draws one flat cloud layer
 Status: accepted
-Date: 2026-12-22   Decided by: the user (relayed by the Shaders track)
+Date: 2026-12-22   Decided by: the user (relayed by the session "Shader")
 Tags: render, shaders, sky, graphics, perf   Tickets: FEAT.723, FEAT.378
 
 ## Evidence

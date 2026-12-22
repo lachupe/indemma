@@ -176,7 +176,7 @@ declares 7 or fewer.**
 | Rock (`rock_mass`) | both | 6 | 4 | 20 | 277 | 44 | 1 | 10 |
 | Water (`water_reach`; `water_surface`) | both | 5; 3 | 3 | 37; 11 | 286; 213 | 19; 17 | 2 | 4; 3 |
 | Models (`palette` and its four kin) | both | 4 | 2 to 3 | 18 to 24 | 213 to 305 | 27 to 41 | 0 to 1 | 2 to 4 |
-| Sky (`sky`, `sky_volumetric`) | both | 1; 2 | 1; 2 | 33; 34 | 191; 268 | 13; 19 | 0; 1 | 10; 11 |
+| Sky (`sky`; `sky_volumetric` retired by ADR 0527) | both | 1 | 1 | 33 | 191 | 13 | 0 | 10 |
 | The other 22 shaders | both | 0 to 3 | 0 to 3 | 0 to 30 | 5 to 131 | 0 to 15 | 0 to 1 | 0 to 6 |
 
 What the land's inputs are: 22 world and room maps (heights, classes, masks, roads, cover tables, two 28-layer ground

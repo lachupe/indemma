@@ -120,7 +120,8 @@ already do it right with fwidth.
 
 ## Water, sky, effects
 
-### S1 · Volumetric clouds: up to 30 steps x 3 densities x 5-6 reads, implicit mip in a loop · cost, bug · medium · CONFIRMED
+### S1 · Volumetric clouds: up to 30 steps x 3 densities x 5-6 reads, implicit mip in a loop · cost, bug · medium · CONFIRMED · RETIRED
+Retired: the volumetric clouds were removed by the user's decision (ADR 0527, FEAT.723); nothing left to fix.
 sky_dome.gdshaderinc volume_clouds(): texture() after a break in a loop has undefined derivatives. Up to ~540 reads a
 half-res pixel. Fix: textureLod, the light steps read a cheap density, fewer steps with the dither already there.
 
