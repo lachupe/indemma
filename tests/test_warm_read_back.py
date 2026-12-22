@@ -43,7 +43,7 @@ ROOMS = 60
 PASSES = ("trial-a", "trial-b", "real")
 WORD_LISTS, RECIPE = "checkout/data/vocab/", "checkout/data/world/bake.json"
 PREPARING = ("bake/sockets/", "bake/side_plan/", "bake/world_bake.py", "bake/land/solve_prepare.py", "bake/land/solve_stage.py",
-             "bake/land/solve_regions.py", "bake/land/window_pieces.py")
+             "bake/land/solve_regions.py", "bake/land/window_pieces.py", "bake/inputs/spaces.py", "bake/shared/found_layer.py")
 
 
 class WindowsBegun(Exception):

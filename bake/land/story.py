@@ -29,7 +29,8 @@ from bake.shared.grid import FINE, rects_overlap, rects_touch
 from bake.land.room_heights import flat_clusters
 from bake.land.set_in import SET_IN_SIDES, story_set_in  # noqa: F401  (FIX.618 (a): a set_in's orders, bake/land/set_in.py)
 from bake.inputs.rect_points import rect_of
-from bake.inputs.spaces import cut_off_ways, drawn_floors
+from bake.inputs.spaces import drawn_floors
+from bake.inputs.way_in import cut_off_ways
 from bake.land.water_falls import hand_falls, story_fall_rows, story_water_falls  # noqa: F401  (FEAT.137 P3: moved to bake/land/water_falls.py)
 
 HERE = TOOLS  # the tools folder (world_bake.py's HERE)
@@ -110,7 +111,7 @@ def story_step(room_a, room_b):
 def story_links(rooms, world, way_in=None):
     """The ways up and down between rooms of the world frame, one for each (upper, lower) pair: [{"upper", "lower", "exit"
     (the first exit that says it), "from", "to"}], sorted by the ids. A one-way exit counts as the pair as much as a pair of exits.
-    A room the spaces cut off from the world frame takes its ways up and down to the spaces' front rooms (bake/inputs/spaces.py cut_off_ways(),
+    A room the spaces cut off from the world frame takes its ways up and down to the spaces' front rooms (bake/inputs/way_in.py cut_off_ways(),
     `way_in`: way_in_of()), as the height solve does."""
     seen = {}
     for i in sorted(world, key=int):

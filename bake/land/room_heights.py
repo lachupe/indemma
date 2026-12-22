@@ -14,7 +14,7 @@ from bake.land.area_solve import drops_across, solve_area
 from bake.shared.common import COMPASS, ENCLOSED_TERRAIN, WATERY, flow_order
 from bake.land.readings import area_reading_facts, order_states, reading_pass
 from bake.rooms.room_graph import RoomGraph
-from bake.inputs.spaces import cut_off_ways
+from bake.inputs.way_in import cut_off_ways
 from bake.inputs.rect_points import drawn_at, drawn_cell
 from bake.shared.slope_words import DIRECTION, DOWN_WORDS, SEEN, UP_WORDS, slope_cues  # noqa: F401  (re-exported: world_bake, terrain_facts)
 
@@ -444,7 +444,6 @@ def exit_edges(rooms, ids, members, seen=None, way_in=None):
                         if j in members and j != i:
                             _, sign, e = edge(i, j)
                             e["word"] += sign * rise
-    # A room the spaces cut off (bake/inputs/spaces.py cut_off_ways()): its way up or down a climb to or from the space's front room, a compass way a walk.
     for i, ways in cut_off_ways(rooms, members, way_in).items():
         for direction, j, flags in ways:
             _, sign, e = edge(i, j)
@@ -480,7 +479,7 @@ def room_heights(rooms, settings, prior_of, body, absent=frozenset(), layer=None
     last from the rooms round it (listen()). `seen`: exit_edges().
     `occupied`: occupied_cells() of the map where `rooms` are not all of its rooms, None where they are. `faces_across`: the hand's face lines between
     two of the rooms (bake/side_plan/side_hand.py faces_across()), handed on in the solve.
-    `way_in` (bake/inputs/spaces.py way_in_of()): a room every exit of which leads into a space is heard through the spaces' front rooms (cut_off_ways()).
+    `way_in` (bake/inputs/way_in.py way_in_of()): a room every exit of which leads into a space is heard through the spaces' front rooms (cut_off_ways()).
     The returned solve holds "first_solve" (on the grid)."""
     ids = [i for i, r in rooms.items() if r["z"] == 0 and i in body and i not in absent]
     members = set(ids)
