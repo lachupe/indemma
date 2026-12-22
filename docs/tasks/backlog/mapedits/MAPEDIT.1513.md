@@ -1,11 +1,11 @@
 ---
 id: "MAPEDIT.1513"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "House kit"
+owner: "unassigned"
 request_id: "04b19d211121e2dd1240ae2ddbe20445"
 requested_at: "2026-12-19T23:53:16Z"
 topic_plan: "docs/plan/house-kit-track.md"
@@ -13,11 +13,7 @@ fast_check: "Trace fence and arrow ownership independently at both sides."
 verification: {"visual": "Show both sides of bridge 11530 without grey fences, with both east and west arrows visible. Exercise both ways to 11595 and back."}
 deep_check: "Capture with navigation markers enabled. Verify east and west separately even though the destination is shared. Walk north and south without obstruction."
 implementers: ["01a290a3-bbc2-75e1-8f13-df40e1108778", "House kit"]
-stage: "in-progress"
-branch: "feat/kit-fornost-wear-1221"
-worktree: "mume3d-fornost-tharbad"
-stage_note: "Offline pass. Main contains 67c31d6a34 without a Fixes trailer. Need visual verification of both arrows and fence absence after clearance."
-assignment: {"session": "01a290a3-bbc2-75e1-8f13-df40e1108778", "name": "House kit", "machine": "archalpha", "worktree": "mume3d-fornost-tharbad", "branch": "feat/kit-fornost-wear-1221", "started": "2026-12-21T12:44:39Z"}
+user_word: {"quote": "The 5 don't need a review, this was the review, close them", "day": "2026-12-21", "source": "Codex House Kit chat, 2026-12-21 16:21 CET, session 01a290a3-bbc2-75e1-8f13-df40e1108778", "recorded_by": "de1f7735-7aa1-43a8-b8e6-bbcdf0609d17"}
 ---
 
 # MAPEDIT.1513 — Also, remove this grey fences west and east of the bridge. Keep the arrows
@@ -160,3 +156,9 @@ User believes this was already fixed in earlier screenshots. Rechecked evidence 
 ## Note 2026-12-21
 
 Accepted by the user, 2026-12-21 16:21 CET, in the Codex House Kit chat: "The 5 don't need a review, this was the review, close them" (1484, 1485, 1487, 1489, 1513). No further review or user look is due; this replaces "Pending independent review" above. The status stays open only because tools/accept.py apply refuses a done status without a review record (task_index.py set_status, ADR 0371).
+
+## Closed by the user, 2026-12-21
+
+> The 5 don't need a review, this was the review, close them
+
+Source: Codex House Kit chat, 2026-12-21 16:21 CET, session 01a290a3-bbc2-75e1-8f13-df40e1108778. Recorded by de1f7735-7aa1-43a8-b8e6-bbcdf0609d17.

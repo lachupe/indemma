@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1484"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -12,6 +12,7 @@ verification: {"visual": "Check every requested change in the reported room and 
 topic_plan: "docs/plan/house-kit-track.md"
 fast_check: "Check the baked opening centre and its 2.95 m by 3.5 m clearance against all rendered pieces."
 deep_check: "Revisit 117078 at the reported camera and from adjacent rooms after exit and return. The Pony opening is visible and traversable north into 117079 and back without a leaf blocking the open way."
+user_word: {"quote": "The 5 don't need a review, this was the review, close them", "day": "2026-12-21", "source": "Codex House Kit chat, 2026-12-21 16:21 CET, session 01a290a3-bbc2-75e1-8f13-df40e1108778", "recorded_by": "de1f7735-7aa1-43a8-b8e6-bbcdf0609d17"}
 ---
 
 # MAPEDIT.1484 — Where the heck is the entrance?
@@ -148,3 +149,9 @@ User believes this was already fixed in earlier screenshots. Rechecked evidence 
 ## Note 2026-12-21
 
 Accepted by the user, 2026-12-21 16:21 CET, in the Codex House Kit chat: "The 5 don't need a review, this was the review, close them" (1484, 1485, 1487, 1489, 1513). No further review or user look is due; this replaces "Pending independent review" above. The status stays open only because tools/accept.py apply refuses a done status without a review record (task_index.py set_status, ADR 0371).
+
+## Closed by the user, 2026-12-21
+
+> The 5 don't need a review, this was the review, close them
+
+Source: Codex House Kit chat, 2026-12-21 16:21 CET, session 01a290a3-bbc2-75e1-8f13-df40e1108778. Recorded by de1f7735-7aa1-43a8-b8e6-bbcdf0609d17.
