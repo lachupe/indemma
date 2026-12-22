@@ -624,9 +624,14 @@ func check_frames(draw: SideDraw, pieces: SidePieces) -> void:
 	check(gone and shown and draw.built.size() == built_keys and draw.instances == instances and draw.layers == layers,
 		"a frame switch keeps the tiles: hidden in the world, shown again, none rebuilt")
 	print("  frame %s: %d tiles built cold in %.1f ms, out and back in %.3f ms" % [pieces.frames[frame], built_keys, cold, back])
-	draw.on_released(StringName(pieces.frames[frame]), 0)
-	check(draw.built.is_empty() and draw.instances == 0, "the frame cache releasing the frame frees its tiles")
 	draw.follow_frame(0, [0])
+	var window := MapWindow.new()
+	draw.attach(window)
+	window.cache.put(StringName(pieces.frames[frame]), 0, FrameState.new())
+	window.cache.drop_all()
+	check(draw.built.is_empty() and draw.instances == 0, "a frame left and let go by the cache frees its tiles")
+	draw.attached = null
+	window.free()
 
 func check_near_lookup() -> void:
 	var draw := SideDraw.new()

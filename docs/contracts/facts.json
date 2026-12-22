@@ -7447,6 +7447,24 @@
    "state": "settled"
   },
   {
+   "id": "side.tiles_kept",
+   "sees": "how long the wall tiles and the cave shell of a frame stay built: while the frame is drawn or the frame cache holds any storey of it; a release of one storey takes nothing from the frame the body is in, so walls are not made again under the body",
+   "stage": "game runtime",
+   "owner": "src/runtime/world/side_draw.gd:on_released",
+   "record": "",
+   "readers": [
+    "src/runtime/world/cave_shell_draw.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/side_release_smoke.gd"
+   ],
+   "drawn_check": "tests/side_release_smoke.gd (another storey let go, or every storey, while the frame is drawn: the tiles stay the same nodes; left, they stay until the last storey goes)",
+   "ticket": "PERF.205",
+   "state": "settled"
+  },
+  {
    "id": "room.card",
    "sees": "the room card's title and its line: the room the body stands in; where no map room stands for MUME's (no position, or a room the map lacks: FIX.1081) everything MUME's Room.Info, Room.Chars and MMapper.Room.Contents told of it (name, description, terrain, area, exits, people, things); the away card (At the menu, Rented, Quit, Disconnected, In the void) with its one line, or an empty card while no room stands to be shown",
    "stage": "6 game",

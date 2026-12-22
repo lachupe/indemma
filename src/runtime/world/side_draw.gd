@@ -83,6 +83,8 @@ func _exit_tree() -> void:
 	_fill.reset()
 
 func on_released(frame: StringName, _storey: int) -> void:
+	if attached.active_frame == frame or attached.cache.keeps(frame):
+		return
 	_shell.forget(str(frame))
 	var at: int = pieces.frames.find(str(frame)) if pieces != null else -1
 	if at <= 0:

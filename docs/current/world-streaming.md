@@ -165,7 +165,8 @@ the dictionaries `views`, `resting`, `roofs`, `space_roots` and `masses` of node
 sets still to look at (`stale`, `stale_roofs`, `owners_dirty`, `roofs_dirty`), the faded rooms and `ahead`. The window and
 each subsystem `stash(state)` their own when the frame is put away and `restore(state)` them when it is shown;
 `tests/frame_state_smoke.gd` holds every field to the round trip. `InstanceSurround.forget()` follows
-`FrameCache.released`.
+`FrameCache.released`. The wall tiles and the cave shell belong to a frame, not to one storey of it: `SideDraw` frees
+them when the last entry of a frame that is not drawn is released (`tests/side_release_smoke.gd`).
 
 - **The stamp.** Another map or origin drops everything. Another overlay, layout version or Discovery mode means the
   entry is not shown. Rooms found since the stamp's Discovery revision, the rooms beside them, and rooms `rebuild_rooms()` named while hidden (`mark_rooms()`) become stale. They show

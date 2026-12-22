@@ -776,6 +776,7 @@ core_meter_smoke fast
 climb_way_animation_smoke fast
 prop_prefabs_smoke fast
 prop_tops_ahead_smoke fast
+side_release_smoke fast
 door_over_zone_smoke fast
 dome_ceiling_smoke fast
 curtain_wall_seat_smoke fast
