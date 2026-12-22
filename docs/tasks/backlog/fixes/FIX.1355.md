@@ -29,24 +29,24 @@ Outcome:
 
 A vertical way between two rooms on one storey, side by side with a step of floor, is a passage: the shell opens the side and the way is a slope or steps.
 
-Area: cave shell. Priority: 17 baked pairs stand this way.
+Area: cave shell. Priority: 15 baked pairs stand this way (the first count, 17, could not be reproduced); 7 of them open.
 
 ### Symptom
 
-17 baked pairs of cave rooms on one storey, joined by a vertical way, have a rib between them. 109292 is the case the user named.
+15 baked pairs of cave rooms on one storey, joined by a vertical way, have a rib between them. 109292 is the case the user named.
 
 ### Cause
 
 "Proven" means a function was run or the baked data shows it. "Read" means the code only. "Inferred" means neither.
 
-- Read: `bake/cave_shell/rooms.py` leaves a vertical edge with `continue` before `joined.add`, so the pair counts as not joined.
-- Read: `side_passage()` in `tools/found_gd/ways/way_rules.gd` (about line 297) returns false when both storeys are equal.
+- Proven: `bake/cave_shell/rooms.py` leaves a vertical edge with `continue` before `joined.add`, so the pair counts as not joined.
+- Proven: `side_passage()` in `bake/ways/shell_ways.py` (and its GDScript copy in `tools/found_gd/ways/way_rules.gd`) returned false when both storeys are equal.
 
 ## Acceptance
 
-- Made-up case: two cave rooms side by side on one storey, 2 apart in floor and joined by "down", have no rib between them.
+- Made-up case: two cave rooms side by side on one storey, 2 apart in floor and joined by "down" and "up", have no rib between them. A door, a climb, a ladder or a one-way pair keeps it.
 - 109292 lies beside the rooms that lead down into it, a metre or two lower, and the cave is open between them.
-- The 17 pairs are listed before and after.
+- The 15 pairs are listed before and after.
 
 ## Validation
 
@@ -74,3 +74,7 @@ Implemented: nothing (filed while covering all open map edits)
 Validation: none
 Next action: refine and route, then a fixer
 Blockers / unverified: see the proof levels under Cause
+
+## Implemented 2026-12-22
+
+Rule (way.vertical, the ways step): two shell rooms on one storey take a side passage when their floors differ by more than 0.3, the planned piece is steps or a path, both ways lead to each other, and neither is a DOOR or a CLIMB. One room draws the piece; the shell reads the passage and lays no rib. Read on the shipped world (older than the base), all had 0 open before unless said: open: 8143>8144 "deeper and deeper the passage makes its way"; 8154>8163 "descends to the west"; 13909>13910 "winds down to the fissure's base"; 14179>14178 "extremely steep angle", a rope for support (gets steps, milder than its words); 60839>60838 "four steps have been dug into the solid granite floor"; 108248>108249 "slopes gently upwards and northwards" (5.1 open before); 109558>109555 "a steep, inclining tunnel". closed, one-way: 8132>8133 "sharply-slanted shaft", "scramble down"; 112314>112310 "a giant crack in the floor". closed, climb: 60204>60205 "a tight pit"; 119382>119381 "a ledge high up". closed, ladder: 8608>8607 "leading down into a narrow hole". closed, door: 9361>9362 "hidden granite goblin door"; 109557>109560 "caved in"; 115088>115081 "a dark hatch made of timber". 111388>111384 is a door too and stays open by its level exit. Open point: 109290>109292 is one-way on the map (109292 up leads to 109291 only), so after MAPEDIT.1335 only the side to 109291 opens.
