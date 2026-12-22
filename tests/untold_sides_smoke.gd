@@ -91,6 +91,20 @@ func every_room_of_the_side_counts() -> void:
 	check_eq(HouseKitRoofs.untold_sides(map, "home"), [], "one of them known: it does not")
 	forget_roofs()
 
+func a_ground_room_asks_too() -> void:
+	var map := with_loft([1, 0, 1], true)
+	TypedRead.dict_of(JsonFile.fixed(HouseKitRoofs.PATH))["walls"] = {"home": {"north": ["lane"]}}
+	var policy := DiscoveryPolicy.of(map)
+	check_eq(HouseKitRoofs.told_by(["lane"]), ["home"] as Array[String], "a visit beyond tells the ground room's walls to follow")
+	policy.visit("home")
+	check_eq(HouseKitRoofs.untold_sides(map, "home"), ["north"], "a ground room under its house's roof, the room beyond unknown: its wall looks open")
+	check(names_on(map, DOOR).has(SHOWN + "_lining"), "with front bays outside")
+	policy.visit("lane")
+	check_eq(HouseKitRoofs.untold_sides(map, "home"), [], "the room beyond known: it does not")
+	check(not names_on(map, DOOR).has(SHOWN + "_lining"), "and has the wall it had")
+	TypedRead.dict_of(JsonFile.fixed(HouseKitRoofs.PATH)).erase("walls")
+	roofs().erase("loft")
+
 func a_file_without_the_plans_draws_as_before() -> void:
 	var map := told_town("covered", "covered")
 	for field: String in ["tells", "untold"]:
@@ -160,6 +174,7 @@ func run() -> void:
 	a_way_in_view_tells_already()
 	a_house_that_stands_is_no_secret()
 	every_room_of_the_side_counts()
+	a_ground_room_asks_too()
 	a_file_without_the_plans_draws_as_before()
 	told_from_another_tile()
 	only_the_outside_changes()

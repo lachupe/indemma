@@ -518,6 +518,8 @@ class UntoldSides(unittest.TestCase):
     towns: ClassVar[dict[str, dict[str, tuple]]] = {
         "a half behind a cell": {"1": (0.0, 0.0, 1.0, 1.0), "2": (0.0, -0.5, 1.0, 0.5)}, "a row": {"1": (0.0, 0.0, 1.0, 1.0), "2": (1.0, 0.0, 1.0, 1.0), "3": (2.0, 0.0, 1.0, 1.0)},
         "two rows": {"1": (0.0, 0.0, 1.0, 1.0), "2": (1.0, 0.0, 1.0, 1.0), "3": (0.0, 1.0, 1.0, 1.0), "4": (1.0, 1.0, 1.0, 1.0)},
+        "a cell to the north": {"1": (0.0, 0.0, 1.0, 1.0), "2": (0.0, 1.0, 1.0, 1.0)}, "a cell to the south": {"1": (0.0, 0.0, 1.0, 1.0), "2": (0.0, -1.0, 1.0, 1.0)},
+        "a column": {"1": (0.0, 0.0, 1.0, 1.0), "2": (0.0, 1.0, 1.0, 1.0), "3": (0.0, -1.0, 1.0, 1.0)}, "a lone cell": {"1": (0.0, 0.0, 1.0, 1.0)},
         "two halves on one side": {"1": (0.0, 0.0, 1.0, 1.0), "2": (0.0, -1.0, 0.5, 1.0), "3": (0.5, -1.0, 0.5, 1.0)},
     }
 
@@ -531,11 +533,13 @@ class UntoldSides(unittest.TestCase):
         return {row["key"]: row for row in [row for row in roof["placements"] if row["key"] not in untold["gone"]] + untold["placements"]}
 
     def test_a_side_beside_unknown_rooms_alone_is_that_of_a_house_with_nothing_there(self):
-        for shape, name in itertools.product(SHAPES, ("a half behind a cell", "a row", "two halves on one side")):
+        for shape, name in itertools.product(SHAPES, sorted({*self.towns} - {"two rows"})):
             rows = self.rows(self.towns[name])
             roof = self.plan(rows, shape)["1"]
-            self.assertEqual(len(roof["untold"]), 2 ** len(roof["tells"]) - 1, (shape, name))
-            for untold in roof["untold"]:
+            plans = roof.get("untold", [])
+            self.assertEqual(len(plans), 2 ** len(roof.get("tells", {})) - 1, (shape, name))
+            self.assertEqual(bool(plans), len(rows) > 1, (shape, name))
+            for untold in plans:
                 gone = {room for side in untold["sides"] for room in roof["tells"][side]}
                 alone = self.plan({room: row for room, row in rows.items() if room not in gone}, shape)["1"]
                 self.assertEqual(self.drawn(roof, untold), {row["key"]: row for row in alone["placements"]}, (shape, name, untold["sides"]))
@@ -554,8 +558,16 @@ class UntoldSides(unittest.TestCase):
                 self.assertFalse({("head", side) for side in untold["sides"]} & kinds, (shape, untold["sides"]))
 
     def test_every_room_of_a_side_is_named(self):
-        named = {name: self.plan(self.rows(town), "gentle")["1"]["tells"] for name, town in self.towns.items()}
-        self.assertEqual(named, {"a half behind a cell": {"south": ["2"]}, "a row": {"east": ["2"]}, "two rows": {"north": ["3"], "east": ["2"]}, "two halves on one side": {"south": ["2", "3"]}})
+        named = {name: self.plan(self.rows(town), "gentle")["1"].get("tells", {}) for name, town in self.towns.items()}
+        self.assertEqual(named, {"a half behind a cell": {"south": ["2"]}, "a row": {"east": ["2"]}, "two rows": {"north": ["3"], "east": ["2"]}, "a cell to the north": {"north": ["2"]},
+                                 "a cell to the south": {"south": ["2"]}, "a column": {"north": ["2"], "south": ["3"]}, "a lone cell": {}, "two halves on one side": {"south": ["2", "3"]}})
+
+    def test_the_wall_of_a_ground_room_tells_too(self):
+        rows = {"1": stood(0, 0, 0), "2": stood(0, 1, 0), "3": stood(1, 0, 0), "9": stood(0, 0, 1)}
+        world = Mapped(rows, ("1",))
+        self.assertEqual(elven_roofs.walls_under(world, rows, ["1"], set()), {"1": {"north": ["2"], "east": ["3"]}})
+        self.assertEqual(elven_roofs.walls_under(world, rows, ["1"], {("1", "east")}), {"1": {"north": ["2"]}})
+        self.assertEqual(elven_roofs.walls_under(world, {"1": rows["1"]}, ["1"], set()), {})
 
     def test_a_higher_room_beside_it_tells_too(self):
         for shape in SHAPES:

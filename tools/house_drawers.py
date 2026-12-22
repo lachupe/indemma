@@ -94,6 +94,10 @@ class Baked:
     def houses(self):
         return self.read(os.path.join(self.kit, "elven_roofs.json"))["houses"]
 
+    @functools.cached_property
+    def walls(self):
+        return self.read(os.path.join(self.kit, "elven_roofs.json")).get("walls", {})
+
     @staticmethod
     def read(path):
         with (gzip.open(path, "rt", encoding="utf-8") if path.endswith(".gz") else open(path, encoding="utf-8")) as handle:

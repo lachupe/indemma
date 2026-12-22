@@ -174,8 +174,7 @@ def row_covers(row: tuple[str, list[Cell]], stopped: set[tuple[str, str]], house
 
 
 def apart(cover: Cover, freed: tuple[str, ...]) -> Cover:
-    ridge, run = tuple(side for side in cover.ridge if side not in freed), cover.ridge + cover.gables
-    axis = max(ACROSS, key=lambda one: sum(side not in ACROSS[one] for side in run))
+    ridge, axis = tuple(side for side in cover.ridge if side not in freed), "x" if cover.cell.wide >= cover.cell.deep else "z"
     ends = () if len(ridge) > 1 else tuple(FACING[side] for side in ridge) or tuple(side for side in SIDES if side not in ACROSS[axis])
     gutters = tuple(side for side in cover.gutters if side not in freed and side not in ends)
     met = tuple(side for side in cover.met if side not in freed)

@@ -5,8 +5,16 @@ const PATH: String = "res://data/house_kit/elven_roofs.json"
 const NEAR: float = 0.002
 
 
+static func table(section: String) -> Dictionary:
+	return TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(PATH)), section)
+
+
+static func read_ahead() -> void:
+	JsonFile.fixed(PATH)
+
+
 static func plan_of(room: String) -> Dictionary:
-	return TypedRead.dict(TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(PATH)), "roofs"), room)
+	return TypedRead.dict(table("roofs"), room)
 
 
 static func same(one: Vector2, other: Vector2) -> bool:
@@ -49,7 +57,7 @@ static func roofed(layout: MapLayout, room: String) -> bool:
 
 
 static func house_row(room: String) -> Dictionary:
-	return TypedRead.dict(TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(PATH)), "houses"), room)
+	return TypedRead.dict(table("houses"), room)
 
 
 static func house_of(room: String) -> Array:
@@ -77,12 +85,13 @@ static func seen_as(catalogue: MapCatalogue, rooms: Array) -> Array:
 
 
 static func tells(room: String) -> Dictionary:
-	return TypedRead.dict(plan_of(room), "tells")
+	var plan := plan_of(room)
+	return TypedRead.dict(table("walls"), room) if plan.is_empty() else TypedRead.dict(plan, "tells")
 
 
 static func told_by(rooms: Array) -> Array[String]:
 	var found: Array[String] = []
-	for room: String in TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(PATH)), "roofs"):
+	for room: String in table("roofs").keys() + table("walls").keys():
 		if tells(room).values().any(func(beside: Array) -> bool: return beside.any(func(other: String) -> bool: return rooms.has(other))):
 			found.append(room)
 	return found
@@ -104,9 +113,12 @@ static func way_shown(catalogue: MapCatalogue, room: String, side: String) -> bo
 
 static func untold_sides(catalogue: MapCatalogue, room: String) -> Array:
 	if tells(room).is_empty() or catalogue == null or catalogue.layout == null or not catalogue.discovering() \
-			or not catalogue.drawn(room) or not stands_on(catalogue.layout, room):
+			or not catalogue.drawn(room):
 		return []
-	var beside := TypedRead.dict(known_plan(catalogue, room), "tells")
+	var plan := known_plan(catalogue, room)
+	if not (roofed(catalogue.layout, room) if plan.is_empty() else stands_on(catalogue.layout, room)):
+		return []
+	var beside := tells(room) if plan.is_empty() else TypedRead.dict(plan, "tells")
 	return beside.keys().filter(func(side: String) -> bool: return unknown(catalogue, TypedRead.arr(beside, side)) and not way_shown(catalogue, room, side))
 
 

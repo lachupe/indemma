@@ -148,9 +148,13 @@ wall, a courtyard's say, meets the house. Until then every piece is that of room
 
 **A side beside a room nobody knows.** With Discovery on, an elven room the player knows is drawn, on a side where only unknown rooms stand and through which no way in view leads, as if nothing stood there
 (ADR 0011). `HouseKitRoofs.untold_sides` is the one question. A room is known when it is drawn or its house shows its outside; a hidden way counts once found. `elven_roofs` names the rooms by side as `tells` on the
-roof row: those the roof stops at, those its ridge or gutter runs on to, and a higher room whose floor cuts it. `untold` holds, for each set of such sides, what differs in the roof: an eave, or a gable with its boards
-where the ridge ran on. Below, `UntoldWalls` turns the bays that look outward into the kit's `front` bays; inside, the wall stays. When one of the rooms becomes known, roof and wall are built again in the same
-refresh. A corner of an eave cut by an unknown higher room round the corner stays cut. A ground room under another room's roof has no such side. A file without the two fields draws as before.
+roof row: those the roof stops at, those its ridge or gutter runs on to, and a higher room whose floor cuts it. `untold` holds, for each set of such sides, what differs in the roof. It is the roof the tool plans
+without those rooms, so a square house whose ridge ran north to an unknown room lies as any lone one, its ridge from west to east, and turns when the room is found. Only a known neighbour's own roof stays: where the
+ridge would then join it, the house ends in gables there (8056 without 8051). `walls` names the rooms by side for a ground room under its own house's roof (1672 under 1675). Below, `UntoldWalls` turns the bays that
+look outward into the kit's `front` bays. When one of the rooms becomes known, roof and wall are built again in the same refresh. A file without these fields draws as before. The map's loader thread reads the file
+(`StartupWatch.prepared`), so the main thread never does.
+What still shows: a corner of an eave cut by an unknown room round the corner stays cut; Rivendell's great block keeps the shape rooms further off give it; a room under another house's upper room keeps its ordinary
+wall; where the unknown room's side is finished in timber (8055|8056) the front bays outside are timber; and from inside the wall keeps its ordinary mix of windows, where an open side has one in each bay.
 
 The parts are `assets/house_parts/elven/` (`tools/blender/elven_parts.py`): eave run with a ribbed cove that starts on the wall's top and reaches the lip, so no gap is left between
 wall and roof, its mitred corner, ridge, hip, valley, verge with its curled foot, spire and gable window.
