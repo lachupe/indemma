@@ -375,7 +375,7 @@ Share just the relevant diagnostic lines, since other parts of a player log may 
   census under `src/`: `{"piece": Node}` is built and read like a catalogue piece; `{"material": M, "on": [...]}`
   holds `M` on every format of the sources (`ShaderWarmup.ON_FIGURES`, `ON_KITS`, `ON_WALKED`) or shader files named
   in `on`, so an over names the narrowest source it is drawn on (the cutout names `palette.gdshader`). A piece entry
-  with `"bare": true` carries no over named by source (the houses: no hover rim, no ice coat is drawn on them); a
+  with `"bare": true` carries no over named by source (house walls, roofs and linings; a house's door leaves are hovered, so they are not bare); a
   kind stays bare only while no other taker but the walk carries it, so a format a bare owner shares with an owner
   that is not bare, a figure or a catalogue piece keeps its overs (a walk sighting is no proof an over is drawn on
   it). A shader of another mode than spatial is declared `{"shader": path, "warmed": how}`. An entry may carry

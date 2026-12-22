@@ -1003,6 +1003,21 @@ static func warm_drawn() -> Array[Dictionary]:
 			if node is MapRoof:
 				(node as MapRoof).set_faded(faded)
 		drawn.append({"piece": holder, "bare": true})
+	var leaves := Node3D.new()
+	for file: String in DirAccess.get_files_at(PLAIN_FOLDER):
+		if file.get_extension() != "json":
+			continue
+		var plan: Dictionary = JsonFile.fixed(PLAIN_FOLDER + file)
+		for part: Array in plan_parts(plan, Panes.new("", false)):
+			if str(part[3]).is_empty():
+				continue
+			var mesh: Mesh = part[0]
+			var material: Material = part[2]
+			var leaf := MeshInstance3D.new()
+			leaf.mesh = mesh
+			leaf.material_override = material
+			leaves.add_child(leaf)
+	drawn.append({"piece": leaves})
 	return drawn
 
 

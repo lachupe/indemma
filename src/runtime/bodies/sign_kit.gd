@@ -298,10 +298,6 @@ static func warm_drawn() -> Array[Dictionary]:
 	var drawn: Array[Dictionary] = []
 	for kind: String in WARNINGS:
 		drawn.append({"piece": warning_sign(kind)})
-	for emblem_name: String in PAINTED:
-		var view := RoomObjectView.new()
-		trade_sign(view, emblem_name)
-		drawn.append({"piece": view})
 	return drawn
 
 static func warning_board(sign: RoomObjectView, kind: String, skull_turn: float) -> void:

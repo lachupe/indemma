@@ -117,14 +117,14 @@ static func face_piece(arrays: Array, material: Material) -> MeshInstance3D:
 	return node
 
 static func warm_drawn() -> Array[Dictionary]:
-	var lining: Material = HouseKitCrown.material_for("stone", "", Palette.HOUSE_WALL)
 	var normal: Vector3 = FaceInput.NORMALS[0]
 	var rise: float = RoomCliffs.CLIFF_LOOK_LEAST * 0.5
 	var drawn: Array[Dictionary] = []
-	for rocky: bool in [false, true]:
-		var rows: FaceRows = face_rows(FaceInput.new(), 0, normal * Grid.SIZE * 0.5, {"rise": rise, "rocky": rocky})
-		if rows.drawn():
-			drawn.append({"piece": face_piece(wall_face(rows.arrays, normal, rise, Grid.SIZE * 0.5), lining), "bare": true})
+	for lining: Material in [HouseKitCrown.material_for("stone", "", Palette.HOUSE_WALL), StreetDressing.edge_material("earth", true)]:
+		for rocky: bool in [false, true]:
+			var rows: FaceRows = face_rows(FaceInput.new(), 0, normal * Grid.SIZE * 0.5, {"rise": rise, "rocky": rocky})
+			if rows.drawn():
+				drawn.append({"piece": face_piece(wall_face(rows.arrays, normal, rise, Grid.SIZE * 0.5), lining), "bare": true})
 	return drawn
 
 static func face_rows(input: FaceInput, side: int, plane: Vector3, step: Dictionary) -> FaceRows:

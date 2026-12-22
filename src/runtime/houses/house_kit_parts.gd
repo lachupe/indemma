@@ -386,11 +386,9 @@ static func hang_sign(post: Node3D, emblem: String) -> MeshInstance3D:
 
 static func warm_drawn() -> Array[Dictionary]:
 	var drawn: Array[Dictionary] = []
-	var lantern := triple(TypedRead.arr(TypedRead.dict(TypedRead.dict(table(), "pieces"), "inn_sign"), "lantern"))
 	for emblem: String in SignKit.PAINTED:
 		var holder := Node3D.new()
 		hang_sign(holder, emblem)
-		PropLights.attach_porch(holder, lantern)
 		drawn.append({"piece": holder})
 	return drawn
 
