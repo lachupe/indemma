@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Request
+
+The user, 2026-12-22: 'Yes, add helper, add this check into the skill, may be tabullar. table may be checked once daily over the tool / site. And then, if it is costly, the skill should check back on the caller and propose to use something else first.'
