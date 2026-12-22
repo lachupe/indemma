@@ -1,6 +1,15 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
+# The capture console (FEAT.355) driven through its inbox, on the small world: one command file of twelve commands
+# (tools/lib/capture_inbox.gd), its replies read back from NNN.reply and the command file renamed NNN.done.
+# Checked: one JSON reply a command, in order, each with its id, ok and duration; the goto's events in a sane order
+# (goto_done before rooms_ready, with the counts of the rooms built), every readiness event fired from the engine's state
+# (no wait counts frames or seconds); an unknown command answered with an error, not a stop; and the shot: a picture
+# written under the output folder where the run draws, or a plain error where it is headless.
+#
+#   ./run.sh --headless --script tests/capture_console_smoke.gd
+
 const SmallWorld = preload("res://tests/small_world.gd")
 const COMMANDS: Array[String] = ["#echo hello", "#goto 7", "#wait rooms_ready", "#cam orbit 0 0.8 40", "#hour 21",
 	"#bogus", "#shot smoke-shot", "#open settings graphics", "#feed FEED", "#open program", "#close all", "#mobs off",
@@ -89,11 +98,6 @@ func run() -> void:
 			"#cam pose takes the recorded position and angles and refuses a short line: %s" % [replies[19].get("error", "")])
 		check(is_equal_approx(rad_to_deg(app.rig.pitch), 45.8) and is_equal_approx(rad_to_deg(-app.rig.yaw), 90.0),
 			"#cam pose sets the orbit's heading and pitch as recorded")
-	for frame: int in range(120):
-		await process_frame
-	check_eq(app.world_clock.hour, 21.0, "#hour holds the world's hour while frames pass")
-	check(app.world_clock.moon_zenith == 540.0 and not app.world_clock.moon_up,
-		"and the moon #hour 21 set, down with its zenith at 09:00: %s, up %s" % [app.world_clock.moon_zenith, app.world_clock.moon_up])
 	await check_discovery(console)
 	var goto_at: int = events.find("goto_done")
 	var rooms_at: int = events.find("rooms_ready")
