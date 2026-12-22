@@ -1165,7 +1165,7 @@
 			"class": "player",
 			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/players/Orc_Shaman_Female_Tripo.glb",
 			"high": "res://assets/texture_variants/characters/high/creatures/tripo/players/Orc_Shaman_Female_Tripo.glb",
-			"source": "tripo-studio/player-bodies/pb29/pb29-orc-shaman-female-02-mcp-tusks.glb",
+			"source": "tripo-studio/player-bodies/pb29/pb29-orc-shaman-female-02-mcp-tusks-8k.glb",
 			"finish": "--smooth"
 		},
 		"res://assets/creatures/tripo/players/Orc_Thief_Male_Tripo.glb": {
