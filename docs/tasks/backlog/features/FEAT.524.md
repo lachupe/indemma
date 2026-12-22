@@ -114,3 +114,7 @@ The user, 2026-12-22, asked by the session Wrapping up "Take two pictures of the
 ## Fading, second look, 2026-12-22
 
 Accepted as limits of the veil, with the user's look: no shadow under a veiled figure; a hit tint, condition tint, shell or hover rim shows at about 30 % on it, and a flame or water in front of it is dimmed; silhouette creatures and the capsule stay solid; the first hide may hitch once, its materials are not in the shader warm-up. The review's one blocking point, a check that could not pass, is fixed.
+
+## State, 2026-12-22 11:30
+
+Both client branches reviewed LAND, by reading only, NOTHING RUN: animations feat/skill-acts-524-1222 @ 534f7033d7 (recorded), fading feat/skill-fade-524-1222 @ 40e23593a3 on top of it (reviewer claude-opus-5-6, feat524-review-fading.md; record it with tools/ticket_review.py only AFTER the animations have landed, so that their record is not replaced). Libraries b5dabeb1fb. Next: Orga says when bake1300 has landed; then on arch the C++ line tests at 2 jobs, the four smokes in one run on the fading tip and skill_acts on the animations tip, test_sound_catalogue, test_fact_owners, and the two pictures (tools/fx_capture.gd, --only=stealth-hidden,stealth-sneaking), run by this session. Land order: libraries, animations, then the fading after the user's yes to the pictures.
