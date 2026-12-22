@@ -1,7 +1,7 @@
 ---
 id: "FIX.1278"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -10,11 +10,9 @@ verification: {"test": "Default keys bind F5-F8 doors, F1 hit target, F2-F4 per-
 topic_plan: "self"
 fast_check: "tests/test_default_bindings.py, tests/map_doors_smoke.gd, tests/client_bindings_smoke.gd, tests/slot_keys_smoke.gd, tests/slot_bindings_smoke.gd"
 deep_check: "tools/quick_gate.sh --landing"
-implementers: ["side-tickets-f34ea953"]
 landed: "0e2e3749a2d9 2026-12-19"
-stage: "live"
-branch: "fix/1278-default-keybindings"
-stage_note: "Coordinator \u00b7 test-only proof unavailable, check scope and named tests in Validation"
+implementers: ["side-tickets-f34ea953"]
+review: {"reviewer": "fresh reviewer 5c5f17fb (Antigravity subagent)", "day": "2026-12-19", "sha": "0e2e3749a2", "verdict": "land", "check": ["test_default_bindings.py", "map_doors_smoke"], "source": "reviewer's own transcript, Antigravity session 5c5f17fb (verdict LAND at 0e2e3749a2)", "landed": "0e2e3749a2d9 2026-12-19", "topic": {}, "recorded_by": "de1f7735-7aa1-43a8-b8e6-bbcdf0609d17"}
 ---
 
 # FIX.1278 — Default config keybindings: doors on F5-F8 and keypad, combat on F1-F4
@@ -91,3 +89,13 @@ Blockers / unverified: none
 ## Independent review
 
 Reviewer: an independent reviewer (not named), 2026-12-19. Handed over at 0e2e3749a2; the message names no separate SHA for the review. That is the landed commit. Verdict: LAND. Original: status board, message ace57381a7c2, from side-tickets-f34ea953.
+
+## Independent review 2026-12-19 · 0e2e3749a2 · fresh reviewer 5c5f17fb (Antigravity subagent)
+
+- reviewer: fresh reviewer 5c5f17fb (Antigravity subagent)
+- day: 2026-12-19
+- sha: 0e2e3749a2
+- verdict: land
+- check: test_default_bindings.py, map_doors_smoke
+- source: reviewer's own transcript, Antigravity session 5c5f17fb (verdict LAND at 0e2e3749a2)
+- recorded_by: de1f7735-7aa1-43a8-b8e6-bbcdf0609d17
