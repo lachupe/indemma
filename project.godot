@@ -173,6 +173,10 @@ sea_noise={
 "type": "sampler2D",
 "value": ""
 }
+fbm_tile={
+"type": "sampler2D",
+"value": "res://assets/noise/fbm_tile.png"
+}
 cover_tables={
 "type": "sampler2D",
 "value": ""
