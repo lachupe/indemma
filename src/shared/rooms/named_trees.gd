@@ -23,11 +23,8 @@ static func size_row(size: String) -> Dictionary:
 	return TreeWords.table()["sizes"][size]
 
 static func on_open_ground(catalogue: MapCatalogue, id: String) -> bool:
-	return BakedRooms.look_sky(catalogue, id) == BakedRooms.OPEN and not BakedRooms.indoor(catalogue, id) and not up_a_tree(catalogue, id) \
+	return BakedRooms.look_sky(catalogue, id) == BakedRooms.OPEN and not BakedRooms.indoor(catalogue, id) and not BakedRooms.flag(catalogue, id, "aloft") \
 		and str(catalogue.layout.elevation_record(id).get("kind", "")) != "tree"
-
-static func up_a_tree(catalogue: MapCatalogue, id: String) -> bool:
-	return BakedRooms.flag(catalogue, id, "aloft") or TypedRead.flag(BakedRooms.record(catalogue, id, "look"), "up_a_tree")
 
 static func leads(item: Dictionary, read: Callable) -> bool:
 	return TreeWords.is_one(item) and not item.has("at") and str((read.call(item) as Dictionary)["place"]) == MIDDLE

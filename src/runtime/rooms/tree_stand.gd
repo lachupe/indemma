@@ -190,7 +190,7 @@ func headroom(point: Vector3, reach: float) -> float:
 			for up: int in range(1, STOREYS_OVER + 1):
 				for other: Variant in layout.rooms_at(frame, Vector3i(x, y, storey + up)):
 					var over: Rect2 = layout.rect_of(str(other))
-					if at.distance_to(at.clamp(over.position, over.end)) < wide and not NamedTrees.up_a_tree(catalogue, str(other)):
+					if at.distance_to(at.clamp(over.position, over.end)) < wide and not BakedRooms.flag(catalogue, str(other), "aloft"):
 						var gap: float = layout.ground.stand_height(str(other)) - floor_here
 						if gap > 0.0:
 							least = minf(least, gap - float(TreeWords.table()["under"]))
