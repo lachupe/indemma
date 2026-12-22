@@ -82,3 +82,7 @@ Independent review found that a failed start could store Minimum after the smoot
 ## Handover 2026-12-22
 
 e48b0ee9c6 and the launcher export fix f46811118e are merged into prep/bake1300-1222 for the 13:00 bake. Stays open for the night sky with and without debanding, a quiet GPU measurement and the first-effect pause on Mobile.
+
+## Landed 2026-12-22, stays open
+
+Landed with bake1300 as 89cca6448a (branches e48b0ee9c6 and f46811118e are on main). Owed before it closes: the night sky with and without debanding, GPU time per choice on a quiet machine, and the pause of the first effect on Mobile. Pictures wait for the user's word (they said to skip more screenshots for now).
