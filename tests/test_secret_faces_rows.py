@@ -2,7 +2,7 @@
 face states in its entrance row (side_pieces.bin entrances[key][4].secret_faces, bake/side_portals.shared()): the client stands the
 hidden face's cover from them (FaceCover). A way laid face by face (side_portals.split(): one_face()) has each face's own door, and
 the hidden face's own record holds its cover; a way whose faces only another row holds (a city's, the interface, `held`, a way-in model's
-pieces) has no doorway of the side passes. A door with no row of any kind is a bake miss. The verify's check `secret_faces` (step 10) holds
+pieces) has no doorway of the side passes. A door with no row of any kind is a bake miss. The verify's check `secret_faces` (step 7sy) holds
 the shipped files to it; here its rule on made-up rows."""
 import os
 import sys

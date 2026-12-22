@@ -293,7 +293,7 @@ func check_trade_signs() -> void:
 	root.add_child(plain)
 	plain.build("trade_sign", "no such trade")
 	var border: int = strokes_of.call(plain)
-	var trade: Dictionary = PropNames.kinds()["sign_trade"]
+	var trade: Dictionary = PropNames.kind_row("sign_trade")
 	for emblem: String in SignKit.EMBLEMS:
 		var group := Node3D.new()
 		root.add_child(group)

@@ -82,6 +82,7 @@ KNOWN = (
     Known(("edited",), "5", ("mountain_block",), "FEAT.586", "the piece holds two clock readings (clearance_seconds, unpit_seconds)"),
     Known(("edited",), "6e", ("edge_land.inputs",), "FEAT.586", POSITION),
     Known(("edited",), "8x", ("baked_export",), "FEAT.586", POSITION),
+    Known(("edited",), "8y", ("verify_pieces_verdict layout_pieces",), "FEAT.586", "the verdict holds the sum of step 8x's baked_export, which holds positions"),
     Known(("again", "edited"), "8te", ("room_tiles.export",), "FEAT.586", POSITION),
     Known(("again", "edited"), "8ce", ("side_chunk.export",), "FEAT.586", POSITION),
 )

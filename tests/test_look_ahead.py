@@ -275,6 +275,24 @@ class InTheCopy(Red, unittest.TestCase):
         self.assertIn("[c] held", found)
         self.assertRegex(found, r"\[z\] RED.*\(may follow from the first\)")
 
+    def test_a_verify_in_the_middle_judges_what_is_there(self):
+        """e judges d's file, which the crash never made, and another: it is asked for the rest, and its fault is told."""
+        judge = recipe.Code(entry=step_folders.VERIFY, reads=(("a", "one.txt"), ("d", "four.txt")))
+        with mock.patch.dict(self.scripts, {"e": 'echo "FAIL: a side is loose"; echo "asked $*"; exit 1'}):
+            found = self.inside(e=judge)
+        self.assertRegex(found, r"\[e\] RED.*what d never made is not judged")
+        self.assertIn("    FAIL: a side is loose", found)
+        self.assertIn("[z] RED", found)
+        with open(os.path.join(self.run_folder(), look_ahead.LOGS, "stepe.log")) as handle:
+            self.assertIn("asked --absent four.txt", handle.read())
+
+    def test_a_verify_that_can_judge_nothing_is_left_out_and_never_held(self):
+        judge = recipe.Code(entry=step_folders.VERIFY, reads=(("d", "four.txt"),))
+        with mock.patch.dict(self.scripts, {"e": "exit %d" % fault.NONE_JUDGED}):
+            found = self.inside(e=judge)
+        self.assertIn("[e] left out: each of its checks needs what d never made", found)
+        self.assertNotIn("[e] held", found)
+
     def test_a_step_done_before_is_named_as_not_run(self):
         real = step_folders.why_not
         with mock.patch.object(step_folders, "why_not", side_effect=lambda work, tag, *more, **named: "" if tag == "f" else real(work, tag, *more, **named)):
@@ -356,7 +374,7 @@ class Places(unittest.TestCase):
                 with open(path, encoding="utf-8") as handle:
                     if "fault.tell(" in handle.read():
                         telling.add(tag)
-        self.assertEqual(telling - {look_ahead.steps()[-1]}, set(look_ahead.TOLD), "the last verify shares its module with 7y")
+        self.assertEqual(telling - {look_ahead.steps()[-1]}, set(look_ahead.TOLD), "the last verify shares its module with the others")
 
     def test_a_real_bake_is_never_told_to_go_on(self):
         self.assertFalse(fault.tell("crooked"))
@@ -364,14 +382,25 @@ class Places(unittest.TestCase):
         self.assertTrue(fault.tell(["crooked", "bent\nfence"]))
         self.assertEqual(self.told(), ["crooked", "bent\nfence"])
 
-    def test_the_verify_of_the_land(self):
+    def test_every_verify_but_the_last(self):
         from bake.tools import verify
+        stages = ["--stage=" + stage for stage in verify.STAGES if stage != verify.RELEASE]
+        self.assertGreater(len(stages), 1)
         with mock.patch.object(verify, "verify", return_value=False):
-            self.assertEqual(verify.main(["world", "--stage=land"]), 1)
+            self.assertEqual([verify.main(["world", stage]) for stage in stages], [1] * len(stages))
             self.looking()
-            self.assertEqual(verify.main(["world", "--stage=land"]), 0)
+            self.assertEqual([verify.main(["world", stage]) for stage in stages], [0] * len(stages))
             self.assertEqual(verify.main(["world", "--stage=release", "--out=" + self.out]), 1, "a red world is never stamped, not even in a copy")
         self.assertFalse(os.path.exists(os.path.join(self.out, "verified.json")))
+
+    def test_a_verify_after_a_crash_asks_its_own_stage(self):
+        from bake.tools import verify
+        with mock.patch.object(verify, "asked_present", return_value=False) as asked:
+            for stage in verify.STAGES:
+                self.assertEqual(verify.main(["world", "--stage=" + stage, "--absent", "gone.json", "--unwritten", "drawn"]), 1)
+                self.assertEqual(asked.call_args.args, ("world", ["gone.json"], ["drawn"], False, stage))
+            asked.return_value = None
+            self.assertEqual(verify.main(["world", "--stage=caves", "--absent", "gone.json"]), fault.NONE_JUDGED)
 
     def extras(self, **result):
         from bake.side_pieces import side_pieces
