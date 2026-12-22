@@ -6119,6 +6119,12 @@
      "race": "name",
      "side": "name"
     }
+   },
+   "model": {
+    "archetype": "snake",
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 0.26
    }
   },
   "cow": {
@@ -7857,6 +7863,12 @@
      "race": "name",
      "side": "name"
     }
+   },
+   "model": {
+    "archetype": "snake",
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 0.48
    }
   },
   "dripping yellow fungus": {
@@ -17550,6 +17562,12 @@
      "race": "name",
      "side": "name"
     }
+   },
+   "model": {
+    "archetype": "snake",
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 0.4
    }
   },
   "grey cloud of mist": {
@@ -17804,7 +17822,7 @@
     "archetype": "man",
     "at": "2026-12-22",
     "by": "hand",
-    "height": 1.7
+    "height": 1.8
    },
    "names": [
     "A grey-cloaked man"
@@ -26467,8 +26485,9 @@
    },
    "model": {
     "archetype": "brigand",
-    "at": "2026-10-28",
-    "by": "hand"
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 1.8
    }
   },
   "master thief": {
@@ -31878,6 +31897,12 @@
      "race": "name",
      "side": "name"
     }
+   },
+   "model": {
+    "archetype": "snake",
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 0.34
    }
   },
   "reckless durbuk-hai warrior": {
@@ -33256,6 +33281,12 @@
      "race": "name",
      "side": "name"
     }
+   },
+   "model": {
+    "archetype": "snake",
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 0.24
    }
   },
   "scaly beast": {
@@ -39680,6 +39711,12 @@
      "race": "name",
      "side": "name"
     }
+   },
+   "model": {
+    "archetype": "snake",
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 0.3
    }
   },
   "water-drake": {

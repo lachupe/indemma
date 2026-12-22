@@ -338,6 +338,12 @@
 			"source": "tripo-studio/tc1221/finished/009-arwen-undomiel.glb",
 			"finish": "--smooth --turn -90.0"
 		},
+		"res://assets/creatures/tripo/Bark_Prowler_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Bark_Prowler_Tripo.glb",
+			"source": "tripo-studio/tc1222t/finished/T1-forest-troll.glb",
+			"finish": "--smooth --turn -90.0"
+		},
 		"res://assets/creatures/tripo/Barliman_Butterbur_Tripo.glb": {
 			"class": "big",
 			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Barliman_Butterbur_Tripo.glb",
@@ -656,6 +662,12 @@
 			"source": "tripo-studio/people-2/dunadan-soldier/dunadan-soldier-rigged.glb",
 			"finish": "--smooth"
 		},
+		"res://assets/creatures/tripo/Grey_Shroud_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Grey_Shroud_Tripo.glb",
+			"source": "tripo-studio/tc1222t/finished/G11-master-assassin.glb",
+			"finish": "--smooth --turn -90.0"
+		},
 		"res://assets/creatures/tripo/Grimed_Renegade_Tripo.glb": {
 			"class": "big",
 			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Grimed_Renegade_Tripo.glb",
@@ -673,6 +685,12 @@
 			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Highway_Robber_Tripo.glb",
 			"source": "tripo-studio/people-1/mean-brigand/mean-brigand-rigged.glb",
 			"finish": "--smooth"
+		},
+		"res://assets/creatures/tripo/Hill_Bellower_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Hill_Bellower_Tripo.glb",
+			"source": "tripo-studio/tc1222t/finished/T2-hill-troll.glb",
+			"finish": "--smooth --turn -90.0"
 		},
 		"res://assets/creatures/tripo/Hill_Colossus_Tripo.glb": {
 			"class": "big",
@@ -963,6 +981,12 @@
 			"source": "tripo-studio/supermobs-1119/quickbeam/quickbeam-rigged.glb",
 			"finish": "--smooth"
 		},
+		"res://assets/creatures/tripo/Ragged_Gobbo_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Ragged_Gobbo_Tripo.glb",
+			"source": "tripo-studio/tc1222t/finished/T4-goblin.glb",
+			"finish": "--smooth --turn -90.0"
+		},
 		"res://assets/creatures/tripo/Ragged_Idler_Tripo.glb": {
 			"class": "big",
 			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Ragged_Idler_Tripo.glb",
@@ -1027,6 +1051,12 @@
 			"class": "big",
 			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Saruman_Tripo.glb",
 			"source": "tripo-studio/tc1222d/finished/saruman.glb",
+			"finish": "--smooth --turn -90.0"
+		},
+		"res://assets/creatures/tripo/Scarred_Delver_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Scarred_Delver_Tripo.glb",
+			"source": "tripo-studio/tc1222t/finished/T3-cave-troll.glb",
 			"finish": "--smooth --turn -90.0"
 		},
 		"res://assets/creatures/tripo/Shackled_Silvan_Tripo.glb": {

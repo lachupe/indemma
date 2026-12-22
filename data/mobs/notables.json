@@ -1529,14 +1529,8 @@
 			"role": "notable",
 			"title": "Assassin master",
 			"archetype": "brigand",
-			"height": 1.75,
-			"accessories": [
-				{
-					"kind": "cloak",
-					"tint": "#1a1818"
-				}
-			],
-			"evidence": "resolves to brigand by 'assassin'; a hand entry only to fix the Scavenger. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30. Its body Brigand_Cutthroat_Male_Meshy.glb since 2026-10-09 (TODO A.18)."
+			"height": 1.8,
+			"evidence": "resolves to brigand by 'assassin'; a hand entry only to fix the Scavenger. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30. Its body Brigand_Cutthroat_Male_Meshy.glb since 2026-10-09 (TODO A.18). Since 2026-12-22 the body Grey_Shroud_Tripo.glb, which wears its own cloak (FEAT.662)."
 		},
 		"mirkwood-gnarled-tree": {
 			"names": [
@@ -2933,6 +2927,114 @@
 			"archetype": "uruk",
 			"height": 1.95,
 			"evidence": "Seen by name (data/mobs/room_mobs.json); no room line on record. Drawn by its rank among the orcs, goblins and trolls (FEAT.662)."
+		},
+		"old-strong-cave-troll": {
+			"names": [
+				"old, strong cave troll"
+			],
+			"role": "notable",
+			"archetype": "troll",
+			"height": 2.6,
+			"evidence": "Room line: 'An old, strong cave troll is standing here.' Drawn by its rank among the orcs, goblins and trolls (FEAT.662)."
+		},
+		"scorched-cave-troll": {
+			"names": [
+				"scorched cave troll"
+			],
+			"role": "notable",
+			"archetype": "troll",
+			"height": 2.6,
+			"evidence": "Room line: 'A scorched cave troll is here, partly hidden in the shadows of the cave.' Drawn by its rank among the orcs, goblins and trolls (FEAT.662)."
+		},
+		"fierce-black-scaled-cave-troll": {
+			"names": [
+				"fierce black-scaled cave troll"
+			],
+			"role": "notable",
+			"archetype": "troll",
+			"height": 2.6,
+			"evidence": "Room line: 'A fierce black-scaled cave troll stands here, ready to crush any foe.' Drawn by its rank among the orcs, goblins and trolls (FEAT.662)."
+		},
+		"small-scrawny-goblin": {
+			"names": [
+				"small scrawny goblin"
+			],
+			"role": "notable",
+			"archetype": "goblin",
+			"height": 1.1,
+			"evidence": "Seen by name (data/mobs/room_mobs.json); no room line on record. Drawn by its rank among the orcs, goblins and trolls (FEAT.662)."
+		},
+		"scrawny-goblin": {
+			"names": [
+				"scrawny goblin"
+			],
+			"role": "notable",
+			"archetype": "goblin",
+			"height": 1.15,
+			"evidence": "Room line: 'A scrawny goblin, holding a cudgel, is sleeping here in the tent.' Drawn by its rank among the orcs, goblins and trolls (FEAT.662)."
+		},
+		"nasty-goblin": {
+			"names": [
+				"nasty goblin"
+			],
+			"role": "notable",
+			"archetype": "goblin",
+			"height": 1.2,
+			"evidence": "Room line: 'A nasty goblin is here walking around.' Drawn by its rank among the orcs, goblins and trolls (FEAT.662)."
+		},
+		"goblin-grunt": {
+			"names": [
+				"goblin grunt"
+			],
+			"role": "notable",
+			"archetype": "goblin",
+			"height": 1.25,
+			"evidence": "Room line: 'A goblin grunt is here, searching the area for enemies.' Drawn by its rank among the orcs, goblins and trolls (FEAT.662)."
+		},
+		"diamondback-rattlesnake": {
+			"names": [
+				"diamondback rattlesnake"
+			],
+			"role": "notable",
+			"archetype": "snake",
+			"height": 0.34,
+			"evidence": "Room line: 'A diamondback rattlesnake is coiled here, ready to strike.' A venomous snake: the viper's body, not the harmless snake's (FEAT.662)."
+		},
+		"moderately-sized-copperhead-snake": {
+			"names": [
+				"moderately sized copperhead snake"
+			],
+			"role": "notable",
+			"archetype": "snake",
+			"height": 0.26,
+			"evidence": "Room line: 'A moderately sized copperhead snake is here.' A venomous snake: the viper's body, not the harmless snake's (FEAT.662)."
+		},
+		"large-brown-snake-with-black-patches": {
+			"names": [
+				"large brown snake with black patches"
+			],
+			"role": "notable",
+			"archetype": "snake",
+			"height": 0.48,
+			"evidence": "Seen by the words of the dreadful snake's room line (data/mobs/room_mobs.json). A venomous snake: the viper's body, not the harmless snake's (FEAT.662)."
+		},
+		"large-venomous-looking-green-snake": {
+			"names": [
+				"large, venomous-looking green snake"
+			],
+			"role": "notable",
+			"archetype": "snake",
+			"height": 0.4,
+			"evidence": "Room line: 'A large, venomous-looking green snake is coiled up here.' A venomous snake: the viper's body, not the harmless snake's (FEAT.662)."
+		},
+		"large-dangerous-looking-green-snake": {
+			"names": [
+				"large dangerous looking green snake"
+			],
+			"role": "notable",
+			"archetype": "snake",
+			"height": 0.4,
+			"evidence": "Room line: 'A large dangerous looking green snake is coiled up here.' A venomous snake: the viper's body, not the harmless snake's (FEAT.662)."
 		}
 	}
 }

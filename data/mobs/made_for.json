@@ -102,6 +102,17 @@
    "pack": "tripo-studio-beasts-1-2026-10-27"
   },
   {
+   "model": "res://assets/creatures/tripo/Bark_Prowler_Tripo.glb",
+   "on": "2026-12-22",
+   "pack": "tripo-outlaws-2026-12-22",
+   "mobs": [
+    "brutish forest troll"
+   ],
+   "notables": [
+    "brutish-forest-troll"
+   ]
+  },
+  {
    "model": "res://assets/creatures/tripo/Barliman_Butterbur_Tripo.glb",
    "notables": [
     "barliman-butterbur"
@@ -497,6 +508,35 @@
    "on": "2026-11-19",
    "pack": "tripo-studio-mobs-b-2026-11-19",
    "request": "mob:cockroach"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Coiled_Fang_Green_Tripo.glb",
+   "on": "2026-12-22",
+   "pack": "tripo-outlaws-2026-12-22",
+   "mobs": [
+    "green snake"
+   ],
+   "notables": [
+    "large-dangerous-looking-green-snake",
+    "large-venomous-looking-green-snake"
+   ]
+  },
+  {
+   "model": "res://assets/creatures/tripo/Coiled_Fang_Tripo.glb",
+   "on": "2026-12-22",
+   "pack": "tripo-outlaws-2026-12-22",
+   "mobs": [
+    "copperhead snake",
+    "dreadful snake",
+    "rattlesnake",
+    "sand viper",
+    "water moccasin"
+   ],
+   "notables": [
+    "diamondback-rattlesnake",
+    "large-brown-snake-with-black-patches",
+    "moderately-sized-copperhead-snake"
+   ]
   },
   {
    "model": "res://assets/creatures/tripo/Crag_Colossus_Tripo.glb",
@@ -1138,6 +1178,18 @@
    "pack": "tripo-studio-people-2-2026-10-28"
   },
   {
+   "model": "res://assets/creatures/tripo/Grey_Shroud_Tripo.glb",
+   "on": "2026-12-22",
+   "pack": "tripo-outlaws-2026-12-22",
+   "mobs": [
+    "grey-cloaked man",
+    "master assassin"
+   ],
+   "notables": [
+    "master-assassin"
+   ]
+  },
+  {
    "model": "res://assets/creatures/tripo/Grimed_Renegade_Tripo.glb",
    "mobs": [
     "dirty uruk",
@@ -1173,6 +1225,19 @@
    ],
    "on": "2026-10-28",
    "pack": "tripo-studio-people-1-2026-10-28"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Hill_Bellower_Tripo.glb",
+   "on": "2026-12-22",
+   "pack": "tripo-outlaws-2026-12-22",
+   "notables": [
+    "dreadful-hill-troll",
+    "dreadful-warty-hill-troll",
+    "green-skinned-hill-troll",
+    "grimy-hill-troll",
+    "massive-hill-troll",
+    "strong-hill-troll"
+   ]
   },
   {
    "model": "res://assets/creatures/tripo/Hill_Colossus_Tripo.glb",
@@ -1554,11 +1619,9 @@
   {
    "model": "res://assets/creatures/tripo/Mossy_Forest_Hulk_Tripo.glb",
    "mobs": [
-    "brutish forest troll",
     "ugly forest troll"
    ],
    "notables": [
-    "brutish-forest-troll",
     "ugly-forest-troll"
    ],
    "on": "2026-10-28",
@@ -1596,12 +1659,6 @@
    "notables": [
     "grey-skinned-mountain-troll",
     "noc-mountain-troll",
-    "green-skinned-hill-troll",
-    "grimy-hill-troll",
-    "strong-hill-troll",
-    "dreadful-hill-troll",
-    "dreadful-warty-hill-troll",
-    "massive-hill-troll",
     "large-troll"
    ],
    "on": "2026-11-19",
@@ -1911,6 +1968,17 @@
    ]
   },
   {
+   "model": "res://assets/creatures/tripo/Ragged_Gobbo_Tripo.glb",
+   "on": "2026-12-22",
+   "pack": "tripo-outlaws-2026-12-22",
+   "notables": [
+    "goblin-grunt",
+    "nasty-goblin",
+    "scrawny-goblin",
+    "small-scrawny-goblin"
+   ]
+  },
+  {
    "model": "res://assets/creatures/tripo/Ragged_Idler_Tripo.glb",
    "on": "2026-12-22",
    "pack": "tripo-outlaws-2026-12-22",
@@ -2121,6 +2189,16 @@
    "pack": "tripo-creatures-2026-12-21"
   },
   {
+   "model": "res://assets/creatures/tripo/Scarred_Delver_Tripo.glb",
+   "on": "2026-12-22",
+   "pack": "tripo-outlaws-2026-12-22",
+   "notables": [
+    "fierce-black-scaled-cave-troll",
+    "old-strong-cave-troll",
+    "scorched-cave-troll"
+   ]
+  },
+  {
    "model": "res://assets/creatures/tripo/Seagull_Tripo.glb",
    "on": "2026-12-21",
    "pack": "tripo-creatures-2026-12-21",
@@ -2243,15 +2321,10 @@
   {
    "model": "res://assets/creatures/tripo/Silent_Knife_Tripo.glb",
    "mobs": [
-    "assassin",
-    "grey-cloaked man",
-    "master assassin"
+    "assassin"
    ],
    "on": "2026-10-28",
    "pack": "tripo-studio-people-1-2026-10-28",
-   "notables": [
-    "master-assassin"
-   ],
    "settled": [
     "notable master-assassin: its old body Brigand_Cutthroat_Male_Meshy.glb was never drawn for its pinned name; bound with the pin (FEAT.507 seed)"
    ]
@@ -2909,6 +2982,24 @@
    "said_on": "2026-12-22"
   },
   {
+   "model": "res://assets/creatures/tripo/players/Orc_Defensive_Warrior_Male_Tripo.glb",
+   "on": "2026-12-22",
+   "pack": "tripo-player-bodies-2026-12",
+   "notables": [
+    "warrior-of-the-urughash",
+    "orkish-warrior-of-the-tarkhnarb-tribe",
+    "bedraggled-orkish-warrior-of-the-morruhk",
+    "harsh-orkish-veteran",
+    "veteran-of-the-durbuk-hai",
+    "heavily-scarred-orc",
+    "strong-orc",
+    "brutish-grim-faced-orc-warrior"
+   ],
+   "mobs": [
+    "heavily-scarred orc"
+   ]
+  },
+  {
    "model": "res://assets/creatures/tripo/players/Orc_Scout_Male_Tripo.glb",
    "on": "2026-12-22",
    "pack": "tripo-player-bodies-2026-12",
@@ -2922,6 +3013,31 @@
    ],
    "said": "About the old bodies, use them somewhere, but prefer new tripo models",
    "said_on": "2026-12-22"
+  },
+  {
+   "model": "res://assets/creatures/tripo/players/Orc_Shaman_Female_Tripo.glb",
+   "on": "2026-12-22",
+   "pack": "tripo-player-bodies-2026-12",
+   "notables": [
+    "squat-orkish-female",
+    "orkish-nurse"
+   ]
+  },
+  {
+   "model": "res://assets/creatures/tripo/players/Orc_Thief_Male_Tripo.glb",
+   "on": "2026-12-22",
+   "pack": "tripo-player-bodies-2026-12",
+   "notables": [
+    "gaunt-filthy-orc",
+    "wiry-and-furtive-looking-orc",
+    "bald-orc",
+    "soot-covered-orc",
+    "foul-malformed-orc",
+    "orkish-cook",
+    "orkish-undertaker",
+    "uruk-tarkhnarb-slave",
+    "small-suspicious-orc"
+   ]
   },
   {
    "model": "res://assets/creatures/tripo/players/Orc_Warrior_Caster_Female_Tripo.glb",
@@ -2958,6 +3074,19 @@
    "said_on": "2026-12-22"
   },
   {
+   "model": "res://assets/creatures/tripo/players/Orc_Warrior_Shaman_Male_Tripo.glb",
+   "on": "2026-12-22",
+   "pack": "tripo-player-bodies-2026-12",
+   "notables": [
+    "lithe-devious-looking-durbuk-hai-shaman",
+    "cunning-durbuk-hai-shaman",
+    "skull-clad-shaman-of-the-ohurk-uai",
+    "brolg-shaman-of-the-ohurk-uai",
+    "orc-shaman",
+    "orkish-shaman-of-obvious-power"
+   ]
+  },
+  {
    "model": "res://assets/creatures/tripo/players/Troll_Cave_Warrior_Male_Tripo.glb",
    "on": "2026-12-22",
    "pack": "tripo-player-bodies-2026-12",
@@ -2966,6 +3095,16 @@
    ],
    "said": "About the old bodies, use them somewhere, but prefer new tripo models",
    "said_on": "2026-12-22"
+  },
+  {
+   "model": "res://assets/creatures/tripo/players/Troll_Warrior_Female_2_Tripo.glb",
+   "on": "2026-12-22",
+   "pack": "tripo-player-bodies-2026-12",
+   "notables": [
+    "troll-bitch",
+    "troll-mother",
+    "stone-troll-mother"
+   ]
   },
   {
    "model": "res://assets/creatures/tripo/players/Troll_Warrior_Female_Tripo.glb",
@@ -2983,6 +3122,16 @@
    ],
    "said": "About the old bodies, use them somewhere, but prefer new tripo models",
    "said_on": "2026-12-22"
+  },
+  {
+   "model": "res://assets/creatures/tripo/players/Troll_Warrior_Male_Monstrous_2_Tripo.glb",
+   "on": "2026-12-22",
+   "pack": "tripo-player-bodies-2026-12",
+   "notables": [
+    "squat-and-filthy-troll",
+    "reeking-boil-infested-troll",
+    "misshapen-troll"
+   ]
   },
   {
    "model": "res://assets/creatures/tripo/players/Troll_Warrior_Male_Monstrous_Tripo.glb",
@@ -3003,6 +3152,14 @@
    ],
    "said": "About the old bodies, use them somewhere, but prefer new tripo models",
    "said_on": "2026-12-22"
+  },
+  {
+   "model": "res://assets/creatures/tripo/players/Uruk_Warrior_Male_2_Tripo.glb",
+   "on": "2026-12-22",
+   "pack": "tripo-player-bodies-2026-12",
+   "notables": [
+    "powerful-uruk-of-the-zaugurz-tribe"
+   ]
   },
   {
    "model": "res://assets/creatures/tripo/players/Uruk_Warrior_Male_Tripo.glb",
@@ -3028,6 +3185,14 @@
    "said_on": "2026-12-22"
   },
   {
+   "model": "res://assets/creatures/tripo/players/Zaugurz_Warrior_Male_2_Tripo.glb",
+   "on": "2026-12-22",
+   "pack": "tripo-player-bodies-2026-12",
+   "notables": [
+    "deft-durbuk-hai-slinger"
+   ]
+  },
+  {
    "model": "res://assets/creatures/tripo/players/Zaugurz_Warrior_Male_Tripo.glb",
    "on": "2026-12-22",
    "pack": "tripo-player-bodies-2026-12",
@@ -3037,98 +3202,6 @@
    ],
    "said": "About the old bodies, use them somewhere, but prefer new tripo models",
    "said_on": "2026-12-22"
-  },
-  {
-   "model": "res://assets/creatures/tripo/players/Troll_Warrior_Female_2_Tripo.glb",
-   "on": "2026-12-22",
-   "pack": "tripo-player-bodies-2026-12",
-   "notables": [
-    "troll-bitch",
-    "troll-mother",
-    "stone-troll-mother"
-   ]
-  },
-  {
-   "model": "res://assets/creatures/tripo/players/Troll_Warrior_Male_Monstrous_2_Tripo.glb",
-   "on": "2026-12-22",
-   "pack": "tripo-player-bodies-2026-12",
-   "notables": [
-    "squat-and-filthy-troll",
-    "reeking-boil-infested-troll",
-    "misshapen-troll"
-   ]
-  },
-  {
-   "model": "res://assets/creatures/tripo/players/Orc_Thief_Male_Tripo.glb",
-   "on": "2026-12-22",
-   "pack": "tripo-player-bodies-2026-12",
-   "notables": [
-    "gaunt-filthy-orc",
-    "wiry-and-furtive-looking-orc",
-    "bald-orc",
-    "soot-covered-orc",
-    "foul-malformed-orc",
-    "orkish-cook",
-    "orkish-undertaker",
-    "uruk-tarkhnarb-slave",
-    "small-suspicious-orc"
-   ]
-  },
-  {
-   "model": "res://assets/creatures/tripo/players/Orc_Shaman_Female_Tripo.glb",
-   "on": "2026-12-22",
-   "pack": "tripo-player-bodies-2026-12",
-   "notables": [
-    "squat-orkish-female",
-    "orkish-nurse"
-   ]
-  },
-  {
-   "model": "res://assets/creatures/tripo/players/Zaugurz_Warrior_Male_2_Tripo.glb",
-   "on": "2026-12-22",
-   "pack": "tripo-player-bodies-2026-12",
-   "notables": [
-    "deft-durbuk-hai-slinger"
-   ]
-  },
-  {
-   "model": "res://assets/creatures/tripo/players/Orc_Defensive_Warrior_Male_Tripo.glb",
-   "on": "2026-12-22",
-   "pack": "tripo-player-bodies-2026-12",
-   "notables": [
-    "warrior-of-the-urughash",
-    "orkish-warrior-of-the-tarkhnarb-tribe",
-    "bedraggled-orkish-warrior-of-the-morruhk",
-    "harsh-orkish-veteran",
-    "veteran-of-the-durbuk-hai",
-    "heavily-scarred-orc",
-    "strong-orc",
-    "brutish-grim-faced-orc-warrior"
-   ],
-   "mobs": [
-    "heavily-scarred orc"
-   ]
-  },
-  {
-   "model": "res://assets/creatures/tripo/players/Orc_Warrior_Shaman_Male_Tripo.glb",
-   "on": "2026-12-22",
-   "pack": "tripo-player-bodies-2026-12",
-   "notables": [
-    "lithe-devious-looking-durbuk-hai-shaman",
-    "cunning-durbuk-hai-shaman",
-    "skull-clad-shaman-of-the-ohurk-uai",
-    "brolg-shaman-of-the-ohurk-uai",
-    "orc-shaman",
-    "orkish-shaman-of-obvious-power"
-   ]
-  },
-  {
-   "model": "res://assets/creatures/tripo/players/Uruk_Warrior_Male_2_Tripo.glb",
-   "on": "2026-12-22",
-   "pack": "tripo-player-bodies-2026-12",
-   "notables": [
-    "powerful-uruk-of-the-zaugurz-tribe"
-   ]
   }
  ],
  "waiting": [
