@@ -6,12 +6,13 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "Skills and animations"
-implementers: ["02a725fe-e164-4782-b5b4-03d9faa32d39", "Skills and animations"]
 stage: "in-progress"
 branch: "feat/skill-acts-524-1222"
 worktree: "skill-acts-524-7f3b3c"
 stage_note: "Taken over on the laptop 2026-12-22; edits here, tests on arch from mume3d-skills and mume3d-libs-skills."
 assignment: {"session": "02a725fe-e164-4782-b5b4-03d9faa32d39", "name": "Skills and animations", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "skill-acts-524-7f3b3c", "branch": "feat/skill-acts-524-1222", "started": "2026-12-22T08:32:20Z"}
+implementers: ["02a725fe-e164-4782-b5b4-03d9faa32d39", "Skills and animations"]
+review: {"reviewer": "indemma-reviewer-medium (fresh subagent)", "model": "claude-opus-5-6", "day": "2026-12-22", "sha": "534f7033d7cb", "verdict": "land", "check": ["skill_acts_smoke"], "remaining": "others' sneaking faded and the hidden player's own translucency are not built; the user's look is outstanding", "source": "feat524-review-2.md in the side-session notes; libraries judged at b5dabeb1fb, checks TestCombatLines", "topic": {}, "recorded_by": "02a725fe-e164-4782-b5b4-03d9faa32d39"}
 ---
 
 # FEAT.524 — Skills through animation-library clips, and stealth
@@ -81,3 +82,15 @@ Built on both branches: "X fails to backstab you/Y." and "You fail to backstab Y
 ## Second review, 2026-12-22
 
 HOLD at libraries c6a1c09c88 and client 769bd4ad00, by a fresh reviewer, by reading. Findings 1 to 6 fixed with tests: the stab took a look-alike or lost a victim MUME had already removed; another's unnamed rite put the player into it; another's create focus read as corrupt; a second shoot or load showed busy; a bash typed with a cast stayed on the figure; two backstabbers shared one hold. Left: (7) an ordinary blow in the second of the thrust may turn the victim early; reserving the two would pass the blow queue's lag cap and cut the stab short, so it stays. (8) NOT BUILT though named in the scope: others' sneaking faded, and the hidden player's own translucency; the user decides with the look.
+
+## Independent review 2026-12-22 · 534f7033d7cb · indemma-reviewer-medium (fresh subagent)
+
+- reviewer: indemma-reviewer-medium (fresh subagent)
+- model: claude-opus-5-6
+- day: 2026-12-22
+- sha: 534f7033d7cb
+- verdict: land
+- check: skill_acts_smoke
+- remaining: others' sneaking faded and the hidden player's own translucency are not built; the user's look is outstanding
+- source: feat524-review-2.md in the side-session notes; libraries judged at b5dabeb1fb, checks TestCombatLines
+- recorded_by: 02a725fe-e164-4782-b5b4-03d9faa32d39
