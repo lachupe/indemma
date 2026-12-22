@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Found 2026-12-22 (Big Stabilization)
+
+Left over from FIX.1345: run.sh's own import (test_step_folders_godot) and a place_by_hand probe in the preflight report red when the machine has no room.
