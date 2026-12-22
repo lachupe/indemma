@@ -6,42 +6,44 @@ priority: "P2"
 area: "bake"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "a room no window solved stops the step by its name"}
+topic_plan: "self"
+fast_check: "tests/test_solve_regions.py"
+deep_check: "next normal bake"
 ---
 
 # BAKE.172 — A house room moved with its front into another block gets no height, silently: it must stop the bake by name
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the Bake session, 2026-12-22, board message 0eacb1a03ef6, on the reading of the night merge 2586ee1724: "Please file (4) yourself as a BAKE ticket: outcome is that such a room stops the bake by name instead of having no height silently."
+Outcome: a room that no height window solved stops step 5 by its name.
+Depends on: none. BAKE.156 changes the same functions and keeps the fault; whoever lands second takes the other in.
+Constraints: rule 1.8 of `docs/contracts/bake-rules.md` (never an empty result in the place of a missing one). No height of today's map changes.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: none changes.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- A room of the solve whose own block's window never solved it stops the step, and the message names the room and the block.
+- Today's map passes with every height as it is.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Fast: `tests/test_solve_regions.py`, a made-up house whose front moved past the halo into another block. Deeper: the next normal bake.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+By reading at 2586ee1724, never seen happening.
+
+- `bake/land/solve_regions.py` cuts the windows (blocks of 128 cells, halo 64) by the rooms' places BEFORE `house_solve.held()` moves the rooms of a marked house with their front (`follow_front()`, new in the 13:00 package).
+- `_per_room()` afterwards takes each room from the block of its place AFTER the move. If that block's window did not hold the old place, no payload of the owner has the room, the others are passed over, and the room is missing from the heights without a word.
+- It needs a front moved by more than the halo of 64 cells across a block's border. On 2026-12-22: 101 marked houses, 4 with a moved front, at most 27 cells, all in their block. So nothing is wrong today.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-22 (Europe/Berlin)
+Commit: none
+Implemented: nothing
+Validation: none
+Next action: a small worker after BAKE.156 has landed
+Blockers / unverified: none
