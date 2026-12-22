@@ -1002,6 +1002,11 @@ def main() -> None:
     parser.add_argument("--deep", help="thorough check, or why one is unnecessary")
     parser.add_argument("--verify", action="append", default=[], metavar="METHOD=RESULT",
                         help="new or route ID: repeat for combined verification, " + ", ".join(routes.METHODS))
+    parser.add_argument("--request", action="append", default=[], metavar="ID",
+                        help="new or set: add the player request (32 hex digits) or the ticket this one comes from")
+    parser.add_argument("--drop-request", action="append", default=[], metavar="ID",
+                        help="set, with --note=WHY: this request or ticket is not where this one comes from (only quoted, or"
+                             " linked by mistake); names the camera it gives up")
     parser.add_argument("--worker-size", help="new, route or set: estimated worker size (small, medium, large)")
     parser.add_argument("--strict", action="store_true", help="check: every record, not only those edited by hand and not published")
     args = parser.parse_args()
@@ -1017,6 +1022,40 @@ def main() -> None:
     else:
         records.fresh(ROOT)
         run(parser, args, load())
+
+
+def own_requests(given: list[str], rows: list[dict], ident: str = "", shortest: int = 32) -> list[str]:
+    wanted = list(dict.fromkeys(part for item in given for part in re.split(r"[,\s]+", item) if part))
+    held = by_id(rows)
+    wrong = [i for i in wanted if not re.fullmatch(rf"[0-9a-f]{{{shortest},32}}", i) and i not in held]
+    if wrong:
+        raise ValueError(f"name a request by its {shortest} to 32 hex digits or a ticket that exists, not {', '.join(wrong)}")
+    if ident and ident in wanted:
+        raise ValueError(f"{ident} cannot come from itself")
+    return wanted
+
+
+def link_requests(root: Path, row: dict, given: list[str], drop: list[str], note: str, rows: list[dict]) -> str:
+    """Add links to the ticket's requests; `drop` takes one away or sets a quoted one aside, and names the camera it held."""
+    import request_cameras
+    added, dropped = own_requests(given, rows, row["id"]), own_requests(drop, rows, shortest=8)
+    if dropped and not note.strip():
+        raise ValueError("--drop-request needs --note=WHY")
+    if both := set(added) & set(dropped):
+        raise ValueError(f"both linked and dropped: {', '.join(sorted(both))}")
+    links = [i for i in dict.fromkeys([*(row.get("requests") or []), *added]) if not any(request_cameras.same(i, d) for d in dropped)]
+    aside = [i for i in dict.fromkeys([*(row.get("dropped_requests") or []), *dropped]) if not any(request_cameras.same(i, a) for a in added)]
+    set_field(root, row, "requests", links)
+    if aside or row.get("dropped_requests"):
+        set_field(root, row, "dropped_requests", aside)
+    said = [f"requests {', '.join(links) or 'none'}"]
+    for name in dropped:
+        held = request_cameras.of_name(root, name, set())
+        what = [f"camera in room {c.room or 'unknown'} at {c.pose or 'an unknown pose'}" for c in held.cameras] + held.unclear
+        said.append(f"dropped {name}, which held {'; '.join(what) or 'no camera'}")
+    if note.strip():
+        append_note(root, row, f"{note} ({'. '.join(said)})", f"Request link {time.strftime('%Y-%m-%d')}")
+    return ". ".join(said)
 
 
 WRITERS = ("new", "route", "set", "stage", "pickup", "handover", "release", "close", "supersede", "note", "block", "unblock")
@@ -1059,7 +1098,25 @@ def run(parser: argparse.ArgumentParser, args: argparse.Namespace, rows: list[di
             if "---" in value or "\n" in value:
                 parser.error(f"invalid {key}")
             refinement[key] = value.strip()
-    if args.command == "route":
+    if args.request or args.drop_request:
+        if args.command not in ("new", "set") or (args.command == "set" and (args.value or args.priority or args.worker_size)):
+            parser.error("--request requires new, or set ID with no other change; --drop-request requires set ID")
+        if args.drop_request and (args.command == "new" or not (args.note or "").strip()):
+            parser.error("--drop-request requires set ID and --note=WHY")
+    if args.command == "new" and args.request:
+        try:
+            refinement["requests"] = own_requests(args.request, rows)
+        except ValueError as error:
+            parser.error(str(error))
+    if args.command == "set" and (args.request or args.drop_request):
+        row = next((r for r in rows if r["id"] == args.id), None)
+        if not row or row["status"] in FINAL:
+            parser.error("set ID --request=ID requires one active ticket")
+        try:
+            print(f"{args.id}: {link_requests(ROOT, row, args.request, args.drop_request, args.note or '', rows)}")
+        except ValueError as error:
+            parser.error(str(error))
+    elif args.command == "route":
         row = next((r for r in rows if r["id"] == args.id), None)
         if not row or not plan or row["status"] in FINAL or row.get("stage") in LANDED_STAGES:
             parser.error("route ID --verify METHOD=RESULT requires an active ticket before landing")
@@ -1091,6 +1148,8 @@ def run(parser: argparse.ArgumentParser, args: argparse.Namespace, rows: list[di
         path.parent.mkdir(exist_ok=True)
         with path.open("x") as file:
             file.write(front + f"# {ident} — {args.title.strip()}\n" + body)
+        if args.request and args.note:
+            append_note(ROOT, {"path": path.relative_to(ROOT).as_posix()}, args.note, f"Request link {time.strftime('%Y-%m-%d')}")
         status_store.append("ticket", {"ticket": ident, "title": args.title.strip()}, root=ROOT)
         print(path.relative_to(ROOT))
     elif args.command == "set" and args.worker_size:
