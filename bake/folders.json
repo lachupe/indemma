@@ -1785,6 +1785,7 @@
   "bake.tools.taken_walls_census",
   "bake.tools.two_surfaces_census",
   "bake.tools.verify",
+  "bake.tools.wall_furniture_census",
   "bake.verification.checks",
   "bake.verification.place_checks",
   "bake.verification.way_rules",

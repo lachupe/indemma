@@ -7254,6 +7254,27 @@
    "state": "open"
   },
   {
+   "id": "prop.wall_back",
+   "sees": "how far a standing piece whose place is a wall (a bed, a shelf, a counter) keeps from a side of stone: its full footprint in front of the wall's inner face, the face half a unit in at the room's drawn size (WALL_FACE, the kit's FACE_DEPTH); what hangs keeps to the wall's line, a hedge, rock or fence line keeps ROUGH_INSET; and clear of the opening by OPENING_HALF. One rule for the bake's plan (placement()) and the game's own search (PropSlots); the game searches again only for what it alone knows: a cave's rock, a climb, a displaced or wide door, scenery in the way (FIX.1424)",
+   "stage": "game runtime",
+   "owner": "src/shared/rooms/prop_plan.gd:wall_backs",
+   "record": "data/world/room_tiles.bin",
+   "readers": [
+    "bake/room_tiles/room_emit.gd",
+    "src/runtime/rooms/map_props.gd",
+    "src/runtime/rooms/prop_slots.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/prop_footprint_smoke.gd",
+    "tests/room_tiles_smoke.gd"
+   ],
+   "drawn_check": "bake/tools/wall_furniture_census.py: no standing piece of the baked plans reaches past the inner face of a side of stone",
+   "ticket": "FIX.1424",
+   "state": "settled"
+  },
+  {
    "id": "prop.wall_seat",
    "sees": "where a thing at a wall stands in a cave shell's room: on its rock, its keep off it, or nowhere where the rock fills the wall's line (never inside the rock); a set of columns the words lay out (MapProps.arrange()) is drawn back towards the room's middle until it stands clear (CaveRoomField.clear_of_rock())",
    "stage": "runtime props",
