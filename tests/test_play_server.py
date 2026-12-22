@@ -16,7 +16,7 @@ sys.path[:0] = [ROOT]
 from bake.shared import map_seed  # noqa: E402
 from bake.shared.map_seed import Exit, Room, Seed  # noqa: E402
 from tools import play_story  # noqa: E402
-from tools.play_server import attendance, front, plans, reactions, relay, server, stand_in, wire  # noqa: E402
+from tools.play_server import attendance, front, joined, plans, reactions, relay, server, stand_in, wire  # noqa: E402
 
 
 def room(number, name, exits, flags=()):
@@ -385,6 +385,83 @@ class Playing(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(guard.shown("secret"), "<pass phrase>")
 
 
+class Joining(unittest.IsolatedAsyncioTestCase):
+    async def asyncSetUp(self):
+        self.folder = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.folder)
+        self.released = os.path.join(self.folder, "indemma")
+        self.checkout = os.path.join(self.folder, "godot", "app_userdata", "Indemma")
+        for game in (self.released, self.checkout):
+            os.makedirs(game)
+        patch = mock.patch.dict(os.environ, {"INDEMMA_PLAY_RUN": self.folder, "XDG_DATA_HOME": self.folder})
+        patch.start()
+        self.addCleanup(patch.stop)
+        self.one = server.PlayServer("j", server.JOINED, self.folder)
+        await self.one.open()
+        self.addAsyncCleanup(self.one.stop)
+
+    def calls(self):
+        return [os.path.join(game, "inspector", "join.json") for game in (self.released, self.checkout)]
+
+    async def visit(self, token):
+        reader, writer = await asyncio.open_connection("127.0.0.1", self.one.drive_port)
+        writer.write(json.dumps({"token": token}).encode() + b"\n")
+        await writer.drain()
+        return reader, writer
+
+    async def test_released_games_and_checkouts_are_both_called_in_private(self):
+        for path in self.calls():
+            with open(path) as handle:
+                self.assertEqual(json.load(handle), {"port": self.one.drive_port, "token": self.one.token, "answer": self.one.answer_token})
+            self.assertEqual(os.stat(path).st_mode & 0o777, 0o600)
+
+    async def test_the_first_game_to_answer_ends_the_call(self):
+        reader, writer = await self.visit(self.one.token)
+        writer.write(json.dumps({"ready": True, "problem": "", "about": {"version": "9"}}).encode() + b"\n")
+        await writer.drain()
+        self.assertTrue((await self.one.answer({"command": "ready 5"}))["ok"])
+        self.assertFalse(any(os.path.exists(path) for path in self.calls()))
+        writer.close()
+
+    async def test_the_server_shows_the_game_that_it_wrote_the_call(self):
+        reader, writer = await self.visit(self.one.token)
+        self.assertEqual(await asyncio.wait_for(reader.readline(), 5), self.one.answer_token.encode() + b"\n")
+        writer.close()
+
+    async def test_a_call_that_nobody_takes_is_taken_back(self):
+        with mock.patch.object(server, "CALL_S", 0):
+            await self.one.watch_call()
+        self.assertTrue(self.one.stopped.is_set())
+        self.assertFalse(any(os.path.exists(path) for path in self.calls()))
+
+    async def test_another_server_s_call_stays(self):
+        with open(self.calls()[0], "w") as handle:
+            json.dump({"port": 1, "token": "other"}, handle)
+        joined.take_back(self.one.token)
+        self.assertEqual([os.path.exists(path) for path in self.calls()], [True, False])
+
+    async def test_a_call_that_cannot_be_written_everywhere_is_taken_back(self):
+        os.remove(self.calls()[1])
+        os.makedirs(self.calls()[1])
+        two = server.PlayServer("j2", server.JOINED, tempfile.mkdtemp(dir=self.folder))
+        with self.assertRaises(OSError):
+            await two.open()
+        self.assertFalse(os.path.exists(self.calls()[0]))
+        two.record.close()
+        for listening in (two.game, two.drive, two.control):
+            listening.close()
+
+    async def test_a_wrong_token_is_turned_away(self):
+        reader, writer = await self.visit("wrong")
+        self.assertEqual(await asyncio.wait_for(reader.read(), 5), b"")
+        self.assertTrue(all(os.path.exists(path) for path in self.calls()))
+        writer.close()
+
+    async def test_the_visitor_neither_logs_in_nor_speaks_as_mume(self):
+        for command in ("login", "enter", "world text A troll roars."):
+            self.assertFalse((await self.one.answer({"command": command}))["ok"], command)
+
+
 class Plans(unittest.TestCase):
     def test_every_plan_reads_and_uses_known_commands(self):
         for name in plans.names():
@@ -409,6 +486,16 @@ class Plans(unittest.TestCase):
         self.assertNotIn("never", asked)
         self.assertIn("mark failed x | two: `is a b`: it is c", asked)
         self.assertEqual(asked[-1], "mark ended x | 1 of 3 steps passed")
+
+    def test_a_plan_of_separate_cases_goes_on_after_a_failure_but_not_after_its_first_step(self):
+        text = "asks: a?\nworld: either\ntouches: nothing\nfailure: goes on\none\n  %s\ntwo\n  is a b\nthree\n  wait 1\n"
+
+        def ask(command):
+            return {"ok": not command.startswith("is"), "error": "it is c"}
+        self.assertEqual([ok for _, ok, _ in plans.run(plans.parse("x", text % "ready"), ask)], [True, False, True])
+        self.assertEqual([ok for _, ok, _ in plans.run(plans.parse("x", text % "is a b"), ask)], [False])
+        with self.assertRaises(plans.PlanError):
+            plans.parse("x", (text % "ready").replace("goes on", "maybe"))
 
     def test_on_the_real_mume_a_reaction_only_watches(self):
         live = reactions.Reactions(live=True)

@@ -95,6 +95,8 @@ var group: GroupState = readers.group
 var session_controller: SessionController = SessionController.new(readers, contexts)
 var error_ring: ErrorRing = ErrorRing.new()
 var _error_ring_added: bool = false
+var inspector := Inspector.new(contexts)
+var inspector_attach := InspectorAttach.new(contexts, inspector)
 var world_hover := WorldHover.new()
 var mob_db: MobDatabase = readers.mob_db
 var combat_feed: CombatFeed = readers.combat_feed
@@ -1022,6 +1024,8 @@ func setup_ui() -> void:
 	hud.info.selection = func() -> int: return combat.targets.shown_id()
 	hud.info.set_developer(hud.menu.registry.developer)
 	hud.menu.registry.developer_changed.connect(hud.info.set_developer)
+	add_child(inspector)
+	add_child(inspector_attach)
 	hud.info.dossier_source = func() -> Dictionary: return _attach_art(RoomDossier.build(dossier_sources(), body_view.current), body_view.current)
 	session_controller.friends.changed.connect(refresh_present)
 	session_controller.friends.changed.connect(func() -> void:

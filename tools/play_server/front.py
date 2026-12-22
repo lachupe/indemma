@@ -14,7 +14,7 @@ import time
 from tools import play_story
 from tools.play_server import attendance, plans, server
 
-HELP = """The client: ready [SECONDS] | connect | login | enter | send TEXT | typed TEXT | walk ROOM | find WORDS | state | log [N] | wait SECONDS
+HELP = """The client: ready [SECONDS] | connect | login | enter | send TEXT | typed TEXT | walk ROOM | rooms WORDS | state | log [N] | wait SECONDS
             (a client may first wait for one of the machine's Godot slots: `status` says so, `ready` waits)
 Its interface: buttons [WORDS] | press WORDS | click X Y | rclick X Y | key Ctrl+K | type HINT|TEXT | windows | shot NAME
 Inside the engine: look [PATH] | set PATH VALUE | call PATH [ARGUMENTS] | engine | follow PATH | unfollow PATH
@@ -23,6 +23,7 @@ The data flow: watch [since=N] [from=mume|core|engine|client|guard|server|test|n
               feed PACKAGE JSON (as if the core had made it) | hold | step [N] | go
 The screen: placed (each line of MUME's and the tabs it landed in) | lands [2s] TAB[,TAB] WORDS | lands nowhere WORDS
             read [WINDOW] (the words in the open windows) | reads [5s] WINDOW WORDS
+Inside: about | errors | frames | dialogs [NAME] | story [SECONDS] | find WORD (a node's name or kind) | moment NAME (keep the last ten minutes) | save NAME
 Checks: expect [15s] [from=WHO] PATTERN | is [5s] PATH VALUE | isnt [5s] PATH VALUE | has [5s] PATH WORDS | above [5s] PATH NUMBER
 React: react NAME [from=WHO] /PATTERN/ do COMMAND | unreact NAME | reactions | note WORDS
 The stand-in: world text WORDS | world gmcp PACKAGE JSON | world person NAME | world room ID | world void | world raw HEX
@@ -72,6 +73,16 @@ def start(name, world="stand-in", pictures=False, size="1600x900"):
             return answer
         time.sleep(0.2)
     return {"ok": False, "error": "the play server did not start, see server.log", "folder": folder}
+
+
+def join(name, seconds=30):
+    began = start(name, server.JOINED)
+    if not began["ok"]:
+        return began
+    answers = do(name, ["ready %d" % seconds, "about"])
+    if not answers[-1]["ok"]:
+        request(name, "stop")
+    return answers[-1]
 
 
 def do(name, commands):
@@ -170,6 +181,8 @@ TOOLS = [
          "world=mume connects to the real MUME: it only looks at the greeting until the player attends in their own terminal.",
          {"session": SESSION, "world": {"type": "string", "enum": list(server.WORLDS)}, "pictures": {"type": "boolean"},
           "size": {"type": "string"}}),
+    tool("play_join", "Look into the game the player is running now: needs its developer options on. Send, press, set, call, feed and hold act in "
+         "the player's game and as their character: do it only while they are there and asked for it. Then use play_do with session=joined.", {}),
     tool("play_do", "Run commands in order, stopping at the first that fails.\n" + HELP,
          {"session": SESSION, "commands": {"type": "array", "items": {"type": "string"}}}, ["commands"]),
     tool("play_picture", "Take a picture of the game window and return it.", {"session": SESSION, "name": {"type": "string"}}, ["name"]),
@@ -184,6 +197,9 @@ def call(name, given):
     session = str(given.get("session") or "play")
     if name == "play_start":
         answer = start(session, given.get("world", "stand-in"), bool(given.get("pictures")), given.get("size", "1600x900"))
+        return [words_of(answer)], not answer["ok"]
+    if name == "play_join":
+        answer = join("joined")
         return [words_of(answer)], not answer["ok"]
     if name == "play_do":
         answers = do(session, [str(c) for c in given.get("commands", [])])
