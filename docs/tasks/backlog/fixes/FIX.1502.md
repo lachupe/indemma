@@ -6,45 +6,113 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "A ground cover bush changes level at 83 and 28 px of its own height on every preset, and no batch is made without its scale"}
+topic_plan: "self"
+fast_check: "far_levels_smoke"
+deep_check: "cover_plan_smoke"
 ---
 
 # FIX.1502 — Bushes of the ground cover are drawn in their coarsest shape even close up, on every graphics setting
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-22, on a laptop picture: "huge leafs. Plausible or a bug?" The cover's part of it, found by the second review of FIX.1500 (F3).
+Outcome: every batch of pieces (a MultiMesh) tells Godot how large its pieces are drawn, at one place no maker can forget; the ground cover's bushes change shape at the size they are seen at, on every preset. Pieces without levels, placement and the bake are unchanged.
+Depends on: FIX.1500 (FEAT.728 under it). PERF.178 (perf/dial-lod-1222) lands first and needs the change under "Merge" below.
+Constraints: ADR 0212 (one owner for a fact), the facts `far.bias` and PERF.178's `level.bias`.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: new: `batch.scale`, `src/runtime/render/draw_reach.gd:batch`
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- A ground cover bush 1.4 m high changes at 83 and 28 px of its own height on Laptop, Balanced and Full, not at 1,693 and 564.
+- No `MultiMeshInstance3D.new()` in `src/` outside `DrawReach`; no batch without a stated scale.
+- The scale, the far ring's factor and the dial's share are each multiplied once.
+- The user has seen a before and after picture of a near ground bush, and the FPS on the laptop.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Fast: `far_levels_smoke` (check_batches), `test_fact_owners`. Deep: `cover_plan_smoke`, `forest_filler_smoke`, `instance_surround_smoke`, `graphics_settings_smoke`; with PERF.178 `distance_dial_smoke` and `filler_dial_smoke`.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+**Cause, by reading** (Godot 4.7.2: `render_forward_clustered.cpp` takes key * node scale * lod_bias / distance to the batch's box; the instances' scale is not in it):
+
+| maker | fault in the code | draws today |
+|---|---|---|
+| `cover_clutter.gd` batch_of | yes: bushes 0.069 to 0.074 m in the file, drawn 12 to 20 times larger | yes, on the world's land only (not in Bree or another space) |
+| `surround_cover.gd` | yes: `grass_large` drawn 9 times larger | yes, round a space's storey that has no frame land of its own |
+| `band_kit.gd` band_flush | yes | no: `RoomBands.build_band()` has no caller (architecture_smoke forbids one) |
+| `room_marks.gd` lay_mark | yes | no: `lay_steep_mark()` has no caller |
+| `map_filler.gd` lay_shadows (found here) | yes: the forest band's shadow-only layers | yes, with Tree shadows near |
+
+Not "always the coarsest": a batch covers 2 by 2 rooms, and where the eye stands inside its box Godot draws the finest level whatever the bias. The fault shows from the map camera and for batches in front of the eyes. Whether the user's own picture shows a cover bush is not known; FEAT.728's trees fit it too.
+
+**Change** (07015126de): `DrawReach.batch(instances, largest_scale)` is the one maker of a MultiMeshInstance3D; all 35 places go through it. The registry row `batch.scale` forbids another, and a bare number as the scale outside eight drawers of sheets and marks without levels. Other pieces with levels whose scale is over 1 and was not told get finer too: the cover's own models (gorse, heather, reeds, boulders, 1.1 to 1.6 times), cave pillars, the envelope's rocks. These are not counted. `band_kit` and `room_marks` are dead code; not deleted here.
+
+**One owner.** The scale is a batch's own part; `DrawReach.far()` and `FarField` multiply `FAR_BIAS` onto it, for the far ring's layers only (the cover is none). The probe's `far_level_*` rows multiply onto the bias they find and put it back.
+
+**Bake: no.** Only `src/runtime`, `tests` and `docs` change; the bake runs and stamps none of them (`test_godot_reach` passes).
+
+**Counts**: the cover's drawn bushes, triangles, by Godot's rule at 1920x1080, Forward+. Placement is CoverPlan's rule redone in Python on the shipped world; steep ground, house feet and door swings are left out, walking area and ways are approximate, the zoom's shrinking is not in "after". Near / middle / far shape: 2,550 / 480 / 126. Balanced and Full differ only far out. Room 117089 (Bree) is a space of its own, where the ground cover is not drawn: 0 before and after at every view.
+
+| room | setting | view | bushes near/middle/far before | triangles | after | triangles | each bush by its own size | after, with the dial's levels | after, all from the middle |
+|---|---|---|---|---|---|---|---|---|---|
+| 21662 | Laptop | zoom 21 | 0/0/3 | 378 | 1/2/0 | 3,510 | 3,510 | 3,510 | 732 |
+| 21662 | Laptop | zoom 40 | 0/0/4 | 504 | 0/1/3 | 858 | 858 | 858 | 858 |
+| 21662 | Laptop | zoom 110 | 0/0/12 | 1,512 | 0/0/12 | 1,512 | 1,512 | 1,512 | 1,512 |
+| 21662 | Laptop | eyes, mean of 4 (worst 2,298) | 0/0/4 | 441 | 0/2/1 | 1,238 | 1,238 | 1,238 | 618 |
+| 21662 | Balanced | zoom 21 | 0/0/7 | 882 | 1/6/0 | 5,430 | 5,430 | 4,722 | - |
+| 21662 | Balanced | zoom 40 | 0/0/10 | 1,260 | 0/2/8 | 1,968 | 1,968 | 1,968 | - |
+| 21662 | Balanced | zoom 110 | 0/0/21 | 2,646 | 0/0/21 | 2,646 | 2,646 | 2,646 | - |
+| 21662 | Balanced | eyes, mean of 4 (worst 5,658) | 0/0/8 | 976 | 0/6/2 | 3,100 | 2,924 | 2,570 | - |
+| 21662 | Full | zoom 21 | 0/0/7 | 882 | 1/6/0 | 5,430 | 5,430 | 4,722 | - |
+| 21662 | Full | zoom 40 | 0/0/10 | 1,260 | 0/2/8 | 1,968 | 1,968 | 1,968 | - |
+| 21662 | Full | zoom 110 | 0/0/21 | 2,646 | 0/0/21 | 2,646 | 2,646 | 2,646 | - |
+| 21662 | Full | eyes, mean of 4 (worst 5,658) | 0/0/8 | 1,008 | 0/6/2 | 3,132 | 2,955 | 2,601 | - |
+| 8778 | Laptop | zoom 21 | 0/0/0 | 0 | 0/0/0 | 0 | 0 | 0 | 0 |
+| 8778 | Laptop | zoom 40 | 0/0/13 | 1,638 | 0/7/6 | 4,116 | 2,346 | 1,638 | 1,638 |
+| 8778 | Laptop | zoom 110 | 0/0/44 | 5,544 | 0/0/44 | 5,544 | 5,544 | 5,544 | 5,544 |
+| 8778 | Laptop | eyes, mean of 4 (worst 5,550) | 0/0/12 | 1,449 | 0/2/10 | 2,068 | 1,714 | 1,803 | 1,449 |
+| 8778 | Balanced | zoom 21 | 0/0/0 | 0 | 0/0/0 | 0 | 0 | 0 | - |
+| 8778 | Balanced | zoom 40 | 0/0/14 | 1,764 | 0/8/6 | 4,596 | 2,472 | 1,764 | - |
+| 8778 | Balanced | zoom 110 | 0/0/117 | 14,742 | 0/0/117 | 14,742 | 14,742 | 14,742 | - |
+| 8778 | Balanced | eyes, mean of 4 (worst 12,858) | 0/0/39 | 4,914 | 0/2/37 | 5,534 | 5,180 | 5,268 | - |
+| 8778 | Full | zoom 21 | 0/0/0 | 0 | 0/0/0 | 0 | 0 | 0 | - |
+| 8778 | Full | zoom 40 | 0/0/14 | 1,764 | 0/8/6 | 4,596 | 2,472 | 1,764 | - |
+| 8778 | Full | zoom 110 | 0/0/117 | 14,742 | 0/0/117 | 14,742 | 14,742 | 14,742 | - |
+| 8778 | Full | eyes, mean of 4 (worst 12,858) | 0/0/39 | 4,914 | 0/2/37 | 5,534 | 5,180 | 5,268 | - |
+| 8830 | Laptop | zoom 21 | 0/0/43 | 5,418 | 27/16/0 | 76,530 | 51,690 | 76,530 | 18,870 |
+| 8830 | Laptop | zoom 40 | 0/0/45 | 5,670 | 0/40/5 | 19,830 | 17,352 | 19,830 | 15,228 |
+| 8830 | Laptop | zoom 110 | 0/0/77 | 9,702 | 0/0/77 | 9,702 | 9,702 | 9,702 | 9,702 |
+| 8830 | Laptop | eyes, mean of 4 (worst 78,876) | 0/0/37 | 4,662 | 21/12/4 | 59,120 | 49,274 | 58,766 | 12,450 |
+| 8830 | Balanced | zoom 21 | 0/0/100 | 12,600 | 48/52/0 | 147,360 | 110,100 | 147,360 | - |
+| 8830 | Balanced | zoom 40 | 0/0/183 | 23,058 | 0/122/61 | 66,246 | 55,272 | 66,246 | - |
+| 8830 | Balanced | zoom 110 | 0/0/305 | 38,430 | 0/0/305 | 38,430 | 38,430 | 38,430 | - |
+| 8830 | Balanced | eyes, mean of 4 (worst 158,598) | 0/0/154 | 19,372 | 36/49/68 | 125,194 | 107,948 | 122,894 | - |
+| 8830 | Full | zoom 21 | 0/0/100 | 12,600 | 48/52/0 | 147,360 | 110,100 | 147,360 | - |
+| 8830 | Full | zoom 40 | 0/0/183 | 23,058 | 0/122/61 | 66,246 | 55,272 | 66,246 | - |
+| 8830 | Full | zoom 110 | 0/0/353 | 44,478 | 0/0/353 | 44,478 | 44,478 | 44,478 | - |
+| 8830 | Full | eyes, mean of 4 (worst 160,110) | 0/0/176 | 22,113 | 36/49/90 | 127,935 | 110,688 | 125,634 | - |
+
+8830 is the room with most bushes round it, the worst case found. Shadows: the cover casts none.
+
+**One scale for a batch of mixed sizes** (0.9 to 1.4 m): the small ones draw finer than needed. Cost in the three named rooms at most 2,100 triangles, in 8830 24,800 on Laptop and 37,300 on Balanced (zoom 21). Left as it is.
+
+**Bushes from their middle shape on Laptop** (not built): last column. It takes 8830 at zoom 21 from 76,530 to 18,870. A choice after the FPS run; with `--method=mobile` Barrier detail is light and they start there already.
+
+## Merge
+
+- With 2613c95e80 (PERF.178): git merges without a conflict, but the result is wrong until this is applied: `storage/vegetation-1222/cover-bias/on-2613.patch` (on both machines). PERF.178 gives the cover the scale through the dial's share (`DialLevels.STAND`), because the batch had none; with both, a bush keeps full detail however small the dial draws it. The patch deletes STAND. Without it `distance_dial_smoke` cover_levels() is red.
+- With FIX.1414 (0fd216aff3) and origin/main (4d94045b67): clean, no shared rule.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-22, before any Godot run
+Commit: 07015126de on fix/1502-cover-bias-1222, on top of FIX.1500's c4118624e5
+Implemented: code, registry row, test, docs
+Validation: Python only: test_fact_owners, test_launcher_export, test_facts_merge, test_cover_forbid, test_dial_class_forbid, test_folder_split, test_godot_reach, test_data_not_code pass, test_plant_levels passes with one skip. No parse check, Godot test, gate, picture or FPS yet
+Next action: a fresh review, then after the bake the tests above and `tools/quick_gate.sh --landing`; pictures and FPS on the laptop; the user looks
+Blockers / unverified: looks and FPS; the middle-shape choice on Laptop
 
 ## Finding 2026-12-22
 
