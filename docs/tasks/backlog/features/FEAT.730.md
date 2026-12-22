@@ -49,3 +49,7 @@ Blockers / unverified: <explicit, or none>
 ## Note 2026-12-22
 
 2026-12-22, the user chose the walls of Rivendell's great house: 'Go for C then', a white stone shell with a wooden heart (ADR 0174). The pale-wood wall set of FEAT.730 is for inside faces; outside faces need white stone with round-headed oak windows, stone piers with arches, a stone balustrade. Study: indemma-knowledge readings/rivendell-2026-12-22.
+
+## Note 2026-12-22
+
+2026-12-22, the user of the arch with its bronze and silver doors (studio picture): 'Your art looks awesome'. Merged into feat/house-everywhere-1222 @ ab52aeed48; open: two stand-in rows (tools/model_stand_ins.gd, Godot), smokes, a look in the game.
