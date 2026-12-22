@@ -1,15 +1,15 @@
 ---
 id: "FIX.1224"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
 landed: "3c707077348f 2026-12-17"
-stage: "live"
-stage_note: "Coordinator \u00b7 identify builder with ticket_review.py attribute FIX.1224 --session=ID \u00b7 Coordinator \u00b7 blocked \u00b7 set a verification method and pass condition with task_index.py route"
+implementers: ["db542ac0-5eb8-5e4d-b6e7-e5644d9a611e"]
+review: {"reviewer": "fresh reviewer (not named)", "day": "2026-12-17", "sha": "3c70707734", "verdict": "land", "check": ["test_godot_slot.py"], "source": "<storage>/ticket-analysis-1216/landing-bugs-1224-1223-review.md", "landed": "3c707077348f 2026-12-17", "topic": {}, "recorded_by": "de1f7735-7aa1-43a8-b8e6-bbcdf0609d17"}
 ---
 
 # FIX.1224 — test_godot_slot test_stagger fails the landing gate on timing (1.91 s < 1.95 s)
@@ -61,3 +61,13 @@ Blockers / unverified: none
 ## Independent review
 
 Reviewer: a fresh reviewer, 2026-12-17. Judged SHA: 3c70707734. That is the landed commit. Verdict: LAND. Original: <storage>/ticket-analysis-1216/landing-bugs-1224-1223-review.md.
+
+## Independent review 2026-12-17 · 3c70707734 · fresh reviewer (not named)
+
+- reviewer: fresh reviewer (not named)
+- day: 2026-12-17
+- sha: 3c70707734
+- verdict: land
+- check: test_godot_slot.py
+- source: <storage>/ticket-analysis-1216/landing-bugs-1224-1223-review.md
+- recorded_by: de1f7735-7aa1-43a8-b8e6-bbcdf0609d17
