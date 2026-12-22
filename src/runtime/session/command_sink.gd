@@ -16,6 +16,7 @@ var auto_commands: AutoCommands
 var auto_wait: Callable
 var player_sent: Callable
 var world_wait: Callable
+var withheld: Callable
 var _sending_auto: bool = false
 
 static func over(link: MumeLink) -> CommandSink:
@@ -44,7 +45,7 @@ func refusal() -> String:
 		return NOT_CONNECTED
 	if not current.is_driving():
 		return OBSERVING
-	return ""
+	return str(withheld.call()) if withheld.is_valid() else ""
 
 func driving() -> bool:
 	return refusal().is_empty()

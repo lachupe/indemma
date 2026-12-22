@@ -6,7 +6,7 @@ const KIND_OF_VERB: Dictionary[String, String] = {"alias": "aliases", "bind": "b
 	"button": "buttons", "action": "actions"}
 const KIND_TITLES: Dictionary[String, String] = {"aliases": "Aliases", "bindings": "Keys and clicks", "vars": "Variables",
 	"buttons": "Buttons", "actions": "Actions, gags, levels and marks"}
-const RULE_VERBS: Array[String] = ["action", "gag", "level", "mark", "reaction"]
+const RULE_VERBS: Array[String] = ["action", "gag", "level", "mark", "reaction", "event"]
 const ZONES: Array[String] = ["log", "comms", "toast"]
 const LABEL_LETTERS: int = 16
 const ROOT: String = "user://"
@@ -464,6 +464,7 @@ static func parse_rule(verb: String, args: String) -> Dictionary:
 		"gag": return parse_gag(args)
 		"level": return parse_level(args)
 		"mark": return parse_mark(args)
+		"event": return parse_event(args)
 		_: return parse_reaction(args)
 
 static func parse_action(args: String) -> Dictionary:
@@ -482,6 +483,21 @@ static func parse_action(args: String) -> Dictionary:
 	var label: Dictionary = head[0]
 	return {"label": label["label"], "pattern": pattern, "commands": CommandEngine.unbrace(text.substr(equals + 1).strip_edges()),
 		"on": label["on"], "gag": false, "rule": "action"}
+
+static func parse_event(args: String) -> Dictionary:
+	var head: Array = label_of(args.strip_edges())
+	if head.size() > 2:
+		return {"error": str(head[2])}
+	var text: String = head[1]
+	var equals: int = text.find("=")
+	var commands: String = CommandEngine.unbrace(text.substr(equals + 1).strip_edges()) if equals >= 0 else ""
+	if commands.strip_edges().is_empty():
+		return {"error": "#event wants [>label] NAME={COMMANDS} (#help events lists the names)"}
+	var event: String = text.substr(0, equals).strip_edges()
+	if not EventNames.is_known(event):
+		return {"error": "#event: %s is no event (#help events lists them)" % event}
+	var label: Dictionary = head[0]
+	return {"label": label["label"], "pattern": event, "commands": commands, "on": label["on"], "gag": false, "rule": "event"}
 
 static func parse_gag(args: String) -> Dictionary:
 	var head: Array = label_of(args.strip_edges())
@@ -694,6 +710,8 @@ static func action_line(action: Dictionary) -> String:
 			return "#mark %s%s=%s" % [head, pattern.replace("=", "\\="), mark_words(action)]
 		"reaction":
 			return "#reaction %s%s %s" % [head, pattern, reaction_words(action)]
+		"event":
+			return "#event %s%s={%s}" % [head, pattern, action["commands"]]
 	return "#action %s%s={%s}" % [head, pattern.replace("=", "\\="), action["commands"]]
 
 static func mark_words(action: Dictionary) -> String:

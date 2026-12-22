@@ -67,6 +67,7 @@ func _init(session_readers: SessionReaders, session_ports: Contexts) -> void:
 
 func release() -> void:
 	sink.release()
+	events = null
 	console = null; hud = null; group = null; vitals = null; room_chars = null; occupants = null; collector = null; verbs = null; offline_doors = null
 	combat_feed = null; room_event_feed = null; combat = null; combat_camera = null; travel_zoom = null; rig = null; actor = null
 	objects_view = null; xml_stream = null; scout = null; weather = null; weather_view = null; lighting = null
@@ -94,6 +95,7 @@ var important_log: ImportantLog = null
 var tell_receipts := LastTeller.new()
 var auto_commands := AutoCommands.new()
 var sink := CommandSink.new()
+var events := ClientEvents.new()
 var verbs := ClientVerbs.new()
 var mapedit_requests := MapeditRequest.new()
 var log_menu := LogMenu.new()
@@ -359,6 +361,13 @@ func setup_link() -> void:
 	PackageRouter.of(ports.session.link_now()).on_every(func(package: String, payload: Variant) -> void:
 		if commands != null and not commands.scripts.runs.is_empty() and gate.playing():
 			commands.scripts.hear_package(package, payload))
+	if commands != null:
+		sink.withheld = commands.withheld
+		events.engine = commands.engine
+		events.playing = gate.playing
+		events.targets = combat.targets
+		events.raised.connect(commands.hear_event)
+		events.listen(PackageRouter.of(ports.session.link_now()), lifecycle, important_log)
 	PackageRouter.of(ports.session.link_now()).on_error(func(code: String, message: String) -> void:
 		console.write_notice("MMapper refused that (%s): %s" % [code, message], "#ef2929")
 	)

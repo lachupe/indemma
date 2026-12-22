@@ -6178,6 +6178,26 @@
    "state": "settled"
   },
   {
+   "id": "client.event_rules",
+   "sees": "which events a player's #event rule may name and when it runs: the client's own events, every package the decoder knows, a kind of line by its id; once per event, its fields as $event.FIELD, after the readers hold the package; not for what an event rule itself caused; outside play only connected, disconnected and left, with nothing sent to MUME",
+   "stage": "6 game",
+   "owner": "src/runtime/hud/event_names.gd:is_known",
+   "record": "data/config/docs/MANUAL.txt",
+   "readers": [
+    "src/runtime/hud/input_profile.gd",
+    "src/runtime/hud/command_engine.gd",
+    "src/runtime/app/client_events.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/client_events_smoke.gd"
+   ],
+   "drawn_check": "tests/client_events_smoke.gd (a made package runs its rule once with its fields; an unknown name is refused; a target rule that targets does not loop; with the link down client commands run and nothing is sent)",
+   "ticket": "FEAT.541",
+   "state": "settled"
+  },
+  {
    "id": "client.scripts",
    "sees": "whether a player's GDScript file or #gd expression runs: only with the player's own switch on, only from the player's own rules or typing, never from an include, an import or an AI reply",
    "stage": "6 game",

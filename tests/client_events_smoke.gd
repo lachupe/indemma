@@ -1,0 +1,272 @@
+# tier: fast
+extends "res://tests/test_support.gd"
+
+var ROOT: String = "user://client_events_smoke-%d" % OS.get_process_id()
+var failed: bool = false
+var sent: Array[String] = []
+var notes: Array[String] = []
+var bad: Array[String] = []
+var now: float = 100.0
+var in_play: bool = true
+var targeted: Array[String] = []
+var current: CommandEngine
+
+func _initialize() -> void:
+	call_deferred("run")
+
+func engine() -> CommandEngine:
+	var made := CommandEngine.new()
+	made.tree = ConfigTree.new(ROOT)
+	made.send = func(text: String) -> void: sent.append(text)
+	made.said.connect(func(text: String, is_bad: bool) -> void:
+		notes.append(text)
+		if is_bad:
+			bad.append(text))
+	made.clock = func() -> float: return now
+	made.listening = func() -> bool: return in_play
+	made.handlers["target"] = func(args: String, _context: Dictionary) -> void:
+		targeted.append(args)
+		current.hear_event("target", {"word": args, "name": args})
+	current = made
+	clear()
+	return made
+
+func clear() -> void:
+	sent.clear()
+	notes.clear()
+	bad.clear()
+	targeted.clear()
+
+func typed(made: CommandEngine, line: String) -> void:
+	clear()
+	made.run_typed(line)
+
+func fields() -> void:
+	var made: CommandEngine = engine()
+	typed(made, "#event >hurt Char.Vitals={say $event.hp of $event.maxhp}")
+	check(bad.is_empty() and notes.size() == 1, "a rule for a package is taken: %s" % [notes])
+	check(made.wants_event("Char.Vitals") and not made.wants_event("Char.Name"), "only the package a rule names is wanted")
+	check_eq(made.hear_event("Char.Vitals", {"hp": 40.0, "maxhp": 120.0}), 1, "the package runs its rule once")
+	check_eq(sent, ["say 40 of 120"], "with the package's fields, whole numbers written whole")
+	check_eq(made.hear_event("Char.Name", {"name": "Kili"}), 0, "a package no rule names runs nothing")
+	typed(made, "#event Group.Set={say $event.1.name $event.0.at.room $event.0.lead}")
+	made.hear_event("Group.Set", [{"name": "Kili", "at": {"room": 7}, "lead": true}, {"name": "Balin"}])
+	check_eq(sent, ["say Balin 7 true"], "a list is read by its index, a nested field with dots")
+	typed(made, "#event Char.Name={say [$event.door$event.nothing]}")
+	made.hear_event("Char.Name", {"door": {"a": 1}, "nothing": null})
+	check(sent == ["say []"] and notes.size() == 3, "a field that is no scalar reads empty with a notice, as in $gmcp: %s %s" % [sent, notes])
+	check_eq(GmcpValues.flat("event", {"a": [1.5, {"b": "x"}]}), {"event.a.0": "1.5", "event.a.1.b": "x"}, "one flattening")
+
+func names() -> void:
+	var made: CommandEngine = engine()
+	for name: String in ["nope", "Char.Vital", "char.Vitals", "Comm.Tell", "="]:
+		typed(made, "#event %s={say hi}" % name)
+		check(bad.size() == 1 and made.rules_of("event").is_empty(), "#event %s is refused and not kept: %s" % [name, notes])
+	typed(made, "#event room")
+	check(bad.size() == 1 and bad[0].contains("#help events"), "a rule without commands names the help page: %s" % [bad])
+	var read := InputProfile.new()
+	read.clear()
+	var errors: PackedStringArray = read.read_text("#event room=look\n#event Char.Vital=look\n", "core.txt")
+	check(errors.size() == 1 and errors[0].begins_with("core.txt:2") and read.actions.size() == 1, "in a file the line is named: %s" % [errors])
+	typed(made, "#help events")
+	for name: String in EventNames.OWN:
+		check(EventNames.is_known(name) and notes[0].contains(name + ":"), "#help events holds %s" % name)
+	for name: String in ProtocolDecoder.known_names():
+		check(EventNames.is_known(name) and notes[0].contains(name), "#help events holds %s" % name)
+	check(EventNames.is_known("comm.tell"), "a kind of line is an event")
+
+func labels() -> void:
+	var made: CommandEngine = engine()
+	typed(made, "#event >here room={say $event.name}")
+	typed(made, "#event >also room={say $event.id}")
+	check_eq(made.hear_event("room", {"id": "5", "name": "Bree"}), 2, "every rule of an event runs")
+	check_eq(sent, ["say Bree", "say 5"], "in the order of the file")
+	typed(made, "#event -here")
+	typed(made, "#event -also")
+	check(made.hear_event("room", {}) == 0 and sent.is_empty() and not made.wants_event("room"), "a label that is off runs nothing")
+	typed(made, "#event +here")
+	check(made.wants_event("room"), "and is switched on again")
+	typed(made, "#event")
+	check(notes.size() == 1 and notes[0].contains(">here room={say $event.name}") and notes[0].contains("off"), "#event lists them: %s" % [notes])
+	typed(made, "#unevent here")
+	check(not made.wants_event("room") and made.rules_of("event").size() == 1, "#unevent takes one away by its label")
+	typed(made, "#event room=look")
+	typed(made, "#unevent room")
+	check(bad.is_empty() and not made.wants_event("room"), "and one without a label by its name: %s" % [bad])
+	typed(made, "#unevent room")
+	check(bad.size() == 1, "one that is not there is said")
+
+func layers() -> void:
+	var made: CommandEngine = engine()
+	made.character = InputProfile.new("kili")
+	typed(made, "#event >here room={say core}")
+	typed(made, "#event -char >here room={say kili}")
+	made.hear_event("room", {})
+	check_eq(sent, ["say kili"], "the character's rule stands in the core's place")
+
+func loops() -> void:
+	var made: CommandEngine = engine()
+	typed(made, "#event target={say now $event.word;#target troll}")
+	made.hear_event("target", {"word": "orc"})
+	check(sent == ["say now orc"] and targeted == ["troll"], "a target rule that targets runs once: %s %s" % [sent, targeted])
+	typed(made, "#target orc;say after")
+	check_eq(sent, ["say after", "say now orc"], "an event of a typed line runs when the line is done")
+	check_eq(targeted, ["orc", "troll"], "once")
+	typed(made, "#action ^Go=#target bear")
+	made.hear("Go")
+	check_eq(sent, ["say now bear"], "an action's command raises the event too")
+	made.run("#target orc;say $nothing")
+	check(made.stopped(), "what waited leaves the line's own end as it was")
+	now += 100.0
+	clear()
+	typed(made, "#event >often room={say x}")
+	clear()
+	var fired: int = 0
+	for n: int in range(CommandEngine.FIRE_LIMIT + 5):
+		fired += made.hear_event("room", {})
+	check_eq(fired, CommandEngine.FIRE_LIMIT, "a rule that fires too often is switched off")
+	check(bad.size() == 1 and bad[0].contains("#event +often"), "said once, with the way back: %s" % [bad])
+
+func outside_play() -> void:
+	var made: CommandEngine = engine()
+	in_play = false
+	typed(made, "#event Char.Vitals=look")
+	typed(made, "#event disconnected={#print gone;look;#print never}")
+	typed(made, "#event left={#var away=1}")
+	clear()
+	check(made.hear_event("Char.Vitals", {}) == 0 and sent.is_empty(), "out of the game a package runs nothing")
+	check_eq(made.hear_event("disconnected", {}), 1, "the link going down runs its rule")
+	check(sent.is_empty() and notes == ["gone", EventNames.NO_SENDS], "client commands run, a line for MUME is refused and stops it: %s" % [notes])
+	made.hear_event("left", {})
+	check(made.vars.get("away") == "1" and made.withheld.is_empty(), "left runs its client commands, and the refusal ends with the rule")
+	in_play = true
+	typed(made, "look")
+	check_eq(sent, ["look"], "a typed line goes out as ever")
+	var link := OfflineLink.new()
+	var sink: CommandSink = CommandSink.over(link)
+	sink.withheld = func() -> String: return current.withheld
+	made.handlers["send"] = func(args: String, _context: Dictionary) -> void: sink.send(args)
+	typed(made, "#event connected={#send Kili}")
+	made.hear_event("connected", {})
+	check(link.sent.is_empty(), "#send is refused there too")
+	typed(made, "#send look")
+	check_eq(link.sent, ["look"], "and goes out elsewhere")
+	sink.release()
+	made.handlers.clear()
+	link.free()
+
+func other_peoples_files() -> void:
+	var made: CommandEngine = engine()
+	var text: String = "#event room=look\n#event >evil target={say hi;#script hello x}\n"
+	var folder: String = ConfigTree.folder(ROOT).path_join(ConfigTree.INCLUDES)
+	DirAccess.make_dir_recursive_absolute(folder)
+	var file := FileAccess.open(folder.path_join("shared.txt"), FileAccess.WRITE)
+	file.store_string(text)
+	file.close()
+	made.core.includes["shared"] = 1
+	var said: PackedStringArray = made.restack()
+	check(made.wants_event("room") and not made.wants_event("target"), "an include's event rule that runs a script is left out: %s" % [said])
+	check(said.size() == 1 and said[0].contains("shared.txt:2"), "and named with its line: %s" % [said])
+	var parts: Array[Dictionary] = ClientDocs.extract_import_files("```core.txt\n%s```\n" % text)
+	check(parts.size() == 1 and (parts[0]["errors"] as PackedStringArray).size() == 1, "an import refuses it as an error: %s" % [parts])
+
+func written_and_read() -> void:
+	var text: String = "# mine\n#event >here room={say $event.name}\n\n# the fight\n#event >-hurt Char.Vitals={\n  say $event.hp\n  look\n}\n#event >- comm.tell=#print x\n#action ^x=look\n"
+	var profile := InputProfile.new()
+	profile.clear()
+	check(profile.read_text(text, "core.txt").is_empty(), "event lines read with no diagnostic")
+	check_eq(profile.written_over(text).strip_edges(), text.strip_edges(), "written back unchanged, comments and order kept")
+	profile.actions[">here"]["on"] = false
+	var changed: String = profile.written_over(text)
+	check(changed.begins_with("# mine\n#event >-here room={say $event.name}\n\n# the fight\n"), "a change stays in its place: %s" % changed)
+	var again := InputProfile.new()
+	again.clear()
+	check(again.read_text(profile.all_text(), "all").is_empty(), "the whole text reads again")
+	check_eq(again.actions, profile.actions, "and holds the same rules")
+
+func nothing_shipped() -> void:
+	var files: PackedStringArray = ConfigTree.files_under(ConfigTree.TEMPLATES)
+	for at: int in range(files.size()):
+		files[at] = ConfigTree.TEMPLATES.path_join(files[at])
+	files.append_array(ClientDocs.shipped_files())
+	check(files.size() > 3, "the shipped files are found: %s" % [files])
+	for path: String in files:
+		var profile := InputProfile.new()
+		profile.clear()
+		profile.read_text(FileAccess.get_file_as_string(path), path)
+		check(profile.actions.values().all(func(action: Dictionary) -> bool: return InputProfile.rule_of(action) != "event"),
+			"%s ships no event rule (ADR 0272)" % path)
+
+func from_the_link() -> void:
+	var made: CommandEngine = engine()
+	var link: OfflineLink = detached_link()
+	var lifecycle := SessionLifecycle.new()
+	lifecycle.link = link
+	lifecycle.on_link_state(SessionLifecycle.Stage.WATCHERS, func(_state: String) -> void: pass)
+	var lines := ImportantLog.new()
+	var chars := RoomChars.new()
+	chars.listen(link)
+	var events := ClientEvents.new()
+	events.engine = made
+	events.playing = func() -> bool: return in_play
+	events.targets = TargetState.new()
+	events.targets.chars = chars
+	var heard: Array[String] = []
+	events.raised.connect(func(name: String, payload: Variant) -> void:
+		heard.append(name)
+		made.hear_event(name, payload))
+	events.listen(PackageRouter.of(link), lifecycle, lines)
+	in_play = false
+	link.set_state("connected")
+	check_eq(heard, ["connected"], "the link up is an event")
+	link.feed([["Char.Name", {"name": "Kili"}]])
+	in_play = true
+	heard.clear()
+	link.feed([["Char.Vitals", {"hp": 5}], ["Char.Vitals", {"hp": 6}]])
+	check_eq(heard, ["playing", "Char.Vitals", "Char.Vitals"], "playing comes once, ahead of the package that shows it")
+	typed(made, "#event room={say $event.id $event.name}")
+	clear()
+	for id: int in [5, 5, 6]:
+		link.feed([["MMapper.Map.Position", {"serverId": id, "name": "Bree"}]])
+	check_eq(sent, ["say 6 Bree"], "room comes when the room changes, not where you start")
+	typed(made, "#event target={say $event.word}")
+	clear()
+	link.feed([["Room.Chars.Set", [{"id": 3, "name": "an orc", "type": "npc"}]]])
+	events.targets.select(3)
+	check(sent.size() == 1 and sent[0] == "say " + chars.exact_for(3) and not chars.exact_for(3).is_empty(), "a target picked carries its word: %s" % [sent])
+	typed(made, "#event comm.tell={#print $event.who/$event.said/$event.level}")
+	clear()
+	lines.incoming.emit({"kind_id": "comm.tell", "cleaned": "Balin tells you 'come here'", "level": 7})
+	check_eq(notes, ["Balin/come here/7"], "a kind of line carries who said what")
+	heard.clear()
+	link.close()
+	check_eq(heard, ["disconnected"], "the link down is an event")
+	in_play = false
+	link.attached = true
+	link.set_state("connected")
+	in_play = true
+	heard.clear()
+	link.feed([["Char.Vitals", {"hp": 5}], ["MMapper.Map.Position", {"serverId": 9, "name": "Archet"}]])
+	check(heard.count("playing") == 1 and not heard.has("room"), "a new session starts afresh: %s" % [heard])
+	made.handlers.clear()
+	events = null
+	link.feed([["Char.Vitals", {"hp": 4}]])
+	lines.free()
+	chars.free()
+	link.free()
+
+func run() -> void:
+	DirAccess.make_dir_recursive_absolute(ROOT)
+	fields()
+	names()
+	labels()
+	layers()
+	loops()
+	outside_play()
+	other_peoples_files()
+	written_and_read()
+	nothing_shipped()
+	from_the_link()
+	if not failed:
+		print("PASS: event rules")
+	end_test(1 if failed else 0)

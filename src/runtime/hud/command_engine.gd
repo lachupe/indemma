@@ -52,19 +52,22 @@ const ECHO_KEPT: int = 8
 ## The Client commands whose arguments are kept as written: what they hold runs later, with its own arguments.
 ## The Gags' rules use $, braces and * of their own (FEAT.34).
 ## The roots of the read-only names (FEAT.369): what the game sends, and the client's local map.
-const READ_ONLY_ROOTS: PackedStringArray = ["gmcp", "map"]
+const READ_ONLY_ROOTS: PackedStringArray = ["gmcp", "map", EventNames.ROOT]
 const TELLER: String = "tell"
 const TELLERS: String = "tellers"
 const READ_ONLY_NAMES: PackedStringArray = [TELLER, TELLERS]
 const RAW: Array[String] = ["alias", "bind", "list", "prompt", "send", "unalias", "unbind", "gag", "ungag", "button", "unbutton", "slot",
-	"action", "unaction", "level", "unlevel", "mark", "unmark", "reaction", "unreaction", "gd"]
+	"action", "unaction", "level", "unlevel", "mark", "unmark", "reaction", "unreaction", "event", "unevent", "gd"]
 const KEEPS_COMMANDS: Dictionary[String, bool] = {"quick": true, "aim": false}
 const KEPT: String = "@kept"
+const EVENT_SOURCE: String = "event "
 const KEPT_TEXT: String = "@text"
-const RULE_NAMES: Dictionary[String, String] = {"action": "Action", "gag": "Gag", "level": "Level", "mark": "Mark", "reaction": "Reaction"}
+const RULE_NAMES: Dictionary[String, String] = {"action": "Action", "gag": "Gag", "level": "Level", "mark": "Mark", "reaction": "Reaction",
+	"event": "Event rule"}
 const RULE_HINTS: Dictionary[String, String] = {
 	"action": "#action [>label] PATTERN={COMMANDS} adds one.", "gag": "#gag PATTERN adds one.",
 	"level": "#level PATTERN=N adds one.", "mark": "#mark PATTERN=COLOUR adds one.", "reaction": "#reaction KIND level=N adds one.",
+	"event": "#event [>label] NAME={COMMANDS} adds one.",
 }
 const BUILT_INS: Dictionary[String, String] = {
 	"alias": "#alias [-char] name=commands · #alias lists them",
@@ -91,6 +94,9 @@ const BUILT_INS: Dictionary[String, String] = {
 	"reaction": "#reaction [-char] KIND [level=N] [zone=log|comms|toast] [colour=C] [bold] [pulse|notice] [sound=ID|off]"
 		+ " · #reaction KIND off: the shipped reaction of a kind of line, changed · #reaction lists them",
 	"unreaction": "#unreaction [-char] label|KIND",
+	"event": "#event [-char] [>label] NAME={COMMANDS}: run COMMANDS when NAME happens, its fields read as $event.FIELD"
+		+ " · #help events: the names and fields · #event +label / -label: on, off · #event lists them",
+	"unevent": "#unevent [-char] label|NAME",
 	"help": "#help [GROUP|COMMAND]: the client commands, a group a page, or one command",
 	"include": "#include [-char] NAME: the include file NAME (config/include/NAME.txt)"
 		+ " laid under the profile, whose own entries win · #include lists the files laid, lowest first",
@@ -155,6 +161,9 @@ var _by_key: Dictionary[String, Dictionary] = {}
 ## heard (hear()) and every Log entry (gag_of()) reads them, so a line never walks the layers nor copies an action.
 ## Forgotten by rules_edited(): the `changed` signal, a layer set, restack().
 var _built: Array[Dictionary] = []
+var _events: Dictionary[String, Array] = {}
+var _waiting: Array[Dictionary] = []
+var withheld: String = ""
 var _fresh: bool = false
 ## How many times the effective actions were built (a test counts them: once per change, never per line).
 var actions_builds: int = 0
@@ -425,10 +434,10 @@ func _enter() -> Array:
 	_begin()
 	return saved
 
-## At the top the run's own state stays, for stopped() to read.
 func _leave(saved: Array) -> void:
 	_running -= 1
 	if _running == 0:
+		_run_waiting()
 		return
 	_commands = saved[0]
 	_text = saved[1]
@@ -512,6 +521,9 @@ func _allowed() -> bool:
 	return false
 
 func _send(text: String) -> void:
+	if not withheld.is_empty():
+		_fail(withheld)
+		return
 	_text += text.length()
 	if _text > MAX_TEXT:
 		_fail("More than %d characters from one line: stopped." % MAX_TEXT)
@@ -708,8 +720,8 @@ func client_command(name: String, args: String, context: Dictionary) -> void:
 		"action": _action(args)
 		"unaction": _unaction(args, "action")
 		"ungag": _unaction(args, "gag")
-		"gag", "level", "mark", "reaction": _rule(name, args)
-		"unlevel", "unmark", "unreaction": _unaction(args, name.trim_prefix("un"))
+		"gag", "level", "mark", "reaction", "event": _rule(name, args)
+		"unlevel", "unmark", "unreaction", "unevent": _unaction(args, name.trim_prefix("un"))
 		_:
 			if handlers.has(name):
 				handlers[name].call(args, context)
@@ -1005,6 +1017,9 @@ func _include(args: String, adding: bool) -> void:
 
 func _help(args: String = "") -> void:
 	var wanted: String = args.strip_edges().to_lower().trim_prefix("#")
+	if wanted == EventNames.PAGE:
+		said.emit(EventNames.help_text(), false)
+		return
 	var pages: Array[String] = help_groups()
 	var is_page: bool = not args.strip_edges().begins_with("#") and pages.any(func(page: String) -> bool: return page.to_lower() == wanted)
 	if not is_page and (BUILT_INS.has(wanted) or help.has(wanted)):
@@ -1069,7 +1084,6 @@ func effective_actions() -> Array[Dictionary]:
 func rules_edited() -> void:
 	_fresh = false
 
-## The one builder of the effective actions (PERF.49): built when the rules changed since, else the list kept.
 func _actions_built() -> Array[Dictionary]:
 	if _fresh:
 		return _built
@@ -1086,8 +1100,16 @@ func _actions_built() -> Array[Dictionary]:
 	for action: Dictionary in out:
 		_by_key[str(action["key"])] = action
 	var specs: Array = []
+	var events: Dictionary[String, Array] = {}
 	for action: Dictionary in out:
-		specs.append(InputProfile.fate_spec(action))
+		if InputProfile.rule_of(action) != "event":
+			specs.append(InputProfile.fate_spec(action))
+		elif bool(action["on"]):
+			var event: String = str(action["pattern"])
+			if not events.has(event):
+				events[event] = []
+			events[event].append(action)
+	_events = events
 	var problems: PackedStringArray = fates.set_rows(specs)
 	if not problems.is_empty():
 		push_warning("line rules: %s" % "; ".join(problems))
@@ -1346,8 +1368,51 @@ func run_rule(source: String, commands: String, context: Dictionary) -> void:
 	rule = outer
 	_leave(saved)
 
-## The fire bound: false (and the action switched off for the session, said once) where it fired FIRE_LIMIT times
-## within FIRE_WINDOW_S already.
+func wants_event(event: String) -> bool:
+	_actions_built()
+	return _events.has(event)
+
+func hear_event(event: String, payload: Variant) -> int:
+	if not wants_event(event) or rule.begins_with(EVENT_SOURCE) or not _hears_event(event):
+		return 0
+	var context: Dictionary = GmcpValues.flat(EventNames.ROOT, payload)
+	if _running > 0:
+		if _waiting.size() < MAX_COMMANDS:
+			_waiting.append({"event": event, "context": context})
+		return 0
+	return _run_event(event, context)
+
+func _hears_event(event: String) -> bool:
+	return EventNames.outside_play(event) or bool(listening.call())
+
+func _run_waiting() -> void:
+	if _waiting.is_empty():
+		return
+	var due: Array[Dictionary] = _waiting
+	_waiting = []
+	var own: Array = [_commands, _text, _stopped]
+	for heard: Dictionary in due:
+		var event: String = heard["event"]
+		var context: Dictionary = heard["context"]
+		if wants_event(event) and _hears_event(event):
+			_run_event(event, context)
+	_commands = own[0]
+	_text = own[1]
+	_stopped = own[2]
+
+func _run_event(event: String, context: Dictionary) -> int:
+	var fired: int = 0
+	var outer: String = withheld
+	withheld = EventNames.NO_SENDS if EventNames.outside_play(event) else ""
+	for action: Dictionary in _events[event]:
+		if _tripped.has(str(action["key"])) or not _may_fire(action):
+			continue
+		fired += 1
+		var label: String = str(action["label"])
+		run_rule(EVENT_SOURCE + (label if not label.is_empty() else event), str(action["commands"]), context)
+	withheld = outer
+	return fired
+
 func _may_fire(action: Dictionary) -> bool:
 	var key: String = str(action["key"])
 	var now: float = float(clock.call())
@@ -1359,9 +1424,11 @@ func _may_fire(action: Dictionary) -> bool:
 	if kept.size() >= FIRE_LIMIT:
 		_tripped[key] = true
 		_fired.erase(key)
-		said.emit("Action %s fired %d times in %d seconds: off for this session (#action +%s to switch it on again)." % [
-			action["label"] if not str(action["label"]).is_empty() else action["pattern"], FIRE_LIMIT, int(FIRE_WINDOW_S),
-			action["label"] if not str(action["label"]).is_empty() else "LABEL"], true)
+		var verb: String = InputProfile.rule_of(action)
+		var label: String = str(action["label"])
+		said.emit("%s %s fired %d times in %d seconds: off for this session (#%s +%s to switch it on again)." % [RULE_NAMES[verb],
+			label if not label.is_empty() else str(action["pattern"]), FIRE_LIMIT, int(FIRE_WINDOW_S), verb,
+			label if not label.is_empty() else "LABEL"], true)
 		return false
 	kept.append(now)
 	_fired[key] = kept
