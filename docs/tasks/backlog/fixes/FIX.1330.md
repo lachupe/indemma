@@ -67,3 +67,7 @@ Blockers / unverified: none
 ## The user's decision 2026-12-21
 
 The user: "emotes, says and tells should be at least coloured or packed into XML tags. We DO know when it is an emote, say or tell. Make sure we place them into communications buckets accordingly." Settled: MUME`s help CHANGE XML lists say, emote and social among its tags, and mumetext/XmlElement.h already files them all under COMMUNICATION. The open doubt whether emotes are wrapped is gone; the parser must use the category before it hands a line to the fact readers. A keeper`s answer is speech too: only the shop and inn readers may read it, and only from the keeper.
+
+## Fixed and reviewed 2026-12-22
+
+Branch fix/1330-speech-is-no-fact-1222 @ 0a87f15409124bf464a34ef467344cacb579eafb, on FIX.1406's 72c4300d. Speech goes to no fact reader; the trade reader gets it only from a <tell> whose teller Room.Chars lists here as npc and no player of that name is here. Worker's run: ctest 33 of 33; the new TestSpeech drives the real parser, 96 of its 191 checks fail on the old code. Read in full by this session, which did not write it: no fault found; Log tags of keepers' lines are unchanged. Open, live: a keeper with a proper name (Angdil, Barliman) must be listed in Room.Chars under the name the line uses, else his price is shown as text but not read; a keeper is not read when the player is blind or in the dark; that MUME sends a raised hand as <social>. The MMapper fork needs the same calls in its parser. Lands after FIX.1331 and FIX.1406.
