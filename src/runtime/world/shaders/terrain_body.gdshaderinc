@@ -1355,6 +1355,13 @@ vec3 water_blend(vec2 q, vec3 own, out float rapids) {
 // Over how many units in from a side a road goes over to the style the room across draws it in (road_partner_styles):
 // as far as its width goes over to the width the two share (road_line.gdshaderinc).
 const float ROAD_STYLE_BLEND = 4.5;
+const float STREET_EDGE = 0.19;
+const float STREET_EDGE_PIXELS = 1.5;
+const float TRACK_FRINGE = 0.36;
+const float TRACK_FRINGE_SWAY = 0.28;
+const float WOBBLE_SHOULDER = 0.56;
+const float WOBBLE_GRAIN = 0.19;
+const float WOBBLE_REACH = 0.5 * (WOBBLE_SHOULDER + WOBBLE_GRAIN);
 
 // The flow here, from the four corners' (flow_north, flow_south) across the room.
 #ifndef LAND_FLOOR
@@ -2049,9 +2056,10 @@ void fragment() {
 		// The swell lifts and drops the light a little: the troughs darker, the crests lighter. The sea's own mottle
 		// does that for it.
 		water *= mix(0.94 + (swell.x - 0.5) * 0.14 + (chop.x - 0.5) * 0.05, 1.0, sea);
-		if (still < 1.0 || swift > 0.0 || rapids > 0.0) {
+		float seam = mix(0.15, 0.0, still) + 0.2 * swift;
+		if (seam > 0.0 || rapids > 0.0) {
 			lines = streaks(p, flow, along, TIME);
-			foam = smoothstep(0.58 - 0.05 * swift, 0.7 - 0.03 * swift, lines) * (mix(0.15, 0.0, still) + 0.2 * swift);
+			foam = smoothstep(0.58 - 0.05 * swift, 0.7 - 0.03 * swift, lines) * seam;
 			foam = max(foam, smoothstep(0.6, 0.72, lines + (chop.x - 0.5) * 0.3) * 0.4 * swift * (1.0 - rapids));
 		}
 		foam *= 1.0 - sea;
@@ -2148,12 +2156,12 @@ void fragment() {
 	}
 	float shoulder = 0.0;
 	float edge_wobble = 0.0;
-	if (terrain_type == 3 || nearest < 0.9 + 1.5 * pixel) {
+	if (terrain_type == 3 || nearest < max(STREET_EDGE + STREET_EDGE_PIXELS * pixel, TRACK_FRINGE + 0.5 * TRACK_FRINGE_SWAY + pixel) + WOBBLE_REACH) {
 		shoulder = road_fbm(p * 1.6, pixel) - 0.5;
-		edge_wobble = shoulder * 0.56 + (noise(p * 4.2) - 0.5) * 0.19;
+		edge_wobble = shoulder * WOBBLE_SHOULDER + (noise(p * 4.2) - 0.5) * WOBBLE_GRAIN;
 	}
-	float street_edge = 1.0 - smoothstep(-0.2, 0.19 + pixel * 1.5, nearest + edge_wobble);
-	float fringe = 0.36 + shoulder * 0.28;
+	float street_edge = 1.0 - smoothstep(-0.2, STREET_EDGE + pixel * STREET_EDGE_PIXELS, nearest + edge_wobble);
+	float fringe = TRACK_FRINGE + shoulder * TRACK_FRINGE_SWAY;
 	float track_edge = 1.0 - smoothstep(-fringe, fringe + pixel, nearest + edge_wobble);
 	float road = style > 2.5 ? street_edge : track_edge;
 	if (partner_share > 0.0) {
