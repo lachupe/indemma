@@ -29,6 +29,7 @@ class NorthInTwoParts extends SidePieces:
 		edge_index = {WAY: 0, PAST: 1}
 		closed = PackedByteArray([1, 1])
 		rests = {PAST: [1.5, 2.5]}
+		_walls = PackedInt32Array([-1, -1])
 
 	func key_of(_ways: BakedEdges, id: String, side: int) -> String:
 		return WAY if id == "home" and side == 1 else ""
