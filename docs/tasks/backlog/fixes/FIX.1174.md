@@ -14,6 +14,7 @@ landed: "48486dd6a13f 2026-12-17"
 implementers: ["a5f8f5c6-04fe-56ed-bc1d-20d6af8ef71f"]
 review: {"reviewer": "fresh Claude (Sonnet) reviewer", "day": "2026-12-17", "sha": "0cc4c6f2e2", "verdict": "land", "check": ["space_shell_smoke"], "source": "<storage>/reviews/claude/fix-1174-miniature-walls.md, last delta b82821a18b..0cc4c6f2e2: VERDICT LAND", "landed": "48486dd6a13f 2026-12-17", "topic": {}, "recorded_by": "de1f7735-7aa1-43a8-b8e6-bbcdf0609d17"}
 closed: "2026-12-22"
+requests: ["58af840149f616f500ed6ef091120bc2"]
 ---
 
 # FIX.1174 — Hide miniature interior walls outside, reveal on entry and hide again on exit
@@ -117,3 +118,7 @@ Reviewer: a fresh reviewer, 2026-12-17. Judged SHA: 48486dd6a1. That is the land
 ## Note 2026-12-22
 
 Reopened 2026-12-22: request camera in request 58af840149f616f500ed6ef091120bc2 (<keep>/finds/remote/records), room 117078, camera pose 3496.54:48.71:1256.98:348.5:39.5, field of view 40. Picture missing: no passed picture of the whole room from this camera on or after the landing 48486dd6a13f 2026-12-17. The review of 2026-12-22 and its named check stand.
+
+## Request link 2026-12-22
+
+decided by the words: 'the WALLS around the pony inn are the walls of the INNER ROOMS' is the fault this ticket fixes, and its findings reproduce that report. The intake held the request for FIX.1172, which started from the same words, so both carry it (requests 58af840149f616f500ed6ef091120bc2)
