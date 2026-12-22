@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Review and what is left
+
+Reviewed on 2026-12-22 (<storage>/bake-review-1221/checks/review/REVIEW-slab.md) at 36c94a23c8: the moved code is the same, the place in baked_floor() is right, only 93651 changes; on today's baked world its floor is now 2.10, its plate's, before 0.28. The game reads the baked record, so it is right with the next bake. Left: the GDScript twin of the rule (src/shared/map/height/ground_height.gd baked_floor(), used only by the layout of tools and tests, tools/found_gd) still reads the river bed for this room.
