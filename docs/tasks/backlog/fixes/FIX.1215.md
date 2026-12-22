@@ -1,7 +1,7 @@
 ---
 id: "FIX.1215"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -10,11 +10,9 @@ verification: {"test": "Outdoor free-standing climb up does not hang a rope from
 topic_plan: "self"
 fast_check: "tests/way_mouth_smoke.gd"
 deep_check: "none: synthetic way-mouth smoke test"
-implementers: ["agy-ca702afd"]
 landed: "903821c1589d 2026-12-20"
-stage: "live"
-branch: "fix/1215-outdoor-climb-up-rope-1220"
-stage_note: "Coordinator \u00b7 test-only proof unavailable, check scope and named tests in Validation"
+implementers: ["agy-ca702afd"]
+review: {"reviewer": "fresh reviewer 2138e96e (Antigravity subagent)", "day": "2026-12-20", "sha": "903821c158", "verdict": "land", "check": ["way_mouth_smoke"], "source": "reviewer's own transcript, Antigravity session 2138e96e (verdict PASS); it judged the diff of 903821c158, compared line by line on 2026-12-22", "landed": "903821c1589d 2026-12-20", "topic": {}, "recorded_by": "de1f7735-7aa1-43a8-b8e6-bbcdf0609d17"}
 ---
 
 # FIX.1215 — A free-standing climb up outdoors is drawn as a rope hanging from ceiling height
@@ -65,3 +63,13 @@ Room: unknown, ask the ticket's owner (an outdoor room with a free-standing way 
 ## Independent review
 
 Reviewer: fresh reviewer 2138e96e, 2026-12-20. Handed over at 903821c158; the message names no separate SHA for the review. That is the landed commit. Verdict: PASS. Original: status board, message ecc7f07af947, from agy-ca702afd.
+
+## Independent review 2026-12-20 · 903821c158 · fresh reviewer 2138e96e (Antigravity subagent)
+
+- reviewer: fresh reviewer 2138e96e (Antigravity subagent)
+- day: 2026-12-20
+- sha: 903821c158
+- verdict: land
+- check: way_mouth_smoke
+- source: reviewer's own transcript, Antigravity session 2138e96e (verdict PASS); it judged the diff of 903821c158, compared line by line on 2026-12-22
+- recorded_by: de1f7735-7aa1-43a8-b8e6-bbcdf0609d17
