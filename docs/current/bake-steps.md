@@ -178,7 +178,7 @@ from the cold proof of the tail split on 12-13; steps ported off Godot on 12-13 
 | 6e | edges on the land | Python (`bake/layout_py`) | ~150 s | store `land_surface.land`, edge kinds, stage-1 cells and banks, props, `people`, `layout_stair` | store `land_answer`, `land_asked` |
 | 6c | cave shell members | Python | 8 s | store answered edge kinds | store `shell_room`, `shell_frame` |
 | 6w | ways on the land | Python (`bake/layout_py`) | ~430 s | store `land_surface.land`, answered edge kinds, rooms, shell, props, `people`, `layout_stair` | store `land.baked_*`, `way_end`, `way_side`, `ledge_course` |
-| 7 | world, stage 2 | Python, forked tiles | 415 s | store as 5, plus answered edge kinds, snapshot, resume, shell, ledges, way ends, land planes | the world's base files **E** but those a tail step writes (no `world.json`/`.var`, no `corridors.bin`); world kinds, `world_meta.world` |
+| 7 | world, stage 2 | Python, forked tiles | 415 s | store as 5, plus answered edge kinds, snapshot, resume, ledges, land planes | the world's base files **E** but those a tail step writes (no `world.json`/`.var`, no `corridors.bin`); world kinds, `world_meta.world` |
 | 7p | paint | Python | 29 s | 7's world files; store `world_meta.world`, surface inputs, constraints | `paint.bin`, `paint_ways.bin`, `corridors.bin` **E**; paint tiles |
 | 7v | ring gates | Python | 1 s | store `surface_doc.world`, way ends, sides | store `way_gate` |
 | 7c | cover and ground field | Python | 55 s | 7's files; store `world_meta.world`, paint entry, cover tiles | `cover.bin`/`.json`, `ground_field.bin`, final `world.json`/`.var` **E** |
@@ -302,9 +302,8 @@ and stops if either layer is stale. Step 8 still decides placements that depend 
   (`room_facts/overlay.py` Inheritance) for the bridges, the decks and the paths.
 - **Redo**: lays out the whole map each time an input moved, 50 s, because the code works out all places in one go. No reason
   in the answer is known, so this breaks rule 3.2 (PERF.79). A hand move inside one closed portal still loads and places the
-  map, but puts only that portal's rooms and the rooms joined to them. A 1x1 room alone on its storey in its portal moves
-  without a layout (`bake/layout_rooms/portal_move.py`, PERF.180). The pieces are put read-on-write, so only moved rooms wake 3
-  and 3r. Skipped when nothing moved.
+  map, but puts only that portal's rooms and the rooms joined to them. The pieces are put read-on-write, so only moved rooms
+  wake 3 and 3r. Skipped when nothing moved.
 - **Traps**: raise `SCHEMA` when the emit changes: 1t refuses an older schema. The game keeps its own GDScript layout (it
   runs it live); the Godot smoke tests guard that the two agree.
 - **Tickets**: FEAT.599.
@@ -385,7 +384,7 @@ One run of `tools/world_bake.py` (tier `release-land`: `--lean-land --snapshots 
 ### 6c: the cave shell's members
 
 - **Does**: which rooms the cave shell draws and which frames it bakes, in wave order (`bake/cave_shell/shell_members.py`).
-- **Writes**: `shell_room`, `shell_frame`, read by 6w, 7, 7s and 8s.
+- **Writes**: `shell_room`, `shell_frame`, read by 6w, 7s and 8s.
 - **Redo**: the whole map, 16 s. A changed edge or frame wakes it only at a cave frame (`reads_change()`); a changed door, side row
   or land answer always does. The answer needs only the frames and the edges that touch a cave room (about 5 MB). It reads the
   whole edge table (293 MB), which breaks rule 3.2 (PERF.79).

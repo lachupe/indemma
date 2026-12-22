@@ -119,7 +119,7 @@ class OneList(unittest.TestCase):
         return len(call.args) > list(inspect.signature(run).parameters).index("layers")
 
     def test_the_rooms_rules_of_a_layout_run_read_the_same_layers(self):
-        for path in ("bake/layout_rooms/solve.py", "bake/layout_rooms/portal_move.py"):
+        for path in ("bake/layout_rooms/solve.py",):
             with open(os.path.join(ROOT, path), encoding="utf-8") as handle:
                 calls = [call for call in ast.walk(ast.parse(handle.read())) if isinstance(call, ast.Call)
                          and ast.unparse(call.func) == "Overlay.load"]

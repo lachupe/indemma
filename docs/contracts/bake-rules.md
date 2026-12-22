@@ -367,10 +367,8 @@ it deletes the line. Whoever finds another breach adds a line, with a ticket.
 | 5.1 | The library module `story_cache` imports `bake_inputs`, which belongs to the runner | FEAT.586 |
 | 5.3 | Two modules still import a tool; the test names them | FEAT.586 |
 | 5.4 | Five modules still edit the search path; the test names them | FEAT.586 |
-| 5.11 | The runner still reads a kept bake in the form it had before the step folders (`_old_file()`) | PERF.180 |
 | 6.1 | Three readers of floors and ground kinds pass over the hand layer | FIX.1348 |
 | 6.2 | 59 of the 77 fields that a room's hand line may carry end the bake without an answer (`open` in `ROOM_FIELD_ANSWERS`) | FIX.832 |
-| 6.3 | A single moved portal has a way of its own through the runner and seven modules | PERF.180 |
 | 7.2 | `7y` judges the land; the checks of rooms, sides, caves, ways and pictures still run at the end, in step `10`, and so does `water_spikes`, which reads only files of `7` and `7c` | FEAT.709 |
 | 7.5 | 18 counts still stop `7y` when they pass a number, `water_spikes` stops `10`, and one stops `props` | FIX.737 |
 

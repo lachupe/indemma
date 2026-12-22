@@ -461,12 +461,6 @@ each tag with the code its command runs and what it reads and writes.
   Supply `--to=TAG` to stop there. Use the same checkout, piece store, map and work directory to resume.
   A new empty work directory inherits the last successful run of that store if available. Each step still
   checks its own inputs and outputs. A directory with any prior progress keeps its own records.
-- **A portal room moved.** Steps 5 and 7 can keep their solved terrain when the queue proves that one
-  placement changed in a portal, the room stayed off the surface on the same floor and only its frame
-  coordinates and closed wall finishes need exporting. The exporter checks the frame and uses the binary
-  edge index to replace the affected rows. It rewrites the compressed edge file and the manifest. The
-  receipt keeps the dependencies of the original solve as well as the export. Missing field history,
-  changed geometry, a changed solver or an explicit recalculation requires the ordinary calculation.
 - **Recalculate one step.** Use `python3 -m bake.step_folders recalculate --work=DIR --step=3` for edges.
   Only that step loses its completion and transformer records. Downstream records remain, and the next
   ordinary resume compares the outputs each consumer uses. A stale prerequisite stops the command before
@@ -485,8 +479,7 @@ each tag with the code its command runs and what it reads and writes.
 - **Resumed.** `bake/release.sh --run --resume=DIR [the same options]` runs the steps of DIR again, each skipped when done.
   `--from=TAG` removes TAG's folder and the later folders. The store keeps its transformer cursors. `--from=TAG --manual` (the operator's override) also takes every step before TAG that finished in DIR as it is, printing the
   reason it would run again.
-- **Try one step.** `python3 -m bake.step_folders try TAG --work=DIR [--from-run=KEPT]` runs one step as release.sh would, its in/ from
-  DIR's earlier steps or, for a first try, from a run kept in the old layout (its `inputs/`, `land/`, `world/`).
+- **Try one step.** `python3 -m bake.step_folders try TAG --work=DIR` runs one step as release.sh would, its in/ from DIR's earlier steps.
 
 `tools/land.sh --bake --bake-resume=DIR [--bake-from=TAG [--bake-manual]]` passes the resume on, `--bake-record=FILE` the record;
 `tools/land_package.sh --resume [--bake-from=TAG [--bake-manual]]` uses both (docs/manual/landing.md, "Resume").
