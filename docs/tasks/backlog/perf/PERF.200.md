@@ -13,36 +13,32 @@ topic_plan: "docs/plan/shader-track.md"
 # PERF.200 — The sun's shadow switch moves into GraphicsSettings, as a FeatureGroups group that FeatureWarm compiles before it shows
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-21 (brief of the Shaders track, <storage>/topics/shaders-1221/BRIEF.md): "warm up missing shaders and how to fix this once and for all. How to make sure this NEVER happens?". Found by PERF.176 (contract row render.global_features): src/runtime/world/map_lighting.gd switches the sun's shadow itself (MapLighting.set_sun_shadows, live_shadows at start), outside the global features' owners; the row lists it as `known` with this ticket as its remover.
+Outcome: the sun's shadow switch belongs to GraphicsSettings (the setting) and FeatureGroups (the group FeatureWarm compiles before the switch shows); MapLighting asks the owner instead of writing shadow_enabled itself, and the `known` entry is removed.
+Depends on: PERF.176 (the row), PERF.126 (the held set) landed.
+Constraints: ADR 0478 (a global feature is compiled before it shows), ADR 0212 (one fact, one writer; `known` lists only shrink). No change of looks.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: render.global_features (owner src/runtime/render/feature_groups.gd).
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- MapLighting no longer writes a light's shadow switch; the switch goes through GraphicsSettings and a FeatureGroups group that FeatureWarm compiles before it shows.
+- render.global_features has no `known` entry for map_lighting.gd.
+- The sun's shadows look as before in a start with shadows on and with shadows off (Forward+, Mobile, Compatibility).
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Fast: tools/facts.py check; tests/test_fact_owners.py; the feature probe (tools/feature_probe.gd --at=feature_warm). Deep: one start with shadows switched in play shows no new pipeline compile (the PERF.18 counter once it exists).
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- 2026-12-22: filed by the Shaders track lead from the PERF.176 worker's report (<storage>/topics/shaders-1221/176-notes.md).
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-22
+Commit: none
+Implemented: none
+Validation: none
+Next action: one worker after PERF.126 and PERF.176 land.
+Blockers / unverified: none

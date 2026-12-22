@@ -13,36 +13,32 @@ topic_plan: "docs/plan/shader-track.md"
 # PERF.201 — The figure and land SubViewports take MSAA from the anti-aliasing setting through GraphicsSettings, warmed under each value
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-21 (brief of the Shaders track, <storage>/topics/shaders-1221/BRIEF.md): "warm up missing shaders and how to fix this once and for all. How to make sure this NEVER happens?". Found by PERF.176 (contract row render.global_features) and the step-1 adviser (<storage>/topics/shaders-1221/step1-advice.md, A7): src/runtime/stage/figure_stage.gd and src/shared/map/land_bind.gd set `msaa_3d` on their own SubViewports, outside the global features' owners; a SubViewport's MSAA is part of every pipeline drawn into it, so a value nobody warmed compiles in play. The row lists both as `known` with this ticket as their remover.
+Outcome: the figure and land SubViewports take their MSAA from the project's anti-aliasing setting through GraphicsSettings, and FeatureWarm compiles their pipelines under each value the setting can take; both `known` entries are removed.
+Depends on: PERF.176 (the row), PERF.126 (the held set) landed.
+Constraints: ADR 0478, ADR 0212 (`known` lists only shrink). No change of looks at the default setting.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: render.global_features (owner src/runtime/render/feature_groups.gd).
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- figure_stage.gd and land_bind.gd no longer set msaa_3d themselves; the value comes from GraphicsSettings.
+- Each anti-aliasing value the setting offers is warmed for these SubViewports before they draw.
+- render.global_features has no `known` entry for the two files.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Fast: tools/facts.py check; tests/test_fact_owners.py. Deep: a start under each anti-aliasing value shows no pipeline compile when a figure or the land bake first draws (the PERF.18 counter once it exists).
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- 2026-12-22: filed by the Shaders track lead from the PERF.176 worker's report (<storage>/topics/shaders-1221/176-notes.md) and the adviser's A7.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-22
+Commit: none
+Implemented: none
+Validation: none
+Next action: one worker after PERF.126 and PERF.176 land.
+Blockers / unverified: none
