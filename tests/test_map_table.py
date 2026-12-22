@@ -12,7 +12,7 @@ from bake.layout_py import map_catalogue  # noqa: E402
 from bake.rooms import map_table  # noqa: E402
 from bake.shared import exit_rule  # noqa: E402
 
-FIXTURES = [os.path.join(ROOT, "tests", "fixtures", "parity", name) for name in ("map_seed", "exit_rule")]
+FIXTURES = [os.path.join(ROOT, "tests", "fixtures", "parity", name) for name in ("map_seed", "exit_rule", "shared_cell")]
 
 
 def text(table, number):

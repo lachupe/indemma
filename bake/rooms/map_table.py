@@ -104,9 +104,12 @@ def marker_of(marker):
 
 
 def table_of(folder, project):
+    seed = seed_hash(folder)
     catalogue = map_catalogue.Catalogue(project)
     catalogue.load_map(folder)
-    return {"format": FORMAT, "version": VERSION, "rules": RULES, "seed": seed_hash(folder), "map_version": catalogue.xml_version,
+    if seed_hash(folder) != seed:
+        raise RuntimeError("%s changed while it was read: run step 8m again" % folder)
+    return {"format": FORMAT, "version": VERSION, "rules": RULES, "seed": seed, "map_version": catalogue.xml_version,
             "markers": [marker_of(marker) for marker in catalogue.markers]}, packed(catalogue.rooms)
 
 

@@ -9,6 +9,7 @@ const NO_RECORD: Dictionary = {}
 const NO_VALUES: Array = []
 const LONG_KEYS: Array[String] = ["description", "contents", "note"]
 const FINGERPRINT: int = 3
+const HEAD_KEYS: Array[String] = ["map_version", "markers"]
 const TEXT_COLUMNS: int = 4
 const LEADS: int = 1
 const COUNT_AT: int = 1
@@ -453,11 +454,18 @@ func take_file(path: String, seed: String) -> Dictionary:
 	if head.get("version") != VERSION or head.get("rules") != RULES or head.get("seed") != seed:
 		return {}
 	var columns: Variant = file.get_var()
-	if not columns is Dictionary or not (columns as Dictionary).has_all(pack().keys()):
+	if not head.has_all(HEAD_KEYS) or not columns is Dictionary or not _same_kinds(columns, pack()):
 		push_error("%s is a damaged room table: the next bake's step 8m writes it" % path)
 		return {}
 	take(columns)
 	return head
+
+
+static func _same_kinds(columns: Dictionary, wanted: Dictionary) -> bool:
+	for name: String in wanted:
+		if typeof(columns.get(name)) != typeof(wanted[name]):
+			return false
+	return true
 
 
 func take(held: Dictionary) -> void:
@@ -491,7 +499,6 @@ func take(held: Dictionary) -> void:
 		if not _servers[number].is_empty():
 			_of_server[_servers[number]] = number
 		_stand(number, Vector3i(_places[number]))
-	forget_pools()
 	revision += 1
 
 

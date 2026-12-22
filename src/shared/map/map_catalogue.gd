@@ -241,7 +241,7 @@ func _read_text(files: Dictionary[String, PackedByteArray], counter: Callable, p
 			if not _index_file(names[k], parsed[k], counter):
 				return false
 	if room_table.is_empty():
-		return fail("The map seed holds no room: " + path)
+		return fail("The map seed holds no room: " + source_path)
 	room_table.settle()
 	ExitRule.finish_doors(room_table)
 	room_table.forget_pools()

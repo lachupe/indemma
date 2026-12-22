@@ -33,7 +33,7 @@ func run() -> void:
 func same_rooms(want: RoomTable, got: RoomTable, what: String) -> void:
 	check_eq(got.ids(), want.ids(), what + ": the rooms and their order")
 	check_eq(got.servers(), want.servers(), what + ": the server ids")
-	check_eq(got.cells(), want.cells(), what + ": the cells")
+	check_eq(got.cell_index(), want.cell_index(), what + ": the cells and the order of the rooms in each")
 	var other: PackedStringArray = []
 	for id: String in want.ids():
 		if got.record(id) != want.record(id):
