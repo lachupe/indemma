@@ -52,7 +52,7 @@ class Ids(unittest.TestCase):
 
     def test_the_ticket_summary_and_the_stage_table_have_a_row_for_every_kind(self):
         board = {"records": [], "landings": []}
-        now = datetime.datetime(2026, 12, 22, tzinfo=datetime.timezone.utc)
+        now = datetime.datetime(2026, 12, 22, tzinfo=datetime.UTC)
         for name, kind in ticket_ids.KINDS.items():
             row = f'<th scope="row">{kind.many}</th>'
             with self.subTest(kind=name):
