@@ -503,6 +503,9 @@ say some
   `$map.door.north`), `+ - * / %`, `== != < <= > >=`, `&&` (and), `||` (or), `!` (not) and brackets. `0` and empty text
   do not hold, anything else does. Text is compared as it is written, capitals too.
 - What a variable holds is only ever a value: a name with a `)`, a quote or a `;` in it does no harm.
+- An empty value is no number: `<`, `<=`, `>` and `>=` with it never hold, and a sum with it is empty. So
+  `#if ($event.hp < 50) quaff` does nothing when the package brings no `hp`. (`!($event.hp >= 50)` does hold then: write
+  the comparison itself.)
 - An unknown variable, a division by zero, a sum with text or a mistake in writing shows a notice, and the rest of the
   line does not run.
 - A `;` or a brace inside quotes needs a backslash before it, as anywhere in a rule: `"a\;b"`.
@@ -526,7 +529,8 @@ Only a value that is all numbers, variables, quoted text and signs is a sum; any
 keep `(5)` itself, write `{(5)}`. The `#var` lines of a file are starting values and are taken as written.
 
 `#in LABEL (MILLISECONDS) COMMAND` runs COMMAND once, that much later. `#at LABEL (HH:MM:SS) COMMAND` runs it once when
-this computer's clock says so, tomorrow when that time has passed today.
+this computer's clock says so, tomorrow when that time has passed today. It follows the clock when that is set or the
+computer has slept.
 
 ```typed
 #in shield (1500) {say shield soon;#if (2 > 1) stand}

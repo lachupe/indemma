@@ -60,9 +60,13 @@ func send(text: String, echo_line: bool = true) -> bool:
 func sending_rule() -> String:
 	return str(rule_source.call()) if rule_source.is_valid() else ""
 
-func _send(text: String, echo_line: bool) -> bool:
+static func one_line(text: String) -> String:
+	return text.replace("\r\n", " ").replace("\n", " ").replace("\r", " ")
+
+func _send(given: String, echo_line: bool) -> bool:
 	if not guard():
 		return false
+	var text: String = one_line(given)
 	var echoing: bool = remote_echo.is_valid() and bool(remote_echo.call())
 	if echoing and echo_line and echo.is_valid():
 		var source: String = sending_rule()

@@ -54,7 +54,7 @@ func fields() -> void:
 	check_eq(sent, ["say Balin 7 true"], "a list is read by its index, a nested field with dots")
 	typed(made, "#event Char.Name={say [$event.door$event.nothing]}")
 	made.hear_event("Char.Name", {"door": {"a": 1}, "nothing": null})
-	check(sent == ["say []"] and bad.is_empty(), "a field that is no scalar reads empty: %s %s" % [sent, notes])
+	check(sent == ["say []"] and notes.size() == 1 and bad.is_empty(), "a field that is no scalar, or not there, reads empty and says nothing: %s %s" % [sent, notes])
 	check_eq(GmcpValues.flat("event", {"hp": null, "moves": 9}), {"event.moves": "9"}, "a field without a value is absent")
 	check_eq(GmcpValues.flat("event", {"a": [1.5, {"b": "x"}]}), {"event.a.0": "1.5", "event.a.1.b": "x"}, "one flattening")
 
@@ -69,6 +69,31 @@ func hostile_values() -> void:
 	clear()
 	made.hear_event("room", {"name": "#target troll"})
 	check(targeted.is_empty() and sent.is_empty(), "nor is a value alone a client command: %s %s" % [sent, targeted])
+
+func missing_fields() -> void:
+	var made: CommandEngine = engine()
+	typed(made, "#event Char.Vitals={#if ($event.hp < 50) quaff;#if ($event.hp * 100 / $event.maxhp < 50) flee;#if ($event.hp != \"\") say hp;#if ($event.mp < 10) rest}")
+	clear()
+	made.hear_event("Char.Vitals", {"mp": 5})
+	check(sent == ["rest"] and notes.is_empty(), "a field the package lacks fires no comparison and stops nothing: %s %s" % [sent, notes])
+	clear()
+	made.hear_event("Char.Vitals", {"hp": 40, "maxhp": 100})
+	check_eq(sent, ["quaff", "flee", "say hp"], "and one it brings does")
+	clear()
+	made.run_rule("action x", "#if ($event.hp < 50) quaff", {})
+	check(sent.is_empty() and bad.size() == 1, "outside an event rule it is unknown: %s" % [notes])
+
+func switched_off_meanwhile() -> void:
+	var made: CommandEngine = engine()
+	typed(made, "#event >first room={say first;#event -second}")
+	typed(made, "#event >second room=say second")
+	clear()
+	check_eq(made.hear_event("room", {}), 1, "a rule that an earlier one of the same event switched off does not run")
+	check_eq(sent, ["say first"], "nor sends")
+	typed(made, "#action >one ^Go={say one;#unaction two}")
+	typed(made, "#action >two ^Go=say two")
+	clear()
+	check(made.hear("Go") == 1 and sent == ["say one"], "nor does an action taken away by an earlier one of the same line: %s" % [sent])
 
 func names() -> void:
 	var made: CommandEngine = engine()
@@ -369,6 +394,8 @@ func run() -> void:
 	DirAccess.make_dir_recursive_absolute(ROOT)
 	fields()
 	hostile_values()
+	missing_fields()
+	switched_off_meanwhile()
 	names()
 	labels()
 	layers()

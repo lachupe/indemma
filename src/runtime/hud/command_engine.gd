@@ -146,6 +146,7 @@ var _stopped: bool = false
 var _running: int = 0
 var by_hand: bool = false
 var rule: String = ""
+var timed: bool = false
 var rule_starts: Callable = Callable()
 var listening: Callable = func() -> bool: return true
 var allowance: Callable = Callable()
@@ -437,13 +438,15 @@ func _begin() -> void:
 
 ## A run begins with bounds of its own; an outer run's (a line heard while one ran) are kept and given back by _leave().
 func _enter() -> Array:
-	var saved: Array = [_commands, _text, _stopped]
+	var saved: Array = [_commands, _text, _stopped, by_hand]
 	_running += 1
+	by_hand = false
 	_begin()
 	return saved
 
 func _leave(saved: Array) -> void:
 	_running -= 1
+	by_hand = saved[3]
 	if _running == 0:
 		_run_waiting()
 		return
@@ -504,7 +507,7 @@ func _run_one(part: String, context: Dictionary, depth: int, strict: bool, befor
 			inner[str(n)] = words[n - 1] if n <= words.size() else ""
 		_run_line(alias_of(word), inner, depth + 1, true)
 		return Branch.NONE
-	var text: String = substitute(part, context, strict).replace("\n", " ")
+	var text: String = substitute(part, context, strict)
 	if text.strip_edges().begins_with("#"):
 		_fail("A line that starts with # is not sent to MUME: %s" % text.left(60))
 	if not _stopped and _allowed():
@@ -540,11 +543,17 @@ func _run_branch(verb: String, args: String, context: Dictionary, depth: int, st
 		return Branch.TAKEN if chained else Branch.OPEN if verb == "if" else Branch.NONE
 	if chained:
 		return _run_one(command, context, depth, strict, Branch.NONE)
+	_run_command(command, context, depth, strict)
+	return Branch.TAKEN if verb == "if" else Branch.NONE
+
+func _run_command(command: String, context: Dictionary, depth: int, strict: bool) -> void:
 	if command.begins_with("{"):
 		_run_line(unbrace(command), context, depth, strict)
 	else:
 		_run_one(command, context, depth, strict, Branch.NONE)
-	return Branch.TAKEN if verb == "if" else Branch.NONE
+
+static func parts_of(command: String) -> PackedStringArray:
+	return split_commands(unbrace(command)) if command.begins_with("{") else PackedStringArray([command])
 
 static func command_fault(command: String) -> String:
 	if command.is_empty():
@@ -584,11 +593,11 @@ func _run_sum(args: String, context: Dictionary, strict: bool) -> bool:
 		_var(head + "=", context, PackedStringArray([RuleExpression.written(worked)]))
 	return true
 
-func _flat(command: String, depth: int = 0) -> Array[Array]:
+func _flat(commands: PackedStringArray, into_timers: bool = false, depth: int = 0) -> Array[Array]:
 	var out: Array[Array] = []
 	if depth > MAX_COMMANDS:
 		return out
-	for raw_part: String in split_commands(unbrace(command.strip_edges())):
+	for raw_part: String in commands:
 		var part: String = raw_part.strip_edges()
 		if InputProfile.is_comment(part):
 			continue
@@ -596,13 +605,20 @@ func _flat(command: String, depth: int = 0) -> Array[Array]:
 		if client.is_empty():
 			out.append(["", part])
 			continue
+		if client[0] in TIMERS and into_timers:
+			var open: int = client[1].find("(")
+			var timer: PackedStringArray = RuleExpression.split(client[1].substr(open)) if open >= 0 else PackedStringArray()
+			out.append([client[0], client[1] if timer.is_empty() else client[1].left(open) + timer[0]])
+			if not timer.is_empty():
+				out.append_array(_flat(parts_of(timer[1]), into_timers, depth + 1))
+			continue
 		if client[0] not in BRANCHES:
 			out.append([client[0], client[1]])
 			continue
 		var parts: PackedStringArray = RuleExpression.split(client[1]) if client[0] == "if" else PackedStringArray(["", client[1]])
 		if parts.size() == 2:
 			out.append([client[0], parts[0]])
-			out.append_array(_flat(parts[1], depth + 1))
+			out.append_array(_flat(parts_of(parts[1]), into_timers, depth + 1))
 	return out
 
 static func _set_by(args: String) -> String:
@@ -611,7 +627,7 @@ static func _set_by(args: String) -> String:
 	return words[-1] if assignment.size() > 1 and not words.is_empty() else ""
 
 func kept_values(command: String, context: Dictionary) -> Dictionary:
-	var parts: Array[Array] = _flat(command)
+	var parts: Array[Array] = _flat(parts_of(command), true)
 	var known: Dictionary = context.duplicate()
 	var own: PackedStringArray = []
 	for part: Array in parts:
@@ -625,6 +641,9 @@ func kept_values(command: String, context: Dictionary) -> Dictionary:
 			values[str(n)] = str(context[str(n)])
 	for part: Array in parts:
 		if part[0] in RAW and part[0] not in TIMERS:
+			for named: String in variables_in(str(part[1])):
+				if context.has(named):
+					values[named] = str(context[named])
 			continue
 		substitute(str(part[1]), known, true, values)
 		if _stopped:
@@ -673,7 +692,7 @@ func _send(text: String) -> void:
 	if _text > MAX_TEXT:
 		_fail("More than %d characters from one line: stopped." % MAX_TEXT)
 		return
-	_sent_recent.append(text.strip_edges())
+	_sent_recent.append(CommandSink.one_line(text).strip_edges())
 	if _sent_recent.size() > ECHO_KEPT:
 		_sent_recent.remove_at(0)
 	if send.is_valid():
@@ -795,7 +814,7 @@ static func variables_in(text: String) -> PackedStringArray:
 func variables_of(line: String, depth: int = 0, set_before: PackedStringArray = []) -> PackedStringArray:
 	var found: PackedStringArray = []
 	var assigned: PackedStringArray = set_before.duplicate()
-	for piece: Array in _flat(line):
+	for piece: Array in _flat(split_commands(line)):
 		var verb: String = piece[0]
 		var part: String = piece[1]
 		var reads: PackedStringArray = []
@@ -826,6 +845,8 @@ func variables_of(line: String, depth: int = 0, set_before: PackedStringArray = 
 func value_of(name: String, context: Dictionary) -> Variant:
 	if context.has(name):
 		return str(context[name])
+	if rule.begins_with(EVENT_SOURCE) and (name == EventNames.ROOT or name.begins_with(EventNames.ROOT + ".")):
+		return ""
 	if read_only(name):
 		var data: Variant = game_var.call(name) if game_var.is_valid() else null
 		return str(data) if data != null else null
@@ -1597,20 +1618,34 @@ func hear(raw: String) -> int:
 	_actions_built()
 	var fate: Dictionary = fates.evaluate_line(raw, "", false, {}, PackedStringArray(), false, true)
 	var fired: int = 0
+	var known: Dictionary = _by_key.duplicate()
 	for heard: Dictionary in fate.get("actions", []):
-		var action: Dictionary = _by_key.get(str(heard["id"]), {})
-		if action.is_empty() or _tripped.has(str(action["key"])):
-			continue
-		if not _may_fire(action):
+		var action: Dictionary = known.get(str(heard["id"]), {})
+		if action.is_empty() or not _still_on(action) or not _may_fire(action):
 			continue
 		fired += 1
 		var label: String = str(action["label"])
 		run_rule("action %s" % (label if not label.is_empty() else str(action["pattern"])), str(action["commands"]), heard["captures"])
 	return fired
 
+func _still_on(action: Dictionary) -> bool:
+	_actions_built()
+	var key: String = str(action["key"])
+	var now: Dictionary = _by_key.get(key, {})
+	return not now.is_empty() and bool(now["on"]) and now["pattern"] == action["pattern"] and not _tripped.has(key)
+
 func run_rule(source: String, commands: String, context: Dictionary) -> void:
+	_run_as(source, _run_line.bind(commands, context, 0, true))
+
+func run_timer(source: String, command: String, values: Dictionary) -> void:
+	var outer: bool = timed
+	timed = true
+	_run_as(source, _run_command.bind(command, values, 0, true))
+	timed = outer
+
+func _run_as(source: String, body: Callable) -> void:
 	var saved: Array = _enter()
-	as_rule(source, _run_line.bind(commands, context, 0, true))
+	as_rule(source, body)
 	_leave(saved)
 
 func as_rule(source: String, body: Callable) -> void:
@@ -1659,7 +1694,7 @@ func _run_event(event: String, context: Dictionary) -> int:
 	_in_event = true
 	withheld = EventNames.NO_SENDS if EventNames.outside_play(event) else ""
 	for action: Dictionary in _events[event]:
-		if _tripped.has(str(action["key"])) or not _may_fire(action):
+		if not _still_on(action) or not _may_fire(action):
 			continue
 		fired += 1
 		var label: String = str(action["label"])
@@ -1667,6 +1702,10 @@ func _run_event(event: String, context: Dictionary) -> int:
 	withheld = outer
 	_in_event = false
 	return fired
+
+func forget_fired() -> void:
+	_fired.clear()
+	_tripped.clear()
 
 func _may_fire(action: Dictionary) -> bool:
 	var key: String = str(action["key"])

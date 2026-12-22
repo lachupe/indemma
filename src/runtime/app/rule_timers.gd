@@ -21,7 +21,7 @@ class Timed:
 	var due: float = 0.0
 
 var engine: CommandEngine = null
-var day_second: Callable = second_now
+var local_clock: Callable = local_now
 var timers: Dictionary[String, Timed] = {}
 
 func _ready() -> void:
@@ -32,12 +32,8 @@ func _process(_delta: float) -> void:
 	tick()
 	FrameBudget.end()
 
-static func second_now() -> int:
-	var time: Dictionary = Time.get_time_dict_from_system()
-	var hour: int = time["hour"]
-	var minute: int = time["minute"]
-	var second: int = time["second"]
-	return hour * 3600 + minute * 60 + second
+static func local_now() -> int:
+	return Time.get_unix_time_from_datetime_dict(Time.get_datetime_dict_from_system())
 
 func release() -> void:
 	timers.clear()
@@ -52,26 +48,28 @@ func forget() -> void:
 	timers.clear()
 	said.emit("Timers cleared: %s." % ", ".join(labels), false)
 
-func now() -> float:
-	var at: float = engine.clock.call()
+func now(kind: String) -> float:
+	var at: float = engine.clock.call() if kind == IN else local_clock.call()
 	return at
+
+func left(one: Timed) -> float:
+	return one.due - now(one.kind)
 
 func tick() -> void:
 	if timers.is_empty() or engine == null:
 		return
-	var at: float = now()
 	var due: Array[Timed] = []
 	for key: String in timers:
-		if timers[key].due <= at:
+		if left(timers[key]) <= 0.0:
 			due.append(timers[key])
-	due.sort_custom(func(first: Timed, second: Timed) -> bool: return first.due < second.due)
+	due.sort_custom(func(first: Timed, second: Timed) -> bool: return left(first) < left(second))
 	for one: Timed in due:
 		var key: String = key_of(one.kind, one.label)
 		if engine == null or timers.get(key) != one:
 			continue
 		timers.erase(key)
 		if engine.listening.call():
-			engine.run_rule(SOURCE + one.label, one.command, one.values)
+			engine.run_timer(SOURCE + one.label, one.command, one.values)
 
 static func key_of(kind: String, label: String) -> String:
 	return kind + " " + label
@@ -118,11 +116,11 @@ func _run(kind: String, args: String, context: Dictionary) -> void:
 	var made := Timed.new()
 	made.kind = kind
 	made.label = label
-	made.command = CommandEngine.unbrace(parts[1])
+	made.command = parts[1]
 	made.values = engine.kept_values(made.command, context)
 	if engine.stopped():
 		return
-	made.due = now() + wait
+	made.due = now(kind) + wait
 	timers[key] = made
 	if engine.by_hand:
 		said.emit("Timer %s." % line_of(made), false)
@@ -146,11 +144,11 @@ func _wait_in(text: String, context: Dictionary) -> float:
 	if engine.stopped():
 		return -1.0
 	var number: Variant = RuleExpression.number_of(worked)
-	if not number is float:
+	if not RuleExpression.is_number(number):
 		_refuse(IN, "the wait is a number of milliseconds, not \"%s\"" % RuleExpression.written(worked).left(RuleExpression.SHOWN))
 		return -1.0
 	var wait: float = number
-	var again: bool = engine.rule.begins_with(SOURCE)
+	var again: bool = engine.timed
 	var shortest: float = SHORTEST_AGAIN_MS if again else SHORTEST_MS
 	if wait < shortest or wait > DAY_S * 1000.0:
 		_refuse(IN, "the wait is from %d%s to %d milliseconds" % [int(shortest), " (set by a timer)" if again else "", DAY_S * 1000])
@@ -165,8 +163,8 @@ func _wait_at(text: String, context: Dictionary) -> float:
 	if wanted < 0:
 		_refuse(AT, "the time is written (HH:MM:SS), as (08:30:00)")
 		return -1.0
-	var today: int = day_second.call()
-	var wait: int = wanted - today
+	var local: int = local_clock.call()
+	var wait: int = wanted - posmod(local, DAY_S)
 	return float(wait if wait > 0 else wait + DAY_S)
 
 static func second_of_day(text: String) -> int:
@@ -191,7 +189,7 @@ func listing(kind: String) -> String:
 	return "Timers (#%s): %s" % [kind, "none" if lines.is_empty() else "\n".join(lines)]
 
 func line_of(one: Timed) -> String:
-	return "%s in %s s: %s" % [one.label, RuleExpression.written(snappedf(maxf(one.due - now(), 0.0), 0.1)), one.command]
+	return "%s in %s s: %s" % [one.label, RuleExpression.written(snappedf(maxf(left(one), 0.0), 0.1)), one.command]
 
 func _about(kind: String) -> String:
 	return ABOUT_IN if kind == IN else ABOUT_AT
