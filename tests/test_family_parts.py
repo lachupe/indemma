@@ -5,6 +5,7 @@ import json
 import math
 import unittest
 from pathlib import Path
+from typing import ClassVar
 
 import numpy as np
 
@@ -217,8 +218,8 @@ def stood(x: float, y: float, storey: int, sky: str = "roofed", lift: float = 0.
 
 
 class RoofsUnderFloors(unittest.TestCase):
-    row = {"1": stood(0, 0, 0), "2": stood(1, 0, 0), "3": stood(2, 0, 0)}
-    alone = {"1": ["1"], "2": ["2"], "3": ["3"]}
+    row: ClassVar[dict[str, list]] = {"1": stood(0, 0, 0), "2": stood(1, 0, 0), "3": stood(2, 0, 0)}
+    alone: ClassVar[dict[str, list[str]]] = {"1": ["1"], "2": ["2"], "3": ["3"]}
 
     def plan(self, houses: dict[str, list[str]], rows: dict[str, list], shape: str) -> dict[str, dict]:
         roofs = elven_roofs.roofs_in(Mapped(houses, rows), "space:made-up", rows, LOOKS, shape)
