@@ -28,13 +28,32 @@ def wall_sides(cells: list) -> list[tuple[int, str]]:
 
 
 def panes(plot: plots.Plot, fixture: plan.Fixture, at: int, side: str, count: int) -> list[plan.Opening]:
-    if side in plot.closed.get(list(plot.cells)[at], ()):
+    if not plot.parted and side in plot.closed.get(list(plot.cells)[at], ()):
         return []
     found = []
     for room in (room for room in fixture.rooms if room.key.endswith(f"-r{at}")):
         low = room.x0 if side in ("north", "south") else room.z0
         found += [bree._w(room.key, side, low + P.CELL * (2 * i + 1) / (2 * count), source=f"win:{room.key}-{side}-{i}") for i in range(count)]
     return found
+
+
+def blind_stretches(plot: plots.Plot) -> tuple[tuple[str, float, float], ...]:
+    return tuple((side, low, high) for side in plots.SIDES for cell, low, high in plot.stretches(side) if side in plot.closed.get(cell, ()))
+
+
+def blind_sides(plot: plots.Plot) -> set[str]:
+    if plot.parted:
+        return {side for side in plots.SIDES if all(side in plot.closed.get(cell, ()) for cell, _low, _high in plot.stretches(side))}
+    return set.intersection(*(set(sides) for sides in plot.closed.values())) if plot.closed else set()
+
+
+def body_of(plot: plots.Plot) -> bree_crowns.Body | None:
+    if not plot.parted:
+        return None
+    wide, deep = map(P.q, plot.size)
+    rooms = tuple(bree_crowns.Ground(P.CELL * wide * P.q(x), P.CELL * deep * P.q(y), wide * plot.span(cell)[0], deep * plot.span(cell)[1])
+                  for cell, (x, y) in zip(plot.cells, plot.offsets, strict=True))
+    return bree_crowns.Body(plot.outline, rooms, blind_stretches(plot))
 
 
 def windowless(plot: plots.Plot) -> bool:
@@ -46,8 +65,8 @@ def fixture_of(plot: plots.Plot) -> tuple[plan.Fixture, tuple[float, float]]:
     dress, wall, kind = table["dresses"][plot.people], table["walls"][plot.wall], table["types"][plot.kind]
     roof, paint, accent, pattern, ridge = plot.look
     covering, pitch, ends = plots.roofs_of(plot.people, plot.kind, bool(plot.front))[roof]
-    cells = list(plot.cells)
-    wide, deep = (max(cell[axis] for cell in cells) + 1 for axis in (0, 1))
+    cells = [(0, 0)] if plot.parted else list(plot.cells)
+    wide, deep = plot.outline if plot.parted else plot.tiles
     axis = plots.RIDGES[ridge] if wide == deep else "x" if wide > deep else "z"
     if plot.front:
         axis = "z" if plot.front[1] in ("north", "south") else "x"
@@ -60,8 +79,8 @@ def fixture_of(plot: plots.Plot) -> tuple[plan.Fixture, tuple[float, float]]:
 
 def beside_as_built(plot: plots.Plot) -> dict[str, dict]:
     """The sides as the walls take them: masonry carries no jetty, and a side without windows is held from end to end."""
-    blind = set.intersection(*(set(sides) for sides in plot.closed.values())) if plot.closed else set()
-    whole = [(-1.0, float(P.CELL) * max(plot.size) + 1.0)]
+    blind = blind_sides(plot)
+    whole = [(-1.0, float(P.CELL) * max(plot.outline if plot.parted else plot.size) + 1.0)]
     return {side: {**beside, **({"free": 0.0} if plot.wall in plot_house.table()["masonry"] else {}), **({"held": whole} if side in blind and not beside["held"] else {})}
             for side, beside in plot.around.items()}
 
@@ -69,9 +88,7 @@ def beside_as_built(plot: plots.Plot) -> dict[str, dict]:
 def built(name: str) -> dict:
     plot = plots.Plot.read(name)
     fixture, anchor = fixture_of(plot)
-    first = next(iter(plot.cells))
-    members = ["%d.%d" % cell for cell in plot.cells]
-    offsets = [(x - first[0], y - first[1]) for x, y in plot.cells]
+    members, offsets = ["%d.%d" % cell for cell in plot.cells], plot.offsets
     rows = {member: [x * plot.size[0], y * plot.size[1], *plot.size] for member, (x, y) in zip(members, offsets, strict=True)}
     ways = {member: {side: {"source": f"{member}:{side}", "at": [way.at if side in ("north", "south") else 0.0, 0.0 if side in ("north", "south") else way.at],
                             "width": way.width, "height": way.height} for side, way in found.items()}
@@ -80,7 +97,10 @@ def built(name: str) -> dict:
         for side, window in found.items():
             window["at"][side in ("north", "south")] = 8.0 if side in ("north", "east") else -8.0
     around = beside_as_built(plot)
-    crown = bree_crowns._extract_crown(fixture, anchor, members, offsets, ways, rows, around)
+    crown = bree_crowns._extract_crown(fixture, anchor, members, offsets, ways, rows, around, body_of(plot))
+    crown["size"] = list(plot.size)
+    if plot.spans:
+        crown["spans"] = [list(plot.span(cell)) for cell in plot.cells]
     bree_crowns.dressed(crown, offsets)
     crown["finish"]["lining"] = plot_house.table()["walls"][plot.wall]["lining"]
     if plot.front:

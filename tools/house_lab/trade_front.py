@@ -35,10 +35,16 @@ def rod(key: str, foot: list, yaw: float, across: float, low: tuple, high: tuple
     return box(key, "trade_stay", foot, yaw, (across, (low[1] + high[1]) / 2, (low[0] + high[0]) / 2), (STAY, math.hypot(out, up), STAY), math.degrees(math.atan2(out, up)))
 
 
+def ground_of(crown: dict, room: str) -> tuple[tuple[float, float], list[float]]:
+    at, tile = crown["rooms"].index(room), [float(P.CELL) / 2 * v for v in crown["size"]]
+    x, y = crown["offsets"][at]
+    spans = crown.get("spans")
+    return (2 * tile[0] * x, -2 * tile[1] * y), [half * count for half, count in zip(tile, spans[at], strict=True)] if spans else tile
+
+
 def openings_of(crown: dict, room: str, side: str, part: str) -> list[tuple[str, dict]]:
-    level, half = side in ("north", "south"), [float(P.CELL) / 2 * v for v in crown["size"]]
-    x, y = crown["offsets"][crown["rooms"].index(room)]
-    middle = (2 * half[0] * x, -2 * half[1] * y)
+    level = side in ("north", "south")
+    middle, half = ground_of(crown, room)
     axis = 0 if level else 1
     face = middle[1 - axis] + half[1 - axis] * (1 if side in ("south", "east") else -1)
     found = [(p["key"].removesuffix("/lintel"), p) for p in crown["miniature_ground"] if p["part"] == part and p["key"].endswith("/lintel") and round(p["yaw"]) % 360 == YAW[side]
@@ -81,9 +87,9 @@ def bracket(crown: dict, room: str, side: str) -> dict:
     door, yaw = doors[0][1], doors[0][1]["yaw"]
     level = side in ("north", "south")
     along = turned(yaw, 1.0, 0.0)[0 if level else 1]
-    half = float(P.CELL) / 2 * crown["size"][0 if level else 1]
-    cell = crown["offsets"][crown["rooms"].index(room)][0 if level else 1] * (1 if level else -1)
-    at = (door["origin"][0 if level else 2] - 2 * half * cell) * along
+    middle, halves = ground_of(crown, room)
+    half = halves[0 if level else 1]
+    at = (door["origin"][0 if level else 2] - middle[0 if level else 1]) * along
     aside = door["size"][0] / 2 + bree_crowns.SIGN_BESIDE
     spot = next((aside + spare for spare in (0.0, -2 * aside - bree_crowns.SIGN_REACH) if abs(at + aside + spare) < half and at + aside + spare + bree_crowns.SIGN_REACH < half), None)
     if spot is None:

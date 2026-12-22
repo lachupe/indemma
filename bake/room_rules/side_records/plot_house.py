@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import collections
+import itertools
 import json
 import os
 
@@ -14,6 +15,11 @@ LOOKS = os.path.join(PROJECT, "data", "house_kit", "plot_houses.json")
 OPEN = "open"
 PLOT, FITTED = "plot", "fitted"
 FULL, HALF, LEVEL = 1.0, 0.5, 0.01
+TOWN = "town"
+
+
+class BadJoin(ValueError):
+    pass
 
 
 @code_ran.memo()
@@ -74,13 +80,27 @@ def slivers(w, ground):
     return any(min(w.layout.of(room).get("size", (FULL, FULL))) < HALF * min(FULL, w.layout.scale_of(room)) - LEVEL for room in ground)
 
 
-def footing(w, ground):
+def fill_one_rectangle(rects):
+    low, high = ([edge(rect[axis] + rect[axis + 2] * far for rect in rects) for axis in (0, 1)] for far, edge in ((0, min), (1, max)))
+    apart = all(any(a[axis] + a[axis + 2] <= b[axis] + LEVEL or b[axis] + b[axis + 2] <= a[axis] + LEVEL for axis in (0, 1)) for a, b in itertools.combinations(rects, 2))
+    return apart and abs(sum(rect[2] * rect[3] for rect in rects) - (high[0] - low[0]) * (high[1] - low[1])) < LEVEL
+
+
+def ground_of(w, room):
+    view = w.layout.of(room)
+    (x, y), (wide, deep) = view["centre"], view.get("size", (FULL, FULL))
+    return (x - wide / 2, y - deep / 2, wide, deep)
+
+
+def footing(w, ground, joined=False):
     layout = w.layout
     sizes = [layout.of(room).get("size", (FULL, FULL)) for room in ground]
     if any(abs(layout.scale_of(room) - FULL) > LEVEL or abs(layout.floor(room) - layout.floor(ground[0])) > LEVEL for room in ground):
         return FITTED
     if len(ground) == 1:
         return PLOT if min(sizes[0]) >= HALF else FITTED
+    if joined:
+        return PLOT if fill_one_rectangle([ground_of(w, room) for room in ground]) else FITTED
     placed = kit_house.cells_of(w, ground)
     whole = all(abs(v - FULL) < LEVEL for size in sizes for v in size)
     return PLOT if whole and len(set(placed.values())) == len(ground) else FITTED
@@ -91,14 +111,37 @@ def left_out(w, rooms):
     return next((leaves[key] for key in (w.catalogue.keys.get(room, "") for room in rooms) if key in leaves), {})
 
 
+def joined_row(w, rooms):
+    keys = {w.catalogue.keys.get(room, "") for room in rooms}
+    return next((row for row in table()["joined"]["houses"] if keys & set(row["rooms"])), {})
+
+
+def joined_rooms(w, row):
+    unknown = [key for key in row["rooms"] if key not in w.catalogue.ids]
+    if unknown or len(set(row["rooms"])) < 2 or not row.get("source") or not row.get("why"):
+        raise BadJoin("a joined house names two rooms or more of the map, its source and its reason: %s" % row)
+    named = [w.catalogue.ids[key] for key in row["rooms"]]
+    frames = {w.layout.frame_of(room) for room in named}
+    if len(frames) != 1 or w.layout.space(*frames).get("icon") != TOWN:
+        raise BadJoin("the rooms %s are joined outside a town" % ", ".join(named))
+    if sum(rect[2] * rect[3] for rect in (ground_of(w, room) for room in named)) > table()["joined"]["most_cells"] + LEVEL:
+        raise BadJoin("the rooms %s joined cover more than %s cells" % (", ".join(named), table()["joined"]["most_cells"]))
+    if footing(w, named, joined=True) != PLOT:
+        raise BadJoin("the rooms %s do not fill one rectangle at full scale on one floor" % ", ".join(named))
+    return [*named, *dict.fromkeys(other for room in named for other in w.layout.house(room) if other not in named)]
+
+
 def own_rooms(w, rooms):
+    row = joined_row(w, rooms)
+    if row:
+        return joined_rooms(w, row)
     named = left_out(w, rooms).get("rooms")
     return [room for room in rooms if w.catalogue.keys.get(room, "") in named] if named else rooms
 
 
 def asked(w, rooms):
     rooms = own_rooms(w, rooms)
-    if not rooms or w.layout.frame_of(rooms[0]) == WORLD or (w.layout.frame_of(rooms[0]) in table()["own_plans"] and not left_out(w, rooms)):
+    if not rooms or w.layout.frame_of(rooms[0]) == WORLD or (w.layout.frame_of(rooms[0]) in table()["own_plans"] and not (left_out(w, rooms) or joined_row(w, rooms))):
         return {}
     if builders_of(w, rooms) not in table()["peoples"]:
         return {}
@@ -111,7 +154,7 @@ def asked(w, rooms):
     ground = kit_house.ground_rooms(w, rooms, ways)
     if slivers(w, ground):
         return {}
-    return {"footing": footing(w, ground) if said.type in table()["types"] else FITTED, "rooms": ground, "ways": [way for way in ways if way[0] in ground]}
+    return {"footing": footing(w, ground, bool(joined_row(w, rooms))) if said.type in table()["types"] else FITTED, "rooms": ground, "ways": [way for way in ways if way[0] in ground]}
 
 
 def stacked(w, rooms, ground):
@@ -156,4 +199,5 @@ def part(w, rooms):
     state = ("state" not in read and town.get("state")) or kit_house.state_of(w, ground, kind)
     return {"rooms": ground, "over_or_under": [room for room in rooms if room not in ground], "kind": said.type, "wall": table()["dresses"][people].get("walls", {}).get(wall, wall), "state": state,
             "people": people, "storeys": max(stacked(w, rooms, ground), town.get("storeys", 1)), "key": w.catalogue.keys[ground[0]], "fronts": fronts_of(w, rooms, said.type, found["ways"]),
-            "windowless": [room for room in ground if kit_house.says(kit_house.said_by(w, room), table()["windowless"])]}
+            "windowless": [room for room in ground if kit_house.says(kit_house.said_by(w, room), table()["windowless"])],
+            **({"joined": True} if joined_row(w, rooms) else {})}
