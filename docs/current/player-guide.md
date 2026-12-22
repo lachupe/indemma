@@ -194,7 +194,7 @@ views), Discovery, Keys and aliases, Comfort (lightning flashes, ground mist, sp
 ladybirds) and Profiles & Data (capture, session logs, picture with map requests, mobs where they belong, Developer menu, Player scripts).
 The Developer menu adds the overlay editor (Ctrl+Shift+E), sky previews, the mob panel (Ctrl+Shift+B, with a "Save
 database" button; the mob database also saves itself), the collector and the demo studio to the game menu. Another map
-file is played with `#loadmap` (or `--map=FILE` at launch).
+folder is played with `#loadmap` (or `--map=FOLDER` at launch).
 
 To report slow or uneven play, open **Settings → Profiles & Data → Send report about this run…** before exiting.
 Confirm to send frame statistics so far, timings for up to 12 slow frames, graphics settings, system details and versions.
