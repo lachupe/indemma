@@ -5,13 +5,14 @@ status: "needs-verification"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "Skills and animations"
 landed: "534f7033d7cb 2026-12-22"
-landed_work: "1c5f756f9393"
 implementers: ["02a725fe-e164-4782-b5b4-03d9faa32d39", "Skills and animations"]
-review: {"reviewer": "indemma-reviewer (fresh subagents)", "model": "claude-opus-5-6 to 40e23593a3, claude-sonnet for f1db403c06", "day": "2026-12-22", "sha": "f1db403c0624", "verdict": "land", "check": ["skill_acts_smoke"], "remaining": "the user's look at the skill animations in play is outstanding", "source": "feat524-review-fading.md in the side-session notes; the fix f1db403c06 read by a second reviewer", "landed": "534f7033d7cb 2026-12-22", "topic": {}, "recorded_by": "02a725fe-e164-4782-b5b4-03d9faa32d39"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: the user's look at the skill animations in play is outstanding; a review of what landed (it judged f1db403c0624, the work is 1c5f756f9393)"
+stage: "handed-over"
+branch: "feat/skill-fade-524-1222"
+worktree: "skill-acts-524-7f3b3c"
+stage_note: "PLEASE LAND sent 2026-12-23 00:0x: fading 030d5665f7 on main 5152721b2c, gate --landing 5 of 5, no bake; the user's yes to the look is in the notes."
+assignment: {"session": "02a725fe-e164-4782-b5b4-03d9faa32d39", "name": "Skills and animations", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "skill-acts-524-7f3b3c", "branch": "feat/skill-fade-524-1222", "started": "2026-12-22T23:05:16Z"}
 ---
 
 # FEAT.524 — Skills through animation-library clips, and stealth
