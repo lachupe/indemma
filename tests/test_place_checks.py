@@ -3,7 +3,9 @@ that holds its rule and names the fault once the rule is broken.
 
     python3 -m unittest tests.test_place_checks
 """
+import inspect
 import os
+import re
 import sys
 import unittest
 from typing import ClassVar
@@ -13,10 +15,13 @@ import numpy as np
 
 ROOT = os.path.join(os.path.dirname(__file__), "..")
 sys.path.insert(0, ROOT)
+from bake import recipe  # noqa: E402
 from bake.room_rules import model_doors  # noqa: E402
 from bake.room_rules.side_records import kit_house  # noqa: E402
 from bake.sockets import curtain_walls, waterway  # noqa: E402
+from bake.verification import checks  # noqa: E402
 from bake.verification import place_checks as pc  # noqa: E402
+from bake.ways import way_records  # noqa: E402
 
 BOX = {"west": 0, "east": 4, "south": 0, "north": 4}
 RECORDS = {"wall": {"width": 4.0, "depth": 1.0, "height": 4.0}, "tower": {"width": 3.0, "depth": 3.0, "height": 6.0},
@@ -199,6 +204,16 @@ class StandingHouse(unittest.TestCase):
         yard = {"model": None, "window": {"width": 1.4, "height": 0.67}}
         self.assertEqual(self.faults(part=(16.0, 16.0), file=self.KIT, yard=yard), [])
         self.assertEqual(len(self.faults(part=(16.0, 16.0), opening=(1.4, 2.0), file=self.KIT, yard=yard)), 3)
+
+
+class Stage(unittest.TestCase):
+    def test_the_places_are_judged_where_every_file_they_read_is_shipped(self):
+        source = inspect.getsource(pc.verify_places) + inspect.getsource(pc.water_levels)
+        read = set(re.findall(r'_read\(folder, "([^"]+)"\)', source)) | {os.path.basename(way_records.path_in("."))}
+        self.assertIn("rooms.json.gz", read)
+        land = checks.stage_of("places") == checks.LAND
+        held = set(recipe.LAND_VERIFY_FILES) if land else {names[-1] for names in recipe.RELEASE_STEPS["10"].reads}
+        self.assertEqual(sorted(read - held), [])
 
 
 if __name__ == "__main__":
