@@ -27,10 +27,13 @@ static func build(deck: Node3D, drop: float, exits: Array) -> void:
 		tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var length := 2.0 * (HALF + APRON)
 	var step := length / 76.0
+	var boards: Array[AABB] = []
 	for i: int in 76:
-		var x := step * (i + 0.5) - length * 0.5
-		var width := EDGE * 2.0 + 0.11 * sin(11.3 * i)
-		box(worn if i % 7 in [1, 4] else planks, Vector3(x, -0.105, 0), Vector3(step - 0.009, 0.19, width))
+		var size := Vector3(step, 0.19, EDGE * 2.0 + 0.11 * sin(11.3 * i))
+		boards.append(AABB(Vector3(step * (i + 0.5) - length * 0.5, -0.105, 0) - size * 0.5, size))
+	boards = HouseKitCrown.lapped(boards, Vector3.UP)
+	for i: int in boards.size():
+		box(worn if i % 7 in [1, 4] else planks, boards[i].get_center(), boards[i].size)
 	for z: float in [-2.24, 0.0, 2.24]:
 		box(piles, Vector3(0, -0.35, z), Vector3(length, 0.33, 0.3))
 		for i: int in range(-3, 4):
@@ -39,9 +42,13 @@ static func build(deck: Node3D, drop: float, exits: Array) -> void:
 		var reach := absf(point.y) + APRON - EDGE
 		var side := signf(point.y)
 		var count := ceili(reach / 0.28)
+		var treads: Array[AABB] = []
 		for i: int in count:
-			var z := side * (EDGE + reach * (i + 0.5) / count)
-			box(worn if i % 4 == 2 else planks, Vector3(point.x, -0.11, z), Vector3(2.4, 0.19, reach / count - 0.008))
+			var size := Vector3(2.4, 0.19, reach / count)
+			treads.append(AABB(Vector3(point.x, -0.11, side * (EDGE + reach * (i + 0.5) / count)) - size * 0.5, size))
+		treads = HouseKitCrown.lapped(treads, Vector3.UP)
+		for i: int in treads.size():
+			box(worn if i % 4 == 2 else planks, treads[i].get_center(), treads[i].size)
 		for x: float in [point.x - 0.94, point.x + 0.94]:
 			box(piles, Vector3(x, -0.36, side * (EDGE + reach * 0.5)), Vector3(0.18, 0.33, reach + 0.7))
 			for z: float in [EDGE + 0.3, EDGE + reach - 0.45]:

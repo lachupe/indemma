@@ -14,6 +14,8 @@ const WINDOW_SHADER: Shader = preload("res://src/runtime/world/shaders/window_gl
 const ALBEDO_PATH: String = "res://assets/house_materials/house_albedo_height.webp"
 const NORMAL_PATH: String = "res://assets/house_materials/house_normal_rough.webp"
 const GOLDEN: float = 0.6180339887498949
+const LAP: float = 0.01
+const LAP_STEP: float = 0.016
 
 
 static func _as_float(v: Variant, fallback: float = 0.0) -> float:
@@ -302,6 +304,22 @@ static func bearing_mesh(roof: MapRoof) -> ArrayMesh:
 			_append_box(tool, size, Transform3D(Basis.IDENTITY, middle))
 			any = true
 	return GpuReadback.made(tool) if any else null
+
+
+static func lapped(boards: Array[AABB], out: Vector3) -> Array[AABB]:
+	var laid: Array[AABB] = []
+	for i: int in boards.size():
+		var before := maxi(i - 1, 0)
+		var after := mini(i + 1, boards.size() - 1)
+		var way := (boards[after].get_center() - boards[before].get_center()).abs()
+		var axis := Vector3.AXIS_X if way.x > way.z else Vector3.AXIS_Z
+		var board := boards[i]
+		var wide := maxf(board.size[axis], way[axis] / maxi(after - before, 1) + LAP)
+		board.position[axis] -= (wide - board.size[axis]) * 0.5
+		board.size[axis] = wide
+		board.position += out * LAP_STEP * (i % 2)
+		laid.append(board)
+	return laid
 
 
 static func add_course(holder: Node3D, label: String, boxes: Array[AABB], material: Material) -> void:
