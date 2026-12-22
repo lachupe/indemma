@@ -15,6 +15,7 @@ landed: "ece4ca4536bc 2026-12-19"
 stage: "shots"
 branch: "claude/fix-928-1199-doors-2ba7d1"
 stage_note: "Verifier \u00b7 visual \u00b7 with Discovery on 3029 north, 6859 east, 106590 east, 5617 west and 891 show the face's own wall across the doorway; found, the door \u00b7 capture --queue"
+requests: ["5f6d1301c6de5ccdc1522e4ee6f7df4a", "MAPEDIT.1385", "MAPEDIT.1391", "MAPEDIT.1410", "MAPEDIT.1429"]
 ---
 
 # FIX.1199 — A hidden door's cover is cut from its own face's wall (course, hedge, cave rock), never a stretched kit piece or a plain block
@@ -162,3 +163,7 @@ Needs the landing package's bake (side stage, ways). Then look again at 3029 nor
 For the verifier: 106590 east (MAPEDIT.1410) is already a capture room. The user's last words, "Still exactly the same" (2026-12-17), are older than the landing of 2026-12-19. Judge a fresh picture only: sticky webs or the cave's rock, no plain brown block.
 
 Capture lines: `m1410:106590:side:east`
+
+## Request link 2026-12-22
+
+the request the intake held for this ticket, and the four hidden doors its request names (requests 5f6d1301c6de5ccdc1522e4ee6f7df4a, MAPEDIT.1385, MAPEDIT.1391, MAPEDIT.1410, MAPEDIT.1429)
