@@ -1785,6 +1785,7 @@
   "bake.tools.separator_audit",
   "bake.tools.stage_twice",
   "bake.tools.stair_bounds_census",
+  "bake.tools.step_contract",
   "bake.tools.two_surfaces_census",
   "bake.tools.verify",
   "bake.verification.checks",
