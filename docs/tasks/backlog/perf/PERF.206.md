@@ -49,3 +49,7 @@ Blockers / unverified: <explicit, or none>
 ## Evidence, 2026-12-22
 
 From the drawn walk and the pixels probe of 2026-12-22, desktop card, Full. Standing in the forest (6321 and on): median frame 26.1 / 36.9 / 36.3 / 28.6 ms, main thread held 18.5 to 25.3 ms, GPU 7.3 to 10.8 ms. Standing in Bree: 6.0 to 13.7 ms. Main-thread scopes of the forest leg, ms (main cold, main warm): explorer.dial 1393 / 1826, land 941 / 1323, fill.ladder 658 / 906, crowd 698 / 891, fill.ahead 640 / 728, fill.warm 431 / 534. explorer.dial runs every frame (map_explorer.gd, dial.follow) and is the largest. A lead: at Old Forest Road 8778 the frame fell by itself from about 30 to 13 ms and the GPU from 11 to 7 ms, in the middle of the probe's hide_trees row, minutes after arriving; 3 draws and 246 triangles went with it (<storage>/perf/window-1222/pixels/godot.log). Something runs on after arrival, on both sides, and then ends. Find it first. Goal: a settled frame within seconds after arriving, and no work in a standing frame whose inputs have not changed.
+
+## Which run counts, 2026-12-22
+
+Two C++ builds ran beside the walk from 07:16 to 07:26: the undisturbed run is main cold. Standing in the forest: 26.1 ms a frame, main thread held 18.5 ms, GPU 7.3 ms. Standing in Bree 6.0 ms, in the start halls 8.0 ms. The 36 to 37 ms come from the disturbed runs.
