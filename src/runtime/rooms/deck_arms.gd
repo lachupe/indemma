@@ -8,8 +8,8 @@ const MODEL_LOOKS: Dictionary = {"br1219_stone_arch": "stone", "br1219_plank_rot
 	"br1219_ruined_stone": "stone_ruined", "br1219_elven_ornate": "marble", "br1219_web": "web", "opening_last_bridge": "stone",
 	"opening_durins_bridge": "stone_bare"}
 
-static func ways_of(catalogue: MapCatalogue, overlay: MapOverlay, id: String, known: Array[Dictionary]) -> PackedVector3Array:
-	var ways := PackedVector3Array([Vector3.ZERO, Vector3.ZERO, Vector3.ZERO, Vector3.ZERO])
+static func ways_of(catalogue: MapCatalogue, overlay: MapOverlay, id: String, known: Array[Dictionary]) -> Array[Vector3]:
+	var ways: Array[Vector3] = [Vector3.ZERO, Vector3.ZERO, Vector3.ZERO, Vector3.ZERO]
 	var deck: String = level_deck(catalogue, overlay, id)
 	if deck.is_empty():
 		return ways
