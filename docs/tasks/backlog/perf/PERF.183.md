@@ -28,8 +28,10 @@ Depends on: feat/house-kit-parts-1221 (the House kit's 13:00 package) as the bas
 format and the cutaway a swap on a standing piece, so both materials must be declared and warmed on every house format). Touches
 house_kit_crown.gd, side_kit_draw.gd, map_roof.gd, which the House kit's second package changes too: send the House kit the SHA before
 hand-over to order the two.
-Check first: house_shade is set only by the house lab (tools/lib/house_lab_looks.gd), by the session "Shader"'s search: then drop it
-from the game's shader rather than baking it.
+house_shade is NOT lab-only (the House kit, 2026-12-22, correcting an earlier search): on feat/house-kit-parts-1221 the game sets it in
+house_kit_crown.gd (stand_house, about line 887) and side_kit_draw.gd (about line 909) through HouseKitCrown.shade_of(room), and
+fix/kitparts-review-1222 spreads the shades so neighbours differ; house_age is 0.55 for old houses. Both are set only at build, so both
+go into CUSTOM0 and must arrive in the picture unchanged.
 Constraints: no look change without the House kit's and the user's look; the lean version keeps what shader-answer.md names.
 
 Fact and owner: `tools/facts.py who house_relief` (the House kit's crowns and walls; the shader's look is theirs).
