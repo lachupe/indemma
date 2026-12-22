@@ -399,13 +399,14 @@ def author_env(copy: Path) -> dict:
 
 
 def publish(root: Path, paths: list[str], message: str, *, carried: dict | None = None,
-            keep: Path | None = None) -> str | None:
+            keep: Path | None = None, whole: bool = False) -> str | None:
     """Commit what the copy holds at `paths` on top of origin/ledger and push it; on a lost race fetch and build again on
     the new tip. A field both sides changed is settled by merge_ticket's rule and said (and named in the commit). A path
     that cannot merge is kept in .records.kept, put back to the records branch's text in the copy, and raised as Conflict
     after the rest is published. Returns the pushed commit (None when nothing differs). `carried` (path -> (base, text))
     publishes texts from elsewhere (a branch's records, carry()) instead of the copy's, merged from their own base and kept
-    aside under `keep` when they cannot merge; the copy's own edits stay as they are."""
+    aside under `keep` when they cannot merge; the copy's own edits stay as they are. `whole` publishes all of them or
+    none: a path that cannot merge puts the copy back to the records branch and raises Conflict."""
     root = Path(root)
     copy = copy_of(root)
     head = out(copy, "rev-parse", "HEAD")
@@ -426,6 +427,10 @@ def publish(root: Path, paths: list[str], message: str, *, carried: dict | None 
             try:
                 results[path] = merge3(path, bases[path], data, blob(copy, tip, path), notes)
             except Conflict as error:
+                if whole:
+                    reset_paths(copy, wanted)
+                    fast_forward(root)
+                    raise Conflict(f"{error}; nothing written, run it again") from error
                 refused[path] = f"{error}; your text is kept in {keep_aside(root, path, data, keep)}"
         with tempfile.TemporaryDirectory() as scratch:
             env = {"GIT_INDEX_FILE": str(Path(scratch, "index"))}
@@ -472,10 +477,10 @@ def restore(copy: Path, before: dict[str, str | None], after: dict[str, str | No
 
 
 @contextlib.contextmanager
-def write(message: str, root: Path = ROOT):
+def write(message: str, root: Path = ROOT, whole: bool = False):
     """Every record change a tool makes inside this block, published as one commit on the records branch when it ends.
     The copy is synced first and held against other writers of this checkout; an exception publishes nothing and puts
-    the changed records back. Nested blocks (a tool calling another) publish once, at the outer block."""
+    the changed records back. Nested blocks (a tool calling another) publish once, at the outer block. `whole`: all of it or nothing (publish())."""
     root = Path(root)
     copy = ensure(root)
     if os.environ.get(NESTED) == str(copy):
@@ -495,7 +500,7 @@ def write(message: str, root: Path = ROOT):
             after = dirty(copy)
             changed = sorted(p for p in set(before) | set(after) if before.get(p, "-") != after.get(p, "-"))
             if changed:
-                publish(root, changed, message)
+                publish(root, changed, message, whole=whole)
                 views(root)
         finally:
             os.environ.pop(NESTED, None)

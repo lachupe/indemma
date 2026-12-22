@@ -24,6 +24,7 @@ from bake.shared import paths  # noqa: E402
 ROOT = paths.ROOT
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 import task_index  # noqa: E402
+import ticket_ids  # noqa: E402
 
 DIRECTORY = os.path.join("data", "release-notes")
 DRAFT_MARKER = "<!-- DRAFT -->"
@@ -31,7 +32,6 @@ SECTIONS = ("## The main changes", "## In more detail", "## Thank you")
 SMALL_LINE = "small changes and bug fixes"
 MAX_BYTES = 16 * 1024
 VERSION = re.compile(r"^\d+\.\d+\.\d+(-[0-9A-Za-z.]+)?$")
-TICKET = re.compile(r"\b(?:FIX|FEAT|MAPEDIT|PERF)\.\d+\b")
 COMMENT = re.compile(r"<!--.*?-->", re.S)
 ANONYMOUS = "a player"
 
@@ -62,7 +62,7 @@ def problems(version, text):
             found.append(f"no section {section!r}")
     if SMALL_LINE not in visible:
         found.append(f"the main changes end with a line about {SMALL_LINE!r}")
-    for number in sorted(set(TICKET.findall(visible))):
+    for number in sorted(set(ticket_ids.TICKET.findall(visible))):
         found.append(f"{number} is in the text players read (keep ticket numbers in <!-- comments -->)")
     if len(shipped(text).encode()) > MAX_BYTES:
         found.append(f"the text is over {MAX_BYTES} bytes")
@@ -134,6 +134,7 @@ def credit(row):
 def draft(version, titles, closed):
     fixes = [r for r in closed if r["kind"] in ("fix", "perf")]
     features = [r for r in closed if r["kind"] == "feature"]
+    bake = [r for r in closed if r["kind"] == "bake"]
     edits = [r for r in closed if r["kind"] == "mapedit"]
     out = ["---", f'release: "{version}"', "---", DRAFT_MARKER,
            "<!-- Rewrite everything below once, in plain words for players of any background. Comments are not shipped. -->",
@@ -147,12 +148,14 @@ def draft(version, titles, closed):
     out += [f"<!-- - {r['id']}: {r['title']} -->" for r in fixes]
     out += ["<!-- Tickets closed as features: -->"]
     out += [f"<!-- - {r['id']}: {r['title']} -->" for r in features]
+    out += ["<!-- Tickets closed in the bake (name one only when a player notices it): -->"]
+    out += [f"<!-- - {r['id']}: {r['title']} -->" for r in bake]
     out += ["", SECTIONS[2], "", "TODO: thank the people who reported what was closed, and the main contributors.",
             "<!-- A reporter is named only when the ticket has a credit_name (the player opted in); else \"" + ANONYMOUS + "\". -->",
             "<!-- Map edits closed, with who asked: -->"]
     out += [f"<!-- - {r['id']}: {r['title']} (thanks: {credit(r)}) -->" for r in edits]
     out += ["<!-- Other closed tickets a player reported: -->"]
-    out += [f"<!-- - {r['id']}: {r['title']} (thanks: {credit(r)}) -->" for r in fixes + features if r.get("request_id") or r.get("credit_name")]
+    out += [f"<!-- - {r['id']}: {r['title']} (thanks: {credit(r)}) -->" for r in fixes + features + bake if r.get("request_id") or r.get("credit_name")]
     return "\n".join(out) + "\n"
 
 

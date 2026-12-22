@@ -9,13 +9,17 @@ is not left off the list of models to make later.
 
 import json
 import re
+import sys
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "tools"))
+import ticket_ids  # noqa: E402
+
 CATALOGUE = ROOT / "data/art/procedural_standins.json"
 FIELDS = ("id", "stands_in_for", "owners", "shows", "count_in_map", "tickets", "meshy_brief", "priority")
-TICKET = re.compile(r"^(FEAT|FIX|MAPEDIT|A|Y)\.\d+(-\d+)?$")
+TICKET = re.compile(rf"^(?:{ticket_ids.ID}|[AY]\.\d+)(-\d+)?$")
 
 
 def functions_of(path: Path) -> set[str]:

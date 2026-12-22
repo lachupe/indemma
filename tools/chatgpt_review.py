@@ -6,7 +6,6 @@ import argparse
 import contextlib
 import io
 import os
-import re
 import sys
 import select
 import time
@@ -22,12 +21,12 @@ from bake.shared import paths as store_paths
 import ext_review
 import records
 import task_index
+import ticket_ids
 import ticket_review
 import verification_routes as routes
 
 ROOT = Path(store_paths.ROOT)
 PARTIAL_SUFFIXES = (".crdownload", ".part", ".tmp", ".download")
-TICKET_PREFIX = re.compile(r"^(?:FEAT|FIX|PERF|MAPEDIT)\.\d+$")
 
 
 def _quiet_pack(fn, root: Path, args: argparse.Namespace) -> dict:
@@ -79,7 +78,7 @@ def _compact_ticket_lines(root: Path, manifest: dict) -> list[str]:
         records.fresh(root)
     rows: dict[str, dict] = {}
     with contextlib.suppress(Exception):
-        rows = {r["id"]: r for r in task_index.load(root)}
+        rows = task_index.by_id(task_index.load(root))
     lines: list[str] = []
     for ident in targets:
         row = rows.get(ident)
@@ -192,7 +191,7 @@ def build_paste_prompt(root: Path, manifest: dict, inline_limit_kb: int = 10) ->
         ])
         if "base_sha" in manifest:
             lines.extend(_compact_diff_lines(root, manifest))
-        elif targets and all(TICKET_PREFIX.fullmatch(t) for t in targets):
+        elif targets and all(ticket_ids.TICKET.fullmatch(t) for t in targets):
             lines.extend(_compact_ticket_lines(root, manifest))
         elif targets and all(t.startswith("ADR-") for t in targets):
             lines.extend(_compact_adr_lines(root, manifest))
@@ -277,7 +276,7 @@ def choose_target(root: Path, input_fn=input) -> dict:
         return items[2]
     if choice == "4":
         return items[3]
-    if TICKET_PREFIX.fullmatch(choice.upper()):
+    if ticket_ids.TICKET.fullmatch(choice.upper()):
         return {"kind": "ticket", "id": choice.upper(), "advisory": None}
     if choice == "2":
         ident = input_fn("Ticket ID (e.g. FEAT.685): ").strip().upper()

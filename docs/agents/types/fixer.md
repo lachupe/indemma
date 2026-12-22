@@ -1,7 +1,7 @@
 ---
 status: current
 checked: 2026-12-17
-description: Fixes one Indemma ticket (a FIX, FEAT or PERF in code, tools or bake) in a given worktree and hands the branch over. Start it with the output of `tools/context_pack.py fixer ID` as its prompt, plus the worktree path.
+description: Fixes one Indemma ticket (a FIX, FEAT, PERF or BAKE in code, tools or bake) in a given worktree and hands the branch over. Start it with the output of `tools/context_pack.py fixer ID` as its prompt, plus the worktree path.
 tools: shell, read, edit, write, search
 tier: standard
 ---

@@ -21,7 +21,7 @@ Report any unmet clause explicitly. Never name an incomplete ticket in a Fixes t
 Get **one** independent review before `PLEASE LAND` (skill indemma-review: a clean context, never the builder, never Codex). It
 names the check that proves the fix. Record it for each ticket in the `Fixes:` trailer (ADR 0521):
 `python3 tools/ticket_review.py record ID --reviewer=WHO --sha=JUDGED --verdict=land --check=test_x.py --source="its file or message"`,
-for a PERF ticket `--measured="before, after"`. With it the ticket closes at landing. Without it the ticket stays open and says
+for a PERF ticket, or a BAKE ticket about speed, `--measured="before, after"`. With it the ticket closes at landing. Without it the ticket stays open and says
 what is missing. A ticket whose request stores a camera waits at `shots` for its pictures.
 Pickup drops an older review, so record it after the last pickup. Never amend or rebase the reviewed commit: the review counts only while
 it is part of what lands.

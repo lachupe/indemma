@@ -21,10 +21,11 @@ import status_store  # noqa: E402
 import status_reconcile
 import status_runtime
 import task_index  # noqa: E402
+import ticket_ids  # noqa: E402
 import verify_tickets  # noqa: E402
 from bake.shared import code_ran  # noqa: E402
 
-KINDS = {"mapedit": "map edits", "fix": "fixes", "feature": "features", "perf": "perf"}
+KINDS = {name: kind.many for name, kind in ticket_ids.KINDS.items()}
 COLUMNS = ["open", *task_index.STAGES, "closed"]
 IN_WORK = task_index.WORK_STAGES
 SILENT_HOURS = 24
@@ -36,7 +37,6 @@ OFFLINE_HOURS = 36
 MACHINE_TAGS = {"the edit machine": "laptop", "the test machine": "arch"}
 RECORDS = "docs/tasks/backlog"
 GOALS = "docs/plan/goals.md"
-NAMED = re.compile(r"\b(fix|feat|mapedit|perf)[/-]?(\d+)(?![\d.])", re.I)
 BAKE_TRACK = "docs/plan/bake-track.md"
 LANDED_SHOWN = 5
 BACKLOG_SHOWN = 3
@@ -47,13 +47,11 @@ JOB_KINDS = (("landing", ("land_package", "land.sh")),
 LANDING_DAYS = 14
 LANDING_TOGETHER = 5400
 LANDING_CLOSE = 900
-TICKET = re.compile(r"\b(?:FIX|FEAT|MAPEDIT|PERF)\.\d+\b")
+TICKET = ticket_ids.TICKET
 MERGED = re.compile(r"^Merge (?:(?:remote-tracking branch|branch|commit) '([^']+)'|(\S+)) into land\d*/(\S+)")
 RELEASE_MERGED = re.compile(r"^(v[\d.]+): merge (\S+)")
 HEX = re.compile(r"[0-9a-f]{7,40}")
 CHANGE = re.compile(r"^CHANGELOG: (.+)")
-RANGE = re.compile(r"\b(FIX|FEAT|MAPEDIT|PERF)\.(\d+)-(\d+)\b")
-BARE = re.compile(r"\b(FIX|FEAT|MAPEDIT|PERF)(\.\d+)((?:\s*[,/]\s*\d+\b(?!\.\d))+)")
 GOAL = re.compile(r"^## [^\n]*\n(.*?)(?=^## |\Z)", re.S | re.M)
 GOAL_CHARS = 420
 SHOTS = re.compile(r"^Pipeline: landed tickets to shots \(([^)]*)\)")
@@ -92,6 +90,8 @@ def record_row(text: str, names: dict[str, str]) -> dict | None:
     if not text.startswith("---\n"):
         return None
     row = task_index.front_of(text)
+    if row["kind"] not in KINDS:
+        return {"id": row["id"], "kind": row["kind"]}
     row.update(planning(text, row))
     row["title"] = task_index.read_title(text)
     asked = accept.questions_of(text) if row["status"] not in task_index.FINAL else {}
@@ -120,13 +120,19 @@ def records_at(root, ref: str = records.REF) -> list[dict]:
         size = int(data[at:end].split()[2])
         parsed[blob] = record_row(data[end + 1:end + 1 + size].decode(), names)
         at = end + 2 + size
-    rows = []
+    rows, strange = [], []
     for blob, name in listed:
         row = parsed[blob] if blob in parsed else known[blob]
         parsed[blob] = row
-        if row is not None:
+        if row is not None and row["kind"] not in KINDS:
+            strange.append(row["id"])
+        elif row is not None:
             rows.append({**row, "path": name, "record_blob": blob})
     _PARSED = (names, parsed)
+    ticket_ids.leave_out(strange)
+    held = task_index.by_id(rows)
+    for row in rows:
+        row.update(depends=held.all_current(row["depends"]), mentions=held.all_current(row["mentions"]))
     return rows
 
 
@@ -177,12 +183,17 @@ def collect(root=ROOT, store: Path | None = None, fetch: bool = True) -> dict:
         ok, said = status_store.sync(store)
         if not ok:
             notes.append(f"the state store is not in step with origin: {said}")
+    rows = records_at(root)
+    held = task_index.by_id(rows)
+    created = created_at(root)
+    created.update({row["id"]: min(known) for row in rows if ticket_ids.former(row)
+                    and (known := [created[name] for name in (row["id"], *ticket_ids.former(row)) if name in created])})
     board = status_reconcile.project({"main": status_store.git(root, "rev-parse", "--short", "origin/main").stdout.strip(), "notes": notes,
-            "records": records_at(root), "branches": branches_at(root), "local_branches": branches_at(root, local=True),
-            "goals": status_store.git(root, "show", f"{records.REF}:{GOALS}").stdout, "landings": landings_at(root),
+            "records": rows, "branches": branches_at(root), "local_branches": branches_at(root, local=True),
+            "goals": status_store.git(root, "show", f"{records.REF}:{GOALS}").stdout, "landings": [{**one, "tickets": held.all_current(one["tickets"])} for one in landings_at(root)],
             "bake_track": status_store.git(root, "show", f"{records.REF}:{BAKE_TRACK}").stdout,
-            "created": created_at(root),
-            "events": status_store.read_events(store) if ready else [],
+            "created": created,
+            "events": held.events(status_store.read_events(store)) if ready else [],
             "machines": status_store.read_machines(store) if ready else []})
     try:
         board["landing_kinds"] = landing_kinds(root, board)
@@ -268,7 +279,7 @@ TRACK_COLUMNS = ("goal", "topic", "group")
 
 
 def tracks(goals: str, records: list[dict]) -> list[dict]:
-    state = {row["id"]: row for row in records}
+    state = task_index.by_id(records)
     found: list[dict] = []
     head: list[str] = []
     parents = {}
@@ -293,11 +304,7 @@ def tracks(goals: str, records: list[dict]) -> list[dict]:
         level = "goal" if key == "goal" else "topic"
         bold = re.search(r"\*\*(.+?)\*\*", said[key])
         name = (bold.group(1) if bold else said[key]).split("(")[0].strip(" :*")
-        named = RANGE.sub(lambda m: " ".join(f"{m.group(1)}.{n}" for n in range(int(m.group(2)), int(m.group(3)) + 1))
-                          if 0 < int(m.group(3)) - int(m.group(2)) <= 60 else m.group(0), said.get("tickets", ""))
-        named = BARE.sub(lambda m: m.group(1) + m.group(2) + "".join(
-            f"{sep}{m.group(1)}.{n}" for sep, n in re.findall(r"(\s*[,/]\s*)(\d+)", m.group(3))), named)
-        ids = list(dict.fromkeys(TICKET.findall(named)))
+        ids = state.all_current(TICKET.findall(ticket_ids.spelled(said.get("tickets", ""))))
         found.append({"level": level, "name": name, "who": said.get("owner") or said.get("who") or "",
                       "state": said.get("state", ""), "next": said.get("next", ""),
                       "tickets": [{**state.get(i, {}), "id": i, "column": column(state[i]) if i in state else "unknown",
@@ -782,7 +789,7 @@ def track_of(board: dict) -> dict[str, str]:
     for one in tracks(board.get("goals", ""), board["records"]):
         for ticket in one["tickets"]:
             found.setdefault(ticket["id"], one["name"])
-    for ident in TICKET.findall(board.get("bake_track", "")):
+    for ident in task_index.by_id(board["records"]).all_current(TICKET.findall(board.get("bake_track", ""))):
         found.setdefault(ident, "bake track")
     return found
 
@@ -794,7 +801,7 @@ def who(event: dict | None, names: dict[str, str]) -> str:
 
 
 def tickets_of(found: dict[str, dict], branches: list[str], text: str = "") -> list[str]:
-    named = [f"{kind.upper()}.{number}" for name in [text, *branches] for kind, number in NAMED.findall(name)]
+    named = [ident for name in [text, *branches] for ident in ticket_ids.of_branch(name)]
     ids = TICKET.findall(text) + named + [i for name in branches for i in TICKET.findall(name) + found.get(name, {}).get("tickets", [])]
     return list(dict.fromkeys(ids))
 
@@ -910,10 +917,11 @@ def queue(board: dict, now: datetime.datetime, shown: int = LANDED_SHOWN) -> dic
     names.update({one["id"]: one["name"] for machine in board["machines"] for one in machine.get("sessions", [])
                   if one.get("id") and one.get("name")})
     queued = {e["package"]: e for e in board["events"] if e["kind"] == "queue" and e.get("package")}
-    records = {row["id"]: row for row in board["records"]}
+    records = task_index.by_id(board["records"])
     tips = {branch["sha"]: branch["name"] for branch in board.get("branches", []) if branch.get("sha")}
 
     def item(kind: str, session: str, tickets: list[str], hours: float, what: str, machine: str) -> dict:
+        tickets = records.all_current(tickets)
         return {"kind": kind, "session": session, "tickets": tickets, "hours": max(hours, 0.0), "what": what, "machine": machine,
                 "track": next((tracked[t] for t in tickets if t in tracked), "unknown" if not tickets else "none"),
                 "about": next((titles[t] for t in tickets if titles.get(t)), ""),
