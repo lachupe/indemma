@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "House kit"
 verification: {"scenario": "Rael's Alcove in Dwaling shows the hill houses on the drawn ground without a square turf patch"}
 topic_plan: "self"
 fast_check: "house roof smoke"
 deep_check: "picture of Rael's Alcove after landing"
+implementers: ["91013d92-6920-40ba-89b2-c14c56704d00", "House kit"]
+stage: "in-progress"
+branch: "fix/house-fade-turf-1222"
+worktree: "mume3d-1327"
+assignment: {"session": "91013d92-6920-40ba-89b2-c14c56704d00", "name": "House kit", "machine": "archalpha", "worktree": "mume3d-1327", "branch": "fix/house-fade-turf-1222", "started": "2026-12-22T02:26:01Z"}
 ---
 
 # FIX.1410 — Hill houses in an instance lie on a square turf patch of their own (Rael's Alcove in Dwaling, 22 houses in 13 instances): MapRoof lays its apron although the frame has land
