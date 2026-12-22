@@ -15,6 +15,7 @@ import json
 import os
 
 from bake.inputs import hand_receipts
+from bake.shared import side_key
 
 MOUND_KINDS = ("bank", "ditch", "gully")
 BANK_STEP = 1.0             # the floors' step across a side from which a bank may mark it
@@ -169,10 +170,8 @@ def note_fates(book, hand, sides, pieces, held, city=()):
     storey's and frame's), `pieces` {key: pieces laid}, `held` {key: reason}, `city` the keys a town draws."""
     by_face = {}
     for key in set(sides) | set(pieces) | set(held) | set(city):
-        for half in key.split("|"):
-            rid, _, side = half.partition(":")
-            if side in SIDES:
-                by_face.setdefault((rid, side), []).append(key)
+        for face in side_key.sides_of(key):
+            by_face.setdefault(face, []).append(key)
     for (rid, side), (kind, name) in sorted(hand.items()):
         verdict, why = fate_of(rid, side, kind, by_face.get((rid, side), ()), sides, pieces, held, set(city))
         hand_receipts.note(book, FILE, "%s %s %s" % (name, rid, side), FIELD, verdict, why)
@@ -186,7 +185,7 @@ def side_receipts(book):
 def refused(book, key):
     """Whether edge key `key` is a hand line's side the book answers `waiting` UNLAID (note_fates()): the proof of hold_proofs' `hand_unlaid`
     hold, read from the one receipt book."""
-    faces = {"%s %s" % tuple(half.split(":")[:2]) for half in key.split("|") if ":" in half}
+    faces = {"%s %s" % face for face in side_key.sides_of(key)}
     return any(" ".join(row.rsplit(" ", 2)[-2:]) in faces and verdict == "waiting" and why == UNLAID for row, verdict, why in side_receipts(book))
 
 

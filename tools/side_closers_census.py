@@ -74,7 +74,7 @@ import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # the project, for the package bake
 from bake.side_pieces import closer_band
-from bake.shared import found_layer  # noqa: E402
+from bake.shared import found_layer, side_key  # noqa: E402
 from bake.side_pieces import hold_proofs
 from bake.side_pieces import gap_rule
 from bake.side_pieces import side_open  # noqa: E402
@@ -141,16 +141,6 @@ def shell_rooms(path):
     return {str(r) for f in header.get("frames", {}).values() for r in f.get("rooms", [])}
 
 
-def rooms_of_key(key):
-    """The rooms piece key `key` belongs to (SidePieces.rooms_of()): an edge's or a shared rest's two, a lip's, ring's or lone rest's one."""
-    if key.startswith(("lip:", "ring:")) or key.startswith("rest:") and "|" not in key:
-        head = key.split("#")[0]
-        return [head.split("/")[-1]]
-    for prefix in ("steps:", "rest:"):
-        key = key.removeprefix(prefix)
-    return [half.split(":")[0] for half in key.split("|") if half.split(":")[0]]
-
-
 class Pieces:
     """The pieces of side_pieces.bin bucketed by frame, storey and cell, for what stands along a line."""
 
@@ -160,7 +150,7 @@ class Pieces:
         self.frames = {f: i for i, f in enumerate(head.get("frames", [""]))}
         self.edges = head.get("edges", [])
         self.index = {k: i for i, k in enumerate(self.edges)}
-        self.owners = [rooms_of_key(k) for k in self.edges]
+        self.owners = [side_key.rooms_of(k) for k in self.edges]
         self.inside = {self.index[k]: set(v) for k, v in (head.get("inside_only") or {}).items() if k in self.index}     # {edge: the rooms it shows in}
         cx = np.floor(cols["x"] / CELL).astype(np.int64)
         cy = np.floor(cols["y"] / CELL).astype(np.int64)

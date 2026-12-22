@@ -19,7 +19,7 @@ from collections import defaultdict
 import numpy as np
 
 from bake.edges import edge_pieces
-from bake.shared import common
+from bake.shared import common, side_key
 from bake.layout_py.overlay_check import MODEL_BUILT
 from bake.planes.building_size import drawn_box, model_size, named_fit
 from bake.side_pieces import side_frame as fr, side_kits as sk, side_water as sw, side_canopy as cn
@@ -797,7 +797,7 @@ def doorway_clear(gv, mine, ways):
 
 def rooms_of(e):
     """The rooms of edge or way `e` (its faces, else its key's)."""
-    return {r for r in ((e.get("a"), e.get("b")) if "a" in e else [h.split(":")[0] for h in str(e.get("key") or "").split("|")]) if r}
+    return {r for r in ((e.get("a"), e.get("b")) if "a" in e else side_key.rooms_of(e.get("key") or "")) if r}
 
 
 def grown(g, gv, w, s):
@@ -920,12 +920,11 @@ def room_units(world, entrances):
     Room b's own (`along_b`, the row's sixth) is written where b is such a room."""
     scales, rooms, plates = world.get("scales") or {}, world["rooms"], world.get("plates") or {}
     for key, row in entrances.items():
-        halves = (key.split("|") + [""])[:2]
         along = [row[0], row[5] if len(row) > 5 else row[0]]
-        for i, half in enumerate(halves):
-            rid, _, side = half.partition(":")
+        faces = side_key.sides_of(key)
+        for i, (rid, side) in enumerate(faces):
             room = rooms.get(rid) or plates.get(rid)
-            if rid not in scales or not room or "rect" not in room or side not in ("north", "south", "east", "west"):
+            if rid not in scales or not room or "rect" not in room:
                 continue
             x0, y0, x1, y1 = room["rect"]
             extent = (x1 - x0) if side in ("north", "south") else (y1 - y0)
@@ -933,7 +932,7 @@ def room_units(world, entrances):
                 continue
             if i == 0:
                 row[0] = round(along[0] / extent, 3)
-                if halves[1] and len(row) == 5:
+                if len(faces) > 1 and len(row) == 5:
                     row.append(along[1])
             elif len(row) >= 5:
                 row[5:] = [round(along[1] / extent, 3)]

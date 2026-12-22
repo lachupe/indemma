@@ -943,6 +943,53 @@
    "state": "settled"
   },
   {
+   "id": "side.key",
+   "sees": "which rooms and which of their sides a wall, a fence or a hedge belongs to, so whose people and ruin choose its look, whose hand line answers it and with which rooms it is shown: read from the key its pieces are laid under",
+   "stage": "3 bake Python",
+   "owner": "bake/shared/side_key.py:sides_of",
+   "record": "data/world/side_pieces.bin header edges",
+   "readers": [
+    "bake/side_pieces/side_frames.py",
+    "bake/side_pieces/side_variants.py",
+    "bake/side_pieces/side_fallen.py",
+    "bake/side_pieces/side_bodies.py",
+    "bake/side_pieces/side_stretches.py",
+    "bake/side_plan/side_hand.py",
+    "bake/tools/place_walls_census.py",
+    "tools/room_changes.py"
+   ],
+   "mirrors": [
+    {
+     "file": "src/runtime/rooms/side_pieces.gd:sides_of",
+     "of": "bake/shared/side_key.py:sides_of",
+     "parity": "tests/side_draw_smoke.gd"
+    }
+   ],
+   "forbid": [
+    {
+     "pattern": "[\"']rest:",
+     "paths": [
+      "bake/**/*.py",
+      "tools/**/*.py",
+      "src/**/*.gd"
+     ],
+     "allow": [
+      "bake/shared/side_key.py",
+      "src/runtime/rooms/side_pieces.gd"
+     ],
+     "known": [],
+     "removed_by": "MAPEDIT.1490: a reader that split the key itself missed the first room of a wall two rooms leave past their ways, and stopped on a fence there"
+    }
+   ],
+   "guards": [
+    "tests/test_side_key.py",
+    "tests/side_draw_smoke.gd"
+   ],
+   "drawn_check": "tests/test_side_key.py (a fence, a hand line, a ruin and a room print on a wall two rooms share hear both rooms)",
+   "ticket": "MAPEDIT.1490",
+   "state": "settled"
+  },
+  {
    "id": "side.letter",
    "sees": "what a closed side is: cliff, slope, wall",
    "stage": "3 bake Python",

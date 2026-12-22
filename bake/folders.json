@@ -52,6 +52,7 @@
     "bake.shared.rect_index",
     "bake.shared.sea_cells",
     "bake.shared.shapefile",
+    "bake.shared.side_key",
     "bake.shared.slope_words",
     "bake.shared.snapshots",
     "bake.shared.solver",

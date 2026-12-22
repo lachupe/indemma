@@ -232,11 +232,12 @@ def side_lines(head: dict, rec, rooms: set[str]) -> dict[str, list[str]]:
     only a side was judged unchanged, MAPEDIT.1322 on recs2). A line names the edge key, the pieces (count, a hash of mesh,
     role, place and size of each), and every header section that names the key."""
     import hashlib  # noqa: PLC0415
+
+    from bake.shared import side_key  # noqa: PLC0415
     keys = head["edges"]
     wanted = {}
     for index, key in enumerate(keys):
-        for face in key.split("|"):
-            room = face.split(":", 1)[0]
+        for room in side_key.rooms_of(key):
             if room in rooms:
                 wanted.setdefault(index, set()).add(room)
     pieces: dict[int, list] = {index: [] for index in wanted}

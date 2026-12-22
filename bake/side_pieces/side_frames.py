@@ -40,7 +40,7 @@ import numpy as np
 from bake.inputs.spaces import off_storeys
 from bake.ways import way_records
 from bake.coarse_plan import plan_world as pw
-from bake.shared import grid
+from bake.shared import grid, side_key
 from bake.side_pieces import side_city
 from bake.side_pieces.frame_rect import lattice_rect as rect_of
 from bake.side_pieces import city_ring
@@ -313,20 +313,6 @@ def storey_rooms(base, frame_rooms, rids):
     return rooms
 
 
-REST = "rest:"
-
-
-def rest_key(room, side, i):
-    """The pseudo side of room `room`'s own wall on its side `side` past the stretches its ways share (rests()): "rest:<side>/<room>#<i>", shown with
-    `room` (SidePieces.rooms_of())."""
-    return "%s%s/%s#%d" % (REST, side, room, i)
-
-
-def shared_rest_key(room, side, other, facing):
-    """The pseudo side of a stretch two rooms leave over face to face (rests()): "rest:<room>:<side>|<other>:<facing>", shown with both."""
-    return "%s%s:%s|%s:%s" % (REST, room, side, other, facing)
-
-
 REST_LEAST = 0.01
 
 
@@ -404,12 +390,12 @@ def rests(here, rects, edges, deck=0, city=frozenset()):
                 if face[1] in ("north", "east") and across[1] == sc.opposite(face[1]) and min(hi, high) - max(lo, low) > REST_LEAST:
                     both = (max(lo, low), min(hi, high))
                     pair = sorted((face, across), key=lambda f: f[0])
-                    out.append(rest_edge(shared_rest_key(*pair[0][:2], *pair[1][:2]), (k, place), *both, pair))
+                    out.append(rest_edge(side_key.shared_rest_key(*pair[0][:2], *pair[1][:2]), (k, place), *both, pair))
                     cover[face[:2]].append(both)
                     cover[across[:2]].append(both)
         for lo, hi, face, place in left:
             for low, high in uncovered(lo, hi, cover[face[:2]]):
-                out.append(rest_edge(rest_key(*face[:2], count[face[:2]]), (k, place), low, high, [face]))
+                out.append(rest_edge(side_key.rest_key(*face[:2], count[face[:2]]), (k, place), low, high, [face]))
                 count[face[:2]] += 1
     return sorted(out, key=lambda e: (e["a"], SIDES.index(e["dir_a"]), e["stretch"]))
 
@@ -754,7 +740,7 @@ def storey_view(shared, job, frames=None):
     fid, storey, deck, rids = job
     if frames is None or fid not in frames:
         rows = shared["rooms"][fid]
-        named = lambda k: any(half.split(":")[0] in rows for half in str(k).split("|"))
+        named = lambda k: any(room in rows for room in side_key.rooms_of(k))
         part = side_keys.canon({"rows": rows, "models": shared["models"][fid], "edges": {rid: shared["edges_of"].get(rid, []) for rid in sorted(rows)},
                                 "land": (shared.get("lands") or {}).get(fid), "city": sorted(k for k in shared["city"] if named(k)),
                                 "beside": list(shared.get("beside") or ()) if fid == "" else []})
@@ -1279,7 +1265,7 @@ def encode(result, framed=(), memo=None):
                        "open_sides": {k: w for k, w in sorted((result.get("open_gaps") or {}).items()) if w >= gap_rule.GAP_MOST},
                        "bodies": result.get("bodies") or {}, "entrances": entrances,
                        "inside_only": inside, "tiles": tiles,
-                       "rests": {k: line_spans[k][:2] for k in sorted(line_spans) if k.startswith(REST)},
+                       "rests": {k: line_spans[k][:2] for k in sorted(line_spans) if side_key.is_rest(k)},
                        "past_stretch": dict(sorted((k, v) for _, _, r in parts for k, v in (r.get("past_stretch") or {}).items())),
                        "model_unreached": sorted({k for _, _, r in parts for k in r.get("model_unreached") or () if k in drawn}),
                        "over_wall": dict(sorted((k, v) for _, _, r in parts for k, v in (r.get("over_wall") or {}).items())),

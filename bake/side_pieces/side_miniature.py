@@ -27,6 +27,7 @@ from __future__ import annotations
 
 import os
 
+from bake.shared import side_key
 from bake.shared.grid import CELL_UNITS as CELL  # noqa: E402
 MINI_KINDS = ("miniature", "portal")
 NATURAL_ICONS = ("", "cave", "shaft", "stair", "thicket", "waymark")
@@ -110,7 +111,7 @@ def faces(e):
     """The rooms of edge `e`: its faces, else its key's."""
     if "a" in e:
         return [r for r in (e.get("a"), e.get("b")) if r]
-    return [h.split(":")[0] for h in str(e.get("key") or "").split("|") if ":" in h]
+    return [room for room, _ in side_key.sides_of(e.get("key") or "")]
 
 
 def own_side(world, e):

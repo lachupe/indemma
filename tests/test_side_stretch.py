@@ -7,6 +7,7 @@ stretch, never none, never two; the entrance row places the leaf from each room'
 import unittest
 
 from bake.coarse_plan import plan_world as pw
+from bake.shared import side_key
 from bake.shared.grid import CELL_UNITS as CELL
 from bake.side_pieces import entrance_stretch
 from bake.side_pieces import side_compose as sc
@@ -74,8 +75,8 @@ class Stretches(unittest.TestCase):
         framed = tf.laid(table, facts)
         self.assertEqual(sf.failures(framed), [])
         r = framed[0]["result"]
-        rest = sf.rest_key("w", "south", 0)
-        self.assertEqual(sorted(k for k in r["pieces"] if k.startswith("rest:") and r["pieces"][k]), [rest])
+        rest = side_key.rest_key("w", "south", 0)
+        self.assertEqual(sorted(k for k in r["pieces"] if side_key.is_rest(k) and r["pieces"][k]), [rest])
         spans = sorted(line_of(r["geos"][k]) for k in (door["key"], rest, "m:north|"))
         side = line_of(sp.Geo("w", sp.plan_to_world((300, 90)), sp.plan_to_world((303, 90)), (0, -1), -0.5, 0.5, sc.run_course("w", 1, 1.0)))
         self.assertAlmostEqual(spans[0][0], side[0], delta=1e-6)
@@ -140,7 +141,7 @@ class Facing(unittest.TestCase):
         for house in ("s", "n", "sn", ""):
             table, _ = crossing(house)
             left = self.left(table)
-            self.assertEqual([e["key"] for e in left], [sf.shared_rest_key("n", "west", "s", "east")], house)
+            self.assertEqual([e["key"] for e in left], [side_key.shared_rest_key("n", "west", "s", "east")], house)
             self.assertEqual(left[0]["stretch"], [[301, 90.75], [301, 91.0]])
             self.assertEqual(sorted(e["dir_" + k] for e in left for k in "ab" if e.get("kit_" + k)),
                              sorted({"s": "east", "n": "west"}[rid] for rid in house))
@@ -149,16 +150,16 @@ class Facing(unittest.TestCase):
         for house in ("s", "n", "sn"):
             table, facts = crossing(house)
             framed = tf.laid(table, facts)
-            laid = {k: ps for k, ps in framed[0]["result"]["pieces"].items() if k.startswith(sf.REST) and ps}
-            self.assertEqual(list(laid), [sf.shared_rest_key("n", "west", "s", "east")], house)
+            laid = {k: ps for k, ps in framed[0]["result"]["pieces"].items() if side_key.is_rest(k) and ps}
+            self.assertEqual(list(laid), [side_key.shared_rest_key("n", "west", "s", "east")], house)
             self.assertTrue(all(p.role.startswith("kit_") for ps in laid.values() for p in ps), house)
 
     def test_what_faces_nobody_stays_the_rooms_own(self):
         table, _ = crossing("s")
         table["frames"][HALL]["rooms"]["n"][1:4] = [90.375, 1.0, 1.125]
         left = {e["key"]: e["stretch"] for e in self.left(table)}
-        self.assertEqual(left, {sf.shared_rest_key("n", "west", "s", "east"): [[301, 90.875], [301, 91.0]],
-                                sf.rest_key("s", "east", 0): [[301, 90.75], [301, 90.875]]})
+        self.assertEqual(left, {side_key.shared_rest_key("n", "west", "s", "east"): [[301, 90.875], [301, 91.0]],
+                                side_key.rest_key("s", "east", 0): [[301, 90.75], [301, 90.875]]})
 
 
 if __name__ == "__main__":

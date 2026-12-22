@@ -13,6 +13,7 @@ import numpy as np
 from bake.room_rules import wall_kits  # noqa: E402
 from bake.side_pieces import side_census as census
 from bake.coarse_plan import plan_world as pw
+from bake.shared import side_key
 from bake.shared.grid import CELL_UNITS as CELL
 from bake.side_pieces import side_compose as sc
 from bake.side_pieces import side_frames as sf
@@ -473,7 +474,7 @@ class SideIndex(unittest.TestCase):
         self.assertEqual(reach("h0r0:east|h0r1:west"), CELL)
         self.assertEqual(reach("h0r1:east|h0r2:west"), CELL * 0.75)
         rests = head["rests"]
-        self.assertEqual(sorted(rests), [k for k in sorted(head["edges"]) if k.startswith(sf.REST)])
+        self.assertEqual(sorted(rests), [k for k in sorted(head["edges"]) if side_key.is_rest(k)])
         self.assertTrue(rests)
         for key, (low, high) in rests.items():
             self.assertEqual(reach(key), (high - low) * CELL)
