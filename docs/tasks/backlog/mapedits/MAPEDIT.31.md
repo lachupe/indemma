@@ -5,12 +5,7 @@ status: "open"
 priority: "P3"
 area: "geometry/presentation"
 legacy_id: "MAPEDIT.31"
-owner: "Mapedits batch processing"
-stage: "in-progress"
-branch: "mapedit/1221-pkg-1221"
-worktree: "mume3d-me1221pkg"
-stage_note: "Map-edit package 2026-12-21: edit written and reviewed, applied after 0.3.0, rides in the next shared bake"
-assignment: {"session": "f2e52c7c-4b4f-5760-984a-1531eee40cce", "name": "Mapedits batch processing", "machine": "archalpha", "worktree": "mume3d-me1221pkg", "branch": "mapedit/1221-pkg-1221", "started": "2026-12-21T21:58:56Z"}
+owner: "unassigned"
 ---
 
 # MAPEDIT.31 — Hall of Lore, Moria: black marble columns and the fountain with a statue in the middle
