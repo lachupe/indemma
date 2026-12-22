@@ -18,7 +18,7 @@ static func escape(text: String) -> String:
 		out += "%%%02X" % code if code < 32 or MARKS.contains(text[i]) else text[i]
 	return out if not out.is_empty() else "%"
 
-static func names(section: String, rows: Dictionary) -> Array:
+static func names_of(section: String, rows: Dictionary) -> Array:
 	if recording():
 		read(section + "/*")
 	return rows.keys()
@@ -28,19 +28,19 @@ static func has(section: String, rows: Dictionary, key: String) -> bool:
 		read(section + "/" + escape(key) + "?")
 	return rows.has(key)
 
-static func row(section: String, rows: Dictionary, key: String) -> Dictionary:
+static func row_of(section: String, rows: Dictionary, key: String) -> Dictionary:
 	if recording():
 		read(section + "/" + escape(key))
 	var held: Dictionary = rows.get(key, {})
 	return held
 
-static func value(section: String, rows: Dictionary, key: String, field: String, default: Variant) -> Variant:
+static func value_of(section: String, rows: Dictionary, key: String, field: String, default: Variant) -> Variant:
 	if recording():
 		read(section + "/" + escape(key) + "." + escape(field))
 	var held: Dictionary = rows.get(key, {})
 	return held.get(field, default)
 
-static func column(section: String, rows: Dictionary, field: String) -> Dictionary:
+static func column_of(section: String, rows: Dictionary, field: String) -> Dictionary:
 	if recording():
 		read(section + "/*." + escape(field))
 	var found: Dictionary = {}

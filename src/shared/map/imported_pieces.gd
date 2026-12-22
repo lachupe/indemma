@@ -10,19 +10,19 @@ static func _rows() -> Dictionary:
 	return (_HELD.data as Dictionary).get("pieces", {})
 
 static func names() -> Array:
-	return TableParts.names(PIECES, _rows())
+	return TableParts.names_of(PIECES, _rows())
 
 static func has(piece: String) -> bool:
 	return TableParts.has(PIECES, _rows(), piece)
 
 static func row(piece: String) -> Dictionary:
-	return TableParts.row(PIECES, _rows(), piece)
+	return TableParts.row_of(PIECES, _rows(), piece)
 
 static func value(piece: String, field: String, default: Variant = null) -> Variant:
-	return TableParts.value(PIECES, _rows(), piece, field, default)
+	return TableParts.value_of(PIECES, _rows(), piece, field, default)
 
 static func column(field: String) -> Dictionary:
-	return TableParts.column(PIECES, _rows(), field)
+	return TableParts.column_of(PIECES, _rows(), field)
 
 static func rows() -> Dictionary:
 	return TableParts.whole(PIECES, _rows())
