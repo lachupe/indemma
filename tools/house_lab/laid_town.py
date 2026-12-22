@@ -13,7 +13,9 @@ import json
 from pathlib import Path
 from types import SimpleNamespace
 
-from bake.edges import frames as edge_frames, records, step as edge_step, way_sides
+from bake.edges import frames as edge_frames
+from bake.edges import records, way_sides
+from bake.edges import step as edge_step
 from bake.layout_py import map_layout
 from bake.layout_rooms import solve
 from bake.room_rules.room_facts.layout import Layout
