@@ -5,7 +5,6 @@ takes from its own place in the tree (the map, the overlays, data/world, the sto
 layers that name rooms are the shipped ones with every row taken out, and the made-up rows laid in."""
 from __future__ import annotations
 
-import gzip
 import hashlib
 import json
 import os
@@ -18,6 +17,7 @@ PROJECT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, PROJECT)
 
 from bake.shared import found_layer, hand_layer_files, paths  # noqa: E402
+from bake.shared.gzip_io import gzip_writer  # noqa: E402
 
 OWN = ("bake", "data", "tools")
 UNREAD = ("docs", "tests")
@@ -182,8 +182,8 @@ def emptied(doc):
 def write_json(path, doc):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     data = json.dumps(doc, ensure_ascii=False, indent=1, sort_keys=True).encode()
-    with open(path, "wb") as handle:
-        handle.write(gzip.compress(data, mtime=0) if path.endswith(".gz") else data)
+    with gzip_writer(path) if path.endswith(".gz") else open(path, "wb") as handle:
+        handle.write(data)
 
 
 def recipe():
@@ -390,8 +390,8 @@ def make(root, store):
         if name.endswith((".json", ".json.gz")) and name != "found.json":
             write_json(os.path.join(root, "data/overlays", name), emptied(paths.read_json(os.path.join(overlays, name))))
     os.makedirs(os.path.join(root, "data/world/readings"))
-    with open(os.path.join(root, "data/world/readings/made-up.jsonl.gz"), "wb") as handle:
-        handle.write(gzip.compress("".join(json.dumps(row, sort_keys=True) + "\n" for row in readings()).encode(), mtime=0))
+    with gzip_writer(os.path.join(root, "data/world/readings/made-up.jsonl.gz")) as handle:
+        handle.write("".join(json.dumps(row, sort_keys=True) + "\n" for row in readings()).encode())
     for name in WORLD_KEPT:
         shutil.copy2(os.path.join(PROJECT, "data/world", name), os.path.join(root, "data/world", name))
     for name in WORLD_EMPTIED:
