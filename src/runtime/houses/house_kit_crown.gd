@@ -53,6 +53,14 @@ static func wall_plans() -> Dictionary:
 	return doc.get("crowns", {})
 
 
+static func town_crowns(space: StringName) -> Dictionary:
+	for path: String in [PATH, FORNOST_PATH]:
+		var doc := TypedRead.dict_of(JsonFile.fixed(path))
+		if TypedRead.text(doc, "space") == space:
+			return TypedRead.dict(doc, "crowns")
+	return {}
+
+
 # Authored widths in metres at each end and the centre. An unspecified
 # end opens into the adjoining square. The floor and both curbs share this profile.
 static func street_profile(room: String) -> Dictionary:
@@ -184,7 +192,7 @@ static func mean_tone(kind: String, painted: String = "") -> Color:
 	var mean := Color(TypedRead.text(TypedRead.dict_of(TypedRead.arr(spec, "layers")[layer]), "mean")).srgb_to_linear()
 	if not painted.is_empty():
 		var grain := lerpf(mean.r * 0.299 + mean.g * 0.587 + mean.b * 0.114, 0.78, 0.5)
-		mean = mean.lerp(Color(grain, grain, grain), 0.72)
+		mean = mean.lerp(Color(grain, grain, grain), TypedRead.num(entry, "coat"))
 	return (mean * tint).linear_to_srgb()
 
 

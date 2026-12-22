@@ -11,15 +11,17 @@ const STEP: float = 8.0
 const SWEEPS: int = 40
 const EASE: float = 1.7
 const STEEP: float = 1.4
-const RISE: float = 2.4
+const RISE: float = 4.0
 const FINEST: float = 1.1
 const WIDEST: float = 14.0
-const HEDGE: float = 0.9
 const LIFT: float = 0.03
 const SUNK: float = -0.03
 const LIP: float = 3.6
 const CREST: float = 1.6
 const STREET: float = 7.0
+const HIGH_STREET: float = 10.0
+const GATE_SHARE: float = 0.5
+const ROAD_OUTSIDE: float = 3.0
 const FACE: float = 6.0
 const TURF := Color("61703f")
 const FLECK := Color("7b8449")
@@ -53,6 +55,70 @@ class Road:
 	var paved: bool
 
 
+class Mouth:
+	extends RefCounted
+
+	var side: int
+	var across: float
+	var half_far: float
+	var half_near: float
+	var far: float
+	var near: float
+	var bare: bool
+
+
+class Plan:
+	extends RefCounted
+
+	var town: SmallTown
+	var form: Form
+	var windows: HouseKitCrown.Panes
+	var drawn: ArrayMesh
+	var task: int = -1
+	var waiting: Array[Callable] = []
+
+	func make() -> void:
+		town.settle()
+		form = town.form()
+		windows = town.panes()
+
+	func start() -> void:
+		var own := self
+		task = Workers.start(func() -> void:
+			own.make()
+			(func() -> void: own.finish()).call_deferred(), null, false, "SmallTown plan")
+
+	func finish() -> void:
+		if task >= 0:
+			Workers.wait(task)
+			Workers.forget(task)
+			task = -1
+		town = null
+		for draw: Callable in waiting:
+			if draw.is_valid():
+				draw.call()
+		waiting.clear()
+
+	func ready() -> bool:
+		return task < 0 and form != null or drawn != null
+
+	func fill(holder: Node3D) -> void:
+		if drawn == null:
+			if form.vertices.is_empty():
+				return
+			drawn = form.mesh()
+			form = null
+		var body := MeshInstance3D.new()
+		body.name = "Town"
+		body.mesh = drawn
+		body.material_override = MaterialLibrary.standard(Color.WHITE, 1.0, MaterialLibrary.VERTEX_COLOURS)
+		body.set_meta("opaque_material", body.material_override)
+		DrawReach.cast(body)
+		holder.add_child(body)
+		if not windows.poses.is_empty():
+			holder.add_child(windows.node())
+
+
 class Form:
 	extends RefCounted
 
@@ -78,7 +144,7 @@ class Form:
 		arrays[Mesh.ARRAY_NORMAL] = normals
 		arrays[Mesh.ARRAY_COLOR] = colours
 		var made := ArrayMesh.new()
-		GpuReadback.add_surface(made, Mesh.PRIMITIVE_TRIANGLES, arrays)
+		GpuReadback.add_shown(made, Mesh.PRIMITIVE_TRIANGLES, arrays)
 		return made
 
 
@@ -88,38 +154,57 @@ var crowns: Dictionary
 var plots: Array[Plot] = []
 var held: Dictionary[String, Plot] = {}
 var roads: Array[Road] = []
-var gates: Array[Rect2] = []
+var mouths: Array[Mouth] = []
 var scale: float = 0.0
 var base: float = 0.0
 var rim: Rect2
+var heart: Vector2
 var field := PackedFloat32Array()
 var across: int = 0
 var down: int = 0
 
 
-static func stand(map: MapCatalogue, row: Dictionary) -> Node3D:
+static func drawable(row: Dictionary) -> bool:
+	return HouseKitCrown.town_crowns(TypedRead.text(row, "space")).values().any(
+		func(crown: Dictionary) -> bool: return not TypedRead.arr(TypedRead.dict(crown, "small"), "faces").is_empty())
+
+
+static func plan_of(map: MapCatalogue, row: Dictionary) -> Plan:
 	var key := "small_town " + TypedRead.text(row, "id")
 	var kept: Variant = map.derived_get(BuildingIndex.PLANS, key)
-	if kept == null:
-		var town := SmallTown.new(map, row, HouseKitCrown.wall_plans())
-		if town.scale <= 0.0:
-			return null
-		kept = map.derived_keep(BuildingIndex.PLANS, key, [town.form().mesh(), town.panes()])
-	var drawn: Array = kept
-	var mesh: ArrayMesh = drawn[0]
-	var windows: HouseKitCrown.Panes = drawn[1]
+	if kept is Plan:
+		var known: Plan = kept
+		return known
+	var made := Plan.new()
+	made.town = SmallTown.new(map, row, HouseKitCrown.town_crowns(TypedRead.text(row, "space")))
+	map.derived_set(BuildingIndex.PLANS, key, made)
+	return made
+
+
+static func stand(map: MapCatalogue, row: Dictionary, room: MapRoomView = null) -> Node3D:
 	var holder := Node3D.new()
 	holder.name = "Settlement"
-	var body := MeshInstance3D.new()
-	body.name = "Town"
-	body.mesh = mesh
-	body.material_override = MaterialLibrary.standard(Color.WHITE, 1.0, MaterialLibrary.VERTEX_COLOURS)
-	body.set_meta("opaque_material", body.material_override)
-	DrawReach.cast(body)
-	holder.add_child(body)
-	if not windows.poses.is_empty():
-		holder.add_child(windows.node())
+	var plan := plan_of(map, row)
+	if not plan.ready() and room != null and room.queue_prop.is_valid():
+		plan.waiting.append(room.queue_prop.bind(SmallTown.arrive.bind(holder.get_instance_id(), plan)))
+		if plan.task < 0:
+			plan.start()
+		return holder
+	if not plan.ready():
+		if plan.task < 0:
+			plan.make()
+		plan.finish()
+	plan.fill(holder)
 	return holder
+
+
+static func arrive(room: MapRoomView, id: int, plan: Plan) -> bool:
+	var holder := instance_from_id(id) as Node3D
+	if holder == null or not room.is_ancestor_of(holder) or holder.is_queued_for_deletion() or holder.get_child_count() > 0:
+		return false
+	plan.fill(holder)
+	MaterialLibrary.keep_under(holder)
+	return true
 
 
 func _init(map: MapCatalogue, row: Dictionary, plans: Dictionary) -> void:
@@ -130,8 +215,22 @@ func _init(map: MapCatalogue, row: Dictionary, plans: Dictionary) -> void:
 	if held.is_empty():
 		return
 	seat(row)
-	relax()
 	lay_roads(row)
+
+
+func settle() -> void:
+	if not held.is_empty():
+		relax()
+
+
+func candidates() -> Array[String]:
+	var layout := catalogue.layout
+	var found := SpaceRead.members_of(layout, space)
+	for anchor: String in crowns:
+		for room: String in TypedRead.arr(TypedRead.dict(crowns, anchor), "rooms"):
+			if not found.has(room) and layout.rooms.has(room):
+				found.append(room)
+	return found
 
 
 func read_plots() -> void:
@@ -141,7 +240,7 @@ func read_plots() -> void:
 		for room: String in TypedRead.arr(TypedRead.dict(crowns, anchor), "rooms"):
 			owned[room] = anchor
 	var found: Array[Plot] = []
-	for id: String in layout.frames.frame_of:
+	for id: String in candidates():
 		var frame := layout.frame_of(id)
 		if frame != space and not (owned.has(id) and SpaceRead.within(layout, frame, space)):
 			continue
@@ -171,9 +270,12 @@ func read_plots() -> void:
 
 
 func seat(row: Dictionary) -> void:
-	var size := TypedRead.arr(row, "size")
-	var inset := TypedRead.num(TypedRead.dict(row, "enclosure"), "inset") + HEDGE
-	var inner := Vector2(TypedRead.num_of(size[0]), TypedRead.num_of(size[1])) - Vector2.ONE * inset * 2.0
+	var enclosure := TypedRead.dict(row, "enclosure")
+	var lines_of := TypedRead.dict(enclosure, "lines")
+	var face := TypedRead.num(enclosure, "thick") * 0.5
+	var low := Vector2(face - TypedRead.num(lines_of, "west"), face - TypedRead.num(lines_of, "north"))
+	var high := Vector2(TypedRead.num(lines_of, "east") - face, TypedRead.num(lines_of, "south") - face)
+	var inner := high - low
 	var bounds := plots[0].rect
 	base = plots[0].floor
 	for plot: Plot in plots:
@@ -181,6 +283,7 @@ func seat(row: Dictionary) -> void:
 		base = minf(base, plot.floor)
 	scale = minf(inner.x / bounds.size.x, inner.y / bounds.size.y)
 	rim = Rect2(bounds.get_center() - inner * 0.5 / scale, inner / scale)
+	heart = rim.position - low / scale
 
 
 func stand_at(floor: float, over: float = 0.0) -> float:
@@ -188,8 +291,7 @@ func stand_at(floor: float, over: float = 0.0) -> float:
 
 
 func at(x: float, y: float, z: float) -> Vector3:
-	var middle := rim.get_center()
-	return Vector3((x - middle.x) * scale, y, (z - middle.y) * scale)
+	return Vector3((x - heart.x) * scale, y, (z - heart.y) * scale)
 
 
 func relax() -> void:
@@ -262,22 +364,48 @@ func lay_roads(row: Dictionary) -> void:
 				var paved := BakedRooms.word(catalogue, plot.id, "floor_terrain") in PAVED and BakedRooms.word(catalogue, far, "floor_terrain") in PAVED
 				lay_road(plot.rect.get_center(), corner, width, paved)
 				lay_road(corner, other.rect.get_center(), width, paved)
-	var verge := (TypedRead.num(TypedRead.dict(row, "enclosure"), "inset") + HEDGE) / scale
-	for gate: Dictionary in TypedRead.arr(TypedRead.dict(row, "enclosure"), "gates"):
+	var enclosure := TypedRead.dict(row, "enclosure")
+	for gate: Dictionary in TypedRead.arr(enclosure, "gates"):
 		var side := Grid.SIDES.find(TypedRead.text(gate, "side"))
 		var entry := entry_of(TypedRead.text(gate, "room"))
 		if side < 0 or entry == null:
 			continue
 		var out := Vector2(Grid.OFFSETS[side].x, -Grid.OFFSETS[side].y)
 		var across_gate := Vector2(absf(out.y), absf(out.x))
-		var mouth := rim.get_center() + out * rim.size * 0.5
+		var offset := TypedRead.num(gate, "offset")
+		var along := offset if out.y != 0.0 else -offset
+		var spot := heart + across_gate * along / scale
+		var edge := rim.end if out.x + out.y > 0.0 else rim.position
+		var door := edge * out.abs() + spot * across_gate
 		var goal := entry.rect.get_center()
-		var inside := mouth - out * minf(10.0, absf((mouth - goal).dot(out)))
+		var inside := door - out * minf(10.0, absf((door - goal).dot(out)))
 		var turn := inside * out.abs() + goal * across_gate
-		lay_road(mouth, inside, STREET, true)
-		lay_road(inside, turn, STREET, true)
-		lay_road(turn, goal, STREET, true)
-		gates.append(Rect2(mouth - across_gate * STREET * 0.5, Vector2.ZERO).expand(mouth + across_gate * STREET * 0.5 + out * verge))
+		lay_road(door, inside, HIGH_STREET, true)
+		lay_road(inside, turn, HIGH_STREET, true)
+		lay_road(turn, goal, HIGH_STREET, true)
+		var line := TypedRead.num(TypedRead.dict(enclosure, "lines"), Grid.SIDES[side])
+		var half_gate := TypedRead.num(enclosure, "gate_width") * GATE_SHARE * 0.5
+		lay_mouth(side, along, line, absf((door - heart).dot(out)) * scale, half_gate, HIGH_STREET * scale * 0.5, false)
+		if not ditched(row, Grid.SIDES[side], offset):
+			lay_mouth(side, along, TypedRead.num_of(TypedRead.arr(row, "half")[0 if out.x != 0.0 else 1]), line, ROAD_OUTSIDE * 0.5, half_gate, true)
+
+
+static func ditched(row: Dictionary, side: String, offset: float) -> bool:
+	var ditch := TypedRead.dict(row, "ditch")
+	return TypedRead.arr(ditch, "side").has(side) and not TypedRead.arr(ditch, "gaps").any(
+		func(gap: Array) -> bool: return TypedRead.text_of(gap[0]) == side and offset >= TypedRead.num_of(gap[1]) and offset <= TypedRead.num_of(gap[2]))
+
+
+func lay_mouth(side: int, across_at: float, far: float, near: float, half_far: float, half_near: float, bare: bool) -> void:
+	var mouth := Mouth.new()
+	mouth.side = side
+	mouth.across = across_at
+	mouth.far = far
+	mouth.near = near
+	mouth.half_far = half_far
+	mouth.half_near = half_near
+	mouth.bare = bare
+	mouths.append(mouth)
 
 
 func entry_of(outside: String) -> Plot:
@@ -373,6 +501,8 @@ static func turf(x: float, z: float) -> Color:
 
 func form() -> Form:
 	var made := Form.new()
+	if held.is_empty():
+		return made
 	add_ground(made)
 	add_houses(made)
 	add_homes(made)
@@ -393,8 +523,9 @@ func add_ground(made: Form) -> void:
 			for i: int in range(cols.x, cols.y):
 				if road.rect.has_point(Vector2(xs[i] + xs[i + 1], zs[j] + zs[j + 1]) * 0.5):
 					ground[j * wide + i] = maxi(ground[j * wide + i], 2 if road.paved else 1)
+	var built := standing()
 	for plot: Plot in plots:
-		if plot.kind != HOUSE:
+		if not built.has(plot.id):
 			continue
 		var cols := span(xs, plot.rect.position.x, plot.rect.end.x)
 		var rows := span(zs, plot.rect.position.y, plot.rect.end.y)
@@ -422,15 +553,34 @@ func add_ground(made: Form) -> void:
 				var x := xs[corner % wide]
 				var z := zs[floori(float(corner) / wide)]
 				made.point(at(x, tall[corner], z), normals[corner], paints[kind] if kind > 0 else turf(x, z))
-	for gate: Rect2 in gates:
-		made.fan(PackedVector3Array([at(gate.position.x, LIFT, gate.end.y), at(gate.end.x, LIFT, gate.end.y),
-			at(gate.end.x, LIFT, gate.position.y), at(gate.position.x, LIFT, gate.position.y)]), paints[2])
+	for mouth: Mouth in mouths:
+		add_mouth(made, mouth, paints[1] if mouth.bare else paints[2], paints[2])
+
+
+static func add_mouth(made: Form, mouth: Mouth, far_paint: Color, near_paint: Color) -> void:
+	var out := Vector3(Grid.OFFSETS[mouth.side].x, 0.0, -Grid.OFFSETS[mouth.side].y)
+	var right := Vector3(-out.z, 0.0, out.x)
+	var spine := out.abs().cross(Vector3.UP).abs() * mouth.across + Vector3.UP * LIFT
+	var corners: Array[Vector3] = [spine + out * mouth.far - right * mouth.half_far, spine + out * mouth.far + right * mouth.half_far,
+		spine + out * mouth.near + right * mouth.half_near, spine + out * mouth.near - right * mouth.half_near]
+	for i: int in [0, 1, 2, 0, 2, 3]:
+		made.point(corners[i], Vector3.UP, far_paint if i < 2 else near_paint)
 
 
 func stands(crown: Dictionary) -> bool:
 	var rooms := TypedRead.arr(crown, "rooms")
-	return not rooms.is_empty() and TypedRead.arr(crown, "offsets").size() == rooms.size() and rooms.all(
+	return not rooms.is_empty() and not TypedRead.arr(TypedRead.dict(crown, "small"), "faces").is_empty() and TypedRead.arr(crown, "offsets").size() == rooms.size() and rooms.all(
 		func(room: String) -> bool: return held.has(room) and held[room].kind == HOUSE)
+
+
+func standing() -> Dictionary[String, String]:
+	var found: Dictionary[String, String] = {}
+	for anchor: String in crowns:
+		var crown := TypedRead.dict(crowns, anchor)
+		if stands(crown):
+			for room: String in TypedRead.arr(crown, "rooms"):
+				found[room] = anchor
+	return found
 
 
 func pose_of(crown: Dictionary) -> Transform3D:
@@ -446,9 +596,9 @@ func pose_of(crown: Dictionary) -> Transform3D:
 		bounds = bounds.merge(held[room].rect)
 		cells = cell if i == 0 else cells.merge(cell)
 	var stretch := bounds.size / (cells.size * Grid.SIZE)
-	var middle := bounds.position - cells.position * Grid.SIZE * stretch
+	var foot := bounds.position - cells.position * Grid.SIZE * stretch
 	return Transform3D(Basis.from_scale(Vector3(stretch.x * scale, scale * STEEP, stretch.y * scale)),
-		at(middle.x, stand_at(held[first].floor), middle.y))
+		at(foot.x, stand_at(held[first].floor), foot.y))
 
 
 func add_houses(made: Form) -> void:
@@ -458,11 +608,11 @@ func add_houses(made: Form) -> void:
 			continue
 		var pose := pose_of(crown)
 		var small := TypedRead.dict(crown, "small")
-		var shade := 0.92 + 0.04 * (int(anchor) % 5)
+		var shade := 1.0 + HouseKitCrown.shade_of(anchor) * 1.6
 		var tones: Array[Color] = []
 		for paint: Array in TypedRead.arr(small, "paints"):
 			var tone := HouseKitCrown.mean_tone(TypedRead.text_of(paint[0]), TypedRead.text_of(paint[1]))
-			tones.append(Color(tone.r * shade, tone.g * shade, tone.b * shade))
+			tones.append((tone.srgb_to_linear() * Color(shade, shade, shade)).linear_to_srgb())
 		for face: Array in TypedRead.arr(small, "faces"):
 			var corners := PackedVector3Array()
 			for i: int in range(1, face.size(), 3):

@@ -15,11 +15,19 @@ sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import house_parts_view as view  # noqa: E402
-from tools.house_lab import small_form  # noqa: E402
 
 IDS = """import json
 from bake.shared import keys, mapxml
 print(json.dumps(dict(keys.room_index({r.id: {"server": r.server} for r in mapxml.rooms_of("data/map")}))))"""
+SOCKET = """import json, sys
+from bake.inputs import hand_layers
+from bake.sockets import gem_nodes, socket_bed, socket_fit
+from tools import gem_fit
+rows, (rooms, ids) = [r for r in hand_layers.gems(None) if r["id"] == sys.argv[1]], gem_fit.load_rooms()
+sockets, _ = socket_bed.resolve(rows, ids, socket_bed.gem_pieces())
+gem_nodes.give_levels(sockets, gem_fit.bed_floors())
+socket_fit.give_hidden(sockets, gem_fit.map_rooms())
+print(json.dumps(socket_bed.lay(rooms, {i: {"reach": 0.0} for i in rooms}, sockets, rivers=(), undo={}, beds={}, pt_of=None)[0]))"""
 DRAWER = os.path.join(ROOT, "src", "runtime", "houses", "small_town.gd")
 
 
@@ -33,8 +41,10 @@ def numbers(path):
 CELL = numbers(os.path.join(ROOT, "src", "shared", "core", "grid.gd"))[0]["SIZE"]
 N, PAINT = numbers(DRAWER)
 EDGE, APRON, STEP, SWEEPS, EASE, STEEP, RISE = N["EDGE"], N["APRON"], N["STEP"], int(N["SWEEPS"]), N["EASE"], N["STEEP"], N["RISE"]
-FINEST, WIDEST, DOORSTEP, HEDGE, LIFT, SUNK = N["FINEST"], N["WIDEST"], N["DOORSTEP"], N["HEDGE"], N["LIFT"], N["SUNK"]
+FINEST, WIDEST, DOORSTEP, LIFT, SUNK = N["FINEST"], N["WIDEST"], N["DOORSTEP"], N["LIFT"], N["SUNK"]
 LIP, CREST, STREET = N["LIP"], N["CREST"], N["STREET"]
+HIGH_STREET, GATE_SHARE, ROAD_OUTSIDE = N["HIGH_STREET"], N["GATE_SHARE"], N["ROAD_OUTSIDE"]
+EYE, REST_PITCH, REST_AWAY, REST_FOV, SEEN = 1.55, 0.8, 20.0 / (2.0 * math.tan(math.radians(20.0))), 40.0, 0.2
 TURF, FLECK = PAINT["TURF"][0], PAINT["FLECK"][0]
 HILL_STONE, HILL_RIM, HILL_LIGHT, HILL_DOORS = PAINT["HOME_STONE"][0], PAINT["HOME_RIM"][0], PAINT["HOME_LIGHT"][0], PAINT["HOME_DOORS"]
 
@@ -59,7 +69,7 @@ def tone(doc, kind, painted):
     mean = [to_linear(v) for v in srgb(next(layer["mean"] for layer in doc["layers"] if layer["id"] == row["layer"]))]
     if painted:
         grain = (mean[0] * 0.299 + mean[1] * 0.587 + mean[2] * 0.114 + 0.78) / 2
-        mean = [v + (grain - v) * 0.72 for v in mean]
+        mean = [v + (grain - v) * row.get("coat", 0.0) for v in mean]
     return [from_linear(a * b) for a, b in zip(mean, tint)]
 
 
@@ -98,14 +108,16 @@ class Town:
             if not any(min(plot["x1"], o["x1"]) - max(plot["x0"], o["x0"]) > 0.1 and min(plot["z1"], o["z1"]) - max(plot["z0"], o["z0"]) > 0.1 for o in self.plots):
                 self.plots.append(plot)
         self.by = {plot["id"]: plot for plot in self.plots}
-        half = [row["size"][i] / 2 - row["enclosure"]["inset"] - HEDGE for i in (0, 1)]
+        ring, face = row["enclosure"]["lines"], row["enclosure"]["thick"] / 2
+        low, high = (face - ring["west"], face - ring["north"]), (ring["east"] - face, ring["south"] - face)
+        half = [(high[i] - low[i]) / 2 for i in (0, 1)]
         x0, x1 = min(p["x0"] for p in self.plots), max(p["x1"] for p in self.plots)
         z0, z1 = min(p["z0"] for p in self.plots), max(p["z1"] for p in self.plots)
         self.k = min(2 * half[0] / (x1 - x0), 2 * half[1] / (z1 - z0))
-        self.verge = (row["enclosure"]["inset"] + HEDGE) / self.k
         self.centre = ((x0 + x1) / 2, (z0 + z1) / 2)
         self.base = min(p["floor"] for p in self.plots)
         self.rim = (self.centre[0] - half[0] / self.k, self.centre[0] + half[0] / self.k, self.centre[1] - half[1] / self.k, self.centre[1] + half[1] / self.k)
+        self.heart = (self.rim[0] - low[0] / self.k, self.rim[2] - low[1] / self.k)
         for plot in self.plots:
             if plot["kind"] == "home":
                 side = next(d for d, e in exits[plot["id"]].items() if d in ("north", "south", "east", "west"))
@@ -119,15 +131,21 @@ class Town:
                 for other in exits[plot["id"]].get(side, {}).get("targets", ()):
                     if other in self.by and self.by[other]["kind"] == "open" and int(other) > int(plot["id"]):
                         self.link(plot, self.by[other])
-        self.gates = {g["room"]: g["side"] for g in row["enclosure"]["gates"]}
-        for room, side in self.gates.items():
-            entry = next(p for p in self.plots if any(room in e["targets"] for e in exits[p["id"]].values()))
+        self.mouths = []
+        for gate in row["enclosure"]["gates"]:
+            side, sign = gate["side"], 1 if gate["side"] == "east" else -1
+            entry = next(p for p in self.plots if any(gate["room"] in e["targets"] for e in exits[p["id"]].values()))
             ex, ez = self.middle(entry)
-            at = self.rim[0] if side == "west" else self.rim[1]
-            turn = min(ex, self.rim[0] + 10) if side == "west" else max(ex, self.rim[1] - 10)
-            self.road(at, self.centre[1], turn, self.centre[1], STREET, True)
-            self.road(turn, self.centre[1], turn, ez, STREET, True)
-            self.road(turn, ez, ex, ez, STREET, True)
+            at, across = self.rim[1 if sign > 0 else 0], self.heart[1] - gate["offset"] / self.k
+            turn = at - sign * min(10, abs(at - ex))
+            self.road(at, across, turn, across, HIGH_STREET, True)
+            self.road(turn, across, turn, ez, HIGH_STREET, True)
+            self.road(turn, ez, ex, ez, HIGH_STREET, True)
+            wide = row["enclosure"]["gate_width"] * GATE_SHARE / 2
+            self.mouths.append((sign, -gate["offset"], ring[side], abs(at - self.heart[0]) * self.k, wide, HIGH_STREET * self.k / 2, False))
+            gaps = [g for g in row["ditch"].get("gaps", ()) if g[0] == side and g[1] <= gate["offset"] <= g[2]]
+            if side not in row["ditch"]["side"] or gaps:
+                self.mouths.append((sign, -gate["offset"], row["half"][0], ring[side], ROAD_OUTSIDE / 2, wide, True))
 
     @staticmethod
     def middle(p):
@@ -207,7 +225,7 @@ class Town:
         return (LIP + CREST * math.sin(math.pi * t)) * (1 - 0.7 * u ** 4)
 
     def at(self, x, y, z):
-        return ((x - self.centre[0]) * self.k, y, (z - self.centre[1]) * self.k)
+        return ((x - self.heart[0]) * self.k, y, (z - self.heart[1]) * self.k)
 
     def lines(self, axis):
         a, b = ("x0", "x1") if axis == 0 else ("z0", "z1")
@@ -256,14 +274,13 @@ class Town:
                 else:
                     paint = [self.turf(a, b) for a, b in ((xs[i], zs[j + 1]), (xs[i + 1], zs[j + 1]), (xs[i + 1], zs[j]), (xs[i], zs[j]))]
                 out.append((paint, corners))
-        for side in self.gates.values():
-            a, b = (self.rim[0] - self.verge, self.rim[0]) if side == "west" else (self.rim[1], self.rim[1] + self.verge)
-            c, d = self.centre[1] - STREET / 2, self.centre[1] + STREET / 2
-            out.append(([street] * 4, [self.at(x, LIFT, z) for x, z in ((a, d), (b, d), (b, c), (a, c))]))
+        for sign, z, far, near, wide, narrow, bare in self.mouths:
+            corners = [(sign * far, LIFT, z + wide), (sign * far, LIFT, z - wide), (sign * near, LIFT, z - narrow), (sign * near, LIFT, z + narrow)]
+            out.append(([path if bare else street] * 2 + [street] * 2, corners if sign > 0 else corners[1::-1] + corners[:1:-1]))
         return out
 
     def houses(self, doc):
-        out, panes = [], []
+        out, panes, self.owners = [], [], []
         for anchor, crown in self.crowns.items():
             if any(self.by.get(room, {}).get("kind") != "house" for room in crown["rooms"]):
                 continue
@@ -274,12 +291,13 @@ class Town:
             sz = (max(p["z1"] for p in held) - z0) / ((top - min(c[1] for c in cells) + 0.5) * CELL)
             x, z = x0 - low * CELL * sx, z0 + top * CELL * sz
             floor, tall = self.stand(self.by[anchor]["floor"]), self.k * STEEP
-            shade = 0.92 + 0.04 * (int(anchor) % 5)
+            shade = 1.0
             form = crown["small"]
             tones = [[v * shade for v in tone(doc, *paint)] for paint in form["paints"]]
             for face in form["faces"]:
                 corners = [self.at(x + face[i] * sx, floor + face[i + 1] * tall, z + face[i + 2] * sz) for i in range(1, len(face), 3)]
                 out.append((tones[face[0]], corners))
+                self.owners.append(anchor)
             for px, py, pz, w, h, yaw in form["panes"]:
                 c, s = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
                 panes.append(((0.16, 0.2, 0.24), [self.at(x + (px + c * a) * sx, floor + (py + b) * tall, z + (pz - s * a) * sz) for a, b in ((0, 0), (w, 0), (w, h), (0, h))]))
@@ -340,30 +358,86 @@ def mesh(name, faces, scene, smooth=False):
     return sum(len(corners) - 2 for _, corners in faces)
 
 
-def slab(colour, x0, x1, z0, z1, y0, y1):
-    p = [(x, y, z) for y in (y0, y1) for x, z in ((x0, z1), (x1, z1), (x1, z0), (x0, z0))]
-    return [(srgb(colour), [p[i] for i in f]) for f in ((0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7), (4, 5, 6, 7))]
+def site(row, doc):
+    ditch, points = row["ditch"], [2 * i - 31 for i in range(32)]
 
-
-def site(row):
-    half, dig, out = 8.0, row["ditch"]["width"], []
-    hx, hz = row["size"][0] / 2, row["size"][1] / 2
-    inner = half - dig - 0.5
-    out += slab(TURF, -inner, inner, -half, inner, -0.6, 0.0)
-    out += slab("4d4a38", -half, half, -half, half, -2.4, -2.2)
-    out += slab(TURF, -30, -half, -30, 30, -0.6, 0.0) + slab(TURF, half, 30, -30, 30, -0.6, 0.0)
-    out += slab(TURF, -half, half, half, 30, -0.6, 0.0) + slab(TURF, -half, half, -30, -half, -0.6, 0.0)
-    out += slab("7c6a53", -30, -5.6, -1.6, 1.6, -0.6, 0.02) + slab("7c6a53", half, 30, -1.6, 1.6, -0.6, 0.02)
-    out += slab(TURF, -half, -inner, -3, 3, -2.4, 0.0)
-    inset = row["enclosure"]["inset"]
-    gate = row["enclosure"]["gate_width"] / 2
-    ex, ez = hx - inset, hz - inset
-    for a, b in ((-ex, ex),):
-        out += slab("3f5230", a - 0.9, b + 0.9, -ez - 0.8, -ez + 0.8, 0, 2.2) + slab("3f5230", a - 0.9, b + 0.9, ez - 0.8, ez + 0.8, 0, 2.2)
-    for x in (-ex, ex):
-        for a, b in ((-ez, -gate), (gate, ez)):
-            out += slab("3f5230", x - 0.8, x + 0.8, a, b, 0, 2.2)
+    def lies(x, y):
+        for side in ditch["side"]:
+            out, along = {"west": (-x, y), "east": (x, y), "south": (-y, x), "north": (y, x)}[side]
+            if out == 7 and abs(along) <= 7 and not any(g[0] == side and g[1] <= along <= g[2] for g in ditch.get("gaps", ())):
+                return -ditch["depth"]
+        return 0.0
+    out = []
+    for x in points[:-1]:
+        for y in points[:-1]:
+            corners = [(a, lies(a, b), -b) for a, b in ((x, y), (x + 2, y), (x + 2, y + 2), (x, y + 2))]
+            low = min(c[1] for c in corners)
+            out.append((srgb("5a4c38" if low < 0 else TURF), corners))
+    for lo, hi in ((-31, -row["half"][0]), (9, 31)):
+        out.append((tone(doc, "earth", ""), [(lo, 0.02, 1.5), (hi, 0.02, 1.5), (hi, 0.02, -1.5), (lo, 0.02, -1.5)]))
     return out
+
+
+def hedge(row):
+    ring, wide = row["enclosure"], row["enclosure"]["thick"]
+    tall, gate, lines = ring.get("height", 2.2), ring["gate_width"] / 2, ring["lines"]
+    runs = [((-lines["west"], lines[s] * n), (lines["east"], lines[s] * n)) for s, n in (("north", 1), ("south", -1))]
+    for side, sign in (("west", -1), ("east", 1)):
+        x = lines[side] * sign
+        runs += [((x, -lines["south"]), (x, -gate)), ((x, gate), (x, lines["north"]))]
+    bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=3, radius=1)
+    ball = bpy.context.object
+    shape = ball.data
+    for n, v in enumerate(shape.vertices):
+        v.co *= 1 + 0.09 * math.sin(n * 7.1) + 0.06 * math.sin(n * 3.3)
+    leaf = bpy.data.materials.new("hedge")
+    leaf.use_nodes = True
+    leaf.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (*(to_linear(v) for v in srgb("3f6232")), 1)
+    shape.materials.append(leaf)
+    bpy.data.objects.remove(ball)
+    count = 0
+    for (ax, ay), (bx, by) in runs:
+        length = math.hypot(bx - ax, by - ay)
+        n = math.ceil(length / (wide / 1.5))
+        for i in range(n):
+            t = (i + 0.5) / n
+            bush = bpy.data.objects.new("hedge", shape)
+            bush.location = (ax + (bx - ax) * t, ay + (by - ay) * t, tall * 0.42)
+            bush.scale = (wide * 0.56, wide * 0.56, tall * 0.55)
+            bush.rotation_euler[2] = count * 2.4
+            bpy.context.scene.collection.objects.link(bush)
+            count += 1
+
+
+def seen_from(eye, town, houses):
+    bpy.context.view_layer.update()
+    graph, at, shown, every = bpy.context.evaluated_depsgraph_get(), Vector(eye), {}, {}
+    for anchor, (_, corners) in zip(town.owners, houses):
+        points = [Vector((x, -z, y)) for x, y, z in corners]
+        middle = sum(points, Vector()) / len(points)
+        area = sum(((points[i] - points[0]).cross(points[i + 1] - points[0])).length for i in range(1, len(points) - 1)) / 2
+        normal = (points[1] - points[0]).cross(points[2] - points[0])
+        if normal.dot(at - middle) <= 0:
+            continue
+        for point in [middle] + [middle.lerp(p, 0.8) for p in points]:
+            ray = point - at
+            every[anchor] = every.get(anchor, 0.0) + area
+            hit, _, _, _, thing, _ = bpy.context.scene.ray_cast(graph, at, ray.normalized(), distance=ray.length - 0.08)
+            shown[anchor] = shown.get(anchor, 0.0) + (0.0 if hit else area)
+    return sum(1 for a in every if shown[a] / every[a] >= SEEN), len(set(town.owners))
+
+
+def picture(eye, target, fov, out, size):
+    view.studio((target[0], target[2], -target[1]), 1.0, 0.0, 0.0, out + ".part.png", (16, 16))
+    os.remove(out + ".part.png")
+    scene = bpy.context.scene
+    lens = scene.camera
+    lens.data.sensor_fit, lens.data.angle = "VERTICAL", math.radians(fov)
+    lens.location = eye
+    lens.rotation_euler = (Vector(target) - Vector(eye)).to_track_quat("-Z", "Y").to_euler()
+    scene.render.resolution_x, scene.render.resolution_y = size
+    scene.render.filepath = os.path.abspath(out)
+    bpy.ops.render.render(write_still=True)
 
 
 def stand(piece, part):
@@ -382,19 +456,23 @@ def stand(piece, part):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="The small town of a gem from both roads and from above, planned as the game plans it")
+    parser = argparse.ArgumentParser(description="The small town of a gem from both roads and from above. A drawing aid: it plans the town a second time in "
+                                     "Python, so its pictures and counts prove nothing about the game")
     parser.add_argument("--gem", default="gem.bree")
     parser.add_argument("--out", required=True)
+    parser.add_argument("--row", help="a baked socket row (JSON) in place of the one the hand layer gives now")
     parser.add_argument("--baked-only", action="store_true", help="leave out the hand's grade that the bake at hand may not hold yet")
     parser.add_argument("--views", default="above,west,east,near")
     parser.add_argument("--size", default="1500x900")
     args = parser.parse_args(sys.argv[sys.argv.index("--") + 1:])
-    row = next(r for r in load("data/overlays/gems_hand.json")["gems"] if r["id"] == args.gem)
-    row["enclosure"]["gates"] = [{"room": e["key"].split()[0], "side": {"W": "west", "E": "east"}[e["side"]]} for e in row["exits"]]
+    if args.row:
+        with open(args.row, encoding="utf-8") as handle:
+            row = json.load(handle)
+    else:
+        row = json.loads(subprocess.run(["python3", "-c", SOCKET, args.gem], cwd=ROOT, capture_output=True, text=True, check=True).stdout)
     doc = load("data/house_kit/materials.json")
-    crowns = load("data/house_kit/bree_crowns.json")["crowns"]
-    for crown in crowns.values():
-        crown.setdefault("small", small_form.small_form(crown["miniature_ground"] + crown["placements"]))
+    kits = (load(f"data/house_kit/{name}.json") for name in ("bree_crowns", "fornost_crowns"))
+    crowns = next(kit["crowns"] for kit in kits if kit.get("space") == row["space"])
     facts = load("data/world/rooms.json.gz")["rooms"]
     rows = floors(row["space"], not args.baked_only)
     town = Town(row, rows, facts, {rid: facts[rid]["exits"] for rid in rows}, crowns)
@@ -403,18 +481,35 @@ def main():
     ground = mesh("ground", town.ground(doc), scene, True)
     houses, panes = town.houses(doc)
     counts = {"ground": ground, "houses": mesh("houses", houses, scene), "panes": mesh("panes", panes, scene), "homes": mesh("homes", town.homes(), scene)}
-    mesh("site", site(row), scene)
+    mesh("site", site(row, doc), scene)
+    hedge(row)
     for part in row["parts"]:
         if part["piece"].startswith(("entrance_", "single_")):
             stand(part["piece"], part)
-    print("SMALL TOWN", json.dumps({"scale": round(town.k, 5), "triangles": counts, "plots": len(town.plots)}))
+    print("SMALL TOWN, a Python copy of the plan that proves nothing about the game:", json.dumps({"scale": round(town.k, 5), "triangles": counts, "plots": len(town.plots)}))
     size = tuple(int(v) for v in args.size.split("x"))
     looks = {"above": ((0, 0, 0), 11.5, 0, 52), "top": ((0, 0, 0), 11, 0, 88), "west": ((-1.0, 0.4, 0), 8.5, -72, 27), "south": ((0, 0.5, 0), 11, 0, 24), "east": ((1.0, 0.4, 0), 8.5, 72, 27), "near": ((0.6, 0.3, -2.0), 3.4, 20, 34),
              }
     for n, p in enumerate(p for p in town.plots if p["kind"] == "home"):
         (x, z), (ox, oz) = town.middle(p), p["out"]
         looks[f"home{n}"] = ((town.at(x, 0, z)[0], town.stand(p["floor"]) + 0.1, town.at(x, 0, z)[2]), 1.7, math.degrees(math.atan2(ox, oz)) + 20, 48)
+    roads = {"117063": 16.0, "117097": -16.0} if args.gem == "gem.bree" else {}
+    for room, x in roads.items():
+        eye = (x, 0.0, EYE)
+        looks[f"eye-{room}"] = (eye, (0.0, 0.0, 0.8), 50.0)
+        print("SEEN", room, "eye", "%d of %d" % seen_from(eye, town, houses))
+        for turn in range(0, 360, 45):
+            a = math.radians(turn)
+            away = Vector((math.sin(a) * math.cos(REST_PITCH), -math.cos(a) * math.cos(REST_PITCH), math.sin(REST_PITCH))) * REST_AWAY
+            orbit = (x + away[0], away[1], 0.4 + away[2])
+            looks[f"orbit-{room}-{turn}"] = (orbit, (x, 0.0, 0.4), REST_FOV)
+            print("SEEN", room, "orbit", turn, "%d of %d" % seen_from(orbit, town, houses))
     for name in args.views.split(","):
+        if name.startswith(("eye-", "orbit-")):
+            for lamp in [o for o in scene.objects if o.type == "LIGHT"]:
+                bpy.data.objects.remove(lamp)
+            picture(*looks[name], os.path.join(args.out, f"small-bree-{name}.png"), size)
+            continue
         middle, span, turn, lift = looks[name]
         for lamp in [o for o in scene.objects if o.type == "LIGHT"]:
             bpy.data.objects.remove(lamp)
