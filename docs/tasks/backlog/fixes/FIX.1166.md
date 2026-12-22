@@ -49,3 +49,7 @@ The [Sound plan](../../../plan/sound.md#what-to-listen-for) records coverage, me
 ## Independent review
 
 Reviewer: Coordinator 1e1563461e1b, "no implementation contribution", 2026-12-15. Judged SHA: 2cab3ae346. That is older than what landed: the landed commit 796826e358 was made on top of it. Verdict: both corrections verified, listening still open. Original: status board, message e4a0de0d8391, from Coordinator 1e1563461e1b.
+
+## Listening verdict 2026-12-22
+
+The user listened to the route recording of 15 December on the listening page (default volumes). Verdict, in the user's words: "The whole mix was fine". No trim, default or recording change follows from the masking measurements. The sounds added on feat/sound-takes-1222 were not in that recording; their own verdicts are in FEAT.550.
