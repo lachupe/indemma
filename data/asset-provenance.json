@@ -31644,7 +31644,8 @@
 			"added": "2026-12-20",
 			"notes": [
 				"data/players/body-plan.json names each body's source zip, pictures, turn and the body it replaces; the raw zips and pictures are in keep/ (keep/README.md).",
-				"2026-12-20 (FIX.1311): 24 bodies remade with the side views in the right Tripo slots; the earlier models had a second face on the back of the head."
+				"2026-12-20 (FIX.1311): 24 bodies remade with the side views in the right Tripo slots; the earlier models had a second face on the back of the head.",
+				"2026-12-22 (FEAT.687): pb29 remade with visible tusks from four views; the front and side pictures were edited with the Codex CLI's image tool. Repainted by Tripo at 8K from a front with the sharper head of the 2026-10 picture. Six faces inside the mouth painted dark by hand. Pictures, Tripo task ids and slot check: keep/tripo-studio/player-bodies/pb29/notes-tusks.md."
 			],
 			"files": [
 				{
@@ -32129,13 +32130,13 @@
 				},
 				{
 					"path": "assets/creatures/tripo/players/Orc_Shaman_Female_Tripo.glb",
-					"bytes": 2343344,
-					"sha256": "249e26fbf99bed2e3ca441f5b171d1e0d840148f5c6e3173d9a791e2a0dd0018"
+					"bytes": 2500668,
+					"sha256": "8653c71bb86ca785fd3ab620062ad00f6de3e6382c6ad39b74739ad6988504fd"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Orc_Shaman_Female_Tripo_Image_0.jpg",
-					"bytes": 307400,
-					"sha256": "b2197122c726c9ca93e35460e9aea9460c5058aa4b6a5640a591d6930d321a02"
+					"bytes": 346451,
+					"sha256": "f2dc4f78e338d8840e7e08f0c81e5e5c78a0b9386369bdf2be3edb01875163b3"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Orc_Thief_Male_Tripo.glb",

@@ -83,6 +83,11 @@ arms keep their length"; plus the HANDS and PROPORTIONS blocks again.
 4. Look at the four views at full size (not thumbnails): the same person and clothes, true profiles, nothing extra
    (quiver straps, props), proportions of head and legs. Contact sheets hide errors: the 2026-12-19 thumbnails passed
    18 over-long arms.
+5. The head is big and sharp in the front picture: crown to chin at least about 180 px as drawn, eyes, scars and paint
+   crisp at full size. The wide canvas leaves about 126 px, and enlarging the picture adds no detail (pb29, 2026-12-22:
+   a front with a 179 px head more than doubled the detail in the model's face over the first texture). When the head is
+   smaller, draw it apart, large and from the front, and lay it over the front's head, lined up on eyes, mouth and chin.
+   Small features that must survive (tusks, teeth) need about 8 px of width, and must agree in the front and both sides.
 
 ## What went wrong (keep it from happening again)
 
