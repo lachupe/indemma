@@ -577,6 +577,9 @@ func _read_tiles(rows: Array, tile_edges: Array) -> bool:
 func tiles_of_room(room: String) -> Dictionary:
 	return _room_tiles.get(room, {})
 
+func forget_tiles_of(room: String) -> void:
+	_room_tiles.erase(room)
+
 func add_room_tile(room: String, key: Vector4i) -> void:
 	if room.is_empty():
 		return

@@ -292,7 +292,7 @@ func told_from_another_tile() -> void:
 	var draw := SideDraw.new()
 	draw.catalogue = map
 	draw.pieces = BakedEdges.of(map).bake_pieces as SidePieces
-	draw.pieces._room_tiles.erase("lane")
+	draw.pieces.forget_tiles_of("lane")
 	var tile := tile_of(map)
 	tile.set_meta(&"side_posed", {"edges": PackedInt32Array()})
 	draw.add_child(tile)
