@@ -2,8 +2,8 @@
 # Lands a package of handed-over branches in one run (the user, 2026-11-07: "pack everything that needs a bake and a gate into
 # one package, run and land it"; "all landings should happen over scripts"). The coordinator's tool; arch runs it.
 #
-#   tools/land_package.sh NAME [--alone] [--allow-stale-tools] [--changelog-file=FILE] [--spec-order=FILE] [--sides-probe=warn:REASON] BRANCH [BRANCH ...]
-#   tools/land_package.sh --resume NAME [--dry-run] [--bake-from=TAG [--bake-manual]] [--sides-probe=warn:REASON] [BRANCH ...]     a failed package continues (FEAT.326): land/NAME, its worktree and
+#   tools/land_package.sh NAME [--alone] [--allow-stale-tools] [--changelog-file=FILE] [--spec-order=FILE] [--sides-probe=warn:REASON] [--rehearsal=warn:REASON] BRANCH [BRANCH ...]
+#   tools/land_package.sh --resume NAME [--dry-run] [--bake-from=TAG [--bake-manual]] [--sides-probe=warn:REASON] [--rehearsal=warn:REASON] [BRANCH ...]     a failed package continues (FEAT.326): land/NAME, its worktree and
 #                         its bake stay; origin/main (when it moved) and the listed branches' new commits (the fixes) are merged on top; --bake-manual
 #                         is refused when main brings commits; the run starts at the
 #                         first phase not done (FIX.1074: <storage>/packages/NAME/phases); when the merge brought new commits, the
@@ -28,9 +28,9 @@
 #      hand layer committed;
 #   5. the found layer is refreshed (its one writer is the coordinator): run, accept with flagged entries within
 #      data/count_bands.json's band (FEAT.358: a warn line), bake-input, status;
-#   5a. the preflight (tools/preflight.sh, FEAT.357, about two and a half minutes): the Python tests that read committed data and no baked
+#   5a. the preflight (tools/preflight.sh, FEAT.357, about a minute; two to four before a bake, four to seven when the rehearsal bake runs): the Python tests that read committed data and no baked
 #      file, every map-bound file made from the map, `place_by_hand.py check` of the specs step 4 applied, the bake's input guards and the
-#      side rules with the package's code on the kept release's world (Fable's exits3 review R4). A red here needs no bake to show,
+#      side rules with the package's code on the kept release's world (Fable's exits3 review R4), the rehearsal bake. A red here needs no bake to show,
 #      so the package fails before one (s1126a, 2026-11-26: two such reds came only after a 33-min bake, a resume each);
 #   5c. the band dry run: data/count_bands.json rows the package changed, judged on today's shipped world (a warning, bake/tools/band_dry_run.py);
 #   6. tools/land.sh --session=Coordinator --gate --bake: it decides whether a bake is needed (bake/needs.py), bakes when it
@@ -59,7 +59,7 @@ case "${1:-}" in
 esac
 [[ $# -ge $(( resume || continuing ? 1 : 2 )) ]] || { sed -n '2,32p' "$0" | sed 's/^# \{0,1\}//'; exit 5; }
 name="$1"; shift
-changelogs=() orders=() alone=0 allow_stale=0 sides_warn="" bake_from="" bake_manual=""
+changelogs=() orders=() alone=0 allow_stale=0 sides_warn="" rehearsal_warn="" bake_from="" bake_manual=""
 branches=()
 for argument in "$@"; do
   case "$argument" in
@@ -72,6 +72,8 @@ for argument in "$@"; do
     --bake-manual) bake_manual="--bake-manual" ;;
     --sides-probe=warn:?*) sides_warn="${argument#--sides-probe=warn:}" ;;
     --sides-probe=*) echo "land_package.sh: --sides-probe=warn:REASON (the reason is recorded in steps.log)" >&2; exit 5 ;;
+    --rehearsal=warn:?*) rehearsal_warn="${argument#--rehearsal=warn:}" ;;
+    --rehearsal=*) echo "land_package.sh: --rehearsal=warn:REASON (the reason is recorded in steps.log)" >&2; exit 5 ;;
     -*) echo "land_package.sh: unknown argument $argument" >&2; exit 5 ;;
     *)
       branch_name="${argument#refs/remotes/origin/}"
@@ -352,6 +354,7 @@ if (( ! continuing )); then
   for f in "${changelogs[@]+"${changelogs[@]}"}"; do carry+=("--changelog-file=$f"); done
   for f in "${orders[@]+"${orders[@]}"}"; do carry+=("--spec-order=$f"); done
   [[ -z "$sides_warn" ]] || carry+=("--sides-probe=warn:$sides_warn")
+  [[ -z "$rehearsal_warn" ]] || carry+=("--rehearsal=warn:$rehearsal_warn")
   [[ -z "$bake_from" ]] || carry+=("--bake-from=$bake_from")
   [[ -z "$bake_manual" ]] || carry+=("$bake_manual")
   step "the merge exists: land/$name's own tools/land_package.sh goes on ($(git rev-parse --short HEAD))"
@@ -447,7 +450,7 @@ phase_found() {
   git add data/overlays/found.json && git -c user.email=lachupe@gmail.com commit -q -m "found.json refreshed for package $name" || step "found unchanged"
 }
 phase_preflight() {
-  local specs=() sides_flag=() code
+  local specs=() sides_flag=() rehearsal_flag=() code
   mapfile -t specs < <(cat "$log_dir/specs-applied" 2>/dev/null)
   step "preflight: tools/preflight.sh (${#specs[@]} applied spec(s) checked)"
   keep_log "$log_dir/preflight.log"
@@ -455,11 +458,18 @@ phase_preflight() {
     sides_flag=(--sides-probe=warn)
     step "WARN: the side probe's red is held as a warning by the coordinator (--sides-probe=warn): $sides_warn"
   fi
-  tools/preflight.sh "--out=$log_dir/preflight" "--map=$map" "${sides_flag[@]+"${sides_flag[@]}"}" "${specs[@]+"${specs[@]}"}" > "$log_dir/preflight.log" 2>&1
+  if [[ -n "$rehearsal_warn" ]]; then
+    rehearsal_flag=(--rehearsal=warn)
+    step "WARN: the rehearsal bake's red is held as a warning by the coordinator (--rehearsal=warn): $rehearsal_warn"
+  fi
+  tools/preflight.sh "--out=$log_dir/preflight" "--map=$map" "${sides_flag[@]+"${sides_flag[@]}"}" "${rehearsal_flag[@]+"${rehearsal_flag[@]}"}" "${specs[@]+"${specs[@]}"}" > "$log_dir/preflight.log" 2>&1
   code=$?
   grep '^preflight: ' "$log_dir/preflight.log" | tail -n 12 >> "$log_dir/steps.log"
   if grep -q 'SIDES PROBE NOT RUN' "$log_dir/preflight.log"; then
     say "coordinator: package $name: $(grep -m 1 '^preflight: SIDES PROBE NOT RUN' "$log_dir/preflight.log" | sed 's/^preflight: //')"
+  fi
+  if grep -qE '^preflight: (WARN: )?REHEARSAL ' "$log_dir/preflight.log"; then
+    say "coordinator: package $name: $(grep -m 1 -E '^preflight: (WARN: )?REHEARSAL ' "$log_dir/preflight.log" | sed 's/^preflight: //')"
   fi
   (( code == 0 )) || fail "preflight (preflight.log)"
 }
