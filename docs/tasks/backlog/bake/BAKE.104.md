@@ -20,7 +20,7 @@ Found on 2026-12-22 while the far view (step `8f`) moved onto all cores (PERF.17
 
 1. `8f` reads the layout and the land once more to make the three small land pictures that `8i` has just made: 15.8 s (`bake/far/far_levels.py`, class `Pieces`, `land_inputs.from_pieces()`). It should take `8i`'s pictures. Rule 1.4.
 2. `room_tiles.bin` holds the sums of the scripts that made it (`bake/room_tiles/export.py`, `stamps`), so the file is new after a changed script although no room changed. The game reads only the entry `dial`. Rule 2.5.
-3. `8g` reaches 67 scripts and 45 tables; what it draws needs a few of them. A change of any other draws the pictures again. The same cure as for `8f`: move what it draws with into a small group of scripts. Rule 4.2.
+3. `8g` reaches 67 scripts and 23 tables; what it draws needs a few of them. A change of any other draws the pictures again. The same cure as for `8f`: move what it draws with into a small group of scripts. Rule 4.2.
 4. `8f`'s Godot run has a limit of 7,080 s for a job of 16 s: a hung driver would hold a slot for two hours (`far_levels.py`, `limit`).
 5. `7c` is charged 1,000 MB for each worker and uses 55, so it gets fewer workers than it could have when memory is short.
 6. `bake/surface/cover_field.py` keeps the window it works on in a module variable (`SOLVING`) that a run fills and clears.
