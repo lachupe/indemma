@@ -36,6 +36,7 @@ if __package__ in (None, ""):
 from bake.shared import exit_rule  # noqa: E402
 from bake.water import water_model
 from bake.side_plan import side_record
+from bake.sockets import waterway
 from bake.shared import land_codecs, land_mask, solver, vocab  # noqa: E402
 from bake.shared.common import UnionFind, f16_down, is_deck  # noqa: E402
 from bake.shared.grid import FINE, STEP_MAX, UNIT, east_cells, north_cells  # noqa: E402
@@ -433,12 +434,12 @@ def levels(heights, doc, plates, level_array):
 
 def plate_faults(land, box, plates, heights, tol=0.05):
     """R9 (water track 4b, plates are final): [(room, plate floor, land at its centre)] every plate of the land (not a bridge, a deck, a dock or
-    a vessel afloat, a room of water, nor the smaller of two rooms sharing points) whose floor does not read at its centre on the land."""
+    a vessel afloat, a slab over a place's river, a room of water, nor the smaller of two rooms sharing points) whose floor does not read at its centre on the land."""
     losers = {pair[1] for pair in heights.get("overlaps") or []}
     rows, columns = land.shape
     out = []
     for rid, p in plates.items():
-        if p.get("kind") == "bridge" or rid in losers or "water" in p or is_deck(p) or p.get("afloat"):
+        if p.get("kind") == "bridge" or rid in losers or "water" in p or is_deck(p) or p.get("afloat") or waterway.on_slab(p):
             continue
         fx = (p["c"][0] - box["west"] + 0.5) * FINE - 0.5
         fy = (box["north"] + 0.5 - p["c"][1]) * FINE - 0.5

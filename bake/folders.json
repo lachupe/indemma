@@ -10,6 +10,7 @@
     "bake.shared.data_sums",
     "bake.shared.common",
     "bake.shared.count_bands",
+    "bake.shared.course_heights",
     "bake.shared.cover_codecs",
     "bake.shared.ctx",
     "bake.shared.dirty",
@@ -98,6 +99,7 @@
     "bake.inputs.core_claims",
     "bake.inputs.curtain_spec",
     "bake.inputs.ditch_spec",
+    "bake.inputs.earthworks_spec",
     "bake.inputs.drawn_rooms",
     "bake.inputs.folk",
     "bake.inputs.hand_layers",
@@ -123,7 +125,8 @@
     "bake.inputs.space_records",
     "bake.inputs.spaces",
     "bake.inputs.transform",
-    "bake.inputs.tree_flag"
+    "bake.inputs.tree_flag",
+    "bake.inputs.waterway_spec"
    ]
   },
   {
@@ -158,6 +161,7 @@
     "bake.room_rules.side_records.boundary",
     "bake.room_rules.side_records.door_models",
     "bake.room_rules.side_records.geometry",
+    "bake.room_rules.side_records.kit_house",
     "bake.room_rules.side_records.side_records",
     "bake.room_rules.trunk_outside",
     "bake.room_rules.trunks",
@@ -429,6 +433,7 @@
       "data/props/ways.json",
       "data/props/wall_kits.json",
       "data/model_doors.json",
+      "data/house_kit/plain_houses.json",
       "data/props/way_shapes.json",
       "data/props/aloft_tree.json"
      ]
@@ -497,6 +502,7 @@
       "data/world/rule_settings.json",
       "data/folk_sizes.json",
       "data/model_doors.json",
+      "data/house_kit/plain_houses.json",
       "data/props/way_shapes.json"
      ]
     }
@@ -606,7 +612,6 @@
     "bake.land.arda_rivers",
     "bake.land.area_solve",
     "bake.land.bank_levels",
-    "bake.land.course_heights",
     "bake.land.course_joins",
     "bake.land.deck_floor",
     "bake.land.face_line",
@@ -1062,6 +1067,7 @@
       "data/props/ways.json",
       "data/props/wall_kits.json",
       "data/model_doors.json",
+      "data/house_kit/plain_houses.json",
       "data/props/way_shapes.json",
       "data/overlays/space_ids.json",
       "tests/way_plate_ratchet.json",
@@ -1083,6 +1089,7 @@
       "data/props/ways.json",
       "data/props/wall_kits.json",
       "data/model_doors.json",
+      "data/house_kit/plain_houses.json",
       "data/props/way_shapes.json",
       "data/overlays/space_ids.json",
       "tests/way_plate_ratchet.json",
@@ -1168,6 +1175,7 @@
     "bake.side_pieces.city_ring",
     "bake.side_pieces.closer_band",
     "bake.side_pieces.entrance_stretch",
+    "bake.side_pieces.frame_earthworks",
     "bake.side_pieces.frame_land",
     "bake.side_pieces.frame_land_file",
     "bake.side_pieces.frame_rect",
@@ -1219,7 +1227,6 @@
     "bake.coarse_plan.plan_world": "the coarse plan's world: the side pieces stand on its cell grid, its stretches and corners, its decks and the words that say what a side is (one rule with the plan)",
     "bake.edges.edge_index": "the edge table's index by room (edges_by_room, edges_of_rows): the edges step's one indexing of its table, used to find a frame's ways out",
     "bake.edges.edge_pieces": "the edges' interface (SCHEMA): the side pieces' small rooms read the edge table's pieces",
-    "bake.land.course_heights": "the course heights rule (height_of): a course's height on the land is the land step's one rule",
     "bake.land.face_line": "the face line's rule (toward, bounded, WANDER): a frame's land lays its faces by the land's one face-line rule",
     "bake.land.landform_field": "the land files its side plan reads are part of the plan's kept key (land_files)",
     "bake.land.pits": "the pits' held mask (held_mask): the side land keeps the notches off the plates' middles by the land's pit rule",
@@ -1773,6 +1780,7 @@
   "bake.tools.two_surfaces_census",
   "bake.tools.verify",
   "bake.verification.checks",
+  "bake.verification.place_checks",
   "bake.verification.way_rules",
   "bake.verification.world_rules",
   "bake.tools.vertical_ways_census",

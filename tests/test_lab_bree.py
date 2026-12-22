@@ -108,7 +108,7 @@ class BreeFace(unittest.TestCase):
         doc = plan.build(f, 0)
         self.assertEqual(doc["diagnostics"], [])
         keys = [p["key"] for p in doc["placements"]]
-        self.assertTrue(any("/mid-rail" in k for k in keys))
+        self.assertTrue(any(p["part"] == "mid_rail" for p in doc["placements"]))
         self.assertTrue(any("/bay-roof-top" in k for k in keys))
         self.assertTrue(any("/stoop-curb-l" in k for k in keys))
         self.assertEqual(checks.run_all(f, headings=(0,)), {})

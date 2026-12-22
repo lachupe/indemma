@@ -480,7 +480,7 @@ static func model_face(front_side: String, side: String) -> String:
 	if side == DOOR_SIDES[(DOOR_SIDES.find(front_side) + 2) % 4]:
 		return "back"
 	var turn: int = posmod(DOOR_SIDES.find(side) - DOOR_SIDES.find(front_side), 4)
-	return "right" if turn == 1 else "left"
+	return "left" if turn == 1 else "right"
 
 static func model_family(path: String) -> Array[String]:
 	var pieces: Dictionary = TypedRead.dict(TypedRead.dict_of(JsonFile.fixed("res://data/props/imported_pieces.json")), "pieces")
@@ -657,19 +657,24 @@ static func exit_openings_problem(catalogue: MapCatalogue, ways_out: Array) -> S
 			return "%s %s has no real opening: %s" % [room, side, opening]
 	return ""
 
-static func room_fallback_problem(catalogue: MapCatalogue, cluster: Dictionary, roof: MapRoof, paths: Dictionary) -> String:
-	var facts: Dictionary = TypedRead.dict(cluster, "roof")
-	var ways_out: Array = TypedRead.arr(facts, "ways")
+static func candidates_problem(facts: Dictionary, paths: Dictionary) -> String:
 	var sides: Array[String] = []
-	for each: Variant in ways_out:
-		var way: Array = each as Array
-		var side: String = Grid.SIDES[int(way[1])]
+	for each: Variant in TypedRead.arr(facts, "ways"):
+		var side: String = Grid.SIDES[int((each as Array)[1])]
 		if not side in sides:
 			sides.append(side)
 	for path_v: Variant in paths:
 		var why: String = candidate_rejected(str(path_v), sides)
 		if not why.is_empty():
 			return why
+	return ""
+
+static func room_fallback_problem(catalogue: MapCatalogue, cluster: Dictionary, roof: MapRoof, paths: Dictionary) -> String:
+	var facts: Dictionary = TypedRead.dict(cluster, "roof")
+	var ways_out: Array = TypedRead.arr(facts, "ways")
+	var why: String = candidates_problem(facts, paths)
+	if not why.is_empty():
+		return why
 	var house: Dictionary = TypedRead.dict(facts, "house")
 	if not str(house.get("model", "")).is_empty():
 		return "the roof record still stands a model"
@@ -831,6 +836,10 @@ func drawn_checks() -> void:
 					fallback = true
 				else:
 					why = "drawn nothing; fallback refused: " + why
+			elif HouseKitCrown.is_plan(got):
+				why = candidates_problem(TypedRead.dict(index.building(building_key), "roof"), entry["census"] as Dictionary)
+				accepted = why.is_empty()
+				fallback = accepted
 			else:
 				why = "drawn unexpected model %s" % got
 			if accepted:

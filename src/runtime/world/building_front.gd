@@ -185,18 +185,22 @@ static func stand_front(root: LocalSpaceRoot, shown: Dictionary, origin: Vector3
 		if ground_too:
 			root.build_ground()
 		ModelFooting.seat(root, origin, root.look())
-		add_gate(root, front, origin)
+		var gate := add_gate(root, front, origin)
+		if gate != null:
+			hang_leaves(root, gate)
 		return true
 	root.add_icon(shown_of(shown, front))
 	if not root.icon.earthen and stand(root, front, origin):
 		ModelFooting.seat(root, origin, root.look())
-		if root.icon.has_meta(HouseKitCrown.DOOR_FOOT_META) or SpaceRead.house_model(root.catalogue.layout, StringName(str(root.space))):
-			HouseDoor.adopt(root.catalogue, root.icon, str(root.entry.get("room", "")), str(root.entry.get("dir", "")), root.icon.drop_piece)
+		hang_leaves(root, root.icon)
 		return true
 	root.remove_child(root.icon)
 	root.icon.free()
 	root.icon = null
 	return false
+
+static func hang_leaves(root: LocalSpaceRoot, model: PortalIcon) -> int:
+	return HouseDoor.adopt(root.catalogue, model, TypedRead.text(root.entry, "room"), TypedRead.text(root.entry, "dir"), model.drop_piece)
 
 ## Whether the way in `root` draws is a gate of the land's own course (the bake's piece BakedEdges.PIECE_COURSE, FIX.569: a place drawn as a
 ## gate only by the field gate it is entered through): no gate model stands there, the side's fence or hedge hangs the gate (SidePieces), the

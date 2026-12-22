@@ -1,0 +1,173 @@
+import json
+import math
+import os
+import sys
+import unittest
+from typing import ClassVar
+from unittest import mock
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path[:0] = [ROOT]
+from bake.planes import building_size  # noqa: E402
+from bake.room_rules import model_doors  # noqa: E402
+from bake.room_rules.side_records import door_models, kit_house  # noqa: E402
+from tests.test_edges_doors import way  # noqa: E402
+from tests.test_edges_houses import town  # noqa: E402
+from tools.house_lab import plain_houses  # noqa: E402
+
+COMPASS = {"west": (-1, 0), "north": (0, -1), "east": (1, 0), "south": (0, 1)}
+FACES = {"front": (0, 1), "back": (0, -1), "right": (1, 0), "left": (-1, 0)}
+STORED = sorted(name.removesuffix(".json") for name in os.listdir(os.path.join(ROOT, "data", "house_kit", "plain")))
+
+
+def turned(face, front):
+    angle = math.atan2(*COMPASS[front])
+    x, z = FACES[face]
+    return round(x * math.cos(angle) + z * math.sin(angle)), round(-x * math.sin(angle) + z * math.cos(angle))
+
+
+class Designs(unittest.TestCase):
+    def test_the_face_a_side_meets_is_the_one_the_turned_model_shows_there(self):
+        for front in COMPASS:
+            for side in COMPASS:
+                self.assertEqual(turned(model_doors.model_face(front, side), front), COMPASS[side], (front, side))
+
+    def test_a_design_is_its_name(self):
+        for name in STORED:
+            self.assertEqual(kit_house.Design.read(name).name, name)
+
+    def test_every_word_of_the_kinds_names_something_that_is_there(self):
+        table = kit_house.kinds()
+        self.assertLessEqual(set(table["names"].values()) | set(table["looks"].values()), set(table["types"]))
+        self.assertLessEqual(set(table["read_walls"].values()) | set(table["said_walls"].values()) | set(table["own_walls"].values()), set(table["walls"]))
+        self.assertLessEqual(set(table["said_kinds"]) | {kind for kinds in table["peoples"].values() for kind in kinds.values()}, set(table["types"]))
+        self.assertEqual(set(table["own_walls"]), set(table["types"]))
+
+    def test_a_stored_design_is_what_its_name_builds_and_the_door_table_says_the_same(self):
+        for name in STORED:
+            with self.subTest(name=name), open(os.path.join(ROOT, "data", "house_kit", "plain", name + ".json"), encoding="utf-8") as handle:
+                kept = json.load(handle)
+                self.assertEqual(kept, json.loads(json.dumps(plain_houses.built(name))))
+                self.assertEqual(model_doors.standing_house(kit_house.FOLDER + name + ".json"), {k: kept[k] for k in ("size", "faces", "doorways")})
+                self.assertEqual(building_size.model_size(kit_house.FOLDER + name + ".json"), tuple(kept["size"]))
+
+    def test_a_house_has_a_leaf_in_its_outer_wall_on_every_way_that_shuts_and_none_elsewhere(self):
+        for name in STORED:
+            with self.subTest(name=name):
+                rows, design = stored(name)["placements"], kit_house.Design.read(name)
+                wide, deep = design.spread()
+                want = sorted((face, x, z) for (x, z), faces in design.cells.items() for face in faces if ((x, z), face) not in design.gaps)
+                got = []
+                for leaf in (row for row in rows if row["part"] == "door_leaf"):
+                    nx, nz = FACES[leaf["face"]]
+                    rim = max(row["origin"][0] * nx + row["origin"][2] * nz for row in rows if row["part"] in ("plinth", "wall", "board") and row["origin"][1] < leaf["size"][1])
+                    if len(design.cells) == wide * deep:
+                        self.assertLess(abs(leaf["origin"][0] * nx + leaf["origin"][2] * nz - rim), 0.6)
+                    self.assertAlmostEqual(leaf["origin"][1] - leaf["size"][1] / 2, 0.0, delta=0.1)
+                    got.append((leaf["face"], min(range(wide), key=lambda x: abs((x - (wide - 1) / 2) * 16 - leaf["origin"][0])),
+                                min(range(deep), key=lambda z: abs(-(z - (deep - 1) / 2) * 16 - leaf["origin"][2]))))
+                self.assertEqual(sorted(got), want)
+
+    def test_a_door_opens_into_the_house_and_turns_clear_of_its_jambs(self):
+        for name in STORED:
+            rows = stored(name)["placements"]
+            solids = [planes(row) for row in rows if row["part"] in ("plinth", "wall", "log", "door", "gate", "board") and row["shape"] in ("box", "hull")
+                      and row["origin"][1] - row["size"][1] / 2 < 2.0]
+            for leaf in (row for row in rows if row["part"] == "door_leaf"):
+                for turn in (0, 20, 40, 60, 80):
+                    for at in swung(leaf, turn):
+                        with self.subTest(name=name, leaf=leaf["key"], turn=turn):
+                            self.assertFalse([1 for solid in solids if all(sum(n * v for n, v in zip(normal, at, strict=False)) < reach - 0.02 for normal, reach in solid)])
+                nx, nz = FACES[leaf["face"]]
+                opened = [(at[0] - leaf["origin"][0]) * nx + (at[2] - leaf["origin"][2]) * nz for at in swung(leaf, 80)]
+                self.assertLess(min(opened), -0.8, (name, leaf["key"]))
+
+
+def stored(name):
+    with open(os.path.join(ROOT, "data", "house_kit", "plain", name + ".json"), encoding="utf-8") as handle:
+        return json.load(handle)
+
+
+def turn_of(row, at):
+    p, y, r = (math.radians(row.get(k, 0.0)) for k in ("pitch", "yaw", "roll"))
+    a, b, c = at
+    a, b = a * math.cos(r) - b * math.sin(r), a * math.sin(r) + b * math.cos(r)
+    b, c = b * math.cos(p) - c * math.sin(p), b * math.sin(p) + c * math.cos(p)
+    return a * math.cos(y) + c * math.sin(y), b, -a * math.sin(y) + c * math.cos(y)
+
+
+def planes(row):
+    if row["shape"] == "box":
+        sides = [(turn_of(row, tuple(s if i == k else 0 for i in range(3))), row["size"][k] / 2) for k in range(3) for s in (1, -1)]
+        return [(normal, sum(n * o for n, o in zip(normal, row["origin"], strict=False)) + half) for normal, half in sides]
+    out = []
+    for face in row["faces"]:
+        a, b, c = (row["points"][i] for i in face[:3])
+        u, v = [q - p for p, q in zip(a, b, strict=False)], [q - p for p, q in zip(a, c, strict=False)]
+        n = (u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0])
+        size = math.sqrt(sum(x * x for x in n))
+        if size > 1e-9:
+            n = tuple(x / size for x in n)
+            middle = sum(k * sum(p[i] for p in row["points"]) / len(row["points"]) for i, k in enumerate(n))
+            n = n if middle <= sum(p * q for p, q in zip(n, a, strict=False)) else tuple(-x for x in n)
+            out.append((n, max(sum(p * q for p, q in zip(n, at, strict=False)) for at in row["points"]) + sum(p * q for p, q in zip(n, row["origin"], strict=False))))
+    return out
+
+
+def swung(leaf, turn):
+    wide, high, thick = leaf["size"]
+    halves = 2 if wide > 2.0 else 1
+    out = []
+    for i in range(halves):
+        hand = leaf["axis"] * (1 if i == 0 else -1)
+        hinge = [p + (turn_of(leaf, (leaf["axis"] * wide, 0, 0))[k] if i else 0.0) for k, p in enumerate(leaf["pivot"])]
+        for along in (0.1, 0.5, 0.96):
+            for deep in (-0.45, 0.45):
+                for up in (0.15, 0.5, 0.92):
+                    rest = turn_of(leaf, (hand * along * wide / halves, 0.0, deep * thick))
+                    off = turn_of({"yaw": 0.0}, [o - p for o, p in zip(leaf["origin"], leaf["pivot"], strict=False)])
+                    nx, nz = FACES[leaf["face"]]
+                    ahead = off[0] * nx + off[2] * nz
+                    at = turn_of({"yaw": turn * hand}, (rest[0] + ahead * nx, 0.0, rest[2] + ahead * nz))
+                    out.append((hinge[0] + at[0], up * high, hinge[2] + at[2]))
+    return out
+
+
+class Words(unittest.TestCase):
+    FRONT: ClassVar[dict] = {"room": "2", "dir": "west", "to": "1", "door": True}
+
+    def design(self, name, said, state="worn", looks=("cabin",), people="", door=False):
+        step = town(3, hand={"2": {"materials": {"state": state}}}, said={"2": said}, names={"2": name})
+        if door:
+            for rid, side, to in (("2", "east", "3"), ("3", "west", "2")):
+                step.catalogue.rooms[rid]["exits"][side] = way([to], ("EXIT", "DOOR"))
+        with mock.patch.object(step, "resolve", return_value={"materials": {"state": state}}):
+            return kit_house.design_of(step, ["2"], list(looks), "", self.FRONT, door_models.exit_ways(step, ["2"]), people)
+
+    def test_a_poor_house_is_ramshackle_by_its_words_and_only_where_its_reading_is_worn(self):
+        said = "The hut leans drunkenly against a tree. Its roof is haphazard."
+        self.assertEqual(self.design("A Hunting Cabin", said).state, "ramshackle")
+        self.assertEqual(self.design("A Hunting Cabin", said, state="").state, "kept")
+        self.assertEqual(self.design("A Hunting Cabin", "A clean room. A staff leans in the corner.").state, "old")
+        self.assertEqual(self.design("A Small Shack", "A clean room.").state, "ramshackle")
+        self.assertEqual(self.design("A Watchtower", "The tower leans.", looks=("tower_mannish",)).state, "old")
+
+    def test_a_ruin_has_a_leaf_only_where_its_way_shuts_and_a_roof_only_where_its_words_keep_one(self):
+        self.assertEqual(self.design("Old Ruins", "Rubble.").name, "ruin-stone-old-0.0.front_open.back_open")
+        self.assertEqual(self.design("Old Ruins", "Rubble.", door=True).name, "ruin-stone-old-0.0.front_open.back")
+        self.assertEqual(self.design("Old Ruins", "Half of the roof lies on the floor.").state, "roofed")
+        self.assertEqual(self.design("A Cabin", "Neat.", state="").gaps, frozenset())
+
+    def test_a_building_open_to_the_air_is_a_shed_with_that_part_open(self):
+        design = self.design("Log Area", "Within this large open-air building logs lie in piles.", state="")
+        self.assertEqual((design.kind, design.airy), ("shed", {(0, 0)}))
+        self.assertEqual(self.design("Log Area", "The sliding wall of this building is closed.", state="").airy, frozenset())
+
+    def test_the_people_of_the_place_decide_what_is_built(self):
+        for looks, kind in ((("cottage",), "roundhouse"), (("cabin",), "hall"), (("barn",), "byre")):
+            self.assertEqual(self.design("Lodge", "Dark.", looks=looks, people=door_models.DUNLAND_CULTURE).kind, kind)
+            self.assertEqual(self.design("Lodge", "Dark.", looks=looks).kind, looks[0])
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -26,6 +26,7 @@ CARVED = ("slab", "furniture", "cloth")
 GATE_PIECES = "gate"
 LAND_PIECES = (portal_look.PIECE_CUT, portal_look.PIECE_INSET)
 WINDOW_STEP = 0.001
+MEASURED_LATER = "WayObject; a model whose face has a measured leaf takes it (way_records.set_walls())"
 HAND_ALONG_MOST = 8.0 - 5.5 / 2.0
 
 
@@ -90,34 +91,43 @@ def hand_along(e, f):
     return min(max(float(front["along"]), -HAND_ALONG_MOST), HAND_ALONG_MOST)
 
 
-def shared_centres(step, edge, faces):
-    if not walk_opening.natural(edge):
-        return False
-    for face in faces.values():
-        walk_opening.require_width(edge, face["window"]["width"])
+def shared_stretch(step, faces):
     if len(faces) != 2 or faces["a"]["frame"] != faces["b"]["frame"]:
-        return False
+        return None
     layout = step.layout
     side = SIDES.index(faces["a"]["dir"])
-    if SIDES.index(faces["b"]["dir"]) != (side + 2) % 4:
-        return False
     rooms = [faces[f]["room"] for f in FACES]
-    if not all(layout.of(r) for r in rooms):
-        return False
+    if SIDES.index(faces["b"]["dir"]) != (side + 2) % 4 or not all(layout.of(r) for r in rooms) or layout.storey_of(rooms[0]) != layout.storey_of(rooms[1]):
+        return None
     rects = [geometry.piece_rect(layout, r) for r in rooms]
     if not geometry.intersects(rects[1], geometry.side_strip(rects[0], side)):
+        return None
+    return side, rects, geometry.overlap_along(*rects, side)
+
+
+def hand_placed(edge, faces, shuts):
+    return not shuts and any(hand_along(edge, f) is not None for f in faces)
+
+
+def centre_windows(step, edge, faces, placed):
+    natural = walk_opening.natural(edge)
+    if natural:
+        for face in faces.values():
+            walk_opening.require_width(edge, face["window"]["width"])
+    shared = None if placed else shared_stretch(step, faces)
+    if shared is None:
         return False
-    lo, hi = geometry.overlap_along(*rects, side)
-    length = float(hi - lo) * float(geometry.GRID_SIZE)
-    scale = min(layout.scale_of(r) for r in rooms)
-    axis = 1 - side % 2
+    side, rects, (low, high) = shared
+    if natural:
+        length = float(high - low) * float(geometry.GRID_SIZE)
+        scale = min(step.layout.scale_of(face["room"]) for face in faces.values())
+        for face in faces.values():
+            if face["window"]["width"] * scale > length + WINDOW_STEP:
+                raise BadRow(f"{edge['key']}: opening exceeds shared stretch {length}")
     for f, rect in zip(FACES, rects):
-        window = faces[f]["window"]
-        if window["width"] * scale > length + WINDOW_STEP:
-            raise BadRow(f"{edge['key']}: opening exceeds shared stretch {length}")
         start, end = geometry.side_span(rect, side)
-        offset = ((float(lo) - float(start)) + (float(hi) - float(end))) * 0.5
-        window["at"][axis] = snapped(offset * float(geometry.GRID_SIZE) / float(end - start))
+        offset = ((float(low) - float(start)) + (float(high) - float(end))) * 0.5
+        faces[f]["window"]["at"][1 - side % 2] = snapped(offset * float(geometry.GRID_SIZE) / float(end - start))
     return True
 
 
@@ -248,7 +258,7 @@ def frame_of(e, portal, by, disagree):
     return named[0][0]
 
 
-def drawer_of(step, e, portal):
+def model_of(step, e, portal):
     model = "" if portal.get("piece") == "window" else str(portal.get("entrance_model", ""))
     if not model and portal and str(portal.get("piece", "")) not in LAND_PIECES:
         model = str(portal.get("model", ""))
@@ -259,46 +269,29 @@ def drawer_of(step, e, portal):
     for f, space in spaces.items():
         if space != WORLD and layout.house_model(str(e.get(f, ""))) and spaces.get("b" if f == "a" else "a") != space:
             return "model:" + str(space), "SpaceRead.house_model(): the house model's own leaves (HouseDoor)"
+    return "", ""
+
+
+def drawer_of(step, e, portal, faces, shuts):
+    one_frame = len(faces) == 2 and faces["a"]["frame"] == faces["b"]["frame"]
+    model, by_model = model_of(step, e, portal)
+    if model and not (shuts and one_frame):
+        return model, by_model
     doorway = part(e, "doorway")
     kit = str(doorway.get("kit", ""))
     if str(doorway.get("piece", "")).startswith(GATE_PIECES) and kit and not wall_kits.hangs_leaf(kit):
         return "model:kit:" + kit, "WallKits.hangs_leaf() false: the kit's doorway carries its own doors (DoorArch)"
-    return "way_object", "WayObject"
+    return "way_object", MEASURED_LATER if model else "WayObject"
 
 
-def window_by(e, door, kind, opening, shared=False):
+def window_by(e, door, kind, opening, shared, placed):
     if opening:
         cut = "the doorway piece's opening (edge.doorway.opening, WayOpening, FIX.922)"
     else:
         cut = ("door_window(): data/folk_sizes.json, the least door of %s" % folk_of(e, door) if kind == "door" else "WaySides.WINDOWS[kind]") \
             + " x the door's size"
-    centre = "shared stretch midpoint" if shared else "RectIndex.door_local()"
+    centre = "the hand's front (edge.portal.hand_front.along)" if placed else "shared stretch midpoint" if shared else "RectIndex.door_local()"
     return cut + "; at: " + centre + "; its depth the side stage's (face.wall)"
-
-
-def shared_frontage(step, faces):
-    if len(faces) != 2:
-        return False
-    a, b = faces["a"], faces["b"]
-    side = SIDES.index(a["dir"])
-    if SIDES[(side + 2) % 4] != b["dir"] or a["frame"] != b["frame"]:
-        return False
-    rooms = a["room"], b["room"]
-    layout = step.layout
-    if not all(layout.of(r) for r in rooms) or layout.storey_of(rooms[0]) != layout.storey_of(rooms[1]):
-        return False
-    rects = [geometry.piece_rect(layout, r) for r in rooms]
-    axis = 1 - side % 2
-    spans = [float(rect[2 + axis]) for rect in rects]
-    if min(spans) >= 1.0 or not geometry.stands_across(*rects, side) or not geometry.stands_across(*reversed(rects), (side + 2) % 4):
-        return False
-    low, high = geometry.overlap_along(*rects, side)
-    if (high - low) * geometry.GRID_SIZE < max(face["window"]["width"] for face in (a, b)):
-        return False
-    middle = (float(low) + float(high)) / 2
-    for face, rect, span in zip((a, b), rects, spans):
-        face["window"]["at"][axis] = snapped(((middle - float(rect[axis])) / span - 0.5) * float(geometry.GRID_SIZE))
-    return True
 
 
 def row(step, e):
@@ -317,18 +310,17 @@ def row(step, e):
         rid = str(e.get(f, ""))
         if rid and str(e.get("dir_" + f, "")) in SIDES:
             faces[f] = face_of(step, e, f, rid, door, size, scale)
-    shared = shared_centres(step, e, faces)
-    by["window"] = window_by(e, door, kind, opening, shared)
+    shuts = bool(door) and doors.mume_door(step, e)
+    placed = hand_placed(e, faces, shuts)
+    shared = centre_windows(step, e, faces, placed)
+    by["window"] = window_by(e, door, kind, opening, shared, placed)
     if any(face.get("falls") for face in faces.values()):
         by["falls"] = ("the room's waterfall comes down on the side with its dark opening behind (mouth_water.opening_behind()): the falling "
                        "water and its opening are the way in, never a rock or a door piece (MAPEDIT.25, FIX.1095); WayObject draws nothing there")
     by["cover"] = "MapPresentation.secret_door() (discovery) and the door's words (described); its look the side stage's (face.cover)"
     leaf = leaf_details(step, fitted(leaf_of(door, portal, size, scale, by, disagree), opening, door, e, by), door, e, by)
     frame = frame_of(e, portal, by, disagree)
-    drawer, by_drawer = drawer_of(step, e, portal)
-    shuts = bool(door) and doors.mume_door(step, e)
-    if shuts and not portal and drawer == "way_object" and shared_frontage(step, faces):
-        by["window"] += "; paired centres on the shared fractional frontage"
+    drawer, by_drawer = drawer_of(step, e, portal, faces, shuts)
     made = {"key": str(e.get("key", "")), "faces": faces, "kind": kind, "leaf": leaf, "frame": frame, "opening": dict(opening),
             "states": ["open", "closed"] if shuts else ["open"], "drawer": drawer, "by": dict(by, drawer=by_drawer)}
     if walk_opening.natural(e):

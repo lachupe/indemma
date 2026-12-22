@@ -268,7 +268,10 @@ static func land_under_deck(layout: MapLayout, id: String) -> bool:
 	if frame == MapLayout.WORLD:
 		return layout.ground != null and layout.ground.land_under_deck(id)
 	var file: FrameLandFile = of(layout.catalogue())
-	return file.has_frame(frame) and file.water_under(frame, layout.rect_of(id))
+	return file.has_frame(frame) and (file.water_under(frame, layout.rect_of(id)) or file.dike_under(frame, id))
+
+func dike_under(frame: StringName, id: String) -> bool:
+	return id in TypedRead.arr(entry(frame), "spans")
 
 func water_under(frame: StringName, rect: Rect2) -> bool:
 	return not body_at(frame, rect.get_center()).is_empty()

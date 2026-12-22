@@ -25,7 +25,7 @@ sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 import numpy as np  # noqa: E402
 
-from bake.sockets import socket_bed as sbed  # noqa: E402
+from bake.sockets import socket_bed as sbed, waterway  # noqa: E402
 from bake.shared.grid import FINE  # noqa: E402
 from bake.surface.surface_io import land_rooms_of  # noqa: E402
 
@@ -183,6 +183,11 @@ class Enclosure(unittest.TestCase):
                  {"key": "k20e", "a": "20", "dir_a": "east", "b": "21"}, {"key": "k30w", "a": "30", "dir_a": "west"}]
         self.assertEqual(side_city.gem_keys(world, edges), {"k12s", "k20e"})
         self.assertEqual(side_city.gem_keys(dict(world, gem_sides=[]), edges), set())
+        first = edges[0]
+        opening = {"laid": True, "drawn": True, "waterway": {"openings": [{"side": waterway.OPPOSITE[first["dir_a"]], "portal": first["a"]}]}}
+        self.assertEqual(waterway.portal_sides([dict(opening, drawn=False)]), set())
+        self.assertEqual(side_city.gem_keys(dict(world, gem_sides=[], gem_openings=waterway.portal_sides([opening])), edges), {first["key"]},
+                         "a side a waterway's opening leads through is the gem's own")
 
     def test_a_buildings_room_on_the_outline_keeps_its_wall(self):
         from bake.side_pieces import side_city

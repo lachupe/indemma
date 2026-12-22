@@ -579,10 +579,11 @@ def _near_segments(I, J, segments, reach):
     return near
 
 
-def closed_side_banks(fine, final, doc, inputs, box, plates, stands, say=print):
+def closed_side_banks(fine, final, doc, inputs, box, plates, stands, say=print, held=None):
     """The closed sides' banks (CLOSED_BANK) over the final grid: `fine` (height, in place), `final` (the water's reach ids by point, in place),
     `doc` (water.json: reaches, rooms), `inputs` (the surface's: map, specs, open_sides, fixed), `plates` (surface.json's: a room's middle `c`),
-    `stands` (the dry rooms' stand boxes in points, (i0, i1, j0, j1)). Returns {"sides", "closed": [(room, side)] (every closed side), "banked": [(room, side)] (those the pass changed), "cut", "raised", "lip"}."""
+    `stands` (the dry rooms' stand boxes in points, (i0, i1, j0, j1)), `held` (bool over the grid: waterway.Held's channels, never cut or raised).
+    Returns {"sides", "closed": [(room, side)] (every closed side), "banked": [(room, side)] (those the pass changed), "cut", "raised", "lip"}."""
     rooms_all, traps, bridges = make_rooms(inputs)
     water = {rid: rooms_all[rid] for rid in doc["rooms"] if rid in rooms_all and rooms_all[rid]["terrain"] in WATER_TERRAINS
              and not marsh.is_marshy(rooms_all[rid]) and 0 < doc["rooms"][rid] <= len(doc["reaches"])}
@@ -633,7 +634,7 @@ def closed_side_banks(fine, final, doc, inputs, box, plates, stands, say=print):
         inset_noise = (0.5 * mountain_noise(I / 3.4 + 5.7, J / 3.4 + 29.3) + 0.5 * mountain_noise(I / 1.7 + 71.1, J / 1.7 + 13.9)).astype(np.float32)
         inset = (CLOSED_INSET_LEAST + CLOSED_INSET_NOISE * inset_noise) * ends(lambda d, joined: 1.0 + d / CLOSED_ROUND if joined else d / CLOSED_CUT_TAPER)
         near_mid = [c for c in centre.values() if i0 - 4 <= c[0] < i1 + 4 and j0 - 4 <= c[1] < j1 + 4]
-        hold = np.zeros(I.shape, bool)
+        hold = np.zeros(I.shape, bool) if held is None else held[j0:j1, i0:i1].copy()
         for ci, cj in near_mid:
             hold |= np.hypot(I - ci, J - cj) * UNIT <= CLOSED_HOLD_DISC
         near_seg = [sg for sg in segments if min(sg[0], sg[2]) - 4 <= i1 and max(sg[0], sg[2]) + 4 >= i0 and min(sg[1], sg[3]) - 4 <= j1 and max(sg[1], sg[3]) + 4 >= j0]
@@ -1309,10 +1310,6 @@ def water_reaches(C, h, say=print, pieces=None):
             P["open_apron"][a0:a1, b0:b1] |= apron_c
     if kept is not None:
         say("  water: %d of %d windows solved, %d read back as pieces" % (len(wins) - read_back, len(wins), read_back))
-    from bake.sockets import waterway
-    for row in getattr(C, "sockets", ()):
-        if row.get("laid") and row.get("waterway"):
-            waterway.join(row, C.box, h, final, reaches, reach_of)
     levels = np.array([r["level"] for r in reaches], np.float32)
     records = {r["key"]: reach_record(r) for r in reaches}
     change_log = wp.put_records(pieces, records) if pieces is not None else []

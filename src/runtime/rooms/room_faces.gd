@@ -21,11 +21,13 @@ static func retaining_lining(baked: Dictionary, finish: Dictionary) -> String:
 static func retaining_material(view: MapRoomView, side: int, rows: FaceRows) -> ShaderMaterial:
 	if rows.cliff or rows.lip or rows.leaves or not rows.rocks.is_empty() or view.room_build == null:
 		return null
-	var baked := RoomBuild.side(view, side)
-	if not bool(baked.get("walled", false)):
-		return null
 	var rise: float = float(rows.metas.get(&"face_rise", 0.0))
 	if is_zero_approx(rise):
+		return null
+	if StreetDressing.fenced(view.catalogue_of(), view.id, side):
+		return StreetDressing.edge_material("earth", true) as ShaderMaterial
+	var baked := RoomBuild.side(view, side)
+	if not bool(baked.get("walled", false)):
 		return null
 	var edge := view.room_build.edge_at(view.id, side)
 	if edge == null or edge.through:
@@ -38,6 +40,12 @@ static func retaining_material(view: MapRoomView, side: int, rows: FaceRows) -> 
 	if kind.is_empty():
 		return null
 	return HouseKitCrown.material_for(kind, "", Palette.HOUSE_WALL) as ShaderMaterial
+
+static func retaining_line(baked: Dictionary, fenced: bool) -> float:
+	if fenced or baked.has("storey_top"):
+		return Grid.SIZE * 0.5
+	var spans: Array = baked["stretches"]
+	return float(spans[0]["face"])
 
 static func retaining_finish(baked: Dictionary, finishes: Dictionary, lower: String, higher: String) -> String:
 	if finishes.has(lower):
@@ -95,8 +103,7 @@ static func attach(view: MapRoomView, surface: Node3D, side: int, plane: Vector3
 		var lining := retaining_material(view, side, rows)
 		var arrays := rows.arrays
 		if lining != null:
-			var spans: Array = RoomBuild.side(view, side)["stretches"]
-			var face := Grid.SIZE * 0.5 if RoomBuild.side(view, side).has("storey_top") else float(spans[0]["face"])
+			var face := retaining_line(RoomBuild.side(view, side), StreetDressing.fenced(view.catalogue_of(), view.id, side))
 			arrays = wall_face(arrays, view.normals[side], float(rows.metas[&"face_rise"]), face)
 		GpuReadback.add_held(mesh, Mesh.PRIMITIVE_TRIANGLES, arrays)
 		node.mesh = mesh

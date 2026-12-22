@@ -148,6 +148,7 @@
 		},
 		"mm:117716": {
 			"elevation": 5.7,
+			"instance_grade": 1.4,
 			"local": {"at": [243.0, -105.0, 0.0], "evidence": "FIX.52 (the user's answer 6, streets are the skeleton) Hummock Lane's quarter one cell south against Stone Passage (117618): Curlybraid's Beauty Salon, moved with it (+0, -1) (the user, 2026-10-03) (tools/place_by_hand.py, bree)", "origin": "hand", "space": "space:bree", "was": [243.0, -104.0, 0.0]}
 		},
 		"mm:117717": {
@@ -157,20 +158,24 @@
 			"elevation": 4.1
 		},
 		"mm:119365": {
-			"elevation": 4.5
+			"elevation": 0.3
 		},
 		"mm:119366": {
-			"elevation": 4.3
+			"elevation": 4.3,
+			"instance_grade": 0.9
 		},
 		"mm:119367": {
-			"elevation": 4.1
+			"elevation": 4.1,
+			"instance_grade": 0.6
 		},
 		"mm:119384": {
 			"elevation": 6.9,
+			"instance_grade": 1.9,
 			"local": {"at": [242.0, -105.0, 0.0], "evidence": "FIX.67 (the user, 2026-10-04; streets are the skeleton) the Westhill block two cells south, so that Entrance to the Westhill (117667) meets Hill Road Passage (117666) and Bree's two parts join without a gap: Sonlayr's Hall, moved with it (+0, -2) (the user, 2026-10-03) (tools/place_by_hand.py, bree)", "origin": "hand", "space": "space:bree", "was": [242.0, -103.0, 0.0]}
 		},
 		"mm:119385": {
 			"elevation": 4.6,
+			"instance_grade": 0.9,
 			"local": {"at": [243.0, -103.0, 0.0], "evidence": "FIX.52 (the user's answer 6, streets are the skeleton) Hummock Lane's quarter one cell south against Stone Passage (117618): Cebol's Shelter, moved with it (+0, -1) (the user, 2026-10-03) (tools/place_by_hand.py, bree)", "origin": "hand", "space": "space:bree", "was": [243.0, -102.0, 0.0]}
 		},
 		"mm:119386": {
@@ -178,6 +183,7 @@
 		},
 		"mm:119401": {
 			"elevation": 4.3,
+			"instance_grade": 0.7,
 			"local": {"at": [242.0, -101.0, 0.0], "evidence": "FIX.52 (the user's answer 6, streets are the skeleton) Hummock Lane's quarter one cell south against Stone Passage (117618): Gilgamel's Sanctuary, moved with it (+0, -1) (the user, 2026-10-03) (tools/place_by_hand.py, bree)", "origin": "hand", "space": "space:bree", "was": [242.0, -100.0, 0.0]}
 		},
 		"mm:119451": {
@@ -190,21 +196,25 @@
 		},
 		"mm:119462": {
 			"elevation": 4.1,
+			"instance_grade": 0.6,
 			"local": {"at": [245.0, -102.0, 0.0], "evidence": "FIX.52 (the user's answer 6, streets are the skeleton) Hummock Lane's quarter one cell south against Stone Passage (117618): Sapo's Smial, moved with it (+0, -1) (the user, 2026-10-03) (tools/place_by_hand.py, bree)", "origin": "hand", "space": "space:bree", "was": [245.0, -101.0, 0.0]}
 		},
 		"mm:119463": {
 			"elevation": 6.9,
+			"instance_grade": 1.9,
 			"local": {"at": [241.0, -104.0, 0.0], "evidence": "FIX.67 (the user, 2026-10-04; streets are the skeleton) the Westhill block two cells south, so that Entrance to the Westhill (117667) meets Hill Road Passage (117666) and Bree's two parts join without a gap: Grand Hall of Eriador, moved with it (+0, -2) (the user, 2026-10-03) (tools/place_by_hand.py, bree); repointed 2026-11-12 from space:bree into space:grand-hall-of-eriador, the rules' house that now holds the room (fix/stale-hand-lines)", "origin": "hand", "space": "space:grand-hall-of-eriador", "was": [241.0, -102.0, 0.0]}
 		},
 		"mm:119464": {
 			"elevation": 6.9,
+			"instance_grade": 1.9,
 			"local": {"at": [241.0, -103.0, 0.0], "evidence": "FIX.67 (the user, 2026-10-04; streets are the skeleton) the Westhill block two cells south, so that Entrance to the Westhill (117667) meets Hill Road Passage (117666) and Bree's two parts join without a gap: Palatial Bedchamber, moved with it (+0, -2) (the user, 2026-10-03) (tools/place_by_hand.py, bree); repointed 2026-11-12 from space:bree into space:grand-hall-of-eriador, the rules' house that now holds the room (fix/stale-hand-lines)", "origin": "hand", "space": "space:grand-hall-of-eriador", "was": [241.0, -101.0, 0.0]}
 		},
 		"mm:119479": {
 			"elevation": 0.0
 		},
 		"mm:119720": {
-			"elevation": 4.6
+			"elevation": 4.6,
+			"instance_grade": 0.9
 		},
 		"mm:119725": {
 			"elevation": 0.0
@@ -223,14 +233,17 @@
 		},
 		"mm:119753": {
 			"elevation": 3.1,
+			"instance_grade": 0.2,
 			"local": {"at": [244.0, -99.0, 0.0], "evidence": "FIX.52 (the user's answer 6, streets are the skeleton) Hummock Lane's quarter one cell south against Stone Passage (117618): Dark Council Chamber of Dwarves, moved with it (+0, -1) (the user, 2026-10-03) (tools/place_by_hand.py, bree)", "origin": "hand", "space": "space:bree", "was": [244.0, -98.0, 0.0]}
 		},
 		"mm:119754": {
 			"elevation": 3.1,
+			"instance_grade": 0.2,
 			"local": {"at": [243.0, -100.0, 0.0], "evidence": "FIX.52 (the user's answer 6, streets are the skeleton) Hummock Lane's quarter one cell south against Stone Passage (117618): Wrong-looking House, moved with it (+0, -1) (the user, 2026-10-03) (tools/place_by_hand.py, bree)", "origin": "hand", "space": "space:bree", "was": [243.0, -99.0, 0.0]}
 		},
 		"mm:119755": {
 			"elevation": 3.1,
+			"instance_grade": 0.2,
 			"local": {"at": [245.0, -100.0, 0.0], "evidence": "FIX.52 (the user's answer 6, streets are the skeleton) Hummock Lane's quarter one cell south against Stone Passage (117618): Theilthol's House, moved with it (+0, -1) (the user, 2026-10-03) (tools/place_by_hand.py, bree)", "origin": "hand", "space": "space:bree", "was": [245.0, -99.0, 0.0]}
 		},
 		"mm:12": {
@@ -238,10 +251,12 @@
 			"size": {"cells": [1.0, 1.0], "evidence": "the user, 2026-11-24 (via the Coordinator); the size its position's evidence gives (tools/place_by_hand.py, bm-halls-levels)", "in": "local", "origin": "hand"}
 		},
 		"mm:120170": {
-			"elevation": 6.0
+			"elevation": 6.0,
+			"instance_grade": 1.6
 		},
 		"mm:120171": {
-			"elevation": 6.3
+			"elevation": 6.3,
+			"instance_grade": 1.6
 		},
 		"mm:120221": {
 			"local": {"at": [354.0, -186.0, 1.0], "evidence": "from Pandora 2015 (pandora.json, retired 2026-10-24): hand: a fall (MMapper 120221): the climb off the Mouth of the pass: over it, as today", "origin": "hand", "space": "space:dunland"}
@@ -722,7 +737,7 @@
 			"local": {"at": [399.0, -5.0, 0.0], "evidence": "FIX.52 J: Finglorion's Hidden Workshop, east of the Path towards the Northern Part of Elrond's Home (105227, 398,-5), one cell west into the empty 399,-5, so the way east no longer jumps a cell (the user, 2026-10-03) (tools/place_by_hand.py, rivendell)", "origin": "hand", "space": "space:northern-entrance-of-the-last-homely-home", "was": [400.0, -5.0, 0.0]}
 		},
 		"mume:10249225": {
-			"elevation": 0.6
+			"elevation": 0.3
 		},
 		"mume:10252951": {
 			"position": {"at": [453.0, -57.0, 0.0], "evidence": "MAPEDIT.35 (geometry; heights by the re-read and bake): In a Deep Gully (MAPEDIT.35 and MAPEDIT.19 C, the user, 2026-10-16: \"Pathes around 8314 are still broken and long and the hut is not in place. So, please, do the rest of geometry things I mentioned everywhere on NOC. Add the peaks where i mentioned them, move the rooms.\") (tools/place_by_hand.py, noc-mapedit35) (MAPEDIT.75: the gully under the High Pass one cell south with it; at 1 north the High Pass island's 8273 and 8338 stood in the cells of 8764 and 8762)", "origin": "hand", "was": [452.0, -59.0, 0.0]}
@@ -738,6 +753,7 @@
 		},
 		"mume:10263419": {
 			"elevation": 5.0,
+			"instance_grade": 1.2,
 			"local": {"at": [239.0, -104.0, 0.0], "evidence": "FIX.67 (the user, 2026-10-04; streets are the skeleton) the Westhill block two cells south, so that Entrance to the Westhill (117667) meets Hill Road Passage (117666) and Bree's two parts join without a gap: Westhill Way, moved with it (+0, -2) (the user, 2026-10-03) (tools/place_by_hand.py, bree)", "origin": "hand", "space": "space:bree", "was": [239.0, -102.0, 0.0]}
 		},
 		"mume:10296766": {
@@ -1228,7 +1244,8 @@
 			"size": {"cells": [1.0, 2.0], "evidence": "MAPEDIT.968 (the user, 2026-11-17, at At the Bottom of a Long Shaft 13743; the size its position's evidence gives (tools/place_by_hand.py, hand-20261119-misty-mine)", "in": "local", "origin": "hand"}
 		},
 		"mume:11144691": {
-			"elevation": 6.0
+			"elevation": 6.0,
+			"instance_grade": 1.6
 		},
 		"mume:11163860": {
 			"local": {"at": [384.0, -120.0, -1.0], "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept (the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\") (tools/place_by_hand.py, abr-troll-caverns)", "origin": "hand", "space": "space:the-troll-caves", "was": [383.0, -123.0, -1.0]}
@@ -1285,6 +1302,7 @@
 		},
 		"mume:1129134": {
 			"elevation": 6.0,
+			"instance_grade": 1.6,
 			"local": {"at": [239.0, -105.0, 0.0], "evidence": "FIX.67 (the user, 2026-10-04; streets are the skeleton) the Westhill block two cells south, so that Entrance to the Westhill (117667) meets Hill Road Passage (117666) and Bree's two parts join without a gap: In Front of the Riding Maiden's Inn, moved with it (+0, -2) (the user, 2026-10-03) (tools/place_by_hand.py, bree)", "origin": "hand", "space": "space:bree", "was": [239.0, -103.0, 0.0]}
 		},
 		"mume:11299632": {
@@ -1555,6 +1573,7 @@
 		},
 		"mume:11700877": {
 			"elevation": 3.8,
+			"instance_grade": 0.6,
 			"local": {"at": [237.0, -102.0, 0.0], "evidence": "FIX.67 (the user, 2026-10-04; streets are the skeleton) the Westhill block two cells south, so that Entrance to the Westhill (117667) meets Hill Road Passage (117666) and Bree's two parts join without a gap: North Ridge Avenue, moved with it (+0, -2) (the user, 2026-10-03) (tools/place_by_hand.py, bree)", "origin": "hand", "space": "space:bree", "was": [237.0, -100.0, 0.0]}
 		},
 		"mume:11708535": {
@@ -2057,6 +2076,7 @@
 		},
 		"mume:12437720": {
 			"elevation": 2.8,
+			"instance_grade": 0.2,
 			"local": {"at": [244.0, -100.0, 0.0], "evidence": "FIX.52 (the user's answer 6, streets are the skeleton) Hummock Lane's quarter one cell south against Stone Passage (117618): Shady Grove, moved with it (+0, -1) (the user, 2026-10-03) (tools/place_by_hand.py, bree)", "origin": "hand", "space": "space:bree", "was": [244.0, -99.0, 0.0]}
 		},
 		"mume:12439849": {
@@ -2096,6 +2116,7 @@
 		},
 		"mume:12508776": {
 			"elevation": 5.6,
+			"instance_grade": 1.4,
 			"local": {"at": [240.0, -104.0, 0.0], "evidence": "FIX.67 (the user, 2026-10-04; streets are the skeleton) the Westhill block two cells south, so that Entrance to the Westhill (117667) meets Hill Road Passage (117666) and Bree's two parts join without a gap: Westhill Way, moved with it (+0, -2) (the user, 2026-10-03) (tools/place_by_hand.py, bree)", "origin": "hand", "space": "space:bree", "was": [240.0, -102.0, 0.0]}
 		},
 		"mume:12513342": {
@@ -2132,7 +2153,8 @@
 			"size": {"cells": [1.0, 2.0], "evidence": "the user, 2026-11-24 (via the Coordinator); the size its position's evidence gives (tools/place_by_hand.py, bm-halls-levels)", "in": "local", "origin": "hand"}
 		},
 		"mume:12546817": {
-			"elevation": 5.4
+			"elevation": 5.4,
+			"instance_grade": 1.4
 		},
 		"mume:12549904": {
 			"local": {"at": [382.0, -131.0, 0.0], "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept (the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\") (tools/place_by_hand.py, abr-troll-caverns)", "origin": "hand", "space": "space:the-troll-caves", "was": [381.0, -131.0, 0.0]}
@@ -2239,7 +2261,8 @@
 			"size": {"cells": [1.0, 1.5], "evidence": "laptop map-edit batch, 2026-11-30; the size its position's evidence gives (tools/place_by_hand.py, hand-20261130-ridges)", "origin": "hand"}
 		},
 		"mume:12729274": {
-			"elevation": 4.1
+			"elevation": 4.1,
+			"instance_grade": 0.6
 		},
 		"mume:12733598": {
 			"elevation": 1.001,
@@ -2507,7 +2530,8 @@
 			"position": {"at": [591.0, -68.0, 0.0], "evidence": "MAPEDIT.1148, Emyn-nu-Fuin study: Beneath Fractured Precipices 111520 in the gap of the zone's heart, on the piece the user found (2 rooms, north, 7 rooms east on the gap's north edge): 27 rooms fill the gap's 27 free cells. Undo: drop this line (the user, 2026-11-22 (MAPEDIT.1148, Emyn-nu-Fuin study)) (tools/place_by_hand.py, hand-20261122-emyn-heart)", "origin": "hand", "was": [610.0, -77.0, 0.0]}
 		},
 		"mume:1317111": {
-			"elevation": 8.3
+			"elevation": 8.3,
+			"instance_grade": 3.5
 		},
 		"mume:1317406": {
 			"local": {"at": [297.0, -200.25, -2.0], "evidence": "MAPEDIT.540/541 (the user at 13282: \"placed rather well next to the upper layer with down exit leading like south and down to the layer below\"; at 99129: \"similar with this layer\"): the Causeway between 99129 and 13294, south half of its cell (the user, 2026-11-09; plan storage-notes B2, coordinator 2026-11-10) (tools/place_by_hand.py, hand-20261110-b2-ost-in-edhil)", "origin": "hand", "space": "space:ost-in-edhil", "was": [297.0, -198.0, -2.0]},
@@ -2645,7 +2669,8 @@
 			"position": {"at": [76.0, -70.0, 0.0], "evidence": "MAPEDIT.225 (\"#1310 belongs to a miniature ... not necessary here. Place miniature in the world. 1322 becomes an instance, terrain of this room becomes a hill or rock ... Above, on top of the hill room 1310 is placed. Rooms 1315 and 1314 move one more east. The rest of the rooms just expand and take the place\"): Grassy Slope south of 1311, north of Brushwood 1026 (its south way), a world room at MMapper's relative layout (the user, 2026-10-31). Undo: drop this line (spec hand-20261031-east-lhun) (the user, 2026-10-31 (mapedit batch, east Lhun valley)) (tools/place_by_hand.py, hand-20261031-east-lhun)", "origin": "hand", "was": [76.0, -60.0, 0.0]}
 		},
 		"mume:13470979": {
-			"elevation": 4.7
+			"elevation": 4.7,
+			"instance_grade": 0.9
 		},
 		"mume:13484851": {
 			"position": {"at": [209.0, -114.0, 0.0], "evidence": "MAPEDIT.365 follow-up (the user, 2026-11-07: \"this and norther rooms are an instance, actually a tree\"): In a Thistle Patch 121461 (\"a deep, muddy hole ... a dark, putrid, and stagnant pond\"), whose only way is north to 120843 (209,-113), stands in the cell south of it, freed by the tree instance; MMapper has it at (202,-117), seven cells west (the user, 2026-11-07 (MAPEDIT batch A, Greenway)) (tools/place_by_hand.py, hand-20261107-greenway)", "origin": "hand", "was": [202.0, -117.0, 0.0]}
@@ -2945,7 +2970,8 @@
 			"note": "from ways reading S07 (readings_ways.json, retired 2026-10-24): elevation"
 		},
 		"mume:14108423": {
-			"elevation": 4.9
+			"elevation": 4.9,
+			"instance_grade": 1.0
 		},
 		"mume:14111192": {
 			"position": {"at": [450.0, -56.0, 0.0], "evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): Among the Mountains (MAPEDIT.36, the user, 2026-10-16: \"8239, 8238 and 8237 need to move 2 rooms to the north ... All rooms in the line 8258 and literally all room east of it and south of it move north ... where needed and possible rooms that are there to the north at the moment, need to get squeezed, get UNDER the rooms upwards ... Just move bulks somehow, I will give advices\") (tools/place_by_hand.py, noc-shift-mapedit36) (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")", "origin": "hand", "was": [450.0, -57.0, 0.0]}
@@ -3314,7 +3340,8 @@
 			"note": "from ways reading S21 (readings_ways.json, retired 2026-10-24): elevation"
 		},
 		"mume:14712462": {
-			"elevation": 2.6
+			"elevation": 2.6,
+			"instance_grade": 0.1
 		},
 		"mume:14717465": {
 			"position": {"at": [590.0, -68.0, 0.0], "evidence": "MAPEDIT.1148, Emyn-nu-Fuin study: Beneath Fractured Precipices 111534 in the gap of the zone's heart, on the piece the user found (2 rooms, north, 7 rooms east on the gap's north edge): 27 rooms fill the gap's 27 free cells. Undo: drop this line (the user, 2026-11-22 (MAPEDIT.1148, Emyn-nu-Fuin study)) (tools/place_by_hand.py, hand-20261122-emyn-heart)", "origin": "hand", "was": [607.0, -76.0, 0.0]}
@@ -3494,13 +3521,15 @@
 			"note": "from ways reading R079 (readings_ways.json, retired 2026-10-24): elevation"
 		},
 		"mume:15003990": {
-			"elevation": 3.3
+			"elevation": 3.3,
+			"instance_grade": 0.3
 		},
 		"mume:15010901": {
 			"local": {"at": [370.0, -129.0, -2.0], "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept (the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\") (tools/place_by_hand.py, abr-troll-caverns)", "origin": "hand", "space": "space:the-troll-caves", "was": [371.0, -129.0, -2.0]}
 		},
 		"mume:15019807": {
 			"elevation": 3.5,
+			"instance_grade": 0.5,
 			"local": {"at": [237.0, -103.0, 0.0], "evidence": "FIX.67 (the user, 2026-10-04; streets are the skeleton) the Westhill block two cells south, so that Entrance to the Westhill (117667) meets Hill Road Passage (117666) and Bree's two parts join without a gap: Junction of Westhill Way and North Ridge Avenue, moved with it (+0, -2) (the user, 2026-10-03) (tools/place_by_hand.py, bree)", "origin": "hand", "space": "space:bree", "was": [237.0, -101.0, 0.0]}
 		},
 		"mume:15026239": {
@@ -3528,7 +3557,8 @@
 			"ways": {"down": "ladder", "up": "ladder"}
 		},
 		"mume:15065860": {
-			"elevation": 8.7
+			"elevation": 8.7,
+			"instance_grade": 2.7
 		},
 		"mume:15083015": {
 			"local": {"at": [419.0, -142.0, 1.0], "evidence": "FIX.212: the Western Wall (22524) on its own cell of the city's ring (MMapper's 419,-142), a storey up on the green earth wall, not stacked over the city room under it (the user, 2026-10-15 (\"Add walls where they are due\"), night worker lorien) (tools/place_by_hand.py, caras-galadhon-wall)", "origin": "hand", "space": "space:lorien", "was": [420.0, -142.0, 1.0]}
@@ -3578,7 +3608,8 @@
 			"local": {"at": [383.0, -135.0, -1.0], "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept (the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\") (tools/place_by_hand.py, abr-troll-caverns)", "origin": "hand", "space": "space:the-troll-caves", "was": [382.0, -135.0, -1.0]}
 		},
 		"mume:15151292": {
-			"elevation": 7.2
+			"elevation": 7.2,
+			"instance_grade": 2.2
 		},
 		"mume:1515442": {
 			"local": {"at": [505.0, -88.0, 0.0], "evidence": "MAPEDIT.1044 (the user, 2026-11-18, at Underground Tunnel 104839: \"may this room be not in the same instance? Place the rooms next to each other like east & west and up down next to each other\"): Deep inside the Ground 104838 east of Narrow Tunnel 104840, over the east half of Underground Tunnel (its way down); the rule had set it and the rooms east of it beside, a cell north. Undo: drop this line (the user, 2026-11-18 (map-edit pack 1119, helper A)) (tools/place_by_hand.py, hand-20261119-mirkwood-west)", "origin": "hand", "space": "space:narrow-tunnel-3", "was": [505.0, -87.0, 0.0]}
@@ -3760,8 +3791,13 @@
 		"mume:15428309": {
 			"position": {"at": [394.0, -55.0, 0.0], "evidence": "Rocky Plain (7557) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\") (the user, 2026-10-08) (tools/place_by_hand.py, bruinen-shift)", "origin": "hand", "was": [395.0, -55.0, 0.0]}
 		},
+		"mume:15428556": {
+			"boundaries": {"west": "none"},
+			"note": "MAPEDIT.1505 (the user, 2026-12-20, remove the unnecessary walls on the southern approach): the west side of The North-South Road 11603 is the causeway's edge over the open quay of Tharbad's south-west cell, no wall and no course on it. Undo: drop this line."
+		},
 		"mume:15432210": {
-			"elevation": 4.9
+			"elevation": 4.9,
+			"instance_grade": 1.0
 		},
 		"mume:15435274": {
 			"local": {"at": [296.0, -198.0, -1.0], "evidence": "MAPEDIT.540/541 (the user at 13282: \"placed rather well next to the upper layer with down exit leading like south and down to the layer below\"; at 99129: \"similar with this layer\"): the Riverbluff Walk row one storey down and one row south of the layer above (13281 down to 13282 a diagonal) (the user, 2026-11-09; plan storage-notes B2, coordinator 2026-11-10) (tools/place_by_hand.py, hand-20261110-b2-ost-in-edhil)", "origin": "hand", "space": "space:ost-in-edhil", "was": [296.0, -197.0, -1.0]}
@@ -3822,6 +3858,7 @@
 		},
 		"mume:15525201": {
 			"elevation": 3.0,
+			"instance_grade": 0.3,
 			"local": {"at": [245.0, -101.0, 0.0], "evidence": "FIX.52 (the user's answer 6, streets are the skeleton) Hummock Lane's quarter one cell south against Stone Passage (117618): Oak Hill Road, moved with it (+0, -1) (the user, 2026-10-03) (tools/place_by_hand.py, bree)", "origin": "hand", "space": "space:bree", "was": [245.0, -100.0, 0.0]}
 		},
 		"mume:15531138": {
@@ -3875,7 +3912,8 @@
 			"local": {"at": [109.625, -189.5, -2.0], "evidence": "from ways reading R027 (readings_ways.json, retired 2026-10-24): readings:moria-ways: slope R027 (flat today): \"rising steeply as it turns.\" (stated: up steep, mume:11286826 north mume:15621306) [from (109.625, -189.5) at -9.2 to (109.625, -189.5) at -7.2, units over the main floor; Pandora's line: pandora:mume2015:4038]", "origin": "reading", "space": "space:moria", "was": [109.625, -189.5, -2.0]}
 		},
 		"mume:15623638": {
-			"elevation": 3.0
+			"elevation": 3.0,
+			"instance_grade": 0.3
 		},
 		"mume:15629207": {
 			"elevation": 0.0
@@ -3916,7 +3954,8 @@
 			"local": {"at": [383.0, -131.0, -2.0], "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept (the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\") (tools/place_by_hand.py, abr-troll-caverns)", "origin": "hand", "space": "space:the-troll-caves", "was": [382.0, -131.0, -2.0]}
 		},
 		"mume:15710865": {
-			"elevation": 3.8
+			"elevation": 3.8,
+			"instance_grade": 0.6
 		},
 		"mume:15719660": {
 			"elevation": 9.2,
@@ -4018,7 +4057,8 @@
 			"position": {"at": [404.0, -46.0, 0.0], "evidence": "Broken Forest (7984) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\") (the user, 2026-10-08) (tools/place_by_hand.py, bruinen-shift)", "origin": "hand", "was": [405.0, -46.0, 0.0]}
 		},
 		"mume:15866523": {
-			"elevation": 3.8
+			"elevation": 3.8,
+			"instance_grade": 0.6
 		},
 		"mume:15866573": {
 			"local": {"at": [391.25, -27.0, -2.0], "evidence": "114373 The Courtyard 4 cells west: the user, 2026-11-16: \"i think this block of room can and should be moved west by 2 rooms. Eastern side may face the consequences, this conneciton is the most important one\" (MAPEDIT.855 at the Grand Hallway 111247; MAPEDIT.856 the same at the Courtyard 8007); \"actually this room and the block east should be moved west by 2 room. Including the upper section\" (MAPEDIT.859 at 8037). Undo: drop this line (the user, 2026-11-16 (MAPEDIT.855, 856, 859: the Last Homely Home west)) (tools/place_by_hand.py, mapedit854-rivendell-shift)", "origin": "hand", "space": "space:rivendell-2", "was": [395.0, -27.0, -2.0]},
@@ -4042,6 +4082,7 @@
 		},
 		"mume:15911067": {
 			"elevation": 5.4,
+			"instance_grade": 1.4,
 			"local": {"at": [244.0, -105.0, 0.0], "evidence": "FIX.52 (the user's answer 6, streets are the skeleton) Hummock Lane's quarter one cell south against Stone Passage (117618): Hummock Lane, moved with it (+0, -1) (the user, 2026-10-03) (tools/place_by_hand.py, bree)", "origin": "hand", "space": "space:bree", "was": [244.0, -104.0, 0.0]}
 		},
 		"mume:15916303": {
@@ -4136,7 +4177,8 @@
 			"size": {"cells": [1.0, 1.5], "evidence": "MAPEDIT.1321 (the user, 2026-12-01, of the three ways to stand the Rundown Entryway's ruined cabin at An Old Cottage by the River 110813; the size its position's evidence gives (tools/place_by_hand.py, hand-mapedit.1321)", "origin": "hand"}
 		},
 		"mume:16085161": {
-			"elevation": 2.8
+			"elevation": 2.8,
+			"instance_grade": 0.2
 		},
 		"mume:1610297": {
 			"position": {"at": [428.0, -52.0, 0.0], "evidence": "TRIAL 2026-10-08 (MAPEDIT.19; the user: \"Move the climb one north\"): 7648 Climbing one row north of MMapper's cell, so that a free row lies between the climb and the river and the land carries the slope", "origin": "hand"}
@@ -4417,7 +4459,8 @@
 			"size": {"cells": [1.0, 0.5], "evidence": "MAPEDIT.609 (the user, 2026-11-13; the size its position's evidence gives (tools/place_by_hand.py, fornost-hand-20261114)", "in": "local", "origin": "hand"}
 		},
 		"mume:16587698": {
-			"elevation": 4.7
+			"elevation": 4.7,
+			"instance_grade": 0.9
 		},
 		"mume:16603750": {
 			"boundaries": {"east": "rock", "south": "rock", "west": "rock"},
@@ -4661,10 +4704,12 @@
 		},
 		"mume:1938621": {
 			"elevation": 4.4,
+			"instance_grade": 0.9,
 			"local": {"at": [238.0, -104.0, 0.0], "evidence": "FIX.67 (the user, 2026-10-04; streets are the skeleton) the Westhill block two cells south, so that Entrance to the Westhill (117667) meets Hill Road Passage (117666) and Bree's two parts join without a gap: Westhill Way, moved with it (+0, -2) (the user, 2026-10-03) (tools/place_by_hand.py, bree)", "origin": "hand", "space": "space:bree", "was": [238.0, -102.0, 0.0]}
 		},
 		"mume:1960390": {
 			"elevation": 3.8,
+			"instance_grade": 0.6,
 			"local": {"at": [244.0, -102.0, 0.0], "evidence": "FIX.52 (the user's answer 6, streets are the skeleton) Hummock Lane's quarter one cell south against Stone Passage (117618): Hummock Lane, moved with it (+0, -1) (the user, 2026-10-03) (tools/place_by_hand.py, bree)", "origin": "hand", "space": "space:bree", "was": [244.0, -101.0, 0.0]}
 		},
 		"mume:1963579": {
@@ -4804,7 +4849,8 @@
 			"local": {"at": [216.0, -196.0, 0.0], "evidence": "MAPEDIT.419 \"move this whole city souther block 1n to avoid this jump between 11498 and 11499\" (the user, MAPEDIT.419, 2026-11-07): the city's southern block moved one north, which closes the gap between Black Moon Street 11498 (216,-193) and A Small Dark Path 11499 (216,-195); the Chief of Thieves' house north of Master Road (11509) is one room's model (MAPEDIT.417 asked for two, 419 later says one: the later wins) Undo: drop this line (spec tharbad) (the user, 2026-10-03) (tools/place_by_hand.py, tharbad)", "origin": "hand", "space": "space:tharbad", "was": [216.0, -197.0, 0.0]}
 		},
 		"mume:2265412": {
-			"elevation": 8.4
+			"elevation": 8.4,
+			"instance_grade": 2.7
 		},
 		"mume:2268241": {
 			"elevation": 4.6,
@@ -4822,14 +4868,16 @@
 			"vegetation": 0.0
 		},
 		"mume:2277632": {
-			"elevation": 3.8
+			"elevation": 3.8,
+			"instance_grade": 0.6
 		},
 		"mume:2285456": {
 			"local": {"at": [612.25, -60.0, -2.0], "evidence": "FIX.834 (Fix.834 worker, 2026-12-03; Fable call A 2026-12-03, \"the wall stays, the layout is wrong\"): the Fungal Cavern's (112162) door east out of the Nether Route to the Lumbering Oaks (112161) opened onto the Bat Trainer's Cave's (112185) west wall, which has no exit (over_ways 112185:west over 112162:east). The Bat Trainer's Cave drawn half a cell wide in the east half of its cell (x 612..612.5): still over the Irregular, Malodorous Corridor (112184, its way down) and north of the Spacious Cage (112186, its way south); the door east of 112162 now opens onto the free half cell, the cave's west wall half a cell from it. Undo: drop this line. (Fix.834 worker, Fable call A 2026-12-03) (tools/place_by_hand.py, fix834-layout-2)", "origin": "hand", "space": "space:nether-route", "was": [612.0, -60.0, -2.0]},
 			"size": {"cells": [0.5, 1.0], "evidence": "FIX.834 (Fix.834 worker, 2026-12-03; Fable call A 2026-12-03, \"the wall stays, the layout is wrong\"); the size its position's evidence gives (tools/place_by_hand.py, fix834-layout-2)", "in": "local", "origin": "hand"}
 		},
 		"mume:2290925": {
-			"elevation": 6.1
+			"elevation": 6.1,
+			"instance_grade": 1.5
 		},
 		"mume:2295884": {
 			"local": {"at": [27.0, -88.0, 2.0], "evidence": "FIX.596 (ship_moorings_smoke; decided by Fable, 2026-11-22, the user may overturn): Avallone's upper storey (the Court of Chimes' row and the Coastal Path's) stood south of the Lamplit Quays (1802), in the column the White Ship (1814, the mooring 1802:south) lies in, so the frame's land rose there to their footing and the ship stood on nan land. The words put them north of the harbour, on the cliff top: 1802 \"the dark walls of the cliff behind ... lighting the crests of waves upon the sea\", the ship south of it; 1808 \"the route along the top of the cliff overlooking the harbour below\"; 1810 \"follows the south-facing cliff\". Moved three cells north to MMapper's own cells (court row y -87, path row y -88; the quay -90), storeys kept (TODO 2.23); the Winding Stairs (1803 up to 1804) climb the cliff north. Undo: take this spec's lines out (tools/place_by_hand.py) and bake again. (Fable for the user, 2026-11-22 (FIX.596)) (tools/place_by_hand.py, avallone-mooring)", "origin": "hand", "space": "space:the-coastal-path", "was": [27.0, -91.0, 1.0]}
@@ -5358,6 +5406,7 @@
 		},
 		"mume:3329221": {
 			"elevation": 4.8,
+			"instance_grade": 1.1,
 			"local": {"at": [244.0, -104.0, 0.0], "evidence": "FIX.52 (the user's answer 6, streets are the skeleton) Hummock Lane's quarter one cell south against Stone Passage (117618): Hummock Lane, moved with it (+0, -1) (the user, 2026-10-03) (tools/place_by_hand.py, bree)", "origin": "hand", "space": "space:bree", "was": [244.0, -103.0, 0.0]}
 		},
 		"mume:3329849": {
@@ -5413,6 +5462,7 @@
 		},
 		"mume:3413950": {
 			"elevation": 2.6,
+			"instance_grade": 0.1,
 			"local": {"at": [236.0, -104.0, 0.0], "evidence": "FIX.67 (the user, 2026-10-04; streets are the skeleton) the Westhill block two cells south, so that Entrance to the Westhill (117667) meets Hill Road Passage (117666) and Bree's two parts join without a gap: Side Street, moved with it (+0, -2) (the user, 2026-10-03) (tools/place_by_hand.py, bree)", "origin": "hand", "space": "space:bree", "was": [236.0, -102.0, 0.0]}
 		},
 		"mume:3416349": {
@@ -5482,6 +5532,7 @@
 		},
 		"mume:3533200": {
 			"elevation": 6.0,
+			"instance_grade": 1.6,
 			"local": {"at": [240, -104.667, 0.0], "evidence": "FIX.67 (the user, 2026-10-04; streets are the skeleton) the Westhill block two cells south, so that Entrance to the Westhill (117667) meets Hill Road Passage (117666) and Bree's two parts join without a gap: Westhill Way (117674), moved with it (+0, -2) and squeezed into the north third of its cell, An Old Garden and A Cluttered House (the miniature nook:map:120170) in the two thirds south of it (the user, 2026-10-03) (tools/place_by_hand.py, bree)", "origin": "hand", "space": "space:bree", "was": [240.0, -103.0, 0.0]},
 			"size": {"cells": [1.0, 0.333333333333333], "evidence": "FIX.67 (the user, 2026-10-04; streets are the skeleton) the Westhill block two cells south, so that Entrance to the Westhill (117667) meets Hill Road Passage (117666) and Bree's two parts join without a gap; the size its position's evidence gives (tools/place_by_hand.py, bree)", "in": "local", "origin": "hand"}
 		},
@@ -5773,7 +5824,8 @@
 			"elevation": 0.0
 		},
 		"mume:4009687": {
-			"elevation": 6.1
+			"elevation": 6.1,
+			"instance_grade": 1.5
 		},
 		"mume:4016555": {
 			"local": {"at": [348.0, -193.0, -1.0], "evidence": "from Pandora 2015 (pandora.json, retired 2026-10-24): hand: Cavern (MMapper 60203): south of the opening's inner end", "origin": "hand", "space": "space:dunland"}
@@ -5788,7 +5840,8 @@
 			"note": "from ways reading S31 (readings_ways.json, retired 2026-10-24): elevation"
 		},
 		"mume:4035729": {
-			"elevation": 5.2
+			"elevation": 5.2,
+			"instance_grade": 1.3
 		},
 		"mume:4037107": {
 			"local": {"at": [450.0, -43.5, 1.0], "evidence": "MAPEDIT.1311 (the user, 2026-11-28, at On the Edge 8594: \"add this room to the insance 1n\"): On the Edge 8594 (\"In the shadow to the north lies a glacier. You can enter a tunnel inside it through a small hole\") taken from the world (452,-43) into the Zaugurz Outpost instance whose room Bottom of a Crack 8595 is its way north, on 8595's storey just south of it; its one-way climb down to Deep Valley 8582 leaves the instance. Undo: drop this line (tools/place_by_hand/hand_20261128_crack_valley.json) (the user, 2026-11-28 (MAPEDIT.1303-1312, the mountain rooms and river valley north-west of the Crack)) (tools/place_by_hand.py, hand-20261128-crack-valley)", "origin": "hand", "space": "space:the-zaugurz-outpost", "was": [450.0, -43.0, 1.0]},
@@ -5982,7 +6035,8 @@
 			"local": {"at": [210.0, -192.0, -1.0], "evidence": "MAPEDIT.425 \"all this rooms east and west should be BELOW the city. THis rooms are actually the river below the bridges\" (the user, MAPEDIT.425, 2026-11-07) and 420 (\"you should actually draw a river to the west and east down this bridge as well as bridge 11526\"): the Greyflood's rooms run under the city one storey down along y=-192, Under the Bridge 11595 under On the Bridge 11530 (213,-192) and Under a Small Bridge 11592 under A Small Bridge 11526 (216,-192); the gates at its ends Undo: drop this line (spec tharbad) (the user, 2026-10-03) (tools/place_by_hand.py, tharbad)", "origin": "hand", "space": "space:tharbad", "was": [215.0, -200.0, 0.0]}
 		},
 		"mume:4321993": {
-			"elevation": 3.4
+			"elevation": 3.4,
+			"instance_grade": 0.5
 		},
 		"mume:4326813": {
 			"local": {"at": [386.0, -101.0, 0.0], "evidence": "MAPEDIT.962 (\"N E N\"): Canyon Floor 16154, east of 16158. Undo: drop this line (the user, 2026-11-17 (MAPEDIT.956, 960, 962, 963; pack-1119, helper B)) (tools/place_by_hand.py, hand-20261119-misc-hills)", "origin": "hand", "space": "space:small-cavern-canyon", "was": [386.0, -101.0, 0.0]}
@@ -6322,7 +6376,8 @@
 			"position": {"at": [353.0, -139.0, 0.0], "evidence": "MAPEDIT.147 (the user, 2026-10-26, at 118662 Mountain Slope: \"this room, room 1w and 1e of it may be moved S E E of this. there is a perfect 3 room spot for them. THen room 118647, and 118662 will be able to move like S E, which will make the exit UP and DOWN in the room 118647 work properly. THe exit south in 118662 will be an entrace \\\"on the wall\\\" then\"): the spur's cluster moved together one south and two east into the free cells 354-356,-141 and 355,-140 (every exit in it keeps its direction), so 118647 stands directly south of the Box Canyon 118646 (its way down, 118646's way up) and 118658 directly east of the Tiny Mountain Vale 118657 (its way down, the Vale's way up). High Cliff, directly north of On a Mountain 118663 (its way down). Undo: drop this line (the user, 2026-10-26) (tools/place_by_hand.py, mapedit142-147-redhorn-west)", "origin": "hand", "was": [351.0, -138.0, 0.0]}
 		},
 		"mume:5014262": {
-			"elevation": 4.7
+			"elevation": 4.7,
+			"instance_grade": 0.9
 		},
 		"mume:5029165": {
 			"position": {"at": [298.0, -82.0, 0.0], "evidence": "MAPEDIT.695 (the user, 2026-11-13, at Rocky Slope 5412: \"i think it should be possible to move this room and all rooms to the west (plus on to the north) where they belong, next to the eastern room\"): Stony Plateau 5411, west of Rocky Slope 5412; the chain keeps MMapper's shape, shifted 2 west and 3 north into the cells the cave's rooms left when the cave became an instance (MAPEDIT.693) Undo: drop this line (spec hand-20261114-hollow-ridge) (the user, 2026-11-13 (mapedit batch 6 of 2026-11-14, caves and the stoor village)) (tools/place_by_hand.py, hand-20261114-hollow-ridge)", "origin": "hand", "was": [300.0, -85.0, 0.0]}
@@ -6614,7 +6669,8 @@
 			"local": {"at": [368.0, -128.0, -2.0], "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept (the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\") (tools/place_by_hand.py, abr-troll-caverns)", "origin": "hand", "space": "space:the-troll-caves", "was": [369.0, -128.0, -2.0]}
 		},
 		"mume:5516827": {
-			"elevation": 8.0
+			"elevation": 8.0,
+			"instance_grade": 3.5
 		},
 		"mume:5520713": {
 			"elevation": 2.3,
@@ -6792,7 +6848,8 @@
 			"local": {"at": [214.0, -196.0, 0.0], "evidence": "MAPEDIT.419 \"move this whole city souther block 1n to avoid this jump between 11498 and 11499\" (the user, MAPEDIT.419, 2026-11-07): the city's southern block moved one north, which closes the gap between Black Moon Street 11498 (216,-193) and A Small Dark Path 11499 (216,-195); the Chief of Thieves' house north of Master Road (11509) is one room's model (MAPEDIT.417 asked for two, 419 later says one: the later wins) Undo: drop this line (spec tharbad) (the user, 2026-10-03) (tools/place_by_hand.py, tharbad)", "origin": "hand", "space": "space:tharbad", "was": [214.0, -197.0, 0.0]}
 		},
 		"mume:5825144": {
-			"elevation": 2.6
+			"elevation": 2.6,
+			"instance_grade": 0.1
 		},
 		"mume:583815": {
 			"position": {"at": [453.0, -56.0, 0.0], "evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): On Top of a Mountain (MAPEDIT.36, the user, 2026-10-16: \"8239, 8238 and 8237 need to move 2 rooms to the north ... All rooms in the line 8258 and literally all room east of it and south of it move north ... where needed and possible rooms that are there to the north at the moment, need to get squeezed, get UNDER the rooms upwards ... Just move bulks somehow, I will give advices\") (tools/place_by_hand.py, noc-shift-mapedit36) (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")", "origin": "hand", "was": [453.0, -57.0, 0.0]}
@@ -7074,7 +7131,8 @@
 			"size": {"cells": [1.0, 1.0], "evidence": "the user, 2026-11-24 (via the Coordinator); the size its position's evidence gives (tools/place_by_hand.py, bm-halls-levels)", "in": "local", "origin": "hand"}
 		},
 		"mume:6331864": {
-			"elevation": 4.6
+			"elevation": 4.6,
+			"instance_grade": 1.0
 		},
 		"mume:6336620": {
 			"elevation": -9.2,
@@ -7131,6 +7189,7 @@
 		},
 		"mume:6488040": {
 			"elevation": 4.0,
+			"instance_grade": 0.7,
 			"local": {"at": [243.0, -101.0, 0.0], "evidence": "FIX.52 (the user's answer 6, streets are the skeleton) Hummock Lane's quarter one cell south against Stone Passage (117618): Oak Hill Road, moved with it (+0, -1) (the user, 2026-10-03) (tools/place_by_hand.py, bree)", "origin": "hand", "space": "space:bree", "was": [243.0, -100.0, 0.0]}
 		},
 		"mume:6489933": {
@@ -7184,7 +7243,8 @@
 			"materials": {"culture": "dunlending", "evidence": "MAPEDIT.573 (the user, 2026-11-13, at A Small Encampment 12855: \"i bet this whole place has no paved road and no proper walls of stone. This is a dunlending place.\"): the camp's street is packed earth and its yards are fenced, as a Dunlending village's are (the camp's huts and corral already read dunlending; this street room named nobody). Undo: drop this line (spec hand-20261113-dunland-camp)", "floor": "earth", "roof": "timber"}
 		},
 		"mume:6574329": {
-			"elevation": 2.9
+			"elevation": 2.9,
+			"instance_grade": 0.2
 		},
 		"mume:657768": {
 			"position": {"at": [543, -76.75, 0.0], "evidence": "MAPEDIT.64: the user, 2026-10-18, \"we need place reading of 107788 and its rooms. this subarea starts at 107778, 107805, 107493, 106369 ... It needs reading and attempt to lay it out correctly, as descriptions suggest. Goal - integrate it into the main landmass of the forest south\", the reading docs/tasks/backlog/mapedits/MAPEDIT.64-reading.json; In a Narrow Ravine (\"the narrow, rocky trail that makes a slow descent towards the north\"), the ravine floor climbing south; storey 0 (outdoor: heights by land, not storeys) (the user, 2026-10-18 (MAPEDIT.64)) (tools/place_by_hand.py, mapedit64-windswept-hills)", "origin": "hand", "was": [543.0, -74.0, 0.0]},
@@ -7482,6 +7542,7 @@
 		},
 		"mume:7066839": {
 			"elevation": 3.4,
+			"instance_grade": 0.5,
 			"local": {"at": [244.0, -101.0, 0.0], "evidence": "FIX.52 (the user's answer 6, streets are the skeleton) Hummock Lane's quarter one cell south against Stone Passage (117618): Oak Hill Road, moved with it (+0, -1) (the user, 2026-10-03) (tools/place_by_hand.py, bree)", "origin": "hand", "space": "space:bree", "was": [244.0, -100.0, 0.0]}
 		},
 		"mume:7077558": {
@@ -7565,6 +7626,7 @@
 		},
 		"mume:7258631": {
 			"elevation": 6.6,
+			"instance_grade": 1.9,
 			"local": {"at": [241.0, -105.0, 0.0], "evidence": "FIX.67 (the user, 2026-10-04; streets are the skeleton) the Westhill block two cells south, so that Entrance to the Westhill (117667) meets Hill Road Passage (117666) and Bree's two parts join without a gap: Entrance to the Westhill, moved with it (+0, -2) (the user, 2026-10-03) (tools/place_by_hand.py, bree)", "origin": "hand", "space": "space:bree", "was": [241.0, -103.0, 0.0]}
 		},
 		"mume:7266861": {
@@ -7617,7 +7679,8 @@
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.1309/1310/1312 (the user, 2026-11-28; the size its position's evidence gives (tools/place_by_hand.py, hand-20261128-crack-valley)", "origin": "hand"}
 		},
 		"mume:7371452": {
-			"elevation": 3.4
+			"elevation": 3.4,
+			"instance_grade": 0.5
 		},
 		"mume:737193": {
 			"local": {"at": [34.0, -34.0, -3.0], "evidence": "the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285: Felak Barazinkheled 31 from storey -2 to -3: the great cavern one storey under the homes street, as its words have it (from 63: \"fifty feet or so above you there is a large opening in the south wall\"; street 97310/97311: \"no wall to the north, only an opening into an enormous cavern\"); the grand hall and west quarter on the cavern floor, the lower city and Felak-Azan one storey further down under it (readings/blue-mountains-halls-2026-11-15/levels-and-room-size-2026-11-24.md); then Gabil Felak at its size (the user, 2026-11-28: \"we should always try to solve size with well size. Scale is last resort\", ADR 0089): the cavern's 4 x 3 rooms at 2 x 2 cells each, the space round it stretched evenly (west 2, east 2, north 3 cells; rooms across the stretch widen), on the cavern storey and every storey under it, the mountains' upper floors and the spiral's base with their rooms; every way still meets (the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285) (tools/place_by_hand.py, bm-halls-levels)", "origin": "hand", "space": "space:the-dwarven-halls-of-the-blue-mountains", "was": [32.0, -37.0, -2.0]},
@@ -7760,8 +7823,10 @@
 		},
 		"mume:7600984": {
 			"house_model": "res://src/runtime/houses/sentry_box.tscn",
+			"built_floor": {"evidence": "93651: \"a well-worn stone floor\"; the river runs under the house (the user, 2026-12-21, MAPEDIT.1505), so its floor is a slab, never the land", "origin": "hand"},
+			"size": {"cells": [0.625, 0.5], "evidence": "MAPEDIT.1505 (the user, 2026-12-21: \"It is a relatively simple guard house\"): 10 by 8, the plan of its model, its door still on Approaching the North Gate 11214's east side", "origin": "hand"},
 			"note": "MAPEDIT.1504 (the user, 2026-12-20: \"East is somehow a tower\"). Replace the earlier tower choice from MAPEDIT.1320 with the single stone sentry room described at 93651. Four slit openings flank the west oak door. The hidden hatch stays inside. Undo: drop this line and restore the MAPEDIT.1320 model.",
-			"position": {"at": [248.0, -172.0, 0.0], "evidence": "MAPEDIT.474 (\"remove this and eastern room from their corresponding instances and place them in the world\"): the small stone building east of Approaching the North Gate (11214), in the world's row -172 beside it; its cellar (93650) stays in the sewers (486) Undo: drop this line (spec tharbad) (the user, 2026-10-03) (tools/place_by_hand.py, tharbad)", "origin": "hand", "was": [234.0, -182.0, 0.0]}
+			"position": {"at": [247.8125, -172.0, 0.0], "evidence": "MAPEDIT.474 (\"remove this and eastern room from their corresponding instances and place them in the world\"): the small stone building east of Approaching the North Gate (11214), in the world's row -172 beside it; its cellar (93650) stays in the sewers (486) Undo: drop this line (spec tharbad) (the user, 2026-10-03) (tools/place_by_hand.py, tharbad)", "origin": "hand", "was": [234.0, -182.0, 0.0]}
 		},
 		"mume:7601826": {
 			"local": {"at": [386.0, -113.0, -1.0], "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept (the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\") (tools/place_by_hand.py, abr-troll-caverns)", "origin": "hand", "space": "space:the-troll-caves", "was": [385.0, -116.0, -1.0]}
@@ -7847,7 +7912,8 @@
 			"position": {"at": [304.0, -178.0, -1.0], "evidence": "arrow census A031 (2026-10-10): the part shifted by [1, 4, -1] into free cells [arrow:A031, move; removes 2 arrows (12635 down->12825, 12825 up->12635); undo: take the lines tagged arrow:A031 out of tools/place_by_hand/arrows.json and run tools/place_by_hand.py apply tools/place_by_hand/arrows.json] (the user, 2026-10-10: \"Ship the fix, skip the doubtful for now\"; \"this is very much desired movement\") (tools/place_by_hand.py, arrows)", "origin": "hand", "was": [303.0, -182.0, 0.0]}
 		},
 		"mume:7722841": {
-			"elevation": 4.5
+			"elevation": 4.5,
+			"instance_grade": 0.8
 		},
 		"mume:7731901": {
 			"local": {"at": [215.75, -8, 0.0], "evidence": "FIX.135 Fornost's small houses at full size (the user, 2026-10-11, choosing: draw them in place at full size, every exit in its direction): the Cluttered Back Room (103261) west of Olly's Tavern in the west half of its cell: the cell west (215,-8) is the Poorhouse's (3905). Undo: drop the fornost-houses spec's lines and rejections (the user, 2026-10-11) (tools/place_by_hand.py, fornost-houses)", "origin": "hand", "space": "space:fornost-erain", "was": [214.0, -8.0, 0.0]},
@@ -7886,10 +7952,12 @@
 		},
 		"mume:7789069": {
 			"elevation": 4.0,
+			"instance_grade": 0.7,
 			"local": {"at": [238.0, -103.0, 0.0], "evidence": "FIX.67 (the user, 2026-10-04; streets are the skeleton) the Westhill block two cells south, so that Entrance to the Westhill (117667) meets Hill Road Passage (117666) and Bree's two parts join without a gap: Westhill Way, moved with it (+0, -2) (the user, 2026-10-03) (tools/place_by_hand.py, bree)", "origin": "hand", "space": "space:bree", "was": [238.0, -101.0, 0.0]}
 		},
 		"mume:7799271": {
-			"elevation": 4.2
+			"elevation": 4.2,
+			"instance_grade": 0.8
 		},
 		"mume:781784": {
 			"local": {"at": [511.0, -140.0, 0.0], "evidence": "MAPEDIT.997 (as above): Disused Storage Chamber 116191 with the block, two cells south (511,-140). Undo: drop this line (the user, 2026-11-18 (map-edit pack 1119, helper A)) (tools/place_by_hand.py, hand-20261119-dol-guldur)", "origin": "hand", "space": "space:dol-guldur", "was": [511.0, -138.0, 0.0]}
@@ -7959,7 +8027,8 @@
 			"local": {"at": [314.0, -246.0, 0.0], "evidence": "FIX.67b (the user, 2026-10-04: \"Literal move, fix the two exits\"; streets are the skeleton) Dunland's tent quarter one cell south so Winding Track (14425) meets Trail before the Gates (14429): Winding Track through the Canvas-Roofed Buildings, moved with the quarter (+0, -1) (the user, 2026-10-04) (tools/place_by_hand.py, dunland-tents)", "origin": "hand", "space": "space:between-the-gates", "was": [314.0, -245.0, 0.0]}
 		},
 		"mume:7954567": {
-			"elevation": 5.8
+			"elevation": 5.8,
+			"instance_grade": 1.5
 		},
 		"mume:7956268": {
 			"position": {"at": [462.0, -56.0, 0.0], "evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): Rocky Path (MAPEDIT.36, the user, 2026-10-16: \"8239, 8238 and 8237 need to move 2 rooms to the north ... All rooms in the line 8258 and literally all room east of it and south of it move north ... where needed and possible rooms that are there to the north at the moment, need to get squeezed, get UNDER the rooms upwards ... Just move bulks somehow, I will give advices\") (tools/place_by_hand.py, noc-shift-mapedit36) (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")", "origin": "hand", "was": [462.0, -57.0, 0.0]}
@@ -8121,7 +8190,8 @@
 			"note": "from ways reading S32 (readings_ways.json, retired 2026-10-24): elevation"
 		},
 		"mume:8237203": {
-			"elevation": 4.7
+			"elevation": 4.7,
+			"instance_grade": 0.9
 		},
 		"mume:8253386": {
 			"local": {"at": [456.0, -65.0, 0.0], "evidence": "MAPEDIT.35 (geometry; heights by the re-read and bake): Steaming Lake (MAPEDIT.35 and MAPEDIT.19 C, the user, 2026-10-16: \"Pathes around 8314 are still broken and long and the hut is not in place. So, please, do the rest of geometry things I mentioned everywhere on NOC. Add the peaks where i mentioned them, move the rooms.\") (tools/place_by_hand.py, noc-mapedit35) (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")", "origin": "hand", "space": "space:dark-cave-2", "was": [456.0, -69.0, 0.0]}
@@ -8188,6 +8258,7 @@
 		},
 		"mume:8339377": {
 			"elevation": 4.2,
+			"instance_grade": 0.8,
 			"local": {"at": [245.0, -104.0, 0.0], "evidence": "FIX.52 (the user's answer 6, streets are the skeleton) Hummock Lane's quarter one cell south against Stone Passage (117618): Cobblestone Avenue, moved with it (+0, -1) (the user, 2026-10-03) (tools/place_by_hand.py, bree)", "origin": "hand", "space": "space:bree", "was": [245.0, -103.0, 0.0]}
 		},
 		"mume:8354193": {
@@ -8236,7 +8307,8 @@
 			"position": {"at": [400.0, -55.0, 0.0], "evidence": "Cold Plain (7563) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\") (the user, 2026-10-08) (tools/place_by_hand.py, bruinen-shift)", "origin": "hand", "was": [401.0, -55.0, 0.0]}
 		},
 		"mume:8414000": {
-			"elevation": 4.1
+			"elevation": 4.1,
+			"instance_grade": 0.6
 		},
 		"mume:8426527": {
 			"local": {"at": [379.75, -183.0, 0.0], "evidence": "FIX.834 (Fix.834 worker, 2026-12-03; Fable call A 2026-12-03): the Parlour (21429) east of the Kitchen (21428, the line above) over the rest of the house's two cells (x 380..381.5): its door north now meets 21424's south side (x 380..380.5) with no room's closed side between, its way west meets the Kitchen, and the Bedroom (21430, its way up) still stands over it; the Shabby Stone Well (21425, no way south) keeps a closed side over its east part. Undo: drop this line. (Fix.834 worker, Fable call A 2026-12-03) (tools/place_by_hand.py, fix834-layout-2)", "origin": "hand", "space": "space:parlour", "was": [380.0, -183.0, 0.0]},
@@ -8270,6 +8342,7 @@
 		},
 		"mume:847625": {
 			"elevation": 3.0,
+			"instance_grade": 0.3,
 			"local": {"at": [236.0, -103.0, 0.0], "evidence": "FIX.67 (the user, 2026-10-04; streets are the skeleton) the Westhill block two cells south, so that Entrance to the Westhill (117667) meets Hill Road Passage (117666) and Bree's two parts join without a gap: Westhill Way, moved with it (+0, -2) (the user, 2026-10-03) (tools/place_by_hand.py, bree)", "origin": "hand", "space": "space:bree", "was": [236.0, -101.0, 0.0]}
 		},
 		"mume:8477976": {
@@ -8352,7 +8425,8 @@
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.230 (the user, 2026-11-15, acceptance; the size its position's evidence gives (tools/place_by_hand.py, arrows)", "origin": "hand"}
 		},
 		"mume:8603761": {
-			"elevation": 4.9
+			"elevation": 4.9,
+			"instance_grade": 1.0
 		},
 		"mume:8604653": {
 			"position": {"at": [456.0, -57.0, 0.0], "evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): On the Mountainside (MAPEDIT.36, the user, 2026-10-16: \"8239, 8238 and 8237 need to move 2 rooms to the north ... All rooms in the line 8258 and literally all room east of it and south of it move north ... where needed and possible rooms that are there to the north at the moment, need to get squeezed, get UNDER the rooms upwards ... Just move bulks somehow, I will give advices\") (tools/place_by_hand.py, noc-shift-mapedit36) (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")", "origin": "hand", "was": [456.0, -58.0, 0.0]}
@@ -8938,13 +9012,15 @@
 			"sky": "open"
 		},
 		"mume:9628124": {
-			"elevation": 3.7
+			"elevation": 3.7,
+			"instance_grade": 0.5
 		},
 		"mume:9636846": {
 			"local": {"at": [214.0, -191.0, -1.0], "evidence": "MAPEDIT.430 and 433 (\"just a bit lower, so that the eastern room fits under the bridge and this all looks like a ledge\"): Chapman's Lane 2s of the Grocery, one storey down Undo: drop this line (spec tharbad) (the user, 2026-10-03) (tools/place_by_hand.py, tharbad)", "origin": "hand", "space": "space:tharbad", "was": [219.0, -199.0, 0.0]}
 		},
 		"mume:9651502": {
-			"elevation": 6.8
+			"elevation": 6.8,
+			"instance_grade": 2.0
 		},
 		"mume:9664924": {
 			"boundaries": {"north": "none", "west": "none"},
@@ -9013,6 +9089,7 @@
 		},
 		"mume:9813515": {
 			"elevation": 4.3,
+			"instance_grade": 0.9,
 			"local": {"at": [244.0, -103.0, 0.0], "evidence": "FIX.52 (the user's answer 6, streets are the skeleton) Hummock Lane's quarter one cell south against Stone Passage (117618): Hummock Lane, moved with it (+0, -1) (the user, 2026-10-03) (tools/place_by_hand.py, bree)", "origin": "hand", "space": "space:bree", "was": [244.0, -102.0, 0.0]}
 		},
 		"mume:9844192": {
@@ -9082,6 +9159,7 @@
 		},
 		"mume:9957344": {
 			"elevation": 6.3,
+			"instance_grade": 1.6,
 			"local": {"at": [238.0, -105.0, 0.0], "evidence": "FIX.67 (the user, 2026-10-04; streets are the skeleton) the Westhill block two cells south, so that Entrance to the Westhill (117667) meets Hill Road Passage (117666) and Bree's two parts join without a gap: The Riding Maiden's Inn, moved with it (+0, -2) (the user, 2026-10-03) (tools/place_by_hand.py, bree)", "origin": "hand", "space": "space:bree", "was": [238.0, -103.0, 0.0]}
 		},
 		"mume:9959440": {
@@ -10651,7 +10729,7 @@
 		},
 		"space:blacktoe-s-beautiful-retreat": {
 			"display": "instance",
-			"evidence": "MAPEDIT.287 (the user, 2026-10-31, at Blacktoe's Beautiful Retreat 108549: \"legendhome\"): Blacktoe's Beautiful Retreat 108549 a legend home, 1 room (Blacktoe's Beautiful Retreat 108549), entered from The Path to Sarn Ford 108548 (field) by its east way, drawn only as a door there, taking no cell; the user's rule (2026-10-18, mapedit8_legend_homes.py): \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome.\" Undo: drop this line from tools/place_by_hand/hand_20261101_legend_homes.json and apply again (or drop it from the layer) (the user, 2026-10-31 (MAPEDIT.238-245, 271, 272, 274-278, 280, 281, 287, 292, 293, 295-297, 301-303, 305-307, 309, one batch)) (tools/place_by_hand.py, hand-20261101-legend-homes)",
+			"evidence": "MAPEDIT.287 (the user, 2026-10-31, at Blacktoe's Beautiful Retreat 108549: \"legendhome\"): Blacktoe's Beautiful Retreat 108549 a legend home, 1 room (Blacktoe's Beautiful Retreat 108549), entered from The Path to Sarn Ford 108548 (field) by its east way, drawn only as a door there, taking no cell; the user's rule (2026-10-18, mapedit8_legend_homes.py): \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome.\" Undo: drop this line from tools/place_by_hand/hand_20261101_legend_homes.json and apply again (or drop it from the layer) (the user, 2026-10-31 (MAPEDIT.238-245, 271, 272, 274-278, 280, 281, 287, 292, 293, 295-297, 301-303, 305-307, 309, one batch)) (tools/place_by_hand.py, hand-20261101-legend-homes). House kit lead, 2026-12-22: the hut stands smaller in the north-east corner, because the Mayor's Office 2217 beside it is a whole house on a level pad now (FIX.1396)",
 			"family": "legend",
 			"front": "mume:1627173 east",
 			"house_apart": true,
@@ -10659,7 +10737,7 @@
 			"icon": "hut",
 			"name": "Blacktoe's Beautiful Retreat",
 			"origin": "hand",
-			"portals": {"mume:1627173 east": {"at": [133.296, -88.0], "size": [0.346, 0.45]}},
+			"portals": {"mume:1627173 east": {"at": [133.296, -87.641], "size": [0.216, 0.281]}},
 			"rooms": ["mm:108549"]
 		},
 		"space:bottom-of-the-well-17874": {
@@ -10674,6 +10752,7 @@
 			"rooms": ["mume:13897485"]
 		},
 		"space:bree": {
+			"earthworks": {"evidence": "MAPEDIT.1493 (the user, 2026-12-19, on the bridge 117068: \"Where is the dike, though?\"). The rooms: 117067 \"A sizable dike and a towering hedge that appear to comprise Bree's natural defences run side by side to the west of the road\"; 117068 \"a humpback bridge that spans the dike. Following the bridge, a big hedge has been cut to make room for traffic\"; 117986 \"an enormous hedge behind a deeply-dug dike\"; 117096 the hedge cut at the west road, no bridge named there. A dry dike (no room gives it water) outside the hedge, from the bridge round the east, south and west to the hill on the north-west. It runs on under the bridge; the west road, which has none, crosses on whole ground. Undo: drop `earthworks`.", "fosse": {"depth": 3.6, "line": [[247.5, -113], [249.0, -113], [249.3, -113.4], [249.3, -114.6], [248.8, -115.8], [247.8, -116.4], [244.4, -116.5], [243.5, -117.1], [243.3, -119], [242.4, -120.2], [240, -120.6], [239, -121.5], [237.4, -121.5], [235.9, -120.4], [235.4, -118.6], [235.5, -116.8], [236.4, -115.6], [236.4, -113.4], [235.2, -112.2], [234.9, -111], [235.1, -110], [236.4, -109.2], [236.4, -107.2], [234.9, -106], [232.6, -105.4], [231.7, -104.4], [231.7, -101.6]]}, "spans": ["mume:442926"]},
 			"evidence": "the town, drawn 36 cells east and 33 south of the Old East Road it opens onto: 191 rooms joined to the world only by exits of 10 cells or more; 2026-10-08: from outside it is its own model, a village of Men behind a tall hedge and a ditch at the foot of Bree-hill, a timber gatehouse and a humpback bridge in front, the long pale-blue inn among its houses, hobbit doors in the hill; no stone wall and no towers (the user: \"Will you update the bree icon as well?\"; the text: \"A sizable dike and a towering hedge that appear to comprise Bree's natural defences\"; Meshy, the old generation list entry 19) 2026-11-29: the outside is the composed gem gem.bree (gems_hand.json: Bree's houses, the hedge ring and the dike as parts on the town cell at the road level, Bree-hill rising behind its north-east edge), so the single Bree_Village.glb model is no longer the look (the user OK'd building Bree from parts and retiring the one model, 2026-11-29). Undo: put back \"model\": \"res://assets/town/meshy-mannish/Bree_Village.glb\" and drop gem.bree. (the user, 2026-12-19) (tools/place_by_hand.py, bree-hill-1129)",
 			"family": "patch",
 			"frame": {"base": [250, -111, 0]},
@@ -17249,7 +17328,7 @@
 			"evidence": "The rule's own entry, kept: 170 rooms joined to the world only by exits of 10 cells or more; one place drawn in 2 pieces, merged; drawn as a gate (its area). MAPEDIT.400-402, 416: the way in of the town's drawing from outside, east of the Greyflood road, said by hand so that its icon can be sized (2 x 3 cells); the rule's own entry (kind gate, icon town) stays Undo: drop this line (spec tharbad) MAPEDIT.474/501 (2026-11-07): the icon of 2 x 1; 472/473: the two river gates are ways in too. (the user, 2026-10-03) (tools/place_by_hand.py, tharbad)",
 			"front": "mume:1258012 south",
 			"origin": "hand",
-			"portals": {"mume:1258012 south": {"at": [247.5, -173.0], "evidence": "MAPEDIT.474 \"i changed my mind, remove this and eastern room from their corresponding instances and place them in the world. At the same time reduce tharbards icon by two northern rooms\" (the user, MAPEDIT.474, 2026-11-07) and 501 (\"this and northern room should be both part of the city instance. The city may keep 2x2 icon space\"): the icon is 2 x 1 cells (247..248, -173), the two northern rooms (Approaching the North Gate 11214 and the stone building 93651) in the world's row -172 and the Outside the South Gate (11602) in the city under it; the North-South Road (11603) stays a room of the world, because heights_hand.json HS.49 (FEAT.124, the embankment road over the Greyflood 11845) needs its height in the world, and its way north into the city is the third way in; the way in is south of Approaching the North Gate Undo: drop this line (spec tharbad)", "size": [2.0, 1.0]}, "mume:15428556 north": {"evidence": "MAPEDIT.501 (the user, MAPEDIT.501, 2026-11-07: \"this and northern room should be both part of the city instance\"): the North-South Road (11603) stays in the world (HS.49 holds it over the Greyflood 11845), its way north into Outside the South Gate (11602) is the south way into the same space Undo: drop this line (spec tharbad)"}, "mume:1593807 west": {"evidence": "MAPEDIT.472 2026-11-19 (pack-1119, the user's acceptance 2026-11-15: \"There is no entrance\"): the way is drawn as the city's water gate (look model, icon gate) instead of a bare way. MAPEDIT.472 (the user, MAPEDIT.472, 2026-11-07: \"add an \\\"instance entrance\\\" here - for the western entrance into tharbard\"): the east river gate's way in, west from On a River Drawing Close to Tharbad (11846) to the Outside the East Gate (11591), into the same city space Undo: drop this line (spec tharbad)", "icon": "gate", "look": "model"}, "mume:2819588 east": {"evidence": "MAPEDIT.473 2026-11-19 (pack-1119, the verifier 2026-11-15: \"no entrance to Tharbad to the east\"): the way is drawn as the city's water gate (look model, icon gate) instead of a bare way. MAPEDIT.473 (the user, MAPEDIT.473, 2026-11-07: \"and add an entrance to the east here, also to the tharbad\"): the west river gate's way in, east from The Greyflood (11262) to the Outside the West Gate (11599), into the same city space Undo: drop this line (spec tharbad)", "icon": "gate", "look": "model"}},
+			"portals": {"mume:1258012 south": {"at": [247.5, -173.0], "evidence": "MAPEDIT.474 \"i changed my mind, remove this and eastern room from their corresponding instances and place them in the world. At the same time reduce tharbards icon by two northern rooms\" (the user, MAPEDIT.474, 2026-11-07) and 501 (\"this and northern room should be both part of the city instance. The city may keep 2x2 icon space\"): the icon is 2 x 1 cells (247..248, -173), the two northern rooms (Approaching the North Gate 11214 and the stone building 93651) in the world's row -172 and the Outside the South Gate (11602) in the city under it; the North-South Road (11603) stays a room of the world, because heights_hand.json HS.49 (FEAT.124, the embankment road over the Greyflood 11845) needs its height in the world, and its way north into the city is the third way in; the way in is south of Approaching the North Gate Undo: drop this line (spec tharbad)", "size": [2.0, 1.0]}, "mume:15428556 north": {"evidence": "MAPEDIT.501 (the user, MAPEDIT.501, 2026-11-07: \"this and northern room should be both part of the city instance\"): the North-South Road (11603) stays in the world (HS.49 holds it over the Greyflood 11845), its way north into Outside the South Gate (11602) is the south way into the same space Undo: drop this line (spec tharbad)"}, "mume:1593807 west": {"evidence": "MAPEDIT.472 2026-11-19 (pack-1119, the user's acceptance 2026-11-15: \"There is no entrance\"): the way is drawn as the city's water gate (look model, icon gate) instead of a bare way. MAPEDIT.472 (the user, MAPEDIT.472, 2026-11-07: \"add an \\\"instance entrance\\\" here - for the western entrance into tharbard\"): the east river gate's way in, west from On a River Drawing Close to Tharbad (11846) to the Outside the East Gate (11591), into the same city space Undo: drop this line (spec tharbad)", "icon": "gate", "look": "model"}, "mume:2819588 east": {"evidence": "MAPEDIT.1505 (the user, 2026-12-21, of the iron grille here: \"i would remove the irongate and leave the entrance \\\"open\\\", with the usual cave entrace\"): the way is a plain dark mouth in the bank of Small Hill, no gate. Undo: icon gate. MAPEDIT.473 2026-11-19 (pack-1119, the verifier 2026-11-15: \"no entrance to Tharbad to the east\"): the way is drawn as the city's water gate (look model, icon gate) instead of a bare way. MAPEDIT.473 (the user, MAPEDIT.473, 2026-11-07: \"and add an entrance to the east here, also to the tharbad\"): the west river gate's way in, east from The Greyflood (11262) to the Outside the West Gate (11599), into the same city space Undo: drop this line (spec tharbad)", "icon": "cave", "look": "model"}},
 			"remove": ["mume:1258012", "mume:7600984"]
 		},
 		"space:the-ancient-broken-road-2": {
