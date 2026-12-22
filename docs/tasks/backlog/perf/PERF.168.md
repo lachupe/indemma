@@ -117,8 +117,11 @@ Commit: perf/168-room-table-packed (pushed WIP commits; not for landing: it need
 Implemented: RoomTable as packed columns; `rooms`, `cells` and `server_ids` deleted from MapCatalogue and MapLayout; every reader in src, tools, bake and tests moved; `known_outgoing` for Discovery; step 8m (`bake/rooms/map_table.py`) and the loader; the facts row `map.room_table` with its forbidden forms; docs
 Differs from the design: server ids and cells are held in Dictionaries (id or cell to number), not sorted keys, because that is faster to ask; the two packers are compared by every room's content, not number for number, because the door rule leaves unused shapes behind in the text path; an exit to a room not on the map is kept in an `absent` column
 Lesson: `table[id]` on a typed RoomTable compiles and fails only when run (review S1 hoped for a compile error); the facts row's pattern and the smokes find it
-Next action: the smokes named in the branch's last commit, the measures (heap, `map` stage), then one fresh Opus review
-Blockers / unverified: see the last commit; no gate was run (Orga's freeze)
+Reviews: `<storage>/perf/world-store-1221/perf168/review-build.md` (hold: with `map.var` taken the layout kept an empty table; one table filled in place now), `review-fixes.md` (hold: a leftover name, small findings), `review-last.md` (the diff since 8335f20c35)
+Lesson: every green before 05:00 on 2026-12-22 read one table and never asked the layout's; a load path is proved only by a run that takes it, so the smokes run once with `map.var` and once without
+Step 8m: 4.4 s, 5.1 MB (run alone by hand, busy machine)
+Next action: read the two smoke lists and the found dry run at afd046b442 (`<storage>/perf/world-store-1221/perf168/run3/`), write heap and `map` stage here, then Performance arranges the bake; steps to run: 8m and what the changed scripts wake (8g, 8f, 8t)
+Blockers / unverified: nothing has run in Godot at afd046b442 yet; no gate was run (Orga's freeze); heap and `map` stage not measured. Related: FIX.1446
 
 ## Taken up again, and what it gives in speed, 2026-12-22
 

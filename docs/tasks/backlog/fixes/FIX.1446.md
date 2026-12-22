@@ -12,36 +12,26 @@ verification: {}
 # FIX.1446 — A damaged block of a compressed game file can be read as good data
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the reviewer of PERF.168, 2026-12-22 (`<storage>/perf/world-store-1221/perf168/review-fixes.md`, Minor), filed at Performance's request
+Outcome: a compressed game file with a damaged block is refused with its name, never read as good data. Covers every file the game reads through `FileAccess.open_compressed` (twins, row files, `map.var`). No work started
+Depends on: none
+Constraints: ADR 0310 and ADR 0464 (the game's binary files)
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: `world.row_tables`, `map.room_table` and the world pack's twins row in docs/contracts/facts.json
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
-
-## Validation
-
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+- A file with a corrupted block after the first is refused, with an error that names it; the same for a truncated file.
+- Reading a good file costs no measurable time more at the start.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+By reading Godot 4.7.2 only, not reproduced: after a corrupt deflate block that is not the first, `FileAccess.get_buffer` returns -1, the resize to -1 fails and `get_var` decodes a partly unwritten buffer (`file_access_compressed.cpp:297`, `file_access.cpp:561-564`).
+First step: reproduce it by damaging the last block of a copy of `map.var`. Possible answers, none chosen: a checksum in the file's head, or the manifest's sums checked when a pack is installed.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-22
+Implemented: nothing
+Next action: reproduce, then refine
+Blockers / unverified: the fault itself is not shown by a run
