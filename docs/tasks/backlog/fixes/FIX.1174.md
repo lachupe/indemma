@@ -113,3 +113,7 @@ Reviewer: a fresh reviewer, 2026-12-17. Judged SHA: 48486dd6a1. That is the land
 - check: space_shell_smoke
 - source: <storage>/reviews/claude/fix-1174-miniature-walls.md, last delta b82821a18b..0cc4c6f2e2: VERDICT LAND
 - recorded_by: de1f7735-7aa1-43a8-b8e6-bbcdf0609d17
+
+## Note 2026-12-22
+
+Reopened 2026-12-22: request camera in request 58af840149f616f500ed6ef091120bc2 (<keep>/finds/remote/records), room 117078, camera pose 3496.54:48.71:1256.98:348.5:39.5, field of view 40. Picture missing: no passed picture of the whole room from this camera on or after the landing 48486dd6a13f 2026-12-17. The review of 2026-12-22 and its named check stand.
