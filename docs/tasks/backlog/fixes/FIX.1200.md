@@ -15,6 +15,7 @@ landed: "25a9a192a484 2026-12-20"
 stage: "shots"
 stage_note: "Verifier \u00b7 visual \u00b7 110713 shows a ladder beside the pier, no stair well under it into the water \u00b7 capture --queue"
 requests: ["MAPEDIT.1409"]
+dropped_requests: ["FIX.1192"]
 ---
 
 # FIX.1200 — A pier's way down is the ladder its words name beside the deck, never a stair well hanging under it into the water
@@ -101,3 +102,7 @@ Needs the landing package's bake. Then 110713: the ladder past the pier's west e
 ## Request link 2026-12-22
 
 the user's report about this pier is the ticket's request (requests MAPEDIT.1409)
+
+## Request link 2026-12-22
+
+FIX.1192 is only the refinement that split this ticket off (requests MAPEDIT.1409. dropped FIX.1192, which held camera in room 117087 at 3533:1.69:1216:8.4:-0.3; camera in room 5615 at 4832.44:13.88:499.13:7.6:34.3; camera in room 3029 at 2534.28:27.7:729.55:14.7:42.1; camera in room 6859 at 5347.01:16.34:99.39:354:37; camera in room 110713 at 421.75:8.39:815:232.5:8; camera in room 106590 at 8000:6.15:909:112.3:-0.5; camera in room 5617 at 4864:1.14:483:297.7:-7.1; camera in room 104838 at 7664.85:1.55:846.77:44.1:21.9; camera in room 6859 at 5342.7:20.16:99.3:6:43.3; camera in room 102652 at 2544.98:6.3:716.04:342.1:25.2)
