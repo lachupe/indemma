@@ -46,3 +46,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Request
+
+The user in play, 2026-12-22, version 0.3.0, at The Greyflood (11593), verbatim: "From below, in FPS, the ceiling disappears. It should not" | Request | Room | Words | Picture | | --- | --- | --- | --- | | a88182084c7b6ed78df2493224aa2218 | 11593 | From below, in FPS, the ceiling disappears. It should not | <keep>/finds/request-pictures/a88182084c7b6ed78df2493224aa2218.webp | Capture rooms: 11593 Done when: the ceiling stays drawn seen from below in first person.
