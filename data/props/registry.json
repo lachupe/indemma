@@ -4678,14 +4678,12 @@
    "words_fill": false
   },
   "timber_shoring": {
-   "decision": "system",
-   "owner": "sides",
-   "why": "the fabric of a side or the roof (barrier, rail, beam): the sides system draws it"
+   "decision": "alias",
+   "to": "timber_supports"
   },
   "timber_support": {
-   "decision": "system",
-   "owner": "sides",
-   "why": "the fabric of a side or the roof (barrier, rail, beam): the sides system draws it"
+   "decision": "alias",
+   "to": "timber_supports"
   },
   "toad": {
    "decision": "crowd",
@@ -5085,9 +5083,8 @@
    "why": "a portable item or food; what lies in a room is the game's live contents, not a fixed prop"
   },
   "wooden_pillars": {
-   "decision": "system",
-   "owner": "sides",
-   "why": "the fabric of a side or the roof (barrier, rail, beam): the sides system draws it"
+   "decision": "alias",
+   "to": "timber_supports"
   },
   "woodpecker": {
    "decision": "crowd",

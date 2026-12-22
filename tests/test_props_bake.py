@@ -100,6 +100,30 @@ class Precedence(unittest.TestCase):
         ordinary = prop('mushrooms', 'mushrooms', what='mushrooms on a black shelf', where='beside glowing stones')
         self.assertEqual(names(bake(props=[ordinary], terrain='TUNNEL', desc='mushrooms')[0]), ['mushrooms'])
 
+    def test_wooden_supports_under_rock_or_beams_are_timber(self):
+        def drawn(what, terrain='TUNNEL', sky='underground', kind='column', desc=None, n=0):
+            row = prop(kind, what, what=what, where='along the walls', n=n)
+            return bake(props=[row], terrain=terrain, desc=desc or 'Here stand %s.' % what, room={'sky': sky})[0]['baked_props']
+        for what in ('a few wooden support pillars', 'stout wooden props', 'wooden ceiling supports', 'log columns',
+                     'pillars made of solid wood', 'eight large timbers'):
+            self.assertEqual([i['prop'] for i in drawn(what)], ['timber_supports'], what)
+        for what in ('stone pillars', 'columns crafted like wooden posts', 'columns carved as large oak trees'):
+            self.assertEqual([i['prop'] for i in drawn(what)], ['column'], what)
+        for kind in ('wooden_pillars', 'timber_support', 'timber_shoring'):
+            self.assertEqual([i['prop'] for i in drawn('rotten wooden shores', kind=kind)], ['timber_supports'], kind)
+        hall = 'Varnished wooden columns flank the hallway.'
+        self.assertEqual([i['prop'] for i in drawn('wooden columns', 'INDOORS', 'roofed', desc=hall)], ['column'])
+        ruin = 'Carvings are visible on wooden beams lying on the floor.'
+        self.assertEqual([i['prop'] for i in drawn('wooden beams', 'INDOORS', 'roofed', desc=ruin, kind='pillar')], [])
+        crypt = 'The walls are held by wooden columns, and the roof by beams secured to them.'
+        self.assertEqual([i['prop'] for i in drawn('wooden columns', 'INDOORS', 'roofed', desc=crypt)], ['timber_supports'])
+
+    def test_a_timber_frame_counts_for_two_posts(self):
+        for posts, frames in ((8, 4), (3, 2), (2, 1)):
+            row = prop('column', 'wooden pillars', what='wooden pillars', n=posts)
+            entry = bake(props=[row], terrain='TUNNEL', desc='Here stand wooden pillars.')[0]
+            self.assertEqual(entry['baked_props'][0]['n'], frames)
+
     def test_hanging_roots_use_the_reading_and_keep_hand_items(self):
         def roots(where, terrain='TUNNEL', hand=None):
             return names(bake(props=[prop('roots', 'roots', where=where)], desc='Twisted roots', terrain=terrain, hand=hand)[0])

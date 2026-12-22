@@ -30,6 +30,7 @@ its kind and verdict (bake/props/amounts.py reread_decision), its closed fields 
 did not answer keeps Y.4b's guard (`decided:unverified`) and the catch-alls' `decided:reread`.
 """
 import collections
+import math
 import re
 import sys
 
@@ -46,7 +47,7 @@ from bake.props import registry as pr
 from bake.props.drawn import drawn_building
 from bake.props import contents as pc
 from bake.props.where import CORNER, SIDE, SIDES4, UNSAID, WAY_ONLY_KINDS, hang, norm, where_of  # noqa: F401
-from bake.props.looks import corpse_look, wagon_look, y13_look  # noqa: F401
+from bake.props.looks import BEAMS, corpse_look, wagon_look, y13_look  # noqa: F401
 from bake.props.water import BANKED_TERRAIN, ON_WATER, UNDER_WATER_TERRAIN, WATER_GUARD
 from bake.side_pieces import town_houses
 from bake.shared import count_bands
@@ -107,6 +108,7 @@ NAMES = {
     'shelf': r'shel(?:f|ves)|bookcase|bookshel|racks?\b|cupboard|cabinet|ledges?\b|niches?\b',
     'stone_blocks': r'blocks?\b|slabs?\b|hewn|masonry|ashlar|stonework|dressed stone|cut stone',
     'column': r'columns?\b|pillars?\b|pilaster|colonnade',
+    'timber_supports': r'columns?\b|pillars?\b|props?\b|posts?\b|supports?\b|timbers?\b|beams?\b|shor(?:es?|ing|ed)\b',
     'fence_run': r'fenc|rails?\b|railing|paling|picket', 'lamp': r'lamps?\b|lantern',
     'wall_painting': r'painting|painted|tapestr|mural|fresco|pictures?\b|portrait|hangings?\b',
     'campfire': r'fires?\b|campfire|embers|ashes|fire ?pit|coals?\b|smoulder|smolder',
@@ -727,10 +729,15 @@ class Baker:
             if near_at < 0 or not norm(quote):
                 decide('unquoted')
                 return
-        kind, look, unwritten = y13_look(kind, p, room.get('terrain'), ctx['key'])
+        kind, look, unwritten = y13_look(kind, p, room.get('terrain'), ctx['key'],
+                                         room_sky.of_room(room) == room_sky.UNDERGROUND, BEAMS.search(words) is not None)
         if unwritten:
             decide('placement')
             return
+        r.kinds[at] = kind
+        spec = self.kinds[kind]
+        if spec.get('posts_each') and isinstance(p.get('n'), (int, float)) and p['n'] > 1:
+            p = dict(p, n=math.ceil(p['n'] / spec['posts_each']))
         if category == 'prop' and not said and \
                 not named(kind, words[max(0, near_at - NEAR):near_at + len(norm(quote)) + NEAR], self.aliases):
             self.skipped_guard[kind] += 1

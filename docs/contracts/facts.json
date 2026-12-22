@@ -5540,6 +5540,25 @@
    "state": "settled"
   },
   {
+   "id": "prop.timber",
+   "sees": "wooden pillars, props and supports a reading names: timber frames (timber_supports, one frame for two posts, up to the ceiling) where the room lies under rock or earth or its words name beams over them, else a column; stone ones and likenesses of wood stay columns",
+   "stage": "props bake",
+   "owner": "bake/props/looks.py:y13_look",
+   "record": "piece props_room, key the room's overlay key (bake/props/kinds.py ROOM): its baked_props",
+   "readers": [
+    "src/shared/map/overlay_schema.gd",
+    "src/runtime/rooms/map_props.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_props_bake.py"
+   ],
+   "drawn_check": "none: shown on pictures of 101110, 115542 and 118621 after the bake (FIX.1388)",
+   "ticket": "FIX.1388",
+   "state": "open"
+  },
+  {
    "id": "prop.water",
    "sees": "automatic land growth and floating boats stay out of underwater terrain; land growth in open water stands on its bank",
    "stage": "props bake",
@@ -6874,7 +6893,7 @@
   },
   {
    "id": "prop.wall_seat",
-   "sees": "where a thing at a wall stands in a cave shell's room: on its rock, its keep off it, or nowhere where the rock fills the wall's line (never inside the rock)",
+   "sees": "where a thing at a wall stands in a cave shell's room: on its rock, its keep off it, or nowhere where the rock fills the wall's line (never inside the rock); a set of columns the words lay out (MapProps.arrange()) is drawn back towards the room's middle until it stands clear (CaveRoomField.clear_of_rock())",
    "stage": "runtime props",
    "owner": "src/runtime/rooms/prop_slots.gd:wall_slot",
    "record": "",
