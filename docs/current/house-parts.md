@@ -351,18 +351,25 @@ A live ground floor stands on the ways of the map, not on the plan's own door: t
 opening of each side, and `frames` in a crown names the rows of `miniature_ground` that frame that side. `SideKitDraw` lays them
 through the parts table on its wall. When the way's opening is no longer the exported one, the side keeps its older panels.
 
-**The upper storey never stands behind the ground floor.** The live ground wall stands 0.46 m outside its cell (`SideKitDraw.PROUD`), so the
+**The upper storey never stands behind the ground floor.** The planned timbers of the live ground floor stand on a plane 0.46 m outside the cell (`HouseKitCrown.PROUD`), so the
 exporter (`stood_out`) builds the whole plan that much larger on every side of the building that no roofed room touches, and a frame says how far it stands
 out (`out`). Where two houses meet at a corner only, `standing` lets both step out along one axis and neither along the other, so that no wall enters another
 house's space; it gives up the sides without a street first. On a side with a street before it a house of two storeys or more also gets a jetty of 0.3 m, when wall, jetty and eave of two such houses leave
-the lane open to the sky. The plan's own depths alone say how proud a timber stands.
+the lane open to the sky. The plan's own depths alone say how proud a timber stands. Behind a planned
+frame the live wall gives way: the outer faces of its plaster, beams and battens and of the fill round a doorway stand one lap (`HouseKitCrown.LAP_STEP`, 1.6 cm)
+further in than on a wall without a plan (`SideKitDraw.set_back`), so none lies in a timber's plane. What hangs on the frame (a sign, a jamb, a shutter, a painted door)
+needs no offset of its own.
+
+**A corner of a house has one post.** Where the street's own key lays a side of the house, the house's standing wall closes the corner, if both walls are solid for
+0.7 m there. Where that corner already shows a post of the bake, the house adds none; if the baked post ends below the top of the house's wall, the house's post begins on
+top of it. A baked post on a side that the house's panels replace is not shown and does not count.
 
 **A house is planned at the size its room has, and nothing stretches it.** `size` in a crown is the room's size in cells, and every reader takes it from there: `BuildingIndex.fits`
 (a room of another size gets no plan), `LidPlacement.of_house` (a planned lid stands on the middle of its anchor room, unscaled), `SideKitDraw`
 (one ground frame for a side, on the whole side) and `tools/house_lab/plan_audit.py`. A house without a plan keeps `LidPlacement.lid_transform`. A longer wall gets more
 bays: `bay_axes` lays the windows 4.5 to 9 m apart, on the same axes in every storey, with the door on the axis its way has; a side without a street keeps every second one. A house deeper than one roof can span (`WIDEST_RANGE`) carries equal parallel
 ranges. Where a neighbour touches only a part of a side (`held`, `Fixture.party`) that part is bare wall. The live
-ground wall of the free rest still stands 0.46 m outside, so `grounded` plans the ground floor once more on that outline and only the storeys above keep the room's own line; the frame
+ground timbers of the free rest still stand 0.46 m outside, so `grounded` plans the ground floor once more on that outline and only the storeys above keep the room's own line; the frame
 stops where the neighbour's wall and jetty begin (`BESIDE_NEIGHBOUR`), and a free strip shorter than a bay stays bare.
 Export again with every change that moves or resizes a room of Bree, in the same commit: `python3 -m tools.house_lab.bree_crowns`. It solves the layout itself (`tools/house_lab/laid_town.py`), so the plans are right before the bake; `python3 -m tools.house_lab.plan_audit` checks them.
 

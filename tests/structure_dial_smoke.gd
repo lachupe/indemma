@@ -42,16 +42,33 @@ class HouseRow extends SidePieces:
 	const INN_FRONT: String = "inn:south|road:north"
 	const INN_EAST: String = "inn:east|croft:west"
 	const INN_BACK: String = "inn:north|garth:south"
+	const STREET: String = "alley:east|"
 
 	func _init() -> void:
 		loaded = true
-		edges = [FRONT, BACK, LENT_SIDE, PARTY, INN_FRONT, INN_EAST, INN_BACK]
+		edges = [FRONT, BACK, LENT_SIDE, PARTY, INN_FRONT, INN_EAST, INN_BACK, STREET]
 		for key: String in edges:
 			edge_index[key] = edge_index.size()
 			closed.append(1)
 			_walls.append(-1)
 		closed[edge_index[LENT_SIDE]] = 0
 		held = {LENT_SIDE: LENT}
+		roles = [POST]
+		_layouts = [[0, []]]
+		_walls[edge_index[STREET]] = 0
+		lay_street([{"kind": "wall", "from": -8.0, "to": 8.0}])
+
+	func lay_street(spans: Array) -> void:
+		_shapes = [spans]
+
+	func stand_post(key: String, tile_key: Vector2i, spot: Vector2, top: float) -> void:
+		data.resize(RECORD)
+		data.fill(0)
+		data.encode_u16(2, roundi(spot.x / TILE * 65535.0))
+		data.encode_u16(4, roundi(spot.y / TILE * 65535.0))
+		data.encode_u16(12, roundi(top * 100.0))
+		data.encode_u32(17, edge_index[key])
+		tiles = {tile_key: Vector2i(0, 1)}
 
 	func key_of(_ways: BakedEdges, id: String, side: int) -> String:
 		for key: String in edges:
@@ -73,6 +90,9 @@ func run() -> void:
 	foundation_rule()
 	ground_frame_rule()
 	house_row_rule()
+	lent_corner_rule()
+	corner_tile_rule()
+	planned_face_rule()
 	glazed_bays()
 	sentry_box()
 	house_skirt_rule()
@@ -423,7 +443,7 @@ func board_rule() -> void:
 			supported = false
 	check(boards > 0 and supported, "Ceiling board ends rest on beams or walls")
 
-func house_row_rule() -> void:
+func house_row_town(pieces: HouseRow) -> MapCatalogue:
 	var town := MapCatalogue.new()
 	var plots := {"home": [1, 1], "inn": [2, 1], "lane": [1, 0], "road": [2, 0], "yard": [1, 2], "garth": [2, 2], "alley": [0, 1], "croft": [3, 1]}
 	var skies := {}
@@ -437,36 +457,52 @@ func house_row_rule() -> void:
 		floors[id] = {"f": 0.0}
 	BakedFixture.room_rows(town, skies)
 	town.layout.take_grounds(floors)
-	var pieces := HouseRow.new()
 	var ways := BakedEdges.new()
 	ways.bake_pieces = pieces
 	town.set_meta(BakedEdges.HELD, ways)
 	town.set_meta(&"way_records", WayRecords.new())
-	var rows := [{"key": "south/sill", "part": "sill_beam", "shape": "box", "role": "plain", "origin": [0.0, 0.15, 7.85], "size": [15.0, 0.3, 0.3], "material": "timber"},
-		{"key": "south/rail", "part": "top_rail", "shape": "box", "role": "plain", "origin": [0.0, 4.04, 8.02], "size": [15.0, 0.22, 0.04], "material": "timber"}]
-	var plan := {"family": "timber_house", "miniature_ground": rows, "frames": {"home": {"south": {"way": [], "out": 0.0, "rows": [0, 1]}}}}
+	var rows := [{"key": "south/sill", "part": "sill_beam", "shape": "box", "role": "plain", "origin": [0.0, 0.15, 8.31], "size": [15.0, 0.3, 0.3], "material": "timber"},
+		{"key": "south/rail", "part": "top_rail", "shape": "box", "role": "plain", "origin": [0.0, 4.04, 8.48], "size": [15.0, 0.22, 0.04], "material": "timber"}]
+	var plan := {"family": "timber_house", "miniature_ground": rows, "frames": {"home": {"south": {"way": [], "out": HouseKitCrown.PROUD, "rows": [0, 1]}}}}
 	var finishes := {"home": {"material": "plaster", "lining": "plaster", "colour": "4e8a4e", "offset": [0.0, 0.0], "plan": plan},
 		"inn": {"material": "plaster", "lining": "plaster", "colour": "8a4e4e", "offset": [0.0, 0.0]}}
 	var courses := {}
-	var groups := {}
-	for key: String in pieces.edges:
-		if pieces.draws(key):
-			courses[key] = {"spans": [{"kind": "wall", "from": -8.0, "to": 8.0}], "way": {}}
-			groups[key] = {}
+	for key: String in house_walls(pieces):
+		courses[key] = {"spans": [{"kind": "wall", "from": -8.0, "to": 8.0}], "way": {}}
 	town.derived_set(BuildingIndex.PLANS, &"current", {"owners": {"home": "home", "inn": "inn"},
 		"sockets": {"home": Vector2(0.0, 4.15), "inn": Vector2(0.0, 4.15)}, "finishes": finishes, "courses": courses})
-	var draw := SideKitDraw.new()
+	return town
+
+func house_walls(pieces: HouseRow) -> Array[String]:
+	var walls: Array[String] = []
+	for key: String in pieces.edges:
+		if pieces.draws(key) and key != HouseRow.STREET:
+			walls.append(key)
+	return walls
+
+func house_row(pieces: HouseRow, town: MapCatalogue, draw: SideKitDraw) -> Node3D:
+	var groups := {}
+	for key: String in house_walls(pieces):
+		groups[key] = {}
 	var tile := Node3D.new()
 	draw.build(pieces, tile, {"groups": groups, "lines": {}, "locals": {}}, town)
+	return tile
+
+func house_row_rule() -> void:
+	var pieces := HouseRow.new()
+	var town := house_row_town(pieces)
+	var finishes := BuildingIndex.resolved(town, "finishes")
+	var draw := SideKitDraw.new()
+	var tile := house_row(pieces, town, draw)
 	var walls: Dictionary[String, Node3D] = {}
-	for key: String in groups:
+	for key: String in house_walls(pieces):
 		walls[key] = tile.get_child(walls.size()) as Node3D
 	corners_closed_once(tile, walls)
 	timbers_stand_proud(walls[HouseRow.FRONT])
 	var fronts: Array[ShaderMaterial] = []
 	for key: String in [HouseRow.FRONT, HouseRow.INN_FRONT]:
 		var room := key.get_slice(":", 0)
-		var own := draw.wall_finish(key, {room: finishes[room]})
+		var own := draw.wall_finish(key, {room: TypedRead.dict(finishes, room)})
 		var drawn := (walls[key].get_node("HousePanels") as MultiMeshInstance3D).material_override as ShaderMaterial
 		check(drawn.get_shader_parameter("exterior") == true and drawn.get_shader_parameter("outer_tint") == own.get_shader_parameter("outer_tint")
 			and drawn.get_shader_parameter("outer_paint") == own.get_shader_parameter("outer_paint"), room + " shows its own finish to the street")
@@ -475,24 +511,13 @@ func house_row_rule() -> void:
 	tile.free()
 
 func corners_closed_once(tile: Node3D, walls: Dictionary[String, Node3D]) -> void:
-	var one: Array[AABB] = []
-	var bases: Array[AABB] = []
-	SideKitDraw.corner_blocks(Vector3.ZERO, Vector3.ZERO, 4.15, 0.0, true, bases, one)
-	var post := Node3D.new()
-	HouseKitCrown.add_course(post, "CornerPost", one, HouseKitCrown.material_for("timber"))
-	var whole := points_of(post.get_child(0) as MeshInstance3D).size()
-	post.free()
+	var whole := whole_post()
 	var corners := {"the house beside the borrowed side, at the front": [Vector2(8, -8), 1], "the same house at the back": [Vector2(8, -24), 1],
 		"its neighbour's free end, at the front": [Vector2(40, -8), 1], "and at the back": [Vector2(40, -24), 1],
 		"the shared front": [Vector2(24, -8), 0], "the shared back": [Vector2(24, -24), 0]}
 	for said: String in corners:
 		var corner: Vector2 = corners[said][0]
-		var near := 0
-		for node: Node in tile.find_children("CornerPost*", "MeshInstance3D", true, false):
-			for point: Vector3 in points_of(node as MeshInstance3D):
-				if Vector2(point.x, point.z).distance_to(corner) < 2.0:
-					near += 1
-		check_eq(near, whole * int(corners[said][1]), "Posts of a corner, " + said)
+		check_eq(post_at(tile, corner).size(), whole * int(corners[said][1]), "Posts of a corner, " + said)
 	check(walls[HouseRow.FRONT].has_node("CornerPost") and walls[HouseRow.BACK].has_node("CornerPost"), "The walls that stand close the corners of the side another edge lays")
 	var ends: Array[float] = []
 	for key: String in [HouseRow.FRONT, HouseRow.INN_FRONT]:
@@ -504,6 +529,99 @@ func corners_closed_once(tile: Node3D, walls: Dictionary[String, Node3D]) -> voi
 		ends.append(box.end.x if key == HouseRow.FRONT else box.position.x)
 	check(ends[0] >= ends[1] - 0.001, "Two fronts in one line meet without a gap")
 
+func whole_post() -> int:
+	var one: Array[AABB] = []
+	var bases: Array[AABB] = []
+	SideKitDraw.corner_blocks(Vector3.ZERO, Vector3.ZERO, 4.15, 0.0, true, bases, one)
+	var post := Node3D.new()
+	HouseKitCrown.add_course(post, "CornerPost", one, HouseKitCrown.material_for("timber"))
+	var whole := points_of(post.get_child(0) as MeshInstance3D).size()
+	post.free()
+	return whole
+
+func post_at(tile: Node3D, corner: Vector2) -> PackedVector3Array:
+	var near := PackedVector3Array()
+	for node: Node in tile.find_children("CornerPost*", "MeshInstance3D", true, false):
+		for point: Vector3 in points_of(node as MeshInstance3D):
+			if Vector2(point.x, point.z).distance_to(corner) < 2.0:
+				near.append(point)
+	return near
+
+func lent_corner_rule() -> void:
+	var front := Vector2(8, -8)
+	var back := Vector2(8, -24)
+	var whole := whole_post()
+	var pivot := Vector2(8.5, 7.5)
+	var spans := {
+		"a street wall open at the front": [[{"kind": "gate", "from": -8.0, "to": -7.5}, {"kind": "wall", "from": -7.5, "to": 8.0}], 0, 1],
+		"a street wall open at the back": [[{"kind": "wall", "from": -8.0, "to": 7.5}, {"kind": "gate", "from": 7.5, "to": 8.0}], 1, 0],
+		"a street wall with its gate in the middle": [[{"kind": "wall", "from": -8.0, "to": -2.0}, {"kind": "gate", "from": -2.0, "to": 2.0}, {"kind": "wall", "from": 2.0, "to": 8.0}], 1, 1]}
+	for said: String in spans:
+		var row := TypedRead.arr(spans, said)
+		var pieces := HouseRow.new()
+		pieces.lay_street(TypedRead.arr_of(row[0]))
+		var tile := house_row(pieces, house_row_town(pieces), SideKitDraw.new())
+		check_eq(post_at(tile, front).size(), whole * TypedRead.int_val(row[1]), "Posts at the front corner beside " + said)
+		check_eq(post_at(tile, back).size(), whole * TypedRead.int_val(row[2]), "Posts at the back corner beside " + said)
+		tile.free()
+	var stood := {"the street's own": [HouseRow.STREET, 0], "one of the front the house's panels replace": [HouseRow.FRONT, 1]}
+	for said: String in stood:
+		var row := TypedRead.arr(stood, said)
+		var pieces := HouseRow.new()
+		pieces.stand_post(str(row[0]), Vector2i.ZERO, pivot, 4.4)
+		var tile := house_row(pieces, house_row_town(pieces), SideKitDraw.new())
+		check_eq(post_at(tile, front).size(), whole * TypedRead.int_val(row[1]), "House posts where the bake has a post, " + said)
+		check_eq(post_at(tile, back).size(), whole, "The corner without a baked post keeps the house's, " + said)
+		tile.free()
+	var low := HouseRow.new()
+	low.stand_post(HouseRow.STREET, Vector2i.ZERO, pivot, 3.8)
+	var capped := house_row(low, house_row_town(low), SideKitDraw.new())
+	var bottom := INF
+	var top := -INF
+	for point: Vector3 in post_at(capped, front):
+		bottom = minf(bottom, point.y)
+		top = maxf(top, point.y)
+	check(absf(bottom - 3.8) < 0.1 and absf(top - 4.15) < 0.001, "Over a street post lower than the wall the house's post begins where that one ends")
+	capped.free()
+
+func corner_tile_rule() -> void:
+	for side: int in Grid.SIDES.size():
+		for next: int in [(side + 1) % 4, (side + 3) % 4]:
+			var held := 0
+			for x: int in range(-1, 3):
+				for y: int in range(-1, 3):
+					if SideKitDraw.tile_holds(Vector3(1 - x, 0, y - 1) * SidePieces.TILE, next):
+						held += 1
+			check_eq(held, 1, "A corner on the border of four tiles belongs to one, %s to %s" % [Grid.SIDES[side], Grid.SIDES[next]])
+	var pieces := HouseRow.new()
+	pieces.stand_post(HouseRow.STREET, Vector2i(1, 0), Vector2(0.5, 31.5), 4.4)
+	check_eq(pieces.posts_near(Vector4i.ZERO, Vector3(SidePieces.TILE, 0, -32), JoinedWalls.PIER_REACH).size(), 1, "A baked post past the tile's border is seen from this side")
+	check_eq(pieces.posts_near(Vector4i(0, 0, 1, 0), Vector3(0, 0, -32), JoinedWalls.PIER_REACH).size(), 1, "And from its own")
+
+func planned_face_rule() -> void:
+	var draw := SideKitDraw.new()
+	var wall := {"width": 4.0, "height": 4.0, "depth": 1.0, "piece": "wall_detail"}
+	var field := SideKitDraw.FIELD * 0.5 - HouseKitCrown.LAP_STEP
+	for framing: Array in [["planned"], ["battens", "planned"], ["stud", "mid_rail", "brace", "planned"]]:
+		for glass: Rect2 in [Rect2(), Rect2(-0.5, 1.4, 1.0, 1.2)]:
+			var faces := outward_faces(GpuReadback.arrays(draw.wall_panel(wall.merged({"framing": framing, "glass": glass})), 0), Transform3D.IDENTITY)
+			for face: float in faces:
+				for timber: float in [HouseKitCrown.PROUD, 0.5]:
+					check(absf(face - timber) > HouseKitCrown.LAP_STEP * 0.5, "A wall behind planned timbers has no face in their plane at %.2f" % timber)
+			check(faces.keys().any(func(face: float) -> bool: return absf(face - field) < 0.002), "The plaster stands one lap behind the timbers")
+	var spans := [{"kind": "wall", "from": -8.0, "to": -2.0}, {"kind": "gate", "from": -2.0, "to": 2.0}, {"kind": "wall", "from": 2.0, "to": 8.0}]
+	for side: int in Grid.SIDES.size():
+		var normal := RectIndex.side_normal(side)
+		var bases: Array[AABB] = []
+		var headers: Array[AABB] = []
+		SideKitDraw.doorway(spans, Vector3(0.0, 4.15, side), Vector3.ZERO, {"width": 2.5, "height": 3.4}, 0.0, bases, headers)
+		check_eq(headers.size(), 3, "A doorway has two jambs and a lintel")
+		for header: AABB in headers:
+			var slim := SideKitDraw.slimmed(header, normal)
+			var middle := slim.get_center().dot(normal)
+			var half := slim.size.dot(normal.abs()) * 0.5
+			check(absf(middle + half - field) < 0.0001 and absf(middle - half + SideKitDraw.FIELD * 0.5) < 0.0001, "The doorway's fill lies in the plaster's planes, " + Grid.SIDES[side])
+
 func timbers_stand_proud(wall: Node3D) -> void:
 	var frame := wall.get_node("GroundFrame") as MeshInstance3D
 	var layer := wall.get_node("HousePanels") as MultiMeshInstance3D
@@ -511,6 +629,8 @@ func timbers_stand_proud(wall: Node3D) -> void:
 	var panels := {}
 	for pose: Transform3D in BatchPoses.of(layer):
 		panels.merge(outward_faces(GpuReadback.arrays(layer.multimesh.mesh, 0), pose))
+	for depth: float in [8.46, 8.50]:
+		check(timbers.keys().any(func(timber: float) -> bool: return absf(timber - depth + Grid.SIZE) < 0.002), "A planned timber stands at its plan's depth %.2f, as its sign does" % depth)
 	check(timbers.size() >= 2 and panels.size() >= 2, "Both the planned timbers and the wall have faces to the street")
 	for timber: float in timbers:
 		for panel: float in panels:
