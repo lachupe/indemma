@@ -14,7 +14,7 @@ import math
 
 import numpy as np
 
-from bake.side_pieces import gap_rule
+from bake.side_pieces import gap_rule, side_rim
 
 
 def exempt_spans(g, ways):
@@ -203,10 +203,11 @@ def gaps_of(sp, g, ps, ground, ways, extra=(), kind=None, bridge_first=False, wh
     measures it."""
     us = np.arange(0.25, g.L, 0.5)
     vs = np.arange(g.lo, g.hi + 0.01, 0.5)
-    land = gap_rule.land_closed(getattr(ground, "land_of", ground), g.xy, us, vs) if len(vs) > 1 else []
+    land = [] if len(vs) < 2 else gap_rule.land_closed(getattr(ground, "land_of", ground), g.xy, us, vs) if g.floor is None \
+        else side_rim.land_over(ground, g.xy, us, vs, g.floor)
     ex = exempt_spans(g, ways) + list(extra)
-    free = gap_rule.gaps(sp.blocking_spans(ps), 0.0, g.L, land, ex)
-    cols = with_ways(g, closing(sp, ps), ways)
+    free = gap_rule.gaps(sp.blocking_spans(ps, floor=g.floor), 0.0, g.L, land, ex)
+    cols = with_ways(g, closing(sp, ps, floor=g.floor), ways)
     if kind is None or gap_rule.widest(free) >= gap_rule.GAP_MOST or barrier(g, cols := cols if whole else with_water(g, cols, ground), land, ex)[0]:
         return free, [], gap_rule.widest(free)
     line = [(a, b) for a, b in gap_rule.gaps(line_spans(g, cols, course_curve(band or g, kind in sp.STRAIGHT_KINDS)), 0.0, g.L, land, ex) if b - a >= gap_rule.GAP_MOST]

@@ -67,6 +67,11 @@ def look_of(world, e, rec, g, ground, terrains, k=1.0):
             "named": [course] if course and by in NAMED_BY else []}
 
 
+def on_rim(look, kind):
+    """What the limits read of a side whose `kind` course stands on a drop's rim (side_rim.py): no open land, the course named."""
+    return dict(look or {}, open=False, named=[kind])
+
+
 def seen(g):
     return getattr(g, "look", None) or {}
 
@@ -77,8 +82,11 @@ def named(g, kind):
 
 def screened(g, kind):
     """Whether a `kind` course on side `g` stays under the closing height, so that a row of SCREEN behind it closes the side."""
-    look = seen(g)
-    return bool(look.get("open") and look["shut"]) and kind in LOW_WALLS and not named(g, kind) and UNNAMED_MOST < gap_rule.CLOSE_H
+    return low(seen(g), kind)
+
+
+def low(look, kind):
+    return bool(look.get("open") and look["shut"]) and kind in LOW_WALLS and kind not in look["named"] and UNNAMED_MOST < gap_rule.CLOSE_H
 
 
 def wall_tall(sp, g, kind):
@@ -90,11 +98,16 @@ def wall_tall(sp, g, kind):
 
 def most_of(g, kind, mesh, role):
     """The height over its own foot a piece of `kind` on side `g` may have."""
-    if not seen(g).get("open") or role not in ROLES + ("small",) or mesh == "tree" or kind in FREE_KINDS:
+    return math.inf if role not in ROLES + ("small",) or mesh == "tree" else limit(seen(g), kind)
+
+
+def limit(look, kind):
+    """The height a course of `kind` may have on a side read as `look`."""
+    if not look.get("open") or kind in FREE_KINDS:
         return math.inf
     if kind not in LOW_WALLS:
         return OPEN_MOST
-    return min(OPEN_MOST, UNNAMED_MOST if screened(g, kind) else NAMED_MOST)
+    return min(OPEN_MOST, UNNAMED_MOST if low(look, kind) else NAMED_MOST)
 
 
 def behind(sp, g):

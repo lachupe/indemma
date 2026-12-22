@@ -434,7 +434,8 @@
    "up_a_tree": false
   },
   "mume:2666649": {
-   "note": "reading (tools/readings_skies.py, Y.8): A8 T3, sky stated \"crawls and zigzags through the canopy\"",
+   "look_sky": "roofed",
+   "note": "reading (tools/readings_skies.py, Y.8): A8 T3, sky stated \"crawls and zigzags through the canopy\"; look only (`look_sky`, FIX.1366): a tunnel up a tree over a floor no sun reaches is drawn closed; its sky stays as stated, which places it",
    "sky": "open",
    "up_a_tree": true
   },
@@ -2454,7 +2455,8 @@
    "up_a_tree": false
   },
   "mume:12824887": {
-   "note": "reading (tools/readings_skies.py, Y.8): A8 S9, sky context \"flag:NO_SUNDEATH\"",
+   "look_sky": "roofed",
+   "note": "reading (tools/readings_skies.py, Y.8): A8 S9, sky context \"flag:NO_SUNDEATH\"; look only (`look_sky`, FIX.1366): a tunnel up a tree over a floor no sun reaches is drawn closed; its sky stays as stated, which places it",
    "sky": "open",
    "up_a_tree": true
   },
@@ -3159,7 +3161,8 @@
    "up_a_tree": false
   },
   "mume:16174646": {
-   "note": "reading (tools/readings_skies.py, Y.8): A8 S9, sky context \"flag:NO_SUNDEATH\"",
+   "look_sky": "roofed",
+   "note": "reading (tools/readings_skies.py, Y.8): A8 S9, sky context \"flag:NO_SUNDEATH\"; look only (`look_sky`, FIX.1366): a tunnel up a tree over a floor no sun reaches is drawn closed; its sky stays as stated, which places it",
    "sky": "open",
    "up_a_tree": true
   },
@@ -3621,7 +3624,8 @@
    "up_a_tree": false
   },
   "mume:12726456": {
-   "note": "reading (tools/readings_skies.py, Y.8): A8 S9, sky context \"flag:NO_SUNDEATH\"; reading (tools/readings_skies.py, Y.8): A8 T3, sky context \"flag:NO_SUNDEATH\"",
+   "look_sky": "roofed",
+   "note": "reading (tools/readings_skies.py, Y.8): A8 S9, sky context \"flag:NO_SUNDEATH\"; reading (tools/readings_skies.py, Y.8): A8 T3, sky context \"flag:NO_SUNDEATH\"; look only (`look_sky`, FIX.1366): a tunnel up a tree over a floor no sun reaches is drawn closed; its sky stays as stated, which places it",
    "sky": "open",
    "up_a_tree": true
   },
@@ -4218,7 +4222,8 @@
    "up_a_tree": false
   },
   "mume:8416564": {
-   "note": "reading (tools/readings_skies.py, Y.8): A8 S9, sky context \"flag:NO_SUNDEATH\"",
+   "look_sky": "roofed",
+   "note": "reading (tools/readings_skies.py, Y.8): A8 S9, sky context \"flag:NO_SUNDEATH\"; look only (`look_sky`, FIX.1366): a tunnel up a tree over a floor no sun reaches is drawn closed; its sky stays as stated, which places it",
    "sky": "open",
    "up_a_tree": true
   },
@@ -5772,7 +5777,8 @@
    "up_a_tree": false
   },
   "mume:1147626": {
-   "note": "reading (tools/readings_skies.py, Y.8): A8 T3, sky stated \"crawls through the dense, web-covered\"",
+   "look_sky": "roofed",
+   "note": "reading (tools/readings_skies.py, Y.8): A8 T3, sky stated \"crawls through the dense, web-covered\"; look only (`look_sky`, FIX.1366): a tunnel up a tree over a floor no sun reaches is drawn closed; its sky stays as stated, which places it",
    "sky": "open",
    "up_a_tree": true
   },
@@ -6998,7 +7004,8 @@
    "up_a_tree": false
   },
   "mume:4824233": {
-   "note": "reading (tools/readings_skies.py, Y.8): A8 S9, sky context \"flag:NO_SUNDEATH\"; reading (tools/readings_skies.py, Y.8): A8 T3, sky context \"flag:NO_SUNDEATH\"",
+   "look_sky": "roofed",
+   "note": "reading (tools/readings_skies.py, Y.8): A8 S9, sky context \"flag:NO_SUNDEATH\"; reading (tools/readings_skies.py, Y.8): A8 T3, sky context \"flag:NO_SUNDEATH\"; look only (`look_sky`, FIX.1366): a tunnel up a tree over a floor no sun reaches is drawn closed; its sky stays as stated, which places it",
    "sky": "open",
    "up_a_tree": true
   },
@@ -7006,7 +7013,8 @@
    "up_a_tree": false
   },
   "mume:8196333": {
-   "note": "reading (tools/readings_skies.py, Y.8): A8 T3, sky stated \"makes its way inside the canopy\"",
+   "look_sky": "roofed",
+   "note": "reading (tools/readings_skies.py, Y.8): A8 T3, sky stated \"makes its way inside the canopy\"; look only (`look_sky`, FIX.1366): a tunnel up a tree over a floor no sun reaches is drawn closed; its sky stays as stated, which places it",
    "sky": "open",
    "up_a_tree": true
   },
@@ -7936,7 +7944,8 @@
    "up_a_tree": false
   },
   "mume:11147598": {
-   "note": "reading (tools/readings_skies.py, Y.8): A8 T3, sky stated \"a junction inside the canopy\"",
+   "look_sky": "roofed",
+   "note": "reading (tools/readings_skies.py, Y.8): A8 T3, sky stated \"a junction inside the canopy\"; look only (`look_sky`, FIX.1366): a tunnel up a tree over a floor no sun reaches is drawn closed; its sky stays as stated, which places it",
    "sky": "open",
    "up_a_tree": true
   },
@@ -65030,7 +65039,8 @@
    "up_a_tree": false
   },
   "mume:523642": {
-   "note": "reading (tools/readings_skies.py, Y.8): A8 T3, sky stated \"snakes along inside the canopy\"",
+   "look_sky": "roofed",
+   "note": "reading (tools/readings_skies.py, Y.8): A8 T3, sky stated \"snakes along inside the canopy\"; look only (`look_sky`, FIX.1366): a tunnel up a tree over a floor no sun reaches is drawn closed; its sky stays as stated, which places it",
    "sky": "open",
    "up_a_tree": true
   },
@@ -73698,7 +73708,8 @@
    "up_a_tree": false
   },
   "mume:6783889": {
-   "note": "reading (tools/readings_skies.py, Y.8): A8 T3, sky stated \"The tunnel inside the canopy\"",
+   "look_sky": "roofed",
+   "note": "reading (tools/readings_skies.py, Y.8): A8 T3, sky stated \"The tunnel inside the canopy\"; look only (`look_sky`, FIX.1366): a tunnel up a tree over a floor no sun reaches is drawn closed; its sky stays as stated, which places it",
    "sky": "open",
    "up_a_tree": true
   },

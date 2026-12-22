@@ -197,6 +197,9 @@ def load_release_set(rules, root=pack_rules.ROOT):
     """The ReleaseSet of this checkout and its store (the library's manifests)."""
     sys.path.insert(0, os.path.join(root, "tools"))
     import store_check  # noqa: E402 (heavy; only a real build needs it)
+    off = store_check.house_pack.faults(root, store_check.load_record(root) or {})
+    if off:
+        raise SystemExit("packer: the house materials' table is not the recorded pack's: " + "; ".join(off))
     held = set().union(*store_check.release_set_files(root).values())
     folders = [folder for folder, _ in rules.folders]
     return ReleaseSet(shipped(held, rules), folders, pack_rules.tracked(root))

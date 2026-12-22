@@ -49,10 +49,11 @@ from collections import defaultdict
 
 import bpy
 from mathutils import Matrix, Quaternion, Vector
+from mathutils.kdtree import KDTree
 import os
 
 sys.path.append(os.path.dirname(os.path.abspath(__file__)) if "__file__" in globals() else os.path.join(os.getcwd(), "tools", "blender"))
-from clip_kit import ease, env  # noqa: E402
+from clip_kit import ease, ease_seams, env  # noqa: E402
 
 UP = Vector((0, 0, 1))
 AXES = {"+X": Vector((1, 0, 0)), "-X": Vector((-1, 0, 0)), "+Y": Vector((0, 1, 0)), "-Y": Vector((0, -1, 0))}
@@ -68,6 +69,7 @@ def arguments():
     p.add_argument("--span", type=float, default=3.0, help="leg span (largest horizontal side) in metres")
     p.add_argument("--texture", type=int, default=512, help="largest side of the texture, px")
     p.add_argument("--fps", type=int, default=30)
+    p.add_argument("--fangs", type=float, default=1.0, help="how far the fangs open, 1 = in full; less for jaws grown together")
     p.add_argument("--front", default="auto", help="model's front before export, Blender axes; auto = away from abdomen")
     p.add_argument("--name", default="Spider", help="mesh object name")
     p.add_argument("--clips", default="", help="only these clips (comma list), for trials")
@@ -160,6 +162,30 @@ class Surface:
             for x, y in zip(chain, chain[1:]):
                 d = (self.pts[x] - self.pts[y]).length
                 self.nb[x][y] = d; self.nb[y][x] = d
+        self.loose = self.loose_pieces()
+
+    def loose_pieces(self):
+        """The points of every small separate piece (a bristle, an eye, a plate of fur), piece by piece: no leg is read
+        from them, and each follows the skin it sits on."""
+        seen, out = set(), []
+        lo, hi = bounds(self.pts)
+        whole = (hi - lo).length
+        for start in range(self.n_real):
+            if start in seen:
+                continue
+            piece, stack = [], [start]
+            seen.add(start)
+            while stack:
+                i = stack.pop()
+                piece.append(i)
+                for j in self.nb[i]:
+                    if j not in seen:
+                        seen.add(j)
+                        stack.append(j)
+            lo, hi = bounds([self.pts[i] for i in piece])
+            if sum(1 for i in piece if i < self.n_real) < 0.02 * self.n_real and (hi - lo).length < 0.2 * whole:
+                out.append(piece)
+        return out
 
     def find_thickness(self, mesh):
         """shape diameter: how far a ray goes inward from each point (median of a small cone) before it leaves
@@ -217,7 +243,10 @@ def find_tips(surf, axis, reach, lo, height, count=8):
     close together round the body (the beasts-2 tarantula's, 2026-10-29) fall in one group at the first try, so the
     gap that parts groups narrows step by step until there are enough."""
     cand = []
+    loose = {i for piece in surf.loose for i in piece}
     for i, p in enumerate(surf.pts):
+        if i in loose:
+            continue
         r = (Vector((p.x, p.y, 0)) - axis).length
         if p.z < lo.z + 0.15 * height and r > 0.55 * reach:
             cand.append((math.atan2(p.y - axis.y, p.x - axis.x), r, i))
@@ -351,7 +380,8 @@ def find_front(mesh):
     mean point: the head, fangs and palps have many more vertices than the big, low-poly abdomen.)"""
     surf, legs, owner, *_ = legs_of(mesh)
     C = sum((l["joints"][0] for l in legs), Vector()) / len(legs)
-    body = [surf.pts[i] for i in range(surf.n_real) if i not in owner]
+    loose = {i for piece in surf.loose for i in piece}
+    body = [surf.pts[i] for i in range(surf.n_real) if i not in owner and i not in loose]
     far = max(body, key=lambda p: (p.x - C.x) ** 2 + (p.y - C.y) ** 2)
     want = -Vector((far.x - C.x, far.y - C.y, 0)).normalized()
     name, ax = max(AXES.items(), key=lambda kv: kv[1].dot(want))
@@ -379,7 +409,8 @@ def find_parts(mesh, front):
     # cephalothorax centre: middle of the leg roots; the waist: narrowest body between it and the abdomen
     roots = [l["joints"][0] for l in legs]
     C = sum(roots, Vector()) / len(roots)
-    body = [i for i in range(len(pts)) if i not in owner]
+    loose = {i for piece in surf.loose for i in piece}
+    body = [i for i in range(len(pts)) if i not in owner and i not in loose]
     s_of = lambda p: (p - C).dot(front)
     back = min(s_of(pts[i]) for i in body)
     s_roots_back = min(s_of(r) for r in roots)
@@ -505,6 +536,16 @@ def skin(mesh, parts):
         rest = max(0.0, rest)
         weights[i]["Abdomen"] += rest * wa
         weights[i]["Body"] += rest * (1 - wa)
+    loose = {i for piece in surf.loose for i in piece}
+    held = [i for i in range(len(surf.pts)) if i not in loose]
+    tree = KDTree(len(held))
+    for i in held:
+        tree.insert(surf.pts[i], i)
+    tree.balance()
+    for piece in surf.loose:
+        seat = min((tree.find(surf.pts[i]) for i in piece), key=lambda found: found[2])[1]
+        for i in piece:
+            weights[i] = weights[seat]
     groups = {}
     for v in mesh.data.vertices:
         ws = weights[surf.of[v.index]]
@@ -544,7 +585,8 @@ class Pose:
 
 
 class Rig:
-    def __init__(self, arm, mesh, parts):
+    def __init__(self, arm, mesh, parts, fangs=1.0):
+        self.fangs = fangs
         self.arm, self.mesh, self.parts = arm, mesh, parts
         self.front, self.side = parts["front"], parts["side"]
         self.size = 2 * parts["reach"]
@@ -614,8 +656,8 @@ class Rig:
         for tag, sgn in (("L", -1), ("R", 1)):
             n = "Fang." + tag
             if n in pbs:
-                qf = self.turn(n, UP, -sgn * pose.fang_open)
-                qf = self.turn(n, self.side, pose.fang_pitch, qf)
+                qf = self.turn(n, UP, -sgn * pose.fang_open * self.fangs)
+                qf = self.turn(n, self.side, pose.fang_pitch * self.fangs, qf)
                 pbs[n].rotation_quaternion = qf
         for l in self.legs:
             lp = pose.legs[l["name"]]
@@ -1033,9 +1075,11 @@ def main():
             tripo_bones[parts["legs"][parts["owner"][i]]["name"]][names[max(v.groups, key=lambda g: g.weight).group]] += 1
     arm = build_armature(old, mesh, parts)
     skin(mesh, parts)
-    rig = Rig(arm, mesh, parts)
+    print("SEAMS eased", ease_seams([mesh], rounds=6, rings=2))
+    rig = Rig(arm, mesh, parts, args.fangs)
     # how far the body may sink in Death: until its lowest point (excluding legs) nearly reaches the ground
-    body_low = min(parts["surf"].pts[i].z for i in range(len(parts["surf"].pts)) if i not in parts["owner"])
+    loose = {i for piece in parts["surf"].loose for i in piece}
+    body_low = min(p.z for i, p in enumerate(parts["surf"].pts) if i not in parts["owner"] and i not in loose)
     rig.sink = max(0.0, body_low - 0.01 * rig.size)
 
     baked, rig.planted = {}, {}

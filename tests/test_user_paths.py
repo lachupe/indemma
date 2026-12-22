@@ -25,6 +25,7 @@ SHARED = {
     "capture_dir.gd": "where captures go, shared on purpose and outside the suite's pass or fail",
     "overlay_source_smoke.gd": "a lint of its own about overlay paths: the strings are examples",
     "props_seeding_smoke.gd": "the --dump written for the developer to read",
+    "small_world.gd": "a cache named by its inputs' hash; it is made under the process id and renamed into place whole",
     "map_report_smoke.gd": "argument parsing over made-up names; its written files carry the process id",
 }
 

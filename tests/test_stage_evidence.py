@@ -20,7 +20,7 @@ sys.path.insert(0, str(ROOT / "tests"))
 import task_index  # noqa: E402
 import land_stages
 import verify_tickets  # noqa: E402
-from test_accept import write_record  # noqa: E402
+from test_accept import approve, write_record  # noqa: E402
 
 
 WRITES = []
@@ -148,7 +148,19 @@ class ProveTest(Scratch):
                              runner=lambda t, root: order.append("test") or True)
         self.assertEqual(order, ["test", "test", "write"])
 
-    def test_named_tests_green_on_main_prove_it_and_close_it(self):
+    def approved(self, *idents):
+        folder = self.root / "tests"
+        folder.mkdir(exist_ok=True)
+        for name in ("badges_smoke.gd", "test_x.py", "test_y.py"):
+            (folder / name).write_text("")
+        for ident in idents:
+            approve(self.root, ident, (), landed=self.record(ident)["landed"])
+        git(self.root, "add", "-A")
+        git(self.root, "commit", "-qm", "reviews")
+        git(self.root, "update-ref", "refs/remotes/origin/main", "HEAD")
+
+    def test_named_tests_green_on_main_prove_a_reviewed_ticket_and_close_it(self):
+        self.approved("FIX.4")
         ran = []
         said = verify_tickets.prove("FIX.4", self.root, published="HEAD", write=held, runner=lambda t, root: ran.append(t) or True, day="2026-12-02")
         self.assertEqual(ran, ["badges_smoke", "test_x.py"])
@@ -166,6 +178,7 @@ class ProveTest(Scratch):
         other.write_text(other.read_text() + "Proof: test_z.py\n")
         self.landed_for_proof("FIX.1")
         self.landed_for_proof("FIX.6")
+        self.approved("FIX.4", "FIX.1")
         git(self.root, "update-ref", "refs/remotes/origin/main", "HEAD")
         verify_tickets.prove("FIX.4", self.root, published="HEAD", write=held, runner=lambda t, root: True)
         verify_tickets.prove("FIX.1", self.root, published="HEAD", write=held, runner=lambda t, root: True)
