@@ -6,7 +6,10 @@ priority: "P1"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "see the ticket's acceptance"}
+topic_plan: "docs/plan/shader-track.md"
+fast_check: "see the ticket"
+deep_check: "the Shaders track's laptop batch"
 ---
 
 # PERF.183 — House walls: one projection on flat faces, parallax near only, lean and full from one source, age in the mesh, the cutaway as a second material
