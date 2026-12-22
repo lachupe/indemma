@@ -6,6 +6,7 @@ import argparse
 import contextlib
 import json
 import os
+import resource
 import subprocess
 import sys
 import time
@@ -21,7 +22,7 @@ def environment(folder, name):
     own = os.path.join(folder, name)
     held.update(MUME_STORAGE=os.path.join(own, "storage"), MUME_BAKE_STORE=os.path.join(own, "store", "pieces.sqlite"),
                 MUME_BAKE_RUNS=os.path.join(own, "runs"), MUME_CACHE=os.path.join(folder, "cache"), MUME_STORE_REPO=os.path.join(folder, "store"),
-                BAKE_LOCK=os.path.join(own, "bake.lock"), BAKE_LOCK_HELD="1", BAKE_POOL_PEAKS=os.path.join(own, "peaks.json"), BAKE_WORKERS="2", BAKE_JOBS="2", BAKE_PIECE_WORKERS="2",
+                BAKE_LOCK=os.path.join(own, "bake.lock"), BAKE_LOCK_HELD="1", BAKE_POOL_PEAKS=os.path.join(own, "peaks.json"), BAKE_WORKERS="1", BAKE_JOBS="1", BAKE_PIECE_WORKERS="1",
                 GIT_CEILING_DIRECTORIES=folder, MUME_MACHINE_CONF=os.path.join(folder, "machine.conf"), SCRATCH=os.path.join(own, "scratch"),
                 TMPDIR=os.path.join(own, "scratch"), PYTHONHASHSEED="0", MUME_MAP=os.path.join(folder, "checkout", "data", "map"))
     for path in ("storage", "store", "runs", "scratch"):
@@ -49,7 +50,7 @@ def steps(work, start=None, stop=None):
                 continue
             began = time.time()
             code = step_folders.run(tag, work, commands[tag])
-            print("== step %s: exit %d in %.1f s" % (tag, code, time.time() - began), flush=True)
+            print("== step %s: exit %d in %.1f s, largest process so far %d MB" % (tag, code, time.time() - began, resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss >> 10), flush=True)
             if code:
                 subprocess.run(["tail", "-n", "30", os.path.join(work, tag, "step.log")])
                 return code

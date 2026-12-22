@@ -235,9 +235,24 @@ def heights():
                                          "author": "made up", "made": "2026-12-22", "request": "made up"}]}
 
 
+def shell_waves():
+    return {"waves": [{"wave": 1, "note": "made up", "frames": [CAVE]}]}
+
+
+def shell_hand():
+    """The cave shell's hand table with the made-up cave's rows."""
+    doc = emptied(read_json(os.path.join(PROJECT, "data/cave_shell_pilot.json")))
+    doc.update(frames=[CAVE], finish={"natural": [HALL], "rough": [PASSAGE], "finished": []}, ceiling={HALL: 9.0})
+    return doc
+
+
 def massifs():
     return {"schema": 1, "massifs": [{"id": "MS.1", "name": "The made-up tor", "style": "sheer", "rooms": [TOR], "reason": "made up", "author": "made up",
                                       "made": "2026-12-22"}]}
+
+
+LAID_DOWN = {"data/world/bake.json": recipe, "data/world/pandora_areas.json": areas, "data/overlays/massifs.json": massifs, "data/overlays/heights_hand.json": heights,
+             "data/count_bands.json": bands, "data/cave_shell_waves.json": shell_waves, "data/cave_shell_pilot.json": shell_hand}
 
 
 def write_shapes(folder, name, rows=()):
@@ -324,11 +339,8 @@ def make(root):
         shutil.copy2(os.path.join(PROJECT, "data/world", name), os.path.join(root, "data/world", name))
     for name in WORLD_EMPTIED:
         write_json(os.path.join(root, "data/world", name), emptied(read_json(os.path.join(PROJECT, "data/world", name))))
-    write_json(os.path.join(root, "data/world/bake.json"), recipe())
-    write_json(os.path.join(root, "data/world/pandora_areas.json"), areas())
-    write_json(os.path.join(root, "data/overlays/massifs.json"), massifs())
-    write_json(os.path.join(root, "data/overlays/heights_hand.json"), heights())
-    write_json(os.path.join(root, "data/count_bands.json"), bands())
+    for rel, made in LAID_DOWN.items():
+        write_json(os.path.join(root, rel), made())
     write_json(os.path.join(root, "data/world_overlay.json"), emptied(read_json(os.path.join(PROJECT, "data/world_overlay.json"))))
     store = os.path.join(os.path.dirname(root), "store")
     write_arda(os.path.join(store, "arda"))
