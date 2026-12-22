@@ -49,3 +49,7 @@ The Vegetation session's read-only check (<storage>/topics/vegetation-1221/lost-
 ## Houses, 2026-12-22
 
 The user asked whether the houses go to the House kit session. Proposed to it: ordinary houses are the kit's (replaced models get no levels, kit buildings bring their own); this ticket keeps the code that drops levels for models that stay (portal_icon.gd's surface split, placement.gd's drape()). Waiting for the kit's list of models that stay.
+
+## Split agreed with House kit, 2026-12-22
+
+House kit (board 1378006ff7e7): kit houses bring their own levels, built into the same mesh, now an acceptance line of FEAT.692; do not pass them through leveled() again. Going, not to be repaired: Timbered_House, Cozy_Cottage, Hobbit_Stone_Cottage, Tudor_Cottage, Hobbit_Mossy_House. Staying, this ticket's: the two watchtowers, Bree_East_Gate_Tower, city gates and forts, orcish and troll places, crypts, trees, tents and hives (162 places: tools/house_drawers.py, row stays) and models placed by hand. The full list follows. portal_icon.gd is held by House kit until 13:00 on 2026-12-22: tell them before touching it.
