@@ -54,7 +54,7 @@ FACES = ("front", "back", "right", "left")
 
 def nodes_tris(path):
     """{leaf node name: its triangles [n, 3, 3] in the model's frame} and every triangle of the model, from the .glb at `path`."""
-    doc, accessor, local = _reader(path)
+    doc, accessor, local = doorway_openings.reader(path)
     leaves, every = {}, []
     stack = [(i, np.eye(4), "") for i in doc["scenes"][doc.get("scene", 0)]["nodes"]]
     while stack:
@@ -73,41 +73,6 @@ def nodes_tris(path):
                 leaves.setdefault(here, []).append(tris)
         stack.extend((c, world, here) for c in node.get("children", []))
     return {k: np.concatenate(v) for k, v in leaves.items()}, (np.concatenate(every) if every else np.zeros((0, 3, 3)))
-
-
-def _reader(path):
-    """The glTF document of `path` and its accessor and node-transform readers (as doorway_openings.triangles() reads them)."""
-    import struct
-    with open(path, "rb") as handle:
-        data = handle.read()
-    size = struct.unpack_from("<I", data, 12)[0]
-    doc = json.loads(data[20:20 + size])
-    at = 20 + size
-    blob = data[at + 8: at + 8 + struct.unpack_from("<I", data, at)[0]] if len(data) > at + 8 else b""
-
-    def accessor(i, comps):
-        acc = doc["accessors"][i]
-        view = doc["bufferViews"][acc["bufferView"]]
-        kind = {5126: "<f4", 5125: "<u4", 5123: "<u2", 5121: "u1"}[acc["componentType"]]
-        start = view.get("byteOffset", 0) + acc.get("byteOffset", 0)
-        width = np.dtype(kind).itemsize * comps
-        stride = view.get("byteStride") or width
-        raw = np.frombuffer(blob[start:start + stride * (acc["count"] - 1) + width], dtype=np.uint8)
-        rows = np.lib.stride_tricks.as_strided(raw, (acc["count"], width), (stride, 1)).copy()
-        return rows.view(kind).reshape(acc["count"], comps)
-
-    def local(node):
-        if "matrix" in node:
-            return np.array(node["matrix"], dtype=float).reshape(4, 4).T
-        x, y, z, w = node.get("rotation", [0.0, 0.0, 0.0, 1.0])
-        out = np.eye(4)
-        out[:3, :3] = np.array([[1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w)],
-                                [2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w)],
-                                [2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)]]) * np.array(node.get("scale", [1.0, 1.0, 1.0]))
-        out[:3, 3] = node.get("translation", [0.0, 0.0, 0.0])
-        return out
-
-    return doc, accessor, local
 
 
 def face_of(middle, lo, hi):

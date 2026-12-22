@@ -1,4 +1,4 @@
-# tier: map
+# tier: fast
 extends "res://tests/test_support.gd"
 
 # The hooks features plug into, one check each. A feature added to the explorer is given the
@@ -10,9 +10,9 @@ extends "res://tests/test_support.gd"
 # built, and shows the skills bar only while something in it is visible. An appearance hook
 # decides a creature's body before the catalogue reads its name, the first answer winning.
 #
-#   ./run.sh --headless --script tests/hooks_smoke.gd -- --map=/path/to/arda.xml
+#   ./run.sh --headless --script tests/hooks_smoke.gd
 
-const MapSource = preload("res://tests/map_source.gd")
+const SmallWorld = preload("res://tests/small_world.gd")
 
 ## A feature that does nothing but say what happened to it.
 class Dummy extends Node:
@@ -69,9 +69,6 @@ func item_index(menu: PopupMenu, text: String) -> int:
 	return -1
 
 func run() -> void:
-	var map_path: String = real_map_path()
-	if map_path.is_empty():
-		return
 	app = load("res://scenes/world.tscn").instantiate()
 	app.auto_load = false
 	app.persist_settings = false
@@ -81,12 +78,7 @@ func run() -> void:
 	root.add_child(app)
 	current_scene = app
 	await settle()
-	app.startup_watch.begin_load(map_path, MapSource.OVERLAY)
-	if not await await_until(func() -> bool: return not app.loading, 300.0, "the map load"):
-		return
-	if app.catalogue == null:
-		check(false, "the map loads")
-		end_test(1)
+	if not await SmallWorld.load_into(self, app):
 		return
 	await settle()
 

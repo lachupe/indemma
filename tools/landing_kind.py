@@ -100,16 +100,16 @@ def decide(rows: list[tuple[str, bool]], needs_bake: str = "", branch: str = "",
         pipeline.append(f"{branch} (a perf branch of the bake)")
     baked = [path for path in code if bake_kind(path) in ("bake", "godot") or path.startswith("bake/")]
     if pipeline:
-        kind, why = FULL, f"bake pipeline or found's rules: {', '.join(pipeline[:3])}"
+        kind, why = FULL, f"bake pipeline or found's rules (rides once reviewed, ADR 0524): {', '.join(pipeline[:3])}"
     elif needs_bake or baked:
         kind, why = BAKE, f"NEEDS BAKE ({needs_bake})" if needs_bake else f"bake input: {', '.join(baked[:3])}"
     elif code:
         kind, why = RUNTIME, f"code, no bake input: {', '.join(code[:3])}"
     else:
         kind, why = DOCS, "text only"
-    if alone and kind != FULL:
+    if alone:
         why += f"; landing tool, lands alone (R3): {', '.join(alone[:3])}"
-    return {"kind": kind, "label": LABELS[kind], "why": why, "alone": kind == FULL or bool(alone), "bake": kind in BAKING}
+    return {"kind": kind, "label": LABELS[kind], "why": why, "alone": bool(alone), "bake": kind in BAKING}
 
 
 def gate_needs(root: Path, sha: str) -> str:

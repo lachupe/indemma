@@ -2,22 +2,30 @@
 """What tools/godot_slot.sh charges a command against the machine's memory budget: its own measured peak.
 
     python3 -I bake/shared/slot_charge.py charge RECORD KEY DEFAULT_GB    prints the GB to charge KEY
-    python3 -I bake/shared/slot_charge.py note RECORD KEY PEAK_MB         keeps a passed run's peak
+    python3 -I bake/shared/slot_charge.py note RECORD KEY PEAK_MB CODE DEFAULT_GB
+                                                                         keeps the peak of a run that ended with CODE
+    python3 -I bake/shared/slot_charge.py gave_up RECORD KEY DEFAULT_GB   counts a try the memory rule never let start, and
+                                                                         prints the peak its charge came from
     python3 -I bake/shared/slot_charge.py seed RECORD RUNS_LOG            fills RECORD from godot-slots/runs.log's passed runs
     python3 -I bake/shared/slot_charge.py admit DIR OWN_GB BUDGET_GB RESERVE_GB DEFAULT_GB MEMINFO SLOT...
                                                                          exit 0 when a command of OWN_GB may start beside the
-                                                                         holders of SLOT...; else 1 and the reason on stdout
+                                                                         holders of SLOT...; else the reason on stdout and
+                                                                         1 (not now), 3 (more than all of this machine's memory) or
+                                                                         4 (not even once the holders have ended)
 
 RECORD (godot-slots/peaks.json beside the git common dir) holds, per command KEY (the script a Godot ran, else the command's
 first words, as runs.log's cmd= column), the peaks in MB of its last KEPT passed runs. The charge is the largest of them times
-MARGIN, in GB rounded up to a tenth; a command with none is charged DEFAULT_GB (the machine's GODOT_SLOT_GB). Only a run that
-passed is kept: a run that stopped early took less than the command needs. godot_slot.sh is the one writer (note, after each
-run); seed is the same writer over runs.log's history.
+MARGIN, in GB rounded up to a tenth; a command with none is charged DEFAULT_GB (the machine's GODOT_SLOT_GB). A run that failed
+may have stopped early, so its peak never lowers a charge. One above the charge of the passed runs is kept apart, in
+peaks-failed.json beside RECORD as [MB, TRIES], and raises the charge for the command's next KEPT tries: a run that ended, or a
+start given up for memory. So a leaked run's charge falls again even where it is too large for any run to start.
+godot_slot.sh is the one writer (note, after each run; gave_up); seed is the same writer over runs.log's passed runs.
 
 ADMIT is the memory rule of a start beside running holders. Each holder of slot N wrote DIR/charge.N (`pid starttime GB`); a
 charge without a live owner is removed. A locked slot without a live charge counts DEFAULT_GB with nothing grown yet.
-The charges together with OWN_GB stay within BUDGET_GB, and OWN_GB fits in what is really left: MemAvailable now (which
-holds every other program's use) less RESERVE_GB for the player, less the growth the holders still owe (each one's charge less
+Beside holders the charges together with OWN_GB stay within BUDGET_GB. Always, alone too, OWN_GB fits in what is really left: MemAvailable now (which
+holds every other program's use) less RESERVE_GB (tools/lib/machine.sh player_reserve: 0 while no game runs), less the growth the holders
+still owe (each one's charge less
 the resident set of the largest process of its command now) and less the growth the bake's live pools still owe: owed().
 
 The ledger is the one record of memory promises for both sides. A bake pool, once sized, writes DIR/pool.PID.N (`pid starttime GB`: its
@@ -78,6 +86,47 @@ def update(record: str, change) -> None:
         os.replace(temporary, record)
 
 
+def failed_record(record: str) -> str:
+    return str(Path(record).with_name("peaks-failed.json"))
+
+
+def one_try_less(failed: dict[str, list[int]], key: str) -> dict[str, list[int]]:
+    out = dict(failed)
+    peak_mb, tries = out.pop(key, [0, 0])
+    if tries > 1:
+        out[key] = [peak_mb, tries - 1]
+    return out
+
+
+def with_failed(peaks: dict[str, list[int]], failed: dict[str, list[int]], key: str) -> dict[str, list[int]]:
+    return {**peaks, key: peaks.get(key, []) + failed.get(key, [])[:1]}
+
+
+def note(record: str, key: str, peak_mb: int, passed: bool, default_gb: float) -> None:
+    raises = not passed and peak_mb > charge(load(record), key, default_gb) * 1024
+    if passed:
+        update(record, lambda peaks: kept_after(peaks, key, peak_mb))
+    if raises:
+        update(failed_record(record), lambda failed: {**failed, key: [peak_mb, KEPT]})
+    elif key in load(failed_record(record)):
+        update(failed_record(record), lambda failed: one_try_less(failed, key))
+
+
+def gave_up(record: str, key: str, default_gb: float) -> str:
+    peaks, failed = load(record), load(failed_record(record))
+    kept = with_failed(peaks, failed, key)[key]
+    if not kept:
+        return f"never measured, so charged GODOT_SLOT_GB ({default_gb:g} GB)"
+    if key not in failed or max(kept) > failed[key][0]:
+        why = f"charged for its peak of {max(kept)} MB in a passed run"
+    else:
+        why = (f"charged for its peak of {failed[key][0]} MB in a failed run, "
+               f"which counts for {failed[key][1] - 1} more tries")
+    if key in failed:
+        update(failed_record(record), lambda now: one_try_less(now, key))
+    return why
+
+
 def from_runs(lines: list[str]) -> dict[str, list[int]]:
     peaks: dict[str, list[int]] = {}
     for line in lines:
@@ -90,14 +139,32 @@ def from_runs(lines: list[str]) -> dict[str, list[int]]:
 def admit(holders: list[tuple[float, float]], own_gb: float, budget_gb: float, reserve_gb: float,
           available_gb: float, promised: list[tuple[float, float]] = ()) -> str:
     charged = sum(charge for charge, _ in holders)
-    if charged + own_gb > budget_gb:
+    if holders and charged + own_gb > budget_gb:
         return f"{charged:.1f} GB charged to {len(holders)} running, no room for {own_gb} GB in the {budget_gb:g} GB budget"
     owed_gb = owed(holders) + owed(promised)
-    left = available_gb - reserve_gb - owed_gb
+    left = room(available_gb, reserve_gb, owed_gb)
     if own_gb > left:
-        return (f"{available_gb:.1f} GB available less {reserve_gb:g} kept for the player and {owed_gb:.1f} still owed to "
+        kept = f"{reserve_gb:g} kept for the player's running game and " if reserve_gb else ""
+        return (f"{available_gb:.1f} GB available less {kept}{owed_gb:.1f} still owed to "
                 f"{len(holders)} running and {len(promised)} bake pools leaves {max(left, 0.0):.1f} GB, under this {own_gb} GB")
     return ""
+
+
+def room(memory_gb: float, reserve_gb: float, owed_gb: float = 0.0) -> float:
+    return memory_gb - reserve_gb - owed_gb
+
+
+def held_elsewhere(holders: list[tuple[float, float]], own_gb: float, reserve_gb: float, available_gb: float,
+                   promised: list[tuple[float, float]] = ()) -> bool:
+    """Whether OWN_GB would not fit even with every holder ended: other programs or bake pools hold the memory."""
+    return own_gb > room(available_gb + sum(grown for _, grown in holders), reserve_gb, owed(promised))
+
+
+def never(own_gb: float, total_gb: float) -> str:
+    """Why OWN_GB fits at no time. The player's reserve is no reason: it ends with the game, so such a start waits."""
+    if own_gb <= room(total_gb, 0.0):
+        return ""
+    return f"this machine can never offer {own_gb} GB: it has {total_gb:.1f} GB of memory"
 
 
 def owed(holders: list[tuple[float, float]]) -> float:
@@ -227,10 +294,10 @@ def live(folder: str) -> list[tuple[float, float]]:
     return holders(folder, [path.name.split(".", 1)[1] for path in Path(folder).glob("charge.*")], 0.0) + pools(folder)
 
 
-def available_gb(meminfo: str) -> float:
+def meminfo_gb(meminfo: str, field: str) -> float:
     with open(meminfo, encoding="ascii") as handle:
         for line in handle:
-            if line.startswith("MemAvailable:"):
+            if line.startswith(f"{field}:"):
                 return int(line.split()[1]) / 1024 ** 2
     return 0.0
 
@@ -239,18 +306,29 @@ def main(argv: list[str]) -> int:
     if len(argv) >= 8 and argv[1] == "admit":
         folder, own, budget, reserve, default, meminfo = argv[2], *map(float, argv[3:7]), argv[7]
         slots = argv[8:]
+        impossible = never(own, meminfo_gb(meminfo, "MemTotal"))
+        if impossible:
+            print(impossible)
+            return 3
         running = holders(folder, slots, default)
-        why = admit(running, own, budget, reserve, available_gb(meminfo), pools(folder))
+        available, promised = meminfo_gb(meminfo, "MemAvailable"), pools(folder)
+        why = admit(running, own, budget, reserve, available, promised)
         print(why)
-        return 1 if why else 0
+        if not why:
+            return 0
+        return 4 if held_elsewhere(running, own, reserve, available, promised) else 1
     if len(argv) == 3 and argv[1] == "sweep":
         holders(argv[2], [], 0.0)
         return 0
     if len(argv) == 5 and argv[1] == "charge":
-        print(charge(load(argv[2]), argv[3], float(argv[4])))
+        kept = with_failed(load(argv[2]), load(failed_record(argv[2])), argv[3])
+        print(charge(kept, argv[3], float(argv[4])))
         return 0
-    if len(argv) == 5 and argv[1] == "note" and argv[4].isdigit():
-        update(argv[2], lambda peaks: kept_after(peaks, argv[3], int(argv[4])))
+    if len(argv) == 7 and argv[1] == "note" and argv[4].isdigit():
+        note(argv[2], argv[3], int(argv[4]), argv[5] == "0", float(argv[6]))
+        return 0
+    if len(argv) == 5 and argv[1] == "gave_up":
+        print(gave_up(argv[2], argv[3], float(argv[4])))
         return 0
     if len(argv) == 4 and argv[1] == "seed":
         with open(argv[3], encoding="utf-8", errors="replace") as handle:

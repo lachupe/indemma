@@ -102,6 +102,7 @@ hot_wait="${GODOT_SLOT_HOT_WAIT:-600}"
 poll="${GODOT_SLOT_POLL:-2}"
 pass_s="${GODOT_SLOT_PASS_S:-300}"
 pass_fresh=15
+package_mem_wait="${GODOT_SLOT_PACKAGE_MEM_WAIT:-600}"
 thermal_dir="${GODOT_SLOT_THERMAL_DIR:-/sys/class/thermal}"
 if [[ -n "${GODOT_SLOT_DIR:-}" ]]; then
   dir="$GODOT_SLOT_DIR"
@@ -184,7 +185,7 @@ profile="" profile_at=-1000 profile_said=0 count_limit=2 budget_gb="" limit_why=
 effective() {
   count_limit="$(machine_slots)"
   if [[ "${GODOT_SLOTS:-}" =~ ^[0-9]+$ ]] && (( GODOT_SLOTS >= 1 && GODOT_SLOTS < count_limit )); then count_limit=$GODOT_SLOTS; fi
-  machine_resolve PLAYER_RESERVE_GB; reserve_gb="$machine_value"
+  player_reserve
   budget_gb="$(awk -v gb="$godot_gb" -v n="$count_limit" '/^MemTotal:/ { if (gb > 0) { fit = int($2 / (gb * 1048576)); fit = (fit < 1 ? 1 : fit); print (fit < n ? fit : n) * gb } }' "$meminfo" 2>/dev/null)"
   if (( SECONDS - profile_at >= 30 )); then
     profile_at=$SECONDS
@@ -339,7 +340,7 @@ take_ticket() {
   [[ -n "$ticket" ]] || ticket="$dir/queue/$mark$(printf '%016d%08d' "$now" "$$")"
   echo "$$ $(born $$)" > "$dir/queue/.new.$$" && mv "$dir/queue/.new.$$" "$ticket"
 }
-refused=0 big_since=0
+refused=0 starved=0 off_line=0 out_said=0 impossible=0 big_since=0
 big_mark() { echo "$dir/queue/.big.${1##*/}"; }
 note_too_big() {
   local mark
@@ -348,7 +349,7 @@ note_too_big() {
   (( big_since )) || big_since=$EPOCHSECONDS
   echo "$big_since $EPOCHSECONDS $charge_gb" > "$mark.new" && mv "$mark.new" "$mark"
 }
-forget_too_big() { [[ -z "$ticket" ]] || rm -f "$(big_mark "$ticket")" "$(big_mark "$ticket").new"; big_since=0; }
+forget_too_big() { [[ -z "$ticket" ]] || rm -f "$(big_mark "$ticket")" "$(big_mark "$ticket").new"; }
 passable() {
   local since last gb
   { read -r since last gb < "$(big_mark "$1")"; } 2>/dev/null || return 1
@@ -360,7 +361,7 @@ ahead=0
 look_ahead() {
   local t pid at
   ahead=0
-  [[ -e "$ticket" ]] || take_ticket
+  (( off_line )) || [[ -e "$ticket" ]] || take_ticket
   for t in "$dir"/queue/[0-9]* "$dir"/queue/y[0-9]* "$dir"/queue/p[0-9]* "$dir"/queue/u[0-9]*; do
     case "$user_exclusive:$member:$yield:${t##*/}" in
       1:*:*:u*) [[ "${t##*/}" < "${ticket##*/}" ]] || continue ;;
@@ -387,7 +388,7 @@ stop_hangs() {
   (( member )) || return 0
   (( SECONDS - last_hang_look >= 10 )) || return 0
   last_hang_look=$SECONDS
-  local pid args kids age env reason target seen=" "
+  local pid args kids age env reason target what line seen=" "
   for pid in $(fuser "$dir"/slot.* 2>/dev/null); do
     pid="${pid//[^0-9]/}"
     [[ -n "$pid" && "$pid" != "$$" && "$seen" != *" $pid "* ]] || continue
@@ -414,11 +415,20 @@ stop_hangs() {
   done
 }
 
+package_starved="$dir/package.starved"
+starved_too_long() {
+  local pid since last now_s=$EPOCHSECONDS
+  (( member )) && ! compgen -G "$dir/pool.*" > /dev/null || return 1
+  { read -r pid since last < "$package_starved"; } 2>/dev/null
+  [[ "${pid:-}" == "$pkg_pid" && "${since:-}" =~ ^[0-9]+$ && "${last:-}" =~ ^[0-9]+$ ]] && (( now_s - last <= package_mem_wait )) || since=$now_s
+  echo "$pkg_pid $since $now_s" > "$package_starved.$$" && mv "$package_starved.$$" "$package_starved"
+  (( now_s - since >= package_mem_wait ))
+}
 held=() why="" hot_from=-1 hot_said=0 granted=-
 release() { local i fd; for i in "${!held[@]}"; do fd="${held[$i]}"; exec {fd}>&-; done; held=(); }
 admit_charges() {
-  local charges=("$dir"/charge.*) promises=("$dir"/pool.*)
-  if [[ -z "$budget_gb" ]] || (( exclusive )) || { (( ! $# )) && [[ ! -e "${promises[0]}" ]]; }; then
+  local charges=("$dir"/charge.*)
+  if [[ -z "$budget_gb" ]] || (( exclusive )); then
     [[ -e "${charges[0]}" ]] || return 0
     python3 -I "$(dirname "$0")/../bake/shared/slot_charge.py" sweep "$dir"
     return
@@ -426,7 +436,7 @@ admit_charges() {
   python3 -I "$(dirname "$0")/../bake/shared/slot_charge.py" admit "$dir" "$charge_gb" "$budget_gb" "$reserve_gb" "$godot_gb" "$meminfo" "$@"
 }
 attempt() {
-  local i fd lock busy=0 count=4 highest ok=1 first=1 room busy_slots=()
+  local i fd lock busy=0 count=4 highest ok=1 first=1 room verdict busy_slots=()
   exec {lock}>> "$dir/start.lock"
   if ! flock -w 10 "$lock"; then exec {lock}>&-; why="another start is being decided"; return 1; fi
   effective
@@ -448,8 +458,16 @@ attempt() {
       why="package $pkg_name runs: $busy of $count_limit slots taken, $package_reserve kept for it"; ok=0
     fi
   fi
-  if (( ok )) && ! room="$(admit_charges "${busy_slots[@]}")"; then
-    why="$what: $room"; ok=0; refused=1
+  if (( ok )); then
+    room="$(admit_charges "${busy_slots[@]}")"
+    verdict=$?
+    if (( verdict )) && [[ -z "$room" ]]; then
+      if (( busy )); then why="$what: slot_charge.py gave no answer (exit $verdict)"; ok=0; fi
+    elif (( verdict )); then
+      why="$what: $room"; ok=0; refused=1
+      (( verdict == 3 )) && impossible=1
+      (( verdict == 4 )) && starved=1
+    fi
   fi
   if (( ! exclusive )); then
     for i in "${!held[@]}"; do
@@ -494,8 +512,8 @@ record() {
   local peak_kb="" peak_mb=-
   { read -r peak_kb < "$peak_file"; } 2>/dev/null; rm -f "$peak_file"
   [[ "$peak_kb" =~ ^[0-9]+$ ]] && peak_mb=$(( (peak_kb + 512) / 1024 ))
-  [[ "$code" == 0 && "$peak_mb" =~ ^[0-9]+$ ]] && (( ! exclusive )) \
-    && python3 -I "$(dirname "$0")/../bake/shared/slot_charge.py" note "$peaks_record" "$what" "$peak_mb" 2>/dev/null
+  [[ "$peak_mb" =~ ^[0-9]+$ ]] && (( ! exclusive )) \
+    && python3 -I "$(dirname "$0")/../bake/shared/slot_charge.py" note "$peaks_record" "$what" "$peak_mb" "$code" "$godot_gb" 2>/dev/null
   printf '%(%Y-%m-%dT%H:%M:%S)T waited=%s ran=%s code=%s peak=%s%s granted=%s wt=%s sha=%s cmd=%s\n' "$started_s" "$waited" "$ran" "$code" \
     "$peak_mb" "$( (( exclusive )) && echo ' exclusive=1')" "$granted" "$(git rev-parse --show-toplevel 2>/dev/null || pwd)" \
     "$(git rev-parse --short HEAD 2>/dev/null || echo -)" "$what" >> "$dir/runs.log" 2>/dev/null
@@ -513,7 +531,7 @@ trap 'exit 129' HUP
 deadline=$(( SECONDS + wait_s ))
 said=$SECONDS
 while true; do
-  ahead=0 why="" refused=0
+  ahead=0 why="" refused=0 starved=0
   if (( exclusive && ! member && ! inside && ! user_exclusive )) && [[ "${BAKE_LOCK_HELD:-}" != 1 && "${LANDING_QUEUE_HELD:-}" != 1 ]] && package_live; then
     [[ -z "$ticket" ]] || { rm -f "$ticket"; ticket=""; }
   else
@@ -527,10 +545,26 @@ while true; do
   fi
   if [[ "$why" == package\ * ]] && (( ! beside )); then :
   elif (( ahead == 0 )) && attempt; then break; fi
-  if (( refused && ! member && ! yield && ! exclusive )); then note_too_big; else forget_too_big; fi
+  if (( refused && ! starved && ! member && ! yield && ! exclusive )); then note_too_big; else forget_too_big; fi
+  give_up=0
+  if (( starved )); then
+    (( out_said )) || echo "godot_slot.sh: waiting out of line for memory no slot's command holds: $why" >&2
+    out_said=1
+    rm -f "$ticket"
+    big_since=0
+    if starved_too_long; then give_up=1; fi
+  fi
+  off_line=$starved
   (( member )) && stop_hangs
-  if (( SECONDS >= deadline )); then
-    echo "godot_slot.sh: no slot for ${wait_s} s ($ahead ahead; ${why:-waiting in line})" >&2
+  if (( impossible || give_up || SECONDS >= deadline )); then
+    (( refused )) && why+="; $(python3 -I "$(dirname "$0")/../bake/shared/slot_charge.py" gave_up "$peaks_record" "$what" "$godot_gb")"
+    if (( give_up )); then
+      line="NO MEMORY: package $pkg_name's job was not started, other programs held the memory for $package_mem_wait s: $why"
+      echo "godot_slot.sh: $line" >&2
+      printf '%(%Y-%m-%dT%H:%M:%S)T %s\n' -1 "$line" >> "$dir/runs.log" 2>/dev/null
+      python3 -B "$(dirname "$0")/status.py" notify slots "$line" || true
+    elif (( impossible )); then echo "godot_slot.sh: not started: $why" >&2
+    else echo "godot_slot.sh: no slot for ${wait_s} s ($ahead ahead; ${why:-waiting in line})" >&2; fi
     waited="$(seconds_since "$asked")" ran=- code=75
     record "$code"
     exit 75
@@ -545,6 +579,7 @@ while true; do
   sleep "$poll"
 done
 forget_too_big
+(( ! member || exclusive )) || rm -f "$package_starved"
 rm -f "$ticket"
 trap - EXIT TERM INT HUP
 waited="$(seconds_since "$asked")"

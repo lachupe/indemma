@@ -14,8 +14,8 @@ from bake.shared import game_file, manifest, paths
 ROOM = baked.kind_of(baked.ROOM, baked.SEAT)
 SPACE = baked.kind_of(baked.SPACE, baked.SEAT)
 INPUTS = portal_change.KINDS + (ROOM, SPACE, "cell", "frame_land:out")
-PACKS = {"7:edges.var", "7:edges.json.gz", "7:manifest.json", "7:hand_receipts.json", "7s:side_pieces.bin",
-         "7s:frame_land.bin", "7s:side_ways.json.gz", "7s:hand_receipts.json", "8w:ways.var", "8w:ways.json.gz"}
+PACKS = {"7:edges.var", "7:edges.json.gz", "7:manifest.json", "7s:side_pieces.bin",
+         "7s:frame_land.bin", "7s:side_ways.json.gz", "8w:ways.var", "8w:ways.json.gz"}
 PLACES = "layout/places/"
 CELLS = portal_frame.CELLS
 FIT = "layout/fit_answers"

@@ -56,7 +56,7 @@ once it holds it; `--after-package=MIN` waits outside the queue for the package'
 (leaving the queue to a live package or a package queued ahead of it and taking its place again), and only the end of its own wait
 time stops it (exit 2; FIX.1074). A package never starts while gate landings queued before it are waiting (`tools/lib/land_turns.sh`,
 FIX.1226); packages still go before gate landings queued after them. Client and other tool branches
-ride the batch; landing-tool and bake-pipeline branches land alone between packages (R3). Every value option takes `=` (`"--session=Release train"`);
+ride the batch; reviewed bake-pipeline branches ride the next batch that bakes (ADR 0524); landing-tool branches land alone between packages (R3). Every value option takes `=` (`"--session=Release train"`);
 `--session X` is refused with exit 5 and says so.
 
 **The shared checkout follows** (AGENTS.md principle 6). After the push, land.sh fast-forwards the shared checkout and syncs it.
@@ -90,9 +90,10 @@ its worktree only once it is first in the queue, never one per waiting landing. 
 default 40) land.sh and land_package.sh make no new worktree and start no bake, and say so (exit 6 for land.sh).
 The changelog comes from the merged branches' `Changelog:` trailers; a `--changelog-file` is used only when it is the one
 file and nothing was dropped. A package whose world needs no bake but whose props layer is stale bakes the layer itself.
-**Preflight (FEAT.357).** Right after the found step, before `land.sh` and its bake, `tools/preflight.sh` (about two and a half
-minutes) runs what can fail without a bake: the Python modules of the preflight tier (`tools/preflight.py modules`: by rule those that read
-committed data and no file the bake writes; `--why` gives every module's class), every map-bound file checked against the map
+**Preflight (FEAT.357).** Right after the found step, before `land.sh` and its bake, `tools/preflight.sh` (about
+a minute with no bake ahead; with one two to four, and about seven when the rehearsal bake has not passed on this tree before) runs what can fail without a bake: the Python modules of the preflight tier (`tools/preflight.py modules`: by rule those that read
+committed data and no file the bake writes; `--why` gives every module's class; when `bake/needs.py` says a bake follows,
+`modules --bake`: every module that needs no baked world, but those of the landing machinery and the change-only ones), every map-bound file checked against the map
 (`tools/preflight.py map-bound`: the stamped files, `relief.json` through the bake's own refusal, the room-keyed files, and the tier's
 modules that check the rest), and `place_by_hand.py check` of the specs the package applied (a stale, lost or clashing line fails;
 exits that do not meet are counted), and two pre-bake probes (Fable's exits3 review R4): the bake's input guards
@@ -104,7 +105,11 @@ minutes of every no-bake package). Its line names the world it ran on; when it c
 predates this code's layout (an output this code's bake writes that the kept world's record lacks, or another edge-table schema), the
 probe says `sides: LAYOUT CHANGED: the kept world predates X` and the preflight passes: the side rules run in the bake (ADR 0323). Any
 other false red of new code on the old world (new rooms, a frame whose land the package brings) has one recorded way out, the
-coordinator's `land_package.sh --sides-probe=warn:REASON` (a WARN in steps.log). A branch that changes the land itself can still fail only in the
+coordinator's `land_package.sh --sides-probe=warn:REASON` (a WARN in steps.log). When a bake follows, the rehearsal bake
+(`tools/rehearsal.py`, [what it runs](tests-and-gates.md), three and a half minutes on a calm integrator, up to seven on a busy one, two runs beside each other; seconds when the tree passed before)
+runs the release's own steps on a made-up map. A step that stops or breaks its folder rule fails the preflight; a result that differs
+between its runs, or a step with nothing to make, is a WARN and `REHEARSAL DIFFERS` in the last line, never a red; `REHEARSAL NOT RUN (why)` says it could not run. A false red has the
+same recorded way out, `land_package.sh --rehearsal=warn:REASON`. A branch that changes the land itself can still fail only in the
 bake. A red fails the package at step `preflight` (`<storage>/packages/NAME/preflight.log` and
 `preflight/`); fix it on the branch and `--resume`. A module that checks committed files beside a baked one is split in two, so its
 cheap half runs here (`tests/test_house_walls.py`, `tests/test_house_walls_baked.py`). The land gate does not run these modules again:
@@ -198,7 +203,7 @@ The archive goes beside the main checkout, not into the repo. `tools/changelog_a
 
 ## Task records
 
-**For**: one canonical Markdown record per task in `docs/tasks/backlog/{mapedits,fixes,features,perf}/`; `TODO.md` and the
+**For**: one canonical Markdown record per task in `docs/tasks/backlog/{mapedits,fixes,features,perf,bake}/`; `TODO.md` and the
 indexes are generated. See [refinement and closure](../agents/issue-tracker.md).
 
 ```
@@ -206,9 +211,12 @@ python3 tools/task_index.py show FEAT.82                       # one record
 python3 tools/task_index.py list --kind=mapedit --priority=P0  # filtered, tab separated; bare `list` is compact
 python3 tools/task_index.py find "Bree"                        # id, status, path: ids, former ids, titles, bodies
 python3 tools/task_index.py new --kind=mapedit --title="Bree gate, closer to the road"   # WRITES a record; reserves the ID on origin
-python3 tools/task_index.py set FIX.12 needs-verification      # status (clears the owner of a finished record)
+python3 tools/task_index.py set FIX.12 needs-verification      # status (clears the owner of a finished record); `done` is refused with what is missing (ADR 0521)
+python3 tools/task_index.py close FIX.12 --quote="WORDS" --day=2026-12-21 --source="chat"   # the user's own word closes it, never a session's opinion
+python3 tools/ticket_review.py closing                         # read only: every landed ticket still open, `closes` or what is missing
 python3 tools/accept.py [IDS...]                               # the user's Done/Broken/Skip page (stage `user` only); then `accept.py apply RESULTS.json` (written on the records branch at once); a ticket with a `## Cases to check` table opens at any stage and lists its rooms
 python3 tools/accept.py --questions                    # only the open `## Question for the user` sections (also listed above the tickets on the plain page); answers land under `## Answer DATE` with apply
+python3 tools/task_index.py rename PERF.48 --kind=bake --dry-run   # a new id of another kind; shows each line that changes, then without --dry-run one commit
 python3 tools/records.py commit -m MSG PATH...                 # publish records edited by hand (docs/tasks, docs/adr, docs/plan, docs/decisions)
 python3 tools/task_index.py check                              # "Records checked: N records", else what breaks a rule (hand edits first)
 ```
@@ -222,6 +230,10 @@ python3 tools/task_index.py check                              # "Records checke
   lines changed twice are refused (sync and write again), never lost. `TODO.md` and the pipeline view are written into
   the copy after each sync and write, never committed.
 - `new` reserves its number through origin (`refs/tickets/<ID>`, one push, refused if taken). Offline it refuses.
+- `rename` keeps the old id in `renamed_from`. Every command, the board and a `Fixes:` trailer resolve it to the ticket that
+  holds it now, so branches and commits with the old id need no change (ADR 0522). Quotes, dated lines, decisions and finished tickets keep it.
+- A ticket of a kind added later (its kind, id prefix and folder are all unknown to the checkout) is left out and counted; merge
+  origin/main there. An unknown kind beside a known prefix or folder is a damaged record and stops the command.
 - A branch for main carries no records (`tools/handover_check.sh` refuses one); its commits name the ticket they close
   with a `Fixes: ID` trailer, and land.sh refuses a trailer naming a ticket no record holds.
 - A branch handed over for a ticket must name it in a `Fixes:` or `Root:` trailer (FIX.1189). A record claims the branch
@@ -229,29 +241,29 @@ python3 tools/task_index.py check                              # "Records checke
   origin's copy of that name is merged. `tools/handover_check.sh` fails such a branch without the trailer, land.sh refuses
   it (exit 5, before the merge; `--sha` and text-only landings too) and land_package.sh drops it before merging it. Fix it
   with the trailer, or move the record back to `fixing` when the branch does not finish the ticket.
-- A task's remaining scope and status say what is left; set `needs-verification` for done-but-unseen, not `done`.
+- A task's remaining scope and status say what is left; set `needs-verification` for finished work; it closes by the rule of ADR 0521.
 
 ## Screenshot check
 
 For new tickets follow [the evidence route](../agents/issue-tracker.md#refine-once-before-fixing).
 A usable saved pose gives the reported room its player view and overview, plus requested sides.
-A retake restores the fuller set and adds the named direction. A routed pass waits for independent review.
+A retake restores the fuller set and adds the named direction. A pass closes a reviewed ticket (ADR 0521).
 
-**For**: no ticket reaches the user's page unchecked. The landing (land.sh, so land_package.sh) routes each visual ticket a landed
+**For**: no ticket reaches the user's page unchecked. The landing (land.sh, so land_package.sh) stages each ticket with a stored request camera a landed
 commit's `Fixes:` trailer names (`tools/land_stages.py`) to stage `shots` and writes `landed: "<sha> <day>"` into its record,
 in one commit beside the CHANGELOG entry. The trailer is the ONLY source of "landed" (FIX.791): an id in a subject, a body, a
 branch field or a file name lands nothing, so an intake, verdict or triage commit can never put a ticket on the page.
 A fix commit carries it in its last paragraph, like `Changelog:` (`Fixes: MAPEDIT.1119, MAPEDIT.795`); name only the tickets
-the branch really changed, never one it left. The package prints those tickets' rooms (tools/room_fingerprint.gd --rooms) on
+the branch really changed, never one it left. The package prints those tickets' rooms (tools/room_fingerprint.gd --rooms: the room's view and the space roots and side doors a window draws for it, tools/lib/space_roots.gd) on
 main's world before its merges and on the landed world after; tools/room_changes.py writes per ticket whether they changed
 (<storage>/room-changes/ID.json, steps.log "room changes: N changed, M UNCHANGED"); an UNCHANGED ticket goes back to the
 pool at the feed with a `## Verification DAY: failed` section (steps.log "feed: held"), so it never waits for pictures;
-capture shows the word to the verifier and apply refuses a pass on an unchanged room (FIX.791 step 5). After each package the coordinator runs:
+two prints of different formats (the file's `_format`) give no word: no ticket is judged changed or unchanged and the pictures decide; capture shows the word to the verifier and apply refuses a pass on an unchanged room (FIX.791 step 5). After each package the coordinator runs:
 
 ```
 python3 tools/verify_tickets.py capture --queue          # or IDS...; --plan-only; --local (this machine's Godot)
 python3 tools/verify_tickets.py judge DIR                      # the independent verifier's brief
-python3 tools/verify_tickets.py apply DIR/verdicts.json        # on ledger at once: pass -> review (legacy user), fail -> open backlog
+python3 tools/verify_tickets.py apply DIR/verdicts.json        # on ledger at once: pass -> done if reviewed, fail -> open backlog
 ```
 
 For legacy tickets `capture` plans up to three rooms (the request's viewed and current room, numbers in the title, a FIX's named
@@ -308,7 +320,7 @@ The standing rules behind the skill indemma-run-batch (moved from AGENTS.md, 202
 **For**: report branch, SHA and gate evidence so the integrator can land without asking.
 
 ```
-tools/quick_gate.sh --landing --add-test=editor_smoke  # hand-over gate plus the editor check
+tools/quick_gate.sh --landing --add-test=clashes_smoke  # hand-over gate plus the clash check
 tools/handover_check.sh --what="FEAT.80 mput in worlds" --left="a look in the live editor"
 git push -u origin feat/my-edits
 ```

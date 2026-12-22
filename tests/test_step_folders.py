@@ -18,7 +18,7 @@ from unittest import mock
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
-from bake import recipe, step_folders  # noqa: E402
+from bake import place, recipe, step_folders  # noqa: E402
 from bake.shared import manifest, paths as store_paths, store as piece_store  # noqa: E402
 
 UNCHECKED = ("1", "1s", "12")
@@ -110,6 +110,9 @@ class Declared(unittest.TestCase):
         wrong = sorted("%s from %s, its last writer is %s" % (name, placed.get(name), last[name]) for name in manifest.OUTPUTS
                        if placed.get(name) != last[name])
         self.assertEqual(wrong, [])
+
+    def test_the_place_step_copies_every_file_it_links(self):
+        self.assertEqual(sorted(set(step_folders.links("11")) - set(manifest.OUTPUTS) - {place.STAMP}), [], "linked, but place.py leaves it out")
 
     def test_every_path_under_the_work_folder_is_the_steps_own(self):
         problems = []
@@ -262,6 +265,7 @@ class MapStamps(unittest.TestCase):
     def test_a_change_of_their_code_is_a_bake_change_and_the_pandora_map_is_none(self):
         from bake import bake_inputs, needs
         from bake.shared import manifest
+        triggers, reach = bake_inputs.trigger_paths(), manifest.godot_reach()
         for tag in ("1m", "1r", "1t"):
             code = recipe.RELEASE_STEPS[tag]
             python = [code.entry] + [entry for name in code.rows for entry in manifest.step_row(name).python]
@@ -269,7 +273,7 @@ class MapStamps(unittest.TestCase):
                                         for module in python]
             self.assertTrue(files, tag)
             for rel in files:
-                self.assertNotEqual(bake_inputs.kind_of_path(rel), "not", (tag, rel))
+                self.assertNotEqual(bake_inputs.kind_of_path(rel, triggers, reach), "not", (tag, rel))
         self.assertNotIn("arg:pandora", needs.now("/nowhere/map.xml")["inputs"])
         self.assertNotIn("pandora", needs.HELD_ARGUMENTS)
 
@@ -457,6 +461,46 @@ class Runner(StepProject, unittest.TestCase):
                                                      os.path.join(self.work, "c", "out", "three.txt")])
         self.assertEqual(code, 0, self.log("c"))
 
+    def run_module(self, source):
+        code = os.path.join(self.tmp, "code")
+        os.makedirs(os.path.join(code, "foldtest"))
+        for name, text in (("__init__.py", ""), ("entry.py", source)):
+            with open(os.path.join(code, "foldtest", name), "w") as handle:
+                handle.write(text)
+        self.steps["a"] = recipe.Code(writes=("one.txt",), entry="foldtest.entry")
+        with mock.patch.dict(os.environ, {"PYTHONPATH": code + os.pathsep + ROOT}):
+            status = step_folders.run("a", self.work, [sys.executable, "-m", "foldtest.entry", os.path.join(self.work, "a", "out", "one.txt")])
+        self.assertEqual(status, 0, self.log("a"))
+
+    def test_a_step_its_workers_and_its_children_run_with_numpys_wish_for_huge_pages_off(self):
+        os.environ.pop("NUMPY_MADVISE_HUGEPAGE", None)
+        self.run_module("import json, multiprocessing, subprocess, sys\n"
+                        "import numpy\n"
+                        "ask = numpy._core.multiarray._get_madvise_hugepage\n"
+                        "def worker(_):\n    return ask()\n"
+                        "with multiprocessing.get_context('fork').Pool(1) as pool:\n    said = [ask()] + pool.map(worker, [0])\n"
+                        "child = 'import numpy; print(int(numpy._core.multiarray._get_madvise_hugepage()))'\n"
+                        "said.append(bool(int(subprocess.run([sys.executable, '-c', child], capture_output=True, text=True, check=True).stdout)))\n"
+                        "with open(sys.argv[1], 'w') as handle:\n    json.dump(said, handle)\n")
+        with open(os.path.join(self.work, "a", "out", "one.txt")) as handle:
+            self.assertEqual(json.load(handle), [False, False, False])
+
+    def test_the_log_names_the_user_and_system_seconds_of_a_step_with_its_workers(self):
+        self.run_module("import json, multiprocessing, os, sys, time\n"
+                        "def worker(_):\n"
+                        "    while time.process_time() < 0.6:\n        os.stat('/')\n"
+                        "    used = os.times()\n    return used.user, used.system\n"
+                        "with multiprocessing.get_context('fork').Pool(2) as pool:\n    used = pool.map(worker, range(2), chunksize=1)\n"
+                        "    pool.close()\n    pool.join()\n"
+                        "with open(sys.argv[1], 'w') as handle:\n    json.dump(used, handle)\n")
+        found = re.findall(r"^step seconds, child processes included: user ([0-9.]+), system ([0-9.]+)$", self.log("a"), re.M)
+        self.assertEqual(len(found), 1, self.log("a"))
+        with open(os.path.join(self.work, "a", "out", "one.txt")) as handle:
+            workers = json.load(handle)
+        for said, spent in zip(found[0], zip(*workers, strict=True), strict=True):
+            self.assertGreaterEqual(float(said) + 0.1, max(spent))
+        self.assertGreaterEqual(sum(map(float, found[0])), 0.6)
+
     def test_a_done_step_is_not_run_again_and_a_removed_one_is(self):
         self.run_all()
         self.ran()
@@ -466,15 +510,15 @@ class Runner(StepProject, unittest.TestCase):
         self.run_all()
         self.assertEqual(self.ran(), ["b", "c"])
 
-    def map_step(self, seed, form):
-        self.steps["a"] = recipe.Code(writes=("one.txt",), sources=True)
+    def map_step(self, seed, form, sources=("map",)):
+        self.steps["a"] = recipe.Code(writes=("one.txt",), sources=sources)
         standard = "echo a >> %s; echo one > %s/a/out/one.txt" % (self.counter, self.work)
         return {"a": ["bash", "-c", standard, "x"] + form(seed)}
 
-    def check_map_change(self, seed, form):
+    def check_map_change(self, seed, form, sources=("map",)):
         with open(os.path.join(seed, "map.txt"), "w") as handle:
             handle.write("room 1\n")
-        first = self.map_step(seed, form)
+        first = self.map_step(seed, form, sources)
         for tag in self.steps:
             self.assertEqual(step_folders.run(tag, self.work, first.get(tag) or self.command(tag)), 0)
         self.ran()
@@ -491,7 +535,7 @@ class Runner(StepProject, unittest.TestCase):
     def test_a_changed_map_runs_the_step_and_the_same_output_leaves_the_later_steps_done(self):
         seed = os.path.join(self.tmp, "map")
         os.makedirs(seed)
-        self.check_map_change(seed, lambda path: ["--map=" + path])
+        self.check_map_change(seed, lambda path: ["--map=" + path], sources=True)
 
     def test_a_map_given_as_two_words_counts(self):
         seed = os.path.join(self.tmp, "map")
@@ -1118,8 +1162,12 @@ class NineWritesTheManifestOnly(unittest.TestCase):
 
 
 class VerifyDataFiles(unittest.TestCase):
-    def test_step_ten_names_the_data_files_verify_reads(self):
-        self.assertEqual(sorted(recipe.RELEASE_STEPS["10"].data), ["data/count_bands.json", "data/world/mouths_hand.json"])
+    def test_both_verify_steps_name_the_data_files_verify_reads(self):
+        from bake.shared import count_bands
+        from bake.verification import checks
+        read = sorted([os.path.relpath(path, manifest.PROJECT) for path in (count_bands.TABLE, checks.OWN_BANDS)] + [checks.MOUTHS_HAND])
+        for tag in ("7y", "10"):
+            self.assertEqual(sorted(recipe.RELEASE_STEPS[tag].data), read, tag)
 
 
 class DataReads(unittest.TestCase):
@@ -1130,30 +1178,87 @@ class DataReads(unittest.TestCase):
             self.assertIn("data/vocab/", recipe.RELEASE_STEPS[tag].data, tag)
         self.assertIn("data/world/terrain_facts_hand.json", recipe.RELEASE_STEPS["8i"].data)
 
-    def test_a_data_read_a_step_does_not_name_is_listed(self):
-        record = {"reads": [["file", "data/vocab/x.json", None], ["file", "data/world/map_lineage.json", None],
-                            ["file", "data/overlays/regions.json", None], ["file", "work/8i/in/a", None]]}
-        steps = {"a": recipe.Code(data=("data/vocab/",)), "b": recipe.Code(sources=True, data=("data/world/map_lineage.json",)),
-                 "c": recipe.Code()}
-        with mock.patch.object(recipe, "RELEASE_STEPS", steps):
-            self.assertEqual(step_folders.undeclared_data_reads("a", record), ["data/overlays/regions.json", "data/world/map_lineage.json"])
-            self.assertEqual(step_folders.undeclared_data_reads("b", record), ["data/vocab/x.json"])
-            self.assertEqual(len(step_folders.undeclared_data_reads("c", record)), 3)
-
-    def test_a_part_of_a_keyed_table_is_the_record_s_own_and_no_undeclared_read(self):
-        record = {"reads": [["view", "data/props/imported_pieces.json#*.gem", None], ["file", "data/vocab/x.json", None]]}
-        with mock.patch.object(recipe, "RELEASE_STEPS", {"a": recipe.Code()}):
-            self.assertEqual(step_folders.undeclared_data_reads("a", record), ["data/vocab/x.json"])
-
-    def test_the_folder_of_an_input_and_the_map_lineage_are_named_by_the_inputs(self):
-        record = {"reads": [["file", "data/world/readings", None], ["file", "data/world/readings/bree.jsonl.gz", None],
-                            ["file", "data/world/map_lineage.json", None], ["file", "data/world/bake.json", None]]}
-        with mock.patch.object(recipe, "RELEASE_STEPS", {"a": recipe.Code(sources=True)}):
-            self.assertEqual(step_folders.undeclared_data_reads("a", record), [])
-
     def test_the_steps_that_read_the_bake_recipe_and_readings_hold_the_sources(self):
         for tag in ("2", "2p", "3l", "3", "3r"):
             self.assertTrue(recipe.RELEASE_STEPS[tag].sources, tag)
+
+
+class HandLayers(StepProject, unittest.TestCase):
+    """A step that opens the map or a hand layer declares it, or the step's check stops it with the file's name (FIX.1402)."""
+
+    LAYER = "data/overlays/regions.json"
+    PART = LAYER + "#land"
+
+    def setUp(self):
+        super().setUp()
+        from bake import bake_inputs
+        self.write({"regions": {"shire": {"land": {"hills": 1}, "note": "first"}}})
+        whole = bake_inputs.input_sums
+        patch = mock.patch.object(bake_inputs, "input_sums", lambda arguments=None, project=None, *, names=None: whole(None, self.project, names=names))
+        patch.start()
+        self.addCleanup(patch.stop)
+
+    def write(self, doc):
+        path = os.path.join(self.project, self.LAYER)
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "w") as handle:
+            json.dump(doc, handle)
+
+    def checked(self, reads=(), layers=(), **declared):
+        self.steps["a"] = recipe.Code(writes=("one.txt",), **declared)
+        step_folders.prepare(self.work, "a", self.command("a"))
+        with open(os.path.join(self.work, "a", "out", "one.txt"), "w") as handle:
+            handle.write("one\n")
+        step_folders.check(self.work, "a", {"reads": [["file", name, None] for name in reads], "layers": list(layers), "kinds": {}})
+        return step_folders._done_record(self.work, "a")
+
+    def refused(self, *args, **declared):
+        with self.assertRaises(step_folders.Broke) as caught:
+            self.checked(*args, **declared)
+        return str(caught.exception)
+
+    def test_an_undeclared_layer_stops_the_step_with_its_name(self):
+        self.assertIn("opened " + self.LAYER, self.refused([self.LAYER]))
+        self.assertIsNone(step_folders._done_record(self.work, "a"))
+
+    def test_a_layer_that_came_with_a_kept_result_counts_as_opened(self):
+        self.assertIn("opened " + self.LAYER, self.refused([], [self.LAYER]))
+
+    def test_the_map_opened_undeclared_stops_the_step(self):
+        self.assertIn("opened the map", self.refused(["data/map/rooms.json"]))
+        self.assertIn("opened the map", self.refused(["data/map/rooms.json"], data=(self.LAYER,)))
+
+    def test_another_source_does_not_cover_a_layer(self):
+        self.assertIn(self.LAYER, self.refused([self.LAYER], sources=("map", "data/overlays/readings.json")))
+
+    def test_the_sources_of_a_transformer_watch_nothing(self):
+        with mock.patch.dict(recipe.TRANSFORMERS, {"made.up": None}):
+            self.steps["a"] = recipe.Code(entry="made.up", sources=True)
+            self.assertFalse(step_folders.watches("a", self.LAYER))
+            self.assertFalse(step_folders.watches("a", "map"))
+
+    def test_each_way_of_declaring_a_layer_is_taken(self):
+        for declared in ({"sources": True}, {"sources": (self.LAYER,)}, {"sources": (self.PART,)}, {"data": (self.LAYER,)}, {"reads": (("store", "entry"),)},
+                         {"reads": (("data", self.LAYER),)}):
+            with self.subTest(declared):
+                self.steps["a"] = recipe.Code(**declared)
+                self.assertTrue(step_folders.watches("a", self.LAYER))
+
+    def test_map_pieces_declare_the_map_and_no_layer(self):
+        self.steps["a"] = recipe.Code(reads=(("store", "room"),))
+        self.assertTrue(step_folders.watches("a", "map"))
+        self.assertFalse(step_folders.watches("a", self.LAYER))
+        self.steps["a"] = recipe.Code(reads=(("store", "entry"),))
+        self.assertFalse(step_folders.watches("a", "map"))
+
+    def test_a_declared_part_wakes_the_step_when_it_changes_and_only_then(self):
+        done = self.checked([self.LAYER], sources=(self.PART,))
+        self.assertEqual(done["layers"], [self.LAYER])
+        self.assertTrue(step_folders.done(self.work, "a"))
+        self.write({"regions": {"shire": {"land": {"hills": 1}, "note": "second"}}})
+        self.assertTrue(step_folders.done(self.work, "a"))
+        self.write({"regions": {"shire": {"land": {"hills": 2}, "note": "second"}}})
+        self.assertIn("sources changed", step_folders.why_not(self.work, "a"))
 
 
 class FarTilesReach(unittest.TestCase):

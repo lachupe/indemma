@@ -178,7 +178,7 @@ ARCH.17: the `src/runtime/app/` controllers called each other and read the explo
    is handed in (`RoomMenu.popup` is `room_context`).
 4. **Methods, not lambdas, into what the ports hold.** A controller registers its own methods with the lifecycle, the
    menus or a signal of a port's object: a GDScript lambda holds its RefCounted controller, which holds the ports,
-   which hold the lifecycle, and the cycle is never freed (editor_smoke's leak count, 2026-10-31).
+   which hold the lifecycle, and the cycle is never freed (a leak count found it, 2026-10-31).
 5. **The ratchet** `explorer_reach` counts `explorer.` and `MapExplorer` per file of `src/runtime/app/`; a ported file is at 0
    and leaves the allowlist. Ported: `LogOffController`, `StartController`, `ZoneController`, `RoomMenu`, `CommandRunner`, `InputController`,
    `Walker` (the eased `room_scale` is the walker's now), `DiscoveryController`, `MainMenu`, `Navigator` (the body's came-from side, the under-rock flag and the pace of the steps are `BodyContext` members; `UiContext.refresh_present()`, `MapContext.horizon_view`), `CameraController` (its zoom, facing and
@@ -287,7 +287,7 @@ config to a made ctx and to what `RoomBands` assigns. The CPU hashes behind the 
    tests; timing checks live in the nightly tier. Checked by `tests/frame_budget_smoke.gd`.
 9. **The overlay save never overwrites a newer file.** `OverlayDocument` compares the file on disk with what it read
    or last saved. If it differs, the game writes its own version beside it and says so. Checked by
-   `tests/editor_smoke.gd`.
+   `tests/overlay_disk_guard_smoke.gd`.
 10. **A move changes no logic; a logic change moves no code.** A function group moved out of a large file keeps its
     callers working through one-line forwarders until they are repointed. The explorer's menu and input methods
     listed above stay as forwarders for good. This is a review rule; the equivalence checks in

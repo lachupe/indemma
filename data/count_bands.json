@@ -46,11 +46,6 @@
   "gem_thresholds": "a gem's door threshold off its way's floor is a defect",
   "layout_pieces": "a room of the world's frame whose storey or rectangle in the edge table's world rows (the room steps' layout) is not the baked layout's pieces' (the game's) had its edges, sides and room facts decided on a layout the game never draws (the storey drop decided after the room steps, hunt 2026-12-09)",
   "gem_rims": "a gem bed's side that drops more than the land between can ease and is no owned stone cliff is a defect (FIX.688 R15)",
-  "gems_drawn": "a place built from parts that the bake did not lay and draw falls back to its old drawing: a defect",
-  "gem_channels": "a river led through a place that is dry, at another level or not cut to its bed anywhere is a defect",
-  "gem_rings": "a ring of wall with an open stretch, a module off its line or a module in an opening is a defect",
-  "hand_slopes": "a hand slope whose land falls under the lower of its two floors is a defect",
-  "standing_houses": "a standing house off its door size (a scene of its own size also off its plan), on a pad in a river, or with a way down over one is a defect",
   "landmarks": "an accepted landmark that does not hold is a defect"
  },
  "counting": {

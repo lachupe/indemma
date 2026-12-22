@@ -137,7 +137,7 @@ static func drawn_of(catalogue: MapCatalogue, record: Dictionary, way: Dictionar
 ## a mouth). {"look": one of LOOKS, "why": a `none`'s reason, "sill": a bank way's sill over the river (BankMouth.SILL, else 0),
 ## "whole": the whole free rock (`free_rock`, KNOB_FREE), "clear": its back on the side line, clear of a town's footprint across the side
 ## (104383 S into the Grey Havens: town_across(), a placement input)}. A way the bake wrote no word for (a made-up map's; a world without
-## the table is rebaked, tests/test_wayin_drawn.py holds every way of the world to its word) is said and drawn as the plain inset.
+## the table is rebaked, the bake's check way_in_words holds every way of the world to its word) is said and drawn as the plain inset.
 ## The leaf or the cover of the way is never the mouth's: WayObject draws it (way.side_drawn).
 static func look_of(catalogue: MapCatalogue, record: Dictionary, way: Dictionary = {}) -> Dictionary:
 	way = EntranceModels.way_of(catalogue, record, way) if catalogue != null else way

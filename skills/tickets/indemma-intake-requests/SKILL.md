@@ -24,6 +24,8 @@ becomes a ticket by itself (the user, 2026-11-07: "I would like the mapedits to 
    why) as a ticket with a `## Cases to check` table, and open it for the user with `tools/accept.py ID` (the page shows
    each case's room; the pictures are in the storage `request-shots/` folder), or a picture page when the user is remote.
    The user's verdicts decide: take → `accept --write`; drop → `reject ID --reason="..."`.
+   A request filed as another kind than a map edit carries its link: `tools/task_index.py new ... --request=REQUEST_ID` (32 hex
+   digits, or the MAPEDIT it comes from). Without it its camera is unclear and the ticket cannot close (ADR 0521).
 5. Group the filed map edits by place for the batches (mapedit-process step 3); tell the coordinator the new ticket ids.
 
 ## Nothing stays on the Worker (2026-12-02)

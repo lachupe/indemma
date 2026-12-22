@@ -9,6 +9,7 @@ ticket, and the open fields only fall (tests/hand_field_answers_ratchet.json).
 import json
 import os
 import re
+import sys
 import unittest
 
 from bake.inputs import hand_receipts as hr
@@ -16,7 +17,10 @@ from bake.layout_py import overlay_check
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RATCHET = os.path.join(ROOT, "tests", "hand_field_answers_ratchet.json")
-TICKET = re.compile(r"^(FIX|FEAT|PERF|MAPEDIT)\.\d+$")
+sys.path.insert(0, os.path.join(ROOT, "tools"))
+import ticket_ids  # noqa: E402
+
+TICKET = re.compile(rf"^{ticket_ids.ID}$")
 
 
 class HandFieldAnswers(unittest.TestCase):
