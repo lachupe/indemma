@@ -286,6 +286,7 @@ func follow_discovery() -> void:
 	pieces.forget_lit()
 	if whole:
 		remask(built.keys())
+		renew_turned(built.keys())
 		return
 	var affected: Dictionary[Vector4i, bool] = {}
 	for room: String in rooms:
@@ -293,6 +294,13 @@ func follow_discovery() -> void:
 			if built.has(tile):
 				affected[tile] = true
 	remask(affected.keys())
+	renew_turned(affected.keys())
+
+func renew_turned(tiles: Array) -> void:
+	for tile: Vector4i in tiles:
+		if built.has(tile) and HouseSecret.turned(built[tile], catalogue):
+			release(tile)
+			_ring_dirty = true
 
 func _renew_tile(tile: Vector4i, id: int) -> void:
 	var node: Node3D = built.get(tile)

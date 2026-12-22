@@ -119,6 +119,8 @@ static func _runs(catalogue: MapCatalogue, id: String, side: int) -> Array[Vecto
 	var direction := Grid.SIDES[side]
 	var face := {}
 	if not ExitRule.of_room(catalogue.rooms, id, direction).is_empty():
+		if HouseSecret.closes(catalogue, WayRecords.side_row(catalogue, id, direction)):
+			return front_runs({}, Vector3.ZERO)
 		face = HouseDoor.entry_face(catalogue, id, direction)
 		var far := TypedRead.text(face, "far")
 		if far.is_empty() or BakedRooms.sky(catalogue, far) != BakedRooms.ROOFED:

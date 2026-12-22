@@ -4,10 +4,12 @@ extends Node3D
 const COVER: String = "cover"
 const LEAF: String = "leaf"
 const NOTHING: String = "none"
+const WALLED: String = "walled"
 const MARKER: String = "marker"
 const MARKER_NODE: String = "WayMarker"
 const COVER_WHOLE: float = 0.75
 const COVER_NODE: String = "WayCover"
+const WALLED_NODE: String = "WayWalled"
 const LEAF_NODE: String = "WayLeaf"
 const FRAME_NODE: String = "WayFrame"
 const HOLDER: String = "Ways"
@@ -24,6 +26,7 @@ var made: int = 0
 var label: Label3D = null
 var held_open: bool = false
 var over_wall: String = ""
+var walled: bool = false
 
 var _catalogue: MapCatalogue = null
 var _doors: Node = null
@@ -407,7 +410,7 @@ static func thickness_of(row_in: Dictionary, f: String) -> float:
 	return float(size[2]) if size.size() == 3 and float(size[2]) > 0.0 else LEAF_DEPTH
 
 func draw_state(open: bool, found: bool) -> void:
-	var now: String = MARKER if not over_wall.is_empty() else filling(row, face, open, found)
+	var now: String = MARKER if not over_wall.is_empty() else WALLED if walled else filling(row, face, open, found)
 	if now == shown:
 		if now == LEAF:
 			swing(open, true)
@@ -420,10 +423,12 @@ func draw_state(open: bool, found: bool) -> void:
 		remove_child(child)
 		child.queue_free()
 	if label != null:
-		label.visible = now != COVER
+		label.visible = not now in [COVER, WALLED]
 	match now:
 		COVER:
 			fade_with_side(cover_node())
+		WALLED:
+			walled_node()
 		LEAF:
 			fade_with_side(leaf_node())
 			swing(open, false)
@@ -641,7 +646,8 @@ func _on_secrets(_id: String, _direction: String) -> void:
 func refresh() -> void:
 	if label == null and _catalogue != null and is_found() and room_view() != null:
 		labelled(room_view())
-	draw_state(held_open or is_open(), is_found())
+	walled = HouseSecret.closes(_catalogue, row)
+	draw_state(held_open or is_open(), is_found() or HouseSecret.known(_catalogue, row))
 
 static func hold_open(view: Node3D, open: bool) -> void:
 	for way: WayObject in of_view(view):
@@ -757,6 +763,13 @@ func cover_node() -> Node3D:
 		"course":
 			course_cover(node, cover, size, view)
 	return node
+
+func walled_node() -> void:
+	var size := window_size()
+	var node := Node3D.new()
+	node.name = WALLED_NODE
+	node.add_child(collider(size, Vector3.UP * size.y * 0.5))
+	add_child(node)
 
 func kit_cover(node: Node3D, cover: Dictionary, size: Vector3, view: MapRoomView) -> void:
 	var family: String = str(cover.get("family", ""))

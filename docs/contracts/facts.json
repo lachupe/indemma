@@ -11782,6 +11782,28 @@
    "state": "settled"
   },
   {
+   "id": "way.side_concealed",
+   "sees": "whether the wall of a planned house shows nothing of a hidden door: with Discovery on, a door that hides from at least one side (its face `secret` and `covered`), not found, and whose open side the player has not been to. One answer for the whole way, so its wall, frame, leaf, cover and pavement agree; with Discovery off no side is concealed. A wall of no planned house keeps its cover (way.side_drawn)",
+   "stage": "6 game",
+   "owner": "src/runtime/profile/discovery_policy.gd:side_concealed",
+   "record": "data/world/ways.json.gz#sides rows[].faces.a|b.secret and .covered; the finds and the rooms entered are the profile's (DiscoveryPolicy.secrets, visited); src/runtime/houses/house_secret.gd adds whether a planned house's wall stands there",
+   "readers": [
+    "src/runtime/houses/house_secret.gd",
+    "src/runtime/houses/street_dressing.gd",
+    "src/runtime/rooms/way_object.gd",
+    "src/runtime/world/side_kit_draw.gd",
+    "src/runtime/world/side_draw.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/house_secret_smoke.gd"
+   ],
+   "drawn_check": "tests/house_secret_smoke.gd (the wall of an unfound door is, piece for piece, the wall of a side without a door; a find or a visit draws it again)",
+   "ticket": "FIX.1503",
+   "state": "settled"
+  },
+  {
    "id": "status.event",
    "sees": "what a tool did to a branch, ticket, landing or queue, with the time, machine and session. Communications record messages, questions, answers, replies, status notes and acknowledgments, including the user as an author (from the terminal or the status page) and the parent of each answer or reply; the user's acceptance clicks on the status page (answered, delegated, talk, verdict) addressed to the ticket's owner; the user's priority requests from the status page (`priority`: the ticket, the asked and the record's priority, the owner)",
    "stage": "status board",

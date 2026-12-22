@@ -905,6 +905,15 @@ static func rail_brow(holder: Node3D, catalogue: MapCatalogue, edge: String, soc
 	var into := placed.affine_inverse() * Transform3D(Basis.IDENTITY, Vector3(tile.z * SidePieces.TILE, 0.0, -tile.w * SidePieces.TILE))
 	yard_fence(holder, centre, normal, BROW_RAIL, 0.0, line.w, func(point: Vector3) -> float: return layout.ground.drawn_floor(above, into * point))
 
+static func known_spans(holder: Node3D, catalogue: MapCatalogue, way: Dictionary, spans: Array) -> Array:
+	HouseSecret.note(holder, catalogue, [way])
+	return HouseSecret.whole(spans) if HouseSecret.closes(catalogue, way) else spans
+
+static func known_window(holder: Node3D, catalogue: MapCatalogue, owner: String, side: String, way: Dictionary) -> Dictionary:
+	var own := WayRecords.side_row(catalogue, owner, side)
+	HouseSecret.note(holder, catalogue, [way, own])
+	return {} if HouseSecret.closes(catalogue, own) else TypedRead.dict(HouseDoor.entry_face(catalogue, owner, side), "window")
+
 func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: MapCatalogue) -> Vector2i:
 	var finishes: Dictionary = BuildingIndex.resolved(catalogue, "finishes")
 	var sockets := BuildingIndex.resolved(catalogue, "sockets")
@@ -956,6 +965,7 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 		if not spans.is_empty():
 			var bed := wall_bed(catalogue, edge_rooms, tile.y, seats[0].x)
 			var way := TypedRead.dict(WayRecords.sides(catalogue), edge) if course.is_empty() else TypedRead.dict(course, "way")
+			spans = known_spans(holder, catalogue, way, spans)
 			var faces := TypedRead.dict(way, "faces")
 			for face: Dictionary in faces.values():
 				if sockets.has(TypedRead.text(face, "room")):
@@ -981,7 +991,7 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 			if owners == 1 and seats.size() == 1:
 				var side := int(seats[0].z)
 				var plan_finish := TypedRead.dict(finishes, owner)
-				var window := TypedRead.dict(HouseDoor.entry_face(catalogue, owner, Grid.SIDES[side]), "window")
+				var window := known_window(holder, catalogue, owner, Grid.SIDES[side], way)
 				timbers = HouseKitCrown.ground_frame(plan_finish, owner, Grid.SIDES[side], window)
 				var normal := RectIndex.side_normal(side)
 				if not timbers.is_empty():

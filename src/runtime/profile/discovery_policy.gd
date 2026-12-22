@@ -209,6 +209,20 @@ func row_found(row: Dictionary) -> bool:
 			return true
 	return false
 
+static func hides(face: Dictionary) -> bool:
+	return TypedRead.flag(face, "secret") and TypedRead.flag(face, "covered", true)
+
+static func hidden_side(row: Dictionary) -> bool:
+	return TypedRead.dict(row, "faces").values().any(hides)
+
+func side_concealed(row: Dictionary) -> bool:
+	if not enabled or not hidden_side(row) or row_found(row):
+		return false
+	for face: Dictionary in TypedRead.dict(row, "faces").values():
+		if not hides(face) and visited.has(TypedRead.text(face, "room")):
+			return false
+	return true
+
 func way_found(map: MapCatalogue, id: String, direction: String) -> bool:
 	var row: Dictionary = WayRecords.side_row(map, id, direction)
 	return _found(id, direction) if row.is_empty() else row_found(row)
