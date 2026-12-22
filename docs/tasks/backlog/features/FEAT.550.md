@@ -118,3 +118,20 @@ The user, 2026-12-17 (verbatim): "Partly done, work left: ... * Five sound-conte
   in [docs/plan/sound.md, Recordings still needed (2026-12-17)](../../../plan/sound.md#recordings-still-needed-2026-12-17),
   with the CC0 candidates already in keep (Kenney RPG Audio doors, coins, cloth). The routes from CharItems' typed item
   events and the door state are built when their takes are chosen.
+
+## Slice 2026-12-22 (branch feat/sound-takes-1222, WIP b389f59400)
+
+- Wired, not run in Godot: ThingSounds (fact `sound.thing`) plays items moved, worn and wielded by matter, coins for a
+  purchase or sale, a door's swing by its baked leaf and material at its side of the room, a level gained and your death;
+  FightSounds adds a body falling. New switches Items and Doors in Settings > Sound.
+- Takes: 61 new files from the CC0 recordings already in keep, chosen by name and measurement, heard by nobody. The same
+  branch holds takes for FEAT.564 (quay, barracks, guild, graveyard, stable without a snort, the indoor tone), for the
+  room words (fire, rustling, voices, tavern, marching, rumble, wind, lava, hiss, bats, rats, screech, scratching) and
+  for storm and snow. A camp's own bed is silent now: its fire sounds from the fire.
+- Green: test_sound_catalogue, test_fact_owners, test_sound_levels (one blade take was swapped after it, measured alone),
+  test_readings_sound, test_bed_stingers, test_audio_no_game_text.
+- Next: the user listens at `<storage>/sounds-1222/page/index.html` and marks what is wrong; apply the verdicts; import;
+  run thing_sounds, door_state, point_sounds, place_bed, audio_command, sound_mix and fight_sounds smokes; commit the two `.uid` files; fresh
+  review; push the sounds pack to the store; hand over. Do not land before that.
+- Still without a trigger: eating and drinking, locks, mobs noticing you and idling, arrows in flight, thunder. Takes are
+  on the same page. Still without a recording: the deathtrap scream, a horse's snort, an owl, frogs.
