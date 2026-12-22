@@ -72,3 +72,7 @@ One fault left: a rule changed while a save runs can be lost when the rules are 
 ## Note 2026-12-22
 
 Repaired after the second review: held edits are carried over every replaced file, a restored file is a byte copy, Edit asks the engine for the rule as it is now. Branch fix/settings-rules-1222 @ 6030f60d08, two reviews done, tests queued.
+
+## Note 2026-12-22
+
+fix/settings-rules-1222 does not land: Client's merge/client-1222 rebuilds the same saving and covers this ticket (comparison: <storage>/topics/ux-review-1221/rules-overlap.md, by reading). Small remainders went to Client on the board. Close when that branch has landed and the remainders are done.
