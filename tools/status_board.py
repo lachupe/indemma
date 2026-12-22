@@ -937,7 +937,7 @@ def queue(board: dict, now: datetime.datetime, shown: int = LANDED_SHOWN) -> dic
                             f"handed over {name} @ {place['sha'][:10]}", ready.get("machine", "")))
         waiting[-1].update(session_id=ready.get("session", ""), activity="Waiting", detail="for the coordinator to take it",
                            branches=[name], sha=place["sha"], landing=landing_of(board, [name], now, place["sha"]),
-                           moved=status_landings.moved(place))
+                           moved=" · ".join(filter(None, [status_landings.moved(place), *place["marks"]])))
     baking = [one for one in waiting if one["landing"].get("bake")]
     waiting = [one for one in waiting if not one["landing"].get("bake")]
     landed = []
@@ -993,7 +993,7 @@ def few(tickets: list[str], shown: int = TICKETS_SHOWN) -> str:
 def place_bits(one: dict, now: datetime.datetime) -> list[str]:
     if one["state"] == "planned":
         kind = one["landing"].get("label", "")
-        bits = [kind, f"running in {one['running']}" if one["running"] else "", status_landings.moved(one), one["ended"]]
+        bits = [kind, f"running in {one['running']}" if one["running"] else "", status_landings.moved(one), one["ended"], *one["marks"]]
     else:
         bits = [plural(one["commits"], "commit"), f"{span(age_hours(now, one['committed']))} old",
                 "" if one["pushed"] else "not pushed", one["ended"]]

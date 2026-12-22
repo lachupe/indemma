@@ -70,7 +70,7 @@ class Requests(unittest.TestCase):
                      f"Hand-overs: (2) FIX.1414, fix/a @ {TIP}: for your ONE combined gate, NOT yet for landing. I send PLEASE LAND after the pictures.",
                      f"House kit: fix/a is now {TIP[:10]} (last fixes merged). NOT the final SHA yet, that follows by 11:30.",
                      f"I need arch: import, inspector_smoke. Branch fix/a @ {TIP}, worktree x. Please tell me when I may.",
-                     f"PLEASE LAND fix/a @ {TIP} only after the pictures", f"Not a PLEASE LAND fix/a @ {TIP}",
+                     f"Not a PLEASE LAND fix/a @ {TIP}",
                      f"I will send PLEASE LAND fix/a @ {TIP} at noon"):
             data = board(asked(3, text))
             read = status_board.where(data, NOW)
@@ -80,6 +80,40 @@ class Requests(unittest.TestCase):
             self.assertIn("fix/a", shown)
             self.assertIn(shown, status_board.render(data, NOW))
             self.assertIn("Named in a request, read it · 1", status_page.glass(data, NOW))
+
+    def test_innocent_words_and_line_breaks_keep_a_hand_over_waiting_without_a_mark(self):
+        for text in (f"PLEASE LAND fix/a @ {TIP}. The gate timed OUT twice, then passed.", f"Before the next bake PLEASE LAND fix/a @ {TIP}",
+                     f"PLEASE LAND fix/a\n{TIP}", f"PLEASE LAND\nfix/a (FIX.1, reviewed)\nSHA: {TIP}"):
+            one = places(asked(3, text))["fix/a"]
+            self.assertEqual((one["state"], one["sha"][:40], one["marks"]), ("handed over", TIP, []), text)
+
+    def test_a_condition_beside_the_hand_over_is_marked_and_still_waits(self):
+        for words in ("only after the pictures", "once they pass", "when green", "but wait", "until noon", "on hold", "not yet", "only if green"):
+            data = board(asked(3, f"PLEASE LAND fix/a @ {TIP}, {words}"))
+            self.assertEqual(len(status_board.queue(data, NOW)["waiting"]), 1, words)
+            for shown in (status_board.render(data, NOW), status_page.glass(data, NOW)):
+                self.assertIn("has a condition, read m3", shown, words)
+        for text, marked in ((f"PLEASE LAND fix/a @ {TIP}. FIX.1. Not yet: the pictures are missing.", True),
+                             (f"PLEASE LAND fix/a @ {TIP}. FIX.1. Gate passed. No bake. It counts memory after every task.", False)):
+            self.assertEqual("has a condition" in status_board.render(board(asked(3, text)), NOW), marked, text)
+
+    def test_a_later_message_that_names_a_waiting_or_planned_branch_is_marked(self):
+        request, package = asked(5, f"PLEASE LAND fix/a @ {MID}"), planned(4, "p", ("fix/a", MID))
+        mark = "later message names it, read m2"
+        for taken in ((request,), (request, package), (package,)):
+            for text in ("Please leave fix/a out", f"fix/a is now {TIP[:10]}", f"PLEASE LAND fix/a @ {OLD}"):
+                for shown in (status_board.render(board(*taken, asked(2, text, request=False)), NOW),
+                              status_page.glass(board(*taken, asked(2, text)), NOW)):
+                    self.assertIn(mark, shown, text)
+            self.assertNotIn("later message", status_board.render(board(*taken, asked(2, f"PLEASE LAND fix/a @ {TIP}")), NOW))
+            self.assertNotIn("later message", status_board.render(board(asked(6, "about fix/a"), *taken), NOW))
+        for sender, marked in (("s1", True), ("s9", False)):
+            said = asked(2, "fix/a has a fault", to="Shaders", session=sender)
+            self.assertEqual(mark in status_board.render(board(request, said), NOW), marked)
+
+    def test_a_second_branch_beside_a_hand_over_is_to_be_read_without_the_flag(self):
+        read = status_board.where(board(asked(3, f"PLEASE LAND fix/a @ {TIP}. Also fix/b @ {OTHER} is ready.", request=False)), NOW)
+        self.assertEqual([one["branch"] for one in read["named"]], ["fix/b"])
 
     def test_a_later_word_on_a_handed_over_branch_is_shown_beside_it(self):
         read = status_board.where(board(asked(5, f"PLEASE LAND fix/a @ {MID}"),
@@ -218,7 +252,7 @@ class Plan(unittest.TestCase):
                 return status_landings.set_plan(named, words, root, write)
 
             with patch_status_env(INDEMMA_SESSION_ID="lead"):
-                self.assertEqual(plan(["p", f"fix/a@{tip[:10]}"], bake=True)["entries"], [{"branch": "fix/a", "sha": tip}])
+                self.assertEqual(plan(["p", f"fix/a@{tip[:10]}"], bake=True)["entries"][0]["sha"], tip)
                 again = plan(["p"], window="13:00")
                 self.assertEqual((again["entries"][0]["sha"], again["bake"], again["window"]), (tip, True, "13:00"))
                 for words in (["p", f"fix/a@{base}"], ["p", "fix/none"], ["fix/a"], ["q"]):

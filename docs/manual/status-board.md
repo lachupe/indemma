@@ -566,10 +566,15 @@ must send. Read it before a hand-over. The coordinator sets it:
 
 **Hand over** with `tools/status.py say --request --to=coordinator "PLEASE LAND BRANCH @ SHA …"`. The push comes first.
 
-- Only `PLEASE LAND` or `LAND PLEASE` with the branch and a commit of it counts, not a negated one ("not yet", "I will
-  send"). Several branches: `A @ SHA and B @ SHA`, or a list below the words with one `BRANCH @ SHA` at each item's start.
+- Only `PLEASE LAND` or `LAND PLEASE` with the branch and a commit of it counts, not a negated one ("not a PLEASE LAND",
+  "I will send PLEASE LAND"). Several branches: `A @ SHA and B @ SHA`, or a list below the words with one `BRANCH @ SHA` at each item's start.
 - Any other request that names a branch and a commit of it stands under *Named in a request, read it* with an excerpt.
   It does not wait to land. The coordinator reads it and resolves it.
+- "has a condition, read ID" marks a hand-over with after, once, when, wait, until, hold, not yet or only if in its
+  sentence or the two after it, so put a condition there.
+  "later message names it, read ID" marks a waiting or planned branch that a later message to the coordinator, or by its
+  owner, names without being a newer hand-over. The coordinator reads the message; planning the branch again with its
+  SHA clears the second mark.
 - A later `PLEASE LAND` with a newer commit replaces the earlier one. An older commit changes nothing.
 - `WITHDRAW BRANCH @ SHA` takes back that commit and the older ones. A request resolved as blocked, done or superseded
   leaves Waiting; an acknowledgement does not. In the plan the branch then says "withdrawn by X" or "request blocked".

@@ -1118,7 +1118,7 @@ def planned(places: dict, now: datetime.datetime) -> str:
 def named_in_requests(places: dict) -> str:
     return (f'<details id="named-in-requests"><summary>Named in a request, read it · {len(places["named"])}</summary>'
             + "".join(f'<div class="busy-line"><b>{e(one["branch"])}</b> <code>{e(one["sha"][:10])}</code> '
-                      f'<span class="dim">{e(one["by"])} · {linked(one["excerpt"])}</span></div>' for one in places["named"]) + "</details>")
+                      f'<span class="dim">{e(one["by"])} · {e(one["request"].get("id", ""))} · {linked(one["excerpt"])}</span></div>' for one in places["named"]) + "</details>")
 
 
 def not_handed_over(places: dict, now: datetime.datetime) -> str:
