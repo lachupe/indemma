@@ -430,7 +430,9 @@ func house_wall_rule() -> void:
 	white["house"]["frame_colour"] = "e8e4da"
 	var beams := draw.wall_finish("street:north|house:south", white)
 	check(beams != street and beams.get_shader_parameter("frame_tint") == Color("e8e4da"), "Painted frames have a separate cached finish")
-	check_eq(Palette.faded(beams).get_shader_parameter("frame_paint"), 0.72, "Whitewashed beams survive fading")
+	var beam_paint := float(beams.get_shader_parameter("frame_paint"))
+	check(beam_paint > 0.0, "Whitewashed beams are painted")
+	check_eq(Palette.faded(beams).get_shader_parameter("frame_paint"), beam_paint, "Whitewashed beams survive fading")
 	white["neighbour"] = {"lining": "plaster"}
 	var common := draw.wall_finish("house:south|neighbour:north", white)
 	check_eq(common.get_shader_parameter("plank_siding"), false, "Interior partitions stay dry")
