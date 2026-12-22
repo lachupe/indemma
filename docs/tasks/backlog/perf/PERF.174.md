@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "perf"
 renamed_from: []
-owner: "unassigned"
+owner: "Bake"
 verification: {"measurement": "step 8f's log of the next bake that draws all 678 far tiles: its seconds against 405 and 498 before, with cover fields, drawing and packing on lines of their own"}
 topic_plan: "self"
 fast_check: "tests.test_far_levels, tests.test_cover_field, tests.test_step_folders"
 deep_check: "the next bake that draws all far tiles; compare the tiles"
+implementers: ["2745cdd2-aab8-5221-8987-7075e448bfa1", "Bake"]
+stage: "in-progress"
+branch: "perf/174-far-view-cores-1222"
+worktree: "mume3d-bakeslow"
+assignment: {"session": "2745cdd2-aab8-5221-8987-7075e448bfa1", "name": "Bake", "machine": "archalpha", "worktree": "mume3d-bakeslow", "branch": "perf/174-far-view-cores-1222", "started": "2026-12-22T04:28:34Z"}
 ---
 
 # PERF.174 — The far view works out its plant cover on one core: 352 of 405 seconds, logged as drawing
