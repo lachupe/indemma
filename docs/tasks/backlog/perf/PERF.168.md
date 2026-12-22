@@ -5,12 +5,17 @@ status: "open"
 priority: "P1"
 area: "perf"
 renamed_from: []
-owner: "unassigned"
+owner: "Claude fixer PERF.168"
 verification: {"measurement": "Heap and map stage before and after, every room equal to the seed"}
 topic_plan: "docs/plan/performance-track.md"
 fast_check: "A test over every room of the shipped map"
 deep_check: "The next shared bake and the map tests"
 worker_size: "large"
+implementers: ["4f4a5afe-0022-41a6-8fa0-daefc59ac77b", "Claude fixer PERF.168", "worker-fixer-PERF.168-16169cfb"]
+stage: "in-progress"
+branch: "perf/168-room-table-packed"
+worktree: "mume3d-roomtable"
+assignment: {"session": "worker-fixer-PERF.168-16169cfb", "name": "Claude fixer PERF.168", "machine": "archalpha", "worktree": "mume3d-roomtable", "branch": "perf/168-room-table-packed", "started": "2026-12-22T01:33:11Z"}
 ---
 
 # PERF.168 — The room table as one packed file behind the typed readers (ADR world store, step 2)
