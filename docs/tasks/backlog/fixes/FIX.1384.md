@@ -27,7 +27,7 @@ Request, the user's words:
 
 Outcome:
 
-Do not match a hole inside a compound such as pot-hole.
+Do not match a kind's word inside a compound such as pot-hole or well-worn.
 
 Area: ways / words. Priority: one pair of ways.
 
@@ -39,12 +39,12 @@ Area: ways / words. Priority: one pair of ways.
 
 "Proven" means a function was run or the baked data shows it. "Read" means the code only. "Inferred" means neither.
 
-Proven: in `data/props/ways.json` the kind `hole` has the pattern `\bholes?\b`, which matches inside "pot-holes".
+Proven: in `data/props/ways.json` the kind `hole` has the pattern `\bholes?\b`, which matches inside "pot-holes". The same fault, proven over all 4833 way ends: "a well-worn floor" matches the well of `hole`.
 
 ## Acceptance
 
 - Made-up case: "full of pot-holes" gives no hole. "A hole leads down" still does.
-- 1940 up and 3233 down bake as `slope`, and no other way changes.
+- 1940 up and 3233 down bake as `slope`. The only other ways that change are those whose `hole` was read inside a compound (21985/22024, 117903/118101, 2109/19814, 93650/93651).
 
 ## Validation
 
@@ -73,3 +73,7 @@ Implemented: nothing (filed while covering all open map edits)
 Validation: none
 Next action: refine and route, then a fixer
 Blockers / unverified: see the proof levels under Cause
+
+## Note 2026-12-22
+
+2026-12-22: fixed on fix/1384-pot-holes-1222 @ ddea6e4bff, not landed. One entry, not_before in data/props/ways.json, read by both twins. tests.test_way_kinds passes; way_kind_rules_smoke.gd was extended and not run. Open: 93650 up is now a trapdoor (door ceiling) while 93651 down stays a hole (door pegs), as derive() reads each end's own door name first. Next: Godot smoke, the bake, the pictures.
