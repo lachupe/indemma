@@ -1,6 +1,9 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
+const WorldTerrainScript = preload("res://src/runtime/world/world_terrain.gd")
+const LandBakeScript = preload("res://src/runtime/world/land_bake.gd")
+
 var failed: bool = false
 
 
@@ -8,6 +11,7 @@ func run() -> void:
 	var shipped: Dictionary = shipped_set()
 	check_off_feature()
 	check_water_drawn_as_shown()
+	check_one_land_per_word()
 	check_needs_named(shipped["needs"])
 	check_heavy_last()
 	check_device_only()
@@ -63,6 +67,31 @@ func check_water_drawn_as_shown() -> void:
 			var feature: String = FeatureGroups.feature_of(GraphicsSettings.WATER_KEY, word, method)
 			check(feature == (FeatureGroups.WATER_SSR if shows_ssr else FeatureGroups.WATER_PLAIN),
 				"water %s on %s compiles the shaders it draws (%s)" % [word, method, feature])
+
+
+func check_one_land_per_word() -> void:
+	var lands: Dictionary[String, Dictionary] = {}
+	for entry: Dictionary in WorldTerrainScript.warm_drawn():
+		var piece: MeshInstance3D = entry["piece"]
+		lands[(piece.material_override as ShaderMaterial).shader.resource_path] = entry["needs"]
+		piece.free()
+	var method: String = RenderPath.method()
+	var device: bool = RenderingServer.get_rendering_device() != null
+	var keys: Array[String] = [GraphicsSettings.ATMOSPHERE_KEY, GraphicsSettings.LAND_LIGHT_KEY]
+	for atmosphere: String in GraphicsSettings.ATMOSPHERE_CHOICES:
+		for land: Variant in [null, "map", "natural"]:
+			ProjectSettings.set_setting("%s/%s" % [GraphicsSettings.SECTION, keys[0]], atmosphere)
+			ProjectSettings.set_setting("%s/%s" % [GraphicsSettings.SECTION, keys[1]], land)
+			var features: PackedStringArray = FeatureGroups.live_chosen()
+			var drawn: String = LandBakeScript.variant("LAND_SAMPLED", GraphicsSettings.effective_land_light() == "natural").resource_path
+			var held: Array[String] = []
+			for path: String in lands:
+				if ShaderWarmup.feature_on(lands[path], features) and (device or not bool(lands[path].get("device", false))):
+					held.append(path)
+			check(held == [drawn], "a start with atmosphere %s and land light %s holds the one outdoor land it draws (%s, held %s)" % [
+				atmosphere, land, drawn.get_file(), held])
+	for key: String in keys:
+		ProjectSettings.set_setting("%s/%s" % [GraphicsSettings.SECTION, key], null)
 
 
 func check_needs_named(table: Dictionary) -> void:

@@ -825,7 +825,7 @@ func choice_hold_checks(lighting: MapLighting) -> void:
 	lighting.refresh_lighting()
 	var shown: Dictionary = FeatureGroups.live_words(false)
 	var switched: Dictionary = {}
-	for key: String in [GraphicsSettings.WATER_KEY]:
+	for key: String in [GraphicsSettings.WATER_KEY, GraphicsSettings.LAND_LIGHT_KEY]:
 		for word: String in FeatureGroups.CHOICES[key]:
 			var feature: String = FeatureGroups.feature_of(key, word, method)
 			if not switched.has(key) and feature != FeatureGroups.feature_of(key, str(shown[key]), method):
@@ -833,7 +833,7 @@ func choice_hold_checks(lighting: MapLighting) -> void:
 				lighting.feature_warm.seen.erase(feature)
 				ProjectSettings.set_setting("%s/%s" % [GraphicsSettings.SECTION, key], word)
 	check(not switched.is_empty() or method == "gl_compatibility",
-		"PERF.133: the water row switches to a feature not yet compiled, so the checks below run (Compatibility draws one water)")
+		"PERF.133: the water and terrain lighting rows switch to a feature not yet compiled, so the checks below run (Compatibility draws one water and one land)")
 	lighting.refresh_lighting()
 	dialog.show_feature_notes()
 	for key: String in switched:
@@ -842,6 +842,8 @@ func choice_hold_checks(lighting: MapLighting) -> void:
 			"PERF.133: %s switched while another compile runs keeps its old look until compiled" % row)
 		check(dialog.notes[row].text.begins_with("Compiling"),
 			"PERF.133: the Graphics dialog's %s row says it is compiling, also when another compile already runs" % row)
+	check(lighting.land_natural == (GraphicsSettings.live_land_light() == "natural"),
+		"PERF.190: the land drawn follows the held terrain lighting while its other land compiles")
 	var waited: int = 0
 	while (lighting.feature_warm.running() or FeatureGroups.CHOICES.keys().any(GraphicsSettings.is_held)) and waited < 1200:
 		await process_frame
@@ -852,6 +854,9 @@ func choice_hold_checks(lighting: MapLighting) -> void:
 		check(GraphicsSettings.live(key, "") == str(switched[key]), "PERF.133: once compiled the chosen %s shows" % row)
 		check(not dialog.notes[row].text.begins_with("Compiling"),
 			"PERF.133: the Graphics dialog's %s row stops saying it is compiling once compiled" % row)
+	check(lighting.land_natural == (GraphicsSettings.live_land_light() == "natural")
+		and (not switched.has(GraphicsSettings.LAND_LIGHT_KEY) or GraphicsSettings.live_land_light() == str(switched[GraphicsSettings.LAND_LIGHT_KEY])),
+		"PERF.190: once the other land is compiled the chosen terrain lighting draws")
 	for key: String in switched:
 		ProjectSettings.set_setting("%s/%s" % [GraphicsSettings.SECTION, key], null)
 	GraphicsSettings.set_live_atmosphere("classic")

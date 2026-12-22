@@ -13461,7 +13461,8 @@
    "readers": [
     "src/runtime/render/map_lighting.gd",
     "src/runtime/world/land_bake.gd",
-    "src/runtime/hud/graphics_dialog.gd"
+    "src/runtime/hud/graphics_dialog.gd",
+    "src/runtime/render/feature_groups.gd"
    ],
    "mirrors": [],
    "forbid": [],
@@ -14146,7 +14147,7 @@
   },
   {
    "id": "render.warm_features",
-   "sees": "which screen-wide lighting features (the normal-roughness group of SSAO, SSR and SSIL; SDFGI) have their pipelines compiled before the main view draws them: the warm-up's scope (minimum, laptop or full), decided once from the first start's preset, and a feature switched on later kept off until FeatureWarm has compiled it; a Graphics row's choice (water, atmosphere) is a feature too: the chosen one compiles at start on every scope, another is held at the old word until FeatureWarm has compiled its kinds (ADR 0420)",
+   "sees": "which screen-wide lighting features (the normal-roughness group of SSAO, SSR and SSIL; SDFGI) have their pipelines compiled before the main view draws them: the warm-up's scope (minimum, laptop or full), decided once from the first start's preset, and a feature switched on later kept off until FeatureWarm has compiled it; a Graphics row's choice (water, atmosphere, terrain lighting, its word the effective one lighting_for resolves) is a feature too: the chosen one compiles at start on every scope, another is held at the old word until FeatureWarm has compiled its kinds (ADR 0420)",
    "stage": "game runtime",
    "owner": "src/runtime/render/feature_groups.gd:FeatureGroups",
    "record": "user graphics settings: warm_scope",
@@ -14156,7 +14157,8 @@
     "src/runtime/render/map_lighting.gd",
     "src/runtime/render/shader_warmup.gd",
     "src/runtime/render/water_shaders.gd",
-    "src/runtime/app/startup_watch.gd"
+    "src/runtime/app/startup_watch.gd",
+    "src/runtime/world/world_terrain.gd"
    ],
    "mirrors": [],
    "forbid": [
@@ -14177,7 +14179,7 @@
     "tests/lighting_smoke.gd"
    ],
    "drawn_check": "tools/feature_probe.gd --at=feature_warm (a GPU run: a feature compiled by FeatureWarm, then switched on in the main view, compiles nothing more)",
-   "ticket": "PERF.132 (a lighting feature switched on in play compiled 30-90 pipelines in one frame, 8-24 s on the test machine)",
+   "ticket": "PERF.132 (a lighting feature switched on in play compiled 30-90 pipelines in one frame, 8-24 s on the test machine), PERF.190",
    "state": "settled"
   },
   {

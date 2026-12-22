@@ -382,7 +382,8 @@ Share just the relevant diagnostic lines, since other parts of a player log may 
   `{"shader": path, "warmed": how}`. An entry may carry
   `"needs"` (heavy, setting, `device`: drawn only through a RenderingDevice, left out on OpenGL); the census writes it
   as the material's needs row and regenerates the owners' rows whole, so a need an owner withdraws leaves the table. A heavy kind compiles last and alone; a kind whose setting is
-  off is left out (ADR 0419). An entry that holds
+  off is left out (ADR 0419): `FeatureGroups.CHOICES` maps the water, atmosphere and terrain lighting words to
+  features, so a start compiles the one land it draws (map or natural, PERF.190). An entry that holds
   nothing, or needs that differ between owners, fails `tests/warm_kinds_smoke.gd` (PERF.126). Nothing per machine is read or written:
   a kind drawn but not held is one log line ("drawn but not held") and the `unheld_kinds` tally of the long-frame log
   (PERF.126). Every spatial shader is a file, so every kind can be named; every `.gdshader` under `src/`
