@@ -14188,6 +14188,31 @@
    "state": "open"
   },
   {
+   "id": "house.plan_size",
+   "sees": "how large a planned house of Bree stands: the size in cells its plan was drawn for (`size` in its crown, from its room's baked rectangle); a room of another size gets no plan, and lid, ground frames, bearing walls and the town seen from outside stand at that size on the middle of the anchor room, never stretched",
+   "stage": "shared rule",
+   "owner": "tools/house_lab/bree_crowns.py:_extract_crown",
+   "record": "data/house_kit/bree_crowns.json crowns.size",
+   "readers": [
+    "src/runtime/map/building_index.gd",
+    "src/runtime/rooms/lid_placement.gd",
+    "src/runtime/houses/house_kit_crown.gd",
+    "src/runtime/world/side_kit_draw.gd",
+    "src/runtime/houses/small_town.gd",
+    "tools/blender/small_town_view.py",
+    "tools/house_lab/plan_audit.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_bree_crowns.py",
+    "tests/test_house_plan_audit.py"
+   ],
+   "drawn_check": "tools/house_lab/plan_audit.py reads the crowns against the baked rectangles and names a house whose plan has another size",
+   "ticket": "MAPEDIT.1490",
+   "state": "open"
+  },
+  {
    "id": "room.late_plan",
    "sees": "a room the window draws stands even when its plan does not come: once the plans' worker has run a batch PLAN_STALL_MSEC without an answer, the window's waking rooms are finished on the main thread, one a frame (FIX.62); the plans run high priority within the queues' share of the pool (Workers.queued_most(), FIX.1196), so only that share held busy stalls them",
    "stage": "runtime",

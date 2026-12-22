@@ -109,7 +109,7 @@ A hand row of `gems_hand.json` with `settlement: true` draws its space from outs
 
 | Part | Rule |
 |---|---|
-| House | `small` of its crown: the coarse form of the crown's own rows, written by the same export (`tools/house_lab/small_form.py`). It stretches to its rooms' rectangles and stands on its room's floor |
+| House | `small` of its crown: the coarse form of the crown's own rows, written by the same export (`tools/house_lab/small_form.py`). It stands on its anchor room's middle and floor, at one scale; the crown is already as large as its room |
 | Colour | one vertex colour a face: the mean of the material's picture (`mean` in `materials.json`) under the house's tint or paint |
 | Ground | the floors of the rooms, with turf relaxed between them down to the hedge. No plinth |
 | Hillside home | a room the bake marks `home`, as in the street: turf over it, a round door on its way's side |
@@ -134,7 +134,16 @@ through the parts table on its wall. When the way's opening is no longer the exp
 exporter (`stood_out`) builds the whole plan that much larger on every side of the building that no roofed room touches, and a frame says how far it stands
 out (`out`). Where two houses meet at a corner only, `standing` lets both step out along one axis and neither along the other, so that no wall enters another
 house's space; it gives up the sides without a street first. On a side with a street before it a house of two storeys or more also gets a jetty of 0.3 m, when wall, jetty and eave of two such houses leave
-the lane open to the sky. The plan's own depths alone say how proud a timber stands. A single house is planned at its room's own size (`size`, in cells).
+the lane open to the sky. The plan's own depths alone say how proud a timber stands.
+
+**A house is planned at the size its room has, and nothing stretches it.** `size` in a crown is the room's size in cells, and every reader takes it from there: `BuildingIndex.fits`
+(a room of another size gets no plan), `LidPlacement.of_house` (a planned lid stands on the middle of its anchor room, unscaled), `SideKitDraw`
+(one ground frame for a side, on the whole side) and `tools/house_lab/plan_audit.py`. A house without a plan keeps `LidPlacement.lid_transform`. A longer wall gets more
+bays: `bay_axes` lays the windows 4.5 to 9 m apart, on the same axes in every storey, with the door on the axis its way has. A house deeper than one roof can span (`WIDEST_RANGE`) carries equal parallel
+ranges. Where a neighbour touches only a part of a side (`held`, `Fixture.party`) that part is bare wall. The live
+ground wall of the free rest still stands 0.46 m outside, so `grounded` plans the ground floor once more on that outline and only the storeys above keep the room's own line; the frame
+stops where the neighbour's wall and jetty begin (`BESIDE_NEIGHBOUR`), and a free strip shorter than a bay stays bare.
+Export again after every bake that moves or resizes a room of Bree: `python3 -m tools.house_lab.bree_crowns`, or `--world DIR` for another bake's folder.
 
 ## Named, not modelled yet
 

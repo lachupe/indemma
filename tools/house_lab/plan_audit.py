@@ -32,8 +32,8 @@ def inspect_plans(doc, plots, sides, rooms):
             owners[room] = anchor
             if room not in plots or plots[room][8] != "roofed":
                 issues.append(f"{anchor}: {room} lacks a roofed plot")
-            elif plots[room][2:4] != [1, 1]:
-                issues.append(f"{anchor}: {room} covers {plots[room][2:4]} cells, needs a fitted plan")
+            elif plots[room][2:4] != plan["size"]:
+                issues.append(f"{anchor}: {room} covers {plots[room][2:4]} cells, its plan {plan['size']}: export the plans again")
             elif anchor in plots:
                 offset = [plots[room][j] - plots[anchor][j] for j in (0, 1)]
                 if i >= len(plan["offsets"]) or plan["offsets"][i] != offset or plots[room][4:6] != plots[anchor][4:6]:
