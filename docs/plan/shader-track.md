@@ -11,7 +11,7 @@ track shaders, write down a plan. Advice with fable." Findings by number (W1, F1
 Loading models and rooms is a separate track ([loading](loading-track.md), ADR 0404); house looks stay with the
 [House kit track](house-kit-track.md).
 
-## Track acceptance
+## Topic acceptance
 
 - No shader compiles in play: every shader file the game can draw is held, houses included, and a new folder of shaders
   cannot be missed.
