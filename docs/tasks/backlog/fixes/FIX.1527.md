@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+review: {"reviewer": "Fresh reader of the slab fact (Bake workers, laptop)", "model": "opus", "day": "2026-12-22", "sha": "6b677f5919", "verdict": "land", "check": ["test_layout_land_ground.py", "ground_height_smoke"], "measured": "ground_height_smoke and 8 modules green on the merged branch; DeepSeek's LAND AFTER the GDScript copy is met by this commit", "remaining": "the floor of 93651 in the next baked world", "source": "<storage>/bake-review-1221/checks/slab/REVIEW.md", "topic": {}, "recorded_by": "unregistered"}
 ---
 
 # FIX.1527 — The sentry house 93651 of Tharbad stands on the river bed: the layout does not read its slab floor
@@ -53,3 +54,16 @@ Reviewed on 2026-12-22 (<storage>/bake-review-1221/checks/review/REVIEW-slab.md)
 ## One fact for the slab
 
 2026-12-22 20:03, Bake session: the rest the review asked for is fix/slab-floor-one-fact-1222 @ 6b677f5919 (bake after the next). The bake writes plates[].slab once; both baked_floor() and all checks read it. Fresh reader on the laptop: LAND (<storage>/bake-review-1221/checks/slab/REVIEW.md). 8 of 9 Python modules green, facts and ruff clean; test_bake_folders red only for a model file missing in the scratch checkout. Still owed: tests/ground_height_smoke.gd, gdlint, test_bake_folders in a full worktree.
+
+## Independent review 2026-12-22 · 6b677f5919 · Fresh reader of the slab fact (Bake workers, laptop)
+
+- reviewer: Fresh reader of the slab fact (Bake workers, laptop)
+- model: opus
+- day: 2026-12-22
+- sha: 6b677f5919
+- verdict: land
+- check: test_layout_land_ground.py, ground_height_smoke
+- measured: ground_height_smoke and 8 modules green on the merged branch; DeepSeek's LAND AFTER the GDScript copy is met by this commit
+- remaining: the floor of 93651 in the next baked world
+- source: <storage>/bake-review-1221/checks/slab/REVIEW.md
+- recorded_by: unregistered
