@@ -15,7 +15,7 @@ landed: "ee0039e6177a 2026-12-20"
 stage: "shots"
 branch: "fix/1284-props-clear-secret-exits-1219@ee0039e6177a4fa4b6e210154e7e6b4db5408a6c"
 stage_note: "Verifier \u00b7 visual \u00b7 Props and dressing keep secret doorway ways clear regardless of Discovery (3029/1930) \u00b7 capture --queue"
-requests: []
+requests: ["MAPEDIT.1385"]
 dropped_requests: ["FIX.1199", "FIX.928"]
 ---
 
@@ -58,3 +58,7 @@ Blockers / unverified: whether the dressing (not only MapProps) also moves on fi
 ## Request link 2026-12-22
 
 FIX.1199 is the ticket this was split from, FIX.928 names the worker who found it (requests none. dropped FIX.1199, which held camera in room 891 at 544:1.55:157:0.5:2.2; camera in room 3029 at 2534.28:27.7:729.55:14.7:42.1; camera in room 6859 at 5347.01:16.34:99.39:354:37; camera in room 106590 at 8000:6.15:909:112.3:-0.5; camera in room 5617 at 4864:1.14:483:297.7:-7.1. dropped FIX.928, which held camera in room 6919 at 5020.93:8.18:569.91:0.4:37)
+
+## Request link 2026-12-22
+
+the user's report at 3029: the slab to the north was found to be this ticket's barn (requests MAPEDIT.1385)
