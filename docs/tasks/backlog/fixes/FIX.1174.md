@@ -13,7 +13,6 @@ deep_check: "Check fading, reload and a second model-covered miniature with a vi
 landed: "48486dd6a13f 2026-12-17"
 implementers: ["a5f8f5c6-04fe-56ed-bc1d-20d6af8ef71f"]
 review: {"reviewer": "fresh Claude (Sonnet) reviewer", "day": "2026-12-17", "sha": "0cc4c6f2e2", "verdict": "land", "check": ["space_shell_smoke"], "source": "<storage>/reviews/claude/fix-1174-miniature-walls.md, last delta b82821a18b..0cc4c6f2e2: VERDICT LAND", "landed": "48486dd6a13f 2026-12-17", "topic": {}, "recorded_by": "de1f7735-7aa1-43a8-b8e6-bbcdf0609d17"}
-closed: "2026-12-22"
 requests: ["58af840149f616f500ed6ef091120bc2"]
 ---
 
