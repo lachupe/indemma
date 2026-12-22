@@ -446,7 +446,8 @@ class RoofBuilder:
                 step = self.gable_step(r, idx)
                 outer = u - inward * step
                 band = sorted((outer, outer + inward * float(P.WALL_DEPTH)))
-                window = self.gable_window(r, idx, hr)
+                met = self.gable_meets_higher(r, outer, inward, hr)
+                window = None if met else self.gable_window(r, idx, hr)
                 v0, v1 = float(r.v0), float(r.v1)
                 parts = [("", v0, v1, r.top, None)] if window is None else [
                     ("", v0, vr + window.start, r.top, None), ("/right", vr + window.end, v1, r.top, None),
@@ -457,7 +458,7 @@ class RoofBuilder:
                                     H.column(self.poly(band[0], band[1], a, c), (floor, 0.0, 0.0),
                                              [(lid, 0.0, 0.0)] if lid is not None else list(planes.values())), storey=storey, group="lid",
                                     material=self.wall_material(r))
-                if F.framed(self.b) and r.kind == "gable" and self.end(r, idx) != "hip" and not self.flush("u", idx, u):
+                if F.framed(self.b) and r.kind == "gable" and self.end(r, idx) != "hip" and not self.flush("u", idx, u) and not met:
                     self.frame_gable(r, idx, outer, inward, vr, hr, window, storey)
                 x, z = self.frame.xz(u, float(r.v0) + span / 2)
                 self.gables.append({"key": key, "range": r.key, "line": "u", "at": u, "base": r.top,
@@ -502,6 +503,12 @@ class RoofBuilder:
             self.place(f"roof/{r.key}/flashing-high", "flashing", "box", {"rule": "flashing along the taller wall",
                        "range": r.key}, (lo + hi) / 2, hr + self.thick + 0.1, vr - r.high * 0.1, (hi - lo, 0.2, 0.2),
                        storey=storey)
+
+    def gable_meets_higher(self, r: Range, outer: float, inward: int, hr: float) -> bool:
+        if not self.fixture.higher:
+            return False
+        strip = self.poly(*sorted((outer, outer - inward * 0.2)), float(r.v0), float(r.v1))
+        return not past_walls.kept_parts(strip, self.fixture.higher, lambda x, z: (r.top, hr), float(P.STOREY))
 
     def clear_lip(self, a: float, c: float, edge: float, side: int, low: float) -> tuple[float, float]:
         if not self.fixture.higher or c <= a:

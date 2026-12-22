@@ -6,6 +6,7 @@ from dataclasses import dataclass, field, replace
 
 from bake.edges import plots_beside
 from bake.edges.plots_beside import SIDES
+from bake.inputs import folk
 from bake.room_rules.side_records import plot_house
 from bake.shared.common import PROJECT
 
@@ -64,6 +65,7 @@ class Plot:
     hidden: dict = field(default_factory=dict)
     hidden_front: tuple = ()
     painted: tuple = ()
+    higher: dict = field(default_factory=dict)
 
     @property
     def base(self):
@@ -123,16 +125,25 @@ class Plot:
                            *(HIDDEN + LETTER[side] + self.hidden[cell][side].word for side in SIDES if side in self.hidden.get(cell, ())),
                            *([HIDDEN_FRONT + LETTER[self.hidden_front[1]] + self.hidden_front[2]] if self.hidden_front and self.hidden_front[0] == cell else []),
                            *([PAINTED + LETTER[self.painted[1]]] if self.painted and self.painted[0] == cell else [])]) for cell, ways in self.cells.items()]
+        sides = []
+        for side in SIDES:
+            beside, up = beside_word(self.around[side], self.storeys), higher_word(self.higher.get(side, ()))
+            if beside or up:
+                sides.append("%s_%s" % (LETTER[side], ".".join(filter(None, (beside, up)))))
         return "-".join([self.kind, self.wall, self.state, self.people, ".".join(map(str, self.look)), "s%d" % self.storeys, "%dx%d" % tuple(round(v * 100) for v in self.size),
-                         *cells, *("%s_%s" % (LETTER[side], beside_word(self.around[side], self.storeys)) for side in SIDES if beside_word(self.around[side], self.storeys))])
+                         *cells, *sides])
 
     @classmethod
     def read(cls, name):
         kind, wall, state, people, look, storeys, size, *rest = name.split("-")
-        cells, around, closed, front, spans, hidden, hidden_front, painted = {}, {side: read_beside("") for side in SIDES}, {}, (), {}, {}, (), ()
+        cells, around, closed, front, spans, hidden, hidden_front, painted, higher = {}, {side: read_beside("") for side in SIDES}, {}, (), {}, {}, (), (), {}
         for word in rest:
             if word[0] in SIDE:
-                around[SIDE[word[0]]] = read_beside(word[2:])
+                side, parts = SIDE[word[0]], word[2:].split(".")
+                around[side] = read_beside(".".join(part for part in parts if not part.startswith("up")))
+                floors = tuple(round(int(part[2:]) / 100, 2) for part in parts if part.startswith("up"))
+                if floors:
+                    higher[side] = floors
                 continue
             x, y, *ways = word.split(".")
             cell = (int(x), int(y))
@@ -144,7 +155,7 @@ class Plot:
             hidden_front = next(((cell, SIDE[way[1]], way[2:]) for way in ways if way[0] == HIDDEN_FRONT), hidden_front)
             painted = next(((cell, SIDE[way[1]]) for way in ways if way[0] == PAINTED), painted)
         return cls(kind, wall, state, people, tuple(map(int, look.split("."))), int(storeys[1:]), tuple(int(v) / 100 for v in size.split("x")),
-                   cells, around, closed, front, spans, hidden, hidden_front, painted)
+                   cells, around, closed, front, spans, hidden, hidden_front, painted, higher)
 
 
 def beside_word(found, storeys):
@@ -156,6 +167,10 @@ def beside_word(found, storeys):
     out += ["held%dto%d" % (round(low * 100), round(high * 100)) for low, high in sorted(set(found["held"]))]
     out += ["corner%d" % round(at * 100) for at in sorted(set(found["corners"]))]
     return ".".join(out)
+
+
+def higher_word(floors) -> str:
+    return ".".join("up%d" % round(float(floor) * 100) for floor in floors)
 
 
 def read_beside(word):
@@ -304,6 +319,7 @@ def table(houses, frames, sides):
         for face in row["faces"].values():
             by_room.setdefault(face["room"], {})[row["key"]] = row
     out = []
+    wall_top = float(folk.size_of("")["storey"])
     for frame, own in sorted(by_frame.items()):
         stacked = {room for house in own for room in house.get("over_or_under", ())}
         rows = {room: row for room, row in frames[frame]["rooms"].items() if room not in stacked}
@@ -322,7 +338,8 @@ def table(houses, frames, sides):
                         {cells[room]: ways.get(room, {}) for room in members}, around[members[0]],
                         {cells[room]: set(SIDES) if room in dark else plots_beside.closed_sides(rows, room, members) for room in members},
                         (cells[front["room"]], front["side"], front["board"]) if front else (), {cells[room]: span for room, span in spans.items()},
-                        {cells[room]: hidden[room] for room in members if room in hidden}, (cells[behind["room"]], behind["side"], behind["board"]) if behind else ())
+                        {cells[room]: hidden[room] for room in members if room in hidden}, (cells[behind["room"]], behind["side"], behind["board"]) if behind else (),
+                        higher=plots_beside.higher_sides(frames[frame]["rooms"], members, wall_top, set(house.get("over_or_under", ()))))
             if shut(beside, members):
                 plot = replace(plot, painted=painted_side(house["key"], plot, [(cells[room], side) for room, side in plots_beside.open_walls(rows, members)]))
             out.append({"rooms": members, "design": plot.name, **({"key": house["key"]} if plot.painted else {})})

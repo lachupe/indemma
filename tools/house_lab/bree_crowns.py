@@ -4,6 +4,7 @@ import hashlib
 import json
 import math
 import sys
+from collections.abc import Callable
 from dataclasses import replace
 from fractions import Fraction
 from itertools import pairwise
@@ -18,7 +19,7 @@ from bake.edges.plots_beside import SIDES, standing, surroundings
 from tools.house_lab import bree, framing, laid_town
 from tools.house_lab import parts as P
 from tools.house_lab import plan
-from tools.house_lab.past_walls import higher_rooms
+from tools.house_lab.past_walls import Higher, higher_rooms
 from tools.house_lab.small_form import small_form
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -652,7 +653,8 @@ def outer_rows(doc: dict, anchor_xz: tuple[float, float], foot: Foot | None = No
 
 
 def _extract_crown(fixture: plan.Fixture, anchor_xz: tuple[float, float], member_rooms: list[str], offsets: list | None = None,
-                   ways: dict | None = None, rows: dict | None = None, around: dict[str, dict] | None = None, body: Body | None = None) -> dict:
+                   ways: dict | None = None, rows: dict | None = None, around: dict[str, dict] | None = None, body: Body | None = None,
+                   higher: Callable[[plan.Fixture], tuple[Higher, ...]] | None = None) -> dict:
     if len(member_rooms) == 1 and fixture.size != (P.CELL, P.CELL):
         rooms = tuple(replace(room, x1=P.CELL, z1=P.CELL) for room in fixture.rooms)
         fixture = replace(fixture, rooms=rooms, size=(P.CELL, P.CELL))
@@ -664,7 +666,7 @@ def _extract_crown(fixture: plan.Fixture, anchor_xz: tuple[float, float], member
         fixture, anchor_xz = stood_out(fixture, anchor_xz, around, size)
         if body:
             anchor_xz = (q(round(anchor_xz[0], 4)) - body.middle[0], q(round(anchor_xz[1], 4)) + body.middle[1])
-        fixture = replace(fixture, higher=higher_rooms(rows, member_rooms[0], member_rooms, float(P.STOREY), anchor_xz))
+        fixture = replace(fixture, higher=higher(fixture) if higher else higher_rooms(rows, member_rooms[0], member_rooms, float(P.STOREY), anchor_xz))
     if ways is not None:
         fixture = with_ways(fixture, anchor_xz, rooms, member_rooms, ways)
     if size != (1.0, 1.0):

@@ -13,9 +13,11 @@ if not __package__:
     sys.path.insert(0, str(ROOT))
 
 from bake.edges import plots
+from bake.edges.plots_beside import WALL_FACE
 from bake.room_rules.side_records import plot_house
 from tools.house_lab import bree, bree_crowns, plan, shut_door, trade_front
 from tools.house_lab import parts as P
+from tools.house_lab.past_walls import higher_beside
 
 OUT = ROOT / plots.FOLDER
 LAST_WORD = "doorway sizes come from the last bake; the edge step names the final list"
@@ -86,6 +88,14 @@ def beside_as_built(plot: plots.Plot) -> dict[str, dict]:
             for side, beside in plot.around.items()}
 
 
+def plot_bounds(fixture: plan.Fixture, around: dict) -> tuple[float, float, float, float]:
+    ground = [room for room in fixture.rooms if room.storey == 0] or list(fixture.rooms)
+    west, north = min(float(room.x0) for room in ground), min(float(room.z0) for room in ground)
+    east, south = max(float(room.x1) for room in ground), max(float(room.z1) for room in ground)
+    return (west + (WALL_FACE if around["west"]["out"] else 0.0), north + (WALL_FACE if around["north"]["out"] else 0.0),
+            east - (WALL_FACE if around["east"]["out"] else 0.0), south - (WALL_FACE if around["south"]["out"] else 0.0))
+
+
 def crown_of(plot: plots.Plot) -> dict:
     fixture, anchor = fixture_of(plot)
     members, offsets = ["%d.%d" % cell for cell in plot.cells], plot.offsets
@@ -97,7 +107,8 @@ def crown_of(plot: plots.Plot) -> dict:
         for side, window in found.items():
             window["at"][side in ("north", "south")] = 8.0 if side in ("north", "east") else -8.0
     around = beside_as_built(plot)
-    crown = bree_crowns._extract_crown(fixture, anchor, members, offsets, ways, rows, around, body_of(plot))
+    crown = bree_crowns._extract_crown(fixture, anchor, members, offsets, ways, rows, around, body_of(plot),
+                                       higher=lambda made: higher_beside(plot_bounds(made, around), plot.higher))
     crown["size"] = list(plot.size)
     if plot.spans:
         crown["spans"] = [list(plot.span(cell)) for cell in plot.cells]

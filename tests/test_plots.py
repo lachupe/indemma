@@ -22,7 +22,7 @@ from bake.shared import paths  # noqa: E402
 from bake.verification import place_checks  # noqa: E402
 from tests.test_edges_doors import way as real_way  # noqa: E402
 from tests.test_edges_doors import world as real_world  # noqa: E402
-from tools.house_lab import bree_crowns, laid_town, plot_houses, trade_front  # noqa: E402
+from tools.house_lab import bree_crowns, checks, laid_town, plot_houses, trade_front  # noqa: E402
 
 STORED = sorted(name.removesuffix(".json") for name in os.listdir(os.path.join(ROOT, plots.FOLDER)))
 FRAME = "space:made-up"
@@ -495,6 +495,90 @@ class Table(unittest.TestCase):
     def test_a_design_nobody_built_stops_the_step(self):
         with self.assertRaises(plots.NoPlot):
             plots.built([{"rooms": ["1"], "design": "nobody-built-this"}])
+
+
+class HigherNeighbours(unittest.TestCase):
+    def rows(self, floor):
+        return {"1": row(0, 0), "2": row(1, 0, floor=floor), "3": row(-1, 0, floor=floor),
+                "4": row(0, 1, floor=floor), "5": row(0, -1, floor=floor)}
+
+    def design(self, rows):
+        made = plots.table([house("1")], {FRAME: {"rooms": rows}}, [])
+        return plots.Plot.read(made[0]["design"])
+
+    def roof_vertices(self, placed):
+        x, y, z = placed["origin"]
+        if placed["shape"] == "hull" and "points" in placed:
+            return [(x + point[0], y + point[1], z + point[2]) for point in placed["points"]]
+        low = checks.extents(placed)
+        return [(a, b, c) for a in (low[0], low[3]) for b in (low[1], low[4]) for c in (low[2], low[5])]
+
+    def clears(self, made, cells):
+        rooms = [(x * 16.0 - 8.0, -y * 16.0 - 8.0, x * 16.0 + 8.0, -y * 16.0 + 8.0) for x, y in cells]
+        for placed in made["placements"]:
+            if placed["layer"] != "roof":
+                continue
+            for x, y, z in self.roof_vertices(placed):
+                for west, north, east, south in rooms:
+                    inside = west + 1e-3 < x < east - 1e-3 and north + 1e-3 < z < south - 1e-3 and 4.6 + 1e-3 < y < 4.6 + 4.15 - 1e-3
+                    self.assertFalse(inside, (placed["key"], placed["part"], x, y, z))
+
+    def cleared(self, plot, cells):
+        self.clears(plot_houses.built(plot.name), cells)
+
+    def gable_parts(self, made, end):
+        return {p["part"] for p in made["placements"] if p["key"].startswith(f"roof/r0/gable-{end}")}
+
+    def test_a_higher_room_beside_the_house_is_in_its_name_and_a_flat_one_is_not(self):
+        flat, high = self.design(self.rows(0.0)), self.design(self.rows(4.6))
+        self.assertEqual(flat.higher, {})
+        self.assertEqual(set(high.higher), set(plots.SIDES))
+        self.assertEqual(plots.Plot.read(high.name), high)
+        self.assertNotEqual(flat.name, high.name)
+        alone, far = self.design({"1": row(0, 0)}), self.design({"1": row(0, 0), "2": row(2, 0, floor=4.6)})
+        self.assertEqual((far.higher, far.name), ({}, alone.name))
+
+    def test_no_roof_part_stands_in_a_higher_room_beside_the_house(self):
+        self.cleared(self.design(self.rows(4.6)), [(1, 0), (-1, 0), (0, 1), (0, -1)])
+
+    def test_a_higher_room_at_a_corner_is_carried_and_the_roof_clears_it_too(self):
+        high = self.design({"1": row(0, 0), "2": row(1, 1, floor=4.6)})
+        self.assertEqual(plots.Plot.read(high.name), high)
+        self.assertTrue(high.higher)
+        self.cleared(high, [(1, 1)])
+
+    def test_the_higher_floor_word_belongs_to_the_base_and_painted_part_wherever_the_hidden_way_is(self):
+        rows = {"1": row(0, 0), "n": row(0, 1, floor=4.6), "e": row(1, 0, sky="open"), "s": row(0, -1, sky="open"), "w": row(-1, 0, sky="open")}
+        to = {"north": "n", "east": "e", "south": "s", "west": "w"}
+        found = []
+        for hidden, other in to.items():
+            made = plots.table([house("1", key="mume:7")], {FRAME: {"rooms": rows}}, [way("1", hidden, other, secret=True)])[0]
+            found.append(plots.Plot.read(made["design"]))
+        self.assertEqual({plot.base.name for plot in found}, {found[0].base.name})
+        self.assertIn("up460", found[0].base.name)
+        self.assertEqual(len({plot.painted for plot in found}), 1)
+        for plot in found:
+            self.assertEqual(plot.higher, {"north": (4.6,)})
+            self.assertEqual(plots.Plot.read(plot.base.name), plot.base)
+            made = plot_houses.built(plot.name)
+            self.assertTrue(made.pop("doors"))
+            self.assertEqual(json.dumps(made), json.dumps(plot_houses.built(plot.base.name)))
+
+    def test_the_painted_side_turns_a_trade_gable_and_its_higher_room_stands_plain(self):
+        plain = "shop-limewash-kept-mannish-0.0.0.0.0-s1-100x100-0.0.pn"
+        high = "shop-limewash-kept-mannish-0.0.0.0.0-s1-100x100-0.0.hw110x260.pn-n_up460"
+        plot = plots.Plot.read(high)
+        self.assertEqual((plot.gable_side, plot.base.gable_side, plot.front, plot.higher), ("north", "north", (), {"north": (4.6,)}))
+        self.assertIn("window", self.gable_parts(plot_houses.built(plain), "hi"))
+        self.assertEqual(self.gable_parts(plot_houses.built(high), "hi"), {"gable"})
+        self.assertIn("window", self.gable_parts(plot_houses.built(high), "lo"))
+
+    def test_a_side_word_splits_at_its_dots_and_crown_of_builds_with_the_higher_room(self):
+        high = self.design(self.rows(4.6))
+        self.assertEqual(high.around["north"]["held"], [(0.0, 16.0)])
+        self.assertIn("n_in.held0to1600.up460", high.name)
+        self.assertEqual(plots.Plot.read(high.name), high)
+        self.clears(plot_houses.crown_of(high), [(1, 0), (-1, 0), (0, 1), (0, -1)])
 
 
 class ReadAgain(unittest.TestCase):

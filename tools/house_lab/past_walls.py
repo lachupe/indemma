@@ -59,3 +59,18 @@ def kept_parts(poly: list, higher: tuple[Higher, ...], heights: Callable[[float,
             left += outside if met else [part]
         parts = left
     return parts
+
+
+def higher_beside(bounds: tuple[float, float, float, float], sides: dict[str, tuple[float, ...]]) -> tuple[Higher, ...]:
+    west, north, east, south = bounds
+    far = CELL_UNITS * 4
+    out = []
+    for side, floors in sides.items():
+        rect = {
+            "west": (west - far, west, north - far, south + far),
+            "east": (east, east + far, north - far, south + far),
+            "north": (west - far, east + far, north - far, north),
+            "south": (west - far, east + far, south, south + far),
+        }[side]
+        out += [Higher(*rect, floor=float(floor)) for floor in floors]
+    return tuple(out)

@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import math
 
-from bake.shared.grid import CELL_UNITS
+from bake.shared.grid import CELL_UNITS, LEVEL_HEIGHT
 
 SIDES = ("north", "east", "south", "west")
 OPPOSITE = {"north": "south", "south": "north", "east": "west", "west": "east"}
@@ -122,3 +122,33 @@ def open_walls(rows: dict, members: list[str]) -> list[tuple[str, str]]:
 def closed_sides(rows: dict, room: str, members: list[str]) -> set[str]:
     others = [row for other, row in rows.items() if other not in members and row[4] == rows[room][4] and row[8] != "open"]
     return {side for side in SIDES if any(_beside(rows[room], row, side) == 0.0 for row in others)}
+
+
+def floor_of(row: list) -> float:
+    return round(float(row[4]) * LEVEL_HEIGHT + float(row[5]), 2)
+
+
+def _stands_over(row: list, own: list) -> bool:
+    return all(min(row[i] + row[i + 2], own[i] + own[i + 2]) - max(row[i], own[i]) > SEAM for i in (0, 1))
+
+
+def higher_sides(rows: dict, members: list[str], wall_top: float, own_rooms: set[str] | None = None) -> dict[str, tuple[float, ...]]:
+    own = rows[members[0]]
+    floor = floor_of(own)
+    x0, y0 = min(rows[m][0] for m in members), min(rows[m][1] for m in members)
+    x1, y1 = max(rows[m][0] + rows[m][2] for m in members), max(rows[m][1] + rows[m][3] for m in members)
+    home = [x0, y0, x1 - x0, y1 - y0]
+    found: dict[str, set[float]] = {}
+    held = set(members) | set(own_rooms or ())
+    for other, row in rows.items():
+        if not row or other in held or any(_stands_over(row, rows[m]) for m in members):
+            continue
+        rise = round(floor_of(row) - floor, 2)
+        if rise <= wall_top:
+            continue
+        sides = [side for side in SIDES if ((gap := _beside(home, row, side)) is not None and gap <= SEAM) or _meets_at_a_corner(home, row, side)]
+        touching = [side for side in sides if (gap := _beside(home, row, side)) is not None and gap <= SEAM]
+        chosen = touching or sides[:1]
+        for side in chosen:
+            found.setdefault(side, set()).add(rise)
+    return {side: tuple(sorted(found[side])) for side in SIDES if side in found}

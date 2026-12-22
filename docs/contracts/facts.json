@@ -14921,22 +14921,26 @@
   },
   {
    "id": "building.edge_past_wall",
-   "sees": "whether a house's eave or gable may pass its wall beside a higher room: not where its tiles would come between that room's floor and the top of its walls; tiles hanging higher, over a hill path or a neighbour's roof, stay",
+   "sees": "whether a house's eave, gable or roof boards and timbers may pass its wall beside a higher room: not where they would come between that room's floor and the top of its walls; tiles hanging higher, over a hill path or a neighbour's roof, stay; a plot house carries the higher floor of each side in its design name",
    "stage": "house kit export",
    "owner": "tools/house_lab/past_walls.py:enters",
-   "record": "data/house_kit/elven_roofs.json, bree_crowns.json, fornost_crowns.json",
+   "record": "data/house_kit/elven_roofs.json, bree_crowns.json, fornost_crowns.json, plots/<design>.json",
    "readers": [
     "tools/house_lab/elven_roofs.py",
-    "tools/house_lab/roof.py"
+    "tools/house_lab/roof.py",
+    "tools/house_lab/plot_houses.py",
+    "bake/edges/plots.py",
+    "bake/edges/plots_beside.py"
    ],
    "mirrors": [],
    "forbid": [],
    "guards": [
     "tests/test_past_walls.py",
-    "tests/test_family_parts.py"
+    "tests/test_family_parts.py",
+    "tests/test_plots.py"
    ],
    "drawn_check": "tools/roofs_through_floors.py names every house of the baked map whose roof stands in a room over or beside it, with the metres",
-   "ticket": "FIX.1501",
+   "ticket": "FIX.1510",
    "state": "settled"
   },
   {
