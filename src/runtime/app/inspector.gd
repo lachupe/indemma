@@ -100,6 +100,7 @@ func start_recording(on: bool) -> void:
 		record.clear()
 
 func _process(_delta: float) -> void:
+	FrameBudget.begin(&"session.inspector")
 	var from: int = Time.get_ticks_usec()
 	settle()
 	note_slow_frame()
@@ -108,6 +109,7 @@ func _process(_delta: float) -> void:
 	_all_usec += _frame_usec
 	_all_frames += 1
 	_frame_usec = 0
+	FrameBudget.end(&"session.inspector")
 
 func judged(package: String, body: String, why_dropped: String) -> void:
 	var from: int = Time.get_ticks_usec()

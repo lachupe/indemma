@@ -4,7 +4,6 @@ extends Node
 const JOIN_FILE: String = "user://inspector/join.json"
 const LOOK_EVERY_S: float = 1.0
 const HOLD_MOST_S: float = 10.0
-const MODIFIERS: PackedStringArray = ["Ctrl", "Shift", "Alt", "Meta"]
 const WALK_STEP_S: float = 8.0
 const PROMPT_S: float = 25.0
 const DIAL_MS: int = 5000
@@ -98,6 +97,11 @@ func developer_set(on: bool) -> void:
 	inspector.start_recording(on or own_client)
 
 func _process(delta: float) -> void:
+	FrameBudget.begin(&"session.visitor")
+	attend(delta)
+	FrameBudget.end(&"session.visitor")
+
+func attend(delta: float) -> void:
 	if server == null:
 		_looked_s += delta
 		if _looked_s >= LOOK_EVERY_S and not own_client:
@@ -112,12 +116,15 @@ func _process(delta: float) -> void:
 		if _held_s > HOLD_MOST_S and not own_client:
 			go_on("")
 	if not _busy and not asks.is_empty():
-		_busy = true
-		var ask: Dictionary = asks.pop_front()
-		var here: int = visit
-		await answer(ask, here)
-		if here == visit:
-			_busy = false
+		take_next()
+
+func take_next() -> void:
+	_busy = true
+	var ask: Dictionary = asks.pop_front()
+	var here: int = visit
+	await answer(ask, here)
+	if here == visit:
+		_busy = false
 
 func look_for_a_call() -> void:
 	if not FileAccess.file_exists(join_file):
@@ -450,25 +457,10 @@ func click_at(point: Vector2, button: MouseButton) -> void:
 		await get_tree().process_frame
 
 func press_keys(rest: String) -> Dictionary:
-	var names: PackedStringArray = rest.replace("+", " ").split(" ", false)
-	if names.is_empty():
-		return failed("key [Ctrl+][Shift+][Alt+]KEY")
-	var event := InputEventKey.new()
-	var code: Key = KEY_NONE
-	for part: String in names:
-		match part.capitalize():
-			"Ctrl": event.ctrl_pressed = true
-			"Shift": event.shift_pressed = true
-			"Alt": event.alt_pressed = true
-			"Meta": event.meta_pressed = true
-			_:
-				code = OS.find_keycode_from_string(part)
-				if code == KEY_NONE:
-					return failed("unknown key %s" % part)
-	event.keycode = code
-	event.physical_keycode = code
-	if code == KEY_NONE:
-		return failed("a chord needs a key besides %s" % ", ".join(MODIFIERS))
+	var chord: InputBindings.Chord = InputBindings.parse_chord(rest)
+	if chord == null:
+		return failed("key [Ctrl+][Shift+][Alt+]KEY: '%s' is no key" % rest)
+	var event: InputEventKey = chord.event()
 	for pressed: bool in [true, false]:
 		var turn: InputEventKey = event.duplicate()
 		turn.pressed = pressed
