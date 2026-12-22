@@ -46,8 +46,8 @@
 		"blow/clang": {"look": "sparks", "tint": "steel"},
 		"act/release/dark": {"look": "release", "tint": "dark"},
 		"act/release/arcane": {"look": "release", "tint": "arcane"},
-		"act/shroud/dark": {"look": "shroud", "tint": "dark"},
-		"act/shroud/arcane": {"look": "shroud", "tint": "arcane"},
+		"act/gloom/dark": {"look": "shroud", "tint": "dark"},
+		"act/gloom/arcane": {"look": "shroud", "tint": "arcane"},
 		"act/arcs/lightning": {"look": "arcs", "tint": "lightning"},
 		"act/arcs/dark": {"look": "arcs", "tint": "dark"},
 		"act/bloom/holy": {"look": "aura", "tint": "holy"}

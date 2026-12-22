@@ -201,7 +201,7 @@ func rite_checks() -> void:
 		now += 1.0
 		director.acts.step(now)
 	check(director.acts.skill_of(actor) == "corrupt", "the rite holds until its next line")
-	check(int(director.fx.played.get("act/shroud/dark", 0)) > 10, "the shadow keeps gathering")
+	check(int(director.fx.played.get("act/gloom/dark", 0)) > 10, "the shadow keeps gathering")
 	feed.receive(EVENT, {"kind": "skill", "phase": "step", "actor": "you", "detail": "corrupt", "quality": "lightning"})
 	for turn: int in range(80):
 		now += 0.25

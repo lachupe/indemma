@@ -24,16 +24,16 @@
 		"busy": {"pose": "look", "seconds": 20.0},
 		"corrupt": {"pose": "cast", "seconds": 90.0, "beats": {
 			"started": {"fx": "act/release/dark"},
-			"aura": {"pose": "cast", "fx": "act/shroud/dark", "every": 1.5},
-			"resist": {"pose": "cast", "fx": "act/shroud/dark", "every": 1.0},
+			"aura": {"pose": "cast", "fx": "act/gloom/dark", "every": 1.5},
+			"resist": {"pose": "cast", "fx": "act/gloom/dark", "every": 1.0},
 			"lightning": {"action": "reel", "fx": "act/arcs/lightning", "every": 0.45, "times": 12},
-			"contest": {"pose": "kneel", "fx": "act/shroud/dark", "every": 2.0},
+			"contest": {"pose": "kneel", "fx": "act/gloom/dark", "every": 2.0},
 			"done": {"action": "cast_release", "fx": "act/arcs/dark"},
 			"broken": {"action": "shake"}
 		}},
 		"focus": {"pose": "cast", "seconds": 13.0, "beats": {
-			"started": {"fx": "act/shroud/arcane", "every": 1.2},
-			"collapse": {"pose": "down", "action": "reel", "fx": "act/shroud/dark", "every": 1.2},
+			"started": {"fx": "act/gloom/arcane", "every": 1.2},
+			"collapse": {"pose": "down", "action": "reel", "fx": "act/gloom/dark", "every": 1.2},
 			"light": {"pose": "kneel", "fx": "act/bloom/holy", "times": 2, "every": 1.0},
 			"done": {"action": "cast_release", "fx": "act/release/arcane"}
 		}}

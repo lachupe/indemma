@@ -399,6 +399,7 @@ func _release(act: Act) -> void:
 	var view: EntityView = act.view
 	if act.away and view.is_inside_tree() and view.is_down() and not view.dead:
 		act.next_fx = INF
+		act.until = _now()
 		_let_go(act)
 		view.set_stalking(false)
 		view.set_held_pose("")
