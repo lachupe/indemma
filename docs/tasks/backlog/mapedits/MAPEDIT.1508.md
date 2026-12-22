@@ -152,3 +152,7 @@ Market house at 11506. The shipped lower wall ends at 4.15 m and the upper start
 ## Note 2026-12-21
 
 DeepSeek review and independent Godot mesh check on prototype ed272faa163e. Room 11506 has continuous slab 4.15–4.60 m. All 156 samples hit across 4 faces, 3 heights and 13 offsets. Actual generated data matches generator. Evidence storage/topics/feat-633/review-43/check-slabs.txt and face-final.txt. Keep pending matched view and acceptance.
+
+## Note 2026-12-22
+
+Cause found 2026-12-22, storage topics/feat-633/review-43/claude-1221/partial-reports.md. The dark seams at the front corners are a 6 cm slit in the exported house. Being fixed on fix/partial-reports-1222.
