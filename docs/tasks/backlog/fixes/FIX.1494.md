@@ -12,36 +12,30 @@ verification: {}
 # FIX.1494 — Inspector: at a hidden prompt an attached session's call can show a pass phrase in the terminal
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: none from the user. Found by the independent review of FEAT.720, 2026-12-22 (`<storage>/play-server/review/findings-720-third.md`, "Fourth look").
+Outcome: while MUME hides what is typed, the terminal shows only the word of a visitor's command, for every acting command. Today `call link.send_command ["PHRASE"]` is written out in full (`shown_as()` in `src/runtime/app/inspector_attach.gd`: `TYPING` lacks `call`, `set`, `feed`). The phrase is masked in answers and saved files, until the developer options go off and on again.
+Depends on: FEAT.720 on main
+Constraints: developer options only; no wall against a program of the same user (FEAT.720, "Decisions and evidence").
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: client.inspector, `src/runtime/app/inspector.gd`
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- At a hidden prompt every command in `ACTING` is shown by its word alone; at an open prompt as today.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+- `inspector_smoke`: with the echo off, `call` with a phrase leaves it neither in the terminal nor in a file saved after the options went off and on.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+May wait, also from that review: `send look` at a hidden prompt masks every "look" until the options go off; a phrase of digits alone can leave an invalid line in `wire.jsonl`.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-22 Europe/Berlin
+Commit: none
+Implemented: nothing
+Validation: none
+Next action: fix after FEAT.720 has landed
+Blockers / unverified: none
