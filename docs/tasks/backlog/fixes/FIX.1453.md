@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Found 2026-12-22 (Big Stabilization)
+
+From FIX.1355's review and advice (ADVICE2.md): pairs of the kind climb stay closed by design, but the record still plans the way into rock. 119382 is a ledge open to its cavern and wants a climb there; 14179 names a rope and gets steps (ADR 0506).
