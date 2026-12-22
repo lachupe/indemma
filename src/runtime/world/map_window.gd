@@ -104,6 +104,9 @@ func lids_drawn() -> Dictionary:
 func lids_version() -> int:
 	return roofing.roof_changes
 
+func lids_seen() -> BuildingIndex.Seen:
+	return BuildingIndex.Seen.new(roofing.top_storey(), current, catalogue)
+
 func resync_local_spaces() -> void:
 	local_spaces.resync_spaces()
 
