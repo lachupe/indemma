@@ -1200,7 +1200,6 @@ class HandLayers(StepProject, unittest.TestCase):
     """A step that opens the map or a hand layer declares it, or the step's check stops it with the file's name (FIX.1402)."""
 
     LAYER = "data/overlays/regions.json"
-    PART = LAYER + "#land"
 
     def setUp(self):
         super().setUp()
@@ -1251,7 +1250,7 @@ class HandLayers(StepProject, unittest.TestCase):
             self.assertFalse(step_folders.watches("a", "map"))
 
     def test_each_way_of_declaring_a_layer_is_taken(self):
-        for declared in ({"sources": True}, {"sources": (self.LAYER,)}, {"sources": (self.PART,)}, {"data": (self.LAYER,)}, {"reads": (("store", "entry"),)},
+        for declared in ({"sources": True}, {"sources": (self.LAYER,)}, {"data": (self.LAYER,)}, {"reads": (("store", "entry"),)},
                          {"reads": (("data", self.LAYER),)}):
             with self.subTest(declared):
                 self.steps["a"] = recipe.Code(**declared)
@@ -1264,14 +1263,11 @@ class HandLayers(StepProject, unittest.TestCase):
         self.steps["a"] = recipe.Code(reads=(("store", "entry"),))
         self.assertFalse(step_folders.watches("a", "map"))
 
-    def test_a_declared_part_wakes_the_step_when_it_changes_and_only_then(self):
-        done = self.checked([self.LAYER], sources=(self.PART,))
-        self.assertEqual(done["layers"], [self.LAYER])
-        self.assertTrue(step_folders.done(self.work, "a"))
-        self.write({"regions": {"shire": {"land": {"hills": 1}, "note": "second"}}})
-        self.assertTrue(step_folders.done(self.work, "a"))
-        self.write({"regions": {"shire": {"land": {"hills": 2}, "note": "second"}}})
-        self.assertIn("sources changed", step_folders.why_not(self.work, "a"))
+    def test_a_part_read_through_the_table_adapter_is_the_record_s_and_needs_no_declaration(self):
+        part = self.LAYER + "#regions/*.land"
+        self.assertEqual(step_folders.opened_layers({"reads": [["v", part, None]], "layers": []}), [])
+        self.assertEqual(self.checked([part])["layers"], [])
+        self.assertIn("opened " + self.LAYER, self.refused([part, self.LAYER]))
 
 
 class FarTilesReach(unittest.TestCase):

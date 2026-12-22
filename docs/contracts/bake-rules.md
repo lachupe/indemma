@@ -72,11 +72,12 @@ bytes of every committed file it opens are noted, and a change of one wakes the 
 
 **2.2 The map and the per-room layers are declared.** The per-room layers are the files `DEFAULTS` of `bake/shared/overlay_defaults.py`
 lists (`layout_hand.json`, `found.json`, the readings). They are big and change every day, so they do not count as whole files. The step
-reads them as pieces of the bake's begin (`room`, `exit`, `entry`), or its row names the file, or `<file>#<part>` when it uses few fields
-of it. The step that opens the file declares it, not a step that profits from it. Every other file under `data/overlays/`
+reads them as pieces of the bake's begin (`room`, `exit`, `entry`), or its row names the file. A step that uses few fields of one takes them
+through `bake/shared/keyed_table.py`: its record then holds these fields, and its row names nothing. The step that opens the file declares
+it, not a step that profits from it. Every other file under `data/overlays/`
 (`gems_hand.json`, `sides_hand.json`) counts whole by rule 2.1, and a row need not name it.
-*Held in part by* the runner: it stops a step that opened the map or a layer it does not declare, and names the file. That a declared part
-holds every field its readers take, by `test_layer_parts.Readers`; what a script in Godot opens, by review. *From* 0460.
+*Held in part by* the runner: it stops a step that opened the map or a layer it does not declare, and names the file. That a changed field
+wakes the readers that take it, by `test_keyed_table.LayerReaders`; what a script in Godot opens, by review. *From* 0460.
 
 **2.3 It writes three things.** `out/` with exactly the files its row names, `tmp/` for scratch, and the kinds its row names. Nothing under
 `data/`, nothing in another step's folder. Only step 11 writes into `data/world/`.
@@ -150,10 +151,10 @@ the recipe, the versions of Python and numpy, and for a step with Godot the engi
 
 **4.2 Nothing else wakes it.** Not a comment, not a file that was only imported, not a row of a table that the unit does not use. Code counts by
 file: a file counts as soon as one of its functions ran. So a file holds one subject, and a helper for many steps stays small. A step's row
-names no file and no kind that the step does not use: `python3 -m bake.tools.step_contract TAG --run=FOLDER` prints what a finished bake
+names no file and no kind that the step does not use, and no file of `keyed_table.TABLES`, which counts by the parts read: `python3 -m bake.tools.step_contract TAG --run=FOLDER` prints what a finished bake
 did not use. A row is cut only by a run that worked everything out: one that took kept results opens less.
 *Held in part by* `test_step_ran_keys.RanKeys.test_an_edit_of_a_file_the_step_imported_and_never_ran_keeps_it_done`,
-`test_code_ran.Sums`; the size of a file and what a row names, by review. *From* 0459, 0525.
+`test_code_ran.Sums`, for the table files `test_keyed_table`; the size of a file and what else a row names, by review. *From* 0459, 0525.
 
 **4.3 No judgement by hand keeps a result.** No version number that somebody must raise, no sample of a few tiles, no tolerance, no "this cannot
 have changed". The format number of a file is no such number: it names the layout of the bytes, and its reader refuses another one.
@@ -356,7 +357,6 @@ it deletes the line. Whoever finds another breach adds a line, with a ticket.
 | 3.3 | `world_edges`, `surface_doc`, `world_meta` and `surface_inputs` are documents about the whole map, each in one piece | FEAT.586 |
 | 3.5 | The passes of step 5 after its tiles run over the whole map, on one core | PERF.77 |
 | 3.7 | `6e`, `6c`, `7p`, `7c`, `7s`, `8i`, `8tp` and `8c` have no test of their own, only the rehearsal bake, whose differences warn; `8t` has neither | FEAT.586 |
-| 4.2 | One number in the prop rules wakes eleven steps, because the file counts as a whole | BAKE.105 |
 | 4.2 | `8t` makes rooms again whose data did not change | BAKE.149 |
 | 4.2 | Shaders and `run.sh` count by their bytes: a comment in a shader wakes `8f`, one in `run.sh` wakes `8g`, `8f` and `8t` | FEAT.586 |
 | 4.2 | One sum over 14 tables, the box and the land's shape stands in every side of `7s`: a change of one makes all sides again | FEAT.586 |

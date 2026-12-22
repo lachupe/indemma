@@ -13,20 +13,27 @@ import shutil
 import sys
 import tempfile
 import unittest
+from types import SimpleNamespace
 from unittest import mock
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
 from bake import bake_inputs, needs, step_folders  # noqa: E402
+from bake.cave_shell import rooms as cave_rooms, space  # noqa: E402
+from bake.coarse_plan import plan_world  # noqa: E402
 from bake.far import far_levels  # noqa: E402
+from bake.inputs import hand_layers, regions, room_reading, sky  # noqa: E402
 from bake.layout_py import overlay_check  # noqa: E402
 from bake.props import contents, decide, registry, word_rules  # noqa: E402
 from bake.room_rules import model_pool  # noqa: E402
 from bake.room_rules.room_facts import presentation, world  # noqa: E402
 from bake.room_tiles import produce  # noqa: E402
 from bake.sockets import socket_bed  # noqa: E402
-from bake.shared import code_ran, keyed_table, manifest, paths, reads  # noqa: E402
+from bake.shared import code_ran, hand_layer_files, keyed_table, manifest, mapxml, paths, reads  # noqa: E402
+from bake.side_pieces import side_city  # noqa: E402
+from bake.side_plan import side_hand  # noqa: E402
+from bake.surface import desolation, road_surfaces  # noqa: E402
 
 PIECES = {
     "tower_a": {"path": "res://a.glb", "width": 4.0, "height": 9.0, "entrance": {"looks": ["tower_elven"], "storeys": 2}},
@@ -513,7 +520,7 @@ class OneLoader(unittest.TestCase):
     def test_no_bake_code_names_a_keyed_table_but_the_loader(self):
         """A ratchet at 0: no string in bake/ names a table file as a path but bake/shared/keyed_table.py; every reader takes its name there
         (keyed_table.PIECES, keyed_table.RULES) and load()."""
-        names = {os.path.basename(rel) for rel in keyed_table.TABLES}
+        names = {os.path.basename(rel) for rel in bake_inputs.VIEWED}
         offenders = ["%s:%d %r" % (rel, node.lineno, node.value[:60]) for rel, tree in self.trees.items() for node in ast.walk(tree)
                      if isinstance(node, ast.Constant) and isinstance(node.value, str) and not any(c.isspace() for c in node.value)
                      and any(table in node.value for table in names)]
@@ -521,7 +528,8 @@ class OneLoader(unittest.TestCase):
 
     def test_no_bake_code_opens_a_table_file_past_the_loader(self):
         """A ratchet at 0: the path of a table file goes to keyed_table.load() alone. A read past it is safe, it counts as the whole file, but
-        wakes the step for every edit."""
+        wakes the step for every edit. A hand layer is also read whole, by the ingest and by steps that declare it: step_folders.check() stops one
+        that does not (tests/test_step_folders.py HandLayers)."""
         names = {name for name, value in vars(keyed_table).items() if isinstance(value, str) and value in keyed_table.TABLES}
         self.assertEqual(names, {"PIECES", "RULES"})
         self.assertEqual(openings(self.trees, names), [])
@@ -530,6 +538,125 @@ class OneLoader(unittest.TestCase):
                        "def f():\n    path = os.path.join('x', pr.RULES)\n    return read_json(path)\n",
                        "TABLE = pr.RULES\nDATA = pathlib.Path(TABLE).read_text()\n"):
             self.assertEqual(len(openings({"bake/made_up.py": ast.parse(source)}, names)), 1, source)
+
+
+LAYERS = {
+    "regions.json": {
+        "terrain": {"FIELD": {"ground_color": "#102030", "note": "n"}},
+        "regions": {"r": {"land": {"strata_dip": 1.0}, "biome": "b", "filler": {"kind": "k"}, "note": "n"}},
+        "areas": {"A": {"region": "r", "town_edge": "hedge", "land": {"strata_dip": 2.0}, "note": "n"}, "B": {"note": "n"}},
+        "rooms": {"k1": {"region": "r", "land": {"rock": "405060"}, "note": "n"}}},
+    "readings.json": {"rooms": {"k1": {"side_kinds": {"west": {"kind": "sea_edge", "cliff": True, "quote": "q"}}, "sky": "s"}}},
+    "readings_sides.json": {"rooms": {"k1": {"side_kinds": {"west": {"kind": "wall", "quote": "q"}, "east": {"kind": "sea_edge", "cliff": True}}}}},
+    "layout_hand.json": {"rooms": {"k1": {"side_kinds": {"east": {"kind": "wall"}}}}, "spaces": {"chasm": {"below": "shown", "note": "n"}, "cellar": {"note": "n"}}},
+    "readings_materials.json": {"rooms": {"k1": {"materials": {"state": "ruined", "culture": "elven", "floor": "cobbles", "wall": "brick", "how": {"floor": "stated", "wall": "guess"}},
+                                                 "quote": "q"}, "k2": {"quote": "q"}}},
+    "readings_ceilings.json": {"rooms": {"k1": {"ceiling_unseen": True, "quote": "q"}, "k2": {"ceiling_rise": 2.5, "quote": "q"}}},
+    "places_envelopes.json": {"rooms": {"k1": {"envelope": {"place": "hall", "reach": 4.0}, "ceiling_unseen": True, "quote": "q"}}},
+}
+LAYER_ANSWERS = {
+    "sea cliffs": {("1", "west")},
+    "town edges": ({"1": "A"}, {"A": "hedge"}),
+    "coarse plan": ({"A": "r"}, {"r": {"kind": "k"}}, {"r": "b"}),
+    "materials": {"k1": {"state": "ruined", "culture": "elven", "floor": "cobbles", "how": {"floor": "stated"}}},
+    "ceilings": {"k1": {"ceiling_unseen": True}, "k2": {"ceiling_rise": 2.5}},
+    "envelopes": {"k1": {"envelope": {"place": "hall", "reach": 4.0}, "ceiling_unseen": True}},
+    "shafts": {"chasm"},
+    "regions": {"rock": "405060", "strata_dip": 2.0},
+}
+SIDE = ("rooms", "k1", "side_kinds", "west")
+MATERIALS = ("rooms", "k1", "materials")
+LAYER_EDITS = (
+    ("readings.json", (*SIDE, "kind"), {"sea cliffs"}), ("readings.json", (*SIDE, "cliff"), {"sea cliffs"}), ("readings.json", (*SIDE, "quote"), set()),
+    ("readings.json", ("rooms", "k1", "sky"), set()), ("readings_sides.json", (*SIDE, "kind"), {"sea cliffs"}), ("readings_sides.json", (*SIDE, "cliff"), {"sea cliffs"}),
+    ("layout_hand.json", (*SIDE[:-1], "east", "kind"), {"sea cliffs"}), ("layout_hand.json", ("spaces", "chasm", "below"), {"shafts"}),
+    ("layout_hand.json", ("spaces", "cellar", "below"), {"shafts"}), ("layout_hand.json", ("spaces", "chasm", "note"), set()),
+    ("regions.json", ("areas", "A", "town_edge"), {"town edges"}), ("regions.json", ("areas", "A", "region"), {"coarse plan", "regions"}),
+    ("regions.json", ("areas", "B", "region"), {"coarse plan", "regions"}), ("regions.json", ("areas", "A", "land"), {"regions"}),
+    ("regions.json", ("regions", "r", "filler"), {"coarse plan"}), ("regions.json", ("regions", "r", "biome"), {"coarse plan"}),
+    ("regions.json", ("regions", "r", "land"), {"regions"}), ("regions.json", ("rooms", "k1", "region"), {"regions"}), ("regions.json", ("rooms", "k1", "land"), {"regions"}),
+    ("regions.json", ("terrain", "FIELD", "ground_color"), {"regions"}), ("regions.json", ("areas", "A", "note"), set()), ("regions.json", ("regions", "r", "note"), set()),
+    *(("readings_materials.json", (*MATERIALS, *fields), {"materials"}) for fields in (("state",), ("culture",), ("floor",), ("how", "floor"))),
+    ("readings_materials.json", (*MATERIALS, "wall"), set()), ("readings_materials.json", (*MATERIALS, "how", "wall"), set()), ("readings_materials.json", ("rooms", "k2", "quote"), set()),
+    ("readings_ceilings.json", ("rooms", "k1", "ceiling_unseen"), {"ceilings"}), ("readings_ceilings.json", ("rooms", "k1", "ceiling_rise"), {"ceilings"}),
+    ("readings_ceilings.json", ("rooms", "k1", "quote"), set()), ("places_envelopes.json", ("rooms", "k1", "envelope"), {"envelopes"}),
+    ("places_envelopes.json", ("rooms", "k1", "ceiling_unseen"), {"envelopes"}), ("places_envelopes.json", ("rooms", "k1", "quote"), set()),
+)
+
+
+class LayerReaders(Folder):
+    """The readers that take a few fields of a hand layer (FIX.1402, BAKE.105): what each answers, and which of them wakes for an edit."""
+
+    def setUp(self):
+        super().setUp()
+        self.overlays = os.path.join(self.folder, "data", "overlays")
+        os.makedirs(self.overlays)
+        for name, doc in LAYERS.items():
+            self.put(name, doc)
+        room = SimpleNamespace(id="1", x=1, y=0, z=0, terrain="FIELD", name="a room", area="A", desc="", loadflags=())
+        for owner, name, value in (
+                (mapxml, "rooms_of", lambda *_map: [room]), (room_reading, "load", lambda *_map: {1: {}}), (room_reading, "by_key", lambda _rooms: ({1: "k1"}, {"k1": 1})),
+                (sky, "stamp", lambda _rooms: {}), (plan_world, "massif_rooms", lambda _overlays: []), (plan_world.desolation, "record", lambda _map: ({}, {})),
+                (plan_world.landform_field, "load", lambda _land: None), (plan_world.landform_field, "hill_rooms", lambda _field: set()),
+                (hand_layers, "read", lambda _layer: {}), (space, "CEILING_LAYER", self.at("readings_ceilings.json")),
+                (space, "ENVELOPE_LAYER", self.at("places_envelopes.json")), (hand_layer_files, "path_of", lambda layer: self.at(layer + "_hand.json"))):
+            patch = mock.patch.object(owner, name, value)
+            patch.start()
+            self.addCleanup(patch.stop)
+        self.readers = {
+            "sea cliffs": lambda: side_hand.sea_cliffs("map", self.overlays), "town edges": lambda: side_city.town_edges("map", self.overlays), "coarse plan": self.coarse_plan,
+            "materials": lambda: road_surfaces.load_materials(self.at("readings_materials.json")), "ceilings": space.read_ceilings, "envelopes": space.read_envelopes,
+            "shafts": cave_rooms.open_shafts, "regions": lambda: regions.land_of_room("A", "k1", regions.load(self.at("regions.json")))}
+        self.addCleanup(regions.load.cache_clear)
+
+    def at(self, name):
+        return os.path.join(self.overlays, name)
+
+    def put(self, name, doc):
+        with open(self.at(name), "w", encoding="utf-8") as handle:
+            json.dump(doc, handle)
+
+    def coarse_plan(self):
+        world = plan_world.load_world("map", {"1": 0.0}, self.overlays, None, "land")
+        return {"A": world["rooms"]["1"]["region"]}, dict(world["filler"]), world["biomes"]
+
+    def test_each_reader_answers_from_its_columns(self):
+        for name, read in self.readers.items():
+            with self.subTest(name):
+                self.assertEqual(read(), LAYER_ANSWERS[name])
+
+    def test_an_edit_of_a_field_wakes_its_readers_alone(self):
+        held = {}
+        for name, read in self.readers.items():
+            regions.load.cache_clear()
+            with code_ran.step("a layer reader", root=self.folder) as run:
+                read()
+                held[name] = {part: sha for part, sha in run.tables().items() if part.partition("#")[0] in keyed_table.TABLES}
+                self.assertEqual(run.layers(), [], name)
+            self.assertTrue(held[name], name)
+            self.assertFalse([part for part in held[name] if not keyed_table.is_part(part)], name)
+        for layer, path, woken in LAYER_EDITS:
+            doc = json.loads(json.dumps(LAYERS[layer]))
+            *outer, field = path
+            row = doc
+            for name in outer:
+                row = row[name]
+            row[field] = "another"
+            self.put(layer, doc)
+            with self.subTest(layer=layer, path=path):
+                self.assertEqual({name for name, tables in held.items() if code_ran.tables_now(tables, root=self.folder) != tables}, woken)
+            self.put(layer, LAYERS[layer])
+
+    def test_a_layer_opened_whole_beside_the_adapter_is_an_opened_layer(self):
+        with mock.patch.object(manifest, "per_room_data", lambda path, *_more: os.path.basename(path) == "regions.json"), code_ran.step("a layer reader", root=self.folder) as run:
+            side_city.town_edges("map", self.overlays)
+            self.assertEqual(run.layers(), [])
+            with open(self.at("regions.json"), encoding="utf-8") as handle:
+                handle.read()
+            self.assertEqual([os.path.basename(name) for name in run.layers()], ["regions.json"])
+
+    def test_the_kept_desolation_record_names_the_materials_no_file(self):
+        self.assertNotIn("readings_materials.json", [os.path.basename(path) for path in desolation.input_files("map")])
 
 
 class GodotParts(unittest.TestCase):

@@ -7,6 +7,7 @@ computation read of it, never by the whole file.
     keyed_table.holding(table, "white_tower", "entrance", "looks")       the row keys whose list at entrance.looks holds the value
     keyed_table.column(table, "gem")                                     {row key: its gem} of the rows that have one
     keyed_table.column(rooms, "side_kinds", keyed_table.EACH, "kind")    {row key: {side: its kind}}: EACH stands for every key of its level
+    keyed_table.columns(rooms, "land", ("how", "floor"))                 {row key: {"land": its land, "how": {"floor": it}}}, one read a column
     keyed_table.value(table, piece, "entrance", "storeys", default=1)
     keyed_table.whole(table)                                             {row key: row} of the whole section, one read
 
@@ -51,6 +52,8 @@ LISTED = "listed"
 PIECES = "data/props/imported_pieces.json"
 RULES = "data/props/rules.json"
 TABLES = {PIECES: {"pieces": ROWS}, RULES: {"kinds": ROWS, "rules": LISTED}}
+TABLES.update({"data/overlays/%s.json" % layer: dict.fromkeys(("terrain", "regions", "areas", "rooms", "spaces"), ROWS)
+               for layer in ("regions", "readings", "readings_sides", "readings_materials", "readings_ceilings", "places_envelopes", "layout_hand")})
 RECORDERS = {PIECES: "src/shared/map/imported_pieces.gd", RULES: "src/shared/map/prop_names.gd"}
 PARTS_ENV = "MUME_TABLE_PARTS"
 PARTS_FILE = "parts_"
@@ -385,6 +388,19 @@ def load(path):
 def column(rows, *fields):
     """{row key: value at `fields`} of the rows that have one."""
     return rows.column(fields) if isinstance(rows, Table) else _column(rows, fields)
+
+
+def columns(rows, *paths):
+    """{row key: {field: value}} of the rows that have one of `paths`, each a field or a tuple of fields one inside the other: one read a column."""
+    found = {}
+    for path in paths:
+        *outer, field = path if isinstance(path, tuple) else (path,)
+        for key, held in column(rows, *outer, field).items():
+            row = found.setdefault(key, {})
+            for name in outer:
+                row = row.setdefault(name, {})
+            row[field] = held
+    return found
 
 
 def holding(rows, held, *fields):

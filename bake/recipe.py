@@ -191,9 +191,6 @@ TRANSFORMERS = {
 MAP = ("map",)
 PLACEMENT = MAP + (os.path.relpath(hand_layer_files.path_of("layout"), PROJECT),)
 MASONRY = MAP + (found_layer.REL,)
-ROOM_STATES = "data/overlays/readings_materials.json#states_and_floors"
-SIDE_LAYERS = (found_layer.REL, ROOM_STATES, "data/overlays/regions.json#town_edges", "data/overlays/readings.json#side_kinds", "data/overlays/readings_sides.json#side_kinds")
-CAVE_LAYERS = ("data/overlays/readings_ceilings.json#cave", "data/overlays/places_envelopes.json#cave", "data/overlays/layout_hand.json#below")
 
 
 RELEASE_STEPS = {
@@ -248,18 +245,18 @@ RELEASE_STEPS = {
     "7v": Code(rows=("way_gates",), entry="bake.ways.gate_pieces",
                reads=(WORLD_SURFACE, ("store", way_pieces.SIDE)),
                writes=(("store", gate_pieces.KIND),)),
-    "7c": Code(sources=MASONRY + (ROOM_STATES,), rows=("cover_field",), data=(os.path.relpath(hand_layer_files.path_of("growth"), PROJECT),),
+    "7c": Code(sources=MASONRY, rows=("cover_field",), data=(os.path.relpath(hand_layer_files.path_of("growth"), PROJECT),),
                entry="bake.surface.cover_stage",
                reads=tuple(("7", name) for name in ("heights.json", "planes_faces.json")) + (WORLD_META,)
                + tuple(("store", kind) for kind in (paint_files.ENTRY % "world",) + COVER_KINDS),
                writes=TAIL_FILES["7c"] + tuple(("store", kind) for kind in COVER_KINDS)),
     "7y": Code(sources=MASONRY, data=VERIFY_DATA, entry="bake.tools.verify", reads=world_files(LAND_VERIFY_FILES) + (("store", way_pieces.LEDGE),),
                writes=(LAND_VERDICTS,) + tuple(("store", kind) for kind in ("verify.land.code", "verify.sheet.code", "verify.sheet.window"))),
-    "7s": Code(sources=PLACEMENT + SIDE_LAYERS, rows=("side_view",), entry="bake.side_pieces.side_pieces", data=(side_pieces.SEAT_RATCHET, "data/props/side_families.json"),
+    "7s": Code(sources=PLACEMENT + (found_layer.REL,), rows=("side_view",), entry="bake.side_pieces.side_pieces", data=(side_pieces.SEAT_RATCHET, "data/props/side_families.json"),
                reads=tuple(("7", name) for name in SIDE_READS) + (WORLD_META, WORLD_SURFACE, WORLD_EDGES, ("store", "people"))
                + tuple(("store", kind) for kind in ("shell_room", "shell_frame", hand_receipts.book_kind("world")) + SIDE_KINDS),
                writes=TAIL_FILES["7s"] + tuple(("store", kind) for kind in SIDE_KINDS + (wall_pieces.KIND, hand_receipts.book_kind(hand_receipts.SIDES)))),
-    "7k": Code(sources=MASONRY + CAVE_LAYERS, rows=("cave_shell_ways",), entry="bake.cave_shell.step",
+    "7k": Code(sources=MASONRY, rows=("cave_shell_ways",), entry="bake.cave_shell.step",
                reads=(WORLD_EDGES,) + tuple(("store", kind) for kind in (way_pieces.END, way_pieces.SIDE, gate_pieces.KIND, wall_pieces.KIND)),
                writes=TAIL_FILES["7k"] + tuple(("store", kind) for kind in shell_pieces.KINDS)),
     "8s": Code(sources=MAP, rows=("way_seat",), entry="bake.ways.seat_pieces", queued=True,
@@ -281,7 +278,7 @@ RELEASE_STEPS = {
                ("store", "baked_space")),
         writes=("ground_owners.json.gz",),
     ),
-    "8i": Code(sources=MAP + ("data/overlays/regions.json",), data=("data/vocab/", "data/world/map_lineage.json", FACTS_HAND), rows=("land_inputs",), entry="bake.land_inputs.land_inputs",
+    "8i": Code(sources=MAP, data=("data/vocab/", "data/world/map_lineage.json", FACTS_HAND), rows=("land_inputs",), entry="bake.land_inputs.land_inputs",
                reads=GROUND_READS + tuple(("store", kind) for kind in LAYOUT_KINDS),
                writes=("land_inputs.bin",) + tuple(("store", "land_inputs." + part) for part in TILE_PARTS)),
     "8x": Code(data=("data/vocab/", "data/world/map_lineage.json"), entry="bake.layout.transform_layout",
@@ -290,7 +287,7 @@ RELEASE_STEPS = {
     "8g": Code(rows=("far_rasters",), files=(GODOT_RUN,), entry="bake.far.far_rasters",
                reads=FAR_READS + tuple(("store", kind) for kind in LAYOUT_KINDS),
                writes=tuple(("store", kind) for kind in FAR_RASTER_KINDS)),
-    "8f": Code(sources=MAP + ("data/overlays/regions.json#land",), rows=("far_levels", "far_packed"), files=(GODOT_RUN,), entry="bake.far.far_levels",
+    "8f": Code(sources=MAP, rows=("far_levels", "far_packed"), files=(GODOT_RUN,), entry="bake.far.far_levels",
                reads=GROUND_READS + FAR_READS + tuple(("store", kind) for kind in LAYOUT_KINDS + ("land_inputs.tile",) + FAR_RASTER_KINDS),
                writes=tuple("far_levels.%d.bin" % part for part in range(4)) + tuple(("store", prefix + part) for prefix in ("far_levels.", "far_packed.") for part in TILE_PARTS)),
     "8t": Code(rows=("room_tiles",), files=(GODOT_RUN,), entry="bake.room_tiles.produce",
