@@ -8,6 +8,7 @@ const AWAY := Vector2i(200, 0)
 const FRAMES_MOST: int = 600
 
 var failed: bool = false
+var in_work: Dictionary[int, WeakRef] = {}
 
 func _initialize() -> void: call_deferred("run")
 
@@ -19,6 +20,7 @@ func run() -> void:
 	leave_and_return(catalogue, overlay)
 	house_in_steps(catalogue, overlay)
 	frame_put_away(catalogue, overlay)
+	works_ended()
 	await over_the_frames(catalogue, overlay)
 	end_test(1 if failed else 0)
 
@@ -105,6 +107,19 @@ func turns_until_drawn(window: MapWindow, key: String, old: MapRoof) -> int:
 		OS.delay_msec(1)
 	return turns
 
+func note_work(window: MapWindow) -> void:
+	var house: HouseDraft = window.roofing.draft
+	if house != null and house.task >= 0:
+		in_work[house.task] = weakref(house)
+
+func works_ended() -> void:
+	check_eq(in_work.size(), 2, "two houses were given up while a worker laid them out")
+	for task: int in in_work:
+		var ended: bool = in_work[task].get_ref() == null
+		check(ended, "with its window gone a house given up in work is let go of by the workers too")
+		if not ended:
+			Workers.wait(task)
+
 func house_in_steps(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	var window := window_at(catalogue, overlay, Vector2i(0, 0))
 	window.set_process(false)
@@ -125,6 +140,7 @@ func house_in_steps(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 		check(window.roofing.roofs.get(key) != null and window.roofing.roofs.get(key) != first, "a house made again takes the old one's place")
 		window.roofing.renew_roof(window.roofing.roofs[key])
 		window.roofing.sync_dirty_roofs(0)
+		note_work(window)
 		window.settle_now()
 		check(window.roofing.draft == null and not window.roofing.lids_waiting() and window.roofing.roofs.has(key), "settling leaves no house in work")
 	crowns.erase(anchor)
@@ -142,6 +158,7 @@ func frame_put_away(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	crowns[anchor] = TypedRead.dict_of(JsonFile.fixed(HouseKitCrown.PLOT_FOLDER + DirAccess.get_files_at(HouseKitCrown.PLOT_FOLDER)[0]))
 	window.roofing.sync_dirty_roofs(0)
 	check(window.roofing.draft != null, "a planned house is in work")
+	note_work(window)
 	var none: Dictionary[String, bool] = {}
 	window.switch_frame(&"elsewhere", 0, none)
 	check(window.roofing.draft == null and window.roofing.drafted == null, "a frame put away takes no house in work with it")

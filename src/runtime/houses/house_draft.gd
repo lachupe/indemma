@@ -87,8 +87,3 @@ func finish_task() -> void:
 	Workers.wait(task)
 	Workers.forget(task)
 	task = -1
-
-
-func drop() -> void:
-	Workers.let_go(task)
-	task = -1
