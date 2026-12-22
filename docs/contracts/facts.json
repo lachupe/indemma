@@ -7760,26 +7760,6 @@
    "state": "settled"
   },
   {
-   "id": "window.building",
-   "sees": "whether the map's window is still building what a view of it draws: not settled(), the surround, the distant map's level or a window hook (SideDraw tiles, CoverClutter chunks, MapFiller trees, ExitLines' prepare of its lines); one predicate for the capture console's rooms_ready, HeadlessWorld.busy() and the instance cache smoke's settle (FIX.1484)",
-   "stage": "game runtime",
-   "owner": "src/runtime/world/map_window.gd:building",
-   "record": "",
-   "readers": [
-    "tools/lib/capture_events.gd",
-    "tools/lib/headless_world.gd",
-    "tests/instance_cache_smoke.gd"
-   ],
-   "mirrors": [],
-   "forbid": [],
-   "guards": [
-    "tests/capture_console_smoke.gd"
-   ],
-   "drawn_check": "tests/capture_console_smoke.gd (rooms_ready fires only with the window building nothing)",
-   "ticket": "FIX.1484",
-   "state": "settled"
-  },
-  {
    "id": "player.body",
    "sees": "which body the player's character is drawn with, and which bodies a race and sex may wear: the body of the profile's portrait (assets/ui/avatars/index.json `body`) where the portrait fits the race, subrace and sex; else the profile's model where a fitting portrait has it; else the first fitting portrait's. The creation form's portrait picker always holds a portrait and its body; MUME's facts on login, the played figure, the equipment doll and a profile made from MUME's word all ask the same (FIX.1112)",
    "stage": "game runtime",
