@@ -1,9 +1,21 @@
 class_name CaptureLooks
 extends RefCounted
 
+# The capture console's diagnostics (FEAT.355; once world_capture.gd's flags, deleted): layers and pieces left out of the
+# pictures, the distance dial and the fine ground switched, the accents' look, what a frame costs and what stands in a
+# room's sides or a box of the world. Each is a console command; the layers left out stand for every later #shot.
+#
+#   #hide LAYER,LAYER... | none        land, distant, horizon, spaces, rooms, bake, edges, surround, water (none: all back)
+#   #hide pieces ACCENT,... | none     a side's barrier pieces of those accents (rocks, lip, cairns...), face (every face_*
+#                                      dressing), terrain-rock (the rooms' own rock dressing): which draws a rock along a rim
+#   #fine on|off                       Graphics > Fine ground (off as the laptop preset has it)
+#   #grid off|full|soft                the room grid's mode (FEAT.385)
+#   #accent NAME                       the look every accent takes (PropLooks.ACCENT_LOOKS), to picture each
+#   #stats [FRAMES]                    draw calls, primitives and ms a frame over FRAMES (10), resident memory, the dressing
+#   #dump sides ID,... | near X0 Z0 X1 Z1   what stands on a room's sides (SideNodes), or every drawn node in a box: lines
+
 const SideNodes = preload("res://tools/lib/side_nodes.gd")
-const AfloatBob = preload("res://src/runtime/bodies/afloat_bob.gd")
-const LAYERS: Array[String] = ["land", "distant", "horizon", "spaces", "rooms", "bake", "edges", "surround", "water", "figure", "particles", "boats"]
+const LAYERS: Array[String] = ["land", "distant", "horizon", "spaces", "rooms", "bake", "edges", "surround", "water"]
 
 var app: MapExplorer
 var hidden: PackedStringArray = []
@@ -32,6 +44,7 @@ func hide(args: PackedStringArray) -> String:
 	show_all()
 	return ""
 
+## Leaves out what #hide names, before a #shot; show_all() after it puts back what this hid, and nothing else.
 func apply() -> void:
 	var off: Array[Node] = []
 	if "distant" in hidden:
@@ -45,7 +58,7 @@ func apply() -> void:
 				or child == app.window.edges and "edges" in hidden:
 			off.append(child)
 		if child is SideDraw and "bake" in hidden and (child as SideDraw).shown:
-			(child as SideDraw).shown = false
+			(child as SideDraw).shown = false   # (SideDraw sets its own visibility each frame from `shown`)
 			_unshown.append(child)
 	if not pieces.is_empty():
 		for found: Node in app.window.find_children("*", "MultiMeshInstance3D", true, false):
@@ -57,16 +70,6 @@ func apply() -> void:
 	var reaches: Variant = (app.world_terrain as Node).get("water")
 	if reaches is Node3D and "water" in hidden:
 		off.append(reaches)
-	if "figure" in hidden:
-		off.append_array(figure_parts())
-	if "particles" in hidden:
-		off.append(app.weather_view)
-		for kind: String in ["GPUParticles3D", "CPUParticles3D"]:
-			off.append_array(app.get_tree().root.find_children("*", kind, true, false))
-	if "boats" in hidden:
-		for node: Node in app.get_tree().root.find_children("*", "Node3D", true, false):
-			if node is AfloatBob:
-				off.append(node)
 	for node: Node in off:
 		if node != null and (node as Node3D).visible:
 			(node as Node3D).visible = false
@@ -74,6 +77,7 @@ func apply() -> void:
 	if "land" in hidden:
 		land(true)
 
+## Puts back what apply() hid.
 func show_all() -> void:
 	for node: Node in _off:
 		if is_instance_valid(node):
@@ -85,13 +89,6 @@ func show_all() -> void:
 	_unshown.clear()
 	if _land_off:
 		land(false)
-
-func figure_parts() -> Array[Node]:
-	var parts: Array[Node] = app.actor.find_children("*", "VisualInstance3D", true, false)
-	parts.append_array(app.ghost.find_children("*", "VisualInstance3D", true, false))
-	if is_instance_valid(app.actor.saddle.mount):
-		parts.append_array(app.actor.saddle.mount.find_children("*", "VisualInstance3D", true, false))
-	return parts
 
 func land(off: bool) -> void:
 	var terrain: Node = app.world_terrain
