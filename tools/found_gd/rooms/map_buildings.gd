@@ -246,7 +246,7 @@ func stacked(room: String, other: String) -> bool:
 			and RectIndex.rects_overlap(layout.rect_of(room), layout.rect_of(other))
 
 func housed(id: String) -> bool:
-	if RoomFacts.up_a_tree(catalogue, overlay, id) and CaveRule.hollow_room(catalogue, overlay, id, layout) \
+	if RoomFacts.up_a_tree(catalogue, overlay, id) and CaveRule.hollow_room(catalogue, overlay, id) \
 			and not TypedRead.flag(overlay.resolve(catalogue, id), "building"):
 		return false
 	if encloses(catalogue, overlay, id):
