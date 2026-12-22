@@ -417,7 +417,7 @@ func build_turf_model(specs: Array[Dictionary], normal: Vector3, level: float) -
 			var box: AABB = view.transform * (part[0] as Mesh).get_aabb()
 			turf_extent = box if turf_extent.size.is_zero_approx() else turf_extent.merge(box)
 		var turf: Color = turf_colour if turf_colour != Color.TRANSPARENT else Smial.TURF
-		var apron: bool = not keeps_inside and dug_in and not on_house_floor()
+		var apron: bool = not keeps_inside and dug_in and not on_land()
 		if apron: add_mesh(Smial.apron_mesh(area, turf_extent, normal, level, anchor_id),
 			Palette.shade(null, turf, 1.0, 0.0, Palette.DETAIL_NONE), "TurfApron")
 		if apron: add_mesh(Smial.worn_mesh(turf_extent, normal, level, anchor_id), Palette.shade(null, Smial.WORN, 1.0, 0.0,
@@ -444,11 +444,13 @@ func show_windows() -> void:
 		else:
 			window_panes.visible = not taken_inside and not faded
 
-func on_house_floor() -> bool:
-	var catalogue: MapCatalogue = map_catalogue
-	if named_model.is_empty() or catalogue == null or catalogue.layout == null:
+func on_land() -> bool:
+	if map_catalogue == null or map_catalogue.layout == null:
 		return false
-	return rooms.any(func(id: String) -> bool: return catalogue.layout.house_floor(id))
+	var layout: MapLayout = map_catalogue.layout
+	if FrameLandFile.has(map_catalogue, layout.drawn_frame(layout.frame_of(anchor_id))):
+		return true
+	return not named_model.is_empty() and rooms.any(func(id: String) -> bool: return layout.house_floor(id))
 
 func adopt_door(catalogue: MapCatalogue, door_side: Array) -> void:
 	if catalogue == null or door_side.size() < 3 or str(door_side[2]).is_empty():

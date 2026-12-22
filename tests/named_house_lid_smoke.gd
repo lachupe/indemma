@@ -8,6 +8,7 @@ func run() -> void:
 	_named_house_keeps_its_proportions()
 	_named_house_fits_inside_its_box()
 	_named_house_model_stands_inside_its_drawn_room()
+	_a_hill_house_wears_turf_only_where_no_land_lies_under_it()
 	end_test(0)
 
 func _layout() -> MapLayout:
@@ -77,3 +78,37 @@ func _named_house_model_stands_inside_its_drawn_room() -> void:
 			and extent.position.z >= drawn.position.y - 0.001 and extent.end.z <= drawn.end.y + 0.001,
 			"a named house model stands inside its drawn room %s facing %s: %s" % [drawn, normal, extent])
 		roof.free()
+
+func _a_hill_house_wears_turf_only_where_no_land_lies_under_it() -> void:
+	var land := FrameLandFile.new()
+	land.header = {"frames": {"space:village": {}, "space:burrow": {}}}
+	land.loaded = true
+	for named: String in ["", "res://assets/town/meshy-shire/Hobbit_Stone_Cottage.glb"]:
+		for row: Array in [["space:village", false], ["space:bare", true], ["space:burrow", true], ["", true]]:
+			var catalogue := MapCatalogue.new()
+			var layout := MapLayout.new(catalogue)
+			catalogue.layout = layout
+			catalogue.set_meta(FrameLandFile.HELD, land)
+			layout.take_grounds({"7": {}, "8": {}})
+			layout.frames.spaces[&"space:village"] = {"id": "space:village", "display": "portal", "parent": MapLayout.WORLD}
+			layout.frames.spaces[&"space:bare"] = {"id": "space:bare", "display": "portal", "parent": MapLayout.WORLD}
+			layout.frames.spaces[&"space:burrow"] = {"id": "space:burrow", "display": "miniature", "parent": MapLayout.WORLD}
+			layout.doors.front_ways[&"space:burrow"] = {"room": "8", "dir": "north"}
+			var frame := StringName(str(row[0]))
+			layout.frames.frame_of["8"] = &"space:bare"
+			if frame != MapLayout.WORLD:
+				layout.frames.frame_of["7"] = frame
+			var roof := MapRoof.new()
+			roof.map_catalogue = catalogue
+			roof.anchor_id = "7"
+			roof.rooms = ["7"]
+			roof.dug_in = true
+			roof.named_model = named
+			var drawn := Rect2(-Grid.SIZE / 2.0, -Grid.SIZE / 2.0, Grid.SIZE, Grid.SIZE)
+			var specs: Array[Dictionary] = [{"rect": drawn, "sides": ["bank", "bank", "bank", "front"], "banks": [0.0, 0.0, 0.0, 0.0]}]
+			var label := "a hill house%s in '%s'" % [" a hand named" if not named.is_empty() else "", frame]
+			check(roof.build_turf_model(specs, Vector3.BACK, 0.0), "%s stands as a model" % label)
+			check(MapRoof.TURF_MODEL in roof.labels, "%s draws its model" % label)
+			for piece: String in ["TurfApron", "TurfWorn"]:
+				check_eq(piece in roof.labels, row[1], "%s lays its own %s only where the frame it is drawn in has no land" % [label, piece])
+			roof.free()

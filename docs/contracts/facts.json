@@ -3813,6 +3813,22 @@
    "state": "settled"
   },
   {
+   "id": "house.turf_apron",
+   "sees": "whether a hill house drawn as a model lays a bank of turf and worn earth of its own round its foot: only where no land lies under it, never in a frame with land of its own (its rooms' or, for a legend's home, its street's frame as drawn) nor on a levelled house floor (room.house_floor)",
+   "stage": "6 game",
+   "owner": "src/runtime/rooms/map_roof.gd:on_land",
+   "record": "",
+   "readers": [],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/named_house_lid_smoke.gd"
+   ],
+   "drawn_check": "tests/smial_roofs_smoke.gd model_checks(): the apron's drawn box against the rooms' for every hill house of the map, none where the land lies under it",
+   "ticket": "FIX.1410",
+   "state": "settled"
+  },
+  {
    "id": "room.house_floor",
    "sees": "whether a room under a hand's building model stands on the land levelled under the model, in the land's own surface (no built square plate, no turf apron), on the world's land or in a miniature, when it is on its ground (room.on_ground)",
    "stage": "shared rule",
