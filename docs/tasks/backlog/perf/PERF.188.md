@@ -96,8 +96,8 @@ ADR 0428's order is of FEAT.664's slices; floors and dressing are both prepared 
 ## Handoff / resume
 
 Updated: 2026-12-22
-Commit: perf/188-rooms-without-nodes, WIP, pushed (tip on the branch)
+Commit: perf/188-rooms-without-nodes @ ecaf74d527, WIP, pushed
 Implemented: the design, reviewed and corrected; ADR 0428 amended. Family 1, the stored dressing rows, drawn through `RoomDressing` and `DrawnBatch` without nodes; `lay_rows`' nodes are gone; every reader found in src, tests and tools asks `MapRoomView.dressing`; `tests/room_dressing_smoke.gd` is new; the facts row `room.dressing_rows` forbids finding laid dressing by node name.
-Validation: `tools/facts.py check` has no problem. NO GODOT HAS RUN ON THIS CODE: not even a parse. The smokes wait for memory in the slot queue (`<storage>/perf/rooms-1222/smokes1.log`).
-Next action: run room_dressing, dressing_rows, distance_dial, play_zone, then terrain, active_area, roads, variance, feature_dressing, filler_dial, tree_kit_switch, props, props_secret_exits, kit_load, ice_coat, architecture smokes; fix; a fresh code review; the drawn walk; matched pictures. No second family before the walk's table is read.
+Validation: `tools/facts.py check` has no problem. First smoke run (`<storage>/perf/rooms-1222/smokes1.log`): play_zone passed; room_dressing, dressing_rows and distance_dial failed on one fault, parts never freed (a RefCounted cannot call itself while it is deleted). Their other checks passed. The fault is fixed in the tip, NOT rerun yet. The rerun, with architecture, feature_dressing, active_area and roads, waits in the slot queue; its result will be in `<storage>/perf/rooms-1222/smokes2.log`, logs in `s2/`.
+Next action: read smokes2.log; then terrain, variance, filler_dial, tree_kit_switch, props, props_secret_exits, kit_load and ice_coat smokes; fix; a fresh code review; the drawn walk; matched pictures. No second family before the walk's table is read.
 Blockers / unverified: pictures, standing frame, upload cost, batches a room, all of the ticket's acceptance. `tools/batch_probe.gd` classes nodes only, so it no longer counts this dressing. PERF.167 and PERF.168 land first and touch map_room_view.gd, dial_follow.gd, cover_clutter.gd, local_space_root.gd and map_window.gd: merge main after them.
