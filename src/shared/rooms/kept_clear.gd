@@ -72,17 +72,28 @@ static func tower_legs(catalogue: MapCatalogue, id: String) -> Array[Rect2]:
 	var layout: MapLayout = catalogue.layout
 	if not layout.rooms.has(id) or not WayRecords.held(catalogue):
 		return kept
-	for side: int in range(4):
-		var frame: Dictionary = TypedRead.dict(WayRecords.side_row(catalogue, id, Grid.SIDES[side]), "frame")
-		if TypedRead.text(frame, "kind") != GATE_TOWER:
+	var active: StringName = layout.frame_of(id)
+	var own := Rect2(Vector2(-Grid.SIZE * 0.5, -Grid.SIZE * 0.5), Vector2(Grid.SIZE, Grid.SIZE))
+	for row: Dictionary in WayRecords.framed(catalogue, GATE_TOWER):
+		var frame: Dictionary = TypedRead.dict(row, "frame")
+		var room: String = TypedRead.text(frame, "room")
+		if not layout.rooms.has(room) or layout.frame_of(room) != active or layout.cell_of(room).z != layout.cell_of(id).z:
 			continue
 		var legs: Dictionary = TypedRead.dict(frame, "legs")
 		var inner: float = TypedRead.num(legs, "inner")
 		var outer: float = TypedRead.num(legs, "outer")
 		var deep: float = TypedRead.num(legs, "deep")
-		var placed: Transform3D = RectIndex.room_transform(layout, id, layout.frame_of(id))
-		for hand: float in [-1.0, 1.0]:
-			kept.append(strip_in(placed, side, hand * (inner + outer) * 0.5, -deep, deep * 2.0, outer - inner))
+		var placed: Transform3D = RectIndex.room_transform(layout, room, active)
+		var into: Transform3D = RectIndex.room_transform(layout, id, active).affine_inverse() * placed
+		for side: int in range(4):
+			if not is_same(WayRecords.side_row(catalogue, room, Grid.SIDES[side]), row):
+				continue
+			for hand: float in [-1.0, 1.0]:
+				var leg: Rect2 = strip_in(placed, side, hand * (inner + outer) * 0.5, TypedRead.num(legs, "back") - deep, deep * 2.0, outer - inner)
+				var moved: AABB = into * AABB(Vector3(leg.position.x, 0.0, leg.position.y), Vector3(leg.size.x, 0.0, leg.size.y))
+				var here := Rect2(moved.position.x, moved.position.z, moved.size.x, moved.size.z)
+				if here.intersects(own):
+					kept.append(here)
 	return kept
 
 static func inside_fronts(layout: MapLayout, room: String) -> Array[Rect2]:

@@ -75,6 +75,9 @@ static func side_row(catalogue: Object, id: String, direction: String) -> Dictio
 			return row
 	return {}
 
+static func framed(catalogue: Object, kind: String) -> Array:
+	return of(catalogue).rows_framed(kind)
+
 static func side_concealed(catalogue: MapCatalogue, id: String, direction: String) -> bool:
 	return catalogue != null and catalogue.discovering() and catalogue.side_concealed(side_row(catalogue, id, direction))
 
@@ -114,6 +117,7 @@ var side_rows: Dictionary = {}
 var _anchors: Dictionary = {}
 var _faces: Dictionary = {}
 var _faces_built: bool = false
+var _framed: Dictionary = {}
 var _lock := Mutex.new()
 
 func faces_of(id: String) -> Array:
@@ -130,6 +134,19 @@ func faces_of(id: String) -> Array:
 				(_faces[room] as Array).append([key, f])
 		_faces_built = true
 	var out: Array = _faces.get(id, [])
+	_lock.unlock()
+	return out
+
+func rows_framed(kind: String) -> Array:
+	_lock.lock()
+	if not _framed.has(kind):
+		var found_rows: Array = []
+		for key: String in side_rows:
+			var row: Dictionary = TypedRead.dict(side_rows, key)
+			if TypedRead.text(TypedRead.dict(row, "frame"), "kind") == kind:
+				found_rows.append(row)
+		_framed[kind] = found_rows
+	var out: Array = _framed[kind]
 	_lock.unlock()
 	return out
 
