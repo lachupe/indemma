@@ -9,6 +9,7 @@ owner: "unassigned"
 landed: "d85ed13fc05e 2026-12-21"
 stage: "live"
 stage_note: "Coordinator \u00b7 landed, pending independent verification against the released world"
+requests: ["790399e5cc1651055158061546597860", "b2c3627c9e6d80fa79032e129c7b2f78", "93ae0373b8fafaa83a74bc5d49c12f70", "7153c78f4def6548bae84f539b35b1e4", "48f4c0bdf73b4f7c0c43a2751879211e", "0be411b0ad3b098bb5a777b0940ea8a7", "2423da008013b520866ff3779418e0a6", "5cf51dfb998c842f921a17b0a095bd5a", "1a0c1b056688ac130ce53b31667374a7", "bea571ecb6baa3e0406156d2c7e6b51c", "07f4b7ee7c92bb0b456c838a38e7204a", "49aec538768a3bef6ac0bd1626b95132", "f3e5ca718eaa9fb895d2058bb33b0661", "f9346ea307b4804831ae38a85f7b99c1", "956ec68d27fd66efa188b347dcf20bd6"]
 ---
 
 # FIX.794 — One way record and one drawer per exit: no baked piece closes a way; door, cover, gate, frame are one object (root cause 2026-12-02)
@@ -405,3 +406,7 @@ For the verifier of this ticket:
 - 108901 north (MAPEDIT.1132): the boulder door's roll and look are FIX.1351.
 
 Capture lines: `tunnel-slit:12549:eyes:270`, `grotto-door:109510:side:north`, `hall-north:3777:eyes:0`
+
+## Request link 2026-12-22
+
+the ticket's own covered reports; the intake held each request for this ticket, words and room checked (requests 790399e5cc1651055158061546597860, b2c3627c9e6d80fa79032e129c7b2f78, 93ae0373b8fafaa83a74bc5d49c12f70, 7153c78f4def6548bae84f539b35b1e4, 48f4c0bdf73b4f7c0c43a2751879211e, 0be411b0ad3b098bb5a777b0940ea8a7, 2423da008013b520866ff3779418e0a6, 5cf51dfb998c842f921a17b0a095bd5a, 1a0c1b056688ac130ce53b31667374a7, bea571ecb6baa3e0406156d2c7e6b51c, 07f4b7ee7c92bb0b456c838a38e7204a, 49aec538768a3bef6ac0bd1626b95132, f3e5ca718eaa9fb895d2058bb33b0661, f9346ea307b4804831ae38a85f7b99c1, 956ec68d27fd66efa188b347dcf20bd6)
