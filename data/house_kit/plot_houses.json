@@ -10,7 +10,9 @@
   "mume:10743087": {"room": "120784", "why": "The upper storey is gone and its floor boards cover 'most of the first floor as a roof'. A plot house has no such roof yet."},
   "mume:4554618": {"room": "120786", "why": "One building with 121511, where the ceiling to the east is 'completely missing'. A plot house has no broken roof yet."},
   "mume:1598381": {"room": "119166", "why": "No walls: 'just a hitching post and a wooden roof'. A plot house has no open sides yet."},
-  "mume:5835860": {"room": "117828", "why": "No walls: a roof that 'ends at support posts'. A plot house has no open sides yet."}
+  "mume:5835860": {"room": "117828", "why": "No walls: a roof that 'ends at support posts'. A plot house has no open sides yet."},
+  "mume:4483342": {"room": "108509", "why": "An open side the plain designs cannot show: 'only three walls to allow horses to easily enter from the west'."},
+  "mume:12994237": {"room": "102778", "why": "An open side the plain designs cannot show: 'the southern wall is gone, collapsed'."}
  },
  "peoples": {"": "mannish", "mannish": "mannish", "beorning": "beorning", "dunedain": "dunedain", "dunland": "dunland"},
  "forts": ["castle", "fort"],
