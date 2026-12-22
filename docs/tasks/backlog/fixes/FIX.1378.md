@@ -1,7 +1,7 @@
 ---
 id: "FIX.1378"
 kind: "fix"
-status: "needs-verification"
+status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -13,10 +13,6 @@ deep_check: "not needed: one HUD window"
 implementers: ["Mapedits", "f2e52c7c-4b4f-5760-984a-1531eee40cce"]
 requests: ["MAPEDIT.1425"]
 landed: "00fee9da0fae 2026-12-22"
-landed_work: "d893412e0ced"
-review: {"reviewer": "client-bundle-review-4", "model": "opus", "day": "2026-12-22", "sha": "d893412e0ced", "verdict": "land", "check": ["inventory_layout_smoke"], "source": "arch: storage/mapedit-batch/1221/wave3/client/REVIEW-4.md", "topic": {}, "recorded_by": "c6c9811a-82aa-45a9-bad3-5069b77dd55f", "landed": "00fee9da0fae 2026-12-22"}
-stage: "shots"
-stage_note: "landed 2026-12-22; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: the picture check (the request stores a camera) \u00b7 planned: scenario \u00b7 At 1280x800 and 1920x1080 the ground takes 30 to 36 percent on opening, the window reaches lower, and a split moved by hand is kept"
 ---
 
 # FIX.1378 — Inventory window: the ground list opens too small, and the window should reach lower
@@ -76,3 +72,7 @@ Blockers / unverified: see the proof levels under Cause
 - check: inventory_layout_smoke
 - source: arch: storage/mapedit-batch/1221/wave3/client/REVIEW-4.md
 - recorded_by: c6c9811a-82aa-45a9-bad3-5069b77dd55f
+
+## Verification 2026-12-22: failed
+
+The landing efd2add3708f names it in a `Fixes:` trailer, but its rooms (3854) printed the same before and after the package (tools/room_changes.py show FIX.1378): an unchanged room cannot pass, so it is open again.

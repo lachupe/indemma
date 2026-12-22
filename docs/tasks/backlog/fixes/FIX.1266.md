@@ -1,7 +1,7 @@
 ---
 id: "FIX.1266"
 kind: "fix"
-status: "needs-verification"
+status: "open"
 priority: "P0"
 area: "fix"
 renamed_from: []
@@ -13,10 +13,6 @@ deep_check: "quick_gate.sh"
 requests: ["5e74992b9127ce35fb842c7c30eeff9d"]
 implementers: ["96ff51b8-285d-54ed-8f78-e3f52b4c9a1c", "Game UX/UI", "agy-ca702afd"]
 landed: "6cca13d2baf9 2026-12-22"
-landed_work: "7c984eceeaa7"
-review: {"reviewer": "fresh reviewer agent (indemma-reviewer)", "model": "opus", "day": "2026-12-22", "sha": "7c984eceeaa7", "verdict": "land", "check": ["group_window_smoke", "protocol_decoder_smoke"], "source": "side-session notes, review-six-tips-1222.md, 2026-12-22", "topic": {}, "recorded_by": "f708b176-5c50-4943-8d0a-8f53ec85d8a5", "landed": "6cca13d2baf9 2026-12-22"}
-stage: "shots"
-stage_note: "landed 2026-12-22; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: the picture check (the request stores a camera)"
 ---
 
 # FIX.1266 — Group menu shows only 'someone' and no stats
@@ -100,3 +96,7 @@ the request's words, room and day are this ticket's own; the intake held it for 
 - check: group_window_smoke, protocol_decoder_smoke
 - source: side-session notes, review-six-tips-1222.md, 2026-12-22
 - recorded_by: f708b176-5c50-4943-8d0a-8f53ec85d8a5
+
+## Verification 2026-12-22: failed
+
+The landing efd2add3708f names it in a `Fixes:` trailer, but its rooms (117080) printed the same before and after the package (tools/room_changes.py show FIX.1266): an unchanged room cannot pass, so it is open again.

@@ -1,7 +1,7 @@
 ---
 id: "FIX.1377"
 kind: "fix"
-status: "needs-verification"
+status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -13,10 +13,6 @@ deep_check: "not needed: one HUD section"
 implementers: ["Mapedits", "f2e52c7c-4b4f-5760-984a-1531eee40cce"]
 requests: ["MAPEDIT.1357"]
 landed: "00fee9da0fae 2026-12-22"
-landed_work: "d893412e0ced"
-review: {"reviewer": "client-bundle-review-4", "model": "opus", "day": "2026-12-22", "sha": "d893412e0ced", "verdict": "land", "check": ["developer_words_smoke"], "source": "arch: storage/mapedit-batch/1221/wave3/client/REVIEW-4.md", "topic": {}, "recorded_by": "c6c9811a-82aa-45a9-bad3-5069b77dd55f", "landed": "00fee9da0fae 2026-12-22"}
-stage: "shots"
-stage_note: "landed 2026-12-22; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: the picture check (the request stores a camera) \u00b7 planned: scenario \u00b7 Developer switch off: neither the window nor Copy all has 'Drawn here'; on: both have it"
 ---
 
 # FIX.1377 — "Drawn here" in the room details is shown to every player
@@ -80,3 +76,7 @@ Blockers / unverified: see the proof levels under Cause
 - check: developer_words_smoke
 - source: arch: storage/mapedit-batch/1221/wave3/client/REVIEW-4.md
 - recorded_by: c6c9811a-82aa-45a9-bad3-5069b77dd55f
+
+## Verification 2026-12-22: failed
+
+The landing efd2add3708f names it in a `Fixes:` trailer, but its rooms (102616) printed the same before and after the package (tools/room_changes.py show FIX.1377): an unchanged room cannot pass, so it is open again.

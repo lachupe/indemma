@@ -1,7 +1,7 @@
 ---
 id: "FIX.1379"
 kind: "fix"
-status: "needs-verification"
+status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -13,10 +13,6 @@ deep_check: "one picture for the user"
 implementers: ["Mapedits", "f2e52c7c-4b4f-5760-984a-1531eee40cce"]
 requests: ["MAPEDIT.1257"]
 landed: "00fee9da0fae 2026-12-22"
-landed_work: "d893412e0ced"
-review: {"reviewer": "client-bundle-review-4", "model": "opus", "day": "2026-12-22", "sha": "d893412e0ced", "verdict": "land", "check": ["lighting_smoke"], "remaining": "The user's yes to a picture at 101448", "source": "arch: storage/mapedit-batch/1221/wave3/client/REVIEW-4.md", "topic": {}, "recorded_by": "c6c9811a-82aa-45a9-bad3-5069b77dd55f", "landed": "00fee9da0fae 2026-12-22"}
-stage: "shots"
-stage_note: "landed 2026-12-22; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: the rest of the work: The user's yes to a picture at 101448; the picture check (the request stores a camera)"
 ---
 
 # FIX.1379 — The light the player carries is too weak under rock
@@ -84,3 +80,7 @@ Blockers / unverified: see the proof levels under Cause
 - remaining: The user's yes to a picture at 101448
 - source: arch: storage/mapedit-batch/1221/wave3/client/REVIEW-4.md
 - recorded_by: c6c9811a-82aa-45a9-bad3-5069b77dd55f
+
+## Verification 2026-12-22: failed
+
+The landing efd2add3708f names it in a `Fixes:` trailer, but its rooms (101448) printed the same before and after the package (tools/room_changes.py show FIX.1379): an unchanged room cannot pass, so it is open again.
