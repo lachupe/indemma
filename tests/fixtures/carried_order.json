@@ -1,5 +1,5 @@
 {
-"about": "Carried lists of recorded play, the lines between two of them and the list MUME gave next: a gain stands first. `unheard`: a line MMapper does not read.",
+"about": "Carried lists of recorded play, the lines between two of them and the list MUME gave next: a gain stands first. `unheard`: MMapper reads no line for it; the pouch's drop is a stand-in, as its log shows it gone and no line of its going. Conditions and flags are cut off the names.",
 "cases": [
  {"name": "got one, bought two",
   "source": "log-2006.03.20-09.28.28.txt",
@@ -47,19 +47,19 @@
    {"action": "remove", "item": "a fragrant-smelling bag"}],
   "listed": ["a fragrant-smelling bag", "a hunting knife", "a water skin", "a sable pouch", "a gleaming belt", "a gleaming belt", "a lembas wafer", "a lembas wafer", "a lembas wafer", "a lembas wafer", "a lembas wafer", "an engraved broadsword"]},
  {"name": "a flask more than five",
-  "source": "recorded play, file not noted",
+  "source": "log-2006.01.03-20.32.45.txt",
   "start": ["an engraved broadsword", "a small metal flask", "a small metal flask", "a small metal flask", "a small metal flask", "a small metal flask"],
   "events": [
    {"action": "get", "item": "a small metal flask"}],
   "listed": ["a small metal flask", "an engraved broadsword", "a small metal flask", "a small metal flask", "a small metal flask", "a small metal flask", "a small metal flask"]},
  {"name": "a second of the same name",
-  "source": "recorded play, file not noted",
+  "source": "log-2006.02.09-00.15.52.txt",
   "start": ["an icy ring", "a twisted rock fragment", "a forest green cloak", "a small steel key", "a small copper key"],
   "events": [
    {"action": "get", "item": "a twisted rock fragment"}],
   "listed": ["a twisted rock fragment", "an icy ring", "a twisted rock fragment", "a forest green cloak", "a small steel key", "a small copper key"]},
  {"name": "a pouch gone without a line",
-  "source": "recorded play, file not noted",
+  "source": "log-2005.12.11-20.24.40.txt",
   "start": ["a sable pouch", "a black runed dagger"],
   "events": [
    {"action": "drop", "item": "a sable pouch", "unheard": true},
