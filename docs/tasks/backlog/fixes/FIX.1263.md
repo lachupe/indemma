@@ -1,15 +1,15 @@
 ---
 id: "FIX.1263"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
 landed: "99c79cffb0d5 2026-12-18"
-stage: "live"
-stage_note: "Coordinator \u00b7 identify builder with ticket_review.py attribute FIX.1263 --session=ID \u00b7 Coordinator \u00b7 blocked \u00b7 set a verification method and pass condition with task_index.py route"
+implementers: ["FIX.1263 session (75424509-7112-42bc-adab-656f80594eaf)"]
+review: {"reviewer": "Orga reviewer subsession 2026-12-22 (Claude)", "model": "claude-opus-5-6", "day": "2026-12-22", "sha": "99c79cffb0", "verdict": "land", "check": ["land_bake_held_smoke"], "source": "<storage>/orga-audit-1221/review-30.md", "landed": "99c79cffb0d5 2026-12-18", "topic": {}, "recorded_by": "de1f7735-7aa1-43a8-b8e6-bbcdf0609d17"}
 ---
 
 # FIX.1263 — A land tile shows garbage (black and colour noise) before its bake pass has drawn
@@ -56,3 +56,14 @@ unseen or minimised; the copy then took render targets never drawn (a freshly re
 The warm-up lead is not the cause: Godot 4.7.2 waits for the ubershader pipeline on that draw (render_forward_mobile.cpp).
 Validation: land_bake_held_smoke (fast tier, 14 checks); quick_gate --landing --add-test=land_bake_held_smoke PASSED (5 of 5) and handover_check ok on the test machine.
 Next action: land; then the laptop walk with the window in the background while the land bakes (acceptance 2).
+
+## Independent review 2026-12-22 · 99c79cffb0 · Orga reviewer subsession 2026-12-22 (Claude)
+
+- reviewer: Orga reviewer subsession 2026-12-22 (Claude)
+- model: claude-opus-5-6
+- day: 2026-12-22
+- sha: 99c79cffb0
+- verdict: land
+- check: land_bake_held_smoke
+- source: <storage>/orga-audit-1221/review-30.md
+- recorded_by: de1f7735-7aa1-43a8-b8e6-bbcdf0609d17
