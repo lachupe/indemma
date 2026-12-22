@@ -166,9 +166,8 @@ class ReadBack(unittest.TestCase):
 
 
 class Keys(unittest.TestCase):
-    ROOMS = {"1": room(10, 10), "2": room(10, 10, 1), "3": room(180, 10)}
-
     def setUp(self):
+        self.rooms = {"1": room(10, 10), "2": room(10, 10, 1), "3": room(180, 10)}
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
         self.world = os.path.join(self.tmp.name, "world")
@@ -188,7 +187,7 @@ class Keys(unittest.TestCase):
         pc = PlanesContext(world=self.world, world_out=None, out=self.tmp.name, mapxml="", keep=WorldKeep(self.world))
         pc.global_planes.update({"1": (7.4, 0.0, 0.0), "3": (2.0, 0.0, 0.0)})
         coarse = np.zeros((SHAPE[0] // 4, SHAPE[1] // 4), np.float32)
-        rects = {i: {"rect": (r["x"] - 0.5, r["y"] - 0.5, 1.0, 1.0)} for i, r in self.ROOMS.items()}
+        rects = {i: {"rect": (r["x"] - 0.5, r["y"] - 0.5, 1.0, 1.0)} for i, r in self.rooms.items()}
         kept = planes_keep.PieceKeep("planes.world", None, os.path.join(self.tmp.name, "s%d" % self.runs), TILES, BOX, lambda line: None, pc,
                                      {"map": rects, "coarse": coarse, "box": BOX}, {}, self.world, {"up_land": types.SimpleNamespace(coarse=coarse)},
                                      store=self.store)
@@ -206,7 +205,7 @@ class Keys(unittest.TestCase):
         return solved, seated
 
     def bake(self):
-        self.dump("heights.json", finished_document(self.ROOMS, {"1": 4.0, "3": 2.0}))
+        self.dump("heights.json", finished_document(self.rooms, {"1": 4.0, "3": 2.0}))
         return self.planes()
 
     def test_a_second_bake_with_nothing_changed_replays_every_tile(self):

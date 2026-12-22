@@ -38,7 +38,7 @@ class StoreyWays(unittest.TestCase):
         floors = {"foot": 19.18, "tree": 18.2}
         moved, short = climbed({"storeys": {"tree": {"storey": 1}}, "links": [link("tree", "foot")]}, rooms_of("foot", "tree"), floors)
         self.assertAlmostEqual(floors["tree"], 19.18 + STEP)
-        self.assertEqual(floors["foot"], 19.18) 
+        self.assertEqual(floors["foot"], 19.18)
         self.assertEqual((list(moved), short), (["tree"], []))
 
     def test_a_room_under_the_land_sinks_under_its_way_up(self):
