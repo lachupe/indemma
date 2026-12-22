@@ -10,7 +10,7 @@
 #   1. the preflight tier's Python modules (tools/preflight.py modules: by rule, those that read committed data and no baked file),
 #      through tools/py_tests.sh, the one Python runner; when a bake follows (bake/needs.py), every Python module that needs no baked world;
 #   2. every map-bound file made from the map (tools/preflight.py map-bound; --map, else the store's map, as the found step uses);
-#   3. each SPEC (the hand specs the package applied) through `tools/place_by_hand.py check` (a Godot probe of the shipped layers):
+#   3. each SPEC (the hand specs the package applied) through `tools/place_by_hand.py check` (one Godot probe of the shipped layers for all of them):
 #      a STALE, LOST or CLASH line fails, the hand line did not take; exits that do not meet are counted, not failed (layout state);
 #   4. the bake's input guards (python3 tools/input_guards.py, under a second): every stage's refusal of an input it cannot trust, run on
 #      the tree as the found step left it (Fable's exits3 review R4 (a): attempt 2 stopped 13 minutes into its bake on found.json
@@ -54,7 +54,7 @@ if (( dry )); then
   echo "preflight: dry run, nothing run:"
   echo "preflight:   1. ${#modules[@]} Python modules of the preflight tier (tools/preflight.py modules ${tier[*]}) through tools/py_tests.sh"
   echo "preflight:   2. tools/preflight.py map-bound --map=${map:-$(python3 tools/store_paths.py map 2>/dev/null)}"
-  if (( ${#specs[@]} )); then for s in "${specs[@]}"; do echo "preflight:   3. tools/place_by_hand.py check $s"; done
+  if (( ${#specs[@]} )); then echo "preflight:   3. tools/place_by_hand.py check ${specs[*]}"
   else echo "preflight:   3. no spec applied: no place_by_hand check"; fi
   echo "preflight:   4. python3 tools/input_guards.py (the bake's input guards)"
   echo "preflight:   5. tools/preflight.py sides (the side rules T0-T10 with this code on the kept release's world) when bake/needs.py says a bake follows$( (( sides_warn )) && echo "; red held as a WARN (--sides-probe=warn)")"
@@ -94,9 +94,13 @@ else
   echo "preflight: FAILED: map-bound files ($out/map-bound.log):"
   sed 's/^/preflight:   /' "$out/map-bound.log" | tail -n 12
 fi
+if (( ${#specs[@]} )); then
+  rm -f "$out"/check-*.log
+  python3 tools/place_by_hand.py check "${specs[@]}" "--logs=$out" > "$out/specs-check.log" 2>&1
+fi
 for s in "${specs[@]+"${specs[@]}"}"; do
   log="$out/check-$(basename "$s" .json).log"
-  python3 tools/place_by_hand.py check "$s" > "$log" 2>&1
+  [[ -f "$log" ]] || log="$out/specs-check.log"
   if ! grep -qE '^stale, lost and clashing lines(,| and) exits that do not meet' "$log"; then
     status=1; echo "preflight: FAILED: place_by_hand check $s did not finish ($log):"; tail -n 4 "$log" | sed 's/^/preflight:   /'; continue
   fi

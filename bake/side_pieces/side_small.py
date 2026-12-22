@@ -282,7 +282,7 @@ def model_unseen(world, e, over, rec=None):
         return []
     rooms = world.get("rooms") or {}
     over, faces = over or {}, [r for r in (e.get("a"), e.get("b")) if r]
-    return [r for r in faces if not hold_proofs.holder_stands("model", r, over.get(r), air=hold_proofs.open_air((rooms.get(r) or {}).get("terrain", "")),
+    return [r for r in faces if not hold_proofs.holder_stands("model", r, over.get(r), air=hold_proofs.bare_in_air(e, r, (rooms.get(r) or {}).get("terrain", "")),
                                                     beside=any(o in over for o in faces if o != r))]
 
 

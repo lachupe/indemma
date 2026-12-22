@@ -533,12 +533,6 @@
   },
   {
    "place": "smugglers-burrow-8082597",
-   "key": "mume:12864466",
-   "batch": "M1",
-   "line": "masonry"
-  },
-  {
-   "place": "smugglers-burrow-8082597",
    "key": "mume:14408757",
    "batch": "M1",
    "line": "masonry"
@@ -546,12 +540,6 @@
   {
    "place": "smugglers-burrow-8082597",
    "key": "mume:16137126",
-   "batch": "M1",
-   "line": "masonry"
-  },
-  {
-   "place": "smugglers-burrow-8082597",
-   "key": "mume:7871354",
    "batch": "M1",
    "line": "masonry"
   },
