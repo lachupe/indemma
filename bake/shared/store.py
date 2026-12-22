@@ -92,21 +92,13 @@ def canon(value):
     return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False, default=_plain).encode("utf-8")
 
 
+MARKS = ('"__set__"', '"__tuple__"')
+MARK_BYTES = tuple(mark.encode("utf-8") for mark in MARKS)
+
+
 def load(data):
-    return json.loads(data, object_hook=_hook)
-
-
-def _lists(d):
-    if "__set__" in d and len(d) == 1:
-        raise TypeError("a set is no list")
-    if "__tuple__" in d and len(d) == 1:
-        return d["__tuple__"]
-    return d
-
-
-def load_lists(data):
-    """load(), a tuple given back as a list, as plain JSON holds it; a set has no such form and stops."""
-    return json.loads(data, object_hook=_lists if b'"__tuple__"' in data or b'"__set__"' in data else None)
+    marks = MARKS if isinstance(data, str) else MARK_BYTES
+    return json.loads(data, object_hook=_hook if any(mark in data for mark in marks) else None)
 
 
 def digest(data):
@@ -425,11 +417,6 @@ class Tx:
     def all(self, kind):
         _note("r", kind)
         return {k: load(v) for k, v in self.db.execute("SELECT key, value FROM piece WHERE kind=? AND hash IS NOT NULL ORDER BY key", (kind,))}
-
-    def all_lists(self, kind):
-        """all(), each value as load_lists() gives it."""
-        _note("r", kind)
-        return {k: load_lists(v) for k, v in self.db.execute("SELECT key, value FROM piece WHERE kind=? AND hash IS NOT NULL ORDER BY key", (kind,))}
 
     def field(self, kind, name):
         """{key: the field `name` of its value, None for none} of every live piece of a kind, without the rest of the values."""

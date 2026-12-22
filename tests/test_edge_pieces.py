@@ -17,7 +17,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT]
 from bake.edges import edge_pieces as ep  # noqa: E402
 from bake.shared import room_ids  # noqa: E402
-from bake.shared.store import Store, canon, load_lists  # noqa: E402
+from bake.shared.store import Store, canon, load  # noqa: E402
 
 # MMapper id -> room key: rooms 1-4 have a server id, room 5 has none (`mm:`)
 KEYS = {1: "mume:101", 2: "mume:102", 3: "mume:103", 4: "mume:104", 5: "mm:5"}
@@ -242,10 +242,10 @@ class FromTheStore(unittest.TestCase):
         self.assertEqual(len(held), len(set(held)))
         self.assertEqual(set(held) & set(objects(second)), set())
 
-    def test_a_tuple_comes_back_a_list_and_a_set_stops(self):
-        self.assertEqual(shape(load_lists(canon({"at": (1, (2.0,)), "said": '"__tuple__"'}))), shape({"at": [1, [2.0]], "said": '"__tuple__"'}))
-        with self.assertRaises(TypeError):
-            load_lists(canon({"rooms": {"9", "10"}}))
+    def test_a_piece_gives_a_tuple_back_as_a_list_and_a_set_as_a_set(self):
+        said = '"__set__" and "__tuple__"'
+        self.assertEqual(shape(load(canon({"at": (1, (2.0,)), "said": said}))), shape({"at": [1, [2.0]], "said": said}))
+        self.assertEqual(load(canon({"deep": [{"rooms": {"9", "10"}}]})), {"deep": [{"rooms": {"9", "10"}}]})
 
 
 if __name__ == "__main__":
