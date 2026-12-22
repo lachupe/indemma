@@ -42,24 +42,13 @@ Fast: tests/capture_console_smoke.gd (at a settled shot the window builds nothin
 ## Decisions and evidence
 
 - 2026-12-22: filed by the Shaders track lead from FIX.1478's review r2. Run A (07:37, <storage>/topics/shaders-1221/179-shots/A/run/godot.log): shot gaps of 240 (13), 480 (16) and 720 (4) frames, so a view settles anywhere in the period and the shot follows 0 to 239 frames later. Lead's call: fix the gate (one API) rather than a frame margin after settled.
+- 2026-12-22: both reviews found the exit lines' own rebuild (`_waiting`) unreported: ExitLines.building() added (it cannot hang offline; a stuck case ends on the console's 120 s watchdog with `hooks: true`). Side effect: HeadlessWorld.busy() also waits for that rebuild (perf_tour step latency may include it). Out of scope, noted: the 600 ms cap fade holds on the wall clock; the stairwell point of exit lines by load timing (exit_lines.gd:311-317).
 
 ## Handoff / resume
 
 Updated: 2026-12-22
-Commit: none yet
-Implemented: worker on fix/1484-capture-settle-1222 (brief <storage>/topics/shaders-1221/1484-brief.md)
-Validation: none yet
-Next action: worker READY, then reviews r1 (high) and r2 (fresh xhigh), then the smoke.
-Blockers / unverified: none
-
-## Independent review 2026-12-22 · 7498fc826f · agent af22a97f (fresh, second look)
-
-- reviewer: agent af22a97f (fresh, second look)
-- model: opus xhigh
-- day: 2026-12-22
-- sha: 7498fc826f
-- verdict: land
-- check: capture_console_smoke
-- remaining: capture_console_smoke not yet run (its new steps: settle checks at rooms_ready/camera_settled, the exit-line ease, #cam cut on/off); ticket-3 pinA/pinA2 capture pair on the GPU
-- source: <storage>/topics/shaders-1221/1484-review-r2.md
-- recorded_by: 6046e22c-8cfd-419c-b4c0-1a2dccc455f2
+Commit: 7498fc826f (c24e5d5d31 + fix round)
+Implemented: MapWindow.building() (not settled, surround, horizon, hooks) read by HeadlessWorld.busy(), CaptureEvents' rooms part and instance_cache_smoke; ExitLines.building() (its own rebuild, `_waiting`), ExitLines.at_rest() and CameraController.land_cut_at_rest() read by the capture's camera part; work() names them; smoke: settle checks at each rooms_ready/camera_settled, an exit-line ease, `#cam cut on|off`; facts row window.building; the readiness text as its own docs bullet.
+Validation: reviews r1 (Opus high) FIX FIRST then LAND @ 7498fc826f, r2 (Opus xhigh, fresh) FIX FIRST then LAND @ 7498fc826f; quick.sh clean; merges clean onto origin/main, the proof copies and prep/afterbake-1222 @ 301cfbd98c. capture_console_smoke not yet run.
+Next action: the package gate runs capture_console_smoke and instance_cache_smoke by name; then the pinA/pinA2 pair.
+Blockers / unverified: the smoke's new steps have never run (no Godot during the memory shortage of 10:26).
