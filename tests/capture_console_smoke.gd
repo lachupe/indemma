@@ -6,7 +6,7 @@ const AfloatBob = preload("res://src/runtime/bodies/afloat_bob.gd")
 const CoverClutter = preload("res://src/runtime/world/cover_clutter.gd")
 const COMMANDS: Array[String] = ["#echo hello", "#goto 7", "#wait rooms_ready", "#cam orbit 0 0.8 40", "#hour 21",
 	"#bogus", "#shot smoke-shot", "#open settings graphics", "#feed FEED", "#open program", "#close all", "#mobs off",
-	"#doors open", "#cam prop no_such_kind", "#hide land,water", "#hide nowhere", "#dump near -5 -5 5 5", "#hide none", "#cam pose 3481.07 14.26 1200.4 90 45.8", "#cam pose 1 2"]
+	"#doors open", "#cam prop no_such_kind", "#hide land,water", "#hide nowhere", "#dump near -5 -5 5 5", "#hide none", "#cam pose 18.06 15.04 0 90 45.8", "#cam pose 1 2"]
 
 var failed: bool = false
 var app: MapExplorer
@@ -94,6 +94,10 @@ func run() -> void:
 			"#cam pose takes the recorded position and angles and refuses a short line: %s" % [replies[19].get("error", "")])
 		check(is_equal_approx(rad_to_deg(app.rig.pitch), 45.8) and is_equal_approx(rad_to_deg(-app.rig.yaw), 90.0),
 			"#cam pose sets the orbit's heading and pitch as recorded")
+		var pose: PackedStringArray = COMMANDS[18].split(" ")
+		var eye := Vector3(float(pose[2]), float(pose[3]), float(pose[4]))
+		check(app.rig.camera.global_position.distance_to(eye) < 0.1,
+			"and its eye where recorded: %s for %s" % [app.rig.camera.global_position, eye])
 	for frame: int in range(120):
 		await process_frame
 	check_eq(app.world_clock.hour, 21.0, "#hour holds the world's hour while frames pass")
