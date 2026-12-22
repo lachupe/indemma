@@ -653,6 +653,7 @@ figure_stage_smoke fast
 sound_mix_smoke fast
 material_kinds_smoke fast
 warm_kinds_smoke fast
+warm_counter_smoke fast
 spell_sounds_smoke fast
 cast_stance_smoke fast
 cast_stance_smoke@full nightly timeout=1800 -- --all

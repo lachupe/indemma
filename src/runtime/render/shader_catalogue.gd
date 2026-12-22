@@ -22,8 +22,12 @@ static func _gather(folder: String, found: Array[String]) -> void:
 		_gather(folder.path_join(inner), found)
 
 
+static func shader_of(path: String) -> Shader:
+	return load(path) as Shader if ResourceLoader.exists(path) else null
+
+
 static func mode_of(path: String) -> int:
-	var shader := load(path) as Shader if ResourceLoader.exists(path) else null
+	var shader: Shader = shader_of(path)
 	return shader.get_mode() if shader != null else -1
 
 
