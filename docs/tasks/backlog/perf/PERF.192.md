@@ -48,3 +48,7 @@ Fast: shader_compile_smoke. Deep: the pixel-difference views and glbench.
 Updated: 2026-12-22
 Next action: one worker with the cave second-stone fix.
 Blockers / unverified: the audit's numbers come from its own test versions, not from a branch.
+
+## Note 2026-12-22
+
+Worker's tip 27be70fe88 (one commit on main bce1b9c746; cave_shell_top.gdshader +36 -16). The overlay weights are smooth varyings built in vertex() from per-vertex CUSTOM bytes, so a gate is uniform over triangles whose vertices all carry 0. Each overlay asks its weight first: moss, dirt, slime and fungus, crust, crystal including crystal_facet. The noise n runs when dirt, organic or crust has weight, so floors keep it. Every later normalize, mix and max still runs; when crystal is 0 the facet is replaced by bent itself. The stain point is taken once before the branches, so the fungus noise's multiply chain matches main. Hashes per rock pixel: main 35; after, 0 on a bare wall and 8 on a dirt-only floor. Prepared, not run: GPU kit (8 controls, 32 PERF pairs, 32 FIX-against-PERF pairs, batches of 8, about 256 MB peak), bench (bare, all, floor, two-stone; lean and full), count_ref, 13 views (storage topics/shaders-1221/192/views.txt). Fresh review (Opus, high effort) running.
