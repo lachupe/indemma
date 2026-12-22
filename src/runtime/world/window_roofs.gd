@@ -305,7 +305,7 @@ func add_roof(key: String, made: HouseDraft = null) -> void:
 
 func lid_cluster(key: String) -> Dictionary:
 	var level: int = roof_level(key)
-	var cluster: Dictionary = BuildingIndex.on_level(window.buildings.building(key), level, top_storey(), window.catalogue.layout, lids_seen())
+	var cluster: Dictionary = BuildingIndex.on_level(window.buildings.building(key), level, top_storey(), window.catalogue.layout, window.lids_seen())
 	if cluster.is_empty() or BuildingIndex.unwalled(window.catalogue, TypedRead.text(cluster, "anchor")) or walked_over(key, cluster, level):
 		return {}
 	return cluster
@@ -326,11 +326,8 @@ func walked_over(key: String, cluster: Dictionary, level: int) -> bool:
 				return true
 	return false
 
-func lids_seen() -> BuildingIndex.Seen:
-	return BuildingIndex.Seen.new(top_storey(), window.current, window.catalogue)
-
 func covers_of(key: String) -> Array[bool]:
-	return BuildingIndex.covers(window.buildings.building(key), window.catalogue.layout, lids_seen())
+	return BuildingIndex.covers(window.buildings.building(key), window.catalogue.layout, window.lids_seen())
 
 func follow_covers() -> void:
 	for key: String in roofs.keys():
