@@ -309,7 +309,7 @@ static func turf_reach(catalogue: MapCatalogue, beside: Array, most: float) -> f
 	for other: String in beside:
 		if BakedRooms.sky(catalogue, other) != BakedRooms.OPEN:
 			return 0.0
-		if StreetDressing.is_street(catalogue, other) and not BakedRooms.record(catalogue, other, "roads").is_empty():
+		if StreetDressing.is_street(catalogue, other) and not KnownWays.roads(catalogue, other, DiscoveryPolicy.of(catalogue)).is_empty():
 			most = minf(most, Smial.WALL_FACE)
 	return most
 
