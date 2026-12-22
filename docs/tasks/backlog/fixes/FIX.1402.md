@@ -74,3 +74,7 @@ the old recipe it names 7k, 7c, 7s, 8f and 10, with the new one no step. The kep
 7k, 7c, 7s and the other steps with sources the static reach of the code that ran stands in.
 Next action: the Bake session checks the diff and has it reviewed, then lands
 Blockers / unverified: no bake has run with it (the deeper check); what a Godot process opens (8g, 8f, 8t) is not recorded, so the rule cannot see it
+
+## Review 2026-12-22 and one repair round
+
+Fresh review of b6856a9038: land with changes (<storage>/bake-review-1221/checks/review/REVIEW-1402.md). No healthy bake is stopped, no field is read today outside its declared part, only 7c, 7s, 7k, 8f, 9 and 10 run again (about 2.6 minutes at best; 8f took 18 to 405 s in kept bakes). Repair in work: a recording test that fails when a reader asks for a field its part does not hold (sea_cliffs, town_edges, load_world and desolation.record had none), and the stop message names the field parts. Known and left: a side_kinds entry with neither kind nor cliff overrides a lower layer in sea_cliffs() and does not count in the part's sum; none of the 3,261 entries is like that. The hand-typed field lists (bake_inputs.FIELD_PARTS) go with PERF.173. Merge with tools/test-review-1221: two places in bake/recipe.py, ours at 7s, theirs at 7y and 10.
