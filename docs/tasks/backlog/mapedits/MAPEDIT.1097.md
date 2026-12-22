@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "992cf8ad6eb9109602dcd792d921839d"
 requested_at: "2026-11-19T23:38:12Z"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.1097 — the green shit as exit separator is still there. Exit south. Please, just hide, replace or remove it

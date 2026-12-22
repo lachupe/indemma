@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "3bd28e04d303 2026-12-07"
 asked_user: "2026-12-08 3bd28e04d303 bf7585b40a57e328 the user decided 2026-12-08 evening: \"I can refresh the page, no need to wait for pictures.\""
+closed: "2026-12-08"
 ---
 
 # FIX.975 — Identical bakes give different world.json and heights.json: run timings in the land's own files

@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-12"
 ---
 
 # FIX.929 — A space's front that is only its way out draws nothing outside (7268 N, the Lonely Hill)

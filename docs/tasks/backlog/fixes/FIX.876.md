@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 superseded_by: "ADR 0273"
+closed: "2026-12-12"
 ---
 
 # FIX.876 — gate_auto.py asks stale.py --decide instead of running release.sh --probe itself (one owner of the probe)

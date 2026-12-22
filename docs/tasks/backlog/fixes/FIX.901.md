@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-12"
 ---
 
 # FIX.901 — Gate slot rules A, B, C (Fable test-startup)

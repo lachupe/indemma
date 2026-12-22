@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "bb1a5933fc17cecb2f08de40f91a1d4e"
 requested_at: "2026-11-20T01:03:50Z"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.1135 — some flickering in this room

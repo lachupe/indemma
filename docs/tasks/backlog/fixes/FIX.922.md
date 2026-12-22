@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "28abd2da31b8 2026-12-11"
 prove_by: "doors_smoke,doorway_openings_smoke,edge_kinds_smoke,scripts_compile_smoke,test_city_ring.py,test_door_fit.py,test_fact_owners.py,test_side_kits.py,way_kit_smoke,way_sides_smoke"
+closed: "2026-12-12"
 ---
 
 # FIX.922 — A door leaf and its opening come from two deciders and do not fit

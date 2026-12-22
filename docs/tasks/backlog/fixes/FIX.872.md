@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "8efc4f3134e3 2026-12-04"
 proven: "381d5580dcd6 2026-12-07 portal_icons_smoke"
+closed: "2026-12-08"
 ---
 
 # FIX.872 — portal_icons_smoke red on main: new_hobbit_hole's smial ground and four Shire hobbit holes with a house entrance model (after the folk sizes)

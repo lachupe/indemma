@@ -11,6 +11,7 @@ requested_at: "2026-11-20T00:12:12Z"
 covered_by: "FIX.797"
 landed: "0b5f16233bb8 2026-12-19"
 superseded_by: "MAPEDIT.683"
+closed: "2026-12-21"
 ---
 
 # MAPEDIT.1111 — i bet all of this is a ruined numenor style. Is it?

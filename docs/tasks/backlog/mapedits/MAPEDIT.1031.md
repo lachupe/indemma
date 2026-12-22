@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "f45d5cdcb255daf6233fe4d0103a0273"
 requested_at: "2026-11-18T23:57:21Z"
+closed: "2026-11-20"
 ---
 
 # MAPEDIT.1031 — this room should be placed in the world, where it belongs. watch out with the diagonal way up to the

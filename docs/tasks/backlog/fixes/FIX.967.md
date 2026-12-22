@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "ef01dc618970 2026-12-07"
 proven: "1facbe67a63d 2026-12-07 test_jobs_wait.py"
+closed: "2026-12-08"
 ---
 
 # FIX.967 — Hand-written until/grep wait loops match each other's job names and deadlock two gates

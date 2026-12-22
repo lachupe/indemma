@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "0922de336c00 2026-12-04"
 proven: "fa86f0f1d26a 2026-12-04 test_mouth_land.py"
+closed: "2026-12-04"
 ---
 
 # FIX.871 — Seated mouths: other readers still list mouths_of(SEATED), verify adds the floor by hand, lay_bank's tear exit leaves the way unlaid (FIX.645 follow-up)

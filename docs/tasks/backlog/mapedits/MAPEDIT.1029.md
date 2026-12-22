@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "adc233d3076be173b4cb09564f50a5ab"
 requested_at: "2026-11-18T23:54:51Z"
+closed: "2026-12-02"
 ---
 
 # MAPEDIT.1029 — or if you manage, this one is also outside, the house is in the middle between this and room 2w

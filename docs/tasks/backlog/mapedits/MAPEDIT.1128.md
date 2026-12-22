@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "3b9b2516b83f96802e89191732a3eba6"
 requested_at: "2026-11-20T00:47:52Z"
+closed: "2026-11-27"
 ---
 
 # MAPEDIT.1128 — again, there is just a door, without walls around the door

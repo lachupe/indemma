@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "a97a06006e02d754be64b80c32868d88"
 requested_at: "2026-11-20T01:13:15Z"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.1138 — and west should be closed better. its a chasm

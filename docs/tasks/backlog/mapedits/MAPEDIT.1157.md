@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "c69e6798c15fa5781e182e33ec223a63"
 requested_at: "2026-11-22T22:53:07Z"
+closed: "2026-12-02"
 ---
 
 # MAPEDIT.1157 — this room, has way too many stands with weapons or weapon racks.

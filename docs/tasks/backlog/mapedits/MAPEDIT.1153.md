@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "f7255e713a103cfcb3e7266fe108da34"
 requested_at: "2026-11-20T22:52:05Z"
+closed: "2026-12-02"
 ---
 
 # MAPEDIT.1153 — south exit has a gate, but it missed the opening and hangs right next ro it

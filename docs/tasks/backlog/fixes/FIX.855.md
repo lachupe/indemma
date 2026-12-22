@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "a0d136938a9b 2026-12-04"
 proven: "a0fb20a58b6f 2026-12-04 found_equivalence_smoke,parse_stress_smoke"
+closed: "2026-12-04"
 ---
 
 # FIX.855 — found_equivalence_smoke crashes now and then (signal 11 in map_catalogue read_nodes), passes alone

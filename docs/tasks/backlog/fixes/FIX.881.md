@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 superseded_by: "ADR 0273"
+closed: "2026-12-12"
 ---
 
 # FIX.881 — A release that fails in its stage 1 (step 5, or the stage-1 file checks) still loses everything: the next release bakes from read

@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "7d377a216f5432e8119b552daebe9892"
 requested_at: "2026-11-19T00:12:20Z"
+closed: "2026-12-02"
 ---
 
 # MAPEDIT.1048 — correction place in N D of the 109291

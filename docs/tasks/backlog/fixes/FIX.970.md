@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-12"
 ---
 
 # FIX.970 — Two writers for the floor at a side a shell room shares with a room the shell does not draw (sloping_runs)

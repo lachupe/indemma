@@ -7,6 +7,7 @@ area: "perf"
 renamed_from: []
 owner: "unassigned"
 verification: {"scenario": "Superseded: solved on main by the shared GPU readback owner"}
+closed: "2026-12-16"
 ---
 
 # FIX.991 — Foliage bounds repeatedly read GPU mesh surfaces before the material cache, outside readback accounting

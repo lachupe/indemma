@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "5a70222dad9d6975e6606378a2e82b9f"
 requested_at: "2026-11-18T23:59:58Z"
+closed: "2026-11-20"
 ---
 
 # MAPEDIT.1036 — this one is an instance together with exit d

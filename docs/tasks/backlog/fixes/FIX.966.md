@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "f8388f1710ad 2026-12-07"
 proven: "1facbe67a63d 2026-12-07 test_quick_gate.py"
+closed: "2026-12-08"
 ---
 
 # FIX.966 — tests/test_quick_gate.py takes 301 s alone, at the gate's 300 s limit: make the test fast (the limit stays)

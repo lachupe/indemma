@@ -6,6 +6,7 @@ priority: "P1"
 area: "geometry/presentation"
 legacy_id: "MAPEDIT.109"
 owner: "unassigned"
+closed: "2026-11-02"
 ---
 
 # MAPEDIT.109 — Fornost Erain's legend homes hidden, each one small house by its way in where there is room

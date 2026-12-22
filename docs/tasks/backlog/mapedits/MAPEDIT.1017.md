@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "8ca5d2700441b1a46e1476aff0eda946"
 requested_at: "2026-11-18T23:43:28Z"
+closed: "2026-12-02"
 ---
 
 # MAPEDIT.1017 — place the entrance in the actual room 1n, not here

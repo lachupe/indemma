@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "d2e58030217425f4fbe694a1bcffda68"
 requested_at: "2026-11-24T00:33:20Z"
+closed: "2026-12-02"
 ---
 
 # MAPEDIT.1166 — why is this trail elven surface?

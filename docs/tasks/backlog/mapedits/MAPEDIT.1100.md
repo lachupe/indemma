@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "636ba6bb3658d24b398924d959ad7a7e"
 requested_at: "2026-11-19T23:43:39Z"
+closed: "2026-12-21"
 ---
 
 # MAPEDIT.1100 — place this room, where it belongs, 1D of the bridge above. and the rest to the west into an instance

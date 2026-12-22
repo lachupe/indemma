@@ -7,6 +7,7 @@ area: "geometry/sides"
 renamed_from: []
 owner: "unassigned"
 landed: "0593da5675dc 2026-12-11"
+closed: "2026-12-16"
 ---
 
 # FIX.949 — No closing piece in a door's opening: empty the door-opening ratchet

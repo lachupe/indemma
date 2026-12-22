@@ -6,6 +6,7 @@ priority: "P2"
 area: "geometry/presentation"
 legacy_id: "MAPEDIT.100"
 owner: "unassigned"
+closed: "2026-11-18"
 ---
 
 # MAPEDIT.100 — Tharbad: its ways in as Portals; a special entrance model later

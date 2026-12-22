@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "154a38184547 2026-12-07"
 proven: "44a01ac9fc07 2026-12-07 test_godot_slot.py"
+closed: "2026-12-08"
 ---
 
 # FIX.985 — A capture Godot outlives its slot: godot_slot's timeout stops headless_gpu_run.sh, not the Godot it started in its own session

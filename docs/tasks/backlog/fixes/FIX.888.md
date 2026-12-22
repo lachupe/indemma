@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "39221c39696c 2026-12-04"
 proven: "8876c97b1b79 2026-12-07 animation_people_smoke,riding_smoke,spammed_moves_gait_smoke,stairs_smoke"
+closed: "2026-12-07"
 ---
 
 # FIX.888 — stairs_smoke ladder climb read a frame late: a long headless frame outlasts the 0.13 s climb

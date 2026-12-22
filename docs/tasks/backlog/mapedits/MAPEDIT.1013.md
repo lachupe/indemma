@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "7b36b0b126e2a865ede59798632daf0f"
 requested_at: "2026-11-18T23:30:36Z"
+closed: "2026-11-28"
 ---
 
 # MAPEDIT.1013 — actually this one room may be outside of the instance and placed on a map

@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "73591239e5fd 2026-12-18"
 proven: "eda70d7284d8 2026-12-18 test_verify_tickets.py"
+closed: "2026-12-18"
 ---
 
 # FIX.980 — Capture set-up for found and unfound secret exits: a profile line the capture console accepts

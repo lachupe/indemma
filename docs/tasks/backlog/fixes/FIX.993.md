@@ -7,6 +7,7 @@ area: "perf"
 renamed_from: []
 owner: "unassigned"
 landed: "b2e86f0c7a16 2026-12-10"
+closed: "2026-12-10"
 ---
 
 # FIX.993 — The HUD's action buttons and target bar rebuild on the main thread: 15.1 s and 8.3 s of one tour

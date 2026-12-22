@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "6e0deaa87d9a998446d823572d1508b5"
 requested_at: "2026-11-20T00:33:21Z"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.1124 — we actually fixed this models didn't we - i mean the boulder in this room, it has a sort of place un

@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "0ae00485d365b354580ed0f33c512a3b"
 requested_at: "2026-11-19T01:00:40Z"
+closed: "2026-11-20"
 ---
 
 # MAPEDIT.1067 — norther in entrance into instance, not just hallway N

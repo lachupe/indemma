@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 superseded_by: "FIX.925"
+closed: "2026-12-12"
 ---
 
 # FIX.927 — Exit corrections in one language only: drop_no_exits() is GDScript; one corrections table for both (seeding step 2)

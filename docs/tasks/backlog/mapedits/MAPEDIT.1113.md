@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "806650aab7a469afbf04a97385af763d"
 requested_at: "2026-11-20T00:13:48Z"
+closed: "2026-12-02"
 ---
 
 # MAPEDIT.1113 — ahh, it is literally drawn across several rooms? We need to scale it down and squeeuze rooms in

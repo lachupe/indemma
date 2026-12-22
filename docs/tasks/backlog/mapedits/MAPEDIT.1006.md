@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "2e5607fe32e100baa1a1d94aa4a05fbb"
 requested_at: "2026-11-18T22:46:37Z"
+closed: "2026-12-02"
 ---
 
 # MAPEDIT.1006 — this place needs reading - what is it outside?

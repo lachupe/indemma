@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "2bbbccb6eeb5 2026-12-04"
 proven: "fa86f0f1d26a 2026-12-04 test_building_fronts.py"
+closed: "2026-12-04"
 ---
 
 # FIX.870 — One house: a modelled main front plus a plain second door splits into two buildings (FIX.707 follow-up)

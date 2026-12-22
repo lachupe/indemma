@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "e06167362203 2026-12-11"
+closed: "2026-12-12"
 ---
 
 # FIX.998 — 113197 (a camp of tents and a ruined shed): the room group is drawn as flat olive rectangles cut sharply from the land, with dark blue squares under the tents and the shed (floors missing or in a water or void colour)

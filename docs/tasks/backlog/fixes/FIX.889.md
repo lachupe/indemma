@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "f5ba7603ee01 2026-12-04"
 proven: "8876c97b1b79 2026-12-07 animation_people_smoke,spammed_moves_gait_smoke,stairs_smoke"
+closed: "2026-12-07"
 ---
 
 # FIX.889 — A fidget playing when a walk starts is not cut: after the walk, Walk loops on the spot until the fidget's timer ends

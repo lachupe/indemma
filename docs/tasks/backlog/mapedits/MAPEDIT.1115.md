@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "46797181e88da9e13acdd07a4e185f07"
 requested_at: "2026-11-20T00:18:32Z"
+closed: "2026-12-02"
 ---
 
 # MAPEDIT.1115 — and the building takes too little place in the room. You do not understand that you stand at the ent

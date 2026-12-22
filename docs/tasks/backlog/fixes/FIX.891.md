@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "2962eaa83ffd 2026-12-18"
 proven: "84f67997d190 2026-12-18 test_remote_gate.py"
+closed: "2026-12-18"
 ---
 
 # FIX.891 — tools/remote_gate.sh cannot run on the test machine: its test checkout ~/mume/indemma-tests does not exist

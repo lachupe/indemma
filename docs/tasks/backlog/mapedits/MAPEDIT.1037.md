@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "91aa539f0a57c897760c724cb8994d33"
 requested_at: "2026-11-19T00:00:40Z"
+closed: "2026-11-20"
 ---
 
 # MAPEDIT.1037 — possibly better of as an instance, beorning home on the eastern flank

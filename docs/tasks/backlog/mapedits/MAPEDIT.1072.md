@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "d3db07aa9f9ab36d1d71c750ee793314"
 requested_at: "2026-11-19T01:06:23Z"
+closed: "2026-11-20"
 ---
 
 # MAPEDIT.1072 — both this and lower room -> same instance as 1s

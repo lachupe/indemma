@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "cffb1a105154 2026-12-10"
 asked_user: "2026-12-10 cffb1a105154 034adc4c7678dee2 the user decided 2026-12-10: \"Ok, ignore the pictures. Put the ticket to ask user acceptance\""
+closed: "2026-12-12"
 ---
 
 # FIX.951 — A named house model's walls are not drawn from inside: in 118096 (Log Collection Area, Village_Timber) a ceiling stands over open land

@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "2e5898d75ab619a237b86b6f58408de1"
 requested_at: "2026-11-19T00:04:15Z"
+closed: "2026-11-20"
 ---
 
 # MAPEDIT.1039 — this room may probably be drawn south of 104535, or E S of it. Make this room part of the world and 

@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "d329c5f3af4e0ada52bcd7b53c7f78f9"
 requested_at: "2026-11-18T22:47:25Z"
+closed: "2026-11-20"
 ---
 
 # MAPEDIT.1007 — place eastern room literally east of this one, in depression sort of

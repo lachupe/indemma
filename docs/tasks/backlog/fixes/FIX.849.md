@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-18"
 ---
 
 # FIX.849 — The game reads the in-place building model from the bake's record (FIX.797 follow-up)

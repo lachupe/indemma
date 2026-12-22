@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "36e1eddbdd3e7b659bf04ca699b0a2b5"
 requested_at: "2026-11-19T01:18:07Z"
+closed: "2026-11-20"
 ---
 
 # MAPEDIT.1084 — this whole area, like this line of 5 rooms and rooms all s - like 5x4 level may be placed at least 2

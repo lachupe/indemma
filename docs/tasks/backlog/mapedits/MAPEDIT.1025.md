@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "a40bf381639e403225cdddd6e84b0877"
 requested_at: "2026-11-18T23:52:28Z"
+closed: "2026-11-20"
 ---
 
 # MAPEDIT.1025 — make this 4 rooms plus the hut 2n and room 2nd one instance

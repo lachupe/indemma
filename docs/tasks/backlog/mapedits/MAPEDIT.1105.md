@@ -10,6 +10,7 @@ request_id: "377296a27771b276bb7f638bdeea11e3"
 requested_at: "2026-11-20T00:01:21Z"
 covered_by: "FIX.798"
 superseded_by: "MAPEDIT.1338"
+closed: "2026-12-21"
 ---
 
 # MAPEDIT.1105 — the bridge needs some landing into the room it goes in. Right now it just hangs there

@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 superseded_by: "ADR 0273"
+closed: "2026-12-12"
 ---
 
 # FIX.884 — A release killed by SIGKILL, a reboot or a wedge leaves only state.json.running: a per-step marker lets the resume continue it

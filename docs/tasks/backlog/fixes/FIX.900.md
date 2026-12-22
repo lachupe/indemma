@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "e5e6776ffdf0 2026-12-04"
 proven: "fa86f0f1d26a 2026-12-04 test_landing.py,test_publish_pending.py"
+closed: "2026-12-04"
 ---
 
 # FIX.900 — Landing tools round 2: land.sh refuses a fresh world with world-pending 4; facts.py check after the script merge

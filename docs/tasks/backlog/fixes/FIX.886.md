@@ -6,6 +6,7 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-18"
 ---
 
 # FIX.886 — A keep state and a manifest without a key compare None == None in keep_for and heights_only: write a non-None marker

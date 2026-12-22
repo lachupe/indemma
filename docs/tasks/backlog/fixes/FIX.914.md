@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "a6dfee5f4f8d 2026-12-05"
 asked_user: "2026-12-08 a6dfee5f4f8d bc65197b1ba6fe04 the user decided 2026-12-08 evening: \"I can refresh the page, no need to wait for pictures.\""
+closed: "2026-12-08"
 ---
 
 # FIX.914 — found.json carries an echo of the previous bake's land: levels offset and stairwell portal spots drift with no map edit

@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "ee7a6c224ff7b18c40315e4d6966ff61"
 requested_at: "2026-11-18T23:57:35Z"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.1032 — yeah, it says a hill!

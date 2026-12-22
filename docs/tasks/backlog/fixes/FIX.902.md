@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "5d978f221a22 2026-12-04"
+closed: "2026-12-12"
 ---
 
 # FIX.902 — Random exits: fog at the exit (the user: "open side, arrow and random exit fog for randoms")

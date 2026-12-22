@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "9ab8435c76a9 2026-12-04"
 asked_user: "2026-12-08 9ab8435c76a9 2a486c900a4a1648 the user decided 2026-12-08 to skip pictures for these tickets and take them to his acceptance page"
+closed: "2026-12-08"
 ---
 
 # FIX.878 — A built town room loses half its flat core to a neighbour's overlapping land (121320 Inside a Decaying Building: core 4x3 points peeled to 2x3)

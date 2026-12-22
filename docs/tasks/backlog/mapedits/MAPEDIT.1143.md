@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "d328558d39be6a29a1026b852799834d"
 requested_at: "2026-11-20T01:22:15Z"
+closed: "2026-12-02"
 ---
 
 # MAPEDIT.1143 — north is still missing a wall

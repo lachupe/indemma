@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "22b12d8841c708e8864b0ae15a433334"
 requested_at: "2026-11-19T01:25:34Z"
+closed: "2026-11-27"
 ---
 
 # MAPEDIT.1089 — west needs to be a proper entrance

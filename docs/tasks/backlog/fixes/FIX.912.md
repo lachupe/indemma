@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "dac59524029e 2026-12-05"
 proven: "2bf649aadea6 2026-12-07 key_presses_smoke,test_key_names.py"
+closed: "2026-12-07"
 ---
 
 # FIX.912 — Shipped bindings refuse a bare Alt on macOS (Godot names it Option): the FEAT.478 peeks and the ghost's way home are lost

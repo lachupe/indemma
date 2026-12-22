@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-12"
 ---
 
 # FIX.898 — A hidden or covered game window must not block on present (1 fps for 24 min, 12-04)

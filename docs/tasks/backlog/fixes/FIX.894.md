@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "c8b77b84b7c8 2026-12-04"
 proven: "fa86f0f1d26a 2026-12-04 test_shared_split.py"
+closed: "2026-12-04"
 ---
 
 # FIX.894 — A test spewing output fills the gate's shared log without limit (24.8 GB) and shared_split.py reads it whole into memory (20.8 GB RSS)

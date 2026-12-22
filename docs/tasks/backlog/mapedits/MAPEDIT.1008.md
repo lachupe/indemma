@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "e9131711fe403528c71f4d8c9b6a36a0"
 requested_at: "2026-11-18T22:49:41Z"
+closed: "2026-11-20"
 ---
 
 # MAPEDIT.1008 — actually make this room an instance, free the space. below the fault has to connect with its eastern

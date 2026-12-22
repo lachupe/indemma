@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "52cf13dcab06 2026-12-06"
 proven: "f346b0811c88 2026-12-07 head_ties_smoke"
+closed: "2026-12-07"
 ---
 
 # FIX.917 — Casting animation twists the dwarf body's lower face (jaw/beard)

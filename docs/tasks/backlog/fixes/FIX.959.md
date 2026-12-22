@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-07"
 ---
 
 # FIX.959 — test_bake_stale runs 220 s alone and times out at 300 s in loaded gates

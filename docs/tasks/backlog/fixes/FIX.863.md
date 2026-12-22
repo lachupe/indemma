@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "0caef9a93255 2026-12-04"
 proven: "8876c97b1b79 2026-12-07 startup_monitor_smoke"
+closed: "2026-12-07"
 ---
 
 # FIX.863 — Start-up Details window jumps in size and place as its step words change

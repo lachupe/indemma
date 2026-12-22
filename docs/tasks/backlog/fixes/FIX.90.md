@@ -9,6 +9,7 @@ owner: "unassigned"
 source: "docs/history/todo-before-2026-10-12.md"
 source_sha256: "36da875343fa5f127512ab6b306c26d6144408ba8b946b10ef9aa39d0a350ec8"
 source_lines: "1581-1589"
+closed: "2026-10-12"
 ---
 
 # FIX.90 What a hand cannot say about a climb in the relief block

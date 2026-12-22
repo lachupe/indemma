@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "8708dc475845 2026-12-03"
 proven: "0f0909cac46a 2026-12-03 test_landing.py"
+closed: "2026-12-03"
 ---
 
 # FIX.854 — facts.json conflicts on every parallel landing: a merge driver that merges facts rows by id (facts.py merge) inside land.sh

@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "3302bf132348178a15c965dfccf92fb4"
 requested_at: "2026-11-19T01:11:53Z"
+closed: "2026-11-20"
 ---
 
 # MAPEDIT.1074 — make this 3 rooms, this, 1w 1s and instance and place it west of 111768

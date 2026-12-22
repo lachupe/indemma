@@ -6,6 +6,7 @@ priority: "P3"
 area: "bake"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-18"
 ---
 
 # FIX.982 — The story cache never keeps shifts: every pass forks its window workers and a fork is marked unseen

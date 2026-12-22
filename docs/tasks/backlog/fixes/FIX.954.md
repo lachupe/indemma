@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "38313d4a5dc6 2026-12-10"
 prove_by: "front_stairs_smoke,side_one_drawer_smoke,test_cave_shell.py,test_cave_shell_census.py,test_cave_shell_ways.py,test_way_supports.py,way_mouth_smoke,way_records_smoke"
+closed: "2026-12-12"
 ---
 
 # FIX.954 — Straight edges at cave ways and walls: 119854 square slope plate with loose cubes, 113650 upright board by a straight hole, 99388 rectangular window in the rock

@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-12"
 ---
 
 # FIX.999 — An unfound secret way down shows nothing readable at its spot (10042: no cover at all, 113197: a small slab beside the marked spot): what should an unfound secret show

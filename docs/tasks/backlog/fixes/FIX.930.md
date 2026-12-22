@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-12"
 ---
 
 # FIX.930 — A way's piece never sticks into a neighbour room (a rule test on made rooms, held at the map's 161)

@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "404e139b18d9 2026-12-04"
 proven: "fa86f0f1d26a 2026-12-04 test_vacated_cells.py"
+closed: "2026-12-04"
 ---
 
 # FIX.860 — Side pieces ignore vacated cells: the side stage's re-lay facing them never runs in the bake

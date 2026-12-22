@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "de09e3f8a904b12b0ab92a810dbd3296"
 requested_at: "2026-11-20T00:11:05Z"
+closed: "2026-12-02"
 ---
 
 # MAPEDIT.1110 — west is still not a mill, but a tower. Something is wrong with assignemtns

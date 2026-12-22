@@ -9,6 +9,7 @@ owner: "unassigned"
 request_id: "d5755a077ad9636a2cf5e756f014871d"
 requested_at: "2026-11-20T01:22:41Z"
 superseded_by: "MAPEDIT.1144"
+closed: "2026-12-21"
 ---
 
 # MAPEDIT.1145 — north west (two rooms to the north) is still missing a wall

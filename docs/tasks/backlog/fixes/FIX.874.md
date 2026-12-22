@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "4b4316f8f65c 2026-12-04"
+closed: "2026-12-12"
 ---
 
 # FIX.874 — A keeper's last fallback spot skips the floor rule and may stand in a doorway (RoomLayout.keeper_spot, after FIX.806)

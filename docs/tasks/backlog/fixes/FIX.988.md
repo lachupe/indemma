@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "c40ec2979d7d 2026-12-11"
+closed: "2026-12-12"
 ---
 
 # FIX.988 — World files not byte-stable: ways.json.gz, side_ways.json.gz and room_land.json.gz carry the gzip header's time (write them with mtime=0)

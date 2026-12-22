@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "b8d3a61f154c93d5020971ad6c75c999"
 requested_at: "2026-11-19T01:31:40Z"
+closed: "2026-11-20"
 ---
 
 # MAPEDIT.1094 — actually, combine this room and the room 1e, squeeze into one and place in the room of 112027

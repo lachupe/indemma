@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "5e95aee2e074d056a22e9e47fcefe1ff"
 requested_at: "2026-11-18T23:37:02Z"
+closed: "2026-12-02"
 ---
 
 # MAPEDIT.1014 — This peak has to be moved a bit to the east, somehow. make it take a quarter of the room? Or at leas

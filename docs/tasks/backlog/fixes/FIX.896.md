@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 superseded_by: "FIX.1241"
+closed: "2026-12-21"
 ---
 
 # FIX.896 — A lone stone arch at Bree 117667 north (a portal into the Grand Hall of Eriador): a way's frame drawn where its side does not close

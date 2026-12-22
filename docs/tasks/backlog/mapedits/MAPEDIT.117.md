@@ -8,6 +8,7 @@ legacy_id: "MAPEDIT.117"
 owner: "unassigned"
 request_id: "339c0e6ca3ec2e08915874b356b35223"
 requested_at: "2026-10-25T21:28:25Z"
+closed: "2026-11-02"
 ---
 
 # MAPEDIT.117 — In this area west and north also look as square zig zag lines of water.

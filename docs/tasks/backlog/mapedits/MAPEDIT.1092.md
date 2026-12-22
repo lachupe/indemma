@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "b904eb203797ecc30305d4de2339707d"
 requested_at: "2026-11-19T01:26:44Z"
+closed: "2026-11-20"
 ---
 
 # MAPEDIT.1092 — up until this room

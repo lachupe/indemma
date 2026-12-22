@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-18"
 ---
 
 # FIX.877 — Bake probe from gates: measure release.sh --probe once, note its Godot memory outside the gate's slot count in the manual

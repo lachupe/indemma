@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "0acae4ae31d2 2026-12-05"
+closed: "2026-12-12"
 ---
 
 # FIX.893 — A flat blue hole in the land beside the Prancing Pony (117079): the inn's shifted local frame leaves its cell uncovered

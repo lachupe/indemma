@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "1fcb11ce12bc8ad4a700408f57c0e5ce"
 requested_at: "2026-11-19T00:53:51Z"
+closed: "2026-11-20"
 ---
 
 # MAPEDIT.1066 — this and room 1s occupy another room, where 107789 sits right now. But just that room, without any o

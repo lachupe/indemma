@@ -7,6 +7,7 @@ area: "bake"
 renamed_from: []
 owner: "unassigned"
 landed: "8772ee5218da 2026-12-12"
+closed: "2026-12-16"
 ---
 
 # FIX.990 — Piece store: drop kinds no step owns

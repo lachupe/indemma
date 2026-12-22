@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "78da4f6c1e36 2026-12-05"
 proven: "f346b0811c88 2026-12-07 body_scale_smoke,instance_cache_smoke,side_one_drawer_smoke"
+closed: "2026-12-07"
 ---
 
 # FIX.947 — instance_cache_smoke red: side pieces judged on the loader's layout before commit (PERF.54)

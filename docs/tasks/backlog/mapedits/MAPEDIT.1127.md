@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "1b22a9f6371b2ec9e9e5c362e0c35ca0"
 requested_at: "2026-11-20T00:35:39Z"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.1127 — again, white rocks block the exit west

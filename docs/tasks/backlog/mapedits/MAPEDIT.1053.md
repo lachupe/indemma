@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "5db5659daf660255e39080be5d8ec507"
 requested_at: "2026-11-19T00:20:07Z"
+closed: "2026-11-20"
 ---
 
 # MAPEDIT.1053 — at least this room may be placed S E i think. north / south connection os solid here

@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "032144e3a1d7d9404808bcdd80b7e6cf"
 requested_at: "2026-11-19T00:30:08Z"
+closed: "2026-11-20"
 ---
 
 # MAPEDIT.1059 — lets try to swap two rooms squeezed in this room, this one goes to the northern border and 123140 go

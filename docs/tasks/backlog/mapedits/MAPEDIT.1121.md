@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "475f27cda2071c2749f76496c8527228"
 requested_at: "2026-11-20T00:22:47Z"
+closed: "2026-11-27"
 ---
 
 # MAPEDIT.1121 — floor is broken

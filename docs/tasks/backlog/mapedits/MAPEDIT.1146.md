@@ -6,6 +6,7 @@ priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-02"
 ---
 
 # MAPEDIT.1146 — Redhorn Pass 15248 crevice and 15267 cleft by hand: dip from the path, not under the lane behind the wall

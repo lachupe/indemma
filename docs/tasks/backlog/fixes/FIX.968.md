@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-12"
 ---
 
 # FIX.968 — Map tier: six reds new since v0.0.1 (kraken pin, geo_tool keys, eagle width, portal on water, sea floor waves, stacked ways)

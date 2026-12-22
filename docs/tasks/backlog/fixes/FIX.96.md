@@ -8,6 +8,7 @@ legacy_id: "FIX.96"
 source: "docs/history/todo-before-2026-10-12.md"
 source_sha256: "36da875343fa5f127512ab6b306c26d6144408ba8b946b10ef9aa39d0a350ec8"
 source_lines: "1450-1456"
+closed: "2026-12-17"
 ---
 
 # FIX.96 A dark vertical line down the cliff and a long spike out of the slope on the Grey Mountains climb

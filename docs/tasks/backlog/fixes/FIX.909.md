@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "3c993c099c0f 2026-12-04"
 proven: "2bf649aadea6 2026-12-07 layout_pipeline_smoke,way_records_smoke"
+closed: "2026-12-07"
 ---
 
 # FIX.909 — layout_pipeline_smoke red since way-records-795: the test's reference loader did not set the loader's way-records meta

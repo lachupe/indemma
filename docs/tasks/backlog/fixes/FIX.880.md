@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "ea1f591192be 2026-12-04"
 proven: "fa86f0f1d26a 2026-12-04 test_bake_stale.py"
+closed: "2026-12-04"
 ---
 
 # FIX.880 — A release that fails after its stage 1 leaves no state: the resume bakes the whole world again instead of continuing from the failed attempt's kept stages

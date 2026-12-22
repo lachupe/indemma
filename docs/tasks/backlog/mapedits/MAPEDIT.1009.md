@@ -9,6 +9,7 @@ owner: "unassigned"
 request_id: "0d7592367bff2ed363e54a4d7f4aa856"
 requested_at: "2026-11-18T23:24:53Z"
 superseded_by: "MAPEDIT.1422"
+closed: "2026-12-11"
 ---
 
 # MAPEDIT.1009 — one mnore time - why are there white boulders to the south? The cave entrance is totally covered by 

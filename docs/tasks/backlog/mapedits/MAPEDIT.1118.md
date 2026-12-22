@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "196012c0ae4bca066b9ba5c99b257aaf"
 requested_at: "2026-11-20T00:20:00Z"
+closed: "2026-12-02"
 ---
 
 # MAPEDIT.1118 — and north is not a village, its some ruined 1.5 roomer

@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "378591106db8 2026-12-16"
 asked_user: "2026-12-16 378591106db8 b89ac98cf788daa1 the user decided 2026-12-16: \"put all fixes and mapedits together to acceptance tool (board i guess), if there are rooms where I can see it\""
+closed: "2026-12-18"
 ---
 
 # FIX.919 — A map request held for the data collection question is sent without the picture question after the player joins

@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "37e7fa6e34ab4df4b9717b8e6fe9b6c9"
 requested_at: "2026-11-18T22:32:45Z"
+closed: "2026-11-20"
 ---
 
 # MAPEDIT.1004 — this and southern room may be moved back to the parent room

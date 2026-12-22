@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "996aa3f85ebb821fa9d7953007d13497"
 requested_at: "2026-11-19T00:09:12Z"
+closed: "2026-11-20"
 ---
 
 # MAPEDIT.1044 — may this room be not in the same instance? Place the rooms next to each other like east & west and u

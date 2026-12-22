@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "21fc2837d9f0b554a24ec8a6da7d251c"
 requested_at: "2026-11-18T23:58:26Z"
+closed: "2026-11-20"
 ---
 
 # MAPEDIT.1034 — this house is the only piece of instance and shall be placed as a house icon between the rooms N and

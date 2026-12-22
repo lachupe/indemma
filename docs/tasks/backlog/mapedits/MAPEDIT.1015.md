@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "f8bb1d621d554afd983ad154b1447f4b"
 requested_at: "2026-11-18T23:39:42Z"
+closed: "2026-11-20"
 ---
 
 # MAPEDIT.1015 — this does not have to be a miniature, it's all one big instance including ES and S and all rooms bel

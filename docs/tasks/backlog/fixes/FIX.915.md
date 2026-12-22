@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-12"
 ---
 
 # FIX.915 — Hand layers keyed by the map file's hash: any map edit or re-export silently drops 94 hand entries (found.json 65)

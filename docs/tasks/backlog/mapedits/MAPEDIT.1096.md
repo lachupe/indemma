@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "9822bb06ff157ca3932a7210691bca2b"
 requested_at: "2026-11-19T01:33:29Z"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.1096 — barricade to the west

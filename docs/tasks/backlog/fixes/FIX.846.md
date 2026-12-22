@@ -9,6 +9,7 @@ owner: "unassigned"
 landed: "11974f0f3990 2026-12-18"
 implementers: ["db542ac0-5eb8-5e4d-b6e7-e5644d9a611e"]
 review: {"reviewer": "independent reviewer (not named)", "day": "2026-12-17", "sha": "11974f0f39", "verdict": "land", "check": ["attachment_teardown_smoke", "carried_light_smoke"], "source": "<storage>/ticket-analysis-1216/oldbugs-17-review.md", "landed": "11974f0f3990 2026-12-18", "topic": {}, "recorded_by": "de1f7735-7aa1-43a8-b8e6-bbcdf0609d17"}
+closed: "2026-12-22"
 ---
 
 # FIX.846 — A hand prop's settle handler outlives a freed figure (lambda capture freed)

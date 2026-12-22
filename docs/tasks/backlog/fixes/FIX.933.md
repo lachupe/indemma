@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "80a0e2f723bf 2026-12-05"
 proven: "2bf649aadea6 2026-12-07 test_city_ring.py,test_door_fit.py,test_leaf_seat.py,test_side_pieces.py"
+closed: "2026-12-07"
 ---
 
 # FIX.933 — A city's own leaf way with nothing laid: the city lays no course, its seat reads course:city

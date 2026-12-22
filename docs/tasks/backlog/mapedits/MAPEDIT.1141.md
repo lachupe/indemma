@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "39cc8afbd33043a4eb18d6adc618a059"
 requested_at: "2026-11-20T01:19:59Z"
+closed: "2026-12-02"
 ---
 
 # MAPEDIT.1141 — this room is broken, it got to be about as high as N and S rooms.

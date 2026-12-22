@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "4487f2f58032 2026-12-05"
 proven: "2bf649aadea6 2026-12-07 body_scale_smoke,found_ids_smoke,found_stale_smoke,overlay_keys_smoke,rectangles_smoke,test_room_keys.py"
+closed: "2026-12-07"
 ---
 
 # FIX.941 — The shipped layers' mm: keys bind to a made-up map's rooms (body_scale_smoke red)

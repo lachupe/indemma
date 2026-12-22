@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "57a53fc3e0e7 2026-12-18"
 proven: "564af682932b 2026-12-18 test_verify_tickets.py"
+closed: "2026-12-18"
 ---
 
 

@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "89032af98410 2026-12-08"
 asked_user: "2026-12-08 89032af98410 8949ee3612887d1e the user decided 2026-12-08 evening: \"I can refresh the page, no need to wait for pictures.\""
+closed: "2026-12-08"
 ---
 
 # FIX.984 — The land stage's bytes move with the hash seed on a made-up land: a set or dict order leaks

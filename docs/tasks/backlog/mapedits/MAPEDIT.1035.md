@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "d08ae943630dfb21b1994a615378f5ec"
 requested_at: "2026-11-18T23:59:35Z"
+closed: "2026-11-20"
 ---
 
 # MAPEDIT.1035 — i think also this and souther rooms shall be squeezed togehter and placed in the room south of 9580

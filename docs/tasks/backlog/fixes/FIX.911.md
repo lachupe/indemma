@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "7364b2cfc82c 2026-12-05"
+closed: "2026-12-08"
 ---
 
 # FIX.911 — The deck over the body seen through: a room of a storey drawn over the body's room (Tharbad's bridge over Under the Bridge)

@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "bd8da46e4bbc 2026-12-11"
+closed: "2026-12-12"
 ---
 
 # FIX.989 — planes_faces.json ships per-tile timing and seconds fields: timings belong in the log, not a shipped file (the FIX.975 class)

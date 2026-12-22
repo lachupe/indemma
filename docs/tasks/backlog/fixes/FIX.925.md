@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "896c3293e037 2026-12-05"
 proven: "2bf649aadea6 2026-12-07 exit_rule_smoke,test_exit_rule.py,test_side_record.py"
+closed: "2026-12-07"
 ---
 
 # FIX.925 — One exit predicate for both languages: NO_MATCH is no exit in Python (side_record.py) and an exit in GDScript

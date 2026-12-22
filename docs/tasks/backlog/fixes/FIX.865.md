@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "c1d92c8de33b 2026-12-04"
 proven: "8876c97b1b79 2026-12-07 badges_smoke"
+closed: "2026-12-07"
 ---
 
 # FIX.865 — Ride (R) cannot be clicked right after leading a horse: it waits for a mount the client already knows

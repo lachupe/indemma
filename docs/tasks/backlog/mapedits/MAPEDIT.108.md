@@ -6,6 +6,7 @@ priority: "P1"
 area: "geometry/presentation"
 legacy_id: "MAPEDIT.108"
 owner: "unassigned"
+closed: "2026-11-02"
 ---
 
 # MAPEDIT.108 — The Dimrill Stair 16477: a massive waterfall, the climb up beside it on the east; waterfalls as a class

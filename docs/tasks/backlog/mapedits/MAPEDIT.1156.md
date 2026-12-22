@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "27a352558f202cebbcddd84ebf993da6"
 requested_at: "2026-11-22T13:15:19Z"
+closed: "2026-12-02"
 ---
 
 # MAPEDIT.1156 — at least this piece may be placed next to norther room. If needed moved to its instance.

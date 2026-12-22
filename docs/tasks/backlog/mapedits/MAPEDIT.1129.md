@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "4c2c8d3203402ab1fa78fde60953c04c"
 requested_at: "2026-11-20T00:52:51Z"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.1129 — one thing. Icon for this place is 4 storey cottage. It's really almost never fitting where you place

@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "dc5172a41962cddabb59ce0c442a1e9c"
 requested_at: "2026-11-22T13:09:59Z"
+closed: "2026-12-02"
 ---
 
 # MAPEDIT.1154 — remove the building added here, i mean the little cottages.

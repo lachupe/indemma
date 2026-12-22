@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "bd424d3c4cf1 2026-12-05"
 proven: "2bf649aadea6 2026-12-07 body_scale_smoke,relief_scale_smoke"
+closed: "2026-12-07"
 ---
 
 # FIX.948 — body_scale and relief_scale step checks sampled per rendered frame: a long frame leaves no sample past the door

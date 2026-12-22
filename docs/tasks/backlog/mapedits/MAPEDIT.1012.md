@@ -10,6 +10,7 @@ request_id: "a5abb686aa6d65b82df3508a30719424"
 requested_at: "2026-11-18T23:30:14Z"
 landed: "0b5f16233bb8 2026-12-19"
 superseded_by: "MAPEDIT.1467"
+closed: "2026-12-21"
 ---
 
 # MAPEDIT.1012 — east is a FORTRESS, not a village

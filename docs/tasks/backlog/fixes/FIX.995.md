@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "a46ea9b76794 2026-12-08"
 asked_user: "2026-12-08 a46ea9b76794 057e062bcc6236c3 the user decided 2026-12-08 evening: \"I can refresh the page, no need to wait for pictures.\""
+closed: "2026-12-12"
 ---
 
 # FIX.995 — A hand reading that moves no height re-solves every height window

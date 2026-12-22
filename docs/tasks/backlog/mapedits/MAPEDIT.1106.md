@@ -10,6 +10,7 @@ request_id: "5be6796ff044abd1f5cdc80ccdfe4967"
 requested_at: "2026-11-20T00:01:50Z"
 covered_by: "FIX.798"
 superseded_by: "MAPEDIT.1338"
+closed: "2026-12-21"
 ---
 
 # MAPEDIT.1106 — to previous ticket. landing to this room, It should be lifted a bit, water removed and bdige got to 

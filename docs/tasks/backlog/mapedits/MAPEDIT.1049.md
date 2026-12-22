@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "0489024746ccc704414dd3fd0927dfa1"
 requested_at: "2026-11-19T00:12:47Z"
+closed: "2026-11-20"
 ---
 
 # MAPEDIT.1049 — place a proper cave to the west as an entrance

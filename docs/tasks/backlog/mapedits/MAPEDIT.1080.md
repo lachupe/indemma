@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "bf5a88c09837a8271dd1b4a160db013d"
 requested_at: "2026-11-19T01:14:59Z"
+closed: "2026-11-20"
 ---
 
 # MAPEDIT.1080 — here one instance entrance north

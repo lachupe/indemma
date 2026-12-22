@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "9578ede7e4c11585bee8fedd9fcf2766"
 requested_at: "2026-11-19T00:06:10Z"
+closed: "2026-11-20"
 ---
 
 # MAPEDIT.1041 — squeeze into west

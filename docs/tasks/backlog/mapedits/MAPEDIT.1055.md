@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "f26118b0cbe7cfb1cda7f746887545a0"
 requested_at: "2026-11-19T00:23:52Z"
+closed: "2026-11-20"
 ---
 
 # MAPEDIT.1055 — move this room 1e

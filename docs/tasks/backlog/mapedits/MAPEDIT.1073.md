@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "890c0c479a00e5dbb7130ca8f1936442"
 requested_at: "2026-11-19T01:07:43Z"
+closed: "2026-12-02"
 ---
 
 # MAPEDIT.1073 — the barricade should be placed atr the eastern corner

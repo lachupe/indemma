@@ -6,6 +6,7 @@ priority: "P3"
 area: "bake"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-12"
 ---
 
 # FIX.983 — Later bake passes' height windows key on the first pass's parent reads: read recording stops after the first fork

@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-18"
 ---
 
 # FIX.885 — Code first run in solve..fine_field restarts stage 1 on story shifts made by the old code: count_from for code stages

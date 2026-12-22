@@ -8,6 +8,7 @@ legacy_id: "MAPEDIT.115"
 owner: "unassigned"
 request_id: "51a190addc495b796b84fbf10d121cfc"
 requested_at: "2026-10-25T21:25:27Z"
+closed: "2026-11-15"
 ---
 
 # MAPEDIT.115 — east hier is also barelly blocked. just some small ruined wall, which does not block anything

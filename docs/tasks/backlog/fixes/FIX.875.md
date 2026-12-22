@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "41c87e675114 2026-12-19"
 proven: "2a78a48a8da6 2026-12-19 test_input_guards.py"
+closed: "2026-12-19"
 ---
 
 # FIX.875 — Input guards: plain sys.exit and SystemExit guards in bake/ join the contract (each in GUARDS or an allowlist with a reason, ratchet down)

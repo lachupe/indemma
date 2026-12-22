@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "a40367e985a9190d9304e902dec2a39b"
 requested_at: "2026-11-19T01:01:26Z"
+closed: "2026-12-02"
 ---
 
 # MAPEDIT.1068 — east too. Possibly the best way is to either makle a 2x2 miniature of instance starting with this ex

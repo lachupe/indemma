@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "e35f90104cae5c743f099218db43346e"
 requested_at: "2026-11-19T01:13:58Z"
+closed: "2026-11-20"
 ---
 
 # MAPEDIT.1079 — 1west needs some special instance icon

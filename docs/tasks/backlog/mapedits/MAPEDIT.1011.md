@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "acb546b10ecdc930701a785f6b994eb7"
 requested_at: "2026-11-18T23:27:17Z"
+closed: "2026-12-02"
 ---
 
 # MAPEDIT.1011 — the exit west here is completelly broken. it takes a full everest climb to get westr

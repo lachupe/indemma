@@ -8,6 +8,7 @@ legacy_id: "MAPEDIT.110"
 owner: "unassigned"
 request_id: "3040e3e9e689719c49bab67428ace674"
 requested_at: "2026-10-25T21:21:57Z"
+closed: "2026-11-02"
 ---
 
 # MAPEDIT.110 — Exits n here and one east are not marked as death. Instead there are some yellow arrows somewhere.

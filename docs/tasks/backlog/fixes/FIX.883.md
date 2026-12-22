@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 superseded_by: "ADR 0273"
+closed: "2026-12-12"
 ---
 
 # FIX.883 — A release whose verify failed after a complete bake keeps a normal release state, so a height or reach-bounded fix bakes only its tiles

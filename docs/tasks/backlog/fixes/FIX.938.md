@@ -6,6 +6,7 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-12"
 ---
 
 # FIX.938 — land_package's 'kept N newer hand lines' counts the whole apply.log, which resumes append to (1, 2, 3, 4 for one line)

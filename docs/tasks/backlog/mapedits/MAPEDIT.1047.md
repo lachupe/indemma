@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "d901233e125996d6e3fa5ea3b2c7a9f4"
 requested_at: "2026-11-19T00:11:16Z"
+closed: "2026-11-28"
 ---
 
 # MAPEDIT.1047 — the archway in this room may be removed, its about trees arching over the road

@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "73b750b2cc891dac1e16517ce9749908"
 requested_at: "2026-11-19T00:26:37Z"
+closed: "2026-12-02"
 ---
 
 # MAPEDIT.1058 — well, i dont know. This whole place, currently in a miniature or miniatures. Everythins that is not 

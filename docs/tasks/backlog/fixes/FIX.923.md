@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "d54b046f4ee9 2026-12-05"
 proven: "44f95c59ab68 2026-12-05 test_adr_index.py,test_task_index.py"
+closed: "2026-12-05"
 ---
 
 # FIX.923 — task_index new reserves a number that an unlanded remote branch already uses

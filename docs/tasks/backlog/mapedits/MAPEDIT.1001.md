@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "77d03d4f2a46be3e01ba1920552cd698"
 requested_at: "2026-11-18T22:28:57Z"
+closed: "2026-12-02"
 ---
 
 # MAPEDIT.1001 — why is this rooms edge so square and edgy?

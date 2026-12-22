@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "38313d4a5dc6 2026-12-10"
 prove_by: "door_ways_down_smoke,front_stairs_smoke,test_front_stairs.py"
+closed: "2026-12-12"
 ---
 
 # FIX.960 — 13065 Below a Crumbling Tower: its way down to 13066 is planned off the land (door_ways_down red on main)

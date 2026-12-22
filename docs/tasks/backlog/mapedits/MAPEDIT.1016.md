@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "6dfc09f5994a9b2f42e060f797a04322"
 requested_at: "2026-11-18T23:42:37Z"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.1016 — make this place an instance. also place all rooms (east and down and whole that level) below this ro

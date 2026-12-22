@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-12"
 ---
 
 # FIX.972 — Possible stale-input hole: bake/mouth_water.py opens three data files no input key carries

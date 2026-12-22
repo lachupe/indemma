@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "c030849298bc 2026-12-03"
 proven: "8876c97b1b79 2026-12-07 viewed_texts_smoke"
+closed: "2026-12-07"
 ---
 
 # FIX.847 — Viewed texts vanish: MMapper.View.Text (view, help -v, books, mail) reaches the client and nothing shows it

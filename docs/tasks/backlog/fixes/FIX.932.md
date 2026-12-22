@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-05"
 ---
 
 # FIX.932 — found accept copies the run's header but not its facts: every later refresh rewrites found.json (found_tool_smoke red on main)

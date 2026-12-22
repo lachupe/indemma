@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "9b5c8cf697204b14ee3ff5556e1a8713"
 requested_at: "2026-11-20T00:08:50Z"
+closed: "2026-12-02"
 ---
 
 # MAPEDIT.1109 — the southern room may be leveled and instead presented in an instance

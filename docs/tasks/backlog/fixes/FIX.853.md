@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "282cc6ef5640 2026-12-03"
 proven: "af322a2076bc 2026-12-03 test_store_check.py"
+closed: "2026-12-03"
 ---
 
 # FIX.853 — Publish pushes the store's world pack before main names it: every branch's handover_check refuses until the package lands

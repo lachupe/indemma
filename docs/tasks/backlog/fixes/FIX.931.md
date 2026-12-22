@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "ac450dc2068f 2026-12-06"
 proven: "2bf649aadea6 2026-12-07 test_cave_shell_ways.py"
+closed: "2026-12-07"
 ---
 
 # FIX.931 — A way's arrow stands under a cave shell's top (the closed shell raised it over 6 arrows)

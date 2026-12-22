@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "99c925b058fffb762472e7a0b811e33c"
 requested_at: "2026-11-19T01:32:11Z"
+closed: "2026-11-20"
 ---
 
 # MAPEDIT.1095 — the rooms 1s fit well, when just moved in place, 1s of this room and fuerther following the layout

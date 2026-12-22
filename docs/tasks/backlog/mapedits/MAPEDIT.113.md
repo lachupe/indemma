@@ -8,6 +8,7 @@ legacy_id: "MAPEDIT.113"
 owner: "unassigned"
 request_id: "e17913e8c1d23ea7fbf0c6cfcaea6d71"
 requested_at: "2026-10-25T21:24:06Z"
+closed: "2026-11-02"
 ---
 
 # MAPEDIT.113 — same in this room, but for north and west

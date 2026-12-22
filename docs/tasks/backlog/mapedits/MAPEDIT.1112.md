@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "779fefc2946404346f9b55335bab540a"
 requested_at: "2026-11-20T00:13:11Z"
+closed: "2026-12-02"
 ---
 
 # MAPEDIT.1112 — something is off with eastern room and this icon. When leaving the castle and going into THIS room, 

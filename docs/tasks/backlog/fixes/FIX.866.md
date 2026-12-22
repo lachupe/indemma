@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "46c9cb4081bc 2026-12-04"
 proven: "8876c97b1b79 2026-12-07 combat_smoke"
+closed: "2026-12-07"
 ---
 
 # FIX.866 — After ZBLAM (thrown by the mount) the figure stays down about 15 s while the player can already walk

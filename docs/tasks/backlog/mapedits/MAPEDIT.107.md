@@ -6,6 +6,7 @@ priority: "P1"
 area: "geometry/presentation"
 legacy_id: "MAPEDIT.107"
 owner: "unassigned"
+closed: "2026-11-02"
 ---
 
 # MAPEDIT.107 — Crevice in the Pass 15248: its west (and east) side a sheer cliff wall, not an approachable bank

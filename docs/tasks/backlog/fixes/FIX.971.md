@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-12"
 ---
 
 # FIX.971 — Room and footprint side: the client's join ignores the bake's side letter (ground_edges 8953)

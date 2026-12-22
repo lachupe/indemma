@@ -9,6 +9,7 @@ owner: "unassigned"
 source: "docs/history/todo-before-2026-10-12.md"
 source_sha256: "36da875343fa5f127512ab6b306c26d6144408ba8b946b10ef9aa39d0a350ec8"
 source_lines: "1633-1654"
+closed: "2026-12-12"
 ---
 
 # FIX.84 Bridges: what is left after the fix of 2026-10-07

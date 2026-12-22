@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "e9fbad634eac 2026-12-04"
 proven: "8876c97b1b79 2026-12-07 spammed_moves_gait_smoke,test_fact_owners.py"
+closed: "2026-12-07"
 ---
 
 # FIX.867 — Moves spammed on a mount: the figure reaches the last room in ~300 ms, then the horse keeps running on the spot

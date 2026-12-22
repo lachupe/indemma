@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "6a1f45ba62219e8b7758e4d11aefe1c6"
 requested_at: "2026-11-25T22:09:18Z"
+closed: "2026-12-02"
 ---
 
 # MAPEDIT.1169 — this is a waterfall, not a small one apparenlty. We somehow have no heights. Check the area and desc

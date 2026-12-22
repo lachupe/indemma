@@ -8,6 +8,7 @@ legacy_id: "MAPEDIT.112"
 owner: "unassigned"
 request_id: "4e9bee43ed68d756b5e1ac157132574c"
 requested_at: "2026-10-25T21:23:46Z"
+closed: "2026-11-02"
 ---
 
 # MAPEDIT.112 — in this room also south and east are below water level and exits south and east seem passable.

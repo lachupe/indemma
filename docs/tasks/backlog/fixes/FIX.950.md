@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "3ffbb53f16f4 2026-12-18"
 proven: "770a88103813 2026-12-18 scripts_compile_smoke"
+closed: "2026-12-18"
 ---
 
 # FIX.950 — A headless probe whose scripts do not compile still opens the world scene and loops errors

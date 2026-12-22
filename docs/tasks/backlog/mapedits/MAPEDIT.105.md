@@ -6,6 +6,7 @@ priority: "P1"
 area: "geometry/presentation"
 legacy_id: "MAPEDIT.105"
 owner: "unassigned"
+closed: "2026-11-02"
 ---
 
 # MAPEDIT.105 — Reeds 12118 by the old Smiths' Road bridge (95760): a hut right before the bridge, the wooden and stone bridge parts meet at a right angle with a lip, a green patch on the way

@@ -9,6 +9,7 @@ owner: "unassigned"
 source: "docs/history/todo-before-2026-10-12.md"
 source_sha256: "36da875343fa5f127512ab6b306c26d6144408ba8b946b10ef9aa39d0a350ec8"
 source_lines: "517-544"
+closed: "2026-11-02"
 ---
 
 # MAPEDIT.11 The "looserocks" door between The Redhorn Pass (15257) and Mountain Trail (15279) drawn as a black cave arch

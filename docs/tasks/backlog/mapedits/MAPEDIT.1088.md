@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "a87c4dad09e07680323d9d198ee6df54"
 requested_at: "2026-11-19T01:23:20Z"
+closed: "2026-12-02"
 ---
 
 # MAPEDIT.1088 — yes, this whole zone is an instance.

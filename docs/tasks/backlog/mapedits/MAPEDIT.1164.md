@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "bbc2fb86f975da4dc8210859cf813327"
 requested_at: "2026-11-23T00:18:41Z"
+closed: "2026-11-28"
 ---
 
 # MAPEDIT.1164 — make this swamp an instance. like this block of rooms on the mmapper map

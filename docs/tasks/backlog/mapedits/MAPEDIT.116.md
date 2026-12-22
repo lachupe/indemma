@@ -8,6 +8,7 @@ legacy_id: "MAPEDIT.116"
 owner: "unassigned"
 request_id: "695ea07a13a76b7ea6e763a3e00c9825"
 requested_at: "2026-10-25T21:25:43Z"
+closed: "2026-11-15"
 ---
 
 # MAPEDIT.116 — south hier is also not blocked

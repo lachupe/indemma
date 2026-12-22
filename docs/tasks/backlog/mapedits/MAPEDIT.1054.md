@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "d5a2d0e4cc5c651b8427adeb9d127f84"
 requested_at: "2026-11-19T00:23:03Z"
+closed: "2026-11-20"
 ---
 
 # MAPEDIT.1054 — this exact room may probably be instead NOT be an instance and be squeezed into its parent room to t

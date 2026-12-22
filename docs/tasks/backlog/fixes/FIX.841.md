@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 proven: "470966baa114 2026-12-11 redhorn_pass_smoke,test_story_steps_held.py,test_water_falls.py"
+closed: "2026-12-12"
 ---
 
 # FIX.841 — The story breaks walked steps and stated drops on the Redhorn road (redhorn_pass_smoke red)

@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "1d8a43518030d9cc50b64bc2ee2266e1"
 requested_at: "2026-11-19T01:26:23Z"
+closed: "2026-11-20"
 ---
 
 # MAPEDIT.1091 — this room and further E and S - instance

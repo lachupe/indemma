@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "19f714aea21d 2026-12-05"
 proven: "8876c97b1b79 2026-12-07 body_scale_smoke,door_words_smoke,first_person_smoke,presentation_smoke,rectangles_smoke,vertical_entrance_smoke,view_modes_smoke,way_object_smoke"
+closed: "2026-12-07"
 ---
 
 # FIX.940 — Main reds 2026-12-05: view_modes, presentation and rectangles smokes held to the rules again

@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "c120318a39c2 2026-12-10"
+closed: "2026-12-12"
 ---
 
 # FIX.882 — world_bake.py names its snapshot run when it creates it: a second failure inside planes otherwise costs stage 2 from fine_field

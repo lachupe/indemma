@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "e8927ad5bce2795701c8ae93c93d9fb2"
 requested_at: "2026-11-20T00:34:09Z"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.1125 — do we even have a hobbit wall, entrances and culture?! We need one!

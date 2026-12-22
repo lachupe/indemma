@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "ea40ecb9e65f 2026-12-11"
 prove_by: "equipment_doll_smoke,inventory_actions_smoke"
+closed: "2026-12-12"
 ---
 
 # FIX.921 — Inventory does not work, or not when the character wears no equipment

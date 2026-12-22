@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "04ef85598698397136b0e6d5c3110345"
 requested_at: "2026-11-23T00:14:41Z"
+closed: "2026-12-02"
 ---
 
 # MAPEDIT.1160 — this should be the dip in the forest, not a high point

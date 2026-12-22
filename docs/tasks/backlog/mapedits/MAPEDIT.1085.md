@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "59687475551bd42d8c4c615b3101a712"
 requested_at: "2026-11-19T01:19:59Z"
+closed: "2026-11-20"
 ---
 
 # MAPEDIT.1085 — this room may be place next to eastern room

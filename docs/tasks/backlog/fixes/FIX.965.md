@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-12"
 ---
 
 # FIX.965 — Ambience beds play at their recorded level: bed.forest_dark and bed.mountain are too loud; level every bed to one loudness target

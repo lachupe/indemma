@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "75d088fcb7fe 2026-12-04"
 proven: "8876c97b1b79 2026-12-07 combat_smoke,riding_smoke"
+closed: "2026-12-07"
 ---
 
 # FIX.868 — After ZBLAM the player's figure stays behind on the ground while the remounted pony walks on; 'You find and remount a pony' is not understood

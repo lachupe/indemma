@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "0390258ef91f5b5d5deb1c737ac413c4"
 requested_at: "2026-11-25T22:23:13Z"
+closed: "2026-12-11"
 ---
 
 # MAPEDIT.1175 — the room desc suggests this is a dwarven stonework? hewn?

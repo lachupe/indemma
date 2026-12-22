@@ -6,6 +6,7 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-12"
 ---
 
 # FIX.939 — 107350 A Webbed Hole: its way down moved on its land plate (opening_off_plate 390 over 389)

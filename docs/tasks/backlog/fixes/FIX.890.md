@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "efe9e36dbfdb 2026-12-04"
 asked_user: "2026-12-08 efe9e36dbfdb 0dabd841fbd08592 the user decided 2026-12-08 to skip pictures for these tickets and take them to his acceptance page"
+closed: "2026-12-08"
 ---
 
 # FIX.890 — Quarter-cell town rooms share a core point with their neighbour, so their plates still peel (Hobbiton holes, Combe: 2-point cores cut to 1)

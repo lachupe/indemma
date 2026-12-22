@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "3d09694c738f0088f56949297a2dc165"
 requested_at: "2026-11-25T22:23:33Z"
+closed: "2026-12-11"
 ---
 
 # MAPEDIT.1176 — this room somehow is still rocking old cave walls

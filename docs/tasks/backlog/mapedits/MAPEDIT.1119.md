@@ -9,6 +9,7 @@ owner: "unassigned"
 request_id: "97d97b452f14a6eac7a10a0b2ffa7655"
 requested_at: "2026-11-20T00:21:14Z"
 landed: "9267537524ce 2026-12-02"
+closed: "2026-12-03"
 ---
 
 # MAPEDIT.1119 — move this room 1 more south and the eastern room next to it ON THIS SIDE

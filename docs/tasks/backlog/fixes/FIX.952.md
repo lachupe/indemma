@@ -6,6 +6,7 @@ priority: "P2"
 area: "geometry/sides"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-12"
 ---
 
 # FIX.952 — Wooden gate panels drawn as the closed sides of stone walls (105224 Rivendell court, 107263 upper storey)

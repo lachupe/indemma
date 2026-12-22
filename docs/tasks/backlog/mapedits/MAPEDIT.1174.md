@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "32ed9ac5e87d000d84077cb2c57d6e65"
 requested_at: "2026-11-25T22:22:27Z"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.1174 — west is actually a door, normal door, not rockslab

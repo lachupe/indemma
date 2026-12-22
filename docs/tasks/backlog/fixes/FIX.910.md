@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "a38f607ee450 2026-12-07"
 proven: "44a01ac9fc07 2026-12-07 error_ring_smoke"
+closed: "2026-12-08"
 ---
 
 # FIX.910 — Engine errors in a bug ticket keep unquoted user:// paths that name a character (IoQueue 'could not write %s')

@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "acbbe84c75fe5e8de052b4741db73bb1"
 requested_at: "2026-11-19T00:05:22Z"
+closed: "2026-11-20"
 ---
 
 # MAPEDIT.1040 — this room, room 1e and 1e d - all three in an instance and place between rooms

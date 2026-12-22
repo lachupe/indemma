@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "e615ee2779e03ca0abb3dd6ec5aa7769"
 requested_at: "2026-11-20T22:35:29Z"
+closed: "2026-12-02"
 ---
 
 # MAPEDIT.1151 — the gate to the west is still some good 10 meters above the earth

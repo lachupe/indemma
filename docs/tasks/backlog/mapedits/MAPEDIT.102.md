@@ -6,6 +6,7 @@ priority: "P2"
 area: "geometry/presentation"
 legacy_id: "MAPEDIT.102"
 owner: "unassigned"
+closed: "2026-11-18"
 ---
 
 # MAPEDIT.102 — Goblin-town: its ways in as Portals; a special entrance model later

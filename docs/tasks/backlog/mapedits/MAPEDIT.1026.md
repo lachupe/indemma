@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "b7fdefb156ace84b963c0b15f4fafe00"
 requested_at: "2026-11-18T23:53:03Z"
+closed: "2026-11-20"
 ---
 
 # MAPEDIT.1026 — place the upper rooms above this room

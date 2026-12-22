@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "c5dcb41e7e85c66bc7d89efd8d103061"
 requested_at: "2026-11-18T23:47:24Z"
+closed: "2026-11-20"
 ---
 
 # MAPEDIT.1020 — make this an instance - all rooms N, E, S of this room, just not west

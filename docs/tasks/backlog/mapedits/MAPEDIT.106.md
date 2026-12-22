@@ -6,6 +6,7 @@ priority: "P1"
 area: "geometry/presentation"
 legacy_id: "MAPEDIT.106"
 owner: "unassigned"
+closed: "2026-11-02"
 ---
 
 # MAPEDIT.106 — Bear Den 119627 an instance, its way in a small cave opening in the Redhorn Pass's north face (15158)

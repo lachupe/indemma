@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-12"
 ---
 
 # FIX.908 — Tharbad's river in its instance: one body through the water gates, no hole under the bridge, banks, a wandering course (frame land R1-R5)

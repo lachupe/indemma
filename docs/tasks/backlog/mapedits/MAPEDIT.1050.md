@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "9b52bbf58fa5190d5bdb895d4f37f36a"
 requested_at: "2026-11-19T00:14:29Z"
+closed: "2026-11-20"
 ---
 
 # MAPEDIT.1050 — actually also a tunnel, place this tunnel like cave icon between the rooms

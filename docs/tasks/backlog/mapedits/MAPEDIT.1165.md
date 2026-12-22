@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "363ff5988ec6386be16fc257c967474e"
 requested_at: "2026-11-23T00:19:44Z"
+closed: "2026-12-02"
 ---
 
 # MAPEDIT.1165 — the exit down is actually located 1e of me

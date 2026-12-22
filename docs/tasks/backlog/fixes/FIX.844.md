@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "7e4f9d0368b5 2026-12-03"
 proven: "8876c97b1b79 2026-12-07 carried_light_smoke"
+closed: "2026-12-07"
 ---
 
 # FIX.844 — The player figure draws a lantern it does not carry in the real game

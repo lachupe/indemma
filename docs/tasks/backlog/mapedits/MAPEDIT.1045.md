@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "9e447bde09a2e46bf0edb4f5e030a6d2"
 requested_at: "2026-11-19T00:10:08Z"
+closed: "2026-11-20"
 ---
 
 # MAPEDIT.1045 — instance, this and southern rooms, place between rooms

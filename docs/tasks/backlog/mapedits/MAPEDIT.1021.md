@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "f3cb92511d0b56aed2a2c22a74b7345d"
 requested_at: "2026-11-18T23:48:17Z"
+closed: "2026-11-20"
 ---
 
 # MAPEDIT.1021 — and make this room an additional instance, otherwise the rooms wont fit. This room, room 1s and room

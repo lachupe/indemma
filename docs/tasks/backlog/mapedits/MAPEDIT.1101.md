@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "0183e0c9b1aa45f98827e58a885a2a69"
 requested_at: "2026-11-19T23:44:45Z"
+closed: "2026-12-02"
 ---
 
 # MAPEDIT.1101 — the water is actually coming from the east

@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "c264c1350c1d71446e3ab98ca54342e1"
 requested_at: "2026-11-18T23:54:24Z"
+closed: "2026-11-20"
 ---
 
 # MAPEDIT.1028 — nevermind, this room may be placed outside in the world. East is the house-instance

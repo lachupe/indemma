@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "f073ad3c069f 2026-12-04"
+closed: "2026-12-08"
 ---
 
 # FIX.861 — Bree's West Gate towers gone: FenceDoors.build_gate_towers() was cut with the old leaf drawers (FIX.794 slice 2c)

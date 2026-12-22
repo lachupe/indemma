@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "50f6505a0f7844142f9dfce51521b97a"
 requested_at: "2026-11-20T01:13:04Z"
+closed: "2026-12-02"
 ---
 
 # MAPEDIT.1137 — east should be closed a bit better

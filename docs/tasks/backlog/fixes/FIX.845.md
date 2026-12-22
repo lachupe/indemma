@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "15cdf4f695ff 2026-12-03"
 proven: "8876c97b1b79 2026-12-07 room_panel_ground_smoke"
+closed: "2026-12-07"
 ---
 
 # FIX.845 — Room panel keeps listing an item after get or drop: it must follow the room's contents from their one owner

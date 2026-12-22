@@ -6,6 +6,7 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-12"
 ---
 
 # FIX.897 — Moria's 282 reading lines carry a was that was never a base: settle them with mstale keep so the known-lost list shrinks

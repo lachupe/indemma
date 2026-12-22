@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "dca7708048563210cca772a40a74de20"
 requested_at: "2026-11-20T00:08:08Z"
+closed: "2026-12-02"
 ---
 
 # MAPEDIT.1107 — i guess i got to give up. The miniature is not working. Move everything into either fornost instance

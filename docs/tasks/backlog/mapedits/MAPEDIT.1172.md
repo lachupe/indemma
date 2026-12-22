@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "10eada760fdff0e23833322c8a278325"
 requested_at: "2026-11-25T22:19:50Z"
+closed: "2026-12-02"
 ---
 
 # MAPEDIT.1172 — this two rooms are perfect for adding and trying out battlements

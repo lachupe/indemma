@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "5b7f4d5a4cc73a9803341d80d75c32e5"
 requested_at: "2026-11-23T00:14:53Z"
+closed: "2026-12-02"
 ---
 
 # MAPEDIT.1161 — and this should be a hilltop

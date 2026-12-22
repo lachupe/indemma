@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "3acf42d41997936d83051acfb40e77b4"
 requested_at: "2026-11-19T00:01:55Z"
+closed: "2026-12-02"
 ---
 
 # MAPEDIT.1038 — instance, togehter with N, S, S D, E, E S, E S S

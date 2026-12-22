@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "4948e2168624 2026-12-05"
 proven: "f346b0811c88 2026-12-07 test_exit_rule.py"
+closed: "2026-12-07"
 ---
 
 # FIX.924 — One-sided edge record takes the far side's portal: Rivendell doorways on moor-to-moor sides (edge_ways _own_face/_portal, EdgeRules.portal_way)

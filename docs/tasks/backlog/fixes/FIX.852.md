@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "282cc6ef5640 2026-12-03"
 proven: "af322a2076bc 2026-12-03 test_publish_pending.py"
+closed: "2026-12-03"
 ---
 
 # FIX.852 — land_package --resume after a release-verify failure jumps to publish without verifying (manual release.sh --from=10 needed)

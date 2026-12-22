@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-17"
 ---
 
 # FIX.843 — A hand side line on a land room's face that a way from a local frame crosses is not applied (12379 N)

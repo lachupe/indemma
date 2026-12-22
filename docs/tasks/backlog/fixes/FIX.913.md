@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "dac59524029e 2026-12-05"
 proven: "2bf649aadea6 2026-12-07 character_sheet_smoke,test_drawn_frames.py"
+closed: "2026-12-07"
 ---
 
 # FIX.913 — A headless start never finishes loading (hud_capture --sheet after Built Bree; the macOS app check: no map within 600 s)

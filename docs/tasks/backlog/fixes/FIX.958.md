@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "b54d1eef3dc4 2026-12-06"
 proven: "bbe35a027152 2026-12-06 test_one_gpu_chooser.py,test_perf_tour.py"
+closed: "2026-12-06"
 ---
 
 # FIX.958 — Off-screen runs choose their GPU and display in one place: cage wherever installed, the display in every timing row

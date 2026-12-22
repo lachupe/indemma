@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "17b47ed9271e8f02e60760ce8f21323c"
 requested_at: "2026-11-23T00:18:14Z"
+closed: "2026-12-02"
 ---
 
 # MAPEDIT.1163 — move the exit D and its two rooms 1n and 1nw of this room

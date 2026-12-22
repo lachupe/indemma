@@ -6,6 +6,7 @@ priority: "P2"
 area: "geometry/presentation"
 legacy_id: "MAPEDIT.104"
 owner: "unassigned"
+closed: "2026-11-18"
 ---
 
 # MAPEDIT.104 — The Dwarven Halls of the Blue Mountains: its ways in as Portals; a special entrance model later
