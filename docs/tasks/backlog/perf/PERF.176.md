@@ -12,36 +12,24 @@ verification: {}
 # PERF.176 — Contracts keep shader compiles out of play: base materials only from MaterialLibrary, global pipeline features only from their owners
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-21 (brief of the Shaders track, <storage>/topics/shaders-1221/BRIEF.md): "warm up missing shaders and how to fix this once and for all. How to make sure this NEVER happens?"; the answer must hold for "a shader file, a material made in code, a mesh format and a feature nobody declared", proposal c "only MaterialLibrary and declared owners make materials (PERF.143)". Plan: <storage>/topics/shaders-1221/step1-plan.md, hand-over 1c; the adviser's attack step1-advice.md (A1, A3, A4, A7, Q5, section 6).
+Outcome: two contract rows that go red on anything new that would compile a shader or re-queue every pipeline in play. (1) A base material (StandardMaterial3D, ORMMaterial3D) is made, and its feature flags written, only in MaterialLibrary: a new BaseMaterial3D combination compiles its shader on the render thread when first updated, drawn or not (Godot 4.7.2 material_storage.cpp:2423-2440, shader_rd.cpp:865-884), which no run-time guard can hide. Today's other sites are `known` and only shrink (PERF.143 empties them). (2) The switches of a global pipeline feature (MSAA, TAA and motion vectors, normal-roughness effects, SDFGI, glow and scaling on Mobile, probes and GI nodes, omni and spot shadows, subsurface scattering, the RenderingServer calls that clear every pipeline: soft shadow filter quality, decal and light projector filters, lightmap bicubic, material debanding; visibility_parent and FADE_DEPENDENCIES; instance_set_ignore_culling; PointMesh, trail meshes and TextMesh, which the warm-up never keys) only in their owners (GraphicsSettings, RenderScale, FeatureWarm, FeatureGroups), each switch mapped to a group FeatureWarm compiles before it shows (ADR 0478).
+Exclusions: no change of looks; the per-node material copies themselves (PERF.143); the run-time counter and guard (PERF.18); the held set (PERF.126).
+Depends on: none (parallel with PERF.126; docs/contracts/facts.json rows differ).
+Constraints: ADR 0212 (one fact, one writer; `known` lists only shrink), ADR 0478, ADR 0271. No ratchet rises.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: new: render.base_materials (owner src/runtime/render/material_library.gd); new: render.global_features (owner src/runtime/render/feature_groups.gd).
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- A plant of each forbidden pattern in a runtime script makes the contract check fail naming the file, line and row; removing it makes it pass.
+- Today's sites outside the owners are listed as `known`, each with the ticket that removes it.
+- The coverage table of the plan says plainly that new base material combinations are stopped only for new makers until PERF.143 ends.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Fast: the facts contract check (tools/facts.py check, tests/test_fact_owners.py) with the two new rows; a plant per pattern shown red in the ticket. No Godot run needed.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
-
-## Handoff / resume
-
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+- 2026-12-22, the lead (Shaders track) on the adviser's word: L3 as "MaterialLibrary's closed set", not "the maker declares warm_drawn()": an owner can declare and still build a combination it never declared. Global features: the full list of section 6 of step1-advice.md, read in the engine with file:line.
