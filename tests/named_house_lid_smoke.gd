@@ -9,6 +9,7 @@ func run() -> void:
 	_named_house_fits_inside_its_box()
 	_named_house_model_stands_inside_its_drawn_room()
 	_a_hill_house_wears_turf_only_where_no_land_lies_under_it()
+	_a_house_round_the_figure_opens_only_towards_the_eye()
 	end_test(0)
 
 func _layout() -> MapLayout:
@@ -112,3 +113,60 @@ func _a_hill_house_wears_turf_only_where_no_land_lies_under_it() -> void:
 			for piece: String in ["TurfApron", "TurfWorn"]:
 				check_eq(piece in roof.labels, row[1], "%s lays its own %s only where the frame it is drawn in has no land" % [label, piece])
 			roof.free()
+
+func _a_house_round_the_figure_opens_only_towards_the_eye() -> void:
+	var wood := Palette.shade(null, Color(0.5, 0.4, 0.3), 1.0, 0.0, Palette.DETAIL_NONE)
+	var roof := MapRoof.new()
+	root.add_child(roof)
+	roof.keeps_inside = true
+	for box: AABB in [AABB(Vector3(-7.2, 0, -7.2), Vector3(14.4, 4, 0.4)), AABB(Vector3(-7.2, 0, 6.8), Vector3(14.4, 4, 0.4)),
+			AABB(Vector3(-7.2, 0, -7.2), Vector3(0.4, 4, 14.4)), AABB(Vector3(6.8, 0, -7.2), Vector3(0.4, 4, 14.4)),
+			AABB(Vector3(-7.2, 4, -7.2), Vector3(14.4, 0.4, 14.4))]:
+		var shape := BoxMesh.new()
+		shape.size = box.size
+		roof.add_mesh(shape, roof.both_faces(wood), "Side")
+		var side: MeshInstance3D = roof.pieces.back()
+		side.position = box.get_center()
+	var figure := SightCone.figure(Vector3.ZERO)
+	var radius := SightCone.radius(1.0, false)
+	for turn: float in [0.0, PI * 0.5, PI, PI * 1.5]:
+		for tilt: float in [0.5, 0.8]:
+			var ahead := Vector3(sin(turn), 0.0, cos(turn))
+			var across := ahead.cross(Vector3.UP)
+			var eye := figure + (ahead * cos(tilt) + Vector3.UP * sin(tilt)) * 40.0
+			var label := "turned %.2f, tilted %.1f" % [turn, tilt]
+			check(roof.front_blocks(eye, Vector3.ZERO), "the house hides the figure, %s" % label)
+			roof.set_faded(true)
+			for piece: MeshInstance3D in roof.pieces:
+				var drawn := piece.material_override as ShaderMaterial
+				check(drawn.shader == Palette.BOTH_SHADER and drawn.get_shader_parameter("opens") == true,
+					"a house drawn round the figure opens in the line of sight and never fades whole, %s" % label)
+			check(SightCone.house_amount(eye, figure, radius, ahead * 7.0 + Vector3.UP * 3.0) > 0.5, "the wall towards the eye opens, %s" % label)
+			for height: float in [0.5, 2.0, 4.0]:
+				for along: float in [-6.0, 0.0, 6.0]:
+					check_eq(SightCone.house_amount(eye, figure, radius, ahead * -7.0 + across * along + Vector3.UP * height), 0.0,
+						"the wall behind the figure stays solid, %s" % label)
+				for hand: float in [-7.0, 7.0]:
+					check_eq(SightCone.house_amount(eye, figure, radius, across * hand + Vector3.UP * height), 0.0,
+						"the walls beside the figure stay solid, %s" % label)
+			for step: float in [0.0, 2.0, 5.0]:
+				check_eq(SightCone.house_amount(eye, figure, radius, ahead * step + Vector3.UP * 0.1), 0.0, "the floor stays under the figure, %s" % label)
+			roof.set_faded(false)
+			for piece: MeshInstance3D in roof.pieces:
+				var drawn := piece.material_override as ShaderMaterial
+				check(drawn.shader == Palette.BOTH_SHADER and drawn.get_shader_parameter("opens") != true,
+					"with the figure in sight the house is whole and drawn from both faces, %s" % label)
+			check(not roof.front_blocks(eye, ahead * 20.0), "a house behind the figure hides nothing, %s" % label)
+	roof.free()
+	for kept: bool in [true, false]:
+		var house := MapRoof.new()
+		house.keeps_inside = kept
+		house.named_model = "res://assets/props/meshy-houses/Small_Cabin.glb"
+		var specs: Array[Dictionary] = [{"rect": Rect2(-8, -8, 16, 16), "sides": ["bank", "bank", "bank", "front"], "banks": [0.0, 0.0, 0.0, 0.0]}]
+		check(house.build_turf_model(specs, Vector3.BACK, 0.0), "the cabin stands as a model")
+		house.set_faded(true)
+		for piece: MeshInstance3D in house.pieces:
+			var drawn := piece.material_override as ShaderMaterial
+			check((drawn.shader == Palette.BOTH_SHADER) == kept and (drawn.shader == Palette.FADE_SHADER) != kept,
+				"a model that keeps its inside opens, one put away inside fades from outside as before: %s" % drawn.shader.resource_path)
+		house.free()

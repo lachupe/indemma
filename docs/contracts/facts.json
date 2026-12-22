@@ -3813,6 +3813,27 @@
    "state": "settled"
   },
   {
+   "id": "house.sight_cut",
+   "sees": "how a house model drawn round the figure shows while it stands in the line of sight: only its parts in the sight cone between the eye and the figure are left out, its floor below the figure's knee and every part beside and behind the figure stay solid, drawn from both faces; a house put away inside still fades whole when seen from outside",
+   "stage": "6 game",
+   "owner": "src/runtime/rooms/map_roof.gd:seen_through",
+   "record": "",
+   "readers": [
+    "src/runtime/ground/palette.gd",
+    "src/runtime/ground/sight_cone.gd",
+    "src/runtime/world/shaders/palette_both.gdshader",
+    "src/runtime/world/shaders/sight_cone.gdshaderinc"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/named_house_lid_smoke.gd"
+   ],
+   "drawn_check": "tests/named_house_lid_smoke.gd _a_house_round_the_figure_opens_only_towards_the_eye(): the materials the pieces wear and the cone over walls, floor and roof from four turns",
+   "ticket": "FIX.1360",
+   "state": "settled"
+  },
+  {
    "id": "house.turf_apron",
    "sees": "whether a hill house drawn as a model lays a bank of turf and worn earth of its own round its foot: only where no land lies under it, never in a frame with land of its own (its rooms' or, for a legend's home, its street's frame as drawn) nor on a levelled house floor (room.house_floor)",
    "stage": "6 game",

@@ -409,7 +409,7 @@ func build_turf_model(specs: Array[Dictionary], normal: Vector3, level: float) -
 			- turn * (middle * scale))
 		turf_extent = AABB()
 		for part: Array in parts:
-			add_mesh(part[0], part[2], TURF_MODEL)
+			add_mesh(part[0], both_faces(part[2] as Material), TURF_MODEL)
 			var view: MeshInstance3D = pieces.back()
 			view.transform = seat * (part[1] as Transform3D)
 			if part.size() > 3 and not str(part[3]).is_empty():
@@ -1328,6 +1328,14 @@ func front_blocks(eye: Vector3, focus: Vector3) -> bool:
 	var out: Vector3 = (global_transform.basis * _front_out).normalized()
 	return (eye - at).dot(out) > 0.0 and (focus - at).dot(out) < 0.0
 
+func both_faces(material: Material) -> Material:
+	var shaded := material as ShaderMaterial
+	return Palette.both(shaded) if keeps_inside and Palette.opens(shaded) else material
+
+func seen_through(material: Material) -> Material:
+	var shaded := material as ShaderMaterial
+	return Palette.opened(shaded) if keeps_inside and Palette.opens(shaded) else Chamber.translucent_copy(material)
+
 func set_faded(value: bool) -> void:
 	if value == faded:
 		return
@@ -1338,12 +1346,12 @@ func set_faded(value: bool) -> void:
 		if material is ShaderMaterial and (material as ShaderMaterial).shader == HouseKitCrown.RELIEF_SHADER:
 			piece.set_instance_shader_parameter("house_cutaway", value)
 			continue
-		piece.material_override = Chamber.translucent_copy(material) if value else material
+		piece.material_override = seen_through(material) if value else material
 		for part: Node in piece.get_children():
 			var stack := part as MeshInstance3D
 			if stack != null and stack.has_meta("opaque_material"):
 				var own: Material = stack.get_meta("opaque_material") as Material
-				stack.material_override = Chamber.translucent_copy(own) if value else own
+				stack.material_override = seen_through(own) if value else own
 
 func blocks(from: Vector3, to: Vector3) -> bool:
 	if pieces.is_empty():
