@@ -54,3 +54,7 @@ fix/log-group-1222 @ 34041dcde5: LastTeller.is_group_tell() is the one rule, for
 ## Review 2026-12-22
 
 Fix first (<storage>/topics/ux-review-1221/review-1440.md): MMapper.Comm.Group carries colour codes in the speaker (mumexmlparser.cpp:577), so live copies never pair. The client cleans it once on arrival; the library session is asked to repair the source. FIX.1266 on the same branch: land after tests.
+
+## Repaired 2026-12-22
+
+fix/log-group-1222 @ 88440b5391: ProtocolDecoder takes colour codes out of Comm.Group and Comm.Channel.Text as they arrive; a group tell floats over the world once. Read by the UX session. The library session repairs the source in its fix/review-batch-1222. Tests queued, logs in <storage>/topics/ux-review-1221/tests-1440/.
