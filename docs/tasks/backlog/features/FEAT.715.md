@@ -127,3 +127,7 @@ Contract command-state.md checked from the UI side; the libraries session takes 
 ## Step 2 repaired, 2026-12-22
 
 057e8ef9a74d272991d3df874662607ecea65f8b: all review findings and the three points from Game UX/UI. Worker's run 35 of 35; its new tests fail on 1279413a except three it names. Second look at the judging code by this session: LAND. Found on the way and fixed: a retire is now read as leaving the game. For the landing: the protocol spec says 4 s for hidden reads in three places (4507, 4591 with '4.25 seconds' below, 4605), now 5 s; and needs the module MMapper.Command. Next: join with fix/review-batch-1222, then FIX.1332.
+
+## Note 2026-12-22
+
+The core half is ready: indemma-libs feat/715-command-list-1222 @ 057e8ef9a7, reviewed twice, contract corrected (<storage>/topics/feat-715/command-state.md): dropped only while the line cannot reach MUME, refused count, reason quote, 'fits two commands' leaves both unclear. The UI half (ui.md) starts after merge/client-1222 has landed, because both change the buttons and the console.
