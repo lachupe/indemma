@@ -317,8 +317,18 @@ def lay_map(root, world):
     stamp(root)
 
 
-def make(root):
-    """The made-up checkout at `root`, a folder that is not there yet, with its Arda beside it; the environment its bake runs in."""
+def remove(folder):
+    """A rehearsal's folder gone, the read-only ones of its steps too."""
+    for here, folders, _files in os.walk(folder):
+        for name in folders:
+            path = os.path.join(here, name)
+            if not os.path.islink(path):
+                os.chmod(path, 0o700)
+    shutil.rmtree(folder, ignore_errors=True)
+
+
+def make(root, store):
+    """The made-up checkout at `root`, a folder that is not there yet, and its Arda in the store checkout `store`."""
     tracked = subprocess.run(["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard", *OWN], cwd=PROJECT, check=True, stdout=subprocess.PIPE, text=True).stdout.split("\0")
     for rel in tracked:
         source = os.path.join(PROJECT, rel)
@@ -326,6 +336,9 @@ def make(root):
             target = os.path.join(root, rel)
             os.makedirs(os.path.dirname(target), exist_ok=True)
             shutil.copy2(source, target)
+    for here, folders, _files in os.walk(os.path.join(PROJECT, "bake")):
+        if "__pycache__" in folders:
+            shutil.copytree(os.path.join(here, "__pycache__"), os.path.join(root, os.path.relpath(here, PROJECT), "__pycache__"))
     top = subprocess.run(["git", "ls-tree", "--name-only", "HEAD"], cwd=PROJECT, check=True, stdout=subprocess.PIPE, text=True).stdout.split("\n")
     for name in top:
         if name and name not in OWN and not name.startswith("."):
@@ -342,6 +355,4 @@ def make(root):
     for rel, made in LAID_DOWN.items():
         write_json(os.path.join(root, rel), made())
     write_json(os.path.join(root, "data/world_overlay.json"), emptied(read_json(os.path.join(PROJECT, "data/world_overlay.json"))))
-    store = os.path.join(os.path.dirname(root), "store")
     write_arda(os.path.join(store, "arda"))
-    return store
