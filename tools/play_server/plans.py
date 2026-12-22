@@ -5,6 +5,7 @@ import re
 
 FOLDER = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "play_tests")
 FIELDS = ("asks", "world", "touches")
+FAILURE = ("stops", "goes on")
 NAME = re.compile(r"^[a-z0-9-]{1,60}$")
 
 
@@ -24,7 +25,7 @@ def read(name):
 
 
 def parse(name, text):
-    plan = {"name": name, "steps": []}
+    plan = {"name": name, "failure": FAILURE[0], "steps": []}
     for number, line in enumerate(text.splitlines(), 1):
         if not line.strip():
             continue
@@ -33,7 +34,7 @@ def parse(name, text):
             if not plan["steps"]:
                 raise PlanError("%s line %d: a command before the first step" % (name, number))
             plan["steps"][-1]["commands"].append(line.strip())
-        elif not plan["steps"] and colon and field in FIELDS:
+        elif not plan["steps"] and colon and field in (*FIELDS, "failure"):
             plan[field] = value.strip()
         else:
             plan["steps"].append({"step": line.strip(), "commands": []})
@@ -42,6 +43,8 @@ def parse(name, text):
         raise PlanError("%s lacks: %s" % (name, ", ".join(missing) or "steps"))
     if plan["world"] not in ("stand-in", "mume", "either"):
         raise PlanError("%s: world is stand-in, mume or either" % name)
+    if plan["failure"] not in FAILURE:
+        raise PlanError("%s: failure is stops or goes on" % name)
     return plan
 
 
@@ -61,7 +64,7 @@ def run(plan, ask):
                 break
         results.append((one["step"], not why, why))
         ask("mark %s %s | %s%s" % ("failed" if why else "ok", plan["name"], one["step"], ": " + why if why else ""))
-        if why:
+        if why and (plan["failure"] == "stops" or len(results) == 1):
             break
     ask("mark ended %s | %d of %d steps passed" % (plan["name"], sum(ok for _, ok, _ in results), len(plan["steps"])))
     return results
