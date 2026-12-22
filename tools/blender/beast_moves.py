@@ -11,6 +11,7 @@ half under it. So every clip is sampled and mended:
   and fold in Death;
 - Death: the trunk is raised until it lies on the floor, then neck, legs, tail and wings are bent up from their roots
   outward until each lies on it too;
+  With --head-up the neck lifts the head first, for a round skull that its own turn would leave in the floor;
 - the other clips: only the tail and the wings are bent up; the feet stay as the retarget planted them.
 
 --moves dragon adds Sleep, GetUp, FireBreathStart, FireBreath, TailSweep and WingBuffet; --moves scaly adds TailSlap,
@@ -29,6 +30,8 @@ import numpy as np
 from mathutils import Matrix, Vector
 
 sys.path.append(os.path.dirname(os.path.abspath(__file__)) if "__file__" in globals() else os.path.join(os.getcwd(), "tools", "blender"))
+sys.path.append(os.path.join(sys.path[-1], ".."))
+import write_guard  # noqa: E402
 from clip_kit import ease, env  # noqa: E402
 
 X, Y, Z = np.eye(3)
@@ -43,7 +46,8 @@ def arguments():
     p.add_argument("--moves", default="", choices=["", "dragon", "scaly"])
     p.add_argument("--wings", default="", help="LEFT,RIGHT: each wing's bones from the shoulder out, joined by +")
     p.add_argument("--clips", default="", help="only these clips (comma list), for trials")
-    return p.parse_args(argv)
+    p.add_argument("--head-up", action="store_true", help="the neck lifts a fallen head out of the floor before the head turns")
+    return write_guard.parse(p, argv)
 
 
 def turning(axis, degrees, pivot):
@@ -109,11 +113,11 @@ class Beast:
     def lift(self, pose, by):
         pose[:, 2, 3] += by
 
-    def above(self, pose, chain, sunk):
+    def above(self, pose, chain, sunk, whole=False):
         """Bend the bones of `chain`, roots first, until the skin each one carries (a foot's with its toes, a wing hand's with
-        its fingers) is no more than `sunk` under the floor."""
+        its fingers; with `whole` all that hangs from the bone) is no more than `sunk` under the floor."""
         for i in sorted(chain, key=self.depth):
-            own = self.own[i]
+            own = np.concatenate([self.own[k] for k in self.under[i]]) if whole else self.own[i]
             if not len(own) or self.lowest(pose, own) >= -sunk:
                 continue
             spots = self.skin(pose, own)
@@ -232,6 +236,8 @@ def mend(beast, name, pose, t):
             beast.turn(pose, wing[0], along @ Z, side * 20 * fallen)
         low = beast.lowest(pose, beast.trunk)
         beast.lift(pose, max(0.0, -low - 0.01 * beast.height))
+        if beast.head_up:
+            beast.above(pose, beast.neck[:-1], 0.02 * beast.height, whole=True)
         beast.above(pose, beast.neck + beast.legs + beast.extra, 0.02 * beast.height)
         for wing in beast.wings:
             beast.drape(pose, wing[0], fallen)
@@ -342,6 +348,7 @@ def main():
     for track in list(arm.animation_data.nla_tracks):
         arm.animation_data.nla_tracks.remove(track)
     beast = Beast(arm, mesh, [w.split("+") for w in args.wings.split(",") if w])
+    beast.head_up = args.head_up
     clips = {a.name: a for a in bpy.data.actions}
     stand = beast.read(clips["Idle"], clips["Idle"].frame_range[0])
     report = {}
