@@ -12,36 +12,31 @@ verification: {}
 # FIX.1416 — Mobile: from frame 11 on, every frame asks mip 6 of a 6-mip buffer, and a framebuffer, a pipeline and a draw fail
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: found 2026-12-22 by the Shaders track's reader of FIX.1415 in the laptop's Mobile cold start log
+(<storage>/topics/aa706/laptop-mobile/run/godot.log, lines 40-70; meta.txt counts shader_errors 11117). Findings:
+<storage>/topics/shaders-1221/fix1415-reading.md, F3. The user's standing goal for the track: "old hardware" and "wasted work".
+Outcome: no render error in a Mobile start's log; no framebuffer, pipeline or draw created and failed every frame.
+Evidence: from frame 11 on, every frame: get_texture_slice_view "Index p_mipmap = 6/7 is out of bounds (mipmaps = 6)" at
+render_scene_buffers_rd.cpp:441, then framebuffer_create_multipass "All attachments unused", a null framebuffer,
+"Mismatch fragment shader output mask (1) and framebuffer color output mask (0)", pipeline null, draw list inactive. It
+starts long before LandBake (frame 11 against 11134). Guess: a mip-chain effect (glow or a blur) on a small viewport (6 mips:
+32-63 pixels on its long side) that shares an environment with glow; candidates: the warm-up's own view, a figure or portrait
+stage, the minimap.
+Depends on: none.
+Constraints: ADR 0478 (the warm-up's view); no look change without the user's look.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: find the viewport's owner with `tools/facts.py who`; glow is GraphicsSettings' (FeatureGroups).
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- A Mobile cold start's log on the laptop has none of these errors; the same start on Forward+ none either.
+- The viewport that asked for it is named in the ticket, with why it had too few mips.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Fast: a test that no SubViewport sharing an environment with glow is smaller than the glow's mip chain needs (rule, not today's
+sizes). Deep: one Mobile start's log on the laptop, with the next laptop batch of the Shaders track.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
-
-## Handoff / resume
-
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+- 2026-12-22, Shaders track: filed from the reader's F3; cause not read yet.
