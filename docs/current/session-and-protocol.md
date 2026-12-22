@@ -51,9 +51,10 @@ not a MUD client. Each package is
 MMapper's own table `data/protocol/protocol_vocab.json`, so a package MMapper adds goes through once the table has
 it), its body at most `LinkLimits.MAX_MESSAGE_BYTES`, valid JSON, at most `MAX_DEPTH` deep, and of the package's shape
 (`ProtocolDecoder.SHAPES`: the top value's type, the types of the fields readers read, a list's entries; a null in such
-a field is taken out, so `.get(field, default)` gives the default; a field marked `COLOURLESS`, the speaker and words of
-`MMapper.Comm.Group` and `Comm.Channel.Text`, loses its colour codes here, so no reader strips them). Anything else is
-dropped and counted by kind
+a field is taken out, so `.get(field, default)` gives the default; a field marked `COLOURLESS` loses its colour codes
+here, so no reader strips them: the speaker and words of `MMapper.Comm.Group`, the talker and destination of
+`Comm.Channel.Text`, whose text keeps them because Communications shows it in MUME's colours). Anything else is dropped
+and counted by kind
 (`link.decoder.drops`; unknown names by name too, bounded), with one warning per kind and then at most one every 30 s.
 The router and `GmcpValues` keep entries for known names only. Both transports hand the readers at most
 `LinkLimits.PACKAGES_PER_FRAME` packages and `BYTES_PER_FRAME` bytes a frame (at least one), the rest in order next

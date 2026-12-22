@@ -5375,7 +5375,7 @@
   },
   {
    "id": "link.package_valid",
-   "sees": "a package reaching a reader is valid: its name is known (Protocol or MMapper's table), its body parses, is within the size and depth caps and has the package's shape, the speaker and words of Comm.Group and Comm.Channel.Text without colour codes; any other is counted by kind and dropped with one log line per kind (ADR 0223, FIX.825)",
+   "sees": "a package reaching a reader is valid: its name is known (Protocol or MMapper's table), its body parses, is within the size and depth caps and has the package's shape, the speaker and words of Comm.Group and the talker and destination of Comm.Channel.Text without colour codes; any other is counted by kind and dropped with one log line per kind (ADR 0223, FIX.825)",
    "stage": "game runtime",
    "owner": "src/runtime/session/protocol_decoder.gd:decode",
    "record": "",
@@ -6454,7 +6454,7 @@
   },
   {
    "id": "comm.copies",
-   "sees": "which lines are the same words heard again from another source (marked-up text, channel, group package, Log, the player's own command) within two seconds, and so stand once in Communications and sound once; the same words from the same source are said again; wrapping and typographic quotes do not count, an unknown speaker matches any but the player",
+   "sees": "which lines are the same words heard again from another source (marked-up text, channel, group package, Log, the player's own command) within two seconds, and so stand once in Communications and sound once; the same words from the same source are said again; wrapping and typographic quotes do not count, an unknown speaker matches any but the player, an emote goes by its words alone, and a group tell never pairs with another kind of line",
    "stage": "6 game",
    "owner": "src/runtime/session/last_teller.gd:first_copy",
    "record": "",
