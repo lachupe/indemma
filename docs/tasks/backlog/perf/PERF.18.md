@@ -198,3 +198,7 @@ which ShaderWarmup.decided() obeys, so the warm-up was skipped and rooms compile
 user's yes it is now warm_up="on" (backup <storage>/perf/renderer.cfg.before-warmup-1219 on the edit machine). The
 off-screen tours run with their own settings (warm-up on): 0 unheld kinds there. Next: the user's next laptop start
 confirms; perf/143-shared-materials-1219 makes a skipped warm-up show in the log.
+
+## Note 2026-12-22
+
+2026-12-22 18:02 lead: step 1b-i (step1-plan items 1, 4, 5, 7: the counter, Mobile's sticky views, the tour's warm rule, the canvas warm-up) READY @ 33a40aa45e on perf/18-counter-1222 (on PERF.190 adcb004d3e, PERF.126 46e03efc1f). Reviews: r1 a289a69a (Opus high) and r2 a7dc4486 (Opus xhigh, fresh) both LAND after two fix rounds (explained = the warm-up only until 1b-ii's guard; an RD gpu tour whose counter never ran is red as unmeasured; per-frame read and wiring tested; long frame = FrameBudget.long_frame_usec(), now static). Files: <storage>/topics/shaders-1221/18-review-r1.md, 18-review-r2.md, 18-notes.md. Not run in Godot. For 1b-ii: the counter starts only with a begun warm-up (decide), the TOUR_WARM field list in world-streaming.md lacks draw_ms/surface_ms, facts.json render.first_draws drawn_check says 'before the pass' (before the first kind), F3 DRAW in the warm tail to watch on the GPU tour; MODELS_LATE drop is FIX.1523.
