@@ -62,6 +62,7 @@ const GAINS: PackedStringArray = ["get", "remove", "receive"]
 const LOSSES: PackedStringArray = ["wear", "wield", "hold", "put", "drop", "give"]
 const USES_UP: PackedStringArray = ["eat"]
 const BRINGS_UNNAMED: PackedStringArray = ["butcher", "scalp", "cook", "empty"]
+enum Moves {NONE, LEAVING, COMING}
 const EQUAL_KINDS: PackedStringArray = ["potion", "scroll", "food", "herb"]
 const UNCLEAR: PackedStringArray = ["unknown", "ambiguous"]
 const READING: String = "Reading your inventory again…"
@@ -228,6 +229,12 @@ func on_item(event: Dictionary) -> void:
 	item_event.emit(event)
 
 func on_command(event: Dictionary) -> void:
+	var before: Moves = moves_under_way()
+	follow_command(event)
+	if moves_under_way() != before:
+		carried_doubt_changed.emit()
+
+func follow_command(event: Dictionary) -> void:
 	var id: String = _text(event.get("id"))
 	var status: String = _text(event.get("status"))
 	var command: String = _text(event.get("command")).strip_edges().to_lower()
@@ -245,9 +252,10 @@ func on_command(event: Dictionary) -> void:
 	if status == "refused":
 		return
 	var told: int = _told.get(action, 0)
-	_told[action] = maxi(0, told - 1)
+	var took_all: bool = TypedRead.flag(asked, "all")
+	_told[action] = 0 if took_all else maxi(0, told - 1)
 	var unseen: bool = status in UNCLEAR
-	if action in BRINGS_UNNAMED or (unseen and action in GAINS and (told == 0 or TypedRead.flag(asked, "all"))):
+	if action in BRINGS_UNNAMED or (unseen and action in GAINS and (told == 0 or took_all)):
 		carried_unknown()
 	elif action in USES_UP or (unseen and action in LOSSES):
 		doubt_carried()
@@ -295,9 +303,9 @@ func doubt_carried() -> void:
 func carried_word(items: Array, index: int, moving: bool = false) -> String:
 	if classifier == null or not inventory_known or index < 0 or index >= items.size():
 		return ""
-	if not carried_doubted and not moving and not under_way(GAINS + LOSSES + USES_UP + BRINGS_UNNAMED):
+	if not carried_doubted and not moving and moves_under_way() == Moves.NONE:
 		return classifier.target_in(items, index)
-	if carried_unclear or under_way(GAINS + BRINGS_UNNAMED):
+	if carried_unclear or moves_under_way() == Moves.COMING:
 		return ""
 	var item: Dictionary = items[index]
 	var named: String = _text(item.get("name"))
@@ -313,6 +321,11 @@ func only_one(items: Array, word: String, named: String) -> bool:
 func equal_kind(named: String) -> bool:
 	return classifier != null and str(classifier.classify(named)["category"]) in EQUAL_KINDS
 
+func moves_under_way() -> Moves:
+	if under_way(GAINS + BRINGS_UNNAMED):
+		return Moves.COMING
+	return Moves.LEAVING if under_way(LOSSES + USES_UP) else Moves.NONE
+
 func under_way(actions: PackedStringArray) -> bool:
 	return _commands.values().any(func(asked: Dictionary) -> bool: return _text(asked.get("action")) in actions)
 
@@ -321,7 +334,7 @@ func carried_note() -> String:
 		return PARTLY
 	if not inventory_known:
 		return ASKING
-	return READING if carried_doubted or under_way(GAINS + LOSSES + USES_UP + BRINGS_UNNAMED) else ""
+	return READING if carried_doubted or moves_under_way() != Moves.NONE else ""
 
 func carried_wanted() -> bool:
 	return (_wanted or carried_doubted) and not carried_given_up()

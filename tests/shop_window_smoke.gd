@@ -867,6 +867,7 @@ func after_a_deal() -> void:
 	check(shop.yours_controls.is_empty(), "a sale that may have gone through leaves no old row to press")
 	carry(["a pot helm"])
 	words_of_their_own()
+	a_command_under_way()
 	a_quiet_listing()
 
 func held_note() -> String:
@@ -894,6 +895,21 @@ func words_of_their_own() -> void:
 	check(offered() == ["sword"], "one more helm bought: no helm is offered: %s" % [offered()])
 	feed("MMapper.Shop.Deal", {"kind": "sell", "keeper": "Angdil", "amount_copper": 5})
 	check(offered().is_empty() and shop.yours_rows.get_child_count() == 5, "something sold that nobody named: nothing is offered: %s" % [offered()])
+	carry(["a pot helm"])
+
+func a_command_under_way() -> void:
+	carry(["a long sword", "a silver ring"])
+	row_of("sword").click()
+	var before: int = mark()
+	feed("MMapper.Char.Command", {"id": "typed", "command": "get broad corpse", "action": "get", "status": "pending"})
+	shop.sell_ticked.pressed.emit()
+	check(requests(before).is_empty() and offered().is_empty() and held_note() == CharItemsScript.READING,
+		"a typed get is under way and may bring another sword: Sell sells nothing: %s" % str(requests(before)))
+	feed("MMapper.Char.Command", {"id": "typed", "command": "get broad corpse", "action": "get", "status": "refused"})
+	check(offered() == ["sword", "ring"] and held_note() == "", "refused, the rows can be sold again: %s" % [offered()])
+	sell_row("sword")
+	check(requests(before) == [{"action": "shop.sell", "items": ["sword"]}], "and the sword is: %s" % str(requests(before)))
+	finish()
 	carry(["a pot helm"])
 
 func a_quiet_listing() -> void:
