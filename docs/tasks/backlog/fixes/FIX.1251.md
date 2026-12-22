@@ -15,6 +15,7 @@ landed: "30d5847bcc40 2026-12-19"
 stage: "shots"
 branch: "fix/1251-cave-junction-materials-1219@30d5847bcc40b18792d0ec754e560a34418e7b0e"
 stage_note: "Verifier \u00b7 visual \u00b7 Cave junction shell at 60833 renders in one consistent rock material instead of five patched materials \u00b7 capture --queue"
+requests: ["4598f21b3d050e13d40302ef7f9716a5"]
 ---
 
 # FIX.1251 — A cave junction's shell is drawn in five different materials (60833 Junction in the Chasm Trail)
@@ -56,3 +57,7 @@ Implemented: nothing
 Validation: none
 Next action: find the writer of the fact named above and confirm the cause on today's bake.
 Blockers / unverified: the pictures only; nothing measured yet.
+
+## Request link 2026-12-22
+
+the request's words, room and day are this ticket's own; the intake held it for this ticket (requests 4598f21b3d050e13d40302ef7f9716a5)
