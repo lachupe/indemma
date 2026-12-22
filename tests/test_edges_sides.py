@@ -103,6 +103,19 @@ class SharedStretch(MadeUpSides):
             for middle in self.middles(self.row(door=door(), **more)):
                 self.assertAlmostEqual(middle, 16.0, delta=0.02)
 
+    def test_a_way_of_any_kind_stands_on_the_stretch_without_a_door(self):
+        self.offset_rooms()
+        for rid, side in (("1", "east"), ("2", "west")):
+            self.step.catalogue.exits_of(rid)[side]["flags"].remove("DOOR")
+        portal = {"face": "a", "space": "space:x", "piece": "window"}
+        gate = {"piece": "gate", "opening": SQUARE}
+        ways = [{"way_kind": way} for way in (*way_sides.KINDS, "open", None)]
+        for more in (*ways, {"closure_a": {"mouth": True}}, {"way_kind": "portal", "portal": portal}, {"way_kind": "arch", "doorway": gate}):
+            made = self.row(**more)
+            self.assertEqual(made["states"], ["open"])
+            for middle in self.middles(made):
+                self.assertAlmostEqual(middle, 16.0, delta=0.02, msg=str(more))
+
     def test_rooms_on_two_storeys_keep_a_window_each(self):
         self.offset_rooms(storey=1)
         self.assertIsNone(way_sides.shared_stretch(self.step, self.row(door=door(), way_kind="door")["faces"]))
@@ -201,11 +214,16 @@ class WhereTheWindowStands(MadeUpSides):
     def test_a_long_sides_window_is_on_the_stretch_its_exit_leads_across_in_single_precision(self):
         self.assertEqual(self.row()["faces"]["a"]["window"]["at"], [8.0, 5.333])
 
+    def apart(self):
+        self.piece("2")["centre"] = [5.0, 5.0]
+
     def test_with_no_room_led_to_on_the_side_it_is_the_first_stretch_nobody_stands_on(self):
+        self.apart()
         self.step.catalogue.rooms["1"]["exits"] = {}
         self.assertEqual(self.row()["faces"]["a"]["window"]["at"], [8.0, 0.0])
 
     def test_with_every_stretch_taken_it_is_the_middle_one(self):
+        self.apart()
         self.step.catalogue.rooms["1"]["exits"] = {}
         self.piece("1")["edge_rooms"][2][1] = ["9"]
         self.assertEqual(self.row()["faces"]["a"]["window"]["at"], [8.0, 0.0])
@@ -219,6 +237,7 @@ class WhereTheWindowStands(MadeUpSides):
         self.assertEqual(self.row(portal={"face": "b", "hand_front": {"along": -7.5}})["faces"]["b"]["window"]["at"], [-8.0, -5.25])
 
     def test_a_stretch_only_the_room_itself_stands_on_is_free(self):
+        self.apart()
         self.step.catalogue.rooms["1"]["exits"] = {}
         self.piece("1")["edge_rooms"][2] = [["9"], ["1"]]
         self.assertEqual(self.row()["faces"]["a"]["window"]["at"], [8.0, 4.0])

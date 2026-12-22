@@ -105,12 +105,16 @@ def shared_stretch(step, faces):
     return side, rects, geometry.overlap_along(*rects, side)
 
 
-def centre_windows(step, edge, faces, shuts):
+def hand_placed(edge, faces, shuts):
+    return not shuts and any(hand_along(edge, f) is not None for f in faces)
+
+
+def centre_windows(step, edge, faces, placed):
     natural = walk_opening.natural(edge)
     if natural:
         for face in faces.values():
             walk_opening.require_width(edge, face["window"]["width"])
-    shared = shared_stretch(step, faces) if natural or shuts else None
+    shared = None if placed else shared_stretch(step, faces)
     if shared is None:
         return False
     side, rects, (low, high) = shared
@@ -280,13 +284,13 @@ def drawer_of(step, e, portal, faces, shuts):
     return "way_object", MEASURED_LATER if model else "WayObject"
 
 
-def window_by(e, door, kind, opening, shared=False):
+def window_by(e, door, kind, opening, shared, placed):
     if opening:
         cut = "the doorway piece's opening (edge.doorway.opening, WayOpening, FIX.922)"
     else:
         cut = ("door_window(): data/folk_sizes.json, the least door of %s" % folk_of(e, door) if kind == "door" else "WaySides.WINDOWS[kind]") \
             + " x the door's size"
-    centre = "shared stretch midpoint" if shared else "RectIndex.door_local()"
+    centre = "the hand's front (edge.portal.hand_front.along)" if placed else "shared stretch midpoint" if shared else "RectIndex.door_local()"
     return cut + "; at: " + centre + "; its depth the side stage's (face.wall)"
 
 
@@ -307,8 +311,9 @@ def row(step, e):
         if rid and str(e.get("dir_" + f, "")) in SIDES:
             faces[f] = face_of(step, e, f, rid, door, size, scale)
     shuts = bool(door) and doors.mume_door(step, e)
-    shared = centre_windows(step, e, faces, shuts)
-    by["window"] = window_by(e, door, kind, opening, shared)
+    placed = hand_placed(e, faces, shuts)
+    shared = centre_windows(step, e, faces, placed)
+    by["window"] = window_by(e, door, kind, opening, shared, placed)
     if any(face.get("falls") for face in faces.values()):
         by["falls"] = ("the room's waterfall comes down on the side with its dark opening behind (mouth_water.opening_behind()): the falling "
                        "water and its opening are the way in, never a rock or a door piece (MAPEDIT.25, FIX.1095); WayObject draws nothing there")
