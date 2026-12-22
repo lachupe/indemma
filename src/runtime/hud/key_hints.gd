@@ -229,6 +229,7 @@ var _since_lookup: float = LOOKUP_SECONDS
 var _style: StyleBoxFlat = HudStyle.soft_panel(Color(0.04, 0.05, 0.07, 0.92), 5, PAD.x, PAD.y)
 
 func _init() -> void:
+	HudStyle.on_theme(self, func() -> void: _sizes.clear())
 	name = "KeyHints"
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -258,10 +259,6 @@ func peek() -> Peeks.Peek:
 func peek_shown(on: bool) -> void:
 	peeked = on
 	set_shown(wanted())
-
-func _notification(what: int) -> void:
-	if what == NOTIFICATION_THEME_CHANGED:
-		_sizes.clear()
 
 func _process(delta: float) -> void:
 	FrameBudget.begin(&"hud.key_hints")
