@@ -36,8 +36,6 @@ GENERATED_INPUTS = ("data/overlays/readings_sides.json",)
 OVERLAY_READER = "src/shared/map/map_overlay.gd"
 
 
-# BAKE.16 step 1: found.json holds no `placed` answer and no `layers.land` stamp any more (step 8 searches the answers itself),
-# so nothing of it is derived from the land: a test below holds it so.
 DERIVED = {}
 
 

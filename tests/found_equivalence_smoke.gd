@@ -31,9 +31,6 @@ extends "res://tests/test_support.gd"
 # - the guard: a stored move or river that does not start where the rule found it (its `was` changed, its bridge
 #   taken by another river) is refused, the rule works the moves out, and the layout is the computed one again.
 #
-# The ways into the spaces worked out ahead, as the game's load does (Options.prepare_vertical), on the shipped layers: the
-# stored load lays the map out exactly as the computed one, every fit answer and every way spot to the bit.
-#
 # Without --map it fails: there is nothing to compare.
 #
 #   ./run.sh --headless --script tests/found_equivalence_smoke.gd -- --map=/path/to/arda.xml

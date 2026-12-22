@@ -530,11 +530,6 @@ func aloft_rooms() -> Array:
 	result.sort()
 	return result
 
-## The map laid out again (LayoutPipeline.relayout()) with the shipped layers the tool read: with `use_found`, the
-## spaces and the rule's moves from `overlay.found` where it holds (the step-5 and step-6 checks); without, the spaces
-## `given` (matched_rules(): the run's own, under their matched ids) and the moves worked out (step 5: the reference). The
-## placements are searched either way. No land, no check of the hand's changes: the moves read neither.
-## With `prepare`, the ways into the spaces entered up or down worked out ahead as a load works them out (step 6).
 func lay_out(use_found: bool, prepare: bool = false, given: SpaceRules = null) -> LayoutPipeline.LayoutResult:
 	var options := LayoutPipeline.Options.new()
 	options.use_found = use_found
@@ -554,7 +549,6 @@ func lay_out(use_found: bool, prepare: bool = false, given: SpaceRules = null) -
 	say("found: laid out %s in %.1f s" % [what, (Time.get_ticks_msec() - started) / 1000.0])
 	return laid
 
-## The map laid out from `next` as a load reads the found layer (written, read back and bound), on no land.
 func lay_out_from(next: Dictionary) -> LayoutPipeline.LayoutResult:
 	var found: Dictionary = JSON.parse_string(FoundLayer.layout(next))
 	OverlayKeys.bind_found(found, catalogue, null, OverlayIO.key_source(found_path))
