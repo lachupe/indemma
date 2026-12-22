@@ -159,6 +159,7 @@
     "bake.room_rules.side_records.boundary",
     "bake.room_rules.side_records.door_models",
     "bake.room_rules.side_records.geometry",
+    "bake.room_rules.side_records.kit_house",
     "bake.room_rules.side_records.side_records",
     "bake.room_rules.trunk_outside",
     "bake.room_rules.trunks",
@@ -430,6 +431,7 @@
       "data/props/ways.json",
       "data/props/wall_kits.json",
       "data/model_doors.json",
+      "data/house_kit/plain_houses.json",
       "data/props/way_shapes.json",
       "data/props/aloft_tree.json"
      ]
@@ -498,6 +500,7 @@
       "data/world/rule_settings.json",
       "data/folk_sizes.json",
       "data/model_doors.json",
+      "data/house_kit/plain_houses.json",
       "data/props/way_shapes.json"
      ]
     }
@@ -1065,6 +1068,7 @@
       "data/props/ways.json",
       "data/props/wall_kits.json",
       "data/model_doors.json",
+      "data/house_kit/plain_houses.json",
       "data/props/way_shapes.json",
       "data/overlays/space_ids.json",
       "tests/way_plate_ratchet.json",
@@ -1086,6 +1090,7 @@
       "data/props/ways.json",
       "data/props/wall_kits.json",
       "data/model_doors.json",
+      "data/house_kit/plain_houses.json",
       "data/props/way_shapes.json",
       "data/overlays/space_ids.json",
       "tests/way_plate_ratchet.json",

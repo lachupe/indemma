@@ -10,10 +10,9 @@ from bake.layout_py import rule_settings, space_nesting, space_schema
 from bake.layout_py.godot_values import Vector3i
 from bake.room_rules import model_doors
 from bake.room_rules.room_facts import presentation, words
-from bake.room_rules.side_records import boundary, door_models
+from bake.room_rules.side_records import boundary, door_models, kit_house
 from bake.shared import exit_rule
 
-RUIN_NAMES = ("ruin", "ruins", "ruined", "roofless")
 UP = Vector3i(0, 0, 1)
 HEIGHT_TOLERANCE = 0.02
 SIDES = ("west", "north", "east", "south")
@@ -41,10 +40,6 @@ def by_id(rid):
     return to_int(rid), rid
 
 
-def ruined(w, rooms):
-    return any(room in w.catalogue.rooms and words.names_word(words.room_words(w.catalogue, room)["name"].lower(), RUIN_NAMES) for room in rooms)
-
-
 def asked(w, rooms):
     return bool(door_models.asked_for(w, rooms)[1])
 
@@ -54,7 +49,7 @@ def house_inside(w, rooms):
 
 
 def keeps_inside(w, rooms, house):
-    return bool(house) and (house_inside(w, rooms) or ruined(w, rooms))
+    return bool(house) and (house_inside(w, rooms) or kit_house.named_ruin(w, rooms))
 
 
 def unwalled(w, layout, rooms, roof):

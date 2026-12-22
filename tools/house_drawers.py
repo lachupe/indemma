@@ -11,7 +11,7 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT, os.path.join(ROOT, "tools")]
 
-from bake.layout_py.map_buildings import RUIN_NAMES  # noqa: E402
+from bake.room_rules.side_records.kit_house import RUIN_NAMES  # noqa: E402
 from bake.shared import game_file  # noqa: E402
 from bake.tools import place_walls_census as walls  # noqa: E402
 import house_census  # noqa: E402

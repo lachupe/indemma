@@ -9,7 +9,7 @@ from bake.edges import houses, kit_face  # noqa: E402
 from bake.layout_py import map_buildings
 from bake.layout_py.overlay_check import MODEL_BUILT  # noqa: E402
 from bake.room_rules.model_pool import godot_hash  # noqa: E402
-from bake.room_rules.side_records import door_models  # noqa: E402
+from bake.room_rules.side_records import door_models, kit_house  # noqa: E402
 from tests.test_edges_doors import piece, way, world  # noqa: E402
 
 HALL = "res://made-up/hall.glb"
@@ -55,9 +55,11 @@ class Made(unittest.TestCase):
             patch = mock.patch.object(door_models, name, stand_in)
             patch.start()
             self.addCleanup(patch.stop)
-        patch = mock.patch.object(door_models.model_doors, "doorways", lambda file: DOORWAYS.get(file, EVERY_FACE))
-        patch.start()
-        self.addCleanup(patch.stop)
+        for name, stand_in in (("doorways", lambda file: DOORWAYS.get(file, EVERY_FACE)),
+                               ("standing_house", lambda file: {"size": [9.0, 8.0, 9.0]} if file.startswith(kit_house.FOLDER) else {})):
+            patch = mock.patch.object(door_models.model_doors, name, stand_in)
+            patch.start()
+            self.addCleanup(patch.stop)
 
 
 class WhichRoomsAreAHouse(Made):
@@ -215,13 +217,15 @@ class AModelThatDoesNotStand(Made):
             roof = map_buildings.roof_facts(step, layout.rooms, ["2"], [(0, 0, 0)], ["2"])
             return {**roof, "unwalled": map_buildings.unwalled(step, layout, ["2"], roof)}
 
-    def test_only_a_ruin_whose_model_stands_keeps_its_inside(self):
+    def test_a_ruin_keeps_its_inside_under_a_made_model_and_under_a_kit_house(self):
         refused = "res://made-up/mill_a.glb"
         with mock.patch.dict(DOORWAYS, {refused: ["front"]}):
             for place in self.PLACES:
                 with self.subTest(place=place):
                     self.assertTrue(self.roof(THROUGH, "A Ruin", place)["keeps_inside"])
-                    self.assertFalse(self.roof(refused, "A Ruin", place)["keeps_inside"])
+                    built = self.roof(refused, "A Ruin", place)
+                    self.assertTrue(built["keeps_inside"] and built["model_over"])
+                    self.assertTrue(built["house"]["model"].startswith(kit_house.FOLDER + "ruin-"))
 
     def test_a_hands_open_inside_needs_a_standing_model_too(self):
         said = {"house_inside": True}
@@ -231,10 +235,9 @@ class AModelThatDoesNotStand(Made):
     def test_a_refused_house_has_its_lid_where_kit_walls_carry_it_and_nowhere_else(self):
         refused = "res://made-up/mill_a.glb"
         with mock.patch.dict(DOORWAYS, {refused: ["front"]}):
-            for name in ("", "A Ruin"):
-                with self.subTest(name=name):
-                    self.assertTrue(self.roof(refused, name, "the land")["unwalled"])
-                    self.assertFalse(self.roof(refused, name, "a frame")["unwalled"])
+            self.assertTrue(self.roof(refused, "", "the land")["unwalled"])
+            self.assertFalse(self.roof(refused, "", "a frame")["unwalled"])
+            self.assertFalse(self.roof(refused, "A Barn", "the land")["unwalled"])
 
     def test_a_standing_model_and_a_building_that_asks_for_none_are_not_unwalled(self):
         self.assertFalse(self.roof(THROUGH)["unwalled"])
@@ -289,7 +292,10 @@ class AModelOffersADoorwayOnEveryExit(Made):
             self.assertEqual(roof["front"], plan["front"])
             self.assertEqual(door_models.standing(step, "2")["model"], THROUGH)
             with mock.patch.object(door_models.model_doors, "doorways", lambda file: ["front"]):
-                self.assertEqual(map_buildings.house_record(step, plan, [plan["front"]]), {})
+                built = map_buildings.house_record(step, plan, [plan["front"]])
+                self.assertEqual(built["model"], door_models.standing(step, "2")["model"])
+                self.assertEqual((built["front"], built["masonry_foundation"]), (plan["front"], True))
+                self.assertTrue(built["model"].startswith(kit_house.FOLDER))
 
     def test_turned_roof_uses_the_exposed_cell_of_the_selected_exit(self):
         plan = {"rooms": ["2"], "front": [(4, 0, 0), 2, "3", True, "2"]}
@@ -301,11 +307,35 @@ class AModelOffersADoorwayOnEveryExit(Made):
         self.assertEqual(map_buildings.house_front_of(roof), door_models.standing(step, "2")["front"])
 
     def test_a_house_no_model_of_its_family_fits_is_built_of_its_kit(self):
-        step = town(3, hand={"2": {"house_model": "res://made-up/mill_a.glb"}})
-        stood(step, ["2"], "2", {"room": "2", "dir": "east", "to": "3", "door": True})
+        front = {"room": "2", "dir": "east", "to": "3", "door": True}
+        step = self.house(ONE_DOOR, front)
+        with mock.patch.object(door_models.model_doors, "doorways", lambda file: ["front"]):
+            found = door_models.standing(step, "2")
+            self.assertEqual((found["front"], found["by"]), (front, "kit"))
+            design = kit_house.Design.read(os.path.basename(found["model"]).removesuffix(".json"))
+            self.assertEqual((design.kind, design.cells), ("cabin", {(0, 0): ("front", "back")}))
+            self.assertEqual(houses.records(step)[0]["model"], found["model"])
+
+    def test_a_look_with_no_kit_house_is_refused(self):
+        step = self.house("res://made-up/mill_a.glb", {"room": "2", "dir": "east", "to": "3", "door": True})
         with mock.patch.object(door_models.model_doors, "doorways", lambda file: ["front"]):
             self.assertEqual(door_models.standing(step, "2")["model"], "")
             self.assertEqual(houses.records(step), [])
+
+    def test_a_design_nobody_built_stops_the_step_and_says_how_to_build_it(self):
+        step = self.house(ONE_DOOR, {"room": "2", "dir": "east", "to": "3", "door": True})
+        with mock.patch.object(door_models.model_doors, "doorways", lambda file: ["front"]), \
+                mock.patch.object(door_models.model_doors, "standing_house", lambda file: {}), \
+                self.assertRaisesRegex(kit_house.NotBuilt, "plain_houses.py cabin-"):
+            door_models.standing(step, "2")
+
+    def test_a_way_of_an_upper_storey_asks_for_no_doorway(self):
+        step = town(3, hand={"2": {"house_model": ONE_DOOR}})
+        stood(step, ["2", "3"], "2", {"room": "2", "dir": "west", "to": "1", "door": True})
+        step.catalogue.rooms["3"]["exits"]["north"] = way(["1"])
+        with mock.patch.object(door_models.model_doors, "doorways", lambda file: ["front"]), \
+                mock.patch.object(step.layout, "storey_of", lambda rid: int(rid == "3")):
+            self.assertEqual(door_models.standing(step, "2")["model"], ONE_DOOR)
 
     def test_a_model_is_turned_to_the_exit_before_another_is_taken(self):
         step = town(2, hand={"2": {"house_model": ONE_DOOR}})
