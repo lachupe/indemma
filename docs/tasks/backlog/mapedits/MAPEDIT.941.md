@@ -5,14 +5,9 @@ status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "Mapedits batch processing"
+owner: "unassigned"
 request_id: "7f36a6f490f92594eb09b1fed1530bf2"
 requested_at: "2026-11-17T20:20:08Z"
-stage: "in-progress"
-branch: "mapedit/1221-pkg-1221"
-worktree: "mume3d-me1221pkg"
-stage_note: "Map-edit package 2026-12-21: edit written and reviewed, applied after 0.3.0, rides in the next shared bake"
-assignment: {"session": "f2e52c7c-4b4f-5760-984a-1531eee40cce", "name": "Mapedits batch processing", "machine": "archalpha", "worktree": "mume3d-me1221pkg", "branch": "mapedit/1221-pkg-1221", "started": "2026-12-21T21:59:20Z"}
 ---
 
 # MAPEDIT.941 — make this rooms floor more even and if possible, as description suggests "enclosed ingranite"
