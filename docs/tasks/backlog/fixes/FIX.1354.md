@@ -91,3 +91,7 @@ Implemented: nothing (filed while covering all open map edits)
 Validation: none
 Next action: refine and route, then a fixer
 Blockers / unverified: see the proof levels under Cause
+
+## Implemented 2026-12-22
+
+Branch fix/1354-storey-from-floor-1222 @ b7fa3d3b61, on base/stab2-1222; not baked. The planes stage seats the stacked rooms again on the final floors (story.reseat_storeys()). 110713 Narrow Pier is left at its height on purpose, 17804 Out on a Limb by the same rule. Still to prove at the bake: height_fine.bin, water.bin and ledges.json byte-equal to the base, verify storey_seats, pictures of 14631, 22735 and 95121.
