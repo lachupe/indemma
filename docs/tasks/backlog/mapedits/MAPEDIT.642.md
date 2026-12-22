@@ -5,14 +5,9 @@ status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "Mapedits batch processing"
+owner: "unassigned"
 request_id: "f2db2fdca4cd8f281f01f3f3d0e6ec5a"
 requested_at: "2026-11-13T20:24:34Z"
-stage: "in-progress"
-branch: "mapedit/1221-pkg-1221"
-worktree: "mume3d-me1221pkg"
-stage_note: "Map-edit package 2026-12-21: edit written and reviewed, applied after 0.3.0, rides in the next shared bake"
-assignment: {"session": "f2e52c7c-4b4f-5760-984a-1531eee40cce", "name": "Mapedits batch processing", "machine": "archalpha", "worktree": "mume3d-me1221pkg", "branch": "mapedit/1221-pkg-1221", "started": "2026-12-21T21:59:22Z"}
 ---
 
 # MAPEDIT.642 — this room is actually a cavern. Description suggest it might be placed for example 1 east or 1 north
