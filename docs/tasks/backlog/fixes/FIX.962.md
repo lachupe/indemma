@@ -130,3 +130,7 @@ The landing 5ed4910574 changed only the hobbit-hole rule (ADR 0422). The verifie
 ## Independent review
 
 Reviewer: an independent reviewer (not named), 2026-12-17. Handed over at f551cf7e8c; the message names no separate SHA for the review. It contains the landed commit 5ed4910574. Verdict: LAND once the ADR wording matched the code (done). Original: status board, message 583b8a243b5d, from Stabilization.
+
+## Check 2026-12-22 (House kit)
+
+Checked at f2ebdd82b3: fixed in code and baked data, nothing seen in the game yet. Closes after one look on the landed build (view in the House kit capture list).
