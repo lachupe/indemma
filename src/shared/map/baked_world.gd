@@ -34,7 +34,7 @@ static func read_overlay(into: MapOverlay, map: MapCatalogue) -> String:
 
 
 static func lay(map: MapCatalogue, into: MapOverlay, land: WorldSurfaceScript) -> String:
-	if land.loaded and land.fits(map):
+	if land.loaded and MapBake.fits(land, map):
 		LandRead.take_land(map.layout, land.height_at)
 	var why: String = BakedLayout.fill(map, BakedLayout.open(map.bake_folder))
 	into.looks = BakedRooms.looks(map)

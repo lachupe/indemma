@@ -4,8 +4,8 @@ placements searched), kept for the spaces found.json holds (FoundMatch.placement
 again from the answers as found_land.json keeps them (the check: every fit to the bit the search's), written as found_land.json, and the
 map laid out with the game's overlay and the answers for overlay.var and the layout's emit.
 
-The layers this reads: the found tool's overlay is the shipped layers but found.json, every one under the edited one (found_tool.gd
-_init, load_map), found.json laid on it as lay_out_from() lays it; the game's load is OverlayMerge.stack(the game's overlay). The layout
+The search, the check and the game's load read the layers every layout run reads (overlay_load.shipped()); in the search and the
+check found.json is laid on them as lay_out_from() lays it (overlay_load.lay_found), in place of the one in the list. The layout
 itself is the caller's: `relayout(state_of_b3)` lays a layers-1-3 state out to B8 (LayoutPipeline.relayout with prepare_vertical) and
 `load(found_land)` lays the game's load out and commits it; one of the found tool, one owner for FEAT.605's steps 1/1s to grow."""
 from __future__ import annotations
@@ -29,32 +29,22 @@ def portable_id(space, catalogue):
     return overlay_load.portable_space_id(space_ids.bound_space_id(space, catalogue), catalogue)
 
 
-def tool_layers(props_path=""):
-    return [path for path in overlay_load.shipped(props_path) if path != overlay_load.FOUND_LAYER]
-
-
-def game_layers(props_path=""):
-    return overlay_load.stack(overlay_load.GAME_OVERLAY, props_path)
-
-
 def read_back(stored):
     return parse_json(layout_found.layout_text(stored))
 
 
 def tool_state(map_path, project, people, stored, stamps, props=None, props_path="", answers=None):
-    """Layers 1-3 as lay_out_from() leaves them: the found tool's overlay, found.json written and read back with its `stamps`
+    """Layers 1-3 as lay_out_from() leaves them: the layout's layers, found.json written and read back with its `stamps`
     (found_layer.stamps() of the same file), the answers (a found_land file) where given (the check), none where not (the search)."""
     from bake.layout_py import layout_load
-    return layout_load.load(map_path, project, people, props, props_path, layers=tool_layers(props_path if props is not None else ""),
-                            found=read_back(stored), found_stamps=stamps, found_land=answers or {}, search=not answers)
+    return layout_load.load(map_path, project, people, props, props_path, found=read_back(stored), found_stamps=stamps,
+                            found_land=answers or {}, search=not answers)
 
 
 def game_state(map_path, project, people, found_land, props=None, props_path="", land=None):
-    """Layers 1-3 of the game's load (BakeLoad.load with the game's overlay): its layer last and, as every layer, under the edited one;
-    the answers as the land verb made them; `land` the step's land inputs (land_input.of_step, mode 8)."""
+    """Layers 1-3 of the game's load (BakeLoad.load with the game's overlay): the answers as the land verb made them; `land` the step's land inputs (land_input.of_step, mode 8)."""
     from bake.layout_py import layout_load
-    return layout_load.load(map_path, project, people, props, props_path, land=land,
-                            layers=game_layers(props_path if props is not None else ""), found_land=found_land)
+    return layout_load.load(map_path, project, people, props, props_path, land=land, found_land=found_land)
 
 
 def land_answers(layout, stored, catalogue):

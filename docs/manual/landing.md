@@ -68,7 +68,7 @@ the merge result: fresh lands with the gate alone; otherwise it needs `--bake` (
 layer, one commit of their outputs, then the gate), and without it land.sh stops with exit 5. No full tests at a landing:
 they are the verifier's, run when the user asks.
 
-**Packages.** `tools/land_package.sh NAME [--changelog-file=F] [--spec-order=F] BRANCH...` lands several handed-over branches in
+**Packages.** `tools/land_package.sh NAME [--changelog-file=F] [--spec-order=F] [--specs-applied=F] BRANCH...` lands several handed-over branches in
 one run, under `tools/godot_slot.sh --package` (packages first: bakes and imports from outside wait, `bake/release.sh` refuses trials, so does `tools/preview_bake.sh`; plain tests and gates run beside it in the free slots, `GODOT_SLOT_PACKAGE_RESERVE` (2) kept for the package): one
 reused landing worktree, the branches merged (a conflicting one dropped and named), the specs applied, the found layer
 refreshed, the preflight, then `land.sh --gate --bake`. **One code runs it** (ADR 0323): the copy started fetches and merges; from
@@ -77,6 +77,9 @@ every step and every module it names is the merged tree's (pkg26, 2026-12-11: ma
 **What a package is**: the lock on `godot-slots/package.live`, held by `godot_slot.sh --package` for the whole run; `godot-slots/package`
 beside it only names it. Every check (`--package-status`, `--package-wait`, the slot rules, job.sh's queue, `tools/package_status.py`)
 reads that lock, never a pid, and no reader removes it (a session in its own pid namespace once deleted a live package's record).
+**Specs that are applied already.** `--specs-applied=F` (one file name per line, stated by the specs' owner) leaves these specs out of the
+apply step, because the branch holds their result; the preflight still checks each against the hand layer. An empty file, or a name the
+package does not change, is refused. A resume keeps the list (`<storage>/packages/NAME/specs-stated`).
 Records never ride on a branch for main (ADR 0400): a conflict in the hand layers or the fact registry is merged by script; any
 other conflict drops the branch. The tied tickets the package's room prints moved are written on the records branch at once.
 While a package waits for slots, `godot_slot.sh` stops (SIGTERM, `HANG:` line in runs.log and on the board) Light jobs whose command
@@ -90,9 +93,10 @@ its worktree only once it is first in the queue, never one per waiting landing. 
 default 40) land.sh and land_package.sh make no new worktree and start no bake, and say so (exit 6 for land.sh).
 The changelog comes from the merged branches' `Changelog:` trailers; a `--changelog-file` is used only when it is the one
 file and nothing was dropped. A package whose world needs no bake but whose props layer is stale bakes the layer itself.
-**Preflight (FEAT.357).** Right after the found step, before `land.sh` and its bake, `tools/preflight.sh` (about two and a half
-minutes) runs what can fail without a bake: the Python modules of the preflight tier (`tools/preflight.py modules`: by rule those that read
-committed data and no file the bake writes; `--why` gives every module's class), every map-bound file checked against the map
+**Preflight (FEAT.357).** Right after the found step, before `land.sh` and its bake, `tools/preflight.sh` (about
+a minute with no bake ahead; with one two to four, and about seven when the rehearsal bake has not passed on this tree before) runs what can fail without a bake: the Python modules of the preflight tier (`tools/preflight.py modules`: by rule those that read
+committed data and no file the bake writes; `--why` gives every module's class; when `bake/needs.py` says a bake follows,
+`modules --bake`: every module that needs no baked world, but those of the landing machinery and the change-only ones), every map-bound file checked against the map
 (`tools/preflight.py map-bound`: the stamped files, `relief.json` through the bake's own refusal, the room-keyed files, and the tier's
 modules that check the rest), and `place_by_hand.py check` of the specs the package applied (a stale, lost or clashing line fails;
 exits that do not meet are counted), and two pre-bake probes (Fable's exits3 review R4): the bake's input guards
@@ -104,7 +108,11 @@ minutes of every no-bake package). Its line names the world it ran on; when it c
 predates this code's layout (an output this code's bake writes that the kept world's record lacks, or another edge-table schema), the
 probe says `sides: LAYOUT CHANGED: the kept world predates X` and the preflight passes: the side rules run in the bake (ADR 0323). Any
 other false red of new code on the old world (new rooms, a frame whose land the package brings) has one recorded way out, the
-coordinator's `land_package.sh --sides-probe=warn:REASON` (a WARN in steps.log). A branch that changes the land itself can still fail only in the
+coordinator's `land_package.sh --sides-probe=warn:REASON` (a WARN in steps.log). When a bake follows, the rehearsal bake
+(`tools/rehearsal.py`, [what it runs](tests-and-gates.md), three and a half minutes on a calm integrator, up to seven on a busy one, two runs beside each other; seconds when the tree passed before)
+runs the release's own steps on a made-up map. A step that stops or breaks its folder rule fails the preflight; a result that differs
+between its runs, or a step with nothing to make, is a WARN and `REHEARSAL DIFFERS` in the last line, never a red; `REHEARSAL NOT RUN (why)` says it could not run. A false red has the
+same recorded way out, `land_package.sh --rehearsal=warn:REASON`. A branch that changes the land itself can still fail only in the
 bake. A red fails the package at step `preflight` (`<storage>/packages/NAME/preflight.log` and
 `preflight/`); fix it on the branch and `--resume`. A module that checks committed files beside a baked one is split in two, so its
 cheap half runs here (`tests/test_house_walls.py`, `tests/test_house_walls_baked.py`). The land gate does not run these modules again:
@@ -315,7 +323,7 @@ The standing rules behind the skill indemma-run-batch (moved from AGENTS.md, 202
 **For**: report branch, SHA and gate evidence so the integrator can land without asking.
 
 ```
-tools/quick_gate.sh --landing --add-test=editor_smoke  # hand-over gate plus the editor check
+tools/quick_gate.sh --landing --add-test=clashes_smoke  # hand-over gate plus the clash check
 tools/handover_check.sh --what="FEAT.80 mput in worlds" --left="a look in the live editor"
 git push -u origin feat/my-edits
 ```

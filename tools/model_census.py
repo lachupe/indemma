@@ -108,23 +108,30 @@ def json_label(path, trail):
     return stem + (":" + keys[0] if keys else "")
 
 
-def walk_json(node, path, lookup, out, trail=()):
-    """Every string (key or value) of a parsed JSON that is a name: out[label] counts."""
+def walk_json(node, path, lookup, out, trail=(), named=None):
+    """Every string (key or value) of a parsed JSON that is a name: out[label] counts. `named` holds the names each text of this walk gave."""
+    named = {} if named is None else named
     if isinstance(node, dict):
         for k, v in node.items():
-            names = {lookup[t.lower()] for t in TOKEN.findall(k) if t.lower() in lookup} if isinstance(k, str) else set()
-            for n in names:
-                out[(n, json_label(path, trail + (k,)))] += 1
-            walk_json(v, path, lookup, out, trail + (k,) if len(trail) < 2 else trail)
+            if isinstance(k, str):
+                names = named.get((k,))
+                if names is None:
+                    names = named[(k,)] = {lookup[t.lower()] for t in TOKEN.findall(k) if t.lower() in lookup}
+                for n in names:
+                    out[(n, json_label(path, trail + (k,)))] += 1
+            if isinstance(v, (dict, list, str)):
+                walk_json(v, path, lookup, out, trail + (k,) if len(trail) < 2 else trail, named)
     elif isinstance(node, list):
         for v in node:
-            walk_json(v, path, lookup, out, trail)
+            if isinstance(v, (dict, list, str)):
+                walk_json(v, path, lookup, out, trail, named)
     elif isinstance(node, str):
-        for t in TOKEN.findall(node):
-            low = t.lower()
-            n = lookup.get(low) or lookup.get(EXT.sub("", low))
-            if n:
-                out[(n, json_label(path, trail))] += 1
+        names = named.get(node)
+        if names is None:
+            found = (lookup.get(t) or lookup.get(EXT.sub("", t)) for t in map(str.lower, TOKEN.findall(node)))
+            names = named[node] = [n for n in found if n]
+        for n in names:
+            out[(n, json_label(path, trail))] += 1
 
 
 def kind_of(path):

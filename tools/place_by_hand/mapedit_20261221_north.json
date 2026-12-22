@@ -1,0 +1,106 @@
+{
+  "name": "mapedit-20261221-north",
+  "who": "the user, 2026-12-01 (MAPEDIT.1329)",
+  "queries": [
+    {
+      "frame": "space:a-space-in-fornost-1",
+      "box": [
+        205,
+        -12,
+        207,
+        -10
+      ]
+    }
+  ],
+  "rooms": [
+    {
+      "room": "map:3975",
+      "frame": "space:a-space-in-fornost-1",
+      "evidence": "MAPEDIT.1329 (the user, 2026-12-01, at Ruined Barracks 3975: \"there could be more ruins\"): five more ruin props beside the one group its words already gave. Undo: drop this line",
+      "fields": {
+        "hand": [
+          {
+            "prop": "ruins",
+            "pieces": [
+              "single_pillar_pale_broken",
+              "arcane_ruin_stack_tall_narrow",
+              "arcane_column_drum_a",
+              "rustic_stones_heap_wide"
+            ],
+            "anchor": "floor",
+            "at": [
+              4.5,
+              -4.5
+            ],
+            "facing": 90.0,
+            "height": 2.4,
+            "tint": "none",
+            "evidence": "MAPEDIT.1329 (the user, 2026-12-01, at Ruined Barracks 3975: \"there could be more ruins\"): its words: \"Once these barracks must have offered lodging for hundreds of soldiers. However, there is very little left of this old building\": a broken wall and column stumps in the south-east corner, clear of the way west and of the middle. Undo: drop this prop"
+          },
+          {
+            "prop": "rubble",
+            "pieces": [
+              "ruins1219_rubble_heap",
+              "rustic_stones_heap_dark",
+              "single_boulder_granite_cracked"
+            ],
+            "anchor": "floor",
+            "at": [
+              -4.5,
+              5.5
+            ],
+            "facing": 0.0,
+            "height": 0.8,
+            "tint": "none",
+            "evidence": "MAPEDIT.1329 (the user, 2026-12-01, at Ruined Barracks 3975: \"there could be more ruins\"): its words: \"Once these barracks must have offered lodging for hundreds of soldiers. However, there is very little left of this old building\": a heap of broken stone in the north-west corner, clear of the way west and of the middle. Undo: drop this prop"
+          },
+          {
+            "prop": "amon_sul_fallen_blocks",
+            "pieces": [
+              "amonsul_fallen_blocks"
+            ],
+            "anchor": "floor",
+            "at": [
+              5.5,
+              1.5
+            ],
+            "facing": 0.0,
+            "height": 0.8,
+            "tint": "none",
+            "evidence": "MAPEDIT.1329 (the user, 2026-12-01, at Ruined Barracks 3975: \"there could be more ruins\"): its words: \"Once these barracks must have offered lodging for hundreds of soldiers. However, there is very little left of this old building\": fallen dressed blocks along the line of the east wall, clear of the way west and of the middle. Undo: drop this prop"
+          },
+          {
+            "prop": "amon_sul_fallen_blocks",
+            "pieces": [
+              "amonsul_fallen_blocks"
+            ],
+            "anchor": "floor",
+            "at": [
+              1.0,
+              -6.0
+            ],
+            "facing": 90.0,
+            "height": 0.8,
+            "tint": "none",
+            "evidence": "MAPEDIT.1329 (the user, 2026-12-01, at Ruined Barracks 3975: \"there could be more ruins\"): its words: \"Once these barracks must have offered lodging for hundreds of soldiers. However, there is very little left of this old building\": fallen dressed blocks along the line of the south wall, clear of the way west and of the middle. Undo: drop this prop"
+          },
+          {
+            "prop": "amon_sul_fallen_blocks",
+            "pieces": [
+              "amonsul_fallen_blocks"
+            ],
+            "anchor": "floor",
+            "at": [
+              -4.5,
+              -5.5
+            ],
+            "facing": 45.0,
+            "height": 0.8,
+            "tint": "none",
+            "evidence": "MAPEDIT.1329 (the user, 2026-12-01, at Ruined Barracks 3975: \"there could be more ruins\"): its words: \"Once these barracks must have offered lodging for hundreds of soldiers. However, there is very little left of this old building\": fallen dressed blocks at the south-west corner, clear of the way west and of the middle. Undo: drop this prop"
+          }
+        ]
+      }
+    }
+  ]
+}

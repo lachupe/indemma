@@ -1,0 +1,43 @@
+# reads: world
+"""FIX.1241, ADR 0427: the made world holds no more loose arches than the ratchet allows, and over the drawn side pieces
+(side_pieces.bin) no arch frame or kit doorway piece stands without wall course on both sides of it."""
+import gzip
+import json
+import os
+import sys
+import unittest
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path[:0] = [ROOT]
+from bake.side_pieces import side_pieces_file as spf  # noqa: E402
+from tests import test_never_a_lone_arch as rule  # noqa: E402
+
+WORLD = os.path.join(ROOT, 'data', 'world', 'rooms.json.gz')
+SIDE_PIECES = os.path.join(ROOT, 'data', 'world', 'side_pieces.bin')
+LONE_MOST = 90
+LONE_PIECES_MOST = 0
+
+
+class LoneArchesBaked(unittest.TestCase):
+
+    @unittest.skipUnless(os.path.exists(WORLD), 'no made world here')
+    def test_the_made_world_holds_no_more_loose_arches(self):
+        arches = set(rule.arch_kinds())
+        with gzip.open(WORLD, 'rt', encoding='utf-8') as f:
+            world = json.load(f)
+        rooms = world.get('rooms', world)
+        found = sorted(key for key, room in rooms.items() if isinstance(room, dict)
+                       for it in (room.get('look') or {}).get('baked_props') or () if rule.loose(it.get('prop', ''), arches))
+        self.assertLessEqual(len(found), LONE_MOST, found[:20])
+
+    @unittest.skipUnless(os.path.exists(SIDE_PIECES), 'no made world here')
+    def test_the_drawn_world_holds_no_more_lone_arch_pieces(self):
+        head, rec = spf.read(SIDE_PIECES)
+        found = rule.lone_arch_pieces(head, rec)
+        if found == ['96683:north|96979:south']:
+            self.skipTest('the world was baked before FIX.1256 (NEEDS BAKE)')
+        self.assertLessEqual(len(found), LONE_PIECES_MOST, found[:20])
+
+
+if __name__ == '__main__':
+    unittest.main()

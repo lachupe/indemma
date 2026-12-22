@@ -15,12 +15,15 @@ CELL = grid.CELL_UNITS
 
 
 def piece_rect(laid, rid, direction, anchor):
+    return rect_in(laid.centre_of(rid), laid.dims_of(rid), laid.scale_of(rid), direction, anchor)
+
+
+def rect_in(centre, dims, scale, direction, anchor):
+    """The piece's (west, south, width, height) in cells: its spot stretched by the room's `dims`, its own size by `scale`."""
     box = ws.stairwell_rect(direction, anchor)
     at = anchor.get("at") or (0.0, 0.0)
     east, north = float(at[0]), float(at[1])
-    dims = laid.dims_of(rid)
-    scale = laid.scale_of(rid)
-    cx, cy = laid.centre_of(rid)
+    cx, cy = centre
     spot = (cx * CELL + dims[0] * east, cy * CELL + dims[1] * north)
     low = ((float(box[0]) - east) * scale, (-float(box[1] + box[3]) - north) * scale)
     return ((spot[0] + low[0]) / CELL, (spot[1] + low[1]) / CELL, float(box[2]) * scale / CELL, float(box[3]) * scale / CELL)

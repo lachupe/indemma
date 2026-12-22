@@ -8,6 +8,19 @@ Policy and the batch routine: [agent-workflow.md](../agent-workflow.md#small-map
 [editor and map edits](../current/editor-and-map-edits.md). The hand layer is `data/overlays/layout_hand.json` (that
 page still says `spaces.json`; the scripts' `LAYER` is `layout_hand.json`).
 
+## Raising a hillside in an instance
+
+Use `instance_grade` in the room's hand fields for the rise of the surrounding ground, in metres up to
+one storey either way. The instance solver adds the local `elevation` to that ground before fitting ways.
+An omitted offset is zero. An explicit `elevation: null` keeps the room at its original level.
+The outdoor world ignores this field. So does a building entered as its own frame inside a town: the whole frame, every
+storey of it, stands on the floor of the street at its front. State its rooms' `elevation` over that street, not over the
+town's gates. A miniature drawn in the town reads both fields over the town, as its streets do. Give the same rise to a street and its doorways to preserve the step.
+Check all horizontal ways using the combined heights and check vertical neighbours for clearance after baking.
+
+Bree's road and plot offsets are in `tools/place_by_hand/bree_hill_1129.json`. Its broader rise is in
+`tools/place_by_hand/bree_hill_grade.json`. Apply both to reproduce the hillside.
+
 ## place_by_hand.py
 
 **For**: write the user's hand placements (room positions, sizes, spaces) from a JSON spec into the shipped hand layer,
@@ -46,7 +59,8 @@ that would drop a space's display or front or shorten its evidence without it ex
   puts the layer back and exits 1, as `hand_edits_hold_smoke` would fail: a room standing over another (a pier over its
   water) needs a storey or an `elevation` a band apart, a bridge's `over`, or half cells side by side.
 - Put "Undo: drop this line" in every `evidence`; it is how a line is taken back (below).
-- `PLACE_BY_HAND_LAYER=PATH` points the tool at a copy to try on. Never write `data/world_overlay.json` from a worktree.
+- `PLACE_BY_HAND_LAYER=PATH` points the tool at a copy to try on. Never write `data/world_overlay.json`: the bake
+  does not read it, so a move put there never reaches the world.
 
 ## mapedit_batch.py
 
@@ -133,7 +147,7 @@ files a ticket for the room viewed and `#goto ID` moves the view.
   the rest at `msave`.
 - From the shell, `geo.gd undo` takes the newest journal entry back where the file still is as it left it (journal in
   `user://geo-journal/`):
-  `./run.sh --headless --no-header --script tools/geo.gd -- --map=$(tools/store_paths.py map) --shipped undo`.
+  `./run.sh --headless --no-header --script tools/geo.gd -- --map=$(tools/store_paths.py map) undo`.
   Also `query room KEY`, `query box X0 Y0 X1 Y1`, `plan FILE`, `apply FILE`, `verify`, `clashes`, `lost`.
   Exit 0 done, 1 refused, 2 usage or load error.
 

@@ -11,7 +11,7 @@ smoke takes its words from the smoke's header, a smoke with a header and no line
 smoke whose file is gone is dropped.
 
     tools/tiers.py --check     exit 1 when a smoke has no header, a header and a line disagree, or tiers.txt is not
-                               what --write would produce
+                               what --write would produce, or a `map` smoke opens no real map
     tools/tiers.py --write     regenerate tests/tiers.txt from the headers
     tools/tiers.py --write --tracked
                                the same from the smokes the index holds and their indexed headers (a landing; a file
@@ -64,6 +64,30 @@ def world_problems(tests: Path = TESTS) -> list[str]:
             elif match.group(1) != "readonly":
                 problems.append(f"tests/{name}.gd: `# world: {match.group(1)}` is not `# world: readonly`")
     return problems
+
+
+MAP_READ = re.compile(r"\bload_real_map\b|\breal_map_path\b|\bopen_baked_map\b|\bopen_baked_parts\b|\bMapSource\b|\bReadonlyWorld\b|\bBakeFolder\b|\bMapBake\b|\bHeadlessWorld\b|"
+                      r"world\.tscn|--map=|--release|data/world/")
+HELPER = re.compile(r"res://tests/(\w+\.gd)")
+
+
+def reads_the_map(name: str, tests: Path = TESTS) -> bool:
+    waits, seen = [f"{name}.gd"], {"test_support.gd"}
+    while waits:
+        script = waits.pop()
+        if script in seen or not (tests / script).is_file():
+            continue
+        seen.add(script)
+        source = (tests / script).read_text(encoding="utf-8")
+        if MAP_READ.search(source):
+            return True
+        waits.extend(HELPER.findall(source))
+    return False
+
+
+def idle_map_problems(declared: dict[str, list[str]], tests: Path = TESTS) -> list[str]:
+    return [f"tests/{name}.gd: tier `map`, but it opens no real map and no baked file: tier `fast`"
+            for name, words in declared.items() if words[:1] == ["map"] and not reads_the_map(name, tests)]
 
 
 def smokes(tests: Path = TESTS, tracked: bool = False) -> list[str]:
@@ -147,6 +171,7 @@ def check(tests: Path = TESTS) -> list[str]:
         if name not in declared and name != "python_unittests" and (tests / f"{name}.gd").is_file():
             problems.append(f"{name}: tests/tiers.txt lists it, its file has no header")
     problems.extend(world_problems(tests))
+    problems.extend(idle_map_problems(declared, tests))
     if not problems and generate(current, declared) != current:
         problems.append("tests/tiers.txt differs from its generation (run tools/tiers.py --write)")
     return problems

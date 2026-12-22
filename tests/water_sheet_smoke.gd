@@ -35,6 +35,8 @@ func run() -> void:
 	var gorge_worst: float = 0.0
 	var ring: int = 0
 	var ring_off: int = 0
+	var banks: int = 0
+	var bank_off: int = 0
 	for key: Vector2i in surface.water_chunks:
 		var runs: PackedInt32Array = surface.water_chunks[key]
 		for k: int in range(0, runs.size(), 4):
@@ -65,9 +67,31 @@ func run() -> void:
 						ring += 1
 						if is_nan(rh):
 							ring_off += 1
+						if (ring % 97) == 0:
+							banks += 1
+							bank_off += int(not beside_water(surface, Vector2i(i + di, row + dj), r, group, parted))
 	check(missing == 0, "WET: every water point has a sheet height: %d of %d without" % [missing, wet])
 	check(over == 0, "WET: no sheet over its reach's level by more than %.2f: %d points" % [RISE_MOST, over])
 	check(unread == 0, "WET: water_sheet_at() on a water point is the file's height: %d differ" % unread)
 	check(steps_over == 0, "STEP: down the gorge of 8076-8080 the sheet steps %.2f at the most between points of one group" % gorge_worst)
 	check(ring_off == 0, "SHORE: every dry point beside the water holds a sheet: %d of %d without" % [ring_off, ring])
+	check(banks > 0 and bank_off == 0, "BANK: on a dry point beside a reach the water stood on is its nearest water's height, not the reach's level: %d of %d off" % [bank_off, banks])
 	end_test(1 if failed else 0)
+
+func beside_water(surface: WorldSurfaceScript, at: Vector2i, reach: int, group: PackedInt32Array, parted: Dictionary) -> bool:
+	var stood: float = surface.water_sheet_at(at.x, at.y, reach)
+	if is_nan(stood):
+		return false
+	var nearest: int = 3
+	var heights: Array[float] = []
+	for dj: int in range(-1, 2):
+		for di: int in range(-1, 2):
+			var label: int = surface.reach_at(at.x + di, at.y + dj)
+			var far: int = di * di + dj * dj
+			if label <= 0 or far > nearest or not WaterSheet.joined(reach, label, group, parted):
+				continue
+			if far < nearest:
+				heights.clear()
+			nearest = far
+			heights.append(surface.sheet_height_at(at.x + di, at.y + dj))
+	return heights.any(func(height: float) -> bool: return absf(height - stood) <= 0.001)

@@ -111,7 +111,7 @@ def through_shared(entries, classes):
 
 
 def bake_entries():
-    entries = sorted({rel for scripts in manifest.GODOT_CODE.values() for rel in scripts if rel.endswith(".gd")})
+    entries = sorted({rel for scripts in manifest.godot_scripts().values() for rel in scripts if rel.endswith(".gd")})
     return entries + [rel for rel in _scripts("bake") + _scripts("tools/found_gd") if rel not in entries]
 
 

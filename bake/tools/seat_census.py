@@ -212,7 +212,7 @@ def census(folder):
             unmeasured += 1
             continue
         win, out, along, _run = window(plate, side, ml.WINDOW_IN + 1.0)
-        floor = ml.door_floor(building_fronts.deck_plate(plate, decks, room))
+        floor = ml.door_floor(building_fronts.deck_plate(plate, decks, room)) + float(brow.get("rise", 0.0))
         over = fine[win[0]:win[1], win[2]:win[3]] - floor
         wet = None if wet_all is None else wet_all[win[0]:win[1], win[2]:win[3]]
         air = building_fronts.box_air(fine[win[0]:win[1], win[2]:win[3]].astype(np.float64), (-out - float(brow.get("back", 0.25))) if brow.get("inside")
