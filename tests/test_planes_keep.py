@@ -10,7 +10,6 @@ import sys
 import tempfile
 import types
 import unittest
-import zlib
 from unittest import mock
 
 import numpy as np
@@ -20,8 +19,7 @@ sys.path.insert(0, ROOT)
 from bake.planes import planes_keep  # noqa: E402
 from bake.shared import store as store_mod  # noqa: E402
 from bake.shared.grid import FINE  # noqa: E402
-from bake.planes.planes_context import PlanesContext, WorldKeep  # noqa: E402
-from bake.planes.planes_faces_stage import earlier_near  # noqa: E402
+from bake.planes.planes_context import PlanesContext  # noqa: E402
 from bake.planes.planes_keep import TileInputs, TileReadError  # noqa: E402
 from tests import plane_tiles_sample  # noqa: E402
 
@@ -130,8 +128,8 @@ class Outcomes(unittest.TestCase):
 
     def test_a_result_read_back_is_the_result(self):
         land = np.arange(12, dtype=np.float32).reshape(3, 4)
-        kind, rep, res = pickle.loads(zlib.decompress(planes_keep.outcome_bytes({"met": 1}, self.result("forest", land))))
-        self.assertEqual((kind, rep), ("solved", {"met": 1}))
+        rep, res = planes_keep.outcome_of(planes_keep.outcome_bytes({"met": 1}, self.result("forest", land)))
+        self.assertEqual(rep, {"met": 1})
         self.assertTrue(np.array_equal(res.pop("land"), land))
         want = self.result("forest", land)
         want.pop("land")
@@ -178,22 +176,25 @@ class Wakes(unittest.TestCase):
 
     def keep(self, inputs, planes=None):
         self.n += 1
-        pc = PlanesContext(world=self.world, world_out=None, out=self.tmp.name, mapxml="", keep=WorldKeep(self.world))
+        pc = PlanesContext(world=self.world, mapxml="")
         pc.global_planes.update(planes or {"1": (1.0, 0.0, 0.0), "2": (2.0, 0.0, 0.0)})
         whole = {"up_land": types.SimpleNamespace(coarse=inputs["coarse"])}
         today = np.zeros(SHAPE, "<f2"), {}, np.zeros(1, np.float32), np.zeros((0, 4), "<i4")
         return planes_keep.PieceKeep("planes.land", os.path.join(self.tmp.name, "s%d" % self.n), TILES, BOX, lambda m: None,
-                                     pc, inputs, {}, self.world, whole, today, earlier_near(TILES, planes_keep.READ_CELLS), store=self.store)
+                                     pc, inputs, {}, self.world, whole, today, store=self.store)
 
-    def outcome(self, k):
-        return "solved", {"k": k}, plane_tiles_sample.blank(TILES[k], BOX)
+    def make(self, kept, k, seen="the land"):
+        kept.save(k, planes_keep.outcome_bytes({"k": k}, plane_tiles_sample.blank(TILES[k], BOX)), {"key": "block %d" % k})
+        self.assertEqual(kept.take(k, seen), {"key": "block %d" % k})
 
     def solve_all(self, kept):
         for k in range(len(TILES)):
-            if kept.replay(k) is None:
-                kept.save(k, self.outcome(k))
-            kept.committed(k)
-        kept.finish({})
+            if kept.stands(k, "the land"):
+                self.assertEqual(kept.block(k), {"key": "block %d" % k})
+                kept.pasted(k, "the land")
+            else:
+                self.make(kept, k)
+        kept.finish()
 
     def dirty(self, inputs, planes=None):
         kept = self.keep(inputs, planes)
@@ -228,18 +229,41 @@ class Wakes(unittest.TestCase):
     def test_a_stopped_run_keeps_the_tiles_it_committed(self):
         kept = self.keep(self.inputs())
         for k in (0, 1):
-            kept.save(k, self.outcome(k))
-            kept.committed(k)
+            self.make(kept, k)
         kept.rec.close()
         again = self.keep(self.inputs())
         self.assertEqual(set(range(len(TILES))) - again.reuse, {2})
         for k in (0, 1):
-            self.assertEqual(again.replay(k)[:2], ("solved", {"k": k}))
-            again.committed(k)
-        again.save(2, self.outcome(2))
-        again.committed(2)
-        again.finish({})
+            self.assertTrue(again.stands(k, "the land"))
+            self.assertEqual(again.outcome(k)[0], {"k": k})
+            again.pasted(k, "the land")
+        self.make(again, 2)
+        again.finish()
         self.assertEqual(self.dirty(self.inputs()), set())
+
+    def test_a_result_stands_only_on_the_land_it_was_solved_on(self):
+        self.dirty(self.inputs())
+        kept = self.keep(self.inputs())
+        self.assertEqual(kept.reuse, {0, 1, 2})
+        self.assertEqual([kept.stands(1, seen) for seen in ("the land", "another land")], [True, False])
+        kept.rec.close()
+
+    def test_a_block_laid_again_leaves_the_result_as_it_was(self):
+        self.dirty(self.inputs())
+        kept = self.keep(self.inputs())
+        for k in range(len(TILES)):
+            self.assertTrue(kept.stands(k, "the land"))
+            if k == 1:
+                kept.save(k, None, {"key": "another"})
+                kept.take(k, "the land")
+            else:
+                kept.pasted(k, "the land")
+        kept.finish()
+        self.assertEqual((kept.solved, kept.laid), (set(), {1}))
+        again = self.keep(self.inputs())
+        self.assertEqual(again.reuse, {0, 1, 2})
+        self.assertEqual(([again.block(k)["key"] for k in range(3)], again.outcome(1)[0]), (["block 0", "another", "block 2"], {"k": 1}))
+        again.rec.close()
 
 
 if __name__ == "__main__":

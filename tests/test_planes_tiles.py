@@ -124,7 +124,7 @@ class TileReport(unittest.TestCase):
         folder.dump("landform_groups.json", {})
         (root / "room_land.json.gz").write_bytes(gzip.compress(b'{"rooms": {}}'))
         (root / "edges.json.gz").write_bytes(gzip.compress(b'{"edges": [], "world": {}}'))
-        knobs = {"PF_OUT": str(scratch), "PF_LAND_FEATURES": "off", "PF_SIDE_FACTS": "off", "PF_MASSIFS": "off",
+        knobs = {"PF_LAND_FEATURES": "off", "PF_SIDE_FACTS": "off", "PF_MASSIFS": "off",
                  "MUME_BAKE_JOIN_CASE": "", "MUME_BAKE_SNAPSHOT_RUN": ""}
         ticks = itertools.count(time.time(), tick)
         with (mock.patch.dict("os.environ", knobs),
@@ -170,15 +170,14 @@ class TileReport(unittest.TestCase):
         self.assertIn("step faces", second_tile)
         self.assertNotEqual(first_tile, second_tile)
 
-    def test_a_tile_solved_in_the_stages_process_changes_nothing_of_the_kept_world(self):
-        def kept(pc):
-            return {name: value.tobytes() if isinstance(value, np.ndarray) else value if isinstance(value, bytes) else json.dumps(value)
-                    for name, value in pc.keep.data.items()}
+    def test_a_tile_solved_in_the_stages_process_changes_nothing_of_the_land(self):
+        def stood(today):
+            return [json.dumps(value) if isinstance(value, dict) else value.tobytes() for value in today]
 
         def watched(pc, C, key, inputs, descs, today):
-            before = kept(pc)
+            before = stood(today)
             outcome = solve(pc, C, key, inputs, descs, today)
-            seen[key] = before, kept(pc), today
+            seen[key] = before, stood(today), today
             return outcome
         seen, solve = {}, planes_region.run
         with tempfile.TemporaryDirectory() as root, mock.patch.object(planes_region, "run", watched):
@@ -187,7 +186,6 @@ class TileReport(unittest.TestCase):
         self.assertEqual(report["failed"], [])
         for key, (before, after, (fine, water, _levels, runs)) in seen.items():
             self.assertEqual(before, after, key)
-            self.assertIn("height_fine.bin", before)
             self.assertEqual(json.loads(json.dumps(water)), water, "plain, as the file gives it back")
             for land in (fine, runs):
                 with self.assertRaises(ValueError):
@@ -197,32 +195,43 @@ class TileReport(unittest.TestCase):
         kept = root / "outcomes"
         kept.mkdir(parents=True)
 
-        def save(_self, k, outcome, *_):
-            (kept / str(k)).write_bytes(planes_keep.outcome_bytes(*outcome[1:3]))
-        with mock.patch.object(planes_keep.NoKeep, "save", save):
+        def handed(kept_, k, result, block):
+            (kept / ("%d.result" % k)).write_bytes(result)
+            (kept / ("%d.block" % k)).write_bytes(planes_keep.block_bytes(block))
+            save(kept_, k, result, block)
+        save = planes_keep.NoKeep.save
+        with mock.patch.object(planes_keep.NoKeep, "save", handed):
             self.run_stage(root / "world", 1.0, jobs)
         return {path.name: path.read_bytes() for path in sorted(kept.iterdir())}
 
     def test_equal_solves_are_equal_bytes_for_any_number_of_workers(self):
         with tempfile.TemporaryDirectory() as root:
             one, two, nine = (self.outcomes(Path(root) / str(jobs), jobs) for jobs in (1, 2, 9))
-        self.assertEqual(sorted(one), ["0", "1"])
+        self.assertEqual(sorted(one), ["0.block", "0.result", "1.block", "1.result"])
         self.assertEqual(two, one)
         self.assertEqual(nine, one)
 
     def test_a_result_holds_nothing_that_nobody_reads(self):
-        def watched(*given):
-            rep, res, timing = solve(*given)
+        def watched(res):
             water = Watched(res["game"]["water"])
             game = Watched(dict(res["game"], water=water))
-            seen.append((Watched(dict(res, game=game)), game, water))
-            return rep, seen[-1][0], timing
-        seen, solve = [], planes_region.run
-        with tempfile.TemporaryDirectory() as root, mock.patch.object(planes_region, "run", watched):
+            return Watched(dict(res, game=game)), game, water
+
+        def solved(pc, C, key, *given):
+            rep, res, timing = solve(pc, C, key, *given)
+            laid[int(key[1:])] = watched(res)
+            return rep, laid[int(key[1:])][0], timing
+
+        def outcome(kept, k):
+            rep, res = read_back(kept, k)
+            after[k] = watched(res)
+            return rep, after[k][0]
+        laid, after, solve, read_back = {}, {}, planes_region.run, planes_keep.NoKeep.outcome
+        with (tempfile.TemporaryDirectory() as root, mock.patch.object(planes_region, "run", solved), mock.patch.object(planes_keep.NoKeep, "outcome", outcome)):
             report = json.loads(self.run_stage(Path(root) / "one", 1.0, 1)[0])
         self.assertEqual(report["failed"], [])
-        self.assertEqual(len(seen), 2)
-        for parts in seen:
+        self.assertEqual((sorted(laid), sorted(after)), ([0, 1], [0, 1]))
+        for k, parts in after.items():
             j0, j1, i0, i1 = parts[0]["win"]
             state = massifs.State()
             state.win, state.planes, state.info = parts[0]["win"], {}, {}
@@ -230,7 +239,7 @@ class TileReport(unittest.TestCase):
             state.keep, state.door, state.wet, state.seen = (np.zeros((j1 - j0, i1 - i0), bool) for _ in range(4))
             massifs.stash([state], parts[0])
             self.assertTrue(state.info)
-            self.assertEqual([sorted(part.names - part.read) for part in parts], [[], [], []])
+            self.assertEqual([sorted(part.names - part.read - before.read) for part, before in zip(parts, laid[k], strict=True)], [[], [], []])
 
     def code_of(self, root, jobs):
         with code_ran.step("planes_tiles_%d" % jobs) as run:
@@ -243,7 +252,7 @@ class TileReport(unittest.TestCase):
             two = self.code_of(Path(root) / "two", 2)
         self.assertIn("bake/planes/blade_census.py", one)
         self.assertEqual(sorted(one - two), [])
-        self.assertEqual(sorted(two - one), ["bake/shared/tile_order.py"])
+        self.assertLessEqual(two - one, {"bake/shared/dirty.py"})
 
 
 class TileCode(unittest.TestCase):
@@ -274,7 +283,7 @@ class TileCode(unittest.TestCase):
         done = {}
         tiles = [((0, 7, 0, 7), 1), ((400, 407, 400, 407), 1)]
         with code_ran.step("tiles", str(self.root)) as run:
-            planes_faces_stage.tiles_side_by_side(tiles, 2, self.tile.solve, lambda k, outcome, *_: done.update({k: outcome[1]}), 8)
+            planes_faces_stage.tiles_side_by_side(tiles, 2, lambda k: False, self.tile.solve, lambda k, outcome, *_: done.update({k: outcome[1]}), 8)
         self.assertEqual(done, {0: 0, 1: 4})
         self.assertEqual(sorted(run.code()), self.files)
 

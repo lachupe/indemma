@@ -420,7 +420,7 @@ STAIR_GROW_MOST = 8
 
 
 def core_plate(box, ci, cj):
-    """(centre, rim) of the plate made on the core box (c0, c1, c2, c3) (planes_faces.write_world()'s plate move): its centre in units east
+    """(centre, rim) of the plate made on the core box (c0, c1, c2, c3) (tile_documents.moved_plate()): its centre in units east
     and north of the point (ci, cj), its rim planes_faces.core_rim()."""
     c0, c1, c2, c3 = box
     return ((((c0 + c1 - 1) / 2.0) - ci) * pf.UNIT, -(((c2 + c3 - 1) / 2.0) - cj) * pf.UNIT), pf.core_rim(c0, c1, c2, c3)
@@ -1421,7 +1421,7 @@ def only(record, names):
 
 
 def outputs_step(ctx):
-    """The result: what the laying (planes_faces.write_world()), the massifs' and cliffs' stash (massifs.stash()), the side census and the join
+    """The result: what the laying (tile_laying.Land.lay()), the massifs' and cliffs' stash (massifs.stash()), the side census and the join
     read of the tile, and nothing else. `kept`: the walks, the water and the doors' openings, which the passes after the tiles leave as solved.
     The arrays of every step are planes_tile_replay.py's to dump, from the context."""
     klass, planes, reg_ids, reg_set, rooms, win_ids = ctx.klass, ctx.planes, ctx.reg_ids, ctx.reg_set, ctx.rooms, ctx.win_ids

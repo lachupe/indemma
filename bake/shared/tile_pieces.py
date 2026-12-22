@@ -17,9 +17,8 @@ pieces the tile reads, each by its hash (digest_of(): exact bytes, never a toler
 
 The step's own kinds in the piece store (one owner each, bake/shared/store.py's guard): `<step>.room`, `<step>.ctx`,
 `<step>.tile_in`, `<step>.tile` (the tile's outcome bytes), a kind for each name of `beside` (what a step keeps of an outcome beside its
-bytes, put and removed with them; an outcome without it is not read back) and `<step>.order` (whatever the tiles' order decides, one piece: never an
-ordinal inside a tile's piece). A tile not dirty whose outcome piece exists is replayed from it; every other tile is solved. Cold (an
-empty store or a changed recorded code set, bake/shared/dirty.py ALL): every tile is solved.
+bytes, removed with them; an outcome without it is not read back). A tile not dirty whose outcome piece exists is replayed from it; every other
+tile is solved. Cold (an empty store or a changed recorded code set, bake/shared/dirty.py ALL): every tile is solved.
 """
 from __future__ import annotations
 
@@ -101,8 +100,8 @@ def grid_like(a, fine_shape):
 
 
 class TileRecords:
-    """One run of a tiled step against the store (bake/shared/dirty.py's contract). plan() says which tiles are dirty and why; replay_bytes()
-    the kept outcome of a clean tile (in any process); keep() puts a solved tile's pieces as it is done, so a stopped run keeps it;
+    """One run of a tiled step against the store (bake/shared/dirty.py's contract). plan() says which tiles are dirty and why; kept_bytes()
+    the kept outcomes of the clean ones; keep() puts a solved tile's pieces as it is done, so a stopped run keeps it;
     finish() puts the step's other pieces and moves its cursor (Dirty.done())."""
 
     def __init__(self, step, store=None, beside=()):
@@ -124,9 +123,9 @@ class TileRecords:
     def kind(self, name):
         return "%s.%s" % (self.step, name)
 
-    def beside_of(self, name):
-        """{tile: value} of the kept pieces of `name` (one of `beside`)."""
-        return self.d.store.reader().all(self.kind(name)) if self.warm else {}
+    def beside_bytes(self, name):
+        """{tile: bytes} of the kept pieces of `name` (one of `beside`)."""
+        return self.d.store.reader().all_bytes(self.kind(name)) if self.warm else {}
 
     def _drop(self, tile):
         for name in ("tile", "tile_in", *self.beside):
@@ -190,12 +189,6 @@ class TileRecords:
         kept = self.prev["tile_in"].get(tile) or {}
         return all(kept.get(q) == v for q, v in live.items())
 
-    def replay_bytes(self, tile):
-        """The kept outcome's bytes of a clean tile (read on a fresh connection: any process), or None."""
-        if self.dirty is None or tile in self.dirty or not self.warm:
-            return None
-        return read_piece(self.path, self.kind("tile"), tile)
-
     def kept_bytes(self, tiles):
         """{tile: kept outcome bytes} of the clean `tiles` that have one, read in one query (this process's own connection)."""
         if not self.warm or not tiles:
@@ -212,25 +205,26 @@ class TileRecords:
                 d.remove(self.kind(name), k)
 
     def keep(self, tile, outcome, live=None, beside=None):
-        """A solved tile's outcome put as it is done (Dirty.checkpoint()): a run stopped later keeps it and the next run replays it. The
-        first one also puts the step's room and ctx records and takes the input record from every dirty tile, so a tile not yet solved is
-        solved by the next run."""
+        """A solved tile's outcome put as it is done (Dirty.checkpoint()): a run stopped later keeps it and the next run replays it. `outcome`
+        None: the kept one stands and only what lies `beside` it was made again. The first one also puts the step's room and ctx records and
+        takes the input record from every dirty tile, so a tile not yet solved is solved by the next run."""
         d = self.d
         if not self.kept:
             self._records()
             for t in sorted(self.dirty or ()):
                 d.remove(self.kind("tile_in"), t)
-        d.put(self.kind("tile"), tile, outcome)
+        if outcome is not None:
+            d.put(self.kind("tile"), tile, outcome)
         for name in self.beside:
             d.put(self.kind(name), tile, beside[name])
         d.put(self.kind("tile_in"), tile, dict(self.new["tile_in"].get(tile) or {}, **(live or {})))
         self.kept.add(tile)
         d.checkpoint()
 
-    def finish(self, outcomes, live=None, order=None, failed=()):
+    def finish(self, outcomes, live=None, failed=()):
         """Put the step's pieces: `outcomes` {tile: bytes} of every tile that has one (solved here or replayed; None: this step's kept
         piece stands as it is); `live` {tile: {part:
-        digest}} the live parts as read; `order` the order piece's value (None: none); `failed` the tiles with no outcome (their pieces are
+        digest}} the live parts as read; `failed` the tiles with no outcome (their pieces are
         removed, so the next run solves them). Returns Dirty.done()'s counts."""
         d = self.d
         if not self.kept:
@@ -248,15 +242,13 @@ class TileRecords:
         old_tiles = set(d.store.reader().keys(self.kind("tile")))
         for t in old_tiles - set(self.tiles):
             self._drop(t)
-        if order is not None:
-            d.put(self.kind("order"), "tiles", order)
         return d.done()
 
     def close(self):
         self.d.close()
 
 
-LIVE = ("near",)
+LIVE = ("seen",)
 
 
 def record(fields):

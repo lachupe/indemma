@@ -72,7 +72,6 @@
     "bake.shared.surface_recipe",
     "bake.shared.surface_resume",
     "bake.shared.tile_keep",
-    "bake.shared.tile_order",
     "bake.shared.tile_pieces",
     "bake.shared.touched",
     "bake.shared.vocab",
@@ -885,7 +884,8 @@
     "bake.planes.side_kinds",
     "bake.planes.sites",
     "bake.planes.stage_folder",
-    "bake.planes.tile_cut",
+    "bake.planes.tile_documents",
+    "bake.planes.tile_laying",
     "bake.planes.walked_surface",
     "bake.planes.word_cliffs"
    ],

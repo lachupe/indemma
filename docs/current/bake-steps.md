@@ -389,34 +389,42 @@ order of their colours. Nothing else goes in. Two tiles whose results meet are a
 **What a solve reads of it.** Heights and water in its window and 13 points round it (`planes_keep.seen_window()`; another point raises, `SeenLand`),
 and for each room of water in its window whether the reach that names it is a river. All else it reads is an input with a row in `TILE_READS`.
 
-**The key** (`bake/planes/planes_keep.py`), known before any tile is laid:
+**Laid where it is solved** (`bake/planes/tile_laying.py`). Heights, cuts, classes, rock and paint lie in memory that all tile processes share (about 180 MB,
+once). A tile's process solves it, works out its window on copies, tries its record on the documents, hands its pieces over, and only then writes its window
+into the shared grids. So a failed tile leaves no trace; a process that dies may leave half a window, and then the stage stops. The memory has no name: it goes
+with the last process, and the tile processes die with the stage. All that a laying reads or writes lies in the tile's window, 24 points round it. A solve reads
+37. Tiles that are not `near()` stand 160 points apart, so no two of them ever meet. A tile starts when its earlier neighbours are laid. The stage's own process hands out work,
+pastes kept blocks and takes records (`TilesRun` in `planes_faces_stage.py`).
 
-| part | what it names |
+**Two pieces a tile.** The keys are asked when its earlier neighbours are laid or pasted, so they name the land itself and no list of effects:
+
+| piece | what it holds | read back while |
+|---|---|---|
+| `planes.land.tile`, the result | what the laying, the massifs and cliffs, the side census and the join read of the solve; no clock and no set | the tile's own inputs stand, and `seen` stands |
+| `planes.land.block`, the laid land | its window of every grid as it leaves it, its water runs, its record for the documents, its key | its key stands (`Land.key()`) |
+
+| key part | what it names |
 |---|---|
-| the tile's own inputs | every row of `TILE_READS`: by room, cell, window or whole |
-| `w.land.fine`, `w.land.water` | the surface's heights and water within 10 cells of the tile (`READ_CELLS`); a room's level and kind of reach stand in its record |
-| `near` | each earlier tile near it, in colour order, with the digest of what that tile does within the same 10 cells (`bake/planes/tile_cut.py`) |
+| the tile's own inputs (`planes.land.tile_in`, `.room`, `.ctx`) | every row of `TILE_READS`: by room, cell, window or whole; the surface's heights and water within 10 cells (`READ_CELLS`). Known before any tile runs, so the windows are made ahead |
+| `seen` | the heights and the water a solve may read (`seen_window()`), as the earlier neighbours left them, and the rooms there that they gave to a river or took from one |
+| the block's key | the result; the window's heights, water, sea, open sides and paint, and its own cells' water class and far rivers, as they stand before it is laid; the grids' frame |
 
-The digest holds the effects, not the cells of a record: the land eased in and its weight, the water with its levels, the sheet the beds hang under (it
-slopes with water far away), the feet and lips of falls near the reach, and each room of water with its reach's kind, wherever that water lies. Reaches count
-by place, never by number. The tile's own process makes the digests, one for each later tile near it, and they are kept beside its result.
+Both pieces belong to the step `planes.land`: a changed code file or table that ran in a solve or a laying makes all of them new.
 
 | what happened | answer |
 |---|---|
-| a neighbour's key moved, its digest did not | the tile is read back |
-| a neighbour failed | the key says `failed`: solved again, and once more when the neighbour is well again; two failures in a row wake nobody |
+| nothing changed | nothing is solved and nothing is laid: every block is pasted, no tile process starts |
+| a neighbour changed where the tile does not look | its result stands, its block is pasted |
+| a grid moved that no solve reads (paint, water class) | the tile is laid again, not solved |
+| a neighbour failed | the tile sees the land that stood there, and is solved again if that is another one |
 | a tile vanished, a new one, another colour order | the list of the tiles is an input of every tile: all are solved |
-| a point of the surface moved | the tiles within 10 cells of it are solved |
 
-Between the 37 points a solve may read and the 80 a key covers lie 43 points. They are room for the one effect that runs from point to point: a bed that would
-stand as a needle settles against the ring round it (`bake/shared/land_mask.py`).
+**The documents are folded once** (`bake/planes/tile_documents.py`), after the last tile, from the surface's `water.json`, `heights.json` and `surface.json`, record by record in the
+tiles' order: ids, the order of lists and keys, and a room that two tiles write come out of that order alone. Then the files are written. A record is made of
+the result alone; what hangs on the documents (the letter a side has, whether a room has a plate) is decided in the fold.
 
-**The kept result** (piece `planes.land.tile`) holds what the laying, the massifs and cliffs, the side census and the join read, no clock and no set, and is
-written without a memo: equal results are equal bytes for any number of workers. `planes.land.cut` holds the digests, `planes.land.tile_in` the key. To see
-what a tile did step by step: `tools/planes_tile_replay.py`.
-
-**Not yet (BAKE.108, second half).** The parent still lays every result, one by one, also those that are read back. Then a tile is laid in its own process
-and only when it was solved, the documents are folded once after the last tile, and the laid land is kept in blocks.
+**The stage's own work** for all tiles: reading the grids, the keys, pasting, the fold, writing the files, and unpacking every result for the massifs, the cliffs and the census. It is
+for the whole map each run; the log has a line for each part. To see what a tile did step by step: `tools/planes_tile_replay.py`.
 
 ### 6e: the edges on the land
 

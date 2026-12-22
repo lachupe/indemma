@@ -1037,9 +1037,6 @@
    "I001": 1,
    "SIM105": 2
   },
-  "bake/shared/tile_order.py": {
-   "PT018": 1
-  },
   "bake/shared/tile_pieces.py": {
    "F841": 1,
    "RUF022": 1

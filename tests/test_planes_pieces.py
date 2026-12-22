@@ -15,7 +15,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 from bake.planes import planes_faces_stage as pfs  # noqa: E402
-from bake.planes import planes_keep  # noqa: E402
+from bake.planes import planes_keep, tile_laying  # noqa: E402
 from bake.planes import planes_faces as pf  # noqa: E402
 
 R = pf.READ_CELLS
@@ -131,27 +131,26 @@ class WholeMap(unittest.TestCase):
 
 
 class Chain(unittest.TestCase):
-    """No tile reads a neighbour's half-written land: tiles_side_by_side() in the colours' order gives the loop's land for any jobs."""
+    """No tile reads a neighbour's half-written land: tiles_side_by_side() in the colours' order, each tile written into the shared land by its own
+    process, gives the loop's land for any jobs."""
 
     def run_chain(self, jobs):
         inputs = inputs_of(FLOORS)
-        land = base_land()
+        land = tile_laying.shared(base_land())
         cells = tiles()
 
-        def solve_k(k):
-            return ("solved", None, solve(land, inputs, cells[k]), None)
-
-        def commit_k(k, outcome, _t, solved=None):
-            commit(land, outcome[2])
+        def work(k):
+            commit(land, solve(land, inputs, cells[k]))
         if jobs == 1:
             for k in range(len(cells)):
-                commit_k(k, solve_k(k), 0)
+                work(k)
         else:
-            pfs.tiles_side_by_side([(c, 1) for c in cells], jobs, solve_k, commit_k, R)
+            pfs.tiles_side_by_side([(c, 1) for c in cells], jobs, lambda k: False, work, lambda *_: None, R)
         return land
 
     def test_the_same_land_for_any_jobs(self):
         loop = self.run_chain(1)
+        self.assertFalse(np.array_equal(loop, base_land()))
         for jobs in (2, 4):
             self.assertTrue(np.array_equal(self.run_chain(jobs), loop), jobs)
 

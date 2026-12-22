@@ -1,24 +1,22 @@
-"""BAKE.108: a planes tile is read back by a key that no laying is needed for: its own inputs, the surface's land and water in its reach, and what each
-earlier tile near it does in that reach (bake/planes/tile_cut.py, bake/planes/planes_keep.py PieceKeep). On the made-up land of
-tests/plane_tiles_sample.py, laid by the real planes_faces.write_world(): every edit leaves the files a run from nothing leaves, and wakes the tiles
-it reaches and no other.
+"""BAKE.108: a planes tile is read back while its own inputs stand and the land its solve sees is the one it was solved on, and its block is pasted while its
+window is the one it was laid on (bake/planes/planes_keep.py PieceKeep, bake/planes/tile_laying.py Land). On the made-up land of
+tests/plane_tiles_sample.py, laid by the real code: every edit leaves the files a run from nothing leaves, and wakes the tiles it reaches and no other.
 
     python3 -m unittest tests.test_planes_tile_keys
 """
-import copy
 import json
 import os
 import sqlite3
+import signal
 import tempfile
-import types
 import unittest
 from unittest import mock
 
 import numpy as np
 
-from bake.planes import planes_faces as pf, planes_faces_stage as pfs, planes_keep, tile_cut
+from bake.planes import planes_faces as pf, planes_faces_stage as pfs, planes_keep, tile_laying
+from bake.shared.fineio import decode_fine
 from bake.shared.grid import FINE
-from bake.shared.tile_pieces import digest_of
 from tests import plane_tiles_sample as sample
 
 R = pf.READ_CELLS
@@ -72,35 +70,30 @@ class Runs(unittest.TestCase):
 
     def test_nothing_changed_solves_nothing(self):
         got = self.bakes().run(sample.rooms())
-        self.assertEqual((got.dirty, got.solved), (set(), set()))
+        self.assertEqual((got.dirty, got.solved, got.laid), (set(), set(), set()))
         self.same(got, self.base)
         self.assertEqual(got.pieces, self.base.pieces)
 
     def test_a_tile_solved_to_the_same_result_wakes_no_other(self):
         got = self.bakes().run(sample.edited(CORNER, note="another word"))
-        self.assertEqual((got.dirty, got.solved), ({FIRST}, {FIRST}))
+        self.assertEqual((got.dirty, got.solved, got.laid), ({FIRST}, {FIRST}, {FIRST}))
         self.same(got, self.base)
+        self.assertEqual({k: v for k, v in got.pieces.items() if k[0] != "tile_in"}, {k: v for k, v in self.base.pieces.items() if k[0] != "tile_in"})
 
-    def test_a_result_that_moved_outside_the_reach_wakes_no_other(self):
+    def test_a_result_that_moved_out_of_sight_wakes_no_other(self):
         got = self.as_cold(sample.edited(CORNER, f=17.0))
-        self.assertEqual((got.dirty, got.solved), ({FIRST}, {FIRST}))
+        self.assertEqual((got.dirty, got.solved, got.laid), ({FIRST}, {FIRST}, {FIRST}))
         self.assertNotEqual(got.files["height_fine.bin"], self.base.files["height_fine.bin"])
 
-    def test_without_the_cut_a_change_elsewhere_wakes_the_neighbours(self):
-        with mock.patch.object(tile_cut.Laid, "cut", lambda laid, reach: digest_of(laid.land)):
-            bakes = self.bakes(kept=False)
-            bakes.run(sample.rooms())
-            got = bakes.run(sample.edited(CORNER, f=17.0))
-        self.assertEqual(got.dirty, {FIRST})
-        self.assertGreater(len(got.solved), 1)
-
-    def test_a_result_that_moved_in_the_reach_wakes_the_neighbour_and_stops_where_nothing_moves(self):
+    def test_a_result_that_moved_between_what_a_neighbour_sees_and_its_reach_wakes_no_other(self):
         got = self.as_cold(sample.edited(CORNER, wide=7.0))
-        self.assertEqual(got.dirty, {FIRST})
-        self.assertIn(EAST, got.solved)
-        self.assertNotIn(FAR_EAST, got.solved)
-        key = planes_keep.tile_key(EAST)
-        self.assertEqual(got.pieces["tile", key], self.base.pieces["tile", key])
+        reach = planes_keep.window_of(EAST, sample.BOX, sample.SHAPE)
+        moved = self.land(got) != self.land(self.base)
+        self.assertTrue(moved[reach[0]:reach[1], reach[2]:reach[3]].any())
+        self.assertEqual((got.dirty, got.solved, got.laid), ({FIRST}, {FIRST}, {FIRST}))
+
+    def land(self, got):
+        return decode_fine(got.files["height_fine.bin"], "zstd").reshape(sample.SHAPE)
 
     def test_a_result_that_moved_in_what_a_neighbour_sees_moves_its_result(self):
         got = self.as_cold(sample.edited(CORNER, wide=15.0))
@@ -109,11 +102,25 @@ class Runs(unittest.TestCase):
         self.assertNotEqual(got.pieces["tile", key], self.base.pieces["tile", key])
 
     def test_a_key_that_ignores_the_neighbours_leaves_stale_land(self):
-        with mock.patch.object(tile_cut.Laid, "cut", lambda laid, reach: "one for all"):
+        with mock.patch.object(tile_laying.Land, "seen", lambda land, k: "one for all"):
             bakes = self.bakes(kept=False)
             bakes.run(sample.rooms())
             got = bakes.run(sample.edited(CORNER, wide=15.0))
         self.assertNotEqual(got.files["height_fine.bin"], self.bakes(kept=False).run(sample.edited(CORNER, wide=15.0)).files["height_fine.bin"])
+
+    def test_a_grid_no_solve_reads_lays_the_tile_again_without_solving_it(self):
+        row, column = (v // 4 for v in point_of(8, 24))
+        for moved in ({"blue": [(row, column, 255)]}, {"stony": [(row, column, 9)]}):
+            got = self.as_cold(sample.rooms(), **moved)
+            self.assertEqual((got.solved, got.laid), (set(), {FIRST}), moved)
+
+    def test_a_block_key_that_ignores_its_window_leaves_a_stale_grid(self):
+        row, column = (v // 4 for v in point_of(8, 24))
+        with mock.patch.object(tile_laying.Land, "key", lambda land, k, result: "one for all"):
+            bakes = self.bakes(kept=False)
+            bakes.run(sample.rooms())
+            got = bakes.run(sample.rooms(), blue=[(row, column, 255)])
+        self.assertNotEqual(got.files["classes.bin"], self.bakes(kept=False).run(sample.rooms(), blue=[(row, column, 255)]).files["classes.bin"])
 
     def test_two_results_of_different_colours_moved_at_once(self):
         of = sample.edited(CORNER, wide=15.0)
@@ -149,7 +156,7 @@ class Runs(unittest.TestCase):
             got = self.as_cold(sample.rooms(), **moved)
             self.assertEqual(got.dirty, within(sample.LAKE_ROOM), moved)
 
-    def test_a_neighbour_that_failed_has_a_key_of_its_own(self):
+    def test_a_neighbour_that_failed_leaves_the_land_it_had_and_its_neighbour_is_solved_on_it(self):
         noted = sample.edited(CORNER, note="another word")
         bakes = self.bakes()
         got = bakes.run(noted, fail={FIRST})
@@ -157,7 +164,7 @@ class Runs(unittest.TestCase):
         self.assertNotIn(FIRST, got.solved)
         self.assertIn(EAST, got.solved)
         self.assertNotIn(("tile", planes_keep.tile_key(FIRST)), got.pieces)
-        self.assertNotIn(("cut", planes_keep.tile_key(FIRST)), got.pieces)
+        self.assertNotIn(("block", planes_keep.tile_key(FIRST)), got.pieces)
         after = bakes.run(noted)
         self.assertEqual(after.dirty, {FIRST})
         self.assertIn(EAST, after.solved)
@@ -167,7 +174,29 @@ class Runs(unittest.TestCase):
         noted = sample.edited(CORNER, note="another word")
         bakes = self.bakes()
         bakes.run(noted, fail={FIRST})
-        self.assertEqual(bakes.run(noted, fail={FIRST}).solved, set())
+        got = bakes.run(noted, fail={FIRST})
+        self.assertEqual((got.solved, got.laid), (set(), set()))
+
+    def test_a_tile_the_documents_refuse_leaves_no_trace(self):
+        failed = self.bakes(kept=False).run(sample.rooms(), fail={FIRST})
+        for jobs in (1, 3):
+            got = self.bakes(kept=False).run(sample.rooms(), refuse={FIRST}, jobs=jobs)
+            self.assertEqual(set(got.failed), {FIRST})
+            self.same(got, failed)
+            self.assertEqual(got.pieces, failed.pieces)
+
+    def test_a_killed_tile_stops_the_run_and_the_next_run_goes_on(self):
+        bakes = self.bakes(kept=False)
+
+        def killed(cells):
+            if cells == FAR_EAST:
+                os.kill(os.getpid(), signal.SIGKILL)
+        with self.assertRaises(RuntimeError):
+            bakes.run(sample.rooms(), jobs=2, solve_with=killed)
+        got = bakes.run(sample.rooms(), jobs=2)
+        self.assertIn(FAR_EAST, got.solved)
+        self.same(got, self.base)
+        self.assertEqual(got.pieces, self.base.pieces)
 
     def test_a_vanished_and_a_new_tile_and_another_order_solve_every_tile(self):
         fewer = {rid: room for rid, room in sample.rooms().items() if not (room["x"] >= FAR_EAST[0] and room["y"] >= FAR_EAST[2])}
@@ -195,31 +224,18 @@ class Runs(unittest.TestCase):
         with self.assertRaises(sample.Stopped):
             bakes.run(sample.rooms(), stop=3)
         got = bakes.run(sample.rooms())
-        self.assertEqual(got.solved, set(got.cells[3:]))
+        self.assertEqual((got.solved, got.laid), (set(got.cells[3:]), set(got.cells[3:])))
         self.same(got, self.base)
         self.assertEqual(got.pieces, self.base.pieces)
 
-    def test_a_kept_result_without_its_cuts_is_not_read_back(self):
+    def test_a_kept_result_without_its_block_is_not_read_back(self):
         bakes = self.bakes()
         with sqlite3.connect(bakes.store) as db:
-            db.execute("UPDATE piece SET hash=NULL, value=NULL WHERE kind='planes.land.cut' AND key=?", (planes_keep.tile_key(FIRST),))
+            db.execute("UPDATE piece SET hash=NULL, value=NULL WHERE kind='planes.land.block' AND key=?", (planes_keep.tile_key(FIRST),))
         db.close()
         got = bakes.run(sample.rooms())
         self.assertEqual(got.solved, {FIRST})
         self.assertEqual(got.pieces, self.base.pieces)
-
-
-class Near(unittest.TestCase):
-    def ask(self, laid):
-        return planes_keep.PieceKeep.near(types.SimpleNamespace(before=[[], [], [0, 1]], laid=laid, keys=["a", "b", "c"]), 2)
-
-    def test_a_key_is_not_asked_before_the_neighbours_are_done(self):
-        with self.assertRaises(planes_keep.TileReadError):
-            self.ask({0: {"c": "x"}})
-
-    def test_the_neighbours_stand_in_the_order_they_are_laid(self):
-        self.assertEqual(self.ask({1: {"c": "y"}, 0: {"c": "x"}}), [["a", "x"], ["b", "y"]])
-        self.assertEqual(self.ask({0: None, 1: {"c": "y"}}), [["a", planes_keep.FAILED], ["b", "y"]])
 
 
 class Seen(unittest.TestCase):
@@ -247,128 +263,46 @@ class Seen(unittest.TestCase):
             self.assertNotEqual(planes_keep.runs_digest(np.array(other, np.int32).reshape(-1, 4), levels, win), whole)
 
 
-class Cuts(unittest.TestCase):
-    """The first tile's result, changed in one thing at a time: wherever what the tile east of it may read of the laid land moves, the cut moves."""
+class LandSeen(unittest.TestCase):
+    """What a later tile's key says of the land its earlier neighbours left (tile_laying.Land.seen())."""
 
-    @classmethod
-    def setUpClass(cls):
-        cls.held = tempfile.TemporaryDirectory()
-        cls.addClassCleanup(cls.held.cleanup)
-        cls.reach = planes_keep.window_of(EAST, sample.BOX, sample.SHAPE)
-        cls.seen = planes_keep.seen_window(EAST, sample.BOX, sample.SHAPE)
-        cls.n = 0
+    def seen(self, res, tile=EAST):
+        cells = [FIRST, tile]
+        with tempfile.TemporaryDirectory() as made:
+            folder = os.path.join(made, "world")
+            sample.write(folder, sample.rooms())
+            land = sample.ground(folder, cells)
+            with self.assertRaises(planes_keep.TileReadError):
+                land.seen(1)
+            if res is None:
+                land.fail(0)
+            else:
+                block = land.lay(0, res, "key")
+                land.paste(0, block)
+                land.take(0, block)
+            return land.seen(1)
 
-    def ponds(self, levels, columns, look="river"):
-        """The first tile with water in upright strips: strip n over `columns`[n] (from, to: points of the whole grid), at `levels`[n]."""
+    def pond(self, kind, x=14, column=40):
         res = sample.blank(FIRST)
-        j0, _j1, i0, _i1 = res["win"]
-        game = res["game"]
-        label = game["water"]["_label"]
-        for n, (level, (left, right)) in enumerate(zip(levels, columns, strict=True)):
-            rid = str(500 + n)
-            label[60:90, left - i0:right - i0] = n + 1
-            game["rooms"][rid] = sample.record(rid, {"x": 14, "y": 20 + n})
-            game["water"]["_reaches"].append({"level": level, "kind": look, "points": 0, "rooms": [rid], "bbox": []})
-        game["water"]["_steps"] = sample.steps_of(label, game["water"]["_reaches"], (j0, i0))
-        res["land"] += 11.0
+        res["game"]["water"]["_label"][60:70, column:column + 8] = 1
+        res["game"]["rooms"]["500"] = sample.record("500", {"x": x, "y": 24})
+        res["game"]["water"]["_reaches"].append({"level": 6.0, "kind": kind, "points": 0, "rooms": ["500"], "bbox": []})
         return res
 
-    def view(self, res):
-        """What the tile east may read once `res` is laid: the land, the water by level, which rooms a river holds."""
-        type(self).n += 1
-        world = os.path.join(self.held.name, "world-%d" % self.n)
-        sample.write(world, sample.rooms())
-        pc = sample.context(world)
-        pc.start_keep()
-        sample.lay(pc, "T000", copy.deepcopy(res))
-        fine, water, levels, runs = pf.load_today(pc.keep)
-        j0, j1, i0, i1 = self.seen
-        wet, level = pf.water_window(runs, levels, j0, j1, i0, i1)
-        rivers = sorted(rid for rid, n in water["rooms"].items() if rid in res["game"]["rooms"] and water["reaches"][n - 1]["kind"] == "river"
-                        and EAST[0] - pf.MARGIN <= res["game"]["rooms"][rid]["cx"] <= EAST[1] + pf.MARGIN)
-        return digest_of([fine[j0:j1, i0:i1], wet, level, rivers])
+    def test_a_river_counts_by_its_room_though_its_water_lies_out_of_sight(self):
+        self.assertNotEqual(self.seen(self.pond("river")), self.seen(self.pond("lake")))
+        self.assertEqual(self.seen(self.pond("river", x=4)), self.seen(self.pond("lake", x=4)))
 
-    def cut(self, res):
-        return tile_cut.Laid(copy.deepcopy(res), sample.SHAPE, sample.BOX).cut(self.reach)
+    def test_a_neighbour_that_failed_leaves_the_surfaces_land(self):
+        self.assertNotEqual(self.seen(None), self.seen(sample.blank(FIRST)))
+        far = sample.blank(FIRST)
+        far["land"][:] = 90.0
+        self.assertNotEqual(self.seen(far), self.seen(sample.blank(FIRST)))
 
-    def moved(self, res, change):
-        """(whether what may be read moved, whether the cut moved) by `change` of the result."""
-        other = copy.deepcopy(res)
-        change(other)
-        return self.view(other) != self.view(res), self.cut(other) != self.cut(res)
-
-    def base(self):
-        i = self.seen[2]
-        return self.ponds([6.0, 5.8, 1.0], [(i - 4, i + 6), (i + 6, i + 14), (i + 14, i + 22)])
-
-    def test_the_cut_moves_with_everything_a_later_tile_may_read(self):
-        i = self.seen[2] - sample.blank(FIRST)["win"][2]
-
-        def level(res):
-            res["game"]["water"]["_reaches"][1]["level"] = 5.7
-
-        def kind(res):
-            res["game"]["water"]["_reaches"][0]["kind"] = "lake"
-
-        def land(res):
-            res["land"][20, i + 20] += 1.0
-
-        def dry(res):
-            res["game"]["water"]["_label"][60, i + 3] = 0
-
-        def fall(res):
-            for step in res["game"]["water"]["_steps"]:
-                step["drop"] = 0.5
-
-        def another_stand(res):
-            edge = res["core"][3] + 3
-            res["game"]["oid"][7] = "700"
-            res["game"]["owner"][20:24, edge:edge + 3] = 7
-
-        for change in (level, kind, land, dry, fall, another_stand):
-            self.assertEqual(self.moved(self.base(), change), (True, True), change.__name__)
-
-    def test_a_reach_counts_by_its_room_though_its_water_lies_outside(self):
-        left = self.reach[2] - 20
-        res = self.ponds([6.0], [(left, left + 8)])
-
-        def kind(other):
-            other["game"]["water"]["_reaches"][0]["kind"] = "lake"
-        self.assertEqual(self.moved(res, kind), (True, True))
-
-    def test_a_sheet_that_slopes_to_water_outside_the_reach_counts(self):
-        left = self.reach[2]
-        res = self.ponds([5.0, 4.2], [(left, left + 6), (left - 6, left)])
-        res["land"][:] = 4.6
-
-        def lower(other):
-            other["game"]["water"]["_reaches"][1]["level"] = 3.4
-        self.assertNotEqual(self.cut(res), self.cut(self.lowered(res, lower)))
-        far = self.ponds([5.0, 4.2], [(left, left + 6), (left - 14, left - 6)])
-        far["land"][:] = 4.6
-        self.assertEqual(self.cut(far), self.cut(self.lowered(far, lower)))
-
-    def lowered(self, res, change):
-        other = copy.deepcopy(res)
-        change(other)
-        return other
-
-    def test_what_a_result_does_outside_the_reach_leaves_the_cut(self):
-        res = self.base()
-
-        def land(other):
-            other["land"][60, 40] += 5.0
-
-        def a_reach_before_the_others(other):
-            water = other["game"]["water"]
-            water["_label"][water["_label"] > 0] += 1
-            water["_label"][120:126, 30:40] = 1
-            for step in water["_steps"]:
-                step["upper"], step["lower"] = step["upper"] + 1, step["lower"] + 1
-            water["_reaches"].insert(0, {"level": 3.0, "kind": "lake", "points": 0, "rooms": [], "bbox": []})
-
-        for change in (land, a_reach_before_the_others):
-            self.assertEqual(self.moved(res, change), (False, False), change.__name__)
+    def test_what_happens_out_of_sight_leaves_it(self):
+        moved = sample.blank(FIRST)
+        moved["land"][60, 40] += 5.0
+        self.assertEqual(self.seen(moved), self.seen(sample.blank(FIRST)))
 
 
 if __name__ == "__main__":

@@ -1,5 +1,5 @@
-"""A made-up land of eight planes tiles, solved by a stand-in and laid by the real code: planes_keep.PieceKeep says what is read back, planes_faces
-.write_world() lays, tile_cut.Laid says what a tile did in a later one's reach. The stand-in reads what a real solve reads (planes_region.py): the
+"""A made-up land of eight planes tiles, solved by a stand-in and laid by the real code: planes_faces_stage.TilesRun runs them, planes_keep.PieceKeep
+says what is read back, tile_laying.Land lays and pastes, tile_documents.fold() folds the documents. The stand-in reads what a real solve reads (planes_region.py): the
 heights and the water in planes_keep.seen_window(), the rooms of its window, and whether a room's water is a river; what it makes of a room stays
 within the cells the room lifts, so an edit moves the land where it is made and nowhere else.
 
@@ -11,12 +11,11 @@ import zlib
 
 import numpy as np
 
-from bake.planes import planes_faces as pf, planes_faces_stage as pfs, planes_keep
-from bake.planes.planes_context import PlanesContext, WorldKeep
+from bake.planes import planes_faces as pf, planes_faces_stage as pfs, planes_keep, tile_laying
+from bake.planes.planes_context import PlanesContext
 from bake.shared import store as store_mod
 from bake.shared.fineio import compress_fine
 from bake.shared.grid import FINE, UNIT
-from bake.shared.tile_order import CommitOrder
 
 SIZE = pfs.TILE_CELLS
 BLOCK = (0, 4 * SIZE - 1, 0, 2 * SIZE - 1)
@@ -72,8 +71,9 @@ def surface(points=()):
     return land
 
 
-def write(folder, of, points=(), kind="river", level=7.0):
-    """The world folder as the surface leaves it: one reach of `kind` at `level`, a pond at LAKE_ROOM."""
+def write(folder, of, points=(), kind="river", level=7.0, blue=(), stony=()):
+    """The world folder as the surface leaves it: one reach of `kind` at `level`, a pond at LAKE_ROOM. `blue`, `stony`: [(row, column, value)] of the
+    texels of the classes' and the paint's third byte."""
     os.makedirs(folder)
     row, column = (BOX["north"] - of[LAKE_ROOM]["y"]) * FINE, (of[LAKE_ROOM]["x"] - BOX["west"]) * FINE
     runs = np.array([(row + n, column, 8, 1) for n in range(8)], "<i4")
@@ -89,7 +89,10 @@ def write(folder, of, points=(), kind="river", level=7.0):
         else:
             meta["surface"][name] = spec
         with open(os.path.join(folder, file), "wb") as handle:
-            handle.write(zlib.compress(bytes(shape[0] * shape[1] * max(depth, 1)), 1))
+            grid = np.zeros((*shape, max(depth, 1)), np.uint8)
+            for row_, column_, value in {"classes": blue, "paint": stony}.get(name, ()):
+                grid[row_, column_, 2] = value
+            handle.write(zlib.compress(grid.tobytes(), 1))
     with open(os.path.join(folder, "height_fine.bin"), "wb") as handle:
         handle.write(compress_fine(surface(points).astype("<f2").tobytes()))
     with open(os.path.join(folder, "water.bin"), "wb") as handle:
@@ -135,7 +138,7 @@ def steps_of(label, reaches, origin):
 
 
 def solve(today, cells, of):
-    """The stand-in's result for one tile on the land `today` (planes_faces.load_today())."""
+    """The stand-in's result for one tile on the land `today` (tile_laying.Land.today())."""
     fine, water, levels, runs = today
     seen = planes_keep.SeenLand(fine, cells, BOX)
     runs = pf.runs_in(runs, *seen.win)
@@ -179,15 +182,15 @@ def solve(today, cells, of):
 
 
 def context(folder, of=None):
-    pc = PlanesContext(world=folder, world_out=folder, out=folder, mapxml="", keep=WorldKeep(folder))
+    pc = PlanesContext(world=folder, mapxml="")
     pc.global_planes.update({rid: (room["f"], 0.0, 0.0) for rid, room in (of or {}).items()})
-    pc.sea = pf.load_sea(pc.keep)
+    pc.sea = pf.load_sea(folder)
     return pc
 
 
-def lay(pc, key, res):
-    today = pf.load_today(pc.keep)
-    pf.write_world(pc, "newstyle", today[0], today[1], today[3], {key: res})
+def ground(folder, cells):
+    """The land of the world folder with nothing laid on it."""
+    return tile_laying.Land(folder, cells, pfs.earlier_near(cells, pf.READ_CELLS), pf.load_sea(folder), [])
 
 
 def files_of(folder):
@@ -205,59 +208,49 @@ class Bakes:
         self.folder, self.store, self.runs = folder, store, 0
         os.makedirs(folder, exist_ok=True)
 
-    def run(self, of, fail=(), order=None, jobs=1, stop=None, **land):
-        """One run: the files it leaves, `dirty` and `solved` as sets of tiles (their cells), the store's pieces."""
+    def run(self, of, fail=(), refuse=(), order=None, jobs=1, stop=None, solve_with=None, **land):
+        """One run: the files it leaves, `dirty`, `solved`, `laid` as sets of tiles (their cells), `failed` {tile: its error}, the store's pieces. `fail`
+        the tiles whose solve raises, `refuse` those whose record the documents do not take, `stop` the count of tiles after which the run is stopped,
+        solve_with(cells) called before each solve, in its process."""
         self.runs += 1
         world = os.path.join(self.folder, "world-%d" % self.runs)
         write(world, of, **land)
         cells = order or tiles(of)
-        pc = context(world, of)
-        pc.start_keep()
+        pc, laid_on = context(world, of), ground(world, cells)
         coarse = np.zeros((SHAPE[0] // 4, SHAPE[1] // 4), np.float32)
         inputs = {"map": {s["id"]: s for s in specs(of)}, "specs": specs(of), "box": BOX, "coarse": coarse}
         store = store_mod.Store(self.store)
+
+        def solved(k):
+            if solve_with is not None:
+                solve_with(cells[k])
+            if cells[k] in fail:
+                raise ValueError("made to fail")
+            return {}, solve(laid_on.today(k), cells[k], of), {}
+
+        def check(k, block):
+            taken(k, block)
+            if cells[k] in refuse:
+                raise ValueError("made to be refused")
         try:
             kept = planes_keep.PieceKeep("planes.land", os.path.join(self.folder, "scratch-%d" % self.runs), cells, BOX, lambda line: None, pc, inputs, {},
-                                         world, {"up_land": types.SimpleNamespace(coarse=coarse)}, pf.load_today(pc.keep),
-                                         pfs.earlier_near(cells, pf.READ_CELLS), store=store)
-            rows, laid = {}, []
-            order = CommitOrder(lambda: pf._live_json(pc.keep, "water.json"), {"water rooms": lambda: pf._live_json(pc.keep, "water.json")["rooms"]})
+                                         world, {"up_land": types.SimpleNamespace(coarse=coarse)}, laid_on.surface(), store=store)
+            taken, laid_on.check = laid_on.check, check
+            made = pfs.TilesRun([(c, 1) for c in cells], laid_on, kept, solved, lambda line: None)
 
-            def work(k):
-                got = kept.replay(k)
-                if got is not None:
-                    return got
-                if cells[k] in fail:
-                    return "failed", "made to fail", "", None
-                res = solve(pf.load_today(pc.keep), cells[k], of)
-                kept.save(k, ("solved", {}, res))
-                return "solved", {}, res, None
-
-            def commit(k, outcome, *_):
-                order.before(k)
-                if outcome[0] == "failed":
-                    rows[k] = {"failed": True}
-                    kept.failed(k)
-                else:
-                    lay(pc, "T%03d" % k, outcome[2])
-                    kept.committed(k)
-                order.after(k)
-                laid.append(k)
-                if len(laid) == stop:
-                    kept.rec.close()
+            def progress():
+                if len(laid_on.laid) + len(made.failures) == stop:
                     raise Stopped
-            if jobs == 1:
-                for k in range(len(cells)):
-                    commit(k, work(k))
-            else:
-                pfs.tiles_side_by_side([(c, 1) for c in cells], jobs, work, commit, pf.READ_CELLS)
-            runs, moved = order.finish(np.frombuffer(pf.world_raw(pc.keep, "water.bin", "zlib"), "<i4").reshape(-1, 4))
-            if moved:
-                pf._put_raw(pc.keep, world, "water.bin", np.ascontiguousarray(runs.astype("<i4")).tobytes(), "zlib")
-            kept.finish(rows)
-            pf.flush_world(pc.keep)
-            pieces = {(name, key): data for name in ("tile", "cut", "tile_in") for key, data in store.reader().all_bytes("planes.land." + name).items()}
-            return types.SimpleNamespace(files=files_of(world), dirty={c for k, c in enumerate(cells) if k not in kept.reuse},
-                                         solved={cells[k] for k in kept.solved}, cells=cells, pieces=pieces)
+            made._progress = progress
+            try:
+                made.run(jobs)
+            except BaseException:
+                kept.rec.close()
+                raise
+            kept.finish()
+            laid_on.write()
+            pieces = {(name, key): data for name in ("tile", "block", "tile_in") for key, data in store.reader().all_bytes("planes.land." + name).items()}
+            return types.SimpleNamespace(files=files_of(world), dirty={c for k, c in enumerate(cells) if k not in kept.reuse}, solved={cells[k] for k in kept.solved},
+                                         laid={cells[k] for k in kept.laid}, failed={cells[k]: why[0] for k, why in made.failures.items()}, cells=cells, pieces=pieces)
         finally:
             store.close()

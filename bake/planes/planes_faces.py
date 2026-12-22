@@ -26,24 +26,20 @@ The method (section 5.1 with the user's decisions of 2026-10-19):
 from __future__ import annotations
 
 import collections
-import hashlib
 import json
 import math
 import os
 import re
-import shutil
 import sys
 import time
 
 import numpy as np
 
-from bake.shared import exit_rule  # noqa: E402
 from bake.planes import abrupt_face, canyon_planes
 from bake.sockets import waterway
 from bake.surface import surface_window
 from bake.surface import surface_plates
 from bake.surface import surface_cuts
-from bake.inputs import core_claims  # noqa: E402
 from bake.shared.surface_recipe import UNIT  # noqa: E402
 from bake.shared.ctx import pt_of  # noqa: E402
 from bake.shared.noise import smoothstep  # noqa: E402
@@ -51,11 +47,8 @@ from bake.water import water_verdict
 from bake.water import water_joins
 from bake.water import wade  # noqa: E402
 from bake.land.water_links import gap_touch, water_links
-from bake.side_plan import side_record  # noqa: E402
-from bake.shared import land_samples  # noqa: E402
 from bake.water import water_model
-from bake.land import arda_rivers
-from bake.shared import land_codecs, lexicon, vocab, words  # noqa: E402
+from bake.shared import lexicon, vocab, words
 from bake.shared import sea_cells
 from bake.shared.common import WATER_TERRAINS, UnionFind  # noqa: E402,F401
 from bake.shared.grid import FINE, STEP_MAX, TUNING, rects_meet, shift  # noqa: E402
@@ -243,126 +236,10 @@ def load_descs(map_path):
     return {r.id: (r.name, r.desc.replace("\n", " "), list(r.loadflags), []) for r in mapxml.rooms_of(map_path)}
 
 
-def load_today(keep):
-    """Today's world as a tile reads it: (the fine land, water.json, the reaches' levels, the water runs). While kept (keep.data) the land and
-    water.json are the live ones that write_world() patches, nothing copied: a tile reads its window out of them, and only its result changes the
-    world. The land and the runs are read only, so a tile that writes into them fails, in a process of its own as in the stage's. Asked once before
-    the tiles fork, it unpacks the land for all of them."""
-    meta = _live_json(keep, "world.json")["height_fine"]
-    fine = _live_array(keep, meta["file"], meta["codec"], "<f2", (meta["height"], meta["width"]))[:]
-    fine.flags.writeable = False
-    doc = _live_json(keep, "water.json")
-    levels = np.zeros(len(doc["reaches"]) + 1, np.float32)
-    for r in doc["reaches"]:
-        levels[r["id"]] = r["level"]
-    return fine, doc, levels, np.frombuffer(world_raw(keep, "water.bin", "zlib"), "<i4").reshape(-1, 4)
-
-
-def world_json(keep, name):
-    """A JSON file of WORLD as json.load() reads it (the kept text, when kept)."""
-    kept = keep.data
-    if kept is not None and name in kept:
-        value = kept[name]
-        return json.loads(value if isinstance(value, str) else json.dumps(value))
-    with open(os.path.join(keep.folder, name)) as handle:
+def world_json(folder, name):
+    """A JSON file of the world folder, parsed."""
+    with open(os.path.join(folder, name)) as handle:
         return json.load(handle)
-
-
-def _live_json(keep, name):
-    """While kept: the JSON file of WORLD as the live document write_world() changes in place (its text parsed once); else a fresh copy.
-    What goes into it must be what json.loads() would give back (str keys, lists, plain numbers: _plain())."""
-    kept = keep.data
-    if kept is None:
-        return world_json(keep, name)
-    value = kept.get(name)
-    if not isinstance(value, dict):
-        value = kept[name] = world_json(keep, name)
-    return value
-
-
-def _live_array(keep, name, codec, dtype, shape):
-    """While kept: the binary file of WORLD as the live array write_world() patches in place (read once); else a fresh copy."""
-    kept = keep.data
-    value = kept.get(name) if kept is not None else None
-    if isinstance(value, np.ndarray):
-        return value
-    value = np.frombuffer(world_raw(keep, name, codec), dtype).reshape(shape).copy()
-    if kept is not None:
-        kept[name], keep.codec[name] = value, codec
-    return value
-
-
-def _plain(value):
-    """`value` as json.loads(json.dumps(value)) gives it back: what a live document may hold."""
-    return json.loads(json.dumps(value))
-
-
-def world_raw(keep, name, codec):
-    """A compressed file of WORLD, uncompressed (codec "zlib" or "zstd"; the kept bytes, when kept)."""
-    kept = keep.data
-    if kept is not None and name in kept:
-        value = kept[name]
-        return np.ascontiguousarray(value).tobytes() if isinstance(value, np.ndarray) else value
-    with open(os.path.join(keep.folder, name), "rb") as handle:
-        data = handle.read()
-    if codec == "zstd":
-        from compression import zstd
-        return zstd.decompress(data)
-    import zlib
-    return zlib.decompress(data)
-
-
-def _put_raw(keep, folder, name, raw, codec):
-    """write_world()'s compressed file: kept, or written as before (zlib level 6, zstd's default)."""
-    kept = keep.data
-    if kept is not None:
-        kept[name], keep.codec[name] = raw, codec
-        keep.written.add(name)
-        return
-    import zlib
-    from bake.shared.fineio import compress_fine
-    with open(os.path.join(folder, name), "wb") as handle:
-        handle.write(zlib.compress(raw, 6) if codec == "zlib" else compress_fine(raw))
-
-
-def _put_json(keep, folder, name, value, **options):
-    kept = keep.data
-    if kept is not None:
-        kept[name] = json.dumps(value, **options)
-        keep.written.add(name)
-        return
-    write_json(os.path.join(folder, name), value, **options)
-
-
-def flush_world(keep):
-    """The kept files written into WORLD, as the last write_world() would have written them: the binary files compressed, then
-    world.json with the compressed sizes write_world() records (the fine grid's, the paint classes'); then nothing is kept."""
-    if not keep.data:
-        keep.stop()
-        return
-    kept = {name: value for name, value in keep.data.items() if name in keep.written}
-    codecs = {name: keep.codec[name] for name in kept if name in keep.codec}
-    keep.stop()
-    meta = kept.get("world.json")
-    meta = json.loads(meta) if isinstance(meta, str) else meta
-    for name, value in kept.items():
-        if name in codecs:
-            raw = np.ascontiguousarray(value).tobytes() if isinstance(value, np.ndarray) else value
-            _put_raw(keep, keep.folder, name, raw, codecs[name])
-            if isinstance(value, np.ndarray) and meta is not None:
-                for spec in (meta["height_fine"], meta["surface"]["paint"]["classes"]):
-                    if spec["file"] == name:
-                        spec["sha256"] = hashlib.sha256(raw).hexdigest()
-    if meta is not None:
-        for spec in (meta["height_fine"], meta["surface"]["paint"]["classes"]):
-            if spec["file"] in codecs:
-                spec["bytes"] = os.path.getsize(os.path.join(keep.folder, spec["file"]))
-    for name, value in kept.items():
-        if name not in codecs and name != "world.json":
-            with open(os.path.join(keep.folder, name), "w") as handle:
-                handle.write(value if isinstance(value, str) else json.dumps(value))
-    if meta is not None:
-        write_json(os.path.join(keep.folder, "world.json"), meta, indent=1)
 
 
 def runs_in(runs, j0, j1, i0, i1):
@@ -1313,7 +1190,7 @@ def room_cell_mask(C, cellx, celly, inputs):
 
 def core_rim(c0, c1, c2, c3):
     """The rim (surface.json `rim`, surface_plates.RIM_BEARINGS radii in units) of the plate made on the core box (c0, c1, c2, c3) (points on
-    the whole grid, end exclusive): its eased box radii round the box's middle. The one rule: write_world()'s plate move and the planes stage's
+    the whole grid, end exclusive): its eased box radii round the box's middle. The one rule: the laying's plate move (tile_documents.moved_plate()) and the planes stage's
     growth toward a way down's opening (planes_region.core_holding_opening(), FIX.731) both ask it."""
     hx, hy = (c1 - 1 - c0) / 2.0 * UNIT, (c3 - 1 - c2) / 2.0 * UNIT
     return surface_plates.eased_rim(box_radii(hx, hy))
@@ -1321,7 +1198,7 @@ def core_rim(c0, c1, c2, c3):
 
 def box_radii(hx, hy, inset=0.02):
     """box_radii_made(), kept per (hx, hy, inset): a pure function of them, asked again for every plate of the same core size (B7: about
-    a sixth of the stage's write_world() before)."""
+    a sixth of the laying before)."""
     return list(_box_radii_kept(hx, hy, inset))
 
 
@@ -1372,19 +1249,12 @@ def box_radii_made(hx, hy, inset=0.02):
     return radii
 
 
-def write_json(path, value, **options):
-    """json.dump(value, open(path, "w"), **options) in one piece: json.dumps() encodes in C where json.dump() runs the encoder in Python,
-    and the text is the same (B7: the stage wrote four large documents a tile)."""
-    with open(path, "w") as handle:
-        handle.write(json.dumps(value, **options))
-
-
-def load_sea(keep):
+def load_sea(folder):
     """Load the sea mask once for the planes stage, with an all-dry fallback."""
-    path = os.path.join(keep.folder, sea_cells.MASK_FILE)
-    meta = world_json(keep, "world.json")
+    path = os.path.join(folder, sea_cells.MASK_FILE)
+    meta = world_json(folder, "world.json")
     if os.path.exists(path):
-        return sea_cells.read_sea_mask(keep.folder, meta["classes"])
+        return sea_cells.read_sea_mask(folder, meta["classes"])
     return np.zeros((1, 1), bool)
 
 
@@ -1397,13 +1267,13 @@ def sea_points(sea, j0, j1, i0, i1):
     return out if m.shape != (1, 1) else np.zeros((j1 - j0, i1 - i0), bool)
 
 
-def load_aprons(keep):
+def load_aprons(folder):
     """The open-water sides of the rooms of water (D3, surface.json features.open_water) as masks of fine points: [(j0, j1, i0, i1, mask)]
     of each side's apron (bake/open_sides.apron(): the room's half by the side and OPEN_APRON units past it), where the water stage left
     no bank and its water runs out over the side. Read once by the stage (PlanesContext.aprons)."""
     from bake.side_plan import open_sides as OS
-    surface = world_json(keep, "surface.json")
-    meta = world_json(keep, "world.json")
+    surface = world_json(folder, "surface.json")
+    meta = world_json(folder, "world.json")
     box, plates, out = meta["box"], surface.get("plates") or {}, []
     for entry in (surface.get("features") or {}).get("open_water") or []:
         plate = plates.get(str(entry["room"]))
@@ -1426,518 +1296,3 @@ def apron_points(aprons, j0, j1, i0, i1):
         if r0 < r1 and c0 < c1:
             out[r0 - j0:r1 - j0, c0 - i0:c1 - i0] |= m[r0 - a0:r1 - a0, c0 - b0:c1 - b0]
     return out
-
-
-BAR_STONY = 220
-BANK_SIDE_LEAST = 6
-BANK_STRIP = 2.5
-
-
-def bank_records(game, cut_banks, bars, origin, box):
-    """{land room: {side letter: "cut" | "bar"}} of the tile's own land rooms (game reg_ids, not water, not a bridge): a side whose strip
-    (BANK_STRIP units either side of it, within its length) holds BANK_SIDE_LEAST points of the tile's cut banks, else of its bars
-    (FEAT.91 package 12: what the client reads to draw the side as that bank, not a bank of boulders)."""
-    if cut_banks is None or bars is None:
-        return {}
-    j0, i0 = origin
-    H, W = bars.shape
-    out = {}
-    rooms, klass = game.get("rooms") or {}, game.get("klass") or {}
-    for rid in game.get("reg_ids") or []:
-        r = rooms.get(rid)
-        if r is None or klass.get(rid) in ("water", "bridge") or r.get("rect") is None:
-            continue
-        w, s_, ww, hh = r["rect"]
-        for letter, (x0, x1, y0, y1) in (("w", (w, w, s_, s_ + hh)), ("e", (w + ww, w + ww, s_, s_ + hh)),
-                                         ("s", (w, w + ww, s_, s_)), ("n", (w, w + ww, s_ + hh, s_ + hh))):
-            pad = BANK_STRIP / 16.0
-            ia = int(np.floor((x0 - pad - box["west"] + 0.5) * FINE)) - i0
-            ib = int(np.ceil((x1 + pad - box["west"] + 0.5) * FINE)) - i0
-            ja = int(np.floor((box["north"] + 0.5 - (y1 + pad)) * FINE)) - j0
-            jb = int(np.ceil((box["north"] + 0.5 - (y0 - pad)) * FINE)) - j0
-            ia, ib, ja, jb = max(ia, 0), min(ib, W), max(ja, 0), min(jb, H)
-            if ia >= ib or ja >= jb:
-                continue
-            if int(cut_banks[ja:jb, ia:ib].sum()) >= BANK_SIDE_LEAST:
-                out.setdefault(rid, {})[letter] = "cut"
-            elif int(bars[ja:jb, ia:ib].sum()) >= BANK_SIDE_LEAST:
-                out.setdefault(rid, {})[letter] = "bar"
-    return out
-
-
-SEA_SAME_LEVEL = 0.02
-
-
-def sea_mark(reach, sea_was):
-    """{"sea": True} for a tile's reach (its rooms, level) holding a room the water stage made the sea's water (`sea_was` {room: the sea's
-    level}) at that level, else {}. The tiles re-solve the water into reaches of their own: the tributary at the Iron Bridge (900, 901, reach
-    2364 of the combined trial 00424d2de) stood at the sea's level, joined to it, but lost the mark and was drawn as a murky river beside
-    the sea's water, a straight seam of colour on the cell's line under the bridge (FIX.271)."""
-    for q in reach.get("rooms") or ():
-        if q in sea_was and abs(float(reach.get("level", np.nan)) - sea_was[q]) <= SEA_SAME_LEVEL:
-            return {"sea": True}
-    return {}
-
-
-def core_points(res):
-    """A result's own cells as points of the whole grid (rows from, to, columns from, to)."""
-    j0, _j1, i0, _i1 = res["win"]
-    a, b, c, d = res["core"]
-    return j0 + a, j0 + b, i0 + c, i0 + d
-
-
-def own_weight(res):
-    """(the points of a result's own cells, the weight of its land) over its window: 1 there, easing out round them, 0 on another tile's stands
-    and at the window's held edge. The old water and the sea take their points out where it is laid (_write_world())."""
-    a, b, c, d = res["core"]
-    game = res["game"]
-    owned = game["owner"]
-    ins = np.zeros(owned.shape, bool)
-    ins[a:b, c:d] = True
-    weight = tile_blend(ins)
-    own, foreign = set(game["reg_ids"]), np.zeros(owned.shape, bool)
-    for index, rid in game["oid"].items():
-        if rid not in own:
-            foreign |= owned == index
-    weight[~ins & foreign] = 0.0
-    weight[:EDGE_HELD, :] = weight[-EDGE_HELD:, :] = 0.0
-    weight[:, :EDGE_HELD] = weight[:, -EDGE_HELD:] = 0.0
-    return ins, weight
-
-
-def laid_steps(res):
-    """The steps of a result's water as they are laid, `upper` and `lower` in the result's own numbers: the lip and foot points on its own
-    cells; a step with none of one of them is not laid."""
-    J0, J1, I0, I1 = core_points(res)
-    out = []
-    for step in res["game"]["water"]["_steps"]:
-        lip, foot = ([q for q in step[part] if J0 <= q[1] < J1 and I0 <= q[0] < I1] for part in ("lip", "foot"))
-        if lip and foot:
-            out.append(dict(step, lip=lip, foot=foot, width=round(len(lip) * UNIT, 1)))
-    return out
-
-
-def bed_box(cores, shape):
-    """The part of the grid (rows from, to, columns from, to) water_verdict.sheet_beds() works on for these own cells: whole blocks from the grid's
-    corner, so a bed is the same whatever part it is made in."""
-    block, pad = water_verdict.TILE, water_verdict.TILE_PAD
-    return (max(0, (min(c[0] for c in cores) - pad) // block * block), min(shape[0], max(c[1] for c in cores) + pad),
-            max(0, (min(c[2] for c in cores) - pad) // block * block), min(shape[1], max(c[3] for c in cores) + pad))
-
-
-def write_world(pc, name, fine_today, wdoc, runs_today, results):
-    """A patched copy of today's data/world for the two windows (less their held edge): height_fine.bin; water.bin and water.json (the new
-    reaches with their rooms, points, bbox and flow, their steps, the water rooms' reaches; today's runs and steps in the windows gone);
-    classes.bin's water channel from the new label; heights.json (the solved rooms' floors, their sides' kinds and flat cores from the new
-    planes and faces, the bridges' decks in `fixed`); surface.json's plates (floor and tilt of the solved rooms, the decks); cuts.bin with no
-    cut in the windows; world.json's counts."""
-    import zlib
-    from compression import zstd
-    folder = pc.world_out or os.path.join(pc.out, "world_" + name)
-    os.makedirs(folder, exist_ok=True)
-    keep = pc.keep
-    if keep.data is None:
-        return _write_world(pc, folder, fine_today.copy(), json.loads(json.dumps(wdoc)), runs_today, results, None)
-    meta = _live_json(keep, "world.json")
-    hspec = meta["height_fine"]
-    fine = _live_array(keep, hspec["file"], hspec["codec"], "<f2", (hspec["height"], hspec["width"]))
-    undo = _Undo(results, fine)
-    try:
-        return _write_world(pc, folder, fine, _live_json(keep, "water.json"), runs_today, results, undo)
-    except BaseException:
-        undo.restore()
-        raise
-
-
-class _Undo:
-    """What write_world() changes of the live world (the arrays in the tiles' windows, the documents' entries it touches), kept to put
-    back when it fails part way."""
-
-    def __init__(self, results, fine):
-        self.arrays, self.entries, self.lists, self.seen = [], [], [], set()
-        rows = [r["win"] for r in results.values()]
-        self.box = (min(r[0] for r in rows), max(r[1] for r in rows), min(r[2] for r in rows), max(r[3] for r in rows)) if rows else None
-        self.window(fine)
-
-    def window(self, array):
-        """`array`'s points over the windows (a grid of fine points), kept."""
-        if self.box is not None:
-            sl = (slice(self.box[0], self.box[1]), slice(self.box[2], self.box[3]))
-            self.arrays.append((array, sl, array[sl].copy()))
-
-    def whole(self, array):
-        self.arrays.append((array, slice(None), array.copy()))
-
-    def entry(self, mapping, key, copy=_plain):
-        """mapping[key] as it is now (a copy; absent: removed again), the first time it is named."""
-        if (id(mapping), key) not in self.seen:
-            self.seen.add((id(mapping), key))
-            self.entries.append((mapping, key, copy(mapping[key]) if key in mapping else _Undo))
-
-    def length(self, items):
-        """The list `items` cut back to its length now."""
-        self.lists.append((items, len(items)))
-
-    def restore(self):
-        for array, sl, kept in reversed(self.arrays):
-            array[sl] = kept
-        for mapping, key, value in reversed(self.entries):
-            if value is _Undo:
-                mapping.pop(key, None)
-            else:
-                mapping[key] = value
-        for items, n in self.lists:
-            del items[n:]
-
-
-def _map_reach_rooms(reach, rooms, room_reaches, core, box, sea, sea_per):
-    mapped = 0
-    for rid in reach["rooms"]:
-        room = rooms.get(rid)
-        if room is None or not water_model.paints_room(room, box, core, FINE):
-            continue
-        if rid in room_reaches and sea_cells.touches_sea(sea, box, sea_per, room["cx"], room["cy"]):
-            continue
-        room_reaches[rid] = reach["id"]
-        mapped += 1
-    return mapped
-
-
-def _write_world(pc, folder, fine, doc, runs, results, undo):
-    """write_world() on `fine` and `doc` (changed in place); `undo`: a _Undo while kept (the files live, nothing compressed or
-    hashed here: flush_world()), None: every file read and put whole."""
-    heights = _live_json(pc.keep, "heights.json")
-    surface = _live_json(pc.keep, "surface.json")
-    meta = _live_json(pc.keep, "world.json")
-    cspec = meta["classes"]
-    classes = _live_array(pc.keep, cspec["file"], "zlib", np.uint8, (cspec["height"], cspec["width"], 4))
-    cuts_spec = meta["surface"]["cuts"]
-    cuts = _live_array(pc.keep, cuts_spec["file"], "zlib", np.uint8, (cuts_spec["height"], cuts_spec["width"]))
-    rspec = meta["surface"]["rock"]
-    rock = _live_array(pc.keep, rspec["file"], "zlib", np.uint8, (rspec["height"], rspec["width"], 2))
-    pspec = meta["surface"]["paint"]["classes"]
-    pcl = _live_array(pc.keep, pspec["file"], "zlib", np.uint8, (pspec["height"], pspec["width"], 4))
-    if undo is not None:
-        undo.whole(classes)
-        undo.window(cuts)
-        undo.whole(rock)
-        undo.whole(pcl)
-        undo.entry(doc, "steps", list)
-        undo.entry(doc, "rooms", dict)
-        undo.length(doc["reaches"])
-        for res in results.values():
-            g = res["game"]
-            for rid in g["win_ids"]:
-                undo.entry(heights["rooms"], rid)
-                undo.entry(heights["fixed"], rid)
-                undo.entry(surface["plates"], rid)
-            for rid in g.get("rock_foot", {}):
-                undo.entry(surface["plates"], rid)
-        if "borders" in surface:
-            undo.entry(surface["borders"], "banks")
-        else:
-            undo.entry(surface, "borders")
-        for spec, key in ((meta["height_fine"], "codec"), (meta["height_fine"], "bytes"), (pspec, "bytes"), (meta["surface"]["water"], "runs_count"),
-                          (meta["surface"]["water"], "reaches"), (meta["surface"]["water"], "steps")):
-            undo.entry(spec, key)
-    new_runs = []
-    report = {"reaches_added": 0, "steps_added": 0, "steps_removed": 0, "water_rooms_mapped": 0, "floors": 0, "sides_changed": 0, "cores": 0,
-              "decks": {}, "class_texels": 0, "cut_bits_cleared": 0}
-    E = EDGE_HELD
-    box = meta["box"]
-    box_w, box_n = box["west"], box["north"]
-    sea_per = sea_cells.mask_texels_per_cell(meta)
-    sea_was = {q: doc["reaches"][k - 1]["level"] for q, k in doc["rooms"].items()
-               if 0 < k <= len(doc["reaches"]) and doc["reaches"][k - 1].get("sea")}
-    for key, res in results.items():
-        j0, j1, i0, i1 = res["win"]
-        h = res["land"]
-        g = res["game"]
-        ins, wgt = own_weight(res)
-        wet_old = water_window(runs, np.zeros(1 + max(int(runs[:, 3].max()) if len(runs) else 0, 1), np.float32), j0, j1, i0, i1)[0]
-        wgt[~ins & wet_old] = 0.0
-        sea = sea_points(pc.sea, j0, j1, i0, i1) | apron_points(pc.aprons, j0, j1, i0, i1)
-        wgt[sea] = 0.0
-        old_land = fine[j0:j1, i0:i1].astype(np.float32)
-        fine[j0:j1, i0:i1] = (old_land + (h - old_land) * wgt).astype(np.float16)
-        J0, J1, I0, I1 = core_points(res)
-        report["cut_bits_cleared"] += int(np.count_nonzero(cuts[J0:J1, I0:I1] & 3))
-        cuts[J0:J1, I0:I1] = 0
-        inside = lambda j, i: J0 <= j < J1 and I0 <= i < I1
-        hit = (runs[:, 0] >= J0) & (runs[:, 0] < J1) & (runs[:, 1] < I1) & (runs[:, 1] + runs[:, 2] > I0)
-        pieces = [runs[~hit]]
-        for r_, a_, n_, k_ in runs[hit]:
-            if a_ < I0:
-                pieces.append(np.array([[r_, a_, I0 - a_, k_]], runs.dtype))
-            if a_ + n_ > I1:
-                pieces.append(np.array([[r_, I1, a_ + n_ - I1, k_]], runs.dtype))
-            seg = sea[r_ - j0, max(a_, I0) - i0:min(a_ + n_, I1) - i0] if j0 <= r_ < j1 else np.zeros(0, bool)
-            q_ = 0
-            while q_ < len(seg):
-                if not seg[q_]:
-                    q_ += 1
-                    continue
-                q1_ = q_
-                while q1_ < len(seg) and seg[q1_]:
-                    q1_ += 1
-                pieces.append(np.array([[r_, max(a_, I0) + q_, q1_ - q_, k_]], runs.dtype))
-                q_ = q1_
-        runs = np.vstack(pieces)
-        before = len(doc["steps"])
-        doc["steps"] = [st for st in doc["steps"] if not any(inside(int(q[1]), int(q[0])) for q in st.get("lip", []) + st.get("foot", []))]
-        report["steps_removed"] += before - len(doc["steps"])
-        label = g["water"]["_label"].copy()
-        label[~ins | sea] = 0
-        base = len(doc["reaches"])
-        g["_reach_base"] = base
-        for n_, rch in enumerate(g["water"]["_reaches"]):
-            e = dict(rch)
-            e["id"] = base + n_ + 1
-            e.update(sea_mark(rch, sea_was))
-            m = label == n_ + 1
-            e["points"] = int(m.sum())
-            if e["points"]:
-                js_, is__ = np.nonzero(m)
-                e["bbox"] = [int(is__.min() + i0), int(js_.min() + j0), int(is__.max() + i0), int(js_.max() + j0)]
-            else:
-                e["bbox"] = []
-            e = _plain(e)
-            doc["reaches"].append(e)
-            report["water_rooms_mapped"] += _map_reach_rooms(e, g["rooms"], doc["rooms"],
-                                                            (J0, J1, I0, I1), box, pc.sea, sea_per)
-        report["reaches_added"] += len(g["water"]["_reaches"])
-        for st in laid_steps(res):
-            doc["steps"].append(_plain(dict(st, upper=base + st["upper"], lower=base + st["lower"])))
-            report["steps_added"] += 1
-        for jj in range(label.shape[0]):
-            row = label[jj]
-            ii = 0
-            while ii < len(row):
-                if row[ii] == 0:
-                    ii += 1
-                    continue
-                k = ii
-                while k < len(row) and row[k] == row[ii]:
-                    k += 1
-                new_runs.append((j0 + jj, i0 + ii, k - ii, base + int(row[ii])))
-                ii = k
-        lake, far = np.zeros(len(g["water"]["_reaches"]) + 1, bool), arda_rivers.far_kept(pc.keep.folder, classes.shape[:2])
-        for n_, rch in enumerate(g["water"]["_reaches"]):
-            lake[n_ + 1] = rch["kind"] in ("lake", "shallow")
-        tj0, tj1, ti0, ti1 = (J0 + 3) // 4, J1 // 4, (I0 + 3) // 4, I1 // 4
-        for tj in range(tj0, tj1):
-            for ti in range(ti0, ti1):
-                if pc.sea is not None and pc.sea.shape != (1, 1) and pc.sea[tj, ti]:
-                    continue
-                blk = label[tj * 4 - j0:tj * 4 - j0 + 4, ti * 4 - i0:ti * 4 - i0 + 4]
-                share = float((blk > 0).mean())
-                v = max(int(land_codecs.river_paint(share)), int(far[tj, ti]))
-                if share >= 0.25 and lake[np.bincount(blk[blk > 0]).argmax()]:
-                    v = land_codecs.WATER_LAKE
-                elif share < 0.25 and classes[tj, ti, 2] == land_codecs.WATER_SEA:
-                    v = land_codecs.WATER_SEA
-                if classes[tj, ti, 2] != v:
-                    report["class_texels"] += 1
-                classes[tj, ti, 2] = v
-        planes, klass, rooms = g["planes"], g["klass"], g["rooms"]
-        rank = {"F": 0, "S": 1, "T": 2, "C": 3}
-        letters = collections.defaultdict(dict)
-        walked_sides = set()
-        reg, held = set(g["reg_ids"]), set(g["held"])
-        for sk in g["side_kinds"]:
-            if sk["a"] not in reg and sk["b"] not in reg:
-                continue
-            if sk["kind"] == "face":
-                ch = "C" if sk["angle"] >= 75.0 else "T"
-            elif sk["kind"] == "walk":
-                ch = "T" if sk.get("stair") else ("F" if sk["drop"] < 0.3 else "S")
-            else:
-                ch = "F" if sk["drop"] < 0.3 else "S"
-            for rid, l in ((sk["a"], sk["side"]), (sk["b"], {"n": "s", "s": "n", "e": "w", "w": "e"}[sk["side"]])):
-                old = letters[rid].get(l)
-                if old is None or rank[ch] > rank[old]:
-                    letters[rid][l] = ch
-                if sk["kind"] == "walk":
-                    walked_sides.add((rid, l))
-        for rid, l in g.get("ledge_sides", {}).items():
-            letters[rid][l] = "C"
-        owner, oid = g["owner"], g["oid"]
-        k_of = {v: k for k, v in oid.items()}
-        rects_ = {o: rooms[o].get("rect") for o in g["win_ids"] if o in rooms}
-        mates = core_claims.Mates(k_of, rects_, g.get("core_box", {}))
-        for rid in g["win_ids"]:
-            f, gx, gy = planes[rid]
-            if klass[rid] == "bridge":
-                if rid not in reg:
-                    continue
-                heights["fixed"].setdefault(rid, {"kind": "bridge"})["floor"] = round(float(f), 4)
-                if rid in surface["plates"]:
-                    surface["plates"][rid]["f"] = round(float(f), 4)
-                report["decks"][rid] = round(float(f), 3)
-                continue
-            e = heights["rooms"].get(rid)
-            if e is None:
-                continue
-            if rid not in held:
-                e["floor"] = round(float(f), 4)
-                report["floors"] += 1
-                if rid in surface["plates"]:
-                    surface["plates"][rid]["f"] = round(float(f), 4)
-                    surface["plates"][rid]["tilt"] = [round(float(gx), 4), round(float(gy), 4)]
-            if rid in letters and "sides" in e:
-                before = e["sides"]
-                for l, ch in letters[rid].items():
-                    was = side_record.letter(e, l)
-                    dname = {"n": "north", "e": "east", "s": "south", "w": "west"}[l]
-                    exits_l = [fl for d_, ts_, fl in (rooms.get(rid) or {}).get("exits", []) if d_ == dname and ts_]
-                    walked_exit = any(exit_rule.is_exit(fl) and "CLIMB" not in fl for fl in exits_l)
-                    if was in rank and rank[ch] < rank[was] and was in "CT" and (rid, l) not in walked_sides and not walked_exit:
-                        continue
-                    side_record.set_letter(e, l, ch)
-                if e["sides"] != before:
-                    report["sides_changed"] += 1
-            if rid in reg and rid in g.get("core_box", {}) and "core" in e:
-                b0, b1, b2, b3 = land_samples.block_of(e)
-                c0, c1, c2, c3 = g["core_box"][rid]
-                e["core"] = [int(c0), int(c1), int(c2), int(c3)]
-                e["inset"] = [max(int(c2 - b2), 0), max(int(b1 - c1), 0), max(int(b3 - c3), 0), max(int(c0 - b0), 0)]
-                report["cores"] += 1
-                if rid in surface["plates"] and klass.get(rid) != "water" and "water" not in surface["plates"][rid]:
-                    pl = surface["plates"][rid]
-                    if rid in k_of and not mates.own_points(owner[c2 - j0:c3 - j0, c0 - i0:c1 - i0], rid).any():
-                        js_, is__ = np.nonzero(owner == k_of[rid])
-                        if len(js_):
-                            c0, c1, c2, c3 = int(is__.min() + i0), int(is__.max() + i0) + 1, int(js_.min() + j0), int(js_.max() + j0) + 1
-                            report.setdefault("plates_on_own_points", []).append(rid)
-                    if rid in k_of:
-                        sub = mates.own_points(owner[c2 - j0:c3 - j0, c0 - i0:c1 - i0], rid)
-                        if sub.any() and not sub.all():
-                            a0, a1, b0_, b1_ = core_claims.kept_box(sub)
-                            if a1 > a0 and b1_ > b0_:
-                                c2, c3, c0, c1 = c2 + a0, c2 + a1, c0 + b0_, c0 + b1_
-                            report.setdefault("plates_on_shared_cores", []).append(rid)
-                    ci_, cj_ = (c0 + c1 - 1) / 2.0, (c2 + c3 - 1) / 2.0
-                    pl["c"] = [round(float(box_w - 0.5 + (ci_ + 0.5) / FINE), 5), round(float(box_n + 0.5 - (cj_ + 0.5) / FINE), 5)]
-                    pl["rim"] = core_rim(c0, c1, c2, c3)
-                    (f_, gx_, gy_), rr_ = planes[rid], rooms[rid]
-                    pl["middle"] = [round(float(rr_["cx"]), 5), round(float(rr_["cy"]), 5)]
-                    dxu = (pl["c"][0] - rr_["cx"]) * 16.0
-                    dyu = (pl["c"][1] - rr_["cy"]) * 16.0
-                    pl["f"] = round(float(f_ + gx_ * dxu + gy_ * dyu), 4)
-                    pl["tilt"] = [round(float(gx_), 4), round(float(gy_), 4)]
-                    report["plates_moved"] = report.get("plates_moved", 0) + 1
-                    report.setdefault("plates_in_core", []).append(rid)
-            if False:
-                b0, b1, b2, b3 = land_samples.block_of(e)
-                js_, is__ = np.nonzero(owner == k_of[rid])
-                gi, gj = is__ + i0, js_ + j0
-                ok = (gi >= b0) & (gi < b1) & (gj >= b2) & (gj < b3)
-                if ok.any():
-                    c0, c1, c2, c3 = int(gi[ok].min()), int(gi[ok].max()) + 1, int(gj[ok].min()), int(gj[ok].max()) + 1
-                    e["core"] = [c0, c1, c2, c3]
-                    e["inset"] = [c2 - b2, b1 - c1, b3 - c3, c0 - b0]
-                    report["cores"] += 1
-    cores = [core_points(res) for res in results.values()]
-    lowered = 0
-    if cores:
-        y0_, y1_, x0_, x1_ = bed_box(cores, fine.shape)
-        final = np.zeros((y1_ - y0_, x1_ - x0_), np.int32)
-        for key, res in results.items():
-            j0, j1, i0, i1 = res["win"]
-            lab = res["game"]["water"]["_label"]
-            base_k = res["game"]["_reach_base"]
-            part = np.where(lab > 0, lab + base_k, 0).astype(np.int32)
-            ca, cb_, cc, cd = res["core"]
-            final[j0 + ca - y0_:j0 + cb_ - y0_, i0 + cc - x0_:i0 + cd - x0_] = part[ca:cb_, cc:cd]
-        land = fine[y0_:y1_, x0_:x1_]
-        before = land.astype(np.float32)
-        hfull = before.copy()
-        lowered = int(water_verdict.sheet_beds(hfull, final, doc, origin=(y0_, x0_)))
-        changed = hfull < before - 1e-6
-        land[changed] = hfull[changed].astype(np.float16)
-        del final, hfull, before, land
-    report["sheet_bed_lowered"] = lowered
-    pw, ps_, pe, pn = meta["surface"]["paint"]["cells"]
-    for key, res in results.items():
-        j0, j1, i0, i1 = res["win"]
-        h = fine[j0:j1, i0:i1].astype(np.float32)
-        a = h
-        dx = np.zeros_like(a); dy = np.zeros_like(a)
-        dx[:, 1:] = np.abs(a[:, 1:] - a[:, :-1]); dx[:, 0] = dx[:, 1]
-        dy[1:, :] = np.abs(a[1:, :] - a[:-1, :]); dy[0, :] = dy[1, :]
-        d_e = np.zeros_like(a); d_e[:, :-1] = dx[:, 1:]; d_e[:, -1] = dx[:, -1]
-        d_s = np.zeros_like(a); d_s[:-1, :] = dy[1:, :]; d_s[-1, :] = dy[-1, :]
-        worst = np.maximum(np.maximum(dx, dy), np.maximum(d_e, d_s))
-        steep = (worst / UNIT > 1.0).astype(np.float32)
-        t0, t1, u0, u1 = (j0 + E + 3) // 4, (j1 - E) // 4, (i0 + E + 3) // 4, (i1 - E) // 4
-        sl = (slice(t0 * 4 - j0, t1 * 4 - j0), slice(u0 * 4 - i0, u1 * 4 - i0))
-        st_ = steep[sl].reshape(t1 - t0, 4, u1 - u0, 4).mean(axis=(1, 3))
-        wo = worst[sl].reshape(t1 - t0, 4, u1 - u0, 4).max(axis=(1, 3))
-        rock[t0:t1, u0:u1, 0] = np.clip(np.round(st_ * 255.0), 0, 255).astype(np.uint8)
-        rock[t0:t1, u0:u1, 1] = np.clip(np.round(wo * 8.0), 0, 255).astype(np.uint8)
-        report["rock_texels"] = report.get("rock_texels", 0) + int((t1 - t0) * (u1 - u0))
-        for rid, foot in res["game"].get("rock_foot", {}).items():
-            js_, is__ = np.nonzero(foot)
-            gj, gi = js_ + j0, is__ + i0
-            pj = (gj - (meta["box"]["north"] - pn) * FINE) // 4
-            pi_ = (gi - (pw - meta["box"]["west"]) * FINE) // 4
-            ok = (pj >= 0) & (pj < pcl.shape[0]) & (pi_ >= 0) & (pi_ < pcl.shape[1])
-            pcl[pj[ok], pi_[ok], 0] = 0
-            pcl[pj[ok], pi_[ok], 1] = 0
-            pcl[pj[ok], pi_[ok], 2] = 255
-            pcl[pj[ok], pi_[ok], 3] = 0
-            if rid in surface["plates"]:
-                surface["plates"][rid]["class"] = "rock"
-            report.setdefault("rocks", {})[rid] = {"paint_texels": int(len(set(zip(pj[ok].tolist(), pi_[ok].tolist())))), "plate_class": "rock"}
-        gw = res["game"].get("water") or {}
-        bars = gw.get("_bars")
-        if bars is not None and bars.any():
-            js_, is__ = np.nonzero(bars)
-            gj, gi = js_ + j0, is__ + i0
-            pj = (gj - (meta["box"]["north"] - pn) * FINE) // 4
-            pi_ = (gi - (pw - meta["box"]["west"]) * FINE) // 4
-            ok = (pj >= 0) & (pj < pcl.shape[0]) & (pi_ >= 0) & (pi_ < pcl.shape[1])
-            pcl[pj[ok], pi_[ok], 2] = np.maximum(pcl[pj[ok], pi_[ok], 2], BAR_STONY)
-            pcl[pj[ok], pi_[ok], 0] = 0
-            pcl[pj[ok], pi_[ok], 3] = 0
-            report["bar_texels"] = report.get("bar_texels", 0) + int(ok.sum())
-        if bars is not None:
-            records = bank_records(res["game"], gw.get("_cut_banks"), bars, (j0, i0), meta["box"])
-            if records:
-                surface.setdefault("borders", {}).setdefault("banks", {}).update(_plain(records))
-                report["bank_sides"] = report.get("bank_sides", 0) + sum(len(v) for v in records.values())
-    allruns = np.vstack([runs, np.array(new_runs, np.int32).reshape(-1, 4)]) if new_runs else runs
-    order = np.lexsort((allruns[:, 1], allruns[:, 0]))
-    allruns = np.ascontiguousarray(allruns[order].astype("<i4"))
-    if undo is None:
-        _put_raw(pc.keep, folder, rspec["file"], np.ascontiguousarray(rock).tobytes(), "zlib")
-        _put_raw(pc.keep, folder, pspec["file"], np.ascontiguousarray(pcl).tobytes(), "zlib")
-        pspec["sha256"] = hashlib.sha256(np.ascontiguousarray(pcl).tobytes()).hexdigest()
-        pspec["bytes"] = os.path.getsize(os.path.join(folder, pspec["file"]))
-        _put_raw(pc.keep, folder, "water.bin", allruns.tobytes(), "zlib")
-        _put_json(pc.keep, folder, "water.json", doc)
-        _put_raw(pc.keep, folder, cspec["file"], np.ascontiguousarray(classes).tobytes(), "zlib")
-        _put_raw(pc.keep, folder, cuts_spec["file"], np.ascontiguousarray(cuts).tobytes(), "zlib")
-        _put_json(pc.keep, folder, "heights.json", heights)
-        _put_json(pc.keep, folder, "surface.json", surface)
-        raw = np.ascontiguousarray(fine.astype("<f2")).tobytes()
-        _put_raw(pc.keep, folder, "height_fine.bin", raw, "zstd")
-        meta["height_fine"]["sha256"] = hashlib.sha256(raw).hexdigest()
-        meta["height_fine"]["bytes"] = os.path.getsize(os.path.join(folder, "height_fine.bin"))
-    else:
-        pspec["bytes"] = pspec.get("bytes")
-        meta["height_fine"]["bytes"] = meta["height_fine"].get("bytes")
-        _put_raw(pc.keep, folder, "water.bin", allruns.tobytes(), "zlib")
-        pc.keep.codec.update({rspec["file"]: "zlib", pspec["file"]: "zlib", cspec["file"]: "zlib", cuts_spec["file"]: "zlib",
-                           meta["height_fine"]["file"]: "zstd"})
-        pc.keep.written.update((rspec["file"], pspec["file"], cspec["file"], cuts_spec["file"], meta["height_fine"]["file"],
-                             "water.json", "heights.json", "surface.json", "world.json"))
-    meta["height_fine"]["codec"] = "zstd"
-    meta["surface"]["water"]["runs_count"] = int(len(allruns))
-    meta["surface"]["water"]["reaches"] = len(doc["reaches"])
-    meta["surface"]["water"]["steps"] = len(doc["steps"])
-    if undo is None:
-        _put_json(pc.keep, folder, "world.json", meta, indent=1)
-    if pc.world_out is None:
-        json.dump(report, open(os.path.join(folder, "patch_report.json"), "w"), indent=1)
-    return folder, report

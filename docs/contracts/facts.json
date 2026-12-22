@@ -2459,7 +2459,7 @@
    "record": "Reduced on lookup from sea_mask.bin, produced by bake/land/sea.py, at the resolution of the world's classes raster",
    "readers": [
     "bake/planes/side_kinds.py:read_water",
-    "bake/planes/planes_faces.py:_map_reach_rooms",
+    "bake/planes/tile_documents.py:_reaches",
     "bake/side_pieces/frame_land.py:sea_fronts",
     "bake/side_pieces/frame_land.py:world_kinds"
    ],
@@ -2470,6 +2470,7 @@
      "paths": [
       "bake/planes/side_kinds.py",
       "bake/planes/planes_faces.py",
+      "bake/planes/tile_documents.py",
       "bake/side_pieces/frame_land.py"
      ],
      "allow": [],
@@ -2479,7 +2480,8 @@
     {
      "pattern": "\\bdef sea_at\\(",
      "paths": [
-      "bake/planes/planes_faces.py"
+      "bake/planes/planes_faces.py",
+      "bake/planes/tile_documents.py"
      ],
      "allow": [],
      "known": [],
@@ -3196,7 +3198,7 @@
    "readers": [
     "bake/land/fine.py",
     "bake/planes/planes_region.py",
-    "bake/planes/planes_faces.py"
+    "bake/planes/tile_documents.py"
    ],
    "mirrors": [],
    "forbid": [],

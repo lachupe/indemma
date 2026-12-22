@@ -767,7 +767,7 @@ def side_letters(st, label, bits):
 
 
 def rock_texels(fine, rock, win):
-    """rock.bin over a window (the share of steep points and the largest step, four points a texel), as planes_faces.write_world()
+    """rock.bin over a window (the share of steep points and the largest step, four points a texel), as tile_laying.rock_of()
     makes them."""
     j0, j1, i0, i1 = win
     a = fine[j0:j1, i0:i1]
