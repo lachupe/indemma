@@ -1438,6 +1438,12 @@
 		"mume:11512999": {
 			"local": {"at": [395.0, -25.0, -2.0], "evidence": "MAPEDIT.72 street: the residency street 101336..101335 (the world's rooms between its legend homes' doors) three cells east and four rows south, from row -21 to row -25 (rows -22..-24 held only its homes); one row in a line as before (the user, 2026-10-18: \"Ok, get rid of all of them, hide them and then try to shrink the geometry of the city in all 3 dimensions.\") (tools/place_by_hand.py, rivendell-compact)", "origin": "hand", "space": "space:rivendell-2", "was": [392.0, -21.0, -2.0]}
 		},
+		"mume:11521604": {
+			"local": {"at": [354.0, -154.0, 0.0], "evidence": "MAPEDIT.555 (the user, 2026-11-09, at Gully 14934: \"this roum look much better as an instance with the rock lid etc. There is exactly place for it. Or at least there needs to be a rock mass to the north\"): the Gully stands south of Valley Cave 14935 in the cave's instance, under rock (\"overhanging so much that it almost forms a cave\" is 14935's wording of the same gully). Undo: drop this line (spec mapedit-20261221-dunland) (the user, 2026-12-01 (MAPEDIT.519, 555, 1144, 1167, 1290, 1347)) (tools/place_by_hand.py, mapedit-20261221-dunland)", "origin": "hand", "space": "space:valley-cave", "was": [354.0, -154.0, 0.0]},
+			"masonry": "natural",
+			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.555 (the user, 2026-11-09, at Gully 14934; the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261221-dunland)", "in": "local", "origin": "hand"},
+			"sky": "underground"
+		},
 		"mume:11527892": {
 			"local": {"at": [447.0, -62.0, 0.0], "evidence": "MAPEDIT.45 round 4 (the user, 2026-10-16): \"move the room 8223 and all its zone to the south one west\": An Abandoned Mountain Cabin (MAPEDIT.45, the user's walk of 2026-10-16 (\"Fix what i mentioned here\")) (tools/place_by_hand.py, noc-mapedit38); repointed 2026-11-12 into space:an-abandoned-mountain-cabin, the rules' house that now holds the room (fix/stale-hand-lines): the same MMapper cells, the storey the house gives it", "origin": "hand", "space": "space:an-abandoned-mountain-cabin", "was": [448.0, -62.0, 0.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.45 round 4 (the user, 2026-10-16); the size its position's evidence gives (tools/place_by_hand.py, noc-mapedit38)", "in": "local", "origin": "hand"}
@@ -1445,6 +1451,10 @@
 		"mume:11532044": {
 			"position": {"at": [440.0, -156.25, 0.0], "evidence": "arrow census A004 (2026-10-10): 21829 squashed into the south half of 22495's cell [440, -156, 0] (as 7515/7516 share (398,-62)) [arrow:A004, squash; removes 6 arrows (21824 north->21829, 21829 east->21830, 21829 north->22495, 21829 south->21824, 21830 west->21829, 22495 south->21829); undo: take the lines tagged arrow:A004 out of tools/place_by_hand/arrows.json and run tools/place_by_hand.py apply tools/place_by_hand/arrows.json] (the user, 2026-10-10: \"Ship the fix, skip the doubtful for now\"; \"this is very much desired movement\") (tools/place_by_hand.py, arrows)", "origin": "hand", "was": [440.0, -156.0, -1.0]},
 			"size": {"cells": [1.0, 0.5], "evidence": "arrow census A004 (2026-10-10); the size its position's evidence gives (tools/place_by_hand.py, arrows)", "origin": "hand"}
+		},
+		"mume:1154186": {
+			"masonry": "worked",
+			"materials": {"culture": "dwarven", "evidence": "MAPEDIT.1347 (the user, 2026-12-01, at A Crude Stone Shelter 13419: \"this seems to be a crude stone house actually\"); \"the stone that constructs the house\" (13420), \"naturally hard-packed dirt\" (13418). Undo: drop this line (spec mapedit-20261221-dunland)", "family": "worked", "floor": "earth", "how": {"culture": "stated", "floor": "implied", "roof": "implied", "state": "stated", "walls": "stated"}, "roof": "stone", "state": "abandoned", "walls": "rough_stone"}
 		},
 		"mume:11542231": {
 			"position": {"at": [393.0, -55.0, 0.0], "evidence": "Barren Plain (7558) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\") (the user, 2026-10-08) (tools/place_by_hand.py, bruinen-shift)", "origin": "hand", "was": [394.0, -55.0, 0.0]}
@@ -3456,6 +3466,10 @@
 			"local": {"at": [125.0, -222.0, -8.0], "evidence": "from ways reading U043 (readings_ways.json, retired 2026-10-24): readings:moria-ways: U043 (mume:10151646 up mume:13991451), moved with the room the fix names, as one group, so that no walked way of it is torn. Fix: Lower the Stairwell (10151646) with Dining Hall west of it from Pandora z -107 to about -112, and the Stairwell under it (10345447) from -109 to about -114, keeping their cells, so that the drop below the hall (7 half-storeys) matches the climb above it to Mustering Stairs; the hall's other ways stay as they are. [from (125, -222) at -20.7 to (125, -222) at -32.2, units over the main floor; Pandora's line: pandora:mume2015:19457; moved (+0, -3) cells with the 9 rooms behind it to stand across the west side of Stairwell, where its exit leads]", "origin": "reading", "space": "space:moria", "was": [125.0, -222.0, -5.0]},
 			"note": "from ways reading U043 (readings_ways.json, retired 2026-10-24): elevation"
 		},
+		"mume:14886924": {
+			"local": {"at": [445.5, -34.0, 2.0], "evidence": "MAPEDIT.1167 (the user, 2026-11-24, at Sloping Tunnel 8624: \"place this piece next to the room south. same instance, normal connection\"; MAPEDIT.55, the user, 2026-10-18: \"8625 and 8624 belong to the same instance\"): Cave Overlooking a Trail one storey over 8627, through its trapdoor. Undo: drop this line (spec mapedit-20261221-dunland) (the user, 2026-12-01 (MAPEDIT.519, 555, 1144, 1167, 1290, 1347)) (tools/place_by_hand.py, mapedit-20261221-dunland)", "origin": "hand", "space": "space:the-zaugurz-outpost", "was": [445.0, -35.0, 1.0]},
+			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.1167 (the user, 2026-11-24, at Sloping Tunnel 8624; the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261221-dunland)", "in": "local", "origin": "hand"}
+		},
 		"mume:14890514": {
 			"position": {"at": [593.0, -67.0, 0.0], "evidence": "MAPEDIT.1148, Emyn-nu-Fuin study: Two Stone Spires 111509 in the gap of the zone's heart, on the piece the user found (2 rooms, north, 7 rooms east on the gap's north edge): 27 rooms fill the gap's 27 free cells. Undo: drop this line (the user, 2026-11-22 (MAPEDIT.1148, Emyn-nu-Fuin study)) (tools/place_by_hand.py, hand-20261122-emyn-heart)", "origin": "hand", "was": [611.0, -71.0, 0.0]}
 		},
@@ -3614,6 +3628,10 @@
 		},
 		"mume:15132173": {
 			"local": {"at": [25.0, -44.0, -1.0], "evidence": "MAPEDIT.798 (the user, 2026-11-17, acceptance: \"almost but not quite, room 18058 must be moved 1n and the rooms may take their normal size\"; pack-1119, 2026-11-19): the Marble Staircase 18058 one cell north (25,-44), east of the Broad Tunnel 18057 (its only way west) and under Dum Khazdul 97309 (25,-43, one cell again in spec hand-20261031-blue-mountains). Its way up to Fortune's Delving 44 (27,-45) did not meet before either. Undo: drop this line (the user, 2026-11-14 (mapedit request 798 at the Marble Staircase; batch mapedit-1115)) (tools/place_by_hand.py, hand-20261115-dwarven-stair)", "origin": "hand", "space": "space:the-dwarven-halls-of-the-blue-mountains", "was": [25.0, -45.0, -1.0]}
+		},
+		"mume:15135545": {
+			"local": {"at": [445.5, -33.0, 2.0], "evidence": "MAPEDIT.1167 (the user, 2026-11-24, at Sloping Tunnel 8624: \"place this piece next to the room south. same instance, normal connection\"; MAPEDIT.55, the user, 2026-10-18: \"8625 and 8624 belong to the same instance\"): Frost-rimmed Cavern north of 116218. Undo: drop this line (spec mapedit-20261221-dunland) (the user, 2026-12-01 (MAPEDIT.519, 555, 1144, 1167, 1290, 1347)) (tools/place_by_hand.py, mapedit-20261221-dunland)", "origin": "hand", "space": "space:the-zaugurz-outpost", "was": [445.0, -34.0, 1.0]},
+			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.1167 (the user, 2026-11-24, at Sloping Tunnel 8624; the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261221-dunland)", "in": "local", "origin": "hand"}
 		},
 		"mume:15145329": {
 			"local": {"at": [403.0, -29.0, -1.0], "evidence": "MAPEDIT.72 E: the fields' block (Vineyards 8020, the Fields 8021, 8034 and 8033, Path by the River Bruinen 8029, the Rocky Ledge 8028, the gorge path 8027 and the Outcrop 8026; the miniatures on 8020 and 8033 follow their anchors) three cells west into columns 399-401, which the legend homes and 8045's stretch held; four would put the Entrance Hall 99001's miniature west of 8020 into Guards' Office 114395 (the user, 2026-10-18: \"Ok, get rid of all of them, hide them and then try to shrink the geometry of the city in all 3 dimensions.\") (tools/place_by_hand.py, rivendell-compact)", "origin": "hand", "space": "space:rivendell-2", "was": [406.0, -29.0, -1.0]}
@@ -4181,6 +4199,10 @@
 		},
 		"mume:16085161": {
 			"elevation": 2.8
+		},
+		"mume:16091918": {
+			"local": {"at": [445.5, -34.0, 0.0], "evidence": "MAPEDIT.1167 (the user, 2026-11-24, at Sloping Tunnel 8624: \"place this piece next to the room south. same instance, normal connection\"; MAPEDIT.55, the user, 2026-10-18: \"8625 and 8624 belong to the same instance\"): the tunnel west of 8625, against it; its way up leads to 8627. Undo: drop this line (spec mapedit-20261221-dunland) (the user, 2026-12-01 (MAPEDIT.519, 555, 1144, 1167, 1290, 1347)) (tools/place_by_hand.py, mapedit-20261221-dunland)", "origin": "hand", "space": "space:the-zaugurz-outpost", "was": [445.0, -35.0, -1.0]},
+			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.1167 (the user, 2026-11-24, at Sloping Tunnel 8624; the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261221-dunland)", "in": "local", "origin": "hand"}
 		},
 		"mume:1610297": {
 			"position": {"at": [428.0, -52.0, 0.0], "evidence": "TRIAL 2026-10-08 (MAPEDIT.19; the user: \"Move the climb one north\"): 7648 Climbing one row north of MMapper's cell, so that a free row lies between the climb and the river and the land carries the slope", "origin": "hand"}
@@ -5542,6 +5564,10 @@
 			"position": {"at": [351.0, -172.0, -1.0], "evidence": "Laptop map-edit batch, 2026-11-29: MAPEDIT.1279 (the user, 2026-11-28, at In the Shadowy Lake 14674: \"this room is below the room W, and east of it is an instance with stones as entrance\"): the underwater room from (352,-172) to a storey under Shadowy Lake 14640 (351,-172), its way up; the Strange Cave instance (its front 14674 east, hidden stones in the readings) stays east of it. Undo: drop this line (spec hand-20261129-misty-west) (the user, 2026-11-28 (MAPEDIT.1265, 1276-1283, 1286, 1287, 1290; Misty Mountains west: the Crevice, the Shadowy Lake, the Hall of Celebration, the Covered Bridge; laptop map-edit batch, 2026-11-29)) (tools/place_by_hand.py, hand-20261129-misty-west)", "origin": "hand", "was": [352.0, -172.0, 0.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "Laptop map-edit batch, 2026-11-29; the size its position's evidence gives (tools/place_by_hand.py, hand-20261129-misty-west)", "origin": "hand"}
 		},
+		"mume:3538812": {
+			"local": {"at": [447.625, -34.0, 0.0], "evidence": "MAPEDIT.1167 (the user, 2026-11-24, at Sloping Tunnel 8624: \"place this piece next to the room south. same instance, normal connection\"; MAPEDIT.55, the user, 2026-10-18: \"8625 and 8624 belong to the same instance\"): Sloping Tunnel stands straight north of Branching Tunnels 8623 (447.625,-35), as wide as it, in the Outpost; its south way is a plain step. Undo: drop this line (spec mapedit-20261221-dunland) (the user, 2026-12-01 (MAPEDIT.519, 555, 1144, 1167, 1290, 1347)) (tools/place_by_hand.py, mapedit-20261221-dunland)", "origin": "hand", "space": "space:the-zaugurz-outpost", "was": [447.0, -35.0, -1.0]},
+			"size": {"cells": [1.25, 1.0], "evidence": "MAPEDIT.1167 (the user, 2026-11-24, at Sloping Tunnel 8624; the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261221-dunland)", "in": "local", "origin": "hand"}
+		},
 		"mume:3540722": {
 			"local": {"at": [23.0, -44.0, 0.0], "evidence": "MAPEDIT.798 (the user, 2026-11-14, at Marble Staircase 18058: \"rooms 50 97313 97325 97326 97328 97327 may be moved 1 north. Should be! Also rooms directly connected to them may also be adjust to take proper places. Like 51 18057 18058 and may be some more\"): Ironworks 52 one north, over Dum Khazdul 51 (its way down). Undo: drop this line (the user, 2026-11-14 (mapedit request 798 at the Marble Staircase; batch mapedit-1115)) (tools/place_by_hand.py, hand-20261115-dwarven-stair)", "origin": "hand", "space": "space:the-dwarven-halls-of-the-blue-mountains", "was": [23.0, -45.0, 0.0]}
 		},
@@ -6096,6 +6122,8 @@
 		},
 		"mume:4445574": {
 			"local": {"at": [332.0, -162.0, -1.0], "evidence": "Laptop map-edit batch, 2026-11-29: MAPEDIT.1287 (the user, 2026-11-28, at Obsidian Room 13414: \"make sure this and 1d are one instance. place this room and this block next to the room 1. Place this line of rooms and the rest W U of the room 1d\"): Living Quarters 13404 moves with the Obsidian Room line, one cell east and two south in the instance, from local (331,-160) to (332,-162), on the storey over Dank Passageway 13415; the whole west block (the Obsidian Room line 13414-13409 and the halls, kitchen, throne room, quarters and passages behind it) keeps its shape, west and up of 13415. Undo: drop this line (spec hand-20261129-misty-west) (the user, 2026-11-28 (MAPEDIT.1265, 1276-1283, 1286, 1287, 1290; Misty Mountains west: the Crevice, the Shadowy Lake, the Hall of Celebration, the Covered Bridge; laptop map-edit batch, 2026-11-29)) (tools/place_by_hand.py, hand-20261129-misty-west)", "origin": "hand", "space": "space:hall-of-celebration", "was": [331.0, -160.0, -1.0]},
+			"masonry": "worked",
+			"materials": {"culture": "elven", "evidence": "MAPEDIT.1290 (the user, 2026-12-01, at Living Quarters 13404: \"THis exact room is not a cave, its a noldor indoors\"); the reading said earth floor, timber roof and ruined; \"Now the inhabitants are gone\" reads abandoned. Undo: drop this line (spec mapedit-20261221-dunland)", "family": "worked", "floor": "flagstones", "how": {"culture": "stated", "floor": "stated", "roof": "stated", "state": "stated", "walls": "stated"}, "roof": "stone", "state": "abandoned", "walls": "dressed_stone"},
 			"size": {"cells": [1.0, 1.0], "evidence": "Laptop map-edit batch, 2026-11-29; the size its position's evidence gives (tools/place_by_hand.py, hand-20261129-misty-west)", "in": "local", "origin": "hand"}
 		},
 		"mume:4477133": {
@@ -6395,6 +6423,10 @@
 		},
 		"mume:5075766": {
 			"position": {"at": [405.0, -61.0, 0.0], "evidence": "Bend in the Trail (7682) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\") (the user, 2026-10-08) (tools/place_by_hand.py, bruinen-shift)", "origin": "hand", "was": [406.0, -61.0, 0.0]}
+		},
+		"mume:5087521": {
+			"local": {"at": [446.5, -34.0, 0.0], "evidence": "MAPEDIT.1167 (the user, 2026-11-24, at Sloping Tunnel 8624: \"place this piece next to the room south. same instance, normal connection\"; MAPEDIT.55, the user, 2026-10-18: \"8625 and 8624 belong to the same instance\"): the tunnel west of 8624, against it. Undo: drop this line (spec mapedit-20261221-dunland) (the user, 2026-12-01 (MAPEDIT.519, 555, 1144, 1167, 1290, 1347)) (tools/place_by_hand.py, mapedit-20261221-dunland)", "origin": "hand", "space": "space:the-zaugurz-outpost", "was": [446.0, -35.0, -1.0]},
+			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.1167 (the user, 2026-11-24, at Sloping Tunnel 8624; the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261221-dunland)", "in": "local", "origin": "hand"}
 		},
 		"mume:509172": {
 			"elevation": 0.0,
@@ -9018,6 +9050,10 @@
 			"elevation": 3.0667,
 			"local": {"at": [350.0, -191.0, -1.0], "evidence": "from Pandora 2015 (pandora.json, retired 2026-10-24): hand: Under an Overhang (MMapper 60198): Under an Overhang, west of the bend: \"dug into the western wall\"; the second turn's north-west corner lies under it; no wall to the north and west (`boundaries`): the void or another room of the open shaft lies there with no way between (the edge of a drop), or nobody does and the cave's own rock stands there (no dressed stone stretched down the face)", "origin": "hand", "space": "space:dunland"},
 			"note": "masonry natural (the user, 2026-10-08, on rock instead of a hewn vault over the trail: \"Sounds good, if descriptions back it up\"): Chasm Trail room 60198: \"dug into the western wall of the mountain\"; \"the overhang\""
+		},
+		"mume:9668276": {
+			"local": {"at": [445.5, -34.0, 1.0], "evidence": "MAPEDIT.1167 (the user, 2026-11-24, at Sloping Tunnel 8624: \"place this piece next to the room south. same instance, normal connection\"; MAPEDIT.55, the user, 2026-10-18: \"8625 and 8624 belong to the same instance\"): Steep Tunnel one storey over 8626; its one-way south still leaves to Trail End 123122. Undo: drop this line (spec mapedit-20261221-dunland) (the user, 2026-12-01 (MAPEDIT.519, 555, 1144, 1167, 1290, 1347)) (tools/place_by_hand.py, mapedit-20261221-dunland)", "origin": "hand", "space": "space:the-zaugurz-outpost", "was": [445.0, -35.0, 0.0]},
+			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.1167 (the user, 2026-11-24, at Sloping Tunnel 8624; the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261221-dunland)", "in": "local", "origin": "hand"}
 		},
 		"mume:9681438": {
 			"position": {"at": [582.0, -87.0, 0.0], "evidence": "MAPEDIT.1084 (as above): 112015 two cells north (582,-87). Undo: drop this line (the user, 2026-11-18 (map-edit pack 1119, helper A)) (tools/place_by_hand.py, hand-20261119-mirkwood-east)", "origin": "hand", "was": [582.0, -89.0, 0.0]}
@@ -11976,13 +12012,13 @@
 		},
 		"space:entrance-to-the-ruins": {
 			"display": "instance",
-			"evidence": "MAPEDIT.354 (the user, 2026-11-07: \"and turns out its some ruins of some village or even town\"): the 18 rooms from Entrance to the Ruins 120599 (a walled, abandoned town) are one instance drawn as the ruins of a village or town (a ruined settlement model is wanted, model request). Undo: drop this line (spec hand-20261107-greenway) (the user, 2026-11-07 (MAPEDIT batch A, Greenway)) (tools/place_by_hand.py, hand-20261107-greenway)",
+			"evidence": "MAPEDIT.354 (the user, 2026-11-07: \"and turns out its some ruins of some village or even town\"): the 18 rooms from Entrance to the Ruins 120599 (a walled, abandoned town) are one instance drawn as the ruins of a village or town (a ruined settlement model is wanted, model request). Undo: drop this line (spec hand-20261107-greenway) (the user, 2026-11-07 (MAPEDIT batch A, Greenway)) (tools/place_by_hand.py, hand-20261107-greenway); MAPEDIT.519 (the user, 2026-11-07, at 120597: \"why is this village round? Is it actually?\"; 2026-11-14: \"Well, it is NOT round. replace the model. Do not draw it over like 5 rooms also\"): the round ruined village gives way to the ruined street, 7.1 wide and 15.8 long, open at both ends. Undo: drop this line (spec mapedit-20261221-dunland) (the user, 2026-12-01 (MAPEDIT.519, 555, 1144, 1167, 1290, 1347)) (tools/place_by_hand.py, mapedit-20261221-dunland)",
 			"footing": "draped",
 			"front": "mume:2620519 south",
 			"icon": "village",
-			"model": "res://assets/props/meshy-mapedits/Ruined_Village_Mannish.glb",
+			"model": "res://assets/props/meshy-mapedit-models/Ruined_Village_Street_Mannish.glb",
 			"origin": "hand",
-			"portals": {"mume:2620519 south": {"at": [214.0, -107.0], "evidence": "MAPEDIT.353 (the user, 2026-11-07: \"the entrance to the south is again very distance, like a room away and yet it also just stands there almost in the open.\"): the ruins' way in stands on the south side of Field in Front of the Ruins 120597, where its words put the crumbling buildings, not a room away. Undo: drop this line (spec hand-20261107-greenway)", "facing": 0.0, "size": [1.6, 1.6]}}
+			"portals": {"mume:2620519 south": {"at": [214.0, -107.0], "evidence": "MAPEDIT.519 (the user, 2026-11-07, at 120597: \"why is this village round? Is it actually?\"; 2026-11-14: \"Well, it is NOT round. replace the model. Do not draw it over like 5 rooms also\"): the street model keeps to the one free cell south of 120597. || MAPEDIT.353 (the user, 2026-11-07: \"the entrance to the south is again very distance, like a room away and yet it also just stands there almost in the open.\") Undo: drop this line (spec mapedit-20261221-dunland)", "facing": 0.0, "size": [1.0, 1.0]}}
 		},
 		"space:entrance-to-the-thermal-baths": {
 			"evidence": "FIX.52: the Thermal Baths' entrance and its upper rooms are the lifted house stack:map:3914 in the entrance's own cell: the rules' house inside Short Street rejected (the user, 2026-10-03) (tools/place_by_hand.py, fornost)",
@@ -18184,7 +18220,7 @@
 		},
 		"space:the-tunnel-under-trail-end": {
 			"display": "instance",
-			"evidence": "MAPEDIT.55 L3 (the user, 2026-10-17, K03 the tunnel run under Trail End: instance): Steep Tunnel 8627, Tunnel 8626 and 8625, Cave Overlooking a Trail 116218 and Frost-rimmed Cavern 116219 are one instance, its portal on the north side of Trail End 123122; the insides not laid out; MAPEDIT.55 (the user, 2026-10-18: \"8625 and 8624 belong to the same instance, currently they are split for some reason\"): Sloping Tunnel 8624 joins the run (it was listed in the Zaugurz Outpost's rooms by MAPEDIT.58 L17 item 13, which split it from 8625); its south way into Branching Tunnels 8623 a way out into the Outpost (the user, 2026-10-17 (the layout batch of the height-field walk)) (tools/place_by_hand.py, layout-batch)",
+			"evidence": "MAPEDIT.55 L3 (the user, 2026-10-17, K03 the tunnel run under Trail End: instance): Steep Tunnel 8627, Tunnel 8626 and 8625, Cave Overlooking a Trail 116218 and Frost-rimmed Cavern 116219 are one instance, its portal on the north side of Trail End 123122; the insides not laid out; MAPEDIT.55 (the user, 2026-10-18: \"8625 and 8624 belong to the same instance, currently they are split for some reason\"): Sloping Tunnel 8624 joins the run (it was listed in the Zaugurz Outpost's rooms by MAPEDIT.58 L17 item 13, which split it from 8625); its south way into Branching Tunnels 8623 a way out into the Outpost (the user, 2026-10-17 (the layout batch of the height-field walk)) (tools/place_by_hand.py, layout-batch); MAPEDIT.1167 (the user, 2026-11-24, at Sloping Tunnel 8624: \"place this piece next to the room south. same instance, normal connection\"; MAPEDIT.55, the user, 2026-10-18: \"8625 and 8624 belong to the same instance\"): all six rooms are in the Zaugurz Outpost now, so the separate instance (MAPEDIT.55 L3) goes. Undo: drop this line (spec mapedit-20261221-dunland) (the user, 2026-12-01 (MAPEDIT.519, 555, 1144, 1167, 1290, 1347)) (tools/place_by_hand.py, mapedit-20261221-dunland)",
 			"family": "cave",
 			"frame": {"base": [445, -34, 0]},
 			"front": "mume:3418287 north",
@@ -18193,7 +18229,8 @@
 			"number": 28,
 			"origin": "hand",
 			"parent": "",
-			"rooms": ["mume:9668276", "mume:16091918", "mume:5087521", "mume:3538812", "mume:14886924", "mume:15135545"]
+			"rooms": ["mume:9668276", "mume:16091918", "mume:5087521", "mume:3538812", "mume:14886924", "mume:15135545"],
+			"state": "rejected"
 		},
 		"space:the-valley-edge": {
 			"evidence": "MAPEDIT.1014 (the user, 2026-11-18): the rules' perch of The Valley Edge 9108 and the rock 22650 turned down: the rock is a world room a storey over the north-east quarter of 9108's cell (spec hand-20261119-valley-edge-rock, applied after this one), no perch frame that stood it over the whole cell. Undo: drop this line (the user, 2026-11-18 (MAPEDIT.1014; pack-1119)) (tools/place_by_hand.py, hand-20261119-valley-edge-perch)",
@@ -18272,9 +18309,17 @@
 			"rooms": ["mume:7256890", "mume:5152600", "mume:6501036"]
 		},
 		"space:the-zaugurz-outpost": {
-			"add": ["mume:4037107"],
+			"add": [
+				"mume:4037107",
+				"mume:3538812",
+				"mume:5087521",
+				"mume:16091918",
+				"mume:9668276",
+				"mume:14886924",
+				"mume:15135545"
+			],
 			"display": "instance",
-			"evidence": "MAPEDIT.58 L17 item 13 (MAPEDIT.45 round 5, the user, 2026-10-16, standing at High Ledge 8604: \"There i am standing at the entrance to zaugurz orcs city. There has to be some icon. Cave, big cave etc\"): the Zaugurz Outpost's anchor is the east side of High Ledge 8604 (a big cave mouth, icon cave) into Collapsed Inner Cave 17927; the crack's way (8594 north) is a plain way in. It was the 28 rooms entered at the bottom of a crack, made a local space by hand 2026-09-25; the footprint the cell across the way in (the user, 2026-10-15: a portal cave's footprint should not level the land above it); MAPEDIT.55 (the user, 2026-10-18): Sloping Tunnel 8624 (mume:3538812) left to the Tunnel under Trail End with 8625 (the user, 2026-10-17 (the layout batch of the height-field walk)) (tools/place_by_hand.py, layout-batch); MAPEDIT.1311 (the user, 2026-11-28, at On the Edge 8594: \"add this room to the insance 1n\"): On the Edge 8594 joins the Outpost with Bottom of a Crack 8595 north of it. Undo: drop this line (tools/place_by_hand/hand_20261128_crack_valley.json) (the user, 2026-11-28 (MAPEDIT.1303-1312, the mountain rooms and river valley north-west of the Crack)) (tools/place_by_hand.py, hand-20261128-crack-valley); MAPEDIT.1311 (the user, 2026-11-28, at On the Edge 8594: \"add this room to the insance 1n\"): On the Edge 8594 joins the Outpost with Bottom of a Crack 8595 north of it; the crack's portal (8594 north) is inside now and dropped, the Outpost's front portal (High Ledge 8604 east) stated as it was. Undo: drop this line (tools/place_by_hand/hand_20261128_crack_valley.json) (the user, 2026-11-28 (MAPEDIT.1303-1312, the mountain rooms and river valley north-west of the Crack)) (tools/place_by_hand.py, hand-20261128-crack-valley)",
+			"evidence": "MAPEDIT.58 L17 item 13 (MAPEDIT.45 round 5, the user, 2026-10-16, standing at High Ledge 8604: \"There i am standing at the entrance to zaugurz orcs city. There has to be some icon. Cave, big cave etc\"): the Zaugurz Outpost's anchor is the east side of High Ledge 8604 (a big cave mouth, icon cave) into Collapsed Inner Cave 17927; the crack's way (8594 north) is a plain way in. It was the 28 rooms entered at the bottom of a crack, made a local space by hand 2026-09-25; the footprint the cell across the way in (the user, 2026-10-15: a portal cave's footprint should not level the land above it); MAPEDIT.55 (the user, 2026-10-18): Sloping Tunnel 8624 (mume:3538812) left to the Tunnel under Trail End with 8625 (the user, 2026-10-17 (the layout batch of the height-field walk)) (tools/place_by_hand.py, layout-batch); MAPEDIT.1311 (the user, 2026-11-28, at On the Edge 8594: \"add this room to the insance 1n\"): On the Edge 8594 joins the Outpost with Bottom of a Crack 8595 north of it. Undo: drop this line (tools/place_by_hand/hand_20261128_crack_valley.json) (the user, 2026-11-28 (MAPEDIT.1303-1312, the mountain rooms and river valley north-west of the Crack)) (tools/place_by_hand.py, hand-20261128-crack-valley); MAPEDIT.1311 (the user, 2026-11-28, at On the Edge 8594: \"add this room to the insance 1n\"): On the Edge 8594 joins the Outpost with Bottom of a Crack 8595 north of it; the crack's portal (8594 north) is inside now and dropped, the Outpost's front portal (High Ledge 8604 east) stated as it was. Undo: drop this line (tools/place_by_hand/hand_20261128_crack_valley.json) (the user, 2026-11-28 (MAPEDIT.1303-1312, the mountain rooms and river valley north-west of the Crack)) (tools/place_by_hand.py, hand-20261128-crack-valley); MAPEDIT.1167 (the user, 2026-11-24, at Sloping Tunnel 8624: \"place this piece next to the room south. same instance, normal connection\"; MAPEDIT.55, the user, 2026-10-18: \"8625 and 8624 belong to the same instance\"): the whole tunnel run (8624, 8625, 8626, 8627, 116218, 116219) joins the Outpost, whose room 8623 is its way south; 8594 (MAPEDIT.1311) and the front portal are stated as they were. Undo: drop this line (spec mapedit-20261221-dunland) (the user, 2026-12-01 (MAPEDIT.519, 555, 1144, 1167, 1290, 1347)) (tools/place_by_hand.py, mapedit-20261221-dunland)",
 			"family": "cave",
 			"frame": {"base": [446, -38, 0]},
 			"front": "mume:7646661 east",
@@ -18571,6 +18616,14 @@
 			"origin": "hand",
 			"portals": {"mume:12591819 north": {"look": "door"}},
 			"rooms": ["mm:113525"]
+		},
+		"space:valley-cave": {
+			"add": ["mume:11521604"],
+			"display": "instance",
+			"evidence": "MAPEDIT.555 (the user, 2026-11-09, at Gully 14934: \"this roum look much better as an instance with the rock lid etc. There is exactly place for it. Or at least there needs to be a rock mass to the north\"): the Gully and its Valley Cave are one instance, entered east from A Boggy Split 14931. Undo: drop this line (spec mapedit-20261221-dunland) (the user, 2026-12-01 (MAPEDIT.519, 555, 1144, 1167, 1290, 1347)) (tools/place_by_hand.py, mapedit-20261221-dunland)",
+			"front": "mume:10003178 east",
+			"icon": "cave",
+			"origin": "hand"
 		},
 		"space:village-square-of-dwaling": {
 			"display": "instance",

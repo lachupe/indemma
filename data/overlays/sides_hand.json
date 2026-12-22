@@ -598,6 +598,14 @@
    "origin": "hand",
    "evidence": "MAPEDIT.977 (the user, 2026-11-17, at Hills of Hollin 14551: \"exit east is missing blocking side\"): no way between 14551 and A Natural Crown 14550; 14551's words \"the rocky peak to the east\", and At the Base of the Natural Crown 14549, south of the crown: \"A steep climb it is, but you could probably make it\": the crown stands over the hills. Way `up` chosen by the map editor from those words, not by the user. Undo: drop this line.",
    "way": "up"
+  },
+  "mapedit1144-13235-corral-north": {
+   "kind": "wall",
+   "sides": [
+    "13235 north"
+   ],
+   "origin": "hand",
+   "evidence": "MAPEDIT.1144 (the user, 2026-11-20, at 13235: \"north is still missing a wall\") and MAPEDIT.1145 (from 13233: \"north west (two rooms to the north) is still missing a wall\"): a stone wall on the corral's own north line, in line with 13236's; no palisade, because MAPEDIT.764 turned down a double one. Undo: drop this line"
   }
  }
 }
