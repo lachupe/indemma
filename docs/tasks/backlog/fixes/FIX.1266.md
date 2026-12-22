@@ -12,12 +12,13 @@ fast_check: "Focused GDScript/C++ group manager smoke test"
 deep_check: "quick_gate.sh"
 landed: "a2bdca40794a 2026-12-19"
 requests: ["5e74992b9127ce35fb842c7c30eeff9d"]
-implementers: ["96ff51b8-285d-54ed-8f78-e3f52b4c9a1c", "Game UX/UI", "agy-ca702afd"]
 stage: "handed-over"
 branch: "fix/log-group-1222@7c984eceeaa71cf2b331872861912635c1ae1305"
 worktree: "mume3d-loggroup1222"
 stage_note: "Merged with main 4d94045b67, one owner LastTeller.first_copy(); merge reviewed LAND by a fresh reviewer (<storage>/topics/ux-review-1221/review-1440c.md); 15 smokes green on this commit, architecture_smoke among them; facts.py, layers.py, test_frame_scopes, test_fact_owners green. No landing gate (night order). No bake."
 assignment: {"session": "96ff51b8-285d-54ed-8f78-e3f52b4c9a1c", "name": "Game UX/UI", "machine": "archalpha", "worktree": "mume3d-loggroup1222", "branch": "fix/log-group-1222@7c984eceeaa71cf2b331872861912635c1ae1305", "started": "2026-12-22T06:39:22Z"}
+implementers: ["96ff51b8-285d-54ed-8f78-e3f52b4c9a1c", "Game UX/UI", "agy-ca702afd"]
+review: {"reviewer": "fresh reviewer agent (indemma-reviewer)", "model": "opus", "day": "2026-12-22", "sha": "7c984eceeaa7", "verdict": "land", "check": ["group_window_smoke", "protocol_decoder_smoke"], "source": "side-session notes, review-six-tips-1222.md, 2026-12-22", "topic": {}, "recorded_by": "f708b176-5c50-4943-8d0a-8f53ec85d8a5"}
 ---
 
 # FIX.1266 — Group menu shows only 'someone' and no stats
@@ -90,3 +91,14 @@ Cause fixed on main by a2bdca4079 (a number as label made the whole Group.Add dr
 ## Request link 2026-12-22
 
 the request's words, room and day are this ticket's own; the intake held it for this ticket (requests 5e74992b9127ce35fb842c7c30eeff9d)
+
+## Independent review 2026-12-22 · 7c984eceeaa7 · fresh reviewer agent (indemma-reviewer)
+
+- reviewer: fresh reviewer agent (indemma-reviewer)
+- model: opus
+- day: 2026-12-22
+- sha: 7c984eceeaa7
+- verdict: land
+- check: group_window_smoke, protocol_decoder_smoke
+- source: side-session notes, review-six-tips-1222.md, 2026-12-22
+- recorded_by: f708b176-5c50-4943-8d0a-8f53ec85d8a5
