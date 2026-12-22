@@ -53,7 +53,7 @@ DATA = "data"
 MAP = "map"
 DONE_SOURCE = "done"
 DONE_LINKS = "done"
-FORMAT = 3
+FORMAT = 4
 RAN = ("code", "static", "data", "reads")
 OUTSIDE = ("11", "12")
 DONE = "done.json"
@@ -629,7 +629,7 @@ def _selected_map(argv, work):
 
 
 def _sources(tag, argv, work):
-    """One sum of what a step with `Code.sources` reads outside the store and its in/ (_command_arguments() and bake_inputs.INPUTS but the
+    """{name: sum} of what a step with `Code.sources` reads outside the store and its in/ (_command_arguments() and bake_inputs.INPUTS but the
     keyed tables its record holds by the parts it read, bake_inputs.VIEWED) and of its Code.data (None for a step with neither)."""
     code = _code(tag)
     if not (code.sources or code.data):
@@ -646,7 +646,7 @@ def _sources(tag, argv, work):
             sums["data:" + rel] = hashlib.sha256(json.dumps(_tree_sums(path), sort_keys=True).encode()).hexdigest()
         else:
             sums["data:" + rel] = file_sha(path) if os.path.isfile(path) else "missing"
-    return hashlib.sha256(json.dumps(sums, sort_keys=True).encode()).hexdigest()
+    return sums
 
 
 def _done_record(work, tag):
@@ -666,6 +666,13 @@ def ran_of(done):
     """{part: value} of a done.json's record of what its step ran (RAN): what the release's manifest holds of the step (step 9,
     bake/bake_inputs.py write_release()) and ran_moved() checks."""
     return {part: done.get(part) for part in RAN}
+
+
+def sources_of(folder, tag):
+    """{name: sum} of what step `tag` read outside the store and its in/ (_sources()), from its done.json a step's in/ links (DONE_LINKS/<tag>.json in
+    `folder`): the inputs the release's manifest holds are the land step's."""
+    with open(os.path.join(folder, tag + ".json")) as handle:
+        return json.load(handle)["sources"]
 
 
 def ran_records(folder):
@@ -789,8 +796,9 @@ def why_not(work, tag, argv=None, *, consume=False):
         return "its arguments changed"
     if held["knobs"] != manifest.knobs():
         return "a knob changed"
-    if held.get("sources") != _sources(tag, _normalized(argv, work) if argv is not None else held["argv"], work):
-        return "its sources changed (the map, data/ inputs or found.json)"
+    before, now = held.get("sources"), _sources(tag, _normalized(argv, work) if argv is not None else held["argv"], work)
+    if before != now:
+        return "its sources changed: %s" % ", ".join(sorted(name for name in set(before or {}) | set(now or {}) if (before or {}).get(name) != (now or {}).get(name))[:4])
     advance = {} if consume else None
     problem = _reuse_problem(work, tag, held, advance=advance)
     if not problem and advance:

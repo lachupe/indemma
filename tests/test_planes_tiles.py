@@ -85,7 +85,6 @@ class TileReport(unittest.TestCase):
         statements.write_text("{}", encoding="utf-8")
         box = {"west": -6, "east": 8, "south": -6, "north": 8}
         inputs = surface_bake.synthetic(box, rooms)
-        inputs["ledges"] = []
         inputs_path = root / "inputs.pkl"
         inputs_path.write_bytes(pickle.dumps(inputs))
         logs = []

@@ -1,6 +1,5 @@
 """BAKE.19: the ledge stretch rule (the steepest a stretch between two lane points may rise) has one owner, bake/ways/ledge_course.py
-ledge_whole(). Release step 6w puts its verdict as each ledge_course piece's `whole`; the bake reads that and holds no steepness number of its own, so a
-second copy (a constant, a literal grade in a stretch check) cannot return."""
+ledge_whole(). The bake holds no steepness number of its own, so a second copy (a constant, a literal grade in a stretch check) cannot return."""
 import glob
 import os
 import re

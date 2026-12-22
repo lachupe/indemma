@@ -1486,7 +1486,7 @@ def write_world(pc, name, fine_today, wdoc, runs_today, results):
     reaches with their rooms, points, bbox and flow, their steps, the water rooms' reaches; today's runs and steps in the windows gone);
     classes.bin's water channel from the new label; heights.json (the solved rooms' floors, their sides' kinds and flat cores from the new
     planes and faces, the bridges' decks in `fixed`); surface.json's plates (floor and tilt of the solved rooms, the decks); cuts.bin with no
-    cut in the windows; world.json's counts. ledges.json has no course in either window and stays as it is (the client plans the ways up)."""
+    cut in the windows; world.json's counts."""
     import zlib
     from compression import zstd
     folder = pc.world_out or os.path.join(pc.out, "world_" + name)

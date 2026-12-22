@@ -210,19 +210,19 @@ class JoinPiecesTest(unittest.TestCase):
         self.assertNotEqual(piece_digest.digest(a), piece_digest.digest(a.astype(np.float64)))
         self.assertEqual(piece_digest.digest(a, None, {"k": 1}), piece_digest.digest(a.copy(), None, {"k": 1}))
 
-    def test_base_read_only_under_the_same_code(self):
+    def test_a_patch_is_read_back_only_under_its_digest_and_the_same_code(self):
         store = Store(self.path)
-        with codes({"planes.land": "c1", "planes.world": "c1", "planes.world2": "c2"}):
+        with codes({"planes.land": "c1"}):
             p = join_pieces.Patches("planes.land.join", "x", store=store)
         p.put("k", b"d" * join_pieces.DIGEST, {"v": 1})
         p.done()
-        with codes({"planes.land": "c1", "planes.world": "c1", "planes.world2": "c2"}):
-            q = join_pieces.Patches("planes.world.join", "x", base="planes.land.join", store=store)
+        with codes({"planes.land": "c1"}):
+            q = join_pieces.Patches("planes.land.join", "x", store=store)
         self.assertEqual(q.get("k", b"d" * join_pieces.DIGEST), {"v": 1})
         self.assertIsNone(q.get("k", b"e" * join_pieces.DIGEST))
         q.done()
-        with codes({"planes.land": "c1", "planes.world": "c1", "planes.world2": "c2"}):
-            r = join_pieces.Patches("planes.world2.join", "x", base="planes.land.join", store=store)
+        with codes({"planes.land": "c2"}):
+            r = join_pieces.Patches("planes.land.join", "x", store=store)
         self.assertIsNone(r.get("k", b"d" * join_pieces.DIGEST))
         r.done()
         store.close()

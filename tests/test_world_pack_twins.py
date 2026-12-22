@@ -31,7 +31,7 @@ FIXTURE = os.path.join(ROOT, "tests", "fixtures", "world_pack")
 PARSE = re.compile(r"JsonFile\.(read|cached|fixed|read_quiet|read_if_exists|text_of|read_bytes_quiet)\(|JSON\.parse_string\(|JSON\.new\(\)|"
                    r"\.parse\(|decompress_dynamic\(")
 # How src/ names a twinned file: its literal name, or BakeFolder's constants of one.
-BAKE_CONSTANTS = ("BakeFolder.WORLD", "BakeFolder.HEIGHTS", "BakeFolder.LEDGES", "BakeFolder.MASSIFS", "BakeFolder.SEA_MASK",
+BAKE_CONSTANTS = ("BakeFolder.WORLD", "BakeFolder.HEIGHTS", "BakeFolder.MASSIFS", "BakeFolder.SEA_MASK",
                   "read_world(", "read_heights(", "heights_of(")
 
 

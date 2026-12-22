@@ -607,16 +607,16 @@ def grade_patch(land, way, seed):
 
 def grade_task(land, way, pieces):
     """grade_way() of one way, in a worker of grade_all() or in its own process: ("plain", payload) with no `pieces`, else as an object of
-    `pieces` (bake/join_pieces.Patches): ("kept", digest, source, stored bytes) where the way and all it reads in its window are byte-equal,
-    else ("made", digest, None, payload). Every way is an object, the ones the walk rule passes too: their grading is most of the pass."""
+    `pieces` (bake/join_pieces.Patches): ("kept", digest, stored bytes) where the way and all it reads in its window are byte-equal,
+    else ("made", digest, payload). Every way is an object, the ones the walk rule passes too: their grading is most of the pass."""
     seed = zlib.crc32(way["key"].encode("utf-8"))
     if pieces is None:
-        return "plain", None, None, grade_patch(land, way, seed)
+        return "plain", None, grade_patch(land, way, seed)
     dig = _way_digest(land, way, way_window(land, way))
-    source, data = pieces.find(way["key"], dig)
-    if source is not None:
-        return "kept", dig, source, data
-    return "made", dig, None, grade_patch(land, way, seed)
+    data = pieces.find(way["key"], dig)
+    if data is not None:
+        return "kept", dig, data
+    return "made", dig, grade_patch(land, way, seed)
 
 
 WARM_MISSES = 400
@@ -635,11 +635,11 @@ def grade_all(land, ways, pieces=None):
         pieces.preload()
 
     def commit(w, task):
-        kind, dig, source, payload = task
+        kind, dig, payload = task
         if kind == "kept":
-            payload = pieces.took(w["key"], source, payload)
+            payload = pieces.took(w["key"], payload)
         elif kind == "made":
-            pieces.took(w["key"], None, None)
+            pieces.took(w["key"], None)
             pieces.put(w["key"], dig, payload)
         outcome, moved, flat, values, added, gone = payload
         j0, j1, i0, i1 = way_window(land, w)

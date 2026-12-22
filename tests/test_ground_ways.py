@@ -20,8 +20,7 @@ from bake.ways import (deck_ends, ground_anchor, ground_between, ground_ends, gr
 
 
 class MadeLand:
-    plates, fixed, water_rooms, ledges = {}, {}, {}, {}
-    ledges_shipped = False
+    plates, fixed, water_rooms = {}, {}, {}
     water_levels = [float("nan")]
 
     def __init__(self, height=None):

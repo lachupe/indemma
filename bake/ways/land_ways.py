@@ -7,7 +7,7 @@ import os
 import sys
 
 from bake.layout import baked_layout
-from bake.ways import ledge_courses, way_pieces
+from bake.ways import way_pieces
 
 STEP = "6w"
 PROSE = ("by", "disagree")
@@ -16,7 +16,7 @@ LAND_FILES = (
     "massifs.var", "sea_mask.bin", "sea_mask.var", "side_banks.var", "surface.json", "surface.var", "surface_mask.bin",
     "water.bin", "water.json", "water.var", "water_sheet.bin", "world.json", "world.var",
 )
-SEAT_FILES = LAND_FILES + ("cave_shell.bin", "cover.bin", "ledges.json", "ledges.var")
+SEAT_FILES = LAND_FILES + ("cave_shell.bin", "cover.bin")
 WAY_BASE_KINDS = ("room", "exit", "cell", "entry", "people", "layout_room", "layout_space", "land_answer", "shell_room", "shell_frame", "props_room")
 SIDE_KINDS = ("edge", "door", "exit_door", "side_row", "frame", "world_moved", "model", "edge_land", "edge_table", "land_answer", "land_asked")
 BASE_INPUTS = SIDE_KINDS + ("layout_stair",) + tuple(kind for kind in WAY_BASE_KINDS if kind not in SIDE_KINDS)
@@ -130,14 +130,12 @@ def decided(tx, ways, sides, project=None, say=print, stage=baked_layout.LAND, o
         before = dict(tx.puts)
         if made.whole:
             ends = checked(ways, made.ends, say, project)
-            after = way_pieces.put(tx, ends, sides, made.courses)
+            after = way_pieces.put(tx, ends, sides)
             way_pieces.put_reads(tx, made.held)
         else:
             ends = checked(ways, made.ends, say, project) if (made.woken or made.gone) else {}
             update_sides = bool(tx.changed(SIDE_KINDS, state["seen"])) or (bool(sides) and not tx.has_live(way_pieces.SIDE))
-            update_ledges = bool(made.woken or made.gone)
-            after = way_pieces.put_delta(tx, ends, sides, made.courses, made.held, made.woken, made.gone,
-                                         update_sides=update_sides, update_ledges=update_ledges)
+            after = way_pieces.put_delta(tx, ends, sides, made.held, made.woken, made.gone, update_sides=update_sides)
         return kept, made, ends, before, after
     if outer_run is None:
         with code_ran.step(way_pieces.BY) as run:
@@ -151,12 +149,9 @@ def decided(tx, ways, sides, project=None, say=print, stage=baked_layout.LAND, o
     moved = {k: after[k] - before.get(k, 0) for k in after}
     by = collections.Counter(end.get("placed_by", "") for own in ends.values() for end in own.values())
     by.update("side " + str(row.get("kind", "")) for row in sides.values())
-    courses = made.courses or {}
-    say("ways on the land: %d rooms decided of %d (%s), %d rooms' ways, %d side ways (%s), %d ledge courses (%d whole); pieces %d changed, "
-        "%d the same, %d removed" % (
-            len(made.woken), len(ways.w.catalogue.keys), "code " + kept.why if not kept.fresh() else "per edit", len(ends), len(sides),
-            ", ".join("%s %d" % kv for kv in sorted(by.items())), len(courses), sum(1 for c in courses.values() if c["whole"]),
-            moved["changed"], moved["same"], moved["removed"]))
+    say("ways on the land: %d rooms decided of %d (%s), %d rooms' ways, %d side ways (%s); pieces %d changed, %d the same, %d removed" % (
+        len(made.woken), len(ways.w.catalogue.keys), "code " + kept.why if not kept.fresh() else "per edit", len(ends), len(sides),
+        ", ".join("%s %d" % kv for kv in sorted(by.items())), moved["changed"], moved["same"], moved["removed"]))
     return made
 
 
@@ -214,7 +209,7 @@ def step(store, map_folder, land=None, say=print, project=None):
         if ready and not changes:
             tx.set_step(way_pieces.BY, state["code"])
             say("ways on the land: 0 rooms decided (nothing changed); pieces 0 changed, 0 the same, 0 removed")
-            return way_trace.Traced({}, None, set(), {}, set(), False)
+            return way_trace.Traced({}, set(), {}, set(), False)
     with code_ran.step(way_pieces.BY) as run:
         edges = answered_table(store, map_folder)
         made = laid_out(store, map_folder, land, edges, say)
@@ -223,9 +218,8 @@ def step(store, map_folder, land=None, say=print, project=None):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(prog="python3 -m bake.ways.land_ways",
-                                     description="The land's layout on stage 1's land (the layout in Python, put as the land stage's "
-                                     "layout pieces land.baked_*), then every room's way ends, the side ways and the ledges' courses decided on it, put as "
-                                     "pieces (way_end, way_side, ledge_course).")
+                                     description="The land's layout (the layout in Python, put as the land stage's layout pieces "
+                                     "land.baked_*), then every room's way ends and the side ways decided on it, put as pieces (way_end, way_side).")
     parser.add_argument("--map", required=True)
     parser.add_argument("--store", default=None)
     from bake.layout_rooms import solve

@@ -177,9 +177,6 @@ def _surface_of_doc(spec):
             for rid in (row.get("rooms") or {}):
                 surface._socket_rooms[str(rid)] = row
     surface.massif_rooms = {str(k): str(v) for k, v in (spec.get("massif_rooms") or {}).items()}
-    surface.ledges_shipped = bool(spec.get("ledges_shipped", False))
-    for key, pts in (spec.get("ledges") or {}).items():
-        surface.ledges[str(key)] = gv.PackedVector3Array(gv.Vector3(*(vec32.r(float(n)) for n in p[:3])) for p in pts)
     levels = [vec32.r(float(v)) for v in (spec.get("water_levels") or ())]
     surface.water_levels = gv.PackedFloat32Array(levels)
     surface.water_rooms = {str(k): int(v) for k, v in (spec.get("water_rooms") or {}).items()}

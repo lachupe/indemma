@@ -255,20 +255,18 @@ class MapStamps(unittest.TestCase):
     def setUpClass(cls):
         cls.commands = dry_run()
 
-    def test_the_area_masks_are_pieces_of_step_1m_read_by_1t_1r_5_and_7(self):
+    def test_the_area_masks_are_pieces_of_step_1m_read_by_1t_1r_and_5(self):
         steps = step_folders.order()
         self.assertEqual(recipe.RELEASE_STEPS["1m"].writes, (("store", "area_mask"),))
-        for reader in ("1t", "1r", "5", "7"):
+        for reader in ("1t", "1r", "5"):
             self.assertIn(("store", "area_mask"), recipe.RELEASE_STEPS[reader].reads, reader)
             self.assertLess(steps.index("1m"), steps.index(reader))
 
     def test_the_world_bake_and_the_later_stamps_read_them_from_their_own_in(self):
-        for reader in ("5", "7"):
-            words = self.commands[reader][0]
-            self.assertNotIn("--facts", words)
-            for kind in ("terrain_fact", "terrain_fact_area", "relief", "fact", "layout_room", "layout_storey", "layout_land", "room_fact"):
-                self.assertIn(("store", kind), recipe.RELEASE_STEPS[reader].reads, (reader, kind))
-        for reader in ("1m", "1t", "1r", "5", "7"):
+        self.assertNotIn("--facts", self.commands["5"][0])
+        for kind in ("terrain_fact", "terrain_fact_area", "relief", "fact", "layout_room", "layout_storey", "layout_land", "room_fact"):
+            self.assertIn(("store", kind), recipe.RELEASE_STEPS["5"].reads, kind)
+        for reader in ("1m", "1t", "1r", "5"):
             self.assertFalse([word for word in self.commands[reader][0] if "pandora_match" in word or word.startswith("--match")], reader)
 
     def test_a_change_of_their_code_is_a_bake_change_and_the_pandora_map_is_none(self):
@@ -1164,19 +1162,19 @@ class NineWritesTheManifestOnly(unittest.TestCase):
             release, out, project = (os.path.join(tmp, name) for name in ("release", "out", "project"))
             for folder in (release, out, project):
                 os.makedirs(folder)
-            with open(os.path.join(release, "manifest.json"), "w") as handle:
-                json.dump({"inputs": {}}, handle)
             with open(os.path.join(release, "people.json"), "w") as handle:
                 json.dump({"people": {}}, handle)
-            with mock.patch.object(step_folders, "recorded_steps", return_value=["a"]):
+            with mock.patch.object(step_folders, "recorded_steps", return_value=[recipe.LAND_STEP]):
                 with self.assertRaises(step_folders.Broke):
                     bake_inputs.write_release(release, out, project=project)
                 os.makedirs(os.path.join(release, step_folders.DONE_LINKS))
-                with open(os.path.join(release, step_folders.DONE_LINKS, "a.json"), "w") as handle:
-                    json.dump({"format": step_folders.FORMAT, "code": {"x.py": "1"}, "static": {}, "data": {"data/t.json": "2"}, "reads": []}, handle)
+                with open(os.path.join(release, step_folders.DONE_LINKS, recipe.LAND_STEP + ".json"), "w") as handle:
+                    json.dump({"format": step_folders.FORMAT, "code": {"x.py": "1"}, "static": {}, "data": {"data/t.json": "2"}, "reads": [],
+                               "sources": {"data/s.json": "3"}}, handle)
                 record = bake_inputs.write_release(release, out, project=project)
             self.assertEqual(os.listdir(out), ["manifest.json"])
-            self.assertEqual(record["code"], {"a": {"code": {"x.py": "1"}, "static": {}, "data": {"data/t.json": "2"}, "reads": []}})
+            self.assertEqual(record["inputs"], {"data/s.json": "3"})
+            self.assertEqual(record["code"], {recipe.LAND_STEP: {"code": {"x.py": "1"}, "static": {}, "data": {"data/t.json": "2"}, "reads": []}})
 
 
 class VerifyDataFiles(unittest.TestCase):
@@ -1313,7 +1311,6 @@ class FarTilesReach(unittest.TestCase):
 class RoomTilesSteps(unittest.TestCase):
     def test_8t_links_the_files_its_producer_reads_and_the_committed_features(self):
         linked = step_folders.links("8t")
-        self.assertEqual(len(linked), 30)
         self.assertEqual(linked["features.json.gz"], step_folders.DATA)
         self.assertEqual((linked["layout.var"], linked["overlay.var"], linked["ways.var"], linked["rooms.var"]), ("8x", "8", "8w", "3r"))
         self.assertNotIn("room_tiles.bin", linked)

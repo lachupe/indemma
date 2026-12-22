@@ -173,7 +173,6 @@ class Reach:
 
 ENV = "MUME_CONSTRAINT_PIECES"
 OWNER = "surface"
-NOT_READ = ("ledges",)
 INPUTS = "surface_inputs"
 INPUTS_KEY = "pickle"
 

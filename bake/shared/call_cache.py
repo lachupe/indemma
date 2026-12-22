@@ -1,5 +1,4 @@
-"""A bake call kept by what it reads (bake-speed, 2026-11-10). A release makes some plans more than once with the same inputs: the side plan
-(side_compose.extras) in stage 1's real pass and again in stage 2, whose notch moves no floor the plan reads; each such call costs seconds.
+"""A bake call kept by what it reads (bake-speed, 2026-11-10): the coarse bodies, the side plan, the desolation. Each such call costs seconds.
 kept() returns the kept result when nothing the call reads changed, else calls it and keeps the result.
 
 The key: the call's arguments (`args`, canonical JSON) and the checkout. An entry holds the code its making ran (bake/shared/code_ran.py: {file

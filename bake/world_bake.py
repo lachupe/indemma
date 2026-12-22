@@ -93,7 +93,7 @@ from bake import bake_inputs  # noqa: E402
 from bake.inputs.rect_points import rect_of  # noqa: E402
 from bake.inputs.spaces import (FOUND_PATH, land_cells, apply_positions, apply_rects, mmapper_cells, bake_paths, client_spaces, found_bake, placed_cell,  # noqa: E402,F401
                          spaces_of, drawn_floors, off_land, land_kept, story_rows, vacated_cells, lay_vacated, land_spaces, way_in_of)
-from bake.shared import game_rows, godot_variant, stage_clocks  # noqa: E402
+from bake.shared import game_rows, godot_variant, stage_clocks, step_pieces  # noqa: E402
 from bake.shared.common import flow_order  # noqa: E402,F401
 from bake.shared.ctx import configured_workers  # noqa: E402
 from bake.shared.grid import chamfer, gauss_blur, smooth_step, window_extreme  # noqa: E402,F401
@@ -125,7 +125,9 @@ from bake import cave_shell
 from bake.side_pieces import side_compose
 from bake.side_pieces import side_pieces
 from bake.coarse_plan import coarse_bodies
+from bake.edges import edge_pieces
 from bake.land import horns
+from bake.land import side_ground
 from bake.side_plan import side_hand
 from bake.inputs import hand_layers, hand_receipts
 from bake.shared import hand_layer_files
@@ -200,6 +202,7 @@ class BakeContext:
     fine_report: Any = None
     fine_extra: Any = None
     finished: Any = None
+    side_ground: Any = None
 
     def mark(self, name):
         """A stage's end, for the clock the write stage logs."""
@@ -227,13 +230,6 @@ def argument_parser():
     parser.add_argument("--spaces", default=None, help="the client's spaces as a file of the shape `found bake-input --out=FILE` writes; wins over found.json. Left out: found.json's `bake` section (R.4's landing 7; made by `found bake-input`)")
     parser.add_argument("--found", default=FOUND_PATH, help="the found layer whose `bake` section is read (default: data/overlays/found.json)")
     parser.add_argument("--allow-stale-bake", action="store_true", help="only warn where found.json's `bake` is stamped for other layers than its header's")
-    parser.add_argument("--ledges", action="store_true", help="stage 2: notch the land under the whole ledge courses of the bake's store (the "
-                        "ledge_course pieces release step 6w put, bake/ways/ledge_courses.py) and ship them (surface_bake.notch_ledges())")
-    parser.add_argument("--lean-land", action="store_true", help="release stage 1 (FEAT.223 J3): leave out paint_after_planes, side_pieces.after_planes and hand_receipts.json, whose files "
-                        "and checks nothing reads before stage 2 does them again on its own land (sides.json is still written)")
-    parser.add_argument("--tail-steps", action="store_true", help="release stage 2 (FEAT.604): the paint, the ring gates, the cover map, the side "
-                        "pieces and the cave shell run as their own release steps (7p 7v 7c 7s 7k): none here, no play_zones.json and no "
-                        "hand_receipts.json; the surface's inputs and the story's receipt book are put into the piece store for them")
     parser.add_argument("--no-settle", action="store_true", help="skip the settle input (bake/room_rules/settle_input.py; the floors are the land's)")
     parser.add_argument("--areas", default=None, help="the areas of the knowledge layer to apply, by name, with commas (default: every area of pandora_areas.json that is not a draft; 'none' for none). A draft area is applied only when named, and never into data/world")
     parser.add_argument("--pandora-areas", default=os.path.join(PROJECT, "data", "world", "pandora_areas.json"))
@@ -265,13 +261,10 @@ def argument_parser():
     parser.add_argument("--story-check", action="store_true", help="--story-passes: run the passes even when the story cache has their shifts, and fail unless the bytes are the same")
     parser.add_argument("--snapshots", action="store_true",
                         help="dev fix-loop tool (not used by any release tier): keep each stage's snapshot in <storage>/bake-runs/<when>-<label> (bake/shared/snapshots.py; MUME_BAKE_RUNS moves it)")
-    parser.add_argument("--snapshot-stage-store", default=None, choices=snapshots.ORDER[:-1], metavar="NAME",
-                        help="put stage NAME's resumable context into the bake store as land_snapshot pieces (no bake-runs/ folder)")
     parser.add_argument("--snapshot-label", default="bake", metavar="LABEL", help="dev fix-loop tool: the run folder's label (default bake)")
     parser.add_argument("--from-stage", default=None, choices=snapshots.ORDER[1:], metavar="NAME",
-                        help="run from stage NAME on the snapshot of the stage before it (--snapshot-store, or dev --snapshot-run); no story passes: the snapshot holds their shifts")
+                        help="dev fix-loop tool (not used by any release tier): run from stage NAME on the snapshot of the stage before it (--snapshot-run); no story passes: the snapshot holds their shifts")
     parser.add_argument("--snapshot-run", default=None, metavar="DIR", help="dev fix-loop tool (not used by any release tier): the run folder --from-stage reads")
-    parser.add_argument("--snapshot-store", action="store_true", help="--from-stage reads the land_snapshot pieces from the bake store instead of a run folder")
     return parser
 
 
@@ -326,7 +319,7 @@ def bake(argv, made):
     ctx.reads = PROCESS_READS
     run = snapshots.Run.new(sys.argv[1:] if argv is None else argv, args.snapshot_label,
                             inputs=bake_inputs.input_sums(manifest_arguments(args))) if args.snapshots else None
-    return run_stages(ctx, STAGES, run, sys.argv[1:] if argv is None else argv)
+    return run_stages(ctx, STAGES, run)
 
 
 def hold_people(args):
@@ -342,44 +335,19 @@ def hold_people(args):
 
 
 def write_twins(out):
-    """The binary twins of OUT's JSON files the game reads (bake/shared/godot_variant.py TWINNED, FEAT.519), written before each manifest so
-    that the manifest names them: here every such file is final."""
+    """The binary twins of OUT's JSON files the game reads (bake/shared/godot_variant.py TWINNED, FEAT.519): here every such file is final."""
     written = game_rows.write_all(out)
     log("  twins: %d binary twins of the game's JSON files (bake/shared/godot_variant.py)" % len(written))
 
 
 def edges_table_of(ctx):
-    table = getattr(ctx, "_edges_table", None)
-    if table is not None:
-        return table
-    args = ctx.args
-    if getattr(args, "ledges", False):
-        from bake.edge_land import answered_edges
-        table = answered_edges.load_answered(args.map)
-    else:
-        from bake.edges import edge_pieces
-        table = edge_pieces.load_table(args.map)
-    ctx._edges_table = table
-    return table
-
-
-def edges_digest_of(args):
-    from bake.edges import edge_pieces
-    from bake.shared import step_pieces
-    if getattr(args, "ledges", False):
-        from bake.edge_land import answered_edges
-        return step_pieces.kinds_digest(edge_pieces.KINDS + (answered_edges.ANSWER, answered_edges.ASKED))
-    return step_pieces.kinds_digest(edge_pieces.KINDS)
+    if getattr(ctx, "_edges_table", None) is None:
+        ctx._edges_table = edge_pieces.load_table(ctx.args.map)
+    return ctx._edges_table
 
 
 def edges_houses_of(ctx):
-    table = getattr(ctx, "_edges_table", None)
-    if table is not None:
-        return table
-    if getattr(ctx.args, "ledges", False):
-        return edges_table_of(ctx)
-    from bake.edges import edge_pieces
-    return {"houses": edge_pieces.load_houses()}
+    return getattr(ctx, "_edges_table", None) or {"houses": edge_pieces.load_houses()}
 
 
 def manifest_arguments(args):
@@ -388,12 +356,12 @@ def manifest_arguments(args):
     return dict(named, arda=named.get("arda") or store_paths.arda())
 
 
-def run_stages(ctx, stages, run, argv=()):
-    """The stages in order; with a snapshot run, each stage's snapshot after it (bake/shared/snapshots.py)."""
+def run_stages(ctx, stages, run):
+    """The stages in order; with a snapshot run, each stage's snapshot after it (bake/shared/snapshots.py). Then release step 5 (--tile-pieces)
+    hands the later steps their pieces (hand_over()); every other bake writes its twins and its manifest."""
     if run is not None:
         log(f"  snapshot run: {run.path}")
     snapshots.ACTIVE = run
-    store_stage = getattr(ctx.args, "snapshot_stage_store", None)
     try:
         for stage in stages:
             began = time.monotonic()
@@ -404,18 +372,12 @@ def run_stages(ctx, stages, run, argv=()):
             if run is not None:
                 summary = run.stage(ctx, name, time.monotonic() - began)
                 log("  snapshot %s (%.0fs)" % (name, summary["snapshot_seconds"]))
-            if store_stage and name == store_stage:
-                snap_began = time.monotonic()
-                nbytes, nchunks = snapshots.put_store_snapshot(store_paths.bake_store(), name, ctx, argv)
-                log("  snapshot %s -> store (%d MB in %d chunks, %.1fs)" % (name, nbytes >> 20, nchunks, time.monotonic() - snap_began))
     finally:
         snapshots.ACTIVE = None
     if (write_stage in stages or planes_stage in stages) and not ctx.args.story_shifts_only and os.path.isdir(ctx.args.out):
+        if ctx.args.tile_pieces:
+            return hand_over(ctx)
         write_twins(ctx.args.out)
-        if getattr(ctx.args, "tile_pieces", None) == "land":
-            from bake.shared import land_surface_pieces
-            count, changed = land_surface_pieces.put_folder(store_paths.bake_store(), "land", ctx.args.out)
-            log("  land surface pieces: %d files (%d changed) -> store %s" % (count, changed, land_surface_pieces.kind("land")))
         record = bake_inputs.write(ctx.args.out, manifest_arguments(ctx.args), say=log)
         log("  manifest: %d inputs, %d outputs, key %s (bake/shared/manifest.py)" % (len(record["inputs"]), len(record["outputs"]), record["key"][:12]))
     return 0
@@ -427,24 +389,15 @@ def bake_from(args, argv, made):
     before = names[names.index(args.from_stage) - 1]
     asked = snapshots.same_flags(sys.argv[1:] if argv is None else argv)
     now_inputs = bake_inputs.input_sums(manifest_arguments(args)) if args.snapshots else None
-    parent = None
-    folder = None
-    if getattr(args, "snapshot_store", False):
-        log("from stage %s: the store snapshot of %s" % (args.from_stage, before))
-        ctx, meta = snapshots.load_store_snapshot(store_paths.bake_store(), before, BakeContext, args)
-        said = snapshots.same_flags(meta.get("argv") or [])
-        if said != asked:
-            log("  warning: the snapshot was made with %s" % " ".join(said))
-    else:
-        parent = snapshots.find(before, args.snapshot_run)
-        if parent is None:
-            sys.exit("no snapshot of stage %s%s (bake once with --snapshots)" % (before, " in " + args.snapshot_run if args.snapshot_run else ""))
-        folder = parent.folder(before)
-        log("from stage %s: the snapshot of %s in %s" % (args.from_stage, before, parent.path))
-        said = snapshots.same_flags(parent.record["argv"])
-        if said != asked:
-            log("  warning: the snapshot was made with %s" % " ".join(said))
-        ctx = snapshots.load_ctx(BakeContext, args, folder)
+    parent = snapshots.find(before, args.snapshot_run)
+    if parent is None:
+        sys.exit("no snapshot of stage %s%s (bake once with --snapshots)" % (before, " in " + args.snapshot_run if args.snapshot_run else ""))
+    folder = parent.folder(before)
+    log("from stage %s: the snapshot of %s in %s" % (args.from_stage, before, parent.path))
+    said = snapshots.same_flags(parent.record["argv"])
+    if said != asked:
+        log("  warning: the snapshot was made with %s" % " ".join(said))
+    ctx = snapshots.load_ctx(BakeContext, args, folder)
     rest_stages = names[names.index(args.from_stage):]
     ctx.settle = settle_of(args) if "write" in rest_stages else None
     if not getattr(args, "story_shifts_only", False):
@@ -459,18 +412,16 @@ def bake_from(args, argv, made):
             made.append(store_paths.scratch_dir("planes-faces-"))
             args.surface_dump = os.path.join(made[-1], "surface_inputs.pkl")
         ctx.planes_dump = args.surface_dump
-        kept = os.path.join(parent.folder("fine_field") or "", "surface_inputs.pkl") if parent is not None else ""
+        kept = os.path.join(parent.folder("fine_field") or "", "surface_inputs.pkl")
         if names.index(args.from_stage) > names.index("fine_field"):
-            if not kept or not os.path.exists(kept):
-                sys.exit("the run %s kept no surface inputs (bake it with --planes-faces)" % (parent.path if parent is not None else "store"))
+            if not os.path.exists(kept):
+                sys.exit("the run %s kept no surface inputs (bake it with --planes-faces)" % parent.path)
             shutil.copy2(kept, args.surface_dump)
     if args.from_stage == "planes":
-        if not folder:
-            sys.exit("--from-stage planes requires a run folder snapshot, not --snapshot-store")
         os.makedirs(args.out, exist_ok=True)
         shutil.copytree(os.path.join(folder, "world"), args.out, symlinks=True, dirs_exist_ok=True)
     run = snapshots.Run.new(sys.argv[1:] if argv is None else argv, args.snapshot_label, parent, before, inputs=now_inputs) if args.snapshots else None
-    return run_stages(ctx, STAGES[names.index(args.from_stage):], run, sys.argv[1:] if argv is None else argv)
+    return run_stages(ctx, STAGES[names.index(args.from_stage):], run)
 
 
 def fine_field_stage(ctx):
@@ -487,7 +438,7 @@ def fine_field_stage(ctx):
     land_extras = read_land_extras()
     floors_only = bool(args.story_shifts_only and story and not set(story.get("storeys") or ()) & set(story.get("solved") or ()))
     if not floors_only:
-        coarse_ridges, _ = coarse_bodies.coarse_plan(args.map, lambda: edges_table_of(ctx), {str(i): v for i, v in height.items() if isinstance(v, (int, float))}, hand_layer_files.OVERLAYS, args.out, edges_digest_of(args))
+        coarse_ridges, _ = coarse_bodies.coarse_plan(args.map, lambda: edges_table_of(ctx), {str(i): v for i, v in height.items() if isinstance(v, (int, float))}, hand_layer_files.OVERLAYS, args.out, step_pieces.kinds_digest(edge_pieces.KINDS))
         land_extras["ridges"] = list(land_extras["ridges"]) + coarse_ridges; log("  coarse bodies: %d land records" % len(coarse_ridges))
     clock.lap("land_extras, coarse_bodies")
     open_sides, sea_rooms = hand_open_sides(args.map)
@@ -499,7 +450,6 @@ def fine_field_stage(ctx):
               "steps": [(u, l, e["need"]) for (u, l), e in ((story or {}).get("needs") or {}).items()],
               "entrances": surface_entrances(spaces), "land_cells": land_cells(spaces), "room_cells": arda_cache.room_cells(rooms),
               "falls": water_falls.bake_water_falls(rooms, id_of_key if id_of_key is not None else overlay_ids(rooms, args.map)),
-              "ledges": ledges_of(args)["kept"],
               "land_rooms": land_kept(spaces_source),
               "miniatures": surface_resume.miniatures_of(spaces), "levels": {"rooms": spaces_source.get("levels") or {}, "spaces": spaces_source.get("space_levels") or {}}}
     detail = float(heights.get("detail", 1.0))
@@ -513,7 +463,13 @@ def fine_field_stage(ctx):
     mark("fine_field")
     finished = story_finish(dict(story, storeys={}) if floors_only else story, rooms, fine, fine_rooms, box, fine_extra["fixed"]) if story else None
     if not args.story_shifts_only and os.path.exists(os.path.join(args.out, "edges.json.gz")):
-        log("  side compose: %s" % stage_clocks.timed(log, "fine_field_stage", "side_compose.extras", side_compose.side_plan, args.map, os.path.join(args.out, "edges.json.gz"), drawn_floors(side_rows := house_solve.without(story_rows(fine_rooms, story, finished, miniature_levels.off_storey_rows(spaces_source.get("realised") or {}, spaces_source.get("levels") or {}, lambda east, north: ground_at(fine, box, east, north), fine_rooms, under_water_of(rooms, in_spaces, spaces_source.get("realised") or {})), land_kept(spaces_source)), solve["house_rooms"]), spaces_source.get("levels"), fine_extra["fixed"]), hand_layer_files.OVERLAYS, args.out, {k: v["landform"] for k, v in ((solve or {}).get("landform") or {}).items()}, off_land(side_rows, spaces_source.get("levels"))).splitlines()[2])
+        realised, levels = spaces_source.get("realised") or {}, spaces_source.get("levels") or {}
+        off_storey = miniature_levels.off_storey_rows(realised, levels, lambda east, north: ground_at(fine, box, east, north), fine_rooms, under_water_of(rooms, in_spaces, realised))
+        side_rows = house_solve.without(story_rows(fine_rooms, story, finished, off_storey, land_kept(spaces_source)), solve["house_rooms"])
+        ctx.side_ground = side_ground.ground_of(drawn_floors(side_rows, spaces_source.get("levels"), fine_extra["fixed"]), {k: v["landform"] for k, v in (solve.get("landform") or {}).items()},
+                                                landform_field.hill_of(args.out), off_land(side_rows, spaces_source.get("levels")))
+        log("  side compose: %s" % stage_clocks.timed(log, "fine_field_stage", "side_compose.extras", side_compose.side_plan, args.map, os.path.join(args.out, "edges.json.gz"),
+                                                      ctx.side_ground, hand_layer_files.OVERLAYS, args.out).splitlines()[2])
     if finished:
         height_report["story"]["checked"] = finished["summary"]
         log("  the story: %s" % json.dumps(finished["summary"]))
@@ -529,8 +485,7 @@ def fine_field_stage(ctx):
 
 
 def write_stage(ctx):
-    """The world's files: height_fine.bin, height.bin, the surface, heights.json, ground.bin, classes.bin, ledges.json and
-    world.json (and --preview)."""
+    """The world's files: height_fine.bin, height.bin, the surface, heights.json, ground.bin, classes.bin and world.json (and --preview)."""
     (args, started, stage_marks, recipe, rooms, spaces_source, fit_report, box, curve, body, left_out, in_spaces, layer, story, height,
      neighbours, height_report, solve, texels, width, rows, area_reports, rooms_height, ground_mume, classes, per_room, fine,
      fine_rooms, fine_overlaps, fine_report, fine_extra, finished, mark) = (
@@ -592,7 +547,7 @@ def write_stage(ctx):
         json.dump(document, handle, separators=(",", ":"))
         handle.write("\n")
     mark("write_fine")
-    if finished and not (args.tail_steps or args.lean_land):
+    if finished and not args.tile_pieces:
         hand_receipts.write(args.out, finished.get("receipts") or {})
     if finished:
         with open(os.path.join(args.out, "unstacked_ups.json"), "w") as handle:
@@ -689,21 +644,6 @@ def write_stage(ctx):
         "anchors": [{"room": ids[0], "name": rooms[ids[0]]["name"], "x": rooms[ids[0]]["x"], "y": rooms[ids[0]]["y"]}
                     for ids in (mume_rooms(rooms, entry["mume"]) for entry in recipe["named"]) if ids],
     }
-    ledges_path = os.path.join(args.out, "ledges.json")
-    if args.ledges:
-        held = ledges_of(args)
-        shipped, planned = held["kept"], len(held["planned"])
-        world["ledges"] = {"file": "ledges.json", "count": len(shipped), "planned": planned, "left_to_ladders": planned - len(shipped),
-                           "why_left": "a stretch between two lane points steeper than a lane (the planner's `whole`, bake/ways/ledge_courses.py)",
-                           "from": "the ledge_course pieces of release step 6w, planned on the land before the notch (two-stage release)"}
-        with open(ledges_path, "w") as handle:
-            json.dump({"schema": 1, "tool": "tools/world_bake.py", "what": "the ledges' courses (world units: x east, y up, z south) the bake notched "
-                       "under their lanes; the client draws these", "ledges": shipped}, handle, ensure_ascii=False)
-            handle.write("\n")
-    else:
-        for stale in (ledges_path, godot_variant.twin_path(ledges_path)):
-            if os.path.exists(stale):
-                os.remove(stale)
     with open(os.path.join(args.out, "world.json"), "w") as handle:
         json.dump(world, handle, indent="\t", ensure_ascii=False)
         handle.write("\n")
@@ -731,7 +671,7 @@ def planes_stage(ctx):
     from bake.rooms import room_floors
     edges_data = edges_table_of(ctx)
     site_step.write(args.map, edges_data, args.out, log)
-    if not args.tail_steps:
+    if not args.tile_pieces:
         play_zones.write(args.out, log, map_path=args.map)
     room_floors.write(args.map, shell_rooms.floor_rooms(edges_data, args.map), args.out, log)
     planes_clock = stage_clocks.Parts()
@@ -754,98 +694,75 @@ def planes_stage(ctx):
         rising = relist_rising(args.out, solve["flows"], rooms)
         log("  the rivers after the planes and faces: %d of %d channel pairs rise by more than %.2f (the most %.2f)" % (
             len(rising), len(solve["flows"]), RIVER_TOLERANCE, max([r["by"] for r in rising] or [0.0])))
-    if args.tail_steps:
-        if not args.tile_pieces:
-            sys.exit("--tail-steps goes with --tile-pieces: the release steps read the stage's pieces")
-        tail_pieces(args, planes_dump, (ctx.finished or {}).get("receipts"))
+    if args.tile_pieces:
         log(planes_clock.line("after the planes stage"))
         return
     paint = (lambda: paint_after_planes(args, planes_dump)) if planes_dump and os.path.exists(planes_dump) and ctx.fine_extra.get("surface") else None
     from bake.surface import cover_stage
-    cover = lambda: cover_stage.run(args.out, args.map, say=log, field_step="cover_field." + args.tile_pieces if getattr(args, "tile_pieces", None) else None)  # noqa: E731
     book = (ctx.finished or {}).get("receipts")
     store, scratch = ways_store(ctx)
-    ways = store if scratch is None else None
+
+    def sides():
+        side_pieces.after_planes(args.map, args.out, hand_layer_files.OVERLAYS, log, book, store)
+        cave_shell.in_bake(args.out, args.map, log)
     try:
-        ran = stage_clocks.after_planes(planes_clock, args.lean_land, paint, lambda: (side_pieces.after_planes(args.map, args.out, hand_layer_files.OVERLAYS, log, book, bool(getattr(args, "tile_pieces", None)), store), cave_shell.in_bake(args.out, args.map, log, ways)), cover,
-                                        (lambda: vertical_ways_after_planes(args.out, ways)) if ways else None)
+        stage_clocks.after_planes(planes_clock, paint, lambda: cover_stage.run(args.out, args.map, say=log), sides)
     finally:
-        if scratch is not None:
-            shutil.rmtree(scratch, ignore_errors=True)
-    if book is not None and "side_pieces.after_planes" in ran:
+        shutil.rmtree(scratch, ignore_errors=True)
+    if book is not None:
         hand_receipts.write(args.out, book)
     log(planes_clock.line("after the planes stage"))
 
 
-def tail_pieces(args, planes_dump, book):
-    """--tail-steps: what release steps 7p, 7c and 7s read from this stage, put into the piece store: the surface's inputs as pickled
-    (constraint_pieces.put_inputs()), the story's receipt book (hand_receipts.put_book()), world.json, surface.json and the edge table
-    (world_io.put_files()). world.json then leaves the folder with its twin: release step 7c writes the world's final pair; surface.json and
-    edges.json.gz stay, the game's and step 8's. corridors.bin, the surface's rows the planes stage
-    walked, leaves it too: release step 7p writes them again on the final land, the one corridors.bin of the release."""
-    from bake.shared import godot_variant, world_io
+def hand_over(ctx):
+    """Release step 5's end (--tile-pieces): the pieces later steps read of the land, each put once under one name (its rasters and tables for the
+    ways and the layout, the surface's inputs, world.json and surface.json for the paint, the cover and the sides, the story's receipt book, the
+    ground and the coarse marks for step 7's side plan). The files another step writes leave the folder: the edge table and the side plan the land
+    was laid by (step 7's), the corridors (7p's) and world.json with its twin (7c's)."""
+    from bake.shared import land_surface_pieces, world_io
     from bake.shared.store import Store
     from bake.surface import constraint_pieces
-    if not (planes_dump and os.path.exists(planes_dump)):
-        sys.exit("--tail-steps: no surface inputs were pickled (%s); release step 7p reads them" % planes_dump)
-    with open(planes_dump, "rb") as handle:
+    out, store_file, stage = ctx.args.out, store_paths.bake_store(), "world"
+    if not (ctx.planes_dump and os.path.exists(ctx.planes_dump)):
+        sys.exit("--tile-pieces: no surface inputs were pickled (%s); release step 7p reads them" % ctx.planes_dump)
+    marks = coarse_bodies.marks_of(world_io.edge_table(os.path.join(out, world_io.EDGES))["edges"])
+    for name in (world_io.EDGES, "sides.json", "corridors.bin"):
+        os.remove(os.path.join(out, name))
+    write_twins(out)
+    count, changed = land_surface_pieces.put_folder(store_file, "land", out)
+    log("  land surface pieces: %d files (%d changed) -> store %s" % (count, changed, land_surface_pieces.kind("land")))
+    with open(ctx.planes_dump, "rb") as handle:
         pickled = handle.read()
-    files = {}
-    for name in world_io.PIECES:
-        with open(os.path.join(args.out, name), "rb") as handle:
+    files, book = {}, (ctx.finished or {}).get("receipts") or hand_receipts.new_book()
+    for name in (world_io.META, world_io.SURFACE):
+        with open(os.path.join(out, name), "rb") as handle:
             files[name] = handle.read()
-    store = Store(store_paths.bake_store())
+    store = Store(store_file)
     try:
-        moved = constraint_pieces.put_inputs(store, pickled, args.tile_pieces)
-        hand_receipts.put_book(store, book or hand_receipts.new_book(), args.tile_pieces)
-        world_io.put_files(store, files, args.tile_pieces)
+        moved = constraint_pieces.put_inputs(store, pickled, stage)
+        hand_receipts.put_book(store, book, stage)
+        world_io.put_files(store, files, stage)
+        ground = side_ground.put(store, ctx.side_ground, marks)
     finally:
         store.close()
-    for name in (world_io.META, godot_variant.twin_name(world_io.META), "corridors.bin"):
-        if os.path.exists(os.path.join(args.out, name)):
-            os.remove(os.path.join(args.out, name))
-    log("  tail steps: the surface's inputs (%d MB, %s) and the receipt book (%d receipts) put for release steps 7p and 7s" % (
-        len(pickled) >> 20, "changed" if moved["changed"] else "the same", len(book or {})))
-
-
-def ledges_of(args):
-    if not args.ledges:
-        return {"planned": [], "kept": []}
-    from bake.shared.store import Store
-    from bake.ways import ledge_courses, way_pieces
-    store = Store(store_paths.bake_store(), create=False)
-    try:
-        pieces = way_pieces.ledges(store.reader())
-    finally:
-        store.close()
-    return {"planned": ledge_courses.planned(pieces), "kept": ledge_courses.kept(pieces)}
+    for name in (world_io.META, godot_variant.twin_name(world_io.META)):
+        os.remove(os.path.join(out, name))
+    log("  handed over: the surface's inputs (%d MB, %s), the receipt book (%d receipts), the side plan's ground (%d rooms, %d coarse marks; %d pieces changed)" % (
+        len(pickled) >> 20, "changed" if moved["changed"] else "the same", len(book), len(ctx.side_ground), len(marks), ground["changed"]))
+    return 0
 
 
 def ways_store(ctx):
-    args = ctx.args
-    if getattr(args, "tile_pieces", None):
-        return store_paths.bake_store(), None
     from bake.cave_shell import shell_members
     from bake.shared.store import Store
     scratch = store_paths.scratch_dir("ways-store-")
     path = os.path.join(scratch, "pieces.sqlite")
     store = Store(path)
     try:
-        shell_members.put_step(store, edges_table_of(ctx), args.map)
+        shell_members.put_step(store, edges_table_of(ctx), ctx.args.map)
     finally:
         store.close()
     return path, scratch
-
-
-def vertical_ways_after_planes(out, store_path):
-    from bake.shared.store import Store
-    from bake.shared import world_io
-    from bake.ways import gate_pieces, way_records
-    store = Store(store_path)
-    try:
-        return gate_pieces.step(store, way_records.sockets_of(world_io.as_folder(out).load(world_io.SURFACE)), log)
-    finally:
-        store.close()
 
 
 def paint_after_planes(args, planes_dump):
@@ -856,8 +773,7 @@ def paint_after_planes(args, planes_dump):
     from bake.shared import step_record
     sys.stdout.flush()
     sys.stderr.flush()
-    store = ["--tiles-store", "paint." + args.tile_pieces] if getattr(args, "tile_pieces", None) else []
-    subprocess.run(step_record.command("bake.paint.paint_stage", args.out, "--inputs", planes_dump, *store), check=True, cwd=PROJECT)
+    subprocess.run(step_record.command("bake.paint.paint_stage", args.out, "--inputs", planes_dump), check=True, cwd=PROJECT)
 
 
 STAGES = (read_stage, fit_stage, solve_stage, land_stage, fine_field_stage, write_stage, planes_stage)
