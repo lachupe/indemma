@@ -12,39 +12,37 @@ verification: {}
 # FIX.1429 — Check whether a wiki or MumeDB importer sends a personal email address as its client name
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: raised on 2026-12-22 by the tools sweep (FEAT.718), whose session could not read the importers because a privacy hook refused.
+The user's words, 2026-12-22, as reported by the session "Wrapping up": to "May a session read the wiki and MumeDB importer scripts for
+FIX.1429?" "Yes, read only"; to "Remove the email address from the wiki importer (FIX.1429)?" "Yes, fix it".
+Outcome: no importer tells a server an email address or a person as its client name. `tools/import_item_stats.py` gets a neutral name.
+Excluded: running an importer, fetching from the wiki, the Git identity lines of the landing scripts, and rewriting history.
+Constraints: AGENTS.md principle 1 (remove the class of bug: a check forbids it in every tool).
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: none (tooling, decides no game fact)
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- `tools/import_item_stats.py` names its client without an email address or a person.
+- A check fails when any script under `tools/` or `bake/` that names a User-Agent holds an email address; it is red on the old line.
+- The importer reads and writes the same as before.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+`tests/test_tools_conventions.py`, `tests/test_import_item_stats.py`
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- The address stays in the repository's history. Rewriting history is not part of this ticket.
+- The importer was not run and nothing was fetched from the wiki.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-22
+Implemented: branch `fix/1429-client-name-1222`
+Validation: tests on the test machine pending
+Next action: tests, landing gate, independent review, hand over
+Blockers / unverified: none
 
 ## Finding 2026-12-22 (read only, nothing run)
 
