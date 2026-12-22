@@ -1,7 +1,7 @@
 ---
 id: "FIX.1238"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -10,11 +10,9 @@ verification: {"scenario": "in the explorer a door and a Zone at the same point:
 topic_plan: "self"
 fast_check: "tests/door_over_zone_smoke.gd"
 deep_check: "a picture of 891 zoomed in after a click on the door"
-implementers: ["agy-ca702afd", "db542ac0-5eb8-5e4d-b6e7-e5644d9a611e"]
 landed: "ea5f662b15b6 2026-12-19"
-stage: "live"
-branch: "fix/1238-door-click-instance-1217@ea5f662b15b6ed8568955f167fab1725599884d0"
-stage_note: "Coordinator \u00b7 scenario \u00b7 in the explorer a door and a Zone at the same point: thing_at picks the door; in an instance no Zone tint, pick or far region name (tests/door_over_zone_smoke.gd)"
+implementers: ["agy-ca702afd", "db542ac0-5eb8-5e4d-b6e7-e5644d9a611e"]
+review: {"reviewer": "fresh reviewer e68e2747 (Antigravity subagent)", "day": "2026-12-19", "sha": "ea5f662b15", "verdict": "land", "check": ["door_over_zone_smoke"], "source": "reviewer's own transcript, Antigravity session e68e2747 (verdict PASS at ea5f662b15)", "landed": "ea5f662b15b6 2026-12-19", "topic": {}, "recorded_by": "de1f7735-7aa1-43a8-b8e6-bbcdf0609d17"}
 ---
 
 # FIX.1238 — In an instance, a click on a door picks the region label (Lhun Valley) behind it; region marks stay drawn while zoomed well in
@@ -87,3 +85,13 @@ A fresh verifier read the pictures of 2026-12-19 (<storage>/ticket-shots/stabili
 ## Independent review
 
 Reviewer: an independent reviewer (not named), 2026-12-18. Judged SHA: 1dee8aa7e4. That is older than what landed: the landed commit ea5f662b15 was made on top of it. Verdict: LAND, "The picture of 891 is still owed after landing". Original: <storage>/ticket-analysis-1216/review-1238.md.
+
+## Independent review 2026-12-19 · ea5f662b15 · fresh reviewer e68e2747 (Antigravity subagent)
+
+- reviewer: fresh reviewer e68e2747 (Antigravity subagent)
+- day: 2026-12-19
+- sha: ea5f662b15
+- verdict: land
+- check: door_over_zone_smoke
+- source: reviewer's own transcript, Antigravity session e68e2747 (verdict PASS at ea5f662b15)
+- recorded_by: de1f7735-7aa1-43a8-b8e6-bbcdf0609d17
