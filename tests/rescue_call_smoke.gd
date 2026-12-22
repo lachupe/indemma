@@ -58,9 +58,9 @@ func asked() -> Array[String]:
 
 func click(label: String) -> Array[String]:
 	sent.clear()
-	for button: Button in quick.buttons:
-		if button.text == label:
-			button.pressed.emit()
+	var at: int = quick.labels().find(label)
+	if at >= 0:
+		quick.buttons[at].pressed.emit()
 	return sent.duplicate()
 
 func later(seconds: float) -> void:

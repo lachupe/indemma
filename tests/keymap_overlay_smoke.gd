@@ -49,14 +49,14 @@ func run() -> void:
 		for id: String in row["ids"]:
 			var cap: KeymapOverlay.Cap = cap_of(overlay, id)
 			if cap != null:
-				check(cap.bound, "%s is bound (%s) and lit on the keyboard" % [id, row["shown"]])
+				check(cap.bound if bool(row["plain"]) else cap.bound or cap.held, "%s is bound (%s) and lit on the keyboard" % [id, row["shown"]])
 	var bound_ids: Dictionary = {}
 	for row: Dictionary in overlay.rows:
 		for id: String in row["ids"]:
 			bound_ids[id] = true
 	for cap: KeymapOverlay.Cap in overlay.caps:
 		if not bound_ids.has(cap.id):
-			check(not cap.bound, "%s binds nothing and stays dim" % cap.id)
+			check(not cap.bound and not cap.held, "%s binds nothing and stays dim" % cap.id)
 
 	var f5: KeymapOverlay.Cap = cap_of(overlay, "F5")
 	check(f5 != null and f5.bound and f5.token == KeymapOverlay.TOKENS[&"combat"], "F5, kill, is a combat key")
@@ -69,7 +69,7 @@ func run() -> void:
 	check(overlay.bar_label.text == KeymapOverlay.IDLE, "with nothing hovered the bar says what to do")
 	var empty_id: String = ""
 	for cap: KeymapOverlay.Cap in overlay.caps:
-		if not cap.bound and cap.id.length() == 1 and cap.id != "Z":
+		if not cap.bound and not cap.held and cap.id.length() == 1 and cap.id != "Z":
 			empty_id = cap.id
 			break
 	if not empty_id.is_empty():
@@ -114,6 +114,19 @@ func run() -> void:
 	overlay.filter.text_changed.emit("")
 	await settle(2)
 	check(legend_lines(overlay) == before and not other.dim, "clearing the filter brings everything back")
+
+	var f9: KeymapOverlay.Cap = cap_of(overlay, "F9")
+	check(not f9.bound and f9.held and f9.short.is_empty(), "F9 alone is free as shipped; with a modifier it is not, and says no command: '%s'" % f9.short)
+	var one: KeymapOverlay.Cap = cap_of(overlay, "1")
+	check(not one.bound and one.held and one.short.is_empty(), "Alt+1 does not make 1 look bound: '%s'" % one.short)
+	var later := InputProfile.new()
+	later.name = "core"
+	later.bindings["play|F9"] = "#slot 9"
+	later.bindings["play|F1"] = ""
+	bindings.lay_one(later)
+	await settle(2)
+	check(f9.bound and f9.short == "#9", "a key bound while the window is open shows at once: '%s'" % f9.short)
+	check(not cap_of(overlay, "F1").bound, "and one unbound goes dark")
 
 	var asked: Array = [0]
 	overlay.edit_requested.connect(func() -> void: asked[0] += 1)

@@ -2,7 +2,7 @@ class_name FightKeys
 extends Node
 
 # The fight's cells (TODO 8.7, 8.11): which skill or spell stands in which slot, a bare `#slot N` pressing cell N
-# (press_slot(); the shipped F1-F12 and 1-4 bind it, FEAT.365), and the ring on a slot whose cast is under way. The
+# (press_slot(); no shipped key binds it), and the ring on a slot whose cast is under way. The
 # keys themselves are bindings (InputBindings, data/config/system/keys.txt) that InputController runs; the
 # guards a key had here stay as helpers it asks: nothing out of the game, under a window that shades the world
 # (modal_open()), or for a key that would type a character while a line is being typed (line_busy()).
@@ -24,7 +24,7 @@ const LEGACY_SLOTS: int = 4
 ## How long after a slot was used a cast that begins is taken as that slot's.
 const ARM_SECONDS: float = 3.0
 var hud: Hud
-## Whether the twelve cells are the slots one by one, in the block's order (HUD v1 round 3, F1-F12); off, the plan
+## Whether the twelve cells are the slots one by one, in the block's order (HUD v1 round 3); off, the plan
 ## before them (four slots, skills and spells interleaved), which tests/fight_keys_smoke.gd keeps checking.
 var positional: bool = true
 var bindings: InputBindings

@@ -69,6 +69,7 @@ const HEIGHT_UNITS: float = 6.5
 
 var bindings: InputBindings = null
 var rows: Array[Dictionary] = []
+var laid_shown: int = -1
 var caps: Array[Cap] = []
 var cap_by_id: Dictionary[String, Array] = {}
 var columns: Dictionary[StringName, VBoxContainer] = {}
@@ -98,6 +99,7 @@ class Cap extends Control:
 	var short: String = ""
 	var token: StringName = &""
 	var bound: bool = false
+	var held: bool = false
 	var dim: bool = false
 	var lit: bool = false
 	var custom: bool = false
@@ -124,6 +126,8 @@ class Cap extends Control:
 			ground = ground.lerp(tint, 0.4)
 			edge = tint
 			ink = HudStyle.ink(self, &"text")
+		elif held:
+			ground = ground.lerp(HudStyle.ink(self, token), 0.12)
 		else:
 			edge = Color(edge, 0.5)
 		if lit:
@@ -315,9 +319,18 @@ func open() -> void:
 	pinned_cap = ""
 	pinned_row = -1
 	hovered = ""
-	rows = collect()
-	refresh()
+	reread()
 	visible = true
+
+func reread() -> void:
+	rows = collect()
+	laid_shown = bindings.laid if bindings != null else -1
+	refresh()
+
+func _process(_delta: float) -> void:
+	if visible and bindings != null and bindings.laid != laid_shown:
+		pinned_row = -1
+		reread()
 
 func close() -> void:
 	visible = false
@@ -346,20 +359,15 @@ func refresh() -> void:
 		lit_ids = PackedStringArray([pinned_cap])
 	for cap: Cap in caps:
 		var mine: Array[Dictionary] = rows_of_cap(cap.id)
-		cap.bound = not mine.is_empty()
+		var bare: int = mine.find_custom(func(row: Dictionary) -> bool: return bool(row["plain"]))
+		cap.bound = bare >= 0
+		cap.held = not cap.bound and not mine.is_empty()
 		cap.dim = not needle.is_empty() and not mine.any(matches)
 		cap.lit = cap.id in lit_ids
 		cap.custom = mine.any(func(row: Dictionary) -> bool: return bool(row["custom"]))
-		if cap.bound:
-			var lead: Dictionary = mine[0]
-			for row: Dictionary in mine:
-				if bool(row["plain"]):
-					lead = row
-					break
-			cap.token = TOKENS[lead["category"]]
-			cap.short = short_of(str(lead["command"]))
-		else:
-			cap.short = ""
+		cap.short = short_of(str(mine[bare]["command"])) if cap.bound else ""
+		if not mine.is_empty():
+			cap.token = TOKENS[mine[maxi(bare, 0)]["category"]]
 		cap.queue_redraw()
 	rebuild_legend()
 	show_bar()

@@ -136,6 +136,7 @@ var _stopped: bool = false
 ## How deep runs are nested now: a line heard meanwhile is what a running command produced, and no action hears it.
 var _running: int = 0
 var by_hand: bool = false
+var rule: String = ""
 var listening: Callable = func() -> bool: return true
 var allowance: Callable = Callable()
 ## Seconds, for the fire bound; a test sets it.
@@ -1333,10 +1334,17 @@ func hear(raw: String) -> int:
 		if not _may_fire(action):
 			continue
 		fired += 1
-		var saved: Array = _enter()
-		_run_line(str(action["commands"]), heard["captures"], 0, true)
-		_leave(saved)
+		var label: String = str(action["label"])
+		run_rule("action %s" % (label if not label.is_empty() else str(action["pattern"])), str(action["commands"]), heard["captures"])
 	return fired
+
+func run_rule(source: String, commands: String, context: Dictionary) -> void:
+	var saved: Array = _enter()
+	var outer: String = rule
+	rule = source
+	_run_line(commands, context, 0, true)
+	rule = outer
+	_leave(saved)
 
 ## The fire bound: false (and the action switched off for the session, said once) where it fired FIRE_LIMIT times
 ## within FIRE_WINDOW_S already.

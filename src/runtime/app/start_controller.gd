@@ -343,11 +343,11 @@ func set_in_game(on: bool) -> void:
 	if world != null:
 		world.set_on(on and phase == "offline")
 	if entering and session_controller != null and session_controller.console != null:
-		session_controller.console.write_notice(BUG_KEY_LINE)
+		session_controller.console.write_notice(REPORT_LINE)
 		if phase == "offline":
 			session_controller.console.write_notice(ONLINE_LINE)
 
-const BUG_KEY_LINE: String = "F11 reports a bug: say what went wrong and press Enter; it goes to the Indemma project with this room."
+const REPORT_LINE: String = "To report a bug, click the flag at the top right, say what went wrong and press Enter; it goes to the Indemma project with this room."
 const ONLINE_LINE: String = "You are offline. Game › Play online, or a click on the link mark at the top, connects to MUME through MMapper."
 
 func sync_map() -> void:

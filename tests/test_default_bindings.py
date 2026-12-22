@@ -108,6 +108,16 @@ class TheShippedKeys(unittest.TestCase):
         assert by_key[("play", "", "Alt+Keypad 5")] == "close $door"
         assert by_key[("play", "", "Shift+Keypad 5")] == "#var door=exit"
 
+    def test_slots_and_bug_report_ship_without_keys(self) -> None:
+        bound = [f"line {number}: {written}={command}" for number, _, _, written, command in entries()
+                 if command.startswith("#slot") or "#createticket" in command]
+        assert not bound, "\n".join(bound)
+
+    def test_alt_digits_press_the_quick_action_bar(self) -> None:
+        by_key = {(context, event, written): command for _, context, event, written, command in entries()}
+        for number in range(1, 7):
+            assert by_key[("play", "", f"Alt+{number}")] == f"#quick {number}"
+
     def test_character_templates_bind_f2_f3_f4(self) -> None:
         templates = ROOT / "data/config/templates/characters"
         expected = {

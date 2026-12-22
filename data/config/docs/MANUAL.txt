@@ -192,7 +192,7 @@ as written until it is run.
 to a command; the shipped ones are in `config/system/keys.txt` and yours win over them.
 
 ```client
-#bind F1=#slot 1
+#bind 1=#slot 1
 #bind line:Ctrl+K=#edit clear
 #bind Mouse 4=#camera pan
 #bind Double Left on mob=#target $mob
@@ -267,15 +267,17 @@ the account menu fires one.
   Ctrl with a letter sets a variable or a mode (Ctrl+T the target, Ctrl+D the door, Ctrl+W the wimpy, Ctrl+M the mood,
   Ctrl+L the view).
 - `#slot N` presses cell N of the action bar; `#slot N SKILL` or `#slot N NAME=COMMAND` puts a skill, a spell or a
-  command line there; `#unslot N` empties it. The system binds `F2` to `#slot 2`, `F3` to `#slot 3` and so on (`F1`
-  hits the target, `F5` to `F8` work the door), and your keys follow a cell's content.
+  command line there; `#unslot N` empties it. The slots ship with no key: bind the ones
+  you want (`#bind 1=#slot 1`), and the key stays with the cell whatever you put in it.
+- `#quick LABEL=COMMAND` puts a button on the quick action bar over the slots. It stays until the session ends, or for
+  SECONDS with `-for SECONDS`. Each shows its key; Alt+1 to Alt+6 press them (`#bind Alt+1=#quick 1` as shipped).
 
 ```client
 #button Flee=flee
 #button -icon none Look=look
 #list view=world, log, transcript
 #bind Ctrl+L=#cycle view
-#bind F6=#slot 6
+#bind 6=#slot 6
 ```
 
 ## 10. Importing and exporting
@@ -292,8 +294,8 @@ the account menu fires one.
 
 The client has these natively, so a converted setup leaves them out:
 
-- Walking keys (keypad by compass, W A S D by the camera), run/sneak toggles, flee, look and score keys, the action bar's
-  keys (1 to 4, F1 to F10 and F12), the map and its automatic doors (`oe n`, `ce n` and the
+- Walking keys (keypad by compass, W A S D by the camera), run/sneak toggles, flee, look and score keys, F1 to hit
+  the target, F5 to F8 for the current door, the map and its automatic doors (`oe n`, `ce n` and the
   Ctrl+keypad door keys; `$map.door.*` names the doors by the Discovery setting).
 - Targeting: Tab, a click on a figure and `#target` set `$target`; the figures, group, health and mood bars, the
   prompt's numbers and the character sheet are read from MUME's own data and shown by windows.
