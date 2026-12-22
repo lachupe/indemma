@@ -81,6 +81,7 @@ var config_folder: Callable = Callable()
 var send_raw: Callable = Callable()
 var package_of: Callable = Callable()
 var remember: Callable = Callable()
+var visited: Callable
 var allowed: bool = false:
 	set(value):
 		if allowed == value:
@@ -144,7 +145,7 @@ func run_command(args: String) -> void:
 		"on", "off":
 			if engine.by_hand:
 				switch(first == "on")
-				say("Scripts are %s. Folder: %s" % [first, ProjectSettings.globalize_path(folder())])
+				say("Scripts are %s. Folder: %s" % ["on" if allowed else "off", ProjectSettings.globalize_path(folder())])
 			else:
 				say("#script %s is typed by hand: no key, alias, action or script may switch scripts." % first, true)
 		"stop":
@@ -153,6 +154,9 @@ func run_command(args: String) -> void:
 			run_file(first, words.slice(1))
 
 func switch(on: bool) -> void:
+	if on and visited.is_valid() and visited.call():
+		say("Player scripts stay as they are while a session is attached: switch them on before it joins.", true)
+		return
 	allowed = on
 	if remember.is_valid():
 		remember.call()

@@ -174,6 +174,7 @@ var text: String = ""
 var payload: Variant = null
 ## Kind (DROP_*) -> how many were dropped this session.
 var drops: Dictionary[String, int] = {}
+var last_drop: String = ""
 ## Unknown name -> how many came; at most LinkLimits.UNKNOWN_NAMES_KEPT names, the rest under "(other)".
 var unknown_names: Dictionary[String, int] = {}
 ## Kind -> when its last line was written (msec), and how many came since.
@@ -358,6 +359,7 @@ static func described(value: Variant) -> String:
 ## once a LinkLimits.LOG_EVERY_MSEC with the count since.
 func drop(kind: String, detail: String, count: int = 1) -> void:
 	drops[kind] = drops.get(kind, 0) + count
+	last_drop = "%s: %s" % [kind, detail.left(300)]
 	if kind == DROP_UNKNOWN:
 		var name: String = detail if unknown_names.has(detail) or unknown_names.size() < LinkLimits.UNKNOWN_NAMES_KEPT \
 			else "(other)"
