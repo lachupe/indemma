@@ -34,7 +34,7 @@ static func load_rules() -> bool:
 	_rules = parsed
 	_kind_rules.clear()
 	for row: Variant in _rules.get("kinds", []):
-		var pattern := RegEx.create_from_string(str((row as Dictionary)["words"]))
+		var pattern := RegEx.create_from_string("(?:%s)(?!%s)" % [row["words"], _rules["not_before"]])
 		if pattern != null and pattern.is_valid():
 			_kind_rules.append({"kind": str(row["kind"]), "words": pattern, "sided": bool((row as Dictionary).get("sided", false))})
 	_up_words = RegEx.create_from_string(str(_rules.get("up", "\\bup\\b")))

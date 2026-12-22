@@ -64,6 +64,26 @@ class WayKinds(unittest.TestCase):
         w = world(pair("A Pit", "A Ledge", "HILLS", "HILLS", "A narrow hole in the rock is the only way on."))
         self.assertEqual(kinds.way_of(w, "1", "up")["kind"], "hole")
 
+    def test_a_hole_that_ends_a_compound_is_no_hole(self):
+        rutted = "The road is rutted and full of pot-holes."
+        rooms = pair("A Road", "A Bank", low_text=rutted, high_text=rutted)
+        for rid, direction in (("1", "up"), ("2", "down")):
+            self.assertEqual(kinds.way_of(world(rooms), rid, direction)["kind"], "slope")
+        w = world(pair("A Cellar", "A Road", high_text=rutted + " A hole leads down."))
+        self.assertEqual(kinds.way_of(w, "2", "down")["kind"], "hole")
+
+    def test_a_kinds_word_that_begins_a_compound_names_no_way(self):
+        for text in ("A well-worn floor.", "The ladder-maker works here.", "The rope lies by a crack-ridden wall."):
+            got = kinds.way_of(world(pair("A Road", "A Bank", low_text=text)), "1", "up")
+            self.assertEqual((got["kind"], got["origin"]), ("slope", "terrain"), text)
+
+    def test_a_compound_that_is_the_thing_still_names_the_way(self):
+        for text, kind in (("A round stone-trapdoor.", "trapdoor"), ("A mine-shaft.", "hole"), ("A dry well.", "hole"),
+                           ("The road becomes a sheer drop-off.", "climb"), ("The cliff-side is bare.", "climb"),
+                           ("A ladder-like web.", "ladder"), ("The cliff-like walls echo.", "climb")):
+            got = kinds.way_of(world(pair("A Road", "A Bank", high_text=text)), "2", "down")
+            self.assertEqual((got["kind"], got["origin"]), (kind, "words"), text)
+
     def test_a_named_door_decides_without_words(self):
         w = world(pair("A Room", "An Attic", "INDOORS", "INDOORS", up=way("2", ("EXIT", "DOOR"), "trapdoor")))
         got = kinds.way_of(w, "1", "up")
