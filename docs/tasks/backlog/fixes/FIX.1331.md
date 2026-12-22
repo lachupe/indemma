@@ -1,7 +1,7 @@
 ---
 id: "FIX.1331"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -10,11 +10,11 @@ verification: {"scenario": "A purchase sent behind an unanswered command reports
 topic_plan: "self"
 fast_check: "indemma-libs ctest -R TestCommandRunner"
 deep_check: "indemma-libs ctest, 32 suites"
-implementers: ["650beea8-1922-568e-b4e9-39c31cd8a06e", "96ff51b8-285d-54ed-8f78-e3f52b4c9a1c", "C++ libraries review and sync", "Game UX/UI", "mume-c6"]
 landed: "8916d5a81842 2026-12-22"
 landed_work: "8916d5a81842"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py or *_smoke that proves it) \u00b7 planned: scenario \u00b7 A purchase sent behind an unanswered command reports the purchase's own reply; an unrelated line with a prompt never ends a trade step; an unclear answer never reads as a failed purchase"
+implementers: ["650beea8-1922-568e-b4e9-39c31cd8a06e", "96ff51b8-285d-54ed-8f78-e3f52b4c9a1c", "C++ libraries review and sync", "Game UX/UI", "mume-c6"]
+review: {"reviewer": "indemma-reviewer, fresh subagent of 2026-12-22", "model": "claude-sonnet-5-6", "day": "2026-12-22", "sha": "efd2add3708f", "verdict": "land", "check": ["indemma-libs:TestCommandRunner", "indemma-libs:TestCommandFlow", "shop_window_smoke", "trade_windows_smoke"], "source": "report to session 930ca363 of 2026-12-22; library half <storage>/topics/feat-715/review-1331-1406-1330.md; earlier client looks <storage>/topics/ux-review-1221/review-lock.md", "landed": "8916d5a81842 2026-12-22", "topic": {}, "recorded_by": "930ca363-2328-486c-9f19-35345df82498"}
+closed: "2026-12-22"
 ---
 
 # FIX.1331 — A trade click can take another command's reply for its own, so a second click buys twice; skipped replies name the wrong spell, skill or label
@@ -81,3 +81,14 @@ fix/1331-client-1222: a costly action is given up 6 s after its last status, a l
 ## Tests complete 2026-12-22
 
 place_trade_smoke green too (18 checks); nothing of the client half is left to run.
+
+## Independent review 2026-12-22 · efd2add3708f · indemma-reviewer, fresh subagent of 2026-12-22
+
+- reviewer: indemma-reviewer, fresh subagent of 2026-12-22
+- model: claude-sonnet-5-6
+- day: 2026-12-22
+- sha: efd2add3708f
+- verdict: land
+- check: indemma-libs:TestCommandRunner, indemma-libs:TestCommandFlow, shop_window_smoke, trade_windows_smoke
+- source: report to session 930ca363 of 2026-12-22; library half <storage>/topics/feat-715/review-1331-1406-1330.md; earlier client looks <storage>/topics/ux-review-1221/review-lock.md
+- recorded_by: 930ca363-2328-486c-9f19-35345df82498
