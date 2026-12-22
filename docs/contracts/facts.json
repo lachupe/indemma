@@ -14345,7 +14345,7 @@
   },
   {
    "id": "render.global_features",
-   "sees": "which screen-wide pipeline features are on (MSAA, TAA and motion vectors, the normal-roughness effects, SDFGI, glow, 3D scaling, HDR 2D, debanding, VRS, XR, probes and GI nodes, omni and spot shadows, subsurface scattering, compositor effects) and the engine calls that throw away every pipeline: switched only by their owners (FeatureGroups, FeatureWarm, GraphicsSettings, RenderScale), each switch a FeatureGroups group FeatureWarm compiles before it shows (ADR 0478); a switch elsewhere re-queues or clears every pipeline in play",
+   "sees": "which screen-wide pipeline features are on (MSAA, screen-space AA, TAA and motion vectors, the normal-roughness effects, SDFGI, glow, 3D scaling, HDR 2D, debanding, VRS, XR, probes and GI nodes, omni and spot shadows, subsurface scattering, compositor effects) and the engine calls that throw away every pipeline: switched only by their owners (FeatureGroups, FeatureWarm, GraphicsSettings, RenderScale), each switch a FeatureGroups group FeatureWarm compiles before it shows (ADR 0478); a switch elsewhere re-queues or clears every pipeline in play",
    "stage": "game runtime",
    "owner": "src/runtime/render/feature_groups.gd",
    "record": "",
@@ -14403,14 +14403,14 @@
       "src/runtime/render/feature_groups.gd",
       "src/runtime/render/feature_warm.gd",
       "src/runtime/render/graphics_settings.gd",
-      "src/runtime/render/render_scale.gd",
-      "src/runtime/render/anti_aliasing.gd"
+      "src/runtime/render/render_scale.gd"
      ],
      "known": [
+      "src/runtime/render/anti_aliasing.gd",
       "src/runtime/render/figure_stage.gd",
       "src/shared/map/land_bind.gd"
      ],
-     "removed_by": "PERF.201 (adviser A7): the figure and land SubViewports take MSAA from the project's anti-aliasing setting through GraphicsSettings, warmed under each value"
+     "removed_by": "PERF.201 (adviser A7): the figure and land SubViewports take MSAA from the project's anti-aliasing setting through GraphicsSettings, warmed under each value; PERF.207: AntiAliasing's screen-space AA and debanding switch through FeatureGroups, compiled by FeatureWarm before they show"
     },
     {
      "pattern": "^(?:[^#\"'\\n]|\\\"\\\"\\\"(?:[^\"\\\\]|\\\\.|\"(?!\"\"))*\\\"\\\"\\\"|'''(?:[^'\\\\]|\\\\.|'(?!''))*'''|\"(?!\"\")(?:[^\"\\\\\\n]|\\\\.)*\"|'(?!'')(?:[^'\\\\\\n]|\\\\.)*')*(?:\\bProjectSettings\\.set(_setting)?\\(\\s*&?[\"']rendering/)",
