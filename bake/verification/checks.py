@@ -57,7 +57,7 @@ STAGES = {
         "fine_file", "doors", "surface_floors", "ledges_parity", "pits", "held", "straight_faces", "open_sides", "mouth_land", "water_verdict",
         "planes_tiles", "canyon_exits", "ground", "seats", "land_faces", "statements", "guarantees", "summit_floors", "deck_ends", "deck_passage",
         "gem_thresholds", "house_faults", "house_pads", "dry_plates_sea", "gem_rims", "landmarks", "edge_table", "side_letters", "footprint_levels",
-        "way_in_words", "water_spikes", "places")),
+        "way_in_words", "water_spikes", "places", "storey_seats")),
     SIDES: Stage("7sy", "verify_sides_verdict", "verify.sides", ("frame_water", "secret_faces", "side_rows", "support")),
     CAVES: Stage("7ky", "verify_caves_verdict", "verify.caves", ("masonry",)),
     PIECES: Stage("8y", "verify_pieces_verdict", "verify.pieces", ("ground_ways", "layout_pieces", "way_records", "way_sides", "hand_receipts", "door_parts", "standing_houses")),

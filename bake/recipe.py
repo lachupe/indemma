@@ -165,7 +165,8 @@ LAND_VERIFY_FILES = ("classes.bin", "cuts.bin", "edges.json.gz", "faces.bin", "h
                      "room_land.json.gz", "sea_mask.bin", "sea_mask.json", "side_probes.json", "sites.json", "surface.json", "surface_mask.bin",
                      "water.bin", "water.json", "water_sheet.bin", "world.json")
 SIDES_VERIFY_FILES = ("cuts.bin", "edges.json.gz", "frame_land.bin", "height_fine.bin", "side_pieces.bin", "water_sheet.bin", "world.json")
-PIECES_VERIFY_FILES = ("cave_shell.bin", "cuts.bin", "edges.json.gz", "height_fine.bin", "heights.json", "ledges.json", "surface.json", "world.json")
+PIECES_VERIFY_FILES = ("cave_shell.bin", "cuts.bin", "edges.json.gz", "height_fine.bin", "heights.json", "ledges.json", "room_floors.json", "surface.json",
+                       "world.json")
 EDGE_PIECES = tuple(("store", kind) for kind in ("door", "edge", "edge_land"))
 LAYOUT_PIECES = tuple(("store", kind) for kind in (*LAYOUT_KINDS, "baked_export", *(baked_layout.kind_of(kind, baked_layout.SEAT) for kind in (
     baked_layout.FIELD, baked_layout.ROOM, baked_layout.SPACE))))
