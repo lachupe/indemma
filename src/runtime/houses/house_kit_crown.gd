@@ -912,12 +912,16 @@ static func portal_fits(src: Dictionary, row: Dictionary, space_id: String, cata
 
 static func build_portal(icon: PortalIcon, space_id: String) -> bool:
 	var src := portal_plan(space_id)
-	if src.is_empty():
+	if src.is_empty() or src.has("socket"):
 		return false
 	if src.has("way") and icon.catalogue_of() != null:
 		var row := WayRecords.side_row(icon.catalogue_of(), icon.outside_room(), TypedRead.text(icon.way_in(), "dir"))
 		if not portal_fits(src, row, space_id, icon.catalogue_of()):
 			return false
+	return build_exterior(icon, space_id, src)
+
+
+static func build_exterior(icon: PortalIcon, space_id: String, src: Dictionary) -> bool:
 	var body := Pour.new()
 	var foot := Pour.new()
 	var panes := Panes.new(space_id, true)
