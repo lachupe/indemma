@@ -5,11 +5,17 @@ status: "open"
 priority: "P2"
 area: "perf"
 renamed_from: []
-owner: "unassigned"
+owner: "Shaders track"
 verification: {"test": "warm_pick_smoke over both land light words: a first start holds and compiles exactly one outdoor land variant, and a change of the land light in play keeps the old variant until FeatureWarm has compiled the new one"}
 topic_plan: "docs/plan/shader-track.md"
 fast_check: "warm_pick_smoke, lighting_smoke"
 deep_check: "one start per land light on the test machine with the warm-up's kinds counted (one land variant each)"
+implementers: ["6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "Shaders track"]
+stage: "in-progress"
+branch: "perf/190-land-feature-1222"
+worktree: "mume3d-landlight-190"
+stage_note: "code stacked on PERF.126's tip 46e03efc1f during the bake freeze; no Godot until after bake1300 lands"
+assignment: {"session": "6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "name": "Shaders track", "machine": "archalpha", "worktree": "mume3d-landlight-190", "branch": "perf/190-land-feature-1222", "started": "2026-12-22T10:51:54Z"}
 ---
 
 # PERF.190 — Every first start compiles both outdoor lands and draws one: each land gets a feature from the effective land light
