@@ -61,3 +61,7 @@ Blockers / unverified: <explicit, or none>
 ## Evidence 2026-12-21
 
 By reading only, not reproduced. Found by the stabilization batch of 2026-12-21; evidence and the adviser's reading in <storage>/topics/stabilize-1221/plans/FIX.1126.md and ADVICE.md. out_of_wells also does not ask who already stands on the place it picks. Split from FIX.1126 (a crowd at rest).
+
+## Handoff 2026-12-22
+
+Built on fix/1323-fighters-off-stairs-1222 @ c93b8c5937 (from prep/stabilize-b-1222), no bake. NOT RUN: every Godot test and picture (gate freeze). Red on the old code: check out src/runtime/world/room_occupants.gd, _crowd.gd, _fight.gd and _floor.gd at 43dd80cfeb and run tests/fight_wells_smoke.gd; every case but the one without wells must fail. Order built: a clear wanted place comes before the kept one, so a moved fighter goes back when its wanted place clears; by the Python copy (every sixth room) that moves those who stay by 2.06 at 95 % against 0.92 when a moved fighter always keeps its place, and 1.80 on the old code. Left: the smokes, three pictures (7424, 7840, 9188).
