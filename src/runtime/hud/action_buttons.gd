@@ -79,7 +79,7 @@ class Face extends Control:
 		if corner and not mark.is_empty():
 			var letters: Font = get_theme_default_font()
 			var top := Vector2(3.0, 1.0 + letters.get_ascent(HINT_SIZE))
-			draw_string_outline(letters, top, mark, HORIZONTAL_ALIGNMENT_LEFT, -1, HINT_SIZE, 3, Color(0.0, 0.0, 0.0, 0.6))
+			draw_string_outline(letters, top, mark, HORIZONTAL_ALIGNMENT_LEFT, -1, HINT_SIZE, 3, Color(HudStyle.SHADOW, 0.6))
 			draw_string(letters, top, mark, HORIZONTAL_ALIGNMENT_LEFT, -1, HINT_SIZE, HudStyle.ink(null, &"text" if mark == "on" else &"text_dim"))
 
 var kind: String = "skills"

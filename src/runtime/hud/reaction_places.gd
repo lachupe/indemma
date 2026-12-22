@@ -37,7 +37,7 @@ func show(zone: String, text: String, colour: String = "") -> void:
 		Reactions.LINE:
 			hud.group_calls().show_line(words, colour)
 		Reactions.FLOAT:
-			hud.messages.add(words, Color.from_string(colour, HudStyle.CLEAR))
+			hud.messages.add(words, HudStyle.told(colour, HudStyle.CLEAR))
 
 func warn(zone: String, words: String, colour: String) -> void:
 	show(zone, words, colour if not colour.is_empty() or zone != Reactions.TOAST

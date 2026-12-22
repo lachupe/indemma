@@ -122,6 +122,9 @@ func leaving() -> void:
 	state("rented")
 	check(commands.timers.timers.is_empty(), "leaving the game clears it")
 	state("playing")
+	link.feed([[Protocol.CHAR_VITALS, {"hp": 90, "maxhp": 100, "position": "standing"}]])
+	check(engine.listening.call(), "in the next game rules run again")
+	link.sent.clear()
 	seconds += 5.0
 	commands.timers.tick()
 	check(link.sent.is_empty(), "and it does not run in the next game: %s" % [link.sent])

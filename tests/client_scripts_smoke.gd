@@ -31,7 +31,7 @@ func build() -> void:
 	made.line_heard.connect(scripts.hear_line)
 	made.handlers["script"] = func(args: String, _c: Dictionary) -> void: scripts.run_command(args)
 	made.handlers["gd"] = func(args: String, _c: Dictionary) -> void: scripts.run_expression(args)
-	made.clock = func() -> float: return scripts._now
+	made.clock = func() -> float: return scripts.seconds_run
 	root.add_child(scripts)
 	scripts.set_process(false)
 

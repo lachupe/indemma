@@ -369,7 +369,7 @@ func setup_link() -> void:
 		events.engine = commands.engine
 		events.playing = gate.playing
 		events.targets = combat.targets
-		events.raised.connect(commands.hear_event)
+		events.raised.connect(commands.engine.hear_event)
 		events.listen(PackageRouter.of(ports.session.link_now()), lifecycle, important_log)
 	PackageRouter.of(ports.session.link_now()).on_error(func(code: String, message: String) -> void:
 		console.write_notice("MMapper refused that (%s): %s" % [code, message], "#ef2929")

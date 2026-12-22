@@ -90,7 +90,7 @@ var allowed: bool = false:
 			stop_all("scripts were switched off")
 var runs: Array[Run] = []
 var _faults: Faults = null
-var _now: float = 0.0
+var seconds_run: float = 0.0
 
 func _ready() -> void:
 	name = "ClientScripts"
@@ -431,7 +431,7 @@ func set_timer(script: ClientScript, seconds: float, handler: Callable, again: b
 	var made := Wait.new()
 	made.handler = handler
 	made.every = maxf(seconds, SHORTEST_EVERY_S) if again else 0.0
-	made.due = _now + (made.every if again else maxf(seconds, 0.0))
+	made.due = seconds_run + (made.every if again else maxf(seconds, 0.0))
 	one.waits.append(made)
 
 func hear_line(line: String) -> void:
@@ -446,15 +446,15 @@ func hear_package(package_name: String, payload: Variant) -> void:
 				_call(one, handler, [copy_of(payload)])
 
 func tick(delta: float) -> void:
-	_now += delta
+	seconds_run += delta
 	if runs.is_empty():
 		return
 	for one: Run in runs.duplicate():
 		for wait: Wait in one.waits.duplicate():
-			if wait.due > _now or wait not in one.waits:
+			if wait.due > seconds_run or wait not in one.waits:
 				continue
 			if wait.every > 0.0:
-				wait.due = _now + wait.every
+				wait.due = seconds_run + wait.every
 			else:
 				one.waits.erase(wait)
 			_call(one, wait.handler, [])

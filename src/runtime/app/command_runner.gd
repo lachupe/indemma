@@ -688,9 +688,6 @@ func _begin() -> void:
 		engine.vars["target"] = word
 		_target_synced = true
 
-func hear_event(event: String, payload: Variant) -> void:
-	engine.hear_event(event, payload)
-
 func withheld() -> String:
 	return engine.withheld
 

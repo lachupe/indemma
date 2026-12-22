@@ -474,7 +474,7 @@ static func paint(label: Label, colour: String) -> void:
 		HudStyle.tint(label, &"warning")
 	else:
 		HudStyle.unfollow(label)
-		label.add_theme_color_override("font_color", Color.from_string(colour, Color.WHITE))
+		label.add_theme_color_override("font_color", HudStyle.told(colour, HudStyle.ink(label, &"warning")))
 
 ## The banner's words while it shows, else "".
 func banner_text() -> String:

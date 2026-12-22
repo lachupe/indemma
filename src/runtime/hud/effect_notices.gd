@@ -303,7 +303,7 @@ func _draw() -> void:
 		var colour: Color = HudStyle.ink(self, token)
 		if critical:
 			colour = HudStyle.ink(self, &"warning").lightened(0.1)
-		colour = Color.from_string(str(line["colour"]), colour)
+		colour = HudStyle.told(str(line["colour"]), colour)
 		colour.a *= alpha
 		var picture: Texture2D = icons.texture(str(line["name"]), "spell") if icons != null else null
 		var icon_box := Rect2(size.x - icon, top + (row - icon) * 0.5, icon, icon)

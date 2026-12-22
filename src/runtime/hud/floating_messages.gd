@@ -72,7 +72,7 @@ func speech(element: Dictionary) -> void:
 	if answer.colour.is_empty():
 		add_marked(AnsiText.coloured(AnsiText.trim(XmlStream.text(element).replace("\r", ""))))
 	else:
-		add(text, Color.from_string(answer.colour, HudStyle.CLEAR))
+		add(text, HudStyle.told(answer.colour, HudStyle.CLEAR))
 
 ## The lines' words, without their colours.
 func lines() -> PackedStringArray:
