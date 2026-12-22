@@ -13,36 +13,30 @@ worker_size: "small"
 # FIX.1444 — Step 3r keeps a removed room's facts when every room is to be asked
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Found 2026-12-22 by the rehearsal bake (FEAT.708), read in the code by the Tests session.
+Outcome: a room taken off the map leaves `room_fact`, `room_encoded`, `room_fact_reads`, `rooms.json.gz` and `rooms.var` in the next bake.
+Cause: `wakes()` in `bake/rooms/transform_rooms.py` has two early `return set(keys)` (an `entry` whose rooms are not known; a changed `layout_room` `meta`). `keys` holds today's rooms only, so the removed room's call is never made and its pieces are never taken out. The last line of the function has the right rule (`k in keys or tx.made(NAME, k)`).
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Every way out of `wakes()` answers the rooms made before too.
+- One edit that removes a room on a kept store gives the bytes of a cold run, for step 3r's pieces and files.
+- The rehearsal's `KNOWN` row for step 3r is gone.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+`tests/test_room_facts.py` (a removed room on a kept store against a cold run), test only: no picture, no room on today's map is affected.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+No harm on 2026-12-22: the kept store and the shipped world hold exactly the map's 30057 rooms, and the 13:00 bake of that day removes none.
+Reproduce: `python3 tools/rehearsal.py --out=DIR --beside=1 --keep`, then `python3 tools/rehearsal.py verdict DIR` (branch feat/708-rehearsal-bake-1222).
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-22
+Commit: none
+Implemented: nothing yet
+Validation: none
+Next action: the Bake session, which owns the steps
+Blockers / unverified: none
