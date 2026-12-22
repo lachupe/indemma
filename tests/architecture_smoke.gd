@@ -537,36 +537,45 @@ func count_forwarders(counts: Dictionary) -> void:
 
 func count_all() -> Dictionary:
 	var patterns: Dictionary[String, RegEx] = {}
-	for kind: String in KINDS:
-		patterns[kind] = RegEx.create_from_string(bake_read_pattern() if kind == "bake_read" else map_bake_read_pattern() if kind == "map_bake_read" else KINDS[kind])
+	var in_text: Dictionary[String, RegEx] = {}
 	var counts: Dictionary = {}
 	for kind: String in KINDS:
+		var pattern: String = bake_read_pattern() if kind == "bake_read" else map_bake_read_pattern() if kind == "map_bake_read" else KINDS[kind]
+		patterns[kind] = RegEx.create_from_string(pattern)
+		in_text[kind] = RegEx.create_from_string("(?m)" + pattern)
 		counts[kind] = {}
 	for path: String in scripts() + family_files():
-		var text := FileAccess.get_file_as_string(path)
-		var number := 0
-		var found_gd: bool = path.begins_with("res://tools/found_gd/")
-		var family_only: bool = not path.begins_with("res://src/") and not (path.begins_with("res://tools/") and not found_gd and path.ends_with(".gd"))
-		for line: String in text.split("\n"):
-			number += 1
-			if line.strip_edges().begins_with("#"):
+		var text: String = FileAccess.get_file_as_string(path)
+		var lines: PackedStringArray = []
+		for kind: String in kinds_of(path):
+			if in_text[kind].search(text) == null:
 				continue
-			for kind: String in KINDS:
-				if family_only and kind != "space_family" and not (kind == REACH and path.ends_with(".gd")) \
-						and not (kind in TEST_KINDS and path.begins_with("res://tests/") and path.ends_with(".gd")) \
-						and not (kind == "map_bake_read" and (path.begins_with("res://bake/") or found_gd) and path.ends_with(".gd")):
-					continue
-				if OWNERS.get(kind, "") == path:
-					continue
-				if (OWNER_DIRS.get(kind, []) as Array).any(func(dir: String) -> bool: return path.begins_with(dir)):
-					continue
-				if COUNTED_DIRS.has(kind) and not (COUNTED_DIRS[kind] as Array).any(func(dir: String) -> bool: return path.begins_with(dir)):
-					continue
-				var hits := patterns[kind].search_all(line).size()
-				if hits > 0:
+			if lines.is_empty():
+				lines = text.split("\n")
+			for index: int in range(lines.size()):
+				var hits := patterns[kind].search_all(lines[index]).size()
+				if hits > 0 and not lines[index].strip_edges().begins_with("#"):
 					counts[kind][path] = int(counts[kind].get(path, 0)) + hits
-					note_where(kind, path, number, line)
+					note_where(kind, path, index + 1, lines[index])
 	return counts
+
+static func kinds_of(path: String) -> PackedStringArray:
+	var found_gd: bool = path.begins_with("res://tools/found_gd/")
+	var script: bool = path.ends_with(".gd")
+	var every: bool = path.begins_with("res://src/") or (path.begins_with("res://tools/") and not found_gd and script)
+	var begins: Callable = func(dir: String) -> bool: return path.begins_with(dir)
+	var counted: PackedStringArray = []
+	for kind: String in KINDS:
+		if not every and kind != "space_family" and not (script and (kind == REACH \
+				or (kind in TEST_KINDS and path.begins_with("res://tests/")) \
+				or (kind == "map_bake_read" and (path.begins_with("res://bake/") or found_gd)))):
+			continue
+		if OWNERS.get(kind, "") == path or (OWNER_DIRS.get(kind, []) as Array).any(begins):
+			continue
+		if COUNTED_DIRS.has(kind) and not (COUNTED_DIRS[kind] as Array).any(begins):
+			continue
+		counted.append(kind)
+	return counted
 
 static func bake_read_pattern(world: Variant = null) -> String:
 	if world == null:

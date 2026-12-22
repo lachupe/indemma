@@ -208,19 +208,23 @@ def announce(keep):
 
 class Readback:
     """The constraint objects as a step that does not own them reads them (land_features, room_planes, paint_stage: constraints()):
-    kept() is the owner's pieces, an object whose stamp is its piece's is read back, any other is built and NOT put (put() and
-    live_key() do nothing: only the owner writes its kinds, and only its own run says which keys are live)."""
+    kept() is the owner's pieces while the owner's recorded code and tables are the ones here (code_ran.Kept.fresh()), else nothing; an
+    object whose stamp is its piece's is read back, any other is built and NOT put (put() and live_key() do nothing: only the owner
+    writes its kinds, and only its own run says which keys are live)."""
 
     def __init__(self, path):
+        from bake.shared.code_ran import Kept
         from bake.shared.store import Store
         self.store = Store(path, create=False)
         self._read = self.store.reader()
+        row = self.store.db.execute("SELECT code FROM step WHERE name=?", (OWNER,)).fetchone()
+        self.fresh = Kept.of(self._read, OWNER, row[0] if row else None, join=False).fresh()
         self.read = {}
         self.built = {}
 
     def kept(self, kind):
         if kind not in self.read:
-            self.read[kind] = self._read.all_bytes(kind)
+            self.read[kind] = self._read.all_bytes(kind) if self.fresh else {}
         return self.read[kind]
 
     def live_key(self, kind, key):

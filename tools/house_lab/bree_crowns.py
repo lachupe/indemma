@@ -446,20 +446,7 @@ def inn_sign(crown: dict, room: str, side: str, picture: str) -> dict:
             "origin": [round(at[0], 4), SIGN_HIGH, round(at[1], 4)], "size": [0.0, 0.0, 0.0], "yaw": door["yaw"], "pitch": 0.0, "material": picture}
 
 
-def _extract_crown(fixture: plan.Fixture, anchor_xz: tuple[float, float], member_rooms: list[str], offsets: list | None = None,
-                   ways: dict | None = None, rows: dict | None = None, around: dict[str, dict] | None = None) -> dict:
-    if len(member_rooms) == 1 and fixture.size != (P.CELL, P.CELL):
-        rooms = tuple(replace(room, x1=P.CELL, z1=P.CELL) for room in fixture.rooms)
-        fixture = replace(fixture, rooms=rooms, size=(P.CELL, P.CELL))
-        anchor_xz = (float(P.CELL / 2), float(P.CELL / 2))
-    size = tuple(rows[member_rooms[0]][2:4]) if rows and len(member_rooms) == 1 else (1.0, 1.0)
-    if rows is not None:
-        fixture, anchor_xz = stood_out(fixture, anchor_xz, around or surroundings(rows, member_rooms), size)
-    if ways is not None:
-        fixture = with_ways(fixture, anchor_xz, offsets, member_rooms, ways)
-    doc = plan.build(fixture, 0)
-    if doc["diagnostics"]:
-        raise ValueError(f"{fixture.key}: {doc['diagnostics']}")
+def outer_rows(doc: dict, anchor_xz: tuple[float, float]) -> list[dict]:
     outer = _outer_keys(doc)
     ox, oz = anchor_xz
     kept = []
@@ -520,6 +507,24 @@ def _extract_crown(fixture: plan.Fixture, anchor_xz: tuple[float, float], member
             "pitch": 0.0,
             "material": "glass",
         })
+    return kept
+
+
+def _extract_crown(fixture: plan.Fixture, anchor_xz: tuple[float, float], member_rooms: list[str], offsets: list | None = None,
+                   ways: dict | None = None, rows: dict | None = None, around: dict[str, dict] | None = None) -> dict:
+    if len(member_rooms) == 1 and fixture.size != (P.CELL, P.CELL):
+        rooms = tuple(replace(room, x1=P.CELL, z1=P.CELL) for room in fixture.rooms)
+        fixture = replace(fixture, rooms=rooms, size=(P.CELL, P.CELL))
+        anchor_xz = (float(P.CELL / 2), float(P.CELL / 2))
+    size = tuple(rows[member_rooms[0]][2:4]) if rows and len(member_rooms) == 1 else (1.0, 1.0)
+    if rows is not None:
+        fixture, anchor_xz = stood_out(fixture, anchor_xz, around or surroundings(rows, member_rooms), size)
+    if ways is not None:
+        fixture = with_ways(fixture, anchor_xz, offsets, member_rooms, ways)
+    doc = plan.build(fixture, 0)
+    if doc["diagnostics"]:
+        raise ValueError(f"{fixture.key}: {doc['diagnostics']}")
+    kept = outer_rows(doc, anchor_xz)
     linings = {p["material"] for p in doc["placements"]
                if p["role"] == "interior" and p["storey"] == 0 and p["part"] in ("wall", "wall_half")}
     if len(linings) != 1:

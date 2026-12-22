@@ -36,7 +36,7 @@ from mathutils import Matrix, Quaternion, Vector
 import os
 
 sys.path.append(os.path.dirname(os.path.abspath(__file__)) if "__file__" in globals() else os.path.join(os.getcwd(), "tools", "blender"))
-from clip_kit import decimate  # noqa: E402
+from clip_kit import decimate, own_skin  # noqa: E402
 
 FORWARD = Vector((0.0, -1.0, 0.0))
 SIDE = Vector((1.0, 0.0, 0.0))
@@ -183,23 +183,29 @@ def part_limbs(meshes, found_legs):
     """Cut the skin where it bridges a leg to another limb: a face whose corners belong, each by more than half its
     weight, to bones of different limbs, one of them a leg, is removed. The heron's toes cross and the crayfish's leg tips
     touch its pincers, so one skin ran from foot to foot and tore across the ground once the legs stepped (2026-10-30);
-    the bridges are slivers where the two touch, nothing shows at rest. Returns the number of faces removed."""
+    the bridges are slivers where the two touch, nothing shows at rest. The ring where a leg's first bone meets the body is
+    no bridge. Returns the number of faces removed."""
     import bmesh
+    thighs = {leg["bones"][0] for leg in found_legs}
     limb = {name: i for i, leg in enumerate(found_legs) for name in leg["bones"]}
     removed = 0
     for m in meshes:
         names = {g.index: g.name for g in m.vertex_groups}
-        owner = {}
+        owner, thigh = {}, set()
         for v in m.data.vertices:
             best = max(v.groups, key=lambda g: g.weight, default=None)
             if best is not None and best.weight > 0.5:
                 owner[v.index] = limb.get(names[best.group], names[best.group])
+                if names[best.group] in thighs:
+                    thigh.add(v.index)
         bm = bmesh.new()
         bm.from_mesh(m.data)
         bridges = []
         for f in bm.faces:
             owners = {owner.get(v.index) for v in f.verts} - {None}
-            if len(owners) > 1 and any(isinstance(o, int) for o in owners):
+            on_legs = {o for o in owners if isinstance(o, int)}
+            joined = len(on_legs) == 1 and all(v.index in thigh for v in f.verts if isinstance(owner.get(v.index), int))
+            if len(owners) > 1 and on_legs and not joined:
                 bridges.append(f)
         if bridges:
             bmesh.ops.delete(bm, geom=bridges, context="FACES_ONLY")
@@ -309,6 +315,7 @@ def main():
         # (beasts-2, 2026-10-30).
         act = new_clip(arm, "Walk")
         report["legs"] = [{"bones": len(leg["bones"]), "style": leg["style"], "sign": leg["sign"]} for leg in found_legs]
+        report["skin_mended"] = own_skin(arm, meshes, found_legs)
         report["bridges_removed"] = part_limbs(meshes, found_legs)
         for sign in (1.0, -1.0):
             side = sorted((leg for leg in found_legs if leg["sign"] == sign), key=lambda leg: leg["along"])

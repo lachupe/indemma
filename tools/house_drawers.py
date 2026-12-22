@@ -13,7 +13,7 @@ sys.path[:0] = [os.path.dirname(os.path.dirname(os.path.abspath(__file__))), os.
 import house_census  # noqa: E402
 
 from bake.inputs import hand_layers  # noqa: E402
-from bake.layout_py.map_buildings import RUIN_NAMES  # noqa: E402
+from bake.room_rules.side_records.kit_house import RUIN_NAMES  # noqa: E402
 from bake.shared import game_file  # noqa: E402
 from bake.shared import paths as store_paths
 from bake.tools import place_walls_census as walls  # noqa: E402

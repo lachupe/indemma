@@ -1,4 +1,5 @@
 # tier: map
+# world: readonly
 extends "res://tests/test_support.gd"
 
 const SAMPLE: int = 200
@@ -100,6 +101,7 @@ func run() -> void:
 		looked += 1
 	print("way_object_rows_smoke: %d secret ways looked at of %d" % [looked, secrets.size()])
 	holder.queue_free()
+	DiscoveryPolicy.of(catalogue).configure(catalogue, {}, false)
 	end_test(0)
 
 func owners_seen(catalogue: MapCatalogue, row: Dictionary, f: String) -> Array[String]:

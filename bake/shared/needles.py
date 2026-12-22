@@ -7,7 +7,22 @@ from __future__ import annotations
 
 import numpy as np
 
-NEEDLE = 1.0            # units over (under) all the land round a point
+NEEDLE = 1.0
+POINTS = 1 << 16
+
+
+def _apart(c, around, rise):
+    """(needles, pits) of the points `c` against the arrays `around`, one for each point round them."""
+    hi = next(around).copy()
+    lo = hi.copy()
+    for side in around:
+        np.maximum(hi, side, out=hi)
+        np.minimum(lo, side, out=lo)
+    return c - hi > rise, lo - c > rise
+
+
+def _offsets(reach):
+    return [(dj, di) for dj in range(-reach, reach + 1) for di in range(-reach, reach + 1) if dj or di]
 
 
 def spikes(h, reach=1, rise=NEEDLE):
@@ -15,13 +30,19 @@ def spikes(h, reach=1, rise=NEEDLE):
     rim excluded)."""
     H = np.asarray(h, np.float64)
     r = reach
-    c = H[r:-r, r:-r]
     rows, cols = H.shape
-    around = [H[r + dj:rows - r + dj, r + di:cols - r + di] for dj in range(-r, r + 1) for di in range(-r, r + 1) if dj or di]
-    hi = np.max(around, axis=0)
-    lo = np.min(around, axis=0)
     needles = np.zeros(H.shape, bool)
     pits = np.zeros(H.shape, bool)
-    needles[r:-r, r:-r] = c - hi > rise
-    pits[r:-r, r:-r] = lo - c > rise
+    around = (H[r + dj:rows - r + dj, r + di:cols - r + di] for dj, di in _offsets(r))
+    needles[r:-r, r:-r], pits[r:-r, r:-r] = _apart(H[r:-r, r:-r], around, rise)
+    return needles, pits
+
+
+def spikes_at(h, j, i, reach=1, rise=NEEDLE):
+    """spikes(h)[j, i] at those points alone, none of them on the box's rim."""
+    needles, pits = np.zeros(len(j), bool), np.zeros(len(j), bool)
+    for a in range(0, len(j), POINTS):
+        J, I = j[a:a + POINTS], i[a:a + POINTS]
+        around = (h[J + dj, I + di].astype(np.float64) for dj, di in _offsets(reach))
+        needles[a:a + POINTS], pits[a:a + POINTS] = _apart(h[J, I].astype(np.float64), around, rise)
     return needles, pits

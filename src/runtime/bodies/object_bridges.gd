@@ -48,6 +48,7 @@ static func build_bridge(view: RoomObjectView, variant: String) -> void:
 		return
 	if variant in PLACEHOLDERS:
 		build_placeholder(view, variant)
+		DeckSpans.build_arms(view, variant, view.openings, TypedRead.num_of(view.get_meta(WIDTH_META)))
 		return
 	match variant:
 		"silver", "gilded":
@@ -120,6 +121,7 @@ static func build_bridge(view: RoomObjectView, variant: String) -> void:
 		_:
 			build_plank_deck(view, DECK_LENGTH, WayShape.deck_width(), LandCodecs.DECK_THICKNESS)
 			build_rail(view, DECK_LENGTH, WayShape.deck_width())
+	DeckSpans.build_arms(view, variant, view.openings, TypedRead.num_of(view.get_meta(WIDTH_META)))
 
 ## The rectangle of the prop's (x, z) a deck's people stand on (Walker.floor_rect()): the whole straight deck, its length by
 ## the width it was built (WIDTH_META), or what the deck left on its view (RECT_META: an L's long arm).
@@ -144,14 +146,13 @@ static func build_turn(view: RoomObjectView, variant: String) -> void:
 	var look: String = str(TURN_LOOKS.get(variant, variant))
 	var width: float = NARROW_WIDTH if look == "web" else NARROW_WATERFRONT if look.ends_with(NARROW) else WATERFRONT_WIDTH if look in WATERFRONT_DECKS else WayShape.deck_width()
 	var half: float = width / 2.0
-	var long: float = DECK_LENGTH / 2.0 + half
-	var short: float = DECK_LENGTH / 2.0 - half
+	var rects: Array[Rect2] = DeckSpans.deck_rects(view.turn, [], width)
 	var turn: float = float(view.turn)
-	var middle: float = -DECK_LENGTH / 2.0 + long / 2.0
-	var stretch: float = long / DECK_LENGTH
+	var middle: float = rects[0].get_center().x
+	var stretch: float = rects[0].size.x / DECK_LENGTH
 	build_arm(view, look, Vector3(middle, 0, 0), 0.0, stretch,
 		[Vector3((-half - middle) / stretch, (half - middle) / stretch, turn)])
-	build_arm(view, look, Vector3(0, 0, turn * (half + short / 2.0)), -turn * PI / 2.0, short / DECK_LENGTH, [])
+	build_arm(view, look, Vector3(0, 0, rects[1].get_center().y), -turn * PI / 2.0, rects[1].size.y / DECK_LENGTH, [])
 	if look in ["stone", "marble", "stone_bare", "iron", "silver", "gilded"] or look.begins_with(COVERED):
 		if look != "stone_bare":
 			view.box(Vector3(half - 0.15, 0.25, 0), Vector3(0.3, 0.5, width), deck_stone(look == "marble"))
@@ -162,11 +163,12 @@ static func build_turn(view: RoomObjectView, variant: String) -> void:
 			view.box(Vector3(half - 0.1, 0.55, z), Vector3(0.16, 1.1, 0.16), view.wood)
 		view.box(Vector3(half - 0.1, 1.0, 0), Vector3(0.1, 0.08, width), rail)
 	view.set_meta(WIDTH_META, width)
-	view.set_meta(RECT_META, Rect2(-DECK_LENGTH / 2.0, -half, long, width))
+	view.set_meta(RECT_META, rects[0])
 
 ## One straight arm of an L (build_turn()): the deck of `look` built in a view of its own under `view`, at `at`, turned by
 ## `yaw` and stretched along its X by `stretch`, its rail open where `openings` say (in its own unstretched frame).
-static func build_arm(view: RoomObjectView, look: String, at: Vector3, yaw: float, stretch: float, openings: Array[Vector3]) -> void:
+static func build_arm(view: Node3D, look: String, at: Vector3, yaw: float, stretch: float, openings: Array[Vector3],
+		width: float = 0.0) -> void:
 	var arm := RoomObjectView.new()
 	arm.openings = openings
 	arm.position = at
@@ -174,6 +176,8 @@ static func build_arm(view: RoomObjectView, look: String, at: Vector3, yaw: floa
 	arm.scale = Vector3(stretch, 1.0, 1.0)
 	view.add_child(arm)
 	arm.build("bridge", look)
+	if width > 0.0:
+		arm.scale.z = width / TypedRead.num_of(arm.get_meta(WIDTH_META))
 
 ## The looks of the bridge kinds no model or build fitted (FEAT.124's catalogue, data/props/bridges.json): procedural
 ## stand-ins that look alike enough and are known to be stand-ins (the user, 2026-10-27: "a procedural
@@ -279,6 +283,8 @@ static func build_web(view: RoomObjectView) -> void:
 		view.box(Vector3(x, -UNDER_WALK, 0), Vector3(0.05, 0.05, NARROW_WIDTH + 0.2 - ragged), silk)
 	for side: float in [-1.0, 1.0]:
 		for x: float in [-6.5, -3.0, 0.5, 4.0, 7.0]:
+			if edge_open(arm_edges(view), side, x * 0.92 + 0.6 * signf(x), 0.5):
+				continue
 			var thread: MeshInstance3D = view.box(Vector3(x * 0.92 + 0.6 * signf(x), 2.2, side * (NARROW_WIDTH / 2 + 0.5)),
 				Vector3(0.04, 4.6, 0.04), silk)
 			thread.rotation.x = side * 0.22
@@ -329,10 +335,12 @@ static func build_stone_ruined(view: RoomObjectView) -> void:
 	for z: float in [-WayShape.deck_width() / 2 + 0.15, WayShape.deck_width() / 2 - 0.15]:
 		for k: int in range(8):
 			var pick: int = ruin_pick(k + (0 if z < 0.0 else 30), 3)
-			if pick == 0:
+			if pick == 0 or edge_open(arm_edges(view), z, -7.0 + 2.0 * k, 0.9):
 				continue
 			view.box(Vector3(-7.0 + 2.0 * k, 0.12 * pick, z), Vector3(1.8, 0.24 * pick, 0.3), stone)
 	for k: int in range(5):
+		if edge_open(arm_edges(view), 1.0 if k % 2 == 0 else -1.0, -6.0 + 3.0 * k, 0.3):
+			continue
 		var block: MeshInstance3D = view.box(Vector3(-6.0 + 3.0 * k, 0.15, (WayShape.deck_width() / 2 - 0.6) * (1.0 if k % 2 == 0 else -1.0)),
 			Vector3(0.5, 0.3, 0.4), stone)
 		block.rotation.y = 0.5 * k
@@ -630,7 +638,7 @@ static func hide_canopy(half: float, eave: float, ridge: float) -> ArrayMesh:
 ## but where it is left open (`openings`), each Vector2(from, to).
 static func rail_runs(view: RoomObjectView, z: float, length: float = DECK_LENGTH) -> Array[Vector2]:
 	var runs: Array[Vector2] = [Vector2(-length / 2, length / 2)]
-	for opening: Vector3 in view.openings:
+	for opening: Vector3 in open_edges(view):
 		if signf(opening.z) != signf(z):
 			continue
 		var cut: Array[Vector2] = []
@@ -651,19 +659,27 @@ static func edge_posts(view: RoomObjectView, z: float, xs: Array) -> Array[float
 	var result: Array[float] = []
 	for x: Variant in xs:
 		var post: float = TypedRead.num_of(x)
-		var open: bool = false
-		for opening: Vector3 in view.openings:
-			if signf(opening.z) == signf(z) and post > opening.x - 0.2 and post < opening.y + 0.2:
-				open = true
-		if not open:
+		if not edge_open(open_edges(view), z, post, 0.2):
 			result.append(post)
-	for opening: Vector3 in view.openings:
+	for opening: Vector3 in open_edges(view):
 		if signf(opening.z) != signf(z):
 			continue
 		for end: float in [opening.x - 0.1, opening.y + 0.1]:
-			if absf(end) < DECK_LENGTH / 2 - 0.2:
+			if absf(end) < DECK_LENGTH / 2 - 0.2 and not edge_open(arm_edges(view), z, end, 0.0):
 				result.append(end)
 	return result
+
+static func open_edges(view: RoomObjectView) -> Array[Vector3]:
+	return DeckSpans.edge_openings(view.openings, TypedRead.num_of(view.get_meta(WIDTH_META, WayShape.deck_width())))
+
+static func arm_edges(view: RoomObjectView) -> Array[Vector3]:
+	return DeckSpans.edge_openings(view.openings.filter(DeckSpans.is_arm), TypedRead.num_of(view.get_meta(WIDTH_META, WayShape.deck_width())))
+
+static func edge_open(edges: Array[Vector3], z: float, x: float, margin: float) -> bool:
+	for opening: Vector3 in edges:
+		if signf(opening.z) == signf(z) and x > opening.x - margin and x < opening.y + margin:
+			return true
+	return false
 
 ## Where bridges meet: a deck reaching all four ways out, with only the corners open to the
 ## air, marked by a post and a stub of rail each.

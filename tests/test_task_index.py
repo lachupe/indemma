@@ -1,5 +1,6 @@
 """Compact task views: unfiltered `list`, cut titles and the short generated TODO.md."""
 from pathlib import Path
+import datetime
 import json
 import os
 import shutil
@@ -50,6 +51,23 @@ class CompactListTest(unittest.TestCase):
     def test_short_title_drops_repeats_and_cuts(self):
         self.assertEqual(task_index.short_title(row("MAPEDIT.9", title="— — Pass")), "Pass")
         self.assertEqual(task_index.short_title(row("FIX.1", title="x" * 300)), "x" * 99 + "…")
+
+class HiddenListTest(unittest.TestCase):
+    TODAY = datetime.date(2026, 12, 21)
+
+    def test_only_tickets_closed_longer_than_the_limit_are_listed(self):
+        at_limit = self.TODAY - datetime.timedelta(days=task_index.HIDE_AFTER_DAYS)
+        past_limit = at_limit - datetime.timedelta(days=1)
+        rows = [dict(row("FIX.1", status="done"), closed=past_limit.isoformat()),
+                dict(row("FIX.2", status="superseded"), closed="2026-10-01"),
+                dict(row("FIX.3", status="done"), closed=at_limit.isoformat()),
+                row("FIX.4", status="done"),
+                dict(row("FIX.5", status="done"), closed="long ago"),
+                *(dict(row(f"FIX.{n}", status=status), closed="2026-10-01")
+                  for n, status in enumerate(sorted(task_index.STATUSES - task_index.FINAL), 6))]
+        listed = [line for line in task_index.hidden_list(rows, self.TODAY).splitlines() if not line.startswith("#")]
+        self.assertEqual(listed, ["/.records/docs/tasks/backlog/fixes/FIX.1.md", "/.records/docs/tasks/backlog/fixes/FIX.2.md"])
+
 
 class TitleFilterTest(unittest.TestCase):
     def test_title_is_a_case_insensitive_substring(self):
@@ -166,8 +184,8 @@ class Scratch:
     """A bare origin whose main carries the tools and whose records branch (tools/records.py) carries
     one record; the seed clone holds a records copy."""
 
-    TOOLS = ("task_index.py", "status_store.py", "verification_routes.py", "accept.py", "records.py", "adr_index.py",
-             "move_paths.py")
+    TOOLS = ("task_index.py", "status_store.py", "verification_routes.py", "request_cameras.py", "accept.py", "records.py", "adr_index.py",
+             "move_paths.py", "ticket_rename.py")
 
     def __init__(self, tmp):
         self.tmp = Path(tmp)
@@ -520,7 +538,10 @@ class PipelineStageTest(unittest.TestCase):
 
     def test_set_done_and_superseded_strip_stage_fields_and_check_catches_bad_records(self):
         self.tool("pickup", "FIX.1", "--session=s1", "--name=Worker", "--branch=fix/1", "--worktree=wt-1")
-        self.tool("set", "FIX.1", "done")
+        self.assertEqual(self.tool("set", "FIX.1", "done", check=False).returncode, 1)
+        self.assertEqual(self.tool("close", "FIX.1", "--quote=close it", check=False).returncode, 1)
+        self.assertEqual(task_index.load(self.root)[0]["status"], "open")
+        self.tool("close", "FIX.1", "--quote=close it", "--day=2026-12-21", "--source=chat")
         row = task_index.load(self.root)[0]
         self.assertEqual((row["status"], row["owner"]), ("done", "unassigned"))
         self.assertFalse(set(task_index.STAGE_FIELDS) & set(row))
@@ -583,6 +604,57 @@ class PipelineStageTest(unittest.TestCase):
         self.assertIn('owner: "Worker"', published)
         self.assertIn('worktree: "wt-1"', published)
         self.assertEqual(git(self.root, "status", "--short").stdout, "")
+
+
+class ClosedTicketsTest(unittest.TestCase):
+    OLD = "docs/tasks/backlog/fixes/FIX.2.md"
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.scratch = Scratch(self.tmp.name)
+        self.root = self.scratch.seed
+        for ident in ("FIX.2", "FIX.3"):
+            path = write_record(self.root, ident, "First, long closed", status="done")
+            path.write_text(path.read_text().replace('area: "fix"', 'area: "fix"\nclosed: "2020-01-01"'))
+        self.scratch.publish(self.OLD, self.OLD.replace("FIX.2", "FIX.3"))
+        self.scratch.tool(self.root, "rebuild")
+
+    def field(self, ident):
+        return next(r for r in task_index.load(self.root) if r["id"] == ident).get("closed")
+
+    def test_closing_writes_the_day_once_and_reopening_drops_it(self):
+        def move(ident, status):
+            word = {"quote": "close it", "day": "2026-12-21", "source": "chat"} if status == "done" else None
+            task_index.set_status(self.root, next(r for r in task_index.load(self.root) if r["id"] == ident), status, word)
+        move("FIX.1", "done")
+        self.assertEqual(self.field("FIX.1"), datetime.date.today().isoformat())
+        move("FIX.2", "superseded")
+        self.assertEqual(self.field("FIX.2"), "2020-01-01")
+        move("FIX.2", "needs-verification")
+        self.assertIsNone(self.field("FIX.2"))
+        task_index.return_to_backlog(self.root, next(r for r in task_index.load(self.root) if r["id"] == "FIX.3"))
+        self.assertIsNone(self.field("FIX.3"))
+
+    def test_the_list_stays_in_the_checkout_and_out_of_git(self):
+        self.scratch.tool(self.root, "note", "FIX.1", "a write")
+        self.assertIn(self.OLD, (self.root / ".rgignore").read_text())
+        self.assertEqual(git(self.root, "status", "--short").stdout, "")
+        self.assertEqual(git(self.root / ".records", "status", "--short").stdout, "")
+        self.assertNotIn("rgignore", git(self.root, "ls-tree", "-r", "--name-only", "origin/ledger").stdout)
+
+    @unittest.skipUnless(shutil.which("rg"), "ripgrep is not installed")
+    def test_a_plain_search_skips_old_closed_tickets_and_the_tools_still_find_them(self):
+        def hits(*args, cwd=self.root):
+            found = subprocess.run(["rg", "--no-config", "-l", "First", *args], cwd=cwd, capture_output=True, text=True).stdout
+            return sorted(Path(line).name for line in found.splitlines())
+        for where in ("docs/tasks/backlog", "docs/tasks", ".records", str(self.root / "docs/tasks/backlog")):
+            self.assertEqual(hits(where), ["FIX.1.md"], where)
+        self.assertEqual(hits(".", cwd=self.root / ".records"), ["FIX.1.md"])
+        self.assertEqual(hits("-uu", "docs/tasks/backlog/fixes", "-g", "FIX*"), ["FIX.1.md", "FIX.2.md", "FIX.3.md"])
+        self.assertEqual(hits(self.OLD), [Path(self.OLD).name])
+        self.assertIn(self.OLD, self.scratch.tool(self.root, "find", "long closed").stdout)
+        self.assertIn("long closed", self.scratch.tool(self.root, "show", "FIX.2").stdout)
 
 
 if __name__ == "__main__":

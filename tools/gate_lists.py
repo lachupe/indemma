@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 import re
 import sys
+from fnmatch import fnmatch
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -12,7 +13,14 @@ LAND_LIST = "tests/land_tests.txt"
 VALID_SCOPES = frozenset({
     "any", "gd", "data", "overlay", "props", "assets",
     "py", "bake", "workflows", "rules", "overlay_merge",
+    "slot", "landing", "gates", "hand",
 })
+SCOPE_FILES = {
+    "slot": ("tools/godot_slot.sh", "tools/lib/peak_rss.py"),
+    "landing": ("tools/land.sh", "tools/sync_checkout.sh", "tools/changelog_*.py"),
+    "gates": ("tools/quick_gate.sh", "tools/verifier.sh", "tools/test_cache.py", "tools/lib/gate_tokens.sh", "tests/run_all.sh"),
+    "hand": ("tools/place_by_hand.py",),
+}
 TEXT_RE = re.compile(
     r"(^docs/|\.md$|^\.claude/|^\.gitignore$|\.png$|\.jpg$|\.svg$|\.import$|\.uid$|^CHANGELOG|^TODO)"
 )
@@ -106,6 +114,7 @@ def scopes_of(changed: list[str], root: Path = ROOT) -> set[str]:
             active.add("py")
         if path.startswith(("bake/", "data/props/", "data/world/", "data/sides/")):
             active.add("bake")
+        active.update(scope for scope, files in SCOPE_FILES.items() if any(fnmatch(path, name) for name in files))
         if path in rules:
             active.add("rules")
         if path in MERGE_CODE:

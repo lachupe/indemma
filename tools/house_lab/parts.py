@@ -70,8 +70,10 @@ DWARVEN_HALL = replace(TIMBER_HOUSE, between=None, corner=TIMBER_HOUSE.wall_dept
 CASTLE_WALL = replace(DWARVEN_HALL)
 NARROW_HOUSE = replace(TIMBER_HOUSE, between=None, corner=TIMBER_HOUSE.wall_depth, proud=q(0), column=TIMBER_HOUSE.wall_depth,
                        plot=(q(5), q(8)), trim=q("0.3"), face=q("0.3"))
+COUNTRY_HOUSE = replace(NARROW_HOUSE, plot=None, corner=q("0.8"), column=q("0.8"), between=q("0.3"))
 DEFAULT_FAMILY = "timber_house"
 NARROW_FAMILY = "narrow_house"
+COUNTRY_FAMILY = "country_house"
 JETTY_WORDS = ("none", "small", "large")
 
 
@@ -114,8 +116,8 @@ FACE_PATTERNS = (
     "close_stud", "square_grid", "kopfband", "fussband", "strebe", "wilder_mann",
     "andreaskreuz_sill", "raute", "k_brace", "baluster_sill", "herringbone", "double_rail",
 )
-INFILLS = ("", "plaster", "plank", "clay", "mud_brick", "red_brick", "stone")
-INFILL_MATERIALS = ("plaster", "plank", "clay", "mud_brick", "red_brick")
+INFILLS = ("", "plaster", "plank", "clay", "mud_brick", "red_brick", "stone", "earth")
+INFILL_MATERIALS = ("plaster", "plank", "clay", "mud_brick", "red_brick", "earth")
 WINDOW_STYLES = ("", "plain", "shuttered", "multipane", "boarded", "bay")
 PAINTS: dict[str, str] = {
     "cream": "e8dfcc", "pale_blue": "9ab4c8", "bright_blue": "4a78a8", "yellow": "d8b84c",
@@ -148,7 +150,7 @@ def wears(family: str, form: str, covering: str, ends: str) -> bool:
 
 
 MEASURES: dict[str, Measures] = {DEFAULT_FAMILY: TIMBER_HOUSE, "dwarven": DWARVEN_HALL, "castle": CASTLE_WALL,
-                                  NARROW_FAMILY: NARROW_HOUSE}
+                                  NARROW_FAMILY: NARROW_HOUSE, COUNTRY_FAMILY: COUNTRY_HOUSE}
 SHARED = TIMBER_HOUSE
 WALL_DEPTH, SKIN, FLOOR_DEPTH = SHARED.wall_depth, SHARED.skin, SHARED.floor_depth
 RIDGE_SIZE, LEAF, COURSE, RISER, TREAD, PLINTH, HEADER = (SHARED.ridge, SHARED.leaf, SHARED.course, SHARED.riser, SHARED.tread,
@@ -218,6 +220,15 @@ NARROW_PARTS = tuple(p for p in TIMBER_PARTS if p.family in ("bay", "infill", "p
     Part("post_slim_tee", "frame", NARROW_HOUSE.corner),
     Part("post_slim_cross", "frame", NARROW_HOUSE.column),
 )
+COUNTRY_PARTS = tuple(p for p in TIMBER_PARTS if p.family in ("bay", "infill", "passage")) + (
+    Part("window_country", "aperture", q("2.0"), opening=Opening(q("1.2"), q("1.3"), q("2.7")), projection=(q("0.1"), q(0))),
+    Part("door_country", "aperture", q("2.4"), opening=Opening(q("1.5"), q(0), q("2.7")), projection=(q("0.1"), q(0))),
+    Part("gate_country", "aperture", q("4.0"), opening=Opening(q("2.9"), q(0), q("3.3")), projection=(q("0.1"), q(0))),
+    Part("post_country_outside", "frame", COUNTRY_HOUSE.corner),
+    Part("post_country_inside", "frame", COUNTRY_HOUSE.corner),
+    Part("post_country_tee", "frame", COUNTRY_HOUSE.corner),
+    Part("post_country_cross", "frame", COUNTRY_HOUSE.column),
+)
 DWARVEN_PARTS = (
     Part("ashlar", "bay", q(4)),
     Part("ashlar_half", "bay", q(2)),
@@ -258,6 +269,7 @@ FAMILY_PARTS: dict[str, dict[str, Part]] = {
     "dwarven": {p.key: p for p in DWARVEN_PARTS},
     "castle": {p.key: p for p in CASTLE_PARTS},
     NARROW_FAMILY: {p.key: p for p in NARROW_PARTS},
+    COUNTRY_FAMILY: {p.key: p for p in COUNTRY_PARTS},
 }
 BREAST, MERLON, CRENEL, MERLON_HIGH = q(1), q("1.2"), q("0.8"), q("0.9")
 THRESHOLD_DROP = q(0)
@@ -298,6 +310,8 @@ KITS: dict[str, Kit] = {
                         "cross": "post_slim_cross", "along": None, "free": None}, "backing", "plain_end", "floor", "stair_tread",
                        ("window_narrow_slit",)),
 }
+KITS[COUNTRY_FAMILY] = replace(KITS[NARROW_FAMILY], posts={"outside": "post_country_outside", "inside": "post_country_inside",
+                               "tee": "post_country_tee", "cross": "post_country_cross", "along": None, "free": None}, apertures={"window": ("window_country",), "door": ("door_country", "gate_country")}, extras=())
 COLUMNS: dict[str, str] = {"square": "column", "round": "column_round", "fluted": "column_fluted", "tree": "column_tree",
                             "ringed": "column_ringed"}
 POST_PARTS = tuple(sorted({name for kit in KITS.values() for name in kit.posts.values() if name is not None}
@@ -323,8 +337,9 @@ MATERIALS: dict[str, str] = {
     "wall": "plaster", "wall_half": "plaster", "plain_end": "plaster", "secret_panel": "plaster", "secret_leaf": "plaster",
     "backing": "rubble", "window": "timber", "door": "timber", "gate": "timber", "post_outside": "timber", "post_inside": "timber",
     "post_tee": "timber", "post_cross": "timber",
-    "window_narrow": "timber", "window_narrow_wide": "timber", "window_narrow_slit": "timber", "door_narrow": "timber", "post_slim_outside": "timber", "post_slim_inside": "timber",
+    "window_narrow": "timber", "window_narrow_wide": "timber", "window_narrow_slit": "timber", "door_narrow": "timber", "window_country": "timber", "door_country": "timber", "gate_country": "timber", "post_slim_outside": "timber", "post_slim_inside": "timber",
     "post_slim_tee": "timber", "post_slim_cross": "timber",
+    "post_country_outside": "timber", "post_country_inside": "timber", "post_country_tee": "timber", "post_country_cross": "timber",
     "open_passage": "timber", "door_leaf": "plank", "blind_glass": "glass", "floor": "boards", "ceiling": "boards",
     "footing": "stone", "step": "stone", "threshold": "stone", "roof_plane": "shingle", "gable": "plaster",
     "ridge": "ridge", "flashing": "lead", "chimney": "stone", "chimney_cap": "stone", "porch": "boards", "post": "timber",

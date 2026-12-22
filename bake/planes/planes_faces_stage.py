@@ -41,7 +41,7 @@ from bake.sockets import waterway
 from bake.land import house_solve
 from bake.side_plan import closed_sides, side_hand, side_record  # noqa: E402
 from bake import shape_checks  # noqa: E402
-from bake.shared import paths as store_paths  # noqa: E402
+from bake.shared import code_ran, paths as store_paths  # noqa: E402
 from bake.shared.land_samples import load_fine  # noqa: E402
 from bake.shared.world_io import WorldFolder, as_folder  # noqa: E402
 from bake.shared.common import durations_line, env, is_deck  # noqa: E402
@@ -131,6 +131,7 @@ def tiles_side_by_side(tiles, jobs, solve, commit, reach):
         if outcome[0] == "solved":
             outcome = outcome[:3] + (None,) + outcome[4:]
         from bake.shared import pool_size
+        code_ran.settle()
         outcome += (time.time() - began, pool_size.worker_peak_mb())
         try:
             conn.send(outcome)
@@ -192,6 +193,12 @@ def build_window(inputs, cells, whole):
     return sb.build_constraints(pf.sub_inputs(inputs, cells, pf.MARGIN + pf.SUB_EXTRA), 1, lambda m: None, whole=whole)
 
 
+def parse_ahead():
+    """The code record closed once here, before the forks: every tile's and window's process inherits the parsed modules, so its own
+    code_ran.settle() parses only the files it ran beyond them (0.2 s a tile instead of 1.1 s, FIX.1180)."""
+    code_ran.code()
+
+
 class WindowsAhead:
     """Each tile's window constraints (build_window(): sub_inputs() and surface_bake.build_constraints() over the tile's
     window) made ahead, side by side, while the tiles run (FEAT.107): they read only the bake's surface inputs and the tile's cells,
@@ -249,6 +256,7 @@ def _windows_ahead(jobs):
                 path = os.path.join(folder, "window-%03d.pkl" % k)
                 with open(path + ".part", "wb") as handle:
                     pickle.dump(sb.window_state(C), handle, protocol=pickle.HIGHEST_PROTOCOL)
+                code_ran.settle()
                 os.replace(path + ".part", path)
                 code = 0
             finally:
@@ -631,6 +639,7 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
     if jobs > 1 and len(tiles) > 1:
         say("planes and faces: the tiles in up to %d processes (BAKE_JOBS and memory), their windows made ahead in %d" % (jobs, max(jobs - 1, 1)))
         import gc
+        parse_ahead()
         gc.freeze()
         ahead = WindowsAhead(tile_inputs, tiles, max(jobs - 1, 1), scratch, whole, skip=kept.reuse)
         from bake.shared.tile_order import CommitOrder

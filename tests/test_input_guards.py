@@ -5,6 +5,9 @@ the bake (exits3 attempt 2: found.json without facts.masonry, 13 minutes into th
     python3 -m unittest tests.test_input_guards
 """
 import ast
+import atexit
+import functools
+import gc
 import json
 import os
 import sys
@@ -19,8 +22,11 @@ import input_guards  # noqa: E402
 BAKE = os.path.join(ROOT, "bake")
 
 
+@functools.cache
 def bake_modules():
-    """{module name: parsed tree} of every Python file under bake/."""
+    """{module name: parsed tree} of every Python file under bake/, parsed once."""
+    gc.disable()
+    atexit.register(gc.freeze)
     out = {}
     for folder, _dirs, files in os.walk(BAKE):
         for name in files:

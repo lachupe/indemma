@@ -284,6 +284,7 @@ func build_turf(covered: Array[Vector3i], present: Dictionary[Vector3i, bool], e
 		turf_colour = catalogue.layout.ground.ground_colour(outside)
 	if model_over and (turf_open.is_empty() or not named_model.is_empty()) and build_turf_model(specs, normal, level):
 		adopt_door(catalogue, door_side)
+		adopt_ways(catalogue, covered, anchor)
 		return
 	for part: Array in Smial.build(specs, door_at, normal, shown, anchor_id, level):
 		var material: Material = part[1]
@@ -377,13 +378,19 @@ func build_turf_model(specs: Array[Dictionary], normal: Vector3, level: float) -
 	var start: int = absi(anchor_id.hash()) % pool.size()
 	for i: int in range(pool.size()):
 		var name: String = pool[(start + i) % pool.size()]
-		var parts: Array[Array] = SmialModel.parts(name) if named_model.is_empty() else file_parts(name)
+		var plan: Dictionary = JsonFile.fixed(name) if HouseKitCrown.is_plan(name) else {}
+		var panes := HouseKitCrown.Panes.new(anchor_id, false)
+		var parts: Array[Array] = HouseKitCrown.plan_parts(plan, panes) if not plan.is_empty() \
+			else SmialModel.parts(name) if named_model.is_empty() else file_parts(name)
 		var low: Vector3
 		var high: Vector3
 		if named_model.is_empty():
 			var entry: Dictionary = SmialModel.models().get(name, {})
 			low = SmialModel.as_vector(entry.get("low", []))
 			high = SmialModel.as_vector(entry.get("high", []))
+		elif not plan.is_empty():
+			low = HouseKitCrown.plan_box(plan).position
+			high = HouseKitCrown.plan_box(plan).end
 		else:
 			var bounds := AABB()
 			for part: Array in parts:
@@ -409,21 +416,36 @@ func build_turf_model(specs: Array[Dictionary], normal: Vector3, level: float) -
 			- turn * (middle * scale))
 		turf_extent = AABB()
 		for part: Array in parts:
-			add_mesh(part[0], part[2], TURF_MODEL)
+			add_mesh(part[0], both_faces(part[2] as Material), TURF_MODEL)
 			var view: MeshInstance3D = pieces.back()
 			view.transform = seat * (part[1] as Transform3D)
 			if part.size() > 3 and not str(part[3]).is_empty():
 				view.set_meta(HouseDoor.LEAF, str(part[3]))
+			if part.size() > 5:
+				view.set_meta(HouseDoor.AXIS, part[4])
+				var out: Vector3 = part[5]
+				view.set_meta(HouseDoor.OUT, (seat.basis * out).normalized())
+			if not plan.is_empty():
+				DrawReach.cast(view)
+				view.set_instance_shader_parameter("house_shade", HouseKitCrown.shade_of(anchor_id))
+				if TypedRead.flag(plan, "old"):
+					view.set_instance_shader_parameter("house_age", 0.55)
 			var box: AABB = view.transform * (part[0] as Mesh).get_aabb()
 			turf_extent = box if turf_extent.size.is_zero_approx() else turf_extent.merge(box)
 		var turf: Color = turf_colour if turf_colour != Color.TRANSPARENT else Smial.TURF
-		var apron: bool = not keeps_inside and dug_in and not on_house_floor()
+		var apron: bool = not keeps_inside and dug_in and not on_land()
 		if apron: add_mesh(Smial.apron_mesh(area, turf_extent, normal, level, anchor_id),
 			Palette.shade(null, turf, 1.0, 0.0, Palette.DETAIL_NONE), "TurfApron")
 		if apron: add_mesh(Smial.worn_mesh(turf_extent, normal, level, anchor_id), Palette.shade(null, Smial.WORN, 1.0, 0.0,
 			Palette.DETAIL_NONE), "TurfWorn")
 		set_meta("turf_model", name)
-		dress_windows(seat)
+		if not panes.poses.is_empty():
+			window_panes = panes.node()
+			window_panes.transform = seat
+			add_child(window_panes)
+			show_windows()
+		if plan.is_empty():
+			dress_windows(seat)
 		return true
 	return false
 
@@ -444,17 +466,46 @@ func show_windows() -> void:
 		else:
 			window_panes.visible = not taken_inside and not faded
 
-func on_house_floor() -> bool:
-	var catalogue: MapCatalogue = map_catalogue
-	if named_model.is_empty() or catalogue == null or catalogue.layout == null:
+func on_land() -> bool:
+	if map_catalogue == null or map_catalogue.layout == null:
 		return false
-	return rooms.any(func(id: String) -> bool: return catalogue.layout.house_floor(id))
+	var layout: MapLayout = map_catalogue.layout
+	if FrameLandFile.has(map_catalogue, layout.drawn_frame(layout.frame_of(anchor_id))):
+		return true
+	return not named_model.is_empty() and rooms.any(func(id: String) -> bool: return layout.house_floor(id))
 
 func adopt_door(catalogue: MapCatalogue, door_side: Array) -> void:
 	if catalogue == null or door_side.size() < 3 or str(door_side[2]).is_empty():
 		return
 	var into: String = BakedRooms.SIDES[(int(door_side[1]) + 2) % 4]
 	HouseDoor.adopt(catalogue, self, str(door_side[2]), into, drop_piece)
+
+func adopt_ways(catalogue: MapCatalogue, covered: Array[Vector3i], anchor: Vector3i) -> void:
+	if catalogue == null:
+		return
+	var ways := BuildingIndex.ways_out(roof_facts, covered)
+	var own: Dictionary[int, Array] = {}
+	for piece: MeshInstance3D in pieces:
+		if not piece.has_meta(HouseDoor.OUT):
+			continue
+		var out: Vector3 = piece.get_meta(HouseDoor.OUT)
+		var nearest := -1
+		var reach := INF
+		for at: int in ways.size():
+			var cell: Vector3i = ways[at][0]
+			var side := TypedRead.int_val(ways[at][1])
+			var gap := (piece.position - offset(cell - anchor)).length()
+			if RectIndex.side_normal(side).dot(out) > 0.9 and gap < reach:
+				nearest = at
+				reach = gap
+		if nearest >= 0:
+			var held: Array = own.get_or_add(nearest, [])
+			held.append(piece)
+	for at: int in own:
+		var leaves: Array[MeshInstance3D] = []
+		leaves.assign(own[at])
+		var into: String = BakedRooms.SIDES[(TypedRead.int_val(ways[at][1]) + 2) % 4]
+		HouseDoor.adopt_leaves(catalogue, self, TypedRead.text_of(ways[at][2]), into, drop_piece, leaves)
 
 func drop_piece(piece: MeshInstance3D) -> void:
 	var at: int = pieces.find(piece)
@@ -1326,6 +1377,14 @@ func front_blocks(eye: Vector3, focus: Vector3) -> bool:
 	var out: Vector3 = (global_transform.basis * _front_out).normalized()
 	return (eye - at).dot(out) > 0.0 and (focus - at).dot(out) < 0.0
 
+func both_faces(material: Material) -> Material:
+	var shaded := material as ShaderMaterial
+	return Palette.both(shaded) if keeps_inside and Palette.opens(shaded) else material
+
+func seen_through(material: Material) -> Material:
+	var shaded := material as ShaderMaterial
+	return Palette.opened(shaded) if keeps_inside and Palette.opens(shaded) else Chamber.translucent_copy(material)
+
 func set_faded(value: bool) -> void:
 	if value == faded:
 		return
@@ -1336,12 +1395,12 @@ func set_faded(value: bool) -> void:
 		if material is ShaderMaterial and (material as ShaderMaterial).shader == HouseKitCrown.RELIEF_SHADER:
 			piece.set_instance_shader_parameter("house_cutaway", value)
 			continue
-		piece.material_override = Chamber.translucent_copy(material) if value else material
+		piece.material_override = seen_through(material) if value else material
 		for part: Node in piece.get_children():
 			var stack := part as MeshInstance3D
 			if stack != null and stack.has_meta("opaque_material"):
 				var own: Material = stack.get_meta("opaque_material") as Material
-				stack.material_override = Chamber.translucent_copy(own) if value else own
+				stack.material_override = seen_through(own) if value else own
 
 func blocks(from: Vector3, to: Vector3) -> bool:
 	if pieces.is_empty():

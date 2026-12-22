@@ -86,7 +86,7 @@ def control(board, topic, live, ticket="", closed=False):
     escape = html.escape
     text = ""
     if entry:
-        note = status_board.brief(resolution.get("text", ""), 180)
+        note = status_board.brief(resolution.get("text", ""), 110)
         text = f'<span><b>{escape(status)}</b> {escape(note)}</span>'
     if not live or (closed and not pending):
         return text
@@ -99,11 +99,9 @@ def control(board, topic, live, ticket="", closed=False):
 
 
 def overview(board, live, focus_key):
-    rows = list(board.get("work", {}).values())
-    if not rows:
+    visible = sorted((r for r in board.get("work", {}).values() if active(r)), key=lambda r: r.get("resolution", r)["at"], reverse=True)
+    if not visible:
         return ""
-    rows.sort(key=lambda r: (bool(active(r)), r.get("resolution", r)["at"]), reverse=True)
-    visible = [r for r in rows if active(r)] + [r for r in rows if not active(r)][:3]
     out = ['<section id="work-requests"><h2>Your priorities</h2>']
     for entry in visible:
         topic = entry["topic"]

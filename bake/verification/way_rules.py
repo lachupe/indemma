@@ -1,0 +1,363 @@
+"""The rules of the way records as shipped (ways.json.gz), on plain data: each answers the lines of its faults, [] on a correct world."""
+from __future__ import annotations
+
+import json
+import math
+
+import numpy as np
+
+from bake.room_rules import model_doors
+from bake.shared import exit_rule, way_shape
+from bake.shared.grid import CELL_UNITS, LEVEL_HEIGHT
+from bake.ways import way_records
+from bake.ways.deck_ends import LADDER_HALF, LADDER_LEAST, LADDER_OUT
+from bake.ways.way_encode import ARRIVE_MOST, decode
+from bake.ways.way_heights import BY_HAND, BY_LAND, BY_PLANE, BY_SHELL, BY_SPOT, LEAST, MOST_STOREYS, samples
+from bake.ways.way_lean import CLIMBS, HANGING, SUPPORT_REACH
+
+HALF = CELL_UNITS / 2.0
+SNAP = 0.011
+SPOT_SLACK = 0.02
+COLUMN_SLACK = 0.1
+LEAN_SLACK = 0.05
+LAND_SLACK = 0.15
+VERTICAL = ("up", "down")
+FEET = (BY_HAND, BY_LAND, BY_PLANE, BY_SHELL, BY_SPOT)
+SUPPORTS = ("model", "face", "tree", "deck", "hand", "hang")
+FREE, NO_SUPPORT = "free", "none"
+ORIGIN = way_records.RoomFrame((0.0, 0.0))
+PROSE = ("by", "disagree")
+
+
+def rows(ends):
+    return [(room, direction, end) for room, held in ends.items() for direction, end in held.items() if isinstance(end, dict)]
+
+
+def placed_word(end, name):
+    """A word the record's own placing holds (`way_said`, `way_kind`, `way_material`), "" for none."""
+    args = (end.get("place") or {}).get("args") or []
+    for key, value in zip(args[::2], args[1::2], strict=False):
+        if key == "s:" + name:
+            return str(value)[2:] if str(value).startswith("s:") else str(value)
+    return ""
+
+
+def kinds_of(end):
+    return {str(end.get("way", "")), placed_word(end, "way_said"), placed_word(end, "way_kind")}
+
+
+def exits_of(rooms):
+    return {room.id: [(e.dir, list(e.to), list(e.flags)) for e in room.exits] for room in rooms}
+
+
+def rects_of(table, spots):
+    """{room: [west, south, wide, deep, scale]} in cells: a frame's own row, a moved room's row, else its cell of the map (`spots`)."""
+    out = {room: list(row[:4]) + [1.0] for frame in (table.get("frames") or {}).values() for room, row in (frame.get("rooms") or {}).items()}
+    for room, (x, y) in spots.items():
+        if room not in out:
+            row = (table.get("world") or {}).get(room) or [x - 0.5, y - 0.5, 1.0, 1.0]
+            whole = len(row) > 5 and float(row[2]) == 1.0 == float(row[3])
+            out[room] = list(row[:4]) + [float(row[5]) if whole else 1.0]
+    return out
+
+
+def frame_of(rect):
+    west, south, wide, deep, scale = map(float, rect)
+    return way_records.RoomFrame(((west + wide / 2.0) * CELL_UNITS, (south + deep / 2.0) * CELL_UNITS), (wide * scale, deep * scale), scale)
+
+
+def record_faults(ends, exits):
+    """A way up or down of the map with no record, or whose record names another far room than the exit's."""
+    out = []
+    for room, own in exits.items():
+        for direction, _to, flags in own:
+            if direction not in VERTICAL or not exit_rule.is_exit(flags):
+                continue
+            end = (ends.get(room) or {}).get(direction)
+            if not isinstance(end, dict):
+                out.append("%s %s: no record" % (room, direction))
+            elif str(end.get("far", "")) != exit_rule.far(exits, room, direction):
+                out.append("%s %s: leads to %s, the map to %s" % (room, direction, end.get("far"), exit_rule.far(exits, room, direction)))
+    return out
+
+
+def no_exit(ends, exits):
+    """The records of ways the map holds as no exit (NO_EXIT)."""
+    held = {(room, direction) for room, own in exits.items() for direction, _to, flags in own if exit_rule.is_exit(flags)}
+    return ["%s %s (%s)" % (room, direction, end.get("way")) for room, direction, end in rows(ends) if (room, direction) not in held]
+
+
+def kind_faults(edges, ends):
+    """(faults, others): an edge up or down whose kind its first way's record does not hold; the second ways whose record holds another."""
+    faults, others = [], []
+    for edge in edges:
+        kind = (edge.get("way") or {}).get("kind")
+        if kind is None or edge.get("dir_a") not in VERTICAL:
+            continue
+        faces = [(edge[side], edge["dir_" + side]) for side in ("a", "b") if edge.get("exit_" + side)]
+        for i, (room, direction) in enumerate(faces):
+            end = (ends.get(room) or {}).get(direction)
+            if not isinstance(end, dict) or kind not in kinds_of(end):
+                (others if i else faults).append("%s %s: the edge a %s, the record a %s" % (room, direction, kind, end and end.get("way")))
+    return faults, others
+
+
+def ground_faults(ends, rects, land_at):
+    """A way over the ground whose ends are not its two rooms', whose rise is not its ends', whose end stands off its own room or off the land."""
+    out, points, named = [], [], []
+    for room, direction, end in rows(ends):
+        way = way_records.ground_way(end) if end.get("ground") else None
+        if not way:
+            continue
+        name = "%s %s" % (room, direction)
+        a, b = way["a"], way["b"]
+        if {str(way.get("lo")), str(way.get("hi"))} != {room, str(end.get("far"))}:
+            out.append("%s: a way between %s and %s, not to %s" % (name, way.get("lo"), way.get("hi"), end.get("far")))
+            continue
+        if abs((b[1] - a[1]) - float(way["rise"])) > SNAP:
+            out.append("%s: rises %.2f, its ends %.2f" % (name, way["rise"], b[1] - a[1]))
+        here = a if str(way["lo"]) == room else b
+        rect, at = rects.get(room), end["at"]
+        if rect is None:
+            out.append("%s: a room of no place" % name)
+            continue
+        x, y = frame_of(rect).centre
+        if not end.get("spiral") and max(abs(here[0] - x - at[0]), abs(-here[2] - y - at[1])) > SPOT_SLACK:
+            out.append("%s: stands at %s, its way ends at %s" % (name, at[:2], [round(here[0] - x, 2), round(-here[2] - y, 2)]))
+        over = LADDER_OUT if way.get("deck_ladder") else 0.0
+        past = max(abs(here[0] - x) - float(rect[2]) * HALF, abs(-here[2] - y) - float(rect[3]) * HALF)
+        if past > over + SNAP:
+            out.append("%s: ends %.2f past its room's line" % (name, past))
+        if way.get("land"):
+            points.append(here)
+            named.append(name)
+    if points:
+        for name, point, land in zip(named, points, land_at(np.asarray(points, np.float64)), strict=True):
+            if abs(point[1] - land) > SNAP:
+                out.append("%s: ends at %.2f, the land at %.2f" % (name, point[1], land))
+    return out
+
+
+def stand_faults(ends):
+    """A way drawn in its room whose spot or floor leaves the room, or whose foot and reach put it on no storey."""
+    out = []
+    for room, direction, end in rows(ends):
+        if end.get("ground") or end.get("arrow"):
+            continue
+        name, at = "%s %s" % (room, direction), end.get("at") or (0.0, 0.0)
+        box = way_records.piece_box(direction, way_records.anchor_of(end), ORIGIN) or (0.0,)
+        if max(abs(float(v)) for v in at[:2]) > HALF + SNAP:
+            out.append("%s: stands at %s, past its room's line" % (name, [round(float(v), 2) for v in at[:2]]))
+        elif max(abs(v) for v in box) > HALF + SNAP:
+            out.append("%s: its floor runs past its room's line" % name)
+        by, reach = end.get("foot_by"), end.get("reach")
+        if by not in FEET or (by == BY_PLANE and float(end.get("floor_rise", 0.0)) != 0.0):
+            out.append("%s: a foot by %s, %s over its floor" % (name, by, end.get("floor_rise")))
+        if reach is None or not (SNAP if end.get("reach_by") == BY_HAND else LEAST) <= float(reach) <= LEVEL_HEIGHT * MOST_STOREYS:
+            out.append("%s: reaches %s" % (name, reach))
+    return out
+
+
+def lid_faults(ends, floors, rects, land_at):
+    """A way down through the land whose lid is off the lowest land of its opening; `floors` {room: floor} of the rooms the land carries."""
+    held = [(room, end) for room, direction, end in rows(ends) if direction == "down" and end.get("foot_by") == BY_LAND and room in floors]
+    if not held:
+        return []
+    points = []
+    for room, end in held:
+        spots = [frame_of(rects[room]).in_plan((p[0], -p[2])) for p in samples("down", decode(end, "down"))]
+        points += [(x, 0.0, -y) for x, y in spots]
+    land = np.asarray(land_at(np.asarray(points, np.float64))).reshape(len(held), -1).min(axis=1)
+    return ["%s down: its %s's lid at %.2f, the land at %.2f" % (room, end.get("way"), floors[room] + float(end["floor_rise"]), low)
+            for (room, end), low in zip(held, land, strict=True) if abs(floors[room] + float(end["floor_rise"]) - low) > SPOT_SLACK]
+
+
+def _inside(box, spot):
+    return box is not None and box[0] < spot[0] < box[2] and box[1] < spot[1] < box[3]
+
+
+def arrive_faults(ends):
+    """A way that does not say where its traveller arrives, or says a spot off its mouth, off the floor or in another way of the room."""
+    out = []
+    for room, direction, end in rows(ends):
+        anchor = way_records.anchor_of(end)
+        if not way_records.arrow_of(anchor):
+            continue
+        name = "%s %s" % (room, direction)
+        if end.get("arrive_off") is None:
+            out.append("%s: no arriving spot" % name)
+            continue
+        spot, mouth = [float(end["at"][i]) + float(end["arrive_off"][i]) for i in (0, 1)], way_records.arrow_spot(anchor, ORIGIN)
+        if math.dist(spot, mouth) > ARRIVE_MOST + SPOT_SLACK:
+            out.append("%s: arrives %.2f from its mouth" % (name, math.dist(spot, mouth)))
+        if max(abs(spot[0]), abs(spot[1])) > HALF + SPOT_SLACK:
+            out.append("%s: arrives off its room's floor" % name)
+        for other, way in ends[room].items():
+            if not isinstance(way, dict) or BY_SHELL in (way.get("seated_by"), end.get("seated_by")):
+                continue
+            shape = way_records.anchor_of(way)
+            if _inside(way_records.piece_box(other, shape, ORIGIN), spot) or (other == "down" and _inside(way_records.hole_box(shape, ORIGIN), spot)):
+                out.append("%s: arrives in its room's way %s" % (name, other))
+    return out
+
+
+def column_faults(ends, rects):
+    """A way down linked to the way up under it that stands off its own room's floor or off that way's column."""
+    out = []
+    for room, direction, end in rows(ends):
+        if not end.get("column"):
+            if end.get("placed_by") == "linked":
+                out.append("%s %s: linked to no column" % (room, direction))
+            continue
+        if max(abs(float(end["at"][0])), abs(float(end["at"][1]))) > HALF + COLUMN_SLACK:
+            out.append("%s %s: stands off its room's floor" % (room, direction))
+        if direction != "down":
+            continue
+        under = str(end["column"])
+        partner = (ends.get(under) or {}).get("up")
+        if not isinstance(partner, dict) or room not in rects or under not in rects:
+            out.append("%s down: in the column of %s, which has no way up" % (room, under))
+            continue
+        if end.get("spiral") or partner.get("spiral") or BY_SHELL in (end.get("seated_by"), partner.get("seated_by")):
+            continue
+        here, there = frame_of(rects[room]).in_plan(end["at"]), frame_of(rects[under]).in_plan(partner["at"])
+        if max(abs(here[0] - there[0]), abs(here[1] - there[1])) > COLUMN_SLACK:
+            out.append("%s down stands off the way up of %s" % (room, under))
+    return out
+
+
+def lean_faults(ends):
+    """A climbed way that names no support and does not stand free, a rope drawn as another way, a support out of reach behind its way."""
+    out = []
+    for room, direction, end in rows(ends):
+        if end.get("arrow"):
+            continue
+        name, way, branch = "%s %s" % (room, direction), end.get("way"), end.get("branch")
+        support = end.get("support") or {}
+        kind = support.get("kind")
+        if way in CLIMBS or branch in ("no support", FREE):
+            alone = branch == FREE or (kind == NO_SUPPORT and support.get("column"))
+            if alone and (way not in CLIMBS or kind != NO_SUPPORT):
+                out.append("%s: stands free as a %s with support %s" % (name, way, kind))
+            elif not alone and kind not in SUPPORTS:
+                out.append("%s: a %s with support %s" % (name, way, kind))
+            spot = support.get("at")
+            box = way_records.piece_box(direction, way_records.anchor_of(end), ORIGIN)
+            if kind in ("face", "model") and spot and box and not end.get("ground"):
+                x0, y0, x1, y1 = box
+                x, y = float(spot[0]), float(spot[1])
+                gap = math.hypot(max(x0 - x, 0.0, x - x1), max(y0 - y, 0.0, y - y1))
+                if gap > SUPPORT_REACH + LEAN_SLACK:
+                    out.append("%s: its %s stands %.2f behind it" % (name, kind, gap))
+        if end.get("climbed") in HANGING or (branch == "no support" and placed_word(end, "way_material") in HANGING):
+            out.append("%s: a rope drawn as a %s" % (name, way))
+    return out
+
+
+def ladder_faults(ends, land_at):
+    """A bridge's ladder that hangs on the deck, climbs nothing, or runs into the drawn land; `land_at` over [(east, 0, south)]."""
+    out, points, feet = [], [], []
+    for room, direction, end in rows(ends):
+        support = end.get("support") or {}
+        if support.get("kind") != "deck" or not support.get("line"):
+            continue
+        name = "%s %s" % (room, direction)
+        (hx, hy, hz), (fx, fy, fz) = support["line"]
+        (ox, oy), (dx, dy) = support["normal"], support["deck"]
+        if (hx - dx) * ox + (hy - dy) * oy < way_shape.number("deck_width") / 2.0 - SNAP:
+            out.append("%s: its ladder stands on the deck" % name)
+        if hz - fz < LADDER_LEAST - SNAP:
+            out.append("%s: its ladder climbs %.2f" % (name, hz - fz))
+        for t in (0.0, 0.5, 1.0):
+            for s in (-LADDER_HALF, LADDER_HALF):
+                points.append((hx + (fx - hx) * t - oy * s, 0.0, -(hy + (fy - hy) * t + ox * s)))
+                feet.append((name, fz))
+    if points:
+        for (name, foot), land in zip(feet, land_at(np.asarray(points, np.float64)), strict=True):
+            if land > foot + LAND_SLACK:
+                out.append("%s: the land stands %.2f over its ladder's foot" % (name, land - foot))
+    return out
+
+
+def gem_drawn(decided, carried):
+    """Whether `carried` differs from `decided` only by its drawer, given to a ringed gem or to a model whose leaf is the way's door."""
+    if decided.get("drawer") != "way_object" or not str(carried.get("drawer", "")).startswith("model:"):
+        return False
+    by = (carried.get("by") or {}).get("drawer")
+    if not ((by == way_records.GEM_BY and str(carried["drawer"]).startswith(way_records.GEM_DRAWER)) or by == way_records.MODEL_LEAF_BY):
+        return False
+    return {k: v for k, v in plain(decided).items() if k != "drawer"} == {k: v for k, v in plain(carried).items() if k != "drawer"}
+
+
+def yard_gated(decided, carried):
+    """Whether `carried` differs from `decided` only by the side stage's field gate in a yard's low course (way_records.yard_gate())."""
+    if not str((carried.get("by") or {}).get("leaf", "")).endswith(way_records.YARD_GATE_BY):
+        return False
+    was, now = yardless(decided), yardless(carried)
+    return plain(was) == plain(now) or gem_drawn(was, now)
+
+
+def yardless(row):
+    out = json.loads(json.dumps(row))
+    for field in ("kind", "material", "size", "opening", "per_face", "plain"):
+        (out.get("leaf") or {}).pop(field, None)
+    (out.get("opening") or {}).pop("height", None)
+    for face in (out.get("faces") or {}).values():
+        (face.get("window") or {}).pop("height", None)
+    return out
+
+
+def house_cut(carried):
+    """Whether a face meets a standing house's own doorway: way_records.set_walls() gives the way that doorway's opening."""
+    return any(model_doors.standing_opening(face["model"]) for face in (carried.get("faces") or {}).values() if face.get("model"))
+
+
+def cut_of(decided):
+    return not ((decided.get("opening") or {}).get("width") and decided.get("by", {}).get("window", "").startswith("the doorway piece"))
+
+
+def plain(row):
+    return {k: v for k, v in row.items() if k not in PROSE}
+
+
+def free_framed(carried):
+    return (carried.get("by") or {}).get("frame") == way_records.FREE_FRAME_BY
+
+
+def unstaged(row, cut=None, shells=(), free=None):
+    """`row` less the fields the side stage writes (way_records.set_walls()); `shells` the frames of the cave shell, whose windows it seats."""
+    out = json.loads(json.dumps(row))
+    if cut is None:
+        cut = cut_of(out)
+    out.pop("opening", None)
+    if isinstance(out.get("frame"), dict):
+        out["frame"].pop("laid", None)
+        if free_framed(out) if free is None else free:
+            out["frame"] = {"kind": "none", "file": "", "piece": ""}
+    out.get("by", {}).pop("frame", None)
+    for face in (out.get("faces") or {}).values():
+        for field in ("wall", "cover", "flanks", "model"):
+            face.pop(field, None)
+        for field in ("depth",) + (("width", "height") if cut else ()):
+            (face.get("window") or {}).pop(field, None)
+        if face.get("frame") in shells and (face.get("window") or {}).get("at"):
+            along = 1 if face.get("dir") in ("east", "west") else 0
+            face["window"]["at"] = [None if i == along else face["window"]["at"][i] for i in (0, 1)]
+    if isinstance(out.get("leaf"), dict):
+        for field in ("hinge", "opening") + (("size",) if cut else ()):
+            out["leaf"].pop(field, None)
+    return out
+
+
+def drifted(decided, carried, shells=()):
+    """The side ways whose row the edge step decided and the ways file carries otherwise, or that only one of the two files holds."""
+    a, b = way_records.sides({"sides": decided}), way_records.sides({"sides": carried})
+    out = sorted(set(a) ^ set(b)) if decided.get("schema") == carried.get("schema") else ["schema"]
+    for key in a.keys() & b.keys():
+        if a[key] == b[key]:
+            continue
+        cut, free = cut_of(a[key]) or house_cut(b[key]), free_framed(b[key])
+        was, now = unstaged(a[key], cut, shells, free), unstaged(b[key], cut, shells, free)
+        if plain(was) != plain(now) and not gem_drawn(was, now) and not yard_gated(was, now):
+            out.append(key)
+    return sorted(out)

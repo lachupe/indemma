@@ -212,7 +212,7 @@ static func cell_pieces(cell: Vector2i, entry: Array, spec: Dictionary, tier: Di
 	var count: int = int(tier.get("trees", CLOSE_TREES))
 	var share: float = float(tier.get("share", 1.0)) * factor
 	var kinds: Array = spec.get("kinds", ["tree_broadleaf"])
-	var tall: Array = spec.get("height", [5.0, 8.0])
+	var tall: Array = spec.get("height", TreeHeights.pair("far_wood"))
 	var dead: float = float(spec.get("dead", 0.0))
 	var placed: Array[Vector2] = []
 	for n: int in range(count):

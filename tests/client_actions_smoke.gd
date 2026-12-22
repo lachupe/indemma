@@ -105,6 +105,13 @@ func acceptance_variable() -> void:
 	check(made.vars["tmpdoor"] == "gate", "a go-ahead chunk (a prompt) is heard by no action")
 	made.hear_output("o+ CW>*Cthar* unlocks the grate.\n")
 	check(made.vars["tmpdoor"] == "grate", "a prompt glued to the front of a line does not hide it")
+	made.hear_output("\u001b[3")
+	made.hear_output("2m*Cthar* unlocks the cellar.\u001b[0m\r\n")
+	check(made.vars["tmpdoor"] == "cellar", "a colour code split between two chunks does not hide the line")
+	made.listening = func() -> bool: return false
+	made.hear_output("*Cthar* unlocks the vault.\n")
+	check(made.vars["tmpdoor"] == "cellar", "out of the game no action hears a line")
+	made.listening = func() -> bool: return true
 	# An action may send to MUME (ADR 0156), and is not fired by the player's own command echoed back.
 	typed(made, "#action >opened ^The $1 is closed.=open $1")
 	sent.clear()
