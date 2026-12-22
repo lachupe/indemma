@@ -81,3 +81,7 @@ The user, verbatim, on "developer mode only, never in a release": "Disabled in r
 ## Tools inside, 2026-12-22
 
 The user, verbatim: "Everything you mentioned and anything else you might need to debug - thing yourself about required tools when INSIDE". List and order of building: <storage>/topics/inspector/design.md.
+
+## Review, 2026-12-22
+
+Two looks by a fresh reviewer, findings in <storage>/play-server/review/findings.md. First look: do not land (a line break inside one line passed the relay by its first word). Fixed in 75ae872309 and after it; second look: LAND for FEAT.707 and FIX.1340, given the two smokes and the plans whole-session and data-flow pass. The live line now says what the tool does when the player leaves: it never types a way out by itself, MUME forbids that; it records the moment and lets only the way out pass. The plan spam-in-replies checks how the client reads replies between other text (user, 2026-12-21: "My BIGGEST concern is handling of the mume responses, which are ambiguous or in the spam"); its reds belong to FIX.1406 and FEAT.715, not to this ticket. Left for later: two starts of one name at the same moment, a masked name cut across two chunks, unfiltered control characters in the terminal view of changed values.
