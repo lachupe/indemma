@@ -402,6 +402,7 @@ OLD_WRITER = "way_land"
 def said_table():
     """asked_table() whose side rows say why they are so, with whole and broken numbers."""
     t = asked_table()
+    t["sides"]["rows"] = {OPENED: made.row(next(record for record in t["edges"] if record["key"] == OPENED))}
     t["sides"]["rows"][OPENED].update(by={"kind": "its words"}, disagree=[{"field": "leaf"}], opening={"width": 2, "height": 2.5})
     t["land_if"][ASKED]["if"][0]["row"].update(by={"kind": "the sea"}, opening={"width": 3, "height": 3.0})
     return t
