@@ -78,7 +78,7 @@ def input_sums(arguments, shifts_file=None, project=None):
     from bake import bake_inputs
     project = project or manifest.PROJECT
     early = {k: v for k, v in (arguments or {}).items() if bake_inputs.ARGUMENT_INPUTS.get(k) in PASS_STAGES}
-    sums = {k: v for k, v in bake_inputs.input_sums(early, project).items() if k.startswith("arg:")}
+    sums = bake_inputs.input_sums(early, project, names=())
     if shifts_file:
         sums["story_shifts"] = manifest.file_sha(shifts_file) if os.path.exists(shifts_file) else "missing"
     return sums

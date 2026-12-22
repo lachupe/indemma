@@ -18,7 +18,7 @@ TESTS = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(TESTS)
 sys.path.insert(0, ROOT)
 
-from bake.shared import code_ran, story_cache  # noqa: E402
+from bake.shared import code_ran, reads, story_cache  # noqa: E402
 
 
 def write(path, text):
@@ -206,6 +206,15 @@ class Record(Fixture):
             write(os.path.join(self.project, "data", "overlays", "massifs.json"), "{}")
             write(os.path.join(self.project, "data", "world", "bake.json"), "{}")
             self.assertEqual(story_cache.lookup(folder, self.base(), self.root)[0], key)
+
+    def test_the_key_opens_only_the_files_the_bake_was_handed(self):
+        people = os.path.join(self.project, "people.json")
+        write(people, "{}")
+        write(os.path.join(self.project, "data", "world", "bake.json"), "{}")
+        write(os.path.join(self.project, "data", "world", "readings", "places", "a-room.json"), "{}")
+        with reads.recording() as recorded:
+            self.base(arguments={"people": people})
+        self.assertEqual({path for _kind, path in recorded.reads if path.startswith(self.project + os.sep)}, {people})
 
     def test_an_argument_input_by_its_bytes_and_the_output_folder_not_at_all(self):
         people = os.path.join(self.project, "people.json")
