@@ -72,3 +72,7 @@ The user, 2026-12-22, relayed by the Game UX/UI session (FEAT.725): "Add develop
 ## Before hand-over: tooltip, 2026-12-22
 
 Agreed with the Game UX/UI session (FEAT.725): once the Developer page is ready they send its SHA; rebase on it and add to the tooltip of the row "Developer options" that it also lets a session on this computer attach and act. Not before, both branches would change the same row.
+
+## State, 2026-12-22 morning
+
+Branch feat/720-inspector @ 2ef8af5233, play server fixes merged in. The parse error "Could not resolve external class member console" was a name clash in console_panel.gd (func tabs beside var tabs), now tab_names. Next: import, inspector_smoke, protocol_decoder_smoke, architecture_smoke, then join a second running client and measure the cost of the record per frame; fresh review; rebase on the Developer page (FEAT.725) for the tooltip. Never on the edit machine (user, 2026-12-22: "I guess we should not test on a laptop much. THis might trigger security concerns.").
