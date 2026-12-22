@@ -1,7 +1,7 @@
 ---
 id: "PERF.163"
 kind: "perf"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "perf"
 renamed_from: []
@@ -12,6 +12,9 @@ topic_plan: "self"
 fast_check: "the ticket's own test in indemma-libs"
 deep_check: "indemma-libs ctest, all suites"
 implementers: ["650beea8-1922-568e-b4e9-39c31cd8a06e", "C++ libraries review and sync"]
+landed: "indemma-libs:3b905fcf1019 2026-12-22"
+stage: "live"
+stage_note: "Missing to close: an independent review; the measured number \u00b7 planned: scenario \u00b7 indemma-libs readers and rules, fed the ticket's lines, give the result the acceptance names"
 ---
 
 # PERF.163 — Each edit of a Log rule rebuilds the index of all 1740 shipped rules (107 ms on the thread that reads MUME)
