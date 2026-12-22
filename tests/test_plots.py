@@ -11,8 +11,12 @@ from unittest import mock
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT]
 from bake.edges import plots, way_sides  # noqa: E402
+from bake.room_rules.room_facts.catalogue import Catalogue  # noqa: E402
 from bake.room_rules.side_records import house_type, kit_house, plot_house  # noqa: E402
+from bake.shared import paths  # noqa: E402
 from bake.verification import place_checks  # noqa: E402
+from tests.test_edges_doors import way as real_way  # noqa: E402
+from tests.test_edges_doors import world as real_world  # noqa: E402
 from tools.house_lab import bree_crowns, plot_houses, trade_front  # noqa: E402
 
 STORED = sorted(name.removesuffix(".json") for name in os.listdir(os.path.join(ROOT, plots.FOLDER)))
@@ -54,7 +58,7 @@ class Names(unittest.TestCase):
         plot = plots.Plot("inn", "stone", "old", "mannish", (0, 1, 2, 3, 1), 2, (0.5, 1.0), {(0, 0): {"north": plots.Way(2.75, 3.4, -1.25), "east": plots.Way(2.1, 3.15, 0.5)}},
                           around, {(0, 0): {"west"}})
         self.assertEqual(plots.Plot.read(plot.name), plot)
-        for board in (True, False):
+        for board in ("tankard", ""):
             fronted = replace(plot, front=((0, 0), "north", board))
             self.assertEqual(plots.Plot.read(fronted.name), fronted)
             self.assertNotEqual(fronted.name, plot.name)
@@ -93,26 +97,55 @@ class Designs(unittest.TestCase):
 class TradeFronts(unittest.TestCase):
     BESIDE = "n_in.held0to1600"
 
-    def made(self, kind, wall, token):
-        name = f"{kind}-{wall}-kept-mannish-0.0.0.0.0-s1-100x100-0.0.w275x340.{token}w-{self.BESIDE}"
+    def made(self, kind, wall, token, sign=""):
+        name = f"{kind}-{wall}-kept-mannish-0.0.0.0.0-s1-100x100-0.0.w275x340.{token}w{sign}-{self.BESIDE}"
         self.assertEqual(plots.Plot.read(name).name, name)
         return plot_houses.built(name)
 
     def test_each_trade_has_its_own_front_and_its_sign_beside_the_door(self):
-        for kind, wall, own in (("inn", "limewash", "dormer_wall"), ("shop", "limewash", "trade_counter"), ("smithy", "stone", "trade_flap")):
-            parts = [p["part"] for p in self.made(kind, wall, "b")["placements"]]
+        for kind, wall, own, sign in (("inn", "limewash", "dormer_wall", "tankard"), ("shop", "limewash", "trade_counter", "loaf"), ("smithy", "stone", "trade_flap", "anvil")):
+            parts = [p["part"] for p in self.made(kind, wall, "b", sign)["placements"]]
             self.assertIn(own, parts, kind)
             self.assertEqual((parts.count("inn_sign"), "sign_emblem" in parts), (1, True), kind)
             self.assertNotIn("inn_sign", [p["part"] for p in self.made(kind, wall, "f")["placements"]], kind)
 
     def test_a_sign_and_a_shutter_hang_outside_their_own_wall_and_clear_of_the_door(self):
-        for kind, wall in (("inn", "limewash"), ("shop", "limewash"), ("smithy", "stone")):
-            made = self.made(kind, wall, "b")
+        for kind, wall, sign in (("inn", "limewash", "tankard"), ("shop", "limewash", "sword"), ("smithy", "stone", "anvil")):
+            made = self.made(kind, wall, "b", sign)
             (_, door), = trade_front.openings_of(made, "0.0", "west", "door")
             for p in made["placements"]:
                 if p["key"].startswith(("sign/", "trade/")):
                     self.assertLess(p["origin"][0], -8.4, p["key"])
                     self.assertGreater(abs(p["origin"][2] - door["origin"][2]), door["size"][0] / 2, p["key"])
+
+
+class Masonry(unittest.TestCase):
+    def test_a_stone_house_of_two_storeys_carries_no_jetty_and_a_timber_one_does(self):
+        for wall, jettied in (("stone", False), ("limewash", True)):
+            made = plot_houses.built(f"house-{wall}-kept-mannish-1.0.0.0.0-s2-100x100-0.0.w275x340-w_street")
+            self.assertEqual(any(p["part"] == "jetty_bracket" for p in made["placements"]), jettied, wall)
+
+    def test_a_windowless_half_house_has_no_window_and_keeps_its_door(self):
+        made = plot_houses.built("inn-stone-kept-dunedain-1.0.0.0.0-s2-100x50-0.0.s110x260.xnesw.fs-s_street")
+        parts = [p["part"] for p in made["miniature_ground"]]
+        for part in ("blind_glass", "dormer_window"):
+            self.assertNotIn(part, parts + [p["part"] for p in made["placements"]])
+        self.assertIn("door", parts)
+
+
+class HandRows(unittest.TestCase):
+    def test_no_hand_row_gives_an_open_look_to_a_room_the_game_calls_sunless(self):
+        catalogue = Catalogue.read(paths.map_path())
+        folder = os.path.join(ROOT, "data", "overlays")
+        for name in sorted(os.listdir(folder)):
+            if not name.endswith(".json"):
+                continue
+            with open(os.path.join(folder, name), encoding="utf-8") as handle:
+                layer = json.load(handle)
+            rooms = layer.get("rooms") if isinstance(layer, dict) else None
+            idle = [key for key, said in (rooms.items() if isinstance(rooms, dict) else ()) if isinstance(said, dict) and said.get("look_sky") == "open"
+                    and key in catalogue.ids and catalogue.field(catalogue.ids[key], "sundeath", "") == "NO_SUNDEATH"]
+            self.assertEqual(idle, [], name + ": the sky rule passes over these rows")
 
 
 class Looks(unittest.TestCase):
@@ -149,9 +182,9 @@ class Table(unittest.TestCase):
 
     def test_a_secret_way_the_words_describe_openly_is_a_doorway_and_a_truly_secret_one_beside_it_is_not(self):
         rows = {**self.ROWS, "4": row(-1, 0, sky="open")}
-        fronts = [{"room": "1", "side": side, "board": False} for side in ("west", "south")]
+        fronts = [{"room": "1", "side": side, "board": ""} for side in ("west", "south")]
         made = self.design([house("1", kind="inn", fronts=fronts)], [way("1", "south", "3", secret=True, covered=False), way("1", "west", "4", secret=True)], rows)["1"]
-        self.assertEqual((list(made.cells[(0, 0)]), made.front), (["south"], ((0, 0), "south", False)))
+        self.assertEqual((list(made.cells[(0, 0)]), made.front), (["south"], ((0, 0), "south", "")))
         bare = way("1", "south", "3", secret=True)
         for face in bare["faces"].values():
             del face["covered"]
@@ -166,11 +199,11 @@ class Table(unittest.TestCase):
                 self.assertEqual(list(bree_crowns.ways_in({one["key"]: {**one, "drawer": "way_object"}}, ["1"]).get("1", {})), doorways, (hides, covered))
 
     def test_a_trade_front_faces_its_street_and_never_a_secret_way(self):
-        fronts = [{"room": "1", "side": side, "board": True} for side in ("south", "west")]
+        fronts = [{"room": "1", "side": side, "board": "tankard"} for side in ("south", "west")]
         inn, rows = [house("1", kind="inn", fronts=fronts)], {**self.ROWS, "4": row(-1, 0, sky="open")}
-        self.assertEqual(self.design(inn)["1"].front, ((0, 0), "south", True))
+        self.assertEqual(self.design(inn)["1"].front, ((0, 0), "south", "tankard"))
         self.assertEqual(self.design(inn, [way("1", "south", "3", secret=True)])["1"].front, ())
-        self.assertEqual(self.design(inn, [way("1", "south", "3", secret=True), way("1", "west", "4")], rows)["1"].front, ((0, 0), "west", True))
+        self.assertEqual(self.design(inn, [way("1", "south", "3", secret=True), way("1", "west", "4")], rows)["1"].front, ((0, 0), "west", "tankard"))
 
     def test_every_people_has_a_roof_for_every_type_and_a_missing_one_is_named(self):
         for people, kind in itertools.product(plot_house.table()["dresses"], plot_house.table()["types"]):
@@ -212,7 +245,7 @@ class Footing(unittest.TestCase):
         views = views or {"1": {"exits": {"east": ["2"]}}, "2": {}}
         w = self.world(views, skies={"2": "open", **facts.pop("skies", {})}, **facts)
         said = house_type.type_of([(name, "")])
-        with mock.patch.object(plot_house, "table", return_value=dict(plot_house.table(), own_plans=dict.fromkeys(own_plans, "why"))), \
+        with mock.patch.object(plot_house, "table", return_value=dict(plot_house.table(), own_plans={frame: {"why": "why"} for frame in own_plans})), \
                 mock.patch.object(kit_house, "told_by", return_value=said), \
                 mock.patch("bake.room_rules.room_facts.words.room_words", return_value={"name": name, "description": ""}):
             return plot_house.asked(w, ["1"]).get("footing", "")
@@ -261,8 +294,8 @@ class Footing(unittest.TestCase):
 
     def test_a_sign_hangs_on_a_trade_that_is_open_where_the_street_has_none(self):
         w = self.world({"1": {}, "2": {}}, skies={"2": "open"})
-        for kind, state, street, want in (("inn", "worn", "A road.", True), ("inn", "abandoned", "A road.", False), ("inn", "", "A wooden sign hangs over the door.", False),
-                                          ("inn", "", "There is no sign of life.", True), ("house", "", "A road.", None)):
+        for kind, state, street, want in (("inn", "worn", "A road.", "tankard"), ("inn", "abandoned", "A road.", ""), ("inn", "", "A wooden sign hangs over the door.", ""),
+                                          ("inn", "", "There is no sign of life.", "tankard"), ("inn", "", "The building looks inconspicuous.", ""), ("house", "", "A road.", None)):
             w.resolve = lambda room, state=state: {"materials": {"state": state}}
             with mock.patch("bake.room_rules.room_facts.words.room_words", return_value={"name": "", "description": street}):
                 boards = [front["board"] for front in plot_house.fronts_of(w, ["1"], kind, [("1", "east", "2")])]
@@ -274,6 +307,72 @@ class Footing(unittest.TestCase):
         with mock.patch("bake.room_rules.room_facts.words.room_words", return_value={"name": "", "description": ""}):
             fronts = plot_house.fronts_of(w, ["1"], "inn", [("1", "east", "2"), ("1", "south", "3")])
         self.assertEqual([front["side"] for front in fronts], ["south", "east"])
+
+    def test_a_shop_hangs_the_emblem_of_its_trade(self):
+        w = self.world({"1": {}})
+        for kind, name, want in (("shop", "The Bakery", "loaf"), ("shop", "The Weapon Shop", "sword"), ("shop", "General Store", "sack"), ("inn", "The Baker's Arms", "tankard")):
+            with mock.patch("bake.room_rules.room_facts.words.room_words", return_value={"name": name, "description": ""}):
+                self.assertEqual(plot_house.trade_of(w, ["1"], kind), want, name)
+        self.assertLessEqual({*plot_house.table()["trades"], *(kind["sign"] for kind in plot_house.table()["types"].values() if "sign" in kind)}, set(plot_house.table()["signs"]))
+
+    def test_a_look_of_open_sky_cannot_take_a_sunless_room_out_of_a_house_and_a_named_house_has_only_its_own_rooms(self):
+        exits = {"1": {"east": real_way(["2"])}, "2": {"west": real_way(["1"])}}
+        for flag, look in (("NO_SUNDEATH", "roofed"), ("", "open")):
+            step = real_world(exits, [("1", "east", "2")], hand={"2": {"look_sky": "open"}}, terrain="INDOORS")
+            step.catalogue.rooms["2"]["fields"]["sundeath"] = [flag]
+            self.assertEqual(step.sky.look_sky("2"), look, flag)
+            frame = step.layout.frame_of("1")
+            for leaves, own in (({}, ["1", "2"]), ({"mm:1": {"room": "1", "rooms": ["mm:1"]}}, ["1"])):
+                with mock.patch.object(plot_house, "table", return_value={**plot_house.table(), "own_plans": {frame: {"why": "its plan", "leaves": leaves}}}):
+                    self.assertEqual(plot_house.own_rooms(step, ["1", "2"]), own, (flag, own))
+
+    def test_a_named_house_is_laid_out_over_its_own_rooms_and_the_others_are_its_neighbours(self):
+        views = {"1": {"exits": {"south": ["3"], "east": ["2"]}}, "2": {"exits": {"west": ["1"]}}, "3": {}}
+        w = self.world(views, skies={"3": "open"})
+        w.catalogue.keys, w.resolve = {room: "mume:" + room for room in views}, (lambda room: {})
+        own = {FRAME: {"why": "its plan", "leaves": {"mume:1": {"room": "1", "rooms": ["mume:1"]}}}}
+        with mock.patch.object(plot_house, "table", return_value={**plot_house.table(), "own_plans": own}), \
+                mock.patch.object(kit_house, "told_by", return_value=house_type.type_of([("A Temple", "")])), \
+                mock.patch("bake.room_rules.room_facts.words.room_words", return_value={"name": "A Temple", "description": ""}):
+            made = plot_house.part(w, ["1", "2"])
+        self.assertEqual((made["rooms"], made["over_or_under"]), (["1"], []))
+        rows = {"1": row(0, 0), "2": row(1, 0), "3": row(0, -1, sky="open")}
+        plot = plots.Plot.read(plots.table([made], {FRAME: {"rooms": rows}}, [way("1", "south", "3"), way("1", "east", "2")])[0]["design"])
+        self.assertEqual((sorted(plot.cells[(0, 0)]), plot.closed), (["east", "south"], {(0, 0): {"east"}}))
+
+    def test_a_house_under_a_roof_walk_gets_no_roof_of_its_own(self):
+        views = {"1": {"exits": {"east": ["2"]}, "centre": (0.0, 0.0)}, "2": {"centre": (1.0, 0.0)}, "3": {"storey": 2, "centre": (0.0, 0.0)}}
+        self.assertEqual(self.asked("A Hovel", views=views, skies={"3": "open"}), "")
+        self.assertEqual(self.asked("A Hovel", views=views), "plot")
+        self.assertEqual(self.asked("A Hovel", views={**views, "3": {"storey": 2, "centre": (1.0, 0.0)}}, skies={"3": "open"}), "plot")
+        self.assertEqual(self.asked("A Hovel", views={**views, "3": {"storey": -1, "centre": (0.0, 0.0)}}, skies={"3": "open"}), "plot")
+
+    def town(self, **rows):
+        w = self.world({"1": {"exits": {"east": ["2"]}}, "2": {}}, skies={"2": "open"})
+        w.catalogue.keys, w.resolve = {"1": "mume:made-up"}, (lambda room: {})
+        said = {"name": "A House", "description": ""}
+        with mock.patch.object(plot_house, "table", return_value={**plot_house.table(), **rows}), mock.patch.object(kit_house, "told_by", return_value=house_type.type_of([("A House", "")])), \
+                mock.patch("bake.room_rules.room_facts.words.room_words", return_value=said):
+            return plot_house.part(w, ["1"])
+
+    def test_a_town_with_a_plan_of_its_own_leaves_a_house_to_its_plot_only_by_name(self):
+        own = {FRAME: {"why": "its plan", "leaves": {"mume:made-up": {"room": "1", "gable": "north", "why": "left out"}}}}
+        self.assertEqual(self.town(own_plans=own)["fronts"], [{"room": "1", "side": "north", "board": "", "wall": True}])
+        self.assertEqual(self.town(own_plans={FRAME: {"why": "its plan", "leaves": {"mume:other": {}}}}), {})
+
+    def test_a_house_in_a_town_is_built_as_its_town_where_nothing_was_read(self):
+        look = {FRAME: {"wall": "stone", "state": "old", "storeys": 2, "why": "stone houses"}}
+        made = self.town(towns=look)
+        self.assertEqual((made["wall"], made["state"], made["storeys"]), ("stone", "old", 2))
+        self.assertEqual(self.town(towns={})["storeys"], 1)
+
+    def test_a_house_a_town_leaves_out_is_in_none_of_the_towns_crowns(self):
+        drawn = set()
+        for town in ("bree", "fornost"):
+            with open(os.path.join(ROOT, "data", "house_kit", town + "_crowns.json"), encoding="utf-8") as handle:
+                drawn |= {room for crown in json.load(handle)["crowns"].values() for room in crown["rooms"]}
+        for plan in plot_house.table()["own_plans"].values():
+            self.assertEqual(drawn & {row["room"] for row in plan.get("leaves", {}).values()}, set())
 
     def test_a_house_whose_parts_are_not_made_yet_waits_and_says_why(self):
         w = self.world({"1": {"exits": {"east": ["2"]}}, "2": {}}, skies={"2": "open"})

@@ -33,8 +33,20 @@ def in_view(w, rooms):
                for room in w.layout.frame_rooms(w.layout.frame_of(rooms[0])))
 
 
+def lies_over(w, upper, lower):
+    layout = w.layout
+    a, b = ((layout.of(room).get("centre"), layout.of(room).get("size", (FULL, FULL))) for room in (upper, lower))
+    return bool(a[0] and b[0]) and layout.authored_storey(upper) > layout.authored_storey(lower) and \
+        all(abs(a[0][axis] - b[0][axis]) < (a[1][axis] + b[1][axis]) / 2 - LEVEL for axis in (0, 1))
+
+
+def under_a_roof_walk(w, rooms):
+    return any(w.sky.look_sky(over) == OPEN and lies_over(w, over, room) for over in w.layout.frame_rooms(w.layout.frame_of(rooms[0]))
+               if over in w.catalogue.rooms and over not in rooms for room in rooms)
+
+
 def walked_over(w, rooms):
-    return any(w.sky.look_sky(to) == OPEN and w.layout.frame_of(to) == w.layout.frame_of(room)
+    return under_a_roof_walk(w, rooms) or any(w.sky.look_sky(to) == OPEN and w.layout.frame_of(to) == w.layout.frame_of(room)
                for room in rooms for to in w.catalogue.targets(room, "up") if to in w.catalogue.rooms)
 
 
@@ -74,8 +86,21 @@ def footing(w, ground):
     return PLOT if whole and len(set(placed.values())) == len(ground) else FITTED
 
 
+def left_out(w, rooms):
+    leaves = table()["own_plans"].get(w.layout.frame_of(rooms[0]), {}).get("leaves", {})
+    return next((leaves[key] for key in (w.catalogue.keys.get(room, "") for room in rooms) if key in leaves), {})
+
+
+def own_rooms(w, rooms):
+    named = left_out(w, rooms).get("rooms")
+    return [room for room in rooms if w.catalogue.keys.get(room, "") in named] if named else rooms
+
+
 def asked(w, rooms):
-    if not rooms or w.layout.frame_of(rooms[0]) in {WORLD, *table()["own_plans"]} or builders_of(w, rooms) not in table()["peoples"]:
+    rooms = own_rooms(w, rooms)
+    if not rooms or w.layout.frame_of(rooms[0]) == WORLD or (w.layout.frame_of(rooms[0]) in table()["own_plans"] and not left_out(w, rooms)):
+        return {}
+    if builders_of(w, rooms) not in table()["peoples"]:
         return {}
     if any(w.catalogue.keys.get(room, "") in table()["waits"] for room in rooms):
         return {}
@@ -96,18 +121,28 @@ def stacked(w, rooms, ground):
     return 1 + len({storey(room) for room in lived})
 
 
+def trade_of(w, rooms, kind):
+    named = " ".join(words.room_words(w.catalogue, room)["name"].lower() for room in rooms)
+    return next((emblem for emblem, said in table()["trades"].items() if kind == "shop" and kit_house.says(named, said)), table()["types"][kind].get("sign", ""))
+
+
 def fronts_of(w, rooms, kind, ways):
     held = table()["types"][kind]
+    gable = left_out(w, rooms).get("gable")
     out = [way for way in ways if w.sky.look_sky(way[2]) == OPEN]
+    if gable:
+        return [{"room": rooms[0], "side": gable, "board": "", "wall": True}]
     if not held.get("gable_front") or not out:
         return []
     facing = w.layout.house_facing(rooms[0])
     shut = {(w.resolve(one).get("materials") or {}).get("state") for one in rooms} & set(table()["shut"])
-    return [{"room": room, "side": side, "board": bool(held.get("sign")) and not shut and not kit_house.says(kit_house.said_by(w, to), table()["signed"])}
+    hides = table()["signed"] + table()["unmarked"]
+    return [{"room": room, "side": side, "board": trade_of(w, rooms, kind) if not shut and not kit_house.says(kit_house.said_by(w, to), hides) else ""}
             for room, side, to in sorted(out, key=lambda way: way[:2] != (facing.get("room"), facing.get("dir")))]
 
 
 def part(w, rooms):
+    rooms = own_rooms(w, rooms)
     found = asked(w, rooms)
     if found.get("footing") != PLOT:
         return {}
@@ -115,7 +150,10 @@ def part(w, rooms):
     kind = kit_house.kind_of(w, rooms, [])
     said = kit_house.told_by(w, rooms)
     people = table()["peoples"][builders_of(w, rooms)]
-    wall = table()["types"][said.type].get("wall") or kit_house.wall_of(w, ground, kind)
-    return {"rooms": ground, "over_or_under": [room for room in rooms if room not in ground], "kind": said.type, "wall": table()["dresses"][people].get("walls", {}).get(wall, wall), "state": kit_house.state_of(w, ground, kind),
-            "people": people, "storeys": stacked(w, rooms, ground), "key": w.catalogue.keys[ground[0]], "fronts": fronts_of(w, rooms, said.type, found["ways"]),
+    town = table()["towns"].get(w.layout.frame_of(rooms[0]), {})
+    read = {fact for room in ground for fact, value in (w.resolve(room).get("materials") or {}).items() if value}
+    wall = table()["types"][said.type].get("wall") or ("walls" not in read and town.get("wall")) or kit_house.wall_of(w, ground, kind)
+    state = ("state" not in read and town.get("state")) or kit_house.state_of(w, ground, kind)
+    return {"rooms": ground, "over_or_under": [room for room in rooms if room not in ground], "kind": said.type, "wall": table()["dresses"][people].get("walls", {}).get(wall, wall), "state": state,
+            "people": people, "storeys": max(stacked(w, rooms, ground), town.get("storeys", 1)), "key": w.catalogue.keys[ground[0]], "fronts": fronts_of(w, rooms, said.type, found["ways"]),
             "windowless": [room for room in ground if kit_house.says(kit_house.said_by(w, room), table()["windowless"])]}
