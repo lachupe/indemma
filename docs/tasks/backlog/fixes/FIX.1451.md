@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Found 2026-12-22 (Big Stabilization)
+
+FIX.1408 takes the ruts off laid stone floors only. In 68 ROAD rooms room.floor_words finds rock or nothing; 38060 does say 'cart tracks in the stone floor' and must keep them. Owner: the floor words. 27 joints of flags against ruts in Azaghal's Way (37225, 37229, 37230) look patched until then.
