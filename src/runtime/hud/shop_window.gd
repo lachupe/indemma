@@ -794,6 +794,7 @@ func rebuild_yours() -> void:
 	if items.is_empty():
 		yours_rows.add_child(HudStyle.text("Nothing carried that this shop would buy" if feature != null
 			and feature.inventory_known() else feature.unknown_note() if feature != null else "Asking what you carry…", HudStyle.SMALL_SIZE, &"text_dim"))
+	show_held(yours_rows, items)
 	for at: int in items.size():
 		var item: Dictionary = items[at]
 		var target: String = item["target"]
@@ -813,6 +814,11 @@ func rebuild_yours() -> void:
 		tick.toggled.connect(func(on: bool) -> void:
 			row.set_picked(on)
 			selection_changed())
+		if bool(item.get("held", false)):
+			tick.disabled = true
+			hold_row(row)
+			yours_rows.add_child(row)
+			continue
 		row.picked.connect(func(_row: ListRow) -> void: pick_yours(target))
 		row.activated.connect(func(_row: ListRow) -> void:
 			pick_yours(target)
@@ -820,6 +826,17 @@ func rebuild_yours() -> void:
 		yours_rows.add_child(row)
 		yours_controls[target] = {"tick": tick, "value": value, "row": row, "item": item}
 	update_buttons()
+
+func show_held(rows: Container, items: Array[Dictionary]) -> void:
+	if not items.any(func(item: Dictionary) -> bool: return bool(item.get("held", false))):
+		return
+	var note: Label = HudStyle.text(str(feature.unknown_note()), HudStyle.SMALL_SIZE, &"text_dim")
+	note.name = "HeldNote"
+	rows.add_child(note)
+
+func hold_row(row: ListRow) -> void:
+	row.modulate.a = 0.55
+	row.picked.connect(func(_row: ListRow) -> void: say(str(feature.unknown_note())))
 
 func pick_yours(target: String) -> void:
 	for key: String in yours_controls:
@@ -928,10 +945,13 @@ func rebuild_mend() -> void:
 		return
 	var listed: int = 0
 	var found: bool = false
+	var mendable: Array[Dictionary] = []
 	for item: Dictionary in feature.carried():
+		if not repair_verbs(item, category_of(item), trade, mends, mend_copper(str(item["target"])) >= 0).is_empty():
+			mendable.append(item)
+	show_held(mend_rows, mendable)
+	for item: Dictionary in mendable:
 		var verbs: Array[String] = repair_verbs(item, category_of(item), trade, mends, mend_copper(str(item["target"])) >= 0)
-		if verbs.is_empty():
-			continue
 		var target: String = item["target"]
 		var quote := MoneyView.new()
 		quote.name = "MendQuote"
@@ -946,6 +966,11 @@ func rebuild_mend() -> void:
 		(row.cells()[1] as Label).name = "ItemName"
 		(row.cells()[2] as Label).name = "ItemCondition"
 		HudStyle.tint(row.cells()[2], &"text_dim")
+		if bool(item.get("held", false)):
+			hold_row(row)
+			mend_rows.add_child(row)
+			listed += 1
+			continue
 		row.set_picked(target == mend_picked)
 		found = found or target == mend_picked
 		row.picked.connect(func(_row: ListRow) -> void: pick_mend(target))

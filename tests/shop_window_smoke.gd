@@ -182,6 +182,7 @@ func build() -> void:
 	items = CharItemsScript.new()
 	items.listen(link)
 	app.add_child(items)
+	items.set_process(false)
 	app.features.append(items)
 	app.catalogue = MapCatalogue.new()
 	app.catalogue.rooms["smithy"] = {"fields": {"mobflag": ["SHOP", "WEAPON_SHOP"]}}
@@ -622,9 +623,11 @@ func check_yours() -> void:
 		"items": [{"name": "a great helm", "count": 1, "condition": null, "flags": []}]}
 	var asked: int = link.sent.size()
 	feed("MMapper.Char.Inventory", cut)
+	items.process_frame_work(CharItemsScript.ASK_RETRY_S)
 	check(link.sent.slice(asked) == ["inventory"] and (shop.yours_rows.get_child(0) as Label).text == "Asking what you carry…",
 		"a list cut at the pager is asked for once more: %s" % [link.sent.slice(asked)])
 	feed("MMapper.Char.Inventory", cut)
+	items.process_frame_work(CharItemsScript.LISTING_WAIT_S)
 	check(link.sent.size() == asked + 1 and shop.yours_controls.is_empty()
 		and (shop.yours_rows.get_child(0) as Label).text.begins_with("Only part of what you carry was listed."),
 		"cut again, Yours says so and asks no more: %s" % (shop.yours_rows.get_child(0) as Label).text)
@@ -831,22 +834,23 @@ func after_a_deal() -> void:
 	var sink := CommandSink.over(link)
 	var busy: Array[String] = ["trade running"]
 	sink.auto_wait = func() -> String: return busy[0]
-	feature.ctx.commands.sink = sink
+	var before_sink: CommandSink = items.sink
+	items.sink = sink
 	var sent: int = link.sent.size()
 	feed("MMapper.Shop.Deal", {"kind": "sell", "keeper": "Angdil", "amount_copper": 136, "items": ["a great helm"], "said": "Here you are."})
 	finish()
 	var before: int = mark()
-	check(shop.yours_controls.is_empty() and shop.sell_ticked.disabled and (shop.yours_rows.get_child(0) as Label).text == "Asking what you carry…",
-		"sold: the other helms have new names, so nothing is offered until the next listing: %s" % [shop.yours_controls.keys()])
+	check(shop.yours_controls.is_empty() and shop.sell_ticked.disabled and held_note() == CharItemsScript.READING and shop.yours_rows.get_child_count() == 3,
+		"sold: the two helms left share their word, so both are shown but held until the next listing: %s" % [shop.yours_controls.keys()])
 	shop.sell_ticked.pressed.emit()
 	check(requests(before).is_empty() and shop.sell_receipt.text.begins_with("Sold"), "a second press sells nothing, and the sale is still told: %s" % shop.sell_receipt.text)
 	check(link.sent.size() == sent, "the listing waits while the trade runs")
-	feature.process_frame_work(TradeWindowsScript.REDRAW_S)
+	items.process_frame_work(CharItemsScript.ASK_RETRY_S)
 	busy[0] = ""
-	feature.process_frame_work(TradeWindowsScript.REDRAW_S)
-	feature.process_frame_work(TradeWindowsScript.REDRAW_S)
+	items.process_frame_work(CharItemsScript.ASK_RETRY_S)
+	items.process_frame_work(CharItemsScript.ASK_RETRY_S)
 	check(link.sent.slice(sent) == ["inventory"], "and is asked for once it may be: %s" % [link.sent.slice(sent)])
-	feature.ctx.commands.sink = null
+	items.sink = before_sink
 	carry(["a pot helm", {"name": "a lembas wafer", "count": 2}])
 	check(offered() == ["helm", "wafer"] and shop.selected().is_empty(), "the new listing is offered, nothing selected: %s" % [offered()])
 	row_of("wafer").click()
@@ -862,7 +866,35 @@ func after_a_deal() -> void:
 	finish("stopped", {"step": 1, "steps": 1, "reason": "no clear answer", "unanswered": true})
 	check(shop.yours_controls.is_empty(), "a sale that may have gone through leaves no old row to press")
 	carry(["a pot helm"])
+	words_of_their_own()
 	a_quiet_listing()
+
+func held_note() -> String:
+	var note: Label = shop.yours_rows.get_node_or_null("HeldNote") as Label
+	return note.text if note != null else ""
+
+func words_of_their_own() -> void:
+	carry(["a great helm", "a long sword", "a pot helm"])
+	shop.pick_yours("helm")
+	shop.offer_button.pressed.emit()
+	feed("MMapper.Shop.Deal", {"kind": "value", "amount_copper": 136, "item": "helm", "request": trade.current, "said": "136."})
+	finish()
+	feed("MMapper.Char.Item", {"action": "wear", "item": "a great helm", "text": "You wear a great helm on your head."})
+	check(offered() == ["sword", "helm"] and held_note() == "", "one helm worn: the helm left has its word for itself again: %s" % [offered()])
+	check(not (shop.yours_controls["helm"]["value"] as MoneyView).visible, "and does not show what was offered for the one worn")
+	feed("MMapper.Char.Item", {"action": "remove", "item": "a great helm", "text": "You stop using a great helm."})
+	check(offered() == ["sword"] and held_note() == CharItemsScript.READING, "taken off again: two helms are held, the sword is not: %s" % [offered()])
+	var before: int = mark()
+	sell_row("sword")
+	check(requests(before) == [{"action": "shop.sell", "items": ["sword"]}], "and the sword is sold: %s" % str(requests(before)))
+	finish()
+	carry(["a great helm", "a long sword", "a pot helm"])
+	check(offered() == ["helm", "sword", "2.helm"] and held_note() == "", "a whole listing names them all: %s" % [offered()])
+	feed("MMapper.Shop.Deal", {"kind": "buy", "keeper": "Angdil", "amount_copper": 9700, "items": ["a blood-encrusted helm"], "said": "Thanks."})
+	check(offered() == ["sword"], "one more helm bought: no helm is offered: %s" % [offered()])
+	feed("MMapper.Shop.Deal", {"kind": "sell", "keeper": "Angdil", "amount_copper": 5})
+	check(offered().is_empty() and shop.yours_rows.get_child_count() == 5, "something sold that nobody named: nothing is offered: %s" % [offered()])
+	carry(["a pot helm"])
 
 func a_quiet_listing() -> void:
 	var reader := QuietRead.new()
@@ -872,24 +904,25 @@ func a_quiet_listing() -> void:
 	reader.send_package = func(_package: String, payload: Dictionary) -> bool:
 		asked.append(payload)
 		return true
-	feature.ctx.session.quiet = reader
+	items.quiet = reader
 	var sent: int = link.sent.size()
 	feed("MMapper.Shop.Deal", {"kind": "sell", "keeper": "Angdil", "amount_copper": 5})
 	check(asked.size() == 1 and asked[0]["text"] == "inventory" and link.sent.size() == sent,
 		"the listing is asked for as a quiet read, whose pages MMapper turns: %s, %s" % [asked, link.sent.slice(sent)])
 	reader.receive("MMapper.Input.Reply", {"id": asked[0]["id"], "text": "inventory", "status": "refused", "reason": QuietRead.NOT_IDLE})
-	feature.process_frame_work(TradeWindowsScript.REDRAW_S)
+	items.process_frame_work(CharItemsScript.REFUSED_WAIT_S)
 	check(asked.size() == 2, "refused while MUME is not idle, it is asked for again: %d" % asked.size())
 	feed("MMapper.Char.Inventory", {"owner": "you", "peek": false, "complete": false, "items": [{"name": "a pot helm", "count": 1}]})
 	reader.receive("MMapper.Input.Reply", {"id": asked[1]["id"], "text": "inventory", "status": "failed", "reason": "no reply"})
-	feature.process_frame_work(TradeWindowsScript.REDRAW_S)
+	items.process_frame_work(CharItemsScript.ASK_RETRY_S)
 	check(asked.size() == 3 and shop.yours_controls.is_empty(), "a list cut on the way does not end the asking: %d" % asked.size())
 	carry(["a pot helm"])
 	items.forget()
+	items.want_carried()
 	reader.receive("MMapper.Input.Reply", {"id": asked[2]["id"], "text": "inventory", "status": "refused", "reason": QuietRead.NOT_IDLE})
-	feature.process_frame_work(TradeWindowsScript.REDRAW_S)
+	items.process_frame_work(CharItemsScript.REFUSED_WAIT_S)
 	check(asked.size() == 4, "nor does a first listing that was refused: %d" % asked.size())
-	feature.ctx.session.quiet = null
+	items.quiet = null
 	reader.free()
 	carry(["a pot helm"])
 
