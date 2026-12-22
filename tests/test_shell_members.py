@@ -155,6 +155,13 @@ class Readers(unittest.TestCase):
                                 found.append(os.path.relpath(path, ROOT))
         self.assertEqual(found, [])
 
+    def test_the_seat_and_the_layout_wake_for_a_shells_rooms_and_not_for_its_rock(self):
+        from bake import recipe, step_folders
+        for tag in ("8s", "8"):
+            self.assertNotIn("cave_shell.bin", step_folders.links(tag), tag)
+            for kind in shell_members.KINDS:
+                self.assertIn(("store", kind), recipe.RELEASE_STEPS[tag].reads, tag)
+
     def test_cave_shell_step_requires_edges_and_never_falls_back_to_data_world(self):
         from bake.cave_shell import step
         with tempfile.TemporaryDirectory() as folder:
