@@ -229,6 +229,48 @@ class CacheHit(unittest.TestCase):
             self.assertTrue(code_ran.hit(recorded))
         self.assertIn(os.path.realpath(path), record.files)
 
+    def recorded_module(self):
+        folder = scratch_tree.folder("cache_hit_")
+        self.addCleanup(shutil.rmtree, folder, True)
+        path = os.path.join(folder, "m.py")
+        with open(path, "w") as handle:
+            handle.write("def f():\n    return 1\n")
+        return path, code_ran.sums([path])
+
+    def test_a_set_is_compared_once_a_record_and_its_files_join_at_every_hit(self):
+        path, recorded = self.recorded_module()
+        with unittest.mock.patch.object(code_ran, "unchanged", side_effect=code_ran.unchanged) as compared:
+            with code_ran.step("outer") as outer:
+                for _ in range(3):
+                    self.assertTrue(code_ran.hit(dict(recorded)))
+                self.assertEqual(compared.call_count, 1)
+                outer.files.clear()
+                self.assertTrue(code_ran.hit(dict(recorded)))
+                self.assertIn(os.path.realpath(path), outer.files)
+                with code_ran.step("inner") as inner:
+                    self.assertTrue(code_ran.hit(dict(recorded)))
+                self.assertIn(os.path.realpath(path), inner.files)
+            self.assertEqual(compared.call_count, 2)
+            for _ in range(2):
+                self.assertTrue(code_ran.hit(dict(recorded)))
+            self.assertEqual(compared.call_count, 4)
+
+    def test_an_answer_ends_with_its_record_and_a_file_changed_under_it_is_held_as_changed(self):
+        path, recorded = self.recorded_module()
+        with code_ran.step("first") as first:
+            self.assertTrue(code_ran.hit(recorded))
+            with open(path, "w") as handle:
+                handle.write("def f():\n    return 1000\n")
+            self.assertTrue(code_ran.hit(recorded))
+            with code_ran.step("inner"):
+                self.assertFalse(code_ran.hit(recorded))
+        name, = recorded
+        self.assertEqual(first.code()[name], code_ran.CHANGED)
+        self.assertFalse(code_ran.hit(recorded))
+        with code_ran.step("second"):
+            self.assertFalse(code_ran.hit(recorded))
+            self.assertFalse(code_ran.hit(recorded))
+
 
 if __name__ == "__main__":
     unittest.main()

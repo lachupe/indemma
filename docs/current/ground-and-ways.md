@@ -75,7 +75,7 @@ Outside the box the answer is 0; in a frame with no land it is the floor of the 
 the storey asked (`_floor_at()`), NAN where none does.
 
 A room's height (`room_floor()`, off its storey; `stand_height()` with the storey's level): the bake's floor for the
-world (`baked_floor()`: heights.json, or `fixed` for a deck), a miniature's seated floor, else the land under it plus the
+world (`baked_floor()`: heights.json, `fixed` for a deck, or its plate's floor where surface.json gives the plate `slab`), a miniature's seated floor, else the land under it plus the
 spaces' raising (`raise_of()`). `edge_point(id, side, target)` is where a way leaves a room: at the rim of its plate
 where the land holds it, `EDGE_INSET` inside its rectangle otherwise. `GroundHeight` also cuts the **near texture**
 (`NearWindow.NEAR_CELLS` square round the camera, recentred past `NearWindow.NEAR_RECENTRE`) that the land's shader reads, blended to the

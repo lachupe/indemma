@@ -35,6 +35,9 @@ class ReadsKeepTheWindows(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
+        patch = mock.patch.dict(os.environ, {"SCRATCH": os.path.join(self.tmp.name, "scratch")})
+        patch.start()
+        self.addCleanup(patch.stop)
         self.rooms = {"1": room(10, 10), "2": room(600, 10)}
         self.body = set(self.rooms)
         self.keys = sr.window_keys(sr.blocks(self.rooms, self.body), self.rooms, self.body, Land([], {}), {"code": "c"})

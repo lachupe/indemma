@@ -84,7 +84,7 @@ fi
 if (( run )) && [[ "${BAKE_LOCK_HELD:-}" != 1 ]]; then
   lock="${BAKE_LOCK:-$(python3 tools/store_paths.py storage)/bake.lock}"
   exec 9>>"$lock" || { echo "release.sh: cannot open the bake lock $lock" >&2; exit 5; }
-  flock -n 9 || { echo "release.sh: waiting for the bake lock $lock (another bake runs)"; flock 9; }
+  flock -n 9 || { echo "release.sh: waiting for the bake lock $lock (another bake runs, or a look-ahead copies)"; flock 9; }
   export BAKE_LOCK_HELD=1
 fi
 (( ! run )) || python3 -m bake.look_ahead stop >&2 || echo "release.sh: the look-ahead was not stopped (above); it can change nothing here" >&2

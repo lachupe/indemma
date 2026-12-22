@@ -378,6 +378,9 @@ class StoreKeepTests(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
+        patch = mock.patch.dict(os.environ, {"SCRATCH": os.path.join(self.tmp.name, "scratch")})
+        patch.start()
+        self.addCleanup(patch.stop)
         self.store_path = os.path.join(self.tmp.name, "keep.sqlite")
 
     def test_a_state_of_the_store_read_back_inside_a_making_hands_its_files_on(self):

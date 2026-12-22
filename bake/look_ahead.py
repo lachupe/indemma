@@ -300,9 +300,9 @@ def _add(run, line):
 
 def _tell_coordinator(run):
     with open(os.path.join(run, LIST), encoding="utf-8") as handle:
-        last = next(line for line in reversed(handle.read().splitlines()) if line.startswith(("ended: ", "the look-ahead ")))
+        ends = [line for line in handle.read().splitlines() if line.startswith(("ended: ", "the checkout ", "the look-ahead "))]
     subprocess.run([os.path.join(manifest.PROJECT, "tools", "status.py"), "say", "--to=coordinator",
-                    "Look-ahead after the red bake %s: %s. Its list: %s" % (os.path.basename(run), last, os.path.join(run, LIST))],
+                    "Look-ahead after the red bake %s: %s. Its list: %s" % (os.path.basename(run), "; ".join(ends), os.path.join(run, LIST))],
                    cwd=manifest.PROJECT, check=False)
 
 

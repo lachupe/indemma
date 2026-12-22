@@ -27,7 +27,7 @@ from bake.shared import call_cache, code_ran, hand_layer_files, keyed_table, wor
 
 @dataclass(frozen=True)
 class Size:
-    """A hollow's size for its folk, over the plain cave's: ceiling (mesh.HEIGHT), plan (field.room_shape()'s share), ways' radius, and the
+    """A hollow's size for its folk, over the plain cave's: ceiling (mesh.HEIGHT), plan (StoreyField.make_shape()'s share), ways' radius, and the
     headroom what hangs keeps over the walk (formations.HEAD)."""
     height: float = 1.0
     plan: float = 1.0
