@@ -1,7 +1,7 @@
 ---
 id: "FIX.1191"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -10,11 +10,9 @@ verification: {"visual": "Trees of a platform room do not hang over the room bel
 topic_plan: "self"
 fast_check: "Focused platform-tree clearance smoke test"
 deep_check: "quick_gate --landing + visual check"
-implementers: ["agy-ca702afd"]
 landed: "a54906f7a06e 2026-12-20"
-stage: "shots"
-branch: "fix/1191-platform-trees-over-below-1219"
-stage_note: "Verifier \u00b7 visual \u00b7 Trees of a platform room do not hang over the room below (1378) \u00b7 capture --queue"
+implementers: ["agy-ca702afd"]
+review: {"reviewer": "fresh reviewer 8a8836e8 (Antigravity subagent)", "day": "2026-12-19", "sha": "a54906f7a0", "verdict": "land", "check": ["test_aloft_trees_clear_below.py"], "source": "reviewer's own transcript, Antigravity session 8a8836e8 (verdict PASS); it judged the diff of a54906f7a0, compared line by line on 2026-12-22", "landed": "a54906f7a06e 2026-12-20", "topic": {}, "recorded_by": "de1f7735-7aa1-43a8-b8e6-bbcdf0609d17"}
 ---
 
 # FIX.1191 — A platform room's trees hang over the room below it (Among Long Grass 1378 under the tree room)
@@ -65,3 +63,13 @@ Look from the east at the river side of 1378, towards the trees of the platform 
 ## Independent review
 
 Reviewer: fresh reviewer 8a8836e8, 2026-12-19. Handed over at a54906f7a0; the message names no separate SHA for the review. That is the landed commit. Verdict: PASS. Original: status board, message e5c88b797f3c, from agy-ca702afd.
+
+## Independent review 2026-12-19 · a54906f7a0 · fresh reviewer 8a8836e8 (Antigravity subagent)
+
+- reviewer: fresh reviewer 8a8836e8 (Antigravity subagent)
+- day: 2026-12-19
+- sha: a54906f7a0
+- verdict: land
+- check: test_aloft_trees_clear_below.py
+- source: reviewer's own transcript, Antigravity session 8a8836e8 (verdict PASS); it judged the diff of a54906f7a0, compared line by line on 2026-12-22
+- recorded_by: de1f7735-7aa1-43a8-b8e6-bbcdf0609d17
