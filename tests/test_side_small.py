@@ -35,6 +35,10 @@ class Flat:
     def water_at(self, X, Y):
         return np.full(np.shape(np.asarray(X, float)), np.nan)
 
+    def cut_span(self, X, Y):
+        none = np.full(np.shape(np.asarray(X, float)), np.nan)
+        return none, none
+
     def cut_at(self, X, Y):
         return np.zeros(np.shape(np.asarray(X, float)), bool)
 

@@ -191,19 +191,25 @@ class Ground:
         out = self.sheet[np.clip(py, 0, self.deep * self.per - 1), np.clip(px, 0, self.wide * self.per - 1)].astype(float)
         return np.where(inside, out, np.nan)
 
-    def cut_at(self, X, Y):
-        """Whether the quad of the grid's points under (X, Y) is split by a cut of cuts.bin (a cliff face: sheer, no ground to stand a piece on, and
-        closed to a walker)."""
+    def cut_span(self, X, Y):
+        """(low, high) corner of the quad of the grid's points under (X, Y) where a cut of cuts.bin splits it, NaN where none does: the drawn step
+        lies anywhere in the quad, so what stands on it reads both."""
         X = np.asarray(X, float)
         if self.cuts is None:
-            return np.zeros(X.shape, bool)
+            return np.full(X.shape, np.nan), np.full(X.shape, np.nan)
         px = (X / CELL - (self.west - 0.5)) * self.per - 0.5
         py = ((self.north + 0.5) - np.asarray(Y, float) / CELL) * self.per - 0.5
         ix, iy = np.floor(px).astype(np.int64), np.floor(py).astype(np.int64)
         w, d = self.wide * self.per - 1, self.deep * self.per - 1
         x0, x1, y0, y1 = np.clip(ix, 0, w), np.clip(ix + 1, 0, w), np.clip(iy, 0, d), np.clip(iy + 1, 0, d)
         c = self.cuts
-        return ((c[y0, x0] & 3) != 0) | ((c[y0, x1] & 2) != 0) | ((c[y1, x0] & 1) != 0)
+        split = ((c[y0, x0] & 3) != 0) | ((c[y0, x1] & 2) != 0) | ((c[y1, x0] & 1) != 0)
+        corners = [self.fine[y, x].astype(float) for y in (y0, y1) for x in (x0, x1)]
+        return np.where(split, np.minimum.reduce(corners), np.nan), np.where(split, np.maximum.reduce(corners), np.nan)
+
+    def cut_at(self, X, Y):
+        """Whether the quad under (X, Y) is split by a cut of cuts.bin."""
+        return np.isfinite(self.cut_span(X, Y)[0])
 
     def at(self, X, Y):
         X, Y = np.asarray(X, float), np.asarray(Y, float)
@@ -569,7 +575,8 @@ def columns(ps):
 
 def stand(ground, ps, on_cut=False, fell=None):
     """T1 placement of a list of pieces: sets z (and the shrunk r, h), returns the pieces that stand and the count dropped. `on_cut`: the lip crags of a
-    ridge (lay_lip) stand beside their cut's face by design, so the ring-in-a-cut-quad test is made on the middle only (the footing T1 is the same)."""
+    ridge (lay_lip) stand beside their cut's face by design, so the sheer-cut test is made on the middle only (the footing T1 is the same).
+    A cut lower than CLOSE_H closes no side (gap_rule.land_closed()), so it carries what does (FIX.375)."""
     if not ps:
         return [], 0
     c = columns(ps)
@@ -577,7 +584,8 @@ def stand(ground, ps, on_cut=False, fell=None):
     if ground.cuts is not None or ground.closed is not None:
         ring_x = c["x"][:, None] + (0.0 if on_cut else c["r"][:, None]) * piece_footing.RING_X[None, :]
         ring_y = c["y"][:, None] + (0.0 if on_cut else c["r"][:, None]) * piece_footing.RING_Y[None, :]
-        ok &= ~(ground.cut_at(ring_x, ring_y) | sw.over_pit(ground, ring_x, ring_y)).any(axis=1) | np.array([p.kind == "canopy" for p in ps], bool)
+        low, high = ground.cut_span(ring_x, ring_y)
+        ok &= ~((high - low >= gap_rule.CLOSE_H) | sw.over_pit(ground, ring_x, ring_y)).any(axis=1) | np.array([p.kind == "canopy" for p in ps], bool)
     keep = []
     for i, p in enumerate(ps):
         if ok[i]:

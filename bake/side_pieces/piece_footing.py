@@ -13,7 +13,7 @@ RING_Y = np.concatenate([[0.0], np.sin(RING)])
 def footing(ground, X, Y, R, H, BLO, BHI, LIFT, GROW=None, rounds=5):
     """T1 placement for columns of pieces: the base z of each, shrinking a piece that cannot stand (its hull spans more ground than it may bury) up to
     `rounds` times by 0.8 in size, then dropping it. On a slope a piece first grows taller (up to GROW times) and sinks deeper, as a rock embedded in
-    a hillside does, before it shrinks. A lifted piece (LIFT > 0, a lintel) stands that far over the highest ground under it.
+    a hillside does, before it shrinks. In a quad a cut splits it is footed from the quad's lowest corner to its highest. A lifted piece (LIFT > 0, a lintel) stands that far over the highest ground under it.
     Returns (z, R, H, ok); the z of a not-ok piece is meaningless."""
     n = len(X)
     z = np.zeros(n)
@@ -26,7 +26,8 @@ def footing(ground, X, Y, R, H, BLO, BHI, LIFT, GROW=None, rounds=5):
         px = X[todo, None] + R[todo, None] * RING_X[None, :]
         py = Y[todo, None] + R[todo, None] * RING_Y[None, :]
         G = ground.at(px, py)
-        gc, gmin, gmax = G[:, 0], G.min(axis=1), G.max(axis=1)
+        low, high = ground.cut_span(px, py) if hasattr(ground, "cut_span") else (G, G)
+        gc, gmin, gmax = G[:, 0], np.fmin(G, low).min(axis=1), np.fmax(G, high).max(axis=1)
         h = H[todo]
         zz = np.minimum(gc - BLO[todo] * h, gmin + 0.03)
         zz = np.where(LIFT[todo] > 0, gmax + LIFT[todo], zz)

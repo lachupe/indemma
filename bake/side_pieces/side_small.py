@@ -706,6 +706,10 @@ class Scaled:
         RX, RY = self.real(X, Y)
         return self.at(X, Y) + (self.ground.water_at(RX, RY) - self.ground.at(RX, RY)) / self.s
 
+    def cut_span(self, X, Y):
+        low, high = self.ground.cut_span(*self.real(X, Y))
+        return self.z0 + (low - self.mid) / self.s, self.z0 + (high - self.mid) / self.s
+
     def cut_at(self, X, Y):
         return self.ground.cut_at(*self.real(X, Y))
 

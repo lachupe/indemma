@@ -109,6 +109,34 @@ class LandCloses(unittest.TestCase):
         self.assertGreater(self.closed_by(2.6, run=1.5), 9.0)
 
 
+class Cuts(unittest.TestCase):
+    def cut_land(self, drop):
+        ground = land(lambda X, Y: np.where(Y > 0.0, FLOOR, FLOOR - drop))
+        step = np.abs(np.diff(ground.fine, axis=0)) > 0
+        ground.cuts = np.zeros(ground.fine.shape, np.uint8)
+        ground.cuts[:-1][step] = 2
+        return ground
+
+    def test_a_low_cut_carries_the_course_that_closes_it(self):
+        for drop in (0.3, 0.8, 1.3):
+            for kind in ("bramble", "boulder_field", "hedgerow"):
+                with self.subTest(drop=drop, kind=kind):
+                    ground = self.cut_land(drop)
+                    g, ps, _ = laid(kind, ground)
+                    self.assertLess(widest_over(g, ps, FLOOR), gap_rule.GAP_MOST)
+                    on = [(p, float(ground.cut_span(p.x, p.y)[0])) for p in ps if np.isfinite(ground.cut_span(p.x, p.y)[0])]
+                    self.assertTrue(on)
+                    for p, low in on:
+                        self.assertLessEqual(p.z, low + 0.05)
+
+    def test_a_tall_cut_closes_by_itself_and_carries_nothing(self):
+        ground = self.cut_land(3.0)
+        g, ps, _ = laid("boulder_field", ground)
+        us, vs = np.arange(0.25, g.L, 0.5), np.arange(g.lo, g.hi + 0.01, 0.5)
+        self.assertGreater(gap_rule.widest(gap_rule.land_closed(ground, g.xy, us, vs)), g.L - 0.6)
+        self.assertFalse(any(np.isfinite(ground.cut_span(p.x, p.y)[0]) for p in ps))
+
+
 class WholeSides(unittest.TestCase):
     def test_open_land_without_an_exit_is_closed_at_eye_height(self):
         for terrain in ("FIELD", "HILLS", "BRUSH", "FOREST"):
