@@ -582,12 +582,38 @@ func house_brow() -> void:
 	check_eq(SideKitDraw.brow_room(town, "hall:south|home:north", sockets), "", "A roofed neighbour uphill has walls of its own")
 	check_eq(SideKitDraw.brow_room(town, edge, {}), "", "Without a house on the low side the baked wall stands")
 	var holder := Node3D.new()
-	SideKitDraw.rail_brow(holder, town, edge, sockets, Vector3(0.0, 4.6, 0.0), Vector3(16.0, 0.0, -8.0), 0)
+	var tile := Vector4i(0, 0, -1, 0)
+	SideKitDraw.rail_brow(holder, town, edge, sockets, Vector3(0.0, 4.6, 0.0), SideKitDraw.wall_line(edge, sockets, town.layout, tile), tile)
 	var rail := MapProps.extent_of(holder)
-	check(rail.position.y > 8.9 and rail.end.y < 10.6 and rail.end.x < 15.5, "The rail stands on the high ground outside the house wall")
+	check(rail.position.y > 8.9 and rail.end.y < 10.6, "The rail stands on the high ground")
+	check(rail.position.x > 55.5 and rail.end.x < 56.0, "It keeps to the wall's own depth on that side and leaves the walk clear")
 	holder.free()
+	brow_slope(town, edge, sockets)
 	town.rooms["lane"]["exits"] = {"east": {"flags": ["EXIT"], "outgoing": ["home"], "door_name": "", "door_flags": [], "fields": {}}}
 	check_eq(SideKitDraw.brow_room(town, edge, sockets), "", "A way through stays open")
+
+func brow_slope(town: MapCatalogue, edge: String, sockets: Dictionary) -> void:
+	var slope := PackedFloat32Array()
+	slope.resize(ReliefMaths.GRID_SIZE)
+	for row: int in ReliefMaths.GRID_COUNT:
+		for column: int in ReliefMaths.GRID_COUNT:
+			slope[ReliefMaths.GRID_AT + row * ReliefMaths.GRID_COUNT + column] = -0.25 * maxf(0.0, row - ReliefMaths.GRID_REACH)
+	town.layout.take_grounds({"home": {"f": 0.0}, "lane": {"f": 9.2, "rl": [0.0], "ed": slope}, "hall": {"f": 9.2}})
+	var holder := Node3D.new()
+	var tile := Vector4i(0, 0, -1, 0)
+	SideKitDraw.rail_brow(holder, town, edge, sockets, Vector3(0.0, 4.6, 0.0), SideKitDraw.wall_line(edge, sockets, town.layout, tile), tile)
+	var feet: Dictionary[int, Vector2] = {}
+	for course: Node in holder.get_children():
+		if course.name == "FenceRails":
+			continue
+		for point: Vector3 in GpuReadback.arrays((course as MeshInstance3D).mesh, 0)[Mesh.ARRAY_VERTEX]:
+			var bay := floori(point.z * 4.0)
+			var span: Vector2 = feet.get(bay, Vector2(INF, -INF))
+			feet[bay] = Vector2(minf(span.x, point.y), maxf(span.y, point.y))
+	for bay: int in feet:
+		var ground := 9.2 + town.layout.ground.drawn_floor("lane", Vector3(7.8, 0.0, (bay + 0.5) * 0.25))
+		check(feet[bay].x < ground and feet[bay].y > ground + 0.9, "The rail follows falling ground at %d" % bay)
+	holder.free()
 
 func hillside_town(garden := "") -> MapCatalogue:
 	var town := MapCatalogue.new()
