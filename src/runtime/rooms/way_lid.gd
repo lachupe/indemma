@@ -244,23 +244,9 @@ static func hang_kit_leaf(view: MapRoomView, surface: Node3D, turn: Transform3D,
 	hang_leaf(view, leaf, turn, Vector3.DOWN, hinge, stretch,
 		Transform3D(Basis(), Vector3(0.0, 0.0, CaveKit.LEAF_THICKNESS / 2.0)), DOOR_SWING)
 
-## A wall kit's own leaf (WallKits.leaf_of(): `own`, its mesh `mesh`, CaveKit.kit_leaf()), filling the opening `clear`
-## (shut_clear()), its foot on the floor and its room face at the room's face of the opening, hinged at its outer edge
-## there as the shared leaf is (hang_kit_leaf()), so that it swings the same.
-## A pair is two: the model as the right leaf ("DoorLeaf"), hinged on the +X jamb, and mirrored as the left
-## (PAIR_LEAF), hinged on the -X jamb, turning the other way about its hinge so that both swing into the room; they
-## meet in the middle.
-##
-## Placed by the mesh's own bounds, stretched on each axis to the opening (a single leaf far out of its shape for it hangs
-## as a pair). A model whose bounds are not the `size` its entry says is warned of. Its own colours, as the kit's pieces keep theirs (MapRoomView.kit_material()); a secret door is
-## the same leaf greyed, as hang_kit_leaf()'s is.
 static func hang_own_leaf(view: MapRoomView, surface: Node3D, turn: Transform3D, secret: bool, clear: Vector3,
-		own: WallKits.Leaf, mesh: Mesh) -> void:
+		own: WallKits.Leaf, mesh: Mesh, finish: Array = []) -> void:
 	var bounds: AABB = mesh.get_aabb()
-	# Shut, the leaves fill the opening (shut_clear()), jamb to jamb and up to its crown, each axis to its own measure: at
-	# its true size a dwarven leaf left a sixth of its doorway open and an orc's nearly half (FIX.261). A single leaf that
-	# would be drawn far wider for its height than it was made -- the orcish leaf in its square doorway, three times
-	# wide -- hangs as a pair, each half as wide, nearer the shape it was made in.
 	var tall: float = clear.y / bounds.size.y
 	var leaves: int = own.count_in(Vector2(2.0 * clear.x, clear.y))
 	var pair: bool = leaves == 2
@@ -271,9 +257,10 @@ static func hang_own_leaf(view: MapRoomView, surface: Node3D, turn: Transform3D,
 		mesh.set_meta("leaf_size_warned", true)
 		push_warning("WayLid: the door leaf %s is %s as modelled, its entry says %s" % [own.path, bounds.size, own.size])
 	var material: ShaderMaterial = view.kit_material(mesh)
-	if secret:
+	if finish.size() == 3:
+		material = Palette.shade(mesh.surface_get_material(0) as StandardMaterial3D, Color(finish[0], finish[1], finish[2]), 0.0)
+	elif secret:
 		material = Palette.shade(mesh.surface_get_material(0) as StandardMaterial3D, WallKits.OWN_COLOUR * Color(0.74, 0.80, 0.80), 0.0)
-	# The hinge corner of the model's bounds: its +X edge, at its foot, on its room (-Z) face.
 	var corner := Transform3D(Basis(), -Vector3(bounds.end.x, bounds.position.y, bounds.position.z))
 	var reach: float = bounds.size.x * across
 	for index: int in range(leaves):
@@ -285,7 +272,6 @@ static func hang_own_leaf(view: MapRoomView, surface: Node3D, turn: Transform3D,
 		leaf.set_meta("opaque_material", material)
 		leaf.set_meta("fitted", Vector2(across, tall))
 		surface.add_child(leaf)
-		# Shut, the leaves fill the middle of the opening: one from -reach/2 to reach/2, a pair from -reach to reach.
 		var hinge_x: float = reach * (1.0 if pair else 0.5)
 		var hinge := Vector3(-hinge_x if left else hinge_x, 0.0, -clear.z)
 		hang_leaf(view, leaf, turn, Vector3.UP if left else Vector3.DOWN, hinge,

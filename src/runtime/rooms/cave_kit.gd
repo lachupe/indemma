@@ -10,6 +10,7 @@ const PIECES: Dictionary = {
 	"rubble": "template-floor-detail",
 	"shelf": "template-floor-layer-raised",
 	"gate": "gate",
+	"gate_hewn": "gate",
 	"gate_open": "gate-open",
 	"gate_rock": "gate-rock",
 	"stairs": "stairs",
@@ -119,7 +120,7 @@ static func preload_entries() -> Array[Array]:
 		var own_leaf: WallKits.Leaf = WallKits.leaf_from(held.get("own_leaf"))
 		if own_leaf != null:
 			_add_preload(entries, seen, FILE_KEY + own_leaf.path, own_leaf.path)
-		for leaf_row: Variant in held.get("named_leaves", []):
+		for leaf_row: Variant in (held.get("named_leaves", []) as Array) + TypedRead.dict(held, "gate_leaves").values():
 			var named_leaf: WallKits.Leaf = WallKits.leaf_from(leaf_row)
 			if named_leaf != null:
 				_add_preload(entries, seen, FILE_KEY + named_leaf.path, named_leaf.path)

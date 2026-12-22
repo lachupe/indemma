@@ -181,16 +181,26 @@ def door_kit(door, wear):
     return str(door.get("kit", wear.get("kit", "")))
 
 
+def gate_of(e):
+    return str(part(e, "doorway").get("of", ""))
+
+
+def finish_of(step, e, leaf):
+    said = [str(doors.door_read(step, str(e.get(f, "")), str(e.get("dir_" + f, ""))).get("material", "")) for f in FACES]
+    return next((leaf["finishes"][metal] for metal in said if metal in leaf.get("finishes", {})), None)
+
+
 def fitted(leaf, opening, door, e, by):
     if str(leaf.get("kind", "none")) == "none":
         return leaf
     owns = []
     named = named_of(door)
+    gate = gate_of(e)
     for f in FACES:
         if not str(e.get(f, "")):
             continue
         kit = door_kit(door, part(e, "kit_" + f))
-        owns.append(wall_kits.leaf_of(kit, named) if kit else None)
+        owns.append(wall_kits.leaf_of(kit, named, gate) if kit else None)
     chosen = way_opening.fitted_leaf(str(leaf["kind"]), opening, owns)
     if chosen["kind"] != str(leaf["kind"]) or chosen["why"]:
         by["leaf"] = str(by.get("leaf", "")) + "; %s: a %s (WayOpening.fitted_leaf(), FIX.922)" % (chosen["why"], chosen["kind"])
@@ -207,10 +217,16 @@ def seat_details(step, kind, named, door, e, f, by):
     got = {}
     if kind == "kit":
         kit = door_kit(door, wear)
-        own = wall_kits.leaf_of(kit, named)
+        gate = gate_of(e)
+        own = wall_kits.leaf_of(kit, named, gate)
         if own is not None:
             got["model"] = {"kit": kit, "file": wall_kits.leaf_path(own), "size": [kit_face.written(float(np.float32(v))) for v in own["size"]],
                             "pair": bool(own.get("pair", False))}
+            if gate in wall_kits.row(kit).get("gate_leaves", {}):
+                got["model"]["gate"] = gate
+            finish = finish_of(step, e, own)
+            if finish:
+                got["model"]["finish"] = finish
             by["leaf_model"] = "WallKits.leaf_of() of the kit and the door's name, per face"
     elif kind == "slab":
         got["slab"] = {"kit": str(wear.get("kit", "")), "family": str(wear.get("family", ""))}

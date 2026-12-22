@@ -380,6 +380,14 @@ def kit_pieces(framed):
 
 
 class SideIndex(unittest.TestCase):
+    def test_the_concealed_frames_tag_is_written_to_the_header(self):
+        land = land_result()
+        land["concealed_frames"] = {"1:north|2:south": ["2"]}
+        head, _ = decoded(sp.encode(land, []))
+        self.assertEqual(head["concealed_frames"], {"1:north|2:south": ["2"]})
+        plain, _ = decoded(sp.encode(land_result(), []))
+        self.assertEqual(plain["concealed_frames"], {})
+
     def test_encoded_kit_keeps_its_gate_and_height_above_the_storey(self):
         head, rec = decoded(sp.encode(land_result(), laid(*house_frame())))
         index = head["side_index"]

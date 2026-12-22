@@ -88,6 +88,7 @@ func run() -> void:
 	check_lips()
 	check_kits()
 	check_kit_looks()
+	check_concealed_frames()
 	check_filled(pieces)
 	if FileAccess.file_exists("res://data/world/sides.json"):
 		var doc: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/world/sides.json"))
@@ -502,6 +503,57 @@ func check_kit_looks() -> void:
 	var coloured: ShaderMaterial = kits.material_of(base, "kit:own/a", row, 2, own)
 	var palette: ShaderMaterial = kits.material_of(base, "kit:own/b", row, 2, {"path": "x"})
 	check(coloured != null and palette != null and coloured != palette, "a kit in its own colours is not drawn in the palette's")
+
+func check_concealed_frames() -> void:
+	var key: String = "1:north|2:south"
+	var made := SidePieces.new()
+	made.concealed_frames = {key: ["2"]}
+	var rows := PackedByteArray()
+	rows.resize(SideChunks.ROW_SIZE)
+	rows.encode_u16(0, 0)
+	rows.encode_u16(2, 1)
+	rows.encode_u16(4, 0)
+	rows.encode_u16(24, 20)
+	rows.encode_u16(26, 140)
+	var decoded: Dictionary = {"names": PackedStringArray(["post", "frame"]), "edges": PackedStringArray([key]),
+		"game_edges": PackedInt32Array([0]), "drawn": PackedStringArray(["post"]), "across": PackedVector3Array([Vector3.RIGHT]),
+		"rows": rows, "count": 1, "banks": [], "kits": [], "lines": []}
+	var facts: Dictionary = {"post": {"shape": true, "foot": 0.0, "fit": Vector2.ONE, "own": false, "palette": false}}
+	var posed: Dictionary = SideDraw.pose_chunk(decoded, made, facts, {})
+	var tagged: String = ""
+	for layer_key: String in posed["layers"]:
+		tagged = str((posed["layers"][layer_key] as Dictionary).get("frame_edge", tagged))
+	check(tagged == key, "a hidden way's frame piece is posed in its own layer tagged to its way (%s)" % tagged)
+	var draw := SideDraw.new()
+	draw.pieces = made
+	var holder := Node3D.new()
+	holder.set_meta(SideDraw.FRAME_EDGE_META, key)
+	holder.set_meta(InsideOnly.STANDING, true)
+	draw.add_child(holder)
+	get_root().add_child(draw)
+	var map := MapCatalogue.new()
+	var records := WayRecords.new()
+	records.side_rows = {key: {"key": key, "faces": {
+		"a": {"room": "1", "dir": "north", "exit": true, "secret": true, "covered": true},
+		"b": {"room": "2", "dir": "south", "exit": true, "secret": false, "covered": false}}}}
+	map.set_meta(&"way_records", records)
+	var policy := DiscoveryPolicy.of(map)
+	policy.configure(map, {}, true)
+	draw.catalogue = map
+	draw.follow_inside("2", "2")
+	draw.style_frame_holder(holder)
+	check(holder.visible, "unfound: the frame shows in the room that may see the way")
+	draw.follow_inside("1", "1")
+	check(not holder.visible, "unfound: the frame hides in the room the way is secret from")
+	draw.follow_inside("3", "3")
+	check(not holder.visible, "unfound: the frame hides in a third room")
+	policy.secrets = {"1": {"north": true}}
+	draw.style_frame_holder(holder)
+	check(holder.visible and not holder.has_meta(InsideOnly.META), "found: the frame shows from every room")
+	policy.configure(map, {}, false)
+	draw.style_frame_holder(holder)
+	check(holder.visible, "with Discovery off the frame shows from every room")
+	draw.free()
 
 func front_share(mesh: Mesh) -> float:
 	var front: int = 0

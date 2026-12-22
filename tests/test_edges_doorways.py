@@ -26,6 +26,8 @@ KITS = {
         "den": {"base": "natural", "files": {"wall": "den/wall", "gate": "den/gate"}},
         "delved": {"base": "worked", "files": {"wall": "delved/wall", "gate": "delved/gate", "gate_hewn": "delved/gate-wide"},
                    "variants": {"gate": ["delved/gate-b"], "gate_hewn": ["delved/gate-wide-b"]}},
+        "grove": {"base": "worked", "files": {"wall": "grove/wall", "gate": "grove/gate", "gate_hewn": "grove/gate-wide", "gate_open": "grove/gate-open"},
+                  "own_leaf": {"file": "grove/leaf", "size": [1.0, 2.0, 0.25]}},
         "delve": {"base": "natural", "files": {"wall": "delve/wall"}},
     },
 }
@@ -113,6 +115,24 @@ class AWayCutInLivingRock(MadeUpWays):
     def test_a_house_beside_rock_grows_no_wider_than_the_rock(self):
         built = face(kit="delved", across="natural")
         self.assertEqual(self.file(built, face(family="natural", cause="cave"), door=DOOR, owned_by={"room": "1", "by": "first"}), "wallkits/delved/gate-b")
+
+    def test_an_open_arch_keeps_the_rocks_width_too_and_stays_an_open_arch(self):
+        cut = face(kit="grove", hewn=True)
+        got = self.stands(cut, cut, arch={"kind": "elven_open"})
+        self.assertEqual((got["piece"], got["file"], got["of"]), ("gate_open", "wallkits/grove/gate-wide", "gate_hewn"))
+        self.assertEqual(self.file(cut, cut, door=DOOR), "wallkits/grove/gate-wide")
+
+    def test_an_open_arch_in_a_built_wall_keeps_its_own(self):
+        built = face(kit="grove")
+        self.assertEqual(self.file(built, built, arch={"kind": "elven_open"}), "wallkits/grove/gate-open")
+        cut = face(kit="grove", hewn=True)
+        for owner, wanted in (("1", "wallkits/grove/gate-wide"), ("2", "wallkits/grove/gate-open")):
+            made = self.file(cut, built, arch={"kind": "elven_open"}, owned_by={"room": owner, "by": "first"})
+            self.assertEqual(made, wanted)
+
+    def test_an_open_arch_with_no_wide_gate_keeps_the_one_it_has(self):
+        cut = face(kit="bower", hewn=True)
+        self.assertEqual(self.file(cut, cut, arch={"kind": "elven_open"}), "wallkits/bower/gate-open")
 
     def test_the_setting_widens_open_ways_and_no_door(self):
         built = face(kit="delved")

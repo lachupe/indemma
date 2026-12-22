@@ -33,6 +33,14 @@ class TheKitTable(unittest.TestCase):
         for look in wall_kits.table()["look_leaves"]:
             self.assertIsNotNone(wall_kits.leaf_from(wall_kits.look_row(look)), look)
 
+    def test_a_finish_is_a_colour_no_brighter_than_the_model_and_only_a_leaf_made_for_a_gate_lists_one(self):
+        for kit, row in wall_kits.kits().items():
+            for leaf in [row.get("own_leaf") or {}, *row.get("named_leaves", [])]:
+                self.assertNotIn("finishes", leaf, kit)
+            for leaf in row.get("gate_leaves", {}).values():
+                for metal, colour in leaf.get("finishes", {}).items():
+                    self.assertTrue(len(colour) == 3 and all(0.0 < part <= 1.0 for part in colour), "%s %s" % (kit, metal))
+
     def test_a_look_no_row_names_hangs_no_leaf(self):
         self.assertIsNone(wall_kits.leaf_from(wall_kits.look_row("no_such")))
 

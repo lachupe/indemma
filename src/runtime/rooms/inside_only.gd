@@ -3,6 +3,7 @@ extends RefCounted
 
 const META: StringName = &"inside_only"
 const LEAVES: StringName = &"inside_only_leaves"
+const STANDING: StringName = &"inside_only_standing"
 
 static func shows(node: Node, room: String) -> bool:
 	return not node.has_meta(META) or room in (node.get_meta(META) as PackedStringArray)
@@ -38,6 +39,6 @@ static func roofed(catalogue: MapCatalogue, room: String) -> PackedStringArray:
 static func follow(tree: SceneTree, room: String, standing: String = "") -> void:
 	var here: String = room if standing.is_empty() else standing
 	for leaf: Node in tree.get_nodes_in_group(LEAVES):
-		var shown: bool = shows(leaf, here if leaf.has_meta(WayObject.LEAF_KIND) else room)
+		var shown: bool = shows(leaf, here if leaf.has_meta(WayObject.LEAF_KIND) or leaf.has_meta(STANDING) else room)
 		if (leaf as Node3D).visible != shown:
 			(leaf as Node3D).visible = shown

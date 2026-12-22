@@ -78,16 +78,27 @@ A building may own any number of rooms and cells: slots belong to the plan, neve
 
 `tests/test_house_parts.py` measures each file against this table.
 
-## Dwarven doorways
+## Wide doorways
 
 A way's opening is a fact of the way. It neither shrinks nor grows because its wall gets another family. The kits `dwarven` and `dwarven_ruined` (`data/props/wall_kits.json`)
 keep their own `gate`, 1.5 m wide, for halls that were always walled. A second piece, `gate_hewn`, stands where the room that owns the wall is cut in living rock, so a hall keeps the
 width of its rock doorways when it gets carved walls. A room is cut in rock when its masonry is `hewn`, or when its reading says so and its place is dressed: `tools/readings_places.py`
 then writes `dressed` beside `worked`. `dressed` changes no wall, ceiling, pillar or stair, only `cut_in_rock()` in `bake/edges/kit_face.py` reads it.
+The kits `elven` and `elven_house` follow the same rule: 1.7 m for walls that were always built, `gate_hewn` for a hall in living rock. Where a kit has an open arch (`gate_open`), the wide piece stands
+in for that too, and the way stays an open arch.
 `wide_open_ways` in the same file gives the wide arch to every open way without a door as well. It is off.
 
 `assets/house_parts/dwarven/gate-wide.glb` and `gate-wide-ruined.glb` are the wide pieces. They leave 2.8 x 3.4 m clear, no less than the rock arch of a cave. Their joints stand at the
 heights of the wall's courses, their top at the wall's 4.15. `tools/blender/dwarven_gates.py` models them and cuts their stone out of the pictures of the kit's own walls.
+
+`assets/house_parts/elven/gate-wide.glb` is the elven one: 4.4 x 4.15 x 1.4, a pointed arch 2.8 x 3.6 m clear, one closed surface alike on both faces. `tools/blender/elven_gates.py` models it; the ashlar,
+the frieze and the vine round the arch are laid out of the picture of the kit's own `gate-open`.
+`gate-wide-leaf.glb` is its leaf, half of the pointed opening, 1.4 x 3.6 x 0.12, both faces carved: the right one of a pair, hinged on its +X edge and mirrored for the left.
+`tools/blender/elven_leaves.py` models it from the same curve, so the pair closes the arch without a gap and is never stretched. The kit's own pair, made for 1.7 m, stays in the kit's other gates.
+`gate_leaves` in `data/props/wall_kits.json` names the leaf made for one of a kit's gates. It goes before the leaf a door's name asks for, since no other leaf has that opening's form.
+Such a leaf may list `finishes`, a colour for each metal it can be made of. The door wears the metal of the first side (a, then b) whose exit reading names a listed one (`data/door_reads.json`, `finish_of()` in `bake/edges/way_sides.py`):
+the House of the Mirdain has a bronze and a silver pair of one model. A metal it does not list changes nothing, and no other leaf lists any. A secret door wears its finish like any other door; one without a finish keeps the grey of a secret leaf.
+Until it is found, the covered side shows the wall. Where the leaf itself is the cover, it is drawn without its finish.
 
 ## Dwarven stairs
 

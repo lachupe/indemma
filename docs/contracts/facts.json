@@ -1851,6 +1851,27 @@
    "state": "settled"
   },
   {
+   "id": "door.finish",
+   "sees": "the colour of a door leaf made of a metal the words name: the metal of the first side (a, then b) whose exit reading (data/door_reads.json) names one that the leaf's own row lists (`finishes` in data/props/wall_kits.json, only on a leaf made for one of a kit's gates); a metal it does not list, or none, changes nothing. A secret door wears it as any door does, one without a finish stays greyed. Before a covered side is found nothing of it shows there: the cover is the wall, and a leaf that is itself the cover is drawn without it (FEAT.730)",
+   "stage": "4 edges",
+   "owner": "bake/edges/way_sides.py:finish_of",
+   "record": "data/world/ways.json.gz#sides rows[].leaf.per_face.a|b.model.finish",
+   "readers": [
+    "src/runtime/rooms/way_looks/way_looks.gd:hang_model",
+    "src/runtime/rooms/way_lid.gd:hang_own_leaf",
+    "src/runtime/rooms/way_object.gd:unfinished"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_edges_sides.py",
+    "tests/test_wall_kits.py"
+   ],
+   "drawn_check": "tests/door_leaf_kits_smoke.gd (a leaf hung with a finish wears it, secret or not; without one a secret leaf is greyed; a covering leaf carries none)",
+   "ticket": "FEAT.730",
+   "state": "settled"
+  },
+  {
    "id": "gem.floor_ground",
    "sees": "the ground under a model standing on a room's own floor (a `socket: floor` gem): in a room the cave shell draws, the shell's ground lies level at the room's floor over the model's footprint (its bed box, socket_bed.bed_half()) and WAY_APRON round it, as under a way up or down, so the model (its bottom at the room's floor, GemStand.stand_floor()) never sinks under the rough floor (MAPEDIT.1434/1436: the grave panels of the crypt 5610, 0.15 thick, under ground 0.67 over their base)",
    "stage": "cave shell",
@@ -2796,7 +2817,7 @@
   },
   {
    "id": "face.cover",
-   "sees": "what closes an unfound secret way's window with Discovery on (ADR 0297): the face's own wall continued across the doorway, as the side stage's stretch owner lays it: a course's own pieces laid across the window by the course's own laying to the height of the course beside it (a dry-stone wall's stones in their courses, each with its tint, a hedge's thicket, and in a course of growth or rock one more piece as wide, as high and as deep in the ground as the tallest one beside the window, of the two sides the lower one's, a tree not counted and a rock grown tall on a slope only as high as its width gives: lower_beside(), tall_piece(), FIX.1517; carried as the cover's `stones` and drawn by SideDraw's own pose and material, FIX.1199 2026-12-19: the stretched block per column of 2026-12-17 read as \"a row of pale cream upright panels\"), the owner's kit wall cut to the doorway piece's opening (the window: never the whole piece, never widened or heightened, over no jamb or lintel; pressed flatter in depth where the kit is deeper than its space) and laid in the face's own half of the laid doorway piece (fact doorway.reach), front toward its room, stopping before another face's shown leaf; a course's pieces in the face's own half of the course's drawn depth, so two covered faces make the course's whole depth, the cave shell's rock (the shell holds the hidden way closed itself: nothing drawn over it), else the leaf drawn as a secret's; nothing where that look is not there, never a stretched kit piece or a plain block (MAPEDIT.1385, 1391, 1410, 1429: \"wtf is this quare block again?\")",
+   "sees": "what closes an unfound secret way's window with Discovery on (ADR 0297): the face's own wall continued across the doorway, as the side stage's stretch owner lays it: a course's own pieces laid across the window by the course's own laying to the height of the course beside it (a dry-stone wall's stones in their courses, each with its tint, a hedge's thicket, and in a course of growth or rock one more piece as wide, as high and as deep in the ground as the tallest one beside the window, of the two sides the lower one's, a tree not counted and a rock grown tall on a slope only as high as its width gives: lower_beside(), tall_piece(), FIX.1517; across the gap between the course's standing pieces either side of a hidden way's frame, as wide as that gap past the window where posts stood, its ends filled to the edge: covered_span(), FIX.1519; carried as the cover's `stones` and drawn by SideDraw's own pose and material, FIX.1199 2026-12-19: the stretched block per column of 2026-12-17 read as \"a row of pale cream upright panels\"), the owner's kit wall cut to the doorway piece's opening (the window: never the whole piece, never widened or heightened, over no jamb or lintel; pressed flatter in depth where the kit is deeper than its space) and laid in the face's own half of the laid doorway piece (fact doorway.reach), front toward its room, stopping before another face's shown leaf; a course's pieces in the face's own half of the course's drawn depth, so two covered faces make the course's whole depth, the cave shell's rock (the shell holds the hidden way closed itself: nothing drawn over it), else the leaf drawn as a secret's; nothing where that look is not there, never a stretched kit piece or a plain block (MAPEDIT.1385, 1391, 1410, 1429: \"wtf is this quare block again?\")",
    "stage": "3 bake Python",
    "owner": "bake/side_pieces/side_pieces.py:cover_of",
    "record": "data/world/ways.json.gz#sides (faces.*.cover, written with faces.*.wall by bake/ways/way_records.py:set_walls, which refuses a cover that is not the face's wall or a covered face without one; the edge step writes only faces.*.covered)",
@@ -11690,7 +11711,7 @@
   },
   {
    "id": "wall.kit_table",
-   "sees": "which pieces, variants, door leaves and colour each wall kit has, the stone pictures a kit is drawn in instead of its own (RockMass.STONE_MAPS), which kit stands under a roof, how often a wall is varied, the pieces a side that looks at the open lays bay by bay (`front`), how far the window in a windowed panel reaches to either side of the panel's middle (`windows`), which covers of wall art need a wall with no window (`solid_for_art`), the gate leaves no kit owns (iron, timber), which wall look hangs one, the pack each family of walls (natural, worked) is laid of, the wider gate a kit has for a way cut in rock (`gate_hewn`, taken where the wall's owner is a room cut in rock, and by every open way only where `wide_open_ways` is true), the opening a look's built gate has and which looks' gate is a model, the file each way piece (gate, open gate, rock gate) has in a pack, and the gate model a palisade ring has (a town's, the Dunlendings' and orcs', the bronze gate a place names) with its size",
+   "sees": "which pieces, variants, door leaves and colour each wall kit has, the stone pictures a kit is drawn in instead of its own (RockMass.STONE_MAPS), which kit stands under a roof, how often a wall is varied, the pieces a side that looks at the open lays bay by bay (`front`), how far the window in a windowed panel reaches to either side of the panel's middle (`windows`), which covers of wall art need a wall with no window (`solid_for_art`), the gate leaves no kit owns (iron, timber), which wall look hangs one, the pack each family of walls (natural, worked) is laid of, the wider gate a kit has for a way cut in rock (`gate_hewn`, taken in place of its gate and of its open arch where the wall's owner is a room cut in rock, and by every open way only where `wide_open_ways` is true), the leaf made for one of its gates (`gate_leaves`, before any other leaf of the kit), the opening a look's built gate has and which looks' gate is a model, the file each way piece (gate, open gate, rock gate) has in a pack, and the gate model a palisade ring has (a town's, the Dunlendings' and orcs', the bronze gate a place names) with its size",
    "stage": "shared data",
    "owner": "data/props/wall_kits.json",
    "record": "",
@@ -15517,6 +15538,25 @@
    "drawn_check": "bake/verification/checks.py surface_floors(): every plate's floor is the land at its centre unless waterway.on_slab(); bake/verification/place_checks.py standing_house_faults(): no way down over the river",
    "ticket": "MAPEDIT.1505",
    "state": "settled"
+  },
+  {
+   "id": "side.frame",
+   "sees": "an unfound secret side way's frame in the side tiles: while Discovery is on and the way is not found, the posts, lintel or mouth of a way some face of which is secret and covered are not drawn from the room it is secret from nor from a third room, and stand in the room that may see the way; found or with Discovery off they stand from every room as before. The bake tags them by edge in side_pieces.bin's concealed_frames with the rooms that may see the way; SideDraw draws them in a holder tagged to those rooms (InsideOnly), so the cover closes the gap where the posts stood while the way is shut and unfound and the leaf closes it when shown, except a gate opened from the room that may see it before it is found: the cover goes and the leaf stands open while its posts stay hidden from the room it is secret from and from a third room, so a third room sees the leaf without posts",
+   "stage": "6 game",
+   "owner": "src/runtime/world/side_draw.gd:style_frame_holder",
+   "record": "data/world/side_pieces.bin#concealed_frames ({edge key: [rooms]}; written by bake/side_pieces/side_frames.py:encode from side_pieces.face_walls())",
+   "readers": [
+    "src/runtime/rooms/side_pieces.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_face_cover.py",
+    "tests/side_draw_smoke.gd"
+   ],
+   "drawn_check": "tests/side_draw_smoke.gd check_concealed_frames (a hidden way's frame is posed in its own layer tagged to the way and shows only from the room that may see it while unfound, from every room found or with Discovery off); tests/test_face_cover.py TheConcealedFramesTag (the bake tags only a frame of a covered secret face to its showing room)",
+   "ticket": "FIX.1519",
+   "state": "open"
   }
  ],
  "mirror_phrases": {

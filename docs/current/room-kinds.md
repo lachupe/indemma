@@ -163,7 +163,7 @@ numenorean->numenorean_ruined, mannish->mannish_ruined; ROOFED_KITS picks elven_
 |---|---|---|---|---|---|---|---|---|
 | numenorean | x | x | x | x | x | x | wall-weathered | wall-pilaster, wall-arch-blind |
 | mannish | x | x | x | x | x | x | wall-course, half-course | gate-leaf-iron, wall-buttress |
-| elven | x | x | x | x | x | x | wall-course, half-course | gate-open |
+| elven | x | x | x | x | x | x | wall-course, half-course | gate-open; gate-wide in `assets/house_parts/elven` (halls cut in rock; `elven_house` takes it too) |
 | dwarven | x | x | x | x (+iron leaf) | x | x | wall-course, half-course, wall-band | corner-broken, gate-ruined, wall-ruined, wall-ruined-b, wall-half-column, wall-niche (fullest kit, 19 glb) |
 | dwarven_defiled | x | x | - | - | x | x | - | wall-chains, wall-frieze, wall-niche |
 | orcish | x | x | - | x | x | x | wall-course, half-course | wall-eye, wall-shored |

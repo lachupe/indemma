@@ -17,13 +17,16 @@ KITS = {
     "kits": {
         "hall": {"base": "worked", "files": {"wall": "hall/wall", "gate": "hall/gate"},
                  "own_leaf": {"file": "hall/leaf", "size": [1.1, 2.0, 0.25], "pair": False},
-                 "named_leaves": [{"has": ["oak"], "file": "hall/leaf-oak", "size": [1.25, 2.5, 0.125], "pair": True}]},
+                 "named_leaves": [{"has": ["oak"], "file": "hall/leaf-oak", "size": [1.25, 2.5, 0.125], "pair": True}],
+                 "gate_leaves": {"gate_hewn": {"file": "hall/leaf-wide", "size": [2.0, 2.5, 0.125], "pair": True,
+                                               "finishes": {"tin": [0.5, 0.6, 0.7], "lead": [0.2, 0.3, 0.4]}}}},
         "bower": {"base": "worked", "leaf": "none", "files": {"wall": "bower/wall", "gate": "bower/gate"}},
         "bare": {"base": "worked", "files": {"wall": "bare/wall"}},
     },
 }
 LEAVES = {"wallkits/hall/leaf": {"width": 1.1, "height": 2.0, "shape": "square", "depth": 0.25},
           "wallkits/hall/leaf-oak": {"width": 1.25, "height": 2.5, "shape": "arch", "depth": 0.125},
+          "wallkits/hall/leaf-wide": {"width": 2.0, "height": 2.5, "shape": "arch", "depth": 0.125},
           "wallkits/shared/timber-leaf": {"width": 1.5, "height": 3.0, "shape": "square", "depth": 0.25}}
 FOLK = {"base": {"storey": 4.0, "rise": 4.0}, "default": "tall",
         "folks": {"tall": {"k": 1.0, "door_tall": [2.25, 3.0], "door_wide": [1.25, 2.5]},
@@ -338,9 +341,54 @@ class TheLeaf(MadeUpSides):
         self.assertNotIn("scale", self.row()["leaf"])
 
 
+class TheFinishTheWordsName(MadeUpSides):
+    def models(self, a="", b="", stands="gate_hewn", secret=False):
+        said = {("1", "east"): a, ("2", "west"): b}
+        found = lambda step, rid, direction: {"kind": "door", "look": "", "material": said.get((rid, direction), ""), "said": "stated"}
+        with mock.patch.object(way_sides.doors, "door_read", found):
+            row = self.row(way_kind="door", doorway={"piece": "gate", "of": stands, "kit": "hall", "opening": dict(ARCH, width=4.0 if stands == "gate_hewn" else 2.5)},
+                           kit_a=WEAR, kit_b=WEAR, door=door(leaf="pair", named="oakdoor", secret=secret), discovery={"secret": secret, "secret_a": secret, "secret_b": False})
+        return [row["leaf"]["per_face"][face]["model"] for face in ("a", "b")]
+
+    def test_a_metal_the_leaf_lists_finishes_it_on_both_faces_whichever_side_says_it(self):
+        for said in ({"a": "tin"}, {"b": "tin"}):
+            self.assertEqual([model["finish"] for model in self.models(**said)], [[0.5, 0.6, 0.7]] * 2, said)
+
+    def test_the_first_side_that_names_a_listed_metal_wins(self):
+        self.assertEqual(self.models(a="lead", b="tin")[0]["finish"], [0.2, 0.3, 0.4])
+        self.assertEqual(self.models(a="gold", b="tin")[0]["finish"], [0.5, 0.6, 0.7])
+
+    def test_a_metal_the_leaf_does_not_list_or_none_gives_no_finish(self):
+        for said in ({}, {"a": "gold"}, {"a": "stone", "b": "wood"}, {"b": "tin and lead"}):
+            for model in self.models(**said):
+                self.assertNotIn("finish", model, said)
+
+    def test_a_leaf_that_lists_no_finishes_takes_none(self):
+        for model in self.models(a="tin", b="tin", stands="gate"):
+            self.assertNotIn("finish", model)
+
+    def test_a_secret_door_records_the_same_model_as_an_open_one(self):
+        shown = self.models(a="tin")
+        self.assertEqual([model["finish"] for model in shown], [[0.5, 0.6, 0.7]] * 2)
+        self.assertEqual(self.models(a="tin", secret=True), shown)
+
+
 class TheLeafFittedToTheOpening(MadeUpSides):
-    def gated(self, opening, **more):
-        return self.row(way_kind="door", doorway={"piece": "gate", "kit": "hall", "opening": opening}, kit_a=WEAR, kit_b=WEAR, **more)["leaf"]
+    def gated(self, opening, stands="gate", **more):
+        return self.row(way_kind="door", doorway={"piece": "gate", "of": stands, "kit": "hall", "opening": opening}, kit_a=WEAR, kit_b=WEAR, **more)["leaf"]
+
+    def test_a_gate_with_a_leaf_made_for_it_hangs_that_one_whatever_the_door_is_called(self):
+        for named in ("", "oakdoor"):
+            leaf = self.gated(dict(ARCH, width=4.0), stands="gate_hewn", door=door(leaf="pair", named=named))
+            self.assertEqual((leaf["kind"], leaf.get("plain")), ("kit", None))
+            for face in ("a", "b"):
+                model = leaf["per_face"][face]["model"]
+                self.assertEqual((model["file"], model["pair"], model["gate"]), ("res://assets/wallkits/hall/leaf-wide.glb", True, "gate_hewn"))
+
+    def test_another_gate_of_the_same_kit_keeps_the_kits_leaf_and_names_no_gate(self):
+        model = self.gated(ARCH, door=door(leaf="pair", named="oakdoor"))["per_face"]["a"]["model"]
+        self.assertEqual(model["file"], "res://assets/wallkits/hall/leaf-oak.glb")
+        self.assertNotIn("gate", model)
 
     def test_a_kit_leaf_whose_model_fits_keeps_its_model_on_every_face_in_single_precision(self):
         leaf = self.gated(SQUARE, door=door(leaf="kit"))

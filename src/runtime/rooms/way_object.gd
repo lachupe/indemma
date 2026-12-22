@@ -415,6 +415,15 @@ static func seated_leaf(row_in: Dictionary, f: String = "") -> Dictionary:
 	leaf.erase("per_face")
 	return leaf
 
+static func unfinished(leaf: Dictionary) -> Dictionary:
+	var model: Dictionary = TypedRead.dict(leaf, "model")
+	if not model.has("finish"):
+		return leaf
+	var bare: Dictionary = leaf.duplicate()
+	bare["model"] = model.duplicate()
+	(bare["model"] as Dictionary).erase("finish")
+	return bare
+
 func leaf_thickness() -> float:
 	return thickness_of(row, face)
 
@@ -936,7 +945,7 @@ func cover_node() -> Node3D:
 			if view == null:
 				return node
 			var side: int = Grid.SIDES.find(direction())
-			var leaf: Dictionary = seated_leaf(row, face)
+			var leaf: Dictionary = unfinished(seated_leaf(row, face))
 			if WayLooks.cover(view, node, side, str(leaf.get("cover", ""))) or WayLooks.build(view, node, side, leaf, str(leaf.get("kind", "")),
 					str(leaf.get("material", "")), leaf_size(), wall_family(view), true, _catalogue):
 				node.add_child(collider(size, Vector3(0.0, size.y * 0.5, size.z * 0.5)))
