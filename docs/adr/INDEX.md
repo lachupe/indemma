@@ -97,7 +97,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - [0281 — A building's vacated town cell is a house; a street's is open ground](0281-a-building-s-vacated-town-cell-is-a-house-a-street-s-is-open-ground.md) · accepted · layout, land, map-edits
 - [0300 — A room's storey is decided once, in the layout](0300-a-room-s-storey-is-decided-once-in-the-layout.md) · accepted · bake, layout, architecture
 - [0312 — The far levels ship from the bake as BC3 tiles in parts under 100 MB](0312-the-far-levels-ship-from-the-bake-as-bc3-tiles-in-parts-under-100-mb.md) · accepted · bake, release, shaders, perf, store
-- [0476 — The room you stand in is built whole first, then rooms outward, in small pieces](0476-the-room-you-stand-in-is-built-whole-first-then-rooms-outward-in-small.md) · accepted · perf, streaming, rooms
+- [0476 — The room you stand in is built whole first, then rooms outward, in small pieces](0476-the-room-you-stand-in-is-built-whole-first-then-rooms-outward-in-small.md) · accepted, revised in part by 0532 · perf, streaming, rooms
 - [0459 — Each bake step owns a code folder, and a kept result is keyed by the code that ran for it](0459-each-bake-step-owns-a-code-folder-and-a-kept-result-is-keyed-by-the-co.md) · accepted · bake, store, perf, architecture
 - [0529 — A place given by hand stands in one file, the hand layer; the retired layout editor's file is no layer](0529-a-place-given-by-hand-stands-in-one-file-the-hand-layer-the-retired-la.md) · accepted · overlays, map-edits, bake
 - [0526 — The rules for bake steps and bake code stand on one page, each with its check](0526-the-rules-for-bake-steps-and-bake-code-stand-on-one-page-each-with-its.md) · accepted · bake, architecture, process
@@ -110,6 +110,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - [0361 — Try native unpacking for room tile meshes](0361-try-native-unpacking-for-room-tile-meshes.md) · accepted · perf, native
 - [0428 — Rooms become baked chunks: every room's static parts made once, kept in RAM, a ring handed to the renderer; the live layer stays nodes](0428-rooms-become-baked-chunks-every-room-s-static-parts-made-once-kept-in.md) · accepted · bake, perf, streaming, rooms
 - [0457 — The library keeps every asset; a list in git says what ships; closed files never go public](0457-the-library-keeps-every-asset-a-list-in-git-says-what-ships-closed-fil.md) · accepted · store, release, tooling, models, assets
+- [0532 — The rooms stepped into next pass the window's queue up to their shell](0532-the-rooms-stepped-into-next-pass-the-window-s-queue-up-to-their-shell.md) · accepted · perf, streaming, rooms
 
 ## Land, layout and sides
 
@@ -365,7 +366,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **overlays**: 0010, 0255, 0471, 0487, 0529
 - **palette**: 0489
 - **pandora**: 0005, 0471
-- **perf**: 0258, 0270, 0271, 0312, 0350, 0360, 0361, 0372, 0415, 0428, 0458, 0459, 0460, 0463, 0464, 0465, 0467, 0469, 0476, 0478, 0503, 0525, 0527
+- **perf**: 0258, 0270, 0271, 0312, 0350, 0360, 0361, 0372, 0415, 0428, 0458, 0459, 0460, 0463, 0464, 0465, 0467, 0469, 0476, 0478, 0503, 0525, 0527, 0532
 - **performance**: 0031, 0484
 - **placement**: 0133, 0151, 0163, 0210, 0425, 0498
 - **privacy**: 0250, 0296, 0438
@@ -386,7 +387,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **roads**: 0076, 0385
 - **roofs**: 0174, 0259, 0384, 0501, 0530
 - **room-info**: 0491
-- **rooms**: 0108, 0144, 0186, 0190, 0360, 0374, 0375, 0428, 0449, 0476, 0492, 0501, 0508
+- **rooms**: 0108, 0144, 0186, 0190, 0360, 0374, 0375, 0428, 0449, 0476, 0492, 0501, 0508, 0532
 - **scale**: 0069, 0091, 0479
 - **secrets**: 0504
 - **security**: 0468
@@ -406,7 +407,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **stabilize**: 0417
 - **start-up**: 0209, 0271, 0465, 0469, 0477, 0478, 0486
 - **store**: 0254, 0265, 0289, 0291, 0312, 0350, 0457, 0458, 0459, 0461, 0464, 0466, 0467, 0472, 0485
-- **streaming**: 0428, 0463, 0469, 0476
+- **streaming**: 0428, 0463, 0469, 0476, 0532
 - **studies**: 0204
 - **surface**: 0467
 - **terrain**: 0439

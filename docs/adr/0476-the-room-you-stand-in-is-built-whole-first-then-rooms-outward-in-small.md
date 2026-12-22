@@ -1,5 +1,5 @@
 # 0476 — The room you stand in is built whole first, then rooms outward, in small pieces
-Status: accepted
+Status: accepted, revised in part by 0532
 Date: 2026-12-21   Decided by: the user (source decisions 2026-12-10 and 2026-12-11)
 Tags: perf, streaming, rooms   Tickets: PERF.88, PERF.95, PERF.98, FEAT.664
 
@@ -26,6 +26,8 @@ Note: Accepted (merges four accepted decisions, two in part; no new rule); narro
 4. The queue is ordered by distance from the body, then by rung within one distance. The body's room is built through every rung before
    any other room's piece, then the rooms beside it, then outward. Rooms ahead of the walk stay behind the window's rooms. (from
    0317) The body's room is at 2a before the body arrives. (from 0313)
+   Narrowed by [0532](0532-the-rooms-stepped-into-next-pass-the-window-s-queue-up-to-their-shell.md) (the Performance session): the rooms
+   the next steps go into pass the window's queue, up to their shell.
 5. Once the body's room is whole, the next piece is the nearest waiting space whose files are read (a house, hut, chapel, tower, town
    gate, a cave's or door's entrance piece), before any other room's shell or props, whether or not the room its way leads in
    from is built. Never in a step's own frame. Landmarks among a room's props keep the room's order. (from 0329)
