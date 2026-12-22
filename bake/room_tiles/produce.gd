@@ -30,7 +30,6 @@ func run() -> void:
 		done(2)
 		return
 	var stored: Dictionary = held["stamps"]
-	var plans: Dictionary = held.get("plans", {})
 	var began: int = Time.get_ticks_msec()
 	var world: BakedWorld = BakedWorld.open(map_path)
 	if not world.error.is_empty():
@@ -53,7 +52,7 @@ func run() -> void:
 	var made: int = 0
 	for k: int in range(int(parts[0]), ids.size(), int(parts[1])):
 		reads.clear()
-		var room: Dictionary = RoomEmit.entry(catalogue, world.overlay, str(ids[k]), knowledge, stored, plans)
+		var room: Dictionary = RoomEmit.entry(catalogue, world.overlay, str(ids[k]), knowledge, stored)
 		if room.is_empty():
 			continue
 		room["key"] = OverlayKeys.stable_key(catalogue, str(ids[k]))

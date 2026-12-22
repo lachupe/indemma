@@ -196,7 +196,7 @@ class Declaration(unittest.TestCase):
         for entries in manifest.CODE.values():
             for name in entries:
                 self.assertIsNotNone(manifest.module_file(name), name)
-        for scripts in manifest.GODOT_CODE.values():
+        for scripts in manifest.godot_scripts().values():
             for rel in scripts:
                 self.assertTrue(os.path.isfile(os.path.join(ROOT, rel)), rel)
 

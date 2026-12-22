@@ -17,6 +17,10 @@ static func ensure_overlay(path: String = OVERLAY) -> void:
 	AtomicFile.write_text(path, JsonFile.text(OverlaySchema.empty(), JsonFile.Style.TAB, false))
 
 static func load_result(path: String = OVERLAY) -> Dictionary:
+	var heights: String = TreeHeights.refused()
+	if not heights.is_empty():
+		push_error(heights)
+		return {"error": heights}
 	ensure_overlay(path)
 	var map: MapCatalogue = DemoStage.catalogue()
 	var overlay := MapOverlay.new()

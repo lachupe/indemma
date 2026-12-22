@@ -173,7 +173,7 @@ func run() -> void:
 	var map: MapCatalogue = app.catalogue
 	var window: MapWindow = app.window
 	var ways: BakedEdges = BakedEdges.of(map)
-	var edge_path: String = WorldPack.twin_of(BakeFolder.in_map(map, BakedEdges.NAME))
+	var edge_path: String = WorldPack.twin_of(MapBake.in_map(map, BakedEdges.NAME))
 	var edges_ready: bool = ways != null and ways.loaded() and ways.catalogue_of() == window.catalogue \
 		and ways.rows.path == edge_path and TypedRead.int_val(ways.rows.head("rooms")) == map.rooms.size()
 	check(edges_ready, "(l) the committed window uses the edge table from its bake folder with a matching room count (%s)" % edge_path)

@@ -79,7 +79,7 @@ class OneTable(unittest.TestCase):
         self.assertEqual(sorted(set(named) - {GODOT_READER, PYTHON_READER, "tests/test_way_shapes.py"}), [])
 
     def test_every_godot_step_that_draws_a_way_holds_the_table_in_its_data(self):
-        readers = {step: scripts for step, scripts in manifest.GODOT_CODE.items() if GODOT_READER in manifest.gd_files(*scripts)}
+        readers = {step: scripts for step, scripts in manifest.godot_scripts().items() if GODOT_READER in manifest.gd_files(*scripts)}
         for step, scripts in readers.items():
             self.assertIn(way_shape.TABLE, manifest.gd_data(*scripts), step)
 

@@ -82,7 +82,7 @@ def ground_support(laid, rid, way):
         if "deck_ladder" in way:
             ladder = way["deck_ladder"]
             found["pier"] = bool(ladder["pier"])
-            found["line"] = [_plain(head), _plain(ladder["foot"])]
+            found["line"] = [_plain(head), _plain(ladder.get("base", ladder["foot"]))]
             deck_middle = v.mul(middle_of(laid, str(ladder["deck"])), CELL)
             found["deck"] = [snapped(deck_middle[0], 0.01), snapped(deck_middle[1], 0.01)]
         return found

@@ -24,8 +24,6 @@ constexpr double BAND_THIN = 3.5;
 constexpr double BAND_END_OVER = 0.2;
 const double BAND_BODY_X = f32(2.0), BAND_BODY_Y = f32(3.1);
 const double BAND_FRINGE_X = f32(1.0), BAND_FRINGE_Y = f32(1.9);
-constexpr double BAND_TALLEST = 3.6;
-const double BAND_TREES_X = f32(3.6), BAND_TREES_Y = f32(5.4);
 constexpr double STEEP_REACH = 4.6;
 constexpr double BAND_SLOPE_BED = 0.15;
 constexpr double BAND_HILL_DROP = 1.2;
@@ -91,11 +89,17 @@ Styles &styles_made() {
 	return made;
 }
 
+struct TreeHeights {
+	Vector2 band_tree, young_tree, outlier_tree, hedge_tree;
+	double thicket_most = 0.0;
+};
+
 // The kit's name lists, handed over by GDScript (NativeBands.configure(), NativeBandConfig): C++ holds no piece name of its own, so
 // renaming a kit piece in GDScript changes what is drawn here without an edit to this file. Written once, on the main thread,
 // before a body runs; read by any thread after.
 struct Lists {
 	bool ready = false;
+	TreeHeights trees;
 	Names shadowed, big_rocks, round_rocks, flat, broadleaves, conifers, undergrowth, cliff_rocks, thorn_pieces, thorn_bodies, crag_rocks, leafy_hedges, foot_tufts, hedge_scrub, hedge_body, hedge_tall, hedge_wood, hedge_trees, hedge_firs;
 	// The kit's keys of the lists kit_present() asks for: "p:" and the list's Array.hash().
 	String key_big, key_round, key_broad, key_conifers, key_cliff, key_crag, key_leafy, key_under;
@@ -189,8 +193,6 @@ String configure_bands(const Dictionary &spec) {
 		{ "BAND_END_OVER", { BAND_END_OVER } },
 		{ "BAND_BODY", { BAND_BODY_X, BAND_BODY_Y } },
 		{ "BAND_FRINGE", { BAND_FRINGE_X, BAND_FRINGE_Y } },
-		{ "BAND_TALLEST", { BAND_TALLEST } },
-		{ "BAND_TREES", { BAND_TREES_X, BAND_TREES_Y } },
 		{ "STEEP_REACH", { STEEP_REACH } },
 		{ "BAND_SLOPE_BED", { BAND_SLOPE_BED } },
 		{ "BAND_HILL_DROP", { BAND_HILL_DROP } },
@@ -239,6 +241,29 @@ String configure_bands(const Dictionary &spec) {
 		if (!same) {
 			problems += " number " + key + " differs from GDScript's;";
 		}
+	}
+	static const std::vector<std::pair<const char *, Vector2 TreeHeights::*>> TREE_SPANS = {
+		{ "band_tree", &TreeHeights::band_tree },
+		{ "young_tree", &TreeHeights::young_tree },
+		{ "outlier_tree", &TreeHeights::outlier_tree },
+		{ "hedge_tree", &TreeHeights::hedge_tree },
+	};
+	const Dictionary given_trees = spec.get("tree_heights", Dictionary());
+	for (const auto &field : TREE_SPANS) {
+		const String key(field.first);
+		if (!given_trees.has(key) || given_trees[key].get_type() != Variant::VECTOR2) {
+			problems += " tree height " + key + " is missing or not a span;";
+			continue;
+		}
+		made.trees.*(field.second) = given_trees[key];
+	}
+	if (!given_trees.has("thicket_most") || given_trees["thicket_most"].get_type() != Variant::FLOAT) {
+		problems += " tree height thicket_most is missing or not a number;";
+	} else {
+		made.trees.thicket_most = given_trees["thicket_most"];
+	}
+	if (given_trees.size() != (int64_t)TREE_SPANS.size() + 1) {
+		problems += " the tree heights given are not the tree heights asked for;";
 	}
 	CtxKeys keys;
 	const Dictionary given_keys = spec.get("ctx_keys", Dictionary());
@@ -1044,7 +1069,7 @@ void band_hedge_trees(Ctx &c, const std::vector<Placed> &drawn, bool wooded) {
 		double roll = rng.randf();
 		double target = rng.randf_range(-5.5, 5.5);
 		String piece = pool[rng.randi() % (int64_t)pool.size()];
-		double tall = rng.randf_range(3.6, 4.6);
+		double tall = rng.randf_range(lists().trees.hedge_tree.x, lists().trees.hedge_tree.y);
 		double yaw = rng.randf_range(0.0, GD_TAU);
 		if (roll >= chance) {
 			continue;
@@ -1090,7 +1115,7 @@ void band_outliers(Ctx &c, const Names &bodies, const Names &fringes, bool woode
 		int which = rng.randf() < 0.5 ? 0 : 1;
 		double size = rng.randf_range(0.8, 1.25);
 		Vector3 turn = hedge_turn(side, rng, 0.05);
-		double tall = rng.randf_range(2.4, 3.3);
+		double tall = rng.randf_range(l.trees.outlier_tree.x, l.trees.outlier_tree.y);
 		if (band_steep_at(c, along)) {
 			continue;
 		}
@@ -1166,7 +1191,7 @@ void band_thicket(Ctx &c, bool wooded) {
 		height = height * rng.randf_range(0.88, 1.12);
 		double roll = rng.randf();
 		if (roll < 0.15) {
-			height = gmin(height * 1.2, BAND_TALLEST);
+			height = gmin(height * 1.2, lists().trees.thicket_most);
 		} else if (roll > 0.82) {
 			height = glerp(1.3, 1.7, rng.randf());
 		}
@@ -1560,7 +1585,8 @@ void band_steep(Ctx &c, bool wooded) {
 		double across = band_hill_across(c, hill, rng, along);
 		Vector2 spot(along, across);
 		String piece = kinds[rng.randf() < 0.6 ? 0 : 1];
-		double tall = rng.randf() < 0.75 ? rng.randf_range(BAND_TREES_X, BAND_TREES_Y) : rng.randf_range(2.4, 3.4);
+		const Vector2 span = rng.randf() < 0.75 ? lists().trees.band_tree : lists().trees.young_tree;
+		double tall = rng.randf_range(span.x, span.y);
 		if (!hedge) {
 			tall *= 0.8;
 		}
@@ -2203,7 +2229,7 @@ void wood_edge(Ctx &c, bool wooded) {
 		} else {
 			piece = odd[rng.randi() % (int64_t)odd.size()];
 		}
-		double height = glerp(BAND_TREES_X, BAND_TREES_Y, rng.randf()) * tall;
+		double height = glerp((double)lists().trees.band_tree.x, (double)lists().trees.band_tree.y, rng.randf()) * tall;
 		double yaw = rng.randf_range(0.0, GD_TAU);
 		double jitter = rng.randf_range(-1.0, 1.0);
 		String mass_piece = l.hedge_wood[rng.randi() % (int64_t)l.hedge_wood.size()];

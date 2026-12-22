@@ -3,8 +3,8 @@ a space and the warning of rooms crowded into one cell."""
 from __future__ import annotations
 
 from bake.layout_py import godot_math as gm
+from bake.layout_py import land_read, rect_index
 from bake.layout_py import map_layout as ml
-from bake.layout_py import rect_index
 from bake.layout_py.godot_values import Rect2, Vector2, Vector3i
 
 
@@ -19,24 +19,20 @@ def touch(layout, frame, cell, id):
         there[cell].append(id)
 
 
+def clash(layout, a, b):
+    a_rect, b_rect = ml.rect_of(layout, a), ml.rect_of(layout, b)
+    return rect_index.rects_overlap(a_rect, b_rect) and not land_read.shares_by_design(layout, a, b, a_rect, b_rect) \
+        and not any("bridge" in ml.room_name(layout, rid).lower() for rid in (a, b))
+
+
 def warn_shared_cells(layout, frame, cells):
-    under = layout.land.under
-    decks = layout.land.decks
     for cell, there in cells.items():
         if len(there) < 2:
             continue
         standing = []
         for room in there:
             id = str(room)
-            if id in under and str(under[id][0]) in there:
-                continue
-            crowded = False
-            for other in there:
-                other = str(other)
-                under_deck = id in decks or other in decks or "bridge" in ml.room_name(layout, id).lower() \
-                    or "bridge" in ml.room_name(layout, other).lower() or ml.is_bridge(layout, id) or ml.is_bridge(layout, other)
-                crowded = crowded or (other != id and not under_deck
-                                      and rect_index.rects_overlap(ml.rect_of(layout, id), ml.rect_of(layout, other)))
+            crowded = any(str(other) != id and clash(layout, id, str(other)) for other in there)
             if not crowded:
                 continue
             name = ml.room_name(layout, id)

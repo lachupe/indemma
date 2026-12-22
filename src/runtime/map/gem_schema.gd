@@ -108,6 +108,9 @@ static func gem_fault(value: Variant) -> String:
 		return "enclosure is not {kind, ...}"
 	if row.has("enclosure") and str(row["enclosure"]["kind"]) == "hedge" and not hedge_open_ok(TypedRead.dict_of(row["enclosure"]).get("open", [])):
 		return "hedge open is not a list of [side, from, to]"
+	var ring: Dictionary = TypedRead.dict(row, "enclosure")
+	if ring.has("height") and (not OverlaySchema.finite_number(ring["height"]) or TypedRead.num(ring, "height") <= 0.0):
+		return "enclosure height is not a number over 0"
 	var parts: Variant = row.get("parts", [])
 	if not parts is Array:
 		return "parts is not a list"
@@ -115,6 +118,10 @@ static func gem_fault(value: Variant) -> String:
 		var part: Variant = parts[n]
 		if not _gem_part_ok(part):
 			return "part %d is not {piece[, at [east, north], turn, scale, count, corner, near, role, rise]}" % n
+	if row.has("settlement"):
+		var settlement_why: String = settlement_fault(row)
+		if not settlement_why.is_empty():
+			return settlement_why
 	if row.has("exits"):
 		var exits_why: String = exits_fault(row["exits"])
 		if not exits_why.is_empty():
@@ -122,6 +129,19 @@ static func gem_fault(value: Variant) -> String:
 	for field: String in ["reason", "author", "made"]:
 		if str(row.get(field, "")).strip_edges().is_empty():
 			return "no reason, author or made"
+	return ""
+
+
+static func settlement_fault(row: Dictionary) -> String:
+	var enclosure: Dictionary = TypedRead.dict(row, "enclosure")
+	if not row["settlement"] is bool or row.get("gem") != "instance_front" or not row.get("size") is Array or not OverlaySchema.finite_number(enclosure.get("inset")):
+		return "settlement is not true or false on an instance_front with a size and an enclosure inset"
+	if not TypedRead.flag(row, "settlement"):
+		return ""
+	var parts: Array = TypedRead.arr(row, "parts")
+	for n: int in parts.size():
+		if not TypedRead.dict_of(parts[n]).has("at"):
+			return "part %d of the settlement has no at" % n
 	return ""
 
 
@@ -210,6 +230,8 @@ static func _gem_part_ok(part: Variant) -> bool:
 		return false
 	if p.has("rise") and not p.has("at"):
 		return false
+	if p.has("over_water") and (not OverlaySchema.finite_number(p["over_water"]) or not p.has("at") or p.has("rise")):
+		return false
 	var count: Variant = p.get("count", 1)
 	if not _whole(count) or TypedRead.num_of(count) < 1.0:
 		return false
@@ -221,23 +243,42 @@ const CURTAIN_SIDES: Array[String] = ["north", "east", "south", "west"]
 const CURTAIN_CORNERS: Array[String] = ["ne", "nw", "se", "sw"]
 
 
+static func ring_fault(raw: Variant) -> String:
+	var ring := TypedRead.dict_of(raw)
+	var outline := TypedRead.arr(ring, "outline")
+	if outline.size() < 4 or not outline.all(_point):
+		return "curtain ring needs an outline of points"
+	var turn := 0.0
+	for i: int in outline.size():
+		var a: Array = outline[i]
+		var b: Array = outline[(i + 1) % outline.size()]
+		if (TypedRead.num_of(a[0]) == TypedRead.num_of(b[0])) == (TypedRead.num_of(a[1]) == TypedRead.num_of(b[1])):
+			return "curtain ring outline has a side off the axes"
+		turn += TypedRead.num_of(a[0]) * TypedRead.num_of(b[1]) - TypedRead.num_of(b[0]) * TypedRead.num_of(a[1])
+	if turn >= 0.0:
+		return "curtain ring outline is not clockwise"
+	for raw_tower: Variant in TypedRead.arr(ring, "towers"):
+		var tower := TypedRead.arr_of(raw_tower)
+		if tower.size() != 2 or not _whole(tower[0]) or TypedRead.int_val(tower[0]) < 0 or TypedRead.int_val(tower[0]) >= outline.size() or not tower[1] in CURTAIN_SIDES:
+			return "curtain ring towers is not a list of [corner, side]"
+	for raw_box: Variant in TypedRead.arr(ring, "closed"):
+		var box := TypedRead.arr_of(raw_box)
+		if box.size() != 4 or not box.all(func(v: Variant) -> bool: return OverlaySchema.finite_number(v)) \
+				or TypedRead.num_of(box[0]) >= TypedRead.num_of(box[2]) or TypedRead.num_of(box[1]) >= TypedRead.num_of(box[3]):
+			return "curtain ring closed is not a list of [west, south, east, north]"
+	return ""
+
+
 static func curtain_fault(spec: Variant) -> String:
 	if not spec is Dictionary:
 		return "curtain is not an object"
 	var c: Dictionary = spec
 	if not c.get("kit") in CURTAIN_KITS:
 		return "curtain kit is not one of %s" % [", ".join(PackedStringArray(_sorted(CURTAIN_KITS)))]
-	if c.has("courts") and TypedRead.arr(c, "courts").is_empty():
-		return "curtain courts need a list of rectangles"
-	for raw: Variant in TypedRead.arr(c, "courts"):
-		var court := TypedRead.dict_of(raw)
-		if not court.get("centre") is Array or not court.get("size") is Array or not court.get("towers") is Array or not court.get("open") is Array:
-			return "curtain court needs centre, size, towers and open"
-		if not _point(court["centre"]) or not _point(court["size"]) or TypedRead.num_of(TypedRead.arr(court, "size").min()) <= 0.0:
-			return "invalid curtain rectangle"
-		var fault := curtain_fault({"kit": c["kit"], "towers": court["towers"], "open": court["open"]})
-		if not fault.is_empty():
-			return fault
+	if c.has("ring"):
+		var why := ring_fault(c["ring"])
+		if not why.is_empty():
+			return why
 	for key: String in ["height", "tower_height", "gate_scale"]:
 		if c.has(key) and (not OverlaySchema.finite_number(c[key]) or TypedRead.num_of(c[key]) <= 0.0):
 			return "curtain %s is not a number over 0" % key
@@ -267,9 +308,10 @@ static func curtain_fault(spec: Variant) -> String:
 static func ditch_fault(ditch: Variant) -> String:
 	if not ditch is Dictionary:
 		return "ditch is not {side, width, depth}"
+	var stated: bool = TypedRead.dict_of(ditch).has("side")
 	var side: Variant = TypedRead.dict_of(ditch).get("side")
 	var sides: Array = side if side is Array else [side]
-	if sides.is_empty() or sides.any(func(s: Variant) -> bool: return not s in CURTAIN_SIDES):
+	if stated and (sides.is_empty() or sides.any(func(s: Variant) -> bool: return not s in CURTAIN_SIDES)):
 		return "ditch is not {side, width, depth}"
 	for key: String in ["width", "depth"]:
 		var v: Variant = TypedRead.dict_of(ditch).get(key)
@@ -320,38 +362,33 @@ static func _waterway_fault(row: Dictionary) -> String:
 	var spec := TypedRead.dict(row, "waterway")
 	if not OverlaySchema.finite_number(spec.get("width")) or TypedRead.num(spec, "width") <= 0.0 or row.get("turn", 0) != 0:
 		return "waterway needs a positive width and unturned bed"
-	var portals := TypedRead.arr(spec, "portals")
-	if portals.size() != 2:
-		return "waterway needs two ends and two portals"
-	for key: Variant in portals + [spec.get("inlet"), spec.get("outlet")]:
-		if not key is String or str(key).is_empty():
-			return "waterway needs two ends and two portals"
-	var directions := TypedRead.arr(spec, "directions")
-	if directions.size() != 2 or not directions[0] in CURTAIN_SIDES or not directions[1] in CURTAIN_SIDES:
-		return "waterway needs two compass directions"
+	for key: String in ["inlet", "outlet"]:
+		if not spec.get(key) is String or str(spec[key]).is_empty():
+			return "waterway needs two ends"
 	var path := TypedRead.arr(spec, "path")
 	if path.size() < 4:
 		return "invalid waterway path"
 	for i: int in path.size():
 		if not _point(path[i]) or (i > 0 and path[i] == path[i - 1]):
 			return "invalid waterway path"
-	var gates := TypedRead.arr(spec, "gates")
-	if gates.size() != 2 or not _whole(gates[0]) or not _whole(gates[1]):
-		return "invalid water gate positions"
-	var first := TypedRead.int_val(gates[0])
-	var last := TypedRead.int_val(gates[1])
-	if first < 1 or first >= last or last >= path.size() - 1:
-		return "invalid water gate positions"
-	var outlet: Variant = spec.get("outlet_gate", path[last])
-	if not _point(outlet):
-		return "invalid outlet gate"
-	for point: Variant in [path[first], outlet]:
-		var found := false
-		for part: Variant in TypedRead.arr(row, "parts"):
-			if TypedRead.dict_of(part).get("at") == point:
-				found = true
-		if not found:
-			return "water gate off channel"
+	var openings := TypedRead.arr(spec, "openings")
+	if openings.size() < 2:
+		return "waterway needs two openings"
+	var last := 0
+	for raw: Variant in openings:
+		if not raw is Dictionary:
+			return "waterway needs two openings"
+		var opening: Dictionary = raw
+		if not _whole(opening.get("vertex")):
+			return "invalid waterway opening positions"
+		var vertex := TypedRead.int_val(opening["vertex"])
+		if vertex <= last or vertex >= path.size() - 1:
+			return "invalid waterway opening positions"
+		last = vertex
+		if not opening.get("side") in CURTAIN_SIDES or not OverlaySchema.finite_number(opening.get("crown")) or TypedRead.num(opening, "crown") <= 0.0:
+			return "waterway opening needs a side and a crown"
+		if opening.has("portal") and (not opening["portal"] is String or str(opening["portal"]).is_empty()):
+			return "waterway opening portal is not a room"
 	return ""
 
 
