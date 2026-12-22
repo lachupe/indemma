@@ -434,6 +434,8 @@ func drawn_signature(space: StringName) -> int:
 	for room: String in SpaceRead.members_of(layout, space):
 		if window.catalogue.drawn(room):
 			parts.append(room)
+		elif BuildingIndex.outside_stands(window.catalogue, room):
+			parts.append("outside " + room)
 	return hash("|".join(parts))
 
 func resync_spaces() -> void:

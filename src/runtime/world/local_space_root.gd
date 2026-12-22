@@ -11,6 +11,7 @@ var overlay: MapOverlay
 var buildings: BuildingIndex
 var display: String = ""
 var wanted: Array[String] = []
+var outsides: Array[String] = []
 var levels := Vector2i.ZERO
 var body_room: String = ""
 var roofs: Dictionary[String, MapRoof] = {}
@@ -136,7 +137,7 @@ func configure(map: MapCatalogue, visuals: MapOverlay, id: StringName, index: Bu
 		transform = to_parent * map.layout.frame_transform(id)
 		levels = Vector2i.ONE * int(record.get("front_level", 0))
 		wanted = SpaceRead.members_at(map.layout, id, levels.x)
-		wanted = wanted.filter(func(room: String) -> bool: return map.drawn(room))
+		want_drawn()
 		natural = NaturalSpace.of(map, record, record.get("members", wanted))
 		var delving: bool = RectIndex.delving(record)
 		if not natural and not delving:
@@ -693,9 +694,9 @@ func follow(current: String) -> void:
 	wanted.clear()
 	for level: int in range(shown.x, shown.y + 1):
 		wanted.append_array(SpaceRead.members_at(layout, space, level))
-	wanted = wanted.filter(func(id: String) -> bool: return catalogue.drawn(id))
+	want_drawn()
 	lids_waiting.clear()
-	for id: String in wanted:
+	for id: String in wanted + outsides:
 		var key: String = lid_key(id)
 		if not key.is_empty() and not lids_waiting.has(key):
 			lids_waiting[key] = id
@@ -795,11 +796,15 @@ static func shelled(space_record: Dictionary, shown_as: String) -> bool:
 	var path: String = str(space_record.get("model", ""))
 	return shown_as == "miniature" and not path.is_empty() and path != EntranceModels.BUILT
 
+func want_drawn() -> void:
+	outsides = wanted.filter(func(id: String) -> bool: return BuildingIndex.outside_only(catalogue, id))
+	wanted = wanted.filter(func(id: String) -> bool: return catalogue.drawn(id))
+
 func covered_by_plan(outer: StringName) -> bool:
-	if wanted.is_empty() or natural:
+	if (wanted.is_empty() and outsides.is_empty()) or natural:
 		return false
 	var fronts := BuildingIndex.resolved(catalogue, "fronts")
-	for room: String in wanted:
+	for room: String in wanted + outsides:
 		if fronts.get(room) != outer:
 			return false
 	return true
@@ -942,6 +947,7 @@ func add_lid_for(id: String, made: HouseDraft = null) -> void:
 			WindowRoofs.follow_turf_walls(window, roof, roof.holds(window.current))
 	if window != null:
 		roofs[key].fit(window.views, catalogue)
+		HouseFronts.follow(window, roofs[key])
 
 func fit_lid(roof: MapRoof, cluster: Dictionary) -> void:
 	var anchor: String = str(cluster["anchor"])
@@ -1298,6 +1304,8 @@ func update_lids(camera: Camera3D, focus: Vector3, see_through: bool, current: S
 		shell.visible = not inside
 		shell.set_faded(not inside and see_through and shell.blocks(eye, focus))
 		apply_shell(current)
+	if window != null:
+		HouseFronts.follow_fade(window, roofs.values())
 	if cap != null:
 		cap.visible = body_room.is_empty()
 		var box: AABB = cap.global_transform * (cap.get_meta("rooms_box", cap.mesh.get_aabb()) as AABB)

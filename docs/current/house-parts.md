@@ -179,7 +179,7 @@ house's `leaves` row names its own `rooms`; the others keep their lid. A room wh
 Rooms of a town that are one house by their words stand under one roof only by a row of `joined`: its rooms, its source and its reason. They cover at most two cells and
 fill one rectangle, else the step stops. The house is built as one room of that rectangle. Its design holds each room's own tiles (`1.0.1x2` covers one by two), and
 each doorway, window and ground frame belongs to the room behind it. Such a house takes its look after all others, so it changes none of them. The rooms stay
-separate buildings in the layout: while the player does not know one of them, no common house stands and each known room keeps its lid.
+separate buildings in the layout; the common house takes its plan whichever of them the player knows.
 
 Inn, shop and smithy have a front (`tools/house_lab/trade_front.py`): a gable to the street, and
 
@@ -195,9 +195,15 @@ way that is not covered has its door described openly (`door_look.described_open
 **A hidden way with Discovery on.** While it is not found, the game draws that side as one without a way: the whole wall with the house's own frame,
 no opening, leaf, cover or label, an unbroken pavement, and no rise of the street to the threshold. `DiscoveryPolicy.side_concealed` is the one question; it asks
 both faces of the way. A way hidden on one side only counts as known once the player was in the room that shows it. Then, and once found, the side
-is drawn as with Discovery off. The street before it (pavement, trodden entry) asks that question alone, so it is whole also before a house nobody
-entered, which has no plan yet. The wall asks `HouseDoor.walled_up`, which also wants a planned house that lays a wall there: without a plan, without a course or under
+is drawn as with Discovery off. The street before it (pavement, trodden entry) asks that question alone. The wall asks `HouseDoor.walled_up`, which also wants a planned house that lays a wall there: without a plan, without a course or under
 a made model, or on the far face of a way into another frame, the hole stays and keeps its cover. Props and lamps keep clear of the door in every state, so that nothing shifts when it is found (FIX.1284).
+
+**A house nobody entered, with Discovery on.** A house on its own plot (and of Bree and Fornost) shows its finished outside before the player was in it (ADR 0011). It takes
+its plan whatever rooms are known, and stands as soon as one of its rooms or a room beside it is drawn: `BuildingIndex.outside_stands`. Then its outer walls, roof, upper
+storey, foundations and front doors are those of Discovery off, and nothing outside moves when its rooms become known. The rooms themselves are not built: no floor, name, light,
+furniture, exit or wall between two unknown rooms. The inner face of an outer wall shows the outer wall's own stuff until its room is known, never its lining. Panes are
+opaque from both sides. A front door that hangs on the house's side of the way is hung by `HouseFronts` under the roof, and goes when the room's own view stands.
+A room of an upper storey takes the roof off the house under it only when it is known.
 
 The front faces the first open way that has a doorway. The sign hangs beside its door. None hangs on an abandoned or ruined house, or where the words of the
 street already name a sign, since that one stands in the street, or call the house inconspicuous. A house of stone or brick carries no jetty.

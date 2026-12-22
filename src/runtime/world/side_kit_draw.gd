@@ -940,7 +940,7 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 			node.add_child(holder)
 			made += Vector2i(2, 2)
 			continue
-		var finish: ShaderMaterial = wall_finish(edge, finishes) if not holder.has_meta(InsideOnly.META) else null
+		var finish: ShaderMaterial = wall_finish(edge, told_finishes(catalogue, edge_rooms, finishes)) if not holder.has_meta(InsideOnly.META) else null
 		var paired := false
 		var seats: Array[Vector3] = []
 		if finish != null:
@@ -953,7 +953,7 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 		var course := TypedRead.dict(BuildingIndex.resolved(catalogue, "courses"), edge)
 		var spans := edge_spans(catalogue, pieces, edge) if not seats.is_empty() else []
 		if not seats.is_empty():
-			holder.set_meta(CLOSED_META, [edge, closes_edge(catalogue, edge)])
+			holder.set_meta(CLOSED_META, [edge, side_state(catalogue, edge)])
 		if not spans.is_empty():
 			var bed := wall_bed(catalogue, edge_rooms, tile.y, seats[0].x)
 			var way := TypedRead.dict(WayRecords.sides(catalogue), edge) if course.is_empty() else TypedRead.dict(course, "way")
@@ -1087,9 +1087,22 @@ static func outdated(node: Node3D, catalogue: MapCatalogue) -> bool:
 	for holder: Node in node.get_children():
 		if holder.has_meta(CLOSED_META):
 			var held: Array = holder.get_meta(CLOSED_META)
-			if closes_edge(catalogue, str(held[0])) != bool(held[1]):
+			if side_state(catalogue, str(held[0])) != held[1]:
 				return true
 	return false
+
+static func side_state(catalogue: MapCatalogue, edge: String) -> Array:
+	var rooms := SidePieces.sides_of(edge).map(func(face: Array) -> String: return str(face[0]))
+	return [closes_edge(catalogue, edge)] + rooms.filter(func(id: String) -> bool: return BuildingIndex.outside_only(catalogue, id))
+
+static func told_finishes(catalogue: MapCatalogue, rooms: PackedStringArray, finishes: Dictionary) -> Dictionary:
+	var told := finishes
+	for id: String in rooms:
+		if finishes.has(id) and BuildingIndex.outside_only(catalogue, id):
+			var finish := TypedRead.dict(finishes, id)
+			told = told.merged({id: finish.merged({"lining": TypedRead.text(finish, "material"), "inside_colour": TypedRead.text(finish, "colour"),
+				"wainscot": 0.0, "faces": {}}, true)}, true)
+	return told
 
 static func poses_of(rows: PackedFloat32Array) -> Array:
 	var out: Array = []

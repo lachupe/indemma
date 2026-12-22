@@ -585,7 +585,7 @@ func lit(edge: int, map: MapCatalogue) -> bool:
 		return true
 	var known: int = _lit[edge]
 	if known == 0:
-		known = 1 if map.drawn(room_a[edge]) or map.drawn(room_b[edge]) else 2
+		known = 1 if map.drawn(room_a[edge]) or map.drawn(room_b[edge]) or BuildingIndex.outer_edge_stands(map, room_a[edge], room_b[edge]) else 2
 		_lit[edge] = known
 	return known == 1
 

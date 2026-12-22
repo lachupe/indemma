@@ -12,6 +12,9 @@ class PlotSides extends SidePieces:
 		edge_index = {DOOR: 0, PLAIN: 1}
 		closed = PackedByteArray([1, 1])
 		_walls = PackedInt32Array([-1, -1])
+		room_a = PackedStringArray(["home", "home"])
+		room_b = PackedStringArray(["lane", "yard"])
+		_lit.resize(2)
 		for room: String in ["home", "lane", "yard"]:
 			add_room_tile(room, TILE)
 
@@ -219,7 +222,7 @@ func not_known_yet() -> void:
 			var index := BuildingIndex.new()
 			index.configure(map, plans)
 			var said := "a house nobody entered, its street face %s, Discovery %s" % ["hidden" if street == "covered" else "open", "on" if on else "off"]
-			check_eq(index.fits("home", ["home"], [[0.0, 0.0]], Vector2.ONE), not on, said + ": whether its plan may stand")
+			check_eq(index.fits("home", ["home"], [[0.0, 0.0]], Vector2.ONE), true, said + ": its plan may stand")
 			check(not map.layout.ground.building_sockets.has("home"), said + ": it stands without a plan here")
 			check_eq(pavement(map).size(), 1 if on else 2, said + ": the pavement before it")
 			check_eq(entry_width(map) > 0.0, not on and street.is_empty(), said + ": the trodden entry")

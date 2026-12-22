@@ -316,7 +316,7 @@ func space_streamed(map: MapCatalogue, space: StringName) -> bool:
 	if str(record.get("display", "")) != "miniature" or not SpaceSchema.front_stair(record).is_empty():
 		return false
 	for id: String in record.get("members", []):
-		if drawn(id):
+		if drawn(id) or BuildingIndex.outside_stands(map, id):
 			return true
 	return false
 

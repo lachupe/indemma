@@ -220,6 +220,19 @@ static func hang_all(view: Node3D, room_id: String, catalogue: MapCatalogue, ove
 		for side: int in range(Grid.SIDES.size()):
 			InsideOnly.tag_leaves(view as MapRoomView, side)
 
+static func hang_listed(view: MapRoomView, room_id: String, catalogue: MapCatalogue, ways: PackedStringArray) -> void:
+	var holder := Node3D.new()
+	holder.name = HOLDER
+	view.add_child(holder)
+	for listed: String in ways:
+		var way := make(TypedRead.dict(WayRecords.sides(catalogue), listed.get_slice(" ", 0)), listed.get_slice(" ", 1), MapLayout.room_scale(catalogue.layout, room_id))
+		if way == null:
+			continue
+		holder.add_child(way)
+		way.stand_on(Placement.view_ground(view))
+		way.frame_node(Placement.view_ground(view))
+		way.follow(catalogue, doors_in(way.get_tree()) if way.is_inside_tree() else null, DiscoveryPolicy.of(catalogue))
+
 static func over_walls(catalogue: MapCatalogue, overlay: MapOverlay) -> Dictionary:
 	if overlay == null:
 		return {}

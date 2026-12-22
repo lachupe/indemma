@@ -14,6 +14,7 @@ var ladder: RoomLadder = RoomLadder.new(self)
 var desired: Array[String] = []
 var pending: Array[String] = []
 var far_rooms: Dictionary[String, bool] = {}
+var far_houses: Dictionary[String, bool] = {}
 var _far_stale: bool = true
 var _far_cells: int = 0
 var radius: int:
@@ -530,7 +531,7 @@ func follow_reach() -> void:
 
 func aim_far() -> void:
 	_far_cells = DrawReach.far_cells("", regime == ViewRegime.EYES)
-	far_rooms = rooms_within(_far_cells)
+	look_far(_far_cells)
 	_far_stale = true
 
 func follow_far() -> void:
@@ -539,11 +540,17 @@ func follow_far() -> void:
 		return
 	_far_stale = false
 	_far_cells = cells
-	far_rooms = rooms_within(cells)
+	look_far(cells)
 	roofing.follow_far()
 	local_spaces.follow_far()
 
-func rooms_within(cells: int) -> Dictionary[String, bool]:
+func look_far(cells: int) -> void:
+	far_rooms = rooms_within(cells, catalogue.drawn)
+	far_houses.clear()
+	if catalogue.discovering():
+		far_houses = rooms_within(cells, func(id: String) -> bool: return BuildingIndex.outside_only(catalogue, id))
+
+func rooms_within(cells: int, shown: Callable) -> Dictionary[String, bool]:
 	var found: Dictionary[String, bool] = {}
 	if catalogue == null or not catalogue.rooms.has(current):
 		return found
@@ -552,7 +559,7 @@ func rooms_within(cells: int) -> Dictionary[String, bool]:
 	var middle: Vector2 = layout.centre_of(current)
 	for level: int in levels_drawn(current):
 		for candidate: String in RectIndex.near_point(layout, middle, float(cells), frame, level):
-			if not layout.deathtrap(candidate) and catalogue.drawn(candidate) and StoreyRead.drawn_with(layout, candidate, current):
+			if not layout.deathtrap(candidate) and shown.call(candidate) == true and StoreyRead.drawn_with(layout, candidate, current):
 				found[candidate] = true
 	return found
 

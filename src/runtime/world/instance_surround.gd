@@ -420,12 +420,14 @@ static func gather_some(state: Dictionary, until: int) -> bool:
 	while at < rooms.size():
 		var id: String = rooms[at]
 		at += 1
-		if catalogue.drawn(id):
+		var known := catalogue.drawn(id)
+		if known or BuildingIndex.outside_stands(catalogue, id):
 			var sky: String = BakedRooms.look_sky(catalogue, id)
-			kinds[id] = sky
-			counts[sky] = counts.get(sky, 0) + 1
-			if sky == UNDERGROUND:
-				under.append(id)
+			if known:
+				kinds[id] = sky
+				counts[sky] = counts.get(sky, 0) + 1
+				if sky == UNDERGROUND:
+					under.append(id)
 			var rect: Rect2 = SurroundMesh.window_rect(layout.rect_of(id), origin)
 			var floor_y: float = RectIndex.room_transform(layout, id, space, origin).origin.y
 			var hole: Dictionary = {"rect": rect, "floor": floor_y, "sky": sky}
@@ -463,7 +465,7 @@ static func gather_some(state: Dictionary, until: int) -> bool:
 				hole["sea"] = true
 				state["has_sea"] = true
 			holes.append(hole)
-			if overlay != null:
+			if overlay != null and known:
 				var resolved: Dictionary = overlay.resolve(catalogue, id)
 				if resolved.get("ceiling_unseen") == true and not (resolved.get("ceiling_rise") is float or resolved.get("ceiling_rise") is int):
 					hole["dark"] = true

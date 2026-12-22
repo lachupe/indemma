@@ -153,7 +153,7 @@ func fits(anchor: String, rooms: Array, offsets: Array, plot: Vector2, spans: Ar
 	for i: int in rooms.size():
 		var id: String = rooms[i]
 		var offset := TypedRead.arr_of(offsets[i])
-		if not catalogue.drawn(id) or BakedRooms.sky(catalogue, id) != BakedRooms.ROOFED or offset.size() != 2:
+		if not catalogue.placed(id) or BakedRooms.sky(catalogue, id) != BakedRooms.ROOFED or offset.size() != 2:
 			return false
 		if layout.frame_of(id) != layout.frame_of(anchor) or layout.cell_of(id).z != layout.cell_of(anchor).z:
 			return false
@@ -205,14 +205,14 @@ func resolve(candidates: Dictionary) -> Dictionary:
 		var plan := TypedRead.dict(candidates, anchor)
 		var members := TypedRead.arr(plan, "rooms")
 		var level := RectIndex.authored_cell(catalogue.layout, anchor).z
-		var cluster := building(key_of(anchor))
+		var cluster := building(key_held(anchor))
 		if cluster.is_empty():
 			continue
 		var part := on_level(cluster, level, level, catalogue.layout)
 		var rooms := TypedRead.arr(part, "rooms")
 		if TypedRead.text(part, "anchor") != anchor or rooms.size() != members.size():
 			continue
-		if not members.all(func(id: String) -> bool: return rooms.has(id) and key_of(id) == key_of(anchor)):
+		if not members.all(func(id: String) -> bool: return rooms.has(id) and key_held(id) == key_held(anchor)):
 			continue
 		accepted[anchor] = plan
 		var floor := SpaceRead.floor_in_frame(catalogue.layout, anchor, catalogue.layout.frame_of(anchor))
@@ -247,7 +247,44 @@ func resolve(candidates: Dictionary) -> Dictionary:
 			continue
 		for member: String in rooms:
 			fronts[member] = frame
-	return {"crowns": accepted, "owners": owners, "finishes": finishes, "fronts": fronts, "sockets": sockets}
+	return {"crowns": accepted, "owners": owners, "finishes": finishes, "fronts": fronts, "sockets": sockets, "sights": sights(accepted)}
+
+func sights(houses: Dictionary) -> Dictionary:
+	var found := {}
+	for anchor: String in houses:
+		var near: Dictionary[String, bool] = {}
+		for room: String in TypedRead.arr(TypedRead.dict(houses, anchor), "rooms"):
+			near[room] = true
+			for side: int in Grid.SIDES.size():
+				for other: String in catalogue.layout.beside(room, side):
+					near[other] = true
+		found[anchor] = near.keys()
+	return found
+
+static func outside_stands(map_data: MapCatalogue, id: String) -> bool:
+	if map_data == null or not map_data.discovering():
+		return false
+	var house := TypedRead.text(resolved(map_data, "owners"), id)
+	return not house.is_empty() and TypedRead.arr(resolved(map_data, "sights"), house).any(func(near: String) -> bool: return map_data.drawn(near))
+
+static func outside_only(map_data: MapCatalogue, id: String) -> bool:
+	return outside_stands(map_data, id) and not map_data.drawn(id)
+
+static func outer_edge_stands(map_data: MapCatalogue, one: String, other: String) -> bool:
+	if not map_data.discovering():
+		return false
+	var owners := resolved(map_data, "owners")
+	return TypedRead.text(owners, one) != TypedRead.text(owners, other) and (outside_stands(map_data, one) or outside_stands(map_data, other))
+
+static func houses_seen_from(map_data: MapCatalogue, rooms: Array) -> Array[String]:
+	var found: Array[String] = []
+	var seen_from := resolved(map_data, "sights")
+	var houses := resolved(map_data, "crowns")
+	for anchor: String in seen_from:
+		if rooms.any(func(id: String) -> bool: return TypedRead.arr(seen_from, anchor).has(id)):
+			for room: String in TypedRead.arr(TypedRead.dict(houses, anchor), "rooms"):
+				found.append(room)
+	return found
 
 static func refused(map_data: MapCatalogue, plans: Dictionary, in_use: Dictionary) -> Array[String]:
 	var accepted := TypedRead.dict(in_use, "crowns")
@@ -411,7 +448,10 @@ func _held() -> Dictionary:
 	return catalogue.layout.buildings if catalogue != null and catalogue.layout != null else {}
 
 func key_of(id: String) -> String:
-	if catalogue == null or not catalogue.drawn(id):
+	return key_held(id) if catalogue != null and (catalogue.drawn(id) or outside_stands(catalogue, id)) else ""
+
+func key_held(id: String) -> String:
+	if catalogue == null or not catalogue.placed(id):
 		return ""
 	if planned_keys.has(id):
 		return planned_keys[id]
@@ -488,12 +528,16 @@ static func front_of(roof: Dictionary, from: Array) -> Array:
 class Seen extends RefCounted:
 	var top: int
 	var body: String
+	var map: MapCatalogue
 
-	func _init(highest: int, room: String) -> void:
+	func _init(highest: int, room: String, known_by: MapCatalogue = null) -> void:
 		top = highest
 		body = room
+		map = known_by
 
 	func shows(layout: MapLayout, room: String) -> bool:
+		if map != null and map.discovering() and not map.drawn(room):
+			return false
 		if layout.frame_of(room) != layout.frame_of(body) or layout.storey_of(room) > top:
 			return false
 		if not layout.realised(room):
