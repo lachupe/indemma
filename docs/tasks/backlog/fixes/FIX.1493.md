@@ -5,11 +5,17 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Shaders track"
 verification: {"test": "capture_console_smoke: after #hide cover no clutter piece of either layer is drawn in the shot's frame, #hide none brings both back, and each shot reply carries the clutter layers' totals and caps"}
 topic_plan: "docs/plan/shader-track.md"
 fast_check: "tests/capture_console_smoke.gd"
 deep_check: "PERF.179's proof runs on the test machine with @hide figure,particles,boats,cover; the first view 5939 with the clutter shown reports its totals"
+implementers: ["6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "Shaders track"]
+stage: "in-progress"
+branch: "fix/1493-capture-cover-1222"
+worktree: "mume3d-capture-cover-1493"
+stage_note: "worker builds the #hide cover layer and the reply's clutter totals; no Godot until the capture slot"
+assignment: {"session": "6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "name": "Shaders track", "machine": "archalpha", "worktree": "mume3d-capture-cover-1493", "branch": "fix/1493-capture-cover-1222", "started": "2026-12-22T10:18:45Z"}
 ---
 
 # FIX.1493 — Captures draw the ground clutter, whose chunks fill a shared budget in thread order, and cannot leave it out
