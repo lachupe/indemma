@@ -35,6 +35,7 @@ func run() -> void:
 	house_skirt_rule()
 	causeway_rule()
 	front_walks()
+	settlement_rule()
 	roof_ownership_rule()
 	print("Structure dial smoke: %d checks" % checks_run)
 	end_test(1 if failed else 0)
@@ -883,3 +884,15 @@ func causeway_rule() -> void:
 			var at := Vector3(point.x, 0, point.y)
 			check(faces.intersect_segment(at + Vector3.UP, at + Vector3.DOWN).is_empty(), "retaining masonry crosses the walking line")
 	room.free()
+
+func settlement_rule() -> void:
+	var space := "space:bree"
+	var row := {"id": "gem.bree", "gem": "instance_front", "space": space, "drawn": true, "laid": true, "settlement": true,
+		"rooms": {"117063": "away", "117097": "away"}}
+	var surface := preload("res://src/shared/map/world_surface.gd").new()
+	surface.read_sockets({"list": [row]})
+	var layout := MapLayout.new(MapCatalogue.new())
+	layout.ground = GroundHeight.new()
+	layout.ground.land.surface = surface
+	for road: String in ["117097", "117063"]:
+		check(GemStand.way_piece(layout, {}, space, road) == GemStand.FRONTED, "Both roads share the drawn town")

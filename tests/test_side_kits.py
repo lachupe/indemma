@@ -297,8 +297,8 @@ class UnderRock(unittest.TestCase):
             self.assertNotIn(kit["files"]["wall"], sk.WINDOW_PANELS)            # every kit with a window panel has a solid one
         sk.use({"edges": [], "kit_table": {"elven_house": row}})
         try:
-            face = {"look": ["", -1.0, "", [1.0, 1.0, 1.0]], "kit": "elven_house", "under_rock": True}
-            files = {sk.file_of("worked", sk.DETAIL, face, "k", "a", i) for i in range(20)}
+            face = {"look": ["", -1.0, "", [1.0, 1.0, 1.0]], "kit": "elven_house", "under_rock": True, "family": "worked"}
+            files = {sk.file_of(sk.DETAIL, face, "k", "a", i) for i in range(20)}
             self.assertEqual(files, {wall_kits.kit_file("elven_house/wall-plain")})
         finally:
             sk.use({"edges": []})
@@ -344,14 +344,14 @@ class NoFallbackKit(unittest.TestCase):
 
     def test_a_worked_face_with_no_kit_look_or_stated_dungeon_stops_the_bake(self):
         with self.assertRaises(sk.NoKit):
-            sk.file_of("worked", sk.WALL, {"look": self.PLAIN, "kit": ""}, "a:east|", "a", 0)
+            sk.file_of(sk.WALL, {"look": self.PLAIN, "kit": "", "family": "worked"}, "a:east|", "a", 0)
 
     def test_a_stated_dungeon_is_the_dungeon_kit_and_rock_the_cave_kit(self):
         # the face's pack as the edge bake writes it (KitFace.face_pack(), r8a)
-        self.assertTrue(sk.file_of("worked", sk.WALL, {"look": self.PLAIN, "kit": "", "walls": "dungeon", "pack": sk.wall_kits.packs()["worked"]}, "k", "a", 0).startswith(sk.wall_kits.packs()["worked"] + "/"))
-        self.assertTrue(sk.file_of("natural", sk.WALL, {"look": self.PLAIN, "kit": ""}, "k", "a", 0).startswith(sk.wall_kits.packs()["natural"] + "/"))
+        self.assertTrue(sk.file_of(sk.WALL, {"look": self.PLAIN, "kit": "", "walls": "dungeon", "pack": sk.wall_kits.packs()["worked"], "family": "worked"}, "k", "a", 0).startswith(sk.wall_kits.packs()["worked"] + "/"))
+        self.assertTrue(sk.file_of(sk.WALL, {"look": self.PLAIN, "kit": "", "family": "natural"}, "k", "a", 0).startswith(sk.wall_kits.packs()["natural"] + "/"))
         # a rock face on a side laid worked (a house cut into a cave) is its own rock, not the dungeon kit
-        self.assertTrue(sk.file_of("worked", sk.WALL, {"look": self.PLAIN, "kit": "", "family": "natural", "pack": sk.wall_kits.packs()["natural"]}, "k", "b", 0).startswith(sk.wall_kits.packs()["natural"] + "/"))
+        self.assertTrue(sk.file_of(sk.WALL, {"look": self.PLAIN, "kit": "", "family": "natural", "pack": sk.wall_kits.packs()["natural"]}, "k", "b", 0).startswith(sk.wall_kits.packs()["natural"] + "/"))
 
     def test_a_look_only_walls_outer_face_wears_the_look_outside_too(self):
         world, edges = house_map(kit="", look="timber")
@@ -360,7 +360,7 @@ class NoFallbackKit(unittest.TestCase):
         lone.pop("outside_kit", None)
         rec = sk.record({"rooms": world, "underground": ()}, lone)
         self.assertEqual(rec["faces"]["b"]["look"][2], "timber")
-        self.assertTrue(sk.file_of("worked", sk.WALL, rec["faces"]["b"], lone["key"], "b", 0).startswith(sk.LOOK + "timber/"))
+        self.assertTrue(sk.file_of(sk.WALL, rec["faces"]["b"], lone["key"], "b", 0).startswith(sk.LOOK + "timber/"))
 
 
 class Buildings(unittest.TestCase):
@@ -414,6 +414,27 @@ class Buildings(unittest.TestCase):
         self.assertFalse([p for p in result["pieces"]["f:east|h:west"] if p.role == sk.LINING], "a whole wall is finished on both faces")
         depth = sk.table(sk.names(walls))["meshes"]["kit:" + wall_kits.kit_file(run)]["depth"]
         self.assertEqual(depth, 1.0, "a whole wall stands at its full depth")
+
+    def test_two_families_on_one_side_each_stand_in_their_own_kit(self):
+        run = "../props/meshy-desolation-models/Ruin_Wall_Mannish_Run"
+        sk.use({"edges": [], "kit_table": dict(KIT_TABLE, mannish_ruined={"base": "worked", "files": {"wall": run, "wall_detail": run},
+                                                                          "variants": {}, "share": 1.0, "own": [1.0, 1.0, 1.0], "whole": ["wall", "wall_detail"]})})
+        for kit, wall in (("dwarven", "wallkits/dwarven/"), ("mannish_ruined", wall_kits.kit_file(run))):
+            hall, cave = dict(stone("cave", kit), inner=True), face()
+            for on_a, on_b, owner in ((hall, cave, "c"), (cave, hall, "f")):
+                with self.subTest(kit=kit, owner=owner):
+                    rooms, edges = cave_map(on_b)
+                    edges[0].update(kit_a=on_a, owned_by={"room": owner, "by": "cave"})
+                    _, result = self.flat((rooms, edges))
+                    slots = {}
+                    for p in result["pieces"]["f:east|c:west"]:
+                        if p.role in (sk.KIT, sk.LINING):
+                            slots.setdefault((round(p.u, 3), round(p.y, 3)), []).append(p.mesh)
+                    self.assertTrue(slots)
+                    for stood in slots.values():
+                        self.assertEqual(len(stood), 2, stood)
+                        self.assertEqual(sum("cavekit/" in mesh for mesh in stood), 1, stood)
+                        self.assertEqual(sum(wall in mesh for mesh in stood), 1, stood)
 
     def test_every_closed_kit_side_is_closed_on_both_faces(self):
         for kit, look in (("dwarven", ""), ("", "timber"), ("elven_house", ""), ("", "")):

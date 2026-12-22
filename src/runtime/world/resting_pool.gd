@@ -76,7 +76,7 @@ func wake(id: String) -> void:
 	wall_fade.look_again(id, view)
 	if view.ceiling != null:
 		view.set_ceiling(roofing.ceilings)
-	elif roofing.ceilings and view.sky != BakedRooms.OPEN:
+	elif roofing.ceilings and view.ceiled:
 		roofing.ceilings_pending.append(id)
 	woken_count += 1
 	if view.rung == RoomRung.PROPS:

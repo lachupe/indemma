@@ -221,6 +221,39 @@ class Made(unittest.TestCase):
         self.assertEqual(given, [stated])
         self.assertEqual(len(told), 1)
 
+    def test_the_side_stage_told_by_hand_stops_on_a_dike_too(self):
+        from bake.side_pieces import side_pieces
+        codes = []
+        for told in ([], ["space:t: its dike is whole ground by 7 A House"]):
+            made = ({"dikes": told, "failures": {}}, [], "")
+            with mock.patch.object(side_pieces, "stage", return_value=made), mock.patch("bake.cave_shell.shell_members.shell_record"), \
+                    mock.patch("bake.people.people_pieces.stored_ids"), mock.patch("builtins.print"):
+                codes.append(side_pieces.main(["--map", ""]))
+        self.assertEqual(codes, [0, 1])
+
+    def test_the_sides_of_a_town_know_whether_its_land_is_dug(self):
+        from bake.side_pieces import side_pieces
+        table, told = self.table(), {}
+        table["edges"] = [{"a": "a", "b": "", "dir_a": "north", "dir_b": "", "kind": "closed", "key": "a:north|", "closure_a": {"kind": "none"}}]
+        facts = {r: {"x": 0, "y": 0, "z": 0, "terrain": "FIELD", "region": "r", "name": "A Street", "text": ""} for r in town()}
+        run = side_pieces.run
+        for stated in ({}, {"space:t": works()}):
+            with mock.patch.object(side_pieces, "run", side_effect=lambda world, *a, **k: told.setdefault(bool(stated), world["diked"]) and None or run(world, *a, **k)):
+                side_frames.lay_frames(side_frames.pw.make_world(facts), dict(table, frames={"space:t": table["frames"]["space:t"]}),
+                                       lands=fl.make_all(table, works=stated))
+        self.assertEqual(told, {False: False, True: True})
+
+    def test_a_side_whose_line_the_dike_takes_keeps_no_course(self):
+        rows = town()
+        land = fl.make(rows, works=works())
+        here = {"b": {"rect": fl.lattice_rect(rows["b"])}}
+        own = {"a": "b", "b": "", "dir_a": "south", "key": "own"}
+        taken, half = dict(own, key="taken", stretch=[[0.5, -1.5], [2.5, -1.5]]), dict(own, key="half", stretch=[[1.5, -1.5], [1.5, 1.0]])
+        edges = {e["key"]: e for e in (own, taken, half)}
+        sides = {key: {"blocker": "fence"} for key in edges}
+        self.assertEqual(side_frames.drop_keys(edges, sides, edges, here, land=land), {"taken"})
+        self.assertEqual(side_frames.drop_keys(edges, sides, edges, here, land=fl.make(rows)), set())
+
     def test_the_release_stops_and_names_the_place(self):
         from bake.side_pieces import side_pieces
         made = ({"dikes": ["space:t: its dike is whole ground by 7 A House"], "failures": {}}, [], "")

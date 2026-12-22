@@ -38,6 +38,7 @@ func run() -> void:
 	for name: String in MODELS:
 		check_model(map, view, name, int(MODELS[name]))
 		check_doorless(map, view, name)
+	check_front_of_a_place(map, view)
 	check_one_state_from_both_rooms(map, view)
 	view.queue_free()
 	await process_frame
@@ -89,6 +90,23 @@ func check_doorless(map: MapCatalogue, view: MapRoomView, name: String) -> void:
 		"%s lists no piece it no longer holds" % name)
 	root.remove_child(icon)
 	icon.free()
+
+func check_front_of_a_place(map: MapCatalogue, view: MapRoomView) -> void:
+	for case: Array in [["north", 1], ["west", 0]]:
+		var direction: String = case[0]
+		var place := LocalSpaceRoot.new()
+		place.catalogue = map
+		place.space = &"space:a-fortress"
+		place.entry = {"room": "1", "dir": direction}
+		root.add_child(place)
+		var icon := PortalIcon.new()
+		place.add_child(icon)
+		check(icon.place_model("res://assets/props/meshy-houses/Small_Cabin.glb", 12.0, 12.0, INF, 0.0, true, "Model"), "a model at a place's front draws")
+		check(not SpaceRead.house_model(map.layout, place.space), "the place is no house space")
+		check(BuildingFront.hang_leaves(place, icon) == case[1], "%s: a place's front hangs its model's leaf where the way shuts, and drops it where it does not" % direction)
+		check(HouseDoor.leaves_of(view, direction).size() == case[1], "%s: the door state finds that leaf" % direction)
+		root.remove_child(place)
+		place.free()
 
 func check_one_state_from_both_rooms(map: MapCatalogue, view: MapRoomView) -> void:
 	const DoorStateScript = preload("res://src/runtime/features/door_state.gd")

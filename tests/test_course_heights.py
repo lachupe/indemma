@@ -27,6 +27,17 @@ class OneHeight(unittest.TestCase):
         self.assertGreaterEqual(course_heights.height_of("fence"), 1.0)
         self.assertGreaterEqual(course_heights.height_of("palisade"), course_heights.height_of("fence"))
 
+    def test_a_towns_hedge_stands_at_the_height_it_is_given(self):
+        import random
+        line = side_pieces.Geo("a:north|", (0.0, 0.0), (16.0, 0.0), (0.0, 1.0), -1.6, 1.6, side_pieces.sc.run_course("a:north|", 1, 3.2))
+        own = course_heights.height_of("hedge")
+        for height in (own, own / 2.0):
+            laid = side_bodies.lay_hedge(side_pieces, line, random.Random(1), {}, False, height)
+            mean = sum(p.h for p in laid) / len(laid)
+            self.assertAlmostEqual(mean, height, delta=height * 0.15)
+            wide = 2.0 * max(p.wr for p in laid)
+            self.assertLessEqual(line.L / len(laid), wide, "no gap between two bushes")
+
 
 if __name__ == "__main__":
     unittest.main()
