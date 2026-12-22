@@ -73,6 +73,7 @@ func _init(explorer_ports: Contexts) -> void:
 	ports = explorer_ports
 	audio = AudioCommand.new(explorer_ports)
 	engine.send = send_line
+	places.engine = engine
 	engine.game_var = game_var
 	engine.var_set = on_var_set
 	engine.said.connect(func(text: String, bad: bool) -> void:
@@ -204,8 +205,8 @@ func _init(explorer_ports: Contexts) -> void:
 		func(_a: String, _c: Dictionary) -> void: session_controller.save_mobs(), "Developer", "Save the mob database")
 	add("slot", "#slot N: press cell N of the action bar (bind a key to it: #bind 1=#slot 1) · #slot N SKILL · #slot N [-ask [LABEL:]] [NAME]=COMMAND: a skill or spell, or a command line, put on cell N (1-12 its skills and spells, 13-24 its commands row; Settings › Client Settings › Slots & Quick does the same); -ask: a click asks for input under LABEL (the cell's name where none) and runs COMMAND with it as $0, $1 ...", func(args: String, _c: Dictionary) -> void: put_slot(args), "Slots", "Cell")
 	add("unslot", "#unslot N: empty cell N of the action bar", func(args: String, _c: Dictionary) -> void: put_slot(args.strip_edges() + " " + EMPTY_SLOT), "Slots", "Empty a cell")
-	add("quick", QuickButtons.QUICK_HELP, func(args: String, context: Dictionary) -> void: quick_reply(ports.ui.hud.quick.quick_command(args, kept_values(context))), "Slots", "Quick button")
-	add("unquick", QuickButtons.UNQUICK_HELP, func(args: String, _c: Dictionary) -> void: quick_reply(ports.ui.hud.quick.unquick_command(args)), "Slots", "Remove a quick button")
+	add("quick", QuickButtons.QUICK_HELP, quick, "Slots", "Quick button")
+	add("unquick", QuickButtons.UNQUICK_HELP, unquick, "Slots", "Remove a quick button")
 	add("calls", "#calls: the group's six calls (flee, rescue, disengage, wait, ride, go) in a list over the fight bar; again closes it",
 		func(_a: String, _c: Dictionary) -> void: toggle_calls(), "Group", "Calls")
 	add("show", "#show ZONE [TEXT]: TEXT (in an action, the line it matched where none is given) shown in ZONE: log, comms, combat,"
@@ -226,6 +227,7 @@ func _init(explorer_ports: Contexts) -> void:
 const EDITS: PackedStringArray = ["earlier", "later", "clear", "word", "backspace", "copy", "paste", "page-up", "page-down"]
 var audio: AudioCommand
 var scripts := ClientScripts.new()
+var places := QuickPlaces.new()
 var land_zones: ZoneController
 
 func toggle_calls() -> void:
@@ -239,6 +241,34 @@ static func kept_values(context: Dictionary) -> Dictionary:
 		var values: Dictionary = held
 		return values
 	return {}
+
+func quick(args: String, context: Dictionary) -> void:
+	if QuickLine.head_of(args).place.is_empty():
+		quick_reply(ports.ui.hud.quick.quick_command(args, kept_values(context)))
+	else:
+		quick_reply(places.save(args))
+	if args.strip_edges().is_empty():
+		engine.said.emit(places.listing(), false)
+
+func unquick(args: String, _context: Dictionary) -> void:
+	quick_reply(ports.ui.hud.quick.unquick_command(args) if QuickLine.head_of(args).place.is_empty() else places.take(args))
+
+func start_places() -> void:
+	places.playing = func() -> bool: return ports.session.gate.playing()
+	places.names_of = room_names
+	places.chars = func() -> RoomChars: return ports.session.room_chars
+	places.objects = func() -> GroundItems: return ports.session.room_objects
+	places.start(ports.ui.hud.quick, func() -> Array: return [ports.body_view.body_room, ports.body_view.body_placed(),
+		ports.map.loading(), ports.map.catalogue().get_instance_id() if ports.map.catalogue() != null else 0])
+
+func room_names(word: String) -> PackedStringArray:
+	var map: MapCatalogue = ports.map.catalogue()
+	if map == null or ports.map.loading() or session_controller == null:
+		return PackedStringArray()
+	if word != QuickLine.HERE:
+		return QuickPlaces.room_names(map, session_controller.navigator.room_of_reference(word))
+	var known: bool = ports.body_view.body_placed() or not ports.session.gate.playing()
+	return QuickPlaces.room_names(map, ports.body_view.body_room if known else "")
 
 func quick_reply(reply: QuickButtons.Reply) -> void:
 	if not reply.text.is_empty():
@@ -376,6 +406,7 @@ func setup() -> void:
 		cells.edit_slot = open_slot
 	ports.ui.hud.action_bar.engine = engine
 	ports.ui.hud.quick.run = func(command: String, values: Dictionary) -> void: run(command, values)
+	start_places()
 	ports.ui.hud.frame.run = func(command: String) -> void: run(command)
 	ports.ui.console.dismiss_foreground = escape_contexts
 	_poll.name = "RulesPoll"
@@ -391,6 +422,7 @@ func setup() -> void:
 ## frees: the runner, its engine and profiles were alive at exit (console_lines_smoke's leak count).
 func release() -> void:
 	engine.handlers.clear()
+	places.release()
 	engine.help.clear()
 	engine.send = Callable()
 	engine.game_var = Callable()
@@ -1187,12 +1219,15 @@ func lay_bindings() -> PackedStringArray:
 	var resolver: InputBindings = bindings()
 	resolver.group_of = engine.group_of
 	engine.shipped = ConfigTree.system()
+	places.read()
 	engine.check_bind = resolver.refusal
 	engine.developer = func() -> bool: return resolver.developer
 	return resolver.lay(engine.own_layers())
 
 func on_changed(_kind: String, layer: InputProfile) -> void:
 	save(layer)
+	if _kind == "quicks":
+		places.read()
 	if _kind == "includes":
 		for line: String in engine.restack():
 			ports.ui.console.write_to("info", "Rules: " + line, "#c4a000")
@@ -1276,6 +1311,7 @@ func import_file(args: String) -> void:
 	for label: String in trial.buttons:
 		into.button_icons.erase(label)
 	into.buttons.merge(trial.buttons, true)
+	into.quicks.merge(trial.quicks, true)
 	into.button_icons.merge(trial.button_icons, true)
 	for named: String in trial.includes:
 		if named != ConfigTree.CORE and not into.includes.has(named):
@@ -1286,8 +1322,8 @@ func import_file(args: String) -> void:
 	errors.append_array(engine.restack())
 	engine.start_vars()
 	main_menu.lay_keys(main_menu.key_profile())
-	engine.said.emit("Imported %d aliases, %d bindings, %d variables, %d actions, %d buttons and %d lists into %s from %s.%s" % [
-		trial.aliases.size(), trial.bindings.size(), trial.vars.size(), trial.actions.size(), trial.buttons.size(), trial.lists.size(),
+	engine.said.emit("Imported %d aliases, %d bindings, %d variables, %d actions, %d buttons, %d quick buttons and %d lists into %s from %s.%s" % [
+		trial.aliases.size(), trial.bindings.size(), trial.vars.size(), trial.actions.size(), trial.buttons.size(), trial.quicks.size(), trial.lists.size(),
 		into.name, path.get_file(), ("\n" + "\n".join(errors)) if not errors.is_empty() else ""], not errors.is_empty())
 
 ## #export [FILE]: every rule of both profiles to one file of Client commands.

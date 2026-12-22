@@ -1,11 +1,11 @@
 class_name InputProfile
 extends RefCounted
 
-const KINDS: Array[String] = ["aliases", "bindings", "vars", "buttons", "actions"]
+const KINDS: Array[String] = ["aliases", "bindings", "vars", "buttons", "quicks", "actions"]
 const KIND_OF_VERB: Dictionary[String, String] = {"alias": "aliases", "bind": "bindings", "list": "bindings", "var": "vars",
-	"button": "buttons", "action": "actions"}
+	"button": "buttons", "quick": "quicks", "action": "actions"}
 const KIND_TITLES: Dictionary[String, String] = {"aliases": "Aliases", "bindings": "Keys and clicks", "vars": "Variables",
-	"buttons": "Buttons", "actions": "Actions, gags, levels and marks"}
+	"buttons": "Buttons", "quicks": "Quick buttons of places", "actions": "Actions, gags, levels and marks"}
 const RULE_VERBS: Array[String] = ["action", "gag", "level", "mark", "reaction", "event"]
 const ZONES: Array[String] = ["log", "comms", "toast"]
 const LABEL_LETTERS: int = 16
@@ -20,6 +20,7 @@ var vars: Dictionary[String, String] = {}
 var lists: Dictionary[String, String] = {}
 var buttons: Dictionary[String, String] = {}
 var button_icons: Dictionary[String, String] = {}
+var quicks: Dictionary[String, QuickLine] = {}
 var actions: Dictionary[String, Dictionary] = {}
 var includes: Dictionary[String, int] = {}
 var lines: Dictionary[String, int] = {}
@@ -41,7 +42,8 @@ static func slug(text: String) -> String:
 	return out
 
 func is_empty() -> bool:
-	return aliases.is_empty() and bindings.is_empty() and vars.is_empty() and buttons.is_empty() and actions.is_empty()
+	return aliases.is_empty() and bindings.is_empty() and vars.is_empty() and buttons.is_empty() and quicks.is_empty() \
+		and actions.is_empty()
 
 func clear() -> void:
 	aliases.clear()
@@ -50,6 +52,7 @@ func clear() -> void:
 	lists.clear()
 	buttons.clear()
 	button_icons.clear()
+	quicks.clear()
 	actions.clear()
 	includes.clear()
 	lines.clear()
@@ -62,6 +65,7 @@ func take(other: InputProfile) -> void:
 	lists = other.lists
 	buttons = other.buttons
 	button_icons = other.button_icons
+	quicks = other.quicks
 	actions = other.actions
 	includes = other.includes
 	lines = other.lines
@@ -160,6 +164,8 @@ func define(line: String) -> String:
 		actions[action_key(action)] = action
 		taken_key = "action|" + action_key(action)
 		return ""
+	if parts[0] == "quick":
+		return define_quick(parts[1])
 	var icon: String = ""
 	if parts[0] == "button":
 		var split: Array[String] = split_icon(parts[1])
@@ -204,6 +210,18 @@ func define(line: String) -> String:
 			return "#%s does not belong in a rules file" % parts[0]
 	return ""
 
+func define_quick(args: String) -> String:
+	var quick: QuickLine = QuickLine.read(args)
+	if not quick.error.is_empty():
+		return quick.error
+	if quick.place.is_empty() or not quick.layer.is_empty():
+		return "#quick in a rules file wants -room ID, -mob WORD or -item WORD before LABEL=COMMAND"
+	if quick.place == QuickLine.ROOM and quick.word == QuickLine.HERE:
+		return "#quick -room in a rules file wants the room's id"
+	quicks[quick.key()] = quick
+	taken_key = "quick|" + quick.key()
+	return ""
+
 func keys() -> PackedStringArray:
 	var out: PackedStringArray = []
 	for named: String in includes:
@@ -218,6 +236,8 @@ func keys() -> PackedStringArray:
 		out.append("var|" + variable)
 	for label: String in buttons:
 		out.append("button|" + label)
+	for place: String in quicks:
+		out.append("quick|" + place)
 	for key: String in actions:
 		out.append("action|" + key)
 	return out
@@ -230,6 +250,7 @@ func held(key: String) -> Dictionary:
 		"list": return lists
 		"var": return vars
 		"button": return buttons
+		"quick": return quicks
 		"action": return actions
 	return {}
 
@@ -253,6 +274,8 @@ func line_of(key: String) -> String:
 			if is_section(id):
 				return "#button %s" % id
 			return "#button %s%s={%s}" % ["-icon %s " % button_icons[id] if button_icons.has(id) else "", id, buttons[id]]
+		"quick":
+			return quicks[id].line()
 		"action":
 			return action_line(actions[id])
 	return ""

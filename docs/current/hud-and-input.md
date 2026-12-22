@@ -83,9 +83,20 @@ back when the same label returns; `#quick N` presses it (Alt+1 to Alt+6 as shipp
 now. A new button takes a number that has been free for a second (`TAKEOVER_REST`) where there is one. Else it takes one
 just freed, which rests until that second is over, so a key pressed for the old button sends nothing. A button with the
 same command as the old one ("Rescue Sam · hurt", then "Rescue Bob · hurt", both `#rescue worst`) does not rest. The fight line keeps its place. A band too narrow leaves the last in
-that order undrawn (`QuickButtons.fit()`, asked by `Hud.fit_fight_row()`); nothing wraps. They are kept in no file and
+that order undrawn (`QuickButtons.fit()`, asked by `Hud.fit_fight_row()`); nothing wraps. The session buttons are kept in no file and
 go when the link drops or the character leaves the game (`SessionController.forget_features()`); the node counts their
 time itself, so nothing fires afterwards (`tests/quick_buttons_smoke.gd`).
+
+The same bar holds the saved place buttons (FEAT.370). `#quick -room [ID]|-mob WORD|-item WORD [-pri N] LABEL=COMMAND` is a
+rule of core.txt (`-char`: the character's file) that stands only while the body is in that room, a mob that answers to WORD
+is there (`RoomChars.answering()`, players left out), or a thing on the ground answers to it. `QuickLine` is the one parser
+of every `#quick` line; `QuickPlaces` indexes the lines by place and word, reads the room, the occupants and the ground on
+their own signals (`HudInputs`) and hands the bar what is present (`QuickButtons.show_present()`). They rank with the
+session buttons by the same rules, counted from when they came into presence; one pushed out returns when a place frees. A
+room is stored by its lasting key (`mume:`, else `mm:`). `data/config/system/places.txt` ships the few rooms whose own text
+shows what the map's note says to work; a player's line of the same room and label wins, and an empty command is off, which
+is what `#unquick` writes for a shipped one. The quick actions under the minimap (`SmartPanel`, `QuickStrip`) stay apart:
+their offers are ranked from the fight's state and can be armed, which no place line says (`tests/quick_places_smoke.gd`).
 
 The fight bar (`TargetBar`, `target_bar.gd`; FEAT.480, FEAT.592) is the MUME fight prompt and nothing else: in a fight it
 reads left to right the player's own hit points (a small bar and "66/66", or MUME's word where it gave no figures;
@@ -172,8 +183,8 @@ The config files (FEAT.575, ADR 0302, 0304, 0305; `ConfigTree`, the one owner of
 what order, fact `client.config_layers`). Three levels, later wins: **system < core < character**. The same order
 answers bindings, aliases, variables, actions and buttons (`CommandEngine.layers()`).
 
-- **System** supplies the bindings in `data/config/system/keys.txt` and the two door aliases `oe` and `ce`
-  in `aliases.txt`. A character always reads these first.
+- **System** supplies the bindings in `data/config/system/keys.txt`, the two door aliases `oe` and `ce`
+  in `aliases.txt` and the quick buttons of single rooms in `places.txt`. A character always reads these first.
 - **A character's file is the root** of what is read for that character: `config/characters/NAME.txt` under the user
   folder (NAME is `ProfileStore.plays_of()`, in small letters). It holds `#include core` and the character's own lines.
   A character with no file yet reads as a file holding `#include core` alone; with no character, `config/core.txt` is
@@ -299,7 +310,7 @@ has no place yet. A zone only shows.
 | Text | `#print`, `#show ZONE [TEXT]`, `#prompt`, `#send`, `#socials` |
 | Scripts | `#script [NAME [ARGS]\|stop [NAME]\|on\|off]`, `#gd EXPRESSION` |
 | Rules | `#alias`, `#action`, `#event`, `#gag`, `#bind`, `#var`, `#button` and their `#un…`, `#import`, `#export`, `#reload`, `#rules`, `#help` |
-| Slots | `#slot N` (press cell N), `#slot N SKILL`, `#slot N [-ask] NAME=COMMAND`, `#unslot N`, `#quick N` (press button N), `#quick [-for SECONDS] [-pri N] LABEL=COMMAND`, `#unquick LABEL` |
+| Slots | `#slot N` (press cell N), `#slot N SKILL`, `#slot N [-ask] NAME=COMMAND`, `#unslot N`, `#quick N` (press button N), `#quick [-for SECONDS] [-pri N] LABEL=COMMAND`, `#quick [-char] -room [ID]\|-mob WORD\|-item WORD [-pri N] LABEL=COMMAND` (saved), `#unquick LABEL`, `#unquick -room [ID]\|-mob WORD\|-item WORD LABEL` |
 | Project | `#createticket TEXT` |
 | Developer | `#dev editor\|mobs\|collector`, `#collect`, `#scouting`, `#loadmap [FOLDER]`, `#savemobs` |
 
