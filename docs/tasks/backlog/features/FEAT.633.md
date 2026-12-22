@@ -730,3 +730,7 @@ Obsolete except one item: main already holds the material table (data/house_kit/
 ## Note 2026-12-23
 
 2026-12-23: the track check and settlement study text (ADR 0448, 0449) is handed to the coordinator as docs/settlement-track-check-1221 @ 0cc01f482b, text only. Main merged in, two conflicts resolved, brought in line with ADR 0521. Review: HOLD at 6c8fc89686, LAND at 0cc01f482b, by a fresh indemma-reviewer agent (ae284a9e267a9feaa). This ticket stays open: the branch is not its kit work.
+
+## Package B on the bake package, 2026-12-23
+
+merge/house-b-on-bake2-1223 @ 19d19a7c0c8ad348d2d047be2c1c3af8f65ee298: pkg/house-b-1222 @ 98ed670111 merged onto prep/bake2-1222 @ 0c5c8ab2d8. 210 Python modules run; the merge's own two reds are mended. Still red: test_bree_crowns (waits for the found refresh) and test_kit_folders_forbid (main's own, PERF.205). Fresh review of the resolutions: LAND. Godot smokes and the found dry run: job houseb-smokes on the test machine, logs <storage>/mapedit-batch/1221/houseb/smokes; result not in at this note. Paused by the user's word; nothing else started.
