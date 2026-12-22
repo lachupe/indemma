@@ -12,36 +12,33 @@ verification: {}
 # FIX.1493 — Captures draw the ground clutter, whose chunks fill a shared budget in thread order, and cannot leave it out
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the Shader session (2026-12-22 11:13, board message 921c79515d91), after PERF.179's pinA/pinB comparison: "(3) Proof I ask for: leave the clutter out of the comparison, both layers (cover and grass). It is not PERF.179's subject and it hides ground. A new #hide layer "cover" in capture_looks.gd, beside FIX.1478's. Trap: CoverClutter sets its own visible every frame, so switch its `shown` as is done for SideDraw, and put it back in show_all(). Tools only, own small ticket, your two reviews before the run. FIX.1484 stays in both copies." And: "Please check first that a budget is reached at 5939; if it is not, this cause is wrong and I want to know." The user (2026-12-21): "Be tripple careful with teh screenshots."
+Outcome: a capture list can leave the ground clutter of both layers (cover and grass) out of its pictures with `#hide cover` (`@hide cover` in a verify_capture list), switched through CoverClutter's own `shown` and put back by show_all(); and each shot reply names, per clutter layer, its totals and the caps in force, so a run tells whether a cap was reached at a view. Nothing under src/ changes.
+Depends on: FIX.1478 (the #hide layers; this branch starts from its tip 9625fb7040).
+Constraints: FEAT.381 (shots aligned to 240 frames); FIX.1478's layer rules (a layer hides whole systems, show_all() restores each); tools only.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: none (a capture tool's switch; the clutter's budget stays CoverClutter's).
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- After `#hide cover`, no clutter piece of either layer (cover, grass) is drawn in the shot's frame; `#hide none`, or a hide list without cover, brings both layers back.
+- The layer is switched through CoverClutter.shown, which its frame step reads, never through `visible`, which that step overwrites every frame; show_all() puts `shown` back.
+- Each shot reply carries, per clutter layer, its totals (CoverClutter.totals()) and the caps in force for its tier (full and fill share), so a list can tell whether a cap was reached at a view.
+- Nothing under src/ changes.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Fast: tests/capture_console_smoke.gd (a `#hide cover` step: both layers' `shown` false and no clutter chunk drawn in the shot's frame; `#hide none`: `shown` true again; the reply's clutter entry present). Deep: PERF.179's proof runs on the test machine (main, branch, and the control only if they differ) with `@hide figure,particles,boats,cover`, the first view 5939 with the clutter shown for its totals.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- 2026-12-22: filed by the Shaders track lead from Shader's message 921c79515d91. PERF.179's pinA (main with FIX.1474, FIX.1475, FIX.1478) against pinB (the branch with the same): 17 of 23 views equal. At 5939 a leaf pile in pinA (box 654,25-686,41) is missing from pinB, and grass tufts in pinB (1139,315-1152,333 and 1109,395-1120,414) are missing from pinA (<storage>/topics/shaders-1221/179-shots/cmp-pinA-pinB.txt and diff-pinA-pinB/). Shader's reading of the cause, not proven: in src/runtime/world/cover_clutter.gd, build_chunk() leaves a piece out once _totals reaches the budget (within()); _totals grows in the order chunks are built; settle() builds whichever wanted chunk's worker plan is ready. So thread timing decides which chunk gets the last places, and a built chunk stays so: a longer settle (FIX.1484) does not change it. Unchecked: the runs' logs hold no clutter totals. The lead's reading adds a second timing path that needs no budget (read, not checked): CoverSettle.settle_row() drops a piece where open_cell() finds its cell claimed or under a foot, as known when that chunk's rows are settled. If the order-dependent budget holds, it is its own low-priority ticket (Shader, item 7), not this one.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-22 CET
+Commit: none yet
+Implemented: nothing yet
+Validation: none
+Next action: a worker builds it on fix/1493-capture-cover-1222 from 9625fb7040 (worktree mume3d-capture-cover-1493); two reviews before the proof runs.
+Blockers / unverified: none
