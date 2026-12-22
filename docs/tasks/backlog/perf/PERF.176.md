@@ -46,3 +46,7 @@ Fast: the facts contract check (tools/facts.py check, tests/test_fact_owners.py)
 ## Added scope 2026-12-22 (from PERF.126's review, F11)
 
 The shader catalogue covers res://src only. Add forbid rows for: a .gdshader outside src/ and tools/ that the game loads; a Shader embedded as a sub-resource in a .tres/.tscn (no file the catalogue can see); and ShaderMaterial resources whose shader is not a catalogue file. tools/ shaders (house lab) stay allowed.
+
+## Note 2026-12-22
+
+2026-12-22 06:20, lead: worker READY @ 8d137a736e, then the lead's 6649d17f76 names the follow-ups PERF.200 (the sun's shadow switch) and PERF.201 (SubViewport MSAA, adviser A7) in the known entries. Three rows: render.base_materials, render.global_features, render.shader_sources (the F11 scope; its owner is warm_materials.gd until PERF.126 lands, then shader_catalogue.gd:files or folded into render.shader_files). tools/facts.py: a forbid may name files patterns over the tree, and allow patterns. The facts check takes 82 s on the busy test machine (main's checker 90 s on the same tree). Plants: 16 of 16 red, green once removed (<storage>/topics/shaders-1221/176-notes.md). The plan's coverage table names the three rows. Fresh review next.
