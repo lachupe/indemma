@@ -354,7 +354,8 @@ func refresh_discovery_now(full: bool = false, visited: Array[String] = [], lear
 			ports.map.window().reload_visuals(true)
 	else:
 		ports.map.window().horizon.apply_discovery(ports.map.catalogue())
-		if not DiscoveryNeighbours.behind_hidden_ways(ports.map.catalogue(), changed).is_empty():
+		var behind: Array[String] = DiscoveryNeighbours.behind_hidden_ways(ports.map.catalogue(), visited, learned)
+		if not behind.is_empty():
 			ports.map.window().renew_house_ground()
 		# A room drawn now that the window has not built: seen from the eyes, or entered with no step.
 		if sight_changed or changed.any(func(id: String) -> bool: return ports.map.catalogue().drawn(id) and ports.map.window().view_of(id) == null):
@@ -366,6 +367,7 @@ func refresh_discovery_now(full: bool = false, visited: Array[String] = [], lear
 		var touched: Array[String] = []
 		touched.append_array(discovery_neighbours(visited))
 		touched.append_array(learned)
+		touched.append_array(behind)
 		# A secret way learned may make a space's way in known: the rooms walled against its footprint, or the room it
 		# stands inside, follow (DiscoveryNeighbours.spaces_beside(), FIX.38, FIX.39).
 		touched.append_array(DiscoveryNeighbours.spaces_beside(ports.map.catalogue(), learned))

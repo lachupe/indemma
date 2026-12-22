@@ -164,6 +164,7 @@ func run() -> void:
 	other_frame()
 	not_known_yet()
 	no_wall_laid()
+	built_again()
 	print("hidden_house_side_smoke: %s" % ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
 
@@ -189,9 +190,6 @@ func found_while_there() -> void:
 	check(way.shown not in [WayObject.WALLED, WayObject.COVER], "found while standing there, the way shows at once: %s" % way.shown)
 	draw.follow_discovery()
 	check(not draw.built.has(TILE), "and the wall is built again with its door")
-	var both := DiscoveryNeighbours.behind_hidden_ways(map, ["home"] as Array[String])
-	both.sort()
-	check_eq(both, ["home", "lane"] as Array[String], "the rooms on both sides of the wall are built again")
 	way.get_parent().free()
 	draw.free()
 
@@ -228,7 +226,6 @@ func not_known_yet() -> void:
 			var way := hung(map, "b")
 			check(way.shown != WayObject.WALLED, said + ": a wall without a plan keeps what fills its hole")
 			way.get_parent().free()
-		check("lane" in DiscoveryNeighbours.touched(map, ["home"] as Array[String]), "a visit builds the street again without a plan too")
 		policy.learn("home", "north")
 		check_eq(pavement(map).size(), 2, "found, the pavement opens without a plan too")
 
@@ -262,3 +259,15 @@ func no_wall_laid() -> void:
 		var street := hung(seen, "b")
 		check_eq(street.shown, WayObject.COVER, "%s: a visit to the house does not take the street's cover away" % kind)
 		street.get_parent().free()
+
+func built_again() -> void:
+	var map := town(way_row("", "covered"))
+	var none: Array[String] = []
+	var home: Array[String] = ["home"]
+	var lane: Array[String] = ["lane"]
+	var both: Array[String] = ["home", "lane"]
+	check_eq(DiscoveryNeighbours.behind_hidden_ways(map, lane, none), none, "a visit on the side that hides the door builds no room again")
+	for said: Array in [[home, none, "a visit on the side that shows it"], [none, home, "a find from the house"], [none, lane, "a find from the street"]]:
+		var again: Array[String] = DiscoveryNeighbours.behind_hidden_ways(map, said[0], said[1])
+		again.sort()
+		check_eq(again, both, "%s builds both rooms again" % said[2])

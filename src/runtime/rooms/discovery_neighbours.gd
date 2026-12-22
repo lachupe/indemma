@@ -30,20 +30,21 @@ static func touched(map: MapCatalogue, visited: Array[String]) -> Array[String]:
 		for other: String in BakedRooms.ids(map, id, "path_rooms"):
 			if other != id:
 				found[other] = true
-	for other: String in spaces_beside(map, visited) + behind_hidden_ways(map, visited):
+	for other: String in spaces_beside(map, visited):
 		found[other] = true
 	var result: Array[String] = []
 	result.assign(found.keys())
 	return result
 
-static func behind_hidden_ways(map: MapCatalogue, changed: Array[String]) -> Array[String]:
+static func behind_hidden_ways(map: MapCatalogue, visited: Array[String], found: Array[String]) -> Array[String]:
 	var near: Dictionary[String, bool] = {}
-	for id: String in changed:
+	for id: String in visited + found:
 		for pair: Array in WayRecords.sides_of(map, id):
 			var row: Dictionary = TypedRead.dict(WayRecords.sides(map), str(pair[0]))
-			if not DiscoveryPolicy.row_conceals(row):
+			var faces: Dictionary = TypedRead.dict(row, "faces")
+			if not DiscoveryPolicy.row_conceals(row) or not (id in found or DiscoveryPolicy.face_shows(TypedRead.dict(faces, str(pair[1])))):
 				continue
-			for face: Dictionary in TypedRead.dict(row, "faces").values():
+			for face: Dictionary in faces.values():
 				near[TypedRead.text(face, "room")] = true
 	var result: Array[String] = []
 	result.assign(near.keys())

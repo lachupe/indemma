@@ -191,6 +191,9 @@ func discovering() -> bool:
 static func face_conceals(face: Dictionary) -> bool:
 	return TypedRead.flag(face, "secret") and TypedRead.flag(face, "covered")
 
+static func face_shows(face: Dictionary) -> bool:
+	return TypedRead.flag(face, "exit") and not face_conceals(face)
+
 static func row_conceals(row: Dictionary) -> bool:
 	return TypedRead.dict(row, "faces").values().any(func(face: Variant) -> bool: return face_conceals(TypedRead.dict_of(face)))
 
@@ -202,7 +205,7 @@ func row_sighted(row: Dictionary) -> bool:
 		return false
 	for side: Variant in TypedRead.dict(row, "faces").values():
 		var face: Dictionary = TypedRead.dict_of(side)
-		if TypedRead.flag(face, "exit") and not face_conceals(face) and visited.has(TypedRead.text(face, "room")):
+		if face_shows(face) and visited.has(TypedRead.text(face, "room")):
 			return true
 	return false
 
