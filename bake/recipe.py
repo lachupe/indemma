@@ -194,7 +194,6 @@ MASONRY = MAP + (found_layer.REL,)
 ROOM_STATES = "data/overlays/readings_materials.json#states_and_floors"
 SIDE_LAYERS = (found_layer.REL, ROOM_STATES, "data/overlays/regions.json#town_edges", "data/overlays/readings.json#side_kinds", "data/overlays/readings_sides.json#side_kinds")
 CAVE_LAYERS = ("data/overlays/readings_ceilings.json#cave", "data/overlays/places_envelopes.json#cave", "data/overlays/layout_hand.json#below")
-PLACE_LAYERS = ("data/overlays/gems_hand.json", "data/overlays/sides_hand.json")
 
 
 RELEASE_STEPS = {
@@ -254,7 +253,7 @@ RELEASE_STEPS = {
                reads=tuple(("7", name) for name in ("heights.json", "planes_faces.json")) + (WORLD_META,)
                + tuple(("store", kind) for kind in (paint_files.ENTRY % "world",) + COVER_KINDS),
                writes=TAIL_FILES["7c"] + tuple(("store", kind) for kind in COVER_KINDS)),
-    "7y": Code(sources=MASONRY + PLACE_LAYERS, data=VERIFY_DATA, entry="bake.tools.verify", reads=world_files(LAND_VERIFY_FILES) + (("store", way_pieces.LEDGE),),
+    "7y": Code(sources=MASONRY, data=VERIFY_DATA, entry="bake.tools.verify", reads=world_files(LAND_VERIFY_FILES) + (("store", way_pieces.LEDGE),),
                writes=(LAND_VERDICTS,) + tuple(("store", kind) for kind in ("verify.land.code", "verify.sheet.code", "verify.sheet.window"))),
     "7s": Code(sources=PLACEMENT + SIDE_LAYERS, rows=("side_view",), entry="bake.side_pieces.side_pieces", data=(side_pieces.SEAT_RATCHET, "data/props/side_families.json"),
                reads=tuple(("7", name) for name in SIDE_READS) + (WORLD_META, WORLD_SURFACE, WORLD_EDGES, ("store", "people"))
