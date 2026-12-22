@@ -8,6 +8,8 @@ extends "res://tests/test_support.gd"
 # Headless, so only state: the energies, colours and fog settings MapLighting hands the
 # renderer, what the particles are told, and the menu. How any of it looks needs a drawn frame.
 
+const RETIRED_CLOUDS_KEY: String = "sky_clouds"
+
 var failed: bool = false
 
 func _initialize() -> void: call_deferred("run")
@@ -597,30 +599,21 @@ func sky_dome() -> void:
 	lighting.on_weather_event({"kind": "lightning", "level": "none", "text": "The lightning has stopped."})
 	check(seen.size() == 1, "but its stopping is not")
 	check(SkyDome.noise() != null and SkyDome.noise() == SkyDome.noise(), "The clouds' texture is made once")
-	# Graphics > Sky clouds (FEAT.378): the volumetric look swaps the shader and keeps every value; the volume gives way to the
-	# flat layer under rock and when the map is read.
-	check(lighting.dome.clouds == "flat" and lighting.dome.material.shader == SkyDome.SHADER, "Flat clouds as shipped")
-	lighting.dome.clouds_wanted = "volumetric"
-	run_for(lighting, clock, 3.0)
-	check(lighting.dome.material.shader == SkyDome.VOLUME_SHADER and lighting.dome.material.get_shader_parameter("cloud_detail") != null,
-		"Volumetric clouds draw with the volume's shader and its detail")
-	check(float(lighting.dome.values["volume"]) > 0.99, "and show in the open")
-	check(is_equal_approx(float(lighting.dome.material.get_shader_parameter("cloud_cover")), float(lighting.dome.values["cloud_cover"])),
-		"with the same cover as the flat layer")
-	lighting.frame(MapLighting.FAR_ZOOM * 2.0)
-	run_for(lighting, clock, 2.0)
-	check(float(lighting.dome.values["volume"]) < 0.01, "Reading the map, the flat layer stands in for the volume")
-	lighting.frame(21.0)
-	lighting.sky = SkyRule.UNDERGROUND
-	run_for(lighting, clock, 3.0)
-	check(float(lighting.dome.values["volume"]) < 0.01, "and under rock there is none")
-	lighting.sky = SkyRule.OPEN
-	lighting.dome.clouds_wanted = "flat"
+	var uniforms_before: Array = uniform_names(lighting.dome.material)
+	var values_before: Array = lighting.dome.values.keys()
+	var told: Array[String] = []
+	lighting.said.connect(func(text: String) -> void: told.append(text))
+	ProjectSettings.set_setting("%s/%s" % [GraphicsSettings.SECTION, RETIRED_CLOUDS_KEY], "volumetric")
 	run_for(lighting, clock, 1.0)
-	check(lighting.dome.material.shader == SkyDome.SHADER and float(lighting.dome.values["volume"]) == 0.0, "Back to flat")
-	check(lighting.dome.detail() != null and lighting.dome.detail() == lighting.dome.detail(), "The volume's detail is made once")
+	check(lighting.dome.material.shader == SkyDome.SHADER and uniform_names(lighting.dome.material) == uniforms_before
+		and lighting.dome.values.keys() == values_before and told.is_empty(),
+		"FEAT.723: a stored retired sky clouds word changes neither the sky's shader, its uniforms nor its values, and says nothing: %s" % str(told))
+	ProjectSettings.set_setting("%s/%s" % [GraphicsSettings.SECTION, RETIRED_CLOUDS_KEY], null)
 	for node: Node in made: node.queue_free()
 	await process_frame
+
+func uniform_names(material: ShaderMaterial) -> Array:
+	return material.shader.get_shader_uniform_list().map(func(each: Dictionary) -> String: return str(each["name"]))
 
 ## A strip of open rooms, x 0 to 5, with floors that take `cover`, and one under a roof.
 func make_ground(overlay: MapOverlay = MapOverlay.new(), roof_area: String = "The Shire", roof_at: Array = [1, 1, 0]) -> Array:
