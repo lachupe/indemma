@@ -93,3 +93,7 @@ Capture lines: `roof:8010:orbit:0:0.8:40`
 ## Check 2026-12-22 (House kit)
 
 Rivendell's upper storeys (rooms over 8010) wear the look timber from their reading ('walls timber (building) as A Simple Livingroom'), so dark planks stand under the new white gables, while ADR 0174 asks for white stone and pale carved wood. Picture: storage topics/feat-633/review-43/claude-1221/goal-3/round-3/rivendell-8010-eye.png. The new elven wall rules do not reach a wall with a look. To decide there: a pale wood for the look in elven places, or the reading.
+
+## Note 2026-12-22
+
+2026-12-22, the user chose the walls of Rivendell's great house: 'Go for C then', a white stone shell with a wooden heart (ADR 0174). The pale-wood wall set of FEAT.730 is for inside faces; outside faces need white stone with round-headed oak windows, stone piers with arches, a stone balustrade. Study: indemma-knowledge readings/rivendell-2026-12-22.
