@@ -303,7 +303,10 @@ def scale_in(reads, id):
         return scale
     if inside_in(reads, id):
         return 1.0
-    size = reads.dims_of(id)
+    return own_scale(reads.dims_of(id))
+
+
+def own_scale(size):
     return min(1.0, math.sqrt(size[0] * size[1]))
 
 

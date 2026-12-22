@@ -45,6 +45,14 @@ def doorways(file):
     return (table().get(key_of(file)) or {}).get("doorways") or []
 
 
+def standing_opening(model):
+    """The doorway a registered standing house was built round on face `model` ({file, face}), {} for any other model."""
+    if not standing_house(model["file"]):
+        return {}
+    cut = opening(model["file"], model.get("face", ""))
+    return {k: cut[k] for k in ("width", "height", "depth", "shape")} if cut else {}
+
+
 def model_face(front_side, side):
     """The model's face (tools/model_doors.FACES) a way out of its room on `side` meets, the model's front toward `front_side`."""
     if side == front_side:

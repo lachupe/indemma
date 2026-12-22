@@ -66,19 +66,20 @@ func run() -> void:
 		and RoomCeiling.roof_of({"roof": "timber", "how": {"roof": "building"}}) == [RoomCeiling.TIMBER, false]
 		and RoomCeiling.roof_of(null) == ["", false], "roof_of() reads `materials.roof` and whether it is said of the roof")
 
-	var stone := {"masonry": "worked", "materials": {"roof": "stone", "how": {"roof": "implied"}}}
+	var stone_reading := {"masonry": "worked", "materials": {"roof": "stone", "how": {"roof": "implied"}}}
 	var houses := MapCatalogue.new()
 	var looks := MapOverlay.new()
-	for each: Array in [["11", "A stone cottage"], ["12", "The great hall"], ["13", "An old temple"], ["14", "A small shallow pantry"]]:
+	for each: Array in [["11", "A stone cottage"], ["12", "The great hall"], ["13", "An old temple"], ["14", "A small shallow pantry"],
+			["15", "A dank basement"], ["16", "Guard Commander's Room"]]:
 		var made := room(str(each[0]), "INDOORS", "Stone walls and a worn stone floor.", "NO_SUNDEATH", [int(str(each[0])) * 3, 0, 0])
 		made["name"] = each[1]
 		houses.index_room(made)
-		looks.set_room_entry(str(each[0]), stone)
+		looks.set_room_entry(str(each[0]), stone_reading)
 	bake_made_up(houses, looks)
 	for id: String in ["11", "14"]:
 		check(RoomCeiling.ceiling_kind(houses, looks, id) == RoomCeiling.TIMBER, "Stone walls alone put no vault over a house's room (%s)" % id)
-	for id: String in ["12", "13"]:
-		check(RoomCeiling.ceiling_kind(houses, looks, id) == RoomCeiling.VAULT, "A stone hall and a temple keep their stone (%s)" % id)
+	for id: String in ["12", "13", "15", "16"]:
+		check(RoomCeiling.ceiling_kind(houses, looks, id) == RoomCeiling.VAULT, "A stone hall, a temple, a basement and a guard's room keep their stone (%s)" % id)
 	for said: Array in [["the walls, floor and ceiling here are made of huge slabs of smooth grey stone", RoomCeiling.VAULT],
 			["wood panels line the floor, walls, and ceiling of this large hall", RoomCeiling.TIMBER],
 			["a stone column widening toward the ceiling is standing in the middle", ""], ["wooden stairs lead to the opening in the ceiling", ""]]:

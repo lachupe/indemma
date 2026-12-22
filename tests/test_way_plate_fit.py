@@ -82,6 +82,43 @@ class PlateFit(unittest.TestCase):
         self.assertTrue(plate_fit.clear_at(fitted, fitted["at"]))
 
 
+class OverARiver(unittest.TestCase):
+    WALLS = [1.25] * 4
+
+    class House(Plates):
+        def __init__(self, dims, path, width=5.0, radius=6.5):
+            super().__init__(radius)
+            self.dims = dims
+            self.entry["channel"] = {"centre": [0.0, 0.0], "path": path, "width": width}
+
+        def dims_of(self, rid):
+            return self.dims
+
+        def scale_of(self, rid):
+            return min(1.0, math.sqrt(self.dims[0] * self.dims[1]))
+
+    def test_a_hatch_moves_off_the_river_onto_the_houses_own_dry_floor(self):
+        for walls in (None, self.WALLS):
+            for dims in ((1.0, 1.0), (0.625, 0.5)):
+                east = 8.0 * dims[0]
+                house = self.House(dims, [[east * 0.4, -20.0], [east * 0.4, 20.0]], width=east * 0.9)
+                for at in ((3.0, 0.0), (0.0, 3.0), (4.0, -4.0)):
+                    start = way("trapdoor", at)
+                    self.assertTrue(plate_fit.over_channel(house, "1", start))
+                    fitted = plate_fit.fit_on_plate(house, "1", start, ws.FINISHED, walls)
+                    self.assertEqual(fitted["plate_fit"], "moved")
+                    self.assertFalse(plate_fit.over_channel(house, "1", fitted))
+                    self.assertLess(max(abs(v) for v in fitted["at"]), 8.0 - 1.25)
+
+    def test_a_dry_hatch_stays_and_a_house_with_no_dry_floor_has_nowhere(self):
+        house = self.House((0.625, 0.5), [[3.0, -20.0], [3.0, 20.0]], width=3.0)
+        start = way("trapdoor", (-4.0, 3.0))
+        kept = plate_fit.fit_on_plate(house, "1", start, ws.FINISHED, self.WALLS)
+        self.assertEqual((kept["plate_fit"], kept["at"]), ("kept", start["at"]))
+        flooded = self.House((0.625, 0.5), [[0.0, -20.0], [0.0, 20.0]], width=30.0)
+        self.assertEqual(plate_fit.fit_on_plate(flooded, "1", start, ws.FINISHED, self.WALLS)["plate_fit"], plate_fit.NOWHERE)
+
+
 class PlateKernel(unittest.TestCase):
     def cases(self):
         import random
@@ -100,29 +137,27 @@ class PlateKernel(unittest.TestCase):
         self.assertIsNotNone(native.plate_fit())
         found = 0
         for plate, outline, spot, room, half, placed in self.cases():
-            for people in (placed, {}):
-                want = plate_fit.nearest_opening_loop(plate, outline, spot, room, half, people)
-                got = plate_fit.nearest_opening(plate, outline, spot, room, half, people)
+            for takes in (lambda p, placed=placed: plate_fit.clear_at(placed, p), lambda p: True):
+                want = plate_fit.nearest_opening_loop(plate, outline, spot, room, half, takes)
+                got = plate_fit.nearest_opening(plate, outline, spot, room, half, takes)
                 self.assertEqual(want is None, got is None)
                 if want is not None:
                     found += 1
                     self.assertEqual((type(got[0]), float(got[0]), float(got[1])), (type(want[0]), float(want[0]), float(want[1])))
         self.assertGreater(found, 20)
 
-    def test_the_kernel_goes_on_past_a_spot_the_people_refuse(self):
-        from unittest import mock
+    def test_the_kernel_goes_on_past_a_refused_spot(self):
         searched = 0
-        for plate, outline, spot, room, half, placed in self.cases():
+        for plate, outline, spot, room, half, _placed in self.cases():
             seen = []
 
-            def refuse_three(people, p):
+            def refuse_three(p):
                 seen.append((float(p[0]), float(p[1])))
                 return len(seen) % 4 == 0
-            with mock.patch.object(plate_fit, "clear_at", refuse_three):
-                want = plate_fit.nearest_opening_loop(plate, outline, spot, room, half, placed)
-                asked = list(seen)
-                seen.clear()
-                got = plate_fit.nearest_opening(plate, outline, spot, room, half, placed)
+            want = plate_fit.nearest_opening_loop(plate, outline, spot, room, half, refuse_three)
+            asked = list(seen)
+            seen.clear()
+            got = plate_fit.nearest_opening(plate, outline, spot, room, half, refuse_three)
             self.assertEqual(seen, asked)
             self.assertEqual(want is None, got is None)
             if want is not None:

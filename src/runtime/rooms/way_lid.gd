@@ -262,8 +262,8 @@ static func hang_own_leaf(view: MapRoomView, surface: Node3D, turn: Transform3D,
 	# would be drawn far wider for its height than it was made -- the orcish leaf in its square doorway, three times
 	# wide -- hangs as a pair, each half as wide, nearer the shape it was made in.
 	var tall: float = clear.y / bounds.size.y
-	var pair: bool = own.pair or absf(log(clear.x / bounds.size.x / tall)) < absf(log(2.0 * clear.x / bounds.size.x / tall))
-	var leaves: int = 2 if pair else 1
+	var leaves: int = own.count_in(Vector2(2.0 * clear.x, clear.y))
+	var pair: bool = leaves == 2
 	var across: float = 2.0 * clear.x / (bounds.size.x * leaves)
 	var scale := Vector3(across, tall, minf(across, tall))
 	var off: Vector3 = (bounds.size - own.size).abs()

@@ -812,11 +812,11 @@
 		},
 		{
 			"room": "map:117683",
-			"frame": "space:bree",
+			"frame": "space:freebooters-society",
 			"fields": {
-				"elevation": 0.6
+				"elevation": 0.3
 			},
-			"evidence": "Bree on its wide hill (the user, 2026-12-19: \"the bree hill is indeed much wider, and indeed starts already in the city center. I think you should take another go at the hill raising already in the city, terrain slowly going up and the houses using the basement and stairs to coverup\"). 117683 freebooters' society: floor +0.6 over the gates (both gates 0; Old East Road rises gently from West Gate through Pony Square +2.0 and Prancing Pony +2.3; Hill Road climbs smoothly to Bree-hill crest 117672 +8.4; Westhill +1.5..+6.6 and Hummock/Oak Hill +2.8..+6.0 ride the broad hill shoulders; max walkable step <= 1.6 m). Undo: drop this line (spec bree-hill-1129)"
+			"evidence": "Bree on its wide hill (the user, 2026-12-19: \"the bree hill is indeed much wider, and indeed starts already in the city center. I think you should take another go at the hill raising already in the city, terrain slowly going up and the houses using the basement and stairs to coverup\"). 117683 freebooters' society: floor +0.3 over its own street, whose height the building stands on with every storey (both gates 0; Old East Road rises gently from West Gate through Pony Square +2.0 and Prancing Pony +2.3; Hill Road climbs smoothly to Bree-hill crest 117672 +8.4; Westhill +1.5..+6.6 and Hummock/Oak Hill +2.8..+6.0 ride the broad hill shoulders; max walkable step <= 1.6 m). Undo: drop this line (spec bree-hill-1129)"
 		},
 		{
 			"room": "map:117684",
@@ -1164,11 +1164,11 @@
 		},
 		{
 			"room": "map:119365",
-			"frame": "space:bree",
+			"frame": "space:elysian-sanctum",
 			"fields": {
-				"elevation": 4.5
+				"elevation": 0.3
 			},
-			"evidence": "Bree on its wide hill (the user, 2026-12-19: \"the bree hill is indeed much wider, and indeed starts already in the city center. I think you should take another go at the hill raising already in the city, terrain slowly going up and the houses using the basement and stairs to coverup\"). 119365 elysian sanctum: floor +4.5 over the gates (both gates 0; Old East Road rises gently from West Gate through Pony Square +2.0 and Prancing Pony +2.3; Hill Road climbs smoothly to Bree-hill crest 117672 +8.4; Westhill +1.5..+6.6 and Hummock/Oak Hill +2.8..+6.0 ride the broad hill shoulders; max walkable step <= 1.6 m). Undo: drop this line (spec bree-hill-1129)"
+			"evidence": "Bree on its wide hill (the user, 2026-12-19: \"the bree hill is indeed much wider, and indeed starts already in the city center. I think you should take another go at the hill raising already in the city, terrain slowly going up and the houses using the basement and stairs to coverup\"). 119365 elysian sanctum: floor +0.3 over its own street, whose height the building stands on with every storey (both gates 0; Old East Road rises gently from West Gate through Pony Square +2.0 and Prancing Pony +2.3; Hill Road climbs smoothly to Bree-hill crest 117672 +8.4; Westhill +1.5..+6.6 and Hummock/Oak Hill +2.8..+6.0 ride the broad hill shoulders; max walkable step <= 1.6 m). Undo: drop this line (spec bree-hill-1129)"
 		},
 		{
 			"room": "map:119366",

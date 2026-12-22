@@ -11,6 +11,7 @@ from bake.ways import way_records
 from tools.house_lab import bree, framing
 from tools.house_lab import parts as P
 from tools.house_lab import plan
+from tools.house_lab.small_form import small_form
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT_PATH = ROOT / "data" / "house_kit" / "bree_crowns.json"
@@ -190,27 +191,69 @@ def _beside(rect: list, other: list, side: str) -> float | None:
     if high - low < 1e-6:
         return None
     hand = 1 if side in ("east", "north") else -1
-    gap = hand * (other[axis] - rect[axis]) - (rect[axis + 2] + other[axis + 2]) / 2
-    return gap * P.CELL if gap > -1e-6 else None
+    ahead = hand * (other[axis] - rect[axis])
+    return max(0.0, ahead - (rect[axis + 2] + other[axis + 2]) / 2) * P.CELL if ahead > 1e-6 else None
+
+
+def _edge(row: list, side: str) -> float:
+    axis = 0 if side in ("east", "west") else 1
+    return row[axis] + (1 if side in ("east", "north") else -1) * row[axis + 2] / 2
+
+
+def _fronts(rows: dict, members: list[str], side: str) -> list[str]:
+    edges = {room: _edge(rows[room], side) for room in members}
+    outer = (max if side in ("east", "north") else min)(edges.values())
+    return [room for room, edge in edges.items() if abs(edge - outer) < 1e-6]
 
 
 def surroundings(rows: dict, members: list[str]) -> dict[str, dict]:
-    here = [rows[room] for room in members]
-    west, east = min(r[0] - r[2] / 2 for r in here), max(r[0] + r[2] / 2 for r in here)
-    south, north = min(r[1] - r[3] / 2 for r in here), max(r[1] + r[3] / 2 for r in here)
-    others = [row for room, row in rows.items() if room not in members and row[4] == here[0][4]]
+    others = [row for room, row in rows.items() if room not in members and row[4] == rows[members[0]][4]]
     found = {}
     for side in SIDES:
-        edge = {"west": west, "east": east, "south": south, "north": north}[side]
-        fronts = [r for r in here if abs({"west": r[0] - r[2] / 2, "east": r[0] + r[2] / 2, "south": r[1] - r[3] / 2, "north": r[1] + r[3] / 2}[side] - edge) < 1e-6]
-        near = [(gap, row) for r in fronts for row in others if (gap := _beside(r, row, side)) is not None]
+        near = [(gap, row) for room in _fronts(rows, members, side) for row in others if (gap := _beside(rows[room], row, side)) is not None]
         roofed = min((gap for gap, row in near if row[8] != "open"), default=math.inf)
-        found[side] = {"free": roofed, "street": any(gap < 1e-3 and row[8] == "open" and row[9] in STREETS for gap, row in near)}
+        found[side] = {"free": roofed, "out": roofed > 1e-3, "street": any(gap < 1e-3 and row[8] == "open" and row[9] in STREETS for gap, row in near)}
     return found
 
 
+def _spread(rows: dict, members: list[str], room: str, around: dict[str, dict]) -> dict[str, float]:
+    step = float(WALL_FACE + P.TIMBER_HOUSE.jetty[0]) / P.CELL
+    return {side: _edge(rows[room], side) + (step if side in ("east", "north") else -step) * (around[side]["out"] and room in _fronts(rows, members, side))
+            for side in SIDES}
+
+
+def _met(a: dict, b: dict) -> bool:
+    return all(min(a[high], b[high]) - max(a[low], b[low]) > 1e-6 for low, high in (("west", "east"), ("south", "north")))
+
+
+def standing(rows: dict, houses: list[list[str]]) -> dict[str, dict[str, dict]]:
+    found = {house[0]: surroundings(rows, house) for house in houses}
+    held = {room for house in houses for room in house}
+    fixed = [[room] for room, row in rows.items() if row[8] != "open" and room not in held]
+    kept = {side: {"out": False, "street": False} for side in SIDES}
+    groups = [(house, found[house[0]]) for house in houses] + [(house, kept) for house in fixed]
+    while True:
+        choices = []
+        for at, (mine, here) in enumerate(groups[:len(houses)]):
+            for theirs, there in groups[at + 1:]:
+                for a, b in ((a, b) for a in mine for b in theirs if rows[a][4] == rows[b][4]):
+                    if not _met(_spread(rows, mine, a, here), _spread(rows, theirs, b, there)):
+                        continue
+                    for low, high in (("west", "east"), ("south", "north")):
+                        for first, second in ((low, high), (high, low)):
+                            sign = 1 if first == high else -1
+                            if sign * (_edge(rows[b], second) - _edge(rows[a], first)) < -1e-6:
+                                continue
+                            drops = [around[side] for around, side in ((here, first), (there, second)) if around[side]["out"]]
+                            choices.append(((sum(side["street"] for side in drops), len(drops), a, b, first), drops))
+        if not choices:
+            return found
+        for side in min(choices, key=lambda choice: choice[0])[1]:
+            side["out"] = False
+
+
 def stood_out(fixture: plan.Fixture, anchor_xz: tuple[float, float], around: dict[str, dict], size: tuple[float, float] = (1.0, 1.0)) -> tuple[plan.Fixture, tuple[float, float]]:
-    grown = {side: WALL_FACE if around[side]["free"] > 1e-3 else q(0) for side in SIDES}
+    grown = {side: WALL_FACE if around[side]["out"] else q(0) for side in SIDES}
     more_x, more_z = (q((v - 1) * P.CELL / 2) for v in size)
     west, east, north, south = grown["west"] + more_x, grown["east"] + more_x, grown["north"] + more_z, grown["south"] + more_z
     w, d = fixture.size
@@ -223,7 +266,7 @@ def stood_out(fixture: plan.Fixture, anchor_xz: tuple[float, float], around: dic
     shared = tuple(replace(s, at=s.at + (west if _level_seam(fixture, s) else north)) if s.at is not None else s for s in fixture.shared)
     upper = max(r.storey for r in rooms)
     step = float(WALL_FACE + P.TIMBER_HOUSE.jetty[0] + P.COVERINGS[fixture.look.covering or P.DEFAULT_COVERING].eave[1])
-    fronts = [side for side in SIDES if around[side]["street"] and around[side]["free"] >= 2 * step + LANE_SKY] if upper and P.MEASURES[fixture.family].jetty else []
+    fronts = [side for side in SIDES if around[side]["out"] and around[side]["street"] and around[side]["free"] >= 2 * step + LANE_SKY] if upper and P.MEASURES[fixture.family].jetty else []
     roof = fixture.roof
     if fixture.roof_ends in ("half", "hip"):
         deep = {side: P.TIMBER_HOUSE.jetty[0] if side in fronts else q(0) for side in SIDES}
@@ -404,14 +447,14 @@ def inn_sign(crown: dict, room: str, side: str, picture: str) -> dict:
 
 
 def _extract_crown(fixture: plan.Fixture, anchor_xz: tuple[float, float], member_rooms: list[str], offsets: list | None = None,
-                   ways: dict | None = None, rows: dict | None = None) -> dict:
+                   ways: dict | None = None, rows: dict | None = None, around: dict[str, dict] | None = None) -> dict:
     if len(member_rooms) == 1 and fixture.size != (P.CELL, P.CELL):
         rooms = tuple(replace(room, x1=P.CELL, z1=P.CELL) for room in fixture.rooms)
         fixture = replace(fixture, rooms=rooms, size=(P.CELL, P.CELL))
         anchor_xz = (float(P.CELL / 2), float(P.CELL / 2))
     size = tuple(rows[member_rooms[0]][2:4]) if rows and len(member_rooms) == 1 else (1.0, 1.0)
     if rows is not None:
-        fixture, anchor_xz = stood_out(fixture, anchor_xz, surroundings(rows, member_rooms), size)
+        fixture, anchor_xz = stood_out(fixture, anchor_xz, around or surroundings(rows, member_rooms), size)
     if ways is not None:
         fixture = with_ways(fixture, anchor_xz, offsets, member_rooms, ways)
     doc = plan.build(fixture, 0)
@@ -550,7 +593,7 @@ def build_crowns() -> dict:
         ed = json.load(handle)
     bree_rows = plan_plots(ed["frames"])
     components = building_plots(bree_rows, SHARED_PLANS)
-    frame_rows = {room: ed["frames"][frame]["rooms"] for frame in TOWN_FRAMES for room in ed["frames"][frame]["rooms"]}
+    around = standing(bree_rows, [comp for comp in components if comp[0] not in SKIP_ANCHORS])
     sides = way_records.read_sides(way_records.path_in(EDGES_PATH.parent))
     crowns = {}
     for comp in components:
@@ -569,15 +612,15 @@ def build_crowns() -> dict:
                            for room in fixture.rooms if room.storey == 0}
                 if planned != actual:
                     raise ValueError(f"{anchor}: ground rooms do not match the authored plan")
-            crowns[anchor] = _extract_crown(fixture, axz, comp, cells, ways, frame_rows[anchor])
+            crowns[anchor] = _extract_crown(fixture, axz, comp, cells, ways, bree_rows, around[anchor])
         elif anchor in MULTI_ANCHORS:
             _, st, roof, cov, pitch, face = MULTI_ANCHORS[anchor]
             fix, axz = _multi_room_fixture(f"bree-multi-{anchor}", cells, st, roof, cov, pitch, face)
             fix = with_own_look(with_accent(fix, anchor), anchor)
-            crowns[anchor] = _extract_crown(fix, axz, comp, cells, ways, frame_rows[anchor])
+            crowns[anchor] = _extract_crown(fix, axz, comp, cells, ways, bree_rows, around[anchor])
         elif len(comp) == 1:
             fix = with_own_look(with_accent(_auto_single_fixture(anchor), anchor), anchor)
-            crowns[anchor] = _extract_crown(fix, (8.0, 8.0), comp, cells, ways, frame_rows[anchor])
+            crowns[anchor] = _extract_crown(fix, (8.0, 8.0), comp, cells, ways, bree_rows, around[anchor])
 
     for crown in crowns.values():
         ground = [p for p in crown["placements"] if p.get("ground")]
@@ -603,6 +646,7 @@ def build_crowns() -> dict:
         crown["placements"] = [p for p in crown["placements"] if not p.get("ground")]
         if sign:
             crown["placements"].append(inn_sign(dict(crown, placements=ground), *sign))
+        crown["small"] = small_form(ground + crown["placements"])
         upper = [round(p["origin"][1] - p["size"][1] / 2, 4)
                  for p in crown["placements"] if p["part"] in ("wall", "wall_half")]
         crown["wall_top"] = min(upper) if upper else max(
@@ -612,7 +656,7 @@ def build_crowns() -> dict:
     east_gate = "120214:west|120219:east"
     if ed["sides"]["rows"][east_gate]["leaf"]["kind"] != "iron_gate":
         raise ValueError(f"{east_gate}: expected the paired iron gate")
-    return {"schema": "house-kit-crowns-1", "crowns": crowns,
+    return {"schema": "house-kit-crowns-1", "space": TOWN_FRAMES[0], "crowns": crowns,
             "gate_models": {east_gate: {"bars": 5}, "11507:south|11602:north": {"arch_radius": 1.35},
                             "3373:north|3855:south": {"lift_frame": "space:fornost-erain", "bars": 7,
                                                       "outer_pair": "opening_door_leaf_studded_gate"}}}

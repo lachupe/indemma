@@ -1,6 +1,8 @@
 class_name OpsRooms
 extends RefCounted
 
+const MapElevation = preload("res://tools/found_gd/ground/map_elevation.gd")
+
 # The room verbs: moving rooms by a step or to a value (the stacked rooms carried along), sizing, scaling, raising and
 # resetting them, and place_rects(), which writes a set of rectangles the macros, the groups and mrelax work out, moved
 # out of GeometryOps (docs/current/architecture.md, "Split files"; docs/current/editor-and-map-edits.md, "The
@@ -214,6 +216,28 @@ static func reset_rooms(ops: GeometryOps, group: Array[String], keep: bool, sel:
 	# the lines typed after it wait for its layout (note_entry()).
 	return ops.written(("Keep %s where the map has it" if keep else "Put %s back") % ops.label_of(group), entries, {}, sel)
 
+static func snapped_within(value: float, limit: float) -> float:
+	var step: float = snappedf(value, 0.01)
+	var held: float = clampf(step, -limit, limit)
+	return held if is_equal_approx(step, held) else step
+
+static func stand_at(ops: GeometryOps, room: String, entry: Dictionary, height: float) -> bool:
+	var grade: float = ElevationRead.instance_grade(ops.layout, room, entry)
+	var step: float = snapped_within(height - grade, MapElevation.HAND_REACH)
+	var over: float = step - signf(step) * minf(absf(step), MapElevation.HAND_REACH)
+	if not is_zero_approx(over):
+		grade = snapped_within(grade + over, Grid.LEVEL_HEIGHT)
+		if not ElevationRead.takes_grade(ops.layout, room) or not OverlaySchema.valid_value("instance_grade", grade):
+			return false
+		entry["instance_grade"] = grade
+		step = snapped_within(step - over, MapElevation.HAND_REACH)
+	entry["elevation"] = step
+	return true
+
+static func too_high(room: String, height: float, sel: EditSelection) -> GeometryOps.OpResult:
+	return GeometryOps.refused(&"invalid_value", "%s would stand %s off its level, more than its elevation and the grade of its ground hold." % [
+		room, str(OverlayIO.whole_or_float(snappedf(height, 0.01)))], [room], sel)
+
 ## Stands rooms a number of room units off their level by hand -- the overlay's `elevation`, which the raised
 ## rooms' solve takes over what the words would say -- or, with null, keeps them on it; "auto" takes the
 ## hand's word out, handing the height back to the solve (MapElevation).
@@ -224,8 +248,10 @@ static func raise_rooms(ops: GeometryOps, group: Array[String], value: Variant, 
 		var after: Dictionary = before.duplicate(true)
 		if value is String and value == "auto":
 			after.erase("elevation")
-		else:
-			after["elevation"] = value
+		elif value == null:
+			after["elevation"] = null
+		elif not stand_at(ops, room, after, float(value)):
+			return too_high(room, float(value), sel)
 		entries[room] = [before, ops.tidy(room, after)]
 	return ops.written(label, entries, {}, sel)
 

@@ -13,6 +13,7 @@ const RELIEF_SHADER: Shader = preload("res://src/runtime/houses/shaders/house_re
 const WINDOW_SHADER: Shader = preload("res://src/runtime/world/shaders/window_glow.gdshader")
 const ALBEDO_PATH: String = "res://assets/house_materials/house_albedo_height.webp"
 const NORMAL_PATH: String = "res://assets/house_materials/house_normal_rough.webp"
+const GOLDEN: float = 0.6180339887498949
 
 
 static func _as_float(v: Variant, fallback: float = 0.0) -> float:
@@ -51,6 +52,14 @@ static func _room_groups() -> Dictionary:
 static func wall_plans() -> Dictionary:
 	var doc: Dictionary = JsonFile.fixed(PATH)
 	return doc.get("crowns", {})
+
+
+static func town_crowns(space: StringName) -> Dictionary:
+	for path: String in [PATH, FORNOST_PATH]:
+		var doc := TypedRead.dict_of(JsonFile.fixed(path))
+		if TypedRead.text(doc, "space") == space:
+			return TypedRead.dict(doc, "crowns")
+	return {}
 
 
 # Authored widths in metres at each end and the centre. An unspecified
@@ -173,6 +182,20 @@ static func material_for(kind: String, painted: String = "", shader: Shader = RE
 		return MaterialLibrary.textured(kind, load(str(entry["picture"])) as Texture2D)
 	var col_str: String = painted if not painted.is_empty() else str(entry.get("colour", entry.get("tint", "8a857c")))
 	return MaterialLibrary.standard(Color(col_str), _as_float(entry.get("rough", 1.0), 1.0), 0, _as_float(entry.get("metal", 0.0)))
+
+
+static func mean_tone(kind: String, painted: String = "") -> Color:
+	var spec := _spec_doc()
+	var entry := TypedRead.dict(TypedRead.dict(spec, "materials"), kind)
+	var layer := _layer_index_of(spec, TypedRead.text(entry, "layer"))
+	if layer < 0:
+		return Color(painted if not painted.is_empty() else TypedRead.text(entry, "colour", TypedRead.text(entry, "tint", "8a857c")))
+	var tint := Color(painted if not painted.is_empty() else TypedRead.text(entry, "tint", "ffffff")).srgb_to_linear()
+	var mean := Color(TypedRead.text(TypedRead.dict_of(TypedRead.arr(spec, "layers")[layer]), "mean")).srgb_to_linear()
+	if not painted.is_empty():
+		var grain := lerpf(mean.r * 0.299 + mean.g * 0.587 + mean.b * 0.114, 0.78, 0.5)
+		mean = mean.lerp(Color(grain, grain, grain), TypedRead.num(entry, "coat"))
+	return (mean * tint).linear_to_srgb()
 
 
 static func _roof_cap(tool: SurfaceTool, size: Vector3, pose: Transform3D, straw: bool) -> void:
@@ -305,10 +328,16 @@ static func bearing_mesh(roof: MapRoof) -> ArrayMesh:
 
 
 static func add_course(holder: Node3D, label: String, boxes: Array[AABB], material: Material) -> void:
+	var beams: Array[Transform3D] = []
+	for box: AABB in boxes:
+		beams.append(Transform3D(Basis.from_scale(box.size), box.get_center()))
+	add_beams(holder, label, beams, material)
+
+static func add_beams(holder: Node3D, label: String, beams: Array[Transform3D], material: Material) -> void:
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for box: AABB in boxes:
-		_append_box(tool, box.size, Transform3D(Basis.IDENTITY, box.get_center()))
+	for beam: Transform3D in beams:
+		_append_box(tool, Vector3.ONE, beam)
 	var course := MeshInstance3D.new()
 	course.name = label
 	course.mesh = GpuReadback.made(tool)
@@ -457,7 +486,7 @@ static func owned_in(room_ids: PackedStringArray) -> PackedStringArray:
 
 static func shade_of(house: String) -> float:
 	var spread := TypedRead.num(TypedRead.dict(_spec_doc(), "variation"), "house")
-	return spread * (float(house.hash() % 1000) / 499.5 - 1.0)
+	return spread * (2.0 * fposmod(house.hash() * GOLDEN, 1.0) - 1.0)
 
 
 static func _crown_material(kind: String, colour: String) -> Material:
@@ -564,11 +593,12 @@ class Sheet:
 				var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 				var facing: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
 				var courses: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV2]
+				var painted: PackedColorArray = arrays[Mesh.ARRAY_COLOR]
 				vertices.append_array(points)
 				normals.append_array(facing)
 				marks.append_array(courses)
 				coords.resize(vertices.size())
-				tones.append_array(arrays[Mesh.ARRAY_COLOR])
+				tones.append_array(painted)
 		return PackedInt32Array(range(from, vertices.size()))
 
 	static func drawable(index: PackedInt32Array) -> PackedInt32Array:
@@ -898,7 +928,7 @@ static func draw_plans(roof: MapRoof, anchor_id: String, targets: Array[Dictiona
 		roof.pieces.append(node)
 		roof.labels.append("HouseKitCrown")
 	for at: Vector3 in pour.lanterns:
-		PropLights.attach_porch(holder, at)
+		roof.glows.append(PropLights.attach_porch(holder, at))
 	if not panes.poses.is_empty():
 		roof.window_panes = panes.node()
 		holder.add_child(roof.window_panes)

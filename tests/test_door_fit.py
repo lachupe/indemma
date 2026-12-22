@@ -157,6 +157,15 @@ class ModelSeat(unittest.TestCase):
         self.assertEqual(row["faces"]["a"]["model"], {"file": "res://assets/x/hut.glb", "face": "front"}, "the seat names its model's file")
         self.assertEqual(door_fit.report({row["key"]: row}, {}), {row["key"]: door_fit.MODEL_DRAWN})
 
+    def test_a_standing_houses_doorway_is_the_ways_opening(self):
+        from bake.room_rules import model_doors
+        path, front = next((key, record["faces"]["front"]) for key, record in model_doors.table().items() if model_doors.standing_house(key))
+        row = self.stamp(self.row(), {"file": path, "face": "front", "leaf": True})
+        self.assertEqual([row["opening"][k] for k in ("width", "height")], [front["opening"][k] for k in ("width", "height")])
+        self.assertEqual(row["leaf"]["size"], [front["opening"]["width"], front["opening"]["height"]])
+        self.assertEqual({(f["window"]["width"], f["window"]["height"]) for f in row["faces"].values()}, {tuple(row["leaf"]["size"])})
+        self.assertNotIn("opening", self.stamp(self.row(), {"file": "res://assets/x/hut.glb", "face": "front", "leaf": True}))
+
     def test_a_model_on_a_face_that_is_not_a_model_wall_is_refused(self):
         from bake.ways import way_records
         row = self.row()

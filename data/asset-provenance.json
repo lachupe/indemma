@@ -32839,7 +32839,7 @@
 		},
 		{
 			"id": "house-materials-2026-12-22",
-			"name": "House materials: 15 CC0 surface sets of Poly Haven and ambientCG",
+			"name": "House materials: 14 CC0 surface sets of Poly Haven and ambientCG",
 			"author": "Poly Haven (polyhaven.com) and ambientCG (Lennart Demes)",
 			"url": "https://polyhaven.com/license ; https://docs.ambientcg.com/license/",
 			"license": "CC0 1.0 Universal",
@@ -33216,58 +33216,30 @@
 					]
 				},
 				{
-					"id": "reed_roof_04",
-					"url": "https://polyhaven.com/a/reed_roof_04",
-					"licence": "https://polyhaven.com/license",
-					"fetched": "2026-12-22",
-					"files": [
-						{
-							"name": "reed_roof_04_ao_1k.jpg",
-							"sha256": "ffcaa3a2b9437fc43591035c74165da5186e4b847faffe5d75d97b7f5bc5e4da"
-						},
-						{
-							"name": "reed_roof_04_diff_1k.jpg",
-							"sha256": "3f779402c569424200b5898114dd9daa85505bce296044254d595b9e4afe7584"
-						},
-						{
-							"name": "reed_roof_04_disp_1k.jpg",
-							"sha256": "c76de039ad464b67f5693cf64d5b8d0d2044062859d6a2b669648d31baf85090"
-						},
-						{
-							"name": "reed_roof_04_nor_gl_1k.jpg",
-							"sha256": "4b775ad177610bdcc0d8f081da4bd56ef3ae778c12cf1090376b6d67c5fddf4d"
-						},
-						{
-							"name": "reed_roof_04_rough_1k.jpg",
-							"sha256": "66e5e75522489ca45c86a1bdb520b446c2a9357ed63b7a4e2636a348af840781"
-						}
-					]
-				},
-				{
-					"id": "ThatchedRoof001A",
-					"url": "https://ambientcg.com/view?id=ThatchedRoof001A",
+					"id": "ThatchedRoof002A",
+					"url": "https://ambientcg.com/view?id=ThatchedRoof002A",
 					"licence": "https://docs.ambientcg.com/license/",
 					"fetched": "2026-12-22",
 					"files": [
 						{
-							"name": "ThatchedRoof001A_1K-JPG_AmbientOcclusion.jpg",
-							"sha256": "d6ce8f3ce67ad1a7506104bde439197bb057b01578a484d739fff686477fd810"
+							"name": "ThatchedRoof002A_1K-JPG_AmbientOcclusion.jpg",
+							"sha256": "c8bf16698aeacdc01232ce454c6893ecab1828d359509ac931f8dd7991b22e01"
 						},
 						{
-							"name": "ThatchedRoof001A_1K-JPG_Color.jpg",
-							"sha256": "19d7b3629f126825b0f1bd6abe25d530dd0f67b7d5a49f520a6c609e88e0bf79"
+							"name": "ThatchedRoof002A_1K-JPG_Color.jpg",
+							"sha256": "b8ffdbe8a2372dc9b26d81d524ef4c5fa99132f8843a2998a27b9656bf66fe2c"
 						},
 						{
-							"name": "ThatchedRoof001A_1K-JPG_Displacement.jpg",
-							"sha256": "b978b27e2f17859dccd6b5174fab41359c2abe7a6135bf8baf32db6408dcfe22"
+							"name": "ThatchedRoof002A_1K-JPG_Displacement.jpg",
+							"sha256": "33f7c529e123499753e7dad1facd832ec199ebf27862780be33fbd74ae4743d9"
 						},
 						{
-							"name": "ThatchedRoof001A_1K-JPG_NormalGL.jpg",
-							"sha256": "a27fbcea5446f6f84d579a916d964b66a7968a343f4dd12dcb2e741f92ec49fe"
+							"name": "ThatchedRoof002A_1K-JPG_NormalGL.jpg",
+							"sha256": "0e6ce1573988a44e1e50cc057db4388878477f9943e9dce381a399fe3f2e179e"
 						},
 						{
-							"name": "ThatchedRoof001A_1K-JPG_Roughness.jpg",
-							"sha256": "65af6119eaa38908691bbf0febcd88c7ae061eeee7ff202c6210f936e4a3c4e7"
+							"name": "ThatchedRoof002A_1K-JPG_Roughness.jpg",
+							"sha256": "377e9c06c7d850cdacb73e20ca58d3f5aa70038531509c5b825bdbb10f917772"
 						}
 					]
 				}
