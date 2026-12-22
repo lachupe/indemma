@@ -86,3 +86,7 @@ The coordinator, 09:47: the user said "skip more screenshots for now", so job ux
 ## Correction 2026-12-22
 
 Both picture sets exist: 1920x1080 and 1280x720 (<storage>/topics/ux-review-1221/pictures/). The note above said 1280x720 was missing; the job had just finished it. FEAT.725 has no picture.
+
+## The user's look 2026-12-22
+
+The user, 2026-12-22, asked "Can the Alt key hints land (FIX.1399)?" with the four pictures (a fight at 1920x1080 and 1280x720, without and with Alt): "Yes, land them". Relayed by the session "Wrapping up", which asked. The hold is lifted. It lands after fix/slot-keys-1221 (FIX.1397) is on main.
