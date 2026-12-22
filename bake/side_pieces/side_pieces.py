@@ -1357,7 +1357,7 @@ def run(world, edges, doc, ground, flat=(), bridges=(), lips=(), steps=(), memo=
         if key not in whole and key not in ringed and not pieces.get(key) and key not in held and hold_proofs.is_way(by_key.get(key)):
             held[key] = hold_proofs.OPEN_HELD; why.pop(key, None); counts["ways_open_unlaid"] += 1
     for key, ps in placed["pieces"].items():
-        pieces[key], geos[key] = city_ring.laid_round(R, key, given[key]) if key in given else ps, placed["geos"][key]
+        pieces[key], geos[key] = city_ring.laid_round(sys.modules[__name__], R, key, given[key]) if key in given else ps, placed["geos"][key]
     c.ceded_to = {k: stretches.owner_of(rows[k]) for k in sorted(rows) if not pieces.get(k)}
     ring = R["result"]
     ring["tower_sides"] = set(ring.get("tower_sides") or ()) | set(c.towered)
