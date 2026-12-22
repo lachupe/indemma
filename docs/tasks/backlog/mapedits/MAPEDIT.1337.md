@@ -1,19 +1,18 @@
 ---
 id: "MAPEDIT.1337"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "Mapedits"
+owner: "unassigned"
 request_id: "f9503756e8e4e6333e24dad1534fb053"
 requested_at: "2026-12-01T21:29:26Z"
 implementers: ["Mapedits", "f2e52c7c-4b4f-5760-984a-1531eee40cce"]
-stage: "handed-over"
-branch: "mapedit/1221-pkg-1221@65489570f3c4a5f215bd28389bff5fc1fb3b8061"
-worktree: "mume3d-me1221c"
-stage_note: "map-edit package 2026-12-21, reviewed LAND"
-assignment: {"session": "f2e52c7c-4b4f-5760-984a-1531eee40cce", "name": "Mapedits", "machine": "archalpha", "worktree": "mume3d-me1221c", "branch": "mapedit/1221-pkg-1221@65489570f3c4a5f215bd28389bff5fc1fb3b8061", "started": "2026-12-22T08:00:45Z"}
+landed: "65489570f3c4 2026-12-22"
+landed_work: "65489570f3c4"
+stage: "shots"
+stage_note: "landed 2026-12-22; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: an independent review; the picture check (the request stores a camera)"
 ---
 
 # MAPEDIT.1337 — move this room a bit to the north. Like leave 0.5 in this room and 0.5 on the northern

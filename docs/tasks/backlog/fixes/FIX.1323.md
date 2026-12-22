@@ -1,20 +1,20 @@
 ---
 id: "FIX.1323"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Big Stabilization"
+owner: "unassigned"
 verification: {"scenario": "No fighter stands in a stairwell"}
 topic_plan: "self"
 fast_check: "tests/fight_wells_smoke.gd"
 deep_check: "combat, rider_combat, riding, crowd, crowd_wells, group_figures, occupant_spots, room_mobs smokes and a look at 7424, 7840, 9188"
 implementers: ["509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "Big Stabilization"]
-stage: "handed-over"
-branch: "fix/1323-fighters-off-stairs-1222@1b9b84f368"
-worktree: "mume3d-f1323"
-assignment: {"session": "509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "name": "Big Stabilization", "machine": "archalpha", "worktree": "mume3d-f1323", "branch": "fix/1323-fighters-off-stairs-1222@1b9b84f368", "started": "2026-12-22T04:12:47Z"}
+landed: "1b9b84f368aa 2026-12-22"
+landed_work: "1b9b84f368aa"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py or *_smoke that proves it) \u00b7 planned: scenario \u00b7 No fighter stands in a stairwell"
 ---
 
 # FIX.1323 — Fighters can stand in a stairwell: RoomOccupantsFight.fight_places() never asks about wells, and out_of_wells returns a bad point when a room's whole lattice is wells

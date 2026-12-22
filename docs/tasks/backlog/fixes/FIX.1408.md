@@ -1,20 +1,19 @@
 ---
 id: "FIX.1408"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Big Stabilization"
+owner: "unassigned"
 verification: {"scenario": "No trodden path is drawn on a laid indoor floor"}
 topic_plan: "self"
 fast_check: "The made-up case of the acceptance as a rule test"
 deep_check: "The ticket's rooms in play or a real package"
 implementers: ["509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "Big Stabilization"]
-stage: "in-progress"
-branch: "fix/1408-ruts-in-halls-1222"
-worktree: "mume3d-f1408"
-assignment: {"session": "509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "name": "Big Stabilization", "machine": "archalpha", "worktree": "mume3d-f1408", "branch": "fix/1408-ruts-in-halls-1222", "started": "2026-12-22T01:34:02Z"}
+landed: "76766a4e4085 2026-12-22"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py or *_smoke that proves it) \u00b7 planned: scenario \u00b7 No trodden path is drawn on a laid indoor floor"
 ---
 
 # FIX.1408 — Muddy cart ruts run across paved indoor halls (37253, Hall of Lore, and the rooms round it): a trodden path is drawn on a laid floor

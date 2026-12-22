@@ -1,20 +1,20 @@
 ---
 id: "FIX.1410"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "House kit"
+owner: "unassigned"
 verification: {"scenario": "Rael's Alcove in Dwaling shows the hill houses on the drawn ground without a square turf patch"}
 topic_plan: "self"
 fast_check: "house roof smoke"
 deep_check: "picture of Rael's Alcove after landing"
 implementers: ["91013d92-6920-40ba-89b2-c14c56704d00", "House kit"]
-stage: "in-progress"
-branch: "fix/house-fade-turf-1222"
-worktree: "mume3d-1327"
-assignment: {"session": "91013d92-6920-40ba-89b2-c14c56704d00", "name": "House kit", "machine": "archalpha", "worktree": "mume3d-1327", "branch": "fix/house-fade-turf-1222", "started": "2026-12-22T02:26:01Z"}
+landed: "a1958a8322fe 2026-12-22"
+landed_work: "36cf47104c5f"
+stage: "live"
+stage_note: "Missing to close: an independent review; camera unclear: the text of FIX.1410 names FIX.1289; say whose request it is with task_index.py set FIX.1410 --request=ID, or --drop-request=ID --note=WHY where it is only quoted; a named check (a test_*.py or *_smoke that proves it) \u00b7 planned: scenario \u00b7 Rael's Alcove in Dwaling shows the hill houses on the drawn ground without a square turf patch"
 ---
 
 # FIX.1410 — Hill houses in an instance lie on a square turf patch of their own (Rael's Alcove in Dwaling, 22 houses in 13 instances): MapRoof lays its apron although the frame has land

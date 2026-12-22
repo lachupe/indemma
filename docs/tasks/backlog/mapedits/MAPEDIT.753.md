@@ -1,19 +1,18 @@
 ---
 id: "MAPEDIT.753"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "Mapedits"
+owner: "unassigned"
 request_id: "f0a184f44a2fe753e7a71ae0ea139217"
 requested_at: "2026-11-14T16:49:37Z"
 implementers: ["Mapedits", "f2e52c7c-4b4f-5760-984a-1531eee40cce"]
-stage: "handed-over"
-branch: "mapedit/1221-pkg-1221@65489570f3c4a5f215bd28389bff5fc1fb3b8061"
-worktree: "mume3d-me1221pkg"
-stage_note: "map-edit package 2026-12-21, reviewed LAND"
-assignment: {"session": "f2e52c7c-4b4f-5760-984a-1531eee40cce", "name": "Mapedits", "machine": "archalpha", "worktree": "mume3d-me1221pkg", "branch": "mapedit/1221-pkg-1221@65489570f3c4a5f215bd28389bff5fc1fb3b8061", "started": "2026-12-22T07:58:58Z"}
+landed: "65489570f3c4 2026-12-22"
+landed_work: "65489570f3c4"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py or *_smoke that proves it)"
 ---
 
 # MAPEDIT.753 — There are walls on the west. City walls. or house walls, hanging in the air. This needs to be fixed 

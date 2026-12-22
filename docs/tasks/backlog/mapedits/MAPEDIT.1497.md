@@ -1,11 +1,11 @@
 ---
 id: "MAPEDIT.1497"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "House kit"
+owner: "unassigned"
 request_id: "f435b94a3827e040538e432b6ad90457"
 requested_at: "2026-12-19T23:45:47Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
@@ -13,11 +13,9 @@ topic_plan: "docs/plan/house-kit-track.md"
 fast_check: "Compare half-depth bounds to the structural side and its visibility."
 deep_check: "Revisit 119654 at the reported camera and from adjacent rooms after exit and return. The chamber has a continuous north wall."
 implementers: ["01a290a3-bbc2-75e1-8f13-df40e1108778", "House kit"]
-stage: "in-progress"
-branch: "fix/house-release-1221"
-worktree: "mume3d-fornost-tharbad"
-stage_note: "Release verification for a6577f6e0f on main. Check each reported view against the baked package after coordinator clearance. Shared walls need both sides and gates need both states."
-assignment: {"session": "01a290a3-bbc2-75e1-8f13-df40e1108778", "name": "House kit", "machine": "archalpha", "worktree": "mume3d-fornost-tharbad", "branch": "fix/house-release-1221", "started": "2026-12-21T01:25:15Z"}
+landed: "cc159cf77cc9 2026-12-22"
+stage: "shots"
+stage_note: "landed 2026-12-22; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: an independent review; the picture check (the request stores a camera)"
 ---
 
 # MAPEDIT.1497 — northern wall is gone

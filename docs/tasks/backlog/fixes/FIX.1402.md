@@ -1,22 +1,20 @@
 ---
 id: "FIX.1402"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "Bake"
+owner: "unassigned"
 verification: {"scenario": "A value one of the four steps reads in a hand layer changes: the step wakes; another part of the layer changes: it stays asleep. A step that opens a layer or the map undeclared stops with the file's name"}
 topic_plan: "self"
 fast_check: "test_step_folders: a made-up step that opens a layer undeclared stops with its name, one that declares it wakes when the part it reads changes and only then"
 deep_check: "The next bake: the done.json of 7k, 7c, 7s and 8f name the layers they open, and no step of the recipe is stopped"
-stage: "handed-over"
-branch: "fix/1402-unwatched-layers-1222@5bb3dc15cb"
-worktree: "mume3d-bakeholes"
-stage_note: "gate passed on this SHA; reviewed; for the 13:00 bake with the other bake fixes"
-assignment: {"session": "2745cdd2-aab8-5221-8987-7075e448bfa1", "name": "Bake", "machine": "archalpha", "worktree": "mume3d-bakeholes", "branch": "fix/1402-unwatched-layers-1222@5bb3dc15cb", "started": "2026-12-22T01:54:04Z"}
 implementers: ["2745cdd2-aab8-5221-8987-7075e448bfa1", "Bake"]
-review: {"reviewer": "a fresh review agent (REVIEW-1402, REVIEW-1401)", "day": "2026-12-22", "sha": "5bb3dc15cb", "verdict": "land", "check": ["test_layer_parts.py", "test_step_folders.py"], "source": "<storage>/bake-review-1221/checks/review/REVIEW-1402.md: land with one change, made in 5bb3dc15cb and confirmed in REVIEW-1401.md", "topic": {}, "recorded_by": "2745cdd2-aab8-5221-8987-7075e448bfa1"}
+landed: "5bb3dc15cb53 2026-12-22"
+landed_work: "5bb3dc15cb53"
+review: {"reviewer": "a fresh review agent (REVIEW-1402, REVIEW-1401)", "day": "2026-12-22", "sha": "5bb3dc15cb", "verdict": "land", "check": ["test_layer_parts.py", "test_step_folders.py"], "source": "<storage>/bake-review-1221/checks/review/REVIEW-1402.md: land with one change, made in 5bb3dc15cb and confirmed in REVIEW-1401.md", "topic": {}, "recorded_by": "2745cdd2-aab8-5221-8987-7075e448bfa1", "landed": "5bb3dc15cb53 2026-12-22"}
+closed: "2026-12-22"
 ---
 
 # FIX.1402 — A changed cave ceiling, road material or town edge can stay out of the world: steps 7k, 7c, 7s and 8f open hand layers nothing watches

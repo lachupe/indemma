@@ -13,9 +13,9 @@ verification: {"visual": "From 11214 east show a small stone sentry building wit
 fast_check: "Trace the hand override for 93651 and verify west door ownership and down to 93650."
 deep_check: "Compare the original and east eye views. Check the oak door, four slit openings, enclosed interior and hidden trapdoor from both sides of the threshold."
 implementers: ["01a290a3-bbc2-75e1-8f13-df40e1108778", "a5f8f5c6-04fe-56ed-bc1d-20d6af8ef71f"]
-landed: "6159760da4ab 2026-12-21"
+landed: "cc159cf77cc9 2026-12-22"
 stage: "shots"
-stage_note: "Verifier \u00b7 visual \u00b7 From 11214 east show a small stone sentry building without a tall pointed tower or outdoor hatch. Inside 93651 show the hidden descent when revealed. Return through the west door. \u00b7 capture --queue"
+stage_note: "landed 2026-12-22; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: an independent review; the picture check (the request stores a camera)"
 ---
 
 # MAPEDIT.1504 — Well, fuck, again. East is somehow a tower, exit down which is INSIDE the building is out there in t

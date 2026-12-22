@@ -1,16 +1,14 @@
 ---
 id: "MAPEDIT.1364"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "Mapedits batch processing"
-stage: "in-progress"
-branch: "mapedit/1221-pkg-1221"
-worktree: "mume3d-me1221pkg"
-stage_note: "Map-edit package 2026-12-21: edit written and reviewed, applied after 0.3.0, rides in the next shared bake"
-assignment: {"session": "f2e52c7c-4b4f-5760-984a-1531eee40cce", "name": "Mapedits batch processing", "machine": "archalpha", "worktree": "mume3d-me1221pkg", "branch": "mapedit/1221-pkg-1221", "started": "2026-12-21T21:59:23Z"}
+owner: "unassigned"
+landed: "1bc7c073af01 2026-12-22"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py or *_smoke that proves it)"
 ---
 
 # MAPEDIT.1364 — 4602 In Front of a Big Cliff: no cliff; the road above is lower; the hidden north door drawn as a thicket

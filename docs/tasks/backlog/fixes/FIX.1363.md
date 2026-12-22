@@ -1,21 +1,19 @@
 ---
 id: "FIX.1363"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Big Stabilization"
+owner: "unassigned"
 verification: {"scenario": "A hand entrance without a door is an open mouth though the map hides its door"}
 topic_plan: "self"
 fast_check: "The made-up case of the acceptance as a rule test"
 deep_check: "The ticket's rooms after the bake or in play"
 implementers: ["509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "Big Stabilization"]
-stage: "handed-over"
-branch: "fix/1363-hand-open-mouth-1222@4e78c373e3"
-worktree: "mume3d-f1363"
-stage_note: "built and pushed; needs the hand line from Mapedits, two Godot smokes and the bake"
-assignment: {"session": "509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "name": "Big Stabilization", "machine": "archalpha", "worktree": "mume3d-f1363", "branch": "fix/1363-hand-open-mouth-1222@4e78c373e3", "started": "2026-12-22T03:17:33Z"}
+landed: "76766a4e4085 2026-12-22"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py or *_smoke that proves it) \u00b7 planned: scenario \u00b7 A hand entrance without a door is an open mouth though the map hides its door"
 ---
 
 # FIX.1363 — A hand's open cave mouth stays covered with boulders when the map hides its door

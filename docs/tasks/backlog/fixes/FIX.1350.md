@@ -1,20 +1,19 @@
 ---
 id: "FIX.1350"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "Big Stabilization"
+owner: "unassigned"
 verification: {"scenario": "A side closed by a drop carries a standing course that reads closed from the room"}
 topic_plan: "self"
 fast_check: "The made-up case of the acceptance as a rule test"
 deep_check: "The ticket's rooms after the bake or in play"
 implementers: ["509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "Big Stabilization"]
-stage: "in-progress"
-branch: "fix/1350-drop-rim-1222"
-worktree: "mume3d-f1350"
-assignment: {"session": "509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "name": "Big Stabilization", "machine": "archalpha", "worktree": "mume3d-f1350", "branch": "fix/1350-drop-rim-1222", "started": "2026-12-22T01:32:36Z"}
+landed: "76766a4e4085 2026-12-22"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py or *_smoke that proves it) \u00b7 planned: scenario \u00b7 A side closed by a drop carries a standing course that reads closed from the room"
 ---
 
 # FIX.1350 — A side closed by a drop looks open from above: give its rim a standing course

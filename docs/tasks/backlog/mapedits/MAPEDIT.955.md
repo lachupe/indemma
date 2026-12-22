@@ -1,19 +1,18 @@
 ---
 id: "MAPEDIT.955"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "Mapedits"
+owner: "unassigned"
 request_id: "8b962870f4bb1da4f2a32ea25eedc17e"
 requested_at: "2026-11-17T21:26:33Z"
 implementers: ["Mapedits", "f2e52c7c-4b4f-5760-984a-1531eee40cce"]
-stage: "handed-over"
-branch: "mapedit/1221-pkg-1221@65489570f3c4a5f215bd28389bff5fc1fb3b8061"
-worktree: "mume3d-me1221pkg"
-stage_note: "map-edit package 2026-12-21, reviewed LAND"
-assignment: {"session": "f2e52c7c-4b4f-5760-984a-1531eee40cce", "name": "Mapedits", "machine": "archalpha", "worktree": "mume3d-me1221pkg", "branch": "mapedit/1221-pkg-1221@65489570f3c4a5f215bd28389bff5fc1fb3b8061", "started": "2026-12-22T07:59:08Z"}
+landed: "65489570f3c4 2026-12-22"
+landed_work: "65489570f3c4"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py or *_smoke that proves it)"
 ---
 
 # MAPEDIT.955 — this is cool, that the quarry os deep. may be shouldn't be that deep. But ok. at least one side thou

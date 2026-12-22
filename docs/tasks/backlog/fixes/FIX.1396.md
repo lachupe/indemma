@@ -1,20 +1,19 @@
 ---
 id: "FIX.1396"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "House kit"
+owner: "unassigned"
 verification: {"scenario": "At ruin 1020 and at every room whose asked model does not stand, roof and walls stand together or neither does, and the room is lit as what stands"}
 topic_plan: "docs/plan/house-kit-track.md"
 fast_check: "Made-up rooms: a refused model line gives kit walls under the kit roof and keeps_inside false, a standing model behaves as today"
 deep_check: "Replay over the baked rooms with a house_model line: every reader answers from the standing model, the rooms listed with what stands there"
 implementers: ["91013d92-6920-40ba-89b2-c14c56704d00", "House kit"]
-stage: "in-progress"
-branch: "fix/house-issues-1221"
-worktree: "mume3d-1327"
-assignment: {"session": "91013d92-6920-40ba-89b2-c14c56704d00", "name": "House kit", "machine": "archalpha", "worktree": "mume3d-1327", "branch": "fix/house-issues-1221", "started": "2026-12-21T22:06:18Z"}
+landed: "cc159cf77cc9 2026-12-22"
+stage: "live"
+stage_note: "Missing to close: an independent review; camera unclear: the text of FIX.1396 names MAPEDIT.1419, MAPEDIT.1420; say whose request it is with task_index.py set FIX.1396 --request=ID, or --drop-request=ID --note=WHY where it is only quoted; a named check (a test_*.py or *_smoke that proves it) \u00b7 planned: scenario \u00b7 At ruin 1020 and at every room whose asked model does not stand, roof and walls stand together or neither does, and the room is lit as what stands"
 ---
 
 # FIX.1396 — A house whose model is refused still counts as that model for some readers: a roof hangs over the ruin 1020 with no walls

@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1478"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -12,6 +12,9 @@ verification: {"visual": "Compare 117094 with 117690 and 117691, then enter, lea
 topic_plan: "docs/plan/house-kit-track.md"
 fast_check: "Measure wall bottoms, thresholds and eaves relative to the final floor for single and multi-room plans. Include a sloping street."
 deep_check: "Compare 117094 with 117690 and 117691, then enter, leave and revisit. Check upper floors and the separate outer icon transform."
+landed: "cc159cf77cc9 2026-12-22"
+stage: "shots"
+stage_note: "landed 2026-12-22; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: an independent review; the picture check (the request stores a camera) \u00b7 name the builder with ticket_review.py attribute MAPEDIT.1478 --session=ID"
 ---
 
 # MAPEDIT.1478 — The buildings, i guess are sinking in the terrain. I see roofs here

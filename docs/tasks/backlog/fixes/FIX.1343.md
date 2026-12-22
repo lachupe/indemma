@@ -1,20 +1,20 @@
 ---
 id: "FIX.1343"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "House kit"
+owner: "unassigned"
 verification: {"scenario": "Kit doors at 103155 west and 21424 south open without passing through rubble"}
 topic_plan: "docs/plan/house-kit-track.md"
 fast_check: "Active-area check: every shutting leaf reserves its measured swing, whatever its kind"
 deep_check: "Prop placement in houses, forts and caves: only pieces inside a swing move"
 implementers: ["91013d92-6920-40ba-89b2-c14c56704d00", "House kit"]
-stage: "in-progress"
-branch: "fix/house-issues-1221"
-worktree: "mume3d-1327"
-assignment: {"session": "91013d92-6920-40ba-89b2-c14c56704d00", "name": "House kit", "machine": "archalpha", "worktree": "mume3d-1327", "branch": "fix/house-issues-1221", "started": "2026-12-21T21:55:51Z"}
+landed: "44f9ef4043ea 2026-12-22"
+landed_work: "30683499c716"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py or *_smoke that proves it) \u00b7 planned: scenario \u00b7 Kit doors at 103155 west and 21424 south open without passing through rubble"
 ---
 
 # FIX.1343 — Rubble stands in the swing of kit doors: only plank leaves reserve their floor

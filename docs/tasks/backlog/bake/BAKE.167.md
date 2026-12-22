@@ -1,22 +1,21 @@
 ---
 id: "BAKE.167"
 kind: "bake"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "perf"
 renamed_from: ["PERF.170"]
-owner: "Bake"
+owner: "unassigned"
 verification: {"measurement": "The next bake runs its steps with numpy's wish for huge pages off, and the system seconds of steps 5 and 7 stand in their records"}
 topic_plan: "self"
 fast_check: "A step started through the runner answers that the wish is off, and its user and system seconds are written"
 deep_check: "The next bake: user and system seconds of steps 5 and 7, every file the same"
-stage: "handed-over"
-branch: "perf/bake-memory-setting-1222@ab09a0b14442b9a4015866683fe0a34f889b3f92"
-worktree: "mume3d-bakeslow"
-stage_note: "gate passed, fresh review says land; needs no bake"
-assignment: {"session": "2745cdd2-aab8-5221-8987-7075e448bfa1", "name": "Bake", "machine": "archalpha", "worktree": "mume3d-bakeslow", "branch": "perf/bake-memory-setting-1222@ab09a0b14442b9a4015866683fe0a34f889b3f92", "started": "2026-12-22T00:39:54Z"}
 implementers: ["2745cdd2-aab8-5221-8987-7075e448bfa1", "Bake"]
-review: {"reviewer": "a fresh review agent (REVIEW-170)", "day": "2026-12-22", "sha": "ab09a0b144", "verdict": "land", "check": ["test_step_folders.py"], "measured": "one pass over the land: 77.7 s before, 28.6 s after", "remaining": "the gain of a whole step 5 and 7, read from the step seconds of the next bake", "source": "<storage>/bake-review-1221/checks/review/REVIEW-170.md", "topic": {}, "recorded_by": "2745cdd2-aab8-5221-8987-7075e448bfa1"}
+landed: "ab09a0b14442 2026-12-22"
+landed_work: "ab09a0b14442"
+review: {"reviewer": "a fresh review agent (REVIEW-170)", "day": "2026-12-22", "sha": "ab09a0b144", "verdict": "land", "check": ["test_step_folders.py"], "measured": "one pass over the land: 77.7 s before, 28.6 s after", "remaining": "the gain of a whole step 5 and 7, read from the step seconds of the next bake", "source": "<storage>/bake-review-1221/checks/review/REVIEW-170.md", "topic": {}, "recorded_by": "2745cdd2-aab8-5221-8987-7075e448bfa1", "landed": "ab09a0b14442 2026-12-22"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: the gain of a whole step 5 and 7, read from the step seconds of the next bake \u00b7 planned: measurement \u00b7 The next bake runs its steps with numpy's wish for huge pages off, and the system seconds of steps 5 and 7 stand in their records"
 ---
 
 # BAKE.167 — The bake's large arrays fight for huge pages: a pass over the land spends 67 of its 77 seconds getting memory

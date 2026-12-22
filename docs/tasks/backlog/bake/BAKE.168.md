@@ -1,21 +1,21 @@
 ---
 id: "BAKE.168"
 kind: "bake"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "perf"
 renamed_from: ["PERF.174"]
-owner: "Bake"
+owner: "unassigned"
 verification: {"measurement": "step 8f's log of the next bake that draws all 678 far tiles: its seconds against 405 and 498 before, with cover fields, drawing and packing on lines of their own"}
 topic_plan: "self"
 fast_check: "tests.test_far_levels, tests.test_cover_field, tests.test_step_folders"
 deep_check: "the next bake that draws all far tiles; compare the tiles"
-stage: "in-progress"
-branch: "perf/174-far-view-cores-1222"
-worktree: "mume3d-bakeslow"
-assignment: {"session": "2745cdd2-aab8-5221-8987-7075e448bfa1", "name": "Bake", "machine": "archalpha", "worktree": "mume3d-bakeslow", "branch": "perf/174-far-view-cores-1222", "started": "2026-12-22T04:28:34Z"}
 implementers: ["2745cdd2-aab8-5221-8987-7075e448bfa1", "Bake"]
-review: {"reviewer": "Fresh reviewer of four tickets", "day": "2026-12-22", "sha": "49b6781bc8", "verdict": "land", "check": ["test_far_levels.py", "test_step_folders.py", "test_cover_field.py"], "measured": "plant cover of 678 far tiles 352 s on one core before, 149.9 s on two workers after; compression 33.3 s, packing 61.6 s; 678 of 678 tiles byte-equal", "remaining": "8f's log of the next bake that draws all 678 tiles, against 405 and 498 s before", "source": "<storage>/bake-review-1221/checks/review/REVIEW-FOUR.md; its condition, eleven Godot tests, green at 08:05", "topic": {}, "recorded_by": "2745cdd2-aab8-5221-8987-7075e448bfa1"}
+landed: "18ab57e2c18a 2026-12-22"
+landed_work: "18ab57e2c18a"
+review: {"reviewer": "Fresh reviewer of four tickets", "day": "2026-12-22", "sha": "49b6781bc8", "verdict": "land", "check": ["test_far_levels.py", "test_step_folders.py", "test_cover_field.py"], "measured": "plant cover of 678 far tiles 352 s on one core before, 149.9 s on two workers after; compression 33.3 s, packing 61.6 s; 678 of 678 tiles byte-equal", "remaining": "8f's log of the next bake that draws all 678 tiles, against 405 and 498 s before", "source": "<storage>/bake-review-1221/checks/review/REVIEW-FOUR.md; its condition, eleven Godot tests, green at 08:05", "topic": {}, "recorded_by": "2745cdd2-aab8-5221-8987-7075e448bfa1", "landed": "18ab57e2c18a 2026-12-22"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: 8f's log of the next bake that draws all 678 tiles, against 405 and 498 s before \u00b7 planned: measurement \u00b7 step 8f's log of the next bake that draws all 678 far tiles: its seconds against 405 and 498 before, with cover fields, drawing and packing on lines of their own"
 ---
 
 # BAKE.168 — The far view works out its plant cover on one core: 352 of 405 seconds, logged as drawing

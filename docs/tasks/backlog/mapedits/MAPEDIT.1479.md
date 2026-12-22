@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1479"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -12,6 +12,9 @@ verification: {"visual": "Compare matched indoor and outdoor views at two distan
 topic_plan: "docs/plan/house-kit-track.md"
 fast_check: "Identify the shown material and compare UV density, filtering and mip levels with an adjacent wall."
 deep_check: "Compare matched indoor and outdoor views at two distances and after re-entry. Verify the whole room separately from motion."
+landed: "cc159cf77cc9 2026-12-22"
+stage: "shots"
+stage_note: "landed 2026-12-22; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: an independent review; the picture check (the request stores a camera) \u00b7 name the builder with ticket_review.py attribute MAPEDIT.1479 --session=ID"
 ---
 
 # MAPEDIT.1479 — Why are the walls so pixelated?

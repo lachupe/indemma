@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1492"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -12,6 +12,9 @@ verification: {"visual": "Check every requested change in the reported room and 
 topic_plan: "docs/plan/house-kit-track.md"
 fast_check: "Check the gate mesh, visible thickness and distance transitions in both states."
 deep_check: "Revisit 120219 at the reported camera and from adjacent rooms after exit and return. East Gate bars read clearly at the reported angle and distance, with an unobstructed opening when open."
+landed: "cc159cf77cc9 2026-12-22"
+stage: "shots"
+stage_note: "landed 2026-12-22; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: an independent review; the picture check (the request stores a camera) \u00b7 name the builder with ticket_review.py attribute MAPEDIT.1492 --session=ID"
 ---
 
 # MAPEDIT.1492 — Seriously? This is the east gate? The gate itself has so thin bars, that they disappear

@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1518"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -12,6 +12,9 @@ verification: {"visual": "From 117091 looking northwest, the lower right window 
 topic_plan: "docs/plan/house-kit-track.md"
 fast_check: "Check room_windows_smoke and compare legacy slots with planned windows"
 deep_check: "Return from the reverse approach and compare with the supplied camera"
+landed: "cc159cf77cc9 2026-12-22"
+stage: "shots"
+stage_note: "landed 2026-12-22; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: an independent review; the picture check (the request stores a camera) \u00b7 name the builder with ticket_review.py attribute MAPEDIT.1518 --session=ID"
 ---
 
 # MAPEDIT.1518 — double window, lower right window on the frontal side

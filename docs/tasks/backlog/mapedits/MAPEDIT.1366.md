@@ -1,19 +1,18 @@
 ---
 id: "MAPEDIT.1366"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "Mapedits"
+owner: "unassigned"
 request_id: "c7fd6464a614b680e9bc6a14ae0091b5"
 requested_at: "2026-12-06T17:42:51Z"
 implementers: ["Mapedits", "f2e52c7c-4b4f-5760-984a-1531eee40cce"]
-stage: "handed-over"
-branch: "mapedit/1221-pkg-1221@65489570f3c4a5f215bd28389bff5fc1fb3b8061"
-worktree: "mume3d-me1221e"
-stage_note: "map-edit package 2026-12-21, reviewed LAND"
-assignment: {"session": "f2e52c7c-4b4f-5760-984a-1531eee40cce", "name": "Mapedits", "machine": "archalpha", "worktree": "mume3d-me1221e", "branch": "mapedit/1221-pkg-1221@65489570f3c4a5f215bd28389bff5fc1fb3b8061", "started": "2026-12-22T08:01:15Z"}
+landed: "65489570f3c4 2026-12-22"
+landed_work: "65489570f3c4"
+stage: "shots"
+stage_note: "landed 2026-12-22; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: an independent review; the picture check (the request stores a camera)"
 ---
 
 # MAPEDIT.1366 — this small room should be placed a bit more to the west or left. It is almost on the brink of fallin

@@ -1,11 +1,11 @@
 ---
 id: "MAPEDIT.1477"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "House Kit"
+owner: "unassigned"
 request_id: "619293b0ab662b44efbc05299a9bebcd"
 requested_at: "2026-12-19T23:28:40Z"
 verification: {"visual": "Inspect 117097 east and 117063 west, both transitions and return at near and far distances."}
@@ -13,11 +13,9 @@ topic_plan: "docs/plan/house-kit-track.md"
 fast_check: "Count town owners and fit transformed bounds to the socket, gate openings and approach clearances."
 deep_check: "Inspect 117097 east and 117063 west, both transitions and return at near and far distances."
 implementers: ["01a290a3-bbc2-75e1-8f13-df40e1108778", "House Kit"]
-stage: "in-progress"
-branch: "feat/kit-fornost-wear-1221"
-worktree: "mume3d-fornost-tharbad"
-stage_note: "Readiness audit and prototype only. Trace the actual exterior owner and both approaches. Inventory ordinary standalone sites before any replacement. Preserve special and cultural models."
-assignment: {"session": "01a290a3-bbc2-75e1-8f13-df40e1108778", "name": "House Kit", "machine": "archalpha", "worktree": "mume3d-fornost-tharbad", "branch": "feat/kit-fornost-wear-1221", "started": "2026-12-21T01:56:24Z"}
+landed: "cc159cf77cc9 2026-12-22"
+stage: "shots"
+stage_note: "landed 2026-12-22; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: an independent review; the picture check (the request stores a camera)"
 ---
 
 # MAPEDIT.1477 — I like the miniature, but it seems to be at the wrong place? And the eastern one takes space as well

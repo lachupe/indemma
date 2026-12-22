@@ -1,20 +1,19 @@
 ---
 id: "FIX.1360"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "House kit"
+owner: "unassigned"
 verification: {"scenario": "Standing in 707 and inside it, the house round the player keeps its walls and floor when it fades"}
 topic_plan: "self"
 fast_check: "house roof smoke"
 deep_check: "picture of 707 after landing"
 implementers: ["91013d92-6920-40ba-89b2-c14c56704d00", "House kit"]
-stage: "in-progress"
-branch: "fix/house-fade-turf-1222"
-worktree: "mume3d-1327"
-assignment: {"session": "91013d92-6920-40ba-89b2-c14c56704d00", "name": "House kit", "machine": "archalpha", "worktree": "mume3d-1327", "branch": "fix/house-fade-turf-1222", "started": "2026-12-22T02:25:31Z"}
+landed: "cc159cf77cc9 2026-12-22"
+stage: "live"
+stage_note: "Missing to close: an independent review; camera unclear: the text of FIX.1360 names FIX.1203; say whose request it is with task_index.py set FIX.1360 --request=ID, or --drop-request=ID --note=WHY where it is only quoted; a named check (a test_*.py or *_smoke that proves it) \u00b7 planned: scenario \u00b7 Standing in 707 and inside it, the house round the player keeps its walls and floor when it fades"
 ---
 
 # FIX.1360 — A house drawn round the player fades out whole, so its inside looks like an open floor

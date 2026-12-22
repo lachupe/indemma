@@ -1,13 +1,16 @@
 ---
 id: "MAPEDIT.1010"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "4966601ab10a8a83b4414a1097c87460"
 requested_at: "2026-11-18T23:26:44Z"
+landed: "65489570f3c4 2026-12-22"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py or *_smoke that proves it)"
 ---
 
 # MAPEDIT.1010 — ah cmon! North got to be a way nices cave! Render an entrance, if needed! Place proper ground here!

@@ -1,20 +1,20 @@
 ---
 id: "FIX.1389"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "Big Stabilization"
+owner: "unassigned"
 verification: {"scenario": "A place word counts only in the pillars' own clause"}
 topic_plan: "self"
 fast_check: "The made-up case of the acceptance as a rule test"
 deep_check: "The ticket's rooms after the bake or in play"
 implementers: ["509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "Big Stabilization"]
-stage: "in-progress"
-branch: "fix/1389-pillar-place-words-1222"
-worktree: "mume3d-f1389"
-assignment: {"session": "509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "name": "Big Stabilization", "machine": "archalpha", "worktree": "mume3d-f1389", "branch": "fix/1389-pillar-place-words-1222", "started": "2026-12-22T02:39:12Z"}
+landed: "5dd9771682bd 2026-12-22"
+landed_work: "5dd9771682bd"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py or *_smoke that proves it) \u00b7 planned: scenario \u00b7 A place word counts only in the pillars' own clause"
 ---
 
 # FIX.1389 — The place words of another noun put the pillars in the middle of the room

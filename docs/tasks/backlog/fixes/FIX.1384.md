@@ -1,20 +1,19 @@
 ---
 id: "FIX.1384"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "Big Stabilization"
+owner: "unassigned"
 verification: {"scenario": "Pot-holes in a road's words give no hole, a hole that leads down still does"}
 topic_plan: "self"
 fast_check: "The made-up case of the acceptance as a rule test"
 deep_check: "The ticket's rooms after the bake or in play"
 implementers: ["509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "Big Stabilization"]
-stage: "in-progress"
-branch: "fix/1384-pot-holes-1222"
-worktree: "mume3d-f1384"
-assignment: {"session": "509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "name": "Big Stabilization", "machine": "archalpha", "worktree": "mume3d-f1384", "branch": "fix/1384-pot-holes-1222", "started": "2026-12-22T02:26:31Z"}
+landed: "76766a4e4085 2026-12-22"
+stage: "live"
+stage_note: "Missing to close: an independent review; camera unclear: the text of FIX.1384 names MAPEDIT.1451; say whose request it is with task_index.py set FIX.1384 --request=ID, or --drop-request=ID --note=WHY where it is only quoted; a named check (a test_*.py or *_smoke that proves it) \u00b7 planned: scenario \u00b7 Pot-holes in a road's words give no hole, a hole that leads down still does"
 ---
 
 # FIX.1384 — "Pot-holes" in a road's words are read as a hole in the ground

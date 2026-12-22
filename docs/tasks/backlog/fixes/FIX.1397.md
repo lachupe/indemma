@@ -1,23 +1,21 @@
 ---
 id: "FIX.1397"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "Game UX/UI"
+owner: "unassigned"
 verification: {"test": "No shipped #slot or F11 binding; a rebinding shows in the open keymap window"}
 worker_size: "small"
 topic_plan: "self"
 fast_check: "tests/test_default_bindings.py, tests/slot_keys_smoke.gd, tests/slot_bindings_smoke.gd, tests/keymap_overlay_smoke.gd, tests/input_routing_smoke.gd, tests/fight_keys_smoke.gd"
 deep_check: "tools/quick_gate.sh --landing"
-stage: "handed-over"
-branch: "fix/slot-keys-1221@25df2073112b4c5559914baccb60fb81c8e4f8a8"
-worktree: "mume3d-keys1221"
-stage_note: "Watcher moved to HudInputs after the coordinator's text checks; scripts_compile and keymap_overlay green on this commit, 12 more smokes on feff8d1d32."
-assignment: {"session": "96ff51b8-285d-54ed-8f78-e3f52b4c9a1c", "name": "Game UX/UI", "machine": "archalpha", "worktree": "mume3d-keys1221", "branch": "fix/slot-keys-1221@25df2073112b4c5559914baccb60fb81c8e4f8a8", "started": "2026-12-22T04:46:46Z"}
 implementers: ["96ff51b8-285d-54ed-8f78-e3f52b4c9a1c", "Game UX/UI", "UX review"]
-review: {"reviewer": "fresh reviewer agent (indemma-reviewer)", "model": "opus", "day": "2026-12-22", "sha": "25df2073112b", "verdict": "land", "check": ["test_default_bindings.py", "keymap_overlay_smoke"], "source": "side-session notes, review-six-tips-1222.md, 2026-12-22", "topic": {}, "recorded_by": "f708b176-5c50-4943-8d0a-8f53ec85d8a5"}
+landed: "25df2073112b 2026-12-22"
+landed_work: "25df2073112b"
+review: {"reviewer": "fresh reviewer agent (indemma-reviewer)", "model": "opus", "day": "2026-12-22", "sha": "25df2073112b", "verdict": "land", "check": ["test_default_bindings.py", "keymap_overlay_smoke"], "source": "side-session notes, review-six-tips-1222.md, 2026-12-22", "topic": {}, "recorded_by": "f708b176-5c50-4943-8d0a-8f53ec85d8a5", "landed": "25df2073112b 2026-12-22"}
+closed: "2026-12-22"
 ---
 
 # FIX.1397 — Default keys: action bar slots ship unbound, F11 bug report leaves the shipped keys, the guide says slots are bindable, the keymap window stays current

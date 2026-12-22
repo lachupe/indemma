@@ -1,21 +1,21 @@
 ---
 id: "FIX.1180"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "Big Stabilization"
+owner: "unassigned"
 worker_size: "medium"
 verification: {"test": "The planes code record names every module its forked children read, and old-code pieces are not read back"}
 topic_plan: "self"
 fast_check: "tests/test_piece_code.py and tests/test_planes_tiles.py"
 deep_check: "After the bake land and water files are byte-equal to the last release and a second bake solves no tile"
 implementers: ["509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "Big Stabilization"]
-stage: "handed-over"
-branch: "prep/stabilize-c-1222@b110c66bd3"
-worktree: "mume3d-f1180"
-assignment: {"session": "509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "name": "Big Stabilization", "machine": "archalpha", "worktree": "mume3d-f1180", "branch": "prep/stabilize-c-1222@b110c66bd3", "started": "2026-12-22T02:04:57Z"}
+landed: "516e10dfbc3d 2026-12-22"
+landed_work: "4fbc762fd7e1"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py or *_smoke that proves it)"
 ---
 
 # FIX.1180 — The planes' forked tiles lose part of their code record, and borrowed surface objects skip the code check

@@ -1,21 +1,21 @@
 ---
 id: "FIX.1297"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "Big Stabilization"
+owner: "unassigned"
 worker_size: "medium"
 verification: {"test": "tests/test_hand_receipts_baked.py passes on the new bake: one receipt for every line of the seven way fields"}
 topic_plan: "self"
 fast_check: "tests/test_way_receipts.py"
 deep_check: "tests/test_hand_receipts_baked.py after a bake, tests/hand_edits_hold_smoke.gd"
 implementers: ["509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "Big Stabilization"]
-stage: "handed-over"
-branch: "prep/stabilize-c-1222@b110c66bd3"
-worktree: "mume3d-f1297"
-assignment: {"session": "509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "name": "Big Stabilization", "machine": "archalpha", "worktree": "mume3d-f1297", "branch": "prep/stabilize-c-1222@b110c66bd3", "started": "2026-12-22T02:05:03Z"}
+landed: "516e10dfbc3d 2026-12-22"
+landed_work: "4fbc762fd7e1"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py or *_smoke that proves it)"
 ---
 
 # FIX.1297 — Way fields answer in the receipt book: way_models, ways, climb, path_course, trodden, road_style, streets, up_a_tree (FIX.832 child 4)

@@ -1,16 +1,16 @@
 ---
 id: "FIX.1131"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Big Stabilization"
+owner: "unassigned"
 worker_size: "small"
-stage: "handed-over"
-branch: "prep/stabilize-c-1222@b110c66bd3"
-worktree: "mume3d-f1131"
-assignment: {"session": "509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "name": "Big Stabilization", "machine": "archalpha", "worktree": "mume3d-f1131", "branch": "prep/stabilize-c-1222@b110c66bd3", "started": "2026-12-22T02:05:09Z"}
+landed: "516e10dfbc3d 2026-12-22"
+landed_work: "4fbc762fd7e1"
+stage: "live"
+stage_note: "Missing to close: an independent review; camera unclear: the text of FIX.1131 names request 5cc8a92d469a6fcc388b220857616197; say whose request it is with task_index.py set FIX.1131 --request=ID, or --drop-request=ID --note=WHY where it is only quoted; a named check (a test_*.py or *_smoke that proves it)"
 ---
 
 # FIX.1131 — Outdoor rooms with trickling water render ceiling drips from above

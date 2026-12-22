@@ -8,9 +8,9 @@ renamed_from: []
 owner: "unassigned"
 request_id: "0926a27a74fbf9250e6560e5ca03f078"
 requested_at: "2026-11-17T21:59:24Z"
-landed: "0b5f16233bb8 2026-12-19"
-stage: "shots"
-stage_note: "landed 2026-12-19: its rooms changed in the package of FIX.797 (tied feed); next: tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
+landed: "65489570f3c4 2026-12-22"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py or *_smoke that proves it)"
 ---
 
 # MAPEDIT.964 — black altar in this room (and a few similar) is very important! we need a model and central east pla

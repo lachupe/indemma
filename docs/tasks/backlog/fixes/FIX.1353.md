@@ -1,21 +1,19 @@
 ---
 id: "FIX.1353"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "Big Stabilization"
+owner: "unassigned"
 verification: {"scenario": "A dry room over a water room joined by its own way down gives no shared-cell warning, and one without that way still does"}
 topic_plan: "self"
 fast_check: "The made-up case of the acceptance as a rule test"
 deep_check: "The ticket's rooms after the bake or in play"
 implementers: ["509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "Big Stabilization"]
-stage: "handed-over"
-branch: "fix/1353-pier-over-water-1222@5be167571e"
-worktree: "mume3d-f1353"
-stage_note: "with FIX.1426; Godot smokes and the bake to run"
-assignment: {"session": "509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "name": "Big Stabilization", "machine": "archalpha", "worktree": "mume3d-f1353", "branch": "fix/1353-pier-over-water-1222@5be167571e", "started": "2026-12-22T02:40:39Z"}
+landed: "76766a4e4085 2026-12-22"
+stage: "live"
+stage_note: "Missing to close: an independent review; camera unclear: the text of FIX.1353 names MAPEDIT.1460; say whose request it is with task_index.py set FIX.1353 --request=ID, or --drop-request=ID --note=WHY where it is only quoted; a named check (a test_*.py or *_smoke that proves it) \u00b7 planned: scenario \u00b7 A dry room over a water room joined by its own way down gives no shared-cell warning, and one without that way still does"
 ---
 
 # FIX.1353 — A dry room over a water room in the same cell counts as two rooms in one cell

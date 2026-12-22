@@ -8,9 +8,9 @@ renamed_from: []
 owner: "unassigned"
 request_id: "4647897e03ae9e21b0d437511d631865"
 requested_at: "2026-11-16T21:06:50Z"
-landed: "0b5f16233bb8 2026-12-19"
-stage: "shots"
-stage_note: "landed 2026-12-19: its rooms changed in the package of FIX.797 (tied feed); next: tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
+landed: "65489570f3c4 2026-12-22"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py or *_smoke that proves it)"
 ---
 
 # MAPEDIT.875 — why is north some strange model?

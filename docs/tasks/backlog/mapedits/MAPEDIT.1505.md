@@ -13,9 +13,9 @@ verification: {"visual": "From 11603 show west, south and east clear of the extr
 fast_check: "Identify the owners of the projecting west section and broken south pieces. Preserve 11737 east and 11602 north."
 deep_check: "Inspect west, south and east at eye level, then the overview. Walk the causeway in both directions. Do not add exits to match compass sides."
 implementers: ["01a290a3-bbc2-75e1-8f13-df40e1108778", "House Kit", "House kit", "a5f8f5c6-04fe-56ed-bc1d-20d6af8ef71f"]
-landed: "6159760da4ab 2026-12-21"
+landed: "cc159cf77cc9 2026-12-22"
 stage: "shots"
-stage_note: "Verifier \u00b7 visual \u00b7 From 11603 show west, south and east clear of the extra wall kit, including projecting sections and rubble. Preserve the actual city wall and the east to north bend. \u00b7 capture --queue"
+stage_note: "landed 2026-12-22; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: an independent review; the picture check (the request stores a camera)"
 ---
 
 # MAPEDIT.1505 — Get rid of the stupid walls kit around this rooms W, S and E exits. They are useless here. Make the 

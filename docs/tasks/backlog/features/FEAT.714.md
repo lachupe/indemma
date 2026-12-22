@@ -1,20 +1,20 @@
 ---
 id: "FEAT.714"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "Performance"
+owner: "unassigned"
 verification: {"test": "test_status_providers covers model and effort"}
 topic_plan: "self"
 fast_check: "tests/test_status_providers.py"
 deep_check: "The start of the PERF.167 worker"
 implementers: ["Performance", "b14c3282-4367-48a0-b439-d38e65fc583f"]
-stage: "in-progress"
-branch: "perf/pipeline-audit-1221"
-worktree: "mume3d-perfaudit"
-assignment: {"session": "b14c3282-4367-48a0-b439-d38e65fc583f", "name": "Performance", "machine": "archalpha", "worktree": "mume3d-perfaudit", "branch": "perf/pipeline-audit-1221", "started": "2026-12-21T22:40:22Z"}
+landed: "af0b7d0aa386 2026-12-22"
+landed_work: "af0b7d0aa386"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py or *_smoke that proves it)"
 ---
 
 # FEAT.714 — The typed worker launcher takes a model and an effort

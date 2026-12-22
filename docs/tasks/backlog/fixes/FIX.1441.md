@@ -1,20 +1,19 @@
 ---
 id: "FIX.1441"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Big Stabilization"
+owner: "unassigned"
 verification: {"scenario": "Both ends of one way are the same kind"}
 topic_plan: "self"
 fast_check: "tests/test_way_kinds.py, the made-up way with two door names"
 deep_check: "The list of changed pairs, pictures after the bake"
 implementers: ["509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "Big Stabilization"]
-stage: "in-progress"
-branch: "fix/1441-one-way-one-kind-1222"
-worktree: "mume3d-f1387"
-assignment: {"session": "509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "name": "Big Stabilization", "machine": "archalpha", "worktree": "mume3d-f1387", "branch": "fix/1441-one-way-one-kind-1222", "started": "2026-12-22T03:20:34Z"}
+landed: "76766a4e4085 2026-12-22"
+stage: "live"
+stage_note: "Missing to close: an independent review; camera unclear: the text of FIX.1441 names FIX.1384, FIX.1387; say whose request it is with task_index.py set FIX.1441 --request=ID, or --drop-request=ID --note=WHY where it is only quoted; a named check (a test_*.py or *_smoke that proves it) \u00b7 planned: scenario \u00b7 Both ends of one way are the same kind"
 ---
 
 # FIX.1441 — The two ends of one way up or down can be different things, because each end reads its own door name first (93650 up a trapdoor, 93651 down a hole)

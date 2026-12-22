@@ -1,21 +1,21 @@
 ---
 id: "FIX.1401"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "Bake"
+owner: "unassigned"
 verification: {"scenario": "Every nested space both layouts hold has the same frame, scale and centre in the layout the ways and sides were decided on and in the drawn one; the garden mume:13286071 stands at [178, -69, 0] in every step"}
 topic_plan: "self"
 fast_check: "python3 -m unittest tests.test_layout_layers tests.test_layout_seat tests.test_layout_as_drawn"
 deep_check: "After the bake: checks/spaces_two_places2.py prints 0 differing spaces and the release check layout_pieces 0; pictures of the eleven places"
-stage: "in-progress"
-branch: "fix/1401-one-layer-list-1222"
-worktree: "mume3d-bakelayers"
-assignment: {"session": "2745cdd2-aab8-5221-8987-7075e448bfa1", "name": "Bake", "machine": "archalpha", "worktree": "mume3d-bakelayers", "branch": "fix/1401-one-layer-list-1222", "started": "2026-12-22T02:18:50Z"}
 implementers: ["2745cdd2-aab8-5221-8987-7075e448bfa1", "Bake"]
-review: {"reviewer": "a fresh review agent (REVIEW-1401)", "day": "2026-12-22", "sha": "c431bd3cc3", "verdict": "land", "check": ["test_layout_layers.py", "test_layout_seat.py", "test_layout_as_drawn.py", "test_specs_apply.py", "test_bake_recipe.py"], "remaining": "after the bake: spaces_two_places2.py prints 0, and the eleven places are looked at in the game", "source": "<storage>/bake-review-1221/checks/review/REVIEW-1401.md", "topic": {}, "recorded_by": "2745cdd2-aab8-5221-8987-7075e448bfa1"}
+landed: "c431bd3cc362 2026-12-22"
+landed_work: "c431bd3cc362"
+review: {"reviewer": "a fresh review agent (REVIEW-1401)", "day": "2026-12-22", "sha": "c431bd3cc3", "verdict": "land", "check": ["test_layout_layers.py", "test_layout_seat.py", "test_layout_as_drawn.py", "test_specs_apply.py", "test_bake_recipe.py"], "remaining": "after the bake: spaces_two_places2.py prints 0, and the eleven places are looked at in the game", "source": "<storage>/bake-review-1221/checks/review/REVIEW-1401.md", "topic": {}, "recorded_by": "2745cdd2-aab8-5221-8987-7075e448bfa1", "landed": "c431bd3cc362 2026-12-22"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: after the bake: spaces_two_places2.py prints 0, and the eleven places are looked at in the game \u00b7 planned: scenario \u00b7 Every nested space both layouts hold has the same frame, scale and centre in the layout the ways and sides were decided on and in the drawn one; the garden mume:13286071 stands at [178, -69, 0] in every step"
 ---
 
 # FIX.1401 — Eleven nested spaces stand in the game where the bake did not decide their ways: step 8 lays the map out by other rules than 8s

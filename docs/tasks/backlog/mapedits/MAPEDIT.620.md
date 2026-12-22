@@ -1,13 +1,16 @@
 ---
 id: "MAPEDIT.620"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "75c9054d42c86c7eca88cd33b94b1181"
 requested_at: "2026-11-13T19:33:21Z"
+landed: "65489570f3c4 2026-12-22"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py or *_smoke that proves it)"
 ---
 
 # MAPEDIT.620 — place some sort of entrance with crack type entrance in the NORTH WEST corner of the room. Keep the 

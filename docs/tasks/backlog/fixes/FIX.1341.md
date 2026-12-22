@@ -1,20 +1,20 @@
 ---
 id: "FIX.1341"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "House kit"
+owner: "unassigned"
 verification: {"scenario": "At 21424 south and 21429 north the shut leaf fills its frame on both sides, opens clear and blocks when shut"}
 topic_plan: "docs/plan/house-kit-track.md"
 fast_check: "A bake check fails where a doored way's window centre misses the shared stretch or its kit entrance by 3 cm or more"
 deep_check: "All doored rows: the 11 rows and 17 faces in diagnose-1327.md corrected, 117961 north keeps its fitting leaf, every other window unchanged"
 implementers: ["91013d92-6920-40ba-89b2-c14c56704d00", "House kit"]
-stage: "in-progress"
-branch: "fix/house-issues-1221"
-worktree: "mume3d-1327"
-assignment: {"session": "91013d92-6920-40ba-89b2-c14c56704d00", "name": "House kit", "machine": "archalpha", "worktree": "mume3d-1327", "branch": "fix/house-issues-1221", "started": "2026-12-21T21:55:49Z"}
+landed: "46f4bbca5922 2026-12-22"
+landed_work: "30683499c716"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py or *_smoke that proves it) \u00b7 planned: scenario \u00b7 At 21424 south and 21429 north the shut leaf fills its frame on both sides, opens clear and blocks when shut"
 ---
 
 # FIX.1341 — A door between two offset rooms hangs beside its frame: its window is centred on one cell, not on the stretch the rooms share (Shabby Stone Well 21424 south)
