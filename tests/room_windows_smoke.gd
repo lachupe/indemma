@@ -32,7 +32,7 @@ func run() -> void:
 	var windowed: int = 0
 	var windows: int = 0
 	var buildings := BuildingIndex.new()
-	buildings.configure(map, HouseKitCrown.wall_plans(), SideKitDraw.site_facts)
+	buildings.configure(map, HouseKitCrown.wall_plans(map), SideKitDraw.site_facts)
 	var owners := BuildingIndex.resolved(map, "owners")
 	for room: String in owners:
 		var planned := MapRoomView.new()

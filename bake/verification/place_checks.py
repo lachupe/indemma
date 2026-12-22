@@ -206,6 +206,47 @@ def standing_house_faults(houses, plates, pads, ways, ends, rows):
     return out
 
 
+def plot_faults(plots, frames, sides, houses):
+    """[(room, why)] of the houses that stand on their plot (edges.json.gz `plots`): their walls are the walls of their rooms, so the design's size,
+    grid and ways are the rooms' own as shipped (`frames` the edge table's rows, `sides` the way rows), all on one floor, and no other house
+    (`houses`) is drawn over a room of theirs."""
+    from bake.edges import plots as plot_table
+    out, owned = [], {room: "a model" for house in houses for room in house["rooms"]}
+    for made in plots:
+        rooms, plot = made["rooms"], plot_table.Plot.read(made["design"])
+        for room in rooms:
+            if room in owned:
+                out.append((room, "%s stands over it beside its plot house" % owned[room]))
+            owned[room] = "a second plot house"
+        rows = next((frame["rooms"] for frame in frames.values() if all(room in frame["rooms"] for room in rooms)), None)
+        if rows is None:
+            out.append((rooms[0], "its rooms lie in no one frame"))
+            continue
+        for room in rooms:
+            row = rows[room]
+            if max(abs(row[axis + 2] - plot.size[axis]) for axis in (0, 1)) * CELL_UNITS > SIZE_OFF or abs(row[6] - 1.0) > LEVEL_OFF:
+                out.append((room, "its rectangle is %.2f by %.2f at scale %.2f, its house %.2f by %.2f" % (row[2], row[3], row[6], *plot.size)))
+            if abs(row[5] - rows[rooms[0]][5]) > LEVEL_OFF:
+                out.append((room, "its floor is %.2f, its house's %.2f" % (row[5], rows[rooms[0]][5])))
+        try:
+            cells = plot_table.cells_in(rows, rooms)
+        except plot_table.NoPlot as why:
+            out.append((rooms[0], str(why)))
+            continue
+        if [cells[room] for room in rooms] != list(plot.cells):
+            out.append((rooms[0], "its rooms lie at %s, its house's at %s" % ([cells[room] for room in rooms], list(plot.cells))))
+            continue
+        ways = plot_table.ways_of([row for row in sides if any(face["room"] in rooms for face in row["faces"].values())], rooms)
+        for room in rooms:
+            seen, planned = ways.get(room, {}), plot.cells[cells[room]]
+            for side in sorted(seen.keys() | planned.keys()):
+                if side not in seen or side not in planned:
+                    out.append((room, "its %s side has %s" % (side, "a way its house walls up" if side in seen else "a doorway and no way")))
+                elif seen[side].word != planned[side].word:
+                    out.append((room, "its way %s is %s, its house's doorway %s" % (side, seen[side].word, planned[side].word)))
+    return out
+
+
 def water_levels(folder, shape):
     """The water's level on every fine point of the baked world, NaN where it is dry (water.bin, water.json)."""
     from bake.shared.world_io import read_runs, runs_labels
@@ -254,5 +295,6 @@ def verify_standing_houses(folder, expect):
     rooms = _read(folder, "rooms.json.gz")["rooms"]
     houses = {k: r["house_model"] for k, r in rooms.items() if model_doors.standing_house(r.get("house_model"))}
     ways = way_records.read(way_records.path_in(folder))
-    faults = standing_house_faults(houses, surface["plates"], (surface.get("house_pads") or {}).get("list") or (), ways["sides"]["rows"], ways["ends"], rows)
+    table = _read(folder, "edges.json.gz")
+    faults = plot_faults(table["plots"], table["frames"], list(ways["sides"]["rows"].values()), table["houses"]) + standing_house_faults(houses, surface["plates"], (surface.get("house_pads") or {}).get("list") or (), ways["sides"]["rows"], ways["ends"], rows)
     expect(not faults, "a standing house has its model's plan, door, floor and a dry way down: %d faults %s" % (len(faults), faults[:4]), "standing_houses", len(faults))

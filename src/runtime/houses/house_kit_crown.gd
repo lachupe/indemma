@@ -7,6 +7,7 @@ const STREETS_PATH := "res://data/house_kit/street_widths.json"
 const RING_PATH := "res://data/house_kit/ring_houses.json"
 const OUTER_PATH: String = "res://data/house_kit/outer_crowns.json"
 const PLAIN_FOLDER: String = "res://data/house_kit/plain/"
+const PLOT_FOLDER: String = "res://data/house_kit/plots/"
 const MATERIALS_PATH: String = "res://data/house_kit/materials.json"
 const DOOR_SIDE_META: StringName = &"house_kit_door_side"
 const DOOR_FOOT_META: StringName = &"house_kit_door_foot"
@@ -53,9 +54,31 @@ static func _room_groups() -> Dictionary:
 	return TypedRead.dict(doc, "room_groups")
 
 
-static func wall_plans() -> Dictionary:
-	var doc: Dictionary = JsonFile.fixed(PATH)
-	return doc.get("crowns", {})
+static func wall_plans(map_data: MapCatalogue) -> Dictionary:
+	var plans := TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(PATH)), "crowns").duplicate()
+	for row: Variant in BakedEdges.plots_on(map_data):
+		var plot := TypedRead.dict_of(row)
+		var rooms := TypedRead.arr(plot, "rooms")
+		var plan := stood_on(rooms, TypedRead.dict_of(JsonFile.fixed(PLOT_FOLDER + TypedRead.text(plot, "design") + ".json")))
+		if not plan.is_empty():
+			plans[rooms[0]] = plan
+	return plans
+
+
+static func stood_on(rooms: Array, design: Dictionary) -> Dictionary:
+	var cells := TypedRead.arr(design, "rooms")
+	if rooms.is_empty() or cells.size() != rooms.size():
+		push_error("a plot house of %d rooms stands on %s" % [cells.size(), rooms])
+		return {}
+	var plan := design.duplicate()
+	var made := TypedRead.dict(design, "frames")
+	var frames := {}
+	for i: int in rooms.size():
+		if made.has(cells[i]):
+			frames[rooms[i]] = made[cells[i]]
+	plan["rooms"] = rooms
+	plan["frames"] = frames
+	return plan
 
 
 static func town_crowns(space: StringName) -> Dictionary:

@@ -1,0 +1,202 @@
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+from dataclasses import dataclass, field
+
+from bake.edges import plots_beside
+from bake.edges.plots_beside import SIDES
+from bake.room_rules.side_records import plot_house
+from bake.shared.common import PROJECT
+
+FOLDER = os.path.join("data", "house_kit", "plots")
+LETTER = {"north": "n", "east": "e", "south": "s", "west": "w"}
+SIDE = {letter: side for side, letter in LETTER.items()}
+NEAR = 1.01
+TRIES = 96
+CHOICES = ("roofs", "paints", "accents", "patterns", "ridges")
+RIDGES = ("x", "z")
+
+
+class NoPlot(ValueError):
+    pass
+
+
+@dataclass(frozen=True)
+class Way:
+    width: float
+    height: float
+    at: float = 0.0
+
+    @property
+    def word(self):
+        aside = round(self.at * 100)
+        return "%dx%d%s" % (round(self.width * 100), round(self.height * 100), "%s%d" % ("p" if aside > 0 else "m", abs(aside)) if aside else "")
+
+    @classmethod
+    def read(cls, word):
+        sign = -1 if "m" in word else 1
+        size, _, aside = word.replace("m", "p").partition("p")
+        width, height = size.split("x")
+        return cls(int(width) / 100, int(height) / 100, sign * int(aside or 0) / 100)
+
+
+@dataclass(frozen=True)
+class Plot:
+    kind: str
+    wall: str
+    state: str
+    people: str
+    look: tuple
+    storeys: int
+    size: tuple
+    cells: dict
+    around: dict = field(default_factory=dict)
+    closed: dict = field(default_factory=dict)
+
+    @property
+    def name(self):
+        cells = [".".join(["%d.%d" % cell, *(LETTER[side] + ways[side].word for side in SIDES if side in ways),
+                           *(["x" + "".join(LETTER[side] for side in SIDES if side in self.closed[cell])] if self.closed.get(cell) else [])]) for cell, ways in self.cells.items()]
+        return "-".join([self.kind, self.wall, self.state, self.people, ".".join(map(str, self.look)), "s%d" % self.storeys, "%dx%d" % tuple(round(v * 100) for v in self.size),
+                         *cells, *("%s_%s" % (LETTER[side], beside_word(self.around[side], self.storeys)) for side in SIDES if beside_word(self.around[side], self.storeys))])
+
+    @classmethod
+    def read(cls, name):
+        kind, wall, state, people, look, storeys, size, *rest = name.split("-")
+        cells, around, closed = {}, {side: read_beside("") for side in SIDES}, {}
+        for word in rest:
+            if word[0] in SIDE:
+                around[SIDE[word[0]]] = read_beside(word[2:])
+                continue
+            x, y, *ways = word.split(".")
+            cell = (int(x), int(y))
+            closed[cell] = {SIDE[letter] for way in ways if way[0] == "x" for letter in way[1:]}
+            cells[cell] = {SIDE[way[0]]: Way.read(way[1:]) for way in ways if way[0] != "x"}
+        return cls(kind, wall, state, people, tuple(map(int, look.split("."))), int(storeys[1:]), tuple(int(v) / 100 for v in size.split("x")), cells, around, closed)
+
+
+def beside_word(found, storeys):
+    out = [] if found["out"] else ["in"]
+    if storeys > 1 and found["street"]:
+        out.append("street")
+    if storeys > 1 and found["out"] and found["free"] < float("inf"):
+        out.append("free%d" % round(found["free"] * 100))
+    out += ["held%dto%d" % (round(low * 100), round(high * 100)) for low, high in sorted(set(found["held"]))]
+    out += ["corner%d" % round(at * 100) for at in sorted(set(found["corners"]))]
+    return ".".join(out)
+
+
+def read_beside(word):
+    found = {"free": float("inf"), "out": True, "street": False, "held": [], "corners": []}
+    for part in filter(None, word.split(".")):
+        if part == "in":
+            found["out"] = False
+        elif part == "street":
+            found["street"] = True
+        elif part.startswith("free"):
+            found["free"] = int(part[4:]) / 100
+        elif part.startswith("held"):
+            low, high = part[4:].split("to")
+            found["held"].append((int(low) / 100, int(high) / 100))
+        else:
+            found["corners"].append(int(part[6:]) / 100)
+    return found
+
+
+def looks_of(house):
+    dress, walls = plot_house.table()["dresses"][house["people"]], plot_house.table()["walls"][house["wall"]]
+    return {"roofs": dress["roofs"], "paints": walls["paints"], "accents": dress["accents"], "patterns": dress["patterns"], "ridges": RIDGES}
+
+
+def drawn(key, choice, turn, count):
+    return int.from_bytes(hashlib.sha256(f"{turn}/{choice}/{key}".encode()).digest()[:4], "big") % count
+
+
+def seen_look(house, look):
+    options = looks_of(house)
+    return options["roofs"][look[0]], (house["wall"], options["paints"][look[1]]), options["accents"][look[2]]
+
+
+def alike(one, other):
+    return sum(a == b for a, b in zip(one, other, strict=True))
+
+
+def neighbours(rows, one, other):
+    def gap(a, b, axis):
+        return max(rows[a][axis], rows[b][axis]) - min(rows[a][axis] + rows[a][axis + 2], rows[b][axis] + rows[b][axis + 2])
+    return any(gap(a, b, 0) < NEAR and gap(a, b, 1) < NEAR for a in one for b in other)
+
+
+def looks(rows, houses):
+    chosen = {}
+    for house in sorted(houses, key=lambda one: one["key"]):
+        beside = [chosen[other["key"]][1] for other in houses if other["key"] in chosen and neighbours(rows, house["rooms"], other["rooms"])]
+        options, best = looks_of(house), None
+        for turn in range(TRIES):
+            look = tuple(drawn(house["key"], choice, turn, len(options[choice])) for choice in CHOICES)
+            seen = seen_look(house, look)
+            cost = (max((alike(seen, other) for other in beside), default=0), sum(alike(seen, other) for other in beside), turn)
+            best = min(best or (cost, look, seen), (cost, look, seen), key=lambda found: found[0])
+            if cost[0] < 2:
+                break
+        chosen[house["key"]] = best[1:]
+    return {key: look for key, (look, _seen) in chosen.items()}
+
+
+def ways_of(sides, members):
+    found = {}
+    for row in sides:
+        faces = list(row["faces"].values())
+        if all(face["room"] in members for face in faces):
+            continue
+        for face in faces:
+            if face["room"] in members and face.get("exit") and not face.get("secret") and face["dir"] in SIDES:
+                window = face["window"]
+                found.setdefault(face["room"], {})[face["dir"]] = Way(window["width"], window["height"], window["at"][0 if face["dir"] in ("north", "south") else 1])
+    return found
+
+
+def cells_in(rows, members):
+    first = rows[members[0]]
+    cells = {room: ((rows[room][0] - first[0]) / first[2], (rows[room][1] - first[1]) / first[3]) for room in members}
+    found = {room: (round(x), round(y)) for room, (x, y) in cells.items()}
+    if any(abs(a - b) > plots_beside.SEAM for room in members for a, b in zip(cells[room], found[room], strict=True)) or len(set(found.values())) != len(members):
+        raise NoPlot("the rooms %s lie on no grid" % ", ".join(members))
+    west, south = (min(cell[axis] for cell in found.values()) for axis in (0, 1))
+    return {room: (x - west, y - south) for room, (x, y) in found.items()}
+
+
+def table(houses, frames, sides):
+    by_frame, by_room = {}, {}
+    for house in sorted(houses, key=lambda one: one["key"]):
+        by_frame.setdefault(next(name for name, frame in frames.items() if house["rooms"][0] in frame["rooms"]), []).append(house)
+    for row in sides:
+        for face in row["faces"].values():
+            by_room.setdefault(face["room"], {})[row["key"]] = row
+    out = []
+    for frame, own in sorted(by_frame.items()):
+        rows = frames[frame]["rooms"]
+        around, look = plots_beside.standing(rows, [house["rooms"] for house in own]), looks(rows, own)
+        for house in own:
+            members = house["rooms"]
+            ways = ways_of([row for key, row in sorted({key: row for room in members for key, row in by_room.get(room, {}).items()}.items())], members)
+            cells = cells_in(rows, members)
+            plot = Plot(house["kind"], house["wall"], house["state"], house["people"], look[house["key"]], house["storeys"], tuple(rows[members[0]][2:4]),
+                        {cells[room]: ways.get(room, {}) for room in members}, around[members[0]],
+                        {cells[room]: plots_beside.closed_sides(rows, room, members) for room in members})
+            out.append({"rooms": members, "design": plot.name})
+    return out
+
+
+def built(plots, project=PROJECT):
+    missing = [plot["design"] for plot in plots if not os.path.exists(os.path.join(project, FOLDER, plot["design"] + ".json"))]
+    if missing:
+        raise NoPlot("no plot house of %d designs: python3 -m tools.house_lab.plot_houses %s" % (len(missing), " ".join(missing)))
+    return plots
+
+
+def plan_of(design, project=PROJECT):
+    with open(os.path.join(project, FOLDER, design + ".json"), encoding="utf-8") as handle:
+        return json.load(handle)

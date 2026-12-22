@@ -165,6 +165,7 @@
     "bake.room_rules.side_records.geometry",
     "bake.room_rules.side_records.house_type",
     "bake.room_rules.side_records.kit_house",
+    "bake.room_rules.side_records.plot_house",
     "bake.room_rules.side_records.side_records",
     "bake.room_rules.trunk_outside",
     "bake.room_rules.trunks",
@@ -436,7 +437,9 @@
       "data/props/ways.json",
       "data/props/wall_kits.json",
       "data/model_doors.json",
+      "data/house_kit/house_types.json",
       "data/house_kit/plain_houses.json",
+      "data/house_kit/plot_houses.json",
       "data/props/way_shapes.json",
       "data/props/aloft_tree.json"
      ]
@@ -469,6 +472,8 @@
     "bake.edges.land_if",
     "bake.edges.one_way",
     "bake.edges.per_room",
+    "bake.edges.plots",
+    "bake.edges.plots_beside",
     "bake.edges.portal_look",
     "bake.edges.portals",
     "bake.edges.queued",
@@ -505,7 +510,9 @@
       "data/world/rule_settings.json",
       "data/folk_sizes.json",
       "data/model_doors.json",
+      "data/house_kit/house_types.json",
       "data/house_kit/plain_houses.json",
+      "data/house_kit/plot_houses.json",
       "data/props/way_shapes.json"
      ]
     }
@@ -573,6 +580,10 @@
       "assets/props/meshy-singles-b/Single_Tree_Hollow_Old.glb",
       "assets/town/meshy-elven/Rivendell_House.glb",
       "assets/town/meshy-mannish/Stonewatch_Tower.glb",
+      "data/house_kit/house_types.json",
+      "data/house_kit/plain_houses.json",
+      "data/house_kit/plot_houses.json",
+      "data/model_doors.json",
       "data/overlays/heights_hand.json",
       "data/overlays/space_ids.json",
       "data/props/imported_pieces.json",
@@ -1073,7 +1084,9 @@
       "data/props/ways.json",
       "data/props/wall_kits.json",
       "data/model_doors.json",
+      "data/house_kit/house_types.json",
       "data/house_kit/plain_houses.json",
+      "data/house_kit/plot_houses.json",
       "data/props/way_shapes.json",
       "data/overlays/space_ids.json",
       "tests/way_plate_ratchet.json",
@@ -1095,7 +1108,9 @@
       "data/props/ways.json",
       "data/props/wall_kits.json",
       "data/model_doors.json",
+      "data/house_kit/house_types.json",
       "data/house_kit/plain_houses.json",
+      "data/house_kit/plot_houses.json",
       "data/props/way_shapes.json",
       "data/overlays/space_ids.json",
       "tests/way_plate_ratchet.json",
@@ -1622,6 +1637,10 @@
     "layout": {
      "code": "layout",
      "data": [
+      "data/house_kit/house_types.json",
+      "data/house_kit/plain_houses.json",
+      "data/house_kit/plot_houses.json",
+      "data/model_doors.json",
       "data/overlays/heights_hand.json",
       "data/overlays/space_ids.json",
       "data/props/imported_pieces.json",

@@ -137,6 +137,20 @@ words of `data/house_kit/ceilings.json`:
 each by a hash of its room, so a new room beside it changes nothing. Walls are lime plaster or weathered boards. Strong colour sits on
 shutters; a wall has it only where the room's words name it. `own` holds what one house takes from its words, or keeps because the user accepted it.
 
+## Houses in the villages
+
+`data/house_kit/house_types.json` holds the words that say what a building is; `house_type.py` reads the names first, then the first sentence.
+A building seen from open ground takes one of two footings (`plot_house.py`):
+
+- **Plot**: rooms of a whole or half cell at full scale on one floor. The house is as large as its rooms and its walls are their walls, so on entering only
+  the roof goes. The edge step names the design (`bake/edges/plots.py`), `python3 -m tools.house_lab.plot_houses NAME` builds its file in `data/house_kit/plots/`,
+  and `HouseKitCrown.wall_plans()` stands it on its rooms like a house of Bree. A design nobody built stops the step with that command.
+- **Fitted**: squeezed rooms, ruins, and houses on the open land. One whole house at one scale inside the room (`data/house_kit/plain/`).
+
+`data/house_kit/plot_houses.json` holds the looks by people and wall, and `frames`: the places where the rule acts. A new place is a new line there, then the
+designs the step asks for. An inner room, a road, and a house with a platform on its roof get no house. The release check `standing_houses` holds each plot
+house to its rooms' rectangles, floors and ways, and each room to one house.
+
 ## Materials
 
 `data/house_kit/materials.json` holds them, `assets/house_materials/README.md` the pictures and how each is made. A row says its layer, metres a tile, tint,

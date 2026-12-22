@@ -61,6 +61,7 @@ class Baked:
         self.rooms = self.read(os.path.join(world, "rooms.json.gz"))["rooms"]
         edges = self.read(os.path.join(world, "edges.json.gz"))
         self.edges = edges["edges"]
+        self.plot_rooms = {room for plot in edges.get("plots", ()) for room in plot["rooms"]}
         seats = self.read(os.path.join(world, "mouth_seats.json"))
         self.fronts, self.entrances = seats["buildings"], seats["entrances"]
         tables = game_file.read_file(os.path.join(world, "layout.var"))["tables"]
@@ -137,7 +138,7 @@ def row(drawer, place, rooms, world, people, frame, cells=0, reason=""):
 
 
 def roofs(world):
-    kit = {room for crowns in (world.bree, world.fornost) for crown in crowns.values() for room in crown["rooms"]}
+    kit = {room for crowns in (world.bree, world.fornost) for crown in crowns.values() for room in crown["rooms"]} | world.plot_rooms
     planned = {room for plan in world.outer.values() if plan.get("way") for room in plan["rooms"]}
     found = []
     for key, cluster in world.clusters.items():
@@ -299,7 +300,7 @@ def risen(now, record):
 
 
 def roofed_off_kit(world):
-    kit = {room for crowns in (world.bree, world.fornost) for crown in crowns.values() for room in crown["rooms"]}
+    kit = {room for crowns in (world.bree, world.fornost) for crown in crowns.values() for room in crown["rooms"]} | world.plot_rooms
     kit |= {room for space in world.outer.values() if space.get("way") for room in space["rooms"]}
     return sorted((room for room, facts in world.rooms.items() if facts["sky"] == "roofed" and room not in kit), key=int)
 

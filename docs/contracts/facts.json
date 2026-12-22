@@ -8624,12 +8624,35 @@
    "state": "settled"
   },
   {
+   "id": "house.plot_design",
+   "sees": "which house stands on the walls of its own rooms: its type, walls, state, people, look (roof, paint, accent, pattern, ridge by the room's stable key, no two neighbours alike), storeys, size, rooms, doorways and the sides a neighbour touches, all in the design's name; whether a house stands on its plot or is fitted into it is the footing (whole or half cells at full scale on one floor are a plot), and only the places data/house_kit/plot_houses.json `frames` names take the rule (FEAT.692)",
+   "stage": "3 bake Python",
+   "owner": "bake/edges/plots.py:table",
+   "record": "data/world/edges.json.gz#plots {rooms, design} and the head of edges.var; data/house_kit/plots/<design>.json, built from the name by tools/house_lab/plot_houses.py over data/house_kit/plot_houses.json",
+   "readers": [
+    "bake/edges/per_room.py:sums",
+    "bake/verification/place_checks.py:plot_faults",
+    "tools/house_lab/plot_houses.py:built",
+    "src/runtime/houses/house_kit_crown.gd:wall_plans"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_plots.py",
+    "tests/plot_house_smoke.gd"
+   ],
+   "drawn_check": "bake/verification/place_checks.py plot_faults() (the shipped rooms and ways are the design's, one house a room)",
+   "ticket": "FEAT.692",
+   "state": "settled"
+  },
+  {
    "id": "house.type",
-   "sees": "what kind of building a place is by its rooms' words (inn, shop, smithy, mill, temple, tower, barn, farmhouse, shed, hut, cabin, cottage, house, barracks, ruin), whether the name says a room of it, or that it is no house (a cellar, a road, a cabin under water), or that nothing says it (undecided, never a cottage by default); not yet read by the bake: kit_house.py kind_of() takes it over when the plain houses replace the old roofs (FEAT.692)",
+   "sees": "what kind of building a place is by its rooms' words (inn, shop, smithy, mill, temple, tower, barn, farmhouse, shed, hut, cabin, cottage, house, barracks, ruin), whether the name says a room of it, or that it is no house (a cellar, a road, a cabin under water), or that nothing says it (undecided, never a cottage by default)",
    "stage": "3 bake Python",
    "owner": "bake/room_rules/side_records/house_type.py:type_of",
-   "record": "data/house_kit/house_types.json (the words, and the design kind each type builds)",
+   "record": "data/house_kit/house_types.json (the words, and the fitted design kind each type builds)",
    "readers": [
+    "bake/room_rules/side_records/kit_house.py:told_by",
     "tools/house_types.py"
    ],
    "mirrors": [],
@@ -8639,7 +8662,7 @@
    ],
    "drawn_check": "tools/house_types.py (every place on the old roofs, its type and what it gets)",
    "ticket": "FEAT.692",
-   "state": "open"
+   "state": "settled"
   },
   {
    "id": "house.kit_design",

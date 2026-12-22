@@ -1,0 +1,105 @@
+from __future__ import annotations
+
+import math
+
+from bake.shared.grid import CELL_UNITS
+
+SIDES = ("north", "east", "south", "west")
+OPPOSITE = {"north": "south", "south": "north", "east": "west", "west": "east"}
+STREETS = frozenset(("CITY", "ROAD"))
+WALL_FACE = 0.46
+JETTY = 0.3
+SEAM = 2e-3
+
+
+def _along(rect: list, other: list, side: str) -> tuple[float, float]:
+    along = 1 if side in ("east", "west") else 0
+    return max(r[along] for r in (rect, other)), min(r[along] + r[along + 2] for r in (rect, other))
+
+
+def _beside(rect: list, other: list, side: str) -> float | None:
+    low, high = _along(rect, other, side)
+    if high - low < SEAM:
+        return None
+    ahead = (_edge(other, OPPOSITE[side]) - _edge(rect, side)) * (1 if side in ("east", "north") else -1)
+    if ahead < -SEAM:
+        return None
+    return ahead * CELL_UNITS if ahead > SEAM else 0.0
+
+
+def _edge(row: list, side: str) -> float:
+    axis = 0 if side in ("east", "west") else 1
+    return row[axis] + (row[axis + 2] if side in ("east", "north") else 0)
+
+
+def _fronts(rows: dict, members: list[str], side: str) -> list[str]:
+    edges = {room: _edge(rows[room], side) for room in members}
+    outer = (max if side in ("east", "north") else min)(edges.values())
+    return [room for room, edge in edges.items() if abs(edge - outer) < 1e-6]
+
+
+def held_by(rect: list, other: list, side: str) -> tuple[float, float]:
+    low, high = _along(rect, other, side)
+    if side in ("north", "south"):
+        return (low - rect[0]) * CELL_UNITS, (high - rect[0]) * CELL_UNITS
+    top = rect[1] + rect[3]
+    return (top - high) * CELL_UNITS, (top - low) * CELL_UNITS
+
+
+def _meets_at_a_corner(rect: list, other: list, side: str) -> bool:
+    low, high = _along(rect, other, side)
+    return abs(high - low) < SEAM and abs(_edge(other, OPPOSITE[side]) - _edge(rect, side)) < SEAM
+
+
+def surroundings(rows: dict, members: list[str]) -> dict[str, dict]:
+    others = [row for room, row in rows.items() if room not in members and row[4] == rows[members[0]][4]]
+    found = {}
+    for side in SIDES:
+        fronts = _fronts(rows, members, side)
+        near = [(gap, row) for room in fronts for row in others if (gap := _beside(rows[room], row, side)) is not None]
+        roofed = min((gap for gap, row in near if row[8] != "open"), default=math.inf)
+        found[side] = {"free": roofed, "out": roofed > 1e-3, "street": any(gap < 1e-3 and row[8] == "open" and row[9] in STREETS for gap, row in near),
+                       "held": [held_by(rows[room], row, side) for room in fronts for row in others if row[8] != "open" and _beside(rows[room], row, side) == 0.0],
+                       "corners": [held_by(rows[room], row, side)[0] for room in fronts for row in others if row[8] != "open" and _meets_at_a_corner(rows[room], row, side)]}
+    return found
+
+
+def _spread(rows: dict, members: list[str], room: str, around: dict[str, dict]) -> dict[str, float]:
+    step = (WALL_FACE + JETTY) / CELL_UNITS
+    return {side: _edge(rows[room], side) + (step if side in ("east", "north") else -step) * (around[side]["out"] and room in _fronts(rows, members, side))
+            for side in SIDES}
+
+
+def _met(a: dict, b: dict) -> bool:
+    return all(min(a[high], b[high]) - max(a[low], b[low]) > SEAM for low, high in (("west", "east"), ("south", "north")))
+
+
+def standing(rows: dict, houses: list[list[str]]) -> dict[str, dict[str, dict]]:
+    found = {house[0]: surroundings(rows, house) for house in houses}
+    held = {room for house in houses for room in house}
+    fixed = [[room] for room, row in rows.items() if row[8] != "open" and room not in held]
+    kept = {side: {"out": False, "street": False} for side in SIDES}
+    groups = [(house, found[house[0]]) for house in houses] + [(house, kept) for house in fixed]
+    while True:
+        choices = []
+        for at, (mine, here) in enumerate(groups[:len(houses)]):
+            for theirs, there in groups[at + 1:]:
+                for a, b in ((a, b) for a in mine for b in theirs if rows[a][4] == rows[b][4]):
+                    if not _met(_spread(rows, mine, a, here), _spread(rows, theirs, b, there)):
+                        continue
+                    for low, high in (("west", "east"), ("south", "north")):
+                        for first, second in ((low, high), (high, low)):
+                            sign = 1 if first == high else -1
+                            if sign * (_edge(rows[b], second) - _edge(rows[a], first)) < -SEAM:
+                                continue
+                            drops = [around[side] for around, side in ((here, first), (there, second)) if around[side]["out"]]
+                            choices.append(((sum(side["street"] for side in drops), len(drops), a, b, first), drops))
+        if not choices:
+            return found
+        for side in min(choices, key=lambda choice: choice[0])[1]:
+            side["out"] = False
+
+
+def closed_sides(rows: dict, room: str, members: list[str]) -> set[str]:
+    others = [row for other, row in rows.items() if other not in members and row[4] == rows[room][4] and row[8] != "open"]
+    return {side for side in SIDES if any(_beside(rows[room], row, side) == 0.0 for row in others)}

@@ -53,7 +53,7 @@ def full_table():
         edges += [made.edge(i, "north", kind="closed"), made.edge(i, "south", kind="closed")]
     edges.sort(key=lambda r: (int(r["a"]), DIRS.index(r["dir_a"])))
     table = {"schema": 1, "rooms": 5, "edges": edges, "doors": {"1:east": {"leaf": "plank"}, "2:west": {"leaf": "plank"}},
-             "exit_doors": {}, "unplaced": [], "kit_table": {}, "frames": {}, "world": {}, "models": {}, "models_inside": [], "houses": [], "shells": {},
+             "exit_doors": {}, "unplaced": [], "kit_table": {}, "frames": {}, "world": {}, "models": {}, "models_inside": [], "houses": [], "plots": [], "shells": {},
              "sides": {"schema": 2, "rows": {edges[0]["key"]: made.row(edges[0])}}, "land_if": {}}
     return made.recount(table)
 

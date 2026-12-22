@@ -1,0 +1,43 @@
+{
+ "schema": "plot-houses-1",
+ "frames": ["space:homestead-road", "space:overgrown-cart-path", "space:green-street"],
+ "peoples": {"mannish": "mannish", "beorning": "beorning"},
+ "roof_rooms": ["loft", "attic", "hay loft"],
+ "dresses": {
+  "mannish": {
+   "roofs": [["thatch", 50.0, "gable"], ["shingle", 42.0, "half"], ["thatch", 50.0, "hip"], ["shingle", 40.0, "gable"]],
+   "accents": ["leaf_green", "slate_blue", "ox_red", "walnut"],
+   "patterns": ["kopfband", "strebe", "double_rail", "fachwerk", "posts"]
+  },
+  "beorning": {
+   "roofs": [["thatch", 50.0, "gable"], ["thatch", 50.0, "hip"], ["shingle", 42.0, "gable"], ["thatch", 50.0, "half"]],
+   "accents": ["walnut", "ox_red", "leaf_green", "slate_blue"],
+   "patterns": ["posts", "square_grid", "strebe"]
+  }
+ },
+ "walls": {
+  "plank": {"infill": "plank", "lining": "plank", "paints": ["weathered", "weathered_dark", "walnut"]},
+  "limewash": {"infill": "plaster", "lining": "plaster", "paints": ["lime", "lime_warm", "lime_grey", "lime_clay"]},
+  "whitewash": {"infill": "plaster", "lining": "plaster", "paints": ["whitewash", "lime"]},
+  "daub": {"infill": "clay", "lining": "clay", "paints": ["", "lime_clay"]},
+  "stone": {"infill": "stone", "lining": "stone", "paints": [""]},
+  "brick": {"infill": "red_brick", "lining": "plaster", "paints": [""]},
+  "sod": {"infill": "clay", "lining": "clay", "paints": ["", "lime_clay"]}
+ },
+ "types": {
+  "house": {"panes": 2, "windows": "shuttered", "chimney": true},
+  "farmhouse": {"panes": 2, "windows": "shuttered", "chimney": true},
+  "cottage": {"panes": 2, "windows": "shuttered", "chimney": true},
+  "cabin": {"panes": 1, "windows": "plain", "chimney": true},
+  "hut": {"panes": 1, "windows": "plain", "chimney": false},
+  "inn": {"panes": 2, "windows": "multipane", "chimney": true},
+  "shop": {"panes": 2, "windows": "bay", "chimney": true},
+  "smithy": {"panes": 1, "windows": "plain", "chimney": true, "wall": "stone"},
+  "barracks": {"panes": 2, "windows": "plain", "chimney": true},
+  "temple": {"panes": 1, "windows": "plain", "chimney": false},
+  "mill": {"panes": 1, "windows": "plain", "chimney": false},
+  "tower": {"panes": 1, "windows": "plain", "chimney": false},
+  "barn": {"panes": 0, "windows": "", "chimney": false},
+  "shed": {"panes": 0, "windows": "", "chimney": false}
+ }
+}

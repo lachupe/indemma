@@ -386,8 +386,8 @@ class AModelOffersADoorwayOnEveryExit(Made):
                 stood(step, ["2", "3"], "2", front)
                 with mock.patch.object(door_models.model_doors, "doorways", return_value=["front"]), \
                         mock.patch.object(step.layout, "storey_of", lambda rid: -int(rid == "3")):
-                    ways = door_models.exit_ways(step, ["2", "3"])
-                    self.assertEqual(door_models.ground_rooms(step, ["2", "3"], ways), ["2"])
+                    ways = kit_house.exit_ways(step, ["2", "3"])
+                    self.assertEqual(kit_house.ground_rooms(step, ["2", "3"], ways), ["2"])
                     found = door_models.standing(step, "2")
                     self.assertEqual(found["by"], "kit")
                     self.assertEqual(sorted(kit_house.Design.read(os.path.basename(found["model"]).removesuffix(".json")).cells), [(0, 0)])

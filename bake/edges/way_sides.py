@@ -258,6 +258,10 @@ def frame_of(e, portal, by, disagree):
     return named[0][0]
 
 
+def within(layout, e, space):
+    return all(layout.frame_of(str(e.get(f, ""))) == space for f in FACES if e.get(f))
+
+
 def model_of(step, e, portal):
     model = "" if portal.get("piece") == "window" else str(portal.get("entrance_model", ""))
     if not model and portal and str(portal.get("piece", "")) not in LAND_PIECES:
@@ -267,7 +271,8 @@ def model_of(step, e, portal):
     layout = step.layout
     spaces = {f: layout.space_of(str(e.get(f, ""))) for f in FACES if e.get(f) and layout.of(str(e.get(f, "")))}
     for f, space in spaces.items():
-        if space != WORLD and layout.house_model(str(e.get(f, ""))) and spaces.get("b" if f == "a" else "a") != space:
+        if space != WORLD and layout.house_model(str(e.get(f, ""))) and spaces.get("b" if f == "a" else "a") != space \
+                and not within(layout, e, space):
             return "model:" + str(space), "SpaceRead.house_model(): the house model's own leaves (HouseDoor)"
     return "", ""
 

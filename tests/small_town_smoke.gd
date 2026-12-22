@@ -23,7 +23,7 @@ func run() -> void:
 		end_test(1)
 		return
 	var map: MapCatalogue = laid.catalogue
-	BuildingIndex.new().configure(map, HouseKitCrown.wall_plans(), SideKitDraw.site_facts)
+	BuildingIndex.new().configure(map, HouseKitCrown.wall_plans(map), SideKitDraw.site_facts)
 	var towns: Array[Dictionary] = []
 	for row: Dictionary in map.layout.ground.land.surface.sockets:
 		if TypedRead.flag(row, "settlement") and TypedRead.flag(row, "drawn"):

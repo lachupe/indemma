@@ -3,6 +3,7 @@
 doorways from the ways out. A design is its name; tools/house_lab/plain_houses.py builds the file of that name."""
 from __future__ import annotations
 
+import collections
 import json
 import os
 import re
@@ -10,6 +11,8 @@ from dataclasses import dataclass, field
 
 from bake.room_rules import model_doors
 from bake.room_rules.room_facts import words
+from bake.room_rules.room_facts.layout import WORLD
+from bake.room_rules.side_records import house_type
 from bake.shared import code_ran
 from bake.shared.common import PROJECT
 
@@ -67,6 +70,25 @@ def named_ruin(w, rooms):
     return any(words.names_word(words.room_words(w.catalogue, room)["name"].lower(), RUIN_NAMES) for room in rooms if room in w.catalogue.rooms)
 
 
+def exit_ways(w, rooms):
+    held = set(rooms)
+    out = []
+    for room in rooms:
+        if room not in w.catalogue.rooms:
+            continue
+        for direction in model_doors.SIDES:
+            targets = w.catalogue.targets(room, direction)
+            if targets and not set(targets) <= held:
+                out.append((room, direction, sorted(set(targets) - held, key=lambda t: (len(t), t))[0]))
+    return sorted(out, key=lambda way: (len(way[0]), way[0], model_doors.SIDES.index(way[1])))
+
+
+def ground_rooms(w, rooms, ways):
+    out = [(w.sky.look_sky(to) != "open", w.layout.storey_of(room)) for room, _direction, to in ways if to in w.catalogue.rooms]
+    level = min(out)[1] if out else min((w.layout.storey_of(room) for room in rooms), default=0)
+    return [room for room in rooms if w.layout.storey_of(room) == level]
+
+
 def cells_of(w, rooms):
     found, queue = {rooms[0]: (0, 0)}, [rooms[0]]
     while queue:
@@ -94,19 +116,34 @@ def says(text, phrases):
     return any(re.search(r"\b%s\b" % phrase, text) for phrase in phrases)
 
 
-def kind_of(w, rooms, looks, named, people=""):
+def told_by(w, rooms):
+    texts = [words.room_words(w.catalogue, room) for room in rooms]
+    return house_type.type_of([(text["name"], text["description"]) for text in texts], named_ruin(w, rooms))
+
+
+def kind_of(w, rooms, looks, people=""):
     table = kinds()
-    if named_ruin(w, rooms):
-        return "ruin"
     said = next((kind for kind, phrases in table["said_kinds"].items() if any(says(said_by(w, room), phrases) for room in rooms)), "")
-    kind = said or table["names"].get(named) or next((table["looks"][look] for look in looks if look in table["looks"]), "")
+    told = house_type.kind_of(told_by(w, rooms))
+    if told == house_type.RUIN:
+        return told
+    kind = said or told or next((table["looks"][look] for look in looks if look in table["looks"]), "")
     return table["peoples"].get(people, {}).get(kind, kind)
+
+
+def people_of(w, rooms):
+    layout, own = w.layout, w.people.of(rooms[0])
+    frame = layout.frame_of(rooms[0])
+    if frame == WORLD:
+        return own
+    count = collections.Counter(w.people.of(room) for room in layout.frame_rooms(frame) if w.people.kit_culture(room) == w.people.kit_culture(rooms[0]))
+    return max(count, key=lambda people: (count[people], people), default=own)
 
 
 def wall_of(w, rooms, kind):
     table = kinds()
     said = " ".join(said_by(w, room) for room in rooms)
-    own = table["types"][kind].get("wall", table["own_walls"][kind])
+    own = table["types"][kind].get("wall") or table["people_walls"].get(people_of(w, rooms)) or table["own_walls"][kind]
     if table["types"][kind].get("one_wall"):
         return own
     for word, wall in table["said_walls"].items():
@@ -139,8 +176,8 @@ def shuts(w, room, side, to):
     return any("DOOR" in w.catalogue.exits_of(at).get(way, {}).get("flags", ()) for at, way in ((room, side), (to, back)))
 
 
-def design_of(w, rooms, looks, named, front, ways, people=""):
-    kind = kind_of(w, rooms, looks, named, people)
+def design_of(w, rooms, looks, front, ways, people=""):
+    kind = kind_of(w, rooms, looks, people)
     placed = cells_of(w, rooms)
     if not kind or (front.get("room"), front.get("dir")) not in {way[:2] for way in ways} or len(placed) != len(rooms) or len(set(placed.values())) != len(rooms):
         return None

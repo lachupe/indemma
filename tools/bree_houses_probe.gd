@@ -95,7 +95,7 @@ func check_hill_route() -> void:
 func check_plans() -> void:
 	var index := app.window.buildings
 	var layout := index.catalogue.layout
-	var plans := HouseKitCrown.wall_plans()
+	var plans := HouseKitCrown.wall_plans(index.catalogue)
 	var finishes := BuildingIndex.resolved(index.catalogue, "finishes")
 	var accepted := BuildingIndex.resolved(index.catalogue, "crowns")
 	check(accepted.size() == plans.size(), "All plans must fit the loaded layout")

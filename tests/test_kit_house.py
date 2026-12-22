@@ -38,7 +38,7 @@ class Designs(unittest.TestCase):
 
     def test_every_word_of_the_kinds_names_something_that_is_there(self):
         table = kit_house.kinds()
-        self.assertLessEqual(set(table["names"].values()) | set(table["looks"].values()), set(table["types"]))
+        self.assertLessEqual(set(table["looks"].values()), set(table["types"]))
         self.assertLessEqual(set(table["read_walls"].values()) | set(table["said_walls"].values()) | set(table["own_walls"].values()), set(table["walls"]))
         self.assertLessEqual(set(table["said_kinds"]) | {kind for kinds in table["peoples"].values() for kind in kinds.values()}, set(table["types"]))
         self.assertEqual(set(table["own_walls"]), set(table["types"]))
@@ -142,7 +142,7 @@ class Words(unittest.TestCase):
             for rid, side, to in (("2", "east", "3"), ("3", "west", "2")):
                 step.catalogue.rooms[rid]["exits"][side] = way([to], ("EXIT", "DOOR"))
         with mock.patch.object(step, "resolve", return_value={"materials": {"state": state}}):
-            return kit_house.design_of(step, ["2"], list(looks), "", self.FRONT, door_models.exit_ways(step, ["2"]), people)
+            return kit_house.design_of(step, ["2"], list(looks), self.FRONT, kit_house.exit_ways(step, ["2"]), people)
 
     def test_a_poor_house_is_ramshackle_by_its_words_and_only_where_its_reading_is_worn(self):
         said = "The hut leans drunkenly against a tree. Its roof is haphazard."
@@ -165,8 +165,8 @@ class Words(unittest.TestCase):
 
     def test_the_people_of_the_place_decide_what_is_built(self):
         for looks, kind in ((("cottage",), "roundhouse"), (("cabin",), "hall"), (("barn",), "byre")):
-            self.assertEqual(self.design("Lodge", "Dark.", looks=looks, people=door_models.DUNLAND_CULTURE).kind, kind)
-            self.assertEqual(self.design("Lodge", "Dark.", looks=looks).kind, looks[0])
+            self.assertEqual(self.design("A Dark Spot", "Dark.", looks=looks, people=door_models.DUNLAND_CULTURE).kind, kind)
+            self.assertEqual(self.design("A Dark Spot", "Dark.", looks=looks).kind, looks[0])
 
 
 if __name__ == "__main__":
