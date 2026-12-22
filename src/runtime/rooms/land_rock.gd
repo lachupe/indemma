@@ -17,8 +17,9 @@ static func material(view: MapRoomView, tone: Color, country: bool, family: Stri
 	var rock: Color = under(view)
 	if rock.a > 0.0:
 		return Palette.shade(null, lit(rock, said), Palette.SATURATION, 0.0, Palette.DETAIL_ROCK)
-	return Palette.shade(Palette.flat("dirt"), (Palette.COUNTRY if country else view.kit_tint) * said,
-		Palette.SATURATION if country else view.kit_saturation)
+	var muted: float = Palette.SATURATION if country else view.kit_saturation
+	var dirt: Color = Palette.toned(Color(str(Palette.TONES["dirt"])), muted)
+	return Palette.shade(null, (Palette.COUNTRY if country else view.kit_tint) * said * dirt, muted, 0.0, Palette.DETAIL_ROCK)
 
 static func family_tone(family: String) -> Color:
 	match family:

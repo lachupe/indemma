@@ -6,6 +6,7 @@ tests/ledge_points_smoke.gd, so the two give the same answer.
     python3 -m unittest tests.test_ledge_points
     python3 -m tests.test_ledge_points write      the fixture again from the Python rule, when the rule is meant to change
 """
+import itertools
 import json
 import math
 import os
@@ -55,7 +56,7 @@ class Grid:
         return (a + (b - a) * s) * (1.0 - t) + (c + (d - c) * s) * t
 
     def at_many(self, xs, zs):
-        return [self.at(x, z) for x, z in zip(xs, zs)]
+        return [self.at(x, z) for x, z in zip(xs, zs, strict=True)]
 
 
 def rows_of(land):
@@ -124,8 +125,8 @@ class LedgePoints(unittest.TestCase):
 
     def near(self, got, wanted, said):
         self.assertEqual(len(got), len(wanted), said)
-        for a, b in zip(got, wanted):
-            self.assertLess(max(abs(p - q) for p, q in zip(a, b)), 0.002, said)
+        for a, b in zip(got, wanted, strict=True):
+            self.assertLess(max(abs(p - q) for p, q in zip(a, b, strict=True)), 0.002, said)
 
     def way(self, case):
         return {"profile": [vec32.v3(*p) for p in case["profile"]], "face": case["face"], "faces": [case["face"]]}
@@ -137,7 +138,7 @@ class LedgePoints(unittest.TestCase):
             self.near(ledge_shelf.room(course, legs), case["shelf"], case["name"])
             self.near([[n for p in points for n in p] for _along, _room, points in ledge_walk.cuts(course, legs)], case["cuts"], case["name"])
             self.assertEqual(len(legs), len(case["legs"]), case["name"])
-            for got, wanted in zip(legs, case["legs"]):
+            for got, wanted in zip(legs, case["legs"], strict=True):
                 self.near(got, wanted, case["name"])
 
     def test_every_leg_is_on_the_land_from_a_door_to_its_tread(self):
@@ -147,7 +148,7 @@ class LedgePoints(unittest.TestCase):
             at = Grid(case["heights"]).at
             self.assertTrue(ledge_course.holds(at, case["course"], case["legs"], 0.001), case["name"])
             self.assertEqual(sorted(leg[0] for leg in case["legs"]), sorted([case["profile"][0], case["profile"][-1]]), case["name"])
-            for leg, end in zip(case["legs"], (case["course"][1], case["course"][-2])):
+            for leg, end in zip(case["legs"], (case["course"][1], case["course"][-2]), strict=True):
                 for p in leg:
                     self.assertAlmostEqual(at(p[0], p[2]), p[1], 2, case["name"])
                 self.assertLess(math.hypot(leg[-1][0] - end[0], leg[-1][2] - end[2]), 1.3, case["name"])
@@ -173,7 +174,7 @@ class LedgePoints(unittest.TestCase):
         self.assertTrue(ledge_course.ledge_whole(first))
         self.assertFalse(ledge_course.against_face(at, first))
         shelf = [p for p, _out in ledge_course.walked_shelf(case["course"])]
-        self.assertLessEqual(max(math.dist(a, b) for a, b in zip(shelf, shelf[1:])), 0.75)
+        self.assertLessEqual(max(math.dist(a, b) for a, b in itertools.pairwise(shelf)), 0.75)
         self.assertTrue(ledge_course.against_face(at, case["course"], 0.001))
 
     def test_a_leg_through_rock_air_or_the_shelf_is_refused(self):

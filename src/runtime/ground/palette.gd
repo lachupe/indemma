@@ -103,7 +103,6 @@ const ROCK_MATERIALS: Array[String] = ["dirt", "dirtDark", "stone", "stoneDark"]
 const ROCK_PACKS: Array[String] = ["/cavekit/", "/dungeonkit/"]
 
 static var _materials: Dictionary[String, ShaderMaterial] = {}
-static var _flat: Dictionary[String, StandardMaterial3D] = {}
 ## A source material's own share of colour, times the room's saturation in shade(): a piece whose texture's hue is what makes
 ## it (a bush's green leaves, NatureKit's `saturation`), muted to a fifth it read as burned.
 const SATURATION_META: StringName = &"palette_saturation"
@@ -244,13 +243,6 @@ static func as_colour(mesh: Mesh, surface: int, colour: Color, detail: int = -1)
 
 ## Which grain a source material takes when nothing asks for one: rock for the Nature Kit's
 ## stone and earth and for the cave and dungeon kits, whose colour map is all stone.
-static func flat(stuff: String) -> StandardMaterial3D:
-	if not _flat.has(stuff):
-		var made := StandardMaterial3D.new()
-		made.resource_name = stuff
-		_flat[stuff] = made
-	return _flat[stuff]
-
 static func detail_of(source: StandardMaterial3D) -> int:
 	if source == null:
 		return DETAIL_NONE
