@@ -129,6 +129,9 @@ static func ring(node: GeometryInstance3D, extent: float, detail: String = "") -
 static func levels(node: GeometryInstance3D, bias: float) -> void:
 	node.lod_bias = bias
 
+static func part_levels(part: DrawnBatch, bias: float) -> void:
+	part.lod_bias = bias
+
 static func far(node: GeometryInstance3D, bias: float, plan: Rect2) -> void:
 	node.set_meta(META_OWN_BIAS, bias)
 	node.set_meta(META_PLAN, plan)

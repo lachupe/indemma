@@ -4445,6 +4445,8 @@
     "src/runtime/rooms/room_tiles.gd:dressing_row",
     "bake/room_tiles/produce.gd",
     "src/runtime/rooms/terrain_dressing.gd",
+    "src/runtime/rooms/room_dressing.gd",
+    "src/runtime/render/drawn_batch.gd",
     "src/runtime/world/dial_follow.gd",
     "bake/tiles/pack.py",
     "bake/room_tiles/room_emit.gd",
@@ -4452,6 +4454,15 @@
    ],
    "mirrors": [],
    "forbid": [
+    {
+     "pattern": "(find_children|get_node_or_null)\\((NodePath\\()?\"Terrain_",
+     "allow": [],
+     "known": [],
+     "removed_by": "PERF.188 (a room's laid rows are drawn without nodes: ask MapRoomView.dressing)",
+     "sample": [
+      "\tvar batch := room.get_node_or_null(\"Terrain_\" + kind) as MultiMeshInstance3D"
+     ]
+    },
     {
      "pattern": "settle_on_ground\\(",
      "allow": [],

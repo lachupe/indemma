@@ -117,7 +117,7 @@ func lay_rows(view: MapRoomView, rows: DressingRows, look: Array, prefix: String
 	batch.rows = rows.laid if on or rows.own == rows.count else rows.laid.slice(0, rows.own * rows.stride)
 	if packed_plan and view.surfaced and prefix == RoomDressing.TERRAIN and NatureKit.is_plant(rows.kind, site.light):
 		on_drawn_ground(view, batch)
-	batch.lod_bias = rows.bias if on else rows.own_bias
+	DrawReach.part_levels(batch, rows.bias if on else rows.own_bias)
 	if on:
 		batch.custom = rows.custom
 		batch.starts = rows.starts
