@@ -240,7 +240,7 @@ func feed(rest: String) -> Dictionary:
 	if rest.is_empty():
 		return failed("feed PACKAGE [JSON]")
 	flow.by_hand = true
-	app.link.receive(rest)
+	app.link.receive_package(rest.get_slice(" ", 0), after_space(rest))
 	flow.settle()
 	flow.by_hand = false
 	return {}

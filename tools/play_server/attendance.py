@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import contextlib
 import json
 import os
 import re
@@ -41,10 +42,8 @@ def write(character, minutes, allow=(), session=SESSION, now=None):
 
 
 def clear():
-    try:
+    with contextlib.suppress(FileNotFoundError):
         os.remove(path())
-    except FileNotFoundError:
-        pass
 
 
 def ask(character, minutes, allow, session=SESSION):

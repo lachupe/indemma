@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import asyncio
 import collections
+import contextlib
 import json
 import os
 import re
@@ -150,7 +151,7 @@ class PlayServer:
         self.record.add("server", {"client": "connected"})
         try:
             await self.upstream.serve(reader, writer, self.record)
-        except (OSError, asyncio.TimeoutError, ValueError) as error:
+        except (OSError, TimeoutError, ValueError) as error:
             self.record.add("server", {"error": "%s: %s" % (type(error).__name__, error)})
         finally:
             self.record.add("server", {"client": "disconnected"})
@@ -292,7 +293,7 @@ class PlayServer:
             raise PlayError("this server runs without a client")
         try:
             await asyncio.wait_for(self.ready.wait(), seconds)
-        except asyncio.TimeoutError:
+        except TimeoutError:
             raise PlayError("the client was not ready within %d s: %s" % (seconds, self.last_client_line())) from None
         if self.driver is None:
             raise PlayError("the client is not running: %s" % self.last_client_line())
@@ -332,7 +333,7 @@ class PlayServer:
         self.driver.write(json.dumps({"id": self.number, "word": word, "rest": rest}).encode("utf-8") + b"\n")
         try:
             message = await asyncio.wait_for(future, COMMAND_S)
-        except asyncio.TimeoutError:
+        except TimeoutError:
             self.waiting.pop(self.number, None)
             raise PlayError("the client did not answer `%s` within %d s" % (word, COMMAND_S)) from None
         if not message.get("ok"):
@@ -415,7 +416,7 @@ class PlayServer:
         if self.process is not None and self.process.returncode is None:
             try:
                 await asyncio.wait_for(self.process.wait(), 40)
-            except asyncio.TimeoutError:
+            except TimeoutError:
                 os.killpg(self.process.pid, signal.SIGTERM)
                 await asyncio.sleep(5)
                 if self.process.returncode is None:
@@ -423,10 +424,8 @@ class PlayServer:
         await self.upstream.close()
         for server in (self.game, self.drive, self.control):
             server.close()
-        try:
+        with contextlib.suppress(FileNotFoundError):
             os.remove(socket_path(self.name))
-        except FileNotFoundError:
-            pass
         self.record.close()
         self.stopped.set()
 
