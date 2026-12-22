@@ -104,3 +104,7 @@ The user, 2026-12-22, asked "Take the Developer page pictures with this afternoo
 ## Shared row with FEAT.720 2026-12-22
 
 Agreed with the session "C++ libraries and sync" (FEAT.720, feat/720-inspector @ c2aa76af5a, with the coordinator): the tooltip of "Developer options" must say that a session on this computer can then look into the game and act in it. Whichever branch lands second adds the sentence, most likely this page. TO DO before PLEASE LAND: if FEAT.720 is on main, add it here; if this page lands first, tell that session.
+
+## Note 2026-12-23
+
+The user was asked 'may the Developer page land with the look in its two pictures?' (settings-developer.png and settings-developer-on.png, <storage>/client-1222/pictures/1222-2221/developer) and answered on 2026-12-23, relayed by the session Wrapping up: "Yes, land it". It covers this look only. The sentence 'While it is on, a session on this computer can look into the game and act in it.' (63a49f21d5) was added after the pictures. Still needed: room_moves_smoke explained by the comparison with main, and a green landing gate.
