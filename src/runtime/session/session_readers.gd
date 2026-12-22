@@ -81,7 +81,7 @@ func _init() -> void:
 	HeldNodes.own(self)
 
 ## The whole set, each made here once: the session's composition root.
-static func build() -> SessionReaders:
+static func build(reactions: Reactions) -> SessionReaders:
 	var readers := SessionReaders.new()
 	readers.room_chars = RoomChars.new()
 	readers.room_objects = GroundItems.new()
@@ -104,7 +104,7 @@ static func build() -> SessionReaders:
 	readers.important_log = ImportantLog.new()
 	readers.transcript = TranscriptFilter.new()
 	readers.text_reader = TextReaderState.new()
-	readers.comms_feed = CommsFeed.new()
+	readers.comms_feed = CommsFeed.new(reactions)
 	readers.skill_intel = SkillIntelState.new()
 	readers.stat_request = CharStatRequest.new()
 	readers.actions = ActionModel.new()

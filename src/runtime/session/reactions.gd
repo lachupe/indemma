@@ -54,39 +54,11 @@ class Answer:
 	var level: int = -1
 	var off: bool = false
 
-var waits: bool = false
+var source: Callable = Callable()
 var refresh: Callable = Callable()
 var _rows: Array[Dictionary] = []
 var _by_id: Dictionary[String, Array] = {}
 var _answers: Dictionary[String, Answer] = {}
-
-static func shipped() -> Reactions:
-	var made := Reactions.new()
-	made.waits = true
-	return made
-
-static func of_text(text: String) -> Reactions:
-	var layer := InputProfile.new()
-	layer.name = SYSTEM_LAYER
-	for line: String in layer.read_text(text, "reactions"):
-		push_warning(line)
-	var layers: Array[InputProfile] = [layer]
-	var made := Reactions.new()
-	made.lay(rows_of(layers))
-	return made
-
-static func rows_of(layers: Array[InputProfile]) -> Array[Dictionary]:
-	var rows: Array[Dictionary] = []
-	for rank: int in range(layers.size()):
-		for key: String in layers[rank].actions:
-			if InputProfile.rule_of(layers[rank].actions[key]) != "reaction":
-				continue
-			var row: Dictionary = layers[rank].actions[key].duplicate()
-			row["layer"] = layers[rank].name
-			row["key"] = key
-			row["rank"] = rank
-			stack(rows, row)
-	return rows
 
 static func stack(rows: Array[Dictionary], row: Dictionary) -> void:
 	for index: int in range(rows.size() - 1, -1, -1):
@@ -128,7 +100,7 @@ static func hex(colour: String) -> String:
 	return LineFates.PALETTE.get(colour, colour)
 
 func lay(rows: Array[Dictionary]) -> void:
-	waits = false
+	source = Callable()
 	_rows = rows
 	_by_id.clear()
 	_answers.clear()
@@ -140,9 +112,13 @@ func lay(rows: Array[Dictionary]) -> void:
 			_by_id[id] = []
 		_by_id[id].append(row)
 
+func waits() -> bool:
+	return not source.is_null()
+
 func _renew() -> void:
-	if waits:
-		lay(rows_of(ConfigTree.read_system()))
+	if waits():
+		var rows: Array[Dictionary] = source.call()
+		lay(rows)
 	elif refresh.is_valid():
 		refresh.call()
 
@@ -244,18 +220,14 @@ func overview() -> String:
 		lines.append("  %s — %s: %s" % [group, GROUPS.get(group, group), ", ".join(PackedStringArray(parts[group]))])
 	return "\n".join(lines)
 
-func page(word: String) -> String:
+func rows_under(word: String) -> Array[Dictionary]:
 	_renew()
-	var ids: Array[String] = []
+	var out: Array[Dictionary] = []
 	for id: String in _by_id.keys():
-		if id == word or id.begins_with(word + PART):
-			ids.append(id)
-	var lines: PackedStringArray = []
-	for id: String in ids:
+		if id != word and not id.begins_with(word + PART):
+			continue
 		var shown: Dictionary = {}
 		for row: Dictionary in _by_id[id]:
 			shown = merged(shown, row)
-		var rows: Array = _by_id[id]
-		var last: Dictionary = rows.back()
-		lines.append("%s (%s)" % [InputProfile.action_line(shown).trim_prefix("#reaction "), last["layer"]])
-	return "" if lines.is_empty() else "Reactions, %s:\n%s" % [GROUPS.get(word, word), "\n".join(lines)]
+		out.append(shown)
+	return out

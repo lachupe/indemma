@@ -50,7 +50,7 @@ func event_checks() -> void:
 		"hit": {"files": ["a.ogg"]},
 		"hard": {"files": ["b.ogg"]},
 		"shatter": {"files": ["c.ogg"]},
-	}, SoundCatalogue.FILES, Reactions.of_text("#reaction blow.hit sound=hit\n#reaction blow.hit.whip sound=hit\n#reaction blow.hard sound=hard\n#reaction blow.hard.shatter sound=shatter"))
+	}, SoundCatalogue.FILES, ReactionRules.of_text("#reaction blow.hit sound=hit\n#reaction blow.hit.whip sound=hit\n#reaction blow.hard sound=hard\n#reaction blow.hard.shatter sound=shatter"))
 	check(made.heard_on("blow.hit.slash") == "hit" and made.heard_on("blow.hit.") == "hit", "an event with no sound of its own takes its kind's")
 	check(made.heard_on("blow.hard.shatter") == "shatter" and made.heard_on("blow.hard.crush") == "hard",
 		"a shatter has its own sound where one is named, else the hard blow's")

@@ -23,7 +23,7 @@ var own: PlayerSounds = PlayerSounds.new()
 func _init(made: Dictionary = {}, files_folder: String = FILES, table: Reactions = null) -> void:
 	sounds = made
 	folder = files_folder
-	reactions = table if table != null else Reactions.shipped()
+	reactions = table if table != null else ReactionRules.shipped()
 
 static func shipped() -> SoundCatalogue:
 	var data: Variant = JsonFile.fixed(PATH)

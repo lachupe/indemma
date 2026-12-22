@@ -43,7 +43,7 @@ const KINDS: PackedStringArray = ["comm.tell", "comm.gtell", "comm.say", "comm.y
 	"comm.song", "comm.pray", "comm.emote", "comm.social", "comm.watched"]
 const ROOM_KINDS: PackedStringArray = ["emote", "social"]
 
-var reactions: Reactions = Reactions.shipped()
+var reactions: Reactions
 var feed := TextFeed.new()
 var default_clock := SessionClock.new()
 var clock: Callable = default_clock.wall:
@@ -57,8 +57,9 @@ var unread_by_channel: Dictionary = {}
 var last_watched_speaker: String = ""
 var last_tell_speaker: String = ""
 
-func _init() -> void:
+func _init(table: Reactions) -> void:
 	name = "CommsFeed"
+	reactions = table
 	feed.clock = clock
 
 func set_drawer_open(open: bool) -> void:

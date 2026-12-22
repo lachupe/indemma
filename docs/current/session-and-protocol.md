@@ -214,7 +214,9 @@ without `log` >= 1 the Log shows the full stream. Client Line rules apply on top
 - **Shipped reactions** (FEAT.547, fact `client.reactions`). What the client does by itself on an event is a line of
   `data/config/system/reactions.txt`: an id, its zone and its sound. `Reactions` (`src/runtime/session/reactions.gd`)
   lays the player's lines of the same id over it, field by field (a later file wins, then the longer id), and answers
-  `answer(id)` once per change of the rules. An owner of an event asks it and hands the words to `ReactionPlaces.show()`
+  `answer(id)` once per change of the rules. It reads no file: `ReactionRules` (`src/runtime/hud/reaction_rules.gd`) makes
+  the tables, and one from `ReactionRules.shipped()` is read at its first question. An owner of an event asks it and
+  hands the words to `ReactionPlaces.show()`
   when they belong elsewhere than in its own place, or calls `ReactionPlaces.tell(words, id)`, which does both. Kinds of
   line keep the line engine's exact match; one with no shipped line has its place in the Log and leaves it when moved
   (`ImportantLog.moved`). `link.lost` is never without a place: `off` leaves its Transcript line.

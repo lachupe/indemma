@@ -222,7 +222,7 @@ func check_reader_state() -> void:
 	reader.free()
 
 func check_comms_feed() -> void:
-	var comms := CommsFeed.new()
+	var comms := CommsFeed.new(ReactionRules.shipped())
 	var t: Array[float] = [1734115200.0]
 	comms.clock = func() -> float: return t[0]
 	comms.on_speech({
