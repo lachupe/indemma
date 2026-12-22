@@ -13,36 +13,43 @@ topic_plan: "docs/plan/shader-track.md"
 # FIX.1432 — Mobile with Enhanced glow: a game window whose 3D size is under 256 px on its long side reads past the glow buffer's last mip every frame
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: found 2026-12-22 by the fresh review of FIX.1416 (<storage>/topics/shaders-1221/1416-review-r1.md, F6 and F4),
+the user's standing goal for the Shaders track: "old hardware" and "wasted work". FIX.1416 sized the warm-up's own views;
+the game's main window is not covered.
+Outcome: on Mobile, no window size and render scale the game allows makes the glow read past its buffer's last mip.
+Evidence (by reading, Godot 4.7.2): the glow buffer BLUR_0 is the 3D size with `Image::get_image_required_mipmaps` levels,
+BLUR_1 half of it (render_scene_buffers_rd.cpp:525-535); the Mobile raster glow reads BLUR_0 level h + 2 and BLUR_1 level
+h + 1 for the highest drawn level h (renderer_scene_render_rd.cpp:589-668). So the 3D size needs `2^(h + 3)` pixels on its
+long side: 256 for Enhanced (h = 5). The 3D size is the window times the render scale (project.godot:58-59,
+renderer_viewport.cpp:248); the scale goes down to 0.5 (renderer_choice.gd:170) and the window has no minimum size, so a
+window under 512 px at 0.5 (under 256 at 1.0) with Enhanced glow fails every frame, as FIX.1416's log showed for the warm
+view. The dev probes tools/pipeline_probe.gd:158 and tools/feature_probe.gd:84 make a 128 px view and fail the same way on
+Mobile.
+Options (none chosen): a minimum window size from the glow rule (GraphicsSettings.glow_least_side over the render scale's
+floor); or the atmosphere draws no glow level its 3D size cannot hold (a look change only for windows nobody plays in).
+The probes take GraphicsSettings.glow_fit.
+Depends on: FIX.1416 (lands GraphicsSettings.glow_least_side and glow_fit).
+Constraints: ADR 0478; GraphicsSettings is the one owner of glow; no look change at playable sizes without the user's look.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: glow is GraphicsSettings' (FeatureGroups); find the window size's owner with `tools/facts.py who`.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- On Mobile with Enhanced glow, at the smallest window the game allows and render scale 0.5, the log holds no
+  "is out of bounds (named_texture.format.mipmaps", "All attachments unused" or null-pipeline line.
+- The two dev probes run on Mobile without those lines.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Fast: a rule test that the smallest allowed 3D size holds the glow every atmosphere draws (by the engine rule, not by the
+code's own function). Deep: one Mobile start on the test machine at the smallest window.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- 2026-12-22: filed by the Shaders track lead from FIX.1416's review; not on FIX.1416's branch (one ticket, one problem).
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-22
+Next action: choose between a minimum window and fewer glow levels at tiny sizes; read where the window size is set.
+Blockers / unverified: the main-window failure is read from the code, not yet seen in a log.
