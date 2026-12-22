@@ -39,6 +39,15 @@ unique meshes are not merged.
 - Order (FEAT.664's slices): RAM level and floors, dressing, shells, props (PERF.139), the ring and the live-layer-only
   room view (PERF.141).
 
+## Amendment, 2026-12-22 (PERF.188, by the Performance fixer after an independent design review; the user has not decided it)
+- The scattered dressing is handed to the renderer per room, not per tile, as a first step: the same batches keep the
+  same culling, model levels, distance ranges and dial counts, and an undiscovered room needs no mask.
+- Its ring is the window and the rooms the reach preload builds ahead. The buffers are made in the room's build and
+  charged to its budget (`dress.lay`), not by bytes.
+- While the room is still a view, a change of knowledge rebuilds that room on the main thread, as before. The rule above
+  holds for a family only once no room build is needed for it.
+- A drawn walk (upload, standing frame, draws) decides whether these parts are merged per tile.
+
 ## Why
 The user's design and their words above; the probe's numbers show it fits; the bake pays once, the player never.
 
