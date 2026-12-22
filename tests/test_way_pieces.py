@@ -16,7 +16,7 @@ import unittest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 from bake.shared.store import Store  # noqa: E402
-from bake.ways import gate_pieces, seat_pieces, way_pieces, shell_pieces, wall_pieces, way_export, way_records  # noqa: E402
+from bake.ways import gate_pieces, seat_pieces, way_encode, way_pieces, shell_pieces, wall_pieces, way_export, way_records  # noqa: E402
 
 WRITERS = {way_pieces: way_pieces.KINDS, gate_pieces: (gate_pieces.KIND,), wall_pieces: (wall_pieces.KIND,), shell_pieces: shell_pieces.KINDS, seat_pieces: seat_pieces.KINDS}
 
@@ -63,6 +63,7 @@ def old_assembly(base):
     way_records.ring_gates(doc, SOCKETS)
     way_records.walled(doc, json.loads(json.dumps(ANSWERS)))
     way_records.set_shell(doc, copy.deepcopy(SEATED))
+    way_encode.arrive_at_seats(doc)
     way_records.set_shell_windows(doc, WIDTHS)
     way_records.set_shell_crossings(doc, CROSSINGS)
     for k, room in SEAT_DOC["ends"].items():

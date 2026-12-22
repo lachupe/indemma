@@ -8,6 +8,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
 from bake.verification import way_rules  # noqa: E402
+from bake.ways import way_encode  # noqa: E402
 
 WAY = {"at": [-4.0, 4.0], "size": [2.0, 2.0], "facing": 0.0, "footprint_off": [-1.0, -1.0, 1.0, 1.0], "opening_off": [-1.3, -1.3, 1.3, 1.3],
        "arrow_off": [0.0, -1.5], "arrive_off": [0.0, -3.5]}
@@ -41,6 +42,25 @@ class AWayUpOrDownSaysWhereItsTravellerArrives(unittest.TestCase):
         rim = {"arrow_off": [0.0, -1.0], "arrive_off": [0.0, -1.2]}
         self.assertEqual(self.faults(rim), ["1 down: arrives in its room's way down"])
         self.assertEqual(way_rules.arrive_faults({"1": {"up": dict(copy.deepcopy(WAY), **rim)}}), [])
+
+
+class AWayTheShellSeatsIsLookedAtAgain(unittest.TestCase):
+    CLIMB = {"facing": 270.0, "size": [2.2, 1.3], "way": "climb", "placed_by": "shell"}
+
+    def end(self, at, **said):
+        return dict(way_encode.encode("down", dict(self.CLIMB, at=list(at))), at=[-4.45, 0.0], **said)
+
+    def test_a_way_first_placed_off_its_room_has_no_spot_until_the_shell_seats_it(self):
+        ends = {"1": {"down": self.end((-16.9, 0.0), seated_by="shell")}}
+        self.assertEqual(way_rules.arrive_faults(ends), ["1 down: no arriving spot"])
+        way_encode.arrive_at_seats({"ends": ends})
+        self.assertEqual(way_rules.arrive_faults(ends), [])
+
+    def test_a_found_spot_and_a_way_the_shell_left_alone_stay_as_they_are(self):
+        ends = {"1": {"down": self.end((-4.45, 0.0), seated_by="shell")}, "2": {"down": self.end((-16.9, 0.0))}}
+        kept = copy.deepcopy(ends)
+        way_encode.arrive_at_seats({"ends": ends})
+        self.assertEqual(ends, kept)
 
 
 if __name__ == "__main__":

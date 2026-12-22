@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from bake.ways import way_records
+from bake.ways import way_encode, way_records
 
 SEAT = "way_shell_seat"
 WINDOW = "way_shell_window"
@@ -32,6 +32,7 @@ def pairs(tx, kind):
 
 def lay(doc, tx):
     way_records.set_shell(doc, pairs(tx, SEAT))
+    way_encode.arrive_at_seats(doc)
     way_records.set_shell_windows(doc, pairs(tx, WINDOW))
     way_records.set_shell_crossings(doc, pairs(tx, CROSSING))
 
