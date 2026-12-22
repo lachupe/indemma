@@ -6,7 +6,10 @@ priority: "P1"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"measurement": "lines of the bake's code and declared kinds of steps 7, 7k, 8 and 8t before and after; the files of the next bake equal but for what other branches explain"}
+topic_plan: "self"
+fast_check: "tests/test_step_folders.py"
+deep_check: "rehearsal bake and the next normal bake"
 ---
 
 # PERF.180 — The bake's shortcut for one moved portal goes: about 900 lines that no release bake used
