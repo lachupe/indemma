@@ -551,12 +551,8 @@ func roof_ownership_rule() -> void:
 	single["y"]["roof"]["model_over"] = true
 	check(BuildingIndex.join_planned_rooms(["a", "b"], keys, single).is_empty(), "Existing models keep their own roofs")
 
-	var turf := MapRoof.new()
-	turf.roof_facts = {"wall_entrances": true, "ways": [[cells[0], 0, "lane", true, "home"]]}
-	var covered: Array[Vector3i] = [cells[0]]
-	var present: Dictionary[Vector3i, bool] = {cells[0]: true}
-	var eaves: Dictionary[Vector3i, Array] = {}
-	turf.build_turf(covered, present, eaves, cells[0], {}, null)
+	var town := hillside_town()
+	var turf := hillside_home(town, 0)
 	check_eq(turf.turf_open.size(), 1, "The real gate stays open under the bank")
 	check(turf.turf_front.is_empty(), "A gate in the existing wall needs no second front")
 	check(turf.labels.has("Eaves") and turf.labels.has("Turf"), "Earth and stone cover the wall above the entrance")
@@ -566,6 +562,34 @@ func roof_ownership_rule() -> void:
 	turf.free()
 	for side: int in range(4):
 		hillside_join(side)
+
+func hillside_town() -> MapCatalogue:
+	var town := MapCatalogue.new()
+	var plots := {"home": [0, 0, "INDOORS", BakedRooms.ROOFED, 0.0], "lane": [-1, 0, "CITY", BakedRooms.OPEN, -0.3],
+		"hall": [0, 1, "INDOORS", BakedRooms.ROOFED, -2.3], "field": [1, 0, "FIELD", BakedRooms.OPEN, -2.0],
+		"street": [0, -1, "CITY", BakedRooms.OPEN, -1.0], "shed": [1, -1, "INDOORS", BakedRooms.ROOFED, -2.0]}
+	var skies := {}
+	var floors := {}
+	for id: String in plots:
+		var plot: Array = plots[id]
+		town.index_room({"room_id": id, "server_id": "", "name": id, "attributes": {}, "map_position_enu": [plot[0], plot[1], 0],
+			"fields": {"terrain": [plot[2]]}, "exits": {}})
+		skies[id] = {"sky": plot[3]}
+		floors[id] = {"f": plot[4]}
+	BakedFixture.room_rows(town, skies)
+	town.layout.take_grounds(floors)
+	return town
+
+func hillside_home(town: MapCatalogue, front: int) -> MapRoof:
+	var home := MapRoof.new()
+	var cell := Vector3i.ZERO
+	home.anchor_id = "home"
+	home.roof_facts = {"wall_entrances": true, "ways": [[cell, front, "", true, "home"]]}
+	var covered: Array[Vector3i] = [cell]
+	var present: Dictionary[Vector3i, bool] = {cell: true}
+	var eaves: Dictionary[Vector3i, Array] = {}
+	home.build_turf(covered, present, eaves, cell, {}, town)
+	return home
 
 func hillside_join(side: int) -> void:
 	var out := RectIndex.side_normal(side)
