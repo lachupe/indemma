@@ -481,12 +481,35 @@ class GemRing(unittest.TestCase):
     def test_a_dug_side_stands_no_ditch_of_its_own(self):
         kinds = {}
         for dug in ([], ["west", "south"]):
-            keys, pieces, _ = self.lay(dict(self.ROW, ditch={"side": dug, "width": 1.2, "depth": 2.0}) if dug else self.ROW)
+            keys, pieces, _ = self.lay(dict(self.ROW, half=[8.0, 8.0], ditch={"side": dug, "width": 1.2, "depth": 2.0}) if dug else self.ROW)
             kinds[len(dug)] = [sorted(p.kind for p in pieces[k]) for k in keys]
         self.assertTrue(all("ditch" in side for side in kinds[0]))
         whole = [side for side in kinds[2] if "ditch" in side]
         self.assertEqual((len(kinds[0]), len(kinds[2]) - len(whole)), (len(kinds[2]), 2))
         self.assertTrue(all("hedgerow" in side for side in kinds[2]))
+
+    def test_a_hedge_stands_on_the_inner_lip_of_its_ditch(self):
+        import numpy as np
+        from bake.side_pieces import side_pieces as sp
+        from bake.sockets import socket_fit
+        for turn, scale, width in ((0.0, 1.0, 1.2), (0.0, 1.0, 3.5), (90.0, 1.0, 1.2), (30.0, 1.0, 1.2), (0.0, 0.8, 1.2)):
+            row = dict(self.ROW, half=[8.0, 8.0], level=10.0, turn=turn, scale=scale, ditch={"side": ["west", "south"], "width": width, "depth": 2.0})
+            fine = np.full((64, 64), 10.0)
+            socket_fit.hold_beds([row], fine, -2, 4, 8)
+            ground = sp.Ground(fine.astype(np.float32), -2, 4, 8, 8, 8)
+            lines, plain = ring.gem_lines(row), ring.gem_lines(self.ROW)
+            self.assertEqual([lines[s] for s in ("north", "east")], [plain[s] for s in ("north", "east")])
+            to_world, _ = ring.gem_frame(row)
+            for side in ("west", "south"):
+                self.assertLess(lines[side], plain[side])
+                out = ring.GEM_SIDES[side]
+
+                def level(distance, along):
+                    x, y = to_world(out[0] * distance - out[1] * along, out[1] * distance + out[0] * along)
+                    return float(ground.at(np.array([x]), np.array([y]))[0])
+                for along in (-2.0, 0.0, 3.0):
+                    self.assertAlmostEqual(level(lines[side], along), 10.0, places=3, msg="the hedge stands on the bed")
+                self.assertLess(min(level(lines[side] + 2.0 / scale, along) for along in np.arange(-3.0, 3.5, 0.5)), 9.5, "and the ditch begins at its foot")
 
     def test_a_turned_gem_turns_its_ring(self):
         keys, pieces, _ = self.lay(dict(self.ROW, turn=90.0))

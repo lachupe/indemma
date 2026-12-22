@@ -1016,8 +1016,7 @@ def place_rings(P, R, stones_of, world, city, held, why, counts, extra=None):
 GEM_INSET = 0.3
 GEM_GATE = 5.0
 DIG_KINDS = ("ditch",)
-GEM_SIDES = {"north": ((-1, 1), (1, 1), (0, 1)), "south": ((-1, -1), (1, -1), (0, -1)),
-             "east": ((1, -1), (1, 1), (1, 0)), "west": ((-1, -1), (-1, 1), (-1, 0))}
+GEM_SIDES = {"north": (0, 1), "south": (0, -1), "east": (1, 0), "west": (-1, 0)}
 
 
 def gem_rings(rows):
@@ -1026,16 +1025,22 @@ def gem_rings(rows):
             and isinstance(r.get("size"), list) and r.get("carrier")]
 
 
-def gem_spans(row, side):
+def gem_lines(row):
+    """{side: how far from its middle a gem's ring stands there} (socket_fit.ring_lines())."""
+    from bake.sockets import socket_fit
+    return socket_fit.ring_lines(row, float(row["enclosure"].get("inset", GEM_INSET)))
+
+
+def gem_spans(row, side, lines=None):
     """The stretches (offsets along `side` of the gem's own frame: east for a north or south side, north for an east or west one, the gates'
     `offset`) of a gem ring's side that stand the course: the whole side less each gate's gap and each `open` span [side, from, to]."""
     enclosure = row["enclosure"]
-    inset = float(enclosure.get("inset", GEM_INSET))
-    half = float(row["size"][0 if side in ("north", "south") else 1]) / 2.0 - inset
+    lines = gem_lines(row) if lines is None else lines
+    first, last = ("west", "east") if side in ("north", "south") else ("south", "north")
     cuts = [(float(g.get("offset", 0.0)) - float(enclosure.get("gate_width", GEM_GATE)) / 2.0,
              float(g.get("offset", 0.0)) + float(enclosure.get("gate_width", GEM_GATE)) / 2.0) for g in enclosure.get("gates") or () if g.get("side") == side]
     cuts += [(min(float(o[1]), float(o[2])), max(float(o[1]), float(o[2]))) for o in enclosure.get("open") or () if o and o[0] == side]
-    spans = [(-half, half)]
+    spans = [(-lines[first], lines[last])]
     for a, b in cuts:
         spans = [piece for lo, hi in spans for piece in ((lo, min(hi, a)), (max(lo, b), hi)) if piece[1] - piece[0] > 1e-6]
     return [(lo, hi) for lo, hi in spans if hi - lo >= 1.0]
@@ -1054,7 +1059,7 @@ def gem_frame(row):
 
 def lay_gems(P, world, pieces, geos, ground, index, counts):
     """FIX.773: the ring of a drawn gem whose enclosure is a course (Bree's hedge): the side pass's course of that kind (lay_course(), a hedge
-    as side_bodies.lay_hedge(), the same body a town's stated hedge is) along each side of the gem's rectangle, `inset` inside its edge, its
+    as side_bodies.lay_hedge(), the same body a town's stated hedge is) along each side of the gem's rectangle (gem_lines()), its
     gaps at the gates the bake decided (socket_bed.gates_of()) and at the row's `open` spans, under the pseudo keys ring_key(carrier, n, gem)
     shown with the room that carries the gem (GemStand.carrier()). A side whose land is dug (the row's `ditch`) stands no
     ditch of its own. The game stands no ring of its own for such a gem: one drawer, the
@@ -1062,16 +1067,15 @@ def lay_gems(P, world, pieces, geos, ground, index, counts):
     out = {}
     for row in world.get("gem_rings") or ():
         gem, kind, carrier = str(row["id"]), str(row["enclosure"]["kind"]), str(row["carrier"])
-        inset = float(row["enclosure"].get("inset", GEM_INSET))
-        hx, hy = float(row["size"][0]) / 2.0 - inset, float(row["size"][1]) / 2.0 - inset
+        lines = gem_lines(row)
         to_world, turned = gem_frame(row)
         keys = out.setdefault(gem, [])
-        for side, (a, b, o) in GEM_SIDES.items():
-            for lo, hi in gem_spans(row, side):
+        for side, o in GEM_SIDES.items():
+            for lo, hi in gem_spans(row, side, lines):
                 if side in ("north", "south"):
-                    p, q = to_world(lo, b[1] * hy), to_world(hi, b[1] * hy)
+                    p, q = to_world(lo, o[1] * lines[side]), to_world(hi, o[1] * lines[side])
                 else:
-                    p, q = to_world(a[0] * hx, lo), to_world(a[0] * hx, hi)
+                    p, q = to_world(o[0] * lines[side], lo), to_world(o[0] * lines[side], hi)
                 n = turned(*o)
                 key = ring_key(carrier, len(keys), gem)
                 g = P.Geo(key, p, q, n, -P.ENCLOSURE_BAND / 2.0, P.ENCLOSURE_BAND / 2.0, P.sc.run_course(key, 1, P.ENCLOSURE_BAND))
