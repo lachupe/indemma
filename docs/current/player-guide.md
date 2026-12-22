@@ -1,36 +1,19 @@
 ---
 status: current
-checked: 2026-10-30
+checked: 2026-12-21
 ---
 # Player guide
 
-What a player does and sees in Indemma today: starting, the screen, moving, fights, cards, the inventory, typing
-commands and settings. How each piece is built is in [HUD and input](hud-and-input.md); the terms (Command,
-Alias, Binding, Prompted binding, Close dialog ...) are those of [CONTEXT.md](../../CONTEXT.md).
+How to play Indemma: starting, the screen, moving, fights, cards, the inventory, typing commands, settings and
+reporting a problem. To install the game, see [Installing Indemma](../../Installing.md).
 
-## File map
-
-| Path | Role |
-|---|---|
-| `run.sh` | Starts the development client with the tracked map seed |
-| `data/config/system/keys.txt`, `src/runtime/hud/input_bindings.gd`, `src/runtime/hud/fight_keys.gd` | The keys and mouse Bindings this guide lists |
-| `src/runtime/hud/keys_dialog.gd` | Keys and aliases window, where every Binding in effect is listed and edited |
-| `src/runtime/app/input_controller.gd` | The in-game help text (`help_text()`), written from the key table |
-| `src/runtime/hud/start_screen.gd`, `login_dialog.gd`, `account_screen.gd`, `profile_screen.gd` | The start, login, character and profile windows |
-| `user://profiles/`, `user://map-loader.json`, `user://config/` … | What the game keeps for the player |
-
-Command-line options read by the game (`src/runtime/app/map_explorer.gd`, `src/runtime/app/profiles_controller.gd`): `--map=`,
-`--overlay=`, `--room=`, `--mmapper=`, `--profile=<name>`, `--no-profile`, `--developer`, `--mobs=`,
-`--theory-mobs`, `--inventory` (opens the inventory at start).
+The keys below are the ones the game ships with. You can change every one of them ([Keys](#keys-and-aliases)).
 
 ## Starting
 
-For packaged builds, follow the [installation instructions](../../README.md#playing).
-
-1. Choose **Play offline** to explore with a local profile. For **Play online**, select **Integrated MMapper core**
-   to connect directly to MUME. To play alongside another client, run the [MMapper fork](https://github.com/lachupe/MMapper/tree/mume3d)
-   with a map loaded and the local proxy enabled. Connect your other client to it, then choose **MMapper** in Indemma.
-   The default endpoint is `ws://127.0.0.1:4243`. Use `--mmapper=ws://127.0.0.1:PORT` for a different port.
+1. Choose **Play offline** to explore with a local profile, or **Play online** to log in to MUME. For online play
+   leave **Proxy** on **Integrated MMapper core**, which connects directly to MUME. Choose **MMapper** to play through a
+   [separate MMapper](../../Installing.md#play-through-a-separate-mmapper), alone or alongside another client.
 2. When MUME asks for the account name and pass phrase,
    the **login window** asks for them; the pass phrase never reaches the transcript or the command history.
    "Use the terminal" or Escape answers on the command line instead; "Back to login form" at the top brings the window
@@ -54,14 +37,14 @@ it. The profile's body is the player's figure, at its race's height.
 | Beside your frame | Your group: one frame per member, dimmed when in another room; a right click pins, auto-orders or hides a member |
 | Top right | MUME's time, the magnifier (find a room) and the **game menu**; under them the minimap |
 | Bottom left | The **Log** and the command line. Ride, climb, swim, sneak and hidden show left of `>`; a click toggles one |
-| Bottom middle | The target's line (Flee, Hit), the target and door you have selected, twelve cells for skills and spells (keys 1–4, F1–F10 and F12), and a commands row; the followers' orders above when you have any |
+| Bottom middle | The target's line (Flee, Hit), the target and door you have selected, twelve cells for skills, spells, commands and aliases (bind your own keys to them), and a commands row; the followers' orders above when you have any |
 | Bottom right | System buttons (Account, Inventory, Info, Skills, Trading, Inn, Guild, …), mood, spellcasting effort and alertness, OB/DB/PB, your effects and the notices of them changing |
 
 Holding **Alt** alone for a few seconds shows each control's key and a short note as small bubbles. Buttons carry
 no key labels and play has no tooltips except the creature and item cards.
 
-The **Log** shows recent lines flowing up over the command line; **Ctrl+L** opens the full transcript as a large
-reader and closes it again. Scrolling back splits the view: history above, live lines below; Escape joins them.
+The **Log** shows recent lines flowing up over the command line; **Ctrl+L** steps between the world, the opened-up Log
+and the full transcript. Scrolling back splits the view: history above, live lines below; Escape joins them.
 The gear right of the command line opens the Log and Transcript settings. A right click on a Log line offers to
 Gag it, Highlight it or rank it in MMapper.
 
@@ -69,21 +52,23 @@ Gag it, Highlight it or rank it in MMapper.
 
 | Input | Action |
 |---|---|
-| W A S D, E / Q | North, west, south, east, up, down |
-| Keypad 8 4 2 6, 7 / 1 | The same, with Num Lock on or off, also while typing or with a menu open |
+| Keypad 8 4 2 6, 7 / 1 | North, west, south, east, up, down, with Num Lock on or off, also while typing or with a menu open |
+| W A S D, E / Q | The same in the high view. In third and first person W goes the way you look, S back, A left and D right |
 | Alt + a direction | A ghost's step: a ghost goes ahead with the view while the body stays |
-| V | First-person view, and back |
+| V / Shift+V | Next / previous view, first person among them |
+| `,` and `.`, or Left and Right | Turn the camera |
+| Double click on a room | Travel there |
 | M | The large map, and back |
 | Escape | The first that applies: close the top window or card; leave a text field (the draft is kept); close the large map; in first person free the pointer or take it back; put the camera back on you |
 
-With a session attached and this client driving, a movement key sends `north` and the rest through MMapper, and
-the body moves when MMapper reports where it went. A session another client drives is watched only; the link mark
-at the top says driving or observing. With no session the explorer walks by itself. Until MMapper has reported a
-position the body is a pale **spirit**. `#goto ID` on the command line moves the view to a room by its map id.
+Online, a movement key sends `north` and the rest to MUME, and your figure moves when MUME confirms the step. Until your
+position is known the figure is a pale **spirit**. If another client plays the session through MMapper, Indemma only
+follows it and the link mark says **Watching**. Offline you walk freely. `#goto ID` on the command line moves the
+view to a room by its map id.
 
-In **first person** the mouse looks around; W goes the way you face, S back, A and D to the sides, Q and E down
-and up, and looking at the way up or down W takes it. The keypad keeps its compass. Escape frees the pointer to
-click in the world, again to take it back. A crosshair marks the middle; a click picks whoever is under it.
+In **first person** the mouse looks around. Looking at the way up or down, W takes it. The keypad keeps its compass in
+every view. Hold Ctrl to free the pointer for
+a moment. Escape frees it until you press Escape again. A crosshair marks the middle; a click picks whoever is under it.
 
 **Drag with the left mouse button** to pan the main view. Middle drag and Shift + left drag also pan.
 Choose **Reset view** on the quick-action bar to follow your character again. You can also use the minimap’s
@@ -93,8 +78,8 @@ When a room has artwork, hover over the thumbnail below the minimap to preview i
 Use the room settings gear to switch between Classic and Modern.
 
 On the **minimap**, left drag pans, a double click recentres, the wheel zooms, and a right click opens the room
-menu with Go to this room, the views (Room view, Nearby view, Whole map, Face north) and the map (Find a room…,
-Go through, Discovery mode, Exit lines inside places). The large map shows the same map larger over the world;
+menu with Go to this room, the views (High view, Third person, First person, Reset view, Nearby view, Whole map,
+Face north) and the map (Recentre, Large map, Find a room…, Go through, Discovery mode, Exit lines inside places). The large map shows the same map larger over the world;
 the keys still play while it is open.
 
 ## Targets and fights
@@ -105,23 +90,47 @@ the keys still play while it is open.
 | Right click on a figure | Examine it: the details dialog with its condition, equipment and verbs |
 | Tab / Shift+Tab | Next / previous target in MUME's order (1.orc, 2.orc …, then the next kind); anyone in the room, friends too |
 | Ctrl+Tab | Next ally |
-| Keypad 0 | `flee`, also while typing or with a menu open |
-| F | `flee` |
-| Keypad 5 / Shift + keypad 5 / Shift + keypad direction | Peek at exits / escape / escape that way |
+| F1 | `hit` your target |
+| Keypad 0, also while typing or with a menu open; or F | `flee` |
+| Ctrl+Shift + keypad 5 / Ctrl+Shift + keypad direction | Escape / escape that way |
+| Keypad 5 | Peek at exits |
 | Space | A tap flees when let go; held, a click on a neighbouring room escapes that way |
-| 1–4, F1–F10 and F12 | Use the matching action bar cell. F11 opens a bug report |
+| Alt+1 to Alt+6 | Press the quick action button that shows that key, in the bar above the cells |
 | Shift+F9 | Rescue the group member worst off |
 | Keypad 9 / keypad . | `look` / `score` |
-| Ctrl + keypad direction / Ctrl+Shift + keypad direction | Open / close the door that way by its name (`open $map.door.north north` sends `open gate north`, or `open exit north`); keypad 5 the current door |
-| Ctrl+Alt + keypad direction | Make the door that way the current door, `$door` (`thornyshrubs west`), secret doors included as the Discovery setting allows |
+| Hold keypad Enter, or Alt+P | Show MUME's `stat` |
 
-Kill, bash, assist and rescue have no key as shipped; bind them in Keys and aliases, or use a class's key file.
+Kill, bash and assist have no key as shipped. Bind them in [Client Settings](#keys-and-aliases). A new character's
+starter file binds F2 to F4 to attacks of its class.
+
+The twelve cells of the action bar have no keys as shipped, but each can be bound: `#bind 1=#slot 1`, or
+[Client Settings](#keys-and-aliases). A key stays with its cell when you change what the cell holds.
+
+Your followers take orders on Ctrl with a function key: **Ctrl+F1** assist, **F2** hit your target, **F3** kill it,
+**F4** bash it, **F9** rescue you, **F12** stand.
+
 The cells are filled from the character's own `prac` table; a right click on a cell opens the picker. An attack on
 a friend or a keeper waits for a second, deliberate press. Each blow plays as an exchange, and the camera closes in
 on a fight. A pick sends nothing.
 
-Under the minimap three **quick action** cells can offer the next right thing to do (Settings › Interface › Quick
-actions; off as shipped). A press that MUME's rules would refuse says why in a line over the cells.
+Under the minimap three **quick action** cells can offer the next right thing to do (**Settings › Interface & HUD ›
+Quick actions**; off as shipped). A press that MUME's rules would refuse says why in a line over the cells.
+
+## Doors
+
+One door at a time is your **current door**, `$door`.
+
+| Input | Action |
+|---|---|
+| Ctrl + keypad direction | Open the door that way, by its name if the map knows it (`open gate north`, else `open exit north`) |
+| Alt + keypad direction | Close the door that way |
+| Shift + keypad direction, or a click on a door | Make it the current door |
+| Ctrl / Alt + keypad 5 | Open / close the current door |
+| F5 / F6 / F7 / F8 | Open / close / unlock / lock the current door |
+| Shift + keypad 5 | Set the current door back to `exit` |
+| Double click / right click on a door | Open or close it / show its menu |
+
+A secret door's name is used as the [Discovery setting](#discovery-mode) allows.
 
 ## Cards and keepers
 
@@ -133,7 +142,7 @@ an inn, which asks the price and then reads **Rent now**. The card closes on Esc
 moving, the room changing or a fight starting. Resting the pointer on a creature shows its hover card.
 
 Loot on the ground shows as small pictures: a left click lists everything lying here with Grab all, a right click
-gets that thing.
+gets that thing. Double click a thing in the room to take it.
 
 ## Inventory and the character
 
@@ -151,7 +160,7 @@ never a line typed while MUME hides echo. Ctrl+U clears the line, Ctrl+W deletes
 transcript text, Ctrl+V pastes. In the command line Tab completes the word.
 
 - `;` separates commands: `kill orc;bash`.
-- `#alias tt=tell $target $0` makes an Alias; `#var`, `#bind F5=kill $target`, `#button Flee=f` and `#slot` do the
+- `#alias tt=tell $target $0` makes an Alias; `#var`, `#bind F9=kill $target`, `#button Flee=f` and `#slot` do the
   rest; `-char` keeps a rule for this character only. `#help` lists the Client commands; they are never sent to MUME.
 - The game's data reads as `$gmcp.Char.Vitals.hp`, `$gmcp.Room.Info.name` and so on (what MUME sends), and
   `$map.door.west` is the map's word for the door west (`exit` where no name is known); bare `$map.door` is the room's
@@ -171,40 +180,89 @@ transcript text, Ctrl+V pastes. In the command line Tab completes the word.
 - Prompted bindings open a small field over the command line. A plain letter acts: **T** tell, **R** reply,
   **G** group tell, **N** narrate. Ctrl with a letter sets: **Ctrl+T** the target, **Ctrl+D** the door,
   **Ctrl+W** wimpy, **Ctrl+M** steps the mood, **Ctrl+L** the view. Alt with a letter is the alternative:
-  Alt with W A S D Q E sends the ghost, **Alt+P** shows stat beside P's sheet.
+  Alt with W A S D Q E sends the ghost, **Alt+P** shows stat.
+- **Shift+PageUp** and **Shift+PageDown** scroll the Log.
 - `socials on|quiet|off` and `collect on|off|developer|careful|status` are the client's own.
 
-Open **Keys and aliases** from Settings or press **Ctrl+Shift+Esc**. Select a binding and choose **Press…**
-to record a key or mouse button. Save it for all characters or the current one. **Unbind** disables a shortcut
+### Keys and aliases
+
+Press **Shift+/** to see the keymap. To change a key, open **Client Settings…** from the game menu or press
+**Ctrl+Shift+Esc**. Select a binding and choose **Press…** to record a key or mouse button. Save it for all characters or the current one. **Unbind** disables a shortcut
 and **Reset to shipped** restores the default. The command line has its own context so a history key can have
 a different job in play. Search for `#edit` to find these shortcuts or `#camera` to change zoom and drag controls.
 You can reopen the editor from the game menu if you change its shortcut.
 
 ## Menus and settings
 
-The button in the top-right corner is the game menu: Settings…, Keys and mouse…, Log off…, Exit client. **Settings** has
-the tabs Graphics, Interface (palette, panels, quick actions, group frames, room description, key hints and the
-views), Discovery, Keys and aliases, Comfort (lightning flashes, ground mist, spiders as
-ladybirds) and Profiles & Data (capture, session logs, picture with map requests, mobs where they belong, Developer menu).
+The button in the top-right corner is the game menu: Settings…, Client Settings…, Keymap…, Guide…, Log off… and Exit
+Indemma. **Settings** has these pages:
+
+| Page | What is there |
+|---|---|
+| Interface & HUD | Palette, panels, quick actions, group frames, room description, key hints |
+| Graphics | Preset, renderer and drawing options |
+| Camera & View | First person, walking camera, labels, see-through walls, exit lines |
+| Sound & Alerts | Sound |
+| Gameplay & Discovery | Discovery mode, automatic examining, lightning flashes, ground mist, spell effects, spiders as ladybirds |
+| Mouse & Controls | Mouse and movement options |
+| Client Settings | Keys, aliases, actions, gags, variables and buttons |
+| Connection & Proxy | The connection to MUME or MMapper |
+| Profiles & Data | Session logs, map requests, the data collection program, run reports, the Developer menu, Player scripts (off as shipped) |
+| Log & Transcript | What the Log and the transcript show |
+
+Offline, the World menu and the buttons under the minimap set the time, weather and ground.
+
 The Developer menu adds the overlay editor (Ctrl+Shift+E), sky previews, the mob panel (Ctrl+Shift+B, with a "Save
-database" button; the mob database also saves itself), the collector and the demo studio to the game menu. Another map
+database" button; the mob database also saves itself) and the demo studio to the game menu. Another map
 file is played with `#loadmap` (or `--map=FILE` at launch).
 
-To report slow or uneven play, open **Settings → Profiles & Data → Send report about this run…** before exiting.
+## Reporting a problem
+
+### Something in the world or the game
+
+Stand in the room, or look at it. Press the flag at the top right, or type `#createticket` and what is wrong:
+
+```text
+#createticket The door north of here is drawn on the wrong side
+```
+
+Say it in a few words, up to 4096 characters. If it concerns several rooms, say so. The report goes to the Indemma
+project with the room it is about and the map's version. It changes nothing in your game. If you are offline it waits
+on your computer and is sent later; the Log says what became of it. In Discovery mode you can report only rooms your
+character has entered.
+
+You can send reports only as a member of the **data collection program**. The game asks once whether you want to join.
+To join or opt out later, open **Settings › Profiles & Data › Data collection program…**. Nothing in this list is sent
+unless you are a member.
+
+- While you are a member, the game also sends what it **learns as you play** about items, exits and mobs. These records
+  do not carry your character's name.
+- Each report carries your character's name and the client's version. A bug report also carries the game's recent
+  errors and details of your system, such as the graphics card and memory.
+- The game asks whether to **add a picture**. The picture shows your whole screen as you saw it, **including open
+  windows, chat and log text**. Answer No if something on it is private. **Always** and **Never** are remembered; change
+  them under **Settings › Profiles & Data › Picture with map requests**.
+- The game never sends your pass phrase.
+
+### Slow or uneven play
+
+Open **Settings › Profiles & Data › Send report about this run…** before exiting.
 Confirm to send frame statistics so far, timings for up to 12 slow frames, graphics settings, system details and versions.
-The project receives the report under the installation ID. Chat, commands, character names and screenshots stay out.
+You need not be a member. The project receives the report under the installation ID. Chat, commands, character names and screenshots stay out.
 Offline reports retry automatically. Sending a report leaves your data collection choice unchanged.
 
-**Log off…** rents at an inn after showing the price; elsewhere it offers Disconnect from MUME or Quit and drop equipment, which drops all
-equipment and is confirmed twice.
+## Logging off
+
+**Log off…** in the game menu rents at an inn after showing the price. Elsewhere it offers Disconnect from MUME, or
+Quit and drop equipment, which drops all your equipment and is confirmed twice.
 
 ## Discovery mode
 
-With Discovery mode on (Settings › Discovery, the minimap's Map menu, or chosen for a new profile), the map shows
-only rooms your character has entered while connected. A room joins the map when MUME confirms you entered it;
+With Discovery mode on (**Settings › Gameplay & Discovery**, the minimap's Map menu, or chosen for a new profile), the
+map shows only rooms your character has entered while connected. A room joins the map when MUME confirms you entered it;
 until then it is on no map, menu, search or exit line, and nothing names it. A secret door becomes a door once MUME
 shows it open where you stand or you walk through it. In first person you also see up to three rooms ahead along
-open ways; those are never saved. Turning the mode off shows the whole map and forgets nothing. The Discovery tab
+open ways; those are never saved. Turning the mode off shows the whole map and forgets nothing. The same page
 sets whether deadly exits are warned of before you find them, what the minimap shows (off, rooms you have been in, the
 whole map), whether hidden exits and doors show before you find them, whether exit warnings (climb, fall, no riding) show
 before you use an exit, and what door commands use the door's name for: *Doors I have found* puts a door's name (a
@@ -212,19 +270,21 @@ secret door's once found) into `$map.door`, the door row and the keys, *Never, a
 name to you. With Discovery mode off the map's name is used, secret doors too. Entering a new Zone shows a notice; a click on it
 opens the Zone card.
 
-## The live link
+## For developers
 
-[Choose a connection](#starting) before going online. Both modes use the same MUME parser.
-The integrated core runs inside Indemma. With a separate MMapper, the mapper supplies the current
-room ID. Indemma uses its own map for rendering. If the mapper cannot identify a room, positioning
-resumes when it recognizes a room again.
+[HUD and input](hud-and-input.md) says how each piece is built. The keys come from `data/config/system/keys.txt`.
+Players' own files are in the user folder (`user://`): `profiles/`, `config/`, `map-loader.json`.
 
-## How to verify
+The game reads these command-line options (`src/runtime/app/map_explorer.gd`,
+`src/runtime/app/profiles_controller.gd`): `--map=`, `--overlay=`, `--room=`, `--mmapper=`, `--profile=<name>`,
+`--no-profile`, `--developer`, `--mobs=`, `--theory-mobs`, `--inventory` (opens the inventory at start).
+
+### How to verify
 
 The controls listed here are checked by `tests/client_bindings_smoke.gd`, `tests/fight_keys_smoke.gd` and
 `tests/menu_smoke.gd` (fast tier) and `tests/input_routing_smoke.gd` (map tier); the windows by the tests listed in
 [HUD and input](hud-and-input.md#how-to-verify).
 
-## History
+### History
 
 `git show docs-archive-d6:docs/guide/play.md`.

@@ -1,6 +1,6 @@
 ---
 status: current
-checked: 2026-10-30
+checked: 2026-12-21
 ---
 # The ground and the ways
 
@@ -12,17 +12,18 @@ down over the ground, and exits drawn as trodden paths. This is the runtime half
 
 | Path | Role |
 |---|---|
-| `src/shared/map/world_surface.gd` | `WorldSurface`: reads `data/world/world.json` and the baked files on the loader thread; `fits()`, `owns()`, ledges, water, sea mask, textures |
-| `bake/ground/ground_height.gd` | `GroundHeight`: the one ground-height function (`at()`), room floors (`room_floor()`, `stand_height()`), edge points, the near texture |
+| `src/shared/map/world_surface.gd` | `WorldSurface`: reads `data/world/world.json` and the baked files on the loader thread; `owns()`, ledges, water, sea mask, textures |
+| `src/shared/map/map_bake.gd` | `MapBake`: the bake that belongs to a map: its folder (`of_map()`), a file in it (`in_map()`), whether a surface was baked for the map (`fits()`) |
+| `src/shared/map/height/ground_height.gd` | `GroundHeight`: the one ground-height function (`at()`), room floors (`room_floor()`, `stand_height()`), edge points, the near texture |
 | `src/runtime/rooms/ground_field.gd` | `GroundField`: the one surface query (`surface()`, `stand_y()`): ground y, water y, kind, room |
 | `src/runtime/ground/land_height.gd` | `LandHeight`: the CPU copy of the land shader's height, for the walker over free cells |
 | `src/shared/map/height/room_ground.gd` | `RoomGround`: a room's stand area, the bake's plate from `surface.json` |
-| `bake/ground/room_relief.gd` | `RoomRelief`: the grid a built floor's mesh was laid on, kept and read back |
+| `src/runtime/ground/room_relief.gd` | `RoomRelief`: the grid a built floor's mesh was laid on, kept and read back |
 | `tools/found_gd/ground/ground_edges.gd` | `GroundEdges`: how a room's floor, a footprint's ground and the land meet (`join()`), colours and kinds |
-| `tools/found_gd/ground/ground_model.gd`, `ground_raster.gd`, `ground_takeup.gd` | The level-0 ground table, its raster for the land's shader, the take-up on the main thread |
+| `src/shared/map/ground_table.gd`, `ground_raster.gd`, `src/runtime/ground/ground_takeup.gd` | The level-0 ground table, its raster for the land's shader, the take-up on the main thread |
 | `tools/found_gd/ground/layout_land.gd` | `LayoutLand`: the land sampler, decks, rivers under bridges, raised rooms applied, `ray_floor()` |
 | `tools/found_gd/ground/map_elevation.gd` | The spaces' solve: raised rooms of instances, patches and miniatures (none of the world's frame) |
-| `bake/layout/settled_land.gd` | `SettledLand`: the layout's classes (forest band, miniatures' footprints, Discovery) over the surface |
+| `src/runtime/world/settled_land.gd` | `SettledLand`: the layout's classes (forest band, miniatures' footprints, Discovery) over the surface |
 | `tools/found_gd/ground/ground_ways.gd` | `GroundWays`: a way up or down between two rooms side by side, planned on the ground's profile |
 | `src/runtime/rooms/ground_way_builder.gd` | `GroundWayBuilder`: builds a way's piece (stones, treads, ladder, rope, ledge) |
 | `tools/found_gd/ways/room_ways.gd` | `RoomWays`: what a way up or down is (kind from the words, `data/props/ways.json`), where it stands in a room |
@@ -52,8 +53,8 @@ and builds no ground of its own (`GroundHeight.land_holds()`): fields, woods, hi
 shallows. The land draws its ground; no floor plate, band body, face, soil skirt or plinth is built for it, and the land
 is not cut under it.
 
-A room keeps a **plate** of its own only where its floor is built or dug (`GroundHeight.PLATE_TERRAINS`: INDOORS,
-TUNNEL, CAVERN, UNDERWATER, read by place kind through `built_floor()`), where a hand marks it `built_floor`, or where it
+A room keeps a **plate** of its own only where its floor is built or dug (indoors, tunnel, cavern,
+underwater: `GroundHeight.built_floor()` reads the baked ground record), where a hand marks it `built_floor`, or where it
 is a bridge's deck (`is_fixed()`). Under a deck the land runs on (`land_under_deck()`), and the reaches draw the water
 there. Rooms of instances, patches and miniatures stand in their own frames on their relief.
 
@@ -105,12 +106,12 @@ from the map layer only (`SkyRule`, `RoomFacts`, `TerrainFacts`, `MapLayout`, `M
 `MapTerrain` and `LocalSpaceRoot` keep forwarders.
 
 The land lies `SurfaceRank.LAND_UNDER` (0.3) under every plate. Every other surface that may lie at a walked height has one
-rank of one step in `SurfaceRank` (FIX.796 step 4: `bake/surface_rank.py` owns the values, `tools/gen_surface_rank.py`
+rank of one step in `SurfaceRank` (FIX.796 step 4: `bake/shared/surface_rank.py` owns the values, `tools/gen_surface_rank.py`
 writes `src/shared/map/height/surface_rank.gd`; read `SurfaceRank.offset(layer)`, never a private lift). Where a plate's drawn edge stands more than
 `SoilSkirt.EPSILON` over the ground across, the upper room hangs a **soil skirt** (`SoilSkirt`, built last in
 `build_map_room()` into the room's `Ground`): it follows the floor's drawn, wandering edge, reaches `FOOT` under the lower
 ground, fades from the ground's tint to earth and rock by vertex colour, and casts no shadow. Sides a face or a plinth
-closes get none. Every vertical boundary piece stands on `MapRoomView.foot_ground()`: the lower of its own ground and
+closes get none. Every vertical boundary piece stands on `RoomGroundFrame.foot_ground()`: the lower of its own ground and
 the ground across, less a margin.
 
 Every room view has a `Ground` child at the land's scale (`MapRoomView.ground`, `ground_basis()`), holding the floor,
@@ -121,7 +122,7 @@ shell (`ground_side()`, `show_side()`).
 
 `WorldSurface` loads `world.json` and its files on the loader thread and makes the textures on the main thread
 (`textures()`). It is laid only under the map it was baked for: most of `world.json`'s anchors must stand at the same
-cells under the same names (`fits()`), so a made-up map keeps a flat level. It also reads the ownership mask (`owns()`),
+cells under the same names (`MapBake.fits()`), so a made-up map keeps a flat level. It also reads the ownership mask (`owns()`),
 the water (`load_water()`), the ledges (`load_ledges()`), the massifs and the sea mask. Stage by stage, the files are
 described in [bake-pipeline.md](bake-pipeline.md#outputs-and-their-readers).
 
@@ -186,7 +187,7 @@ gives no surface draws as its old kind (`road_fallback()`). An unmarked walk sta
 
 ## Spaces: raised rooms and mild miniatures
 
-`MapElevation.solve()` runs in the layout's "elevation" stage (`LayoutPipeline._lay_out()`) on the frames of the spaces
+`MapElevation.solve()` runs in the layout's "elevation" stage (the bake's and the tools', never the game's) on the frames of the spaces
 only: instances, patches and miniatures solved in their own frame. No pair of the world's frame is raised; a way up or
 down between two rooms of the world is a constraint the bake enforces. Within a space's frame, an up or down exit between
 two rooms MMapper drew side by side on one level raises the upper room; pairs are solved in groups by least squares,
@@ -201,7 +202,7 @@ beside each other takes the cliff look; a lone one (`ReliefScale.lone()`) stands
 
 ## Bridges and rivers under them
 
-`LayoutPipeline._set_decks()` finds every bridge (`LayoutLand.bridges_among()`) and the decks MMapper drew in their
+The layout (bake and tools) finds every bridge (`LayoutLand.bridges_among()`) and the decks MMapper drew in their
 river's own cell (`find_decks()`, or found.json's stored banks, `decks_among()`). `LayoutLand.place_under_bridges()`
 moves a river room MMapper drew away from its bridge into the bridge's cell at the river's level, on the bridge's
 storey: water joined to water two cells apart on either side of a dry bridge room, or a bank room whose way up leads
@@ -243,13 +244,13 @@ A ledge's course (lanes zigzagging up the face, `LEDGE_LANE_GRADE`, `LEDGE_LANE_
 `ledges.json` (`WorldSurface.ledges`, keyed by the pair) and seated on the notched land; a ledge the bake did not plan is
 drawn as a ladder. A layout loaded with `plan_ledges` (`BakeLoad.load()`, `MapLayout.plan_ledges`) plans the courses in the client
 instead. The bake's planner is Python: `bake/ways/ledge_courses.py` (release step 6w) puts every course as a `ledge_course` piece with its verdict `whole`. A ladder on the land stands in stages against each face (`land_stages()`). `GroundWayBuilder` builds the
-piece in the drawing room's `Ground`, the room at the pair's lower end (`drawer()`). A figure walks `GroundWays.route()`:
+piece in the drawing room's `Ground`, the room at the pair's lower end (`drawer()`). A figure walks
 the profile, with a ledge's face walked by its course.
 
 ## Trodden paths
 
-`PathRules.find_all(layout, catalogue, overlay, surface)` runs once per layout after the spaces, the rivers under their
-bridges and the elevation, before the ground's input (`LayoutPipeline._lay_out()`, timed as `paths_ms`). It sets
+`PathRules.find_all(layout, catalogue, overlay, surface)` runs once per layout, in the bake and the tools, after the spaces, the rivers under their
+bridges and the elevation, before the ground's input. It sets
 `MapLayout.paths`, read through `path_of(room, direction)`. A `PathRecord` holds `kind` (X, W, K, UNDER), `from`, `to`,
 `dir`, `cells` (the free cells), `pivot` (a room id, `NO_PIVOT` ""), `crossings` (cell, side, offset), `enter_side`,
 `rise`, `river`, `steep` and `climb`. A pair with a way back has one record.
@@ -277,8 +278,8 @@ Drawing, behind `MapLayout.paths_drawn`: `MapPresentation.roads()` adds the arms
 `PATH_MARK` (no room, a path) and the roads' widths and offsets; `ExitLines` draws no line for a path. Discovery: a's
 own arm always shows; the rest only when both rooms were entered and no unfound secret door lies on the way
 (`MapPresentation.path_shown()`). The walker walks the course (`Walker` "The walk along a trodden path"): a's door at its
-offset, the road line through each cell (`MapTerrain.road_line()`), b's door; on rooms' ground in rooms, `LandHeight`
-over free cells, level on a channel or under a bridge. Rivers: `LayoutLand.register_paths()` and `waters_under()` open
+offset, the road line through each cell (`RoadLines.road_line()`), b's door; on rooms' ground in rooms, `LandHeight`
+over free cells, level on a channel or under a bridge. Rivers: `MapLayout.register_paths()` and `waters_under()` open
 the banks and run an UNDER path's water at river level.
 
 ## Contracts
@@ -289,7 +290,7 @@ the banks and run an UNDER path's water at river level.
 2. A room the land holds builds no plate, band body, face, skirt or plinth (`GroundHeight.land_holds()`; `MapTerrain`,
    `MapRoomView.surfaced`).
 3. The world's frame is never raised by the client; the spaces' solve leaves its pairs to the bake
-   (`map_elevation.gd` header, `LayoutPipeline._lay_out()`).
+   (`map_elevation.gd` header).
 4. The CPU and the GPU read one land: `GroundHeight.triangle_height()` cuts quads as `WorldTerrain.ring_arrays()` and
    the shader's `tri_lerp()` do; `LandHeight` copies `land_height()`. `tests/ground_height_smoke.gd`,
    `tests/ground_field_smoke.gd`.
@@ -301,7 +302,7 @@ the banks and run an UNDER path's water at river level.
    (`PathRules.Context`).
 9. Discovery hides every part of a course but a's own arm until both rooms are entered (`MapPresentation.path_shown()`,
    `PathClimbs`).
-10. The surface is laid only under the map it fits (`WorldSurface.fits()`).
+10. The surface is laid only under the map it fits (`MapBake.fits()`).
 
 ## How to verify
 
@@ -314,7 +315,7 @@ the banks and run an UNDER path's water at river level.
 | `tests/ground_audit_smoke.gd` | The ground audit (piece feet, floor edges, figures and water) | map |
 | `tests/soil_skirt_smoke.gd`, `tests/relief_scale_smoke.gd` | Skirts; mild miniatures | fast (relief_scale `own`) |
 | `tests/elevation_frames_smoke.gd`, `tests/miniature_ground_smoke.gd` | The spaces' solve, no world room raised; the classes under miniatures on the land | map |
-| `tests/ways_on_ground_smoke.gd`, `tests/ways_ends_smoke.gd`, `tests/way_placement_smoke.gd`, `tests/way_kit_smoke.gd`, `tests/way_kit_places_smoke.gd`, `tests/ledge_rock_smoke.gd` | Ways over the ground, their ends, placement, kit pieces (on the real map: `way_kit_places`), ledge rock | map; `way_kit` fast |
+| `tests/ways_on_ground_smoke.gd`, `tests/ways_ends_smoke.gd`, `tests/way_placement_smoke.gd`, `tests/way_kit_smoke.gd`, `tests/ledge_rock_smoke.gd` | Ways over the ground, their ends, placement, kit pieces, ledge rock | map; `way_kit` fast |
 | `tests/path_rules_smoke.gd`, `path_floors_smoke`, `path_land_smoke`, `path_walk_smoke`, `path_climbs_smoke`, `path_rivers_smoke` | Classifier, arms, land paint, the walk, climbs, channels | fast |
 | `tests/under_bridge_smoke.gd`, `tests/exit_lines_smoke.gd` | Rivers under bridges; no line where a path is drawn | map |
 | `tests/walk_ground_smoke.gd`, `tests/figures_ground_smoke.gd`, `tests/land_signatures_smoke.gd` | Walks and figures on the drawn ground; the land-loaded equivalence check (`tools/land_signatures.gd`) | map |

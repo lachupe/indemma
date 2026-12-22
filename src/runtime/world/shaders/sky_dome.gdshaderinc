@@ -1,9 +1,3 @@
-// The dome's body, shared by sky.gdshader (the flat cloud layer) and sky_volumetric.gdshader (the same sky, its clouds
-// ray-marched in the half-resolution pass: Game > Graphics > Sky clouds, FEAT.378). Each of the two says
-// `shader_type sky` and its render modes, and the volumetric one defines VOLUMETRIC_CLOUDS before including this.
-
-// Every colour here is authored in sRGB, as the Compatibility renderer runs a sky shader, and turned linear once
-// at the end on Forward+ and Mobile, which read the sky's COLOR as linear (colour_space.gdshaderinc).
 #define COLOUR_SPACE_SKY
 #include "res://src/shared/world/shaders/colour_space.gdshaderinc"
 
@@ -62,13 +56,6 @@ uniform float cloud_lamp_light : hint_range(0.0, 1.0) = 0.0;
 // The Necromancer's clouds: a churning shroud of their own, under everything else.
 uniform float darkness : hint_range(0.0, 1.0) = 0.0;
 uniform vec2 darkness_offset = vec2(0.0);
-
-#ifdef VOLUMETRIC_CLOUDS
-// The volumetric clouds' fine 3D detail (SkyDome.detail()), which wears their edges; and how much the volume is drawn
-// instead of the flat layer: 0 under a roof, while the map is read, or eased between.
-uniform sampler3D cloud_detail : repeat_enable, filter_linear;
-uniform float volume : hint_range(0.0, 1.0) = 0.0;
-#endif
 
 // Lightning overhead, lighting the clouds from inside; and a storm seen from afar, lighting
 // the horizon on one side.
@@ -229,110 +216,8 @@ vec3 draw_moon(vec3 d, vec3 col) {
 	return mix(col, moon, (1.0 - smoothstep(0.9, 1.0, r2)) * moon_disc);
 }
 
-#ifdef VOLUMETRIC_CLOUDS
-// The volumetric clouds (FEAT.378): the flat layer's own pattern, cover and drift, given depth. The march runs through
-// a slab from the flat layer's plane (VOLUME_BASE) up to VOLUME_TOP, in the plane's own measure: a point's xz is where
-// the flat layer would put it, so both looks agree on where the clouds and the gaps are. A cloud rises where the
-// pattern is strongest above the cover's threshold, so heaped clouds have tall tops and thin ones stay low; the 3D
-// detail wears their edges. After clayjohn's godot-volumetric-cloud-demo (MIT, Copyright (c) 2007-2021 Juan Linietsky,
-// Ariel Manzur, Copyright (c) 2014-2021 Godot Engine contributors; https://github.com/clayjohn/godot-volumetric-cloud-demo):
-// a march between two levels with fewer steps towards the horizon, Beer's law towards the light with a softer second
-// lobe, drawn in the sky's half-resolution pass. No clock: the drift is cloud_offset, the jitter is hashed from the pixel.
-const float VOLUME_BASE = 1.0;
-const float VOLUME_TOP = 1.55;
-const float VOLUME_THICKNESS = 7.0;
-
-// The cloud's density at `p` (xz on the plane's measure, y the height), 0 to 1, and the plane's pattern there.
-float volume_density(vec3 p, float threshold, float overcast, out vec2 bend, out float n) {
-	vec2 a = p.xz * 0.5 + cloud_offset;
-	n = cloud_pattern(a, bend);
-	float h = clamp((p.y - VOLUME_BASE) / (VOLUME_TOP - VOLUME_BASE), 0.0, 1.0);
-	float over = n - threshold;
-	// Its top as high as the pattern stands over the threshold; a flat-ish base. An overcast is a deck, still thicker
-	// and denser where the pattern is strong, so it keeps the flat layer's streaks and bodies.
-	float strong = smoothstep(0.30, 0.80, n);
-	float top = mix(clamp(over / 0.30, 0.0, 1.0), 0.40 + 0.45 * strong, overcast);
-	float profile = smoothstep(0.0, 0.10, h) * (1.0 - smoothstep(top * 0.55, top + 0.02, h));
-	float body = mix(smoothstep(0.0, 0.22, over), 0.35 + 0.65 * strong, overcast * 0.85);
-	float detail = texture(cloud_detail, vec3(p.x * 2.3, p.y * 3.1, p.z * 2.3) + vec3(cloud_offset.x, 0.0, cloud_offset.y) * 1.6).r;
-	return clamp(body * profile - detail * 0.35 * (1.0 - body * profile), 0.0, 1.0);
-}
-
-// The clouds seen along `d`, from the ground: the light they send the eye, and how much of the sky behind they hide.
-vec4 volume_clouds(vec3 d, vec2 pixel) {
-	float yb = max(d.y, 0.0) + 0.1;
-	float steps = mix(20.0, 30.0, clamp(d.y * 2.5, 0.0, 1.0));
-	float s0 = VOLUME_BASE / yb;
-	float ds = (VOLUME_TOP - VOLUME_BASE) / yb / steps;
-	float threshold = cloud_threshold(cloud_cover);
-	float overcast = smoothstep(0.7, 1.0, cloud_cover);
-	vec3 lamp = normalize(cloud_lamp);
-	// A forward lobe round the light and a little light scattered back, as clayjohn stacks them.
-	float facing = dot(d, lamp);
-	float phase = 0.55 + 0.9 * pow(max(facing, 0.0), 6.0) + 0.15 * max(-facing, 0.0);
-	vec3 light = srgb_in(cloud_light);
-	vec3 shade = srgb_in(cloud_shade);
-	vec3 lamp_color = srgb_in(cloud_lamp_color);
-	vec3 bolt = vec3(0.80, 0.84, 1.0);
-	float through = 1.0;
-	vec3 seen = vec3(0.0);
-	float s = s0 + ds * hash13(vec3(pixel, 7.0));
-	for (int i = 0; i < 30; i++) {
-		if (float(i) >= steps || through < 0.03) {
-			break;
-		}
-		vec3 p = vec3(d.x * s, yb * s, d.z * s);
-		vec2 bend;
-		float n;
-		float density = volume_density(p, threshold, overcast, bend, n);
-		if (density > 0.005) {
-			float h = clamp((p.y - VOLUME_BASE) / (VOLUME_TOP - VOLUME_BASE), 0.0, 1.0);
-			// The cloud between here and the light, from two looks towards it.
-			vec2 b2;
-			float n2;
-			float near = volume_density(p + lamp * 0.05, threshold, overcast, b2, n2);
-			float far = volume_density(p + lamp * 0.16, threshold, overcast, b2, n2);
-			float depth = (near + far) * 1.6;
-			float lit = max(exp(-depth * 2.2), exp(-depth * 0.6) * 0.55);
-			// Bodies shaded from below, tops lit; the light's own share on top; the storm darkens them through
-			// cloud_shade, as it does the flat layer.
-			vec3 color = mix(shade, light, smoothstep(0.0, 0.8, h) * 0.6 + 0.35);
-			// Where the pattern is heavy the cloud is thick above too, and its underside dark, as the flat layer's is.
-			color = mix(color, shade * 0.85, smoothstep(0.45, 0.85, n) * 0.4);
-			color += lamp_color * lit * phase * 0.55 * cloud_lamp_light;
-			color = mix(color, shade * 0.85, (1.0 - lit) * 0.35 * cloud_lamp_light);
-			// Lightning lights them from inside: the deeper in, the more of it.
-			color = mix(color, bolt, flash * (0.35 + 0.55 * (1.0 - lit)));
-			float taken = 1.0 - exp(-density * VOLUME_THICKNESS * ds);
-			seen += through * taken * color;
-			through *= 1.0 - taken;
-		}
-		s += ds;
-	}
-	float alpha = 1.0 - through;
-	// Far clouds are seen through more air, take the horizon's colour, and fade into the band along it, as the flat
-	// layer's do.
-	float low = 1.0 - smoothstep(0.0, 0.3, d.y);
-	seen = mix(seen, srgb_in(horizon_color) * alpha, low * 0.45);
-	float fade = mix(0.6, 1.0, smoothstep(-0.02, 0.12, d.y));
-	return vec4(seen * fade, alpha * fade);
-}
-#endif
-
 void sky() {
 	vec3 d = normalize(EYEDIR);
-#ifdef VOLUMETRIC_CLOUDS
-	// The half-resolution pass draws only the volume (the sky processor may not return early); the full pass lays it
-	// over the dome below.
-	if (AT_HALF_RES_PASS) {
-		vec4 v = vec4(0.0);
-		if (volume > 0.001 && cloud_cover > 0.001 && d.y > -0.02) {
-			v = volume_clouds(d, FRAGCOORD.xy);
-		}
-		COLOR = v.rgb;
-		ALPHA = v.a;
-	} else {
-#endif
 	float up = d.y;
 	float height = max(up, 0.0);
 	float t = pow(clamp(up, 0.0, 1.0), 0.5);
@@ -365,16 +250,8 @@ void sky() {
 	col = mix(col, face, disc * sun_disc);
 	col += srgb_in(sun_color) * sun_disc * (pow(max(sc, 0.0), 800.0) * 0.5 + pow(max(sc, 0.0), 24.0) * 0.12);
 
-	// The clouds' plane, seen from under it.
 	vec2 uv = d.xz / (height + 0.1);
-	// How much of the volume shows instead of the flat layer: never in the cubemap (the radiance map, which nothing
-	// here lights with), so that and the flat look cost what they always did.
-	float volumetric = 0.0;
-#ifdef VOLUMETRIC_CLOUDS
-	volumetric = AT_CUBEMAP_PASS ? 0.0 : volume;
-	vec3 under = col;
-#endif
-	if (cloud_cover > 0.001 && volumetric < 0.999) {
+	if (cloud_cover > 0.001) {
 		vec2 a = uv * 0.5 + cloud_offset;
 		vec2 bend;
 		float n = cloud_pattern(a, bend);
@@ -406,12 +283,6 @@ void sky() {
 		cloud = mix(cloud, horizon, (1.0 - smoothstep(0.0, 0.3, up)) * 0.45);
 		col = mix(col, cloud, density);
 	}
-#ifdef VOLUMETRIC_CLOUDS
-	if (cloud_cover > 0.001 && volumetric > 0.001) {
-		vec4 v = HALF_RES_COLOR;
-		col = mix(col, under * (1.0 - v.a) + v.rgb, volumetric);
-	}
-#endif
 	if (darkness > 0.001) {
 		vec2 b = uv * 0.28 + darkness_offset;
 		float churn = texture(cloud_noise, b).r * 0.6
@@ -432,7 +303,4 @@ void sky() {
 	float above = smoothstep(-0.05, 0.02, up);
 	col = mix(srgb_in(ground_color), col, above * presence);
 	COLOR = to_output(mix(col, srgb_in(haze_color), haze));
-#ifdef VOLUMETRIC_CLOUDS
-	}
-#endif
 }

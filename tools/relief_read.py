@@ -6,7 +6,7 @@ its name and description in the perspective of the zone and of the heightmap, an
   tools/relief_read.py --area=misty-block --arda=DIR --spaces=FILE --report
       --arda      the folder with arda-dem/ and me-gis/ (docs/current/bake-pipeline.md, "Inputs"); the heightmap is the
                   bake's own, through its warp and height curve. Left out: the cache written before (--cache).
-      --spaces    the client's local spaces (tools/spaces.gd rooms, the list the bake takes); left out: the rooms
+      --spaces    the client's local spaces (tools/found.gd bake-input --out=FILE, the list the bake takes); left out: the rooms
                   MMapper drew away from the map's body are told by the graph alone.
       --out       default data/world/relief.json (a draft: the game does not load it; the bake reads it for an area whose prior is "relief", world_bake --relief)
       --scale-layer=F   write a DRAFT overlay layer of `relief_scale`, how large the 3D view draws each read room

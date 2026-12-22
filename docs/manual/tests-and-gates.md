@@ -1,6 +1,6 @@
 ---
 status: current
-checked: 2026-10-30
+checked: 2026-12-21
 ---
 # Tests and gates: commands and examples
 
@@ -18,6 +18,20 @@ Policy: [AGENTS.md, Verify](../../AGENTS.md#verify). Machine limits (slots, jobs
 - Name that deeper check during refinement or explain why it adds little. At completion the reviewer inspects the tests for
   missing assertions, accidental passes and regressions in existing behaviour. Keep rule assertions independent of today's map.
   Preserve the normal gate and package checks. A focused rerun has a different scope.
+
+## Where a test belongs
+
+Ask what the rule is about. The test declares only what it needs; when it runs follows from that (ADR 0450).
+
+| The rule is about | Write | It runs |
+|---|---|---|
+| Code, or a committed file | A Python test on made-up input, no header | At night, on the land list if listed, and before every bake |
+| What the bake wrote | A check in `bake/verification/` with its row in `data/verify_bands.json`; its test holds a made-up red and green case | In the bake: land checks at step 7y, the rest at step 10. The test before the bake |
+| Whether the client behaves | A `# tier: fast` smoke on `tests/small_world.gd` | When changed, and at night |
+| Whether the game reads or draws the baked world | A `# tier: map` smoke with `# world: readonly` on line 2, unless it changes the world | When changed, and at night; all read-only ones share one world |
+| Length, stress or a sweep over every body | `nightly`, or a `NAME@full` variant beside a short default | At night |
+
+A count of today's world is a note of the bake, not a test. `tools/tiers.py --check` refuses a `map` smoke that opens no map.
 
 ## quick_gate.sh (the worker's one gate)
 
@@ -47,7 +61,7 @@ The Python timer pauses for those calls. The slot separately limits queue wait a
 tools/quick_gate.sh                          # quick fixed list (tests/quick_tests.txt) against origin/main
 tools/quick_gate.sh --landing                # land fixed list (tests/land_tests.txt) without baking
 tools/quick_gate.sh --add-test=clashes_smoke # normal gate plus this smoke
-tools/quick_gate.sh editor_smoke clashes_smoke # partial, only these smokes plus file checks
+tools/quick_gate.sh rectangles_smoke clashes_smoke # partial, only these smokes plus file checks
 tools/quick_gate.sh --auto --dry-run         # prints the tests tools/gate_auto.py would choose; runs nothing
 tools/quick_gate.sh --auto                   # the picked tests; a bake change says "needs a bake (the package bakes)", no trial bake; workers gate plain (ADR 0140)
 ```
@@ -76,7 +90,7 @@ Likewise ruff on the changed `.py` files against `tools/ruff_baseline.json`, wit
 **Traps**: run it once per hand-over (a batch gets one); it leaves a record for HEAD that `tools/handover_check.sh`
 reads, so commit first. Offline: `--no-fetch`. A test unknown to you: `ls tests/*_smoke.gd`. Text-only changes skip the gate and handover check (ADR 0057).
 
-For test-only closure (ADR 0222), a clean full gate records passing smoke names and completed Python
+For the proof of test-only tickets (ADR 0222), a clean full gate records passing smoke names and completed Python
 modules, including preflight results reused on that tree. Missing or failed checks never count.
 A commit that only updates ticket history lacks implementation evidence. See [ticket routing](../agents/issue-tracker.md#evidence-and-closure).
 
@@ -116,7 +130,7 @@ write data/world (steps unlink their own files before writing); a capture is off
 **For**: which smokes exercise a file, nearest first.
 
 ```
-tools/pick_tests.py --covers=src/runtime/features/edit/geometry_ops.gd
+tools/pick_tests.py --covers=tools/edit/geometry_ops.gd
 tools/pick_tests.py --explain          # broader smoke suggestions for the branch
 tools/pick_tests.py --always           # fixed landing pair for scripts, project or JSON
 tools/gate_lists.py --mode=quick --kind=python --files=data/props/rules.json
@@ -124,7 +138,7 @@ tools/gate_lists.py --mode=land --kind=python --files=data/props/rules.json
 tools/gate_lists.py --check            # validate tests/quick_tests.txt and tests/land_tests.txt
 ```
 
-**See**: `# src/runtime/features/edit/geometry_ops.gd: 244 smokes; method: static`, then `name  static|recorded  N steps`, the
+**See**: `# tools/edit/geometry_ops.gd: 244 smokes; method: static`, then `name  static|recorded  N steps`, the
 nearest first. Add relevant ones with one `--add-test=NAME` each.
 
 A change to rule code (a script in `RulesHash.SOURCES`, or `rules_hash.gd`) makes `found_fresh_smoke` and
@@ -139,6 +153,15 @@ See the [selection and timing guide](../current/testing-and-tools.md#choosing-a-
 which Python checks the package always runs after the found refresh. The split gate runs selected fast Godot and
 input Python checks before a required bake. After release verification it runs selected map checks and Python
 modules declaring `# reads: world`. With no bake the gate runs once.
+
+**The rehearsal bake.** When a bake follows, the preflight also runs `python3 tools/rehearsal.py`: the release's own steps, by
+their own runner, on a made-up map of a few rooms in a scratch folder that alone can be written. It runs four times: from nothing,
+once more with nothing changed, with an edited map on the kept store, and the edited map from nothing (with two workers, the others with one).
+A step that stops, breaks its folder rule or hangs fails it (exit 1), by the step's name. A step that makes something with nothing
+changed, that gives another result than the run from nothing, or that has nothing to make on this map, is a difference (exit 4): the preflight warns of it and passes. The folder of a
+rehearsal that did not pass is kept in `<storage>/rehearsal` (the newest only) and its path printed; `verdict` and `one` look at it again. A pass is remembered
+by the sums of all it copies or runs, so an unchanged tree says "passed before" (`--fresh` runs it all the same). `LEFT_OUT` in that file names the steps it cannot
+run and why (a new step is rehearsed unless it stands there); `KNOWN` names the differences the steps still have, each a fault to mend in its step.
 
 ## run_all.sh tiers
 
@@ -185,8 +208,9 @@ checks the land's `variant("...")` calls); a ceiling rises only by the user's wo
 
 The game reads only baked rows, so a test reads its map as the game does: a made-up map through `bake_made_up()`
 (`BakedFixture`), the real map through `open_baked_map()` (`BakedMapLoad.open_map`). A map with no bake folder that a test
-reads anyway is an error starting `BakeFolder: a map that never went through the bake was read`, and the test fails
-(FIX.1089). A rule test of the bake's own steps, whose made-up map is the bake's input, says so with
+reads anyway is an error starting `MapBake: a map that never went through the bake was read`, and the test fails
+(FIX.1089): `tests/test_support.gd` names an empty bake folder in `INDEMMA_UNBAKED`, and `MapBake.of_map()` hands it to such
+a map. A rule test of the bake's own steps, whose made-up map is the bake's input, says so with
 `BakedFixture.bake_input(map)`. The tests that still read such a map are named in `tests/unbaked_reads_ratchet.json`; the
 list only falls: a listed test that no longer reads one fails until it is taken off. `unbaked_read_smoke` holds the guard.
 
@@ -201,7 +225,7 @@ red. Never add a clock check to an ordinary behaviour test.
 **For**: gate a pushed branch on the test machine (`TEST_HOST`) from the edit machine, the same way every time.
 
 ```
-tools/remote_gate.sh feat/my-edits editor_smoke    # names as for quick_gate
+tools/remote_gate.sh feat/my-edits clashes_smoke    # names as for quick_gate
 tools/remote_gate.sh --record-main                 # keep main's map-tier result, to tell a branch's reds from main's
 ```
 
@@ -220,7 +244,7 @@ Read status during development. Run the full verifier overnight or on explicit r
 ```
 tools/verifier.sh --status     # read-only: last head, GREEN/RED counts, red now, settings
 tools/verifier.sh --once       # verify the head as it is now, then stop (0 green or partial, 1 red, 75 no slot)
-tools/verifier.sh --once --tests=editor_smoke   # try it on a few tests
+tools/verifier.sh --once --tests=clashes_smoke   # try it on a few tests
 ```
 
 **See** (status): `result: GREEN: fast 235 of 235, map 140 of 140, serial 5 of 5`, `red now:` with the landing that

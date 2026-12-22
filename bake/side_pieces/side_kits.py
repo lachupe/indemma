@@ -181,14 +181,13 @@ def look_of(row):
     return LOOKS.index(row)
 
 
-def family_of(faces):
-    """The family the side is built in: a cave face's (its rock is the whole side's: MapPresentation.cave_masonry()), else a building's (the window
-    shows the building's copy), else the first face's."""
-    for cause in ("cave", "building"):
-        for f in faces:
-            if f.get("cause", "cave") == cause:
-                return f["family"]
-    return faces[0]["family"]
+def owner_family(e, given):
+    owner = (e.get("owned_by") or {}).get("room")
+    return next((f["family"] for k, f in given.items() if e.get(k) == owner), next(iter(given.values()))["family"])
+
+
+def packed(*faces):
+    return all(f["family"] in wall_kits.packs() for f in faces)
 
 
 def leaf_row(row):
@@ -223,7 +222,7 @@ def decide(world, e):
         return None
     if not on_land:
         return "client"
-    if not all(faces) or family_of(faces) not in wall_kits.packs():
+    if not all(faces) or not packed(*faces):
         return None if e.get("kind") in WAY_KINDS and leaf_way(world, e) and not lone_face(world, e, way=True) else "client"
     return "lay"
 
@@ -298,7 +297,7 @@ def lone_face(world, e, way=False):
     k = faced[0]
     o = "b" if k == "a" else "a"
     f = e["kit_" + k]
-    if f.get("cause", "cave") == "stone" and grounded(world, e) or family_of([f]) not in wall_kits.packs() or full[o] and e.get("kit_" + o):
+    if f.get("cause", "cave") == "stone" and grounded(world, e) or not packed(f) or full[o] and e.get("kit_" + o):
         return None
     if crossing_way and (not full[o] or not shared(rooms[e["a"]], e["dir_a"], rooms[e["b"]], e.get("dir_b") or sc.opposite(e["dir_a"]))):
         return None
@@ -334,7 +333,6 @@ def record(world, e):
     given = {k: e["kit_" + k] for k in ("a", "b") if e.get("kit_" + k) and (k == "a" or e.get("b"))}
     if not given:
         raise ValueError("kit edge %s has no kit facts on either face (KitFace.of()): the edge bake owns them" % e.get("key"))
-    family = family_of(list(given.values()))
     faces = {}
     for k, f in given.items():
         kit = ruined_of(world, (e.get("owned_by") or {}).get("room") or e.get(k), str(f.get("face_kit", f.get("kit", "")) or ""))
@@ -344,8 +342,9 @@ def record(world, e):
                     "family": str(f.get("family") or ""), "pack": str(f.get("pack") or "")}
         if f.get("inner") or not e.get("b") and (e.get("owned_by") or {}).get("room") not in (None, e.get("a")):
             faces[k]["inner"] = True
-        if f.get("battlement"):
-            faces[k]["battlement"] = f["battlement"]
+        for name in ("across", "battlement"):
+            if f.get(name):
+                faces[k][name] = f[name]
         if f.get("crest") in CRESTS:
             faces[k]["crest"] = f["crest"]
     lows = [float(f["low"]) for f in given.values() if f.get("low")]
@@ -354,7 +353,7 @@ def record(world, e):
             faces[k] = outer_face(faces[o], e.get("outside_kit") if o == "a" and "outside_kit" in e else faces[o]["kit"], bool(e.get("outside_bare")) if o == "a" else False)
     deep = round(FACE_DEPTH * 2.2, 2)
     room = world["rooms"].get(e["a"], {})
-    return {"blocker": KIT, "family": family, "by": "kit", "closing": True, "land": False, "plate": False, "fallback": False, "low": min(lows) if lows else 0.0,
+    return {"blocker": KIT, "family": owner_family(e, given), "by": "kit", "closing": True, "land": False, "plate": False, "fallback": False, "low": min(lows) if lows else 0.0,
             "hewn": any(f.get("hewn") for f in given.values()), "faces": faces, "post": str(e.get("side_kit") or ""), "storey": room.get("z", 0),
             "run": None, "i": 0, "at": [0.0, sc.CELL], "forward": True, "secondary": [],
             "depth": {"total": deep, "a": deep / 2.0, "b": deep / 2.0, "beyond": 0.0}, "seed": sc.seed_of(e["key"], KIT),
@@ -683,15 +682,15 @@ def whole_file(file):
     return any(file == wall_kits.kit_file((row.get("files") or {}).get(piece, "")) for row in TABLE.values() for piece in row.get("whole") or ())
 
 
-def file_of(family, module, face, key, side, i):
+def file_of(module, face, key, side, i):
     """The file a face's module is built of (RoomMaterials.dress_walls()): its walls' look's piece where it has one (dress_piece(): WallPieces), else
-    its wall kit's piece where the kit stands in for `family` (dress_in_kit(): a broken wall one of the kit's variants by the kit's share, else its
+    its wall kit's piece where the kit stands in for the face's family (dress_in_kit(): a broken wall one of the kit's variants by the kit's share, else its
     plain wall; a bare outer face the plain wall; under the rock never a window, solid_under_rock()), else the family's own module."""
     piece = {DETAIL: "wall_detail", HALF: "wall_half"}.get(module, "wall")
     if face["look"][2]:
         return LOOK + face["look"][2] + "/" + piece
     row = TABLE.get(face["kit"]) or {}
-    if row.get("base") == family:
+    if row.get("base") == face.get("family"):
         files, variants = row.get("files") or {}, (row.get("variants") or {}).get("wall_detail") or []
         if face.get("bare") and "wall" in files:
             return wall_kits.kit_file(files["wall"])
@@ -701,7 +700,7 @@ def file_of(family, module, face, key, side, i):
             return wall_kits.kit_file(solid_under_rock(row, variants[(sc.seed_of(key, side, "variants") + i) % len(variants)] if keep else files.get("wall", variants[0]), under))
         if piece in files:
             return wall_kits.kit_file(solid_under_rock(row, files[piece], under))
-    return own_module(family, module, face, key, side)
+    return own_module(module, face, key, side)
 
 
 class NoKit(ValueError):
@@ -709,14 +708,14 @@ class NoKit(ValueError):
     there or in the edge's facts, and the bake stops with the edge named rather than draw the dungeon kit's slabs."""
 
 
-def own_module(family, module, face, key, side):
-    """FIX.793 S2b: a pack's module, only where it is the face's answer: the cave kit's where the side is laid natural; the face's own pack where it
+def own_module(module, face, key, side):
+    """FIX.793 S2b: a pack's module, only where it is the face's answer: the cave kit's where the face is natural; the face's own pack where it
     has one (r8a: KitFace.face_pack(), which the edge bake writes as the face's `pack`, the one rule a way's piece falls to as well: the cave kit for
     natural rock or a rock kit -- a house cut into a cave, 15000|15001; Moria's 38085|42185 --, the dungeon kit where the place states `walls`
     "dungeon"); else, for a kit's slot it has no piece of, the kit's own stand-in (WallKitRule.KITS, "every other slot falls back to the base
     piece": its base family's pack). A worked face with no kit, no look and no stated dungeon stops the bake: the old `PACKS[family]` default for
     it is gone."""
-    if family == "natural":
+    if face.get("family") == "natural":
         return "%s/%s" % (wall_kits.packs()["natural"], module)
     if face.get("pack"):
         return "%s/%s" % (face["pack"], module)
@@ -734,14 +733,18 @@ def owner_of(chosen, rec):
     return next((c for c in chosen if c[1] == chosen_face(rec)), chosen[0])
 
 
+def pack_height(family):
+    return MODULES["%s/%s" % (wall_kits.packs()[family], WALL)][1]
+
+
 def modules(P, g, rec, ground, gaps=(), split=frozenset(), ceded=()):
     """The modules of kit edge `rec` (lay()); `gaps` [(centre, half width)]: other rooms' ways the wall leaves clear (gapped_slots()); `split` the
     middles of the whole walls laid as two half walls instead (split_near()); `ceded` [(centre, half width)]: the spans of the side other keys own
     (side_stretches.plan()), the wall tiled up to them, split or not. A way's doorway with gaps beside it: its gap at the middle is one of them, the
-    wall tiled round all (lay())."""
-    fam, hewn = rec["family"], bool(rec.get("hewn"))
-    natural = fam == "natural" and not hewn
-    faces = rec["faces"]
+    wall tiled round all (lay()). Every face is built in its own family: the standing module's, the lining's; a whole wall stands without a lining
+    unless the other face keeps its own inside (one_wall.two_insides())."""
+    faces, hewn = rec["faces"], bool(rec.get("hewn"))
+    rock = {k: f.get("family") == "natural" for k, f in faces.items()}
     built = [faces["a"]["built"], faces.get("b", {}).get("built", False)]
     two_rooms = bool(g.key.split("|")[-1]) and not rec.get("doorway")
     looks = [look_of(faces[k]["look"]) for k in ("a", "b")]
@@ -750,7 +753,7 @@ def modules(P, g, rec, ground, gaps=(), split=frozenset(), ceded=()):
     way = rec.get("doorway")
     low = float(rec.get("low") or 0.0)
     if low and not way:
-        return parapet(P, g, fam, faces, looks[0], face_yaw, low, ground, list(gaps) + list(ceded))
+        return parapet(P, g, faces, looks[0], face_yaw, low, ground, list(gaps) + list(ceded))
     blind = blind_of(rec, g, list(gaps) + list(ceded)) if not way and not low else {}
     slots = gapped_slots(g.L, ([(g.L / 2.0, WAY_GAP / 2.0)] if way or blind else []) + list(gaps) + list(ceded))
     if blind:
@@ -759,19 +762,20 @@ def modules(P, g, rec, ground, gaps=(), split=frozenset(), ceded=()):
         slots = [x for u, mod, w in slots for x in ([(u - w / 4.0, HALF, w / 2.0), (u + w / 4.0, HALF, w / 2.0)] if round(u, 3) in split else [(u, mod, w)])]
     for i, (u, slot, along) in enumerate(slots):
         lows = ground_sides(g, ground, u, SEGMENT / 2.0)
-        tiered = tiered or len(tiers(lows, MODULES["%s/%s" % (wall_kits.packs()[fam], WALL)][1], built, two_rooms)) != 1 or tiers(lows, 4.0, built, two_rooms)[0][2]
         chosen = []
         for k, face in enumerate(("a", "b")):
             if faces[face].get("rock_behind"):
                 continue
             rng = random.Random(sc.seed_of(g.key, face, i))
-            module = DETAIL if slot == WALL and not (hewn and fam == "natural") and rng.random() < DETAIL_SHARE else slot
-            chosen.append((k, face, rng, module, file_of(fam, module, faces[face], g.key, face, i)))
+            module = DETAIL if slot == WALL and not (hewn and rock[face]) and rng.random() < DETAIL_SHARE else slot
+            chosen.append((k, face, rng, module, file_of(module, faces[face], g.key, face, i)))
         if not chosen:
             continue
         own = owner_of(chosen, rec)
         k, face, rng, module, file = own
-        lining = [] if whole_file(file) else [c for c in chosen if c is not own]
+        natural, plain = rock[face] and not hewn, pack_height(faces[face]["family"])
+        tiered = tiered or len(tiers(lows, plain, built, two_rooms)) != 1 or tiers(lows, 4.0, built, two_rooms)[0][2]
+        lining = [] if whole_file(file) and not one_wall.two_insides(faces.values()) else [c for c in chosen if c is not own]
         width, height = bounds(file)[:2]
         fit = along / (SEGMENT if slot == WALL else GAP_STEP)
         stretch = rng.uniform(1.03, 1.07) if natural else 1.02
@@ -780,24 +784,24 @@ def modules(P, g, rec, ground, gaps=(), split=frozenset(), ceded=()):
         lean = rng.uniform(-0.025, 0.025) if natural else 0.0
         shade = rng.randrange(SHADES) if natural else 1 + rng.randrange(3)
         for foot, tall, lifted in tiers(lows, height * rise, built, two_rooms):
-            tall = max(tall, MODULES["%s/%s" % (wall_kits.packs()[fam], WALL)][1] * rise + TIER_SINK) if lifted else tall
+            tall = max(tall, plain * rise + TIER_SINK) if lifted else tall
             v = lifted_in(lows) if lifted else 0.0
             out.append(piece(P, g, mesh_name(file, mirror), KIT, u, v, width * stretch * fit, tall, face_yaw + k * math.pi + lean, looks[k], shade,
                              foot, lifted))
-            for lk, _, lrng, _, lfile in lining:
+            for lk, lface, lrng, _, lfile in lining:
                 out.append(piece(P, g, lining_name(lfile), LINING, u, v, width * stretch * fit, tall, face_yaw + lk * math.pi + lean, looks[lk],
-                                 lrng.randrange(SHADES) if natural else 1 + lrng.randrange(3), foot, lifted))
+                                 lrng.randrange(SHADES) if rock[lface] and not hewn else 1 + lrng.randrange(3), foot, lifted))
     if door_mesh(rec, g.key) and (WAY_ROLES[way["piece"]] != "kit_door" or fr.walled_both_sides(out, g.L / 2.0)):
         out.append(way_piece(P, g, rec, ground, looks, face_yaw, rec["doorway"]))
     if blind and fr.walled_both_sides(out, g.L / 2.0):
         out.append(way_piece(P, g, rec, ground, looks, face_yaw, blind))
-    if natural and not tiered and not way and not blind and not gaps and not ceded:
-        out += seams(P, g, ground, looks, face_yaw, [k for k in ("a", "b") if not faces[k].get("rock_behind")])
+    if not hewn and not tiered and not way and not blind and not gaps and not ceded:
+        out += seams(P, g, ground, looks, face_yaw, [k for k in ("a", "b") if rock[k] and not faces[k].get("rock_behind")])
     return out
 
 
-def parapet(P, g, fam, faces, look, yaw, low, ground, gaps=()):
-    """FIX.441: a wall top's parapet (`low` over the floor, KitFace.PARAPET_LOW): ONE plain course of the family's wall stone
+def parapet(P, g, faces, look, yaw, low, ground, gaps=()):
+    """FIX.441: a wall top's parapet (`low` over the floor, KitFace.PARAPET_LOW): ONE plain course of the face's wall stone
     ("kit:<file>:box", role kit_plain, as side_frames.plank_pieces() lays), standing on the higher floor, never a room-high module; the spans
     other rooms' ways cross (`gaps` [(centre, half width)]) left clear. A battlement room's outer side (face a's `battlement` run, FEAT.322,
     bake/side_pieces/battlements.py) is its merlon run instead, an earth wall top's (a face's `crest`, KitFace.EARTH_CREST, FIX.212) its turf
@@ -809,7 +813,7 @@ def parapet(P, g, fam, faces, look, yaw, low, ground, gaps=()):
     if crest:
         file, high, _ = CRESTS[crest]
         return run(P, g, file, high, look, yaw, ground, gaps, "crest")
-    mesh = mesh_name(file_of(fam, WALL, faces["a"], g.key, "a", 0)) + ":box"
+    mesh = mesh_name(file_of(WALL, faces["a"], g.key, "a", 0)) + ":box"
     out = []
     for lo, hi in spans_of(g, gaps):
         lows = ground_sides(g, ground, (lo + hi) / 2.0, (hi - lo) / 2.0)

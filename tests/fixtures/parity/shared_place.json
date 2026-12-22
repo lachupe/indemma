@@ -1,0 +1,10 @@
+{
+	"rows": [
+		{"case": "a half pier over its water with a way down to it", "dry": {"name": "Pier", "terrain": "CITY", "at": [0.0, -0.25], "size": [1.0, 0.5]}, "under": {"name": "Shallows", "terrain": "WATER"}, "down": true, "by_design": true, "warns": 0},
+		{"case": "the half pier without the way down", "dry": {"name": "Pier", "terrain": "CITY", "at": [0.0, -0.25], "size": [1.0, 0.5]}, "under": {"name": "Shallows", "terrain": "WATER"}, "down": false, "by_design": false, "warns": 1},
+		{"case": "a dry room as large as the water with a way down", "dry": {"name": "Pier", "terrain": "CITY", "at": [0.0, 0.0], "size": [1.0, 1.0]}, "under": {"name": "Shallows", "terrain": "WATER"}, "down": true, "by_design": false, "warns": 1},
+		{"case": "a half room over a field with a way down", "dry": {"name": "Pier", "terrain": "CITY", "at": [0.0, -0.25], "size": [1.0, 0.5]}, "under": {"name": "Field", "terrain": "FIELD"}, "down": true, "by_design": false, "warns": 1},
+		{"case": "a smaller dry room reaching out of the water's rectangle", "dry": {"name": "Pier", "terrain": "CITY", "at": [0.0, -0.375], "size": [1.0, 0.5]}, "under": {"name": "Shallows", "terrain": "WATER"}, "down": true, "by_design": false, "warns": 1},
+		{"case": "a street named after a bridge on another room", "dry": {"name": "Bridge Street", "terrain": "CITY", "at": [0.0, 0.0], "size": [1.0, 1.0]}, "under": {"name": "Shallows", "terrain": "WATER"}, "down": false, "by_design": false, "warns": 0}
+	]
+}

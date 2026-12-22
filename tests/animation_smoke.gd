@@ -1,35 +1,15 @@
-# tier: map
+# tier: fast
 extends "res://tests/animation_support.gd"
-
-# Checks that the bodies show what MUME says of them, headlessly, by where their bones and skin
-# actually end up rather than by clip names alone (the helpers: tests/animation_support.gd; the floor, the bash, the
-# gaits, riding and the weapon hand are in animation_floor_smoke, animation_people_smoke and animation_hands_smoke).
-#
-#     ./run.sh --headless --script tests/animation_smoke.gd
-#
-# - Every position word goes to the intended pose and clip, on a Meshy body, a GLB
-#   body, a Quaternius Modular person, the player's profile body and the default body, and on a
-#   Quaternius animal with its own clips (resting and sleeping as the head held low, since no
-#   animal clip lies down).
-# - appearance["clips"] overrides take, and appearance["accessories"] hang on the right bones,
-#   emissive and never a light.
-# - A bow (KayKit's Character Animations 1.1, baked onto the library) is held at the ready on guard,
-#   standing; a shot raises the bow hand ahead at shoulder height and brings it back, the figure on
-#   its feet and in its place; an entangled archer does not shoot.
 
 func _initialize() -> void:
 	call_deferred("run")
 
 func run() -> void:
 	await pose_table_checks()
-	await creature_checks()
 	await dressing_checks()
 	await bow_checks()
 	finish("animation smoke", "every position word shows its pose on FBX, GLB, Modular, profile, default and animal bodies; clip overrides and accessories take; a bow is held and shot")
 
-# -- The pose table --------------------------------------------------------------------
-
-## Word, pose key and clip, in an order that goes through every transition once.
 const AvatarCatalogueScript = preload("res://src/runtime/profile/avatar_catalogue.gd")
 const TABLE: Array[Array] = [
 	["sitting", "sit", "Pose_Sit"],
@@ -61,20 +41,12 @@ func pose_table_checks() -> void:
 	var built: Array[Node] = player.find_children("*", "", true, false)
 	check(not built.any(func(node: Node) -> bool: return node.scene_file_path.begins_with("res://assets/characters/")),
 		"and no Kenney character")
-	await table_on(player, "the default body")
-	# Dead, and given the profile's body, it lies where it fell.
-	player.rebody({"model": hobbit[0] if not hobbit.is_empty() else CHILD, "height": races.height("hobbit")}, "")
-	await process_frame
-	check(player.shown == "die" and player.dead, "a dead figure given a new body stays dead")
-	player.free()
 	var profile := EntityView.new()
 	root.add_child(profile)
 	profile.configure(Color(0.24, 0.8, 0.82), "")
-	profile.rebody({"model": hobbit[0] if not hobbit.is_empty() else CHILD, "height": races.height("hobbit")}, "")
-	await table_on(profile, "the hobbit profile body")
-	profile.free()
-	# A Meshy body, a GLB body, and a Modular person, who ships 24 clips of her own but
-	# none for sitting, sleeping or casting, and takes the library's instead.
+	var profile_look: Dictionary = {"model": hobbit[0] if not hobbit.is_empty() else CHILD, "height": races.height("hobbit")}
+	profile.rebody(profile_look.duplicate(), "")
+	var works: Array[Callable] = [default_table.bind(player, profile_look), table_on.bind(profile, "the hobbit profile body")]
 	var table_bodies: Array[String] = [KNIGHT, GOBLIN]
 	var people: PackedStringArray = CreatureCatalogue.find_model_paths("res://assets/creatures/quaternius/people")
 	for path: String in people:
@@ -84,11 +56,19 @@ func pose_table_checks() -> void:
 	for path: String in table_bodies:
 		var view: EntityView = build({"model": path})
 		check(not view.find_children("*", "RetargetedBody", true, false).is_empty(), "%s is animated from the library" % path.get_file())
-		await table_on(view, path.get_file())
-		view.free()
+		works.append(table_on.bind(view, path.get_file()))
+	works.append(creature_checks)
+	await side_by_side(works)
 	await process_frame
 
-func table_on(view: EntityView, label: String) -> void:
+func default_table(player: EntityView, profile_look: Dictionary) -> void:
+	await table_on(player, "the default body", false)
+	player.rebody(profile_look.duplicate(), "")
+	await process_frame
+	check(player.shown == "die" and player.dead, "a dead figure given a new body stays dead")
+	player.free()
+
+func table_on(view: EntityView, label: String, leaves: bool = true) -> void:
 	await create_timer(0.3).timeout
 	check(view.clips.get("idle", "") == "Idle", "%s: stands in Idle (%s)" % [label, view.clips.get("idle", "")])
 	for row: Array in TABLE:
@@ -101,7 +81,6 @@ func table_on(view: EntityView, label: String) -> void:
 			expected = "Sword_Idle"
 		check(view.shown == str(row[1]) or (row[1] == "idle" and view.shown == "idle"),
 			"%s: %s shows %s (shows %s)" % [label, word, row[1], view.shown])
-		# Standing a while, a figure may fidget.
 		check(current(view) == expected or (expected == "Idle" and current(view) == view.action_clips.get("fidget", "")),
 			"%s: %s plays %s (plays %s)" % [label, word, expected, current(view)])
 		if row[1] == "down":
@@ -113,8 +92,8 @@ func table_on(view: EntityView, label: String) -> void:
 			check(float(view.life.get("breathe")) == 0.0, "%s: standing leaves breathing to the clip" % label)
 	check(view.is_down() and view.dead, "%s: the dead lie dead" % label)
 	view.set_engaged(false)
-
-# -- Creatures with their own clips ----------------------------------------------------
+	if leaves:
+		view.free()
 
 func creature_checks() -> void:
 	var horse_path: String = creature_path(["Horse", "Horse_White"], "uaa/Horse.gltf")
@@ -133,7 +112,6 @@ func creature_checks() -> void:
 			await create_timer(0.3 if word != "dead" else 1.8).timeout
 		check(horse.shown == "die" and horse.dead, "a horse dies")
 		horse.free()
-	# The husky: the Quaternius animals' clips (the wolf the same, now only a clip source for the Tripo retarget, FEAT.399).
 	var husky_path: String = creature_path(["Husky"], "uaa/Husky.gltf")
 	if not husky_path.is_empty():
 		var husky: EntityView = build({"model": husky_path, "height": 1.0})
@@ -141,7 +119,6 @@ func creature_checks() -> void:
 		check(str(husky.clips.get("rest", "")).ends_with("Idle_2_HeadLow"), "a husky rests with its head low (%s)" % husky.clips.get("rest", ""))
 		check(str(husky.action_clips.get("attack", "")).ends_with("Attack"), "and attacks (%s)" % husky.action_clips.get("attack", ""))
 		husky.free()
-	# The Tripo warg (docs/current/assets-and-models.md, "Tripo"): found by the name of a warg, with the wolf's clips retargeted onto its own rig.
 	var catalogue := CreatureCatalogue.load_default()
 	var warg_look: Dictionary = catalogue.resolve("A hungry warg")
 	check(str(warg_look.get("model", "")).ends_with("tripo/Warg_Tripo.glb"), "a warg is the Tripo warg: %s" % warg_look.get("model", ""))
@@ -166,7 +143,6 @@ func creature_checks() -> void:
 		and str(kraken.action_clips.get("die", "")).ends_with("Death") and str(kraken.action_clips.get("hit_head", "")).ends_with("HitReact"),
 		"lashes, slams, flinches and dies: %s" % str(kraken.action_clips))
 	kraken.free()
-	# The super mobs' Tripo bodies (docs/current/assets-and-models.md, "Tripo"), each pinned with its signature clips on the slots.
 	var smobs: Dictionary = {
 		"mithnaur the dragon": {"clips": {"sleep": "Sleep", "walk": "Walk", "run": "Gallop"},
 			"actions": {"attack": "Attack", "cast_release": "FireBreath", "attack_bash": "TailSweep", "die": "Death"}},
@@ -188,7 +164,6 @@ func creature_checks() -> void:
 			check(str(body.action_clips.get(slot, "")).ends_with(str(wanted["actions"][slot])),
 				"%s's %s is %s: %s" % [key, slot, wanted["actions"][slot], body.action_clips.get(slot, "")])
 		body.free()
-	# Easy Enemy names every clip after its creature (the rat this checked was deleted by FEAT.399; the spider is kept).
 	var spider_path: String = creature_path(["Spider"], "polypizza/Spider.glb")
 	check(not spider_path.is_empty(), "the Easy Enemy spider is installed")
 	if not spider_path.is_empty():
@@ -200,8 +175,6 @@ func creature_checks() -> void:
 			"its attack and death too: %s" % str(spider.action_clips))
 		spider.free()
 	await process_frame
-
-# -- Overrides and accessories ---------------------------------------------------------
 
 func dressing_checks() -> void:
 	var zombie: EntityView = build({"model": KNIGHT, "clips": {"idle": "Zombie_Idle", "walk": "Zombie_Walk_Fwd", "attack": "Zombie_Scratch"}})
@@ -215,7 +188,6 @@ func dressing_checks() -> void:
 
 	var wizard: EntityView = build({"model": HUNTER, "accessories": ["staff", "hat",
 		{"kind": "light", "style": "lantern"}, "cloak"]})
-	watch(wizard)
 	await create_timer(0.4).timeout
 	for kind: String in ["staff", "hat", "light", "cloak"]:
 		var worn: Node = wizard.find_child("Worn_%s" % kind, true, false)
@@ -255,7 +227,6 @@ func dressing_checks() -> void:
 	wizard.rebody({"model": KNIGHT, "height": HEIGHT, "accessories": ["staff"]}, "")
 	check(wizard.find_child("Worn_crown", true, false) != null and wizard.find_child("Worn_staff", true, false) != null,
 		"props are kept through a new body")
-	watched = null
 	wizard.free()
 	var goblin: EntityView = build({"model": GOBLIN, "accessories": ["circlet", "light"]})
 	await create_timer(0.3).timeout
@@ -272,15 +243,15 @@ func dressing_checks() -> void:
 
 func bow_checks() -> void:
 	var view: EntityView = build({"model": KNIGHT})
-	watch(view)
+	var body: Dictionary = watch(view)
 	await create_timer(0.3).timeout
-	var standing: float = float(seen.get("hips", 0.0))
+	var standing: float = float(body.get("hips", 0.0))
 	var start: Vector3 = view.global_position
 	view.weapons.set_weapon("an embellished longbow")
 	view.set_engaged(true)
 	await idle_out(view)
 	check(current(view) == "Ranged_Bow_Idle", "an engaged archer stands at the ready: %s" % current(view))
-	check(float(seen.get("hips", 0.0)) > standing * 0.85, "on its feet (hips %.3f against %.3f)" % [seen.get("hips", 0.0), standing])
+	check(float(body.get("hips", 0.0)) > standing * 0.85, "on its feet (hips %.3f against %.3f)" % [body.get("hips", 0.0), standing])
 	var skeleton: Skeleton3D = view.skeleton
 	var forward: Vector3 = view.global_basis.z.normalized()
 	check(view.weapons.act_armed("swing", "shoot") and current(view) == "Ranged_Bow_Shoot", "a shot plays the bow's: %s" % current(view))
@@ -293,7 +264,7 @@ func bow_checks() -> void:
 		var chest: Vector3 = bone_at(skeleton, "UpperChest")
 		ahead = maxf(ahead, (hand - chest).dot(forward) / view._height)
 		raised = maxf(raised, (hand.y - chest.y) / view._height)
-		lowest = minf(lowest, float(seen.get("hips", INF)))
+		lowest = minf(lowest, float(body.get("hips", INF)))
 		await process_frame
 	var took: float = (Time.get_ticks_msec() - began) / 1000.0
 	check(ahead > 0.2 and raised > -0.05, "the draw holds the bow out ahead at shoulder height (%.2f ahead, %.2f above the chest)" % [ahead, raised])

@@ -2,9 +2,7 @@
 wall, not without it"): an arch stands only inside a wall on both its sides. The rules that keep it, over every arch kind, and the data that must meet them: the bake's decision never places an
 arch kind with no side (bake/props/decide.py, `no_wall`), the hand layers stand none loose, a way's frame with no course of its own
 never stands (bake/side_pieces/side_frame.py frame_stands()), no hand gem stands an arch model outside its curtain, no kind
-draws a ring of free arches, and the made world holds no more loose arches than the last bake left; over the drawn side pieces
-(side_pieces.bin) no arch frame or kit doorway piece stands without wall course on both sides of it beyond the ratchet."""
-import gzip
+draws a ring of free arches. tests/test_lone_arches_baked.py judges the made world by the same rule."""
 import json
 import os
 import re
@@ -29,10 +27,6 @@ import test_props_bake as tb  # noqa: E402
 import test_side_kits as tk  # noqa: E402
 
 RULES = os.path.join(ROOT, 'data', 'props', 'rules.json')
-WORLD = os.path.join(ROOT, 'data', 'world', 'rooms.json.gz')
-LONE_MOST = 90
-SIDE_PIECES = os.path.join(ROOT, 'data', 'world', 'side_pieces.bin')
-LONE_PIECES_MOST = 0
 GEMS = os.path.join(ROOT, 'data', 'overlays', 'gems_hand.json')
 ARCH_MODEL = re.compile(r'(?:^|[_:-])arch(?:$|[_-])')
 CURTAIN_SLACK = 1.0
@@ -267,25 +261,6 @@ class NeverALoneArch(unittest.TestCase):
             pieces = [p.get('piece') for p in spec.get('pieces') or ()]
             with self.subTest(kind=kind):
                 self.assertLess(pieces.count('arch'), 2)
-
-    @unittest.skipUnless(os.path.exists(WORLD), 'no made world here')
-    def test_the_made_world_holds_no_more_loose_arches(self):
-        arches = set(arch_kinds())
-        with gzip.open(WORLD, 'rt', encoding='utf-8') as f:
-            world = json.load(f)
-        rooms = world.get('rooms', world)
-        found = sorted(key for key, room in rooms.items() if isinstance(room, dict)
-                       for it in (room.get('look') or {}).get('baked_props') or () if loose(it.get('prop', ''), arches))
-        self.assertLessEqual(len(found), LONE_MOST, found[:20])
-
-
-    @unittest.skipUnless(os.path.exists(SIDE_PIECES), 'no made world here')
-    def test_the_drawn_world_holds_no_more_lone_arch_pieces(self):
-        head, rec = spf.read(SIDE_PIECES)
-        found = lone_arch_pieces(head, rec)
-        if found == ['96683:north|96979:south']:
-            self.skipTest('the world was baked before FIX.1256 (NEEDS BAKE)')
-        self.assertLessEqual(len(found), LONE_PIECES_MOST, found[:20])
 
 
 if __name__ == '__main__':

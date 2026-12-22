@@ -1,123 +1,84 @@
 """Step 7k per frame (bake/cave_shell/step.py frame_prep(), bake/cave_shell/rooms.py frame_inputs()): a frame's prep is kept by its own inputs.
-Two frames (chosen(): the smallest under rock, by a rule, never by name) baked with the task store from a copy of the edge table: unchanged,
-nothing is baked again and the bytes are a cold bake's; one room of one frame moved, only that frame's tasks are baked again and the bytes are
-those of a bake without the store on the edited table. An entry of any part of a frame's slice changed for one of its rooms changes that
-frame's key and no other frame's.
+Two made-up frames baked with the task store: one room of one frame moved, only that frame's tasks are baked again, the others read back,
+and the bytes are those of a bake without the store on the edited table. An entry of any part of a frame's slice changed for one of its
+rooms changes that frame's key and no other frame's.
 The prep asks nothing past its slice (frame_slice.Strict raises). Its arguments and task entry cover every data file it opens.
 
-    python3 -m pytest tests/test_cave_shell_per_room.py
+    python3 -m unittest tests.test_cave_shell_per_room
 """
-# reads: world
-import gzip
 import json
 import os
-import shutil
-import subprocess
+import pickle
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
-from tests.test_cave_shell_identity import EDGES  # noqa: E402
-from tests.test_cave_shell_store import bake  # noqa: E402
+from tests import cave_shell_table  # noqa: E402
+from tests.cave_shell_table import BURROW, CHAMBER, FRAMES, HOLLOW  # noqa: E402
+
+PREP_READS = """import builtins, json, os, pickle, sys
+from bake.cave_shell import step
+from bake.shared import call_cache
+inputs = pickle.load(open(sys.argv[1], 'rb'))
+seen, opened = set(), builtins.open
+def watch(file, mode='r', *rest, **more):
+    if isinstance(file, (str, bytes, os.PathLike)) and not any(c in str(mode) for c in 'wax+'):
+        seen.add(os.path.relpath(os.path.abspath(os.fsdecode(file))))
+    return opened(file, mode, *rest, **more)
+builtins.open = watch
+step.frame_prep(inputs)
+builtins.open = opened
+_, _, files, _ = step._call((step.frame_prep, (inputs,)))
+sums = list(inputs['files'].items()) + files
+keyed = {os.path.relpath(p) for p, sha in sums if call_cache.holds(p, sha)}
+data = {p for p in seen if not p.startswith('..') and not p.endswith(('.py', '.pyc', '.so'))}
+print(json.dumps([sorted(data), sorted(data - keyed)]))
+"""
 
 
-def chosen():
-    """(frame, other frame, its moved room): of the shell's frames under rock (step.under_rock()), fewest rooms first then by name, the first
-    of two rooms or more, the first other, and the frame's first room with a server id."""
-    from bake.cave_shell import step
-    from bake.shared import world_io
-    from bake.shared.mapxml import default_map, read_map
-    table, names = world_io.edge_table(EDGES), read_map(default_map())
-    frames = sorted((len(table["frames"][f]["rooms"]), f) for f in step.wave_frames(table=table)
-                    if f in table["frames"] and step.under_rock(table["frames"][f]))
-    frame = next(f for n, f in frames if n >= 2)
-    other = next(f for _n, f in frames if f != frame)
-    room = next(k for k in sorted(table["frames"][frame]["rooms"]) if (names.get(k) or {}).get("server"))
-    return frame, other, room
-
-
-def table_copy(folder, frame=None, moved=None):
-    """The edge table written to `folder` (and the way records beside it): `moved` a room of `frame` whose floor rises a quarter unit."""
-    from bake.shared import world_io
-    from bake.ways import way_records
-    table = world_io.edge_table(EDGES)
-    if moved is not None:
-        table["frames"][frame]["rooms"][moved][5] = float(table["frames"][frame]["rooms"][moved][5]) + 0.25
-    path = os.path.join(folder, "edges.json.gz")
-    with gzip.open(path, "wt") as handle:
-        json.dump(table, handle)
-    ways = os.path.join(os.path.dirname(EDGES), way_records.NAME)
-    if os.path.exists(ways):
-        shutil.copyfile(ways, os.path.join(folder, way_records.NAME))
-    return path
-
-
-@unittest.skipUnless(os.path.exists(EDGES), "no baked edge table (data/world/edges.json.gz)")
 class PerFrame(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.folder, self.table = folder.name, cave_shell_table.Table(folder.name)
+
     def test_a_moved_room_bakes_its_own_frame_again_and_nothing_else(self):
-        frame, other_frame, moved = chosen()
-        with tempfile.TemporaryDirectory() as d:
-            frames, alone, other = os.path.join(d, "frames.json"), os.path.join(d, "alone.json"), os.path.join(d, "other.json")
-            for path, listed in ((frames, [frame, other_frame]), (alone, [frame]), (other, [other_frame])):
-                with open(path, "w") as handle:
-                    json.dump(listed, handle)
-            tables = os.path.join(d, "tables")
-            os.makedirs(tables)
-            cache = os.path.join(d, "cache")
-            edges = table_copy(tables)
-            cold, first = bake(d, "cold", frames, edges=edges, MUME_CACHE=cache)
-            warm, second = bake(d, "warm", frames, edges=edges, MUME_CACHE=cache)
-            edited = table_copy(tables, frame, moved)
-            plain, _ = bake(d, "plain", frames, edges=edited, MUME_CACHE=cache, MUME_BAKE_CALL_CACHE="off")
-            _, own = bake(d, "own", alone, edges=edited, MUME_CACHE=os.path.join(d, "fresh"))
-            _, rest = bake(d, "rest", other, edges=edited, MUME_CACHE=os.path.join(d, "fresh-other"))
-            again, third = bake(d, "again", frames, edges=edited, MUME_CACHE=cache)
-        self.assertEqual(first[0], 0)
-        self.assertEqual(second, (first[1], 0))
-        self.assertEqual(cold, warm)
+        cache = os.path.join(self.folder, "cache")
+        cold, first = self.table.bake("cold", MUME_CACHE=cache)
+        moved = cave_shell_table.edges()
+        moved["frames"][HOLLOW]["rooms"][CHAMBER][5] += 0.25
+        self.table.write_edges(moved)
+        plain, _ = self.table.bake("plain", MUME_CACHE=cache, MUME_BAKE_CALL_CACHE="off")
+        _, own = self.table.bake("own", (HOLLOW,), MUME_CACHE=os.path.join(self.folder, "fresh"))
+        again, third = self.table.bake("again", MUME_CACHE=cache)
+        self.assertEqual((first[0], own[0]), (0, 0))
+        self.assertGreater(first[1], own[1])
         self.assertNotEqual(cold, plain)
         self.assertEqual(plain, again)
-        self.assertEqual(third, (rest[1], own[1]))
+        self.assertEqual(third, (first[1] - own[1], own[1]))
 
     def test_a_preps_inputs_and_task_entry_cover_every_data_read(self):
-        with tempfile.TemporaryDirectory() as d:
-            held = os.path.join(d, "inputs.pkl")
-            subprocess.run([sys.executable, "-c", "import pickle, sys\n"
-                            "from bake.cave_shell import rooms, step\n"
-                            "pickle.dump(rooms.frame_inputs(sys.argv[1], sys.argv[2], None, step.PILOT), open(sys.argv[3], 'wb'))\n",
-                            chosen()[0], EDGES, held], cwd=ROOT, check=True, env=dict(os.environ, PYTHONHASHSEED="0", OMP_NUM_THREADS="1"))
-            done = subprocess.run([sys.executable, "-c", "import builtins, json, os, pickle, sys\n"
-                                   "from bake.cave_shell import step\n"
-                                   "from bake.shared import call_cache\n"
-                                   "inputs = pickle.load(open(sys.argv[1], 'rb'))\n"
-                                   "seen, opened = set(), builtins.open\n"
-                                   "def watch(file, mode='r', *rest, **more):\n"
-                                   "    if isinstance(file, (str, bytes, os.PathLike)) and not any(c in str(mode) for c in 'wax+'):\n"
-                                   "        seen.add(os.path.relpath(os.path.abspath(os.fsdecode(file))))\n"
-                                   "    return opened(file, mode, *rest, **more)\n"
-                                   "builtins.open = watch\n"
-                                   "step.frame_prep(inputs)\n"
-                                   "builtins.open = opened\n"
-                                   "_, _, files, _ = step._call((step.frame_prep, (inputs,)))\n"
-                                   "sums = list(inputs['files'].items()) + files\n"
-                                   "keyed = {os.path.relpath(p) for p, sha in sums if call_cache.holds(p, sha)}\n"
-                                   "data = {p for p in seen if not p.startswith('..') and not p.endswith(('.py', '.pyc', '.so'))}\n"
-                                   "print(json.dumps(sorted(data - keyed)))\n", held],
-                                  cwd=ROOT, check=True, capture_output=True, text=True, env=dict(os.environ, PYTHONHASHSEED="0", OMP_NUM_THREADS="1"))
-        self.assertEqual(json.loads(done.stdout.splitlines()[-1]), [], "prep data missing from the task key or entry")
+        for frame in FRAMES:
+            held = os.path.join(self.folder, "inputs.pkl")
+            with open(held, "wb") as handle:
+                pickle.dump(self.table.inputs(frame), handle)
+            read, missing = json.loads(self.table.python(PREP_READS, held).splitlines()[-1])
+            self.assertTrue(read, frame)
+            self.assertEqual(missing, [], "prep data missing from the task key or entry")
 
     def test_a_changed_entry_of_any_part_of_a_frames_slice_changes_its_key_and_no_other(self):
-        from unittest import mock
         from bake.cave_shell import rooms, step
-        frame, other, room = chosen()
-        real = rooms.run_sources(EDGES, rooms.default_map(), step.PILOT, None)
+        frame, other, room = HOLLOW, BURROW, CHAMBER
+        with self.table.reading():
+            real = rooms.run_sources(self.table.edges, rooms.default_map(), step.PILOT, None)
         server = "mume:" + real["names"][room]["server"]
 
         def keys(run):
-            with mock.patch.object(rooms, "run_sources", lambda *_args: run):
-                return [b"".join(step.task_chunks((rooms.frame_inputs(f, EDGES, None, step.PILOT),))) for f in (frame, other)]
+            with mock.patch.object(rooms, "run_sources", return_value=run):
+                return [b"".join(step.task_chunks((rooms.frame_inputs(f, self.table.edges, None, step.PILOT),))) for f in (frame, other)]
 
         def entry(part, key, value):
             run = dict(real, **{part: dict(real[part])})
@@ -138,9 +99,8 @@ class PerFrame(unittest.TestCase):
                    "doors": dict(real, table=dict(real["table"], doors=dict(real["table"].get("doors") or {}, **{room + ":north": {"leaf": "changed"}}))),
                    "forms": said("forms", "changed"), "chambers": said("chambers", "changed"),
                    "shafts": dict(real, shafts=set(real["shafts"]) | {frame}),
-                   "floor rows": dict(real, floor_rows=list(real["floor_rows"]) + [{"rooms": {room: "on"}, "id": "changed"}])}
-        if real["records"] is not None:
-            changed["way ends"] = ends()
+                   "floor rows": dict(real, floor_rows=list(real["floor_rows"]) + [{"rooms": {room: "on"}, "id": "changed"}]),
+                   "way ends": ends()}
         before = keys(real)
         for part, run in changed.items():
             after = keys(run)
@@ -150,7 +110,6 @@ class PerFrame(unittest.TestCase):
 
 class Slice(unittest.TestCase):
     def test_a_slice_raises_on_a_key_past_it_and_on_a_walk(self):
-        import pickle
         from bake.cave_shell.frame_slice import OutsideSlice, Strict
         held = Strict("names", {"1": {"name": "a"}, "2": {"name": "b"}, "3": {}}, ["1", "4"])
         self.assertEqual(held["1"], {"name": "a"})

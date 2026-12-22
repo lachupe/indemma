@@ -1,4 +1,4 @@
-# tier: map
+# tier: fast
 extends "res://tests/test_support.gd"
 
 # A figure's gait lasts as long as its walk, however the walk ends (FIX.867; fact figure.gait, EntityView.stop_moving()).
@@ -8,15 +8,15 @@ extends "res://tests/test_support.gd"
 # A one-shot under way when a walk starts (a fidget, say) is cut by it (FIX.889, BodyActions.yield_to_walk()): before,
 # the walk's end found the figure still "acting" and the gait looped on the spot until the fidget's own timer ended.
 #
-# Without a map: a walk cut each way it can be cut -- by the next walk, a snap, a zero-length move, a fall, the figure
-# seated on a mount, taken away -- leaves no gait (no gait clip, no gait pace). With a map: moves spammed through the
+# On figures alone: a walk cut each way it can be cut -- by the next walk, a snap, a zero-length move, a fall, the figure
+# seated on a mount, taken away -- leaves no gait (no gait clip, no gait pace). In the small world: moves spammed through the
 # explorer's own step (Navigator.confirm_room(), Walker.walk_into()) on the player's own mount, the Room.Chars Set after
 # each, before each, all in one frame, or a Set that unpairs and pairs again between, end with the mount standing and
 # the player sitting it, no gait on either.
 #
-#   ./run.sh --headless --script tests/spammed_moves_gait_smoke.gd [-- --map=/path/to/arda.xml]
+#   ./run.sh --headless --script tests/spammed_moves_gait_smoke.gd
 
-const MapSource = preload("res://tests/map_source.gd")
+const SmallWorld = preload("res://tests/small_world.gd")
 
 ## How long the last step is given to end: the longest step and a margin.
 const SETTLE_MS: int = 2000
@@ -27,13 +27,7 @@ func _initialize() -> void:
 func run() -> void:
 	await cut_walk_checks()
 	await fidget_walk_checks()
-	var mapped: bool = false
-	for argument: String in OS.get_cmdline_user_args():
-		mapped = mapped or argument.begins_with("--map=")
-	if mapped:
-		await spammed_steps_checks()
-	else:
-		print("spammed moves gait smoke: no --map given, the explorer's own steps were not checked")
+	await spammed_steps_checks()
 	end_test(0)
 
 func wait_ms(ms: int) -> void:
@@ -164,26 +158,7 @@ func fidget_walk_checks() -> void:
 		view.queue_free()
 	await process_frame
 
-## Four rooms in a line east, each with one way on: the first line whose rooms a street or road names, else any.
-static func east_line(catalogue: MapCatalogue) -> Array[String]:
-	var any: Array[String] = []
-	for id: String in catalogue.rooms:
-		var line: Array[String] = [id]
-		var street: bool = true
-		while line.size() < 4:
-			var name: String = str(catalogue.rooms[line[-1]].get("name", ""))
-			street = street and ("Street" in name or "Road" in name or "Lane" in name)
-			var targets: Array[String] = ExitRule.of_room(catalogue.rooms, line[-1], "east")
-			if targets.size() != 1 or targets[0] in line:
-				break
-			line.append(targets[0])
-		if line.size() < 4:
-			continue
-		if street:
-			return line
-		if any.is_empty():
-			any = line
-	return any
+const LINE: Array[String] = ["1", "5", "7", "10"]
 
 var app: Node3D
 var next_id: int = 100
@@ -196,25 +171,18 @@ func horse_set(riding: bool) -> void:
 	app.room_chars.apply_set([entry])
 
 func spammed_steps_checks() -> void:
-	var map_path: String = MapSource.require()
-	check(not map_path.is_empty(), "the map is there")
 	app = load("res://scenes/world.tscn").instantiate()
 	app.auto_load = false
 	app.persist_settings = false
 	root.add_child(app)
 	await process_frame
-	app.startup_watch.begin_load(map_path, MapSource.OVERLAY)
-	if not await await_until(func() -> bool: return not app.loading, 300.0, "the map load"):
+	if not await SmallWorld.load_into(self, app):
 		return
 	app.vitals.receive("Char.Vitals", {"position": "standing", "ride": true})
-	var line: Array[String] = east_line(app.navigator.ports.map.catalogue())
-	check(line.size() == 4, "four rooms in a line east: %s" % str(line))
-	if line.size() < 4:
-		return
 	# "spaced": 100 ms apart, the Set after the room; "set_first": the Set before it; "burst": all three in one frame;
 	# "unpaired": a Set without the pairing, then one with it, between the steps.
 	for mode: String in ["spaced", "set_first", "burst", "unpaired"]:
-		app.navigator.confirm_room(line[0], true)
+		app.navigator.confirm_room(LINE[0], true)
 		horse_set(true)
 		await wait_ms(1000)
 		check(app.actor.saddle.mount != null, "%s: the player sits their mount" % mode)
@@ -224,7 +192,7 @@ func spammed_steps_checks() -> void:
 				horse_set(true)
 			if mode == "unpaired":
 				horse_set(false)
-			app.navigator.confirm_room(line[step], false, ms + (0 if mode == "burst" else 100 * step))
+			app.navigator.confirm_room(LINE[step], false, ms + (0 if mode == "burst" else 100 * step))
 			if mode == "spaced" or mode == "burst":
 				horse_set(true)
 			if mode == "unpaired":

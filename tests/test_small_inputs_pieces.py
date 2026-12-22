@@ -83,7 +83,7 @@ class SmallInputsPieces(unittest.TestCase):
             for k in settle_input.STOREY_SECTIONS:
                 tx.put("layout_storey", k, {} if k in ("storeys", "dropped") else [], "layout_rooms")
             for k, v in (("bridges", []), ("decks", {}), ("under", []), ("afloat", []), ("over_by_hand", []),
-                         ("frames", {}), ("spaces", {}), ("house_floors", []), ("land", {}),
+                         ("frames", {}), ("spaces", {}), ("house_floors", []), ("built_floors", []), ("land", {}),
                          ("way_down_reach", 1.7), ("way_hole_margin", 0.5)):
                 tx.put("layout_land", k, v, "layout_rooms")
             tx.put("room_fact", "mume:1", {"deathtrap": False, "waded": False, "natural_terrain": natural}, "rooms")

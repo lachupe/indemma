@@ -8,7 +8,7 @@ import subprocess
 import tempfile
 import time
 import zlib
-from contextlib import ExitStack, closing, nullcontext
+from contextlib import closing, nullcontext
 
 import numpy as np
 
@@ -20,7 +20,7 @@ from bake.far import far_geometry as geo
 from bake.far import far_levels_file as flf
 from bake.far.far_world import FILE_READS, LOADED_UNDRAWN, link_handed
 from bake.surface import land_table
-from bake.shared import keyed_table, tile_pieces
+from bake.shared import keyed_table, piece_runner, pool_size, tile_pieces
 from bake.shared.tile_pieces import digest_of
 
 STEP = "far_levels"
@@ -249,71 +249,98 @@ def plan_report(record, keys, names, say=print):
     return dirty
 
 
-class Field:
-    def __init__(self, reads):
-        self.reads = reads
+class TileFiles:
+    def __init__(self, reads, folder, say=print):
+        self.reads, self.folder, self.say = reads, folder, say
         self.digests = {}
+        os.makedirs(folder)
 
-    def __call__(self, key):
+    def cover(self, key):
+        return os.path.join(self.folder, "cover_%s.bin" % geo.tile_name(key))
+
+    def drawn(self, key):
+        return os.path.join(self.folder, "drawn_%s.bin" % geo.tile_name(key))
+
+    def write_cover(self, key):
         made = cover_pictures(self.reads.cover, key)
-        self.digests[key] = digest_of(made)
-        return made
+        with open(self.cover(key), "wb") as handle:
+            handle.write(made)
+        return digest_of(made)
 
-    def digest(self, key):
-        return self.digests[key] if key in self.digests else digest_of(self(key))
+    def work_out(self, keys):
+        todo = [key for key in keys if key not in self.digests]
+        if not todo:
+            return
+        started = time.monotonic()
+        piece_runner.as_done(self.write_cover, todo, pool_size.workers_for(STEP, len(todo)), self.digests.__setitem__, step=STEP, min_items=2)
+        self.say("  far levels: %d cover fields worked out in %.1f s on %d workers" % (len(todo), time.monotonic() - started, piece_runner.RUNS[-1][2]))
+
+    def compressed(self, key):
+        with open(self.drawn(key), "rb") as handle:
+            raw = handle.read()
+        return zlib.compress(raw, 6) if len(raw) == drawn_bytes(LEVELS[key[0]]) else None
 
 
-def tile_inputs(reads, keys, names, record, field):
-    out = {}
+def tile_inputs(reads, keys, names, record, files):
+    out, moved = {}, []
     for k in keys:
-        now = reads.tile(k)
+        now = out[names[k]] = reads.tile(k)
         prev = record.prev["tile_in"].get(names[k])
         if prev is not None and prev.get("cover_src") == now["cover_src"] and "field" in prev:
             now["field"] = prev["field"]
         elif prev is not None and names[k] in record.has_tile:
-            now["field"] = field.digest(k)
-        out[names[k]] = now
+            moved.append(k)
+    files.work_out(moved)
+    for k in moved:
+        out[names[k]]["field"] = files.digests[k]
     return out
 
 
-def drawn_of(got, todo):
-    return {k: got[k] for k in todo if k in got and len(got[k]) == drawn_bytes(LEVELS[k[0]])}
+def drawn_tiles(draw, files, todo, driver, say):
+    started = time.monotonic()
+    drew, failure = draw(files, todo)
+    made = [k for k in todo if os.path.exists(files.drawn(k))]
+    say("  far levels: Godot and the card drew %d of %d tiles in %.1f s on %s" % (len(made), len(todo), time.monotonic() - started, drew or "no driver"))
+    if drew != driver:
+        return {}, "it drew on %s, the run was planned on %s, so none of its tiles is kept" % (drew or "no driver", driver)
+    started = time.monotonic()
+    held = piece_runner.compute(STEP, made, files.compressed)
+    say("  far levels: %d drawn tiles compressed in %.1f s on %d workers" % (len(made), time.monotonic() - started, piece_runner.RUNS[-1][2]))
+    return {k: data for k, data in held.items() if data is not None}, failure
 
 
-def draw_step(reads, keys, draw, store=None, say=print, plan_only=False):
+def draw_step(reads, keys, draw, folder, store=None, say=print, plan_only=False):
     names = {key: geo.tile_name(key) for key in keys}
-    driver = draw.driver()
+    started = time.monotonic()
+    driver = draw.driver(folder)
+    say("  far levels: Godot named the driver in %.1f s: %s" % (time.monotonic() - started, driver))
     record = tile_pieces.TileRecords(STEP, store=store)
     try:
-        field = Field(reads)
+        files = TileFiles(reads, os.path.join(folder, "tiles"), say)
         record.plan([names[k] for k in keys], rooms=reads.rows.seen if reads.rows is not None else {}, ctx=dict(reads.ctx(), **{DRIVER: driver}),
-                    tile_in=tile_inputs(reads, keys, names, record, field), rooms_decide=False, notes=NOTES)
+                    tile_in=tile_inputs(reads, keys, names, record, files), rooms_decide=False, notes=NOTES)
         dirty = record.dirty
         if plan_only:
             return plan_report(record, keys, names, say)
         kept = record.kept_bytes([names[k] for k in keys if names[k] not in dirty])
         todo = [k for k in keys if names[k] not in kept]
-        started = time.monotonic()
-        got, drew, failure = draw(field, todo) if todo else ({}, driver, "")
-        if drew != driver:
-            failure = "it drew on %s, the run was planned on %s, so none of its tiles is kept" % (drew or "no driver", driver)
-            got = {}
-        drawn = drawn_of(got, todo)
+        files.work_out(todo)
+        drawn, failure = drawn_tiles(draw, files, todo, driver, say) if todo else ({}, "")
         missing = [k for k in todo if k not in drawn]
         replayed = [k for k in keys if k not in todo]
-        say("  far levels (pieces, %s): %s, %.1f s drawing on %s" % (STEP, tile_pieces.summary(record, {names[k] for k in todo}, replayed),
-                                                                     time.monotonic() - started, driver))
-        outcomes = {names[k]: zlib.compress(drawn[k], 6) for k in drawn}
+        say("  far levels (pieces, %s): %s" % (STEP, tile_pieces.summary(record, {names[k] for k in todo}, replayed)))
+        outcomes = {names[k]: data for k, data in drawn.items()}
         outcomes.update({names[k]: None if record.source == STEP else kept[names[k]] for k in replayed})
         for k in drawn:
-            record.new["tile_in"][names[k]]["field"] = field.digest(k)
+            record.new["tile_in"][names[k]]["field"] = files.digests[k]
+        started = time.monotonic()
         record.finish(outcomes)
+        say("  far levels: %d drawn tiles kept in the store in %.1f s" % (len(drawn), time.monotonic() - started))
         if failure or missing:
             raise RuntimeError("far levels: the harness drew %d of %d tiles and failed (%s); the %d drawn on %s are kept, a rerun draws the %d left"
                                % (len(drawn), len(todo), failure or "no reason given", len(drawn), driver, len(missing)))
-        out = {k: zlib.decompress(kept[names[k]]) for k in replayed}
-        out.update(drawn)
-        return out
+        drawn.update({k: kept[names[k]] for k in replayed})
+        return drawn
     finally:
         record.close()
 
@@ -324,8 +351,9 @@ def pack(drawn, store=None, say=print):
 
 
 def build(reads, draw, store=None, say=print, plan_only=False):
-    with draw if isinstance(draw, GodotDraw) else nullcontext():
-        drawn = draw_step(reads, tiles_of(reads.land), draw, store, say, plan_only)
+    from bake.shared import paths
+    with tempfile.TemporaryDirectory(dir=paths.scratch()) as folder:
+        drawn = draw_step(reads, tiles_of(reads.land), draw, folder, store, say, plan_only)
     if plan_only:
         return drawn
     return pack(drawn, store, say)
@@ -412,41 +440,34 @@ def harness_tail(run_out, lines=25):
     return "\n".join(said) if said else "far levels: the harness left no log in %s" % run_out
 
 
-class GodotDraw(ExitStack):
+class GodotDraw:
     def __init__(self, input_dir, inputs, say=print):
-        super().__init__()
         self.input_dir, self.inputs, self.say = input_dir, inputs, say
 
-    def driver(self):
+    def driver(self, folder):
         refusal = machine_refusal()
         if refusal:
             raise SystemExit(refusal)
-        _, driver, failure = self.run(None, [])
+        driver, failure = self.run(os.path.join(folder, "driver"), [])
         if failure or not driver:
             raise RuntimeError("far levels: the harness named no GPU driver (%s); the tiles are keyed by the driver that draws them"
                                % (failure or "no driver.json"))
         return driver
 
-    def __call__(self, field, todo):
+    def __call__(self, files, todo):
         refusal = machine_refusal(len(todo))
         if refusal:
             raise SystemExit(refusal)
-        return self.run(field, todo)
+        return self.run(files.folder, todo)
 
-    def run(self, field, todo):
-        from bake.shared import paths
-        jobs = self.enter_context(tempfile.TemporaryDirectory(dir=paths.scratch()))
-        rows = []
+    def run(self, jobs, todo):
+        os.makedirs(jobs, exist_ok=True)
         if todo:
             link_handed(self.input_dir, jobs)
             for name, data in self.inputs.items():
                 with open(os.path.join(jobs, name), "wb") as handle:
                     handle.write(data)
-        for key in todo:
-            name = geo.tile_name(key)
-            with open(os.path.join(jobs, "cover_%s.bin" % name), "wb") as handle:
-                handle.write(field(key))
-            rows.append({"name": name, "level": key[0], "x": key[1], "s": key[2], **LEVELS[key[0]]})
+        rows = [{"name": geo.tile_name(key), "level": key[0], "x": key[1], "s": key[2], **LEVELS[key[0]]} for key in todo]
         with open(os.path.join(jobs, "jobs.json"), "w") as handle:
             json.dump({"tiles": rows}, handle)
         data = os.path.join(jobs, "data")
@@ -474,13 +495,7 @@ class GodotDraw(ExitStack):
         if os.path.exists(os.path.join(jobs, "driver.json")):
             with open(os.path.join(jobs, "driver.json")) as handle:
                 driver = json.load(handle).get("driver", "")
-        drawn = {}
-        for key in todo:
-            path = os.path.join(jobs, "drawn_%s.bin" % geo.tile_name(key))
-            if os.path.exists(path):
-                with open(path, "rb") as handle:
-                    drawn[key] = handle.read()
-        return drawn, driver, failure
+        return driver, failure
 
 
 class Handed:
@@ -544,9 +559,12 @@ def reads_of(handed, pieces, pictures):
 
 def run(input_dir, out_dir, store=None, map_path=None, say=print, plan_only=False):
     from bake.shared import world_io
+    started = time.monotonic()
     handed = Handed(world_io.WorldFolder(input_dir))
     pieces = Pieces(input_dir, store, map_path)
-    blobs = build(reads_of(handed, pieces, picture_sums()), GodotDraw(input_dir, pieces.files, say), store=store, say=say, plan_only=plan_only)
+    reads = reads_of(handed, pieces, picture_sums())
+    say("  far levels: the land, its rasters and the room rows read in %.1f s" % (time.monotonic() - started))
+    blobs = build(reads, GodotDraw(input_dir, pieces.files, say), store=store, say=say, plan_only=plan_only)
     if plan_only:
         return blobs
     export(out_dir, blobs, say)

@@ -142,6 +142,7 @@ fi
 common="$(cd "$(git rev-parse --git-common-dir)" && pwd)"
 main_checkout="$(dirname "$common")"
 source "$(dirname "${BASH_SOURCE[0]}")/lib/land_turns.sh"
+source "$(dirname "${BASH_SOURCE[0]}")/lib/conflict_resolvers.sh"
 
 after_package_until=""
 [[ -z "$after_package_min" ]] || after_package_until=$(( EPOCHSECONDS + after_package_min * 60 ))
@@ -502,21 +503,10 @@ absorb_records() {
   [[ -e "$(git rev-parse --git-dir)/MERGE_HEAD" ]] || git commit -q --amend --no-edit
 }
 finish_conflicted_merge() {
-  local git_dir unmerged; git_dir="$(git rev-parse --git-dir)"
+  local git_dir unmerged line; git_dir="$(git rev-parse --git-dir)"
   [[ -e "$git_dir/MERGE_HEAD" ]] || return 1
   absorb_records HEAD MERGE_HEAD || return 1
-  if git diff --name-only --diff-filter=U | grep -q -x -E 'tests/architecture_(allowlist\.json|smoke\.gd)'; then
-    python3 tools/merge_allowlist.py \
-      && git add -- tests/architecture_allowlist.json tests/architecture_smoke.gd && note "architecture allowlist merged by tools/merge_allowlist.py"
-  fi
-  # The fact registry merges by row and its architecture page is regenerated from it (tools/facts.py merge, as
-  # land_package.sh does; FIX.854: every parallel landing that added a row stopped here with exit 3). The same row
-  # changed differently on both sides stays a conflict.
-  if git diff --name-only --diff-filter=U | grep -q -x -E 'docs/contracts/facts\.json|docs/architecture/where-things-are-decided\.md'; then
-    python3 tools/facts.py merge > /dev/null \
-      && git add -- docs/contracts/facts.json docs/architecture/where-things-are-decided.md \
-      && note "fact registry merged by row, its page regenerated (tools/facts.py merge)"
-  fi
+  while IFS= read -r line; do note "$line"; done < <(resolve_script_conflicts)
   unmerged="$(git diff --name-only --diff-filter=U)"
   [[ -z "$unmerged" ]] || return 1
   git commit -q --no-edit && note "conflicts in the architecture allowlist or the fact registry resolved by script"
@@ -537,8 +527,8 @@ check_merge() {
     python3 tools/facts.py check >&2 || { note "tools/facts.py check refused the merge result (above); nothing pushed" >&2; return 1; }
   fi
   if [[ -f data/asset-provenance.json ]] \
-      && git diff --name-only "${base:-HEAD}" HEAD | grep -q -E '^data/(asset-provenance|store)\.json$|^assets/'; then
-    python3 tools/store_check.py provenance >&2 || { note "a recorded provenance hash is not the installed file's (above; FIX.605): push the pack or tools/store.sh provenance --record; nothing pushed" >&2; return 1; }
+      && git diff --name-only "${base:-HEAD}" HEAD | grep -q -E '^data/(asset-provenance|store|house_kit/materials)\.json$|^assets/'; then
+    python3 tools/store_check.py provenance >&2 || { note "a recorded hash is not the installed file's, or the house layers are not the recorded pack's (above; FIX.605): push the pack or tools/store.sh provenance --record; nothing pushed" >&2; return 1; }
   fi
 }
 
@@ -606,6 +596,11 @@ for round in 1 2 3; do
     python3 tools/preflight.py map-lineage 8>&- 9>&- || { note "map lineage check failed; nothing baked or pushed" >&2; exit 1; }
   fi
   check_merge || exit 1
+  regen_said="$(regenerate_shared_lists "$common/regenerate.log")" && regen_rc=0 || regen_rc=$?
+  if (( regen_rc != 0 )); then
+    note "regenerating the shared lists failed: $regen_said (regenerate.log in the git common dir); nothing pushed" >&2; exit 1
+  fi
+  [[ -z "$regen_said" ]] || note "$regen_said"
   # What the merge brought in (store packs, native sources, assets) is not here yet, and a test that loads one fails
   # (space_model_smoke on the lighthouse .glb, 2026-10-05; the verifier's store.json-only commits, 2026-10-24): one call
   # pulls, restores and imports what the diff needs (tools/sync_checkout.sh owns the rule).
@@ -693,6 +688,8 @@ for round in 1 2 3; do
     # every few minutes on 2026-10-01 by such commits, and code landings starved (the performance session's idea).
     # Likewise when main's new commits touch none of this branch's files (a hand landing past the queue).
     mapfile -t main_moved < <(git diff --name-only "$base" "$moved")
+    moved_code=0
+    ! printf '%s\n' "${main_moved[@]}" | grep -q -v -E '(\.md$|^docs/)' || moved_code=1
     overlap="$(comm -12 <(printf '%s\n' "${main_moved[@]}" | sort -u) <(printf '%s\n' "${touched[@]}" | sort -u))"
     if ! printf '%s\n' "${main_moved[@]}" | grep -q -v -E '(\.md$|^docs/)' || [[ -z "$overlap" ]]; then
       pre_moved_merge="$(git rev-parse HEAD)"
@@ -703,22 +700,33 @@ for round in 1 2 3; do
         # A refusal of the records or of the fact registry on the merge result (main brought rows while the tests ran) is a
         # refusal, not a conflict: nothing is pushed and the branch goes back to what was tested.
         check_merge || { git reset -q --hard "$pre_moved_merge"; release; exit 1; }
+        pre_regen="$(git rev-parse HEAD)"
+        regen_said="$(regenerate_shared_lists "$common/regenerate.log")" && regen_rc=0 || regen_rc=$?
+        if (( regen_rc != 0 )); then
+          git reset -q --hard "$pre_moved_merge"; note "regenerating the shared lists failed on the moved main: $regen_said; nothing pushed" >&2; release; exit 1
+        fi
+        again=()
+        [[ "$(git rev-parse HEAD)" == "$pre_regen" ]] || again+=("the lists were stale after the moved main merged")
         # Not text: what main brought may be a bake input this branch does not touch (the Codex review, 2026-11-28). The planner
         # answers on the actual merge result; stale there means the tested world is not this tree's: plan again next round.
         if printf '%s\n' "${main_moved[@]}" | grep -q -v -E '(\.md$|^docs/)' && [[ -f bake/needs.py ]] \
             && ! python3 -m bake.needs "${stale_map[@]}" > /dev/null 2>&1; then
-          note "main moved by a bake input while the tests ran (bake/needs.py on the merge result): planning again"
-          git reset -q --hard "$pre_moved_merge"; release; replan=1; continue
+          again+=("main moved by a bake input while the tests ran (bake/needs.py on the merge result)"); replan=1
+        fi
+        if (( ${#again[@]} )); then
+          note "${again[*]}: going round again"
+          git reset -q --hard "$pre_moved_merge"; release; continue
         fi
         if printf '%s\n' "${main_moved[@]}" | grep -q -v -E '(\.md$|^docs/)'; then result="$result, not retested after main moved by other files"; fi
         note "main moved by text or by files this branch does not touch; merged under the lock without another test round"
       else
         note "main moved by text only, but the merge conflicts; merging again" >&2
-        git merge --abort 2>/dev/null; release; continue
+        git merge --abort 2>/dev/null; release; replan=$(( replan || moved_code )); continue
       fi
     else
       note "main moved while the tests ran; merging again"
       release
+      replan=$(( replan || moved_code ))
       continue
     fi
   fi

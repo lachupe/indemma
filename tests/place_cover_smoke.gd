@@ -53,6 +53,20 @@ func families() -> void:
 	check(cover.keys() == ["1"] and str(cover["1"]["family"]) == "snow" and air.keys() == ["1"],
 		"The baked family is drawn; a kind with no family is not: %s %s" % [cover, air])
 
+## Whether a kind's words name a family of the vocabulary (tools/readings_ground.py family_in(), the one sorting): a kind that
+## does and has no family in its entry was withheld, one that names none is a word the vocabulary does not know.
+func names_family(kind: String, vocabulary: Dictionary) -> bool:
+	var words: PackedStringArray = kind.to_lower().replace(",", "_").replace(" ", "_").replace("'", "_").split("_", false)
+	for word: String in words:
+		if word in vocabulary["not"]:
+			return false
+	for word: String in words:
+		for family: String in vocabulary["words"]:
+			for key: String in vocabulary["words"][family]:
+				if word.begins_with(key):
+					return true
+	return false
+
 ## The shipped layer: how many of its entries find a family, and of which.
 func shipped() -> void:
 	var layer: Variant = JSON.parse_string(FileAccess.get_file_as_string(OverlaySchema.READINGS_GROUND_LAYER))
@@ -63,6 +77,8 @@ func shipped() -> void:
 	var air: Dictionary[String, int] = {}
 	var cover_all: int = 0
 	var air_all: int = 0
+	var withheld: int = 0
+	var vocabulary: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/vocab/ground_families.json"))["particles"]
 	for id: Variant in layer["rooms"]:
 		var entry: Dictionary = layer["rooms"][id]
 		if entry.get("ground_cover") is Dictionary:
@@ -72,11 +88,14 @@ func shipped() -> void:
 		if entry.get("particles") is Dictionary:
 			air_all += 1
 			var family: String = str(entry["particles"].get("family", ""))
+			if family == "" and names_family(str(entry["particles"].get("kind", "")), vocabulary):
+				withheld += 1
+				continue
 			air[family] = air.get(family, 0) + 1
 	print("Cover: %d entries, %d drawn: %s" % [cover_all, cover_all - cover.get("", 0), str(cover)])
-	print("Particles: %d entries, %d drawn: %s" % [air_all, air_all - air.get("", 0), str(air)])
+	print("Particles: %d entries, %d drawn, %d withheld: %s" % [air_all, air_all - air.get("", 0) - withheld, withheld, str(air)])
 	check(cover_all > 1500 and cover.get("", 0) < cover_all * 0.1, "Nine in ten cover entries find a family")
-	check(air_all > 400 and air.get("", 0) < air_all * 0.05, "Nearly every particles entry finds a family")
+	check(air_all > 400 and air.get("", 0) < air_all * 0.05, "Nearly every particles entry finds a family or says why it is withheld")
 
 func add_room(map: MapCatalogue, id: String, cell: Vector3i, terrain: String, exits: Dictionary) -> void:
 	var built: Dictionary = {}

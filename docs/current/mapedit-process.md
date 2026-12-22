@@ -1,13 +1,14 @@
 ---
 status: current
-checked: 2026-11-10
+checked: 2026-12-22
 ---
 # Map edits: from request to landing
 
 The one process for the user's map-edit requests (`#createticket` in the client, or a chat request), from the inbox to the
-package the integrator lands. Set up 2026-11-07: a standing **map-edit coordinator** session owns the MAPEDIT queue;
-Sonnet workers make the edits, an Opus verifier checks each ticket against the user's words, and the integrator bakes
-the result together with the other tracks. Commands: [manual: map edits](../manual/map-edits.md); batch steps and
+package the integrator lands. The topic lead for map edits (**map-edit coordinator** below) owns the MAPEDIT queue.
+Opus subsessions make the edits, a fresh Opus reviewer checks each ticket against the user's words
+([ADR 0511](../adr/0511-a-ticket-names-its-proof-first-is-judged-on-the-whole-room-reviewed-by.md)), and the integrator bakes the result
+together with the other tracks. Sessions talk through the [status board](../manual/status-board.md) only. Commands: [manual: map edits](../manual/map-edits.md); batch steps and
 proofs: [agent workflow](../agent-workflow.md#small-map-edits-in-batches); the user's taste:
 [decisions](../decisions/current-project-decisions.md).
 
@@ -15,10 +16,10 @@ proofs: [agent workflow](../agent-workflow.md#small-map-edits-in-batches); the u
 
 | Role | Who | Does | Never |
 |---|---|---|---|
-| Map-edit coordinator | one standing session (Opus) | intake, triage, batches, briefs, verification, hand-over branch | lands main, writes `found.json`, bakes |
-| Worker | one Sonnet agent per batch | edits one batch on its own branch, smokes, Outcome lines | edits shared files (below), touches another batch's rooms |
-| Verifier | one Opus agent per finished batch | checks every ticket against the user's words, diff and its own captures | edits; it sends findings back |
-| Integrator | the main coordinator | applies the specs, one release bake + gate per package, lands | — |
+| Map-edit coordinator | the topic's lead session | intake, triage, batches, briefs, verification, hand-over branch | lands main, writes `found.json`, bakes |
+| Worker | one Opus subsession per batch | edits one batch on its own branch, smokes, Outcome lines | edits shared files (below), touches another batch's rooms |
+| Verifier | one fresh Opus agent per finished batch | checks every ticket against the user's words, diff and its own captures | edits; it sends findings back |
+| Integrator | the coordinator, run by the board service (ADR 0368) | applies the specs, one release bake + gate per package, lands | — |
 
 At most two or three agents run at once (workers and verifiers together).
 
@@ -39,7 +40,7 @@ At most two or three agents run at once (workers and verifiers together).
    decides by itself following the decisions page: hand fixes for single odd places over new rules, a city's rooms stay
    in the city, small places are drawn in place, every arrow is a defect, the way in comes from both rooms' words. It
    prefers hand-placement specs (`mapedit_<date>_<place>.json` in `tools/place_by_hand/`), side lines and height statements
-   (IDs reserved with `hand_ids.py new` once it is on main; until then claim them with the coordinator, since two branches once took the same HS numbers) over code. A finding that needs code or a rule becomes a FIX/FEAT
+   (IDs reserved with `hand_ids.py new`) over code. A finding that needs code or a rule becomes a FIX/FEAT
    ticket, not a fix in the batch. It runs `tools/mapedit_batch.py remote BRANCH SPEC... --trial` and the relevant
    smokes by name on the desktop in the light lane, then writes each ticket's `Outcome <date> (batch, branch): … Undo:
    … Visual acceptance: pending.` line and pushes the branch.

@@ -8,7 +8,8 @@ surface's niche (surface_cuts.door_area()), the planes stage's opening (planes_f
 (clearance(), bake/mountain/field.py) all stand there.
 
 The rule (hold(), faults()): the door's THRESHOLD -- DOOR_IN units into the room, out_reach() past the side, DOOR_HALF either way along
-it, its edge wandering and easing out over DOOR_FADE -- lies at the door's floor, the room's floor at its middle (the client seats a
+it, its edge wandering and easing out over DOOR_FADE -- lies at the door's floor, the room's floor at its middle or, for a way on a
+footprint with a ground room, that room's (level_of(), climbed to inside the room by approach()) (the client seats a
 cave's mouth or a gate INTO_FACE at that floor, a tower or a hut LEVEL on the highest ground of its footprint): within DOOR_TOL of it
 where the weight is whole. So no model's front is under the land (tests/entrances_smoke.gd, "buried") and no LEVEL model stands sunk
 below its room's floor. Other rooms' cores and the room's own stand are never touched, its core is only let down, water never raised. Applied as
@@ -42,6 +43,21 @@ CORE_MARGIN = 1        # points round another room's core the threshold never to
 DOOR_STAND = 3.5       # units round the room's middle the threshold never touches: the room's stand content's ring (height_invariants
                        # STAND_RING 3) on its plane
 ENTRANCE_INTO = 0.5    # cells: the mountains' clearance of a door: from the room's centre through its side this far into the footprint
+
+
+PAD_IN = 1.0
+RISE_IN = 5.0
+
+
+def level_of(way, floor_of):
+    ground = floor_of(str(way["ground_room"])) if way.get("ground_room") else None
+    return floor_of(str(way["room"])) if ground is None else ground
+
+
+def approach(own, level, out, half):
+    start = -max(min(RISE_IN, half), 2.0 * PAD_IN)
+    share = np.clip((np.asarray(out, np.float64) - start) / (-PAD_IN - start), 0.0, 1.0)
+    return own + (level - own) * share
 
 
 def out_reach(cells, fade=0.0):
@@ -86,7 +102,7 @@ def mark_deck_ends(doors, plates, tol=0.1):
 
 
 def doors_of(entrances, rects):
-    """The doors: [{"space", "room", "side", "icon", "x", "y", "cx", "cy", "cells"}] (x, y the door, cx, cy the room's middle, cells) for
+    """The doors: [{"space", "room", "side", "icon", "x", "y", "cx", "cy", "cells"}] (x, y the door, cx, cy the room's middle, cells; the way's `ground_room` where it names one) for
     each portal way in from a room in `rects` (room id -> its stamped rect, cells) across a compass side; a room not stamped (off storey 0, in a space) has none here."""
     out = []
     for e in entrances or ():
@@ -99,7 +115,7 @@ def doors_of(entrances, rects):
         x, y = door_point(rect, e["side"], cells)
         out.append({"space": str(e.get("space", "")), "room": str(e["room"]), "side": e["side"], "icon": str(e.get("icon", "")),
                     "x": round(x, 4), "y": round(y, 4), "cx": round(rect[0] + rect[2] / 2.0, 4), "cy": round(rect[1] + rect[3] / 2.0, 4),
-                    "cells": [list(map(int, c)) for c in cells]})
+                    "cells": [list(map(int, c)) for c in cells], **({"ground_room": e["ground_room"]} if e.get("ground_room") else {})})
     return out
 
 
@@ -212,7 +228,7 @@ def game_floors(rooms_doc, decks):
 
 
 def thresholds(shape, box, doors, rooms_doc):
-    """Each door's threshold over the grid of `shape`: [(door, floor, (j0, j1, i0, i1), weight)], a door listed twice (two ways into one
+    """Each door's threshold over the grid of `shape`: [(door, its floor at each point, (j0, j1, i0, i1), weight)], a door listed twice (two ways into one
     space across one side) once, and where two thresholds meet (two rooms' doors a half cell apart, at other floors) each point the
     door's whose weight there is the higher (the nearer door wins: no point is held at two floors). A door's weight counts there only where
     that door may hold the land (off the other rooms' cores and its own stand, hold()): a point the nearer door may not hold falls to the
@@ -229,7 +245,11 @@ def thresholds(shape, box, doors, rooms_doc):
         seen.add(key)
         (j0, j1, i0, i1), xs, ys = _window(d, box, rows, columns)
         if j0 < j1 and i0 < i1:
-            out.append([d, float(e["floor"]), (j0, j1, i0, i1), threshold(d, xs, ys)[0]])
+            weight, past = threshold(d, xs, ys)
+            level = level_of(d, lambda room: (rooms_doc.get(room) or {}).get("floor"))
+            half = max(abs(d["x"] - d.get("cx", d["x"])), abs(d["y"] - d.get("cy", d["y"]))) * 16.0
+            floors = np.broadcast_to(approach(float(e["floor"]), float(level), past, half), weight.shape)
+            out.append([d, floors, (j0, j1, i0, i1), weight])
     raw = []
     for d, _f, win, w in out:
         _own_core, stand = _own(d, rooms_doc[d["room"]], box, win)
@@ -268,7 +288,7 @@ def hold(fine, box, doors, rooms_doc, wet=None, keep=None, deck_end_keep=None):
             theirs |= keep[j0:j1, i0:i1]
         if deck_end_keep is not None and d.get("deck_end"):
             theirs |= deck_end_keep[j0:j1, i0:i1]
-        lo = np.full(h.shape, floor - DOOR_TOL)
+        lo = floor - DOOR_TOL
         lo[own] = -np.inf                                          # the room's own core only let down
         if wet is None:
             lo[:] = -np.inf                                        # with no water mask, never raised
@@ -325,11 +345,11 @@ def faults(fine, box, doors, rooms_doc, wet=None, keep=None, steps=None):
         if not whole.any():
             continue
         h = fine[j0:j1, i0:i1].astype(np.float64)
-        slack = DOOR_TOL + 0.02 + abs(floor) * 1e-3
+        slack = DOOR_TOL + 0.02 + float(np.abs(floor).max()) * 1e-3
         step = float((steps or {}).get("%s:%s" % (d["room"], d["side"]), 0.0))
-        over = float((h[whole] - floor).max())
+        over = float((h - floor)[whole].max())
         dry = whole & ~own if wet is None else whole & ~own & ~wet[j0:j1, i0:i1]
-        under = float((floor - h[dry]).max()) if (wet is not None and dry.any()) else 0.0
+        under = float((floor - h)[dry].max()) if (wet is not None and dry.any()) else 0.0
         if over > slack + max(step, 0.0) or under > slack + max(-step, 0.0):
             out.append((d["room"], d["side"], round(over, 2), round(under, 2)))
     return out

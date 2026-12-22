@@ -21,7 +21,6 @@ RES = "res://"
 FOUND_LAYER = RES + found_layer.REL
 READINGS_SIDES_LAYER = "res://data/overlays/readings_sides.json"
 SPACE_IDS = "data/overlays/space_ids.json"
-GAME_OVERLAY = "res://data/world_overlay.json"
 SKY_OPEN = "open"
 NATURAL = "natural"
 IN_PLACE = "in_place"
@@ -32,12 +31,6 @@ class OverlayError(ValueError):
 
 MAIN_THREAD = 1
 
-def stack(edited, props_path=""):
-    """OverlayMerge.stack(): the shipped layers but `edited`, then `edited` last."""
-    layers = [path for path in shipped(props_path) if path != edited]
-    return layers + [edited] if edited else layers
-
-
 def shipped(props_path=""):
     """MapOverlay.shipped(): the shipped layers, the props layer (its path, where given) right after the sides' readings."""
     from bake.shared.overlay_defaults import DEFAULTS as LAYERS
@@ -45,10 +38,6 @@ def shipped(props_path=""):
     if props_path:
         layers.insert(layers.index(READINGS_SIDES_LAYER) + 1, props_path)
     return layers
-
-
-
-
 
 
 def space_keys(entry, translate):

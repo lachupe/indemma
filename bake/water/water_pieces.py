@@ -9,7 +9,7 @@ Three kinds, owned by the surface's step (bake/shared/surface_pieces.py: one pie
   - water_window, key "ty/tx": a window of the water's shape (WIN points, MARGIN read round it): the hash of everything the window reads
     (WindowInputs.digest(): h as the windows before it left it, the river lines' samples that reach it, bodies, zones with reaches by key,
     the protected points' reads (water_bake.protected_digest()), the
-    rects, marshes and rooms under the water near it, the code's VERSION), then its core's land, label and open apron. A window whose
+    rects, marshes and rooms under the water near it), then its core's land, label and open apron. A window whose
     inputs hash equals its piece's is read back, any other is solved: a hash, never a tolerance or an area, so incremental == cold by
     bytes. Windows run in today's order on one h: a changed core wakes the later windows that read it through their own hash, and the
     chain stops where a window's output equals its piece (the user's "stop spread when changes drip below certain threshold", at 0).
@@ -31,7 +31,6 @@ from bake.shared.surface_pieces import Hasher, unwrap, wrap  # noqa: E402
 KIND_REACH = "water_reach"
 KIND_WINDOW = "water_window"
 KIND_LINES = "water_lines"
-VERSION = "water-window-2"
 
 
 def window_key(ty, tx):
@@ -91,7 +90,7 @@ class WindowInputs:
         """The window's inputs hash; `protected` the hash of what its protected points read (water_bake.protected_digest())."""
         y0, y1, x0, x1 = win
         m = self.margin
-        d = Hasher(VERSION, (ty, tx), tuple(int(v) for v in win), sorted(dict(self.C.box).items()))
+        d = Hasher((ty, tx), tuple(int(v) for v in win), sorted(dict(self.C.box).items()))
         d.array(np.ascontiguousarray(h[y0:y1, x0:x1], np.float32))
         used = []
         sub = self.lines.near(win)
