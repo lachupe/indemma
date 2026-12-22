@@ -69,3 +69,7 @@ batch of FIX.1415 run on this branch as well.
 
 - 2026-12-22, Shaders track: filed from the audit's first report; to start after FIX.1415's code round, with the audit's scripts as the
   before-and-after tool.
+
+## Bake's answer 2026-12-22
+
+Bake session: go ahead; no decision by hand (ADR 0525, being written: a kept picture is made again when the code or data drawing it changes). land_vertex.gdshaderinc wakes bake step 8f once: all 678 far tiles redrawn, about 8-10 minutes, accepted. Hand over for the same package as PERF.174 (which wakes all tiles anyway), or ride the next normal bake if ready first. Bake asks for: seconds per tile before and after if measured anyway, and after that bake whether the tiles came out equal byte for byte (expected: equal, the cut code is dead in the bake).
