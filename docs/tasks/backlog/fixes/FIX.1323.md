@@ -20,17 +20,19 @@ assignment: {"session": "509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "name": "Big Sta
 # FIX.1323 — Fighters can stand in a stairwell: RoomOccupantsFight.fight_places() never asks about wells, and out_of_wells returns a bad point when a room's whole lattice is wells
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: none of the user's; found by reading in the stabilization batch of 2026-12-21.
+Outcome: no fighter's place lies in the well of a way up or down. One search decides it (RoomOccupantsFight.stand_by()).
+A figure's walk across a well, and the player's own arrival in one (FIX.1431), are not part of it.
+Depends on: FIX.1126 (batch B)
+Constraints: in_well() is asked, never copied; the kept places are cleared in forget_places().
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: figure.spot, src/runtime/world/figure_floor.gd (unchanged)
 
 ## Acceptance
 
 - Made-up case: fighters round a target in a room with a stairwell never stand in the well, at 1, 3 and 10 fighters, on the map and from the eyes.
-- A room whose free places are all wells puts nobody in a well: the rule for that case is stated and tested.
+- A clear wanted place stays as it was; else the fighter keeps the place it has; else the nearest clear point round its foe, in view first.
+- A floor with no place 0.6 off every well: 0.2 (the feet) will do; a floor that is all wells: the fighter stands on the player's own place, the one overlap allowed.
 - Two figures never get the same place through the search.
 - A crowd at rest and party places stay as they are.
 

@@ -12,9 +12,10 @@ verification: {}
 # FIX.1431 — The player's own arrival spot lies in a stairwell in 17109, 4770 and 98277
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
+Request: none of the user's; split from FIX.1323 on 2026-12-22 (topics/stabilize-1221/plans2/FIX.1323.md and ADVICE2.md, Batch, own tickets).
+Outcome: the player arriving in 17109, 4770 or 98277 stands clear of the wells of the ways up and down.
+The spot is walker.gd's (spot_in_room(), player_spot()), held by House kit.
+Depends on: none
 Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
 
 Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
@@ -45,3 +46,9 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Evidence 2026-12-22
+
+A Python copy of the arrival spot and of KeptClear.wells() on the shipped data/world puts the player's feet (0.2) in a well in
+these three rooms, of 4163 with a way up or down. No Godot run has confirmed it: confirm it first. The copy leaves out
+props, StandClear and arrivals by up or down.
