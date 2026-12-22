@@ -2,7 +2,7 @@ class_name ImportedPieces
 extends RefCounted
 
 const PATH: String = "res://data/props/imported_pieces.json"
-const TABLE: String = "data/props/imported_pieces.json"
+const TABLE: String = "data/props/imported_pieces.json#pieces/"
 const HELD: JSON = preload(PATH)
 const MARKS: String = "%.?:*#,=|/"
 const RECORDER: StringName = &"table_read"
@@ -17,14 +17,14 @@ static func escape(text: String) -> String:
 	for i: int in text.length():
 		var code: int = text.unicode_at(i)
 		out += "%%%02X" % code if code < 32 or MARKS.contains(text[i]) else text[i]
-	return out
+	return out if not out.is_empty() else "%"
 
 static func recording() -> bool:
 	var loop: MainLoop = Engine.get_main_loop()
 	return loop != null and loop.has_method(RECORDER)
 
 static func read(selector: String) -> void:
-	Engine.get_main_loop().call(RECORDER, TABLE + "#" + selector)
+	Engine.get_main_loop().call(RECORDER, TABLE + selector)
 
 static func names() -> Array:
 	if recording():

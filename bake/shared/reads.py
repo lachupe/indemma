@@ -215,7 +215,9 @@ def _imports_from(path):
 
 def ignored(path, kind="f", held=None):
     """Whether a read of `path` is none of the run's inputs: code, the system, the interpreter's own files, the keyed caches and the
-    store (machinery(); `held` when the caller made it once), and the import system's listing of a folder it imports from."""
+    store (machinery(); `held` when the caller made it once), and the import system's listing of a folder it imports from. A part of a table
+    file (bake/shared/keyed_table.py) by its file, whatever its last field is called."""
+    path = (parted(path) or (path,))[0] if kind == "v" else path
     if path.endswith(IGNORED_SUFFIXES) or "__pycache__" in path or path.startswith(SYSTEM):
         return True
     if any(path.startswith(p + os.sep) for p in {sys.prefix, sys.base_prefix, sys.exec_prefix} if p):
