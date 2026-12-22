@@ -92,3 +92,7 @@ Implemented: nothing
 Validation: none
 Next action: decide hand statement vs rule (a cliff foot facing its hidden one-way way out); then the side's look
 Blockers / unverified: none
+
+## The rock door is its own ticket
+
+2026-12-22, Bake session: the cliff rides in the 13:00 bake without the rock door (row door_looks taken out, 1bc7c073af), because the rock door took the wall beside the way. The rock door is FIX.1522.
