@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Found 2026-12-22 (Big Stabilization)
+
+From the review of FIX.1389 (stabilize-1221/REVIEW-13.md): place_of() reads a stored reading's 'where' without knowing a wall word as 'walls'. 196 room and thing pairs; in 14 sets a lost piece number.
