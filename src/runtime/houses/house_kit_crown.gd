@@ -172,6 +172,20 @@ static func material_for(kind: String, painted: String = "", shader: Shader = RE
 	return MaterialLibrary.standard(Color(col_str))
 
 
+static func mean_tone(kind: String, painted: String = "") -> Color:
+	var spec := _spec_doc()
+	var entry := TypedRead.dict(TypedRead.dict(spec, "materials"), kind)
+	var layer := _layer_index_of(spec, TypedRead.text(entry, "layer"))
+	if layer < 0:
+		return Color(painted if not painted.is_empty() else TypedRead.text(entry, "colour", TypedRead.text(entry, "tint", "8a857c")))
+	var tint := Color(painted if not painted.is_empty() else TypedRead.text(entry, "tint", "ffffff")).srgb_to_linear()
+	var mean := Color(TypedRead.text(TypedRead.dict_of(TypedRead.arr(spec, "layers")[layer]), "mean")).srgb_to_linear()
+	if not painted.is_empty():
+		var grain := lerpf(mean.r * 0.299 + mean.g * 0.587 + mean.b * 0.114, 0.78, 0.5)
+		mean = mean.lerp(Color(grain, grain, grain), 0.72)
+	return (mean * tint).linear_to_srgb()
+
+
 static func _roof_cap(tool: SurfaceTool, size: Vector3, pose: Transform3D, straw: bool) -> void:
 	var profile := PackedVector2Array([Vector2(-1, -1), Vector2(1, -1), Vector2(1, -0.3),
 		Vector2(0.35, 1), Vector2(-0.35, 1), Vector2(-1, -0.3)])
@@ -912,16 +926,12 @@ static func portal_fits(src: Dictionary, row: Dictionary, space_id: String, cata
 
 static func build_portal(icon: PortalIcon, space_id: String) -> bool:
 	var src := portal_plan(space_id)
-	if src.is_empty() or src.has("socket"):
+	if src.is_empty():
 		return false
 	if src.has("way") and icon.catalogue_of() != null:
 		var row := WayRecords.side_row(icon.catalogue_of(), icon.outside_room(), TypedRead.text(icon.way_in(), "dir"))
 		if not portal_fits(src, row, space_id, icon.catalogue_of()):
 			return false
-	return build_exterior(icon, space_id, src)
-
-
-static func build_exterior(icon: PortalIcon, space_id: String, src: Dictionary) -> bool:
 	var body := Pour.new()
 	var foot := Pour.new()
 	var panes := Panes.new(space_id, true)

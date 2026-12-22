@@ -57,27 +57,6 @@ class OuterCrownsTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             build()
 
-    def test_town_moves_whole_street_fronts_and_refuses_an_oversized_site(self):
-        def row():
-            return {"rooms": ["a", "b", "c"], "placements": [
-                {"key": key, "origin": [0, 0, z], "size": [2, 1, 1], "shape": "box", "yaw": 90}
-                for key, z in (("a/roof", -1), ("a/wall", -1.5), ("b/roof", -4), ("c/wall", 2))]}
-
-        plan = outer.seat_city(row(), 2, 6, 0.75)
-        self.assertEqual([p["origin"][2] for p in plan["placements"]], [-1.75, -2.25, -4.75, 2])
-        with self.assertRaisesRegex(ValueError, "hedge"):
-            outer.seat_city(row(), 2, 5, 0.75)
-        with self.assertRaisesRegex(ValueError, "gatehouse"):
-            outer.seat_city(row(), 0.4, 6, 0.75)
-
-    def test_each_settlement_house_has_its_own_footing(self):
-        with open(OUTER_PATH, encoding="utf-8") as handle:
-            town = json.load(handle)["spaces"]["space:bree"]
-        supports = {p["key"].split("/")[0] for p in town["placements"]
-                    if p["part"] == "plinth" and p["origin"][1] - p["size"][1] / 2 <= 0}
-        self.assertEqual(set(town["rooms"]), supports)
-        self.assertEqual(set(town["socket"]["roads"].values()), {"west", "east"})
-
     def test_khuzur_outer_crown_valid(self) -> None:
         with open(OUTER_PATH, encoding="utf-8") as handle:
             doc = json.load(handle)

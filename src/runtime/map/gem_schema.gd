@@ -115,6 +115,10 @@ static func gem_fault(value: Variant) -> String:
 		var part: Variant = parts[n]
 		if not _gem_part_ok(part):
 			return "part %d is not {piece[, at [east, north], turn, scale, count, corner, near, role, rise]}" % n
+	if row.has("settlement"):
+		var settlement_why: String = settlement_fault(row)
+		if not settlement_why.is_empty():
+			return settlement_why
 	if row.has("exits"):
 		var exits_why: String = exits_fault(row["exits"])
 		if not exits_why.is_empty():
@@ -122,6 +126,24 @@ static func gem_fault(value: Variant) -> String:
 	for field: String in ["reason", "author", "made"]:
 		if str(row.get(field, "")).strip_edges().is_empty():
 			return "no reason, author or made"
+	return ""
+
+
+static func settlement_fault(row: Dictionary) -> String:
+	var enclosure: Dictionary = TypedRead.dict(row, "enclosure")
+	if not row["settlement"] is bool or row.get("gem") != "instance_front" or not row.get("size") is Array or not OverlaySchema.finite_number(enclosure.get("inset")):
+		return "settlement is not true or false on an instance_front with a size and an enclosure inset"
+	if not TypedRead.flag(row, "settlement"):
+		return ""
+	var size: Array = TypedRead.arr(row, "size")
+	var parts: Array = TypedRead.arr(row, "parts")
+	for n: int in parts.size():
+		var at: Array = TypedRead.arr(TypedRead.dict_of(parts[n]), "at")
+		if at.size() != 2:
+			return "part %d stands inside the settlement's enclosure" % n
+		var ring := Vector2(TypedRead.num_of(size[0]), TypedRead.num_of(size[1])) * 0.5 - Vector2.ONE * TypedRead.num(enclosure, "inset")
+		if absf(TypedRead.num_of(at[0])) < ring.x - 0.001 and absf(TypedRead.num_of(at[1])) < ring.y - 0.001:
+			return "part %d stands inside the settlement's enclosure" % n
 	return ""
 
 

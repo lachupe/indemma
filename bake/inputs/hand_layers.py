@@ -147,6 +147,19 @@ def hedge_open_ok(open_):
                                            for s in open_)
 
 
+def settlement_fault(row):
+    inset = (row.get("enclosure") or {}).get("inset")
+    size = row.get("size")
+    if not isinstance(row["settlement"], bool) or row["gem"] != "instance_front" or not isinstance(size, list) or not _number(inset):
+        return "settlement is not true or false on an instance_front with a size and an enclosure inset"
+    if row["settlement"]:
+        for n, part in enumerate(row.get("parts") or []):
+            at = part.get("at")
+            if not at or all(abs(at[i]) < size[i] / 2 - inset - 0.001 for i in (0, 1)):
+                return "part %d stands inside the settlement's enclosure" % n
+    return ""
+
+
 def gem_fault(row):
     """Why a gems_hand.json row is refused ("" when it is sound): its kinds in their vocabularies, a piece or a size, a space for an instance
     front or a miniature, rooms each with a known place, cells a size or a list of cells, a turn, a share, a base, what it replaces, the parts
@@ -232,6 +245,10 @@ def gem_fault(row):
     for n, part in enumerate(row.get("parts") or []):
         if not part_ok(part):
             return "part %d is not {piece[, at [east, north], turn, scale, count, corner, near, role]}" % n
+    if "settlement" in row:
+        why = settlement_fault(row)
+        if why:
+            return why
     if "exits" in row:
         why = exits_fault(row["exits"])
         if why:
