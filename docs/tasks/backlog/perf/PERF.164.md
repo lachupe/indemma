@@ -48,3 +48,7 @@ Implemented: nothing yet
 Validation: none
 Next action: the user or the coordinator orders it; no worker is started from the review
 Blockers / unverified: none
+
+## Branch tools/slow-tests-1222, 2026-12-22
+
+Line 1 of the acceptance is done on tools/slow-tests-1222 @ eefd4db8ee (drawn_ground_smoke reads the shared baked world), with five more: test_release_closure 85 to 36 s (measured), found_live_area_smoke dropped into found_stale_smoke, land_signatures_smoke and travel_zoom_smoke on made-up rows and maps (so its map half is no longer on the real map), figures_ground_smoke on three rooms. Lost on purpose: no test holds that two collects of tools/land_signatures.gd are equal, nor its listing and sampling (a by-hand tool). Godot runs wait for the 13:00 bake. The other lines are open.
