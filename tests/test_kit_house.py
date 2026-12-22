@@ -224,6 +224,8 @@ class FallenRoof(unittest.TestCase):
             ("In the Field", other),
             ("The Entrance of the Library", self.TEXTS["3917"]),
             ("Old House", "The roof has not fallen in."),
+            ("Derelict Shed", "The shed appears aged and unsafe, with the roof caved in slightly in several places."),
+            ("Derelict Shed", "The roof has slightly fallen in."),
             ("Old House", "No part of the roof has fallen in."),
         )
         for name, text in cases:

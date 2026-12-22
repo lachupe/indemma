@@ -8926,7 +8926,7 @@
   },
   {
    "id": "house.ruin",
-   "sees": "whether a house is a named ruin: a room's name says ruin, ruins, ruined or roofless, or a roofed room's own description says its own roof has fallen in (has, have or had fallen or fell in, down or through, or caved in; data/vocab/room_words.json kit_house.ROOF_FALLEN), never a roof of another building seen from the room, a tunnel, a past ruin before its ruin or a negation. A named ruin's building cluster and lid are dropped and its walls stay, and a house model keeps its inside; the room's sky, indoors, rain, light and sound facts keep their own owners (roofed, indoor true, roofed light and weather, room acoustics)",
+   "sees": "whether a house is a named ruin: a room's name says ruin, ruins, ruined or roofless, or a roofed room's own description says its own roof has fallen in (has, have or had fallen or fell in, down or through, or caved in; data/vocab/room_words.json kit_house.ROOF_FALLEN), never one fallen in slightly, a roof of another building seen from the room or a negation. A named ruin's building cluster and lid are dropped and its walls stay, and a house model keeps its inside; the room's sky, indoors, rain, light and sound facts keep their own owners (roofed, indoor true, roofed light and weather, room acoustics)",
    "stage": "bake (the buildings' roof facts and kit house design)",
    "owner": "bake/room_rules/side_records/kit_house.py:named_ruin",
    "record": "data/world/layout.var buildings.keys (a ruin has no cluster key) and data/world/edges.json.gz#houses (a ruin's kit design)",
