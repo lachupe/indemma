@@ -5,11 +5,17 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Shaders track"
 topic_plan: "docs/plan/shader-track.md"
 fast_check: "a capture of one far-sea view twice in one list, 240 frames apart: the two pictures are equal"
 deep_check: "two captures of one list on one commit (A, A'), far land and sea in view: every view max 0 or a scattered 1 step"
 verification: {"measurement": "two captures of one list on one commit with far land and sea in view: every view max 0 or a scattered 1 step (tools/capture_diff.py --threshold=0)", "scenario": "in play the far sea's waves and surf move at the same speed as before"}
+implementers: ["6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "Shaders track"]
+stage: "in-progress"
+branch: "fix/1475-land-clock-1222"
+worktree: "mume3d-land-clock-1475"
+stage_note: "worker on the far land's clock"
+assignment: {"session": "6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "name": "Shaders track", "machine": "archalpha", "worktree": "mume3d-land-clock-1475", "branch": "fix/1475-land-clock-1222", "started": "2026-12-22T07:33:18Z"}
 ---
 
 # FIX.1475 — The far land's shader clock runs on real time: captures of far land and sea differ between runs
