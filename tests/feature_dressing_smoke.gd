@@ -142,6 +142,13 @@ func check_side() -> void:
 		if str(node.name).begins_with(FeatureDressing.BATCH_PREFIX + "tree_"):
 			for pose: Variant in BatchPoses.of(node):
 				check_that((pose as Transform3D).origin.x > 0.0, "20819's lone tree stands east of the middle: %s" % str((pose as Transform3D).origin))
+	var span: Vector2 = TreeHeights.span("lone_in_words")
+	for node: Node in feature_batches(view):
+		var piece: String = str(node.name).trim_prefix(FeatureDressing.BATCH_PREFIX)
+		if NatureKit.is_tree(piece):
+			for pose: Transform3D in BatchPoses.of(node):
+				var tall: float = NatureKit.height_of(piece) * pose.basis.get_scale().y
+				check_that(tall >= span.x - 0.01 and tall <= span.y + 0.01, "20819's lone tree stands in its class: %.2f of %s" % [tall, str(span)])
 	view.free()
 
 const WAY_ROOMS: int = 6
