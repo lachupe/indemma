@@ -11,7 +11,7 @@ from bake.layout_py import rule_settings, space_nesting, space_schema
 from bake.layout_py.godot_values import Rect2, Vector3i
 from bake.room_rules import model_doors
 from bake.room_rules.room_facts import look, presentation, words
-from bake.room_rules.side_records import boundary, door_models, kit_house
+from bake.room_rules.side_records import boundary, door_models, kit_house, plot_house
 from bake.shared import exit_rule
 from bake.shared.grid import LEVEL_HEIGHT
 
@@ -52,6 +52,12 @@ def house_inside(w, rooms):
 
 def keeps_inside(w, rooms, house):
     return bool(house) and (house_inside(w, rooms) or kit_house.named_ruin(w, rooms))
+
+
+def under_no_lid(w, rooms):
+    if asked(w, rooms):
+        return False
+    return kit_house.named_ruin(w, rooms) or (kit_house.roof_over(w, rooms) == kit_house.HALF and not plot_house.shows_half_a_roof(w, rooms))
 
 
 def unwalled(w, layout, rooms, roof):
@@ -236,11 +242,11 @@ class MapBuildings:
             for room in found:
                 self.keys[room] = ""
             for building in self.off_streets(found):
-                if kit_house.named_ruin(w, building) and not asked(w, building):
+                if under_no_lid(w, building):
                     continue
                 self.register(building)
             return self.keys[rid]
-        if not self.sunk(found) and not self.under_rock(found) and not self.streets(found) and (not kit_house.named_ruin(w, found) or asked(w, found)):
+        if not self.sunk(found) and not self.under_rock(found) and not self.streets(found) and not under_no_lid(w, found):
             self.register(found)
         else:
             for room in found:

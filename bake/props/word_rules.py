@@ -14,6 +14,7 @@ import re
 
 from bake.inputs import sky as room_sky
 from bake.room_rules.room_facts import words as word_lists
+from bake.room_rules.side_records import kit_house
 from bake.shared import code_ran
 from bake.shared.common import PROJECT
 
@@ -101,7 +102,7 @@ class Rules:
             "landmark": bool(source.get("landmark", False)),
             "indoor": -1 if "indoor" not in source else (1 if bool(source["indoor"]) else 0),
             "terrain": source.get("terrain", []), "loadflags": source.get("loadflags", []), "mobflags": source.get("mobflags", []),
-            "unless": source.get("unless", []), "appearance": None, "not": None, "requires": None, "patterns": {},
+            "unless": source.get("unless", []), "roof": source.get("roof", []), "appearance": None, "not": None, "requires": None, "patterns": {},
         }
         for name in rule["props"]:
             if kind_of(str(name)) not in self.kinds:
@@ -114,7 +115,7 @@ class Rules:
         for text_source in SOURCES:
             if text_source in source:
                 rule["patterns"][text_source] = compile_pattern(str(source[text_source]))
-        if not rule["patterns"] and not rule["loadflags"] and not rule["mobflags"]:
+        if not rule["patterns"] and not rule["loadflags"] and not rule["mobflags"] and not rule["roof"]:
             raise ValueError("prop rule %s matches nothing" % rule["id"])
         return rule
 
@@ -297,6 +298,9 @@ def derive(catalogue, rid, book=None, tally=None):
         for flag in mobflags:
             if flag in rule["mobflags"]:
                 matches.append(("mobflag", str(flag)))
+        roof = kit_house.roof_told(texts["name"], texts["description"]) if rule["roof"] else ""
+        if roof and roof in rule["roof"]:
+            matches.append(("roof", roof, [], {}))
         for source, pattern in rule["patterns"].items():
             if source == "contents":
                 for line in texts["contents"]:

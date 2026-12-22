@@ -3979,6 +3979,12 @@
    "props": 4,
    "rooms": 4
   },
+  "roof_timbers": {
+   "decision": "draw",
+   "kind": "roof_timbers",
+   "builder": "props",
+   "words_fill": false
+  },
   "rubble": {
    "decision": "draw",
    "kind": "rubble",

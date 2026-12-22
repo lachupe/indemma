@@ -8,9 +8,11 @@ from unittest import mock
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT]
+from bake.layout_py import map_buildings  # noqa: E402
 from bake.planes import building_size  # noqa: E402
+from bake.props import word_rules  # noqa: E402
 from bake.room_rules import model_doors  # noqa: E402
-from bake.room_rules.side_records import door_models, house_type, kit_house  # noqa: E402
+from bake.room_rules.side_records import door_models, kit_house, plot_house  # noqa: E402
 from tests.test_edges_doors import way, world  # noqa: E402
 from tests.test_edges_houses import town  # noqa: E402
 from tools.house_lab import plain_houses  # noqa: E402
@@ -205,10 +207,62 @@ class FallenRoof(unittest.TestCase):
         step.catalogue.rooms["1"]["fields"]["name"] = [name]
         return step
 
-    def test_a_roofed_house_whose_own_roof_has_fallen_in_is_a_ruin(self):
+    SAID: ClassVar[dict] = {
+        kit_house.WHOLE: (
+            "Through a hole in the roof the smoke of the fire finds its way out.",
+            "The roof looks as if it could collapse at any moment.",
+            "The roof has not fallen in.",
+            "North of here you see a deserted hut. The roof has fallen in at one place.",
+            "A ladder leads up to a hole in the ceiling.",
+        ),
+        kit_house.HOLED: (
+            "There are many holes in the roof.",
+            "The roof has gaping holes and the wind blows through them.",
+            "The roof has caved in slightly in several places.",
+        ),
+        kit_house.HALF: (
+            "The roof has fallen in at many places.",
+            "The roof has partly collapsed.",
+            "Half of the roof lies on the floor.",
+            "There are holes in the roof. Large parts of the roof are missing.",
+        ),
+        kit_house.GONE: ("The roof has fallen in.", "The entire roof of the house has collapsed.", "The roof has long since gone. The roof has caved in."),
+    }
+
+    def test_the_words_of_a_room_say_how_much_of_its_roof_is_left(self):
+        for state, texts in self.SAID.items():
+            for text in texts:
+                with self.subTest(text=text):
+                    step = self.place("Old House", text, "INDOORS")
+                    self.assertEqual(kit_house.roof_state(step, "1"), state)
+                    self.assertEqual(kit_house.named_ruin(step, ["1"]), state == kit_house.GONE)
+                    self.assertEqual(kit_house.roof_state(self.place("Outside an Old House", text, "INDOORS"), "1"), kit_house.WHOLE)
+                    self.assertEqual(kit_house.roof_state(self.place("Old House", text, "FIELD"), "1"), kit_house.WHOLE)
+
+    def test_a_hand_row_says_the_state_before_the_words_do(self):
+        for state in kit_house.ROOF_STATES:
+            step = world({"1": {}}, said={"1": "The roof has fallen in."}, terrain="INDOORS", hand={"1": {"roof_state": state}})
+            self.assertEqual(kit_house.roof_state(step, "1"), state)
+
+    def test_a_house_of_several_rooms_has_the_worst_roof_any_of_them_tells(self):
+        step = world({"1": {}, "2": {}}, said={"1": "There are many holes in the roof.", "2": "A clean room."}, terrain="INDOORS")
+        self.assertEqual([kit_house.roof_over(step, rooms) for rooms in (["2"], ["1", "2"], ["2", "1"])], [kit_house.WHOLE, kit_house.HOLED, kit_house.HOLED])
+
+    def test_a_roof_half_gone_keeps_its_lid_only_where_a_plan_can_show_the_half(self):
+        for text, shown, bare in (("The roof has partly collapsed.", False, True), ("The roof has partly collapsed.", True, False), ("The roof has fallen in.", True, True), ("There are many holes in the roof.", False, False)):
+            with self.subTest(text=text, shown=shown), mock.patch.object(plot_house, "shows_half_a_roof", return_value=shown), mock.patch.object(map_buildings, "asked", return_value=False):
+                self.assertEqual(map_buildings.under_no_lid(self.place("Old House", text, "INDOORS"), ["1"]), bare)
+
+    def test_timber_lies_under_a_broken_roof_and_under_no_other(self):
+        for state, texts in self.SAID.items():
+            for text in texts:
+                with self.subTest(text=text):
+                    self.assertEqual("roof_timbers" in [made["kind"] for made in word_rules.derive(self.place("Old House", text, "INDOORS").catalogue, "1")], state in (kit_house.HOLED, kit_house.HALF))
+
+    def test_a_house_told_to_have_lost_half_its_roof_is_no_ruin_without_one(self):
         step = self.place("Abandoned Building", self.TEXTS["18841"], "INDOORS")
-        self.assertTrue(kit_house.named_ruin(step, ["1"]))
-        self.assertEqual(kit_house.told_by(step, ["1"]).type, house_type.RUIN)
+        self.assertEqual(kit_house.roof_state(step, "1"), kit_house.HALF)
+        self.assertFalse(kit_house.named_ruin(step, ["1"]))
 
     def test_an_open_place_seen_from_here_and_a_tunnel_keep_their_own_roof(self):
         for name, room, terrain in (("Outside a Deserted Hut", "7229", "FIELD"), ("A Dark Tunnel", "6903", "TUNNEL")):

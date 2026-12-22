@@ -158,7 +158,7 @@ def own_rooms(w, rooms):
 
 def asked(w, rooms):
     rooms = own_rooms(w, rooms)
-    if not rooms or w.layout.frame_of(rooms[0]) == WORLD or (w.layout.frame_of(rooms[0]) in table()["own_plans"] and not (left_out(w, rooms) or joined_row(w, rooms))):
+    if not rooms or w.layout.frame_of(rooms[0]) == WORLD or has_own_plan(w, rooms):
         return {}
     if builders_of(w, rooms) not in table()["peoples"]:
         return {}
@@ -172,6 +172,14 @@ def asked(w, rooms):
     if slivers(w, ground):
         return {}
     return {"footing": footing(w, ground, bool(joined_row(w, rooms))) if said.type in table()["types"] else FITTED, "rooms": ground, "ways": [way for way in ways if way[0] in ground]}
+
+
+def has_own_plan(w, rooms):
+    return w.layout.frame_of(rooms[0]) in table()["own_plans"] and not (left_out(w, rooms) or joined_row(w, rooms))
+
+
+def shows_half_a_roof(w, rooms):
+    return has_own_plan(w, rooms) or asked(w, rooms).get("footing") == PLOT
 
 
 def stacked(w, rooms, ground):
@@ -214,7 +222,9 @@ def part(w, rooms):
     read = {fact for room in ground for fact, value in (w.resolve(room).get("materials") or {}).items() if value}
     wall = table()["types"][said.type].get("wall") or ("walls" not in read and town.get("wall")) or kit_house.wall_of(w, ground, kind)
     state = ("state" not in read and town.get("state")) or kit_house.state_of(w, ground, kind)
+    roof = kit_house.roof_over(w, rooms)
     return {"rooms": ground, "over_or_under": [room for room in rooms if room not in ground], "kind": said.type, "wall": table()["dresses"][people].get("walls", {}).get(wall, wall), "state": state,
             "people": people, "storeys": max(stacked(w, rooms, ground), town.get("storeys", 1)), "key": w.catalogue.keys[ground[0]], "fronts": fronts_of(w, rooms, said.type, found["ways"]),
             "windowless": [room for room in ground if kit_house.says(kit_house.said_by(w, room), table()["windowless"])],
+            **({"roof": roof} if roof in (kit_house.HOLED, kit_house.HALF) else {}),
             **({"joined": True} if joined_row(w, rooms) else {})}

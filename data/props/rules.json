@@ -5420,6 +5420,18 @@
 				}
 			]
 		},
+		"roof_timbers": {
+			"_comment": "What came down through a broken roof: rafters and rotten thatch in one heap (the Meshy kit desolation-models-1119's timber debris heap, 2026-12-22), one a room, at the wall side and clear of the ways. A roof of stone leaves `rubble`.",
+			"place": "edge",
+			"footprint": 3.1,
+			"max": 1,
+			"pieces": [
+				{
+					"piece": "desolation_models_timber_debris_heap",
+					"height": 1.17
+				}
+			]
+		},
 		"stone_blocks": {
 			"_comment": "A quarry or a mason's yard: squared blocks stacked and the chips of the work, a pile of stone beside. Also the Meshy kit arcane-workshop's (six piles of cut blocks) By hand (2026-10-16, the Meshy singles of 2026-10-11): a wagon heaped with rough stone stands behind the blocks, its length across the slot. The blocks are the Meshy kit ruins-props-1219's stone block pile in place of the built boxes, ruined and broken ones the fallen masonry (state tags, 2026-12-19); the piles and the hand's wagon stay.",
 			"scatter_max": 8,
@@ -8323,6 +8335,18 @@
 			],
 			"description": "\\bscarecrows?\\b",
 			"indoor": false
+		},
+		{
+			"id": "roof-timbers",
+			"_comment": "What came down through the room's own roof, by the state the house rule reads (`roof`: bake/room_rules/side_records/kit_house.py roof_told()), never by words of its own. The registry's words_fill decides whether a read room takes it.",
+			"indoor": true,
+			"props": [
+				"roof_timbers"
+			],
+			"roof": [
+				"holed",
+				"half"
+			]
 		},
 		{
 			"id": "rubble-desc",

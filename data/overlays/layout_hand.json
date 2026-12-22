@@ -4319,6 +4319,10 @@
 			"local": {"at": [427.975, -141, 1.0], "evidence": "FIX.212: the Eastern Wall (22036) on its own cell of the city's ring (MMapper's 428,-141), a storey up on the green earth wall, not stacked over the city room under it; its rectangle reaches 0.05 of a cell over the side of 21981 below, which reaches as far under it, so its way down meets that room under it (the user, 2026-10-15 (\"Add walls where they are due\"), night worker lorien) (tools/place_by_hand.py, caras-galadhon-wall)", "origin": "hand", "space": "space:lorien", "was": [427.0, -141.0, 1.0]},
 			"size": {"cells": [1.05, 1.0], "evidence": "FIX.212; the size its position's evidence gives (tools/place_by_hand.py, caras-galadhon-wall)", "in": "local", "origin": "hand"}
 		},
+		"mume:14735592": {
+			"note": "The barn 3859: \"several of the planks making up the walls are missing. This makes the environment in here much the same as the one outside\". A roof that keeps the weather out would say otherwise, and no word says half of it is gone: holes in it.",
+			"roof_state": "holed"
+		},
 		"mume:14738245": {
 			"local": {"at": [353.0, -33.0, -3.0], "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone. (the user, 2026-11-25) (tools/place_by_hand.py, mapedit-20261221-trolls)", "origin": "hand", "space": "space:the-troll-warrens", "was": [356.0, -18.0, -3.0]}
 		},
@@ -9674,7 +9678,9 @@
 		},
 		"mume:7425888": {
 			"local": {"at": [218.0, -11.0, 0.0], "evidence": "MAPEDIT.604 (the user, 2026-11-13, at The Exercise Yard 3856: \"easy solution to the miniature problem and western wall - move this room 1n, where it belongs\"): Animal's Court back in its own MMapper cell 218,-11 at one cell; the Exercise Yard south of it now stands in 218,-12 (spec fornost-hand-20261114), so the court no longer grows south over that cell to meet it. Was: TODO 2.1b, grown one row south over the empty 218,-12 to meet the yard at 218,-13. Undo: put back the line as it stands at origin/main 6c7597a19 (spec fornost) (the user, 2026-10-03) (tools/place_by_hand.py, fornost)", "origin": "hand", "space": "space:fornost-erain", "was": [218.0, -11.0, 0.0]},
-			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.604 (the user, 2026-11-13, at The Exercise Yard 3856; the size its position's evidence gives (tools/place_by_hand.py, fornost)", "in": "local", "origin": "hand"}
+			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.604 (the user, 2026-11-13, at The Exercise Yard 3856; the size its position's evidence gives (tools/place_by_hand.py, fornost)", "in": "local", "origin": "hand"},
+			"note": "Open to the sky (read from the room's words for the user's order of 2026-12-22, \"Finish fornost\"): Animal's Court 3857 is \"a fairly large yard\"; the \"thick walls of stone\" its words name are those of the building to the south, not rock over the yard. Read as rock it took the roofs of the barn beside it (3858, 3859).",
+			"sky": "open"
 		},
 		"mume:7430848": {
 			"position": {"at": [452.0, -51.0, 0.0], "evidence": "MAPEDIT.45 item 6: the lake at the bottom, squeezed with At the Base of a Cliff 8486 (the user, 2026-10-16: \"8486 ... squeezed with the lake 8487\") (MAPEDIT.45, the user's walk of 2026-10-16 (\"Fix what i mentioned here\")) (tools/place_by_hand.py, noc-mapedit38)", "origin": "hand", "was": [452.0, -53.0, 0.0]}
