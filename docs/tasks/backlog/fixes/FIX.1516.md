@@ -6,7 +6,10 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "tests/test_step_folders.py: a failed step with an early FAIL line has it in the runner's message"}
+topic_plan: "self"
+fast_check: "python3 -m unittest tests.test_step_folders"
+deep_check: "the next red package's land.log"
 ---
 
 # FIX.1516 — A failed verify step shows only its last lines in the package log, so a second red is missed
