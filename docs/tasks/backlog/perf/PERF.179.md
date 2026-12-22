@@ -101,3 +101,7 @@ cut 4 @ 81452eab3e + r2 fixes @ 365ac2655a pushed, READY FOR REVIEW; proofs in <
 ## Note 2026-12-22
 
 2026-12-22 04:14, C2 (c) GREEN, run by the lead with the coordinator's leave as this session's one heavy process: the GPU check of cut 4 (<storage>/topics/shaders-1221/179-measure/c4/gpu, 96 programs at 448x448, old and new ring0_snap per vertex, ring 0, its edge and the ring 1 band). Small AMD chip (radeonsi, ACO): 'pairs 96, pairs with any differing pixel 0', 192 dumps, 3 min. RTX 3060 Ti: the same, 192 dumps; the first run stopped at 65 of 96 at its 600 s limit (NVIDIA compiles each program in about 9 s with the disk cache off), the other 31 run after. Not run: the optional ring0_step 2.0 rerun; land_mesh 1 is covered by the in-game views.
+
+## Note 2026-12-22
+
+2026-12-22 04:30, the lead's decisions for C2 (d), the pixel-difference runs: main is the merge base 9bb3d5e71c (main's 39 later commits change no ground or water shader, no height code, land_bind or world_terrain: checked), so the base isolates the branch. land_mesh 1 views leave the in-game runs; a GPU check at mesh 1's own uniforms (bit-exact per vertex on both chips) replaces them, because the capture console cannot switch the land mesh and a boot settings file would double the Godot starts. Coordinator (1b340c0453cb): A and A' with the union of the views of PERF.179, PERF.191 and PERF.185, then B, in this window; C (PERF.191) and D (PERF.185) after the bake.
