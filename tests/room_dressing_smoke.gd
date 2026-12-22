@@ -9,6 +9,7 @@ var failed: bool = false
 func _initialize() -> void: call_deferred("run")
 
 func run() -> void:
+	var field: DrawnBatch.Field = DrawnBatch.field(self)
 	var map := MapCatalogue.new()
 	var x: int = 0
 	for id: String in ROOMS:
@@ -18,10 +19,10 @@ func run() -> void:
 	LayoutSpaces.apply_spaces(map.layout, {}, null, {})
 	check_eq(BakedFixture.layout(map, overlay), "", "the made-up map's layout is baked")
 	check_eq(BakedFixture.ways(map, overlay), "", "the fixture has baked edges and ways")
-	var before: int = DrawnBatch.living
+	var before: int = field.living
 	for id: String in ROOMS:
 		walk_in(map, overlay, id).free()
-	check_eq(DrawnBatch.living, before, "a freed room leaves nothing in the renderer")
+	check_eq(field.living, before, "a freed room leaves nothing in the renderer")
 	var held: Array[MapRoomView] = []
 	var laid: int = 0
 	var drawn: int = 0
@@ -29,22 +30,19 @@ func run() -> void:
 		var view: MapRoomView = walk_in(map, overlay, id)
 		held.append(view)
 		laid += view.dressing.batches.size()
-		for batch: DrawnBatch in view.dressing.batches:
-			drawn += int(batch.in_renderer())
-			check(view.get_node_or_null(NodePath(batch.label)) == null, "%s %s: no node draws it" % [id, batch.label])
-			check(batch.mesh != null and is_same(batch.mesh, mesh_again(map, overlay, id, batch.label)), "%s %s: the room built again makes no mesh" % [id, batch.label])
+		drawn += drawn_without_nodes(map, overlay, view)
 	check(laid > 0 and drawn > 0, "the rooms have dressing in the renderer: %d of %d" % [drawn, laid])
-	var once: int = DrawnBatch.handed
+	var once: int = field.handed
 	for view: MapRoomView in held:
 		view.visible = false
 		root.remove_child(view)
 		root.add_child(view)
 		view.visible = true
-	check_eq(DrawnBatch.handed, once, "a room hidden, put away and shown again uploads nothing")
+	check_eq(field.handed, once, "a room hidden, put away and shown again uploads nothing")
 	mutations_stay_in_the_room(map, overlay, held[1])
 	for view: MapRoomView in held:
 		view.free()
-	check_eq(DrawnBatch.living, before, "nothing is left when the rooms are gone")
+	check_eq(field.living, before, "nothing is left when the rooms are gone")
 	end_test(1 if failed else 0)
 
 func walk_in(map: MapCatalogue, overlay: MapOverlay, id: String) -> MapRoomView:
@@ -52,6 +50,14 @@ func walk_in(map: MapCatalogue, overlay: MapOverlay, id: String) -> MapRoomView:
 	root.add_child(view)
 	view.build_map_room(map, overlay, id)
 	return view
+
+func drawn_without_nodes(map: MapCatalogue, overlay: MapOverlay, view: MapRoomView) -> int:
+	var drawn: int = 0
+	for batch: DrawnBatch in view.dressing.batches:
+		drawn += int(batch.in_renderer())
+		check(view.get_node_or_null(NodePath(batch.label)) == null, "%s %s: no node draws it" % [view.id, batch.label])
+		check(batch.mesh != null and is_same(batch.mesh, mesh_again(map, overlay, view.id, batch.label)), "%s %s: the room built again makes no mesh" % [view.id, batch.label])
+	return drawn
 
 func mesh_again(map: MapCatalogue, overlay: MapOverlay, id: String, label: String) -> Mesh:
 	var view: MapRoomView = walk_in(map, overlay, id)

@@ -579,7 +579,7 @@ func _ready() -> void:
 	_last_usec = Time.get_ticks_usec()
 	_asked_seen = CompileWait.pipelines_asked()
 	get_tree().node_added.connect(_node_added)
-	DrawnBatch.watch = _batch_drawn
+	DrawnBatch.field(get_tree()).watch = _batch_drawn
 	if known.is_empty():
 		read_kinds()
 

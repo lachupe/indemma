@@ -1,10 +1,21 @@
 class_name DrawnBatch
 extends RefCounted
 
-static var handed: int = 0
-static var living: int = 0
-static var watch: Callable
-static var _ranged: Dictionary[int, WeakRef] = {}
+const META_FIELD: StringName = &"drawn_batches"
+const PLAIN_STRIDE: int = 16
+
+class Field:
+	extends RefCounted
+	var handed: int = 0
+	var living: int = 0
+	var watch: Callable
+	var ranged: Dictionary[int, WeakRef] = {}
+
+	func follow_camera() -> void:
+		for held: WeakRef in ranged.values():
+			var batch := held.get_ref() as DrawnBatch
+			if batch != null:
+				batch.follow_range()
 
 var label: String = ""
 var kind: String = ""
@@ -12,7 +23,7 @@ var mesh: Mesh = null
 var material: Material = null
 var overlay: Material = null
 var rows := PackedFloat32Array()
-var stride: int = DressingRows.PLAIN_STRIDE
+var stride: int = PLAIN_STRIDE
 var base: int = 0
 var starts := PackedFloat32Array()
 var custom := PackedColorArray()
@@ -26,11 +37,17 @@ var shadow_reach: float = 0.0
 var layers: int = 1
 var shown_count: int = -1
 var _own_rows: bool = false
-var _ranged_as: int = 0
+var _field: Field = null
+var _field_as: int = 0
 var _turn := Basis.IDENTITY
 var _multimesh := RID()
 var _instance := RID()
 var _shadow := RID()
+
+static func field(tree_now: SceneTree) -> Field:
+	if not tree_now.root.has_meta(META_FIELD):
+		tree_now.root.set_meta(META_FIELD, Field.new())
+	return tree_now.root.get_meta(META_FIELD) as Field
 
 func count() -> int:
 	return rows.size() / stride
@@ -77,9 +94,9 @@ func tree() -> void:
 	if mode == "near":
 		shadow_reach = minf(reach, DrawReach.TREE_SHADOW_NEAR) if reach > 0.0 else DrawReach.TREE_SHADOW_NEAR
 
-func enter(scenario: RID, placed: Transform3D, visible: bool) -> void:
+func enter(among: Field, scenario: RID, placed: Transform3D, visible: bool) -> void:
 	if not _multimesh.is_valid():
-		_hand_over()
+		_hand_over(among)
 	for part: RID in _parts():
 		RenderingServer.instance_set_transform(part, placed)
 		RenderingServer.instance_set_visible(part, visible)
@@ -125,12 +142,12 @@ func _parts() -> Array[RID]:
 		found.append(_shadow)
 	return found
 
-func _hand_over() -> void:
+func _hand_over(among: Field) -> void:
 	if count() == 0 or mesh == null:
 		return
 	_multimesh = RenderingServer.multimesh_create()
 	RenderingServer.multimesh_set_mesh(_multimesh, mesh.get_rid())
-	RenderingServer.multimesh_allocate_data(_multimesh, count(), RenderingServer.MULTIMESH_TRANSFORM_3D, true, stride == DressingRows.STRIDE)
+	RenderingServer.multimesh_allocate_data(_multimesh, count(), RenderingServer.MULTIMESH_TRANSFORM_3D, true, stride > PLAIN_STRIDE)
 	RenderingServer.multimesh_set_buffer(_multimesh, rows)
 	if _turn != Basis.IDENTITY:
 		turn(_turn)
@@ -141,14 +158,15 @@ func _hand_over() -> void:
 		RenderingServer.instance_geometry_set_material_overlay(_instance, overlay.get_rid())
 	if shadow_reach > 0.0:
 		_shadow = _made(RenderingServer.SHADOW_CASTING_SETTING_SHADOWS_ONLY)
+	_field = among
+	_field_as = get_instance_id()
 	if reach > 0.0 or shadow_reach > 0.0:
-		_ranged_as = get_instance_id()
-		_ranged[_ranged_as] = weakref(self)
+		_field.ranged[_field_as] = weakref(self)
 		follow_range()
-	handed += 1
-	living += 1
-	if watch.is_valid():
-		watch.call(self)
+	_field.handed += 1
+	_field.living += 1
+	if _field.watch.is_valid():
+		_field.watch.call(self)
 
 func _made(shadows: RenderingServer.ShadowCastingSetting) -> RID:
 	var part: RID = RenderingServer.instance_create()
@@ -169,17 +187,11 @@ func _end(part: RID, far: float, share: float) -> void:
 		RenderingServer.instance_geometry_set_visibility_range(part, 0.0, DrawReach.camera_range(far, share), 0.0, DrawReach.MARGIN,
 			RenderingServer.VISIBILITY_RANGE_FADE_DISABLED)
 
-static func follow_camera() -> void:
-	for held: WeakRef in _ranged.values():
-		var batch := held.get_ref() as DrawnBatch
-		if batch != null:
-			batch.follow_range()
-
 func _notification(what: int) -> void:
 	if what != NOTIFICATION_PREDELETE or not _multimesh.is_valid():
 		return
-	_ranged.erase(_ranged_as)
+	_field.ranged.erase(_field_as)
 	for part: RID in [_instance, _shadow, _multimesh]:
 		if part.is_valid():
 			RenderingServer.free_rid(part)
-	living -= 1
+	_field.living -= 1

@@ -220,7 +220,7 @@ static func follow(tree_now: SceneTree, distance: float, eyes: bool = false, fla
 		var shown := node as GeometryInstance3D
 		if shown != null:
 			shown.visibility_range_end = range_of(shown)
-	DrawnBatch.follow_camera()
+	DrawnBatch.field(tree_now).follow_camera()
 
 static func follow_window(tree_now: SceneTree, square: Rect2, detail: String = "") -> void:
 	if tree_now == null:

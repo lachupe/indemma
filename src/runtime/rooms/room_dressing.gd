@@ -9,7 +9,7 @@ func add(view: Node3D, batch: DrawnBatch) -> void:
 	batches.append(batch)
 	view.set_notify_transform(true)
 	if view.is_inside_tree():
-		batch.enter(view.get_world_3d().scenario, view.global_transform, view.is_visible_in_tree())
+		batch.enter(DrawnBatch.field(view.get_tree()), view.get_world_3d().scenario, view.global_transform, view.is_visible_in_tree())
 
 func named(label: String) -> DrawnBatch:
 	for batch: DrawnBatch in batches:
@@ -23,7 +23,7 @@ func follow(view: Node3D, what: int) -> void:
 	match what:
 		Node3D.NOTIFICATION_ENTER_WORLD:
 			for batch: DrawnBatch in batches:
-				batch.enter(view.get_world_3d().scenario, view.global_transform, view.is_visible_in_tree())
+				batch.enter(DrawnBatch.field(view.get_tree()), view.get_world_3d().scenario, view.global_transform, view.is_visible_in_tree())
 		Node3D.NOTIFICATION_EXIT_WORLD:
 			for batch: DrawnBatch in batches:
 				batch.leave()
