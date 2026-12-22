@@ -5,7 +5,11 @@ status: "open"
 priority: "P2"
 area: "map"
 renamed_from: []
-owner: "unassigned"
+owner: "Mapedits"
+stage: "in-progress"
+branch: "fix/375-closed-sides-1222"
+worktree: "mume3d-fix375"
+assignment: {"session": "f2e52c7c-4b4f-5760-984a-1531eee40cce", "name": "Mapedits", "machine": "archalpha", "worktree": "mume3d-fix375", "branch": "fix/375-closed-sides-1222", "started": "2026-12-22T02:27:24Z"}
 ---
 
 # FIX.375 — Sides without an exit look open and walkable (Greenway hills, the Greyflood fields; MAPEDIT.345, 349, 369, 382, 403, 406, 407, 410, 411)
