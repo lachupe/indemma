@@ -1561,7 +1561,7 @@
 			"title": "Dwarven statue",
 			"archetype": "construct",
 			"height": 2.0,
-			"evidence": "a statue of a dwarf that comes to life; the stone tint needs notables.json, not mobs.json. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30. Tripo body of its own, 2026-12-22 (FEAT.662)."
+			"evidence": "a statue of a dwarf that comes to life; the stone tint needs notables.json, not mobs.json. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30. Tripo body of its own, 2026-12-22 (FEAT.662). The wiki page of the visored helmet zone means this statue too; its own row, never found by that name, went on 2026-12-22."
 		},
 		"east-evil-priest": {
 			"names": [
@@ -1861,16 +1861,6 @@
 			"archetype": "wraith",
 			"height": 2.8,
 			"evidence": "the wiki calls it a spirit; fire hurts it. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30. Tripo body of its own, 2026-12-22 (FEAT.662)."
-		},
-		"visored-helmet-statue": {
-			"names": [
-				"dwarven statue"
-			],
-			"role": "notable",
-			"title": "Dwarven statue",
-			"archetype": "construct",
-			"height": 2.0,
-			"evidence": "a zone page (visored helmet zone) for the dwarven statue; its name is the dwarven-statue row's, which matches first. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30. Tripo body of its own, 2026-12-22 (FEAT.662)."
 		},
 		"wight-captain": {
 			"names": [
