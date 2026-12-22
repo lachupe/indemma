@@ -8908,6 +8908,9 @@
 		"mume:8158212": {
 			"local": {"at": [355.0, -19.0, -3.0], "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone. (the user, 2026-11-25) (tools/place_by_hand.py, mapedit-20261221-trolls)", "origin": "hand", "space": "space:the-troll-warrens", "was": [362.0, -7.0, -3.0]}
 		},
+		"mume:8168710": {
+			"position": {"at": [344.0, -65.0, 0.0], "evidence": "MAPEDIT.1202 (the user, 2026-11-25, at Forest by a Dark Tower 5993: \"this room has to be lower, on the ground literally\"); MAPEDIT.1203 (the user, 2026-11-25, at Outside an Old Tower 5996: \"west is some kind of tower, in sense a caslte, a fort. not just 1 tower\"): the forest floor west of the tower stands in the world in its own cell, east of 5992, south of 6142, north of 6155. Undo: drop this line (the user, 2026-12-21 (mapedit batch 1221, wave 2, the dark tower: MAPEDIT.1202, 1203, 1204)) (tools/place_by_hand.py, mapedit-20261221-dark-tower)", "origin": "hand", "was": [344.0, -65.0, 0.0]}
+		},
 		"mume:8173840": {
 			"position": {"at": [455.0, -44.5, 0.0], "evidence": "MAPEDIT.1337 (the user, 2026-12-01, at Mountain Stream 8553: \"move this room a bit to the north. Like leave 0.5 in this room and 0.5 on the northern\"): from (455,-45) half a cell north, half in its old cell and half in the empty cell north of it (455,-44); its way east still meets Mountain River 8552 (456,-45) and its way west Mountain Stream 8554 (454,-44.75), each along half a cell. The half cell it leaves is between the stream and the ridge end 8548. Kept: the rock sides 8553 north, 8553 south and 8555 east (sides_hand.json mapedit-322-mountain-stream-gorge) and HS.772, HS.773. Undo: drop this line and apply hand_20261128_crack_valley.json again (455,-45) (tools/place_by_hand/mapedit_20261221_crack_valley.json) (the user, 2026-12-01 (MAPEDIT.1337, Mountain Stream 8553), written 2026-12-21) (tools/place_by_hand.py, mapedit-20261221-crack-valley)", "origin": "hand", "was": [457.0, -38.0, 0.0]},
 			"region": "misty_mountains",
@@ -10187,6 +10190,18 @@
 			"origin": "hand",
 			"portals": {"mume:2572513 east": {"at": [185.3085, -63.0], "size": [0.321, 0.65]}},
 			"rooms": ["mume:8063356", "mume:8684711", "mume:12391595"]
+		},
+		"space:a-dirty-livingroom": {
+			"display": "instance",
+			"evidence": "MAPEDIT.1203 (the user, 2026-11-25, at Outside an Old Tower 5996: \"west is some kind of tower, in sense a caslte, a fort. not just 1 tower\"); MAPEDIT.1204 (the user, 2026-11-25, at A Dirty Livingroom 5995: \"i'd make it an instance, with proper tower design and towertop\"); MAPEDIT.1202 (the user, 2026-11-25, at Forest by a Dark Tower 5993: \"this room has to be lower, on the ground literally\"): the six rooms inside are one instance entered west from 5996; outside stands the installed walled castle with its high crenellated round tower, 15.2 m a side. Forest by a Dark Tower 5993 and Up in the Canopy 17771 are the wood beside it and stay in the world. Undo: drop this line and the line of 5993 (the user, 2026-12-21 (mapedit batch 1221, wave 2, the dark tower: MAPEDIT.1202, 1203, 1204)) (tools/place_by_hand.py, mapedit-20261221-dark-tower)",
+			"front": "mume:11479617 west",
+			"icon": "tower",
+			"into": "mume:4745612",
+			"kind": "tower",
+			"model": "res://assets/props/meshy-icons/Castle_Ruined_Broken_Road_Leaves.glb",
+			"origin": "hand",
+			"portals": {"mume:11479617 west": {"at": [346.0, -65.0], "size": [0.95, 0.95]}, "mume:1203348 up": {"evidence": "MAPEDIT.1204: the climb from Up in the Canopy 17771 to the Top of the Tower 17770 stays a plain climb with no stair head in the canopy. Undo: drop this line", "look": "none"}},
+			"rooms": ["mume:4745612", "mume:12627095", "mume:3802559", "mume:8147337", "mume:1143783", "mume:5672285"]
 		},
 		"space:a-domed-chamber": {
 			"evidence": "the rules' space of a Fornost legend home turned down: the home is its own legend home (space:a-domed-chamber-2), the room it is entered from a room of Fornost Erain; the user, 2026-10-25, of Arnor Lane in Fornost Erain: \"On your first screenshot, there are some rooms merged together. Someones chambers, someones livingroom etc etc. This are all legendhomes, same as in rivendell. Mark them as such and hide them. They only blow the city area up, they were never in the original design.\"; the rule (the user, 2026-10-18): \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\". Undo: drop this entry from tools/place_by_hand/fornost_legend_homes.json and from the layer, and put back the lines MAPEDIT.109 took out of the fornost, fornost-houses and fornost-city specs (as they stand at eaca46713) (the user, 2026-10-25 (Fornost Erain's legend homes, MAPEDIT.109)) (tools/place_by_hand.py, fornost-legend-homes)",
