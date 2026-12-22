@@ -129,3 +129,7 @@ The pause is over. Libraries: feat/skill-lines-100-1222 @ 780a841e14 = b5dabeb1f
 ## Library notes, 2026-12-22 20:50
 
 Libraries 780a841e14: 16 of 16 and 37 of 37 suites green on arch, handed over; MMapper's pin f1516c542e by C++ libraries and sync, with the same casting() condition removed in MMapper's parser. Two small notes from that review, not blocking and not checked against MUME: OwnCastTracker does not look at the game state, so eight spinner turns at a menu would tell busy; entering the game does not reset the turn count. The client's gate runs with INDEMMA_LIBS_DIR on a checkout of 780a841e14.
+
+## Fading: smokes and pictures, 2026-12-22 23:55
+
+feat/skill-fade-524-1222 @ 294d063d39 (on main efd2add370): the four smokes pass. skill_acts_smoke had found a real fault (an untyped array in SkillActs._stealthy: one sneaking off or leaving a hiding place stayed see-through), fixed in f1db403c06, read by a fresh reviewer: LAND. The two pictures the user allowed are taken, Forward+ only, on the test machine: storage/topics/skill-fade-524/pictures/fx-stealth-hidden.png and fx-stealth-sneaking.png. Open: the user's yes to the look, then the landing gate and PLEASE LAND.
