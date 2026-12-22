@@ -1235,7 +1235,7 @@ def behind_instance(c, key):
     model (side_bodies.model_of(), a portal's look "model"). The first rank of side_stretches.plan(): it owns its stretch whatever else lays there. Any other portal
     into a space is a door in a wall: owners_before() ranks it first where it hangs."""
     e = c.by_key.get(key) or {}
-    return key in c.seated or key in c.plots or key in c.gems or sm.is_front(e) or into_space(e) and e["portal"].get("look") == "model" \
+    return key in c.seated or key in c.plots or key in c.gems or sm.is_front(e) or (into_space(e) and e["portal"].get("look") == "model") \
         or bool(sb.model_of(key, c.world.get("models") or frozenset()))
 
 
@@ -1280,7 +1280,7 @@ def owners_before(c, stones, recs, ringed=frozenset(), quiet=frozenset(), extras
 
     def first(k, a, b):
         here, (instance, ring, on_rim) = stretches.holds_way(places[k], a, b), claims[k]
-        return instance or here and into_space(eo[k]), ring, here and leaf_way(c.world, eo[k]), on_rim
+        return instance or (here and into_space(eo[k])), ring, here and leaf_way(c.world, eo[k]), on_rim
     rows = stretches.plan(rooms, eo, planned, built, spared, together, first, outside, joined, lambda k, a, b: own_wall(eo[k], planned[k], places[k], a, b))
     given, whole, extras = {}, set(), extras or {}
 
