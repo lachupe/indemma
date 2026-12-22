@@ -110,7 +110,7 @@ static func front_runs(face: Dictionary, tangent: Vector3) -> Array[Vector2]:
 static func _runs(catalogue: MapCatalogue, id: String, side: int) -> Array[Vector2]:
 	var direction := Grid.SIDES[side]
 	var face := {}
-	if not ExitRule.of_room(catalogue.rooms, id, direction).is_empty():
+	if not catalogue.room_table.leads(id, direction).is_empty():
 		face = HouseDoor.entry_face(catalogue, id, direction)
 		var far := TypedRead.text(face, "far")
 		if far.is_empty() or BakedRooms.sky(catalogue, far) != BakedRooms.ROOFED:
@@ -131,7 +131,7 @@ static func reaches(runs: Array, end: int) -> bool:
 	return false
 
 static func _incoming(catalogue: MapCatalogue, id: String, across: int, along: int) -> bool:
-	var targets := ExitRule.of_room(catalogue.rooms, id, Grid.SIDES[across])
+	var targets := catalogue.room_table.leads(id, Grid.SIDES[across])
 	for other: String in catalogue.layout.beside(id, across):
 		if other in targets and is_street(catalogue, other) and reaches(_runs(catalogue, other, along), (across + 2) % 4):
 			return true
@@ -172,9 +172,9 @@ static func fence_side(catalogue: MapCatalogue, edge: String, room: String) -> i
 		var id := face.get_slice(":", 0)
 		var direction := face.get_slice(":", 1)
 		var side := Grid.SIDES.find(direction)
-		if side < 0 or not layout.rooms.has(id) or layout.rect_of(id).size != Vector2.ONE or BakedRooms.sky(catalogue, id) != BakedRooms.OPEN:
+		if side < 0 or not layout.room_table.has(id) or layout.rect_of(id).size != Vector2.ONE or BakedRooms.sky(catalogue, id) != BakedRooms.OPEN:
 			return -1
-		if not ExitRule.of_room(catalogue.rooms, id, direction).is_empty():
+		if not catalogue.room_table.leads(id, direction).is_empty():
 			return -1
 		var at := RectIndex.units(layout.cell_of(id)) + RectIndex.side_normal(side) * HALF
 		at.y = 0.0

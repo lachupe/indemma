@@ -16,7 +16,7 @@ func resolve_room(catalogue: MapCatalogue, payload: Dictionary) -> String:
 	if catalogue == null:
 		return ""
 	var server: int = MumeLink.server_id(payload)
-	return str(catalogue.server_ids.get(str(server), "")) if server >= 0 else ""
+	return catalogue.room_table.by_server(str(server)) if server >= 0 else ""
 
 ## The sync's answers (ADR 0176): how sure place() is of the room.
 const CONFIRMED: String = "confirmed"
@@ -42,6 +42,6 @@ func place(catalogue: MapCatalogue, payload: Dictionary) -> Dictionary:
 		return {"how": SEARCHING, "room": "", "count": maxi(count, 0)}
 	var room: Variant = (sync as Dictionary).get("room")
 	var key: String = str(room) if room is String else ""
-	if how in [CONFIRMED, TRACKED, GUESS] and catalogue.rooms.has(key):
+	if how in [CONFIRMED, TRACKED, GUESS] and catalogue.room_table.has(key):
 		return {"how": how, "room": key, "count": maxi(count, 1)}
 	return {"how": "", "room": "", "count": 0}

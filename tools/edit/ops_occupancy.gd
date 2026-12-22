@@ -23,7 +23,7 @@ static func rooms_over(ops: GeometryOps, frame: StringName, rect: Rect2, storey:
 		if not ops._pending_rooms.has(id) or here_now(ops, id, rect, storey):
 			found.append(id)
 	for id: String in ops._pending_rooms:
-		if not id in found and ops.catalogue.rooms.has(id) and ops.layout.space_of(id) == frame and here_now(ops, id, rect, storey) \
+		if not id in found and ops.catalogue.room_table.has(id) and ops.layout.space_of(id) == frame and here_now(ops, id, rect, storey) \
 				and (is_nan(lift) or RectIndex.same_band(ops.layout.ground.raise_of(id), lift)):
 			found.append(id)
 	return found
@@ -39,7 +39,7 @@ static func moving_spaces(ops: GeometryOps) -> Array[StringName]:
 	for id: StringName in ops._pending_spaces:
 		found.append(id)
 	for room: String in ops._pending_rooms:
-		if ops.catalogue.rooms.has(room):
+		if ops.catalogue.room_table.has(room):
 			for id: StringName in SpaceRead.fronts_from(ops.layout, room):
 				if not id in found:
 					found.append(id)

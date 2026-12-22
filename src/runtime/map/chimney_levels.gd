@@ -65,14 +65,14 @@ static func levels(catalogue: MapCatalogue) -> Array[Dictionary]:
 	var layout: MapLayout = catalogue.layout
 	var axis: Variant = axis_of(catalogue)
 	for entry: Dictionary in LEVELS:
-		var id: String = str(catalogue.server_ids.get(str(entry["room"]), ""))
-		if id.is_empty() or not catalogue.rooms.has(id):
+		var id: String = catalogue.room_table.by_server(str(entry["room"]))
+		if id.is_empty() or not catalogue.room_table.has(id):
 			continue
 		var cell: Vector3i = layout.cell_of(id)
 		var tower: bool = TypedRead.flag(entry, "tower", true)
 		var offset: Vector2 = entry["middle"]
 		var middle: Vector2 = Vector2(cell.x, cell.y) + offset
-		if tower and axis != null and layout.frame_of(id) == layout.frame_of(str(catalogue.server_ids.get(AXIS_ROOM, ""))):
+		if tower and axis != null and layout.frame_of(id) == layout.frame_of(catalogue.room_table.by_server(AXIS_ROOM)):
 			middle = axis
 		found.append({"name": entry["name"], "storey": cell.z, "frame": layout.frame_of(id), "room": id,
 			"middle": middle, "tower": tower,
@@ -81,8 +81,8 @@ static func levels(catalogue: MapCatalogue) -> Array[Dictionary]:
 
 ## The tower's one point in its frame (AXIS_ROOM, AXIS_FROM), or null where the map has no such room.
 static func axis_of(catalogue: MapCatalogue) -> Variant:
-	var id: String = str(catalogue.server_ids.get(AXIS_ROOM, ""))
-	if id.is_empty() or not catalogue.rooms.has(id):
+	var id: String = catalogue.room_table.by_server(AXIS_ROOM)
+	if id.is_empty() or not catalogue.room_table.has(id):
 		return null
 	var cell: Vector3i = catalogue.layout.cell_of(id)
 	return Vector2(cell.x, cell.y) + AXIS_FROM
@@ -116,8 +116,8 @@ static func outline_cells(catalogue: MapCatalogue, found: Dictionary) -> Array[V
 	var storey: int = TypedRead.int_of(found, "storey")
 	var middle: Vector2 = found.get("middle", Vector2.ZERO)
 	for server: String in SPANS:
-		var id: String = str(catalogue.server_ids.get(server, ""))
-		if id.is_empty() or not catalogue.rooms.has(id) or layout.frame_of(id) != found["frame"] \
+		var id: String = catalogue.room_table.by_server(server)
+		if id.is_empty() or not catalogue.room_table.has(id) or layout.frame_of(id) != found["frame"] \
 				or layout.storey_of(id) != storey or layout.centre_of(id).distance_to(middle) > REACH + 2.0:
 			continue
 		for cell: Vector3i in layout.cells_under(id):

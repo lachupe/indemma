@@ -53,8 +53,8 @@ func check_map(map_path: String) -> void:
 	check(int(input.stats["rooms"]) == rooms.size(), "every road room has baked offsets: %d of %d" % [int(input.stats["rooms"]), rooms.size()])
 	var policy: DiscoveryPolicy = DiscoveryPolicy.of(catalogue)
 	var doors: Array[Array] = []
-	for id: String in catalogue.rooms:
-		var exits: Dictionary = catalogue.rooms[id]["exits"]
+	for id: String in catalogue.room_table.ids():
+		var exits: Dictionary = catalogue.room_table.exits(id)
 		for direction: String in exits:
 			if MapPresentation.secret_door(exits[direction]):
 				doors.append([id, direction])

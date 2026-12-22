@@ -486,7 +486,7 @@ func sweep(id: String, rig: OrbitRig) -> void:
 						id, zoom * wide, pitch, rig.yaw, over, line, eye.distance_to(body), rig.keep_lift, rig.keep_share, solid["rock"], solid["unknown"], solid["built"]])
 	rig.camera.size = zoom
 	rig.third = false
-	var name: String = str((app.catalogue.rooms[id] as Dictionary).get("name", ""))
+	var name: String = app.catalogue.room_table.name_of(id)
 	var each: int = (rig.keep_usec - began) / maxi(1, rig.keep_reads - reads)
 	var per_reading: float = float(grounds - read_grounds) / maxf(1.0, float(rig.keep_reads - reads))
 	var centre_only: float = float(centre_grounds) / maxf(1.0, float(poses))
@@ -537,7 +537,7 @@ func run() -> void:
 	if not await await_until(func() -> bool: return not app.loading, 300.0, "the map load"):
 		return
 	for id: String in ROOMS:
-		if not app.catalogue.rooms.has(id):
+		if not app.catalogue.room_table.has(id):
 			skip("the map has no room %s of The Redhorn Pass" % id)
 			return
 	var rig: OrbitRig = app.rig
@@ -576,7 +576,7 @@ func run() -> void:
 	rig.camera.size = 21.0
 	var more: int = 0
 	for id: String in MORE:
-		if app.catalogue.rooms.has(id):
+		if app.catalogue.room_table.has(id):
 			more += 1
 			await sweep(id, rig)
 	reads_held()
@@ -627,7 +627,7 @@ func run() -> void:
 	app.walker.land = held
 	check(on_land > 0 and same == on_land,
 		"A click onto the land reads the land as drawn, not the walker's: %d of %d points the same without it" % [same, on_land])
-	if app.catalogue.rooms.has(STREET):
+	if app.catalogue.room_table.has(STREET):
 		app.navigator.confirm_room(STREET, true)
 		for i: int in range(120):
 			await process_frame

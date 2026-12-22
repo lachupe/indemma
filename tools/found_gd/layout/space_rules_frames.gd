@@ -185,9 +185,9 @@ func beside_part(i: int, parts: PackedInt32Array, part: int) -> bool:
 	for side: int in range(4):
 		var offset: Vector3i = Grid.OFFSETS[side]
 		var cell := Vector3i(_x[i] + offset.x, _y[i] + offset.y, _z[i])
-		if not _cells.has(cell):
+		if not _rooms.has_cell(cell):
 			continue
-		for other: Variant in _cells[cell]:
+		for other: Variant in _rooms.rooms_at(cell):
 			if parts[_index[str(other)]] == part:
 				return true
 	return false
@@ -318,9 +318,9 @@ func find_mazes() -> void:
 			for side: int in range(4):
 				var offset: Vector3i = Grid.OFFSETS[side]
 				var cell := Vector3i(_x[i] + offset.x, _y[i] + offset.y, _z[i])
-				if not _cells.has(cell):
+				if not _rooms.has_cell(cell):
 					continue
-				for other: Variant in _cells[cell]:
+				for other: Variant in _rooms.rooms_at(cell):
 					if _frame[_index[str(other)]] == parent:
 						near = true
 			if near:

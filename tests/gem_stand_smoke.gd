@@ -171,9 +171,9 @@ func _gate_leaves() -> void:
 	LayoutOrder.add_room(map, "31", Vector3i(0, 1, 0), "FIELD", {"south": "40"})
 	LayoutOrder.add_room(map, "32", Vector3i(1, 0, 0), "FIELD", {"west": "40"})
 	LayoutOrder.add_room(map, "33", Vector3i(-1, 0, 0), "FIELD", {"east": "40"})
-	map.rooms["31"]["exits"]["south"]["flags"] = ["EXIT", "DOOR"]
-	map.rooms["32"]["exits"]["west"]["flags"] = ["EXIT", "DOOR"]
-	map.rooms["32"]["exits"]["west"]["door_flags"] = ["HIDDEN"]
+	map.room_table.change_exit("31", "south", {"flags": ["EXIT", "DOOR"]})
+	map.room_table.change_exit("32", "west", {"flags": ["EXIT", "DOOR"]})
+	map.room_table.change_exit("32", "west", {"door_flags": ["HIDDEN"]})
 	map.layout.frames.spaces[&"space:g"] = {"members": ["40"]}
 	var row: Dictionary = {"id": "gem.g", "gem": "instance_front", "space": "space:g", "laid": true, "drawn": true, "centre": [0.0, 0.0],
 		"turn": 0.0, "level": 0.0, "base": "pad", "sink": 0.0, "rooms": {"31": "away", "32": "away", "33": "away"}, "carrier": "31",
@@ -225,7 +225,7 @@ func _leaves_in_their_gates() -> void:
 	LayoutOrder.add_room(map, "34", Vector3i(0, -1, 0), "FIELD", {"north": "40"})
 	LayoutOrder.add_room(map, "41", Vector3i(2, 0, 0))
 	for each: Array in [["31", "south"], ["32", "west"], ["32", "east"], ["34", "north"]]:
-		map.rooms[each[0]]["exits"][each[1]]["flags"] = ["EXIT", "DOOR"]
+		map.room_table.change_exit(each[0], each[1], {"flags": ["EXIT", "DOOR"]})
 	map.layout.frames.spaces[&"space:h"] = {"members": ["40"]}
 	map.layout.rects.sizes["32"] = Vector2(1.5, 1.0)
 	map.layout.rects.centres["32"] = Vector2(1.3, 0.2)

@@ -43,8 +43,8 @@ func _initialize() -> void:
 	var layout: MapLayout = catalogue.layout
 	var rooms: Dictionary = {}
 	var done: int = 0
-	for id: String in catalogue.rooms:
-		var exits: Dictionary = catalogue.rooms[id].get("exits", {})
+	for id: String in catalogue.room_table.ids():
+		var exits: Dictionary = catalogue.room_table.exits(id)
 		var space: StringName = layout.space_of(id)
 		var record: Dictionary = {"frame": str(layout.frame_of(id)), "space": str(space), "family": layout.family_of(space),
 			"storey": layout.storey_of(id), "realised": layout.realised(id), "deathtrap": layout.deathtrap(id),
@@ -72,7 +72,7 @@ func _initialize() -> void:
 			var called: String = ""
 			var cover: String = ""
 			if side >= 0:
-				called = DoorLook.door_called(catalogue, overlay, id, side, entry)
+				called = DoorLook.door_called(catalogue, overlay, id, side, entry, catalogue.room_table.outgoing(id, direction))
 				cover = str(BakedEdges.door_on(catalogue, id, side).get("cover", ""))
 			else:
 				called = MapPresentation.door_name(catalogue, id, direction)

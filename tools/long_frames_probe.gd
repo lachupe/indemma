@@ -336,7 +336,7 @@ func way_to(from: String, to: String) -> Array[String]:
 		var here: String = queue[head]
 		head += 1
 		for direction: String in DIRECTIONS:
-			for target: String in ExitRule.of_room(catalogue.rooms, here, direction):
+			for target: String in catalogue.room_table.leads(here, direction):
 				if not came.has(target) and not MapPresentation.is_deathtrap(catalogue, target):
 					came[target] = here
 					queue.append(target)
@@ -366,7 +366,7 @@ func far_room(anchor: String, steps: int, space: StringName) -> String:
 		if depth[here] >= steps:
 			return here
 		for direction: String in ["north", "east", "south", "west"]:
-			for target: String in ExitRule.of_room(catalogue.rooms, here, direction):
+			for target: String in catalogue.room_table.leads(here, direction):
 				if depth.has(target) or MapPresentation.is_deathtrap(catalogue, target) or layout.frame_of(target) != MapLayout.WORLD \
 						or layout.space_of(target) == space or not here in way_targets(target):
 					continue
@@ -378,7 +378,7 @@ func far_room(anchor: String, steps: int, space: StringName) -> String:
 func way_targets(id: String) -> Array[String]:
 	var result: Array[String] = []
 	for direction: String in DIRECTIONS:
-		result.append_array(ExitRule.of_room(app.catalogue.rooms, id, direction))
+		result.append_array(app.catalogue.room_table.leads(id, direction))
 	return result
 
 ## Up to the place, in, round it, out and away again.
@@ -523,8 +523,8 @@ func walk_route(route: String, round: int) -> void:
 	var stops: PackedStringArray = []
 	for token: String in route.split(">", false):
 		# A map id, or an overlay key as the profile's knowledge has them ("mume:4394113", "local:101424").
-		var stop: String = token if app.catalogue.rooms.has(token) else app.navigator.resolve_reference(token)
-		if not app.catalogue.rooms.has(stop):
+		var stop: String = token if app.catalogue.room_table.has(token) else app.navigator.resolve_reference(token)
+		if not app.catalogue.room_table.has(stop):
 			print("PLACE %s: no room %s" % [label, token])
 			return
 		stops.append(stop)
@@ -556,7 +556,7 @@ func choose_inside(here: String, visits: Dictionary[String, int], space: StringN
 	var best: String = ""
 	var least: int = 1 << 30
 	for direction: String in DIRECTIONS:
-		for target: String in ExitRule.of_room(catalogue.rooms, here, direction):
+		for target: String in catalogue.room_table.leads(here, direction):
 			if MapPresentation.is_deathtrap(catalogue, target) or not here in way_targets(target):
 				continue
 			# In the place, or in a space of it (a house of the town).
@@ -577,7 +577,7 @@ func go(id: String, relocate: bool = false) -> void:
 		return
 	# As MumeLink's own frame would name it (its _process is the "session" scope).
 	FrameBudget.begin(&"session")
-	var server: String = str(app.catalogue.rooms[id].get("server_id", ""))
+	var server: String = app.catalogue.room_table.server_of(id)
 	if not server.is_empty():
 		link.package_received.emit(Protocol.ROOM_INFO, {"id": int(server), "exits": {}})
 	if crowd > 0:

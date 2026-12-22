@@ -28,9 +28,9 @@ func add_room(map: MapCatalogue, id: String, cell: Vector3i, terrain: String, ro
 		"map_position_enu": [cell.x, cell.y, cell.z], "fields": {"terrain": [terrain]}, "exits": {}})
 
 func both(map: MapCatalogue, a: String, direction: String, b: String) -> void:
-	map.rooms[a]["exits"][direction] = {"flags": ["EXIT"], "door_flags": [], "door_name": "", "outgoing": [b]}
-	map.rooms[b]["exits"][MapPresentation.opposite(direction)] = {"flags": ["EXIT"], "door_flags": [], "door_name": "",
-		"outgoing": [a]}
+	map.room_table.set_exit(a, direction, {"flags": ["EXIT"], "door_flags": [], "door_name": "", "outgoing": [b]})
+	map.room_table.set_exit(b, MapPresentation.opposite(direction), {"flags": ["EXIT"], "door_flags": [], "door_name": "",
+		"outgoing": [a]})
 
 func run() -> void:
 	schema_checks()

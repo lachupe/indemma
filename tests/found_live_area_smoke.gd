@@ -29,8 +29,8 @@ func run() -> void:
 	var stored: SpaceRules = SpaceRulesLoad.from_found(shipped.found, catalogue)
 	check(not stored.entries.is_empty(), "found.json holds the map's spaces: %d" % stored.entries.size())
 	var pony: Array[String] = []
-	for id: String in catalogue.rooms:
-		if str(catalogue.rooms[id].get("name", "")).contains("Prancing Pony"):
+	for id: String in catalogue.room_table.ids():
+		if catalogue.room_table.name_of(id).contains("Prancing Pony"):
 			pony.append(id)
 	var cave_id: StringName = &""
 	var cave_room: String = ""

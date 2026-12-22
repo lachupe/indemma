@@ -118,7 +118,7 @@ func run() -> void:
 	var room: String = HeadlessWorld.argument("room", pick_room())
 	home = room
 	water = pick_water_room()
-	print("Sky capture in room %s (%s); water shots in %s" % [room, app.catalogue.rooms[room].get("name", ""), water])
+	print("Sky capture in room %s (%s); water shots in %s" % [room, app.catalogue.room_table.name_of(room), water])
 	app.navigator.confirm_room(room, true)
 	standing = room
 	await HeadlessWorld.drawn_and_rested(self, app.window, 20.0)
@@ -143,7 +143,7 @@ func run() -> void:
 ## An outdoor room with open country around it: a field in the Shire, or else any field.
 func pick_room() -> String:
 	var fallback: String = ""
-	for id: String in app.catalogue.rooms:
+	for id: String in app.catalogue.room_table.ids():
 		if app.catalogue.field(id, "terrain", "") != "FIELD": continue
 		if fallback.is_empty(): fallback = id
 		if app.catalogue.field(id, "area", "") == "the Shire": return id
@@ -152,12 +152,12 @@ func pick_room() -> String:
 ## A field or road beside open water, in the Shire if there is one, for the ice.
 func pick_water_room() -> String:
 	var fallback: String = ""
-	for id: String in app.catalogue.rooms:
+	for id: String in app.catalogue.room_table.ids():
 		if not app.catalogue.field(id, "terrain", "") in ["FIELD", "ROAD"]: continue
 		var beside: bool = false
 		for direction: String in ["north", "east", "south", "west"]:
-			for other: String in ExitRule.of_room(app.catalogue.rooms, id, direction):
-				if app.catalogue.rooms.has(other) and app.catalogue.field(other, "terrain", "") in Vocab.terrain("water_still"):
+			for other: String in app.catalogue.room_table.leads(id, direction):
+				if app.catalogue.room_table.has(other) and app.catalogue.field(other, "terrain", "") in Vocab.terrain("water_still"):
 					beside = true
 		if not beside: continue
 		if fallback.is_empty(): fallback = id

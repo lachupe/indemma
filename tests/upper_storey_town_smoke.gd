@@ -166,8 +166,8 @@ func run() -> void:
 	var catalogue: MapCatalogue = app.catalogue
 	var layout: MapLayout = catalogue.layout
 	var havens: StringName = layout.frame_of(STREET)
-	check(catalogue.rooms.has(WALL) and layout.frame_of(WALL) == havens and havens != MapLayout.WORLD
-		and layout.storey_of(WALL) == layout.storey_of(STREET) + 1 and WALL in ExitRule.of_room(catalogue.rooms, STREET, "up"),
+	check(catalogue.room_table.has(WALL) and layout.frame_of(WALL) == havens and havens != MapLayout.WORLD
+		and layout.storey_of(WALL) == layout.storey_of(STREET) + 1 and WALL in catalogue.room_table.leads(STREET, "up"),
 		"Atop the City Wall (%s) is up from Rampart Road (%s), a storey over it in one instance (%s)" % [WALL, STREET, havens])
 	# The rule.
 	var street_storey: int = layout.storey_of(STREET)
@@ -195,7 +195,7 @@ func run() -> void:
 		"and its storey stands over its town, drawn down to the lowest storey of that town, %d (key %d, floor %d)" % [town_floor, window.key_storey(BELFRY), window.floor_storey(BELFRY)])
 	var tunnel_frame: StringName = layout.frame_of(TUNNEL)
 	var tunnel_storey: int = layout.storey_of(TUNNEL)
-	check(catalogue.rooms.has(TUNNEL) and tunnel_frame != MapLayout.WORLD and SkyRule.on(catalogue, app.overlay).sky(TUNNEL) == SkyRule.UNDERGROUND
+	check(catalogue.room_table.has(TUNNEL) and tunnel_frame != MapLayout.WORLD and SkyRule.on(catalogue, app.overlay).sky(TUNNEL) == SkyRule.UNDERGROUND
 		and not layout.index_of(tunnel_frame).keys().filter(func(cell: Vector3i) -> bool: return cell.z == tunnel_storey - 1).is_empty(),
 		"A tunnel of a cave (%s, %s) stands on a storey of tunnels over another" % [TUNNEL, tunnel_frame])
 	check(not Storeys.over_town(catalogue, app.overlay, layout, tunnel_frame, tunnel_storey) and window.key_storey(TUNNEL) == tunnel_storey
@@ -290,7 +290,7 @@ func wall_top_checks() -> void:
 	var overlay: MapOverlay = app.overlay
 	var layout: MapLayout = catalogue.layout
 	var tops: Array[String] = []
-	for id: String in catalogue.rooms:
+	for id: String in catalogue.room_table.ids():
 		if catalogue.drawn(id) and MapPresentation.wall_top(catalogue, overlay, id):
 			tops.append(id)
 	tops.sort()
@@ -339,7 +339,7 @@ func earth_wall_checks() -> void:
 	var overlay: MapOverlay = app.overlay
 	var layout: MapLayout = catalogue.layout
 	var tops: Array[String] = []
-	for id: String in catalogue.rooms:
+	for id: String in catalogue.room_table.ids():
 		if catalogue.drawn(id) and MapPresentation.earth_wall_top(catalogue, overlay, id):
 			tops.append(id)
 	tops.sort()

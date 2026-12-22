@@ -71,7 +71,7 @@ func run() -> void:
 	app.occupants.party = func() -> Dictionary: return {"players": PLAYERS, "followers": [FOLLOWER]}
 	var measured: int = 0
 	for id: String in ROOMS:
-		if not app.catalogue.rooms.has(id):
+		if not app.catalogue.room_table.has(id):
 			check(false, "room %s is on the map" % id)
 			continue
 		measured += await survey(id)
@@ -115,12 +115,12 @@ func survey(id: String) -> int:
 ## data/props/bridges.json (model_scale, model_yaw) or swapped (decided by Fable, 2026-11-22; FIX.600), or the room below is
 ## set down by a hand statement where the user keeps the model (the Last Bridge, MAPEDIT.1147, HS.697).
 func check_under(id: String) -> void:
-	if not app.catalogue.rooms.has(id):
+	if not app.catalogue.room_table.has(id):
 		check(false, "room %s is on the map" % id)
 		return
 	app.navigator.request_room(id, true)
 	await Probe.settle(self, app)
-	var name: String = str(app.catalogue.rooms[id].get("name", ""))
+	var name: String = app.catalogue.room_table.name_of(id)
 	var deck: Node3D = deck_of(id)
 	if deck == null:
 		check(false, "%s %s has a deck" % [id, name])
@@ -132,7 +132,7 @@ func check_under(id: String) -> void:
 	check(look in ObjectBridges.PLACEHOLDERS or modelled, "%s %s is drawn by its stand-in or its own model: '%s'" % [id, name, look])
 	var to_deck: Transform3D = deck.global_transform.affine_inverse()
 	var below: Array[String] = []
-	for target: String in ExitRule.of_room(app.catalogue.rooms, id, "down"):
+	for target: String in app.catalogue.room_table.leads(id, "down"):
 		if app.window.view_of(target) != null:
 			below.append(target)
 	var hanging: Array[String] = []
@@ -181,7 +181,7 @@ func check_under(id: String) -> void:
 func measure(id: String, mode: String) -> int:
 	var deck: Node3D = deck_of(id)
 	if deck == null:
-		check(false, "%s %s has a deck" % [id, app.catalogue.rooms[id].get("name", "")])
+		check(false, "%s %s has a deck" % [id, app.catalogue.room_table.name_of(id)])
 		return 0
 	var rect: Rect2 = ObjectBridges.deck_rect(deck)
 	var half := Vector2(rect.size.x, rect.size.y) * 0.5
@@ -190,7 +190,7 @@ func measure(id: String, mode: String) -> int:
 	if id == "118677":
 		check(deck is RoomObjectView and (deck as RoomObjectView).turn != 0, "%s turns a corner (an L)" % id)
 	var to_deck: Transform3D = deck.global_transform.affine_inverse()
-	var name: String = str(app.catalogue.rooms[id].get("name", ""))
+	var name: String = app.catalogue.room_table.name_of(id)
 	var count: int = 0
 	var worst: float = -INF
 	var figures: Array = [["the player", app.actor]]

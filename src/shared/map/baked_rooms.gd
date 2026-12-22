@@ -69,7 +69,7 @@ static func looks(catalogue: MapCatalogue) -> Callable:
 func baked(catalogue: MapCatalogue) -> bool:
 	if rows != null:
 		return true
-	if not _unbaked_told and not catalogue.rooms.is_empty():
+	if not _unbaked_told and not catalogue.room_table.is_empty():
 		_unbaked_told = true
 		push_error("BakedRooms: the map holds no baked room rows (rooms.json.gz): run the bake (a made-up map: BakedFixture.rooms()); every room fact answers its type's empty value")
 	return false

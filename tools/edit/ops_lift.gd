@@ -39,7 +39,7 @@ static func lift(ops: GeometryOps, group: Array[String], sel: EditSelection) -> 
 static func lifted_rooms(ops: GeometryOps) -> Array[String]:
 	var rooms: Array[String] = []
 	for room: Variant in ops.lifted.get("rooms", []):
-		if ops.catalogue.rooms.has(str(room)):
+		if ops.catalogue.room_table.has(str(room)):
 			rooms.append(str(room))
 	return rooms
 
@@ -75,7 +75,7 @@ static func put_front(ops: GeometryOps, id: StringName, sel: EditSelection) -> G
 		return GeometryOps.refused(&"invalid_value", "%s is a group, which has no Portal; mput X Y puts rooms beside its rooms." % ops.space_name(id), [id], sel)
 	var way: Dictionary = ops.layout.front_way(id)
 	var outside: String = str(way.get("room", ""))
-	if outside.is_empty() or not ops.catalogue.rooms.has(outside):
+	if outside.is_empty() or not ops.catalogue.room_table.has(outside):
 		return GeometryOps.refused(&"invalid_value", "%s has no way in, so no front Portal to put rooms in front of." % ops.space_name(id), [id], sel)
 	var parent: StringName = ops.layout.space(id).get("parent", MapLayout.WORLD)
 	var footprint: Dictionary = OpsPortals.footprint_now(ops, id)

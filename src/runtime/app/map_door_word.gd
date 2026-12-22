@@ -22,7 +22,7 @@ const ANY_DOOR: String = "exit"
 ## Whether the client may name or offer the door of room `id`'s way `direction`: a door the map knows, a hidden one
 ## only with Discovery off or once found under "found".
 static func offered(catalogue: MapCatalogue, id: String, direction: String, door_names: String) -> bool:
-	if catalogue == null or not catalogue.rooms.has(id):
+	if catalogue == null or not catalogue.room_table.has(id):
 		return false
 	var entry: Dictionary = catalogue.exits_of(id).get(direction, {})
 	if not ExitRule.map_door(entry):
@@ -53,7 +53,7 @@ static func first_secret_way(catalogue: MapCatalogue, id: String, door_names: St
 ## The ways of room `id` whose doors the client offers (offered()), in the map's order.
 static func offered_ways(catalogue: MapCatalogue, id: String, door_names: String) -> Array[String]:
 	var ways: Array[String] = []
-	if catalogue == null or not catalogue.rooms.has(id):
+	if catalogue == null or not catalogue.room_table.has(id):
 		return ways
 	for direction: String in catalogue.exits_of(id):
 		if offered(catalogue, id, direction, door_names):

@@ -43,7 +43,7 @@ static func mouth_of(catalogue: MapCatalogue, record: Dictionary, way: Dictionar
 	if way.has(BankMouth.SILL):
 		return BANK if not is_nan(seat_of(catalogue, record, way).x) else ""
 	var outside: String = str(way.get("room", ""))
-	if not catalogue.rooms.has(outside):
+	if not catalogue.room_table.has(outside):
 		return ""
 	var mouth: String = str(BakedEdges.portal_on(catalogue, outside, str(way.get("dir", "")), str(record.get("id", ""))).get("mouth", ""))
 	return laid_value(mouth, KeptClear.mouth_seats(catalogue), "%s:%s" % [outside, str(way.get("dir", ""))])
@@ -164,7 +164,7 @@ static func look_of(catalogue: MapCatalogue, record: Dictionary, way: Dictionary
 static func town_across(catalogue: MapCatalogue, way: Dictionary) -> bool:
 	var room: String = str(way.get("room", ""))
 	var side: int = SIDES.find(str(way.get("dir", "")))
-	if not catalogue.rooms.has(room) or side < 0:
+	if not catalogue.room_table.has(room) or side < 0:
 		return false
 	var layout: MapLayout = catalogue.layout
 	var rect: Rect2 = layout.rect_of(room)

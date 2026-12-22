@@ -68,7 +68,7 @@ func run() -> void:
 		if str(layout.space(key).get("stairwell_model", "")) != CATACOMB:
 			continue
 		var anchor_room: String = str(layout.front_way(key).get("room", ""))
-		if anchor_room.is_empty() or not app.catalogue.rooms.has(anchor_room):
+		if anchor_room.is_empty() or not app.catalogue.room_table.has(anchor_room):
 			print("The catacomb of %s has no anchor room: %s" % [key, layout.front_way(key)])
 			continue
 		app.navigator.request_room(anchor_room, true)

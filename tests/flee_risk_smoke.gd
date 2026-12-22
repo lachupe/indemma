@@ -22,7 +22,7 @@ func _initialize() -> void:
 	call_deferred("run")
 
 func add_exit(map: MapCatalogue, from: String, direction: String, to: String, flags: Array = ["EXIT"]) -> void:
-	map.rooms[from]["exits"][direction] = {"flags": flags, "door_flags": [], "door_name": "", "outgoing": [to]}
+	map.room_table.set_exit(from, direction, {"flags": flags, "door_flags": [], "door_name": "", "outgoing": [to]})
 
 func run() -> void:
 	var map := MapCatalogue.new()

@@ -295,7 +295,7 @@ func phases(places: PackedStringArray) -> void:
 	for place: String in places:
 		var name: String = place.get_slice(":", 0)
 		var id: String = place.get_slice(":", 1)
-		if not app.catalogue.rooms.has(id):
+		if not app.catalogue.room_table.has(id):
 			print("PHASES %s %s: no room %s" % [label, name, id])
 			continue
 		window.resting_pool.flush_resting()
@@ -378,7 +378,7 @@ func building_ahead() -> bool:
 
 ## The room a step from `from` leads to: the map's exit, the room the game's own step takes; "" for none.
 func step_from(from: String, direction: String) -> String:
-	var targets: Array[String] = ExitRule.of_room(app.catalogue.rooms, from, direction)
+	var targets: Array[String] = app.catalogue.room_table.leads(from, direction)
 	for target: String in targets:
 		if not MapPresentation.is_deathtrap(app.catalogue, target):
 			return target
@@ -412,7 +412,7 @@ func route_legs(stops: PackedStringArray) -> Array:
 	for id: String in path:
 		var taken: String = ""
 		for direction: String in DIRECTIONS:
-			if id in ExitRule.of_room(app.catalogue.rooms, at, direction):
+			if id in app.catalogue.room_table.leads(at, direction):
 				taken = direction
 				break
 		if taken != way or legs.is_empty():
@@ -456,7 +456,7 @@ func way_to(from: String, to: String) -> Array[String]:
 		var here: String = queue[head]
 		head += 1
 		for direction: String in DIRECTIONS:
-			for target: String in ExitRule.of_room(catalogue.rooms, here, direction):
+			for target: String in catalogue.room_table.leads(here, direction):
 				if not came.has(target) and not MapPresentation.is_deathtrap(catalogue, target):
 					came[target] = here
 					queue.append(target)
@@ -502,7 +502,7 @@ static func median(values: PackedFloat64Array, share: float = 0.5) -> float:
 
 func walk(name: String, start: String, legs: Array) -> void:
 	var window: MapWindow = app.window
-	if not app.catalogue.rooms.has(start):
+	if not app.catalogue.room_table.has(start):
 		print("WALK %s %s: no room %s" % [label, name, start])
 		return
 	# What the rooms built from here on cost the main thread, each (RoomPhases): a room built in steps counts what the
@@ -555,7 +555,7 @@ func walk(name: String, start: String, legs: Array) -> void:
 			var from: String = app.body_view.body_room
 			for id: String in leg:
 				for direction: String in DIRECTIONS:
-					if id in ExitRule.of_room(app.catalogue.rooms, from, direction):
+					if id in app.catalogue.room_table.leads(from, direction):
 						app.navigator.move_sent(direction)
 						break
 				from = id

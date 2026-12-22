@@ -163,7 +163,7 @@ func start(catalogue: MapCatalogue, overlay: MapOverlay, near: String, buildings
 		_to_piece.reverse()
 	if prepare_walls:
 		settle_knowledge(catalogue)
-		for id: String in catalogue.rooms:
+		for id: String in catalogue.room_table.ids():
 			_to_close.append(id)
 		_to_close.reverse()
 
@@ -294,7 +294,7 @@ func step(until: int, block: bool = false) -> void:
 	took_ms = Time.get_ticks_msec() - started_ms
 
 func _start_faces(catalogue: MapCatalogue) -> void:
-	for id: Variant in catalogue.rooms:
+	for id: Variant in catalogue.room_table.ids():
 		_face_ids.append(str(id))
 		_face_floors.append(_floor_of(str(id)))
 	_face_made.resize(_face_ids.size())

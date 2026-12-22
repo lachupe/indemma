@@ -140,8 +140,8 @@ static func quick_patch(overlay: MapOverlay, path: String, group: String, key: S
 		return null
 	var keys: Array[String] = [key]
 	var catalogue: MapCatalogue = overlay.bound_to
-	if group == "rooms" and catalogue != null and catalogue.rooms.has(key):
-		var server: String = str(catalogue.rooms[key].get("server_id", ""))
+	if group == "rooms" and catalogue != null and catalogue.room_table.has(key):
+		var server: String = catalogue.room_table.server_of(key)
 		if not server.is_empty():
 			keys.append(OverlayKeys.SERVER_PREFIX + server)
 		var stored: String = catalogue.stable_key(key)

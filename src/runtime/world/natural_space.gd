@@ -32,9 +32,9 @@ static func of(catalogue: MapCatalogue, record: Dictionary, members: Array) -> b
 	var rock: bool = true
 	for member: Variant in members:
 		var id: String = str(member)
-		if not catalogue.rooms.has(id):
+		if not catalogue.room_table.has(id):
 			continue
-		var name: String = str(catalogue.rooms[id].get("name", "")).to_lower()
+		var name: String = catalogue.room_table.name_of(id).to_lower()
 		var land: String = catalogue.field(id, "terrain", "")
 		if Vocab.has_terrain("town", land) or not land in ROCK_LANDS or built_words.search(name) != null:
 			return false

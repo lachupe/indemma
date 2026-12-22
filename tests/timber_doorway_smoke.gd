@@ -15,8 +15,8 @@ func run() -> void:
 		var at: int = int(id) - 10
 		LayoutOrder.add_room(map, id, Vector3i(0, at * 4, 0), "INDOORS", {}, {"area": "Hamlet"})
 		LayoutOrder.add_room(map, str(int(id) + 10), Vector3i(1, at * 4, 0), "FIELD", {}, {"area": "Hamlet"})
-		map.rooms[id]["exits"]["east"] = {"flags": ["EXIT", "DOOR"], "door_flags": [], "door_name": names[id], "outgoing": [str(int(id) + 10)]}
-		map.rooms[str(int(id) + 10)]["exits"]["west"] = {"flags": ["EXIT", "DOOR"], "door_flags": [], "door_name": names[id], "outgoing": [id]}
+		map.room_table.set_exit(id, "east", {"flags": ["EXIT", "DOOR"], "door_flags": [], "door_name": names[id], "outgoing": [str(int(id) + 10)]})
+		map.room_table.set_exit(str(int(id) + 10), "west", {"flags": ["EXIT", "DOOR"], "door_flags": [], "door_name": names[id], "outgoing": [id]})
 		overlay.set_room_entry(id, {"materials": {"walls": "rough_stone" if id == "15" else "timber"}})
 	LayoutSpaces.apply_spaces(map.layout, {}, null, {})
 	check_eq(BakedFixture.layout(map, overlay), "", "the made-up map's layout is baked")

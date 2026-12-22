@@ -546,7 +546,7 @@ func check_rocks() -> void:
 	var by_terrain: Dictionary[String, Dictionary] = {}
 	var rooms: Array[String] = []
 	var counts: Dictionary[String, int] = {}
-	var ids: Array = catalogue.rooms.keys()
+	var ids: Array = catalogue.room_table.ids()
 	ids.sort()
 	for id: String in ids:
 		var kind: String = catalogue.layout.terrain_of(id)
@@ -638,7 +638,7 @@ func shaded_albedo(mesh: Mesh, surface: int, material: ShaderMaterial) -> float:
 
 func check_roofs() -> void:
 	var layout: MapLayout = catalogue.layout
-	var town: Array = catalogue.rooms.keys().filter(func(id: String) -> bool: return catalogue.field(id, "area", "") == TOWN_AREA)
+	var town: Array = catalogue.room_table.ids().filter(func(id: String) -> bool: return catalogue.field(id, "area", "") == TOWN_AREA)
 	var keys: Dictionary[String, bool] = buildings.keys_among(town)
 	var window := MapWindow.new()
 	window.catalogue = catalogue

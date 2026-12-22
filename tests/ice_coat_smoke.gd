@@ -126,7 +126,7 @@ func run() -> void:
 	check(crypt > 0.0 and crypt <= IceCoat.SPARED_MOST and warm > 0.0 and warm <= IceCoat.WARM_MOST,
 		"and less: the Crypt Entrance, spared, a frost (%.2f); the warm Dark Cavern a touch (%.2f)" % [crypt, warm])
 	var outside: Array[String] = []
-	for id: Variant in catalogue.rooms:
+	for id: Variant in catalogue.room_table.ids():
 		if layout.frame_of(str(id)) != frame and IceCoat.amount_of(catalogue, str(id)) != 0.0:
 			outside.append(str(id))
 	check(outside.is_empty(), "No room outside the space gets ice: %s" % [outside])

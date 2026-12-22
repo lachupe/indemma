@@ -5,8 +5,8 @@ var failed: bool = false
 
 func add_exit(map: MapCatalogue, from: String, direction: String, to: String, flags: Array = ["EXIT"],
 		door_flags: Array = [], door_name: String = "") -> void:
-	map.rooms[from]["exits"][direction] = {"flags": flags, "door_flags": door_flags, "door_name": door_name,
-		"outgoing": [to]}
+	map.room_table.set_exit(from, direction, {"flags": flags, "door_flags": door_flags, "door_name": door_name,
+		"outgoing": [to]})
 
 func small_map(overlay: MapOverlay) -> MapCatalogue:
 	var map := MapCatalogue.new()

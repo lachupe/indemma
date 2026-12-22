@@ -79,7 +79,7 @@ static func of(ways: BakedEdges, on_layout: MapLayout = null) -> SidePieces:
 	return made
 
 static func off_land(catalogue: MapCatalogue, id: String, layout: MapLayout = null) -> bool:
-	return not id.is_empty() and catalogue.rooms.has(id) and place_of(catalogue, id, layout) == "local"
+	return not id.is_empty() and catalogue.room_table.has(id) and place_of(catalogue, id, layout) == "local"
 
 const DRAWN_KINDS: PackedStringArray = [EdgeWay.CLOSED, EdgeWay.VOID, EdgeWay.OPENING, EdgeWay.DRAWN]
 
@@ -90,7 +90,7 @@ static func framed_here(catalogue: MapCatalogue, key: String, layout: MapLayout 
 		var id: String = half.get_slice(":", 0)
 		if id.is_empty():
 			continue
-		if not catalogue.rooms.has(id):
+		if not catalogue.room_table.has(id):
 			return false
 		frames[laid.frame_of(id)] = true
 	return frames.size() <= 1
@@ -200,7 +200,7 @@ static func shared_viewers(catalogue: MapCatalogue, rooms: PackedStringArray, ow
 		return owners
 	var layout := catalogue.layout
 	for id: String in rooms:
-		if not layout.rooms.has(id) or not BakedRooms.flag(catalogue, id, "encloses"):
+		if not layout.room_table.has(id) or not BakedRooms.flag(catalogue, id, "encloses"):
 			return owners
 	if layout.frame_of(rooms[0]) != layout.frame_of(rooms[1]) or layout.storey_of(rooms[0]) != layout.storey_of(rooms[1]):
 		return owners

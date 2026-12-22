@@ -63,7 +63,7 @@ func at_inn() -> bool:
 		return inn_override
 	var here: String = ports.body_view.body_room
 	var catalogue: MapCatalogue = ports.map.catalogue()
-	if catalogue != null and not ports.map.loading() and catalogue.rooms.has(here) \
+	if catalogue != null and not ports.map.loading() and catalogue.room_table.has(here) \
 			and "innkeeper" in BakedRooms.ids(catalogue, here, "keepers"):
 		return true
 	var keepers: Contexts.NotableMobsScript = ports.ui.keepers()

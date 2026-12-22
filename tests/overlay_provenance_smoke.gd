@@ -101,7 +101,7 @@ func run() -> void:
 		check(not layers.has("pandora.json") and not layers.has("readings_ways.json") and hand >= 0
 			and "(readings_ways.json, retired 2026-10-24)" in str(overlay.field_sources(through_ways)["local"][hand]["value"]),
 			"a ways reading's position is the hand layer's, its origin in its evidence: %s" % [summary(position)])
-	var ceiling: String = str(map.server_ids.get("16492833", ""))
+	var ceiling: String = map.room_table.by_server("16492833")
 	if check_room(map, ceiling, "mume:16492833"):
 		var rise: Array = overlay.field_sources(ceiling).get("ceiling_rise", [])
 		check(rise.size() == 2 and str(rise[0]["layer"]) == "readings_ceilings.json" and str(rise[1]["layer"]) == "readings.json"
@@ -109,7 +109,7 @@ func run() -> void:
 			"readings.json's ceiling_rise 6 over the ceiling reading's 8: %s" % [summary(rise)])
 		var note: Array = overlay.field_sources(ceiling).get("note", [])
 		check(note.size() >= 2 and bool(note[note.size() - 1]["won"]), "a note set by several layers has one winner, the last: %s" % [summary(note)])
-	var sided: String = str(map.server_ids.get("3578932", ""))
+	var sided: String = map.room_table.by_server("3578932")
 	if check_room(map, sided, "mume:3578932"):
 		var sources: Dictionary = overlay.field_sources(sided)
 		var east: Array = sources.get("boundaries.east", [])
@@ -140,12 +140,12 @@ func run() -> void:
 			check(OverlayIO.same(won.get("value"), value_of(resolved, field)), "%s resolved %s: the winner is resolve()'s value" % [sided, field])
 		check(layers.has("terrain") or layers.has("region"), "resolve() names a terrain or region stage: %s" % [layers.keys()])
 		check(str(winner(stages.get("note", []))["layer"]) == OverlayProvenance.UNSAVED, "the room's own unsaved note wins in resolve() too")
-		print("resolved sources of %s (%s): %s" % [sided, map.rooms[sided]["name"], ", ".join(PackedStringArray(stages.keys().slice(0, 12)))])
+		print("resolved sources of %s (%s): %s" % [sided, map.room_table.name_of(sided), ", ".join(PackedStringArray(stages.keys().slice(0, 12)))])
 	end_test(1 if failed else 0)
 
 func check_room(map: MapCatalogue, id: String, key: String) -> bool:
-	check(not id.is_empty() and map.rooms.has(id), "room %s is in the map" % key)
-	return not id.is_empty() and map.rooms.has(id)
+	check(not id.is_empty() and map.room_table.has(id), "room %s is in the map" % key)
+	return not id.is_empty() and map.room_table.has(id)
 
 func one_winner(sources: Dictionary, id: String) -> void:
 	for field: String in sources:

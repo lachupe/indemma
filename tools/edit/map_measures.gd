@@ -28,7 +28,7 @@ static func measure(catalogue: MapCatalogue, layout: MapLayout, overlay: MapOver
 		chosen[normal_area(name)] = true
 	var area_of: Dictionary[String, String] = {}
 	var known: Dictionary[String, bool] = {}
-	for id: String in catalogue.rooms:
+	for id: String in catalogue.room_table.ids():
 		area_of[id] = room_area(catalogue, id)
 		known[normal_area(area_of[id])] = true
 	var unknown: PackedStringArray = []
@@ -63,7 +63,7 @@ static func measure(catalogue: MapCatalogue, layout: MapLayout, overlay: MapOver
 	census = kept(census, chosen)
 	var totals: Dictionary = blank_counts()
 	var by_area: Dictionary = {}
-	for id: String in catalogue.rooms:
+	for id: String in catalogue.room_table.ids():
 		if chosen.is_empty() or chosen.has(normal_area(area_of[id])):
 			totals["rooms"] += 1
 			add(by_area, [area_of[id]], chosen, "rooms", 1)
@@ -152,7 +152,7 @@ static func measure(catalogue: MapCatalogue, layout: MapLayout, overlay: MapOver
 static func unclaimed_strips(catalogue: MapCatalogue, layout: MapLayout, area_of: Dictionary[String, String]) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	var ids: Array[String] = []
-	ids.assign(catalogue.rooms.keys())
+	ids.assign(catalogue.room_table.ids())
 	ids.sort()
 	for id: String in ids:
 		if layout.deathtrap(id) or catalogue.field(id, "terrain", "") != "CITY":
@@ -166,18 +166,18 @@ static func unclaimed_strips(catalogue: MapCatalogue, layout: MapLayout, area_of
 
 static func jumps(catalogue: MapCatalogue, layout: MapLayout, area_of: Dictionary[String, String]) -> Array[Dictionary]:
 	var pairs: Dictionary[String, Dictionary] = {}
-	for id: String in catalogue.rooms:
+	for id: String in catalogue.room_table.ids():
 		if layout.deathtrap(id):
 			continue
 		var frame: StringName = layout.frame_of(id)
 		var cell: Vector3i = layout.cell_of(id)
-		var exits: Dictionary = catalogue.rooms[id]["exits"]
+		var exits: Dictionary = catalogue.room_table.exits(id)
 		for direction: String in exits:
 			var side: int = Grid.SIDES.find(direction)
 			if side < 0 and direction != "up" and direction != "down":
 				continue
 			var flags: Array = TypedRead.arr(TypedRead.dict_of(exits[direction]), "flags")
-			for target: String in ExitRule.of_room(catalogue.rooms, id, direction):
+			for target: String in catalogue.room_table.leads(id, direction):
 				if target == id or layout.deathtrap(target) or layout.frame_of(target) != frame:
 					continue
 				if side >= 0:
@@ -239,7 +239,7 @@ static func beside_any(layout: MapLayout, id: String, other: String) -> bool:
 
 static func leads(catalogue: MapCatalogue, from: String, to: String) -> bool:
 	for direction: String in DIRECTIONS:
-		if to in ExitRule.of_room(catalogue.rooms, from, direction):
+		if to in catalogue.room_table.leads(from, direction):
 			return true
 	return false
 
@@ -256,21 +256,21 @@ static func unstackable(layout: MapLayout, space_area: Dictionary[StringName, St
 
 static func far_rooms(catalogue: MapCatalogue, layout: MapLayout, area_of: Dictionary[String, String]) -> Array[Dictionary]:
 	var incoming: Dictionary[String, Array] = {}
-	for id: String in catalogue.rooms:
+	for id: String in catalogue.room_table.ids():
 		for direction: String in DIRECTIONS:
-			for target: String in ExitRule.of_room(catalogue.rooms, id, direction):
+			for target: String in catalogue.room_table.leads(id, direction):
 				if not incoming.has(target):
 					incoming[target] = []
 				(incoming[target] as Array).append(id)
 	var found: Array[Dictionary] = []
-	for id: String in catalogue.rooms:
+	for id: String in catalogue.room_table.ids():
 		if layout.deathtrap(id):
 			continue
 		var frame: StringName = layout.frame_of(id)
 		var joined: Array[String] = []
 		var candidates: Array = []
 		for direction: String in DIRECTIONS:
-			candidates.append_array(ExitRule.of_room(catalogue.rooms, id, direction))
+			candidates.append_array(catalogue.room_table.leads(id, direction))
 		candidates.append_array(TypedRead.arr_of(incoming.get(id, [])))
 		for other: Variant in candidates:
 			var room: String = str(other)
@@ -322,7 +322,7 @@ static func split_places(catalogue: MapCatalogue, layout: MapLayout, space_area:
 		var joined: int = 0
 		for room: String in owner:
 			for direction: String in DIRECTIONS:
-				for target: String in ExitRule.of_room(catalogue.rooms, room, direction):
+				for target: String in catalogue.room_table.leads(room, direction):
 					if owner.has(target) and owner[target] != owner[room]:
 						joined += 1
 		var nested: bool = false
@@ -340,7 +340,7 @@ static func split_places(catalogue: MapCatalogue, layout: MapLayout, space_area:
 static func holes_and_vacated(catalogue: MapCatalogue, layout: MapLayout, area_of: Dictionary[String, String]) -> Dictionary:
 	var filled: Dictionary[Vector3i, bool] = {}
 	var world: Array[String] = []
-	for id: String in catalogue.rooms:
+	for id: String in catalogue.room_table.ids():
 		if layout.frame_of(id) != MapLayout.WORLD:
 			continue
 		world.append(id)
@@ -407,7 +407,7 @@ static func holes_and_vacated(catalogue: MapCatalogue, layout: MapLayout, area_o
 	for cell: Vector3i in SpaceNesting.holes(layout, MapLayout.WORLD):
 		masses[cell] = true
 	var left: Dictionary[Vector3i, Dictionary] = {}
-	for id: String in catalogue.rooms:
+	for id: String in catalogue.room_table.ids():
 		var frame: StringName = layout.space_of(id)
 		var by: String = "space"
 		if frame == MapLayout.WORLD:
@@ -443,7 +443,7 @@ static func holes_and_vacated(catalogue: MapCatalogue, layout: MapLayout, area_o
 static func claimed_twice(catalogue: MapCatalogue, layout: MapLayout, area_of: Dictionary[String, String],
 		space_area: Dictionary[StringName, String]) -> Array[Dictionary]:
 	var found: Dictionary[String, Dictionary] = {}
-	for id: String in catalogue.rooms:
+	for id: String in catalogue.room_table.ids():
 		var frame: StringName = layout.frame_of(id)
 		for cell: Vector3i in RoomPositions.covered_cells(layout, id):
 			var there: Array = claimants(layout, frame, cell)
@@ -555,7 +555,7 @@ static func stale_positions(catalogue: MapCatalogue, layout: MapLayout, area_of:
 	var found: Array[Dictionary] = []
 	for entry: Dictionary in (entries if entries is Array else layout.places.stale):
 		var id: String = str(entry.get("room", ""))
-		found.append({"room": id, "key": SpaceRead.key_of(layout, id) if catalogue.rooms.has(id) else id,
+		found.append({"room": id, "key": SpaceRead.key_of(layout, id) if catalogue.room_table.has(id) else id,
 			"name": room_name(catalogue, id), "reason": str(entry.get("reason", "")), "frame": str(entry.get("frame", "")),
 			"text": str(entry.get("text", "")), "areas": [area_of.get(id, NO_AREA)]})
 	found.sort_custom(func(x: Dictionary, y: Dictionary) -> bool:
@@ -588,9 +588,9 @@ static func dead_items(catalogue: MapCatalogue, layout: MapLayout, given: Varian
 		var entry: Dictionary = value if value is Dictionary else {"reason": str(value)}
 		var named: String = str(entry.get("room", entry.get("key", entry.get("id", ""))))
 		var id: String = named
-		if not catalogue.rooms.has(id):
+		if not catalogue.room_table.has(id):
 			id = MapLayout.resolve_key(layout, named)
-		found.append({"room": id, "key": SpaceRead.key_of(layout, id) if catalogue.rooms.has(id) else named,
+		found.append({"room": id, "key": SpaceRead.key_of(layout, id) if catalogue.room_table.has(id) else named,
 			"name": room_name(catalogue, id), "reason": str(entry.get("reason", "")),
 			"detail": JSON.stringify(entry, "", true), "areas": [area_of.get(id, NO_AREA)]})
 	found.sort_custom(func(x: Dictionary, y: Dictionary) -> bool:
@@ -716,4 +716,4 @@ static func cell_json(cell: Vector3i) -> Array:
 	return [cell.x, cell.y, cell.z]
 
 static func room_name(catalogue: MapCatalogue, id: String) -> String:
-	return str(catalogue.rooms[id].get("name", "")) if catalogue.rooms.has(id) else ""
+	return catalogue.room_table.name_of(id) if catalogue.room_table.has(id) else ""

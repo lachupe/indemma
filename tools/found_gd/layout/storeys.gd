@@ -45,12 +45,12 @@ static func over_town(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapL
 				continue
 			if not town_under(catalogue, overlay, layout, room).is_empty():
 				return true
-			for foot: String in ExitRule.of_room(catalogue.rooms, room, "down"):
+			for foot: String in catalogue.room_table.leads(room, "down"):
 				if layout.frame_of(foot) != frame or layout.storey_of(foot) != storey - 1:
 					continue
 				if layout.realised(foot) or layout.deathtrap(foot) or SkyRule.on(catalogue, overlay, layout).sky(foot) == SkyRule.UNDERGROUND:
 					continue
-				if room in ExitRule.of_room(catalogue.rooms, foot, "up") and not town_under(catalogue, overlay, layout, foot, 0).is_empty():
+				if room in catalogue.room_table.leads(foot, "up") and not town_under(catalogue, overlay, layout, foot, 0).is_empty():
 					return true
 			for under: Variant in RectIndex.below(layout, room):
 				var lower: String = str(under)
@@ -77,9 +77,9 @@ static func town_under(catalogue: MapCatalogue, overlay: MapOverlay, layout: Map
 static func street(catalogue: MapCatalogue, layout: MapLayout, id: String) -> bool:
 	if layout.terrain_of(id) in TOWN_GROUND:
 		return true
-	if not catalogue.rooms.has(id):
+	if not catalogue.room_table.has(id):
 		return false
-	var exits: Dictionary = catalogue.rooms[id].get("exits", {})
+	var exits: Dictionary = catalogue.room_table.exits(id)
 	for direction: Variant in exits:
 		var entry: Variant = exits[direction]
 		if entry is Dictionary and "ROAD" in ((entry as Dictionary).get("flags", []) as Array):
@@ -402,12 +402,12 @@ static func vertical_ways(catalogue: MapCatalogue, overlay: MapOverlay, record: 
 	var way: String = str(front.get("dir", ""))
 	var front_room: String = str(front.get("room", ""))
 	var entrance: String = str(front.get("to", ""))
-	if not way in MapLayout.VERTICAL or not catalogue.rooms.has(front_room):
+	if not way in MapLayout.VERTICAL or not catalogue.room_table.has(front_room):
 		return {}
 	var asked: Array[String] = [way]
 	var result: Dictionary = {"outside": RoomLayout.resolve(catalogue, overlay, front_room, asked, cache, layout).get("exit:" + way, {})}
 	var back: String = "down" if way == "up" else "up"
-	if catalogue.rooms.has(entrance) and front_room in ExitRule.of_room(catalogue.rooms, entrance, back):
+	if catalogue.room_table.has(entrance) and front_room in catalogue.room_table.leads(entrance, back):
 		var returning: Array[String] = [back]
 		result["inside"] = RoomLayout.resolve(catalogue, overlay, entrance, returning, cache, layout).get("exit:" + back, {})
 	return result
@@ -416,7 +416,7 @@ static func vertical_seating(layout: MapLayout) -> Array[StringName]:
 	var seating: Array[StringName] = []
 	for id: StringName in layout.frames.order:
 		var front: Dictionary = layout.front_way(id)
-		if str(front.get("dir", "")) in MapLayout.VERTICAL and layout.rooms.has(str(front.get("room", ""))):
+		if str(front.get("dir", "")) in MapLayout.VERTICAL and layout.room_table.has(str(front.get("room", ""))):
 			seating.append(id)
 	return seating
 

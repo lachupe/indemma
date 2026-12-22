@@ -538,7 +538,7 @@ func check_baked(catalogue: MapCatalogue, layout: MapLayout, surface: WorldSurfa
 	var index: int = 0
 	for id: String in rooms:
 		index += 1
-		if index % step != 0 or not catalogue.rooms.has(id) or layout.frame_of(id) != MapLayout.WORLD or layout.storey_of(id) != 0:
+		if index % step != 0 or not catalogue.room_table.has(id) or layout.frame_of(id) != MapLayout.WORLD or layout.storey_of(id) != 0:
 			continue
 		var middle: Vector2 = layout.rect_of(id).get_center()
 		var got: float = layout.ground.at(middle.x * 16.0, -middle.y * 16.0)
@@ -552,7 +552,7 @@ func check_baked(catalogue: MapCatalogue, layout: MapLayout, surface: WorldSurfa
 	var decks: int = 0
 	var deck_off: PackedStringArray = []
 	for id: String in surface.room_fixed:
-		if not catalogue.rooms.has(id) or layout.frame_of(id) != MapLayout.WORLD or layout.realised(id):
+		if not catalogue.room_table.has(id) or layout.frame_of(id) != MapLayout.WORLD or layout.realised(id):
 			continue
 		decks += 1
 		var want: float = float((surface.room_fixed[id] as Dictionary)["floor"]) - layout.storey_of(id) * Grid.LEVEL_HEIGHT
@@ -563,7 +563,7 @@ func check_baked(catalogue: MapCatalogue, layout: MapLayout, surface: WorldSurfa
 	var wet: PackedStringArray = []
 	var waters: int = 0
 	for id: String in surface.water_rooms:
-		if not catalogue.rooms.has(id) or layout.frame_of(id) != MapLayout.WORLD or layout.storey_of(id) != 0 or (layout.realised(id) and not layout.ground.baked_land_room(id)):
+		if not catalogue.room_table.has(id) or layout.frame_of(id) != MapLayout.WORLD or layout.storey_of(id) != 0 or (layout.realised(id) and not layout.ground.baked_land_room(id)):
 			continue
 		waters += 1
 		if absf(layout.ground.room_floor(id) - surface.water_level_of(id)) > 0.001:
@@ -589,9 +589,9 @@ func part_e(map_path: String) -> void:
 	# Today's data first: every cell's middle through at() is what land_at() gave.
 	var before: Dictionary = {}
 	var sample: Array[String] = []
-	var step: int = maxi(catalogue.rooms.size() / 130, 1)
+	var step: int = maxi(catalogue.room_table.size() / 130, 1)
 	var index: int = 0
-	for id: String in catalogue.rooms:
+	for id: String in catalogue.room_table.ids():
 		index += 1
 		if index % step != 0 or layout.frame_of(id) != MapLayout.WORLD or layout.realised(id) or layout.storey_of(id) != 0 \
 				or layout.dims_of(id) != Vector2.ONE:
@@ -659,7 +659,7 @@ func part_e(map_path: String) -> void:
 				layout.ground.reach_level(id), layout.ground.is_fixed(id)])
 	check(floors_ok == sample.size(), "floor_of() is at() at the room's middle on storey 0, a room of water its reach's level (%d rooms): %s" % [floors_ok, floors_off])
 	var upstairs: String = ""
-	for id: String in catalogue.rooms:
+	for id: String in catalogue.room_table.ids():
 		if layout.frame_of(id) == MapLayout.WORLD and not layout.realised(id) and layout.storey_of(id) != 0 \
 				and is_nan(surface.atop_floor(id)) and not surface.water_decks.has(id) and not surface.room_fixed.has(id):
 			upstairs = id
@@ -713,7 +713,7 @@ func part_e(map_path: String) -> void:
 	var ways: int = 0
 	var other: int = 0
 	var out_of: Array[String] = []
-	for id: String in catalogue.rooms:
+	for id: String in catalogue.room_table.ids():
 		var cell_id: Vector3i = layout.cell_of(id)
 		if cell_id.x < 430 or cell_id.x > 470 or cell_id.y < -75 or cell_id.y > -40 or not TerrainFacts.grid_floor(layout, id) \
 				or MapPresentation.is_indoor(catalogue, overlay, id, layout):

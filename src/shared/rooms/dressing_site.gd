@@ -73,7 +73,7 @@ static func of(catalogue: MapCatalogue, overlay: MapOverlay, room: String, facts
 	var layout: MapLayout = catalogue.layout
 	site.id = room
 	site.key = OverlayKeys.stable_key(catalogue, room)
-	site.name = str(catalogue.rooms.get(room, {}).get("name", ""))
+	site.name = catalogue.room_table.name_of(room)
 	site.terrain = BakedRooms.word(catalogue, room, "floor_terrain")
 	site.patch = overlay.resolve(catalogue, room) if overlay != null else {}
 	site.variant = TerrainPlacing.variant_of(catalogue, room, site.terrain, site.patch)

@@ -59,7 +59,7 @@ static func floor_look(catalogue: MapCatalogue, overlay: MapOverlay, id: String)
 
 ## The room's `materials`, from its own entry, or {}.
 static func materials_of(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> Dictionary:
-	if id.is_empty() or not catalogue.rooms.has(id):
+	if id.is_empty() or not catalogue.room_table.has(id):
 		return {}
 	var found: Variant = overlay.resolve(catalogue, id).get("materials")
 	return with_look(catalogue, id, (found as Dictionary).duplicate()) if found is Dictionary else {}
@@ -89,7 +89,7 @@ static func wearing_of(catalogue: MapCatalogue, overlay: MapOverlay, rooms: Arra
 	var roofed: bool = false
 	for room: Variant in rooms:
 		var id: String = str(room)
-		if id.is_empty() or not catalogue.rooms.has(id):
+		if id.is_empty() or not catalogue.room_table.has(id):
 			continue
 		var patch: Dictionary = overlay.resolve(catalogue, id)
 		if found.is_empty() and patch.get("materials") is Dictionary:

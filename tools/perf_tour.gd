@@ -121,9 +121,9 @@ func land_words(before: Dictionary) -> String:
 
 func run_leg(leg: Dictionary, first: bool) -> void:
 	var start: String = str(leg["start"])
-	if not app.catalogue.rooms.has(start):
+	if not app.catalogue.room_table.has(start):
 		start = app.navigator.resolve_reference(start)
-	if not app.catalogue.rooms.has(start):
+	if not app.catalogue.room_table.has(start):
 		print("TOUR %s leg=%s: no room %s" % [label, leg["name"], leg["start"]])
 		return
 	_leg = new_stats()
@@ -197,7 +197,7 @@ func close_step(by_next: bool) -> void:
 
 ## The rooms after `from` on the shortest walkable way to `to` (the same ways next_room takes); empty if none.
 func shortest_way(from: String, to: String) -> PackedStringArray:
-	if not app.catalogue.rooms.has(to):
+	if not app.catalogue.room_table.has(to):
 		to = app.navigator.resolve_reference(to)
 	var came: Dictionary[String, String] = {from: ""}
 	var queue: Array[String] = [from]
@@ -206,7 +206,7 @@ func shortest_way(from: String, to: String) -> PackedStringArray:
 		var here: String = queue[head]
 		head += 1
 		for direction: String in DIRECTIONS:
-			for target: String in ExitRule.of_room(app.catalogue.rooms, here, direction):
+			for target: String in app.catalogue.room_table.leads(here, direction):
 				if came.has(target) or MapPresentation.is_deathtrap(app.catalogue, target) or not here in way_targets(target):
 					continue
 				came[target] = here
@@ -225,7 +225,7 @@ func next_room(here: String, visits: Dictionary[String, int]) -> String:
 	var best: String = ""
 	var least: int = 1 << 30
 	for direction: String in DIRECTIONS:
-		for target: String in ExitRule.of_room(app.catalogue.rooms, here, direction):
+		for target: String in app.catalogue.room_table.leads(here, direction):
 			if MapPresentation.is_deathtrap(app.catalogue, target) or not here in way_targets(target):
 				continue
 			var count: int = int(visits.get(target, 0))

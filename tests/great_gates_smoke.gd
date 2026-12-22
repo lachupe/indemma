@@ -75,7 +75,7 @@ func run() -> void:
 		return
 	var map: MapCatalogue = app.catalogue
 	for id: String in [GATES, THRESHOLD, ROAD, BEHIND]:
-		if not map.rooms.has(id):
+		if not map.room_table.has(id):
 			skip("the map has no room %s" % id)
 			return
 	var layout: MapLayout = map.layout

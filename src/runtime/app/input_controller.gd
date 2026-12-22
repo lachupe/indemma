@@ -52,7 +52,7 @@ func door_word() -> String:
 	if not picked.is_empty():
 		return DoorRow.word_of(picked)
 	var here: String = ports.body_view.body_room if not ports.body_view.body_room.is_empty() else ports.body_view.current
-	if ports.map.catalogue() == null or not ports.map.catalogue().rooms.has(here):
+	if ports.map.catalogue() == null or not ports.map.catalogue().room_table.has(here):
 		return "exit"
 	var names: String = session_controller.door_names() if session_controller != null else DiscoveryOptions.DOOR_NAMES_FOUND
 	var doors: Array[String] = MapDoorWord.offered_ways(ports.map.catalogue(), here, names)
@@ -383,7 +383,7 @@ func escape_towards(picked: String) -> void:
 ## where it is drawn.
 func direction_towards(here: String, there: String) -> String:
 	for direction: String in ports.map.catalogue().exits_of(here):
-		if there in ExitRule.of_room(ports.map.catalogue().rooms, here, direction):
+		if there in ports.map.catalogue().room_table.leads(here, direction):
 			return direction
 	var delta: Vector3 = ports.map.window().center(there) - ports.map.window().center(here)
 	if absf(delta.x) > absf(delta.z):

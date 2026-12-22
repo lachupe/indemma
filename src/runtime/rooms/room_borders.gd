@@ -18,7 +18,7 @@ static func clean_tops_beside(view: MapRoomView) -> Array[Rect2]:
 	var centre: Vector2 = layout.centre_of(view.id)
 	for side: int in range(4):
 		for other: Variant in layout.beside(view.id, side):
-			if not TerrainPlacing.clean_top(str(catalogue.rooms.get(str(other), {}).get("name", ""))):
+			if not TerrainPlacing.clean_top(catalogue.room_table.name_of(str(other))):
 				continue
 			var rect: Rect2 = layout.rect_of(str(other))
 			var middle: Vector2 = rect.get_center() - centre
@@ -31,7 +31,7 @@ static func faces_clean_top(view: MapRoomView, side: int) -> bool:
 		return false
 	var catalogue: MapCatalogue = view.room_build.catalogue
 	for other: Variant in view.room_build.layout.beside(view.id, side):
-		if TerrainPlacing.clean_top(str(catalogue.rooms.get(str(other), {}).get("name", ""))):
+		if TerrainPlacing.clean_top(catalogue.room_table.name_of(str(other))):
 			return true
 	return false
 
@@ -840,7 +840,7 @@ static func growth_side(view: MapRoomView, side: int, kind: String, accent: Stri
 static func growth_site(view: MapRoomView, site: BorderSite) -> void:
 	site.kind = "growth"
 	var text: String = ""
-	if view.room_build != null and view.room_build.catalogue.rooms.has(view.id):
+	if view.room_build != null and view.room_build.catalogue.room_table.has(view.id):
 		text = view.room_build.catalogue.field(view.id, "description")
 	var words: Dictionary = GrowthBarrier.words_of(text)
 	site.look = GrowthBarrier.look_of(site.accent == "trees", words)

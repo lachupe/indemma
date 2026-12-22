@@ -102,8 +102,8 @@ func lake_checks(catalogue: MapCatalogue) -> void:
 	if not surface.load_file() or surface.sea_mask == null:
 		check(false, "the world surface and its sea mask load for the lake: %s" % surface.error)
 		return
-	check(catalogue.rooms.has(LAKE_ROOM), "Annuminas's castle %s (beside Lake Evendim) is on the map" % LAKE_ROOM)
-	if not catalogue.rooms.has(LAKE_ROOM):
+	check(catalogue.room_table.has(LAKE_ROOM), "Annuminas's castle %s (beside Lake Evendim) is on the map" % LAKE_ROOM)
+	if not catalogue.room_table.has(LAKE_ROOM):
 		return
 	var at: Vector3i = catalogue.layout.cell_of(LAKE_ROOM)
 	var water: int = 0
@@ -118,7 +118,7 @@ func lake_checks(catalogue: MapCatalogue) -> void:
 				if surface.sea_mask.get_pixelv(texel).r > 0.5:
 					sea += 1
 	check(water >= LAKE_CELLS, "Lake Evendim has water within %d cells of %s %s: %d cells (at least %d)" % [LAKE_REACH, LAKE_ROOM,
-			catalogue.rooms[LAKE_ROOM].get("name", "?"), water, LAKE_CELLS])
+			catalogue.room_table.name_of(LAKE_ROOM), water, LAKE_CELLS])
 	check(sea == 0, "Lake Evendim is a lake, not the sea: %d of its %d water cells in the sea's mask" % [sea, water])
 
 ## The sea beside the Lhun's last rooms, read through the rooms and not a pinned cell of the grid, which moves with the land and the
@@ -134,15 +134,15 @@ func sea_beside_checks(catalogue: MapCatalogue) -> void:
 		return
 	for each: Array in [["104394", Vector2i(-1, 0), "west of"], ["104364", Vector2i(-1, 0), "west of"], ["104383", Vector2i.ZERO, "at"]]:
 		var id: String = each[0]
-		check(catalogue.rooms.has(id), "%s is on the map" % id)
-		if not catalogue.rooms.has(id):
+		check(catalogue.room_table.has(id), "%s is on the map" % id)
+		if not catalogue.room_table.has(id):
 			continue
 		var at: Vector3i = catalogue.layout.cell_of(id)
 		var cell := Vector2i(at.x, at.y) + (each[1] as Vector2i)
 		var texel := Vector2i((cell.x - surface.west) * surface.texels, (surface.north - cell.y) * surface.texels)
 		var water: bool = surface.classes.get_pixelv(texel).b >= 0.9
 		var sea: bool = surface.sea_mask.get_pixelv(texel).r > 0.5
-		check(water and sea, "%s %s %s (cell %s) is the sea: water %s, mask %s" % [each[2], id, catalogue.rooms[id].get("name", "?"),
+		check(water and sea, "%s %s %s (cell %s) is the sea: water %s, mask %s" % [each[2], id, catalogue.room_table.name_of(id),
 				cell, water, sea])
 
 func palette_checks(catalogue: MapCatalogue) -> void:
@@ -172,7 +172,7 @@ func gulf_checks(map_path: String) -> void:
 	for id: String in SEA_ROOMS + [RIVER_ROOM]:
 		var sea: bool = id != RIVER_ROOM
 		check(RoomFloor.sea_look(catalogue, id, overlay) == sea, "%s %s is %s room of the sea"
-				% [id, catalogue.rooms.get(id, {}).get("name", "?"), "a" if sea else "no"])
+				% [id, catalogue.room_table.name_of(id), "a" if sea else "no"])
 		var ground: RoomFloor = RoomFloor.of(catalogue, overlay, id, WayKnowledge.new())
 		var params: Dictionary = {}
 		ground.set_sea(params)

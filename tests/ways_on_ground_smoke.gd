@@ -96,7 +96,7 @@ func run() -> void:
 	var proud: Array = []
 	var buried: Array = []
 	var cache: Dictionary = {}
-	for id: String in catalogue.rooms:
+	for id: String in catalogue.room_table.ids():
 		var placed: Dictionary = RoomLayout.placed_ways(catalogue, overlay, id, [], cache)
 		for direction: String in ["up", "down"]:
 			var way: Dictionary = placed.get(direction, {})
@@ -109,7 +109,7 @@ func run() -> void:
 			var row: Dictionary = {"id": id, "direction": direction, "kind": str(way.get("way", "")), "door": bool(way.get("way_door", false)),
 				"floor": snappedf(floor_y, 0.01), "low": snappedf(span.x, 0.01), "high": snappedf(span.y, 0.01),
 				"cell": [cell.x, cell.y, cell.z], "placed_by": str(way.get("placed_by", "")),
-				"name": str(catalogue.rooms[id].get("name", "")), "block": area.has_point(Vector2i(cell.x, cell.y)),
+				"name": catalogue.room_table.name_of(id), "block": area.has_point(Vector2i(cell.x, cell.y)),
 				"sunk": str(way.get(WayShape.FOOT_BY, "")) == WayShape.FOOT_LAND}
 			if floor_y - span.x > PROUD:
 				row["by"] = snappedf(floor_y - span.x, 0.01)

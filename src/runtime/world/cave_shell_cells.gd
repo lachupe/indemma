@@ -35,7 +35,7 @@ func make(rooms: Array, catalogue: MapCatalogue, policy: DiscoveryPolicy) -> voi
 	var high := -low
 	for room: Variant in rooms:
 		var id: String = str(room)
-		if not catalogue.rooms.has(id):
+		if not catalogue.room_table.has(id):
 			continue
 		var cell: Vector3i = catalogue.layout.cell_of(id)
 		cells[cell] = bool(cells.get(cell, false)) or policy.drawn(id)

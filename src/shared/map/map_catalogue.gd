@@ -1,10 +1,7 @@
 class_name MapCatalogue
 extends RefCounted
 
-var rooms: Dictionary[String, Dictionary] = {}
-var server_ids: Dictionary[String, String] = {}
-var cells: Dictionary[Vector3i, Array] = {}
-var room_table := RoomTable.new(rooms, cells, server_ids)
+var room_table := RoomTable.new()
 var source_path: String = ""
 var bake_folder: String = ""
 var source_hash: String = ""
@@ -82,13 +79,13 @@ func derived_set(table: StringName, key: Variant, value: Variant) -> void:
 	_memo_lock.unlock()
 
 func mapped(id: String) -> bool:
-	return rooms.has(id) and (discovery == null or discovery.mapped(id))
+	return room_table.has(id) and (discovery == null or discovery.mapped(id))
 
 func drawn(id: String) -> bool:
-	return rooms.has(id) and (discovery == null or discovery.drawn(id)) and not deathtrap(id)
+	return room_table.has(id) and (discovery == null or discovery.drawn(id)) and not deathtrap(id)
 
 func deathtrap(id: String) -> bool:
-	return "DEATHTRAP" in ((rooms.get(id, {}) as Dictionary).get("fields", {}) as Dictionary).get("loadflag", [])
+	return "DEATHTRAP" in room_table.values(id, "loadflag")
 
 func city_street(id: String) -> bool:
 	_city_lock.lock()
@@ -99,34 +96,34 @@ func city_street(id: String) -> bool:
 	return streets.has(id)
 
 func _make_city_streets() -> Dictionary:
-	var near: Dictionary = {}
-	for id: String in rooms:
-		if field(id, "terrain", "") != "CITY":
+	var terrain: PackedStringArray = room_table.column("terrain")
+	var near: Dictionary[int, Array] = {}
+	for number: int in room_table.size():
+		if terrain[number] != "CITY":
 			continue
-		for direction: Variant in (rooms[id].get("exits", {}) as Dictionary):
-			for target: String in ExitRule.of_room(rooms, id, str(direction)):
-				if target != id and rooms.has(target) and field(target, "terrain", "") == "CITY":
-					if not near.has(id): near[id] = {}
-					if not near.has(target): near[target] = {}
-					(near[id] as Dictionary)[target] = true
-					(near[target] as Dictionary)[id] = true
+		for direction: String in room_table.exits_at(number):
+			for target: int in room_table.leads_at(number, direction):
+				if target != number and terrain[target] == "CITY":
+					(near.get_or_add(number, []) as Array).append(target)
+					(near.get_or_add(target, []) as Array).append(number)
 	var out: Dictionary = {}
-	var seen: Dictionary = {}
-	for start: String in rooms:
-		if seen.has(start) or field(start, "terrain", "") != "CITY":
+	var seen := PackedByteArray()
+	seen.resize(room_table.size())
+	for start: int in room_table.size():
+		if seen[start] == 1 or terrain[start] != "CITY":
 			continue
-		var group: Array[String] = [start]
-		seen[start] = true
+		var group: PackedInt32Array = [start]
+		seen[start] = 1
 		var at: int = 0
 		while at < group.size():
-			for next: String in (near.get(group[at], {}) as Dictionary):
-				if not seen.has(next):
-					seen[next] = true
+			for next: int in near.get(group[at], []):
+				if seen[next] == 0:
+					seen[next] = 1
 					group.append(next)
 			at += 1
 		if group.size() >= CITY_MIN:
-			for id: String in group:
-				out[id] = true
+			for number: int in group:
+				out[room_table.id_at(number)] = true
 	return out
 
 func exits_of(id: String) -> Dictionary:
@@ -138,21 +135,24 @@ func exits_of(id: String) -> Dictionary:
 	return result
 
 func _exits_of_body(id: String) -> Dictionary:
-	if not rooms.has(id):
+	if not room_table.has(id):
 		return {}
-	return rooms[id]["exits"] if discovery == null else discovery.exits(self, id)
+	return room_table.exits(id) if discovery == null else discovery.exits(self, id)
+
+func known_outgoing(id: String, direction: String) -> Array[String]:
+	return room_table.outgoing(id, direction) if discovery == null or not room_table.has(id) else discovery.known_outgoing(self, id, direction)
 
 func known_targets(id: String, direction: String) -> Array[String]:
-	if not rooms.has(id):
+	if not room_table.has(id):
 		return []
-	return ExitRule.of_room(rooms, id, direction) if discovery == null else discovery.known_targets(self, id, direction)
+	return room_table.leads(id, direction) if discovery == null else discovery.known_targets(self, id, direction)
 
 var rule_settings: RefCounted = null
 
 func _init() -> void:
 	layout = MapLayout.new(self)
 
-const SHARED_WITH_SIBLING: Array[String] = ["rooms", "server_ids", "cells", "room_table", "source_path", "source_hash", "xml_version",
+const SHARED_WITH_SIBLING: Array[String] = ["room_table", "source_path", "source_hash", "xml_version",
 	"warnings", "load_ms", "markers", "mob_marks", "fingerprints_carried", "fingerprint_census", "_fingerprints", "_keys",
 	"_keys_for", "_by_fingerprint", "_by_fingerprint_for", "_fingerprint_lock", "rule_settings", "lineage_state",
 	"lineage_why", "unresolved_keys"]
@@ -212,16 +212,17 @@ func load_map(path: String, counter: Callable = Callable(), parallel: bool = tru
 		var block: String = files[k].get_file().get_basename()
 		for room: Dictionary in parsed[k].rooms:
 			var id: String = room["room_id"]
-			if not block.is_valid_int() or int(id) / MapSeed.BLOCK != int(block) or rooms.has(id):
+			if not block.is_valid_int() or int(id) / MapSeed.BLOCK != int(block) or room_table.has(id):
 				return fail("Missing, invalid or duplicate local room ID: %s (%s)" % [id, files[k].get_file()])
 			if not index_room(room):
 				return false
-			if counter.is_valid() and rooms.size() % COUNT_EVERY == 0:
-				counter.call(rooms.size())
-	if rooms.is_empty():
+			if counter.is_valid() and room_table.size() % COUNT_EVERY == 0:
+				counter.call(room_table.size())
+	if room_table.is_empty():
 		return fail("The map seed holds no room: " + path)
 	source_hash = hashing.finish().hex_encode()
-	ExitRule.finish_doors(rooms)
+	room_table.settle()
+	ExitRule.finish_doors(room_table)
 	place_mob_marks()
 	index_fingerprints()
 	check_lineage()
@@ -242,19 +243,15 @@ func index_room(room: Dictionary) -> bool:
 	var id: String = room["room_id"]
 	var server: String = room["server_id"]
 	if not server.is_empty():
-		if not server.is_valid_int() or int(server) < 1 or int(server) >= 4294967295 or str(int(server)) != server or server_ids.has(server):
+		if not server.is_valid_int() or int(server) < 1 or int(server) >= 4294967295 or str(int(server)) != server or room_table.has_server(server):
 			return fail("Invalid or duplicate server ID: " + server)
-		server_ids[server] = id
-	rooms[id] = room
-	if not carried_fingerprint(room).is_empty():
-		fingerprints_carried += 1
 	var pos: Array = room["map_position_enu"]
 	var cell := Vector3i(pos[0], pos[1], pos[2])
-	if not cells.has(cell):
-		cells[cell] = []
-	else:
+	if room_table.has_cell(cell):
 		warnings.append("Multiple rooms at " + str(cell))
-	cells[cell].append(id)
+	room_table.add(room)
+	if not carried_fingerprint(id).is_empty():
+		fingerprints_carried += 1
 	return true
 
 func fail(message: String) -> bool:
@@ -274,10 +271,10 @@ func place_mob_marks() -> void:
 		for y: int in range(-reach, reach + 1):
 			for x: int in range(-reach, reach + 1):
 				var cell: Vector3i = centre + Vector3i(x, y, 0)
-				for id: Variant in cells.get(cell, []):
+				for id: String in room_table.rooms_at(cell):
 					var distance: float = Vector2(cell.x - at.x, cell.y - at.y).length()
 					if distance <= best_distance:
-						best = str(id)
+						best = id
 						best_distance = distance
 		if best.is_empty():
 			continue
@@ -298,19 +295,15 @@ static func finish_exit(room: Dictionary, direction: String, entry: Dictionary) 
 	room["exits"][direction] = entry
 
 func coordinate(id: String) -> Vector3i:
-	var p: Array = rooms[id]["map_position_enu"]
-	return Vector3i(p[0], p[1], p[2])
+	return room_table.coordinate(id)
 
 func field(id: String, key: String, fallback: String = "") -> String:
 	if not BuildClock.on:
-		return _field_body(id, key, fallback)
+		return room_table.field(id, key, fallback)
 	var clock_at: int = BuildClock.enter()
-	var result: String = _field_body(id, key, fallback)
+	var result: String = room_table.field(id, key, fallback)
 	BuildClock.leave(&"catalogue.field", clock_at)
 	return result
-
-func _field_body(id: String, key: String, fallback: String = "") -> String:
-	return str(rooms[id]["fields"].get(key, [fallback])[0])
 
 func neighborhood(id: String, radius: int = 4, limit: int = 100) -> Array[String]:
 	var result: Array[String] = [id]
@@ -320,50 +313,44 @@ func neighborhood(id: String, radius: int = 4, limit: int = 100) -> Array[String
 			for x: int in range(-ring, ring + 1):
 				if maxi(absi(x), absi(y)) != ring:
 					continue
-				for candidate: String in cells.get(origin + Vector3i(x, y, 0), []):
+				for candidate: String in room_table.rooms_at(origin + Vector3i(x, y, 0)):
 					if not result.has(candidate) and result.size() < limit:
 						result.append(candidate)
 	return result
 
 
-static func fingerprint_text(rooms_by_id: Dictionary, id: String, extended: bool = false) -> String:
-	var room: Dictionary = rooms_by_id[id]
-	var exits: Dictionary = room.get("exits", {})
+static func fingerprint_text(rooms: RoomTable, id: String, extended: bool = false) -> String:
+	var exits: Dictionary = rooms.exits(id)
 	var letters: Array[String] = []
-	var by_letter: Dictionary[String, Dictionary] = {}
+	var by_letter: Dictionary[String, String] = {}
 	for direction: Variant in exits:
 		var letter: String = FINGERPRINT_LETTERS.get(str(direction), "")
 		var entry: Dictionary = exits[direction]
 		if letter.is_empty() or not (entry.get("flags", []) as Array).has("EXIT"):
 			continue
 		letters.append(letter)
-		by_letter[letter] = entry
+		by_letter[letter] = str(direction)
 	letters.sort()
 	var names: PackedStringArray = []
 	var descriptions: PackedStringArray = []
 	for letter: String in letters:
-		var target: String = first_target(by_letter[letter].get("outgoing", []))
-		var there: Dictionary = rooms_by_id.get(target, {}) if not target.is_empty() else {}
-		names.append(str(there.get("name", "")))
-		descriptions.append(first_field(there, "description"))
-	var text: String = "%s\n%s\n%s\n%s\n%s" % [str(room.get("name", "")), first_field(room, "description"),
-		first_field(room, "terrain"), ",".join(letters), "\n".join(names)]
+		var target: String = first_target(rooms.outgoing(id, by_letter[letter]))
+		names.append(rooms.name_of(target))
+		if extended:
+			descriptions.append(rooms.field(target, "description"))
+	var text: String = "%s\n%s\n%s\n%s\n%s" % [rooms.name_of(id), rooms.field(id, "description"),
+		rooms.field(id, "terrain"), ",".join(letters), "\n".join(names)]
 	if extended:
 		text += "\n" + "\n".join(descriptions)
 	return text
 
-static func first_target(outgoing: Array) -> String:
+static func first_target(targets: Array[String]) -> String:
 	var first: String = ""
-	for target: Variant in outgoing:
-		var id: String = str(target)
+	for id: String in targets:
 		if first.is_empty() or (id.is_valid_int() and first.is_valid_int() and int(id) < int(first)) \
 				or (not (id.is_valid_int() and first.is_valid_int()) and id < first):
 			first = id
 	return first
-
-static func first_field(room: Dictionary, key: String) -> String:
-	var values: Variant = (room.get("fields", {}) as Dictionary).get(key, [])
-	return str(values[0]) if values is Array and not (values as Array).is_empty() else ""
 
 static func digest(text: String) -> String:
 	return text.sha256_text().left(FINGERPRINT_LENGTH)
@@ -376,33 +363,33 @@ static func valid_fingerprint(value: String) -> bool:
 			return false
 	return true
 
-static func carried_fingerprint(room: Dictionary) -> String:
-	var value: String = str((room.get("attributes", {}) as Dictionary).get("fingerprint", "")).strip_edges().to_lower()
+func carried_fingerprint(id: String) -> String:
+	var value: String = room_table.fingerprint_of(id).strip_edges().to_lower()
 	return value if valid_fingerprint(value) else ""
 
 func room_fingerprint(id: String) -> String:
-	if not rooms.has(id):
+	if not room_table.has(id):
 		return ""
 	_fingerprint_lock.lock()
 	var known: String = _fingerprints.get(id, "")
 	if known.is_empty():
-		known = carried_fingerprint(rooms[id])
+		known = carried_fingerprint(id)
 		if known.is_empty():
-			known = digest(fingerprint_text(rooms, id))
+			known = digest(fingerprint_text(room_table, id))
 		_fingerprints[id] = known
 	_fingerprint_lock.unlock()
 	return known
 
 func index_fingerprints() -> void:
 	_fingerprint_lock.lock()
-	if _keys_for == rooms.size():
+	if _keys_for == room_table.size():
 		_fingerprint_lock.unlock()
 		return
 	_keys.clear()
 	var groups: Dictionary[String, Array] = {}
 	var counted: int = 0
-	for id: String in rooms:
-		if not str(rooms[id].get("server_id", "")).is_empty():
+	for id: String in room_table.ids():
+		if not room_table.server_of(id).is_empty():
 			continue
 		counted += 1
 		var own: String = room_fingerprint(id)
@@ -420,7 +407,7 @@ func index_fingerprints() -> void:
 				shared.append(str(id))
 	var second: Dictionary[String, Array] = {}
 	for id: String in shared:
-		var wider: String = digest(fingerprint_text(rooms, id, true))
+		var wider: String = digest(fingerprint_text(room_table, id, true))
 		if not second.has(wider):
 			second[wider] = []
 		(second[wider] as Array).append(id)
@@ -437,13 +424,13 @@ func index_fingerprints() -> void:
 	ambiguous.sort_custom(func(a: String, b: String) -> bool: return int(a) < int(b))
 	fingerprint_census = {"rooms": counted, "unique": unique, "extended": extended, "ambiguous": ambiguous.size(),
 		"ambiguous_rooms": ambiguous}
-	_keys_for = rooms.size()
+	_keys_for = room_table.size()
 	_fingerprint_lock.unlock()
 
 func stable_key(id: String) -> String:
-	if not rooms.has(id):
+	if not room_table.has(id):
 		return ""
-	var server: String = str(rooms[id].get("server_id", ""))
+	var server: String = room_table.server_of(id)
 	return RoomKey.SERVER_PREFIX + server if not server.is_empty() else unserved_key(id)
 
 func unserved_key(id: String) -> String:
@@ -453,22 +440,22 @@ static func lineage_key(id: String) -> String:
 	return LINEAGE_PREFIX + id
 
 func told_fingerprint(id: String) -> String:
-	if not rooms.has(id) or not str(rooms[id].get("server_id", "")).is_empty():
+	if not room_table.has(id) or not room_table.server_of(id).is_empty():
 		return ""
-	if _keys_for != rooms.size():
+	if _keys_for != room_table.size():
 		index_fingerprints()
 	return _keys.get(id, "")
 
 func room_of_key(key: String, source: RoomKey.Source = RoomKey.Source.SHIPPED) -> String:
 	if key.begins_with(RoomKey.SERVER_PREFIX):
-		var served: String = str(server_ids.get(key.trim_prefix(RoomKey.SERVER_PREFIX), ""))
+		var served: String = room_table.by_server(key.trim_prefix(RoomKey.SERVER_PREFIX))
 		return served if not served.is_empty() else unresolved(key, "no room has this server id")
 	if key.begins_with(LINEAGE_PREFIX):
 		var id: String = key.trim_prefix(LINEAGE_PREFIX)
 		if source == RoomKey.Source.SHIPPED and lineage_state != "same":
 			return unresolved(key, "a shipped mm: key binds only on a map of its lineage; this map is %s: %s" % [lineage_state, lineage_why])
-		return id if rooms.has(id) else unresolved(key, "no room has this MMapper id")
-	if rooms.has(key):
+		return id if room_table.has(id) else unresolved(key, "no room has this MMapper id")
+	if room_table.has(key):
 		return key
 	return unresolved(key, "not a room key (FIX.915: only mume:<server id> and mm:<MMapper id> name rooms; rewrite an old one with tools/fix915_rekey.py)")
 
@@ -496,9 +483,9 @@ func check_lineage(record: Dictionary = {}) -> String:
 	var present: int = 0
 	var same: int = 0
 	for id: Variant in anchors:
-		if rooms.has(str(id)):
+		if room_table.has(str(id)):
 			present += 1
-			if str(rooms[str(id)].get("server_id", "")) == str(anchors[id]):
+			if room_table.server_of(str(id)) == str(anchors[id]):
 				same += 1
 	if present < LINEAGE_MIN_ANCHORS:
 		lineage_state = "unchecked"
@@ -516,14 +503,14 @@ func check_lineage(record: Dictionary = {}) -> String:
 
 func rooms_with_fingerprint(fp: String) -> Array[String]:
 	_fingerprint_lock.lock()
-	if _by_fingerprint_for != rooms.size():
+	if _by_fingerprint_for != room_table.size():
 		_by_fingerprint.clear()
-		for id: String in rooms:
+		for id: String in room_table.ids():
 			var value: String = room_fingerprint(id)
 			if not _by_fingerprint.has(value):
 				_by_fingerprint[value] = []
 			(_by_fingerprint[value] as Array).append(id)
-		_by_fingerprint_for = rooms.size()
+		_by_fingerprint_for = room_table.size()
 	var found: Array[String] = []
 	found.assign(_by_fingerprint.get(fp.to_lower(), []))
 	_fingerprint_lock.unlock()

@@ -11,7 +11,7 @@ extends RefCounted
 ## Call it after the room entries a test sets (set_room_entry() replaces a room's whole entry, baked props included).
 
 static func lay(overlay: MapOverlay, catalogue: MapCatalogue, ids: Array = []) -> void:
-	var which: Array = ids if not ids.is_empty() else catalogue.rooms.keys()
+	var which: Array = ids if not ids.is_empty() else catalogue.room_table.ids()
 	for id: String in which:
 		var baked: Array = []
 		for record: Dictionary in RoomProps.derive(catalogue, id):

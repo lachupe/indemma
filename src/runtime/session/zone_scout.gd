@@ -379,10 +379,10 @@ func index_zone() -> void:
 	var catalogue: MapCatalogue = _catalogue.call() if _catalogue.is_valid() else null
 	if catalogue == null:
 		return
-	for server: String in catalogue.server_ids:
-		var id: String = catalogue.server_ids[server]
+	for server: String in catalogue.room_table.servers():
+		var id: String = catalogue.room_table.by_server(server)
 		if in_zone(catalogue.field(id, "area")):
-			_zone_rooms[server] = str((catalogue.rooms[id] as Dictionary).get("name", ""))
+			_zone_rooms[server] = catalogue.room_table.name_of(id)
 
 ## The counts: rooms recorded (of the map's), exits looked at of the exits listed in recorded rooms.
 func counts() -> Dictionary:

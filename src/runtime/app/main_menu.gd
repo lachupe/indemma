@@ -68,8 +68,8 @@ func find_rooms() -> void:
 	if query.length() >= 2:
 		var lower: String = query.to_lower()
 		var found: Array[Array] = []
-		for id: String in ports.map.catalogue().rooms:
-			var named: String = str(ports.map.catalogue().rooms[id]["name"]).to_lower()
+		for id: String in ports.map.catalogue().room_table.ids():
+			var named: String = ports.map.catalogue().room_table.name_of(id).to_lower()
 			if id != exact and lower in named:
 				found.append([search_rank(named, lower), named, id])
 		found.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0] if a[0] != b[0] else str(a[1]) < str(b[1]))
@@ -82,7 +82,7 @@ func add_search_result(id: String) -> void:
 	if not ports.map.catalogue().mapped(id):
 		return
 	var developer: bool = ports.ui.hud != null and ports.ui.hud.menu != null and ports.ui.hud.menu.registry.developer
-	ports.ui.results.add_item(str(ports.map.catalogue().rooms[id]["name"]) + zone_words(id) + (" · " + id if developer else ""))
+	ports.ui.results.add_item(ports.map.catalogue().room_table.name_of(id) + zone_words(id) + (" · " + id if developer else ""))
 	ports.ui.results.set_item_metadata(ports.ui.results.item_count - 1, id)
 
 static func search_rank(named: String, query: String) -> int:
@@ -610,7 +610,7 @@ func completion_words() -> PackedStringArray:
 			var plain: String = word.to_lower().trim_suffix(",").trim_suffix(".")
 			if plain.length() > 2 and plain not in ["the", "and"] and plain not in words:
 				words.append(plain)
-	if ports.map.catalogue() != null and ports.map.catalogue().rooms.has(ports.body_view.current):
+	if ports.map.catalogue() != null and ports.map.catalogue().room_table.has(ports.body_view.current):
 		var names: String = discovery.door_names() if discovery != null else DiscoveryOptions.DOOR_NAMES_FOUND
 		for direction: String in MapDoorWord.offered_ways(ports.map.catalogue(), ports.body_view.current, names):
 			var door: String = MapDoorWord.word(ports.map.catalogue(), ports.body_view.current, direction, names)

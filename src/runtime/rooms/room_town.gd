@@ -120,7 +120,7 @@ static func alley_houses(view: MapRoomView, catalogue: MapCatalogue) -> void:
 	for direction: String in fronts:
 		var side := Grid.SIDES.find(direction)
 		var plot := alley_plot(lane, side)
-		if not plot.has_area() or not ExitRule.of_room(catalogue.rooms, view.id, direction).is_empty():
+		if not plot.has_area() or not catalogue.room_table.leads(view.id, direction).is_empty():
 			continue
 		if view.open_sides[side] or direction in view.doors or bool(view.shell_facts.sides[side][ShellFacts.SEGMENTED]):
 			continue
@@ -180,7 +180,7 @@ static func street_plot(view: MapRoomView, catalogue: MapCatalogue) -> void:
 	if side < 0 or frame != TypedRead.text(plot, "frame") or not StreetDressing.is_street(catalogue, view.id):
 		return
 	var lot := layout.rect_of(view.id)
-	if lot.size != Vector2.ONE or not ExitRule.of_room(catalogue.rooms, view.id, direction).is_empty():
+	if lot.size != Vector2.ONE or not catalogue.room_table.leads(view.id, direction).is_empty():
 		return
 	var normal := RectIndex.side_normal(side)
 	lot.position += Vector2(normal.x, -normal.z)

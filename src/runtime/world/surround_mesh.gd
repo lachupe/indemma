@@ -57,7 +57,7 @@ static func earthworks_of(catalogue: MapCatalogue, space: StringName, storey: in
 	var spans: Array[Rect2] = []
 	for key: Variant in said.get("spans", []):
 		var id: String = MapLayout.resolve_key(layout, SpaceIds.bound_key(str(key), catalogue))
-		if catalogue.rooms.has(id) and layout.frame_of(id) == space and layout.storey_of(id) == storey:
+		if catalogue.room_table.has(id) and layout.frame_of(id) == space and layout.storey_of(id) == storey:
 			spans.append(window_rect(layout.rect_of(id), origin))
 	works["spans"] = spans
 	return works

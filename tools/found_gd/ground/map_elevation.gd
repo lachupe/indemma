@@ -47,7 +47,7 @@ static func _across_body(catalogue: MapCatalogue, id: String, side: int, on: Map
 	var cliff: bool = not joined and (absf(ground) > face_step(layout, id, other) or ledge)
 	var climb: bool = false
 	for direction: String in ["up", "down"]:
-		climb = climb or other in ExitRule.of_room(catalogue.rooms, id, direction) or id in ExitRule.of_room(catalogue.rooms, other, direction)
+		climb = climb or other in catalogue.room_table.leads(id, direction) or id in catalogue.room_table.leads(other, direction)
 	var open_air: bool = not joined and not MapLayout.river_under(layout, id).is_empty()
 	return {"room": other, "rise": rise, "ground": ground, "joined": joined, "face": not joined and not open_air and (absf(rise) > ElevationRead.SAME or cliff),
 		"climb": climb, "held": "", "plinth": false, "ledge": ledge,
@@ -84,7 +84,7 @@ static func squeezed(catalogue: MapCatalogue, id: String, other: String, on: Map
 	if holds_level(catalogue, layout, id) or holds_level(catalogue, layout, other) or ElevationRead.ledge_between(layout, id, other):
 		return false
 	for direction: String in ["up", "down"]:
-		if other in ExitRule.of_room(catalogue.rooms, id, direction) or id in ExitRule.of_room(catalogue.rooms, other, direction):
+		if other in catalogue.room_table.leads(id, direction) or id in catalogue.room_table.leads(other, direction):
 			return false
 	return true
 

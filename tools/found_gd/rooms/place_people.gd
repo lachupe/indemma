@@ -45,7 +45,7 @@ static func record(catalogue: MapCatalogue) -> Dictionary:
 	return found
 
 static func _rooms(catalogue: MapCatalogue) -> Dictionary:
-	var stamp: Array = [catalogue.get_instance_id(), catalogue.rooms.size()]
+	var stamp: Array = [catalogue.get_instance_id(), catalogue.room_table.size()]
 	_lock.lock()
 	var kept: bool = _index_of == stamp
 	var index: Dictionary = _index

@@ -77,7 +77,7 @@ func count_nodes(node: Node) -> int:
 
 func view(name: String, dir: String) -> void:
 	var id: String = app.navigator.resolve_reference(str(VIEWS.get(name, name)))
-	if not app.catalogue.rooms.has(id):
+	if not app.catalogue.room_table.has(id):
 		out("%s: no room" % name)
 		return
 	if str(app.body_view.current) != id:

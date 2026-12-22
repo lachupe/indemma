@@ -19,10 +19,10 @@ static func held(catalogue: Object) -> Dictionary:
 	return catalogue.get_meta(HELD) as Dictionary
 
 static func records_of(catalogue: MapCatalogue, id: String) -> Dictionary:
-	if catalogue == null or not catalogue.has_meta(WayRecords.LAID_MAP) or not catalogue.rooms.has(id):
+	if catalogue == null or not catalogue.has_meta(WayRecords.LAID_MAP) or not catalogue.room_table.has(id):
 		return {}
 	var own: Dictionary = held(catalogue).get(id, {})
-	if own.is_empty() or str((own.values()[0] as Dictionary).get("room_name", "")) != str(catalogue.rooms[id].get("name", "")):
+	if own.is_empty() or str((own.values()[0] as Dictionary).get("room_name", "")) != catalogue.room_table.name_of(id):
 		return {}
 	return own
 

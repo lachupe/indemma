@@ -252,7 +252,7 @@ func shifts() -> void:
 			if x < 3: exits["east"] = str(300 + x + 1)
 			LayoutOrder.add_room(map, str(300 + x), Vector3i(x, 10, 0), "FIELD", exits)
 		for x: int in range(3):
-			(map.rooms[str(300 + x)]["exits"]["east"]["flags"] as Array).append("DOOR")
+			map.room_table.change_exit(str(300 + x), "east", {"flags": map.room_table.exit_of(str(300 + x), "east")["flags"] + ["DOOR"]})
 		LayoutOrder.add_room(map, "400", Vector3i(0, 20, 0), "FIELD", {"east": "401"})
 		LayoutOrder.add_room(map, "401", Vector3i(2, 20, 0), "FIELD", {"west": "400"})
 		LayoutSpaces.apply_spaces(map.layout, {}, null, {"400": {"size": {"cells": [2, 1], "grow": "ne"}}})
@@ -562,7 +562,7 @@ func real_walks(map_path: String) -> void:
 		var ids: Array = walk[1]
 		var missing: bool = false
 		for id: Variant in ids:
-			missing = missing or not app.catalogue.rooms.has(str(id))
+			missing = missing or not app.catalogue.room_table.has(str(id))
 		if missing:
 			check(false, "The map has %s: %s" % [walk[0], ids])
 			continue
@@ -605,14 +605,14 @@ func real_map(map_path: String) -> void:
 	var style_kinds: Dictionary = {}
 	var style_switches: Array[String] = []
 	var style_pairs: Array[Array] = []
-	var ids: Array = catalogue.rooms.keys()
+	var ids: Array = catalogue.room_table.ids()
 	ids.sort()
 	for id: String in ids:
 		if not catalogue.drawn(id):
 			continue
 		for side: int in range(4):
-			for target: String in (catalogue.exits_of(id).get(Grid.SIDES[side], {}) as Dictionary).get("outgoing", []):
-				if not catalogue.rooms.has(target) or not catalogue.drawn(target) or target == id:
+			for target: String in catalogue.known_outgoing(id, Grid.SIDES[side]):
+				if not catalogue.room_table.has(target) or not catalogue.drawn(target) or target == id:
 					continue
 				var key: String = "%s|%s|%d" % [id, target, side] if id < target else "%s|%s|%d" % [target, id, (side + 2) % 4]
 				if seen.has(key):
@@ -639,7 +639,7 @@ func real_map(map_path: String) -> void:
 				shifted += 1 if shift > SHIFT_TOLERANCE else 0
 				var gated: bool = false
 				for pair: Array in [[a, a_side], [b, (a_side + 2) % 4]]:
-					var entry: Dictionary = (catalogue.rooms[str(pair[0])]["exits"] as Dictionary).get(Grid.SIDES[int(pair[1])], {})
+					var entry: Dictionary = catalogue.room_table.exit_of(str(pair[0]), Grid.SIDES[int(pair[1])])
 					gated = gated or "DOOR" in (entry.get("flags", []) as Array)
 				if gated:
 					gates += 1

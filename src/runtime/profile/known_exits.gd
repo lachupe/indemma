@@ -12,7 +12,7 @@ static func drawn(catalogue: MapCatalogue, id: String, direction: String) -> boo
 
 static func entry(catalogue: MapCatalogue, id: String, direction: String) -> Dictionary:
 	if covered(catalogue, id, direction):
-		return TypedRead.dict(TypedRead.dict(catalogue.rooms[id], "exits"), direction)
+		return catalogue.room_table.exit_of(id, direction)
 	return named(catalogue, id, direction, TypedRead.dict(catalogue.exits_of(id), direction))
 
 static func target(catalogue: MapCatalogue, id: String, direction: String) -> String:

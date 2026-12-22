@@ -42,9 +42,9 @@ func _initialize() -> void:
 	var catalogue: MapCatalogue = loaded["catalogue"]
 	var layout: MapLayout = catalogue.layout
 	var stands: Dictionary = {}
-	for key: Variant in catalogue.rooms:
+	for key: Variant in catalogue.room_table.ids():
 		var id: String = str(key)
-		var mm: Variant = catalogue.rooms[id].get("map_position_enu", [])
+		var mm: Variant = catalogue.room_table.position(id)
 		if box.size() == 4 and mm is Array and (mm as Array).size() >= 2:
 			var x: float = float(mm[0])
 			var y: float = float(mm[1])
@@ -58,7 +58,7 @@ func _initialize() -> void:
 			snappedf(place.z, 0.001), dims.x, dims.y]
 	var rooms: Dictionary = {}
 	for id: String in wanted:
-		if not catalogue.rooms.has(id):
+		if not catalogue.room_table.has(id):
 			rooms[id] = {"missing": true}
 			continue
 		var centre: Vector2 = layout.centre_of(id)
@@ -67,10 +67,10 @@ func _initialize() -> void:
 		var exits: Dictionary = {}
 		for direction: String in MapLayout.HORIZONTAL + MapLayout.VERTICAL:
 			var targets: Array = []
-			var flags: Array = catalogue.rooms[id]["exits"].get(direction, {}).get("flags", [])
+			var flags: Array = catalogue.room_table.exit_of(id, direction).get("flags", [])
 			var plain: bool = "EXIT" in flags and not "RANDOM" in flags and not "SPECIAL" in flags
-			for target: String in ExitRule.of_room(layout.rooms, id, direction):
-				var way: Dictionary = {"to": target, "name": str(catalogue.rooms.get(target, {}).get("name", "")),
+			for target: String in layout.room_table.leads(id, direction):
+				var way: Dictionary = {"to": target, "name": catalogue.room_table.name_of(target),
 					"space": str(layout.space_of(target)), "jump": plain and ExitLines.jump(layout, id, direction, target),
 					"door": "DOOR" in flags}
 				if layout.frame_of(target) == layout.frame_of(id):
@@ -86,8 +86,8 @@ func _initialize() -> void:
 		while space != &"" and chain.size() < 8:
 			chain.append(str(space))
 			space = StringName(str(layout.space(space).get("parent", "")))
-		rooms[id] = {"name": str(catalogue.rooms[id].get("name", "")), "key": SpaceRead.key_of(layout, id),
-			"terrain": catalogue.field(id, "terrain", ""), "mm": catalogue.rooms[id]["map_position_enu"],
+		rooms[id] = {"name": catalogue.room_table.name_of(id), "key": SpaceRead.key_of(layout, id),
+			"terrain": catalogue.field(id, "terrain", ""), "mm": catalogue.room_table.position(id),
 			"space": str(layout.space_of(id)), "chain": chain, "frame": str(layout.frame_of(id)), "at": [centre.x, centre.y],
 			"storey": layout.storey_of(id), "size": [dims.x, dims.y], "world": [snappedf(place.x, 0.001), snappedf(place.y, 0.001),
 			snappedf(place.z, 0.001)], "exits": exits}

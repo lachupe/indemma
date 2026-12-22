@@ -113,7 +113,7 @@ static func named_area(named: String, catalogue: MapCatalogue, rooms: Array, cel
 	var layout: MapLayout = catalogue.layout
 	var area := Rect2()
 	for i: int in range(mini(cells.size(), rooms.size())):
-		if cells[i] != cell or not catalogue.rooms.has(rooms[i]):
+		if cells[i] != cell or not catalogue.room_table.has(rooms[i]):
 			continue
 		if not cell in RectIndex.authored_cells_under(layout, rooms[i]):
 			return whole

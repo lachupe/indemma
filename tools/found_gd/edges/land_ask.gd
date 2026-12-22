@@ -98,7 +98,7 @@ static func _edge_door_across(catalogue: MapCatalogue, overlay: MapOverlay, laid
 	var back: String = MapPresentation.opposite(direction)
 	for neighbour: Variant in laid.beside(id, MapPresentation.SIDES.find(direction)):
 		var other: Dictionary = catalogue.exits_of(str(neighbour)).get(back, {})
-		if str(neighbour) == id or not MapPresentation.visible_exit(other) or not id in other.get("outgoing", []) \
+		if str(neighbour) == id or not MapPresentation.visible_exit(other) or not id in catalogue.known_outgoing(str(neighbour), back) \
 				or not "DOOR" in other.get("flags", []):
 			continue
 		var faces: PackedStringArray = EdgeFaces.of(catalogue, laid, str(neighbour), back)
@@ -109,7 +109,7 @@ static func _edge_door_across(catalogue: MapCatalogue, overlay: MapOverlay, laid
 
 static func _edge_door_unmapped(catalogue: MapCatalogue, overlay: MapOverlay, laid: MapLayout, id: String, direction: String) -> Dictionary:
 	var own: Dictionary = catalogue.exits_of(id).get(direction, {})
-	var leads: Array = (own.get("outgoing", []) as Array).filter(func(to: Variant) -> bool: return str(to) != id)
+	var leads: Array = catalogue.known_outgoing(id, direction).filter(func(to: String) -> bool: return to != id)
 	if not MapPresentation.visible_exit(own) or not "DOOR" in own.get("flags", []) or not leads.is_empty():
 		return {}
 	return _edge_door_made(catalogue, overlay, laid, PackedStringArray([id, direction, "", ""]))
@@ -124,15 +124,15 @@ static func _edge_door_made(catalogue: MapCatalogue, overlay: MapOverlay, laid: 
 		entry = _entry_between(catalogue, overlay, faces[2], side, faces[0])
 	if entry.is_empty():
 		return {}
-	var called: String = DoorLook.door_called(catalogue, overlay, face, side, entry)
+	var called: String = DoorLook.door_called(catalogue, overlay, face, side, entry, entry["leads"])
 	var names: Array = [MapPresentation.door_name(catalogue, faces[0], faces[1]), MapPresentation.door_name(catalogue, faces[2], faces[3])]
-	var stated: String = MapPresentation.stated_leaf(catalogue, overlay, face, side, entry)
+	var stated: String = MapPresentation.stated_leaf(catalogue, overlay, face, side, entry["leads"])
 	var named: String = DoorLook.door_named(called, names, not stated.is_empty())
 	return {"look": MapPresentation.door_look(catalogue, overlay, face, side, laid, named)}
 
 static func _entry_between(catalogue: MapCatalogue, overlay: MapOverlay, id: String, side: int, other: String) -> Dictionary:
 	var entry: Dictionary = MapPresentation.door_entry(catalogue, id, side, overlay)
-	var leads: Array = entry.get("outgoing", [])
+	var leads: Array = entry.get("leads", [])
 	return entry if other in leads or id in leads or (other.is_empty() and not entry.is_empty() and leads.all(func(to: Variant) -> bool: return str(to) == id)) else {}
 
 static func keep_looks() -> void:

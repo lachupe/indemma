@@ -48,7 +48,7 @@ func run() -> void:
 	for id: String in PINNED:
 		check_room(id, PINNED[id])
 	for id: String in SKIPPED:
-		if not catalogue.rooms.has(id):
+		if not catalogue.room_table.has(id):
 			continue
 		var view: MapRoomView = build(id)
 		check_that(not view.has_meta(FeatureDressing.DRAWN) and feature_batches(view).is_empty(),
@@ -96,7 +96,7 @@ func drawn_kinds(view: MapRoomView) -> Dictionary:
 	return kinds
 
 func check_room(id: String, kinds: Array) -> void:
-	if not check_that(catalogue.rooms.has(id), "%s is on the map" % id):
+	if not check_that(catalogue.room_table.has(id), "%s is on the map" % id):
 		return
 	var view: MapRoomView = build(id)
 	var drawn: Dictionary = drawn_kinds(view)
@@ -118,7 +118,7 @@ func check_room(id: String, kinds: Array) -> void:
 
 func check_bridge_is_the_arch() -> void:
 	for id: String in ["17898", "13812", "7014", "115356", "8088"]:
-		if not catalogue.rooms.has(id):
+		if not catalogue.room_table.has(id):
 			continue
 		var view: MapRoomView = build(id)
 		check_that(not drawn_kinds(view).has("arch"), "%s, a bridge, draws no arch of its own (drew %s)" % [id, str(drawn_kinds(view).keys())])
@@ -152,7 +152,7 @@ func check_ways_and_people() -> void:
 	for key: Variant in layer.rooms:
 		by_key[str(key)] = true
 	var checked: int = 0
-	var ids: Array = catalogue.rooms.keys()
+	var ids: Array = catalogue.room_table.ids()
 	ids.sort()
 	for id: String in ids:
 		if checked >= WAY_ROOMS:

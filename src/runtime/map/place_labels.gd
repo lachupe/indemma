@@ -63,7 +63,7 @@ static func candidates(registry: LandmarkRegistry, catalogue: MapCatalogue) -> A
 				continue
 			if at.has("room"):
 				var room: String = str(at["room"])
-				if not catalogue.rooms.has(room):
+				if not catalogue.room_table.has(room):
 					continue
 				if not rooms.has(room):
 					rooms.append(room)
@@ -188,7 +188,7 @@ static func hidden_place(catalogue: MapCatalogue, rooms: PackedStringArray) -> b
 		return false
 	var any: bool = false
 	for room: String in rooms:
-		if not catalogue.rooms.has(room):
+		if not catalogue.room_table.has(room):
 			continue
 		any = true
 		if not special_frame(layout, layout.space_of(room)):
@@ -215,16 +215,16 @@ static func special_frame(layout: MapLayout, frame: StringName) -> bool:
 ## room is notable only by its flags). One a registry entry names is left to the entry.
 static func notable_candidates(catalogue: MapCatalogue, room_named: Dictionary[String, bool]) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
-	var ids: Array = catalogue.rooms.keys()
+	var ids: Array = catalogue.room_table.ids()
 	ids.sort_custom(func(a: Variant, b: Variant) -> bool: return int(str(a)) < int(str(b)) if str(a).is_valid_int() and str(b).is_valid_int() else str(a) < str(b))
 	for raw: Variant in ids:
 		var room: String = str(raw)
 		if room_named.has(room):
 			continue
-		var kind: String = notable_kind(catalogue.rooms[room])
+		var kind: String = notable_kind(catalogue.room_table, room)
 		if kind.is_empty():
 			continue
-		var text: String = str((catalogue.rooms[room] as Dictionary).get("name", "")).strip_edges()
+		var text: String = catalogue.room_table.name_of(room).strip_edges()
 		if text.is_empty():
 			continue
 		var cell: Vector3i = catalogue.coordinate(room)
@@ -233,9 +233,8 @@ static func notable_candidates(catalogue: MapCatalogue, room_named: Dictionary[S
 	return out
 
 ## What service a room gives: "shop", "inn", "guild", "post", or "" for none (notable_candidates()).
-static func notable_kind(record: Dictionary) -> String:
-	var fields: Dictionary = record.get("fields", {})
-	var flags: Array = fields.get("mobflag", [])
+static func notable_kind(rooms: RoomTable, id: String) -> String:
+	var flags: Array = rooms.values(id, "mobflag")
 	for flag: Variant in flags:
 		var said: String = str(flag)
 		if not said in NOTABLE_MOBFLAGS:
@@ -243,8 +242,8 @@ static func notable_kind(record: Dictionary) -> String:
 		if said == "RENT":
 			return "inn"
 		return "guild" if said.ends_with("GUILD") else "shop"
-	if "MAIL" in TypedRead.arr_of(fields.get("loadflag", [])).map(func(flag: Variant) -> String: return str(flag)):
-		var lower: String = str(record.get("name", "")).to_lower()
+	if "MAIL" in rooms.values(id, "loadflag"):
+		var lower: String = rooms.name_of(id).to_lower()
 		for word: String in POST_WORDS:
 			if lower.contains(word):
 				return "post"
@@ -273,7 +272,7 @@ static func space_candidates(catalogue: MapCatalogue, named: Dictionary[StringNa
 		if not proper and hand is Dictionary and not str(hand_record.get("name", "")).strip_edges().is_empty():
 			proper = true
 			for room: Variant in members:
-				if catalogue.rooms.has(str(room)) and str((catalogue.rooms[str(room)] as Dictionary).get("name", "")).strip_edges() == text:
+				if catalogue.room_table.has(str(room)) and catalogue.room_table.name_of(str(room)).strip_edges() == text:
 					proper = false
 					break
 		if not proper:
@@ -306,7 +305,7 @@ static func space_candidates(catalogue: MapCatalogue, named: Dictionary[StringNa
 static func members_by_level(catalogue: MapCatalogue, record: Dictionary) -> Dictionary:
 	var by_level: Dictionary = {}
 	for room: Variant in record.get("members", []):
-		if not catalogue.rooms.has(str(room)):
+		if not catalogue.room_table.has(str(room)):
 			continue
 		var cell: Vector3i = catalogue.coordinate(str(room))
 		var sum: Array = by_level.get(cell.z, [Vector2.ZERO, 0])
@@ -354,7 +353,7 @@ static func entrances(catalogue: MapCatalogue) -> Array[Dictionary]:
 		var room: String = str(front.get("room", ""))
 		var way: String = str(front.get("dir", ""))
 		var to: String = str(front.get("to", ""))
-		if not way in ENTRANCE_WAYS or not catalogue.rooms.has(room) or not catalogue.rooms.has(to):
+		if not way in ENTRANCE_WAYS or not catalogue.room_table.has(room) or not catalogue.room_table.has(to):
 			continue
 		if hidden_place(catalogue, PackedStringArray([to])) or seen.has(room + " " + way):
 			continue

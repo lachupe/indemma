@@ -42,7 +42,7 @@ func run() -> void:
 	var known_cave: int = -1
 	var built: int = 0
 	var began: int = Time.get_ticks_msec()
-	var ids: Array = catalogue.rooms.keys()
+	var ids: Array = catalogue.room_table.ids()
 	ids.sort_custom(func(a: Variant, b: Variant) -> bool: return str(a).naturalnocasecmp_to(str(b)) < 0)
 	for key: Variant in ids:
 		var id: String = str(key)

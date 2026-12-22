@@ -55,7 +55,7 @@ var _ahead_passed: bool = false
 var shown_ahead: bool = false
 
 func reach_on() -> bool:
-	return reach_enabled and not reach_waits and window.catalogue != null and not _reach_low and window.catalogue.rooms.has(window.current) \
+	return reach_enabled and not reach_waits and window.catalogue != null and not _reach_low and window.catalogue.room_table.has(window.current) \
 		and (window.body_pin.is_empty() or window.body_pin == window.current)
 
 func follow_reach(until: int) -> void:
@@ -119,7 +119,7 @@ func note_step(from: String, to: String, now_msec: int) -> void:
 	_stepped_msec = now_msec
 	_steps_since_search += 1
 	_last_way = Vector2.ZERO
-	if catalogue.rooms.has(from) and layout.frame_of(from) == layout.frame_of(to):
+	if catalogue.room_table.has(from) and layout.frame_of(from) == layout.frame_of(to):
 		_last_way = layout.centre_of(to) - layout.centre_of(from)
 	if not _line.is_empty():
 		var at: int = _line.find(to)
@@ -128,7 +128,7 @@ func note_step(from: String, to: String, now_msec: int) -> void:
 		else:
 			var leads: bool = false
 			for direction: String in Reach.DIRECTIONS:
-				leads = leads or _line[0] in ExitRule.of_room(catalogue.rooms, to, direction)
+				leads = leads or _line[0] in catalogue.room_table.leads(to, direction)
 			if not leads:
 				_line = _line.slice(0, 0)
 				_plan_stale = true
@@ -144,7 +144,7 @@ func model_route(count: int) -> Array[String]:
 	if not reach_on() or count <= 0:
 		return result
 	for id: String in _line:
-		if window.catalogue.rooms.has(id) and window.catalogue.drawn(id) and not id in result:
+		if window.catalogue.room_table.has(id) and window.catalogue.drawn(id) and not id in result:
 			result.append(id)
 			if result.size() >= count:
 				return result

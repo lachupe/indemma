@@ -490,9 +490,9 @@ func draw(direction: String, value: bool, animate: bool) -> void:
 ## the offline game (OfflineDoors) can stand in -- RoomKey.MAP_PREFIX and its map id. Without it such a room's doors were never
 ## spoken of, and `open` offline turned no leaf (FIX.392: 112237, of 2,600 rooms the map has no id for).
 static func key_of(catalogue: MapCatalogue, id: String) -> String:
-	if catalogue == null or not catalogue.rooms.has(id):
+	if catalogue == null or not catalogue.room_table.has(id):
 		return ""
-	var server: String = str(catalogue.rooms[id].get("server_id", ""))
+	var server: String = catalogue.room_table.server_of(id)
 	return server if not server.is_empty() else RoomKey.MAP_PREFIX + id
 
 ## The map id of the room key_of() gave `key`, "" for none.
@@ -501,7 +501,7 @@ static func local_of(catalogue: MapCatalogue, key: String) -> String:
 		return ""
 	if key.begins_with(RoomKey.MAP_PREFIX):
 		return key.trim_prefix(RoomKey.MAP_PREFIX)
-	return str(catalogue.server_ids.get(key, ""))
+	return catalogue.room_table.by_server(key)
 
 ## The built rooms that hold the door this way out of the body's room, each with the direction the
 ## door is in from it and whether it is the body's room, whose copy swings away (MapRoomView.set_door_open()).
@@ -511,7 +511,7 @@ func leaves_of(direction: String) -> Array[Array]:
 		return found
 	var catalogue: MapCatalogue = ctx.map.catalogue()
 	var local: String = local_of(catalogue, room)
-	if local.is_empty() or not catalogue.rooms.has(local):
+	if local.is_empty() or not catalogue.room_table.has(local):
 		return found
 	if built(local) != null:
 		found.append([built(local), direction, true])
@@ -524,7 +524,7 @@ func leaves_of(direction: String) -> Array[Array]:
 				found.append([built(candidate), OPPOSITE[direction], false])
 				break
 	elif OPPOSITE.has(direction):
-		for target: String in ExitRule.of_room(catalogue.rooms, local, direction):
+		for target: String in catalogue.room_table.leads(local, direction):
 			if built(target) != null and target != local:
 				found.append([built(target), OPPOSITE[direction], false])
 	return found
@@ -588,7 +588,7 @@ func update_openings() -> void:
 	var catalogue: MapCatalogue = ctx.map.catalogue() if ctx != null else null
 	if catalogue != null and not room.is_empty():
 		local = local_of(catalogue, room)
-	if not local.is_empty() and catalogue.rooms.has(local):
+	if not local.is_empty() and catalogue.room_table.has(local):
 		for direction: String in listed:
 			var side: int = Grid.SIDES.find(direction)
 			if side < 0 or BakedRooms.visible(catalogue, local, direction):
@@ -619,7 +619,7 @@ func update_openings() -> void:
 func refresh_panel(server_id: String = "") -> void:
 	var catalogue: MapCatalogue = ctx.map.catalogue() if ctx != null else null
 	var current: String = ctx.map.current() if ctx != null else ""
-	if catalogue == null or not catalogue.rooms.has(current):
+	if catalogue == null or not catalogue.room_table.has(current):
 		return
 	var shown_server: String = key_of(catalogue, current)
 	if not shown_server.is_empty() and shown_server == (room if server_id.is_empty() else server_id):

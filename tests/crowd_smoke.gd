@@ -321,7 +321,7 @@ func real_rooms(map_path: String) -> void:
 	var odd: String = ""
 	var sized: int = 0
 	var turned: int = 0
-	var ids: Array = catalogue.rooms.keys()
+	var ids: Array = catalogue.room_table.ids()
 	ids.sort()
 	for value: Variant in ids:
 		var id: String = str(value)

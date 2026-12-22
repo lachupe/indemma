@@ -84,7 +84,7 @@ func run() -> void:
 	for id: String in by_room:
 		var sum: Array = by_room[id]
 		print("figures ground smoke: %s %s: %d figures (%d walking), the furthest off the drawn ground %.3f at rest, %.3f walking" % [
-			id, str(app.catalogue.rooms[id].get("name", "")), sum[0], sum[1], sum[2], sum[3]])
+			id, app.catalogue.room_table.name_of(id), sum[0], sum[1], sum[2], sum[3]])
 	check(rooms.size() == ROOMS.size(), "Every room was measured: %s" % [rooms.keys()])
 	check(walking >= 20, "The walks to the eyes' places were followed: %d" % walking)
 	print("figures ground smoke: %d figures in %d rooms (%d walking) %s" % [rows.size(), rooms.size(), walking, "FAILED" if failed else "OK"])

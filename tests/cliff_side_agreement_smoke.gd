@@ -44,7 +44,7 @@ func run() -> void:
 	var impure: Array[String] = []
 	var unread: Array[String] = []
 	var reasons: Dictionary[String, int] = {}
-	for id: String in catalogue.rooms:
+	for id: String in catalogue.room_table.ids():
 		if layout.frame_of(id) != MapLayout.WORLD or layout.storey_of(id) != 0:
 			continue
 		for side: int in range(4):

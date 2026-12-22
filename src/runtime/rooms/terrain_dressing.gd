@@ -84,7 +84,7 @@ static func colonnade(room: MapRoomView, catalogue: MapCatalogue) -> Array[Trans
 	return placed
 
 static func smooth_floor(catalogue: MapCatalogue, id: String) -> bool:
-	return catalogue != null and catalogue.rooms.has(id) and WordLists.rx("terrain_dressing.SMOOTH_FLOOR").search(RoomWords.joined(catalogue, id)) != null
+	return catalogue != null and catalogue.room_table.has(id) and WordLists.rx("terrain_dressing.SMOOTH_FLOOR").search(RoomWords.joined(catalogue, id)) != null
 
 static func stalagmites(rng: RandomNumberGenerator, area: ActiveArea) -> Array[Transform3D]:
 	var placed: Array[Transform3D] = []

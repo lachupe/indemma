@@ -72,7 +72,7 @@ func open(host: Node, persist: bool, room: Callable, map: Callable, window: Call
 	host.add_child(models)
 	var zone_of: Callable = func(id: String) -> String:
 		var catalogue: MapCatalogue = map.call() as MapCatalogue
-		return catalogue.field(id, "area").strip_edges() if catalogue != null and catalogue.rooms.has(id) else ""
+		return catalogue.field(id, "area").strip_edges() if catalogue != null and catalogue.room_table.has(id) else ""
 	var reach: Callable = func() -> Reach:
 		var held: Variant = window.call()
 		return (held as MapWindow).reach_search() if is_instance_valid(held) and held is MapWindow else null

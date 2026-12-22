@@ -442,7 +442,7 @@ func waterline(map: MapCatalogue, overlay: MapOverlay, holder: Node3D) -> void:
 	var bad: Array[String] = []
 	var seen: int = 0
 	var falls: int = 0
-	for id: String in map.rooms:
+	for id: String in map.room_table.ids():
 		if not layout.terrain_of(id) in SpaceSchema.WATER_GROUNDS:
 			continue
 		for way: Dictionary in layout.portals_from(id):
@@ -516,7 +516,7 @@ func every_cave_way_draws_a_mouth(map: MapCatalogue, overlay: MapOverlay, holder
 	var layout: MapLayout = map.layout
 	var bad: Array[String] = []
 	var looks: Dictionary = {}
-	for id: String in map.rooms:
+	for id: String in map.room_table.ids():
 		for way: Dictionary in layout.portals_from(id):
 			if str(way.get("look", "")) != "model":
 				continue

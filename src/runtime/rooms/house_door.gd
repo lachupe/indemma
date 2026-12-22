@@ -34,7 +34,7 @@ static func adopt(catalogue: MapCatalogue, icon: Node3D, room: String, direction
 		return 0
 	var back: String = BakedRooms.SIDES[(side + 2) % 4]
 	var way: Dictionary = WayRecords.side_row(catalogue, room, direction)
-	var inside_rooms: Array[String] = ExitRule.of_room(catalogue.rooms, room, direction)
+	var inside_rooms: Array[String] = catalogue.room_table.leads(room, direction)
 	var adopted: Array[MeshInstance3D] = []
 	for child: Node in icon.get_children():
 		if not child is MeshInstance3D or str(child.get_meta(LEAF, "")).is_empty():

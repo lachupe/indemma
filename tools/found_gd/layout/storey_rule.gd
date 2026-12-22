@@ -27,19 +27,18 @@ class Frame:
 	var links: Dictionary[String, Array] = {}
 
 	func name_of(id: String) -> String:
-		return str((layout.rooms[id] as Dictionary).get("name", ""))
+		return layout.room_table.name_of(id)
 
 	func text_of(id: String) -> String:
-		var said: Array = ((layout.rooms[id] as Dictionary).get("fields", {}) as Dictionary).get("description", [])
-		return str(said[0]) if not said.is_empty() else ""
+		return layout.room_table.field(id, "description")
 
 	func exits_of(id: String) -> Dictionary:
-		return (layout.rooms[id] as Dictionary).get("exits", {})
+		return layout.room_table.exits(id)
 
 	func targets(id: String, direction: String) -> Array[String]:
 		var found: Array[String] = []
-		for target: Variant in (exits_of(id).get(direction, {}) as Dictionary).get("outgoing", []):
-			if layout.rooms.has(str(target)):
+		for target: Variant in layout.room_table.outgoing(id, direction):
+			if layout.room_table.has(str(target)):
 				found.append(str(target))
 		return found
 
@@ -111,7 +110,7 @@ static func apply(layout: MapLayout, decided: Dictionary) -> int:
 static func _frame(layout: MapLayout) -> Frame:
 	var frame := Frame.new()
 	frame.layout = layout
-	for key: Variant in layout.rooms:
+	for key: Variant in layout.room_table.ids():
 		var id: String = str(key)
 		if layout.frame_of(id) == MapLayout.WORLD and not layout.realised(id):
 			frame.world[id] = true
@@ -177,7 +176,7 @@ static func _middle(rect: Rect2) -> Vector2i:
 
 static func _rock(frame: Frame) -> Dictionary:
 	var under: Dictionary = {}
-	for key: Variant in frame.layout.rooms:
+	for key: Variant in frame.layout.room_table.ids():
 		var id: String = str(key)
 		if not frame.layout.terrain_of(id) in ROCK:
 			continue
@@ -187,9 +186,9 @@ static func _rock(frame: Frame) -> Dictionary:
 			at = _middle(frame.rect[id])
 			storey = frame.z[id]
 		else:
-			var drawn: Array = (frame.layout.rooms[id] as Dictionary)["map_position_enu"]
-			at = Vector2i(int(drawn[0]), int(drawn[1]))
-			storey = int(drawn[2])
+			var drawn: Vector3i = frame.layout.room_table.coordinate(id)
+			at = Vector2i(drawn.x, drawn.y)
+			storey = drawn.z
 		if not under.has(at):
 			under[at] = []
 		under[at].append([storey, id])

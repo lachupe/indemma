@@ -481,7 +481,7 @@ func check_memorials(map_path: String) -> void:
 	var waiting: Dictionary = PropNames.kinds()["statue"]["facets"]["rooms"]
 	for id: String in MEMORIALS:
 		var want: Dictionary = MEMORIALS[id]
-		var label: String = "%s (%s)" % [id, map.rooms[id].get("name", "")]
+		var label: String = "%s (%s)" % [id, map.room_table.name_of(id)]
 		check(not waiting.has(OverlayKeys.stable_key(map, id)), "%s is done, so it has left the list of statues kept as the built shape" % label)
 		var view := MapRoomView.new()
 		root.add_child(view)
@@ -546,7 +546,7 @@ func check_memorials(map_path: String) -> void:
 		var seen: int = 0
 		for name: String in overlay.room_props(map, id):
 			seen += int(PropNames.kind_of(name) == "statue")
-		check(seen == 0 and not waiting.has(OverlayKeys.stable_key(map, id)), "%s (%s) only sees the statue beside it and holds none: %d" % [id, map.rooms[id].get("name", ""), seen])
+		check(seen == 0 and not waiting.has(OverlayKeys.stable_key(map, id)), "%s (%s) only sees the statue beside it and holds none: %d" % [id, map.room_table.name_of(id), seen])
 	# One raised vault over the hall: its nine rooms stand at one height, edge and form (since FEAT.18's step 2 a hall's
 	# rooms stand at the hall's height whatever stands over one of them), and that crown is over the bearer's slab.
 	var crowns: Dictionary = {}
@@ -572,7 +572,7 @@ func check_chimney_tower(map: MapCatalogue, overlay: MapOverlay) -> void:
 		for child: Node in (view.get_node("Props").get_children() if view.has_node("Props") else []):
 			if str(child.get_meta("kind", "")) == "chimney_tower":
 				towers.append(child as Node3D)
-		var label: String = "%s (%s)" % [id, map.rooms[id].get("name", "")]
+		var label: String = "%s (%s)" % [id, map.room_table.name_of(id)]
 		check(towers.is_empty() and not view.lidded, "%s stands no tower of its own: the shaft draws it once: %d" % [label, towers.size()])
 		view.free()
 

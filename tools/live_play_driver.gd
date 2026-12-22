@@ -69,7 +69,7 @@ func start() -> void:
 	await process_frame
 	await until(func() -> bool: return app.catalogue != null, 120.0)
 	await until(func() -> bool: return app.link.state == "connected", 20.0)
-	note("ready: link %s, role %s, map rooms %d" % [app.link.state, app.link.role, app.catalogue.rooms.size()])
+	note("ready: link %s, role %s, map rooms %d" % [app.link.state, app.link.role, app.catalogue.room_table.size()])
 	var seen: int = app.console.all_lines().size()
 	while true:
 		await process_frame
@@ -151,8 +151,8 @@ func next_command() -> void:
 			shops(int(rest.get_slice(" ", 0)) if rest != "" else 14, rest.get_slice(" ", 1))
 		"where":
 			var rid: String = str(app.body_view.current)
-			var room: Dictionary = app.catalogue.rooms.get(rid, {})
-			note("where: %s (%s) exits=%s flags=%s" % [rid, str(room.get("name", "")), str(room.get("exits", room.get("ways", ""))).substr(0, 160), str(room.get("flags", "")).substr(0, 120)])
+			var rooms: RoomTable = app.catalogue.room_table
+			note("where: %s (%s) exits=%s flags=%s" % [rid, rooms.name_of(rid), str(rooms.exits(rid)).substr(0, 160), str(rooms.values(rid, "mobflag") + rooms.values(rid, "loadflag")).substr(0, 120)])
 		"profile_info":
 			profile_info()
 		"profile_create":
@@ -172,7 +172,7 @@ func dump() -> void:
 	var tail: PackedStringArray = lines.slice(maxi(0, lines.size() - 40))
 	var kind: String = app.login_dialog.kind if app.login_dialog != null else "?"
 	var room: String = str(app.body_view.current)
-	var rname: String = str(app.catalogue.rooms[room]["name"]) if app.catalogue.rooms.has(room) else ""
+	var rname: String = app.catalogue.room_table.name_of(room) if app.catalogue.room_table.has(room) else ""
 	note("dump: room=%s (%s) login_prompt=%s transcript_lines=%d" % [room, rname, kind, lines.size()])
 	for l in tail:
 		logf.store_line("    | " + l)
@@ -323,23 +323,21 @@ func shops(depth: int, extra: String = "") -> void:
 		for id: String in frontier:
 			var exits: Dictionary = app.catalogue.exits_of(id)
 			for dir: String in exits:
-				var outs: Array = exits[dir].get("outgoing", [])
+				var outs: Array[String] = app.catalogue.known_outgoing(id, dir)
 				if outs.is_empty():
 					continue
 				var to: String = str(outs[0])
-				if seen.has(to) or not app.catalogue.rooms.has(to):
+				if seen.has(to) or not app.catalogue.room_table.has(to):
 					continue
 				seen[to] = (seen[id] + " " + dir).strip_edges()
 				next.append(to)
-				var room: Dictionary = app.catalogue.rooms[to]
-				var name: String = str(room.get("name", "")).to_lower()
-				var meta: String = str(room.get("flags", "")) + str(room.get("load_flags", ""))
-				var hit: bool = "SHOP" in meta
+				var name: String = app.catalogue.room_table.name_of(to).to_lower()
+				var hit: bool = "SHOP" in app.catalogue.room_table.values(to, "mobflag")
 				for w in words:
 					if name.contains(w):
 						hit = true
 				if hit:
-					hits.append("%s (%s) steps=%d: %s" % [to, str(room.get("name", "")), d + 1, seen[to]])
+					hits.append("%s (%s) steps=%d: %s" % [to, app.catalogue.room_table.name_of(to), d + 1, seen[to]])
 		frontier = next
 	note("shops from %s within %d: %d" % [start, depth, hits.size()])
 	for h: Variant in hits.slice(0, 14):
@@ -398,11 +396,11 @@ func _path_to(start: String, goal_test: Callable, depth: int) -> Array:
 		for id: String in frontier:
 			var exits: Dictionary = app.catalogue.exits_of(id)
 			for dir: String in exits:
-				var outs: Array = exits[dir].get("outgoing", [])
+				var outs: Array[String] = app.catalogue.known_outgoing(id, dir)
 				if outs.is_empty():
 					continue
 				var to: String = str(outs[0])
-				if seen.has(to) or not app.catalogue.rooms.has(to):
+				if seen.has(to) or not app.catalogue.room_table.has(to):
 					continue
 				seen[to] = seen[id] + [dir]
 				next.append(to)
@@ -414,14 +412,14 @@ func _path_to(start: String, goal_test: Callable, depth: int) -> Array:
 func find_rooms(words: String) -> void:
 	var list: PackedStringArray = words.to_lower().split(",", false)
 	var found: Array = _path_to(str(app.body_view.current), func(id: String) -> bool:
-		var n: String = str(app.catalogue.rooms[id].get("name", "")).to_lower()
+		var n: String = app.catalogue.room_table.name_of(id).to_lower()
 		for w in list:
 			if n.contains(w):
 				return true
 		return false, 30)
 	note("find %s: %d rooms" % [words, found.size()])
 	for f: Variant in found.slice(0, 12):
-		logf.store_line("    %s (%s) %d steps: %s" % [f[0], str(app.catalogue.rooms[f[0]].get("name", "")), f[1].size(), " ".join(f[1])])
+		logf.store_line("    %s (%s) %d steps: %s" % [f[0], app.catalogue.room_table.name_of(f[0]), f[1].size(), " ".join(f[1])])
 	logf.flush()
 
 func walk_to_room(target: String) -> void:

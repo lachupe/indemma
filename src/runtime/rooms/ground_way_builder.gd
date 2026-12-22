@@ -58,7 +58,7 @@ static func natural_room(catalogue: MapCatalogue, id: String) -> bool:
 ## "planned" (GroundWays.look_of()'s)}. `cache` as RoomLayout.placed_ways() takes it.
 static func looks(catalogue: MapCatalogue) -> Array[Dictionary]:
 	var rows: Array[Dictionary] = []
-	var ids: Array = catalogue.rooms.keys()
+	var ids: Array = catalogue.room_table.ids()
 	ids.sort()
 	for id: String in ids:
 		var placed: Dictionary = RoomAnchors.placed_ways(catalogue, id)
@@ -74,7 +74,7 @@ static func looks(catalogue: MapCatalogue) -> Array[Dictionary]:
 			var hi: String = str(way.get("hi", id))
 			var mountain: bool = false
 			for end: String in [lo, hi]:
-				mountain = mountain or (catalogue.rooms.has(end) and BakedRooms.word(catalogue, end, "floor_terrain") in ["MOUNTAINS", "HILLS"])
+				mountain = mountain or (catalogue.room_table.has(end) and BakedRooms.word(catalogue, end, "floor_terrain") in ["MOUNTAINS", "HILLS"])
 			rows.append({"pair": "%s|%s" % [lo, hi], "area": catalogue.field(id, "area", ""), "mountain": mountain, "piece": piece,
 				"look": drawn_look(piece, str(way.get("look", "")), natural_room(catalogue, id), str(way.get("look_by", ""))), "look_by": str(way.get("look_by", "")),
 				"planned": str(way.get("look", ""))})
@@ -802,7 +802,7 @@ static func stair_model(view: MapRoomView, direction: String, anchor: Dictionary
 		return str(way.get("model", ""))
 	if str(way.get("piece", "")) != "steps" or str(anchor.get("way_kind", "")) != "stairs" or not NatureKit.available():
 		return ""
-	if view._catalogue == null or not view._catalogue.rooms.has(view.id):
+	if view._catalogue == null or not view._catalogue.room_table.has(view.id):
 		return ""
 	var said: String = RoomWaysBuilder.hand_model(view, direction)
 	if said == "built":

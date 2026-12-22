@@ -59,10 +59,10 @@ static func state_of(catalogue: MapCatalogue, refused: Array[String]) -> Diction
 	for name: StringName in CATALOGUE_FIELDS:
 		held[str(name)] = _encode_field(catalogue.get(name), name, refused, seen)
 	var ids: Array = []
-	ids.append_array(catalogue.rooms.keys())
+	ids.append_array(catalogue.room_table.ids())
 	ids.sort()
 	var rows: Dictionary = _encode_field(layout.room_rows.state(), &"room_rows", refused, seen)
-	return {"rooms": catalogue.rooms.size(), "room_ids": ids, "layout": fields, "meta": metas, "catalogue": held, ROOM_ROWS: rows}
+	return {"rooms": catalogue.room_table.size(), "room_ids": ids, "layout": fields, "meta": metas, "catalogue": held, ROOM_ROWS: rows}
 
 
 static func refused_state(refused: Array[String]) -> String:
@@ -98,7 +98,7 @@ static func fill(catalogue: MapCatalogue, rows: WorldRows) -> String:
 	var ids: PackedStringArray = rows.head("room_ids") if rows.has_head("room_ids") else PackedStringArray()
 	var known: int = 0
 	for id: String in ids:
-		if catalogue.rooms.has(id):
+		if catalogue.room_table.has(id):
 			known += 1
 	if ids.is_empty() or known * 2 <= ids.size():
 		return "the baked layout (%s) was not made for this map (%d of its %d rooms here): run the bake" % [FILE, known, ids.size()]

@@ -170,7 +170,7 @@ func holds_hole_left_to_land(id: String) -> bool:
 	return false
 
 func follow(catalogue: MapCatalogue, overlay: MapOverlay, window: MapWindow, id: String) -> void:
-	if catalogue == null or catalogue.layout == null or window.active_frame == MapLayout.WORLD or not catalogue.rooms.has(id):
+	if catalogue == null or catalogue.layout == null or window.active_frame == MapLayout.WORLD or not catalogue.room_table.has(id):
 		visible = false
 		return
 	var storey: int = window.surround_storey(id)
@@ -212,7 +212,7 @@ static func outer_space(layout: MapLayout, space: StringName) -> StringName:
 
 static func front_ground(catalogue: MapCatalogue, overlay: MapOverlay, space: StringName) -> Color:
 	var front_room: String = str(catalogue.layout.front_way(outer_space(catalogue.layout, space)).get("room", ""))
-	if not catalogue.rooms.has(front_room):
+	if not catalogue.room_table.has(front_room):
 		return Color(Vocab.ground_colour("FIELD"))
 	return room_ground(catalogue, overlay, front_room)
 
@@ -227,7 +227,7 @@ static func front_land(catalogue: MapCatalogue, overlay: MapOverlay, space: Stri
 	var first: Color = front_ground(catalogue, overlay, space)
 	var grounds: Array[Color] = [first]
 	var green: float = 0.5
-	if catalogue.rooms.has(front_room) and layout.frame_of(front_room) == MapLayout.WORLD:
+	if catalogue.room_table.has(front_room) and layout.frame_of(front_room) == MapLayout.WORLD:
 		var tally: Dictionary[String, int] = {}
 		var leafy: int = 0
 		var total: int = 0
@@ -527,7 +527,7 @@ static func left_to_land(window: MapWindow, space: StringName) -> Dictionary[Str
 	return left
 
 static func body_place(layout: MapLayout, frame: StringName, current: String) -> StringName:
-	if not layout.rooms.has(current):
+	if not layout.room_table.has(current):
 		return &""
 	var place: StringName = layout.space_of(current)
 	var steps: int = 0
@@ -674,7 +674,7 @@ static func views_of(catalogue: MapCatalogue, window: MapWindow, space: StringNa
 	var found: Array[Dictionary] = []
 	var layout: MapLayout = catalogue.layout
 	var front_room: String = str(layout.front_way(outer_space(layout, space)).get("room", ""))
-	if wedges.is_empty() or not catalogue.rooms.has(front_room) or layout.frame_of(front_room) != MapLayout.WORLD:
+	if wedges.is_empty() or not catalogue.room_table.has(front_room) or layout.frame_of(front_room) != MapLayout.WORLD:
 		return found
 	var at: Vector3 = MapHorizon.room_pose(layout, front_room, window.origin).origin
 	var cell: Vector3i = catalogue.coordinate(front_room)
@@ -699,7 +699,7 @@ static func round_place(catalogue: MapCatalogue, window: MapWindow, space: Strin
 		return place
 	place.y = RectIndex.room_transform(layout, entrance, space, window.origin).origin.y
 	for side: String in SIDE_FACING:
-		if front_room in ExitRule.of_room(catalogue.rooms, entrance, side):
+		if front_room in catalogue.room_table.leads(entrance, side):
 			var step: Vector2 = SIDE_FACING[side]
 			place += Vector3(step.x, 0.0, step.y) * TILE
 			break

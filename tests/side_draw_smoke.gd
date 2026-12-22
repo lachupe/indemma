@@ -158,8 +158,8 @@ func check_discovery(draw: SideDraw, pieces: SidePieces, best: Vector4i, map: Ma
 	draw.catalogue = map
 	for edge: int in edges:
 		for id: String in [pieces.room_a[edge], pieces.room_b[edge]] if edge >= 0 else []:
-			if not id.is_empty():
-				map.rooms[id] = {}
+			if not id.is_empty() and not map.room_table.has(id):
+				map.room_table.add(room_record(id, {}))
 	DiscoveryPolicy.of(map).enabled = true
 	draw.follow_discovery()
 	var none: PackedByteArray = draw.masks[best]
@@ -183,7 +183,6 @@ func check_discovery(draw: SideDraw, pieces: SidePieces, best: Vector4i, map: Ma
 	DiscoveryPolicy.of(map).enabled = false
 	DiscoveryPolicy.of(map).configure(map, {}, false)
 	draw.follow_discovery()
-	map.rooms.clear()
 
 func check_closing_unhidden(node: Node3D, closing: int) -> void:
 	for mesh_name: String in SideDraw.SMALL:
@@ -248,7 +247,7 @@ func check_lips() -> void:
 	check(made.interface_edges.has("9:north|10:south") and not made.interface_edges.has("7:north|8:south") and not made.interface_edges.has("5:north|6:south"),
 		"a city's interface is nobody's to close (SidePieces.in_interface(): no hedge prop of the room's words there); a city's own side is the bake's")
 	var map := MapCatalogue.new()
-	map.rooms["4411"] = {}
+	map.room_table.add(room_record("4411", {}))
 	DiscoveryPolicy.of(map).enabled = true
 	check(not made.lit(0, map), "a lip does not show while its room is not drawn")
 	made.forget_lit()

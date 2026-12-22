@@ -24,8 +24,8 @@ func pair(map: MapCatalogue, overlay: MapOverlay, row: int, here: String, there:
 	LayoutOrder.add_room(map, id, Vector3i(0, row * 4, 0), here, {}, {"description": words} if not words.is_empty() else {})
 	LayoutOrder.add_room(map, other, Vector3i(1, row * 4, 0), there, {}, {"description": across} if not across.is_empty() else {})
 	for ends: Array in [[id, "east", other], [other, "west", id]]:
-		map.rooms[ends[0]]["exits"][ends[1]] = {"flags": ["EXIT", "DOOR"], "door_flags": ["HIDDEN"] if hidden else [],
-			"door_name": name, "outgoing": [ends[2]]}
+		map.room_table.set_exit(ends[0], ends[1], {"flags": ["EXIT", "DOOR"], "door_flags": ["HIDDEN"] if hidden else [],
+			"door_name": name, "outgoing": [ends[2]]})
 	return id
 
 func built(map: MapCatalogue, overlay: MapOverlay, id: String) -> MapRoomView:
@@ -71,8 +71,8 @@ func run() -> void:
 	var doors := WayFixture.FakeDoors.new()
 	root.add_child(doors)
 	for id: String in [curtain, slab, bars, silent, hedge, cave, timber]:
-		map.rooms[id]["server_id"] = id
-		map.rooms[str(int(id) + 1)]["server_id"] = str(int(id) + 1)
+		map.room_table.set_server(id, id)
+		map.room_table.set_server(str(int(id) + 1), str(int(id) + 1))
 	check_eq(BakedFixture.layout(map, overlay), "", "the made-up map's layout is baked")
 	check_eq(BakedFixture.ways(map, overlay), "", "the made-up map's edges and ways are baked")
 	check(look(map, curtain) == "cloth", "A curtain in the words: cloth look, got '%s'" % look(map, curtain))

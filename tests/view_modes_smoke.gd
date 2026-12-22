@@ -199,7 +199,7 @@ func find_places() -> Dictionary:
 	var catalogue: MapCatalogue = app.catalogue
 	var layout: MapLayout = catalogue.layout
 	var found: Dictionary = {}
-	var ids: Array = catalogue.rooms.keys()
+	var ids: Array = catalogue.room_table.ids()
 	ids.sort()
 	for id: String in ids:
 		if found.has("instance") and found.has("outdoors"):
@@ -211,8 +211,8 @@ func find_places() -> Dictionary:
 			continue
 		var exits: Dictionary = catalogue.exits_of(id)
 		for direction: String in exits:
-			for target: String in ExitRule.of_room(catalogue.rooms, id, direction):
-				if catalogue.rooms.has(target) and layout.realised(target) and layout.frame_of(target) == MapLayout.WORLD \
+			for target: String in catalogue.room_table.leads(id, direction):
+				if catalogue.room_table.has(target) and layout.realised(target) and layout.frame_of(target) == MapLayout.WORLD \
 						and MapPresentation.is_indoor(catalogue, app.overlay, target):
 					found["outdoors"] = id
 					found["indoors"] = target

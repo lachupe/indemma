@@ -247,10 +247,10 @@ func check_map(map_path: String) -> void:
 	var outer_rooms: Dictionary = {}
 	var looks: Dictionary = {}
 	var pyramids: PackedStringArray = []
-	for id: String in map.rooms:
+	for id: String in map.room_table.ids():
 		var patch: Dictionary = result.overlay.resolve(map, id)
 		var kit: String = str(patch.get("wall_kit", ""))
-		var label: String = "%s %s" % [id, map.rooms[id].get("name", "")]
+		var label: String = "%s %s" % [id, map.room_table.name_of(id)]
 		# Rooms with a side no room stands across: their outer face there is bare (WallKits.outside_kit()).
 		if not kit.is_empty():
 			for side: int in range(4):

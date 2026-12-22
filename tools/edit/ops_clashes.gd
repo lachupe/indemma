@@ -20,7 +20,7 @@ static func find(ops: GeometryOps) -> Array[Dictionary]:
 	if ops.catalogue == null or ops.layout == null:
 		return found
 	var seen: Dictionary[String, bool] = {}
-	var ids: Array = ops.catalogue.rooms.keys()
+	var ids: Array = ops.catalogue.room_table.ids()
 	ids.sort()
 	for key: Variant in ids:
 		var room: String = str(key)
@@ -54,7 +54,7 @@ static func by_design(ops: GeometryOps, a: String, b: String) -> bool:
 ## over the shallows it steps down into (MAPEDIT.568, the user, 2026-11-12: "The pier is above 110704", Narrow Pier 110713 over
 ## Shallow Shoreline 110704; the found run accepts it, LayoutLand.across()). The exit says it is above (FIX.501).
 static func deck_over(layout: MapLayout, deck: String, water: String) -> bool:
-	return not layout.water(deck) and layout.water(water) and water in ExitRule.of_room(layout.rooms, deck, "down")
+	return not layout.water(deck) and layout.water(water) and water in layout.room_table.leads(deck, "down")
 
 ## Whether a hand placed or sized a room -- its `position`, its `local`, a `size` in the frame it stands in -- or a step
 ## not laid out yet wrote it: the rooms a clash is looked for from.

@@ -293,7 +293,7 @@ func update_bridge() -> void:
 	var wanted: Array[int] = []
 	var next_over: Dictionary[String, bool] = {}
 	var catalogue: MapCatalogue = window.catalogue
-	if catalogue != null and not window.current.is_empty() and catalogue.layout.rooms.has(window.current):
+	if catalogue != null and not window.current.is_empty() and catalogue.layout.room_table.has(window.current):
 		for id: String in decks_over(catalogue.layout, window.current, window.shown_storey(window.current)):
 			next_over[id] = true
 			var view: MapRoomView = window.views.get(id) as MapRoomView
@@ -375,7 +375,7 @@ static func storey_cuts(layout: MapLayout, views: Dictionary) -> Dictionary[Stri
 	var high_z: int = 0
 	var first: bool = true
 	for id: String in views:
-		if not layout.rooms.has(id):
+		if not layout.room_table.has(id):
 			continue
 		var z: int = layout.storey_of(id)
 		if first:
@@ -388,7 +388,7 @@ static func storey_cuts(layout: MapLayout, views: Dictionary) -> Dictionary[Stri
 	if first or low_z == high_z:
 		return cuts
 	for id: String in views:
-		if not layout.rooms.has(id):
+		if not layout.room_table.has(id):
 			continue
 		var z: int = layout.storey_of(id)
 		if z >= high_z:

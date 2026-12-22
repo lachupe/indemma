@@ -37,7 +37,7 @@ func begin_view(id: String) -> MapRoomView:
 	return view
 
 func choose() -> Dictionary:
-	var ids: Array = catalogue.rooms.keys()
+	var ids: Array = catalogue.room_table.ids()
 	ids.sort_custom(func(a: Variant, b: Variant) -> bool: return int(str(a)) < int(str(b)))
 	var counts: Dictionary = {}
 	var chosen: Dictionary = {}

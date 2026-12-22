@@ -33,7 +33,7 @@ func ready() -> bool:
 	return _seed != null
 
 func room_ids() -> Array:
-	return _seed.rooms.keys() if _seed != null else []
+	return _seed.room_table.ids() if _seed != null else []
 
 func preparation_source() -> MinimapSource:
 	var copy: MapCatalogue = _seed.sibling()
@@ -54,7 +54,7 @@ func copy_for_grid(map: MapCatalogue, visual: MapOverlay) -> MinimapSource:
 
 ## Whether the minimap has room `id`.
 func has(id: String) -> bool:
-	return _seed != null and not id.is_empty() and _seed.rooms.has(id)
+	return _seed != null and not id.is_empty() and _seed.room_table.has(id)
 
 ## Where room `id` stands on the minimap: MMapper's cell, x east, y north, z the level.
 func cell(id: String) -> Vector3i:
@@ -62,7 +62,7 @@ func cell(id: String) -> Vector3i:
 
 ## The rooms standing in `at`, in the map's order; none for an empty cell.
 func rooms_at(at: Vector3i) -> Array:
-	return _seed.cells.get(at, [])
+	return _seed.room_table.rooms_at(at)
 
 ## Per level, the rectangle of cells its rooms stand in: only the rooms `room_shown` lets through, every room when it
 ## is not valid.
@@ -70,8 +70,8 @@ func extents(room_shown: Callable = Callable()) -> Dictionary[int, Rect2i]:
 	var result: Dictionary[int, Rect2i] = {}
 	if _seed == null:
 		return result
-	for at: Vector3i in _seed.cells:
-		if room_shown.is_valid() and not (_seed.cells[at] as Array).any(func(id: String) -> bool: return bool(room_shown.call(id))):
+	for at: Vector3i in _seed.room_table.cells():
+		if room_shown.is_valid() and not _seed.room_table.rooms_at(at).any(func(id: String) -> bool: return bool(room_shown.call(id))):
 			continue
 		include_cell(result, at)
 	return result
@@ -99,7 +99,9 @@ func space_shown(space: StringName, everything: bool = false) -> bool:
 func exit_shown(id: String, side: String) -> bool:
 	return has(id) and KnownWays.shown(_seed, id, side, DiscoveryPolicy.of(_seed))
 
-## The exits of room `id` as the minimap draws them, by direction.
+func outgoing(id: String, side: String) -> Array[String]:
+	return _seed.known_outgoing(id, side) if has(id) else ([] as Array[String])
+
 func exits_of(id: String) -> Dictionary:
 	if not has(id):
 		return {}
@@ -122,11 +124,11 @@ func field(id: String, key: String, fallback: String = "") -> String:
 
 ## The room's flags of one kind ("mobflag", "loadflag"), as written in the map.
 func flags(id: String, kind: String) -> Array:
-	return (_seed.rooms[id]["fields"] as Dictionary).get(kind, []) if has(id) else []
+	return _seed.room_table.values(id, kind) if has(id) else []
 
 ## The room's name.
 func name_of(id: String) -> String:
-	return str((_seed.rooms[id] as Dictionary).get("name", "")) if has(id) else ""
+	return _seed.room_table.name_of(id) if has(id) else ""
 
 ## The colour of the room's ground: the overlay's where it gives one, else `fallback`.
 func ground_colour(id: String, fallback: String) -> Color:
@@ -141,7 +143,7 @@ func road(id: String, side: String) -> bool:
 func room_of_server(mapid: int) -> String:
 	if _seed == null:
 		return ""
-	var room: String = str(_seed.server_ids.get(str(mapid), ""))
+	var room: String = _seed.room_table.by_server(str(mapid))
 	return room if has(room) else ""
 
 func places() -> Array[Dictionary]:
@@ -180,9 +182,8 @@ func links(id: String) -> Array[Dictionary]:
 		if there == here + STEPS[side]:
 			continue
 		var back: String = BakedRooms.opposite(side)
-		var returning: Dictionary = exits_of(target).get(back, {})
 		result.append({"side": side, "to": target, "back": back,
-			"two_way": exit_shown(target, back) and id in returning.get("outgoing", []),
+			"two_way": exit_shown(target, back) and id in outgoing(target, back),
 			"one_way": one_way(id, side, target), "level": there.z != here.z})
 	return result
 

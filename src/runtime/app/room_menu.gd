@@ -169,7 +169,7 @@ func show_room_context(point: Vector2) -> void:
 ## world under the pointer, which the minimap has not got, so they are left out.
 func show_minimap_context(id: String, point: Vector2) -> void:
 	var catalogue: MapCatalogue = ports.map.catalogue()
-	var room: bool = not ports.map.loading() and catalogue != null and catalogue.rooms.has(id) \
+	var room: bool = not ports.map.loading() and catalogue != null and catalogue.room_table.has(id) \
 		and catalogue.mapped(id)
 	context_from_minimap = true
 	if room:
@@ -253,7 +253,7 @@ func start_room_menu(id: String) -> void:
 	search.release_focus()
 	popup.clear()
 	var catalogue: MapCatalogue = ports.map.catalogue()
-	popup.add_separator(str(catalogue.rooms[id]["name"]).left(70))
+	popup.add_separator(catalogue.room_table.name_of(id).left(70))
 	popup.add_item("DEATHTRAP — entry blocked" if BakedRooms.deathtrap(catalogue, id) else "Go to this room", 0)
 	popup.set_item_disabled(1, BakedRooms.deathtrap(catalogue, id))
 

@@ -141,8 +141,8 @@ func run() -> void:
 	for room: Array in [["1", "Top of a Huge Boulder"], ["2", "Sharply Rising Plain"], ["3", "Rolling Plains"]]:
 		map.index_room({"room_id": room[0], "server_id": "100" + str(room[0]), "name": room[1], "map_position_enu": [int(room[0]), 0, 0],
 			"fields": {"terrain": ["FIELD"]}, "exits": {}})
-	map.rooms["2"]["exits"]["up"] = {"flags": ["EXIT"], "door_flags": [], "door_name": "", "outgoing": ["1"]}
-	map.rooms["2"]["exits"]["east"] = {"flags": ["EXIT"], "door_flags": [], "door_name": "", "outgoing": ["3"]}
+	map.room_table.set_exit("2", "up", {"flags": ["EXIT"], "door_flags": [], "door_name": "", "outgoing": ["1"]})
+	map.room_table.set_exit("2", "east", {"flags": ["EXIT"], "door_flags": [], "door_name": "", "outgoing": ["3"]})
 	check(TerrainPlacing.words_rock_is_a_top(map, "1") and TerrainPlacing.words_rock_is_a_top(map, "2")
 		and not TerrainPlacing.words_rock_is_a_top(map, "3"), "the boulder's top and the room below it draw no rock of their words")
 	check(MapProps.rock_item({"prop": "boulder", "origin": "words"}) and MapProps.rock_item({"prop": "rock_small", "origin": "seeded"})

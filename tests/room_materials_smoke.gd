@@ -276,7 +276,7 @@ func check_towns(map_path: String) -> void:
 		return
 	var map: MapCatalogue = result.catalogue
 	var checked: int = 0
-	for id: String in map.rooms:
+	for id: String in map.room_table.ids():
 		if map.field(id, "terrain", "") != "CITY":
 			continue
 		var floor: String = str(result.overlay.resolve(map, id).get("street_floor", ""))

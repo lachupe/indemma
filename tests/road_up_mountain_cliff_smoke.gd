@@ -48,7 +48,7 @@ func run() -> void:
 	if not await await_until(func() -> bool: return not app.loading, 300.0, "the map load"):
 		return
 	var map: MapCatalogue = app.catalogue
-	if map == null or not map.rooms.has(ROAD) or not map.rooms.has(BELOW) or not map.rooms.has(RIVER):
+	if map == null or not map.room_table.has(ROAD) or not map.room_table.has(BELOW) or not map.room_table.has(RIVER):
 		skip("the map has no A Road up a Mountain (7637), End of the Cliff (7636) or the river south of it")
 		return
 	var layout: MapLayout = map.layout

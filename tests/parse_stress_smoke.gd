@@ -30,7 +30,7 @@ func run() -> void:
 		DirAccess.copy_absolute(file, path.path_join(MapSeed.ROOMS_FOLDER).path_join(file.get_file()))
 	var serial := MapCatalogue.new()
 	check(serial.load_map(path, Callable(), false), "The prefix reads serially: " + serial.error)
-	var expected: int = serial.rooms.size()
+	var expected: int = serial.room_table.size()
 	var started: int = Time.get_ticks_msec()
 	var good: int = 0
 	for round_index: int in range(rounds):
@@ -38,7 +38,7 @@ func run() -> void:
 		ResourceLoader.load("res://src/shared/map/map_seed.gd", "", ResourceLoader.CACHE_MODE_IGNORE)
 		ResourceLoader.load("res://src/shared/map/map_catalogue.gd", "", ResourceLoader.CACHE_MODE_IGNORE)
 		var catalogue := MapCatalogue.new()
-		if catalogue.load_map(path, Callable(), true) and catalogue.rooms.size() == expected:
+		if catalogue.load_map(path, Callable(), true) and catalogue.room_table.size() == expected:
 			good += 1
 	check(good == rounds, "Every round read the part in parallel, %d rooms as serially: %d of %d" % [expected, good, rounds])
 	print("%d parallel parses on cold bytecode in %d ms, no crash" % [rounds, Time.get_ticks_msec() - started])
@@ -60,7 +60,7 @@ func run() -> void:
 		for k: int in range(beside):
 			var work: Callable = func() -> void:
 				var catalogue := MapCatalogue.new()
-				counts[k] = catalogue.rooms.size() if catalogue.load_map(path, Callable(), false) else -1
+				counts[k] = catalogue.room_table.size() if catalogue.load_map(path, Callable(), false) else -1
 			var task: int = Workers.start(work, key, false, "parse_stress_smoke beside")
 			if task == -1:
 				Workers.wait_first(key)

@@ -45,7 +45,7 @@ static func town() -> Dictionary:
 ## (moved within it, or realised into it). Empty on any correct map, in the world and in every space alike (FIX.565).
 static func no_trace(layout: MapLayout, frame: StringName = MapLayout.WORLD) -> Array[Vector3i]:
 	var left_by_other_frame: Dictionary[Vector3i, bool] = {}
-	for room: String in layout.rooms:
+	for room: String in layout.room_table.ids():
 		if layout.frame_of(room) != frame:
 			left_by_other_frame[layout.mmapper_cell(room)] = true
 	var traces: Array[Vector3i] = []

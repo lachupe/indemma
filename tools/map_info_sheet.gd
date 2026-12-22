@@ -72,7 +72,7 @@ func run() -> void:
 	font = minimap.get_theme_default_font()
 	# The legend's grounds: a field's, a forest's and a town street's squares as the minimap colours them.
 	for id: String in ["118020", "118127", "110720"]:
-		grounds.append(minimap.look(id)["colour"] if catalogue.rooms.has(id) else minimap.ink(&"map_ground"))
+		grounds.append(minimap.look(id)["colour"] if catalogue.room_table.has(id) else minimap.ink(&"map_ground"))
 	var overlay := Node2D.new()
 	root.add_child(overlay)
 	# The legends.
@@ -198,21 +198,19 @@ func draw_info(canvas: CanvasItem) -> void:
 	var style: MapInfoGlyphs.Style = SETS[current][0]
 	var words: Array[Dictionary] = []
 	var glyphs: Array[Array] = []
-	for id: String in catalogue.rooms:
+	for id: String in catalogue.room_table.ids():
 		if catalogue.coordinate(id).z != level:
 			continue
 		var box: Rect2 = minimap.square(id)
 		if not view.intersects(box):
 			continue
-		var room: Dictionary = catalogue.rooms[id]
-		var fields: Dictionary = room.get("fields", {})
-		var first: Callable = func(key: String) -> String: return str((fields.get(key, [""]) as Array)[0]) if not (fields.get(key, []) as Array).is_empty() else ""
+		var first: Callable = func(key: String) -> String: return catalogue.room_table.field(id, key)
 		var tint: StringName = MapInfoGlyphs.room_tint(first.call("light") == "DARK", first.call("sundeath") == "NO_SUNDEATH")
 		if tint != &"":
 			MapInfoGlyphs.draw_room_mark(canvas, box, tint, SETS[current][2], minimap.ink, minimap.look(id)["colour"])
 		if first.call("ridable") == "NOT_RIDABLE":
 			MapInfoGlyphs.draw_room_mark(canvas, box, &"noride", SETS[current][2], minimap.ink, Color.WHITE)
-		var exits: Dictionary = room.get("exits", {})
+		var exits: Dictionary = catalogue.room_table.exits(id)
 		for side: String in SIDES:
 			var kind: StringName = &""
 			for flag: String in (exits.get(side, {}) as Dictionary).get("flags", []):
@@ -224,8 +222,8 @@ func draw_info(canvas: CanvasItem) -> void:
 			MapInfoGlyphs.draw_exit_wall(canvas, corners[SIDES[side]], corners[(SIDES[side] + 1) % 4], kind, SETS[current][1],
 				maxf(1.5, step * 0.13), minimap.ink)
 		var note: String = first.call("note").strip_edges()
-		var loads: Array = fields.get("loadflag", [])
-		var mobs: Array = fields.get("mobflag", [])
+		var loads: Array = catalogue.room_table.values(id, "loadflag")
+		var mobs: Array = catalogue.room_table.values(id, "mobflag")
 		var herb: String = ""
 		if note.begins_with("Herb:"):
 			herb = note.trim_prefix("Herb:").strip_edges().replace("\n", ", ")

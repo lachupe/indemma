@@ -214,7 +214,7 @@ func real_map(map_path: String) -> void:
 	var listed: int = (layer["rooms"] as Dictionary).size() if layer is Dictionary else 0
 	# Every misty room, and one of a place of rooms misty all round to stand in: the one with most misty rooms beside it.
 	var misty: Dictionary[String, bool] = {}
-	for id: String in catalogue.rooms:
+	for id: String in catalogue.room_table.ids():
 		if not MazeMist.mist_of(catalogue, overlay, id).is_empty():
 			misty[id] = true
 	print("Misty rooms under the open sky: %d of the %d readings_mist.json lists" % [misty.size(), listed])
@@ -249,7 +249,7 @@ func real_map(map_path: String) -> void:
 	for entry: Dictionary in mist.place_sides:
 		for id: String in entry["rooms"]:
 			drawn[id] = true
-	print("Place mist at %s (%s): %d rooms, %d sides, %d inner" % [room, catalogue.rooms[room].get("name", ""), drawn.size(),
+	print("Place mist at %s (%s): %d rooms, %d sides, %d inner" % [room, catalogue.room_table.name_of(room), drawn.size(),
 		mist.place_sides.size(), mist.place_sides.filter(func(entry: Dictionary) -> bool: return not bool(entry["boundary"])).size()])
 	check(drawn.has(room) and mist.place_sides_of(room).size() >= 3, "The room stood in has mist on its sides")
 	var wrong: Array[String] = []

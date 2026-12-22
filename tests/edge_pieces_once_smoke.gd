@@ -83,7 +83,7 @@ func run() -> void:
 	var map: MapCatalogue = app.catalogue
 	DiscoveryPolicy.of(map).configure(map, {}, false)
 	for id: String in PLACES:
-		if not map.rooms.has(id):
+		if not map.room_table.has(id):
 			skip("the map has no room %s" % id)
 			return
 	var window: MapWindow = app.window
@@ -133,8 +133,8 @@ func run() -> void:
 						continue
 					built += 1
 					var shown: int = holders.filter(func(node: Node3D) -> bool: return node.is_visible_in_tree()).size()
-					var label: String = "%s %s (%s) | %s (%s): %d of %d holders shown" % [view.edge_key(side), id, map.rooms[id].get("name", ""),
-						other, map.rooms[other].get("name", ""), shown, holders.size()]
+					var label: String = "%s %s (%s) | %s (%s): %d of %d holders shown" % [view.edge_key(side), id, map.room_table.name_of(id),
+						other, map.room_table.name_of(other), shown, holders.size()]
 					if shown != 1:
 						label += " [%s | %s]" % [held(id), held(other)]
 						for node: Node3D in holders:

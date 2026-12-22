@@ -137,7 +137,7 @@ static func measure_lid(window: MapWindow, catalogue: MapCatalogue, roof: MapRoo
 	elif not is_nan(gap) and gap < -SUNK:
 		faults.append("sunk %.2f" % -gap)
 	return {"key": key, "space": space, "anchor": roof.anchor_id,
-		"name": str((catalogue.rooms.get(roof.anchor_id, {}) as Dictionary).get("name", "")), "scale": scale,
+		"name": catalogue.room_table.name_of(roof.anchor_id), "scale": scale,
 		"rooms": built, "sides": sides, "gap": gap, "faults": faults, "base": roof.base, "covering": roof.covering,
 		"walls": NAN if walls_top == -INF else (walls_top - floors.position.y) / scale,
 		"grounded": grounded, "panes": panes.size()}

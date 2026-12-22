@@ -64,14 +64,14 @@ func run() -> void:
 	DiscoveryPolicy.of(app.catalogue).configure(app.catalogue, {}, false)
 	var report: Dictionary = {}
 	for room: String in rooms:
-		if not app.catalogue.rooms.has(room):
+		if not app.catalogue.room_table.has(room):
 			print("%s: not on the map" % room)
 			continue
 		var drawn_ms: float = await draw_round(room)
 		write_entry(report, room, drawn_ms)
 	for walk: String in walks:
 		var start: String = walk.get_slice(":", 0)
-		if not app.catalogue.rooms.has(start):
+		if not app.catalogue.room_table.has(start):
 			print("%s: not on the map" % start)
 			continue
 		await draw_round(start)
@@ -134,7 +134,7 @@ func path_away(start: String, steps: int) -> Array[String]:
 		var next: Array[String] = []
 		for here: String in frontier:
 			for direction: String in Grid.SIDES + ["up", "down"]:
-				for target: String in ExitRule.of_room(catalogue.rooms, here, direction):
+				for target: String in catalogue.room_table.leads(here, direction):
 					if came_from.has(target) or not catalogue.drawn(target) or MapPresentation.is_deathtrap(catalogue, target):
 						continue
 					came_from[target] = here

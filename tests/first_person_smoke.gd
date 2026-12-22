@@ -242,7 +242,7 @@ func run() -> void:
 	# fpsvertical: looking at a way up or down, or steeply up or down, W goes that way and S the
 	# other, where the room has them; with no such way the letters keep their compass.
 	var has_way := func(id: String, way: String) -> bool:
-		return app.catalogue.rooms[id]["exits"].get(way, {}).get("flags", []).has("EXIT")
+		return app.catalogue.room_table.exit_of(id, way).get("flags", []).has("EXIT")
 	await wait_walk(actor)
 	await settle(30)
 	check(has_way.call("1", "up") and has_way.call("69", "down"), "fpsvertical: room 1 has a way up to 69, and 69 a way down")

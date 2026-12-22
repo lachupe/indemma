@@ -36,7 +36,7 @@ static func of(catalogue: MapCatalogue, id: String) -> Dictionary:
 	var kept: Variant = catalogue.derived_get(MEMO, id)
 	if kept != null:
 		return kept
-	var name: String = normalize(str(catalogue.rooms[id].get("name", "")))
+	var name: String = normalize(catalogue.room_table.name_of(id))
 	var description: String = normalize(catalogue.field(id, "description"))
 	var lines := PackedStringArray()
 	for line: String in catalogue.field(id, "contents").split("\n"):
@@ -58,14 +58,13 @@ static func description_of(catalogue: MapCatalogue, id: String) -> String:
 	return str(of(catalogue, id)["description"])
 
 static func room_texts(catalogue: MapCatalogue, id: String) -> Dictionary:
-	var room: Dictionary = catalogue.rooms[id]
 	var contents: Array[String] = []
 	for line: String in catalogue.field(id, "contents").split("\n"):
 		var clean: String = RoomWords.normalize(line)
 		if not clean.is_empty():
 			contents.append(clean)
 	return {
-		"name": RoomWords.normalize(str(room.get("name", ""))),
+		"name": RoomWords.normalize(catalogue.room_table.name_of(id)),
 		"description": RoomWords.normalize(catalogue.field(id, "description")),
 		"note": RoomWords.normalize(catalogue.field(id, "note")),
 		"contents": contents,

@@ -306,7 +306,7 @@ func run(map_path: String, steps: String = STEPS) -> Dictionary:
 		return refusal("Could not write " + record_path())
 	var lines: PackedStringArray = []
 	lines.append("found run: %d rooms, %d spaces found (%s), %d skies kept (%s), %d drawn by the cave shell, %d maze rooms, %d rooms aloft" % [
-		catalogue.rooms.size(), (next["spaces"] as Dictionary).size(), counts_text(census.get("rules", {})),
+		catalogue.room_table.size(), (next["spaces"] as Dictionary).size(), counts_text(census.get("rules", {})),
 		(facts["sky"] as Dictionary).size(), counts_text(census.get("skies", {})), (facts["masonry"] as Dictionary).size(),
 		(facts["maze"] as Array).size(), (facts["aloft"] as Array).size()])
 	lines.append("found run: ids %s against %s%s" % [counts_text(census.get("ids", {})), found_path,
@@ -452,7 +452,7 @@ func skies() -> Dictionary:
 	reader.index_map()
 	reader.sky_rule().reads_water = true
 	var result: Dictionary = {}
-	for id: String in catalogue.rooms:
+	for id: String in catalogue.room_table.ids():
 		var said: String = reader.sky_name(id)
 		if not said.is_empty() and said != SkyRule.terrain_sky(catalogue.field(id, "terrain", "")):
 			result[key(id)] = said
@@ -464,7 +464,7 @@ func masonries() -> Dictionary:
 	reader.index_map()
 	reader.sky_rule().reads_water = true
 	var result: Dictionary = {}
-	for id: String in catalogue.rooms:
+	for id: String in catalogue.room_table.ids():
 		var resolved: Dictionary = overlay.resolve(catalogue, id)
 		var terrain: String = catalogue.field(id, "terrain", "")
 		var votes: Dictionary = {}
@@ -484,10 +484,10 @@ func masonries() -> Dictionary:
 		var kit: String = str(room_walls["kit"])
 		var look: String = str(room_walls["look"])
 		var answer: Dictionary = {"masonry": str(resolved.get("masonry", "")), "hewn": bool(resolved.get("hewn", false))}
-		var drawn: Dictionary = MasonryRule.drawer(answer, terrain, str(catalogue.rooms[id].get("name", "")),
+		var drawn: Dictionary = MasonryRule.drawer(answer, terrain, catalogue.room_table.name_of(id),
 			catalogue.field(id, "description", ""), sky == SkyRule.UNDERGROUND, kit, family, look)
 		if debug_ids.has(id):
-			print("masonry %s %s terrain=%s resolved.masonry=%s hewn=%s wall_kit=%s family=%s kit=%s look=%s sky=%s -> %s" % [id, catalogue.rooms[id].get("name", ""),
+			print("masonry %s %s terrain=%s resolved.masonry=%s hewn=%s wall_kit=%s family=%s kit=%s look=%s sky=%s -> %s" % [id, catalogue.room_table.name_of(id),
 				terrain, resolved.get("masonry", "-"), resolved.get("hewn", false), resolved.get("wall_kit", "-"), family, kit, look, sky, drawn])
 		if str(drawn["drawer"]) == MasonryRule.SHELL:
 			answer.merge(drawn, true)
@@ -500,10 +500,10 @@ func masonries() -> Dictionary:
 ## chambers(); FIX.816 step 3, its own WORD_CHAMBER and WORD_PASSAGE deleted).
 func chambers() -> Array:
 	var result: Array = []
-	for id: String in catalogue.rooms:
+	for id: String in catalogue.room_table.ids():
 		var terrain: String = catalogue.field(id, "terrain", "")
 		if (MasonryRule.cave_terrain(terrain) or MasonryRule.wet(terrain)) \
-				and MasonryRule.chamber(str(catalogue.rooms[id].get("name", "")), terrain):
+				and MasonryRule.chamber(catalogue.room_table.name_of(id), terrain):
 			result.append(key(id))
 	result.sort()
 	return result
@@ -512,7 +512,7 @@ func chambers() -> Array:
 func maze_rooms() -> Array:
 	var result: Array = []
 	var rule: MazeRule = MazeRule.of(catalogue)
-	for id: String in catalogue.rooms:
+	for id: String in catalogue.room_table.ids():
 		if rule.is_maze(id):
 			result.append(key(id))
 	result.sort()
@@ -523,7 +523,7 @@ func maze_rooms() -> Array:
 ## the span props have their say.
 func aloft_rooms() -> Array:
 	var result: Array = []
-	for id: String in catalogue.rooms:
+	for id: String in catalogue.room_table.ids():
 		if RoomFacts.up_a_tree(catalogue, overlay, id):
 			result.append(key(id))
 	result.sort()
@@ -650,7 +650,7 @@ func rule_moves(layout: MapLayout) -> Dictionary:
 		var entry: Dictionary = result.get_or_add(key(river), {})
 		entry["position"] = {"at": cell_list(layout.cell_of(river)), "was": cell_list(layout.mmapper_cell(river)), "origin": "rule",
 			"rule": RoomPositions.UNDER_RULE, "evidence": "%s runs under %s (%s), on its course between %s and %s" % [
-				catalogue.rooms[river].get("name", ""), catalogue.rooms[bridge].get("name", ""), key(bridge), key(str(under[1])),
+				catalogue.room_table.name_of(river), catalogue.room_table.name_of(bridge), key(bridge), key(str(under[1])),
 				key(str(under[2]))]}
 		(entry.get_or_add("found", {}) as Dictionary)["under"] = {"bridge": key(bridge), "course": [key(str(under[1])), key(str(under[2]))]}
 	var banks: Dictionary = LayoutLand.bank_pairs(layout)
@@ -758,7 +758,7 @@ func census_of(next: Dictionary, matched: Dictionary) -> Dictionary:
 	if not (matched.get("gone", []) as Array).is_empty():
 		how["gone"] = (matched["gone"] as Array).size()
 	return {"spaces": (next["spaces"] as Dictionary).size(), "rules": by_rule, "skies": by_sky, "ids": how,
-		"rooms": catalogue.rooms.size(), "moves": moves_census(next)}
+		"rooms": catalogue.room_table.size(), "moves": moves_census(next)}
 
 ## The rule's moves a found file holds, by rule (L-4, L-2b), and the rooms of water a deck may stand in (`banks`).
 static func moves_census(found: Dictionary) -> Dictionary:
@@ -1273,7 +1273,7 @@ func layer_change(layer: String, section: String, entry_key: String, was: Varian
 ## A room's key as found.json writes it, from any form a layer has it in; "" for a room the map does not have.
 func room_key(written: String) -> String:
 	var bound: String = OverlayKeys.found_room(written, catalogue, OverlayIO.key_source(found_path))
-	return key(bound) if catalogue.rooms.has(bound) else ""
+	return key(bound) if catalogue.room_table.has(bound) else ""
 
 static func changes_summary(changes: Array[Dictionary]) -> String:
 	var counts: Dictionary = {}
@@ -1476,10 +1476,10 @@ static func is_room_type(type: String) -> bool:
 ## Where a room (by key) stands on MMapper's grid, east and north; NO_CELL for one the map does not have.
 func grid_cell(room: String) -> Vector2i:
 	var id: String = OverlayKeys.found_room(room, catalogue, OverlayIO.key_source(found_path))
-	if not catalogue.rooms.has(id) or not (catalogue.rooms[id] as Dictionary).has("map_position_enu"):
+	if not catalogue.room_table.has(id):
 		return NO_CELL
-	var at: Array = catalogue.rooms[id]["map_position_enu"]
-	return Vector2i(int(at[0]), int(at[1]))
+	var at: Vector3i = catalogue.room_table.coordinate(id)
+	return Vector2i(at.x, at.y)
 
 ## The entries with what explains each, grouped by space (a room's entry under the smallest space holding it, or the
 ## world), the spaces in the order of their ids, the unexplained marked.

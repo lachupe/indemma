@@ -301,9 +301,9 @@ func room_flags() -> Array:
 		return []
 	var catalogue: MapCatalogue = ctx.map.catalogue()
 	var room: String = ctx.body.room()
-	if catalogue == null or room.is_empty() or not catalogue.rooms.has(room):
+	if catalogue == null or room.is_empty() or not catalogue.room_table.has(room):
 		return []
-	return catalogue.rooms[room]["fields"].get("mobflag", [])
+	return catalogue.room_table.values(room, "mobflag")
 
 static func trade_of(flags: Array) -> String:
 	for pair: Array in [["WEAPON_SHOP", "weapon"], ["ARMOUR_SHOP", "armour"], ["FOOD_SHOP", "food"], ["PET_SHOP", "pet"]]:

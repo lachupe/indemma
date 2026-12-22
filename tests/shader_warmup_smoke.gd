@@ -834,7 +834,7 @@ func visit(space: StringName, approach: int, inside: int) -> void:
 			var next: String = ""
 			var least: int = 1 << 30
 			for direction: String in DIRECTIONS:
-				for target: String in ExitRule.of_room(catalogue.rooms, app.body_view.body_room, direction):
+				for target: String in catalogue.room_table.leads(app.body_view.body_room, direction):
 					var at: StringName = layout.space_of(target)
 					if MapPresentation.is_deathtrap(catalogue, target) or (at != space and not SpaceRead.within(layout, at, space)):
 						continue
@@ -866,13 +866,13 @@ func way_out(anchor: String, steps: int, space: StringName) -> Array[String]:
 		if depth[here] > depth[best]:
 			best = here
 		for direction: String in ["north", "east", "south", "west"]:
-			for target: String in ExitRule.of_room(catalogue.rooms, here, direction):
+			for target: String in catalogue.room_table.leads(here, direction):
 				if came.has(target) or MapPresentation.is_deathtrap(catalogue, target) or layout.frame_of(target) != MapLayout.WORLD \
 						or layout.space_of(target) == space:
 					continue
 				var back: bool = false
 				for way: String in DIRECTIONS:
-					back = back or here in ExitRule.of_room(catalogue.rooms, target, way)
+					back = back or here in catalogue.room_table.leads(target, way)
 				if not back:
 					continue
 				came[target] = here

@@ -173,7 +173,7 @@ static func load_world(map_path: String, layers: Array[String], edited: String =
 static func listed(catalogue: MapCatalogue, levels: Array[int], cells: Rect2i, limit: int = 0) -> Array[String]:
 	var layout: MapLayout = catalogue.layout
 	var ids: Array[String] = []
-	for id: String in catalogue.rooms:
+	for id: String in catalogue.room_table.ids():
 		if layout.frame_of(id) != MapLayout.WORLD or not catalogue.drawn(id):
 			continue
 		var cell: Vector3i = layout.cell_of(id)
@@ -222,7 +222,7 @@ static func collect(catalogue: MapCatalogue, overlay: MapOverlay, ids: Array[Str
 		var row: Dictionary = land_fields(catalogue, id)
 		row.merge(built_fields(catalogue, overlay, id, buildings, tree) if wanted.has(id) else not_built())
 		row["id"] = id
-		row["name"] = str((catalogue.rooms[id] as Dictionary).get("name", "")).replace("\t", " ").replace("\n", " ")
+		row["name"] = catalogue.room_table.name_of(id).replace("\t", " ").replace("\n", " ")
 		var words: PackedStringArray = []
 		for field: String in FIELDS:
 			words.append(str(row[field]))

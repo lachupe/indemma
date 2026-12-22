@@ -31,7 +31,7 @@ const DIRECTIONS: Dictionary = {
 
 static func entries_for(catalogue: MapCatalogue, overlay: MapOverlay, id: String, terrain: String, flat: bool) -> Array[Dictionary]:
 	var chosen: Array[Dictionary] = []
-	if overlay == null or catalogue == null or not catalogue.rooms.has(id) or not catalogue.drawn(id):
+	if overlay == null or catalogue == null or not catalogue.room_table.has(id) or not catalogue.drawn(id):
 		return chosen
 	var layer: FeatureLayer = FeatureLayer.of(catalogue)
 	if not layer.loaded:

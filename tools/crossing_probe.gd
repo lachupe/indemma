@@ -275,7 +275,7 @@ func rss_mb() -> float:
 	return float(maxi(TypedRead.int_of(ProcessMemory.read(), "rss_mb", 0), 0))
 
 func room_name(id: String) -> String:
-	return str(app.catalogue.rooms[id].get("name", "")).replace(" ", "_") if app.catalogue.rooms.has(id) else "?"
+	return app.catalogue.room_table.name_of(id).replace(" ", "_") if app.catalogue.room_table.has(id) else "?"
 
 func frame_name(frame: StringName) -> String:
 	return "world" if frame == MapLayout.WORLD else str(frame)
@@ -428,7 +428,7 @@ func leg(round: int, index: int, target: String, gap: int) -> void:
 	var window: MapWindow = app.window
 	var from: String = app.body_view.body_room
 	var frame_before: StringName = window.active_frame
-	var storey_before: int = app.catalogue.layout.storey_of(from) if app.catalogue.rooms.has(from) else 0
+	var storey_before: int = app.catalogue.layout.storey_of(from) if app.catalogue.room_table.has(from) else 0
 	var step: Callable = func() -> bool: return app.navigator.request_room(target)
 	var taken: Dictionary = await frames_after(step, gap if gap > 0 else QUIET_FRAMES + 1, gap if gap > 0 else 3000, gap > 0)
 	var frame_after: StringName = window.active_frame
@@ -584,7 +584,7 @@ func way_to(from: String, to: String) -> Array[String]:
 		var here: String = queue[head]
 		head += 1
 		for direction: String in DIRECTIONS:
-			for target: String in ExitRule.of_room(catalogue.rooms, here, direction):
+			for target: String in catalogue.room_table.leads(here, direction):
 				if not came.has(target) and catalogue.mapped(target) and not MapPresentation.is_deathtrap(catalogue, target):
 					came[target] = here
 					queue.append(target)
@@ -607,7 +607,7 @@ func choose(here: String, heading: String, visits: Dictionary[String, int], stay
 	var exits: Dictionary = catalogue.exits_of(here)
 	for direction: String in DIRECTIONS:
 		var road: bool = ((exits.get(direction, {}) as Dictionary).get("flags", []) as Array).has("ROAD")
-		for target: String in ExitRule.of_room(catalogue.rooms, here, direction):
+		for target: String in catalogue.room_table.leads(here, direction):
 			if not catalogue.mapped(target) or MapPresentation.is_deathtrap(catalogue, target):
 				continue
 			if stay and catalogue.layout.frame_of(target) != frame:

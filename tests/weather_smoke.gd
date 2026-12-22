@@ -632,7 +632,7 @@ func make_ground(overlay: MapOverlay = MapOverlay.new(), roof_area: String = "Th
 	for x: int in range(6):
 		var id: String = str(100 + x)
 		catalogue.index_room({"room_id": id, "server_id": str(9000 + x), "map_position_enu": [x, 0, 0], "fields": {"area": ["The Shire" if x < 5 else "Bree"], "terrain": ["FIELD"]}, "exits": {}})
-		catalogue.server_ids[str(9000 + x)] = id
+		catalogue.room_table.set_server(id, str(9000 + x))
 		var view := MapRoomView.new()
 		view.id = id
 		view.sky = SkyRule.OPEN

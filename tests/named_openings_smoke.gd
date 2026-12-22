@@ -18,8 +18,8 @@ func pair(map: MapCatalogue, row: int, terrain: String, here: String, words: Str
 	LayoutOrder.add_room(map, id, Vector3i(0, row * 4, 0), terrain, {}, {"description": words}, here)
 	LayoutOrder.add_room(map, other, Vector3i(1, row * 4, 0), terrain, {}, {"description": "Bare."}, there)
 	for ends: Array in [[id, "east", other], [other, "west", id]]:
-		map.rooms[ends[0]]["exits"][ends[1]] = {"flags": ["EXIT", "DOOR"] if door else ["EXIT"], "door_flags": [],
-			"door_name": "door" if door else "", "outgoing": [ends[2]]}
+		map.room_table.set_exit(ends[0], ends[1], {"flags": ["EXIT", "DOOR"] if door else ["EXIT"], "door_flags": [],
+			"door_name": "door" if door else "", "outgoing": [ends[2]]})
 	return id
 
 func shown(map: MapCatalogue, overlay: MapOverlay, id: String) -> Dictionary:

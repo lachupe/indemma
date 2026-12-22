@@ -19,10 +19,12 @@ var failed: bool = false
 
 func run() -> void:
 	var names := MapCatalogue.new()
-	names.rooms = {
+	var given: Dictionary[String, Dictionary] = {
 		"1": {"name": "Pool of Lava"}, "2": {"name": "A Lake of Magma"}, "3": {"name": "Lava River Cave"},
 		"4": {"name": "Great Hall"}, "5": {"name": "The Lava Pit"}, "6": {"name": "Pit of Molten Rock"}, "7": {"name": "Extinct Volcanic Vent"},
 	}
+	for id: String in given:
+		names.room_table.add(room_record(id, given[id]))
 	for id: String in ["1", "2", "5", "6"]:
 		check(LavaPool.named(names, id), "%s is lava by its name" % names.rooms[id]["name"])
 	for id: String in ["3", "4", "7"]:
@@ -53,7 +55,7 @@ func run() -> void:
 	var said: Array[String] = []
 	var traps: Array[String] = []
 	var hidden: Array[String] = []
-	for id: String in world.rooms:
+	for id: String in world.room_table.ids():
 		if LavaPool.named(world, id):
 			pools.append(id)
 			if MapPresentation.is_deathtrap(world, id):
@@ -68,7 +70,7 @@ func run() -> void:
 	check(not "115691" in pools, "Lava River Cave, a tunnel an old flow left, is not")
 	check(traps.is_empty(), "No room of lava is a deathtrap (only MMapper's flag makes one): %s" % [traps])
 	check(hidden.is_empty(), "Every room of lava is drawn: %s" % [hidden])
-	if not world.rooms.has("116600"):
+	if not world.room_table.has("116600"):
 		end_test(1 if failed else 0)
 		return
 	var near := MapWindow.new()
@@ -88,9 +90,9 @@ func run() -> void:
 			if view.bridge and MapPresentation.over_lava(world, id):
 				spanning += 1
 				check(sheet != null and sheet.mesh.get_aabb().position.y < -1.0 and light != null,
-					"%s %s, a bridge over lava, has the lava under its deck and its glow" % [id, world.rooms[id].get("name", "")])
+					"%s %s, a bridge over lava, has the lava under its deck and its glow" % [id, world.room_table.name_of(id)])
 				continue
-			check(sheet == null and light == null, "%s %s, which is not lava, has no lava and no glow" % [id, world.rooms[id].get("name", "")])
+			check(sheet == null and light == null, "%s %s, which is not lava, has no lava and no glow" % [id, world.room_table.name_of(id)])
 			continue
 		drawn_pools += 1
 		check(sheet != null and sheet.mesh != null and (sheet.material_override as ShaderMaterial) != null
@@ -143,7 +145,7 @@ func run() -> void:
 	near.queue_free()
 	await process_frame
 	var decks: Array[String] = []
-	for id: String in world.rooms:
+	for id: String in world.room_table.ids():
 		if not MapPresentation.over_lava(world, id) or LavaPool.named(world, id):
 			continue
 		for prop: String in visuals.room_props(world, id):
@@ -162,7 +164,7 @@ func run() -> void:
 		var sheet: MeshInstance3D = null if view == null else RoomGroundFrame.ground_node(view).get_node_or_null(LavaPool.SHEET) as MeshInstance3D
 		check(view != null and view.bridge and sheet != null and sheet.mesh.get_aabb().position.y < -1.0 and view.has_node(LavaPool.GLOW),
 			"%s %s, a deck over lava by its words, is built as a bridge with the lava under its deck and its glow (bridge %s; a new span reading: NEEDS BAKE)"
-			% [deck, world.rooms[deck].get("name", ""), view.bridge if view != null else false])
+			% [deck, world.room_table.name_of(deck), view.bridge if view != null else false])
 		over.queue_free()
 		await process_frame
 	print("lava_smoke: %s" % ("FAILED" if failed else "ok"))

@@ -17,7 +17,7 @@ const KIND_OF: Dictionary = {"path": "slope", "steps": "stairs", "ladder": "ladd
 	"model": "stairs", "ledge": "slope"}
 
 static func applies(layout: MapLayout, id: String, far: String, laid: bool = false) -> bool:
-	if layout == null or far.is_empty() or far == id or not layout.rooms.has(far) or not layout.rooms.has(id):
+	if layout == null or far.is_empty() or far == id or not layout.room_table.has(far) or not layout.room_table.has(id):
 		return false
 	if layout.frame_of(id) != layout.frame_of(far):
 		return false
@@ -195,7 +195,7 @@ static func passage_open(layout: MapLayout, id: String, far: String, from: Vecto
 	var storey: int = layout.storey_of(id)
 	var frame: StringName = layout.frame_of(id)
 	var cells: Array[Rect2] = []
-	for other: Variant in layout.rooms:
+	for other: Variant in layout.room_table.ids():
 		var key: String = str(other)
 		if key == id or key == far or layout.storey_of(key) != storey or layout.frame_of(key) != frame:
 			continue
@@ -268,7 +268,7 @@ static func drawer(layout: MapLayout, low: String, high: String) -> String:
 
 static func leads(layout: MapLayout, from: String, to: String) -> bool:
 	for direction: String in MapLayout.VERTICAL:
-		if to in ExitRule.of_room(layout.rooms, from, direction):
+		if to in layout.room_table.leads(from, direction):
 			return true
 	return false
 
@@ -328,7 +328,7 @@ static func deck_ladder(layout: MapLayout, deck: String, under: String, side: in
 static func way_end(layout: MapLayout, id: String, far: String) -> Vector3:
 	var ground: GroundHeight = layout.ground
 	var side: int = side_toward(layout, id, far)
-	if not layout.rooms.has(far):
+	if not layout.room_table.has(far):
 		return ground.edge_point(id, side)
 	var rect: Rect2 = layout.rect_of(id)
 	var middle: Vector2 = rect.get_center()

@@ -40,7 +40,7 @@ static func measure(layout: MapLayout) -> Array[Dictionary]:
 		var room_lands: Array[float] = []
 		for member: Variant in members:
 			var room: String = str(member)
-			if not layout.rooms.has(room):
+			if not layout.room_table.has(room):
 				continue
 			var terrain: String = layout.terrain_of(room)
 			terrains[terrain] = int(terrains.get(terrain, 0)) + 1

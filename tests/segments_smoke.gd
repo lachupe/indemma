@@ -188,7 +188,7 @@ func miniature_edges() -> void:
 	window.overlay = overlay
 	window.buildings.configure(map)
 	var views: Dictionary[String, MapRoomView] = {}
-	for id: String in map.rooms:
+	for id: String in map.room_table.ids():
 		if not map.drawn(id):
 			continue
 		var view := MapRoomView.new()

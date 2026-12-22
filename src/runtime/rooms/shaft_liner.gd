@@ -49,7 +49,7 @@ static func wander(upright: bool, line: int, along: int, row: int) -> float:
 ## stands. Nothing where span() gives none.
 static func build(view: MapRoomView, surface: Node3D, side: int) -> void:
 	var catalogue: MapCatalogue = view._catalogue
-	if catalogue == null or view.miniature or view.id.is_empty() or not catalogue.rooms.has(view.id):
+	if catalogue == null or view.miniature or view.id.is_empty() or not catalogue.room_table.has(view.id):
 		return
 	var layout: MapLayout = catalogue.layout
 	var heights: Vector2 = span(layout, view.id, side)

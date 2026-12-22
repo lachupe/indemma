@@ -86,7 +86,7 @@ func note_live_visit(id: String, from: String) -> void:
 	# MUME said who is playing, is no evidence for this profile.
 	if not discovery_character_matches():
 		return
-	var server: String = str(ports.map.catalogue().rooms[id].get("server_id", ""))
+	var server: String = ports.map.catalogue().room_table.server_of(id)
 	var stepped: bool = server.is_empty() and not from.is_empty() and from != id and not walker.step_way(from, id).is_empty()
 	if server != said and not stepped:
 		return
@@ -98,10 +98,10 @@ func note_live_visit(id: String, from: String) -> void:
 	zones.room_entered(ports.map.catalogue(), ports.session.knowledge(), id, discovery_enabled())
 	# A step through a secret door finds it: a crossing only one way of the room left leads by, which a
 	# room merely beside it, or reached another way, does not make.
-	if ports.map.catalogue().rooms.has(from) and from != id:
+	if ports.map.catalogue().room_table.has(from) and from != id:
 		var ways: Array[String] = []
-		for direction: String in ports.map.catalogue().rooms[from]["exits"]:
-			if id in ExitRule.of_room(ports.map.catalogue().rooms, from, direction): ways.append(direction)
+		for direction: String in ports.map.catalogue().room_table.exits(from):
+			if id in ports.map.catalogue().room_table.leads(from, direction): ways.append(direction)
 		if ways.size() == 1:
 			learn_discovery_secret(from, ways[0], "traversed", id)
 			note_exit_used(from, ways[0])
@@ -141,8 +141,8 @@ func note_room_info(payload: Variant) -> void:
 	_room_info_pending = said
 	# Should the position ever come first, the body already stands in the room this names, and the
 	# pair is made now.
-	if ports.body_view.body_confirmed and ports.map.catalogue() != null and ports.map.catalogue().rooms.has(ports.body_view.body_room) \
-			and str(ports.map.catalogue().rooms[ports.body_view.body_room].get("server_id", "")) == said:
+	if ports.body_view.body_confirmed and ports.map.catalogue() != null and ports.map.catalogue().room_table.has(ports.body_view.body_room) \
+			and ports.map.catalogue().room_table.server_of(ports.body_view.body_room) == said:
 		note_visit(ports.body_view.body_room, ports.body_view.body_room)
 
 ## The game has gone, or MMapper has: no Room.Info heard so far is evidence any more.
@@ -281,7 +281,7 @@ func toggle_discovery() -> void:
 ## Whether MUME last said the door this way out of a room is open: known only for the body's room.
 func discovery_door_open(id: String, direction: String) -> bool:
 	var doors: Object = ports.session.readers.doors
-	return doors != null and TypedRead.flag_of(doors.call("is_open", str(ports.map.catalogue().rooms[id].get("server_id", "")), direction))
+	return doors != null and TypedRead.flag_of(doors.call("is_open", ports.map.catalogue().room_table.server_of(id), direction))
 
 ## Asks for Discovery mode's refresh at the end of the frame, once for everything found in it: the
 ## rooms `visited` for the first time, the rooms a secret door was found in (`learned`), or, `full`,
@@ -418,7 +418,7 @@ func refresh_sight() -> void:
 func settle_discovery_view() -> void:
 	if not DiscoveryPolicy.of(ports.map.catalogue()).enabled or ports.map.catalogue().mapped(ports.body_view.current):
 		return
-	if ports.body_view.body_confirmed and ports.map.catalogue().rooms.has(ports.body_view.body_room):
+	if ports.body_view.body_confirmed and ports.map.catalogue().room_table.has(ports.body_view.body_room):
 		ports.body_view.view(ports.body_view.body_room)
 		ports.body.rig.follow(ports.body.actor, true)
 		return
@@ -457,13 +457,13 @@ func learn_discovery_secret(id: String, direction: String, evidence: String, cro
 		DiscoveryPolicy.of(ports.map.catalogue()).learn(id, direction)
 		ports.session.readers.char_moments.say(CharMoments.SECRET, MessagePlaces.GOT, "Secret found: %s" % direction)
 		changed.append(id)
-	var targets: Array[String] = ExitRule.of_room(ports.map.catalogue().rooms, id, direction)
-	var room_exits: Dictionary = ports.map.catalogue().rooms[id]["exits"]
+	var targets: Array[String] = ports.map.catalogue().room_table.leads(id, direction)
+	var room_exits: Dictionary = ports.map.catalogue().room_table.exits(id)
 	var door: bool = ExitRule.map_door(TypedRead.dict(room_exits, direction))
 	if (door or evidence == "traversed") and targets.size() == 1 and (crossed_to.is_empty() or targets[0] == crossed_to):
 		var target: String = targets[0]
 		var back: String = BakedRooms.opposite(direction)
-		var reverse: Array[String] = ExitRule.of_room(ports.map.catalogue().rooms, target, back)
+		var reverse: Array[String] = ports.map.catalogue().room_table.leads(target, back)
 		if reverse.size() == 1 and reverse[0] == id and ports.session.knowledge().record_secret(ports.map.catalogue(), target, back, "same-door"):
 			DiscoveryPolicy.of(ports.map.catalogue()).learn(target, back)
 			changed.append(target)
@@ -486,7 +486,7 @@ func learn_discovery_search(direction: String) -> bool:
 			or not ports.session.link.is_open() or not discovery_character_matches():
 		return false
 	var id: String = ports.body_view.body_room
-	if not ports.map.catalogue().rooms.has(id) or not ports.body_view.body_confirmed:
+	if not ports.map.catalogue().room_table.has(id) or not ports.body_view.body_confirmed:
 		return false
 	var learned: bool = learn_discovery_secret(id, direction, "searched")
 	if learned:
@@ -505,9 +505,9 @@ func learn_discovery_exits(raw: Variant, confirmed: String = "") -> void:
 			or ports.session.mume_upstream() != "connected" or not ports.session.link.is_open() or not discovery_character_matches():
 		return
 	var id: String = confirmed if not confirmed.is_empty() else ports.body_view.body_room
-	if not ports.map.catalogue().rooms.has(id) or (confirmed.is_empty() and not ports.body_view.body_confirmed):
+	if not ports.map.catalogue().room_table.has(id) or (confirmed.is_empty() and not ports.body_view.body_confirmed):
 		return
-	var server: String = str(ports.map.catalogue().rooms[id].get("server_id", ""))
+	var server: String = ports.map.catalogue().room_table.server_of(id)
 	if server.is_empty() or server != _discovery_room:
 		return
 	for way: String in raw:

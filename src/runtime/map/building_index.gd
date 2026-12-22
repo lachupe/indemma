@@ -23,7 +23,7 @@ func configure(map_data: MapCatalogue, plans: Dictionary = {}, site_facts := Cal
 		var key: String = TypedRead.text(keys, anchor)
 		var members: Array = TypedRead.arr(TypedRead.dict(candidates, anchor), "rooms")
 		if key.is_empty():
-			if members.size() == 1 and members[0] == anchor and map_data != null and map_data.rooms.has(anchor):
+			if members.size() == 1 and members[0] == anchor and map_data != null and map_data.room_table.has(anchor):
 				register_hillside_home(anchor)
 			continue
 		if not members.all(func(id: Variant) -> bool: return TypedRead.text(keys, str(id)) == key):
@@ -84,7 +84,7 @@ func approaches(sockets: Dictionary) -> Dictionary:
 			var face := TypedRead.dict(TypedRead.dict(row, "faces"), str(pair[1]))
 			var far := TypedRead.text(face, "far")
 			var side := Grid.SIDES.find(TypedRead.text(face, "dir"))
-			if side < 0 or sockets.has(far) or not layout.rooms.has(far) or layout.frame_of(far) != layout.frame_of(id):
+			if side < 0 or sockets.has(far) or not layout.room_table.has(far) or layout.frame_of(far) != layout.frame_of(id):
 				continue
 			if layout.storey_of(far) != layout.storey_of(id) or layout.rect_of(far).size != Vector2.ONE or layout.ground.surfaced(far):
 				continue
@@ -230,7 +230,7 @@ func register_hillside_home(room: String) -> void:
 		if edge == null:
 			continue
 		var outside := edge.far_of(room)
-		if outside.is_empty() or not catalogue.rooms.has(outside) or layout.frame_of(outside) != layout.frame_of(room):
+		if outside.is_empty() or not catalogue.room_table.has(outside) or layout.frame_of(outside) != layout.frame_of(room):
 			continue
 		if RectIndex.authored_cell(layout, outside) != cell + Grid.OFFSETS[side]:
 			continue

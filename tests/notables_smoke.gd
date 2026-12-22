@@ -287,11 +287,11 @@ func spot_checks() -> void:
 # -- The map's flags ----------------------------------------------------------------------------
 
 func room_named(name: String, flag: String = "") -> String:
-	for id: String in app.catalogue.rooms:
-		if str(app.catalogue.rooms[id]["name"]) != name:
+	for id: String in app.catalogue.room_table.ids():
+		if app.catalogue.room_table.name_of(id) != name:
 			continue
-		if flag.is_empty() or flag in app.catalogue.rooms[id]["fields"].get("mobflag", []) \
-				or flag in app.catalogue.rooms[id]["fields"].get("loadflag", []):
+		if flag.is_empty() or flag in app.catalogue.room_table.values(id, "mobflag") \
+				or flag in app.catalogue.room_table.values(id, "loadflag"):
 			return id
 	return ""
 
@@ -327,8 +327,8 @@ func service_checks() -> void:
 		check("guild" in MapPresentation.services(app.catalogue, kennels), "a guild nothing names is just a guild")
 	var mail: String = ""
 	var stable: String = ""
-	for id: String in app.catalogue.rooms:
-		var loads: Array = app.catalogue.rooms[id]["fields"].get("loadflag", [])
+	for id: String in app.catalogue.room_table.ids():
+		var loads: Array = app.catalogue.room_table.values(id, "loadflag")
 		if mail.is_empty() and "MAIL" in loads:
 			mail = id
 		if stable.is_empty() and "STABLE" in loads:
@@ -503,6 +503,6 @@ func mark_checks() -> void:
 	var hall: String = room_named("Hall of the Valarauko")
 	if not lairs.is_empty() and not hall.is_empty():
 		var distance: float = Vector3(catalogue.coordinate(lairs[0]) - catalogue.coordinate(hall)).length()
-		check(distance <= 4.0, "beside the Hall of the Valarauko: %s is %.1f rooms away" % [catalogue.rooms[lairs[0]]["name"], distance])
+		check(distance <= 4.0, "beside the Hall of the Valarauko: %s is %.1f rooms away" % [catalogue.room_table.name_of(lairs[0]), distance])
 	check(not notables.usual_rooms(catalogue, "witch-king").is_empty(), "and the Witch-king's too")
 	notables.free()

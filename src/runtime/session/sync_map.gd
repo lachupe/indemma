@@ -32,7 +32,7 @@ static func path_for(map: MapCatalogue) -> String:
 ## is_maze(); none: no room is).
 static func rooms_of(map: MapCatalogue, maze: Callable = Callable()) -> Array[Dictionary]:
 	var ids: Array[String] = []
-	ids.assign(map.rooms.keys())
+	ids.assign(map.room_table.ids())
 	var index: Dictionary[String, int] = {}
 	for i: int in ids.size():
 		index[ids[i]] = i
@@ -40,18 +40,17 @@ static func rooms_of(map: MapCatalogue, maze: Callable = Callable()) -> Array[Di
 	out.resize(ids.size())
 	for i: int in ids.size():
 		var id: String = ids[i]
-		var room: Dictionary = map.rooms[id]
 		var in_maze: bool = maze.is_valid() and bool(maze.call(id))
-		var record: Dictionary = {"key": id, "name": str(room.get("name", "")),
-			"desc": MapCatalogue.first_field(room, "description")}
-		var terrain: String = MapCatalogue.first_field(room, "terrain")
+		var record: Dictionary = {"key": id, "name": map.room_table.name_of(id),
+			"desc": map.room_table.field(id, "description")}
+		var terrain: String = map.room_table.field(id, "terrain")
 		if not terrain.is_empty() and terrain != "UNDEFINED":
 			record["terrain"] = terrain
-		var server: String = str(room.get("server_id", ""))
+		var server: String = map.room_table.server_of(id)
 		if server.is_valid_int():
 			record["id"] = int(server)
 		var exits: Dictionary = {}
-		var raw: Dictionary = room.get("exits", {})
+		var raw: Dictionary = map.room_table.exits(id)
 		for direction: String in raw:
 			if not LETTERS.has(direction):
 				continue
@@ -60,7 +59,7 @@ static func rooms_of(map: MapCatalogue, maze: Callable = Callable()) -> Array[Di
 			if not flags.has("EXIT"):
 				continue
 			var to: Array[int] = []
-			for target: Variant in entry.get("outgoing", []):
+			for target: Variant in map.room_table.outgoing(id, direction):
 				if index.has(str(target)):
 					to.append(index[str(target)])
 			exits[LETTERS[direction]] = {"to": to, "hidden": (entry.get("door_flags", []) as Array).has("HIDDEN"),

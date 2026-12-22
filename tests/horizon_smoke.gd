@@ -140,7 +140,7 @@ func check_land_draws_rooms(catalogue: MapCatalogue) -> void:
 		"FIX.22: and to no more than the rooms built in detail the land does not draw and the footprints there: %d texels, %d rooms built (%d more the land draws)" % [
 			marked, built, owned])
 	await check_owned_footprint_no_hole(catalogue)
-	if catalogue.rooms.has("744") and layout.storey_of("744") > 0:
+	if catalogue.room_table.has("744") and layout.storey_of("744") > 0:
 		app.navigator.confirm_room("744", true)
 		await settle(4)
 		check(horizon.level > 0 and terrain.rooms_drawn and horizon.ground_below.layers == RenderLayers.UNDRAWN_LAYER and horizon.layers == 1,
@@ -167,7 +167,7 @@ func check_owned_footprint_no_hole(catalogue: MapCatalogue) -> void:
 		for from: Vector3i in by_space[space]:
 			var drawn: Array[String] = []
 			for id: String in layout.rooms_at(MapLayout.WORLD, from):
-				if catalogue.rooms.has(id) and layout.ground.land_draws(id):
+				if catalogue.room_table.has(id) and layout.ground.land_draws(id):
 					drawn.append(id)
 			if drawn.is_empty():
 				continue
@@ -281,8 +281,8 @@ func check_evidence(data: Landmarks, catalogue: MapCatalogue) -> void:
 		for entry: Dictionary in checks:
 			var item: Dictionary = entry["item"]
 			var room: String = str(int(item["room"]))
-			check(catalogue.rooms.has(room), "%s: evidence room %s exists" % [id, room])
-			if not catalogue.rooms.has(room):
+			check(catalogue.room_table.has(room), "%s: evidence room %s exists" % [id, room])
+			if not catalogue.room_table.has(room):
 				continue
 			var cell: Vector3i = catalogue.coordinate(room)
 			if item.get("at") is Array:
@@ -315,7 +315,7 @@ func check_ridge(data: Landmarks, catalogue: MapCatalogue) -> void:
 func check_inferred(data: Landmarks, catalogue: MapCatalogue) -> void:
 	var low := Vector2i(1 << 30, 1 << 30)
 	var high := -low
-	for cell: Vector3i in catalogue.cells:
+	for cell: Vector3i in catalogue.room_table.cells():
 		if cell.z == 0:
 			low = low.min(Vector2i(cell.x, cell.y))
 			high = high.max(Vector2i(cell.x, cell.y))

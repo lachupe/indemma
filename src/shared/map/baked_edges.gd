@@ -61,8 +61,8 @@ func read(path: String) -> bool:
 		refused = table.error
 		push_error(refused)
 		return false
-	if TypedRead.int_val(table.head("rooms")) != catalogue.rooms.size():
-		refused = "BakedEdges: the edge table at %s holds %d rooms, the map %d: bake again" % [path, TypedRead.int_val(table.head("rooms")), catalogue.rooms.size()]
+	if TypedRead.int_val(table.head("rooms")) != catalogue.room_table.size():
+		refused = "BakedEdges: the edge table at %s holds %d rooms, the map %d: bake again" % [path, TypedRead.int_val(table.head("rooms")), catalogue.room_table.size()]
 		push_error(refused)
 		return false
 	take(table)

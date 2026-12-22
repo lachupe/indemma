@@ -129,7 +129,7 @@ func check_natural_miniatures(catalogue: MapCatalogue, overlay: MapOverlay, layo
 		for room: String in made.wanted:
 			made.add_lid_for(room)
 		var anchor: String = SpaceSchema.front_room(record)
-		var settled: bool = catalogue.rooms.has(anchor) and Settlement.settled(layout, layout.cell_of(anchor), layout.frame_of(anchor))
+		var settled: bool = catalogue.room_table.has(anchor) and Settlement.settled(layout, layout.cell_of(anchor), layout.frame_of(anchor))
 		if made.natural:
 			natural += 1
 			if made.cap == null or not made.roofs.is_empty() or not made.masses.is_empty():
@@ -286,13 +286,13 @@ func check_portals(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayo
 func check_rural(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	var rural: int = 0
 	var carved: Array[String] = []
-	for id: String in catalogue.rooms:
+	for id: String in catalogue.room_table.ids():
 		var terrain: String = catalogue.field(id, "terrain", "")
-		if not WallKitRule.rural(str(catalogue.rooms[id].get("name", "")), terrain):
+		if not WallKitRule.rural(catalogue.room_table.name_of(id), terrain):
 			continue
 		rural += 1
 		if str(overlay.resolve(catalogue, id).get("wall_kit", "")) in WallKitRule.TOWN_CARVED_KITS:
-			carved.append("%s %s" % [id, catalogue.rooms[id].get("name", "")])
+			carved.append("%s %s" % [id, catalogue.room_table.name_of(id)])
 	print("rules_build: %d rural rooms, %d in a carved wall kit (the Orchard 110445 was one)" % [rural, carved.size()])
 	check(rural > 5 and carved.is_empty(), "No rural room wears the elves' or the dwarves' carved walls: %s" % [carved.slice(0, 10)])
 	check(str(overlay.resolve(catalogue, "110445").get("wall_kit", "")) == "mannish", "The Orchard's walls are the stone walls of Men")
@@ -307,8 +307,8 @@ func check_rooms(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayout
 	check(str(north.get("kind", "")) == "rock" and not bool(north.get("door", true)), "8107's north side is the cliff, the portal's own door in front of it: %s" % [north])
 	check_back_door(catalogue, overlay, layout)
 	var natural: int = 0
-	for id: String in catalogue.rooms:
-		if catalogue.rooms[id].get("name", "").to_lower().contains("bridge") and PropLooks.natural_bridge(catalogue, id):
+	for id: String in catalogue.room_table.ids():
+		if catalogue.room_table.name_of(id).to_lower().contains("bridge") and PropLooks.natural_bridge(catalogue, id):
 			natural += 1
 	print("rules_build: %d bridges drawn as a natural span of rock" % natural)
 	check(natural >= 2, "More than one bridge is a natural span: %d" % natural)
@@ -331,7 +331,7 @@ func check_ways(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayout)
 	var pairs: int = 0
 	var astray: Array[String] = []
 	var cache: Dictionary = {}
-	for id: String in catalogue.rooms:
+	for id: String in catalogue.room_table.ids():
 		if layout.frame_of(id) != MapLayout.WORLD:
 			continue
 		var exits: Dictionary = catalogue.exits_of(id)
@@ -339,8 +339,8 @@ func check_ways(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayout)
 			var entry: Dictionary = exits.get(direction, {})
 			if not MapPresentation.visible_exit(entry):
 				continue
-			for to: String in entry.get("outgoing", []):
-				if not catalogue.rooms.has(to) or layout.frame_of(to) != MapLayout.WORLD:
+			for to: String in catalogue.known_outgoing(id, direction):
+				if not catalogue.room_table.has(to) or layout.frame_of(to) != MapLayout.WORLD:
 					continue
 				var a: Vector3i = layout.cell_of(id)
 				var b: Vector3i = layout.cell_of(to)

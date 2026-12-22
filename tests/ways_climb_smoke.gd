@@ -31,14 +31,14 @@ func run() -> void:
 	var seen: Dictionary = {}
 	var skipped: Dictionary = {}
 	var frames: Dictionary = {}
-	for id: String in catalogue.rooms:
-		var exits: Dictionary = catalogue.rooms[id]["exits"]
+	for id: String in catalogue.room_table.ids():
+		var exits: Dictionary = catalogue.room_table.exits(id)
 
 		for direction: String in ["up", "down"]:
 			if not exits.has(direction):
 				continue
-			for other: String in ExitRule.of_room(catalogue.rooms, id, direction):
-				if other == id or not catalogue.rooms.has(other):
+			for other: String in catalogue.room_table.leads(id, direction):
+				if other == id or not catalogue.room_table.has(other):
 					continue
 				if layout.frame_of(other) != layout.frame_of(id):
 					skipped["another frame"] = int(skipped.get("another frame", 0)) + 1

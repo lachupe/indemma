@@ -360,7 +360,7 @@ func in_shire(record: Dictionary) -> bool:
 	var catalogue: MapCatalogue = root.get("catalogue") as MapCatalogue if root != null else null
 	var overlay: MapOverlay = root.get("overlay") as MapOverlay if root != null else null
 	var outside: String = outside_room()
-	if catalogue == null or overlay == null or not catalogue.rooms.has(outside):
+	if catalogue == null or overlay == null or not catalogue.room_table.has(outside):
 		return false
 	return BakedRooms.flag(catalogue, outside, "shire")
 
@@ -644,7 +644,7 @@ func wild(record: Dictionary) -> bool:
 	var root: Node = get_parent()
 	var catalogue: MapCatalogue = root.get("catalogue") as MapCatalogue if root != null else null
 	var outside: String = outside_room()
-	if catalogue == null or not catalogue.rooms.has(outside):
+	if catalogue == null or not catalogue.room_table.has(outside):
 		return false
 	if StringName(str(record.get("parent", MapLayout.WORLD))) != MapLayout.WORLD:
 		return false
@@ -731,7 +731,7 @@ func open_air_outside() -> bool:
 	var root: Node = get_parent()
 	var catalogue: MapCatalogue = root.get("catalogue") as MapCatalogue if root != null else null
 	var outside: String = outside_room()
-	if catalogue == null or not catalogue.rooms.has(outside):
+	if catalogue == null or not catalogue.room_table.has(outside):
 		return false
 	return catalogue.layout.terrain_of(outside) in ["MOUNTAINS", "HILLS", "RAPIDS"]
 
@@ -1096,7 +1096,7 @@ func ground_of(record: Dictionary, look: Dictionary) -> Dictionary:
 	var catalogue: MapCatalogue = root.get("catalogue") as MapCatalogue if root != null else null
 	var overlay: MapOverlay = root.get("overlay") as MapOverlay if root != null else null
 	var outside: String = outside_room()
-	if catalogue == null or overlay == null or not catalogue.rooms.has(outside):
+	if catalogue == null or overlay == null or not catalogue.room_table.has(outside):
 		found["tint"] = (look.get("tint", Palette.COUNTRY) as Color) * Color(0.6, 0.66, 0.5)
 		return found
 	var terrain: String = FootRead.ground_terrain(catalogue, record, outside)

@@ -23,8 +23,8 @@ func add_room(map: MapCatalogue, id: String, cell: Vector3i, terrain: String, na
 		"map_position_enu": [cell.x, cell.y, cell.z], "fields": {"terrain": [terrain]}, "exits": {}})
 
 func link(map: MapCatalogue, a: String, direction: String, b: String, back: String) -> void:
-	map.rooms[a]["exits"][direction] = {"flags": ["EXIT"], "door_flags": [], "door_name": "", "outgoing": [b]}
-	map.rooms[b]["exits"][back] = {"flags": ["EXIT"], "door_flags": [], "door_name": "", "outgoing": [a]}
+	map.room_table.set_exit(a, direction, {"flags": ["EXIT"], "door_flags": [], "door_name": "", "outgoing": [b]})
+	map.room_table.set_exit(b, back, {"flags": ["EXIT"], "door_flags": [], "door_name": "", "outgoing": [a]})
 
 func run() -> void:
 	check(RoomProps.load_rules(), "Rules load: " + RoomProps.error)
@@ -148,7 +148,7 @@ func check_real_map(map_path: String) -> void:
 	var catalogue: MapCatalogue = laid.catalogue
 	var overlay: MapOverlay = laid.overlay
 	var count: Dictionary[String, int] = {}
-	for id: String in catalogue.rooms:
+	for id: String in catalogue.room_table.ids():
 		for item: Dictionary in overlay.room_items(catalogue, id, false):
 			var name: String = str(item["prop"])
 			var kind: String = PropNames.kind_of(name)

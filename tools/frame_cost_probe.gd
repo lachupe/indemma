@@ -534,7 +534,7 @@ func measure_room() -> void:
 	var sun: DirectionalLight3D = lighting.sun
 	var env: Environment = lighting.environment
 	collect()
-	var name: String = str(app.catalogue.rooms[room]["name"]) if app.catalogue.rooms.has(room) else "?"
+	var name: String = app.catalogue.room_table.name_of(room) if app.catalogue.room_table.has(room) else "?"
 	print("FC place room=%s name=%s current=%s first_person=%s" % [room, name, str(app.body_view.current), str(app.get("first_person"))])
 	census(int(HeadlessWorld.argument("census", "30")))
 	if HeadlessWorld.flag("alpha"):

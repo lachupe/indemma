@@ -189,8 +189,7 @@ func _init(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	settings = RuleSettings.of_map(catalogue) if catalogue != null else RuleSettings.new()
 	if catalogue == null:
 		return
-	_rooms = catalogue.rooms
-	_cells = catalogue.cells
+	_rooms = catalogue.room_table
 	var data: Dictionary = overlay.data if overlay != null else {}
 	_stated = data
 	_apart_ids = apart_ids(data)
@@ -933,14 +932,7 @@ func emit() -> void:
 		keys[index] = StringName(id)
 	var counts: Dictionary[String, int] = {}
 	var targets: Callable = func(room: String, direction: String) -> Array:
-		var result: Array = []
-		var exit: Dictionary = (_rooms[room]["exits"] as Dictionary).get(direction, {}) if _rooms.has(room) else {}
-		if not (exit.get("flags", []) as Array).has("EXIT"):
-			return result
-		for target: Variant in exit["outgoing"]:
-			if _rooms.has(str(target)):
-				result.append(str(target))
-		return result
+		return _rooms.leads(room, direction)
 	var cell_of: Callable = func(room: String) -> Variant:
 		return Vector3i(_x[_index[room]], _y[_index[room]], _z[_index[room]]) if _index.has(room) else null
 	for index: int in order:
@@ -1005,7 +997,7 @@ func depth_of(index: int) -> int:
 
 ## The overlay's key for a room: its MUME id where it has one, else its map id.
 func key_of(i: int) -> String:
-	return RoomKey.memory(str(_rooms[_ids[i]].get("server_id", "")), _ids[i])
+	return RoomKey.memory(_rooms.server_of(_ids[i]), _ids[i])
 
 ## Why a space exists, in words: the numbers that met its rule, and what else had a say.
 func evidence(index: int) -> String:

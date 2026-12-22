@@ -196,7 +196,7 @@ static func judge(record: Dictionary) -> void:
 
 static func line(record: Dictionary, catalogue: MapCatalogue) -> String:
 	var id: String = record["id"]
-	return "%s %s [%s %s storey %d]: %s%s%s" % [id, catalogue.rooms[id].get("name", ""), catalogue.field(id, "terrain", ""),
+	return "%s %s [%s %s storey %d]: %s%s%s" % [id, catalogue.room_table.name_of(id), catalogue.field(id, "terrain", ""),
 		catalogue.layout.frame_of(id), catalogue.layout.storey_of(id), record["verdict"],
 		(", ground %.2f by %s" % [float(record.get("floor", NAN)), record.get("by", "")]) if record.has("floor") and not is_nan(float(record["floor"])) else "",
 		(", " + str(record["why"])) if not str(record.get("why", "")).is_empty() else ""]

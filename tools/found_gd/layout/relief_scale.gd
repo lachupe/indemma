@@ -11,7 +11,7 @@ static func asked(entry: Variant) -> float:
 	return clampf(float(entry["relief_scale"]), LOWEST, HIGHEST)
 
 static func eligible(layout: MapLayout, id: String) -> bool:
-	if not layout.rooms.has(id) or layout.frame_of(id) != MapLayout.WORLD or layout.space_of(id) != MapLayout.WORLD:
+	if not layout.room_table.has(id) or layout.frame_of(id) != MapLayout.WORLD or layout.space_of(id) != MapLayout.WORLD:
 		return false
 	if layout.realised(id) or layout.group_of(id) != MapLayout.WORLD:
 		return false

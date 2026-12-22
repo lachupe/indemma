@@ -601,8 +601,7 @@ func flash(text: String) -> void:
 func _art_for_room(id: String) -> Dictionary:
 	if catalogue == null or id.is_empty():
 		return {}
-	var room: Dictionary = catalogue.rooms.get(id, {})
-	var server_id: String = str(room.get("server_id", ""))
+	var server_id: String = catalogue.room_table.server_of(id)
 	var area_key: String = ZoneBook.key_of(catalogue.field(id, "area", ""))
 	return hud.info.place_art.for_room(id, server_id, zones.book if zones != null else null, area_key)
 
@@ -613,7 +612,7 @@ func _attach_art(dossier: Dictionary, id: String) -> Dictionary:
 	return dossier
 
 func open_room_details_for(id: String) -> void:
-	if catalogue == null or not catalogue.rooms.has(id):
+	if catalogue == null or not catalogue.room_table.has(id):
 		return
 	var dossier: Dictionary = _attach_art(RoomDossier.build(dossier_sources(), id), id)
 	hud.info.open_details_for(dossier)
@@ -629,7 +628,7 @@ func _on_info_exit_clicked(direction: String, _door_name: String, is_door: bool,
 		commands.run_bound(direction)
 
 func update_room_details(away_first: bool = false) -> void:
-	var no_room: bool = catalogue == null or body_view.current.is_empty() or not catalogue.rooms.has(body_view.current)
+	var no_room: bool = catalogue == null or body_view.current.is_empty() or not catalogue.room_table.has(body_view.current)
 	if not game_away.is_empty() and (away_first or no_room):
 		var words: Array = AwayWords.of(game_away)
 		show_card(str(words[0]), str(words[1]))
@@ -648,15 +647,15 @@ func update_room_details(away_first: bool = false) -> void:
 		hud.info.show_place_art({})
 		main_menu.exit_entries = []
 		return
-	var room: Dictionary = catalogue.rooms[body_view.current]
+	var room_exits: Dictionary = catalogue.room_table.exits(body_view.current)
 	var shown_exits: Dictionary = catalogue.exits_of(body_view.current)
 	DiscoveryPolicy.of(catalogue).found_doors_only = discovery.found_doors_only()
 	var unfound: Dictionary = {}
 	if DiscoveryPolicy.of(catalogue).enabled and not DiscoveryPolicy.of(catalogue).found_doors_only:
 		shown_exits = shown_exits.duplicate()
-		for direction: String in room["exits"]:
+		for direction: String in room_exits:
 			if DiscoveryPolicy.of(catalogue).way_unknown(catalogue, body_view.current, direction):
-				shown_exits[direction] = room["exits"][direction]
+				shown_exits[direction] = room_exits[direction]
 				unfound[direction] = true
 	var exits: Array[Dictionary] = []
 	var entries: Array[Array] = []
@@ -678,7 +677,7 @@ func update_room_details(away_first: bool = false) -> void:
 			continue
 		if not DiscoveryPolicy.of(catalogue).exit_said(catalogue, body_view.current, direction):
 			continue
-		var targets: Array[String] = ExitRule.of_room(catalogue.rooms, body_view.current, direction)
+		var targets: Array[String] = catalogue.room_table.leads(body_view.current, direction)
 		var flags: PackedStringArray = ExitSigns.flag_words(catalogue, body_view.current, direction)
 		if targets.is_empty():
 			if BakedRooms.visible(catalogue, body_view.current, direction) and direction in order:
@@ -705,7 +704,7 @@ func update_room_details(away_first: bool = false) -> void:
 				suffix += " · hidden door"
 			var destination: String = target
 			var way: String = direction
-			entries.append([direction.capitalize() + " → " + str(catalogue.rooms[target]["name"]) + suffix,
+			entries.append([direction.capitalize() + " → " + catalogue.room_table.name_of(target) + suffix,
 				func() -> void: navigator.follow_exit(way, destination)])
 		exits.append({"direction": direction, "door": "DOOR" in entry["flags"],
 			"door_name": KnownExits.door_name(catalogue, body_view.current, direction) if "DOOR" in entry["flags"] \

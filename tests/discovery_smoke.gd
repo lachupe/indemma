@@ -29,8 +29,8 @@ func _initialize() -> void: call_deferred("run")
 
 func add_exit(map: MapCatalogue, from: String, direction: String, to: String, flags: Array = ["EXIT"],
 		door_flags: Array = [], door_name: String = "") -> void:
-	map.rooms[from]["exits"][direction] = {"flags": flags, "door_flags": door_flags, "door_name": door_name,
-		"outgoing": [to]}
+	map.room_table.set_exit(from, direction, {"flags": flags, "door_flags": door_flags, "door_name": door_name,
+		"outgoing": [to]})
 
 ## Rooms 1-2-3-4 along a cave running east, a secret door named "slab" between 2 and 3 with a trail
 ## through it; 5 north of 1 a deathtrap; 6 south of 1, entered one way; 7 west of 1, coming in to it
@@ -406,7 +406,7 @@ func miniature_cover(map: MapCatalogue, knowledge: ProfileKnowledge) -> void:
 				or not SpaceRead.members_at(layout, space, int(record.get("front_level", 0)) - 1).is_empty():
 			continue
 		var side: int = SpaceSchema.front_side(record)
-		if side < 0 or MapPresentation.secret_door(map.rooms[anchor]["exits"].get(MapPresentation.SIDES[side], {})):
+		if side < 0 or MapPresentation.secret_door(map.room_table.exit_of(anchor, MapPresentation.SIDES[side])):
 			continue
 		# Its room stands off the room it is entered from: a miniature drawn inside its front room's cell (a small building
 		# fitted against a busy street, the Wooden Shelter 110488 in 110487's cell) stands where the land gives way to that
@@ -487,8 +487,8 @@ func space_checks(map_path: String) -> void:
 		var side: int = SpaceSchema.front_side(record)
 		if anchor.is_empty() or side < 0 or record.get("display", "") == "hidden":
 			continue
-		var entry: Dictionary = map.rooms[anchor]["exits"].get(MapPresentation.SIDES[side], {})
-		if not SpaceSchema.front_into(record) in ExitRule.of_room(map.rooms, anchor, MapPresentation.SIDES[side]):
+		var entry: Dictionary = map.room_table.exit_of(anchor, MapPresentation.SIDES[side])
+		if not SpaceSchema.front_into(record) in map.room_table.leads(anchor, MapPresentation.SIDES[side]):
 			continue
 		if MapPresentation.secret_door(entry):
 			if hidden.is_empty(): hidden = space

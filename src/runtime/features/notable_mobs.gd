@@ -319,7 +319,7 @@ func appearance(mob: Dictionary, _identity: String) -> Dictionary:
 
 ## The overlay's key for the room the body stands in, or "" before there is one.
 func room_here() -> String:
-	if ctx == null or ctx.map.catalogue() == null or str(ctx.body.room()).is_empty() or not ctx.map.catalogue().rooms.has(ctx.body.room()):
+	if ctx == null or ctx.map.catalogue() == null or str(ctx.body.room()).is_empty() or not ctx.map.catalogue().room_table.has(ctx.body.room()):
 		return ""
 	return ctx.map.room_key(ctx.body.room())
 
@@ -358,7 +358,7 @@ func retitle_all() -> void:
 ## And what MUME answered there where the map flags nothing of it: a bar that answered a `list` is a
 ## shop.
 func flag_words(room_id: String) -> PackedStringArray:
-	if ctx == null or ctx.map.catalogue() == null or not ctx.map.catalogue().rooms.has(room_id):
+	if ctx == null or ctx.map.catalogue() == null or not ctx.map.catalogue().room_table.has(room_id):
 		return PackedStringArray()
 	var words: PackedStringArray = PackedStringArray(BakedRooms.ids(ctx.map.catalogue(), room_id, "services"))
 	for role: String in learnt_roles(ctx.map.room_key(room_id)):
@@ -399,7 +399,7 @@ func keep_place_verbs() -> void:
 ## explorer lays out the role spots an overlay sets on every move; this adds the ones it does not
 ## set, for the roles the room's flags give or MUME answered there, once that has happened.
 func keep_spots() -> void:
-	if ctx.map.catalogue() == null or str(ctx.body.room()).is_empty() or not ctx.map.catalogue().rooms.has(ctx.body.room()):
+	if ctx.map.catalogue() == null or str(ctx.body.room()).is_empty() or not ctx.map.catalogue().room_table.has(ctx.body.room()):
 		return
 	var occupants: RoomOccupants = ctx.session.occupants
 	var laid_for: Array = [ctx.body.room(), occupants.viewer, occupants.look, occupants.eyes, occupants.room_rect, ctx.ui.objects_view.taken()]
@@ -489,7 +489,7 @@ func trade_windows() -> Object:
 ## The keepers of the player's room that may be offered, in MUME's order: {id, name, roles}.
 func keepers_here() -> Array[Dictionary]:
 	var found: Array[Dictionary] = []
-	if ctx == null or ctx.map.catalogue() == null or not ctx.map.catalogue().rooms.has(ctx.body.room()):
+	if ctx == null or ctx.map.catalogue() == null or not ctx.map.catalogue().room_table.has(ctx.body.room()):
 		return found
 	var chars: RoomChars = ctx.session.room_chars
 	for id: int in chars.order:
@@ -546,7 +546,7 @@ func keeper_sources(id: int, mob: Dictionary, room_id: String) -> Dictionary:
 	if RoomChars.is_player(mob):
 		return sources
 	# No map loaded (a test without --map, or before the load): no room to read roles from.
-	if ctx.map.catalogue() == null or ctx.map.catalogue().rooms == null or not ctx.map.catalogue().rooms.has(room_id):
+	if ctx.map.catalogue() == null or not ctx.map.catalogue().room_table.has(room_id):
 		return sources
 	var room: String = ctx.map.room_key(room_id)
 	var key: String = mob_key(mob)
@@ -856,10 +856,10 @@ func keeper_of(role: String) -> Dictionary:
 ## PLACE_ROLES' order. Who is refused is not guessed here: the window asks, and shows MUME's refusal.
 func place_roles() -> Array[String]:
 	var roles: Array[String] = []
-	if ctx == null or ctx.map.catalogue() == null or str(ctx.body.room()).is_empty() or not ctx.map.catalogue().rooms.has(ctx.body.room()):
+	if ctx == null or ctx.map.catalogue() == null or str(ctx.body.room()).is_empty() or not ctx.map.catalogue().room_table.has(ctx.body.room()):
 		return roles
 	var found: Array[String] = BakedRooms.ids(ctx.map.catalogue(), ctx.body.room(), "keepers")
-	var loadflags: Array = ctx.map.catalogue().rooms[ctx.body.room()]["fields"].get("loadflag", [])
+	var loadflags: Array = ctx.map.catalogue().room_table.values(ctx.body.room(), "loadflag")
 	if loadflags.has("STABLE"):
 		found.append("shopkeeper")
 	found.append_array(learnt_roles(room_here()))

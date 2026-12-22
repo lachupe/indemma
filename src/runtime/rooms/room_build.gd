@@ -83,7 +83,7 @@ static func begin(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 	var made: RoomBuild = RoomBuild.new(catalogue, overlay) if catalogue != null else null
 	if made != null and made.in_shell(view.id):   # FEAT.212 POC: what stands here reads the shell's real walls and floor
 		CaveRoomField.attach(view, CaveRoomField.in_shell(TileStore.of(catalogue), view.id))
-	view.bake_sides = made.bake_sides(view.id) if made != null and overlay != null and catalogue.rooms.has(view.id) else ([] as Array[Dictionary])
+	view.bake_sides = made.bake_sides(view.id) if made != null and overlay != null and catalogue.room_table.has(view.id) else ([] as Array[Dictionary])
 	return made
 
 func bake_sides(id: String) -> Array[Dictionary]:

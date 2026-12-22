@@ -109,7 +109,7 @@ func record_checks() -> void:
 	add_room(map, "20", Vector3i(6, 0, 0), "INDOORS", "A Lean-to")
 	both(map, "1", "west", "10")
 	# A way out only: the lean-to leads west to the meadow, and nothing leads in.
-	map.rooms["20"]["exits"]["west"] = {"flags": ["EXIT"], "door_flags": [], "door_name": "", "outgoing": ["2"]}
+	map.room_table.set_exit("20", "west", {"flags": ["EXIT"], "door_flags": [], "door_name": "", "outgoing": ["2"]})
 	LayoutSpaces.apply_spaces(map.layout, SpaceFixture.section({
 		"space:hut": {"rooms": ["10"], "front": "1 west", "origin": "hand"},
 		"space:lean-to": {"rooms": ["20"], "front": "2 east", "into": "20", "origin": "hand"}}))
@@ -150,6 +150,6 @@ func add_room(map: MapCatalogue, id: String, cell: Vector3i, terrain: String, ro
 		"map_position_enu": [cell.x, cell.y, cell.z], "fields": {"terrain": [terrain]}, "exits": {}})
 
 func both(map: MapCatalogue, a: String, direction: String, b: String) -> void:
-	map.rooms[a]["exits"][direction] = {"flags": ["EXIT"], "door_flags": [], "door_name": "", "outgoing": [b]}
-	map.rooms[b]["exits"][MapPresentation.opposite(direction)] = {"flags": ["EXIT"], "door_flags": [], "door_name": "",
-		"outgoing": [a]}
+	map.room_table.set_exit(a, direction, {"flags": ["EXIT"], "door_flags": [], "door_name": "", "outgoing": [b]})
+	map.room_table.set_exit(b, MapPresentation.opposite(direction), {"flags": ["EXIT"], "door_flags": [], "door_name": "",
+		"outgoing": [a]})

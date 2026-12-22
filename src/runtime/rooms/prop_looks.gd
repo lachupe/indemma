@@ -106,8 +106,8 @@ static func banks_look(catalogue: MapCatalogue, id: String) -> String:
 		return ""
 	var pattern := WordLists.rx("prop_looks.BANKS_LOOK")
 	for direction: String in MapLayout.HORIZONTAL:
-		for bank: String in ExitRule.of_room(catalogue.rooms, id, direction):
-			if bank == id or not catalogue.rooms.has(bank):
+		for bank: String in catalogue.room_table.leads(id, direction):
+			if bank == id or not catalogue.room_table.has(bank):
 				continue
 			var found: RegExMatch = pattern.search(BakedRooms.word(catalogue, bank, "text"))
 			if found != null:
@@ -209,8 +209,8 @@ static func natural_bridge(catalogue: MapCatalogue, id: String) -> bool:
 	var not_rock: RegEx = WordLists.rx("prop_looks.NOT_ROCK_BRIDGE")
 	var texts: Array[String] = [BakedRooms.word(catalogue, id, "text")]
 	for direction: String in ["west", "north", "east", "south", "up", "down"]:
-		for other: String in ExitRule.of_room(catalogue.rooms, id, direction):
-			if other != id and catalogue.rooms.has(other):
+		for other: String in catalogue.room_table.leads(id, direction):
+			if other != id and catalogue.room_table.has(other):
 				texts.append(BakedRooms.word(catalogue, other, "text"))
 	for text: String in texts:
 		if pattern.search(text) != null and not_rock.search(text) == null:
@@ -235,7 +235,7 @@ static func culture_appearance(spec: Dictionary, said: String, culture: String) 
 static func facet_appearance(spec: Dictionary, room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverlay, key: String) -> String:
 	var text: String = ""
 	var state: String = ""
-	if catalogue != null and catalogue.rooms.has(room.id):
+	if catalogue != null and catalogue.room_table.has(room.id):
 		text = catalogue.field(room.id, "description", "") + " " + catalogue.field(room.id, "contents", "")
 		if overlay != null:
 			var materials: Variant = overlay.resolve(catalogue, room.id).get("materials")

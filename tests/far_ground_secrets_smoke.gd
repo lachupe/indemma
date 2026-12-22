@@ -13,8 +13,9 @@ func way(to: String, secret: bool = false) -> Dictionary:
 	return {"flags": ["EXIT", "DOOR"] if secret else ["EXIT"], "outgoing": [to], "door_flags": ["HIDDEN"] if secret else []}
 
 
-func graph() -> Dictionary:
-	return {
+func graph() -> RoomTable:
+	var made := RoomTable.new()
+	var given: Dictionary = {
 		"w1": {"exits": {"east": way("w2"), "south": way("d")}},
 		"w2": {"exits": {"west": way("w1"), "east": way("w3")}},
 		"w3": {"exits": {"west": way("w2"), "east": way("h1", true)}},
@@ -25,6 +26,9 @@ func graph() -> Dictionary:
 		"z1": {"exits": {"east": way("z2")}},
 		"z2": {"exits": {"west": way("z1")}},
 	}
+	for id: String in given:
+		made.add(room_record(id, given[id]))
+	return made
 
 
 func cell_rect(x: int, y: int) -> Rect2:

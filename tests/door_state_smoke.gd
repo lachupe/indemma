@@ -95,7 +95,7 @@ func check_sources() -> void:
 	stub.add_child(stub.window)
 	stub.add_child(stub.link)
 	stub.catalogue = MapCatalogue.new()
-	stub.catalogue.rooms["1"] = {"room_id": "1", "server_id": "100", "name": "Hall", "exits": {}}
+	stub.catalogue.room_table.add(room_record("1", {"room_id": "1", "server_id": "100", "name": "Hall", "exits": {}}))
 	stub.current = "1"
 	var doors: DoorState = DoorState.new()
 	var contexts := Contexts.new()
@@ -153,8 +153,8 @@ func check_state() -> void:
 	stub.add_child(stub.window)
 	stub.add_child(stub.link)
 	stub.catalogue = MapCatalogue.new()
-	stub.catalogue.rooms["1"] = {"room_id": "1", "server_id": "100", "name": "Hall", "exits": {}}
-	stub.catalogue.rooms["2"] = {"room_id": "2", "server_id": "200", "name": "Yard", "exits": {}}
+	stub.catalogue.room_table.add(room_record("1", {"room_id": "1", "server_id": "100", "name": "Hall", "exits": {}}))
+	stub.catalogue.room_table.add(room_record("2", {"room_id": "2", "server_id": "200", "name": "Yard", "exits": {}}))
 	stub.current = "1"
 	var doors: DoorState = DoorState.new()
 	var contexts := Contexts.new()
@@ -333,8 +333,8 @@ func add_room(map: MapCatalogue, id: String, cell: Vector3i, terrain: String = "
 ## A way between two rooms, the same from both: a door where `door`, with its name and its flags.
 func join(map: MapCatalogue, a: String, direction: String, b: String, door: bool = false, name: String = "", door_flags: Array = []) -> void:
 	for pair: Array in [[a, direction, b], [b, DoorState.OPPOSITE[direction], a]]:
-		map.rooms[pair[0]]["exits"][pair[1]] = {"flags": ["EXIT", "DOOR"] if door else ["EXIT"], "door_flags": door_flags.duplicate(),
-			"door_name": name, "outgoing": [pair[2]]}
+		map.room_table.set_exit(pair[0], pair[1], {"flags": ["EXIT", "DOOR"] if door else ["EXIT"], "door_flags": door_flags.duplicate(),
+			"door_name": name, "outgoing": [pair[2]]})
 
 func panel() -> String:
 	return app.hud.info.exits_text()

@@ -20,7 +20,7 @@ const SPACING := 0.55
 static func purpose(room: MapRoomView, catalogue: MapCatalogue) -> String:
 	if room.sky != BakedRooms.ROOFED or room.miniature or room.bridge or PlayZone.dressing_in(room.play_zone) == PlayZone.BARE:
 		return ""
-	if catalogue == null or catalogue.layout == null or not catalogue.rooms.has(room.id):
+	if catalogue == null or catalogue.layout == null or not catalogue.room_table.has(room.id):
 		return ""
 	var dims := catalogue.layout.dims_of(room.id)
 	if dims.x <= 0 or dims.y <= 0:

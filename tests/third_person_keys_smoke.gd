@@ -156,7 +156,7 @@ func find_rooms() -> Array[String]:
 	var layout: MapLayout = catalogue.layout
 	var ground: Array[String] = []
 	var stairs: Array[String] = []
-	var ids: Array = catalogue.rooms.keys()
+	var ids: Array = catalogue.room_table.ids()
 	ids.sort()
 	for id: String in ids:
 		if ground.size() >= 3 and stairs.size() >= 2:

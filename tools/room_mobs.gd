@@ -187,7 +187,7 @@ func _initialize() -> void:
 	var occupants := RoomOccupants.new()
 	occupants.database = database
 	occupants.appearance_hooks.append(notable_look)
-	print("room_mobs: %d rooms; finding the mobs of each ..." % catalogue.rooms.size())
+	print("room_mobs: %d rooms; finding the mobs of each ..." % catalogue.room_table.size())
 	var resolve: Callable = func(name: String, line: String, room_key: String) -> Dictionary:
 		_room_key = room_key
 		return RoomOccupantsBodies.appearance_for(occupants, {"name": name, "desc": line, "type": "npc"})
@@ -405,8 +405,8 @@ static func build(catalogue: MapCatalogue, mobs: Dictionary, looks: CreatureCata
 			for room: Variant in (entry as Dictionary).get("rooms", []):
 				var id: String = str(room)
 				if id.begins_with("mume:"):
-					id = str(catalogue.server_ids.get(id.trim_prefix("mume:"), ""))
-				if catalogue.rooms.has(id):
+					id = catalogue.room_table.by_server(id.trim_prefix("mume:"))
+				if catalogue.room_table.has(id):
 					(seen_rooms.get_or_add(id, []) as Array).append(str(key))
 	var appearances: Dictionary[String, Dictionary] = {}
 	var rules: Array[Array] = []
@@ -423,19 +423,17 @@ static func build(catalogue: MapCatalogue, mobs: Dictionary, looks: CreatureCata
 	var wanted: Dictionary = {}
 	var unanswered: Dictionary = {}
 	var flags_answered: Dictionary = {}
-	var counts: Dictionary = {"rooms": catalogue.rooms.size(), "rooms_with_mobs": 0, "mobs": 0, "entries": 0, "lines_read": 0,
+	var counts: Dictionary = {"rooms": catalogue.room_table.size(), "rooms_with_mobs": 0, "mobs": 0, "entries": 0, "lines_read": 0,
 		"lines_matched": 0, "lines_read_as_kind": 0, "dropped_in_water": 0, "trimmed": 0}
-	var ids: Array[String] = catalogue.rooms.keys()
+	var ids: Array[String] = catalogue.room_table.ids()
 	ids.sort()
 	for id: String in ids:
-		var record: Dictionary = catalogue.rooms[id]
-		var fields: Dictionary = record.get("fields", {})
-		var server: String = str(record.get("server_id", ""))
+		var server: String = catalogue.room_table.server_of(id)
 		var room_key: String = "mume:" + server if not server.is_empty() else id
 		var area: String = catalogue.field(id, "area").strip_edges()
-		var room_name: String = str(record.get("name", ""))
-		var flags: Array = fields.get("mobflag", [])
-		var load_flags: Array = fields.get("loadflag", [])
+		var room_name: String = catalogue.room_table.name_of(id)
+		var flags: Array = catalogue.room_table.values(id, "mobflag")
+		var load_flags: Array = catalogue.room_table.values(id, "loadflag")
 		var entries: Array[Dictionary] = []
 		var at: Dictionary[String, int] = {}
 		var look: Callable = func(name: String, line: String) -> Dictionary:

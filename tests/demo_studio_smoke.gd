@@ -39,8 +39,8 @@ func run() -> void:
 	app.add_feature(studio)
 	await process_frame
 	app.startup_watch.finish_load(BakedFixture.loaded(DemoStudioScript.load_result(TEST_OVERLAY)))
-	check(app.catalogue != null and app.catalogue.rooms.size() == DemoStage.KINDS.size() * 5,
-		"the studio's map is loaded: %d rooms" % (app.catalogue.rooms.size() if app.catalogue != null else -1))
+	check(app.catalogue != null and app.catalogue.room_table.size() == DemoStage.KINDS.size() * 5,
+		"the studio's map is loaded: %d rooms" % (app.catalogue.room_table.size() if app.catalogue != null else -1))
 	check(FileAccess.file_exists(TEST_OVERLAY), "an empty overlay was made for the studio")
 	check(app.overlay_path == TEST_OVERLAY, "the overlay being edited is the studio's: " + str(app.overlay_path))
 	check(not app.discovery.discovery_enabled(), "discovery is off: every stage is drawn")
@@ -391,10 +391,9 @@ func stage_checks() -> void:
 		var id: String = DemoStage.room_of(str(kind["id"]))
 		check(DemoStage.kind_at(id) == str(kind["id"]) and DemoStage.kind_at(DemoStage.neighbour(id, "west")) == str(kind["id"]),
 			"the %s stage and its neighbours belong to it" % kind["id"])
-		check(map.rooms.has(id), "the %s stage is on the map" % id)
+		check(map.room_table.has(id), "the %s stage is on the map" % id)
 		for side: String in DemoStage.SIDES:
-			var exit: Dictionary = map.rooms[id]["exits"].get(side, {})
-			check(exit.get("outgoing", []) == [DemoStage.neighbour(id, side)], "the %s stage leads %s" % [id, side])
-			var back: Dictionary = map.rooms[DemoStage.neighbour(id, side)]["exits"].get(DemoStage.OPPOSITE[side], {})
-			check(back.get("outgoing", []) == [id], "and back from its %s neighbour" % side)
+			var exit: Dictionary = map.room_table.exit_of(id, side)
+			check(map.room_table.outgoing(id, side) == [DemoStage.neighbour(id, side)], "the %s stage leads %s" % [id, side])
+			check(map.room_table.outgoing(DemoStage.neighbour(id, side), DemoStage.OPPOSITE[side]) == [id], "and back from its %s neighbour" % side)
 			check(("DOOR" in exit.get("flags", [])) == (side == str(kind["door"])), "the %s stage's %s side has a door only where it should" % [id, side])

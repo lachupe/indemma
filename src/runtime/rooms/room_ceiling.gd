@@ -92,7 +92,7 @@ static func height_over(view: MapRoomView, catalogue: MapCatalogue, overlay: Map
 	return height * float(plan["scale"])
 
 static func plan_for(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOverlay) -> Dictionary:
-	var mapped: bool = catalogue != null and overlay != null and catalogue.rooms.has(view.id)
+	var mapped: bool = catalogue != null and overlay != null and catalogue.room_table.has(view.id)
 	var scale: float = scale_of_view(view, catalogue)
 	var outline: Dictionary = outline_of(catalogue, overlay, view.id, view.boundary_styles) if mapped \
 		else outline_of_view(view)
@@ -462,8 +462,7 @@ static func dark_veil(plan: Dictionary) -> ArrayMesh:
 
 static func room_over(layout: MapLayout, id: String, up: int) -> bool:
 	if layout.frames.frame_of.is_empty() and layout.places.local.is_empty():
-		var p: Array = layout.rooms[id]["map_position_enu"]
-		return not (layout.cells.get(Vector3i(p[0], p[1], p[2] + up), []) as Array).is_empty()
+		return layout.room_table.has_cell(layout.room_table.coordinate(id) + Vector3i(0, 0, up))
 	if layout.rects.realised.has(id):
 		return not RectIndex.stacked_on(layout, id, up).is_empty()
 	return not layout.rooms_at(layout.frame_of(id), layout.cell_of(id) + Vector3i(0, 0, up)).is_empty()
@@ -479,7 +478,7 @@ static func hall_of(catalogue: MapCatalogue, overlay: MapOverlay, id: String) ->
 		var rooms: Dictionary = overlay.rooms()
 		for key: Variant in rooms:
 			var entry: Variant = rooms[key]
-			if not entry is Dictionary or not (entry as Dictionary).get("ceiling_hall") is String or not catalogue.rooms.has(str(key)):
+			if not entry is Dictionary or not (entry as Dictionary).get("ceiling_hall") is String or not catalogue.room_table.has(str(key)):
 				continue
 			var name: String = "%s|%s|%d" % [(entry as Dictionary)["ceiling_hall"], SpaceSchema.seed_of(catalogue.layout, str(catalogue.layout.frame_of(str(key)))), catalogue.layout.storey_of(str(key))]
 			var rise: Variant = (entry as Dictionary).get("ceiling_rise")
@@ -550,7 +549,7 @@ static func join_open_rooms(catalogue: MapCatalogue, overlay: MapOverlay, halls:
 			if str(KnownExits.closure_on(catalogue, id, side)["kind"]) != "none":
 				continue
 			var other: String = beside_one(catalogue, id, side)
-			if other.is_empty() or not catalogue.rooms.has(other) or joined.has(other) or (of_room.has(other) and int((halls[of_room[other]] as Dictionary)["rooms"]) > 1):
+			if other.is_empty() or not catalogue.room_table.has(other) or joined.has(other) or (of_room.has(other) and int((halls[of_room[other]] as Dictionary)["rooms"]) > 1):
 				continue
 			var own: Variant = rooms.get(other, {})
 			if own is Dictionary and ((own as Dictionary).has("ceiling_rise") or (own as Dictionary).has("ceiling_unseen")):
@@ -577,7 +576,7 @@ const OWN_PLACE_FLAGS: Array[String] = ["SHOP", "FOOD_SHOP", "PET_SHOP", "WEAPON
 	"SCOUT_GUILD", "MAGE_GUILD", "CLERIC_GUILD", "WARRIOR_GUILD", "RANGER_GUILD", "POSTMAN", "MAIL", "BANK"]
 
 static func own_place(catalogue: MapCatalogue, id: String) -> bool:
-	for flag: Variant in (catalogue.rooms[id].get("fields", {}) as Dictionary).get("mobflag", []):
+	for flag: Variant in catalogue.room_table.values(id, "mobflag"):
 		if str(flag) in OWN_PLACE_FLAGS:
 			return true
 	return false
@@ -616,7 +615,7 @@ static func outline_of_view(view: MapRoomView) -> Dictionary:
 	return outline
 
 static func is_domed(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> bool:
-	if catalogue == null or not catalogue.rooms.has(id):
+	if catalogue == null or not catalogue.room_table.has(id):
 		return false
 	if overlay != null:
 		var said: Variant = overlay.resolve(catalogue, id).get("dome")
@@ -632,7 +631,7 @@ static func beside_one(catalogue: MapCatalogue, id: String, side: int) -> String
 	if not led.is_empty():
 		return led
 	for other: Variant in beyond:
-		if id in ExitRule.of_room(catalogue.rooms, str(other), BakedRooms.SIDES[(side + 2) % 4]):
+		if id in catalogue.room_table.leads(str(other), BakedRooms.SIDES[(side + 2) % 4]):
 			return str(other)
 	var best: String = str(beyond[0])
 	var most: float = -INF
@@ -736,7 +735,7 @@ static func edge_of(view: MapRoomView, catalogue: MapCatalogue = null) -> float:
 	return standard_edge() * scale_of_view(view, catalogue)
 
 static func scale_of_view(view: MapRoomView, catalogue: MapCatalogue) -> float:
-	if catalogue == null or catalogue.layout == null or not catalogue.rooms.has(view.id):
+	if catalogue == null or catalogue.layout == null or not catalogue.room_table.has(view.id):
 		return 1.0
 	return MapLayout.room_scale(catalogue.layout, view.id)
 
@@ -908,7 +907,7 @@ static func repeats(catalogue: MapCatalogue, id: String) -> bool:
 	return entry is Dictionary and bool((entry as Dictionary).get("repeat", false))
 
 static func ceiling_picture(view: MapRoomView, catalogue: MapCatalogue, unseen: bool) -> String:
-	if catalogue == null or not catalogue.rooms.has(view.id) or unseen:
+	if catalogue == null or not catalogue.room_table.has(view.id) or unseen:
 		return ""
 	var entry: Variant = ceiling_entry(catalogue, view.id)
 	var picture: String = str((entry as Dictionary).get("picture", "")) if entry is Dictionary else str(view.get_meta("ceiling_mural", ""))

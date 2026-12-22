@@ -54,7 +54,7 @@ func run() -> void:
 	var layout: MapLayout = catalogue.layout
 	var reach: float = float(HeadlessWorld.argument("reach", "4"))
 	for around: String in ("" if not only.is_empty() else HeadlessWorld.argument("around", "1917,117184,90,4951,2661")).split(",", false):
-		if not catalogue.rooms.has(around):
+		if not catalogue.room_table.has(around):
 			continue
 		for id: String in RectIndex.near_point(layout, layout.centre_of(around), reach, layout.frame_of(around), layout.storey_of(around)):
 			if not ids.has(id):

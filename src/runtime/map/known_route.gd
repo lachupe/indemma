@@ -10,7 +10,7 @@ static func way(map: MapCatalogue, from: String, to: String) -> PackedStringArra
 
 static func walk(map: MapCatalogue, from: String, to: String) -> Array[PackedStringArray]:
 	var none: Array[PackedStringArray] = [PackedStringArray(), PackedStringArray()]
-	if map == null or from == to or not map.rooms.has(from) or not map.mapped(to) or BakedRooms.deathtrap(map, to):
+	if map == null or from == to or not map.room_table.has(from) or not map.mapped(to) or BakedRooms.deathtrap(map, to):
 		return none
 	var came: Dictionary = {from: ["", ""]}
 	var frontier: Array[String] = [from]

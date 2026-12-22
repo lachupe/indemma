@@ -44,7 +44,7 @@ static func label_reaches(dial: Dictionary, size: float) -> Dictionary:
 ## kind shows) where there is no window or no current room.
 static func window_square(window: MapWindow) -> Rect2:
 	var all := Rect2(-1.0e9, -1.0e9, 2.0e9, 2.0e9)
-	if window == null or window.catalogue == null or not window.catalogue.rooms.has(window.current):
+	if window == null or window.catalogue == null or not window.catalogue.room_table.has(window.current):
 		return all
 	var middle: Vector3 = window.global_transform * window.center(window.current)
 	var half: float = (float(window.reach_for(window.current)) + 0.5) * Grid.SIZE

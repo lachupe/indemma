@@ -31,15 +31,15 @@ func run() -> void:
 	var small := MapCatalogue.new()
 	check(small.load_map(fixture), small.error)
 	if not small.error.is_empty(): end_test(1); return
-	check(small.rooms.size() == 3 and small.server_ids.size() == 2, "Identity indices")
-	check(small.rooms["1"]["name"] == "A & B", "A name as written")
+	check(small.room_table.size() == 3 and small.room_table.servers().size() == 2, "Identity indices")
+	check(small.room_table.name_of("1") == "A & B", "A name as written")
 	check(small.field("1", "description") == "Preserve <prose>", "A text field as written")
-	check(small.rooms["1"]["fields"]["future"] == ["one", "two"], "Repeated unknown fields")
-	check(ExitRule.of_room(small.rooms, "1", "east") == ["2", "3"], "Multiple destinations retained")
-	check(ExitRule.of_room(small.rooms, "2", "west").is_empty(), "No invented reverse exits")
-	check(not "EXIT" in small.rooms["1"]["exits"]["west"]["flags"], "NO_EXIT inverted correctly")
-	check("EXIT" in small.rooms["1"]["exits"]["north"]["flags"], "Empty exit normalized")
-	check(small.rooms["1"]["exits"]["east"]["door_name"] == "gate" and small.rooms["1"]["exits"]["east"]["door_flags"] == ["NO_PICK"], "Door information preserved")
+	check(small.room_table.values("1", "future") == ["one", "two"], "Repeated unknown fields")
+	check(small.room_table.leads("1", "east") == ["2", "3"], "Multiple destinations retained")
+	check(small.room_table.leads("2", "west").is_empty(), "No invented reverse exits")
+	check(not "EXIT" in small.room_table.exit_of("1", "west")["flags"], "NO_EXIT inverted correctly")
+	check("EXIT" in small.room_table.exit_of("1", "north")["flags"], "Empty exit normalized")
+	check(small.room_table.exit_of("1", "east")["door_name"] == "gate" and small.room_table.exit_of("1", "east")["door_flags"] == ["NO_PICK"], "Door information preserved")
 	check(small.neighborhood("1") == ["1", "2"], "Neighborhood stays on selected level")
 	SeedMaps.write(fixture, text.replace("room mume:888", "room mume:999"))
 	check(not MapCatalogue.new().load_map(fixture), "Duplicate remote IDs rejected")
@@ -119,16 +119,16 @@ func run() -> void:
 	check(not app.loading and app.catalogue != null, "Full map loaded asynchronously: " + app.contexts.ui.notice())
 	mem("world loaded")
 	if app.catalogue == null: end_test(1); return
-	check(not app.catalogue.rooms.is_empty() and not app.catalogue.server_ids.is_empty(), "Full catalogue indexed")
-	if app.catalogue.server_ids.is_empty(): end_test(1); return
-	check(app.catalogue.server_ids.size() <= app.catalogue.rooms.size(), "Remote IDs index a subset of rooms")
+	check(not app.catalogue.room_table.is_empty() and not app.catalogue.room_table.servers().is_empty(), "Full catalogue indexed")
+	if app.catalogue.room_table.servers().is_empty(): end_test(1); return
+	check(app.catalogue.room_table.servers().size() <= app.catalogue.room_table.size(), "Remote IDs index a subset of rooms")
 	for failure: String in LayoutRules.failures(app.layout, app.catalogue):
 		check(false, failure)
 	mem("layout rules")
 	check(app.objects_view.pile in app.window.extra_tooltip_targets, "The pile on the floor keeps its tooltip in the window a load builds")
-	var loaded_rooms: int = app.catalogue.rooms.size()
-	var remote_id: String = app.catalogue.server_ids.keys()[0]
-	check(app.navigator.resolve_reference(remote_id) == app.catalogue.server_ids[remote_id] and app.navigator.resolve_reference("local:1") == "1", "Search identities")
+	var loaded_rooms: int = app.catalogue.room_table.size()
+	var remote_id: String = app.catalogue.room_table.servers()[0]
+	check(app.navigator.resolve_reference(remote_id) == app.catalogue.room_table.by_server(remote_id) and app.navigator.resolve_reference("local:1") == "1", "Search identities")
 	await settle_scene()
 	check(app.window.views.size() <= app.window.limit, "Only bounded neighborhood instantiated")
 	var original: MapRoomView = app.window.views["1"]
@@ -145,7 +145,7 @@ func run() -> void:
 	check(app.walker.player_spot("5", "west").is_equal_approx(app.window.center("5") + Vector3(-3, 0, 0)),
 		"A player who walked in stands a little short of the middle, on the side they came in by")
 	var far: String = ""
-	for id: String in app.catalogue.rooms:
+	for id: String in app.catalogue.room_table.ids():
 		if app.catalogue.coordinate(id).distance_to(app.catalogue.coordinate("1")) > 300:
 			far = id
 			break
@@ -186,7 +186,7 @@ func run() -> void:
 	app.startup_watch.begin_load("/missing-map.xml", "")
 	if not await await_until(func() -> bool: return not app.loading, 300.0, "the map load"):
 		return
-	check(app.body_view.current == "90" and app.catalogue.rooms.size() == loaded_rooms, "Failed map load preserves active world")
+	check(app.body_view.current == "90" and app.catalogue.room_table.size() == loaded_rooms, "Failed map load preserves active world")
 	app.contexts.ui.tell("Full map loaded · separate overlay · offline exploration")
 	await settle_scene()
 	check(app.lighting.settings_changed.is_connected(app.remember_settings), "A flashes setting chosen from the Sky menu is remembered")
@@ -208,7 +208,7 @@ func run() -> void:
 		await create_timer(0.3).timeout
 		await RenderingServer.frame_post_draw
 		root.get_texture().get_image().save_png(CaptureDir.path("map-interior.png"))
-	print("Map load: %d ms; %d records; %d active scene rooms" % [app.catalogue.load_ms, app.catalogue.rooms.size(), app.window.views.size()])
+	print("Map load: %d ms; %d records; %d active scene rooms" % [app.catalogue.load_ms, app.catalogue.room_table.size(), app.window.views.size()])
 	print("PASS: XML/identity/overlay roundtrip, bounded reuse, 100/250 ms movement, teleport cancellation, terrain/roads, error recovery, overlay changes reach the light and the minimap, a bare floor has no tooltip, a fight on the move keeps the player's zoom and hand" if not failed else "FAIL: map checks")
 	SeedMaps.remove(fixture)
 	for path: String in [overlay_file]: DirAccess.remove_absolute(path)

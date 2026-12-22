@@ -270,7 +270,7 @@ func bounded(right: Vector3, back: Vector3, room: float) -> Rect2:
 ## it is a run through the world.
 static func place_extent(window: MapWindow, id: String) -> Rect2:
 	var catalogue: MapCatalogue = window.catalogue
-	if catalogue == null or not catalogue.rooms.has(id):
+	if catalogue == null or not catalogue.room_table.has(id):
 		return Rect2()
 	var layout: MapLayout = catalogue.layout
 	var storey: int = layout.storey_of(id)
@@ -295,7 +295,7 @@ static func place_extent(window: MapWindow, id: String) -> Rect2:
 	var box := Rect2()
 	var first: bool = true
 	for member: String in rooms:
-		if not catalogue.rooms.has(member):
+		if not catalogue.room_table.has(member):
 			continue
 		var placed: Transform3D = window.placement(member)
 		for corner: Vector3 in [Vector3(-half, 0.0, -half), Vector3(half, 0.0, -half), Vector3(-half, 0.0, half), Vector3(half, 0.0, half)]:
@@ -321,7 +321,7 @@ static func instance_place(window: MapWindow, id: String) -> bool:
 ## patch, a house).
 static func rock_place(window: MapWindow, id: String) -> bool:
 	var catalogue: MapCatalogue = window.catalogue
-	if catalogue == null or not catalogue.rooms.has(id):
+	if catalogue == null or not catalogue.room_table.has(id):
 		return false
 	var layout: MapLayout = catalogue.layout
 	if miniature_place(window, id):

@@ -42,7 +42,7 @@ func resolve_reference(reference: String) -> String:
 	if ports.map.catalogue() == null: return ""
 	if RoomKey.kind_of(reference) == RoomKey.Kind.LOCAL:
 		return RoomKey.resolve(ports.map.catalogue(), reference, RoomKey.Purpose.PROFILE)
-	return ports.map.catalogue().server_ids.get(RoomKey.server_id_of(reference), "")
+	return ports.map.catalogue().room_table.by_server(RoomKey.server_id_of(reference))
 
 func move_sent(line: String) -> void:
 	var now: int = Time.get_ticks_msec()
@@ -74,7 +74,7 @@ func travel_command(args: String) -> String:
 		return ""
 	if not map.mapped(id):
 		return "That room has not been discovered: travel there in MUME to discover it."
-	var label: String = str(map.rooms[id].get("name", "that room"))
+	var label: String = map.room_table.name_of(id)
 	if not free_travel() and not ports.body_view.body_placed():
 		return "Not until MMapper has placed the character: #travel starts from a room MUME has confirmed."
 	if not free_travel() and not ports.sink().driving():
@@ -126,12 +126,12 @@ func route_arrived(id: String) -> void:
 ## the room menu or the Exits menu. With a session attached it is not where MUME has the player,
 ## so the body becomes a spirit there until MMapper next reports a position.
 func request_room(id: String, relocate: bool = false) -> bool:
-	if ports.map.catalogue() == null or not ports.map.catalogue().rooms.has(id): return false
+	if ports.map.catalogue() == null or not ports.map.catalogue().room_table.has(id): return false
 	if not ports.map.catalogue().mapped(id):
 		ports.ui.flash("That room has not been discovered. Travel there in MUME to discover it.")
 		return false
 	if BakedRooms.deathtrap(ports.map.catalogue(), id):
-		ports.ui.flash("DEATHTRAP — entry blocked: " + str(ports.map.catalogue().rooms[id]["name"]))
+		ports.ui.flash("DEATHTRAP — entry blocked: " + ports.map.catalogue().room_table.name_of(id))
 		return false
 	if id != ports.body_view.body_room and not ports.body_view.body_how.is_empty():
 		ports.body_view.confirm_body(false)
@@ -144,7 +144,7 @@ func room_of_reference(word: String) -> String:
 	var map: MapCatalogue = ports.map.catalogue()
 	if map == null or word.is_empty():
 		return ""
-	if map.rooms.has(word):
+	if map.room_table.has(word):
 		return word
 	var kind: RoomKey.Kind = RoomKey.kind_of(word)
 	if kind == RoomKey.Kind.SERVER:
@@ -176,7 +176,7 @@ func goto_command(args: String) -> String:
 		return "#goto: no room " + asked
 	if not map.mapped(id):
 		return "#goto %s: that room has not been discovered; travel there in MUME to discover it." % asked
-	var label: String = str(map.rooms[id].get("name", "the room"))
+	var label: String = map.room_table.name_of(id)
 	var area: String = map.field(id, "area", "")
 	if not area.is_empty():
 		label += " (%s)" % area
@@ -208,7 +208,7 @@ func confirm_room(id: String, relocate: bool = false, received_ms: int = -1) -> 
 	return done
 
 func take_room(id: String, relocate: bool = false, received_ms: int = -1) -> bool:
-	if ports.map.loading() or ports.map.catalogue() == null or not ports.map.catalogue().rooms.has(id):
+	if ports.map.loading() or ports.map.catalogue() == null or not ports.map.catalogue().room_table.has(id):
 		return false
 	if ports.body_view.body_confirmed:
 		discovery.note_live_visit(id, ports.body_view.body_room)
@@ -250,7 +250,7 @@ func take_room(id: String, relocate: bool = false, received_ms: int = -1) -> boo
 			ports.body.rig.follow(ports.body.actor, true)
 	elif walk:
 		ports.body.set_facing(walker.walk_into(ports.body.actor, from, id, duration))
-		if ports.map.catalogue().rooms.has(from) and not is_equal_approx(PlayScale.figure(ports.map.window(), from), PlayScale.figure(ports.map.window(), id)):
+		if ports.map.catalogue().room_table.has(from) and not is_equal_approx(PlayScale.figure(ports.map.window(), from), PlayScale.figure(ports.map.window(), id)):
 			calm_pace()
 		else:
 			ports.body.travel_zoom.stepped(Time.get_ticks_msec())
@@ -297,12 +297,12 @@ const JUMP_GLIDE_SECONDS: float = 0.5
 ## menu), the first placement, a room of another frame, and a move no way of the map explains, such as a
 ## teleport, a portal or MMapper's `_map goto`, which may land anywhere on the map.
 func glides(from: String, to: String, relocate: bool) -> bool:
-	if relocate or ports.map.catalogue() == null or not ports.map.catalogue().rooms.has(from) or not ports.map.catalogue().rooms.has(to):
+	if relocate or ports.map.catalogue() == null or not ports.map.catalogue().room_table.has(from) or not ports.map.catalogue().room_table.has(to):
 		return false
 	if ports.map.catalogue().layout.frame_of(from) != ports.map.catalogue().layout.frame_of(to):
 		return false
 	for direction: String in MapLayout.HORIZONTAL + MapLayout.VERTICAL:
-		if to in ExitRule.of_room(ports.map.catalogue().rooms, from, direction):
+		if to in ports.map.catalogue().room_table.leads(from, direction):
 			return true
 	return false
 
@@ -362,11 +362,11 @@ func view_room(id: String, relocate: bool) -> void:
 
 ## The overlay's name for a room, which is what the mob database records where it met something.
 func room_key(id: String) -> String:
-	var server: String = str(ports.map.catalogue().rooms[id]["server_id"])
+	var server: String = ports.map.catalogue().room_table.server_of(id)
 	return RoomKey.memory(server, id)
 
 func room_dressed(id: String) -> void:
-	if id != ports.body_view.body_room or ports.map.catalogue() == null or not ports.map.catalogue().rooms.has(id):
+	if id != ports.body_view.body_room or ports.map.catalogue() == null or not ports.map.catalogue().room_table.has(id):
 		return
 	var occupants: RoomOccupants = ports.session.occupants
 	if walker.floor_rect(id) != occupants.room_rect or occupants.ground_view != ports.map.window().view_of(id):
@@ -489,7 +489,7 @@ func ghost_step(direction: String) -> void:
 		ports.ui.flash("A ghost goes only where the character has been.")
 		return
 	if BakedRooms.deathtrap(ports.map.catalogue(), target):
-		ports.ui.flash("DEATHTRAP — even a ghost is kept out of " + str(ports.map.catalogue().rooms[target]["name"]))
+		ports.ui.flash("DEATHTRAP — even a ghost is kept out of " + ports.map.catalogue().room_table.name_of(target))
 		return
 	var from: String = ports.body_view.current
 	var way: String = walker.step_way(from, target)
@@ -519,7 +519,7 @@ func ghost_step(direction: String) -> void:
 		# Into another frame: cut, as the body's.
 		ports.body.travel_zoom.reset()
 		ports.body.rig.follow(ports.body.ghost, true)
-	ports.ui.tell("Ghost at %s. Let go of Alt to return." % str(ports.map.catalogue().rooms[target]["name"]))
+	ports.ui.tell("Ghost at %s. Let go of Alt to return." % ports.map.catalogue().room_table.name_of(target))
 	discovery.refresh_sight()
 	ports.ui.refresh_present()
 

@@ -163,8 +163,8 @@ func again_probe(store: Store, slug: String) -> Dictionary:
 static func small_catalogue() -> MapCatalogue:
 	var catalogue := MapCatalogue.new()
 	for row: Array in [["10", "123", "A Room"], ["11", "", "A Room Nobody Numbered"], ["12", "124", "Another Room"]]:
-		catalogue.rooms[str(row[0])] = {"room_id": row[0], "server_id": row[1], "name": row[2],
-			"attributes": {}, "fields": {"description": ["Words about %s." % row[2]]}, "exits": {}}
+		catalogue.room_table.add(room_record(str(row[0]), {"room_id": row[0], "server_id": row[1], "name": row[2],
+			"attributes": {}, "fields": {"description": ["Words about %s." % row[2]]}, "exits": {}}))
 	return catalogue
 
 func knowledge_checks() -> void:
@@ -568,7 +568,7 @@ func app_checks(map_path: String) -> void:
 	# Visits: offline while no session is attached to MUME, live once MMapper says where the body is.
 	var offline_target: String = ""
 	for direction: String in ["north", "east", "south", "west", "up", "down"]:
-		var targets: Array[String] = ExitRule.of_room(app.catalogue.rooms, app.body_view.body_room, direction)
+		var targets: Array[String] = app.catalogue.room_table.leads(app.body_view.body_room, direction)
 		if targets.size() == 1 and not MapPresentation.is_deathtrap(app.catalogue, targets[0]):
 			offline_target = targets[0]
 			break
@@ -578,7 +578,7 @@ func app_checks(map_path: String) -> void:
 	var offline_key: String = Knowledge.key_of(app.catalogue, offline_target)
 	check(app.knowledge.room(offline_key).get("src") == "offline", "an explorer's step is an offline visit")
 	# A relocation -- search, Go to this room, the room menu -- is no visit at all.
-	var far: String = str(app.catalogue.server_ids.get("377071", ""))
+	var far: String = app.catalogue.room_table.by_server("377071")
 	check(not far.is_empty() and app.navigator.request_room(far, true), "the explorer can be relocated to Rivendell")
 	await settle(2)
 	check(app.knowledge.room("mume:377071").is_empty(), "a relocation records no visit")
@@ -587,7 +587,7 @@ func app_checks(map_path: String) -> void:
 	link.session_state_changed.emit({"upstream": "connected", "role": "driving", "echo": true})
 	link.position_changed.emit({"serverId": 4489332, "name": "Halls of Awaiting"})
 	await settle(3)
-	var halls: String = str(app.catalogue.server_ids.get("4489332", ""))
+	var halls: String = app.catalogue.room_table.by_server("4489332")
 	check(app.body_view.body_room == halls, "MMapper's position moves the body")
 	check(app.knowledge.room("mume:4489332").is_empty(), "a position without MUME's Room.Info records nothing")
 	# MUME's Room.Info for the room the body already stands in pairs with the position before it.
@@ -595,7 +595,7 @@ func app_checks(map_path: String) -> void:
 	await settle(2)
 	check(app.knowledge.room("mume:4489332").get("src") == "live", "MUME's Room.Info for the confirmed room makes it a live visit")
 	var unmapped: int = 1
-	while app.catalogue.server_ids.has(str(unmapped)):
+	while app.catalogue.room_table.has_server(str(unmapped)):
 		unmapped += 1
 	var said_before: int = app.console.all_lines().size()
 	link.package_received.emit("Room.Info", {"id": unmapped, "name": "Unmapped Hall", "desc": "Tapestries cover the cavern walls.",
@@ -618,15 +618,15 @@ func app_checks(map_path: String) -> void:
 	# Room.Info, then the position after it: a live arrival, counted once however often it is repeated.
 	var next_room: String = ""
 	for direction: String in ["north", "east", "south", "west", "up", "down"]:
-		for target: String in ExitRule.of_room(app.catalogue.rooms, halls, direction):
-			if not str(app.catalogue.rooms[target].get("server_id", "")).is_empty():
+		for target: String in app.catalogue.room_table.leads(halls, direction):
+			if not app.catalogue.room_table.server_of(target).is_empty():
 				next_room = target
 				break
 		if not next_room.is_empty():
 			break
 	check(not next_room.is_empty(), "the Halls of Awaiting lead to a room with a MUME id")
 	if not next_room.is_empty():
-		var next_id: int = int(str(app.catalogue.rooms[next_room]["server_id"]))
+		var next_id: int = int(app.catalogue.room_table.server_of(next_room))
 		var next_key: String = "mume:%d" % next_id
 		for i: int in range(2):
 			link.package_received.emit("Room.Info", {"id": next_id})
@@ -636,7 +636,7 @@ func app_checks(map_path: String) -> void:
 		check(int(app.knowledge.room(next_key).get("visits", 0)) == 1, "a repeated Room.Info for the same room is not another visit: %d" % int(app.knowledge.room(next_key).get("visits", 0)))
 	# Confirmed in the room the explorer had already put the body in: no step, but MUME's arrival
 	# there makes it a live visit.
-	var bree: String = str(app.catalogue.server_ids.get("15496063", ""))
+	var bree: String = app.catalogue.room_table.by_server("15496063")
 	check(not bree.is_empty() and app.navigator.request_room(bree, true), "the explorer can be relocated to Bree")
 	await settle(2)
 	check(app.knowledge.room("mume:15496063").is_empty(), "the relocation itself records nothing")

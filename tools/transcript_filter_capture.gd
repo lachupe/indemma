@@ -218,10 +218,10 @@ func answer_quiet(status: String = "done", reason: String = "") -> void:
 func walk_rooms() -> void:
 	var console: ConsolePanel = app.console
 	for index: int in walk.size():
-		var room: Dictionary = app.catalogue.rooms[walk[index]]
-		var name_of: String = str(room.get("name", ""))
-		var description: String = MapCatalogue.first_field(room, "description").strip_edges()
-		var server: String = str(room.get("server_id", ""))
+		var rooms: RoomTable = app.catalogue.room_table
+		var name_of: String = rooms.name_of(walk[index])
+		var description: String = rooms.field(walk[index], "description").strip_edges()
+		var server: String = rooms.server_of(walk[index])
 		var info: Dictionary = {"name": name_of, "desc": description}
 		if not server.is_empty():
 			info["id"] = int(server)

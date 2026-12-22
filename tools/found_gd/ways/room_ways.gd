@@ -74,7 +74,7 @@ static func worked(catalogue: MapCatalogue, id: String, direction: String) -> bo
 	var other: String = far_end(catalogue, id, direction)
 	if not other.is_empty():
 		ends.append(other)
-	var exit: Dictionary = (catalogue.rooms[id].get("exits", {}) as Dictionary).get(direction, {})
+	var exit: Dictionary = catalogue.room_table.exit_of(id, direction)
 	if "ROAD" in (exit.get("flags", []) as Array):
 		return true
 	for room: String in ends:
@@ -104,7 +104,7 @@ static func hand_kind(catalogue: MapCatalogue, overlay: MapOverlay, id: String, 
 	return theirs if theirs in WayShape.kinds() else ""
 
 static func far_end(catalogue: MapCatalogue, id: String, direction: String) -> String:
-	return ExitRule.far(catalogue.exits_of(id).get(direction, {}), id, direction, catalogue.rooms)
+	return ExitRule.far(catalogue.room_table, catalogue.known_targets(id, direction), id, direction)
 
 static func derived_way(catalogue: MapCatalogue, id: String, direction: String, overlay: MapOverlay) -> Dictionary:
 	var key: String = id + ":" + direction
@@ -144,7 +144,7 @@ static func derive(catalogue: MapCatalogue, id: String, direction: String, overl
 		if deck in ["", other]:
 			gather(catalogue, other, opposite, candidates)
 		var back: Dictionary = catalogue.exits_of(other).get(opposite, {})
-		if id in back.get("outgoing", []):
+		if id in catalogue.known_outgoing(other, opposite):
 			flags.append_array(back.get("flags", []))
 			if door_name.is_empty():
 				door_name = str(back.get("door_name", ""))
@@ -218,10 +218,9 @@ static func better(a: Dictionary, b: Dictionary) -> bool:
 	return str(a["sentence"]) < str(b["sentence"])
 
 static func gather(catalogue: MapCatalogue, id: String, direction: String, into: Array[Dictionary]) -> void:
-	var room: Dictionary = catalogue.rooms[id]
-	var other_way: bool = MapPresentation.visible_exit(room["exits"].get(MapPresentation.opposite(direction), {}))
+	var other_way: bool = MapPresentation.visible_exit(catalogue.room_table.exit_of(id, MapPresentation.opposite(direction)))
 	for where: String in ["name", "description"]:
-		var text: String = str(room.get("name", "")) if where == "name" else catalogue.field(id, "description", "")
+		var text: String = catalogue.room_table.name_of(id) if where == "name" else catalogue.field(id, "description", "")
 		for sentence: String in sentences(text):
 			var said: String = RoomWords.normalize(sentence)
 			var says_up: bool = _up_words.search(said) != null
@@ -299,7 +298,7 @@ static func built_of(catalogue: MapCatalogue, overlay: MapOverlay, id: String, d
 		return ""
 	var found: String = ""
 	for room: String in [id, far_end(catalogue, id, direction)]:
-		if room.is_empty() or not catalogue.rooms.has(room):
+		if room.is_empty() or not catalogue.room_table.has(room):
 			continue
 		var resolved: Dictionary = overlay.resolve(catalogue, room)
 		var materials: Variant = resolved.get("materials")
@@ -523,7 +522,7 @@ static func deck_mode(catalogue: MapCatalogue, overlay: MapOverlay, river: Strin
 	var named: Array[String] = []
 	for end: Array in [[river, "up"], [bridge, "down"]]:
 		var id: String = str(end[0])
-		if not catalogue.rooms.has(id):
+		if not catalogue.room_table.has(id):
 			continue
 		var way: Dictionary = way_of(catalogue, overlay, id, str(end[1]))
 		var said: String = (str(derived_way(catalogue, id, str(end[1]), overlay).get("sentence", "")) + " " + str(way.get("evidence", ""))).to_lower()

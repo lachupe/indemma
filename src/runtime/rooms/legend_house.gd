@@ -31,8 +31,8 @@ static func build(root: Node3D, catalogue: MapCatalogue, overlay: MapOverlay, re
 	root.add_child(house)
 	var entrance: String = SpaceSchema.front_into(record)
 	var front: String = SpaceSchema.front_room(record)
-	var street: Dictionary = overlay.resolve(catalogue, front) if catalogue.rooms.has(front) else {}
-	var family: String = BakedRooms.word(catalogue, entrance, "masonry") if catalogue.rooms.has(entrance) else WallKits.DEFAULT_FAMILY
+	var street: Dictionary = overlay.resolve(catalogue, front) if catalogue.room_table.has(front) else {}
+	var family: String = BakedRooms.word(catalogue, entrance, "masonry") if catalogue.room_table.has(entrance) else WallKits.DEFAULT_FAMILY
 	var baked: Dictionary = SettleRead.legend_house(catalogue.layout, StringName(str(record.get("id", ""))))
 	var culture: String = str(baked.get("culture", ""))
 	var kit: String = str(baked.get("kit", ""))

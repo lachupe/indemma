@@ -68,7 +68,7 @@ func run() -> void:
 func rooms_of(terrains: Array) -> Array[String]:
 	var catalogue: MapCatalogue = app.catalogue
 	var all: Array = []
-	for id: String in catalogue.rooms:
+	for id: String in catalogue.room_table.ids():
 		if catalogue.field(id, "terrain", "") in terrains and catalogue.drawn(id) and catalogue.mapped(id) \
 				and not MapPresentation.is_deathtrap(catalogue, id):
 			all.append(id)
@@ -95,13 +95,13 @@ func measure(kind: String, id: String) -> int:
 			else Probe.drawn_ground(app, base, cache, solids)
 		var ground: float = float(drawn["height"])
 		if is_nan(ground):
-			print("ground items ground smoke: %s %s (%s): %s has no drawn ground under it, not measured" % [kind, id, app.catalogue.rooms[id].get("name", ""), marker.name])
+			print("ground items ground smoke: %s %s (%s): %s has no drawn ground under it, not measured" % [kind, id, app.catalogue.room_table.name_of(id), marker.name])
 			continue
 		count += 1
 		var off: float = base.y - ground
-		print("ground items ground smoke: %s %s (%s): %s %+.3f off the drawn ground" % [kind, id, app.catalogue.rooms[id].get("name", ""), marker.name, off])
+		print("ground items ground smoke: %s %s (%s): %s %+.3f off the drawn ground" % [kind, id, app.catalogue.room_table.name_of(id), marker.name, off])
 		check(absf(off) <= Probe.THRESHOLD, "%s in %s %s (%s) lies %+.3f off the drawn ground (%s)" % [marker.name, kind, id,
-			app.catalogue.rooms[id].get("name", ""), off, drawn["room"]])
+			app.catalogue.room_table.name_of(id), off, drawn["room"]])
 	return count
 
 ## The cave shell's floor under `point` (x, z in the world): of the visible shell meshes' triangles over it (CaveShellDraw, under the

@@ -6,7 +6,7 @@ static func where_text(ops: GeometryOps, room: String) -> String:
 	var mm: Vector3i = ops.layout.mmapper_cell(room)
 	var ours: Vector3i = ops.cell_now(room)
 	var frame: StringName = ops.layout.space_of(room)
-	var text: String = "%s (%s): MMapper %d, %d, %d" % [str(ops.catalogue.rooms[room]["name"]), room, mm.x, mm.y, mm.z]
+	var text: String = "%s (%s): MMapper %d, %d, %d" % [ops.catalogue.room_table.name_of(room), room, mm.x, mm.y, mm.z]
 	if ours != mm or frame != MapLayout.WORLD:
 		text += "; Indemma %d, %d, %d in %s" % [ours.x, ours.y, ours.z, "the world" if frame == MapLayout.WORLD else "%s (%s)" % [ops.space_name(frame), ops.drawn_word(frame)]]
 	var size: Vector2i = ops.size_now(room)
@@ -62,7 +62,7 @@ static func off_lines(ops: GeometryOps) -> Dictionary:
 		var dead: Variant = ops.overlay.call("dead_positions", ops.layout)
 		if dead is Array:
 			for item: Variant in dead:
-				if not item is Dictionary or not ops.catalogue.rooms.has(str((item as Dictionary).get("room", ""))):
+				if not item is Dictionary or not ops.catalogue.room_table.has(str((item as Dictionary).get("room", ""))):
 					continue
 				var room: String = str(item["room"])
 				if seen.has(room):
@@ -75,7 +75,7 @@ static func off_lines(ops: GeometryOps) -> Dictionary:
 					"field": str(item.get("field", "position"))})
 	for item: Dictionary in ops.layout.places.stale + ops.layout.places.base_moved:
 		var room: String = str(item.get("room", ""))
-		if seen.has(room) or not ops.catalogue.rooms.has(room):
+		if seen.has(room) or not ops.catalogue.room_table.has(room):
 			continue
 		seen[room] = true
 		var entry: Dictionary = item["entry"] if item.get("entry") is Dictionary else {}
@@ -119,7 +119,7 @@ static func known_lost_rooms(ops: GeometryOps) -> Dictionary[String, String]:
 	for stored: Variant in known_lost():
 		var key: String = str(stored)
 		var id: String = ""
-		if ops.catalogue.rooms.has(key):
+		if ops.catalogue.room_table.has(key):
 			id = key
 		elif key.begins_with(OverlayKeys.SERVER_PREFIX):
 			id = MapLayout.resolve_key(ops.layout, key)

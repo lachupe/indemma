@@ -40,7 +40,7 @@ static func old_center(map: MapCatalogue, id: String, origin: Vector3i) -> Vecto
 ## under it on the level given, and the current room first among rooms sharing that cell.
 static func old_pick(map: MapCatalogue, hit: Vector3, origin: Vector3i, level: int, current: String) -> String:
 	var cell := Vector3i(floori(hit.x / Grid.SIZE + 0.5) + origin.x, floori(-hit.z / Grid.SIZE + 0.5) + origin.y, level)
-	var candidates: Array = map.cells.get(cell, [])
+	var candidates: Array = map.room_table.rooms_at(cell)
 	if current in candidates: return current
 	return str(candidates[0]) if not candidates.is_empty() else ""
 
@@ -48,8 +48,8 @@ static func old_pick(map: MapCatalogue, hit: Vector3, origin: Vector3i, level: i
 static func old_can_animate(map: MapCatalogue, from: String, to: String) -> bool:
 	for side: int in range(4):
 		var direction: String = Grid.SIDES[side]
-		if not to in ExitRule.of_room(map.rooms, from, direction): continue
-		var flags: Array = map.rooms[from]["exits"][direction]["flags"]
+		if not to in map.room_table.leads(from, direction): continue
+		var flags: Array = map.room_table.exit_of(from, direction)["flags"]
 		if "SPECIAL" in flags or "RANDOM" in flags or "FALL" in flags: return false
 		if map.coordinate(to) - map.coordinate(from) == Grid.OFFSETS[side]:
 			return true
@@ -72,12 +72,12 @@ func identity(map: MapCatalogue, ids: Array, label: String) -> void:
 		if layout.local_position(id) != Vector3(cell): note.call("local_position", id)
 		if RectIndex.level_of(layout, id) != cell.z: note.call("level_of", id)
 		for side: int in range(4):
-			var grid: Array = map.cells.get(cell + Grid.OFFSETS[side], [])
+			var grid: Array = map.room_table.rooms_at(cell + Grid.OFFSETS[side])
 			var found: Array = layout.beside(id, side)
 			if found != grid or (not grid.is_empty() and not is_same(found, grid)): note.call("beside", id)
-		if RectIndex.above(layout, id) != map.cells.get(cell + Vector3i(0, 0, 1), []): note.call("above", id)
-		if RectIndex.below(layout, id) != map.cells.get(cell + Vector3i(0, 0, -1), []): note.call("below", id)
-		if layout.rooms_at(MapLayout.WORLD, cell) != map.cells.get(cell, []): note.call("rooms_at", id)
+		if RectIndex.above(layout, id) != map.room_table.rooms_at(cell + Vector3i(0, 0, 1)): note.call("above", id)
+		if RectIndex.below(layout, id) != map.room_table.rooms_at(cell + Vector3i(0, 0, -1)): note.call("below", id)
+		if layout.rooms_at(MapLayout.WORLD, cell) != map.room_table.rooms_at(cell): note.call("rooms_at", id)
 		if not layout.rooms_at(&"elsewhere", cell).is_empty(): note.call("rooms_at another frame", id)
 		for origin: Vector3i in [Vector3i.ZERO, cell, Vector3i(-7, 12, 1)]:
 			if RectIndex.room_transform(layout, id, MapLayout.WORLD, origin) != Transform3D(Basis.IDENTITY, old_center(map, id, origin)):
@@ -85,8 +85,8 @@ func identity(map: MapCatalogue, ids: Array, label: String) -> void:
 		if RectIndex.room_transform(layout, id) != Transform3D(Basis.IDENTITY, old_center(map, id, Vector3i.ZERO)):
 			note.call("room_transform from the grid's zero", id)
 		# Every exit, walked or not, and every side against every room it leads to.
-		for direction: String in map.rooms[id]["exits"]:
-			for to: String in ExitRule.of_room(map.rooms, id, direction):
+		for direction: String in map.room_table.exits(id):
+			for to: String in map.room_table.leads(id, direction):
 				if not RectIndex.crossing(layout, id, to).is_empty(): note.call("crossing", id)
 				for side: int in range(4):
 					if RectIndex.adjacent(layout, id, to, side) != (map.coordinate(to) - cell == Grid.OFFSETS[side]):

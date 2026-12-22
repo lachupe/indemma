@@ -40,7 +40,7 @@ func _initialize() -> void: call_deferred("run")
 ## [room, side, cell, space], or [] for none.
 func find_case(map: MapCatalogue) -> Array:
 	var layout: MapLayout = map.layout
-	var ids: Array = map.rooms.keys()
+	var ids: Array = map.room_table.ids()
 	ids.sort_custom(func(a: String, b: String) -> bool: return int(a) < int(b))
 	for id: String in ids:
 		if map.field(id, "terrain", "") != "CITY" or not map.drawn(id):
@@ -75,7 +75,7 @@ func run() -> void:
 	if not await await_until(func() -> bool: return not app.loading, 300.0, "the map load"):
 		return
 	var map: MapCatalogue = app.catalogue
-	if map == null or not map.rooms.has(GUILD_STREET) or not map.rooms.has(GUILD):
+	if map == null or not map.room_table.has(GUILD_STREET) or not map.room_table.has(GUILD):
 		skip("the map has no Guild Street or Guild of Warriors of Fornost")
 		return
 	var layout: MapLayout = map.layout
@@ -100,7 +100,7 @@ func run() -> void:
 	var south: Vector3i = case[2]
 	var house: StringName = case[3]
 	var frame: StringName = layout.frame_of(street)
-	print("The street: %s (%s), its %s side onto %s at %s" % [street, map.rooms[street]["name"], Grid.SIDES[side], house, south])
+	print("The street: %s (%s), its %s side onto %s at %s" % [street, map.room_table.name_of(street), Grid.SIDES[side], house, south])
 
 	# The mode off: the building is drawn, the side is a wall.
 	check(policy.building_drawn(map, frame, south), "With the mode off the house's footprint counts as drawn")
@@ -112,15 +112,15 @@ func run() -> void:
 	# The mode on, the street and Guild Street and the guild entered, nothing of the house.
 	# Knowledge keys by MUME's id, as a profile keeps them (DiscoveryPolicy.resolve_key()).
 	var mume_key: Dictionary = {}
-	for server: Variant in map.server_ids:
-		mume_key[str(map.server_ids[server])] = "mume:" + str(server)
+	for server: String in map.room_table.servers():
+		mume_key[map.room_table.by_server(server)] = "mume:" + server
 	var rooms: Dictionary = {}
 	# A room with no MUME id is kept by its map id and fingerprint, as a live step into it keeps it: the street find_case()
 	# picks may have none (Rivendell's Balcony Overlooking Rivendell, 96873, on adra.xml of 2026-10-21).
 	for id: String in [street, GUILD_STREET, GUILD, "3897", "3895"]:
 		if mume_key.has(id):
 			rooms[mume_key[id]] = {"src": "live"}
-		elif map.rooms.has(id):
+		elif map.room_table.has(id):
 			rooms["local:" + id] = {"src": "live", "fp": DiscoveryPolicy.fingerprint(map, id)}
 	policy.configure(map, {"rooms": rooms}, true)
 	check(policy.drawn(street) and policy.drawn(GUILD), "The street and the guild are drawn")

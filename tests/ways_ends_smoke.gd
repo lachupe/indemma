@@ -118,7 +118,7 @@ func check_built(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayout
 			break
 		for side: String in Grid.SIDES:
 			var found: bool = false
-			for target: Variant in ExitRule.of_room(catalogue.rooms, id, side):
+			for target: Variant in catalogue.room_table.leads(id, side):
 				var plan: Dictionary = GroundWays.plan(layout, id, str(target))
 				if not plan.is_empty() and str(plan["piece"]) in ["steps", "ladder"] and str(plan["builder"]) == id:
 					found = true
@@ -147,7 +147,7 @@ func check_built(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayout
 	var mouths: int = 0
 	var holes: int = 0
 	for id: String in rooms:
-		if not catalogue.rooms.has(id):
+		if not catalogue.room_table.has(id):
 			continue
 		# Built before it is in the tree, as the game builds a room.
 		var view := MapRoomView.new()
@@ -220,7 +220,7 @@ func dark_lies_on_land(view: MapRoomView, dark: MeshInstance3D) -> String:
 func check_stairs(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayout) -> void:
 	var bad: Array[String] = []
 	var laid: int = 0
-	var ids: Array = catalogue.rooms.keys()
+	var ids: Array = catalogue.room_table.ids()
 	ids.sort()
 	for id: String in ids:
 		var exits: Dictionary = catalogue.exits_of(id)
@@ -301,9 +301,9 @@ func run() -> void:
 	var ground: GroundHeight = layout.ground
 	check(ground.has_fine(), "the fine ground is loaded (data/world/height_fine.bin)")
 
-	var redhorn: Vector3i = layout.cell_of("15251") if catalogue.rooms.has("15251") else Vector3i.ZERO
+	var redhorn: Vector3i = layout.cell_of("15251") if catalogue.room_table.has("15251") else Vector3i.ZERO
 	var world_ids: Array[String] = []
-	for id: String in catalogue.rooms:
+	for id: String in catalogue.room_table.ids():
 		if layout.frame_of(id) == MapLayout.WORLD and not layout.realised(id) and not MapPresentation.is_indoor(catalogue, overlay, id, layout):
 			world_ids.append(id)
 	world_ids.sort()

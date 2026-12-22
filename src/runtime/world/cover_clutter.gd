@@ -171,7 +171,7 @@ func clear_all() -> void:
 
 func focus_point(window: MapWindow) -> Vector2:
 	var here := Vector3.ZERO
-	if window.catalogue.rooms.has(window.current):
+	if window.catalogue.room_table.has(window.current):
 		here = window.center(window.current)
 	return Vector2(here.x + window.origin.x * Grid.SIZE, here.z - window.origin.y * Grid.SIZE)
 

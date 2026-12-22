@@ -104,7 +104,7 @@ static func overlap(layout: MapLayout, id: String, other: String, side: int) -> 
 	return overlap_along(layout.rect_of(id), layout.rect_of(other), side)
 
 static func across(layout: MapLayout, id: String, side: int) -> String:
-	var targets_there: Array[String] = ExitRule.of_room(layout.rooms, id, side_name(side))
+	var targets_there: Array[String] = layout.room_table.leads(id, side_name(side))
 	if targets_there.is_empty():
 		return ""
 	var next: Array = layout.beside(id, side)
@@ -227,7 +227,7 @@ static func units(cell: Vector3i) -> Vector3:
 	return Vector3(cell.x * Grid.SIZE, cell.z * Grid.LEVEL_HEIGHT, -cell.y * Grid.SIZE)
 
 static func side_toward(layout: MapLayout, a: String, b: String, lists: Array = []) -> int:
-	if a == b or not layout.rooms.has(a) or not layout.rooms.has(b) or layout.frame_of(a) != layout.frame_of(b) or layout.storey_of(a) != layout.storey_of(b):
+	if a == b or not layout.room_table.has(a) or not layout.room_table.has(b) or layout.frame_of(a) != layout.frame_of(b) or layout.storey_of(a) != layout.storey_of(b):
 		return -1
 	var known: bool = lists.size() == 4
 	for side: int in range(4):
@@ -261,7 +261,7 @@ static func crossing_shift(layout: MapLayout, a: String, b: String, side: int, l
 	if layout.frames.fronts_from.has(a) or layout.frames.fronts_from.has(b) or layout.doors.has_side_doors(a) or layout.doors.has_side_doors(b):
 		return 0.0
 	for pair: Array in [[a, side], [b, (side + 2) % 4]]:
-		var entry: Dictionary = (layout.rooms[str(pair[0])]["exits"] as Dictionary).get(MapLayout.HORIZONTAL[int(pair[1])], {})
+		var entry: Dictionary = layout.room_table.exit_of(str(pair[0]), MapLayout.HORIZONTAL[int(pair[1])])
 		if "DOOR" in (entry.get("flags", []) as Array):
 			return 0.0
 	var reach: float = minf(MapLayout.CROSSING_SHIFT, ((shared.y - shared.x) * Grid.SIZE - MapLayout.CROSSING_ROOM) * 0.5)
@@ -297,7 +297,7 @@ static func way_cell(layout: MapLayout, id: String, side: int, targets: Array) -
 				return k
 	var drawn: Array[Vector3] = []
 	for target: Variant in targets:
-		if layout.rooms.has(str(target)) and layout.frame_of(str(target)) != frame:
+		if layout.room_table.has(str(target)) and layout.frame_of(str(target)) != frame:
 			drawn.append(room_transform(layout, str(target), MapLayout.WORLD).origin)
 	if not drawn.is_empty():
 		var room: Transform3D = room_transform(layout, id, MapLayout.WORLD)
@@ -347,16 +347,14 @@ static func size_basis(layout: MapLayout, id: String) -> Basis:
 
 static func above(layout: MapLayout, id: String) -> Array:
 	if layout.frames.frame_of.is_empty() and layout.places.local.is_empty():
-		var p: Array = layout.rooms[id]["map_position_enu"]
-		return layout.cells.get(Vector3i(p[0], p[1], p[2] + 1), [])
+		return layout.room_table.rooms_at(layout.room_table.coordinate(id) + Vector3i(0, 0, 1))
 	if layout.rects.realised.has(id):
 		return stacked_on(layout, id, 1)
 	return layout.rooms_at(layout.frame_of(id), layout.cell_of(id) + Vector3i(0, 0, 1))
 
 static func below(layout: MapLayout, id: String) -> Array:
 	if layout.frames.frame_of.is_empty() and layout.places.local.is_empty():
-		var p: Array = layout.rooms[id]["map_position_enu"]
-		return layout.cells.get(Vector3i(p[0], p[1], p[2] - 1), [])
+		return layout.room_table.rooms_at(layout.room_table.coordinate(id) - Vector3i(0, 0, 1))
 	if layout.rects.realised.has(id):
 		return stacked_on(layout, id, -1)
 	return layout.rooms_at(layout.frame_of(id), layout.cell_of(id) - Vector3i(0, 0, 1))
@@ -389,7 +387,7 @@ static func _near_body(layout: MapLayout, id: String, radius: int = 4, limit: in
 
 static func joined(layout: MapLayout, a: String, b: String) -> bool:
 	for direction: String in MapLayout.HORIZONTAL + MapLayout.VERTICAL:
-		if b in ExitRule.of_room(layout.rooms, a, direction) or a in ExitRule.of_room(layout.rooms, b, direction):
+		if b in layout.room_table.leads(a, direction) or a in layout.room_table.leads(b, direction):
 			return true
 	return false
 
@@ -463,7 +461,7 @@ static func door_local(layout: MapLayout, id: String, side: int) -> Vector3:
 static func way_stretch(layout: MapLayout, id: String, side: int) -> int:
 	var frame: StringName = layout.frame_of(id)
 	var cells: Array[Vector3i] = layout.edge_cells(id, side)
-	var leads_to: Array[String] = ExitRule.of_room(layout.rooms, id, MapLayout.HORIZONTAL[side])
+	var leads_to: Array[String] = layout.room_table.leads(id, MapLayout.HORIZONTAL[side])
 	for k: int in range(cells.size()):
 		for target: String in leads_to:
 			if target in layout.rooms_at(frame, cells[k]):
@@ -523,10 +521,10 @@ static func crossing(layout: MapLayout, from: String, to: String) -> Dictionary:
 
 static func arrival_side(layout: MapLayout, from: String, to: String, space: StringName) -> String:
 	for direction: String in MapLayout.HORIZONTAL:
-		if from in ExitRule.of_room(layout.rooms, to, direction):
+		if from in layout.room_table.leads(to, direction):
 			return direction
 	for direction: String in MapLayout.VERTICAL:
-		if from in ExitRule.of_room(layout.rooms, to, direction):
+		if from in layout.room_table.leads(to, direction):
 			return direction
 	var front: Dictionary = layout.front_way(space)
 	if front.is_empty():
@@ -558,7 +556,7 @@ static func pick(layout: MapLayout, active: StringName, hit: Vector3, origin: Ve
 	var cell := Vector3i(floori(hit.x / Grid.SIZE + 0.5) + origin.x, floori(-hit.z / Grid.SIZE + 0.5) + origin.y, 0)
 	var ground: float = layout.ground.at_local(Vector2(hit.x, hit.z), origin) if active == MapLayout.WORLD else 0.0
 	cell.z = roundi((hit.y - ground) / Grid.LEVEL_HEIGHT) + origin.z
-	if layout.has_land() and layout.rooms.has(prefer) and layout.frame_of(prefer) == active:
+	if layout.has_land() and layout.room_table.has(prefer) and layout.frame_of(prefer) == active:
 		cell.z = layout.cell_of(prefer).z
 	elif not layout.land.elevation.is_empty() or layout.has_land():
 		cell = raised_cell(layout, active, cell, hit.y + origin.z * Grid.LEVEL_HEIGHT, "" if layout.has_land() else prefer)
@@ -634,7 +632,7 @@ static func side_name(side: int) -> String:
 	return MapLayout.HORIZONTAL[side] if side >= 0 and side < 4 else ""
 
 static func raised_cell(layout: MapLayout, frame: StringName, cell: Vector3i, height: float, prefer: String = "") -> Vector3i:
-	if not prefer.is_empty() and layout.rooms.has(prefer):
+	if not prefer.is_empty() and layout.room_table.has(prefer):
 		return Vector3i(cell.x, cell.y, roundi((height - layout.ground.room_floor(prefer)) / Grid.LEVEL_HEIGHT))
 	var best: Vector3i = cell
 	var nearest: float = INF

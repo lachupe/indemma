@@ -237,7 +237,7 @@ static func applies(root: LocalSpaceRoot) -> bool:
 	# land with no foot, FIX.262 item 5); the space's parent where no outside room is known.
 	var layout: MapLayout = root.catalogue.layout
 	var outside: String = root.outside_room()
-	var stands_in: StringName = layout.frame_of(outside) if not outside.is_empty() and root.catalogue.rooms.has(outside) \
+	var stands_in: StringName = layout.frame_of(outside) if not outside.is_empty() and root.catalogue.room_table.has(outside) \
 		else StringName(str(record.get("parent", MapLayout.WORLD)))
 	return stands_in == MapLayout.WORLD and layout.has_land()
 
@@ -326,7 +326,7 @@ static func footing_of(root: LocalSpaceRoot, origin: Vector3i) -> Placement.Foot
 static func door_floor(root: LocalSpaceRoot, origin: Vector3i) -> float:
 	var layout: MapLayout = root.catalogue.layout
 	var outside: String = root.outside_room()
-	if outside.is_empty() or not root.catalogue.rooms.has(outside) or layout.frame_of(outside) != MapLayout.WORLD:
+	if outside.is_empty() or not root.catalogue.room_table.has(outside) or layout.frame_of(outside) != MapLayout.WORLD:
 		return NAN
 	return RectIndex.room_transform(layout, outside, MapLayout.WORLD, origin).origin.y
 
@@ -341,7 +341,7 @@ static func mouth_floor(root: LocalSpaceRoot, origin: Vector3i) -> float:
 static func miniature_floor(root: LocalSpaceRoot, origin: Vector3i) -> float:
 	var layout: MapLayout = root.catalogue.layout
 	var outside: String = root.outside_room()
-	if outside.is_empty() or not root.catalogue.rooms.has(outside) or not layout.realised(outside):
+	if outside.is_empty() or not root.catalogue.room_table.has(outside) or not layout.realised(outside):
 		return NAN
 	var floor_y: float = RectIndex.room_transform(layout, outside, MapLayout.WORLD, origin).origin.y
 	return (root.transform.affine_inverse() * Vector3(0.0, floor_y, 0.0)).y
@@ -467,7 +467,7 @@ static func to_side(root: LocalSpaceRoot, origin: Vector3i) -> bool:
 	var way: Dictionary = EntranceModels.way_of(root.catalogue, record, icon.way_in())
 	var room: String = str(way.get("room", ""))
 	var side: int = CaveMouth.SIDES.find(str(way.get("dir", "")))
-	if side < 0 or not root.catalogue.rooms.has(room):
+	if side < 0 or not root.catalogue.room_table.has(room):
 		return false
 	# The frame the room is drawn in: the world, or the room's own miniature while the body is inside it (drawn at its own size: the
 	# root's scale 1). A place entered from a room of a castle or a town stood in the middle of that room (5048 N, the Old Castle Gate's

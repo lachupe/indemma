@@ -101,7 +101,7 @@ func run() -> void:
 		for pair: Array in ROOMS[kind]:
 			var id: String = pair[0]
 			var side: int = Grid.SIDES.find(str(pair[1]))
-			if not app.catalogue.rooms.has(id) or not app.navigator.request_room(id, true):
+			if not app.catalogue.room_table.has(id) or not app.navigator.request_room(id, true):
 				check(false, "%s %s %s is on the map and built" % [kind, id, pair[1]])
 				continue
 			await FiguresProbe.settle(self, app)
@@ -187,7 +187,7 @@ func sea_cliff_checks() -> void:
 	for pair: Array in SEA_CLIFFS:
 		var id: String = pair[0]
 		var side: int = Grid.SIDES.find(str(pair[1]))
-		if not app.catalogue.rooms.has(id) or not app.navigator.request_room(id, true):
+		if not app.catalogue.room_table.has(id) or not app.navigator.request_room(id, true):
 			check(false, "sea cliff %s is built" % id)
 			continue
 		await FiguresProbe.settle(self, app)

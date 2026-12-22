@@ -21,7 +21,7 @@ func real_map(map_path: String) -> void:
 	var world := MapCatalogue.new()
 	check(world.load_map(map_path), world.error)
 	if not world.error.is_empty(): return
-	var every: Array = world.rooms.keys()
+	var every: Array = world.room_table.ids()
 	lap("the map read")
 	var identity_ids: Array = every
 	identity(world, identity_ids, "the map")
@@ -59,7 +59,7 @@ func real_map(map_path: String) -> void:
 	check_rules_real(app.layout)
 	lap("the rules over the map")
 	for place: String in ["117063", "1191", "117078", "117651"]:
-		if not app.catalogue.rooms.has(place):
+		if not app.catalogue.room_table.has(place):
 			check(false, "Room %s is in the map" % place)
 			continue
 		app.navigator.request_room(place, true)
@@ -126,8 +126,8 @@ func real_map(map_path: String) -> void:
 					in_batch, window.horizon.tile_indices.size()])
 		var walks: int = 0
 		for id: String in window.views:
-			for direction: String in app.catalogue.rooms[id]["exits"]:
-				for to: String in ExitRule.of_room(app.catalogue.rooms, id, direction):
+			for direction: String in app.catalogue.room_table.exits(id):
+				for to: String in app.catalogue.room_table.leads(id, direction):
 					walks += 1
 					var moved: bool = app.layout.cell_of(id) != app.catalogue.coordinate(id) or app.layout.cell_of(to) != app.catalogue.coordinate(to)
 					if app.layout.frame_of(to) == app.layout.frame_of(id) and not app.layout.realised(id) and not app.layout.realised(to) and moved:
@@ -160,7 +160,7 @@ func real_map(map_path: String) -> void:
 func white_square(map: MapCatalogue, visuals: MapOverlay, beside: MapLayout) -> void:
 	var square: StringName = space_holding(beside, "mume:11173232")
 	var door: String = "2420"
-	if beside.space(square).is_empty() or not map.rooms.has(door):
+	if beside.space(square).is_empty() or not map.room_table.has(door):
 		check(false, "White Square (%s) is laid out from the shipped layers: %s" % [square, why_not_laid_out(beside, square, visuals.spaces())])
 		return
 	var entrance: String = SpaceSchema.front_into(beside.space(square))

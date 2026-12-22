@@ -42,7 +42,7 @@ func run() -> void:
 	check_eq(BakedFixture.layout(map, overlay), "", "the made-up map's layout is baked")
 	check_eq(BakedFixture.ways(map, overlay), "", "the forest fixture has edges and ways")
 	var views: Dictionary[String, MapRoomView] = {}
-	for id: String in map.rooms:
+	for id: String in map.room_table.ids():
 		views[id] = build(map, overlay, id)
 	check_shape(views)
 	check_road(views)

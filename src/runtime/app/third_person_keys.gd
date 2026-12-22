@@ -76,7 +76,7 @@ func stair_for(letter: String, ahead_now: int) -> String:
 		return ""
 	var here: String = ports.body_view.current
 	var catalogue: MapCatalogue = ports.map.catalogue()
-	if catalogue == null or walker == null or not catalogue.rooms.has(here):
+	if catalogue == null or walker == null or not catalogue.room_table.has(here):
 		return ""
 	var compass: String = RelativeKeys.word(letter, ahead_now)
 	if not catalogue.known_targets(here, compass).is_empty():
@@ -141,7 +141,7 @@ func letters() -> Dictionary:
 	var found: Dictionary = {}
 	var here: String = ports.body_view.current
 	var catalogue: MapCatalogue = ports.map.catalogue()
-	if not active() or catalogue == null or not catalogue.rooms.has(here):
+	if not active() or catalogue == null or not catalogue.room_table.has(here):
 		return found
 	for letter: String in LETTERS:
 		var key: String = letter_key(letter)

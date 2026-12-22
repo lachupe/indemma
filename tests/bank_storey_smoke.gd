@@ -103,7 +103,7 @@ func deck_faded(id: String) -> bool:
 func banks(map: MapCatalogue, overlay: MapOverlay, id: String) -> Array[String]:
 	var layout: MapLayout = map.layout
 	var found: Array[String] = []
-	for other: String in map.rooms:
+	for other: String in map.room_table.ids():
 		if layout.frame_of(other) == layout.frame_of(id) and layout.storey_of(other) == layout.storey_of(id) + 1 \
 				and SkyRule.on(map, overlay, layout).sky(other) == SkyRule.OPEN \
 				and layout.rect_of(id).grow(0.5).intersects(layout.rect_of(other)):
@@ -113,7 +113,7 @@ func banks(map: MapCatalogue, overlay: MapOverlay, id: String) -> Array[String]:
 ## Every room of open water of the frame: water (Vocab "water") under the open sky.
 func open_water(map: MapCatalogue, overlay: MapOverlay, frame: StringName) -> Array[String]:
 	var found: Array[String] = []
-	for id: String in map.rooms:
+	for id: String in map.room_table.ids():
 		if map.layout.frame_of(id) == frame and map.layout.terrain_of(id) in Vocab.terrain("water") \
 				and SkyRule.on(map, overlay, map.layout).sky(id) == SkyRule.OPEN:
 			found.append(id)

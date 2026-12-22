@@ -42,7 +42,7 @@ static func doorway(face: Dictionary, side: int, scale: Vector2) -> Vector2:
 	return Vector2(opening.z if side % 2 == 0 else opening.x, width * 0.5) * scale[1 - side % 2]
 
 static func frontage(view: MapRoomView, catalogue: MapCatalogue) -> Dictionary:
-	if view.bridge or view.aloft or catalogue == null or catalogue.layout == null or not catalogue.rooms.has(view.id):
+	if view.bridge or view.aloft or catalogue == null or catalogue.layout == null or not catalogue.room_table.has(view.id):
 		return {}
 	if BakedRooms.sky(catalogue, view.id) != BakedRooms.OPEN:
 		return {}

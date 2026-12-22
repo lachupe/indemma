@@ -40,7 +40,7 @@ static func pool_shape(catalogue: MapCatalogue, overlay: MapOverlay, id: String)
 			return Vector4.ZERO
 	if MapPresentation.water_edges(catalogue, id) != Vector4.ZERO:
 		return Vector4.ZERO
-	var name: String = str(catalogue.rooms[id].get("name", "")).to_lower()
+	var name: String = catalogue.room_table.name_of(id).to_lower()
 	var description: String = catalogue.field(id, "description").to_lower()
 	var run: bool
 	if GroundEdges.pond_words().search(name) != null:

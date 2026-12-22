@@ -47,7 +47,7 @@ static func on_map(t, catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	var kinds: Dictionary = PropNames.kinds()
 	var rooms: int = 0
 	var stood: int = 0
-	for id: String in catalogue.rooms:
+	for id: String in catalogue.room_table.ids():
 		var asked: Array[Dictionary] = []
 		for item: Dictionary in overlay.room_items(catalogue, id, false):
 			if item.has("on") and not item.has("at") and (kinds.get(PropNames.kind_of(str(item["prop"])), {}) as Dictionary).get("on_top") is Dictionary:
@@ -61,7 +61,7 @@ static func on_map(t, catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 		rooms += 1
 		var group: Node3D = view.get_node_or_null("Props") as Node3D
 		for item: Dictionary in asked:
-			var label: String = "%s on %s in room %s (%s)" % [item["prop"], item["on"], id, catalogue.rooms[id]["name"]]
+			var label: String = "%s on %s in room %s (%s)" % [item["prop"], item["on"], id, catalogue.room_table.name_of(id)]
 			var host: Node3D = null
 			var guest: Node3D = null
 			for child: Node in (group.get_children() if group != null else []):

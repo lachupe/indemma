@@ -205,7 +205,7 @@ static func relax_rooms(ops: GeometryOps, group: Array[String], box: Rect2, pins
 ## A room's label, or a fixed rectangle's name as relax_problem() gave it, for the relax report.
 static func relax_name(ops: GeometryOps, value: Variant) -> String:
 	var word: String = str(value)
-	return ops.label_of([word]) if ops.catalogue.rooms.has(word) else word
+	return ops.label_of([word]) if ops.catalogue.room_table.has(word) else word
 
 ## How good a relax solve is by the solver's own measure, lower better: overlaps, ways across apart, rooms squeezed.
 static func relax_score(result: Dictionary) -> Vector3i:
@@ -288,10 +288,10 @@ static func relax_problem(ops: GeometryOps, rooms: Array, storey: int, frame: St
 			if relax_skipped(ops, room, direction):
 				continue
 			var back_way: String = MapLayout.HORIZONTAL[(side + 2) % 4]
-			for target: String in ExitRule.of_room(ops.catalogue.rooms, room, direction):
+			for target: String in ops.catalogue.room_table.leads(room, direction):
 				if target == room:
 					continue
-				var both_ways: bool = room in ExitRule.of_room(ops.catalogue.rooms, target, back_way) and not relax_skipped(ops, target, back_way)
+				var both_ways: bool = room in ops.catalogue.room_table.leads(target, back_way) and not relax_skipped(ops, target, back_way)
 				var weight: float = RelaxSolver.EXIT_WEIGHT if both_ways else RelaxSolver.ONE_WAY_WEIGHT
 				if index_of.has(target):
 					# A way both ways once, from the room of the lower id.
@@ -307,8 +307,8 @@ static func relax_problem(ops: GeometryOps, rooms: Array, storey: int, frame: St
 			if relax_skipped(ops, other, direction):
 				continue
 			var back_way: String = MapLayout.HORIZONTAL[(side + 2) % 4]
-			for target: String in ExitRule.of_room(ops.catalogue.rooms, other, direction):
-				if index_of.has(target) and not (other in ExitRule.of_room(ops.catalogue.rooms, target, back_way) and not relax_skipped(ops, target, back_way)) \
+			for target: String in ops.catalogue.room_table.leads(other, direction):
+				if index_of.has(target) and not (other in ops.catalogue.room_table.leads(target, back_way) and not relax_skipped(ops, target, back_way)) \
 						and relax_reachable(box, ops.rect_now(other), (side + 2) % 4):
 					solver.exits.append([index_of[target], fixed_at[other], (side + 2) % 4, RelaxSolver.ONE_WAY_WEIGHT])
 	return solver
@@ -347,7 +347,7 @@ static func relax_reachable(box: Rect2, other: Rect2, side: int) -> bool:
 
 ## Whether a room's way across `direction` is one the relax solver leaves out (RELAX_SKIPPED_FLAGS), or none.
 static func relax_skipped(ops: GeometryOps, room: String, direction: String) -> bool:
-	var entry: Variant = (ops.catalogue.rooms[room]["exits"] as Dictionary).get(direction)
+	var entry: Variant = ops.catalogue.room_table.exits(room).get(direction)
 	if not entry is Dictionary:
 		return true
 	for flag: String in RELAX_SKIPPED_FLAGS:

@@ -73,7 +73,7 @@ func find_towers() -> Array[Dictionary]:
 				open += 1
 			else:
 				enclosed += 1
-			if (_rooms[_ids[room]]["fields"].get("loadflag", []) as Array).has("TOWER"):
+			if _rooms.values(_ids[room], "loadflag").has("TOWER"):
 				flagged.append(_ids[room])
 			var words: String = name_words(room)
 			if _re["tower"].search(words) != null:
@@ -649,7 +649,7 @@ func find_enclosed() -> Array[Dictionary]:
 					ring[cell] = true
 		var world_side: int = 0
 		for cell: Vector3i in ring:
-			for other: Variant in _cells.get(cell, []):
+			for other: Variant in _rooms.rooms_at(cell):
 				var j: int = _index.get(str(other), -1)
 				if j >= 0 and free[j] and part[j] == main:
 					world_side += 1
@@ -685,7 +685,7 @@ func find_enclosed() -> Array[Dictionary]:
 func hidden_door(i: int, direction: int) -> bool:
 	if direction < 0 or direction >= DIRECTIONS.size():
 		return false
-	var exits: Dictionary = _rooms[_ids[i]]["exits"]
+	var exits: Dictionary = _rooms.exits(_ids[i])
 	var entry: Dictionary = exits.get(DIRECTIONS[direction], {})
 	return "HIDDEN" in (entry.get("door_flags", []) as Array)
 
@@ -920,7 +920,7 @@ func short_neighbours(u: int) -> PackedInt32Array:
 
 ## Whether a room has a way out the map flags RANDOM (a maze's shifting path).
 func random_way(u: int) -> bool:
-	var exits: Dictionary = _rooms[_ids[u]]["exits"]
+	var exits: Dictionary = _rooms.exits(_ids[u])
 	for direction: Variant in exits:
 		if "RANDOM" in ((exits[direction] as Dictionary).get("flags", []) as Array):
 			return true

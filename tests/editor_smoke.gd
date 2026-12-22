@@ -22,7 +22,7 @@ func add_room(map: MapCatalogue, id: String, cell: Vector3i, terrain: String, fi
 	map.index_room(record)
 
 func link(map: MapCatalogue, id: String, direction: String, target: String) -> void:
-	map.rooms[id]["exits"][direction] = {"flags": ["EXIT"], "door_flags": [], "door_name": "", "outgoing": [target]}
+	map.room_table.set_exit(id, direction, {"flags": ["EXIT"], "door_flags": [], "door_name": "", "outgoing": [target]})
 
 func write_json(path: String, data: Dictionary) -> void:
 	var file := FileAccess.open(path, FileAccess.WRITE)
@@ -535,7 +535,7 @@ func check_recovery(editor: OverlayEditor, overlay: MapOverlay, user_file: Strin
 func check_pointer(editor: OverlayEditor) -> void:
 	PropsLayerFixture.lay(app.overlay, app.catalogue)
 	var everywhere: Array[String] = []
-	everywhere.assign(app.catalogue.rooms.keys())
+	everywhere.assign(app.catalogue.room_table.ids())
 	app.window.rebuild_rooms(everywhere)
 	await frames(2)
 	app.rig.follow_enabled = false

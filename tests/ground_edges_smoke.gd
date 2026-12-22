@@ -81,7 +81,7 @@ func made_up_foot() -> void:
 	var overlay := MapOverlay.new()
 	map.index_room({"room_id": "2", "server_id": "", "name": "A Hut", "attributes": {}, "map_position_enu": [0, 1, 0],
 		"fields": {"terrain": ["BUILDING"]}, "exits": {"south": {"flags": ["EXIT"], "door_flags": [], "door_name": "", "outgoing": ["1"]}}})
-	map.rooms["1"]["exits"]["north"] = {"flags": ["EXIT"], "door_flags": [], "door_name": "", "outgoing": ["2"]}
+	map.room_table.set_exit("1", "north", {"flags": ["EXIT"], "door_flags": [], "door_name": "", "outgoing": ["2"]})
 	var id := &"space:made-up"
 	var instance: Dictionary = lay_made_up(map, overlay, "instance", 6.5, ["1"])
 	check(str(layout.front_way(id).get("room", "")) == "1", "The made-up space has its front way, outside at room 1")
@@ -125,7 +125,7 @@ func real_map() -> void:
 	var started: int = Time.get_ticks_msec()
 	# The cells of level 0 a room of the world or a footprint stands in.
 	var cells: Dictionary[Vector3i, bool] = {}
-	for id: String in catalogue.rooms:
+	for id: String in catalogue.room_table.ids():
 		if layout.frame_of(id) != MapLayout.WORLD or layout.storey_of(id) != 0:
 			continue
 		for cell: Vector3i in layout.cells_under(id):
@@ -291,7 +291,7 @@ func check_streets(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	var givers: Array[String] = []
 	var indoors_spanned: Array[String] = []
 	var walled_spanned: Array[String] = []
-	for id: String in catalogue.rooms:
+	for id: String in catalogue.room_table.ids():
 		if layout.frame_of(id) != MapLayout.WORLD or layout.storey_of(id) != 0:
 			continue
 		var terrain: String = catalogue.field(id, "terrain", "")
@@ -328,7 +328,7 @@ func check_eased_edges(catalogue: MapCatalogue) -> void:
 	var edges: Dictionary[String, PackedFloat32Array] = {}
 	var asked: int = 0
 	var reliefs: Dictionary[String, PackedFloat32Array] = {}
-	for id: String in catalogue.rooms:
+	for id: String in catalogue.room_table.ids():
 		if layout.frame_of(id) != MapLayout.WORLD or layout.storey_of(id) != 0:
 			continue
 		var at_start: int = Time.get_ticks_usec()

@@ -25,7 +25,7 @@ func _initialize() -> void:
 func panel_is(id: String, how: String) -> void:
 	var info: InfoBar = app.hud.info
 	var words: String = app.catalogue.field(id, "description").strip_edges()
-	var name: String = str(app.catalogue.rooms[id]["name"])
+	var name: String = app.catalogue.room_table.name_of(id)
 	check(app.body_view.current == id, "%s: the view is at %s (%s)" % [how, id, app.body_view.current])
 	check(info.title.text == name and info.room_id_copied() == id, "%s: the panel names %s #%s (%s #%s)"
 		% [how, name, id, info.title.text, info.room_id_copied()])
@@ -39,7 +39,7 @@ func panel_is(id: String, how: String) -> void:
 	for direction: String in ["north", "east", "south", "west", "up", "down"]:
 		if RegEx.create_from_string("\\b%s\\b" % direction).search(line) != null:
 			exits.append(direction)
-	var own_exits: Array = app.catalogue.rooms[id]["exits"].keys()
+	var own_exits: Array = app.catalogue.room_table.exits(id).keys()
 	check(exits.size() > 0 and exits.all(func(d: Variant) -> bool: return d in own_exits),
 		"%s: the exits listed are %s's own: %s of %s ('%s')" % [how, id, exits, own_exits, line])
 
@@ -58,7 +58,7 @@ func run() -> void:
 		await process_frame
 	await settle(5)
 	for id: String in ["34276", "60221", "110683", "110631"]:
-		if app.catalogue == null or not app.catalogue.rooms.has(id):
+		if app.catalogue == null or not app.catalogue.room_table.has(id):
 			check(false, "the map has room " + id)
 			end_test(1)
 			return

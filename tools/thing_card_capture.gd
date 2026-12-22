@@ -109,7 +109,7 @@ func street() -> void:
 		thing(CHEST, "A wooden chest stands in the corner.", null, 1, "chest", {"open": false, "locked": true, "known": 1790000000}),
 		thing(CORPSE, "The corpse of a big orc is lying here.", null, 1, "corpse"),
 		thing(SWORD, "A long sword has been left here.", "a long sword")]}
-	var server: String = str(app.catalogue.rooms[app.body_view.body_room].get("server_id", ""))
+	var server: String = app.catalogue.room_table.server_of(app.body_view.body_room)
 	if server.is_valid_int():
 		payload["serverId"] = int(server)
 	link.feed([[Protocol.MMAPPER_ROOM_CONTENTS, payload]])
@@ -314,7 +314,7 @@ func fixture_pictures() -> void:
 	objects.append(thing(objects.size(), "The corpse of a big orc is lying here.", null, 1, "corpse"))
 	objects.append(thing(objects.size(), "A leather sack lies here.", null, 1, "sack", {"open": true}))
 	var payload: Dictionary = {"seen": true, "entered": true, "objects": objects}
-	var server: String = str(app.catalogue.rooms[room].get("server_id", ""))
+	var server: String = app.catalogue.room_table.server_of(room)
 	if server.is_valid_int():
 		payload["serverId"] = int(server)
 	app.link.feed([[Protocol.ROOM_CHARS_SET, []]])

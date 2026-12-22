@@ -75,7 +75,7 @@ func drawn_ways(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	var moved: Array[String] = []
 	var off: Array[String] = []
 	var unheld: Array[String] = []
-	var ids: Array = layout.rooms.keys()
+	var ids: Array = layout.room_table.ids()
 	ids.sort_custom(func(a: Variant, b: Variant) -> bool: return int(str(a)) < int(str(b)))
 	for key_id: Variant in ids:
 		var room: String = str(key_id)
@@ -91,7 +91,7 @@ func drawn_ways(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 			var builder: String = job[0]
 			var way: Dictionary = job[1]
 			var piece: String = str(way.get("piece", ""))
-			if seen.has(job[2]) or builder.is_empty() or not layout.rooms.has(builder) or not bool(way.get("land", false)) \
+			if seen.has(job[2]) or builder.is_empty() or not layout.room_table.has(builder) or not bool(way.get("land", false)) \
 					or piece in ["arrow", "model", "rope", ""]:
 				continue
 			seen[job[2]] = true
@@ -161,7 +161,7 @@ func figures(catalogue: MapCatalogue, overlay: MapOverlay, ground: GroundHeight)
 	var off: Array[String] = []
 	var points: int = 0
 	for id: String in FIGURE_ROOMS:
-		if not catalogue.layout.rooms.has(id):
+		if not catalogue.layout.room_table.has(id):
 			continue
 		var view := MapRoomView.new()
 		root.add_child(view)

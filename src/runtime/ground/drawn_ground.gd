@@ -55,7 +55,7 @@ static func swum_level(room: Node, local: Vector3 = Vector3.ZERO) -> float:
 		ground = held as GroundHeight
 		placed = kept.get("placed", Transform3D.IDENTITY)
 	var map: MapLayout = ground.layout() if ground != null else null
-	if map == null or not map.rooms.has(id) or not map.terrain_of(id) in SWUM_TERRAINS:
+	if map == null or not map.room_table.has(id) or not map.terrain_of(id) in SWUM_TERRAINS:
 		return NAN
 	if ground.waded(id):
 		return NAN

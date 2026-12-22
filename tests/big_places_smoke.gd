@@ -153,7 +153,7 @@ func moria() -> void:
 	var up_door: Dictionary = {} if tower_frame == MapLayout.WORLD else {"space": tower_frame, "member": tower}
 	check(way_down.get("space", &"") == id and str(way_down.get("member", "")) == beneath
 		and StringName(way_up.get("space", &"")) == StringName(up_door.get("space", &"")) and str(way_up.get("member", "")) == str(up_door.get("member", ""))
-		and beneath in ExitRule.of_room(layout.rooms, tower, "down") and tower in ExitRule.of_room(layout.rooms, beneath, "up"),
+		and beneath in layout.room_table.leads(tower, "down") and tower in layout.room_table.leads(beneath, "up"),
 		"the tower's way down is the way into Moria at Beneath the Tower and Moria's way up the way out to the tower, both ways (a way into the world is no place's door): %s, %s" % [way_down, way_up])
 	var levels: Dictionary[int, int] = {}
 	for member: Variant in members:
@@ -184,7 +184,7 @@ func moria() -> void:
 		var agreed: bool = false
 		for member: String in own:
 			for direction: String in ["up", "down"]:
-				for target: String in ExitRule.of_room(layout.rooms, member, direction):
+				for target: String in layout.room_table.leads(member, direction):
 					if own.has(target) or layout.frame_of(target) != id:
 						continue
 					reached = true

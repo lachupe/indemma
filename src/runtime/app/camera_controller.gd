@@ -159,7 +159,7 @@ func fps_forward() -> Vector3:
 ## letter means with the view facing as it does. It is always a word MUME knows.
 func fps_direction(letter: String) -> String:
 	var ways: Dictionary = {}
-	if ports.map.catalogue() != null and ports.map.catalogue().rooms.has(ports.body_view.current):
+	if ports.map.catalogue() != null and ports.map.catalogue().room_table.has(ports.body_view.current):
 		for way: String in ["up", "down"]:
 			var entry: Dictionary = ports.map.catalogue().exits_of(ports.body_view.current).get(way, {})
 			if TypedRead.arr(entry, "flags").has("EXIT"):
@@ -510,7 +510,7 @@ func chosen_base() -> float:
 func under_cover() -> bool:
 	var window: MapWindow = ports.map.window()
 	var here: String = ports.body_view.current
-	if window == null or ports.map.catalogue() == null or not ports.map.catalogue().rooms.has(here):
+	if window == null or ports.map.catalogue() == null or not ports.map.catalogue().room_table.has(here):
 		return false
 	return TravelZoom.instance_place(window, here) or BakedRooms.indoor(ports.map.catalogue(), here)
 
@@ -645,7 +645,7 @@ static func atlas_amount(window: MapWindow, current: String, rig: OrbitRig, firs
 	if size <= ATLAS_BEGIN or window.active_frame != MapLayout.WORLD or not window.horizon.built or window.horizon.frame != MapLayout.WORLD:
 		return 0.0
 	var map: MapCatalogue = window.catalogue
-	if map == null or map.layout == null or not map.rooms.has(current) or map.layout.frame_of(current) != MapLayout.WORLD:
+	if map == null or map.layout == null or not map.room_table.has(current) or map.layout.frame_of(current) != MapLayout.WORLD:
 		return 0.0
 	return smoothstep(log(ATLAS_BEGIN), log(ATLAS_FULL), log(size))
 
@@ -863,7 +863,7 @@ func set_first_person(on: bool, to: StringName = &"") -> void:
 		ports.ui.tell("Map view.")
 	# The crowd was laid out for what the other view saw: from the eyes, a crowd spread for the map camera can
 	# stand beside or behind them. Everyone walks to where this view sees them (RoomOccupants.relay_view()).
-	if not ports.body_view.peeking and not ports.body_view.body_room.is_empty() and ports.map.catalogue().rooms.has(ports.body_view.body_room):
+	if not ports.body_view.peeking and not ports.body_view.body_room.is_empty() and ports.map.catalogue().room_table.has(ports.body_view.body_room):
 		if on:
 			ports.body.set_facing(fps_forward())
 		ports.session.occupants.relay_view(ports.body.facing(), walker.crowd_look(), on)

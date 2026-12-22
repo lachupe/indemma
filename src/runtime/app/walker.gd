@@ -133,7 +133,7 @@ func doors_of(id: String) -> Dictionary:
 	return result
 
 func walk_out_local(id: String, side: int, view: MapRoomView) -> Vector3:
-	var door: Vector3 = RectIndex.door_local(ports.map.catalogue().layout, id, side) if ports.map.catalogue() != null and ports.map.catalogue().rooms.has(id) \
+	var door: Vector3 = RectIndex.door_local(ports.map.catalogue().layout, id, side) if ports.map.catalogue() != null and ports.map.catalogue().room_table.has(id) \
 		else RectIndex.side_normal(side) * Grid.SIZE * 0.5
 	var middle: Vector3 = WayObject.middle_of(view, side) if view != null else Vector3.INF
 	if middle != Vector3.INF:
@@ -144,52 +144,52 @@ func walk_out_local(id: String, side: int, view: MapRoomView) -> Vector3:
 	return along + normal * RoomOccupants.ENTRY_RADIUS
 
 func step_way(from: String, to: String) -> String:
-	if ports.map.catalogue() == null or from.is_empty() or not ports.map.catalogue().rooms.has(from):
+	if ports.map.catalogue() == null or from.is_empty() or not ports.map.catalogue().room_table.has(from):
 		return ""
-	var crossing: Dictionary = RectIndex.crossing(ports.map.catalogue().layout, from, to) if ports.map.catalogue().rooms.has(to) else {}
+	var crossing: Dictionary = RectIndex.crossing(ports.map.catalogue().layout, from, to) if ports.map.catalogue().room_table.has(to) else {}
 	if not crossing.is_empty():
 		if TypedRead.flag(crossing, "jump"):
 			return ""
-		for direction: String in ports.map.catalogue().rooms[from]["exits"]:
-			if not to in ExitRule.of_room(ports.map.catalogue().rooms, from, direction):
+		for direction: String in ports.map.catalogue().room_table.exits(from):
+			if not to in ports.map.catalogue().room_table.leads(from, direction):
 				continue
-			var flags: Array = ports.map.catalogue().rooms[from]["exits"][direction]["flags"]
+			var flags: Array = ports.map.catalogue().room_table.exit_of(from, direction)["flags"]
 			if "SPECIAL" in flags or "RANDOM" in flags or "FALL" in flags:
 				continue
 			return "enter" if TypedRead.flag(crossing, "entering") else "leave"
 		return ""
 	for side: int in range(4):
 		var direction: String = Grid.SIDES[side]
-		if to in ExitRule.of_room(ports.map.catalogue().rooms, from, direction) and can_animate(from, to):
+		if to in ports.map.catalogue().room_table.leads(from, direction) and can_animate(from, to):
 			return direction
 	var along: String = path_way(from, to)
 	if not along.is_empty():
 		return along
 	for direction: String in ["up", "down"]:
-		if not to in ExitRule.of_room(ports.map.catalogue().rooms, from, direction):
+		if not to in ports.map.catalogue().room_table.leads(from, direction):
 			continue
-		var flags: Array = ports.map.catalogue().rooms[from]["exits"][direction]["flags"]
+		var flags: Array = ports.map.catalogue().room_table.exit_of(from, direction)["flags"]
 		if not ("SPECIAL" in flags or "RANDOM" in flags or "FALL" in flags) or paired_special(from, direction, to):
 			return direction
 	return passage_way(from, to)
 
 func paired_special(from: String, direction: String, to: String) -> bool:
-	var flags: Array = ports.map.catalogue().rooms[from]["exits"][direction]["flags"]
-	if not "SPECIAL" in flags or "RANDOM" in flags or "FALL" in flags or not ports.map.catalogue().rooms.has(to):
+	var flags: Array = ports.map.catalogue().room_table.exit_of(from, direction)["flags"]
+	if not "SPECIAL" in flags or "RANDOM" in flags or "FALL" in flags or not ports.map.catalogue().room_table.has(to):
 		return false
 	var back: String = "down" if direction == "up" else "up"
-	var exits_to: Dictionary = ports.map.catalogue().rooms[to]["exits"]
+	var exits_to: Dictionary = ports.map.catalogue().room_table.exits(to)
 	var entry: Dictionary = TypedRead.dict(exits_to, back)
-	return from in ExitRule.of_room(ports.map.catalogue().rooms, to, back) and not "RANDOM" in entry.get("flags", []) \
+	return from in ports.map.catalogue().room_table.leads(to, back) and not "RANDOM" in entry.get("flags", []) \
 		and not "FALL" in entry.get("flags", [])
 
 func passage_way(from: String, to: String) -> String:
-	if not ports.map.catalogue().rooms.has(to) or not FarWays.inside(ports.map.catalogue().layout, from, to):
+	if not ports.map.catalogue().room_table.has(to) or not FarWays.inside(ports.map.catalogue().layout, from, to):
 		return ""
 	for direction: String in Grid.SIDES:
-		if not to in ExitRule.of_room(ports.map.catalogue().rooms, from, direction):
+		if not to in ports.map.catalogue().room_table.leads(from, direction):
 			continue
-		var flags: Array = ports.map.catalogue().rooms[from]["exits"][direction]["flags"]
+		var flags: Array = ports.map.catalogue().room_table.exit_of(from, direction)["flags"]
 		if not ("SPECIAL" in flags or "RANDOM" in flags or "FALL" in flags):
 			return direction
 	return ""
@@ -253,7 +253,7 @@ const ROAD_WALK_CUT: float = 0.06
 func road_stops(from: String, to: String, way: String, start: Vector3, goal: Vector3) -> PackedVector3Array:
 	var stops := PackedVector3Array()
 	var side: int = Grid.SIDES.find(way)
-	if side < 0 or ports.map.catalogue() == null or not ports.map.catalogue().rooms.has(from) or not ports.map.catalogue().rooms.has(to):
+	if side < 0 or ports.map.catalogue() == null or not ports.map.catalogue().room_table.has(from) or not ports.map.catalogue().room_table.has(to):
 		return stops
 	var layout: MapLayout = ports.map.catalogue().layout
 	if layout.frame_of(from) != layout.frame_of(to) or not to in layout.beside(from, side) \
@@ -409,7 +409,7 @@ func doorways(from: String, to: String, way: String, start: Vector3, goal: Vecto
 	var doors := PackedVector3Array()
 	var layout: MapLayout = ports.map.catalogue().layout
 	var side: int = Grid.SIDES.find(way)
-	if side < 0 or not ports.map.catalogue().rooms.has(from) or layout.frame_of(from) != layout.frame_of(to):
+	if side < 0 or not ports.map.catalogue().room_table.has(from) or layout.frame_of(from) != layout.frame_of(to):
 		return doors
 	if to in layout.beside(from, side):
 		if MapLayout.unit_room(layout, from) and MapLayout.unit_room(layout, to):
@@ -472,7 +472,7 @@ func walk_through(figure: EntityView, doors: PackedVector3Array, goal: Vector3, 
 		at = stop
 	var seconds: float = clampf(duration * walked / maxf(figure.position.distance_to(goal), 1.0), duration,
 		maxf(duration, WayShape.longest_step()))
-	if not into.is_empty() and ports.map.catalogue() != null and ports.map.catalogue().rooms.has(into):
+	if not into.is_empty() and ports.map.catalogue() != null and ports.map.catalogue().room_table.has(into):
 		var door: int = doors.size() - 1 if PlayScale.figure(ports.map.window(), into) < figure.scale.x else 0
 		size_at_door(figure, into, seconds * reached[door] / maxf(walked, 0.001))
 	var first: int = 0
@@ -492,7 +492,7 @@ func walk_through(figure: EntityView, doors: PackedVector3Array, goal: Vector3, 
 
 func side_crossed(from: String, way: String, start: Vector3, goal: Vector3) -> float:
 	var side: int = Grid.SIDES.find(way)
-	if side < 0 or ports.map.catalogue() == null or not ports.map.catalogue().rooms.has(from):
+	if side < 0 or ports.map.catalogue() == null or not ports.map.catalogue().room_table.has(from):
 		return 0.5
 	var out: Vector3 = RectIndex.flat(ports.map.window().placement(from).basis * RectIndex.side_normal(side))
 	var edge: Vector3 = ports.map.window().in_room(from, RectIndex.side_normal(side) * Grid.SIZE * 0.5)
@@ -521,7 +521,7 @@ func arch_over(point: Vector3) -> float:
 	return DrawnGround.deck_lift(room, point) if room != null and room.bridge else 0.0
 
 func arrival_side(from: String, to: String) -> String:
-	if ports.map.catalogue() == null or not ports.map.catalogue().rooms.has(from) or not ports.map.catalogue().rooms.has(to):
+	if ports.map.catalogue() == null or not ports.map.catalogue().room_table.has(from) or not ports.map.catalogue().room_table.has(to):
 		return ""
 	return str(RectIndex.crossing(ports.map.catalogue().layout, from, to).get("arrive", ""))
 
@@ -553,7 +553,7 @@ func on_drawn_ground(point: Vector3, room: String = "") -> Vector3:
 
 func street_arrival(id: String) -> bool:
 	var catalogue := ports.map.catalogue()
-	return catalogue != null and catalogue.layout != null and catalogue.rooms.has(id) \
+	return catalogue != null and catalogue.layout != null and catalogue.room_table.has(id) \
 			and StreetDressing.is_street(catalogue, id) and not PlayZone.has(catalogue, id)
 
 func spot_in_room(id: String, came_from: String) -> Vector3:
@@ -769,8 +769,8 @@ func come_out_of_way(figure: EntityView, id: String, direction: String, goal: Ve
 func can_animate(from: String, to: String) -> bool:
 	for side: int in range(4):
 		var direction: String = Grid.SIDES[side]
-		if not to in ExitRule.of_room(ports.map.catalogue().rooms, from, direction): continue
-		var flags: Array = ports.map.catalogue().rooms[from]["exits"][direction]["flags"]
+		if not to in ports.map.catalogue().room_table.leads(from, direction): continue
+		var flags: Array = ports.map.catalogue().room_table.exit_of(from, direction)["flags"]
 		if "SPECIAL" in flags or "RANDOM" in flags or "FALL" in flags: return false
 		if RectIndex.adjacent(ports.map.catalogue().layout, from, to, side):
 			return true
@@ -790,16 +790,16 @@ func path_record(from: String, to: String) -> PathRecord:
 	return ports.map.catalogue().layout.path_of(from, direction) if not direction.is_empty() else null
 
 func path_way(from: String, to: String) -> String:
-	if ports.map.catalogue() == null or not ports.map.catalogue().layout.paths_drawn or not ports.map.catalogue().rooms.has(from) \
-			or not ports.map.catalogue().rooms.has(to):
+	if ports.map.catalogue() == null or not ports.map.catalogue().layout.paths_drawn or not ports.map.catalogue().room_table.has(from) \
+			or not ports.map.catalogue().room_table.has(to):
 		return ""
 	var layout: MapLayout = ports.map.catalogue().layout
 	if layout.frame_of(from) != MapLayout.WORLD or ports.map.window().active_frame != MapLayout.WORLD:
 		return ""
 	for direction: String in PATH_WAYS:
-		if not to in ExitRule.of_room(ports.map.catalogue().rooms, from, direction):
+		if not to in ports.map.catalogue().room_table.leads(from, direction):
 			continue
-		var flags: Array = ports.map.catalogue().rooms[from]["exits"][direction]["flags"]
+		var flags: Array = ports.map.catalogue().room_table.exit_of(from, direction)["flags"]
 		if "SPECIAL" in flags or "RANDOM" in flags or "FALL" in flags:
 			continue
 		var path: PathRecord = layout.path_of(from, direction)
@@ -1103,7 +1103,7 @@ func fit_to_room(delta: float) -> void:
 func fit_figure(figure: EntityView, id: String, crowd: float = 1.0) -> void:
 	if _door_sizes.has(figure.get_instance_id()):
 		return
-	stand_at_size(figure, (PlayScale.figure(ports.map.window(), id) if ports.map.catalogue().rooms.has(id) else 1.0) * crowd)
+	stand_at_size(figure, (PlayScale.figure(ports.map.window(), id) if ports.map.catalogue().room_table.has(id) else 1.0) * crowd)
 
 func size_at_door(figure: EntityView, id: String, seconds: float) -> void:
 	var key: int = figure.get_instance_id()

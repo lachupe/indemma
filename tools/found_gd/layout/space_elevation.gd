@@ -104,8 +104,8 @@ class Solver:
 
 	func run() -> Dictionary:
 		var started: int = Time.get_ticks_msec()
-		for id: String in catalogue.rooms:
-			var name: String = str(catalogue.rooms[id].get("name", ""))
+		for id: String in catalogue.room_table.ids():
+			var name: String = catalogue.room_table.name_of(id)
 			names[name] = int(names.get(name, 0)) + 1
 		read_climbs()
 		var pairs: Array[Dictionary] = find_pairs()
@@ -158,11 +158,11 @@ class Solver:
 		var rooms: Dictionary = overlay.rooms()
 		for id: String in rooms:
 			var entry: Variant = (rooms[id] as Dictionary).get("climb")
-			if not entry is Dictionary or not catalogue.rooms.has(id):
+			if not entry is Dictionary or not catalogue.room_table.has(id):
 				continue
 			var upper: String = ""
-			for target: String in ExitRule.of_room(catalogue.rooms, id, "up"):
-				if catalogue.rooms.has(target) and target != id:
+			for target: String in catalogue.room_table.leads(id, "up"):
+				if catalogue.room_table.has(target) and target != id:
 					upper = target
 					break
 			if upper.is_empty():
@@ -195,7 +195,7 @@ class Solver:
 		var upper: String = pair["upper"]
 		var rise: float = layout.ground.ground_under(upper) + float(heights.get(upper, 0.0)) - layout.ground.ground_under(lower) - float(heights.get(lower, 0.0))
 		var side: int = side_between(lower, upper)
-		if rise <= SAME or side < 0 or upper in ExitRule.of_room(catalogue.rooms, lower, Grid.SIDES[side]) or lower in ExitRule.of_room(catalogue.rooms, upper, Grid.SIDES[(side + 2) % 4]):
+		if rise <= SAME or side < 0 or upper in catalogue.room_table.leads(lower, Grid.SIDES[side]) or lower in catalogue.room_table.leads(upper, Grid.SIDES[(side + 2) % 4]):
 			return
 		pair["ledge_shape"] = ledge_shape(pair, side, snappedf(rise, 0.01), heights)
 
@@ -208,16 +208,16 @@ class Solver:
 		var world: int = 0
 		var stated: int = 0
 		var states: Dictionary[StringName, bool] = {}
-		for id: String in catalogue.rooms:
-			var exits: Dictionary = catalogue.rooms[id]["exits"]
+		for id: String in catalogue.room_table.ids():
+			var exits: Dictionary = catalogue.room_table.exits(id)
 			for direction: String in ["up", "down"]:
 				var entry: Dictionary = exits.get(direction, {})
 				if not "EXIT" in entry.get("flags", []):
 					continue
 				var flags: Array = entry["flags"]
-				for target: Variant in entry.get("outgoing", []):
+				for target: Variant in catalogue.room_table.outgoing(id, direction):
 					var to: String = str(target)
-					if to == id or not catalogue.rooms.has(to):
+					if to == id or not catalogue.room_table.has(to):
 						continue
 					var frame: StringName = layout.frame_of(id)
 					if layout.frame_of(to) != frame:
@@ -321,10 +321,10 @@ class Solver:
 			var next: Array[String] = []
 			for room: String in ring:
 				for direction: String in Grid.SIDES:
-					for other: String in ExitRule.of_room(catalogue.rooms, room, direction):
+					for other: String in catalogue.room_table.leads(room, direction):
 						if other == upper:
 							return false
-						if seen.has(other) or not catalogue.rooms.has(other) or layout.frame_of(other) != frame:
+						if seen.has(other) or not catalogue.room_table.has(other) or layout.frame_of(other) != frame:
 							continue
 						seen[other] = true
 						next.append(other)
@@ -376,10 +376,10 @@ class Solver:
 	func along_ground(a: String, b: String) -> Array[String]:
 		var found: Array[String] = []
 		for direction: String in Grid.SIDES:
-			if b in ExitRule.of_room(catalogue.rooms, a, direction) and not direction in found:
+			if b in catalogue.room_table.leads(a, direction) and not direction in found:
 				found.append(direction)
 			var back: String = MapPresentation.opposite(direction)
-			if a in ExitRule.of_room(catalogue.rooms, b, direction) and not back in found:
+			if a in catalogue.room_table.leads(b, direction) and not back in found:
 				found.append(back)
 		return found
 
@@ -666,7 +666,7 @@ class Solver:
 			paired[str(pair["a"]) + "|" + str(pair["b"])] = true
 		for room: String in rooms:
 			for direction: String in Grid.SIDES:
-				for other: String in ExitRule.of_room(catalogue.rooms, room, direction):
+				for other: String in catalogue.room_table.leads(room, direction):
 					if not index.has(other) or other == room:
 						continue
 					var low: String = room if int(room) < int(other) else other
@@ -682,7 +682,7 @@ class Solver:
 		var touching: Array[String] = []
 		for room: String in rooms:
 			for direction: String in Grid.SIDES:
-				for other: String in ExitRule.of_room(catalogue.rooms, room, direction):
+				for other: String in catalogue.room_table.leads(room, direction):
 					if not index.has(other) and layout.frame_of(other) == layout.frame_of(room) and not room in touching:
 						touching.append(room)
 		var ground: Array[String] = []
@@ -878,7 +878,7 @@ class Solver:
 			while not queue.is_empty() and ridge.size() < RIDGE_CAP:
 				var at: String = queue.pop_back()
 				for direction: String in Grid.SIDES:
-					for other: String in ExitRule.of_room(catalogue.rooms, at, direction):
+					for other: String in catalogue.room_table.leads(at, direction):
 						if ridge.size() >= RIDGE_CAP:
 							break
 						if other in rooms or other in ridge or member_of.has(other) or heights.has(other) or name_of(other) != name:
@@ -916,7 +916,7 @@ class Solver:
 						if seen.has(other) or layout.frame_of(other) != layout.frame_of(room) \
 								or layout.cell_of(other).z != layout.cell_of(room).z:
 							continue
-						if other in ExitRule.of_room(catalogue.rooms, room, direction) or room in ExitRule.of_room(catalogue.rooms, other, back):
+						if other in catalogue.room_table.leads(room, direction) or room in catalogue.room_table.leads(other, back):
 							seen[other] = true
 							chain.append(other)
 			if chain.size() < 2:
@@ -954,7 +954,7 @@ class Solver:
 		var rooms: Dictionary = overlay.rooms()
 		for id: String in rooms:
 			var entry: Dictionary = rooms[id]
-			if not entry.has("elevation") or not catalogue.rooms.has(id):
+			if not entry.has("elevation") or not catalogue.room_table.has(id):
 				continue
 			if layout.frame_of(id) == MapLayout.WORLD:
 				continue
@@ -1027,8 +1027,8 @@ class Solver:
 				if side < 0:
 					continue
 				var border: Dictionary = {"side": side, "to": to, "rise": snappedf(rise, 0.01),
-					"joined": to in ExitRule.of_room(catalogue.rooms, from, Grid.SIDES[side]) \
-						or from in ExitRule.of_room(catalogue.rooms, to, Grid.SIDES[(side + 2) % 4])}
+					"joined": to in catalogue.room_table.leads(from, Grid.SIDES[side]) \
+						or from in catalogue.room_table.leads(to, Grid.SIDES[(side + 2) % 4])}
 				if pair.has("ledge_shape") and not bool(border["joined"]):
 					border.merge(pair["ledge_shape"])
 				result[from + ":" + str(way["dir"])] = border
@@ -1087,7 +1087,7 @@ class Solver:
 		return words["spaces"].sub(text.to_lower(), " ", true).strip_edges()
 
 	func name_of(room: String) -> String:
-		return str(catalogue.rooms[room].get("name", ""))
+		return catalogue.room_table.name_of(room)
 
 	func low_name(room: String) -> String:
 		if not lowered.has(room):
@@ -1111,15 +1111,12 @@ class Solver:
 
 
 	func ground_at(room: String, at: Vector2) -> float:
-		if not catalogue.rooms.has(room):
+		if not catalogue.room_table.has(room):
 			return 0.0
 		var map: MapCatalogue = catalogue
 		if not is_same(layout, catalogue.layout):
 			if _ground_map == null:
 				_ground_map = MapCatalogue.new()
-				_ground_map.rooms = catalogue.rooms
-				_ground_map.cells = catalogue.cells
-				_ground_map.server_ids = catalogue.server_ids
 				_ground_map.room_table = catalogue.room_table
 				_ground_map.bake_folder = catalogue.bake_folder
 				_ground_map.layout = layout

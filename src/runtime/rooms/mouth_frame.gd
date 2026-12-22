@@ -82,7 +82,7 @@ static func tone_of(frame: Dictionary, _rocky: bool, catalogue: MapCatalogue, ov
 		family = "rock"     # dressed granite stays stone grey on a bank or a sandstone knoll (71268 W came out orange)
 	var tone: Color = PALE_TONES.get(family, ROCK_TONE)
 	var room: String = str(frame.get("room", ""))
-	if not PALE_TONES.has(family) and catalogue != null and overlay != null and catalogue.rooms.has(room):
+	if not PALE_TONES.has(family) and catalogue != null and overlay != null and catalogue.room_table.has(room):
 		var land: Dictionary = overlay.land_of(catalogue, room)
 		if land.has("rock"):
 			tone = Color.html(str(land["rock"]))

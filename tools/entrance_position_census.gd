@@ -83,7 +83,7 @@ static func measure(tree: SceneTree, catalogue: MapCatalogue, overlay: MapOverla
 				why = "look_" + str(portal["look"])
 			elif not dir in MapLayout.HORIZONTAL:
 				why = "vertical"
-			elif not catalogue.rooms.has(room):
+			elif not catalogue.room_table.has(room):
 				why = "from_inside_a_space"
 			if not why.is_empty():
 				skipped[why] = int(skipped.get(why, 0)) + 1
@@ -101,7 +101,7 @@ static func measure(tree: SceneTree, catalogue: MapCatalogue, overlay: MapOverla
 			if piece == "town" and made.get_node_or_null("CityGate") is PortalIcon:
 				shown = made.get_node_or_null("CityGate") as PortalIcon
 			var row: Dictionary = {"key": "%s %s" % [room, dir], "space": str(id), "room": room, "dir": dir, "kind": "front" if bool(portal["front"]) else "side",
-				"name": str(catalogue.rooms[room].get("name", "")), "by": str(portal.get("by", "")), "piece": piece, "mouth": str(edge.get("mouth", "")),
+				"name": catalogue.room_table.name_of(room), "by": str(portal.get("by", "")), "piece": piece, "mouth": str(edge.get("mouth", "")),
 				"footprint_by": str(record.get("footprint_by", "")) if bool(portal["front"]) else "", "inside": bool(record.get("inside", false)) if bool(portal["front"]) else bool(portal.get("inside", false)),
 				"sized": portal.has("sized"), "hand_at": portal.has("hand_at"), "frame": str(layout.frame_of(room))}
 			row["drawn"] = str(CaveMouth.drawn_of(catalogue, record, portal).get("drawn", ""))   # the bake's word (fact wayin.drawn)
@@ -205,7 +205,7 @@ static func miniature_row(layout: MapLayout, catalogue: MapCatalogue, id: String
 	var room: String = str(way.get("room", ""))
 	var dir: String = str(way.get("dir", ""))
 	var to: String = str(way.get("to", ""))
-	if room.is_empty() or not catalogue.rooms.has(room) or not catalogue.rooms.has(to):
+	if room.is_empty() or not catalogue.room_table.has(room) or not catalogue.room_table.has(to):
 		return {"skip": "miniature_no_way"}
 	if not dir in MapLayout.HORIZONTAL:
 		return {"skip": "miniature_vertical"}
@@ -219,7 +219,7 @@ static func miniature_row(layout: MapLayout, catalogue: MapCatalogue, id: String
 	var enter: Vector3 = there * RectIndex.door_local(layout, to, arrive)
 	var record: Dictionary = layout.space(id)
 	var row: Dictionary = {"key": "%s %s" % [room, dir], "space": str(id), "room": room, "dir": dir, "kind": "miniature",
-		"name": str(catalogue.rooms[room].get("name", "")), "by": "front", "piece": "window", "mouth": "",
+		"name": catalogue.room_table.name_of(room), "by": "front", "piece": "window", "mouth": "",
 		"footprint_by": str(record.get("footprint_by", "")), "inside": bool(record.get("inside", false)), "sized": false, "hand_at": false}
 	row.merge(point_against(enter, there.basis * RectIndex.side_normal(arrive), layout, room, dir))
 	# Its body: the footprint (cells of the world, x east, y north) against the side line, `body` [nearest, furthest] units past it.

@@ -54,7 +54,7 @@ func run() -> void:
 			var id: String = SpaceIds.bound_key(key, map)
 			if key.begins_with(OverlayKeys.SERVER_PREFIX):
 				id = MapLayout.resolve_key(map.layout, key)
-			if not map.rooms.has(id):
+			if not map.room_table.has(id):
 				id = ""
 			check(not id.is_empty(), "The layer's lamp room %s is in the map" % key)
 			if not id.is_empty():
@@ -71,7 +71,7 @@ func run() -> void:
 	var dark_unlit: Array[String] = []
 	var problems: Array[String] = []
 	var samples: Dictionary = {}
-	for id: String in map.rooms:
+	for id: String in map.room_table.ids():
 		var patch: Dictionary = overlay.resolve(map, id)
 		var before: Dictionary = plain.resolve(map, id)
 		var sky: String = SkyRule.on(map, overlay).sky(id)
@@ -145,7 +145,7 @@ func run() -> void:
 	check(problems.is_empty(), "%d problems: %s" % [problems.size(), "; ".join(problems.slice(0, 12))])
 
 	var lit: Dictionary = {}
-	for id: String in map.rooms:
+	for id: String in map.room_table.ids():
 		if not lamp_settings(SkyRule.on(map, overlay).sky(id), RoomLamps.source(overlay.resolve(map, id))).is_empty():
 			lit[map.coordinate(id)] = int(lit.get(map.coordinate(id), 0)) + 1
 	var cells: float = MapLighting.LAMP_FAR / Grid.SIZE

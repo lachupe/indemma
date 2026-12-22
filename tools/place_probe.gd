@@ -42,7 +42,7 @@ func report(room: String, every: bool) -> void:
 	var window: MapWindow = app.window
 	var layout: MapLayout = app.catalogue.layout
 	var middle: Vector3 = RectIndex.room_transform(layout, room, window.active_frame, window.origin).origin
-	print("== %s %s middle %s floor %.2f at() %.2f" % [room, app.catalogue.rooms[room].get("name", ""), middle,
+	print("== %s %s middle %s floor %.2f at() %.2f" % [room, app.catalogue.room_table.name_of(room), middle,
 		layout.ground.room_floor(room), layout.ground.at_local(Vector2(middle.x, middle.z), window.origin)])
 	for near: String in window.views:
 		var v: MapRoomView = window.views[near]

@@ -13,7 +13,7 @@ static func touched(map: MapCatalogue, visited: Array[String]) -> Array[String]:
 	var found: Dictionary[String, bool] = {}
 	var layout: MapLayout = map.layout
 	for id: String in visited:
-		if not map.rooms.has(id):
+		if not map.room_table.has(id):
 			continue
 		for side: int in range(4):
 			var way: String = BakedRooms.SIDES[side]
@@ -22,7 +22,7 @@ static func touched(map: MapCatalogue, visited: Array[String]) -> Array[String]:
 						and not id in map.known_targets(other, BakedRooms.opposite(way))):
 					found[other] = true
 		for direction: String in map.exits_of(id):
-			for other: String in ExitRule.of_room(map.rooms, id, direction):
+			for other: String in map.room_table.leads(id, direction):
 				var back: String = BakedRooms.opposite(direction)
 				if id in map.known_targets(other, back) and ExitSigns.shown_one_way(map, other, back, id):
 					found[other] = true
@@ -45,7 +45,7 @@ static func spaces_beside(map: MapCatalogue, found: Array[String]) -> Array[Stri
 	var near: Dictionary[String, bool] = {}
 	var layout: MapLayout = map.layout
 	for id: String in found:
-		if not map.rooms.has(id):
+		if not map.room_table.has(id):
 			continue
 		var spaces: Array[StringName] = SpaceRead.fronts_from(layout, id)
 		var own: StringName = layout.space_of(id)
@@ -56,7 +56,7 @@ static func spaces_beside(map: MapCatalogue, found: Array[String]) -> Array[Stri
 			if record.is_empty():
 				continue
 			var inside_of: String = str(layout.front_way(space).get("room", ""))
-			if bool(record.get("inside", false)) and map.rooms.has(inside_of):
+			if bool(record.get("inside", false)) and map.room_table.has(inside_of):
 				near[inside_of] = true
 			var frames: Array[StringName] = [StringName(str(record.get("parent", MapLayout.WORLD))), layout.drawn_frame(space)]
 			for frame: StringName in frames:
@@ -92,13 +92,13 @@ static func beside(map: MapCatalogue, found: Array[String]) -> Array[String]:
 	var near: Dictionary[String, bool] = {}
 	var layout: MapLayout = map.layout
 	for id: String in found:
-		if not map.rooms.has(id):
+		if not map.room_table.has(id):
 			continue
 		for side: int in range(4):
 			for other: String in layout.beside(id, side):
 				near[other] = true
 		for direction: String in map.exits_of(id):
-			for other: String in ExitRule.of_room(map.rooms, id, direction):
+			for other: String in map.room_table.leads(id, direction):
 				near[other] = true
 		for other: String in BakedRooms.ids(map, id, "path_rooms"):
 			near[other] = true

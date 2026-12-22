@@ -35,12 +35,12 @@ func run() -> void:
 	for key: Variant in ways.data["rooms"]:
 		var line: Dictionary = ways.data["rooms"][key]
 		var said: String = str((line.get("local", {}) as Dictionary).get("evidence", "")) + str(line.get("note", ""))
-		if world.rooms.has(str(key)) and "(readings_ways.json, retired" in said:
+		if world.room_table.has(str(key)) and "(readings_ways.json, retired" in said:
 			of_ways[str(key)] = true
 	var others: int = 0
 	var joined_pairs: int = 0
 	var faced_pairs: int = 0
-	for id: String in world.rooms:
+	for id: String in world.room_table.ids():
 		if layout.frame_of(id) == MapLayout.WORLD or not world.drawn(id) or SkyRule.on(world, visuals).sky(id) == SkyRule.OPEN:
 			continue
 		var apart: bool = false
@@ -58,7 +58,7 @@ func run() -> void:
 	check(of_ways.size() > 250, "The ways' layer binds to the map: %d rooms" % of_ways.size())
 	var total: Dictionary = {}
 	for centre: String in CENTRES:
-		if not world.rooms.has(centre):
+		if not world.room_table.has(centre):
 			continue
 		var near := MapWindow.new()
 		near.radius = 4
@@ -68,7 +68,7 @@ func run() -> void:
 		near.update_boundaries()
 		near.roofing.set_ceilings(true)
 		var found: Dictionary = survey(near, world)
-		print("Round %s (%s): %s" % [centre, world.rooms[centre].get("name", ""), found])
+		print("Round %s (%s): %s" % [centre, world.room_table.name_of(centre), found])
 		for key: String in found:
 			if found[key] is int:
 				total[key] = int(total.get(key, 0)) + int(found[key])

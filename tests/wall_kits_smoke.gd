@@ -254,8 +254,8 @@ func build_map() -> MapCatalogue:
 	LayoutOrder.add_room(map, "23", Vector3i(0, 10, 0), "CITY", {}, {"area": "Bree"})
 	LayoutOrder.add_room(map, "24", Vector3i(1, 10, 0), "INDOORS", {}, {"area": "Bree"})
 	for pair: Array in [["16", "17"], ["23", "24"]]:
-		map.rooms[pair[0]]["exits"]["east"] = {"flags": ["EXIT"], "door_flags": [], "door_name": "", "outgoing": [pair[1]]}
-		map.rooms[pair[1]]["exits"]["west"] = {"flags": ["EXIT"], "door_flags": [], "door_name": "", "outgoing": [pair[0]]}
+		map.room_table.set_exit(pair[0], "east", {"flags": ["EXIT"], "door_flags": [], "door_name": "", "outgoing": [pair[1]]})
+		map.room_table.set_exit(pair[1], "west", {"flags": ["EXIT"], "door_flags": [], "door_name": "", "outgoing": [pair[0]]})
 	door(map, "10", "west", "12")
 	door(map, "12", "east", "10")
 	door(map, "1", "east", "2")
@@ -265,7 +265,7 @@ func build_map() -> MapCatalogue:
 	return map
 
 func door(map: MapCatalogue, id: String, direction: String, target: String) -> void:
-	map.rooms[id]["exits"][direction] = {"flags": ["EXIT", "DOOR"], "door_flags": [], "door_name": "door", "outgoing": [target]}
+	map.room_table.set_exit(id, direction, {"flags": ["EXIT", "DOOR"], "door_flags": [], "door_name": "door", "outgoing": [target]})
 
 func build_overlay() -> MapOverlay:
 	var overlay: MapOverlay = RoomLook.adopt(LayoutOrder.empty_overlay())

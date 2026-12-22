@@ -102,9 +102,9 @@ func open(folder: String, keep: bool) -> void:
 ## the door's name and a fingerprint of the room; never taken back, whatever the door does after.
 ## Whether it was new.
 func record_secret(catalogue: MapCatalogue, id: String, direction: String, evidence: String) -> bool:
-	if not catalogue.rooms.has(id):
+	if not catalogue.room_table.has(id):
 		return false
-	var entry: Dictionary = TypedRead.dict(TypedRead.dict(catalogue.rooms[id], "exits"), direction)
+	var entry: Dictionary = catalogue.room_table.exit_of(id, direction)
 	if not DiscoveryPolicy.secret_of(catalogue, id, direction):
 		return false
 	var key: String = key_of(catalogue, id)
@@ -114,7 +114,7 @@ func record_secret(catalogue: MapCatalogue, id: String, direction: String, evide
 		return false
 	record.merge({"found": int(Time.get_unix_time_from_system()), "src": "live",
 		"evidence": evidence, "door": str(entry.get("door_name", "")),
-		"targets": TypedRead.arr(entry, "outgoing").duplicate(), "fp": DiscoveryPolicy.fingerprint(catalogue, id)}, true)
+		"targets": Array(catalogue.room_table.outgoing(id, direction)), "fp": DiscoveryPolicy.fingerprint(catalogue, id)}, true)
 	exits[direction] = record
 	TypedRead.dict(data, "exits")[key] = exits
 	touch()
@@ -124,7 +124,7 @@ func record_secret(catalogue: MapCatalogue, id: String, direction: String, evide
 ## exit's road signs stand once it is used, in Discovery mode). Kept as "used", the first time, in the exit's record
 ## beside a secret's "found", with a fingerprint of the room. Whether it was new.
 func record_exit_used(catalogue: MapCatalogue, id: String, direction: String) -> bool:
-	if not catalogue.rooms.has(id) or not TypedRead.dict(catalogue.rooms[id], "exits").has(direction):
+	if not catalogue.room_table.has(id) or not catalogue.room_table.exits(id).has(direction):
 		return false
 	var key: String = key_of(catalogue, id)
 	var exits: Dictionary = TypedRead.dict(TypedRead.dict(data, "exits"), key).duplicate()
@@ -145,9 +145,9 @@ static func key_of(catalogue: MapCatalogue, id: String) -> String:
 ## The fingerprint records were made with before the map's own: the room's name and description alone.
 ## Read only to bring those records up to date (rekey()).
 static func legacy_fingerprint(catalogue: MapCatalogue, id: String) -> String:
-	if not catalogue.rooms.has(id):
+	if not catalogue.room_table.has(id):
 		return ""
-	var words: String = "%s\n%s" % [str(catalogue.rooms[id].get("name", "")), MapCatalogue.first_field(catalogue.rooms[id], "description")]
+	var words: String = "%s\n%s" % [catalogue.room_table.name_of(id), catalogue.room_table.field(id, "description")]
 	return words.sha256_text().left(12)
 
 ## Brings the records of rooms without a MUME id up to `catalogue`, the map just loaded. A record whose
@@ -189,11 +189,11 @@ func rekey(catalogue: MapCatalogue) -> Dictionary:
 		var id: String = RoomKey.profile_id(key)
 		var alias: String = str(record.get("mume", ""))
 		var found: String = ""
-		if not alias.is_empty() and catalogue.server_ids.has(alias):
-			found = str(catalogue.server_ids[alias])
+		if not alias.is_empty() and catalogue.room_table.has_server(alias):
+			found = catalogue.room_table.by_server(alias)
 		elif recorded.is_empty():
 			found = ""
-		elif catalogue.rooms.has(id) and (recorded == DiscoveryPolicy.fingerprint(catalogue, id) or recorded == legacy_fingerprint(catalogue, id)):
+		elif catalogue.room_table.has(id) and (recorded == DiscoveryPolicy.fingerprint(catalogue, id) or recorded == legacy_fingerprint(catalogue, id)):
 			found = id
 		else:
 			# The profile matches a room by what it shows (its own records' `fp`, not a room key; a follow-up of FIX.915).
@@ -201,8 +201,8 @@ func rekey(catalogue: MapCatalogue) -> Dictionary:
 			found = shown[0] if shown.size() == 1 else ""
 			if found.is_empty():
 				if not legacy_ready:
-					for room: String in catalogue.rooms:
-						if str(catalogue.rooms[room].get("server_id", "")).is_empty():
+					for room: String in catalogue.room_table.ids():
+						if catalogue.room_table.server_of(room).is_empty():
 							var old: String = legacy_fingerprint(catalogue, room)
 							if not legacy.has(old):
 								legacy[old] = []
@@ -282,7 +282,7 @@ static func merged_visits(there: Dictionary, moved: Dictionary) -> Dictionary:
 ## room already recorded is only brought up to date, and not counted as visited again. `mume` is
 ## the MUME id a Room.Info gave a room the map knows none for.
 func record_visit(catalogue: MapCatalogue, id: String, source: String, when: int = -1, arrival: bool = true, mume: String = "") -> Dictionary:
-	if catalogue == null or not catalogue.rooms.has(id):
+	if catalogue == null or not catalogue.room_table.has(id):
 		return {}
 	var now: int = when if when >= 0 else int(Time.get_unix_time_from_system())
 	var key: String = key_of(catalogue, id)

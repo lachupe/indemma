@@ -125,9 +125,9 @@ func shut_door_checks(goal: String) -> void:
 
 func spoiler_checks() -> void:
 	var policy: DiscoveryPolicy = DiscoveryPolicy.of(app.catalogue)
-	policy.configure(app.catalogue, {"rooms": {"mume:" + str(app.catalogue.rooms["1"]["server_id"]): {"src": "live", "last": 1}}}, true)
+	policy.configure(app.catalogue, {"rooms": {"mume:" + app.catalogue.room_table.server_of("1"): {"src": "live", "last": 1}}}, true)
 	var told: String = app.navigator.travel_command("5")
-	var room_name: String = str(app.catalogue.rooms["5"].get("name", ""))
+	var room_name: String = app.catalogue.room_table.name_of("5")
 	check(not app.catalogue.mapped("5") and not room_name.is_empty() and not told.contains(room_name) and told.contains("not been discovered"), "travel to an undiscovered room does not name it: %s" % told)
 	policy.configure(app.catalogue, {}, false)
 
@@ -246,7 +246,7 @@ func run() -> void:
 	await settle()
 	# G.9: an orc stepping into a room the sun reaches, by day, is told how long until night.
 	app.session_controller.step_cautions._ahead.clear()
-	app.catalogue.rooms["5"]["fields"]["sundeath"] = ["SUNDEATH"]
+	app.catalogue.room_table.set_field("5", "sundeath", ["SUNDEATH"])
 	app.vitals.status["race"] = "Orc"
 	app.world_clock.on_time({"hour": 14, "minute": 0, "dawnHour": 5, "duskHour": 21, "precision": "hour"})
 	app.contexts.ui.tell("")
@@ -268,8 +268,8 @@ func run() -> void:
 	check(KnownRoute.short(PackedStringArray(["east", "east", "east", "north", "west", "west"])) == "3e n 2w", "a walk written short")
 	app.session_controller.step_cautions._ahead.clear()
 		# G.12: riding into a room no mount enters is warned of.
-	var ridable_before: Array = app.catalogue.rooms["5"]["fields"].get("ridable", [""])
-	app.catalogue.rooms["5"]["fields"]["ridable"] = ["NOT_RIDABLE"]
+	var ridable_before: Array = app.catalogue.room_table.values("5", "ridable")
+	app.catalogue.room_table.set_field("5", "ridable", ["NOT_RIDABLE"])
 	app.vitals.vitals["ride"] = true
 	app.contexts.ui.tell("")
 	app.session_controller.submit_typed("e")
@@ -280,13 +280,12 @@ func run() -> void:
 	app.session_controller.submit_typed("e")
 	check(not app.contexts.ui.notice().contains("ridden"), "on foot it is not: %s" % app.contexts.ui.notice())
 	app.session_controller.step_cautions._ahead.clear()
-	app.catalogue.rooms["5"]["fields"]["ridable"] = ridable_before
+	app.catalogue.room_table.set_field("5", "ridable", ridable_before)
 	# G.10: a climb, deep water, and the moves where they run low, said with the step.
-	var east: Dictionary = app.catalogue.rooms["1"]["exits"]["east"]
-	var flags_before: Variant = east.get("flags", [])
-	east["flags"] = (flags_before as Array) + ["CLIMB"]
-	var terrain_before: Array = app.catalogue.rooms["5"]["fields"].get("terrain", ["CITY"])
-	app.catalogue.rooms["5"]["fields"]["terrain"] = ["WATER"]
+	var flags_before: Array = app.catalogue.room_table.exit_of("1", "east")["flags"]
+	app.catalogue.room_table.change_exit("1", "east", {"flags": flags_before + ["CLIMB"]})
+	var terrain_before: Array = app.catalogue.room_table.values("5", "terrain")
+	app.catalogue.room_table.set_field("5", "terrain", ["WATER"])
 	app.vitals.vitals["mp"] = 5
 	app.vitals.vitals["maxmp"] = 100
 	app.contexts.ui.tell("")
@@ -294,9 +293,9 @@ func run() -> void:
 	check(app.contexts.ui.notice().contains("a climb") and app.contexts.ui.notice().contains("deep water (swim)") and app.contexts.ui.notice().contains("only 5 moves left"),
 		"a climb into deep water with few moves is warned of: %s" % app.contexts.ui.notice())
 	app.session_controller.step_cautions._ahead.clear()
-	east["flags"] = flags_before
-	app.catalogue.rooms["5"]["fields"]["terrain"] = terrain_before
-	app.catalogue.rooms["5"]["fields"].erase("sundeath")
+	app.catalogue.room_table.change_exit("1", "east", {"flags": flags_before})
+	app.catalogue.room_table.set_field("5", "terrain", terrain_before)
+	app.catalogue.room_table.drop_field("5", "sundeath")
 	app.vitals.vitals.erase("mp")
 	app.vitals.vitals.erase("maxmp")
 	check(app.body_view.body_room == "1" and app.body_view.body_confirmed and not app.navigator.free_travel(),

@@ -25,7 +25,7 @@ func run() -> void:
 		skip("the checkout has no side_pieces.bin")
 		return
 	var rooms: Array[String] = candidates(map)
-	if map.rooms.has(HUNTING_CABIN) and not HUNTING_CABIN in rooms:
+	if map.room_table.has(HUNTING_CABIN) and not HUNTING_CABIN in rooms:
 		rooms.append(HUNTING_CABIN)
 	check(rooms.size() > 0, "the map has inhabited rooms with a side onto the open")
 	var windowed: int = 0
@@ -96,7 +96,7 @@ func check_model_windows(map: MapCatalogue, overlay: MapOverlay, buildings: Buil
 
 func candidates(map: MapCatalogue) -> Array[String]:
 	var found: Array[String] = []
-	for id: String in map.rooms:
+	for id: String in map.room_table.ids():
 		if not MapLayout.unit_room(map.layout, id) or not RoomWindows.inhabited(map, id):
 			continue
 		for side: int in range(4):

@@ -89,7 +89,7 @@ func relayout(map: MapCatalogue, overlay: MapOverlay, ops: GeometryOps) -> void:
 static func cells_of(layout: MapLayout, rooms: Array) -> Dictionary:
 	var cells: Dictionary = {}
 	for room: Variant in rooms:
-		if layout.rooms.has(str(room)):
+		if layout.room_table.has(str(room)):
 			cells[str(room)] = RectIndex.authored_cell(layout, str(room))
 	return cells
 

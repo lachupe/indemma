@@ -33,7 +33,7 @@ static func space_across(catalogue: MapCatalogue, id: String, side: int) -> Dict
 		return {}
 	var direction: String = BakedRooms.SIDES[side]
 	var far: String = KnownWays.far_end(catalogue, id, direction, DiscoveryPolicy.of(catalogue))
-	if far.is_empty() or not catalogue.rooms.has(far):
+	if far.is_empty() or not catalogue.room_table.has(far):
 		return {}
 	var space: StringName = catalogue.layout.space_of(far)
 	if str(space).is_empty() or space == MapLayout.WORLD or space == catalogue.layout.space_of(id):

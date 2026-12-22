@@ -90,7 +90,7 @@ func collect(window: MapWindow) -> void:
 	plans.held_back = true
 	var layout: MapLayout = app.catalogue.layout
 	var ids: Array = []
-	for id: String in app.catalogue.rooms:
+	for id: String in app.catalogue.room_table.ids():
 		if app.catalogue.drawn(id):
 			ids.append(id)
 	ids.sort()
@@ -436,7 +436,7 @@ func fill(window: MapWindow) -> void:
 	for round: int in range(rounds):
 		for name: String in places:
 			var id: String = app.navigator.resolve_reference(str(places[name]))
-			if not app.catalogue.rooms.has(id):
+			if not app.catalogue.room_table.has(id):
 				out("fill %s: no room" % name)
 				continue
 			var t0: int = Time.get_ticks_msec()

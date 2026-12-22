@@ -34,7 +34,7 @@ func run() -> void:
 	# Every area the map actually uses must name a region, or rooms there quietly fall back
 	# to the unregioned default and the world looks uniform again.
 	var areas: Dictionary[String, int] = {}
-	for id: String in catalogue.rooms:
+	for id: String in catalogue.room_table.ids():
 		var area: String = catalogue.field(id, "area", "")
 		areas[area] = int(areas.get(area, 0)) + 1
 	var unassigned: Array[String] = []
@@ -56,20 +56,20 @@ func run() -> void:
 	# is the obvious next step.
 	var regioned: int = 0
 	var arealess: int = 0
-	for id: String in catalogue.rooms:
+	for id: String in catalogue.room_table.ids():
 		if catalogue.field(id, "area", "").is_empty():
 			arealess += 1
 		if not overlay.region_of(catalogue, id).is_empty():
 			regioned += 1
-	var coverage: float = float(regioned) / float(catalogue.rooms.size())
+	var coverage: float = float(regioned) / float(catalogue.room_table.size())
 	print("region coverage: %d/%d rooms (%.1f%%); %d rooms have no area" % [
-		regioned, catalogue.rooms.size(), coverage * 100.0, arealess])
-	check(regioned + arealess == catalogue.rooms.size(), "Every room that has an area has a region")
+		regioned, catalogue.room_table.size(), coverage * 100.0, arealess])
+	check(regioned + arealess == catalogue.room_table.size(), "Every room that has an area has a region")
 	check(coverage > 0.8, "The regional layer reaches most of the map")
 
 	# A room keeps its look, and a wood is not all one wood.
 	var forests: Array[String] = []
-	for id: String in catalogue.rooms:
+	for id: String in catalogue.room_table.ids():
 		if catalogue.field(id, "terrain", "") == "FOREST":
 			forests.append(id)
 			if forests.size() >= 400:
@@ -112,7 +112,7 @@ func run() -> void:
 	# The same terrain resolves to the same ground in two ordinary regions and to a different one
 	# in a special place.
 	var ground: Dictionary[String, String] = {}
-	for id: String in catalogue.rooms:
+	for id: String in catalogue.room_table.ids():
 		if catalogue.field(id, "terrain", "") != "FOREST":
 			continue
 		var region: String = overlay.region_of(catalogue, id)
@@ -153,12 +153,12 @@ func run() -> void:
 	# tunnel between two ends gets nothing, and a cave gets stalagmites wherever they fell.
 	var hall: String = ""
 	var tunnel: String = ""
-	for id: String in catalogue.rooms:
+	for id: String in catalogue.room_table.ids():
 		if overlay.region_of(catalogue, id) != "moria":
 			continue
 		var ways: int = 0
 		for direction: String in Grid.SIDES:
-			if MapPresentation.visible_exit(catalogue.rooms[id]["exits"].get(direction, {})):
+			if MapPresentation.visible_exit(catalogue.room_table.exit_of(id, direction)):
 				ways += 1
 		if ways >= 3 and hall.is_empty():
 			hall = id
@@ -202,14 +202,14 @@ func run() -> void:
 func check_town(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	var streets: Array[String] = []
 	var counts: Dictionary = {}
-	for id: String in catalogue.rooms:
+	for id: String in catalogue.room_table.ids():
 		if catalogue.field(id, "terrain", "") != "CITY":
 			continue
 		var in_region: String = overlay.region_of(catalogue, id)
 		if in_region in ["bree", "shire", "dunland", "grey_havens"] and int(counts.get(in_region, 0)) < 10:
 			counts[in_region] = int(counts.get(in_region, 0)) + 1
 			streets.append(id)
-	if catalogue.rooms.has("1761"):
+	if catalogue.room_table.has("1761"):
 		streets.append("1761")
 	check(not streets.is_empty(), "The map has streets in settled regions")
 	var built: Array[String] = []
@@ -256,7 +256,7 @@ func capture(catalogue: MapCatalogue, map_path: String) -> void:
 		var area: String = str(entry[0])
 		var terrain: String = str(entry[1])
 		var target: String = ""
-		for id: String in catalogue.rooms:
+		for id: String in catalogue.room_table.ids():
 			if catalogue.field(id, "area", "") == area and catalogue.field(id, "terrain", "") == terrain:
 				target = id
 				break
@@ -269,5 +269,5 @@ func capture(catalogue: MapCatalogue, map_path: String) -> void:
 		var shot: Dictionary = await console.run("#shot region-%s" % label)
 		check(bool(shot["ok"]), "The console took region-%s: %s" % [label, shot.get("error", shot.get("path", ""))])
 		print("captured %s in %s (%s, variant %d)" % [
-			catalogue.rooms[target]["name"], area, terrain,
+			catalogue.room_table.name_of(target), area, terrain,
 			TerrainPlacing.variant_of(catalogue, target, terrain, app.overlay.resolve(catalogue, target))])

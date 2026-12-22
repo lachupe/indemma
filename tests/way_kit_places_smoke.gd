@@ -19,7 +19,7 @@ func run() -> void:
 		end_test(1)
 		return
 	var map: MapCatalogue = result.catalogue
-	if not map.rooms.has(COLONNADE):
+	if not map.room_table.has(COLONNADE):
 		skip("the map holds no White Colonnade")
 		return
 	var hall := MapWindow.new()

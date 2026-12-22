@@ -103,13 +103,13 @@ const DECKS: Array[String] = ["1708", "1840", "1841", "1814", "1842", "1843", "1
 func check_decks(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	var layout: MapLayout = catalogue.layout
 	for id: String in DECKS:
-		if not catalogue.rooms.has(id):
+		if not catalogue.room_table.has(id):
 			check(false, "Room %s is on the map" % id)
 			continue
 		var front: Dictionary = MapPresentation.waterfront_deck(catalogue, overlay, id)
 		check(str(front.get("kind", "")) == MapPresentation.VESSEL and SkyRule.on(catalogue, overlay).sky(id) == SkyRule.OPEN
 				and not MapPresentation.is_indoor(catalogue, overlay, id),
-				"%s (%s) is a vessel's deck under the open sky: %s, sky %s" % [catalogue.rooms[id].get("name", ""), id, front.get("kind", ""), SkyRule.on(catalogue, overlay).sky(id)])
+				"%s (%s) is a vessel's deck under the open sky: %s, sky %s" % [catalogue.room_table.name_of(id), id, front.get("kind", ""), SkyRule.on(catalogue, overlay).sky(id)])
 	check(PropLooks.deck_look({"kind": "vessel", "deck": "planks"}) == "ship_deck" and PropLooks.deck_look({"kind": "pier", "deck": "planks"}) == "pier"
 			and PropLooks.deck_look({"kind": "vessel", "deck": "planks", "hull": "ferry"}) == "ferry_hull",
 			"A vessel's deck is the ship's planks, a ferry's its small hull (FIX.113), a pier's stays a pier's")
@@ -176,7 +176,7 @@ const FERRY_RIVER: String = "98125"
 func check_ferry(catalogue: MapCatalogue) -> void:
 	var layout: MapLayout = catalogue.layout
 	for id: String in [FERRY, FERRY_RIVER, "98121", "98049"]:
-		if not catalogue.rooms.has(id):
+		if not catalogue.room_table.has(id):
 			check(false, "Room %s is on the map" % id)
 			return
 	check(layout.cell_of(FERRY) == layout.cell_of(FERRY_RIVER) and layout.frame_of(FERRY) == MapLayout.WORLD,
@@ -217,7 +217,7 @@ func check_avallone(catalogue: MapCatalogue) -> void:
 	var holder: LocalSpaceRoot = find_root(avallone)
 	check(holder == null or (holder.icon == null and holder.find_children("*", "MeshInstance3D", true, false).is_empty()),
 			"From the White Ship's deck nothing of Avallone is built: %s" % [holder])
-	check("1802" in ExitRule.of_room(layout.rooms, "1708", "north") and layout.space_of("1802") == avallone, "1708's way north still leads into Avallone: %s" % [ExitRule.of_room(layout.rooms, "1708", "north")])
+	check("1802" in layout.room_table.leads("1708", "north") and layout.space_of("1802") == avallone, "1708's way north still leads into Avallone: %s" % [layout.room_table.leads("1708", "north")])
 	app.navigator.request_room("1802", true)
 	await settle_scene()
 	check(app.window.view_of("1802") != null and app.window.active_frame == avallone, "Standing on the Lamplit Quays, Avallone is built: frame %s" % app.window.active_frame)

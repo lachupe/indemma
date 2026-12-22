@@ -95,7 +95,7 @@ static func settled_rooms(catalogue: MapCatalogue, surface: Object) -> Array[Str
 	var layout: MapLayout = catalogue.layout
 	if surface == null or not layout.has_land():
 		return found
-	for id: String in catalogue.rooms:
+	for id: String in catalogue.room_table.ids():
 		var cell: Vector3i = layout.cell_of(id)
 		if layout.frame_of(id) != MapLayout.WORLD or cell.z != 0 or not layout._surface.has(id) \
 				or layout.terrain_of(id) in ["TUNNEL", "CAVERN", "UNDERWATER"]:
@@ -136,7 +136,7 @@ func run() -> void:
 	app.window.radius = radius
 	var catalogue: MapCatalogue = app.catalogue
 	for id: String in [ORKISH_CAMP, MOUNTAIN_CLEARING, CREEK, ROAD_UP, CLIFF_END]:
-		check(catalogue.rooms.has(id), "Room %s is on the map" % id)
+		check(catalogue.room_table.has(id), "Room %s is on the map" % id)
 	var audit: Audit.Audit = Audit.Audit.new()
 	for id: String in [ORKISH_CAMP, MOUNTAIN_CLEARING, CREEK, ROAD_UP, CLIFF_END]:
 		audit.watched[id] = PackedStringArray()
@@ -167,7 +167,7 @@ func run() -> void:
 			centres.append(order[k])
 	# Rounds round rooms named by hand, after the others: only with --rooms=7730,8349.
 	for id: String in argument("rooms").split(",", false):
-		if catalogue.rooms.has(id) and not centres.has(id):
+		if catalogue.room_table.has(id) and not centres.has(id):
 			centres.append(id)
 	var limit: int = int(argument("limit", "0"))
 	var measured: Dictionary = {}
@@ -253,7 +253,7 @@ func run() -> void:
 	var text: String = audit.markdown(TITLES)
 	print("\n" + text)
 	for id: String in audit.watched:
-		print("watched %s %s:\n  %s" % [id, catalogue.rooms.get(id, {}).get("name", ""), "\n  ".join(audit.watched[id] as PackedStringArray)])
+		print("watched %s %s:\n  %s" % [id, catalogue.room_table.name_of(id), "\n  ".join(audit.watched[id] as PackedStringArray)])
 	if not argument("out").is_empty(): # only with --out
 		var file := FileAccess.open(argument("out"), FileAccess.WRITE)
 		if file != null:

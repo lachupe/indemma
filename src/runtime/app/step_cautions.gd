@@ -41,10 +41,10 @@ func warn(direction: String, vitals: CharVitals, world_clock: WorldClock) -> voi
 		var onward: Array[String] = map.known_targets(at, step)
 		at = onward[0] if onward.size() == 1 else ""
 	_ahead.append(direction)
-	if map == null or at.is_empty() or not map.rooms.has(at) or not map.mapped(at):
+	if map == null or at.is_empty() or not map.room_table.has(at) or not map.mapped(at):
 		return
 	if not map.exits_of(at).has(direction):
-		ports.ui.flash("Step %d, %s: no way from %s on the map." % [_ahead.size(), direction, str(map.rooms[at].get("name", "here"))])
+		ports.ui.flash("Step %d, %s: no way from %s on the map." % [_ahead.size(), direction, map.room_table.name_of(at)])
 		return
 	var said: PackedStringArray = cautions_of(at, direction, vitals, world_clock)
 	if not said.is_empty():
@@ -63,7 +63,7 @@ func cautions_of(at: String, direction: String, vitals: CharVitals, world_clock:
 	var into: Array[String] = map.known_targets(at, direction)
 	if into.size() != 1 or not map.mapped(into[0]):
 		return said
-	var room_name: String = str(map.rooms[into[0]].get("name", "the room"))
+	var room_name: String = map.room_table.name_of(into[0])
 	var terrain: String = map.field(into[0], "terrain", "")
 	if STEP_WATER.has(terrain):
 		said.append("%s is %s" % [room_name, STEP_WATER[terrain]])

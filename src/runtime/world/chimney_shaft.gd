@@ -86,7 +86,7 @@ func process_frame_work(_delta: float) -> void:
 ## Draws the shaft for the window's body, or hides it where the body is on no storey of the Chimney.
 func follow(window: MapWindow) -> void:
 	var catalogue: MapCatalogue = window.catalogue
-	if catalogue == null or catalogue.layout == null or not catalogue.rooms.has(window.current):
+	if catalogue == null or catalogue.layout == null or not catalogue.room_table.has(window.current):
 		visible = false
 		return
 	var layout: MapLayout = catalogue.layout

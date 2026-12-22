@@ -66,7 +66,7 @@ static func at_stairwell(layout: MapLayout, map: MapCatalogue, id: StringName, r
 
 static func stray_holes(layout: MapLayout) -> Array[String]:
 	var frames_at: Dictionary[Vector3i, Dictionary] = {}
-	for room: String in layout.rooms:
+	for room: String in layout.room_table.ids():
 		var cell: Vector3i = layout.mmapper_cell(room)
 		if not frames_at.has(cell):
 			frames_at[cell] = {}

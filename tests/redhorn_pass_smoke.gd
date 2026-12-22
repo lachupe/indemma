@@ -60,7 +60,7 @@ func run() -> void:
 		return
 	var map: MapCatalogue = app.catalogue
 	for id: String in ROAD + ["15163"]:
-		if not map.rooms.has(id):
+		if not map.room_table.has(id):
 			skip("the map has no room %s of the Redhorn Pass" % id)
 			return
 	var layout: MapLayout = map.layout
@@ -229,7 +229,7 @@ func ways(map: MapCatalogue) -> void:
 				relief = TerrainFacts.flat_relief(map, id)
 			reliefs[id] = [relief, edge]
 		return reliefs[id]
-	for id: String in map.rooms:
+	for id: String in map.room_table.ids():
 		var bits: int = TerrainFacts.way_sides(map, id)
 		if bits == 0:
 			continue
@@ -339,12 +339,12 @@ func country(map: MapCatalogue) -> void:
 	check(at.call(cell) > 0.99 and open.size() >= 5 and grass.is_empty(),
 		"The land round 15257's trail is the mountains' ground (its cell %.2f; the %d cells of open land within two cells: %s)" % [at.call(cell), open.size(), open])
 	var mountains: Dictionary = {}
-	for id: String in map.rooms:
+	for id: String in map.room_table.ids():
 		if layout.frame_of(id) == MapLayout.WORLD and layout.cell_of(id).z == 0 and map.field(id, "terrain", "FIELD") == "MOUNTAINS":
 			mountains[layout.cell_of(id)] = true
 	var none: int = 0
 	var fields: int = 0
-	for id: String in map.rooms:
+	for id: String in map.room_table.ids():
 		if layout.frame_of(id) != MapLayout.WORLD or layout.cell_of(id).z != 0 or map.field(id, "terrain", "FIELD") != "FIELD" \
 				or mountains.has(layout.cell_of(id)):
 			continue

@@ -46,8 +46,8 @@ func run() -> void:
 	while app.catalogue == null and Time.get_ticks_msec() < deadline:
 		await process_frame
 	await settle(5)
-	check(app.catalogue != null and app.catalogue.rooms.has("117621"), "the map loads, with room 117621")
-	if app.catalogue == null or not app.catalogue.rooms.has("117621"):
+	check(app.catalogue != null and app.catalogue.room_table.has("117621"), "the map loads, with room 117621")
+	if app.catalogue == null or not app.catalogue.room_table.has("117621"):
 		end_test(1)
 		return
 
@@ -71,18 +71,19 @@ func run() -> void:
 
 	# The overlay's keys: mume:<server id>, and fp:<fingerprint> for a room without one.
 	var other: String = ""
-	for id: String in app.catalogue.server_ids.values():
+	for server: String in app.catalogue.room_table.servers():
+		var id: String = app.catalogue.room_table.by_server(server)
 		if id != "117621" and app.catalogue.mapped(id) and not MapPresentation.is_deathtrap(app.catalogue, id):
 			other = id
 			break
-	var server: String = str(app.catalogue.rooms[other]["server_id"])
+	var server: String = app.catalogue.room_table.server_of(other)
 	said = await typed("#goto mume:" + server)
-	check(app.body_view.current == other and ("#goto mume:%s: %s" % [server, str(app.catalogue.rooms[other]["name"])]) in said,
+	check(app.body_view.current == other and ("#goto mume:%s: %s" % [server, app.catalogue.room_table.name_of(other)]) in said,
 		"#goto mume:%s goes to room %s: %s" % [server, other, said])
 	var keyed: String = ""
 	var key: String = ""
-	for id: String in app.catalogue.rooms:
-		if str(app.catalogue.rooms[id].get("server_id", "")).is_empty() and app.catalogue.mapped(id) \
+	for id: String in app.catalogue.room_table.ids():
+		if app.catalogue.room_table.server_of(id).is_empty() and app.catalogue.mapped(id) \
 				and not MapPresentation.is_deathtrap(app.catalogue, id):
 			key = app.catalogue.stable_key(id)
 			if key.begins_with(MapCatalogue.LINEAGE_PREFIX):
@@ -106,7 +107,7 @@ func run() -> void:
 	else:
 		var at: String = app.body_view.current
 		said = await typed("#goto " + hidden)
-		check("has not been discovered" in said and not str(app.catalogue.rooms[hidden]["name"]) in said and app.body_view.current == at,
+		check("has not been discovered" in said and not app.catalogue.room_table.name_of(hidden) in said and app.body_view.current == at,
 			"a room not discovered is not named nor gone to: %s" % said)
 	DiscoveryPolicy.of(app.catalogue).enabled = false
 

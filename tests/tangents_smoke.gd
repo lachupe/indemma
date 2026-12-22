@@ -232,7 +232,7 @@ func real_map() -> void:
 	var all: Dictionary[String, int] = {}
 	report("the start", all)
 	for id: String in VISITS:
-		if not app.catalogue.rooms.has(id):
+		if not app.catalogue.room_table.has(id):
 			check(false, "Room %s is on the map" % id)
 			continue
 		app.navigator.request_room(id, true)

@@ -40,7 +40,7 @@ func _initialize() -> void:
 			return
 		var keys: Dictionary = {}
 		for id: String in ids:
-			if not map.rooms.has(id):
+			if not map.room_table.has(id):
 				printerr("No room %s in this map." % id)
 				quit(1)
 				return
@@ -80,13 +80,13 @@ func _initialize() -> void:
 	var rooms: Dictionary = {}
 	var spaces: Dictionary = {}
 	for id: String in ids:
-		if not catalogue.rooms.has(id):
+		if not catalogue.room_table.has(id):
 			rooms[id] = {"error": "no such room"}
 			continue
 		var rect: Rect2 = layout.rect_of(id)
 		var exits: Array = []
 		for direction: String in DIRECTIONS:
-			for other: String in ExitRule.of_room(catalogue.rooms, id, direction):
+			for other: String in catalogue.room_table.leads(id, direction):
 				var meets: bool = false
 				if layout.frame_of(other) == layout.frame_of(id):
 					if direction in MapLayout.HORIZONTAL:
@@ -96,7 +96,7 @@ func _initialize() -> void:
 					else:
 						meets = other in (RectIndex.above(layout, id) if direction == "up" else RectIndex.below(layout, id))
 				var there: Rect2 = layout.rect_of(other)
-				exits.append({"dir": direction, "to": other, "name": str(catalogue.rooms[other]["name"]), "frame": str(layout.frame_of(other)),
+				exits.append({"dir": direction, "to": other, "name": catalogue.room_table.name_of(other), "frame": str(layout.frame_of(other)),
 					"at": [there.get_center().x, there.get_center().y, layout.storey_of(other)], "meets": meets})
 		var stale: Array = []
 		for entry: Dictionary in layout.places.stale:
@@ -109,7 +109,7 @@ func _initialize() -> void:
 				"front_fit": str(record.get("front_fit", {})), "footprint_by": str(record.get("footprint_by", "")), "parent": str(record.get("parent", "")),
 				"way": SpaceSchema.front_stair(record), "fallbacks": str(record.get("fallbacks", []))}
 		var base: Vector3i = RoomPositions.base_cell(layout, id)
-		rooms[id] = {"key": OverlayKeys.stable_key(catalogue, id), "name": str(catalogue.rooms[id]["name"]), "frame": str(layout.frame_of(id)),
+		rooms[id] = {"key": OverlayKeys.stable_key(catalogue, id), "name": catalogue.room_table.name_of(id), "frame": str(layout.frame_of(id)),
 			"base": [base.x, base.y, base.z], "base_frame": "" if space == MapLayout.WORLD else str(space),
 			"lost": Array(lost.get(id, PackedStringArray())), "clashes": Array(clashes.get(id, PackedStringArray())),
 			"space": str(space), "at": [rect.get_center().x, rect.get_center().y, layout.storey_of(id)], "size": [rect.size.x, rect.size.y],

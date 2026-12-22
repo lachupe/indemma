@@ -153,7 +153,7 @@ static func settle_groups(layout: MapLayout, groups: Array[Dictionary], holder: 
 		for room: String in record["claimed"]:
 			if holder.get(room, MapLayout.WORLD) == parent and not layout.frames.group_of.has(room):
 				members.append(room)
-				var name: String = str(layout.rooms[room].get("name", ""))
+				var name: String = layout.room_table.name_of(room)
 				names[name] = names.get(name, 0) + 1
 		if members.is_empty():
 			layout.warnings.append("Group %s: every room it names is another group's or another space's" % record["id"])
@@ -191,7 +191,7 @@ static func stored_moves(catalogue: MapCatalogue, overlay: MapOverlay, rules: Sp
 		if rule.is_empty():
 			continue
 		var incomplete: Dictionary = {"state": "computed", "why": "found.json's move of %s is incomplete" % id, "warn": true}
-		if not catalogue.rooms.has(str(id)) or not position.get("at") is Array or not position.get("was") is Array:
+		if not catalogue.room_table.has(str(id)) or not position.get("at") is Array or not position.get("was") is Array:
 			return incomplete
 		var at: Vector3i = RoomPositions.cell_of_list(position["at"])
 		var was: Vector3i = RoomPositions.cell_of_list(position["was"])
@@ -200,10 +200,10 @@ static func stored_moves(catalogue: MapCatalogue, overlay: MapOverlay, rules: Sp
 			var anchor: String = room.call(move.get("anchor", ""))
 			var start: String = room.call(move.get("start", ""))
 			var way: String = str(move.get("way", ""))
-			if not catalogue.rooms.has(anchor) or not catalogue.rooms.has(start) or not move.has("how"):
+			if not catalogue.room_table.has(anchor) or not catalogue.room_table.has(start) or not move.has("how"):
 				return incomplete
-			var exits: Dictionary = catalogue.rooms[anchor].get("exits", {})
-			var outgoing: Array = (exits.get(way, {}) as Dictionary).get("outgoing", [])
+			var exits: Dictionary = catalogue.room_table.exits(anchor)
+			var outgoing: Array[String] = catalogue.room_table.outgoing(anchor, way)
 			detached.append([anchor, exits.keys().find(way), outgoing.find(start), int(move.get("n", 0)), str(id), at,
 				{"by": "rule", "rule": str(move["how"]), "evidence": str(position.get("evidence", "")), "from": was, "anchor": anchor}])
 		elif rule == RoomPositions.UNDER_RULE:
@@ -222,13 +222,13 @@ static func stored_moves(catalogue: MapCatalogue, overlay: MapOverlay, rules: Sp
 		moves.append([move[4], move[5], move[6]])
 	var ordered: Dictionary = {}
 	if not under.is_empty():
-		for id: String in catalogue.rooms:
+		for id: String in catalogue.room_table.ids():
 			if under.has(id):
 				ordered[id] = under[id]
 	return {"state": "stored", "why": "", "warn": false, "detached": moves, "under": ordered}
 
 static func mark_falls(layout: MapLayout) -> void:
 	layout.falls.clear()
-	for id: String in layout.rooms:
+	for id: String in layout.room_table.ids():
 		if layout.deathtrap(id) and SpaceRulesMap.death_kind(layout.death_words(id)) == "fall":
 			layout.falls[id] = true

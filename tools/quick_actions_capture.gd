@@ -173,7 +173,7 @@ func calm() -> void:
 ## whom the fight line names, so that his Rescue is listed as not yet possible.
 func stage(situation: String) -> void:
 	var link: MumeLink = app.link
-	var here: int = int(app.catalogue.rooms[app.body_view.body_room].get("server_id", 0))
+	var here: int = int(app.catalogue.room_table.server_of(app.body_view.body_room))
 	var with_gandalf: Array = [{"id": 2, "name": "Gandalf", "type": "ally", "mapid": here, "hp": 80, "maxhp": 100},
 		{"id": 1, "name": "Tester", "type": "you", "mapid": here}]
 	calm()

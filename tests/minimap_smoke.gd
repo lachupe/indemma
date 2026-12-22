@@ -39,7 +39,7 @@ func add_room(map: MapCatalogue, id: String, cell: Vector3i) -> void:
 func link(map: MapCatalogue, id: String, direction: String, target: String, flags: Array = [], door_flags: Array = []) -> void:
 	var all: Array = ["EXIT"]
 	all.append_array(flags)
-	map.rooms[id]["exits"][direction] = {"flags": all, "door_flags": door_flags, "door_name": "", "outgoing": [target]}
+	map.room_table.set_exit(id, direction, {"flags": all, "door_flags": door_flags, "door_name": "", "outgoing": [target]})
 
 func both(map: MapCatalogue, a: String, direction: String, b: String, flags: Array = [], door_flags: Array = []) -> void:
 	link(map, a, direction, b, flags, door_flags)
@@ -74,8 +74,8 @@ func run() -> void:
 	add_room(map, "9", Vector3i(0, 0, -1))
 	link(map, "2", "up", "8")
 	link(map, "0", "down", "9")
-	map.rooms["5"]["fields"]["mobflag"] = ["GUILD"]
-	map.rooms["2"]["fields"]["mobflag"] = ["SHOP"]
+	map.room_table.set_field("5", "mobflag", ["GUILD"])
+	map.room_table.set_field("2", "mobflag", ["SHOP"])
 	# Three named spaces: a hall of two rooms, a place with a long name north of it, and a hut whose
 	# name would lie across both.
 	LayoutSpaces.apply_spaces(map.layout, SpaceFixture.section({
@@ -169,12 +169,12 @@ func preload_checks(map: MapCatalogue) -> void:
 	await await_until(func() -> bool: return not view.preparing(), 10.0, "preparing the minimap")
 	check(not view.preparing() and not view.get("_filling") and not view.tiles().is_empty(), "the initial tiles are ready at entry")
 	var cached: Dictionary = view.get("_cells")
-	check(cached.size() == map.rooms.size(), "rooms on other levels are ready too")
+	check(cached.size() == map.room_table.size(), "rooms on other levels are ready too")
 	check_eq(view.get("_extent"), view.source.extents(), "the first pan already knows all level bounds")
 	view.restyle()
 	view.centre_on("8", "8")
 	fill(view)
-	check(cached.size() == map.rooms.size() and int(view.get("_looks")) == 0, "palette and level changes use prepared rooms")
+	check(cached.size() == map.room_table.size() and int(view.get("_looks")) == 0, "palette and level changes use prepared rooms")
 	view.reveal(["1"])
 	check(not cached.has("1") and cached.has("6"), "discovery retires the affected rooms only")
 	view.invalidate()
@@ -672,7 +672,7 @@ func mine_checks(path: String) -> void:
 		return
 	var world: MapCatalogue = laid.catalogue
 	var visuals: MapOverlay = laid.overlay
-	if not world.rooms.has("744"):
+	if not world.room_table.has("744"):
 		check(false, "the map has no room 744")
 		return
 	var minimap := Minimap.new()

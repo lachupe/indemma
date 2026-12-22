@@ -110,7 +110,7 @@ func run() -> void:
 	# a room of the map is not. `members` outside a rejection does not load (Farthing Lane's instance listed its rooms so).
 	asked["spaces"]["space:gone-rooms"] = {"name": "Gone", "rooms": ["mume:999998", "mm:999996"]}
 	asked["spaces"]["space:turned-down"] = {"state": "rejected", "members": ["mume:999997"]}
-	var some_room: String = str(unheld.catalogue.rooms.keys()[0])
+	var some_room: String = str(unheld.catalogue.room_table.ids()[0])
 	asked["spaces"]["space:own-rooms"] = {"name": "Own", "rooms": [OverlayKeys.stable_key(unheld.catalogue, some_room)]}
 	check(AtomicFile.write_text(asked_path, OverlayIO.layout(asked)) == OK, "a layer with unbound entries is written")
 	var unbound_laid: LayoutPipeline.LayoutResult = lay([found_path, layer_path, asked_path], true, asked_path)

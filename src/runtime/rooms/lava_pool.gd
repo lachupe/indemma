@@ -36,9 +36,9 @@ const GRID: int = 8
 
 ## Whether a room is lava by its name (NAMES).
 static func named(catalogue: MapCatalogue, id: String) -> bool:
-	if catalogue == null or not catalogue.rooms.has(id):
+	if catalogue == null or not catalogue.room_table.has(id):
 		return false
-	return _pattern().search(str(catalogue.rooms[id].get("name", "")).to_lower()) != null
+	return _pattern().search(catalogue.room_table.name_of(id).to_lower()) != null
 
 static func _pattern() -> RegEx:
 	# Made as it is asked for: a pattern kept in a static would be one more static var (tests/architecture_smoke.gd).
@@ -65,7 +65,7 @@ static func warm_drawn() -> Array[Dictionary]:
 	return [{"piece": sheet_of(surface)}]
 
 static func build(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOverlay) -> bool:
-	if catalogue == null or view.miniature or not catalogue.rooms.has(view.id) or RoomGroundFrame.ground_node(view).has_node(SHEET):
+	if catalogue == null or view.miniature or not catalogue.room_table.has(view.id) or RoomGroundFrame.ground_node(view).has_node(SHEET):
 		return false
 	var pool: bool = named(catalogue, view.id)
 	var spanned: bool = not pool and view.bridge and BakedRooms.flag(catalogue, view.id, "over_lava")

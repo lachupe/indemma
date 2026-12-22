@@ -149,7 +149,7 @@ static func walks(tree: SceneTree, explorer: Node3D, mode: String, limit: float 
 static func survey(tree: SceneTree, explorer: Node3D, rooms: Array[String], count: int) -> Array[Dictionary]:
 	var all: Array[Dictionary] = []
 	for id: String in rooms:
-		if not explorer.catalogue.rooms.has(id):
+		if not explorer.catalogue.room_table.has(id):
 			push_warning("figures_ground_probe: no room %s on this map" % id)
 			continue
 		if explorer.first_person:
@@ -583,7 +583,7 @@ static func figure_kind(explorer: Node3D, id: String) -> String:
 ## their kinds: kind -> rooms.
 static func figure_rooms(explorer: Node3D, per_kind: int, extra: Array[String] = []) -> Dictionary:
 	var by_kind: Dictionary = {}
-	var ids: Array = explorer.catalogue.rooms.keys()
+	var ids: Array = explorer.catalogue.room_table.ids()
 	ids.sort_custom(func(a: String, b: String) -> bool: return int(a) < int(b))
 	for id: String in ids:
 		var kind: String = figure_kind(explorer, id)

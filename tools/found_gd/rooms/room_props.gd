@@ -154,8 +154,8 @@ static func derive(catalogue: MapCatalogue, id: String, tally: Dictionary = {}) 
 		return records
 	var texts: Dictionary = prop_texts(catalogue, id)
 	var terrain: String = catalogue.field(id, "terrain", "FIELD")
-	var loadflags: Array = catalogue.rooms[id]["fields"].get("loadflag", [])
-	var mobflags: Array = catalogue.rooms[id]["fields"].get("mobflag", [])
+	var loadflags: Array = catalogue.room_table.values(id, "loadflag")
+	var mobflags: Array = catalogue.room_table.values(id, "mobflag")
 	var counts: Dictionary[String, int] = {}
 	var drawn_elsewhere: Dictionary[String, bool] = {}
 	var cap: int = int(PropNames.limits()["max_props"])
@@ -411,9 +411,8 @@ static func doorway_side(catalogue: MapCatalogue, id: String, where: Dictionary)
 	var beyond: String = str(where.get("beyond", ""))
 	var led_to: Array[String] = []
 	for side: String in open:
-		for target: Variant in (exits[side] as Dictionary).get("outgoing", []):
-			var room: Dictionary = catalogue.rooms.get(str(target), {})
-			if names_room(beyond, str(room.get("name", ""))) and not side in led_to:
+		for target: String in catalogue.known_outgoing(id, side):
+			if names_room(beyond, catalogue.room_table.name_of(target)) and not side in led_to:
 				led_to.append(side)
 	if not led_to.is_empty():
 		return led_to[0] if led_to.size() == 1 else ""
@@ -430,7 +429,7 @@ static func names_room(words: String, name: String) -> bool:
 	return false
 
 static func exits_towards(catalogue: MapCatalogue, id: String, side: String) -> bool:
-	var exits: Dictionary = catalogue.rooms[id].get("exits", {})
+	var exits: Dictionary = catalogue.room_table.exits(id)
 	return exits.has(side) and MapPresentation.visible_exit(exits[side])
 
 static func snippet(text: String, found: RegExMatch) -> String:

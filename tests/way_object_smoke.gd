@@ -17,7 +17,7 @@ const WayFixture = preload("res://tests/way_fixture.gd")
 
 class FakeDoors extends WayFixture.FakeDoors:
 	func key_of(catalogue: MapCatalogue, id: String) -> String:
-		return str(catalogue.rooms[id].get("server_id", ""))
+		return catalogue.room_table.server_of(id)
 
 var sides := SideDraw.new()
 
@@ -89,8 +89,8 @@ func run() -> void:
 									"%s: the leaf is as large as the row's leaf.size %s (%s)" % [said, want, leaf_box.size])
 	# Finding from the other room clears the cover at once, on the same node; opening clears the window.
 	var catalogue := MapCatalogue.new()
-	catalogue.rooms["3"] = {"server_id": "S3"}
-	catalogue.rooms["4"] = {"server_id": "S4"}
+	catalogue.room_table.add(room_record("3", {"server_id": "S3"}))
+	catalogue.room_table.add(room_record("4", {"server_id": "S4"}))
 	var doors := FakeDoors.new()
 	holder.add_child(doors)
 	DiscoveryPolicy.of(catalogue).configure(catalogue, {}, true)
@@ -126,7 +126,7 @@ func run() -> void:
 	(bent["faces"] as Dictionary).erase("b")
 	bent["leaf"]["hinge"] = "a"      # FIX.907: a one-face row's seat is its one face (set_walls() writes no hinge that is no face of the row)
 	(bent["faces"]["a"] as Dictionary)["far"] = "4"
-	catalogue.rooms["4"]["name"] = "A Far Room"
+	catalogue.room_table.set_name_of("4", "A Far Room")
 	var one: WayObject = WayObject.make(bent, "a")
 	check(one != null and WayObject.make(bent, "b") == null, "a one-face row: its one face draws it")
 	holder.add_child(one)
@@ -254,8 +254,8 @@ func check_creation_orders(row: Dictionary) -> void:
 	const DoorStateScript = preload("res://src/runtime/features/door_state.gd")
 	for order: String in ["ways first", "door state first", "way made first, joined after"]:
 		var catalogue := MapCatalogue.new()
-		catalogue.rooms["3"] = {"server_id": "S3"}
-		catalogue.rooms["4"] = {"server_id": "S4"}
+		catalogue.room_table.add(room_record("3", {"server_id": "S3"}))
+		catalogue.room_table.add(room_record("4", {"server_id": "S4"}))
 		DiscoveryPolicy.of(catalogue).configure(catalogue, {}, false)
 		var holder := Node3D.new()
 		root.add_child(holder)
@@ -326,7 +326,7 @@ func build_map() -> MapCatalogue:
 	LayoutOrder.add_room(map, "1", Vector3i(0, 0, 0), "INDOORS", {}, {"area": "Delving"})
 	LayoutOrder.add_room(map, "2", Vector3i(1, 0, 0), "INDOORS", {}, {"area": "Delving"})
 	for pair: Array in [["1", "east", "2"], ["2", "west", "1"]]:
-		map.rooms[pair[0]]["exits"][pair[1]] = {"flags": ["EXIT", "DOOR"], "door_flags": [], "door_name": "door", "outgoing": [pair[2]]}
+		map.room_table.set_exit(pair[0], pair[1], {"flags": ["EXIT", "DOOR"], "door_flags": [], "door_name": "door", "outgoing": [pair[2]]})
 	return map
 
 ## A kit, slab, thicket and plug row, each on a built room: the leaf is its look's pieces (a Door leaf, or a made/piece/growth_look meta),

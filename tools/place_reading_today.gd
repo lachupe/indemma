@@ -32,7 +32,7 @@ const TOLERANCE: float = 0.01
 func stands(catalogue: MapCatalogue) -> Dictionary:
 	var layout: MapLayout = catalogue.layout
 	var result: Dictionary = {}
-	for id: Variant in catalogue.rooms:
+	for id: Variant in catalogue.room_table.ids():
 		var room: String = str(id)
 		var frame: StringName = layout.frame_of(room)
 		var local: Vector3 = layout.local_position(room)
@@ -59,10 +59,10 @@ func rooms_of(catalogue: MapCatalogue, overlay: MapOverlay, members: Array) -> D
 		var centre: Vector2 = layout.centre_of(id)
 		var dims: Vector2 = layout.dims_of(id)
 		rooms[OverlayKeys.stable_key(catalogue, id)] = {
-			"name": str(catalogue.rooms[id].get("name", "")), "terrain": catalogue.field(id, "terrain", ""),
+			"name": catalogue.room_table.name_of(id), "terrain": catalogue.field(id, "terrain", ""),
 			"sky": SkyRule.on(catalogue, overlay, layout).sky(id), "space": str(layout.space_of(id)),
 			"masonry": str(overlay.resolve(catalogue, id).get("masonry", CaveRule.default_family(str(catalogue.field(id, "terrain", ""))))),
-			"mm": catalogue.rooms[id]["map_position_enu"], "at": [centre.x, centre.y], "storey": layout.storey_of(id),
+			"mm": catalogue.room_table.position(id), "at": [centre.x, centre.y], "storey": layout.storey_of(id),
 			"size": [dims.x, dims.y], "elevation": layout.ground.raise_of(id),
 			"height": RectIndex.room_transform(layout, id, layout.space_of(id)).origin.y,
 		}
@@ -113,7 +113,7 @@ func _initialize() -> void:
 		var ends: Dictionary = {}
 		for end: String in ["anchor", "entrance"]:
 			var id: String = str(record.get(end, ""))
-			ends[end] = OverlayKeys.stable_key(catalogue, id) if catalogue.rooms.has(id) else ""
+			ends[end] = OverlayKeys.stable_key(catalogue, id) if catalogue.room_table.has(id) else ""
 		dumped[name] = {"anchor": ends["anchor"], "entrance": ends["entrance"],
 			"display": str(record.get("display", "")), "rooms": rooms}
 	var file := FileAccess.open(out, FileAccess.WRITE)
@@ -155,7 +155,7 @@ func _initialize() -> void:
 			if own.has(id):
 				own_moved += 1
 			else:
-				outside.append({"key": OverlayKeys.stable_key(other, id), "name": str(other.rooms[id].get("name", "")),
+				outside.append({"key": OverlayKeys.stable_key(other, id), "name": other.room_table.name_of(id),
 					"space": str(before[id][1]), "was": said(before[id]), "is": said(after.get(id, []))})
 		var warnings: Array = []
 		for warning: String in other.layout.warnings:

@@ -20,7 +20,7 @@ static func way_key(ops: GeometryOps, entry: Dictionary, room: String, direction
 
 static func origin_now(ops: GeometryOps, id: StringName) -> Vector2:
 	var room: String = front_room(ops, id)
-	if room.is_empty() or not ops.catalogue.rooms.has(room):
+	if room.is_empty() or not ops.catalogue.room_table.has(room):
 		return Vector2.ZERO
 	if not ops._pending_rooms.has(room):
 		return ops.layout.centre_of(room)
@@ -105,7 +105,7 @@ static func far_door_warning(ops: GeometryOps, id: StringName, at: Vector2, size
 		return ""
 	var door: String = front_room(ops, id)
 	return "%s stands %d cells from its way in, %s: walking in jumps, and with that room out of view the miniature is drawn as a flat tile. Move that room next to it (mset), or the Portal (sset)." % [
-		ops.space_name(id), roundi(off / Grid.SIZE), ops.label_of([door]) if ops.catalogue.rooms.has(door) else door]
+		ops.space_name(id), roundi(off / Grid.SIZE), ops.label_of([door]) if ops.catalogue.room_table.has(door) else door]
 
 static func size_footprint(ops: GeometryOps, size: Vector2, sel: EditSelection) -> GeometryOps.OpResult:
 	if size.x <= 0.0 or size.y <= 0.0:
@@ -123,7 +123,7 @@ static func portal_of(ops: GeometryOps, id: StringName, room: String, direction:
 static func portal_line(ops: GeometryOps, portal: Dictionary) -> String:
 	var at: Vector2 = portal.get("at", Vector2.ZERO)
 	var room: String = str(portal["room"])
-	return "%s%s %s · %s · %s · at %s, %s" % ["front: " if bool(portal["front"]) else "", ops.label_of([room]) if ops.catalogue.rooms.has(room) else room,
+	return "%s%s %s · %s · %s · at %s, %s" % ["front: " if bool(portal["front"]) else "", ops.label_of([room]) if ops.catalogue.room_table.has(room) else room,
 		portal["dir"], portal["look"], portal.get("by", ""), snappedf(at.x, 0.01), snappedf(at.y, 0.01)]
 
 static func list_portals(ops: GeometryOps, sel: EditSelection) -> GeometryOps.OpResult:
@@ -205,7 +205,7 @@ static func no_portal(ops: GeometryOps, id: StringName, room: String, direction:
 	for portal: Dictionary in ops.layout.portals_of(id):
 		keys.append(str(portal["key"]))
 	return GeometryOps.refused(&"invalid_value", "%s has no way in from %s %s; its Portals: %s." % [ops.space_name(id),
-		ops.label_of([room]) if ops.catalogue.rooms.has(room) else room, direction, ", ".join(keys) if not keys.is_empty() else "none"], [room], sel)
+		ops.label_of([room]) if ops.catalogue.room_table.has(room) else room, direction, ", ".join(keys) if not keys.is_empty() else "none"], [room], sel)
 
 static func set_front(ops: GeometryOps, room: String, direction: String, sel: EditSelection) -> GeometryOps.OpResult:
 	var id: StringName = ops.target_space(sel)

@@ -174,7 +174,7 @@ static func present(keys: Variant, catalogue: MapCatalogue) -> Array[String]:
 	var result: Array[String] = []
 	if keys is Array:
 		for key: Variant in keys:
-			if key is String and (catalogue == null or catalogue.rooms.has(key)):
+			if key is String and (catalogue == null or catalogue.room_table.has(key)):
 				result.append(key)
 	return result
 

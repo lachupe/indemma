@@ -65,12 +65,14 @@ func check_said_up_a_tree() -> void:
 	var up: Dictionary = {"flags": ["EXIT"], "outgoing": ["11", "12"]}
 	var down: Dictionary = {"flags": ["EXIT"], "outgoing": ["10"]}
 	var catalogue := MapCatalogue.new()
-	catalogue.rooms = {
+	var given: Dictionary = {
 		"10": {"name": "Muddy Path", "fields": {"terrain": ["FOREST"]}, "exits": {"up": up}},
 		"11": {"name": "Thick Boughs", "fields": {"terrain": ["FOREST"]}, "exits": {"down": down}},
 		"12": {"name": "A Wide Branch", "fields": {"terrain": ["FOREST"]}, "exits": {"down": down}},
 		"13": {"name": "On a Flet", "fields": {"terrain": ["FOREST"]}, "exits": {}},
 	}
+	for id: String in given:
+		catalogue.room_table.add(room_record(id, given[id]))
 	var said := MapOverlay.new()
 	said.data["rooms"] = {"12": {"up_a_tree": false}, "13": {"up_a_tree": true}}
 	check(RoomFacts.climbed_into_tree(catalogue, "11") and RoomFacts.climbed_into_tree(catalogue, "12"),
@@ -91,7 +93,7 @@ func check_map(map_path: String) -> void:
 	var differ: PackedStringArray = []
 	var aloft: int = 0
 	var units: int = 0
-	for id: Variant in catalogue.rooms:
+	for id: Variant in catalogue.room_table.ids():
 		var room: String = str(id)
 		var up: bool = RoomFacts.stands_aloft(catalogue, overlay, room)
 		var unit: bool = MapLayout.unit_room(layout, room)
@@ -110,5 +112,5 @@ func check_map(map_path: String) -> void:
 		if str(RoomFacts.side_facts(catalogue, room)) != str(RoomFacts.side_facts(catalogue, room)):
 			differ.append("%s side_facts" % room)
 	check(differ.is_empty(), "every one of %d rooms has the same facts through MapRoomView and RoomFacts%s"
-		% [catalogue.rooms.size(), "" if differ.is_empty() else ": " + ", ".join(differ.slice(0, 20))])
+		% [catalogue.room_table.size(), "" if differ.is_empty() else ": " + ", ".join(differ.slice(0, 20))])
 	check(aloft > 0 and units > 0, "some rooms stand aloft (%d) and some are of one cell (%d)" % [aloft, units])

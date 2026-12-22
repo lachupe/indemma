@@ -49,7 +49,7 @@ func run() -> void:
 
 	check(app.auto_connect, "pass --mmapper=ws://host:port so the link opens on start")
 	await until(func() -> bool: return app.catalogue != null, 60.0, "the map to load")
-	print("map loaded: %d rooms" % app.catalogue.rooms.size())
+	print("map loaded: %d rooms" % app.catalogue.room_table.size())
 
 	await until(func() -> bool: return app.link.state == "connected", 10.0, "the MMapper link")
 	print("link connected to " + app.link.url)
@@ -107,7 +107,7 @@ func run() -> void:
 	app.session_controller.sink.send("_map goto 1")
 	await until(func() -> bool: return not moves.is_empty(), 15.0, "a position change")
 	await until(func() -> bool: return app.body_view.current != start_room, 5.0, "the scene to follow it")
-	print("moved: %s -> %s (%s)" % [start_room, app.body_view.current, app.catalogue.rooms[app.body_view.current]["name"]])
+	print("moved: %s -> %s (%s)" % [start_room, app.body_view.current, app.catalogue.room_table.name_of(app.body_view.current)])
 	check(app.body_view.current == app.readers.map_match.resolve_room(app.catalogue, moves.back()),
 		"the scene is standing in the room MMapper reported")
 

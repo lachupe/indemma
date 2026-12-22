@@ -97,7 +97,7 @@ const ON_WATER: String = "on_water"
 static func stand(root: LocalSpaceRoot, front: Dictionary, origin: Vector3i) -> bool:
 	var layout: MapLayout = root.catalogue.layout
 	var room: String = root.outside_room()
-	if root.icon == null or room.is_empty() or not root.catalogue.rooms.has(room) or layout.frame_of(room) != MapLayout.WORLD:
+	if root.icon == null or room.is_empty() or not root.catalogue.room_table.has(room) or layout.frame_of(room) != MapLayout.WORLD:
 		return false
 	var direction := TypedRead.text(root.entry, "dir")
 	var placed: Transform3D
@@ -143,7 +143,7 @@ static func add_gate(root: LocalSpaceRoot, front: Dictionary, origin: Vector3i) 
 	var layout: MapLayout = root.catalogue.layout
 	var room: String = root.outside_room()
 	var path: String = NatureKit.path_of(str(front.get("gate", "")))
-	if room.is_empty() or not root.catalogue.rooms.has(room) or layout.frame_of(room) != MapLayout.WORLD or not ResourceLoader.exists(path):
+	if room.is_empty() or not root.catalogue.room_table.has(room) or layout.frame_of(room) != MapLayout.WORLD or not ResourceLoader.exists(path):
 		return null
 	var gate := PortalIcon.new()
 	gate.name = "CityGate"

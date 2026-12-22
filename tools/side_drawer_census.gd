@@ -101,7 +101,7 @@ static func census(catalogue: MapCatalogue, listed: bool = false) -> Dictionary:
 		report[drawer] = {"count": 0, "by_place": {"land": 0, "small": 0, "local": 0}, "examples": []}
 	var ways: Dictionary = {}
 	var old: Dictionary = {}
-	for id: String in catalogue.rooms:
+	for id: String in catalogue.room_table.ids():
 		var exits: Dictionary = catalogue.exits_of(id)
 		var place: String = ""
 		for side: int in range(Grid.SIDES.size()):
@@ -122,7 +122,7 @@ static func census(catalogue: MapCatalogue, listed: bool = false) -> Dictionary:
 				(row["examples"] as Array).append("%s:%s" % [id, Grid.SIDES[side]])
 	report["ways"] = ways
 	report["old_builders"] = old
-	report["all_sides"] = catalogue.rooms.size() * Grid.SIDES.size()
+	report["all_sides"] = catalogue.room_table.size() * Grid.SIDES.size()
 	if listed:
 		report["client_sides"] = rows
 		report["old_sides"] = old_rows

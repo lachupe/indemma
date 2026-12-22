@@ -108,7 +108,7 @@ static func entries_of(map: MapCatalogue, overlay: MapOverlay) -> Dictionary[Str
 		if not entry is Dictionary or not (entry as Dictionary).get("ground_cover") is Dictionary:
 			continue
 		var key: String = str(id)
-		if not map.rooms.has(key) or str(map.field(key, "terrain", "FIELD")) in NO_COVER_TERRAINS:
+		if not map.room_table.has(key) or str(map.field(key, "terrain", "FIELD")) in NO_COVER_TERRAINS:
 			continue
 		var cover: Dictionary = (entry as Dictionary)["ground_cover"]
 		var family: String = str(cover.get("family", ""))
@@ -166,7 +166,7 @@ func rebuild() -> void:
 	_cover_rooms = cover_rooms_of(window.desired)
 	covered.clear()
 	skipped.clear()
-	var here: Vector3 = window.center(window.current) if window.catalogue.rooms.has(window.current) else Vector3.ZERO
+	var here: Vector3 = window.center(window.current) if window.catalogue.room_table.has(window.current) else Vector3.ZERO
 	var near: Array[String] = []
 	for id: String in _cover_rooms:
 		if not policy.mapped(id):

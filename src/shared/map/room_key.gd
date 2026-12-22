@@ -83,7 +83,7 @@ static func memory(server_id: String, id: String) -> String:
 ## room by and what its procedural appearance is seeded from (OverlayKeys.stable_key()): `mume:<server id>`, else
 ## MapCatalogue.unserved_key() (MapCatalogue.stable_key() is the one maker; FIX.915: never the map file's hash).
 static func of(catalogue: MapCatalogue, id: String, purpose: Purpose) -> String:
-	var server_id: String = str(catalogue.rooms[id].get("server_id", "")) if catalogue.rooms.has(id) else ""
+	var server_id: String = catalogue.room_table.server_of(id) if catalogue.room_table.has(id) else ""
 	match purpose:
 		Purpose.PORTABLE:
 			return catalogue.stable_key(id)
@@ -106,15 +106,15 @@ static func resolve(catalogue: MapCatalogue, key: String, purpose: Purpose = Pur
 		return ""
 	match kind_of(key):
 		Kind.SERVER:
-			return str(catalogue.server_ids.get(key.trim_prefix(SERVER_PREFIX), ""))
+			return catalogue.room_table.by_server(key.trim_prefix(SERVER_PREFIX))
 		Kind.LINEAGE:
 			return catalogue.room_of_key(key, source) if purpose != Purpose.PROFILE else ""
 		Kind.LOCAL:
 			if purpose == Purpose.PROFILE:
 				var id: String = profile_id(key)
-				return id if catalogue.rooms.has(id) else ""
+				return id if catalogue.room_table.has(id) else ""
 			return catalogue.room_of_key(key)
 		Kind.MAP_WORD:
 			var named: String = key.trim_prefix(MAP_PREFIX)
-			return named if catalogue.rooms.has(named) else ""
-	return key if purpose != Purpose.PROFILE and catalogue.rooms.has(key) else ""
+			return named if catalogue.room_table.has(named) else ""
+	return key if purpose != Purpose.PROFILE and catalogue.room_table.has(key) else ""
