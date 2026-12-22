@@ -353,7 +353,6 @@ var _kept_looked_ms: int = 0
 var _dirty_since_ms: int = -1
 var _building: bool = false
 static var shown_through: Dictionary[String, bool] = {}
-static var started_warm: bool = false
 
 ## Whether this run warms the shaders up here: `--warm-up=on` or `=off` after `--` decides; otherwise the stored
 ## setting of Game > Graphics… where it is on or off (decided()); otherwise default_on()
@@ -1003,7 +1002,6 @@ func begin(force: bool = false) -> void:
 ## stage; the set is empty and done, so neither the load nor the first view is held.
 func _begin_warm() -> void:
 	warm_start = true
-	started_warm = true
 	var all_later: Array[Dictionary] = []
 	all_later.append_array(_queue)
 	all_later.append_array(_later)

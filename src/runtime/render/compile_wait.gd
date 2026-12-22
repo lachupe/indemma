@@ -13,7 +13,7 @@ var rounds_done: int = 0
 var _clock: WorkerClock = WorkerClock.new()
 var _marker: int = -1
 var _marker_low: int = -1
-var _let_go: PackedInt64Array = []
+static var _let_go: PackedInt64Array = []
 var _begun: bool = false
 var _since_ms: int = 0
 var _asked_since: int = 0
@@ -84,7 +84,12 @@ func through(now: int = Time.get_ticks_msec()) -> bool:
 		return true
 	if _marker >= 0:
 		if not (WorkerThreadPool.is_task_completed(_marker) and (_marker_low < 0 or WorkerThreadPool.is_task_completed(_marker_low))):
-			return false
+			if _rounds == 0 or now - _waited_since_ms <= cap_ms:
+				return false
+			_let_go_markers()
+			timed_out = true
+			_begun = false
+			return true
 		_let_go_markers()
 		_marker_done_ms = now
 		marker_ms = now - _waited_since_ms
@@ -140,7 +145,7 @@ func _let_go_markers() -> void:
 	_collect()
 
 
-func _collect() -> void:
+static func _collect() -> void:
 	var out: PackedInt64Array = []
 	for task: int in _let_go:
 		if WorkerThreadPool.is_task_completed(task):

@@ -20,8 +20,7 @@ const BUDGET_HARD_MS: float = 1000.0
 const MEASURE_FRAMES: int = 12
 const PIECES_FRAMES: int = 2
 const WARM_LEAST_MS: int = 300
-const COLD_ROUNDS: int = 2
-const WARM_ROUNDS: int = 1
+const WARM_ROUNDS: int = 2
 const WARM_CAP_MS: int = 300000
 const WAIT_LINE_MS: int = 1000
 enum Render {UNASKED, ASKED, DREW, BLANK}
@@ -305,7 +304,7 @@ func update(centre: Vector2) -> void:
 func warm_step() -> void:
 	if warm_stage == 0:
 		if compiled_ahead():
-			warmed("ahead")
+			warm_done("ahead")
 		else:
 			show_pieces()
 		return
@@ -313,22 +312,19 @@ func warm_step() -> void:
 	if compiled_ahead():
 		_wait.finish()
 		drop_pieces()
-		warmed("ahead")
+		warm_done("ahead")
 		return
 	if Engine.get_frames_drawn() - _pieces_frame < PIECES_FRAMES:
 		return
 	if not _wait_asked:
 		_wait_asked = true
 		_wait.cap_ms = WARM_CAP_MS
-		_wait.begin_rounds(rounds(), _warm_began_ms, WARM_LEAST_MS)
+		_wait.begin_rounds(WARM_ROUNDS, _warm_began_ms, WARM_LEAST_MS)
 		return
 	if not _wait.through():
 		return
 	drop_pieces()
-	warmed("capped" if _wait.timed_out else ("stamp" if ShaderWarmup.started_warm else "pieces"))
-
-static func rounds() -> int:
-	return WARM_ROUNDS if ShaderWarmup.started_warm else COLD_ROUNDS
+	warm_done("capped" if _wait.timed_out else "pieces")
 
 func drop_pieces() -> void:
 	for piece: MeshInstance3D in _warm_pieces:
@@ -366,11 +362,11 @@ func say_wait() -> void:
 		return
 	_wait_said_ms = now
 	ShaderWarmup.report_shader("land_wait", "round=%d of %d waited_ms=%d threads=%d unbroken=%d in_long_runs=%d %s long_jobs=[%s]" % [
-		_wait.rounds_done + 1, rounds(), now - _warm_began_ms, Workers.pool_threads(), _wait.clock().unbroken(), _wait.clock().in_long_runs(),
+		_wait.rounds_done + 1, WARM_ROUNDS, now - _warm_began_ms, Workers.pool_threads(), _wait.clock().unbroken(), _wait.clock().in_long_runs(),
 		compile_words(),
 		"; ".join(Workers.take_long_jobs(WorkerClock.LONG_MS))])
 
-func warmed(way: String) -> void:
+func warm_done(way: String) -> void:
 	var now: int = Time.get_ticks_msec()
 	warm_stage = 2
 	StartLadder.leave(StartLadder.LAND_VARIANTS)
@@ -378,8 +374,7 @@ func warmed(way: String) -> void:
 	stats["warm_way"] = way
 	ShaderWarmup.report_shader("land_warm", "done variants LAND_BAKE %s way=%s ms=%d %s" % [_sampled_variant, way, now - _warm_began_ms, compile_words()])
 	print("LandBake: its shader variants %s; bakes from %d ms after its setup" % [
-		{"ahead": "were compiled by the warm-up", "stamp": "were drawn from the caches behind hidden pieces (the start's stamp)",
-			"capped": "may still be compiling (the wait hit its cap)"}.get(way, "compiled behind hidden pieces"), now - _warm_began_ms])
+		{"ahead": "were compiled by the warm-up", "capped": "may still be compiling (the wait hit its cap)"}.get(way, "compiled behind hidden pieces"), now - _warm_began_ms])
 
 static func compile_words() -> String:
 	var at_draw: int = RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_DRAW)
