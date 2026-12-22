@@ -61,3 +61,7 @@ Implemented: nothing yet
 Validation: none
 Next action: a fresh reader checks the record (ADR 0371), then build
 Blockers / unverified: whether 8t can tell a room's kinds apart without a larger change was not looked at
+
+## Also with this ticket: the hand layers' declared fields
+
+FIX.1402 (unwatched layers) declares parts of hand layers as <file>#<part> with their fields typed by hand (bake_inputs.FIELD_PARTS, 8 entries, picked()), and a test compares them with what the readers ask for. When bake/shared/keyed_table.py learns documents with several sections (rules.json needs that anyway), the readers of those parts take the adapter too: it records exactly what was read, so the list, picked() and that test are deleted. Readers: side_hand.sea_cliffs(), side_city.town_edges(), plan_world.load_world(), desolation.record(), road_surfaces, cave_shell space and rooms, land_inputs.palette(), regions.land_of_room(). It changes files of steps 5 and 7, so it rides in a bake that wakes the land anyway.
