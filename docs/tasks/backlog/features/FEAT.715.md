@@ -131,3 +131,7 @@ Contract command-state.md checked from the UI side; the libraries session takes 
 ## Note 2026-12-22
 
 The core half is ready: indemma-libs feat/715-command-list-1222 @ 057e8ef9a7, reviewed twice, contract corrected (<storage>/topics/feat-715/command-state.md): dropped only while the line cannot reach MUME, refused count, reason quote, 'fits two commands' leaves both unclear. The UI half (ui.md) starts after merge/client-1222 has landed, because both change the buttons and the console.
+
+## Step 2 joined with the review batch 2026-12-22
+
+indemma-libs fix/1332-new-session-1222 @ 8616a94ea431fc6ea462a616a0384b0c87b37935 holds FIX.1406, FIX.1330, the review batch, step 2 and FIX.1332. MMapper.Command.State is unchanged in shape. The protocol text is section 38 on the client branch docs/command-list-protocol-1222 @ d63f5da32b.
