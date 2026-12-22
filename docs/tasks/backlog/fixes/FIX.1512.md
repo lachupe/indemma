@@ -30,7 +30,9 @@ and says why; everything else goes on, also in a fight.
 ## Agreed proposal, 2026-12-22 (UX & UI with the C++ session and the Tests role)
 
 1. One owner of "the carried list is in doubt": `CharItems` (carried_doubted, beside _doubted for containers). Set by a deal, by a costly
-   operation that may have gone through, by an item event that moves a carried thing and by a meal. Cleared only by a whole listing, never by a
+   operation that may have gone through, by an item event that moves a carried thing (a gain too: 11 of 120 were not listed first), and by
+   MMapper.Char.Command (CharItems.command_observed) for eat, butcher and cook unless refused. Theft, burning out and crumbling give no sign,
+   so the poll stays. Cleared only by a whole listing, never by a
    cut one. FIX.1511's flag in TradeWindows moves there; both windows read it.
 2. One place asks for the list, whether the shop is open or not, by a quiet read (MMapper turns the pages; a refusal is asked again).
 3. In doubt, a word that another carried thing also answers to is not sent: Sell, Offer, Mend, Resize, drop, give, put, wear, wield, use. The
@@ -39,16 +41,18 @@ and says why; everything else goes on, also in a fight.
 5. Core, FEAT.715: it publishes the listing and the deal and does not judge the client's rows. Step 5 reads purse and pack only after an UNCLEAR
    costly command; when it is built the client stops asking in that case. A clear deal stays the client's to read again. Step 4 will queue a read
    asked too early, and the client's asking again goes then. Nothing is built twice.
-6. Later, not needed for this: an item event "sell", and one for eat and drink, from the core; a keeper with sell, numbers and a pager in the
-   play server's stand-in (FEAT.707), one plan outside the gate.
+6. Core events for eat and drink are not needed (item 1). Once FEAT.707 is on main, on this ticket's branch: the stand-in lists a new thing
+   first, knows "2.helm" and says "You don't have that" (about 20 lines in tools/play_server/stand_in.py), a keeper with sell with recorded words
+   after it, and one plan under tools/play_tests, run only by `tools/play_server.py check NAME`.
 
 Order: FIX.1511 lands with or after the Client branch; this ticket builds on it, one branch, no core change, no bake.
+Needs indemma-libs 3b9f3ba4: an older core can end a quiet read on somebody else's line.
 
 ## Acceptance
 
 - In every row of the test table the thing the second command takes is the one the player clicked, or nothing is sent and the window says why.
 - After get, remove and receive the next word is right without a new listing.
-- With the shop closed the list is read again too, and nothing stays held back once it has come.
+- With the shop closed the list is read again too (FIX.1511 asks only while the shop is open), and nothing stays held back once it has come.
 - In a fight a thing with no namesake can still be used, dropped and wielded.
 
 ## Validation
