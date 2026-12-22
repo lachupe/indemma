@@ -115,17 +115,22 @@ arch are laid out of the kit's own `gate-open`, lightened to the white of the st
 | `balustrade-run`, `balustrade-post` | 2.0 x 1.0 x 0.3; 0.4 x 0.4 x 1.15 | two runs a bay, a post over each joint of the 4 m grid; it covers the last 0.2 of the runs beside it |
 | `bay-half`, `panel-half` | 2.0 x 4.15 x 0.6; 2.0 x 4.15 x 0.15 | beside a way, half with half. Same profile and same stone at the joints as the whole bay |
 | `band`, `band-corner` | 4.0 x 0.3 x 0.08; 0.08 x 0.3 x 0.08 | the carved leaves of the upper floor line, back on Z = 0 against the bay's flat top or the arch's face, foot at 3.85. The pattern repeats each 4 m. In an inner corner two bands cut into each other as a mitre; round an outer corner the corner piece closes the gap |
-| `eave-strut` | 0.14 x 1.75 x 0.9 | dark wood on the joints of the 4 m grid, back on Z = 0 against the wall, Y = 0 at the wall's top. Its tip meets the underside of the elven eave 1.16 from the wall's line |
+| `eave-strut` | 0.14 x 1.75 x 0.9 | dark wood on the joints of the 4 m grid, wall face on Z = 0, Y = 0 at the wall's top. It hangs 1.47 down, reaches 0.88 out and rises 0.28, where the underside of the elven eave runs |
 
-Its green stands apart in `assets/house_parts/rivendell_green/` (`tools/blender/rivendell_green.py`): leaf cards on thin stems, one cut-out material and one picture a file, at most 500 triangles. The leaves are
-the hazel sprays of `tevy-shrubs`, the flowers those of the MegaKit's bush, both CC0, in muted colours. The game draws them as it draws that bush (`palette_cutout.gdshader`): both faces, alpha scissor, no wind.
+Its green stands apart in `assets/house_parts/rivendell_green/` (`tools/blender/rivendell_green.py`): leaf cards on thin stems, at most 500 triangles a piece. All pieces name one picture, `leaves.png`,
+which `tools/blender/drawn_leaves.py` draws: lobed ivy, rose leaves, full pale roses, small white blossom, herbs. The game draws them as cut-outs (`palette_cutout.gdshader`): both faces, alpha scissor, no wind.
+Every piece looks to -Z and keeps to its side of the stone; the script stops if one leaves its place.
 
-| Piece | Stands |
-|---|---|
-| `green-pier-ivy`, `green-pier-rose` | on a pier's axis, seen from -Z; they fan out over the spandrel and stay clear of the arch. The rose reaches 4.6, so only under an upper floor |
-| `green-wall-ivy`, `green-wall-rose` | back on Z = 0 against the wall, 1.25 wide, on a joint of the 4 m grid, half a metre from a window |
-| `green-post-a`, `green-post-b` | on a balustrade post, hanging 1.0 or 0.5 below its foot |
-| `green-bed-white`, `green-bed-rose` | a stone box 1.2 x 0.4 x 0.3, back on Z = 0, at a pier's foot or a wall |
+| Piece | Size | Height (Y) | Stands |
+|---|---|---|---|
+| `green-pier-ivy`, `green-pier-rose` | 1.95 x 4.55 x 0.57; 1.64 x 4.54 x 0.59 | 0.05 to 4.60; 0.05 to 4.59 | on a pier's axis. Fans out over the spandrel, stays off the arch's opening. Goes through to the next floor |
+| `green-through-ivy`, `green-through-rose` | 1.58 x 4.59 x 0.59; 1.54 x 4.59 x 0.57 | 0.01 to 4.60; 0.01 to 4.60 | on a wall, from floor to floor. Its two stems stand at 0.12 left and right at both ends, as those of the pier and wall pieces do at theirs, so one follows the other |
+| `green-wall-ivy`, `green-wall-rose` | 1.58 x 3.35 x 0.57; 1.59 x 3.71 x 0.54 | 0.01 to 3.36; 0.01 to 3.72 | on a wall, thinning out at the top: on the ground, or on an upper floor over a pier or through piece of its kind, never by itself |
+| `green-hang-eave` | 1.61 x 2.12 x 0.42 | -2.12 to -0.00 | hangs from the top of a wall (Y = 0) |
+| `green-hang-rail` | 2.09 x 1.88 x 0.49 | -0.61 to 1.27 | over a balustrade run, on the run's own pivot, hanging out over the edge |
+| `green-post-a`, `green-post-b` | 1.11 x 2.21 x 0.51; 1.05 x 1.54 x 0.52 | -0.93 to 1.27; -0.28 to 1.26 | on a balustrade post's own pivot: ivy, rose |
+| `green-bed` | 1.20 x 0.48 x 0.85 | 0.00 to 0.48 | a flat bed round the front of a pier's foot, on the pier's axis |
+| `green-box` | 1.38 x 0.55 x 0.51 | 0.00 to 0.55 | a low stone box against a wall |
 
 ## Dwarven stairs
 

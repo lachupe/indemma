@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import math
 import struct
 import unittest
 from pathlib import Path
@@ -8,11 +9,26 @@ from typing import ClassVar
 
 import numpy as np
 
+from bake.shared.grid import LEVEL_HEIGHT
 from tools.house_lab import part_mesh
 
 FOLDER = Path(__file__).resolve().parents[1] / "assets" / "house_parts" / "rivendell"
 GREEN = FOLDER.with_name("rivendell_green")
-GREEN_CAP = 500
+GREEN_CAP, GREEN_PICTURE = 500, "leaves.png"
+GREEN_BOXES = {
+    "green-pier-ivy": ((-0.963, 0.05, -0.769), (0.983, 4.599, -0.201)),
+    "green-pier-rose": ((-0.848, 0.046, -0.792), (0.792, 4.591, -0.2)),
+    "green-wall-ivy": ((-0.794, 0.01, -0.571), (0.791, 3.362, 0.0)),
+    "green-wall-rose": ((-0.796, 0.013, -0.537), (0.795, 3.719, 0.0)),
+    "green-through-ivy": ((-0.78, 0.009, -0.587), (0.799, 4.599, 0.0)),
+    "green-through-rose": ((-0.763, 0.005, -0.575), (0.774, 4.6, -0.002)),
+    "green-hang-eave": ((-0.8, -2.124, -0.453), (0.812, -0.004, -0.036)),
+    "green-hang-rail": ((-1.007, -0.606, -0.487), (1.083, 1.273, 0.002)),
+    "green-post-a": ((-0.524, -0.934, -0.64), (0.582, 1.271, -0.131)),
+    "green-post-b": ((-0.571, -0.283, -0.644), (0.482, 1.262, -0.126)),
+    "green-bed": ((-0.6, 0.0, -1.12), (0.6, 0.484, -0.27)),
+    "green-box": ((-0.686, 0.0, -0.507), (0.69, 0.548, 0.0)),
+}
 CAPS = {"bay-plain": 400, "bay-window": 900, "pier": 600, "arch": 1400, "balustrade-run": 600, "balustrade-post": 600, "panel": 400, "panel-window": 400,
         "bay-half": 400, "panel-half": 400, "band": 600, "band-corner": 200, "eave-strut": 300}
 BOXES = {
@@ -26,6 +42,8 @@ BOXES = {
 FAMILIES = (("bay-plain", "bay-window", "bay-half"), ("panel", "panel-window", "panel-half"), ("band",))
 OPENINGS = {"bay-window": (-0.41, -0.26), "panel-window": None}
 HALF, SILL, SPRING = 0.9, 1.1, 2.2
+NEAR = 0.005
+RAILS = (0.14, 0.85)
 
 
 def header(path: Path) -> dict:
@@ -36,6 +54,35 @@ def header(path: Path) -> dict:
 def profile(mesh: list[dict], x: float) -> set[tuple[float, float]]:
     points = np.concatenate([each["vertices"] for each in mesh])
     return {(round(float(y), 3), round(float(z), 3)) for _, y, z in points[np.abs(points[:, 0] - x) < 1e-4]}
+
+
+def pieces(mesh: list[dict]) -> list[np.ndarray]:
+    points = np.concatenate([each["vertices"] for each in mesh])
+    spots: dict[tuple, int] = {}
+    ids = [spots.setdefault(tuple(spot), len(spots)) for spot in np.round(points, 4).tolist()]
+    above = list(range(len(spots)))
+
+    def root(i: int) -> int:
+        while above[i] != i:
+            above[i] = above[above[i]]
+            i = above[i]
+        return i
+
+    start = 0
+    for each in mesh:
+        for corners in each["triangles"] + start:
+            first = root(ids[corners[0]])
+            for corner in corners[1:]:
+                above[root(ids[corner])] = first
+        start += len(each["vertices"])
+    owners = np.array([root(i) for i in ids])
+    return [points[owners == own] for own in sorted(set(owners.tolist()))]
+
+
+def window_ring(mesh: list[dict]) -> set[tuple[float, float]]:
+    points = np.concatenate([each["vertices"] for each in mesh])
+    flat = points[np.abs(points[:, 2]) < 1e-4]
+    return {(round(float(x), 3), round(float(y), 3)) for x, y, _ in flat if abs(x) < 1.5 and SILL - 0.01 < y < 3.5}
 
 
 def covered(corners: np.ndarray, x: float, y: float) -> bool:
@@ -54,11 +101,10 @@ class RivendellParts(unittest.TestCase):
         cls.meshes = {path.stem: part_mesh.read(path) for path in sorted(FOLDER.glob("*.glb"))}
 
     def test_every_part_has_its_size_and_place(self):
-        self.assertTrue(self.meshes)
+        self.assertEqual(set(self.meshes), set(BOXES))
         for name, mesh in self.meshes.items():
-            self.assertIn(name, BOXES)
             for found, wanted in zip(part_mesh.bounds(mesh), BOXES[name], strict=True):
-                self.assertTrue(np.allclose(found, wanted, atol=0.005), (name, found, wanted))
+                self.assertTrue(np.allclose(found, wanted, rtol=0.0, atol=NEAR), (name, found, wanted))
 
     def test_every_part_is_closed_outward_and_within_its_cap(self):
         for name, mesh in self.meshes.items():
@@ -74,31 +120,55 @@ class RivendellParts(unittest.TestCase):
 
     def test_bays_of_one_kind_join_at_both_ends(self):
         for family in FAMILIES:
-            ends = [profile(self.meshes[name], side * BOXES[name][1][0]) for name in family if name in self.meshes for side in (-1, 1)]
+            ends = [profile(self.meshes[name], side * BOXES[name][1][0]) for name in family for side in (-1, 1)]
             self.assertTrue(all(end == ends[0] for end in ends), family)
 
     def test_a_window_is_open_through_wall_and_lining(self):
         for name, sash in OPENINGS.items():
-            if name not in self.meshes:
-                continue
             corners = np.concatenate([each["vertices"][each["triangles"]] for each in self.meshes[name]])
             if sash:
                 corners = corners[~((corners[:, :, 2] > sash[0]) & (corners[:, :, 2] < sash[1])).all(axis=1)]
-            for x in np.linspace(-1.1, 1.1, 23):
-                for y in np.linspace(1.0, 3.3, 24):
-                    reach = abs(x) if y < SPRING else float(np.hypot(x, y - SPRING))
-                    if y > SILL + 0.03 and reach < HALF - 0.03:
-                        self.assertFalse(covered(corners, x, y), (name, x, y))
-                    elif y < SILL - 0.03 or reach > HALF + 0.03:
-                        self.assertTrue(covered(corners, x, y), (name, x, y))
+            for by, solid in ((-NEAR, False), (NEAR, True)):
+                edge = [(side * (HALF + by), y) for side in (-1, 1) for y in np.linspace(SILL + 0.05, SPRING - 0.05, 9)]
+                edge += [((HALF + by) * math.cos(t), SPRING + (HALF + by) * math.sin(t)) for t in np.linspace(0.02, math.pi - 0.02, 41)]
+                edge += [(x, SILL - by if solid else SILL + 0.015) for x in np.linspace(-0.83, 0.83, 11)]
+                for x, y in edge:
+                    self.assertEqual(covered(corners, x, y), solid, (name, x, y))
+
+    def test_wall_and_lining_have_one_window(self):
+        wall, lining = (window_ring(self.meshes[name]) for name in OPENINGS)
+        self.assertGreater(len(wall), 20)
+        self.assertEqual(wall, lining)
+
+    def test_the_woven_bands_reach_into_both_rails(self):
+        woven = [points for points in pieces(self.meshes["balustrade-run"]) if np.ptp(points[:, 0]) > 1.9 and points[:, 1].min() > 0.01 and points[:, 1].max() < 0.99]
+        self.assertEqual(len(woven), 2)
+        for points in woven:
+            self.assertLess(float(points[:, 1].min()), RAILS[0] - NEAR)
+            self.assertGreater(float(points[:, 1].max()), RAILS[1] + NEAR)
 
 
 class RivendellGreen(unittest.TestCase):
-    def test_every_plant_is_a_light_two_sided_cut_out_with_one_picture(self):
+    def test_every_plant_is_there_in_its_place(self):
+        found = {path.stem: path for path in GREEN.glob("*.glb")}
+        self.assertEqual(set(found), set(GREEN_BOXES))
+        for name, path in found.items():
+            for own, wanted in zip(part_mesh.bounds(part_mesh.read(path)), GREEN_BOXES[name], strict=True):
+                self.assertTrue(np.allclose(own, wanted, rtol=0.0, atol=NEAR), (name, own, wanted))
+
+    def test_no_plant_leaves_its_storey_or_its_side_of_the_stone(self):
+        for name, (low, high) in GREEN_BOXES.items():
+            self.assertLessEqual(high[1], LEVEL_HEIGHT, name)
+            self.assertLessEqual(high[2], 0.15 if name == "green-hang-rail" else 0.0, name)
+            if "hang" not in name and "post" not in name:
+                self.assertGreaterEqual(low[1], 0.0, name)
+
+    def test_every_plant_is_a_light_two_sided_cut_out_in_the_one_picture(self):
+        self.assertTrue((GREEN / GREEN_PICTURE).is_file())
         for path in sorted(GREEN.glob("*.glb")):
             doc = header(path)
-            self.assertEqual((len(doc["meshes"]), len(doc["materials"]), len(doc["images"])), (1, 1, 1), path.name)
-            self.assertEqual((doc["materials"][0].get("alphaMode"), doc["materials"][0].get("doubleSided")), ("MASK", True), path.name)
+            self.assertEqual([image.get("uri") for image in doc["images"]], [GREEN_PICTURE], path.name)
+            self.assertEqual([(made.get("alphaMode"), made.get("doubleSided")) for made in doc["materials"]], [("MASK", True)], path.name)
             self.assertLessEqual(part_mesh.triangles(part_mesh.read(path)), GREEN_CAP, path.name)
 
 

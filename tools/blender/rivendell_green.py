@@ -3,6 +3,7 @@ import json
 import math
 import os
 import random
+import shutil
 import struct
 import sys
 import tempfile
@@ -12,171 +13,94 @@ import bpy
 import numpy as np
 
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
-import dwarven_gates as G  # noqa: E402
+import drawn_leaves as D  # noqa: E402
 
-LEAVES = os.path.join(G.ROOT, "assets", "props", "tevy-shrubs", "Tevy_Hazel_Shrub_hazel_leaves_color_1024.png")
-FLOWERS = os.path.join(G.ROOT, "assets", "nature", "megakit-bushes", "Flowers.png")
-WIDE, HIGH = 1024, 512
-CUT = 0.5
-SPRAYS = ((0.44, 0.405, 0.585, 0.665), (0.415, 0.69, 0.585, 1.0), (0.735, 0.69, 0.92, 1.0), (0.07, 0.69, 0.3, 1.0), (0.725, 0.03, 0.915, 0.335), (0.02, 0.02, 0.31, 0.295))
-BLOOMS = {"white": (0.0, 0.0, 0.465, 0.445), "rose": (0.339, 0.342, 0.699, 0.708)}
-IVY, BRIAR, STEM = (0.36, 0.44, 0.275), (0.425, 0.485, 0.3), (0.36, 0.31, 0.24)
-PETALS = {"white": (0.87, 0.865, 0.81), "rose": (0.88, 0.745, 0.725)}
-STONE, SOIL = (0.86, 0.85, 0.825), (0.27, 0.22, 0.17)
-
-
-def loaded(path):
-    image = bpy.data.images.load(path)
-    wide, high = image.size
-    pixels = np.empty(wide * high * 4, np.float32)
-    image.pixels.foreach_get(pixels)
-    return pixels.reshape(high, wide, 4)[::-1]
+PICTURE = "leaves.png"
+CAP, TRIES = 500, 24
+STOREY, TIE = 4.6, 0.12
+SPRAY = {"ivy": "white", "briar": "rose"}
+OPENING, SPRINGING, PITCH, CAPITAL = 1.4, 2.2, 2.0, 0.6
+PIER = ((0.0, 0.31), (0.27, 0.31), (0.34, 0.225), (1.72, 0.225), (1.84, 0.275), (2.1, 0.31), (2.2, 0.31), (2.25, 0.255),
+        (3.8, 0.255), (3.86, 0.335), (4.15, 0.335), (4.2, 0.255), (STOREY, 0.255))
+WALL = ((0.0, 0.03), (0.33, 0.03), (0.36, 0.01), (3.8, 0.01), (3.86, 0.095), (4.15, 0.095), (4.2, 0.01), (STOREY, 0.01))
+RAIL = ((-0.9, 0.265), (-0.77, 0.265), (-0.74, 0.345), (-0.45, 0.345), (-0.42, 0.265), (-0.01, 0.265), (0.0, 0.17), (1.0, 0.16))
+POST = ((-1.0, 0.265), (-0.77, 0.265), (-0.74, 0.345), (-0.45, 0.345), (-0.42, 0.265), (-0.01, 0.265), (0.0, 0.21), (0.12, 0.21), (0.16, 0.175), (0.93, 0.175), (0.99, 0.21), (1.1, 0.2))
 
 
-def cut(sheet, place, wide, high):
-    rows, columns = sheet.shape[:2]
-    x = (place[0] + (place[2] - place[0]) * (np.arange(wide * 2) + 0.5) / (wide * 2)) * columns
-    y = (place[1] + (place[3] - place[1]) * (np.arange(high * 2) + 0.5) / (high * 2)) * rows
-    fine = sheet[np.ix_(np.clip(y.astype(int), 0, rows - 1), np.clip(x.astype(int), 0, columns - 1))].astype(float)
-    fine[..., :3] *= fine[..., 3:]
-    small = fine.reshape(high, 2, wide, 2, 4).mean((1, 3))
-    small[..., :3] /= np.maximum(small[..., 3:], 1e-3)
-    return small
+def front(profile):
+    return lambda y: float(np.interp(y, *zip(*profile, strict=True)))
 
 
-def tinted(patch, colour, spread):
-    shown = patch[..., 3] > CUT
-    grey = patch[..., :3].mean(2)
-    tone = 1.0 + spread * (grey / grey[shown].mean() - 1.0)
-    out = np.empty_like(patch)
-    out[..., :3] = np.clip(np.array(colour) * np.where(shown, tone, 1.0)[..., None], 0.0, 1.0)
-    out[..., 3] = patch[..., 3]
-    return out
-
-
-def flower(patch, colour):
-    out = tinted(patch, colour, 0.5)
-    y, x = np.mgrid[0:patch.shape[0], 0:patch.shape[1]]
-    reach = np.hypot(x / patch.shape[1] - 0.5, y / patch.shape[0] - 0.5)
-    heart = np.clip(1.0 - (reach - 0.07) / 0.03, 0.0, 1.0)[..., None]
-    out[..., 3] *= reach < 0.5
-    out[..., :3] = out[..., :3] * (1.0 - heart) + np.array((0.72, 0.62, 0.36)) * heart
-    return out
-
-
-class Sheet:
-    def __init__(self):
-        self.pixels = np.zeros((HIGH, WIDE, 4), np.float32)
-        self.pixels[..., :3] = IVY
-        self.places = {}
-        self.x = self.y = self.row = 0
-
-    def put(self, kind, patch, frame=6):
-        high, wide = patch.shape[:2]
-        if self.x + wide + 2 * frame > WIDE:
-            self.x, self.y, self.row = 0, self.y + self.row, 0
-        block = self.pixels[self.y:self.y + high + 2 * frame, self.x:self.x + wide + 2 * frame]
-        block[..., :3] = patch[..., :3][patch[..., 3] > CUT].mean(0)
-        block[frame:-frame, frame:-frame] = patch
-        if patch[..., 3].min() > CUT:
-            block[...] = np.pad(patch, ((frame, frame), (frame, frame), (0, 0)), "edge")
-        self.places[kind] = (self.x + frame, self.y + frame, wide, high)
-        self.x += wide + 2 * frame
-        self.row = max(self.row, high + 2 * frame)
-
-    def spot(self, kind, across, up):
-        x, y, wide, high = self.places[kind]
-        return (x + across * wide) / WIDE, 1.0 - (y + (1.0 - up) * high) / HIGH
-
-
-def plain(colour, size=64):
-    y, x = np.mgrid[0:size, 0:size] / size
-    tone = 1.0 + 0.02 * np.sin(math.tau * (3 * x + 0.3 * np.sin(math.tau * y))) * np.sin(math.tau * (2 * y + 0.2))
-    return np.dstack([np.clip(np.array(colour) * tone[..., None], 0.0, 1.0), np.ones((size, size))])
-
-
-def sheet_of(leaves, flowers, kind):
-    sheet, (name, colour) = Sheet(), {"white": ("ivy", IVY), "rose": ("briar", BRIAR)}[kind]
-    for i, place in enumerate(SPRAYS):
-        high = 224
-        wide = round(high * (place[2] - place[0]) / (place[3] - place[1]))
-        sheet.put("%s-%d" % (name, i), tinted(cut(leaves, place, wide, high), colour, 0.9))
-    sheet.put(kind, flower(cut(flowers, BLOOMS[kind], 128, 128), PETALS[kind]))
-    for plate, tone in (("stem", STEM), ("stone", STONE), ("soil", SOIL)):
-        sheet.put(plate, plain(tone))
-    return sheet
-
-
-def kind_of(name):
-    return "rose" if "rose" in name else "white"
+def beside_arch(points):
+    x, y = PITCH - np.abs(points[:, 0]), points[:, 1]
+    return bool(np.where(y < SPRINGING, np.abs(points[:, 0]) <= CAPITAL, (y > SPRINGING + OPENING) | (np.hypot(x, y - SPRINGING) >= OPENING)).all())
 
 
 class Growth:
-    def __init__(self, name, sheet):
+    def __init__(self, name, sheet, low, high, free=lambda points: True):
         self.name, self.sheet = name, sheet
+        self.low, self.high, self.free = np.array(low), np.array(high), free
         self.rng = random.Random(name)
         self.verts, self.faces, self.uvs = [], [], []
+
+    def holds(self, corners):
+        a, b, c, d = corners
+        points = np.array([a, b, c, d, (a + b) / 2, (b + c) / 2, (c + d) / 2, (d + a) / 2, (a + c) / 2])
+        return bool((points >= self.low).all() and (points <= self.high).all()) and self.free(points)
 
     def face(self, corners, kind, spots):
         start = len(self.verts)
         self.verts += [tuple(float(v) for v in corner) for corner in corners]
         for ring in ((0, 1, 2), (0, 2, 3)):
+            if min(float(np.abs(corners[i] - corners[k]).max()) for i, k in pairwise((*ring, ring[0]))) < 1e-6:
+                continue
             self.faces.append([start + i for i in ring])
             self.uvs.append([self.sheet.spot(kind, *spots[i]) for i in ring])
 
-    def card(self, root, along, out, kind, high):
-        x, y, wide, tall = self.sheet.places[kind]
+    def card(self, root, along, out, kind, high, sunk=0.0):
+        _, _, wide, tall = self.sheet.places[kind]
         half = high * wide / tall / 2
-        along, out = (np.array(v) / np.linalg.norm(v) for v in (along, out))
+        along = np.array(along, float) / np.linalg.norm(along)
+        out = np.array(out, float) - along * (np.array(out) @ along)
         side = np.cross(along, out)
         side /= np.linalg.norm(side)
-        root = np.array(root)
-        self.face([root - side * half, root + side * half, root + side * half + along * high, root - side * half + along * high], kind, ((0, 0), (1, 0), (1, 1), (0, 1)))
+        root = np.array(root, float) - along * high * sunk
+        corners = [root - side * half, root + side * half, root + side * half + along * high, root - side * half + along * high]
+        if not self.holds(corners):
+            return False
+        self.face(corners, kind, ((0, 0), (1, 0), (1, 1), (0, 1)))
+        return True
 
-    def spray(self, ground, u, v, turn, high, name, lean=(0.12, 0.5)):
+    def spray(self, root, along, kind, size):
         rng = self.rng
-        point, right, up, out = ground(u, v)
-        along = math.sin(turn) * right + math.cos(turn) * up + rng.uniform(*lean) * out
-        facing = out + rng.uniform(-0.35, 0.35) * right + rng.uniform(-0.1, 0.45) * up
-        facing -= along * (facing @ along) / (along @ along)
-        self.card(point + out * rng.uniform(0.012, 0.05), along, facing, "%s-%d" % (name, rng.randrange(len(SPRAYS))), high)
+        for tried in range(TRIES):
+            loose = 0.25 + 0.03 * tried
+            aim = np.array(along) + np.array([rng.uniform(-loose, loose), rng.uniform(-loose, loose), rng.uniform(-0.3, 0.1)])
+            facing = (rng.uniform(-0.5, 0.5), rng.uniform(-0.1, 0.6), -1.0)
+            if self.card(root, aim, facing, "%s-%d" % (kind, rng.randrange(4)), rng.uniform(*size) * (1.0 - 0.02 * tried), 0.12):
+                return
 
-    def bloom(self, ground, u, v, size, kind, lift=(0.09, 0.16)):
+    def bloom(self, root, kind, size):
         rng = self.rng
-        point, right, up, out = ground(u, v)
-        facing = out + rng.uniform(-0.4, 0.4) * right + rng.uniform(-0.1, 0.5) * up
-        facing /= np.linalg.norm(facing)
-        point = point + out * rng.uniform(*lift)
-        layers = ((1.0, 0.0, 0.0), (0.62, 0.63, 0.012)) if kind == "rose" else ((1.0, 0.0, 0.0),)
-        first = rng.uniform(0.0, math.tau)
-        for share, turn, rise in layers:
-            along = math.cos(first + turn) * up + math.sin(first + turn) * right
-            along = along - facing * (along @ facing)
-            along /= np.linalg.norm(along)
-            self.card(point + facing * rise - along * size * share / 2, along, facing, kind, size * share)
+        for tried in range(TRIES):
+            loose = 0.06 + 0.01 * tried
+            at = np.array(root) + np.array([rng.uniform(-loose, loose), rng.uniform(-loose, loose), -rng.uniform(0.05, 0.11)])
+            turn = rng.uniform(-0.7, 0.7)
+            facing = rng.uniform(-0.45, 0.45), rng.uniform(0.0, 0.5), -1.0
+            if self.card(at, (math.sin(turn), math.cos(turn), -0.2), facing, "%s-%d" % (kind, rng.randrange(2)), rng.uniform(*size), 0.5):
+                return
 
-    def stem(self, ground, path, wide):
+    def stem(self, path, wide):
+        path = [np.array(p, float) for p in path]
         rows = []
-        for i, (u, v) in enumerate(path):
-            point, right, up, out = ground(u, v)
-            ahead, before = path[min(i + 1, len(path) - 1)], path[max(i - 1, 0)]
-            du, dv = ahead[0] - before[0], ahead[1] - before[1]
-            across = (dv * right - du * up) / math.hypot(du, dv)
-            half = wide / 2 * (1.0 - 0.6 * i / len(path))
-            rows.append([point + across * half * side + out * lift for side, lift in ((-1, 0.004), (0, 0.028), (1, 0.004))])
-        for i, (a, b) in enumerate(pairwise(rows)):
-            for k in (0, 1):
-                self.face([a[k], a[k + 1], b[k + 1], b[k]], "stem", ((k / 2, i % 2), (k / 2 + 0.5, i % 2), (k / 2 + 0.5, 1 - i % 2), (k / 2, 1 - i % 2)))
-
-    def slab(self, low, high, kind, floor=False):
-        (x0, y0, z0), (x1, y1, z1) = low, high
-        spots = ((0, 0), (1, 0), (1, 1), (0, 1))
-        self.face([(x0, y1, z1), (x1, y1, z1), (x1, y1, z0), (x0, y1, z0)], kind, spots)
-        if not floor:
-            self.face([(x0, y0, z1), (x1, y0, z1), (x1, y1, z1), (x0, y1, z1)], kind, spots)
-            self.face([(x1, y0, z0), (x0, y0, z0), (x0, y1, z0), (x1, y1, z0)], kind, spots)
-            self.face([(x1, y0, z1), (x1, y0, z0), (x1, y1, z0), (x1, y1, z1)], kind, spots)
-            self.face([(x0, y0, z0), (x0, y0, z1), (x0, y1, z1), (x0, y1, z0)], kind, spots)
+        for i, point in enumerate(path):
+            ahead = path[min(i + 1, len(path) - 1)] - path[max(i - 1, 0)]
+            across = np.cross(ahead, (0.0, 0.25, -1.0))
+            half = wide / 2 * (1.0 - 0.55 * i / (len(path) - 1))
+            rows.append((point - across / np.linalg.norm(across) * half, point + across / np.linalg.norm(across) * half))
+        for i, ((a, b), (c, d)) in enumerate(pairwise(rows)):
+            if self.holds([a, b, d, c]):
+                self.face([a, b, d, c], "stem", ((0, i % 2), (1, i % 2), (1, 1 - i % 2), (0, 1 - i % 2)))
 
     def object(self, image):
         mesh = bpy.data.meshes.new(self.name)
@@ -199,153 +123,277 @@ class Growth:
         bpy.context.scene.collection.objects.link(thing)
 
 
-def flat(u, v):
-    return np.array((u, v, 0.0)), np.array((1.0, 0.0, 0.0)), np.array((0.0, 1.0, 0.0)), np.array((0.0, 0.0, -1.0))
+def along(path, share):
+    at = min(max(share, 0.0), 1.0) * (len(path) - 1)
+    k = min(int(at), len(path) - 2)
+    a, b = (np.array(p, float) for p in path[k:k + 2])
+    return a + (b - a) * (at - k), (b - a) / np.linalg.norm(b - a)
 
 
-def square(profile):
-    def ground(u, v):
-        half = float(np.interp(v, *zip(*profile, strict=True)))
-        turn = math.tau * u
-        reach = half / max(abs(math.cos(turn)), abs(math.sin(turn)))
-        reach = min(reach, half * 1.22)
-        out = np.array((math.sin(turn), 0.0, -math.cos(turn)))
-        return np.array((out[0] * reach, v, out[2] * reach)), np.array((math.cos(turn), 0.0, math.sin(turn))), np.array((0.0, 1.0, 0.0)), out
-    return ground
+def trunk(rng, face, start, end, low, high, sway, steps):
+    shift, waves = rng.uniform(0.0, math.tau), rng.uniform(1.0, 1.7)
+    out = []
+    for i in range(steps + 1):
+        share = i / steps
+        y = low + (high - low) * share
+        out.append((start + (end - start) * share + sway * math.sin(shift + math.tau * waves * share) * math.sin(math.pi * share), y, -face(y) - 0.015))
+    return out
 
 
-SHAFT = square(((0.0, 0.3), (0.24, 0.3), (0.32, 0.22), (1.74, 0.22), (1.84, 0.27), (2.2, 0.3)))
-LEDGE = ((3.7, 0.0), (3.85, 0.08), (4.15, 0.08), (4.25, 0.0))
-POST = square(((-1.2, 0.2), (0.12, 0.2), (0.16, 0.17), (0.92, 0.17), (0.99, 0.205), (1.06, 0.205), (1.15, 0.12)))
+def branch(face, root, turn, long, droop, lean, steps=3):
+    out = []
+    for i in range(steps + 1):
+        share = i / steps
+        y = root[1] + long * (math.cos(turn) * share - droop * share ** 2.2)
+        out.append((root[0] + long * math.sin(turn) * share ** 0.9, y, -face(y) - 0.02 - lean * math.sin(0.66 * math.pi * share)))
+    return out
 
 
-def pier(u, v):
-    if v < 2.1:
-        return SHAFT(u, v)
-    return flat(1.9 * u, v)[0] + np.array((0.0, 0.0, -0.255 - 0.05 * max(0.0, 2.25 - v) / 0.15 - float(np.interp(v, *zip(*LEDGE, strict=True))))), *flat(u, v)[1:]
+def climb(growth, face, kind, trunks, reach, branches, knots, size=(0.31, 0.46), open_top=False):
+    rng, flower = growth.rng, SPRAY[kind]
+    low, high = trunks[0][0][1], max(path[-1][1] for path in trunks)
+    for path in trunks:
+        growth.stem(path, 0.05)
+    masses = [(rng.uniform(0.0, 1.0) + k) / 5 for k in range(5)]
+    made = []
+    for i in range(branches):
+        share = (i + rng.uniform(0.1, 0.9)) / branches
+        near = min(masses, key=lambda mass, share=share: abs(mass - share))
+        share += 0.45 * (near - share)
+        path = trunks[i % len(trunks)]
+        root, _ = along(path, share)
+        side = (-1, 1)[(i // len(trunks) + i) % 2]
+        wide = reach((root[1] - low) / (high - low)) * rng.uniform(0.45, 1.0)
+        turn = side * rng.uniform(0.45, 1.35)
+        long = max(wide - side * root[0], 0.14) / abs(math.sin(turn)) ** 0.7
+        grown = branch(face, root, turn, long, rng.uniform(0.5, 1.15), rng.uniform(0.05, 0.16) + 0.3 * wide * rng.random())
+        growth.stem(grown[:-1], 0.022)
+        shares = (0.2, 0.5, 0.78, 0.95) if long > 0.62 else (0.2, 0.6, 0.85) if long > 0.4 else (0.1, 0.6)
+        for step in shares:
+            at, ahead = along(grown, step - rng.uniform(0.0, 0.12))
+            growth.spray(at, ahead + np.array((rng.uniform(-0.55, 0.55), rng.uniform(-0.5, 0.5), 0.0)), kind, size)
+        made.append(grown)
+    for i in range(branches // 2):
+        at, ahead = along(trunks[i % len(trunks)], (i + rng.uniform(0.0, 0.9)) / (branches // 2) * 0.94)
+        growth.spray(at, ahead + np.array((rng.uniform(-0.9, 0.9), 0.0, 0.0)), kind, size)
+    if open_top:
+        for x in (-TIE, TIE):
+            growth.spray((x, high - 0.42, -face(high) - 0.03), (0.0, 1.0, 0.0), kind, size)
+    for i in range(knots):
+        grown = made[int((i + rng.uniform(0.2, 0.8)) / knots * len(made))]
+        for _ in range(rng.choice((1, 2, 3))):
+            at, _ = along(grown, rng.uniform(0.3, 0.9))
+            growth.bloom(at, flower, (0.21, 0.31) if flower == "rose" else (0.14, 0.2))
 
 
-def wandering(rng, start, end, low, high, sway, steps):
-    shift, waves = rng.uniform(0.0, math.tau), rng.uniform(1.2, 2.0)
-    return [(start + (end - start) * i / steps + sway * math.sin(shift + math.tau * waves * i / steps) * min(1.0, 3.0 * i / steps), low + (high - low) * i / steps) for i in range(steps + 1)]
+def hang(growth, face, kind, roots, longest, knots, size=(0.26, 0.38), spread=0.16):
+    rng, flower = growth.rng, SPRAY[kind]
+    made = []
+    for root in roots:
+        long = longest(root[0]) * rng.uniform(0.55, 1.0)
+        drift, lean = rng.uniform(-spread, spread), rng.uniform(0.05, 0.17)
+        path = []
+        steps = max(2, round(long / 0.3))
+        for i in range(steps + 1):
+            share = i / steps
+            y = root[1] + 0.07 * math.sin(math.pi * min(1.0, 3.0 * share)) - long * share
+            path.append((root[0] + drift * share ** 1.5, y, min(root[2] - 0.12 * min(1.0, 4.0 * share), -face(y) - 0.02 - lean * math.sin(math.pi * (0.25 + 0.6 * share)))))
+        growth.stem(path[:-1], 0.02)
+        cards = max(2, round(long / 0.17))
+        for i in range(cards):
+            at, ahead = along(path, (i + rng.uniform(0.0, 0.6)) / cards * 0.86)
+            growth.spray(at, ahead + np.array((rng.choice((-1, 1)) * rng.uniform(0.15, 0.75), 0.0, 0.0)), kind, size)
+        made.append(path)
+    for _ in range(knots):
+        path = rng.choice(made)
+        for _ in range(rng.choice((1, 2))):
+            at, _ = along(path, rng.uniform(0.05, 0.8))
+            growth.bloom(at, flower, (0.18, 0.26) if flower == "rose" else (0.12, 0.17))
 
 
-def climbed(growth, ground, stems, sprays, name, size, blooms, kind, bloom_size, spread, floor=0.0):
-    rng = growth.rng
-    for path, wide in stems:
-        growth.stem(ground, path[:-1], wide)
-    paths = [path for path, _ in stems]
-    for i in range(sprays):
-        path = paths[i % len(paths)]
-        share = (i // len(paths) + rng.uniform(0.1, 0.9)) / math.ceil(sprays / len(paths))
-        at = share * (len(path) - 1)
-        k = min(int(at), len(path) - 2)
-        u, v = (path[k][j] + (path[k + 1][j] - path[k][j]) * (at - k) for j in (0, 1))
-        away = rng.choice((-1, 1))
-        high = rng.uniform(*size)
-        turn = away * rng.uniform(0.1, 1.45) * (1.0 if v > 2.3 or ground is not pier else 0.7)
-        growth.spray(ground, u + away * rng.uniform(0.0, spread), max(v - high * 0.3, floor), turn, high, name)
-        if i * blooms // sprays != (i + 1) * blooms // sprays:
-            reach = high * rng.uniform(0.3, 0.7) * (0.55 if ground is not flat else 1.0)
-            growth.bloom(ground, u + math.sin(turn) * reach, max(v - high * 0.3, floor) + math.cos(turn) * reach, rng.uniform(*bloom_size), kind)
+def swell(*points):
+    return front(points)
 
 
-def pier_ivy(growth):
-    rng = growth.rng
-    stems = [(wandering(rng, -0.05, 0.2, 0.0, 4.0, 0.05, 11), 0.05), (wandering(rng, 0.06, -0.2, 0.0, 3.5, 0.05, 10), 0.04), (wandering(rng, -0.12, -0.32, 0.0, 2.0, 0.04, 7), 0.035)]
-    climbed(growth, pier, stems, 150, "ivy", (0.24, 0.38), 38, "white", (0.06, 0.085), 0.05)
-
-
-def pier_rose(growth):
-    rng = growth.rng
-    stems = [(wandering(rng, 0.03, -0.18, 0.0, 4.5, 0.05, 12), 0.055), (wandering(rng, -0.05, 0.2, 0.0, 4.2, 0.05, 11), 0.045)]
-    climbed(growth, pier, stems, 126, "briar", (0.24, 0.38), 36, "rose", (0.11, 0.15), 0.05)
-
-
-def wall_ivy(growth):
-    rng = growth.rng
-    stems = [(wandering(rng, 0.0, -0.2, 0.0, 3.5, 0.07, 10), 0.05), (wandering(rng, 0.05, 0.2, 0.0, 3.2, 0.06, 9), 0.045), (wandering(rng, -0.05, -0.1, 0.0, 2.2, 0.08, 7), 0.035)]
-    climbed(growth, flat, stems, 152, "ivy", (0.24, 0.36), 40, "white", (0.06, 0.085), 0.08)
-
-
-def wall_rose(growth):
-    rng = growth.rng
-    stems = [(wandering(rng, 0.0, 0.17, 0.0, 3.45, 0.07, 10), 0.055), (wandering(rng, -0.03, -0.2, 0.0, 3.0, 0.06, 9), 0.045)]
-    climbed(growth, flat, stems, 128, "briar", (0.24, 0.36), 38, "rose", (0.11, 0.15), 0.09)
-
-
-def post_vine(growth, turn, fall):
-    rng = growth.rng
-    stems = [(wandering(rng, turn - 0.3, turn + 0.35, 0.02, 1.08, 0.03, 8), 0.035), (wandering(rng, turn + 0.05, turn - 0.05, 1.0, -fall, 0.05, 9), 0.03),
-             (wandering(rng, turn - 0.12, turn + 0.12, 0.7, -fall * 0.6, 0.05, 7), 0.03)]
-    climbed(growth, POST, stems, 138, "ivy", (0.17, 0.27), 18, "white", (0.05, 0.07), 0.05, -fall)
-
-
-def bed(growth, kind, name, bloom_size):
-    rng = growth.rng
-    long, deep, high, wall = 0.6, 0.4, 0.3, 0.07
-    growth.slab((-long, 0.0, -deep), (long, high, -deep + wall), "stone")
-    for side in (-1, 1):
-        low, top = sorted((side * long, side * (long - wall)))
-        growth.slab((low, 0.0, -deep + wall), (top, high, 0.0), "stone")
-    growth.slab((-long + wall, 0.0, -deep + wall), (long - wall, high - 0.05, 0.0), "soil", True)
-    for i in range(110):
-        x, z = -0.43 + 0.86 * ((i * 0.618) % 1.0), -rng.uniform(0.08, 0.3)
-        turn = rng.uniform(0.0, math.tau)
-        out = np.array((math.sin(turn), 0.0, -abs(math.cos(turn)) * 0.8 - 0.1))
-        ground = lambda u, v, x=x, z=z, out=out: (np.array((x, high - 0.09, z)), np.array((-out[2], 0.0, out[0])), np.array((0.0, 1.0, 0.0)), out)
-        growth.spray(ground, 0.0, 0.0, rng.uniform(-0.5, 0.5), rng.uniform(0.24, 0.42), name, (0.15, 0.9))
-        if i % 3 == 0:
-            tall = rng.uniform(0.14, 0.27)
-            ground = lambda u, v, x=x, z=z, out=out, tall=tall: (np.array((x, high + tall - 0.08, z)) + out * 0.1, np.array((-out[2], 0.0, out[0])), np.array((0.0, 1.0, 0.0)), out)
-            growth.bloom(ground, 0.0, 0.0, rng.uniform(*bloom_size), kind, (0.0, 0.05))
-
-
-PARTS = {"green-pier-ivy": pier_ivy, "green-pier-rose": pier_rose, "green-wall-ivy": wall_ivy, "green-wall-rose": wall_rose,
-         "green-post-a": lambda growth: post_vine(growth, 0.0, 0.9), "green-post-b": lambda growth: post_vine(growth, 0.06, 0.5),
-         "green-bed-white": lambda growth: bed(growth, "white", "ivy", (0.06, 0.09)), "green-bed-rose": lambda growth: bed(growth, "rose", "briar", (0.1, 0.13))}
-
-
-def grown(name, sheet):
-    growth = Growth(name, sheet)
-    PARTS[name](growth)
+def pier(sheet, name, kind):
+    growth = Growth(name, sheet, (-1.1, 0.0, -0.8), (1.1, STOREY, -0.2), beside_arch)
+    face = front(PIER)
+    trunks = [trunk(growth.rng, face, side * TIE, side * TIE, 0.0, STOREY, 0.09, 12) for side in (-1, 1)]
+    climb(growth, face, kind, trunks, swell((0.0, 0.42), (0.2, 0.34), (0.42, 0.42), (0.6, 0.72), (0.78, 1.0), (0.9, 0.7), (1.0, 0.4)), 36, 10, open_top=True)
     return growth
 
 
-def cutout(path):
+def wall(sheet, name, kind):
+    growth = Growth(name, sheet, (-0.8, 0.0, -0.6), (0.8, 3.8, 0.0))
+    face = front(WALL)
+    trunks = [trunk(growth.rng, face, side * TIE, end, 0.0, high, 0.08, 9) for side, end, high in ((-1, -0.3, 3.35), (1, 0.2, 2.9))]
+    climb(growth, face, kind, trunks, swell((0.0, 0.35), (0.3, 0.6), (0.55, 0.78), (0.75, 0.6), (1.0, 0.25)), 36, 10)
+    return growth
+
+
+def through(sheet, name, kind):
+    growth = Growth(name, sheet, (-0.8, 0.0, -0.6), (0.8, STOREY, 0.0))
+    face = front(WALL)
+    trunks = [trunk(growth.rng, face, side * TIE, side * TIE, 0.0, STOREY, 0.12, 12) for side in (-1, 1)]
+    climb(growth, face, kind, trunks, swell((0.0, 0.4), (0.25, 0.6), (0.5, 0.78), (0.8, 0.55), (1.0, 0.4)), 36, 10, open_top=True)
+    return growth
+
+
+def eave(sheet, name, kind):
+    growth = Growth(name, sheet, (-0.85, -2.3, -0.6), (0.85, 0.0, 0.0))
+    rng = growth.rng
+    roots = [(-0.6 + 1.2 * i / 14 + rng.uniform(-0.03, 0.03), -0.05, -0.05) for i in range(15)]
+    hang(growth, lambda y: 0.095 if -0.32 < y else 0.01, kind, roots, swell((-0.6, 0.9), (-0.25, 2.3), (0.05, 1.6), (0.3, 2.1), (0.6, 0.8)), 12)
+    return growth
+
+
+def rail(sheet, name, kind):
+    growth = Growth(name, sheet, (-1.1, -1.0, -0.65), (1.1, 1.3, 0.15))
+    rng = growth.rng
+    roots = [(-0.86 + 1.72 * i / 18 + rng.uniform(-0.04, 0.04), 1.02, -0.02) for i in range(19)]
+    hang(growth, front(RAIL), kind, roots, swell((-0.9, 0.8), (-0.6, 1.75), (-0.25, 1.0), (0.05, 0.6), (0.4, 1.5), (0.65, 2.1), (0.9, 1.1)), 13)
+    for x in (-0.75, -0.5, -0.2, 0.1, 0.4, 0.7):
+        growth.spray((x, 1.0, -0.06), (rng.uniform(-1.0, 1.0), 0.45, -0.3), kind, (0.26, 0.36))
+    return growth
+
+
+def post(sheet, name, kind, fall):
+    growth = Growth(name, sheet, (-0.6, -fall, -0.7), (0.6, 1.35, 0.0))
+    rng, face = growth.rng, front(POST)
+    trunks = [trunk(rng, face, side * 0.06, side * 0.1, 0.0, 1.08, 0.05, 4) for side in (-1, 1)]
+    climb(growth, face, kind, trunks, swell((0.0, 0.3), (0.6, 0.4), (1.0, 0.45)), 12, 4, (0.24, 0.34))
+    roots = [(-0.26 + 0.52 * i / 8, 1.08 - 0.5 * (i % 3 == 1), -0.17) for i in range(9)]
+    hang(growth, face, kind, roots, swell((-0.26, fall * 0.8), (-0.05, fall + 0.85), (0.12, fall + 0.4), (0.26, fall * 0.9)), 5, (0.24, 0.34), 0.2)
+    return growth
+
+
+def planted(growth, inside, foot, herbs, blooms, kind):
+    rng = growth.rng
+    for i in range(herbs):
+        x, z = inside(rng, i / herbs)
+        lean = np.array((0.7 * x, 1.0, 0.7 * (z - growth.high[2] + 0.15)))
+        for _ in range(TRIES):
+            turn = rng.uniform(-1.0, 1.0)
+            name = "herb-%d" % (rng.random() < 0.45) if rng.random() < 0.72 else "%s-%d" % (kind, rng.randrange(4))
+            if growth.card((x, foot, z), lean + np.array((rng.uniform(-0.3, 0.3), 0.0, rng.uniform(-0.35, 0.1))), (math.sin(turn), 0.3, -math.cos(turn)), name, rng.uniform(0.2, 0.36)):
+                break
+    for i in range(blooms):
+        x, z = inside(rng, i / blooms)
+        for _ in range(TRIES):
+            root, up, facing = (x, foot + rng.uniform(0.17, 0.3), z), (rng.uniform(-0.4, 0.4), 1.0, -0.5), (rng.uniform(-0.4, 0.4), 0.8, -1.0)
+            if growth.card(root, up, facing, "%s-%d" % (SPRAY[kind], rng.randrange(2)), rng.uniform(0.14, 0.24), 0.5):
+                break
+
+
+def bed(sheet, name, kind):
+    growth = Growth(name, sheet, (-0.6, 0.0, -1.15), (0.6, 0.55, -0.27))
+    ring = lambda reach, y: [np.array((0.6 * reach * math.cos(t), y, -0.28 - 0.84 * reach * math.sin(t))) for t in (math.pi * k / 10 for k in range(11))]
+    kerb, top, lip = ring(1.0, 0.0), ring(0.99, 0.07), ring(0.87, 0.07)
+    for low, high in ((kerb, top), (top, lip)):
+        for (a, b), (c, d) in zip(pairwise(low), pairwise(high), strict=True):
+            growth.face([a, b, d, c], "stone", ((0, 0), (1, 0), (1, 1), (0, 1)))
+    soil = ring(0.88, 0.05)
+    for i in range(5):
+        growth.face([soil[i], soil[i + 1], soil[9 - i], soil[10 - i]], "soil", ((0, 0), (1, 0), (1, 1), (0, 1)))
+
+    def inside(rng, share):
+        turn, reach = math.pi * rng.uniform(0.04, 0.96), 0.82 * math.sqrt(share + 0.02)
+        return 0.6 * reach * math.cos(turn), -0.3 - 0.8 * reach * math.sin(turn)
+
+    planted(growth, inside, 0.05, 150, 38, kind)
+    return growth
+
+
+def box(sheet, name, kind):
+    growth = Growth(name, sheet, (-0.7, 0.0, -0.55), (0.7, 0.55, 0.0))
+    long, deep, high, rim = 0.6, 0.4, 0.15, 0.05
+    flat = ((0, 0), (1, 0), (1, 1), (0, 1))
+    outer = [np.array(p) for p in ((-long, 0.0, 0.0), (-long, 0.0, -deep), (long, 0.0, -deep), (long, 0.0, 0.0))]
+    inner = [np.array(p) for p in ((-long + rim, high, 0.0), (-long + rim, high, -deep + rim), (long - rim, high, -deep + rim), (long - rim, high, 0.0))]
+    lift, sink = np.array((0.0, high, 0.0)), np.array((0.0, -0.03, 0.0))
+    for (a, b), (c, d) in zip(pairwise(outer), pairwise(inner), strict=True):
+        growth.face([a, b, b + lift, a + lift], "stone", flat)
+        growth.face([a + lift, b + lift, d, c], "stone", flat)
+    growth.face([p + sink for p in inner], "soil", flat)
+    planted(growth, lambda rng, share: (-0.5 + ((share * 97 * 0.618) % 1.0), -rng.uniform(0.07, 0.32)), high - 0.03, 130, 34, kind)
+    return growth
+
+
+PARTS = {"green-pier-ivy": lambda sheet, name: pier(sheet, name, "ivy"), "green-pier-rose": lambda sheet, name: pier(sheet, name, "briar"),
+         "green-wall-ivy": lambda sheet, name: wall(sheet, name, "ivy"), "green-wall-rose": lambda sheet, name: wall(sheet, name, "briar"),
+         "green-through-ivy": lambda sheet, name: through(sheet, name, "ivy"), "green-through-rose": lambda sheet, name: through(sheet, name, "briar"),
+         "green-hang-eave": lambda sheet, name: eave(sheet, name, "ivy"), "green-hang-rail": lambda sheet, name: rail(sheet, name, "ivy"),
+         "green-post-a": lambda sheet, name: post(sheet, name, "ivy", 0.95), "green-post-b": lambda sheet, name: post(sheet, name, "briar", 0.5),
+         "green-bed": lambda sheet, name: bed(sheet, name, "ivy"), "green-box": lambda sheet, name: box(sheet, name, "briar")}
+
+
+def grown(name, sheet):
+    growth = PARTS[name](sheet, name)
+    points = np.array(growth.verts)
+    if len(growth.faces) > CAP or (points < growth.low - 1e-6).any() or (points > growth.high + 1e-6).any():
+        raise ValueError("%s: %d triangles, %s to %s" % (name, len(growth.faces), points.min(0).round(3), points.max(0).round(3)))
+    return growth
+
+
+def linked(path, picture):
     with open(path, "rb") as file:
         data = file.read()
-    made = json.loads(data[20:20 + struct.unpack_from("<I", data, 12)[0]])["materials"][0]
-    return made.get("alphaMode") == "MASK" and made.get("doubleSided", False)
+    size = struct.unpack_from("<I", data, 12)[0]
+    doc, held = json.loads(data[20:20 + size]), data[28 + size:]
+    made = doc["materials"][0]
+    if len(doc["images"]) != 1 or made.get("alphaMode") != "MASK" or not made.get("doubleSided"):
+        raise ValueError("%s is not a two-sided cut-out with one picture" % path)
+    gone = doc["images"][0]["bufferView"]
+    doc["images"] = [{"name": os.path.splitext(picture)[0], "uri": picture}]
+    views, packed = [], b""
+    for at, view in enumerate(doc["bufferViews"]):
+        if at == gone:
+            continue
+        start = view.get("byteOffset", 0)
+        views.append({**view, "byteOffset": len(packed)})
+        packed += held[start:start + view["byteLength"]]
+        packed += b"\0" * (-len(packed) % 4)
+    for accessor in doc["accessors"]:
+        accessor["bufferView"] -= accessor["bufferView"] > gone
+    doc["bufferViews"], doc["buffers"] = views, [{"byteLength": len(packed)}]
+    text = json.dumps(doc, separators=(",", ":")).encode()
+    text += b" " * (-len(text) % 4)
+    with open(path, "wb") as file:
+        file.write(struct.pack("<4sII", b"glTF", 2, 28 + len(text) + len(packed)))
+        file.write(struct.pack("<I4s", len(text), b"JSON") + text + struct.pack("<I4s", len(packed), b"BIN\0") + packed)
 
 
-def write(growth, folder, out):
-    bpy.ops.wm.read_factory_settings(use_empty=True)
-    image = bpy.data.images.new(growth.name, WIDE, HIGH, alpha=True)
-    image.pixels.foreach_set(growth.sheet.pixels[::-1].astype(np.float32).ravel())
-    image.filepath_raw, image.file_format = os.path.join(folder, "leaves.png"), "PNG"
+def painted(sheet, path):
+    image = bpy.data.images.new("leaves", D.WIDE, D.HIGH, alpha=True)
+    image.pixels.foreach_set(sheet.pixels[::-1].astype(np.float32).ravel())
+    image.filepath_raw, image.file_format = path, "PNG"
     image.save()
-    growth.object(bpy.data.images.load(image.filepath_raw))
-    path = os.path.join(out, growth.name + ".glb")
+
+
+def write(growth, picture, path):
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    growth.object(bpy.data.images.load(picture))
     bpy.ops.export_scene.gltf(filepath=path, export_format="GLB", export_apply=True, export_yup=True, export_image_format="AUTO", export_animations=False)
-    if not cutout(path):
-        raise ValueError("%s is not a two-sided cut-out" % path)
+    linked(path, os.path.basename(picture))
 
 
 def main():
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
-    parser = argparse.ArgumentParser(description="Models the living green of Rivendell's great house (docs/current/house-parts.md) and writes one GLB each")
+    parser = argparse.ArgumentParser(description="Models the living green of Rivendell's great house (docs/current/house-parts.md): one picture and one GLB each that names it")
     parser.add_argument("--out", required=True)
-    parser.add_argument("--part", action="append", choices=sorted(PARTS))
     args = parser.parse_args(argv)
-    os.makedirs(args.out, exist_ok=True)
-    pictures = loaded(LEAVES), loaded(FLOWERS)
-    sheets = {kind: sheet_of(*pictures, kind) for kind in BLOOMS}
+    sheet = D.drawn()
+    growths = [grown(name, sheet) for name in PARTS]
     with tempfile.TemporaryDirectory() as folder:
-        for name in args.part or PARTS:
-            growth = grown(name, sheets[kind_of(name)])
-            write(growth, folder, args.out)
-            print("rivendell_green: %s %d triangles" % (name, len(growth.faces)))
+        picture = os.path.join(folder, PICTURE)
+        painted(sheet, picture)
+        for growth in growths:
+            write(growth, picture, os.path.join(folder, growth.name + ".glb"))
+        os.makedirs(args.out, exist_ok=True)
+        for name in (PICTURE, *(growth.name + ".glb" for growth in growths)):
+            shutil.copyfile(os.path.join(folder, name), os.path.join(args.out, name))
+    for growth in growths:
+        print("rivendell_green: %s %d triangles" % (growth.name, len(growth.faces)))
 
 
 if __name__ == "__main__":
