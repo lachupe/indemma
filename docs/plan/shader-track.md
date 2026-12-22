@@ -1,6 +1,6 @@
 ---
 status: current
-checked: 2026-12-21
+checked: 2026-12-22
 ---
 # Shaders: looks, cost, compiling and old hardware
 
@@ -10,6 +10,8 @@ track shaders, write down a plan. Advice with fable." Findings by number (W1, F1
 [review](shader-review-1221.md). Start with `tools/status.py brief --topic="Shaders track"`, then the first open step.
 Loading models and rooms is a separate track ([loading](loading-track.md), ADR 0404); house looks stay with the
 [House kit track](house-kit-track.md).
+
+Where things stand and what comes next: [handover of 2026-12-22](shader-handover-1222.md).
 
 ## Topic acceptance
 
