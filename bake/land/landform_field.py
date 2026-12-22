@@ -46,7 +46,8 @@ The canyons (FEAT.227 round R1; storage-notes canyons/canyon-design-2026-11-12.m
     down some, not by the canyon's depth (the user, ADR 0451: "drop the height by some, but not awfully much"; "It shouldn't be the
     deepest room of the canyon for sure"): CROSSING_DIP under its lowest way, never so far that a walk of it within its limit passes it,
     never under the lowest other member, as that one ramps down from the crossings, nor the water beside it;
-    no wall, join or slope word sinks it further, a deck over it does. The canyon's other members ramp down from it. The body's other rooms stay as deep as their words;
+    no wall, join or slope word sinks it further, a deck over it does. The canyon's other members ramp down from it. The body's other
+    rooms stay as deep as their words;
   - no walk within its limit before the sink stands over it after, but a walk out of a walled member that is no crossing
     (walks_broken(), the bake's check canyon_walks).
     lf.canyon_rooms(land)                # {room id: (body index, member row)} of every canyon member (fall cells included)
