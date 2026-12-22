@@ -7,9 +7,11 @@ extends RefCounted
 const BODY_APART: float = 0.6
 const ELBOW_SHARE: float = 0.9
 const HALF_TURN_STEPS: int = 24
+const PAIR_TURNS: int = 3
 
 static func fight_places(occ: RoomOccupants, laid: Array[int], taken: Array[Vector3]) -> void:
 	occ.clear_fight()
+	occ.fight_rooms = rooms_of(occ, laid)
 	var s: float = occ.room_scale
 	var right := Vector3(-occ.look.z, 0.0, occ.look.x)
 	var on_floor_ids: Dictionary = {}
@@ -103,11 +105,13 @@ static func stand_round_player(occ: RoomOccupants, laid: Array[int], taken: Arra
 			reach_of[id] = away
 		first += count
 		row += 1
+	var held_ones: Array[int] = []
 	var not_held: Array[int] = []
 	for id: int in on_player:
 		var held: Vector3 = held_place(occ, id, RoomChars.PLAYER, occ.viewer, true)
 		if held.is_finite():
-			claim(occ, id, RoomChars.PLAYER, occ.viewer, wanted[id], held, taken)
+			stand_at(occ, id, RoomChars.PLAYER, occ.viewer, wanted[id], held)
+			held_ones.append(id)
 		else:
 			not_held.append(id)
 	var crowded_out: Array[int] = []
@@ -118,16 +122,43 @@ static func stand_round_player(occ: RoomOccupants, laid: Array[int], taken: Arra
 			crowded_out.append(id)
 	for id: int in crowded_out:
 		claim(occ, id, RoomChars.PLAYER, occ.viewer, wanted[id], stand_by(occ, id, RoomChars.PLAYER, occ.viewer, wanted[id], reach_of[id]), taken)
+	for id: int in held_ones:
+		var held: Vector3 = occ.fight_points()[id]
+		var at: Vector3 = held_or_nearer(occ, id, reach_of[id], held) if row == 1 else held
+		claim(occ, id, RoomChars.PLAYER, occ.viewer, wanted[id], at, taken)
 	if saddled and not on_player.is_empty() and occ.is_inside_tree() and occ.player.is_inside_tree():
 		occ.player.saddle.face_foe(occ.to_global(occ.viewer + axis * RoomOccupants.SADDLE_ROW * s))
 
 static func claim(occ: RoomOccupants, id: int, foe: int, base: Vector3, wanted: Vector3, at: Vector3, taken: Array[Vector3]) -> void:
+	stand_at(occ, id, foe, base, wanted, at)
+	taken.append(Vector3(at.x, at.z, occ.fight_rooms[id]))
+
+static func stand_at(occ: RoomOccupants, id: int, foe: int, base: Vector3, wanted: Vector3, at: Vector3) -> void:
 	occ.stand_fighter(id, foe, base, at, stance_place(occ, id, at, base), not at.is_equal_approx(wanted))
-	taken.append(Vector3(at.x, at.z, room_for(occ, id)))
+
+## Where one that keeps the place `held` round the player stands once everyone fits the first row: at its own reach, as
+## near to `held` as there is a clear place, and never out of view for it; else `held`. Asked in a larger fight too, it
+## made those who stay walk at every joining and leaving.
+static func held_or_nearer(occ: RoomOccupants, id: int, reach: float, held: Vector3) -> Vector3:
+	if RoomOccupants.flat_distance(held, occ.viewer) <= (reach + RoomOccupants.FIGHT_REACH_SLACK) * occ.room_scale:
+		return held
+	var held_seen: bool = RoomOccupantsFloor.in_sight(occ, held)
+	for in_view: bool in [true, false]:
+		if held_seen and not in_view:
+			break
+		var nearer: Vector3 = nearest_on_circle(occ, id, RoomChars.PLAYER, occ.viewer, held, reach, in_view)
+		if nearer.is_finite():
+			return nearer
+	return held
 
 static func stand_pair_apart(occ: RoomOccupants, left_one: int, right_one: int, centre: Vector3, half: Vector3, gap: float, taken: Array[Vector3]) -> void:
 	var on_left: Vector3 = stand_by(occ, left_one, right_one, centre, occ.inside(centre - half), gap * 0.5)
 	var on_right: Vector3 = stand_by(occ, right_one, left_one, on_left, occ.inside(centre + half), gap)
+	for turn: int in range(PAIR_TURNS):
+		if fighting_rider(occ, left_one) < 0 or out_of_wells(occ, left_one, on_right, on_left):
+			break
+		on_left = stand_by(occ, left_one, right_one, on_right, on_left, gap)
+		on_right = stand_by(occ, right_one, left_one, on_left, on_right, gap)
 	claim(occ, left_one, right_one, on_right, occ.inside(centre - half), on_left, taken)
 	claim(occ, right_one, left_one, on_left, occ.inside(centre + half), on_right, taken)
 
@@ -191,7 +222,7 @@ static func apart(occ: RoomOccupants, id: int, foe: int, at: Vector3, roomy: boo
 			continue
 		var least: float = BODY_APART * s
 		if roomy:
-			least = ELBOW_SHARE * maxf(room_for(occ, id), room_for(occ, other)) * s / occ.spacing()
+			least = ELBOW_SHARE * maxf(occ.fight_rooms[id], occ.fight_rooms[other]) * s / occ.spacing()
 		if RoomOccupants.flat_distance(at, points[other]) < least - 0.001:
 			return false
 	if roomy:
@@ -327,6 +358,12 @@ static func hint_engaged(occ: RoomOccupants, id: int, foe: int) -> void:
 static func clear_engaged(occ: RoomOccupants, id: int) -> void:
 	if occ._hint_foe.erase(id):
 		occ.relayout(true)
+
+static func rooms_of(occ: RoomOccupants, ids: Array[int]) -> Dictionary[int, float]:
+	var rooms: Dictionary[int, float] = {}
+	for id: int in ids:
+		rooms[id] = room_for(occ, id)
+	return rooms
 
 ## How much floor round the place of `id` others keep off: more for a mount carrying someone.
 static func room_for(occ: RoomOccupants, id: int) -> float:

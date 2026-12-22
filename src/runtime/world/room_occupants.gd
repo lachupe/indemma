@@ -251,6 +251,8 @@ class FightPlace extends RefCounted:
 
 const FIGHT_REACH_SLACK: float = 0.1
 var _fight_held: Dictionary[int, FightPlace] = {}
+## The room round each place (RoomOccupantsFight.room_for()), read once at the start of a layout.
+var fight_rooms: Dictionary[int, float] = {}
 var _overflow: Dictionary[int, Vector3] = {}
 ## Where each keyword's group gathers, kept while any of it is in the room.
 var _kind_centre: Dictionary[String, Vector3] = {}
