@@ -11,13 +11,13 @@ worker_size: "large"
 topic_plan: "self"
 fast_check: "tests/inspector_smoke.gd"
 deep_check: "tools/play_server.py join against a second running client"
-stage: "handed-over"
-branch: "feat/720-inspector@c2aa76af5abd6ecb1fd1d84147b2d2a14f77b0aa"
-worktree: "cpp-libs-sync-67c3e0"
-stage_note: "Review LAND on this SHA; five smokes, join and cost green on 18d5702a1d (code identical), text checks clean. No bake. After FEAT.707."
-assignment: {"session": "930ca363-2328-486c-9f19-35345df82498", "name": "C++ libraries and sync: finish and land", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "cpp-libs-sync-67c3e0", "branch": "feat/720-inspector@c2aa76af5abd6ecb1fd1d84147b2d2a14f77b0aa", "started": "2026-12-22T10:18:47Z"}
 implementers: ["930ca363-2328-486c-9f19-35345df82498", "C++ libraries and sync: finish and land", "Play server", "f7d77709-2335-5778-a06a-3cdd0d7d5def"]
 review: {"reviewer": "indemma-reviewer, fresh subagent of 2026-12-22", "model": "claude-opus-5-6", "day": "2026-12-22", "sha": "c2aa76af5abd", "verdict": "land", "check": ["inspector_smoke"], "source": "<storage>/play-server/review/findings-720-third.md", "topic": {}, "recorded_by": "930ca363-2328-486c-9f19-35345df82498"}
+stage: "baking"
+branch: "feat/720-inspector@c2aa76af5abd6ecb1fd1d84147b2d2a14f77b0aa"
+worktree: "cpp-libs-sync-67c3e0"
+stage_note: "package nb1"
+assignment: {"session": "930ca363-2328-486c-9f19-35345df82498", "name": "C++ libraries and sync: finish and land", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "cpp-libs-sync-67c3e0", "branch": "feat/720-inspector@c2aa76af5abd6ecb1fd1d84147b2d2a14f77b0aa", "started": "2026-12-22T10:18:47Z"}
 ---
 
 # FEAT.720 — Inspector: look into the running game, from the built-in client and for an attached session
