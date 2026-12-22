@@ -108,3 +108,7 @@ Agreed with the session "C++ libraries and sync" (FEAT.720, feat/720-inspector @
 ## Note 2026-12-23
 
 The user was asked 'may the Developer page land with the look in its two pictures?' (settings-developer.png and settings-developer-on.png, <storage>/client-1222/pictures/1222-2221/developer) and answered on 2026-12-23, relayed by the session Wrapping up: "Yes, land it". It covers this look only. The sentence 'While it is on, a session on this computer can look into the game and act in it.' (63a49f21d5) was added after the pictures. Still needed: room_moves_smoke explained by the comparison with main, and a green landing gate.
+
+## Note 2026-12-23
+
+The user, 2026-12-23, relayed by the session Wrapping up, to the question whether the Developer page may land with the look in its two pictures: "Land, but move developer option down in the menu left, last point". Read as: in the list on the left of the Settings window, Developer is the very last entry, below everything else. No new picture round needed.
