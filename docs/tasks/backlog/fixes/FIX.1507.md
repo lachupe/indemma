@@ -12,36 +12,31 @@ verification: {}
 # FIX.1507 — A capture's shaders_ready waits for neither FeatureWarm nor a held Graphics choice, so a #shot after a #graphics change can show the old look
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: found by PERF.190's review r2 (agent ad16e598, Opus xhigh, 2026-12-22, round 2, <storage>/topics/shaders-1221/190-review-r2.md): "a `#shot` can catch the old look, because `shaders_ready` in `capture_events.gd` waits for neither FeatureWarm nor holds. This gap is old, and this branch widens it. The fix is to also require that FeatureWarm is not running and no choice is held." The user (2026-12-21): "Be tripple careful with teh screenshots." The lead confirmed the line on origin/main 4d94045b67 and on prep/afterbake-1222 6bdcb25ae7: `var shaders: bool = app.startup_watch.warmup.stage == ShaderWarmup.Stage.OFF and land_warmed()` (tools/lib/capture_events.gd).
+Outcome: a capture's shaders_ready (and so settled) holds while FeatureWarm compiles or while any Graphics choice is held at its old word (ADR 0478 item 5), so a picture taken after a `#graphics` change shows the chosen look, never the held one. Out of scope: FeatureWarm itself, the hold rule, PERF.190's land row.
+Depends on: none (PERF.190 widens the gap: once it lands, terrain lighting is a held row too).
+Constraints: ADR 0478 item 5 (one Apply path: held at the old word until FeatureWarm compiled the new kinds). The capture reads the game's own state through public calls (MapLighting's feature_warm.running(), GraphicsSettings.is_held over FeatureGroups.CHOICES), no second rule of its own. FIX.1484's settle predicates are the model for a capture event that waits on a system.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: render.warm_features (owner src/runtime/render/feature_groups.gd:FeatureGroups); the capture is a reader.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- After `#graphics` changes a Graphics choice whose feature is not yet compiled, `#wait settled` (and a `#shot`) waits until FeatureWarm has finished and no choice is held; the shot reply says so.
+- With nothing held and FeatureWarm idle, nothing changes against today.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Fast: capture_console_smoke, a step that changes a choice to an uncompiled feature and checks shaders_ready stays false until the hold drops (it must fail on today's main). Deep: none.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- 2026-12-22: filed by the Shaders track lead from PERF.190's review r2; line read on origin/main and prep/afterbake-1222.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-22
+Commit: none
+Implemented: nothing yet
+Validation: none
+Next action: add the two conditions to shaders_ready (and its doc line in the file's header list), with the smoke step.
+Blockers / unverified: none
