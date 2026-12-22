@@ -13,10 +13,10 @@ fast_check: "tests/test_default_bindings.py, tests/slot_keys_smoke.gd, tests/slo
 deep_check: "tools/quick_gate.sh --landing"
 implementers: ["96ff51b8-285d-54ed-8f78-e3f52b4c9a1c", "Game UX/UI", "UX review"]
 stage: "handed-over"
-branch: "fix/slot-keys-1221@feff8d1d32b19e4e6518bb8d5ff31a695447f04b"
+branch: "fix/slot-keys-1221@25df2073112b4c5559914baccb60fb81c8e4f8a8"
 worktree: "mume3d-keys1221"
-stage_note: "Second, fresh review: LAND, nothing blocking (<storage>/topics/ux-review-1221/review-keys2.md). 14 smokes green on this SHA: scripts_compile, quick_buttons, rescue_call, slot_keys, slot_bindings, keymap_overlay, hud_round3, status_line, input_routing, fight_keys, client_manual, guide, client_verbs, transcript_mode; tests/test_default_bindings.py 7 passed. No landing gate was run (night order). No bake."
-assignment: {"session": "96ff51b8-285d-54ed-8f78-e3f52b4c9a1c", "name": "Game UX/UI", "machine": "archalpha", "worktree": "mume3d-keys1221", "branch": "fix/slot-keys-1221@feff8d1d32b19e4e6518bb8d5ff31a695447f04b", "started": "2026-12-22T03:27:13Z"}
+stage_note: "Watcher moved to HudInputs after the coordinator's text checks; scripts_compile and keymap_overlay green on this commit, 12 more smokes on feff8d1d32."
+assignment: {"session": "96ff51b8-285d-54ed-8f78-e3f52b4c9a1c", "name": "Game UX/UI", "machine": "archalpha", "worktree": "mume3d-keys1221", "branch": "fix/slot-keys-1221@25df2073112b4c5559914baccb60fb81c8e4f8a8", "started": "2026-12-22T04:46:46Z"}
 ---
 
 # FIX.1397 — Default keys: action bar slots ship unbound, F11 bug report leaves the shipped keys, the guide says slots are bindable, the keymap window stays current
