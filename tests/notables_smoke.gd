@@ -143,8 +143,8 @@ func table_checks() -> void:
 	var troll: Dictionary = notables.look_of("tom-troll")
 	check(is_equal_approx(float(troll.get("height", 0.0)), 2.8) and troll.get("title") == "Tom", "Tom the troll stands 2.8, titled Tom")
 	var witch: Dictionary = notables.look_of("witch-king")
-	check(str(witch.get("model", "")).begins_with("res://assets/creatures/tripo/") and not witch.has("accessories"),
-		"the Witch-king is a Tripo body that wears its own crown and cloak: %s" % witch.get("model", ""))
+	check(str(witch.get("model", "")).ends_with("Witch_King_Tripo.glb") and not witch.has("accessories"),
+		"the Witch-king is the body made for him, which wears its own crown and cloak: %s" % witch.get("model", ""))
 	var shelob: Dictionary = notables.look_of("shelob")
 	check(str(shelob.get("archetype", "")) == "spider" and str(shelob.get("model", "")).begins_with("res://assets/creatures/tripo/"),
 		"Shelob is a Tripo spider, scaled up: %s" % shelob.get("model", ""))
