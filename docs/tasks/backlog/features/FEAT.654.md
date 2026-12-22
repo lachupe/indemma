@@ -1,15 +1,15 @@
 ---
 id: "FEAT.654"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
 verification: {}
 landed: "52609e699e5a 2026-12-17"
-stage: "live"
-stage_note: "Coordinator \u00b7 identify builder with ticket_review.py attribute FEAT.654 --session=ID \u00b7 Coordinator \u00b7 blocked \u00b7 set a verification method and pass condition with task_index.py route"
+implementers: ["bd5b4bb8-3ae3-5b43-b4f3-73012f7f6485"]
+review: {"reviewer": "independent reviewer (not named)", "day": "2026-12-17", "sha": "52609e699e", "verdict": "land", "check": ["test_agent_skills.py", "test_context_pack.py"], "source": "<storage>/reviews/claude/feat-worker-context-1217.md, Re-review @ 52609e699e: VERDICT LAND", "landed": "52609e699e5a 2026-12-17", "topic": {}, "recorded_by": "de1f7735-7aa1-43a8-b8e6-bbcdf0609d17"}
 ---
 
 # FEAT.654 — Worker profiles and context packs: typed workers start small
@@ -63,3 +63,13 @@ Blockers / unverified: the token saving is measured after landing
 ## Independent review
 
 Reviewer: an independent reviewer (not named), 2026-12-17. Judged SHA: 52609e699e. That is the landed commit. Verdict: LAND, second round. Original: <storage>/reviews/claude/feat-worker-context-1217.md.
+
+## Independent review 2026-12-17 · 52609e699e · independent reviewer (not named)
+
+- reviewer: independent reviewer (not named)
+- day: 2026-12-17
+- sha: 52609e699e
+- verdict: land
+- check: test_agent_skills.py, test_context_pack.py
+- source: <storage>/reviews/claude/feat-worker-context-1217.md, Re-review @ 52609e699e: VERDICT LAND
+- recorded_by: de1f7735-7aa1-43a8-b8e6-bbcdf0609d17
