@@ -12,17 +12,15 @@ verification: {}
 # FIX.1441 — The two ends of one way up or down can be different things, because each end reads its own door name first (93650 up a trapdoor, 93651 down a hole)
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: found with FIX.1384 and FIX.1387 (2026-12-22); the adviser (Fable, ADVICE3.md in <storage>/topics/stabilize-1221) puts it before FIX.1387.
+Outcome: one way between two rooms is one kind of thing at both ends: its door name, words and flags are weighed once for the way, not once for each end.
+Depends on: FIX.1384 (the same patterns).
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Made-up case: a way whose two rooms name the door differently ("ceiling" above, "pegs" below) has one kind at both ends, by a stated order of evidence.
+- 93650 up and 93651 down are the same thing; so are 10972 and 11021.
+- Every pair that changes is listed with both ends' evidence and read against its words.
 
 ## Validation
 
