@@ -400,9 +400,9 @@ the folder check after it is 0.4-5 s. A Godot step's time includes its wait for 
 | 7y | verify the land: every check whose files are finished here; a fault stops the bake | Python | 5 7 7p 7c; the hand's places and side lines | verdict pieces | 53 s |
 | 7s | the side pieces, the frames' land, the way walls, the hand lines' sides in the receipt book | Python | 5 7; store 2p 5 6c 7 (edge table, shell, receipt book) | side_pieces.bin, side_ways.json.gz, frame_land.bin; side kinds, way_wall, receipt book | |
 | 7k | the cave shell and the play zones | Python, parallel | store 6e 6w 7 7v 7s (edge table, way ends, sides, gates, walls) | cave_shell.bin, play_zones(_cave).json, play_zones.var; shell way kinds | |
-| 8s | the ground ways seated on the final land, every way's heights | Python | 5 7c 7k; store 2p props 3l 3 6e 6c 6w 7v 7s 7k | 8 kinds | 201.0 s as Godot |
+| 8s | the ground ways seated on the final land, every way's heights | Python | 5 7c; store 2p props 3l 3 6e 6c 6w 7v 7s 7k | 8 kinds | 201.0 s as Godot |
 | 8w | the game's way records from the pieces, the way lines' hand receipts | Python | store 12 | ways.json.gz/var, hand_receipts.json | 5.7 s |
-| 8 | found land: the layout into the store | Python | 5 7 7p 7c 7s 7k 8w; store 2p props 3l | found_land.json, overlay.var, 4 kinds | 102.1 s as Godot |
+| 8 | found land: the layout into the store | Python | 5 7 7p 7c 7s 8w; store 2p props 3l 6c | found_land.json, overlay.var, 4 kinds | 102.1 s as Godot |
 | 8o | who draws the ground at every point | Python | 5 7c 7s; store 7 8 | ground_owners.json.gz | 4.6 s |
 | 8i | the land's inputs: country, regions' rock, owned cells, palette | Python | 5 7c 7s; store 7 8 | land_inputs.bin, 6 kinds | 10.3 s |
 | 8x | the game's layout binary from the store | Python | store 4 | layout.var, room_rows.bin, 1 kind | 7.5 s |

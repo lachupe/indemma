@@ -258,8 +258,9 @@ RELEASE_STEPS = {
                reads=tuple(("store", kind) for kind in WAY_STAGE_KINDS + seat_pieces.KINDS + way_receipts.INPUTS),
                writes=(WAYS_RECORDS, "ways.var", hand_receipts.FILE)),
     "8": Code(sources=PLACEMENT, rows=("layout",), entry="bake.layout.transform_layout",
-              reads=world_files(WORLD_FILES) + (("8w", WAYS_RECORDS), ("8w", "ways.var"), ("store", "entry"), ("store", "props_room"), ("store", "people"),
-                                               ("store", "layout_stair")),
+              reads=world_files(name for name in WORLD_FILES if name not in TAIL_FILES["7k"])
+              + (("8w", WAYS_RECORDS), ("8w", "ways.var"), ("store", "entry"), ("store", "props_room"), ("store", "people"), ("store", "layout_stair"),
+                 ("store", "shell_room"), ("store", "shell_frame")),
               writes=("found_land.json", "overlay.var") + tuple(("store", kind) for kind in LAYOUT_KINDS)),
     "8o": Code(
         entry="bake.ground_owners.ground_owners",
