@@ -326,11 +326,10 @@ func run() -> void:
 	await settle()
 	check(skills.entries.size() == saved.size() - 1 and not skills.buttons.has("Rest"), "#unslot 2 empties the cell")
 
-	# A cell with no key: the commands row.
 	typed("#slot 13 Look=look")
 	await settle()
 	check(extras.entries.size() == 1 and extras.visible and names(extras) == ["Look"], "slot 13 is the commands row's first cell, which then stands")
-	check(extras.faces["Look"].hint == "" and clicked(extras, "Look") == ["look"], "a cell with no key sends by mouse: '%s'" % extras.faces["Look"].hint)
+	check(extras.faces["Look"].hint == hud.bindings.hint("look") and clicked(extras, "Look") == ["look"], "a cell of the commands row shows its command's own key and sends by mouse: '%s'" % extras.faces["Look"].hint)
 	check(not extras.slots.has("Look"), "the commands row has no slots")
 	typed("#slot 13 Look=look")
 	check(extras.entries.size() == 1, "a cell put again takes its own place")
