@@ -193,7 +193,7 @@ class BlockRoofs(unittest.TestCase):
                     self.assertTrue(all(a - 1e-3 <= v <= b + 1e-3 for a, v, b in zip(low, row["size"], high, strict=True)), row)
 
     def test_no_tile_comes_up_through_the_floor_of_a_room_one_storey_higher(self):
-        storey = elven_roofs.LEVEL_HEIGHT
+        storey = LEVEL_HEIGHT
         for shape, name in itertools.product(SHAPES, ("one", "row", "corner")):
             profile, look = SHAPES[shape]
             spots = BLOCKS[name]

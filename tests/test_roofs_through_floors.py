@@ -19,7 +19,7 @@ def drawn(rows: dict[str, list], capped: bool = False, people: str = "mannish", 
     for room, row in rows.items():
         made.put("space:made-up", room, row)
     roof = {"smial": False, "house": {}, "culture_around": people}
-    made.world = SimpleNamespace(clusters={"own": {"rooms": ["own"], "capped": [capped], "roof": roof}}, words=lambda room: (room, ""), rooms={"other": {"deathtrap": deadly}})
+    made.world = SimpleNamespace(clusters={"1": {"rooms": ["1"], "capped": [capped], "roof": roof}}, words=lambda room: (room, ""), rooms={"2": {"deathtrap": deadly}})
     return made
 
 
@@ -29,12 +29,12 @@ def at(x: float, y: float, floor: float, wide: float = 1.0) -> list:
 
 class RoofsThroughFloors(unittest.TestCase):
     def over(self, row: list, **said) -> list[str]:
-        return [found["over"] for found in census.census(drawn({"own": at(0, 0, 0.0), "other": row}, **said))]
+        return [found["over"] for found in census.census(drawn({"1": at(0, 0, 0.0), "2": row}, **said))]
 
     def test_a_room_a_storey_over_an_open_house_is_named(self):
         for people in ("mannish", "elven", "orcish"):
-            self.assertEqual(self.over(at(0, 0, LEVEL_HEIGHT), people=people), ["other"])
-        self.assertEqual(self.over(at(0.5, 0, LEVEL_HEIGHT)), ["other"])
+            self.assertEqual(self.over(at(0, 0, LEVEL_HEIGHT), people=people), ["2"])
+        self.assertEqual(self.over(at(0.5, 0, LEVEL_HEIGHT)), ["2"])
 
     def test_a_covered_house_a_room_beside_it_and_a_room_over_its_ridge_are_not(self):
         self.assertEqual(self.over(at(0, 0, LEVEL_HEIGHT), capped=True), [])

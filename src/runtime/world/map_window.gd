@@ -99,6 +99,9 @@ func space_roots_drawn() -> Dictionary:
 func lids_drawn() -> Dictionary:
 	return roofing.roofs
 
+func lids_seen() -> BuildingIndex.Seen:
+	return roofing.lids_seen()
+
 func resync_local_spaces() -> void:
 	local_spaces.resync_spaces()
 

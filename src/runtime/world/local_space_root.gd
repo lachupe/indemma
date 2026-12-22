@@ -720,7 +720,7 @@ var _followed: bool = false
 var lid_covers: Dictionary[String, Array] = {}
 
 func lids_seen() -> BuildingIndex.Seen:
-	return window.roofing.lids_seen() if window != null else null
+	return window.lids_seen() if window != null else null
 
 func covers_changed() -> bool:
 	for key: String in lid_covers:
