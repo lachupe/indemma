@@ -75,8 +75,8 @@ func check_warm_ways() -> void:
 	var shown_before: Dictionary[String, bool] = ShaderWarmup.shown_through.duplicate()
 	var bake_path: String = LandBakeScript.variant("LAND_BAKE").resource_path
 	var sampled_path: String = LandBakeScript.variant("LAND_SAMPLED").resource_path
-	for each: Array in [[[], false, 1, "nothing compiled ahead"], [[bake_path], false, 1, "only the bake's variant compiled ahead"],
-			[[bake_path, sampled_path], false, 2, "both variants shown by this start's warm-up"]]]:
+	for each: Array in [[[], 1, "nothing compiled ahead"], [[bake_path], 1, "only the bake's variant compiled ahead"],
+			[[bake_path, sampled_path], 2, "both variants shown by this start's warm-up"]]:
 		ShaderWarmup.shown_through.clear()
 		for path: String in each[0]:
 			ShaderWarmup.shown_through[path] = true
