@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "way_records_smoke is green after open_air_climb_smoke in one process"}
+topic_plan: "self"
+fast_check: "tests/test_shared_statics.py"
+deep_check: "The fast tier in one shared runner"
 ---
 
 # FIX.1322 — way_records_smoke fails inside the verifier's fast tier and passes alone on the same head: the rules' mode of WayRules.rules_on() may be left on by another test
