@@ -10,12 +10,13 @@ verification: {"measurement": "The next bake runs its steps with numpy's wish fo
 topic_plan: "self"
 fast_check: "A step started through the runner answers that the wish is off, and its user and system seconds are written"
 deep_check: "The next bake: user and system seconds of steps 5 and 7, every file the same"
-implementers: ["2745cdd2-aab8-5221-8987-7075e448bfa1", "Bake"]
 stage: "handed-over"
 branch: "perf/bake-memory-setting-1222@ab09a0b14442b9a4015866683fe0a34f889b3f92"
 worktree: "mume3d-bakeslow"
 stage_note: "gate passed, fresh review says land; needs no bake"
 assignment: {"session": "2745cdd2-aab8-5221-8987-7075e448bfa1", "name": "Bake", "machine": "archalpha", "worktree": "mume3d-bakeslow", "branch": "perf/bake-memory-setting-1222@ab09a0b14442b9a4015866683fe0a34f889b3f92", "started": "2026-12-22T00:39:54Z"}
+implementers: ["2745cdd2-aab8-5221-8987-7075e448bfa1", "Bake"]
+review: {"reviewer": "a fresh review agent (REVIEW-170)", "day": "2026-12-22", "sha": "ab09a0b144", "verdict": "land", "check": ["test_step_folders.py"], "measured": "one pass over the land: 77.7 s before, 28.6 s after", "remaining": "the gain of a whole step 5 and 7, read from the step seconds of the next bake", "source": "<storage>/bake-review-1221/checks/review/REVIEW-170.md", "topic": {}, "recorded_by": "2745cdd2-aab8-5221-8987-7075e448bfa1"}
 ---
 
 # PERF.170 — The bake's large arrays fight for huge pages: a pass over the land spends 67 of its 77 seconds getting memory
@@ -86,3 +87,15 @@ Next action: land; after the next bake that runs steps 5 and 7, read the seconds
 Blockers / unverified: the gain in a whole step. On a freshly started machine, where huge pages are free, steps 5 and 7 could lose a little by it: compare their user seconds
 Left for the next change of these files: the sentence in `docs/current/bake-pipeline.md` says "every step" where it means a Python step that ran, and the second
 new test would not notice one of two workers missing from the seconds.
+
+## Independent review 2026-12-22 · ab09a0b144 · a fresh review agent (REVIEW-170)
+
+- reviewer: a fresh review agent (REVIEW-170)
+- day: 2026-12-22
+- sha: ab09a0b144
+- verdict: land
+- check: test_step_folders.py
+- measured: one pass over the land: 77.7 s before, 28.6 s after
+- remaining: the gain of a whole step 5 and 7, read from the step seconds of the next bake
+- source: <storage>/bake-review-1221/checks/review/REVIEW-170.md
+- recorded_by: 2745cdd2-aab8-5221-8987-7075e448bfa1
