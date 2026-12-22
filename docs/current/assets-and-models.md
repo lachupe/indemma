@@ -120,6 +120,9 @@ replacing a pack is a change in one place:
   leaves it stands for and facing as they do, as for the four Tevy shrubs (FIX.1413). A few big crossed cards show dark lines
   where they meet and a spike when seen edge-on. Look at them as the game builds them:
   `tools/bush_lineup.gd --levels=PIECE,...`, never at the raw files.
+  `tools/blender/tree_levels.py` makes the levels of a tree whose crown is separate leaf plates (the broad oak, FEAT.321) from
+  the tree's own plates, wood and sheet; keep the last level at 300 triangles or fewer, or the game adds a cruder one after it.
+  A level whose solid parts are one-sided is refused: the game leaves out the back faces of every material but a cut-out one.
 - `TownKit` (`src/runtime/rooms/town_kit.gd`): the town pack's pieces where it is installed, dressed stone where not.
 - `WallKitRule` (`tools/found_gd/rooms/wall_kit_rule.gd`): `KITS` under `assets/wallkits/<dir>/` (dwarven, dwarven_defiled,
   elven, elven_house, hewn, low_walls, mannish, numenorean, orcish, timber), each standing in for one `CaveRule` family and

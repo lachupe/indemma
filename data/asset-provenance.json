@@ -10982,16 +10982,6 @@
 					"sha256": "806e45a5f8be05173e214e1802fd6e4660d04ecf48864462a59a5c10b4d1c7e9"
 				},
 				{
-					"path": "assets/creatures/tripo/Brood_Mother_Tripo.glb",
-					"bytes": 851628,
-					"sha256": "2eca3d7fc531d533604d5e7dd33a371667964abef6a51a43e0d3b3b123feb04d"
-				},
-				{
-					"path": "assets/creatures/tripo/Brood_Mother_Tripo_Image_0.jpg",
-					"bytes": 34247,
-					"sha256": "e09ff072271ac4106a68ae9f107e3d8bf6f8b5a76d9a7635cc37fd067c51a221"
-				},
-				{
 					"path": "assets/creatures/tripo/Crow_Tripo.glb",
 					"bytes": 160836,
 					"sha256": "9dee183f619c88a7fd55115dc7ed2777e96c8f566ea44929991b4cf1e12020e4"
@@ -11037,26 +11027,6 @@
 					"sha256": "2e8db514c053c792bd66ec8c1f6ed883e7a67d1d05c55b2fc31b9701ef8b4fa9"
 				},
 				{
-					"path": "assets/creatures/tripo/Fell_Beast_Tripo.glb",
-					"bytes": 954032,
-					"sha256": "61855d6003a306e236f0821de59516fe79d32b5794895ceff135799cc24e47b3"
-				},
-				{
-					"path": "assets/creatures/tripo/Fell_Beast_Tripo_Color_d41fa871-9bea-4ac3-b863-958e898ba9a8.jpg",
-					"bytes": 69525,
-					"sha256": "ef8154d1d7c565cc08477edb775d8c186e8f24f6866f4ac0fe15a40c3d148469"
-				},
-				{
-					"path": "assets/creatures/tripo/Fell_Drake_Tripo.glb",
-					"bytes": 1025156,
-					"sha256": "6bae4723b9ccb0195c5f901b785edef7ed4e36467ebafef7e16fb3948e077c6c"
-				},
-				{
-					"path": "assets/creatures/tripo/Fell_Drake_Tripo_Color_5385d804-bfac-4e46-a4e4-c1b625ada982.jpg",
-					"bytes": 87398,
-					"sha256": "2def0673ffc304b18d5ebfbaaabf9882c3e1ac872a31e37e1b654dedebff936c"
-				},
-				{
 					"path": "assets/creatures/tripo/Fish_Tripo.glb",
 					"bytes": 111376,
 					"sha256": "dd11eb5a6b916bf6d58a7457cdc3644f6dd99892aa95f2f1cc2b0d50fff42bd1"
@@ -11065,26 +11035,6 @@
 					"path": "assets/creatures/tripo/Fish_Tripo_Color_a5e6872d-d045-45f9-90dc-b3376cc642a5.jpg",
 					"bytes": 35619,
 					"sha256": "4410e2ddc32f5ffc893327db13651ef5f6b4756d4b903ab8fea5c4806333e4bb"
-				},
-				{
-					"path": "assets/creatures/tripo/Fornost_Cephalopod_Tripo.glb",
-					"bytes": 640544,
-					"sha256": "914e09871f6cb90e8fd971d60b614b0ca309b25a17560fcfcc18b6454e7da2c8"
-				},
-				{
-					"path": "assets/creatures/tripo/Fornost_Cephalopod_Tripo_Image_0.jpg",
-					"bytes": 24700,
-					"sha256": "5995f99b131ed28b339814423bdb4e9a707ffd81e436a2d3d9857e1adb7ed5e0"
-				},
-				{
-					"path": "assets/creatures/tripo/Frychra_Tripo.glb",
-					"bytes": 901268,
-					"sha256": "c63add8d880e84db904a7e1874fa4ffe8fa61453535baf5deef414e94396d118"
-				},
-				{
-					"path": "assets/creatures/tripo/Frychra_Tripo_Image_0.jpg",
-					"bytes": 48354,
-					"sha256": "a4d75286fb2e426affeb2038e05af0c7c368754201b3b6532973a113f1750d74"
 				},
 				{
 					"path": "assets/creatures/tripo/Great_Warg_Tripo.glb",
@@ -11147,16 +11097,6 @@
 					"sha256": "1e428b5be209c77a37a5d3c24a5e94f10425c9277be36ec2c1caab8da266800a"
 				},
 				{
-					"path": "assets/creatures/tripo/Mithnaur_Tripo.glb",
-					"bytes": 877556,
-					"sha256": "6d27666a844791cede1d858d491bca93265e449165c9ce89fe9597a18e24276c"
-				},
-				{
-					"path": "assets/creatures/tripo/Mithnaur_Tripo_Image_0.jpg",
-					"bytes": 30212,
-					"sha256": "39946d30956cf4dd4e921d5ef8d7f9e575c8de5be151f17cba03b16caebb2886"
-				},
-				{
 					"path": "assets/creatures/tripo/Mormaeg_Tripo.glb",
 					"bytes": 630560,
 					"sha256": "6fddc015d29ebfcfc67254cca411637b01a92d7e166d8c16f9d0ddef59f7dba8"
@@ -11205,16 +11145,6 @@
 					"path": "assets/creatures/tripo/Ranger_Tripo_Image_0.jpg",
 					"bytes": 88073,
 					"sha256": "755017de9417f9299760376a8edae5cff9ce62641b5eb25475782663282d4982"
-				},
-				{
-					"path": "assets/creatures/tripo/Scaly_Tripo.glb",
-					"bytes": 1500924,
-					"sha256": "8605662c1c9d67a97149708e2d5d0aead8840489cb868b124f17c95642e07b03"
-				},
-				{
-					"path": "assets/creatures/tripo/Scaly_Tripo_Image_0.jpg",
-					"bytes": 33638,
-					"sha256": "bd9cd1a27e4cce445c6461213a1585d34a89a726789ac3ae21a7b784ee01aa98"
 				},
 				{
 					"path": "assets/creatures/tripo/Sheep_Tripo.glb",
@@ -11351,7 +11281,8 @@
 				"Super mobs (2026-10-06): pictures by Meshy nano-banana-2 from the prompts in docs/tripo-generation-list.md (the Balrog's from Tolkien's text in paraphrase, not the film's design), Tripo P1 (Mithnaur 7,974 tris, the Balrog 6,210, the scaly beast 5,571, Mormaeg 4,042), Tripo rigs; Durins_Bane_Tripo.glb on its Mixamo biped rig through meshy_finish.py --turn -90; Mithnaur_Tripo.glb by tools/blender/smob_mithnaur_clips.py (wings and jaw rigged there, the Bull's and Wolf's clips retargeted, Sleep, GetUp, FireBreath, TailSweep, WingBuffet keyed), Scaly_Tripo.glb by tools/blender/smob_scaly_beast_clips.py (every clip keyed), Mormaeg_Tripo.glb by tools/blender/tripo_spider_clips.py (a fresh 37-bone skeleton found from the mesh, every clip keyed).",
 				"Warg and kraken: Tripo's quadruped and octopod rigs (rig model v2.5-20260210); their clips made in Blender by tools/blender/tripo_quadruped_retarget.py (the Quaternius wolf's clips) and tools/blender/tripo_tentacle_clips.py.",
 				"Ladybird_Tripo.glb (FEAT.10, 2026-10-17; the user's decision: spiders may be drawn as ladybirds made by repainting the beetle we have): Beetle_Tripo.glb's mesh, rig and clips byte for byte, its one texture repainted by tools/ladybird_variant.py (a muted red shell with seven black spots and a black pronotum with two pale patches, the beetle's own shading kept); no new generation, no credits. Ladybird_Tripo_Color_ladybird.jpg is that texture as Godot extracts it on import.",
-				"2026-10-22 re-finish (branch assets/refinish-1024): every flat or under-1024 px creature body here that meshy_finish.py alone made was finished again from its original download in keep/ with family.json's creature finish (--smooth --texture 1024) plus the flags its recipe recorded; image names kept, the extracted sidecars and the 256 px Low copy rebuilt from the new model; no credits."
+				"2026-10-22 re-finish (branch assets/refinish-1024): every flat or under-1024 px creature body here that meshy_finish.py alone made was finished again from its original download in keep/ with family.json's creature finish (--smooth --texture 1024) plus the flags its recipe recorded; image names kept, the extracted sidecars and the 256 px Low copy rebuilt from the new model; no credits.",
+				"2026-12-21 (FEAT.662): the first bodies of Mithnaur, the kraken, the scaly beast, the fell drake, the fell beast, Frychra and the great brood mother, where they were listed here, were made anew under the same names: pack tripo-creatures-2026-12-21."
 			]
 		},
 		{
@@ -28287,7 +28218,8 @@
 			"added": "2026-11-19",
 			"notes": [
 				"150 credits (10 x 15), jobs trees1119-001..010, raw models kept in keep/meshy/trees-1119/; never decimated, smoothing angle 35.",
-				"Split, finished and registered by tools/meshy_kit/install.py from data/props/meshy_kits/trees-1119.json."
+				"Split, finished and registered by tools/meshy_kit/install.py from data/props/meshy_kits/trees-1119.json.",
+				"Tree_Broad_Oak_LOD1.glb and _LOD2.glb: made from Tree_Broad_Oak.glb with tools/blender/tree_levels.py (FEAT.321, 2026-12-22) and installed with tools/plant_levels.py; they draw patches of its own sheet."
 			],
 			"imported": "assets/props/meshy-trees-1119",
 			"files": [
@@ -28325,6 +28257,16 @@
 					"path": "assets/props/meshy-trees-1119/Tree_Broad_Oak.glb",
 					"bytes": 790216,
 					"sha256": "2061a53e861697f59fd85e6ce16f812767a91d8e148671e6513e5714e34b4c43"
+				},
+				{
+					"path": "assets/props/meshy-trees-1119/Tree_Broad_Oak_LOD1.glb",
+					"bytes": 142128,
+					"sha256": "3af26d6ecf2ca098e5333764f794049d574106a5cbb3500711b75742c30399b7"
+				},
+				{
+					"path": "assets/props/meshy-trees-1119/Tree_Broad_Oak_LOD2.glb",
+					"bytes": 22332,
+					"sha256": "058392019c6b13a900195d46317eabc29454a5b5aa79e4a91c99837e2a6db3e6"
 				},
 				{
 					"path": "assets/props/meshy-trees-1119/Tree_Broad_Oak_Image_0.jpg",
@@ -32679,6 +32621,396 @@
 					"path": "assets/props/tevy-shrubs/Tevy_Heather_Clump_heather_levels_normal.png",
 					"bytes": 441749,
 					"sha256": "321f075ea1d6b97732b6064935eff71ac0aa72672be4b9bd901a0d29521cb12e"
+				}
+			]
+		},
+		{
+			"id": "tripo-creatures-2026-12-21",
+			"name": "Tripo: 25 creature bodies of their own (FEAT.662): birds, beasts, wood folk, Arwen and Galadriel, Mithnaur, the kraken, three spiders, the tall orc, the huorn",
+			"author": "generated with Tripo (tripo3d.ai) on the user's Studio subscription through the Tripo Studio MCP (picture or four pictures to model, smart_mesh Nexus-v2.0, Tripo's rigs, FBX export) from pictures drawn by the Codex CLI from Indemma's prompts",
+			"url": "https://www.tripo3d.ai",
+			"license": "Tripo terms: output of a paid plan belongs to the subscriber (licence: the user checks before publication); clips from the Quaternius animals (CC0) and keyed by our own scripts",
+			"attribution_required": false,
+			"imported": "assets/creatures/tripo, assets/texture_variants/characters/medium/creatures/tripo",
+			"imported_formats": [
+				"glb",
+				"jpg"
+			],
+			"added": "2026-12-21",
+			"notes": [
+				"Sources in keep/tripo-studio/tc1221/ (the zips in _inbox, the mended bodies in finished/, the one-off Blender scripts in scripts/); prompts, task ids and what was mended per body in the knowledge repo, generations/image-batches/2026-12-21-tripo-creatures.md and its inbox's tripo-notes.md.",
+				"Beasts: tools/blender/tripo_quadruped_retarget.py, tripo_body_clips.py, tripo_spider_clips.py, tripo_tentacle_clips.py and beast_moves.py; figures: Tripo's Mixamo rig with the game's own clips. Installed by tools/images/tripo_install.py, never decimated."
+			],
+			"files": [
+				{
+					"path": "assets/creatures/tripo/Arwen_Tripo.glb",
+					"bytes": 1837140,
+					"sha256": "a5a06f9d572ee3a32bbd84d419f1786b3715d4dc333c36ee1e0c424789e1e743"
+				},
+				{
+					"path": "assets/creatures/tripo/Arwen_Tripo_Image_0.jpg",
+					"bytes": 270465,
+					"sha256": "e5f6af809e32c9285b199ea58f34a6a2168ba7b7f42ccfe1a4b6e554da6d4302"
+				},
+				{
+					"path": "assets/creatures/tripo/Ashen_Aberration_Tripo.glb",
+					"bytes": 2036160,
+					"sha256": "7f5b3082c9fc576660e79e455f767a1210397ab760773b3b7ba35b0ef5ca2bc1"
+				},
+				{
+					"path": "assets/creatures/tripo/Ashen_Aberration_Tripo_Color.jpg",
+					"bytes": 186520,
+					"sha256": "6e047cdd13a258cd626c96cc5652d7b79e18c42d139a1e8a7bc42d26a9cdadd1"
+				},
+				{
+					"path": "assets/creatures/tripo/Broghha_Tripo.glb",
+					"bytes": 2000408,
+					"sha256": "29f724933b2efb8744246df1faa9980f60b01eaad34557a5a35265ce1d40d2ae"
+				},
+				{
+					"path": "assets/creatures/tripo/Broghha_Tripo_Image_0.jpg",
+					"bytes": 256431,
+					"sha256": "30a184241dabd68b46d9e7e3c20230f24150363734e046bedd037528f4b70c5d"
+				},
+				{
+					"path": "assets/creatures/tripo/Brood_Mother_Tripo.glb",
+					"bytes": 1899608,
+					"sha256": "1bbf4b00b6b6b65552518f50b2862432105033484d723bc483ba3e5ae6027a75"
+				},
+				{
+					"path": "assets/creatures/tripo/Brood_Mother_Tripo_Image_0.jpg",
+					"bytes": 181994,
+					"sha256": "be9f088b2b3eeb867e8b37e236df72c9e48818153340370a87d7cbcbde408df8"
+				},
+				{
+					"path": "assets/creatures/tripo/Brushman_Tripo.glb",
+					"bytes": 2039908,
+					"sha256": "6a8e4ba66f29f5674e2efb93bd9ae0e71113f58e7a795c3a75b8ca0ce9f68dc7"
+				},
+				{
+					"path": "assets/creatures/tripo/Brushman_Tripo_Image_0.jpg",
+					"bytes": 298430,
+					"sha256": "42f1bc902491143040171e334ea78d0a59ba98b9cbc4687e54e7ceb96972b05c"
+				},
+				{
+					"path": "assets/creatures/tripo/Eblees_Tripo.glb",
+					"bytes": 1842652,
+					"sha256": "d4c8f029eb4fff01dae9ee6c1cdbe2bd301cdd169e14e18e9c870f76b623fdec"
+				},
+				{
+					"path": "assets/creatures/tripo/Eblees_Tripo_Image_0.jpg",
+					"bytes": 333047,
+					"sha256": "b65f3ca81cc7ceb7ef312b78522f38a6ef16990afad494aae8ad6b168281e8f8"
+				},
+				{
+					"path": "assets/creatures/tripo/Fell_Beast_Tripo.glb",
+					"bytes": 4048708,
+					"sha256": "251c9c748a7c22bf8d88dce30e3d2d5a436d4ae3cb1bf152ff102e2a285184cd"
+				},
+				{
+					"path": "assets/creatures/tripo/Fell_Beast_Tripo_Color.jpg",
+					"bytes": 163796,
+					"sha256": "b58118bff03fa4657ab162da796453f107b8fcb2cbb271e9cf85dab4055cb349"
+				},
+				{
+					"path": "assets/creatures/tripo/Fell_Drake_Tripo.glb",
+					"bytes": 3665240,
+					"sha256": "9ec3a909d4bebc033644d3d8267f855f7d0da33b6a43f8c5449cc1cedfe4cfe9"
+				},
+				{
+					"path": "assets/creatures/tripo/Fell_Drake_Tripo_Color.jpg",
+					"bytes": 186951,
+					"sha256": "abab6f9d71b12d6ae66e16c75ad32a37b62188a93585b0a38a2472e6f83327ea"
+				},
+				{
+					"path": "assets/creatures/tripo/Fornost_Cephalopod_Tripo.glb",
+					"bytes": 2664432,
+					"sha256": "9c6bb142a309638bf70bc4f030a37dd0c31fc070264b2c700f60415bdd2b80f3"
+				},
+				{
+					"path": "assets/creatures/tripo/Fornost_Cephalopod_Tripo_Color.jpg",
+					"bytes": 180380,
+					"sha256": "80774ad9f5c8803d421c81a10c82b25c64ca9d10efee7bc7f900ccfd92d3b400"
+				},
+				{
+					"path": "assets/creatures/tripo/Frychra_Tripo.glb",
+					"bytes": 2185268,
+					"sha256": "3c94e2ad1ed5a1da97f459e28d24b056baeaf2517dfc04ec6644f4fda6a801da"
+				},
+				{
+					"path": "assets/creatures/tripo/Frychra_Tripo_Image_0.jpg",
+					"bytes": 166550,
+					"sha256": "7269da3bb7bb90ed401cd57db82e2e2cbdb31dd063b57adb27f8672222da4c39"
+				},
+				{
+					"path": "assets/creatures/tripo/Galadriel_Tripo.glb",
+					"bytes": 1695580,
+					"sha256": "f28a729884709d37ec377d5946aec8028d36118085e1f2262100d70f93418381"
+				},
+				{
+					"path": "assets/creatures/tripo/Galadriel_Tripo_Image_0.jpg",
+					"bytes": 254266,
+					"sha256": "25094436862c59eb65ec79ab3207649bd4d7a221f6f5de19699588a59a4bcabe"
+				},
+				{
+					"path": "assets/creatures/tripo/Great_Bustard_Tripo.glb",
+					"bytes": 1611220,
+					"sha256": "cb326d17fc28bc0ae5a7e3180261694666b4369a8830178c4ad9e005b3243c4b"
+				},
+				{
+					"path": "assets/creatures/tripo/Great_Bustard_Tripo_Color.jpg",
+					"bytes": 191715,
+					"sha256": "2b70d103fabd1e07983f5435ad179f3679bf7eb9ecbe45e41b923d6e4d888f29"
+				},
+				{
+					"path": "assets/creatures/tripo/Great_Dark_Weaver_Tripo.glb",
+					"bytes": 2130636,
+					"sha256": "e9b900ac744a1c94a98d324d60e319cd6d97a20244aeed6caa691823a3e6d5e4"
+				},
+				{
+					"path": "assets/creatures/tripo/Great_Dark_Weaver_Tripo_Image_0.jpg",
+					"bytes": 144583,
+					"sha256": "3541978c2c86ef9d5218145148ecdd81a04264efc5062553889e666918b3c2c9"
+				},
+				{
+					"path": "assets/creatures/tripo/Hobwill_Tripo.glb",
+					"bytes": 2249232,
+					"sha256": "770aff46c2fbcd1d58bf466fb0811554a3ea27522cd87300258c3ad07e39b454"
+				},
+				{
+					"path": "assets/creatures/tripo/Hobwill_Tripo_Image_0.jpg",
+					"bytes": 300800,
+					"sha256": "5656e520780eec774d097d7e656eae6e531f01a60a1c6e90e6bcbabc40cbaf41"
+				},
+				{
+					"path": "assets/creatures/tripo/Linden_Spirit_Tripo.glb",
+					"bytes": 1932644,
+					"sha256": "198cf18c396f77c3d13083c05094cf048c61498752f0f422cc0b1d6311c3b816"
+				},
+				{
+					"path": "assets/creatures/tripo/Linden_Spirit_Tripo_Image_0.jpg",
+					"bytes": 321932,
+					"sha256": "faf17d8329c8348d79369b91be4a07b46518a8ae1a4ea0dccca0f6e654408717"
+				},
+				{
+					"path": "assets/creatures/tripo/Mithnaur_Tripo.glb",
+					"bytes": 5981840,
+					"sha256": "58a95229bd9c5effd55a84779cda79848ab57a5e07178b1d31137b6279be5d11"
+				},
+				{
+					"path": "assets/creatures/tripo/Mithnaur_Tripo_Color.jpg",
+					"bytes": 621732,
+					"sha256": "802f300b870b5835a666b230daed4f9004b9ff7947f6863582c65745c8406e7c"
+				},
+				{
+					"path": "assets/creatures/tripo/Old_Treefolk_Tripo.glb",
+					"bytes": 1850804,
+					"sha256": "ba5b09eddb0d3960a7db324c85eb13574bf64dfa698ee1c93ae1bb06857051a1"
+				},
+				{
+					"path": "assets/creatures/tripo/Old_Treefolk_Tripo_Image_0.jpg",
+					"bytes": 300469,
+					"sha256": "9d6b13396e49f80c9c5de08d6c41c9e3a0723719d357e3e91f03ec55fb240f4a"
+				},
+				{
+					"path": "assets/creatures/tripo/Scaly_Tripo.glb",
+					"bytes": 3611304,
+					"sha256": "8927591463b42bf44b48abb24ab93b893077e86a65fd223574a0423a7095771f"
+				},
+				{
+					"path": "assets/creatures/tripo/Scaly_Tripo_Color.jpg",
+					"bytes": 187780,
+					"sha256": "c16fad7ecdc9867def56488725b027b45221d53b58b3d7dfa4d45af504fa4303"
+				},
+				{
+					"path": "assets/creatures/tripo/Seagull_Tripo.glb",
+					"bytes": 1301772,
+					"sha256": "c4b9dbb93a007e8b18cadf0ba9a58a8e0dbbd56dd87941cf2db73277c1615eb8"
+				},
+				{
+					"path": "assets/creatures/tripo/Seagull_Tripo_Color.jpg",
+					"bytes": 108483,
+					"sha256": "d15763adfd5bdc1bd92f920bbb20b503ad00adc3a1629590af34ea4dd6950665"
+				},
+				{
+					"path": "assets/creatures/tripo/Small_Wood_Sprite_Tripo.glb",
+					"bytes": 2289084,
+					"sha256": "d94287b240d21b274671e5efc2610ede9c697abb1451730149f7a592f8d31e37"
+				},
+				{
+					"path": "assets/creatures/tripo/Small_Wood_Sprite_Tripo_Image_0.jpg",
+					"bytes": 325026,
+					"sha256": "1c69f74182712a17d7c95c98cb234b9028d13490907e2e79e99523d72aa2ec5d"
+				},
+				{
+					"path": "assets/creatures/tripo/Tentacledbeast_Tripo.glb",
+					"bytes": 2328032,
+					"sha256": "c1b44d15b5e3be250888fb7229476de21a57c68b3a78f40152386cef22b23e63"
+				},
+				{
+					"path": "assets/creatures/tripo/Tentacledbeast_Tripo_Color.jpg",
+					"bytes": 151525,
+					"sha256": "08be48930d6e100d57d326159a2a7be4df7ac4543e45dd9e677c1a1d1b88021d"
+				},
+				{
+					"path": "assets/creatures/tripo/Whimbrel_Tripo.glb",
+					"bytes": 1572856,
+					"sha256": "8df32e1a8574e3fe280e60c0b4db9601a8afaa69609e4b52427b69fb5b41086a"
+				},
+				{
+					"path": "assets/creatures/tripo/Whimbrel_Tripo_Color.jpg",
+					"bytes": 174876,
+					"sha256": "2b99cc5a945e3474d6e1f24dc47d73df7784c5ba03598d1b68143274aacdc7a3"
+				},
+				{
+					"path": "assets/creatures/tripo/White_Hand_Captain_Tripo.glb",
+					"bytes": 2022428,
+					"sha256": "35effe3f66f4f94bc240ad45b19027ee9a9204dee0ce8915cc0b982357d7ebf1"
+				},
+				{
+					"path": "assets/creatures/tripo/White_Hand_Captain_Tripo_Image_0.jpg",
+					"bytes": 282492,
+					"sha256": "8193f9a60133c72f1aa467351905a48edbbbd1f81c66cd5f0adc9e5ae43835a5"
+				},
+				{
+					"path": "assets/creatures/tripo/Wuda_Tripo.glb",
+					"bytes": 2222908,
+					"sha256": "af551d34f6c6adeb49e67392dd96bbaac765883bdc60f05bdd9f6a63bc9c7b9d"
+				},
+				{
+					"path": "assets/creatures/tripo/Wuda_Tripo_Image_0.jpg",
+					"bytes": 311372,
+					"sha256": "caa7f63afb05c3670fc4f4e29546e717586094bb6490f16d0463274e4deba4f2"
+				},
+				{
+					"path": "assets/creatures/tripo/Wyrdda_Tripo.glb",
+					"bytes": 1764472,
+					"sha256": "bb4532d2b67b0d9fcc0f6e4bcf4d42a7ae93031c91b9256a4778588c1e56942e"
+				},
+				{
+					"path": "assets/creatures/tripo/Wyrdda_Tripo_Image_0.jpg",
+					"bytes": 284459,
+					"sha256": "5b10c383d9af962988aa253a8f85478c5f8d55756135f8b967d0ded52faacae1"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Arwen_Tripo.glb",
+					"bytes": 2350248,
+					"sha256": "7536de911cf77c3a1db24abc5393b4a62443f8d4e14d954c72aec2d30f9a5f31"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Arwen_Tripo_Image_0.jpg",
+					"bytes": 783576,
+					"sha256": "17c0938cce1d1f208c9db5e4e4df517a96cbf064f1a73ab4c6c0ecaf63cda318"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Broghha_Tripo.glb",
+					"bytes": 2598612,
+					"sha256": "58aaadd089cf4a8aa59e678db7e54285b4b8cb5f3be5f66071ad9c83c26472a6"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Broghha_Tripo_Image_0.jpg",
+					"bytes": 854633,
+					"sha256": "f6a0236bc724b86ec5277534f41c6c02e3e72e1f28f76f7a08c24ce88340baeb"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Brushman_Tripo.glb",
+					"bytes": 2573376,
+					"sha256": "ce9038f729000a1f38a5895c0ad25c2414c351e7e259d295c0e484bba083fc16"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Brushman_Tripo_Image_0.jpg",
+					"bytes": 831900,
+					"sha256": "56a5b0b1717d2a10756120029c33641143c7f565b01f7451f654cf6fba28e4e0"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Eblees_Tripo.glb",
+					"bytes": 2466592,
+					"sha256": "6d07da34fdd57fca7481963359124fd19bde1af74939c8579f100f8969417b49"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Eblees_Tripo_Image_0.jpg",
+					"bytes": 956987,
+					"sha256": "7ddeec77cc308fe6c7a888357078e0240109054c17ef23709f80d18b1a596293"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Galadriel_Tripo.glb",
+					"bytes": 2201356,
+					"sha256": "6e3dc5927169c5faf31638080b689a76b842d52e5dc25cee382b6014735b9d20"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Galadriel_Tripo_Image_0.jpg",
+					"bytes": 760042,
+					"sha256": "85b138ff13f18ea1d0f20da1ea72b12a0c56cbe0ab53831cbe3b274761372a65"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Hobwill_Tripo.glb",
+					"bytes": 2836900,
+					"sha256": "2ec6dd4182436905d30423b6d0b2c6303845099d06e15a7b24024b930bb549f9"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Hobwill_Tripo_Image_0.jpg",
+					"bytes": 888465,
+					"sha256": "53f6c8e20a26c604cc5584c07c836bb8d658e43df306cc46949b792ae85aeb8f"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Linden_Spirit_Tripo.glb",
+					"bytes": 2589652,
+					"sha256": "cd3a06557c6df7be83c1a02b1cd23beb3d046ff4771eed7597187020fb19ad3c"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Linden_Spirit_Tripo_Image_0.jpg",
+					"bytes": 978937,
+					"sha256": "42939410dc6a4958b4be3538bff9802de2d975db69eed3438fc1e5af8363aeef"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Old_Treefolk_Tripo.glb",
+					"bytes": 2400216,
+					"sha256": "14d6903343d3c5d74c72fab7c0ee17e85c11159cc94dd8de1951abeaa892c3e8"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Old_Treefolk_Tripo_Image_0.jpg",
+					"bytes": 849883,
+					"sha256": "80bd8643ddd69ab6137cb8d54480247fd7467634a45a3b939307d1d71ec7ad1d"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Small_Wood_Sprite_Tripo.glb",
+					"bytes": 2885692,
+					"sha256": "ef49704f587b35c2f06070c6fc8169bc31c6535372226cd49d457d3658dae3a5"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Small_Wood_Sprite_Tripo_Image_0.jpg",
+					"bytes": 921635,
+					"sha256": "bbca41e75daa9db2fef170e854abd2e06b9a21ce69c64cb0909fa89a8bfc9118"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/White_Hand_Captain_Tripo.glb",
+					"bytes": 2575896,
+					"sha256": "9a943cf5876bbc4d68313da5c69ea9da6262a0ccb06252bb557a5b8cf52881a3"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/White_Hand_Captain_Tripo_Image_0.jpg",
+					"bytes": 835960,
+					"sha256": "06e5215715e51d14c1cc7753f6e59cba57976c0ccc7e5469973131b91cff88e1"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Wuda_Tripo.glb",
+					"bytes": 2887484,
+					"sha256": "9b716ab9083deb7f405e4d2519317482ff3df226812080e9eabcd402158dc4bd"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Wuda_Tripo_Image_0.jpg",
+					"bytes": 975946,
+					"sha256": "429583e627046522f15ae54f54afcbba8bbf3ebd49ea688bd4733a51ed41808d"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Wyrdda_Tripo.glb",
+					"bytes": 2376484,
+					"sha256": "2f823b626683b534762e18c480f03339b1bbebe258c7817f40e4bcd600575296"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Wyrdda_Tripo_Image_0.jpg",
+					"bytes": 896470,
+					"sha256": "6986dc718c8e25be62e56f30533291b960325f76cebcde002a78ac091e53ee4d"
 				}
 			]
 		}

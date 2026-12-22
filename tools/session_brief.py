@@ -4,10 +4,11 @@ from pathlib import Path
 import adr_index
 import status_board
 import task_index
+import ticket_ids
 import verification_routes as routes
 
 
-def decisions(root: Path, ident: str, text: str) -> list[str]:
+def decisions(root: Path, ident: str, text: str, former: list[str] | tuple = ()) -> list[str]:
     folder = root / "docs/adr"
     index = (folder / "INDEX.md").read_text()
     entries = {m[1]: line for line in index.splitlines() if (m := adr_index.ENTRY.match(line))}
@@ -23,7 +24,7 @@ def decisions(root: Path, ident: str, text: str) -> list[str]:
         for line in path.read_text().splitlines():
             if line.startswith("## "):
                 break
-            if re.search(r"\bTickets?:", line, re.I) and ident in status_board.TICKET.findall(line):
+            if re.search(r"\bTickets?:", line, re.I) and {ident, *former}.intersection(status_board.TICKET.findall(line)):
                 numbers.add(path.name[:4])
                 break
     pending = list(numbers)
@@ -45,6 +46,9 @@ def topic_name(tracks: list[dict], query: str) -> str:
 
 def brief(root: Path, ident: str = "", topic: str = "", events: list[dict] | None = None) -> list[str]:
     goals = (root / status_board.GOALS).read_text()
+    rows = task_index.load(root) if ident else []
+    held = task_index.by_id(rows)
+    ident, events = held.current(ident), held.events(events or [])
     tracks = status_board.tracks(goals, [])
     order = [t["name"] for t in tracks if t["level"] == "goal"]
     lines = ["Goal order in this checkout", *(f"  {n}. {name}" for n, name in enumerate(order, 1))]
@@ -52,8 +56,8 @@ def brief(root: Path, ident: str = "", topic: str = "", events: list[dict] | Non
         topics = [t["name"] for t in tracks if t["level"] == "topic"]
         return lines + ["Topics — " + " · ".join(topics + ["coordinator", "pictures"]),
                         'Resume with tools/status.py brief ID or tools/status.py brief --topic="NAME"']
-    handoffs = status_board.topic_handoffs(events or [])
-    updates = status_board.topic_updates(events or [])
+    handoffs = status_board.topic_handoffs(events)
+    updates = status_board.topic_updates(events)
     if topic:
         topic = topic_name(tracks, topic)
         entry = handoffs.get(topic.casefold())
@@ -68,13 +72,13 @@ def brief(root: Path, ident: str = "", topic: str = "", events: list[dict] | Non
                 lines.append("Listed in docs/plan/goals.md — " + ", ".join(ids[:10]) + (" …" if len(ids) > 10 else ""))
             lines.append("Check tools/status.py inbox --brief and the current assignment. Use tools/status.py brief ID for the ticket.")
             return lines
-    row = next((r for r in task_index.load(root) if r["id"] == ident), None)
+    row = held.get(ident)
     if row is None:
         raise ValueError(f"{ident} not found in this checkout")
     text = (root / row["path"]).read_text()
-    matches = [t["name"] for t in tracks if any(ticket["id"] == ident for ticket in t["tickets"])]
+    matches = [t["name"] for t in tracks if ident in held.all_current(ticket["id"] for ticket in t["tickets"])]
     bake = root / status_board.BAKE_TRACK
-    if not matches and bake.exists() and ident in status_board.TICKET.findall(bake.read_text()):
+    if not matches and bake.exists() and ident in held.all_current(status_board.TICKET.findall(bake.read_text())):
         matches.append("bake track")
     lines += [row["title"], row["path"], "Tracks — " + (", ".join(matches) or "no direct listing"),
               " · ".join(f"{key}={row[key]}" for key in
@@ -94,5 +98,5 @@ def brief(root: Path, ident: str = "", topic: str = "", events: list[dict] | Non
                 if re.match(r"^## (?:Request|Goal|Acceptance|Validation|Decision|Answer|Handoff|Question|Outcome)", s, re.I)]
     if headings:
         lines.append(" · ".join(f"L{i} {s[3:80]}" for i, s in headings[:4] + headings[4:][-4:]))
-    lines += ["Linked decisions in docs/adr (also search the index by area)", *decisions(root, ident, text)]
+    lines += ["Linked decisions in docs/adr (also search the index by area)", *decisions(root, ident, text, ticket_ids.former(row))]
     return lines

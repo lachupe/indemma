@@ -1,5 +1,5 @@
 """tools/plant_levels.py: every level of a plant draws its own picture through the full model's material, and the installed levels hold
-no picture of their own.
+no picture of their own. A level's solid parts look the same with back faces left out, as the game draws them.
 
     python3 -m unittest tests.test_plant_levels
 """
@@ -207,6 +207,71 @@ class PlantLevels(unittest.TestCase):
         self.assertLess(outline_kept(full, shards), OUTLINE_KEPT)
 
 
+def turned(points, degrees):
+    a = np.radians(degrees)
+    return points @ np.array([[np.cos(a), 0, -np.sin(a)], [0, 1, 0], [np.sin(a), 0, np.cos(a)]])
+
+
+SHEET = np.array([[-1, 0, 0.2], [1, 0, 0.2], [1, 1.5, -0.2], [-1, 1.5, -0.2]], float)
+BODY = np.array([[-1, 0, 0], [1, 0, 0.4], [1, 1.5, 0], [-1, 1.5, 0.4]], float)
+
+
+def solid(corners, faces, turns=(0, 70, 200), **material):
+    points = np.concatenate([turned(corners, turn) + [0, 2 * n, 0] for n, turn in enumerate(turns)]).astype(np.float32)
+    index = np.concatenate([np.array(faces, np.uint16).ravel() + len(corners) * n for n in range(len(turns))]).astype(np.uint16)
+    uvs = np.zeros((len(points), 2), np.float32)
+    binary = points.tobytes() + uvs.tobytes() + index.tobytes()
+    binary += b"\0" * (-len(binary) % 4)
+    doc = {"asset": {"version": "2.0"}, "nodes": [{"mesh": 0}],
+           "meshes": [{"primitives": [{"attributes": {"POSITION": 0, "TEXCOORD_0": 1}, "indices": 2, "material": 0}]}],
+           "materials": [dict({"name": "oak", "doubleSided": True}, **material)],
+           "accessors": [{"bufferView": 0, "componentType": 5126, "type": "VEC3", "count": len(points),
+                          "min": points.min(0).tolist(), "max": points.max(0).tolist()},
+                         {"bufferView": 1, "componentType": 5126, "type": "VEC2", "count": len(points)},
+                         {"bufferView": 2, "componentType": 5123, "type": "SCALAR", "count": len(index)}],
+           "bufferViews": [{"buffer": 0, "byteOffset": 0, "byteLength": points.nbytes},
+                           {"buffer": 0, "byteOffset": points.nbytes, "byteLength": uvs.nbytes},
+                           {"buffer": 0, "byteOffset": points.nbytes + uvs.nbytes, "byteLength": index.nbytes}],
+           "buffers": [{"byteLength": len(binary)}]}
+    text = json.dumps(doc).encode()
+    text += b" " * (-len(text) % 4)
+    return (struct.pack("<4sII", b"glTF", 2, 28 + len(text) + len(binary)) + struct.pack("<II", len(text), 0x4E4F534A) + text
+            + struct.pack("<II", len(binary), 0x004E4942) + binary)
+
+
+ONE_SIDE = [[0, 1, 2], [0, 2, 3]]
+TWO_SIDES = ONE_SIDE + [[0, 2, 1], [0, 3, 2]]
+CLOSED = [[0, 1, 3], [1, 2, 3], [0, 2, 1], [0, 3, 2]]
+
+
+class BackFaces(unittest.TestCase):
+    def shares(self, data):
+        triangles = plant_levels.solid_triangles(plant_levels.Model(data))
+        return {(lift, turn): np.divide(*(cells.sum() for cells in plant_levels.drawn_cells(triangles, lift, turn)))
+                for lift in (4, 40) for turn in range(0, 360, 45)}
+
+    def test_a_sheet_with_a_back_and_a_closed_body_draw_the_same_area_without_back_faces(self):
+        for name, corners, faces in (("a back", SHEET, TWO_SIDES), ("closed", BODY, CLOSED)):
+            for view, share in self.shares(solid(corners, faces)).items():
+                with self.subTest(name, view=view):
+                    self.assertGreaterEqual(share, 0.99)
+
+    def test_a_one_sided_sheet_loses_area_from_eye_level_and_from_above(self):
+        shares = self.shares(solid(SHEET, ONE_SIDE))
+        for lift in (4, 40):
+            self.assertLess(min(share for view, share in shares.items() if view[0] == lift), 0.8)
+
+    def test_no_level_of_a_solid_material_is_packed_one_sided(self):
+        full = solid(BODY, CLOSED)
+        with self.assertRaisesRegex(plant_levels.Refused, "back faces"):
+            plant_levels.pack([full, solid(SHEET, ONE_SIDE)])
+        self.assertEqual(len(plant_levels.pack([full, solid(SHEET, TWO_SIDES), solid(BODY, CLOSED)])), 3)
+
+    def test_a_cut_out_material_is_drawn_from_both_sides_and_passes(self):
+        masked = {"alphaMode": "MASK"}
+        self.assertEqual(len(plant_levels.pack([solid(BODY, CLOSED, **masked), solid(SHEET, ONE_SIDE, **masked)])), 2)
+
+
 class InstalledLevels(unittest.TestCase):
     def test_installed_levels_bring_no_picture_or_material_and_keep_the_outline(self):
         with open(os.path.join(ROOT, "data", "props", "imported_pieces.json"), encoding="utf-8") as file:
@@ -223,6 +288,8 @@ class InstalledLevels(unittest.TestCase):
                 self.assertFalse(level.doc.get("images"), "%s: %s holds a picture; install it with tools/plant_levels.py" % (piece, path))
                 self.assertLessEqual({m["name"] for m in level.doc["materials"]}, names, "%s: %s" % (piece, path))
                 self.assertGreaterEqual(outline_kept(full, level), OUTLINE_KEPT, "%s: %s draws too little of the full model's outline" % (piece, path))
+                self.assertGreaterEqual(plant_levels.least_facing(level), plant_levels.LEAST_FACING,
+                                        "%s: %s has sheets without a back, and the game draws no back faces" % (piece, path))
         if not seen:
             self.skipTest("no piece with authored levels is installed here")
 
