@@ -12,17 +12,13 @@ verification: {}
 # FIX.1463 — Passages and roads under a house roof: Angmar's keep (28) and the spiders' trunk (17) wear old house lids
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: found by the houses-everywhere survey, 2026-12-22 (House kit).
+Outcome: roads and passages that carry an old house lid (Angmar's keep 28, the spiders' trunk 17) get the roof their place asks for: fort kit or cave, not a house. Owners: the fort kit and Caves. List: storage topics/feat-633/review-43/claude-1221/everywhere.md section 7.3 and everywhere/places.md.
+Depends on: none
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- No road, passage or web room draws a house lid, and none is left open to the sky by the change.
 
 ## Validation
 

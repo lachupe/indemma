@@ -12,17 +12,14 @@ verification: {}
 # FIX.1464 — The ransacked farmhouse 120682 reads earth walls from the cellar below, and defiled is no worn state
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: found by the houses-everywhere survey, 2026-12-22 (House kit).
+Outcome: 120682 takes its walls from the cellar under it (earth); its own words name a ransacked farmhouse. The state "defiled" is missing among the worn states, so ransacked houses look kept. storage topics/feat-633/review-43/claude-1221/everywhere.md section 8.
+Depends on: none
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- 120682 has the walls its own words name.
+- A house whose words say ransacked, defiled or looted is drawn worn.
 
 ## Validation
 
