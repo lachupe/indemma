@@ -17,6 +17,7 @@ from bake.layout_py import map_layout
 from bake.room_rules.room_facts.presentation import LAID_STONE
 from bake.room_rules.room_facts.sky import OPEN
 from bake.shared.grid import CELL_UNITS, FINE
+from bake.side_plan import side_record
 from bake.sockets import curtain_walls, waterway
 from bake.ways import room_clear, way_records
 
@@ -26,6 +27,7 @@ OVERLAP_MOST = 0.1
 FLOOR_UNDER = 0.5
 SIZE_OFF = 0.05
 PLOT_SHARE = 0.5
+FACE_LETTERS = (side_record.CLIFF_LETTER, side_record.OPEN_FROM_CLOSED)
 
 
 def undrawn_gems(rows, wanted):
@@ -139,9 +141,18 @@ def ring_faults(row, spec, records):
     return out
 
 
+def past_faces(span, ends, rows):
+    """`span` (first, past the last fine line) of a strip along two rooms' shared side, one line shorter at each of its `ends` (their side letters) where a
+    room of `rows` has a cliff or a steep side; `span` itself where nothing would be left to judge."""
+    first, last = (any(side_record.letter(row, end) in FACE_LETTERS for row in rows) for end in ends)
+    cut = span[0] + first, span[1] - last
+    return cut if cut[0] < cut[1] else span
+
+
 def slope_faults(lines, rooms, plates, fine):
     """[(line, why)] of the hand's `slope` sides (side_hand.slopes()) between two dry rooms: the land between their stand areas falls
-    FLOOR_UNDER or more under the lower floor. `rooms`: heights.json's rows, `plates`: surface.json's."""
+    FLOOR_UNDER or more under the lower floor. Where a cliff or a steep side of either room meets an end of the strip, its last line of points is
+    that side's edge and no part of the slope. `rooms`: heights.json's rows, `plates`: surface.json's."""
     from bake.planes.planes_faces import shared_side
     rects = {k: (p["middle"][0] - p["part"][0] / CELL_UNITS / 2.0, p["middle"][1] - p["part"][1] / CELL_UNITS / 2.0, p["part"][0] / CELL_UNITS,
                  p["part"][1] / CELL_UNITS) for k, p in plates.items() if p.get("middle") and p.get("part") and "water" not in p}
@@ -158,8 +169,10 @@ def slope_faults(lines, rooms, plates, fine):
             columns, lines_ = (max(a0, b0), min(a1, b1)), (max(a2, b2), min(a3, b3))
             if shared[0] in "ns":
                 lines_ = (min(a3, b3), max(a2, b2))
+                columns = past_faces(columns, "we", (here, there))
             else:
                 columns = (min(a1, b1), max(a0, b0))
+                lines_ = past_faces(lines_, "ns", (here, there))
             between = fine[lines_[0]:lines_[1], columns[0]:columns[1]]
             low = min(float(here["floor"]), float(there["floor"]))
             if between.size and float(between.min()) < low - FLOOR_UNDER:
