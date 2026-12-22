@@ -13,6 +13,11 @@ class State:
 	var waited: Dictionary[int, bool] = {}
 	var lanes_lock := Mutex.new()
 	var queued_running: int = 0
+	var jobs_lock := Mutex.new()
+	var job_serial: int = 0
+	var running_name: Dictionary[int, String] = {}
+	var running_since: Dictionary[int, int] = {}
+	var ran_worst: Dictionary[String, int] = {}
 
 static var _s: State = State.new()
 
@@ -36,6 +41,36 @@ static func _counted(work: Callable, lanes: State) -> void:
 	lanes.queued_running -= 1
 	lanes.lanes_lock.unlock()
 
+static func _timed(work: Callable, name: String, jobs: State) -> void:
+	jobs.jobs_lock.lock()
+	jobs.job_serial += 1
+	var serial: int = jobs.job_serial
+	jobs.running_name[serial] = name
+	jobs.running_since[serial] = Time.get_ticks_msec()
+	jobs.jobs_lock.unlock()
+	work.call()
+	jobs.jobs_lock.lock()
+	var took: int = Time.get_ticks_msec() - jobs.running_since[serial]
+	jobs.running_name.erase(serial)
+	jobs.running_since.erase(serial)
+	var worst: int = jobs.ran_worst.get(name, 0)
+	jobs.ran_worst[name] = maxi(worst, took)
+	jobs.jobs_lock.unlock()
+
+static func take_long_jobs(least_ms: int) -> PackedStringArray:
+	var now: int = Time.get_ticks_msec()
+	var found: PackedStringArray = []
+	_s.jobs_lock.lock()
+	for serial: int in _s.running_since:
+		if now - _s.running_since[serial] >= least_ms:
+			found.append("%s running %d ms" % [_s.running_name[serial], now - _s.running_since[serial]])
+	for name: String in _s.ran_worst:
+		if _s.ran_worst[name] >= least_ms:
+			found.append("%s ran %d ms" % [name, _s.ran_worst[name]])
+	_s.ran_worst.clear()
+	_s.jobs_lock.unlock()
+	return found
+
 static func start(work: Callable, key: Variant = null, high: bool = true, description: String = "", queued: bool = false) -> int:
 	var gate: String = key if key is String else ""
 	if not gate.is_empty():
@@ -50,7 +85,10 @@ static func start(work: Callable, key: Variant = null, high: bool = true, descri
 		_s.lanes_lock.unlock()
 		if full:
 			return -1
-	var task: int = WorkerThreadPool.add_task(Workers._counted.bind(work, _s) if queued else work, high, description)
+	var name: String = description if not description.is_empty() else key_of(work)
+	var job: Callable = Workers._timed.bind(Workers._counted.bind(work, _s) if queued else work,
+		name if not name.is_empty() else "unnamed", _s)
+	var task: int = WorkerThreadPool.add_task(job, high, description)
 	if not gate.is_empty() and not _s.first_runs.has(gate):
 		var first := FirstRun.new()
 		first.task = task

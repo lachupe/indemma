@@ -54,5 +54,46 @@ func run() -> void:
 	for viewport: SubViewport in bake.pass_viewports:
 		viewport.free()
 	bake.free()
+	check_warm_ways()
 	print("land_bake_held_smoke: %d checks, %s" % [checks_run, "FAILED" if failed else "passed"])
 	end_test(1 if failed else 0)
+
+func warm_bake() -> Node:
+	var bake: Node = LandBakeScript.new()
+	bake._bake_shader = LandBakeScript.variant("LAND_BAKE")
+	bake._sampled_shader = LandBakeScript.variant("LAND_SAMPLED")
+	bake._clock = WorkerClock.new()
+	return bake
+
+func check_warm_ways() -> void:
+	var shown_before: Dictionary[String, bool] = ShaderWarmup.shown_through.duplicate()
+	var warm_before: bool = ShaderWarmup.started_warm
+	var bake_path: String = LandBakeScript.variant("LAND_BAKE").resource_path
+	var sampled_path: String = LandBakeScript.variant("LAND_SAMPLED").resource_path
+	for each: Array in [[[], false, 1, "nothing compiled ahead"], [[bake_path], false, 1, "only the bake's variant compiled ahead"],
+			[[bake_path, sampled_path], false, 2, "both variants shown by this start's warm-up"], [[], true, 2, "a start proven warm by its stamp"]]:
+		ShaderWarmup.shown_through.clear()
+		for path: String in each[0]:
+			ShaderWarmup.shown_through[path] = true
+		ShaderWarmup.started_warm = each[1]
+		var bake: Node = warm_bake()
+		for step: int in range(4):
+			bake.warm_step()
+		check_eq(int(bake.warm_stage), int(each[2]), "%s: the land %s" % [each[3],
+			"bakes at once" if each[2] == 2 else "shows its pieces and does not bake in the frame it shows them"])
+		check((bake._warm_pieces as Array).is_empty() == (each[2] == 2), "%s: hidden pieces only where it waits" % each[3])
+		bake.free()
+	ShaderWarmup.shown_through.clear()
+	ShaderWarmup.started_warm = false
+	var warmup := ShaderWarmup.new()
+	warmup._wait = CompileWait.new()
+	var kind: Dictionary = {"m": bake_path}
+	warmup._wait.timed_out = true
+	warmup._note_shown(kind)
+	check(not ShaderWarmup.compiled_ahead(bake_path), "a kind the warm-up showed after a wait that timed out is not compiled ahead")
+	warmup._wait.timed_out = false
+	warmup._note_shown(kind)
+	check(ShaderWarmup.compiled_ahead(bake_path), "one it showed after its wait went through is")
+	warmup.free()
+	ShaderWarmup.shown_through = shown_before
+	ShaderWarmup.started_warm = warm_before
