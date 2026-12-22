@@ -47,3 +47,7 @@ Capture rooms: 5615
 ## Decisions and evidence
 
 - 2026-12-22: the user's question (above); approach from the session "Shader". Filed by the Shaders track.
+
+## Note 2026-12-22
+
+Branch perf/181-rock-floor-1222 @ d11b362b74 (on PERF.191's tip 76d710a063; lands after FEAT.716). Design (c), one prepared noise tile: assets/noise/fbm_tile.png from tools/fbm_tile.py (shared cell_hash), a material uniform bound by MapTerrain.ground_material, the one maker of floor materials (cross-tree forbid in tests/test_fbm_tile.py). rock_floor: 6 tile reads, one log2 a pixel, grit and slope only where detail_fade > 0; no noise() call (55 -> 0). Weak chip (design bench, before round 3's L7): 16.6 -> 4.3 ns/px near, 12.1 -> 4.3 far. landing_kind: runtime code only, no bake. Reviews: r1 FIX FIRST (<storage>/topics/shaders-1221/181-review-r1.md), fixed; r2 fresh xhigh LAND, Godot smokes may run (<storage>/topics/shaders-1221/181-review-r2.md), its M1/M2/L3/L5/L7 fixed in d11b362b74. Open: the ticket's wording (title, acceptance line 2: no ground-array layer, one new material sampler), asked of Shader; the Godot runs after the bake (import, shader_compile_smoke x3, rock_floor_detail_smoke incl. the white-tile check, room_materials_smoke, the 5615 pairs, weak-chip and RTX numbers); follow-up PERF.203 (the plates' Voronoi).
