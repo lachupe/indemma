@@ -10,38 +10,61 @@ verification: {}
 ---
 
 # FEAT.725 — Settings: a Developer page, first in the list, that takes over the whole Developer menu
+
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+The user, 2026-12-22: "Add developer menu in settings. Place developer menu as first. Consider, what else belongs.
+Tell MUME Testing session that his option belongs here. Remove developer menu from the usial settings drop down, place
+everything in this tab, everything that survives and is still needed."
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+One page "Developer" in the Settings window, first in its list. The Developer submenu leaves the drop-down menu, and
+every entry has one home.
+
+| Entry today | After |
+| --- | --- |
+| Settings › Profiles & Data › "Developer menu" (the switch) | the page's first row, "Developer options" |
+| Developer › Edit the overlay; Overlay › Load, Save as, Default, Indoor / outdoor, Keep room props, Props in this room | group "Map overlay" on the page, as long as FEAT.286 (retiring the editor, held by the user) is open |
+| Developer › Sky › Follow the game, Time of day, Moon, Weather, Ground | group "Sky and weather preview", one choice row each |
+| Developer › Mobs | group "Tools" |
+| Developer › Demo studio… | group "Tools" |
+| Examine automatically › Developer (Gameplay & Discovery) | stays: one value of a player's setting |
+| Interface & HUD › Frame times | stays: players use it when they report slowness |
+| Profiles & Data › "Capture everything MUME sends", "Open session logs" | stay: capture is on for every player, who must be able to turn it off without the developer options |
+| The inspector's option for an attached session (FEAT.720) | group "Inspector" on the page; FEAT.720 adds its own rows |
+
+Rules:
+- With the switch off the page is still first and shows only the switch and one line saying what it opens.
+- Settings opened without a page named does not open on Developer while the switch is off; it opens where it does today.
+- `#dev ...` commands and their keys keep working as they do; the entries' ids stay, only their path changes.
+- The demo studio's own menu (`Developer/Studio`, only inside the studio) needs a place that does not bring the
+  Developer submenu back to the game's drop-down.
+
+Not included: new developer features; retiring the overlay editor (FEAT.286); the inspector's rows (FEAT.720).
+Related: ADR 0165 (menu cleanup), FEAT.59 (menu registry), FEAT.720 (inspector), FEAT.722 (`#inspect`).
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The Settings window lists Developer first; the Game drop-down has no Developer submenu, switch on or off.
+- Every entry of the table is on the page with the switch on, does what it did, and shows its tick or choice.
+- With the switch off none of them shows, and the overlay editor closes as today.
+- Another feature can add a group or row to the page through the menu registry, without a change to the Settings window.
+- Texts, help, the player guide and the client's own manual name the new place; no text names the old one.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+- `tests/menu_smoke.gd`, `tests/offline_world_smoke.gd`, `tests/weather_smoke.gd`, `tests/demo_studio_smoke.gd`,
+  `tests/developer_words_smoke.gd`; `tools/hud_capture.gd` follows the new paths
+- A picture of the page, switch on and off, for the user before it lands
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- Which entries stay outside the page (table above) is this session's proposal, not the user's decision.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-22
+Commit: none
+Implemented: none
+Validation: none
+Next action: build it in its own worktree
+Blockers / unverified: whether each overlay entry still works
