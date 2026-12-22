@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "A Mobile start's log has no mip, framebuffer or pipeline error"}
+topic_plan: "docs/plan/shader-track.md"
+fast_check: "a SubViewport-size rule test"
+deep_check: "one laptop Mobile start log"
 ---
 
 # FIX.1416 — Mobile: from frame 11 on, every frame asks mip 6 of a 6-mip buffer, and a framebuffer, a pipeline and a draw fail
