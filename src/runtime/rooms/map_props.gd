@@ -38,7 +38,10 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 			fates[str(gone["id"])] = "the room's wall art replaces it (settle_wall_art)"
 			art_dropped.append(gone)
 	var stand := TreeStand.new(room, catalogue, overlay)
-	items = PropAmounts.expand(NamedTrees.told(items, stand.wooded), key, PropAmounts.cells_of(room, catalogue))
+	var moved: Dictionary = {}
+	room.set_meta(PropFates.MOVED, moved)
+	items = PropFates.lose(items, fates, "its words name no tree", NamedTrees.names_none.bind(stand.read))
+	items = PropAmounts.expand(NamedTrees.told(items, stand.read, stand.wooded), key, PropAmounts.cells_of(room, catalogue))
 	room.set_meta(PropFates.ASKED, PropFates.asked_of(exact, items, art_dropped))
 	items = ZoneDressing.kept(catalogue, room.id, items, fates)
 	if TerrainPlacing.words_rock_is_a_top(catalogue, room.id):
@@ -111,7 +114,7 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 			pinned.append(index)
 		elif items[index].has("flank"):
 			flanks.append(index)
-		elif NamedTrees.leads(items[index]):
+		elif NamedTrees.leads(items[index], stand.read):
 			leaders.append(index)
 		elif items[index].has("on"):
 			guests.append(index)
@@ -205,9 +208,10 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 		elif kind == PropWallArt.MURAL:
 			slot = PropWallArt.fresco_slot(room, sides, taken, toward)
 		FrameBudget.begin(&"props.slot", room.id)
-		var tree: bool = spec.has(TreeStand.TRUNK)
+		var tree: bool = spec.has(NamedTrees.STATE)
+		var asked_at: Dictionary = spec
 		var centred: bool = tree and place_kind == NamedTrees.MIDDLE
-		if slot.is_empty() and item.has("flank"):
+		if slot.is_empty() and item.has("flank") and spec.has(TreeStand.TRUNK):
 			slot = stand.beside(int(item["flank"]))
 			if not slot.is_empty():
 				spec = NamedTrees.standing_at(spec, TreeStand.PAIR)
@@ -273,6 +277,9 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 			slot["deck_level"] = deck_level(catalogue, room.id)
 		if tree:
 			place_kind = str(spec["place"])
+			var why: String = stand.moved_from(asked_at, spec, slot, toward, item.has("flank")) if not fixed else ""
+			if not why.is_empty():
+				moved[str(item["id"])] = why
 			spec = stand.fitted(spec, slot, size, not item.has("facing") and not fixed)
 		var holder: Node3D = place(group, spec, appearance, PropLooks.tagged_slot(slot, item, room), room)
 		if slot.has("fresco"):
@@ -320,7 +327,7 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 		if not ceiling_roots and spec.get("arranged") is bool and bool(spec["arranged"]):
 			reach_ceiling(holder, room, catalogue, overlay)
 		if tree:
-			stand.stood(holder, spec)
+			stand.stood(holder, spec, slot)
 		if not place_kind in ["span", "water"] and not bool(slot.get("portal", false)) and not holder.has_meta("hung") and on_host.is_empty():
 			seat(holder, room)
 		if stable and kind == "hay":

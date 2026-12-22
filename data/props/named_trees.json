@@ -1,5 +1,5 @@
 {
-	"about": "FEAT.717: how a tree that a room's words name is drawn, by the words of its reading (size, where, evidence): src/shared/rooms/named_trees.gd. sizes: height and widest crown in units, trunk the clear round its foot, apart the least between two of them, inset how far from a wall it stands, along and across where a row of them stands beside a road, row how many line it. true_height: the most a model may stand over its own height. overreach: how far a crown may reach over a walled side; least: the smallest share of its size it keeps there. The kinds are data/props/tree_trial.json's species; fruit are the orchard's own models.",
+	"about": "FEAT.717: how a tree that a room's words name is drawn. src/shared/rooms/tree_words.gd reads the words of its reading (size, where, evidence) and src/shared/rooms/named_trees.gd draws by them. sizes: height and widest crown in units, trunk the clear round its foot, apart the least between two of them, inset how far from a wall it stands, along and across where a row of them stands beside a road, row how many line it. lying: a tree the words say has fallen, by the same sizes: length and the half width kept clear, its models; shares the lengths tried where the whole does not fit. stumps: the height and width of a stump. dead: the bare models of a dead or leafless tree. true_height: the most a model may stand over its own height. overreach: how far a crown may reach over a walled side; least: the smallest share of its size it keeps there. carries and carried: the room's name and words that put its floor in a tree. under: the air kept under a room above. The kinds are data/props/tree_trial.json's species; fruit are the orchard's own models, mixed are words that name no one kind. states: the patterns that read them; TREE stands for single and plural, ONE for single.",
 	"sizes": {
 		"small": {"height": 4.0, "widest": 4.6, "trunk": 0.7, "apart": 3.0, "inset": 2.4, "along": [-5.2, 5.2, 0.0], "across": 5.4, "row": 6},
 		"normal": {"height": 5.6, "widest": 6.4, "trunk": 0.8, "apart": 3.5, "inset": 2.6, "along": [-5.2, 5.2, 0.0], "across": 5.4, "row": 6},
@@ -14,10 +14,7 @@
 		["large", "great|huge|large|big|tall|vast|broad|towering|stately|majestic"],
 		["small", "small|little|tiny|young|low|slender|short|dwarf|stunted"]
 	],
-	"fruit": {
-		"words": "apples?|pears?|plums?|cherry|cherries|fruit|orchards?",
-		"models": ["lcplants_orchard_apple_tree_a", "lcplants_orchard_apple_tree_b"]
-	},
+	"fruit": {"words": "apples?|pears?|plums?|cherry|cherries|fruit|orchards?", "models": ["lcplants_orchard_apple_tree_a", "lcplants_orchard_apple_tree_b"]},
 	"plural": "trees|oaks|pines|firs|spruces|evergreens|conifers|cedars|larches|birches|beeches|maples|chestnuts|poplars|aspens|willows|alders|elms|yews|hollies|hawthorns|mallorns|mellyrn|lindens|saplings|orchards?|groves?|copses?",
 	"single": "tree|oak|pine|fir|spruce|evergreen|conifer|cedar|larch|birch|beech|maple|chestnut|poplar|aspen|willow|alder|elm|yew|holly|hawthorn|mallorn|linden|sapling|ash|rowan",
 	"numbers": {"two": 2, "pair": 2, "couple": 2, "three": 3, "four": 4, "five": 5, "six": 6},
@@ -28,5 +25,63 @@
 	},
 	"told_middle": "in (?:the )?(?:very )?(?:middle|cent(?:re|er))|(?:middle|cent(?:re|er)) of",
 	"vague": ["", "here", "around"],
-	"between": "between (?:the |these |those )?two (?:\\w+ )?(?:trees|oaks|pines|firs|birches|beeches|willows|elms)"
+	"between": "between (?:the |these |those )?two (?:\\w+ )?(?:trees|oaks|pines|firs|birches|beeches|willows|elms)",
+	"lying": {
+		"sizes": {
+			"small": {"length": 3.4, "half": 0.7},
+			"normal": {"length": 5.6, "half": 1.0},
+			"large": {"length": 8.6, "half": 1.4},
+			"massive": {"length": 12.0, "half": 1.7}
+		},
+		"shares": [1.0, 0.8, 0.62, 0.45],
+		"models": {"small": ["lcplants_fallen_trunk_a", "lcplants_fallen_trunk_c"], "normal": ["lcplants_fallen_trunk_a"], "large": ["lcplants_fallen_trunk_b"], "massive": ["lcplants_fallen_trunk_b"]},
+		"birch": ["lcplants_fallen_trunk_d"]
+	},
+	"stumps": {
+		"sizes": {
+			"small": {"height": 0.5, "widest": 1.0},
+			"normal": {"height": 0.7, "widest": 1.5},
+			"large": {"height": 1.1, "widest": 2.2},
+			"massive": {"height": 1.5, "widest": 3.0}
+		},
+		"models": ["m1121_stump_cut", "m1121_stump_splintered"]
+	},
+	"dead": {
+		"small": ["m1121_dead_snag", "m1121_dead_leaning"],
+		"normal": ["m1121_dead_snag", "m1121_dead_leaning", "m1121_dead_spreading"],
+		"large": ["m1121_dead_spreading", "m1121_dead_tall"],
+		"massive": ["m1121_dead_spreading", "m1121_dead_tall"]
+	},
+	"under": 0.8,
+	"mixed": "deciduous|broad-?leaved|broad-?leafed|hardwoods?",
+	"states": {
+		"none": "^(?:none|no trees?|barely a tree)\\b",
+		"shrub": "\\b(?:hazels?|(?:thorn)?bush(?:es)?|thorns?|thorny|brush|thickets?)\\b",
+		"lying": [
+			"\\b(?:fallen|toppled|uprooted|overturned|felled)(?! from| in| on| off| over| out)(?: [\\w-]+){0,2} (?:TREE)\\b(?! needles| leaves| leaf| cones?| nuts| branches| foliage| bark)",
+			"\\b(?:TREE)(?: that| which)?(?: \\w+)? (?:has|have|had|is|was|are)(?: \\w+)?(?: been)? (?:fallen|toppled|uprooted|overturned|felled)\\b",
+			"\\b(?:TREE),? (?:fallen|toppled|uprooted|overturned|felled)\\b(?! from| in| off| needles| leaves| branches| rocks)",
+			"\\b(?:TREE) (?:lies|lying|rests|is resting|is lying) (?:fallen|toppled|uprooted|overturned|felled|across|on the ground|on its side)",
+			"\\bremains of (?:a|the)(?: \\w+)? (?:TREE) torn\\b",
+			"\\b(?:fallen|toppled|uprooted|overturned|felled) th(?:is|e) (?:monstrosity|giant|TREE)\\b",
+			"\\blittered with(?: [\\w-]+,?){0,6} trunks\\b"
+		],
+		"several": "(?:some|many|several|few) (?:of )?(?:the )?(?:[\\w-]+ ){0,3}(?:and [\\w-]+ )?$",
+		"stump": "\\b(?:(?:TREE) )?stumps?\\b(?: of (?:an? |the |old )*(?:TREE)\\b)?",
+		"ones": "\\b(?:one|some|many|few|several)\\b",
+		"living": "\\b(?:living|alive|flourishing|thriving|healthy|luscious|lush)\\b",
+		"dead": [
+			"(?<!some )(?<!many )(?<!nearly )(?<!almost )(?<!or )(?<!partly )(?<!half )(?<!half-)(?<!not )(?<!among )(?<!be )\\b(?:dead|leafless|withered|charred|burnt|burned|skeletal|rotten|rotted|rotting|decaying|decayed|barkless|barren|blasted|(?:bare|naked)(?! (?:[\\w-]+,? )?(?:branch|trunk|bole|with [\\w-]+ bark)))(?:,? (?!and (?:living|alive|dying|strong))[\\w-]+){0,3},? (?:TREE|trunks?)\\b(?! needles| leaves| leaf| cones?| nuts| branches| foliage| bark)",
+			"\\b(?:TREE)(?: here| there| that)?(?: \\w+)?,? (?:is|are|stands?|stood|now|look|looks)(?: [\\w-]+,?){0,2} (?<!some )(?<!many )(?<!nearly )(?<!almost )(?<!or )(?<!partly )(?<!half )(?<!half-)(?<!not )(?<!among )(?:dead|leafless|withered|charred|burnt|burned|skeletal|rotten|rotted|rotting|decaying|decayed|barkless|barren|blasted|(?:bare|naked)(?! (?:[\\w-]+,? )?(?:branch|trunk|bole|with [\\w-]+ bark)))\\b(?! \\w*(?:lower|most))",
+			"\\b(?:TREE)(?: and (?:TREE))?, (?:long[ -]|[\\w-]+ and )?(?:dead|leafless|withered|charred|burnt|burned|skeletal|rotten|rotted|rotting|decaying|decayed|barkless|barren|blasted|(?:bare|naked)(?! (?:[\\w-]+,? )?(?:branch|trunk|bole|with [\\w-]+ bark)))\\b(?! (?:[\\w-]+ )?(?:leaves|needles|branches|limbs|bark))"
+		],
+		"leafless": "\\b(?:barren|devoid|stripped|bare) of (?:its |their |all |any )?(?:leaves|needles|bark)|\\bbears? no leaves|\\bno leaves\\b|\\bdied long ago",
+		"dead_alone": "(?<!some )(?<!many )(?<!nearly )(?<!almost )(?<!or )(?<!partly )(?<!half )(?<!half-)(?<!not )(?<!among )(?<!be )\\b(?:dead|leafless|withered|charred|burnt|burned|skeletal|rotten|rotted|rotting|decaying|decayed|barkless|barren|blasted|(?:bare|naked)(?! (?:[\\w-]+,? )?(?:branch|trunk|bole|with [\\w-]+ bark)))\\b(?! \\w*(?:leaves|needles|branches|lower|limbs|shrubbery|undergrowth|foliage|grass|bark))",
+		"parts": "\\b(?:branches|limbs|boughs|leaves|needles|undergrowth|grass|shrub\\w*|roots)\\b",
+		"short": "\\bnot (?:as |so |very |particularly |yet |of any )?(?:great |tall|high|large|thick|reaching high)|\\bnor is it of any great height|\\bdo not grow (?:as |very )?(?:tall|high)",
+		"carries": "^(?!.*\\b(?:beneath|under|below|before|base|bottom|foot)\\b).*(?:\\b(?:up|on|atop|high|top of|out on|in|within|inside)\\b (?:(?!of |near |by |with )[\\w,-]+ ){0,5}(?:branch(?:es)?|boughs?|tree[- ]?tops?|canopy|(?:ONE)(?! (?:forest|wood|grove|copse|brake|path|trail|tree)))\\b|\\b(?:flet|talan|tree[- ]?top|branches|tree (?:balcony|platform|house|nest))\\b)",
+		"carried": "\\b(?:branch(?:es)?|boughs?|limbs?)\\b[^.]*\\bunder(?:neath)? your feet|\\bplatform (?:sits|rests|is built) (?:on|in|among) the branches",
+		"away": "\\bdistan(?:t|ce)\\b|\\bhorizon\\b|\\bfar (?:off|away)\\b|\\bacross the (?:river|stream|valley|water|street)\\b|\\bon the (?:other|opposite|far) (?:side|bank)\\b|\\b(?:next|small|another|side) street\\b",
+		"here": "\\b(?:here|edge|border|beside|alongside|bank|banks|along the|side of the|by the)\\b"
+	}
 }

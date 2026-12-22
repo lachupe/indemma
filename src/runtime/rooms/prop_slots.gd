@@ -346,7 +346,7 @@ static func find_slot(room: MapRoomView, sides: Array[Dictionary], spec: Diction
 			candidates = wall_slots(room, sides, rng, bool(spec.get("closed_only", false)))
 		"middle":
 			candidates = PropMiddle.slots(room, sides, radius, place, rng)
-		NamedTrees.MIDDLE, NamedTrees.ROWS, NamedTrees.FRONT:
+		NamedTrees.MIDDLE, NamedTrees.ROWS, NamedTrees.FRONT, NamedTrees.FALLEN:
 			candidates = NamedTrees.slots(place, spec, RoomArea.dressing_of(room), sides, rng)
 		_:
 			candidates = floor_order(place, spec, radius, sides, room.anchors if room != null else {}, rng)

@@ -37,7 +37,7 @@ static func expand(items: Array[Dictionary], key: String, cells: float) -> Array
 			how = PiecePlacer.amount(PiecePlacer.MANY)
 		var pieces: int = int(item["stand"]) if item.has("stand") else PiecePlacer.pieces(how, int(spec.get("scatter_max", 1)), cells, seed_of(key, item))
 		var ends: PackedFloat32Array = PiecePlacer.thinning(how, pieces)
-		var voiced: bool = pieces > 1 and NamedTrees.is_one(item)
+		var voiced: bool = pieces > 1 and TreeWords.is_one(item)
 		for copy: int in range(1, pieces):
 			var twin: Dictionary = item.duplicate()
 			twin["amount_copy"] = copy

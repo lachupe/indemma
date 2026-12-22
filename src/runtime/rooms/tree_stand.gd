@@ -2,15 +2,18 @@ class_name TreeStand
 extends RefCounted
 
 const TRUNK: StringName = &"trunk"
+const FOOT: StringName = &"tree_foot"
 const PAIR: String = "tree_pair"
 const PAIR_REACH: Array[float] = [3.0, 2.6, 2.2, 3.6]
 const PAIR_TURNS: Array[float] = [0.0, PI / 6, -PI / 6, PI / 3, -PI / 3, PI / 2]
 const GUEST_REACH: Array[float] = [4.7, 5.2, 4.2]
 const TRUNK_SHARE: float = 0.1
+const STOREYS_OVER: int = 3
 
 var room: MapRoomView
 var catalogue: MapCatalogue
 var overlay: MapOverlay
+var read: Callable
 var sides: Array[Dictionary] = []
 var trees: Array[Vector3] = []
 var pair: Array[Vector3] = []
@@ -20,6 +23,7 @@ func _init(view: MapRoomView, map: MapCatalogue, layers: MapOverlay) -> void:
 	room = view
 	catalogue = map
 	overlay = layers
+	read = TreeWords.reader(map, view.id)
 
 func grounds() -> DressingSite:
 	if site == null:
@@ -33,7 +37,9 @@ func opens_from_above() -> bool:
 	return grounds().deep or grounds().canopy_tier != Canopy.NONE
 
 func spec_of(base: Dictionary, item: Dictionary) -> Dictionary:
-	return NamedTrees.spec_of(base, item, RoomWords.description_of(catalogue, room.id), sides, NamedTrees.grown_by(catalogue.layout, room.id))
+	if not TreeWords.is_one(item):
+		return base
+	return NamedTrees.spec_of(base, read.call(item), sides, NamedTrees.grown_by(catalogue.layout, room.id), NamedTrees.on_open_ground(catalogue, room.id))
 
 func around(taken: Array[Vector3], spec: Dictionary) -> Array[Vector3]:
 	if trees.is_empty() or not spec.has(TRUNK):
@@ -49,13 +55,13 @@ func awaited(items: Array[Dictionary], guest: Dictionary) -> Dictionary:
 	if not pair.is_empty() or guest.has("at") or guest.has("amount_copy"):
 		return {}
 	for item: Dictionary in items:
-		if item.has("flank") and item["between"] == guest["prop"]:
+		if item.has("flank") and item["between"] == guest["prop"] and str((read.call(item) as Dictionary)["state"]) != TreeWords.LYING:
 			return item
 	return {}
 
 func between(slot: Dictionary, spec: Dictionary, toward: String, tree: Dictionary, taken: Array[Vector3], firm: Array[Vector3]) -> Dictionary:
 	var kinds: Dictionary = PropNames.kinds()
-	var flank: Dictionary = NamedTrees.standing_at(spec_of(kinds[NamedTrees.KIND], tree), PAIR)
+	var flank: Dictionary = NamedTrees.standing_at(spec_of(kinds[TreeWords.KIND], tree), PAIR)
 	var tried: Array[Dictionary] = []
 	if not slot.is_empty():
 		tried.append(slot)
@@ -95,30 +101,57 @@ func stands_free(point: Vector3, spec: Dictionary, firm: Array[Vector3]) -> bool
 		and PropSlots.usable(room, NamedTrees.slot_at(point), spec, firm)
 
 func otherwise(spec: Dictionary, firm: Array[Vector3], seeded_with: int, toward: String) -> Dictionary:
+	if spec[NamedTrees.STATE] == TreeWords.LYING:
+		for share: float in (NamedTrees.table()["lying"] as Dictionary)["shares"]:
+			var shorter: Dictionary = NamedTrees.shorter(spec, share)
+			var lies: Dictionary = searched(shorter, firm, seeded_with, toward)
+			if not lies.is_empty():
+				return {"slot": lies, "spec": shorter}
+		return {}
 	var places: Array[String] = [str(spec["place"])]
 	for place: String in [NamedTrees.BESIDE_WALLS, "corner", NamedTrees.ROWS, NamedTrees.FRONT, NamedTrees.MIDDLE]:
 		places.append(place)
 	for index: int in range(places.size()):
 		var tried: Dictionary = spec if index == 0 else NamedTrees.standing_at(spec, places[index])
-		var rng := RandomNumberGenerator.new()
-		rng.seed = seeded_with
-		var slot: Dictionary = PropSlots.find_slot(room, sides, tried, around(firm, tried), rng, -1, toward)
+		var slot: Dictionary = searched(tried, firm, seeded_with, toward)
 		if not slot.is_empty():
 			return {"slot": slot, "spec": tried}
 	return {}
 
+func searched(spec: Dictionary, firm: Array[Vector3], seeded_with: int, toward: String) -> Dictionary:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seeded_with
+	return PropSlots.find_slot(room, sides, spec, around(firm, spec), rng, -1, toward)
+
+static func moved_from(asked: Dictionary, given: Dictionary, slot: Dictionary, toward: String, flanks: bool) -> String:
+	if flanks and str(given["place"]) != PAIR:
+		return "no two free places beside what stands between the trees"
+	if not PropSlots.on_named_side(slot, toward):
+		return "no free place on the %s side" % toward
+	var place: String = str(asked["place"])
+	if place in NamedTrees.PLACES and str(given["place"]) != place and str(given["place"]) != PAIR:
+		return "no free place where its words put it (%s), it stands at %s" % [place, given["place"]]
+	return ""
+
 func fitted(spec: Dictionary, slot: Dictionary, size: float, turns: bool) -> Dictionary:
 	var result: Dictionary = spec.duplicate(true)
 	var piece: Dictionary = result["pieces"][0]
-	piece["crown"] = "above" if opens_from_above() else "sight"
 	if piece.get("any") is Array:
 		piece["piece"] = PropLooks.any_piece(piece["any"], "%s|%s|0" % [room.id, str(slot["position"])], room.banned_styles)
 		piece.erase("any")
+	if spec[NamedTrees.STATE] == TreeWords.LYING:
+		return result
+	piece["crown"] = "above" if opens_from_above() else "sight"
 	var name: String = str(piece["piece"])
 	var native: float = NatureKit.height_of(name)
 	var tall: float = minf(float(piece["height"]), NatureKit.height_of(name, false) * float(NamedTrees.table()["true_height"]))
 	var widest: float = float(piece["widest"])
 	var drawn: float = minf(tall / native, widest / NatureKit.width_of(name)) * size
+	var ordinary: float = float(NamedTrees.size_row(TreeWords.NORMAL)["height"])
+	if tall > ordinary:
+		var most: float = maxf(headroom(slot["position"], NatureKit.width_of(name) * 0.5 * drawn), ordinary)
+		drawn *= minf(1.0, most / tall)
+		tall = minf(tall, most)
 	var crown := Vector2(NatureKit.width_of(name), NatureKit.depth_of(name)) * 0.5 * drawn
 	var limits: Array[Vector3] = walls_from(slot["position"])
 	var best: float = -1.0
@@ -130,6 +163,26 @@ func fitted(spec: Dictionary, slot: Dictionary, size: float, turns: bool) -> Dic
 	piece["height"] = tall * best
 	piece["widest"] = widest * best
 	return result
+
+func headroom(point: Vector3, reach: float) -> float:
+	var layout: MapLayout = catalogue.layout
+	var frame: StringName = layout.frame_of(room.id)
+	var drawn: Vector3 = RectIndex.shape_back_of(layout, room.id).get_scale().inverse()
+	var at: Vector2 = layout.centre_of(room.id) + Vector2(point.x * drawn.x, -point.z * drawn.z) / Grid.SIZE
+	var wide: float = reach / Grid.SIZE
+	var floor_here: float = layout.ground.stand_height(room.id)
+	var storey: int = layout.cell_of(room.id).z
+	var least: float = INF
+	for x: int in range(roundi(at.x - wide), roundi(at.x + wide) + 1):
+		for y: int in range(roundi(at.y - wide), roundi(at.y + wide) + 1):
+			for up: int in range(1, STOREYS_OVER + 1):
+				for other: Variant in layout.rooms_at(frame, Vector3i(x, y, storey + up)):
+					var over: Rect2 = layout.rect_of(str(other))
+					if at.distance_to(at.clamp(over.position, over.end)) < wide and not NamedTrees.up_a_tree(catalogue, str(other)):
+						var gap: float = layout.ground.stand_height(str(other)) - floor_here
+						if gap > 0.0:
+							least = minf(least, gap - float(NamedTrees.table()["under"]))
+	return least
 
 static func share_within(limits: Array[Vector3], crown: Vector2, yaw: float) -> float:
 	var share: float = 1.0
@@ -156,9 +209,15 @@ func walls_from(point: Vector3) -> Array[Vector3]:
 			limits.append(gap.normalized() * (gap.length() + over))
 	return limits
 
-func stood(holder: Node3D, spec: Dictionary) -> void:
-	holder.set_meta(TRUNK, float(spec[TRUNK]) * holder.scale.x)
-	trees.append(Vector3(holder.position.x, holder.position.z, float(spec[TRUNK])))
+func stood(holder: Node3D, spec: Dictionary, slot: Dictionary) -> void:
+	var circles: Array[Vector3] = []
+	if spec.has(TRUNK):
+		holder.set_meta(TRUNK, float(spec[TRUNK]) * holder.scale.x)
+		circles.append(Vector3(holder.position.x, holder.position.z, float(holder.get_meta(TRUNK))))
+		trees.append(Vector3(holder.position.x, holder.position.z, float(spec[TRUNK])))
+	else:
+		circles = PropSlots.footprints(spec, slot)
+	holder.set_meta(FOOT, circles)
 
 static func crown_material(own: ShaderMaterial, kind: String, mesh: Mesh, surface: int) -> Material:
 	return Palette.crowned(Palette.canopy(own) if kind == "above" else Palette.foliage(own), mesh, surface)

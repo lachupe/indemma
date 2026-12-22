@@ -1,16 +1,14 @@
 class_name NamedTrees
 extends RefCounted
 
-const PATH: String = "res://data/props/named_trees.json"
-const KIND: String = "tree"
-const MIDDLE: String = "tree_middle"
-const ROWS: String = "tree_rows"
-const FRONT: String = "tree_front"
-const PLACES: Array[String] = [MIDDLE, ROWS, FRONT]
+const PropPlan = preload("res://src/shared/rooms/prop_plan.gd")
+const MIDDLE: String = TreeWords.MIDDLE
+const ROWS: String = TreeWords.ROWS
+const FRONT: String = TreeWords.FRONT
+const FALLEN: String = "tree_lying"
+const PLACES: Array[String] = [MIDDLE, ROWS, FRONT, FALLEN]
 const BESIDE_WALLS: String = "quadrant"
-const FRUIT: String = "fruit"
-const NORMAL: String = "normal"
-const TALL: Array[String] = ["large", "massive"]
+const STATE: String = "tree_state"
 const STAND_CLEAR: float = 0.9
 const DOOR_DEEP: float = 4.0
 const TURNS: int = 8
@@ -18,116 +16,46 @@ const STEP: float = 0.4
 const MIDDLE_MOST: float = 5.2
 const HEDGE_INSET: float = 0.9
 const GROW_MOST: float = 2.0
+const FLOOR_EDGE: float = 0.2
 const FRONT_ALONG: Array[float] = [-4.8, 4.8, 0.0, -2.6, 2.6]
 
 static func table() -> Dictionary:
-	return JsonFile.fixed(PATH)
-
-static func is_one(item: Dictionary) -> bool:
-	var name: String = str(item["prop"])
-	return str(item.get("origin", "")) != "seeded" and PropNames.kind_of(name) == KIND and PropNames.appearance_of(name).is_empty()
-
-static func said(pattern: String, text: String) -> bool:
-	return WordLists.compiled("\\b(?:%s)\\b" % pattern).search(text) != null
+	return TreeWords.table()
 
 static func size_row(size: String) -> Dictionary:
 	return table()["sizes"][size]
 
-static func size_of(item: Dictionary) -> String:
-	var size: String = str(item.get("size", ""))
-	return size if (table()["sizes"] as Dictionary).has(size) else size_said(words_of(str(item.get("evidence", ""))))
+static func on_open_ground(catalogue: MapCatalogue, id: String) -> bool:
+	return BakedRooms.look_sky(catalogue, id) == BakedRooms.OPEN and not BakedRooms.indoor(catalogue, id) and not up_a_tree(catalogue, id) \
+		and str(catalogue.layout.elevation_record(id).get("kind", "")) != "tree"
 
-static func size_said(text: String) -> String:
-	for row: Array in table()["size_words"]:
-		if said("(?:%s),?(?: [\\w-]+,?){0,2} (?:%s|%s)" % [row[1], table()["single"], table()["plural"]], text):
-			return str(row[0])
-	return NORMAL
+static func up_a_tree(catalogue: MapCatalogue, id: String) -> bool:
+	return BakedRooms.flag(catalogue, id, "aloft") or TreeWords.says("carries", RoomWords.name_of(catalogue, id))
 
-static func words_of(evidence: String) -> String:
-	var text: String = RoomWords.normalize(evidence).trim_prefix("reading: ")
-	var tail: int = text.rfind("[rr-7")
-	if tail >= 0:
-		text = text.left(tail)
-	var first: int = text.find(" ")
-	return text.substr(first + 1) if first >= 0 else ""
+static func leads(item: Dictionary, read: Callable) -> bool:
+	return TreeWords.is_one(item) and not item.has("at") and str((read.call(item) as Dictionary)["place"]) == MIDDLE
 
-static func quote_of(evidence: String) -> String:
-	var parts: PackedStringArray = RoomWords.normalize(evidence).split("\"")
-	return parts[1] if parts.size() > 2 else ""
-
-static func sentence_of(item: Dictionary, description: String) -> String:
-	var quote: String = quote_of(str(item.get("evidence", "")))
-	var at: int = description.find(quote) if not quote.is_empty() else -1
-	if at < 0:
-		return ""
-	var from: int = description.rfind(".", at) + 1
-	var to: int = description.find(".", at + quote.length() - 1)
-	return description.substr(from, (to if to >= 0 else description.length()) - from)
-
-static func species_of(item: Dictionary, description: String) -> String:
-	var rows: Array = [[str((table()["fruit"] as Dictionary)["words"]), FRUIT]]
-	rows.append_array(NatureKit.tree_trial().get("species", []))
-	for text: String in [words_of(str(item.get("evidence", ""))), sentence_of(item, description)]:
-		var found: String = TreeSpecies.read_species("", text, rows)
-		if not found.is_empty():
-			return found
-	return ""
-
-static func place_said(text: String, places: Array[String]) -> String:
-	for place: String in places:
-		if said(str((table()["places"] as Dictionary)[place]), text):
-			return place
-	return ""
-
-static func place_of(item: Dictionary) -> String:
-	if not PropNames.side_of(str(item["prop"])).is_empty():
-		return ""
-	var where: String = RoomWords.normalize(str(item.get("where", "")))
-	var place: String = place_said(where, PLACES)
-	if not place.is_empty() or not where in (table()["vague"] as Array):
-		return place
-	var words: String = words_of(str(item.get("evidence", "")))
-	if where != "around" and said(str(table()["told_middle"]), words):
-		return MIDDLE
-	return place_said(words, [ROWS, FRONT])
-
-static func leads(item: Dictionary) -> bool:
-	return is_one(item) and not item.has("at") and place_of(item) == MIDDLE
-
-static func middle_first(items: Array[Dictionary]) -> Array[Dictionary]:
+static func middle_first(items: Array[Dictionary], read: Callable) -> Array[Dictionary]:
 	var first: Array[Dictionary] = []
 	var rest: Array[Dictionary] = []
 	for item: Dictionary in items:
-		(first if leads(item) else rest).append(item)
+		(first if leads(item, read) else rest).append(item)
 	first.append_array(rest)
 	return first
 
-static func merged_quotes(item: Dictionary) -> Array[String]:
-	var found: Array[String] = []
-	for other: Variant in item.get("also", []):
-		if str(other).begins_with("prop "):
-			found.append(quote_of(str(other)))
-	return found
+static func names_none(item: Dictionary, read: Callable) -> bool:
+	return TreeWords.is_one(item) and not item.has("at") and str((read.call(item) as Dictionary)["state"]) == TreeWords.NONE
 
-static func number_in(quote: String, most: int) -> int:
-	for number: String in table()["numbers"]:
-		if said(number, quote):
-			return mini(int(table()["numbers"][number]), most)
-	return most if said(str(table()["plural"]), quote) else 1
-
-static func stands_between(item: Dictionary) -> bool:
-	return str(item.get("origin", "")) != "seeded" and PropNames.kind_of(str(item["prop"])) != KIND \
-		and said(str(table()["between"]), RoomWords.normalize("%s . %s" % [item.get("where", ""), item.get("evidence", "")]))
-
-static func told(items: Array[Dictionary], wooded: Callable) -> Array[Dictionary]:
-	if not items.any(is_one):
+static func told(items: Array[Dictionary], read: Callable, wooded: Callable) -> Array[Dictionary]:
+	if not items.any(TreeWords.is_one):
 		return items
-	var between: int = items.find_custom(stands_between)
+	var between: int = items.find_custom(func(item: Dictionary) -> bool: return bool((read.call(item) as Dictionary).get("between", false)))
 	var result: Array[Dictionary] = []
 	for item: Dictionary in items:
-		if not is_one(item) or item.has("at"):
+		if not TreeWords.is_one(item) or item.has("at"):
 			result.append(item)
 			continue
+		var words: Dictionary = read.call(item)
 		var tree: Dictionary = item.duplicate()
 		result.append(tree)
 		if between >= 0:
@@ -137,58 +65,95 @@ static func told(items: Array[Dictionary], wooded: Callable) -> Array[Dictionary
 		var amount: String = str(tree.get("amount", "one"))
 		if int(tree.get("n", 0)) > 0:
 			continue
-		if amount == "one" and (not said(str(table()["plural"]), words_of(str(tree.get("evidence", "")))) or bool(wooded.call())):
+		if amount == "one" and (not bool(words["plural"]) or bool(wooded.call())):
 			continue
-		if place_of(tree) == ROWS:
-			tree["stand"] = int(size_row(size_of(tree))["row"])
+		if words["place"] == ROWS:
+			tree["stand"] = int(size_row(str(words["size"]))["row"])
 		elif amount == "one":
 			tree["amount"] = "few"
 	return result
 
 static func voice(item: Dictionary, copy: int, total: int) -> Dictionary:
 	var result: Dictionary = {}
-	if total < 2 or not is_one(item):
+	if total < 2 or not TreeWords.is_one(item):
 		return result
 	if item.has("between") and copy >= total - 2:
 		result["flank"] = copy - (total - 2)
-	var quotes: Array[String] = merged_quotes(item)
+	var quotes: Array[String] = TreeWords.merged_quotes(item)
 	var last: int = total
 	for index: int in range(quotes.size() - 1, -1, -1):
 		if last < 2:
 			break
-		var first: int = last - number_in(quotes[index], last - 1)
+		var first: int = last - TreeWords.number_in(quotes[index], last - 1)
 		if copy >= first and copy < last:
-			result.merge({"size": size_said(quotes[index]), "where": "", "evidence": "reading: tree \"%s\"" % quotes[index]})
+			result.merge(TreeWords.voiced(quotes[index]))
 			break
 		last = first
 	return result
 
 static func models_of(species: String) -> Array:
-	return NatureKit.trial_models((table()["fruit"] as Dictionary)["models"] if species == FRUIT else [species])
+	if species in ["", TreeWords.MIXED]:
+		return []
+	return NatureKit.trial_models((table()["fruit"] as Dictionary)["models"] if species == TreeWords.FRUIT else [species])
 
 static func grown_by(layout: MapLayout, id: String) -> float:
 	var back: Vector3 = RectIndex.shape_back_of(layout, id).get_scale()
 	return clampf(maxf(back.x, back.z), 1.0, GROW_MOST)
 
-static func spec_of(base: Dictionary, item: Dictionary, description: String, sides: Array[Dictionary], grown: float) -> Dictionary:
-	if not is_one(item) or (base.get("pieces", []) as Array).is_empty():
+static func spec_of(base: Dictionary, words: Dictionary, sides: Array[Dictionary], grown: float, open_ground: bool) -> Dictionary:
+	if (base.get("pieces", []) as Array).is_empty():
 		return base
-	var size: String = size_of(item)
-	var row: Dictionary = size_row(size)
+	var size: String = str(words["size"])
+	if size in TreeWords.TALL and not (open_ground and bool(words["here"])):
+		size = TreeWords.NORMAL
+	var state: String = str(words["state"])
 	var result: Dictionary = base.duplicate(true)
+	result["size"] = size
+	result[STATE] = state
+	if state == TreeWords.LYING:
+		return lying_spec(result, words, size, grown)
+	var row: Dictionary = size_row(size)
 	var piece: Dictionary = result["pieces"][0]
 	piece["height"] = float(row["height"])
 	piece["widest"] = float(row["widest"])
-	var models: Array = models_of(species_of(item, description))
+	var models: Array = models_of(str(words["species"]))
+	if state == TreeWords.DEAD:
+		models = NatureKit.trial_models((table()["dead"] as Dictionary)[size])
+	elif state == TreeWords.STUMP:
+		var stump: Dictionary = (table()["stumps"] as Dictionary)["sizes"][size]
+		piece["height"] = float(stump["height"])
+		piece["widest"] = float(stump["widest"])
+		models = NatureKit.trial_models((table()["stumps"] as Dictionary)["models"])
 	if not models.is_empty():
 		piece["piece"] = str(models[0])
 		piece["any"] = models
-	result["size"] = size
 	result["trunk"] = float(row["trunk"]) * grown
-	var place: String = place_of(item)
-	if place.is_empty() and size in TALL and sides.any(func(side: Dictionary) -> bool: return str(side["kind"]) == "stone"):
+	var place: String = str(words["place"])
+	if place.is_empty() and size in TreeWords.TALL and sides.any(func(side: Dictionary) -> bool: return str(side["kind"]) == "stone"):
 		place = BESIDE_WALLS
 	return standing_at(result, place) if not place.is_empty() else result
+
+static func lying_spec(spec: Dictionary, words: Dictionary, size: String, grown: float) -> Dictionary:
+	var lying: Dictionary = table()["lying"]
+	var row: Dictionary = (lying["sizes"] as Dictionary)[size]
+	var models: Array = NatureKit.trial_models(lying["birch"] if words["species"] == TreeWords.BIRCH else (lying["models"] as Dictionary)[size])
+	if models.is_empty():
+		models = ["log"]
+	var piece: Dictionary = {"piece": str(models[0]), "any": models, "width": float(row["length"]), "yaw": PI / 2.0}
+	spec["pieces"] = [piece]
+	spec["place"] = FALLEN
+	spec["near"] = words["place"] == MIDDLE
+	spec["footprint"] = float(row["half"]) * grown
+	spec["length"] = float(row["length"]) * grown
+	return spec
+
+static func shorter(spec: Dictionary, share: float) -> Dictionary:
+	var result: Dictionary = spec.duplicate(true)
+	result["length"] = float(spec["length"]) * share
+	result["footprint"] = float(spec["footprint"]) * share
+	var piece: Dictionary = result["pieces"][0]
+	piece["width"] = float(piece["width"]) * share
+	return result
 
 static func standing_at(spec: Dictionary, place: String) -> Dictionary:
 	var result: Dictionary = spec.duplicate()
@@ -198,6 +163,8 @@ static func standing_at(spec: Dictionary, place: String) -> Dictionary:
 
 static func slots(place: String, spec: Dictionary, area: ActiveArea, sides: Array[Dictionary], rng: RandomNumberGenerator) -> Array[Dictionary]:
 	var radius: float = float(spec["footprint"])
+	if place == FALLEN:
+		return lying_slots(spec, area, sides, rng)
 	var row: Dictionary = size_row(str(spec["size"]))
 	var points: Array[Vector3] = []
 	match place:
@@ -211,6 +178,28 @@ static func slots(place: String, spec: Dictionary, area: ActiveArea, sides: Arra
 	for point: Vector3 in points:
 		if stands_clear(area, sides, point, radius):
 			result.append(slot_at(point))
+	return result
+
+static func lying_slots(spec: Dictionary, area: ActiveArea, sides: Array[Dictionary], rng: RandomNumberGenerator) -> Array[Dictionary]:
+	var half: float = Grid.SIZE * 0.5 - FLOOR_EDGE
+	var radius: float = float(spec["footprint"])
+	var slack: float = maxf(half - float(spec["length"]) * 0.5, 0.0)
+	var outs: Array[float] = [ActiveArea.WAY_HALF * area.play_scale + radius + FLOOR_EDGE, half - radius]
+	if not bool(spec["near"]):
+		outs.reverse()
+	var flip: float = 1.0 if rng.randf() < 0.5 else -1.0
+	var first: int = rng.randi_range(0, 1)
+	var result: Array[Dictionary] = []
+	for out: float in outs:
+		for turn: int in range(2):
+			var along: Vector3 = Vector3.BACK if (first + turn) % 2 == 0 else Vector3.RIGHT
+			var across := Vector3(along.z, 0.0, along.x)
+			for side: float in [flip, -flip]:
+				for shift: float in [0.0, slack * flip, -slack * flip]:
+					var slot: Dictionary = {"position": across * out * side + along * shift, "yaw": atan2(along.x, along.z) + (PI if flip < 0.0 else 0.0),
+						"side": -1, "lane_ok": true}
+					if PropPlan.footprints(spec, slot).all(func(circle: Vector3) -> bool: return stands_clear(area, sides, Vector3(circle.x, 0.0, circle.y), circle.z)):
+						result.append(slot)
 	return result
 
 static func slot_at(point: Vector3) -> Dictionary:

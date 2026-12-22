@@ -86,17 +86,18 @@ static func prop_plan(catalogue: MapCatalogue, overlay: MapOverlay, id: String, 
 	var area: ActiveArea = null
 	var sides: Array[Dictionary] = []
 	var key: String = OverlayKeys.stable_key(catalogue, id)
-	for item: Dictionary in NamedTrees.middle_first(PropPlan.spaced_first(loose)):
+	var read: Callable = TreeWords.reader(catalogue, id)
+	for item: Dictionary in NamedTrees.middle_first(PropPlan.spaced_first(loose), read):
 		var name: String = str(item["prop"])
 		var spec: Dictionary = PropNames.kinds().get(PropNames.kind_of(name), {})
-		if spec.is_empty() or item.has("on") or not PropNames.side_of(name).is_empty():
+		if spec.is_empty() or item.has("on") or not PropNames.side_of(name).is_empty() or NamedTrees.names_none(item, read):
 			continue
 		spec = PropPlan.under_roof(spec, ground.sky, PropNames.appearance_of(name))
-		if sides.is_empty() and (str(spec.get("place", "edge")) in ["approach", "wall"] or NamedTrees.is_one(item)):
+		if sides.is_empty() and (str(spec.get("place", "edge")) in ["approach", "wall"] or TreeWords.is_one(item)):
 			for side: int in range(4):
 				sides.append(BakedEdges.closure_on(catalogue, id, side))
-		if NamedTrees.is_one(item):
-			spec = NamedTrees.spec_of(spec, item, RoomWords.description_of(catalogue, id), sides, NamedTrees.grown_by(catalogue.layout, id))
+		if TreeWords.is_one(item):
+			spec = NamedTrees.spec_of(spec, read.call(item), sides, NamedTrees.grown_by(catalogue.layout, id), NamedTrees.on_open_ground(catalogue, id))
 		var place: String = str(spec.get("place", "edge"))
 		if place not in ["approach", "corner", "quadrant", "edge", "wall"] and place not in NamedTrees.PLACES:
 			continue

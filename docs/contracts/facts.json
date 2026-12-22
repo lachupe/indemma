@@ -4981,11 +4981,13 @@
   },
   {
    "id": "tree.named",
-   "sees": "how tall, of which kind, how many and where a tree stands that a room's words name: ordinary, large and massive, in the middle, beside the road, before the houses, round what stands between two trees",
+   "sees": "how tall, of which kind, how many and where a tree stands that a room's words name: ordinary, large and massive, standing, lying, dead or a stump, in the middle, beside the road, before the houses, round what stands between two trees",
    "stage": "game runtime",
    "owner": "src/shared/rooms/named_trees.gd:spec_of",
    "record": "data/props/named_trees.json",
    "readers": [
+    "src/shared/rooms/tree_words.gd",
+    "src/runtime/rooms/tree_words_job.gd",
     "src/shared/rooms/prop_plan.gd",
     "bake/room_tiles/room_emit.gd",
     "src/runtime/rooms/tree_stand.gd",
@@ -4998,7 +5000,7 @@
    "guards": [
     "tests/room_tiles_smoke.gd"
    ],
-   "drawn_check": "tests/named_trees_smoke.gd (the great oaks and the trees in the plural of the baked map, as their rooms draw them)",
+   "drawn_check": "tests/named_trees_smoke.gd (the great oaks, the fallen trees and the trees in the plural of the baked map, as their rooms draw them)",
    "ticket": "FEAT.717",
    "state": "settled"
   },
