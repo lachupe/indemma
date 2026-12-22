@@ -1,22 +1,21 @@
 ---
 id: "PERF.18"
 kind: "perf"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "perf"
 renamed_from: ["FEAT.346"]
-owner: "Shaders track"
+owner: "unassigned"
 worker_size: "medium"
 verification: {"measurement": "the warm-cache Bree tour after the start: DRAW pipeline compiles 0, SURFACE rises no waiting piece explains 0 in long frames, before and after (the counter of step1-plan 1b item 1)"}
 topic_plan: "docs/plan/shader-track.md"
 fast_check: "the counter's smoke and shader_warmup_smoke (the fixer names the new smoke)"
 deep_check: "the warm-cache Bree tour on the test machine (the release check rule, item 5), then the laptop batch"
 implementers: ["6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "Shaders track"]
-stage: "baking"
-branch: "land/warm-counter-1222@4fc79a2a1e"
-worktree: "mume3d-warm-counter-18"
-stage_note: "package nb4"
-assignment: {"session": "6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "name": "Shaders track", "machine": "archalpha", "worktree": "mume3d-warm-counter-18", "branch": "land/warm-counter-1222@4fc79a2a1e", "started": "2026-12-22T23:25:44Z"}
+landed: "33a40aa45e51 2026-12-23"
+landed_work: "4fc79a2a1eaa"
+stage: "live"
+stage_note: "Missing to close: an independent review; the measured number \u00b7 planned: measurement \u00b7 the warm-cache Bree tour after the start: DRAW pipeline compiles 0, SURFACE rises no waiting piece explains 0 in long frames, before and after (the counter of step1-plan 1b item 1)"
 ---
 
 # PERF.18 — shader compiles in play: close the warm-up's gaps

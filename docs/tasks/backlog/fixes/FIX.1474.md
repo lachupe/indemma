@@ -1,24 +1,22 @@
 ---
 id: "FIX.1474"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "Shaders track"
+owner: "unassigned"
 verification: {"measurement": "two captures of one list on one commit: every view max 0 or a scattered 1 step (tools/capture_diff.py --threshold=0)", "scenario": "a capture of two views with a 240-frame wait between them logs the same hour at both shots"}
 topic_plan: "docs/plan/shader-track.md"
 fast_check: "a capture of two views with a 240-frame wait between them logs the same hour at both shots"
 deep_check: "two captures of one list on one commit (A, A'): every view max 0 or a scattered 1 step"
 requests: []
 dropped_requests: ["PERF.179"]
-landed: "107091d95c25 2026-12-22"
 implementers: ["6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "927ad807-151c-5fc8-8bcf-b5815dc2ebac", "Shaders track", "agent a9aaf3a4"]
-stage: "baking"
-branch: "land/capture-tools-1222@81210ec176"
-worktree: "mume3d"
-stage_note: "package nb3"
-assignment: {"session": "927ad807-151c-5fc8-8bcf-b5815dc2ebac", "name": "Shaders track", "machine": "archalpha", "worktree": "mume3d", "branch": "land/capture-tools-1222@81210ec176", "started": "2026-12-22T23:00:13Z"}
+landed: "6db3f51a55ec 2026-12-23"
+landed_work: "81210ec176a1"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 a capture of two views with a 240-frame wait between them logs the same hour at both shots; measurement \u00b7 two captures of one list on one commit: every view max 0 or a scattered 1 step (tools/capture_diff.py --threshold=0)"
 ---
 
 # FIX.1474 — Captures pin the world hour at every shot: the clock ran on after #hour, so each run lit each view at another hour

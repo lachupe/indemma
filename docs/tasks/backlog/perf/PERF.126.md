@@ -1,23 +1,21 @@
 ---
 id: "PERF.126"
 kind: "perf"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "perf"
 renamed_from: []
-owner: "Shaders track"
+owner: "unassigned"
 verification: {"scenario": "tools/warm_kinds.sh --check prints 0 spatial shader files on no format; a walk kind unseen in 3 walks is gone after the next walk; a start reads and writes no user://warm_kinds.json and logs a drawn-but-not-held kind once with its count", "measurement": "the warm-cache Bree tour compiles no pipeline in play and counts 0 drawn but not held (the track's proof step, coordinator)"}
 topic_plan: "docs/plan/shader-track.md"
 fast_check: "warm_kinds_smoke, warm_pick_smoke, shader_warmup_smoke, main_thread_writes_smoke"
 deep_check: "the coordinator's warm-cache Bree tour against PERF.112's run"
-landed: "1a7423ac75cc 2026-12-18"
 worker_size: "large"
 implementers: ["2eb98d2d-f630-56c4-9051-db246642b678", "6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "Shaders track"]
-stage: "baking"
-branch: "land/warm-counter-1222@4fc79a2a1e"
-worktree: "mume3d-shaders-1221"
-stage_note: "package nb4"
-assignment: {"session": "6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "name": "Shaders track", "machine": "archalpha", "worktree": "mume3d-shaders-1221", "branch": "land/warm-counter-1222@4fc79a2a1e", "started": "2026-12-22T23:25:34Z"}
+landed: "a8027fccbe12 2026-12-23"
+landed_work: "4fc79a2a1eaa"
+stage: "live"
+stage_note: "Missing to close: an independent review; the measured number \u00b7 planned: scenario \u00b7 tools/warm_kinds.sh --check prints 0 spatial shader files on no format; a walk kind unseen in 3 walks is gone after the next walk; a start reads and writes no user://warm_kinds.json and logs a drawn-but-not-held kind once with its count; measurement \u00b7 the warm-cache Bree tour compiles no pipeline in play and counts 0 drawn but not held (the track's proof step, coordinator)"
 ---
 
 # PERF.126 — Warm-up held set: hold the 17 unheld shader files, expire walk kinds, stop the per-machine record feeding

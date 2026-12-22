@@ -1,23 +1,22 @@
 ---
 id: "FIX.1418"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "Shaders track"
+owner: "unassigned"
 verification: {"scenario": "see the ticket's acceptance"}
 topic_plan: "docs/plan/shader-track.md"
 fast_check: "see the ticket"
 deep_check: "the Shaders track's laptop batch"
 worker_size: "medium"
-review: {"reviewer": "a169527f", "model": "Claude Opus 5.5", "day": "2026-12-22", "sha": "218fdf9e26", "verdict": "land", "check": ["test_release_packer.py", "test_shader_materials.py"], "remaining": "ticket-1 and ticket-3 are proven only after the package's export, by the coordinator: the audit's unpack_spirv.py and match.py on the pck, and a first start with --verbose on Forward+ and Mobile with no cache miss of ours; at the merge rerun tools/shader_materials.py (FEAT.723 removed sky_volumetric) and facts.py table --write", "source": "<storage>/topics/shaders-1221/1418-review-r2.md", "topic": {}, "recorded_by": "6046e22c-8cfd-419c-b4c0-1a2dccc455f2"}
 implementers: ["6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "Shaders track"]
-stage: "baking"
-branch: "land/warm-counter-1222@4fc79a2a1e"
-worktree: "mume3d-bake-ours-1418"
-stage_note: "package nb4"
-assignment: {"session": "6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "name": "Shaders track", "machine": "archalpha", "worktree": "mume3d-bake-ours-1418", "branch": "land/warm-counter-1222@4fc79a2a1e", "started": "2026-12-22T23:25:41Z"}
+landed: "a8027fccbe12 2026-12-23"
+landed_work: "4fc79a2a1eaa"
+review: {"reviewer": "a169527f", "model": "Claude Opus 5.5", "day": "2026-12-22", "sha": "218fdf9e26", "verdict": "land", "check": ["test_release_packer.py", "test_shader_materials.py"], "remaining": "ticket-1 and ticket-3 are proven only after the package's export, by the coordinator: the audit's unpack_spirv.py and match.py on the pck, and a first start with --verbose on Forward+ and Mobile with no cache miss of ours; at the merge rerun tools/shader_materials.py (FEAT.723 removed sky_volumetric) and facts.py table --write", "source": "<storage>/topics/shaders-1221/1418-review-r2.md", "topic": {}, "recorded_by": "6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "landed": "a8027fccbe12 2026-12-23"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: ticket-1 and ticket-3 are proven only after the package's export, by the coordinator: the audit's unpack_spirv.py and match.py on the pck, and a first start with --verbose on Forward+ and Mobile with no cache miss of ours; at the merge rerun tools/shader_materials.py (FEAT.723 removed sky_volumetric) and facts.py table --write; a review of what landed (3 commit(s) with changes after the judged 218fdf9e26) \u00b7 planned: scenario \u00b7 see the ticket's acceptance"
 ---
 
 # FIX.1418 — Release 0.3.0 bakes none of our floors, palette or house walls and about 305 copies of the standard material; the release check must fail on a drawn shader missing from the bake

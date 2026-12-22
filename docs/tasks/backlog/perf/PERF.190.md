@@ -1,22 +1,21 @@
 ---
 id: "PERF.190"
 kind: "perf"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "perf"
 renamed_from: []
-owner: "Shaders track"
+owner: "unassigned"
 verification: {"test": "warm_pick_smoke over both land light words: a first start holds and compiles exactly one outdoor land variant, and a change of the land light in play keeps the old variant until FeatureWarm has compiled the new one"}
 topic_plan: "docs/plan/shader-track.md"
 fast_check: "warm_pick_smoke, lighting_smoke"
 deep_check: "one start per land light on the test machine with the warm-up's kinds counted (one land variant each)"
-review: {"reviewer": "agent ad16e598 (fresh, second look)", "model": "opus xhigh", "day": "2026-12-22", "sha": "adcb004d3e", "verdict": "land", "check": ["warm_pick_smoke", "lighting_smoke", "variance_smoke"], "remaining": "none of the smokes run yet (bake freeze); the census (tools/warm_kinds.sh write and --check, warm_kinds_smoke) in the same branch after PERF.126's census; the measured number: one first start per land light on the test machine, pipeline compiles counted", "source": "<storage>/topics/shaders-1221/190-review-r2.md", "topic": {}, "recorded_by": "6046e22c-8cfd-419c-b4c0-1a2dccc455f2"}
 implementers: ["6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "Shaders track"]
-stage: "baking"
-branch: "land/warm-counter-1222@4fc79a2a1e"
-worktree: "mume3d-landlight-190"
-stage_note: "package nb4"
-assignment: {"session": "6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "name": "Shaders track", "machine": "archalpha", "worktree": "mume3d-landlight-190", "branch": "land/warm-counter-1222@4fc79a2a1e", "started": "2026-12-22T23:25:37Z"}
+landed: "a8027fccbe12 2026-12-23"
+landed_work: "4fc79a2a1eaa"
+review: {"reviewer": "agent ad16e598 (fresh, second look)", "model": "opus xhigh", "day": "2026-12-22", "sha": "adcb004d3e", "verdict": "land", "check": ["warm_pick_smoke", "lighting_smoke", "variance_smoke"], "remaining": "none of the smokes run yet (bake freeze); the census (tools/warm_kinds.sh write and --check, warm_kinds_smoke) in the same branch after PERF.126's census; the measured number: one first start per land light on the test machine, pipeline compiles counted", "source": "<storage>/topics/shaders-1221/190-review-r2.md", "topic": {}, "recorded_by": "6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "landed": "a8027fccbe12 2026-12-23"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: none of the smokes run yet (bake freeze); the census (tools/warm_kinds.sh write and --check, warm_kinds_smoke) in the same branch after PERF.126's census; the measured number: one first start per land light on the test machine, pipeline compiles counted; a review of what landed (8 commit(s) with changes after the judged adcb004d3e); the measured number"
 ---
 
 # PERF.190 — Every first start compiles both outdoor lands and draws one: each land gets a feature from the effective land light
