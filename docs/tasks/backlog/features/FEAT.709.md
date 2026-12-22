@@ -6,7 +6,11 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "tests/test_verify_pieces.py and tests/test_bake_recipe.py: a planted red in each stage stops the bake at that step, and step 10 fails on a missing or stale earlier verdict"}
+worker_size: "large"
+topic_plan: "docs/plan/bake-track.md"
+fast_check: "python3 -m unittest tests.test_verify_pieces tests.test_bake_recipe"
+deep_check: "the next bake package's log: every stage ran, seconds per stage"
 ---
 
 # FEAT.709 — Bake checks for rooms before the land (3y) and for pieces before the far levels (8y), and the game reads a release before it is placed (10g)
