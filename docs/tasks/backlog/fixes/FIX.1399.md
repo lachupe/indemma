@@ -82,3 +82,7 @@ Branch tip fix/alt-hints-1222 @ 70be6af995 (one tool commit after the tested 851
 ## Pictures paused 2026-12-22
 
 The coordinator, 09:47: the user said "skip more screenshots for now", so job ux-pictures is taken out of the queue until the user asks. FIX.1399: the 1920x1080 pair exists and was sent to the user (pictures/alt-1920x1080), judged clean by this session: no overlap, all 12 icons named; 1280x720 is missing. FEAT.725: no picture yet. Both still wait for the user before landing.
+
+## Correction 2026-12-22
+
+Both picture sets exist: 1920x1080 and 1280x720 (<storage>/topics/ux-review-1221/pictures/). The note above said 1280x720 was missing; the job had just finished it. FEAT.725 has no picture.
