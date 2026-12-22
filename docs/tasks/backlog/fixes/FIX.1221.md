@@ -48,3 +48,7 @@ Blockers / unverified: FIX.94 must land first.
 ## Refresh 2026-12-22
 
 FIX.94 (the shard at the elven gate) has landed: d10b4f1471, 2026-12-17, not verified yet. So this can start. It still names FIX.1195 (the arch centred on the one wall), which is open and also ready.
+
+## Check 2026-12-22 (House kit)
+
+Checked at f2ebdd82b3: still real for the elven gate only, 1.0 m deep in 0.6 m walls, about 107 places. Taken with FIX.1195 on fix/kit-wall-depth-1222.
