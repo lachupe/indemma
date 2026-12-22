@@ -30,14 +30,15 @@ func exit_to(target: String, flags: Array, door_name: String) -> Dictionary:
 	return {"outgoing": [target], "door_name": door_name, "flags": all, "door_flags": [], "fields": {}, "attributes": {}}
 
 func pair(map: MapCatalogue, lower_terrain: String, upper_terrain: String, lower_words: String = "", upper_words: String = "",
-		flags: Array = [], door_name: String = "") -> String:
+		flags: Array = [], door_name: String = "", upper_exit: Array = []) -> String:
 	var lower: String = str(next_id)
 	var upper: String = str(next_id + 1)
 	next_id += 2
+	var back: Array = [flags, door_name] if upper_exit.is_empty() else upper_exit
 	map.index_room({"room_id": lower, "server_id": "", "name": "", "attributes": {}, "map_position_enu": [next_id * 3, 0, 0],
 		"fields": {"terrain": [lower_terrain], "description": [lower_words]}, "exits": {"up": exit_to(upper, flags, door_name)}})
 	map.index_room({"room_id": upper, "server_id": "", "name": "", "attributes": {}, "map_position_enu": [next_id * 3, 0, 1],
-		"fields": {"terrain": [upper_terrain], "description": [upper_words]}, "exits": {"down": exit_to(lower, flags, door_name)}})
+		"fields": {"terrain": [upper_terrain], "description": [upper_words]}, "exits": {"down": exit_to(lower, back[0], back[1])}})
 	return lower
 
 func upper_of(lower: String) -> String:
@@ -79,6 +80,32 @@ func run() -> void:
 	for row: Array in [["INDOORS", "trapdoor"], ["CITY", "trapdoor"], ["FIELD", "hole"], ["CAVERN", "hole"]]:
 		check_eq(str(RoomWays.way_of(map, overlay, pair(map, row[0], row[0], "", "", ["DOOR"]), "up")["kind"]), str(row[1]),
 			"a door with no name in %s" % row[0])
+	for row: Array in [["ceiling", "pegs", "trapdoor"], ["pegs", "ceiling", "trapdoor"], ["ladder", "board", "ladder"],
+			["board", "ladder", "ladder"], ["moss", "pegs", "hole"], ["trunk", "roots", "tree"]]:
+		var ends: Array[Dictionary] = both(map, overlay, pair(map, "INDOORS", "INDOORS", "", "", ["DOOR"], row[0], [["DOOR"], row[1]]))
+		check(ends[0]["kind"] == row[2] and ends[0]["origin"] == "door" and ends[0] == ends[1],
+			"a door named %s below and %s above is one %s at both ends: %s" % [row[0], row[1], row[2], ends])
+	for end: Dictionary in both(map, overlay, pair(map, "INDOORS", "INDOORS", "", "A flight of steps leads down.", ["DOOR"], "ceiling", [["DOOR"], "pegs"])):
+		check(end["kind"] == "stairs" and end["origin"] == "words", "the words of either end stand over both door names: %s" % end)
+	for row: Array in [["CLIMB", "kind", "climb"], ["ROAD", "material", "stone"]]:
+		for from_upper: bool in [false, true]:
+			var id: String = pair(map, "FIELD", "FIELD", "", "", [] if from_upper else [row[0]], "",
+				[[row[0]] if from_upper else [], ""])
+			for end: Dictionary in both(map, overlay, id):
+				check_eq(str(end[row[1]]), str(row[2]), "a %s flag at one end holds for both" % row[0])
+	var twice: String = pair(map, "INDOORS", "INDOORS")
+	overlay.set_room_entry(twice, {"ways": {"up": "ladder"}})
+	overlay.set_room_entry(upper_of(twice), {"ways": {"down": "winding"}})
+	for end: Dictionary in both(map, overlay, twice):
+		check_eq(str(end["kind"]), "ladder", "two hand lines for one way give one kind, the lower room's")
+	var shared: String = pair(map, "INDOORS", "INDOORS", "", "", ["DOOR"], "ladder", [["DOOR"], "board"])
+	overlay.set_room_entry(shared, {"ways": {"up": "winding"}})
+	var dropped: String = str(next_id)
+	next_id += 1
+	map.index_room({"room_id": dropped, "server_id": "", "name": "", "attributes": {}, "map_position_enu": [next_id * 3, 0, 1],
+		"fields": {"terrain": ["INDOORS"], "description": [""]}, "exits": {"down": exit_to(shared, ["DOOR"], "moss")}})
+	var drop: Dictionary = RoomWays.way_of(map, overlay, dropped, "down")
+	check(drop["kind"] == "hole" and drop["origin"] == "door", "a drop into a room whose way up leads elsewhere keeps its own kind: %s" % drop)
 	for from_upper: bool in [false, true]:
 		var id: String = pair(map, "FIELD", "FIELD", SAID["stairs"])
 		overlay.set_room_entry(upper_of(id) if from_upper else id, {"ways": {"down" if from_upper else "up": "winding"}})
