@@ -214,3 +214,7 @@ How to apply them (the session's reading, not the user's words):
 - Loudness: the page played loops (places, room words, weather) 12 dB louder than the game. Judge "too loud" for loops
   at the game's level before turning them down; creepy, noisy or wrong stays wrong at any level.
 - Not answered: the balance of the whole mix (FIX.1166), the first item on the same page. It is still open.
+
+## The whole mix, 2026-12-22
+
+Answered after the verdicts above: the user said "The whole mix was fine". FIX.1166 (mix balance) needs nothing more from the user. `task_index.py set FIX.1166 done` still refuses: it wants an independent review of the landed state (the recorded one judged the older 2cab3ae346) and a named check. Give both to the reviewer of feat/sound-takes-1222, then close it.
