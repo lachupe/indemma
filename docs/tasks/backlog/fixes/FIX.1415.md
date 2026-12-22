@@ -13,8 +13,9 @@ deep_check: "land bake log times and one laptop capture batch"
 worker_size: "medium"
 implementers: ["6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "Shaders track"]
 landed: "a3a0339dc31f 2026-12-22"
-stage: "live"
-stage_note: "Missing to close: an independent review; camera unclear: the text of FIX.1415 names FIX.1242; say whose request it is with task_index.py set FIX.1415 --request=ID, or --drop-request=ID --note=WHY where it is only quoted; a named check (a test_*.py or *_smoke that proves it) \u00b7 planned: scenario \u00b7 The land shows ground texture when the view opens, on the desktop and the laptop"
+stage: "package"
+branch: "fix/1415-land-at-once-1222@66e5f57e599a47d20c8cfc40a9cd77de24650aba"
+stage_note: "Not on main yet. Package nobake1222i left its code out (its counts would have raised a frozen list); the landing wrote 'live' by the Fixes trailer. The clean follow-up 66e5f57e59 rides in prep/bake1300-1222."
 ---
 
 # FIX.1415 — The land stays a flat blur for minutes: its detail waits for every other compile, and the only stand-in is 2 units a texel
