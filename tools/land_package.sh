@@ -137,9 +137,6 @@ fi
 source "$here/tools/lib/machine.sh"
 source "$here/tools/lib/conflict_resolvers.sh"
 require_integrator land_package.sh
-if [[ -z "${GODOT_SLOT_PACKAGE:-}" && -f "$here/bake/look_ahead.py" ]]; then
-  (cd "$here" && python3 -m bake.look_ahead stop) || echo "land_package.sh: the look-ahead of the last bake still runs beside this package" >&2
-fi
 say() { python3 -B "$here/tools/status.py" notify package "$*" || true; }
 source "$here/tools/lib/land_turns.sh"
 if [[ -z "${GODOT_SLOT_PACKAGE:-}" ]]; then
@@ -180,6 +177,9 @@ if [[ -z "${GODOT_SLOT_PACKAGE:-}" ]]; then
   cd "$here" && exec tools/package_locks.sh tools/godot_slot.sh "--package=$name" "$here/tools/land_package.sh" "${orig[@]}"
 fi
 land_turn_release
+if [[ -f "$here/bake/look_ahead.py" ]]; then
+  (cd "$here" && python3 -m bake.look_ahead stop) || echo "land_package.sh: the look-ahead of the last bake was not stopped (above)" >&2
+fi
 
 mkdir -p "$log_dir"
 step() {

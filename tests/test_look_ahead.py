@@ -47,15 +47,18 @@ def tells(words):
     return python('import sys; from bake.shared import fault; sys.exit(0 if fault.tell("%s") else 1)' % words)
 
 
+def puts():
+    return python('from bake.shared import paths, store; held = store.Store(paths.bake_store()); tx = held.tx(); '
+                  'inner = tx.__enter__(); inner.put("%s", "x", {"n": 2}, "c"); tx.__exit__(None, None, None); held.close()' % KIND)
+
+
 def scripts(work, tmp, slow=False):
     out = {tag: os.path.join(work, tag, "out") for tag in made_up()}
-    puts = python('from bake.shared import paths, store; held = store.Store(paths.bake_store()); tx = held.tx(); '
-                  'inner = tx.__enter__(); inner.put("%s", "x", {"n": 2}, "c"); tx.__exit__(None, None, None); held.close()' % KIND)
     closed = " ".join("! touch %s/new 2>/dev/null &&" % os.path.join(tmp, name) for name in ("store", "run/work", "checkout/data"))
     return {
         "a": "echo one > %s/one.txt" % out["a"],
         "b": "%s && echo two > %s/two.txt" % (tells("b is crooked"), out["b"]),
-        "c": ("sleep 120; " if slow else "") + "%s && %s && echo three > %s/three.txt" % (tells("c leans on b"), puts, out["c"]),
+        "c": ("sleep 120; " if slow else "") + "%s && %s && echo three > %s/three.txt" % (tells("c leans on b"), puts(), out["c"]),
         "d": "echo the roof fell in; exit 3",
         "e": "echo five > %s/five.txt" % out["e"],
         "f": "%s echo kept > %s/cache/new && echo six > %s/six.txt" % (closed, tmp, out["f"]),
@@ -237,14 +240,19 @@ class NotStarted(Red, unittest.TestCase):
 class InTheCopy(Red, unittest.TestCase):
     """What the steps in the copy come to, without the sandbox."""
 
+    def setUp(self):
+        super().setUp()
+        self.one = os.path.join(look_ahead.root(), "one")
+        self.scripts = {"f": "echo six > %s/f/out/six.txt" % look_ahead.work_of(self.one)}
+
     def inside(self, first="b", **steps):
-        run = os.path.join(look_ahead.root(), "one")
+        run = self.one
         os.makedirs(look_ahead.copy_of(run))
         os.makedirs(os.path.join(run, look_ahead.LOGS))
         plan = {"kept": self.work, "tag": first, "map": "map"}
         look_ahead._copy_all(plan, run)
         plan["commands"] = commands(look_ahead.work_of(run), self.tmp)
-        plan["commands"]["f"] = ["bash", "-c", "echo six > %s/f/out/six.txt" % look_ahead.work_of(run)]
+        plan["commands"].update({tag: ["bash", "-c", script, "verify"] for tag, script in self.scripts.items()})
         paths.write_json(os.path.join(run, look_ahead.PLAN), plan)
         with mock.patch.dict(os.environ, look_ahead.environment(run)), mock.patch.dict(recipe.RELEASE_STEPS, steps), \
                 contextlib.redirect_stdout(io.StringIO()):
@@ -257,6 +265,49 @@ class InTheCopy(Red, unittest.TestCase):
         self.assertIn("[b] CRASHED: the bake's own failure, not run again", found)
         self.assertIn("[c] left out: it reads what b never made", found)
         self.assertIn("[f] held", found)
+
+    def test_a_held_step_hands_the_mark_of_the_first_fault_on(self):
+        """c reads b's file and holds, z reads c's pieces and is red: z may follow from b."""
+        with mock.patch.dict(self.scripts, {"c": "%s && echo three > %s/c/out/three.txt" % (puts(), look_ahead.work_of(self.one))}):
+            found = self.inside(z=made_up()["z"]._replace(reads=(("a", "one.txt"), ("store", KIND))))
+        self.assertIn("[c] held", found)
+        self.assertRegex(found, r"\[z\] RED.*\(may follow from the first\)")
+
+    def test_a_step_done_before_is_named_as_not_run(self):
+        real = step_folders.why_not
+        with mock.patch.object(step_folders, "why_not", side_effect=lambda work, tag, *more, **named: "" if tag == "f" else real(work, tag, *more, **named)):
+            found = self.inside()
+        self.assertIn("[f] kept: done before the bake stopped, not run", found)
+        self.assertNotIn("[f] held", found)
+
+    def test_a_change_of_the_checkout_is_seen(self):
+        def git(*words):
+            subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@example.invalid", *words], cwd=self.project, check=True, capture_output=True)
+        code = os.path.join(self.project, "code.py")
+        git("init", "-q")
+        seen = [look_ahead._checkout()]
+        for text in ("one", "two"):
+            with open(code, "w") as handle:
+                handle.write(text)
+            git("add", "code.py")
+            if text == "one":
+                git("commit", "-qm", "one", "code.py")
+            seen.append(look_ahead._checkout())
+            self.assertEqual(look_ahead._checkout(), seen[-1])
+        os.utime(code, ns=(1, 1))
+        seen.append(look_ahead._checkout())
+        self.assertEqual([one in seen[:at] for at, one in enumerate(seen)], [False] * 4)
+
+    def test_the_runner_is_refused_with_the_look_aheads_switch(self):
+        with mock.patch.dict(os.environ, {fault.ENV: "/nowhere"}), mock.patch.object(step_folders, "run") as ran, \
+                mock.patch.object(step_folders, "try_step") as tried, mock.patch.object(step_folders, "try_all") as every, \
+                contextlib.redirect_stderr(io.StringIO()) as said:
+            for argv in (["run", "b", "--work", self.work], ["try", "b", "--work", self.work], ["try-all", "--work", self.work],
+                         ["recalculate", "--work", self.work, "--step", "b"]):
+                self.assertEqual(step_folders.main(argv), 5)
+        for one in (ran, tried, every):
+            one.assert_not_called()
+        self.assertIn(fault.ENV, said.getvalue())
 
     def test_godots_steps_are_left_out_where_its_sandbox_does_not_work(self):
         godot = made_up()["f"]._replace(files=(step_folders.GODOT_RUN,))
@@ -303,7 +354,7 @@ class Places(unittest.TestCase):
                 with open(path, encoding="utf-8") as handle:
                     if "fault.tell(" in handle.read():
                         telling.add(tag)
-        self.assertEqual(telling - {step_folders.order()[-3]}, set(look_ahead.TOLD))
+        self.assertEqual(telling - {look_ahead.steps()[-1]}, set(look_ahead.TOLD), "the last verify shares its module with 7y")
 
     def test_a_real_bake_is_never_told_to_go_on(self):
         self.assertFalse(fault.tell("crooked"))
@@ -390,12 +441,15 @@ class Places(unittest.TestCase):
 
 
 class LandingStopsIt(unittest.TestCase):
-    def test_every_script_that_needs_the_machine_ends_it_before_it_waits_or_merges(self):
-        for script, later in (("bake/release.sh", 'flock -n 9'), ("tools/land.sh", "\nif (( ! (notests"), ("tools/land_package.sh", "land_turn_take pkg")):
+    def test_every_script_that_needs_the_machine_ends_it_once_its_turn_has_come(self):
+        """The bake it waited for may have gone red and started one: a stop before the wait would miss it."""
+        for script, turn, work in (("bake/release.sh", "flock -n 9", "ready_or_stop \"$SCRATCH"), ("tools/land.sh", 'note "first in the landing queue"', "export LANDING_QUEUE_HELD=1"),
+                                   ("tools/land_package.sh", "\nland_turn_release\n", 'job_record "package-')):
             with open(os.path.join(ROOT, script), encoding="utf-8") as handle:
                 text = handle.read()
-            self.assertIn("bake.look_ahead stop", text, script)
-            self.assertLess(text.index("bake.look_ahead stop"), text.index(later), script)
+            self.assertEqual(text.count("bake.look_ahead stop"), 1, script)
+            self.assertLess(text.index(turn), text.index("bake.look_ahead stop"), script)
+            self.assertLess(text.index("bake.look_ahead stop"), text.index(work), script)
 
 
 if __name__ == "__main__":

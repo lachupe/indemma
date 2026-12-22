@@ -136,7 +136,6 @@ if (( show )); then
 fi
 # Only the designated integrator lands (ROLE in machine.conf, AGENTS.md "Integrate"): exit 5 before any git step.
 (( dry )) || require_integrator land.sh
-[[ ! -f bake/look_ahead.py ]] || python3 -m bake.look_ahead stop || echo "land.sh: the look-ahead of the last bake still runs beside this landing" >&2
 
 [[ -z "$after_package_min" || "$after_package_min" =~ ^[0-9]+$ ]] || { echo "land.sh: --after-package=MIN takes whole minutes" >&2; exit 5; }
 
@@ -460,6 +459,9 @@ if [[ "${LAND_QUEUE_HELD:-}" != 1 ]]; then
 fi
 echo "$session $(date '+%Y-%m-%d %H:%M') $branch (land.sh pid $$)" > "$common/landing-queue.owner"
 note "first in the landing queue"
+if (( ! dry && ! (notests && ! bake) )) && [[ -f bake/look_ahead.py ]]; then
+  python3 -m bake.look_ahead stop || echo "land.sh: the look-ahead of the last bake was not stopped (above)" >&2
+fi
 # Everything this landing starts gets Godot slots and its probe even while a package is live (tools/godot_slot.sh,
 # bake/release.sh): a package waits behind the queue's holder, so holding the holder back deadlocked the two (2026-11-16).
 export LANDING_QUEUE_HELD=1

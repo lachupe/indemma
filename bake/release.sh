@@ -29,7 +29,7 @@
 # it finished (bake/shared/dirty.py), the run is kept as failed and resumes with --resume. A second stop kills the step.
 #
 # After a red step the look-ahead starts (bake/look_ahead.py): the later steps in a throwaway copy, for the list of what else is wrong. The run
-# kept here is not touched by it and resumes as ever; the next --run or landing stops it first. A trial (--out) has none.
+# kept here is not touched by it and resumes as ever; the next --run or landing stops it as soon as its turn comes. A trial (--out) has none.
 #
 # Exit: 0 every step ran (or the dry run), 1 a step failed, 5 usage, 75 refused beside a landing package, 143 stopped.
 set -uo pipefail
@@ -78,7 +78,6 @@ if (( run )); then
 fi
 target="${out:-data/world}"
 if (( run )) && ! refusal="$(python3 -m bake.far.far_levels --machine 2>&1)"; then echo "release.sh: refused before step 1 (8f draws the far levels): $refusal" >&2; exit 5; fi
-(( ! run )) || python3 -m bake.look_ahead stop >&2 || echo "release.sh: the look-ahead still runs; it can change nothing here" >&2
 if (( run )) && [[ "${LANDING_QUEUE_HELD:-}" != 1 ]] && busy="$(tools/godot_slot.sh --package-status)"; then
   echo "release.sh: refused, $busy; run it again after the package's ENDED line" >&2; exit 75
 fi
@@ -88,6 +87,7 @@ if (( run )) && [[ "${BAKE_LOCK_HELD:-}" != 1 ]]; then
   flock -n 9 || { echo "release.sh: waiting for the bake lock $lock (another bake runs)"; flock 9; }
   export BAKE_LOCK_HELD=1
 fi
+(( ! run )) || python3 -m bake.look_ahead stop >&2 || echo "release.sh: the look-ahead was not stopped (above); it can change nothing here" >&2
 if (( run )); then
   ready_or_stop "$SCRATCH/release-ready-$$.txt" release.sh || exit $?
 fi

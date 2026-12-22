@@ -4,7 +4,7 @@ the faults that wait behind it meanwhile: it runs the steps from the red one on 
 folder, and brings back nothing but a list of what it saw.
 
     python3 -m bake.look_ahead start --kept=DIR --tag=TAG --map=MAP [--stopped]    bake/release.sh, once the failed run is kept
-    python3 -m bake.look_ahead stop                                               bake/release.sh --run and the landing scripts, first
+    python3 -m bake.look_ahead stop                                               bake/release.sh --run and the landing scripts, once their turn has come
     python3 -m bake.look_ahead look RUN                                           the detached process start makes
     python3 -m bake.look_ahead inside RUN                                         what it runs in the sandbox
 
@@ -201,6 +201,7 @@ def start(kept, tag, map_path, stopped=False, argv=None):
         if not _take(lock):
             say("not started: another one runs (pid %d)" % _owner(lock))
             return 0
+        lock.truncate(0)
         clear()
         why = no_room(kept)
         if why:
@@ -219,7 +220,6 @@ def start(kept, tag, map_path, stopped=False, argv=None):
             child = subprocess.Popen([*(argv or [sys.executable, "-m", "bake.look_ahead", "look"]), run], cwd=manifest.PROJECT, env=env,
                                      stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT, start_new_session=True,
                                      pass_fds=(lock.fileno(), *step_folders.lock_fds()))
-        lock.truncate(0)
         lock.write("%d\n" % child.pid)
         lock.flush()
     say("the steps after %s are looked at in a throwaway copy (pid %d); the next landing or release.sh --run stops it. Its list: %s"
@@ -301,10 +301,24 @@ def _add(run, line):
 
 def _tell_coordinator(run):
     with open(os.path.join(run, FOUND), encoding="utf-8") as handle:
-        last = handle.read().splitlines()[-1]
-    subprocess.run([sys.executable, "-B", os.path.join(manifest.PROJECT, "tools", "status.py"), "say", "--to=coordinator",
+        last = next(line for line in reversed(handle.read().splitlines()) if line.startswith(("ended: ", "the look-ahead ")))
+    subprocess.run([os.path.join(manifest.PROJECT, "tools", "status.py"), "say", "--to=coordinator",
                     "Look-ahead after the red bake %s: %s. Its list: %s" % (os.path.basename(run), last, os.path.join(run, FOUND))],
                    cwd=manifest.PROJECT, check=False)
+
+
+def _checkout():
+    """What the checkout holds: its commit and every file changed since, with its time."""
+    def git(*words):
+        return subprocess.run(["git", "--no-optional-locks", *words], cwd=manifest.PROJECT, capture_output=True, text=True).stdout
+    changed = git("status", "--porcelain", "-z", "--untracked-files=no").split("\0")
+    files = [os.path.join(manifest.PROJECT, line[3:]) for line in changed]
+    return git("rev-parse", "HEAD"), changed, [os.stat(path).st_mtime_ns if os.path.isfile(path) else 0 for path in files]
+
+
+def _hear_no_stop():
+    for signum in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP):
+        signal.signal(signum, signal.SIG_IGN)
 
 
 def look(run, inside=None, commands=None, tell=_tell_coordinator):
@@ -315,6 +329,7 @@ def look(run, inside=None, commands=None, tell=_tell_coordinator):
     for signum in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP):
         signal.signal(signum, _on_stop)
     try:
+        before = _checkout()
         _copy_all(plan, run)
         for held in step_folders.lock_fds():
             os.close(held)
@@ -323,20 +338,26 @@ def look(run, inside=None, commands=None, tell=_tell_coordinator):
         child = subprocess.Popen(sandbox(run, inside or [sys.executable, "-m", "bake.look_ahead", "inside", run]), cwd=manifest.PROJECT,
                                  env=environment(run), stdin=subprocess.DEVNULL)
         code = child.wait()
+        _hear_no_stop()
+        if _checkout() != before:
+            _add(run, "the checkout changed meanwhile: a step may have read other code or data than the bake")
         if code:
             _add(run, "the look-ahead itself broke (exit %d, %s); the steps after the last one above were not looked at" % (code, os.path.join(run, OWN)))
         tell(run)
         return code
     except Stopped:
+        _hear_no_stop()
+        end_members(run)
         _add(run, "stopped: a landing or a bake started; the steps after the last one above were not looked at")
         raise
     except Exception as error:
+        _hear_no_stop()
+        end_members(run)
         _add(run, "the look-ahead itself broke: %s" % error)
         tell(run)
         raise
     finally:
-        for signum in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP):
-            signal.signal(signum, signal.SIG_IGN)
+        _hear_no_stop()
         remove_copy(run)
 
 
@@ -367,7 +388,7 @@ class List:
         self.write()
 
 
-HELD, RED, CRASHED, LEFT = "held", "RED", "CRASHED", "left out"
+HELD, KEPT, RED, CRASHED, LEFT = "held", "kept", "RED", "CRASHED", "left out"
 
 
 def _lines(path):
@@ -441,6 +462,9 @@ def inside(run):
                 tainted.add(tag)
                 found.add(tag, LEFT, note="it reads what %s never made" % " ".join(missing))
                 continue
+            if not missing and not step_folders.why_not(work, tag, command):
+                found.add(tag, KEPT, note="done before the bake stopped, not run")
+                continue
             if step_folders.uses_godot(code, command):
                 sandboxed = nested() if sandboxed is None else sandboxed
                 if not sandboxed:
@@ -475,6 +499,8 @@ def inside(run):
                 tainted.add(tag)
                 found.add(tag, RED, new or ["nothing the earlier verify did not say"], follows, note)
             else:
+                if follows:
+                    tainted.add(tag)
                 found.add(tag, HELD, note=note)
     found.end()
     return 0

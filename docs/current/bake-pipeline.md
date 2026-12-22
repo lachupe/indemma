@@ -491,8 +491,9 @@ each tag with the code its command runs and what it reads and writes.
   out` (it reads what a crashed step never made) or `held`, and which of them read the first red one. The last verify then judges only the
   checks whose files are there (`verify --absent`). The copy is deleted at the end; the list goes to the coordinator on the board. It never
   starts when nothing judged lies behind the fault (up to step 5, or 10), after a stop, for a trial, with less than 20 GB of disk left after
-  the copy, or short of memory; the log says which. The next `release.sh --run`, `land.sh` or `land_package.sh` ends it first
-  (`python3 -m bake.look_ahead stop`). The resume knows nothing of it.
+  the copy, or short of memory; the log says which. The next `release.sh --run`, `land_package.sh` or `land.sh` that tests or bakes ends it
+  as soon as its turn comes (`python3 -m bake.look_ahead stop`), so with a package in the queue the list stays short. Its steps read the
+  checkout as it is: the list says when that changed meanwhile. The resume knows nothing of it.
 - **Try one step.** `python3 -m bake.step_folders try TAG --work=DIR` runs one step as release.sh would, its in/ from DIR's earlier steps.
 
 `tools/land.sh --bake --bake-resume=DIR [--bake-from=TAG [--bake-manual]]` passes the resume on, `--bake-record=FILE` the record;
