@@ -31,3 +31,7 @@ Not the cause of the 12:09 stop (PERF.157) and no C++ library (mumecore, band_bo
 ## Validation
 
 perf_tour or the warm-up probe on the test machine: count of ERROR lines in godot.log, warm-up set_ms.
+
+## Note 2026-12-22
+
+2026-12-22 (Shaders track, from FIX.1415's review r2, Q7): on the laptop log of FIX.1415 (2026-12-21) the warm-up's low-priority marker took at most 8,168 ms (marker_ms) against quiet_ms of 111,856 and 184,386 ms. So the low marker held the warm-up at most about 8 s; the minutes came after both markers had run, from the warm-up's whole-pool quiet rule (ShaderWarmup's compiled()): the engine's background specialization compiles keep the pool busy. The bigger change for this ticket: move the warm-up's wait to marker rounds of WorkerClock.through(), as FIX.1415 does for the land through CompileWait.begin_rounds().
