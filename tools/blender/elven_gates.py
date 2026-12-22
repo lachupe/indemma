@@ -9,7 +9,7 @@ from itertools import pairwise
 import numpy as np
 from mathutils import Vector
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 import dwarven_gates as G  # noqa: E402
 
 KIT = os.path.join(G.ROOT, "assets", "wallkits", "elven")
@@ -22,9 +22,11 @@ FIELD = ((0.44, 0.6), (3.26, 0.6), (3.275, 0.63), (3.33, 0.63), (3.345, 0.595), 
 WIDE, FOOT = RING[-1][0], PLINTH[-1][0]
 CLOSE = 0.03
 HEIGHTS = ((0.0, 0.44, 3.26, 3.335, 3.87, 3.94, TOP), (0.0, 0.44, 3.45, 3.535, 4.085, 4.175, 4.385))
+STEM = 1.32
+RIM = ((0.0, 0.04, 0.15, 0.32, 0.49, 0.66, 0.83, 0.92, 1.0), (1.0, 0.97, 0.94, 0.915, 0.9, 0.885, 0.885, 0.915, 0.985))
 CARVED = {"inner": (0.862, 2.036, 3.613), "outer": (1.32, 2.036, 4.296)}
 FINE, BAND, LONG = 240, 240, 1000
-ASHLAR, BLOCK = (1.45, 0.7), 0.68
+ASHLAR, BLOCK = (1.45, 0.7), 0.6
 
 
 class Pointed:
@@ -185,7 +187,7 @@ def taken(sheet, x, y):
 
 def carved_edge(name, share):
     half, spring, crown = CARVED[name]
-    return (half, FOOT + (1.0 + share) * (spring - FOOT)) if share < 0.0 else Pointed(half, spring, crown).at(share)
+    return (half, STEM + (1.0 + share) * (spring - STEM)) if share < 0.0 else Pointed(half, spring, crown).at(share)
 
 
 def patches(gate):
@@ -195,11 +197,12 @@ def patches(gate):
     clear = [CARVED["outer"][0] if v < outer.spring else outer.at(min(outer.share(min(v, CARVED["outer"][2])), 1.0))[0] for v in y]
     x = np.maximum((np.arange(wide) + 0.5) / FINE * 0.99, np.array(clear)[:, None] + 0.06)
     face = taken(gate, np.minimum(x, END * 0.99), np.repeat(y[:, None], wide, 1))
-    jamb = CARVED["inner"][1] - FOOT
+    jamb = CARVED["inner"][1] - STEM
     turn = jamb / (jamb + (Pointed(*CARVED["inner"]).length() + outer.length()) / 2)
     shares = [v / turn - 1.0 if v < turn else (v - turn) / (1.0 - turn) for v in 1.0 - (np.arange(LONG) + 0.5) / LONG]
     inner, outside = (np.array([carved_edge(name, s) for s in shares])[:, None, :] for name in ("inner", "outer"))
-    across = ((np.arange(BAND) + 0.5) / BAND)[None, :, None]
+    rim = np.interp([max(s, 0.0) for s in shares], *RIM)[:, None, None]
+    across = ((np.arange(BAND) + 0.5) / BAND)[None, :, None] * rim
     spots = inner + (outside - inner) * across
     return face, taken(gate, spots[..., 0], spots[..., 1])
 
