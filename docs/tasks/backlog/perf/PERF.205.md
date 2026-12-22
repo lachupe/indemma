@@ -6,7 +6,10 @@ priority: "P1"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "No frame over 33 ms in the walk of 2026-12-22 comes from crowd, readback.source, prop dressing or side_draw.under_body"}
+topic_plan: "self"
+fast_check: "a smoke that counts decodes after loading, red on the old behaviour"
+deep_check: "the drawn walk zz_walk_probe with probe-scopes, before and after, asked of Performance"
 ---
 
 # PERF.205 — A step never holds one frame over 33 ms: creature bodies, model files read in play, wall tiles under the body, prop dressing
