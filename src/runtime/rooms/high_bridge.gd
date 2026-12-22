@@ -43,10 +43,10 @@ static func build(deck: Node3D, drop: float) -> void:
 				block(trim, a-0.44, a+0.44, top, top+Vector2.ONE*0.16, side*3.04, 0.52)
 	deck.set_meta(BridgeModel.PROFILE, profile)
 	deck.set_meta(ObjectBridges.WIDTH_META, 2.0 * (WIDTH-0.45))
-	add(deck, "BridgeModel", road, StreetDressing.edge_material("", false))
+	add(deck, "BridgeModel", road, StreetDressing.edge_material("", false, Palette.HOUSE_WALL))
 	add(deck, BridgeAbutment.NODE_NAME, feet, HouseKitCrown.material_for("rubble", "82786a"))
-	add(deck, "Vault", stone, HouseKitCrown.material_for("stone", "988f7e"))
-	add(deck, "Coping", trim, HouseKitCrown.material_for("stone", "d7d0bc"))
+	add(deck, "Vault", stone, HouseKitCrown.material_for("stone", "988f7e", Palette.HOUSE_WALL))
+	add(deck, "Coping", trim, HouseKitCrown.material_for("stone", "d7d0bc", Palette.HOUSE_WALL))
 
 static func soffit(x: float) -> float:
 	return 1.62 - 4.1 * (1.0 - sqrt(maxf(0.0, 1.0 - (x / SPRING) ** 2)))
