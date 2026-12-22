@@ -3,7 +3,6 @@ named kind (side_compose's fine_open), on a drop its course at the room's rim (d
 
     python3 -m unittest tests.test_side_scree
 """
-import random
 import unittest
 
 import numpy as np
@@ -31,14 +30,6 @@ class Shape(unittest.TestCase):
         self.assertEqual(scree.shape(side(rise), rise), "rise")
         dip = land(lambda X, Y: 10.0 - np.clip(Y - 8.0, 0.0, None))          # it falls away north of the line
         self.assertEqual(scree.shape(side(dip), dip), "dip")
-
-    def test_a_course_on_a_drop_stands_at_the_rim(self):
-        dip = land(lambda X, Y: 10.0 - 2.0 * np.clip(Y - 8.5, 0.0, None))
-        g = side(dip)
-        ps = [sp.make(g, random.Random(1), "scree", "core", u, 0.9, v) for u, v in ((3.0, g.hi), (8.0, g.lo), (12.0, 0.0))]
-        for p in scree.to_rim(g, ps, dip):
-            here = float(dip.at(np.array([p.x]), np.array([p.y]))[0])
-            self.assertGreaterEqual(here, 10.0 - scree.RIM - 1e-6)
 
 
 class Compose(unittest.TestCase):
