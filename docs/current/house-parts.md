@@ -75,6 +75,19 @@ A building may own any number of rooms and cells: slots belong to the plan, neve
 They leave 2.8 x 3.4 m clear, no less than the rock arch of a cave, so a hall keeps the width of its ways when it gets carved walls. Their joints stand at the
 heights of the wall's courses, their top at the wall's 4.15. `tools/blender/dwarven_gates.py` models them and cuts their stone out of the pictures of the kit's own walls.
 
+## Elven roofs
+
+One roof lies over all elven houses that touch, not one lid over each 16 m cell. `data/house_kit/elven_looks.json` names the places, the profile (rise per metre of half
+width, sag, lift at the eave, overhangs) and the covering and paint of each look: grey slate, and white tile where the place reads `white_tile`. Colour and size are data there.
+`tools/house_lab/block_roof.py` plans a block of any outline: the longest runs of cells carry the ridges, a run that ends on another joins it, runs side by side share a
+gutter. Every quarter of a cell is a slope, a hip or a valley, so a corner never gets a pyramid. The curve is laid as strips, 5 cm from it at most.
+`python3 -m tools.house_lab.elven_roofs` writes `elven_roofs.json`, one row list a room with the rooms its ridge runs on to; run it after a bake that moves those houses.
+`HouseKitRoofs.over()` draws a lid from it when every room of the building still stands where the plan has it, and leaves the older lid otherwise. Each building draws its own
+share of the block, so entering one house opens only its part.
+
+The parts are `assets/house_parts/elven/` (`tools/blender/elven_parts.py`): eave run with a ribbed cove that starts on the wall's top and reaches the lip, so no gap is left between
+wall and roof, its mitred corner, ridge, hip, valley, verge with its curled foot, spire and gable window.
+
 ## Ceilings
 
 A roofed room of worked stone gets boards on joists only where something says house. `RoomCeiling.timber_frame` asks in this order, with the
@@ -125,8 +138,6 @@ Each is a piece slot unless said otherwise, and draws nothing until its row and 
 
 | Slot | Size, pivot | Who writes its row |
 |---|---|---|
-| `eave_run`, `ridge_run` 4.0, `verge_run`, `valley_run`, `hip_run` 2.0 | a run along X, middle at the covering's line, up = the roof's outward normal | the roof plan |
-| `eave_corner`, `spire` | their own size, at the corner of two eaves, at a ridge's end | the roof plan |
 | `aperture` (dwarven 2.4 x 1.2), `window` of a family | a bay, as today's window | the wall plan |
 | `porch` 4.0 x 2.0, `bracket` | the door bay's foot, face line | the wall plan |
 | `ceiling_bay` 4.0 x 4.0, `beam_head`, `skylight` | the middle of the board plane | the room's ceiling |
@@ -134,7 +145,3 @@ Each is a piece slot unless said otherwise, and draws nothing until its row and 
 | `stair_step`, `stair_cheek` 1.0, `landing` 2.0 x 2.0, `rail` 2.0 | the middle of the tread, of the flight's line | the way's record, one per way |
 | `arch_front` (hobbit), `quoin`, `parapet` | the way record's radius, a stone corner, a battlement run | the wall plan |
 
-**Roofs are planned per joined block, not per cell.** The plan takes the block's outline and gives fields, ridges, valleys and hips, each with one
-profile: `pitch`, `sag`, `lift` at the eave. Flat roofs are `sag` 0. Every edge is written as runs of at most 2 m, each row with the
-pitch and roll of its own chord, so a straight mesh follows the curve: with a sag of 0.6 over 8 m a chord misses it by 4 cm. A
-corner cell therefore owns a valley and a hip and never a pyramid.

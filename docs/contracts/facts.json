@@ -13891,6 +13891,25 @@
    "state": "settled"
   },
   {
+   "id": "building.elven_roof_plan",
+   "sees": "the roof over an elven house of the Grey Havens and Rivendell: one roof over all houses that touch, with its ridges, hips, valleys, gables and eaves, its curve, and whether it is grey slate or white tile",
+   "stage": "house kit export",
+   "owner": "tools/house_lab/elven_roofs.py:build",
+   "record": "data/house_kit/elven_roofs.json",
+   "readers": [
+    "src/runtime/houses/house_kit_roofs.gd",
+    "tools/house_drawers.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_family_parts.py"
+   ],
+   "drawn_check": "tests/test_family_parts.py lays blocks of every shape and asks that each spot lies under one sheet, that sheets meet at the same height over a party line, and that every outer side is closed down to the wall's top",
+   "ticket": "FEAT.633",
+   "state": "settled"
+  },
+  {
    "id": "lab.house_adjacency",
    "sees": "which house lab houses in the town stand wall to wall: touching is read from the laid plots, each touching house keeps its own walls and materials, its roof ends flush on the shared plot line with its wall closed up to the roof edge, and nothing of one house stands over the other's plot; a window on a touching stretch moves to a free front of its room (the opposite front first, then the nearer side front, then the farther; on each front first to a spot where another storey's opening stands, so it joins that column) and the move and the front that took it are recorded in the doc; a window no spot takes is dropped and recorded, and a variation that shifts a dropped window is a town fault; a real room with no free front left for its last window is refused, and a door on a touching stretch is refused",
    "stage": "shared rule",

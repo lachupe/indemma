@@ -32821,6 +32821,23 @@
 			]
 		},
 		{
+			"id": "house-parts-elven",
+			"name": "House kit parts of the elven family",
+			"author": "modelled by the project with tools/blender/elven_parts.py (Blender 5.2.2)",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/elven",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-22",
+			"notes": [
+				"Geometry, coordinates and vertex shade only, no picture. Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/elven_parts.py -- --out assets/house_parts/elven"
+			]
+		},
+		{
 			"id": "house-materials-2026-12-22",
 			"name": "House materials: 15 CC0 surface sets of Poly Haven and ambientCG",
 			"author": "Poly Haven (polyhaven.com) and ambientCG (Lennart Demes)",

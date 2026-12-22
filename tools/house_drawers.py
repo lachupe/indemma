@@ -71,6 +71,7 @@ class Baked:
         self.bree = self.read(os.path.join(kit, "bree_crowns.json"))["crowns"]
         self.fornost = self.read(os.path.join(kit, "fornost_crowns.json"))["crowns"]
         self.outer = self.read(os.path.join(kit, "outer_crowns.json"))["spaces"]
+        self.lids = self.read(os.path.join(kit, "elven_roofs.json"))["roofs"]
         self.plots = self.read(os.path.join(kit, "street_plots.json"))
         self.lanes = self.read(os.path.join(kit, "street_widths.json"))
         self.standing = self.read(os.path.join(kit, "standing.json"))
@@ -120,7 +121,7 @@ def row(drawer, place, rooms, world, people, frame, cells=0, reason=""):
 
 
 def roofs(world):
-    kit = {room for crowns in (world.bree, world.fornost) for crown in crowns.values() for room in crown["rooms"]}
+    kit = {room for crowns in (world.bree, world.fornost) for crown in crowns.values() for room in crown["rooms"]} | set(world.lids)
     planned = {room for plan in world.outer.values() if plan.get("way") for room in plan["rooms"]}
     found = []
     for key, cluster in world.clusters.items():
