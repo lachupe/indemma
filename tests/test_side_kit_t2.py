@@ -25,18 +25,18 @@ class NoDungeonWhereAKitIsStated(unittest.TestCase):
         sk.TABLE.update(self.saved)
 
     def test_a_rock_kits_face_on_a_worked_side_is_the_cave_kits_never_the_dungeons(self):
-        got = sk.file_of("worked", sk.WALL, {"look": PLAIN, "kit": "t2_rock"}, "a:north|b:south", "b", 0)
+        got = sk.file_of(sk.WALL, {"look": PLAIN, "kit": "t2_rock", "family": "worked"}, "a:north|b:south", "b", 0)
         self.assertTrue(got.startswith(sk.wall_kits.packs()["natural"] + "/"), got)
 
     def test_a_face_falls_to_the_pack_the_edge_bake_gives_it(self):
         """r8a (finding 8): the pack a face's slot falls to is the face's `pack` (KitFace.face_pack(), written by the edge bake; the way's piece
         falls to the same), else its kit's base pack (the kit's stand-in), else the bake stops."""
-        self.assertEqual(sk.own_module("worked", sk.WALL, {"pack": sk.wall_kits.packs()["natural"], "kit": ""}, "k", "a"), "%s/%s" % (sk.wall_kits.packs()["natural"], sk.WALL))
-        self.assertEqual(sk.own_module("worked", sk.WALL, {"pack": sk.wall_kits.packs()["worked"], "kit": ""}, "k", "a"), "%s/%s" % (sk.wall_kits.packs()["worked"], sk.WALL))
-        self.assertEqual(sk.own_module("worked", sk.WALL, {"pack": "", "kit": "t2_worked"}, "k", "a"), "%s/%s" % (sk.wall_kits.packs()["worked"], sk.WALL))
-        self.assertEqual(sk.own_module("worked", sk.WALL, {"pack": "", "kit": "t2_rock"}, "k", "a"), "%s/%s" % (sk.wall_kits.packs()["natural"], sk.WALL))
+        self.assertEqual(sk.own_module(sk.WALL, {"pack": sk.wall_kits.packs()["natural"], "kit": "", "family": "worked"}, "k", "a"), "%s/%s" % (sk.wall_kits.packs()["natural"], sk.WALL))
+        self.assertEqual(sk.own_module(sk.WALL, {"pack": sk.wall_kits.packs()["worked"], "kit": "", "family": "worked"}, "k", "a"), "%s/%s" % (sk.wall_kits.packs()["worked"], sk.WALL))
+        self.assertEqual(sk.own_module(sk.WALL, {"pack": "", "kit": "t2_worked", "family": "worked"}, "k", "a"), "%s/%s" % (sk.wall_kits.packs()["worked"], sk.WALL))
+        self.assertEqual(sk.own_module(sk.WALL, {"pack": "", "kit": "t2_rock", "family": "worked"}, "k", "a"), "%s/%s" % (sk.wall_kits.packs()["natural"], sk.WALL))
         with self.assertRaises(sk.NoKit):
-            sk.own_module("worked", sk.WALL, {"pack": "", "kit": "", "family": "worked"}, "k", "a")
+            sk.own_module(sk.WALL, {"pack": "", "kit": "", "family": "worked"}, "k", "a")
 
 
 class DoorlessReadsTheEdge(unittest.TestCase):

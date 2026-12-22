@@ -20,7 +20,7 @@ from bake.shared import paths as store_paths  # noqa: E402
 SCRIPT = (".py", ".sh", ".gd")
 PATH_IN_TEXT = re.compile(r"(?<![\w/.\-])((?:tools|bake|src|tests)/[\w/.\-]*\.(?:py|sh|gd))\b")
 RUNNERS = ("bake/world_bake.py", "bake/recipe.py", "bake/shared/manifest.py", "bake/needs.py", "bake/planes/planes_faces_stage.py", "bake/facts/terrain_facts.py")
-SHELLS = ("bake/release.sh", "bake/baseline.sh", "tools/found_refresh.sh", "tools/height_quick_world.sh")
+SHELLS = ("bake/release.sh", "bake/baseline.sh", "tools/found_refresh.sh")
 NOT_FILES = ("X.py", "NAME.", "X_smoke")   # placeholders in usage lines
 
 

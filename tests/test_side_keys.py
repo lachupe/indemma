@@ -92,14 +92,14 @@ class MemoComputesWhatChanged(unittest.TestCase):
         self.store.close()
         self.tmp.cleanup()
 
-    def context(self, recs, fine):
+    def context(self, recs, fine, rims=None):
         geos = {}
         for k, x in (("near", 0.0), ("far", 400.0)):
             geos[k] = sp.Geo(k, (x, 0.0), (x + 16.0, 0.0), (0.0, 1.0), -2.0, 2.0, {"wave": 9.0, "swell": 13.0, "phase": 0.0, "amp": 0.5})
         ground = sp.Ground(fine, 0, 10, 40, 20, 8)
         return types.SimpleNamespace(world={"rooms": {}}, ground=ground, geos=geos, by_key={k: {"key": k} for k in geos}, sides=recs,
                                      trimmed={}, taken={}, towered={}, gate_yield=frozenset(), tower_gate=frozenset(), materials={},
-                                     index={}, walls={})
+                                     index={}, walls={}, rims=rims or {})
 
     def module(self):
         calls = self.calls
@@ -112,8 +112,8 @@ class MemoComputesWhatChanged(unittest.TestCase):
             return {"stones": [p], "rec": c.sides[key], "given": list(given)}
         return types.SimpleNamespace(candidates=candidates)
 
-    def run_memo(self, recs, fine):
-        c, mod = self.context(recs, fine), self.module()
+    def run_memo(self, recs, fine, rims=None):
+        c, mod = self.context(recs, fine, rims), self.module()
         memo = side_keys.Memo(self.store)
         memo.view(c)
         del self.calls[:]
@@ -218,6 +218,14 @@ class MemoComputesWhatChanged(unittest.TestCase):
         sk.LOOKS[:] = []
         _, calls = self.run_memo({"near": {"look": "z"}, "far": {"look": "y"}}, raised)
         self.assertEqual(calls, ["far"])
+
+    def test_a_rims_floor_or_kind_asks_for_its_side_alone(self):
+        fine, recs = np.zeros((160, 320), np.float32), {"near": {"look": "x"}, "far": {"look": "y"}}
+        rim = {"room": "1", "side": "north", "sign": 1.0, "floor": 10.0, "kind": "crag", "middle": (0.0, 0.0)}
+        self.run_memo(recs, fine, {"near": rim})
+        self.assertEqual(self.run_memo(recs, fine, {"near": rim})[1], [])
+        for changed in (dict(rim, floor=10.5), dict(rim, floor=10.5, kind="boulder_field")):
+            self.assertEqual(self.run_memo(recs, fine, {"near": changed})[1], ["near"])
 
     def test_a_stopped_pass_keeps_the_keys_it_finished(self):
         fine = np.zeros((160, 320), np.float32)

@@ -59,6 +59,7 @@ extends SceneTree
 # Exit 0 always: a probe, not a test (tests/reach_preload_smoke.gd holds the bounds).
 
 const HeadlessWorld = preload("res://tools/lib/headless_world.gd")
+const ProbeRoute = preload("res://tools/lib/probe_route.gd")
 const DIRECTIONS: Array[String] = ["north", "east", "south", "west", "up", "down"]
 const LETTERS: Dictionary = {"n": "north", "e": "east", "s": "south", "w": "west", "u": "up", "d": "down"}
 const QUIET_FRAMES: int = 30
@@ -405,7 +406,7 @@ func line_legs(line: String) -> Array:
 func route_legs(stops: PackedStringArray) -> Array:
 	var path: Array[String] = []
 	for index: int in range(1, stops.size()):
-		path.append_array(way_to(stops[index - 1], stops[index]))
+		path.append_array(ProbeRoute.way_to(app.catalogue, stops[index - 1], stops[index]))
 	var legs: Array = []
 	var at: String = stops[0]
 	var way: String = ""
@@ -446,28 +447,6 @@ func random_legs(start: String, steps: int, seed_value: int) -> Array:
 		before = at
 		at = chosen
 	return legs
-
-func way_to(from: String, to: String) -> Array[String]:
-	var catalogue: MapCatalogue = app.catalogue
-	var came: Dictionary[String, String] = {from: ""}
-	var queue: Array[String] = [from]
-	var head: int = 0
-	while head < queue.size() and not came.has(to):
-		var here: String = queue[head]
-		head += 1
-		for direction: String in DIRECTIONS:
-			for target: String in ExitRule.of_room(catalogue.rooms, here, direction):
-				if not came.has(target) and not MapPresentation.is_deathtrap(catalogue, target):
-					came[target] = here
-					queue.append(target)
-	var path: Array[String] = []
-	if not came.has(to):
-		return path
-	var at: String = to
-	while at != from:
-		path.push_front(at)
-		at = came[at]
-	return path
 
 ## Whether a room stands built, drawn or kept hidden.
 func stands(id: String) -> bool:

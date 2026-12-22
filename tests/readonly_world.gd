@@ -36,7 +36,8 @@ static func held_change() -> String:
 	if _held == null or _seal(_held) == _held_seal:
 		return ""
 	release()
-	return "the world held read-only was changed (# world: readonly): a test that moves a room, a space or a height, or lays out again, loads a world of its own"
+	return "the world held read-only was changed (# world: readonly): a test that moves a room, a space or a height, or lays out again, " \
+		+ "loads a world of its own, and one that turns discovery on turns it off again"
 
 static func _key(map_path: String, layers: Array[String]) -> Array:
 	var key: Array = [map_path, _stamp(map_path), BakeFolder.folder()]
@@ -54,6 +55,7 @@ static func _seal(result: BakedMapLoad.Loaded) -> String:
 		return ""
 	var hashing := HashingContext.new()
 	hashing.start(HashingContext.HASH_SHA256)
+	hashing.update(("d|%s\n" % hides_rooms(result.catalogue)).to_utf8_buffer())
 	for id: StringName in SpaceRead.space_ids(layout):
 		var record: Dictionary = layout.space(id)
 		hashing.update(("s|%s|%s|%s|%s\n" % [id, record.get("parent", ""), record.get("display", ""), layout.frame_transform(id)]).to_utf8_buffer())
@@ -64,6 +66,10 @@ static func _seal(result: BakedMapLoad.Loaded) -> String:
 		hashing.update(("r|%s|%s|%s|%.3f|%.3f|%s|%s\n" % [id, layout.frame_of(id), layout.cell_of(id), layout.ground.room_floor(id),
 			layout.ground.raise_of(id), layout.is_deck(id), RectIndex.room_transform(layout, id)]).to_utf8_buffer())
 	return hashing.finish().hex_encode()
+
+static func hides_rooms(catalogue: MapCatalogue) -> bool:
+	var policy: DiscoveryPolicy = catalogue.discovery as DiscoveryPolicy
+	return policy != null and policy.enabled
 
 static func _hold(result: BakedMapLoad.Loaded, key: Array) -> void:
 	if not result.catalogue.rooms.is_read_only():

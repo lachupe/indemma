@@ -954,11 +954,11 @@ class Solver:
 		var rooms: Dictionary = overlay.rooms()
 		for id: String in rooms:
 			var entry: Dictionary = rooms[id]
-			if not entry.has("elevation") or not catalogue.rooms.has(id):
+			if (not entry.has("elevation") and not entry.has("instance_grade")) or not catalogue.rooms.has(id):
 				continue
 			if layout.frame_of(id) == MapLayout.WORLD:
 				continue
-			var value: Variant = entry["elevation"]
+			var value: Variant = entry.get("elevation", 0.0)
 			var record: Dictionary = records.get(id, {"derived": 0.0, "group": "", "kind": ""})
 			var derived: float = float(record.get("derived", 0.0))
 			hands += 1
@@ -969,7 +969,7 @@ class Solver:
 				record["evidence"] = "kept on its level by hand in the overlay (elevation: null)%s" % (
 					"; the words and rules gave %.2f" % derived if absf(derived) > SAME else "")
 			else:
-				var height: float = clampf(float(value), -HAND_REACH, HAND_REACH)
+				var height: float = ElevationRead.instance_grade(layout, id, entry) + clampf(float(value), -HAND_REACH, HAND_REACH)
 				if absf(height) > 0.0001:
 					heights[id] = height
 				else:

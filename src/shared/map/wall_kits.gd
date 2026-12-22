@@ -101,6 +101,10 @@ class Leaf extends RefCounted:
 	var size: Vector3 = Vector3.ZERO
 	var pair: bool = false
 
+	func count_in(opening: Vector2) -> int:
+		var wider: float = (opening.x / size.x) / (opening.y / size.y)
+		return 2 if pair or absf(log(wider * 0.5)) < absf(log(wider)) else 1
+
 static func leaf_from(entry: Variant) -> Leaf:
 	if not entry is Dictionary:
 		return null

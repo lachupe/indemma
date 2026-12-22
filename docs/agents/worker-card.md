@@ -10,6 +10,7 @@ covering tests into the first prompt: do not read them again.
 - Tests guard rules, never today's map state or a file's wording.
 - No absolute paths or machine facts in committed files (`<storage>/...`, repo paths, `machine.conf` keys).
 - Godot, tests and imports only through `run.sh` / `tools/godot_slot.sh`, `--headless`. Workers never bake.
+- Bake code, a step's row or a file the bake writes: read `docs/contracts/bake-rules.md` first, and hand over as its part 8 says.
 - Work only in your worktree; never stash, reset, `git add -A` or touch another session's files or locks.
   Commit named files as the project identity (`git config user.email`).
 - Records (docs/tasks, docs/adr, docs/plan, docs/decisions) are never on your branch: all ticket work goes through
@@ -28,5 +29,5 @@ covering tests into the first prompt: do not read them again.
 Use `tools/task_index.py set ID --worker-size=medium` for several files or `--worker-size=large` for a broad change.
 Small is the default. Before exhausting a window, checkpoint work and record the next step. Move small to medium,
 medium to large, and split a large task before resuming. Use `tools/status_providers.py start PROVIDER TYPE ID`
-for the next round. The typed launcher sets the compaction window for Claude and Codex. Antigravity receives a
+for the next round (`--model` and `--effort` choose them for that start). The typed launcher sets the compaction window for Claude and Codex. Antigravity receives a
 checkpoint target in its prompt. Board workers leave the checkpoint in their checkout for the controller.

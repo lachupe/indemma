@@ -1,6 +1,6 @@
 """A room's end of a way laid over the ground (WayRules.placed_own's ground branch with pair_words, pair_text, fall_aside,
-climb_at_side): a deck's flight or ladder, a ground way between the two rooms, a side passage through the cave shell with its
-landing, or a climb at the shell's side where no passage stays clear; {} where no ground way is planned."""
+climb_at_side): a deck's flight or ladder, a ground way between the two rooms, a side passage through the cave shell (with its
+landing where the rooms stand on two storeys), or a climb at the shell's side where no passage stays clear; {} where no ground way is planned."""
 from __future__ import annotations
 
 import math
@@ -98,7 +98,8 @@ class Ground:
         text = pair_text(w, rid, far)
         planned = ground_plan.plan(ways, rid, far, kinds.hand_kind(w, rid, direction), laid_model, bank,
                                    pair_words(w, rid, direction, far), text, fall_aside(w, laid, rid, far), how, aside, deck)
-        passing = bool(planned) and shell_ways.side_passage(ways, rid, far)
+        passing = bool(planned) and shell_ways.side_passage(ways, planned)
+        one_storey = laid.storey_of(rid) == laid.storey_of(far)
         landing = math.nan
         if passing:
             back = opposite(direction)
@@ -108,7 +109,7 @@ class Ground:
             passing = not math.isnan(landing)
             if passing:
                 planned = through
-            else:
+            elif not one_storey:
                 climbing = climb_at_side(ways, rid, direction, far, way, doorways)
                 if climbing:
                     return climbing
@@ -116,7 +117,7 @@ class Ground:
             return {}
         anchor = ground_anchor.anchor_for(laid, rid, planned)
         if passing:
-            self._passage(laid, rid, far, planned, landing, anchor)
+            self._passage(laid, rid, far, planned, landing, anchor, one_storey)
         if deck:
             anchor["beside_deck"] = bank >= 0
             anchor["beneath"] = bank < 0
@@ -134,8 +135,12 @@ class Ground:
         return anchor
 
     @staticmethod
-    def _passage(laid, rid, far, planned, landing, anchor):
+    def _passage(laid, rid, far, planned, landing, anchor, one_storey):
         anchor["branch"] = "side passage"
+        if one_storey:
+            if anchor["drawn_here"]:
+                anchor["passage"] = ground_passage.passage_ends(laid, rid, planned)
+            return
         upper = laid.stand_height(rid) > laid.stand_height(far)
         anchor["passage"] = ground_passage.passage_ends(laid, rid, planned, landing if upper else 0.0)
         if upper and (1.0 - landing) * float(planned["run"]) >= LANDING_LEAST:

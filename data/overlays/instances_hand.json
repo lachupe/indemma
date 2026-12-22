@@ -44,17 +44,17 @@
    ]
   },
   "space:tharbad": {
-   "why": "A walled city: two great wooden gates north and south, and two river gates of iron bars in the city wall where the river runs through. The city draws its own walls (its sides); the gates are set in them.",
+   "why": "A walled city: two great wooden gates north and south, and the river running in through an open arch in the city wall. Its iron gates are one room further in. The city draws its own walls (its sides); the gates are set in them.",
    "source": "the user (R1b answer 3); gri-3b reading",
    "by": "entrances session", "date": "2026-11-12",
    "type": "city", "culture": "dunedain", "state": "ruined", "recipe": "walled",
    "entrances": [
     {"room": 11214, "side": "s", "kind": "gate", "set_into": "wall", "door": "leaf", "leaf": "wood", "frame": "stone", "size": "gate", "why": "the north gate"},
     {"room": 11603, "side": "n", "kind": "gate", "set_into": "wall", "door": "leaf", "leaf": "wood", "frame": "stone", "size": "gate", "why": "the south gate"},
-    {"room": 11262, "side": "e", "kind": "water_gate", "set_into": "wall", "door": "leaf", "leaf": "grate", "frame": "stone", "size": "wide", "closed_side": true,
-     "why": "the west river gate: iron bars in the city wall at the water"},
-    {"room": 11846, "side": "w", "kind": "water_gate", "set_into": "wall", "door": "leaf", "leaf": "grate", "frame": "stone", "size": "wide", "closed_side": true,
-     "why": "the east river gate: iron bars in the city wall at the water"}
+    {"room": 11262, "side": "e", "kind": "cave_mouth", "set_into": "bank", "door": "none", "leaf": "", "frame": "none", "size": "wide", "closed_side": true, "mouth": "bank",
+     "why": "the river's way out: an open, dark mouth in the bank (MAPEDIT.1505); the iron gate is one room further in, at 11599"},
+    {"room": 11846, "side": "w", "kind": "archway", "set_into": "wall", "door": "none", "leaf": "", "frame": "stone", "size": "wide", "closed_side": true,
+     "why": "the river's way in: an open, dark arch in the city wall (MAPEDIT.1505); the iron gate is one room further in, at 11591"}
    ]
   },
   "space:the-dungeons-of-tharbad": {

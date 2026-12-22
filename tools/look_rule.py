@@ -1,19 +1,9 @@
-"""The house look in every prompt that leaves the tools (FIX.685): the user, 2026-11-19, "stylised, detailed, hand-painted, never
-low-poly, faceted or Kenney-like". About ten picture batches of 11-07 to 11-23 asked for "hand-painted low-poly game art ... like a
-Kenney or Quaternius kit piece"; a session copying one of their preambles would buy the wrong look. So the senders refuse it here:
-tools/meshy/meshy.py call(), tools/tripo/tripo.py call() and tools/images/bulk_images.py (the ChatGPT batch file).
-
-A word is allowed only as a refusal ("not low-poly", "no faceting", "never Kenney") or in a negative prompt (a key with
-"negative" in its name), which is how the house preamble (tools/meshy/family.json) says it. One exception by the user's word
-(2026-11-21, "we need special very light lowpoly images for light versions"): the light versions of models (the far and laptop
-stand-ins, `light:*` things) ask for a "very light low-poly version"; "low-poly" right after "light" is allowed. Kenney and
-Quaternius never are."""
 import re
 
 WORDS = re.compile(r"low[\s-]?poly|faceted|kenney|quaternius", re.I)
-LIGHT = re.compile(r"\blight\s+$", re.I)          # "a very light low-poly version": the light set only (2026-11-21)
+LIGHT = re.compile(r"\blight\s+$", re.I)
 REFUSED_BY = re.compile(r"\b(not|no|never|without|avoid|nor)\b[\w\s,'-]{0,40}$", re.I)
-RULE = ("the user's look rule (2026-11-19): stylised, detailed, hand-painted, never low-poly, faceted or Kenney/Quaternius-like "
+RULE = ("the user's look rule (2026-11-19, 2026-12-21): close to reality, muted and worn, never low-poly, faceted or Kenney/Quaternius-like "
         "(docs/current/model-process.md)")
 
 

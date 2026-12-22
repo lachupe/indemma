@@ -326,6 +326,11 @@ def face_pairs(land, members=None):
     return sorted({(i, j) for i, j, excluded in hill_boundaries(land, members) if not excluded})
 
 
+def side_toward(land, i, j):
+    """The letter of the closed side of room `i` that room `j` lies across (a pair of face_pairs())."""
+    return next(letter for letter, e in land.rows[str(i)]["edges"].items() if e.get("edge") == "face" and str(j) in _targets(e))
+
+
 def faces_beyond(height, land, members=None, face_least=FACE_LEAST, lift_most=FACE_LIFT_MOST):
     """[(member, room across, lift asked)] of every hill face that would need more than `lift_most` over `height` (the solve before the
     lifts): where the terrain map stands the land across far over the hill. hill_lifts() lifts these `lift_most` only."""

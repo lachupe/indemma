@@ -1,7 +1,7 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
-# The leaves' rule (SightCone.*, palette_canopy.gdshader's foliage_amount(); MAPEDIT.877, 882-884), on generated
+# The leaves' rule (SightCone.*, sight_cone.gdshaderinc's foliage_amount(); MAPEDIT.877, 882-884), on generated
 # cases, no map:
 #   - At every tilt the map camera takes (the room view's included, where the palette's sight rule is off), a leaf standing
 #     between the eye and the figure's head is left out wholly; a leaf behind the eye, behind the figure (on the line

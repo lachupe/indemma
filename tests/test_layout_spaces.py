@@ -1,11 +1,12 @@
+import json
 import os
 import sys
 import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 
-from bake.layout_py import space_entries
-from bake.layout_py.godot_values import GodotObject as O, Vector3i
+from bake.layout_py import land_read, map_layout, space_entries, space_nesting
+from bake.layout_py.godot_values import GodotObject as O, Vector2, Vector3i
 from bake.layout_py.layout_spaces import mark_falls, settle_spaces
 
 BACK = {"north": "south", "south": "north", "east": "west", "west": "east", "up": "down", "down": "up"}
@@ -139,6 +140,36 @@ class SettledSpaces(unittest.TestCase):
         layout = layout_of(rooms)
         self.assertEqual(space_entries.displaced_patch(layout, "0", 3), ["0", "1", "2", "9"])
         self.assertEqual(sorted(layout.frames.levels), [0])
+
+
+SHARED_PLACE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fixtures", "parity", "shared_place.json")
+
+
+def shared_place_layout(row):
+    rooms = joined({"1": (0, 0, 0), "2": (0, 0, 0)}, [], {"1": row["dry"]["name"], "2": row["under"]["name"]})
+    rooms["1"]["fields"]["terrain"] = [row["dry"]["terrain"]]
+    rooms["2"]["fields"]["terrain"] = [row["under"]["terrain"]]
+    if row["down"]:
+        rooms["1"]["exits"]["down"] = {"outgoing": ["2"], "flags": ["EXIT"]}
+    layout = layout_of(rooms)
+    layout.rects.sizes["1"] = Vector2(*row["dry"]["size"])
+    layout.rects.centres["1"] = Vector2(*row["dry"]["at"])
+    return layout
+
+
+class SharedPlace(unittest.TestCase):
+    def test_a_dry_room_inside_a_water_rooms_rectangle_with_a_way_down_to_it_shares_its_place_by_design(self):
+        with open(SHARED_PLACE, encoding="utf-8") as handle:
+            rows = json.load(handle)["rows"]
+        self.assertTrue(rows)
+        for row in rows:
+            for order in (("1", "2"), ("2", "1")):
+                with self.subTest(row["case"], order=order):
+                    layout = shared_place_layout(row)
+                    rects = [map_layout.rect_of(layout, rid) for rid in order]
+                    self.assertEqual(land_read.shares_by_design(layout, *order, *rects), row["by_design"])
+                    space_nesting.warn_shared_cells(layout, "", {Vector3i(0, 0, 0): list(order)})
+                    self.assertEqual(len(layout.warnings), row["warns"], layout.warnings)
 
 
 if __name__ == "__main__":
