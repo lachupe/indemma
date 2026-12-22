@@ -1,0 +1,15 @@
+{
+	"name": "mapedit-20261222-pier",
+	"who": "map-edit package 2026-12-22, from the user's words",
+	"rooms": [
+		{
+			"room": "map:110713",
+			"frame": "",
+			"at": [51.0, -87.25, 0.0],
+			"size": [1.0, 0.5],
+			"evidence": "MAPEDIT.1460 (the user, 2026-12-17, at Narrow Pier 110713: \"move the pier more to the south, to the ground (almost) and room down shall be squeezed in with it to the north\") and MAPEDIT.568 (the user, 2026-11-20: \"make the pier smaller, make it take like 0.5 southern part of the room\"): the pier takes the south half of Shallow Shoreline's cell (110704), against Sandy Beach 110563, on the shore's own storey (it was a storey up, floor 3.667), side by side with Broad Pier 110637 to its east; the shoreline keeps its whole cell, open to the north of the pier and running on under it, so that its way south still meets the beach. Undo: put 110713 back at 51,-87, storey 1, size 1 by 1, as in tools/place_by_hand/lhun_village_bridge.json"
+		}
+	],
+	"spaces": {},
+	"watch": [110704, 110563, 110637, 110714, 110562, 110564, 110699]
+}

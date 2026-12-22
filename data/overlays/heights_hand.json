@@ -6278,6 +6278,18 @@
 			"author": "map-edit wave 1221, Mirkwood batch",
 			"made": "2026-12-21",
 			"request": "MAPEDIT.1342"
+		},
+		{
+			"id": "HS.1065",
+			"kind": "at",
+			"rooms": [
+				"110713"
+			],
+			"height": 0.5,
+			"reason": "MAPEDIT.1460 (the user, 2026-12-17, at Narrow Pier 110713: \"move the pier more to the south, to the ground (almost) and room down shall be squeezed in with it to the north\"): the pier's deck at 0.5, level with Sandy Beach 110563 (0.543) south of it and half a unit over the gulf (0) (it was 3.667, a storey up). Undo: drop this statement.",
+			"author": "map-edit package 2026-12-22, from the user's words",
+			"made": "2026-12-22",
+			"request": "MAPEDIT.1460"
 		}
 	]
 }
