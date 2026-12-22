@@ -58,3 +58,7 @@ Implemented: nothing yet
 Validation: none
 Next action: refine, then fix on an indemma-libs branch.
 Blockers / unverified: none
+
+## Fixed and read in full 2026-12-22
+
+indemma-libs fix/1332-new-session-1222 @ 8616a94ea431fc6ea462a616a0384b0c87b37935: one place forgets a session's end, a new connection gets a fresh line filter, and leaving the game resets the readers. 37 of 37 suites; Address, leak and undefined-behaviour sanitizers report nothing in our code. The topic session read the whole change and found no fault; the independent review (ADR 0521) is still to come.
