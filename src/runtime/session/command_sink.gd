@@ -15,6 +15,7 @@ var on_unechoed: Callable
 var auto_commands: AutoCommands
 var auto_wait: Callable
 var player_sent: Callable
+var rule_source: Callable
 var world_wait: Callable
 var withheld: Callable
 var _sending_auto: bool = false
@@ -52,16 +53,20 @@ func driving() -> bool:
 
 func send(text: String, echo_line: bool = true) -> bool:
 	var went: bool = _send(text, echo_line)
-	if went and player_sent.is_valid() and not _sending_auto:
+	if went and player_sent.is_valid() and not _sending_auto and sending_rule().is_empty():
 		player_sent.call(text)
 	return went
+
+func sending_rule() -> String:
+	return str(rule_source.call()) if rule_source.is_valid() else ""
 
 func _send(text: String, echo_line: bool) -> bool:
 	if not guard():
 		return false
 	var echoing: bool = remote_echo.is_valid() and bool(remote_echo.call())
 	if echoing and echo_line and echo.is_valid():
-		echo.call("> " + text)
+		var source: String = sending_rule()
+		echo.call("> " + text + (" (%s)" % source if not source.is_empty() else ""))
 	if echoing:
 		for tap: Callable in taps:
 			tap.call(text)

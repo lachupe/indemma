@@ -149,6 +149,7 @@ func _init() -> void:
 	name = "KeymapOverlay"
 	visible = false
 	WindowPlace.fit(self, &"workspace", true)
+	HudInputs.on(self, &"hud.keymap", relaid).fact(laid_now)
 	HudStyle.window_ground(self, HudStyle.WINDOW_MARGIN)
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", HudStyle.GAP_GROUP)
@@ -327,8 +328,11 @@ func reread() -> void:
 	laid_shown = bindings.laid if bindings != null else -1
 	refresh()
 
-func _process(_delta: float) -> void:
-	if visible and bindings != null and bindings.laid != laid_shown:
+func laid_now() -> int:
+	return bindings.laid if visible and bindings != null else laid_shown
+
+func relaid() -> void:
+	if laid_now() != laid_shown:
 		pinned_row = -1
 		reread()
 

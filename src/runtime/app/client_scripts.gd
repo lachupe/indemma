@@ -8,7 +8,7 @@ const EXTENSION: String = ".gd"
 const EXPRESSION: String = "gd"
 const RUN_NAME: String = "#" + EXPRESSION
 const WORDS: Array[String] = ["on", "off", "stop", "list"]
-const SENDS_A_SECOND: int = 20
+const SENDS_A_SECOND: int = SendCap.A_SECOND
 const SHORTEST_EVERY_S: float = 0.1
 const WARNINGS: String = "debug/gdscript/warnings/"
 const STATEMENTS: Array[String] = ["var", "const", "if", "for", "while", "match", "return", "pass"]
@@ -91,13 +91,14 @@ var allowed: bool = false:
 var runs: Array[Run] = []
 var _faults: Faults = null
 var _now: float = 0.0
-var _sent_at: PackedFloat64Array = []
 
 func _ready() -> void:
 	name = "ClientScripts"
 
 func _process(delta: float) -> void:
+	FrameBudget.begin(&"session.scripts")
 	tick(delta)
+	FrameBudget.end(&"session.scripts")
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_PREDELETE:
@@ -374,31 +375,25 @@ func stop_all(why: String = "") -> void:
 func may_send(script: ClientScript) -> bool:
 	if run_of(script) == null:
 		return false
-	var kept: PackedFloat64Array = []
-	for at: float in _sent_at:
-		if _now - at < 1.0:
-			kept.append(at)
-	_sent_at = kept
-	if _sent_at.size() >= SENDS_A_SECOND:
-		_tell(run_of(script), "Script %s sent more than %d lines or commands in a second: stopped." % [script.script_name, SENDS_A_SECOND])
-		stop_script(script)
-		return false
-	_sent_at.append(_now)
-	return true
+	if engine.cap.take(float(engine.clock.call())):
+		return true
+	say("Your rules and scripts sent %d lines or commands within a second: script %s stopped." % [SENDS_A_SECOND, script.script_name], true)
+	stop_script(script)
+	return false
 
 func send_from(script: ClientScript, text: String) -> void:
 	for row: String in text.split("\n"):
 		if not may_send(script):
 			return
 		if send_raw.is_valid():
-			send_raw.call(row)
+			engine.as_rule("script " + script.script_name, send_raw.bind(row))
 
 func command_from(script: ClientScript, line: String) -> void:
 	if run_of(script) == null:
 		return
 	var before: Callable = engine.allowance
 	engine.allowance = may_send.bind(script)
-	engine.run(line)
+	engine.as_rule("script " + script.script_name, engine.run.bind(line))
 	engine.allowance = before
 
 func package(package_name: String) -> Variant:

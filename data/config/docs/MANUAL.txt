@@ -150,8 +150,7 @@ How the editors treat a block, and what the file keeps:
 - A `{` that is never closed is reported (`never closed`) with the row it starts on, and the file is read as before:
   that row alone is the rule and the rows below it are read as their own rules.
 
-Conditions, loops and timers inside a block are planned (section 13); a block's body is passed on as written. A script
-(section 12) has all three today.
+A block may hold conditions and timers (section 16); its body is passed on as written. Loops need a script (section 12).
 
 ## 5. Aliases
 
@@ -423,23 +422,16 @@ func remind():
   end of the connection. Started again, it replaces itself, read afresh from its file.
 - `#script` alone lists your scripts and which run. What goes wrong is shown with its file and line, and a script that
   fails is stopped.
-- Scripts together send at most 20 lines and commands a second; more stops the one that sent them. A script that never gives back
+- Scripts, actions and timers together send at most 20 lines and commands a second; more stops the script that sent
+  them. A script that never gives back
   control (`while true` with no `await`) freezes the game.
 - `#gd` keeps its text as written: use `value("target")`, not `$target`. Several statements go in braces:
   `#gd {var n = 3; send("say %d" % n)}`.
 - MUME's own rules on automation hold for scripts as for actions: keeping to them is up to you.
 
-## 13. Planned, not built yet
+## 13. What the language leaves out
 
-These are designed and not part of the client yet; do not rely on them, and do not write them in a file:
-
-```text
-#if (EXPR) COMMAND / #else COMMAND     conditions, and (EXPR) as a value: #var n=($n + 1)
-#in LABEL (MS) COMMAND, #at LABEL (HH:MM:SS) COMMAND     timers
-```
-
-When they land, a block (section 4) will hold them; the multi-line reader already takes the braces of any such rule.
-Until then the way to say "only when" is a separate action or alias per case, or a script.
+Nothing: every form this manual names runs. Loops and text substitution are not part of the language.
 
 ## 14. Every client command
 
@@ -447,7 +439,7 @@ Until then the way to say "only when" is a separate action or alias per case, or
 
 - **Rules:** `#alias` `#unalias` `#var` `#unvar` `#bind` `#unbind` `#list` `#button` `#unbutton` `#action` `#unaction`
   `#gag` `#ungag` `#level` `#unlevel` `#mark` `#unmark` `#reaction` `#unreaction` `#event` `#unevent` `#include`
-  `#uninclude` `#import` `#export` `#reload` `#rules` `#help`
+  `#uninclude` `#import` `#export` `#reload` `#rules` `#help` `#if` `#else` `#in` `#at`
 - **Text:** `#print` `#show` `#prompt` `#send` `#edit` `#complete` `#socials`
 - **Things:** `#select` `#target` `#card` `#examine` `#take` `#way` `#assist` `#rescue` `#change` `#cycle` `#stat`
 - **Moving:** `#walk` `#ghost` `#aim` `#goto` `#travel`
@@ -463,3 +455,80 @@ Until then the way to say "only when" is a separate action or alias per case, or
 - Names: letters, digits, `_`, `.`, `-`; a button's label is at most 16 letters and has none of `= { } ;`.
 - Include file names are small letters, digits, `-` and `_`, and start with a letter. Script names too.
 - A rules file holds rules only. A script is its own file, started by you.
+
+## 16. Conditions, sums and timers
+
+`#if (CONDITION) COMMAND` runs COMMAND only when the condition holds. `#else COMMAND`, as the very next command, runs
+when it does not. Several commands go in braces.
+
+```typed
+#var target=orc
+#var n=4
+#if ($n > 3 && $target != "") {bash $target;kill $target};#else say nobody
+#if ($n > 9) say many;#else #if ($n > 3) say some;#else say few
+```
+
+```sent
+bash orc
+kill orc
+say some
+```
+
+- `#else` stands after a `;` or on a row of its own, and belongs to the `#if` just before it.
+- A condition holds numbers, `"text"` or `'text'` in quotes, variables (`$n`, `$1`, `$gmcp.Char.Vitals.hp`,
+  `$map.door.north`), `+ - * / %`, `== != < <= > >=`, `&&` (and), `||` (or), `!` (not) and brackets. `0` and empty text
+  do not hold, anything else does. Text is compared as it is written, capitals too.
+- What a variable holds is only ever a value: a name with a `)`, a quote or a `;` in it does no harm.
+- An unknown variable, a division by zero, a sum with text or a mistake in writing shows a notice, and the rest of the
+  line does not run.
+- A `;` or a brace inside quotes needs a backslash before it, as anywhere in a rule: `"a\;b"`.
+
+`#var NAME=(SUM)` works the sum out and keeps the result. Two whole numbers divide to a whole number (`7 / 2` is 3,
+`7 / 2.0` is 3.5).
+
+```typed
+#var n=2
+#var n=($n + 1)
+#var half=($n / 2.0)
+#var mood=(very tired)
+say $n $half $mood
+```
+
+```sent
+say 3 1.5 (very tired)
+```
+
+Only a value that is all numbers, variables, quoted text and signs is a sum; any other text in brackets stays text. To
+keep `(5)` itself, write `{(5)}`. The `#var` lines of a file are starting values and are taken as written.
+
+`#in LABEL (MILLISECONDS) COMMAND` runs COMMAND once, that much later. `#at LABEL (HH:MM:SS) COMMAND` runs it once when
+this computer's clock says so, tomorrow when that time has passed today.
+
+```typed
+#in shield (1500) {say shield soon;#if (2 > 1) stand}
+#in never (500) say never
+#in never=
+```
+
+```sent
+say shield soon
+stand
+```
+
+- `#in LABEL=` and `#at LABEL=` take a timer away; `#in` and `#at` alone list them. The same label set again replaces
+  the timer.
+- A timer keeps the values its variables had when it was set. To read them when it runs, put the commands in an alias.
+- A timer runs once. To repeat, let its command set it again:
+
+```client
+#alias beat={
+  #if ($gmcp.Char.Vitals.hp < 50) say I am hurt
+  #in beat (60000) beat
+}
+```
+
+- The shortest wait is 100 milliseconds, 1000 when a timer sets it, and the longest is a day. At most 32 timers are set.
+- Timers run only while you play. They are cleared when the connection ends and when your character leaves the game.
+- Actions, timers and scripts together send at most 20 commands a second; what goes over is not sent, and a notice says
+  so. What you type, click or press is never counted.
+- The Log shows where a command came from: `> cast heal (action heal)`, `> stand (timer shield)`.

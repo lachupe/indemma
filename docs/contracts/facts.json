@@ -6208,6 +6208,25 @@
    "state": "settled"
   },
   {
+   "id": "client.rule_timers",
+   "sees": "whether and when a #in or #at timer runs its command: once, only while the character plays and this client drives, never after link down or after the character leaves",
+   "stage": "6 game",
+   "owner": "src/runtime/app/rule_timers.gd:tick",
+   "record": "data/config/docs/MANUAL.txt",
+   "readers": [
+    "src/runtime/app/command_runner.gd",
+    "src/runtime/app/session_controller.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/client_timers_smoke.gd"
+   ],
+   "drawn_check": "tests/client_timers_smoke.gd (a timer runs once at its time; none runs after link down or out of the game; the cap holds across actions and timers)",
+   "ticket": "FEAT.545",
+   "state": "settled"
+  },
+  {
    "id": "client.scripts",
    "sees": "whether a player's GDScript file or #gd expression runs: only with the player's own switch on, only from the player's own rules or typing, never from an include, an import or an AI reply",
    "stage": "6 game",
