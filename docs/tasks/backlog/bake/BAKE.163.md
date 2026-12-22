@@ -6,42 +6,46 @@ priority: "P2"
 area: "bake"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "a module rewritten between import and first run makes its result again"}
+topic_plan: "self"
+fast_check: "tests/test_code_ran.py"
+deep_check: "rehearsal bake"
 ---
 
 # BAKE.163 — A source file saved while a bake runs is recorded with its new sum although the old code made the result
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the independent review of BAKE.156 on 2026-12-22 (finding M1), under the user's order for the bake: "Then check ITSELF what really changed from the LAST bake." The Bake session's rule for it: "A stale height is worse than a cold bake."
+Outcome: a kept result whose code file was changed after the process loaded it is never read back as if the new code had made it.
+Depends on: none. Older than BAKE.156, and true of every kept result of the bake, not of the height windows alone.
+Constraints: rules 2.1 and 4.1 of `docs/contracts/bake-rules.md`.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: none changes.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- A source file saved between its import and its first run inside a record is marked changed in that record, so the result is made again by the next bake.
+- A file that does not change costs nothing more than today, and no step wakes because of this ticket.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Fast: `tests/test_code_ran.py`, a module imported, then rewritten, then run inside a record: the next run makes the result again. Deeper: the rehearsal bake.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Found and confirmed by reading, at 5237fe4aff. Never seen happening.
+
+- `bake/shared/code_ran.py` `_held()` takes a file's stamp when the file joins the record, that is at its first run there. The code in memory is the one of the import, minutes earlier.
+- So: a bake starts and imports a module, somebody saves another version of it, then a step runs it. The record holds the sum of the new text. The next bake finds that sum equal and reads the old code's result back.
+- An edit after the file joined is seen already (CHANGED). Data files are safe: their sum is taken at the reading.
+- It needs an edit of the checkout that bakes, while it bakes. A landing bakes in a folder nobody edits; a trial in a working checkout is the likely case.
+- Proposal of the review: in `_held()`, a file changed after the process began counts as CHANGED. code_ran.py is runner code, so no step wakes.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-22 (Europe/Berlin)
+Commit: none
+Implemented: nothing
+Validation: none
+Next action: a worker, any time; independent of the open bake branches
+Blockers / unverified: none
