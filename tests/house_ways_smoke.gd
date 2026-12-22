@@ -182,7 +182,7 @@ func painted_while_shut(side: String, at: int) -> void:
 	check(HouseDoor.known_face(map, "lane", "south").is_empty() and HouseDoor.known_face(map, "yard", "north").is_empty(), said + ": no room has a way there")
 	var tile := built(map)
 	for piece: Node in tile.find_children("*", "", true, false):
-		check(piece.get_groups().is_empty() and not piece is CollisionObject3D, said + ": it is no door to open and stops nobody: %s" % piece.name)
+		check(opens_nor_stops(piece), said + ": it is no door to open and stops nobody: %s" % piece.name)
 	for piece: Node in tile.get_child(at).get_children():
 		if str(piece.name) == "PaintedDoor":
 			check(Chamber.opaque_of(piece as GeometryInstance3D) != null, said + ": it fades with its wall")
