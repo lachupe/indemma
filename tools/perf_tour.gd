@@ -102,7 +102,7 @@ func apply_preset(name: String) -> bool:
 func new_stats() -> Dictionary:
 	return {"walk": [], "stay": [], "held": [], "send": [], "show": [], "send_late": 0, "heartbeat_gap_worst": 0.0, "gpu": [], "scale": [], "changes0": scale_changes(), "stay_changes": 0, "stay_scale": -1.0, "draws": [], "prims": [], "lat": [], "late": 0, "steps": 0, "over50": 0, "over250": 0, "owners": {},
 		"kit_usec": 0, "kit_worst": 0, "walk_s": 0.0, "stay_s": 0.0, "arrive_s": 0.0, "settle_s": 0.0, "rooms": 0,
-		"pipelines0": pipelines(), "proc0": proc_numbers(), "io0": io_total_usec(), "land0": land_numbers()}
+		"pipelines0": ProbeRoute.pipelines(), "proc0": proc_numbers(), "io0": io_total_usec(), "land0": land_numbers()}
 
 func land_numbers() -> Dictionary:
 	var made: Dictionary = {}
@@ -312,7 +312,7 @@ func print_leg(name: String, start: String, s: Dictionary) -> void:
 		pct(s["lat"], 0.5), pct(s["lat"], 1.0), fps(s["walk"], float(s["walk_s"])), fps(s["stay"], float(s["stay_s"])),
 		pct(frames, 0.5), pct(frames, 0.9), pct(frames, 0.99), pct(frames, 1.0), int(s["over50"]), int(s["over250"]),
 		pct(s["stay"], 0.5), pct(s["gpu"], 0.5), pct(s["draws"], 0.5), pct(s["prims"], 0.5), int(s["kit_usec"]) / 1000.0,
-		int(s["kit_worst"]) / 1000.0, pipelines() - int(s["pipelines0"]), rss_mb(), swap_mb(),
+		int(s["kit_worst"]) / 1000.0, ProbeRoute.pipelines() - int(s["pipelines0"]), rss_mb(), swap_mb(),
 		int(proc["majflt"]) - int(proc0["majflt"]), (io_total_usec() - int(s["io0"])) / 1000000.0,
 		float(proc["main"]) - float(proc0["main"]), float(proc["workers"]) - float(proc0["workers"]),
 		int(bake.warm_stage) if bake != null else -1, held_words(s["held"]), pct(s["scale"], 0.5),
