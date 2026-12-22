@@ -31,8 +31,9 @@ Request, the user's words:
 
 Outcome:
 
-- Let `door_openings()` take the height from the opening's `ground_room` where one is stated, as the other readers do.
-- Open decision: how the door of 103154 then meets a pad 2.6 higher.
+- A way whose own cells lie on a space's footprint stands at the footprint's level (fact space.ground_level): opening, threshold, land under the model and the model itself.
+- No held point of a crest or a pass top lies on a footprint's cell.
+- Inside 103154 the land climbs from its floor to the door over its last 4 units.
 
 Area: land / heights. Priority: three tickets for one place.
 
@@ -47,12 +48,13 @@ Area: land / heights. Priority: three tickets for one place.
 
 - Read: `bake/planes/planes_faces.py:698` `door_openings()` takes `floor = float(planes[rid][0])` and the target `floor + 0.05`. It never reads `ground_room`.
 - Other readers do: `bake/land/land_lay.py:95`, `bake/land/story.py:821`, `bake/planes/footprint_levels.py:90`, `bake/inputs/spaces.py:136,166`.
-- That this alone makes the step at the temple wall is inferred.
+- Refuted 2026-12-22 (run): this alone changes nothing. Four writers lay the cell: the opening, the pass top of 5718 (held 6.2 shelf, the height "further east"), the door's threshold and the seat under the model. The last wins.
 
 ## Acceptance
 
 - Made-up case: an opening whose `ground_room` stands 2 over its own room is levelled to the ground room.
-- 103154, the room to its east, 5705 and the room north of 5705 stand at one height, as the three tickets ask.
+- The temple's cell (325,-74), which is both "east of 103154" and "north of 5705", and 5705 stand at one height, land and chapel. 103154 stays on its slope below: "firs climb up the steep slope to the wall of the ancient half-ruined temple on the hill to the east" (corrected 2026-12-22: nobody asked for 103154 at that height).
+- A made-up space has one number for the opening's target, the threshold, the seat and heights.json `spaces` level.
 - A list of every opening whose target changes.
 
 ## Validation
@@ -63,6 +65,8 @@ Capture lines:
 ```
 temple-wall:103154:orbit:0:0.6:40
 ruins-north:5705:side:north
+temple-door:103154:side:east
+temple-back:5718:side:west
 ```
 
 ## Decisions and evidence
