@@ -176,6 +176,7 @@ static func material_for(kind: String, painted: String = "", shader: Shader = RE
 			mat.set_shader_parameter("metres", _as_float(entry.get("metres", 2.0), 2.0))
 			var base_tint := Color(str(entry.get("tint", "ffffff")))
 			var tint: Color = Color(painted) if not painted.is_empty() else base_tint
+			tint *= TypedRead.num(entry, "gain", 1.0)
 			mat.set_shader_parameter("tint", tint)
 			mat.set_shader_parameter("rough", _as_float(entry.get("rough", 0.9), 0.9))
 			mat.set_shader_parameter("bump", _as_float(entry.get("bump", 1.0), 1.0))
@@ -531,7 +532,7 @@ static func _emit_piece(tool: SurfaceTool, p: Dictionary, part: String, kind: St
 			_append_shaded(tool, sz, xform, TypedRead.arr(shades, part))
 		else:
 			_append_box(tool, sz, xform)
-	elif kind == "hull":
+	elif kind in ["hull", "profile"]:
 		_append_hull(tool, p.get("points"), p.get("faces"), xform)
 	else:
 		_append_primitive(tool, _primitive_mesh(p, sz), xform)
@@ -925,6 +926,13 @@ static func storey_openings(catalogue: MapCatalogue, room: String) -> Array[AABB
 static func build(roof: MapRoof, anchor_id: String) -> bool:
 	var crowns := BuildingIndex.resolved(roof.map_catalogue, "crowns")
 	var targets: Array[Dictionary] = []
+	var over: Array[Dictionary] = []
+	if not crowns.has(anchor_id):
+		over = HouseKitRoofs.over(roof)
+	if not over.is_empty():
+		var drawn := draw_plans(roof, HouseKitRoofs.block_of(over, anchor_id), over)
+		HouseKitRoofs.keep_true(roof, over)
+		return drawn
 	if crowns.has(anchor_id):
 		targets.append({"crown": crowns[anchor_id], "shift": Vector3.ZERO})
 	else:
@@ -1030,6 +1038,7 @@ static func draw_plans(roof: MapRoof, anchor_id: String, targets: Array[Dictiona
 	for entry: Dictionary in targets:
 		var src: Dictionary = entry["crown"]
 		wall_top = maxf(wall_top, _as_float(src.get("wall_top", 0.0)))
+		roof.wall_head = TypedRead.dict(src, "wall_head")
 		var shift: Vector3 = entry["shift"]
 		if src.get("old", false) == true:
 			is_old = true

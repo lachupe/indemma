@@ -33008,6 +33008,41 @@
 			]
 		},
 		{
+			"id": "house-parts-dwarven",
+			"name": "House kit parts of the dwarven family",
+			"author": "modelled by the project with tools/blender/dwarven_gates.py and dwarven_stairs.py (Blender 5.2.2), in the pictures of the project's own Meshy walls assets/wallkits/dwarven",
+			"url": "https://www.meshy.ai",
+			"license": "Meshy terms: output of a paid plan belongs to the subscriber; the pictures are ChatGPT (OpenAI) output from Indemma's prompts (licence: the user checks before publication)",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/dwarven",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-22",
+			"notes": [
+				"The stone is cut out of the pictures of wall.glb, gate.glb and gate-ruined.glb of the same kit, the knotwork is drawn from them. Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/dwarven_gates.py -- --out assets/house_parts/dwarven ; the stair parts the same way with dwarven_stairs.py",
+				"The user, 2026-12-21, on parts modelled in Blender: \"YES, please. At least as standins, this for sure works better then procedural parts.\""
+			]
+		},
+		{
+			"id": "house-parts-elven",
+			"name": "House kit parts of the elven family",
+			"author": "modelled by the project with tools/blender/elven_parts.py (Blender 5.2.2)",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/elven",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-22",
+			"notes": [
+				"Geometry, coordinates and vertex shade only, no picture. Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/elven_parts.py -- --out assets/house_parts/elven"
+			]
+		},
+		{
 			"id": "house-materials-2026-12-22",
 			"name": "House materials: 14 CC0 surface sets of Poly Haven and ambientCG",
 			"author": "Poly Haven (polyhaven.com) and ambientCG (Lennart Demes)",
