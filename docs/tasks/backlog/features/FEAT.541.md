@@ -6,10 +6,12 @@ priority: "P3"
 area: "feature"
 renamed_from: []
 owner: "Client"
-stage: "in-progress"
-branch: "feat/541-event-rules-1222"
+implementers: ["8cebbf57-8189-506f-ad28-233e17b8a30d", "Client"]
+stage: "handed-over"
+branch: "feat/client-language-1222@407759b05b"
 worktree: "mume3d-c541"
-assignment: {"session": "8cebbf57-8189-506f-ad28-233e17b8a30d", "name": "Client", "machine": "archalpha", "worktree": "mume3d-c541", "branch": "feat/541-event-rules-1222", "started": "2026-12-22T01:31:46Z"}
+stage_note: "One branch for all seven; lands after the bake of 2026-12-22 13:00. Tests and limits in the PLEASE LAND, storage/client-1222/land.txt"
+assignment: {"session": "8cebbf57-8189-506f-ad28-233e17b8a30d", "name": "Client", "machine": "archalpha", "worktree": "mume3d-c541", "branch": "feat/client-language-1222@407759b05b", "started": "2026-12-22T07:48:29Z"}
 ---
 
 # FEAT.541 — Event rules (#event): a player's rule that wakes on a typed event or a GMCP package, in the client language after the line engine

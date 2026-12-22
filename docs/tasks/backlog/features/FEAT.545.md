@@ -6,10 +6,12 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "Client"
-stage: "in-progress"
-branch: "feat/545-if-timers-1222"
+implementers: ["8cebbf57-8189-506f-ad28-233e17b8a30d", "Client"]
+stage: "handed-over"
+branch: "feat/client-language-1222@407759b05b"
 worktree: "mume3d-c545"
-assignment: {"session": "8cebbf57-8189-506f-ad28-233e17b8a30d", "name": "Client", "machine": "archalpha", "worktree": "mume3d-c545", "branch": "feat/545-if-timers-1222", "started": "2026-12-22T01:31:42Z"}
+stage_note: "One branch for all seven; lands after the bake of 2026-12-22 13:00. Tests and limits in the PLEASE LAND, storage/client-1222/land.txt"
+assignment: {"session": "8cebbf57-8189-506f-ad28-233e17b8a30d", "name": "Client", "machine": "archalpha", "worktree": "mume3d-c545", "branch": "feat/client-language-1222@407759b05b", "started": "2026-12-22T07:48:30Z"}
 ---
 
 # FEAT.545 — Language core: #if, #math, #delay, #ticker, #class switch
