@@ -243,7 +243,6 @@ OUTPUTS = {
     "far_levels.1.bin": ("world", True),
     "far_levels.2.bin": ("world", True),
     "far_levels.3.bin": ("world", True),
-    "found_land.json": ("world", True),
     "layout.var": ("world", True),
     "room_rows.bin": ("world", True),
     "overlay.var": ("world", True),

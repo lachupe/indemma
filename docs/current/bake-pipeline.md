@@ -353,10 +353,9 @@ push); `--no-found` and `--no-push` leave steps out.
    which `bake/surface/desolation.py` `record()` makes from the map, the two readings files and `data/vocab/desolation_words.json`
    alone, so steps 5 and 7 and every other reader (building fronts, the cover step) hold the same record of this bake.
 5. `python3 -m bake.tools.verify <release folder>` checks the finished folder (`bake/tools/verify.py`; made-up cases in `--check`).
-6. `found land` (`python3 -m bake.layout.transform_layout step --map=MAP --in=LAND_DIR --out=DIR`, Python (`bake/layout_py/found_tool.py`) on the bake's
-   folder, also in a trial): the placement answers (each space's
-   fit; a way's spots are the way records'), searched on the new land from found.json, written as `found_land.json` into the bake's folder (a bake OUTPUT
-   of the world pack; BAKE.16 step 1). The same run lays the map out as the game draws it; the
+6. `found land` (`python3 -m bake.layout.transform_layout step --map=MAP --in=LAND_DIR --out=DIR`, Python (`bake/layout/transform_layout.py`) on the bake's
+   folder, also in a trial): lays the map out once as the game draws it, found.json's spaces each at the seat it finds beside
+   its front room (a way's spots are the way records'); the
    step puts it into the piece store, read-on-write, one piece a room, a space, a room's ground record and a field of the layout
    (`bake/layout/baked_layout.py`; FEAT.586). The ground owners and the verify's layout check read those pieces. `python3 -m
    bake.layout.transform_layout export --out=DIR` then writes the game's `layout.var` from the pieces: a row file (`bake/layout/layout_rows.py`, native values, binary only, no JSON beside
@@ -404,7 +403,7 @@ the folder check after it is 0.4-5 s. A Godot step's time includes its wait for 
 | 7k | the cave shell and the play zones | Python, parallel | store 6e 6w 7 7v 7s (edge table, way ends, sides, gates, walls) | cave_shell.bin, play_zones(_cave).json, play_zones.var; shell way kinds | |
 | 8s | the ground ways seated on the final land, every way's heights | Python | 5 7c; store 2p props 3l 6e 6c 6w 7k | 8 kinds | 201.0 s as Godot |
 | 8w | the game's way records from the pieces, the way lines' hand receipts | Python | store 12 | ways.json.gz/var, hand_receipts.json | 5.7 s |
-| 8 | found land: the layout into the store | Python | 5 7 7p 7c 7s 8w; store begin (`room`, `entry`) 2p props 3l 6c | found_land.json, overlay.var, 4 kinds | 102.1 s as Godot |
+| 8 | found land: the layout into the store | Python | 5 7 7p 7c 7s 8w; store begin (`room`, `entry`) 2p props 3l 6c | overlay.var, 4 kinds | 102.1 s as Godot |
 | 8o | who draws the ground at every point | Python | 5 7c 7s; store 7 8 | ground_owners.json.gz | 4.6 s |
 | 8i | the land's inputs: country, regions' rock, owned cells, palette | Python | 5 7c 7s; store 7 8 | land_inputs.bin, 6 kinds | 10.3 s |
 | 8x | the game's layout binary from the store | Python | store 4 | layout.var, room_rows.bin, 1 kind | 7.5 s |

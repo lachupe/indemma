@@ -56,7 +56,6 @@ static func fill(overlay: MapOverlay, catalogue: MapCatalogue, state: Dictionary
 	overlay.base = overlay.data.duplicate(true)
 	overlay.sources.assign(state.get("sources", []))
 	overlay.found = state.get("found", {})
-	overlay.found_land = state.get("found_land", {})
 	overlay.unplaced = state.get("unplaced", {})
 	overlay.warnings.assign(state.get("warnings", []))
 	overlay.provenance_index = state.get("provenance_index", {})

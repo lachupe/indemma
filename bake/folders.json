@@ -181,8 +181,6 @@
     "bake.layout_py.exact_compare",
     "bake.layout_py.face_depth",
     "bake.layout_py.foot_read",
-    "bake.layout_py.found_match",
-    "bake.layout_py.found_tool",
     "bake.layout_py.godot_math",
     "bake.layout_py.found_fresh",
     "bake.layout_py.found_review",

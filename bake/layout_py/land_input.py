@@ -5,11 +5,11 @@ ends where the step gives them (bake/ways/way_records.game_ends, step 8; None wh
 records_apply), the layout step's front stairs (FrontStairsRead.held), the people record and, on the final land (8s and 8), the rooms
 the cave shell draws (step 6c's pieces, `shell` {room: True}; none in the others). No mode reads the edge table: the layout asks no door.
 
-    mode   story  rules                 found_land
-    6e     off    no way records there  none
-    6w     on     on                    none
-    8s     on     on                    none
-    8      on     no way records there  the land verb's answers (found_land.json)"""
+    mode   story  rules
+    6e     off    no way records there
+    6w     on     on
+    8s     on     on
+    8      on     no way records there"""
 from __future__ import annotations
 
 import os

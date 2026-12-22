@@ -254,10 +254,10 @@ RELEASE_STEPS = {
                            + seat_pieces.KINDS + way_receipts.INPUTS),
                writes=(WAYS_RECORDS, "ways.var", hand_receipts.FILE)),
     "8": Code(sources=PLACEMENT, rows=("layout",), entry="bake.layout.transform_layout",
-              reads=world_files(name for name in WORLD_FILES if name not in TAIL_FILES["7k"])
+              reads=world_files(name for name in WORLD_FILES if name not in TAIL_FILES["7k"] + ("ground.bin",))
               + (("8w", WAYS_RECORDS), ("8w", "ways.var")) + ROOM_IDS + (("store", "entry"), ("store", "props_room"), ("store", "people"), ("store", "layout_stair"),
                  ("store", "shell_room"), ("store", "shell_frame")),
-              writes=("found_land.json", "overlay.var") + tuple(("store", kind) for kind in LAYOUT_KINDS)),
+              writes=("overlay.var",) + tuple(("store", kind) for kind in LAYOUT_KINDS)),
     "8o": Code(
         entry="bake.ground_owners.ground_owners",
         reads=GROUND_READS + (("store", "baked_layout"), ("store", "baked_ground"), ("store", "baked_room"),
