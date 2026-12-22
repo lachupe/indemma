@@ -30,6 +30,7 @@ var walls_roofed: bool = false
 var spiral: bool = false
 var whole: bool = false
 var known: Array[Dictionary] = []
+var deck_ways: Array[Vector3] = [Vector3.ZERO, Vector3.ZERO, Vector3.ZERO, Vector3.ZERO]
 var sides: Array[Dictionary] = []
 var floor: Dictionary = {}
 var own: Dictionary = {}
@@ -47,6 +48,8 @@ static func of(catalogue: MapCatalogue, overlay: MapOverlay, room_id: String, in
 	made.spiral = not RoomAnchors.spiral(catalogue, room_id).is_empty()
 	made.whole = MapLayout.unit_room(catalogue.layout, room_id)
 	made.known = KnownWays.side_facts(catalogue, room_id, policy)
+	if made.bridge:
+		made.deck_ways = DeckArms.ways_of(catalogue, overlay, room_id, made.known)
 	made.floor = RoomMaterials.floor_look(catalogue, overlay, room_id)
 	made.own = RoomMaterials.own_wear(catalogue, overlay, room_id, made.wall_kit, made.walls_roofed)
 	var exits: Dictionary = catalogue.exits_of(room_id)
