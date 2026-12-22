@@ -66,6 +66,25 @@ class Dug(unittest.TestCase):
         for rid in set(rows) - {"bridge"}:
             self.assertTrue(np.array_equal(plain.height[inside(plain, rows[rid])], land.height[inside(land, rows[rid])]), rid)
 
+    def test_the_dike_is_the_same_under_the_whole_deck_between_houses(self):
+        rows = {"house": row(-1, 0, sky="roofed"), "tower": row(-1, 1, sky="roofed"), "bridge": row(0, 0, floor=0.6), "north": row(0, 1), "south": row(0, -1)}
+        land = fl.make(rows, works=works(((-0.5, 0), (3, 0))))
+        under = land.dug[inside(land, rows["bridge"])]
+        self.assertTrue(np.allclose(under[:, 2:], under[:, 2:3], atol=0.5), "neither the house at its end nor the tower at the corner narrows it")
+        self.assertAlmostEqual(float(under.max()), DEPTH, places=5)
+        self.assertTrue((under[[0, -1]] == 0.0).all(), "both landings stay")
+        self.assertTrue((under[:, 0] == 0.0).all(), "and the house's footing")
+        self.assertGreater(under[len(under) // 2, 1], DEPTH / 2.0, "the bank before the house falls within the bridge's side")
+
+    def test_a_dike_off_the_bridge_keeps_clear_of_a_house(self):
+        rows = town(house=row(1, -2, sky="roofed"))
+        land = fl.make(rows, works=works(((3, 0), (3, -3), (-2, -3), (-2, 2))))
+        px, py = axes(land)
+        near = fe.box_distance(fl.lattice_rect(rows["house"]), *np.meshgrid(px, py)) < fe.BUILDING_CLEAR
+        self.assertGreater(fe.BUILDING_CLEAR, fe.ROOM_CLEAR)
+        self.assertTrue((land.dug[near] == 0.0).all())
+        self.assertTrue((land.dug > 0.0).any())
+
     def test_the_water_is_never_moved(self):
         rows = town()
         rows["pool"] = row(1, -2)[:9] + ["WATER", "water", ""]

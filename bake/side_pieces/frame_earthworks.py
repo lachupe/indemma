@@ -4,7 +4,7 @@ along a line of the frame's cells.
 It is dug its `depth` under the land as it lies, FOSSE_HALF units either side of the line at full depth, its sides rising STEEP. It never
 undermines a room: no nearer than ROOM_CLEAR to an open room, BUILDING_CLEAR to a roofed one (its footing and the town's ring stand there), and
 it leaves the cell past each way out of the frame whole (a road without a bridge crosses on a causeway). A room named in `spans` is a bridge: the
-dike runs on under it, its two landings left at the deck. Water and rock are never moved."""
+dike runs on under it from side to side, ROOM_CLEAR off the rooms along those sides, roofed or not, and a room at a corner narrows nothing. Water and rock are never moved."""
 from __future__ import annotations
 
 import math
@@ -24,6 +24,7 @@ BUILDING_CLEAR = 3.6
 LIP_WANDER = 1.2
 LIP_LENGTH = 11.0
 CUT_SHARE = 0.5
+TOUCH = 1e-6
 ROOFED = "roofed"
 
 
@@ -47,13 +48,19 @@ def box_distance(box, gx, gy):
     return np.hypot(np.maximum(np.maximum(x0 - gx, gx - x1), 0.0), np.maximum(np.maximum(y0 - gy, gy - y1), 0.0)) * CELL
 
 
-def room_left(rooms, rows, rects, gx, gy):
-    """How far each point may lie from the present ground for the rooms `rooms` near it: nothing within a room's clearance, STEEP more a unit."""
+def room_left(rooms, rects, gx, gy):
+    """How far each point may lie from the present ground for the rooms `rooms` ({room: its clearance}) near it: nothing within a room's
+    clearance, STEEP more a unit."""
     out = np.full(np.shape(gx), np.inf)
-    for rid in rooms:
-        clear = BUILDING_CLEAR if str(rows[rid][8]) == ROOFED else ROOM_CLEAR
+    for rid, clear in rooms.items():
         out = np.minimum(out, box_distance(rects[rid], gx, gy) - clear)
     return np.maximum(out, 0.0) * STEEP
+
+
+def beside(a, b):
+    """Whether two boxes touch along a stretch of a side, not at a corner alone."""
+    over = [min(a[k + 2], b[k + 2]) - max(a[k], b[k]) for k in (0, 1)]
+    return min(over) >= -TOUCH and max(over) > TOUCH
 
 
 def causeways(rects, ways):
@@ -73,13 +80,15 @@ def lay(works, rows, rects, tops, footing, ways, kind, height, water, px, py, so
     free = (water == 0) & ~np.isin(kind, solid)
     drop = np.zeros(height.shape)
     spans = [rid for rid in works.get("spans", ()) if rid in rects]
-    for rid in spans:
-        here = free & (box_distance(rects[rid], gx, gy) == 0.0)
-        kind[here] = earthworks_spec.OPEN
     fosse = works["fosse"]
     depth = float(fosse["depth"])
     reach = line_distance(lattice(fosse["line"]), gx, gy) + (value_noise(gx * CELL / LIP_LENGTH, gy * CELL / LIP_LENGTH) - 0.5) * LIP_WANDER
-    left = room_left([rid for rid in footing if rid not in spans], rows, rects, gx, gy)
+    ashore = [rid for rid in footing if rid not in spans]
+    left = room_left({rid: BUILDING_CLEAR if str(rows[rid][8]) == ROOFED else ROOM_CLEAR for rid in ashore}, rects, gx, gy)
+    for rid in spans:
+        under = box_distance(rects[rid], gx, gy) == 0.0
+        kind[free & under] = earthworks_spec.OPEN
+        left = np.where(under, room_left({other: ROOM_CLEAR for other in ashore if beside(rects[rid], rects[other])}, rects, gx, gy), left)
     for box in causeways(rects, ways):
         left = np.minimum(left, box_distance(box, gx, gy) * STEEP)
     cut = np.minimum(np.clip(depth - np.maximum(reach - FOSSE_HALF, 0.0) * STEEP, 0.0, depth), left)

@@ -89,7 +89,7 @@ def flat_ground(rooms, deck=0, land=None, storey=0):
     rectangle, so that deck's walls stand on their own floor (FEAT.67 S3.4 C1b: 110120's walls over 119851 in Rivendell stood on the lower floor).
     Its `closed` (side_water.WATER, PIT; FIX.418) marks, under the room that wins there, a water room (SURFACE_WATER) and a deathtrap
     (never drawn: a hole with no floor, the falls among them): the map's facts, as the land's water sheet and chasms are, so T9 and the footing
-    keep a frame's pieces dry and off the drop. A town's fosse (Land.dug_points()) is such a drop, under a bridge's room too."""
+    keep a frame's pieces dry and off the drop. A town's fosse (Land.dug_points()) is such a drop, under a bridge's room too, whose floor stays its deck: a house's wall beside the bridge stands level."""
     from bake.side_pieces import side_pieces as sp
     from bake.side_pieces import side_water as sw
     xs = [r["rect"][0] for r in rooms.values()] + [r["rect"][2] for r in rooms.values()]
@@ -117,6 +117,7 @@ def flat_ground(rooms, deck=0, land=None, storey=0):
         for rid in sorted(own, key=lambda r: -rooms[r]["floor"]):
             x0, y0, x1, y1 = rooms[rid]["rect"]
             grid[np.ix_((py >= y0) & (py <= y1), (px >= x0) & (px <= x1))] = rooms[rid]["floor"]
+    roomed = ~np.isnan(grid)
     for _ in range(SPREAD):
         if not np.isnan(grid).any():
             break
@@ -127,7 +128,7 @@ def flat_ground(rooms, deck=0, land=None, storey=0):
         lies = land.at_points(west, north, grid.shape) - storey * LEVEL_HEIGHT
         grid = np.where(np.isnan(grid), lies, grid)
         dug = land.dug_points(west, north, grid.shape) & (grid >= lies)
-        grid = np.where(dug, lies, grid)
+        grid = np.where(dug & ~roomed, lies, grid)
         closed[dug] = sw.PIT
     low = min(r["floor"] for r in rooms.values())
     grid = np.where(np.isnan(grid), low, grid)
