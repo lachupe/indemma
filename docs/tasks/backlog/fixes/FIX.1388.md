@@ -75,3 +75,7 @@ Implemented: nothing (filed while covering all open map edits)
 Validation: none
 Next action: refine and route, then a fixer
 Blockers / unverified: see the proof levels under Cause
+
+## Handoff 2026-12-22
+
+Built on fix/1388-timber-supports-1222 @ b75059e56e, not landed, not baked. 28 rooms change: 25 from column to timber_supports (5115, 17518, 38248, 95210, 95212, 95250, 95287, 95355, 98814, 101109, 101110, 105771, 112624, 115418, 115542, 118620, 118621, 118622, 121131, 123146 to 123151), 3 get a frame they lacked (1573, 105068, 115905). One frame stands for two posts, so eight timbers are four frames. Buried columns, stone ones too, are drawn back towards the room's middle or left out. Unchanged: wooden columns in buildings (113047, 117706, 118493) and masts (95615, 95624), which need a model of their own; rooms whose reread says none, lumber, beam or post (545, 6858, 96823, 112182, 112196, 115415, 14181, 14186, 118320, 118327). Not run: any Godot, so the seating and the reach to the ceiling are unproved. Next: tests/prop_amounts_smoke.gd and tests/props_smoke.gd, the bake, then pictures of 101110, 115542, 118621 and 95210.
