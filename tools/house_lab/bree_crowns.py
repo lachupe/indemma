@@ -11,6 +11,7 @@ from bake.ways import way_records
 from tools.house_lab import bree, framing
 from tools.house_lab import parts as P
 from tools.house_lab import plan
+from tools.house_lab.small_form import small_form
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT_PATH = ROOT / "data" / "house_kit" / "bree_crowns.json"
@@ -512,6 +513,7 @@ def build_crowns() -> dict:
         if not crown["frames"]:
             crown.pop("frames")
         crown["miniature_ground"] = ground
+        crown["small"] = small_form(crown["placements"])
         crown["placements"] = [p for p in crown["placements"] if not p.get("ground")]
         upper = [round(p["origin"][1] - p["size"][1] / 2, 4)
                  for p in crown["placements"] if p["part"] in ("wall", "wall_half")]

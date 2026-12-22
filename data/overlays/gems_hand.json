@@ -604,11 +604,11 @@
 			"height_class": "city",
 			"share": "auto",
 			"replaces": ["sides"],
-			"enclosure": {"kind": "hedge", "inset": 1.5, "gate_width": 6.0, "open": []},
+			"enclosure": {"kind": "hedge", "inset": 1.5, "gate_width": 3.0, "open": []},
 			"ditch": {"width": 1.2, "depth": 2.2, "gaps": [["west", -3.0, 3.0]]},
 			"parts": [
 				{"piece": "single_footbridge_stone", "at": [7.0, 0.0], "turn": 0, "scale": 2.0},
-				{"piece": "entrance_timber_gatehouse", "at": [-5.3, 0.0], "turn": 90, "scale": 3.0},
+				{"piece": "entrance_timber_gatehouse", "at": [-6.0, 0.0], "turn": 90, "scale": 1.6},
 				{"piece": "urgent_town_house_bree_row", "at": [-1.0, 3.3], "turn": 0, "scale": 0.36, "rise": 0.3},
 				{"piece": "urgent_town_house_bree_row", "at": [3.0, 3.2], "turn": 315, "scale": 0.36, "rise": 0.4},
 				{"piece": "urgent_town_house_bree_row", "at": [1.9, -3.1], "turn": 0, "scale": 0.46},
