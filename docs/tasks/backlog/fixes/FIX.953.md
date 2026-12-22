@@ -8,6 +8,8 @@ renamed_from: []
 owner: "unassigned"
 landed: "a233975447 2026-12-06"
 stage: "shots"
+requests: []
+dropped_requests: ["FIX.922"]
 ---
 
 # FIX.953 — Legend home 110118 (Chamber of Lightning) drawn as a bare brown box behind 105224's north arch
@@ -66,3 +68,7 @@ the north arch is no bare brown box. No `landed:`: capture by id.
 ## Audit 2026-12-20
 
 Recorded verified ancestor `a233975447` (on `origin/main` in `bake1218b`) and staged `shots` for picture verification.
+
+## Request link 2026-12-22
+
+a session found this fault in its own pictures while checking FIX.922; no player reported it (requests none. dropped FIX.922, which held camera unclear: the text of FIX.922 names MAPEDIT.1358; say whose request it is with task_index.py set FIX.922 --request=ID, or --drop-request=ID --note=WHY where it is only quoted)
