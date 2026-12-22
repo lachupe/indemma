@@ -10,6 +10,7 @@ landed: "7e020ce61d33 2026-12-20"
 stage: "shots"
 branch: "claude/fix-1120-tree-platform-fe48e1"
 stage_note: "landed 2026-12-20; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
+requests: ["05102f786e267069f47e6a8f43737688"]
 ---
 
 # FIX.1120 — A tree's canopy stretched flat and floating over Sandy Ground (1158): the flying platform
@@ -149,3 +150,7 @@ whether the model is scaled to meet each deck (the code scales it today).
 ## Independent review
 
 Reviewer: ADR 0212 reviewer 7a01032b, 2026-12-19. Handed over at 7e020ce61d; the message names no separate SHA for the review. That is the landed commit. Verdict: LAND, in a review of the ownership rule (ADR 0212). Original: status board, message 67987a3d7527, from agy-463d.
+
+## Request link 2026-12-22
+
+the request's words, room and day are this ticket's own; the intake held it for this ticket (requests 05102f786e267069f47e6a8f43737688)
