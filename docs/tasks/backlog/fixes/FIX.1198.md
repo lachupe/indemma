@@ -1,7 +1,7 @@
 ---
 id: "FIX.1198"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -11,9 +11,8 @@ topic_plan: "docs/plan/loading-track.md"
 fast_check: "rig_pool smoke: close returns without a main-loop turn"
 deep_check: "a tour meeting a made-for and a notable mob: after_ready stays 0"
 landed: "56496e7b81b7 2026-12-17"
-stage: "live"
-branch: "fix/loading-next-1217"
-stage_note: "Coordinator \u00b7 identify builder with ticket_review.py attribute FIX.1198 --session=ID \u00b7 Coordinator \u00b7 scenario \u00b7 A tour that meets a made-for and a notable mob reads no body after the Loading step"
+implementers: ["f0ffa217-da62-406a-9669-09db27bf1a09"]
+review: {"reviewer": "independent reviewer (not named)", "day": "2026-12-17", "sha": "094e3f4fec", "verdict": "land", "check": ["kit_load_smoke", "architecture_smoke"], "source": "<storage>/reviews/loading-next-1217-review.md", "landed": "56496e7b81b7 2026-12-17", "topic": {}, "recorded_by": "de1f7735-7aa1-43a8-b8e6-bbcdf0609d17"}
 ---
 
 # FIX.1198 — Delete RigPool's second read path (load_threaded_request); bodies come from the Loading step
@@ -75,3 +74,13 @@ Blockers / unverified: none
 ## Independent review
 
 Reviewer: an independent reviewer (not named), 2026-12-17. Judged SHA: 094e3f4fec. It contains the landed commit 56496e7b81. Verdict: LAND, acceptance "met". The review covers PERF.127 (the models loaded at start) as well. Original: <storage>/reviews/loading-next-1217-review.md.
+
+## Independent review 2026-12-17 · 094e3f4fec · independent reviewer (not named)
+
+- reviewer: independent reviewer (not named)
+- day: 2026-12-17
+- sha: 094e3f4fec
+- verdict: land
+- check: kit_load_smoke, architecture_smoke
+- source: <storage>/reviews/loading-next-1217-review.md
+- recorded_by: de1f7735-7aa1-43a8-b8e6-bbcdf0609d17
