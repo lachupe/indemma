@@ -568,6 +568,36 @@
    ],
    "origin": "hand",
    "evidence": "MAPEDIT.683 (the user, 2026-11-13, at Castle Yard 5047: \"This whole place is a castle, ruined castle, with rubble and castle walls. I assume of numenor origin. This room and up of it too.\"); MAPEDIT.728 (the user, 2026-11-14, at Old Castle Gate 5048: \"There is an archway - a great one! But there is no wall, the archway should have walls next to it.\"); request REQ-40 of FIX.793 (the user, 2026-12-01, at Castle Yard 5047: \"walls loom from all sides. Replace this bushes and strange side-wall with proper numenorean ruin walls at least. Also north should be without opening around the gate\"): the ruin's wall on the closed sides of the yard and the gate and beside the gate. Undo: drop this line"
+  },
+  "mapedit403-stumps-west": {
+   "kind": "cliff",
+   "sides": [
+    "11482 west",
+    "11481 west",
+    "11480 west",
+    "11479 west"
+   ],
+   "origin": "hand",
+   "evidence": "MAPEDIT.403 (the user, 2026-11-07, at Field of Stumps 11482: \"this whole line to the south is missing a side to the west. there is no exit west!\"): the closed west sides of 11482, 11481, 11480 and 11479 one escarpment, the land beyond standing over them; the words of Scattered Woods 11419, northwest of 11482: \"Flanked to the south and west by a steep escarpment, the woods give shelter from the winds on plains beyond the ridge\". 11478 south of them already stands under risen land. Way `up` chosen by the map editor from those words, not by the user. Undo: drop this line.",
+   "way": "up"
+  },
+  "mapedit114-north-bruinen-east": {
+   "kind": "cliff",
+   "sides": [
+    "6981 east"
+   ],
+   "origin": "hand",
+   "evidence": "MAPEDIT.114 (the user, 2026-10-25, at North Bruinen 6981: \"east seems available\"; the user's look, 2026-11-02: \"Still looks quite available\"): no way east; its words \"the moors which rise up on the east side of the bank\": the closed east side a cut bank up to the moors. Way `up` from those words. Undo: drop this line.",
+   "way": "up"
+  },
+  "mapedit977-hollin-crown-east": {
+   "kind": "cliff",
+   "sides": [
+    "14551 east"
+   ],
+   "origin": "hand",
+   "evidence": "MAPEDIT.977 (the user, 2026-11-17, at Hills of Hollin 14551: \"exit east is missing blocking side\"): no way between 14551 and A Natural Crown 14550; 14551's words \"the rocky peak to the east\", and At the Base of the Natural Crown 14549, south of the crown: \"A steep climb it is, but you could probably make it\": the crown stands over the hills. Way `up` chosen by the map editor from those words, not by the user. Undo: drop this line.",
+   "way": "up"
   }
  }
 }

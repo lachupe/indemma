@@ -5654,6 +5654,16 @@
 			"author": "the user",
 			"made": "2026-12-21",
 			"request": "MAPEDIT.1365"
+		},
+		{
+			"id": "HS.1064",
+			"kind": "level",
+			"anchor": "116657",
+			"rooms": ["116659", "116657"],
+			"request": "MAPEDIT.1322",
+			"reason": "MAPEDIT.1322 (the user, 2026-12-01, at Reedy Plains near a Hill 116659: \"there is no exit north\"): 116659 stands at 12.66 over the ruins' bed north of it (10.41), so the closed side's thickets stand down the slope with their tops at the room's own floor. Its words: \"The flat ground here is covered with a carpet of short grass\": level with Grassy Plains 116657 (11.02), the way south. Stony Hill 116642 keeps its height (HS.59). Undo: remove this statement.",
+			"author": "map editor, mapedit-20261221-sides-rest",
+			"made": "2026-12-21"
 		}
 	]
 }
