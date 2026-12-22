@@ -33,6 +33,9 @@ Procedures are skills, commands are the manual, and task state lives in task rec
 - **No comments in the code.** Write none (GDScript, Python, shell, shaders, tests); delete the ones in code you change.
   The why goes in the commit message, the ticket, the ADR or `docs/`; names say the what. Only lines a tool reads
   stay (a test's `# tier:` header, a shebang, a lint or type directive).
+- **GDScript follows [the style page](docs/current/gdscript-style.md).** Read skill indemma-gdscript before writing or
+  reviewing a `.gd` file: Godot 4.7.2 only, typed, signals and calls by reference never by name, engine names from the
+  class reference never from memory. New code adds no old-way idiom.
 - **No quick fixes: solve the root cause.** Never a patch, a special case, a clamp, a retry or a loosened check that
   makes the symptom go away.
 
@@ -70,7 +73,8 @@ Procedures are skills, commands are the manual, and task state lives in task rec
 
 ## Boundaries
 
-- Godot 4.7.2, typed GDScript (C++ GDExtension only for optimization); Forward+, Mobile, Compatibility. No addons in what the
+- Godot 4.7.2, typed GDScript (C++ GDExtension only for optimization; see [GDScript style](docs/current/gdscript-style.md));
+  Forward+, Mobile, Compatibility. No addons in what the
   game runs or ships; a tool that helps debug or test may be added if it never ships and needs no editor for any test
   ([ADR 0220](docs/adr/0220-addons-only-for-debugging-and-testing.md)).
 - MUME text parsing and the protocol live in the shared C++ libraries, used by the embedded core and

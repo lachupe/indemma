@@ -39,6 +39,7 @@ Finishing a branch, the coordinator's batch and bake, the store and shipping.
 - indemma-gate-and-hand-over — a worker finishes a branch: tests, gate, push, PLEASE LAND.
 - indemma-run-batch — the coordinator's landing batch: package, bake, resume, land.
 - indemma-found-and-bake — the found layer and release bake; does a branch need a bake.
+- indemma-gdscript — write or review GDScript: the style page, engine API lookup, the diff scan, the gate.
 - indemma-store-and-machine — the store, packs, keep/ and storage/, machine.conf and slots.
 - indemma-where-files-go — repo, knowledge, store, keep/ or storage/ for a file.
 - indemma-profiling — fps, frame time and stutters: perf_quick, Tracy, perf tours.
