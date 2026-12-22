@@ -67,9 +67,9 @@ def checked(ways, ends, say=print, project=None):
 
 
 def require_land_answers(tx):
-    from bake.edge_land import way_side_pieces
-    if tx.step(way_side_pieces.BY)["code"] is None:
-        raise LookupError("step 6e (%s) has not run: no land has answered the edges" % way_side_pieces.BY)
+    from bake.edge_land import side_way_pieces
+    if tx.step(side_way_pieces.BY)["code"] is None:
+        raise LookupError("step 6e (%s) has not run: no land has answered the edges" % side_way_pieces.BY)
 
 
 def folder_stamp(folder, names):

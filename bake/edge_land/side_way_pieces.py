@@ -1,8 +1,7 @@
 from __future__ import annotations
 
-KIND = "way_side"
+KIND = "side_way"
 BY = "edge_land"
-WRITER_BEFORE = "way_land"
 EDGE_ROW = "side_row"
 PROSE = ("by", "disagree")
 

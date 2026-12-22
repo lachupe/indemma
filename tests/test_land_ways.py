@@ -13,7 +13,7 @@ import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
-from bake.edge_land import way_side_pieces  # noqa: E402
+from bake.edge_land import side_way_pieces  # noqa: E402
 from bake.shared.store import Store  # noqa: E402
 from bake.ways import land_ways, way_pieces, way_records  # noqa: E402
 
@@ -52,7 +52,7 @@ def store_of(test):
 def put(store, ends, sides):
     with store.tx() as tx:
         way_pieces.put(tx, json.loads(json.dumps(ends)))
-        way_side_pieces.put(tx, sides)
+        side_way_pieces.put(tx, sides)
         tx.set_step(way_pieces.BY, "ran")
     return [(kind, key) for kind, key in store.db.execute("SELECT kind, key FROM journal ORDER BY seq, kind, key")]
 
@@ -73,7 +73,7 @@ def before_the_layout(store, *, answered=True):
         tx.set_step(people_pieces.NAME, "ran")
         tx.set_step(layout_kinds.NAME, "ran")
         if answered:
-            tx.set_step(way_side_pieces.BY, "ran")
+            tx.set_step(side_way_pieces.BY, "ran")
 
 
 def laid(store, folder, stage, mode):
@@ -96,7 +96,7 @@ class LaidOut(unittest.TestCase):
             with self.subTest(mode=mode), self.assertRaisesRegex(LookupError, "6e"):
                 laid(store, folder, stage, mode)
         with store.tx() as tx:
-            tx.set_step(way_side_pieces.BY, "ran")
+            tx.set_step(side_way_pieces.BY, "ran")
         self.assertEqual(laid(store, folder, baked_layout.SEAT, "8s").args[0], "8s")
 
 

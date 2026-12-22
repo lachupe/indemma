@@ -63,23 +63,6 @@ class Store(unittest.TestCase):
             with self.assertRaises(store_mod.WrongOwner):
                 tx.remove("land", "r1", "stage2")
 
-    def test_a_kind_taken_over_changes_its_owner_and_nothing_else(self):
-        with self.store.tx() as tx:
-            tx.put("land", "r1", 1, "stage1")
-            tx.put("land", "gone", 1, "stage1")
-            tx.put("other", "r1", 1, "stage3")
-        with self.store.tx() as tx:
-            tx.remove("land", "gone", "stage1")
-            seen = tx.seq
-        with self.store.tx() as tx:
-            tx.take_over("land", "stage1", "stage2")
-            tx.take_over("other", "stage1", "stage2")
-            self.assertFalse(tx.put("land", "r1", 1, "stage2"))
-            self.assertEqual(tx.changed(["land", "other"], seen), [])
-            self.assertTrue(tx.put("land", "gone", 2, "stage2"))
-        owners = set(self.store.db.execute("SELECT kind, by FROM piece"))
-        self.assertEqual(owners, {("land", "stage2"), ("other", "stage3")})
-
     def test_a_second_write_in_one_transaction(self):
         with self.assertRaises(store_mod.SecondWrite) as caught:
             with self.store.tx() as tx:

@@ -1,6 +1,6 @@
 """The edges on the land (FEAT.517, FEAT.586): the edge table with each record that asked the land (the edge step's `land_if`,
 bake/edges/edge_pieces.py kind edge_land) answered by THIS bake's land, stored as `land_answer` pieces for the steps after the land's, and
-every way through a side (`way_side`): the edge's side row, or the row of the alternative the answers pick.
+every way through a side (`side_way`): the edge's side row, or the row of the alternative the answers pick.
 
     python3 -m bake.edge_land.transform_edge_land --map=M --stage=S [--store=P]
 
@@ -14,7 +14,7 @@ from __future__ import annotations
 import argparse
 import sys
 
-from bake.edge_land import land_cells_step, side_banks, way_side_pieces
+from bake.edge_land import land_cells_step, side_banks, side_way_pieces
 from bake.edges import edge_pieces
 from bake.inputs import input_view
 from bake.edge_land import answers as land_answers
@@ -30,12 +30,12 @@ from bake.shared import land_surface_pieces
 
 NAME = "edge_land"
 FACE_INPUTS = "edge_land.inputs"
-BY_EDGE = ("edge", way_side_pieces.EDGE_ROW, edge_pieces.LAND)
+BY_EDGE = ("edge", side_way_pieces.EDGE_ROW, edge_pieces.LAND)
 
 
 def inputs(stage):
     return ("room", "cell", "exit", "entry", layout_kinds.OUTPUT, layout_kinds.SPACE, layout_kinds.STOREY, layout_kinds.LAND, layout_kinds.ELEVATION,
-            "edge", way_side_pieces.EDGE_ROW, edge_pieces.LAND, edge_pieces.TABLE, land_cells_step.kind(stage), side_banks.kind(stage),
+            "edge", side_way_pieces.EDGE_ROW, edge_pieces.LAND, edge_pieces.TABLE, land_cells_step.kind(stage), side_banks.kind(stage),
             land_surface_pieces.kind(stage), props_kinds.ROOM, people_pieces.KIND, layout_kinds.STAIR)
 
 
@@ -125,7 +125,7 @@ def reuse(d, reader, context, say):
             answers = {q: reader.get(ANSWER, q) for q in saved[0]}
             if None in answers.values():
                 return
-        chosen, rows[source["key"]] = decided(reader, edge, entry, answers, reader.get(way_side_pieces.EDGE_ROW, edge))
+        chosen, rows[source["key"]] = decided(reader, edge, entry, answers, reader.get(side_way_pieces.EDGE_ROW, edge))
         if saved and chosen != saved[1]:
             changes[edge] = (saved[0], chosen)
             counts["answered"] += 1 if chosen else -1
@@ -133,9 +133,9 @@ def reuse(d, reader, context, say):
         d.put(FACE_INPUTS, "edge/" + edge, record)
     for key, row in rows.items():
         if row is None:
-            d.remove(way_side_pieces.KIND, key)
+            d.remove(side_way_pieces.KIND, key)
         else:
-            d.put(way_side_pieces.KIND, key, way_side_pieces.row_of(row))
+            d.put(side_way_pieces.KIND, key, side_way_pieces.row_of(row))
     if changes:
         d.put(FACE_INPUTS, FACES, old)
     put = d.done()
@@ -153,7 +153,7 @@ def run_step(store, map_path, stage, say=print, ask=None, *, ingested=False):
     reader = store.reader()
     if reader.get(edge_pieces.TABLE, "meta") is None:
         raise SystemExit("edge_land: the store holds no edge table (run bake/edges/transform_edges.py first)")
-    d = Dirty(NAME, inputs(stage), store=store, takes={way_side_pieces.KIND: way_side_pieces.WRITER_BEFORE})
+    d = Dirty(NAME, inputs(stage), store=store)
     context = faces_key(reader, stage, map_path, ingested)
     result = reuse(d, reader, context, say)
     if result is not None:
@@ -202,17 +202,17 @@ def run_step(store, map_path, stage, say=print, ask=None, *, ingested=False):
         moved += 1
     changed = 0
     stale = set(reader.keys(FACE_INPUTS)) - {FACES}
-    rows = reader.all(way_side_pieces.EDGE_ROW)
+    rows = reader.all(side_way_pieces.EDGE_ROW)
     for edge, entry in entries.items():
         chosen, rows[edge] = decided(reader, edge, entry, answers, rows.get(edge))
         changed += chosen
         stale.discard("edge/" + edge)
         d.put(FACE_INPUTS, "edge/" + edge, [entry["questions"], chosen])
-    sides = {row["key"]: way_side_pieces.row_of(row) for row in rows.values() if row is not None}
+    sides = {row["key"]: side_way_pieces.row_of(row) for row in rows.values() if row is not None}
     for key, row in sides.items():
-        d.put(way_side_pieces.KIND, key, row)
-    for key in set(reader.keys(way_side_pieces.KIND)) - set(sides):
-        d.remove(way_side_pieces.KIND, key)
+        d.put(side_way_pieces.KIND, key, row)
+    for key in set(reader.keys(side_way_pieces.KIND)) - set(sides):
+        d.remove(side_way_pieces.KIND, key)
     for key, view in reader.all(layout_kinds.OUTPUT).items():
         frame = local_frame(view)
         if frame:

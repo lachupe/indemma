@@ -176,7 +176,7 @@ from the cold proof of their split on 12-13; steps ported off Godot on 12-13 fro
 | 3 | edges | Python | 813 s | store room, exit, cell, entry, people, `layout_room`, `layout_space`, props | 14 store kinds |
 | 3r | rooms | Python, forked | 45-53 s | store room, exit, cell, entry, people, `layout_room`, props | `rooms.json.gz`/`.var` **E**; store `room_fact`, `room_fact_reads` |
 | 5 | the land | Python, forked tiles | 745 s | store masks, facts, relief, settle, census, `layout_room`, `people`, `layout_stair`, edge kinds | the 40 land files **E** (`recipe.LAND_FILES`); store `land_surface.land`, `side_ground`, `coarse_mark`, `world_meta.world`, `surface_doc.world`, `surface_inputs.world`, `hand_receipts.world`, land kinds, resume |
-| 6e | edges on the land | Python (`bake/layout_py`) | ~150 s | store `land_surface.land`, edge kinds, the land's cells and banks, props, `people`, `layout_stair` | store `land_answer`, `land_asked`, `way_side` |
+| 6e | edges on the land | Python (`bake/layout_py`) | ~150 s | store `land_surface.land`, edge kinds, the land's cells and banks, props, `people`, `layout_stair` | store `land_answer`, `land_asked`, `side_way` |
 | 6c | cave shell members | Python | 8 s | store answered edge kinds | store `shell_room`, `shell_frame` |
 | 6w | ways on the land | Python (`bake/layout_py`) | ~430 s | store `land_surface.land`, answered edge kinds, rooms, shell, props, `people`, `layout_stair` | store `land.baked_*`, `way_end` |
 | 7 | answered edges, side plan | Python | 68 s | store edge kinds, `land_answer`, `side_ground`, `coarse_mark` | `edges.json.gz`/`.var`, `sides.json` **E**; store `world_edges.world` |
@@ -381,8 +381,8 @@ One run of `bake/world_bake.py` (tier `release-land`, `--tile-pieces`). Its stag
   (`faces_key()`, `:70`, guarded by `Dirty`).
 - **Writes**: `land_answer`, `land_asked` (read by 6c and 7 with the edge table, `answered_edges.load_answered()`; 6w and 8s read the answers
   alone; no `edges_land.json.gz`);
-  `way_side`, every way through a side: the edge's side row, or the row of the alternative the answers pick, without its prose
-  (`way_side_pieces.py`; read by 7v, 7k and 8w).
+  `side_way`, every way through a side: the edge's side row, or the row of the alternative the answers pick, without its prose
+  (`side_way_pieces.py`; read by 7v, 7k and 8w).
 - **Redo**: a changed edge, side row or alternative that asks the land nothing new is checked alone, without the map, the land or the
   other edges (`reuse()`); everything else runs the whole step. Only a row that differs moves its piece.
 - **Trap**: the land was laid before the answers: 5's own coarse bodies and side plan do not see the banks and shores 7's do.
@@ -414,8 +414,8 @@ time, for the notches under the ledges' lanes (ADR 0523).
   and storey read from 5's `side_ground`.
 - **Writes**: `edges.json.gz` with its twin and as `world_edges.world` (7s, 7k, 8o, 8i and 8f read the piece), `sides.json`.
 - **Redo**: the whole map each time it runs.
-- **Traps**: the side plan needs the ridges 5 laid the land by (both read the same desolation record). The kinds of the second
-  pass that no step writes any more (`answered_sides.RETIRED`) are read and removed by each run.
+- **Traps**: the side plan needs the ridges 5 laid the land by (both read the same desolation record). The kinds that no step writes
+  any more, the second pass's and `way_side` (now 6e's `side_way`), are read and removed by each run (`answered_sides.RETIRED`).
 
 ### 7p, 7v, 7c, 7y, 7s, 7k: what stands on the land
 

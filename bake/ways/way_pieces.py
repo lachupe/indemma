@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from bake.edge_land import way_side_pieces
+from bake.edge_land import side_way_pieces
 
 END = "way_end"
 READS = "way_reads"
@@ -36,4 +36,4 @@ def doc(tx, schema):
         return None
     ends = tx.all(END)
     return {"schema": schema, "tool": "bake/ways/land_ways.py", "ends": {k: ends[k] for k in sorted(ends)},
-            "sides": {"rows": tx.all(way_side_pieces.KIND), "schema": schema}}
+            "sides": {"rows": tx.all(side_way_pieces.KIND), "schema": schema}}

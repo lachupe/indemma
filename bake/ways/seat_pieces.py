@@ -14,9 +14,9 @@ ANCHOR = "end"
 
 
 def stage_kinds():
-    from bake.edge_land import way_side_pieces
+    from bake.edge_land import side_way_pieces
     from bake.ways import gate_pieces, shell_pieces, wall_pieces, way_pieces
-    return (way_pieces.END, way_side_pieces.KIND, gate_pieces.KIND, wall_pieces.KIND) + shell_pieces.KINDS
+    return (way_pieces.END, side_way_pieces.KIND, gate_pieces.KIND, wall_pieces.KIND) + shell_pieces.KINDS
 
 
 def inputs():

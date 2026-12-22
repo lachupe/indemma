@@ -308,7 +308,7 @@ A set does not depend on what the process ran before. `python3 -m bake.tools.cod
 that holds a folder it must never hold (a cave-shell file in land, water, planes, paint, surface or the windows).
 
 **Way records as pieces** (the ways port, 2026-12-11; the user: "The pythin scripts must be writing directly into store"): no Python step
-rewrites ways.json.gz. The ends of step 6w (`way_end`) and the ways through a side of step 6e (`way_side`) are the base; each later writer puts its own kind, keyed by room or side row,
+rewrites ways.json.gz. The ends of step 6w (`way_end`) and the ways through a side of step 6e (`side_way`) are the base; each later writer puts its own kind, keyed by room or side row,
 read-on-write: the ring gates `way_gate` (planes stage), the face walls `way_wall` (side stage), the cave shell's `way_shell_seat`,
 `way_shell_window` and `way_shell_crossing`, the seat on the final land `way_ground_seat` and `way_height` (step 8s).
 `bake/ways/way_records.py` `taken()` lays them over the base in that order; `bake/ways/way_export.py` writes the game's file and its twin

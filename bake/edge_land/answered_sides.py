@@ -15,7 +15,7 @@ from bake.sockets import gem_fronts
 PLANES = ("code", "ctx", "ledge", "order", "plane", "room", "room_planes.solve", "room_planes.solve.code", "tile", "tile_in",
           "join_sheet.code", "join_sheet.sheet", "join_window.code", "join_window.window") + tuple(
     "join.%s%s" % (part, end) for part in ("banks", "decks_banks", "mouths", "ways") for end in ("", ".code"))
-RETIRED = ("land_snapshot", "ledge_course", "planes.land.join.ways", "planes.land.join.ways.code") + tuple("planes.world." + part for part in PLANES) + tuple(
+RETIRED = ("way_side", "land_snapshot", "ledge_course", "planes.land.join.ways", "planes.land.join.ways.code") + tuple("planes.world." + part for part in PLANES) + tuple(
     "%s%s%s" % (kind, stage, end) for kind in ("land_cells", "side_bank") for stage in ("", ".world") for end in ("", ".code"))
 
 

@@ -180,7 +180,7 @@ class Records(unittest.TestCase):
         import gzip
         import tempfile
 
-        from bake.edge_land import way_side_pieces
+        from bake.edge_land import side_way_pieces
         from bake.shared.store import Store
         from bake.ways import seat_pieces, way_export, way_pieces
         folder = tempfile.TemporaryDirectory()
@@ -192,7 +192,7 @@ class Records(unittest.TestCase):
         self.addCleanup(store.close)
         with store.tx() as tx:
             way_pieces.put(tx, json.loads(json.dumps(ends)))
-            way_side_pieces.put(tx, {"a|b": {"drawer": "kit"}})
+            side_way_pieces.put(tx, {"a|b": {"drawer": "kit"}})
             tx.set_step(way_pieces.BY, "ran")
         given = way_records.read(seated_path)
         shell = way_records.taken(store, "shell")

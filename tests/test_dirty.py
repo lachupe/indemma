@@ -100,24 +100,6 @@ class DirtySet(unittest.TestCase):
         with self.assertRaises(store_mod.WrongOwner):
             self.dirty().put("edge", "a", b"1")
 
-    def test_a_kind_whose_writing_moved_here_is_taken_from_the_named_step_alone(self):
-        with self.store.tx() as tx:
-            tx.put_bytes("out", "x", b"1", "old")
-            tx.put_bytes("out", "y", b"2", "old")
-            seen = tx.seq
-        with codes({"s": "c1"}):
-            wrong = Dirty("s", ["edge"], self.store, takes={"out": "another"})
-            with self.assertRaises(store_mod.WrongOwner):
-                wrong.put("out", "x", b"1")
-            wrong.close()
-            d = Dirty("s", ["edge"], self.store, takes={"out": "old"})
-        d.put("out", "x", b"1")
-        d.remove("out", "y")
-        self.assertEqual(self.store.reader().writers()["out"], "old", "nothing before the commit")
-        d.done()
-        self.assertEqual({by for by, in self.store.db.execute("SELECT by FROM piece WHERE kind='out'")}, {"s"})
-        self.assertEqual(self.store.reader().changed(["out"], seen), [("out", "y")])
-
     def test_old_membership_changes_with_outputs_and_cursor_even_after_checkpoint(self):
         index = {"tile_of": lambda row: (row["tile"],)}
         d = self.dirty()

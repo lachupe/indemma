@@ -3,7 +3,7 @@ reproducible"): the edge step's table, whose records asked the land (`land_if`),
 are all "no land" stays, one whose answers match an alternative takes it and its side row, the answered table has no `land_if` and its
 counts follow; the answers are pieces of the step's own kind and the change log names only those that moved. The bank and sea answers
 are read from a land folder; the face answers are given (faces_of() lays the 6e layout out on the land in a bake) and asked again
-only when the face questions or the land moved. The ways through a side (way_side) are the answered table's side rows without their prose,
+only when the face questions or the land moved. The ways through a side (side_way) are the answered table's side rows without their prose,
 after a whole run and after one that rechecks only the changed edges.
 
     python3 -m unittest tests.test_transform_edge_land
@@ -22,8 +22,9 @@ from bake.props import kinds, pieces  # noqa: E402
 from test_transform_rules import write_inputs  # noqa: E402
 from bake.land_fixture import write_land  # noqa: E402
 from bake.edge_land import answered_edges as ae
+from bake.edge_land import answered_sides
 from bake.edge_land import transform_edge_land as tel
-from bake.edge_land import way_side_pieces
+from bake.edge_land import side_way_pieces
 from bake.edges import edge_pieces
 from bake.inputs import room_reading
 from bake.shared import keys as keys_mod  # noqa: E402
@@ -396,7 +397,7 @@ OPENED = "1:east|2:west"
 ASKED = "2:east|3:west"
 OPENED_PIECE = "mume:101:east|mume:102:west"
 ASKED_PIECE = "mume:102:east|mume:103:west"
-OLD_WRITER = "way_land"
+OLD_KIND, OLD_WRITER = "way_side", "way_land"
 
 
 def said_table():
@@ -412,7 +413,7 @@ class WaySides(unittest.TestCase):
     setUp, write_land, put, put_props, run_step = Step.setUp, Step.write_land, Step.put, Step.put_props, Step.run_step
 
     def sides(self):
-        return self.store.reader().all_bytes(way_side_pieces.KIND)
+        return self.store.reader().all_bytes(side_way_pieces.KIND)
 
     def of_the_table(self):
         rows = ae.load_answered(self.inputs[0], store_file=self.path)["sides"]["rows"]
@@ -434,7 +435,7 @@ class WaySides(unittest.TestCase):
             return self.run_step()
 
     def moved_since(self, seq):
-        return [key for _kind, key in self.store.reader().changed([way_side_pieces.KIND], seq)]
+        return [key for _kind, key in self.store.reader().changed([side_way_pieces.KIND], seq)]
 
     def test_the_ways_are_the_answered_tables_rows_without_their_prose(self):
         self.put(said_table())
@@ -445,7 +446,7 @@ class WaySides(unittest.TestCase):
         self.assertIn(b'"opening":{"height":2.5,"width":2}', held[OPENED])
         self.assertIn(b'"opening":{"height":3.0,"width":3}', held[ASKED])
         self.assertNotIn(b'"by"', b"".join(held.values()))
-        self.assertEqual(self.store.reader().writers()[way_side_pieces.KIND], tel.NAME)
+        self.assertEqual(self.store.reader().writers()[side_way_pieces.KIND], tel.NAME)
 
     def test_a_moved_answer_takes_the_row_of_its_alternative_away_and_brings_it_back(self):
         self.put(said_table())
@@ -507,62 +508,70 @@ class WaySides(unittest.TestCase):
         self.assertEqual(sorted(self.sides()), [ASKED])
         self.assertEqual(self.sides(), self.of_the_table())
 
-    def written_by_the_ways_step(self):
-        """The store as the code before left it: the ways through a side are step 6w's, one of them long gone, one no edge has any more."""
+    def baked_by_the_code_before(self):
+        """The store as the code before left it: step 6w's rows under the old name, one of them of an edge that is gone, and none under the new."""
         from bake.shared import code_ran, manifest
         self.put(said_table())
         self.run_step()
         with self.store.tx() as tx:
-            tx.db.execute("UPDATE piece SET by=? WHERE kind=?", (OLD_WRITER, way_side_pieces.KIND))
-        with self.store.tx() as tx:
-            tx.put(way_side_pieces.KIND, "9:east|", {"kind": "open"}, OLD_WRITER)
-            tx.put(way_side_pieces.KIND, "8:east|", {"kind": "open"}, OLD_WRITER)
+            tx.db.execute("DELETE FROM piece WHERE kind=?", (side_way_pieces.KIND,))
+            tx.put(OLD_KIND, OPENED, {"kind": "open"}, OLD_WRITER)
+            tx.put(OLD_KIND, "9:east|", {"kind": "open"}, OLD_WRITER)
             code = code_ran.keep(tx, tel.NAME, {"bake/edge_land/transform_edge_land.py": "the code before"})
             tx.set_step(tel.NAME, code + "|" + manifest.static_code(tel.NAME))
+
+    def retire(self):
         with self.store.tx() as tx:
-            tx.remove(way_side_pieces.KIND, "8:east|", OLD_WRITER)
+            return tx.retire(answered_sides.RETIRED)
 
-    def owners(self):
-        return {by for by, in self.store.db.execute("SELECT by FROM piece WHERE kind=?", (way_side_pieces.KIND,))}
+    def old_rows(self):
+        return self.store.reader().keys(OLD_KIND)
 
-    def test_the_first_run_on_a_store_of_the_ways_step_takes_the_pieces_over(self):
-        self.written_by_the_ways_step()
-        self.assertEqual(self.owners(), {OLD_WRITER})
-        before = self.store.reader().seq_now()
+    def test_a_store_of_the_code_before_gets_the_new_rows_and_loses_the_old(self):
+        self.baked_by_the_code_before()
         self.assertFalse(self.run_step()["read_back"])
-        self.assertEqual(self.owners(), {tel.NAME})
-        self.assertEqual(self.moved_since(before), ["9:east|"], "equal rows wake no reader")
         self.assertEqual(self.sides(), self.of_the_table())
-        self.edit(gone=[("side_row", OPENED_PIECE)])
-        self.run_short()
-        self.assertEqual(sorted(self.sides()), [ASKED])
+        self.assertEqual(self.old_rows(), [OPENED, "9:east|"], "only the retiring step takes them away")
+        self.assertEqual(self.retire(), 2)
+        self.assertEqual(self.old_rows(), [])
+        self.assertEqual(sorted(self.sides()), [OPENED, ASKED])
+        self.assertEqual({by for by, in self.store.db.execute("SELECT by FROM piece WHERE kind=?", (OLD_KIND,))}, {OLD_WRITER})
 
-    def test_a_first_run_that_stops_leaves_the_store_as_it_was_and_the_next_takes_it_over(self):
+    def test_a_branch_of_the_code_before_may_bake_on_the_same_store_again(self):
+        self.baked_by_the_code_before()
+        self.run_step()
+        self.retire()
+        with self.store.tx() as tx:
+            self.assertTrue(tx.put(OLD_KIND, OPENED, {"kind": "shut"}, OLD_WRITER))
+        before = self.store.reader().seq_now()
+        self.assertTrue(self.run_step()["read_back"])
+        self.assertEqual(self.moved_since(before), [])
+        self.assertEqual((self.old_rows(), self.sides()), ([OPENED], self.of_the_table()))
+        self.assertEqual(self.retire(), 1)
+        self.assertEqual(self.old_rows(), [])
+
+    def test_a_first_run_that_stops_leaves_the_store_as_it_was_and_the_next_puts_the_rows(self):
         from unittest import mock
         from bake.shared import code_ran
-        self.written_by_the_ways_step()
-        held = self.sides()
+        self.baked_by_the_code_before()
         with mock.patch.object(code_ran.Kept, "settle", side_effect=InterruptedError), self.assertRaises(InterruptedError):
             self.run_step()
-        self.assertEqual((self.owners(), self.sides()), ({OLD_WRITER}, held))
+        self.assertEqual((self.old_rows(), self.sides()), ([OPENED, "9:east|"], {}))
         self.run_step()
-        self.assertEqual(self.owners(), {tel.NAME})
         self.assertEqual(self.sides(), self.of_the_table())
 
-    def test_the_ways_step_runs_after_it_and_leaves_its_pieces(self):
-        from bake.ways import way_pieces
-        self.written_by_the_ways_step()
-        self.run_step()
-        held = self.sides()
-        with self.store.tx() as tx:
-            way_pieces.put(tx, {"1": {"up": {"way": "ladder"}}})
-        self.assertEqual((self.owners(), self.sides()), ({tel.NAME}, held))
+    def test_the_old_name_is_retired_by_one_step_after_the_new_rows_are_put(self):
+        from bake import recipe, step_folders
+        order = list(recipe.RELEASE_STEPS)
+        self.assertEqual([tag for tag in order if OLD_KIND in step_folders.kind_writes(tag)], ["7"])
+        self.assertEqual([tag for tag in order if OLD_KIND in step_folders.kind_reads(tag)], ["7"])
+        self.assertGreater(order.index("7"), order.index("6e"))
 
     def test_every_step_that_reads_the_ways_runs_after_it(self):
         from bake import recipe, step_folders
         order = list(recipe.RELEASE_STEPS)
-        self.assertEqual([tag for tag in order if way_side_pieces.KIND in step_folders.kind_writes(tag)], ["6e"])
-        readers = [tag for tag in order if way_side_pieces.KIND in step_folders.kind_reads(tag)]
+        self.assertEqual([tag for tag in order if side_way_pieces.KIND in step_folders.kind_writes(tag)], ["6e"])
+        readers = [tag for tag in order if side_way_pieces.KIND in step_folders.kind_reads(tag)]
         self.assertTrue({"7v", "7k", "8w"} <= set(readers))
         self.assertTrue(all(order.index(tag) > order.index("6e") for tag in readers), readers)
 
