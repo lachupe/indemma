@@ -50,6 +50,8 @@ KEPT_LOSSLESS = {
     "*/Textures/colormap.png": "a kit's palette atlas of flat colour cells: mipmaps and 4x4 blocks bleed neighbouring cells; 1 MB each",
     "props/quaternius-pirate-kit/Ship_*_Atlas_Pirate.png": "a 32x32 palette atlas: nothing to save, blocks would mix its cells",
 }
+LOSSY = (("compress/mode", "1"), ("compress/lossy_quality", "0.9"))
+PAINTED = ("murals/*.jpg", "murals/*.png")
 DATA_MAP = re.compile(r"(?i)albedo_height|normal")
 CODE_PICTURE = re.compile(r'res://(assets/[^"%<>*]+\.(?:png|jpg|webp))"')
 
@@ -230,6 +232,27 @@ def breaks(settings, is_normal, hq=False, chosen_counts=True):
     return broken
 
 
+def lossy(text):
+    for key, value in LOSSY:
+        text = text if setting(text, key) is not None else text.rstrip("\n") + "\n%s=\n" % key
+        text = re.sub(r"(?m)^%s=.*$" % re.escape(key), "%s=%s" % (key, value), text)
+    return text
+
+
+def painted(root, base):
+    """The wall paintings (PAINTED) not imported LOSSY: each a painted picture drawn on a flat panel, kept lossless at four times
+    its .jpg by Godot's default. At 0.9 no pixel in a hundred is off by more than 7 of 255 (FIX.1231)."""
+    found = []
+    for pattern in PAINTED:
+        for picture in sorted(root.glob(pattern)):
+            settings = picture.with_name(picture.name + ".import")
+            if picture.is_relative_to(base) and settings.exists():
+                broken = [key for key, value in LOSSY if setting(settings.read_text(), key) != value]
+                if broken:
+                    found.append((picture, broken, False))
+    return found
+
+
 def models(root, only=None):
     base = pathlib.Path(only) if only else root
     for model in sorted([*base.rglob("*.glb"), *base.rglob("*.gltf")]):
@@ -296,7 +319,7 @@ def scan(root, only=None):
         broken = breaks(settings, False, is_data or wants_hq(picture), chosen_counts=False)
         if broken:
             findings.append((picture, broken, False))
-    return findings, strays, missing
+    return findings + painted(root, base), strays, missing
 
 
 def compress_pictures(model):
@@ -342,7 +365,9 @@ def main():
         for picture, _, is_normal in findings:
             settings = picture.with_name(picture.name + ".import")
             hq = wants_hq(picture) or picture in data_maps
-            settings.write_text(rewrite(settings.read_text(), is_normal, res_path(picture), hq))
+            text = settings.read_text()
+            flat = any(picture.match(pattern) for pattern in PAINTED)
+            settings.write_text(lossy(text) if flat else rewrite(text, is_normal, res_path(picture), hq))
         print("fixed %d .import files (%d normal maps); %d strays, %d without .import" % (
             len(findings), sum(1 for f in findings if f[2]), len(strays), len(missing)))
         return 0
