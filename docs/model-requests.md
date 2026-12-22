@@ -6,6 +6,8 @@ See [model production](current/model-process.md) for the workflow from request t
 
 The private [knowledge repository](https://github.com/lachupe/indemma-knowledge) holds prompts in
 `generations/image-batches/` and studies in `readings/`. Link to the exact source revision.
+Rows naming `docs/meshy-generation-list.md`, `docs/meshy_moria.md`, `docs/statues/` or
+`docs/tripo-generation-list.md` cite documents at Git tag `docs-archive-2026-10-21`.
 Historical batch labels without links identify references missing from that repository.
 Use `python3 tools/store_paths.py knowledge` to locate the local checkout.
 
