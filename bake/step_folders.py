@@ -46,7 +46,7 @@ import sys
 import time
 
 from bake import recipe
-from bake.shared import common, found_layer, manifest, overlay_defaults, paths, pool_size, reads
+from bake.shared import common, fault, found_layer, manifest, overlay_defaults, paths, pool_size, reads
 
 STORE = "store"
 DATA = "data"
@@ -1565,6 +1565,9 @@ def main(argv=None):
     a = parser.parse_args(argv)
     if a.what == "try-all" and a.cold and not a.start:
         parser.error("try-all --cold needs --from=TAG: the steps whose reuse records it forgets")
+    if a.what in ("run", "try", "try-all", "recalculate") and os.environ.get(fault.ENV):
+        print("step_folders: refused with %s set: only a look-ahead passes a fault, and it starts its steps itself" % fault.ENV, file=sys.stderr)
+        return 5
     if a.what == "recalculate":
         return try_all(a.work, start=a.step or a.start, stop=a.step, map_path=a.map, cold=True, recalculate=True)
     if a.what == "run":

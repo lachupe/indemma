@@ -9,11 +9,14 @@ Exit 0 when every check holds, 1 when one fails. With --out, a pass stamps DIR a
 verified, its own process: the stamp's writer is no code of the verify)."""
 from __future__ import annotations
 
+import contextlib
 import hashlib
+import io
 import json
 import math
 import os
 import sys
+import traceback
 import zlib
 from typing import NamedTuple
 
@@ -30,7 +33,7 @@ from bake.inputs import hand_receipts
 from bake.inputs.hand_readers import read_hand_summits, read_land_extras
 from bake.shared.manifest import outputs_off
 from bake.planes.mouth_faults import mouth_faults
-from bake.sockets import waterway
+from bake.shared import channel
 from bake.verification.place_checks import verify_places, verify_standing_houses
 from bake.land.settle import DECK_UNDERSIDE, deck_end_gap, passage_floor
 from bake.land.story import STORY_CAP, ground_at, stacked_storeys, storey_seat
@@ -259,8 +262,6 @@ class Verdicts:
     def run(self, name, fn, records, code=""):
         """The check `name` (fn() appends to `records` and prints): its verdict back where the files of its making (surface_resume.making()) are
         unchanged, else run and kept."""
-        import contextlib
-        import io
         import sys
         entry = self.kept.get(name)
         if self._fresh(entry, code):
@@ -310,6 +311,47 @@ class Judged(Verdicts):
 
     def done(self):
         self.d.close()
+
+
+class Present(Judged):
+    """The checks of a folder that lacks the files `absent` and the piece kinds `unwritten` (their steps crashed in a look-ahead). A check runs
+    and is judged only when it asked for none of them; the others are named. A check that breaks by itself fails. Nothing is kept."""
+
+    def __init__(self, absent, unwritten, **named):
+        super().__init__(**named)
+        self.absent, self.unwritten = set(absent), set(unwritten)
+
+    def run(self, name, fn, records, code=""):
+        from bake.shared import store
+        first, said, broke = len(records), io.StringIO(), ""
+        with store.recording() as kinds:
+            try:
+                with surface_resume.making(name) as (made, _record), contextlib.redirect_stdout(said):
+                    fn()
+            except Exception:
+                broke = traceback.format_exc()
+        asked = {os.path.relpath(path, self.folder) for _kind, path in made.reads} if self.folder else set()
+        lost = sorted((asked & self.absent) | (kinds.read & self.unwritten))
+        if lost:
+            del records[first:]
+            say("      %s: not judged, no step made %s" % (name, " ".join(lost)))
+            self.reused.append(name)
+            return
+        sys.stdout.write(said.getvalue() + broke)
+        if broke:
+            line = "%s: the check broke: %s" % (name, broke.splitlines()[-1])
+            say("FAIL: " + line)
+            records.append({"check": name, "ok": False, "count": None, "line": line})
+        self.ran.append(name)
+
+
+def asked_present(folder, absent, unwritten=(), exported=False, stage=RELEASE):
+    """The checks of `stage` on `folder` that need none of `absent` and `unwritten` (Present); True when all of them hold."""
+    pieces = Present(absent, unwritten, stage=stage)
+    rows = verify_fine(folder, pieces=pieces, exported=exported)
+    pieces.done()
+    say("      verify of what is there: %d checks judged, %d not: %s" % (len(pieces.ran), len(pieces.reused), " ".join(pieces.reused)))
+    return all(row["ok"] for row in rows)
 
 
 def verify_fine(folder, quiet=False, pieces=None, exported=False):
@@ -430,7 +472,7 @@ def _verify_fine(folder, pieces, exported=False):
             for key, plate in plates.items():
                 if plate.get("kind") == "bridge" or key in skip:
                     continue
-                if "water" in plate or is_deck(plate) or waterway.on_slab(plate):
+                if "water" in plate or is_deck(plate) or channel.on_slab(plate):
                     continue
                 fx = (plate["c"][0] - box["west"] + 0.5) * FINE - 0.5
                 fy = (box["north"] + 0.5 - plate["c"][1]) * FINE - 0.5

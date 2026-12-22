@@ -28,13 +28,16 @@
 # A stop (SIGTERM, SIGHUP, SIGINT where not ignored) is passed to the running step's runner as SIGTERM and waited for: the step commits what
 # it finished (bake/shared/dirty.py), the run is kept as failed and resumes with --resume. A second stop kills the step.
 #
+# After a red step the look-ahead starts (bake/look_ahead.py): the later steps in a throwaway copy, for the list of what else is wrong. The run
+# kept here is not touched by it and resumes as ever; the next --run or landing stops it as soon as its turn comes. A trial (--out) has none.
+#
 # Exit: 0 every step ran (or the dry run), 1 a step failed, 5 usage, 75 refused beside a landing package, 143 stopped.
 set -uo pipefail
 cd "$(dirname "$0")/.."
 export PYTHONHASHSEED=0
 source ./map.conf
 source tools/machine.sh
-pf_set="$(env | sed -n 's/^\(PF_[A-Za-z0-9_]*\|INDEMMA_TREE_TRIAL\)=.*/\1/p' | tr '\n' ' ')"
+pf_set="$(env | sed -n 's/^\(PF_[A-Za-z0-9_]*\|INDEMMA_TREE_TRIAL\|BAKE_LOOK_AHEAD\)=.*/\1/p' | tr '\n' ' ')"
 [[ -z "$pf_set" ]] || { echo "release.sh: refusing to run with $pf_set set in the environment (unset it; the bake's tuning lives in code)" >&2; exit 5; }
 run=0 map="$MUME_MAP" out="" push=1 verify=1 resume="" from="" manual="" kept_record="" dry_work=""
 argv=("$@")
@@ -84,6 +87,7 @@ if (( run )) && [[ "${BAKE_LOCK_HELD:-}" != 1 ]]; then
   flock -n 9 || { echo "release.sh: waiting for the bake lock $lock (another bake runs)"; flock 9; }
   export BAKE_LOCK_HELD=1
 fi
+(( ! run )) || python3 -m bake.look_ahead stop >&2 || echo "release.sh: the look-ahead was not stopped (above); it can change nothing here" >&2
 if (( run )); then
   ready_or_stop "$SCRATCH/release-ready-$$.txt" release.sh || exit $?
 fi
@@ -109,6 +113,8 @@ finish() {
   if kept="$(python3 -m bake.step_folders keep "--work=$work" "--tag=$current_tag" "--title=$current_title" \
     "--label=$(basename "$(realpath -m "$target")")" ${kept_record:+"--record=$kept_record"} -- "${argv[@]}")"; then
     echo "release bake: the failed run is kept in $kept (failed.json); nothing placed, nothing pushed; continue it: $(resume_line "$kept")" >&2
+    (( trial )) || python3 -m bake.look_ahead start "--kept=$kept" "--tag=$current_tag" "--map=$map" $( (( stopped )) && echo --stopped) >&2 \
+      || echo "release bake: the look-ahead did not start (above); the kept run is untouched" >&2
   else
     echo "release bake: the failed run could not be kept; its folder is $work" >&2
   fi

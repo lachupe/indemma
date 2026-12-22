@@ -490,6 +490,16 @@ each tag with the code its command runs and what it reads and writes.
 - **Resumed.** `bake/release.sh --run --resume=DIR [the same options]` runs the steps of DIR again, each skipped when done.
   `--from=TAG` removes TAG's folder and the later folders. The store keeps its transformer cursors. `--from=TAG --manual` (the operator's override) also takes every step before TAG that finished in DIR as it is, printing the
   reason it would run again.
+- **Looked ahead.** After a red step `release.sh` starts `bake/look_ahead.py` on the kept run and ends (BAKE.173). It copies the piece store
+  and the run folder into `<storage>/look-ahead/<run>/copy/` under the bake lock, lets the lock go, and runs the red step and every later one
+  up to the verify there, in one `bwrap` that can write only that folder and the Godot slots; `.godot` and the shared caches lie under an
+  overlay. What it saw grows in `<storage>/look-ahead/<run>/faults.txt`: `RED` (the step's own judgement, told and passed), `CRASHED`, `left
+  out` (it reads what a crashed step never made) or `held`, and which of them read the first red one. Each verify then judges only those of
+  its checks whose files are there (`verify --absent`). The copy is deleted at the end; the list goes to the coordinator on the board. It never
+  starts when nothing judged lies behind the fault (up to step 5, or 10), after a stop, for a trial, with less than 20 GB of disk left after
+  the copy, or short of memory; the log says which. The next `release.sh --run`, `land_package.sh` or `land.sh` that tests or bakes ends it
+  as soon as its turn comes (`python3 -m bake.look_ahead stop`), so with a package in the queue the list stays short. Its steps read the
+  checkout as it is: the list says when that changed meanwhile. The resume knows nothing of it.
 - **Try one step.** `python3 -m bake.step_folders try TAG --work=DIR` runs one step as release.sh would, its in/ from DIR's earlier steps.
 
 `tools/land.sh --bake --bake-resume=DIR [--bake-from=TAG [--bake-manual]]` passes the resume on, `--bake-record=FILE` the record;

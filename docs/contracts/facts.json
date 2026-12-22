@@ -15060,6 +15060,7 @@
     "bake/ways/plate_fit.py",
     "bake/verification/checks.py",
     "bake/shape_checks.py",
+    "bake/layout_py/ground_choice.py",
     "tools/height_invariants.py"
    ],
    "mirrors": [],
@@ -15068,7 +15069,7 @@
     "tests/test_place_checks.py",
     "tests/test_way_plate_fit.py"
    ],
-   "drawn_check": "bake/verification/checks.py surface_floors(): every plate's floor is the land at its centre unless waterway.on_slab(); bake/verification/place_checks.py standing_house_faults(): no way down over the river",
+   "drawn_check": "bake/verification/checks.py surface_floors(): every plate's floor is the land at its centre unless channel.on_slab(); bake/verification/place_checks.py standing_house_faults(): no way down over the river",
    "ticket": "MAPEDIT.1505",
    "state": "settled"
   }

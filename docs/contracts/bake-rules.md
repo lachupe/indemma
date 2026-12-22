@@ -63,7 +63,12 @@ alone when the results of the steps before it are kept.
 
 **1.8 A step fails loudly.** A missing or broken input stops the bake and names the file or room. Never an empty result, a default or
 a guess in its place.
-*Held in part by* `test_found_layer_sum.NoFallback` and the runner, for declared files. *From* 0462, 0464.
+A real bake ends at its first red step and is resumed there. The faults behind it are found by the look-ahead (`bake/look_ahead.py`): the
+later steps in a throwaway copy of the store and the run folder. Only its list comes back, never a file, a piece or a verdict. A step that
+judges its own whole result says so through `fault.tell()` (`bake/shared/fault.py`), and only such a step: a real bake stops there with the
+step's own words, a look-ahead writes them down and goes on. Everything else stays an exception.
+*Held in part by* `test_found_layer_sum.NoFallback`, `test_look_ahead.Places`, `test_look_ahead.InItsSandbox` and the runner, for declared
+files. *From* 0462, 0464.
 
 ## 2. What a step may read and write
 

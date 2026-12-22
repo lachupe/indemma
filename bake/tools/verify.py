@@ -3,10 +3,13 @@ It calls the bake's readers; no step of the bake imports it (tests/test_step_cod
 (Verdicts), reused where the recorded calculation and every file it read are unchanged.
 
     python3 -m bake.tools.verify DIR [--layout-exported] [--stage=STAGE] [--out OUT]
+    python3 -m bake.tools.verify DIR --stage=STAGE --absent [NAME...] [--unwritten KIND...]
 
 The release judges in six steps, each behind the last writer of what its checks read, so that a fault stops the bake there: 3y (rooms) after the
 edges and the rooms, 7y (land), 7sy (sides), 7ky (caves), 8y (pieces: the ways, the hand receipts, the layout) before the first Godot step, and
 10 (release) the far levels and the manifest, with the verdicts of all the others read back. Without --stage every check runs.
+--absent is a look-ahead's after a crash (bake/look_ahead.py): the files of DIR, and the piece kinds (--unwritten), that a crashed step never
+made. A check of STAGE that asks for one of them is named and not judged; no verdict is kept or read back and nothing is stamped.
 
 Exit 0 when every check holds, 1 when one fails. With --out, a pass stamps DIR as verified into OUT/verified.json (tools/store_check.py
 verified, its own process: the stamp's writer is no code of the verify)."""
@@ -15,9 +18,10 @@ from __future__ import annotations
 import os
 import sys
 
+from bake.shared import fault
 from bake.shared.common import PROJECT, log
 from bake.verification.checks import (
-    MOUTHS_HAND_MOST, RELEASE, STAGES, Verdicts, _plain, checked, count_bands, gem_rim_faults, guarantee_faults,
+    MOUTHS_HAND_MOST, RELEASE, STAGES, Verdicts, _plain, asked_present, checked, count_bands, gem_rim_faults, guarantee_faults,
     house_pad_faults, mouth_rims, mouths_excepted, pieces_on_support,
     reads, refused_statements, statement_faults, under_bed, verify_fine,
     verify_house_pads, verify_mouth_land, verify_planes_tiles, wayin_unrecorded,
@@ -40,12 +44,20 @@ def main(argv=None):
                         help="the bake has just exported DIR's layout.var from the store (bake/release.sh): a folder that is not that export fails")
     parser.add_argument("--stage", choices=tuple(STAGES), default=None,
                         help="the checks of one step (%s); release reads the verdicts of the others back" % ", ".join("%s %s" % (name, row.tag) for name, row in STAGES.items()))
+    parser.add_argument("--absent", nargs="*", default=None, metavar="NAME", help="files of DIR no step made: the checks of --stage that need none of them")
+    parser.add_argument("--unwritten", nargs="*", default=(), metavar="KIND", help="with --absent: the piece kinds no step wrote")
     parser.add_argument("--out", default=None, metavar="OUT", help="release step 10: when every check holds, OUT/verified.json stamps DIR's world")
     args = parser.parse_args(argv)
     if args.stage not in (None, RELEASE) and args.out:
         parser.error("--stage=%s stamps nothing: the stamp is of the whole world" % args.stage)
+    if args.absent is not None and (args.stage is None or args.out):
+        parser.error("--absent goes with a --stage and stamps nothing")
+    if args.unwritten and args.absent is None:
+        parser.error("--unwritten goes with --absent")
+    if args.absent is not None:
+        return 0 if asked_present(args.folder, args.absent, args.unwritten, args.layout_exported, args.stage) else 1
     if not verify(args.folder, args.layout_exported, args.stage):
-        return 1
+        return 0 if args.stage not in (None, RELEASE) and fault.tell("the %s verify: its FAIL lines" % args.stage) else 1
     if args.out:
         import subprocess
         from bake.shared import step_record
