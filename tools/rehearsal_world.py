@@ -17,7 +17,7 @@ import time
 PROJECT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, PROJECT)
 
-from bake.shared import hand_layer_files, paths  # noqa: E402
+from bake.shared import found_layer, hand_layer_files, paths  # noqa: E402
 
 OWN = ("bake", "data", "tools")
 UNREAD = ("docs", "tests")
@@ -313,7 +313,7 @@ def stamp(root, env=None):
     code = ("import json, sys\nfrom bake.layout_py import found_fresh as f\nprint(json.dumps(f.current_stamps(sys.argv[1])))")
     said = subprocess.run([sys.executable, "-c", code, os.path.join(root, "data", "map")], cwd=root, env=env, check=True, stdout=subprocess.PIPE,
                           text=True).stdout
-    now, path = json.loads(said), os.path.join(root, "data/overlays/found.json")
+    now, path = json.loads(said), os.path.join(root, found_layer.REL)
     doc = paths.read_json(path)
     doc["found"].update(rules=now["rules"], layers={"rule_inputs": now["rule_inputs"], "layout_inputs": now["layout_inputs"]})
     doc["bake"]["layers"] = now["layout_inputs"]
@@ -326,7 +326,7 @@ def lay_map(root, world, env=None):
     folder = os.path.join(root, "data", "map")
     shutil.rmtree(folder, ignore_errors=True)
     map_seed.write(folder, seed(world))
-    write_json(os.path.join(root, "data/overlays/found.json"), found(world))
+    write_json(os.path.join(root, found_layer.REL), found(world))
     write_json(os.path.join(root, "data/world/relief.json"), relief(world))
     stamp(root, env)
 
