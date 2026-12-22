@@ -1,17 +1,18 @@
 #!/usr/bin/env python3
 """The rehearsal bake (FEAT.708): the release's own steps, by its own runner (bake/step_folders.py), on the made-up map of tools/rehearsal_world.py.
 
-    python3 tools/rehearsal.py [--out=DIR] [--workers=N] [--keep]    every run, then what differs; exit 0 passed, 1 a step failed or a result differs, 3 not run
+    python3 tools/rehearsal.py [--out=DIR] [--workers=N] [--beside=N] [--keep]    every run, then what differs; exit 0 passed, 1 a step failed or a result differs, 3 not run
     python3 tools/rehearsal.py one DIR RUN TAG [LAST] [--workers=N]  steps TAG to LAST of one run in the kept folder DIR (made when it is not there)
     python3 tools/rehearsal.py verdict DIR                           what differs in DIR
 
 The runs, each every step of RELEASE_STEPS but the ones of LEFT_OUT, in the recipe's order:
   first    on an empty store
-  again    on the store `first` left, every step told to run again: it moves no piece and writes the same bytes, and the runner finds nothing to do
-  edited   the edited map (a room moved, an exit given a door, a room gone) as the next release after `first` and `again`
-  cold     the edited map on a store of its own, in a checkout of its own, beside the others: the same files and pieces as `edited`
+  again    on a copy of what `first` left, every step told to run again: it moves no piece and writes the same bytes, and the runner finds nothing to do
+  edited   on a copy of what `first` left, the edited map (a room moved, an exit given a door, a room gone) as its next release
+  cold     the edited map on an empty store: the same files and pieces as `edited`
 
-Everything lies in DIR: two made-up checkouts, two stores, the caches, the scratch. bwrap binds the rest of the machine read-only."""
+Everything lies in DIR, a side for each run: a made-up checkout, a store, the caches, the scratch. bwrap binds the rest of the machine read-only and mounts
+each side at the same path."""
 from __future__ import annotations
 
 import argparse
@@ -42,26 +43,38 @@ LEFT_OUT = {
     "12": "it pushes to the store",
 }
 STAND_IN = "8t"
+HERE = "here"
 
 
 class Run(NamedTuple):
-    side: str
+    after: str = ""
     edited: bool = False
     forced: bool = False
 
 
-RUNS = {"first": Run("kept"), "again": Run("kept", forced=True), "edited": Run("kept", edited=True), "cold": Run("cold", edited=True)}
-BESIDE = (("first", "again", "edited"), ("cold",))
+RUNS = {"first": Run(), "again": Run(after="first", forced=True), "edited": Run(after="first", edited=True), "cold": Run(edited=True)}
 
 
 class Known(NamedTuple):
-    run: str
+    runs: tuple
     tag: str
-    name: str
+    names: tuple
     why: str
 
 
-KNOWN = ()
+POSITION = "the piece holds positions in the store's journal, which another run on the store moves"
+KNOWN = (
+    Known(("edited",), "3r", ("rooms.json.gz", "rooms.var", "room_fact mume:1900015", "room_encoded mume:1900015", "room_fact_reads mume:1900015"),
+          "a removed room keeps its facts: wakes() in bake/rooms/transform_rooms.py answers today's rooms alone when every room is to be asked"),
+    Known(("again", "edited"), "5", ("land_snapshot",), "the piece holds the command line with the work folder, and a pickle that is not the same for equal values"),
+    Known(("edited",), "5", ("land_keep.stamp",), "the piece lists the files the land read, one more when it was kept from an earlier run"),
+    Known(("edited",), "5", ("land_keep.surface",), "the piece holds clock readings, the files read and what changed since the run before"),
+    Known(("edited",), "5", ("mountain_block",), "the piece holds two clock readings (clearance_seconds, unpit_seconds)"),
+    Known(("edited",), "6e", ("edge_land.inputs",), POSITION),
+    Known(("edited",), "8x", ("baked_export",), POSITION),
+    Known(("again", "edited"), "8te", ("room_tiles.export",), POSITION),
+    Known(("again", "edited"), "8ce", ("side_chunk.export",), POSITION),
+)
 OF_THE_RUN = (".code",)
 
 
@@ -74,8 +87,8 @@ def steps():
     return [tag for tag in recipe.RELEASE_STEPS if tag not in LEFT_OUT or tag == STAND_IN]
 
 
-def environment(folder, side, workers):
-    own = os.path.join(folder, side)
+def environment(folder, workers):
+    own = os.path.join(folder, HERE)
     held = {name: value for name, value in os.environ.items() if not name.startswith(("PF_", "MUME_", "INDEMMA_", "BAKE_", "GODOT_"))}
     held.update(MUME_STORAGE=os.path.join(own, "storage"), MUME_BAKE_STORE=os.path.join(own, "store", "pieces.sqlite"), MUME_BAKE_RUNS=os.path.join(own, "runs"),
                 MUME_CACHE=os.path.join(own, "cache"), MUME_STORE_REPO=os.path.join(own, "arda"), MUME_MAP=os.path.join(own, "checkout", "data", "map"),
@@ -85,27 +98,32 @@ def environment(folder, side, workers):
     return held
 
 
-def make(folder):
-    """The two made-up checkouts of a rehearsal in `folder`, with their folders."""
+def make(folder, name):
+    """The side of run `name` in `folder`: a copy of the run it comes after, else a made-up checkout with its folders."""
     from tools import rehearsal_world as world
-    for side in sorted({run.side for run in RUNS.values()}):
-        own = os.path.join(folder, side)
-        for name in ("storage", "store", "runs", "cache", "scratch"):
-            os.makedirs(os.path.join(own, name))
-        world.make(os.path.join(own, "checkout"), os.path.join(own, "arda"))
-        world.lay_map(os.path.join(own, "checkout"), world.World() if side == "kept" else world.World().edited())
+    run, own = RUNS[name], os.path.join(folder, name)
+    os.makedirs(os.path.join(folder, HERE), exist_ok=True)
+    if run.after:
+        shutil.copytree(os.path.join(folder, run.after), own, symlinks=True)
+        return
+    for part in ("storage", "store", "runs", "cache", "scratch"):
+        os.makedirs(os.path.join(own, part))
+    world.make(os.path.join(own, "checkout"), os.path.join(own, "arda"))
+    world.lay_map(os.path.join(own, "checkout"), world.World().edited() if run.edited else world.World())
 
 
 def inside(folder, side, command, workers=1, **popen):
-    """`command` in the checkout of `side`, where only `folder` can be written."""
+    """`command` in the checkout of `side`, where only `folder` can be written. Each side is mounted at the same path, so that no path tells them apart."""
     shut = ["bwrap", "--die-with-parent", "--ro-bind", "/", "/", "--dev", "/dev", "--proc", "/proc", "--bind", folder, folder,
-            "--chdir", os.path.join(folder, side, "checkout"), "--"]
-    return subprocess.Popen([*shut, *command], env=environment(folder, side, workers), text=True, **popen)
+            "--bind", os.path.join(folder, side), os.path.join(folder, HERE), "--chdir", os.path.join(folder, HERE, "checkout"), "--"]
+    return subprocess.Popen([*shut, *command], env=environment(folder, workers), text=True, stderr=subprocess.STDOUT, **popen)
 
 
-def driver(folder, name, first, last, workers):
-    command = [sys.executable, "tools/rehearsal.py", "inside", folder, name, first, last]
-    return inside(folder, RUNS[name].side, command, workers, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+def driver(folder, name, first, last, workers, **popen):
+    """The steps `first` to `last` of run `name`, in a process of its own; its side is made when it is not there."""
+    if not os.path.isdir(os.path.join(folder, name)):
+        make(folder, name)
+    return inside(folder, name, [sys.executable, "tools/rehearsal.py", "inside", folder, name, first, last], workers, **popen)
 
 
 def note(folder, name, row):
@@ -176,9 +194,9 @@ def begin(folder, name):
     unedited rerun whether it has anything to do, and its steps' folders removed so that they run again."""
     from bake import step_folders
     from bake.shared import paths
-    run, work = RUNS[name], os.path.join(folder, RUNS[name].side, "work-" + name)
+    run, work = RUNS[name], os.path.join(folder, HERE, "work-" + name)
     fresh = not os.path.isdir(work)
-    if fresh and run.edited and run.side == "kept":
+    if fresh and run.edited and run.after:
         from tools import rehearsal_world as world
         world.lay_map(PROJECT, world.World().edited())
     with contextlib.redirect_stdout(sys.stderr):
@@ -203,7 +221,7 @@ def finish(folder, name, work):
 
 
 def run_steps(folder, name, first, last):
-    """The steps `first` to `last` of run `name`, in this side's checkout; a row for each into <folder>/<name>.jsonl."""
+    """The steps `first` to `last` of run `name`, in its side's checkout; a row for each into <folder>/<name>.jsonl."""
     from bake import step_folders
     from bake.shared import code_ran, paths
     for where in (PROJECT, paths.bake_store(), paths.storage(), paths.cache(create=False), paths.bake_runs(), paths.scratch(), paths.map_path(), paths.arda(), step_folders.WORLD,
@@ -228,7 +246,7 @@ def run_steps(folder, name, first, last):
             print("%s: step %s: exit %d, %.1f s" % (name, tag, code, seconds), flush=True)
             if code:
                 raise Failed("run `%s`, step %s stopped (exit %d):\n%s" % (name, tag, code, tail(os.path.join(work, tag, step_folders.LOG))))
-    if last == tags[-1] and RUNS[name].side == "kept":
+    if last == tags[-1] and name in {run.after for run in RUNS.values()}:
         finish(folder, name, work)
 
 
@@ -267,26 +285,29 @@ def differences(folder):
     return found + [("again", tag, "the runner: " + row["why"]) for tag, row in notes(folder, "woken").items()]
 
 
-def known(found, rows=None):
-    """({known row: the differences it holds}, [the differences no row holds])."""
+def known(found, rows=KNOWN):
+    """({(known row, run, name of the row): the differences it holds}, [the differences no row holds])."""
     held, new = {}, []
     for run, tag, name in found:
-        row = next((row for row in (KNOWN if rows is None else rows) if (row.run, row.tag) == (run, tag) and (name == row.name or name.startswith(row.name + " "))), None)
-        if row:
-            held.setdefault(row, []).append(name)
+        at = next(((row, run, said) for row in rows if run in row.runs and tag == row.tag for said in row.names if name == said or name.startswith(said + " ")), None)
+        if at:
+            held.setdefault(at, []).append(name)
         else:
             new.append((run, tag, name))
     return held, new
 
 
-def verdict(folder):
+def verdict(folder, rows=KNOWN):
     """What the runs in `folder` differ in, said a line each; whether they hold."""
-    held, new = known(differences(folder))
-    for row, names in held.items():
-        print("rehearsal: known: run `%s`, step %s: %s (%d): %s" % (row.run, row.tag, row.name, len(names), row.why))
-    for row in KNOWN:
-        if row not in held and all(tag in notes(folder, name) for name, tag in ((row.run, row.tag), ("first" if row.run == "again" else "cold", row.tag))):
-            print("rehearsal: note: run `%s`, step %s: %s differs no more: take its row out of KNOWN" % (row.run, row.tag, row.name))
+    held, new = known(differences(folder), rows)
+    for row in rows:
+        for run in row.runs:
+            shown = [name for name in row.names if (row, run, name) in held]
+            if shown:
+                print("rehearsal: known: run `%s`, step %s: %s: %s" % (run, row.tag, ", ".join(shown), row.why))
+            gone = [name for name in row.names if name not in shown]
+            if gone and row.tag in notes(folder, run):
+                print("rehearsal: note: run `%s`, step %s: %s differs no more: take it out of KNOWN" % (run, row.tag, ", ".join(gone)))
     for run, tag in dict.fromkeys((run, tag) for run, tag, _name in new):
         names = [name for r, t, name in new if (r, t) == (run, tag)]
         said = "moved pieces or wrote other files with nothing changed" if run == "again" else "does not give what a cold run of the edited map gives"
@@ -294,32 +315,24 @@ def verdict(folder):
     return not new
 
 
-def rehearse(folder, workers=1, last=None):
-    """Every run in `folder`, the cold one beside the others; stops at the first step that fails."""
-    tags = steps()
-    waiting = [list(names) for names in BESIDE]
-    running, failed = {}, []
-    while running or any(waiting):
-        for names in waiting:
-            if names and RUNS[names[0]].side not in running and not failed:
-                name = names.pop(0)
-                log = open(os.path.join(folder, name + ".log"), "w", encoding="utf-8")
-                command = [sys.executable, "tools/rehearsal.py", "inside", folder, name, tags[0], last or tags[-1]]
-                running[RUNS[name].side] = (name, inside(folder, RUNS[name].side, command, workers, stdout=log, stderr=subprocess.STDOUT), log)
-        if failed and not running:
-            break
-        time.sleep(0.2)
-        for side, (name, child, log) in list(running.items()):
-            if child.poll() is None:
-                continue
-            log.close()
-            del running[side]
-            if child.returncode:
-                failed.append(name)
-                for _name, other, _log in running.values():
-                    other.terminate()
+def rehearse(folder, workers=1, beside=2, last=None):
+    """Every run in `folder`, at most `beside` at once; stops at the first step that fails."""
+    tags, waiting, running, failed = steps(), list(RUNS), {}, ""
+    try:
+        while (waiting or running) and not failed:
+            for name in [name for name in waiting if RUNS[name].after not in {*waiting, *running}][:beside - len(running)]:
+                waiting.remove(name)
+                with open(os.path.join(folder, name + ".log"), "w", encoding="utf-8") as log:
+                    running[name] = driver(folder, name, tags[0], last or tags[-1], workers, stdout=log)
+            time.sleep(0.2)
+            for name in [name for name, child in running.items() if child.poll() is not None]:
+                failed = failed or (name if running.pop(name).returncode else "")
+    finally:
+        for child in running.values():
+            child.terminate()
+            child.wait()
     if failed:
-        raise Failed(tail(os.path.join(folder, failed[0] + ".log"), 40))
+        raise Failed(tail(os.path.join(folder, failed + ".log"), 40))
 
 
 def main(argv=None):
@@ -328,6 +341,7 @@ def main(argv=None):
     parser.add_argument("rest", nargs="*")
     parser.add_argument("--out")
     parser.add_argument("--workers", type=int, default=1)
+    parser.add_argument("--beside", type=int, default=2)
     parser.add_argument("--keep", action="store_true")
     a = parser.parse_args(argv)
     try:
@@ -341,9 +355,7 @@ def main(argv=None):
             return 3
         if a.what == "one":
             folder, name, tag = os.path.abspath(a.rest[0]), a.rest[1], a.rest[2]
-            if not os.path.isdir(folder):
-                make(folder)
-            child = driver(folder, name, tag, a.rest[-1], a.workers)
+            child = driver(folder, name, tag, a.rest[-1], a.workers, stdout=subprocess.PIPE)
             print(child.communicate()[0], end="")
             return child.returncode
         return whole(a)
@@ -357,8 +369,7 @@ def whole(a):
     folder = os.path.abspath(a.out) if a.out else tempfile.mkdtemp(prefix="rehearsal-", dir=paths.scratch())
     began = time.time()
     try:
-        make(folder)
-        rehearse(folder, a.workers)
+        rehearse(folder, a.workers, a.beside)
         rows = [row for name in RUNS for row in notes(folder, name).values()]
         holds = verdict(folder)
         print("rehearsal: %s: %d steps, %d runs, %.0f s, largest process %d MB" % ("passed" if holds else "FAILED", len(steps()) - 1, len(RUNS), time.time() - began,

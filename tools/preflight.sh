@@ -21,7 +21,10 @@
 #      the land itself can still fail only in the bake: the rest risk. Its line names the world it ran on (the release's key, or data/world
 #      as a failed bake left it). Where it cannot run (no copy of the bake-only files with the recorded bytes, <storage>/preflight-sides/ or
 #      a release keep), the last line says "SIDES PROBE NOT RUN (why)": the bake is unprobed. --sides-probe=warn (the coordinator's
-#      recorded override, tools/land_package.sh --sides-probe=warn:REASON) turns its red into a WARN line.
+#      recorded override, tools/land_package.sh --sides-probe=warn:REASON) turns its red into a WARN line;
+#   6. when a bake follows, the rehearsal bake (tools/rehearsal.py): the release's own steps on a made-up map of a few rooms, in a scratch
+#      folder: a first run, one told to run again, an edited one and a cold one. A step that stops, or gives other results, fails here by
+#      its name. Where it cannot run (no bwrap) the last line says "REHEARSAL NOT RUN (why)".
 # --dry-run prints what it would run and runs nothing. Logs in DIR (default $TMPDIR/indemma-preflight-PID); the last line says PASSED or
 # FAILED and the folder. Exit 0 passed, 1 failed, 5 usage.
 set -uo pipefail
@@ -51,6 +54,7 @@ if (( dry )); then
   else echo "preflight:   3. no spec applied: no place_by_hand check"; fi
   echo "preflight:   4. python3 tools/input_guards.py (the bake's input guards)"
   echo "preflight:   5. tools/preflight.py sides (the side rules T0-T10 with this code on the kept release's world) when bake/needs.py says a bake follows$( (( sides_warn )) && echo "; red held as a WARN (--sides-probe=warn)")"
+  echo "preflight:   6. python3 tools/rehearsal.py (the release's steps on a made-up map) when bake/needs.py says a bake follows"
   exit 0
 fi
 out="${out:-$TMPDIR/indemma-preflight-$$}"
@@ -58,13 +62,15 @@ mkdir -p "$out" || exit 5
 status=0
 tools/py_tests.sh "$out/python" "${modules[@]}" > "$out/python-runner.log" 2>&1 &
 python_pid=$!
-sides_pid=""
+sides_pid="" rehearsal_pid=""
 printf '%s\n' "$needs" > "$out/needs.log"
 if (( bake_follows == 0 )); then
   echo "preflight: sides: no bake needed, data/world is the bake of this tree (bake/needs.py): probe not run"
 else
   nice -n "$NICE" python3 tools/preflight.py sides ${map:+"--map=$map"} "--scratch=$out/sides" > "$out/sides.log" 2>&1 &
   sides_pid=$!
+  nice -n "$NICE" python3 tools/rehearsal.py "--out=$out/rehearsal" > "$out/rehearsal.log" 2>&1 &
+  rehearsal_pid=$!
 fi
 if python3 tools/input_guards.py ${map:+"--map=$map"} > "$out/input-guards.log" 2>&1; then
   echo "preflight: $(tail -n 1 "$out/input-guards.log")"
@@ -115,6 +121,19 @@ else
   echo "preflight: FAILED: the side rules with this code on the kept world ($out/sides.log):"
   grep -v '^sides: note' "$out/sides.log" | tail -n 10 | sed 's/^/preflight:   /'
 fi
+rehearsal_code=0 rehearsal_not_run=""
+[[ -z "$rehearsal_pid" ]] || { wait "$rehearsal_pid"; rehearsal_code=$?; }
+if [[ -z "$rehearsal_pid" ]]; then :
+elif (( rehearsal_code == 0 )); then
+  echo "preflight: $(tail -n 1 "$out/rehearsal.log")"
+elif (( rehearsal_code == 3 )); then
+  rehearsal_not_run="$(sed -n 's/^rehearsal: NOT RUN: //p' "$out/rehearsal.log" | head -n 1)"
+  echo "preflight: REHEARSAL NOT RUN: $rehearsal_not_run"
+else
+  status=1
+  echo "preflight: FAILED: the rehearsal bake ($out/rehearsal.log):"
+  grep -vE '^rehearsal: (known|note): ' "$out/rehearsal.log" | tail -n 14 | sed 's/^/preflight:   /'
+fi
 if wait "$python_pid"; then
   echo "preflight: python: ${#modules[@]} modules passed ($(tail -n 1 "$out/python-runner.log" | sed 's/^py_tests.sh: //'))"
 else
@@ -126,6 +145,6 @@ else
   tail -n 1 "$out/python-runner.log" | sed 's/^/preflight:   /'
 fi
 wall=$(( $(date +%s) - began ))
-notice="${sides_not_run:+; SIDES PROBE NOT RUN ($sides_not_run)}${sides_layout:+; sides: $sides_layout}"
+notice="${sides_not_run:+; SIDES PROBE NOT RUN ($sides_not_run)}${sides_layout:+; sides: $sides_layout}${rehearsal_not_run:+; REHEARSAL NOT RUN ($rehearsal_not_run)}"
 if (( status == 0 )); then echo "preflight: PASSED in $wall s$notice; logs in $out"; else echo "preflight: FAILED in $wall s$notice; logs in $out"; fi
 exit "$status"
