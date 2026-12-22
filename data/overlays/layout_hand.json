@@ -582,7 +582,8 @@
 			"ceiling_rise": 8.0,
 			"local": {"at": [330.0, -66.0, 0.0], "evidence": "By the Dark Altar, the temple's main hall and its largest room (\"This seems to be the main hall of the temple, the place where the worshippers gathered\"), wider than the rooms round it (the user, 2026-12-10: \"make some rooms much bigger\"). Undo: drop this line (the user, 2026-12-10) (tools/place_by_hand.py, east-temple-looks)", "origin": "hand", "space": "space:the-last-bridge-fortress", "was": [330.0, -66.0, 0.0]},
 			"materials": {"evidence": "119746 \"far above it in the domed roof of the hall there is a louver\": the temple's highest dome (the user, 2026-12-10: looksmaxing the east priest's temple; direct hand edit, branch mapedit/east-temple-1210). Undo: drop this field", "floor_look": "temple", "how": {"roof": "stated"}, "roof": "stone"},
-			"size": {"cells": [1.5, 1.0], "evidence": "By the Dark Altar, the temple's main hall and its largest room (\"This seems to be the main hall of the temple, the place where the worshippers gathered\"), wider than the rooms round it (the user, 2026-12-10; the size its position's evidence gives (tools/place_by_hand.py, east-temple-looks)", "in": "local", "origin": "hand"}
+			"size": {"cells": [1.5, 1.0], "evidence": "By the Dark Altar, the temple's main hall and its largest room (\"This seems to be the main hall of the temple, the place where the worshippers gathered\"), wider than the rooms round it (the user, 2026-12-10; the size its position's evidence gives (tools/place_by_hand.py, east-temple-looks)", "in": "local", "origin": "hand"},
+			"suppress": ["altar"]
 		},
 		"mume:10020295": {
 			"note": "FIX.160 (the user, 2026-10-10): the ruined catacomb stands as this room's way down, one of the eleven catacomb rooms (docs/tasks/backlog/fixes/FIX.160.md); provenance written by FIX.797 step 3b from the ticket (the line had none)",
@@ -817,6 +818,9 @@
 		"mume:1037371": {
 			"position": {"at": [446.0, -56.0, 0.0], "evidence": "MAPEDIT.45 round 3 (the user, 2026-10-16): \"8218 and 8219 have to be moved one room to the east, and one room to the north\" (MAPEDIT.45, the user's walk of 2026-10-16 (\"Fix what i mentioned here\")) (tools/place_by_hand.py, noc-mapedit38)", "origin": "hand", "was": [445.0, -57.0, 0.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.45 round 3 (the user, 2026-10-16); the size its position's evidence gives (tools/place_by_hand.py, noc-mapedit38)", "origin": "hand"}
+		},
+		"mume:10377333": {
+			"suppress": ["altar"]
 		},
 		"mume:10378624": {
 			"elevation": 2.001,
@@ -1162,6 +1166,9 @@
 		},
 		"mume:11017398": {
 			"position": {"at": [399.0, -61.0, 0.0], "evidence": "The River Bruinen (7526) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\") (the user, 2026-10-08) (tools/place_by_hand.py, bruinen-shift)", "origin": "hand", "was": [400.0, -61.0, 0.0]}
+		},
+		"mume:11018547": {
+			"suppress": ["altar"]
 		},
 		"mume:11021670": {
 			"local": {"at": [367.0, -138.0, -2.0], "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept (the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\") (tools/place_by_hand.py, abr-troll-caverns)", "origin": "hand", "space": "space:the-troll-caves", "was": [368.0, -138.0, -2.0]}
@@ -2627,6 +2634,9 @@
 			"local": {"at": [422, -138.975, 0.0], "evidence": "FIX.212: A Small Forge (21985) where it was, its rectangle reaching 0.05 of a cell under the wall room over its side (22024, on the city's ring), so that its way up meets it (the user, 2026-10-15 (\"Add walls where they are due\"), night worker lorien) (tools/place_by_hand.py, caras-galadhon-wall)", "origin": "hand", "space": "space:lorien", "was": [422.0, -139.0, 0.0]},
 			"size": {"cells": [1.0, 1.05], "evidence": "FIX.212; the size its position's evidence gives (tools/place_by_hand.py, caras-galadhon-wall)", "in": "local", "origin": "hand"}
 		},
+		"mume:13266459": {
+			"suppress": ["altar"]
+		},
 		"mume:13273723": {
 			"local": {"at": [293.0, -194.0, 1.0], "evidence": "MAPEDIT.537/538 (the user at 13304: \"13326 also needs to be placed U and W of this room 13304\"; \"the rest follows geometry\"): the Venerable Rotunda, the shaft west of 13326 (537) (the user, 2026-11-09; plan storage-notes B2, coordinator 2026-11-10) (tools/place_by_hand.py, hand-20261110-b2-ost-in-edhil)", "origin": "hand", "space": "space:ost-in-edhil", "was": [288.0, -194.0, 1.0]}
 		},
@@ -2732,6 +2742,9 @@
 			"position": {"at": [333.0, -167.0, 0.0], "evidence": "Laptop map-edit batch, 2026-11-29: MAPEDIT.1286 (the user, 2026-11-28: \"Take this and western rooms out of the instance and place them next to eastern room\"): Before a Stone House 13420 (\"Abruptly the trail ends here. You are standing before a simple stone dwelling\") out of the instance, in the world west of Shadowed Path 13421 at (333,-167); its way north into A Crude Stone Shelter 13419 is the instance's way in. Undo: drop this line (spec hand-20261129-misty-west) (the user, 2026-11-28 (MAPEDIT.1265, 1276-1283, 1286, 1287, 1290; Misty Mountains west: the Crevice, the Shadowy Lake, the Hall of Celebration, the Covered Bridge; laptop map-edit batch, 2026-11-29)) (tools/place_by_hand.py, hand-20261129-misty-west)", "origin": "hand", "was": [334.0, -155.0, 0.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "Laptop map-edit batch, 2026-11-29; the size its position's evidence gives (tools/place_by_hand.py, hand-20261129-misty-west)", "origin": "hand"}
 		},
+		"mume:13505003": {
+			"suppress": ["altar"]
+		},
 		"mume:13509280": {
 			"local": {"at": [391.0, -25.0, -2.0], "evidence": "MAPEDIT.72 street: the residency street 101336..101335 (the world's rooms between its legend homes' doors) three cells east and four rows south, from row -21 to row -25 (rows -22..-24 held only its homes); one row in a line as before (the user, 2026-10-18: \"Ok, get rid of all of them, hide them and then try to shrink the geometry of the city in all 3 dimensions.\") (tools/place_by_hand.py, rivendell-compact)", "origin": "hand", "space": "space:rivendell-2", "was": [388.0, -21.0, -2.0]}
 		},
@@ -2759,6 +2772,9 @@
 		"mume:135484": {
 			"position": {"at": [60.0, -52.25, 0.0], "evidence": "MAPEDIT.209 (\"move this room, rooms N W N W. all this rooms may be moves S E. this room should be then squeezed into room 1N of it, so that east / west connection works out okayish. rooms 292 and 293 then connect directly\"): The Nan Duin squeezed into the south half of 296's cell, so its east way meets 298 beside it (the user, 2026-10-31). Undo: drop this line (spec hand-20261031-east-lhun) (the user, 2026-10-31 (mapedit batch, east Lhun valley)) (tools/place_by_hand.py, hand-20261031-east-lhun)", "origin": "hand", "was": [59.0, -52.0, 0.0]},
 			"size": {"cells": [1.0, 0.5], "evidence": "MAPEDIT.209 (\"move this room, rooms N W N W. all this rooms may be moves S E. this room should be then squeezed into room 1N of it, so that east / west connection works out okayish. rooms 292 and 293 then connect directly\"); the size its position's evidence gives (tools/place_by_hand.py, hand-20261031-east-lhun)", "origin": "hand"}
+		},
+		"mume:13557070": {
+			"suppress": ["altar"]
 		},
 		"mume:13557127": {
 			"position": {"at": [63.0, -82.0, 0.0], "evidence": "TODO 2.23: Dense Bushes behind a House in the free cell east of A Sand Pit (108299), between the pit and the wooden buildings that block it off to the east (Hay Storage, 1389), by its exits: the pit's way up (a climb) is one-way, and the bushes' only way, west, leads back into the pit; the stack over the pit (FIX.52) taken out. MMapper drew it two cells west, a level up (the user, 2026-10-03) (tools/place_by_hand.py, outside-towns)", "origin": "hand", "was": [60.0, -82.0, 1.0]}
@@ -3554,6 +3570,11 @@
 		},
 		"mume:14890514": {
 			"position": {"at": [593.0, -67.0, 0.0], "evidence": "MAPEDIT.1148, Emyn-nu-Fuin study: Two Stone Spires 111509 in the gap of the zone's heart, on the piece the user found (2 rooms, north, 7 rooms east on the gap's north edge): 27 rooms fill the gap's 27 free cells. Undo: drop this line (the user, 2026-11-22 (MAPEDIT.1148, Emyn-nu-Fuin study)) (tools/place_by_hand.py, hand-20261122-emyn-heart)", "origin": "hand", "was": [611.0, -71.0, 0.0]}
+		},
+		"mume:14890975": {
+			"hand": [{"anchor": "floor", "at": [-5.2, 5.0], "evidence": "MAPEDIT.1230 (the user, 2026-11-25, at Small Ruin 7304: \"the house here is not proper thing, this are ruins. add some rubble and ruined walls or something like this. down is an exit to the cellar\"): a broken wall in the north-west corner, clear of the ways north and west. Undo: drop this prop", "facing": 0.0, "height": 2.4, "pieces": ["single_pillar_pale_broken", "arcane_ruin_stack_tall_narrow", "arcane_column_drum_a", "rustic_stones_heap_wide"], "prop": "ruins", "tint": "none"}],
+			"place": {"exit:down": {"at": [-5.6, -4.5]}},
+			"suppress": ["house"]
 		},
 		"mume:1489375": {
 			"position": {"at": [405.0, -57.0, 0.0], "evidence": "Craggy Plateau (7731) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\") (the user, 2026-10-08) (tools/place_by_hand.py, bruinen-shift)", "origin": "hand", "was": [406.0, -57.0, 0.0]}
@@ -5551,6 +5572,9 @@
 		},
 		"mume:3329858": {
 			"position": {"at": [516.0, -150.0, 0.0], "evidence": "MAPEDIT.73 H (\"115322 115323 115324 and 115325 115326 115327 is one canyon floor. ... they should be placed right in the canyon, like south and down from 115303 and all the way south from there\"): the canyon; replaces arrow census A044's line (the part shifted [0, -7, -1], a storey down: taken out of tools/place_by_hand/arrows.json) (the user, 2026-10-18 (fix10 walk of main baa487dbc)) (tools/place_by_hand.py, fix10)", "origin": "hand", "was": [516.0, -142.0, 0.0]}
+		},
+		"mume:3340316": {
+			"suppress": ["altar"]
 		},
 		"mume:3343384": {
 			"local": {"at": [312.0, -249.0, 0.0], "evidence": "FIX.67b (the user, 2026-10-04: \"Literal move, fix the two exits\"; streets are the skeleton) Dunland's tent quarter one cell south so Winding Track (14425) meets Trail before the Gates (14429): The Metalworks, moved with the quarter (+0, -1) (the user, 2026-10-04) (tools/place_by_hand.py, dunland-tents)", "origin": "hand", "space": "space:between-the-gates", "was": [312.0, -248.0, 0.0]}
@@ -9238,6 +9262,9 @@
 		"mume:9668276": {
 			"local": {"at": [445.5, -34.0, 1.0], "evidence": "MAPEDIT.1167 (the user, 2026-11-24, at Sloping Tunnel 8624: \"place this piece next to the room south. same instance, normal connection\"; MAPEDIT.55, the user, 2026-10-18: \"8625 and 8624 belong to the same instance\"): Steep Tunnel one storey over 8626; its one-way south still leaves to Trail End 123122. Undo: drop this line (spec mapedit-20261221-dunland) (the user, 2026-12-01 (MAPEDIT.519, 555, 1144, 1167, 1290, 1347)) (tools/place_by_hand.py, mapedit-20261221-dunland)", "origin": "hand", "space": "space:the-zaugurz-outpost", "was": [445.0, -35.0, 0.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.1167 (the user, 2026-11-24, at Sloping Tunnel 8624; the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261221-dunland)", "in": "local", "origin": "hand"}
+		},
+		"mume:9675363": {
+			"suppress": ["altar"]
 		},
 		"mume:9681438": {
 			"position": {"at": [582.0, -87.0, 0.0], "evidence": "MAPEDIT.1084 (as above): 112015 two cells north (582,-87). Undo: drop this line (the user, 2026-11-18 (map-edit pack 1119, helper A)) (tools/place_by_hand.py, hand-20261119-mirkwood-east)", "origin": "hand", "was": [582.0, -89.0, 0.0]}
