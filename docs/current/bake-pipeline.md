@@ -425,7 +425,7 @@ map -> bake begin (cell, room, exit, reading into the store)
   1m 1r 1t 2 2p 3 3l 3r -> 5 (the land) -> 6e -> 6c -> 6w
   3 5 6e -> 7 (answered edges, side plan)      5 -> 7p -> 7c      5 6w -> 7v
   5 7 7p 7c -> 7y (verify the land)            5 6c 7 -> 7s -> 7k (with 6w 7v)
-  5 7c 7k and the pieces of 3l..7k -> 8s -> 8w -> 8 -> 8x, 8o, 8i, 8g -> 8f (with 5 7 7c 7s)
+  5 7c and the pieces of 3l..7k -> 8s -> 8w -> 8 -> 8x, 8o, 8i, 8g -> 8f (with 5 7 7c 7s)
   3r 5 7 7c 7s 7k 8w 8 8x -> 8t -> 8tp -> 8te      7s -> 8c -> 8ce
   all release files -> 9 manifest -> 10 verify -> 11 place into data/world -> 12 store push
 ```

@@ -1600,7 +1600,7 @@
     "bake.ways.way_records": "game_ends: the way records' ends the game's load places the ways by (the ways' one reader of the records file)",
     "bake.layout_rooms.stair_pieces": "ids_of: the front stairs pieces read from the store instead of front_stairs.json",
     "bake.people.people_pieces": "doc_of: the people pieces read from the store instead of people.json",
-    "bake.cave_shell.shell_members": "record_of: the rooms the cave shell draws, read from step 6c's pieces instead of cave_shell.bin"
+    "bake.cave_shell.shell_members": "rooms_of: the rooms the cave shell draws, read from step 6c's pieces instead of cave_shell.bin"
    },
    "code": {
     "layout": {
