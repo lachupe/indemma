@@ -124,3 +124,7 @@ Capture lines: `lid:8010:orbit:90:0.5:30`, `blue-trout:118157:orbit:0:0.5:12`
 ## Independent review
 
 Reviewer: an independent reviewer (not named), 2026-12-16. Handed over at cdb4d3b347; the message names no separate SHA for the review. That is the landed commit. Verdict: LAND, with one medium-low note. Original: status board, message c3a67ff97a7c, from mume-bf. A later commit 301b904895 (the fascia's height) was handed over afterwards and is not in that review.
+
+## Check 2026-12-22 (House kit)
+
+Checked at f2ebdd82b3. Lids sit on their walls since cdb4d3b347. Open: kit_batches.py:17 never scales wall depth, so 321 kit sides in small rooms have walls 2 to 6 times too thick (Blue Trout Inn 118157), taken on fix/kit-wall-depth-1222. 8010 waits for the elven roofs of the second package.
