@@ -4961,6 +4961,29 @@
    "state": "open"
   },
   {
+   "id": "tree.named",
+   "sees": "how tall, of which kind, how many and where a tree stands that a room's words name: ordinary, large and massive, in the middle, beside the road, before the houses, round what stands between two trees",
+   "stage": "game runtime",
+   "owner": "src/shared/rooms/named_trees.gd:spec_of",
+   "record": "data/props/named_trees.json",
+   "readers": [
+    "src/shared/rooms/prop_plan.gd",
+    "bake/room_tiles/room_emit.gd",
+    "src/runtime/rooms/tree_stand.gd",
+    "src/runtime/rooms/prop_amounts.gd",
+    "src/runtime/rooms/prop_slots.gd",
+    "src/runtime/rooms/map_props.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/room_tiles_smoke.gd"
+   ],
+   "drawn_check": "tests/named_trees_smoke.gd (the great oaks and the trees in the plural of the baked map, as their rooms draw them)",
+   "ticket": "FEAT.717",
+   "state": "settled"
+  },
+  {
    "id": "tree.size",
    "sees": "how tall a tree is drawn, by where it grows: room, wood, side band, lone (S9)",
    "stage": "game runtime",

@@ -86,14 +86,19 @@ static func prop_plan(catalogue: MapCatalogue, overlay: MapOverlay, id: String, 
 	var area: ActiveArea = null
 	var sides: Array[Dictionary] = []
 	var key: String = OverlayKeys.stable_key(catalogue, id)
-	for item: Dictionary in PropPlan.spaced_first(loose):
+	for item: Dictionary in NamedTrees.middle_first(PropPlan.spaced_first(loose)):
 		var name: String = str(item["prop"])
 		var spec: Dictionary = PropNames.kinds().get(PropNames.kind_of(name), {})
 		if spec.is_empty() or item.has("on") or not PropNames.side_of(name).is_empty():
 			continue
 		spec = PropPlan.under_roof(spec, ground.sky, PropNames.appearance_of(name))
+		if sides.is_empty() and (str(spec.get("place", "edge")) in ["approach", "wall"] or NamedTrees.is_one(item)):
+			for side: int in range(4):
+				sides.append(BakedEdges.closure_on(catalogue, id, side))
+		if NamedTrees.is_one(item):
+			spec = NamedTrees.spec_of(spec, item, RoomWords.description_of(catalogue, id), sides, NamedTrees.grown_by(catalogue.layout, id))
 		var place: String = str(spec.get("place", "edge"))
-		if place not in ["approach", "corner", "quadrant", "edge", "wall"]:
+		if place not in ["approach", "corner", "quadrant", "edge", "wall"] and place not in NamedTrees.PLACES:
 			continue
 		if place == "wall" and BakedRooms.flag(catalogue, id, "cave"):
 			continue
@@ -105,9 +110,6 @@ static func prop_plan(catalogue: MapCatalogue, overlay: MapOverlay, id: String, 
 			var anchors: Dictionary = RoomAnchors.resolve(catalogue, overlay, id, vertical)
 			area = ActiveArea.of_room(PlayZone.of(catalogue, id), anchors, ground.facts.road_lines, BakedRooms.all_side_facts(catalogue, id),
 				ground.indoor and ground.terrain == "INDOORS").laid()
-		if sides.is_empty() and place in ["approach", "wall"]:
-			for side: int in range(4):
-				sides.append(BakedEdges.closure_on(catalogue, id, side))
 		var rng := RandomNumberGenerator.new()
 		rng.seed = PropPlan.slot_seed(key, item)
 		var start: int = rng.state

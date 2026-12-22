@@ -1,0 +1,32 @@
+{
+	"about": "FEAT.717: how a tree that a room's words name is drawn, by the words of its reading (size, where, evidence): src/shared/rooms/named_trees.gd. sizes: height and widest crown in units, trunk the clear round its foot, apart the least between two of them, inset how far from a wall it stands, along and across where a row of them stands beside a road, row how many line it. true_height: the most a model may stand over its own height. overreach: how far a crown may reach over a walled side; least: the smallest share of its size it keeps there. The kinds are data/props/tree_trial.json's species; fruit are the orchard's own models.",
+	"sizes": {
+		"small": {"height": 4.0, "widest": 4.6, "trunk": 0.7, "apart": 3.0, "inset": 2.4, "along": [-5.2, 5.2, 0.0], "across": 5.4, "row": 6},
+		"normal": {"height": 5.6, "widest": 6.4, "trunk": 0.8, "apart": 3.5, "inset": 2.6, "along": [-5.2, 5.2, 0.0], "across": 5.4, "row": 6},
+		"large": {"height": 9.0, "widest": 10.4, "trunk": 1.0, "apart": 5.0, "inset": 3.4, "along": [-4.4, 4.4], "across": 4.6, "row": 4},
+		"massive": {"height": 13.0, "widest": 15.0, "trunk": 1.2, "apart": 6.0, "inset": 4.0, "along": [-4.4, 4.4], "across": 4.6, "row": 4}
+	},
+	"true_height": 1.15,
+	"overreach": 1.0,
+	"least": 0.7,
+	"size_words": [
+		["massive", "massive|colossal|enormous|gigantic|humongous|immense|giant|tremendous"],
+		["large", "great|huge|large|big|tall|vast|broad|towering|stately|majestic"],
+		["small", "small|little|tiny|young|low|slender|short|dwarf|stunted"]
+	],
+	"fruit": {
+		"words": "apples?|pears?|plums?|cherry|cherries|fruit|orchards?",
+		"models": ["lcplants_orchard_apple_tree_a", "lcplants_orchard_apple_tree_b"]
+	},
+	"plural": "trees|oaks|pines|firs|spruces|evergreens|conifers|cedars|larches|birches|beeches|maples|chestnuts|poplars|aspens|willows|alders|elms|yews|hollies|hawthorns|mallorns|mellyrn|lindens|saplings|orchards?|groves?|copses?",
+	"single": "tree|oak|pine|fir|spruce|evergreen|conifer|cedar|larch|birch|beech|maple|chestnut|poplar|aspen|willow|alder|elm|yew|holly|hawthorn|mallorn|linden|sapling|ash|rowan",
+	"numbers": {"two": 2, "pair": 2, "couple": 2, "three": 3, "four": 4, "five": 5, "six": 6},
+	"places": {
+		"tree_middle": "cent(?:re|er)|middle|intersection|crossing|crossroads",
+		"tree_rows": "(?:either|both|each) sides?|rows? of|in (?:orderly |ordered )?rows|lin(?:e|es|ed|ing) (?:the|this|both|either|each|it)|(?:beside|along|by) the (?:road|street|path|trail|lane|track|way|avenue)|side of the (?:road|street|path|trail|lane|track|way|avenue)|walls",
+		"tree_front": "in front of|behind the|(?:against|beside|by|along|near) the (?:walls?|houses?|fences?|building|inn|gate|door|archway)"
+	},
+	"told_middle": "in (?:the )?(?:very )?(?:middle|cent(?:re|er))|(?:middle|cent(?:re|er)) of",
+	"vague": ["", "here", "around"],
+	"between": "between (?:the |these |those )?two (?:\\w+ )?(?:trees|oaks|pines|firs|birches|beeches|willows|elms)"
+}
