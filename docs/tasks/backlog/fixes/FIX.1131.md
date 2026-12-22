@@ -7,10 +7,11 @@ area: "fix"
 renamed_from: []
 owner: "Big Stabilization"
 worker_size: "small"
-stage: "in-progress"
-branch: "fix/1131-ground-trickle-1221"
+stage: "handed-over"
+branch: "prep/stabilize-c-1222@516e10dfbc"
 worktree: "mume3d-f1131"
-assignment: {"session": "509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "name": "Big Stabilization", "machine": "archalpha", "worktree": "mume3d-f1131", "branch": "fix/1131-ground-trickle-1221", "started": "2026-12-21T20:11:31Z"}
+stage_note: "Handed over 2026-12-22 by Big Stabilization; reviews REVIEW-1..7.md in <storage>/topics/stabilize-1221"
+assignment: {"session": "509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "name": "Big Stabilization", "machine": "archalpha", "worktree": "mume3d-f1131", "branch": "prep/stabilize-c-1222@516e10dfbc", "started": "2026-12-22T01:49:26Z"}
 ---
 
 # FIX.1131 — Outdoor rooms with trickling water render ceiling drips from above
