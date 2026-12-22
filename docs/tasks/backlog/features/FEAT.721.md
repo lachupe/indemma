@@ -5,11 +5,17 @@ status: "open"
 priority: "P1"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "Orga bake kind"
 verification: {"test": "Every way to a renamed ticket by its old id, the first number 101, the old draft names and the rename hold"}
 topic_plan: "self"
 fast_check: "tests/test_ticket_ids.py"
 deep_check: "the ticket, landing, board, acceptance and records tests, and a dry run of the 59 renames on a scratch copy"
+implementers: ["Orga bake kind", "de1f7735-7aa1-43a8-b8e6-bbcdf0609d17"]
+stage: "in-progress"
+branch: "feat/bake-kind-1222"
+worktree: "mume3d-bakekind"
+stage_note: "Kind, resolver and rename built; tests and gate next"
+assignment: {"session": "de1f7735-7aa1-43a8-b8e6-bbcdf0609d17", "name": "Orga bake kind", "machine": "archalpha", "worktree": "mume3d-bakekind", "branch": "feat/bake-kind-1222", "started": "2026-12-22T00:58:52Z"}
 ---
 
 # FEAT.721 — Ticket kind BAKE for bake speed and bake quality, and a rename that keeps the old ids working
