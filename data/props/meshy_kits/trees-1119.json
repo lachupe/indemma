@@ -53,6 +53,10 @@
 			"name": "Tree_Broad_Oak",
 			"piece": "broad_oak",
 			"what": "the common broad oak, 12 m: sturdy trunk, four or five limbs, a wide rounded crown of five or six lobes",
+			"lod": [
+				"res://assets/props/meshy-trees-1119/Tree_Broad_Oak_LOD1.glb",
+				"res://assets/props/meshy-trees-1119/Tree_Broad_Oak_LOD2.glb"
+			],
 			"tree": true,
 			"source_file": {
 				"path": "trees-1119/trees1119-002-tree-broad-oak-common/model.glb",
