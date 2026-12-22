@@ -76,3 +76,7 @@ Correction after reading the Thirsty Ranger’s Inn and tower routes. 11587 is f
 ## Note 2026-12-21
 
 Tharbad roof prototype d8bbf9b70f on proto/tharbad-roofs-1221 only. User requested keeping four western roofs and falls. Moved eastern roof over Illusionist house and cap over tower, followed by three air rooms. Added a narrow crossing and a ladder. Map fixture passed. Await slot for offline and picture checks. No request to land.
+
+## Houses everywhere, 2026-12-22 (House kit)
+
+Design note storage topics/feat-633/review-43/claude-1221/everywhere.md, pilot feat/house-everywhere-1222 @ 2460ef1e34 (type rule, nothing converted). 899 old roofs: 303 of other peoples; of 596 only 130 are whole houses seen from outside (112 new), 17 town plans, 237 seen only from inside, 75 inner rooms, 112 no house, 25 undecided. DECIDED by the House kit lead from the user's words ('Walls jumping around together with terrain was one of the main issues', 'The building should sit in a socket like a gem') and the track's acceptance: houses in villages stand on their PLOT (walls are the room's walls), fitted houses only on the land and in squeezed rooms. OPEN for the user: may inner rooms (bedroom, kitchen) join the house they open into under one roof (reverses ADR 0501). First package: Homestead Road, Overgrown Cart Path, Greenholm, after feat/bree-street-1222.
