@@ -81,3 +81,7 @@ Reopened 2026-12-22: request camera in request 369f64885e955f6e9b420192bdb87190 
 ## Taken up 2026-12-22
 
 The UX session checks from code and that evening's recording whether main fixes this, on branch fix/log-group-1222 (worktree mume3d-loggroup1222); findings in <storage>/topics/ux-review-1221/verify-1264-1266-1268.md.
+
+## Checked 2026-12-22
+
+Fixed on main by 4ffa659708 (MUME does not echo the own group tell). Gap closed on fix/log-group-1222, f17d8f3e44: a short or repeated group tell was dropped as a copy.
