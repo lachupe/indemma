@@ -1,6 +1,7 @@
 """Ticket kinds and ids have one owner, a former id finds the ticket that holds it now, and `task_index.py rename` moves a
 ticket to another kind in one commit (ADR 0522). Everything runs in scratch repositories with a scratch origin."""
 import contextlib
+import datetime
 import io
 import re
 import subprocess
@@ -124,6 +125,8 @@ status: current
 FIX.4 next, not FIX.40 nor fix/FIX.4-pools.
 The user: "FIX.4 first", so FIX.4 is first.
 > FIX.4 quoted
+FIX.4 runs on in the quote
+
 On 2026-12-10 FIX.4 was slow.
 Steps FIX.3-5.
 """
@@ -180,13 +183,14 @@ Steps FIX.3-5.
         for line in ("| 5 | BAKE.101, FIX.5 | open |",
                      "| 6 | [BAKE.101](../tasks/backlog/bake/BAKE.101.md) | measured 2026-12-12 with FIX.4 |",
                      "BAKE.101 next, not FIX.40 nor fix/FIX.4-pools.", 'The user: "FIX.4 first", so BAKE.101 is first.',
-                     "> FIX.4 quoted", "On 2026-12-10 FIX.4 was slow.", "Steps FIX.3, BAKE.101, FIX.5."):
+                     "> FIX.4 quoted", "FIX.4 runs on in the quote", "On 2026-12-10 FIX.4 was slow.", "Steps FIX.3, BAKE.101, FIX.5."):
             self.assertIn(line, said)
 
     def test_the_dry_run_writes_and_reserves_nothing(self):
         before = git(self.clone, "ls-remote", "origin").stdout
         said = self.rename("FIX.4", "FIX.5", "--dry-run").stdout
-        for line in ("FIX.4 -> BAKE.101", "FIX.5 -> BAKE.102", PLAN + ":", "On 2026-12-10 FIX.4 was slow."):
+        for line in ("FIX.4 -> BAKE.101", "FIX.5 -> BAKE.102", "- # FIX.4 — Slow land", "+ # BAKE.101 — Slow land", "+ BAKE.101 is this one.",
+                     "+ Covered by BAKE.101, its root.", PLAN + ":", "On 2026-12-10 FIX.4 was slow."):
             self.assertIn(line, said)
         self.assertEqual(git(self.clone, "ls-remote", "origin").stdout, before)
         self.assertEqual(git(self.clone / ".records", "status", "--short").stdout, "")
@@ -208,32 +212,121 @@ Steps FIX.3-5.
         self.assertIn('priority: "P0"', self.text("docs/tasks/backlog/fixes/FIX.4.md"))
         self.assertNotIn("BAKE.", git(self.clone, "ls-tree", "-r", "--name-only", "origin/ledger").stdout)
 
+    def test_a_refused_push_leaves_nothing_of_the_rename(self):
+        hook = self.scratch.origin / "hooks/pre-receive"
+        hook.write_text("#!/bin/sh\nwhile read old new ref; do [ $ref != refs/heads/ledger ] || exit 1; done\n")
+        hook.chmod(0o755)
+        for _ in range(2):
+            failed = self.rename("FIX.4", check=False)
+            self.assertEqual(failed.returncode, 1)
+            self.assertIn("rename: ", failed.stderr)
+            self.assertNotIn("Traceback", failed.stderr)
+            self.assertEqual(git(self.clone / ".records", "status", "--short").stdout, "")
+            self.assertIn('id: "FIX.4"', self.scratch.tool(self.clone, "show", "FIX.4").stdout)
+        hook.unlink()
+        self.scratch.tool(self.clone, "set", "FIX.5", "--priority=P0")
+        self.assertNotIn("BAKE.", git(self.clone, "ls-tree", "-r", "--name-only", "origin/ledger").stdout)
+
+    def test_an_interrupted_publish_puts_the_copy_back(self):
+        path = self.clone / "docs/tasks/backlog/fixes/FIX.4.md"
+        with (mock.patch.object(records, "publish", side_effect=KeyboardInterrupt), self.assertRaises(KeyboardInterrupt),
+              records.write("rename", self.clone, whole=True)):
+            path.unlink()
+            (path.parent / "FIX.40.md").write_text("new")
+        self.assertTrue(path.exists())
+        self.assertEqual(git(self.clone / ".records", "status", "--short").stdout, "")
+
+    def test_an_unpublished_edit_in_a_file_of_the_rename_stops_it(self):
+        path = self.clone / PLAN
+        path.write_text(path.read_text() + "mine\n")
+        self.assertIn("unpublished edits", self.rename("FIX.4", check=False).stderr)
+        self.assertTrue(path.read_text().endswith("mine\n"))
+        self.assertTrue((self.clone / "docs/tasks/backlog/fixes/FIX.4.md").exists())
+
     def test_a_trailer_with_the_old_id_lands_the_renamed_ticket(self):
         self.rename("FIX.4")
         git(self.clone, "commit", "-q", "--allow-empty", "-m", "Faster\n\nFixes: FIX.4")
         self.assertEqual(land_stages.unknown(self.clone, "HEAD~1"), [])
+        git(self.clone, "commit", "-q", "--allow-empty", "-m", "Slip\n\nFixes: BAKE.5")
+        self.assertEqual(land_stages.unknown(self.clone, "HEAD~1"), ["BAKE.5"])
+        git(self.clone, "reset", "-q", "--hard", "HEAD~1")
         self.assertEqual(list(land_stages.fixes(self.clone, "HEAD~1")), ["BAKE.101"])
         self.assertEqual([r["id"] for r in land_stages.move(self.clone, "HEAD~1")], ["BAKE.101"])
         self.assertIn("landed", task_index.by_id(task_index.load(self.clone))["FIX.4"])
         self.assertEqual(land_stages.tied(self.clone, task_index.load(self.clone), ["BAKE.101"]), {"FIX.5": "BAKE.101"})
 
 
+class Quotes(unittest.TestCase):
+    def test_no_quote_or_block_changes_and_the_words_around_it_do(self):
+        kept = ("\"FIX.4 is\nslow, FIX.4\"", "\u201cFIX.4 is\nslow\u201d", "\u201eFIX.4 ist\nlangsam\u201c", "\u00abFIX.4\u00bb", "'FIX.4 isn't\nfast'", "\u2018FIX.4 isn\u2019t\u2019",
+                "\n    PROOF of FIX.4\n    and FIX.4\n", "said:\n    PROOF of FIX.4\n", "\n```\nFIX.4\n```", "\n> FIX.4\nFIX.4")
+        for quote in kept:
+            with self.subTest(quote=quote):
+                before, after = f"FIX.4 before {quote}\n\nFIX.4 after", f"BAKE.101 before {quote}\n\nBAKE.101 after"
+                self.assertEqual(ticket_rename.live_lines(before, {"FIX.4": "BAKE.101"}, True), after)
+
+    def test_apostrophes_and_nested_lists_are_no_quotes(self):
+        for text in ("the bake's FIX.4 and the readings' FIX.4 don't", "- a\n    - FIX.4", "- a\n  b FIX.4"):
+            with self.subTest(text=text):
+                self.assertNotIn("FIX.4", ticket_rename.live_lines(text, {"FIX.4": "BAKE.101"}, True))
+
+
+class BoardRows(unittest.TestCase):
+    def test_a_report_names_the_ticket_by_its_id_of_today(self):
+        rows = [{"id": "BAKE.101", "renamed_from": ["PERF.9"]}]
+        held = ticket_ids.ById(rows)
+        self.assertEqual(held.events([{"kind": "report", "tickets": ["PERF.9", "FIX.2"]}])[0]["tickets"], ["BAKE.101", "FIX.2"])
+
+    def test_a_branch_names_the_ticket_by_its_id_of_today(self):
+        now = datetime.datetime(2026, 12, 22, tzinfo=datetime.UTC)
+        branch = {"name": "perf/9-pools", "sha": "a" * 40, "committed": now.timestamp()}
+        board = {"records": [{"id": "BAKE.101", "renamed_from": ["PERF.9"]}], "branches": [branch], "events": [], "machines": []}
+        self.assertEqual(status_board.branch_activity(board, now)["recent"][0]["tickets"], ["BAKE.101"])
+
+
 class LaterKind(unittest.TestCase):
-    def test_a_kind_this_checkout_does_not_know_stops_no_command_and_is_said(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            scratch = Scratch(tmp)
-            path = write_record(scratch.seed, "FIX.2", "Of tomorrow")
-            path.write_text(path.read_text().replace('kind: "fix"', 'kind: "tomorrow"').replace('"open"', '"dreaming"'))
-            scratch.publish("docs/tasks/backlog/fixes/FIX.2.md")
-            clone = scratch.clone("a", "feat/a")
-            shown = scratch.tool(clone, "list", "--kind=fix")
-            self.assertEqual([line.split("\t")[0] for line in shown.stdout.splitlines()], ["FIX.1"])
-            self.assertIn("FIX.2", shown.stderr)
-            self.assertEqual(scratch.tool(clone, "new", "--kind=bake", "--title=Next").stdout.strip(), "docs/tasks/backlog/bake/BAKE.101.md")
-            with contextlib.redirect_stderr(io.StringIO()):
-                rows = status_board.records_at(clone)
-            self.assertEqual({row["id"] for row in rows}, {"FIX.1", "BAKE.101"})
-            self.assertEqual(status_board.counts(rows)["bake"]["open"], 1)
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.scratch = Scratch(folder.name)
+
+    def publish(self, ident, folder, kind):
+        path = write_record(self.scratch.seed, ident, "Of tomorrow")
+        text = path.read_text().replace('kind: "fix"', f'kind: "{kind}"').replace('"open"', '"dreaming"')
+        path.unlink()
+        name = f"docs/tasks/backlog/{folder}/{ident}.md"
+        (self.scratch.seed / name).parent.mkdir(exist_ok=True)
+        (self.scratch.seed / name).write_text(text)
+        self.scratch.publish(name)
+        return self.scratch.clone("a", "feat/a"), name
+
+    def test_a_kind_added_later_stops_no_command_and_is_counted(self):
+        clone, name = self.publish("DREAM.1", "dreams", "dream")
+        shown = self.scratch.tool(clone, "list", "--kind=fix")
+        self.assertEqual([line.split("\t")[0] for line in shown.stdout.splitlines()], ["FIX.1"])
+        self.assertIn("DREAM.1", shown.stderr)
+        self.assertEqual(self.scratch.tool(clone, "new", "--kind=bake", "--title=Next").stdout.strip(), "docs/tasks/backlog/bake/BAKE.101.md")
+        self.assertIn("1 of a kind this checkout does not know", self.scratch.tool(clone, "check").stdout)
+        with contextlib.redirect_stderr(io.StringIO()):
+            board = status_board.collect(clone, store=self.scratch.tmp / "none", fetch=False)
+        self.assertEqual({row["id"] for row in board["records"]}, {"FIX.1", "BAKE.101"})
+        self.assertEqual(status_board.counts(board["records"])["bake"]["open"], 1)
+        self.assertTrue(any("1 of a kind" in note and "DREAM.1" in note for note in board["notes"]))
+        with (clone / name).open("a") as record:
+            record.write("edited\n")
+        self.assertIn("DREAM.1", self.scratch.tool(clone, "check", check=False).stderr)
+
+    def test_a_damaged_kind_beside_a_known_prefix_or_folder_is_refused(self):
+        for number, (ident, folder) in enumerate((("FIX.2", "fixes"), ("FIX.3", "dreams"), ("12.7", "fixes"))):
+            with self.subTest(ident=ident), tempfile.TemporaryDirectory() as tmp:
+                self.scratch = Scratch(tmp)
+                clone, name = self.publish(ident, folder, "fxi")
+                for command in (("check",), ("list",), ("show", "FIX.1")):
+                    refused = self.scratch.tool(clone, *command, check=False)
+                    self.assertNotEqual(refused.returncode, 0, number)
+                    self.assertIn("invalid task metadata", refused.stderr)
+                with self.assertRaisesRegex(ValueError, re.escape(name)):
+                    status_board.records_at(clone)
 
 
 if __name__ == "__main__":

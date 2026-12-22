@@ -8,7 +8,10 @@ The dry run prints each line that would change and, for plans, each line that ke
 from __future__ import annotations
 
 import argparse
+import difflib
 import re
+import signal
+import subprocess
 import sys
 from pathlib import Path
 
@@ -19,7 +22,9 @@ import ticket_ids
 
 LINK_FIELDS = ("covered_by", "superseded_by", "depends_on", "blocked_on", "follows")
 DATE = re.compile(r"\b20\d\d-\d\d-\d\d\b")
-QUOTED = re.compile(r"\"[^\"\n]*\"|“[^”\n]*”")
+QUOTED = re.compile(r"(?<!\w)\"(?=\S)[^\"]*(?<=\S)\"(?!\w)|\u201c[^\u201d]*\u201d|\u201e[^\u201c\u201d\"]*[\u201c\u201d\"]|\u00ab[^\u00bb]*\u00bb"
+                    r"|\u2018(?:[^\u2019]|\u2019(?=\w))*\u2019(?!\w)|(?<![\w'])'(?=\S)(?:[^']|(?<=\w)'(?=\w))*(?<=\S)'(?!\w)")
+ITEM = re.compile(r"\s*(?:[-*+]|\d+[.)])\s")
 
 
 def moves(rows: list[dict], ids: list[str], kind: str) -> list[dict]:
@@ -64,31 +69,66 @@ def replaced(text: str, names: dict[str, str]) -> str:
     return re.sub(rf"(?<![\w.-])(?<![a-z>]/)(?:{alternatives})(?![\w-]|\.\w|/[a-z]|\u2013\d)", lambda m: names[m[0]], text)
 
 
-def unquoted(text: str, names: dict[str, str]) -> str:
-    """replaced() outside quotation marks."""
+def unquoted(text: str, names: dict[str, str], quotes: list[tuple[int, int]]) -> str:
+    """replaced() outside the `quotes`, (start, end) places in the text."""
     out, at = [], 0
-    for match in QUOTED.finditer(text):
-        out += [replaced(text[at:match.start()], names), match[0]]
-        at = match.end()
+    for start, end in quotes:
+        start, end = max(start, at), min(end, len(text))
+        if start < end:
+            out += [replaced(text[at:start], names), text[start:end]]
+            at = end
     return "".join([*out, replaced(text[at:], names)])
+
+
+def quotes_of(text: str) -> list[tuple[int, int]]:
+    return [match.span() for match in QUOTED.finditer(text)]
+
+
+def paragraph(lines: list[str], names: dict[str, str]) -> list[str]:
+    """The lines of one paragraph. A quote may run over several of them; a `>` holds to the end; an indented line is a
+    code block unless it belongs to a list."""
+    quotes, at, out = quotes_of("\n".join(lines)), 0, []
+    cited = listed = False
+    for line in lines:
+        cited |= line.lstrip().startswith(">")
+        listed |= bool(ITEM.match(line))
+        block = line.startswith(("    ", "\t")) and not listed
+        if not (cited or block or DATE.search(line)):
+            out.append(unquoted(line, names, [(start - at, end - at) for start, end in quotes if end > at]))
+        else:
+            out.append(line)
+        at += len(line) + 1
+    return out
 
 
 def live_lines(body: str, names: dict[str, str], sections: bool) -> str:
     """The body with the old ids replaced where it speaks of today: no quote, code block, dated line or table cell and, with
     `sections`, no section under a dated heading (a ticket's history; a plan's dated heading says when it was measured)."""
-    out, fenced, dated = [], False, 0
+    out: list[str] = []
+    waiting: list[str] = []
+    fence, dated = "", 0
+
+    def flush() -> None:
+        out.extend(paragraph(waiting, names))
+        waiting.clear()
     for line in body.split("\n"):
-        fence = line.lstrip().startswith(("```", "~~~"))
+        mark = re.match(r"\s*(```|~~~)", line)
         heading = re.match(r"(#+) ", line)
-        if heading and not fenced and (not dated or len(heading[1]) <= dated):
+        if heading and not fence and (not dated or len(heading[1]) <= dated):
             dated = len(heading[1]) if sections and DATE.search(line) else 0
-        if fence or fenced or dated or line.lstrip().startswith(">"):
-            fenced ^= fence
-        elif line.lstrip().startswith("|"):
-            line = "|".join(cell if DATE.search(cell) else unquoted(cell, names) for cell in line.split("|"))
-        elif not DATE.search(line):
-            line = unquoted(line, names)
+        if not (mark or fence or dated or heading or line.lstrip().startswith("|")) and line.strip():
+            waiting.append(line)
+            continue
+        flush()
+        if mark and fence in ("", mark[1]):
+            fence = "" if fence else mark[1]
+        elif not (mark or fence or dated):
+            if heading:
+                line = paragraph([line], names)[0]
+            elif line.strip():
+                line = "|".join(cell if DATE.search(cell) else unquoted(cell, names, quotes_of(cell)) for cell in line.split("|"))
         out.append(line)
+    flush()
     return "\n".join(out)
 
 
@@ -113,9 +153,9 @@ def moved_record(row: dict, text: str, new: str, kind: str) -> str:
     """The renamed ticket's own record: its id, kind, title and former ids; links to the files that stood beside it."""
     head, front, body = text.split("---", 2)
     values = {"id": new, "kind": kind, "renamed_from": [*row.get("renamed_from", []), row["id"]]}
-    lines = [line for line in front.strip("\n").split("\n") if line.split(":", 1)[0] != "renamed_from"]
-    lines = [f"{key}: {task_index.encoded(values[key])}" if (key := line.split(":", 1)[0]) in values else line for line in lines]
-    lines.append(f"renamed_from: {task_index.encoded(values['renamed_from'])}")
+    lines = [f"{key}: {task_index.encoded(values.pop(key))}" if (key := line.split(":", 1)[0]) in values else line
+             for line in front.strip("\n").split("\n")]
+    lines += [f"{key}: {task_index.encoded(value)}" for key, value in values.items()]
     old_folder, folder = row["path"].split("/")[-2], ticket_ids.KINDS[kind].folder
     body = re.sub(rf"^# {re.escape(row['id'])}\b", f"# {new}", body, count=1, flags=re.M)
     body = re.sub(rf"\]\(({ticket_ids.ID}\.md)", lambda m: f"](../{old_folder}/{m[1]}", body)
@@ -160,17 +200,19 @@ def write(root: Path, changed: dict[str, str | None]) -> None:
             file.write_text(text)
 
 
-def show(root: Path, numbers: dict[str, str], changed: dict[str, str | None], left: list[str], kind: str) -> None:
+def show(root: Path, rows: list[dict], numbers: dict[str, str], changed: dict[str, str | None], left: list[str], kind: str) -> None:
+    held = task_index.by_id(rows)
+    source = {new_path(new, kind): held[old]["path"] for old, new in numbers.items()}
     for old, new in numbers.items():
         print(f"{old} -> {new}")
-    own = {new_path(new, kind) for new in numbers.values()}
     for path, text in changed.items():
-        if text is None or path in own:
+        if text is None:
             continue
-        before = (root / path).read_text().split("\n")
-        for n, (old, new) in enumerate(zip(before, text.split("\n"), strict=True), 1):
-            if old != new:
-                print(f"{path}:{n}:\n  - {old.strip()[:300]}\n  + {new.strip()[:300]}")
+        before, after = (root / source.get(path, path)).read_text().split("\n"), text.split("\n")
+        for what, a, b, c, d in difflib.SequenceMatcher(None, before, after, autojunk=False).get_opcodes():
+            if what != "equal":
+                print(f"{source.get(path, path)}:{a + 1}:")
+                print("\n".join([f"  - {line.strip()[:300]}" for line in before[a:b]] + [f"  + {line.strip()[:300]}" for line in after[c:d]]))
     print(f"{len(left)} plan lines keep an old id (a quote or a date):")
     for line in left:
         print(f"  {line}")
@@ -180,17 +222,18 @@ def run(parser: argparse.ArgumentParser, args: argparse.Namespace, root: Path) -
     ids = [word for word in (args.id, args.value, *args.more) if word]
     if not ids or not args.kind:
         parser.error("rename ID [ID...] --kind=KIND [--dry-run]")
-    records.sync(root)
-    rows = task_index.load(root)
     prefix = ticket_ids.KINDS[args.kind].prefix
+    signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))
     try:
+        records.sync(root)
+        rows = task_index.load(root)
         chosen = moves(rows, ids, args.kind)
         if not chosen:
             return
         if args.dry_run:
             first = task_index.next_number(prefix, rows, root, reserved=task_index.reserved_numbers(prefix, root))
             numbers = {row["id"]: f"{prefix}.{first + n}" for n, row in enumerate(chosen)}
-            show(root, numbers, *plan(root, rows, numbers, args.kind), args.kind)
+            show(root, rows, numbers, *plan(root, rows, numbers, args.kind), args.kind)
             print("dry run: nothing reserved, nothing written")
             return
         numbers = {row["id"]: f"{prefix}.{task_index.reserve(prefix, rows, root)}" for row in chosen}
@@ -199,8 +242,11 @@ def run(parser: argparse.ArgumentParser, args: argparse.Namespace, root: Path) -
             rows = task_index.load(root)
             moves(rows, list(numbers), args.kind)
             changed, left = plan(root, rows, numbers, args.kind)
+            edited = sorted(set(changed).intersection(records.dirty(records.copy_of(root))))
+            if edited:
+                raise ValueError(f"unpublished edits in {', '.join(edited)}; publish them first (tools/records.py commit)")
             write(root, changed)
-    except (ValueError, records.Conflict, task_index.Offline) as error:
+    except (ValueError, OSError, records.RecordsError, subprocess.SubprocessError, task_index.Offline) as error:
         parser.exit(1, f"rename: {error}\n")
     for old, new in numbers.items():
         status_store.append("ticket", {"ticket": new, "renamed_from": old}, root=root)

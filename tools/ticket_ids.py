@@ -29,6 +29,7 @@ PREFIX = "|".join(FIRST)
 ID = "(?:" + "|".join(rf"{kind.prefix}\.{kind.number}" for kind in KINDS.values()) + ")"
 TICKET = re.compile(rf"\b{ID}\b")
 IN_TRAILER = re.compile(rf"(?<![\w.-]){ID}\b")
+WRITTEN = re.compile(rf"(?<![\w.-])(?:{PREFIX})\.\d+\b")
 IN_BRANCH = re.compile(r"\b(?:(fix|feat|mapedit|perf)[/-]?(\d+)|(bake)[/-]([1-9]\d\d))(?![\d.])", re.I)
 RANGE = re.compile(rf"\b({PREFIX})\.(\d+)-(\d+)\b")
 BARE = re.compile(rf"\b({PREFIX})(\.\d+)((?:\s*[,/]\s*\d+\b(?!\.\d))+)")
@@ -75,8 +76,13 @@ class ById(dict):
         """The events with the tickets they name under today's ids."""
         if not self.now:
             return events
-        return [{**event, **{key: self.now[event[key]] for key in ("ticket", "about") if event.get(key) in self.now}}
-                if event.get("ticket") in self.now or event.get("about") in self.now else event for event in events]
+        found = []
+        for event in events:
+            new = {key: self.now[event[key]] for key in ("ticket", "about") if event.get(key) in self.now}
+            if isinstance(event.get("tickets"), list) and any(ident in self.now for ident in event["tickets"]):
+                new["tickets"] = self.all_current(event["tickets"])
+            found.append({**event, **new} if new else event)
+        return found
 
     def __missing__(self, ident: str) -> dict:
         return dict.__getitem__(self, self.now[ident])
@@ -94,11 +100,25 @@ class ById(dict):
 SAID: set[str] = set()
 
 
+def later_kind(row: dict, path: str) -> bool:
+    """Whether the record is of a kind added after this checkout's tools: its kind, id prefix and folder are all unknown.
+    An unknown kind beside a known prefix or folder is a damaged record, a ValueError."""
+    if row["kind"] in KINDS:
+        return False
+    if row["id"].split(".")[0] in FIRST or path.split("/")[-2] in {kind.folder for kind in KINDS.values()}:
+        raise ValueError(f"invalid task metadata: {path}")
+    return True
+
+
+def left_out(strange: list[str]) -> str:
+    return (f"{len(strange)} of a kind this checkout does not know are left out ({', '.join(sorted(strange)[:5])}"
+            f"{', ...' if len(strange) > 5 else ''}); merge origin/main for the tools that read them")
+
+
 def leave_out(strange: list[str]) -> None:
     """Say once which tickets are of a kind this checkout does not know: a kind added later must not stop the commands of
     a checkout with older tools."""
     news = sorted(set(strange) - SAID)
     if news:
         SAID.update(news)
-        print(f"tickets: {len(news)} of a kind this checkout does not know are left out ({', '.join(news[:5])}"
-              f"{', ...' if len(news) > 5 else ''}); merge origin/main for the tools that read them", file=sys.stderr)
+        print(f"tickets: {left_out(news)}", file=sys.stderr)

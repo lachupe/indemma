@@ -100,19 +100,20 @@ def front_of(text: str) -> dict:
     return row
 
 
-def load(root: Path = ROOT) -> list[dict]:
+def load(root: Path = ROOT, strange: dict[str, str] | None = None) -> list[dict]:
+    """Every ticket record; the ones of a kind added later go into `strange` (id -> path) instead."""
     records = []
-    strange = []
+    strange = {} if strange is None else strange
     seen = set()
     for path in sorted((root / "docs/tasks/backlog").glob("*/*.md")):
         text = path.read_text()
         if not text.startswith("---\n"):
             continue
         row = front_of(text)
-        if row["kind"] not in ticket_ids.KINDS:
-            strange.append(row["id"])
-            continue
         row["path"] = path.relative_to(root).as_posix()
+        if ticket_ids.later_kind(row, row["path"]):
+            strange[row["id"]] = row["path"]
+            continue
         row["title"] = read_title(text)
         if not row["title"]:
             raise ValueError(f"missing task title: {path}")
@@ -126,7 +127,7 @@ def load(root: Path = ROOT) -> list[dict]:
         records.append(row)
     def natural(value):
         return [int(part) if part.isdigit() else part for part in re.split(r"(\d+)", value)]
-    ticket_ids.leave_out(strange)
+    ticket_ids.leave_out(list(strange))
     return sorted(records, key=lambda r: (r["priority"], natural(r["id"])))
 
 
@@ -1198,12 +1199,16 @@ def run(parser: argparse.ArgumentParser, args: argparse.Namespace, rows: list[di
         evidence = evidence_problems(rows, ROOT)
         found += evidence
         broken += [(p, w) for p, w in evidence if moved is None or p in moved]
+        strange: dict[str, str] = {}
+        load(ROOT, strange)
+        broken += [(p, f"{ident} is of a kind this checkout does not know") for ident, p in strange.items() if p in (edited or ())]
         old = len(found) - len(broken)
         message = "".join(f"{path}: {what}\n" for path, what in broken)
         if message:
             parser.exit(1, message)
         print(f"Records checked: {len(rows)} records" +
-              (f"; {old} older rule violations in records not edited here (check --strict lists them)" if old else ""))
+              (f"; {old} older rule violations in records not edited here (check --strict lists them)" if old else "") +
+              (f"; {ticket_ids.left_out(list(strange))}" if strange else ""))
     else:
         if args.kind is None and args.status is None and args.priority is None and args.title is None:
             print(compact_list(rows))

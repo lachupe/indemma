@@ -216,7 +216,8 @@ python3 tools/task_index.py check                              # "Records checke
 - `new` reserves its number through origin (`refs/tickets/<ID>`, one push, refused if taken). Offline it refuses.
 - `rename` keeps the old id in `renamed_from`. Every command, the board and a `Fixes:` trailer resolve it to the ticket that
   holds it now, so branches and commits with the old id need no change (ADR 0522). Quotes, dated lines, decisions and finished tickets keep it.
-- A checkout whose tools do not know a ticket's kind leaves such tickets out and says so; merge origin/main there.
+- A ticket of a kind added later (its kind, id prefix and folder are all unknown to the checkout) is left out and counted; merge
+  origin/main there. An unknown kind beside a known prefix or folder is a damaged record and stops the command.
 - A branch for main carries no records (`tools/handover_check.sh` refuses one); its commits name the ticket they close
   with a `Fixes: ID` trailer, and land.sh refuses a trailer naming a ticket no record holds.
 - A branch handed over for a ticket must name it in a `Fixes:` or `Root:` trailer (FIX.1189). A record claims the branch

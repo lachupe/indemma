@@ -102,8 +102,9 @@ def record_row(text: str, names: dict[str, str]) -> dict | None:
     return row
 
 
-def records_at(root, ref: str = records.REF) -> list[dict]:
+def records_at(root, ref: str = records.REF, strange: list[str] | None = None) -> list[dict]:
     global _PARSED
+    strange = [] if strange is None else strange
     listed = []
     for line in status_store.git(root, "ls-tree", "-r", ref, RECORDS).stdout.splitlines():
         info, _, name = line.partition("\t")
@@ -120,11 +121,11 @@ def records_at(root, ref: str = records.REF) -> list[dict]:
         size = int(data[at:end].split()[2])
         parsed[blob] = record_row(data[end + 1:end + 1 + size].decode(), names)
         at = end + 2 + size
-    rows, strange = [], []
+    rows = []
     for blob, name in listed:
         row = parsed[blob] if blob in parsed else known[blob]
         parsed[blob] = row
-        if row is not None and row["kind"] not in KINDS:
+        if row is not None and ticket_ids.later_kind(row, name):
             strange.append(row["id"])
         elif row is not None:
             rows.append({**row, "path": name, "record_blob": blob})
@@ -183,7 +184,10 @@ def collect(root=ROOT, store: Path | None = None, fetch: bool = True) -> dict:
         ok, said = status_store.sync(store)
         if not ok:
             notes.append(f"the state store is not in step with origin: {said}")
-    rows = records_at(root)
+    strange: list[str] = []
+    rows = records_at(root, strange=strange)
+    if strange:
+        notes.append(f"tickets: {ticket_ids.left_out(strange)}")
     held = task_index.by_id(rows)
     created = created_at(root)
     created.update({row["id"]: min(known) for row in rows if ticket_ids.former(row)
@@ -449,13 +453,14 @@ def branch_activity(board, now):
             row = tips.setdefault((name, sha), dict(branch, sources=[]))
             row["sources"].append(source)
     groups = {"recent": [], "quiet": [], "edits": []}
+    held = task_index.by_id(board.get("records", []))
     for (name, sha), row in tips.items():
         entry = found.get(name, {})
         last = entry.get("last", {})
         matches = not last.get("sha") or sha.startswith(last["sha"])
         seen = last_seen(row, entry if matches else None)
         group = "quiet" if age_hours(now, seen) >= SILENT_HOURS else "recent"
-        groups[group].append(dict(row, seen=seen, tickets=tickets_of(found, [name])))
+        groups[group].append(dict(row, seen=seen, tickets=held.all_current(tickets_of(found, [name]))))
     for group in ("recent", "quiet"):
         groups[group].sort(key=lambda row: row["seen"], reverse=True)
     for machine in board["machines"]:
@@ -577,6 +582,7 @@ def board_sessions(events: list[dict], records: list[dict], machines: list[dict]
         elif event["kind"] not in ("hello", "ack") and (event.get("branch") or event.get("ticket")):
             last[event["session"]] = event
     titles = {row["id"]: ticket_title(row) for row in board["records"]}
+    held = task_index.by_id(board["records"])
     every = tracks(board.get("goals", ""), board["records"])
     aliases = topic_aliases(every)
     owners = owners_of(board["records"])
@@ -600,7 +606,7 @@ def board_sessions(events: list[dict], records: list[dict], machines: list[dict]
             backlog, link = backlog_of(name, owners, named)
             event = last.get(one.get("id", ""))
             branch = (event or {}).get("branch", "")
-            ticket = (event or {}).get("ticket") or next(iter(tickets_of(by_branch, [branch])), "")
+            ticket = held.current((event or {}).get("ticket") or next(iter(tickets_of(by_branch, [branch])), ""))
             current = " — ".join(filter(None, (ticket, titles.get(ticket)))) if ticket else branch or "unknown"
             found.append({**one, "machine": machine["machine"], "place": machine.get("place") or "unknown",
                           "tag": machine_tag(machine.get("place", "")),

@@ -400,9 +400,12 @@ def queue_landing(ids: list[str], sha: str, day: str, folder: Path | None = None
 
 
 def unknown(root: Path, base: str, head: str = "HEAD") -> list[str]:
-    """The ids a `Fixes:` trailer of base..head names that no record holds: such a landing is refused."""
+    """The ids a `Fixes:` trailer of base..head names that no record holds, a number no ticket can have (BAKE.5) included:
+    such a landing is refused."""
     known = {r["id"] for r in task_index.load(root)}
-    return sorted(i for i in fixes(root, base, head) if i not in known)
+    slips = {word for _, values in trailers.log(root, f"{base}..{head}", "Fixes")
+             for word in ticket_ids.WRITTEN.findall(" ".join(values)) if not IDS.fullmatch(word)}
+    return sorted(slips.union(i for i in fixes(root, base, head) if i not in known))
 
 
 CLAIMING_STAGES = ("handed-over", "gate", "package", "baking")
