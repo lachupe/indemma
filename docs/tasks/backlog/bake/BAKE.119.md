@@ -5,7 +5,12 @@ status: "open"
 priority: "P1"
 area: "feature"
 renamed_from: ["FEAT.599"]
-owner: "unassigned"
+owner: "Bake workers"
+implementers: ["1708b84f-ec70-4bdd-97e1-36ae2ff2e0e8", "Bake workers"]
+stage: "in-progress"
+branch: "perf/bake-119-one-layout-in-8-1222"
+worktree: "mume3d-bake119"
+assignment: {"session": "1708b84f-ec70-4bdd-97e1-36ae2ff2e0e8", "name": "Bake workers", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-bake119", "branch": "perf/bake-119-one-layout-in-8-1222", "started": "2026-12-22T11:50:34Z"}
 ---
 
 # BAKE.119 — One Python layout for 3l, 6w, 8s and 8
