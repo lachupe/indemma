@@ -15,6 +15,7 @@ landed: "4a73611598d4 2026-12-16"
 stage: "live"
 branch: "fix/1172-pony-in-bree"
 stage_note: "Coordinator \u00b7 scenario \u00b7 Walk the five rooms and return at town scale"
+requests: ["58af840149f616f500ed6ef091120bc2"]
 ---
 
 # FIX.1172 — Bree, Prancing Pony — restore five rooms at town scale and one exterior wall per edge
@@ -51,3 +52,7 @@ Capture rooms: 117078 117079 117610 117612 117611 117080 117613 117664
 ## Request picture
 
 <keep>/finds/request-pictures/FIX.1172.webp
+
+## Request link 2026-12-22
+
+the ticket's own request: its goal quotes it as the user request and the intake held it for this ticket. FIX.1174 fixes the fault the words describe and carries it too (requests 58af840149f616f500ed6ef091120bc2)
