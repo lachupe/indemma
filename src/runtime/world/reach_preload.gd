@@ -278,13 +278,15 @@ func plan_ahead() -> void:
 	_plan_stale = false
 	_planned_from = window.current
 	drop_plan()
-	plan_surrounds()
 	var stamp: Array = shown_stamp()
 	if _shown_for != stamp:
 		_shown_from.clear()
 		_shown_for = stamp
-	_gates = entry_gates()
-	_entry_rooms.clear()
+	_gates.clear()
+	if reach.from == window.current:
+		plan_surrounds()
+		_gates = entry_gates()
+		_entry_rooms.clear()
 	want_near(_line)
 	want_near(near_steps())
 	if not _line.is_empty():

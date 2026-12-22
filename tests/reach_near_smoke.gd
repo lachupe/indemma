@@ -65,6 +65,7 @@ func arrive(start: String, whole: bool) -> bool:
 	window.resting_pool.flush_resting()
 	window.cache.drop_all()
 	app.navigator.request_room(start, true)
+	window.ladder.drop_all()
 	window.resting_pool.flush_resting()
 	window.cache.drop_all()
 	window.reach_preload.replan_reach()
