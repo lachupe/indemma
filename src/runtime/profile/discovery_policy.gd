@@ -200,6 +200,9 @@ static func row_conceals(row: Dictionary) -> bool:
 func side_concealed(row: Dictionary) -> bool:
 	return enabled and row_conceals(row) and not row_found(row) and not row_sighted(row)
 
+func frame_concealed(row: Dictionary) -> bool:
+	return row_conceals(row) and not row_known(row)
+
 func row_sighted(row: Dictionary) -> bool:
 	if not row_conceals(row):
 		return false

@@ -164,6 +164,54 @@ class TheCoverStandsAsHighAsTheCourseBeside(unittest.TestCase):
                 self.assertEqual(got, side_pieces.course_stones(kind, 1.2, None, KEY, "a"))
 
 
+class TheConcealedFramesTag(unittest.TestCase):
+    """FIX.1519: the side tile's frame pieces of a way hidden from one face are tagged to the rooms that may see the way."""
+
+    KEY = "1:north|2:south"
+
+    def tagged(self, covered=True, framed=True):
+        g = side_pieces.Geo(self.KEY, (0.0, 0.0), (16.0, 0.0), (0.0, 1.0), -1.6, 1.6, side_pieces.sc.run_course(self.KEY, 1, 3.2))
+        ps = [side_pieces.make(g, side_pieces.random.Random(1), "fence", "enclosure", u, 3.0, 0.0) for u in (4.0, 12.0)]
+        if framed:
+            ps += [side_pieces.make(g, side_pieces.random.Random(1), "fence", "frame", u, 0.4, 0.0) for u in (7.15, 8.85)]
+        row = {"key": self.KEY, "drawer": "way_object", "kind": "door", "leaf": {"kind": "field_gate", "hinge": "a", "size": [1.2, 1.4]},
+               "faces": {f: {"room": "1" if f == "a" else "2", "dir": "north" if f == "a" else "south", "frame": "world", "exit": True,
+                             "covered": f == "a" and covered, "secret": f == "a" and covered,
+                             "window": {"at": [0.0, 8.0] if f == "a" else [0.0, -8.0], "width": 1.2, "height": 1.4, "depth": 0.6}}
+                         for f in "ab"}}
+        rec = {"enclosure": {"kind": "fence", "family": "fence"}, "family": "fence",
+               "entrance": {"at": [8.0 + side_pieces.PLAN_SHIFT, side_pieces.PLAN_SHIFT], "width": 1.2, "type": "gap", "state": "closed"}}
+        result = {"pieces": {self.KEY: ps}, "geos": {self.KEY: g}, "sides": {self.KEY: rec}}
+        side_pieces.face_walls(result, [], {self.KEY: row}, {})
+        return result["concealed_frames"]
+
+    def test_a_hidden_face_tags_its_frame_to_the_room_that_may_see_it(self):
+        self.assertEqual(self.tagged(), {self.KEY: ["2"]})
+
+    def test_a_way_with_no_frame_pieces_is_not_tagged(self):
+        self.assertEqual(self.tagged(framed=False), {})
+
+    def test_a_secret_face_without_a_cover_is_not_tagged(self):
+        self.assertEqual(self.tagged(covered=False), {})
+
+    def test_the_cover_spans_the_gap_where_the_hidden_frame_stands(self):
+        g = side_pieces.Geo(self.KEY, (0.0, 0.0), (16.0, 0.0), (0.0, 1.0), -1.6, 1.6, side_pieces.sc.run_course(self.KEY, 1, 3.2))
+        ps = [side_pieces.make(g, side_pieces.random.Random(1), "fence", "enclosure", u, 2.0, 0.0) for u in (6.0, 10.4)]
+        ps += [side_pieces.make(g, side_pieces.random.Random(1), "fence", "frame", u, 0.4, 0.0) for u in (7.15, 8.85)]
+        row = {"key": self.KEY, "drawer": "way_object", "kind": "door", "leaf": {"kind": "field_gate", "hinge": "a", "size": [1.2, 1.4]},
+               "faces": {f: {"room": "1" if f == "a" else "2", "dir": "north" if f == "a" else "south", "frame": "world", "exit": True,
+                             "covered": f == "a", "secret": f == "a",
+                             "window": {"at": [0.0, 8.0] if f == "a" else [0.0, -8.0], "width": 1.2, "height": 1.4, "depth": 0.6}}
+                         for f in "ab"}}
+        rec = {"enclosure": {"kind": "fence", "family": "fence"}, "family": "fence",
+               "entrance": {"at": [8.0 + side_pieces.PLAN_SHIFT, side_pieces.PLAN_SHIFT], "width": 1.2, "type": "gap", "state": "closed"}}
+        result = {"pieces": {self.KEY: ps}, "geos": {self.KEY: g}, "sides": {self.KEY: rec}}
+        answers, _, _ = side_pieces.face_walls(result, [], {self.KEY: row}, {})
+        stones = answers[self.KEY]["faces"]["a"]["cover"]["stones"]
+        self.assertLessEqual(min(s[2] - s[5] / 2.0 for s in stones), -1.4 + 0.01)
+        self.assertGreaterEqual(max(s[2] + s[5] / 2.0 for s in stones), 1.0 - 0.01)
+
+
 class TheWallAcrossTheWay(unittest.TestCase):
     """FIX.1195: how deep a way's window, its cover and its leaf stand is read from the one wall laid beside the way, on the side the face looks from."""
 

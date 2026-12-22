@@ -44,6 +44,7 @@ var ring_faces: Dictionary = {}
 var tower_ways: Dictionary = {}
 var arches: Dictionary = {}
 var inside_only: Dictionary = {}
+var concealed_frames: Dictionary = {}
 var together: Dictionary[String, PackedStringArray] = {}
 var tiles: Dictionary[Vector2i, Vector2i] = {}
 var frame_tiles: Dictionary[Vector4i, Vector2i] = {}
@@ -475,6 +476,7 @@ func from_raw(raw: PackedByteArray, began: int = -1) -> bool:
 	held = header.get("held", {}) as Dictionary if header.get("held", {}) is Dictionary else {}
 	rests = TypedRead.dict(header, "rests")
 	inside_only = header.get("inside_only", {}) as Dictionary if header.get("inside_only", {}) is Dictionary else {}
+	concealed_frames = header.get("concealed_frames", {}) as Dictionary if header.get("concealed_frames", {}) is Dictionary else {}
 	together.clear()
 	for key: Variant in inside_only:
 		var listed: Array = inside_only[key] as Array if inside_only[key] is Array else []
