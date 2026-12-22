@@ -64,6 +64,7 @@ func run() -> void:
 
 	var story: HeightStory = HeightStory.read()
 	check(story.loaded and story.path == surface.heights_path, "the story is the surface's heights.json: %s" % story.path)
+
 	OS.set_environment(BakeFolder.HEIGHTS_ENV, "off")
 	check(not HeightStory.read().loaded, "INDEMMA_HEIGHTS=off: no story")
 	OS.set_environment(BakeFolder.HEIGHTS_ENV, "")
