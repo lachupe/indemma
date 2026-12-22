@@ -6,10 +6,10 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"measurement": "two captures of one list on one commit: every view max 0 or a scattered 1 step (tools/capture_diff.py --threshold=0)", "scenario": "a capture of two views with a 240-frame wait between them logs the same hour at both shots"}
 topic_plan: "docs/plan/shader-track.md"
-fast_check: "a capture of two views with a 240-frame wait between them logs the same hour at both shots; tests that read the capture console's replies"
-deep_check: "two captures of one list on one commit (A, A'): every view max 0 or a scattered 1 step (tools/capture_diff.py --threshold=0)"
+fast_check: "a capture of two views with a 240-frame wait between them logs the same hour at both shots"
+deep_check: "two captures of one list on one commit (A, A'): every view max 0 or a scattered 1 step"
 ---
 
 # FIX.1474 — Captures pin the world hour at every shot: the clock ran on after #hour, so each run lit each view at another hour
