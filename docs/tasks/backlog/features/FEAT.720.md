@@ -1,7 +1,7 @@
 ---
 id: "FEAT.720"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "feature"
 renamed_from: []
@@ -11,12 +11,11 @@ worker_size: "large"
 topic_plan: "self"
 fast_check: "tests/inspector_smoke.gd"
 deep_check: "tools/play_server.py join against a second running client"
-implementers: ["930ca363-2328-486c-9f19-35345df82498", "C++ libraries and sync: finish and land", "Play server", "f7d77709-2335-5778-a06a-3cdd0d7d5def"]
 landed: "c2aa76af5abd 2026-12-22"
 landed_work: "277257c5ca04"
-review: {"reviewer": "indemma-reviewer, fresh subagent of 2026-12-22", "model": "claude-opus-5-6", "day": "2026-12-22", "sha": "c2aa76af5abd", "verdict": "land", "check": ["inspector_smoke"], "source": "<storage>/play-server/review/findings-720-third.md", "topic": {}, "recorded_by": "930ca363-2328-486c-9f19-35345df82498", "landed": "c2aa76af5abd 2026-12-22"}
-stage: "live"
-stage_note: "Missing to close: a review of what landed (1 commit(s) with changes after the judged c2aa76af5abd) \u00b7 planned: scenario \u00b7 A client that is already running, developer options on, is joined by tools/play_server.py join; about, errors, look, find, story, frames, moment and save answer; with the options off the join gets no answer"
+implementers: ["930ca363-2328-486c-9f19-35345df82498", "C++ libraries and sync: finish and land", "Play server", "f7d77709-2335-5778-a06a-3cdd0d7d5def"]
+review: {"reviewer": "indemma-reviewer, fresh subagent of 2026-12-22", "model": "claude-sonnet-5-6", "day": "2026-12-22", "sha": "277257c5ca04", "verdict": "land", "check": ["inspector_smoke"], "source": "<storage>/play-server/review/findings-720-fourth.md, after the full review in findings-720-third.md", "landed": "c2aa76af5abd 2026-12-22", "topic": {}, "recorded_by": "930ca363-2328-486c-9f19-35345df82498"}
+closed: "2026-12-22"
 ---
 
 # FEAT.720 — Inspector: look into the running game, from the built-in client and for an attached session
@@ -110,4 +109,15 @@ On 18d5702a1d, job play707-chain2 on the test machine: the import has no parse e
 - verdict: land
 - check: inspector_smoke
 - source: <storage>/play-server/review/findings-720-third.md
+- recorded_by: 930ca363-2328-486c-9f19-35345df82498
+
+## Independent review 2026-12-22 · 277257c5ca04 · indemma-reviewer, fresh subagent of 2026-12-22
+
+- reviewer: indemma-reviewer, fresh subagent of 2026-12-22
+- model: claude-sonnet-5-6
+- day: 2026-12-22
+- sha: 277257c5ca04
+- verdict: land
+- check: inspector_smoke
+- source: <storage>/play-server/review/findings-720-fourth.md, after the full review in findings-720-third.md
 - recorded_by: 930ca363-2328-486c-9f19-35345df82498
