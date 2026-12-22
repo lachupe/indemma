@@ -5,12 +5,17 @@ status: "open"
 priority: "P1"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "Tests"
 verification: {"test": "tests/test_rehearsal.py: the made-up map runs every step without Godot twice, the second run makes nothing and gives the same bytes, one edit equals a cold run, three planted faults stop it naming the step"}
 worker_size: "large"
 topic_plan: "docs/plan/bake-track.md"
 fast_check: "python3 -m unittest tests.test_rehearsal"
 deep_check: "tools/preflight.sh before the next bake package runs the rehearsal and prints its time and memory"
+implementers: ["Tests", "fea6116c-d17f-5648-b5c1-8cdff82eab75"]
+stage: "in-progress"
+branch: "feat/708-rehearsal-bake-1222"
+worktree: "mume3d-testreview-rev"
+assignment: {"session": "fea6116c-d17f-5648-b5c1-8cdff82eab75", "name": "Tests", "machine": "archalpha", "worktree": "mume3d-testreview-rev", "branch": "feat/708-rehearsal-bake-1222", "started": "2026-12-22T02:30:03Z"}
 ---
 
 # FEAT.708 — Rehearsal bake: every step on a made-up map, twice, before a real bake
