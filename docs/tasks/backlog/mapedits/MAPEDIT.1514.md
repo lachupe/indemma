@@ -159,3 +159,7 @@ The approved replacement and east landing are on main 3695962465 via 31244c7133.
 ## Note 2026-12-21
 
 Checked actual timber deck and east arm. North and south end 0.010 m below approach. East arm reaches 0.25 m into 11573 with 0.015 m height difference. All three are centred on the exit lines. See storage/topics/feat-633/review-43/bridge_height-run.txt. Visual check remains.
+
+## Note 2026-12-22
+
+Cause found 2026-12-22, storage topics/feat-633/review-43/claude-1221/partial-reports.md. The dots on the east arm are 8 mm gaps between boards; the deck is a flat colour. Being fixed on fix/partial-reports-1222.
