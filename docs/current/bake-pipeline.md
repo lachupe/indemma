@@ -20,7 +20,8 @@ and that one disagree, that one was checked against the code last (2026-12-13; i
 
 | Path | Role |
 |---|---|
-| `bake/world_bake.py` | Command line, `BakeContext` and `STAGES` (read, fit, solve, land, fine_field, write, planes); re-exports every name of `bake/` |
+| `bake/world_bake.py` | Step 5: command line, `BakeContext` and `STAGES` (read, fit, heights, fine_field, write, planes); re-exports every name of `bake/` |
+| `bake/land/heights_step.py`, `bake/land/heights_pieces.py`, `bake/land/heights_report.py` | Step 5h: the trial passes and the real one (read, fit, solve, land); the pieces it hands to step 5; its report's lines |
 | `bake/shared/common.py` | Log, project paths, terrain sets, JSON, digests, the FLOW order |
 | `bake/shared/mapxml.py` | `read_map()`, `default_map()`: the MMapper XML |
 | `bake/shared/shapefile.py`, `bake/land/arda.py` | ME-GIS shapefiles; Arda as pictures, the blend of room heights into the heightmap, the coast carve |

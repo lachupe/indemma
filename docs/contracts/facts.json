@@ -7992,7 +7992,7 @@
    "record": "data/world/reading_facts.json facts",
    "readers": [
     "bake/land/readings.py:read_reading_facts",
-    "bake/world_bake.py",
+    "bake/land/solve_prepare.py",
     "bake/land/room_heights.py",
     "bake/planes/room_planes.py",
     "bake/planes/planes_faces_stage.py"
@@ -10982,6 +10982,7 @@
     "bake/mountain/field.py",
     "bake/paint/paint_stage.py",
     "bake/world_bake.py",
+    "bake/land/heights_step.py",
     "bake/planes/planes_faces_stage.py",
     "bake/planes/room_planes.py",
     "bake/planes/face_kinds.py"
