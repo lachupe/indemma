@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "bake"
 renamed_from: []
-owner: "unassigned"
+owner: "Bake workers"
 verification: {"measurement": "windows solved in step 5 of the next normal bake when no height input moved: 0 of 33, against 33 of 33 today, with every height byte-equal"}
 topic_plan: "self"
 fast_check: "tests/test_warm_read_back.py, tests/test_solve_regions.py, tests/test_story_cache.py"
 deep_check: "old against new bit for bit on the last landing's inputs, rehearsal bake, next normal bake"
+implementers: ["1708b84f-ec70-4bdd-97e1-36ae2ff2e0e8", "Bake workers"]
+stage: "in-progress"
+branch: "perf/bake-156-window-problem-1222"
+worktree: "mume3d-bake156"
+assignment: {"session": "1708b84f-ec70-4bdd-97e1-36ae2ff2e0e8", "name": "Bake workers", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-bake156", "branch": "perf/bake-156-window-problem-1222", "started": "2026-12-22T10:53:51Z"}
 ---
 
 # BAKE.156 — A height window is solved again although its problem is the same: it hangs on files and on the code that prepares it
