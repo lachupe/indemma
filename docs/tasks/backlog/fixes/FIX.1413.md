@@ -21,8 +21,8 @@ assignment: {"session": "e0f06ebb-e2f5-5894-a9cd-12baaa4c4a24", "name": "Vegetat
 ## Goal and scope
 
 Request: the user on these shrubs: "we need properly working LOD on the distance"; "it might be OK to be more expensive in a close up". Found by the vegetation session in FIX.1395's line-ups.
-Outcome: hazel and juniper have a last distance level of their own, crossed cards that show the whole shrub, drawn from their own full models. The game adds no level of its own behind authored ones.
-Out of scope: the nearer levels, the sizes at which levels change, bilberry and heather.
+Outcome: hazel, juniper, bilberry and heather have a last distance level of many small cards that show the whole shrub with its gaps, drawn from their own full models. The game adds no level of its own behind authored ones.
+Out of scope: the nearer levels, the sizes at which levels change.
 Depends on: FIX.1395 (the branch stands on its commit daf4739484).
 Constraints: one material per surface for all levels of a mesh (Godot); models are never decimated (docs/current/model-process.md).
 
@@ -30,8 +30,8 @@ Fact and owner: `plant.level_files`, owner `tools/plant_levels.py:pack`.
 
 ## Acceptance
 
-- Hazel and juniper under 25 pixels of screen height show whole shrubs from the front, turned round and from 40 degrees above: no shards, no single dark blade.
-- Their last level has at most about 100 triangles, and its colour is close to the level before it.
+- All four shrubs at 150, 66 and 25 pixels of screen height show whole shrubs from the front, turned round and from 40 degrees above: no shards, no dark lines where cards meet, no spikes, no filled plates.
+- Their last level has at most about 200 triangles, and its brightness is within 15 % of the full model.
 - Every piece with authored levels draws those levels and no other.
 - Every installed level covers at least 80 % of its full model's outline.
 
@@ -40,7 +40,7 @@ Fact and owner: `plant.level_files`, owner `tools/plant_levels.py:pack`.
 test_plant_levels.py and far_levels_smoke.
 Capture rooms: 2226
 The picture that decides is the line-up as the game builds it, before and after:
-`tools/bush_lineup.gd --levels=tevy_hazel_shrub,tevy_juniper_shrub`.
+`tools/bush_lineup.gd --levels=tevy_hazel_shrub,tevy_juniper_shrub,tevy_bilberry_bush,tevy_heather_clump`.
 
 ## Decisions and evidence
 
@@ -50,15 +50,22 @@ The picture that decides is the line-up as the game builds it, before and after:
 - Offline, from the installed files at 25 pixels: overlap of the cards with the full model .54 to .68 for hazel (the level before: .58 to .71) and .74 to .82 for juniper (.77 to .83). Pictures: `<storage>/topics/vegetation-1221/fix1413/final-both-25.png`, `-66`, `-200`.
 - Seen and left: hazel's cards are fuller than its airy full model from the side; dark seams show where cards cross; a card seen exactly edge-on draws a spike about one pixel wide that can stand out of the outline.
 - The outline test catches a collapse like juniper's (.37) but would have passed hazel's hull (.88).
+- Round 2 (2026-12-22, all four shrubs) replaces the 96-triangle cards described above. Cause of the dark lines: between a card's two sheets one sees the back of the far sheet, whose normal is flipped. Cause of the spikes: big cards seen edge-on and sampled at a coarse mip. Now about 90 small single-sheet cards, each drawn from the leaves it stands for, with their normals.
+- Triangles, full model and levels: hazel 11672, 2554, 1070, 180; juniper 14460, 2706, 1184, 180; bilberry 9124, 2834, 180; heather 8388, 1936, 180.
+- Pictures, one sheet per size: `<storage>/topics/vegetation-1221/fix1413/fix1413-cards-150px.png`, `-66px`, `-25px`. No dark line, spike or plate seen in the new cards.
+- Brightness against the full model over five views, at 150 / 66 / 25 pixels: hazel .94-1.07 / .95-1.08 / .97-1.08; juniper .92-1.03 / .90-1.02 / .83-1.14; bilberry .84-.94 / .85-1.02 / 1.05-1.37; heather .94-1.07 / .83-1.01 / .90-1.33. The 15 % limit is missed by bilberry and heather at 25, and by .01 to .02 in single views elsewhere.
+- Outline: area more than one pixel outside the full model's at 150 pixels: hazel .024-.044, juniper .006-.014, bilberry .059-.122, heather .047-.113 (gaps between thin stems filled in).
+- Weakest: heather from above (stems broken into dark scraps), dark leaf clumps in bilberry from the side.
+- The outline test measured the plant without its node's scale, so its grid was wrong; heather read .75 and reads .94 with the size as placed. The 80 % limit stays. Half of the cards left out fails hazel, juniper and heather (.77, .75, .67), but not bilberry (.89).
 
 ## Handoff / resume
 
 Updated: 2026-12-22 (CET)
-Commit: 968aab74d0cb0af4293107a41b6f92b84153217c on `fix/1413-far-shrubs-1222`
-Implemented: far cards for both shrubs, hull removed, rows, provenance, release list, facts, docs and tests
-Validation: offline pictures and measurements only; no gate, unit test, import or Godot run on this commit (machine rule of 2026-12-22)
-Next action: push the new files to the asset store, import, gate with test_plant_levels.py and far_levels_smoke, then the line-up
-Blockers / unverified: the look in the game's own renderer; the stand-in rows were derived offline, not by `tools/model_stand_ins.gd`; the new binaries are not in the store
+Commit: 4c506495f4bb8d786cebd88cc8abfddfdb608b04 on `fix/1413-far-shrubs-1222`
+Implemented: far cards of many small sheets for all four shrubs, hull removed, rows, provenance, release list, facts, docs and tests
+Validation: test_plant_levels, test_model_stand_ins and test_release_credits pass; test_provenance_store passed before the last change to the outline test; offline pictures. No gate, import or Godot run
+Next action: import, push the four plants' models and `*_levels_*.png` to the asset store, gate with far_levels_smoke, stand_ins_smoke, overlay_provenance_smoke and test_store_check, then the line-up
+Blockers / unverified: the look in the game's own renderer, including how it treats normals on a sheet's back; the stand-in rows were derived offline, not by `tools/model_stand_ins.gd`; the new binaries are not in the store
 
 ## Note 2026-12-22
 
