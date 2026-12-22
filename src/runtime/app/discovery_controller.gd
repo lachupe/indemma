@@ -354,6 +354,8 @@ func refresh_discovery_now(full: bool = false, visited: Array[String] = [], lear
 			ports.map.window().reload_visuals(true)
 	else:
 		ports.map.window().horizon.apply_discovery(ports.map.catalogue())
+		if not DiscoveryNeighbours.behind_house_walls(ports.map.catalogue(), changed).is_empty():
+			ports.map.window().renew_house_ground()
 		# A room drawn now that the window has not built: seen from the eyes, or entered with no step.
 		if sight_changed or changed.any(func(id: String) -> bool: return ports.map.catalogue().drawn(id) and ports.map.window().view_of(id) == null):
 			ports.map.window().refresh(ports.body_view.current)

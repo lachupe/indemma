@@ -21,6 +21,9 @@ static func entry_face(catalogue: MapCatalogue, room: String, direction: String)
 			return face
 	return {}
 
+static func known_face(catalogue: MapCatalogue, room: String, direction: String) -> Dictionary:
+	return {} if WayRecords.side_walled_up(catalogue, room, direction) else entry_face(catalogue, room, direction)
+
 static func on_threshold(outside: Transform3D, face: Dictionary, foot: Vector3, side: String) -> Transform3D:
 	var opening := outside * WayObject.window_transform(face)
 	var normal := RectIndex.side_normal(Grid.SIDES.find(side))

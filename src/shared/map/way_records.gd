@@ -74,6 +74,23 @@ static func side_row(catalogue: Object, id: String, direction: String) -> Dictio
 			return row
 	return {}
 
+static func in_house_wall(catalogue: MapCatalogue, row: Dictionary, room: String) -> bool:
+	if catalogue == null or catalogue.layout == null:
+		return false
+	var layout := catalogue.layout
+	var sockets := layout.ground.building_sockets
+	for face: Dictionary in TypedRead.dict(row, "faces").values():
+		var id := TypedRead.text(face, "room")
+		if sockets.has(id) and layout.frame_of(id) == layout.frame_of(room):
+			return true
+	return false
+
+static func walled_up(catalogue: MapCatalogue, row: Dictionary, room: String) -> bool:
+	return catalogue != null and catalogue.side_concealed(row) and in_house_wall(catalogue, row, room)
+
+static func side_walled_up(catalogue: MapCatalogue, id: String, direction: String) -> bool:
+	return catalogue != null and catalogue.discovering() and walled_up(catalogue, side_row(catalogue, id, direction), id)
+
 static func shuts(row: Dictionary) -> bool:
 	return "closed" in TypedRead.arr(row, "states")
 

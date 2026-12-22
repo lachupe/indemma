@@ -1,0 +1,200 @@
+# tier: fast
+extends "res://tests/test_support.gd"
+
+const DOOR: String = "home:north|lane:south"
+const PLAIN: String = "home:south|yard:north"
+const TILE := Vector4i(0, 0, 0, 0)
+
+class PlotSides extends SidePieces:
+	func _init() -> void:
+		loaded = true
+		edges = [DOOR, PLAIN]
+		edge_index = {DOOR: 0, PLAIN: 1}
+		closed = PackedByteArray([1, 1])
+		_walls = PackedInt32Array([-1, -1])
+		for room: String in ["home", "lane", "yard"]:
+			add_room_tile(room, TILE)
+
+	func key_of(_ways: BakedEdges, id: String, side: int) -> String:
+		for key: String in edges:
+			if "%s:%s" % [id, Grid.SIDES[side]] in key.split("|"):
+				return key
+		return ""
+
+var failed: bool = false
+
+func _initialize() -> void:
+	run.call_deferred()
+
+func face(room: String, far: String, north: float, dir: String, hidden: String) -> Dictionary:
+	return {"room": room, "far": far, "frame": "", "dir": dir, "exit": true, "wall": "kit", "secret": not hidden.is_empty(), "covered": hidden == "covered",
+		"cover": {"of": "kit", "family": "worked", "kit": "", "reach": [0.5, 0.5]} if hidden == "covered" else null,
+		"window": {"at": [0.0, north], "width": 1.4, "height": 2.4, "depth": 0.6}}
+
+func way_row(inside: String, street: String) -> Dictionary:
+	return {"key": DOOR, "kind": "door", "states": ["open", "closed"], "drawer": WayObject.DRAWER, "frame": {"kind": WayObject.FREE_FRAME, "size": [1.4, 2.4]},
+		"leaf": {"kind": "plank", "material": "timber", "file": "", "hinge": "a", "pivot": "left", "size": [1.4, 2.4]},
+		"faces": {"a": face("home", "lane", 8.0, "north", inside), "b": face("lane", "home", -8.0, "south", street)}}
+
+func spans(kinds: Dictionary[float, String]) -> Array:
+	var out: Array = []
+	var from := -8.0
+	for to: float in kinds:
+		out.append({"kind": kinds[to], "from": from, "to": to, "face": 7.5})
+		from = to
+	return out
+
+func town(row: Dictionary) -> MapCatalogue:
+	var map := MapCatalogue.new()
+	var plots: Dictionary = {"home": [0, "INDOORS", BakedRooms.ROOFED], "lane": [1, "CITY", BakedRooms.OPEN], "yard": [-1, "CITY", BakedRooms.OPEN]}
+	var ways: Dictionary = {} if row.is_empty() else {"home": ["north", "lane"], "lane": ["south", "home"]}
+	var skies: Dictionary = {}
+	for id: String in plots:
+		var plot: Array = plots[id]
+		var exits: Dictionary = {}
+		if ways.has(id):
+			exits[ways[id][0]] = {"flags": ["EXIT", "DOOR"], "door_flags": ["HIDDEN"], "door_name": "", "outgoing": [ways[id][1]]}
+		map.index_room({"room_id": id, "server_id": "", "name": id, "attributes": {}, "map_position_enu": [1, plot[0], 0],
+			"fields": {"terrain": [plot[1]]}, "exits": exits})
+		skies[id] = {"sky": plot[2]}
+	BakedFixture.room_rows(map, skies)
+	map.layout.take_grounds({"home": {"f": 0.0}, "lane": {"f": -0.4}, "yard": {"f": -0.4}})
+	map.set_meta(BakedEdges.HELD, BakedEdges.new())
+	var file := WayRecords.new()
+	file.found = true
+	file.side_rows = {} if row.is_empty() else {DOOR: row}
+	map.set_meta(&"way_records", file)
+	var sockets: Dictionary = {"home": Vector2(0.0, 4.6)}
+	map.layout.ground.building_sockets = sockets
+	var beams: Array = []
+	for out: float in [-8.0, 8.0]:
+		beams.append({"key": "rail", "part": "sill_beam", "shape": "box", "role": "exterior", "origin": [0.0, 1.0, out], "size": [15.0, 0.3, 0.3], "material": "timber"})
+	var plan: Dictionary = {"family": "timber_house", "rooms": ["home"], "miniature_ground": beams,
+		"frames": {"home": {"north": {"way": [], "out": 0.0, "rows": [0]}, "south": {"way": [], "out": 0.0, "rows": [1]}}}}
+	var whole := {"spans": spans({-4.0: "wall", 0.0: "wall", 4.0: "wall", 8.0: "wall"}), "way": {}}
+	var cut := whole if row.is_empty() else {"spans": spans({-2.0: "wall", 2.0: "gate", 8.0: "wall"}), "way": row}
+	map.derived_set(BuildingIndex.PLANS, &"current", {"owners": {"home": "home"}, "sockets": sockets,
+		"finishes": {"home": {"material": "plank", "lining": "plaster", "colour": "4e8a4e", "offset": [0.0, 0.0], "plan": plan}},
+		"courses": {DOOR: cut, PLAIN: whole}})
+	return map
+
+func built(map: MapCatalogue) -> Node3D:
+	var tile := Node3D.new()
+	SideKitDraw.new().build(PlotSides.new(), tile, {"groups": {DOOR: {}, PLAIN: {}}, "lines": {}, "locals": {}}, map)
+	return tile
+
+func drawn(tile: Node3D, at: int) -> Array:
+	var out: Array = []
+	for piece: Node in tile.get_child(at).get_children():
+		var layer := piece as MultiMeshInstance3D
+		var mesh := piece as MeshInstance3D
+		var named := piece.get_class() if str(piece.name).begins_with("@") else str(piece.name)
+		out.append([named, BatchPoses.of(layer), layer.multimesh.mesh.get_aabb()] if layer != null else [named, mesh.get_aabb() if mesh != null else AABB()])
+	return out
+
+func side_of(map: MapCatalogue) -> Array:
+	var tile := built(map)
+	var out := drawn(tile, 0)
+	tile.free()
+	return out
+
+func pavement(map: MapCatalogue, placing: bool = false) -> Array:
+	return StreetDressing.pavement_runs("lane", map, placing)[3]
+
+func ground_raised(map: MapCatalogue) -> bool:
+	var index := BuildingIndex.new()
+	index.catalogue = map
+	index.renew_approaches()
+	return map.layout.ground.building_approaches.has("lane")
+
+func hung(map: MapCatalogue, f: String) -> WayObject:
+	var holder := Node3D.new()
+	root.add_child(holder)
+	var way := WayObject.make(WayRecords.sides(map)[DOOR], f)
+	holder.add_child(way)
+	way.frame_node(Callable())
+	way.follow(map, null, DiscoveryPolicy.of(map))
+	return way
+
+func bare(way: WayObject) -> bool:
+	return way.find_children("*", "Node3D", true, false).all(func(node: Node) -> bool: return not (node as Node3D).is_visible_in_tree())
+
+func looks(map: MapCatalogue, walled: bool, plain: Array, cut: Array, said: String) -> void:
+	check_eq(side_of(map), plain if walled else cut, "%s: the house's side is %s" % [said, "a side without a way" if walled else "drawn as with Discovery off"])
+	check_eq(pavement(map).size(), 1 if walled else 2, "%s: the pavement before it" % said)
+	check_eq(pavement(map, true).size(), 2, "%s: a lamp keeps off the door in every state" % said)
+	check_eq(ground_raised(map), not walled, "%s: the street rises to the threshold" % said)
+	check_eq(HouseDoor.known_face(map, "lane", "south").is_empty(), walled, "%s: the street's floor has a way to the door" % said)
+	for f: String in ["a", "b"]:
+		var way := hung(map, f)
+		check_eq(way.shown == WayObject.WALLED, walled, "%s, face %s: %s" % [said, f, way.shown])
+		check(way.shown != WayObject.COVER, "%s, face %s: no cover on a wall without a hole" % [said, f])
+		check(not walled or bare(way), "%s, face %s: no frame, leaf or label" % [said, f])
+		way.get_parent().free()
+
+func run() -> void:
+	var bare_town := town({})
+	var plain := side_of(bare_town)
+	check(plain.any(func(piece: Array) -> bool: return piece[0] == "GroundFrame"), "a side without a way has the house's own frame")
+	check_eq(pavement(bare_town).size(), 1, "and a pavement in one run")
+	var hidden: Dictionary[String, Array] = {"from both sides": ["covered", "covered"], "from the street": ["", "covered"],
+		"from inside": ["covered", ""], "named openly": ["open", "open"]}
+	for kind: String in hidden:
+		var map := town(way_row(str(hidden[kind][0]), str(hidden[kind][1])))
+		var policy := DiscoveryPolicy.of(map)
+		var secret := kind != "named openly"
+		policy.configure(map, {}, false)
+		var cut := side_of(map)
+		check(cut != plain, "hidden %s, Discovery off: the side has its door" % kind)
+		looks(map, false, plain, cut, "hidden %s, Discovery off" % kind)
+		policy.configure(map, {}, true)
+		looks(map, secret, plain, cut, "hidden %s, not found" % kind)
+		policy.visit("lane")
+		looks(map, secret and kind != "from inside", plain, cut, "hidden %s, the street visited" % kind)
+		policy.visit("home")
+		looks(map, kind == "from both sides", plain, cut, "hidden %s, the house visited" % kind)
+		policy.learn("home", "north")
+		looks(map, false, plain, cut, "hidden %s, found" % kind)
+		policy.configure(map, {}, true)
+		policy.learn("lane", "south")
+		looks(map, false, plain, cut, "hidden %s, found from the street" % kind)
+	found_while_there()
+	other_frame()
+	print("hidden_house_side_smoke: %s" % ("FAILED" if failed else "ok"))
+	end_test(1 if failed else 0)
+
+func found_while_there() -> void:
+	var map := town(way_row("covered", "covered"))
+	var policy := DiscoveryPolicy.of(map)
+	policy.configure(map, {}, true)
+	var draw := SideDraw.new()
+	draw.catalogue = map
+	draw.pieces = PlotSides.new()
+	var tile := built(map)
+	tile.set_meta(&"side_posed", {"edges": PackedInt32Array()})
+	draw.add_child(tile)
+	draw.built[TILE] = tile
+	draw.masks[TILE] = PackedByteArray()
+	draw.follow_discovery()
+	policy.visit("yard")
+	draw.follow_discovery()
+	check(draw.built.has(TILE), "a visit that tells nothing of the door leaves the wall standing")
+	var way := hung(map, "b")
+	check_eq(way.shown, WayObject.WALLED, "the door is not found yet")
+	policy.learn("home", "north")
+	check(way.shown not in [WayObject.WALLED, WayObject.COVER], "found while standing there, the way shows at once: %s" % way.shown)
+	draw.follow_discovery()
+	check(not draw.built.has(TILE), "and the wall is built again with its door")
+	var both := DiscoveryNeighbours.behind_house_walls(map, ["home"] as Array[String])
+	both.sort()
+	check_eq(both, ["home", "lane"] as Array[String], "the rooms on both sides of the wall are built again")
+	way.get_parent().free()
+	draw.free()
+
+func other_frame() -> void:
+	var map := town(way_row("covered", "covered"))
+	map.layout.frames.frame_of["lane"] = &"valley"
+	DiscoveryPolicy.of(map).configure(map, {}, true)
+	var row: Dictionary = WayRecords.sides(map)[DOOR]
+	check(WayRecords.walled_up(map, row, "home"), "the house's own wall closes")
+	check(not WayRecords.walled_up(map, row, "lane"), "the wall of a room in another frame is not the house's: its cover stays")

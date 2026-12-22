@@ -1703,6 +1703,9 @@ func reload_visuals(keep_distant: bool = false, gradual: bool = false, changed_f
 		horizon.apply_discovery(catalogue)
 		horizon.sync_details(shown_near())
 
+func renew_house_ground() -> void:
+	buildings.renew_approaches()
+
 const ALL: StringName = &"*"
 const ALL_FRAMES: Array[StringName] = [ALL]
 

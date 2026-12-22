@@ -78,6 +78,11 @@ func configure(map_data: MapCatalogue, plans: Dictionary = {}, site_facts := Cal
 			map_data.layout.ground.building_approaches = {}
 			map_data.layout.ground.building_approaches = approaches(TypedRead.dict(plans_in_use, "sockets"))
 
+func renew_approaches() -> void:
+	if catalogue != null and catalogue.layout != null:
+		catalogue.layout.ground.building_approaches = {}
+		catalogue.layout.ground.building_approaches = approaches(resolved(catalogue, "sockets"))
+
 func approaches(sockets: Dictionary) -> Dictionary:
 	var layout := catalogue.layout
 	var result := {}
@@ -87,7 +92,7 @@ func approaches(sockets: Dictionary) -> Dictionary:
 			var face := TypedRead.dict(TypedRead.dict(row, "faces"), str(pair[1]))
 			var far := TypedRead.text(face, "far")
 			var side := Grid.SIDES.find(TypedRead.text(face, "dir"))
-			if side < 0 or sockets.has(far) or not layout.rooms.has(far) or layout.frame_of(far) != layout.frame_of(id):
+			if side < 0 or sockets.has(far) or WayRecords.walled_up(catalogue, row, id) or not layout.rooms.has(far) or layout.frame_of(far) != layout.frame_of(id):
 				continue
 			if layout.storey_of(far) != layout.storey_of(id) or not is_equal_approx(layout.scale_of(far), 1.0) or layout.ground.surfaced(far):
 				continue

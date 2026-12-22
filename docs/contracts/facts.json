@@ -11782,6 +11782,33 @@
    "state": "settled"
   },
   {
+   "id": "house.side_concealed",
+   "sees": "whether the outer wall of a planned house stands whole where a way is hidden: with Discovery on, a way some face of which is secret and covered, not found from either face, and not seen (no room was visited whose own face leads through it openly), is drawn as a side without a way: whole wall, the house's own frame, no opening, leaf, cover or label, an unbroken pavement, no rise of the street to a threshold. Props keep clear of the door in every state (FIX.1284). A wall of another frame, a fitted house and a room's own wall keep their cover",
+   "stage": "6 game",
+   "owner": "src/runtime/profile/discovery_policy.gd:side_concealed",
+   "record": "data/world/ways.json.gz#sides rows[].faces.a|b.secret, covered, exit; WayRecords.walled_up() asks it for the wall one room looks at, and every drawer asks that",
+   "readers": [
+    "src/shared/map/map_catalogue.gd",
+    "src/shared/map/way_records.gd",
+    "src/runtime/rooms/house_door.gd",
+    "src/runtime/rooms/way_object.gd",
+    "src/runtime/rooms/discovery_neighbours.gd",
+    "src/runtime/rooms/room_attach.gd",
+    "src/runtime/houses/street_dressing.gd",
+    "src/runtime/map/building_index.gd",
+    "src/runtime/world/side_kit_draw.gd",
+    "src/runtime/world/side_draw.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/hidden_house_side_smoke.gd"
+   ],
+   "drawn_check": "tests/hidden_house_side_smoke.gd (the pieces of a hidden side are those of the same house without the way, and with the way found those of Discovery off)",
+   "ticket": "FIX.1503 (ADR 0504)",
+   "state": "settled"
+  },
+  {
    "id": "status.event",
    "sees": "what a tool did to a branch, ticket, landing or queue, with the time, machine and session. Communications record messages, questions, answers, replies, status notes and acknowledgments, including the user as an author (from the terminal or the status page) and the parent of each answer or reply; the user's acceptance clicks on the status page (answered, delegated, talk, verdict) addressed to the ticket's owner; the user's priority requests from the status page (`priority`: the ticket, the asked and the record's priority, the owner)",
    "stage": "status board",

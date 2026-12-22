@@ -7,6 +7,7 @@ const EDGE_META: StringName = &"side_kit_edge"
 const FIELD: float = 0.92
 const INNER_FRONT: float = 0.44
 const GLASS_BACK: float = 0.15
+const CLOSED_META: StringName = &"side_kit_closed"
 const MASKED_META: StringName = &"side_kit_masked"
 
 const BUILT_META: StringName = &"side_kit_built_meshes"
@@ -600,8 +601,7 @@ static func join_corner(holder: Node3D, pieces: SidePieces, catalogue: MapCatalo
 		if other != id and sockets.has(other):
 			return
 		neighbours.append(other)
-	var course := TypedRead.dict(BuildingIndex.resolved(catalogue, "courses"), edge)
-	var adjacent := pieces.wall_spans(pieces.wall_layout(edge)) if course.is_empty() else TypedRead.arr(course, "spans")
+	var adjacent := edge_spans(catalogue, pieces, edge)
 	if adjacent.is_empty():
 		return
 	var end := float(spans[-1]["to"])
@@ -879,9 +879,10 @@ const BROW_OUT: float = 0.16
 static func brow_room(catalogue: MapCatalogue, edge: String, sockets: Dictionary) -> String:
 	var above := ""
 	var house := ""
+	var walled := closes_edge(catalogue, edge)
 	for face: Array in SidePieces.sides_of(edge):
 		var id := str(face[0])
-		if not catalogue.rooms.has(id) or not ExitRule.of_room(catalogue.rooms, id, RectIndex.side_name(int(face[1]))).is_empty():
+		if not catalogue.rooms.has(id) or not (walled or ExitRule.of_room(catalogue.rooms, id, RectIndex.side_name(int(face[1]))).is_empty()):
 			return ""
 		if sockets.has(id):
 			house = id
@@ -950,9 +951,9 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 		var headers: Array[AABB] = []
 		var timbers: Array = []
 		var course := TypedRead.dict(BuildingIndex.resolved(catalogue, "courses"), edge)
-		var spans := pieces.wall_spans(pieces.wall_layout(edge)) if not seats.is_empty() else []
-		if not seats.is_empty() and not course.is_empty():
-			spans = TypedRead.arr(course, "spans")
+		var spans := edge_spans(catalogue, pieces, edge) if not seats.is_empty() else []
+		if not seats.is_empty():
+			holder.set_meta(CLOSED_META, [edge, closes_edge(catalogue, edge)])
 		if not spans.is_empty():
 			var bed := wall_bed(catalogue, edge_rooms, tile.y, seats[0].x)
 			var way := TypedRead.dict(WayRecords.sides(catalogue), edge) if course.is_empty() else TypedRead.dict(course, "way")
@@ -981,7 +982,7 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 			if owners == 1 and seats.size() == 1:
 				var side := int(seats[0].z)
 				var plan_finish := TypedRead.dict(finishes, owner)
-				var window := TypedRead.dict(HouseDoor.entry_face(catalogue, owner, Grid.SIDES[side]), "window")
+				var window := TypedRead.dict(HouseDoor.known_face(catalogue, owner, Grid.SIDES[side]), "window")
 				timbers = HouseKitCrown.ground_frame(plan_finish, owner, Grid.SIDES[side], window)
 				var normal := RectIndex.side_normal(side)
 				if not timbers.is_empty():
@@ -1049,6 +1050,47 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 			HouseKitCrown.add_course(holder, "HouseFrame", headers, frame_material() if timbers.is_empty() else finish)
 		node.add_child(holder)
 	return made
+
+const BAY: float = 4.0
+
+static func closes_edge(catalogue: MapCatalogue, edge: String) -> bool:
+	if not catalogue.discovering():
+		return false
+	var own := TypedRead.dict(WayRecords.sides(catalogue), edge)
+	for face: Array in SidePieces.sides_of(edge):
+		var id := str(face[0])
+		var side := TypedRead.int_val(face[1])
+		if side < 0:
+			continue
+		var row := own if not own.is_empty() else WayRecords.side_row(catalogue, id, Grid.SIDES[side])
+		if WayRecords.walled_up(catalogue, row, id):
+			return true
+	return false
+
+static func closed_spans(spans: Array) -> Array:
+	var first: Dictionary = spans[0]
+	var from := TypedRead.num(first, "from")
+	var length := TypedRead.num(TypedRead.dict_of(spans[-1]), "to") - from
+	var bays := maxi(1, ceili(length / BAY))
+	var closed: Array = []
+	for i: int in bays:
+		closed.append(first.merged({"kind": "wall", "from": from + length * i / bays, "to": from + length * (i + 1) / bays}, true))
+	return closed
+
+static func edge_spans(catalogue: MapCatalogue, pieces: SidePieces, edge: String) -> Array:
+	var course := TypedRead.dict(BuildingIndex.resolved(catalogue, "courses"), edge)
+	var spans := pieces.wall_spans(pieces.wall_layout(edge)) if course.is_empty() else TypedRead.arr(course, "spans")
+	if spans.all(func(span: Dictionary) -> bool: return span["kind"] == "wall") or not closes_edge(catalogue, edge):
+		return spans
+	return closed_spans(spans)
+
+static func outdated(node: Node3D, catalogue: MapCatalogue) -> bool:
+	for holder: Node in node.get_children():
+		if holder.has_meta(CLOSED_META):
+			var held: Array = holder.get_meta(CLOSED_META)
+			if closes_edge(catalogue, str(held[0])) != bool(held[1]):
+				return true
+	return false
 
 static func poses_of(rows: PackedFloat32Array) -> Array:
 	var out: Array = []
