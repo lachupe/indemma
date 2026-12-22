@@ -116,7 +116,9 @@ replacing a pack is a change in one place:
   A tree's levels are made with the call in its kit row (`lod_made_with`), which takes `--input FULL.glb --output-stem STEM` besides.
   The game draws all levels with the full model's materials, so the tool puts a far card's picture on the full model's sheet,
   gives each level the full model's material names and moves the two sides of a card apart (FIX.1395). The sizes on the screen at
-  which the levels change are `NatureMeshes.LEVEL_PIXELS`. Look at them as the game builds them:
+  which the levels change are `NatureMeshes.LEVEL_PIXELS`. With Trees on Light a piece that has a stand-in in `model_set.light_of`
+  and levels of its own is drawn from its middle level on, fitted to the stand-in's height, which the baked places are made for
+  (`NatureMeshes.light_from_own_levels()`, FEAT.728); a piece without levels is its stand-in. Look at them as the game builds them:
   `tools/bush_lineup.gd --levels=PIECE,...`, never at the raw files.
   `tools/blender/tree_levels.py` makes the levels of a tree whose crown is separate leaf plates (the broad oak, FEAT.321) from
   the tree's own plates, wood and sheet; `tools/blender/tree_reduced_levels.py` those of a tree whose wood is more than a

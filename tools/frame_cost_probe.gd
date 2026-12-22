@@ -709,10 +709,10 @@ func pieces() -> void:
 		names.append_array(((imported.data as Dictionary).get("pieces", {}) as Dictionary).keys())
 	var totals: Dictionary = {}
 	for piece: String in names:
-		var path: String = NatureKit.path_of(piece)
+		var path: String = NatureMeshes.model_path(piece)
 		if path.is_empty() or not ResourceLoader.exists(path):
 			continue
-		var entry: Dictionary = NatureKit.entry_of(piece)
+		var entry: Dictionary = NatureMeshes.making_entry(piece)
 		var node: Node = (load(path) as PackedScene).instantiate()
 		var parts: Array[Node] = node.find_children("*", "MeshInstance3D", true, false)
 		var file_tris: int = 0

@@ -13522,10 +13522,11 @@
    "sees": "which installed model represents a kit piece at the selected graphics detail",
    "stage": "prop rules",
    "owner": "data/props/rules.json:model_set",
-   "record": "model_set.replaced maps kit roles to installed pieces and model_set.light_of maps full pieces to their light variants",
+   "record": "model_set.replaced maps kit roles to installed pieces and model_set.light_of maps full pieces to their light variants; a full piece with own levels is drawn from its middle level at its light variant's height",
    "readers": [
     "src/shared/rooms/model_set.gd:entry",
-    "src/shared/rooms/nature_kit.gd:entry_of"
+    "src/shared/rooms/nature_kit.gd:entry_of",
+    "src/runtime/rooms/nature_meshes.gd:light_from_own_levels"
    ],
    "mirrors": [],
    "forbid": [

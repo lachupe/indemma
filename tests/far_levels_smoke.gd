@@ -31,6 +31,7 @@ func run() -> void:
 		if mesh != null:
 			checked += check_mesh(piece, mesh, missing)
 	check_authored_levels()
+	check_light_kit()
 	if checked == 0:
 		skip("no kit or prop model installed")
 		return
@@ -65,6 +66,50 @@ func check_authored_levels() -> void:
 					triangles += (lods[coarsest_key] as PackedInt32Array).size() / 3
 		check(enough and triangles > 0 and triangles <= 300,
 			"%s: carries its LODs (at least two levels a surface) and its coarsest level is at most 300 triangles (%d)" % [piece, triangles])
+
+func check_light_kit() -> void:
+	var before: Variant = ProjectSettings.get_setting(GraphicsWords.KIT_SETTING, null)
+	ProjectSettings.set_setting(GraphicsWords.KIT_SETTING, "light")
+	for given: Variant in ImportedPieces.names():
+		var piece: String = str(given)
+		if NatureKit.path_of(piece, true) == NatureKit.path_of(piece, false):
+			continue
+		var own: Dictionary = NatureKit.entry_of(piece, false)
+		var levels: Array[String] = NatureMeshes.lod_paths_of(own)
+		if levels.is_empty():
+			check(NatureMeshes.model_path(piece) == NatureKit.path_of(piece, true), "%s: without own levels the light kit draws its stand-in" % piece)
+			continue
+		check(NatureMeshes.model_path(piece) == NatureKit.path_of(piece, false), "%s: with own levels the light kit draws its own model" % piece)
+		if not levels.all(func(path: String) -> bool: return ResourceLoader.exists(path)) or not ResourceLoader.exists(str(own["path"])):
+			continue
+		check_light_tree(piece, own, levels)
+	ProjectSettings.set_setting(GraphicsWords.KIT_SETTING, before)
+
+func check_light_tree(piece: String, own: Dictionary, levels: Array[String]) -> void:
+	var scene: PackedScene = KitLoad.scene(str(own["path"]))
+	var full: Mesh = NatureMeshes.geometry_of_scene(scene)
+	var made: Mesh = NatureMeshes.from_scene(scene, NatureMeshes.making_entry(piece))
+	var near: Array = []
+	for path: String in levels:
+		near.append(NatureMeshes._triangle_count(NatureMeshes.geometry_of(path)))
+	check(NatureMeshes._triangle_count(made) == near[0], "%s: the light kit starts at the middle level (%d triangles, the level has %d)"
+		% [piece, NatureMeshes._triangle_count(made), near[0]])
+	var box := AABB()
+	var started: bool = false
+	var coarse: int = 0
+	for surface: int in range(made.get_surface_count()):
+		for point: Vector3 in NatureMeshes.full_points(GpuReadback.arrays(made, surface)):
+			box = box.expand(point) if started else AABB(point, Vector3.ZERO)
+			started = true
+		var kept: Dictionary = (made.get_meta(GpuReadback.WHOLE) as Array)[surface]
+		var keys: Array = kept.keys()
+		keys.sort()
+		coarse += (kept[keys[-1]] as PackedInt32Array).size() / 3
+		check(made.surface_get_material(surface) == full.surface_get_material(surface), "%s: the light kit's levels wear the full model's material" % piece)
+	var placed: float = NatureKit.height_of(piece, true)
+	check(absf(box.size.y - placed) < placed * 0.05 and absf(box.position.y) < placed * 0.02,
+		"%s: it stands as tall as the light kit places it (%.2f of %.2f, foot at %.2f)" % [piece, box.size.y, placed, box.position.y])
+	check(coarse > 0 and coarse < near[0], "%s: and ends at its far level (%d triangles)" % [piece, coarse])
 
 ## Checks `mesh`'s surfaces; 1 where it is heavy (a surface of TRIANGLES_LEAST or more), its name added to `missing` where such a surface
 ## has no levels.

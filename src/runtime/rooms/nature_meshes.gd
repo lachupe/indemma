@@ -10,7 +10,7 @@ static func mesh(piece: String) -> Mesh:
 	var found: Mesh = ModelMeshes.found(MESH_KEY + piece)
 	if found != null:
 		return found
-	var path: String = path_of(piece)
+	var path: String = model_path(piece)
 	if path.is_empty() or not ResourceLoader.exists(path):
 		return null
 	return ModelMeshes.of(MESH_KEY + piece, _make_mesh.bind(piece, path))
@@ -60,56 +60,68 @@ static func _scene_mesh(scene: PackedScene, entry: Dictionary) -> Mesh:
 static func from_scene(scene: PackedScene, entry: Dictionary, lod_scenes: Dictionary = {}) -> Mesh:
 	if scene == null:
 		return null
-	var found: Mesh = _scene_mesh(scene, entry)
-	var centre: bool = bool(entry.get("centre", false))
-	var rock: bool = bool(entry.get("rock", false))
-	var pack: String = str(entry.get("pack", ""))
-	var tone: float = float(entry.get("tone", 1.0))
-	var shift := Vector3.ZERO
-	if found != null and centre:
-		shift = centring_shift(found)
-		found = centred_by(found, shift)
-	if found != null and rock:
-		found = as_rock(found, pack, tone)
-	if found != null and KitLoad.is_stand_in(scene):
-		return found
-	var lod_meshes: Array[Mesh] = []
-	if found != null:
-		var lod_paths: Array[String] = lod_paths_of(entry)
-		var lod_ready: bool = not lod_paths.is_empty()
-		for lod_path: String in lod_paths:
-			var level_scene: PackedScene = lod_scenes.get(lod_path) as PackedScene
-			if level_scene == null and lod_scenes.is_empty() and ResourceLoader.exists(lod_path):
-				level_scene = KitLoad.scene(lod_path, &"kit.load")
-			if level_scene == null or KitLoad.is_stand_in(level_scene):
-				lod_ready = false
-				continue
-			var level_mesh: Mesh = _scene_mesh(level_scene, entry)
-			if level_mesh == null:
-				lod_ready = false
-				continue
-			if centre:
-				level_mesh = centred_by(level_mesh, shift)
-			if rock:
-				level_mesh = as_rock(level_mesh, pack, tone)
-			lod_meshes.append(level_mesh)
-		if not lod_ready:
-			lod_meshes.clear()
-	if found != null and not lod_meshes.is_empty():
-		var far_level: Mesh = _far_level(lod_meshes[lod_meshes.size() - 1])
-		if far_level != null:
-			lod_meshes.append(far_level)
-		found = KitDarken.of(found, entry)
-		for index: int in range(lod_meshes.size()):
-			lod_meshes[index] = KitDarken.of(lod_meshes[index], entry)
-		return with_lod_surfaces(found, lod_meshes, lod_keys(found.get_aabb().size.y, lod_meshes.size()))
-	if found != null:
-		var replaced: Mesh = field_replacement(found, entry)
-		if replaced != null:
-			return replaced
-	if found != null:
-		found = KitDarken.of(found, entry)
-	return FarTree.with_far(found) if found != null and FarTree.wanted(entry) else found
+	var full: Mesh = _scene_mesh(scene, entry)
+	if full == null:
+		return null
+	var shift: Vector3 = centring_shift(full) if bool(entry.get("centre", false)) else Vector3.ZERO
+	if KitLoad.is_stand_in(scene):
+		return _stood(full, entry, shift)
+	var levels: Array[Mesh] = _own_levels(entry, lod_scenes)
+	if not levels.is_empty():
+		return _with_own_levels(full, levels, entry, shift)
+	var found: Mesh = _stood(full, entry, shift)
+	var replaced: Mesh = field_replacement(found, entry)
+	if replaced != null:
+		return replaced
+	found = KitDarken.of(found, entry)
+	return FarTree.with_far(found) if FarTree.wanted(entry) else found
+
+static func _own_levels(entry: Dictionary, lod_scenes: Dictionary) -> Array[Mesh]:
+	var levels: Array[Mesh] = []
+	var paths: Array[String] = lod_paths_of(entry)
+	for path: String in paths:
+		var scene: PackedScene = lod_scenes.get(path) as PackedScene
+		if scene == null and lod_scenes.is_empty() and ResourceLoader.exists(path):
+			scene = KitLoad.scene(path, &"kit.load")
+		var level: Mesh = null if KitLoad.is_stand_in(scene) else _scene_mesh(scene, entry)
+		if level != null:
+			levels.append(level)
+	if levels.size() < paths.size():
+		levels.clear()
+	return levels
+
+static func _with_own_levels(full: Mesh, levels: Array[Mesh], entry: Dictionary, shift: Vector3) -> Mesh:
+	var skipped: int = 1 if starts_reduced(entry) else 0
+	var base: Mesh = full
+	if skipped > 0:
+		base = _wearing(levels[0], full)
+	var drawn: Array[Mesh] = [_stood(base, entry, shift)]
+	for level: Mesh in levels.slice(skipped):
+		drawn.append(_stood(level, entry, shift))
+	var outline: Mesh = _far_level(drawn[-1])
+	if outline != null:
+		drawn.append(outline)
+	for index: int in range(drawn.size()):
+		drawn[index] = KitDarken.of(drawn[index], entry)
+	var near: Mesh = drawn.pop_front()
+	var height: float = full.get_aabb().size.y * float(entry.get(GROWN, 1.0))
+	return with_lod_surfaces(near, drawn, lod_keys(height, skipped + drawn.size()).slice(skipped))
+
+static func _stood(whole: Mesh, entry: Dictionary, shift: Vector3) -> Mesh:
+	var grown: float = float(entry.get(GROWN, 1.0))
+	var stood: Mesh = centred_by(whole, shift, grown) if bool(entry.get("centre", false)) or grown != 1.0 else whole
+	return as_rock(stood, str(entry.get("pack", "")), float(entry.get("tone", 1.0))) if bool(entry.get("rock", false)) else stood
+
+static func _wearing(level: Mesh, full: Mesh) -> Mesh:
+	var worn: Mesh = GpuReadback.copy(level)
+	var materials: Dictionary[String, Material] = {}
+	for surface: int in range(full.get_surface_count()):
+		materials[_surface_role(full, surface)] = full.surface_get_material(surface)
+	for surface: int in range(worn.get_surface_count()):
+		var role: String = _surface_role(level, surface)
+		if materials.has(role):
+			worn.surface_set_material(surface, materials[role])
+	return worn
 
 static func field_replacement(full: Mesh, entry: Dictionary) -> Mesh:
 	var source: String = str(entry.get("path", "")).get_file()
@@ -123,11 +135,10 @@ static func field_replacement(full: Mesh, entry: Dictionary) -> Mesh:
 	var far: Array = made["far"] as Array
 	var material: Material = made["material"] as Material
 	var height: float = float(made["height"])
-	var reduced: bool = bool(entry.get("reduced", false)) or bool(entry.get("light", false))
 	var base: Array = near
 	var levels: Array = [mid, far]
 	var step: int = 1
-	if reduced:
+	if starts_reduced(entry):
 		base = mid
 		levels = [far]
 		step = 2
@@ -140,6 +151,7 @@ static func field_replacement(full: Mesh, entry: Dictionary) -> Mesh:
 
 const BUSH_LOD_ERROR: float = 0.012
 const FAR: StringName = &"far_copy"
+const GROWN: StringName = &"grown"
 const LEVEL_PIXELS: Array[float] = [200.0, 66.0, 25.0]
 const FAR_LOD_TRIANGLES: int = 300
 
@@ -149,7 +161,21 @@ static func _is_field_source(source: String) -> bool:
 		return true
 	return source in FieldFoliage.BUSH_FILES
 
+static func starts_reduced(entry: Dictionary) -> bool:
+	return bool(entry.get("reduced", false)) or bool(entry.get("light", false))
+
+static func light_from_own_levels(piece: String) -> bool:
+	return not lod_paths_of(entry_of(piece, false)).is_empty() and path_of(piece) != path_of(piece, false)
+
+static func model_path(piece: String) -> String:
+	return path_of(piece, false) if light_from_own_levels(piece) else path_of(piece)
+
 static func making_entry(piece: String) -> Dictionary:
+	if light_from_own_levels(piece):
+		var own: Dictionary = entry_of(piece, false).duplicate()
+		own["light"] = true
+		own[GROWN] = height_of(piece) / height_of(piece, false)
+		return own
 	var entry: Dictionary = entry_of(piece)
 	if not _is_field_source(str(entry.get("path", "")).get_file()):
 		return entry
@@ -416,13 +442,13 @@ static func centring_shift(whole: Mesh) -> Vector3:
 	var bounds: AABB = whole.get_aabb()
 	return Vector3(-bounds.get_center().x, -bounds.position.y, -bounds.get_center().z)
 
-static func centred_by(whole: Mesh, shift: Vector3) -> Mesh:
+static func centred_by(whole: Mesh, shift: Vector3, grown: float = 1.0) -> Mesh:
 	var result := ArrayMesh.new()
 	for surface: int in range(whole.get_surface_count()):
 		var arrays: Array = GpuReadback.arrays(whole, surface)
 		var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 		for i: int in range(vertices.size()):
-			vertices[i] += shift
+			vertices[i] = (vertices[i] + shift) * grown
 		arrays[Mesh.ARRAY_VERTEX] = vertices
 		GpuReadback.add_surface(result, whole.surface_get_primitive_type(surface), arrays)
 		result.surface_set_material(surface, whole.surface_get_material(surface))
