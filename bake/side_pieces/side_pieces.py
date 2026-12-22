@@ -1095,7 +1095,7 @@ def candidates(c, key, given=()):
             break
         if edge:
             rec = out["rec"] = rim.record(rec, edge)
-            g = rim.RimGeo(sys.modules[__name__], g, ground, edge, edge["kind"] in STRAIGHT_KINDS)
+            g = rim.bent(sys.modules[__name__], g, ground, edge, edge["kind"] in STRAIGHT_KINDS)
         rng = random.Random(seed_of(key, "pieces"))
         land_closed = fine_land = land_part = False
         fine = None

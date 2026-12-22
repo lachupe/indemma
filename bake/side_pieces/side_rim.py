@@ -194,19 +194,23 @@ def line(g, ground, rim, straight, least=0.0):
     return np.full(len(out), out.min()) if straight else out
 
 
-def sway(P, g, ground, rim):
+def sway(g, ground, rim, least):
     vs = np.arange(-DEEPEST, -DEEPEST + SWAY + 0.01, STEP / 2.0)
     h, cut = profile(g, ground, rim["sign"], rim["floor"], vs)
-    return vs[np.logical_and.accumulate((h >= lowest(P, rim["kind"]) + SPARE) & ~cut, axis=1).sum(axis=1).clip(1) - 1] + DEEPEST
+    return vs[np.logical_and.accumulate((h >= least + SPARE) & ~cut, axis=1).sum(axis=1).clip(1) - 1] + DEEPEST
+
+
+def bent(P, g, ground, rim, straight):
+    return RimGeo(g, ground, rim, straight, lowest(P, rim["kind"]))
 
 
 class RimGeo:
-    def __init__(self, P, g, ground, rim, straight):
+    def __init__(self, g, ground, rim, straight, least):
         self.__dict__.update(vars(g))
         self.side = g
         self.sign, self.floor, self.middle = rim["sign"], rim["floor"], rim["middle"]
-        self.rim_u, self.rim_v = places(g), line(g, ground, rim, straight, lowest(P, rim["kind"]))
-        self.sway = np.zeros(len(self.rim_u)) if straight else sway(P, g, ground, rim)
+        self.rim_u, self.rim_v = places(g), line(g, ground, rim, straight, least)
+        self.sway = np.zeros(len(self.rim_u)) if straight else sway(g, ground, rim, least)
         self.lo, self.hi = (-BAND, 0.0) if self.sign > 0 else (0.0, BAND)
         self.course = dict(g.course, amp=min(g.course["amp"], BAND / 2.0))
 
