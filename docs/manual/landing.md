@@ -90,8 +90,8 @@ its worktree only once it is first in the queue, never one per waiting landing. 
 default 40) land.sh and land_package.sh make no new worktree and start no bake, and say so (exit 6 for land.sh).
 The changelog comes from the merged branches' `Changelog:` trailers; a `--changelog-file` is used only when it is the one
 file and nothing was dropped. A package whose world needs no bake but whose props layer is stale bakes the layer itself.
-**Preflight (FEAT.357).** Right after the found step, before `land.sh` and its bake, `tools/preflight.sh` (about two and a half
-minutes) runs what can fail without a bake: the Python modules of the preflight tier (`tools/preflight.py modules`: by rule those that read
+**Preflight (FEAT.357).** Right after the found step, before `land.sh` and its bake, `tools/preflight.sh` (about
+a minute with no bake ahead; with one two to four, and about seven when the rehearsal bake has not passed on this tree before) runs what can fail without a bake: the Python modules of the preflight tier (`tools/preflight.py modules`: by rule those that read
 committed data and no file the bake writes; `--why` gives every module's class; when `bake/needs.py` says a bake follows,
 `modules --bake`: every module that needs no baked world, but those of the landing machinery and the change-only ones), every map-bound file checked against the map
 (`tools/preflight.py map-bound`: the stamped files, `relief.json` through the bake's own refusal, the room-keyed files, and the tier's
@@ -105,7 +105,11 @@ minutes of every no-bake package). Its line names the world it ran on; when it c
 predates this code's layout (an output this code's bake writes that the kept world's record lacks, or another edge-table schema), the
 probe says `sides: LAYOUT CHANGED: the kept world predates X` and the preflight passes: the side rules run in the bake (ADR 0323). Any
 other false red of new code on the old world (new rooms, a frame whose land the package brings) has one recorded way out, the
-coordinator's `land_package.sh --sides-probe=warn:REASON` (a WARN in steps.log). A branch that changes the land itself can still fail only in the
+coordinator's `land_package.sh --sides-probe=warn:REASON` (a WARN in steps.log). When a bake follows, the rehearsal bake
+(`tools/rehearsal.py`, [what it runs](tests-and-gates.md), three and a half minutes on a calm integrator, up to seven on a busy one, two runs beside each other; seconds when the tree passed before)
+runs the release's own steps on a made-up map. A step that stops or breaks its folder rule fails the preflight; a result that differs
+between its runs, or a step with nothing to make, is a WARN and `REHEARSAL DIFFERS` in the last line, never a red; `REHEARSAL NOT RUN (why)` says it could not run. A false red has the
+same recorded way out, `land_package.sh --rehearsal=warn:REASON`. A branch that changes the land itself can still fail only in the
 bake. A red fails the package at step `preflight` (`<storage>/packages/NAME/preflight.log` and
 `preflight/`); fix it on the branch and `--resume`. A module that checks committed files beside a baked one is split in two, so its
 cheap half runs here (`tests/test_house_walls.py`, `tests/test_house_walls_baked.py`). The land gate does not run these modules again:
