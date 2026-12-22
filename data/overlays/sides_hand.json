@@ -541,6 +541,14 @@
    "origin": "hand",
    "evidence": "MAPEDIT.677 (the user, 2026-11-13, at 118019 Grassy Peak of a Down: \"east is not an exit\"; 2026-11-14: \"Still open\"): a gentle slope with loose scree. 118016 east of it: \"The hillside falls away steeply ... making travel impossible except back to the east\"; 118019: \"the sharp rocks along the edges ... prevent further travel to the lands below\". Way `down` follows the floors (15.8 over 11.2); its other words, \"beneath the cliff to the east\", were not followed. Undo: drop this line from sides_hand.json and bake again.",
    "way": "down"
+  },
+  "mapedit642-117952-north": {
+   "kind": "growth",
+   "sides": [
+    "117952 north"
+   ],
+   "origin": "hand",
+   "evidence": "MAPEDIT.642 (the user, 2026-11-14, at Wide Cavern 117954 and its parent Cedar Brake 117952: \"North is still fully accessable.\"): Cedar Brake has no way north (its ways are south to 117821 and down to the cavern), and nothing stood on that side; its words: \"A large bowled brake of cedar trees\": the brake's trees close it. The cavern's mouth stands east and stays open. Undo: drop this line, then run tools/side_kinds.py again"
   }
  }
 }
