@@ -9,7 +9,7 @@ description: >-
 
 # New-map intake
 
-Runs: the coordinator's session; a fresh Sonnet worker per briefed step ([agent workflow, "Fresh agents and models"](../../../docs/agent-workflow.md#fresh-agents-and-models)).
+Runs: the coordinator's session; an Opus subsession per briefed step ([agent workflow, "Fresh agents and models"](../../../docs/agent-workflow.md#fresh-agents-and-models)).
 
 Use [map intake](../../../docs/manual/new-map-intake.md). Indemma owns the seed in `data/map/` (ADR 0265).
 The coordinator publishes the export through the store and runs the landing. Prepare the changes on a branch.
@@ -20,4 +20,4 @@ The coordinator publishes the export through the store and runs the landing. Pre
    Follow the checklist for applying the report and guarding against duplicate rewrites.
 3. Check the dependent files in order with `python3 tools/preflight.py map-bound --map=data/map`.
 4. A conflicted hand layer goes through `tools/hand_merge.py`, never a hand resolution. Merging another map into ours: on an exit conflict the version with fewer arrows wins, a tie keeps ours, and the user decides each category first (manual, "Merging another player's map").
-5. Gate: `tools/preflight.sh`, `tools/quick_gate.sh`; the package's bake and release verify are the coordinator's.
+5. Gate: `tools/preflight.sh`, then `tools/quick_gate.sh --landing` once on the tip ([indemma-gate-and-hand-over](../../landing/indemma-gate-and-hand-over/SKILL.md)); the package's bake and release verify are the coordinator's.

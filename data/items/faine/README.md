@@ -10,7 +10,6 @@ them, tabs here and there. Do not tidy them: `tools/import_item_stats.py` reads 
     python3 tools/import_item_stats.py --wiki --offline --compare
 
 writes `data/items/item_stats.json` from these files and the MUME wiki's cached pages, Faine's values winning.
-`docs/item-stats.md` has the format, the comparison and what was decided about the weapons' basis.
 
 What the files say about themselves:
 

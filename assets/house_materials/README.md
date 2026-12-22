@@ -2,7 +2,7 @@
 
 A material trial for the house lab only (`tools/house_lab/town_lab.tscn`, `tools/house_lab_view.gd`); nothing the game
 draws reads these yet. Bound by `tools/lib/house_lab_looks.gd`; the table of layers, materials and mark rules is
-`tools/house_lab/materials.json`.
+`data/house_kit/materials.json`.
 
 Two layered textures (Texture2DArray, imported as `2d_array_texture`, 12 layers in 6 rows of 2 columns, 1024 x 1024 each;
 the sources lossy WebP at quality 92), one layer a surface, in the order of `layers` in `materials.json`:
