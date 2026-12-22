@@ -78,20 +78,21 @@ def landed(rows: list[dict], fixed: dict[str, str]) -> list[dict]:
 
 
 def stage_one(root: Path, row: dict, sha: str, day: str, stage: str, note: str, tests: list[str] | tuple = (),
-              proven: str = "") -> bool:
-    value = f"{sha[:12]} {day}"
+              proven: str = "", work: str = "") -> bool:
     row = task_index.fresh(root, row)
     previous = row.get("landed")
+    value = previous if str(previous or "").split(" ")[0] == sha[:12] else f"{sha[:12]} {day}"
     if previous != value:
-        review = row.get("review")
-        for field in routes.EVIDENCE_FIELDS:
-            if field in row and (field != "review" or review.get("landed")):
+        for field in routes.outdated(row, () if routes.review_of(row).get("landed") else ("review",)):
+            if field in row:
                 task_index.unset_field(root, row, field)
     if row.get(PROVE_FIELD):
         task_index.unset_field(root, row, PROVE_FIELD)
     task_index.set_landed(root, row, value)
+    if work:
+        task_index.set_field(root, row, "landed_work", work[:12])
     row = task_index.fresh(root, row)
-    if row.get("review") and not row["review"].get("landed"):
+    if routes.review_of(row) and not row["review"].get("landed"):
         task_index.set_field(root, row, "review", {**row["review"], "landed": value})
     if row["status"] in ("open", "in-progress"):
         task_index.set_status(root, row, "needs-verification")
@@ -100,7 +101,7 @@ def stage_one(root: Path, row: dict, sha: str, day: str, stage: str, note: str, 
             task_index.set_stage(root, row, stage, note=note)
         return False
     camera = routes.has_request_camera((root / row["path"]).read_text())
-    if row.get("stage") == "user" and (previous == value or ("verification" not in row and not camera)):
+    if row.get("stage") == "user" and (previous == value or not camera):
         return False
     if proven:
         task_index.set_proven(root, row, proven)
@@ -139,6 +140,15 @@ def queue_quietly(ids: list[str], sha: str, day: str) -> None:
         print(f"land_stages: the verify queue was not written ({error})", file=sys.stderr)
 
 
+def branch_tip(root: Path, row: dict, sha: str, head: str, remote: str = "origin") -> str:
+    name, _, handed = str(row.get("branch") or "").partition("@")
+    for rev in (f"refs/remotes/{remote}/{name}" if name else "", handed):
+        tip = _commit(root, rev) if rev else ""
+        if tip and task_index.is_ancestor(root, sha, tip) and task_index.is_ancestor(root, tip, head):
+            return tip
+    return ""
+
+
 def move(root: Path, base: str, head: str = "HEAD", stage: str = "shots", dry: bool = False,
          day: str | None = None) -> list[dict]:
     rows = task_index.load(root)
@@ -159,7 +169,7 @@ def move(root: Path, base: str, head: str = "HEAD", stage: str = "shots", dry: b
                     task_index.return_to_backlog(root, row, evidence)
                     continue
                 if stage_one(root, row, fixed[row["id"]], day, stage, note, tests,
-                             f"{gate[:12]} {day} {','.join(tests)}" if gate else ""):
+                             f"{gate[:12]} {day} {','.join(tests)}" if gate else "", branch_tip(root, row, fixed[row["id"]], head)):
                     pictured.append(row["id"])
             except task_index.StageRefused as error:
                 task_index.set_landed(root, next(r for r in task_index.load(root) if r["id"] == row["id"]),
@@ -317,7 +327,7 @@ def feed(root: Path, judged: dict, sha: str, day: str | None = None, dry: bool =
                             task_index.set_field(root, row, "implementers", sorted(authors | set(row.get("implementers", []))))
                     note = (f"landed {day}: its rooms changed in the package of {entry.get('root', '?')} (tied feed); "
                             "next: tools/verify_tickets.py capture --queue, a verifier's verdicts, apply")
-                    if stage_one(root, row, sha, day, "shots", note):
+                    if stage_one(root, row, sha, day, "shots", note, work=str(entry.get("tip") or "")):
                         pictured.append(row["id"])
                 except task_index.StageRefused as error:
                     task_index.set_landed(root, next(r for r in task_index.load(root) if r["id"] == row["id"]),

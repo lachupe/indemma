@@ -2,7 +2,7 @@
 
 10 October 2026. Built-in imagegen artwork based on the approved HUD glyph style, local MUME help and personal Powwow configuration. New assets are isolated here; existing assets and game UI code are unchanged.
 
-`catalogue.json` contains every entry, help metadata, config references, motif, full prompt and generation status. `effect-observers.json` retains relevant configuration patterns and locations. See `docs/artwork/icon-gallery.html` for visual browsing at 24/32/48 px and `docs/artwork/effects-catalogue.md` for subject/state evidence.
+`catalogue.json` contains every entry, help metadata, config references, motif, full prompt and generation status. `effect-observers.json` retains relevant configuration patterns and locations.
 
 Base images are transparent PNGs. Reuse them for skill slots, character buffs and change notices. Frames, rings, refresh/loss animation, confidence and self/ally/enemy badges belong to runtime UI and the centralized palette. Passive skills are catalogue/sheet art, not new actions. Config-only legacy spells are not verified MUME abilities.
 

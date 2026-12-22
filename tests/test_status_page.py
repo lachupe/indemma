@@ -8,6 +8,7 @@ import re
 import sys
 import threading
 import unittest
+import urllib.parse
 from contextlib import closing
 from functools import partial
 from unittest import mock
@@ -42,7 +43,7 @@ class Page(unittest.TestCase):
         data = dict(board(), events=events, records=[dict(id="FIX.1", title="Mine cart", status="done")])
         text = status_page.status_overview.issues(data, NOW, True)
         self.assertNotIn('id="team-followup"', text)
-        self.assertIn("0 need attention", text)
+        self.assertIn("0 new · 0 open", text)
         for value in ("Coordinator integration.", "Internal gate note", "Mine cart review", "0 open · 1 complete"):
             self.assertNotIn(value, text)
         journal = status_page.status_worker_ui.journal(data)
@@ -100,7 +101,7 @@ class Page(unittest.TestCase):
         data["service"] = {"state": "degraded", "coordinator": {"failed": True}}
         text = status_page.page(data, NOW)
         self.assertIn("<strong>3</strong> issues", text)
-        self.assertIn("3 need attention", text)
+        self.assertIn("3 new · 3 open", text)
         self.assertIn("Needs a merge", text.split('id="issues"', 1)[1].split("</section>", 1)[0])
         events.append({**base, "kind": "message_state", "of": "a", "state": "done"})
         self.assertEqual(len(status_board.attention(data, NOW)), 2)
@@ -184,7 +185,8 @@ class Page(unittest.TestCase):
             self.assertIn(f'data-pick="{choice}"', form)
         self.assertIn('data-kind="answer"', form)
         self.assertIn('<input name="text"', form)
-        self.assertIn('<form class="inline" data-parent="m9" data-kind="reply"', text)
+        self.assertNotIn('data-kind="reply"', text)
+        self.assertIn('data-respond="reply" data-parent="m9"', text)
         self.assertNotIn('class="inline"', status_page.page({**board(), "events": [ask]}, NOW))
 
     def test_legacy_multi_recipient_messages_have_unique_disclosure_ids(self):
@@ -235,7 +237,7 @@ class Page(unittest.TestCase):
         text = status_page.page({**board(), "events": events}, NOW)
         waiting = text.split('<section id="waits-on-you"', 1)[1].split('</section>', 1)[0]
         communications = text.split('<section id="comms"', 1)[1].split('</section>', 1)[0]
-        self.assertIn("1 communication questions", waiting)
+        self.assertIn("Questions 1", waiting)
         self.assertIn("A question for the user?", waiting)
         self.assertNotIn("A question from the user?", waiting)
         self.assertIn("A question from the user?", communications)
@@ -382,6 +384,49 @@ class Tabs(unittest.TestCase):
         self.assertIn('class="entry kind-message unread"', text.split("newer", 1)[1])
         self.assertIn("Caves → Neon", text)
 
+    def test_old_messages_stay_off_the_page_and_are_found_by_search_a_page_at_a_time(self):
+        count = status_page.THREADS_SHOWN + status_page.OLDER_PAGE + 5
+        events = [{"kind": "message", "machine": "one", "at": f"2026-12-09T{n // 60:02}:{n % 60:02}:00Z", "id": f"m{n}", "to": "Neon",
+                   "name": "Caves", "text": f"said <b>{n}</b>."} for n in range(count)]
+        text = status_page.page({**board(), "events": events}, NOW, token="t")
+        self.assertIn(f"&lt;b&gt;{count - 1}&lt;", text)
+        self.assertNotIn("&lt;b&gt;0&lt;", text)
+        first = status_page.older(events, NOW, "", status_page.OLDER_PAGE, {})
+        self.assertEqual(status_page.OLDER_PAGE, first.count("<article"))
+        self.assertIn(f'data-more="{2 * status_page.OLDER_PAGE}">5 more', first)
+        last = status_page.older(events, NOW, "", 2 * status_page.OLDER_PAGE, {})
+        self.assertIn("&lt;b&gt;0&lt;", last)
+        self.assertNotIn("data-more", last)
+        self.assertEqual(1, status_page.older(events, NOW, "SAID <B>0<", 30, {}).count("<article"))
+        self.assertIn("No messages found", status_page.older(events, NOW, "nothing like it", 30, {}))
+
+    def test_every_thread_is_listed_once_and_an_unread_one_stays_on_the_page(self):
+        count = status_page.THREADS_SHOWN + 8
+        events = [{"kind": "message", "machine": "one", "at": f"2026-12-09T10:{n:02}:00Z", "id": f"m{n}", "to": "user" if n == 2 else "Neon",
+                   "session": "s-caves", "name": "Caves", "text": f"line {n}."} for n in range(count)]
+        events += [{"kind": "note", "machine": "one", "at": f"2026-12-09T09:0{n}:00Z", "id": f"n{n}", "topic": "Board", "name": "Tools",
+                    "text": f"note {n}."} for n in range(3)]
+        page = panels(status_page.page({**board(), "events": events}, NOW, token="t"))["communication"]["text"]
+        rest = status_page.older(events, NOW, "", 500, {})
+        for ident in [*(f"m{n}" for n in range(count)), "n0", "n1", "n2"]:
+            self.assertEqual(1, (page + rest).count(f'<article class="entry kind-{"note" if ident[0] == "n" else "message"}{" unread" if ident == "m2" else ""}" title="{ident}"'), ident)
+        self.assertIn('unread" title="m2"', page)
+        self.assertIn("Mark 1 read", page)
+
+    def test_the_search_finds_a_ticket_and_a_session(self):
+        events = [{"kind": "message", "machine": "one", "at": "2026-12-09T11:00:00Z", "id": "a", "to": "Neon", "session": "5e55-one", "text": "x"},
+                  {"kind": "message", "machine": "one", "at": "2026-12-09T11:01:00Z", "id": "b", "to": "Neon", "ticket": "FIX.77", "text": "y"}]
+        self.assertIn('title="a"', status_page.older(events, NOW, "5e55-ONE", 30, {}))
+        self.assertIn('title="b"', status_page.older(events, NOW, "fix.77", 30, {}))
+
+    def test_a_long_thread_shows_its_last_replies_and_folds_the_rest(self):
+        events = [{"kind": "message", "machine": "one", "at": "2026-12-09T11:00:00Z", "id": "top", "to": "Neon", "name": "Caves", "text": "start"}]
+        events += [{"kind": "message", "machine": "one", "at": f"2026-12-09T11:0{n}:00Z", "id": f"r{n}", "type": "reply", "parent": "top",
+                    "name": "Neon", "text": f"reply {n}."} for n in range(1, 5)]
+        folded = status_page.page({**board(), "events": events}, NOW).split("2 earlier</summary>", 1)[1]
+        self.assertLess(folded.index("reply 2."), folded.index("</details>"))
+        self.assertGreater(folded.index("reply 3."), folded.index("</details>"))
+
     def test_the_send_form_is_on_the_served_page_alone(self):
         self.assertIn('<form id="send"', status_page.page(board(), NOW, token="t"))
         self.assertNotIn('<form id="send"', status_page.page(board(), NOW))
@@ -453,6 +498,12 @@ class Sending(unittest.TestCase):
         self.assertEqual(self.post({"action": "ack", "ids": ["m1"]})[0], 200)
         self.assertEqual((self.store.events[-1]["kind"], self.store.events[-1]["of"]), ("ack", ["m1"]))
 
+    def test_a_message_only_the_live_events_hold_can_be_marked_read(self):
+        fresh = {"kind": "message", "machine": "one", "at": "2026-12-09T11:30:00Z", "id": "m3", "to": "user", "session": "s-caves", "text": "new"}
+        self.source.live = lambda data: {**data, "events": [*data["events"], fresh]}
+        self.source.refresh()
+        self.assertEqual(200, self.post({"action": "ack", "ids": ["m3"]})[0])
+
     def test_another_sessions_message_cannot_be_marked_read_by_the_user(self):
         self.store.events.append({"kind": "message", "machine": "one", "at": "2026-12-09T11:30:00Z", "id": "m2", "to": "Neon",
                                   "session": "s-caves", "text": "not for the user"})
@@ -472,6 +523,23 @@ class Sending(unittest.TestCase):
                 connection.putheader(key, value)
             connection.endheaders(body)
             return connection.getresponse().status
+
+    def test_a_message_just_sent_is_on_the_page_or_in_the_search_once(self):
+        self.assertEqual(200, self.post({"to": "Neon", "text": "only once"})[0])
+        self.assertEqual(1, self.source.older("only once", 30).count("<article"))
+        self.assertEqual(1, self.source.text(force=True).split('<section id="comms">')[1].count("only once"))
+        self.assertEqual(1, self.source.older("only once", 30).count("<article"))
+
+    def test_the_message_search_answers_this_address_alone_and_refuses_a_bad_page(self):
+        def ask(path, host=f"127.0.0.1:{self.port}"):
+            with closing(http.client.HTTPConnection("127.0.0.1", self.port, timeout=2)) as connection:
+                connection.request("GET", path, headers={"Host": host})
+                reply = connection.getresponse()
+                return reply.status, reply.read().decode()
+        self.assertEqual(200, ask("/messages")[0])
+        self.assertIn(self.QUESTION["text"], ask("/messages?" + urllib.parse.urlencode({"q": self.QUESTION["text"][:8]}))[1])
+        self.assertEqual(400, ask("/messages?show=-1")[0])
+        self.assertEqual(403, ask("/messages", host="rebind.example:1")[0])
 
     def test_a_post_that_is_not_the_pages_own_is_refused_and_writes_nothing(self):
         good = {"to": "Neon", "text": "x"}
@@ -742,6 +810,9 @@ class Served(unittest.TestCase):
         self.assertNotIn('data-refresh=', page)
         self.assertIn('name="pause"', page)
         self.assertIn("Resume", page)
+
+    def test_a_page_that_cannot_write_serves_no_messages(self):
+        self.get("/messages", status=404)
 
     def test_any_other_path_is_not_found(self):
         self.get("/events", status=404)

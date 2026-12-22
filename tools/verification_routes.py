@@ -9,7 +9,7 @@ from pathlib import Path
 
 METHODS = ("test", "scenario", "measurement", "live", "visual", "judgement")
 OBSERVED = ("scenario", "measurement", "live")
-EVIDENCE_FIELDS = ("review", "user_word", "visual_proof", "checked", "proven", "proof_landing")
+EVIDENCE_FIELDS = ("review", "user_word", "visual_proof", "checked", "proven", "proof_landing", "landed_work")
 READY = ("in-progress", "handed-over", "fixing", "gate", "package", "baking", "shots", "user")
 
 
@@ -151,7 +151,9 @@ MEASURED = ("perf", "bake")
 PICTURES = "the picture check (the request stores a camera)"
 CHECK_NAME = re.compile(r"(?:test_[a-z0-9_]+\.py|[a-z0-9_]+_smoke)")
 WORKING = ("in-progress", "handed-over", "package", "baking")
-FINDING = re.compile(r"^## (?:(?P<failed>Verification)\b[^\n]*\bfailed\b|(?P<broken>Acceptance)\b[^\n]*: broken\b|(?P<answer>Answer)\b)[^\n]*$", re.M)
+FINDING = re.compile(r"^## (?:(?P<failed>Verification)\b[^\n]*\bfailed\b|(?P<broken>Acceptance)\b[^\n]*: broken\b|"
+                     r"(?P<reopened>Reopened)\b|(?P<cases>Acceptance)\b[^\n]*: cases\b|(?P<answer>Answer(?:s|ed)?)\b)[^\n]*$", re.M)
+QUESTION = re.compile(r"^## (?:Open )?Questions?\b(?![^\n]*\banswered\b)[^\n]*\n(.*?)(?=^## |\Z)", re.M | re.S | re.I)
 DAY = re.compile(r"\b20\d\d-\d\d-\d\d\b")
 
 
@@ -197,36 +199,80 @@ def has_number(text: str) -> bool:
 def measured(row: dict) -> bool:
     seen = (row.get("checked") or {}).get("measurement") or {}
     current = row.get("landed") and seen.get("landed") == row["landed"]
-    return has_number((row.get("review") or {}).get("measured", "")) or bool(current and has_number(seen.get("evidence", "")))
+    return has_number(review_of(row).get("measured", "")) or bool(current and has_number(seen.get("evidence", "")))
+
+
+def builders(row: dict) -> list[str]:
+    assignment = row.get("assignment") if isinstance(row.get("assignment"), dict) else {}
+    named = [*(row.get("implementers") or []), assignment.get("session"), assignment.get("name"), row.get("owner")]
+    return sorted({str(v) for v in named if v and v != "unassigned"})
 
 
 def implemented_by(row: dict, reviewer: str) -> bool:
-    builders = {str(v).casefold() for v in row.get("implementers") or []}
-    return reviewer.casefold() in builders or bool(builders.intersection(re.findall(r"[\w-]+", reviewer.casefold())))
+    def words(name: str) -> str:
+        return " " + " ".join(re.findall(r"\w+", name.casefold())) + " "
+
+    said = words(reviewer)
+    parts = re.findall(r"\b[0-9a-f]{8,}\b", reviewer.casefold())
+    return any(words(b).strip() and (words(b) in said or any(w.startswith(p) for p in parts for w in words(b).split()))
+               for b in builders(row))
+
+
+def unreviewed(root, judged: str, work: str) -> int | None:
+    import task_index
+    if task_index.is_ancestor(root, work, judged) is not False:
+        return 0
+    if not task_index.is_ancestor(root, judged, work):
+        return None
+    log = task_index.git_out(Path(root), "log", "--no-merges", "--ancestry-path", "--format=%x00", "--name-only", f"{judged}..{work}")
+    return sum(any(not name.endswith(".md") for name in commit.split("\n") if name) for commit in log.stdout.split("\0"))
+
+
+def review_of(row: dict) -> dict:
+    return row["review"] if isinstance(row.get("review"), dict) else {}
+
+
+def outdated(row: dict, kept: tuple = ()) -> list[str]:
+    held = review_of(row).get("verdict") == "hold"
+    return [f for f in EVIDENCE_FIELDS if f not in kept and not (f == "review" and held)]
+
+
+def holders(row: dict) -> list[str]:
+    review = review_of(row)
+    return list(review.get("holders") or [review["reviewer"]]) if review.get("verdict") == "hold" and review.get("reviewer") else []
+
+
+def hold_problem(row: dict, reviewer: str, answers: str) -> str:
+    others = [h for h in holders(row) if " ".join(h.casefold().split()) != " ".join(reviewer.casefold().split())]
+    if others and not re.search(r"\w", answers or ""):
+        return f"the HOLD of {', '.join(others)} stands: he says land himself, or --answers says how it was met"
+    return ""
 
 
 def review_problem(root, row: dict) -> str:
     import task_index
-    review = row.get("review")
-    if not isinstance(review, dict) or not all(review.get(k) for k in ("reviewer", "day", "sha", "verdict")):
+    review = review_of(row)
+    if not all(review.get(k) for k in ("reviewer", "day", "sha", "verdict")):
         return "an independent review"
     if implemented_by(row, review["reviewer"]):
         return "a review by someone who did not implement it"
     if review["verdict"] != "land":
-        return f"a closing verdict (the review of {review['day']} says {review['verdict']})"
+        return f"a closing verdict (the review of {review['day']} by {', '.join(holders(row)) or review['reviewer']} says {review['verdict']})"
     if review.get("landed") != row.get("landed"):
         return f"a review of this landing (the last one, of {review['day']}, judged another round)"
-    ref = main_ref(root)
-    landed = str(row.get("landed") or "").split(" ")[0]
-    related = not landed or any(task_index.is_ancestor(root, a, b) is not False
-                                for a, b in ((review["sha"], landed), (landed, review["sha"])))
-    if task_index.is_ancestor(root, review["sha"], ref) is False or not related:
-        return f"a review of what landed (it judged {review['sha']})"
+    work = str(row.get("landed_work") or row.get("landed") or "").split(" ")[0]
+    if not work:
+        return ""
+    later = unreviewed(root, review["sha"], work)
+    if later is None or task_index.is_ancestor(root, review["sha"], main_ref(root)) is False:
+        return f"a review of what landed (it judged {review['sha']}, the work is {work})"
+    if later:
+        return f"a review of what landed ({later} commit(s) with changes after the judged {review['sha']})"
     return ""
 
 
 def newer_findings(row: dict, text: str) -> list[str]:
-    review = row.get("review") or {}
+    review = review_of(row)
     since = review.get("day") or str(row.get("landed") or "").partition(" ")[2]
     last = max((m.start() for m in re.finditer(r"^## Independent review\b", text, re.M)), default=-1) if review else -1
     found = []
@@ -234,24 +280,27 @@ def newer_findings(row: dict, text: str) -> list[str]:
         day = DAY.search(match[0])
         if (day and day[0] < since) or ((not day or day[0] == since) and match.start() < last):
             continue
-        if match["answer"]:
-            if review and day:
-                found.append(f"a review that knows the user's answer of {day[0]}")
+        when = f" of {day[0]}" if day else ""
+        if match["answer"] or match["cases"]:
+            if review:
+                found.append(f"a review that knows the user's {'answer' if match['answer'] else 'words on its cases'}{when}")
+        elif match["reopened"]:
+            found.append(f"a review that knows why it was reopened{when}")
         else:
-            found.append(f"an answer to the failed check{' of ' + day[0] if day else ''}")
+            found.append(f"an answer to the failed check{when}")
     return list(dict.fromkeys(found))
 
 
 def missing(root, row: dict) -> list[str]:
     import task_index
-    if user_word(row):
-        return []
     text = (Path(root) / row["path"]).read_text()
-    review = row.get("review") or {}
+    review = review_of(row)
     found = []
     stage = task_index.canonical_stage(row.get("stage"))
-    if row.get("blocked_on") or section(text, "Question for the user"):
+    if row.get("blocked_on") or any(m[1].strip() for m in QUESTION.finditer(text)):
         found.append("the answer to its open question")
+    if stage == "user" or task_index.asked_user_sealed(row):
+        found.append("the user's verdict (he was asked to judge it)")
     if row.get("hold"):
         found.append("the end of its hold")
     if stage in WORKING:
@@ -262,12 +311,13 @@ def missing(root, row: dict) -> list[str]:
         found.append(f"the rest of the work: {review['remaining']}")
     ref = main_ref(root)
     reviewed = review_problem(root, row)
-    if row.get("landed") or reviewed:
-        problem = task_index.landed_problem(root, row, ref)
-        if problem:
-            found.append(f"a landing ({problem.split(' (')[0]})")
+    problem = task_index.landed_problem(root, row, ref) if row.get("landed") else "has no `landed:`"
+    if problem:
+        found.append(f"a landing ({problem})")
     if reviewed:
         found.append(reviewed)
+    if review and not builders(row):
+        found.append(f"the builder's name, to know the review is independent (ticket_review.py attribute {row['id']} --session=NAME)")
     if has_request_camera(text):
         proof = row.get("visual_proof") or {}
         if not proof.get("pictures") or not row.get("landed") or proof.get("landed") != row["landed"]:

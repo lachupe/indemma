@@ -139,8 +139,15 @@ class Verification(unittest.TestCase):
         changed = self.result()
         changed["checks"]["regression"]["verdict"] = "fail"
         self.apply({"FIX.1": changed})
-        self.assertNotIn("review", self.get())
+        self.assertEqual(self.get()["review"]["verdict"], "hold")
         self.assertEqual(self.get()["status"], "open")
+        self.land()
+        self.assertEqual(self.get()["review"]["verdict"], "hold")
+        batch = {"FIX.1": self.result()}
+        with self.assertRaises(ValueError):
+            self.apply(batch, "another")
+        self.apply(batch)
+        self.assertEqual(self.get()["status"], "done")
 
     def test_batch_checks_scope_before_mutation_and_verdicts_are_per_ticket(self):
         for ident in ("FIX.1", "FIX.2"):

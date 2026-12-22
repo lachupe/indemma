@@ -110,17 +110,19 @@ class TiedFeed(Scratch):
         self.assertEqual(land_stages.feed(self.root, judged, sha, day="2026-12-03")["already"], ["MAPEDIT.1"],
                          "a second feed never moves it again")
 
-    def test_a_changed_tied_ticket_without_a_request_camera_closes_on_its_review_and_check(self):
-        sha = self.commit("landed", tests__props_smoke_gd="extends SceneTree\n")
-        approve(self.root, "MAPEDIT.2", sha=sha)
-        tied = {"MAPEDIT.2": {"root": "FIX.795", "rooms": ["1002"], "tip": "t1"}}
+    def test_a_changed_tied_ticket_closes_on_the_review_of_its_root_work(self):
+        work = self.commit("the root's work", tests__props_smoke_gd="extends SceneTree\n")
+        head = self.commit("Release bake for the landing", data__layout="rows\n")
+        tied = {"MAPEDIT.2": {"root": "FIX.795", "rooms": ["1002"], "tip": work}}
         judged = room_changes.judge_tied(tied, {"1002": ["room 1002"]}, {"1002": ["room 1002", "way down"]},
-                                         "abc123def456", self.changes, "w9", landed_tips={"t1"})
-        result = land_stages.feed(self.root, judged, sha, day="2026-12-03")
-        self.assertEqual(result["staged"], ["MAPEDIT.2"])
-        row = self.record("MAPEDIT.2")
-        self.assertEqual((row["status"], row.get("stage"), row["landed"]),
-                         ("done", None, f"{sha[:12]} 2026-12-03"))
+                                         head, self.changes, "w9", landed_tips={work})
+        for sha, status in ((self.base, "needs-verification"), (work, "done")):
+            with self.subTest(status):
+                approve(self.root, "MAPEDIT.2", sha=sha[:12])
+                task_index.set_stage(self.root, self.record("MAPEDIT.2"), "none")
+                land_stages.feed(self.root, judged, head, day="2026-12-03")
+                row = self.record("MAPEDIT.2")
+                self.assertEqual((row["status"], row["landed"]), (status, f"{head[:12]} 2026-12-03"))
         queued = Path(os.environ["MUME_STORAGE"]) / "verify-queue"
         self.assertEqual(list(queued.glob("*.json")) if queued.exists() else [], [])
 
@@ -395,8 +397,8 @@ class TestOnly(Scratch):
         self.assertEqual(land_stages.test_only(self.root, row, self.base, tip), [])
 
     def test_a_reviewed_test_only_ticket_is_proven_by_its_gate_and_closes_without_pictures(self):
-        approve(self.root, "FIX.786", sha=self.base[:12])
-        self.commit("the check reads the field\n\nFixes: FIX.786", tests__props_smoke_gd="extends SceneTree\n")
+        fixed = self.commit("the check reads the field\n\nFixes: FIX.786", tests__props_smoke_gd="extends SceneTree\n")
+        approve(self.root, "FIX.786", sha=fixed[:12])
         self.commit("the drawer\n\nFixes: FIX.787", src__lamp_gd="extends Node\n")
         gated = git(self.root, "rev-parse", "HEAD")
         self.gate(gated, passed=["props_smoke"])
@@ -447,10 +449,10 @@ class TestOnly(Scratch):
 
     def test_a_reviewed_fix_without_a_camera_closes_on_landing(self):
         self.commit("the smoke", tests__props_smoke_gd="extends SceneTree\n")
-        approve(self.root, "FIX.787", sha=self.base[:12])
         path = self.root / self.record("FIX.787")["path"]
         path.write_text(path.read_text().replace(CAMERA, ""))
-        self.commit("the drawer\n\nFixes: FIX.787", src__lamp_gd="extends Node\n")
+        fixed = self.commit("the drawer\n\nFixes: FIX.787", src__lamp_gd="extends Node\n")
+        approve(self.root, "FIX.787", sha=fixed[:12])
         land_stages.move(self.root, self.base, day="2026-12-03")
         row = self.record("FIX.787")
         self.assertEqual((row["status"], row.get("stage")), ("done", None))
@@ -486,8 +488,8 @@ class TestOnly(Scratch):
         self.assertEqual(index["tickets"], [], "no picture and no room for a test-only ticket")
 
     def test_a_test_only_fix_without_camera_closes_without_stale_prove_by(self):
-        approve(self.root, "FIX.786", sha=self.base[:12])
-        self.commit("the check reads the field\n\nFixes: FIX.786", tests__props_smoke_gd="extends SceneTree\n")
+        fixed = self.commit("the check reads the field\n\nFixes: FIX.786", tests__props_smoke_gd="extends SceneTree\n")
+        approve(self.root, "FIX.786", sha=fixed[:12])
         land_stages.move(self.root, self.base, day="2026-12-03")
         row = self.record("FIX.786")
         self.assertEqual((row["status"], row.get("stage")), ("done", None))

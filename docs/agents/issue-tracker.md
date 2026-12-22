@@ -13,6 +13,17 @@ fast the game runs) and BAKE (how the bake runs: its speed, what it makes again,
 looks). `tools/ticket_ids.py` owns the list and the id pattern. BAKE numbers start at 101: BAKE.1 to BAKE.22 in code and old
 documents are draft names of a review, not tickets.
 
+## Searching tickets
+
+A plain `rg WORD docs/tasks/backlog` skips `done` and `superseded` tickets closed more than 14 days ago. The generated,
+untracked `.rgignore` at the checkout root lists them; `tools/task_index.py` rewrites it with the other views. Every
+other status stays visible, as does a closed ticket without a `closed` day. The tools write `closed` when a ticket
+closes and drop it when it reopens.
+
+- By ID or words, closed ones included: `tools/task_index.py show ID`, `tools/task_index.py find "words"`.
+- All text: `rg -uu WORD docs/tasks/backlog`. Naming a file, or a `-g` glob, also reaches hidden tickets.
+- A plain `rg WORD` from the root reaches no record, since it does not follow the links: name the folder.
+
 ## Before editing
 
 1. Search with `tools/task_index.py find "words"`. Extend the existing ask or use `new` as in
@@ -92,7 +103,7 @@ The assigned service checks changes on refresh and every 15 minutes. After a 24-
 report progress, hand over or release the ticket. At 72 hours the service releases only safe
 inactive assignments. Check Issues for releases and unresolved ownership. The coordinator checks
 the branch, jobs, holds and remaining work before resolving an ambiguity. The next landing
-persists matching releases. See [ADR 0379](../adr/0379-reconcile-active-assignments-separately-from-topic-ownership.md).
+persists matching releases. See [ADR 0519](../adr/0519-records-live-on-the-ledger-branch-tools-write-every-state-and-pickup-n.md).
 
 ## Evidence and closure
 
@@ -119,11 +130,13 @@ One rule for every kind and age of ticket ([ADR 0521](../adr/0521-one-rule-close
 `missing()` in tools/verification_routes.py answers it, and every tool that sets `done` asks it. A ticket closes when:
 
 - it has landed, is at `needs-verification` and no work on it goes on;
-- one independent review of this landing says `land`, by a reviewer who did not implement it;
+- one independent review says `land`, by a reviewer who did not implement it. The record names the builder. The judged commit
+  holds the work that landed; only merges and `.md` changes may follow it up to the tip of the landed branch;
 - the review names a `test_*.py` or `*_smoke` that is on main. A PERF ticket needs its measured number instead, a BAKE ticket one of the two
   ([ADR 0522](../adr/0522-a-ticket-about-how-the-bake-runs-is-a-bake-ticket-and-a-former-id-find.md)). A ticket whose
   request stores a camera needs the passed picture check instead;
-- nothing is open: no question to the user, no hold, no failed check or user's answer newer than the review.
+- nothing is open: no question to the user, no hold, no verdict the user was asked for, no failed check or words
+  of the user newer than the review.
 
 ```sh
 tools/ticket_review.py record ID --reviewer=WHO --sha=JUDGED --verdict=land --check=test_x.py --source="review file or message"
@@ -131,11 +144,12 @@ tools/ticket_review.py closing            # read only: every landed ticket still
 tools/task_index.py close ID [ID...] --quote="the user's exact words" --day=YYYY-MM-DD --source="where he said them"
 ```
 
-`record` takes `--measured="before, after"` for PERF and for BAKE work on speed, and `--remaining="..."` when the ticket is not finished. A review an old
+`record` takes `--builder=NAME` where the record does not say who built it, `--measured="before, after"` for PERF and for BAKE work on speed, and `--remaining="..."` when the ticket is not finished. A HOLD stands until its own reviewer says
+`land` or `--answers="how it was met"` is recorded. A review an old
 ticket already had is recorded the same way. `--from-note` reads the `## Independent review` notes of 2026-12-22.
 
 `close` is for the user's own dated words about that ticket or a group that plainly holds it. A session's opinion, a summary,
-or a general permission to close things is never the user's word. File a fresh recurrence if a defect returns.
+or a general permission to close things is never the user's word. It closes once: a reopened ticket needs a new word. File a fresh recurrence if a defect returns.
 Never remove a new ticket’s verification field.
 
 Use [the board](../manual/status-board.md) for questions and acceptance. A message acknowledgment records

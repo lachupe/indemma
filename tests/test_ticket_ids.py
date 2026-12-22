@@ -90,7 +90,7 @@ class Closing(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             path = write_record(Path(tmp), "FIX.1")
             row = {**task_index.front_of(path.read_text()), "path": path.relative_to(tmp).as_posix(), "kind": kind,
-                   "status": "needs-verification", "landed": "abcdef0 2026-12-22", **fields}
+                   "status": "needs-verification", "implementers": ["builder"], "landed": "abcdef0 2026-12-22", **fields}
             (Path(tmp) / "tests").mkdir()
             (Path(tmp) / "tests/test_land.py").write_text("")
             with mock.patch.object(routes, "review_problem", return_value=""):
