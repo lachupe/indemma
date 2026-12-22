@@ -140,7 +140,7 @@ func run() -> void:
 		"A player who walked in stands a little short of the middle, on the side they came in by")
 	var far: String = ""
 	for id: String in app.catalogue.room_table.ids():
-		if app.catalogue.coordinate(id).distance_to(app.catalogue.coordinate("1")) > 300:
+		if app.catalogue.room_table.coordinate(id).distance_to(app.catalogue.room_table.coordinate("1")) > 300:
 			far = id
 			break
 	check(not far.is_empty(), "Distant teleport test destination")

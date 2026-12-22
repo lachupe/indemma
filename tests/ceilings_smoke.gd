@@ -839,7 +839,7 @@ func survey_ceilings(window: MapWindow) -> Dictionary:
 					found["void"] += 1
 					if (found["void_at"] as Array).size() < 4:
 						found["void_at"].append("%s at %s" % [id, at])
-		var coordinate: Vector3i = window.catalogue.coordinate(id)
+		var coordinate: Vector3i = window.catalogue.room_table.coordinate(id)
 		for side: int in range(4):
 			var state: String = plan["room_sides"][side]
 			if state == RoomCeiling.WALL:

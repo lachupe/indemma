@@ -332,7 +332,7 @@ func shops(depth: int, extra: String = "") -> void:
 				seen[to] = (seen[id] + " " + dir).strip_edges()
 				next.append(to)
 				var name: String = app.catalogue.room_table.name_of(to).to_lower()
-				var hit: bool = "SHOP" in app.catalogue.room_table.values(to, "mobflag")
+				var hit: bool = app.catalogue.room_table.values(to, "mobflag").has("SHOP")
 				for w in words:
 					if name.contains(w):
 						hit = true

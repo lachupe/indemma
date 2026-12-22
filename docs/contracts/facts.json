@@ -6472,7 +6472,8 @@
    "mirrors": [],
    "forbid": [
     {
-     "pattern": "\\bcatalogue\\.(coordinate\\(|cells\\b|exits_of\\(|rooms\\b|server_ids\\b|mapped\\(|discovery\\b|markers\\b)",
+     "pattern": "\\bcatalogue\\.(room_table\\b|coordinate\\(|cells\\b|exits_of\\(|rooms\\b|server_ids\\b|mapped\\(|discovery\\b|markers\\b)",
+     "sample": ["\tvar at: Vector3i = catalogue.room_table.coordinate(id)"],
      "paths": [
       "src/runtime/hud/minimap*.gd"
      ],
@@ -9331,7 +9332,7 @@
    ],
    "forbid": [
     {
-     "pattern": "^[^#]*\\b(map|catalogue|layout|_catalogue|_map|_layout|catalogue_data)(\\(\\))?\\.(rooms|cells|server_ids)\\b(?!\\()|^[^#]*\\broom_table\\s*\\[",
+     "pattern": "^[^#]*\\b(map|catalogue|layout|_catalogue|_map|_layout|catalogue_data)(\\(\\))?\\.(rooms|cells|server_ids)\\b(?!\\()|^[^#]*\\broom_table\\s*\\[|^[^#]*\\bin [\\w.()]*\\broom_table\\b(?![.\\w])",
      "paths": [
       "src/**/*.gd",
       "tools/**/*.gd",
@@ -9345,7 +9346,8 @@
       "\tvar terrain: String = str(catalogue.rooms[id][\"fields\"][\"terrain\"][0])",
       "\tfor id: String in layout.cells.get(cell, []):",
       "\tvar room: Dictionary = ports.map.catalogue().rooms[id]",
-      "\tvar room: Dictionary = catalogue.room_table[id]"
+      "\tvar room: Dictionary = catalogue.room_table[id]",
+      "\tfor id: String in map.room_table:"
      ]
     },
     {
@@ -9364,6 +9366,22 @@
      "removed_by": "PERF.168",
      "sample": [
       "\tvar to: Array = entry.get(\"outgoing\", [])"
+     ]
+    },
+    {
+     "pattern": "^[^#]*(\\bget\\(|\\[)\"outgoing\"[\\],)]",
+     "paths": [
+      "tools/**/*.gd",
+      "tests/**/*.gd"
+     ],
+     "allow": [
+      "tests/map_seed_smoke.gd",
+      "tests/position_sync_smoke.gd"
+     ],
+     "known": [],
+     "removed_by": "PERF.168",
+     "sample": [
+      "\tvar to: Array = catalogue.exits_of(id)[way].get(\"outgoing\", [])"
      ]
     }
    ],

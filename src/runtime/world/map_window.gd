@@ -207,7 +207,7 @@ func configure(map_data: MapCatalogue, visual_data: MapOverlay, first: String) -
 	overlay = visual_data
 	exit_lines.use_map(map_data, visual_data)
 	buildings.configure(map_data, HouseKitCrown.wall_plans(), SideKitDraw.site_facts)
-	origin = catalogue.coordinate(first)
+	origin = catalogue.room_table.coordinate(first)
 	cache.drop_all()
 	resting_pool.flush_resting()
 	reach_preload.restart()

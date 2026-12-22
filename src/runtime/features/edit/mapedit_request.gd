@@ -57,7 +57,7 @@ static func capture(description: String, catalogue: MapCatalogue, selected: Edit
 		if seen.has(id):
 			continue
 		seen[id] = true
-		var cell: Vector3i = catalogue.coordinate(id)
+		var cell: Vector3i = catalogue.room_table.coordinate(id)
 		var centre: Vector2 = RectIndex.authored_centre(layout, id)
 		var dims: Vector2 = RectIndex.authored_dims(layout, id)
 		var position: Vector3 = layout.local_position(id)

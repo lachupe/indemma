@@ -284,7 +284,7 @@ func check_evidence(data: Landmarks, catalogue: MapCatalogue) -> void:
 			check(catalogue.room_table.has(room), "%s: evidence room %s exists" % [id, room])
 			if not catalogue.room_table.has(room):
 				continue
-			var cell: Vector3i = catalogue.coordinate(room)
+			var cell: Vector3i = catalogue.room_table.coordinate(room)
 			if item.get("at") is Array:
 				check(Vector2i(int(item["at"][0]), int(item["at"][1])) == Vector2i(cell.x, cell.y), "%s: room %s stands at %s, as the file says" % [id, room, cell])
 			var words: String = " ".join(catalogue.field(room, "description", "").split("\n")).replace("  ", " ")
@@ -331,7 +331,7 @@ func check_inferred(data: Landmarks, catalogue: MapCatalogue) -> void:
 	check(outside > 0, "the ridge runs past the level's edge, where the level holds nothing of it")
 
 func chosen_at(data: Landmarks, catalogue: MapCatalogue, overlay: MapOverlay, room: String) -> Dictionary[String, float]:
-	var cell: Vector3i = catalogue.coordinate(room)
+	var cell: Vector3i = catalogue.room_table.coordinate(room)
 	return data.visible(Vector2(cell.x, cell.y), SkyRule.on(catalogue, overlay).sky(room) == SkyRule.OPEN)
 
 func check_selection(data: Landmarks, catalogue: MapCatalogue, overlay: MapOverlay) -> void:
@@ -352,7 +352,7 @@ func check_selection(data: Landmarks, catalogue: MapCatalogue, overlay: MapOverl
 	for room: String in ["4006", "0"]:
 		check(SkyRule.on(catalogue, overlay).sky(room) != SkyRule.OPEN, "room %s is under a roof or rock" % room)
 		check(chosen_at(data, catalogue, overlay, room).is_empty(), "nothing is chosen from room %s, which is not under the open sky" % room)
-	var vig: Vector3i = catalogue.coordinate("0")
+	var vig: Vector3i = catalogue.room_table.coordinate("0")
 	check(data.visible(Vector2(vig.x, vig.y), true).has("ered_luin/ridge"), "the dwarves' tunnels are within Ered Luin's sight: only the rock hides it there")
 	for room: String in ["238", "586", "741", "383"]:
 		var seen: Dictionary[String, float] = chosen_at(data, catalogue, overlay, room)

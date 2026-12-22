@@ -10,7 +10,7 @@ func run() -> void:
 	if map_path.is_empty():
 		return
 	var told := MapCatalogue.new()
-	check(told._read_text(MapSeed.read_files(map_path), Callable(), true), "The seed's text reads: " + told.error)
+	check(told.read_text(MapSeed.read_files(map_path), Callable(), true), "The seed's text reads: " + told.error)
 	var again := RoomTable.new()
 	again.take(told.room_table.pack())
 	same_rooms(told.room_table, again, "a table packed and unpacked")

@@ -79,7 +79,7 @@ func run() -> void:
 	for id: String in ["0", "1", "2", "3"]:
 		var cell: Vector3i = moved.source.cell(id)
 		check_eq(moved.drawn(cell), id, "room %s is drawn in the source's cell %s" % [id, cell])
-		check(moved.drawn(map.coordinate(id)).is_empty() or map.coordinate(id) == cell, "and not in the seed's cell %s" % map.coordinate(id))
+		check(moved.drawn(map.room_table.coordinate(id)).is_empty() or map.room_table.coordinate(id) == cell, "and not in the seed's cell %s" % map.room_table.coordinate(id))
 		check_eq(moved.edges(id), plain.edges(id), "its walls follow the source's neighbours, as the seed's would")
 		check_eq(moved.one_ways(id), plain.one_ways(id), "and so do its one-ways")
 	# The body in the middle either way: the grid moved with the source, not the squares off it.

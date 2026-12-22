@@ -55,7 +55,7 @@ func run() -> void:
 		for x: int in range(3): add_room(map, str(y * 3 + x), Vector3i(x, y, 0))
 	for id: String in map.room_table.ids():
 		for side: int in range(4):
-			var neighbors: Array = map.room_table.rooms_at(map.coordinate(id) + MapPresentation.OFFSETS[side])
+			var neighbors: Array = map.room_table.rooms_at(map.room_table.coordinate(id) + MapPresentation.OFFSETS[side])
 			if not neighbors.is_empty(): link(map, id, MapPresentation.SIDES[side], str(neighbors[0]))
 	for side: int in range(4):
 		check(MapPresentation.boundary(map, BakedFixture.baking(overlay), "4", side)["kind"] == "none", "Connected cave center has no internal walls")

@@ -511,7 +511,7 @@ class Solver:
 		pair["sentence_lower"] = best_sentence(low, str(pair["side"]), true)
 		pair["sentence_upper"] = best_sentence(high, str(pair["back"]), false)
 		var doors: PackedStringArray = pair["doors"]
-		var near: String = normalize(" . ".join(PackedStringArray([name_of(low), name_of(high), pair["sentence_lower"],
+		var near: String = normalize(" . ".join(PackedStringArray([catalogue.room_table.name_of(low), catalogue.room_table.name_of(high), pair["sentence_lower"],
 			pair["sentence_upper"], " ".join(doors)])))
 		pair["words"] = ["none", default_step, "", ""]
 		for row: Array in steps:
@@ -535,7 +535,7 @@ class Solver:
 		var terrain_high: String = catalogue.field(high, "terrain", "FIELD")
 		if pair.has("ledge"):
 			return "terrain"
-		var both_names: String = normalize(name_of(high) + " . " + name_of(low))
+		var both_names: String = normalize(catalogue.room_table.name_of(high) + " . " + catalogue.room_table.name_of(low))
 		var both_texts: String = text_of(low) + " " + text_of(high)
 		if (terrain_low in water_terrain and terrain_high in water_terrain) or "UNDERWATER" in [terrain_low, terrain_high] \
 				or said("water", both_names):
@@ -870,7 +870,7 @@ class Solver:
 			var height: float = result[room]
 			if height <= SAME:
 				continue
-			var name: String = name_of(room)
+			var name: String = catalogue.room_table.name_of(room)
 			var many: int = int(names.get(name, 0))
 			if name.is_empty() or not (many <= DISTINCT_NAME or (said("ridge", low_name(room)) and many <= DISTINCT_RIDGE_NAME)):
 				continue
@@ -881,7 +881,7 @@ class Solver:
 					for other: String in catalogue.room_table.leads(at, direction):
 						if ridge.size() >= RIDGE_CAP:
 							break
-						if other in rooms or other in ridge or member_of.has(other) or heights.has(other) or name_of(other) != name:
+						if other in rooms or other in ridge or member_of.has(other) or heights.has(other) or catalogue.room_table.name_of(other) != name:
 							continue
 						if layout.frame_of(other) != layout.frame_of(room) or layout.cell_of(other).z != layout.cell_of(room).z:
 							continue
@@ -1086,16 +1086,13 @@ class Solver:
 	func normalize(text: String) -> String:
 		return words["spaces"].sub(text.to_lower(), " ", true).strip_edges()
 
-	func name_of(room: String) -> String:
-		return catalogue.room_table.name_of(room)
-
 	func low_name(room: String) -> String:
 		if not lowered.has(room):
-			lowered[room] = normalize(name_of(room))
+			lowered[room] = normalize(catalogue.room_table.name_of(room))
 		return lowered[room]
 
 	func room_name(room: String) -> String:
-		return "%s (%s)" % [name_of(room), room]
+		return "%s (%s)" % [catalogue.room_table.name_of(room), room]
 
 	func text_of(room: String, named: bool = false) -> String:
 		if not named:

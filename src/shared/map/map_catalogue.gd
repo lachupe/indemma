@@ -181,8 +181,8 @@ func load_map(path: String, counter: Callable = Callable(), parallel: bool = tru
 		return fail("Cannot open map: " + path)
 	var files: Dictionary[String, PackedByteArray] = MapSeed.read_files(path)
 	source_hash = seed_hash(files)
-	loaded_from = PACKED if _take_packed(bake_folder.path_join(BakeFolder.MAP_TABLE)) else TEXT
-	if loaded_from == TEXT and not _read_text(files, counter, parallel):
+	loaded_from = PACKED if take_packed(bake_folder.path_join(BakeFolder.MAP_TABLE)) else TEXT
+	if loaded_from == TEXT and not read_text(files, counter, parallel):
 		return false
 	if counter.is_valid():
 		counter.call(room_table.size())
@@ -200,7 +200,7 @@ static func seed_hash(files: Dictionary[String, PackedByteArray]) -> String:
 		_hash_file(hashing, name, files[name])
 	return hashing.finish().hex_encode()
 
-func _take_packed(path: String) -> bool:
+func take_packed(path: String) -> bool:
 	var head: Dictionary = room_table.take_file(path, source_hash)
 	if head.is_empty():
 		return false
@@ -210,7 +210,7 @@ func _take_packed(path: String) -> bool:
 		_note_room(number)
 	return true
 
-func _read_text(files: Dictionary[String, PackedByteArray], counter: Callable, parallel: bool) -> bool:
+func read_text(files: Dictionary[String, PackedByteArray], counter: Callable, parallel: bool) -> bool:
 	var head: MapSeed.Parsed = MapSeed.parse_items(files[MapSeed.MAP_FILE].get_string_from_utf8(), MapSeed.MAP_FILE)
 	if not head.error.is_empty():
 		return fail(head.error)
@@ -329,8 +329,6 @@ static func finish_exit(room: Dictionary, direction: String, entry: Dictionary) 
 	ExitRule.finish_flags(entry["flags"])
 	room["exits"][direction] = entry
 
-func coordinate(id: String) -> Vector3i:
-	return room_table.coordinate(id)
 
 func field(id: String, key: String, fallback: String = "") -> String:
 	if not BuildClock.on:
@@ -342,7 +340,7 @@ func field(id: String, key: String, fallback: String = "") -> String:
 
 func neighborhood(id: String, radius: int = 4, limit: int = 100) -> Array[String]:
 	var result: Array[String] = [id]
-	var origin: Vector3i = coordinate(id)
+	var origin: Vector3i = room_table.coordinate(id)
 	for ring: int in range(radius + 1):
 		for y: int in range(-ring, ring + 1):
 			for x: int in range(-ring, ring + 1):

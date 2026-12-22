@@ -672,7 +672,7 @@ func mine_checks(path: String) -> void:
 	minimap.show_map(world, visuals)
 	minimap.centre_on("744", "744")
 	fill(minimap)
-	var cell: Vector3i = world.coordinate("744")
+	var cell: Vector3i = world.room_table.coordinate("744")
 	check(cell.z == 1, "744 is on z 1: %s" % cell)
 	var mine: Array[Vector2i] = []
 	var main: Array[Vector2i] = []
@@ -699,7 +699,7 @@ func mine_checks(path: String) -> void:
 		if Vector2(at).distance_to(Vector2(cell.x, cell.y)) < Vector2(near).distance_to(Vector2(cell.x, cell.y)):
 			near = at
 	var below: String = minimap.drawn(Vector3i(near.x, near.y, 0))
-	check(minimap.room_at(cell_point(minimap, near)) == below and world.coordinate(below).z == 0,
+	check(minimap.room_at(cell_point(minimap, near)) == below and world.room_table.coordinate(below).z == 0,
 		"and one on a room of z 0 behind it, for that room: %s at %s" % [below, near])
 	var extent: Dictionary[int, Rect2i] = minimap.source.extents(minimap.source.shown)
 	var level: Rect2i = extent[1]

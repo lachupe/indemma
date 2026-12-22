@@ -1,18 +1,6 @@
 class_name MinimapSource
 extends RefCounted
 
-# The one owner of the minimap's grid (fact `minimap.cell`, docs/contracts/facts.json; FEAT.494 slice 2): where each room
-# stands on the minimap, which rooms share a cell, a room's exits as the minimap draws them, its terrain, roads, flags
-# and words, which rooms the player has entered (Discovery mode), the places' names and the ways in, and where a
-# member of the group stands. The minimap, its place names, its group marks, its Find and its room menu read the
-# grid here and nowhere else: a test forbids `catalogue.coordinate(` and `catalogue.cells` in any other minimap*.gd.
-#
-# Its rooms are the minimap's own ids ("view ids"). Today the only source is the seed catalogue, the map the world is
-# built from, and a view id is the seed room's key (the identity pairing). Slice 1 of FEAT.494 brings the player's own
-# MMapper map (ImportedMap) and its pairing to the seed (map_pairing.gd): the grid, the cells and the exits drawn then
-# come from the imported map, and seed_room() / view_room() turn a view id into the seed room the world, the room
-# menu and the routes know, and back. Everything that answers "where on the minimap" stays behind this one class, so
-# that change is made here alone. Nothing here decides geometry: the 3D world never reads a MinimapSource.
 
 ## The map the world is built from (the seed). Private to the source: read the grid through the functions below.
 var _seed: MapCatalogue
@@ -55,12 +43,11 @@ func copy_for_grid(map: MapCatalogue, visual: MapOverlay) -> MinimapSource:
 func has(id: String) -> bool:
 	return _seed != null and not id.is_empty() and _seed.room_table.has(id)
 
-## Where room `id` stands on the minimap: MMapper's cell, x east, y north, z the level.
 func cell(id: String) -> Vector3i:
-	return _seed.coordinate(id)
+	return _seed.room_table.coordinate(id)
 
 func rooms_at(at: Vector3i) -> Array:
-	return _seed.room_table.rooms_at(at)
+	return _seed.room_table.rooms_at(at) if _seed != null else []
 
 func extents(room_shown: Callable = Callable()) -> Dictionary[int, Rect2i]:
 	var result: Dictionary[int, Rect2i] = {}

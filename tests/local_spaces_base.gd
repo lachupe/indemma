@@ -33,7 +33,7 @@ func add_room(map: MapCatalogue, id: String, cell: Vector3i, exits: Dictionary =
 ## Where MapWindow.center() put a room before the layout: its cell less the window's origin, a
 ## room's size to a cell and a level's height to a level.
 static func old_center(map: MapCatalogue, id: String, origin: Vector3i) -> Vector3:
-	var cell: Vector3i = map.coordinate(id) - origin
+	var cell: Vector3i = map.room_table.coordinate(id) - origin
 	return Vector3(cell.x * Grid.SIZE, cell.z * Grid.LEVEL_HEIGHT, -cell.y * Grid.SIZE)
 
 static func old_pick(map: MapCatalogue, hit: Vector3, origin: Vector3i, level: int, current: String) -> String:
@@ -48,7 +48,7 @@ static func old_can_animate(map: MapCatalogue, from: String, to: String) -> bool
 		if not to in map.room_table.leads(from, direction): continue
 		var flags: Array = map.room_table.exit_of(from, direction)["flags"]
 		if "SPECIAL" in flags or "RANDOM" in flags or "FALL" in flags: return false
-		if map.coordinate(to) - map.coordinate(from) == Grid.OFFSETS[side]:
+		if map.room_table.coordinate(to) - map.room_table.coordinate(from) == Grid.OFFSETS[side]:
 			return true
 	return false
 
@@ -60,7 +60,7 @@ func identity(map: MapCatalogue, ids: Array, label: String) -> void:
 		wrong[kind] = int(wrong.get(kind, 0)) + 1
 		if not first.has(kind): first[kind] = id
 	for id: String in ids:
-		var cell: Vector3i = map.coordinate(id)
+		var cell: Vector3i = map.room_table.coordinate(id)
 		if layout.frame_of(id) != MapLayout.WORLD: note.call("frame_of", id)
 		if layout.cell_of(id) != cell: note.call("cell_of", id)
 		if layout.local_position(id) != Vector3(cell): note.call("local_position", id)
@@ -82,7 +82,7 @@ func identity(map: MapCatalogue, ids: Array, label: String) -> void:
 			for to: String in map.room_table.leads(id, direction):
 				if not RectIndex.crossing(layout, id, to).is_empty(): note.call("crossing", id)
 				for side: int in range(4):
-					if RectIndex.adjacent(layout, id, to, side) != (map.coordinate(to) - cell == Grid.OFFSETS[side]):
+					if RectIndex.adjacent(layout, id, to, side) != (map.room_table.coordinate(to) - cell == Grid.OFFSETS[side]):
 						note.call("adjacent", id)
 	for kind: String in wrong:
 		check(false, "%s: %s differs from the grid for %d rooms, first %s" % [label, kind, wrong[kind], first[kind]])
@@ -93,7 +93,7 @@ func identity(map: MapCatalogue, ids: Array, label: String) -> void:
 ## error a camera ray leaves, picked through the layout and by the old formula.
 func pick_agrees(map: MapCatalogue, id: String, origin: Vector3i, prefer: String) -> bool:
 	var centre: Vector3 = old_center(map, id, origin)
-	var level: int = map.coordinate(id).z
+	var level: int = map.room_table.coordinate(id).z
 	for dx: float in [-8.2, -8.0, -7.9, -3.0, 0.0, 2.5, 7.99, 8.0, 8.3, 23.9]:
 		for dz: float in [-8.1, -8.0, -5.0, 0.0, 4.0, 7.95, 8.0, 8.2]:
 			for error: float in [0.0, 0.0004, -0.0003]:

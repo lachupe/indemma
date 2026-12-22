@@ -494,7 +494,7 @@ func survey_clearance(world: MapCatalogue, visuals: MapOverlay, world_index: Map
 		var treed: bool = false
 		for id: String in world_index.building(str(key))["rooms"]:
 			for side: int in range(4):
-				for other: String in world.room_table.rooms_at(world.coordinate(id) + Grid.OFFSETS[side]):
+				for other: String in world.room_table.rooms_at(world.room_table.coordinate(id) + Grid.OFFSETS[side]):
 					if RoomFacts.stands_aloft(world, visuals, other):
 						treed = true
 		if treed:
@@ -508,7 +508,7 @@ func survey_clearance(world: MapCatalogue, visuals: MapOverlay, world_index: Map
 	var worst_where: String = ""
 	for picked_key: Variant in picked:
 		var cluster: Dictionary = world_index.building(str(picked_key))
-		var anchor: Vector3i = world.coordinate(str(cluster["anchor"]))
+		var anchor: Vector3i = world.room_table.coordinate(str(cluster["anchor"]))
 		var holder := Node3D.new()
 		root.add_child(holder)
 		var views: Dictionary = {}
@@ -518,14 +518,14 @@ func survey_clearance(world: MapCatalogue, visuals: MapOverlay, world_index: Map
 		var beside: Array = []
 		for id: String in cluster["rooms"]:
 			for side: int in range(4):
-				for other: String in world.room_table.rooms_at(world.coordinate(id) + Grid.OFFSETS[side]):
+				for other: String in world.room_table.rooms_at(world.room_table.coordinate(id) + Grid.OFFSETS[side]):
 					if not members.has(other) and not views.has(other) and not spaced.has(other):
 						beside.append([other, (side + 2) % 4])
 						views[other] = null
 		for id: String in members.keys() + beside.map(func(entry: Array) -> String: return entry[0]):
 			var view := MapRoomView.new()
 			holder.add_child(view)
-			view.position = MapRoof.offset(world.coordinate(id) - anchor)
+			view.position = MapRoof.offset(world.room_table.coordinate(id) - anchor)
 			view.build_map_room(world, visuals, id, drawn)
 			if members.has(id):
 				MapProps.build(view, world, visuals)

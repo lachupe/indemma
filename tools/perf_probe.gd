@@ -605,7 +605,7 @@ func walk(catalogue: MapCatalogue, window: Node, steps: int) -> void:
 		heading = next[0]
 		here = target
 		visits[here] = int(visits.get(here, 0)) + 1
-		storeys[catalogue.coordinate(here).z] = true
+		storeys[catalogue.room_table.coordinate(here).z] = true
 		var frames_this: Array[float] = []
 		var streamed: Dictionary = await stream(window, 600, frames_this, frame_ms)
 		stream_frame_ms.append_array(frames_this)

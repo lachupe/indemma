@@ -500,7 +500,7 @@ func mark_checks() -> void:
 	check(not lairs.is_empty(), "the Balrog's infomark names a room")
 	var hall: String = room_named("Hall of the Valarauko")
 	if not lairs.is_empty() and not hall.is_empty():
-		var distance: float = Vector3(catalogue.coordinate(lairs[0]) - catalogue.coordinate(hall)).length()
+		var distance: float = Vector3(catalogue.room_table.coordinate(lairs[0]) - catalogue.room_table.coordinate(hall)).length()
 		check(distance <= 4.0, "beside the Hall of the Valarauko: %s is %.1f rooms away" % [catalogue.room_table.name_of(lairs[0]), distance])
 	check(not notables.usual_rooms(catalogue, "witch-king").is_empty(), "and the Witch-king's too")
 	notables.free()

@@ -1,7 +1,7 @@
 """Nobody reads the map's rooms past the packed RoomTable (PERF.168), whatever the reader calls the map.
 
 The holder is found by its declared type (tools/lib/gd_types.py), so a new name needs no new line here. A map or layout has
-no `rooms`, `cells` or `server_ids`; RoomTable and ExitRule are asked only for what they declare.
+no `rooms`, `cells`, `server_ids` or `coordinate`; RoomTable and ExitRule are asked only for what they declare.
 
     python3 -m unittest tests.test_room_table_readers
 """
@@ -15,7 +15,7 @@ import gd_types  # noqa: E402
 
 FOLDERS = ("src", "tools", "bake", "tests")
 HOLDERS = {"MapCatalogue", "MapLayout"}
-DELETED = {"rooms", "cells", "server_ids"}
+DELETED = {"rooms", "cells", "server_ids", "coordinate"}
 CLOSED = {"RoomTable", "ExitRule"}
 INDEXED = ("get", "set", "[]")
 

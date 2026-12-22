@@ -58,7 +58,7 @@ func hill_room() -> String:
 	for id: String in ids:
 		if app.catalogue.field(id, "terrain", "") != "HILLS" or app.catalogue.field(id, "area", "") != "Eregion":
 			continue
-		var cell: Vector3i = app.catalogue.coordinate(id)
+		var cell: Vector3i = app.catalogue.room_table.coordinate(id)
 		var hills: int = 0
 		for dx: int in range(-1, 2):
 			for dy: int in range(-1, 2):
@@ -1211,7 +1211,7 @@ func check_relief() -> void:
 		- (room.global_position.y + DrawnGround.in_room(room, Vector3(6.5, 0.0, 6.5)))) < 0.001,
 		"The world-space lookup finds the room's ground: %s" % [looked])
 	var met: int = 0
-	var cell: Vector3i = app.catalogue.coordinate(hill)
+	var cell: Vector3i = app.catalogue.room_table.coordinate(hill)
 	for side: int in range(4):
 		for other: String in app.catalogue.room_table.rooms_at(cell + Grid.OFFSETS[side]):
 			if not app.window.views.has(other):
@@ -1513,7 +1513,7 @@ func run() -> void:
 		if cell.z == app.layout.cell_of(app.body_view.current).z and app.layout.frame_of(id) == MapLayout.WORLD \
 				and not app.layout.deathtrap(id) and app.layout.storey_in_space(id) == 0:
 			expected_level += 1
-			if absi(cell.x - app.catalogue.coordinate(app.body_view.current).x) > 250 or absi(cell.y - app.catalogue.coordinate(app.body_view.current).y) > 250:
+			if absi(cell.x - app.catalogue.room_table.coordinate(app.body_view.current).x) > 250 or absi(cell.y - app.catalogue.room_table.coordinate(app.body_view.current).y) > 250:
 				remote_on_level = id
 	check(app.window.horizon.indices.size() == expected_level, "Every mapped room on the current level is drawn")
 	check(not remote_on_level.is_empty() and app.window.horizon.indices.has(remote_on_level), "Terrain exists beyond the former 500x500 boundary")
@@ -1530,7 +1530,7 @@ func run() -> void:
 	var unbuilt: PackedStringArray = []
 	var wanted: int = 0
 	for id: String in app.catalogue.room_table.ids():
-		var delta: Vector3i = app.catalogue.coordinate(id) - app.catalogue.coordinate(app.body_view.current)
+		var delta: Vector3i = app.catalogue.room_table.coordinate(id) - app.catalogue.room_table.coordinate(app.body_view.current)
 		if delta.z == 0 and absi(delta.x) <= app.window.radius and absi(delta.y) <= app.window.radius \
 				and app.layout.frame_of(id) == MapLayout.WORLD and not app.layout.realised(id) and not app.layout.deathtrap(id):
 			wanted += 1
@@ -1649,12 +1649,12 @@ func run() -> void:
 	check(app.window.horizon.indices.size() == other_count, "All terrain on the destination level is included")
 	var ref: String = ""
 	for id: String in app.catalogue.room_table.ids():
-		if app.catalogue.coordinate(id).distance_to(app.catalogue.coordinate("1")) > 500:
+		if app.catalogue.room_table.coordinate(id).distance_to(app.catalogue.room_table.coordinate("1")) > 500:
 			ref = id
 			break
 	check(not ref.is_empty(), "Remote relocation sample")
 	app.navigator.confirm_room(ref, true)
-	check(app.window.horizon.level == app.catalogue.coordinate(ref).z and app.window.horizon.indices.has(ref), "Teleport selects the destination level terrain")
+	check(app.window.horizon.level == app.catalogue.room_table.coordinate(ref).z and app.window.horizon.indices.has(ref), "Teleport selects the destination level terrain")
 	await settle_scene()
 	check(app.window.views.has(ref) and app.window.horizon.hidden_ids.has(ref), "Destination detail overrides the distant tile once built")
 	lap("teleports and levels")

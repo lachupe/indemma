@@ -81,7 +81,7 @@ func run() -> void:
 			and not app.window.horizon.making_any() and not app.window.horizon.indices.is_empty())
 	var remote: String = ""
 	for id: String in app.window.horizon.indices:
-		if app.catalogue.coordinate(id).distance_to(app.catalogue.coordinate(app.body_view.current)) > 300:
+		if app.catalogue.room_table.coordinate(id).distance_to(app.catalogue.room_table.coordinate(app.body_view.current)) > 300:
 			remote = id
 			break
 	check(not remote.is_empty() and not app.window.views.has(remote), "Target initially exists only in distant terrain")

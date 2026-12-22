@@ -165,7 +165,7 @@ static func evidence_of(landmark: Dictionary) -> Array[Dictionary]:
 static func evidence_cell(item: Dictionary, catalogue: MapCatalogue) -> Vector2:
 	var room: String = str(TypedRead.int_of(item, "room", -1))
 	if catalogue != null and catalogue.room_table.has(room):
-		var cell: Vector3i = catalogue.coordinate(room)
+		var cell: Vector3i = catalogue.room_table.coordinate(room)
 		return Vector2(cell.x, cell.y)
 	if item.get("at") is Array:
 		var at_cell: Array = TypedRead.arr(item, "at")

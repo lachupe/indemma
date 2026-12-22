@@ -459,7 +459,7 @@ func check_road(loaded: BakedMapLoad.Loaded) -> void:
 	if row >= 0:
 		var widths: Color = table.roads[row]
 		check(widths[WEST] > 0.0 and widths[EAST] > 0.0, "The terrain's road continues west and east")
-	check(cell == catalogue.coordinate(BANK_ROOM), "The road stays in its map cell")
+	check(cell == catalogue.room_table.coordinate(BANK_ROOM), "The road stays in its map cell")
 	var land := WorldTerrain.new()
 	land.build_rings()
 	check(not land.materials.is_empty() and land.materials[0].shader == WorldTerrain.SHADER,

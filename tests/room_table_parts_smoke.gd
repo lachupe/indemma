@@ -20,13 +20,13 @@ func read_text(seed_folder: String) -> MapCatalogue:
 	var map := MapCatalogue.new()
 	var files: Dictionary[String, PackedByteArray] = MapSeed.read_files(seed_folder)
 	map.source_hash = MapCatalogue.seed_hash(files)
-	check(map._read_text(files, Callable(), false), "%s: the text reads %s" % [seed_folder.get_file(), map.error])
+	check(map.read_text(files, Callable(), false), "%s: the text reads %s" % [seed_folder.get_file(), map.error])
 	return map
 
 func read_packed(seed_folder: String) -> MapCatalogue:
 	var map := MapCatalogue.new()
 	map.source_hash = MapCatalogue.seed_hash(MapSeed.read_files(seed_folder))
-	check(map._take_packed(seed_folder + ".var"), "%s: Python's file is of this seed" % seed_folder.get_file())
+	check(map.take_packed(seed_folder + ".var"), "%s: Python's file is of this seed" % seed_folder.get_file())
 	return map
 
 func both_packers(seed_folder: String) -> void:
@@ -43,12 +43,12 @@ func both_packers(seed_folder: String) -> void:
 			check_eq(taken.room_table.leads(id, direction), told.room_table.leads(id, direction), "%s: %s %s leads" % [what, id, direction])
 	for map: MapCatalogue in [told, taken]:
 		var first: String = map.room_table.id_at(0)
-		check(is_same(map.layout.room_table, map.room_table) and map.layout.mmapper_cell(first) == map.coordinate(first),
+		check(is_same(map.layout.room_table, map.room_table) and map.layout.mmapper_cell(first) == map.room_table.coordinate(first),
 			what + ": the layout made before the load reads the loaded table")
 		check_eq(map.layout.get(BakedLayout.WORLD_CELLS), map.room_table.cell_index(), what + ": a layout not laid out tells the map's cells")
 		var nowhere: Dictionary[Vector3i, Array] = {}
 		map.layout.set(BakedLayout.WORLD_CELLS, nowhere)
-		check(map.layout.rooms_at(MapLayout.WORLD, map.coordinate(first)).is_empty(), what + ": and one laid out tells its own")
+		check(map.layout.rooms_at(MapLayout.WORLD, map.room_table.coordinate(first)).is_empty(), what + ": and one laid out tells its own")
 
 func edits() -> void:
 	check_eq(read_packed(SEEDS[2]).room_table.rooms_at(Vector3i(4, 5, 0)), ["1", "2", "4"] as Array[String], "rooms of one cell keep the map's order")

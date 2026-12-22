@@ -67,7 +67,7 @@ static func candidates(registry: LandmarkRegistry, catalogue: MapCatalogue) -> A
 					continue
 				if not rooms.has(room):
 					rooms.append(room)
-				var coordinate: Vector3i = catalogue.coordinate(room)
+				var coordinate: Vector3i = catalogue.room_table.coordinate(room)
 				var one: Dictionary = base.duplicate()
 				var own_space: StringName = layout.space_of(room) if layout != null else &""
 				one.merge({"cell": Vector2(coordinate.x, coordinate.y), "level": coordinate.z, "rooms": rooms, "anchor": room,
@@ -219,7 +219,7 @@ static func notable_candidates(catalogue: MapCatalogue, room_named: Dictionary[S
 		var text: String = catalogue.room_table.name_of(room).strip_edges()
 		if text.is_empty():
 			continue
-		var cell: Vector3i = catalogue.coordinate(room)
+		var cell: Vector3i = catalogue.room_table.coordinate(room)
 		out.append({"id": "room:" + room, "text": text, "tier": TIER_NOTABLE, "rank": FIRST_NOTABLE_RANK + out.size(), "kind": kind,
 			"cell": Vector2(cell.x, cell.y), "stand": Vector2.INF, "level": cell.z, "rooms": PackedStringArray([room]), "space": &""})
 	return out
@@ -295,7 +295,7 @@ static func members_by_level(catalogue: MapCatalogue, record: Dictionary) -> Dic
 	for room: Variant in record.get("members", []):
 		if not catalogue.room_table.has(str(room)):
 			continue
-		var cell: Vector3i = catalogue.coordinate(str(room))
+		var cell: Vector3i = catalogue.room_table.coordinate(str(room))
 		var sum: Array = by_level.get(cell.z, [Vector2.ZERO, 0])
 		by_level[cell.z] = [sum[0] + Vector2(cell.x, cell.y), sum[1] + 1]
 	return by_level
@@ -343,7 +343,7 @@ static func entrances(catalogue: MapCatalogue) -> Array[Dictionary]:
 		if hidden_place(catalogue, PackedStringArray([to])) or seen.has(room + " " + way):
 			continue
 		seen[room + " " + way] = true
-		var cell: Vector3i = catalogue.coordinate(room)
+		var cell: Vector3i = catalogue.room_table.coordinate(room)
 		out.append({"room": room, "dir": way, "to": to, "space": id, "icon": icon, "cell": Vector2(cell.x, cell.y), "level": cell.z})
 	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return str(a["room"]) + str(a["dir"]) < str(b["room"]) + str(b["dir"]))
 	return out

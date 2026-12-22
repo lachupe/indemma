@@ -677,7 +677,7 @@ static func views_of(catalogue: MapCatalogue, window: MapWindow, space: StringNa
 	if wedges.is_empty() or not catalogue.room_table.has(front_room) or layout.frame_of(front_room) != MapLayout.WORLD:
 		return found
 	var at: Vector3 = MapHorizon.room_pose(layout, front_room, window.origin).origin
-	var cell: Vector3i = catalogue.coordinate(front_room)
+	var cell: Vector3i = catalogue.room_table.coordinate(front_room)
 	for wedge: Dictionary in wedges:
 		var side: Vector2 = wedge["side"]
 		var facing: Vector2 = wedge["facing"]

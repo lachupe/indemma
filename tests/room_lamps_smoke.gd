@@ -147,13 +147,13 @@ func run() -> void:
 	var lit: Dictionary = {}
 	for id: String in map.room_table.ids():
 		if not lamp_settings(SkyRule.on(map, overlay).sky(id), RoomLamps.source(overlay.resolve(map, id))).is_empty():
-			lit[map.coordinate(id)] = int(lit.get(map.coordinate(id), 0)) + 1
+			lit[map.room_table.coordinate(id)] = int(lit.get(map.room_table.coordinate(id), 0)) + 1
 	var cells: float = MapLighting.LAMP_FAR / Grid.SIZE
 	var reach: int = ceili(cells)
 	var most: int = 0
 	var crowded: String = ""
 	for id: String in lamp_rooms:
-		var at: Vector3i = map.coordinate(id)
+		var at: Vector3i = map.room_table.coordinate(id)
 		var near: int = 0
 		for dx: int in range(-reach, reach + 1):
 			for dy: int in range(-reach, reach + 1):

@@ -189,12 +189,12 @@ func draw_legend_walls(canvas: CanvasItem) -> void:
 func draw_info(canvas: CanvasItem) -> void:
 	var step: float = minimap.cell_size()
 	var view := Rect2(Vector2.ZERO, minimap.size)
-	var level: int = catalogue.coordinate(minimap.centre).z
+	var level: int = catalogue.room_table.coordinate(minimap.centre).z
 	var style: MapInfoGlyphs.Style = SETS[current][0]
 	var words: Array[Dictionary] = []
 	var glyphs: Array[Array] = []
 	for id: String in catalogue.room_table.ids():
-		if catalogue.coordinate(id).z != level:
+		if catalogue.room_table.coordinate(id).z != level:
 			continue
 		var box: Rect2 = minimap.square(id)
 		if not view.intersects(box):
