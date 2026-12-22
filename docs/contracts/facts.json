@@ -777,7 +777,7 @@
   },
   {
    "id": "props.prefab",
-   "sees": "each made-in-code prop (RoomObjectView kinds: signs, fingerposts, warnings, racks, bridges...) drawn as one merged mesh per material, vertex format and detail band, keyed by kind, appearance and the inputs its build read (variety in a fixed set of eight, turn, openings); a prefab with no live part is laid without building, live parts (fires, lights, labels, scripted or marked nodes) stay nodes; every made-in-code prop and every prop model mesh the world's items name, each bridge in its room's own look (PropLooks.bridge_look) and its deck model, made in the Loading step when the performance switch prepare_props is on, else built as before",
+   "sees": "each made-in-code prop (RoomObjectView kinds: signs, fingerposts, warnings, racks, bridges...) drawn as one merged mesh per material, vertex format and detail band, keyed by kind, appearance and the inputs its build read (variety in a fixed set of eight, turn, openings, whether a model was handed in); a handed model's mesh is a part of its own, shared as it is; a prefab with no live part is laid without building, live parts (fires, lights, labels, scripted or marked nodes) stay nodes; every made-in-code prop and every prop model mesh the world's items name, each bridge in its room's own look (PropLooks.bridge_look) and its deck model, made in the Loading step when the performance switch prepare_props is on, else built as before",
    "stage": "game runtime",
    "owner": "src/runtime/bodies/prop_prefabs.gd:PropPrefabs",
    "record": "",
@@ -9971,12 +9971,14 @@
    "owner": "src/runtime/bodies/head_ties.gd:tie",
    "record": "",
    "readers": [
-    "src/runtime/bodies/retargeted_body.gd"
+    "src/runtime/bodies/retargeted_body.gd",
+    "src/runtime/bodies/rig_pool.gd"
    ],
    "mirrors": [],
    "forbid": [],
    "guards": [
-    "tests/head_ties_smoke.gd"
+    "tests/head_ties_smoke.gd",
+    "tests/body_ties_worker_smoke.gd"
    ],
    "drawn_check": "tests/head_ties_smoke.gd (two bodies of each kind of rig, every installed body at night as @full: every vertex held by the head at least as much as its reach; in the cast clips the face's skin stays where the head carries it, within 0.002 of the body's height)",
    "ticket": "FIX.917",
@@ -15721,6 +15723,25 @@
    "drawn_check": "tests/test_abrupt_face.py",
    "ticket": "FEAT.226",
    "state": "open"
+  },
+  {
+   "id": "figure.mannequin_height",
+   "sees": "the library mannequin's height in metres, one body length: what the gaits' speeds and the pool of the carried light under rock are measured in",
+   "stage": "game runtime",
+   "owner": "src/runtime/core/figure_size.gd:MANNEQUIN_HEIGHT",
+   "record": "",
+   "readers": [
+    "src/runtime/bodies/entity_view.gd",
+    "src/runtime/render/cave_light.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/lighting_smoke.gd"
+   ],
+   "drawn_check": "tests/lighting_smoke.gd",
+   "ticket": "FIX.1379",
+   "state": "settled"
   },
   {
    "id": "room.model_fallback",

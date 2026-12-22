@@ -14,6 +14,7 @@ Starting, keeping and ending a session; the board, reports and the plan.
 - indemma-start-session — start or reset a session: goals, roadmap, role, where state lives.
 - indemma-context-check — context past 35-40 %: state note at a clean point, keep working.
 - indemma-channel — board messages, questions, acks, waiters, PLEASE LAND and LANDED.
+- indemma-deepseek — peak price check before a DeepSeek run; offer something else while it is costly.
 - indemma-report — the user's standing status report in its fixed format.
 - indemma-goals — goals and progress from tickets and landings.
 - indemma-roadmap — the now / next / later roadmap and where an idea belongs.

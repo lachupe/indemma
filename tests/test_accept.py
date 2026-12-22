@@ -13,13 +13,14 @@ import accept  # noqa: E402
 
 accept.map_names = dict
 import task_index  # noqa: E402
+import ticket_ids  # noqa: E402
 
 REQUEST = {"context": {"current_room": "11", "viewed_room": "22"}, "description": "the bridge is too low",
            "rooms": [{"map_id": "11", "name": "Somewhere Else"}, {"map_id": "22", "name": "Under the Bridge"}]}
 
 
 def write_record(root: Path, ident: str, kind: str, status="open", stage=None, body=""):
-    folder = {"mapedit": "mapedits", "fix": "fixes", "feature": "features"}[kind]
+    folder = ticket_ids.KINDS[kind].folder
     front = {"id": ident, "kind": kind, "status": status, "priority": "P1", "renamed_from": [], "owner": "unassigned"}
     if stage:
         front.update({"stage": stage, "branch": "b@abc1234"})

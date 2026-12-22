@@ -179,7 +179,7 @@ static func outdoor(day: Dictionary, input: Dictionary) -> Dictionary:
 		"fog": 0.0, "fog_color": fog_color,
 		# Driven snow closes the view in as light fog does.
 		"mist": clampf(maxf(float(input.get("fog", 0.0)), BLIZZARD_MIST * bz), 0.0, 1.0),
-		"lantern": lantern, "darkness": 0.0,
+		"lantern": lantern, "rock": 0.0, "darkness": 0.0,
 		"tint": tint(day, ambient, ambient_color, key, key_color),
 		"exposure": 1.0,
 		"zenith": zenith, "horizon": horizon,
