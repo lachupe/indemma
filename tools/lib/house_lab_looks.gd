@@ -14,9 +14,9 @@ const KIT_FILES: Dictionary[String, String] = {
 	"iron_gate": "res://assets/wallkits/mannish/gate-leaf-iron.glb",
 }
 const DATA: String = "res://data/house_kit/materials.json"
-const PLAIN: Shader = preload("res://src/runtime/houses/shaders/house_plain.gdshader")
+const PLAIN: Shader = preload("res://tools/lib/house_shaders/house_plain.gdshader")
 const RELIEF_SHADER: Shader = preload("res://src/runtime/houses/shaders/house_relief.gdshader")
-const MARK_SHADER: Shader = preload("res://src/runtime/houses/shaders/house_mark.gdshader")
+const MARK_SHADER: Shader = preload("res://tools/lib/house_shaders/house_mark.gdshader")
 const MARK_META: StringName = &"mark_rule"
 const COMPASS: Array[String] = ["north", "south", "east", "west"]
 const CHUNK: float = 4.0

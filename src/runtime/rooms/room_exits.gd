@@ -251,6 +251,12 @@ static func death_post(seed: int = 0) -> Node3D:
 static func warning(kind: String, seed: int) -> Node3D:
 	return SignKit.warning_sign(kind, seed, NatureMeshes.installed(SignKit.WARNING_MODEL))
 
+static func warm_drawn() -> Array[Dictionary]:
+	var drawn: Array[Dictionary] = []
+	for kind: String in SignKit.WARNINGS:
+		drawn.append({"piece": warning(kind, 0)})
+	return drawn
+
 const SIGN_CLIMB: String = SignKit.CLIMB
 const SIGN_NO_RIDE: String = SignKit.NO_RIDE
 const SIGN_FALL: String = SignKit.FALL
