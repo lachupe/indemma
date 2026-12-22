@@ -1027,7 +1027,7 @@ class LaidDoorway(unittest.TestCase):
             key = "f:east|h:west"
             ps, g = result["pieces"][key], result["geos"][key]
 
-            def across(p):
+            def across(p, g=g):
                 lo, hi = (-sk.LINING_DEPTH, 0.0) if p.role == sk.LINING else sk.across_box(p.mesh[4:].partition(":")[0])
                 turn = 1.0 if math.cos(p.yaw - math.atan2(g.nx, -g.ny)) > 0 else -1.0
                 return sorted(p.v + turn * z * p.deep for z in (lo, hi))

@@ -102,8 +102,8 @@ class Scaled(unittest.TestCase):
         whole = [sk.piece(sp, gv, "kit:cavekit/template-wall", role, u, 0.0, 4.0, 4.1, gv.dir, 0, 1, 10.0, False, deep)
                  for role, u, deep in (("kit_wall", 2.0, sk.FACE_DEPTH), ("kit_lining", 6.0, 1.0), ("kit_door", 8.0, 0.7))]
         before = [(p.wr, p.h, p.deep) for p in whole]
-        for p, was in zip(sm.shrink(g, whole, s, 10.0), before):
-            for now, full in zip((p.wr, p.h, p.deep), was):
+        for p, was in zip(sm.shrink(g, whole, s, 10.0), before, strict=True):
+            for now, full in zip((p.wr, p.h, p.deep), was, strict=True):
                 self.assertAlmostEqual(now, full * s, msg=p.role)
 
     def test_a_side_over_a_drawn_floor_stands_on_the_land_that_holds_it(self):
@@ -535,7 +535,7 @@ class ShellRooms(unittest.TestCase):
         shell = {"model": "res://tower.glb", "rooms": ["door", "hall", "loft"], "at": [0.5, 0.5], "fit": [32.0, 32.0],
                  "facing": 180.0, "model_height": 24.0, "model_shift": [4.0, 0.0]}
         box = sm.shell_footprint(shell, (1.0, 2.0, 1.0))
-        for got, want in zip(box, (6.0, -8.0, 18.0, 4.0)):
+        for got, want in zip(box, (6.0, -8.0, 18.0, 4.0), strict=True):
             self.assertAlmostEqual(got, want, places=6)
         over = sm.model_rooms({"shells": {"space:tower": shell}},
                               [{"a": "door", "dir_a": "up", "b": "loft", "dir_b": "down"}])

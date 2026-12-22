@@ -221,7 +221,9 @@ def lay(P, g, rec, ground, index=None, yielded=()):
     exit's way (city_ring.clear()) and none on a stretch another key owns (`yielded` [(u0, u1)]: the row stands in what is left, as a kit wall's
     modules do); and a yard fence (FENCE, city_ring.lay_course()) along every other stretch of the line no house closes: a corner left to a
     perpendicular row (busy()), a place a way or an owner takes a house's room."""
-    from bake.side_pieces import city_ring as cr, gap_rule, side_stretches as stretches
+    from bake.side_pieces import city_ring as cr
+    from bake.side_pieces import gap_rule
+    from bake.side_pieces import side_stretches as stretches
     row, taken = rec["row"], stretches.merged(yielded)
     ways = [w for w in (P.corridors_near(index, *P.box_of(g)) if index is not None else ()) if w["key"] != g.key]
     ps = cr.clear([p for face in row["faces"] for p in houses(P, g, face, ground, taken)], ways, ground)
@@ -254,7 +256,10 @@ def houses(P, g, face, ground, taken=()):
     and its front (the model's +Z, its door) to the room, its foot under the lowest ground of its footprint and its origin (SINK; side_checks T1:
     no air under it); a busy end (busy()) leaves the corner to the perpendicular row."""
     import numpy as np
-    from bake.side_pieces import city_ring as cr, side_kits as sk, side_stretches as stretches
+
+    from bake.side_pieces import city_ring as cr
+    from bake.side_pieces import side_kits as sk
+    from bake.side_pieces import side_stretches as stretches
     into = -1.0 if face["face"] == "a" else 1.0
     corner = max(scale_of(f)[1][2] for f in face["files"]) + GAP / 2.0
     ends = [(0.0, corner)] * ("lo" in face["busy"]) + [(g.L - corner, g.L)] * ("hi" in face["busy"])
