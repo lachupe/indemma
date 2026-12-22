@@ -236,7 +236,6 @@
   "src/runtime/hud/game_clock_label.gd": 1,
   "src/runtime/hud/inventory_model.gd": 1,
   "src/runtime/hud/stats_bar.gd": 1,
-  "src/runtime/hud/system_buttons.gd": 1,
   "src/runtime/hud/unit_frame.gd": 1,
   "src/runtime/hud/vital_bar.gd": 1,
   "src/runtime/hud/zone_card.gd": 1,
