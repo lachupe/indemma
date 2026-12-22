@@ -3,6 +3,7 @@ import json
 import math
 import os
 import random
+import re
 import shutil
 import struct
 import sys
@@ -13,13 +14,13 @@ import bpy
 import numpy as np
 
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
-sys.path.append(os.path.join(sys.path[-1], "..", ".."))
 import drawn_leaves as D  # noqa: E402
-
-from bake.shared.grid import LEVEL_HEIGHT as STOREY  # noqa: E402
 
 PICTURE = "leaves.png"
 CAP, TRIES = 500, 24
+GRID = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "src", "shared", "core", "grid.gd")
+with open(GRID, encoding="utf-8") as handle:
+    STOREY = float(re.search(r"^const LEVEL_HEIGHT\b[^=]*=\s*([0-9.]+)", handle.read(), re.M)[1])
 TIE = 0.12
 SPRAY = {"ivy": "white", "briar": "rose"}
 OPENING, SPRINGING, PITCH, CAPITAL = 1.4, 2.2, 2.0, 0.6
