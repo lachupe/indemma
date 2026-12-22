@@ -664,7 +664,13 @@ class Sheet:
 		arrays[Mesh.ARRAY_COLOR] = tones
 		arrays[Mesh.ARRAY_INDEX] = drawable(near)
 		var mesh := ArrayMesh.new()
-		var levels := {MIDDLE_ERROR: drawable(middle), FAR_ERROR: drawable(far)}
+		var levels := {}
+		var under := drawable(near).size()
+		for level: Array in [[MIDDLE_ERROR, drawable(middle)], [FAR_ERROR, drawable(far)]]:
+			var index: PackedInt32Array = level[1]
+			if index.size() < under:
+				levels[level[0]] = index
+				under = index.size()
 		if pour.only_shown:
 			GpuReadback.add_shown(mesh, Mesh.PRIMITIVE_TRIANGLES, arrays, [], levels)
 		else:
