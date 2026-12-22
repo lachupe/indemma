@@ -89,3 +89,7 @@ Two looks by a fresh reviewer, findings in <storage>/play-server/review/findings
 ## Hand-over, 2026-12-22
 
 feat/707-play-server @ 5456c30309, main 4d94045b67 merged in, no bake. room_tiles_smoke and kit_load_smoke pass; tests.test_play_server and tests.test_status_play 40 pass; the plans whole-session (12 steps) and data-flow (10 steps) pass with the real client against the stand-in MUME, nobody present; fresh review: LAND after two looks. No single gate, by the coordinator's rule of the night. Open: the attended login and the look-only session on mume.org need the player.
+
+## Note 2026-12-22
+
+Review of 5f11c2deca (Sonnet, reading only): LAND. Small points left: relay.py:101 judges only the first word when nobody attends in play, so 'yes ANYTHING' passes at any time and 'look x' for ten minutes; relay.py:85-88 drops the 'attendance over' record when the lapse is first seen outside playing. To mend before the attended login.
