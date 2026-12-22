@@ -12,6 +12,7 @@ branch: "perf/18-counter-1222"
 worktree: "mume3d-warm-counter-18"
 stage_note: "1b-i (step1-plan items 1, 4, 5, 7) code only, stacked on PERF.190's tip adcb004d3e (on PERF.126); no Godot until after bake1300 lands; 1b-ii after the held set is regenerated"
 assignment: {"session": "6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "name": "Shaders track", "machine": "archalpha", "worktree": "mume3d-warm-counter-18", "branch": "perf/18-counter-1222", "started": "2026-12-22T16:09:25Z"}
+worker_size: "medium"
 ---
 
 # PERF.18 — shader compiles in play: close the warm-up's gaps
