@@ -14448,9 +14448,10 @@
    "id": "land.producer_clock",
    "sees": "the clock the land producer draws the sea, surf and mottle of the land's tiles with: the far harness's pin (LandTable.FAR_GLOBALS land_clock), the same in the bake's far tiles (bake/steps/far_tiles.gd) and the game's LandBake (LandBake.setup); no live clock, as each tile is drawn once and kept",
    "stage": "world rendering",
-   "owner": "src/shared/map/land_table.gd:FAR_GLOBALS",
+   "owner": "bake/surface/land_table.py:FAR_GLOBALS",
    "record": "",
    "readers": [
+    "src/shared/map/land_table.gd",
     "src/shared/map/land_bind.gd",
     "src/runtime/world/land_bake.gd",
     "bake/steps/far_tiles.gd",
@@ -14459,7 +14460,7 @@
    "mirrors": [],
    "forbid": [
     {
-     "pattern": "global_shader_parameter_set\\(\\s*\"land_clock\"",
+     "pattern": "global_shader_parameter_set\\w*\\(\\s*[&^]?[\"']land_clock[\"']",
      "allow": [
       "src/shared/map/land_bind.gd"
      ],
@@ -14470,7 +14471,7 @@
    "guards": [
     "tests/test_land_bind.py"
    ],
-   "drawn_check": "tests/test_land_bind.py (test_the_land_clock_is_only_ever_the_far_pin: every LandBind.clock call in src and tools passes LandTable.FAR_GLOBALS' pin and nothing else sets land_clock, so the game's tiles are drawn on the clock the far tiles are baked with; test_the_producer_reads_no_clock_of_its_own: the producer reads no TIME)",
+   "drawn_check": "tests/test_land_bind.py (test_the_land_clock_is_only_ever_the_far_pin: in src and tools no .gd names land_clock, LandBind.clock or land_bind.gd beside LandBind.clock(LandTable.FAR_GLOBALS' pin), none sets a shader global by a name not written out or through the project settings, and land_bind.gd names clock and land_clock once each, so the game's tiles are drawn on the clock the far tiles are baked with; test_the_producer_reads_no_clock_of_its_own: the producer reads no TIME)",
    "ticket": "FIX.1475",
    "state": "settled"
   }
