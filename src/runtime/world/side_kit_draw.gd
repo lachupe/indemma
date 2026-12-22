@@ -953,7 +953,8 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 		var timbers: Array = []
 		var course := TypedRead.dict(BuildingIndex.resolved(catalogue, "courses"), edge)
 		var spans := edge_spans(catalogue, pieces, edge) if not seats.is_empty() else []
-		if not seats.is_empty():
+		var hides_way := seats.is_empty() and pieces.entrances.has(edge) and not hidden_ways(catalogue, edge).is_empty()
+		if not seats.is_empty() or hides_way:
 			holder.set_meta(CLOSED_META, [edge, side_state(catalogue, edge)])
 		if not spans.is_empty():
 			var bed := wall_bed(catalogue, edge_rooms, tile.y, seats[0].x)
@@ -1009,8 +1010,11 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 			rail_brow(holder, catalogue, edge, sockets, seats[0], line_at, tile)
 		elif finish != null:
 			paired = paired_panels(by_edge[edge], pieces.kit_meshes)
-		for group: String in by_edge[edge]:
-			var row: Array = by_edge[edge][group]
+		var groups := TypedRead.dict(by_edge, edge)
+		if hides_way and closes_edge(catalogue, edge):
+			groups = ClosedBays.of_side(pieces, catalogue, edge, tile).over(groups)
+		for group: String in groups:
+			var row: Array = groups[group]
 			var facts: Dictionary = pieces.kit_meshes.get(str(row[0]), {})
 			if not spans.is_empty():
 				continue
@@ -1057,9 +1061,10 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 
 const BAY: float = 4.0
 
-static func closes_edge(catalogue: MapCatalogue, edge: String) -> bool:
-	if not catalogue.discovering():
-		return false
+static func hidden_ways(catalogue: MapCatalogue, edge: String) -> Array[Dictionary]:
+	var ways: Array[Dictionary] = []
+	if catalogue == null:
+		return ways
 	var own := TypedRead.dict(WayRecords.sides(catalogue), edge)
 	for face: Array in SidePieces.sides_of(edge):
 		var id := str(face[0])
@@ -1067,9 +1072,12 @@ static func closes_edge(catalogue: MapCatalogue, edge: String) -> bool:
 		if side < 0:
 			continue
 		var row := own if not own.is_empty() else WayRecords.side_row(catalogue, id, Grid.SIDES[side])
-		if HouseDoor.walled_up(catalogue, row, id):
-			return true
-	return false
+		if DiscoveryPolicy.row_conceals(row) and HouseDoor.in_house_wall(catalogue, row, id):
+			ways.append(row)
+	return ways
+
+static func closes_edge(catalogue: MapCatalogue, edge: String) -> bool:
+	return catalogue.discovering() and hidden_ways(catalogue, edge).any(catalogue.side_concealed)
 
 static func closed_spans(spans: Array) -> Array:
 	var first: Dictionary = spans[0]

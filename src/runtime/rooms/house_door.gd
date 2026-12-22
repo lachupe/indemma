@@ -24,14 +24,16 @@ static func entry_face(catalogue: MapCatalogue, room: String, direction: String)
 static func known_face(catalogue: MapCatalogue, room: String, direction: String) -> Dictionary:
 	return {} if WayRecords.side_concealed(catalogue, room, direction) else entry_face(catalogue, room, direction)
 
+static func house_on(layout: MapLayout, id: String) -> bool:
+	return layout.ground.building_sockets.has(id) or HouseKitRoofs.stands_on(layout, id)
+
 static func in_house_wall(catalogue: MapCatalogue, row: Dictionary, room: String) -> bool:
 	if catalogue == null or catalogue.layout == null:
 		return false
 	var layout := catalogue.layout
-	var sockets := layout.ground.building_sockets
 	for face: Dictionary in TypedRead.dict(row, "faces").values():
 		var id := TypedRead.text(face, "room")
-		if sockets.has(id) and layout.frame_of(id) == layout.frame_of(room) \
+		if layout.frame_of(id) == layout.frame_of(room) and house_on(layout, id) \
 				and wall_laid(catalogue, TypedRead.text(row, "key"), id, Grid.SIDES.find(TypedRead.text(face, "dir"))):
 			return true
 	return false
@@ -46,6 +48,8 @@ static func wall_laid(catalogue: MapCatalogue, way: String, id: String, side: in
 		return false
 	var rooms := PackedStringArray(SidePieces.sides_of(key).map(func(face: Array) -> String: return str(face[0])))
 	if not SidePieces.shared_viewers(catalogue, rooms, HouseKitCrown.owned_in(rooms)).is_empty():
+		return false
+	if not catalogue.layout.ground.building_sockets.has(id) and not pieces.entrances.has(key):
 		return false
 	return laid_spans(catalogue, pieces, key).any(func(span: Dictionary) -> bool: return span["kind"] == "wall")
 
