@@ -7,6 +7,8 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "dbfbb860bea3 2026-12-18"
+requests: []
+dropped_requests: ["FIX.795"]
 ---
 
 # FIX.1024 — Two ways on the real map point the wrong way at their ends (aim_bad 2, ruled 0)
@@ -82,3 +84,7 @@ Pictures:
 ## Refresh 2026-12-22
 
 Landed 2026-12-11 and 2026-12-12: bbc42442a4, 13366101c3, 9a80923a78. The section "Check 2026-12-17" holds the green smoke on the baked map; "after the bake" in the handoff is over. Open: an independent review and the named check (tests/ways_ends_smoke.gd).
+
+## Request link 2026-12-22
+
+found by ways_ends_smoke after a bake; FIX.795 is named as related only (requests none. dropped FIX.795, which held camera unclear: the text of FIX.795 names request e0fd7808c8cf245a9ca3bfb38bb7e9c2, request 3925be6ecc236f9aabc01ba5dfaaca13, request e9451e932eb7d7e928cb48a6c2714c34, request 5c88f053f3fc4794da95432597304f9a, request 4ad587c2ed0017f777df79cb4b65fe29, request c44b79f8b34377b1386d708d722aef56, request 0519b5c828b94f9ce95bf83ab9c8594e, request bfd96b2fce2929586317050f92b83700, request dbdede51c5e55b3a5f5d7d8ae894a0fc, request d09a279d1c0deb157eab54bb755dccbc, request 1079f41023c977bc8387ff3fa70a82e1; say whose request it is with task_index.py set FIX.795 --request=ID, or --drop-request=ID --note=WHY where it is only quoted)
