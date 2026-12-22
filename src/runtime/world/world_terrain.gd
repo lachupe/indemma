@@ -52,6 +52,8 @@ var land_bake: Node = null
 var far_levels: FarLevelsWindow = null
 var _far_bound: String = ""
 var land_detail: String = ""
+var _land_clock: float = 0.0
+var _land_clock_frames: int = 0
 var _ring0_cut: String = ""
 var _ring0_sub: int = RING0_SUB
 var ring0_tiles: Node3D = null
@@ -361,6 +363,15 @@ func process_frame_work(_delta: float) -> void:
 
 static func ring0_sub_of(cut: String) -> int:
 	return 1 if cut == "adaptive" else int(cut)
+
+func follow_land_clock() -> void:
+	var rollover: float = float(ProjectSettings.get_setting("rendering/limits/time/time_rollover_secs", 3600.0))
+	var step: float = get_process_delta_time()
+	var frames: int = Engine.get_process_frames() + 1
+	while _land_clock_frames < frames:
+		_land_clock_frames += 1
+		_land_clock = fmod(_land_clock + step, rollover)
+	LandBind.clock(_land_clock)
 
 func ring0_cut_frame() -> void:
 	if rings.is_empty():
