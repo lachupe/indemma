@@ -58,3 +58,7 @@ Implemented: nothing yet
 Validation: none
 Next action: a worker, after the bake's own cuts
 Blockers / unverified: how the 80 seconds split between the four questions is not measured
+
+## Relation to FIX.1479
+
+FIX.1479 leaves specs out of the apply because their owner states them as applied; this ticket decides it from the layer. Keep both tickets: that one is a stopgap for one package, this one is the rule. Building this removes --specs-applied, its queue option and the kept list. One correction to the scope: drift() does ask Godot once, for the rooms' keys (stable_keys()); data/map/rooms holds the same keys as text.
