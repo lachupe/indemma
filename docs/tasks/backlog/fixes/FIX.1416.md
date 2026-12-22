@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Shaders track"
 verification: {"scenario": "A Mobile start's log has no mip, framebuffer or pipeline error"}
 topic_plan: "docs/plan/shader-track.md"
 fast_check: "a SubViewport-size rule test"
 deep_check: "one laptop Mobile start log"
+implementers: ["6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "Shaders track"]
+stage: "in-progress"
+branch: "fix/1416-mobile-mip-1222"
+worktree: "mume3d-mobile-mip-1416"
+assignment: {"session": "Shaders track", "name": "Shaders track", "machine": "archalpha", "worktree": "mume3d-mobile-mip-1416", "branch": "fix/1416-mobile-mip-1222", "started": "2026-12-22T02:16:38Z"}
 ---
 
 # FIX.1416 — Mobile: from frame 11 on, every frame asks mip 6 of a 6-mip buffer, and a framebuffer, a pipeline and a draw fail
