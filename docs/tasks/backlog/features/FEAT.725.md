@@ -92,3 +92,7 @@ Fresh review of f86e62e781: land after tests, no blocker (<storage>/topics/ux-re
 ## Note 2026-12-22
 
 All 8 tests picked for the merged tip 6bfd10b48e are green. demo_studio_smoke was red before only because the creature models of FEAT.662 were missing on disk; green after tools/store.sh pull --local. Waits for the user's look at the pictures (job ux-pictures, storage/topics/ux-review-1221/pictures/developer-page).
+
+## Pictures paused 2026-12-22
+
+The coordinator, 09:47: the user said "skip more screenshots for now", so job ux-pictures is taken out of the queue until the user asks. FIX.1399: the 1920x1080 pair exists and was sent to the user (pictures/alt-1920x1080), judged clean by this session: no overlap, all 12 icons named; 1280x720 is missing. FEAT.725: no picture yet. Both still wait for the user before landing.
