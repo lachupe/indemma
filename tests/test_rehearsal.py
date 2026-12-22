@@ -137,10 +137,10 @@ class Verdict(OneStep):
         self.assertEqual(outcome, rehearsal.FAILED)
         self.assertIn("run `cold`, step 2 stopped", said)
 
-    def test_a_step_that_makes_nothing_fails(self):
+    def test_a_step_that_makes_nothing_warns(self):
         nothing = {"files": {}, "pieces": {}, "moved": []}
         outcome, said = self.said(**dict.fromkeys(RAN, nothing))
-        self.assertEqual(outcome, rehearsal.FAILED)
+        self.assertEqual(outcome, rehearsal.DIFFERS)
         self.assertIn("step 2 made no file and no piece", said)
         with mock.patch.object(rehearsal, "MAKES_NOTHING", {"2": "why"}):
             self.assertEqual(self.said(**dict.fromkeys(RAN, nothing))[0], rehearsal.PASSED)

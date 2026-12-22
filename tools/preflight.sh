@@ -23,9 +23,9 @@
 #      a release keep), the last line says "SIDES PROBE NOT RUN (why)": the bake is unprobed. --sides-probe=warn (the coordinator's
 #      recorded override, tools/land_package.sh --sides-probe=warn:REASON) turns its red into a WARN line;
 #   6. when a bake follows, the rehearsal bake (tools/rehearsal.py): the release's own steps on a made-up map of a few rooms, in a scratch
-#      folder: a first run, one told to run again, an edited one and a cold one. A step that stops, breaks its folder rule or makes nothing
+#      folder: a first run, one told to run again, an edited one and a cold one. A step that stops or breaks its folder rule
 #      fails here by its name; --rehearsal=warn (the coordinator's recorded override, tools/land_package.sh --rehearsal=warn:REASON) turns
-#      that red into a WARN line. Results that differ between the runs are a WARN line and "REHEARSAL DIFFERS" in the last one, never a
+#      that red into a WARN line. Results that differ between the runs, or a step with nothing to make, are a WARN line and "REHEARSAL DIFFERS" in the last one, never a
 #      red. Where it cannot run (no bwrap) the last line says "REHEARSAL NOT RUN (why)". A tree that passed before runs nothing. A stopped
 #      preflight stops it.
 # --dry-run prints what it would run and runs nothing. Logs in DIR (default $TMPDIR/indemma-preflight-PID); the last line says PASSED or

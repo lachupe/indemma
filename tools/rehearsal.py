@@ -5,7 +5,7 @@
     python3 tools/rehearsal.py one KEPT RUN TAG [LAST]    steps TAG to LAST of one run in a kept folder, with the code that folder holds
     python3 tools/rehearsal.py verdict KEPT               what differs in a kept folder
 
-Exit 0 passed (or passed before: --fresh runs it all the same), 1 a step failed or made nothing, 3 not run, 4 every step ran and a result differs.
+Exit 0 passed (or passed before: --fresh runs it all the same), 1 a step failed, 3 not run, 4 every step ran and a result differs or a step made nothing.
 
 The runs, each every step of RELEASE_STEPS but the ones of LEFT_OUT, in the recipe's order:
   first    on an empty store
@@ -400,15 +400,19 @@ def known(found, rows=KNOWN):
 
 
 def faults(folder):
-    """What keeps the runs in `folder` from proving anything: a step a run has no row of, one that stopped, one that made nothing."""
+    """What keeps the runs in `folder` from proving anything: a step a run has no row of, one that stopped."""
     found = []
     for name in RUNS:
         rows = notes(folder, name)
         missing = [tag for tag in steps() if tag not in rows]
         found += ["run `%s` did not get to: %s" % (name, ", ".join(missing))] if missing else []
         found += [stopped(name, tag, row["code"]) for tag, row in rows.items() if row["code"]]
-    return found + ["run `first`, step %s made no file and no piece, so nothing of it is compared" % tag for tag, row in notes(folder, "first").items()
-                    if tag not in MAKES_NOTHING and not (row["code"] or row["files"] or row["moved"])]
+    return found
+
+
+def idle(folder):
+    """The steps the made-up map gives nothing to make, though MAKES_NOTHING does not name them: nothing of them is compared."""
+    return [tag for tag, row in notes(folder, "first").items() if tag not in MAKES_NOTHING and not (row["code"] or row["files"] or row["moved"])]
 
 
 def unreached(folder):
@@ -440,9 +444,11 @@ def verdict(folder, rows=KNOWN):
         names = [name for r, t, name in new if (r, t) == (run, tag)]
         said = "moved pieces or wrote other files with nothing changed" if run == "again" else "does not give what a cold run of the edited map gives"
         print("rehearsal: DIFFERS: run `%s`, step %s %s (%d): %s" % (run, tag, said, len(names), ", ".join(names[:6])))
+    for tag in idle(folder):
+        print("rehearsal: DIFFERS: run `first`, step %s made no file and no piece, so nothing of it is compared: the made-up map lacks what it works on" % tag)
     for said in broken:
         print("rehearsal: FAILED: %s" % said)
-    return FAILED if broken else DIFFERS if new else PASSED
+    return FAILED if broken else DIFFERS if new or idle(folder) else PASSED
 
 
 def rehearse(folder, beside):
