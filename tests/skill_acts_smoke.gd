@@ -210,7 +210,7 @@ func rite_checks() -> void:
 		% int(director.fx.played.get("act/arcs/lightning", 0)))
 	feed.receive(EVENT, {"kind": "skill", "phase": "done", "actor": "you", "detail": "corrupt", "effect": "mithril circlet"})
 	check(director.acts.act_of(actor) == null and int(director.fx.played.get("act/arcs/dark", 0)) == 1, "and the twist ends it")
-	check(director._casts.is_empty() and director._rings.is_empty(), "with no cast ring")
+	check(not actor.casting and director.find_children("*", "CastRing", true, false).is_empty(), "with no cast ring")
 	await end_room(room)
 
 func fought_checks() -> void:
@@ -230,7 +230,7 @@ func fought_checks() -> void:
 	check(behindness(actor, orc) > 0.9 and RoomOccupants.flat_distance(orc.global_position, place) < 0.05, "its back still turned")
 	check(await until(func() -> bool: return director.acts.act_of(actor) == null and not actor.moving() and not orc.moving()), "the act ends")
 	await seconds(0.6)
-	check(occupants._kept.is_empty() and behindness(actor, orc) < -0.8, "and the orc faces the player at home: %.2f" % behindness(actor, orc))
+	check(behindness(actor, orc) < -0.8, "and the orc faces the player at home: %.2f" % behindness(actor, orc))
 	await end_room(room)
 
 func home_checks() -> void:

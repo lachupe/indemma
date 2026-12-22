@@ -1540,7 +1540,7 @@ func fix16_checks() -> void:
 	await until_acting(man, "cast_break")
 	check(man.actions.acting == "cast_break", "the release ends in the cast's exit: %s" % man.actions.acting)
 	await all_idle(everyone)
-	cast_end_checks(feed, actor, man)
+	await cast_end_checks(feed, actor, man)
 	await all_idle(everyone)
 
 	# A tickle is a short flinch, in smaller words; a shatter a stagger, in larger ones, and short too.
