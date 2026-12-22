@@ -50,3 +50,7 @@ A smoke in the real HUD as above; a play check by the user.
 ## Note 2026-12-20
 
 The user, 2026-12-20: "fix it everywhere, inclyding wizard and keyboard layouta"; asked which places, the user chose: the keys dialog and the keymap overlay, the user's own keys file (move Ctrl+T=#cycle view to the FEAT.670 scheme), and the character wizard. Not chosen: physical-position layouts.
+
+## Left open by the review 2026-12-22
+
+The stuck view was never reproduced and transcript_key_smoke passed before the change, so it cannot catch the user's defect. Missing: the user's play check, or the cause. (Orga reviewer subsession; <storage>/orga-audit-1221/review-30.md)
