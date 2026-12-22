@@ -281,9 +281,9 @@ static func houses_by_room(near: Dictionary) -> Dictionary:
 	var found := {}
 	for house: String in near:
 		for room: String in TypedRead.arr(near, house):
-			if not found.has(room):
-				found[room] = []
-			(found[room] as Array).append(house)
+			var beside := TypedRead.arr(found, room).duplicate()
+			beside.append(house)
+			found[room] = beside
 	return found
 
 static func standing(map_data: MapCatalogue) -> Dictionary:
@@ -417,9 +417,10 @@ static func join_planned_rooms(members: Array, keys: Dictionary, clusters: Dicti
 		var at := held.find(room)
 		if at < 0 or sites.size() != held.size() or not own_lid(cluster):
 			return {}
-		var level := (sites[at] as Vector3i).z
+		var own_site: Vector3i = sites[at]
 		for i: int in held.size():
-			if (sites[i] as Vector3i).z == level and (held[i] not in members or held.find(held[i]) != i):
+			var site: Vector3i = sites[i]
+			if site.z == own_site.z and (held[i] not in members or held.find(held[i]) != i):
 				return {}
 		var edges := TypedRead.arr(cluster, "eaves")
 		var caps := TypedRead.arr(cluster, "capped")
@@ -573,7 +574,7 @@ class Seen extends RefCounted:
 		if not layout.realised(room):
 			return true
 		var shown := StoreyRead.shown_storeys(layout, layout.space_of(room), body)
-		var storey := int(layout.lifted.subs.get(room, 0))
+		var storey := TypedRead.int_val(layout.lifted.subs.get(room, 0))
 		return shown.x <= storey and storey <= shown.y
 
 static func covers(cluster: Dictionary, layout: MapLayout, seen: Seen) -> Array[bool]:

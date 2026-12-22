@@ -48,7 +48,7 @@ func part_of_a_wall() -> void:
 	row["faces"]["b"].merge({"room": "alley", "far": "annex"}, true)
 	var file := WayRecords.new()
 	file.found = true
-	file.side_rows = {DOOR: WayRecords.sides(map)[DOOR], "annex:north|alley:south": row}
+	file.side_rows = {DOOR_EDGE: WayRecords.sides(map)[DOOR_EDGE], "annex:north|alley:south": row}
 	map.set_meta(&"way_records", file)
 	var plan := {"rooms": ["home", "annex"], "doors": [door_part(["home"], []), door_part(["annex"], []), door_part(["home", "annex"], [])]}
 	var policy := DiscoveryPolicy.of(map)
@@ -99,12 +99,12 @@ func windows_of_the_part() -> void:
 	policy.visit("home")
 	var finishes := BuildingIndex.resolved(map, "finishes")
 	var north := Grid.SIDES.find("north")
-	check(is_same(HouseWays.finishes_on(map, DOOR, finishes), finishes), "not found, the finishes are the base's own")
+	check(is_same(HouseWays.finishes_on(map, DOOR_EDGE, finishes), finishes), "not found, the finishes are the base's own")
 	policy.learn("home", "north")
-	var opened := TypedRead.dict(HouseWays.finishes_on(map, DOOR, finishes), "home")
+	var opened := TypedRead.dict(HouseWays.finishes_on(map, DOOR_EDGE, finishes), "home")
 	check_eq(TypedRead.arr(TypedRead.dict(opened, "windows"), north).size(), 1, "found, the wall has the windows of its part")
 	check(not TypedRead.dict(finishes, "home").has("part"), "the plan in use is untouched")
-	check(is_same(HouseWays.finishes_on(map, PLAIN, finishes), finishes), "the other walls keep the base")
+	check(is_same(HouseWays.finishes_on(map, PLAIN_EDGE, finishes), finishes), "the other walls keep the base")
 
 func painted_part(side: String) -> Dictionary:
 	var out := 8.0 if side == "south" else -8.0
@@ -119,7 +119,7 @@ func take_rows(map: MapCatalogue, rows: Dictionary) -> void:
 
 func painted_town(side: String, row := way_row("covered", "covered")) -> MapCatalogue:
 	var map := planned_town()
-	take_rows(map, {DOOR: row})
+	take_rows(map, {DOOR_EDGE: row})
 	var current: Dictionary = map.derived_get(BuildingIndex.PLANS, &"current")
 	current["finishes"]["home"]["plan"][HouseWays.PAINTED] = HouseWays.part_on_rooms(painted_part(side), ["home"], ["home"])
 	return map
@@ -149,13 +149,13 @@ func house_is_shut() -> void:
 	policy.configure(map, {}, true)
 	check(map.house_shut(home), "its one way hidden and not found, it is shut")
 	var second := way_row("covered", "covered")
-	second["key"] = PLAIN
+	second["key"] = PLAIN_EDGE
 	second["faces"]["a"].merge({"dir": "south", "far": "yard"}, true)
 	second["faces"]["b"].merge({"room": "yard", "dir": "north"}, true)
 	for hidden: bool in [true, false]:
 		for face_name: String in ["a", "b"]:
 			second["faces"][face_name].merge({"secret": hidden, "covered": hidden}, true)
-		take_rows(map, {DOOR: way_row("covered", "covered"), PLAIN: second})
+		take_rows(map, {DOOR_EDGE: way_row("covered", "covered"), PLAIN_EDGE: second})
 		policy.configure(map, {}, true)
 		check_eq(map.house_shut(home), hidden, "with a second way that is %s" % ("hidden too" if hidden else "seen"))
 		policy.learn("yard", "north")
@@ -236,8 +236,8 @@ func walls_built_again() -> void:
 		var map := painted_town(side)
 		var policy := DiscoveryPolicy.of(map)
 		policy.configure(map, {}, true)
-		var north := wall_alone(map, DOOR)
-		var south := wall_alone(map, PLAIN)
+		var north := wall_alone(map, DOOR_EDGE)
+		var south := wall_alone(map, PLAIN_EDGE)
 		policy.visit("yard")
 		check(not SideKitDraw.outdated(north, map) and not SideKitDraw.outdated(south, map), "a visit that finds nothing builds no wall again")
 		policy.learn("home", "north")
@@ -291,13 +291,13 @@ func found_from_another_room_of_the_house() -> void:
 	var tile := built(map)
 	tile.set_meta(&"side_posed", {"edges": PackedInt32Array()})
 	draw.add_child(tile)
-	draw.built[TILE] = tile
-	draw.masks[TILE] = PackedByteArray()
+	draw.built[HOME_TILE] = tile
+	draw.masks[HOME_TILE] = PackedByteArray()
 	draw.follow_discovery()
-	check(draw.built.has(TILE), "nothing found, its wall stands")
+	check(draw.built.has(HOME_TILE), "nothing found, its wall stands")
 	policy.learn("alley", "south")
 	draw.follow_discovery()
-	check(not draw.built.has(TILE), "found from the other room's side, the painted wall is built again")
+	check(not draw.built.has(HOME_TILE), "found from the other room's side, the painted wall is built again")
 	check(not has_painted(map), "without its painted door")
 	draw.free()
 

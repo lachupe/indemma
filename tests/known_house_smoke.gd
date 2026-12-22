@@ -18,7 +18,7 @@ class EdgeSides extends SidePieces:
 		_lit.resize(1)
 		entrances = {EDGE: [0.0, 4.0, "doorway", GATE, {}]}
 		for room: String in BESIDE:
-			add_room_tile(room, TILE)
+			add_room_tile(room, HOME_TILE)
 
 class PairSides extends SidePieces:
 	func _init() -> void:
@@ -32,7 +32,7 @@ class PairSides extends SidePieces:
 		_lit.resize(2)
 		entrances = {INNER: [0.0, 4.0, "doorway", GATE, {}]}
 		for room: String in PAIR:
-			add_room_tile(room, TILE)
+			add_room_tile(room, HOME_TILE)
 
 const BESIDE: Array[String] = ["5", "7"]
 const EDGE: String = "5:east|7:west"
@@ -79,7 +79,7 @@ func roof_beside(map: MapCatalogue) -> void:
 	cluster["culture"] = MapRoof.ELVEN_CULTURE
 
 func stand_beside(map: MapCatalogue) -> void:
-	var line := SideKitDraw.wall_line(beside_sides, EDGE, {"5": true}, map.layout, TILE)
+	var line := SideKitDraw.wall_line(beside_sides, EDGE, {"5": true}, map.layout, HOME_TILE)
 	var normal := RectIndex.side_normal(Grid.SIDES.find("east"))
 	var groups := groups_of(side_as_baked(line.w * 2.0, true).filter(func(piece: Array) -> bool: return piece[0] != POST), Vector3(line.x, line.y, line.z), Vector3.UP.cross(normal))
 	for group: String in groups:
@@ -89,11 +89,11 @@ func stand_beside(map: MapCatalogue) -> void:
 		groups[group] = ClosedBays.laid(row, plain, SideKitDraw.poses_of(row[4]).map(func(pose: Transform3D) -> Transform3D:
 			return Transform3D(Basis(-pose.basis.x, pose.basis.y, -pose.basis.z), pose.origin) if outside else pose))
 	var tile := Node3D.new()
-	SideKitDraw.new().build(beside_sides, tile, {"groups": {EDGE: groups}, "lines": {}, "locals": {}, "tile": TILE}, map)
+	SideKitDraw.new().build(beside_sides, tile, {"groups": {EDGE: groups}, "lines": {}, "locals": {}, "tile": HOME_TILE}, map)
 	tile.set_meta(&"side_posed", {"edges": PackedInt32Array()})
 	beside.add_child(tile)
-	beside.built[TILE] = tile
-	beside.masks[TILE] = PackedByteArray()
+	beside.built[HOME_TILE] = tile
+	beside.masks[HOME_TILE] = PackedByteArray()
 
 func eave_drawn(window: MapWindow, said: String) -> bool:
 	window.settle_now()
@@ -105,10 +105,10 @@ func looks_open(map: MapCatalogue, open: bool, changed: bool, said: String) -> v
 	await settle(4)
 	check_eq(eave_drawn(app.window, said), open, SAID % [said, "the eave over the side to the unknown room"])
 	beside.follow_discovery()
-	check_eq(beside.built.has(TILE), not changed, SAID % [said, "whether that wall is built again"])
-	if not beside.built.has(TILE):
+	check_eq(beside.built.has(HOME_TILE), not changed, SAID % [said, "whether that wall is built again"])
+	if not beside.built.has(HOME_TILE):
 		stand_beside(map)
-	var bays := beside.built[TILE].find_children("*", "MultiMeshInstance3D", true, false).map(func(piece: Node) -> String: return str(piece.name))
+	var bays := beside.built[HOME_TILE].find_children("*", "MultiMeshInstance3D", true, false).map(func(piece: Node) -> String: return str(piece.name))
 	check_eq(bays.any(func(named: String) -> bool: return named.contains(JoinedWalls.DETAIL)), open, SAID % [said, "front bays in that wall: %s" % [bays]])
 
 func beside_an_unknown_house(map: MapCatalogue, overlay: MapOverlay) -> void:
@@ -148,7 +148,7 @@ func pier_name() -> String:
 	return ClosedBays.KIT + WallKits.kit_file(TypedRead.text(TypedRead.dict(WallKits.row("elven_house"), "files"), "corner"))
 
 func wall_groups(map: MapCatalogue) -> Dictionary:
-	var line := SideKitDraw.wall_line(sides, INNER, {"1": true}, map.layout, TILE)
+	var line := SideKitDraw.wall_line(sides, INNER, {"1": true}, map.layout, HOME_TILE)
 	var inner := side_as_baked(line.w * 2.0, true).filter(func(piece: Array) -> bool: return piece[0] != POST)
 	var pier := Transform3D(Basis.IDENTITY, HouseKitRoofs.seams_of(map.layout, "1")[0])
 	return {INNER: groups_of(inner, Vector3(line.x, line.y, line.z), Vector3.UP.cross(RectIndex.side_normal(Grid.SIDES.find("east")))),
@@ -156,14 +156,14 @@ func wall_groups(map: MapCatalogue) -> Dictionary:
 
 func stand_walls(map: MapCatalogue) -> void:
 	var tile := Node3D.new()
-	SideKitDraw.new().build(sides, tile, {"groups": wall_groups(map), "lines": {}, "locals": {}, "tile": TILE}, map)
+	SideKitDraw.new().build(sides, tile, {"groups": wall_groups(map), "lines": {}, "locals": {}, "tile": HOME_TILE}, map)
 	tile.set_meta(&"side_posed", {"edges": PackedInt32Array()})
 	walls.add_child(tile)
-	walls.built[TILE] = tile
-	walls.masks[TILE] = PackedByteArray()
+	walls.built[HOME_TILE] = tile
+	walls.masks[HOME_TILE] = PackedByteArray()
 
 func wall_holds(part: String) -> bool:
-	return walls.built[TILE].find_children("*", "MultiMeshInstance3D", true, false).any(func(piece: Node) -> bool: return str(piece.name).contains(part))
+	return walls.built[HOME_TILE].find_children("*", "MultiMeshInstance3D", true, false).any(func(piece: Node) -> bool: return str(piece.name).contains(part))
 
 func roofs_follow(window: MapWindow, said: String) -> void:
 	window.settle_now()
@@ -181,8 +181,8 @@ func shows(map: MapCatalogue, whole: bool, changed: bool, said: String) -> void:
 	await settle(4)
 	roofs_follow(app.window, said)
 	walls.follow_discovery()
-	check_eq(walls.built.has(TILE), not changed, SAID % [said, "whether its walls are built again"])
-	if not walls.built.has(TILE):
+	check_eq(walls.built.has(HOME_TILE), not changed, SAID % [said, "whether its walls are built again"])
+	if not walls.built.has(HOME_TILE):
 		stand_walls(map)
 	check_eq(HouseKitRoofs.plan_in(map, "1").get("block"), "one ridge" if whole else "1", SAID % [said, "the roof"])
 	check_eq(wall_holds(JoinedWalls.DETAIL), not whole, SAID % [said, "windows in the wall between the rooms"])

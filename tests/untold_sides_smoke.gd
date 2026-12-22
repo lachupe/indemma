@@ -28,7 +28,7 @@ func shows_open(map: MapCatalogue, open: bool, said: String) -> void:
 	check_eq(HouseKitRoofs.untold_sides(map, "lane"), [], said + ": none of the room beyond")
 	var keys := TypedRead.arr(HouseKitRoofs.plan_in(map, "home"), "placements").map(func(piece: Dictionary) -> String: return piece["key"])
 	check_eq(keys, OPEN_ROOF if open else SHUT_ROOF, said + ": the edge of the roof")
-	var names := names_on(map, DOOR)
+	var names := names_on(map, DOOR_EDGE)
 	check_eq(names.has(SHOWN + "_lining"), open, said + ": the front bays outside")
 	check(not names.has(SHOWN), said + ": the wall inside stays plain")
 
@@ -45,7 +45,7 @@ func open_until_the_room_is_known() -> void:
 		check_eq(HouseKitRoofs.untold_sides(map, "home"), [], said + ", nothing known")
 		policy.visit("home")
 		shows_open(map, true, said + ", the room beyond unknown")
-		var tile := wall_tile(map, DOOR)
+		var tile := wall_tile(map, DOOR_EDGE)
 		var roof := HouseKitRoofs.seen_as(map, ["home"])
 		policy.visit("yard")
 		check(not SideKitDraw.outdated(tile, map) and HouseKitRoofs.seen_as(map, ["home"]) == roof, said + ": a visit elsewhere builds nothing again")
@@ -98,10 +98,10 @@ func a_ground_room_asks_too() -> void:
 	check_eq(HouseKitRoofs.told_by(["lane"]), ["home"] as Array[String], "a visit beyond tells the ground room's walls to follow")
 	policy.visit("home")
 	check_eq(HouseKitRoofs.untold_sides(map, "home"), ["north"], "a ground room under its house's roof, the room beyond unknown: its wall looks open")
-	check(names_on(map, DOOR).has(SHOWN + "_lining"), "with front bays outside")
+	check(names_on(map, DOOR_EDGE).has(SHOWN + "_lining"), "with front bays outside")
 	policy.visit("lane")
 	check_eq(HouseKitRoofs.untold_sides(map, "home"), [], "the room beyond known: it does not")
-	check(not names_on(map, DOOR).has(SHOWN + "_lining"), "and has the wall it had")
+	check(not names_on(map, DOOR_EDGE).has(SHOWN + "_lining"), "and has the wall it had")
 	TypedRead.dict_of(JsonFile.fixed(HouseKitRoofs.PATH)).erase("walls")
 	roofs().erase("loft")
 
@@ -125,16 +125,16 @@ func told_from_another_tile() -> void:
 	draw.catalogue = map
 	draw.pieces = BakedEdges.of(map).bake_pieces as SidePieces
 	draw.pieces.forget_tiles_of("lane")
-	var tile := wall_tile(map, DOOR)
+	var tile := wall_tile(map, DOOR_EDGE)
 	tile.set_meta(&"side_posed", {"edges": PackedInt32Array()})
 	draw.add_child(tile)
-	draw.built[TILE] = tile
-	draw.masks[TILE] = PackedByteArray()
+	draw.built[HOME_TILE] = tile
+	draw.masks[HOME_TILE] = PackedByteArray()
 	draw.follow_discovery()
-	check(draw.built.has(TILE), "nothing learnt, the wall stands")
+	check(draw.built.has(HOME_TILE), "nothing learnt, the wall stands")
 	policy.visit("lane")
 	draw.follow_discovery()
-	check(not draw.built.has(TILE), "a visit to the room beyond, whose own walls lie in another tile, builds the wall again")
+	check(not draw.built.has(HOME_TILE), "a visit to the room beyond, whose own walls lie in another tile, builds the wall again")
 	draw.free()
 	forget_roofs()
 
