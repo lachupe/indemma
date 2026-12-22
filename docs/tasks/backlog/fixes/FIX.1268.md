@@ -1,7 +1,7 @@
 ---
 id: "FIX.1268"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P0"
 area: "fix"
 renamed_from: []
@@ -10,11 +10,9 @@ verification: {"test": "Incoming and outgoing group tells appear in both the mai
 topic_plan: "self"
 fast_check: "Focused GDScript comms/group-tell routing smoke test"
 deep_check: "quick_gate.sh"
-implementers: ["agy-ca702afd"]
 landed: "4ffa6597089f 2026-12-19"
-stage: "live"
-branch: "fix/1268-group-tells-log-comms-1219@4ffa6597089f159d3f827f0cc3d7cae4aacde7ef"
-stage_note: "Coordinator \u00b7 test-only proof unavailable, check scope and named tests in Validation"
+implementers: ["agy-ca702afd"]
+review: {"reviewer": "fresh reviewer 8315921a (Antigravity subagent)", "day": "2026-12-18", "sha": "4ffa659708", "verdict": "land", "check": ["log_hookup_smoke", "wave4_text_core_smoke"], "source": "reviewer's own transcript, Antigravity session 8315921a (verdict PASS at 4ffa659708)", "landed": "4ffa6597089f 2026-12-19", "topic": {}, "recorded_by": "de1f7735-7aa1-43a8-b8e6-bbcdf0609d17"}
 ---
 
 # FIX.1268 — Group tells do not appear in log or communications group tab
@@ -65,3 +63,13 @@ Blockers / unverified: <explicit, or none>
 
 - `<keep>/finds/request-pictures/369f64885e955f6e9b420192bdb87190.webp` (Lodging Foyer (117080))
 - `<keep>/finds/request-pictures/851f8fdb845ef97698936dbf56345700.webp` (White Timber House (117705))
+
+## Independent review 2026-12-18 · 4ffa659708 · fresh reviewer 8315921a (Antigravity subagent)
+
+- reviewer: fresh reviewer 8315921a (Antigravity subagent)
+- day: 2026-12-18
+- sha: 4ffa659708
+- verdict: land
+- check: log_hookup_smoke, wave4_text_core_smoke
+- source: reviewer's own transcript, Antigravity session 8315921a (verdict PASS at 4ffa659708)
+- recorded_by: de1f7735-7aa1-43a8-b8e6-bbcdf0609d17
