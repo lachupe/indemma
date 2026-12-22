@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "perf"
 renamed_from: ["PERF.198"]
-owner: "unassigned"
+owner: "Bake workers"
 verification: {"measurement": "seconds of 6w and 8s after a changed door and in a full bake, old and new"}
 topic_plan: "self"
 fast_check: "tests/test_land_ways.py"
 deep_check: "old against new on a store copy, rehearsal bake, next normal bake"
+implementers: ["1708b84f-ec70-4bdd-97e1-36ae2ff2e0e8", "Bake workers"]
+stage: "in-progress"
+branch: "perf/bake-103-edge-table-out-1222"
+worktree: "mume3d-bake103"
+assignment: {"session": "1708b84f-ec70-4bdd-97e1-36ae2ff2e0e8", "name": "Bake workers", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-bake103", "branch": "perf/bake-103-edge-table-out-1222", "started": "2026-12-22T10:03:11Z"}
 ---
 
 # BAKE.103 — Steps 6w and 8s load the whole edge table for doors nobody reads, and three more steps read it through text
