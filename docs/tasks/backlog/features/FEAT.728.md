@@ -12,23 +12,24 @@ verification: {}
 # FEAT.728 — Laptop setting: trees start at their own middle level instead of the simple stand-in trees
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-22, to the proposal quoted below: "Yes, try it".
+Outcome: on the light tree kit (presets Laptop and Minimum) a tree that has authored levels is drawn from its own middle level near the camera, then its far level, instead of a stand-in tree. Pieces without levels keep their stand-in. A trial.
+Depends on: FEAT.321
+Constraints: ADR 0469 (every model is read before Play and kept), ADR 0140 (workers do not bake).
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: `model.replacement`, `data/props/rules.json:model_set`
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- On the light tree kit every tree with own levels starts at its middle level, ends at its far level, wears the full model's material and stands as tall as the light kit placed it.
+- On the light tree kit a piece without own levels keeps its stand-in; the full kit is unchanged.
+- No bake: no file or table row that the bake reads changes.
+- The user has seen near pictures and the FPS on the laptop before and after, and says whether it stays.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Fast: `far_levels_smoke` (the light kit's rule on every piece it swaps), `graphics_settings_smoke`.
+Deep: `tree_kit_switch_smoke` (a drawn room, kit switched in place and while away), `barrier_preload_smoke`, `kit_warmer_smoke`, `cover_plan_smoke`.
 
 ## Decisions and evidence
 
