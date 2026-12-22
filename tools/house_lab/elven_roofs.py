@@ -2,9 +2,9 @@ from __future__ import annotations
 
 import argparse
 import collections
+import dataclasses
 import gzip
 import json
-import math
 import re
 import sys
 from pathlib import Path
@@ -12,14 +12,13 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT), str(ROOT / "tools")]
 
-from bake.shared.grid import CELL_UNITS, LEVEL_HEIGHT  # noqa: E402
 from tools.house_lab import block_roof as B  # noqa: E402
+from tools.house_lab.past_walls import NEAR, Higher, enters, higher_rooms, level_of  # noqa: E402
 
 LOOKS_PATH = ROOT / "data" / "house_kit" / "elven_looks.json"
 OUT_PATH = ROOT / "data" / "house_kit" / "elven_roofs.json"
 WORDS_PATH = ROOT / "data" / "vocab" / "room_words.json"
 PEOPLE = ("elven", "silvan")
-EDGE = 0.01
 
 
 def read(path: Path):
@@ -59,10 +58,6 @@ def middle(row: list) -> tuple[float, float]:
     return round(row[0] + row[2] / 2.0, 3), round(row[1] + row[3] / 2.0, 3)
 
 
-def level_of(row: list) -> float:
-    return round(float(row[4]) * LEVEL_HEIGHT + float(row[5]), 3)
-
-
 def touching(one: list, other: list) -> str:
     gap = [b - a for a, b in zip(middle(one), middle(other), strict=True)]
     reach = [(one[2 + i] + other[2 + i]) / 2 for i in (0, 1)]
@@ -96,6 +91,36 @@ def risen(rows: dict, under: dict[str, B.Cover], cells: list[B.Cell], profile: B
     return out
 
 
+def past_floors(cover: B.Cover, side: str, profile: B.Profile, higher: tuple[Higher, ...]) -> set[str]:
+    cell, gable = cover.cell, side in cover.gables
+    span = min(cell.reach("east"), cell.reach("north"))
+    lip = profile.height(span + profile.eave, span) - profile.thick
+    out: set[str] = set()
+    for room in higher:
+        close, far = room.along(side)
+        near = max(close, cell.reach(side))
+        if near >= min(cell.reach(side) + (profile.verge if gable else profile.eave), far) - NEAR:
+            continue
+        for half in B.ACROSS["z" if side in ("north", "south") else "x"]:
+            (low, high), reach = room.along(half), cell.reach(half)
+            if low + high < 0.0 or not enters(room, lip, profile.height(max(low, 0.0) if gable else near, span), profile.wall_top):
+                continue
+            if low < reach - NEAR:
+                out.add(side)
+            elif not gable and half in cover.over and low < reach + (profile.verge if half in cover.gables else profile.eave) - NEAR:
+                out.add(half)
+    return out
+
+
+def clear_of_floors(rows: dict, cover: B.Cover, profile: B.Profile) -> B.Cover:
+    higher = higher_rooms(rows, cover.cell.key, [cover.cell.key], profile.wall_top)
+    met = {side: past_floors(cover, side, profile, higher) for side in cover.over}
+    over = tuple(side for side in cover.over if side not in met[side])
+    cut = {(side, half) for side in over for half in met[side]}
+    cut |= {(half, side) for side, half in cut if half in over and half not in cover.gables}
+    return dataclasses.replace(cover, over=over, short=tuple(sorted(cut)))
+
+
 def blocks_of(covers: list[B.Cover]) -> dict[str, str]:
     at = {(c.cell.x, c.cell.y): c for c in covers if c.cell.whole}
     out: dict[str, str] = {}
@@ -121,42 +146,8 @@ def roof_cell(room: str, row: list) -> B.Cell:
     return B.Cell(room, *middle(row), row[2], row[3])
 
 
-def tiles_over(roof: dict, row: list, other: list) -> float:
-    (x, y), (ox, oy) = middle(row), middle(other)
-    across, down = (ox - x) * CELL_UNITS, (y - oy) * CELL_UNITS
-    top = -math.inf
-    for piece in roof["placements"]:
-        if piece["part"] != "roof_plane":
-            continue
-        (px, py, pz), (wide, high, deep) = piece["origin"], piece["size"]
-        if abs(px - across) < (wide + other[2] * CELL_UNITS) / 2 - EDGE and abs(pz - down) < (deep + other[3] * CELL_UNITS) / 2 - EDGE:
-            top = max(top, py + high / 2)
-    return top
-
-
-def through_floors(roofs: dict[str, dict], rows: dict, thick: float) -> dict[str, dict[str, float]]:
-    out: dict[str, dict[str, float]] = {}
-    for room, roof in roofs.items():
-        for other, row in rows.items():
-            rise = level_of(row) - level_of(rows[room])
-            over = tiles_over(roof, rows[room], row) - rise if other != room and rise > EDGE else 0.0
-            if over > thick:
-                out.setdefault(room, {})[other] = round(over, 2)
-    return out
-
-
 def roofs_in(world, frame: str, rows: dict, looks: dict, name: str = "") -> dict[str, dict]:
     held = {room: said for room, said in roofed_rooms(world, rows).items() if rows.get(room) and rows[room][8] == "roofed" and float(rows[room][6]) == 1.0}
-    thick = shape_of(looks, name)["profile"]["thick"]
-    while True:
-        roofs = laid_roofs(world, frame, rows, looks, held, name)
-        pierced = {held[room]["house"] for room in through_floors(roofs, rows, thick)}
-        if not pierced:
-            return roofs
-        held = {room: said for room, said in held.items() if said["house"] not in pierced}
-
-
-def laid_roofs(world, frame: str, rows: dict, looks: dict, held: dict[str, dict], name: str = "") -> dict[str, dict]:
     levels = collections.defaultdict(list)
     for room in sorted(held, key=int):
         levels[(level_of(rows[room]), held[room]["look"])].append(roof_cell(room, rows[room]))
@@ -173,6 +164,7 @@ def laid_roofs(world, frame: str, rows: dict, looks: dict, held: dict[str, dict]
         met = risen(rows, under, cells, profile)
         covers = B.covers(cells, stops(rows, stands, held, cells) | met, axes, houses, met)
         covers = B.covers(cells, stops(rows, stands, held, cells) | {(c.cell.key, side) for c in covers for side in c.met if side not in c.gables}, axes, houses, met)
+        covers = [clear_of_floors(rows, cover, profile) for cover in covers]
         inner, blocks = B.inner_corners(covers), blocks_of(covers)
         finish = finish_of(looks, shape, look)
         for cover in covers:

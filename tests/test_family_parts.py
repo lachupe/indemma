@@ -192,6 +192,60 @@ class BlockRoofs(unittest.TestCase):
                     low, high = takes[row["part"]]["size"]
                     self.assertTrue(all(a - 1e-3 <= v <= b + 1e-3 for a, v, b in zip(low, row["size"], high, strict=True)), row)
 
+    def test_no_tile_comes_up_through_the_floor_of_a_room_one_storey_higher(self):
+        storey = LEVEL_HEIGHT
+        for shape, name in itertools.product(SHAPES, ("one", "row", "corner")):
+            profile, look = SHAPES[shape]
+            spots = BLOCKS[name]
+            covers = B.covers([B.Cell(f"{x}:{y}", x, y) for x, y in spots], set())
+            around = {(x + dx, y + dy) for x, y in spots for dx in (-1, 0, 1) for dy in (-1, 0, 1)} - set(spots)
+            for ax, ay in sorted(around):
+                rows = {f"{x}:{y}": [x - 0.5, y - 0.5, 1.0, 1.0, 0, 0.0] for x, y in spots}
+                rows["above"] = [ax - 0.5, ay - 0.5, 1.0, 1.0, 1, 0.0]
+                for c in covers:
+                    self.assertEqual(elven_roofs.clear_of_floors({**rows, "above": rows["above"][:4] + [0, storey]}, c, profile), elven_roofs.clear_of_floors(rows, c, profile))
+                self.assertEqual([elven_roofs.clear_of_floors({**rows, "above": rows["above"][:4] + [0, 0.0]}, c, profile) for c in covers], covers)
+                self.assertEqual([elven_roofs.clear_of_floors({**rows, "above": rows["above"][:4] + [3, 0.0]}, c, profile) for c in covers], covers)
+                held = [elven_roofs.clear_of_floors(rows, c, profile) for c in covers]
+                inner = B.inner_corners(held)
+                solids = sheets({c.cell.key: B.rows_of(c, profile, look, inner[c.cell.key]) for c in held})
+                for px, pz in itertools.product((-7.9, -7.3, 0.3, 7.3, 7.9), repeat=2):
+                    for top in tops(solids, ax * CELL_UNITS + px, -ay * CELL_UNITS + pz):
+                        self.assertLessEqual(top, storey + profile.lap, (shape, name, ax, ay, px, pz))
+
+    def test_an_eave_that_meets_a_higher_floor_at_its_corner_ends_at_the_corner(self):
+        profile, _ = SHAPES[LOOKS["shape"]]
+        cover = B.covers([B.Cell("own", 0, 0)], set())[0]
+        rows = {"own": [-0.5, -0.5, 1.0, 1.0, 0, 0.0], "above": [0.5, 0.5, 1.0, 1.0, 1, 0.0]}
+        held = elven_roofs.clear_of_floors(rows, cover, profile)
+        self.assertEqual((held.over, held.short), (cover.over, (("north", "east"),)))
+
+    def test_two_eaves_that_meet_a_higher_floor_at_an_outward_corner_both_run_on_to_it(self):
+        cover = next(c for c in B.covers([B.Cell(f"{x}:{y}", x, y) for x, y in BLOCKS["corner"]], set()) if c.cell.key == "0:0")
+        rows = {"0:0": [-0.5, -0.5, 1.0, 1.0, 0, 0.0], "above": [-1.5, -1.5, 1.0, 1.0, 1, 0.0]}
+        for shape, (profile, look) in SHAPES.items():
+            held = elven_roofs.clear_of_floors(rows, cover, profile)
+            self.assertEqual((held.over, held.short), (cover.over, (("south", "west"), ("west", "south"))), shape)
+            made = B.rows_of(held, profile, look)
+            for side, axis in (("south", 0), ("west", 2)):
+                runs = [r for r in made if r["key"].startswith(f"eave/{side}")]
+                self.assertAlmostEqual(sum(r["size"][0] for r in runs), CELL_UNITS, places=2, msg=(shape, side, axis))
+            self.assertFalse([r for r in made if r["part"] == "eave_corner"], shape)
+
+    def test_the_lip_of_every_shape_lies_in_the_eave_that_is_laid_under_it(self):
+        for shape, (profile, look) in SHAPES.items():
+            for half in (CELL_UNITS / 4, CELL_UNITS / 2):
+                lip = profile.height(half + profile.eave, half) - profile.wall_top
+                self.assertGreater(lip, profile.thick, (shape, half))
+                self.assertLess(lip, look["sizes"]["eave_run"][1], (shape, half))
+
+    def test_every_gable_window_stands_under_the_tiles(self):
+        for shape, (profile, look) in SHAPES.items():
+            wide = look["sizes"]["gable_light"][0]
+            for along, up, high in look["lights"]:
+                roof = profile.height(math.fabs(along) + wide / 2, CELL_UNITS / 2) - profile.thick
+                self.assertLess(profile.wall_top + up + high / 2, roof, (shape, along))
+
     def test_a_curve_never_strays_from_its_chords(self):
         half = CELL_UNITS / 2
         stops = [s * half for s in B.STEPS] + [half + 1.3]
@@ -204,9 +258,9 @@ class BlockRoofs(unittest.TestCase):
 
 
 class Mapped:
-    def __init__(self, houses: dict[str, list[str]], rows: dict[str, list]):
+    def __init__(self, rows: dict[str, list], capped: tuple[str, ...]):
         roof = {"culture_around": "elven"}
-        self.clusters = {key: {"rooms": rooms, "capped": [False] * len(rooms), "roof": roof} for key, rooms in houses.items()}
+        self.clusters = {room: {"rooms": [room], "capped": [room in capped], "roof": roof} for room in rows if room != "9"}
         self.rooms = {room: {"stops_eave": row[8] == "roofed"} for room, row in rows.items()}
 
     def words(self, room: str) -> tuple[str, str]:
@@ -219,38 +273,35 @@ def stood(x: float, y: float, storey: int, sky: str = "roofed", lift: float = 0.
 
 class RoofsUnderFloors(unittest.TestCase):
     row: ClassVar[dict[str, list]] = {"1": stood(0, 0, 0), "2": stood(1, 0, 0), "3": stood(2, 0, 0)}
-    alone: ClassVar[dict[str, list[str]]] = {"1": ["1"], "2": ["2"], "3": ["3"]}
 
-    def plan(self, houses: dict[str, list[str]], rows: dict[str, list], shape: str) -> dict[str, dict]:
-        roofs = elven_roofs.roofs_in(Mapped(houses, rows), "space:made-up", rows, LOOKS, shape)
-        self.assertEqual(elven_roofs.through_floors(roofs, rows, SHAPES[shape][0].thick), {}, shape)
-        return roofs
+    def plan(self, rows: dict[str, list], shape: str, capped: tuple[str, ...] = ()) -> dict[str, dict]:
+        return elven_roofs.roofs_in(Mapped(rows, capped), "space:made-up", rows, LOOKS, shape)
+
+    def past(self, roof: dict, side: str) -> float:
+        dx, dz = B.SIDES[side]
+        axis = 0 if dx else 2
+        return max((dx + dz) * r["origin"][axis] + r["size"][axis] / 2 for r in roof["placements"] if r["part"] in ("roof_plane", "gable", "spire") or r["key"].startswith("verge/"))
 
     def test_houses_with_nothing_over_them_keep_their_roofs(self):
         for shape in SHAPES:
-            self.assertEqual(set(self.plan(self.alone, self.row, shape)), {"1", "2", "3"}, shape)
+            self.assertEqual(set(self.plan(self.row, shape)), {"1", "2", "3"}, shape)
 
-    def test_a_room_of_another_space_over_a_house_takes_its_roof_and_the_neighbours_close_theirs(self):
+    def test_a_covered_house_gets_no_roof_and_the_neighbours_close_theirs(self):
         for shape, over in itertools.product(SHAPES, (stood(1, 0, 1), stood(1, 0, 0, "open", LEVEL_HEIGHT))):
-            roofs = self.plan(self.alone, {**self.row, "9": over}, shape)
+            roofs = self.plan({**self.row, "9": over}, shape, ("2",))
             self.assertEqual(set(roofs), {"1", "3"}, shape)
             for room, side in (("1", "east"), ("3", "west")):
                 self.assertEqual(roofs[room]["beside"], {}, (shape, room))
                 closed = standing(roofs[room]["placements"], side)
                 self.assertGreaterEqual(sum(r["size"][2] for r in closed), CELL_UNITS - 0.01, (shape, room))
-                sign = 1 if side == "east" else -1
-                past = max(sign * r["origin"][0] + r["size"][0] / 2 for r in roofs[room]["placements"] if r["part"] in ("roof_plane", "eave_run", "gable"))
-                self.assertLessEqual(past, CELL_UNITS / 2 + 1e-3, (shape, room))
+                self.assertLessEqual(self.past(roofs[room], side), CELL_UNITS / 2 + 1e-3, (shape, room))
 
-    def test_a_gable_that_reaches_into_a_room_a_storey_up_takes_the_roof(self):
+    def test_a_gable_beside_a_higher_room_ends_on_its_wall(self):
         for shape in SHAPES:
-            roofs = self.plan(self.alone, {**self.row, "9": stood(-1, 0, 1, "open")}, shape)
-            self.assertEqual(set(roofs), {"2", "3"}, shape)
-
-    def test_a_house_of_several_rooms_loses_its_roof_as_a_whole(self):
-        for shape in SHAPES:
-            roofs = self.plan({"1": ["1", "2"], "3": ["3"]}, {**self.row, "9": stood(0, 0, 1)}, shape)
-            self.assertEqual(set(roofs), {"3"}, shape)
+            roofs = self.plan({**self.row, "9": stood(-1, 0, 1, "open")}, shape)
+            self.assertEqual(set(roofs), {"1", "2", "3"}, shape)
+            self.assertLessEqual(self.past(roofs["1"], "west"), CELL_UNITS / 2 + 1e-3, shape)
+            self.assertGreater(self.past(roofs["3"], "east"), CELL_UNITS / 2 + 0.5, shape)
 
 
 class DwarvenStairs(unittest.TestCase):

@@ -100,15 +100,20 @@ is longer than the room, never a steeper stair. No room draws them yet: the way'
 
 One roof lies over all elven houses that touch, not one lid over each 16 m cell. `data/house_kit/elven_looks.json` names the places, the
 shapes and the covering and paint of each look: grey slate, and white tile where the place reads `white_tile`. A shape is a profile (rise per metre of half width, sag, lift at
-the eave, overhangs), its parts, sizes and gable windows. `shape` names the one in use: `curved` (low and swept, with knobs on the ridge and curled verge
-feet; ADR 0174 keeps this form). `slender` stands ready beside it (steep and straight, plain verge boards, a triple window in the gable, a tall spire). To change, put its name
-in `shape` and run `python3 -m tools.house_lab.elven_roofs`; to compare first, add `--shape slender --out FILE`.
+the eave, overhangs), its parts, sizes and gable windows. `shape` names the one in use: `gentle`, steep with a slight
+sweep that eases towards the eave (ADR 0530), with plain verge boards, a triple window in the gable and a tall spire. Beside it stand `slender` (as steep, but straight) and `curved` (low and
+swept, with knobs on the ridge and curled verge feet). Foot and lift together are 0.4 m in every shape: the lip then lies in the trough of the eave part. To change, put a name in
+`shape` and run `python3 -m tools.house_lab.elven_roofs`; to compare first, add `--shape slender --out FILE`.
 `tools/house_lab/block_roof.py` plans a block of any outline: the longest runs of cells carry the ridges, a run that ends on another joins it, runs side by side share a
 gutter. Every quarter of a cell is a slope, a hip or a valley, so a corner never gets a pyramid. The curve is laid as strips, 5 cm from it at most.
 Where the next room belongs to another house, each house closes its own half with a wall under the tiles: whoever enters one house never sees the attic of the next.
-Only rooms with nothing above them get a roof; a room under another storey has none. A house whose planned tiles would come
-up through the floor of any room over or beside it, whatever space that room belongs to, gets no plan as a whole and keeps the older lid (`through_floors`); its neighbours are planned
-without it and close their own side. A lower roof whose gable would stand in an upper storey's wall ends there.
+Only rooms with nothing above them get a roof; a room under another storey has none, whatever place that storey belongs to: the baked buildings say so (`capped`, `over`).
+A lower roof whose gable would stand in an upper storey's wall ends there. An eave or a gable ends on the wall where its tiles would come up through the floor of a higher room beside it.
+Where that room only meets the house at a corner, the eaves run on and end at the house's corner (`clear_of_floors` in `tools/house_lab/elven_roofs.py`).
+The rule is one for every people, `tools/house_lab/past_walls.py`: tiles may pass their wall unless they come between the floor and the walls' top of a higher room beside the house. An eave
+that hangs high over a hill path stays. The houses of men (`bree_crowns.py`, `city_crowns.py`) keep their gables and eaves and lose only the stretch of tiles that would lie in the room.
+A room over the house itself is no matter of this rule but of `capped`.
+`tools/roofs_through_floors.py` names every house of the baked map, of any people, whose roof still stands over such a floor.
 The roof sits on the highest wall under it. Where a side stands lower (the next room is smaller, the ground falls), the gap is closed in the plan's `wall_head`, the plaster of the gables;
 a plan without one is timber framed and gets a beam. A building's wall keeps its full height beside a terrace: the parapet belongs to the terrace's open sides (`LOWERED` in `bake/edges/kit_face.py`).
 An eave is a `profile` row: the model near by, and from about 30 m its own outline (`points`, `faces`), which stays under the tiles.

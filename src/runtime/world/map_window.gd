@@ -99,6 +99,9 @@ func space_roots_drawn() -> Dictionary:
 func lids_drawn() -> Dictionary:
 	return roofing.roofs
 
+func lids_seen() -> BuildingIndex.Seen:
+	return roofing.lids_seen()
+
 func resync_local_spaces() -> void:
 	local_spaces.resync_spaces()
 
@@ -399,6 +402,7 @@ func refresh(id: String) -> void:
 		resume_boundaries(changed)
 	else:
 		update_boundaries_near(changed, true)
+	roofing.follow_covers()
 	budget.close()
 	if switched:
 		pin_way_out()

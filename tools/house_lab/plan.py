@@ -9,6 +9,7 @@ from tools.house_lab import framing as F
 from tools.house_lab import parts as P
 from tools.house_lab import hull as H
 from tools.house_lab.footprint import Door, Line, Opening, Room, Shared, Vertex, derive, room, run_vertices, tables_of, trim_ends, vertices_of
+from tools.house_lab.past_walls import Higher
 from tools.house_lab.roof import CHIMNEY_CAP, RoofBuilder
 from tools.house_lab.wall_fit import Aperture, Diagnostic, Fit, Segment, aperture, fit_run
 
@@ -120,6 +121,7 @@ class Fixture:
     dormers: int = 0
     old: bool = False
     furnished: bool = True
+    higher: tuple[Higher, ...] = ()
 
     @property
     def abut(self) -> tuple[str, ...]:
