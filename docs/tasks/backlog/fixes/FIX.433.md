@@ -6,6 +6,7 @@ priority: "P3"
 area: "ui/offline"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-01"
 ---
 
 # FIX.433 — Offline door opening feels slow: check the leaf's animation speed

@@ -6,6 +6,7 @@ priority: "P1"
 area: "bake"
 legacy_id: "FIX.323"
 owner: "unassigned"
+closed: "2026-10-31"
 ---
 
 # FIX.323 — BAKE.3 One WorldFolder reader-writer: step 1, the reader (bake/world_io.py) and a release's found pass 2 leaves its bake fresh

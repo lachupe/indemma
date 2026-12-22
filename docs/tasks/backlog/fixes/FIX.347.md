@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-12"
 ---
 
 # FIX.347 — The Crown of Arnor Inn: the innkeeper stands on the bulletin board, labels merge and a click on him opens the ground stack

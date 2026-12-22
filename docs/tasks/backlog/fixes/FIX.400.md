@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-09"
 ---
 
 # FIX.400 — Red on main: ground_diff_smoke, a ground patch redrawn after a change is missing from the changed list

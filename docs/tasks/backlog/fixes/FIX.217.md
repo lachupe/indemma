@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 legacy_id: "FIX.217"
 owner: "unassigned"
+closed: "2026-10-16"
 ---
 
 # FIX.217 — Ice Mound (60221): the way down (a door, to 60222) is not drawn; ways down not seen elsewhere (110683)

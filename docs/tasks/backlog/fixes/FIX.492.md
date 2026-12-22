@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-30"
 ---
 
 # FIX.492 — Secret exits behind rock heaps don't hide: 15257 Redhorn Pass north (looserocks) shows the room behind low boulders and a black square opening; heaps must hide, the way in a narrow crevice

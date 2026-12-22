@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 covered_by: "FIX.797"
 superseded_by: "FIX.797"
+closed: "2026-12-12"
 ---
 
 # FIX.526 — The Moria-gate stone used as every rock-wall way in; set high on the slope with nothing beyond (113001 Rocky Deadend)

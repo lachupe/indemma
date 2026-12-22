@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "4c38177487ae 2026-12-04"
 proven: "2bf649aadea6 2026-12-07 goto_smoke"
+closed: "2026-12-07"
 ---
 
 # FIX.464 — mgoto view-only travel keeps the current room's panel and draws its people in the viewed room

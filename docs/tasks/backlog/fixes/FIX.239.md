@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 legacy_id: "FIX.239"
 owner: "unassigned"
+closed: "2026-12-01"
 ---
 
 # FIX.239 — Mouse on a figure: same bindings in every view and in the room info panel

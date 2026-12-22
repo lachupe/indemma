@@ -6,6 +6,7 @@ priority: "P2"
 area: "layout"
 legacy_id: "FIX.324"
 owner: "unassigned"
+closed: "2026-11-03"
 ---
 
 # FIX.324 — layout_pipeline_smoke: the-tomb-2 and the-tomb-4 seat differently on two loads of one tree (nondeterministic layout)

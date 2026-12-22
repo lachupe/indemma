@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 legacy_id: "FIX.247"
 owner: "unassigned"
+closed: "2026-11-02"
 ---
 
 # FIX.247 — Doors through growth (bushes, branches, a hedge, a thicket) drawn as a small bush in a dip of the band

@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-12"
 ---
 
 # FIX.340 — Props: no house frontage where the building the words name is already drawn next door

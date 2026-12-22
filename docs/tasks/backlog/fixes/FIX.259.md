@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 legacy_id: "FIX.259"
 owner: "unassigned"
+closed: "2026-12-12"
 ---
 
 # FIX.259 — mapedit_request_smoke crashes in the editor's clash code under a full gate, passes alone

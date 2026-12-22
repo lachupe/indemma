@@ -7,6 +7,7 @@ area: "MMapper"
 legacy_id: "FIX.219"
 owner: "unassigned"
 verified_before: "2026-12-02"
+closed: "2026-12-12"
 ---
 
 # FIX.219 — Info sheet loses sentences MUME wraps over two lines

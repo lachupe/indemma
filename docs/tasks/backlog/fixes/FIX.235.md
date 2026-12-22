@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 legacy_id: "FIX.235"
 owner: "unassigned"
+closed: "2026-11-02"
 ---
 
 # FIX.235 — Consider: MUME's level-gap reply (two sentences, wrapped) not read

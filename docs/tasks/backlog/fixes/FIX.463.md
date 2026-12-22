@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-01"
 ---
 
 # FIX.463 — People and things in the room do not come back after the void (FEAT.195 live fail)

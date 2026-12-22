@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-03"
 ---
 
 # FIX.355 — Shop list rows lose price and condition when MUME wraps the line (fine gloves, breastplates with a long name)

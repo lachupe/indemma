@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 legacy_id: "FIX.218"
 owner: "unassigned"
+closed: "2026-12-01"
 ---
 
 # FIX.218 — Travel camera at an instance's edge: following the character it zooms out and swings away from the border

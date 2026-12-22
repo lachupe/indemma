@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-17"
 ---
 
 # FIX.342 — Found: a hand line on a stored rules space found in pieces makes a load derive it smaller than the found run

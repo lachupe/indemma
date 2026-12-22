@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-09"
 ---
 
 # FIX.411 — Tree rooms the bake does not know: 194 land sides still drawn by the client as aloft; S3.3 C's scratch census differed from main's

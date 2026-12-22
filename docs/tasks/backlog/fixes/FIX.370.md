@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-12"
 ---
 
 # FIX.370 — Miniature side pieces drawn at the wrong size: CliffSide.land_scale clamps room scale to 0.25-1 (Fornost spikes at 3973 too big; lip rocks and hedges too small)

@@ -6,6 +6,7 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-17"
 ---
 
 # FIX.412 — Worn paths through hedge and wood gaps painted on the land (entrance rule R1)

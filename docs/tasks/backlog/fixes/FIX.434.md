@@ -6,6 +6,7 @@ priority: "P1"
 area: "rooms/exits"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-28"
 ---
 
 # FIX.434 — 11601 Warehouse's north DOOR exit to 11594 (iron gates) is drawn as plain wall: a listed exit walled shut

@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-18"
 ---
 
 # FIX.367 — A neighbouring room's side door shows in view, and the ground audit class g went green through an unexplained probe change

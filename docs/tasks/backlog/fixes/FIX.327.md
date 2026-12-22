@@ -6,6 +6,7 @@ priority: "P1"
 area: "review/bake"
 legacy_id: "FIX.327"
 owner: "unassigned"
+closed: "2026-10-31"
 ---
 
 # FIX.327 — BAKE.18 with BAKE.14 — store hygiene: the baked world on its own store branch, a push records only what it sent, one keeper of what a pull replaces

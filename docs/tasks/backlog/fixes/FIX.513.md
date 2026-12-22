@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-17"
 ---
 
 # FIX.513 — 115363 E: the orc dark tower front stands at the floor over the FEAT.227 gorge (bake row laid:false), 13.7 over the land

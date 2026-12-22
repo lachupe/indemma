@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 legacy_id: "FIX.309"
 owner: "unassigned"
+closed: "2026-10-29"
 ---
 
 # FIX.309 — BAKE.8 Hand layers through one reader: hard stop on a broken layer, one id registry, statements path from the bake

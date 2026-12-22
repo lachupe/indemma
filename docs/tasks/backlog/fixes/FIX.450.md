@@ -6,6 +6,7 @@ priority: "P2"
 area: "rooms/sides"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-12"
 ---
 
 # FIX.450 — City floors and inner boundaries move to the bake; the FIX.440 timber-village stopgap is deleted

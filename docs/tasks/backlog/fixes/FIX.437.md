@@ -6,6 +6,7 @@ priority: "P2"
 area: "rooms/sides"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-11"
 ---
 
 # FIX.437 — 11214's west side is missing: the exit is fully open

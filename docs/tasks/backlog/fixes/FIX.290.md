@@ -6,6 +6,7 @@ priority: "P2"
 area: "ways"
 legacy_id: "FIX.290"
 owner: "unassigned"
+closed: "2026-10-25"
 ---
 
 # FIX.290 — No bare wedge for a way up or down: steps on roads and in built places, the kit's ramp in the open

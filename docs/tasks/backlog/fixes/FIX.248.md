@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 legacy_id: "FIX.248"
 owner: "unassigned"
+closed: "2026-11-02"
 ---
 
 # FIX.248 — Water spikes in the flume at 8197 River: the stands held over the ramped water

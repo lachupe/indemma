@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-03"
 ---
 
 # FIX.501 — hand_edits_hold_smoke red on main: clash 110704/110713 at 51,-87; hand positions lost for 48/18059 and 104816

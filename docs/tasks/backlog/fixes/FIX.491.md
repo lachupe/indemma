@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-14"
 ---
 
 # FIX.491 — The Last Bridge (5549) and Durin's Bridge (34275) drawn twice: the three-arch stone bridge model and a flat grey deck under it; class: a bridge model and the generic deck never both

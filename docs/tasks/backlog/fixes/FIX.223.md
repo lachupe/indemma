@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 legacy_id: "FIX.223"
 owner: "unassigned"
+closed: "2026-11-02"
 ---
 
 # FIX.223 — Grey Havens: a strip of the instance surround's ground runs north through the gulf from the north wall

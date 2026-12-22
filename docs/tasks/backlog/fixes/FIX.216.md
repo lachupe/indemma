@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 legacy_id: "FIX.216"
 owner: "unassigned"
+closed: "2026-10-16"
 ---
 
 # FIX.216 — Column model: small sharp edges stick out at the joins of the drum segments (A Great Hall 34276)

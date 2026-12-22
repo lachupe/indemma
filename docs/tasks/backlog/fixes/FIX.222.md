@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 legacy_id: "FIX.222"
 owner: "unassigned"
+closed: "2026-10-25"
 ---
 
 # FIX.222 — Inventory Room drawer: a person shown as an item card

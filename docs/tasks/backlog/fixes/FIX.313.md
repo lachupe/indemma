@@ -6,6 +6,7 @@ priority: "P0"
 area: "bake/gates"
 legacy_id: "FIX.313"
 owner: "unassigned"
+closed: "2026-10-29"
 ---
 
 # FIX.313 — Batch fix/batch-2026-10-28: great_gates_smoke red on the combined trial, FIX.307's warp moves Moria's gate land, HS.56 to retune

@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-10"
 ---
 
 # FIX.392 — Doorway frames take the enclosure's colour: green posts in a hedge, pale lintels from above

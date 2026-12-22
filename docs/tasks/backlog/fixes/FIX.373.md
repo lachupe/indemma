@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-16"
 ---
 
 # FIX.373 — Quick bake: surface.json plates carry no rim; height_invariants_smoke@quick fails in pillar_plates

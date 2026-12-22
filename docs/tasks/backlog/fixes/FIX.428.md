@@ -6,6 +6,7 @@ priority: "P2"
 area: "bake/landing"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-27"
 ---
 
 # FIX.428 — The landing's probe left out the edge step: a change of the edge step's code landed with no bake (FEAT.217 follow-up's door looks)

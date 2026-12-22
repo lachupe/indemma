@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 legacy_id: "FIX.233"
 owner: "unassigned"
+closed: "2026-10-25"
 ---
 
 # FIX.233 — Escape closes dialogs out of opening order (figure card + examine popup)

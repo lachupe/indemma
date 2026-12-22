@@ -9,6 +9,7 @@ owner: "unassigned"
 source: "docs/history/todo-before-2026-10-12.md"
 source_sha256: "36da875343fa5f127512ab6b306c26d6144408ba8b946b10ef9aa39d0a350ec8"
 source_lines: "2243-2287"
+closed: "2026-12-12"
 ---
 
 # FIX.52 Rooms up in a town stand beside their room instead of over it

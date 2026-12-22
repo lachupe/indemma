@@ -6,6 +6,7 @@ priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-12"
 ---
 
 # FIX.436 — A ruined town's upper storeys are drawn alone: Storeys knew a street by CITY/ROAD terrain only

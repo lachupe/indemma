@@ -6,6 +6,7 @@ priority: "P2"
 area: "camera"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-17"
 ---
 
 # FIX.461 — Trees and boulders (MultiMesh props) between the camera and the character are not faded

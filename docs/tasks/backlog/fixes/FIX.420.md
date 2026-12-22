@@ -6,6 +6,7 @@ priority: "P2"
 area: "geometry/sides"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-17"
 ---
 
 # FIX.420 — Rocky Crag 1618/1619: a natural city room with no wall facts draws a flat plate

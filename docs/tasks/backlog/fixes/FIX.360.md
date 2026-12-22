@@ -6,6 +6,7 @@ priority: "P2"
 area: "tooling"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-01"
 ---
 
 # FIX.360 — sync_checkout skips the store pull after a land.sh --no-tests landing that changed the world pack

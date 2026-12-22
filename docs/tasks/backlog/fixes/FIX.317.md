@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 legacy_id: "FIX.317"
 owner: "unassigned"
+closed: "2026-11-30"
 ---
 
 # FIX.317 — Compatibility renderer: the land shader fails to compile (textureGather is not supported in GL Compatibility, world_terrain.gdshader:646)

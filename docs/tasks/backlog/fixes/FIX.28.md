@@ -9,6 +9,7 @@ owner: "unassigned"
 source: "docs/history/todo-before-2026-10-12.md"
 source_sha256: "36da875343fa5f127512ab6b306c26d6144408ba8b946b10ef9aa39d0a350ec8"
 source_lines: "2584-2586"
+closed: "2026-11-02"
 ---
 
 # FIX.28 No death animation for a rooster

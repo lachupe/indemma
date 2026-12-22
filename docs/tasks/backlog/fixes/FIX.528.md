@@ -8,6 +8,7 @@ renamed_from: []
 superseded_by: "FIX.797"
 owner: "unassigned"
 covered_by: "FIX.797"
+closed: "2026-12-12"
 ---
 
 # FIX.528 — Legend home outside a town drawn as a giant cell-sized house on a hilltop (1878 Road to the Grey Havens: the words say a large tower)

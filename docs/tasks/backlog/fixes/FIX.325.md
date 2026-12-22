@@ -6,6 +6,7 @@ priority: "P2"
 area: "review/bake"
 legacy_id: "FIX.325"
 owner: "unassigned"
+closed: "2026-12-12"
 ---
 
 # FIX.325 — BAKE.15 — Delete the runtime paths the bake made obsolete: Source.COARSE, the detail-noise branch, noise.py's claim

@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-14"
 ---
 
 # FIX.496 — A side drawn open (walkable gap, opening, fence gap) where the room has no exit: class over all rooms

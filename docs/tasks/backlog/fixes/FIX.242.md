@@ -7,6 +7,7 @@ area: "fix"
 legacy_id: "FIX.242"
 owner: "unassigned"
 proven: "470966baa114 2026-12-11 waterfront_smoke"
+closed: "2026-12-12"
 ---
 
 # FIX.242 — waterfront_smoke: 4015 keeps its walls passes only from earlier checks' window state

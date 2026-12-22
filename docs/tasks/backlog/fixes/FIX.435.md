@@ -6,6 +6,7 @@ priority: "P2"
 area: "tools/hand-layer"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-27"
 ---
 
 # FIX.435 — Re-applying a hand placement spec deleted a space another spec made (Elven Village 1699 lost its frame)

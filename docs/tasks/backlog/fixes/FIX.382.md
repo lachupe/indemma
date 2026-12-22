@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-12"
 ---
 
 # FIX.382 — Intermittent futex deadlock in the parallel layout load (layout_pipeline.gd after line 462, WorkerThreadPool)

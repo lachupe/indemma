@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-14"
 ---
 
 # FIX.498 — Mobs listed under Missing (wargs, brown fox): mobs are dynamic content, never a missing look

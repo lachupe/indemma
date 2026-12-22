@@ -10,6 +10,7 @@ source: "docs/history/todo-before-2026-10-12.md"
 source_sha256: "36da875343fa5f127512ab6b306c26d6144408ba8b946b10ef9aa39d0a350ec8"
 source_lines: "2587-2592"
 verified_before: "2026-12-02"
+closed: "2026-12-12"
 ---
 
 # FIX.29 Butchering the second corpse from the inventory

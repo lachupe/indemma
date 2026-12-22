@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "5090c95968ca 2026-12-04"
+closed: "2026-12-12"
 ---
 
 # FIX.337 — The world land's trees stand where the land paints water (104369 River Lhun): the tree scatter keeps off water

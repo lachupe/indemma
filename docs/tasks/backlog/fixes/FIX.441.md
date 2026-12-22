@@ -6,6 +6,7 @@ priority: "P2"
 area: "bake/sides"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-11"
 ---
 
 # FIX.441 — Wall tops and the green earth wall's crest are drawn with room-high kit walls, not low parapets and crests

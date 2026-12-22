@@ -6,6 +6,7 @@ priority: "P1"
 area: "ground/bake"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-01"
 ---
 
 # FIX.330 — Release 2026-10-31b left three map reds at FIX.308's places: the Old Castle's door under its hill, the Fornost catacomb's foot, Bree-hill's plate floors

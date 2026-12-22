@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-09"
 ---
 
 # FIX.407 — place_by_hand apply refuses a space or line newly added to an already-applied spec (reads it as removed by a hand)

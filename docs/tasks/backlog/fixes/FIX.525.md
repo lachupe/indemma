@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-28"
 ---
 
 # FIX.525 — Bridges flicker again: the deck and the bake's bridge strip at one height (1196 On a Small Bridge)

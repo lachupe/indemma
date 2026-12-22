@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 legacy_id: "FIX.224"
 owner: "unassigned"
+closed: "2026-12-01"
 ---
 
 # FIX.224 — Tangent warnings at every start: the shader warm-up drew normal-mapped materials on a bare triangle

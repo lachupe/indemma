@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 legacy_id: "FIX.298"
 owner: "unassigned"
+closed: "2026-11-02"
 ---
 
 # FIX.298 — The Gulf of Lhun again: rocks in the open sea north of Harlond, the sea's colour line a room too far west

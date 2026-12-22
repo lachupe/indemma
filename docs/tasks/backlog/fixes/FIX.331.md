@@ -6,6 +6,7 @@ priority: "P2"
 area: "props/tests"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-12"
 ---
 
 # FIX.331 — Four map smokes still expect the word-made props after FEAT.126 stage 3 (stairs, room_mobs, lamp_spacing, redhorn_pass)

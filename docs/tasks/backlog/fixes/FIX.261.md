@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 legacy_id: "FIX.261"
 owner: "unassigned"
+closed: "2026-11-02"
 ---
 
 # FIX.261 — Doors and doorways: a shut leaf leaves open gaps round it (595 the Mystical Ring)

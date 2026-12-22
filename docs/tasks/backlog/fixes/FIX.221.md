@@ -7,6 +7,7 @@ area: "fix"
 legacy_id: "FIX.221"
 owner: "unassigned"
 verified_before: "2026-12-02"
+closed: "2026-12-12"
 ---
 
 # FIX.221 — Sable pouch contents never load; its tab titled Sable

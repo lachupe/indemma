@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "a0d136938a9b 2026-12-04"
 proven: "a0fb20a58b6f 2026-12-04 scripts_compile_smoke"
+closed: "2026-12-04"
 ---
 
 # FIX.385 — Tests: one compile pass first, and stop the run when it fails

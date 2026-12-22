@@ -6,6 +6,7 @@ priority: "P2"
 area: "props/tests"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-17"
 ---
 
 # FIX.332 — props_smoke counts shelves and benches the reread no longer places (1765, 38115)

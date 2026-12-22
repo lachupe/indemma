@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-02"
 ---
 
 # FIX.351 — Shop window: Offer's answer is shown as the Mending line; the price offer is only in the Log

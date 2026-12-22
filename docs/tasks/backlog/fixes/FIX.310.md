@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 legacy_id: "FIX.310"
 owner: "unassigned"
+closed: "2026-10-28"
 ---
 
 # FIX.310 — BAKE.10 Bake speed: planes prototype mode deleted, word cliffs culled, a tile's commit patches only its window

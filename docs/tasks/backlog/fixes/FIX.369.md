@@ -6,6 +6,7 @@ priority: "P2"
 area: "bake"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-17"
 ---
 
 # FIX.369 — River ends walled at the edge of the mapped rooms: a closed bank raised across every river running out of the map

@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "fd895d71ed7d 2026-12-04"
+closed: "2026-12-08"
 ---
 
 # FIX.364 — A standing keeper blocks the room's only exit, at the doorway, behind the action bar

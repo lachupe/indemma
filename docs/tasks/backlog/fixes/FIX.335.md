@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-01"
 ---
 
 # FIX.335 — Elostirion's roof view stands at sea level: the surround's terrain was set on the first window only (ARCH.14)

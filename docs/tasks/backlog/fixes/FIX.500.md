@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-14"
 ---
 
 # FIX.500 — Trail rooms in the hills drawn with no trail and bare ground; a long way between rooms that do not meet drawn with no trail (115023, 4920 to 4921)

@@ -6,6 +6,7 @@ priority: "P0"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-14"
 ---
 
 # FIX.493 — Deathtrap exits drawn as whole rooms (white snow plates) at 38005 Upon the Peak of Zirakzigil; a deathtrap is an exit: the side is a drop/mountain face; Durin's Tower missing

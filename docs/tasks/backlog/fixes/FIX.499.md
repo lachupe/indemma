@@ -8,6 +8,7 @@ renamed_from: []
 superseded_by: "FIX.798"
 owner: "unassigned"
 covered_by: "FIX.798"
+closed: "2026-12-12"
 ---
 
 # FIX.499 — A cliff, scarp or hill the room's words name is not drawn, while the panel claims it is (Drawn/Missing disagree)

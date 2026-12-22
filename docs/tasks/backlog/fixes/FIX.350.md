@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-03"
 ---
 
 # FIX.350 — Shop window: after a sale the sold item stays in Yours and the purse stays 0c (stale)

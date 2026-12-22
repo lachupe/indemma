@@ -6,6 +6,7 @@ priority: "P2"
 area: "bake/paint"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-12"
 ---
 
 # FIX.444 — Stated floors and stated water words are read by no bake stage (cobbles as dirt, a dry ford as a river)

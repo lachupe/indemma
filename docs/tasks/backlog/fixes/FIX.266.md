@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 legacy_id: "FIX.266"
 owner: "unassigned"
+closed: "2026-10-25"
 ---
 
 # FIX.266 — Bake: a built-name room under the open sky held as a floor plate over a drop (8343 Animal Pen class)

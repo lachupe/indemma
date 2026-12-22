@@ -6,6 +6,7 @@ priority: "P2"
 area: "rooms/client"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-17"
 ---
 
 # FIX.446 — Client leftovers: secret cover, unbaked slab, city and gate decided at runtime, loosened tests, stale records

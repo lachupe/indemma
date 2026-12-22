@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 legacy_id: "FIX.255"
 owner: "unassigned"
+closed: "2026-10-22"
 ---
 
 # FIX.255 — Runtime: door seat on the drawn land, camera keep-out between samples, no stones for an up/down way in one water body

@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-17"
 ---
 
 # FIX.339 — R10 water channels: 134 pairs of water rooms side by side not joined and 129 joined only through a neck under 3 points

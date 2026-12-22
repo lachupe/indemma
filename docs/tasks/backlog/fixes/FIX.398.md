@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-12"
 ---
 
 # FIX.398 — Tree-room platforms: realistic deck texture and leaves/greenery from our nature kits

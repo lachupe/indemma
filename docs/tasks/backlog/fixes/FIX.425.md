@@ -6,6 +6,7 @@ priority: "P2"
 area: "geometry/exits"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-27"
 ---
 
 # FIX.425 — A cave entered from water shows no entrance at all (FIX.422 left it bare): a mouth at the water's edge

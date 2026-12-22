@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 legacy_id: "FIX.249"
 owner: "unassigned"
+closed: "2026-10-29"
 ---
 
 # FIX.249 — Miniature stretch cap max_stretch 3 -> 2

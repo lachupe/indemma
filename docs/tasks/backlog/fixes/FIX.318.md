@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 legacy_id: "FIX.318"
 owner: "unassigned"
+closed: "2026-10-31"
 ---
 
 # FIX.318 — ERROR "no meta 'opaque_material'" twice on every walk (chamber.gd:85 update_wall_visibility from wall_fade.gd:212 fade_room)

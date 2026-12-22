@@ -7,6 +7,7 @@ area: "fix/log"
 renamed_from: []
 owner: "unassigned"
 superseded_by: "FIX.16"
+closed: "2026-12-12"
 ---
 
 # FIX.459 — Glued prompt seen live: note when MUME sends no go-ahead (combat, pager, type-ahead)

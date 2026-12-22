@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-03"
 ---
 
 # FIX.354 — Offer shows 'timeout' although the keeper's price reply wrapped over two lines arrived

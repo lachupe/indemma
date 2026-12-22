@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 superseded_by: "FIX.834"
+closed: "2026-12-12"
 ---
 
 # FIX.503 — Two rooms drawn on one rectangle: one room's way walks through the other's closed side (5400 west under 5426's way to 5427)

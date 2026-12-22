@@ -6,6 +6,7 @@ priority: "P0"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-12"
 ---
 
 # FIX.365 — The land code (room_planes, planes_faces) depends on Python's hash seed; make it order-independent

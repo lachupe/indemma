@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-15"
 ---
 
 # FIX.505 — Stones closing a side vanish when zooming out (116931 east): closing pieces never hide at a distance

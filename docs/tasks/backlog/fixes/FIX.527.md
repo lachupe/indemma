@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-17"
 ---
 
 # FIX.527 — Way Station of Tower Hills 113722: leaving south lands in an open field; the station is a loose hut and broken tower pieces (113719)

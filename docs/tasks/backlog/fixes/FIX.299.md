@@ -6,6 +6,7 @@ priority: "P2"
 area: "geometry/presentation"
 legacy_id: "FIX.299"
 owner: "unassigned"
+closed: "2026-12-12"
 ---
 
 # FIX.299 — Floating stones on the Nanduin cliff faces at 261 (boulders stand in the air on the face, seen on main 2026-10-26)

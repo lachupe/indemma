@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-30"
 ---
 
 # FIX.457 — Bare text readable on bright ground

@@ -8,6 +8,7 @@ legacy_id: "FIX.314"
 owner: "unassigned"
 landed: "141aade6be2e 2026-12-10"
 prove_by: "closer_sight_smoke"
+closed: "2026-12-12"
 ---
 
 # FIX.314 — A closed side must read as closed from the camera: Valley Side's south line disappears

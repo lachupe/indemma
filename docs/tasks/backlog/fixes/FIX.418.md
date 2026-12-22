@@ -6,6 +6,7 @@ priority: "P2"
 area: "geometry/water"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-12"
 ---
 
 # FIX.418 — Ost-in-Edhil falls (119439-119442): the local frames have no water or pit floor, so side pieces stand in the air over the fall

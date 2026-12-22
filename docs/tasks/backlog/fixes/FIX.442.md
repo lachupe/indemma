@@ -6,6 +6,7 @@ priority: "P1"
 area: "bake/land"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-12"
 ---
 
 # FIX.442 — Instances vacate cells and the bake leaves hollows and emptied sides

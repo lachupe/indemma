@@ -6,6 +6,7 @@ priority: "P1"
 area: "presentation/lighting"
 legacy_id: "FIX.300"
 owner: "unassigned"
+closed: "2026-11-27"
 ---
 
 # FIX.300 — Mirkwood's gloom darkens play at noon: the region keeps out 66% of the sun and adds dark fog, hiding the character

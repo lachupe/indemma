@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-02"
 ---
 
 # FIX.348 — Action bar: a long button name is cut ("Bash dis" reads "Bash d") with a stray letter above the cell

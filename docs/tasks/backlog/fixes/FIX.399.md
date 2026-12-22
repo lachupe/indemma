@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-08"
 ---
 
 # FIX.399 — Red on main: town_sides_smoke, three closed sides show open and a shack's roof floats (108324)

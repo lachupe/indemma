@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-12"
 ---
 
 # FIX.523 — Rivendell exits drawn wrong: Stairway 8050's stairs, archway and terrace

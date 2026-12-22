@@ -6,6 +6,7 @@ priority: "P1"
 area: "geometry/presentation"
 legacy_id: "FIX.231"
 owner: "unassigned"
+closed: "2026-10-25"
 ---
 
 # FIX.231 — Openings down in open country stand out of the land (Shady Place 8475): set them into the drawn ground

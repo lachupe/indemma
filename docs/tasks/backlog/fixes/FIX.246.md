@@ -7,6 +7,7 @@ area: "fix"
 legacy_id: "FIX.246"
 superseded_by: "FEAT.272"
 owner: "unassigned"
+closed: "2026-12-12"
 ---
 
 # FIX.246 — fix10 round 3 analysis: water, ways, ledges, icons and decks built from room cells, not from the land

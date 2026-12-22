@@ -6,6 +6,7 @@ priority: "P2"
 area: "tooling"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-03"
 ---
 
 # FIX.358 — A fresh worktree lacks the gitignored rock.bin and corridors.bin, so the gate's trial verify fails

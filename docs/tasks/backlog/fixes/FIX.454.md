@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-29"
 ---
 
 # FIX.454 — Developer words only while Developer is on

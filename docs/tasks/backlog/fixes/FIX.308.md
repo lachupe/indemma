@@ -6,6 +6,7 @@ priority: "P1"
 area: "presentation/icons"
 legacy_id: "FIX.308"
 owner: "unassigned"
+closed: "2026-12-12"
 ---
 
 # FIX.308 — City icons stand on a bulky plinth strip and carry their own hill (Bree; Fornost likely)

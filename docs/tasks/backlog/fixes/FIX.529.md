@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "7a69e032b429 2026-12-04"
 proven: "8876c97b1b79 2026-12-07 shader_compile_smoke,test_tangent_free_shaders.py"
+closed: "2026-12-07"
 ---
 
 # FIX.529 — palette_fade shader needs tangents; code-built meshes have none (render warning spam)

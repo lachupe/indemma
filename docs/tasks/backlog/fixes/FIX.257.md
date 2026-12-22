@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 legacy_id: "FIX.257"
 owner: "unassigned"
+closed: "2026-10-22"
 ---
 
 # FIX.257 — ground_model_fixture_smoke red: FEAT.83 step 4 renamed the fixture's spaces, input hashes not refrozen

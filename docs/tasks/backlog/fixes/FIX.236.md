@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 legacy_id: "FIX.236"
 owner: "unassigned"
+closed: "2026-10-25"
 ---
 
 # FIX.236 — Details dialog too small: only 2-3 equipment rows fit

@@ -6,6 +6,7 @@ priority: "P2"
 area: "map"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-17"
 ---
 
 # FIX.374 — Durin's Chimney model drawn at farmhouses, a forge and a cottage south of Bree (MAPEDIT.386, 389, 399, 422)

@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 legacy_id: "FIX.271"
 owner: "unassigned"
+closed: "2026-10-25"
 ---
 
 # FIX.271 — River Lhun 104394: the gulf's water meets the sea at the sea's level and reads as the sea

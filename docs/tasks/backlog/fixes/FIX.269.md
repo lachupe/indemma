@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 legacy_id: "FIX.269"
 owner: "unassigned"
+closed: "2026-10-31"
 ---
 
 # FIX.269 — Under the bridge: a room with water a hand placed in a bridge's cell, whatever its size

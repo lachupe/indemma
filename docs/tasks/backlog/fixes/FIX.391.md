@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-09"
 ---
 
 # FIX.391 — Moving 66719 out of space:savage-garden refits the patch and adds 2 arrows at 77054/77055 (MAPEDIT.165)

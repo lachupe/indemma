@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-09"
 ---
 
 # FIX.396 — Dry-stone wall runs are plain box chains, not stacked stones: a real dry-stone run piece

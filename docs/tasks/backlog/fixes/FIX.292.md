@@ -6,6 +6,7 @@ priority: "P1"
 area: "geometry/presentation"
 legacy_id: "FIX.292"
 owner: "unassigned"
+closed: "2026-11-02"
 ---
 
 # FIX.292 — Ways up and down lead toward the room they connect to, in the land's look (5706 Forest under the Ridge)

@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-12"
 ---
 
 # FIX.424 — A growth way's gap has no growth either side of it in the bake (1552 east), for P2.2

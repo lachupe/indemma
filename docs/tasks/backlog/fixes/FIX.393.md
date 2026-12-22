@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-09"
 ---
 
 # FIX.393 — Packages skip the found refresh when only its exports change; S3.1's bake.aloft never reached the bake

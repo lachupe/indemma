@@ -6,6 +6,7 @@ priority: "P2"
 area: "rooms/doors"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-12"
 ---
 
 # FIX.430 — 12926 darkness and 2426's front wall: grey slab doors; an opened darkness shows no doorway down

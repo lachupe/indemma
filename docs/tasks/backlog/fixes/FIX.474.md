@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-28"
 ---
 
 # FIX.474 — Marsh rooms with no water: the planes stage's reach labelling gives a marsh room's own points to its neighbour's reach (114 of 328 marsh reaches dry)

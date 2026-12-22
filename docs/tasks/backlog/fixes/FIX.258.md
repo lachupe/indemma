@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 legacy_id: "FIX.258"
 owner: "unassigned"
+closed: "2026-12-17"
 ---
 
 # FIX.258 — body_scale_smoke flaky under load: Into the Pony's door crossing counts frames

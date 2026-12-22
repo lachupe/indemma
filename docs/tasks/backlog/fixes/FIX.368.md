@@ -7,6 +7,7 @@ area: "runtime"
 renamed_from: []
 owner: "unassigned"
 landed: "46d28616f76b 2026-12-04"
+closed: "2026-12-12"
 ---
 
 # FIX.368 — Inland low ground drawn as shore sand: the white dried-river band in valleys far from the sea

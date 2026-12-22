@@ -6,6 +6,7 @@ priority: "P1"
 area: "geometry/presentation"
 legacy_id: "FIX.273"
 owner: "unassigned"
+closed: "2026-11-02"
 ---
 
 # FIX.273 — The Fornost ruins: miniature models squeezed, sides of brush and fences, the gate in the palisade

@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 legacy_id: "FIX.315"
 owner: "unassigned"
+closed: "2026-10-29"
 ---
 
 # FIX.315 — Threshold of Moria (16350): the marble stair to the Great Gates' terrace is drawn skewed, not straight up to the gate

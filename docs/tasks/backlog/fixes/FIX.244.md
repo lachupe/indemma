@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 legacy_id: "FIX.244"
 owner: "unassigned"
+closed: "2026-10-29"
 ---
 
 # FIX.244 — body_scale_smoke with --map: Into the Pony, the whole step ends in one or two frames, none past the door

@@ -6,6 +6,7 @@ priority: "P3"
 area: "fix"
 legacy_id: "FIX.265"
 owner: "unassigned"
+closed: "2026-10-24"
 ---
 
 # FIX.265 — Three hand placements of a front Portal are not applied: no `front` with them (bear's cave, two hobbit holes)

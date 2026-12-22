@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-09"
 ---
 
 # FIX.413 — A doorway prop's material ignores its words: 563's carved wooden arch stands as dark stone

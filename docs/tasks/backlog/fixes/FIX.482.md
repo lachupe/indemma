@@ -6,6 +6,7 @@ priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-12"
 ---
 
 # FIX.482 — Cave-named rooms drawn as a house because MUME terrain is INDOORS (17827 A Small Cave; 217 rooms): the words decide the look

@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 legacy_id: "FIX.238"
 owner: "unassigned"
+closed: "2026-10-25"
 ---
 
 # FIX.238 — Action bar: a choice made from a clicked cell lands in the first free cell

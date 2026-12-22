@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 legacy_id: "FIX.270"
 owner: "unassigned"
+closed: "2026-10-31"
 ---
 
 # FIX.270 — place_by_hand.py --force keeps the fields a spec does not name (rooms, note, floor, name)

@@ -6,6 +6,7 @@ priority: "P2"
 area: "bake/doors"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-12"
 ---
 
 # FIX.448 — Door shapes do not match: grey leaves, square leaves in arched doorways, arched doorways in square openings

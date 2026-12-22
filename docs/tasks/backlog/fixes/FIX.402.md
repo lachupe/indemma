@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-08"
 ---
 
 # FIX.402 — Red on main: growth_doors_smoke, no growth either side of the north opening of 5174

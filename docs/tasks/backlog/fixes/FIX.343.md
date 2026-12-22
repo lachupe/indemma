@@ -6,6 +6,7 @@ priority: "P2"
 area: "bake/disk"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-02"
 ---
 
 # FIX.343 — A killed planes stage leaves its 8 GB scratch folder behind

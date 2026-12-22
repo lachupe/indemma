@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 legacy_id: "FIX.228"
 owner: "unassigned"
+closed: "2026-10-29"
 ---
 
 # FIX.228 — The character is not visible in water rooms: the figure stands under the water surface

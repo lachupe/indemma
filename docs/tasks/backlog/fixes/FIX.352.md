@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-02"
 ---
 
 # FIX.352 — Shop window keeper field: the placeholder says "list <words>" but the field adds list itself, and Enter on an empty field empties the table without asking

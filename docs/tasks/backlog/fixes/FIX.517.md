@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-12"
 ---
 
 # FIX.517 — Cave entrances drawn orange everywhere: the mouth pieces skip the rock's colour

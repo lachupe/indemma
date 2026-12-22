@@ -7,6 +7,7 @@ area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 landed: "1cc773b8e0fd 2026-12-04"
+closed: "2026-12-08"
 ---
 
 # FIX.507 — A land room moved onto a water reach is covered by the reach's translucent sheet (117114 Edge of the Brush after MAPEDIT.621): the floor reads transparent

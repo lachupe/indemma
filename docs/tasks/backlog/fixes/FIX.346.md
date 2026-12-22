@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-02"
 ---
 
 # FIX.346 — Store pack push records changed .import hashes but copies none of the files

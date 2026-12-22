@@ -6,6 +6,7 @@ priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-17"
 ---
 
 # FIX.485 — Ost-in-Edhil from 12742 drawn as a generic portal arch: draw the ruined city on the bluff; class: city, town and ruin instances shown as portal

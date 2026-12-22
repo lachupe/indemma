@@ -7,6 +7,7 @@ area: "bake/process"
 renamed_from: []
 owner: "unassigned"
 superseded_by: "ADR 0273"
+closed: "2026-12-12"
 ---
 
 # FIX.445 — Bake process: data files the Godot steps read are not stale inputs, and baked portal fields are dropped

@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 legacy_id: "FIX.264"
 owner: "unassigned"
+closed: "2026-10-24"
 ---
 
 # FIX.264 — Flat smooth stretched faces on the mountain slopes (8187 A Dangerous Road)

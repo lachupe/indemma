@@ -7,6 +7,7 @@ area: "rooms/sides"
 renamed_from: []
 owner: "unassigned"
 verified_before: "2026-12-02"
+closed: "2026-12-03"
 ---
 
 # FIX.439 — 11814's ruined walls are low enough to look passable

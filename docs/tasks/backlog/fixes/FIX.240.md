@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 legacy_id: "FIX.240"
 owner: "unassigned"
+closed: "2026-10-25"
 ---
 
 # FIX.240 — Escape closes older dialogs before a newer split scrollback

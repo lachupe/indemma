@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-27"
 ---
 
 # FIX.476 — Cave walls the words call clay, earth or natural rock get a built wall kit by culture: the words win

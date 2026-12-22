@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 legacy_id: "FIX.319"
 owner: "unassigned"
+closed: "2026-11-03"
 ---
 
 # FIX.319 — barrier_preload_smoke red under load (made 32-34, wants >40)

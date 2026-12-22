@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix/log"
 legacy_id: "FIX.215"
 owner: "unassigned"
+closed: "2026-11-11"
 ---
 
 # FIX.215 — Every line starts clean: end lines at GA and strip glued prompts before Line rules

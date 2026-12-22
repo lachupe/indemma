@@ -6,6 +6,7 @@ priority: "P2"
 area: "geometry/exits"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-10"
 ---
 
 # FIX.414 — Four legend homes in special_places LEGEND_HOMES are not legendhome in the layout (12917 west draws a cave hole)

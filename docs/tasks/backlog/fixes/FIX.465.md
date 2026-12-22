@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "7aed633a2bd5 2026-12-04"
 proven: "8876c97b1b79 2026-12-07 fixture_verbs_smoke,test_props_bake.py,test_props_seen_beyond_layer.py"
+closed: "2026-12-07"
 ---
 
 # FIX.465 — A fixed object (well, street-lamp, fireplace) is drawn twice, its model does nothing and it is offered as ground loot (FEAT.189 live fail)

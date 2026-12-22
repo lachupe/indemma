@@ -6,6 +6,7 @@ priority: "P3"
 area: "bake"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-12"
 ---
 
 # FIX.359 — The bake rewrites sea_mask.json without its _comment, format and made fields

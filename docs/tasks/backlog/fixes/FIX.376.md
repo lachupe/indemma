@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 covered_by: "FIX.798"
 superseded_by: "FIX.798"
+closed: "2026-12-12"
 ---
 
 # FIX.376 — Rooms named as hills drawn on flat land (Greenway hills, Small Hill by the Greyflood; MAPEDIT.350, 355, 366, 373, 415)

@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 legacy_id: "FIX.296"
 owner: "unassigned"
+closed: "2026-10-25"
 ---
 
 # FIX.296 — Rock lines along cliff edges and high hill rims (FEAT.91 follow-up)

@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 legacy_id: "FIX.293"
 owner: "unassigned"
+closed: "2026-11-02"
 ---
 
 # FIX.293 — Small Stone Bridge 13847: bridges flake where the deck meets the ground, and the brook the words put under a bridge is drawn

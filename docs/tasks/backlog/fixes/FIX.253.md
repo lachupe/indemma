@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 legacy_id: "FIX.253"
 owner: "unassigned"
+closed: "2026-10-22"
 ---
 
 # FIX.253 — test_store_check: temp git repo cleanup races (Directory not empty: github.git/objects), flaky in the gate

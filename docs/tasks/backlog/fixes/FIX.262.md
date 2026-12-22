@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 legacy_id: "FIX.262"
 owner: "unassigned"
+closed: "2026-10-24"
 ---
 
 # FIX.262 — Mountain-era regressions: census and repairs (marsh water, square lakes, great gates, a floating cave portal, weak marsh and shore grounds)

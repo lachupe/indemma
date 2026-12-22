@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-17"
 ---
 
 # FIX.389 — A hand 'none' on a side with a door is turned back to stone (house_model hole 2430 keeps its street wall)

@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 legacy_id: "FIX.316"
 owner: "unassigned"
+closed: "2026-12-12"
 ---
 
 # FIX.316 — Bug sweep 2026-10-28: the bugs a static review found in the bake, the rendering and the MMapper branch

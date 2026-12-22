@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-09"
 ---
 
 # FIX.410 — store.sh push from a checkout whose store.json is behind the store's pack head silently drops the newer files

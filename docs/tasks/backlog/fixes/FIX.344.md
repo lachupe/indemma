@@ -6,6 +6,7 @@ priority: "P2"
 area: "camera/land"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-27"
 ---
 
 # FIX.344 — The camera's line to the body goes through the land at 8223 (Mountain Peak) on release 2026-11-01g's land

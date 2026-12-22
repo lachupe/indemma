@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 covered_by: "FIX.794"
 superseded_by: "FIX.794"
+closed: "2026-12-12"
 ---
 
 # FIX.512 — Doors and exits: census of every way, every class fixed at its source

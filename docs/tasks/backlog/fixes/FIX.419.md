@@ -6,6 +6,7 @@ priority: "P2"
 area: "geometry/sides"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-09"
 ---
 
 # FIX.419 — The bank round a miniature's cell is too wide and doubles into two strands at a corner (105509)

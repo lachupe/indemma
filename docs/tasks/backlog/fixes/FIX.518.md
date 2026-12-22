@@ -6,6 +6,7 @@ priority: "P0"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-18"
 ---
 
 # FIX.518 — Ways down into instances drawn as a cave mouth (rocks and an upright dark opening) over the stairwell

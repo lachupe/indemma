@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 legacy_id: "FIX.256"
 owner: "unassigned"
+closed: "2026-10-22"
 ---
 
 # FIX.256 — place_by_hand apply: refuse or warn when a spec is older than the hand layer it would overwrite

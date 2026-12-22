@@ -6,6 +6,7 @@ priority: "P0"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-14"
 ---
 
 # FIX.495 — Bridge ends blocked by terrain: 118738 Weathered Narrow Bridge floats in a ravine, its north and south exits run into rock walls

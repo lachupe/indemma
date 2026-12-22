@@ -6,6 +6,7 @@ priority: "P2"
 area: "session/link"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-10-31"
 ---
 
 # FIX.329 — MumeLink.room_token() and server_token() print a wire id as "705.0": every id from a package goes through id_number()

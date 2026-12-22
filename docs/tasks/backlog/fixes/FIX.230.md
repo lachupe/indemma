@@ -6,6 +6,7 @@ priority: "P1"
 area: "tests/geometry"
 legacy_id: "FIX.230"
 owner: "unassigned"
+closed: "2026-10-16"
 ---
 
 # FIX.230 — sloping_runs_smoke red at Durin's Chimney: the shaft's void sides

@@ -6,6 +6,7 @@ priority: "P1"
 area: "bake"
 legacy_id: "FIX.320"
 owner: "unassigned"
+closed: "2026-10-31"
 ---
 
 # FIX.320 — BAKE.1 A bake is one folder: every baked file from BakeFolder.folder(), one heights.json parse, the lint over every baked name

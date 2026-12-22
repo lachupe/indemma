@@ -6,6 +6,7 @@ priority: "P2"
 area: "tools/tests"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-27"
 ---
 
 # FIX.416 — Quick gate: 33 python tests read files by path with no guard line, so a change never picks them

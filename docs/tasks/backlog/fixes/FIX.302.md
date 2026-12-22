@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 legacy_id: "FIX.302"
 owner: "unassigned"
+closed: "2026-11-27"
 ---
 
 # FIX.302 — City walls drawn where a room's words say a wall of jagged rocks: review every such placement

@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 legacy_id: "FIX.241"
 owner: "unassigned"
+closed: "2026-10-25"
 ---
 
 # FIX.241 — Innkeeper card: Rent seems dead, Rent now? stands beside it

@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 legacy_id: "FIX.237"
 owner: "unassigned"
+closed: "2026-10-25"
 ---
 
 # FIX.237 — Details dialog's examine reply fills the Log

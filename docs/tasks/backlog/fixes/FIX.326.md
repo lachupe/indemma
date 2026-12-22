@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 legacy_id: "FIX.326"
 owner: "unassigned"
+closed: "2026-10-31"
 ---
 
 # FIX.326 — test_quick_gate's serial-tests verifier test flaky under load (last-whole read before it was written)

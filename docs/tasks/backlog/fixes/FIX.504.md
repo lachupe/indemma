@@ -6,6 +6,7 @@ priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-12"
 ---
 
 # FIX.504 — Instance rooms under a higher storey: the frame land's cut covers their floor with flat soil (116948, 116951); the land never stands over a drawn room's floor

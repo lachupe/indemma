@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "c64ccb2d4e5f 2026-12-04"
 proven: "2bf649aadea6 2026-12-07 terrain_smoke"
+closed: "2026-12-07"
 ---
 
 # FIX.334 — terrain_smoke: a prop tree stands 0.27 sunk since release 2026-11-01a

@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 legacy_id: "FIX.260"
 owner: "unassigned"
+closed: "2026-12-12"
 ---
 
 # FIX.260 — Release bake loses the Gulf of Lhun's sea: a fresh sea_mask drops 104381, 104383, 110683

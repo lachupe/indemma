@@ -6,6 +6,7 @@ priority: "P0"
 area: "bake/water"
 legacy_id: "FIX.312"
 owner: "unassigned"
+closed: "2026-10-29"
 ---
 
 # FIX.312 — height_invariants: 7 water rooms off their floor (marsh rooms with a dry middle, lake rooms lifted by a dry point)

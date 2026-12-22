@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-09"
 ---
 
 # FIX.394 — Dry-stone wall runs read as pale flat boxes from above (posts #9e988a)

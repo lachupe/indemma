@@ -6,6 +6,7 @@ priority: "P1"
 area: "geometry/sides"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-09"
 ---
 
 # FIX.415 — The bake's bank side piece reads as loose orange boulders on grass; draw it as one low grassy earth bank

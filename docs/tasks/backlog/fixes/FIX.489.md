@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-29"
 ---
 
 # FIX.489 — HUD: the dark backdrop behind the portrait and the room info panel is laid twice (double-blackened where they overlap); remove the double, most likely the backdrop entirely

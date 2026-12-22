@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-02"
 ---
 
 # FIX.345 — Four test-rule reds: a named prop, a named counter, a missing bake file, a slow engine run

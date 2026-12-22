@@ -6,6 +6,7 @@ priority: "P2"
 area: "ground/ceilings"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-01"
 ---
 
 # FIX.333 — ceilings_smoke: room 63's side wall is 0.00 under the 8.33 ceiling since the landform audit

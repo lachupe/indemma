@@ -6,6 +6,7 @@ priority: "P2"
 area: "camera"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-12"
 ---
 
 # FIX.357 — Camera keep-out reading cost near mountains since FIX.344

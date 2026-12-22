@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-20"
 ---
 
 # FIX.490 — Hedges and trails: briar hedges drawn as low green mounds (and listed Drawn and Missing at once); a thin second trail drawn beside an already drawn path

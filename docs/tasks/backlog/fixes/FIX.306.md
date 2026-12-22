@@ -6,6 +6,7 @@ priority: "P2"
 area: "tests"
 legacy_id: "FIX.306"
 owner: "unassigned"
+closed: "2026-12-12"
 ---
 
 # FIX.306 — TEST.1: one Python test runner and a picker that reaches tests by imports, not words

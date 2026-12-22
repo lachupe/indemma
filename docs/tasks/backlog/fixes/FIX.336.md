@@ -6,6 +6,7 @@ priority: "P2"
 area: "tools/tests"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-12"
 ---
 
 # FIX.336 — test_native_cache's broken-kernel test fails after test_bake_speedups in one process (test order dependence)

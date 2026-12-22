@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-10"
 ---
 
 # FIX.401 — Red on main: smial_roofs_smoke, the Comfortable Smial model (2431) is smaller than its rooms

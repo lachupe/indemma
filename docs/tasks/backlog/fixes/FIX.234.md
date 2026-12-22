@@ -7,6 +7,7 @@ area: "fix"
 legacy_id: "FIX.234"
 owner: "unassigned"
 verified_before: "2026-12-02"
+closed: "2026-12-12"
 ---
 
 # FIX.234 — Details dialog: equipment hover card shows no stats; one item card everywhere

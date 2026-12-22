@@ -6,6 +6,7 @@ priority: "P2"
 area: "render/land"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-12"
 ---
 
 # FIX.449 — Lower storeys of a city: the world's land drawn dark and saw-toothed over them

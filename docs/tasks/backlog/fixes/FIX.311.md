@@ -6,6 +6,7 @@ priority: "P1"
 area: "performance/link"
 legacy_id: "FIX.311"
 owner: "unassigned"
+closed: "2026-10-31"
 ---
 
 # FIX.311 — PERF L1: the link's largest frame is a named constant set on the socket (no 1009 drop over 64 KiB)

@@ -6,6 +6,7 @@ priority: "P2"
 area: "geometry/sides"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-10"
 ---
 
 # FIX.417 — Rivendell-style walls of rooms wider than one cell stand off the shared stretch of the side (114 edges, e.g. 8037 south / 8040 north)

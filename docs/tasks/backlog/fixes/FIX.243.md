@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 legacy_id: "FIX.243"
 owner: "unassigned"
+closed: "2026-12-12"
 ---
 
 # FIX.243 — Action bar shows a 13th cell (the empty commands row) that does not fit

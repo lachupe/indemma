@@ -6,6 +6,7 @@ priority: "P2"
 area: "ways"
 legacy_id: "FIX.272"
 owner: "unassigned"
+closed: "2026-10-29"
 ---
 
 # FIX.272 — Way pieces drawn untextured on the land (steps, boulders, stones of ways up and down)

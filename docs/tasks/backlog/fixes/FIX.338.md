@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-17"
 ---
 
 # FIX.338 — The bridge at 104369's upper right is flaky: its ends do not sit on the new lower banks of the water work

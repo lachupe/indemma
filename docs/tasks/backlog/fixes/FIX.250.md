@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 legacy_id: "FIX.250"
 owner: "unassigned"
+closed: "2026-10-29"
 ---
 
 # FIX.250 — Stale code text the D6 docs writers found (notices, help, comments, docstrings)

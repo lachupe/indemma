@@ -6,6 +6,7 @@ priority: "P2"
 area: "bake/warp"
 legacy_id: "FIX.307"
 owner: "unassigned"
+closed: "2026-12-12"
 ---
 
 # FIX.307 — The warp anchors a place drawn as an instance at its icon, not at its rooms' MMapper cells (Rivendell, Tharbad)

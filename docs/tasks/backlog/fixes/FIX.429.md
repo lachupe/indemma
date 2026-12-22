@@ -6,6 +6,7 @@ priority: "P2"
 area: "rooms/12917"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-12"
 ---
 
 # FIX.429 — The Rests of Argonbar 12917 is broken: murals flicker, columns too massive, floating opening walls and a plank door outside, the hut off its ground

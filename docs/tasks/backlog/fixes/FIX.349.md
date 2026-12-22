@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-03"
 ---
 
 # FIX.349 — Immobile room objects (bulletin board, mailbox, chessboard, chests, sarcophagi, fountains) are offered as loot in "On the ground" with Grab all; they should offer their own verbs

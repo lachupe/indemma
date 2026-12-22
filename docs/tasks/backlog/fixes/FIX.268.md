@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 legacy_id: "FIX.268"
 owner: "unassigned"
+closed: "2026-10-25"
 ---
 
 # FIX.268 — Bake: natural faces stood straight on the cell line (one wandering face line for the planes stage's makers)

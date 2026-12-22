@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 legacy_id: "FIX.227"
 owner: "unassigned"
+closed: "2026-11-02"
 ---
 
 # FIX.227 — The Gulf's fishing hamlet (8 rooms) is one portal house at River Mouth 110714: not readable as a village, its ways in not seen

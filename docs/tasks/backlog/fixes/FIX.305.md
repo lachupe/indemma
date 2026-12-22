@@ -6,6 +6,7 @@ priority: "P2"
 area: "tests"
 legacy_id: "FIX.305"
 owner: "unassigned"
+closed: "2026-10-29"
 ---
 
 # FIX.305 — TEST.2: float_smoke samples 1000 cut quads in the map tier; serial tests run first

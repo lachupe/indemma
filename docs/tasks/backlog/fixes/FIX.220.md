@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 legacy_id: "FIX.220"
 owner: "unassigned"
+closed: "2026-11-03"
 ---
 
 # FIX.220 — Keyring contents never load: the On your keyring header

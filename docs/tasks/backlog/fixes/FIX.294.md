@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 legacy_id: "FIX.294"
 owner: "unassigned"
+closed: "2026-11-02"
 ---
 
 # FIX.294 — Mirrormere 16465/16466: a water room's side with a walkable exit to land gets an approachable shore, never a cliff

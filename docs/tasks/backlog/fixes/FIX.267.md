@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 legacy_id: "FIX.267"
 owner: "unassigned"
+closed: "2026-10-25"
 ---
 
 # FIX.267 — Bake: a lone room of water's reach ramped into the river below, the bed let down under it (7658 A Washed-out Trail class)

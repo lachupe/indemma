@@ -6,6 +6,7 @@ priority: "P3"
 area: "ui/offline"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-27"
 ---
 
 # FIX.421 — Offline: every movement goes through doors by default; door-blocking is a developer option

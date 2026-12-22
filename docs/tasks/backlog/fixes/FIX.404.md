@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-08"
 ---
 
 # FIX.404 — Red on main: band_line_smoke, too few natural borders to measure (premise stale after P2.2)

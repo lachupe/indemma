@@ -6,6 +6,7 @@ priority: "P1"
 area: "bake"
 legacy_id: "FIX.328"
 owner: "unassigned"
+closed: "2026-10-31"
 ---
 
 # FIX.328 — BAKE.17 One freshness answer: main's gate result by tree, the world pack by its sums, a stale note on landing

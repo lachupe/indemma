@@ -6,6 +6,7 @@ priority: "P2"
 area: "presentation/exits"
 legacy_id: "FIX.321"
 owner: "unassigned"
+closed: "2026-10-31"
 ---
 
 # FIX.321 — ONE WAY said where the way back exists but is only unmapped (about 95 false marks)

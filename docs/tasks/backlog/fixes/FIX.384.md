@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "a0d136938a9b 2026-12-04"
 proven: "8876c97b1b79 2026-12-07 test_native_ready.py,water_flume_smoke,water_sheet_smoke"
+closed: "2026-12-07"
 ---
 
 # FIX.384 — Tests: check worktree prerequisites once at the start of a run (native build, store pull, water bins) instead of 15 smokes going red

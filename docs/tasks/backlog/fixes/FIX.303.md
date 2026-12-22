@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 legacy_id: "FIX.303"
 owner: "unassigned"
+closed: "2026-10-28"
 ---
 
 # FIX.303 — World bake: the Arda warp fitted to hand-moved rooms (one moved room re-shapes the land map-wide)

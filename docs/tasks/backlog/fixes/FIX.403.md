@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-08"
 ---
 
 # FIX.403 — Red on main: side_kinds_smoke, the gate on 110579 south stands in no fence

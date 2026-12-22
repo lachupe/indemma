@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 legacy_id: "FIX.252"
 owner: "unassigned"
+closed: "2026-10-29"
 ---
 
 # FIX.252 — roads_smoke and segments_smoke fail on main: float32 gate tolerance; SideGaps.mark drops slivers

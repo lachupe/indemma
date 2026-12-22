@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 legacy_id: "FIX.229"
 owner: "unassigned"
+closed: "2026-10-16"
 ---
 
 # FIX.229 — The room info panel keeps the previous room's description (Low Rise 110631 shown with Ice Mound's text)

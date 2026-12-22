@@ -6,6 +6,7 @@ priority: "P2"
 area: "map"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-12"
 ---
 
 # FIX.378 — Mighty Tree Bridge drawn twice: flickers (MAPEDIT.413)

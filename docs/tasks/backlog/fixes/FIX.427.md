@@ -6,6 +6,7 @@ priority: "P2"
 area: "tools/landing"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-27"
 ---
 
 # FIX.427 — A detached job inherits its starter's locks: land.sh's queue lock held by the background import (40 min deadlock)

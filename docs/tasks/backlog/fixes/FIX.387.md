@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-29"
 ---
 
 # FIX.387 — MAPEDIT.270: the way down in the Tree House 1983 flickers; its arrow stands alone and the drop to 1982 is 2.3

@@ -6,6 +6,7 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-12"
 ---
 
 # FIX.408 — A Shack 108324: east and south sides drawn as hedge and fence, walls only west and north

@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-09"
 ---
 
 # FIX.422 — Cave holes (Pit/Rim) on flat ground sink wholly into the land or stand in water: rules_build_smoke red since the hole replaced the mouth

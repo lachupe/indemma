@@ -6,6 +6,7 @@ priority: "P2"
 area: "rooms/materials"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-11"
 ---
 
 # FIX.440 — Dunland village 13228: stone walls and cobbles inside, should be timber, wattle and earth

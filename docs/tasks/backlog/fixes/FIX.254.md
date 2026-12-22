@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 legacy_id: "FIX.254"
 owner: "unassigned"
+closed: "2026-10-22"
 ---
 
 # FIX.254 — MapWindow.renew: stale room without a view (room_moves_smoke flake)

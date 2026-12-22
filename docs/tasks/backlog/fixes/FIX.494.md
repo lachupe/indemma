@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-14"
 ---
 
 # FIX.494 — Moria: each step ~0.8 s (surround 436 ms, fill.warm 248 ms) and building the Moria space takes 6.6 s for 34 rooms

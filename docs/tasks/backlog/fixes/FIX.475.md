@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-12"
 ---
 
 # FIX.475 — Farm and pasture gates drawn as a stone wall with a secret slab: a fence line with a wooden field gate

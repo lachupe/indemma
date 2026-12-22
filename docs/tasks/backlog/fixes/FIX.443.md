@@ -6,6 +6,7 @@ priority: "P2"
 area: "bake/doors"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-12"
 ---
 
 # FIX.443 — Door names and exit kinds are not read by the edge bake: iron gates get a timber leaf

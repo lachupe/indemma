@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 legacy_id: "FIX.263"
 owner: "unassigned"
+closed: "2026-10-24"
 ---
 
 # FIX.263 — A river high in a walled channel over lower land beside it (8187 A Dangerous Road): the river must lie lowest

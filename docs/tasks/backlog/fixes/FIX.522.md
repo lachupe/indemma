@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-15"
 ---
 
 # FIX.522 — A gate is drawn as a gate in a wall, never the two-white-towers model

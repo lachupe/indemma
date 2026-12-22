@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-10"
 ---
 
 # FIX.406 — Red on main: big_places_smoke, the River Bottom cave is laid out as a miniature, not a hand-made instance

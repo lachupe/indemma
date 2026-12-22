@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-27"
 ---
 
 # FIX.423 — The horizon's job queue asks the pool about a finished task (Invalid Task ID, thousands of times in ground_audit_smoke)

@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 legacy_id: "FIX.225"
 owner: "unassigned"
+closed: "2026-10-25"
 ---
 
 # FIX.225 — Room panel shows the previous room's description (MAPEDIT.45 item 4)

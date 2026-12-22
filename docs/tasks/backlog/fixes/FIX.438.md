@@ -6,6 +6,7 @@ priority: "P2"
 area: "rooms/sides"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-12"
 ---
 
 # FIX.438 — From 11932 north towards 12079: no side, just transparent

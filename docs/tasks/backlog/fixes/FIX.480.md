@@ -6,6 +6,7 @@ priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-12"
 ---
 
 # FIX.480 — Instance rooms with no floor: 12815 Underground Cavern and the room south draw only walls; class check that every instance room has a floor

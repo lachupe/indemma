@@ -6,6 +6,7 @@ priority: "P2"
 area: "geometry/presentation"
 legacy_id: "FIX.232"
 owner: "unassigned"
+closed: "2026-12-12"
 ---
 
 # FIX.232 — Climbs, trees, slopes and ways up in open country stand proud of or sunk in the drawn ground (FIX.231's census)

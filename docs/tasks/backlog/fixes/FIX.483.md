@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 covered_by: "FIX.797"
 superseded_by: "FIX.797"
+closed: "2026-12-12"
 ---
 
 # FIX.483 — Grey slab door retired as a default way-in: too big, wrong material, does not open (12780, 13351, 12998, 12864); way-in from door name and both rooms' words

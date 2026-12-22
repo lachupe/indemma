@@ -6,6 +6,7 @@ priority: "P2"
 area: "bake"
 legacy_id: "FIX.304"
 owner: "unassigned"
+closed: "2026-10-29"
 ---
 
 # FIX.304 — BAKE.4: a stamp-resume hit gives the same surface as a miss; the mountains' field one cached step

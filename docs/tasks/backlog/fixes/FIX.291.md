@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 legacy_id: "FIX.291"
 owner: "unassigned"
+closed: "2026-10-29"
 ---
 
 # FIX.291 — A planes tile that fails fails the bake; verify reports the tiles

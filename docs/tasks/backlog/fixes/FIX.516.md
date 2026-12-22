@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-15"
 ---
 
 # FIX.516 — Mirrored code-built kit wall pieces drawn inside out (flicker in 5091)

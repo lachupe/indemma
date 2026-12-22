@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-17"
 ---
 
 # FIX.519 — Instance rooms with no ground: census of every instance room, every class fixed at its source

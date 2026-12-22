@@ -6,6 +6,7 @@ priority: "P2"
 area: "review/bake"
 legacy_id: "FIX.322"
 owner: "unassigned"
+closed: "2026-12-01"
 ---
 
 # FIX.322 — BAKE.19 — The Godot half of the bake: BakeAnswer and BakeLoad in src/map, no res://tests/ in a bake step, found refresh reuses its layout

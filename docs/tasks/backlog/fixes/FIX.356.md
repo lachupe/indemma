@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-03"
 ---
 
 # FIX.356 — Shop window on a fresh login: Yours says 'Inventory not known yet', the purse reads 0c, Mend and resize is blank

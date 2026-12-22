@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-09"
 ---
 
 # FIX.397 — Instance rooms: the land bake lays their sides in the world; tree rooms in instances lost their leaves
