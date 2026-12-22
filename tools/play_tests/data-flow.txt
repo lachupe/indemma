@@ -14,6 +14,9 @@ MUME's package reaches the engine's state
 a package given by hand is read like MUME's
   feed Char.Vitals {"hp":33}
   is 5s vitals.hp 33
+a value set by hand is the engine's own
+  set readers.vitals.vitals.hp 34
+  is 5s vitals.hp 34
 a package of the wrong shape is dropped with its reason
   feed Room.Chars.Set {"not":"a list"}
   expect 5s from=core bad-shape
@@ -21,7 +24,7 @@ a held link keeps the package until it is stepped
   hold
   world gmcp Char.Vitals {"hp":21}
   wait 1
-  is vitals.hp 33
+  is vitals.hp 34
   step
   is 5s vitals.hp 21
   go

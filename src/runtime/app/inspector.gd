@@ -268,7 +268,7 @@ func reach(path: String) -> Dictionary:
 
 func shown() -> Dictionary:
 	var fresh: Dictionary = {}
-	for tab: String in app.console.tabs():
+	for tab: String in app.console.tab_names():
 		var lines: ConsoleLines = app.console.store_of(tab)
 		var end: int = lines.dropped + lines.size()
 		var from: int = maxi(_told_to.get(tab, 0), lines.dropped)

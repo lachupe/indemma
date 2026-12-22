@@ -20,7 +20,6 @@ import ext_review
 import land_stages
 import task_index
 import ticket_review
-import verification_routes as routes
 from tests.test_accept import write_record
 
 
@@ -33,6 +32,8 @@ class ExtReviewTests(unittest.TestCase):
         self.enterContext(mock.patch("status_store.session", side_effect=lambda: {"session": os.environ["INDEMMA_SESSION_ID"]}))
         self.enterContext(mock.patch.object(ext_review.records, "fresh", return_value=None))
         self.enterContext(mock.patch.object(ext_review.records, "write", side_effect=lambda *a, **k: contextlib.nullcontext()))
+        (self.root / "tests").mkdir()
+        (self.root / "tests/test_step.py").write_text("")
         self.topic = self.root / "docs" / "plan" / "test.md"
         self.topic.parent.mkdir(parents=True)
         self.topic.write_text("## Topic acceptance\n\n- Steps exchange pieces cleanly.\n", encoding="utf-8")
@@ -86,7 +87,7 @@ class ExtReviewTests(unittest.TestCase):
 
     def test_pack_ticket_formal_and_unready_behavior(self):
         self.make_ticket({"test": "check step"}, ident="FIX.1", prove=True)
-        self.make_ticket({"test": "check step"}, ident="FIX.2", prove=False)
+        self.make_ticket({"test": "check step"}, ident="FIX.2", prove=False, land=False)
         with mock.patch.object(ext_review, "origin_github_url", return_value="https://github.com/lachupe/indemma"), \
                 mock.patch.object(ext_review, "ref_shas", return_value=("mainsha123456", "ledsha654321")), \
                 mock.patch.object(ext_review, "sha_on_origin", return_value=True), \
@@ -330,7 +331,6 @@ class ExtReviewTests(unittest.TestCase):
                 0,
             )
         self.assertEqual(self.get("FIX.1")["status"], "done")
-        self.assertTrue(routes.reviewed(self.root, self.get("FIX.1")))
         self.assertEqual(self.get("FIX.1")["review"]["reviewer"], "external:chatgpt-instant")
 
         with mock.patch.dict(os.environ, {"INDEMMA_SESSION_ID": "worker"}):

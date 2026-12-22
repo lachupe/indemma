@@ -12,6 +12,7 @@ from tools.play_server import attendance, wire
 HOST, PORT = "mume.org", 4242
 LINES_PER_WINDOW, WINDOW_S = 20, 10.0
 LEAVE_S = 600.0
+ATTENDANCE_EVERY_S = 1.0
 DEAD_LINK = ((socket.SO_KEEPALIVE, 1, socket.SOL_SOCKET), (socket.TCP_KEEPIDLE, 20, socket.IPPROTO_TCP), (socket.TCP_KEEPINTVL, 10, socket.IPPROTO_TCP),
              (socket.TCP_KEEPCNT, 3, socket.IPPROTO_TCP), (socket.TCP_USER_TIMEOUT, 40000, socket.IPPROTO_TCP))
 
@@ -26,6 +27,8 @@ ENDING = {"rent", "quit", "yes"}
 BARE_ONLY = {"practice", "prac", "who"}
 CLIENT_LINES = {"change viewer external"}
 MENU_WORDS = {"list", "li", "menu", "quit"}
+ONE_LINE = re.compile(r"[\x00-\x1f\x7f-\x9f\u2028\u2029]")
+IN_THE_GAME = ("char.", "room.")
 QUIET_PACKAGES = ("core.hello", "core.supports.", "core.keepalive", "core.ping", "mume.client.xml", "external.discord.")
 
 
@@ -33,11 +36,14 @@ class Guard:
     def __init__(self, attended=attendance.read, clock=time.monotonic):
         self.attended, self.clock = attended, clock
         self.phase, self.tail, self.lines, self.alone_since = "greeting", "", [], None
+        self.until, self.left = None, False
         self.private = {}
 
     def heard(self, kind, value):
-        if kind == "block" and value[0] == wire.GMCP and wire.package_of(value[1])[0].lower() == "char.name":
-            self.phase = "playing"
+        if kind == "block" and value[0] == wire.GMCP:
+            package = wire.package_of(value[1])[0].lower()
+            if package == "char.name" or (self.phase == "menu" and package.startswith(IN_THE_GAME)):
+                self.phase = "playing"
         if kind != "text":
             return
         self.tail = (self.tail + value.decode("utf-8", "replace"))[-400:]
@@ -46,7 +52,7 @@ class Guard:
             self.phase = "name"
         elif last.endswith(("password:", "pass phrase:")) and self.phase != "playing":
             self.phase = "password"
-        elif last.endswith("account>"):
+        elif last.endswith("account>") and (self.phase != "playing" or last.rpartition("\n")[2].strip() == "account>"):
             self.phase = "menu"
 
     def recorded(self, shown):
@@ -67,38 +73,55 @@ class Guard:
     def shown(self, line):
         return {"greeting": "<account>", "name": "<account>", "password": "<pass phrase>", "checking": "<pass phrase>"}.get(self.phase, line)
 
-    def refusal(self, line):
+    def look(self):
         present = self.attended()
-        words = line.strip().lower().split()
         if present is not None:
-            self.alone_since = None
-        else:
+            self.until, self.alone_since, self.left = present.get("until"), None, False
+        elif self.alone_since is None:
+            over = max(0.0, time.time() - self.until) if self.until is not None else LEAVE_S
+            self.alone_since, self.left = self.clock() - over, True
+        return present
+
+    def just_left(self):
+        self.look()
+        left, self.left = self.left, False
+        return left and self.phase == "playing"
+
+    def refusal(self, line):
+        return self.why_not(line) or self.pace()
+
+    def why_not(self, line):
+        present = self.look()
+        words = line.strip().lower().split()
+        if ONE_LINE.search(line):
+            return "a line holds a control character: one command goes in one line of plain text"
+        if ";" in line and self.phase not in ("name", "password"):
+            return "a line holds `;`: one command at a time"
+        if present is None:
             if self.phase == "playing" and words and words[0] in self.leaving():
-                return self.pace()
+                return ""
             return "nobody attends: MUME forbids a character that acts without its player, so nothing is typed to mume.org"
         if self.phase in ("name", "password"):
-            return self.pace()
+            return ""
         if self.phase in ("greeting", "checking"):
             return "MUME has not asked for anything yet: one answer to each prompt"
         if self.phase == "menu":
             if not words or words[0] in MENU_WORDS:
-                return self.pace()
+                return ""
             if words == ["play", present["character"].lower()]:
-                return self.pace()
+                return ""
             return "at the account menu only list, menu, quit and play %s pass" % present["character"]
         if " ".join(words) in CLIENT_LINES:
-            return self.pace()
+            return ""
         if words and words[0] not in LOOKING | MOVING | HANDLING | LEAVING | set(present.get("allow", [])):
             return "'%s' is not on the live list; the player allows it with attend --allow=%s" % (words[0], words[0])
         if len(words) > 1 and words[0] in BARE_ONLY:
             return "'%s' passes only without a word after it" % words[0]
         if len(words) > 1 and words[0] == "drop" and "all" in words[1]:
             return "dropping everything does not pass"
-        return self.pace()
+        return ""
 
     def leaving(self):
-        if self.alone_since is None:
-            self.alone_since = self.clock()
         return LEAVING if self.clock() - self.alone_since < LEAVE_S else ENDING
 
     def package_refusal(self, name):
@@ -124,22 +147,27 @@ class Relay:
         self.host, self.port, self.tls = host, port, tls
         self.guard = guard or Guard(attended=functools.partial(attendance.read, session))
         self.upstream, self.record, self.client, self.refused = None, None, None, 0
-        self.partial, self.heard_at = b"", 0.0
+        self.partial, self.heard_at, self.opening = b"", 0.0, False
 
     async def serve(self, reader, writer, record):
-        if self.upstream is not None:
+        if self.upstream is not None or self.opening:
             record.add("guard", {"refused": "a client", "why": "the last connection to mume.org is still open"})
             writer.close()
             return
         self.record, self.client, self.partial = record, writer, b""
         self.guard.phase, self.guard.tail = "greeting", ""
         context = ssl.create_default_context() if self.tls else None
-        mume, self.upstream = await asyncio.wait_for(
-            asyncio.open_connection(self.host, self.port, ssl=context, server_hostname=self.host if self.tls else None), 15)
+        self.opening = True
+        try:
+            mume, self.upstream = await asyncio.wait_for(
+                asyncio.open_connection(self.host, self.port, ssl=context, server_hostname=self.host if self.tls else None), 15)
+        finally:
+            self.opening = False
         for option, value, level in DEAD_LINK:
             self.upstream.get_extra_info("socket").setsockopt(level, option, value)
         self.heard_at = time.monotonic()
         listening = asyncio.create_task(self.hear(mume))
+        watching = asyncio.create_task(self.watch_attendance())
         try:
             inbound = wire.Splitter()
             while self.upstream is not None:
@@ -159,6 +187,13 @@ class Relay:
                 await self.close()
                 listening.cancel()
                 await asyncio.gather(listening, return_exceptions=True)
+            watching.cancel()
+
+    async def watch_attendance(self):
+        while self.upstream is not None:
+            if self.guard.just_left():
+                self.record.add("guard", {"attendance": "over", "why": "the character is still in the game: for ten minutes only the way out passes, then rent and quit"})
+            await asyncio.sleep(ATTENDANCE_EVERY_S)
 
     async def hear(self, mume):
         inbound = wire.Splitter()
@@ -192,6 +227,9 @@ class Relay:
                 line, self.partial = self.partial.split(b"\n", 1)
                 self.line(line.decode("utf-8", "replace").strip("\r"), "client")
             return
+        if kind == "block" and value[0] == wire.IAC:
+            self.refuse("telnet", "no telnet option is numbered 255", "client")
+            return
         if kind == "block" and value[0] == wire.GMCP:
             name = wire.package_of(value[1])[0]
             why = self.guard.package_refusal(name)
@@ -220,6 +258,9 @@ class Relay:
         self.guard.sent(words)
         self.upstream.write(wire.text(words + "\r\n"))
         return ""
+
+    def passes(self, words):
+        return "" if self.guard.why_not(words) else "this line would pass: %s" % self.guard.shown(words)
 
     def status(self):
         present = self.guard.attended()

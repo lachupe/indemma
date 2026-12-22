@@ -7,6 +7,7 @@ import os
 import shutil
 import sys
 import tempfile
+import time
 import unittest
 from unittest import mock
 
@@ -141,19 +142,49 @@ class Guarding(unittest.TestCase):
         self.assertFalse(self.guard(None, "name").package_refusal("Core.Supports.Set"))
 
     def test_lapsed_attendance_leaves_only_the_way_out(self):
-        guard = self.guard(None, "playing")
+        guard = self.left_at(0.0)
         self.assertFalse(guard.refusal("rent"))
         self.assertFalse(guard.refusal("north"))
         self.assertTrue(guard.refusal("get all"))
 
-    def test_the_way_out_does_not_stay_open(self):
-        now = {"s": 0.0}
-        guard = relay.Guard(attended=lambda: None, clock=lambda: now["s"])
+    def left_at(self, seconds_ago):
+        present = {"now": {"character": "Tester", "allow": [], "until": time.time() - seconds_ago}}
+        guard = relay.Guard(attended=lambda: present["now"], clock=lambda: 0.0)
         guard.phase = "playing"
-        self.assertFalse(guard.refusal("north"))
-        now["s"] = relay.LEAVE_S + 1
-        self.assertTrue(guard.refusal("north"))
-        self.assertFalse(guard.refusal("rent"))
+        guard.look()
+        present["now"] = None
+        return guard
+
+    def test_the_way_out_closes_ten_minutes_after_the_player_left(self):
+        self.assertFalse(self.left_at(relay.LEAVE_S - 5).refusal("north"))
+        late = self.left_at(relay.LEAVE_S + 5)
+        self.assertTrue(late.refusal("north"))
+        self.assertFalse(late.refusal("rent"))
+
+    def test_the_end_of_attendance_is_told_once(self):
+        guard = self.left_at(0.0)
+        self.assertTrue(guard.just_left())
+        self.assertFalse(guard.just_left())
+
+    def test_one_line_is_one_command(self):
+        present = {"character": "Tester", "allow": ["cast"]}
+        for between in ("\n", "\r", "\r\n", "\0", "\b", "\x1b", "\x85", "\u2028", ";"):
+            line = "%s" + between + "kill bob"
+            self.assertTrue(self.guard(present, "playing").refusal(line % "look"), repr(between))
+            self.assertTrue(self.guard(present, "menu").refusal(line % "list"), repr(between))
+            self.assertTrue(self.left_at(0.0).refusal(line % "yes"), repr(between))
+        for phase in ("name", "password"):
+            self.assertTrue(self.guard(present, phase).refusal("tester\nkill bob"), phase)
+        self.assertFalse(self.guard(present, "password").refusal("a;b"))
+
+    def test_the_account_prompt_ends_play_only_on_a_line_of_its_own(self):
+        guard = self.guard({"character": "Tester", "allow": []}, "playing")
+        guard.heard("text", b"Bob says: Account>")
+        self.assertEqual(guard.phase, "playing")
+        guard.heard("text", b"\r\nGoodbye.\r\nAccount> ")
+        self.assertEqual(guard.phase, "menu")
+        guard.heard("block", (wire.GMCP, b'Char.Vitals {"hp":1}'))
+        self.assertEqual(guard.phase, "playing")
 
     def test_words_heard_in_the_game_do_not_open_the_login(self):
         guard = self.guard({"character": "Tester", "allow": []}, "playing")
@@ -186,6 +217,7 @@ class Guarding(unittest.TestCase):
         guard = self.guard({"character": "Tester", "allow": []}, "playing")
         answers = [guard.refusal("look") for _ in range(relay.LINES_PER_WINDOW + 1)]
         self.assertFalse(any(answers[:-1]))
+        self.assertFalse(guard.why_not("look"))
         self.assertIn("flood", answers[-1])
 
 
@@ -268,6 +300,43 @@ class Playing(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(world.session.state, "name")
         self.assertFalse((await one.answer({"command": "login"}))["ok"])
         self.assertFalse((await one.answer({"command": "line " + stand_in.ACCOUNT}))["ok"])
+        self.assertTrue((await one.answer({"command": "refused " + stand_in.ACCOUNT}))["ok"])
+
+    async def test_a_second_line_inside_a_command_never_reaches_mume(self):
+        world, one, attended, client = await self.live({"character": "Tester", "allow": [], "until": time.time() + 60})
+        await client.log_in()
+        client.send("play tester")
+        await client.until("The Inn")
+        self.assertFalse((await one.answer({"command": "refused look"}))["ok"])
+        self.assertFalse((await one.answer({"command": "line look\nsay hello"}))["ok"])
+        client.writer.write(b"look\rsay hello\r\n")
+        await client.until("control character")
+        attended["now"] = None
+        await asyncio.sleep(1.5 * relay.ATTENDANCE_EVERY_S)
+        self.assertTrue(any(e.get("attendance") == "over" for e in one.record.entries))
+        self.assertFalse((await one.answer({"command": "line yes\nsay hello"}))["ok"])
+        self.assertFalse(any("say hello" in e.get("text", "") for e in one.record.entries if e["from"] in ("client", "server")))
+        one.told_to_end()
+        await asyncio.sleep(0.1)
+        self.assertFalse(one.stopped.is_set())
+        self.assertTrue((await one.answer({"command": "line rent"}))["ok"])
+        self.assertTrue((await one.answer({"command": "expect 2s Account>"}))["ok"])
+
+    async def test_a_session_with_a_command_under_way_is_not_idle(self):
+        one = await self.run_server("i", "stand-in", small_world())
+        with mock.patch.object(server, "IDLE_S", 0.2):
+            waiting = asyncio.create_task(one.answer({"command": "expect 1s never said"}))
+            await asyncio.sleep(0.5)
+            self.assertFalse(one.idle())
+            await waiting
+            self.assertFalse(one.idle())
+            await asyncio.sleep(0.3)
+            self.assertTrue(one.idle())
+
+    async def test_a_wrong_word_gets_an_answer(self):
+        one = await self.run_server("w", "stand-in", small_world())
+        for command in ("watch limit=many", "world raw zz", "refused look"):
+            self.assertFalse((await one.answer({"command": command}))["ok"], command)
 
     async def test_attended_play_keeps_secrets_out_of_the_record_and_never_ends_linkless(self):
         world, one, attended, client = await self.live({"character": "Tester", "allow": []})
@@ -437,6 +506,8 @@ class Story(unittest.TestCase):
         self.assertEqual(self.told(**{"from": "core"}, package="A.B", kept=False, why="bad-json"), ("dropped", "A.B: bad-json"))
         self.assertEqual(self.told(**{"from": "test"}, test="failed x | two: `is a b`: it is c"), ("failed", "two: `is a b`: it is c"))
         self.assertIsNotNone(self.told(**{"from": "core"}, changed={"broken": 3}))
+        self.assertEqual(self.told(**{"from": "guard"}, attendance="over", why="the way out alone"), ("session", "the way out alone"))
+        self.assertEqual(self.told(**{"from": "server"}, kept="rent first " * 9), ("session", "rent first " * 9))
 
 
 class Mcp(unittest.TestCase):

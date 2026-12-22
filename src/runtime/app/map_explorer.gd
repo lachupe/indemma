@@ -199,7 +199,7 @@ func render_snapshot() -> Dictionary:
 		"cache": window.cache.counters(), "play": play_snapshot(),
 		"props": GraphicsSettings.live_prop_detail(),
 		"tree_shadows": GraphicsSettings.live_tree_shadows(), "cascades": GraphicsSettings.live_cascades(),
-		"land_detail": GraphicsSettings.live_land_detail(), "clouds_drawn": lighting.dome.clouds,
+		"land_detail": GraphicsSettings.live_land_detail(),
 		"warming": lighting.feature_warm.groups() if lighting.feature_warm.running() else PackedStringArray()})
 	return context
 

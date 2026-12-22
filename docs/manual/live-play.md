@@ -113,10 +113,16 @@ What the relay holds to, whatever the client or its interface sends:
 - in the game only looking, moving, handling single items and leaving pass, by whole word, so an abbreviation of anything
   else is refused. Speech, fighting, trade and `drop all` need `--allow` where they pass at all;
 - `change viewer external` passes: the client sends that one line at every login;
+- one command in one line: a control character or a `;` inside it is refused, so nothing rides behind an allowed word;
 - one answer to each login prompt, at most 20 lines in 10 seconds;
-- when the attendance ends, only the way out passes: moving for ten more minutes, then `rent` and `quit` alone;
+- when the attendance ends the record says so, and only the way out passes: moving for ten minutes from that moment, then `rent` and
+  `quit` alone;
 - when the client dies in the game the relay keeps the connection: finish with `do "line rent"`. `stop` refuses while the
   character is in the game.
+- the first request of the system to end it is only recorded while the character is in the game; a second one, or `stop linkless`, leaves
+  the character there without a link. `refused LINE` asks whether the relay would hold a line back and sends nothing;
+- trade opens only by the player's own `--allow=buy` or the like. Allowed trades (2026-11-02): buying and selling the cheapest shop
+  items and selling his shield; list every trade made.
 
 The login file is `<storage>/play-test/login.env` (`account=`, `password=`); never print, copy or commit it.
 

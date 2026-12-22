@@ -10,7 +10,7 @@ description: >-
 
 # Import a Meshy kit
 
-Runs: a fresh Sonnet worker; the culture and kinds decided in the session ([agent workflow, "Fresh agents and models"](../../../docs/agent-workflow.md#fresh-agents-and-models)).
+Runs: an Opus subsession; the culture and kinds decided in the session ([agent workflow, "Fresh agents and models"](../../../docs/agent-workflow.md#fresh-agents-and-models)).
 
 Request row: a kit item that fills a row of docs/model-requests.md sets it `installed` (or `pack-covered` when an existing item meets it); items no row asked for need none.
 
@@ -39,4 +39,4 @@ meshy` prints it on this machine; never write a machine's path into a catalogue;
    `Changelog:` trailer directly above Co-Authored-By (never edit CHANGELOG.md), then hand over "PLEASE LAND branch @ SHA"
    (skill indemma-gate-and-hand-over).
 
-**Textures (FEAT.148, PERF.47):** every picture a model brings imports VRAM-compressed with mipmaps, a normal map as a normal map, BC7 where `tools/texture_imports.py` names it (banners, foliage cards); lossless only under `assets/ui/` and a listed 2D folder, never a picture drawn in 3D (an orphan `<Model>_Image_N` beside a `.glb` counts as one): one a `.glb` or `.gltf` names (extracted or by uri), or one a material or shader in the 3D code loads; the few lossless exceptions are `KEPT_LOSSLESS`, each with its reason. After the import run `python3 tools/texture_imports.py check` (`fix` repairs the `.import` files); `tools/store.sh push` refuses a pack that breaks it.
+Textures: follow [Textures in indemma-manage-assets](../indemma-manage-assets/SKILL.md#textures) after the import.

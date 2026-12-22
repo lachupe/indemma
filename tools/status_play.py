@@ -57,6 +57,8 @@ def lines(storage, session: str, since: int) -> dict | None:
             continue
         if isinstance(entry, dict):
             found.append({**entry, "story": play_story.told(entry)})
+    if not end and len(data) == CHUNK:
+        end = len(data)
     return {"lines": found, "next": min(since, size) + end, "more": min(since, size) + end < size and end > 0}
 
 

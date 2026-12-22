@@ -3,6 +3,7 @@ from __future__ import annotations
 import base64
 import json
 import os
+import re
 import shutil
 import socket
 import subprocess
@@ -28,7 +29,7 @@ React: react NAME [from=WHO] /PATTERN/ do COMMAND | unreact NAME | reactions | n
 The stand-in: world text WORDS | world gmcp PACKAGE JSON | world person NAME | world room ID | world void | world raw HEX
               world before|ahead|behind COMMAND LINE (spam around the next answer to it: with a prompt of its own, or in the answer's block)
               world drop-link | world replay FILE
-MUME: attended (is the player here?) | line TEXT (with the client gone)        The end: stop"""
+MUME: attended (is the player here?) | refused LINE (would the relay hold it back? nothing is sent) | line TEXT (with the client gone)        The end: stop"""
 
 
 def storage():
@@ -53,6 +54,8 @@ def request(name, command, timeout=server.READY_S + 60):
 
 
 def start(name, world="stand-in", pictures=False, size="1600x900"):
+    if not re.fullmatch(r"[A-Za-z0-9-]{1,60}", name):
+        return {"ok": False, "error": "name a session with letters, digits and -"}
     if request(name, "status", 10)["ok"]:
         return {"ok": False, "error": "a play server named %s runs already" % name}
     folder = os.path.join(storage(), "play-server", "%s-%s" % (time.strftime("%Y%m%d-%H%M%S"), name))

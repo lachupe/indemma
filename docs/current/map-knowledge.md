@@ -1,6 +1,6 @@
 ---
 status: current
-checked: 2026-10-30
+checked: 2026-12-21
 ---
 # Map knowledge
 
@@ -18,7 +18,7 @@ leave behind. The bake that turns some of it into land is in [bake-pipeline.md](
 | `tools/place_readings_apply.py`, `tools/place_readings_land.sh` | What stored place readings would change, in batches; the batch check and landing |
 | `tools/reading_targets.py`, `tools/sides_findings.py` | The rooms worth a sides reading and why; findings checked against neighbours |
 | `tools/proofreading_rules_probe.gd`, `tools/proofreading_rules.py` | Today's rules' answers per room; joined with the readings into disagreement classes |
-| `tools/readings_*.py` | Generators of the `data/overlays/readings_*.json` layers; `readings_dryrun_*.py` and `readings_stats.py` write reports only |
+| `tools/readings_*.py` | Generators of the `data/overlays/readings_*.json` layers |
 | `bake/facts/terrain_facts.py` | The bake's knowledge layer (step 1t): facts on rooms' heights from area masks (1m) and `layout_elevation` pieces (3l) |
 | `tools/pandora_match.py`, `tools/pandora_place.py` | Pandora rooms matched to MMapper's; an area's first positions seeded from Pandora |
 | `tools/pandora_spaces.py`, `bake/tools/pandora_survey.py` | The client's layout ported to Python (place readings use it), a survey of the Pandora map |
@@ -41,7 +41,6 @@ leave behind. The bake that turns some of it into land is in [bake-pipeline.md](
 | `data/overlays/readings_*.json`, `relief_*.json`, `pandora_seed.json`, `places_envelopes.json` | Generated shipped layers |
 | `data/overlays/found.json` | The found layer |
 | `data/world/{pandora_areas,terrain_facts,terrain_facts_hand,relief,relief_hand,relief_reading_sides}.json` | Areas, facts, the relief reading and hand files (the area masks are step 1m's pieces) |
-| `data/world/reading_facts.json` | Readings' facts map-wide, gitignored, made before every bake |
 
 ## Room readings
 
@@ -124,7 +123,7 @@ in world units, `sigma`, `source`, `evidence`, `rev` and `area`.
   step 3l `layout_elevation` pieces; sigma 1.5). Pandora gives no fact (it seeds positions only, below).
 - `data/world/terrain_facts_hand.json` is the user's: `height` pins, `veto` of a fact id, own `facts`. The tool never writes it.
 - The readings' facts of every room (`reading_facts()`, area `*`) are the bake's reading facts step on the piece store:
-  `bake/facts/transform_facts.py` writes `data/world/reading_facts.json` for the bake's first solve (no `map` stamp, no `rev`; ADR 0256).
+  `bake/facts/transform_facts.py` puts them as `fact` pieces for the bake's first solve (ADR 0256).
 - The bake applies an area's facts per its `kind`: a `local_space` area's rooms leave the land; a `surface` area is
   solved again from the hand's lines and the word facts, starting from the first solve with the readings in it
   (`bake/land/knowledge.py`, `area_solve.py`). The readings pass holds only the river channel: no area is held from
@@ -167,7 +166,7 @@ from it and lists the exits that are climbs. Model readings it was given are kep
 - `data/world/relief_hand.json` corrects single rooms. `relief_reading_sides.json` (from `relief_reading_sides.py`)
   gives it the readings' rises.
 - `relief_show.py` draws maps and profiles into `store_paths.reports('relief/<area>')`.
-- Its rounds also made client rules for cliffs: `MapRoomView.face_look()`, `build_cliff()`, the relief light, and the
+- Its rounds also made client rules for cliffs: `RoomFaces.face_look()`, `build_cliff()`, the relief light, and the
   cliff rock in the country's palette. See room-rendering.md.
 
 ## Zone scouting
@@ -278,8 +277,7 @@ What git and the store do not hold, so these steps cannot yet be repeated exactl
   only on the second machine (storage/readings), going into the store's `readings-runs/` folder (`tools/store.sh push --only=readings-runs`, read in place). `readings_skies.py` and `town_roofs.py`
   exit with "missing input" without them;
 - the older prompt versions (rr-2..rr-5, sd-1, the relief and cloud prompts): only in git history; `data/world/readings/`
-  holds the current ones;
-- a `map_analysis.py check-inputs` and a kit page with each step's command: not written.
+  holds the current ones.
 
 ## How to verify
 
@@ -288,8 +286,9 @@ What git and the store do not hold, so these steps cannot yet be repeated exactl
 | `python3 -m unittest tests.test_room_reading tests.test_terrain_facts tests.test_terrain_facts_readings tests.test_relief_read tests.test_relief_show tests.test_relief_reading_sides tests.test_place_readings_apply` | `python_unittests` |
 | `tests/test_readings_*.py` (one per layer) | `python_unittests` |
 | `tests.test_pandora_{match,place}`, `tests.test_place_reading`, `tests.test_cloud_*` | On demand (`tests/python_on_demand.txt`) |
-| `found_tool_smoke`, `found_ids_smoke`, `found_review_smoke`, `found_stale_smoke`, `rule_settings_smoke`, `terrain_facts_smoke`, `terrain_facts_layer_smoke`, `zone_scout_smoke`, `look_sky_smoke`, `cliff_face_smoke`, `relief_scale_smoke` | fast tier |
-| `found_fresh_smoke`, `found_equivalence_smoke`, `found_live_area_smoke`, `found_land_smoke`, `readings_rule_fixes_smoke`, `readings_places_smoke` | map tier |
+| `found_tool_smoke`, `found_ids_smoke`, `found_review_smoke`, `found_stale_smoke`, `rule_settings_smoke`, `terrain_facts_smoke`, `zone_scout_smoke`, `look_sky_smoke`, `cliff_face_smoke`, `relief_scale_smoke` | fast tier |
+| `found_equivalence_smoke` | nightly tier |
+| `found_fresh_smoke`, `found_live_area_smoke`, `terrain_facts_layer_smoke`, `readings_rule_fixes_smoke`, `readings_places_smoke` | map tier |
 | `python3 -m bake.layout_py.found_fresh --status [--map=MAP]` | By hand: fresh or stale, and why |
 
 ## History

@@ -57,7 +57,7 @@ def plan(root: Path, base: str, branches: list[str]) -> dict[str, list[str]]:
     branch that adds them)."""
     import task_index  # noqa: PLC0415
     import verify_tickets  # noqa: PLC0415
-    rows = {row["id"]: row for row in task_index.load(root)}
+    rows = task_index.by_id(task_index.load(root))
     out: dict[str, list[str]] = {}
     for branch in branches:
         for ident in land_stages.fixes(root, base, f"origin/{branch}"):
@@ -100,6 +100,22 @@ def all_rooms(doc: dict) -> list[str]:
     return sorted(rooms)
 
 
+FORMAT_KEY = "_format"
+
+
+def comparable(before: dict, after: dict) -> bool:
+    """Whether two print documents were made by the same print format (tools/room_fingerprint.gd writes FORMAT_KEY: a
+    widening of what a room's print covers changes it). Prints of two formats say nothing about a change: no word."""
+    return before.get(FORMAT_KEY) == after.get(FORMAT_KEY)
+
+
+def forget(out: Path, idents) -> None:
+    """Remove the stored word of each ticket: a landing that cannot judge a ticket leaves no older word standing for
+    changed(), capture and apply to read."""
+    for ident in idents:
+        (out / f"{ident}.json").unlink(missing_ok=True)
+
+
 def digest(lines) -> str:
     """A room's print in a few characters (a trial's and a landing's prints are compared by it)."""
     import hashlib  # noqa: PLC0415
@@ -112,6 +128,9 @@ def judge_tied(tied: dict[str, dict], before: dict, after: dict, sha: str, out: 
     id -> {"root", "changed", "rooms", "prints"}; each also written to out/<ID>.json (what capture and apply read)."""
     out.mkdir(parents=True, exist_ok=True)
     result = {}
+    if not comparable(before, after):
+        forget(out, [ident for ident, entry in tied.items() if landed_tips is None or entry.get("tip") in landed_tips])
+        return result
     for ident, entry in tied.items():
         if landed_tips is not None and entry.get("tip") not in landed_tips:
             continue
@@ -120,7 +139,7 @@ def judge_tied(tied: dict[str, dict], before: dict, after: dict, sha: str, out: 
             continue
         per_room = {room: before.get(room) != after.get(room) for room in printed}
         doc = {"landed": sha, "changed": any(per_room.values()), "rooms": per_room, "root": entry["root"],
-               "package": package, "prints": {room: digest(after.get(room)) for room in printed}}
+               "tip": entry.get("tip"), "package": package, "prints": {room: digest(after.get(room)) for room in printed}}
         (out / f"{ident}.json").write_text(json.dumps(doc) + "\n")
         result[ident] = doc
     return result
@@ -266,7 +285,7 @@ def add_sides(print_file: Path, side_bin: Path) -> int:
     from bake.tools import place_walls_census
     prints = json.loads(print_file.read_text())
     head, rec = place_walls_census.read_pieces(str(side_bin))
-    lines = side_lines(head, rec, set(prints))
+    lines = side_lines(head, rec, set(prints) - {FORMAT_KEY})
     for room, extra in lines.items():
         prints[room] = list(prints[room]) + extra
     print_file.write_text(json.dumps(prints, indent=1, sort_keys=True) + "\n")
@@ -278,6 +297,9 @@ def judge(planned: dict[str, list[str]], before: dict, after: dict, sha: str, ou
     """Write out/<ID>.json per ticket (of `landed`, when given) whose rooms were printed; ticket -> changed."""
     out.mkdir(parents=True, exist_ok=True)
     result = {}
+    if not comparable(before, after):
+        forget(out, [ident for ident in planned if landed is None or ident in landed])
+        return result
     for ident, rooms in planned.items():
         if landed is not None and ident not in landed:
             continue
@@ -312,6 +334,9 @@ def trial(name: str, world: Path, branches: list[str], base: str = "origin/main"
         print(f"trial: a print failed ({folder})", file=sys.stderr)
         return 1
     before, after = (json.loads((folder / f).read_text()) for f in ("before.json", "after.json"))
+    if not comparable(before, after):
+        print("trial: the two prints are of different formats: no word")
+        return 0
     judged = judge_tied(entries, before, after, f"trial:{name}", folder / "judged", package=name)
     keep_trial(name, judged)
     for ident, doc in sorted(judged.items()):
@@ -374,6 +399,9 @@ def main(argv: list[str] | None = None) -> int:
         read = [json.loads(p.read_text()) if p.is_file() else {} for p in (args.plan, args.before, args.after)]
         head = git(ROOT, "rev-parse", args.head).stdout.strip()
         landed = set(land_stages.fixes(ROOT, read[0]["base"], head)) if read[0].get("base") else set()
+        if not comparable(read[1], read[2]):
+            print("room prints: the two prints are of different formats (%s, %s): no word for any ticket"
+                  % (read[1].get(FORMAT_KEY, "none"), read[2].get(FORMAT_KEY, "none")))
         result = judge(read[0].get("tickets", {}), read[1], read[2], head[:12], changes_dir(), landed)
         for ident, value in sorted(result.items()):
             print(f"{ident}: {'changed' if value else 'UNCHANGED'}")

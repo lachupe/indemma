@@ -356,7 +356,7 @@ def commit_diff_info(root: Path, sha: str, max_kb: int) -> tuple[str, str, list[
 
 def pack_ticket(root: Path, args: argparse.Namespace) -> dict:
     records.fresh(root)
-    rows = {r["id"]: r for r in task_index.load(root)}
+    rows = task_index.by_id(task_index.load(root))
     ids = list(args.ids)
     prepared: dict[str, dict] = {}
     if not args.advisory:
@@ -853,7 +853,7 @@ def ingest_review(root: Path, out_dir: Path, expected_run: str | None, source: s
         return 0
     records.fresh(root)
     with records.write(f"ext_review.py apply {run_id}", root):
-        rows = {r["id"]: r for r in task_index.load(root)}
+        rows = task_index.by_id(task_index.load(root))
         applied = ticket_review.apply(root, rows, payload, model=model, reviewer=reviewer)
     manifest["applied_at"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
     manifest["applied_model"] = model
@@ -907,7 +907,7 @@ def propose_candidates(root: Path, args: argparse.Namespace) -> tuple[list[str],
 
     records.fresh(root)
     rows_list = task_index.load(root)
-    rows = {r["id"]: r for r in rows_list}
+    rows = task_index.by_id(rows_list)
     selected: list[dict] = []
     if args.ids:
         for ident in args.ids:
