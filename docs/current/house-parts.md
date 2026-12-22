@@ -117,6 +117,16 @@ arch are laid out of the kit's own `gate-open`, lightened to the white of the st
 | `band`, `band-corner` | 4.0 x 0.3 x 0.08; 0.08 x 0.3 x 0.08 | the carved leaves of the upper floor line, back on Z = 0 against the bay's flat top or the arch's face, foot at 3.85. The pattern repeats each 4 m. In an inner corner two bands cut into each other as a mitre; round an outer corner the corner piece closes the gap |
 | `eave-strut` | 0.14 x 1.75 x 0.9 | dark wood on the joints of the 4 m grid, back on Z = 0 against the wall, Y = 0 at the wall's top. Its tip meets the underside of the elven eave 1.16 from the wall's line |
 
+Its green stands apart in `assets/house_parts/rivendell_green/` (`tools/blender/rivendell_green.py`): leaf cards on thin stems, one cut-out material and one picture a file, at most 500 triangles. The leaves are
+the hazel sprays of `tevy-shrubs`, the flowers those of the MegaKit's bush, both CC0, in muted colours. The game draws them as it draws that bush (`palette_cutout.gdshader`): both faces, alpha scissor, no wind.
+
+| Piece | Stands |
+|---|---|
+| `green-pier-ivy`, `green-pier-rose` | on a pier's axis, seen from -Z; they fan out over the spandrel and stay clear of the arch. The rose reaches 4.6, so only under an upper floor |
+| `green-wall-ivy`, `green-wall-rose` | back on Z = 0 against the wall, 1.25 wide, on a joint of the 4 m grid, half a metre from a window |
+| `green-post-a`, `green-post-b` | on a balustrade post, hanging 1.0 or 0.5 below its foot |
+| `green-bed-white`, `green-bed-rose` | a stone box 1.2 x 0.4 x 0.3, back on Z = 0, at a pier's foot or a wall |
+
 ## Dwarven stairs
 
 `assets/house_parts/dwarven/stair-*.glb` (`tools/blender/dwarven_stairs.py`, the stone of the kit's walls): step 2.0 wide, 0.20 x 0.30, its pivot in the middle of the tread's

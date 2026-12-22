@@ -11,6 +11,8 @@ import numpy as np
 from tools.house_lab import part_mesh
 
 FOLDER = Path(__file__).resolve().parents[1] / "assets" / "house_parts" / "rivendell"
+GREEN = FOLDER.with_name("rivendell_green")
+GREEN_CAP = 500
 CAPS = {"bay-plain": 400, "bay-window": 900, "pier": 600, "arch": 1400, "balustrade-run": 600, "balustrade-post": 600, "panel": 400, "panel-window": 400,
         "bay-half": 400, "panel-half": 400, "band": 600, "band-corner": 200, "eave-strut": 300}
 BOXES = {
@@ -89,6 +91,15 @@ class RivendellParts(unittest.TestCase):
                         self.assertFalse(covered(corners, x, y), (name, x, y))
                     elif y < SILL - 0.03 or reach > HALF + 0.03:
                         self.assertTrue(covered(corners, x, y), (name, x, y))
+
+
+class RivendellGreen(unittest.TestCase):
+    def test_every_plant_is_a_light_two_sided_cut_out_with_one_picture(self):
+        for path in sorted(GREEN.glob("*.glb")):
+            doc = header(path)
+            self.assertEqual((len(doc["meshes"]), len(doc["materials"]), len(doc["images"])), (1, 1, 1), path.name)
+            self.assertEqual((doc["materials"][0].get("alphaMode"), doc["materials"][0].get("doubleSided")), ("MASK", True), path.name)
+            self.assertLessEqual(part_mesh.triangles(part_mesh.read(path)), GREEN_CAP, path.name)
 
 
 if __name__ == "__main__":

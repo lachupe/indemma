@@ -33062,6 +33062,25 @@
 			]
 		},
 		{
+			"id": "house-parts-rivendell-green",
+			"name": "The living green of Rivendell's great house: ivy, climbing roses, vines and plant boxes",
+			"author": "modelled by the project with tools/blender/rivendell_green.py (Blender), in the leaves of Tevy's Hazel Shrub (tevy.dev) and the flowers of Quaternius' Stylized Nature MegaKit",
+			"url": "https://tevy.dev ; https://quaternius.com",
+			"license": "CC0-1.0",
+			"license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/rivendell_green",
+			"imported_formats": [
+				"glb",
+				"png"
+			],
+			"added": "2026-12-22",
+			"notes": [
+				"Six leaf sprays of assets/props/tevy-shrubs/Tevy_Hazel_Shrub_hazel_leaves_color_1024.png and two flowers of assets/nature/megakit-bushes/Flowers.png, both CC0, in muted colours; stem, soil and box are drawn by the script. The *_leaves.png files are the pictures as Godot takes them out of the models. Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/rivendell_green.py -- --out assets/house_parts/rivendell_green"
+			]
+		},
+		{
 			"id": "house-parts-elven",
 			"name": "House kit parts of the elven family",
 			"author": "modelled by the project with tools/blender/elven_parts.py (Blender 5.2.2)",
