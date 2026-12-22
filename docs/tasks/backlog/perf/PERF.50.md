@@ -100,3 +100,7 @@ The existing `over` flag excludes forced work and cannot stand in for the held-t
 ## Branch notes 2026-12-16 (branch cleanup)
 
 Notes from branch perf/tours-2026-12-07 copied 2026-12-16; branch deleted. Its 40 tour rows (sets k-n, 2026-12-07, roads route of 3 legs, warm, Forward+ off screen) are appended to docs/perf/tour-results.md (the columns fit) and its five summary rows to docs/perf/progress.md. Summary (total over roads 3, two repeats each): k, main 28bf5e34e4 on arch full: walk 15.9-16.4 fps, stay 22.6-22.8, held past 100 ms 54-64; same code 151fe3ff5 on arch full 16.4-16.5 / 22.4-23.4, held past 100 ms 50-58, Mirkwood GPU 15.3-16.8 ms; l, arch laptop preset: 17.7-18.0 / 29.0-29.1, held past 100 ms 17-24, Mirkwood GPU 16.4-16.9 ms; m, laptop (edit machine) laptop preset: 5.8-7.0 / 14.0-15.5, Mirkwood GPU 37.7-41.8 ms; n, laptop full preset: 2.4-3.2 / 3.9-4.7, Bree and Mirkwood GPU 136-139 ms a frame, the GPU is the limit.
+
+## Audit 2026-12-22
+
+The text is out of date: the work it asks for has landed. Evidence in <storage>/topics/ux-review-1221/hud-perf-study.md, the ticket table. What is still open is said there.
