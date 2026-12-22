@@ -6,42 +6,54 @@ priority: "P1"
 area: "bake"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"measurement": "windows solved in step 5 of the next normal bake when no height input moved: 0 of 33, against 33 of 33 today, with every height byte-equal"}
+topic_plan: "self"
+fast_check: "tests/test_warm_read_back.py, tests/test_solve_regions.py, tests/test_story_cache.py"
+deep_check: "old against new bit for bit on the last landing's inputs, rehearsal bake, next normal bake"
 ---
 
 # BAKE.156 — A height window is solved again although its problem is the same: it hangs on files and on the code that prepares it
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-21: "So, can the step take a change detection protected (cheaply) input, only recalculate what is required. Then check ITSELF what really changed from the LAST bake. And produce an output
+for only changed pieces, so that changes to not explode to the whole map?" On 2026-12-22 the user gave the bake to the Bake session: "Take over, decide what you do."
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+The land step solves the heights of 20,379 rooms in 11 windows and three passes, and keeps each window's result. A kept result is read back only if the values handed to it are equal AND every file its process ever read has the same bytes
+(1,311 reads) AND 72 code files are the same, six of them of the sockets. The last two fall in almost every bake: in 25 of the last 37 runs all 11 windows were solved again, 105 to 190 s. On 2026-12-21 five of six bakes solved everything
+again and the heights came out byte-equal in all six.
+
+Outcome: a window first prepares its problem (only values, everything the solve takes), and solves only if the digest of the problem or the code of the solve itself moved. No list of files, no code of the preparation in what it hangs on.
+The five files that decide today what a window may reuse go. Every height keeps its bytes.
+
+Depends on: BAKE.154. Constraints: ADR 0458 (a step takes what it reads), ADR 0291 (a window's key holds exactly the values its solve takes), ADR 0466 (heights on a 1/1024 grid, every solve starts clean), rules 3.1 to 3.7 of `docs/contracts/bake-rules.md`.
+Not part of it: `room_heights()` once a bake instead of three times, the row `5h` (BAKE.153), Arda's key with the place of every room (BAKE.120).
+
+Fact and owner: `bake.height_window_key`, owner today `bake/land/solve_regions.py`; the owner's name follows the code.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Heights, story rows and landform rows of all three passes are byte-equal to the old code's on the inputs of the last landing.
+- A changed file or changed preparing code that leaves the problem's values equal solves no window; a moved gem bed solves the windows that hold it and no other.
+- The solve opens no file and stops when it asks for a room its problem does not hold.
+- The log names, for every window solved, the part of its problem that moved.
+- The number of windows whose problem really moved between the last six landed trees is written here, so the gain is known before the bake.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Named checks: `test_warm_read_back.py`, `test_solve_regions.py`, `test_story_cache.py`.
+Old against new on the real inputs, bit for bit, one run each; then the rehearsal bake and the next normal bake (ADR 0524).
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- Study of the step: `<storage>/bake-review-1221/steps/5a-story-solve.md`. Order for the worker: `<storage>/bake-review-1221/checks/bake156/JOB.md`.
+- 2026-12-22, Bake session: prepare always, solve on change. The parent prepares the whole map for about 5 s a pass while the windows' processes run, so preparing every window in them should cost nothing (to be measured).
+  The other way, keys worked out in the parent beside the solve, was tried in eleven commits from 5 to 14 December and is still all or nothing.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-22 06:58
+Commit: none yet
+Implemented: nothing
+Validation: open
+Next action: a worker on the order, after BAKE.154 has its review
+Blockers / unverified: the seconds of the preparation in the windows' processes are not measured
