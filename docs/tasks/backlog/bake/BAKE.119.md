@@ -144,3 +144,7 @@ Two parts are left of this ticket, both without a change of the world's bytes:
    It stands on BAKE.103 (no edge table in the layout).
 2. Every layout (3l, 6e, 6w, 8s, 8) answers who stands beside whom again and again while it writes its rows: for each room a rectangle is worked out 43 times (`bake/layout_py/map_layout.py:218`) and `beside` runs 15 times (`:496`).
    Keeping the answers of `rect_of`, `beside` and `edge_cells` while the rows are written: about ten lines, the same bytes in the trial (`<storage>/bake-review-1221/steps/3l-trial.py`), about 10 s in each full layout.
+
+## Note 2026-12-22
+
+Part 1 written, perf/bake-119-one-layout-in-8-1222 @ da26bc84c7: step 8 lays the map out once; found_land.json, the search and check layouts and the stored field found_placed are gone. The working field of a running layout went too, in Python and in Godot: with one layout nobody hands seat answers to a layout any more, so stored_fit() had no caller. found in overlay.var stays, tools/map_report.gd reads it. Fresh review: LAND AFTER FIXES, repaired. Not run yet. At the landing: one line each in ADR 0255, 0266 and 0464, which still describe found_land.json or the land verb. Part 2 has to settle first where 8 and 8s differ: the ends of the way records and the seven one-way spaces.
