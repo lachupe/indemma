@@ -8,6 +8,7 @@ from bake.side_pieces import gap_rule, side_keys
 from bake.side_pieces import side_compose as sc
 from bake.side_pieces import side_pieces as sp
 from bake.side_pieces import side_rim as rim
+from bake.side_pieces import side_rise
 from tests.test_side_pieces import land, side_geo
 
 FLOOR = 10.0
@@ -26,6 +27,10 @@ def drop(X, Y):
 
 def slope(X, Y):
     return FLOOR - np.clip((Y - 5.0) * 0.9, 0.0, 5.0)
+
+
+def dipped(by):
+    return lambda X, Y: np.where(Y > 8.5, FLOOR - 7.0, np.where(Y > 4.5, FLOOR - by, FLOOR))
 
 
 def rise(X, Y):
@@ -102,6 +107,19 @@ class Rim(unittest.TestCase):
                     side = Side("To the north %s all progress." % thing)
                     self.assertIn(side.key, side.rims(ground))
                     self.closed(side, ground)
+
+    def test_a_rim_that_lies_in_a_dip_under_the_floor_still_closes_to_eye_height_over_the_floor(self):
+        for by in (0.6, 1.0, 1.4):
+            for thing in ("a thick hedge blocks", "thick thorns block", "large boulders block", "a low stone wall blocks"):
+                with self.subTest(by=by, thing=thing):
+                    side = Side("To the north %s all progress." % thing)
+                    self.assertIn(side.key, side.rims(dipped(by)))
+                    result = self.closed(side, dipped(by))
+                    tops = [p.z + p.h + p.cap - FLOOR for p in result["pieces"][side.key] if sp.closes(p)]
+                    self.assertLess(np.median(tops), gap_rule.CLOSE_H + 0.5)
+
+    def test_a_rim_deeper_than_a_course_may_rise_carries_none(self):
+        self.assertEqual(Side(HEDGE).rims(dipped(side_rise.FALL + 0.2)), {})
 
     def test_a_rim_is_no_open_land_and_its_course_is_named(self):
         look = sp.prepare(*(lambda s: (s.world, s.edges, s.doc, land(drop)))(Side(HEDGE))).geos["up:north|low:south"].look

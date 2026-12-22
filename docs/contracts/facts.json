@@ -12227,6 +12227,22 @@
    "state": "settled"
   },
   {
+   "id": "side.piece_depth",
+   "sees": "how thick a side piece is drawn across its side's line, as a share of its length: a fence's posts and rails, a ruined wall and ice by the table, a lintel and a limb a thickness of their own, every other piece as its model is",
+   "stage": "6 game",
+   "owner": "src/runtime/world/side_draw.gd:DEEPER",
+   "record": "",
+   "readers": [],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/side_draw_smoke.gd"
+   ],
+   "drawn_check": "tests/side_draw_smoke.gd (check_fence_depth: a panel's drawn pose keeps the bake's length and height and is thicker across the line)",
+   "ticket": "FIX.375",
+   "state": "settled"
+  },
+  {
    "id": "side.wall_top",
    "sees": "how high the bake's wall on a room's side stands over the room's floor: the top of the side's kit pieces whose base stands at or below that floor, each piece's base taken in its frame from its tile's storey (a storey's tile holds its pieces over that storey's level, bake/side_pieces/side_frames.py), the floor the room's own in its frame (FIX.1019: Moria's and Rivendell's storeys read no wall, so a risen ceiling stood over a slot)",
    "stage": "game: side pieces read",

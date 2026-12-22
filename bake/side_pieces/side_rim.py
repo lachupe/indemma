@@ -167,7 +167,7 @@ def reached(P, g, ground, rim):
 
 def tallest(P, kind):
     closer = P.sparse.closer_of(kind)
-    return min(max(TALLEST * P.SPEC[closer][2], P.FILL_H), rise.limit(rise.on_rim({}, closer), closer))
+    return min(max(TALLEST * P.SPEC[closer][2], gap_rule.CLOSE_H + rise.FALL), rise.limit(rise.on_rim({}, closer), closer))
 
 
 def lowest(P, kind):
