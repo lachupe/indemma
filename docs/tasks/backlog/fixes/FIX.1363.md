@@ -75,3 +75,7 @@ Implemented: nothing (filed while covering all open map edits)
 Validation: none
 Next action: refine and route, then a fixer
 Blockers / unverified: see the proof levels under Cause
+
+## Handoff 2026-12-22
+
+Built on fix/1363-hand-open-mouth-1222 @ 4e78c373e3; not baked, not seen in Godot. Corrections to the text above: - The hand line of 116953 in data/overlays/instances_hand.json says `door: hidden`, not nothing. It must become `door: none` (Mapedits); without that line nothing changes. - The edge step read no hand entrance's `door` at all, so the cause is wider than the cover in `doors.py`. The boulder leaf hangs on the river face too, because the two rooms are in two frames; it shut the mouth even with Discovery off. - `secret` is not lifted from the way row. That field is the game's one answer for discovery, exits, paths and the map (fact way.secret), so the exit stays an unfound secret with a door until found. Rule (fact way.hand_open): a face whose hand entrance says `door: none` has no cover, no leaf and no unfound closure; the other face keeps the leaf. Both faces open where the two rooms are in one frame. Checked: rule tests in tests/test_hand_open_entrance.py; the edge step run read-only on the real map: of 23 hand entrances on a compass side only 116953 west changes with the new line. From inside (116952) nothing changes: the doorway with its boulder, shut or open as MUME says. Next: the hand line, tests/way_object_smoke.gd and tests/way_object_rows_smoke.gd, the bake, then the picture river-crack.
