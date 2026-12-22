@@ -1170,30 +1170,87 @@ class DataReads(unittest.TestCase):
             self.assertIn("data/vocab/", recipe.RELEASE_STEPS[tag].data, tag)
         self.assertIn("data/world/terrain_facts_hand.json", recipe.RELEASE_STEPS["8i"].data)
 
-    def test_a_data_read_a_step_does_not_name_is_listed(self):
-        record = {"reads": [["file", "data/vocab/x.json", None], ["file", "data/world/map_lineage.json", None],
-                            ["file", "data/overlays/regions.json", None], ["file", "work/8i/in/a", None]]}
-        steps = {"a": recipe.Code(data=("data/vocab/",)), "b": recipe.Code(sources=True, data=("data/world/map_lineage.json",)),
-                 "c": recipe.Code()}
-        with mock.patch.object(recipe, "RELEASE_STEPS", steps):
-            self.assertEqual(step_folders.undeclared_data_reads("a", record), ["data/overlays/regions.json", "data/world/map_lineage.json"])
-            self.assertEqual(step_folders.undeclared_data_reads("b", record), ["data/vocab/x.json"])
-            self.assertEqual(len(step_folders.undeclared_data_reads("c", record)), 3)
-
-    def test_a_part_of_a_keyed_table_is_the_record_s_own_and_no_undeclared_read(self):
-        record = {"reads": [["view", "data/props/imported_pieces.json#*.gem", None], ["file", "data/vocab/x.json", None]]}
-        with mock.patch.object(recipe, "RELEASE_STEPS", {"a": recipe.Code()}):
-            self.assertEqual(step_folders.undeclared_data_reads("a", record), ["data/vocab/x.json"])
-
-    def test_the_folder_of_an_input_and_the_map_lineage_are_named_by_the_inputs(self):
-        record = {"reads": [["file", "data/world/readings", None], ["file", "data/world/readings/bree.jsonl.gz", None],
-                            ["file", "data/world/map_lineage.json", None], ["file", "data/world/bake.json", None]]}
-        with mock.patch.object(recipe, "RELEASE_STEPS", {"a": recipe.Code(sources=True)}):
-            self.assertEqual(step_folders.undeclared_data_reads("a", record), [])
-
     def test_the_steps_that_read_the_bake_recipe_and_readings_hold_the_sources(self):
         for tag in ("2", "2p", "3l", "3", "3r"):
             self.assertTrue(recipe.RELEASE_STEPS[tag].sources, tag)
+
+
+class HandLayers(StepProject, unittest.TestCase):
+    """A step that opens the map or a hand layer declares it, or the step's check stops it with the file's name (FIX.1402)."""
+
+    LAYER = "data/overlays/regions.json"
+    PART = LAYER + "#land"
+
+    def setUp(self):
+        super().setUp()
+        from bake import bake_inputs
+        self.write({"regions": {"shire": {"land": {"hills": 1}, "note": "first"}}})
+        whole = bake_inputs.input_sums
+        patch = mock.patch.object(bake_inputs, "input_sums", lambda arguments=None, project=None, *, names=None: whole(None, self.project, names=names))
+        patch.start()
+        self.addCleanup(patch.stop)
+
+    def write(self, doc):
+        path = os.path.join(self.project, self.LAYER)
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "w") as handle:
+            json.dump(doc, handle)
+
+    def checked(self, reads=(), layers=(), **declared):
+        self.steps["a"] = recipe.Code(writes=("one.txt",), **declared)
+        step_folders.prepare(self.work, "a", self.command("a"))
+        with open(os.path.join(self.work, "a", "out", "one.txt"), "w") as handle:
+            handle.write("one\n")
+        step_folders.check(self.work, "a", {"reads": [["file", name, None] for name in reads], "layers": list(layers), "kinds": {}})
+        return step_folders._done_record(self.work, "a")
+
+    def refused(self, *args, **declared):
+        with self.assertRaises(step_folders.Broke) as caught:
+            self.checked(*args, **declared)
+        return str(caught.exception)
+
+    def test_an_undeclared_layer_stops_the_step_with_its_name(self):
+        self.assertIn("opened " + self.LAYER, self.refused([self.LAYER]))
+        self.assertIsNone(step_folders._done_record(self.work, "a"))
+
+    def test_a_layer_that_came_with_a_kept_result_counts_as_opened(self):
+        self.assertIn("opened " + self.LAYER, self.refused([], [self.LAYER]))
+
+    def test_the_map_opened_undeclared_stops_the_step(self):
+        self.assertIn("opened the map", self.refused(["data/map/rooms.json"]))
+        self.assertIn("opened the map", self.refused(["data/map/rooms.json"], data=(self.LAYER,)))
+
+    def test_another_source_does_not_cover_a_layer(self):
+        self.assertIn(self.LAYER, self.refused([self.LAYER], sources=("map", "data/overlays/readings.json")))
+
+    def test_the_sources_of_a_transformer_watch_nothing(self):
+        with mock.patch.dict(recipe.TRANSFORMERS, {"made.up": None}):
+            self.steps["a"] = recipe.Code(entry="made.up", sources=True)
+            self.assertFalse(step_folders.watches("a", self.LAYER))
+            self.assertFalse(step_folders.watches("a", "map"))
+
+    def test_each_way_of_declaring_a_layer_is_taken(self):
+        for declared in ({"sources": True}, {"sources": (self.LAYER,)}, {"sources": (self.PART,)}, {"data": (self.LAYER,)}, {"reads": (("store", "entry"),)},
+                         {"reads": (("data", self.LAYER),)}):
+            with self.subTest(declared):
+                self.steps["a"] = recipe.Code(**declared)
+                self.assertTrue(step_folders.watches("a", self.LAYER))
+
+    def test_map_pieces_declare_the_map_and_no_layer(self):
+        self.steps["a"] = recipe.Code(reads=(("store", "room"),))
+        self.assertTrue(step_folders.watches("a", "map"))
+        self.assertFalse(step_folders.watches("a", self.LAYER))
+        self.steps["a"] = recipe.Code(reads=(("store", "entry"),))
+        self.assertFalse(step_folders.watches("a", "map"))
+
+    def test_a_declared_part_wakes_the_step_when_it_changes_and_only_then(self):
+        done = self.checked([self.LAYER], sources=(self.PART,))
+        self.assertEqual(done["layers"], [self.LAYER])
+        self.assertTrue(step_folders.done(self.work, "a"))
+        self.write({"regions": {"shire": {"land": {"hills": 1}, "note": "second"}}})
+        self.assertTrue(step_folders.done(self.work, "a"))
+        self.write({"regions": {"shire": {"land": {"hills": 2}, "note": "second"}}})
+        self.assertIn("sources changed", step_folders.why_not(self.work, "a"))
 
 
 class FarTilesReach(unittest.TestCase):

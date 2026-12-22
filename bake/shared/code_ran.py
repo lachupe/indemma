@@ -498,6 +498,13 @@ class Run:
         return {name_of(path, self.root): sha for path, sha in self.data_sums().items()
                 if path.startswith(self.under) and not manifest.per_room_data(path, self.root[-1])}
 
+    def layers(self):
+        """The per-room inputs this record's data holds, which tables() leaves out, by name: also those a kept result or a memo handed on."""
+        from bake.shared import manifest
+        from bake.shared.data_sums import parted
+        self.hand_up()
+        return sorted(name_of(path, self.root) for path in self.data if not parted(path) and manifest.per_room_data(path, self.root[-1]))
+
 
 def tables_now(held, root=ROOTS):
     """The sums now of a record's tables ({name: held sum}, named as its code is, from the same roots): a table held by the found layer's
