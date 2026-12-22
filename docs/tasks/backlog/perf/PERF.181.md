@@ -5,11 +5,17 @@ status: "open"
 priority: "P1"
 area: "perf"
 renamed_from: []
-owner: "unassigned"
+owner: "Shaders track"
 topic_plan: "docs/plan/shader-track.md"
 verification: {"visual": "The rock floor of room 5615 before and after, the same view, for the user's look; ns per pixel of the rock floor on the weak chip and the RTX before and after"}
 fast_check: "shader_compile_smoke on the three renderers"
 deep_check: "5615 picture pair for the user's look; glbench before and after"
+implementers: ["6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "Shaders track"]
+stage: "in-progress"
+branch: "perf/181-rock-floor-1222"
+worktree: "mume3d-rock-181"
+stage_note: "Worker on PERF.191's tip; lands after FEAT.716 (agreed with Graphics 05:43)"
+assignment: {"session": "6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "name": "Shaders track", "machine": "archalpha", "worktree": "mume3d-rock-181", "branch": "perf/181-rock-floor-1222", "started": "2026-12-22T04:44:23Z"}
 ---
 
 # PERF.181 — Rock floor: 55 noises a pixel replaced by a precomputed tiling layer in the ground arrays
