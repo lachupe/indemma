@@ -127,3 +127,7 @@ Two C++ builds ran beside the walk from 07:16 to 07:26: the end of branch cold a
 - remaining: prop dressing, wall tiles under the body, first library body, drawn walk
 - source: branch-review-2.md of the PERF.205 fixer's scratch
 - recorded_by: worker-fixer-PERF.205-ffc339ba
+
+## Props code done, not run, 2026-12-22 (fixer)
+
+Branch perf/205-first-use-pauses @ 4b022f03de. The animation library is built once, in frame 0, by the player's own figure (136 to 190 ms, three runs, never in play): nothing to change. The long Bree prop frame is the flat heights of procedural:bread_shelf (73.5 of 74.0 ms, 84,480 triangles); prefabs made late cost 3 ms, so tops() is the cause of the two the review named. Heights are now read in Loading for every prop shape, model, town piece and hobbit house. The smoke was red at b8dc803357 (32 of 3760 placements still late: fires' quads, hobbit houses split into new meshes at every call); both causes are changed at 4b022f03de, but no test has run since, because of the freeze. Not proved yet: red on the old way, same heights as before, time added to Loading. The tilted cart (wrecked) still reads its faces in play.
