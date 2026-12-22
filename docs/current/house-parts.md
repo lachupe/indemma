@@ -176,6 +176,11 @@ The house stands on the storey of its way out. A loft, bedroom or cellar drawn a
 above gives the house a second storey, a loft does not. Where the layout makes one building of a house and rooms that are none of it, the
 house's `leaves` row names its own `rooms`; the others keep their lid. A room whose text says it has no windows gets none.
 
+Rooms of a town that are one house by their words stand under one roof only by a row of `joined`: its rooms, its source and its reason. They cover at most two cells and
+fill one rectangle, else the step stops. The house is built as one room of that rectangle. Its design holds each room's own tiles (`1.0.1x2` covers one by two), and
+each doorway, window and ground frame belongs to the room behind it. Such a house takes its look after all others, so it changes none of them. The rooms stay
+separate buildings in the layout: while the player does not know one of them, no common house stands and each known room keeps its lid.
+
 Inn, shop and smithy have a front (`tools/house_lab/trade_front.py`): a gable to the street, and
 
 | Trade | Body | Sign |

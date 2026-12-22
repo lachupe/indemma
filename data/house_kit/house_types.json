@@ -32,6 +32,7 @@
  "in_tent": "(?:inside|within|in|of) (?:the|this) tent",
  "between": 4,
  "decided": {
+  "mume:1641130": {"type": "house", "room": "3917", "why": "Its name says 'library', which is a room elsewhere. The text: 'the legendary great library of fornost', with 'a massive staircase', a building of its own."},
   "mume:2476211": {"type": "shop", "room": "11497", "why": "Its name says 'armoury', a store. The text: armours 'on the wall behind the counter' and 'the items on display', so it sells them."},
   "mume:4483342": {"type": "barn", "room": "108509", "why": "Its name says only 'a simple building'. The text: 'only three walls to allow horses to easily enter from the west', bridles, saddles, a water trough."},
   "mume:13975539": {"type": "farmhouse", "room": "120601", "why": "One building of two rooms, 'large barn' and 'expansive farmhouse'. The lived-in half decides: a fire, a kitchen and living quarters need a chimney and windows."},
