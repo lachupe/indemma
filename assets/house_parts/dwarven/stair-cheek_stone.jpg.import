@@ -3,22 +3,20 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://ixjduta2pff4"
-path="res://.godot/imported/stair-cheek_stone.jpg-0f7fcf4643b948c9115337b66a7603e3.ctex"
+path.s3tc="res://.godot/imported/stair-cheek_stone.jpg-0f7fcf4643b948c9115337b66a7603e3.s3tc.ctex"
 metadata={
-"vram_texture": false
-}
-generator_parameters={
-"md5": "396d649b679dd162582045f72c196d3c"
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/house_parts/dwarven/stair-cheek_stone.jpg"
-dest_files=["res://.godot/imported/stair-cheek_stone.jpg-0f7fcf4643b948c9115337b66a7603e3.ctex"]
+dest_files=["res://.godot/imported/stair-cheek_stone.jpg-0f7fcf4643b948c9115337b66a7603e3.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

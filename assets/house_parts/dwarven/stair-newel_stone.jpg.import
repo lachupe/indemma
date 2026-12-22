@@ -3,22 +3,20 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dfyn0em2eavax"
-path="res://.godot/imported/stair-newel_stone.jpg-56b81ae750a7537922be17b743a99839.ctex"
+path.s3tc="res://.godot/imported/stair-newel_stone.jpg-56b81ae750a7537922be17b743a99839.s3tc.ctex"
 metadata={
-"vram_texture": false
-}
-generator_parameters={
-"md5": "396d649b679dd162582045f72c196d3c"
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/house_parts/dwarven/stair-newel_stone.jpg"
-dest_files=["res://.godot/imported/stair-newel_stone.jpg-56b81ae750a7537922be17b743a99839.ctex"]
+dest_files=["res://.godot/imported/stair-newel_stone.jpg-56b81ae750a7537922be17b743a99839.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
