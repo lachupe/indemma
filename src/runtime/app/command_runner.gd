@@ -1,6 +1,8 @@
 class_name CommandRunner
 extends RefCounted
 
+signal config_imported(files: PackedStringArray)
+
 # Where a Command meets the game (TODO 9.7, FEAT.365; CONTEXT.md: Command, Alias, Binding, Client command, Prompted
 # binding, Core/Character profile). The language itself is CommandEngine's; this gives it the game's sinks and the one
 # registry of its built-in Client commands (add(): name, help, handler, group, label), keeps the profiles in Godot's
@@ -39,6 +41,8 @@ var holding: HeldKeys.Hold = null
 var dialog: KeysDialog = null
 var copy_reset: CharCopyResetDialog = null
 var docs_dialog: ClientDocsDialog = null
+var setup_dialog: SetupDialog = null
+var open_path: Callable = func(path: String) -> void: OS.shell_open(ProjectSettings.globalize_path(path))
 ## Opens the editor where it stands: the Settings window's Keys and aliases tab (MainMenu.build_places()).
 var open_keys: Callable
 ## The rules' folder: Godot's user folder, a test's, or a script run's scratch one (ScriptRun, FIX.697).
@@ -1308,7 +1312,17 @@ func load_map(path: String) -> void:
 
 func open_folder() -> void:
 	DirAccess.make_dir_recursive_absolute(ConfigTree.folder(root))
-	OS.shell_open(ProjectSettings.globalize_path(ConfigTree.folder(root)))
+	open_path.call(ConfigTree.folder(root))
+
+func open_rules_file(path: String) -> void:
+	for layer: InputProfile in [engine.core, engine.character]:
+		if engine.tree.own_path(layer) == path and not ConfigTree.has(path):
+			save(layer)
+	IoQueue.settle(path)
+	if not FileAccess.file_exists(path) and not DirAccess.dir_exists_absolute(path):
+		engine.said.emit("Rules: there is no file %s." % ProjectSettings.globalize_path(path), true)
+		return
+	open_path.call(path)
 
 func open_dialog() -> void:
 	if open_keys.is_valid():
@@ -1324,6 +1338,7 @@ func keys_page() -> KeysDialog:
 		dialog = KeysDialog.new()
 		dialog.bindings = ports.ui.hud.bindings
 		dialog.asked.connect(on_dialog_asked)
+		dialog.file_asked.connect(open_rules_file)
 	dialog.engine = engine
 	dialog.character_label = character_display_name
 	dialog.slots_page.bind(cell_rows(), engine, ports.ui.hud.bindings, ports.ui.hud.quick)
@@ -1338,22 +1353,40 @@ func on_dialog_asked(what: String) -> void:
 	match what:
 		"ai_docs": open_client_docs()
 		"copy_reset": open_copy_reset()
+		"setup": open_setup()
 		"export": export_file("")
 		"reload": reload(true)
 		"reset": reset_bindings()
 
-func open_client_docs() -> void:
+func open_client_docs(tab_index: int = 0) -> void:
 	if docs_dialog == null:
 		docs_dialog = ClientDocsDialog.new()
 		docs_dialog.config_root = func() -> String: return root
+		docs_dialog.folder_asked.connect(func(path: String) -> void: open_path.call(path))
 		docs_dialog.imported.connect(func(files: PackedStringArray) -> void:
 			reload(true)
 			if dialog != null:
 				dialog.refresh()
+			if setup_dialog != null and setup_dialog.visible:
+				setup_dialog.page.imported(files)
+			config_imported.emit(files)
 			ports.ui.console.write_to("info", "Imported config files: %s" % ", ".join(files)))
 		ports.ui.hud.add_popup(docs_dialog)
 		DialogStack.join(docs_dialog, docs_dialog.close)
-	docs_dialog.open()
+	docs_dialog.open(tab_index)
+
+func open_setup() -> void:
+	if setup_dialog == null:
+		setup_dialog = SetupDialog.new()
+		ports.ui.hud.add_popup(setup_dialog)
+		DialogStack.join(setup_dialog, setup_dialog.close)
+		setup_dialog.own_asked.connect(open_client_docs.bind(ClientDocsDialog.IMPORT_TAB))
+		setup_dialog.done.connect(func(_words: String) -> void:
+			reload(true)
+			if dialog != null:
+				dialog.refresh())
+	var played: Dictionary = main_menu.key_profile()
+	setup_dialog.open(root, engine.character.character, str(played.get("class", "")), str(played.get("race", "")))
 
 func character_labels() -> Dictionary:
 	var labels: Dictionary = {}
@@ -1374,7 +1407,7 @@ func open_copy_reset() -> void:
 		copy_reset = CharCopyResetDialog.new()
 		ports.ui.hud.add_popup(copy_reset)
 		DialogStack.join(copy_reset, copy_reset.close)
-		copy_reset.chosen.connect(restart_character)
+		copy_reset.changed.connect(rules_file_changed)
 		copy_reset.bindings_reset_asked.connect(func() -> void:
 			reset_bindings()
 			if dialog != null:
@@ -1383,21 +1416,16 @@ func open_copy_reset() -> void:
 		copy_reset.ai_docs_asked.connect(func() -> void:
 			copy_reset.close()
 			open_client_docs())
-	copy_reset.open(engine.character.character, CharConfigCopy.characters(root), ConfigTree.template_classes(),
-		character_display_name, character_labels())
+	var played: Dictionary = main_menu.key_profile()
+	copy_reset.open(root, engine.character.character, character_display_name, str(played.get("class", "")),
+		str(played.get("race", "")), character_labels())
 
-func restart_character(class_id: String, from_character: String) -> void:
-	var played: String = engine.character.character
-	var shown_played: String = character_display_name if not character_display_name.is_empty() else played.capitalize()
-	var written: PackedStringArray = CharConfigCopy.restart(root, played, class_id, from_character)
-	if written.is_empty():
-		copy_reset.done("Nothing changed: %s's rules cannot be written here." % shown_played)
+func rules_file_changed(character: String, _words: String) -> void:
+	if InputProfile.slug(character) != InputProfile.slug(engine.character.character):
 		return
 	reload(true)
 	if dialog != null:
 		dialog.refresh()
-	var kept: String = CharConfigCopy.backup_path(ConfigTree.character_path(root, played)).get_file()
-	copy_reset.done(("Done; the rules before are kept in %s." % kept) if written.size() > 1 else "Done.")
 
 func reset_bindings() -> void:
 	engine.core.bindings.clear()

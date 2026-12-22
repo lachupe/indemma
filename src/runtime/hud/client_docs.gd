@@ -112,21 +112,33 @@ static func extract_import_files(text: String, fallback_name: String = "core.txt
 	return out
 
 static func _append_import_entry(out: Array[Dictionary], seen: Dictionary[String, int], target: String, body: String) -> void:
-	var profile := InputProfile.new()
-	profile.clear()
-	var errors: PackedStringArray = profile.read_text(body, target)
-	errors.append_array(profile.refuse_scripts(target))
-	var item: Dictionary = {
-		"path": target,
-		"body": body,
-		"rules": profile.keys().size(),
-		"errors": errors,
-	}
+	var item: Dictionary = import_entry(target, body)
 	if seen.has(target):
 		out[seen[target]] = item
 	else:
 		seen[target] = out.size()
 		out.append(item)
+
+static func import_entry(target: String, body: String) -> Dictionary:
+	var cleaned: Dictionary = ConfigText.cleaned(body, target)
+	var text: String = str(cleaned["text"])
+	var profile := InputProfile.new()
+	profile.clear()
+	profile.read_text(text, target)
+	if target.begins_with(ConfigTree.CHARACTERS + "/") and not profile.includes.has(ConfigTree.CORE):
+		text = "#include %s\n" % ConfigTree.CORE + text
+	return {"path": target, "body": text, "rules": profile.keys().size() - profile.includes.size(), "errors": cleaned["left_out"]}
+
+static func folder_files(folder: String) -> Dictionary:
+	var files: Array[Dictionary] = []
+	var skipped: PackedStringArray = []
+	for name: String in ConfigTree.files_under(folder):
+		var target: String = import_path_of(name)
+		if target.is_empty():
+			skipped.append(name)
+		else:
+			files.append(import_entry(target, ConfigTree.text_at(folder.path_join(name))))
+	return {"files": files, "skipped": skipped}
 
 static func fences(text: String) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []

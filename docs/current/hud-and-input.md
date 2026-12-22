@@ -192,6 +192,12 @@ answers bindings, aliases, variables, actions and buttons (`CommandEngine.layers
 - **Templates** are copied once (ADR 0359). A fresh `core.txt` teaches group chat with `gt`. Mage and warrior
   templates supply example buttons without overriding any keys. Other classes start with just `#include core`.
   Existing files stay as the player left them. Personal files use the ordinary `#import` and `#import -char` paths.
+- **The first setup** is not done while there is no `core.txt`: Create then shows `SetupPage` (the templates' own section
+  headings; Use Azazello's, Bring my own, Start empty), and Client Settings › Setup… shows it again (`SetupDialog`). Which
+  starter, other character's file or nothing a character has is `RulesChoice`, in the Profiles list, the profile's form
+  and Copy / Reset rules; `CharConfigCopy.keep()` keeps each file replaced as `.bak`, an older one as `.bak-N`.
+- **The import** (`ClientDocsDialog`) takes pasted text, a file or `config/import/`; `ConfigText.cleaned()` turns script
+  lines and lines that cannot be read into comments and lists them.
 - **The mirror**: `config/system/` and `config/templates/` under the user folder are copies of the shipped files, each
   under a header saying an edit there is lost. `ConfigTree.mirror()` writes them when they differ from the release;
   the game never reads them.
@@ -310,6 +316,11 @@ not closed) that holds Save. Slots & Quick (`SlotsPage`) shows every cell of the
 Empty, a command (label, command line, asks), an alias or a skill or spell, written through `ActionButtons.put()` and
 `put_command()`, the cells' one owner; the quick actions (`#quick`) are listed as text under it. A click on an empty cell
 opens it on that slot; the standalone SkillPicker is retired.
+The rows of the first five tabs are `RuleRows`': every line of every file with its From; `file_picker` shows one file in
+its own order under its headings (`ConfigText.places()`), `sort_picker` sorts all of them by name, by file or in file order,
+and **Show overridden** adds the lines a later file replaces, struck through. A kind with no form of its own (`#level`,
+`#mark`, `#reaction`, `#list`) is a row edited as its whole line. A renamed line is changed where it stands; a new one goes
+to the section picked; a shipped line is saved over in the character's file unless Core is picked. **Open file** opens the text.
 A Prompted binding opens `PromptField` over the command line, labelled with its label; Enter runs with the text as
 `$0`. When a key runs is `KeyPresses`' (FEAT.478): on press, unless a bound combo (`W+E`, any modifiers) names the
 key; then on release, and the combo once all its keys are up (an unbound set runs each key's own binding, in the order
