@@ -58,3 +58,7 @@ fix/alt-hints-1222 @ b037cae241, on fix/slot-keys-1221 (lands after FIX.1397). O
 ## Before landing 2026-12-22
 
 The first show of the hints is estimated at 8 to 25 ms on the desktop, 15 to 50 ms on a middling machine, at every Alt hold: spread place() over frames, about 2 ms each. Then rebase on fix/slot-keys-1221 and test again.
+
+## Finished in code 2026-12-22
+
+fix/alt-hints-1222 @ e0f49d2219 on fix/slot-keys-1221 feff8d1d32 (lands after FIX.1397). The layout is spread over frames, at most 20,000 rectangle tests each; all bubbles show together when it is ready; a second hold reuses it. The new part never compiled or run. Next: fresh look, tests, a picture of a fight with Alt held for the user before it lands.
