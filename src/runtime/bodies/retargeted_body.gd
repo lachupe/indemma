@@ -500,17 +500,13 @@ var target_skeleton: Skeleton3D
 var hip_motion: HipMotion
 var failure: String = ""
 
-## Builds the figure. Returns false, with `failure` saying why, when the body's rig is not
-## one this knows how to name.
-## With `later_contact` a model whose skin has not been read yet (contact_of(), most of a model's first use) is
-## built without the reading, which its maker then makes and hands over (take_contact()): RigPool, over some frames.
-func build(model_path: String, later_contact: bool = false) -> bool:
+func build(model_path: String, later_skin: bool = false) -> bool:
 	if not ResourceLoader.exists(model_path) or not ResourceLoader.exists(LIBRARY):
 		failure = "missing model or animation library"
 		return false
 	if not build_source():
 		return false
-	return attach(model_path, later_contact)
+	return attach(model_path, later_skin)
 
 func build_source() -> bool:
 	if _library_scene == null:
@@ -923,7 +919,7 @@ func retarget_tracks(animation: Animation) -> void:
 		animation.track_set_path(track,
 			NodePath("%s:%s" % [path.get_concatenated_names(), SOURCE_BONES[bone]]))
 
-func attach(model_path: String, later_contact: bool = false) -> bool:
+func attach(model_path: String, later_skin: bool = false) -> bool:
 	var body: Node3D = (load(model_path) as PackedScene).instantiate() as Node3D
 	bind_skins(body)
 	target_skeleton = first_skeleton(body)
@@ -951,7 +947,8 @@ func attach(model_path: String, later_contact: bool = false) -> bool:
 
 	var carried: Transform3D = relative_transform(target_skeleton, body)
 	rename_rig(target_skeleton, mapping)
-	HeadTies.tie(target_skeleton)
+	if not later_skin:
+		HeadTies.tie(target_skeleton)
 	carried = turn_upright(target_skeleton, carried)
 	if matched:
 		match_rest(target_skeleton, source_skeleton,
@@ -969,7 +966,7 @@ func attach(model_path: String, later_contact: bool = false) -> bool:
 	target_skeleton.tree_exiting.connect(release_rests.bind(target_skeleton))
 	body.free()
 	target_skeleton.transform = relative_transform(source_skeleton, self).affine_inverse() * carried
-	add_hip_motion(model_path, later_contact)
+	add_hip_motion(model_path, later_skin)
 	return true
 
 ## Drops the retarget's watch on the body's rests as the body's skeleton leaves the tree, ahead of the
@@ -1026,7 +1023,7 @@ static func turn_upright(skeleton: Skeleton3D, carried: Transform3D) -> Transfor
 ## 0.4 to 0.48 of the body's height off the floor and a sitting figure sat on air. Up and down
 ## is kept whole; the sideways travel is clamped, because a fall that carried the hips a
 ## body's length back would slide a mob out of its place in the room.
-func add_hip_motion(model_path: String, later_contact: bool = false) -> void:
+func add_hip_motion(model_path: String, later_skin: bool = false) -> void:
 	var source_hips: int = source_skeleton.find_bone("Hips")
 	var target_hips: int = target_skeleton.find_bone("Hips")
 	if source_hips < 0 or target_hips < 0:
@@ -1062,13 +1059,11 @@ func add_hip_motion(model_path: String, later_contact: bool = false) -> void:
 	motion.leg_give = target_height * LEG_GIVE
 	target_skeleton.add_child(motion)
 	hip_motion = motion
-	if not _contacts.has(model_path) and not later_contact:
+	if not _contacts.has(model_path) and not later_skin:
 		_contacts[model_path] = contact_of(target_skeleton)
 	if _contacts.has(model_path):
 		take_contact(_contacts[model_path])
 
-## Gives the hip motion what contact_of() read of this body's skin: at once in add_hip_motion(), or, for a body
-## built with `later_contact`, when RigPool has read it over some frames (keep_contact()).
 func take_contact(contact: Dictionary) -> void:
 	if hip_motion == null:
 		return

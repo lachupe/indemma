@@ -9373,12 +9373,14 @@
    "owner": "src/runtime/bodies/head_ties.gd:tie",
    "record": "",
    "readers": [
-    "src/runtime/bodies/retargeted_body.gd"
+    "src/runtime/bodies/retargeted_body.gd",
+    "src/runtime/bodies/rig_pool.gd"
    ],
    "mirrors": [],
    "forbid": [],
    "guards": [
-    "tests/head_ties_smoke.gd"
+    "tests/head_ties_smoke.gd",
+    "tests/body_ties_worker_smoke.gd"
    ],
    "drawn_check": "tests/head_ties_smoke.gd (every installed body the library animates: every vertex held by the head at least as much as its reach; in the cast clips the face's skin stays where the head carries it, within 0.002 of the body's height)",
    "ticket": "FIX.917",
