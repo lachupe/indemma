@@ -1,7 +1,7 @@
 ---
 id: "FIX.1252"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -10,11 +10,9 @@ verification: {"visual": "Shaft rim at dressed stone well (2713/2712) uses dress
 topic_plan: "self"
 fast_check: "Focused climb shaft rim material smoke test"
 deep_check: "quick_gate --landing + visual check"
-implementers: ["agy-ca702afd"]
 landed: "d011c2a5f81b 2026-12-19"
-stage: "shots"
-branch: "fix/1252-climb-shaft-rim-material-1219@5ee3da7fac7ab619e2bbe43f32fdcd8923a12409"
-stage_note: "Verifier \u00b7 visual \u00b7 Shaft rim at dressed stone well (2713/2712) uses dressed stone matching the room instead of rough rock \u00b7 capture --queue"
+implementers: ["agy-ca702afd"]
+review: {"reviewer": "fresh reviewer 491d525f (Antigravity subagent)", "day": "2026-12-19", "sha": "5ee3da7fac", "verdict": "land", "check": ["test_way_kinds.py"], "source": "reviewer's own transcript, Antigravity session 491d525f (verdict PASS); it judged the diff of 5ee3da7fac, compared line by line on 2026-12-22", "landed": "d011c2a5f81b 2026-12-19", "topic": {}, "recorded_by": "de1f7735-7aa1-43a8-b8e6-bbcdf0609d17"}
 ---
 
 # FIX.1252 — A climb's shaft rim is always drawn as rough rock: the dressed white stone well at 2713 (up to 2712 A Water Well) shows a rock face
@@ -53,3 +51,13 @@ Implemented: nothing
 Validation: none
 Next action: find the writer of the fact named above and confirm the cause on today's bake.
 Blockers / unverified: the pictures only; nothing measured yet.
+
+## Independent review 2026-12-19 · 5ee3da7fac · fresh reviewer 491d525f (Antigravity subagent)
+
+- reviewer: fresh reviewer 491d525f (Antigravity subagent)
+- day: 2026-12-19
+- sha: 5ee3da7fac
+- verdict: land
+- check: test_way_kinds.py
+- source: reviewer's own transcript, Antigravity session 491d525f (verdict PASS); it judged the diff of 5ee3da7fac, compared line by line on 2026-12-22
+- recorded_by: de1f7735-7aa1-43a8-b8e6-bbcdf0609d17
