@@ -212,6 +212,7 @@ func check_panels(view: MapRoomView, side: int, height: float) -> void:
 	var label := SideKitDraw.EDGE_PREFIX + key.replace(":", "_").replace("|", "__")
 	var count := 0
 	var frames := 0
+	var foot := SideKitDraw.foundation_top(0.0)
 	var normal := view.normals[side]
 	for holder: Node in app.window.find_children(label, "Node3D", true, false):
 		for child: Node in holder.get_children():
@@ -228,7 +229,7 @@ func check_panels(view: MapRoomView, side: int, height: float) -> void:
 					continue
 				check(absf(reach + (0.25 if int(layer.get_meta("house_panels")) == 2 else 0.0)) < 0.01, key + " panel off plot " + str(box))
 				count += 1
-				check(absf(box.position.y) < 0.01 and absf(box.end.y - height) < 0.01, key + " panel misses storey " + str(box))
+				check(absf(box.position.y - foot) < 0.01 and absf(box.end.y - height) < 0.01, key + " panel misses storey " + str(box))
 	var facts := RoomBuild.side(view, side)
 	if RoomFaces.full_wall(facts, true) and not RoomFaces.full_wall(facts, false):
 		check(frames == 1, key + " planned gate frames " + str(frames))

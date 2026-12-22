@@ -527,7 +527,8 @@ static func panel_runs(spans: Array, seats: Array[Vector3], line: Vector3, bed: 
 		var tangent := Vector3.UP.cross(normal)
 		var thickness := 1.0 / seats.size()
 		var centre := line - normal * (1.0 - thickness) * 0.5
-		centre.y = seat.x
+		var foot := foundation_top(seat.x)
+		centre.y = foot
 		for span: Dictionary in spans:
 			if span["kind"] != "wall":
 				continue
@@ -542,22 +543,33 @@ static func panel_runs(spans: Array, seats: Array[Vector3], line: Vector3, bed: 
 				var along := at.x if absf(tangent.x) > 0.5 else -at.z
 				if tiled and (along < 0.0 or along >= SidePieces.TILE):
 					continue
-				var basis := Basis(tangent * width, Vector3.UP * seat.y, normal * thickness)
+				var basis := Basis(tangent * width, Vector3.UP * (seat.y + foundation_drop()), normal * thickness)
 				poses.append(Transform3D(basis, at))
-				var depth := seat.x - bed
+				var depth := foot - bed
 				if depth > 0.001:
 					var size := tangent.abs() * width + normal.abs() * thickness + Vector3.UP * depth
 					bases.append(AABB(at - Vector3.UP * depth * 0.5 - size * 0.5, size))
 	return poses
 
+static func foundation_drop() -> float:
+	return -SurfaceRank.offset(SurfaceRank.Layer.FOUNDATION)
+
+static func foundation_top(floor_y: float) -> float:
+	return floor_y - foundation_drop()
+
 static func corner_blocks(joint: Vector3, outward: Vector3, height: float, drop: float, timber: bool,
 		bases: Array[AABB], posts: Array[AABB]) -> void:
 	var corner := joint + outward * 0.16
-	var stone := drop if timber else drop + height
+	var top := foundation_top(joint.y)
+	var base := maxf(0.0, drop - foundation_drop())
+	var stone := base if timber else drop + height
 	var courses := clampi(roundi(stone / 0.39), 1, 64)
 	var rise := stone / courses
+	if base > 0.0:
+		bases.append(AABB(corner - Vector3(0.36, drop, 0.36), Vector3(0.72, base, 0.72)))
 	if stone > 0.0:
-		bases.append(AABB(corner - Vector3(0.36, drop, 0.36), Vector3(0.72, stone, 0.72)))
+		if not timber:
+			bases.append(AABB(Vector3(corner.x - 0.36, top, corner.z - 0.36), Vector3(0.72, height + foundation_drop(), 0.72)))
 		for i: int in courses:
 			var size := Vector3(0.90, rise * 0.97, 0.78) if i % 2 == 0 else Vector3(0.78, rise * 0.97, 0.90)
 			var at := corner + Vector3.UP * ((i + 0.5) * rise - drop)
@@ -567,8 +579,8 @@ static func corner_blocks(joint: Vector3, outward: Vector3, height: float, drop:
 			var size := Vector3(section.x, height * 0.98, section.y)
 			posts.append(AABB(corner + Vector3.UP * height * 0.01 - Vector3(section.x, 0, section.y) * 0.5, size))
 		var collar := minf(0.18, height * 0.2)
-		for y: float in [0.0, height - collar]:
-			posts.append(AABB(corner + Vector3(-0.44, y, -0.44), Vector3(0.88, collar, 0.88)))
+		posts.append(AABB(corner + Vector3(-0.44, -foundation_drop(), -0.44), Vector3(0.88, collar + foundation_drop(), 0.88)))
+		posts.append(AABB(corner + Vector3(-0.44, height - collar, -0.44), Vector3(0.88, collar, 0.88)))
 
 static func wall_bed(catalogue: MapCatalogue, rooms: PackedStringArray, level: int, seat: float) -> float:
 	var beds := BuildingIndex.resolved(catalogue, "beds")
@@ -631,13 +643,14 @@ static func bay_glass(pose: Transform3D, line: Vector3, windows: Array, spans: A
 	var x := (pose.origin - line).dot(pose.basis.x.normalized())
 	var bay := Rect2(x - width * 0.5, 0.0, width, height)
 	for glass: Rect2 in windows:
-		var frame := glass.grow(0.13)
+		var raised := Rect2(glass.position + Vector2(0.0, foundation_drop()), glass.size)
+		var frame := raised.grow(0.13)
 		if not frame.intersects(bay) or frame.position.y < 0.16 or frame.end.y > height - 0.16:
 			continue
 		if not RoomBuild.wall_run({"walled": true, "stretches": spans}, frame.position.x, frame.end.x):
 			continue
 		var scale := Vector2(4.0 / width, 4.0 / height)
-		return Rect2((glass.position - Vector2(x, 0)) * scale, glass.size * scale)
+		return Rect2((raised.position - Vector2(x, 0)) * scale, raised.size * scale)
 	return Rect2()
 
 func planned_panels(holder: Node3D, spans: Array, seats: Array[Vector3], line: Vector3, bed: float, finish: Material, bases: Array[AABB], framing: Array, windows: Array) -> Vector2i:
@@ -686,6 +699,7 @@ static func doorway(spans: Array, seat: Vector3, line: Vector3, window: Dictiona
 	var tangent := Vector3.UP.cross(normal)
 	if not along_tile(line, normal):
 		return
+	var foot := foundation_top(seat.x)
 	for span: Dictionary in spans:
 		if span["kind"] != "gate":
 			continue
@@ -695,12 +709,14 @@ static func doorway(spans: Array, seat: Vector3, line: Vector3, window: Dictiona
 		var jamb := (gap - width) * 0.5
 		line.y = seat.x
 		var section := tangent.abs() * gap + normal.abs()
-		var base := section + Vector3.UP * (seat.x - bed)
-		bases.append(AABB(line - base * 0.5 - Vector3.UP * base.y * 0.5, base))
+		var depth := foot - bed
+		if depth > 0.001:
+			bases.append(AABB(Vector3(line.x, bed, line.z) - section * 0.5, section + Vector3.UP * depth))
 		if jamb > 0.001:
-			var size := tangent.abs() * jamb + Vector3.UP * height + normal.abs() * 1.04
+			var rise := height + foundation_drop()
+			var size := tangent.abs() * jamb + Vector3.UP * rise + normal.abs() * 1.04
 			for hand: float in [-1.0, 1.0]:
-				var centre := line + tangent * hand * (gap - jamb) * 0.5 + Vector3.UP * height * 0.5
+				var centre := Vector3(line.x, foot, line.z) + tangent * hand * (gap - jamb) * 0.5 + Vector3.UP * rise * 0.5
 				frame.append(AABB(centre - size * 0.5, size))
 		if seat.y > height:
 			var beam := section + Vector3.UP * (seat.y - height)

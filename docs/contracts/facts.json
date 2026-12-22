@@ -12821,7 +12821,7 @@
   },
   {
    "id": "surface.rank",
-   "sees": "two surfaces at one walked height never flicker: every layer that may lie there (the world's land, a frame's land, a space's foot ground, an instance's surround ground, a room's plate, a pad, a deck, a way's piece, a well's lining, a prop's base, water, the cave shell's floor, an instance's apron, the place cover, the trodden track) stands on one rank of one separation step over the walked floor, the world's land LAND_UNDER under every plate and a plate eased onto it EASE_OVER_LAND over it",
+   "sees": "two surfaces at one walked height never flicker: every layer that may lie there (the world's land, a frame's land, a house's foundation, a space's foot ground, an instance's surround ground, a room's plate, a pad, a deck, a way's piece, a well's lining, a prop's base, water, the cave shell's floor, an instance's apron, the place cover, the trodden track) stands on one rank of one separation step over the walked floor, the world's land LAND_UNDER under every plate and a plate eased onto it EASE_OVER_LAND over it",
    "stage": "shared numbers",
    "owner": "bake/shared/surface_rank.py:offset",
    "record": "",
@@ -12830,6 +12830,7 @@
     "tools/found_gd/ground/terrain_facts.gd",
     "bake/tools/two_surfaces_census.py",
     "src/runtime/world/frame_land.gd",
+    "src/runtime/world/side_kit_draw.gd",
     "src/runtime/world/local_space_root.gd",
     "src/runtime/world/surround_field.gd",
     "src/runtime/world/place_cover.gd",
