@@ -57,3 +57,7 @@ House kit (board 1378006ff7e7): kit houses bring their own levels, built into th
 ## Triangles or pixels, 2026-12-22
 
 The 2026-12-07 tours (docs/perf/tour-results.md) speak against triangles as the main GPU cost: Bree road 0.80 M and Mirkwood road 2.50 M drawn primitives take 16.5 and 16.2 ms on the RTX 3060 Ti, 0.86 M and 2.59 M take 137.6 and 138.0 ms on the laptop (both Full, Forward+). Different scenes and an old build, so no proof. The laptop decides on 2026-12-22: probe/pixels-triangles-1222 takes half the resolution at the same triangles, and the coarsest levels at the same pixels, in one run at 117089 and 8778.
+
+## Triangles against pixels, 2026-12-22
+
+Measured 2026-12-22 on the RTX 3060 Ti, 1920x1080, Forward+, standing, each row three times within 0.05 ms (<storage>/perf/window-1222/pixels). GPU ms a frame: Old East Road 117089: normal 8.70, half resolution 2.92, coarse levels everywhere 8.66 with 43 percent fewer triangles, no sun shadow 8.3. Old Forest Road 8778: normal 6.84 (end of the run), half resolution 3.79, coarse levels 6.06 with 59 percent fewer triangles. So on this card a frame costs pixels, not triangles: levels of detail give nothing at Bree and about a tenth in the forest. The integrated laptop chip is not measured. This ticket stays, but behind what lowers the cost of a pixel; count first which of its models are in view at all.
