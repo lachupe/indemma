@@ -76,3 +76,7 @@ Implemented: none
 Validation: none
 Next action: build it in its own worktree
 Blockers / unverified: whether each overlay entry still works
+
+## Agreed with MUME Testing 2026-12-22
+
+FEAT.720 adds no rows today; it listens to the switch. MenuRegistry.developer, developer_changed and set_developer keep their names. FEAT.720 adds the tooltip sentence that a session on this computer can attach and act. A later row 'Allowed address' goes in a group 'Inspector' on this page.
