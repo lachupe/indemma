@@ -48,7 +48,7 @@ func run() -> void:
 			check(view != null, room + " missing planned room")
 			if view != null:
 				check(view.ground_facts.relief.is_empty(), room + " raised room surface")
-				var floor_mesh := view.get_meta("floor_mesh", null) as Mesh if view.has_meta("floor_mesh") else null
+				var floor_mesh := TypedRead.meta(view, &"floor_mesh") as Mesh
 				if floor_mesh != null:
 					var floor_box := floor_mesh.get_aabb()
 					check(absf(floor_box.end.y) < 0.02, room + " floor height " + str(floor_box))

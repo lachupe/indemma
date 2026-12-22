@@ -8,14 +8,15 @@ import json
 import os
 import sys
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path[:0] = [ROOT, os.path.join(ROOT, "tools")]
+sys.path[:0] = [os.path.dirname(os.path.dirname(os.path.abspath(__file__))), os.path.dirname(os.path.abspath(__file__))]
 
 from bake.inputs import hand_layers  # noqa: E402
 from bake.layout_py.map_buildings import RUIN_NAMES  # noqa: E402
-from bake.shared import game_file  # noqa: E402
+from bake.shared import game_file, paths as store_paths  # noqa: E402
 from bake.tools import place_walls_census as walls  # noqa: E402
 import house_census  # noqa: E402
+
+ROOT = store_paths.ROOT
 
 KIT, OLD, MODEL, STAYS = "kit", "old", "model", "stays"
 DRAWERS = {

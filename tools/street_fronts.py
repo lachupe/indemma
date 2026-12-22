@@ -6,9 +6,12 @@ import random
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
 if not __package__:
-    sys.path.insert(0, str(ROOT))
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from bake.shared import paths as store_paths  # noqa: E402
+
+ROOT = Path(store_paths.ROOT)
 
 UNIT = 8
 LANE = 2
@@ -162,9 +165,8 @@ class Town:
 def dry_layout():
     from bake.layout_py import layout_load
     from bake.layout_rooms import solve
-    from bake.shared import paths
     people = json.loads((ROOT / "data/world/people.json").read_text(encoding="utf-8"))
-    return solve.place(layout_load.load(paths.map_path(), str(ROOT), people, bake_folder=str(ROOT / "data/world")))
+    return solve.place(layout_load.load(store_paths.map_path(), str(ROOT), people, bake_folder=str(ROOT / "data/world")))
 
 
 def own_rooms(name: str) -> set:

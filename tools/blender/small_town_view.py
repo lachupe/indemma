@@ -10,11 +10,12 @@ import sys
 import bpy
 from mathutils import Matrix, Vector
 
-ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-sys.path.insert(0, ROOT)
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-
+from bake.shared import paths as store_paths  # noqa: E402
 import house_parts_view as view  # noqa: E402
+
+ROOT = store_paths.ROOT
 
 IDS = """import json
 from bake.shared import keys, mapxml
