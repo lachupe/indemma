@@ -81,6 +81,19 @@ reads that lock, never a pid, and no reader removes it (a session in its own pid
 turn, on the layer the ones before it left: one whose statements the layer holds, on the base and frame its rooms have now, is not written again.
 The layout is asked once for all specs still to come, and again only after one was applied. `apply.log` says for each file "held already", or
 "applying" with the reason and then "applied". A resume applies the specs its new commits changed; the preflight checks every spec of the package.
+Records never ride on a branch for main (ADR 0400): a conflict in the hand layers or the fact registry is merged by script; any
+other conflict drops the branch. The tied tickets the package's room prints moved are written on the records branch at once.
+While a package waits for slots, `godot_slot.sh` stops (SIGTERM, `HANG:` line in runs.log and on the board) Light jobs whose command
+has run (since it got its slot, not since it joined the line) longer than `GODOT_SLOT_TIMEOUT_MAX` (900 s) and `--exclusive` waiters that hold slots. A Light job's timeout is capped at that value
+(a package's own jobs and `GODOT_SLOT_UNCAPPED=1`, the release bake, are exempt); an `--exclusive` waiter takes all slots at once or none. The next line of `<storage>/landing-queue.txt` starts as it ends.
+Batched by default: a starting package takes every waiting line of the queue into itself (one bake), and
+`tools/landing_queue.py add NAME BRANCH...` puts branches into the line that already waits; `--alone` keeps a package apart.
+`add` starts the queue when no package runs (FIX.789; `--no-start` only queues; `landing_queue.py start` starts it later).
+To land one branch at a SHA, run `tools/land.sh --sha=SHA --name=NAME --session=... --gate` from the shared checkout: it makes
+its worktree only once it is first in the queue, never one per waiting landing. Under `DISK_FLOOR_GB` free (machine.conf,
+default 40) land.sh and land_package.sh make no new worktree and start no bake, and say so (exit 6 for land.sh).
+The changelog comes from the merged branches' `Changelog:` trailers; a `--changelog-file` is used only when it is the one
+file and nothing was dropped. A package whose world needs no bake but whose props layer is stale bakes the layer itself.
 **Preflight (FEAT.357).** Right after the found step, before `land.sh` and its bake, `tools/preflight.sh` (about
 a minute with no bake ahead; with one two to four, and about seven when the rehearsal bake has not passed on this tree before) runs what can fail without a bake: the Python modules of the preflight tier (`tools/preflight.py modules`: by rule those that read
 committed data and no file the bake writes; `--why` gives every module's class; when `bake/needs.py` says a bake follows,
