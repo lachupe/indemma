@@ -172,3 +172,15 @@ From the code at 4b022f03de and headless timer runs at 4d94045b67 (play mode, le
 **Beside PERF.206.** It changes `reach_preload.gd`, `map_window.gd`, `room_ladder.gd` and gives the near steps an owner. A only reads `reach.rooms` and `reach.depth`, there before and after it. If PERF.206 lands first, A asks its near steps instead of using `CRITICAL_STEPS`. The one line A needs in `map_window.gd` (point 4) goes in after it.
 
 **Order.** One run of the timers first (the second Bree case), then A, B, C as separate commits with their smokes, then a fresh review.
+
+## Walls after the review, 2026-12-22 (fixer): the design's cause was wrong
+
+Fresh Opus review of the walls design and the props code at 4b022f03de. Design: GO WITH CHANGES, B and C may be built, A is held. Props: no high fault by reading.
+
+- The design above blamed a step into another frame for the second Bree pause. The run's frame log says no: the step is frame 3735 and changes neither frame nor storey; the 22.4 ms fall in frame 3736, at rest, with 1,723 nodes fewer. The tiles were let go and made again.
+- What lets them go, by reading: `SideDraw.on_released` ignored the storey, so the cache letting go of any storey of a frame threw away all its tiles and its cave shell, the drawn ones too. Which entry it was in that frame is not in the log; the next timer run prints it.
+- Changed on `perf/205-wall-release` (on top of the props): tiles and shell stay while the frame is drawn or the cache holds a storey of it. New `tests/side_release_smoke.gd`; `side_draw_smoke` asserted the old way and is corrected. Nothing has been run.
+- Part A (tiles of the next steps ahead) is not built: no measured case needs it. If one appears, the review's points on half-made tiles, one keep rule and `building()` apply.
+- Parts B and C stay as designed, with the review's additions: closed courses and `InsideOnly` sides in B, `stand_fence` and `ring_house` in C.
+- Open: the pause on arrival (44 ms drawn). The release fix does nothing for it, and B and C leave about 8 to 10 of its 16.6 ms headless.
+- Props: the split surfaces of entrance models now stay in memory for as long as the model; the props job measures how much. It also compares the new heights with the old ones.
