@@ -1096,6 +1096,15 @@ class Spool(Fixture):
             self.assertEqual([call.args[1] for call in merged.call_args_list], [{self.path("deep"): "b" * 40}])
             self.assertEqual(run.data, {self.path("tables"): "a" * 40, self.path("deep"): "b" * 40})
 
+    def test_a_hand_layer_in_the_data_is_named_as_a_layer_and_no_table(self):
+        from bake.shared import manifest
+        layer = "data/overlays/regions.json"
+        with code_ran.Run("spool", manifest.PROJECT, callers=False) as run:
+            for name in (layer, "data/props/side_families.json"):
+                self.append(run, ("data\t" + json.dumps({os.path.join(manifest.PROJECT, name): "a" * 40}) + "\n").encode())
+            self.assertEqual(run.layers(), [layer])
+            self.assertNotIn(layer, run.tables())
+
     def test_a_partial_line_left_at_exit_raises(self):
         run = code_ran.Run("spool", self.root, callers=False)
         with self.assertRaisesRegex(ValueError, "partial line"):
