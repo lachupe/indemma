@@ -101,7 +101,7 @@ queue it normally with `--bake`.
 - Two branches that will edit the same hot file (`bake/edges/accents.py`, `building_fronts.py`, a hand spec) go to ONE worker or
   one after the other, the second cut after the first landed. `tools/claim.sh` holds the paths meanwhile.
 - Text-only branches skip gate and handover checks (ADR 0057). For other branches the worker runs
-  `tools/quick_gate.sh` once, then `tools/handover_check.sh`. A green gate may list checks waiting for
+  `tools/quick_gate.sh --landing` once on the tip (ADR 0409), then `tools/handover_check.sh`. A green gate may list checks waiting for
   the package bake. Read those before accepting the branch. A clean merge check allows a branch behind main.
 - Workers never bake. Only the package produces release evidence. Keep explicitly requested trial looks
   outside the landing workflow and respect the package locks.
