@@ -174,6 +174,7 @@ func run() -> void:
 	check(JSON.stringify(app.inspector.masked({"text": "Zanzibars"})).contains("Zanzibars"), "a longer word stays")
 	check(Inspector.replaced("Zanzibar, my zanzibar.", "Zanzibar", "X") == "X, my X.", "every whole word is masked, in any case")
 	check(Inspector.replaced("\u001b[1;33mZanzibar\u001b[0m", "Zanzibar", "X") == "\u001b[1;33mX\u001b[0m", "nor does a colour before it hide it")
+	app.session_controller.sink.on_private.call(SECRET, true)
 	link.feed([["MMapper.Session.State", {"role": "driving", "upstream": "connected", "game": "playing", "echo": false, "trade": 1}]])
 	await settle()
 	heard.clear()
@@ -199,7 +200,8 @@ func run() -> void:
 	check(FileAccess.file_exists(folder.path_join("wire.jsonl")), "the record is saved: %s" % [saved])
 	for file: String in DirAccess.get_files_at(folder):
 		var kept: String = FileAccess.get_file_as_string(folder.path_join(file))
-		check(not (kept.contains("horse") or kept.contains("Zanzibar") or kept.contains("Quillon") or kept.contains("swordfish")), "%s holds no secret" % file)
+		for secret: String in ["horse", "Zanzibar", "Quillon", "swordfish"]:
+			check(not kept.contains(secret), "%s does not hold %s" % [file, secret])
 		DirAccess.remove_absolute(folder.path_join(file))
 	DirAccess.remove_absolute(folder)
 
