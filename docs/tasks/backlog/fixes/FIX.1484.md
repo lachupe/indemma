@@ -5,17 +5,17 @@ status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "927ad807-151c-5fc8-8bcf-b5815dc2ebac"
 verification: {"measurement": "two captures of one list on one commit (pinA, pinA2 with FIX.1474, FIX.1475, FIX.1478): every view max 0 or a scattered 1 step (tools/capture_diff.py --threshold=0)"}
 topic_plan: "docs/plan/shader-track.md"
 fast_check: "tests/capture_console_smoke.gd"
 deep_check: "pinA/pinA2 capture pair on the test machine"
-implementers: ["6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "FIX.1484 fixer", "Shaders track"]
 landed: "7498fc826f87 2026-12-22"
-landed_work: "7498fc826f87"
-review: {"reviewer": "agent af22a97f (fresh, second look)", "model": "opus xhigh", "day": "2026-12-22", "sha": "7498fc826f", "verdict": "land", "check": ["capture_console_smoke"], "remaining": "capture_console_smoke not yet run (its new steps: settle checks at rooms_ready/camera_settled, the exit-line ease, #cam cut on/off); ticket-3 pinA/pinA2 capture pair on the GPU", "source": "<storage>/topics/shaders-1221/1484-review-r2.md", "topic": {}, "recorded_by": "6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "landed": "7498fc826f87 2026-12-22"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: capture_console_smoke not yet run (its new steps: settle checks at rooms_ready/camera_settled, the exit-line ease, #cam cut on/off); ticket-3 pinA/pinA2 capture pair on the GPU \u00b7 planned: measurement \u00b7 two captures of one list on one commit (pinA, pinA2 with FIX.1474, FIX.1475, FIX.1478): every view max 0 or a scattered 1 step (tools/capture_diff.py --threshold=0)"
+implementers: ["6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "927ad807-151c-5fc8-8bcf-b5815dc2ebac", "FIX.1484 fixer", "Shaders track"]
+stage: "handed-over"
+branch: "fix/1484-capture-settle-1222"
+worktree: "mume3d"
+assignment: {"session": "927ad807-151c-5fc8-8bcf-b5815dc2ebac", "name": "927ad807-151c-5fc8-8bcf-b5815dc2ebac", "machine": "archalpha", "worktree": "mume3d", "branch": "fix/1484-capture-settle-1222", "started": "2026-12-22T22:34:26Z"}
 ---
 
 # FIX.1484 — Captures shoot before the map's hooks finish building and inside the exit-line and land-cut fades
