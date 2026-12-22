@@ -6,7 +6,10 @@ priority: "P2"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"measurement": "Seconds of 8f and 8g before and after"}
+topic_plan: "self"
+fast_check: "tests.test_far_levels, tests.test_cover_field, tests.test_way_shapes, tests.test_godot_reach, tests.test_fact_owners"
+deep_check: "rehearsal bake, next normal bake"
 ---
 
 # PERF.199 — Eight small faults around the far view and the room tiles, among them a read of 16 seconds done twice
