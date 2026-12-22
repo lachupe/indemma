@@ -335,9 +335,9 @@ it deletes the line. Whoever finds another breach adds a line, with a ticket.
 | 1.7 | `8f` saves no tile before the plant cover of all tiles is worked out, 352 seconds of a cold run | PERF.174 |
 | 2.1 4.1 | After a bake that kept its rooms, `8t` watches one of the 91 model parts it uses, so a changed part does not wake it | FIX.1404 |
 | 2.4 | Seven switches are read past the door: `MUME_CUTS`, `MUME_PLANES_IN_PROCESS`, `RING_DEBUG`, `SHAPE_LAND_ONLY`, `SIDE_CLOSURE_LIST`, `BAKE_PIECE_CHECK` and `BAKE_PIECE_WORKERS` | FEAT.586 |
-| 2.5 | Pieces that `7` takes over from `5` (`land_snapshot`, `land_keep.stamp`, `land_keep.surface`) and pieces of `7` hold a command line with the work folder, lists of what was read, and clocks | PERF.177 |
+| 2.5 | Pieces that `7` takes over from `5` (`land_snapshot`, `land_keep.stamp`, `land_keep.surface`) hold a command line with the work folder, lists of what was read, and clocks | PERF.177 |
 | 2.5 | `world.json` and its piece `world_meta` hold the hash of the map and the sum of `found.json` | FEAT.586 |
-| 2.5 | `mountain_block` of `5` holds two clocks; `edge_land.inputs` of `6e`, `baked_export` of `8x`, `room_tiles.export` of `8te` and `side_chunk.export` of `8ce` hold positions in the store | FEAT.586 |
+| 2.5 | `mountain_block` of `5` holds two clocks; `edge_land.inputs` of `6e`, `baked_export` of `8x`, `room_tiles.export` of `8te` and `side_chunk.export` of `8ce` hold positions in the store; the kept verdicts of `7y` and `10` hold such positions and full paths | FEAT.586 |
 | 2.6 | Ten steps from `7p` to `8t` read files of other steps | FEAT.586 |
 | 3.1 3.2 | `1m`, `1r`, `1t`, `3l`, `5`, `6e`, `6c`, `6w`, `7`, `7p`, `7c`, `7s`, `8s`, `8`, `8o`, `8g` and `8t` work on the whole map, or gather all of it, after a small edit; `props` does after a change of the map | PERF.79 |
 | 3.3 | `world_edges`, `surface_doc`, `world_meta` and `surface_inputs` are documents about the whole map, each in one piece | FEAT.586 |
@@ -361,6 +361,7 @@ it deletes the line. Whoever finds another breach adds a line, with a ticket.
 | 5.4 | Five modules still edit the search path; the test names them | FEAT.586 |
 | 5.11 | The runner still reads a kept bake in the form it had before the step folders (`_old_file()`) | PERF.180 |
 | 6.1 | Three readers of floors and ground kinds pass over the hand layer | FIX.1348 |
+| 6.2 | 59 of the 77 fields that a room's hand line may carry end the bake without an answer (`open` in `ROOM_FIELD_ANSWERS`) | FIX.832 |
 | 6.3 | A single moved portal has a way of its own through the runner and seven modules | PERF.180 |
 | 7.2 | `7y` judges the land; the checks of rooms, sides, caves, ways and pictures still run at the end, in step `10`, and so does `water_spikes`, which reads only files of `7` and `7c` | FEAT.709 |
 | 7.5 | 18 counts still stop `7y` when they pass a number, `water_spikes` stops `10`, and one stops `props` | FIX.737 |
