@@ -15,6 +15,7 @@ landed: "568bf8b6a059 2026-12-19"
 stage: "shots"
 branch: "fix/1272-bree-north-door-mound-1219@568bf8b6a059fdc6497cd65068b338f632532b2b"
 stage_note: "Verifier \u00b7 visual \u00b7 North door at East Gate of Bree (120219) is unobstructed by terrain mounding \u00b7 capture --queue"
+requests: ["6c448bea8d8bba87af0d53f833b3b216"]
 ---
 
 # FIX.1272 — Earth mound blocks north door at East Gate of Bree (120219)
@@ -61,3 +62,7 @@ Blockers / unverified: <explicit, or none>
 ## Request picture
 
 - `<keep>/finds/request-pictures/6c448bea8d8bba87af0d53f833b3b216.webp` (East Gate of Bree (120219))
+
+## Request link 2026-12-22
+
+the request's words, room and day are this ticket's own; the intake held it for this ticket (requests 6c448bea8d8bba87af0d53f833b3b216)
