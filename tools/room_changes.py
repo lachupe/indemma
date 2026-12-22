@@ -57,7 +57,7 @@ def plan(root: Path, base: str, branches: list[str]) -> dict[str, list[str]]:
     branch that adds them)."""
     import task_index  # noqa: PLC0415
     import verify_tickets  # noqa: PLC0415
-    rows = {row["id"]: row for row in task_index.load(root)}
+    rows = task_index.by_id(task_index.load(root))
     out: dict[str, list[str]] = {}
     for branch in branches:
         for ident in land_stages.fixes(root, base, f"origin/{branch}"):

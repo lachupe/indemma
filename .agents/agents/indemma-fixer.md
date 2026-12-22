@@ -1,6 +1,6 @@
 ---
 name: indemma-fixer
-description: "Fixes one Indemma ticket (a FIX, FEAT or PERF in code, tools or bake) in a given worktree and hands the branch over. Start it with the output of `tools/context_pack.py fixer ID` as its prompt, plus the worktree path."
+description: "Fixes one Indemma ticket (a FIX, FEAT, PERF or BAKE in code, tools or bake) in a given worktree and hands the branch over. Start it with the output of `tools/context_pack.py fixer ID` as its prompt, plus the worktree path."
 subagent: true
 mainAgent: true
 tools: [run_command, command_status, send_command_input, view_file, list_dir, replace_file_content, multi_replace_file_content, write_to_file, grep_search, find_by_name]

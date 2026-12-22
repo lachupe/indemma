@@ -2,7 +2,7 @@
 name: indemma-task-records
 disable-model-invocation: true
 description: >-
-  Create, find, update and stage Indemma tickets (FEAT, FIX, MAPEDIT, PERF records in docs/tasks/backlog,
+  Create, find, update and stage Indemma tickets (FEAT, FIX, MAPEDIT, PERF, BAKE records in docs/tasks/backlog,
   task_index.py, pipeline stages, the user's acceptance page) and record the user's decisions as ADRs. Use for "make a
   ticket", "file this", "what is the status of FIX.123", "find the ticket about X", "record this decision", an ADR
   number, moving a ticket's stage, or accept.py.
@@ -19,12 +19,13 @@ All work with tickets goes through this skill (and the other ticket skills) and 
 `tools/status.py`). Never hand-edit ticket frontmatter or stage fields.
 
 1. `python3 tools/task_index.py show ID`, `find "words"`, `list --kind=mapedit --priority=P0`. Never load the whole backlog.
-2. New: `python3 tools/task_index.py new --kind=feature|fix|mapedit|perf --title="..."` reserves the number on origin (offline it refuses) and publishes the record on the records branch at once. Write the user's words, the rooms, what done looks like. Words that ask for a model: indemma-request-model adds its row, linked both ways.
+2. New: `python3 tools/task_index.py new --kind=feature|fix|mapedit|perf|bake --title="..."` reserves the number on origin (offline it refuses) and publishes the record on the records branch at once. `bake` is only for how the bake runs: speed, what it makes again, steps, checks, faults (ADR 0522). Write the user's words, the rooms, what done looks like. Words that ask for a model: indemma-request-model adds its row, linked both ways.
 3. Records (docs/tasks, docs/adr, docs/plan, docs/decisions) live on the records branch `ledger`, never on a branch for main (ADR 0400). Every ticket script publishes its change at once:
    - Pickup (work starts): `python3 tools/task_index.py pickup ID [--branch=BRANCH] [--worktree=NAME] [--name="Session"] [--note="..."]` sets `stage: in-progress`, records session ID, session name, worktree basename and branch, and sets `owner` to the picking-up session.
    - Handover (finished, gated, ready for coordinator): `python3 tools/task_index.py handover ID [--branch=BRANCH[@SHA]] [--note="..."]` sets `stage: handed-over` with the same assignment metadata.
    - Release (stop working on it): `python3 tools/task_index.py release ID` clears stage fields and resets `owner: "unassigned"`.
    - Status, priority, supersede, note: `set ID STATUS`, `set ID --priority=PN`, `supersede ID --by=OTHER --why="..."`, `note ID [--heading=TITLE] "TEXT"`.
+   - Another kind: `rename ID [ID...] --kind=KIND --dry-run`, read what would change, then without `--dry-run`. The old id keeps finding the ticket; never move a record by hand.
    After a prose body edit run `check`, then `python3 tools/records.py commit -m "what" PATH...`; it pushes in seconds, whatever lands or bakes. Never edit `TODO.md` or an index.
 4. Follow [evidence and closure](../../../docs/agents/issue-tracker.md#evidence-and-closure).
    For a new ticket follow [indemma-refine](../indemma-refine/SKILL.md) and record its route.

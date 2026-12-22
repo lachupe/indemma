@@ -1,12 +1,17 @@
 # One record per ticket
 
-The Markdown record in `docs/tasks/backlog/{features,fixes,mapedits,perf}/` owns scope, status, stage and evidence.
+The Markdown record in `docs/tasks/backlog/{features,fixes,mapedits,perf,bake}/` owns scope, status, stage and evidence.
 Its path stays fixed. The board reads records on `ledger` and overlays events about work in progress.
 All work with tickets goes through the ticket skills and underneath them through scripts (`tools/task_index.py`,
 `tools/ticket_review.py`, `tools/verify_tickets.py`, `tools/accept.py`, `tools/finds.py`, `tools/status.py`).
 Never hand-edit ticket frontmatter, `owner`, `stage`, `branch`, `worktree` or `assignment`.
 Use `tools/status.py brief ID` for local work, `tools/status.py board` for shared state.
 TODO, pipeline, category indexes and the board archive are generated views.
+
+The kinds: MAPEDIT (a change to a place), FIX (something is wrong in the game or the tools), FEAT (something new), PERF (how
+fast the game runs) and BAKE (how the bake runs: its speed, what it makes again, its steps, checks and faults; not how a place
+looks). `tools/ticket_ids.py` owns the list and the id pattern. BAKE numbers start at 101: BAKE.1 to BAKE.22 in code and old
+documents are draft names of a review, not tickets.
 
 ## Searching tickets
 
@@ -127,7 +132,8 @@ One rule for every kind and age of ticket ([ADR 0521](../adr/0521-one-rule-close
 - it has landed, is at `needs-verification` and no work on it goes on;
 - one independent review says `land`, by a reviewer who did not implement it. The record names the builder. The judged commit
   holds the work that landed; only merges and `.md` changes may follow it up to the tip of the landed branch;
-- the review names a `test_*.py` or `*_smoke` that is on main. A PERF ticket needs its measured number instead. A ticket whose
+- the review names a `test_*.py` or `*_smoke` that is on main. A PERF ticket needs its measured number instead, a BAKE ticket one of the two
+  ([ADR 0522](../adr/0522-a-ticket-about-how-the-bake-runs-is-a-bake-ticket-and-a-former-id-find.md)). A ticket whose
   request stores a camera needs the passed picture check instead;
 - nothing is open: no question to the user, no hold, no verdict the user was asked for, no failed check or words
   of the user newer than the review.
@@ -138,7 +144,7 @@ tools/ticket_review.py closing            # read only: every landed ticket still
 tools/task_index.py close ID [ID...] --quote="the user's exact words" --day=YYYY-MM-DD --source="where he said them"
 ```
 
-`record` takes `--builder=NAME` where the record does not say who built it, `--measured="before, after"` for PERF and `--remaining="..."` when the ticket is not finished. A HOLD stands until its own reviewer says
+`record` takes `--builder=NAME` where the record does not say who built it, `--measured="before, after"` for PERF and for BAKE work on speed, and `--remaining="..."` when the ticket is not finished. A HOLD stands until its own reviewer says
 `land` or `--answers="how it was met"` is recorded. A review an old
 ticket already had is recorded the same way. `--from-note` reads the `## Independent review` notes of 2026-12-22.
 

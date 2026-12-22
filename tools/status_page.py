@@ -608,7 +608,7 @@ def tickets_widget(board: dict) -> str:
            '<th scope="col" class="number">Open</th><th scope="col" class="number">In progress</th>'
            '<th scope="col" class="number">Handed over</th><th scope="col" class="number">Landing</th>'
            '<th scope="col" class="number">Verify</th><th scope="col" class="number">Closed</th></tr></thead><tbody>']
-    for kind in ("fix", "mapedit", "feature"):
+    for kind in ("fix", "mapedit", "feature", "bake"):
         out.append(ticket_split_row(kind, counted[kind], len(starts[kind])))
     out.append("</tbody></table></div></section>")
     return "".join(out)
@@ -1054,9 +1054,10 @@ def work_row(board: dict, one: dict, part: str) -> str:
 
 
 def ticket_page(board: dict, ident: str, read=None) -> bytes | None:
-    row = next((r for r in board.get("records", []) if r["id"] == ident), None)
+    row = status_board.task_index.by_id(board.get("records", [])).get(ident)
     if not row:
         return None
+    ident = row["id"]
     text = read(row) if read else ""
     events = [one for one in board.get("events", []) if ident in (one.get("ticket"), one.get("about"))
               or ident in str(one.get("text", ""))][-30:]

@@ -37,7 +37,7 @@ def publish(root, named, rest):
     if revision.returncode:
         raise ValueError("Commit unavailable")
     sha = revision.stdout.strip()
-    records = {r["id"]: r for r in status_board.records_at(root)}
+    records = status_board.task_index.by_id(status_board.records_at(root))
     if missing := [i for i in ids if i not in records]:
         raise ValueError("Missing on the records branch: " + ", ".join(missing))
     if "picture" in named:

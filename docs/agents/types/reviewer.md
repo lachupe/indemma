@@ -18,5 +18,5 @@ Check more only where the diff touches it:
   landing order still hold;
 - concurrency (spools, caches, locks, jobs): no read of a half-written file, no check-then-act race.
 
-Write each finding to the review file as you find it. Report back: one verdict per ticket (LAND or HOLD) with the test_*.py or *_smoke that proves the fix (PERF: the measured number), the SHA judged, the
+Write each finding to the review file as you find it. Report back: one verdict per ticket (LAND or HOLD) with the test_*.py or *_smoke that proves the fix (PERF and bake speed: the measured number), the SHA judged, the
 findings that decide it, at most fifteen lines.

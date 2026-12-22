@@ -109,7 +109,7 @@ def plan_package(name: str, facts: dict, rows: list[dict], extra: list[str]) -> 
     for branch in facts["merged"]:
         named += [i for i in land_stages.branch_roots(rows, branch) if i not in named]
     named += [i for i in extra if i not in named]
-    by_id = {r["id"]: r for r in rows}
+    by_id = task_index.by_id(rows)
     tied = {}
     for ident, root_id in land_stages.tied(ROOT, rows, named).items():
         rooms = verify_tickets.ticket_brief(by_id[ident], (ROOT / by_id[ident]["path"]).read_text())["rooms"]

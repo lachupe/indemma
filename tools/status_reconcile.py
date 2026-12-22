@@ -285,12 +285,15 @@ def run(root, main, events, jobs, now):
     import status_board
     import status_workers
     ledger = store.git(root, "rev-parse", status_board.records.REF).stdout.strip()
-    rows = list(assignments(status_board.records_at(root, ledger), events))
+    listed = status_board.records_at(root, ledger)
+    held = task_index.by_id(listed)
+    said = held.events(events)
+    rows = list(assignments(listed, said))
     branches = branch_state(root, main, rows)
     machines = store.read_machines()
     count = 0
     for row in rows:
-        result = decide(row, events, machines, jobs, branches, now)
+        result = decide(row, said, machines, jobs, branches, now)
         if not result:
             continue
         def confirm(current):
@@ -299,7 +302,7 @@ def run(root, main, events, jobs, now):
             if result["action"] == "released":
                 branch = row["branch"].split("@")[0]
                 if (branch_state(root, main, [row]).get(branch) != branches.get(branch) or
-                        protections(row, current, store.read_machines(), status_workers.read()["jobs"], store.now())):
+                        protections(row, held.events(current), store.read_machines(), status_workers.read()["jobs"], store.now())):
                     raise Changed
             return result
         kind = "message" if result.get("to") else "reconcile"
@@ -343,7 +346,8 @@ def clear_released(root, rows):
     if not store.live(root) or not store.ready(store.store_root()):
         return []
     events = store.read_events()
-    latest = {event["ticket"]: event for event in events if event.get("ticket")
+    said = task_index.by_id(rows).events(events)
+    latest = {event["ticket"]: event for event in said if event.get("ticket")
               and (event["kind"] == "stage" or event.get("pickup") or event.get("reconciliation"))}
     changed = []
     for row in rows:
@@ -360,7 +364,7 @@ def clear_released(root, rows):
         with store.locked(store.store_root()):
             if store.read_events() != events or store.git(root, "hash-object", "--", row["path"]).stdout.strip() != blob:
                 continue
-            if protections(row, events, store.read_machines(), status_workers.read()["jobs"], store.now()):
+            if protections(row, said, store.read_machines(), status_workers.read()["jobs"], store.now()):
                 continue
             task_index.set_stage(root, row, "none")
             changed.append(row)

@@ -88,6 +88,7 @@ import status_wake  # noqa: E402
 import status_harnesses
 import status_capacity
 import status_runtime
+import ticket_ids
 
 BEAT_SECONDS = 120
 WORKTREES_SECONDS = 1800
@@ -298,7 +299,7 @@ def fixes_of(revisions: list[str]) -> list[str]:
                              timeout=5)
             if said.returncode != 0:
                 continue
-            FIXES_SEEN[(main, tip)] = re.findall(r"\b(?:FIX|FEAT|MAPEDIT|PERF)\.\d+\b", said.stdout)
+            FIXES_SEEN[(main, tip)] = ticket_ids.TICKET.findall(said.stdout)
         ids += FIXES_SEEN[(main, tip)]
     return list(dict.fromkeys(ids))
 
@@ -688,7 +689,8 @@ def priorities(named: dict) -> int:
     import task_index
 
     store.sync()
-    found = status_priority.to_apply(store.read_events(store.store_root()), task_index.load())
+    rows = task_index.load()
+    found = status_priority.to_apply(task_index.by_id(rows).events(store.read_events(store.store_root())), rows)
     if not found:
         print("status: every priority the user set on the page is in the records here")
         return 0
@@ -941,7 +943,7 @@ def page(named: dict) -> int:
             if mine:
                 mine.update(slots=slots_here(), slots_at=store.stamp(), jobs=jobs_here())
             machines = [mine, *(m for m in board["machines"] if m["machine"] != mine.get("machine"))] if mine else board["machines"]
-            return {**board, "machines": machines, "events": store.read_events(), "service": status_service.health()}
+            return {**board, "machines": machines, "events": ticket_ids.ById(board["records"]).events(store.read_events()), "service": status_service.health()}
         mine = snapshot_now()
         kept = next((m for m in board["machines"] if m["machine"] == mine["machine"]), {})
         mine["worktrees"], mine["worktrees_at"] = kept.get("worktrees", []), kept.get("worktrees_at", "")

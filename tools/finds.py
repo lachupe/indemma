@@ -397,7 +397,7 @@ def pull(worker: Worker, out: Path, root: Path = ROOT, shots: Path | None = None
         shots = shots or shots_dir()
         for record in with_pictures:
             fetched += 0 if shot_path(shots, record["id"]).exists() else int(fetch_picture(worker, record, shots) is not None)
-        rows = {row["id"]: row for row in task_index.load(root)}
+        rows = task_index.by_id(task_index.load(root))
         for record in already:
             shot = shot_path(shots, record["id"])
             if shot.is_file() and tickets[record["id"]] in rows:
@@ -463,7 +463,7 @@ def accept(worker: Worker, records: list[dict], out: Path, write: bool, root: Pa
         imported = mapedit_inbox.import_requests(root, requests, write=True, pictures=sections)
         tickets = filed(root)
         done = [record for record in records if record["id"] in tickets]
-        rows = {row["id"]: row for row in task_index.load(root)}
+        rows = task_index.by_id(task_index.load(root))
         for record in done:
             shot = shot_path(shots or shots_dir(), record["id"])
             if has_picture(record) and shot.is_file():

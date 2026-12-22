@@ -27,10 +27,10 @@ The review happens once, before the landing (ADR 0521). `tools/ticket_review.py 
    all shared outcomes in full. An unverified required result stays pending or fails. Inspect the pictures yourself
    using [visual verification](../indemma-verify-tickets/SKILL.md) when applicable.
 4. Name the check that proves the fix: a `test_*.py` or `*_smoke` that would fail without it. For a PERF ticket name the
-   measured number. If no check proves it, say so; the ticket then stays open. Say what of the ticket the work leaves undone.
+   measured number, for a BAKE ticket the number when it is about speed and the check otherwise. If no check proves it, say so; the ticket then stays open. Say what of the ticket the work leaves undone.
 5. Record the verdict. It is published on the records branch at once.
    - Before the landing: `tools/ticket_review.py record ID --reviewer=WHO --model=MODEL --sha=JUDGED --verdict=land|hold
-     --check=NAME[,NAME] --source="file or message"`, with `--builder=NAME` where the record does not name the builder, `--measured="..."` for PERF and `--remaining="..."` for unfinished work.
+     --check=NAME[,NAME] --source="file or message"`, with `--builder=NAME` where the record does not name the builder, `--measured="..."` for PERF or bake speed and `--remaining="..."` for unfinished work.
      The worker may enter it for the reviewer and names the reviewer and the source.
    - After it, with a plan: set `named_check` in REVIEW.json and run `tools/ticket_review.py apply REVIEW.json --model=MODEL` from your
      own session. A failed criterion returns the ticket to the open backlog.
