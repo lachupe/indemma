@@ -96,3 +96,7 @@ All 8 tests picked for the merged tip 6bfd10b48e are green. demo_studio_smoke wa
 ## Pictures paused 2026-12-22
 
 The coordinator, 09:47: the user said "skip more screenshots for now", so job ux-pictures is taken out of the queue until the user asks. FIX.1399: the 1920x1080 pair exists and was sent to the user (pictures/alt-1920x1080), judged clean by this session: no overlap, all 12 icons named; 1280x720 is missing. FEAT.725: no picture yet. Both still wait for the user before landing.
+
+## Pictures ordered 2026-12-22
+
+The user, 2026-12-22, asked "Take the Developer page pictures with this afternoon's run (FEAT.725)?": "Yes, take them" (relayed by the session "Wrapping up"). Two views, Developer off and on, together with the Client pictures at the go of the coordinator. The page lands only after the yes of the user to the pictures. To say with them: Indoor / outdoor changes nothing visible before the next bake.
