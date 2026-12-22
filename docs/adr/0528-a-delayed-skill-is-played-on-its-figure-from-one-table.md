@@ -18,13 +18,16 @@ each other.
 2. The player's own act ends at MUME's word: the result, the next prompt or the break. Another's, whose end MUME often does not tell, ends by
    the length measured in the logs.
 3. A backstab circles the victim in the crouched walk while the delay runs and waits at its back. Landed: the thrust from behind, the victim
-   hit before it turns, and one killed falls only once the blade is in. Noticed: the victim whirls round. Victim gone or a break: back
+   hit before it turns, and one killed falls only once the blade is in. The victim keeps its place and its back until then, whatever Room.Chars says meanwhile, and faces the player once the
+   player is home. Noticed: the victim whirls round. Victim gone or a break: back
    to the place. No circling in first person or in the saddle.
-4. Sneaking on, the player's figure walks crouched and a step takes up to 0.6 s in place of 0.33 s; hidden, it stays crouched.
+4. Sneaking on, the player's figure walks crouched and a step takes up to 0.6 s in place of 0.33 s; hidden, it stays crouched. No fidget breaks a held pose.
 5. Corrupt and create focus play in stages, each starting at MUME's own line, never on a clock of the client's.
-6. The player's own action that turns the spinner for 2 s with no prompt and no line known is `busy`: the figure looks about. Steps between rooms
-   stay under that.
+6. The player's own action that turns the spinner for 2 s with no prompt and no line known is `busy`: the figure looks about. In the logs
+   about 1 % of the moves (466 of 43,767) turn it that long, the commonest of them long actions themselves (seeking the path to Rivendell).
 7. No skill gets a cast ring (the user, 2026-12-05).
+
+8. Bash braces in the guard from the command to the prompt; its length for others is a guess, the logs have no timed sample.
 
 ## Why
 The delay is most of what a player sees of these skills. One table keeps poses and lengths out of the code and lets the logs correct them.
