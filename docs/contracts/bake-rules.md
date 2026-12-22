@@ -70,9 +70,11 @@ a guess in its place.
 bytes of every committed file it opens are noted, and a change of one wakes the step.
 *Held by* the runner, `test_step_folders.Runner`, `test_step_ran_keys.RanKeys`. *From* 0458, 0460.
 
-**2.2 The map and the hand layers are declared.** They are big and change every day, so they do not count as whole files. The step reads
-them as pieces of the bake's begin (`room`, `exit`, `entry`), or its row names the file, or `<file>#<part>` when it uses few fields
-of it. The step that opens the file declares it, not a step that profits from it.
+**2.2 The map and the per-room layers are declared.** The per-room layers are the files `DEFAULTS` of `bake/shared/overlay_defaults.py`
+lists (`layout_hand.json`, `found.json`, the readings). They are big and change every day, so they do not count as whole files. The step
+reads them as pieces of the bake's begin (`room`, `exit`, `entry`), or its row names the file, or `<file>#<part>` when it uses few fields
+of it. The step that opens the file declares it, not a step that profits from it. Every other file under `data/overlays/`
+(`gems_hand.json`, `sides_hand.json`) counts whole by rule 2.1, and a row need not name it.
 *Held in part by* the runner: it stops a step that opened the map or a layer it does not declare, and names the file. That a declared part
 holds every field its readers take, by `test_layer_parts.Readers`; what a script in Godot opens, by review. *From* 0460.
 

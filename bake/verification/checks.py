@@ -31,8 +31,8 @@ from bake.planes.mouth_faults import mouth_faults
 from bake.sockets import waterway
 from bake.verification.place_checks import verify_places, verify_standing_houses
 from bake.land.settle import DECK_UNDERSIDE, deck_end_gap, passage_floor
-from bake.land.story import ground_at
-from bake.shared.story_levels import STORY_LEVEL_TOLERANCE, STORY_STEP_DEFAULT
+from bake.land.story import STORY_CAP, ground_at, stacked_storeys, storey_seat
+from bake.shared.story_levels import STORY_LEVEL_TOLERANCE, STORY_STEP_DEFAULT, STORY_TOLERANCE
 from bake.shared.world_io import inflate, read_coarse, read_fine_grid, read_raster, read_runs, runs_mask
 from bake.ways import way_records
 
@@ -275,7 +275,8 @@ class Verdicts:
                 and all(self.digest(k, n) == d for k, n, d in entry["reads"]))
 
     def run(self, name, fn, records, code=""):
-        """The check `name` (fn() appends to `records` and prints): its verdict back where its reads are unchanged, else run and kept."""
+        """The check `name` (fn() appends to `records` and prints): its verdict back where its reads are unchanged, else run and kept. A file
+        read as a view (reads kind "v", the found layer) is held by the view alone, as the runner holds it for the step (reads.fingerprint())."""
         import contextlib
         import io
         import sys
@@ -296,8 +297,9 @@ class Verdicts:
         records[first:] = _plain(records[first:])
         seen = []
         held = reads.machinery()
+        viewed = {path for kind, path in rec.reads if kind == "v"}
         for kind, path in sorted(rec.reads):
-            if reads.ignored(path, kind, held):
+            if reads.ignored(path, kind, held) or (kind in ("f", "s") and path in viewed):
                 continue
             n = self._name(path)
             if n.startswith(("@", "arg:")):
@@ -544,6 +546,7 @@ def _verify_fine(folder, ledges, pieces, exported=False):
     run("land_faces", lambda: verify_land_faces(folder, w.world(), expect))
     run("statements", statements)
     run("guarantees", lambda: verify_guarantees(folder, expect))
+    run("storey_seats", lambda: verify_storey_seats(w.heights(), expect))
     run("summit_floors", lambda: verify_summit_floors(landform_field.load(folder), w.heights(), expect))
     run("deck_ends", lambda: verify_deck_ends(w.heights(), expect))
     run("deck_passage", lambda: verify_deck_passage(w.heights(), w.water(), expect))
@@ -1091,6 +1094,33 @@ def verify_guarantees(folder, expect):
     for kind, (held, broken) in guarantee_faults(folder).items():
         expect.note("guarantees", "%s: %d held, %d broken by a later pass %s" % (kind, held, len(broken), broken[:4]), kind=kind,
                     held=held, broken=len(broken))
+
+
+def storey_seat_faults(heights):
+    from bake.inputs.spaces import drawn_floors
+    seats = heights["storey_seats"]
+    storeys, floors = stacked_storeys(heights["rooms"]), drawn_floors(heights["rooms"], fixed=heights.get("fixed"))
+    held, faults = 0, []
+    for room, over in seats["over"].items():
+        seat = storey_seat(room, storeys, over, floors) if room in storeys else None
+        if seat is None:
+            continue
+        off = floors[room] - seat
+        by_a_way = abs(abs(off) - STORY_CAP) <= STORY_TOLERANCE or any(
+            abs(floors[upper] - floors[lower] - need) <= STORY_TOLERANCE for upper, lower, need, _exit in seats["ways"] if room in (upper, lower))
+        if abs(off) <= STORY_TOLERANCE or by_a_way:
+            held += 1
+        else:
+            faults.append("%s %.2f off its seat over %s" % (room, off, "/".join(over)))
+    return held, faults
+
+
+def verify_storey_seats(heights, expect):
+    if "storey_seats" not in heights:
+        return
+    held, faults = storey_seat_faults(heights)
+    expect(not faults, "stacked rooms a storey off the floor under them, or moved by a way: %d held, %d off %s" % (held, len(faults), faults[:6]),
+           "storey_seats", len(faults))
 
 
 def verify_planes_tiles(folder, expect):
