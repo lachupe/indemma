@@ -85,6 +85,9 @@ Procedures are skills, commands are the manual, and task state lives in task rec
 - Use typed contexts, `Protocol`, `Grid`, `MaterialLibrary`, `BakedMapLoad`; `tests/architecture_smoke.gd` enforces
   `tests/architecture_allowlist.json`. Folders by who runs the code: `bake/`, `src/shared/<layer>/`,
   `src/runtime/<layer>/`, `tools/` ([architecture](docs/current/architecture.md#layers)).
+- Before you change bake code, a step's row in `bake/recipe.py` or a file the bake writes, read
+  [the rules of the bake](docs/contracts/bake-rules.md). They are exact and numbered, and each names what holds it.
+  `python3 -m bake.tools.step_contract TAG` prints what a step may read and must write.
 - One MUME log is not a spec: MUME's output follows each player's settings, and logs carry client and mapper additions
   ([game messages](docs/current/game-messages.md#the-sources-and-the-census)). `data/mobs/mobs.json` is the mob database.
 - A new kind of data from MMapper is wired end to end in the same change: the client decodes it and exposes it, with

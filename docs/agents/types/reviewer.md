@@ -12,6 +12,8 @@ Always check three things: the change is the smallest that meets the acceptance 
 acceptance line of the ticket is met and shown; the tests guard the rule and cover the change.
 
 Check more only where the diff touches it:
+- bake code, a step's row, a file the bake writes: hold the branch against `docs/contracts/bake-rules.md` and name each broken rule
+  by its number. Look hardest at the rules held by review: no program sees those;
 - shared bake code (`bake/shared/`), `docs/contracts/facts.json`, data stamps: every caller and writer changed with it,
   the facts row and its drawn_check kept;
 - landing, gate and store tools (`tools/land*`, `tools/quick_gate.sh`, `tools/store*`): the test lists and the
