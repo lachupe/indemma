@@ -1,17 +1,6 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
-# WayObject (FIX.794 step 2), the game's one drawer of a way's leaf, cover and frame, on made-up rows (tests/fixtures/way_sides_rows.json):
-# a plain door, a secret door with its cover, a pair, a cloth, an open arch, and a row a model draws. Rules any map satisfies: open, nothing
-# with a mesh or a collider is in the window, from either face; unknown (the face secret, the way found by neither room), the cover fills
-# the window across and up; found or not secret and shut, the leaf, drawn by the hinge face only; a model's row gets no WayObject. The user (2026-12-02): "The cover of
-# the secret should go away as soon as its discovered": finding from either room clears it at once, the same node, no room built again.
-# FIX.833: a bent exit's one-face row is drawn by its face; a way under another room's wall (SidePieces.over_wall) is its marker alone.
-# FIX.907: a row without the side stage's face walls, depths or seat is refused (check_unstamped()).
-# And on a built room (the looks need its view): a kit, slab, thicket and plug row each draws its look's pieces, not a plain board.
-#
-#   ./run.sh --headless --script tests/way_object_smoke.gd
-
 const LayoutOrder = preload("res://tests/layout_order_smoke.gd")
 const WayFixture = preload("res://tests/way_fixture.gd")
 
@@ -120,7 +109,7 @@ func run() -> void:
 	var bent: Dictionary = (rows["3:north|4:south"] as Dictionary).duplicate(true)
 	bent["key"] = "3:north|"
 	(bent["faces"] as Dictionary).erase("b")
-	bent["leaf"]["hinge"] = "a"      # FIX.907: a one-face row's seat is its one face (set_walls() writes no hinge that is no face of the row)
+	bent["leaf"]["hinge"] = "a"
 	(bent["faces"]["a"] as Dictionary)["far"] = "4"
 	catalogue.room_table.set_name_of("4", "A Far Room")
 	var one: WayObject = WayObject.make(bent, "a")
@@ -141,6 +130,7 @@ func run() -> void:
 	check_unstamped(rows)
 	check_behind_falls(rows)
 	check_covers()
+	check_hand_open_face()
 	check_kit_fronts()
 	check_both_secret()
 	check_course_halves()
@@ -163,8 +153,6 @@ func check_behind_falls(rows: Dictionary) -> void:
 				"%s: the face behind the waterfall's opening gets no WayObject" % key)
 		check(WayObject.draws_face(row, "b") == other, "%s: the other face is drawn as before" % key)
 
-## MAPEDIT.1389/1406 ("does not move on open exit"): a way follows MUME's word on its door whatever was made first, the room's ways or
-## DoorState, and whether a way joined the tree before or after it: opened, the window empties; shut, the leaf is back.
 func tops(way: WayObject) -> float:
 	var top: float = 0.0
 	for found: Node in way.find_children("*", "MeshInstance3D", true, false):
@@ -281,9 +269,6 @@ func check_creation_orders(row: Dictionary) -> void:
 		doors.free()
 	check(WayObject.doors_in(self) == null, "a door state gone is followed by no way")
 
-## FIX.907 (Fable, 2026-12-04; fact face.wall): a face's wall, its window's depth and the leaf's seat are the side stage's, stamped by
-## bake/ways/way_records.py set_walls(). A row without them is an unfinished bake: WayObject refuses it (no object, said loudly), never a
-## default; a doorless way needs no seat. A leaf in a face where nothing stands (depth 0) keeps its own thickness, a board.
 func check_unstamped(rows: Dictionary) -> void:
 	var plain: Dictionary = rows["1:east|2:west"]
 	check(WayObject.refusal(plain).is_empty() and WayObject.make(plain, "a") != null, "a stamped row is drawn")
@@ -325,8 +310,6 @@ func build_map() -> MapCatalogue:
 		map.room_table.set_exit(pair[0], pair[1], {"flags": ["EXIT", "DOOR"], "door_flags": [], "door_name": "door", "outgoing": [pair[2]]})
 	return map
 
-## A kit, slab, thicket and plug row, each on a built room: the leaf is its look's pieces (a Door leaf, or a made/piece/growth_look meta),
-## not the one plain board.
 func check_looks() -> void:
 	var map: MapCatalogue = build_map()
 	LayoutSpaces.apply_spaces(map.layout, {}, null, {})
@@ -509,6 +492,19 @@ func covered_row(cover: Dictionary, flanks: Array = []) -> Dictionary:
 		row["faces"]["a"]["flanks"] = flanks
 	return row
 
+func check_hand_open_face() -> void:
+	var row: Dictionary = WayFixture.row_between("21", 1, "22", {"kind": "boulder", "material": "rock", "size": [1.1, 2.6]}, false, 1.1, 2.6)
+	row["faces"]["b"]["frame"] = "space:den"
+	row["leaf"]["hinge"] = "b"
+	check(WayObject.hangs_leaf(row, "a") and WayObject.hangs_leaf(row, "b"), "a way between two frames shows its leaf in both")
+	row["faces"]["a"]["secret"] = true
+	row["faces"]["a"]["leafless"] = true
+	check(not WayObject.hangs_leaf(row, "a") and WayObject.hangs_leaf(row, "b"), "a face a hand states open hangs no leaf, the inner face keeps it")
+	for found: bool in [false, true]:
+		check(WayObject.filling(row, "a", false, found) == WayObject.NOTHING, "a face a hand states open is empty while MUME's door is shut, found %s" % found)
+	row["drawer"] = "model:space:den"
+	check(not WayObject.hangs_leaf(row, "a") and WayObject.hangs_leaf(row, "b"), "the same with the inner space's model as the drawer")
+
 func check_covers() -> void:
 	var holder: Node3D = course_holder()
 	var cover: Dictionary = wall_cover("drystone_wall", "block", "9a9486")
@@ -597,19 +593,84 @@ func check_portal_model_inside() -> void:
 			inside.draw_state(false, true)
 			check(inside.shown == WayObject.LEAF, "%s inside face draws its door leaf (%s)" % [drawer, inside.shown])
 			check(WayObject.seats(row) == ["b"], "%s only the inside face is seated (%s)" % [drawer, WayObject.seats(row)])
-	var same_frame: Dictionary = {
+	check_one_owner(holder)
+	holder.free()
+
+func house_way(wall_a: String, wall_b: String, hinge: String) -> Dictionary:
+	var leaf: Dictionary = {"kind": "timber_gate", "material": "timber", "size": [1.6, 2.65], "pivot": "left"}
+	if not hinge.is_empty():
+		leaf["hinge"] = hinge
+	return {
 		"key": "20:east|21:west",
 		"drawer": "model:space:hut",
 		"kind": "door",
 		"states": ["open", "closed"],
-		"leaf": {"kind": "plank", "material": "timber", "size": [1.4, 2.4], "pivot": "left"},
+		"leaf": leaf,
 		"faces": {
-			"a": {"room": "20", "dir": "east", "frame": "world", "wall": "model:world", "secret": false, "cover": null,
-				"window": {"at": [8.0, 0.0], "width": 1.4, "height": 2.4, "depth": 0.6}},
-			"b": {"room": "21", "dir": "west", "frame": "world", "wall": "kit", "secret": false, "cover": null,
-				"window": {"at": [-8.0, 0.0], "width": 1.4, "height": 2.4, "depth": 0.6}},
+			"a": {"room": "20", "dir": "east", "frame": "world", "wall": wall_a, "secret": false, "cover": null,
+				"window": {"at": [8.0, 0.0], "width": 1.6, "height": 2.65, "depth": 0.6}},
+			"b": {"room": "21", "dir": "west", "frame": "world", "wall": wall_b, "secret": false, "cover": null,
+				"window": {"at": [-8.0, 0.0], "width": 1.1, "height": 2.6, "depth": 0.6}},
 		},
 	}
-	check(WayObject.make(same_frame, "a") == null and WayObject.make(same_frame, "b") == null,
-		"same-frame model door gets no WayObject on either face")
-	holder.free()
+
+func check_one_owner(holder: Node3D) -> void:
+	var cases: Array[Array] = [
+		["model:space:hut", "kit", "a", "a"],
+		["kit", "model:space:hut", "b", "b"],
+		["model:space:hut", "course:fence", "", "a"],
+		["model:space:hut", "model:space:hut", "a", "a"],
+		["model:space:hut", "model:space:hut", "b", "b"],
+	]
+	for each: Array in cases:
+		var row := house_way(str(each[0]), str(each[1]), str(each[2]))
+		var outside: String = str(each[3])
+		var inside: String = "b" if outside == "a" else "a"
+		check(WayObject.model_face(row) == outside, "%s: the model owns the face it stands on (%s)" % [each, WayObject.model_face(row)])
+		check(WayObject.make(row, outside) == null, "%s: no second leaf on the model's face" % [each])
+		check(WayObject.seats(row) == [inside], "%s: the other face seats one leaf (%s)" % [each, WayObject.seats(row)])
+		check(WayObject.behind_model(row, inside) and not WayObject.behind_model(row, outside), "%s: only the inner face is behind the model" % [each])
+		var way: WayObject = WayObject.make(row, inside)
+		check(way != null, "%s: the inside face gets a WayObject" % [each])
+		if way == null:
+			continue
+		holder.add_child(way)
+		var rooms := PackedStringArray([str(row["faces"][inside]["room"])])
+		InsideOnly.tag(way, rooms)
+		for _crossing: int in range(2):
+			for opened: bool in [false, true]:
+				way.draw_state(opened, true)
+				var leaves: Array[MeshInstance3D] = WayFixture.pieces(way)
+				check(way.shown == WayObject.LEAF and leaves.size() == 1 and leaves[0].mesh != null and leaves[0].mesh.get_surface_count() > 0,
+						"%s open=%s: one leaf with a mesh inside (%d)" % [each, opened, leaves.size()])
+				var bodies: Array[Node] = way.find_children("*", "CollisionShape3D", true, false)
+				check(bodies.size() == 1 and (bodies[0] as CollisionShape3D).shape != null and (bodies[0] as CollisionShape3D).disabled == opened,
+						"%s open=%s: one body, in the way only while shut (%d)" % [each, opened, bodies.size()])
+				check(WayFixture.swung_open(way) == opened, "%s open=%s: the leaf stands as its door does" % [each, opened])
+				InsideOnly.follow(way.get_tree(), rooms[0])
+				check(way.visible, "%s: shown with the body inside" % [each])
+				InsideOnly.follow(way.get_tree(), str(row["faces"][outside]["room"]))
+				check(not way.visible, "%s: hidden outside, where the model is the door" % [each])
+		way.free()
+		row["states"] = ["open"]
+		check(WayObject.make(row, "a") == null and WayObject.make(row, "b") == null, "%s: an open arch gets no WayObject" % [each])
+	var bare := house_way("kit", "kit", "")
+	check(WayObject.model_face(bare).is_empty() and WayObject.seats(bare) == ["a"], "a model on neither face: one leaf between the rooms (%s)" % [WayObject.seats(bare)])
+	check(not WayObject.behind_model(bare, "a") and not WayObject.behind_model(bare, "b"), "a model on neither face hides no leaf")
+	var walled := PackedStringArray(["21"])
+	var unhung := house_way("model:space:hut", "kit", "a")
+	unhung["drawer"] = WayObject.DRAWER
+	check(WayObject.seats(unhung) == ["a"], "a model with no leaf of its own: the way's one leaf hangs on the model's face (%s)" % [WayObject.seats(unhung)])
+	check(InsideOnly.viewers(unhung, "a", walled, walled).is_empty(), "a leaf on a model that carries none is seen from every side")
+	var small := house_way("model:space:hut", "kit", "b")
+	small["drawer"] = WayObject.DRAWER
+	check(WayObject.seats(small) == ["b"], "a model drawn smaller than its cell: the leaf hangs in the house's own front (%s)" % [WayObject.seats(small)])
+	check(InsideOnly.viewers(small, "b", walled, walled).is_empty(), "a leaf in the front of a model that carries none is seen from every side")
+	var inner := house_way("kit", "kit", "a")
+	inner["drawer"] = WayObject.DRAWER
+	check(InsideOnly.viewers(inner, "a", walled, PackedStringArray()) == walled, "a leaf in a wall shown only inside is seen with that wall")
+	var hung := house_way("model:space:hut", "kit", "a")
+	check(InsideOnly.viewers(hung, "b", PackedStringArray(), walled) == walled, "a leaf behind a model that carries its own is seen inside that house")
+	var carried := house_way("kit", "kit", "")
+	carried["drawer"] = "model:kit:mannish"
+	check(WayObject.seats(carried).is_empty(), "a kit doorway that carries its own doors keeps them")

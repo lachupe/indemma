@@ -31,7 +31,10 @@ extends SceneTree
 const MapReportTool = preload("res://tools/map_report.gd")
 const HeadlessWorld = preload("res://tools/lib/headless_world.gd")
 const RoomSignatures = preload("res://tools/room_signatures.gd")
+const SpaceRoots = preload("res://tools/lib/space_roots.gd")
 const HAND: String = "res://data/fixtures/hobbiton_hand.json"
+const FORMAT_KEY: String = "_format"
+const FORMAT: String = "views+entrances-1"
 
 func _initialize() -> void:
 	call_deferred("run")
@@ -69,6 +72,8 @@ func run() -> void:
 	var flat: bool = HeadlessWorld.flag("flat")
 	var plans: RoomPlans = RoomPlans.new() if steps or HeadlessWorld.flag("kit") else null
 	var main_usec: int = 0
+	var entrance_usec: int = 0
+	var roots_built: int = 0
 	for id: String in ids:
 		if not catalogue.drawn(id):
 			continue
@@ -94,12 +99,17 @@ func run() -> void:
 			main_usec += Time.get_ticks_usec() - from
 		if view.plan_pending:
 			push_error("Room %s still waits for its plan" % id)
-		prints[id] = fingerprint(view, flat)
+		from = Time.get_ticks_usec()
+		var entrance_lines: Array[String] = entrances(root, catalogue, overlay, buildings, id)
+		entrance_usec += Time.get_ticks_usec() - from
+		roots_built += entrance_lines.filter(func(line: String) -> bool: return line.begins_with("entrance ")).size()
+		prints[id] = fingerprint(view, flat, entrance_lines)
 		view.free()
-	print("Room fingerprints: %d rooms in %d ms" % [prints.size(), Time.get_ticks_msec() - began])
+	print("Room fingerprints: %d rooms in %d ms, %d entrance roots in %.2f ms a room" % [prints.size(), Time.get_ticks_msec() - began, roots_built, entrance_usec / 1000.0 / maxi(prints.size(), 1)])
 	if plans != null:
 		print("Built in steps: %d rooms handed to a worker, %d laid from its plan, %d finished at once, %d bands sent back for a piece of the kit, %d made on the main thread after all, the main thread's part %.2f ms a room" % [
 			plans.started, plans.laid, plans.finished_at_once, plans.missed_bands, plans.bands_at_once, main_usec / 1000.0 / maxi(prints.size(), 1)])
+	prints[FORMAT_KEY] = FORMAT
 	var out: String = HeadlessWorld.argument("out")
 	if not out.is_empty():
 		var file := FileAccess.open(out, FileAccess.WRITE)
@@ -114,9 +124,13 @@ func run() -> void:
 		push_error("The file to compare with does not read: " + against)
 		quit(1)
 		return
+	if (before as Dictionary).get(FORMAT_KEY, "") != FORMAT:
+		push_error("The file to compare with is a print of another format (%s, this is %s): no word" % [(before as Dictionary).get(FORMAT_KEY, "none"), FORMAT])
+		quit(1)
+		return
 	var differing: int = 0
 	for id: String in prints:
-		if not (before as Dictionary).has(id):
+		if id == FORMAT_KEY or not (before as Dictionary).has(id):
 			continue
 		var was: Array = before[id]
 		var now: Array = prints[id]
@@ -130,12 +144,12 @@ func run() -> void:
 				if a != b:
 					print("DIFFERS room %s line %d of %d/%d\n  before: %s\n  now:    %s" % [id, index, was.size(), now.size(), a.left(400), b.left(400)])
 					break
-	print("Room fingerprints against %s: %d of %d rooms differ" % [against, differing, prints.size()])
+	print("Room fingerprints against %s: %d of %d rooms differ" % [against, differing, prints.size() - 1])
 	quit(1 if differing > 0 else 0)
 
 ## A room as built, as lines of text: what the view keeps of its sides, then every node under it, depth first in the
 ## order it stands.
-static func fingerprint(view: MapRoomView, flat: bool = false) -> Array[String]:
+static func fingerprint(view: MapRoomView, flat: bool = false, entrance_lines: Array[String] = []) -> Array[String]:
 	var lines: Array[String] = []
 	lines.append("room %s terrain %s sky %s indoor %s bridge %s aloft %s frontage %d" % [view.id, view.terrain, view.sky, view.indoor,
 		view.bridge, view.aloft, view.frontage])
@@ -163,6 +177,23 @@ static func fingerprint(view: MapRoomView, flat: bool = false) -> Array[String]:
 		lines.append_array(told_pieces)
 	else:
 		walk(view, view, "", lines)
+	lines.append_array(entrance_lines)
+	return lines
+
+static func entrances(parent: Node, catalogue: MapCatalogue, overlay: MapOverlay, index: BuildingIndex, room: String) -> Array[String]:
+	var lines: Array[String] = []
+	for entry: Dictionary in SpaceRoots.wanted(catalogue, room):
+		var made: LocalSpaceRoot = SpaceRoots.build(parent, catalogue, overlay, index, room, entry)
+		lines.append("entrance %s from %s" % [entry["key"], room])
+		lines.append_array(root_lines(made))
+		made.free()
+	return lines
+
+static func root_lines(made: LocalSpaceRoot) -> Array[String]:
+	var lines: Array[String] = ["%s %s %s" % [made.name, made.display, place(made.transform)]]
+	for meta: String in sorted_metas(made):
+		lines.append("meta %s %s" % [meta, told(made.get_meta(meta))])
+	walk(null, made, "", lines)
 	return lines
 
 ## By their text: StringNames sort by where they are kept, which follows what the process named first.

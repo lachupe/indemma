@@ -1,9 +1,8 @@
 # tier: map
+# world: readonly
 extends "res://tests/test_support.gd"
 
 
-const MapReportTool = preload("res://tools/map_report.gd")
-const MapSource = preload("res://tests/map_source.gd")
 const WorldSurface = preload("res://src/shared/map/world_surface.gd")
 const WaterReachesScript = preload("res://src/runtime/world/water_reaches.gd")
 ## The grey the sea was before FEAT.54: the blue may not be darker.
@@ -136,7 +135,7 @@ func sea_beside_checks(catalogue: MapCatalogue) -> void:
 				cell, water, sea])
 
 func palette_checks(catalogue: MapCatalogue) -> void:
-	var inputs: LandInputsFile = LandInputsFile.open(BakeFolder.of_map(catalogue))
+	var inputs: LandInputsFile = LandInputsFile.open(MapBake.of_map(catalogue))
 	if inputs == null:
 		check(false, "the map's release has its land inputs")
 		return
@@ -150,7 +149,7 @@ func palette_checks(catalogue: MapCatalogue) -> void:
 	check(water.to_html(false) == "3e4f57", "the marsh's wet ground keeps its colour: %s" % water.to_html(false))
 
 func gulf_checks(map_path: String) -> void:
-	var loaded: Dictionary = MapReportTool.load_map(map_path, MapSource.stack(MapSource.overlays(OS.get_cmdline_user_args())))
+	var loaded: Dictionary = open_baked_parts(map_path)
 	if loaded.has("error"):
 		check(false, "the map loads: %s" % loaded["error"])
 		return

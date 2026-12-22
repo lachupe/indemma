@@ -1,8 +1,8 @@
-# tier: map
+# tier: fast
 extends "res://tests/test_support.gd"
 
 
-const MapSource = preload("res://tests/map_source.gd")
+const SmallWorld = preload("res://tests/small_world.gd")
 
 var failed: bool = false
 var app: Node3D
@@ -86,9 +86,6 @@ func key(code: Key, ctrl: bool = false) -> void:
 		await settle(1)
 
 func run() -> void:
-	var map_path: String = real_map_path()
-	if map_path.is_empty():
-		return
 	app = load("res://scenes/world.tscn").instantiate()
 	app.auto_load = false
 	app.persist_settings = false
@@ -97,12 +94,7 @@ func run() -> void:
 	app.link = link
 	root.add_child(app)
 	await settle()
-	app.startup_watch.begin_load(map_path, MapSource.OVERLAY)
-	if not await await_until(func() -> bool: return not app.loading, 300.0, "the map load"):
-		return
-	if app.catalogue == null:
-		check(false, "the map loads")
-		end_test(1)
+	if not await SmallWorld.load_into(self, app):
 		return
 	app.navigator.confirm_room("1", true)
 	await settle(5)
@@ -358,18 +350,18 @@ func room_id_checks(hud: Hud) -> void:
 	await settle(2)
 	check(info.place_column.visible and info.place_text().begins_with("Type  ") and not info.place_column.is_inside_tree(),
 		"with the Developer menu on the place column is the details window's, not the card's: %s" % info.place_text())
-	app.navigator.confirm_room("38", true)
+	app.navigator.confirm_room("7", true)
 	await settle(3)
-	check(id_label.text == "#38", "a move shows the new room's number: %s" % id_label.text)
-	var server: String = app.catalogue.room_table.server_of("38")
+	check(id_label.text == "#7", "a move shows the new room's number: %s" % id_label.text)
+	var server: String = app.catalogue.room_table.server_of("7")
 	info.open_details()
 	await settle(2)
-	check(server.is_empty() or server in info.details.text(),
+	check(server in info.details.text(),
 		"MUME's own number in the details window for a developer: %s" % info.details.text().left(400))
 	info.details.hide()
 	var line: Control = info.name_line
-	info.show_room("A very long room name that goes on and on past any panel width there is, and on", "", "38", "16076004")
-	check(id_label.text == "#38" and info.title.size.x <= line.size.x + 0.5,
+	info.show_room("A very long room name that goes on and on past any panel width there is, and on", "", "7", "16076004")
+	check(id_label.text == "#7" and info.title.size.x <= line.size.x + 0.5,
 		"a long name is cut short on its own line, the number kept: %s, %.1f in %.1f" % [id_label.text, info.title.size.x, line.size.x])
 	check(info.details_button.visible and info.title.position.x + info.title.size.x <= info.details_button.position.x + 0.5
 		and info.details_button.position.x + info.details_button.size.x <= line.size.x + 0.5,
@@ -548,9 +540,9 @@ func minimap_pointer_checks(hud: Hud) -> void:
 	check(map.pan.x > 2.5 and absf(map.pan.y) < 0.5, "a left drag on the minimap pans it: %s" % map.pan)
 	check(is_equal_approx(app.rig.yaw, yaw) and app.rig.focus.is_equal_approx(focus) and app.body_view.current == start,
 		"and moves neither the camera nor the view")
-	var point: Vector2 = middle + Vector2(2.0 * step, 0.0)
+	var point: Vector2 = middle + Vector2(-2.0 * step, 0.0)
 	var target: String = map.room_at(point - map.get_global_rect().position)
-	check(not target.is_empty() and target != start, "there is a room there to go to")
+	check(target == "5" and target != start, "the point names the room it shows once panned: %s" % target)
 	if target.is_empty():
 		return
 	app.session_controller.on_remote_position(position_at(app.catalogue, "1"))

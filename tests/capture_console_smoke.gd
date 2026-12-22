@@ -1,17 +1,17 @@
-# tier: map
+# tier: fast
 extends "res://tests/test_support.gd"
 
-# The capture console (FEAT.355) driven through its inbox, on the real map: one command file of twelve commands
+# The capture console (FEAT.355) driven through its inbox, on the small world: one command file of twelve commands
 # (tools/lib/capture_inbox.gd), its replies read back from NNN.reply and the command file renamed NNN.done.
 # Checked: one JSON reply a command, in order, each with its id, ok and duration; the goto's events in a sane order
 # (goto_done before rooms_ready, with the counts of the rooms built), every readiness event fired from the engine's state
 # (no wait counts frames or seconds); an unknown command answered with an error, not a stop; and the shot: a picture
 # written under the output folder where the run draws, or a plain error where it is headless.
 #
-#   ./run.sh --headless --script tests/capture_console_smoke.gd -- --map=/path/to/adra.xml
+#   ./run.sh --headless --script tests/capture_console_smoke.gd
 
-const MapSource = preload("res://tests/map_source.gd")
-const COMMANDS: Array[String] = ["#echo hello", "#goto 4951", "#wait rooms_ready", "#cam orbit 0 0.8 40", "#hour 21",
+const SmallWorld = preload("res://tests/small_world.gd")
+const COMMANDS: Array[String] = ["#echo hello", "#goto 7", "#wait rooms_ready", "#cam orbit 0 0.8 40", "#hour 21",
 	"#bogus", "#shot smoke-shot", "#open settings graphics", "#feed FEED", "#open program", "#close all", "#mobs off",
 	"#doors open", "#cam prop no_such_kind", "#hide land,water", "#hide nowhere", "#dump near -5 -5 5 5", "#hide none", "#cam pose 3481.07 14.26 1200.4 90 45.8", "#cam pose 1 2"]
 
@@ -19,9 +19,6 @@ var failed: bool = false
 var app: MapExplorer
 
 func run() -> void:
-	var map_path: String = real_map_path()
-	if map_path.is_empty():
-		return
 	app = load("res://scenes/world.tscn").instantiate()
 	app.auto_load = false
 	app.persist_settings = false
@@ -31,9 +28,8 @@ func run() -> void:
 	root.add_child(app)
 	app.readers.use_clock(offline.clock)
 	current_scene = app
-	app.startup_watch.begin_load(map_path, MapSource.OVERLAY)
-	while app.loading:
-		await process_frame
+	if not await SmallWorld.load_into(self, app):
+		return
 	var folder: String = ProjectSettings.globalize_path("user://capture_console_smoke_%d" % OS.get_process_id())
 	var inbox: String = folder.path_join("inbox")
 	for old: String in DirAccess.get_files_at(inbox):
@@ -106,7 +102,7 @@ func run() -> void:
 	var goto_at: int = events.find("goto_done")
 	var rooms_at: int = events.find("rooms_ready")
 	check(goto_at >= 0 and rooms_at > goto_at, "The goto's events in order, goto_done before rooms_ready: %s" % [events])
-	check(int(rooms_ready.get("built", 0)) > 0 and str(rooms_ready.get("room", "")) == "4951",
+	check(int(rooms_ready.get("built", 0)) > 0 and str(rooms_ready.get("room", "")) == "7",
 		"rooms_ready names the room and the rooms built: %s" % [rooms_ready])
 	for dir: String in [inbox, folder]:
 		for left: String in DirAccess.get_files_at(dir):
@@ -120,6 +116,7 @@ func check_discovery(console: CaptureConsole) -> void:
 	for id: String in app.catalogue.room_table.ids():
 		for direction: String in app.catalogue.room_table.exits(id):
 			secrets += 1 if DiscoveryPolicy.secret_of(app.catalogue, id, direction) else 0
+	check(secrets > 0, "the map has secret exits")
 	check(bool((await console.run("#cam third"))["ok"]), "#cam third ends ok")
 	var kept: Dictionary = app.settings.saved(Settings.CHARACTER, {})
 	check(bool((await console.run("#discovery unfound"))["ok"]), "#discovery unfound ends ok")

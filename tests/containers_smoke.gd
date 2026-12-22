@@ -1,11 +1,10 @@
-# tier: map
+# tier: fast
 extends "res://tests/test_support.gd"
 
-const MapSource = preload("res://tests/map_source.gd")
-const SeedMaps = preload("res://tests/seed_maps.gd")
+const SmallWorld = preload("res://tests/small_world.gd")
 const ContainerView = preload("res://src/runtime/features/container_view.gd")
 
-const CHEST_LINE: String = "A wooden chest stands in the corner."
+const CHEST_LINE: String = SmallWorld.CHEST_LINE
 const TORCH_LINE: String = "A large torch lies here among the dust."
 const STONE_LINE: String = "A large stone chest is here."
 
@@ -22,9 +21,6 @@ func _initialize() -> void:
 
 func run() -> void:
 	static_checks()
-	var map_path: String = real_map_path()
-	if map_path.is_empty():
-		return
 	app = load("res://scenes/world.tscn").instantiate()
 	app.auto_load = false
 	app.persist_settings = false
@@ -33,8 +29,7 @@ func run() -> void:
 	root.add_child(app)
 	current_scene = app
 	await settle()
-	if not await load_map(map_path, MapSource.OVERLAY):
-		end_test(1)
+	if not await SmallWorld.load_into(self, app):
 		return
 	for feature: Node in app.features:
 		if feature.get_script() == ContainerView:
@@ -53,9 +48,9 @@ func run() -> void:
 	await kill_unlisted_checks()
 	await corpse_checks()
 	await ordering_checks()
+	await matched_checks(SmallWorld.HALL, "contents: " + RoomWords.normalize(CHEST_LINE))
+	await forget_checks()
 	check(JSON.stringify(app.overlay.data) == before, "nothing observed was written to the overlay")
-	var folder: String = ProjectSettings.globalize_path(test_path("containers-bake"))
-	await BakedFixture.within(folder, matched_fixture.bind(folder))
 
 	if failed:
 		print("containers smoke FAILED")
@@ -63,15 +58,6 @@ func run() -> void:
 		return
 	print("containers smoke OK")
 	end_test(0)
-
-func load_map(map_path: String, overlay_path: String) -> bool:
-	app.startup_watch.begin_load(map_path, overlay_path)
-	if not await await_until(func() -> bool: return not app.loading, 300.0, "the map load"):
-		return false
-	var loaded: bool = app.catalogue != null and app.catalogue.source_path == map_path
-	check(loaded, "the explorer loads " + map_path.get_file())
-	await settle()
-	return loaded
 
 func static_checks() -> void:
 	check(not "chest" in TownKit.INDOOR_PROPS, "random town dressing sets down no chest")
@@ -470,35 +456,6 @@ func ordering_checks() -> void:
 	feed(first, [chest(0, TORCH_LINE, null, {})])
 	await settle()
 	check(app.room_objects.items.size() == 1 and view.shown.is_empty(), "and the next contents fill the floor")
-
-func matched_fixture(folder: String) -> void:
-	var room: String = "2"
-	var server: String = "4200000002"
-	var evidence: String = "contents: " + RoomWords.normalize(CHEST_LINE)
-	var map_path: String = SeedMaps.write(test_path("containers-map"), SeedMaps.join([
-		SeedMaps.room("1", "4200000001", "Passage", Vector3i.ZERO, "INDOORS", {"east": room}),
-		SeedMaps.room(room, server, "Storeroom", Vector3i(1, 0, 0), "INDOORS", {"west": "1"}, [["contents", CHEST_LINE]]),
-	]))
-	var layer: Dictionary = OverlaySchema.empty()
-	layer["rooms"][RoomKey.SERVER_PREFIX + server] = {
-		"props": [],
-		"hand": [{"prop": "chest", "origin": "words", "evidence": evidence, "at": [3.0, 3.0]}],
-	}
-	var overlay_path: String = test_path("containers-overlay.json")
-	var wrote: Error = AtomicFile.write_text(overlay_path, OverlayIO.layout(layer))
-	check_eq(wrote, OK, "the fixture overlay is saved")
-	if wrote != OK:
-		return
-	var rules: bool = WayRules.rules_on()
-	var why: String = BakedFixture.bake(map_path, overlay_path, folder, [overlay_path])
-	WayRules.use_rules(rules)
-	check_eq(why, "", "the fixture rooms and their overlay are baked")
-	if not why.is_empty() or not await load_map(map_path, overlay_path):
-		return
-	var before: String = JSON.stringify(app.overlay.data)
-	await matched_checks(room, evidence)
-	check(JSON.stringify(app.overlay.data) == before, "observing the baked chest leaves the overlay unchanged")
-	await forget_checks()
 
 func matched_checks(room: String, evidence: String) -> void:
 	await go(room)

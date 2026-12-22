@@ -2,7 +2,7 @@ class_name KeptClear
 extends RefCounted
 
 static func mouth_seats(catalogue: Object) -> Variant:
-	return WorldPack.cached(BakeFolder.in_map(catalogue, BakeFolder.MOUTH_SEATS))
+	return WorldPack.cached(MapBake.in_map(catalogue, BakeFolder.MOUTH_SEATS))
 
 static func front_no_ground(front: Dictionary) -> String:
 	return str(front.get("no_ground", ""))

@@ -51,8 +51,6 @@ func run() -> void:
 		return
 	# --props=near|normal|far: the Graphics dialog's small-prop detail for the run (the place cover's and the forest
 	# band's tiers, MapFiller), as the dialog would set it; without it the project's default.
-	if not HeadlessWorld.argument("sky-clouds", "").is_empty():
-		ProjectSettings.set_setting("%s/%s" % [GraphicsSettings.SECTION, GraphicsSettings.SKY_CLOUDS_KEY], HeadlessWorld.argument("sky-clouds"))
 	# --land-light=map|natural: Graphics > Land light for the run (FEAT.382 C).
 	if GraphicsSettings.set_live_land_light(HeadlessWorld.argument("land-light", "")):
 		print("FC land light %s" % GraphicsSettings.live_land_light())

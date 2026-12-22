@@ -1,16 +1,16 @@
-# tier: map
+# tier: fast
 extends "res://tests/test_support.gd"
 
 # `#goto ID` on the command line (2026-10-04: the user walks the FIX.48 list of rooms by id; a `#` command since FEAT.364):
-# MMapper's room id goes to that room and says so ("#goto 117621: Wide Brick Alleyway (Bree)"), an id the map lacks says
+# MMapper's room id goes to that room and says so ("#goto 7: A Lane's End (Smallton)"), an id the map lacks says
 # "#goto: no room 999999", the overlay's keys (`mume:<server id>`, `fp:<fingerprint>`) name rooms too, a room Discovery mode
 # hides is not named, and in a live game nothing is sent to MUME: the view goes, as a spirit, and the line says so;
 # the people MUME told of are drawn and listed only in the room MMapper confirms (FIX.464).
 # A link attached and driving is faked, as tests/free_travel_smoke.gd fakes it.
 #
-#   ./run.sh --headless --script tests/goto_smoke.gd -- --map=/path/to/adra.xml
+#   ./run.sh --headless --script tests/goto_smoke.gd
 
-const MapSource = preload("res://tests/map_source.gd")
+const SmallWorld = preload("res://tests/small_world.gd")
 
 var failed: bool = false
 var app: Node3D
@@ -30,9 +30,6 @@ func typed(text: String) -> String:
 	return str(info[-1]) if not info.is_empty() else ""
 
 func run() -> void:
-	var map_path: String = real_map_path()
-	if map_path.is_empty():
-		return
 	app = load("res://scenes/world.tscn").instantiate()
 	app.auto_load = false
 	app.persist_settings = false
@@ -41,15 +38,9 @@ func run() -> void:
 	app.link = link
 	root.add_child(app)
 	await settle()
-	app.startup_watch.begin_load(map_path, MapSource.OVERLAY)
-	var deadline: int = Time.get_ticks_msec() + 60000
-	while app.catalogue == null and Time.get_ticks_msec() < deadline:
-		await process_frame
-	await settle(5)
-	check(app.catalogue != null and app.catalogue.room_table.has("117621"), "the map loads, with room 117621")
-	if app.catalogue == null or not app.catalogue.room_table.has("117621"):
-		end_test(1)
+	if not await SmallWorld.load_into(self, app):
 		return
+	await settle(5)
 
 	check(app.commands.engine.handlers.has("goto"), "#goto is a client command")
 	check(app.session_controller.verbs.find("mgoto 1") == null and app.session_controller.verbs.find("goto 1") == null,
@@ -59,19 +50,19 @@ func run() -> void:
 	await settle()
 	check(app.navigator.free_travel(), "after a rent the explorer travels freely")
 	var before: int = link.sent.size()
-	var said: String = await typed("#goto 117621")
-	check(app.body_view.current == "117621" and app.body_view.body_room == "117621", "#goto 117621 goes to room 117621: %s" % app.body_view.current)
-	check("#goto 117621: Wide Brick Alleyway (Bree)" in said and not "view only" in said, "and says where: %s" % said)
+	var said: String = await typed("#goto 7")
+	check(app.body_view.current == "7" and app.body_view.body_room == "7", "#goto 7 goes to room 7: %s" % app.body_view.current)
+	check("#goto 7: A Lane's End (Smallton)" in said and not "view only" in said, "and says where: %s" % said)
 	check(link.sent.size() == before, "nothing is sent to MUME: %s" % [link.sent.slice(before)])
 	said = await typed("#goto 999999")
-	check("#goto: no room 999999" in said and app.body_view.current == "117621", "an id the map lacks: %s" % said)
+	check("#goto: no room 999999" in said and app.body_view.current == "7", "an id the map lacks: %s" % said)
 	said = await typed("#goto")
 	check("give a room's id" in said, "#goto alone asks for an id: %s" % said)
 
 	var other: String = ""
 	for server: String in app.catalogue.room_table.servers():
 		var id: String = app.catalogue.room_table.by_server(server)
-		if id != "117621" and app.catalogue.mapped(id) and not MapPresentation.is_deathtrap(app.catalogue, id):
+		if id != "7" and app.catalogue.mapped(id) and not MapPresentation.is_deathtrap(app.catalogue, id):
 			other = id
 			break
 	var server: String = app.catalogue.room_table.server_of(other)
@@ -87,25 +78,22 @@ func run() -> void:
 			if key.begins_with(MapCatalogue.LINEAGE_PREFIX):
 				keyed = id
 				break
-	if keyed.is_empty():
-		print("no room without a MUME id on this map: the id: form is not checked")
-	else:
-		said = await typed("#goto " + key)
-		check(app.body_view.current == keyed and ("#goto %s: " % key) in said, "#goto %s goes to room %s: %s" % [key, keyed, said])
+	check(not keyed.is_empty(), "the map has a room without a MUME id")
+	app.catalogue.lineage_state = "same"
+	said = await typed("#goto " + key)
+	check(app.body_view.current == keyed and ("#goto %s: " % key) in said, "#goto %s goes to room %s: %s" % [key, keyed, said])
 
 	DiscoveryPolicy.of(app.catalogue).enabled = true
 	var hidden: String = ""
-	for id: String in ["117621", other]:
+	for id: String in ["7", other]:
 		if not app.catalogue.mapped(id):
 			hidden = id
 			break
-	if hidden.is_empty():
-		print("Discovery mode on, yet both rooms are mapped: the hidden room is not checked")
-	else:
-		var at: String = app.body_view.current
-		said = await typed("#goto " + hidden)
-		check("has not been discovered" in said and not app.catalogue.room_table.name_of(hidden) in said and app.body_view.current == at,
-			"a room not discovered is not named nor gone to: %s" % said)
+	check(not hidden.is_empty(), "Discovery mode hides one of the two rooms")
+	var at: String = app.body_view.current
+	said = await typed("#goto " + hidden)
+	check("has not been discovered" in said and not app.catalogue.room_table.name_of(hidden) in said and app.body_view.current == at,
+		"a room not discovered is not named nor gone to: %s" % said)
 	DiscoveryPolicy.of(app.catalogue).enabled = false
 
 	state("playing")
@@ -118,11 +106,11 @@ func run() -> void:
 	var people: RoomList = app.hud.info.people_list
 	check(app.occupants.visible and people.rows.size() == 1 and people.message.is_empty(), "the body's room: its people drawn and listed: %s" % [people.rows])
 	before = link.sent.size()
-	said = await typed("#goto 117621")
-	check(app.body_view.current == "117621" and not app.body_view.body_confirmed, "in a game #goto takes the view there, the body as a spirit: %s" % app.body_view.current)
+	said = await typed("#goto 7")
+	check(app.body_view.current == "7" and not app.body_view.body_confirmed, "in a game #goto takes the view there, the body as a spirit: %s" % app.body_view.current)
 	check(not app.occupants.visible and people.rows.is_empty() and people.message == InfoBar.NOT_OBSERVED and app.room_chars.occupants.has(7),
 		"the viewed room draws and lists nobody, and the people told are kept: %s %s" % [people.rows, people.message])
-	check("#goto 117621: Wide Brick Alleyway (Bree), the view only: the character stays where MUME has it" in said,
+	check("#goto 7: A Lane's End (Smallton), the view only: the character stays where MUME has it" in said,
 		"and says the character stays: %s" % said)
 	check(link.sent.size() == before, "nothing is sent to MUME: %s" % [link.sent.slice(before)])
 	app.session_controller.on_remote_position(position_at(app.catalogue, "1"))

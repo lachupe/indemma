@@ -24,8 +24,7 @@ extends SceneTree
 # classification by the bake's own reasons in Python (FEAT.67 S4 plan).
 #
 # Prints one line a category, `category count (land n, small n, local n)`, and up to EXAMPLES `room:side` of each, then
-# `client_drawn_sides N of M closed`: the closed sides no final drawer owns (every category but OWNED), whose share of the closed sides
-# tests/side_drawer_ratchet_smoke.gd holds under its frozen ceiling (only falls, to 0 at S4). The sides WITH an exit (an entrance's side) are counted apart, by the same drawers
+# `client_drawn_sides N of M closed`: the closed sides no final drawer owns (every category but OWNED). The sides WITH an exit (an entrance's side) are counted apart, by the same drawers
 # (`ways`): what slice S2 moved to the bake. --out writes {category: {count, by_place: {place: count}, examples}, "ways": {category: count},
 # "client_drawn_sides": N, "closed_sides": M, "old_builders":
 # {class: count} of every side, closed or a way, the room's own builders draw (none), "all_sides".
@@ -129,7 +128,7 @@ static func census(catalogue: MapCatalogue, listed: bool = false) -> Dictionary:
 	return report
 
 ## The sides of `report` (census()), closed and ways, the room's own builders draw in a class that is not a city's own sides: none (the
-## old builders' classes are deleted; tests/side_drawer_ratchet_smoke.gd holds the share at 0).
+## old builders' classes are deleted).
 static func old_share_count(report: Dictionary) -> int:
 	var total: int = 0
 	var old: Dictionary = report["old_builders"]

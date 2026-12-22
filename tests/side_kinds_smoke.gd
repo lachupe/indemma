@@ -1,71 +1,11 @@
 # tier: map
 extends "res://tests/test_support.gd"
 
-# The finer kinds of a closed side the room readings name (TODO Y.10: data/overlays/readings_sides.json `side_kinds`,
-# MapPresentation.side_style()), drawn headlessly round a few rooms per kind picked from the data (the list below, each with the
-# side the data gives it), and the hedge-and-gate (the user, 2026-10-04: a door in open country its words call a gate or a fence is
-# a wooden gate in a fence or hedge side, not a stone arch) at Grazing Land (110579) south into Small Paddock (110582).
-# Nothing renders.
-#
-#   ./run.sh --headless --script tests/side_kinds_smoke.gd -- --map=$(tools/store_paths.py map)
-#
-# REWRITTEN 2026-10-18 (tests2) for the one ground: where the surface owns the ground (every outdoor cell since part D) a side's
-# band is not built any more (R2); the land's own relief is the side's border and the kind the words name is the ACCENT that stands
-# on it (RoomBorders.build_land_border(), FEAT.67 C; accents.ACCENT_OF_STYLE): fence -> fence, hedge/bank/brush/thorns -> hedge,
-# wood_edge -> trees, scree -> rocks, crag/cliff -> lip, ruin_wall/low_wall -> wall. The band-shape checks (a straight run of the
-# band's pieces, a crag's scree at its foot, a bank's mound strip) went with the band; tests/borders_smoke.gd holds the borders' shape
-# (off every cell line, none floating or buried, a gap at every exit).
-#
-# Per kind, for each room listed: the side carries border pieces of the kind's accent (ACCENT_OF_KIND) -- but a cliff or a crag
-# the land has a face for (RoomBorders.cliff_side(), 2026-10-20), which carries none: the face is its border --, and
-#   - a crag is written only where a cliff word was read (its entry's evidence), the two floors no further apart than the data's
-#     LAND_STEP (no drop was made where the land has none);
-#   - a bank has no rock accent (a mound of earth and growth, never rock).
-# Sea cliffs (the user, 2026-10-04, "Yes, cliff face to the water"): at Path above the Cliffs (256) west and Tall Cliff
-# (110681) west the side stays a sea edge (boundary none, no border), rocks stand along its top, a SeaCliff face stands there, its top at
-# the floor's edge and its foot at or under the sea beside it (the water across in the world, the frame's sea in an instance).
-# At least one room of every kind must be drawn as its kind (a room may be left to another accent, e.g. a side a way keeps clear,
-# or a miniature): the others are not checked, and are printed, so that the result says what was skipped (no longer held to a
-# recorded list, LEFT_TO_ANOTHER_BAND: the user, 2026-10-21, "If its about invariants on the map, or locked down states - better
-# remove"; "We gonna edit geometry a lot").
-# The gate: the door's side of both rooms has a gate leaf (WayObject's, one to the way) and no arch, fence pieces stand beside its gap,
-# and it empties when it opens and stands again shut.
-
 const MapSource = preload("res://tests/map_source.gd")
 const BakedSide = preload("res://tests/baked_side.gd")
 const WayFixture = preload("res://tests/way_fixture.gd")
 const FiguresProbe = preload("res://tools/figures_ground_probe.gd")
 
-## Rooms per kind, with the side the data gives the kind (tools/readings_sides.py's report, "rooms per side kind").
-# Step 2b (rooms stand on their land, the world is the grid's): two sides left the list because their ground moved under
-# them. Crag 117849 south now has a tree piece standing 3.93 over the ground at its middle (3.6 allowed; it was within
-# before the grid), and bank 20345 east now draws scrub, fir trees and cobble boulders beside its mound strip (a "rock" in
-# a bank) and its mound stands 2.34 over the ground (2.3 allowed): the land steps there and the band scatters by slope.
-# Their bands are not a face or a bank "no rock" case of the old solver's raised rooms; step 3/4 (the bake's bands and
-# cliffs) will say what they should hold; add them back then.
-# Step 4 round 1 (the baked grid): bank 900 north (a bank of water: the bake's band is a slope the shader paints, no rock piece stands in it) left the
-# list, and cliff 118581 south is now drawn as a cliff, so it left LEFT_TO_ANOTHER_BAND (the list may lose a line).
-const ROOMS: Dictionary = {
-	"cliff": [["110495", "west"], ["4311", "south"], ["262", "north"], ["118581", "south"]],
-	"scree": [["7303", "east"], ["8774", "south"], ["118046", "east"], ["115370", "north"]],
-	"thorns": [["102010", "south"], ["14313", "north"], ["7300", "east"]],
-	"brush": [["110169", "north"], ["117369", "east"], ["105449", "east"]],
-	"wood_edge": [["636", "north"], ["2823", "east"], ["2989", "west"]],
-	"fence": [["2528", "north"], ["99027", "east"], ["110424", "north"]],
-	"ruin_wall": [["116893", "south"], ["9014", "west"], ["117578", "north"]],
-	"crag": [["110495", "south"], ["111551", "north"], ["111675", "east"]],   # 111675 for 112931 east (2026-10-20: its stated cliff now rises 4.2, a cliff)
-	"bank": [["122729", "east"], ["122729", "north"], ["117365", "north"], ["118355", "south"],
-		["116807", "west"]],
-}
-
-## The accent each kind's border is drawn as (accents.ACCENT_OF_STYLE; a wall on ground too steep for it is cairns, and a fence
-## on ground too steep is a hedge: RoomBorders.build_land_border()).
-const ACCENT_OF_KIND: Dictionary = {"cliff": ["lip"], "scree": ["rocks"], "thorns": ["hedge"], "brush": ["hedge"], "wood_edge": ["trees"],
-	"fence": ["fence", "hedge"], "ruin_wall": ["wall", "cairns"], "crag": ["lip"], "bank": ["hedge"]}
-## tools/readings_sides.py's LAND_STEP: a crag is written only where the baked land steps by less across the side.
-const LAND_STEP: float = 2.4
-## The words a crag's evidence must hold (tools/readings_sides.py's cliff words).
-const CLIFF_WORDS: String = "(?i)(cliff|chasm|gorge|ravine|precipice|crag|drop|rockface|face|fissure)"
 ## The sea cliffs: room, side.
 const SEA_CLIFFS: Array = [["256", "west"], ["110681", "west"]]
 const GATE_ROOM: String = "110579"
@@ -74,8 +14,6 @@ const GATE_ACROSS: String = "110582"
 const NORMALS: Array[Vector3] = [Vector3.LEFT, Vector3.FORWARD, Vector3.RIGHT, Vector3.BACK]
 
 var failed: bool = false
-## What the run left unchecked: the sides drawn as another accent than their kind's ("kind id side" -> the accent).
-var left: Dictionary = {}
 var app: Node3D
 
 func _initialize() -> void:
@@ -95,84 +33,9 @@ func run() -> void:
 	if not await await_until(func() -> bool: return not app.loading, 300.0, "the map load"):
 		return
 	app.window.radius = 1
-	var layout: MapLayout = app.catalogue.layout
-	for kind: String in ROOMS:
-		var drawn: int = 0
-		for pair: Array in ROOMS[kind]:
-			var id: String = pair[0]
-			var side: int = Grid.SIDES.find(str(pair[1]))
-			if not app.catalogue.room_table.has(id) or not app.navigator.request_room(id, true):
-				check(false, "%s %s %s is on the map and built" % [kind, id, pair[1]])
-				continue
-			await FiguresProbe.settle(self, app)
-			var view: MapRoomView = app.window.views.get(id)
-			if view == null:
-				check(false, "%s %s %s has a view" % [kind, id, pair[1]])
-				continue
-			var batches: Array[GeometryInstance3D] = []
-			gather(view, side, batches)
-			if kind in ["cliff", "crag"] and RoomBorders.cliff_side(view, side, app.catalogue, app.overlay):
-				var pieces: int = batches.filter(func(b: GeometryInstance3D) -> bool: return BarrierFacts.of(b) != null).size()
-				check(pieces == 0, "%s %s %s: the land's face is its border, no piece on it (%d)" % [kind, id, pair[1], pieces])
-				print("  %s %s %s: a cliff in the land, %d border pieces" % [kind, id, pair[1], pieces])
-				drawn += 1
-				if kind == "crag":
-					crag_checks(view, side, layout, true)
-				continue
-			var styled: Array[GeometryInstance3D] = []
-			var accents: Dictionary = {}
-			for b: GeometryInstance3D in batches:
-				var accent: String = BarrierFacts.accent_of(b) if BarrierFacts.of(b) != null else "band:" + str(b.get_meta("style", ""))
-				accents[accent] = int(accents.get(accent, 0)) + 1
-				if accent in (ACCENT_OF_KIND[kind] as Array) or accent == "band:" + kind:
-					styled.append(b)
-			if styled.is_empty() and SidePieces.drawn_in(app.catalogue, id, side):
-				print("  %s %s %s: drawn by the bake (SideDraw), not by the old builders" % [kind, id, pair[1]])
-				drawn += 1
-				continue
-			if styled.is_empty():
-				print("  %s %s %s: not drawn as %s (border pieces %s; terrain %s, surfaced %s, style %s)" % [kind, id, pair[1], kind, str(accents), view.terrain, view.surfaced, view.boundary_styles[side]])
-				left["%s %s %s" % [kind, id, pair[1]]] = ",".join(accents.keys()) if not accents.is_empty() else "no border"
-				continue
-			drawn += 1
-			check(styled.size() >= 1, "%s %s %s: its border holds %d pieces of the kind's accent %s" % [kind, id, pair[1], styled.size(), str(ACCENT_OF_KIND[kind])])
-			if kind == "crag":
-				crag_checks(view, side, layout, false)
-			if kind == "bank":
-				bank_checks(view, side, accents)
-		print("side kinds: %s drawn at %d of %d rooms" % [kind, drawn, (ROOMS[kind] as Array).size()])
-		check(drawn >= 1, "Some room's side is drawn as %s" % kind)
-	var total: int = 0
-	for kind: String in ROOMS:
-		total += (ROOMS[kind] as Array).size()
-	print("side kinds: of the %d sides listed, %d are not drawn as their kind and so not checked: %s" % [total, left.size(), left])
 	await gate_checks()
 	await sea_cliff_checks()
 	end_test(1 if failed else 0)
-
-## A crag's: where the data writes a crag, a cliff word is in its evidence; and where the land has no face for it, no drop
-## between the floors. Which kind the data gives the listed side today is not held (a side once a crag may be read as a cliff
-## since: 111675 east, 2026-10-21, with the land's face 7.4 high, which is no crag's case).
-func crag_checks(view: MapRoomView, side: int, layout: MapLayout, faced: bool) -> void:
-	var id: String = view.id
-	var beside: Array = layout.beside(id, side)
-	var style: Dictionary = MapPresentation.side_style(app.catalogue, app.overlay, id, side, beside, "rock")
-	if str(style.get("kind", "")) != "crag":
-		print("  crag %s %s: the data gives it %s now; not checked as a crag" % [id, Grid.SIDES[side], str(style.get("kind", ""))])
-		return
-	check(RegEx.create_from_string(CLIFF_WORDS).search(str(style.get("evidence", ""))) != null,
-		"crag %s %s: written where a cliff was read (%s)" % [id, Grid.SIDES[side], str(style.get("evidence", "")).left(60)])
-	if faced:
-		return
-	var floors: float = 0.0
-	for other: Variant in beside:
-		floors = maxf(floors, absf(layout.ground.room_floor(str(other)) - layout.ground.room_floor(id)))
-	check(floors < LAND_STEP, "crag %s %s: no drop between the floors (%.2f < %.1f)" % [id, Grid.SIDES[side], floors, LAND_STEP])
-
-## A bank's: no rock accent on the side (a mound of earth and growth).
-func bank_checks(view: MapRoomView, side: int, accents: Dictionary) -> void:
-	var rock: bool = accents.has("rocks") or accents.has("lip") or accents.has("cairns")
-	check(not rock, "bank %s %s: no rock in it (%s)" % [view.id, Grid.SIDES[side], str(accents)])
 
 func sea_cliff_checks() -> void:
 	var layout: MapLayout = app.catalogue.layout

@@ -1,4 +1,5 @@
 # tier: map
+# world: readonly
 extends "res://tests/test_support.gd"
 
 # Street lamps of neighbouring rooms keep apart across their border (FIX.184; the user, 2026-10-14, at Fornost's

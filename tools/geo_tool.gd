@@ -9,14 +9,13 @@ const WorldSurfaceScript = preload("res://src/shared/map/world_surface.gd")
 const DONE: int = 0
 const REFUSED: int = 1
 const USAGE: int = 2
-const DEFAULT_OVERLAY: String = OverlaySchema.GAME_OVERLAY
-const USAGE_TEXT: String = """Usage: ./run.sh --headless --no-header --script tools/geo.gd -- --map=PATH [--overlay=PATH ...] [--shipped] [--json] COMMAND
+const USAGE_TEXT: String = """Usage: ./run.sh --headless --no-header --script tools/geo.gd -- --map=PATH [--overlay=PATH ...] [--json] COMMAND
   query room KEY | query space ID | query box X0 Y0 X1 Y1 [--frame=ID] | query area NAME
   plan FILE|- | apply FILE|- [--area=NAME ...] | normalise SPACE [--dry-run]
   relax [X0 Y0 X1 Y1] --select=KEYS|--space=ID|--area=NAME [--frame=ID|world] [--pin=KEYS] [--scale=S] [--keep-order=W]
     [--iterations=N] [--dry-run]
     (the box in cells, both corners inclusive; KEYS comma-separated; a dry run still costs a full layout and report,
-    about 5 s a place with the normalise; --shipped writes data/overlays/layout_hand.json; undo takes back the last apply
+    about 5 s a place with the normalise; without --overlay it writes data/overlays/layout_hand.json; undo takes back the last apply
     of the file written)
   verify [--area=NAME ...] | clashes | lost | undo | rekey [FILE ...] [--dry-run]
   render --view=NAME|NAME:ROOM:CAMERA[:BEARING:PITCH:SIZE] [--out=DIR|FILE.png] (under xvfb-run only)
@@ -45,16 +44,10 @@ func use_world(catalogue_: MapCatalogue, overlay_: MapOverlay, edited_: String) 
 	ops = GeometryOps.new(catalogue, overlay, catalogue.layout, LandRead.land_sampler(catalogue.layout))
 	ops.heights_path = heights_path
 
-static func user_overlay() -> String:
-	var kept: String = TypedRead.text(Settings.read_user_file(), "overlay", "")
-	return kept if not kept.is_empty() else DEFAULT_OVERLAY
-
 static func stack_for(arguments: PackedStringArray) -> Dictionary:
-	if "--shipped" in arguments:
-		return {"layers": OverlayMerge.stack(MapOverlay.SPACES), "edited": MapOverlay.SPACES}
 	var named: Array[String] = HeadlessWorld.overlays(arguments)
 	if named.is_empty():
-		named = [HeadlessWorld.project_path(user_overlay())]
+		return {"layers": OverlayMerge.stack(MapOverlay.SPACES), "edited": MapOverlay.SPACES}
 	return {"layers": HeadlessWorld.stack(named), "edited": named[named.size() - 1]}
 
 static func laid_live(map_path_: String, layers_: Array[String], edited_: String) -> LayoutPipeline.LayoutResult:
@@ -99,7 +92,7 @@ func main(arguments: PackedStringArray) -> Dictionary:
 			map_arg = argument.trim_prefix("--map=")
 		elif not argument.begins_with("--"):
 			words.append(argument)
-		elif not (argument in ["--json", "--shipped", "--dry-run"] or argument.begins_with("--overlay=") or argument.begins_with("--area=")
+		elif not (argument in ["--json", "--dry-run"] or argument.begins_with("--overlay=") or argument.begins_with("--area=")
 				or argument.begins_with("--frame=") or argument.begins_with("--out=") or argument.begins_with("--view=")
 				or RELAX_FLAGS.any(func(flag: String) -> bool: return argument.begins_with(flag))):
 			return failure("geo does not know %s.\n%s" % [argument, USAGE_TEXT])
@@ -929,14 +922,10 @@ func render(arguments: PackedStringArray) -> Dictionary:
 	if FileAccess.file_exists(png):
 		DirAccess.remove_absolute(png)
 	var overlays: PackedStringArray = []
-	if "--shipped" in arguments:
+	for path: String in HeadlessWorld.overlays(arguments):
+		overlays.append("--overlay=" + path)
+	if overlays.is_empty():
 		overlays.append("--shipped")
-	else:
-		var named: Array[String] = HeadlessWorld.overlays(arguments)
-		if named.is_empty():
-			named = [HeadlessWorld.project_path(user_overlay())]
-		for path: String in named:
-			overlays.append("--overlay=" + path)
 	var script_path: String = directory.path_join(view_name + ".capture.txt")
 	var commands := FileAccess.open(script_path, FileAccess.WRITE)
 	if commands == null:

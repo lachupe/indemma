@@ -1,4 +1,4 @@
-# tier: map
+# tier: fast
 extends "res://tests/test_support.gd"
 
 # Player profiles: where they are kept, what they know of the map, the screen that picks or makes
@@ -19,11 +19,11 @@ extends "res://tests/test_support.gd"
 # name is not the character's names the character in its own field; the default bodies are the
 # catalogue's townsfolk, and the Medieval Woman's sword is hidden wherever she is built.
 #
-#   ./run.sh --headless --script tests/profiles_smoke.gd -- --map=/path/to/arda.xml
+#   ./run.sh --headless --script tests/profiles_smoke.gd
 #
 # Everything is written under throwaway roots in user://, removed again at the end.
 
-const MapSource = preload("res://tests/map_source.gd")
+const SmallWorld = preload("res://tests/small_world.gd")
 const Store = preload("res://src/runtime/profile/profile_store.gd")
 const Knowledge = preload("res://src/runtime/profile/profile_knowledge.gd")
 const Races = preload("res://src/runtime/profile/profile_races.gd")
@@ -76,11 +76,7 @@ func run() -> void:
 	await knowledge_checks()
 	races_checks()
 	await arm_checks()
-	var map_path: String = MapSource.require()
-	if map_path.is_empty():
-		finish()
-		return
-	await app_checks(map_path)
+	await app_checks()
 	finish()
 
 func finish() -> void:
@@ -373,7 +369,7 @@ func default_body_checks() -> void:
 
 # -- The app --------------------------------------------------------------------------------
 
-func app_checks(map_path: String) -> void:
+func app_checks() -> void:
 	app = load("res://scenes/world.tscn").instantiate()
 	app.auto_load = false
 	app.persist_settings = false
@@ -386,11 +382,7 @@ func app_checks(map_path: String) -> void:
 	check(app.profile.is_empty(), "a test run plays no profile")
 	check(app.profile_screen == null, "a test run shows no profile screen")
 	check(not app.profiles.persist and not app.knowledge.persist, "a test run keeps no profile state")
-	app.startup_watch.begin_load(map_path, MapSource.OVERLAY)
-	if not await await_until(func() -> bool: return not app.loading, 300.0, "the map load"):
-		return
-	if app.catalogue == null:
-		check(false, "the map loads")
+	if not await SmallWorld.load_into(self, app):
 		return
 	app.navigator.confirm_room("1", true)
 	await settle(5)
@@ -486,6 +478,9 @@ func app_checks(map_path: String) -> void:
 	await send(KEY_ENTER)
 	check(not screen.visible and str(app.profile.get("slug", "")) == "testa", "Enter continues with the chosen profile")
 
+	var outside: String = app.body_view.current
+	app.navigator.confirm_room(SmallWorld.HALL, true)
+	check(await await_frames_until(func() -> bool: return app.window.drawn_whole()), "the hall is drawn whole")
 	app.document.toggle_editor()
 	await settle(3)
 	var edit_room: String = ""
@@ -513,6 +508,8 @@ func app_checks(map_path: String) -> void:
 		"Delete removes no prop behind the screen")
 	await send(KEY_ESCAPE)
 	check(not screen.visible, "Escape closes the screen")
+	app.navigator.confirm_room(outside, true)
+	await settle(3)
 
 	app.profiles_controller.choose_profile_at_start(PackedStringArray(["--no-profile"]))
 	check(not screen.visible, "--no-profile asks for nothing")
@@ -563,20 +560,20 @@ func app_checks(map_path: String) -> void:
 	await settle(2)
 	var offline_key: String = Knowledge.key_of(app.catalogue, offline_target)
 	check(app.knowledge.room(offline_key).get("src") == "offline", "an explorer's step is an offline visit")
-	var far: String = app.catalogue.room_table.by_server("377071")
-	check(not far.is_empty() and app.navigator.request_room(far, true), "the explorer can be relocated to Rivendell")
+	var far: String = app.catalogue.room_table.by_server("4200000011")
+	check(not far.is_empty() and app.navigator.request_room(far, true), "the explorer can be relocated to a room far off")
 	await settle(2)
-	check(app.knowledge.room("mume:377071").is_empty(), "a relocation records no visit")
+	check(app.knowledge.room("mume:4200000011").is_empty(), "a relocation records no visit")
 	app.vitals.character = "Testa" # Visit evidence must belong to the profile's character.
 	link.session_state_changed.emit({"upstream": "connected", "role": "driving", "echo": true})
-	link.position_changed.emit({"serverId": 4489332, "name": "Halls of Awaiting"})
+	link.position_changed.emit({"serverId": 4200000005, "name": "A Lane of Lanterns"})
 	await settle(3)
-	var halls: String = app.catalogue.room_table.by_server("4489332")
+	var halls: String = app.catalogue.room_table.by_server("4200000005")
 	check(app.body_view.body_room == halls, "MMapper's position moves the body")
-	check(app.knowledge.room("mume:4489332").is_empty(), "a position without MUME's Room.Info records nothing")
-	link.package_received.emit("Room.Info", {"id": 4489332, "name": "Halls of Awaiting"})
+	check(app.knowledge.room("mume:4200000005").is_empty(), "a position without MUME's Room.Info records nothing")
+	link.package_received.emit("Room.Info", {"id": 4200000005, "name": "A Lane of Lanterns"})
 	await settle(2)
-	check(app.knowledge.room("mume:4489332").get("src") == "live", "MUME's Room.Info for the confirmed room makes it a live visit")
+	check(app.knowledge.room("mume:4200000005").get("src") == "live", "MUME's Room.Info for the confirmed room makes it a live visit")
 	var unmapped: int = 1
 	while app.catalogue.room_table.has_server(str(unmapped)):
 		unmapped += 1
@@ -606,7 +603,7 @@ func app_checks(map_path: String) -> void:
 				break
 		if not next_room.is_empty():
 			break
-	check(not next_room.is_empty(), "the Halls of Awaiting lead to a room with a MUME id")
+	check(not next_room.is_empty(), "the room leads to a room with a MUME id")
 	if not next_room.is_empty():
 		var next_id: int = int(app.catalogue.room_table.server_of(next_room))
 		var next_key: String = "mume:%d" % next_id
@@ -616,20 +613,20 @@ func app_checks(map_path: String) -> void:
 			await settle(2)
 		check(app.body_view.body_room == next_room and app.knowledge.room(next_key).get("src") == "live", "Room.Info then the position is a live visit")
 		check(int(app.knowledge.room(next_key).get("visits", 0)) == 1, "a repeated Room.Info for the same room is not another visit: %d" % int(app.knowledge.room(next_key).get("visits", 0)))
-	var bree: String = app.catalogue.room_table.by_server("15496063")
-	check(not bree.is_empty() and app.navigator.request_room(bree, true), "the explorer can be relocated to Bree")
+	var bree: String = app.catalogue.room_table.by_server("4200000008")
+	check(not bree.is_empty() and app.navigator.request_room(bree, true), "the explorer can be relocated to another room")
 	await settle(2)
-	check(app.knowledge.room("mume:15496063").is_empty(), "the relocation itself records nothing")
-	link.package_received.emit("Room.Info", {"id": 15496063})
-	link.position_changed.emit({"serverId": 15496063})
+	check(app.knowledge.room("mume:4200000008").is_empty(), "the relocation itself records nothing")
+	link.package_received.emit("Room.Info", {"id": 4200000008})
+	link.position_changed.emit({"serverId": 4200000008})
 	await settle(2)
-	check(app.body_view.body_room == bree and app.knowledge.room("mume:15496063").get("src") == "live",
-		"the room the body already stood in becomes live once MUME puts the character there: %s" % str(app.knowledge.room("mume:15496063")))
+	check(app.body_view.body_room == bree and app.knowledge.room("mume:4200000008").get("src") == "live",
+		"the room the body already stood in becomes live once MUME puts the character there: %s" % str(app.knowledge.room("mume:4200000008")))
 	link.session_state_changed.emit({"upstream": "disconnected", "role": "driving", "echo": true})
-	link.package_received.emit("Room.Info", {"id": 13527665})
-	link.position_changed.emit({"serverId": 13527665, "name": "In a Dungeon beneath Barad-dur"})
+	link.package_received.emit("Room.Info", {"id": 4200000010})
+	link.position_changed.emit({"serverId": 4200000010, "name": "A Lane into the Fields"})
 	await settle(3)
-	check(app.knowledge.room("mume:13527665").is_empty(),
+	check(app.knowledge.room("mume:4200000010").is_empty(),
 		"a position MMapper gives while not connected to MUME records nothing, whatever came before it")
 	app.knowledge.flush()
 	check(not FileAccess.file_exists(root_path.path_join("testa/knowledge.json")), "a test run writes no knowledge")

@@ -4,6 +4,10 @@ extends RefCounted
 const FADE_REACH: float = 48.0
 const EDGE_PREFIX: String = "Kit_"
 const EDGE_META: StringName = &"side_kit_edge"
+const FIELD: float = 0.92
+const PROUD: float = 0.46
+const INNER_FRONT: float = 0.44
+const GLASS_BACK: float = 0.15
 const MASKED_META: StringName = &"side_kit_masked"
 
 const BUILT_META: StringName = &"side_kit_built_meshes"
@@ -293,15 +297,16 @@ static func paired_panels(groups: Dictionary, meshes: Dictionary) -> bool:
 			supports[pose.origin] = supports.get(pose.origin, 0) + (-1 if lining else 1)
 	return not supports.is_empty() and supports.values().all(func(balance: int) -> bool: return balance == 0)
 
-static func bay_box(tool: SurfaceTool, clip: Rect2, part: Rect2, depth: float, channel: float) -> void:
+static func bay_box(tool: SurfaceTool, clip: Rect2, part: Rect2, depth: float, channel: float, front: float = 1.0) -> void:
 	var area := part.intersection(clip)
 	if not area.has_area():
 		return
 	tool.set_uv2(Vector2(channel, 0))
 	var at := area.get_center()
-	HouseKitCrown._append_box(tool, Vector3(area.size.x, area.size.y, depth), Transform3D(Basis.IDENTITY, Vector3(at.x, at.y, 0)))
+	var face := minf(depth * 0.5, front)
+	HouseKitCrown._append_box(tool, Vector3(area.size.x, area.size.y, face + depth * 0.5), Transform3D(Basis.IDENTITY, Vector3(at.x, at.y, (face - depth * 0.5) * 0.5)))
 
-static func glazed_field(tool: SurfaceTool, field: Vector3, glass: Rect2, height: float) -> void:
+static func glazed_field(tool: SurfaceTool, field: Vector3, glass: Rect2, height: float, front: float) -> void:
 	var bay := Rect2(-field.x * 0.5, (height - field.y) * 0.5, field.x, field.y)
 	var rim := glass.grow(0.13)
 	bay_box(tool, bay, Rect2(bay.position.x, bay.position.y, bay.size.x, rim.position.y - bay.position.y), field.z, 0)
@@ -310,32 +315,29 @@ static func glazed_field(tool: SurfaceTool, field: Vector3, glass: Rect2, height
 		bay_box(tool, bay, Rect2(bay.position.x, rim.position.y, rim.position.x - bay.position.x, rim.size.y), field.z, 0)
 	if rim.end.x < bay.end.x:
 		bay_box(tool, bay, Rect2(rim.end.x, rim.position.y, bay.end.x - rim.end.x, rim.size.y), field.z, 0)
-	# Widen the timber sill and drip cap inside the shared wall envelope.
-	bay_box(tool, bay, Rect2(rim.position.x - 0.09, rim.position.y - 0.08, rim.size.x + 0.18, 0.08), 1.0, -1)
-	bay_box(tool, bay, Rect2(rim.position.x - 0.06, rim.end.y, rim.size.x + 0.12, 0.09), 1.0, -1)
+	bay_box(tool, bay, Rect2(rim.position.x - 0.09, rim.position.y - 0.08, rim.size.x + 0.18, 0.08), 1.0, -1, front)
+	bay_box(tool, bay, Rect2(rim.position.x - 0.06, rim.end.y, rim.size.x + 0.12, 0.09), 1.0, -1, front)
 	for x: float in [rim.position.x, glass.end.x]:
-		bay_box(tool, bay, Rect2(x, glass.position.y, 0.13, glass.size.y), 0.96, -1)
+		bay_box(tool, bay, Rect2(x, glass.position.y, 0.13, glass.size.y), 0.96, -1, front)
 	for y: float in [rim.position.y, glass.end.y]:
-		bay_box(tool, bay, Rect2(rim.position.x, y, rim.size.x, 0.13), 1.0, -1)
-	# Stepped jambs and sill brackets are clipped to each bay, including
-	# windows spanning a panel seam. Leave the opening itself unchanged.
+		bay_box(tool, bay, Rect2(rim.position.x, y, rim.size.x, 0.13), 1.0, -1, front)
 	for x: float in [rim.position.x - 0.065, rim.end.x]:
-		bay_box(tool, bay, Rect2(x, rim.position.y, 0.065, rim.size.y), 0.99, -1)
+		bay_box(tool, bay, Rect2(x, rim.position.y, 0.065, rim.size.y), 0.99, -1, front)
 	for x: float in [rim.position.x, rim.end.x - 0.16]:
-		bay_box(tool, bay, Rect2(x, rim.position.y - 0.26, 0.16, 0.18), 0.98, -1)
-		bay_box(tool, bay, Rect2(x + 0.03, rim.position.y - 0.35, 0.10, 0.09), 0.96, -1)
-	bay_box(tool, bay, Rect2(rim.position.x - 0.13, rim.end.y + 0.09, rim.size.x + 0.26, 0.075), 0.97, -1)
+		bay_box(tool, bay, Rect2(x, rim.position.y - 0.26, 0.16, 0.18), 0.98, -1, front)
+		bay_box(tool, bay, Rect2(x + 0.03, rim.position.y - 0.35, 0.10, 0.09), 0.96, -1, front)
+	bay_box(tool, bay, Rect2(rim.position.x - 0.13, rim.end.y + 0.09, rim.size.x + 0.26, 0.075), 0.97, -1, front)
 	var mid := glass.get_center()
 	var pane := glass.size / Vector2(2, 3)
 	for col: int in 2:
 		for row: int in 3:
 			var corner := glass.position + pane * Vector2(col, row)
 			bay_box(tool, bay, Rect2(corner, pane), 0.58, -2.0 - (row * 2 + col) * 0.125)
-	bay_box(tool, bay, Rect2(mid.x - 0.045, glass.position.y, 0.09, glass.size.y), 0.75, -1)
+	bay_box(tool, bay, Rect2(mid.x - 0.045, glass.position.y, 0.09, glass.size.y), 0.75, -1, front)
 	for fraction: float in [0.33, 0.67]:
-		bay_box(tool, bay, Rect2(glass.position.x, glass.position.y + fraction * glass.size.y - 0.035, glass.size.x, 0.07), 0.70, -1)
+		bay_box(tool, bay, Rect2(glass.position.x, glass.position.y + fraction * glass.size.y - 0.035, glass.size.x, 0.07), 0.70, -1, front)
 
-static func knee_brace(tool: SurfaceTool, size: Vector3, beam: float, hand: float) -> void:
+static func knee_brace(tool: SurfaceTool, size: Vector3, beam: float, hand: float, back: float) -> void:
 	var shoulder := beam * 0.5
 	var top := size.y - beam
 	var reach := minf(0.90, minf(size.x * 0.5 - shoulder - beam, top - beam * 2.0))
@@ -352,6 +354,8 @@ static func knee_brace(tool: SurfaceTool, size: Vector3, beam: float, hand: floa
 		for i: int in corners.size():
 			corners[i].x *= -1.0
 	var depth := Vector3.BACK * size.z * 0.495
+	for i: int in corners.size():
+		corners[i].z = back
 	var a := corners[0]
 	var b := corners[1]
 	var c := corners[2]
@@ -373,17 +377,18 @@ func wall_panel(facts: Dictionary) -> Mesh:
 		var tool := SurfaceTool.new()
 		tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 		var beam := 0.16
-		var field := Vector3(size.x, size.y - 2.0 * beam, size.z * 0.92)
+		var field := Vector3(size.x, size.y - 2.0 * beam, size.z * FIELD)
+		var planned := "planned" in framing
+		var inner := Vector3(size.x, size.y, size.z * (0.5 + INNER_FRONT)) if planned else size
+		var back := (inner.z - size.z) * 0.5
 		if glass.has_area():
-			glazed_field(tool, field, glass, size.y)
+			glazed_field(tool, field, glass, size.y, GLASS_BACK if planned else 1.0)
 		else:
 			tool.set_uv2(Vector2.ZERO)
 			HouseKitCrown._append_box(tool, field, Transform3D(Basis.IDENTITY, Vector3.UP * size.y * 0.5))
 		tool.set_uv2(Vector2(-1, 0))
 		for y: float in [beam * 0.5, size.y - beam * 0.5]:
 			HouseKitCrown._append_box(tool, Vector3(size.x, beam, size.z), Transform3D(Basis.IDENTITY, Vector3.UP * y))
-		# Exterior boarding is battened at bay ends. The back face retains
-		# its lining and a window always takes priority over a batten.
 		if "battens" in framing:
 			for hand: float in [-1.0, 1.0]:
 				var x := hand * (size.x * 0.5 - 0.055)
@@ -395,15 +400,15 @@ func wall_panel(facts: Dictionary) -> Mesh:
 		if glass.has_area():
 			framing = []
 		if "stud" in framing or "brace" in framing:
-			HouseKitCrown._append_box(tool, Vector3(beam, field.y, size.z), Transform3D(Basis.IDENTITY, Vector3.UP * size.y * 0.5))
+			HouseKitCrown._append_box(tool, Vector3(beam, field.y, inner.z), Transform3D(Basis.IDENTITY, Vector3(0, size.y * 0.5, back)))
 		if "mid_rail" in framing:
 			var width := (size.x - beam) * 0.5
 			for hand: float in [-1.0, 1.0]:
-				var middle := Vector3(hand * (width + beam) * 0.5, size.y * 0.45, 0)
-				HouseKitCrown._append_box(tool, Vector3(width, beam, size.z * 0.98), Transform3D(Basis.IDENTITY, middle))
+				var middle := Vector3(hand * (width + beam) * 0.5, size.y * 0.45, back)
+				HouseKitCrown._append_box(tool, Vector3(width, beam, inner.z * 0.98), Transform3D(Basis.IDENTITY, middle))
 		if "brace" in framing:
 			for hand: float in [-1.0, 1.0]:
-				knee_brace(tool, size, beam, hand)
+				knee_brace(tool, inner, beam, hand, back)
 		_meshes[key] = GpuReadback.made(tool)
 	return _meshes[key]
 
@@ -626,11 +631,18 @@ func panel_batch(holder: Node3D, poses: Array[Transform3D], seats: int, finish: 
 	layer.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
 	holder.add_child(layer)
 
+static func slimmed(box: AABB, normal: Vector3) -> AABB:
+	var thick := FIELD - box.size.dot(normal.abs())
+	return AABB(box.position - normal.abs() * thick * 0.5, box.size + normal.abs() * thick)
+
+static func along_tile(line: Vector3, normal: Vector3) -> bool:
+	var along := line.x if absf(normal.z) > 0.5 else -line.z
+	return along >= 0.0 and along < SidePieces.TILE
+
 static func doorway(spans: Array, seat: Vector3, line: Vector3, window: Dictionary, bed: float, bases: Array[AABB], frame: Array[AABB]) -> void:
 	var normal := RectIndex.side_normal(int(seat.z))
 	var tangent := Vector3.UP.cross(normal)
-	var along := line.x if absf(tangent.x) > 0.5 else -line.z
-	if along < 0.0 or along >= SidePieces.TILE:
+	if not along_tile(line, normal):
 		return
 	for span: Dictionary in spans:
 		if span["kind"] != "gate":
@@ -765,26 +777,35 @@ static func pave_wall(catalogue: MapCatalogue, edge: String, tile: Vector4i, mes
 
 # Closed outdoor boundaries can have a surveyed fence instead of house
 # panels. Seat the two faces together, including the drop on the low side.
-static func yard_fence(holder: Node3D, centre: Vector3, normal: Vector3, height: float, drop: float) -> void:
+static func yard_fence(holder: Node3D, centre: Vector3, normal: Vector3, height: float, drop: float, ground: Callable = Callable()) -> void:
 	var tangent := Vector3.UP.cross(normal)
 	var pales: Array[AABB] = []
-	var rails: Array[AABB] = []
+	var posts: Array[AABB] = []
+	var rails: Array[Transform3D] = []
+	var stand := func(along: float) -> Vector3:
+		var point := centre + tangent * along
+		return point + Vector3.UP * float(ground.call(point)) if ground.is_valid() else point
 	var depth := height + drop + 0.22
-	var foot := centre - Vector3.UP * (drop + 0.22)
+	var sunk := Vector3.UP * (drop + 0.22)
 	for i: int in 64:
 		var tall := depth + 0.045 * sin(i * 7.4)
 		var size := tangent.abs() * 0.242 + normal.abs() * 0.13 + Vector3.UP * tall
-		var point := foot + tangent * ((i + 0.5) * 0.25 - 8.0)
+		var point: Vector3 = stand.call((i + 0.5) * 0.25 - 8.0) - sunk
 		pales.append(AABB(point - size * 0.5 + Vector3.UP * tall * 0.5, size))
+	var last := Vector3.ZERO
 	for i: int in 6:
 		var size := Vector3(0.30, depth + 0.11, 0.30)
-		var point := foot + tangent * lerpf(-7.85, 7.85, i / 5.0)
-		rails.append(AABB(point - size * 0.5 + Vector3.UP * size.y * 0.5, size))
-	for level: float in [0.17, 0.78, 1.0]:
-		var size := tangent.abs() * Grid.SIZE + normal.abs() * 0.24 + Vector3.UP * 0.14
-		rails.append(AABB(centre + Vector3.UP * height * level - size * 0.5, size))
-	HouseKitCrown.add_course(holder, "FenceBoards", pales, HouseKitCrown.material_for("boards", "987854"))
-	HouseKitCrown.add_course(holder, "FenceRails", rails, HouseKitCrown.material_for("oak", "664932"))
+		var top: Vector3 = stand.call(lerpf(-7.85, 7.85, i / 5.0))
+		posts.append(AABB(top - sunk - size * 0.5 + Vector3.UP * size.y * 0.5, size))
+		if i > 0:
+			var span := top - last
+			var face := Basis(span, normal.cross(span.normalized()) * 0.14, normal * 0.24)
+			for level: float in [0.17, 0.78, 1.0]:
+				rails.append(Transform3D(face, (top + last) * 0.5 + Vector3.UP * height * level))
+		last = top
+	HouseKitCrown.add_course(holder, "FenceBoards", HouseKitCrown.lapped(pales, normal), HouseKitCrown.material_for("boards", "987854"))
+	HouseKitCrown.add_course(holder, "FencePosts", posts, HouseKitCrown.material_for("oak", "664932"))
+	HouseKitCrown.add_beams(holder, "FenceRails", rails, HouseKitCrown.material_for("oak", "664932"))
 
 static func stand_fence(holder: Node3D, edge: String, tile: Vector4i, catalogue: MapCatalogue, height: float) -> bool:
 	if catalogue == null:
@@ -804,6 +825,39 @@ static func stand_fence(holder: Node3D, edge: String, tile: Vector4i, catalogue:
 	yard_fence(holder, centre, normal, height, absf(levels[0] - levels[1]))
 	holder.set_meta("plane_center", centre + Vector3.UP * height * 0.5)
 	return true
+
+const BROW_DROP: float = 3.0
+const BROW_RAIL: float = 1.1
+const BROW_OUT: float = 0.16
+
+static func brow_room(catalogue: MapCatalogue, edge: String, sockets: Dictionary) -> String:
+	var above := ""
+	var house := ""
+	for face: String in edge.split("|", false):
+		var id := face.get_slice(":", 0)
+		if not catalogue.room_table.has(id) or not catalogue.room_table.leads(id, face.get_slice(":", 1)).is_empty():
+			return ""
+		if sockets.has(id):
+			house = id
+		elif BakedRooms.sky(catalogue, id) == BakedRooms.OPEN:
+			above = id
+	if above.is_empty() or house.is_empty():
+		return ""
+	var ground := SpaceRead.floor_in_frame(catalogue.layout, above, catalogue.layout.frame_of(above))
+	return above if ground - (sockets[house] as Vector2).x >= BROW_DROP else ""
+
+static func rail_brow(holder: Node3D, catalogue: MapCatalogue, edge: String, sockets: Dictionary, seat: Vector3, line: Vector3, tile: Vector4i) -> void:
+	var above := brow_room(catalogue, edge, sockets)
+	var normal := RectIndex.side_normal(int(seat.z))
+	var along := line.x if absf(normal.z) > 0.5 else -line.z
+	if above.is_empty() or along < 0.0 or along >= SidePieces.TILE:
+		return
+	var centre := line + normal * BROW_OUT
+	var layout := catalogue.layout
+	var placed := RectIndex.room_transform(layout, above, layout.frame_of(above))
+	centre.y = placed.origin.y - tile.y * Grid.LEVEL_HEIGHT
+	var into := placed.affine_inverse() * Transform3D(Basis.IDENTITY, Vector3(tile.z * SidePieces.TILE, 0.0, -tile.w * SidePieces.TILE))
+	yard_fence(holder, centre, normal, BROW_RAIL, 0.0, func(point: Vector3) -> float: return layout.ground.drawn_floor(above, into * point))
 
 func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: MapCatalogue) -> Vector2i:
 	var finishes: Dictionary = BuildingIndex.resolved(catalogue, "finishes")
@@ -847,6 +901,7 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 		var boundary := wall_line(edge, sockets, catalogue.layout, tile) if not seats.is_empty() else Vector3.ZERO
 		var bases: Array[AABB] = []
 		var headers: Array[AABB] = []
+		var timbers: Array = []
 		var course := TypedRead.dict(BuildingIndex.resolved(catalogue, "courses"), edge)
 		var spans := pieces.wall_spans(pieces.wall_layout(edge)) if not seats.is_empty() else []
 		if not seats.is_empty() and not course.is_empty():
@@ -874,12 +929,32 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 				join_corner(holder, pieces, catalogue, owner, seats[0], boundary, spans, bed, tile.y, bases, TypedRead.dict(finishes, owner))
 			if owners == 1 and finish.get_shader_parameter("plank_siding") == true and framing.is_empty():
 				framing = ["battens"]
+			if owners == 1 and seats.size() == 1:
+				var side := int(seats[0].z)
+				var window := {}
+				for face: Dictionary in faces.values():
+					if TypedRead.text(face, "room") == owner:
+						window = TypedRead.dict(face, "window")
+				timbers = HouseKitCrown.ground_frame(TypedRead.dict(finishes, owner), owner, Grid.SIDES[side], window)
+				var normal := RectIndex.side_normal(side)
+				if not timbers.is_empty():
+					framing = framing + ["planned"]
+					headers.assign(headers.map(func(box: AABB) -> AABB: return slimmed(box, normal)))
+					if along_tile(boundary, normal):
+						HouseKitCrown.stand_frame(holder, TypedRead.dict(finishes, owner), timbers,
+							Vector3(boundary.x, seats[0].x, boundary.z) - normal * (Grid.SIZE * 0.5 - PROUD + HouseKitCrown.frame_out(TypedRead.dict(finishes, owner), owner, Grid.SIDES[side])))
 			made += planned_panels(holder, spans, seats, boundary, bed, finish, bases, framing, windows if owners == 1 else [])
+			if owners == 1:
+				var plan := TypedRead.dict(TypedRead.dict(finishes, owner), "plan")
+				for piece: Node in holder.get_children():
+					if piece is GeometryInstance3D and TypedRead.arr(plan, "rooms").size() > 0:
+						(piece as GeometryInstance3D).set_instance_shader_parameter("house_shade", HouseKitCrown.shade_of(str(TypedRead.arr(plan, "rooms")[0])))
 			var tangent := Vector3.UP.cross(RectIndex.side_normal(int(seats[0].z)))
 			boundary.y = seats[0].x + seats[0].y * 0.5
 			holder.set_meta("plane_center", boundary)
 			holder.set_meta("plane_span", [boundary - tangent * Grid.SIZE * 0.5, boundary + tangent * Grid.SIZE * 0.5])
 			holder.set_meta("plane_normal", RectIndex.side_normal(int(seats[0].z)))
+			rail_brow(holder, catalogue, edge, sockets, seats[0], boundary, tile)
 		elif finish != null:
 			paired = paired_panels(by_edge[edge], pieces.kit_meshes)
 		for group: String in by_edge[edge]:
@@ -924,7 +999,7 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 		if not bases.is_empty():
 			HouseKitCrown.add_course(holder, "Foundation", bases, HouseKitCrown.material_for("stone"))
 		if not headers.is_empty():
-			HouseKitCrown.add_course(holder, "HouseFrame", headers, frame_material())
+			HouseKitCrown.add_course(holder, "HouseFrame", headers, frame_material() if timbers.is_empty() else finish)
 		node.add_child(holder)
 	return made
 

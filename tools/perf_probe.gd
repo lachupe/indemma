@@ -92,7 +92,7 @@ func lay_out(path: String, visual_path: String) -> Dictionary:
 		push_warning(surface.error)
 	map_data.layout.set_bridges(LayoutLand.bridges_among(map_data, visuals))
 	map_data.layout.set_decks(LayoutLand.find_decks(map_data.layout, map_data, visuals))
-	if surface.loaded and surface.fits(map_data):
+	if surface.loaded and MapBake.fits(surface, map_data):
 		LayoutLand.set_land(map_data.layout, surface.height_at)
 	perf("surface_ms", ms_since(started))
 	started = Time.get_ticks_usec()

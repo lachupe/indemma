@@ -37,7 +37,7 @@ it. The profile's body is the player's figure, at its race's height.
 | Beside your frame | Your group: one frame per member, dimmed when in another room; a right click pins, auto-orders or hides a member |
 | Top right | MUME's time, the magnifier (find a room) and the **game menu**; under them the minimap |
 | Bottom left | The **Log** and the command line. Ride, climb, swim, sneak and hidden show left of `>`; a click toggles one |
-| Bottom middle | The target's line (Flee, Hit), the target and door you have selected, twelve cells for skills and spells (see [Targets and fights](#targets-and-fights) for their keys), and a commands row; the followers' orders above when you have any |
+| Bottom middle | The target's line (Flee, Hit), the target and door you have selected, twelve cells for skills, spells, commands and aliases (bind your own keys to them), and a commands row; the followers' orders above when you have any |
 | Bottom right | System buttons (Account, Inventory, Info, Skills, Trading, Inn, Guild, …), mood, spellcasting effort and alertness, OB/DB/PB, your effects and the notices of them changing |
 
 Holding **Alt** alone for a few seconds shows each control's key and a short note as small bubbles. Buttons carry
@@ -95,13 +95,16 @@ the keys still play while it is open.
 | Ctrl+Shift + keypad 5 / Ctrl+Shift + keypad direction | Escape / escape that way |
 | Keypad 5 | Peek at exits |
 | Space | A tap flees when let go; held, a click on a neighbouring room escapes that way |
-| 1–8 | Use action bar cells 1–8 |
-| F2, F3, F4, F9, F10, F12 | Use the cell with the same number |
+| Alt+1 to Alt+6 | Press the quick action button that shows that key, in the bar above the cells |
 | Shift+F9 | Rescue the group member worst off |
 | Keypad 9 / keypad . | `look` / `score` |
 | Hold keypad Enter, or Alt+P | Show MUME's `stat` |
 
-Kill, bash and assist have no key as shipped. Bind them in [Client Settings](#keys-and-aliases).
+Kill, bash and assist have no key as shipped. Bind them in [Client Settings](#keys-and-aliases). A new character's
+starter file binds F2 to F4 to attacks of its class.
+
+The twelve cells of the action bar have no keys as shipped, but each can be bound: `#bind 1=#slot 1`, or
+[Client Settings](#keys-and-aliases). A key stays with its cell when you change what the cell holds.
 
 Your followers take orders on Ctrl with a function key: **Ctrl+F1** assist, **F2** hit your target, **F3** kill it,
 **F4** bash it, **F9** rescue you, **F12** stand.
@@ -157,7 +160,7 @@ never a line typed while MUME hides echo. Ctrl+U clears the line, Ctrl+W deletes
 transcript text, Ctrl+V pastes. In the command line Tab completes the word.
 
 - `;` separates commands: `kill orc;bash`.
-- `#alias tt=tell $target $0` makes an Alias; `#var`, `#bind F5=kill $target`, `#button Flee=f` and `#slot` do the
+- `#alias tt=tell $target $0` makes an Alias; `#var`, `#bind F9=kill $target`, `#button Flee=f` and `#slot` do the
   rest; `-char` keeps a rule for this character only. `#help` lists the Client commands; they are never sent to MUME.
 - The game's data reads as `$gmcp.Char.Vitals.hp`, `$gmcp.Room.Info.name` and so on (what MUME sends), and
   `$map.door.west` is the map's word for the door west (`exit` where no name is known); bare `$map.door` is the room's

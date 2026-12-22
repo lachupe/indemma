@@ -47,6 +47,7 @@ const MapReportTool = preload("res://tools/map_report.gd")
 const HeadlessWorld = preload("res://tools/lib/headless_world.gd")
 const ExitLines = preload("res://src/runtime/world/exit_lines.gd")
 const RoomFingerprint = preload("res://tools/room_fingerprint.gd")
+const SpaceRoots = preload("res://tools/lib/space_roots.gd")
 
 func _initialize() -> void:
 	var arguments: PackedStringArray = OS.get_cmdline_user_args()
@@ -266,11 +267,8 @@ func nodes_fixture(catalogue: MapCatalogue, overlay: MapOverlay) -> Dictionary:
 	ids.sort()
 	var spaces: Dictionary = {}
 	for id: StringName in ids:
-		var made := LocalSpaceRoot.new()
-		root.add_child(made)
-		made.configure(catalogue, overlay, id, buildings, Vector3i.ZERO, drawn_in(layout, id))
-		made.follow("")
-		spaces[str(id)] = node_lines(made)
+		var made: LocalSpaceRoot = SpaceRoots.build_space(root, catalogue, overlay, buildings, id, drawn_in(layout, id))
+		spaces[str(id)] = RoomFingerprint.root_lines(made)
 		made.free()
 	var doors: Dictionary = {}
 	var rooms: Array = layout.doors.side_door_rooms()
@@ -280,10 +278,8 @@ func nodes_fixture(catalogue: MapCatalogue, overlay: MapOverlay) -> Dictionary:
 		var sides: Array = held.keys()
 		sides.sort()
 		for side: int in sides:
-			var made := LocalSpaceRoot.new()
-			root.add_child(made)
-			made.configure_portal(catalogue, overlay, layout.side_portal(str(room), side), buildings, Vector3i.ZERO, layout.frame_of(str(room)))
-			doors["%s|%s|%d" % [held[side]["space"], room, side]] = node_lines(made)
+			var made: LocalSpaceRoot = SpaceRoots.build_portal(root, catalogue, overlay, buildings, layout.side_portal(str(room), side), layout.frame_of(str(room)))
+			doors["%s|%s|%d" % [held[side]["space"], room, side]] = RoomFingerprint.root_lines(made)
 			made.free()
 	var count: int = 0
 	for lines: Variant in spaces.values() + doors.values():
@@ -297,14 +293,6 @@ static func drawn_in(layout: MapLayout, id: StringName) -> StringName:
 	while frame != MapLayout.WORLD and layout.miniature_space(frame):
 		frame = StringName(str(layout.space(frame).get("parent", MapLayout.WORLD)))
 	return frame
-
-## A root as text: its own name, place and metas, then every node under it (RoomFingerprint.walk()).
-static func node_lines(made: LocalSpaceRoot) -> Array[String]:
-	var lines: Array[String] = ["%s %s %s" % [made.name, made.display, RoomFingerprint.place(made.transform)]]
-	for meta: String in RoomFingerprint.sorted_metas(made):
-		lines.append("meta %s %s" % [meta, RoomFingerprint.told(made.get_meta(meta))])
-	RoomFingerprint.walk(null, made, "", lines)
-	return lines
 
 func fixture_walk(catalogue: MapCatalogue) -> int:
 	var policy: DiscoveryPolicy = DiscoveryPolicy.of(catalogue)

@@ -258,8 +258,54 @@ func side_passage_checks() -> void:
 		clear = not over.grow(GroundWays.PASSAGE_KEEP - 0.01).has_point(start)
 	check(clear and bool(crowded_up.get("drawn_here", false)) != stretch.is_empty(),
 		"the upper room draws and opens only what its storey's rock holds clear of the room over the lower: %s" % [stretch])
+	floor_step_checks()
 	WayRules.shell_given = was_given
 	WayRules.shell_rooms = was_rooms
+
+func floor_step_checks() -> void:
+	const STEP: float = 2.0
+	var catalogue := MapCatalogue.new()
+	var overlay := MapOverlay.new()
+	var cases: Array[Dictionary] = [
+		{"id": 200, "open": true, "step": STEP, "flag": "", "back": true, "said": "A low cavern."},
+		{"id": 210, "open": false, "step": 0.0, "flag": "", "back": true, "said": "A low cavern."},
+		{"id": 220, "open": false, "step": STEP, "flag": "DOOR", "back": true, "said": "A low cavern."},
+		{"id": 230, "open": false, "step": STEP, "flag": "CLIMB", "back": true, "said": "A low cavern."},
+		{"id": 240, "open": false, "step": STEP, "flag": "", "back": false, "said": "A low cavern."},
+		{"id": 250, "open": false, "step": 4.6, "flag": "", "back": true, "said": "A ladder leads down."}]
+	WayRules.shell_rooms = {}
+	for one: Dictionary in cases:
+		var at: int = int(one["id"])
+		var high: Dictionary = room(str(at), "CAVERN", "Low Cavern", str(one["said"]), [at, 0, 0], {"down": str(at + 1)})
+		var low: Dictionary = room(str(at + 1), "CAVERN", "Lower Cavern", "A cavern.", [at + 1, 0, 0], {"up": str(at)} if bool(one["back"]) else {})
+		for entry: Dictionary in [high, low]:
+			for direction: String in (entry["exits"] as Dictionary):
+				if not str(one["flag"]).is_empty():
+					(entry["exits"][direction]["flags"] as Array).append(str(one["flag"]))
+			catalogue.index_room(entry)
+			WayRules.shell_rooms[str(entry["room_id"])] = true
+		if float(one["step"]) > 0.0:
+			overlay.set_room_entry(str(at + 1), {"elevation": -float(one["step"])})
+	bake_made_up(catalogue, overlay)
+	var layout: MapLayout = catalogue.layout
+	for one: Dictionary in cases:
+		var high: String = str(one["id"])
+		var low: String = str(int(one["id"]) + 1)
+		var name: String = "floor step %s / %s" % [high, low]
+		check(layout.storey_of(high) == layout.storey_of(low)
+			and absf(layout.ground.stand_height(high) - layout.ground.stand_height(low) - float(one["step"])) < 0.01,
+			"%s: one storey, %.1f between the floors: %.2f" % [name, float(one["step"]), layout.ground.stand_height(high) - layout.ground.stand_height(low)])
+		var upper: Dictionary = RoomLayout.resolve(catalogue, overlay, high, ["down"])["exit:down"]
+		if not bool(one["open"]):
+			check(not str(upper.get("branch", "")) in ["side passage", "climb at side"] and not upper.has("passage"),
+				"%s keeps its plain way: %s" % [name, upper.get("branch", "none")])
+			continue
+		var lower: Dictionary = RoomLayout.resolve(catalogue, overlay, low, ["up"])["exit:up"]
+		check(str(upper.get("branch", "")) == "side passage" and str(lower.get("branch", "")) == "side passage",
+			"%s takes the side passage: %s / %s" % [name, upper.get("branch", "none"), lower.get("branch", "none")])
+		check(bool(lower.get("drawn_here", false)) and not bool(upper.get("drawn_here", false)) and WayShape.arrow_only(upper)
+			and not lower.has("landing") and not upper.has("landing"), "%s: one room draws the piece, with no landing" % name)
+		check((lower.get("passage", []) as Array).size() == 6 and not upper.has("passage"), "%s: the room that draws it gives the shell the passage" % name)
 
 static func count_into(kept: Dictionary = {}) -> int:
 	kept["n"] = int(kept.get("n", 0)) + 1

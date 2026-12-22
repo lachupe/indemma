@@ -154,6 +154,10 @@ def uncut_inside(patch, description):
             and look.walls_said_uncut(materials, description))
 
 
+def builds_its_own(step, rid):
+    return p.walled_building(step, rid) and not p.in_rock(step, rid) and not p.natural_city(step, rid)
+
+
 def room_face(step, rid, side, narrowed, walled_arch=False):
     c, layout = step.catalogue, step.layout
     beside = layout.beside(rid, side)
@@ -166,14 +170,15 @@ def room_face(step, rid, side, narrowed, walled_arch=False):
     if kind == "none" and not narrowed and not walled_arch:
         return model_face(step, rid) if bordered_model(step, rid, side, narrowed) else {}
     patch = step.resolve(rid)
-    terrain = c.field(rid, "terrain", "FIELD")
     town_wall = kind == "stone" and bool(said.get("town_side", False))
     roofed_here = roofed_side(step, rid, beside)
     built = roofed_here or town_wall
     cause = "cave"
-    family = p.cave_masonry(step, rid, side, beside)
+    rock = family = p.cave_masonry(step, rid, side, beside)
+    if family and builds_its_own(step, rid):
+        family = room_wear.family_of(step, rid, patch)
     if not family or not available(family):
-        family = str(patch.get("masonry", look.default_family(terrain, step.sky.look_sky(rid))))
+        family = room_wear.family_of(step, rid, patch)
         if not (kind == "stone" or (kind == "rock" and p.is_indoor(step, rid)) or (walled_arch and (built or p.is_indoor(step, rid)))) or not available(family):
             return model_face(step, rid) if taken_off(step, rid) else {}
         cause = "building" if built else "stone"
@@ -187,7 +192,7 @@ def room_face(step, rid, side, narrowed, walled_arch=False):
             "saturation": float(patch.get("saturation", -1.0))}
     face[STANDS] = {"hand": wears["hand"], "rock": p.in_rock(step, rid) or p.natural_city(step, rid), "walled": p.walled_building(step, rid),
                     "says": not wears["default"] and bool(wears["kit"] or wears["look"] or wears["walls"]),
-                    "first": room_wear.by_id(min(layout.house(rid) or [rid], key=room_wear.by_id))}
+                    "first": room_wear.by_id(min(layout.house(rid) or [rid], key=room_wear.by_id)), "across": rock if rock != family else ""}
     stands = face[STANDS]
     if family == "natural" and stands["walled"] and not (stands["rock"] or stands["says"]):
         stands["uncut"] = uncut_inside(patch, c.field(rid, "description", ""))
@@ -266,6 +271,9 @@ def one_wall(record, a, b):
             face["of"] = a_id if side == "a" else b_id
     else:
         side, by = ("a" if a else "b"), "alone"
+        across = (a or b).get(STANDS, {}).get("across")
+        if across:
+            (a or b)["across"] = across
     for face in (a, b):
         face.pop(STANDS, None)
     record["owned_by"] = {"room": a_id if side == "a" else b_id, "by": by}
@@ -337,7 +345,7 @@ def way_piece(record, family, piece):
         return no_piece(piece)
     if piece == "gate":
         for face in by_cause(both if looked else faces):
-            if str(face.get("look", "")):
+            if str(face.get("look", "")) and family != face.get("across"):
                 return {"file": "look/%s/%s" % (face["look"], piece), "kit": "", "own": False, "piece": piece}
     packs = wall_kits.packs()
     worn = [packs["natural"] if family == "natural" else ""] + [face_pack(face) for face in faces]
@@ -410,8 +418,16 @@ def worn_file(record, stands):
     return stands["file"]
 
 
+def width_of(way):
+    return float((way.get("opening") or {}).get("width", 0.0))
+
+
 def doorway(record):
-    family = family_of(record)
+    ways = [doorway_in(record, family) for family in [family_of(record)] + [face["across"] for face in owner_first(record) if face.get("across")]]
+    return max(ways, key=width_of)
+
+
+def doorway_in(record, family):
     door = record.get("door", {}) if isinstance(record.get("door", {}), dict) else {}
     mouth = bool(record.get("narrows", False)) or any(bool(record.get(closure, {}).get("mouth", False)) for closure in CLOSURES)
     arch = way_piece(record, family, "gate")

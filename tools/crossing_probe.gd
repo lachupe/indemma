@@ -62,6 +62,7 @@ extends SceneTree
 # shared: compare counts first, and times as medians.
 
 const HeadlessWorld = preload("res://tools/lib/headless_world.gd")
+const ProbeRoute = preload("res://tools/lib/probe_route.gd")
 const DIRECTIONS: Array[String] = ["north", "east", "south", "west", "up", "down"]
 const HITCH_MS: float = 16.0
 const FRAME_MS: float = 16.7
@@ -147,7 +148,7 @@ func run() -> void:
 		for index: int in range(legs.size()):
 			var target: String = legs[index]
 			if target.begins_with("~"):
-				for step: String in way_to(app.body_view.body_room, target.trim_prefix("~")):
+				for step: String in mapped_way(app.body_view.body_room, target.trim_prefix("~")):
 					await leg(round + 1, index, step, gap)
 			else:
 				await leg(round + 1, index, target, gap)
@@ -573,27 +574,10 @@ func space_line(tag: String) -> void:
 			str(window.cache.is_pinned(entry)), census_text(census(frame_nodes(entry.state)))])
 	print("SPACE %s %s cache=%s resting=%d" % [label, tag, str(window.cache.counters()).replace(" ", ""), window.resting_pool.resting.size()])
 
-func way_to(from: String, to: String) -> Array[String]:
-	var catalogue: MapCatalogue = app.catalogue
-	var came: Dictionary[String, String] = {from: ""}
-	var queue: Array[String] = [from]
-	var head: int = 0
-	while head < queue.size() and not came.has(to):
-		var here: String = queue[head]
-		head += 1
-		for direction: String in DIRECTIONS:
-			for target: String in catalogue.room_table.leads(here, direction):
-				if not came.has(target) and catalogue.mapped(target) and not MapPresentation.is_deathtrap(catalogue, target):
-					came[target] = here
-					queue.append(target)
-	var path: Array[String] = []
-	if not came.has(to):
+func mapped_way(from: String, to: String) -> Array[String]:
+	var path: Array[String] = ProbeRoute.way_to(app.catalogue, from, to, true)
+	if path.is_empty() and from != to:
 		push_error("crossing_probe: no way from %s to %s" % [from, to])
-		return path
-	var at: String = to
-	while at != from:
-		path.push_front(at)
-		at = came[at]
 	return path
 
 func choose(here: String, heading: String, visits: Dictionary[String, int], stay: bool, frame: StringName) -> Array:

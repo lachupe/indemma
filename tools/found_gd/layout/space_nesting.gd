@@ -109,6 +109,24 @@ static func touch(layout: MapLayout, frame: StringName, cell: Vector3i, id: Stri
 	if not (there[cell] as Array).has(id):
 		(there[cell] as Array).append(id)
 
+static func shares_by_design(layout: MapLayout, a: String, b: String, a_rect: Rect2, b_rect: Rect2) -> bool:
+	return layout.is_bridge(a) or layout.is_bridge(b) or layout.is_deck(a) or layout.is_deck(b) \
+		or LandRead.under_bridge(layout, a) == b or LandRead.under_bridge(layout, b) == a \
+		or pier_over(layout, a, b, a_rect, b_rect) or pier_over(layout, b, a, b_rect, a_rect)
+
+static func pier_over(layout: MapLayout, dry: String, water: String, dry_rect: Rect2, water_rect: Rect2) -> bool:
+	return not layout.water(dry) and layout.water(water) and water in layout.room_table.leads(dry, "down") \
+		and smaller_inside(dry_rect, water_rect)
+
+static func smaller_inside(inner: Rect2, outer: Rect2) -> bool:
+	return outer.grow(MapLayout.RECT_EPSILON).encloses(inner) and inner.get_area() < outer.get_area() - MapLayout.RECT_EPSILON
+
+static func clash(layout: MapLayout, a: String, b: String) -> bool:
+	var a_rect: Rect2 = layout.rect_of(a)
+	var b_rect: Rect2 = layout.rect_of(b)
+	return RectIndex.rects_overlap(a_rect, b_rect) and not shares_by_design(layout, a, b, a_rect, b_rect) \
+		and not layout.room_name(a).containsn("bridge") and not layout.room_name(b).containsn("bridge")
+
 static func warn_shared_cells(layout: MapLayout, frame: StringName, cells: Dictionary) -> void:
 	for cell: Vector3i in cells:
 		var there: Array = cells[cell]
@@ -117,14 +135,9 @@ static func warn_shared_cells(layout: MapLayout, frame: StringName, cells: Dicti
 		var standing: PackedStringArray = []
 		for room: Variant in there:
 			var id: String = str(room)
-			if layout.land.under.has(id) and str(layout.land.under[id][0]) in there:
-				continue
 			var crowded: bool = false
 			for other: Variant in there:
-				var under_deck: bool = layout.land.decks.has(id) or layout.land.decks.has(str(other)) \
-					or layout.room_name(id).containsn("bridge") or layout.room_name(str(other)).containsn("bridge") \
-					or layout.is_bridge(id) or layout.is_bridge(str(other))
-				crowded = crowded or (str(other) != id and not under_deck and RectIndex.rects_overlap(layout.rect_of(id), layout.rect_of(str(other))))
+				crowded = crowded or (str(other) != id and clash(layout, id, str(other)))
 			if not crowded:
 				continue
 			if not layout.room_name(id) in standing:

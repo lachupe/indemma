@@ -148,6 +148,8 @@ func run() -> void:
 		"the one-way way out of the back room leaves the house for the world's street, which stays the world's: %s %s" % [layout.frame_of("6"), out])
 	check(OverlaySchema.space_error({"display": "instance", "front": "1 west", "portals": {"1 west": {"look": "door"}}}).is_empty()
 		and "legendhome" in MapLayout.DISPLAYS, "the layers say it: an instance whose front Portal looks door")
+	check(OverlaySchema.space_error({"front": "1 west", "portals": {"1 west": {"look": "none"}}}).is_empty()
+		and not OverlaySchema.space_error({"portals": {"1 west": {"look": "small"}}}).is_empty(), "a Portal's look may be none, and no made-up word")
 	for path: String in scratch:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 	PlacePeople.reset()

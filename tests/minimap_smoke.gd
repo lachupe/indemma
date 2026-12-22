@@ -1,4 +1,5 @@
 # tier: map
+# world: readonly
 extends "res://tests/test_support.gd"
 
 # The minimap's line symbols, on a small made-up map: a wall along every side with no exit

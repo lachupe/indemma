@@ -17,12 +17,11 @@ sea_sides_hand.json, data/world/terrain_facts_hand.json (and the `elevation` the
 """
 from __future__ import annotations
 
-from itertools import pairwise
 import json
 import os
 
 from bake.shared import keys
-from bake.inputs import bed_cells_fault, ditch_spec, curtain_spec
+from bake.inputs import bed_cells_fault, ditch_spec, curtain_spec, waterway_spec
 from bake.shared.hand_layer_files import LAYERS, path_of
 from bake.shared import code_ran
 
@@ -148,6 +147,17 @@ def hedge_open_ok(open_):
                                            for s in open_)
 
 
+def settlement_fault(row):
+    inset = (row.get("enclosure") or {}).get("inset")
+    size = row.get("size")
+    if not isinstance(row["settlement"], bool) or row["gem"] != "instance_front" or not isinstance(size, list) or not _number(inset):
+        return "settlement is not true or false on an instance_front with a size and an enclosure inset"
+    for n, part in enumerate(row.get("parts") or []):
+        if row["settlement"] and "at" not in part:
+            return "part %d of the settlement has no at" % n
+    return ""
+
+
 def gem_fault(row):
     """Why a gems_hand.json row is refused ("" when it is sound): its kinds in their vocabularies, a piece or a size, a space for an instance
     front or a miniature, rooms each with a known place, cells a size or a list of cells, a turn, a share, a base, what it replaces, the parts
@@ -230,9 +240,15 @@ def gem_fault(row):
         return "enclosure is not {kind, ...}"
     if enclosure is not None and enclosure["kind"] == "hedge" and not hedge_open_ok(enclosure.get("open", [])):
         return "hedge open is not a list of [side, from, to]"
+    if enclosure is not None and "height" in enclosure and not (_number(enclosure["height"]) and enclosure["height"] > 0):
+        return "enclosure height is not a number over 0"
     for n, part in enumerate(row.get("parts") or []):
         if not part_ok(part):
             return "part %d is not {piece[, at [east, north], turn, scale, count, corner, near, role]}" % n
+    if "settlement" in row:
+        why = settlement_fault(row)
+        if why:
+            return why
     if "exits" in row:
         why = exits_fault(row["exits"])
         if why:
@@ -261,6 +277,8 @@ def part_ok(part):
     rise = part.get("rise", 0.0)
     if not _number(rise) or not 0.0 <= rise <= RISE_MOST or ("rise" in part and "at" not in part):
         return False
+    if "over_water" in part and (not _number(part["over_water"]) or "at" not in part or "rise" in part):
+        return False
     count = part.get("count", 1)
     if not isinstance(count, int) or isinstance(count, bool) or count < 1:
         return False
@@ -279,29 +297,8 @@ def hints_fault(row):
     if "curtain" in row:
         if curtain_spec.fault(row["curtain"]):
             return curtain_spec.fault(row["curtain"])
-    if "waterway" in row:
-        spec = row["waterway"]
-        if not isinstance(spec, dict) or not _number(spec.get("width")) or spec["width"] <= 0 or row.get("turn", 0) != 0:
-            return "waterway needs a positive width and unturned bed"
-        if not isinstance(spec.get("portals"), list) or len(spec["portals"]) != 2 or not all(
-                isinstance(k, str) and k for k in [spec.get("inlet"), spec.get("outlet"), *spec["portals"]]):
-            return "waterway needs two ends and two portals"
-        directions = spec.get("directions")
-        if not isinstance(directions, list) or len(directions) != 2 or any(d not in curtain_spec.SIDES for d in directions):
-            return "waterway needs two compass directions"
-        path = spec.get("path")
-        if not isinstance(path, list) or len(path) < 4 or any(
-                not isinstance(p, list) or len(p) != 2 or not all(map(_number, p)) for p in path) or any(
-                a == b for a, b in pairwise(path)):
-            return "invalid waterway path"
-        gates = spec.get("gates")
-        if not isinstance(gates, list) or len(gates) != 2 or not all(type(i) is int for i in gates) or not 0 < gates[0] < gates[1] < len(path) - 1:
-            return "invalid water gate positions"
-        outlet = spec.get("outlet_gate", path[gates[1]])
-        if not isinstance(outlet, list) or len(outlet) != 2 or not all(map(_number, outlet)):
-            return "invalid outlet gate"
-        if any(not any(part.get("at") == at for part in row.get("parts", [])) for at in (path[gates[0]], outlet)):
-            return "water gate off channel"
+    if "waterway" in row and waterway_spec.fault(row):
+        return waterway_spec.fault(row)
     if "ditch" in row:
         if ditch_spec.ditch_fault(row["ditch"]):
             return ditch_spec.ditch_fault(row["ditch"])

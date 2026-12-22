@@ -9,7 +9,7 @@ extends RefCounted
 # msqueeze runs mpack on the rooms of one. The macros, mrelax and the layout's rules never make one
 # (OpsRooms.place_rects() is never rough; the layout applies a hand's place as it says). Everything here is a static
 # function given the ops, keeping nothing between calls, reading the steps not laid out yet as the other families do.
-# A bridge's deck over the room under it is no clash (by_design()).
+# A bridge's deck over the room under it is no clash (SpaceNesting.shares_by_design()).
 
 static func find(ops: GeometryOps) -> Array[Dictionary]:
 	var found: Array[Dictionary] = []
@@ -26,7 +26,8 @@ static func find(ops: GeometryOps) -> Array[Dictionary]:
 		var rect: Rect2 = ops.rect_now(room)
 		var storey: int = ops.cell_now(room).z
 		for other: String in OpsOccupancy.rooms_over(ops, frame, rect, storey, ops.layout.ground.raise_of(room)):
-			if other == room or ops.layout.space_of(other) != frame or by_design(ops, room, other):
+			if other == room or ops.layout.space_of(other) != frame \
+					or SpaceNesting.shares_by_design(ops.layout, room, other, rect, ops.rect_now(other)):
 				continue
 			var pair: String = "%s %s" % ([room, other] if room < other else [other, room])
 			if seen.has(pair):
@@ -36,18 +37,6 @@ static func find(ops: GeometryOps) -> Array[Dictionary]:
 			found.append({"rooms": ordered(ops, room, other), "frame": frame, "storey": storey,
 				"at": Vector3(shared.get_center().x, shared.get_center().y, storey)})
 	return found
-
-## Whether two rooms stand in one place by design: a bridge's or a deck's room over the room under it (a river, a
-## ledge, a ravine: the user's "below the bridge ... It must be below"; MapLayout.is_bridge(), is_deck()), and a river
-## under what stands in its cell over it, a ferry afloat included (LandRead.under_bridge(), FIX.113), which a hand
-## places there on purpose (FIX.63, MAPEDIT.49); and a deck over the water its own way down leads to (deck_over()).
-static func by_design(ops: GeometryOps, a: String, b: String) -> bool:
-	return ops.layout.is_bridge(a) or ops.layout.is_bridge(b) or ops.layout.is_deck(a) or ops.layout.is_deck(b) \
-		or LandRead.under_bridge(ops.layout, a) == b or LandRead.under_bridge(ops.layout, b) == a \
-		or deck_over(ops.layout, a, b) or deck_over(ops.layout, b, a)
-
-static func deck_over(layout: MapLayout, deck: String, water: String) -> bool:
-	return not layout.water(deck) and layout.water(water) and water in layout.room_table.leads(deck, "down")
 
 ## Whether a hand placed or sized a room -- its `position`, its `local`, a `size` in the frame it stands in -- or a step
 ## not laid out yet wrote it: the rooms a clash is looked for from.

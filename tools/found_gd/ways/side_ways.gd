@@ -14,11 +14,31 @@ static func side_joined(layout: MapLayout, a: String, b: String) -> bool:
 			return true
 	return false
 
-static func mapped_door(layout: MapLayout, a: String, b: String) -> bool:
+static func mapped_ways(layout: MapLayout, a: String, b: String) -> Array[Dictionary]:
+	var entries: Array[Dictionary] = []
 	for pair: Array in [[a, b], [b, a]]:
 		for direction: String in ["up", "down"]:
-			var entry: Dictionary = layout.room_table.exit_of(str(pair[0]), direction)
-			if str(pair[1]) in layout.room_table.outgoing(str(pair[0]), direction) \
-					and ("DOOR" in (entry.get("flags", []) as Array) or not str(entry.get("door_name", "")).is_empty()):
-				return true
+			if str(pair[1]) in layout.room_table.outgoing(str(pair[0]), direction):
+				entries.append(layout.room_table.exit_of(str(pair[0]), direction))
+	return entries
+
+static func mapped_door(layout: MapLayout, a: String, b: String) -> bool:
+	for entry: Dictionary in mapped_ways(layout, a, b):
+		if "DOOR" in (entry.get("flags", []) as Array) or not str(entry.get("door_name", "")).is_empty():
+			return true
 	return false
+
+static func mapped_climb(layout: MapLayout, a: String, b: String) -> bool:
+	for entry: Dictionary in mapped_ways(layout, a, b):
+		if "CLIMB" in (entry.get("flags", []) as Array):
+			return true
+	return false
+
+static func floor_step(layout: MapLayout, way: Dictionary) -> bool:
+	var lo: String = str(way["lo"])
+	var hi: String = str(way["hi"])
+	if not str(way["piece"]) in ["steps", "path"] or way.has("beside") \
+			or absf(layout.ground.stand_height(hi) - layout.ground.stand_height(lo)) <= GroundWays.FLAT:
+		return false
+	return GroundWays.leads(layout, lo, hi) and GroundWays.leads(layout, hi, lo) \
+		and not mapped_door(layout, lo, hi) and not mapped_climb(layout, lo, hi)

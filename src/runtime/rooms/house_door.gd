@@ -3,6 +3,7 @@ extends RefCounted
 
 const LEAF: StringName = &"house_leaf"
 const AXIS: StringName = &"house_axis"
+const OUT: StringName = &"house_out"
 const WAY: StringName = &"house_way"
 const OPEN_DEGREES: float = 80.0
 
@@ -26,9 +27,20 @@ static func on_threshold(outside: Transform3D, face: Dictionary, foot: Vector3, 
 	var basis := opening.basis.orthonormalized() * Basis(Vector3.UP, normal.signed_angle_to(Vector3.FORWARD, Vector3.UP))
 	return Transform3D(basis, opening.origin - basis * foot)
 
+static func shared_leaves(icon: Node3D) -> Array[MeshInstance3D]:
+	var found: Array[MeshInstance3D] = []
+	for child: Node in icon.get_children():
+		if child is MeshInstance3D and not str(child.get_meta(LEAF, "")).is_empty() and not child.has_meta(OUT):
+			found.append(child as MeshInstance3D)
+	return found
+
 static func adopt(catalogue: MapCatalogue, icon: Node3D, room: String, direction: String, drop: Callable) -> int:
 	if catalogue == null or icon == null or room.is_empty() or direction.is_empty():
 		return 0
+	return adopt_leaves(catalogue, icon, room, direction, drop, shared_leaves(icon))
+
+static func adopt_leaves(catalogue: MapCatalogue, icon: Node3D, room: String, direction: String, drop: Callable,
+		leaves: Array[MeshInstance3D]) -> int:
 	var side: int = BakedRooms.SIDES.find(direction)
 	if side < 0:
 		return 0
@@ -36,20 +48,18 @@ static func adopt(catalogue: MapCatalogue, icon: Node3D, room: String, direction
 	var way: Dictionary = WayRecords.side_row(catalogue, room, direction)
 	var inside_rooms: Array[String] = catalogue.room_table.leads(room, direction)
 	var adopted: Array[MeshInstance3D] = []
-	for child: Node in icon.get_children():
-		if not child is MeshInstance3D or str(child.get_meta(LEAF, "")).is_empty():
-			continue
+	for child: MeshInstance3D in leaves:
 		if not way.is_empty() and not WayRecords.shuts(way):
 			drop.call(child)
 			icon.remove_child(child)
 			child.queue_free()
 			continue
-		hang(child as MeshInstance3D)
+		hang(child)
 		child.set_meta(WAY, {"room": room, "direction": direction, "map": weakref(catalogue)})
 		child.add_to_group(group_of(room, direction))
 		for inside: String in inside_rooms:
 			child.add_to_group(group_of(inside, back))
-		adopted.append(child as MeshInstance3D)
+		adopted.append(child)
 	if not adopted.is_empty() and icon.is_inside_tree():
 		var doors: Node = WayObject.doors_in(icon.get_tree())
 		if doors != null and doors.has_method(&"is_open") and doors.has_method(&"key_of") \

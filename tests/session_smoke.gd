@@ -56,7 +56,7 @@ func ansi_checks() -> void:
 	# Non-SGR sequences must be discarded rather than printed.
 	ansi.reset()
 	check(ansi.to_bbcode(escape + "[2Jcleared") == "cleared", "non-SGR escapes are dropped")
-	check(ansi.to_bbcode(escape + "]0;title") == "0;title", "a non-CSI escape consumes only its introducer")
+	check(ansi.to_bbcode(escape + "]0;title" + char(7) + "after") == "after", "an OSC sequence is dropped whole")
 
 	# A sorted tab's line is trimmed as strip_edges() would, and keeps its escapes: the colour
 	# opened ahead of the first word and the reset after the last belong to it.

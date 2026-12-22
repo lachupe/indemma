@@ -4,9 +4,7 @@ extends SceneTree
 # virtual display, without anything opening on the desktop:
 #
 #   xvfb-run -a -s "-screen 0 1280x800x24" ./run.sh --script tools/sky_capture.gd -- \
-#       --map=$(tools/store_paths.py map) --out=/tmp/sky [--room=<id>] [--only=noon,rain] [--clouds=flat|volumetric]
-#
-# --clouds: Graphics > Sky clouds for this run only (FEAT.378), the running setting and never the player's file.
+#       --map=$(tools/store_paths.py map) --out=<scratch>/sky [--room=<id>] [--only=noon,rain]
 #
 # Each picture is one of the Sky menu's previews, held until the light has settled, from up to
 # five places: the room view the explorer opens with, a low view with the horizon in it, the
@@ -86,9 +84,6 @@ func _initialize() -> void: call_deferred("run")
 
 func run() -> void:
 	out = HeadlessWorld.argument("out", out)
-	var clouds: String = HeadlessWorld.argument("clouds")
-	if clouds in GraphicsSettings.SKY_CLOUDS_CHOICES:
-		ProjectSettings.set_setting("%s/%s" % [GraphicsSettings.SECTION, GraphicsSettings.SKY_CLOUDS_KEY], clouds)
 	var land_light: String = HeadlessWorld.argument("land-light")
 	if land_light in GraphicsSettings.LAND_LIGHT_CHOICES:
 		GraphicsSettings.set_live_land_light(land_light)

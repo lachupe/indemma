@@ -217,6 +217,7 @@ static func present(pieces: Array[String], otherwise: String) -> Array[String]:
 	var found: Array[String] = NatureKit.present(pieces)
 	return found if not found.is_empty() else ([otherwise] as Array[String])
 
+const CRAG_MOST: float = 7.5
 const SPIRE_PIECES: Array[String] = ["towers_rock_spire_narrow", "towers_rock_spire_slender", "towers_rock_spire_tall_single",
 	"towers_rock_spire_needle"]
 const RUINED_WALL_PIECES: Array[String] = ["mossy_wall_fragment_low", "mossy_wall_fragment_stepped", "mossy_wall_fragment_high"]
@@ -259,7 +260,7 @@ static func draw_entry(groups: Dictionary[String, Array], site: DressingSite, rn
 				cluster(groups, site, rng, centre, spread, ceili(float(count) / float(patches)), pool, height)
 		"outcrop", "spire":
 			var spire: bool = kind == "spire"
-			var tall: float = size_of(entry, "h", 6.0 if spire else 3.0, 2.0, TerrainPlacing.MAX_TREE_HEIGHT)
+			var tall: float = size_of(entry, "h", 6.0 if spire else 3.0, 2.0, CRAG_MOST)
 			var width: float = size_of(entry, "w", tall * (0.35 if spire else 0.7), 1.0, 3.0)
 			var crags: Array[String] = present(SPIRE_PIECES, "outcrop") if spire \
 				else TerrainPlacing.pool_or(NatureKit.pick("crags", rng, 3), ["outcrop", "outcrop_b", "outcrop_c"])
@@ -319,7 +320,7 @@ static func draw_entry(groups: Dictionary[String, Array], site: DressingSite, rn
 			var trees: Array[String] = ["tree_broadleaf", "tree_broadleaf_d"]
 			if terrain in SLOPES:
 				trees = ["tree_conifer", "tree_conifer_b"]
-			var height: float = size_of(entry, "h", 6.0, 3.0, TerrainPlacing.MAX_TREE_HEIGHT)
+			var height: float = size_of(entry, "h", TreeHeights.usual("lone_in_words"), TreeHeights.least("lone_in_words"), TreeHeights.most("lone_in_words"))
 			var piece: String = NatureKit.trial_swap(NatureKit.trial_looks(), trees[rng.randi() % trees.size()], rng.randi())
 			var at: Vector3 = free_point(site, rng, side, NatureKit.radius_of(piece, site.light) * NatureKit.scale_for(piece, height, site.light) * TerrainPlacing.TRUNK_SHARE)
 			if at != Vector3.INF:

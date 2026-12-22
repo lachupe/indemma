@@ -18,7 +18,11 @@ const BUDGET_TARGET_MS: float = 4.0
 const BUDGET_CEILING_MS: float = 250.0
 const BUDGET_HARD_MS: float = 1000.0
 const MEASURE_FRAMES: int = 12
+const PIECES_FRAMES: int = 2
 const WARM_LEAST_MS: int = 300
+const WARM_ROUNDS: int = 2
+const WARM_CAP_MS: int = 300000
+const WAIT_LINE_MS: int = 1000
 enum Render {UNASKED, ASKED, DREW, BLANK}
 
 class Level:
@@ -71,16 +75,18 @@ var stats: Dictionary = {"chunks": 0, "passes": 0, "copied": 0, "changed": 0, "c
 	"fill_from_msec": 0}
 var first_fill: bool = true
 var warm_stage: int = 0
-var _warm_since_ms: int = 0
 var _warm_began_ms: int = 0
-var _variants_shown_ms: int = 0
-var _clock: WorkerClock
+var _pieces_frame: int = -1
+var _wait_said_ms: int = 0
+var _first_pass_said: bool = false
+var wait := CompileWait.new()
+var materials_unseen: Callable
+var frames_drawn: Callable = func() -> int: return Engine.get_frames_drawn()
+var clock_ms: Callable = func() -> int: return Time.get_ticks_msec()
+var _wait_asked: bool = false
 var _ring_mesh: Mesh
 var _warm_pieces: Array[MeshInstance3D] = []
 var _sampled_variant: String = "LAND_SAMPLED"
-var _marker: int = -1
-var _marker_low: int = -1
-var _marked: bool = false
 var field: GroundFieldWindow
 
 static func variant_material(define: String, lit: bool = false) -> ShaderMaterial:
@@ -163,6 +169,7 @@ static func frame(terrain: Node3D, hidden: bool) -> void:
 		if StartLadder.land_allowed(detail) and detail != "off":
 			var made: Node = (load("res://src/runtime/world/land_bake.gd") as GDScript).new()
 			made.name = "LandBake"
+			made.materials_unseen = terrain.materials_unseen
 			terrain.add_child(made)
 			made.setup(terrain.materials, int(DETAIL_TEXELS[detail]), terrain.rings[0].mesh, terrain.surface)
 			terrain.land_bake = made
@@ -188,6 +195,11 @@ static func drop(terrain: Node3D) -> void:
 static func available() -> bool:
 	return RenderingServer.get_rendering_device() != null
 
+func pick_variants(natural: bool) -> void:
+	_bake_shader = variant("LAND_BAKE")
+	_sampled_variant = "LAND_SAMPLED LAND_LIT" if natural else "LAND_SAMPLED"
+	_sampled_shader = variant("LAND_SAMPLED", natural)
+
 func setup(ring_materials: Array[ShaderMaterial], detail_texels: int, ring_mesh: Mesh, surface: Object) -> void:
 	materials = ring_materials
 	if surface != null:
@@ -198,21 +210,17 @@ func setup(ring_materials: Array[ShaderMaterial], detail_texels: int, ring_mesh:
 	for index: int in range(materials.size()):
 		_slots.append(slots_for(LandRingsScript.inner_half(index)))
 	_ring_mesh = ring_mesh
-	_bake_shader = variant("LAND_BAKE")
-	var natural: bool = GraphicsSettings.effective_land_light() == "natural"
-	_sampled_variant = "LAND_SAMPLED LAND_LIT" if natural else "LAND_SAMPLED"
-	_sampled_shader = variant("LAND_SAMPLED", natural)
+	pick_variants(GraphicsSettings.effective_land_light() == "natural")
 	ShaderWarmup.report_shader("land_warm", "%s variant LAND_BAKE" % ShaderWarmup.id_of(VARIANT_MATERIALS["LAND_BAKE"]), _bake_shader.resource_path)
 	_bake_shader.get_rid()
 	ShaderWarmup.report_shader("land_warm", "%s variant %s" % [ShaderWarmup.id_of(VARIANT_MATERIALS[_sampled_variant]), _sampled_variant], _sampled_shader.resource_path)
 	_sampled_shader.get_rid()
-	ShaderWarmup.report_shader("land_warm", "rids ready variants LAND_BAKE %s" % _sampled_variant)
-	_clock = WorkerClock.new()
+	ShaderWarmup.report_shader("land_warm", "rids ready variants LAND_BAKE %s %s pool_threads=%d low_priority_threads=%d" % [
+		_sampled_variant, compile_words(), Workers.pool_threads(), Workers.low_priority_threads()])
 	held_bits.resize(LEVEL_UNITS.size() * HELD_ROWS)
 	held_bits.fill(0)
 	RenderingServer.frame_post_draw.connect(read_measures)
-	_warm_began_ms = Time.get_ticks_msec()
-	_warm_since_ms = _warm_began_ms
+	_warm_began_ms = int(clock_ms.call())
 	for uniform: Dictionary in _bake_shader.get_shader_uniform_list():
 		_names.append(str(uniform["name"]))
 	for index: int in range(LEVEL_UNITS.size()):
@@ -297,74 +305,100 @@ func update(centre: Vector2) -> void:
 		print("LandBake: all baked, %d tiles in %d passes, %d frames and %.1f s since the queue began; GPU ms a pass by level %s" % [
 			stats["chunks"], stats["passes"], Engine.get_frames_drawn() - int(stats["fill_from_frame"]),
 			(Time.get_ticks_msec() - int(stats["fill_from_msec"])) / 1000.0, cost_words()])
+		ShaderWarmup.report_shader("land_all_baked", "tiles=%d passes=%d %s" % [stats["chunks"], stats["passes"], compile_words()])
 
 func warm_step() -> void:
-	var now: int = Time.get_ticks_msec()
-	var clear: bool = _clock.compiled()
-	if now - _warm_since_ms < WARM_LEAST_MS:
-		return
-	if _marker < 0:
-		_marker = Workers.start(_noop, null, true, "LandBake marker")
-		_marker_low = Workers.start(_noop, null, false, "LandBake marker (low priority)")
-		return
-	if not (WorkerThreadPool.is_task_completed(_marker) and WorkerThreadPool.is_task_completed(_marker_low)):
-		return
-	if not _marked:
-		_marked = true
-		_clock.restart()
-		return
-	if not clear:
-		return
-	_finish_marker()
-	_warm_since_ms = now
 	if warm_stage == 0:
-		var grid := ShapeLibrary.make_plane(Vector2(1.0, 1.0), 1)
-		for pair: Array in [[_ring_mesh, _sampled_shader], [grid, _bake_shader]]:
-			if pair[0] == null:
-				continue
-			var piece := MeshInstance3D.new()
-			var material := ShaderMaterial.new()
-			material.shader = pair[1]
-			var define: String = _sampled_variant if pair[1] == _sampled_shader else "LAND_BAKE"
-			ShaderWarmup.report_shader("land_warm", "%s variant %s piece" % [ShaderWarmup.id_of(material), define], ShaderWarmup.id_of(material))
-			piece.mesh = pair[0]
-			piece.material_override = material
-			piece.visible = false
-			DrawReach.none(piece)
-			add_child(piece)
-			_warm_pieces.append(piece)
-		_variants_shown_ms = now
-		warm_stage = 1
+		if compiled_ahead():
+			warm_done("ahead")
+		else:
+			show_pieces()
 		return
+	say_wait()
+	if compiled_ahead():
+		wait.finish()
+		drop_pieces()
+		warm_done("ahead")
+		return
+	if int(frames_drawn.call()) - _pieces_frame < PIECES_FRAMES:
+		return
+	if not _wait_asked:
+		_wait_asked = true
+		wait.cap_ms = WARM_CAP_MS
+		wait.begin_rounds(WARM_ROUNDS, _warm_began_ms, WARM_LEAST_MS)
+		return
+	if not wait.through(int(clock_ms.call())):
+		return
+	drop_pieces()
+	warm_done("capped" if wait.timed_out else "pieces")
+
+func drop_pieces() -> void:
 	for piece: MeshInstance3D in _warm_pieces:
 		piece.queue_free()
 	_warm_pieces.clear()
+
+func pieces_out() -> int:
+	return _warm_pieces.size()
+
+func compiled_ahead() -> bool:
+	if not materials_unseen.is_valid():
+		return false
+	var unseen: PackedStringArray = materials_unseen.call(PackedStringArray([_bake_shader.resource_path, _sampled_shader.resource_path]))
+	return unseen.is_empty()
+
+func show_pieces() -> void:
+	var grid := ShapeLibrary.make_plane(Vector2(1.0, 1.0), 1)
+	for pair: Array in [[_ring_mesh, _sampled_shader], [grid, _bake_shader]]:
+		if pair[0] == null:
+			continue
+		var piece := MeshInstance3D.new()
+		var material := ShaderMaterial.new()
+		material.shader = pair[1]
+		var define: String = _sampled_variant if pair[1] == _sampled_shader else "LAND_BAKE"
+		ShaderWarmup.report_shader("land_warm", "%s variant %s piece" % [ShaderWarmup.id_of(material), define], ShaderWarmup.id_of(material))
+		piece.mesh = pair[0]
+		piece.material_override = material
+		piece.visible = false
+		DrawReach.none(piece)
+		add_child(piece)
+		_warm_pieces.append(piece)
+	_pieces_frame = int(frames_drawn.call())
+	_wait_said_ms = int(clock_ms.call())
+	Workers.take_long_jobs(WorkerClock.LONG_MS)
+	warm_stage = 1
+	ShaderWarmup.report_shader("land_warm", "pieces shown variants LAND_BAKE %s %s" % [_sampled_variant, compile_words()])
+
+func say_wait() -> void:
+	var now: int = int(clock_ms.call())
+	if now - _wait_said_ms < WAIT_LINE_MS:
+		return
+	_wait_said_ms = now
+	ShaderWarmup.report_shader("land_wait", "round=%d of %d waited_ms=%d threads=%d unbroken=%d in_long_runs=%d %s long_jobs=[%s]" % [
+		wait.rounds_done + 1, WARM_ROUNDS, now - _warm_began_ms, Workers.pool_threads(), wait.clock().unbroken(), wait.clock().in_long_runs(),
+		compile_words(),
+		"; ".join(Workers.take_long_jobs(WorkerClock.LONG_MS))])
+
+func warm_done(way: String) -> void:
+	var now: int = int(clock_ms.call())
 	warm_stage = 2
 	StartLadder.leave(StartLadder.LAND_VARIANTS)
 	stats["warm_ms"] = now - _warm_began_ms
-	stats["warm_wait_ms"] = _variants_shown_ms - _warm_began_ms
-	stats["warm_own_ms"] = now - _variants_shown_ms
-	ShaderWarmup.report_shader("land_warm", "done variants LAND_BAKE %s ms=%d waited_ms=%d" % [_sampled_variant, now - _warm_began_ms, _variants_shown_ms - _warm_began_ms])
-	print("LandBake: waited %d ms for other compiles; its shader variants compiled in %d ms" % [
-		_variants_shown_ms - _warm_began_ms, now - _variants_shown_ms])
+	stats["warm_way"] = way
+	ShaderWarmup.report_shader("land_warm", "done variants LAND_BAKE %s way=%s ms=%d %s" % [_sampled_variant, way, now - _warm_began_ms, compile_words()])
+	print("LandBake: its shader variants %s; bakes from %d ms after its setup" % [
+		{"ahead": "were compiled by the warm-up", "capped": "may still be compiling (the wait hit its cap)"}.get(way, "compiled behind hidden pieces"), now - _warm_began_ms])
 
-func _finish_marker() -> void:
-	if _marker >= 0:
-		WorkerThreadPool.wait_for_task_completion(_marker)
-		WorkerThreadPool.wait_for_task_completion(_marker_low)
-	_marker = -1
-	_marker_low = -1
-	_marked = false
-
-func _noop() -> void:
-	pass
+static func compile_words() -> String:
+	var at_draw: int = RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_DRAW)
+	var specialized: int = RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_SPECIALIZATION)
+	return "asked_ahead=%d at_draw=%d specialized=%d" % [CompileWait.pipelines_asked() - at_draw, at_draw, specialized]
 
 func _exit_tree() -> void:
 	StartLadder.leave(StartLadder.LAND_VARIANTS)
 	StartLadder.leave(StartLadder.LAND_DRAW)
 	if RenderingServer.frame_post_draw.is_connected(read_measures):
 		RenderingServer.frame_post_draw.disconnect(read_measures)
-	_finish_marker()
+	wait.finish()
 
 func first_chunk(level: Level) -> Vector2i:
 	var step: float = level.chunk_units()
@@ -438,6 +472,7 @@ func draw_next(centre: Vector2) -> void:
 		_reported = false
 		if stats["chunks"] == 1:
 			StartLadder.enter(StartLadder.LAND_DRAW, {"land": GraphicsSettings.live_land_detail()})
+			ShaderWarmup.report_shader("land_first_pass", "asked level=%d size=%d %s" % [next.level, next.size, compile_words()])
 	draw_pass(next)
 	flight = next
 
@@ -484,6 +519,9 @@ func read_measures() -> void:
 	if stopped or levels.is_empty():
 		return
 	took_renders(pass_draw_calls())
+	if not _first_pass_said and int(stats["passes"]) > 0 and not renders_out():
+		_first_pass_said = true
+		ShaderWarmup.report_shader("land_first_pass", "drawn %s" % compile_words())
 	var rd: RenderingDevice = RenderingServer.get_rendering_device()
 	if measuring and rd != null and rd.get_captured_timestamps_frame() != _read_frame:
 		_read_frame = rd.get_captured_timestamps_frame()

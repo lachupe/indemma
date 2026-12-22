@@ -262,7 +262,7 @@ func check_stairs(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayou
 
 func run() -> void:
 	var map_path: String = real_map_path()
-	if map_path.is_empty() or not bake_ready():
+	if map_path.is_empty():
 		return
 	var everything: bool = OS.get_cmdline_user_args().has("--all")
 	app = load("res://scenes/world.tscn").instantiate()
@@ -373,7 +373,7 @@ func run() -> void:
 				if not back.is_empty() and str(back.get("to", "")) == id:
 					var drawn: int = int(bool(anchor.get("drawn_here", false))) + int(bool(back.get("drawn_here", false)))
 					var same: bool = back.has("ground_way") and str((back["ground_way"] as Dictionary)["piece"]) == str(way["piece"])
-					var drawers: int = 2 if str(way.get("branch", "")) == "side passage" else 1
+					var drawers: int = 2 if str(way.get("branch", "")) == "side passage" and layout.storey_of(id) != layout.storey_of(target) else 1
 					if not same or (drawn != drawers and str(way["piece"]) != "arrow"):
 						once_bad.append({"id": id, "target": target, "in": held_here, "up_by": "ground", "down_by": str(back.get("placed_by", "")),
 							"kind": str(way["piece"]), "drawn": drawn})

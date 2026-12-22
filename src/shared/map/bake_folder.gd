@@ -4,14 +4,14 @@ extends RefCounted
 # A bake is one folder (BAKE.1 of the 2026-10-28 review; docs/tasks/optimize/PLAN.md, R1): every file of the world bake --
 # world.json, the images and documents it names, heights.json, ledges.json, massifs.json, sea_mask.json -- is read from
 # folder(), the trial bake's (MUME_WORLD_FINE) or data/world, never some from one and some from the other. A trial folder is
-# a complete bake (tools/world_bake.py --out writes every file; tools/height_quick_world.sh and bake/release.sh --out
-# make one); one that lacks a file loads without it, it never borrows data/world's. This is the one resolver of the folder,
+# a complete bake (tools/world_bake.py --out writes every file; bake/release.sh --out
+# makes one); one that lacks a file loads without it, it never borrows data/world's. This is the one resolver of the folder,
 # the one reader of world.json and heights.json, and the one reader of the bake's environment overrides
 # (tests/architecture_smoke.gd, kind `bake_read`; tests/bake_folder_smoke.gd holds the readers to the folder).
 #
 # The environment overrides, registered here alone (ENVIRONMENT says what each does):
 #   MUME_WORLD_FINE=DIR   a trial bake's folder: every bake file is read from DIR instead of data/world (DIR without a world.json
-#                         is no bake: the surface does not load). tests/run_all.sh --bake=quick and the quick gate's trial set it.
+#                         is no bake: the surface does not load). the quick gate's trial sets it.
 #   INDEMMA_HEIGHTS=off    the story off: HeightStory reads no heights.json (the bake's Godot inputs are made on the unlifted
 #                         layout). The floors the land carries are still the folder's heights.json (WorldSurface.load_fine()).
 #   MUME_CUTS=off         reads no cuts.bin (the before of a look at the faces on the same bake).
@@ -29,6 +29,7 @@ const HEIGHTS: String = "heights.json"
 const LEDGES: String = "ledges.json"
 const MASSIFS: String = "massifs.json"
 const SEA_MASK: String = "sea_mask.json"
+const SIDE_BANKS: String = "side_banks.json"
 ## The bake's files the loader names itself, not through world.json's `file`s (the lint's names besides world.json's own).
 const NAMED: Array[String] = [WORLD, HEIGHTS, LEDGES, MASSIFS, SEA_MASK]
 
@@ -59,9 +60,6 @@ const CUTS_ENV: String = "MUME_CUTS"
 const PAINT_ENV: String = "MUME_LAND_PAINT"
 const GROUND_SURFACE_ENV: String = "MUME_GROUND_SURFACE"
 const WATER_ENV: String = "MUME_WATER"
-const UNBAKED_ENV: String = "INDEMMA_UNBAKED"
-const UNBAKED_READ: String = "BakeFolder: a map that never went through the bake was read"
-const UNBAKED_TOLD: StringName = &"bake_folder_unbaked_told"
 ## Every environment variable that changes which bake files are read or drawn, and what it does.
 const ENVIRONMENT: Dictionary[String, String] = {
 	WORLD_FINE_ENV: "a trial bake's folder: every bake file is read from it instead of data/world",
@@ -70,7 +68,6 @@ const ENVIRONMENT: Dictionary[String, String] = {
 	PAINT_ENV: "off: read no paint (LandPaint)",
 	GROUND_SURFACE_ENV: "off: the land without the ground pictures (LandBind.ground_maps())",
 	WATER_ENV: "off: draw no water; sheets: the sheets without the falls (WaterReaches)",
-	UNBAKED_ENV: "the empty bake folder a test's map with none reads (tests/test_support.gd): each such read is an error naming the two ways to bake the map, and fails the test",
 }
 
 ## The trial bake's folder, MUME_WORLD_FINE as given; "" when unset.
@@ -82,29 +79,8 @@ static func folder() -> String:
 	var named: String = trial()
 	return named if not named.is_empty() else DATA
 
-static func of_map(catalogue: Object) -> String:
-	var map: MapCatalogue = catalogue as MapCatalogue
-	if map == null:
-		return ""
-	if not map.bake_folder.is_empty():
-		return map.bake_folder
-	var unbaked: String = OS.get_environment(UNBAKED_ENV)
-	if not unbaked.is_empty():
-		_tell_unbaked(map)
-	return unbaked
-
-static func _tell_unbaked(map: MapCatalogue) -> void:
-	if map.has_meta(UNBAKED_TOLD):
-		return
-	map.set_meta(UNBAKED_TOLD, true)
-	push_error(UNBAKED_READ + ": bake a made-up map with bake_made_up() (BakedFixture), open the real map with open_baked_map() (BakedMapLoad.open_map)")
-
 static func baking(file: String) -> String:
 	return folder().path_join(file)
-
-static func in_map(catalogue: Object, file: String) -> String:
-	var bake: String = of_map(catalogue)
-	return "" if bake.is_empty() else bake.path_join(file)
 
 ## world.json in `in_folder` (folder() when "").
 static func world_path(in_folder: String = "") -> String:

@@ -762,6 +762,52 @@
 			"made": "2026-12-18",
 			"request": "MAPEDIT.1475",
 			"reason": "MAPEDIT.1475 (the user, 2026-12-18, at On the Shore of a Lake 606: \"and where it the lace, btw?\"): the very small oval lake between On the Shore of a Lake 606 (36,-58, \"close to the northeastern shore of a very small lake\"), By a Lake 605 (36,-59, \"rounds the southeastern corner of a baby lake, ovally shaped and not much larger than a pool\"), Surrounded by Trees 604 (35,-59, \"North of east you see the muddy marsh envelop a tiny lake\"), Brooding Forest 110129 (35,-58), and overlooked from Passage through the Trees 614 (37,-57, \"an oval basin to the southwest\") has no surface water room on the map (17679 At the Bottom of a Lake is UNDERWATER and placed as an instance in MAPEDIT.1474); this oval loop in the free basin between the four rooms' plates starts at the lowest southeastern corner so the water bakes as one flat pool without touching any room stand or walked corridor. Undo: drop RV.22 from rivers_hand.json"
+		},
+		{
+			"id": "RV.23",
+			"points": [
+				[
+					384.7,
+					-52.2
+				],
+				[
+					384.7,
+					-53.5
+				],
+				[
+					384.8,
+					-54.8
+				],
+				[
+					385.2,
+					-56.2
+				],
+				[
+					385.2,
+					-57.7
+				],
+				[
+					384.6,
+					-58.8
+				],
+				[
+					384.4,
+					-60.2
+				],
+				[
+					384.6,
+					-61.4
+				],
+				[
+					385.0,
+					-62.5
+				]
+			],
+			"width": 0.5,
+			"author": "the user (MAPEDIT.1368: \"the river north did not connect\"), as data by the batch worker",
+			"made": "2026-12-21",
+			"request": "MAPEDIT.1368",
+			"reason": "MAPEDIT.1368 (the user at Flat Bruinen Moor 6807: \"the river north did not connect\"): the West Spur of North Bruinen 6992 (385,-63), \"flows gently from the north\", ran out of the mapped rooms squared off at its north side; its water goes on about 11 cells north (upstream) through cells with no room to the far river's own piece near (384.7,-52), as FEAT.197 did at the other river ends. Undo: drop this row"
 		}
 	]
 }

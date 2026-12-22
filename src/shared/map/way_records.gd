@@ -56,7 +56,7 @@ static func of(catalogue: Object) -> WayRecords:
 	if catalogue == null:
 		return WayRecords.new()
 	if not catalogue.has_meta(&"way_records"):
-		catalogue.set_meta(&"way_records", read(BakeFolder.in_map(catalogue, NAME)))
+		catalogue.set_meta(&"way_records", read(MapBake.in_map(catalogue, NAME)))
 	return catalogue.get_meta(&"way_records") as WayRecords
 
 static func sides(catalogue: Object) -> Dictionary:

@@ -6,7 +6,7 @@ const VARIANTS: Dictionary = {
 }
 const MAX_FOOTPRINT: float = 2.6
 const GROUND_PIECES: Array[String] = ["mound", "slab"]
-const MAX_TREE_HEIGHT: float = 7.5
+const TREE_UNEVEN := Vector2(0.85, 1.1)
 const DEEP_TERRAINS: Array[String] = ["FOREST", "ROAD", "FIELD", "BRUSH"]
 const DEEP_STRETCH: float = 1.25
 const TRUNK_SHARE: float = 0.22
@@ -117,9 +117,10 @@ static func dress_forest(groups: Dictionary[String, Array], site: DressingSite, 
 	var data: Dictionary = ForestStand.numbers()
 	var kind: String = site.stand if not site.stand.is_empty() else ForestStand.kind_of(data, site.region, site.name, site.biome_density)
 	var high: Callable = func(draws: RandomNumberGenerator) -> float:
-		return draws.randf_range(3.0, 4.6) * tree_scale * (1.0 + site.biome_density * 0.35) * (1.25 if variant == 3 else 1.0)
+		return TreeHeights.draw("room", draws) * tree_scale * (1.0 + site.biome_density * 0.35) * (1.25 if variant == 3 else 1.0)
+	var cap: float = TreeHeights.cap("room")
 	var reach_of: Callable = func(tree: String, height: float) -> Array:
-		var tall: float = minf(height, MAX_TREE_HEIGHT) * rng.randf_range(0.85, 1.1) * NatureKit.trial_height(tree)
+		var tall: float = minf(height, cap) * rng.randf_range(TREE_UNEVEN.x, TREE_UNEVEN.y) * NatureKit.trial_height(tree)
 		var scale: float = NatureKit.scale_for(tree, tall * (taller if NatureKit.is_kit_tree(tree) else 1.0), site.light)
 		return [scale, NatureKit.radius_of(tree, site.light) * scale * (crown if NatureKit.is_kit_tree(tree, site.light) else 1.0)]
 	var stood: Array[Vector3] = ForestStand.plant(groups, site, rng, 0 if site.tree_raised else ForestStand.asked(data, kind, rng),
@@ -150,7 +151,7 @@ static func dress_forest(groups: Dictionary[String, Array], site: DressingSite, 
 
 static func dress_deep_forest(groups: Dictionary[String, Array], site: DressingSite, rng: RandomNumberGenerator,
 		patch: Dictionary) -> void:
-	var tall: Array = patch.get("tree_height", [9.5, 14.0])
+	var tall: Array = patch.get("tree_height", TreeHeights.pair("dark_wood"))
 	var species: Array = (NatureKit.TREES["tree_mirk"] as Array).duplicate()
 	for i: int in range(species.size() - 1, 0, -1):
 		var j: int = rng.randi_range(0, i)

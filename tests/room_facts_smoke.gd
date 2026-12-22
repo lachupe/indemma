@@ -1,4 +1,4 @@
-# tier: map
+# tier: fast
 extends "res://tests/test_support.gd"
 
 
@@ -12,14 +12,6 @@ func run() -> void:
 	check_side_span()
 	check_said_up_a_tree()
 	check_map_memos()
-	var map_path: String = ""
-	for argument: String in OS.get_cmdline_user_args():
-		if argument.begins_with("--map="):
-			map_path = argument.trim_prefix("--map=")
-	if map_path.is_empty():
-		print("  no --map: the rooms of a map are not checked")
-	else:
-		check_map(map_path)
 	print("room_facts_smoke: " + ("FAILED" if failed else "passed"))
 	end_test(1 if failed else 0)
 
@@ -47,11 +39,7 @@ func check_side_span() -> void:
 		for side: int in range(4):
 			var want := Vector2(rect.position.y, rect.end.y) if side % 2 == 0 else Vector2(rect.position.x, rect.end.x)
 			var got: Vector2 = RoomSpots.side_span(rect, side)
-			if got != want or RoomSpots.side_span(rect, side) != got:
-				check(false, "side_span(%s, %d) is %s, through MapRoomView %s, wanted %s"
-					% [rect, side, got, RoomSpots.side_span(rect, side), want])
-				return
-	check(true, "side_span() gives each side's interval, the same through MapRoomView")
+			check(got == want, "side_span(%s, %d) is %s, wanted %s" % [rect, side, got, want])
 
 func check_said_up_a_tree() -> void:
 	var overlay := MapOverlay.new()
@@ -59,7 +47,7 @@ func check_said_up_a_tree() -> void:
 	var want: Dictionary = {"1": true, "2": false, "3": null, "4": null, "5": null}
 	for room: String in want:
 		var got: Variant = RoomFacts.said_up_a_tree(overlay, room)
-		check(got == want[room] and RoomFacts.said_up_a_tree(overlay, room) == got,
+		check(got == want[room],
 			"said_up_a_tree() of room %s is %s" % [room, got])
 	check(RoomFacts.said_up_a_tree(null, "1") == null, "said_up_a_tree() with no overlay is null")
 	var up: Dictionary = {"flags": ["EXIT"], "outgoing": ["11", "12"]}
@@ -80,37 +68,3 @@ func check_said_up_a_tree() -> void:
 	check(RoomFacts.up_a_tree(catalogue, said, "11") and not RoomFacts.up_a_tree(catalogue, said, "12")
 		and RoomFacts.up_a_tree(catalogue, said, "13") and not RoomFacts.up_a_tree(catalogue, said, "10"),
 		"up_a_tree(): the overlay's word wins over the climb either way; the climb answers only where nobody said")
-
-func check_map(map_path: String) -> void:
-	var result: LayoutPipeline.LayoutResult = LayoutPipeline.load(map_path, [])
-	check(result.error.is_empty(), "the map lays out: %s" % (result.error if not result.error.is_empty() else "ok"))
-	if not result.error.is_empty():
-		return
-	LayoutPipeline.commit(result)
-	var catalogue: MapCatalogue = result.catalogue
-	var overlay: MapOverlay = result.overlay
-	var layout: MapLayout = catalogue.layout
-	var differ: PackedStringArray = []
-	var aloft: int = 0
-	var units: int = 0
-	for id: Variant in catalogue.room_table.ids():
-		var room: String = str(id)
-		var up: bool = RoomFacts.stands_aloft(catalogue, overlay, room)
-		var unit: bool = MapLayout.unit_room(layout, room)
-		aloft += int(up)
-		units += int(unit)
-		if RoomFacts.stands_aloft(catalogue, overlay, room) != up:
-			differ.append("%s stands_aloft" % room)
-		if MapLayout.unit_room(layout, room) != unit:
-			differ.append("%s unit_room" % room)
-		if MapLayout.room_scale(layout, room) != MapLayout.room_scale(layout, room):
-			differ.append("%s room_scale" % room)
-		var rect: Rect2 = layout.rect_of(room)
-		for side: int in range(4):
-			if RoomSpots.side_span(rect, side) != RoomSpots.side_span(rect, side):
-				differ.append("%s side_span %d" % [room, side])
-		if str(RoomFacts.side_facts(catalogue, room)) != str(RoomFacts.side_facts(catalogue, room)):
-			differ.append("%s side_facts" % room)
-	check(differ.is_empty(), "every one of %d rooms has the same facts through MapRoomView and RoomFacts%s"
-		% [catalogue.room_table.size(), "" if differ.is_empty() else ": " + ", ".join(differ.slice(0, 20))])
-	check(aloft > 0 and units > 0, "some rooms stand aloft (%d) and some are of one cell (%d)" % [aloft, units])

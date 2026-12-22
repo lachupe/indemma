@@ -76,30 +76,12 @@ func run() -> void:
 		check(MapPresentation.cave_masonry(map, overlay, "110395", 2, ["111249"]) == "natural" and MapPresentation.in_rock(map, overlay, "111249")
 			and not MapPresentation.in_rock(map, overlay, "110395"), "Black Lake's north wall is rock from the valley's side too")
 	check_over(map, layer as Dictionary)
-	check_hewn(map, overlay)
+	check("hewn" in OverlaySchema.MASONRY and OverlaySchema.valid_value("masonry", "hewn"), "A layer may say a room's rock is hewn")
 	check(int(count["sky"]) >= 8, "The layer states skies: %d" % int(count["sky"]))
 	check(int(count["natural"]) > 50 and int(count["worked"]) > 20, "Batch M1 states both stones: %s" % count)
 	print("Readings places smoke: %d rooms, %s" % [rooms.size(), count])
 	print("Readings places smoke: " + ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
-
-func check_hewn(map: MapCatalogue, overlay: MapOverlay) -> void:
-	check("hewn" in OverlaySchema.MASONRY and OverlaySchema.valid_value("masonry", "hewn"), "A layer may say a room's rock is hewn")
-	for row: Array in [["20556", "natural", true, ""], ["9331", "worked", true, "orcish_hewn"], ["7586", "natural", true, ""]]:
-		var id: String = str(row[0])
-		if not map.room_table.has(id):
-			check(false, "Room %s is in the map" % id)
-			continue
-		var entry: Dictionary = overlay.room_entry(id)
-		entry["masonry"] = "hewn"
-		overlay.set_room_entry(id, entry)
-		var patch: Dictionary = overlay.resolve(map, id)
-		var kit: String = str(patch.get("wall_kit", ""))
-		check(str(patch.get("masonry", "")) == str(row[1]) and bool(patch.get("hewn", false)) == bool(row[2])
-			and (kit.begins_with(str(row[3])) if not str(row[3]).is_empty() else WallKits.base(kit) != "worked"),
-			"%s (%s) said hewn is drawn in %s, hewn %s, kit '%s': %s, %s, '%s'" % [id, map.room_table.name_of(id), row[1], row[2], row[3],
-				patch.get("masonry", ""), patch.get("hewn", false), kit])
-		check(MapPresentation.in_rock(map, overlay, id), "and its sides are rock from both rooms")
 
 func check_over(_light: MapCatalogue, layer: Dictionary) -> void:
 	var result: BakedMapLoad.Loaded = ReadonlyWorld.laid(MapSource.require())

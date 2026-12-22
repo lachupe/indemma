@@ -1,5 +1,5 @@
 {
- "_why": "FIX.1089: the tests that still read a made-up map that never went through the bake (BakeFolder.UNBAKED_READ; tests/test_support.gd fails any other). Each moves to bake_made_up() or open_baked_map() and leaves the list; a listed test that reads no such map fails until it is taken off. May only fall, to 0.",
+ "_why": "FIX.1089: the tests that still read a made-up map that never went through the bake (MapBake.UNBAKED_READ; tests/test_support.gd fails any other). Each moves to bake_made_up() or open_baked_map() and leaves the list; a listed test that reads no such map fails until it is taken off. May only fall, to 0.",
  "tests": [
   "bed_stingers_smoke",
   "dialog_transcript_smoke",

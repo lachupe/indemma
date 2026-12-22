@@ -20,9 +20,10 @@ class SampledLand extends RefCounted:
 		return float(reads.call(x, y))
 const TWIN_STEP: String = "import sys; sys.path.insert(0, sys.argv[1]); from bake.shared import game_rows; sys.exit(game_rows.main(sys.argv[2:]))"
 const STEP_CODE: Array[String] = ["res://bake"]
+const STEP_SUFFIXES: Array[String] = [".py", ".c", ".cpp", ".json"]
 const ROWS_CODE: Array[String] = ["res://bake/shared/game_rows.py", "res://bake/shared/game_defaults.py", "res://bake/shared/game_file.py", "res://bake/shared/godot_bytes.py", "res://bake/shared/godot_variant.py"]
 const WAYS_CODE: Array[String] = ["res://bake", "res://tools/found_gd", "res://src"]
-const STEP_DATA: Array[String] = ["res://data/vocab", "res://data/props/rules.json", "res://data/world/bake.json", "res://data/world/rule_settings.json"]
+const STEP_DATA: Array[String] = ["res://data/vocab", "res://data/props", "res://data/world/bake.json", "res://data/world/rule_settings.json"]
 const CACHE: String = "baked-fixture-cache"
 
 
@@ -169,6 +170,8 @@ static func _remove_tree(folder: String) -> void:
 
 
 static func _stamp(path: String) -> String:
+	if path.is_empty():
+		return ""
 	if DirAccess.dir_exists_absolute(path):
 		var files: Array[String] = []
 		_gather(path, "", files)
@@ -326,7 +329,7 @@ static func land(layout: MapLayout, sampler: Callable, sea: Array[Vector2i] = []
 	var held := SampledLand.new()
 	held.reads = sampler
 	held.land_cells = read["facts"]
-	held.side_banks = rows_of(LandRead.SIDE_BANKS, {"schema": 1, LandRead.BANKS: banks})
+	held.side_banks = rows_of(BakeFolder.SIDE_BANKS, {"schema": 1, LandRead.BANKS: banks})
 	held.land_folder = folder
 	held.banks = banks.duplicate(true)
 	LandRead.take_land(layout, held.height_at)
@@ -534,7 +537,7 @@ static func whole_land(surface: WorldSurfaceScript) -> void:
 	cells.height = surface.height
 	cells.bits = bits
 	surface.land_cells = cells
-	surface.side_banks = rows_of(LandRead.SIDE_BANKS, {"schema": 1, LandRead.BANKS: {}})
+	surface.side_banks = rows_of(BakeFolder.SIDE_BANKS, {"schema": 1, LandRead.BANKS: {}})
 
 
 static func _land_key(land_dir: String) -> String:
@@ -776,7 +779,8 @@ static func _write_edges(given: String, folder: String, land_dir: String = "") -
 static func code_key() -> String:
 	var files: Array[String] = []
 	for root: String in STEP_CODE:
-		_gather(root, ".py", files)
+		for suffix: String in STEP_SUFFIXES:
+			_gather(root, suffix, files)
 	for path: String in STEP_DATA:
 		if DirAccess.dir_exists_absolute(path):
 			_gather(path, "", files)

@@ -371,7 +371,7 @@ the ground under its footprint. The rooms of a compact space stand level in thei
   Path (16292), `stands: anchor` on the road's floor, holding the Threshold of Moria (16350, the east 0.625 of the cell)
   and The Great Gates (17903, the west 0.375) side by side. The Threshold's hand `climb` lays the marble stair up to
   the terrace (a model piece, `GroundWayBuilder`); the gate is Moria's outside at 17903's west door, a side door a hand
-  may stand at a room of a miniature (`SpaceEntries.place_side_doors()`). `tests/great_gates_smoke.gd`.
+  may stand at a room of a miniature (`SpaceEntries.place_side_doors()`).
 - **Durin's Tower** (`tower:hand:durins-tower`): a portal of one room (38004), entered south from Upon the Peak of
   Zirakzigil (38005), drawn as `Durins_Tower.glb`; its way down is Moria's top room, Beneath the Tower (38942).
 - **Durin's Chimney**: `ChimneyLevels` names Moria's storeys that are the Chimney's and the tower's one point, the same
@@ -422,9 +422,10 @@ the ground under its footprint. The rooms of a compact space stand level in thei
 | `tests/local_spaces_smoke.gd` | nightly | spaces on the real map, one idle run |
 | `tests/rectangles_smoke.gd` | map | the rectangle index against the cell answers |
 | `tests/overlay_keys_smoke.gd` | map | fingerprints, keys, stale positions |
-| `tests/room_moves_smoke.gd`, `tests/relax_smoke.gd` | map | hand moves, groups, `mrelax` |
-| `tests/big_places_smoke.gd` | map | the big places as instances |
-| `tests/great_gates_smoke.gd`, `tests/chimney_shaft_smoke.gd`, `tests/catacomb_entrance_smoke.gd` | map | the named places |
+| `tests/room_moves_smoke.gd` | map | hand moves, groups |
+| `tests/relax_smoke.gd` | fast | `mrelax`, on made-up maps |
+| `tests/big_places_smoke.gd` | map | no room in two frames, the legends' homes |
+| `tests/chimney_shaft_smoke.gd`, `tests/catacomb_entrance_smoke.gd` | map | the named places |
 | `tests/overlay_provenance_smoke.gd` | map | where each value came from |
 
 `tools/find_spaces.gd -- --map=PATH [--rules] [--census] [--fresh]` prints every space of a map, one line each.

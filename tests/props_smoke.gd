@@ -1834,6 +1834,16 @@ func check_columns(catalogue: MapCatalogue, overlay: MapOverlay, cases: Dictiona
 		"in the middle of the room stands a sturdy stone pillar.": ["centre", false, 0],
 		"four stone pillars support the domed ceiling.": ["", true, 4],
 		"a carved column stands here.": ["", false, 0],
+		"pillars hold up a vault with a sun in the middle.": ["", true, 0],
+		"pillars hold up a vault, with a gleaming sun in the middle.": ["", true, 0],
+		"a statue stands in each corner, and pillars hold up the roof.": ["", true, 0],
+		"tall pillars line the walls and a fountain stands in the middle.": ["walls", true, 0],
+		"in the middle, a ring of pillars holds up the roof.": ["ring", true, 0],
+		"in the middle of the hall, four pillars rise to the roof.": ["centre", true, 4],
+		"pillars with carved heads line the walls.": ["walls", true, 0],
+		"the walls are lined with pillars.": ["walls", true, 0],
+		"pillars hold up the roof, standing along the walls.": ["walls", true, 0],
+		"the middle is a circle of stone, where five pillars burn.": ["ring", true, 5],
 	}
 	for text: String in words:
 		var plan: Dictionary = PropArrangement.read(text)

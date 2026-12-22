@@ -201,7 +201,7 @@ static func limb(surface: SurfaceTool, from: Vector3, to: Vector3, wide: float, 
 	GpuReadback.append(surface, piece, 0, Transform3D(turn, (from + to) * 0.5))
 
 static func close_canopy(room: MapRoomView, rng: RandomNumberGenerator, patch: Dictionary, catalogue: MapCatalogue, groups: Dictionary[String, Array]) -> void:
-	var tall: Array = patch.get("tree_height", [9.5, 14.0])
+	var tall: Array = patch.get("tree_height", TreeHeights.pair("dark_wood"))
 	var placements: Array[Transform3D] = []
 	var grounds := PackedFloat32Array()
 	var spots: Array[Vector2] = [Vector2.ZERO, Vector2(0.0, -5.2), Vector2(0.0, 5.2), Vector2(-5.2, 0.0), Vector2(5.2, 0.0)]

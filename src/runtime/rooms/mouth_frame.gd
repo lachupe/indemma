@@ -119,7 +119,8 @@ static func opening_of(frame: Dictionary) -> Dictionary:
 	var depth: float = float(o.get("depth", 1.0)) * float(given[2])
 	if width <= 0.0 or height <= 0.0:
 		return {}
-	return {"width": width, "height": height, "depth": depth, "sink": 0.0}
+	var clear: float = minf(TypedRead.num(o, "clear", INF) * TypedRead.num_of(given[0], 1.0), width)
+	return {"width": width, "clear": clear, "height": height, "depth": depth, "sink": 0.0}
 
 static func build(icon: PortalIcon, frame: Dictionary, tone: Color) -> bool:
 	if frame.get("bare") is Array:

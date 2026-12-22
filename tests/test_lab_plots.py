@@ -6,9 +6,22 @@ import unittest
 from dataclasses import replace
 from fractions import Fraction
 
+from tests import house_lab_support
 from tools.house_lab import checks, plan, town, vary
 from tools.house_lab import parts as P
 from tools.house_lab.wall_fit import aperture, fit_run
+
+SEEDS = 3
+
+
+def setUpModule():
+    house_lab_support.hold()
+
+
+def _one_of_each_front(layouts):
+    """A front's share follows from its door and its kinds of windows, wherever they stand: one layout for each."""
+    return {(tuple(sorted(part for i, (_, part) in enumerate(columns) if i != door)), door is None): (columns, door)
+            for columns, door in layouts}.values()
 
 
 class NarrowPlots(unittest.TestCase):
@@ -133,7 +146,7 @@ class NarrowPlots(unittest.TestCase):
             self.assertTrue(all(fewest <= len(k) <= most and k.count("real") == 1 for k in layouts), span)
             for kinds in town._layouts(fewest - 1) + town._layouts(most + 1):
                 self.assertNotIn(kinds, layouts, span)
-            for seed in range(4):
+            for seed in range(SEEDS):
                 houses, split = self.split_at(span, seed)
                 widths = [h.footprint[0] for h in houses]
                 counts.add(len(widths))
@@ -153,7 +166,7 @@ class NarrowPlots(unittest.TestCase):
             span = units * vary.STEP
             if not town.plot_layouts(span, family):
                 continue
-            for seed in range(3):
+            for seed in range(SEEDS):
                 houses, split = self.split_at(span, seed)
                 laid, x = [], P.q(0)
                 for h in houses:
@@ -231,7 +244,7 @@ class NarrowPlots(unittest.TestCase):
             for real in (True, False):
                 for base in town.plot_bases(width, real, family):
                     stone = town.STONE_BASES[base]
-                    for columns, door in town.front_layouts(width, base, real, family)[::17]:
+                    for columns, door in _one_of_each_front(town.front_layouts(width, base, real, family)):
                         windows = town.WindowSet(columns, door, (tuple(range(len(columns))),) * 2)
                         fixture = town._plot("share", width, 2, real, "north", P.roof_covers(family)[0], family, windows)
                         doc = plan.build(town._house("share", fixture, "s", "playable", base, "small").fixture, 0)

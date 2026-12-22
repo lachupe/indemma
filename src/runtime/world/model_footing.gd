@@ -670,7 +670,7 @@ static func seat(root: LocalSpaceRoot, origin: Vector3i, look: Dictionary) -> Di
 		where.close_air = false
 		footing = Placement.Footing.SINK
 	elif stood:
-		var floor_y: float = door_floor(root, origin)
+		var floor_y: float = door_floor(root, origin) + BuildingFront.rise_of(icon.get_meta(BuildingFront.META) as Dictionary)
 		where.level = (root.transform.affine_inverse() * Vector3(0.0, floor_y, 0.0)).y if not is_nan(floor_y) \
 			else icon.position.y + Placement.bottom_of(icon, box)
 	elif icon.earthen:
