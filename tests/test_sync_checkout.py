@@ -307,23 +307,41 @@ class SyncCheckoutStepsTest(SyncCheckoutRepoTest):
         self.assertIn("native libraries: no libband_body.so", done.stdout)
         self.assertNotIn("native libraries in place", done.stdout)
 
-    def test_the_code_does_not_move_under_a_running_game(self):
+    def test_a_failed_build_says_why(self):
         self.write_stub_store("exit 0\n")
-        target = self.commit_files(["new.txt"])
+        (self.repo / "tools/native_libs.py").write_text(
+            "import sys\nprint('native: the build of libband_body.so failed', file=sys.stderr)\nsys.exit(1)\n",
+            encoding="utf-8",
+        )
+        done = self.run_sync("--no-import")
+        self.assertIn("the build of libband_body.so failed", done.stderr)
+        self.assertNotIn("native libraries in place", done.stdout)
+
+    def test_the_code_does_not_move_under_a_running_game(self):
+        for start in (["--path", str(self.repo)], []):
+            with self.subTest(start=start):
+                self.check_running_game(start)
+
+    def check_running_game(self, start):
+        self.write_stub_store("exit 0\n")
+        target = self.commit_files([f"new-{len(start)}.txt"])
         git(self.repo, "reset", "-q", "--hard", "HEAD~1")
         before = git(self.repo, "rev-parse", "HEAD").stdout.strip()
         game = Path(self.tmp.name, "Godot_test")
         shutil.copy2(shutil.which("python3"), game)
         wait = "import sys; print('up', flush=True); sys.stdin.read()"
         with subprocess.Popen(
-            [game, "-c", wait, "--path", str(self.repo)], stdin=subprocess.PIPE, stdout=subprocess.PIPE
+            [game, "-c", wait, *start],
+            cwd="/" if start else self.repo,
+            stdin=subprocess.PIPE,
+            stdout=subprocess.PIPE,
         ) as running:
             running.stdout.readline()
             refused = self.run_sync(f"--to={target}", "--no-import")
             running.stdin.close()
             running.wait(timeout=10)
         self.assertEqual(refused.returncode, 75, refused.stdout + refused.stderr)
-        self.assertIn("a game runs from this checkout", refused.stderr)
+        self.assertIn("runs from this checkout", refused.stderr)
         self.assertEqual(git(self.repo, "rev-parse", "HEAD").stdout.strip(), before)
         moved = self.run_sync(f"--to={target}", "--no-import")
         self.assertEqual(moved.returncode, 0, moved.stdout + moved.stderr)

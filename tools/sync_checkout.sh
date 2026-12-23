@@ -20,7 +20,7 @@
 # (./run.sh --headless --import under .godot/import.lock and godot_slot.sh --exclusive) when the diff holds an asset, the
 # store record, native/ or an .import file. The asset pattern lives here and nowhere else. Exit 1 when the move, the pull
 # or a foreground import failed ("NOT FINISHED": the tests that need those files would fail for another reason), 75 when
-# the import found no Godot slot (neither pass nor failure), else 0.
+# the import found no Godot slot or a game runs from this checkout and --to would move it (neither pass nor failure), else 0.
 set -uo pipefail
 cd "$(dirname "$0")/.."
 
@@ -43,14 +43,16 @@ status=0
 asset_re='\.(glb|gltf|fbx|obj|blend|png|jpg|jpeg|webp|svg|wav|ogg|mp3|ttf|otf)$|^data/store\.json$|^native/|\.import$'
 
 game_runs_here() {
-  local process name arguments
+  local process name arguments here
+  here="$(pwd -P)"
   for process in /proc/[0-9]*; do
     [[ -O "$process" ]] || continue
     { name="$(< "$process/comm")"; } 2>/dev/null || continue
     case "$name" in godot_slot*) continue ;; Godot*|godot*) ;; *) continue ;; esac
     arguments=(); mapfile -d '' -t arguments 2>/dev/null < "$process/cmdline" || continue
     [[ " ${arguments[*]} " == *" --headless "* ]] && continue
-    [[ " ${arguments[*]} " == *" --path $PWD "* ]] && return 0
+    [[ "$(readlink "$process/cwd" 2>/dev/null)" == "$here" ]] && return 0
+    [[ " ${arguments[*]} " == *" --path $PWD "* || " ${arguments[*]} " == *" --path $here "* ]] && return 0
   done
   return 1
 }
@@ -60,7 +62,7 @@ if [[ -n "$to" ]]; then
   [[ -n "$from" ]] || from="$(git rev-parse HEAD)"
   if [[ "$target" != "$(git rev-parse HEAD)" ]]; then
     if game_runs_here; then
-      say "a game runs from this checkout: close it, then run this again (moving the code under it breaks it) NOT FINISHED" >&2
+      say "a game or the editor runs from this checkout: close it, then run this again (moving the code under it breaks it) NOT FINISHED" >&2
       exit 75
     fi
     git checkout -q -- ':(glob)**/*.import' 2>/dev/null
@@ -195,7 +197,8 @@ fi
 if [[ -f tools/native_libs.py ]]; then
   restore=(python3 tools/native_libs.py restore); matches '^native/' || restore+=(--no-build)
   if ! restored="$("${restore[@]}" 2>&1)"; then
-    say "native libraries: restore reported an error (the GDScript fallback is used)" >&2
+    printf '%s\n' "$restored" | tail -n 20 >&2
+    say "native libraries: restore reported an error (above; the GDScript fallback is used)" >&2
   elif absent="$(grep '^native: no ' <<< "$restored")"; then
     while IFS= read -r line; do say "native libraries: ${line#native: }"; done <<< "$absent"
   else
