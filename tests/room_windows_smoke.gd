@@ -4,6 +4,7 @@ extends "res://tests/test_support.gd"
 
 const MapSource = preload("res://tests/map_source.gd")
 const HUNTING_CABIN: String = "707"
+const TABLE_ROUNDING: float = 2.0 * MapLayout.RECT_EPSILON * Grid.SIZE
 
 var failed: bool = false
 var dressed: Array[String] = []
@@ -82,7 +83,7 @@ func check_stretches(layout: MapLayout, pieces: SidePieces) -> void:
 		var metres := (stretch.y - stretch.x) * Grid.SIZE
 		var laid := float(spans[-1]["to"]) - float(spans[0]["from"])
 		var scales: Array = SidePieces.sides_of(key).map(func(face: Array) -> float: return layout.scale_of(str(face[0])) if layout.rooms.has(str(face[0])) else 1.0)
-		check(absf(laid * float(scales.min()) - metres) < 0.01, "%s: the baked spans fill the stretch the two rooms share" % key)
+		check(absf(laid * float(scales.min()) - metres) < TABLE_ROUNDING, "%s: the baked spans fill the stretch the two rooms share" % key)
 
 func sides_under_model(view: MapRoomView) -> Array[int]:
 	var found: Array[int] = []
