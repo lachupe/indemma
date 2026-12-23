@@ -14,9 +14,9 @@ stage: "in-progress"
 branch: "fix/1600-fence-arch-1223"
 worktree: "fix-1579-1600-43ced8"
 assignment: {"session": "5c706dba-8892-4335-afe1-17812ce98dea", "name": "FIX.1579 1600 ladder and fence arch", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "fix-1579-1600-43ced8", "branch": "fix/1600-fence-arch-1223", "started": "2026-12-23T20:24:00Z"}
-implementers: ["5c706dba-8892-4335-afe1-17812ce98dea", "FIX.1579 1600 ladder and fence arch"]
-review: {"reviewer": "indemma-reviewer (fresh agent)", "model": "opus", "day": "2026-12-23", "sha": "ca47baaf6dad", "verdict": "land", "check": ["test_side_compose.py"], "remaining": "a bake, then a look in the game at the five ways", "source": "reviewer agent's report in session fix-1579-1600-43ced8, 2026-12-23", "topic": {}, "recorded_by": "5c706dba-8892-4335-afe1-17812ce98dea"}
 requests: ["MAPEDIT.1384"]
+implementers: ["5c706dba-8892-4335-afe1-17812ce98dea", "FIX.1579 1600 ladder and fence arch"]
+review: {"reviewer": "indemma-reviewer (fresh agent)", "model": "opus", "day": "2026-12-23", "sha": "e218f31a205a", "verdict": "land", "check": ["test_side_compose.py"], "remaining": "a bake, then a look in the game at the five ways", "source": "reviewer agent's report in session fix-1579-1600-43ced8, 2026-12-23", "topic": {}, "recorded_by": "5c706dba-8892-4335-afe1-17812ce98dea"}
 ---
 
 # FIX.1600 — An exit through a fence gets the jambs of an arch nobody named (3028 east)
@@ -69,6 +69,18 @@ Cause: the props reading of 3028 guesses 'exit east (doorway)' from the name of 
 - model: opus
 - day: 2026-12-23
 - sha: ca47baaf6dad
+- verdict: land
+- check: test_side_compose.py
+- remaining: a bake, then a look in the game at the five ways
+- source: reviewer agent's report in session fix-1579-1600-43ced8, 2026-12-23
+- recorded_by: 5c706dba-8892-4335-afe1-17812ce98dea
+
+## Independent review 2026-12-23 · e218f31a205a · indemma-reviewer (fresh agent)
+
+- reviewer: indemma-reviewer (fresh agent)
+- model: opus
+- day: 2026-12-23
+- sha: e218f31a205a
 - verdict: land
 - check: test_side_compose.py
 - remaining: a bake, then a look in the game at the five ways
