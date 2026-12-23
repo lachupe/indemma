@@ -71,3 +71,7 @@ Fact and owner: new: client.port, `src/runtime/session/client_port.gd`; the bran
 - remaining: slices 2 and 3: commands for a picture, a button, a key, hold and feed, exact #inspect; join over the port; the attached session deleted
 - source: review.md of 2026-12-23, second look at e09a0b82de
 - recorded_by: 930ca363-2328-486c-9f19-35345df82498
+
+## Note 2026-12-23
+
+2026-12-23: slice 1 on feat/client-port-1223. Tried with a socket client on a game at the stand-in MUME: text, prompts, aliases, #print and _open pass; #script on is refused. A silent connection keeps the only slot, on purpose: a client may only watch. Next: slice 2.
