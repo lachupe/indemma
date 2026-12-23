@@ -18,9 +18,10 @@ from PIL import Image
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2]))  # the project, for the package bake
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
-from bake.shared import paths as store_paths  # noqa: E402
 import stale_imports  # noqa: E402
 import texture_imports as texture_rule  # noqa: E402
+
+from bake.shared import paths as store_paths  # noqa: E402
 
 ROOT = pathlib.Path(store_paths.ROOT)
 UID_LINE = re.compile(r'(?m)^uid="uid://([a-y0-8]+)"$')
@@ -131,10 +132,9 @@ def write_import(picture, is_normal):
         text = re.sub(r'(?m)^uid=".*"\n', line, text, count=1)
     else:
         anchor = re.search(r'(?m)^(?:type|importer)=.*\n', text)
-        if anchor:
-            text = text[:anchor.end()] + line + text[anchor.end():]
-        else:
-            text = '[remap]\n\n' + line + '\n' + text
+        head = text[:anchor.end()] if anchor else '[remap]\n\n'
+        rest = text[anchor.end():] if anchor else '\n' + text
+        text = head + line + rest
     settings.write_text(text, encoding="utf-8")
 
 

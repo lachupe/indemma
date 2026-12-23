@@ -1034,9 +1034,8 @@ def main() -> None:
     elif args.command in WRITERS:
         what = " ".join(w for w in (args.command, args.id, args.value, *args.more) if w)
         output = io.StringIO()
-        with records.write(f"task_index.py {what}"[:200], ROOT):
-            with contextlib.redirect_stdout(output):
-                failure = run(parser, args, load())
+        with records.write(f"task_index.py {what}"[:200], ROOT), contextlib.redirect_stdout(output):
+            failure = run(parser, args, load())
         sys.stdout.write(output.getvalue())
         if failure:
             parser.exit(1, failure)

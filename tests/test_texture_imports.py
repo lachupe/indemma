@@ -18,10 +18,11 @@ import unittest.mock
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 sys.path.insert(0, str(ROOT / "tools" / "meshy"))
-import texture_imports as rule  # noqa: E402
-import stale_imports  # noqa: E402
-import texture_variants  # noqa: E402
 from compression import zstd  # noqa: E402
+
+import stale_imports  # noqa: E402
+import texture_imports as rule  # noqa: E402
+import texture_variants  # noqa: E402
 
 FLOOR_CODE = 'const F := "res://assets/murals/floor.jpg"\n'
 ROOMS_CODE = ('const A := "res://assets/floors/stone.jpg"\nconst B := "res://assets/murals/%s.jpg"\n'
