@@ -44,7 +44,7 @@ class CanonicalIndex(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ, AUTHOR):
             root = ledger_checkout(Path(tmp))
             (root / "tools").mkdir()
-            for name in ("task_index.py", "status_store.py", "verification_routes.py", "request_cameras.py", "records.py"):
+            for name in ("task_index.py", "status_store.py", "verification_routes.py", "request_cameras.py", "indemma_libs.py", "records.py"):
                 shutil.copy2(ROOT / "tools" / name, root / "tools" / name)
             copy_status_tools(root / "tools")
             directory = root / "docs/tasks/backlog/mapedits"

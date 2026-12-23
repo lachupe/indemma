@@ -19,6 +19,8 @@ Runs: this session (the session's model) ([agent workflow, "Fresh agents and mod
    and ticket against Git and the current assignment. If absent or offline, use the ticket and flag the gap.
    Read the relevant row in docs/plan/goals.md and ticket sections from the listed path. Consult
    docs/plan/roadmap.md only when choosing what follows. Never load a backlog or handover chain.
+   A topic lead runs [indemma-track-check](../indemma-track-check/SKILL.md) here and after steering,
+   dispatch decisions, landings and reviews. Resume the active outcome after answering a side question.
 3. Take the role from the assignment. A bounded branch is worker work. Ask only if scope or authority is unclear.
    - Worker — indemma-gate-and-hand-over.
    - Topic lead — the goal, its linked plan and the assigned records.

@@ -9,7 +9,7 @@ import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
-from tools import sound_coverage  # noqa: E402
+from tools import reactions, sound_coverage  # noqa: E402
 
 CATALOGUE = os.path.join(ROOT, 'data', 'audio', 'sound_catalogue.json')
 
@@ -44,24 +44,20 @@ def disagreements(sounds):
     return found
 
 
-def unheard(sounds):
+def unheard(sounds, heard):
     found = []
-    named = collections.defaultdict(list)
-    for sid, entry in sounds.items():
-        for event in entry.get('on', []):
-            named[event].append(sid)
-        if entry.get('on') and not playable(sounds, sid):
-            found.append('%s plays on %s and has no file' % (sid, entry['on']))
-    for event, ids in sorted(named.items()):
-        if len(ids) > 1:
-            found.append('the event %s is named by %s: one sound each' % (event, ids))
+    for event, sid in heard.items():
+        if sid not in sounds:
+            found.append('%s plays %s, which is no sound' % (event, sid))
+        elif not playable(sounds, sid) or sounds[sid].get('loop'):
+            found.append('%s plays %s, which has no file or is a loop' % (event, sid))
     return found
 
 
 class SoundCatalogue(unittest.TestCase):
     def test_metadata_and_recipes(self):
         sounds = json.loads(Path(CATALOGUE).read_text())['sounds']
-        self.assertEqual(sound_coverage.metadata(sounds), [])
+        self.assertEqual(sound_coverage.metadata(sounds, reactions.sounds(reactions.shipped())), [])
         made = dict(files=['test.ogg'], status='chosen', variants=2, spatial='3d', priority=2, loop=False,
                     unit_size=3, max_distance=2, gain_db=0)
         self.assertCountEqual(sound_coverage.metadata({'test': made}), [
@@ -111,7 +107,8 @@ class SoundCatalogue(unittest.TestCase):
                  'marks': ['silent']}
         table = {'rooms': {'a': 'planned', 'b': 'missing'}, 'places': {'a': 'fallback'},
                  'points': {'b': [['planned'], ['silent']], 'c': [['direct']]}}
-        report = sound_coverage.coverage(dict.fromkeys(probe['ids'], {}), table, probe)
+        report = sound_coverage.coverage(dict.fromkeys(probe['ids'], {}), table, probe, {'blow.hit': 'direct'})
+        self.assertEqual(report['layers']['events']['counts'], {'direct': 1})
         self.assertEqual(report['issues'], ['broken take'])
         self.assertEqual(report['rooms_without_playable_assignment'], 1)
         self.assertEqual(report['layers']['points']['gaps'], {'planned': 1, 'silent': 1})
@@ -126,9 +123,15 @@ class SoundCatalogue(unittest.TestCase):
     def test_an_event_has_one_sound_with_a_file(self):
         with open(CATALOGUE, encoding='utf-8') as fh:
             sounds = json.load(fh)['sounds']
-        self.assertEqual(unheard(sounds), [])
-        made = {'a': {'on': ['blow.hit'], 'files': ['a.ogg']}, 'b': {'on': ['blow.hit'], 'files': []}}
-        self.assertEqual(len(unheard(made)), 2, unheard(made))
+        heard = reactions.sounds(reactions.shipped())
+        self.assertGreater(len(heard), 100)
+        self.assertEqual(unheard(sounds, heard), [])
+        self.assertFalse([sid for sid, entry in sounds.items() if 'on' in entry], 'the reactions name the events')
+        made = {'a': {'files': ['a.ogg']}, 'b': {'files': []}, 'c': {'files': ['c.ogg'], 'loop': True}}
+        events = {'blow.hit': 'a', 'blow.hard': 'b', 'blow.dodge': 'c', 'blow.parry': 'd'}
+        self.assertEqual(len(unheard(made, events)), 3, unheard(made, events))
+        with self.assertRaises(ValueError):
+            reactions.parse('#reaction blow.hit sound=a\n#reaction blow.hit sound=b')
 
     def test_the_rule_finds_a_disagreement(self):
         made = {

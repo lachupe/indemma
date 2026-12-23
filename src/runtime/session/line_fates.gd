@@ -31,8 +31,13 @@ static func make_engine() -> RefCounted:
 	return ClassDB.instantiate(NATIVE_CLASS) as RefCounted
 
 static func is_kind_id(text: String) -> bool:
-	var scratch: RefCounted = make_engine()
-	return scratch != null and bool(scratch.call(&"is_kind_id", text))
+	var parts: PackedStringArray = text.split(".")
+	if parts.size() < 2 or not (text[0] >= "a" and text[0] <= "z") or text != text.to_lower():
+		return false
+	for part: String in parts:
+		if part.is_empty() or not ("_" + part).is_valid_ascii_identifier():
+			return false
+	return true
 
 static func slots_of(pattern: String) -> Array[int]:
 	var found: Array[int] = []
@@ -105,7 +110,7 @@ func set_rows(specs: Array) -> PackedStringArray:
 			problems.append("%s: %s" % [status["id"], status["error"]])
 	var ids: Array[String] = []
 	for row: Dictionary in specs:
-		var id: String = TypedRead.text(row, "sound")
+		var id: String = TypedRead.text(row, "sound") if TypedRead.int_of(row, "layer", 1) > 0 else ""
 		if not id.is_empty() and id not in ids and TypedRead.flag(row, "enabled", true):
 			ids.append(id)
 	if ids != sound_ids:

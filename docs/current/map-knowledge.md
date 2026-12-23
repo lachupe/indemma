@@ -288,7 +288,7 @@ What git and the store do not hold, so these steps cannot yet be repeated exactl
 | `tests.test_pandora_{match,place}`, `tests.test_place_reading`, `tests.test_cloud_*` | `python_unittests` |
 | `found_tool_smoke`, `found_ids_smoke`, `found_review_smoke`, `found_stale_smoke`, `rule_settings_smoke`, `terrain_facts_smoke`, `terrain_facts_layer_smoke`, `zone_scout_smoke`, `look_sky_smoke`, `cliff_face_smoke`, `relief_scale_smoke` | fast tier |
 | `found_equivalence_smoke` | nightly tier |
-| `found_fresh_smoke`, `found_live_area_smoke`, `readings_rule_fixes_smoke`, `readings_places_smoke` | map tier |
+| `found_fresh_smoke`, `readings_rule_fixes_smoke`, `readings_places_smoke` | map tier |
 | `python3 -m bake.layout_py.found_fresh --status [--map=MAP]` | By hand: fresh or stale, and why |
 
 ## History

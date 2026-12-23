@@ -151,7 +151,6 @@ func warm_up_pass() -> void:
 	warmup.shipped_path = list
 	warmup.stamp_path = folder + "/stamp.json"
 	warmup.ladder_path = folder + "/ladder.json"
-	warmup.materials_provider = WarmMaterials.of
 	var world: World3D = root.find_world_3d()
 	var before: Environment = world.environment
 	world.environment = Environment.new()

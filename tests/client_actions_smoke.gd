@@ -24,6 +24,16 @@ var now: float = 100.0
 func _initialize() -> void:
 	call_deferred("run")
 
+func said_by(tree: ConfigTree, layer: InputProfile) -> PackedStringArray:
+	var said: Array[String] = []
+	var hear: Callable = func(answer: RuleSave.Answer) -> void:
+		for line: String in answer.said:
+			said.append(line)
+	tree.saved.connect(hear)
+	tree.save(layer)
+	tree.saved.disconnect(hear)
+	return PackedStringArray(said)
+
 func engine() -> CommandEngine:
 	var made := CommandEngine.new()
 	made.send = func(text: String) -> void: sent.append(text)
@@ -220,8 +230,8 @@ func rules() -> void:
 	check(notes.size() == 1 and notes[0].contains("hungry") and notes[0].contains("thirsty") and not notes[0].contains("noise"),
 		"#action lists the actions, not the Gags: %s" % [notes])
 	var tree := ConfigTree.new(ROOT)
-	var errors: PackedStringArray = tree.save(made.core)
-	errors.append_array(tree.save(made.character))
+	var errors: PackedStringArray = said_by(tree, made.core)
+	errors.append_array(said_by(tree, made.character))
 	var core: InputProfile = tree.read_core()
 	var mine: InputProfile = tree.read_character("Bn")
 	errors.append_array(tree.notices)

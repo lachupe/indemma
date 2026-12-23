@@ -1,0 +1,17 @@
+asks: do the inventory and skills windows open by their buttons and show what MUME said?
+world: stand-in
+touches: nothing outside this machine
+
+the character is in the game
+  ready
+  login
+  enter
+  is 20s session.playing true
+the inventory shows the torch
+  press Inventory
+  reads 10s InventoryWindow torch
+the inventory closes by its button
+  key I
+the skills show the practice table
+  press Skills
+  reads 10s skills Parry

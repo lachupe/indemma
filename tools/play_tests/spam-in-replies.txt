@@ -1,0 +1,63 @@
+asks: when the client reads the practice table by itself, does the player still see everything else, and nothing of the table?
+world: stand-in
+touches: nothing outside this machine
+failure: goes on
+
+the character is in the game and its own reads are done
+  ready
+  login
+  enter
+  is 20s session.playing true
+  is 60s readers.skills.known true
+someone arrives before the answer
+  wait 5
+  world before prac A <character>little dog</character> has arrived from the south.
+  call readers.skills.ask
+  expect 10s from=client prac
+  lands 5s main little dog
+  lands 2s nowhere Parry
+someone acts before the answer
+  wait 5
+  world before prac The <character>lamp-lighter</character> snuffs a <object>lit street-lamp</object>.
+  call readers.skills.ask
+  expect 10s from=client prac
+  lands 5s main lamp-lighter
+  lands 2s nowhere Parry
+someone acts in the answer's own block, ahead of it
+  wait 5
+  world ahead prac The <character>stable-boy</character> picks up a <object>wooden bucket</object>.
+  call readers.skills.ask
+  expect 10s from=client prac
+  lands 5s main,log stable-boy
+  lands 2s nowhere Parry
+someone acts in the answer's own block, behind it
+  wait 5
+  world behind prac The <character>old woman</character> sweeps the floor.
+  call readers.skills.ask
+  expect 10s from=client prac
+  lands 5s main,log old woman
+  lands 2s nowhere Parry
+hunger speaks before the answer
+  wait 5
+  world before prac You are hungry.
+  call readers.skills.ask
+  expect 10s from=client prac
+  lands 5s main,log hungry
+  lands 2s nowhere Parry
+someone acts before the answer to another read
+  wait 5
+  world before stat The <character>watchman</character> yawns.
+  call readers.quiet.ask ["stat"]
+  expect 10s from=client stat
+  lands 5s main,log watchman
+  lands 2s nowhere Wimpy
+the first line of the answer stays hidden too
+  wait 5
+  call readers.skills.ask
+  expect 10s from=client prac
+  lands 4s nowhere practice sessions left
+a read asked for while another is out goes after it
+  wait 5
+  call readers.skills.ask
+  call readers.quiet.ask ["stat"]
+  expect 10s from=client stat

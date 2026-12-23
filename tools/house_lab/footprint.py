@@ -289,7 +289,7 @@ def derive(rooms: list[Room], shared_specs: list[Shared], openings: list[Opening
                                   (), (), (End("free", P.q(0)), End("free", P.q(0)))))
     lines, more = _attach(lines, rooms, shared_specs, openings)
     wrong.extend(more)
-    lines = trim_ends(lines, tables)
+    lines = trim_ends(lines, tables, family)
     return sorted(lines, key=lambda line: (line.storey, line.kind != "exterior", line.name)), wrong
 
 
@@ -353,7 +353,8 @@ def vertices_of(rooms: list[Room], family: str = P.DEFAULT_FAMILY,
             if through:
                 part = None
             box = _post_box(kind, at, quads, walls, family) if part is not None else None
-            legs = _legs(at, quads) if kind == "inside" else _through_legs(at, walls, found) if through else ()
+            depth = P.MEASURES[family].wall_depth
+            legs = _legs(at, quads, depth) if kind == "inside" else _through_legs(at, walls, found, depth) if through else ()
             out[(storey, at)] = Vertex(at, storey, kind, quads, box, legs, part if box is not None else None, through)
     return out
 
@@ -361,10 +362,10 @@ def vertices_of(rooms: list[Room], family: str = P.DEFAULT_FAMILY,
 HALF_EDGE_QUADS = {"n": (0, 1), "e": (1, 3), "s": (2, 3), "w": (0, 2)}
 
 
-def _through_legs(at, walls: dict[str, bool], found: list) -> tuple:
+def _through_legs(at, walls: dict[str, bool], found: list, depth: Fraction) -> tuple:
     x, z = at
-    w = P.WALL_DEPTH
-    face = _face(at, walls) if not all(walls.values()) else ()
+    w = depth
+    face = _face(at, walls, depth) if not all(walls.values()) else ()
     split = {name for name, (i, j) in HALF_EDGE_QUADS.items()
              if walls[name] and found[i] is not None and found[j] is not None and found[i].drop != found[j].drop}
     edges = tuple((axis, (x - w, z - w, x + w, z + w)) for axis, names in (("z", "ns"), ("x", "ew"))
@@ -372,20 +373,20 @@ def _through_legs(at, walls: dict[str, bool], found: list) -> tuple:
     return face + edges
 
 
-def _face(at, walls: dict[str, bool]) -> tuple:
+def _face(at, walls: dict[str, bool], depth: Fraction) -> tuple:
     x, z = at
     missing = next(name for name, wall in walls.items() if not wall)
     dx, dz = HALF_EDGES[missing]
-    w = P.WALL_DEPTH
+    w = depth
     if dz:
         return (("x", (x - w, min(z, z - dz * w), x + w, max(z, z - dz * w))),)
     return (("z", (min(x, x - dx * w), z - w, max(x, x - dx * w), z + w)),)
 
 
-def _legs(at, quads: tuple) -> tuple:
+def _legs(at, quads: tuple, depth: Fraction) -> tuple:
     x, z = at
     ex, ez = QUADRANTS[quads.index("")]
-    w = P.WALL_DEPTH
+    w = depth
     along_x = (min(x, x + ex * w), min(z, z - ez * w), max(x, x + ex * w), max(z, z - ez * w))
     along_z = (min(x, x - ex * w), min(z, z + ez * w), max(x, x - ex * w), max(z, z + ez * w))
     return (("x", along_x), ("z", along_z))
@@ -508,7 +509,7 @@ def _attach(lines: list[Line], rooms: list[Room], shared_specs: list[Shared], op
     return out, wrong
 
 
-def band(line: Line, t0: Fraction | None = None, t1: Fraction | None = None, depth: Fraction = P.WALL_DEPTH):
+def band(line: Line, t0: Fraction | None, t1: Fraction | None, depth: Fraction):
     t0 = P.q(0) if t0 is None else t0
     t1 = line.length if t1 is None else t1
     ux, uz = STEP[line.yaw]
@@ -532,7 +533,8 @@ def tables_of(table: dict) -> dict[int, dict]:
     return out
 
 
-def trim_ends(lines: list[Line], tables: dict[int, dict]) -> list[Line]:
+def trim_ends(lines: list[Line], tables: dict[int, dict], family: str = P.DEFAULT_FAMILY) -> list[Line]:
+    depth = P.MEASURES[family].wall_depth
     out = []
     for line in lines:
         table = tables[line.storey]
@@ -540,16 +542,16 @@ def trim_ends(lines: list[Line], tables: dict[int, dict]) -> list[Line]:
         for at_end, node in ((False, line.start), (True, line.end)):
             vertex = table.get(node)
             blocks = vertex.blocks(line.yaw) if vertex is not None else []
-            ends.append(End(vertex.kind if vertex is not None else "free", _trim(line, blocks, at_end)))
+            ends.append(End(vertex.kind if vertex is not None else "free", _trim(line, blocks, at_end, depth)))
         out.append(Line(line.name, line.start, line.end, line.storey, line.kind, line.rooms, line.shell, line.apertures,
                         line.doors, (ends[0], ends[1]), line.loop))
     return out
 
 
-def _trim(line: Line, obstacles: list, at_end: bool) -> Fraction:
+def _trim(line: Line, obstacles: list, at_end: bool, depth: Fraction) -> Fraction:
     length = line.length
     probe = P.q(2) if length > 4 else length / 2
-    strip = band(line, length - probe, length) if at_end else band(line, P.q(0), probe)
+    strip = band(line, length - probe, length, depth) if at_end else band(line, P.q(0), probe, depth)
     margin = P.q(0)
     for ob in obstacles:
         if not _area(strip, ob):

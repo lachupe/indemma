@@ -1,6 +1,7 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
+const COLOURED_KILI: String = "\u001b[32;1mKili\u001b[0;32m"
 
 var ROOT: String = "user://last_teller_smoke-%d" % OS.get_process_id()
 var failed: bool = false
@@ -40,6 +41,7 @@ func run() -> void:
 	check(LastTeller.from_channel({"channel": "tales", "talker": "Ellara", "text": "Ellara narrates 'hi'"}) == ""
 		and LastTeller.from_channel({"channel": "tells", "talker": "You", "text": "You tell Ellara 'hi'"}) == "",
 		"another channel, or the player's own, names nobody")
+	group_tell_rule()
 
 	app = load("res://scenes/world.tscn").instantiate()
 	app.auto_load = false
@@ -86,6 +88,14 @@ func run() -> void:
 	await settle(1)
 	check(engine.value_of("tell", {}) == "Ellara", "GMCP Comm.Channel.Text sets it too: %s" % [engine.value_of("tell", {})])
 	check(engine.value_of("tellers", {}) == "Ellara, Kili", "$tellers lists them, newest first: %s" % [engine.value_of("tellers", {})])
+	link.package_received.emit("MMapper.Xml.Element", tell("Kili tells the group 'works'", "Kili"))
+	link.channel_text.emit({"channel": "tells", "talker": "Kili", "text": "Kili tells the group 'works'"})
+	link.channel_text.emit({"channel": "group", "talker": "Kili", "text": "works"})
+	link.feed([ProtocolFrames.comm_group(COLOURED_KILI, "works")])
+	link.package_received.emit("MMapper.Log.Line", ranked(-1, "comm.gtell", "Kili tells the group 'works'"))
+	await settle(1)
+	check(engine.value_of("tell", {}) == "Ellara" and engine.value_of("tellers", {}) == "Ellara, Kili",
+		"a group tell after a private one leaves whom the reply key answers, and the list's order: %s" % [engine.value_of("tellers", {})])
 	typed("#var tell=Gimli")
 	check(engine.value_of("tell", {}) == "Ellara" and not engine.vars.has("tell"), "$tell is the game's, read-only: #var leaves it")
 
@@ -171,8 +181,42 @@ func prompt_checks(engine: CommandEngine, prompt: PromptField) -> void:
 	check(prompt.pick_row.visible and prompt.picks.is_empty() and prompt.pick_button.disabled, "-pick of an unset variable: nothing to pick")
 	prompt.cancel()
 
+func group_tell_rule() -> void:
+	for line: String in ["Kili tells the group 'works'", "Kili tells the group 'don't wait'", "The old guide tells the group 'east'", "You tell the group 'test'"]:
+		check(LastTeller.is_group_tell(line), "a group tell: %s" % line)
+	for line: String in ["Kili tells you 'works'", "Kili tells you 'Bofur tells the group 'east''", "You tell Kili 'You tell the group 'east''",
+			"Kili says 'she tells the group 'east''", "tells the group", ""]:
+		check(not LastTeller.is_group_tell(line), "no group tell: %s" % line)
+	var spoken: Dictionary = tell("%s tells the group 'works'\u001b[0m" % COLOURED_KILI, COLOURED_KILI)
+	check(LastTeller.from_speech(spoken) == "" and LastTeller.from_speech(spoken, LastTeller.GROUP) == "Kili",
+		"the markup of a group tell names its speaker for the group's sound only")
+	var quoting: Dictionary = tell("Kili tells you 'Bofur tells the group 'east''", "Kili")
+	check(LastTeller.from_speech(quoting) == "Kili" and LastTeller.from_speech(quoting, LastTeller.GROUP) == "",
+		"a private tell that quotes a group tell stays private")
+	for payload: Dictionary in [{"channel": "tells", "talker": "Kili", "text": "Kili tells the group 'works'"}, {"channel": "group", "talker": "Kili", "text": "works"}]:
+		check(LastTeller.from_channel(payload) == "" and LastTeller.from_channel(payload, LastTeller.GROUP) == "Kili",
+			"nor does the channel text of a group tell name a private teller: %s" % [payload])
+
 func ranked(sequence: int, kind: String, plain: String) -> Dictionary:
 	return {"seq": sequence, "plain": plain, "text": plain, "priority": 10, "tags": ["comm", kind], "rule": "d.tag." + kind}
+
+func group_tell_sounds(shots: ShotVoices) -> void:
+	var arrivals: Dictionary[String, Callable] = {
+		"markup": func(words: String) -> void: link.package_received.emit("MMapper.Xml.Element", tell("%s tells the group '%s'\u001b[0m" % [COLOURED_KILI, words], COLOURED_KILI)),
+		"channel": func(words: String) -> void: link.feed([[Protocol.COMM_CHANNEL_TEXT,
+			{"channel": "tells", "talker": COLOURED_KILI, "text": "%s tells the group '%s'\u001b[0m" % [COLOURED_KILI, words]}]]),
+		"package": func(words: String) -> void: link.feed([ProtocolFrames.comm_group(COLOURED_KILI, words)]),
+		"log": func(words: String) -> void: link.package_received.emit("MMapper.Log.Line", ranked(-1, "comm.gtell", "Kili tells the group '%s'" % words)),
+	}
+	for first: String in arrivals:
+		var words: String = "by %s first" % first
+		arrivals[first].call(words)
+		check(shots.sounding("note.group_tell") == 1 and shots.sounding() == 1, "a group tell by %s alone plays the group's sound and no other" % first)
+		for other: String in arrivals:
+			if other != first:
+				arrivals[other].call(words)
+		check(shots.sounding("note.group_tell") == 1 and shots.sounding() == 1, "with %s first its copies stay quiet: %d" % [first, shots.sounding()])
+		shots.stop_all()
 
 func reaction_checks() -> void:
 	var sound: SoundEngine = app.contexts.ui.sound
@@ -205,12 +249,16 @@ func reaction_checks() -> void:
 	link.package_received.emit("MMapper.Log.Line", ranked(103, "comm.tell", "Kili tells you 'quiet'"))
 	check(shots.sounding() == 0 and engine.value_of("tell", {}) == "Kili", "sound off silences both paths and preserves replies")
 	engine.run_typed("#reaction comm.tell off")
+	link.channel_text.emit({"channel": "tells", "talker": "Kili", "text": "hush"})
+	check(shots.sounding() == 0, "a reaction switched off is silent")
+	engine.run_typed("#unreaction comm.tell")
 	link.channel_text.emit({"channel": "tells", "talker": "Kili", "text": "back"})
 	link.channel_text.emit({"channel": "tells", "talker": "Gandalf", "text": "back"})
 	check(shots.sounding("note.tell") == 2, "removing the reaction restores the default for two distinct senders")
 	shots.stop_all()
+	group_tell_sounds(shots)
 	engine.run_typed("#reaction comm.gtell sound=spell.fire")
-	link.package_received.emit("MMapper.Comm.Group", {"speaker": "Kili", "text": "wait"})
+	link.feed([ProtocolFrames.comm_group(COLOURED_KILI, "wait")])
 	link.package_received.emit("MMapper.Log.Line", ranked(104, "comm.gtell", "Kili tells the group 'wait'"))
 	link.package_received.emit("MMapper.Comm.Group", {"speaker": "you", "text": "on my way"})
 	check(shots.sounding() == 1 and shots.sounding("spell.fire") == 1, "only the incoming group tell sounds once")

@@ -203,7 +203,7 @@ func skills_pictures() -> void:
 	# A cast under way, as FightKeys shows it when the player's own cast begins from a slot: the line on its pill.
 	for i: int in range(12):
 		await process_frame
-	hud.spell_buttons.start_ring("armour")
+	hud.spell_buttons.start_ring(hud.spell_buttons.place_named("armour"))
 	for i: int in range(5):
 		hud.spell_buttons.step_ring()
 	hud.spell_buttons.casting_slot = true
@@ -529,6 +529,7 @@ func take(name: String, crop: bool = true, band: bool = false, frames: int = 24,
 		(bar as VitalBar).settle()
 	for i: int in range(6):
 		await process_frame
+	app.hud.hints.settle()
 	await RenderingServer.frame_post_draw
 	var image: Image = root.get_texture().get_image()
 	image.save_png(out.path_join(name + ".png"))

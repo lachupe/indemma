@@ -14,7 +14,7 @@ its size); "used" is those whose name is read in code reachable from `vertex`, `
 textures (shadow atlases, lightmaps) come on top of both and are not counted.
 
 Variants made in code by defines in front of a shader are listed in tests/shader_inputs_ratchet.json ("variants"):
-one place to name a new one; the land's variants are shader files of their own (src/runtime/world/land_materials). The base variant (no defines) is always counted.
+one place to name a new one; the land's variants are shader files of their own (each with its saved material, tools/shader_materials.py). The base variant (no defines) is always counted.
 """
 import argparse
 import json
@@ -23,6 +23,9 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path.insert(1, os.path.dirname(os.path.abspath(__file__)))
+import shader_materials  # noqa: E402
+
 from bake.shared import paths as store_paths  # noqa: E402
 
 ROOT = store_paths.ROOT
@@ -246,19 +249,10 @@ def load_data(path=DATA):
         return json.load(handle)
 
 
-def shaders():
-    found = []
-    for folder, _dirs, files in os.walk(os.path.join(ROOT, 'src')):
-        for name in files:
-            if name.endswith('.gdshader'):
-                found.append(os.path.relpath(os.path.join(folder, name), ROOT).replace(os.sep, '/'))
-    return sorted(found)
-
-
 def count_all(data=None):
     data = data or load_data()
     rows = []
-    for shader in shaders():
+    for shader in shader_materials.tree_shader_files(ROOT):
         variants = [{'name': BASE, 'defines': []}] + data.get('variants', {}).get(shader, [])
         for variant in variants:
             for family in FAMILIES:

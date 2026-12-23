@@ -70,6 +70,7 @@ func run() -> void:
 	check(sink.send_login("hunter2", true) and sink.send_entry("play Gandalf") and link.sent.back() == "play Gandalf",
 		"once ready both go")
 
+	check_rule_source()
 	check_auto_rule()
 	check_release()
 
@@ -79,6 +80,21 @@ func run() -> void:
 		return
 	print("PASS: the command sink: guard and notices, echo, taps in order, secret login answers")
 	end_test(0)
+
+func check_rule_source() -> void:
+	fresh()
+	check(sink.send("examine a\nb\r\nc\rd") and link.sent == ["examine a b c d"] and events[0] == "echo:> examine a b c d", "one line, whatever it holds: %s %s" % [link.sent, events])
+	fresh()
+	var running: Array[String] = [""]
+	var stirred: Array[String] = []
+	sink.player_sent = func(text: String) -> void: stirred.append(text)
+	sink.rule_source = func() -> String: return running[0]
+	check(sink.send("look") and events[0] == "echo:> look" and stirred == ["look"], "the player's own line: no source, and it is input: %s %s" % [events, stirred])
+	running[0] = "action heal"
+	events.clear()
+	check(sink.send("cast heal") and events[0] == "echo:> cast heal (action heal)", "a rule's line is echoed with its source: %s" % [events])
+	check(link.sent == ["look", "cast heal"] and "capture:cast heal" in events, "and sent without it: %s" % [link.sent])
+	check(stirred == ["look"], "a rule's line is not the player's input: %s" % [stirred])
 
 func check_auto_rule() -> void:
 	for source: String in AutoCommands.SOURCES:

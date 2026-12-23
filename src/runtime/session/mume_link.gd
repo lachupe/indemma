@@ -34,6 +34,9 @@ signal protocol_error(code: String, message: String)
 ## link's PackageRouter (PackageRouter.of(link)): the session's readers -- CharVitals, RoomChars, GroupState,
 ## WorldClock, WeatherState, XmlStream, CombatFeed and the rest -- register there for the packages they read.
 signal package_received(package: String, payload: Variant)
+signal package_judged(package: String, body: String, why_dropped: String)
+signal package_read(package: String)
+signal package_sent(package: String, payload: Variant)
 ## Speech as MUME's GMCP gives it, Comm.Channel.Text: the channel, who spoke and what was said.
 signal channel_text(payload: Dictionary)
 ## The rooms this character has seen for themselves: Room.Known.List, .Add or .Updated, by name.
@@ -173,6 +176,7 @@ func send_command(text: String) -> bool:
 func send_package(package: String, payload: Variant = null) -> void:
 	if not is_open():
 		return
+	package_sent.emit(package, payload)
 	transport.send(package, payload)
 
 func _process(_delta: float) -> void:
@@ -216,8 +220,11 @@ func receive(frame: String) -> void:
 
 func receive_package(package: String, body: String) -> void:
 	DelayMeter.note_package_begins()
-	if decoder.decode(package, body):
+	var kept: bool = decoder.decode(package, body)
+	package_judged.emit(package, body, "" if kept else decoder.last_drop)
+	if kept:
 		dispatch(package, decoder.payload)
+	package_read.emit(package)
 	DelayMeter.note_package_ends()
 
 func dispatch(package: String, payload: Variant) -> void:

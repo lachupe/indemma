@@ -52,7 +52,7 @@ func run() -> void:
 	app.profiles_controller.open_profiles()
 	await settle()
 	var screen: ProfileScreen = app.profile_screen
-	screen.list.select(screen._slugs.find("plain"))
+	screen.list.select(screen.slugs.find("plain"))
 	screen.edit_selected()
 	await settle()
 	var button: Button = screen.avatar_picker._buttons[0]

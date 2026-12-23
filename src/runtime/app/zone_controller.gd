@@ -14,6 +14,7 @@ var map: ZoneMap = null
 var texture: ImageTexture = null
 var card := ZoneCard.new()
 var notice := ZoneNotice.new()
+var unbound: Reactions = ReactionRules.shipped()
 ## The Zone's name by the pointer: small, shadowed, never in the pointer's way.
 var tip := HudStyle.label("", HudStyle.SMALL_SIZE, &"text")
 ## The Zone under the pointer, "" for none.
@@ -45,6 +46,16 @@ func setup(hud: Hud) -> void:
 	hud.add_overlay(card)
 	hud.add_overlay(notice)
 	hud.add_overlay(tip)
+
+func tell_found(key: String) -> void:
+	var hud: Hud = ports.ui.hud if ports != null else null
+	var reactions: Reactions = hud.reactions if hud != null else unbound
+	var answer: Reactions.Answer = reactions.answer(Reactions.ZONE_FOUND)
+	reactions.ring(answer)
+	if answer.zone == Reactions.CARD:
+		notice.announce(key, book.title_of(key))
+	elif hud != null:
+		hud.reaction_places.show(answer.zone, ZoneNotice.words_of(book.title_of(key)), answer.colour)
 
 # -- The Zone map -----------------------------------------------------------------------------------------------------
 
@@ -227,7 +238,7 @@ func room_entered(catalogue: MapCatalogue, knowledge: ProfileKnowledge, id: Stri
 	if not knowledge.record_zone(key, discovery_on):
 		return false
 	if discovery_on:
-		notice.announce(key, book.title_of(key))
+		tell_found(key)
 	return discovery_on
 
 ## The Zones of every room found before counted, silently (decision 8): after the knowledge was read (a map loaded, a

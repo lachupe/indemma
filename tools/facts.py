@@ -11,13 +11,15 @@
 A row: {"id", "sees" (what the player sees), "stage" (docs/architecture/where-things-are-decided.md), "owner"
 ("file" or "file:function"), "record" (the shipped file and field, or ""), "readers" [files], "mirrors" [{"file", "of",
 "parity"}]: a copy both sides must keep, held to the owner by a parity test on shared rows, "forbid" [{"pattern" (a
-regex, matched per line), "paths" (globs, default every .py, .gd, .cpp and .h under bake/, tools/, src/, native/), "allow" [files],
+regex, matched per line), "paths" (globs, default every .py, .gd, .cpp and .h git would commit under bake/, tools/, src/, native/), "allow" [files],
 "known" [files: the copies standing today], "removed_by" (the ticket step that deletes them), "sample" [lines: the
 removed form, each of which the pattern must match}], "guards" [the owner
 tests that already hold it], "drawn_check" (a check that reads what is drawn, or ""), "ticket", "state" ("settled" or
 "open")}. Top level: "rows", "mirror_phrases" {"pattern", "known"} (a file that says it copies a rule and is not a
 registered mirror), "unchecked_ceiling" (rows without a drawn_check; only falls), "unmatched_ceiling" (forbid patterns
 that match no line of the tree and have no `sample`: a pattern that can match nothing guards nothing; only falls).
+A forbid may name "files" (globs over every file git would commit, dot and .gdignore folders skipped) instead of "paths", for resources and
+shaders; its "allow" may hold globs. A copy is named with its first matching line.
 
 The handover refusals (`handover`): (1) a branch that changes one side of a registered mirror and not the other, unless
 a commit says `Mirror-checked: <fact id>: <why>`; (2) a branch whose changed lines in a `known` copy match that copy's
@@ -61,23 +63,6 @@ def file_of(where: str) -> str:
     return where.split(":", 1)[0]
 
 
-def sources(root: str) -> list[str]:
-    """Every scanned source file (repo-relative)."""
-    out = []
-    for top in SCANNED:
-        for folder, dirs, files in os.walk(os.path.join(root, top)):
-            if top == "native":
-                dirs[:] = [name for name in dirs if not any(fnmatch.fnmatch(name, glob) for glob in UNTRACKED)]
-            for name in files:
-                if not any(fnmatch.fnmatch(name, glob) for glob in SOURCE):
-                    continue
-                rel = os.path.relpath(os.path.join(folder, name), root)
-                if rel in SELF:
-                    continue
-                out.append(rel)
-    return sorted(out)
-
-
 def read(root: str, rel: str) -> str:
     try:
         with open(os.path.join(root, rel), encoding="utf-8") as handle:
@@ -113,24 +98,83 @@ def _needed(sequence: regex_parser.SubPattern) -> tuple[str, ...]:
     return max((texts for texts in sets if texts and all(texts)), key=lambda texts: (min(map(len, texts)), -len(texts)), default=())
 
 
+def listed(root: str) -> list[str] | None:
+    """What git would commit under `root` (tracked plus untracked, ignored files left out), or None when `root` is not the top of a git work tree."""
+    try:
+        top = subprocess.run(["git", "-C", root, "rev-parse", "--show-toplevel"], capture_output=True, text=True, check=True).stdout.strip()
+        if os.path.realpath(top) != os.path.realpath(root):
+            return None
+        out = subprocess.run(["git", "-C", root, "ls-files", "-co", "--exclude-standard", "-z"], capture_output=True, check=True).stdout
+    except (OSError, subprocess.CalledProcessError):
+        return None
+    return sorted({rel for rel in out.decode("utf-8", "surrogateescape").split("\0") if rel})
+
+
+def walked(root: str) -> list[str]:
+    """Every file under `root` (repo-relative) but .git's, for a root that is not a git work tree."""
+    out = []
+    for folder, dirs, files in os.walk(root):
+        dirs[:] = [name for name in dirs if name != ".git"]
+        for name in files:
+            out.append(os.path.relpath(os.path.join(folder, name), root).replace(os.sep, "/"))
+    return sorted(out)
+
+
 class Tree:
-    """The scanned sources of `root`, read once: `matches` gives the files with a line the pattern matches."""
+    """The files of `root` git would commit (every file when `root` is not a git work tree), listed once and each read at most once.
+
+    `sources` are the scanned sources (SCANNED, SOURCE, native/'s UNTRACKED build folders left out): what a forbid's "paths" narrow.
+    `files` are every listed file outside dot and .gdignore folders: what a forbid's "files" narrow. `matches` gives the files with a
+    line the pattern matches, `line` the first such line."""
 
     def __init__(self, root: str) -> None:
-        self.texts = {rel: read(root, rel) for rel in sources(root)}
+        self.root = root
+        listing = [rel for rel in (listed(root) or walked(root)) if rel not in SELF]
+        self.sources = [rel for rel in listing if self.scanned(rel)]
+        hidden: dict[str, bool] = {}
+        self.files = [rel for rel in listing if not self.skipped(rel, hidden)]
+        self.texts: dict[str, str] = {}
 
-    def matches(self, pattern: str, paths: list[str] | None = None) -> set[str]:
+    @staticmethod
+    def scanned(rel: str) -> bool:
+        parts = rel.split("/")
+        if parts[0] not in SCANNED or not any(fnmatch.fnmatch(parts[-1], glob) for glob in SOURCE):
+            return False
+        return parts[0] != "native" or not any(fnmatch.fnmatch(name, glob) for name in parts[1:-1] for glob in UNTRACKED)
+
+    def skipped(self, rel: str, hidden: dict[str, bool]) -> bool:
+        parts = rel.split("/")[:-1]
+        for depth in range(1, len(parts) + 1):
+            folder = "/".join(parts[:depth])
+            if folder not in hidden:
+                hidden[folder] = parts[depth - 1].startswith(".") or os.path.exists(os.path.join(self.root, folder, ".gdignore"))
+            if hidden[folder]:
+                return True
+        return False
+
+    def text(self, rel: str) -> str:
+        if rel not in self.texts:
+            self.texts[rel] = read(self.root, rel)
+        return self.texts[rel]
+
+    def matches(self, pattern: str, paths: list[str] | None = None, files: list[str] | None = None) -> set[str]:
         regex = re.compile(pattern)
         needed = needed_literals(pattern)
         found = set()
-        for rel, text in self.texts.items():
-            if paths and not any(fnmatch.fnmatch(rel, glob) for glob in paths):
+        for rel in self.files if files else self.sources:
+            globs = files or paths
+            if globs and not any(fnmatch.fnmatch(rel, glob) for glob in globs):
                 continue
+            text = self.text(rel)
             if needed and not any(literal in text for literal in needed):
                 continue
             if any(regex.search(line) for line in text.splitlines()):
                 found.add(rel)
         return found
+
+    def line(self, rel: str, pattern: str) -> int:
+        regex = re.compile(pattern)
+        return next((number for number, line in enumerate(self.text(rel).splitlines(), 1) if regex.search(line)), 0)
 
 
 def problems(root: str = ROOT, registry: dict | None = None) -> list[str]:
@@ -180,18 +224,20 @@ def problems(root: str = ROOT, registry: dict | None = None) -> list[str]:
         if record.startswith(COMMITTED_LAYERS) and not os.path.exists(os.path.join(root, record)):
             out.append("%s: its record %s does not exist (a layer under %s is a committed file)" % (ident, record, COMMITTED_LAYERS))
         for forbid in row.get("forbid", []):
-            found = tree.matches(forbid["pattern"], forbid.get("paths"))
+            found = tree.matches(forbid["pattern"], forbid.get("paths"), forbid.get("files"))
             regex = re.compile(forbid["pattern"])
             for line in forbid.get("sample", []):
                 if not regex.search(line):
                     out.append("%s: its forbid /%s/ does not match its sample %r" % (ident, forbid["pattern"], line))
             if not found and not forbid.get("sample"):
                 unmatched.append("%s /%s/" % (ident, forbid["pattern"]))
-            allowed = set(forbid.get("allow", [])) | set(forbid.get("known", []))
-            for rel in sorted(found - allowed):
-                out.append("%s: %s copies it (/%s/): call or import the owner %s instead, or register it"
-                           % (ident, rel, forbid["pattern"], row.get("owner")))
-            for rel in sorted(set(forbid.get("known", [])) - found):
+            known = set(forbid.get("known", []))
+            for rel in sorted(found):
+                if rel in known or any(fnmatch.fnmatch(rel, glob) for glob in forbid.get("allow", [])):
+                    continue
+                out.append("%s: %s copies it at line %d (/%s/): call or import the owner %s instead, or register it"
+                           % (ident, rel, tree.line(rel, forbid["pattern"]), forbid["pattern"], row.get("owner")))
+            for rel in sorted(known - found):
                 out.append("%s: %s is listed as a known copy but holds none any more: take it off `known`" % (ident, rel))
     phrases = registry.get("mirror_phrases", {})
     if phrases:

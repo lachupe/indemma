@@ -249,6 +249,7 @@ func other_senders() -> void:
 	app.session_controller.quiet.queue.clear()
 	app.session_controller.skills.request()
 	check(log_since(from).is_empty(), "the player's Refresh skills writes none: %s" % [log_since(from)])
+	await answer_out()
 
 	# The Inventory window's own listings: its 10 s poll, then repeats within a minute coalesced.
 	var inventory: Node = null
@@ -264,7 +265,9 @@ func other_senders() -> void:
 	from = console.lines_of("log").size()
 	link.sent.clear()
 	var polled: bool = inventory.request_inventory_poll()
-	check(polled and link.sent == ["inventory"], "the window's poll asks for the inventory: %s" % [link.sent])
+	var asked_quietly: Dictionary = app.session_controller.quiet.out
+	check(polled and link.sent.is_empty() and str(asked_quietly.get("text", "")) == "inventory",
+		"the window's poll asks for the inventory as a quiet read: %s, %s" % [link.sent, asked_quietly.get("text")])
 	check(log_since(from) == PackedStringArray(["· inventory (auto: inventory window)"]), "and says so, labelled: %s" % [log_since(from)])
 	var entry: Dictionary = console.log_entries[-1]
 	check("auto:inventory-window" in entry.get("tags", []), "tagged with its source: %s" % [entry.get("tags")])
