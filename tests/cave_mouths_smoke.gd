@@ -271,6 +271,8 @@ func opening_stands_on_its_bridge() -> void:
 	room(map, "3", Vector3i(0, -2, 0), "CITY", {"north": "2"})
 	room(map, "4", Vector3i(0, -1, -1), "WATER", {"east": "5"})
 	room(map, "5", Vector3i(1, -1, -1), "WATER", {"west": "4"})
+	room(map, "6", Vector3i(6, 0, 0), "FIELD", {"east": "7"})
+	room(map, "7", Vector3i(7, 0, 0), "FIELD", {"west": "6"})
 	LayoutSpaces.apply_spaces(map.layout, SpaceFixture.section({"space:town": {"rooms": ["1", "2", "3", "4", "5"], "origin": "hand", "display": "instance"}}))
 	bake_made_up(map, MapOverlay.new())
 	check(BridgeFace.deck_room_over(map, "4") == "2" and BridgeFace.deck_room_over(map, "5").is_empty(),
