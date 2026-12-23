@@ -171,6 +171,17 @@ class PlaceByHandApply(unittest.TestCase):
         self.assertEqual(stop.exception.code, 75)
         self.assertNotIn("FAILED", "".join(call.args[0] for call in said.write.call_args_list))
 
+    def test_a_failed_spec_wins_over_a_later_one_without_a_slot(self):
+        later = self.spec.with_name("later.json")
+        later.write_text("{}")
+        with mock.patch.object(place_by_hand, "why_not_held", return_value="changed"), \
+                mock.patch.object(place_by_hand, "apply", side_effect=[SystemExit("a real fault"), SystemExit(75)]), \
+                mock.patch("sys.stdout"):
+            with self.assertRaises(SystemExit) as stop:
+                place_by_hand.apply_files([str(self.spec), str(later)])
+        self.assertEqual(stop.exception.code, "a real fault")
+        self.assertEqual(place_by_hand.end_trial.call_count, 2, "the layer is put back")
+
     def test_no_slot_while_judging_a_spec_ends_75(self):
         with mock.patch.multiple(place_by_hand, stated=lambda spec: set(), written_by=lambda spec: set(),
                                  placing_rooms=lambda spec: {"1"}):

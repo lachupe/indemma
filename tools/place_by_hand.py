@@ -1299,6 +1299,10 @@ def apply_files(paths, overlay="", dry_run=False, force=False):
 
     try:
         apply_each(paths, overlay, force, faults, failed)
+    except SystemExit as stop:
+        if stop.code != 75 or not faults:
+            raise
+        print("no slot for the specs after it: not tried", flush=True)
     finally:
         if faults:
             shutil.rmtree(APPLIED, ignore_errors=True)
