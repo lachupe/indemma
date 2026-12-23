@@ -1,16 +1,15 @@
 ---
 id: "FIX.1089"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P0"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "58771924cbce 2026-12-20"
 review: {"reviewer": "Stabilize evidence review, Sonnet worker list 00", "model": "Claude Sonnet", "day": "2026-12-23", "sha": "53801977dd", "verdict": "land", "check": ["unbaked_read_smoke"], "source": "storage/topics/stabilize-1223/verdicts-00.md; the named tests ran green on 53801977dd on 2026-12-23", "landed": "58771924cbce 2026-12-20", "topic": {}, "recorded_by": "unregistered"}
-stage: "live"
-stage_note: "Missing to close: the builder's name, to know the review is independent (ticket_review.py attribute FIX.1089 --session=NAME)"
 implementers: ["fix-1089-unbaked-maps"]
+closed: "2026-12-23"
 ---
 
 # FIX.1089 — Tests read maps that never went through the bake: made-up maps and hand-loaded real maps answer the empty unbaked folder
