@@ -98,3 +98,7 @@ Note (2026-11-10, P2.2 vacate worker): the vacated-cells rule FIX.442 is on bran
 - Importance: P2
 
 Waits on model: building:temple-elven
+
+## Model question 2026-12-24
+
+The user, asked about a new model here: "Align with house kit session". Not ordered; the question is with House kit (board, 2026-12-24).
