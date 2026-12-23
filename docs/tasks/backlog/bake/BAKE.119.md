@@ -161,3 +161,7 @@ Part 1 written, perf/bake-119-one-layout-in-8-1222 @ da26bc84c7: step 8 lays the
 - remaining: LAND as part 1 only; parts 2 and 3 open
 - source: /home/aza/mume/storage/bake-review-1221/checks/morning/REVIEW-GROUP.md
 - recorded_by: d869c508-761f-535d-9205-e0d6efccbc04
+
+## Review notes 2026-12-23 (REVIEW-GROUP.md)
+
+Independent review at 1fcabf728c: LAND as part 1 only (recorded), check test_layout_found_land.py; cmp-119-step8.log EQUAL. Parts 2 and 3 and the lines in ADR 0255, 0266, 0464 remain. Also: .gitignore no longer names data/world/found_land.json, so an older-world checkout shows it untracked (suspected risk with git add -A). Source: checks/morning/REVIEW-GROUP.md.
