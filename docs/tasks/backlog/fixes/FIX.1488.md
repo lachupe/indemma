@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "lighting_smoke walks between two roofed rooms of one house and matches entering each directly"}
+topic_plan: "self"
+fast_check: "python3 -m unittest tests.test_file_sizes"
+deep_check: "lighting_smoke after review"
 ---
 
 # FIX.1488 — Walking between two rooms of one house keeps the first room's sky, haze and fog
