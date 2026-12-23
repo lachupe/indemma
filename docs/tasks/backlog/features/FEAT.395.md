@@ -6,6 +6,8 @@ priority: "P2"
 area: "gameplay/input"
 renamed_from: []
 owner: "unassigned"
+stage: "baking"
+stage_note: "package nb6"
 ---
 
 # FEAT.395 — Heard group calls shown by a shipped action, not GroupCalls' own code
