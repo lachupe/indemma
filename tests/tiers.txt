@@ -831,3 +831,4 @@ ledge_points_smoke fast
 inspector_smoke fast
 body_ties_worker_smoke fast
 broken_roof_board_smoke fast
+face_rows_smoke map
