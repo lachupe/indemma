@@ -6,11 +6,12 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-implementers: ["02a725fe-e164-4782-b5b4-03d9faa32d39", "Skills and animations"]
 landed: "40e23593a32b 2026-12-23"
 landed_work: "030d5665f738"
+implementers: ["02a725fe-e164-4782-b5b4-03d9faa32d39", "Skills and animations"]
+review: {"reviewer": "indemma-reviewer (fresh subagents)", "model": "claude-opus-5-6 to 40e23593a3, claude-sonnet for f1db403c06", "day": "2026-12-22", "sha": "f1db403c0624", "verdict": "land", "check": ["skill_acts_smoke"], "remaining": "the user's look at the skill animations in play is outstanding", "source": "feat524-review-fading.md in the side-session notes; the fix f1db403c06 read by a second reviewer; recorded again because the hand-over of the fading dropped the first record", "landed": "40e23593a32b 2026-12-23", "topic": {}, "recorded_by": "02a725fe-e164-4782-b5b4-03d9faa32d39"}
 stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
+stage_note: "Missing to close: the rest of the work: the user's look at the skill animations in play is outstanding"
 ---
 
 # FEAT.524 — Skills through animation-library clips, and stealth
@@ -148,3 +149,15 @@ feat/skill-fade-524-1222 @ 294d063d39 (on main efd2add370): the four smokes pass
 ## The user's yes to the fading, 2026-12-23
 
 Shown the two pictures (player hidden, another sneaking in, about 30 % see-through) and asked "Should the fading for hidden and sneaking figures land as the two pictures show it?", the user answered on 2026-12-23: "Yes, land it". This is about the look of the fading only, not the skill animations in play.
+
+## Independent review 2026-12-22 · f1db403c0624 · indemma-reviewer (fresh subagents)
+
+- reviewer: indemma-reviewer (fresh subagents)
+- model: claude-opus-5-6 to 40e23593a3, claude-sonnet for f1db403c06
+- day: 2026-12-22
+- sha: f1db403c0624
+- verdict: land
+- check: skill_acts_smoke
+- remaining: the user's look at the skill animations in play is outstanding
+- source: feat524-review-fading.md in the side-session notes; the fix f1db403c06 read by a second reviewer; recorded again because the hand-over of the fading dropped the first record
+- recorded_by: 02a725fe-e164-4782-b5b4-03d9faa32d39
