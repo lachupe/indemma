@@ -1,14 +1,13 @@
 ---
 id: "MAPEDIT.1330"
 kind: "mapedit"
-status: "needs-decision"
+status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "c521d06ecc502a2793e307ff2dcad891"
 requested_at: "2026-12-01T20:53:24Z"
-blocked_on: "user"
 ---
 
 # MAPEDIT.1330 — this room must ne higher and actually above previous, its a tower
