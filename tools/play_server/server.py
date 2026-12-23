@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import asyncio
+import base64
 import collections
 import contextlib
 import json
@@ -12,7 +13,7 @@ import time
 
 from bake.shared import paths
 from tools import play_story
-from tools.play_server import attendance, joined, stand_in, way_in, wire
+from tools.play_server import attendance, exact, joined, stand_in, way_in, wire
 from tools.play_server.reactions import Reactions
 from tools.play_server.relay import Relay
 
@@ -25,8 +26,9 @@ READY_S = 3600
 GAME_PORT = 4242
 FIRST = -1
 COMMAND_S = 240
+EXACT_S = 5
 LINE_LIMIT = 1 << 26
-READING = ("state", "look", "engine", "log", "read", "reads", "placed", "lands", "is", "isnt", "has", "above", "buttons", "windows", "find", "shot", "wait", "follow", "unfollow", "about", "errors", "frames", "dialogs", "story", "moment", "save", "rooms")
+READING = ("state", "look", "engine", "log", "read", "reads", "placed", "lands", "is", "isnt", "has", "above", "buttons", "windows", "find", "shot", "wait", "follow", "unfollow", "about", "errors", "frames", "dialogs", "story", "moment", "save", "rooms", "wire", "exact")
 NOBODY = "nobody attends: the player types `tools/play_server.py attend --character=NAME` in their own terminal first"
 
 
@@ -45,7 +47,9 @@ class PlayServer:
         self.login_file = login_file
         self.token = secrets.token_hex(16)
         self.drive_port = port or (GAME_PORT if world == JOINED else way_in.free_port())
-        self.record = wire.Record(os.path.join(folder, "wire.jsonl"))
+        self.record = wire.Record(os.path.join(folder, "wire.jsonl"), exact.Exact(os.path.join(folder, "bytes.jsonl")))
+        self.in_game = exact.Exact(os.path.join(folder, "bytes-game.jsonl"))
+        self.splits = {}
         self.upstream = upstream or (Relay(session=name) if world == "mume" else joined.Joined() if world == JOINED else stand_in.StandIn(os.path.join(ROOT, "data", "map")))
         self.process, self.driver, self.waiting, self.number = None, None, {}, 0
         self.ready, self.stopped = asyncio.Event(), asyncio.Event()
@@ -113,6 +117,28 @@ class PlayServer:
             told["after"] = self.last_heard
         self.record.add("core", told)
 
+    def wired(self, told):
+        self.in_game.keep({key: value for key, value in told.items() if key != "n"})
+        if self.world != JOINED:
+            return
+        way = told["from"]
+        if told["at"] == 0 or way not in self.splits:
+            self.splits[way] = wire.Splitter()
+        for kind, value in self.splits[way].feed(base64.b64decode(told["bytes"])):
+            self.record.add("mume" if way == exact.FROM_MUME else "client", wire.describe(kind, value))
+
+    async def same_bytes(self):
+        if self.world != "stand-in":
+            raise PlayError("only the stand-in's bytes are the game's own: the relay turns MUME's compression off")
+        deadline = time.monotonic() + EXACT_S
+        while True:
+            told, wrong = exact.compare(self.record.exact.path, self.in_game.path)
+            if not wrong:
+                return told
+            if time.monotonic() > deadline:
+                raise PlayError(wrong)
+            await asyncio.sleep(0.2)
+
     async def launch(self):
         login = self.login_file
         if self.world == "stand-in":
@@ -160,6 +186,7 @@ class PlayServer:
 
     async def on_game(self, reader, writer):
         self.record.add("server", {"client": "connected"})
+        self.record.exact.connected()
         try:
             await self.upstream.serve(reader, writer, self.record)
         except (OSError, TimeoutError, ValueError) as error:
@@ -175,7 +202,7 @@ class PlayServer:
             self.not_let_in("no game lets a client in on port %d: is one running with Settings, Connection & Proxy, Let another client connect?" % self.drive_port)
             return
         if joining:
-            way.ask(FIRST, "flow", "on")
+            way.ask(FIRST, "flow", "all")
             way.ask(FIRST, "about")
         else:
             way.ask(FIRST, "own", self.token)
@@ -194,6 +221,8 @@ class PlayServer:
     def hear_game(self, package, message, joining):
         if package == way_in.FLOW:
             self.flowed(message)
+        elif package == way_in.WIRE:
+            self.wired(message)
         elif package == way_in.READY:
             self.let_in(message)
         elif package == way_in.ANSWER and message.get("id") in self.waiting:
@@ -276,6 +305,8 @@ class PlayServer:
             if self.world == "mume" and self.present() is None:
                 raise PlayError(NOBODY)
             return {}
+        if word == "exact":
+            return await self.same_bytes()
         if word == "placed":
             return {"placed": self.placed(self.mark)}
         if word == "lands":
@@ -468,6 +499,7 @@ class PlayServer:
         with contextlib.suppress(FileNotFoundError):
             os.remove(socket_path(self.name))
         self.record.close()
+        self.in_game.close()
         self.stopped.set()
 
 

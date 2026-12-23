@@ -37,11 +37,14 @@ signal package_received(package: String, payload: Variant)
 signal package_judged(package: String, body: String, why_dropped: String)
 signal package_read(package: String)
 signal package_sent(package: String, payload: Variant)
+signal wire_passed(way: String, at: int, bytes: PackedByteArray)
 ## Speech as MUME's GMCP gives it, Comm.Channel.Text: the channel, who spoke and what was said.
 signal channel_text(payload: Dictionary)
 ## The rooms this character has seen for themselves: Room.Known.List, .Add or .Updated, by name.
 signal rooms_known(package: String, payload: Variant)
 
+const FROM_MUME: String = "mume"
+const TO_MUME: String = "sent"
 const DEFAULT_URL: String = "ws://127.0.0.1:4243"
 
 ## Modules we subscribe to. MMapper.* are MMapper's own; the rest are MUME's, relayed
@@ -108,6 +111,7 @@ var transport: LinkTransport = null
 var map: MapCatalogue = null
 ## The one gate every package passes before a reader sees it (receive_package()); its counts are the session's drops.
 var decoder := ProtocolDecoder.new()
+var _keeps_wire: bool = false
 
 func _init() -> void:
 	FrameMarks.place(self, FrameMarks.LINK)
@@ -125,6 +129,7 @@ func use_transport(next: LinkTransport) -> void:
 		transport.link = null
 	transport = next
 	transport.link = self
+	transport.keep_wire(_keeps_wire)
 	if map != null:
 		transport.use_map(map)
 
@@ -172,6 +177,14 @@ func send_command(text: String) -> bool:
 		return false
 	send_package(Protocol.MMAPPER_INPUT_COMMAND, {"text": text})
 	return true
+
+func keep_wire(on: bool) -> void:
+	_keeps_wire = on
+	if transport != null:
+		transport.keep_wire(on)
+
+func no_wire() -> String:
+	return current_transport().no_wire()
 
 func send_package(package: String, payload: Variant = null) -> void:
 	if not is_open():

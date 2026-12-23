@@ -26,6 +26,15 @@ std::string utf8(const String &text) {
 String from_utf8(const std::string &text) {
 	return String::utf8(text.data(), static_cast<int64_t>(text.size()));
 }
+
+PackedByteArray packed(const std::string &bytes) {
+	PackedByteArray out;
+	out.resize(static_cast<int64_t>(bytes.size()));
+	if (!bytes.empty()) {
+		memcpy(out.ptrw(), bytes.data(), bytes.size());
+	}
+	return out;
+}
 } // namespace
 
 MumeCoreGodot::MumeCoreGodot() {}
@@ -117,15 +126,23 @@ void MumeCoreGodot::feed_from_mud(const PackedByteArray &bytes) {
 
 PackedByteArray MumeCoreGodot::take_to_mud() {
 	return guarded("take_to_mud", PackedByteArray(), [this]() {
-		PackedByteArray out;
+		auto *c = get_core();
+		return c != nullptr ? packed(c->takeToMud()) : PackedByteArray();
+	});
+}
+
+void MumeCoreGodot::keep_from_mud(bool keep) {
+	guarded("keep_from_mud", [this, keep]() {
 		if (auto *c = get_core()) {
-			const std::string bytes = c->takeToMud();
-			out.resize(static_cast<int64_t>(bytes.size()));
-			if (!bytes.empty()) {
-				memcpy(out.ptrw(), bytes.data(), bytes.size());
-			}
+			c->keepFromMud(keep);
 		}
-		return out;
+	});
+}
+
+PackedByteArray MumeCoreGodot::take_from_mud() {
+	return guarded("take_from_mud", PackedByteArray(), [this]() {
+		auto *c = get_core();
+		return c != nullptr ? packed(c->takeFromMud()) : PackedByteArray();
 	});
 }
 
@@ -241,6 +258,8 @@ void MumeCoreGodot::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("connection_failed", "reason"), &MumeCoreGodot::connection_failed);
 	ClassDB::bind_method(D_METHOD("feed_from_mud", "bytes"), &MumeCoreGodot::feed_from_mud);
 	ClassDB::bind_method(D_METHOD("take_to_mud"), &MumeCoreGodot::take_to_mud);
+	ClassDB::bind_method(D_METHOD("keep_from_mud", "keep"), &MumeCoreGodot::keep_from_mud);
+	ClassDB::bind_method(D_METHOD("take_from_mud"), &MumeCoreGodot::take_from_mud);
 	ClassDB::bind_method(D_METHOD("take_close_request"), &MumeCoreGodot::take_close_request);
 	ClassDB::bind_method(D_METHOD("send_from_frontend", "name", "json"), &MumeCoreGodot::send_from_frontend);
 	ClassDB::bind_method(D_METHOD("type_line", "line"), &MumeCoreGodot::type_line);

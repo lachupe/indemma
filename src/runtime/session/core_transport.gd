@@ -19,6 +19,7 @@ var sync_state: String = ""
 
 var _link_thread: LinkThread = null
 var _active: bool = false
+var _keeps_wire: bool = false
 var _generation: int = 0
 var _sync_job: SyncMap.Job = null
 var _sync_path: String = ""
@@ -50,6 +51,7 @@ func open(_url: String) -> void:
 	if _link_thread == null:
 		_link_thread = LinkThread.new(clock)
 		_link_thread.start()
+		_link_thread.ask(LinkThread.Ask.KEEP_WIRE, [_keeps_wire])
 	_link_thread.clock = clock
 	_link_thread.purge()
 	_generation += 1
@@ -84,6 +86,17 @@ func send(package: String, payload: Variant) -> void:
 	if _link_thread == null or not _active:
 		return
 	_link_thread.ask(LinkThread.Ask.SEND, [package, "" if payload == null else JSON.stringify(payload)])
+
+func keep_wire(on: bool) -> void:
+	_keeps_wire = on
+	if _link_thread != null:
+		_link_thread.ask(LinkThread.Ask.KEEP_WIRE, [on])
+
+func no_wire() -> String:
+	var missing: String = unavailable()
+	if not missing.is_empty():
+		return missing
+	return "" if ClassDB.class_has_method(NATIVE_CLASS, &"take_from_mud") else "the built core is older than the game: it does not give MUME's bytes"
 
 func poll() -> void:
 	_poll_sync()
@@ -165,6 +178,9 @@ func _deliver(budget: bool) -> void:
 					link.transport_closed(str(told[2]))
 			LinkThread.Told.SYNC:
 				sync_state = str(told[2])
+			LinkThread.Told.WIRE:
+				if _active and link != null:
+					link.wire_passed.emit(str(told[2]), int(told[3]), told[4] as PackedByteArray)
 			LinkThread.Told.WRITTEN:
 				written.append_array(told[2] as PackedByteArray)
 	if budget and _active and _link_thread.waiting() > 0:

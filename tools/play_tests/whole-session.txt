@@ -35,6 +35,9 @@ rent leaves the game
   send rent
   expect Account>
   is 10s session.playing false
+the game heard and sent the stand-in's bytes exactly, unpacked
+  world raw e920ffff010d0a
+  exact
 a dropped link is noticed
   world drop-link
   is 10s link.state disconnected

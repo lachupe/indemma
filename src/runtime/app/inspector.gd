@@ -2,6 +2,7 @@ class_name Inspector
 extends Node
 
 signal flowed(entry: Dictionary)
+signal wired(entry: Dictionary)
 
 const DEPTH_MOST: int = 4
 const ENTRIES_MOST: int = 200
@@ -12,6 +13,7 @@ const NODES_A_FRAME: int = 2000
 const PHRASE_LEAST: int = 4
 const NAME_LEAST: int = 3
 const QUOTED_DEEP: int = 4
+const REST_MOST_MSEC: int = 500
 const FOLDER: String = "user://inspector"
 const NAME_LETTERS: String = "abcdefghijklmnopqrstuvwxyz0123456789_-"
 const NAME_MOST: int = 40
@@ -40,6 +42,9 @@ var _worst_usec: int = 0
 var _all_usec: int = 0
 var _all_frames: int = 0
 var _slow_frame: int = -1
+var _rest: PackedByteArray = []
+var _rest_at: int = 0
+var _rest_since: int = 0
 
 func _init(contexts: Contexts) -> void:
 	ports = contexts
@@ -52,7 +57,8 @@ func _init(contexts: Contexts) -> void:
 		"errors": func(_args: String) -> Dictionary: return {"errors": Array(error_ring.entries()), "older_dropped": error_ring.dropped()},
 		"frames": func(_args: String) -> Dictionary: return frames(),
 		"dialogs": func(args: String) -> Dictionary: return {"dialogs": open_windows(args)},
-		"story": func(args: String) -> Dictionary: return {"story": record.since(args.to_float() if args.is_valid_float() else 60.0), "recording": recording},
+		"story": func(args: String) -> Dictionary: return {"story": record.since(seconds_of(args)).map(WireBytes.readable), "recording": recording},
+		"wire": wire,
 		"moment": keep_moment,
 		"save": save,
 	}
@@ -99,13 +105,16 @@ func start_recording(wanted: bool, by: StringName) -> void:
 		return
 	recording = on
 	set_process(on)
-	for pair: Array in [[ports.session.link_now().package_judged, judged], [ports.session.link_now().package_read, read_through], [ports.session.link_now().package_sent, sent]]:
+	for pair: Array in [[ports.session.link_now().package_judged, judged], [ports.session.link_now().package_read, read_through], [ports.session.link_now().package_sent, sent],
+			[ports.session.link_now().wire_passed, pass_wire]]:
 		var told: Signal = pair[0]
 		var heard: Callable = pair[1]
 		if on:
 			told.connect(heard)
 		else:
 			told.disconnect(heard)
+	ports.session.link_now().keep_wire(on)
+	_rest.clear()
 	_frame_usec = 0
 	_worst_usec = 0
 	_all_usec = 0
@@ -123,6 +132,8 @@ func _process(_delta: float) -> void:
 	FrameBudget.begin(&"session.inspector")
 	var from: int = Time.get_ticks_usec()
 	settle()
+	if not _rest.is_empty() and Time.get_ticks_msec() - _rest_since > REST_MOST_MSEC:
+		tell_rest()
 	note_slow_frame()
 	_frame_usec += Time.get_ticks_usec() - from
 	_worst_usec = maxi(_worst_usec, _frame_usec)
@@ -162,6 +173,51 @@ func sent(package: String, payload: Variant) -> void:
 		return
 	tell("client", {"package": package, "payload": cut(JSON.stringify(payload), PAYLOAD_MOST)})
 	_frame_usec += Time.get_ticks_usec() - from
+
+func pass_wire(way: String, at: int, bytes: PackedByteArray) -> void:
+	var from: int = Time.get_ticks_usec()
+	settle()
+	if way == MumeLink.FROM_MUME:
+		if not _rest.is_empty() and _rest_at + _rest.size() == at:
+			at = _rest_at
+			bytes = _rest + bytes
+			_rest.clear()
+		tell_rest()
+		var held: int = WireBytes.begun(bytes, hidden())
+		_rest = bytes.slice(bytes.size() - held)
+		_rest_at = at + bytes.size() - held
+		_rest_since = Time.get_ticks_msec()
+		bytes = bytes.slice(0, bytes.size() - held)
+	tell_wire(way, at, bytes)
+	_frame_usec += Time.get_ticks_usec() - from
+
+func tell_rest() -> void:
+	var rest: PackedByteArray = _rest.duplicate()
+	_rest.clear()
+	tell_wire(MumeLink.FROM_MUME, _rest_at, rest)
+
+func tell_wire(way: String, at: int, bytes: PackedByteArray) -> void:
+	if bytes.is_empty():
+		return
+	var clean: PackedByteArray = WireBytes.cleaned(bytes, hidden())
+	if way == MumeLink.TO_MUME:
+		clean = WireBytes.without_login(clean)
+		if not ports.session.remote_echo():
+			clean = WireBytes.without_typed(clean)
+	var told: Dictionary = {"at": at, "bytes": Marshalls.raw_to_base64(clean)}
+	if clean != bytes:
+		told["masked"] = true
+		told["size"] = bytes.size()
+	wired.emit(record.add(way, told, str(told["bytes"]).length()))
+
+static func seconds_of(args: String) -> float:
+	return args.to_float() if args.is_valid_float() else 60.0
+
+func wire(args: String) -> Dictionary:
+	var why: String = ports.session.link_now().no_wire()
+	if not why.is_empty():
+		return failed(why)
+	return {"wire": record.since(seconds_of(args)).filter(func(entry: Dictionary) -> bool: return entry.has("bytes")).map(WireBytes.readable), "recording": recording}
 
 func settle() -> void:
 	var now: Dictionary = state()
@@ -365,11 +421,22 @@ func save(label: String) -> Dictionary:
 static func write_moment(folder: String, kept: Array, told: Dictionary[String, Dictionary], secrets: Array[PackedStringArray]) -> bool:
 	var lines: PackedStringArray = []
 	for entry: Dictionary in kept:
-		lines.append(without(JSON.stringify(entry), secrets))
+		lines.append(JSON.stringify(cleaned_again(entry, secrets)) if entry.has("bytes") else without(JSON.stringify(entry), secrets))
 	var written: bool = IoQueue.write_replace(folder.path_join("wire.jsonl"), "\n".join(lines) + "\n")
 	for word: String in told:
 		written = written and IoQueue.write_replace(folder.path_join(word + ".json"), JsonFile.text(told[word], JsonFile.Style.TAB, false))
 	return written
+
+static func cleaned_again(entry: Dictionary, secrets: Array[PackedStringArray]) -> Dictionary:
+	var bytes: PackedByteArray = Marshalls.base64_to_raw(str(entry["bytes"]))
+	var clean: PackedByteArray = WireBytes.cleaned(bytes, secrets)
+	if clean == bytes:
+		return entry
+	var told: Dictionary = {"size": bytes.size()}
+	told.merge(entry)
+	told["bytes"] = Marshalls.raw_to_base64(clean)
+	told["masked"] = true
+	return told
 
 func state() -> Dictionary:
 	var readers: SessionReaders = ports.session.readers

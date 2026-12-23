@@ -8,6 +8,7 @@ import ssl
 import time
 
 from tools.play_server import attendance, wire
+from tools.play_server.exact import FROM_MUME, TO_MUME
 
 HOST, PORT = "mume.org", 4242
 LINES_PER_WINDOW, WINDOW_S = 20, 10.0
@@ -60,6 +61,12 @@ class Guard:
             for word, instead in self.private.items():
                 shown["text"] = re.sub(r"(?i)(?<!\w)%s(?!\w)" % re.escape(word), instead, shown["text"])
         return shown
+
+    def recorded_bytes(self, data):
+        if self.phase != "playing":
+            for word, instead in self.private.items():
+                data = re.sub(rb"(?i)(?<!\w)%s(?!\w)" % re.escape(word.encode("utf-8")), instead.encode("utf-8"), data)
+        return data
 
     def sent(self, line):
         if self.shown(line) != line and line.strip():
@@ -203,11 +210,12 @@ class Relay:
                 if not data:
                     break
                 self.heard_at = time.monotonic()
+                self.record.passed(FROM_MUME, data, self.guard.recorded_bytes(data))
                 for kind, value in inbound.feed(data):
                     self.record.add("mume", self.guard.recorded(wire.describe(kind, value)))
                     self.guard.heard(kind, value)
                     if kind == "option" and value == (wire.WILL, wire.MCCP2):
-                        self.upstream.write(wire.option(wire.DONT, wire.MCCP2))
+                        self.give(wire.option(wire.DONT, wire.MCCP2))
                         continue
                     if self.client is not None and not self.client.is_closing():
                         self.client.write(wire.encode(kind, value))
@@ -238,7 +246,11 @@ class Relay:
                 return
         self.record.add("client", wire.describe(kind, value))
         if self.upstream is not None:
-            self.upstream.write(wire.encode(kind, value))
+            self.give(wire.encode(kind, value))
+
+    def give(self, data, shown=None):
+        self.record.passed(TO_MUME, data, shown)
+        self.upstream.write(data)
 
     def refuse(self, shown, why, who):
         self.refused += 1
@@ -256,7 +268,7 @@ class Relay:
             return why
         self.record.add(who, {"text": shown + "\r\n"})
         self.guard.sent(words)
-        self.upstream.write(wire.text(words + "\r\n"))
+        self.give(wire.text(words + "\r\n"), wire.text(shown + "\r\n"))
         return ""
 
     def passes(self, words):

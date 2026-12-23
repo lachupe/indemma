@@ -22,6 +22,7 @@ var failed: bool = false
 var _noise := CoreNoise.new()
 ## Each package the router delivered: [package, payload].
 var seen: Array[Array] = []
+var wire: Array[Array] = []
 
 ## Counts the warnings and errors while the library is hidden.
 class CoreNoise extends Logger:
@@ -80,6 +81,9 @@ func with_core() -> void:
 	check(has(Protocol.MMAPPER_LOG_RULES), "subscribing replays Log.Rules")
 	seen.clear()
 
+	check(link.no_wire().is_empty(), "the core gives MUME's own bytes: %s" % link.no_wire())
+	link.wire_passed.connect(func(way: String, at: int, bytes: PackedByteArray) -> void: wire.append([way, at, bytes]))
+	link.keep_wire(true)
 	transport.feed_from_mud(Bytes.will_gmcp())
 	transport.flush()
 	var said: String = transport.written.get_string_from_ascii()
@@ -89,6 +93,7 @@ func with_core() -> void:
 	check(said.contains("MUME.Client.XML"), "the core asks MUME for XML")
 	check(has(Protocol.MMAPPER_SESSION_STATE, "\"upstream\":\"connected\""), "Session.State says MUME is connected")
 	seen.clear()
+	var greeted: PackedByteArray = transport.written.duplicate()
 	transport.written.clear()
 
 	var session: PackedByteArray = Bytes.session(12345)
@@ -96,6 +101,12 @@ func with_core() -> void:
 		transport.feed_from_mud(session.slice(i, mini(i + 37, session.size())))
 	transport.clock.advance(0.4)
 	transport.flush()
+	check(passed(MumeLink.FROM_MUME) == Bytes.will_gmcp() + session, "MUME's bytes come through exact and in their places")
+	check(passed(MumeLink.TO_MUME) == greeted + transport.written, "and so do those to MUME")
+	link.keep_wire(false)
+	transport.feed_from_mud(Bytes.prompt())
+	transport.flush()
+	check(passed(MumeLink.FROM_MUME) == Bytes.will_gmcp() + session, "none while nobody asks")
 	check(has(Protocol.MMAPPER_TERMINAL_OUTPUT, "The Prancing Pony"), "Terminal.Output carries the room's text")
 	var position: Array = first(Protocol.MMAPPER_MAP_POSITION)
 	check(not position.is_empty() and MumeLink.server_id(position[1] as Dictionary) == 12345,
@@ -124,6 +135,15 @@ func with_core() -> void:
 	check(link.state == "disconnected" and not link.is_open(), "closed by the player: disconnected")
 	link.queue_free()
 	await process_frame
+
+func passed(way: String) -> PackedByteArray:
+	var bytes: PackedByteArray = []
+	for piece: Array in wire:
+		if piece[0] != way:
+			continue
+		check(int(piece[1]) == bytes.size(), "%s: a piece stands at %d, not %d" % [way, piece[1], bytes.size()])
+		bytes.append_array(piece[2] as PackedByteArray)
+	return bytes
 
 func has(package: String, needle: String = "") -> bool:
 	for entry: Array in seen:

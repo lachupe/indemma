@@ -5749,7 +5749,7 @@
   },
   {
    "id": "client.inspector",
-   "sees": "what a tool may look at and do in the running game: `#inspect` reads, `#drive` works the client as hands do, typed or beside the text of a connected client (GMCP, Indemma.Do); set and call only with Player scripts on, which nobody switches on while a client is connected; the record of the last ten minutes runs with the developer options or while a client hears it, pass phrase and account name masked (FEAT.720, FEAT.737)",
+   "sees": "what a tool may look at and do in the running game: `#inspect` reads, `#drive` works the client as hands do, typed or beside the text of a connected client (GMCP, Indemma.Do); set and call only with Player scripts on, which nobody switches on while a client is connected; the record of the last ten minutes, MUME's own bytes in it, runs with the developer options or while a client hears it, pass phrase and account name masked (FEAT.720, FEAT.737, FEAT.744)",
    "stage": "game runtime",
    "owner": "src/runtime/app/game_hands.gd:GameHands",
    "record": "",

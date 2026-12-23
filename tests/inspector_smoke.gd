@@ -37,7 +37,7 @@ func read_visitor() -> void:
 		var fields: Variant = JSON.parse_string(message[1])
 		if fields is Dictionary:
 			var told: Dictionary = fields
-			heard.append({"flow": told} if message[0] == GameHands.FLOW else told)
+			heard.append({"flow": told} if message[0] == GameHands.FLOW else {"wire": told} if message[0] == GameHands.WIRE else told)
 	telnet.messages.clear()
 
 func wait_until(met: Callable, seconds: float) -> bool:
@@ -177,6 +177,7 @@ func run() -> void:
 	app.console.write_notice("Characters in account Quillon")
 	await settle()
 	check(JSON.stringify(app.inspector.record.entries).contains("Quillon"), "a name not known yet stands in the record")
+	await bytes_pass()
 	app.inspector.keep_private("zanzibar-rest", true)
 	check(not JSON.stringify(app.inspector.masked({"text": "zanzibar-rest"})).contains("rest"), "a phrase that holds the account's name is masked whole")
 	link.feed([[Protocol.MMAPPER_ACCOUNT_CHARS, {"account": "Quillon", "characters": []}]])
@@ -191,7 +192,12 @@ func run() -> void:
 	check(FileAccess.file_exists(folder.path_join("wire.jsonl")), "the record is saved: %s" % [saved])
 	for file: String in DirAccess.get_files_at(folder):
 		var kept: String = FileAccess.get_file_as_string(folder.path_join(file))
-		for secret: String in ["horse", "Zanzibar", "Quillon", "swordfish"]:
+		for line: String in kept.split("\n"):
+			var row: Variant = JSON.parse_string(line) if line.contains("\"bytes\"") and file == "wire.jsonl" else null
+			if row is Dictionary and row.has("bytes"):
+				kept += WireBytes.spelled(Marshalls.base64_to_raw(str(row["bytes"])))
+		check(file != "wire.jsonl" or kept.contains("Seen before its name was known: <account>"), "%s: a name learnt later is masked in the bytes too" % file)
+		for secret: String in ["horse", "Zanzibar,", "Quillon", "swordfish"]:
 			check(not kept.contains(secret), "%s does not hold %s" % [file, secret])
 		DirAccess.remove_absolute(folder.path_join(file))
 	DirAccess.remove_absolute(folder)
@@ -247,6 +253,45 @@ func changed_with_scripts() -> void:
 	check(await refused("call", "commands.scripts.switch [false]") and await refused("call", "client_port.close"), "but neither the scripts nor the way in")
 	app.commands.scripts.allowed = false
 	app.hud.hints.hold_seconds = was
+
+func wired(way: String) -> PackedByteArray:
+	var bytes: PackedByteArray = []
+	for message: Dictionary in heard:
+		if message.has("wire") and message["wire"]["from"] == way:
+			bytes.append_array(Marshalls.base64_to_raw(str(message["wire"]["bytes"])))
+	return bytes
+
+func bytes_pass() -> void:
+	check(await refused("flow", "mume") and await refused("flow", "sideways"), "without the built-in core there are no bytes of MUME's to tell")
+	check(not str((await ask("flow", "all")).get("no_wire", "")).is_empty(), "and the whole flow says so")
+	heard.clear()
+	var odd: PackedByteArray = [0xE9, 0xFF, 0xFF, 0, 27, 0x5B, 0x6D, 13, 10, 0xFF, 0xF9]
+	link.wire_passed.emit(MumeLink.FROM_MUME, 0, odd)
+	link.wire_passed.emit(MumeLink.FROM_MUME, odd.size(), "Zanzi".to_utf8_buffer())
+	await settle(2)
+	check(wired(MumeLink.FROM_MUME) == PackedByteArray() or not wired(MumeLink.FROM_MUME).get_string_from_ascii().contains("Zanz"), "half a name waits for its rest")
+	link.wire_passed.emit(MumeLink.FROM_MUME, odd.size() + 5, "bar, ZANZIBAR, Zanzibars x".to_utf8_buffer())
+	check(await wait_until(func() -> bool: return wired(MumeLink.FROM_MUME) == odd + "<account>, <account>, Zanzibars x".to_utf8_buffer(), 3.0),
+		"MUME's bytes are told exact but for the account's name: %s" % WireBytes.spelled(wired(MumeLink.FROM_MUME)))
+	var pieces: Array[Dictionary] = heard.filter(func(message: Dictionary) -> bool: return message.has("wire"))
+	check(pieces.size() == 2 and int(pieces[0]["wire"]["at"]) == 0 and not pieces[0]["wire"].has("masked")
+		and int(pieces[1]["wire"]["at"]) == odd.size() and int(pieces[1]["wire"]["size"]) == 31 and pieces[1]["wire"]["masked"], "a masked piece keeps its place and size: %s" % [pieces])
+	link.wire_passed.emit(MumeLink.FROM_MUME, 100, "ends with a Z".to_utf8_buffer())
+	check(await wait_until(func() -> bool: return wired(MumeLink.FROM_MUME).get_string_from_utf8().ends_with("ends with a Z"), 3.0) or wired(MumeLink.FROM_MUME).slice(-13) == "ends with a Z".to_utf8_buffer(),
+		"what only began like a name is told by itself")
+	var login: PackedByteArray = TelnetLines.message("Char.Login", {"name": "someone", "password": "never typed here"})
+	link.wire_passed.emit(MumeLink.TO_MUME, 0, "look\r\n".to_utf8_buffer() + login + "say correct\"horse\\battery\r\n".to_utf8_buffer())
+	link.feed([["MMapper.Session.State", {"role": "driving", "upstream": "connected", "game": "playing", "echo": false, "trade": 1}]])
+	link.wire_passed.emit(MumeLink.TO_MUME, 200, PackedByteArray([0xFF, 0xF1]) + "abc\r\n".to_utf8_buffer())
+	link.feed([["MMapper.Session.State", {"role": "driving", "upstream": "connected", "game": "playing", "echo": true, "trade": 1}]])
+	await wait_until(func() -> bool: return wired(MumeLink.TO_MUME).size() > 60, 3.0)
+	var sent: String = WireBytes.spelled(wired(MumeLink.TO_MUME))
+	check(sent == "look\\r\\n[SB GMCP Char.Login <pass phrase>]say <pass phrase>\\r\\n[IAC 241]<pass phrase>\\r\\n", "no pass phrase is in what went to MUME: %s" % sent)
+	var story: String = JSON.stringify(await ask("story"))
+	check(story.contains("[SB GMCP Char.Login") and not story.contains("never typed") and not story.contains("\"bytes\""), "the story spells the bytes out")
+	check(bool((await ask("flow", "on")).get("ok", false)) and not app.inspector.wired.is_connected(app.game_hands.pass_wire), "the bytes stop when they are not asked for")
+	link.wire_passed.emit(MumeLink.FROM_MUME, 300, "Seen before its name was known: Quillon".to_utf8_buffer())
+	await settle()
 
 func commands_typed() -> void:
 	app.commands.run_typed("#drive buttons")

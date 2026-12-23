@@ -4,6 +4,7 @@ extends RefCounted
 const ABOUT: String = "#inspect WHAT [ARGS]: what the client knows and shows, read and never changed, with the link down too:" \
 	+ " about · state · look PATH (#inspect look readers.vitals) · find WORD · errors · frames · dialogs [WORD]" \
 	+ " · story [SECONDS] (what came and what it changed, while it is recorded: Developer options on, or a script's on_flow)" \
+	+ " · wire [SECONDS] (MUME's own bytes both ways, telnet and all, spelled out; recorded as the story is)" \
 	+ " · moment NAME (keeps the story so far) · save NAME (writes it all to a folder)"
 const ROWS_MOST: int = 200
 const ROW_LONGEST: int = 1000

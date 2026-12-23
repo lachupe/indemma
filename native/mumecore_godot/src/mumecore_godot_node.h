@@ -54,6 +54,8 @@ public:
 	void connection_failed(const String &reason);
 	void feed_from_mud(const PackedByteArray &bytes);
 	PackedByteArray take_to_mud();
+	void keep_from_mud(bool keep);
+	PackedByteArray take_from_mud();
 	bool take_close_request();
 
 	// The caller as the driving frontend.

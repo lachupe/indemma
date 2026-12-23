@@ -1,8 +1,8 @@
 class_name LinkThread
 extends RefCounted
 
-enum Ask { OPEN, CLOSE, SEND, SYNC, FEED, MUD_CLOSED, HOLD, CALL, FENCE }
-enum Told { PACKAGE, CLOSED, SYNC, WRITTEN }
+enum Ask { OPEN, CLOSE, SEND, SYNC, FEED, MUD_CLOSED, HOLD, CALL, FENCE, KEEP_WIRE }
+enum Told { PACKAGE, CLOSED, SYNC, WRITTEN, WIRE }
 
 const IDLE_USEC: int = 1000
 
@@ -33,6 +33,8 @@ var _mud_open: bool = false
 var _write_error: Error = OK
 var _reports_faults: bool = false
 var _sync_path: String = ""
+var _keeps_wire: bool = false
+var _passed: Dictionary[String, int] = {}
 
 func _init(session_clock: SessionClock) -> void:
 	clock = session_clock
@@ -171,6 +173,8 @@ func _handle(entry: Array) -> void:
 			if _core != null:
 				_core.call(&"send_from_frontend", str(entry[1]), str(entry[2]))
 				_write_to_mud()
+		Ask.KEEP_WIRE:
+			_keep_wire(bool(entry[1]))
 		Ask.SYNC:
 			_sync_path = str(entry[1])
 			_load_sync()
@@ -179,7 +183,7 @@ func _handle(entry: Array) -> void:
 				if not _mud_open:
 					_mud_open = true
 					_core.call(&"connected")
-				_core.call(&"feed_from_mud", entry[1] as PackedByteArray)
+				_feed(entry[1] as PackedByteArray)
 		Ask.MUD_CLOSED:
 			if _core != null and _active:
 				_ended(str(entry[1]))
@@ -202,6 +206,7 @@ func _open(generation: int, host: String, port: int, use_tls: bool, tls_options:
 		return
 	_drop_stream()
 	_discard()
+	_passed.clear()
 	_active = true
 	if not connect:
 		return
@@ -219,6 +224,7 @@ func _make_core() -> String:
 		_core = null
 		return "the embedded core could not be made (one per process)"
 	_reports_faults = _core.has_method(&"take_fault")
+	_keep_wire(_keeps_wire)
 	_load_sync()
 	return ""
 
@@ -235,6 +241,8 @@ func _discard() -> void:
 	_core.call(&"take_to_mud")
 	_core.call(&"take_close_request")
 	_core.call(&"take_packages")
+	if _keeps_wire:
+		_core.call(&"take_from_mud")
 	if _reports_faults:
 		_core.call(&"take_fault")
 
@@ -266,6 +274,8 @@ func _write_to_mud() -> void:
 	var out: PackedByteArray = _core.call(&"take_to_mud")
 	if out.is_empty() or not _mud_open:
 		return
+	if _keeps_wire:
+		_note_wire(MumeLink.TO_MUME, out)
 	var peer: StreamPeer = _peer()
 	if peer == null:
 		_tell([Told.WRITTEN, _generation, out])
@@ -370,8 +380,27 @@ func _poll_stream() -> bool:
 	if int(got[0]) != OK:
 		_ended("the read from MUME failed (error %d)" % int(got[0]))
 		return false
-	_core.call(&"feed_from_mud", got[1] as PackedByteArray)
+	_feed(got[1] as PackedByteArray)
 	return true
+
+func _feed(bytes: PackedByteArray) -> void:
+	_core.call(&"feed_from_mud", bytes)
+	if _keeps_wire:
+		_note_wire(MumeLink.FROM_MUME, _core.call(&"take_from_mud") as PackedByteArray)
+
+func _keep_wire(on: bool) -> void:
+	if on != _keeps_wire:
+		_passed.clear()
+	_keeps_wire = on and ClassDB.class_has_method(CoreTransport.NATIVE_CLASS, &"take_from_mud")
+	if _core != null and ClassDB.class_has_method(CoreTransport.NATIVE_CLASS, &"take_from_mud"):
+		_core.call(&"keep_from_mud", _keeps_wire)
+
+func _note_wire(way: String, bytes: PackedByteArray) -> void:
+	if bytes.is_empty():
+		return
+	var at: int = _passed.get(way, 0)
+	_passed[way] = at + bytes.size()
+	_tell([Told.WIRE, _generation, way, at, bytes])
 
 func _peer() -> StreamPeer:
 	if _tls != null:

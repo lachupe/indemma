@@ -20,6 +20,7 @@ Its interface: buttons [WORDS] | press WORDS | click X Y | rclick X Y | key Ctrl
 Inside the engine: look [PATH] | set PATH VALUE | call PATH [ARGUMENTS] | engine | follow PATH | unfollow PATH
               (a PATH starts at the game's MapExplorer: readers.vitals.vitals.hp)
 The data flow: watch [since=N] [from=mume|core|engine|client|guard|server|test|note] [holds=WORD] [limit=N] | status
+              wire [SECONDS] (the bytes as the game heard and sent them, spelled out) | exact (are they the stand-in's, byte for byte?)
               feed PACKAGE JSON (as if the core had made it) | hold | step [N] | go
 The screen: placed (each line of MUME's and the tabs it landed in) | lands [2s] TAB[,TAB] WORDS | lands nowhere WORDS
             read [WINDOW] (the words in the open windows) | reads [5s] WINDOW WORDS

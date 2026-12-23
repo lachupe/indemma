@@ -339,6 +339,9 @@ switch, the cap on sends) answers who waits for a value with a fault.
 `Inspector.ask()`: reading words only. A script's `on_flow(handler)` hears `Inspector.flowed`; the record runs while anyone
 wants it (`Inspector.start_recording(wanted, by)`: the developer options, a connected client that hears the flow, the scripts). `Inspector.unheard(act)` keeps what an answer or
 an `on_flow` handler shows out of the record, or the record would tell of itself without end.
+While the record runs it also holds MUME's own bytes, both ways and exact but for what is masked (FEAT.744): the core gives them
+(`MumeLink.wire_passed`, only with the built-in core), `Inspector.pass_wire()` masks them (`WireBytes`) and `#inspect wire [SECONDS]` spells them out.
+A script's `on_flow` does not hear them; a connected client asks with `flow mume` or `flow all`.
 `#drive WHAT [ARGS]` (`GameHands`, FEAT.737) works the client as hands do: press, click, key, type, a picture, hold and step the
 link. Its acting words are taken from a line typed by hand, or while Player scripts are on; `set` and `call` always need Player
 scripts. A connected client asks the same words beside its text, as GMCP `Indemma.Do`
