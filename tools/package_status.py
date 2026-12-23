@@ -35,6 +35,9 @@ QUEUE_WAIT = re.compile(r'^land\.sh: waiting in the landing queue (?:\(no worktr
 QUEUE_ENDS = ('land.sh: first in the landing queue', 'land.sh: the landing queue was not free within')
 STEP = re.compile(r'^== (\d\d:\d\d) (.*)$')
 LOG_IN_TEXT = re.compile(r'\(([\w.-]+\.log)\)')
+LANDED_FOLLOW = ('feed:', 'report:', 'next package:')
+NO_SLOT_FOLLOW = ('the queue is held;', 'the queue could NOT be held', 'next package:')
+FAILED_FOLLOW = ('next package:',)
 # the logs a retry keeps (land_package.sh keep_log) and the step each run of them writes first: an attempt wrote that log
 WRITERS = {'land.log': 'land.sh --gate', 'preflight.log': 'preflight: tools/preflight.sh', 'publish.log': 'publish: tools/publish_pending.sh'}
 PHASE_LOG = {'merge': 'merge.log', 'sync': 'sync.log', 'specs': 'apply.log', 'found': 'found-run.log',
@@ -163,18 +166,22 @@ def job_state(name, jobs):
 
 
 def parse_attempts(steps):
-    """Split steps.log at each `RESUME at` step and after each run's end; lines that are no step (the tails of logs) belong to the attempt before them."""
+    """Split steps.log at each run's start and, for a log without its start step, after each ended attempt; lines that are no step belong to the attempt before them."""
     attempts = []
     for line in steps.splitlines():
         m = STEP.match(line)
         if not m:
             continue
         when, text = m.groups()
-        # FAILED, NO SLOT and LANDED end a run: a later step that is no RESUME is a plain re-run of the same name (it starts from main).
-        ended = attempts and (attempts[-1]['failed'] or attempts[-1]['no_slot'] or attempts[-1]['landed']) and not text.startswith('next package')
-        if not attempts or ended or text.startswith('RESUME at '):
+        last = attempts[-1] if attempts else None
+        follow = last and ((last['landed'] and text.startswith(LANDED_FOLLOW))
+                           or (last['no_slot'] and text.startswith(NO_SLOT_FOLLOW))
+                           or (last['failed'] and text.startswith(FAILED_FOLLOW)))
+        ended = last and (last['failed'] or last['no_slot'] or last['landed']) and not follow
+        if not attempts or text.startswith('RESUME at ') or text.startswith('STARTED ') or ended:
             attempts.append({'number': len(attempts) + 1, 'from': when, 'to': when, 'resumed_at': None, 'previous_stopped_in': None,
-                             'merged': [], 'dropped': [], 'failed': None, 'no_slot': None, 'landed': None, 'land_step': False, 'wrote': []})
+                             'merged': [], 'dropped': [], 'failed': None, 'no_slot': None, 'landed': None, 'feed_failed': None,
+                             'land_step': False, 'wrote': []})
         a = attempts[-1]
         a['to'] = when
         a['wrote'].extend(log for log, marker in WRITERS.items() if text.startswith(marker) and log not in a['wrote'])
@@ -187,12 +194,14 @@ def parse_attempts(steps):
             a['dropped'].append(text.split()[1].rstrip(':'))
         elif text.startswith('land.sh --gate'):
             a['land_step'] = True
-        elif text.startswith('FAILED: '):   # a landed attempt may quote a gate's FAILED lines, which are no step
+        elif text.startswith('FAILED: '):
             a['failed'] = text[len('FAILED: '):]
         elif text.startswith('NO SLOT: '):
             a['no_slot'] = text[len('NO SLOT: '):]
         elif text.startswith('LANDED '):
             a['landed'] = text.split()[1].rstrip(';')
+        elif text.startswith('feed: failed'):
+            a['feed_failed'] = text
     return attempts
 
 
@@ -221,7 +230,7 @@ def status(name, storage=None, jobs=None, slots=None, now=None):
     jobs = jobs or os.environ.get('JOBS_DIR') or os.path.join(storage, 'jobs')
     folder = os.path.join(storage, 'packages', name)
     out = {'package': name, 'folder': folder, 'branch': 'land/' + name, 'job': job_state('package-' + name, jobs),
-           'attempts': [], 'evidence': [], 'missing_history': [], 'state': 'unknown', 'next': None, 'waits': []}
+           'attempts': [], 'evidence': [], 'missing_history': [], 'state': 'unknown', 'next': None, 'waits': [], 'feed': None}
     if not os.path.isdir(folder):
         out['missing_history'].append('no folder %s' % folder)
         out['next'] = 'none: no such package here (start it with tools/land_package.sh %s BRANCH...)' % name
@@ -274,11 +283,19 @@ def status(name, storage=None, jobs=None, slots=None, now=None):
             out['state'] = 'unknown'
         else:
             out['state'] = 'interrupted'
+        for a in attempts[:-1]:
+            if a['state'] == 'open':
+                a['state'] = 'interrupted'
         if last['state'] == 'open':
             last['state'] = out['state']
     elif out['job'].startswith('RUNNING'):
         out['state'] = 'running'
     out['attempts'] = attempts
+    feed_failed = next((a['feed_failed'] for a in reversed(attempts) if a.get('feed_failed')), None)
+    if feed_failed:
+        feed_log = os.path.join(folder, 'feed.log')
+        out['feed'] = {'failed': feed_failed, 'log': feed_log if os.path.exists(feed_log) else None,
+                       'next': 'python3 tools/land_stages.py feed --judged=%s' % os.path.join(folder, 'feed.json')}
     if out['state'] == 'running':
         out['waits'] = waits(name, folder, slots if slots is not None else slots_dir(), time.time() if now is None else now, attempts)
     held = ''
@@ -292,6 +309,8 @@ def status(name, storage=None, jobs=None, slots=None, now=None):
                    'interrupted': 'tools/land_package.sh --resume %s [BRANCH...]  (the run died without a FAILED line; no failed-phase, so it redoes from the landing step)' % name,
                    }.get(out['state'], 'unknown: no resume from here. The run may still be live where it started: ask on its host '
                          '(tools/status.py board, tools/wait_for.sh package-%s), or read %s by hand' % (name, folder))
+    if out['state'] == 'landed' and out['feed']:
+        out['next'] = 'landed: nothing to do for the package; recover the tied ticket feed alone: %s' % out['feed']['next']
     return out
 
 
@@ -319,6 +338,9 @@ def show(s):
             print('    evidence: %s' % ', '.join(os.path.join(s['folder'], e) for e in a['evidence']))
     for m in s['missing_history']:
         print('  missing history: %s' % m)
+    if s['feed']:
+        print('  feed records failed: %s' % s['feed']['failed'])
+        print('  feed records next: %s' % s['feed']['next'])
     print('  files: %s' % (', '.join(s['evidence']) or 'none'))
     print('  next: %s' % s['next'])
 

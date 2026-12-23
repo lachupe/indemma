@@ -1,7 +1,9 @@
 """tools/package_status.py (FEAT.391): a package's attempts, failures and next command, read from fixture package folders in a
 temp dir. Reading changes nothing (names, bytes and mtimes are the same after); a running or interrupted run is never landed."""
 # guards: tools/package_status.py
+import contextlib
 import fcntl
+import io
 import os
 import sys
 import tempfile
@@ -91,6 +93,62 @@ class PackageStatus(unittest.TestCase):
         s = self.status('p')
         self.assertEqual(s['state'], 'interrupted')
         self.assertNotIn('nothing to do', s['next'])
+
+    def test_a_landed_package_with_its_tied_feed_is_one_landed_attempt_with_no_resume(self):
+        steps = ("== 10:00 STARTED p (1 branches)\n== 10:01 merged fix/a\n== 10:10 LANDED 1234567\n"
+                 "== 10:10 feed: staged: FIX.1\n== 10:10 feed: unchanged: FIX.2\n"
+                 "== 10:10 report: FIX.1 changed in this package\n== 10:10 next package: q fix/b\n")
+        self.package('p', {'steps.log': steps})
+        s = self.status('p')
+        self.assertEqual(s['state'], 'landed')
+        self.assertEqual(len(s['attempts']), 1)
+        self.assertEqual(s['attempts'][0]['state'], 'landed')
+        self.assertIsNone(s['feed'])
+        self.assertNotIn('--resume', s['next'])
+
+    def test_a_failed_tied_feed_is_reported_separately_with_its_own_recovery(self):
+        steps = ("== 10:00 STARTED p (1 branches)\n== 10:10 LANDED 1234567\n"
+                 "== 10:10 feed: failed (feed.log); no tied ticket staged\n== 10:10 next package: q fix/b\n")
+        self.package('p', {'steps.log': steps, 'feed.json': '{}', 'feed.log': 'land_stages: records refused\n'})
+        s = self.status('p')
+        self.assertEqual(s['state'], 'landed')
+        self.assertEqual(len(s['attempts']), 1)
+        self.assertNotIn('--resume', s['next'])
+        self.assertIsNotNone(s['feed'])
+        self.assertIn('feed: failed', s['feed']['failed'])
+        self.assertEqual(s['feed']['log'], os.path.join(self.storage, 'packages', 'p', 'feed.log'))
+        self.assertIn('python3 tools/land_stages.py feed --judged=', s['feed']['next'])
+        self.assertTrue(s['feed']['next'].endswith(os.path.join('packages', 'p', 'feed.json')))
+        shown = io.StringIO()
+        with contextlib.redirect_stdout(shown):
+            package_status.show(s)
+        self.assertIn('feed records failed: feed: failed', shown.getvalue())
+        self.assertIn('land_stages.py feed --judged=', shown.getvalue())
+        self.assertNotIn('--resume', shown.getvalue())
+
+    def test_actual_reruns_resumes_and_interrupted_attempts_are_separate_attempts(self):
+        rerun_after_landing = ("== 10:00 STARTED p (1 branches)\n== 10:10 LANDED 1234567\n"
+                               "== 10:10 feed: staged: FIX.1\n"
+                               "== 10:20 STARTED p (1 branches)\n== 10:21 merged fix/b\n")
+        self.package('p', {'steps.log': rerun_after_landing})
+        s = self.status('p')
+        self.assertEqual([a['state'] for a in s['attempts']], ['landed', 'interrupted'])
+        self.assertIn('--resume p', s['next'])
+        self.package('p', {'steps.log': rerun_after_landing + RESUME})
+        s = self.status('p')
+        self.assertEqual([a['state'] for a in s['attempts']], ['landed', 'interrupted', 'interrupted'])
+        self.assertEqual(s['attempts'][-1]['resumed_at'], 'abc1234')
+        self.assertEqual(s['attempts'][-1]['previous_stopped_in'], 'land')
+        self.package('p', {'steps.log': FAIL + "== 10:20 merged fix/b\n== 10:21 LANDED 89abcde\n"})
+        s = self.status('p')
+        self.assertEqual([a['state'] for a in s['attempts']], ['failed', 'landed'])
+        self.assertEqual(s['state'], 'landed')
+        started_twice = ("== 10:00 STARTED p (1 branches)\n== 10:01 merged fix/a\n"
+                         "== 10:10 STARTED p (1 branches)\n== 10:11 merged fix/b\n")
+        self.package('p', {'steps.log': started_twice})
+        s = self.status('p')
+        self.assertEqual([a['state'] for a in s['attempts']], ['interrupted', 'interrupted'])
+        self.assertIn('--resume p', s['next'])
 
     def running(self, name):
         me = os.getpid()
