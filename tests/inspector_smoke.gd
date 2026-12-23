@@ -220,10 +220,26 @@ func run() -> void:
 	registry.set_developer(true)
 	check(app.inspector.recording, "the developer options keep the record without a client")
 	registry.set_developer(false)
+	registry.set_developer(true)
+	link.feed([["MMapper.Session.State", {"role": "driving", "upstream": "connected", "game": "playing", "echo": false, "trade": 1}]])
+	await settle()
+	link.package_sent.emit(Protocol.MMAPPER_INPUT_COMMAND, {"text": "plover-77"})
+	check(app.inspector.phrases_kept() == 1, "a line the link sent while MUME hides it is kept as a phrase")
+	await keeps_no_phrase("phrase-%d" % OS.get_process_id(), "plover-77")
+	registry.set_developer(false)
 	await commands_typed()
 	check(app.inspector.record.entries.is_empty() and app.inspector.phrases_kept() == 0, "options off: neither record nor phrase is kept")
 	check(not app.inspector.recording, "options off: the record is gone")
 	finish()
+
+func keeps_no_phrase(label: String, phrase: String) -> void:
+	var saved: Dictionary = await app.inspector.save(label)
+	var folder: String = str(saved.get("saved", ""))
+	check(not folder.is_empty(), "the record is saved: %s" % [saved])
+	for file: String in DirAccess.get_files_at(folder):
+		check(not FileAccess.get_file_as_string(folder.path_join(file)).contains(phrase), "%s does not hold the phrase sent over the link" % file)
+		DirAccess.remove_absolute(folder.path_join(file))
+	DirAccess.remove_absolute(folder)
 
 func changed_with_scripts() -> void:
 	var was: float = app.hud.hints.hold_seconds
