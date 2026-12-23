@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Fix 1580 and 1556"
 verification: {"scenario": "space_shell_smoke green on main's map"}
 topic_plan: "self"
 fast_check: "tests/space_shell_smoke.gd"
 deep_check: "landing gate"
+implementers: ["4bda539e-949c-4e9a-bdae-ecdf05800a6b", "Fix 1580 and 1556"]
+stage: "in-progress"
+branch: "fix/1556-tower-wall-1223"
+worktree: "fix-1580-1556-ac1e8b"
+assignment: {"session": "4bda539e-949c-4e9a-bdae-ecdf05800a6b", "name": "Fix 1580 and 1556", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "fix-1580-1556-ac1e8b", "branch": "fix/1556-tower-wall-1223", "started": "2026-12-23T20:23:16Z"}
 ---
 
 # FIX.1556 — One of the guard tower's own walls draws from outside, at the East Gate (space_shell_smoke)
