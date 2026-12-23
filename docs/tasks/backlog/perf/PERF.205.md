@@ -211,3 +211,16 @@ Fresh Opus review of the walls design and the props code at 4b022f03de. Design: 
 - Green: side_release, side_draw, side_fill, frame_cache, frame_state, scripts_compile, architecture. `side_release_smoke` red on the old code (6 checks) and on the first fix (2 checks).
 - Second review (fresh Sonnet, `1439a2b100`): land; check `tests/side_release_smoke.gd`. Minor: two switches between two `_process` calls leave the middle frame's hidden tiles until its next release or visit (memory only); the smoke waits a frame between the put and the switch.
 - Not run: any drawn walk, so ticket-1 for `side_draw.under_body` is open. Memory held by kept hidden tiles not measured.
+
+## The pause on arrival in Bree (44 ms drawn): what is known, 2026-12-23
+
+By reading this ticket and the logs of the two headless timer runs. Nothing was changed for it.
+
+- The drawn figure: `side_draw.under_body` 44 ms on arrival (main cold, walk of 2026-12-22, the undisturbed run). Neither wall fix since then touches it: the release fix acts on tiles thrown away, and arrival builds its tile for the first time.
+- What runs: `draw_under_body` builds the one missing tile under the body (`space:bree`, storey 0, 25 sides) whole in one frame, outside the slice, by design (FIX.1190).
+- Run of 2026-12-22 (headless): 16.6 ms, sides 14.8; inside them materials made on first use (`wall_finish`) 6.2, corner posts 2.9, foundations and frames 1.7, panels 1.5.
+- Run of 2026-12-23 (headless, loaded machine, same tile, same 25 sides): 261 ms, `_add_kits` 249; inside it level making (`with_levels`, 8 calls) 54.7, `material_for` 17.1 (95 calls), `wall_finish` 14.4 (24), `join_corner` 8.8, `planned_panels` 6.6, `mask_of` 5.6, `wall_bed` 3.7, `add_course` 3.1. The timers nest, so they do not add up, and most of the 249 ms is in none of them. Not comparable with the first figure: the machine was loaded and nothing says which caches were warm.
+- New in the second run: level making (PERF.36's) sits inside this frame. The first run's split did not name it.
+- Proposed and not built: B (house finishes made in the tile's slices, `makes_of`, instead of in the upload) and C (one stone and one timber material for corner posts and foundations). By the first run's figures they leave about 8 to 10 of 16.6 ms headless.
+- Not known: how the 44 ms drawn divides (a headless run uploads nothing to the card), and where the unnamed part of the second run goes.
+- A next step would need the timer run on a quiet machine, twice, and a drawn walk. Waits for Performance's word.
