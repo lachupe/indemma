@@ -20,6 +20,7 @@
 # The game's own environment is passed through as it is (INDEMMA_BATCHING=off, the switch L3 adds).
 set -uo pipefail
 cd "$(dirname "$0")/.."
+source tools/lib/machine.sh
 out="${1:?give the output directory}"; shift
 renderer=""
 if [[ "${1:-}" == fp || "${1:-}" == gl ]]; then renderer="$1"; shift; fi
@@ -53,6 +54,7 @@ for pose in "${all[@]}"; do
 done
 engine=()
 [[ "$renderer" == gl ]] && engine=(--rendering-method gl_compatibility --rendering-driver opengl3)
+run_record started --kind=screenshots
 mkdir -p "$out"
 abs="$(cd "$out" && pwd)"
 { printf '%s\n' "${rest[@]}" "${poses[@]}"; } | grep -v '^$' > "$abs/capture-script.txt"

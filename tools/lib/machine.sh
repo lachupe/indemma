@@ -37,6 +37,8 @@
 #                            ionice -c 3` (never below NICE), else `nice -n NICE`
 #   pressure_ok              fails while the memory pressure (`some avg10` of GODOT_SLOT_PRESSURE, else /proc/pressure/memory)
 #                            is over PRESSURE_MAX percent; no file or PRESSURE_MAX 0: no gate
+#   run_record STATE ...     tells the machine's list of runs what this script does (FEAT.741, tools/run_records.py: asked --for=TEXT,
+#                            started, ended; --kind=, --name=, --branch=): 2 s at most, and never a failure
 #   ready_or_stop FILE [WHO] in a worktree: the import cache, the packs and the native libraries must be there, else run
 #                            tools/worktree_setup.sh once, else exit 5 ("NOT READY", not a test failure)
 machine_lib_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
@@ -189,6 +191,9 @@ require_integrator() {
   exit 5
 }
 
+run_record() {
+  timeout -k 1 2 python3 -I -S "$machine_lib_root/tools/run_records.py" "$@" "--pid=$$" < /dev/null > /dev/null 2>&1 || true
+}
 proc_start() {
   local s
   { s="$(< "/proc/$1/stat")"; } 2>/dev/null || return 0

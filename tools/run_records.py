@@ -1,0 +1,302 @@
+"""The machine's own list of runs (FEAT.741): who asked for a slot, a gate token or a place, what started, what ended.
+
+    tools/run_records.py asked   --pid=PID --for=TEXT [--kind= --name= --branch=... --folder= --limit=]   it waits for TEXT
+    tools/run_records.py started --pid=PID [--kind= --name= --branch=... --key= --slots="0 1" --folder= --limit=]
+    tools/run_records.py ended   --pid=PID
+
+One JSON file per process in `run-records` beside machine.conf, named by its pid and the kernel's start time of it: a run
+whose process is gone (SIGKILL too) is no run, and the next reader removes its file. Runs nest by process parentage: a gate,
+the run_all.sh it starts and that one's Godots are one run with its slots. The shell scripts write through run_record
+(tools/lib/machine.sh). Writing never fails a run: every error is swallowed and the exit code is 0. It loads the standard
+library only, so that a write costs milliseconds.
+"""
+import json
+import os
+import re
+import sys
+import time
+from pathlib import Path
+
+SESSION_KEYS = ("INDEMMA_SESSION_ID", "CODEX_THREAD_ID", "CODEX_SESSION_ID", "CLAUDE_CODE_SESSION_ID")
+OWN_LINE = ("package", "bake", "trial bake")
+SCRIPT = re.compile(r"^[\w.@/-]+[.](?:gd|py|sh)$")
+
+
+def git_dir(folder: Path) -> tuple[Path, Path] | None:
+    for top in (folder, *folder.parents):
+        mark = top / ".git"
+        if mark.is_dir():
+            return top, mark
+        if mark.is_file():
+            return top, (top / mark.read_text().split(":", 1)[1].strip()).resolve()
+    return None
+
+
+def records_dir() -> Path:
+    if os.environ.get("MUME_MACHINE_CONF"):
+        return Path(os.environ["MUME_MACHINE_CONF"]).resolve().parent / "run-records"
+    _, folder = git_dir(Path(__file__).resolve().parent)
+    common = folder / "commondir"
+    return ((folder / common.read_text().strip()).resolve() if common.is_file() else folder) / "run-records"
+
+
+def place(folder: Path) -> dict:
+    found = git_dir(folder)
+    if not found:
+        return {}
+    head = (found[1] / "HEAD").read_text().strip()
+    branch = head.removeprefix("ref: refs/heads/")
+    return {"tree": found[0].name, **({"branches": [branch]} if branch != head else {})}
+
+
+def namespace() -> str:
+    try:
+        return os.readlink("/proc/self/ns/pid")
+    except OSError:
+        return ""
+
+
+def stat(pid) -> tuple[str, str, int] | None:
+    try:
+        words = Path(f"/proc/{pid}/stat").read_text().rsplit(")", 1)[1].split()
+    except (OSError, IndexError):
+        return None
+    return None if words[0] in "ZX" else (words[1], words[19], int(words[21]))
+
+
+def processes() -> dict[str, tuple[str, str, int]]:
+    return {name: found for name in os.listdir("/proc") if name.isdigit() and (found := stat(name))}
+
+
+def kind_of(key: str) -> tuple[str, str]:
+    name = key.rsplit("/", 1)[-1] if SCRIPT.match(key) else ""
+    if key == "import":
+        return "import", ""
+    if "capture" in name or "shots" in name:
+        return "screenshots", name
+    return "tests" if key.startswith("tests/") else "tool", name
+
+
+def write(state: str, pid: str, fields: dict) -> None:
+    known = stat(pid)
+    if not known:
+        return
+    folder = records_dir()
+    file = folder / f"{pid}-{known[1]}.json"
+    if state == "ended":
+        file.unlink(missing_ok=True)
+        return
+    now = time.time()
+    try:
+        record = json.loads(file.read_text())
+    except (OSError, ValueError):
+        record = {"pid": pid, "start": known[1], "namespace": namespace(), "asked": now, **place(Path.cwd())}
+        session = next((os.environ[key] for key in SESSION_KEYS if os.environ.get(key)), "")
+        if session:
+            record["session"] = session
+    kind = fields.pop("kind", "")
+    if "key" in fields:
+        slot_kind, what = kind_of(fields.pop("key"))
+        kind = kind or slot_kind
+        if what:
+            record["what"] = what
+    if kind and record.get("kind", "job") == "job":
+        record["kind"] = kind
+    record.update(fields)
+    if state == "asked":
+        record.setdefault("since", now)
+    else:
+        if record.pop("since", None) or "started" not in record:
+            record["started"] = now
+        record.pop("for", None)
+    folder.mkdir(exist_ok=True)
+    temporary = folder / f".{file.name}.{os.getpid()}"
+    temporary.write_text(json.dumps(record))
+    temporary.replace(file)
+
+
+def read(table: dict) -> dict[str, dict]:
+    found, mine = {}, namespace()
+    try:
+        files = sorted(records_dir().glob("*.json"))
+    except OSError:
+        return found
+    for file in files:
+        pid, _, start = file.stem.partition("-")
+        try:
+            record = json.loads(file.read_text())
+            if record["namespace"] != mine:
+                continue
+            if pid in table and table[pid][1] == start:
+                found[pid] = record
+            else:
+                file.unlink(missing_ok=True)
+        except (OSError, ValueError, KeyError, TypeError):
+            continue
+    return found
+
+
+def chain(pid: str, table: dict, records: dict) -> list[str]:
+    found, seen = [], set()
+    while pid in table and pid not in seen:
+        seen.add(pid)
+        if pid in records:
+            found.append(pid)
+        pid = table[pid][0]
+    return found
+
+
+def outermost(pid: str, table: dict, records: dict) -> str:
+    found = chain(pid, table, records)
+    return next((one for one in reversed(found) if records[one].get("kind", "job") != "job"), found[-1] if found else "")
+
+
+def tree_gb(pid: str, table: dict, children: dict) -> float:
+    pages, left = 0, [pid]
+    while left:
+        one = left.pop()
+        pages += table[one][2] if one in table else 0
+        left += children.get(one, [])
+    return round(pages * os.sysconf("SC_PAGE_SIZE") / 2**30, 1)
+
+
+def locked_slots(folder: Path, locks: str) -> list[int]:
+    slots = {}
+    for path in folder.glob("slot.*"):
+        if not path.suffix[1:].isdigit():
+            continue
+        try:
+            file = path.stat()
+        except OSError:
+            continue
+        slots[(os.major(file.st_dev), os.minor(file.st_dev), file.st_ino)] = int(path.suffix[1:])
+    held = set()
+    for line in locks.splitlines():
+        words = line.split()
+        if len(words) < 6 or words[1] != "FLOCK":
+            continue
+        try:
+            major, minor, inode = words[5].split(":")
+            held.add((int(major, 16), int(minor, 16), int(inode)))
+        except ValueError:
+            continue
+    return sorted(slots[key] for key in slots.keys() & held)
+
+
+def live_note(file: Path, table: dict) -> tuple[str, float, float] | None:
+    try:
+        words, at = file.read_text().split(), file.stat().st_mtime
+        if len(words) >= 2 and words[0] in table and table[words[0]][1] == words[1]:
+            return words[0], at, float(words[2]) if len(words) > 2 else 0.0
+    except (OSError, ValueError):
+        pass
+    return None
+
+
+def merged(root: str, members: list[str], records: dict, now: float) -> dict:
+    own = records[root]
+    run = {"kind": own.get("kind", "job"), "seconds": int(now - own.get("started", own["asked"])), "slots": []}
+    for key in ("name", "tree", "branches"):
+        if own.get(key):
+            run[key] = own[key]
+    session = next((records[one]["session"] for one in [root, *members] if records[one].get("session")), "")
+    if session:
+        run["session"] = session
+    if what := own.get("what"):
+        run["what"] = what
+    parts = [records[one] for one in members if one != root and records[one].get("for") is None
+             and records[one].get("kind", "job") != "job" and "slots" not in records[one]]
+    if parts:
+        latest = max(parts, key=lambda one: one["started"])
+        run["part"] = {"kind": latest["kind"], "seconds": int(now - latest["started"])}
+    return run
+
+
+def listed(folder: Path, limit: int | None, table: dict | None = None, now: float | None = None) -> dict:
+    """The machine's runs, each once, and its slot folders: `folder` first, then every other a live run names."""
+    now = time.time() if now is None else now
+    table = processes() if table is None else table
+    records = read(table)
+    children: dict[str, list[str]] = {}
+    for pid, (parent, _, _) in table.items():
+        children.setdefault(parent, []).append(pid)
+    groups: dict[str, list[str]] = {}
+    for pid in records:
+        groups.setdefault(outermost(pid, table, records), []).append(pid)
+    wrappers = {one for root in groups if records[root].get("kind", "job") != "job" for one in chain(root, table, records)[1:]}
+    runs = {root: merged(root, members, records, now) for root, members in groups.items() if root not in wrappers}
+    limits = {str(folder.resolve()): limit}
+    for record in records.values():
+        if record.get("folder"):
+            one = str(Path(record["folder"]).resolve())
+            if one != str(folder.resolve()):
+                limits[one] = max(limits.get(one) or 0, int(record.get("limit") or 0)) or None
+    try:
+        locks = Path("/proc/locks").read_text()
+    except OSError:
+        locks = ""
+    unknown, folders = [], []
+    for number, (path, most) in enumerate(limits.items()):
+        name = Path(path).name if number else ""
+        taken = {}
+        for pid, record in sorted(records.items(), key=lambda pair: pair[1].get("started", 0)):
+            if "slots" in record and "for" not in record and record.get("folder") and str(Path(record["folder"]).resolve()) == path:
+                for slot in record["slots"]:
+                    if most is None or slot < most or len(record["slots"]) == 1:
+                        taken[slot] = pid
+        entries = {slot: {"folder": name, "slot": slot, "what": records[pid].get("what", ""), "gb": tree_gb(pid, table, children),
+                          "seconds": int(now - records[pid]["started"])} for slot, pid in taken.items()}
+        for slot, pid in taken.items():
+            runs[outermost(pid, table, records)]["slots"].append(entries[slot])
+        for slot in locked_slots(Path(path), locks):
+            if slot in taken:
+                continue
+            charge = live_note(Path(path) / f"charge.{slot}", table)
+            if not charge and most is not None and slot >= most:
+                continue
+            entry = {"folder": name, "slot": slot, "what": ""}
+            if charge:
+                entry.update(seconds=int(now - charge[1]), charged_gb=charge[2])
+            entries[slot] = entry
+            root = outermost(charge[0], table, records) if charge else ""
+            if root:
+                runs[root]["slots"].append(entry)
+            else:
+                unknown.append({"kind": "", "slots": [entry]})
+        folders.append({"name": name, "limit": most, "held": sorted(entries)})
+        queue = Path(path) / "queue"
+        for ticket in sorted(queue.iterdir()) if queue.is_dir() else []:
+            note = None if ticket.name.startswith(".") else live_note(ticket, table)
+            if note and not outermost(note[0], table, records):
+                unknown.append({"kind": "", "slots": [], "for": "a slot", "wait_seconds": int(now - note[1])})
+    for root, run in runs.items():
+        run["slots"].sort(key=lambda one: (one["folder"], one["slot"]))
+        waits = [records[one] for one in groups[root] if "for" in records[one]]
+        own = [records[root]] if "for" in records[root] else []
+        if own or waits and not run["slots"]:
+            first = min(own or waits, key=lambda one: one["since"])
+            run.update({"for": first["for"], "wait_seconds": int(now - first["since"])})
+    return {"runs": sorted(runs.values(), key=lambda run: -run["seconds"]) + unknown, "folders": folders}
+
+
+def main(argv: list[str]) -> None:
+    fields: dict = {}
+    for word in argv[1:]:
+        key, _, value = word.removeprefix("--").partition("=")
+        if key == "branch":
+            fields.setdefault("branches", []).append(value)
+        elif key == "slots":
+            fields[key] = [int(one) for one in value.split()]
+        elif value:
+            fields[key] = int(value) if key == "limit" else value
+    write(argv[0], fields.pop("pid"), fields)
+
+
+if __name__ == "__main__":
+    if len(sys.argv) < 3 or sys.argv[1] not in ("asked", "started", "ended"):
+        print(__doc__, file=sys.stderr)
+        sys.exit(2)
+    try:
+        main(sys.argv[1:])
+    except Exception:
+        pass
