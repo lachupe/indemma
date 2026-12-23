@@ -5,11 +5,16 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "mume-9f"
 verification: {"test": "A made-up glade beside a temple is under the open sky"}
 topic_plan: "self"
 fast_check: "test_sky_rule.py"
 deep_check: "tools/quick_gate.sh --landing"
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "mume-9f"]
+stage: "in-progress"
+branch: "fix/1506-glade-sky-1223"
+worktree: "mume3d-bf-1506"
+assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "mume-9f", "machine": "archalpha", "worktree": "mume3d-bf-1506", "branch": "fix/1506-glade-sky-1223", "started": "2026-12-23T22:26:08Z"}
 ---
 
 # FIX.1506 — The Dreary Glade beside Fornost's Circular Temple (116183) stands under a roof
