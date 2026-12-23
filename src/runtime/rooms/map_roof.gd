@@ -637,13 +637,13 @@ func fit(views: Dictionary, _catalogue: MapCatalogue) -> void:
 		var key: String = str(view.get_instance_id())
 		if measured.has(key):
 			continue
+		measured[key] = true
 		var walled: Array[float] = []
 		for side: int in range(view.wall_shells.size()):
 			var top: float = wall_top(view, side)
 			if top > 0.0:
 				walled.append(top)
 		if not walled.is_empty():
-			measured[key] = true
 			tops[room] = walled.max()
 			lows[room] = walled.min()
 	if tops.is_empty():
