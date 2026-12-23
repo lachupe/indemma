@@ -123,16 +123,19 @@ static func ground(view: MapRoomView, sink: RoomSink, plans: RoomPlans) -> void:
 			view.floor_undrawn = undrawn
 			view.floor_transform = transform
 		var relief: bool = bool(record.get("relief", false))
+		if undrawn and not relief:
+			continue
 		var mesh: ArrayMesh = sink.floors[k] if k < sink.floors.size() else ground_mesh(batch, plans)
 		if relief:
 			view.set_meta("floor_mesh", mesh)
+		if undrawn:
+			continue
 		var node := MeshInstance3D.new()
 		node.name = GROUND_NODE
 		node.transform = transform
 		node.mesh = mesh
 		node.material_override = ground_material(view.catalogue_of(), str(batch["key"]), params, yard)
 		DrawReach.none(node)
-		node.visible = not undrawn
 		for told: Signal in [node.visibility_changed, node.tree_entered, node.tree_exited]:
 			told.connect(view.floor_changed.emit)
 		RoomGroundFrame.ground_node(view).add_child(node)
