@@ -865,5 +865,42 @@ class ClosedCut(unittest.TestCase):
         self.assertEqual(wb.land_beside({1: dict(marshy, rect=(0, 0, 1, 1), cx=0.5, cy=0.5, f=0.0)}, {}), {})
 
 
+class DoorHold(unittest.TestCase):
+    def test_the_bank_rule_holds_a_doors_threshold_and_not_the_window_round_it(self):
+        from bake.edges import door_sites
+        from bake.water import banks
+        box = {"west": 0, "east": 9, "south": 0, "north": 9}
+        rooms = {"1": {"floor": 0.5, "core": [34, 39, 34, 39], "inset": [1, 1, 1, 1]}}
+        door = {"room": "1", "side": "west", "x": 4.5, "y": 5.0, "cx": 5, "cy": 5}
+        shape = (80, 80)
+        mask = banks.door_mask(shape, box, [door], rooms)
+        threshold = np.zeros(shape, bool)
+        for _d, _floor, (j0, j1, i0, i1), weight in door_sites.thresholds(shape, box, [door], rooms):
+            threshold[j0:j1, i0:i1] |= weight > 0
+        self.assertTrue(threshold.any())
+        np.testing.assert_array_equal(mask, threshold)
+
+    def test_the_bank_rule_raises_the_window_points_a_door_does_not_weigh_on(self):
+        from bake.edges import door_sites
+        from bake.water import banks
+        box = {"west": 0, "east": 9, "south": 0, "north": 9}
+        rooms = {"1": {"floor": 0.5, "core": [34, 39, 34, 39], "inset": [1, 1, 1, 1]}}
+        door = {"room": "1", "side": "west", "x": 4.5, "y": 5.0, "cx": 5, "cy": 5}
+        shape = (80, 80)
+        [(_door, _floor, (j0, j1, i0, i1), weight)] = door_sites.thresholds(shape, box, [door], rooms)
+        window = np.zeros(shape, bool)
+        window[j0:j1, i0:i1] = True
+        weighted = np.zeros(shape, bool)
+        weighted[j0:j1, i0:i1] = weight > 0
+        final = np.zeros(shape, np.int32)
+        final[j0 - 2:j0] = 1
+        sheet = np.where(final > 0, 0.0, np.nan).astype(np.float32)
+        land = np.where(final > 0, -0.5, -1.0).astype(np.float16)
+        banks.settle(land, final, sheet, banks.door_mask(shape, box, [door], rooms))
+        rose = land > -1.0
+        self.assertTrue((rose & window & ~weighted).any())
+        self.assertFalse((rose & weighted & (final == 0)).any())
+
+
 if __name__ == "__main__":
     unittest.main()
