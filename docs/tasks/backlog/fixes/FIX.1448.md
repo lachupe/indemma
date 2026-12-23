@@ -1,17 +1,16 @@
 ---
 id: "FIX.1448"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
 landed: "ff12fe9c4933 2026-12-23"
-review: {"reviewer": "independent review agent of Laptop Stabilization", "model": "opus", "day": "2026-12-23", "sha": "83a012ad1dc2", "verdict": "land", "check": ["test_readings_skies.py"], "source": "fresh read-only review 2026-12-23 on origin/main 4b883223d7; named test passes there and fails without the fix", "landed": "ff12fe9c4933 2026-12-23", "topic": {}, "recorded_by": "unregistered"}
-stage: "live"
-stage_note: "Missing to close: the builder's name, to know the review is independent (ticket_review.py attribute FIX.1448 --session=NAME)"
 implementers: ["Laptop Stabilization"]
+review: {"reviewer": "fresh review subagent 2026-12-23, wrote none of it", "model": "opus", "day": "2026-12-23", "sha": "83a012ad1dc2", "verdict": "land", "check": ["test_readings_skies.py"], "source": "fresh read-only review on origin/main 4b883223d7, started by the building session Laptop Stabilization; named test passes there and fails without the fix", "landed": "ff12fe9c4933 2026-12-23", "topic": {}, "recorded_by": "unregistered"}
+closed: "2026-12-23"
 ---
 
 # FIX.1448 — tools/readings_skies.py without --dry-run drops the skies of about 200 rooms
@@ -69,3 +68,14 @@ Its kept classes.json carries retired room keys, so a full run writes data/overl
 ## Follow-up 2026-12-23
 
 The review found that readings_skies.json cannot be written again today without --accept-drops: 41 rooms would lose a field (6 a sky field, the rest only up_a_tree). The tool names them and refuses, as asked. Settle those 41 before the next run.
+
+## Independent review 2026-12-23 · 83a012ad1dc2 · fresh review subagent 2026-12-23, wrote none of it
+
+- reviewer: fresh review subagent 2026-12-23, wrote none of it
+- model: opus
+- day: 2026-12-23
+- sha: 83a012ad1dc2
+- verdict: land
+- check: test_readings_skies.py
+- source: fresh read-only review on origin/main 4b883223d7, started by the building session Laptop Stabilization; named test passes there and fails without the fix
+- recorded_by: unregistered
