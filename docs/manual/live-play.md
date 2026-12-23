@@ -79,7 +79,8 @@ Everything is one ordered record. Each line says who it is `from`:
   one piece a line in the same form: `from` (`mume` came from MUME, `sent` went to it), `at` (the piece's place in that direction since the connection or
   since listening began, so a missing piece shows), `t`, `bytes` (base64). They are exact, with telnet, GMCP, XML and broken letters as they came. MUME's compression is
   undone in the game's own; the relay to mume.org refuses it, the stand-in uses it. A piece that held the pass phrase or the account's name is `masked`
-  and says its true `size`; the start of either at the end of a piece waits for the bytes after it. As in `wire.jsonl`, the relay masks the account's
+  and says its true `size`; the start of either at the end of a piece waits for the bytes after it, and
+  is dropped when listening stops. As in `wire.jsonl`, the relay masks the account's
   name only until the character is in the game, the pass phrase always. `wire [SECONDS]` spells the game's bytes out; `exact` compares the last connection in both files byte for byte
   (stand-in only) and says how much it could not compare because both sides masked it.
 - React: `react NAME from=core /PATTERN/ do COMMAND`, at most once a second and 50 times. On the real MUME a reaction only

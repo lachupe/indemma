@@ -30,6 +30,7 @@ CLIENT_LINES = {"change viewer external"}
 MENU_WORDS = {"list", "li", "menu", "quit"}
 ACCOUNT, PASS_PHRASE = "<account>", "<pass phrase>"
 ONE_LINE = re.compile(r"[\x00-\x1f\x7f-\x9f\u2028\u2029]")
+OPEN_COLOUR = re.compile(rb"\x1b(?:\[[0-9;]{0,20})?\Z")
 IN_THE_GAME = ("char.", "room.")
 QUIET_PACKAGES = ("core.hello", "core.supports.", "core.keepalive", "core.ping", "mume.client.xml", "external.discord.")
 
@@ -58,24 +59,35 @@ class Guard:
             self.phase = "menu"
 
     def hidden(self):
-        return {word: instead for word, instead in self.private.items() if self.phase != "playing" or instead == PASS_PHRASE}
+        secrets = [(word, instead) for word, instead in self.private.items() if self.phase != "playing" or instead == PASS_PHRASE]
+        return [(word.encode("utf-8"), instead.encode("utf-8")) for word, instead in sorted(secrets, key=lambda one: -len(one[0]))]
 
     def recorded(self, shown):
-        for word, instead in self.hidden().items() if "text" in shown else ():
-            shown["text"] = re.sub(r"(?i)(?:(?<!\w)|(?P<colour>\x1b\[[0-9;]*m))%s(?!\w)" % re.escape(word),
-                                   lambda found, put=instead: (found["colour"] or "") + put, shown["text"])
+        if "text" in shown:
+            shown["text"] = self.recorded_bytes(shown["text"].encode("utf-8")).decode("utf-8")
         return shown
 
     def recorded_bytes(self, data):
-        for word, instead in self.hidden().items():
-            data = re.sub(rb"(?i)(?:(?<!\w)|(?P<colour>\x1b\[[0-9;]*m))%s(?!\w)" % re.escape(word.encode("utf-8")),
-                          lambda found, put=instead.encode("utf-8"): (found["colour"] or b"") + put, data)
+        for word, instead in self.hidden():
+            data = re.sub(rb"(?i)(?:(?<!\w)|(?P<colour>\x1b\[[0-9;]*m))%s(?!\w)" % re.escape(word),
+                          functools.partial(self.replaced, instead), data)
         return data
 
+    @staticmethod
+    def replaced(instead, found):
+        return (found["colour"] or b"") + instead
+
     def begun(self, data):
-        ends = data.lower()
-        words = [word.encode("utf-8").lower() for word in self.hidden()]
-        return max((size for word in words for size in range(1, len(word) + 1) if ends.endswith(word[:size])), default=0)
+        ends, words = data.lower(), [word.lower() for word, _ in self.hidden()]
+        colour = OPEN_COLOUR.search(data)
+        start = min([colour.start() if colour else len(data)]
+                    + [len(data) - size for word in words for size in range(1, len(word)) if ends.endswith(word[:size])])
+        while start < len(data):
+            across = [at for word in words if 0 <= (at := ends.find(word, max(0, start - len(word) + 1))) < start]
+            if not across:
+                break
+            start = min(across)
+        return len(data) - start
 
     def sent(self, line):
         if self.shown(line) != line and line.strip():

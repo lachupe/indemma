@@ -301,12 +301,30 @@ func bytes_pass() -> void:
 	var story: String = JSON.stringify(await ask("story"))
 	check(story.contains("[SB GMCP Char.Login") and not story.contains("never typed") and not story.contains("\"bytes\""), "the story spells the bytes out")
 	check(bool((await ask("flow", "on")).get("ok", false)) and not app.inspector.wired.is_connected(app.game_hands.pass_wire), "the bytes stop when they are not asked for")
+	cuts_hide_nothing()
 	link.tells = true
 	check(JSON.stringify(await ask("wire")).contains("Char.Login <pass phrase>") and bool((await ask("flow", "mume")).get("ok", false)), "asked for, the bytes are spelled out and told")
 	link.tells = false
 	link.wire_passed.emit(MumeLink.FROM_MUME, 300, "Zanzibar. Seen before its name was known: Quillon, qui".to_utf8_buffer())
-	link.wire_passed.emit(MumeLink.FROM_MUME, 354, "LLON.".to_utf8_buffer())
+	link.wire_passed.emit(MumeLink.FROM_MUME, 354, "LL".to_utf8_buffer())
+	link.wire_passed.emit(MumeLink.FROM_MUME, 356, "ON.".to_utf8_buffer())
 	await settle()
+
+func cuts_hide_nothing() -> void:
+	var secrets: Array[PackedStringArray] = [PackedStringArray(["natter-box", Inspector.PASS_PHRASE]), PackedStringArray(["Anna", Inspector.ACCOUNT])]
+	for text: String in ["account Anna", "account \u001b[32mAnna, natter-box", "Annatter-box Anna"]:
+		var bytes: PackedByteArray = text.to_utf8_buffer()
+		for size: int in range(1, bytes.size() + 1):
+			var told: PackedByteArray = []
+			var rest: PackedByteArray = []
+			for at: int in range(0, bytes.size(), size):
+				rest.append_array(bytes.slice(at, at + size))
+				var held: int = WireBytes.begun(rest, secrets)
+				told.append_array(WireBytes.cleaned(rest.slice(0, rest.size() - held), secrets))
+				rest = rest.slice(rest.size() - held)
+			told.append_array(WireBytes.cleaned(rest, secrets))
+			check(not told.get_string_from_utf8().contains("Anna,") and not told.get_string_from_utf8().ends_with("Anna") and not told.get_string_from_utf8().contains("natter-box"),
+				"cut every %d bytes nothing shows: %s" % [size, WireBytes.spelled(told)])
 
 func places_hold(path: String) -> bool:
 	var end: int = 300

@@ -178,6 +178,18 @@ class KeptBytes(unittest.TestCase):
         self.assertEqual(self.kept(b"account Qui", b"l", b"lon, correct ho", b"rse."), b"account <account>, <pass phrase>.\r\n")
         self.assertEqual(self.relay.record.exact.passed["mume"], len(b"account Quillon, correct horse.\r\n"))
 
+    def test_a_name_that_ends_a_read_is_not_cut(self):
+        self.relay.guard.private = {"Anna": relay.ACCOUNT, "natter-box": relay.PASS_PHRASE}
+        self.assertEqual(self.kept(b"account Anna", b"."), b"account <account>.\r\n")
+        self.assertEqual(self.kept(b"account Anna", b"tter", b"."), b"account <account>.\r\n" + b"account Annatter.\r\n")
+
+    def test_a_phrase_that_holds_the_name_is_masked_whole(self):
+        self.relay.guard.private = {"Quillon": relay.ACCOUNT, "quillon-rest": relay.PASS_PHRASE}
+        self.assertEqual(self.kept(b"quillon-rest."), b"<pass phrase>.\r\n")
+
+    def test_a_colour_cut_over_reads_hides_no_name(self):
+        self.assertEqual(self.kept(b"\x1b[3", b"2mQuillon", b" x"), b"\x1b[32m<account> x\r\n")
+
     def test_in_the_game_the_pass_phrase_stays_masked(self):
         self.relay.guard.phase = "playing"
         self.assertEqual(self.kept(b"correct ", b"horse Quillon"), b"<pass phrase> Quillon\r\n")

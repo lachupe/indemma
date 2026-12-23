@@ -80,38 +80,96 @@ static func stands_alone(bytes: PackedByteArray, at: int, end: int) -> bool:
 	return Inspector.starts_word(before, before.length()) and (end >= bytes.size() or not Inspector.in_word(String.chr(maxi(bytes[end], 1))))
 
 static func begun(bytes: PackedByteArray, secrets: Array[PackedStringArray]) -> int:
-	var most: int = 0
+	var from: int = open_colour(bytes)
+	var written: Array[PackedByteArray] = []
 	for pair: PackedStringArray in secrets:
-		for spelling: PackedByteArray in spellings(pair):
-			for length: int in range(mini(spelling.size() - 1, bytes.size()), most, -1):
-				if same(bytes, bytes.size() - length, spelling, 0, length):
-					most = length
-					break
-	return most
+		written.append_array(spellings(pair))
+	for spelling: PackedByteArray in written:
+		for length: int in range(mini(spelling.size() - 1, bytes.size()), 0, -1):
+			if same(bytes, bytes.size() - length, spelling, 0, length):
+				from = mini(from, bytes.size() - length)
+				break
+	var moved: bool = from < bytes.size()
+	while moved:
+		moved = false
+		for spelling: PackedByteArray in written:
+			var at: int = place_of(bytes, spelling, maxi(0, from - spelling.size() + 1))
+			if at >= 0 and at < from:
+				from = at
+				moved = true
+	return bytes.size() - from
+
+static func open_colour(bytes: PackedByteArray) -> int:
+	var from: int = bytes.rfind(27)
+	if from < 0 or bytes.size() - from > BEFORE_MOST:
+		return bytes.size()
+	for at: int in range(from + 1, bytes.size()):
+		if bytes[at] != 0x3B and bytes[at] != 0x5B and (bytes[at] < 48 or bytes[at] > 57):
+			return bytes.size()
+	return from
 
 static func cleaned_entries(entries: Array, secrets: Array[PackedStringArray]) -> Array:
-	var clean: Array = []
-	var before: Dictionary[String, int] = {}
-	for entry: Dictionary in entries:
-		clean.append(entry)
-		if not entry.has("bytes"):
-			continue
-		var way: String = str(entry["from"])
-		var bytes: PackedByteArray = Marshalls.base64_to_raw(str(entry["bytes"]))
-		if before.has(way):
-			var last: Dictionary = clean[before[way]]
-			var tail: PackedByteArray = Marshalls.base64_to_raw(str(last["bytes"]))
-			var began: int = last["at"]
-			var size: int = last.get("size", tail.size())
+	var clean: Array = entries.duplicate()
+	for way: String in [MumeLink.FROM_MUME, MumeLink.TO_MUME]:
+		var run: PackedInt32Array = []
+		var end: int = 0
+		for index: int in entries.size():
+			var entry: Dictionary = entries[index]
+			if not entry.has("bytes") or entry["from"] != way:
+				continue
 			var at: int = entry["at"]
-			if began + size == at:
-				var cut: Array[PackedByteArray] = across(tail, bytes, secrets)
-				if not cut.is_empty():
-					clean[before[way]] = masked_entry(last, cut[0])
-					bytes = cut[1]
-		bytes = cleaned(bytes, secrets)
-		clean[-1] = masked_entry(entry, bytes)
-		before[way] = clean.size() - 1
+			if at != end:
+				clean_run(clean, run, secrets)
+				run.clear()
+			run.append(index)
+			var size: int = entry.get("size", Marshalls.base64_to_raw(str(entry["bytes"])).size())
+			end = at + size
+		clean_run(clean, run, secrets)
+	return clean
+
+static func clean_run(entries: Array, run: PackedInt32Array, secrets: Array[PackedStringArray]) -> void:
+	var pieces: Array[PackedByteArray] = []
+	for index: int in run:
+		var entry: Dictionary = entries[index]
+		pieces.append(Marshalls.base64_to_raw(str(entry["bytes"])))
+	for pair: PackedStringArray in secrets:
+		for spelling: PackedByteArray in spellings(pair):
+			pieces = pieces_without(pieces, spelling, pair[1])
+	for number: int in run.size():
+		var entry: Dictionary = entries[run[number]]
+		entries[run[number]] = masked_entry(entry, pieces[number])
+
+static func pieces_without(pieces: Array[PackedByteArray], secret: PackedByteArray, instead: String) -> Array[PackedByteArray]:
+	var joined: PackedByteArray = []
+	for piece: PackedByteArray in pieces:
+		joined.append_array(piece)
+	var found: PackedInt32Array = []
+	var at: int = place_of(joined, secret, 0)
+	while at >= 0:
+		var alone: bool = instead != Inspector.ACCOUNT or stands_alone(joined, at, at + secret.size())
+		if alone:
+			found.append(at)
+		at = place_of(joined, secret, at + (secret.size() if alone else 1))
+	if found.is_empty():
+		return pieces
+	var clean: Array[PackedByteArray] = []
+	var start: int = 0
+	var next: int = 0
+	for piece: PackedByteArray in pieces:
+		var end: int = start + piece.size()
+		var from: int = start
+		var kept: PackedByteArray = []
+		while next < found.size() and found[next] < end:
+			if found[next] >= start:
+				kept.append_array(joined.slice(from, found[next]))
+				kept.append_array(instead.to_utf8_buffer())
+			from = mini(end, found[next] + secret.size())
+			if found[next] + secret.size() > end:
+				break
+			next += 1
+		kept.append_array(joined.slice(from, end))
+		clean.append(kept)
+		start = end
 	return clean
 
 static func masked_entry(entry: Dictionary, bytes: PackedByteArray) -> Dictionary:
@@ -123,18 +181,6 @@ static func masked_entry(entry: Dictionary, bytes: PackedByteArray) -> Dictionar
 	told["bytes"] = Marshalls.raw_to_base64(bytes)
 	told["masked"] = true
 	return told
-
-static func across(tail: PackedByteArray, head: PackedByteArray, secrets: Array[PackedStringArray]) -> Array[PackedByteArray]:
-	for pair: PackedStringArray in secrets:
-		for spelling: PackedByteArray in spellings(pair):
-			for length: int in range(mini(spelling.size() - 1, tail.size()), 0, -1):
-				var left: int = spelling.size() - length
-				if left > head.size() or not same(tail, tail.size() - length, spelling, 0, length) or not same(head, 0, spelling, length, left):
-					continue
-				if pair[1] == Inspector.ACCOUNT and not stands_alone(tail + head, tail.size() - length, tail.size() + left):
-					continue
-				return [tail.slice(0, tail.size() - length) + pair[1].to_utf8_buffer(), head.slice(left)]
-	return []
 
 static func without_login(bytes: PackedByteArray) -> PackedByteArray:
 	var opening: PackedByteArray = PackedByteArray([TelnetLines.IAC, TelnetLines.SB, TelnetLines.GMCP]) + LOGIN.to_utf8_buffer()
