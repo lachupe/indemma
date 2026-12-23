@@ -234,3 +234,7 @@ door.gate.open: keep door.stone: keep bed.indoors: keep bed.indoors.night: keep 
 ## After the second listen, 2026-12-23
 
 @ cdb51aba7f: 22 of 24 kept. Snow recut from two steady loops (level even to 1 dB, no wind). Tavern: loud laughs out, one duller laugh once in 48 s. The user: 'dwarf halls are city': a lived-in barracks used by dwarves counts too; adds mm:17814 and mm:18913 (Hall of Heroes, Lhûn valley), nothing else changed in room_sounds. Both new takes wait for the user on the same page (now 'Two sounds to judge'). Still asked: may your own locking of a door stay silent for now. Python tests 61 passed; no Godot run since 94607363dc (only takes, one gain, the room table and texts changed). Then: store push of the sounds pack, store.json, release lists, quick_gate --landing, handover_check.
+
+## Accepted, 2026-12-23
+
+The user, asked about the two recut sounds and the silent own lock: 'Land'. Both takes kept, the silence accepted for now.
