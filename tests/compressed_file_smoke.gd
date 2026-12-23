@@ -40,7 +40,7 @@ func damaged_files_are_refused() -> void:
 
 func cut_files_are_refused() -> void:
 	var good: PackedByteArray = pack({"cells": noise(BLOCK * 5 + 77)})
-	for left: int in [3, HEAD, HEAD + 6, floori(good.size() * 0.5), good.size() - BLOCK, good.size() - 1]:
+	for left: int in [0, 3, HEAD, HEAD + 6, floori(good.size() * 0.5), good.size() - BLOCK, good.size() - 1]:
 		store("cut.var", good.slice(0, left))
 		check(WorldPack.read(at("cut.json")) == null, "a file cut to %d of %d bytes is refused" % [left, good.size()])
 

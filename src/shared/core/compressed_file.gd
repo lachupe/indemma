@@ -13,7 +13,8 @@ static func read(path: String) -> CompressedFile:
 	var made := CompressedFile.new()
 	var packed: PackedByteArray = FileAccess.get_file_as_bytes(path)
 	if packed.is_empty():
-		made.error = "does not open (%s)" % error_string(FileAccess.get_open_error())
+		var why: Error = FileAccess.get_open_error()
+		made.error = "does not open (%s)" % error_string(why) if why != OK else "is damaged: it is empty"
 		return made
 	var payload: PackedByteArray = made.inflated(packed)
 	if made.error.is_empty():
