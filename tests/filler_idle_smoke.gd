@@ -118,6 +118,7 @@ func run() -> void:
 			break
 		(filler.get("_jobs") as JobQueue).drain()
 		filler.take_posed()
+		await process_frame
 	check(filler.chunks.size() == near_home.size(), "Posed on workers, two asked at once, every chunk still arrives (%d of %d)" % [filler.chunks.size(), near_home.size()])
 	settled_is_still("Posed on workers")
 	print("Filler idle smoke: " + ("FAILED" if failed else "ok"))
