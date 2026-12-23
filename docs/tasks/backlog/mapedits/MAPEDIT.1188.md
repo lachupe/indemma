@@ -1,13 +1,18 @@
 ---
 id: "MAPEDIT.1188"
 kind: "mapedit"
-status: "blocked"
+status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "Mapedits"
 request_id: "cf892626ef6271b9850c19bc6bca6d0e"
 requested_at: "2026-11-25T22:36:33Z"
+implementers: ["Mapedits", "e9966fd5-5c66-404e-ac2e-473a8f1d8e77"]
+stage: "in-progress"
+branch: "claude/me-1599-hand-lines-263492"
+worktree: "me-1599-hand-lines-263492"
+assignment: {"session": "e9966fd5-5c66-404e-ac2e-473a8f1d8e77", "name": "Mapedits", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "me-1599-hand-lines-263492", "branch": "claude/me-1599-hand-lines-263492", "started": "2026-12-23T22:26:32Z"}
 ---
 
 # MAPEDIT.1188 — i guess we need terrain type "used to be a wheat field" this one is desolated. a bit of wheat, but m
