@@ -1,23 +1,22 @@
 ---
 id: "FIX.1533"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "FIX.1535, 1533: Tharbad bridge from below, north exit"
+owner: "unassigned"
 requests: ["fcedda06da91aff3b030b51f07eef0e8"]
 verification: {"scenario": "Under every bridge look the way out in the bridge's end is in sight from the room below; at 11595 the opening stands on the pier's face"}
 topic_plan: "self"
 fast_check: "tests/cave_mouths_smoke.gd"
 deep_check: "the same test on the real map (map tier)"
-review: {"reviewer": "fresh Opus agent ae1f98930e2194058", "model": "opus", "day": "2026-12-23", "sha": "8d4a8fe28cb3", "verdict": "land", "check": ["cave_mouths_smoke"], "source": "storage/topics/stabilize-1223/review-FIX.1533.md", "topic": {}, "recorded_by": "26d77c52-2f2b-4d5e-add6-d10774e65f63"}
 implementers: ["26d77c52-2f2b-4d5e-add6-d10774e65f63", "FIX.1535, 1533: Tharbad bridge from below, north exit", "fix-1535-1533 Greyflood bridge"]
-stage: "handed-over"
-branch: "fix/1533-pier-off-exit-1223@1013ba799f560dfaf85a21dfbad02fb7f888a123"
-worktree: "gifted-bohr-e1074d"
-stage_note: "Ready for the coordinator. Gate and handover_check pass on arch. No bake."
-assignment: {"session": "26d77c52-2f2b-4d5e-add6-d10774e65f63", "name": "FIX.1535, 1533: Tharbad bridge from below, north exit", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "gifted-bohr-e1074d", "branch": "fix/1533-pier-off-exit-1223@1013ba799f560dfaf85a21dfbad02fb7f888a123", "started": "2026-12-23T18:20:12Z"}
+landed: "1013ba799f56 2026-12-23"
+landed_work: "1013ba799f56"
+review: {"reviewer": "fresh Opus agent ae1f98930e2194058", "model": "opus", "day": "2026-12-23", "sha": "8d4a8fe28cb3", "verdict": "land", "check": ["cave_mouths_smoke"], "source": "storage/topics/stabilize-1223/review-FIX.1533.md", "topic": {}, "recorded_by": "26d77c52-2f2b-4d5e-add6-d10774e65f63", "landed": "1013ba799f56 2026-12-23"}
+stage: "shots"
+stage_note: "landed 2026-12-23; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: the picture check (the request stores a camera) \u00b7 planned: scenario \u00b7 Under every bridge look the way out in the bridge's end is in sight from the room below; at 11595 the opening stands on the pier's face"
 ---
 
 # FIX.1533 — The bridge covers the north exit at Under the Bridge (11595)
