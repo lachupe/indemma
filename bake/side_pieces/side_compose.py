@@ -846,6 +846,13 @@ def twin_of(rooms, e, segs):
     return (here[0]["key"], True) if here else (None, False)
 
 
+def hand_segments(world, fine, segs):
+    hands = {e["key"]: (hand_of(world.get("hand_sides"), faces_of(world, e)) or ("",))[0] for e in fine}
+    on_line = {(s["p"], s["q"], s["z"], s["deck"]): s["key"] for s in segs}
+    return [s for e in fine if hands[e["key"]] for s in pw.segments(world, [e])
+            if hands[on_line[(s["p"], s["q"], s["z"], s["deck"])]] != hands[e["key"]]]
+
+
 def compose(world, edges):
     """The whole pass. Returns {"sides": {edge key: record}, "runs": {run id: record}, "reasons": Counter, "counts": {...}}."""
     rooms = world["rooms"]
@@ -909,10 +916,10 @@ def compose(world, edges):
     placed = {}
     places = place_courses(rooms)
     town = town_courses(world, edges)
-    chains = pw.chains_of(segs)
-    for chain in chains:
+    chains = [(c, "") for c in pw.chains_of(segs)] + [([s], ",hand:" + s["key"]) for s in hand_segments(world, fine, segs)]
+    for chain, own_line in chains:
         order, ring = order_chain(chain)
-        rid = run_id(order)
+        rid = run_id(order) + own_line
         keys = [s["key"] for s, _ in order]
         length = CELL * len(order)
         total = defaultdict(float)
