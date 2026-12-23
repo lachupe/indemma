@@ -69,3 +69,7 @@ Found by the review of FEAT.524's fading. Godot 4.7.2's class reference on Geome
 - check: body_fade_steps_smoke
 - source: <storage>/topics/bugfixing-1223/review-client.md; review started by the Bugfixing session, which led the builder
 - recorded_by: 8b106d6d-3a5f-5385-ba46-db3b17e390f5
+
+## Note 2026-12-23
+
+Mobile picture taken 2026-12-23: <storage>/topics/bugfixing-1223/door-fade-half.png. The figure fades; at half fade the legs show through the skirt, because the variant that hides it (front_depth) is not warmed on skinned meshes. The user's look is asked, not answered yet.
