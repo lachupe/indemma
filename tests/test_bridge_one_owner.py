@@ -231,6 +231,10 @@ def support_of(case):
     return json.loads(json.dumps(ground_anchor.ground_support(land, case["rid"], case["way"])))
 
 
+def the_side_passage_question_is_left_out(rid, direction, anchor):
+    return ""
+
+
 def lean_of(case):
     result = json.loads(json.dumps(case["result"]))
     far = case["far"]
@@ -244,7 +248,7 @@ def lean_of(case):
     ctx = SimpleNamespace(laid=SimpleNamespace(rooms={}, frame_of=lambda rid: "", cell_of=lambda rid: (0, 0, 0)), w=world_of({"a": {}}), land=None, shell=set(), far=lambda rid, direction: far.get(direction, ""),
                           way_up_of=lambda rid, other: json.loads(json.dumps(case["column"])), depths=lambda rid: [0.5] * 4,
                           modelled=lambda rid, direction: direction in modelled, hand_stairwell=lambda rid, direction: False, plate_fitted=plate_fitted,
-                          in_passage=lambda rid, direction, anchor: "")
+                          in_passage=the_side_passage_question_is_left_out)
     with mock.patch.object(way_lean, "face_sides", return_value=stub.get("faces", [False] * 4)), \
             mock.patch.object(presentation, "stands_aloft", return_value=bool(stub.get("aloft", False))):
         way_lean.lean(ctx, "a", result, {}, [False] * 4)
