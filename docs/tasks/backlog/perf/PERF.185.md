@@ -12,6 +12,7 @@ fast_check: "shader_compile_smoke on the three renderers; count_ref.py --compare
 deep_check: "the pixel-difference views and glbench"
 implementers: ["6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "Shaders track"]
 landed: "71c6da012e96 2026-12-23"
+stage: "live"
 ---
 
 # PERF.185 — Water works out its waves where they are faded to nothing: far water and the shore's broken line
