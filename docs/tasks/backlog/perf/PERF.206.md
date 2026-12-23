@@ -161,3 +161,7 @@ HANDOFF 2026-12-23, checkpoint by Claude fixer PERF.206 (job outgrew a small 'te
 ## Note 2026-12-23
 
 2026-12-23 Performance: measure the typed-run row once more, bar fixed beforehand: on the rented machine after its trial bake, branches probe/206-tip (tip 4f14a719ef plus a scratch count test) and probe/206-main (origin/main 9622e3a4d8 plus the same test; never handed over), tip main main tip twice, typed run at 8778 and 6321 only, 12 runs a side and place, 2 ms only, pairs dropped where load differs by over half. Bar: median paired difference in late rooms at most +10 % of main at both places, nearest no worse than one room. Not met: no number tuned; find what in the branch works during a typed line, with file:line. origin/main 9622e3a4d8 merged (4f14a719ef; scripts_compile, room_ladder, architecture, lids_ahead green); PERF.212 lands first and needs a second merge. Next step outside this branch: the long rest pieces, room.gems 108 ms at 8345 and 222 ms at 7492.
+
+## Note 2026-12-23
+
+Next merge of main (Performance, 5a17bd545181): FIX.1498 (30c69bac44) lands first and adds MapWindow.replace_view(), used in resting_pool.gd wake(); this branch's pool and step paths that replace a view must use it too; one conflict in run() of tests/room_ladder_smoke.gd, keep both calls. PERF.212 also before this one.
