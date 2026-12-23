@@ -59,3 +59,7 @@ Branch fix/1608-arch-per-face-1223@d7b61a05b2 on 3632ca663f (rebase if that comm
 ## Branch tip
 
 fix/1608-arch-per-face-1223@19f12f18ae (adds only the Mirror-checked line)
+
+## Note 2026-12-23
+
+Fresh independent review (Sonnet, high effort) of 75ba9703bb: LAND, nothing to mend first; 75,426 records annotated without error, 13 gain a half of their own, no passage narrower, no rock half changed. Its small points are mended on 1c2c795b7a: the fact row said more than holds, and the order of asking has a test. House kit decided 2026-12-23 22:50 to keep 17518 south, 95211 south and 95287 north. Remaining, not in this change: 119734 south, 4598 north and 11492 east keep the cave arch until their kits have a wide gate (FEAT.745). Not run: Godot, the named smokes, bake, pictures.
