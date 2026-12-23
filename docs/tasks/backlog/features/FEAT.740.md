@@ -11,12 +11,12 @@ topic_plan: "self"
 verification: {"scenario": "delta, publish and worker tests and the launcher smokes pass: a partial delta writes only the named platforms' manifests, publish refuses a partial release without a per-platform-aware manifest.json, the launcher reads manifest-<platform>.json and ignores a delta not for its platform", "judgement": "Design reviewed: a release for some platforms leaves the others on their installed version, still working"}
 fast_check: "tests/test_release_delta.py tests/test_release_publish.py tests/test_releases_worker.py"
 deep_check: "tests/launcher_install_smoke.gd tests/launcher_run_smoke.gd"
-stage: "in-progress"
+review: {"reviewer": "fresh indemma-reviewer-large subagent", "model": "sonnet", "day": "2026-12-23", "sha": "31d7ef5ea3", "verdict": "land", "check": ["test_release_delta.py", "test_release_publish.py", "test_releases_worker.py", "launcher_install_smoke"], "remaining": "ADR 0537 is proposed: the user accepts the one-time launcher refresh and the two-step transition update; F5b: Worker cache checked at read-back, after the switch; deploy the releases Worker before the first per-platform publish", "source": "storage/feat740/review.md", "topic": {}, "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+implementers: ["927ad807-151c-5fc8-8bcf-b5815dc2ebac", "FEAT.740 worker (Opus)"]
+stage: "handed-over"
 branch: "feat/740-per-platform-release"
 worktree: "mume3d-feat740"
 assignment: {"session": "927ad807-151c-5fc8-8bcf-b5815dc2ebac", "name": "927ad807-151c-5fc8-8bcf-b5815dc2ebac", "machine": "archalpha", "worktree": "mume3d-feat740", "branch": "feat/740-per-platform-release", "started": "2026-12-23T17:11:09Z"}
-implementers: ["927ad807-151c-5fc8-8bcf-b5815dc2ebac", "FEAT.740 worker (Opus)"]
-review: {"reviewer": "fresh indemma-reviewer-large subagent", "model": "sonnet", "day": "2026-12-23", "sha": "31d7ef5ea3", "verdict": "land", "check": ["test_release_delta.py", "test_release_publish.py", "test_releases_worker.py", "launcher_install_smoke"], "remaining": "ADR 0537 is proposed: the user accepts the one-time launcher refresh and the two-step transition update; F5b: Worker cache checked at read-back, after the switch; deploy the releases Worker before the first per-platform publish", "source": "storage/feat740/review.md", "topic": {}, "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
 ---
 
 # FEAT.740 — Publish a release per platform: some platforms update while the others stay on their version and keep working
