@@ -79,6 +79,7 @@ def before_the_layout(store, *, answered=True):
 def laid(store, folder, stage, mode):
     """land_ways.laid_out() with the layout itself left out: what it asks the store, and what it hands the layout."""
     from unittest import mock
+
     from bake.layout_rooms import solve
     counts = {"pieces": 0, "changed": 0, "same": 0, "removed": 0}
     with mock.patch("bake.shared.map_seed.read_cached", side_effect=AssertionError("the map")), mock.patch.object(solve, "land_step", return_value="made") as step, \
@@ -120,6 +121,7 @@ class Wakes(unittest.TestCase):
 
     def begun(self, tag):
         from unittest import mock
+
         from bake.layout import baked_layout, land_layout
         from bake.tools import room_facts_fixture
         from bake.ways import seat_queue
@@ -188,6 +190,7 @@ class Wakes(unittest.TestCase):
 
     def test_no_path_of_a_step_opens_a_kind_its_row_does_not_name(self):
         from unittest import mock
+
         from bake import step_folders
         from bake.shared.store import recording
         from bake.ways import seat_queue
@@ -195,7 +198,7 @@ class Wakes(unittest.TestCase):
             store, land, step = self.begun(tag)
             named = set(step_folders.kind_reads(tag)) | set(step_folders.kind_writes(tag))
 
-            def opens(path):
+            def opens(path, tag=tag, step=step, named=named):
                 with self.subTest(tag=tag, path=path):
                     with recording() as opened:
                         step()
@@ -261,6 +264,7 @@ class LandWays(unittest.TestCase):
 
     def test_step_with_nothing_changed_skips_laid_out_and_equals_cold_run(self):
         from unittest import mock
+
         from bake.layout import baked_layout, land_layout
         from bake.tools import room_facts_fixture
         from tests.test_way_trace import ingest, made_up, pieces, stage_of
@@ -298,6 +302,7 @@ class LandWays(unittest.TestCase):
     def test_step_reruns_after_decided_failure_and_equals_cold_run(self):
         import copy
         from unittest import mock
+
         from bake.layout import baked_layout, land_layout
         from bake.tools import room_facts_fixture
         from tests.test_way_trace import ingest, made_up, pieces, stage_of
@@ -338,10 +343,12 @@ class LandWays(unittest.TestCase):
 
     def test_recipe_reads_and_land_layout_field_contracts(self):
         import ast
+
         from bake import recipe
-        from bake.layout import baked_layout
-        from bake.layout_py import godot_values as gv, ground_records
         from bake.edges import edge_pieces
+        from bake.layout import baked_layout
+        from bake.layout_py import godot_values as gv
+        from bake.layout_py import ground_records
         from bake.ways import seat_pieces
         reads_6w = {kind for src, kind in recipe.RELEASE_STEPS["6w"].reads if src == "store"}
         self.assertEqual(reads_6w, set(land_ways.BASE_INPUTS) | {"land_surface.land"})
@@ -374,6 +381,7 @@ class LandWays(unittest.TestCase):
 
     def test_one_room_edit_puts_only_woken_rooms_and_equals_cold_run(self):
         import copy
+
         from bake.layout import land_layout
         from bake.tools import room_facts_fixture
         from tests.test_way_trace import ingest, made_up, pieces, stage_of

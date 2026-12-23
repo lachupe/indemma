@@ -18,17 +18,17 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path[:0] = [ROOT, HERE]
 import test_edge_pieces as made  # noqa: E402
-from bake.props import kinds, pieces  # noqa: E402
 from test_transform_rules import put_map, write_inputs  # noqa: E402
-from bake.land_fixture import write_land  # noqa: E402
+
 from bake.edge_land import answered_edges as ae
-from bake.edge_land import answered_sides
+from bake.edge_land import answered_sides, side_way_pieces
 from bake.edge_land import transform_edge_land as tel
-from bake.edge_land import side_way_pieces
+from bake.edge_land.land_cells import NoLand  # noqa: E402
 from bake.edges import edge_pieces
 from bake.inputs import room_reading
+from bake.land_fixture import write_land  # noqa: E402
+from bake.props import kinds, pieces  # noqa: E402
 from bake.shared import keys as keys_mod  # noqa: E402
-from bake.edge_land.land_cells import NoLand  # noqa: E402
 from bake.shared.store import Store, canon  # noqa: E402
 
 SEA = "sea|2|2|3,0"
@@ -231,6 +231,7 @@ class Step(unittest.TestCase):
 
     def test_a_whole_run_parses_no_map(self):
         from unittest import mock
+
         from bake.shared import map_seed
         self.put(faced_table())
         with mock.patch.object(map_seed, "read_cached", side_effect=AssertionError("the map")):
@@ -269,6 +270,7 @@ class Step(unittest.TestCase):
 
     def test_land_uses_the_questions_without_joining_or_reloading_all_the_edges(self):
         from unittest import mock
+
         from bake.shared.store import Tx
         self.put(faced_table())
         with mock.patch.object(edge_pieces, "table_of", side_effect=AssertionError("full table")):
@@ -341,8 +343,9 @@ class Step(unittest.TestCase):
 
     def test_a_local_move_rechecks_only_the_changed_alternative(self):
         from unittest import mock
-        from bake.shared.store import Tx
+
         from bake.inputs.input_view import LAYOUT_ROOM
+        from bake.shared.store import Tx
         self.put(faced_table())
         view = {"frame": "town", "realised": False}
         with self.store.tx() as tx:
@@ -384,6 +387,7 @@ class Step(unittest.TestCase):
 
     def test_changed_face_rule_reanswers_and_records_rule(self):
         from unittest import mock
+
         from bake.shared import code_ran, manifest
         self.put(faced_table())
         self.run_step(given({FACE: True}))
@@ -452,6 +456,7 @@ class WaySides(unittest.TestCase):
 
     def run_short(self):
         from unittest import mock
+
         from bake.shared.store import Tx
         with mock.patch.object(Tx, "all", side_effect=AssertionError("a whole kind")), \
                 mock.patch.object(Tx, "all_bytes", side_effect=AssertionError("the whole land")), \
@@ -576,6 +581,7 @@ class WaySides(unittest.TestCase):
 
     def test_a_first_run_that_stops_leaves_the_store_as_it_was_and_the_next_puts_the_rows(self):
         from unittest import mock
+
         from bake.shared import code_ran
         self.baked_by_the_code_before()
         with mock.patch.object(code_ran.Kept, "settle", side_effect=InterruptedError), self.assertRaises(InterruptedError):

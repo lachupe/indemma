@@ -157,7 +157,7 @@ class ArdaCache(unittest.TestCase):
             return dict(made)
         with tempfile.TemporaryDirectory() as folder, mock.patch.dict(os.environ, {"MUME_CACHE": folder}), \
                 mock.patch.object(arda_cache, "make", make), mock.patch.object(arda_cache, "make_pictures", make_pictures), \
-                mock.patch.object(arda_cache, "key_pictures", lambda *a: "p" * 64):
+                mock.patch.object(arda_cache, "key_pictures", return_value="p" * 64):
             keys = iter(["a" * 64, "a" * 64, "a" * 64, "b" * 64])
             with mock.patch.object(arda_cache, "key_of", lambda *a: next(keys)):
                 arda_cache._MEMORY.clear()
@@ -182,7 +182,7 @@ class ArdaCache(unittest.TestCase):
         exec(compile("def ask(prepared):\n    return prepared({}, {}, '', '', 24)\n", os.path.join(ROOT, "bake", "land", "fit_stage.py"), "exec"), asked)
         with tempfile.TemporaryDirectory() as folder, mock.patch.dict(os.environ, {"MUME_CACHE": folder}), \
                 mock.patch.object(arda_cache, "make", lambda *_args: {}), mock.patch.object(arda_cache, "make_pictures", lambda *_args: {}), \
-                mock.patch.object(arda_cache, "key_pictures", lambda *_args: "p" * 64), mock.patch.object(arda_cache, "key_of", lambda *_args: "a" * 64):
+                mock.patch.object(arda_cache, "key_pictures", return_value="p" * 64), mock.patch.object(arda_cache, "key_of", return_value="a" * 64):
             arda_cache._MEMORY.clear()
             asked["ask"](arda_cache.prepared)
             entries = [path for path in pathlib.Path(folder).rglob("*.code.json")]
@@ -609,7 +609,7 @@ class StampResume(unittest.TestCase):
             self.assertEqual(after_hit, after_miss)        # solved after the stage and its return
         args, solved = self.inputs()
         from bake.land import fine_stage as fs
-        with mock.patch("bake.shared.common.log", lambda m: None):
+        with mock.patch("bake.shared.common.log", return_value=None):
             fs.fine_stage(*args, solved)
         self.assertEqual(solved.get("sea_water"), ["5"])   # the case tested is one with sea water to lose
 
@@ -645,7 +645,7 @@ class StampResume(unittest.TestCase):
                 return dict.__contains__(self, key)
         solved = Recording(plain)
         before = dict(solved)
-        with mock.patch("bake.shared.common.log", lambda m: None):
+        with mock.patch("bake.shared.common.log", return_value=None):
             state = fs.fine_stamp(*args, solved)
         self.assertEqual(dict(solved), before)
         self.assertLessEqual(read, set(fs.STAMP_READS))

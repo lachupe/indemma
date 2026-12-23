@@ -190,7 +190,7 @@ class KeptWindows(Fixture):
         self.rooms["1"]["name"] = self.rooms["3"]["name"] = "moved"
 
         def breaks(problem):
-            if "3" in problem.rooms.keys():
+            if "3" in set(problem.rooms):
                 raise ValueError("broken")
             return solve(problem)
         self.solve = breaks

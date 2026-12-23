@@ -260,5 +260,5 @@ def take(tx, rooms, box, texels):
         report={name: json.loads(report["heights/%s" % name]) for name in json.loads(report[ORDER])}, coast_carved=json.loads(report["coast_carved"]),
         hand_courses=[_course(row["course"]) for row in sorted((json.loads(data) for data in tx.all_bytes(COURSE).values()), key=lambda row: row["order"])],
         surface=grid_of(SURFACE, tx.all_bytes(SURFACE), box, texels).astype(np.float64).reshape(-1).tolist(),
-        rooms_height=dict(zip(stood.tolist(), laid[stood].tolist())), classes=grid_of(CLASSES, tx.all_bytes(CLASSES), box, box["ground_texels_per_room"]),
+        rooms_height=dict(zip(stood.tolist(), laid[stood].tolist(), strict=False)), classes=grid_of(CLASSES, tx.all_bytes(CLASSES), box, box["ground_texels_per_room"]),
         far_rivers=grid_of(FAR_RIVERS, tx.all_bytes(FAR_RIVERS), box, box["ground_texels_per_room"]))

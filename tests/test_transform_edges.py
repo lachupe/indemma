@@ -447,7 +447,7 @@ class OneWriter(unittest.TestCase):
 
     def test_load_table_and_houses_raise_when_step_3_has_not_run(self):
         with tempfile.TemporaryDirectory(prefix="edges_empty_store_") as tmp:
-            given = inputs(os.path.join(tmp, "in"))
+            inputs(os.path.join(tmp, "in"))
             store_path = os.path.join(tmp, "empty.sqlite")
             store = Store(store_path)
             store.close()

@@ -273,11 +273,11 @@ class Well(unittest.TestCase):
             return ways["up"]
         for kind, at in (("ladder", (4.0, 4.0)), ("stairs", (0.0, 5.0))):
             asked = []
-            stayed = stepped(lambda direction, placed: asked.append(list(placed["at"])), kind, at)
+            stayed = stepped(lambda direction, placed, asked=asked: asked.append(list(placed["at"])), kind, at)
             self.assertEqual((stayed["at"], "stepped" in stayed), (list(at), False), kind)
             self.assertGreater(len(asked), 2, kind)
             for one in asked:
-                self.assertEqual(stepped(lambda direction, placed: list(placed["at"]) == one, kind, at)["at"], one, kind)
+                self.assertEqual(stepped(lambda direction, placed, one=one: list(placed["at"]) == one, kind, at)["at"], one, kind)
 
 
 class StandFree(unittest.TestCase):

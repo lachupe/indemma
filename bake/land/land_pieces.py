@@ -15,6 +15,7 @@ from __future__ import annotations
 
 from bake.land import heights_pieces
 
+
 def step_of(pass_name):
     """The coarse land stage's step for the pass `pass_name` of step 5h (heights_pieces.PASSES), or None for a pass that keeps no pieces."""
     return heights_pieces.AREAS_STEP % pass_name if pass_name else None

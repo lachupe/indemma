@@ -248,7 +248,7 @@ class CutFromTheWhole(unittest.TestCase):
 
     def test_the_problem_holds_its_rooms_and_those_they_lead_to_in_the_maps_order(self):
         rooms, stood = self.problem.rooms, self.problem.stood
-        self.assertEqual(list(rooms), [i for i in self.made.rooms if i in rooms.keys()])
+        self.assertEqual(list(rooms), [i for i in self.made.rooms if i in set(rooms)])
         reached = {t for i in stood for _way, targets, _flags in self.made.rooms[i]["exits"] for t in targets}
         self.assertLessEqual(stood | reached, rooms.keys())
         self.assertNotIn(at(13, 3), rooms.keys())

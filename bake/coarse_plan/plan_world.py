@@ -111,7 +111,7 @@ def stacked(r, q, one_cell=False):
     share an area), or, `one_cell`, drawn in one cell of the map a full storey apart whether or not their rectangles overlap (decks_of(): two
     miniatures side by side in a cell with a cliff step between keep their own walls, as main laid them; Cities' decision, FIX.793 r8c; side
     by side nearer than a full-scale wall they keep one plan, FIX.411). Each is a deck of its own; rooms nearer share one deck."""
-    return storey_apart(r, q) and rects_share(drawn_rect(r), drawn_rect(q)) or one_cell and storey_apart(r, q, full=True)
+    return (storey_apart(r, q) and rects_share(drawn_rect(r), drawn_rect(q))) or (one_cell and storey_apart(r, q, full=True))
 def apart(r, q):
     """Whether rooms `r` and `q` each keep their own walls on a line they share: a storey apart (storey_apart(): two rooms side by side in one
     cell with a cliff step between, a miniature over its full-cell neighbour) or one over the other on one rectangle not at one floor
@@ -174,7 +174,7 @@ def stretch_of(rooms, e):
     if not meet.on_one_line(p[k], r[k]):
         return (r, t) if b.get("scale", 1.0) < a.get("scale", 1.0) else (p, q)
     lo, hi = max(p[1 - k], r[1 - k]), min(q[1 - k], t[1 - k])
-    if hi - lo <= meet.MEET_WITHIN or meet.on_one_line(lo, p[1 - k]) and meet.on_one_line(hi, q[1 - k]):
+    if hi - lo <= meet.MEET_WITHIN or (meet.on_one_line(lo, p[1 - k]) and meet.on_one_line(hi, q[1 - k])):
         return p, q
     return ((lo, p[1]), (hi, p[1])) if k == 1 else ((p[0], lo), (p[0], hi))
 def segments(world, edges):

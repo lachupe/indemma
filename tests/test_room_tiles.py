@@ -599,10 +599,9 @@ class RoomTilesTables(unittest.TestCase):
         self.assertEqual(self.run_step(), 0)
 
     def test_a_table_changed_while_the_run_reads_it_wakes_the_step(self):
-        with self.edit_while_running("oak", 3.0):
-            with code_ran.step("room tiles test", root=os.path.join(self.folder, "tables")) as record:
-                produce.run(str(self.world), "map", 1, self.store, lambda _line: None)
-                tables = record.tables()
+        with self.edit_while_running("oak", 3.0), code_ran.step("room tiles test", root=os.path.join(self.folder, "tables")) as record:
+            produce.run(str(self.world), "map", 1, self.store, lambda _line: None)
+            tables = record.tables()
         self.assertTrue(tables)
         self.assertTrue(self.moved(tables))
 

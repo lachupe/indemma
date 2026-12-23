@@ -21,6 +21,7 @@ from PIL import Image  # noqa: E402
 
 Image.MAX_IMAGE_PIXELS = None
 from bake.shared import reads  # noqa: E402
+
 if __name__ == "__main__":
     reads.start_process()
 from bake.inputs import spaces as map_spaces  # noqa: E402
@@ -32,7 +33,8 @@ from bake.land.land_stage import land_stage  # noqa: E402
 from bake.land.read_stage import read_stage, settle_of  # noqa: E402
 from bake.land.solve_stage import solve_stage  # noqa: E402
 from bake.land.story import floor_shifts, stamped_floors  # noqa: E402
-from bake.shared import keys, paths as store_paths, stage_clocks, story_cache  # noqa: E402
+from bake.shared import keys, stage_clocks, story_cache  # noqa: E402
+from bake.shared import paths as store_paths
 from bake.shared.common import log  # noqa: E402
 from bake.surface import land_compile  # noqa: E402
 

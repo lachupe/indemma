@@ -612,10 +612,7 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
     whole = sb.whole_map_of(tile_inputs)
     places = [c for c, _n in tiles]
     ground = tile_laying.Land(world, places, earlier_near(places, pf.READ_CELLS), pc.sea, pc.aprons)
-    if (keep or {}).get("store"):
-        kept = PieceKeep(keep["store"], places, ground.box, say, pc, inputs, descs, world, whole, ground.surface())
-    else:
-        kept = NoKeep(places)
+    kept = PieceKeep(keep["store"], places, ground.box, say, pc, inputs, descs, world, whole, ground.surface()) if (keep or {}).get("store") else NoKeep(places)
     lap("tiles, their land and keys read")
     held_faces = []
     jobs = bake_jobs() if len(tiles) > 1 else 1

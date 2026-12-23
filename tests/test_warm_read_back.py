@@ -119,7 +119,7 @@ class Fixture:
                       mock.patch.object(arda_cache, "make", make), mock.patch.object(arda_cache, "make_pictures", make_pictures),
                       mock.patch.object(solve_regions, "begun", cls.begun), mock.patch.object(heights_step, "trial", cls.trial),
                       mock.patch.object(heights_step, "log", lambda *a: None), mock.patch.object(solve_prepare, "_readings", lambda *a: None), mock.patch.object(solve_prepare, "PANDORA_AREAS", areas),
-                      mock.patch.object(arda_cache, "log", lambda *a: None),
+                      mock.patch.object(arda_cache, "log", return_value=None),
                       *(mock.patch.object(stage, "log", lambda *a: None) for stage in (read_stage, fit_stage, solve_stage, solve_prepare, land_stage, common)),
                       mock.patch.object(hand_layer_files, "OVERLAYS", cls.overlays),
                       mock.patch.object(gem_nodes, "socket_bed", types.SimpleNamespace(

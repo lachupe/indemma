@@ -110,7 +110,7 @@ class HandedOn(unittest.TestCase):
     def test_a_part_that_is_not_handed_on_stops_with_its_name(self):
         got = self.taken()
         for part, name in ((got.solve, "areas"), (got.story, "receipts")):
-            for ask in (lambda: part[name], lambda: part.get(name)):
+            for ask in (lambda part=part, name=name: part[name], lambda part=part, name=name: part.get(name)):
                 with self.assertRaisesRegex(NotHeld, "step 5h hands on no %s" % name):
                     ask()
 
