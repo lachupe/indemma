@@ -92,20 +92,29 @@ func join_crown_groups() -> void:
 		if joined.is_empty():
 			continue
 		planned_clusters[anchor] = joined
-		for room: Variant in TypedRead.arr(joined, "rooms"):
-			var id := str(room)
-			planned_keys[id] = anchor
-			covered[id] = true
 		for room: Variant in members:
-			var key := TypedRead.text(keys, str(room))
-			if not key.is_empty():
-				touched[key] = true
+			covered[str(room)] = anchor
+			touched[TypedRead.text(keys, str(room))] = true
 	for key: String in touched:
-		var cluster := TypedRead.dict(clusters, key)
-		for room: Variant in TypedRead.arr(cluster, "rooms"):
-			var id := str(room)
-			if not covered.has(id):
-				planned_keys[id] = ""
+		planned_keys.merge(crown_owners(TypedRead.dict(clusters, key), covered), true)
+
+static func crown_owners(cluster: Dictionary, covered: Dictionary) -> Dictionary[String, String]:
+	var rooms := TypedRead.arr(cluster, "rooms")
+	var cells := TypedRead.arr(cluster, "cells")
+	var crowns := {}
+	for i: int in rooms.size():
+		if covered.has(str(rooms[i])):
+			var cell: Vector3i = cells[i]
+			crowns[cell] = covered[str(rooms[i])]
+	var owners: Dictionary[String, String] = {}
+	for i: int in rooms.size():
+		var room := str(rooms[i])
+		owners[room] = TypedRead.text(covered, room)
+		for cell: Vector3i in crowns:
+			var site: Vector3i = cells[i]
+			if owners[room].is_empty() and site.x == cell.x and site.y == cell.y and site.z > cell.z:
+				owners[room] = str(crowns[cell])
+	return owners
 
 static func crown_cluster(anchor: String, members: Array, keys: Dictionary, clusters: Dictionary) -> Dictionary:
 	var wanted := {}
@@ -567,6 +576,9 @@ func key_of(id: String) -> String:
 
 func key_held(id: String) -> String:
 	return _key(id) if catalogue != null and catalogue.placed(id) else ""
+
+func belongs(id: String, key: String) -> bool:
+	return _key(id) == key
 
 func _key(id: String) -> String:
 	if planned_keys.has(id):

@@ -277,12 +277,15 @@ class FallenRoof(unittest.TestCase):
                 self.assertEqual((step.sky.sky("1"), step.sky.look_sky("1"), step.sky.indoor("1")),
                                  ("open", "open", False))
 
-    def test_a_houses_wall_material_follows_its_rooms_reading(self):
+    def test_a_houses_wall_material_follows_the_base_table_and_a_hand_row(self):
         for reading in ("hewn_rock", "granite", "marble"):
             with self.subTest(reading=reading):
                 step = world({"1": {}}, said={"1": "A clean room."}, terrain="INDOORS",
                              hand={"1": {"materials": {"walls": reading}}})
-                self.assertEqual(kit_house.wall_of(step, ["1"], "farmhouse"), "stone")
+                self.assertEqual(kit_house.wall_of(step, ["1"], "farmhouse"), "limewash")
+        hand = world({"1": {}}, said={"1": "A clean room."}, terrain="INDOORS",
+                     hand={"1": {"materials": {"walls": "dressed_stone"}}})
+        self.assertEqual(kit_house.wall_of(hand, ["1"], "farmhouse"), "stone")
 
     def test_a_ruin_keeps_the_roof_its_words_still_see(self):
         for text, state in (("As opposed to the rest of these ruins, this room is intact. The ceiling is white.", "roofed"), ("The roof is still whole.", "roofed"), ("Half of the roof lies on the floor.", "roofed"), ("Rubble.", "old"), ("The roof has fallen in.", "old")):

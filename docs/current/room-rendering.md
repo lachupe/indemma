@@ -311,12 +311,15 @@ frame under or beside it (`fit()`), up to `MAX_BASE` (6.5); its eaves overhang (
 cell with a room directly over it gets no lid of its own. A Fornost crown that covers several rooms joins its rooms
 into bodies in `BuildingIndex.join_crown_groups()`: the Garrison is two bodies, its southern wall row 3863-3866 (cell
 3863 the staircase tower with its top above its storeys, no gap beside 3855) under a wall walk at the city wall's
-height (9 m, `CITY_WALL_HEIGHT`, with its north low parapet at 9.6 m and no south battlements, since the city wall of
-`feat/fornost-walls-1223` stands outside its south face, inner face on y -13.5) and its northern house under a pitched
-slate roof whose walls stop 8.75 m up and whose eaves top out at 9.17 m, below the wall's north parapet, with the
-house's south wall omitted where the two touch. Open ways crossing the wall body are openings; hidden ways stay blank.
-Each body has one lid; it opens when the player stands in one of its rooms, and the other stays, the see-through fade
-still fading any lid that would hide the figure or a room behind a faded wall from the player.
+height (9 m, `CITY_WALL_HEIGHT`, the walk's height above the ground, with its north low parapet at 9.6 m and its own
+south battlements above the walk, since the city wall of `feat/fornost-walls-1223` stands outside its south face with
+none, inner face on y -13.5) and its northern house under a pitched slate roof whose walls stop 8.75 m up and whose
+eaves top out at 9.17 m, below the wall's north parapet, with the house's own south wall on both storeys. In every town
+`WindowRoofs.walked_over()` counts only rooms of another building, so standing on the tower top takes no roof off the
+row. A room under a stone crown has a stone ceiling (`HouseKitCrown.stone_crown()`). The walls have a door bay at each
+way out, a plain wall while the way is not known (docs/current/house-parts.md, "What an unknown house shows"). Each body
+has one lid; it opens when the player stands in one of its rooms, and the other stays, the see-through fade still fading
+any lid that would hide the figure or a room behind a faded wall from the player.
 
 **Taking it off.** `WindowRoofs.update_roofs()`: the building the character is in has no lid (`take_off()`); a smial
 keeps its front. With see-through walls on, any other lid fades only where it stands between the camera and the character

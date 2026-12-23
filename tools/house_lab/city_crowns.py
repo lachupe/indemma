@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import gzip
+import hashlib
 import json
 import math
 import re
@@ -12,7 +13,7 @@ from bake.edges import plots
 from bake.shared.grid import CITY_WALL_HEIGHT
 from bake.shared.keys import room_key
 from bake.room_rules.side_records import kit_house, plot_house
-from tools.house_lab import bree, broken_roof, laid_town
+from tools.house_lab import bree, broken_roof, laid_town, shut_bays
 from tools.house_lab import parts as P
 from tools.house_lab import plan
 from tools.house_lab.past_walls import higher_rooms
@@ -50,9 +51,30 @@ FORNOST_SHUTTER_TONE = "4a4640"
 WALL_WALK_THICKNESS = q("0.25")
 WALL_LOW_PARAPET = q("0.6")
 BUILDING_STOREYS = 2
+HOUSE_DOOR = P.Opening(q("1.1"), q(0), q("2.6"))
 BUILDING_ROOF_PITCH = 45.0
 THARBAD_STONE_TONES = ("7c7872", "6e6a65", "86827a", "64605b", "76726c")
 THARBAD_ROOF_TONES = ("4a4038", "3e3731", "54493f", "443c35")
+FORNOST_LOOK_SEEDS = {"tone": (192217, 6), "shutter": (9766, 4), "storeys": (1985, 3), "flat": (289, 2), "pitch": (3020, 4), "old": (167, 2)}
+
+
+def _fornost_pick(key: str, choice: str) -> int:
+    seed, count = FORNOST_LOOK_SEEDS[choice]
+    return int.from_bytes(hashlib.sha256(f"{choice}/{seed}/{key}".encode()).digest()[:4], "big") % count
+
+
+def _fornost_look(key: str) -> dict:
+    flat = _fornost_pick(key, "flat") == 0
+    return {
+        "stone_tone": FORNOST_STONE_TONES[_fornost_pick(key, "tone")],
+        "shutter_tone": FORNOST_SHUTTER_TONES[_fornost_pick(key, "shutter")],
+        "storeys": 3 if _fornost_pick(key, "storeys") == 1 else 2,
+        "roof_axis": "x" if flat else "z",
+        "roof_form": "flat" if flat else "gable",
+        "covering": "slab" if flat else "thatch",
+        "pitch": 1.5 if flat else 52.0 + _fornost_pick(key, "pitch") * 2.0,
+        "old": _fornost_pick(key, "old") == 1,
+    }
 
 
 def _load_rooms() -> dict:
@@ -150,51 +172,22 @@ def _touch_span(building_cells: list[tuple[int, int]], wall_cells: list[tuple[in
     return ((side, q(lo), q(hi)),) if side else ()
 
 
-def _on_fixture_touch(p: dict, fixture: plan.Fixture) -> bool:
-    if not fixture.touch or p.get("layer") == "roof":
-        return False
-    ox, oz = float(p["origin"][0]), float(p["origin"][2])
-    sx, sz = float(p["size"][0]), float(p["size"][2])
-    turned = round(float(p.get("yaw", 0.0))) % 180 == 90
-    wide, deep = (sz, sx) if turned else (sx, sz)
-    x0, x1, z0, z1 = ox - wide / 2, ox + wide / 2, oz - deep / 2, oz + deep / 2
-    w, d = float(fixture.size[0]), float(fixture.size[1])
-    for side, lo, hi in fixture.touch:
-        lo, hi = float(lo), float(hi)
-        if side in ("north", "south"):
-            near = oz > d - 1.6 if side == "south" else oz < 1.6
-            if near and x1 > lo + 1e-6 and x0 < hi - 1e-6:
-                return True
-        else:
-            near = ox > w - 1.6 if side == "east" else ox < 1.6
-            if near and z1 > lo + 1e-6 and z0 < hi - 1e-6:
-                return True
-    return False
-
-
-def _wall_openings(
-    body: list[str], cells: list[tuple[int, int]], frooms: dict, rooms: dict, hidden_sides: set[str],
+def _way_doors(
+    key: str, body: list[str], cells: list[tuple[int, int]], frooms: dict, rooms: dict, opening: P.Opening | None = None,
 ) -> tuple[plan.Opening, ...]:
-    cell_set = set(cells)
-    min_x = min(cell[0] for cell in cells)
-    max_y = max(cell[1] for cell in cells)
-    found = []
-    seen = set()
+    cell_set, west, north = set(cells), min(cell[0] for cell in cells) - 0.5, max(cell[1] for cell in cells) + 0.5
+    found = {}
     for rid in body:
+        x, y, wide, deep, level = frooms[rid][:5]
         cell = _room_cell(frooms[rid])
-        exits = (rooms.get(rid) or {}).get("exits") or {}
-        for side in ("north", "south", "east", "west"):
-            if side in hidden_sides:
+        for side, (dx, dy) in DIR_DELTA.items():
+            target = str((((rooms.get(rid) or {}).get("exits") or {}).get(side) or {}).get("target", ""))
+            if target not in frooms or target in body or (cell[0] + dx, cell[1] + dy) in cell_set:
                 continue
-            target = str((exits.get(side) or {}).get("target", ""))
-            if not target or target not in frooms or _room_cell(frooms[target]) in cell_set:
-                continue
-            at = (cell[0] - min_x) * 16 + 8 if side in ("north", "south") else (max_y - cell[1]) * 16 + 8
-            if (side, at) in seen:
-                continue
-            seen.add((side, at))
-            found.append(plan.Opening("wall-row", side, q(at), "door", q(4), f"way:{rid}-{side}"))
-    return tuple(found)
+            at = q(((x + wide / 2 - west) if side in ("north", "south") else (north - y - deep / 2)) * 16)
+            found.setdefault((level, side, at), plan.Opening(key.format(level=level, cell=cells.index(cell) if cell in cells else 0),
+                                                             side, at, "door", q(4), f"way:{rid}-{side}", opening=opening))
+    return tuple(found.values())
 
 
 def _wall_fixture(cells: list[tuple[int, int]], openings: tuple[plan.Opening, ...] = ()) -> plan.Fixture:
@@ -213,6 +206,7 @@ def _wall_fixture(cells: list[tuple[int, int]], openings: tuple[plan.Opening, ..
 
 def _wall_placements(cells: list[tuple[int, int]], placements: list[dict]) -> list[dict]:
     width = (max(cell[0] for cell in cells) - min(cell[0] for cell in cells) + 1) * 16
+    depth = (max(cell[1] for cell in cells) - min(cell[1] for cell in cells) + 1) * 16
     old_top = (2 - 1) * float(P.LEVEL) + float(P.STOREY)
     height = float(CITY_WALL_HEIGHT)
     out = []
@@ -236,6 +230,21 @@ def _wall_placements(cells: list[tuple[int, int]], placements: list[dict]) -> li
         "origin": [width / 2, height + low / 2, 0.5], "size": [float(width), low, 1.0],
         "yaw": 0.0, "pitch": 0.0, "material": "stone",
     })
+    breast, merlon, crenel, high = (float(P.BREAST), float(P.MERLON), float(P.CRENEL), float(P.MERLON_HIGH))
+    out.append({
+        "key": "battlement/south/parapet", "part": "parapet", "shape": "box", "role": "solid", "layer": "roof",
+        "origin": [width / 2, height + breast / 2, depth - 0.5], "size": [float(width), breast, 1.0],
+        "yaw": 0.0, "pitch": 0.0, "material": "stone",
+    })
+    count = max(1, int((width + crenel) // (merlon + crenel)))
+    gap = (width - count * merlon) / (count + 1)
+    for i in range(count):
+        a = gap + i * (merlon + gap)
+        out.append({
+            "key": f"battlement/south/merlon-{i}", "part": "merlon", "shape": "box", "role": "solid", "layer": "roof",
+            "origin": [a + merlon / 2, height + breast + high / 2, depth - 0.5], "size": [merlon, high, 1.0],
+            "yaw": 0.0, "pitch": 0.0, "material": "stone",
+        })
     return out
 
 
@@ -289,7 +298,7 @@ def _building_openings(
 
 def _building_fixture(
     key: str, about: str, cells: list[tuple[int, int]], hidden_sides: set[str] = frozenset(),
-    touch: tuple = (), window_sides: dict[tuple[int, int], set[str]] | None = None,
+    touch: tuple = (), window_sides: dict[tuple[int, int], set[str]] | None = None, doors: tuple[plan.Opening, ...] = (),
 ) -> plan.Fixture:
     min_x = min(cell[0] for cell in cells)
     max_x = max(cell[0] for cell in cells)
@@ -310,7 +319,7 @@ def _building_fixture(
     face = plan.Face(pattern="plain", infill="stone", paint="warm_grey", windows="plain")
     axis = "x" if wide >= deep else "z"
     return plan.Fixture(
-        key, about, (), tuple(rooms), tuple(shared), tuple(openings), (q(wide * 16), q(deep * 16)), axis,
+        key, about, (), tuple(rooms), tuple(shared), (*openings, *doors), (q(wide * 16), q(deep * 16)), axis,
         roof_form="gable", look=plan.Look(pitch=BUILDING_ROOF_PITCH, covering="slate"),
         chimney=None, old=False, family="castle", face=face, touch=touch,
     )
@@ -555,8 +564,6 @@ def _extract_crown(
     for p in placements:
         if p["role"] in ("reserve", "clear", "interior", "furnishing"):
             continue
-        if _on_fixture_touch(p, fixture):
-            continue
         is_roof = p["layer"] == "roof" or p["part"] in CROWN_PARTS
         st = int(p.get("storey", 0))
         sealed_floor = not member_rooms and p["part"] == "ceiling"
@@ -652,13 +659,19 @@ def _extract_crown(
         if is_g:
             pane["ground"] = True
         kept.append(pane)
-    return broken_roof.shut({
+    crown = broken_roof.shut({
         "key": fixture.key,
         "family": fixture.family,
         "old": bool(fixture.old),
         "rooms": member_rooms,
         "placements": kept,
     })
+    return shut_bays.with_twins(crown, _bay_ways(placements, member_rooms)) if member_rooms else crown
+
+
+def _bay_ways(placements: list[dict], members: list[str]) -> dict[str, list[str]]:
+    ways = {shut_bays.home_of(p): str(p["source"].get("from", "")).removeprefix("way:").rpartition("-") for p in placements if "source" in p}
+    return {home: [room, side] for home, (room, _, side) in ways.items() if room in members}
 
 
 def _collect_components(ed: dict, rooms: dict, space_id: str, whole_cells: bool = False) -> tuple[dict, list[list[str]]]:
@@ -699,9 +712,10 @@ RED_BARN = {
 }
 
 
-def _fornost_spec(anchor: str, idx: int, cells: list[tuple[int, int]], door_side: str, door_cell: tuple[int, int] | None = None) -> tuple[plan.Fixture, tuple[float, float], str, str]:
-    stone_tone = FORNOST_STONE_TONES[idx % len(FORNOST_STONE_TONES)]
-    shutter_tone = FORNOST_SHUTTER_TONES[idx % len(FORNOST_SHUTTER_TONES)]
+def _fornost_spec(anchor: str, key: str, cells: list[tuple[int, int]], door_side: str, door_cell: tuple[int, int] | None = None) -> tuple[plan.Fixture, tuple[float, float], str, str]:
+    look = _fornost_look(key)
+    stone_tone = look["stone_tone"]
+    shutter_tone = look["shutter_tone"]
     if anchor in RED_BARN:
         key, about, ridge = RED_BARN[anchor]
         fix, axz = _build_fixture(
@@ -773,16 +787,9 @@ def _fornost_spec(anchor: str, idx: int, cells: list[tuple[int, int]], door_side
             door_side=door_side, chimney=False, old=False,
         )
         return fix, axz, "dcd8ce", "4a5a68"
-    is_flat = idx % 2 == 0
-    storeys = 3 if idx % 3 == 1 else 2
-    roof_axis = "x" if idx % 2 == 0 else "z"
-    roof_form = "flat" if is_flat else "gable"
-    covering = "slab" if is_flat else "thatch"
-    pitch = 1.5 if is_flat else (52.0 + (idx % 4) * 2.0)
-    is_old = anchor in ("3905", "18841") or idx % 4 == 3
     fix, axz = _build_fixture(
-        f"fornost-{anchor}", f"Fornost stone house {anchor}", cells, storeys, roof_axis, roof_form, covering, pitch,
-        door_side=door_side, chimney=True, old=is_old,
+        f"fornost-{anchor}", f"Fornost stone house {anchor}", cells, look["storeys"], look["roof_axis"], look["roof_form"],
+        look["covering"], look["pitch"], door_side=door_side, chimney=True, old=look["old"],
     )
     return fix, axz, stone_tone, shutter_tone
 
@@ -852,7 +859,7 @@ def build_fornost_crowns() -> dict:
     _made, world = laid_town.laid()
     frooms, components = _collect_components(ed, rooms, "space:fornost-erain", whole_cells=True)
     crowns = {}
-    for idx, comp in enumerate(components):
+    for comp in components:
         bodies = _split_bodies(comp, frooms)
         if len(bodies) == 1:
             anchor = comp[0]
@@ -863,7 +870,7 @@ def build_fornost_crowns() -> dict:
                 continue
             anchor_cell = _room_cell(frooms[anchor]) if anchor in frooms else cells[0]
             door_side, door_cell = _open_door(comp, rooms, frooms)
-            fix, _axz, stone_tone, shutter_tone = _fornost_spec(anchor, idx, cells, door_side, door_cell=door_cell)
+            fix, _axz, stone_tone, shutter_tone = _fornost_spec(anchor, _stable_key(anchor, rooms), cells, door_side, door_cell=door_cell)
             axz = _anchor_at(cells, anchor_cell)
             fix = replace(fix, higher=higher_rooms(frooms, anchor, comp, float(P.STOREY), axz),
                           broken=plots.roof_mark(kit_house.roof_over(world, comp), world.catalogue.keys[anchor]))
@@ -879,16 +886,16 @@ def build_fornost_crowns() -> dict:
                 continue
             axz = _anchor_at(cells, _room_cell(frooms[anchor]))
             if kind == "wall":
-                hidden = _hidden_outer_sides(body, ed)
-                fix = _wall_fixture(cells, _wall_openings(body, cells, frooms, rooms, hidden))
+                fix = _wall_fixture(cells, _way_doors("wall-row", body, cells, frooms, rooms))
                 stone_tone, shutter_tone = FORNOST_WALL_TONE, ""
                 extra = {"placements_of": lambda placements, cells=cells: _wall_placements(cells, placements)}
             else:
                 touch = _touch_span(cells, wall_cells)
                 hidden = _hidden_outer_sides(body, ed)
                 window_sides = _cell_window_sides(body, frooms, rooms)
-                fix = _building_fixture(f"fornost-house-{anchor}", f"Fornost stone house ({anchor})", cells, hidden, touch,
-                                        window_sides)
+                key = f"fornost-house-{anchor}"
+                fix = _building_fixture(key, f"Fornost stone house ({anchor})", cells, hidden, touch, window_sides,
+                                        _way_doors(key + "-s{level}-r{cell}", body, cells, frooms, rooms, HOUSE_DOOR))
                 stone_tone, shutter_tone = FORNOST_HOUSE_TONE, FORNOST_SHUTTER_TONE
                 extra = {"placements_of": _building_placements}
             fix = replace(fix, higher=higher_rooms(frooms, anchor, body, float(P.STOREY), axz),

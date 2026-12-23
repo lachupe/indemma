@@ -222,7 +222,6 @@ Where the words mislead or say only "a building", its `decided` row names the ty
 A place that is open by its own whole text (a street, a garden) has an `open` row with its quote; `Sky` reads it as open to the sky and not indoor, so it has no ceiling, stone deck or lid. A canopy of a street corner waits for its model: it is listed in `docs/model-requests.md`, and none is drawn.
 A building seen from open ground takes one of two footings (`plot_house.py`):
 
-
 - **Plot**: rooms of a whole or half cell at full scale on one floor. The house is as large as its rooms and its walls are their walls, so on entering only
   the roof goes. The edge step names the design (`bake/edges/plots.py`), `python3 -m tools.house_lab.plot_houses NAME` builds its file in `data/house_kit/plots/`,
   and `HouseKitCrown.wall_plans()` stands it on its rooms like a house of Bree. A design nobody built stops the step with that command.
@@ -230,14 +229,25 @@ A building seen from open ground takes one of two footings (`plot_house.py`):
 - **Fitted**: squeezed rooms, ruins, and houses on the open land. One whole house at one scale inside the room (`data/house_kit/plain/`).
 Where a Fornost crown joins a city wall row and a house, it draws two bodies: the southern wall row is a windowless
 castle-kit wall body of the south row 3863-3866 at the shared city wall height (9 m, `CITY_WALL_HEIGHT`), the staircase
-tower cell 3863 included with its tower top above its storeys and no gap beside gate passage 3855, a wall walk and a
-low north parapet, its pale stone, open at every open frame way crossing the body and blank at a hidden way; the
+tower cell 3863 included with its tower top above its storeys and no gap beside gate passage 3855, a wall walk, its own
+south battlements along the whole south edge above the walk (breastwork 1 m and merlons 0.9 m), its pale stone; the
 northern house is a two-storey castle-kit stone house with a slate gable roof, upper-storey arrow-slit windows on the
-sides its rooms' words name, no opening for a hidden way, and its south wall omitted where it meets the wall row.
+sides its rooms' words name, and its own south wall on both storeys where it meets the wall row. The generator lays a
+door bay in the wall of either body at every way that leaves the building from a member room, hidden ways too, on that
+way's storey and at the middle of the room's real rectangle; the rest of the south wall is solid.
 The city wall of `feat/fornost-walls-1223` stands as its own piece outside the row's south face (inner face on y -13.5,
-9 m) with its own parapet walkway; the row therefore keeps no south battlements and only its north low parapet, 0.6 m
-over the 9 m walk, above the house's wall top at 8.75 m and eave top at 9.17 m, leaving no slit at the shared wall.
+9 m) with no battlements, so nothing is doubled; the row keeps its north low parapet, 0.6 m over the 9 m walk, above
+the house's wall top at 8.75 m and eave top at 9.17 m, leaving no slit at the shared wall. `CITY_WALL_HEIGHT` is the
+height of the wall walk above the ground. A Fornost house's look (tone, storeys, roof) is chosen by its room key. The stone
+wall readings of the Fornost houses 3898, 3932 and 102588 are hand rows of their own in `data/overlays/layout_hand.json`
+(`dressed_stone`); `plain_houses.json` `read_walls` holds only the base table's readings.
 The one city-wall height is `bake/shared/grid.py:CITY_WALL_HEIGHT`.
+
+**What an unknown house shows.** Every crown and every plot design holds a list `shut` (`tools/house_lab/shut_bays.py`): for
+each bay of an outer wall with a door or a window, the plain wall of the same bay, under the bay's key with `/shut` behind it.
+With Discovery on, `HouseKitCrown.shut_bays()` puts that wall in the place of a window's bay while its room is not known and of
+a door's bay while the way is not known, so nothing marks a hidden way. A bay without a `shut` wall stays as it is. Once the
+room or the way is known, or with Discovery off, the house stands as built.
 
 The rule acts in every place. `data/house_kit/plot_houses.json` holds the looks by people and wall, and `own_plans`: the towns that draw their houses from a plan
 of their own, each with its reason. A house such a plan leaves out stands in its `leaves`, by the room's stable key, and takes a plot like any other. `towns` says how a
