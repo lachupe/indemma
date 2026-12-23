@@ -6,8 +6,10 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {"measurement": "After the world opens, fill.room_tiles holds no frame over 20 ms and the main thread waits on no worker group", "test": "A wall-facts batch still running never blocks RoomFill.step"}
-fast_check: "unit test of RoomFill.step with an unfinished batch"
+verification: {"measurement": "After the world opens on the laptop, fill.room_tiles holds no frame over 20 ms and the main thread waits on no worker group"}
+topic_plan: "self"
+fast_check: "tests/fill_facts_wait_smoke.gd"
+deep_check: "the frames of the next play session on the laptop"
 ---
 
 # FIX.1609 — The game freezes after the world opens: the main loop waits for the wall facts' worker group
