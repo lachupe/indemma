@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Mapedits"
 verification: {"scenario": "A made-up road in a bed narrower than itself has no paint on the walls"}
 topic_plan: "self"
 fast_check: "the rule test on the made-up case in Acceptance"
 deep_check: "bake verification of the landing package"
+implementers: ["920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedits"]
+stage: "in-progress"
+branch: "fix/me1223-paint-hills"
+worktree: "mume3d-me1223-paint"
+assignment: {"session": "920c6d17-8ad0-4929-8bcc-6df922eaad44", "name": "Mapedits", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-me1223-paint", "branch": "fix/me1223-paint-hills", "started": "2026-12-23T16:05:58Z"}
 ---
 
 # FIX.1373 — Road paint climbs the walls of a narrow pass
