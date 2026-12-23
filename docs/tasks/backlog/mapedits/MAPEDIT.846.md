@@ -69,3 +69,7 @@ Waits on the user: keep the place as it is, or make the 13-room broken-road leve
 ## Question for the user
 
 - Keep the place as it is, with the entrance you called proper, or make the 13-room broken road below an instance too? Recommended: keep it.
+
+## Answer 2026-12-23
+
+The user, 2026-12-23, on whether the ice cave behind the entrance at 119318 east stays its own instance: "3 Ok, keep it". No change to the map.
