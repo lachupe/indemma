@@ -5749,14 +5749,15 @@
   },
   {
    "id": "client.inspector",
-   "sees": "whether another session may look into and drive the running game: only with the developer options on (off as shipped), only from this machine; the sign on screen while it is attached and a line in the terminal for everything it does; what passed between MUME, the core and the screen in the last ten minutes, pass phrase and account name masked (FEAT.720)",
+   "sees": "what a tool may look at and do in the running game: `#inspect` reads, `#drive` works the client as hands do, typed or beside the text of a connected client (GMCP, Indemma.Do); set and call only with Player scripts on, which nobody switches on while a client is connected; the record of the last ten minutes runs with the developer options or while a client hears it, pass phrase and account name masked (FEAT.720, FEAT.737)",
    "stage": "game runtime",
-   "owner": "src/runtime/app/inspector_attach.gd:InspectorAttach",
+   "owner": "src/runtime/app/game_hands.gd:GameHands",
    "record": "",
    "readers": [
-    "src/runtime/app/inspector.gd",
+    "src/runtime/app/command_runner.gd",
     "src/runtime/app/map_explorer.gd",
-    "tools/play_driver.gd"
+    "tools/play_driver.gd",
+    "tools/play_server/way_in.py"
    ],
    "mirrors": [],
    "forbid": [],
@@ -5764,8 +5765,8 @@
     "tests/inspector_smoke.gd",
     "tests/test_play_server.py"
    ],
-   "drawn_check": "tests/inspector_smoke.gd (the sign, the terminal's lines, nothing while the options are off)",
-   "ticket": "FEAT.720",
+   "drawn_check": "tests/inspector_smoke.gd (the answers, the terminal's lines, what is refused)",
+   "ticket": "FEAT.737",
    "state": "settled"
   },
   {
@@ -6006,8 +6007,7 @@
       "src/**/*.gd"
      ],
      "allow": [
-      "src/runtime/session/link_thread.gd",
-      "src/runtime/app/inspector_attach.gd"
+      "src/runtime/session/link_thread.gd"
      ],
      "known": [],
      "removed_by": "PERF.90"
