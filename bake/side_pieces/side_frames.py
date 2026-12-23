@@ -41,7 +41,7 @@ from bake.inputs.spaces import off_storeys
 from bake.land import landform_field
 from bake.ways import way_records
 from bake.coarse_plan import plan_world as pw
-from bake.shared import grid, side_key
+from bake.shared import grid, meet, side_key
 from bake.side_pieces import side_city
 from bake.side_pieces.frame_rect import lattice_rect as rect_of
 from bake.side_pieces import city_ring
@@ -368,18 +368,17 @@ def rests(here, rects, edges, deck=0, city=frozenset()):
     `rects` the storey's rooms' rectangles (a side met by a room of another deck has no rest: that room's own); `edges` the edges
     of `here`'s rooms; none on a side whose edge is a city's (`city`). The stretches of one line are the edges on it whichever room's they are (a room across with no way here has its own)."""
     geo = {rid: dict({"rect": r}, **({"scale": here[rid]["scale"]} if "scale" in here[rid] else {})) for rid, r in rects.items() if rid in here}
+    laid = [(e, st) for e in edges if e.get("dir_a") in pw.SIDES and (st := pw.stretch_of(geo, e)) is not None]
+    line = [grid.line_of_each([r["rect"][i] for r in geo.values() for i in (k, k + 2)] + [st[0][k] for _, st in laid]) for k in (0, 1)]
     lines, mine = defaultdict(list), defaultdict(list)
-    for e in edges:
-        st = pw.stretch_of(geo, e) if e.get("dir_a") in pw.SIDES else None
-        if st is None:
-            continue
+    for e, st in laid:
         (p, q), k = st, 1 if e["dir_a"] in ("north", "south") else 0
-        lines[(k, round(p[k], 4))].append((p[1 - k], q[1 - k], edge_deck(here, e), e))
+        lines[(k, line[k][p[k]])].append((p[1 - k], q[1 - k], edge_deck(here, e), e))
         for room, side in faces(e):
             if room in geo and side in pw.SIDES:
                 r, t = sorted(pw.corners_of(geo[room], side))
-                on = abs(r[k] - p[k]) < 1e-6 and side in (("north", "south") if k == 1 else ("east", "west")) \
-                    and min(q[1 - k], t[1 - k]) - max(p[1 - k], r[1 - k]) > 1e-6
+                on = meet.on_one_line(r[k], p[k]) and side in (("north", "south") if k == 1 else ("east", "west")) \
+                    and min(q[1 - k], t[1 - k]) - max(p[1 - k], r[1 - k]) > meet.MEET_WITHIN
                 mine[(room, side)].append((p[1 - k], q[1 - k], e) if on else (r[1 - k], t[1 - k], e))
     bare = defaultdict(list)
     for rid in sorted(here):
@@ -393,8 +392,8 @@ def rests(here, rects, edges, deck=0, city=frozenset()):
                 continue
             if any(o not in here for x in own for o in (x[2].get("a"), x[2].get("b")) if o in rects):
                 continue
-            spans = [(lo, hi) for lo, hi, _ in own] + [(lo, hi) for lo, hi, d, o in lines.get((k, round(p[k], 4)), ()) if d == deck and not under(here, rid, o)]
-            bare[(k, round(p[k], 4))] += [(lo, hi, (rid, side, own[0][2]), p[k]) for lo, hi in uncovered(p[1 - k], q[1 - k], spans)]
+            spans = [(lo, hi) for lo, hi, _ in own] + [(lo, hi) for lo, hi, d, o in lines.get((k, line[k][p[k]]), ()) if d == deck and not under(here, rid, o)]
+            bare[(k, line[k][p[k]])] += [(lo, hi, (rid, side, own[0][2]), p[k]) for lo, hi in uncovered(p[1 - k], q[1 - k], spans)]
     out = []
     for (k, _), left in bare.items():
         cover, count = defaultdict(list), defaultdict(int)

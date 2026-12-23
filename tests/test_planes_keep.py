@@ -5,6 +5,7 @@
 import dataclasses
 import json
 import os
+import pickle
 import sys
 import tempfile
 import types
@@ -18,8 +19,9 @@ sys.path.insert(0, ROOT)
 from bake.planes import planes_keep  # noqa: E402
 from bake.shared import store as store_mod  # noqa: E402
 from bake.shared.grid import FINE  # noqa: E402
-from bake.planes.planes_context import PlanesContext, WorldKeep  # noqa: E402
+from bake.planes.planes_context import PlanesContext  # noqa: E402
 from bake.planes.planes_keep import TileInputs, TileReadError  # noqa: E402
+from tests import plane_tiles_sample  # noqa: E402
 
 
 class Table(unittest.TestCase):
@@ -105,6 +107,39 @@ class Table(unittest.TestCase):
         self.assertNotIn("in.sea_cliffs", got.ctx)
 
 
+class Outcomes(unittest.TestCase):
+    """Rule 2.5: equal results are equal bytes."""
+
+    def result(self, name, land):
+        return {"rooms": {"1": {"terrain": name, "exits": [("north", [name], [])]}, "2": {"terrain": name}}, "land": land, "held": ["1", "2"]}
+
+    def test_equal_values_are_equal_bytes_whichever_objects_they_share(self):
+        land = np.arange(12, dtype=np.float32).reshape(3, 4)
+        name = "forest"
+        want = planes_keep.outcome_bytes({"met": 1}, self.result(name, land))
+        apart = self.result(name, land)
+        apart["rooms"]["2"]["terrain"] = "".join(list(name))
+        by_pickle = pickle.loads(pickle.dumps(self.result(name, land), protocol=5))
+        for other in (apart, by_pickle, self.result(name, np.asfortranarray(land)), self.result(name, np.repeat(land, 2, axis=1)[:, ::2])):
+            self.assertEqual(planes_keep.outcome_bytes({"met": 1}, other), want)
+        moved = land.copy()
+        moved[2, 3] = np.nextafter(moved[2, 3], np.float32(99))
+        self.assertNotEqual(planes_keep.outcome_bytes({"met": 1}, self.result(name, moved)), want)
+
+    def test_a_result_read_back_is_the_result(self):
+        land = np.arange(12, dtype=np.float32).reshape(3, 4)
+        rep, res = planes_keep.outcome_of(planes_keep.outcome_bytes({"met": 1}, self.result("forest", land)))
+        self.assertEqual(rep, {"met": 1})
+        self.assertTrue(np.array_equal(res.pop("land"), land))
+        want = self.result("forest", land)
+        want.pop("land")
+        self.assertEqual(res, want)
+
+    def test_a_result_with_a_set_is_refused(self):
+        with self.assertRaises(TypeError):
+            planes_keep.outcome_bytes({}, {"game": {"held": {"1", "2"}}})
+
+
 TILES = [(0, 69, 0, 69), (70, 139, 0, 69), (140, 209, 0, 69)]
 BOX = {"west": 0, "north": 70, "east": 210, "south": 0}
 SHAPE = (71 * FINE, 211 * FINE)
@@ -125,7 +160,6 @@ class Wakes(unittest.TestCase):
         with open(os.path.join(self.world, "water.json"), "w") as handle:
             json.dump({"reaches": [], "rooms": {}}, handle)
         self.store = store_mod.Store(os.path.join(t, "p.sqlite"))
-        self.n = 0
 
     def tearDown(self):
         self.store.close()
@@ -140,18 +174,24 @@ class Wakes(unittest.TestCase):
         return base
 
     def keep(self, inputs, planes=None):
-        self.n += 1
-        pc = PlanesContext(world=self.world, world_out=None, out=self.tmp.name, mapxml="", keep=WorldKeep(self.world))
+        pc = PlanesContext(world=self.world, mapxml="")
         pc.global_planes.update(planes or {"1": (1.0, 0.0, 0.0), "2": (2.0, 0.0, 0.0)})
         whole = {"up_land": types.SimpleNamespace(coarse=inputs["coarse"])}
-        return planes_keep.PieceKeep("planes.land", os.path.join(self.tmp.name, "s%d" % self.n), TILES, BOX, lambda m: None,
-                                     pc, inputs, {}, self.world, whole, store=self.store)
+        today = np.zeros(SHAPE, "<f2"), {}, np.zeros(1, np.float32), np.zeros((0, 4), "<i4")
+        return planes_keep.PieceKeep("planes.land", TILES, BOX, lambda m: None,
+                                     pc, inputs, {}, self.world, whole, today, store=self.store)
+
+    def make(self, kept, k, seen="the land"):
+        kept.take(k, seen, planes_keep.outcome_bytes({"k": k}, plane_tiles_sample.blank(TILES[k], BOX)), planes_keep.block_bytes({"key": "block %d" % k}))
 
     def solve_all(self, kept):
         for k in range(len(TILES)):
-            if kept.replay(k) is None:
-                kept.save(k, ("solved", {"k": k}, {"k": k}))
-        kept.finish({})
+            if kept.stands(k, "the land"):
+                self.assertEqual(kept.block(k), {"key": "block %d" % k})
+                kept.pasted(k, "the land")
+            else:
+                self.make(kept, k)
+        kept.finish()
 
     def dirty(self, inputs, planes=None):
         kept = self.keep(inputs, planes)
@@ -186,14 +226,40 @@ class Wakes(unittest.TestCase):
     def test_a_stopped_run_keeps_the_tiles_it_committed(self):
         kept = self.keep(self.inputs())
         for k in (0, 1):
-            kept.save(k, ("solved", {"k": k}, {"k": k}))
-            kept.committed(k)
+            self.make(kept, k)
         kept.rec.close()
         again = self.keep(self.inputs())
         self.assertEqual(set(range(len(TILES))) - again.reuse, {2})
-        self.assertEqual(again.replay(1), ("solved", {"k": 1}, {"k": 1}, None))
-        self.solve_all(again)
+        for k in (0, 1):
+            self.assertTrue(again.stands(k, "the land"))
+            self.assertEqual(again.outcome(k)[0], {"k": k})
+            again.pasted(k, "the land")
+        self.make(again, 2)
+        again.finish()
         self.assertEqual(self.dirty(self.inputs()), set())
+
+    def test_a_result_stands_only_on_the_land_it_was_solved_on(self):
+        self.dirty(self.inputs())
+        kept = self.keep(self.inputs())
+        self.assertEqual(kept.reuse, {0, 1, 2})
+        self.assertEqual([kept.stands(1, seen) for seen in ("the land", "another land")], [True, False])
+        kept.rec.close()
+
+    def test_a_block_laid_again_leaves_the_result_as_it_was(self):
+        self.dirty(self.inputs())
+        kept = self.keep(self.inputs())
+        for k in range(len(TILES)):
+            self.assertTrue(kept.stands(k, "the land"))
+            if k == 1:
+                kept.take(k, "the land", None, planes_keep.block_bytes({"key": "another"}))
+            else:
+                kept.pasted(k, "the land")
+        kept.finish()
+        self.assertEqual((kept.solved, kept.laid), (set(), {1}))
+        again = self.keep(self.inputs())
+        self.assertEqual(again.reuse, {0, 1, 2})
+        self.assertEqual(([again.block(k)["key"] for k in range(3)], again.outcome(1)[0]), (["block 0", "another", "block 2"], {"k": 1}))
+        again.rec.close()
 
 
 if __name__ == "__main__":

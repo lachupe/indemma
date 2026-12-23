@@ -80,6 +80,34 @@ class RiversStep(unittest.TestCase):
         self.assertEqual(self.rp.step_rivers(self.level, {"110841": [31.0]}, self.joined, keep={"110841"}), {})
 
 
+class BankUnderAWalkedWay(unittest.TestCase):
+    """A land room of a miniature that a walked way in places has no story floor to measure a bank by (the floor of its seat is nobody's): no
+    bank lifts it, the river steps under it (ADR 0033). The same land with no way in keeps its bank. FIX.1559: 17534 beside river 266."""
+
+    def solve(self, way_in):
+        from bake.planes import room_planes
+        from bake.surface import surface_bake
+        rooms = [{"id": "1", "x": 5, "y": 5, "terrain": "WATER", "f": 36.0, "name": "The River", "exits": []},
+                 {"id": "2", "x": 6.0, "y": 5, "w": 1 / 3, "h": 1 / 3, "terrain": "FOREST", "f": 34.0, "name": "Forest", "exits": []},
+                 {"id": "3", "x": 7, "y": 5, "terrain": "FIELD", "f": 32.0, "name": "Trail", "exits": [("west", ["2"], [])] if way_in else []}]
+        inputs = surface_bake.synthetic({"west": 0, "east": 12, "south": 0, "north": 12}, rooms, land=30.0)
+        inputs["realised"] = ["2"]
+        inputs["land_rooms"] = {"2": {"space": "s", "lift": 0.0}}
+        planes = room_planes.solve(inputs, {}, set(), {}, say=lambda m: None, water_levels={"1": 36.0})
+        return room_planes, {room: plane[0] for room, plane in planes.items()}
+
+    def test_the_land_a_way_in_places_keeps_its_height_and_the_river_steps_under_it(self):
+        rp, floor = self.solve(True)
+        self.assertAlmostEqual(floor["2"], floor["3"], delta=0.05, msg="the land stands where its way in solves: %s" % floor)
+        self.assertLess(floor["2"], 36.0 + rp.BANK_OVER, "no bank lifted it: %s" % floor)
+        self.assertLessEqual(floor["1"], floor["2"] - rp.RIVER_BANK_UNDER + 1e-3, "the river stepped under the land: %s" % floor)
+
+    def test_the_same_land_with_no_way_in_keeps_its_bank(self):
+        rp, floor = self.solve(False)
+        self.assertGreaterEqual(floor["2"], floor["1"] + rp.BANK_OVER - 0.05, "its bank: %s" % floor)
+        self.assertAlmostEqual(floor["1"], 36.0, msg="the river stays: %s" % floor)
+
+
 class WaterRound(unittest.TestCase):
     def test_no_corner_of_the_box(self):
         for box in ((100, 108, 40, 48), (2001, 2007, 513, 516), (6009, 6016, 2680, 2687)):

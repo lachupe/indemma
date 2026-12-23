@@ -319,11 +319,10 @@ func check_area_rekey_render(tool: RefCounted) -> void:
 		"a second rekey finds nothing to do: %s" % [again["files"][0]])
 	var missing: Dictionary = tool.run(PackedStringArray(["rekey", "user://no-such-overlay.json"]), PackedStringArray())
 	check(int(missing["code"]) == GeoTool.REFUSED and "no such file" in str(missing["err"]) and "no such file" in str(missing["out"]), "rekey of a file that is not there exits 1: %s" % [missing])
-	# render: refused, with nothing drawn, where xvfb-run is missing, the view unknown or not given.
 	var capture := GeoTool.new()
-	capture.xvfb = "no-such-xvfb-run-%d" % OS.get_process_id()
+	capture.xvfb = "no-such-xvfb-%d" % OS.get_process_id()
 	var refused: Dictionary = capture.run(PackedStringArray(["render"]), PackedStringArray(["--view=whole:4951:overview", "--json"]))
-	check(int(refused["code"]) == GeoTool.REFUSED and "not installed" in str(refused["err"]), "render without xvfb-run is refused: %s" % [refused["err"]])
+	check(int(refused["code"]) == GeoTool.REFUSED and "not installed" in str(refused["err"]), "render without Xvfb is refused: %s" % [refused["err"]])
 	var unknown: Dictionary = GeoTool.new().run(PackedStringArray(["render"]), PackedStringArray(["--view=nowhere-at-all"]))
 	check(int(unknown["code"]) == GeoTool.REFUSED and "A view is NAME:ROOM:CAMERA" in str(unknown["err"]), "render of a name alone, no spec, is refused: %s" % [unknown["err"]])
 	var bare: Dictionary = GeoTool.new().run(PackedStringArray(["render"]), PackedStringArray())
@@ -333,8 +332,8 @@ func check_render() -> void:
 	var map_path: String = real_map_path()
 	if map_path.is_empty():
 		return
-	if not GeoTool.on_path("xvfb-run"):
-		print("  SKIPPED: render not tried, xvfb-run is not installed")
+	if not GeoTool.on_path("Xvfb"):
+		print("  SKIPPED: render not tried, Xvfb is not installed")
 		return
 	var png: String = "user://geo-render-test-%d/hobbiton.png" % OS.get_process_id()
 	var drawn: Dictionary = GeoTool.new().main(PackedStringArray(["--map=" + map_path, "render", "--view=hobbiton-bridge:2434:orbit:0:0.7:80",

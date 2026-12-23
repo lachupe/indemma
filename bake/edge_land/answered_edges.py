@@ -68,9 +68,9 @@ def answered(table, answers):
     return out, changed
 
 
-def load_answered(map_path, store_file=None):
+def load_answered(store_file=None):
     from bake.shared import step_pieces
-    table = edge_pieces.load_table(map_path, store_file=store_file)
+    table = edge_pieces.load_table(store_file=store_file)
     with step_pieces.reader(store_file) as tx:
         answers = tx.all(ANSWER)
         if not answers and tx.get(ASKED, FACES) is None:
@@ -79,10 +79,10 @@ def load_answered(map_path, store_file=None):
     return resolved
 
 
-def export(map_path, out, store_file=None):
+def export(out, store_file=None):
     import os
     from bake.shared.gzip_io import gzip_writer
-    resolved = load_answered(map_path, store_file=store_file)
+    resolved = load_answered(store_file=store_file)
     os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
     temporary = out + ".part"
     with gzip_writer(temporary, compresslevel=-1) as handle:
@@ -95,11 +95,10 @@ def main(argv=None):
     import argparse
     import sys
     parser = argparse.ArgumentParser(description="Export the answered edge table from the piece store.")
-    parser.add_argument("--map", required=True)
     parser.add_argument("--out", required=True)
     parser.add_argument("--store", default=None)
     a = parser.parse_args(argv)
-    export(a.map, a.out, store_file=a.store)
+    export(a.out, store_file=a.store)
     return 0
 
 
