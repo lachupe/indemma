@@ -4,11 +4,13 @@
 """
 # preflight: change-only
 import os
+import re
 import shutil
 import sys
 import unittest
 from pathlib import Path
 
+from tests import part_cache_support
 from tests.quick_gate_support import TIERS, MANIFEST, Scratch, pick_tests, test_cache
 
 
@@ -229,6 +231,103 @@ class Cache(Scratch):
         kept, left = pick_tests.within_budget({k: v for k, v in steps.items() if k != "own_smoke"}, 900, seconds)
         self.assertEqual(kept, ["near_short", "near_long", "far_short", "named"])
         self.assertEqual(left, ["far_long"])
+
+class Resumed(Scratch):
+    """A landing's run holds a pass on the files the test touched (a stand-in strace writes the traces)."""
+
+    def setUp(self):
+        super().setUp()
+        self.strace = part_cache_support.install(self.tmp / "bin")
+        self.env["TEST_RECORD"] = "1"
+        (self.repo / "data/folder").mkdir()
+        (self.repo / "data/folder/one.json").write_text("{}\n")
+        (self.repo / "data/room.json").write_text("{}\n")
+        (self.repo / "tests/alpha_smoke.gd").write_text(MANIFEST)
+        (self.repo / "tests/beta_smoke.gd").write_text("# beta\n# reads: data/room.json\n")
+        self.commit("the tests")
+
+    def land(self, *names):
+        done, results = self.run_all(*(names or ("alpha_smoke", "beta_smoke")))
+        return done, results, self.engine_ran()
+
+    def test_only_the_changed_test_and_what_reads_the_change_is_asked(self):
+        done, _, ran = self.land()
+        self.assertEqual((done.returncode, ran), (0, ["alpha_smoke", "beta_smoke"]), done.stdout + done.stderr)
+        self.assertIn("part: alpha_smoke asked\n", done.stdout)
+        steps = (("tests/beta_smoke.gd", "# repaired\n# reads: data/room.json\n", ["beta_smoke"]),
+                 ("data/room.json", '{"b": 1}\n', ["beta_smoke"]),
+                 ("data/folder/two.json", "{}\n", ["alpha_smoke"]),
+                 ("data/maybe.json", "{}\n", ["alpha_smoke"]),
+                 ("src/thing.gd", "# another script\n", []))
+        for path, text, asked in steps:
+            with self.subTest(path=path):
+                (self.repo / path).write_text(text)
+                self.commit(path)
+                done, results, ran = self.land()
+                self.assertEqual((done.returncode, ran), (0, asked), done.stdout + done.stderr)
+                for name in ("alpha_smoke", "beta_smoke"):
+                    said = rf"(?m)^part: {name} asked$" if name in asked else rf"(?m)^part: {name} held from \d\d:\d\d$"
+                    self.assertRegex(done.stdout, said)
+                    self.assertEqual("CACHED" in results[name], name not in asked)
+
+    def test_a_red_is_asked_until_it_passes(self):
+        (self.repo / "tests/beta_smoke.gd").write_text("# FAIL\n")
+        self.commit("a red test")
+        for _ in range(2):
+            done, _, ran = self.land()
+            self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
+            self.assertIn("beta_smoke", ran)
+            self.assertIn("part: beta_smoke asked\n", done.stdout)
+        self.assertNotIn("alpha_smoke", ran)
+        self.assertFalse((self.repo / ".git/test-deps/sealed/beta_smoke").exists())
+
+    def test_a_run_without_a_slot_is_asked_again(self):
+        slot = self.repo / "tools/godot_slot.sh"
+        real = slot.read_text()
+        slot.write_text("#!/bin/sh\nexit 75\n")
+        for _ in range(2):
+            done, _, ran = self.land("beta_smoke")
+            self.assertEqual((done.returncode, ran), (75, []), done.stdout + done.stderr)
+            self.assertIn("part: beta_smoke asked (no slot)\n", done.stdout)
+        slot.write_text(real)
+        done, _, ran = self.land("beta_smoke")
+        self.assertEqual((done.returncode, ran), (0, ["beta_smoke"]), done.stdout + done.stderr)
+
+    def test_a_test_that_is_red_only_under_the_tracer_passes_and_is_not_held_after_a_change(self):
+        self.strace.write_text("#!/bin/sh\nexit 9\n")
+        done, _, ran = self.land("beta_smoke")
+        self.assertEqual((done.returncode, ran), (0, ["beta_smoke"]), done.stdout + done.stderr)
+        (self.repo / "src/thing.gd").write_text("# another script\n")
+        self.commit("elsewhere")
+        self.assertEqual(self.land("beta_smoke")[2], ["beta_smoke"])
+
+    def test_a_pass_older_than_a_day_is_asked_again(self):
+        self.land("beta_smoke")
+        self.assertEqual(self.land("beta_smoke")[2], [])
+        for entry in (self.repo / ".git/test-results").iterdir():
+            entry.write_text(re.sub(r"when=\d{4}", "when=2020", entry.read_text()))
+        self.assertEqual(self.land("beta_smoke")[2], ["beta_smoke"])
+
+    def test_without_a_tracer_a_pass_is_held_on_the_identical_tree_alone(self):
+        self.strace.unlink()
+        self.env["PATH"] = str(self.bare_path())
+        done, _, _ = self.land()
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.assertIn("no strace here", done.stdout)
+        self.assertEqual(self.land()[2], [])
+        (self.repo / "src/thing.gd").write_text("# another script\n")
+        self.commit("elsewhere")
+        self.assertEqual(self.land()[2], ["alpha_smoke", "beta_smoke"])
+
+    def bare_path(self):
+        folder = self.tmp / "tools-without-strace"
+        folder.mkdir()
+        for place in self.env["PATH"].split(":"):
+            for tool in Path(place).iterdir() if Path(place).is_dir() else ():
+                if tool.name != "strace" and not (folder / tool.name).is_symlink():
+                    (folder / tool.name).symlink_to(tool)
+        return folder
+
 
 @unittest.skipUnless(shutil.which("strace"), "strace is not installed")
 class Fine(Scratch):

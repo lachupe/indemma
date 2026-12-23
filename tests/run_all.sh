@@ -107,8 +107,6 @@ if (( cold )); then
   : > "$out/cold.txt"
 fi
 deps_dir="$(git rev-parse --git-common-dir 2>/dev/null)/test-deps"
-(( record )) && mkdir -p "$deps_dir"
-export map out cold cold_root record deps_dir
 total=$(( ${#names[@]} + python ))
 wanted=("${names[@]}")
 (( python )) && wanted+=(python_unittests)
@@ -116,8 +114,20 @@ printf '%s\n' "${wanted[@]}" | awk 'NF' > "$out/wanted.txt"
 (( cold || ${#pymodules[@]} )) && cache=-1
 [[ -n "${MUME_WORLD_FINE:-}" || -n "${INDEMMA_HEIGHTS:-}" ]] && cache=-1
 (( record && cache == 1 )) && cache=0
+within=()
+if [[ "${TEST_RECORD:-0}" == 1 ]] && (( cache == 1 )); then
+  within=(--within=86400)
+  if command -v strace > /dev/null; then
+    record=2 deps_dir="$out/deps"
+  else
+    echo "run_all.sh: no strace here, so nothing says what a test reads: a pass is held only on the identical tree"
+  fi
+fi
+(( record )) && mkdir -p "$deps_dir"
+: > "$out/traced.txt"
+export map out cold cold_root record deps_dir
 cached=0
-if (( cache >= 0 )) && python3 tools/test_cache.py lookup "--map=$map" "--keys-out=$out/cache-keys.txt" "${wanted[@]}" > "$out/cache-hits.txt" 2> "$out/cache.log"; then
+if (( cache >= 0 )) && python3 tools/test_cache.py lookup "--map=$map" "${within[@]}" "--keys-out=$out/cache-keys.txt" "${wanted[@]}" > "$out/cache-hits.txt" 2> "$out/cache.log"; then
   if (( cache == 1 )) && [[ -s "$out/cache-hits.txt" ]]; then
     awk '{ print $1, "0 0s CACHED" }' "$out/cache-hits.txt" >> "$out/results.txt"
     cached=$(grep -c . "$out/cache-hits.txt")
@@ -133,6 +143,11 @@ if (( cache >= 0 )) && python3 tools/test_cache.py lookup "--map=$map" "--keys-o
 else
   (( cache < 0 )) || echo "run_all.sh: the result cache could not be read ($out/cache.log); running everything" >&2
   rm -f "$out/cache-keys.txt"
+fi
+declare -A traced=()
+if (( record == 2 )) && [[ -f "$out/cache-keys.txt" ]]; then
+  awk '$3 != "-" { print $1 }' "$out/cache-keys.txt" > "$out/traced.txt"
+  while read -r name; do traced[$name]=1; done < "$out/traced.txt"
 fi
 export TEST_TIMEOUT="${TEST_TIMEOUT:-600}"
 timeout_of() {
@@ -161,7 +176,9 @@ one() {
   done
   local trace=() budget=()
   [[ "$(tier_of "$1")" == map ]] && budget=("INDEMMA_ROOM_BUDGET_GB=${INDEMMA_ROOM_BUDGET_GB:-$TEST_ROOM_BUDGET_GB}")
-  (( record )) && trace=("INDEMMA_ENGINE_WRAP=strace -f -qq --kill-on-exit -e trace=%file -e signal=none -o $out/$1.strace")
+  if (( record == 1 )) || grep -qxF -- "$1" "$out/traced.txt"; then
+    trace=("INDEMMA_ENGINE_WRAP=strace -f -qq --kill-on-exit -e trace=%file -e signal=none -o $out/$1.strace")
+  fi
   if (( cold )); then
     passes=(cold warm)
     data=("XDG_DATA_HOME=$cold_root/$1" "INDEMMA_TEST_DATA=$cold_root/$1")
@@ -171,10 +188,17 @@ one() {
     at=$(date +%s.%N)
     log="$out/$1.log"
     [[ "$pass" == warm ]] && log="$out/$1.warm.log"
-    asked=$at
-    python3 tools/lib/log_guard.py "$log" -- env GODOT_SLOT_TIMEOUT=0 tools/godot_slot.sh bash -c 'date +%s.%N > "$0"; exec "$@"' "$out/$1.started" \
-      "${launch[@]}" env -u WAYLAND_DISPLAY INDEMMA_TIMEOUT="$limit" "${data[@]}" "${trace[@]}" "${budget[@]}" ./run.sh "${engine[@]}" --script "tests/${1%%@*}.gd" -- "--map=$map" "${extra[@]}"
-    code=$?
+    while true; do
+      asked=$(date +%s.%N)
+      python3 tools/lib/log_guard.py "$log" -- env GODOT_SLOT_TIMEOUT=0 tools/godot_slot.sh bash -c 'date +%s.%N > "$0"; exec "$@"' "$out/$1.started" \
+        "${launch[@]}" env -u WAYLAND_DISPLAY INDEMMA_TIMEOUT="$limit" "${data[@]}" "${trace[@]}" "${budget[@]}" ./run.sh "${engine[@]}" --script "tests/${1%%@*}.gd" -- "--map=$map" "${extra[@]}"
+      code=$?
+      (( record == 2 && ${#trace[@]} )) || break
+      case "$code" in 0|75|129|130|143) break ;; esac
+      mv "$log" "$out/$1.traced.log" 2> /dev/null
+      rm -f "$out/$1.strace" "$out/$1.started"
+      trace=()
+    done
     if [[ -f "$out/$1.started" ]]; then
       at=$(cat "$out/$1.started")
       rm -f "$out/$1.started"
@@ -321,7 +345,7 @@ for name in "${names[@]}"; do
   of="${tiers[$name]:-map}"
   if [[ "$words" == *" idle "* ]]; then idle+=("$name")
   elif [[ "$words" == *" serial "* || "$of" == capture ]]; then alone+=("$name")
-  elif (( shared && ! cold )) && [[ "$name" != *@* && "$words" != *" own "* && -n "${tiers[$name]:-}" &&
+  elif (( shared && ! cold )) && [[ -z "${traced[$name]:-}" && "$name" != *@* && "$words" != *" own "* && -n "${tiers[$name]:-}" &&
       ( "$of" == fast || ( "$of" == map && -z "${options[$name]}" ) ) ]]; then
     if [[ "$of" == map ]]; then pooled_map+=("$name"); else pooled+=("$name"); fi
   else together+=("$name"); fi
@@ -412,8 +436,8 @@ if (( incomplete )); then
   echo "run_all.sh: INCOMPLETE results; no passes from this run will be cached" >&2
   cat "$out/completeness.txt" >&2
 fi
-if (( ! incomplete && ! cold && ! record )) && [[ -n "$(git rev-parse --git-common-dir 2>/dev/null)" ]]; then
-  { awk -v subset="${#pymodules[@]}" 'subset && $1 == "python_unittests" { next } $4 != "NOSLOT" && $4 != "CACHED" { sub(/s$/, "", $3); print $1, $3 }' "$out/results.txt"
+if (( ! incomplete && ! cold && record != 1 )) && [[ -n "$(git rev-parse --git-common-dir 2>/dev/null)" ]]; then
+  { awk -v subset="${#pymodules[@]}" 'FILENAME == ARGV[1] { slow[$1] = 1; next } ($1 in slow) { next } subset && $1 == "python_unittests" { next } $4 != "NOSLOT" && $4 != "CACHED" { sub(/s$/, "", $3); print $1, $3 }' "$out/traced.txt" "$out/results.txt"
     if [[ -f "$durations" ]]; then cat "$durations"; fi
   } | awk '!seen[$1]++' > "$durations.new.$$"
   mv "$durations.new.$$" "$durations"
@@ -427,6 +451,10 @@ if (( ! incomplete )) && [[ -f "$out/cache-keys.txt" ]]; then
   python3 tools/test_cache.py store "--map=$map" "--keys=$out/cache-keys.txt" "--results=$out/results.txt" "${seal[@]}" 2>> "$out/cache.log" \
     || echo "run_all.sh: the results could not be stored in the cache ($out/cache.log)" >&2
 fi
+if [[ -s "$out/cache-hits.txt" ]] && (( cache == 1 )); then awk '{ print $1, "held from " substr($3, 12, 5) }' "$out/cache-hits.txt"; fi > "$out/parts.txt"
+awk '$4 != "CACHED" && $1 != "python_unittests" { print $1, "asked" ($4 == "NOSLOT" ? " (no slot)" : "") }' "$out/results.txt" >> "$out/parts.txt"
+[[ ! -f "$out/not-compiled.txt" ]] || awk '{ print $1, "not run (the scripts do not compile)" }' "$out/not-compiled.txt" >> "$out/parts.txt"
+sort "$out/parts.txt" | sed 's/^/part: /'
 waited=$(awk '{ s += $2 } END { print s + 0 }' "$out/waits.txt")
 wall=$(( $(date +%s) - run_began ))
 summary_line="$passed of $total passed in $wall s ($cached of them CACHED, not run; waited for slots: $waited s, summed over the tests); logs in $out"

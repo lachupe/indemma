@@ -332,16 +332,20 @@ fi
 godot_code=0 not_ready=0 tests_line=""
 if (( ${#tests[@]} )); then
   jobs="$(gate_jobs)"
-  tests/run_all.sh --jobs="$jobs" "--out=$out/tests" ${map:+"$map"} "${nocache[@]}" "${tests[@]}" > "$out/run_all.log" 2>&1
+  TEST_RECORD="${TEST_RECORD:-$landing}" tests/run_all.sh --jobs="$jobs" "--out=$out/tests" ${map:+"$map"} "${nocache[@]}" "${tests[@]}" > "$out/run_all.log" 2>&1
   godot_code=$?
   finish_checks
+  grep '^run_all.sh: no strace here' "$out/run_all.log" | sed 's/^run_all.sh: /quick_gate: /'
   awk '{ print "quick_gate:   " $0 }' "$out/tests/results.txt" 2>/dev/null
   while read -r name code rest; do
     log="$out/tests/${name%%@*}.log"
     [[ -f "$out/tests/$name.log" ]] && log="$out/tests/$name.log"
     [[ -n "$name" && -f "$log" && "$code" != 75 ]] || continue
     if [[ "$code" != 0 || "$rest" == *LEAK* || "$rest" == *TIMEOUT* || "$rest" == *UNPAIR* ]]; then
-      grep -E '^(ERROR|SCRIPT ERROR|test_support: FAIL|FAILED CHECK|  at:)' "$log" | head -n 8 | sed "s/^/quick_gate:   $name: /"
+      grep -E '^(ERROR|SCRIPT ERROR|test_support: FAIL|FAILED CHECK|  at:)' "$log" > "$out/shown.txt"
+      head -n 40 "$out/shown.txt" | sed "s/^/quick_gate:   $name: /"
+      shown=$(wc -l < "$out/shown.txt")
+      (( shown <= 40 )) || echo "quick_gate:   $name: ... and $(( shown - 40 )) more lines ($log)"
     elif [[ "$rest" =~ errors=([0-9]+) ]]; then
       first="$(grep -m 1 -E '^(ERROR|SCRIPT ERROR)' "$log" | cut -c 1-200)"
       echo "quick_gate: WARN $name: ${BASH_REMATCH[1]} error lines (first: ${first:-none found in the log})"
@@ -386,13 +390,16 @@ if [[ -n "$python_pid" ]]; then
     status=1 checks_bad=1; bad_checks+=(python)
     echo "quick_gate: FAILED: python ($(sed 's/\.py$//' "$out/python/failed.txt" 2>/dev/null | paste -sd ' ')); the logs are in $out/python:"
     while read -r module; do
-      tail -n 12 "$out/python/$module.log" 2>/dev/null | sed "s/^/quick_gate:   ${module%.py}: /"
+      { grep -E '^(FAIL|ERROR): ' "$out/python/$module.log"; tail -n 12 "$out/python/$module.log"; } 2>/dev/null | sed "s/^/quick_gate:   ${module%.py}: /"
     done < "$out/python/failed.txt" 2>/dev/null
-    tail -n 3 "$out/python-runner.log" 2>/dev/null | sed 's/^/quick_gate:   /'
+    grep '^py_tests.sh: ' "$out/python-runner.log" 2>/dev/null | sed 's/^/quick_gate:   /'
   fi
 else
   echo "quick_gate: python: no module needed"
 fi
+cat "$out/python/parts.txt" "$out/python-godot/parts.txt" "$out/tests/parts.txt" 2>/dev/null | sort > "$out/parts.txt"
+sed 's/^/quick_gate: part: /' "$out/parts.txt"
+[[ ! -s "$out/parts.txt" ]] || echo "quick_gate: parts: $(grep -c ' asked' "$out/parts.txt") asked, $(grep -c ' held from ' "$out/parts.txt") held"
 
 if (( godot_code != 0 && godot_code != 75 )); then status=1; fi
 

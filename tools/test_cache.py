@@ -55,6 +55,9 @@ scripts of the landing process (PROCESS_FILES), and uncommitted *.import and
 Python tests exercise process scripts and manifests, so python_unittests includes both PROCESS_FILES and the
 full tiers/leaks files, using a Python-specific key generation. Runtime keys keep their existing exclusions.
 
+The Python test modules and the preflight's other parts have the fine key alone, with lists of their own processes:
+tools/part_cache.py.
+
 So under the coarse key any change under src/ or tests/ gives the test a new key: it answers "this tree was already
 tested", which is what a docs or TODO landing, a merge that brought only text, land.sh after a gate, a verifier
 started again and a second session on the same tree ask. A result is stored under both keys where a test has both.
@@ -68,6 +71,8 @@ the machine and its load. `tests/run_all.sh --no-cache` runs everything and stor
 
 Never cached: a `serial` or `idle` test (it checks wall-clock time), the capture, live and nightly tiers (FEAT.37),
 a name@variant, a test whose file is missing, and any run under --cold. A --record-deps run reads no result and stores its passes.
+A landing's run (TEST_RECORD=1, tools/quick_gate.sh --landing) reads results at most a day old, records the tests it
+runs and seals their lists, each in a Godot of its own; one that is red under the tracer runs once more without it.
 """
 from __future__ import annotations
 
@@ -313,12 +318,19 @@ class Keys:
         except OSError:
             return "gone"
 
+    def witness(self, name: str) -> str:
+        """The file a recorded list must hold, or the trace failed."""
+        return f"tests/{name}.gd"
+
+    def framing(self, name: str) -> tuple[str, ...]:
+        return (*GLOBAL_FILES, self.witness(name))
+
     def fine_key(self, name: str, entries: list[tuple[str, str]]) -> str:
         own = self.own(name)
         if own is None:
             return "-"
         parts = [KEY_VERSION, "fine", DEPS_VERSION, name, *own]
-        for path in (*GLOBAL_FILES, f"tests/{name}.gd"):
+        for path in self.framing(name):
             parts.append(f"g {path} {self.state('f', path)}")
         for kind, path in entries:
             parts.append(f"{kind} {path} {self.state(kind, path)}")
@@ -373,7 +385,18 @@ def read_entry(path: Path) -> dict[str, str]:
     return dict(word.split("=", 1) for word in words if "=" in word)
 
 
-def lookup(root: Path, map_path: str, names: list[str], keys_out: str) -> int:
+def young(entry: dict[str, str], within: int) -> bool:
+    """Whether a stored pass is at most `within` seconds old (0: any age)."""
+    if not within:
+        return True
+    try:
+        made = time.mktime(time.strptime(entry.get("when", ""), "%Y-%m-%dT%H:%M:%S"))
+    except ValueError:
+        return False
+    return 0 <= time.time() - made <= within
+
+
+def lookup(root: Path, map_path: str, names: list[str], keys_out: str, within: int = 0) -> int:
     keys = Keys(root, map_path)
     store = cache_dir(root)
     lines = []
@@ -382,7 +405,7 @@ def lookup(root: Path, map_path: str, names: list[str], keys_out: str) -> int:
         lines.append(f"{name} {fine} {coarse}\n")
         for kind, key in (("fine", fine), ("coarse", coarse)):
             entry = read_entry(store / key) if key != "-" else {}
-            if entry.get("pass") == "1" and entry.get("test") == name:
+            if entry.get("pass") == "1" and entry.get("test") == name and young(entry, within):
                 print(f"{name} {entry.get('seconds', '0')} {entry.get('when', '-')} {entry.get('sha', '-')} {kind}")
                 break
     if keys_out:
@@ -406,7 +429,8 @@ def seal(keys: Keys, name: str, fresh: Path) -> str:
     it trusted later: it is taken again only while every input it names is as it was. Returns that key, or "-" for a
     list that cannot be right."""
     version, entries = read_list(fresh)
-    if version != DEPS_VERSION or ("f", f"tests/{name}.gd") not in entries:
+    witness = keys.witness(name)
+    if version != DEPS_VERSION or (witness and ("f", witness) not in entries):
         print(f"test_cache: {name}: the recorded list is not sealed (version {version or '?'}, or the test's own file "
               f"is not in it: the trace failed)", file=sys.stderr)
         return "-"
@@ -488,6 +512,7 @@ def main() -> int:
     parser.add_argument("names", nargs="*")
     parser.add_argument("--map", default="")
     parser.add_argument("--keys-out", default="")
+    parser.add_argument("--within", type=int, default=0, metavar="SECONDS", help="take no pass older than this")
     parser.add_argument("--keys", default="")
     parser.add_argument("--results", default="")
     parser.add_argument("--seal-from", default="")
@@ -504,7 +529,7 @@ def main() -> int:
     if args.command is None:
         parser.error("a command or --slowest=N")
     if args.command == "lookup":
-        return lookup(root, args.map, args.names, args.keys_out)
+        return lookup(root, args.map, args.names, args.keys_out, args.within)
     if args.command == "store":
         return store(root, args.map, args.keys, args.results, args.seal_from)
     keys = Keys(root, args.map)
@@ -520,7 +545,7 @@ def main() -> int:
         print(f"{name}: {'FINE' if fine != '-' else 'COARSE'} key {keys.key(name)}")
         print(f"  why: {why}")
         if fine != "-":
-            for path in (*GLOBAL_FILES, f"tests/{name}.gd"):
+            for path in keys.framing(name):
                 print(f"  g {path} {keys.state('f', path)}")
             for kind, path in entries:
                 print(f"  {kind} {path} {keys.state(kind, path)}")
