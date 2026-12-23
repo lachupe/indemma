@@ -935,6 +935,8 @@ func keep_base(catalogue: MapCatalogue, window: MapWindow) -> void:
 			or takeup.base.mask.size() != surface.width * surface.height * MASK_TEXELS * MASK_TEXELS:
 		if policy.enabled and takeup._base_configured_at != policy.configured_at:
 			drop_mask()
+		if window.horizon.kept_level(0).is_empty() and not takeup._built.is_empty():
+			return
 		if not takeup.take_built(catalogue, window.horizon.kept_level(0), window.horizon.room_ranks.bind(catalogue)):
 			make_base(catalogue, window)
 			return

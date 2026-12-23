@@ -130,6 +130,7 @@ func check_map(map_path: String) -> void:
 	await long_job_beside()
 	await layout_changes_meanwhile()
 	await policy_changes_meanwhile()
+	await level_remade_meanwhile()
 	bounded_stage()
 	await started_inside(laid, input, map_path)
 
@@ -241,9 +242,36 @@ func policy_changes_meanwhile() -> void:
 	await arrived()
 	equals_blocking_build("Discovery turned on")
 
+func level_remade_meanwhile() -> void:
+	var horizon: MapHorizon = app.window.horizon
+	terrain.reset_mask()
+	var builds: int = stat("mask_builds")
+	var takeups: int = stat("base_takeups")
+	var release := Semaphore.new()
+	var holder: Thread = holding(release)
+	ask_as_the_level_does()
+	follow()
+	horizon.forget_levels()
+	let_go(release, holder)
+	await await_frames_until(func() -> bool: return terrain.progress().y == 0)
+	follow()
+	terrain.keep_base(catalogue, app.window)
+	check(stat("mask_builds") == builds and stat("base_takeups") == takeups,
+		"level 0 being made again: the base that came is kept, nothing built here")
+	check(horizon.prefetch(catalogue, app.window.overlay, app.window.origin, 0), "level 0 is made again")
+	horizon.make_some(-1)
+	follow()
+	await arrived()
+	check(stat("mask_builds") == builds and stat("base_takeups") == takeups + 1, "and the base is taken up then")
+	equals_blocking_build("level made again meanwhile")
+
 func bounded_stage() -> void:
 	var watch: StartupWatch = app.startup_watch
 	app.startup.start_run(catalogue.source_path)
+	for stage: Dictionary in StartupMonitor.STAGES:
+		var id: String = stage["id"]
+		if id != "mask" and id != StartupMonitor.GRAPHICS:
+			app.startup.skip(id, "")
 	var most: int = watch.mask_wait_most_ms
 	watch.mask_wait_most_ms = 100
 	terrain.reset_mask()
@@ -253,11 +281,13 @@ func bounded_stage() -> void:
 	follow()
 	watch.follow_mask_stage()
 	check(app.startup.state_of("mask") == "running", "the load's mask stage waits for the base")
+	check(not app.contexts.map.world_ready(), "and the world is not ready while it does")
 	watch.follow_mask_stage()
 	check(app.startup.state_of("mask") == "running", "and goes on waiting within its bound")
 	OS.delay_msec(150)
 	watch.follow_mask_stage()
 	check(app.startup.state_of("mask") == "skipped" and nothing_drawn(), "past its bound the load goes on, no room drawn on the land")
+	check(app.contexts.map.world_ready(), "and is ready then")
 	terrain.hold_base(null)
 	check(terrain.progress().y == 0, "a job that failed is waited for no longer")
 	watch.mask_wait_most_ms = most
