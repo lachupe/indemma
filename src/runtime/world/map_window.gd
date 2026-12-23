@@ -1791,6 +1791,7 @@ func resume_boundaries(changed: Array[String], fresh: bool = false) -> void:
 	else:
 		roofing.sync_roofs(true)
 	distant_made()
+	roofing.fit_arrived_lids()
 	update_boundaries_near(changed, true)
 
 func update_boundaries_near(changed: Array[String], deferred: bool = false) -> void:
