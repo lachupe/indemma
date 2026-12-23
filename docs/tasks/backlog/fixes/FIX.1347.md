@@ -10,13 +10,13 @@ verification: {"scenario": "A room stated dry has no water and is a bank for a b
 topic_plan: "self"
 fast_check: "The made-up case of the acceptance as a rule test"
 deep_check: "The ticket's rooms after the bake or in play"
-stage: "in-progress"
-branch: "fix/1347-dry-ground-1223"
-worktree: "mume3d-dry1347"
-stage_note: "Finished here on the user's word of 2026-12-23 ('Implement it here'); main merged, the four red modules repaired; water_dry is answered by a receipt, so the open hand fields stay at 59"
-assignment: {"session": "2941fd78-ba72-4842-a59e-624eee509d69", "name": "Wrapping up", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-dry1347", "branch": "fix/1347-dry-ground-1223", "started": "2026-12-23T12:28:49Z"}
-implementers: ["2941fd78-ba72-4842-a59e-624eee509d69", "509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "Big Stabilization", "Wrapping up"]
 review: {"reviewer": "review agent ace99a8a, fresh, did not build it", "model": "claude-opus-5-6", "day": "2026-12-23", "sha": "5e8859dd10", "verdict": "land", "check": ["test_dry_ground.py", "test_hand_receipts.py", "dry_ground_smoke"], "remaining": "After the bake: no reach names 11897, the pair 11924-11897 in deck_ends, pictures of 119632, 11897 and 11924; the east end of the deck may still overhang (11897 fills half its cell)", "source": "storage/wrap-up-1222/review-FIX.1347-5e8859dd10.md on the laptop; the agent was started and its verdict entered by the builder's session Wrapping up", "topic": {}, "recorded_by": "2941fd78-ba72-4842-a59e-624eee509d69"}
+implementers: ["2941fd78-ba72-4842-a59e-624eee509d69", "509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "Big Stabilization", "Wrapping up"]
+stage: "handed-over"
+branch: "fix/1347-dry-ground-1223@8087c748e8"
+worktree: "mume3d-dry1347"
+stage_note: "Gate, preflight and 9 smokes green, review LAND at 5e8859dd10 (after it: main merged, three lint findings, trailers). NEEDS A BAKE. After it: no reach in water.json names 11897; heights.json deck_ends.pairs holds 11924-11897; 119632 a dry stony bed; pictures of 119632, 11897, 11924 (look at the deck's east end)"
+assignment: {"session": "2941fd78-ba72-4842-a59e-624eee509d69", "name": "Wrapping up", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-dry1347", "branch": "fix/1347-dry-ground-1223@8087c748e8", "started": "2026-12-23T14:54:51Z"}
 ---
 
 # FIX.1347 — Rooms whose words say dry land or a dry bed are still laid as water, and a bridge gets no bank there
