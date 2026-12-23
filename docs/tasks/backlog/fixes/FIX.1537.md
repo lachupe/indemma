@@ -81,3 +81,7 @@ Done when: no unexplained white ball stands or floats on the jetty.
 - check: portal_icons_smoke
 - source: subagent report 2026-12-23, session Fix 1537 and 1131 white ball, drips
 - recorded_by: 4e7c202e-c3e2-4c76-894c-5ab01f42c2c0
+
+## Note 2026-12-23
+
+2026-12-23 proof on the real map: at 1732 the icon of space:lighthouse (tower, Elven_Lighthouse.glb) holds a LampGlow 2.8 above the floor, 7.65 south of the room's centre, radius 0.11; with the fix it is hidden while the tower is faded. portal_icons_smoke fails for house, hut, tower and the Prancing Pony model without the fix, passes with it (78 checks). 189 building icons meet the rule for a porch glow. Not checked by picture.
