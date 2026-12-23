@@ -17,8 +17,6 @@ const WOOD: String = "wood"
 const LOCK: String = "door.lock"
 const THUNDER: String = "sky.thunder"
 const FAR_DB: float = -8.0
-const UP: String = "up"
-const DOWN: String = "down"
 const ACTS: Dictionary[String, String] = {
 	"get": TAKE, "receive": TAKE, "hold": TAKE, "put": DROP, "drop": DROP, "give": DROP,
 	"wear": WEAR, "remove": WEAR, "wield": WIELD,
@@ -113,19 +111,7 @@ func door_place(here: String, direction: String) -> SoundPlace.Place:
 	var window: MapWindow = ports.map.window()
 	if window == null or here.is_empty() or not window.views.has(here):
 		return SoundPlace.none()
-	var placed: Transform3D = window.global_transform * window.placement(here)
-	return SoundPlace.point(at_side(placed, direction, PointSounds.floor_of(window, here), window.drawn_scale(here)))
-
-static func at_side(placed: Transform3D, direction: String, floor_y: float, size: float) -> Vector3:
-	var toward: Vector2 = PointSounds.SIDES.get(direction, Vector2.ZERO)
-	var at: Vector3 = placed * (Vector3(toward.x, 0.0, toward.y) * Grid.SIZE * 0.5)
-	var lift: float = SoundPlace.CHEST
-	if direction == UP:
-		lift = PointSounds.ABOVE * size
-	elif direction == DOWN:
-		lift = 0.0
-	at.y = floor_y + lift
-	return at
+	return SoundPlace.point(PointSounds.way_at(window, here, direction))
 
 func play(event: String, place: SoundPlace.Place = SoundPlace.none(), gain_db: float = 0.0) -> bool:
 	var id: String = sounds.heard_on(event) if not event.is_empty() else ""

@@ -10612,10 +10612,10 @@
   },
   {
    "id": "sound.thing",
-   "sees": "which sound a thing you handle, a door of your room and a moment of your character make: an item event's act and the matter of its item (its category, the metal words of armour), coins for a purchase or a sale, a door's swing by its baked leaf and material at its side of the room, a level gained and your death; items and doors each off by their own switch.",
+   "sees": "which sound a thing you handle, a door of your room and the sky make: an item event's act and the matter of its item (its category, the metal words of armour), coins for a purchase or a sale, a door's swing by its baked leaf and material at its side of the room, a lock turned and a flash's thunder; items and doors each off by their own switch.",
    "stage": "game runtime",
    "owner": "src/runtime/audio/thing_sounds.gd:play",
-   "record": "data/audio/sound_catalogue.json item.*, door.*, note.coins, note.level_up, fight.death_you (on); assets/sounds/item, assets/sounds/door (store pack sounds)",
+   "record": "data/audio/sound_catalogue.json item.*, door.*, note.coins, weather.thunder; data/config/system/reactions.txt item.*, door.*, sky.thunder; assets/sounds/item, assets/sounds/door, assets/sounds/weather (store pack sounds)",
    "readers": [
     "src/runtime/audio/shot_voices.gd",
     "src/runtime/audio/sound_catalogue.gd"
@@ -10627,7 +10627,7 @@
     "tests/test_sound_catalogue.py",
     "tests/test_sound_levels.py"
    ],
-   "drawn_check": "tests/thing_sounds_smoke.gd (made item events, deals, doors and moments: each sounds its own, a refused item none, each switch silences its group, a door sounds from its side)",
+   "drawn_check": "tests/thing_sounds_smoke.gd (made item events, deals, doors, locks and thunder: each sounds its own, a refused item none, each switch silences its group, a door sounds from its side)",
    "ticket": "FEAT.550",
    "state": "open"
   },

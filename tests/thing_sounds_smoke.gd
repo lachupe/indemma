@@ -32,9 +32,9 @@ func event_checks() -> void:
 	check(DoorStateScript.turned_lock("closed", "locked") and DoorStateScript.turned_lock("locked", "closed"), "a lock turns both ways")
 	check(not DoorStateScript.turned_lock("", "locked") and not DoorStateScript.turned_lock("locked", "locked")
 		and not DoorStateScript.turned_lock("locked", "broken"), "a door first seen locked, one told again and one broken turn no lock")
-	var north: Vector3 = ThingSounds.at_side(Transform3D.IDENTITY, "north", 2.0, 1.0)
+	var north: Vector3 = PointSounds.at_side(Transform3D.IDENTITY, "north", 2.0, 1.0)
 	check(is_equal_approx(north.z, -Grid.SIZE * 0.5) and is_zero_approx(north.x) and north.y > 2.0, "a door sounds from its side: %s" % north)
-	check(ThingSounds.at_side(Transform3D.IDENTITY, "up", 0.0, 1.0).y > ThingSounds.at_side(Transform3D.IDENTITY, "down", 0.0, 1.0).y,
+	check(PointSounds.at_side(Transform3D.IDENTITY, "up", 0.0, 1.0).y > PointSounds.at_side(Transform3D.IDENTITY, "down", 0.0, 1.0).y,
 		"a hatch above sounds over one below")
 
 func shipped_checks() -> void:
@@ -58,6 +58,8 @@ func played_checks() -> void:
 	engine.add_child(engine.shots)
 	engine.shots.set_process(false)
 	var contexts := Contexts.new()
+	contexts.map._catalogue = func() -> MapCatalogue: return null
+	contexts.map._window = func() -> MapWindow: return null
 	var things := ThingSounds.new(engine.shots, contexts)
 	engine.add_child(things)
 	things.on_item({"action": "get", "item": "an engraved broadsword"})
