@@ -194,17 +194,11 @@ func water_at(room: MapRoomView, at: Vector2) -> String:
 		kind = UNDER_DECK
 	return kind
 
-## The shader's inputs for a room's floor: the uniforms of the floor's material (RoomFloor.lay()), {} where it
-## has none built.
-static func inputs_of(room: Node) -> Dictionary:
-	var floor_view: MeshInstance3D = room.get_node_or_null("Ground/TerrainSurface") as MeshInstance3D
-	if floor_view == null or not (floor_view.material_override is ShaderMaterial):
-		return {}
-	var material: ShaderMaterial = floor_view.material_override
+static func inputs_of(room: MapRoomView) -> Dictionary:
 	var result: Dictionary = {}
 	for name: String in ["terrain_type", "course", "pool", "map_origin", "room_scale", "cell_blend", "world_grid", "rect_count", "cell_grounds",
 			"water_edges", "land_sides", "land_spanned", "land_spans", "land_round", "quay_corners", "land_cells", "water_near", "grid_shift"]:
-		var value: Variant = material.get_shader_parameter(name)
+		var value: Variant = room.floor_inputs.get(name)
 		if value != null:
 			result[name] = value
 	return result
@@ -718,5 +712,5 @@ func level_room(point: Vector3) -> MapRoomView:
 static func floor_offset(view: Node3D) -> float:
 	if view is MapRoomView and (view as MapRoomView).bridge:
 		return 0.0
-	var floor_view: Node3D = view.get_node_or_null("Ground/TerrainSurface") as Node3D
-	return floor_view.position.y if floor_view != null else 0.0
+	var held: MapRoomView = view as MapRoomView
+	return held.floor_transform.origin.y if held != null and held.floor_laid else 0.0

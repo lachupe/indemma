@@ -416,10 +416,7 @@ func beds_drawn(map: MapCatalogue, overlay: MapOverlay, beds: Dictionary) -> voi
 		root.add_child(view)
 		view.build_map_room(map, overlay, id)
 		RoomMaterials.dress(view, map, overlay)
-		var surface: MeshInstance3D = view.get_node_or_null(RoomMaterials.FLOOR_NODE) as MeshInstance3D
-		var terrain: int = -1
-		if surface != null and surface.material_override is ShaderMaterial:
-			terrain = int((surface.material_override as ShaderMaterial).get_shader_parameter("terrain_type"))
+		var terrain: int = int(view.floor_inputs.get("terrain_type", -1)) if view.floor_laid else -1
 		check(terrain == GroundKinds.TYPES[str(beds[id][0])] and floor_kind(view) == int(beds[id][1]),
 			"The %s room %s keeps its water over a bed drawn as kind %d: terrain %d, kind %d" % [beds[id][0], id, int(beds[id][1]), terrain, floor_kind(view)])
 		view.free()
@@ -446,17 +443,14 @@ func rooms_dressed(map: MapCatalogue, overlay: MapOverlay) -> void:
 		view.queue_free()
 
 func culture_floor(view: MapRoomView) -> bool:
-	var surface: MeshInstance3D = view.get_node_or_null(RoomMaterials.FLOOR_NODE) as MeshInstance3D
-	if surface == null or not surface.material_override is ShaderMaterial:
+	if not view.floor_laid:
 		return false
-	var material: ShaderMaterial = surface.material_override as ShaderMaterial
-	return material.get_shader_parameter("culture_floor") == CultureFloors.look_of("elven") and material.get_shader_parameter("culture_floor_picture") is Texture2D
+	return view.floor_inputs.get("culture_floor") == CultureFloors.look_of("elven") and view.floor_inputs.get("culture_floor_picture") is Texture2D
 
 func floor_kind(view: MapRoomView) -> int:
-	var surface: MeshInstance3D = view.get_node_or_null(RoomMaterials.FLOOR_NODE) as MeshInstance3D
-	if surface == null or not surface.material_override is ShaderMaterial:
+	if not view.floor_laid:
 		return -1
-	var kind: Variant = (surface.material_override as ShaderMaterial).get_shader_parameter("floor_kind")
+	var kind: Variant = view.floor_inputs.get("floor_kind")
 	return int(kind) if kind != null else 0
 
 func wall_state(view: MapRoomView) -> Array:

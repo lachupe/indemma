@@ -1211,9 +1211,7 @@ static func bank_tone(view: MapRoomView, side: int, key: String, step: int) -> C
 ## Whether the edge of `side` is wet for its stones' tone: a wet terrain, or water along the side (the ground's water_edges).
 static func bank_wet(view: MapRoomView, side: int) -> bool:
 	var wet: bool = view.terrain in RoomHedges.HEDGE_WET
-	var ground := view.get_node_or_null("Ground/TerrainSurface") as MeshInstance3D
-	var shader: ShaderMaterial = (ground.material_override as ShaderMaterial) if ground != null else null
-	var water: Variant = shader.get_shader_parameter("water_edges") if shader != null else null
+	var water: Variant = view.floor_inputs.get("water_edges")
 	if water is Vector4 and (water as Vector4)[side] > 0.5:
 		wet = true
 	return wet

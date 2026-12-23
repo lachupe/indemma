@@ -112,21 +112,40 @@ static func ground(view: MapRoomView, sink: RoomSink, plans: RoomPlans) -> void:
 	for k: int in ground_batches.size():
 		var batch: Dictionary = ground_batches[k]
 		var record: Dictionary = batch["record"]
-		var node := MeshInstance3D.new()
-		node.name = GROUND_NODE
-		node.transform = record.get("transform", Transform3D.IDENTITY)
-		node.mesh = sink.floors[k] if k < sink.floors.size() else ground_mesh(batch, plans)
-		if bool(record.get("relief", false)):
-			view.set_meta("floor_mesh", node.mesh)
 		var params := TypedRead.dict(record, "params")
 		if batch["key"] == GroundProducer.LAND and not site.is_empty():
 			params = params.merged(site)
+		var transform: Transform3D = record.get("transform", Transform3D.IDENTITY)
+		var undrawn: bool = bool(record.get("hidden", false)) or view.has_meta(CaveRoomField.META)
+		if k == 0:
+			view.floor_inputs = params.duplicate()
+			view.floor_laid = true
+			view.floor_undrawn = undrawn
+			view.floor_transform = transform
+		var relief: bool = bool(record.get("relief", false))
+		var mesh: ArrayMesh = sink.floors[k] if k < sink.floors.size() else ground_mesh(batch, plans)
+		if relief:
+			view.set_meta("floor_mesh", mesh)
+		var node := MeshInstance3D.new()
+		node.name = GROUND_NODE
+		node.transform = transform
+		node.mesh = mesh
 		node.material_override = ground_material(view.catalogue_of(), str(batch["key"]), params, yard)
 		DrawReach.none(node)
-		node.visible = not bool(record.get("hidden", false)) and not view.has_meta(CaveRoomField.META)
+		node.visible = not undrawn
 		for told: Signal in [node.visibility_changed, node.tree_entered, node.tree_exited]:
 			told.connect(view.floor_changed.emit)
 		RoomGroundFrame.ground_node(view).add_child(node)
+
+static func floor_material(view: MapRoomView) -> ShaderMaterial:
+	var surface: MeshInstance3D = view.get_node_or_null("Ground/" + GROUND_NODE) as MeshInstance3D
+	return surface.material_override as ShaderMaterial if surface != null else null
+
+static func set_floor_fact(view: MapRoomView, name: String, value: Variant) -> void:
+	view.floor_inputs[name] = value
+	var material: ShaderMaterial = floor_material(view)
+	if material != null:
+		material.set_shader_parameter(name, value)
 
 static func ground_mesh(batch: Dictionary, plans: RoomPlans) -> ArrayMesh:
 	if not RoomSink.whole(batch) and plans != null:

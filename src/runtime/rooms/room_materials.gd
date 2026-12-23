@@ -106,47 +106,39 @@ static func wearing_of(catalogue: MapCatalogue, overlay: MapOverlay, rooms: Arra
 
 
 static func dress_floor(view: MapRoomView, floor: String) -> bool:
-	if floor.is_empty():
-		return false
-	var surface: MeshInstance3D = view.get_node_or_null(FLOOR_NODE) as MeshInstance3D
-	var material: ShaderMaterial = surface.material_override as ShaderMaterial if surface != null else null
-	if material == null:
+	if floor.is_empty() or not view.floor_laid:
 		return false
 	var kind: int = kind_of_floor(floor)
-	if not int(material.get_shader_parameter("terrain_type")) in KEEPS_ITS_WATER:
-		material.set_shader_parameter("terrain_type", GroundKinds.TYPES["CITY"])
-	material.set_shader_parameter("floor_kind", kind)
+	if not int(view.floor_inputs.get("terrain_type", 0)) in KEEPS_ITS_WATER:
+		RoomAttach.set_floor_fact(view, "terrain_type", GroundKinds.TYPES["CITY"])
+	RoomAttach.set_floor_fact(view, "floor_kind", kind)
 	view.set_meta("floor_kind", kind)
 	return true
 
 static func dress_culture_floor(view: MapRoomView, culture: String, variant: String, closed: Vector4) -> bool:
 	var look: int = CultureFloors.look_of(culture, variant)
-	if look == 0 or not GraphicsSettings.culture_floors():
+	if look == 0 or not GraphicsSettings.culture_floors() or not view.floor_laid:
 		return false
-	var surface: MeshInstance3D = view.get_node_or_null(FLOOR_NODE) as MeshInstance3D
-	var material: ShaderMaterial = surface.material_override as ShaderMaterial if surface != null else null
-	if material == null or int(material.get_shader_parameter("terrain_type")) != GroundKinds.TYPES["CITY"]:
+	if int(view.floor_inputs.get("terrain_type", 0)) != GroundKinds.TYPES["CITY"]:
 		return false
-	var kind: Variant = material.get_shader_parameter("floor_kind")
+	var kind: Variant = view.floor_inputs.get("floor_kind")
 	if kind != null and int(kind) != 0:
 		return false
 	var picture: Texture2D = CultureFloors.picture_of(culture, variant)
 	if picture != null:
-		material.set_shader_parameter("culture_floor_picture", picture)
+		RoomAttach.set_floor_fact(view, "culture_floor_picture", picture)
 		var scale: Vector2 = CultureFloors.picture_scale(culture, variant)
-		material.set_shader_parameter("culture_floor_tile", scale.x)
-		material.set_shader_parameter("culture_floor_level", scale.y)
-	material.set_shader_parameter("culture_floor", look)
-	material.set_shader_parameter("floor_walls", closed)
+		RoomAttach.set_floor_fact(view, "culture_floor_tile", scale.x)
+		RoomAttach.set_floor_fact(view, "culture_floor_level", scale.y)
+	RoomAttach.set_floor_fact(view, "culture_floor", look)
+	RoomAttach.set_floor_fact(view, "floor_walls", closed)
 	view.set_meta("culture_floor", look)
 	return true
 
 static func dress_floor_walls(view: MapRoomView, closed: Vector4) -> void:
-	var surface: MeshInstance3D = view.get_node_or_null(FLOOR_NODE) as MeshInstance3D
-	var material: ShaderMaterial = surface.material_override as ShaderMaterial if surface != null else null
-	if material == null or int(material.get_shader_parameter("terrain_type")) != GroundKinds.TYPES["CITY"]:
+	if not view.floor_laid or int(view.floor_inputs.get("terrain_type", 0)) != GroundKinds.TYPES["CITY"]:
 		return
-	material.set_shader_parameter("wall_grime_sides", closed)
+	RoomAttach.set_floor_fact(view, "wall_grime_sides", closed)
 
 static func closed_sides(catalogue: MapCatalogue, id: String) -> Vector4:
 	var exits: Dictionary = catalogue.exits_of(id)
@@ -162,11 +154,9 @@ static func dress_street(view: MapRoomView, floor: String) -> int:
 	var kind: int = kind_of_floor(floor)
 	if kind == 0 or view.sky != BakedRooms.OPEN or view.terrain != "CITY":
 		return 0
-	var surface: MeshInstance3D = view.get_node_or_null(FLOOR_NODE) as MeshInstance3D
-	var material: ShaderMaterial = surface.material_override as ShaderMaterial if surface != null else null
-	if material == null or int(material.get_shader_parameter("terrain_type")) != GroundKinds.TYPES["CITY"]:
+	if not view.floor_laid or int(view.floor_inputs.get("terrain_type", 0)) != GroundKinds.TYPES["CITY"]:
 		return 0
-	material.set_shader_parameter("floor_kind", kind)
+	RoomAttach.set_floor_fact(view, "floor_kind", kind)
 	view.set_meta("floor_kind", kind)
 	return kind
 
