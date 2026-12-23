@@ -51,3 +51,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Handoff 2026-12-23
+
+Commit f178602a71 on fix/quick-room-keys-1223, pushed; not handed over (session Bake reviews and hands over). The two scripts ask RoomKey (every_key, is_room_key); KNOWN_LOCAL_PROFILE unchanged. tests.test_room_key_stable still fails one other check, test_no_code_makes_one: the fixture key 'local:reading:2' in tests/test_readings_skies.py (lines 214, 215, 253), from c4cbeae5e1; outside this ticket, not changed. The local-key check and test_file_sizes, test_gate_syntax, test_tools_conventions, test_fact_owners pass (62 tests). Godot smokes quick_places, overlay_keys, architecture not run. When the profile's records move from local: to mm:, saved quick buttons must move with them.
