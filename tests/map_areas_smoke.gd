@@ -70,8 +70,10 @@ func run() -> void:
 		terrain.set_land_lit(lighting)
 		terrain.set_atlas_amount(0.78)
 		check(is_equal_approx(float(material.get_shader_parameter("atlas_amount")), 0.78), "both terrain variants receive the blend")
+		check(is_equal_approx(float(terrain.water.material.get_shader_parameter("atlas_amount")), 0.78), "the water sheets receive the same blend")
 		terrain.set_atlas_amount(0.0)
 		check(is_zero_approx(float(material.get_shader_parameter("atlas_amount"))), "clearing the atlas reaches the material")
+		check(is_zero_approx(float(terrain.water.material.get_shader_parameter("atlas_amount"))), "clearing the atlas reaches the water sheets")
 		check(is_equal_approx(float(material.get_shader_parameter("area_amount")), 0.5), "atlas leaves the map areas alone")
 	terrain.free()
 	if not failed:
