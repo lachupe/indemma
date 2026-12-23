@@ -28,6 +28,7 @@ func run() -> void:
 	floor_names_decide_the_kind()
 	kinds_need_pictures()
 	numbers_decide_the_digest()
+	stored_numbers_hold_plain_arrays()
 	another_answer_can_change_the_numbers()
 	print("floor_numbers_smoke: " + ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
@@ -111,6 +112,21 @@ func kinds_need_pictures() -> void:
 	check(FloorNumbers.needs_picture(with({"room_scale": Vector2(2.0, 1.0), "road_widths": Vector4(1.0, 0.0, 0.0, 0.0)})), "a stretched room with a road needs a picture")
 	check(not FloorNumbers.needs_picture(with({"road_widths": Vector4(1.0, 0.0, 0.0, 0.0), "hidden": true})), "a hidden floor needs none")
 	check(not FloorNumbers.needs_picture(with({"key": GroundProducer.WATER, "hidden": true})), "a hidden water floor needs none")
+	for water: String in ["WATER", "SHALLOW", "RAPIDS"]:
+		check(FloorNumbers.needs_picture(with({"key": GroundProducer.WATER, "terrain_type": GroundKinds.TYPES[water]})), "a %s floor needs a picture" % water)
+	var bottom: Dictionary = with({"key": GroundProducer.WATER, "terrain_type": GroundKinds.TYPES["UNDERWATER"]})
+	check(not FloorNumbers.needs_picture(bottom), "a sea bottom needs no picture")
+	check(not FloorNumbers.needs_picture(with({"key": GroundProducer.WATER, "terrain_type": GroundKinds.TYPES["UNDERWATER"], "water_edges": Vector4(0.0, 1.0, 0.0, 0.0)})), "a sea bottom with a water edge needs none")
+
+func stored_numbers_hold_plain_arrays() -> void:
+	var ends := PackedVector4Array([Vector4(0.5, 1.0, 0.0, 2.0), Vector4(0.25, 0.0, 1.0, 3.0)])
+	var packed: Dictionary = with({"road_widths": Vector4(1.0, 0.0, 0.0, 0.0), "bank_slope_ends": ends, "ground_rects": ends})
+	var plain: Dictionary = with({"road_widths": Vector4(1.0, 0.0, 0.0, 0.0), "bank_slope_ends": Array(ends), "ground_rects": Array(ends)})
+	check_eq(FloorNumbers.digest(packed), FloorNumbers.digest(plain), "a packed and a plain array of Vector4 give one digest")
+	var made: Dictionary = FloorNumbers.entry_of(packed)
+	var held: Dictionary = bytes_to_var(made["raw"])
+	check(typeof(held["bank_slope_ends"]) == TYPE_ARRAY and typeof(held["ground_rects"]) == TYPE_ARRAY, "the stored numbers hold plain arrays")
+	check_eq(FloorNumbers.digest(held), str(made["digest"]), "the stored plain form keeps the digest")
 
 func numbers_decide_the_digest() -> void:
 	var road: Dictionary = with({"road_widths": Vector4(1.0, 0.0, 0.0, 0.0)})
