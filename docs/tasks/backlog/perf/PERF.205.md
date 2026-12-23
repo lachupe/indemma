@@ -184,3 +184,15 @@ Fresh Opus review of the walls design and the props code at 4b022f03de. Design: 
 - Parts B and C stay as designed, with the review's additions: closed courses and `InsideOnly` sides in B, `stand_fence` and `ring_house` in C.
 - Open: the pause on arrival (44 ms drawn). The release fix does nothing for it, and B and C leave about 8 to 10 of its 16.6 ms headless.
 - Props: the split surfaces of entrance models now stay in memory for as long as the model; the props job measures how much. It also compares the new heights with the old ones.
+
+## Props part run, 2026-12-23 (fixer, Sonnet)
+
+- origin/main merged: `15d63c265b`. Resolved `src/runtime/rooms/props_ahead.gd` (main's warning signs in `gather()`, its handed model filled in `want()`) and `docs/contracts/facts.json` (row `props.prefab` keeps both). Fresh Sonnet review of the merge: no fault.
+- Two faults the first run found, fixed in `80cebd332a`: `GpuReadback.singles()` did not parse (never run since `b19dff9c23`); the heights smoke held no house model, so what Loading read of a hobbit house was lost with its scene. The game keeps every shipped model (`ModelPreload.listed()`); the smoke now holds the house models and checks that list.
+- Smokes green: prop_tops_ahead, prop_prefabs, prop_floor_clear, props, prop_footprint, gpu_readback, house_furniture.
+- Red on the old way (Loading reads removed): 0 heights read in Loading, 500 of 3760 placements late.
+- Old against new, temporary script: 1277 meshes, 0 height sets differ; 9904 placed pieces, 0 lifts differ.
+- Added to Loading, headless, whole map, three runs on a loaded machine: 603, 484, 486 ms of 7855, 6255, 6438 ms of the prop step; 1036 prop tops, 0 made late.
+- Memory of split meshes: 0 MB for entrance and house models here (80 models, 110 meshes, none has two surfaces; PropsAhead split none). Space-icon and hand-placed house files were not run; by file headers all model files the data names have 100 multi-surface meshes of 6.1 MB attributes, creatures included, which never pass there.
+- Fresh Sonnet review of the props diff at `80cebd332a`: land; check `tests/prop_tops_ahead_smoke.gd`. Open: a rolled piece (wrecked cart) still reads its faces in play and the smoke cannot see it; the smoke skips `_want_room`, `_bridge_look` and a sliced `prepare_some`.
+- Not run: any drawn walk. Next: gate and hand over the props alone, then the walls.
