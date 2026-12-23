@@ -5,7 +5,13 @@ status: "open"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "Sound"
+owner: "mume-d5"
+implementers: ["fdac586b-80ce-54e8-b504-721b8751231e", "mume-d5"]
+stage: "in-progress"
+branch: "feat/sound-mob-arrow-1223"
+worktree: "mume3d-sound"
+stage_note: "notice and idle cries; with FEAT.584's arrow in flight"
+assignment: {"session": "fdac586b-80ce-54e8-b504-721b8751231e", "name": "mume-d5", "machine": "archalpha", "worktree": "mume3d-sound", "branch": "feat/sound-mob-arrow-1223", "started": "2026-12-23T14:32:39Z"}
 ---
 
 # FEAT.551 — Mob voices: each mob sounds by its race when it notices you, attacks, is hurt, dies, idles, and in its special attacks
