@@ -1445,6 +1445,7 @@
    "modules": [
     "bake.paint.paint_stage",
     "bake.paint.paint_tiles",
+    "bake.paint.site_roads",
     "bake.paint.surface_paint"
    ],
    "imports": {
