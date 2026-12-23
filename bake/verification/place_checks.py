@@ -241,13 +241,31 @@ def plot_faults(plots, frames, sides, houses):
     from bake.edges import plots as plot_table
     from bake.edges import plots_beside
     out, owned = [], {room: "a model" for house in houses for room in house["rooms"]}
+    legend_extra, legend_at = {}, {}
+    for made in plots:
+        rooms = made["rooms"]
+        home = plot_table.home_frame_of(frames, rooms)
+        if not home:
+            continue
+        parent, row = plot_table.legend_cell(frames, home, rooms[0])
+        legend_at[rooms[0]] = (home, parent)
+        if row:
+            legend_extra.setdefault(parent, {})[rooms[0]] = row
     for made in plots:
         rooms, plot = made["rooms"], plot_table.Plot.read(made["design"])
         for room in rooms:
             if room in owned:
                 out.append((room, "%s stands over it beside its plot house" % owned[room]))
             owned[room] = "a second plot house"
-        rows = next((frame["rooms"] for frame in frames.values() if all(room in frame["rooms"] for room in rooms)), None)
+        home, parent = legend_at.get(rooms[0], ("", ""))
+        if home and parent:
+            frame = parent
+            rows = {**frames[parent]["rooms"], **legend_extra.get(parent, {})}
+        elif home:
+            frame, rows = "", None
+        else:
+            frame, rows = next(((name, frame["rooms"]) for name, frame in frames.items() if all(room in frame["rooms"] for room in rooms)), ("", None))
+            rows = {**rows, **legend_extra.get(frame, {})} if rows is not None else None
         if rows is None:
             out.append((rooms[0], "its rooms lie in no one frame"))
             continue
@@ -269,6 +287,9 @@ def plot_faults(plots, frames, sides, houses):
             out.append((rooms[0], "its rooms lie at %s, its house's at %s" % ([cells[room] for room in rooms], list(plot.cells))))
             continue
         beside = [row for row in sides if any(face["room"] in rooms for face in row["faces"].values())]
+        if home:
+            inside = set(frames[home].get("rooms", {})) - set(rooms)
+            beside = [row for row in beside if not any(face["room"] in inside for face in row["faces"].values())]
         for hidden, doorways in ((False, plot.cells), (True, plot.hidden)):
             ways, word = plot_table.ways_of(beside, rooms, hidden), "hidden " if hidden else ""
             for room in rooms:

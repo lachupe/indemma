@@ -134,11 +134,16 @@ def wall_rows(crown: dict, side: str) -> list[dict]:
     return [p for at, p in enumerate(crown["miniature_ground"]) if at in framed or (p["part"] == "blind_glass" and round(p["yaw"]) % 360 == trade_front.YAW[side])]
 
 
-def opened_wall(plot: plots.Plot, side: str, ways: dict) -> tuple[dict, dict]:
+def side_ground(crown: dict, side: str) -> list[dict]:
+    rows = {p["key"] for p in wall_rows(crown, side)}
+    return [p for p in crown["miniature_ground"] if p["key"].split("/")[0] == side or p["key"] in rows]
+
+
+def opened_wall(plot: plots.Plot, side: str, ways: dict, whole_side: bool = False) -> tuple[dict, dict]:
     if plot.dressed_front == side:
         raise ValueError(f"{plot.name}: a hidden way beside the open front of its own wall moves the windows its counter hangs under")
     crown = crown_of(replace(plot.base, cells={cell: {**open_ways, **({side: ways[cell]} if cell in ways else {})} for cell, open_ways in plot.cells.items()}))
-    ground, whole = wall_rows(crown, side), crown["miniature_ground"]
+    ground, whole = side_ground(crown, side) if whole_side else wall_rows(crown, side), crown["miniature_ground"]
     at = {p["key"]: i for i, p in enumerate(ground)}
     frames = {room: {**sides[side], "rows": [at[whole[row]["key"]] for row in sides[side]["rows"]]} for room, sides in crown.get("frames", {}).items() if side in sides}
     return crown, {"side": side, "out": float(bree_crowns.WALL_FACE) if plot.around[side]["out"] else 0.0, "ground": ground, "frames": frames}
@@ -146,7 +151,7 @@ def opened_wall(plot: plots.Plot, side: str, ways: dict) -> tuple[dict, dict]:
 
 def door_part(plot: plots.Plot, side: str, known: tuple) -> dict:
     """One wall of the house as it stands once the hidden ways of the rooms `known` are found: its ground frame, its windows, and its trade's counter and sign."""
-    crown, wall = opened_wall(plot, side, {cell: plot.hidden[cell][side] for cell in known})
+    crown, wall = opened_wall(plot, side, {cell: plot.hidden[cell][side] for cell in known}, whole_side=plot.wall in plot_house.table()["masonry"])
     named = {cell: "%d.%d" % cell for cell in plot.cells}
     front, hung = "", []
     if plot.hidden_front and plot.hidden_front[1] == side and plot.hidden_front[0] in known:
@@ -217,7 +222,17 @@ def needed() -> Needed:
             plot = plot_house.part(world, [entrance])
             if plot:
                 parts[entrance] = {"plot": plot}
-    frames, sides = laid_town.laid_out(tuple(sorted({world.layout.frame_of(room) for room in parts})))
+    needed_frames = {world.layout.frame_of(room) for room in parts}
+    for part in parts.values():
+        legend = part["plot"].get("legend")
+        if not legend:
+            continue
+        record = plot_house.legend_record(world, legend["frame"])
+        _entrance, front = plot_house.record_front(record)
+        parent = world.layout.frame_of(front) if front else str(record.get("parent", ""))
+        if parent:
+            needed_frames.add(parent)
+    frames, sides = laid_town.laid_out(tuple(sorted(needed_frames)))
     return Needed({plot["design"] for plot in plots.table(houses.plots(parts), frames, list(sides.values()))}, fitted)
 
 

@@ -19,6 +19,7 @@ func run() -> void:
 	painted_on_a_wall_without_frames()
 	found_from_another_room_of_the_house()
 	clear_of_the_painted_door()
+	legend_stored_plan()
 	print("house_ways_smoke: %s" % ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
 
@@ -322,3 +323,26 @@ func clear_of_the_painted_door() -> void:
 	check_eq(runs[0].size(), 2, "the places for lamps lie on both sides of it")
 	check(runs[0] == runs[1] and runs[1] == runs[2] and glass[0] == glass[1] and glass[1] == glass[2], "and nothing shifts with what the player knows")
 	check_eq(StreetDressing.pavement_runs("yard", planned_town(), true)[north].size(), 1, "a house without a painted door leaves its street alone")
+
+func plan_keys(plan: Dictionary) -> Dictionary:
+	var found := {}
+	for piece: Variant in TypedRead.arr(plan, "placements"):
+		found[str((piece as Dictionary).get("key", ""))] = true
+	return found
+
+func legend_stored_plan() -> void:
+	var base := box_row("north/base_wall", [0.0, 2.0, -8.0], [4.0, 4.0, 0.3], "stone")
+	var design := {"rooms": ["0.0"], "frames": {}, "placements": [box_row("roof", [0.0, 6.0, 0.0], [4.0, 1.0, 4.0], "shingle")],
+		"miniature_ground": [base], "doors": [door_part(["0.0"], [])]}
+	var map := town(way_row("covered", "covered"))
+	var policy := DiscoveryPolicy.of(map)
+	policy.configure(map, {}, false)
+	var open_keys := plan_keys(LegendHouse.stored_plan(map, design, "home"))
+	check(open_keys.has("sill_beam") and not open_keys.has("north/base_wall"), "a known way opens the stored house's wall")
+	policy.configure(map, {}, true)
+	var shut_keys := plan_keys(LegendHouse.stored_plan(map, design, "home"))
+	check(shut_keys.has("north/base_wall") and not shut_keys.has("sill_beam"), "while hidden the stored house keeps its base wall")
+	policy.learn("home", "north")
+	var found_keys := plan_keys(LegendHouse.stored_plan(map, design, "home"))
+	check(found_keys.has("sill_beam") and not found_keys.has("north/base_wall"), "and opens once the way is found")
+	check(LegendHouse.stored_plan(map, {}, "home").is_empty(), "no design, no stored house")
