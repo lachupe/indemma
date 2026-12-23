@@ -196,3 +196,18 @@ Fresh Opus review of the walls design and the props code at 4b022f03de. Design: 
 - Memory of split meshes: 0 MB for entrance and house models here (80 models, 110 meshes, none has two surfaces; PropsAhead split none). Space-icon and hand-placed house files were not run; by file headers all model files the data names have 100 multi-surface meshes of 6.1 MB attributes, creatures included, which never pass there.
 - Fresh Sonnet review of the props diff at `80cebd332a`: land; check `tests/prop_tops_ahead_smoke.gd`. Open: a rolled piece (wrecked cart) still reads its faces in play and the smoke cannot see it; the smoke skips `_want_room`, `_bridge_look` and a sliced `prepare_some`.
 - Not run: any drawn walk. Next: gate and hand over the props alone, then the walls.
+
+## Props: costs asked by Performance, 2026-12-23
+
+- Loading +484 to 603 ms (above): accepted for now by Performance, a cost to win back. Counted: 1036 sets of flat heights read in Loading (prop shapes, 535 models, town pieces, house parts), 139 prefabs. The logs do not split the time by kind or count the underlying reads; not measured.
+- Still read in play: the rolled cart only (`cart`, look `wrecked`, the one `roll` in `data/props/rules.json`). `FloorClear.turned_tops()` reads its faces, about 6,000 triangles: first time per cart mesh 2.4 to 3.7 ms, each later placement 0.5 to 0.9 ms; a whole placement 0.6 to 1.1 ms (headless, three runs).
+
+## Walls, 2026-12-23 (fixer, Sonnet)
+
+- One timer run on the old wall code (props tip `5a389a7bd6`, headless): in the second Bree pause (frame 2851, room 117080) the cache let go `space:bree` storey -1 (frame drawn: `space:bree`, storeys drawn [0]; a storey of the drawn frame, not a drawn storey). All 22 tiles of Bree were dropped and 4 (95 sides) made again in that frame: 293 ms on a loaded machine (22.4 ms in the run of 2026-12-22). Cause proven.
+- Branch `perf/205-wall-release`: the props tip merged, no conflicts. `side_release_smoke.gd.uid` was missing, added.
+- First review (fresh Sonnet, `20daa1195a`): do not land. A release from inside `switch_frame` (`put_away` then `trim`) was ignored while the left frame still read as drawn, and a frame left with no cache entry got no release: walls and cave shell stayed.
+- Fixed in `1439a2b100`: a release and a leaving are only noted; `SideDraw.drop_unkept()` applies "drawn or cached" from `_process`. Registry row `side.tiles_kept` owner updated. `side_draw_smoke` calls it after `drop_all`.
+- Green: side_release, side_draw, side_fill, frame_cache, frame_state, scripts_compile, architecture. `side_release_smoke` red on the old code (6 checks) and on the first fix (2 checks).
+- Second review (fresh Sonnet, `1439a2b100`): land; check `tests/side_release_smoke.gd`. Minor: two switches between two `_process` calls leave the middle frame's hidden tiles until its next release or visit (memory only); the smoke waits a frame between the put and the switch.
+- Not run: any drawn walk, so ticket-1 for `side_draw.under_body` is open. Memory held by kept hidden tiles not measured.
