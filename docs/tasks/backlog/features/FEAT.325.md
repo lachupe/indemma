@@ -46,3 +46,7 @@ Capture lines: `hidden-trail-exit:2725:eyes:270`
 ## Refresh 2026-12-22
 
 Restriction since 2026-12-17: ADR 0427, never a single archway anywhere. An arch may stand only in a wall; an opening with no wall beside it gets the label and no frame.
+
+## Answer 2026-12-23
+
+The user, 2026-12-23, asked whether each way out of an instance gets a small label such as '→ A Hidden Trail', shown only while you stand in that room, in every instance: "2 Yes, please."
