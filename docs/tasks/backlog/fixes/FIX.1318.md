@@ -1,7 +1,7 @@
 ---
 id: "FIX.1318"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -10,10 +10,10 @@ verification: {"test": "native_bands_smoke: every ruin_wall body alike between G
 topic_plan: "self"
 fast_check: "native_bands_smoke"
 deep_check: "meshy_looks_smoke"
-implementers: ["159b905a-063f-431f-a5ec-0fb8f01f11b7", "Models generator procedural model replacement"]
 landed: "5bde9c8cd1da 2026-12-21"
-stage: "live"
-stage_note: "Coordinator \u00b7 test-only proof unavailable, check scope and named tests in Validation"
+implementers: ["159b905a-063f-431f-a5ec-0fb8f01f11b7", "Models generator procedural model replacement"]
+review: {"reviewer": "Stabilize evidence review, Sonnet worker list 01", "model": "Claude Sonnet", "day": "2026-12-23", "sha": "53801977dd", "verdict": "land", "check": ["native_bands_smoke", "meshy_looks_smoke"], "source": "storage/topics/stabilize-1223/verdicts-01.md; the named tests ran green on 53801977dd on 2026-12-23", "landed": "5bde9c8cd1da 2026-12-21", "topic": {}, "recorded_by": "unregistered"}
+closed: "2026-12-23"
 ---
 
 # FIX.1318 — FEAT.682 follow-up: the native ruin band mirrors the new ruin wall models, and stone blocks and rubble keep their companion pieces
@@ -56,3 +56,14 @@ Implemented: port and restore, not yet tested.
 Validation: pending.
 Next action: build native, run the three smokes on the test machine.
 Blockers / unverified: none
+
+## Independent review 2026-12-23 · 53801977dd · Stabilize evidence review, Sonnet worker list 01
+
+- reviewer: Stabilize evidence review, Sonnet worker list 01
+- model: Claude Sonnet
+- day: 2026-12-23
+- sha: 53801977dd
+- verdict: land
+- check: native_bands_smoke, meshy_looks_smoke
+- source: storage/topics/stabilize-1223/verdicts-01.md; the named tests ran green on 53801977dd on 2026-12-23
+- recorded_by: unregistered
