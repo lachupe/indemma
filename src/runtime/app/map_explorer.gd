@@ -505,7 +505,7 @@ func show_away() -> void:
 
 func setup_lighting() -> void:
 	lighting.name = "MapLighting"
-	lighting.warm_materials = WarmMaterials.all
+	lighting.warm_materials = WarmMaterials.drawn.bind(startup_watch.warmup)
 	add_child(lighting)
 
 func remember_settings() -> void:

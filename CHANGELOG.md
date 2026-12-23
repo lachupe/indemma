@@ -6,6 +6,20 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-23 — A landing package that finds no Godot slot or memory says so instead of "tests failed", keeps every branch and its bake, and holds the landing queue until there is room.
+
+## 2026-12-23 — The room card names a missing thing that stands on the same side as a drawn one, and its Drawn and Missing lines follow the world as it is baked now.
+
+## 2026-12-23 — Every shader the game draws, houses included, is compiled before you enter, a first start compiles only the terrain lighting you chose, and a release fails its check when one of our shaders is not precompiled.
+
+## 2026-12-23 — Fewer stutters the first time a portrait is drawn, and on Mobile the first time glow, a lower render scale or a reflecting water appears.
+
+## 2026-12-23 — A first start compiles only the outdoor land it draws, and the first change of water, atmosphere or terrain lighting after a start now waits for its shaders
+
+## 2026-12-23 — A first start compiles only the outdoor land it draws, not both (about 12 s less compile work on a cold start)
+
+## 2026-12-23 — The first start no longer compiles our own shaders: the release now bakes every one of them for Forward+ and Mobile.
+
 ## 2026-12-23 — Hidden, your character is a little see-through; others who sneak in or out walk crouched and faded.
 
 ## 2026-12-23 — Hidden, your character is a little see-through; others who sneak in or out walk crouched and faded.
@@ -283,17 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-22 — Giant Pile of Garbage stands right beside the Labour Yard in the Hidden Orkish Outpost.
 
 ## 2026-12-22 — Mountain Stream above the Crack stands half a cell further north.
-
-## 2026-12-22 — The Animal Pen stands clear of the cliff edge, and the cave on the Broken Trail opens in the mountain wall to the north.
-
-## 2026-12-22 — Moved the Swirling Pool in the Troll Caves one room west, against the Dark Stream.
-
-## 2026-12-22 — The Dark Dip in the Valley is part of the Dreadful Cave, entered down from the Secluded Valley.
-
-## 2026-12-22 — The Dark Well with its passage and foxhole, and the Narrow Tunnel with the Lonely Hill, are each one instance.
-
-## 2026-12-22 — Hill Road in Bree climbs past adjoining hobbit homes whose doors follow the street.
-
-## 2026-12-22 — Both roads into Bree share a single miniature within the hedge, without a second plinth.
-
-## 2026-12-22 — A ticket cannot lose the stored camera of its player request without somebody naming it.

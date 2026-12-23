@@ -53,6 +53,9 @@ func attach(environment: Environment) -> void:
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	environment.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
 
+static func warm_drawn() -> Array[Dictionary]:
+	return [{"shader": SHADER.resource_path, "warmed": "the one sky: MapLighting attaches it to the world's environment when it enters the tree, so it compiles with the load's first frame"}]
+
 ## The clouds' texture: tiling simplex noise, made once and shared.
 static func noise() -> Texture2D:
 	if _noise != null:

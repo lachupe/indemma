@@ -915,7 +915,7 @@ def place() -> str:
 def snapshot_now() -> dict:
     storage = store.storage()
     package = subprocess.run([str(ROOT / "tools/godot_slot.sh"), "--package-status"], capture_output=True, text=True)
-    queue = storage / "landing-queue.txt"
+    import landing_queue
     jobs = jobs_here()
     sessions = status_runtime.sessions(store.read_events(), store.machine(), sessions_here(), store.now(), jobs)
     return {"at": store.stamp(), "machine": store.machine(), "place": place(), "boot": boot(), "memory_free_gb": memory_free_gb(),
@@ -924,7 +924,7 @@ def snapshot_now() -> dict:
                 "load": round(os.getloadavg()[0], 1), "cores": os.cpu_count() or 1,
                 "godots": godots_here(), "slots": slots_here(), "capacity": status_capacity.snapshot(store.ours), "sessions": sessions, "jobs": jobs,
                 "package": package.stdout.strip().splitlines()[0] if package.returncode == 0 and package.stdout.strip() else "",
-                "queue": [line for line in queue.read_text().splitlines() if line.split()] if queue.is_file() else []}
+                "queue": landing_queue.waiting(storage / "landing-queue.txt")}
 
 
 def board(named: dict, only_lost: bool = False) -> int:
