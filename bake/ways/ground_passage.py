@@ -1,5 +1,6 @@
 """A side passage (GroundWays.passage, passage_open, passage_ends; WayRules.passage_landing): a stair or path run out along the lower
-room at a model's grade, kept while its line stays clear of the other rooms of the storey; where it first meets one, a landing."""
+room at a model's grade, kept while its line stays clear of the other rooms of the storey; where it first meets one, a landing.
+Where it stands off a room's floor it climbs through whatever lies within KEEP of its line (climbs_through())."""
 from __future__ import annotations
 
 
@@ -8,6 +9,7 @@ from bake.ways import ground_between, ground_ends, ground_look
 from bake.shared import vec32 as v
 from bake.ways.ground_anchor import local_points
 from bake.ways.ground_ends import CELL, MODEL_GRADE, MODEL_INSET
+from bake.ways.ground_faces import FLAT
 from bake.ways.ground_plan import drawer
 
 KEEP = 4.0
@@ -72,6 +74,12 @@ def passage_open(laid, rid, far, start, finish):
         if any(v.has_point(cell, point) for cell in cells):
             return float(max(i - 1, 0)) / SAMPLES
     return 1.0
+
+
+def climbs_through(way, box, floor):
+    near = v.grow(box, KEEP)
+    points = (v.lerp(way["a"], way["b"], float(i) / SAMPLES) for i in range(SAMPLES + 1))
+    return any(abs(p[1] - floor) > FLAT and v.has_point(near, (p[0], -p[2])) for p in points)
 
 
 def passage_ends(laid, rid, way, start=0.0):

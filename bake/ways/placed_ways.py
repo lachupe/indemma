@@ -6,7 +6,8 @@ A room's ways as the layout asks them (RoomLayout.placed_ways, room_ways): the r
 them, or the way records alone (`ends`) where they are this map's (WayRecords.ours, records_apply).
 
 The ground ways (a way laid over the land between its two rooms) come from `ground`: ground.placed(ways, rid, direction, far, way,
-laid_model, deck, point, doorways) answers the room's end of a ground way, a side passage or a climb at the side, or {} for none."""
+laid_model, deck, point, doorways) answers the room's end of a ground way, a side passage or a climb at the side, or {} for none;
+ground.passage() the side passage alone, known before any way is placed, so the ways beside it are placed off it."""
 from __future__ import annotations
 
 import math
@@ -14,7 +15,7 @@ import math
 from bake.room_rules.room_facts import presentation, reads
 from bake.shared import exit_rule, grid, ground_reach, way_shape as ws
 from bake.shared.way_shape import F, fposmod, snapped
-from bake.ways import (deck_ends, inside_stand as stand, kinds, plate_fit, room_clear, room_finish, room_slots as rs, shell_ways,
+from bake.ways import (deck_ends, ground_passage, inside_stand as stand, kinds, plate_fit, room_clear, room_finish, room_slots as rs, shell_ways,
                        spiral_ways, wall_depths, way_columns as columns, way_encode, way_lean, way_records, well_ways)
 
 SIDES = presentation.SIDES
@@ -89,7 +90,7 @@ class Ways:
         if ends is not None:
             check_records(ends, w.catalogue, "way records", allow_empty=False)
         self.ends = ends
-        self._own, self._pairs, self._depths = {}, {}, {}
+        self._own, self._pairs, self._depths, self._passages = {}, {}, {}, {}
 
     def rooms(self):
         return self.w.catalogue.rooms
@@ -172,6 +173,38 @@ class Ways:
     def open_deathtrap(self, rid, far):
         return bool(far) and far in self.rooms() and self.w.catalogue.deathtrap(far) and not presentation.is_indoor(self.w, rid)
 
+    def ground_case(self, rid, direction):
+        w, laid = self.w, self.laid
+        far = self.far(rid, direction)
+        hand = (w.resolve(rid).get("place") or {}) if rid in self.rooms() else {}
+        handed, modelled = "exit:" + direction in hand, self.modelled(rid, direction)
+        if self.open_deathtrap(rid, far) and not handed and not modelled:
+            return None
+        deck = deck_ends.deck_of(w, laid, rid, far, direction)
+        laid_model = self.laid_model(rid, far, direction)
+        point = bare_point(hand, direction)
+        if (handed and not self.hand_toward(hand, direction, rid, far) and not (deck and point is not None)) or (modelled and not laid_model) \
+                or (not deck and columns.stacked(laid, rid, far, direction)) or not ground_reach.applies(laid, rid, far, bool(laid_model), deck):
+            return None
+        return far, self.aloft_climb(rid, direction, far, self.way_of(rid, direction)), laid_model, deck, point
+
+    def passage(self, rid, direction):
+        return reads.memo(self._passages, (rid, direction), lambda: self._passage(rid, direction))
+
+    def _passage(self, rid, direction):
+        if rid not in self.rooms() or not shell_ways.shell_owns(self, rid) or not presentation.visible_exit(self.exits_of(rid).get(direction, {})):
+            return {}
+        case = self.ground_case(rid, direction)
+        return self.ground.passage(self, rid, direction, *case) if case else {}
+
+    def in_passage(self, rid, direction, anchor, column=""):
+        crossing = [(rid, self.passage(rid, opposite(direction)))] + ([(column, self.passage(column, direction))] if column else [])
+        crossing = [(room, way) for room, way in crossing if way]
+        if not crossing:
+            return False
+        box = tuple(F(part * grid.CELL_UNITS) for part in room_clear.piece_rect(self.laid, rid, direction, anchor))
+        return any(ground_passage.climbs_through(way, box, self.laid.stand_height(room)) for room, way in crossing)
+
     def _placed_own(self, rid, directions, exits):
         laid, w = self.laid, self.w
         result = {}
@@ -188,13 +221,11 @@ class Ways:
             deck = deck_ends.deck_of(w, laid, rid, far, direction)
             over = not deck and columns.stacked(laid, rid, far, direction)
             modelled = self.modelled(rid, direction)
-            laid_model = self.laid_model(rid, far, direction)
-            point = bare_point(hand, direction)
             handed = "exit:" + direction in hand
             death_open = self.open_deathtrap(rid, far) and not handed and not modelled
-            if not death_open and (not handed or self.hand_toward(hand, direction, rid, far) or (deck and point is not None)) \
-                    and (not modelled or laid_model) and not over and ground_reach.applies(laid, rid, far, bool(laid_model), deck):
-                placed = self.ground.placed(self, rid, direction, far, way, laid_model, deck, point, doorways)
+            case = self.ground_case(rid, direction)
+            if case:
+                placed = self.ground.placed(self, rid, direction, *case, doorways)
                 if placed:
                     result[direction] = placed
                     depths_of[direction] = depths

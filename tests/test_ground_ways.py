@@ -645,5 +645,60 @@ class FloorStep(unittest.TestCase):
         self.assertEqual((len(upper["passage"]), len(lower["passage"])), (6, 6))
 
 
+class StairsBesideAPassage(unittest.TestCase):
+    """Cave room "1" with a side passage up to "2" on `side` and stairs down to "3", a storey lower and three cells east, whose first corner is the north one."""
+
+    CELLS = {"north": (0, 1, 0), "south": (0, -1, 0)}
+
+    def ways(self, side="north", step=6.0, storey=0, shell=("1", "2"), room=None):
+        x, y, _z = self.CELLS[side]
+        laid = laid_out({"1": dict({"cell": (0, 0, 0)}, **(room or {})), "2": {"cell": (x, y, storey)}, "3": {"cell": (3, 0, -1)}},
+                        floors={"1": 0.0, "2": step if not storey else 0.0, "3": 0.0})
+        w = cave_ways().w
+        w.catalogue = CaveCatalogue({"1": {"up": ["2"], "down": ["3"]}, "2": {"down": ["1"]}, "3": {}})
+        for rid, room in w.catalogue.rooms.items():
+            room["fields"].update(terrain=["CAVERN"], description=["Stairs lead down." if rid == "1" else ""])
+        ways = placed_ways.Ways(w, laid.land, laid, tuple(shell) + ("3",), ground_placed.Ground())
+        ways.depths = lambda rid: [0.3, 0.3, 0.3, 0.3]
+        return ways
+
+    def climbing(self, ways, down):
+        """The heights over the room's floor of the passage's line where it runs beside the stairs' piece."""
+        from bake.ways import room_clear
+        up = ways.placed_own("1")["up"]
+        box = room_clear.piece_rect(ways.laid, "1", "down", down)
+        near = ground_passage.KEEP / grid.CELL_UNITS
+        out = []
+        for x, y, z in up["ground_way"]["profile"]:
+            px, py = x / grid.CELL_UNITS, -z / grid.CELL_UNITS
+            if box[0] - near <= px <= box[0] + box[2] + near and box[1] - near <= py <= box[1] + box[3] + near:
+                out.append(y)
+        return max(out, default=0.0)
+
+    def test_the_stairs_stand_in_the_corner_the_passage_leaves_free(self):
+        for storey in (0, 1):
+            ways = self.ways(storey=storey)
+            own = ways.placed_own("1")
+            self.assertEqual(own["up"]["branch"], "side passage", storey)
+            down = own["down"]
+            self.assertEqual((down["placed_by"], down["way"]), ("shell", "stairs"), storey)
+            self.assertLess(self.climbing(ways, down), ground_faces.FLAT + ground_faces.SAMPLE, storey)
+            self.assertLess(down["at"][1], 0.0, storey)
+            self.assertGreater(down["at"][0], 0.0, storey)
+
+    def test_the_stairs_keep_their_first_corner_where_no_passage_climbs_through_it(self):
+        first = self.ways(shell=("1",)).placed_own("1")
+        self.assertNotEqual(first["up"].get("branch"), "side passage")
+        self.assertGreater(first["down"]["at"][1], 0.0)
+        beside = self.ways(side="south").placed_own("1")
+        self.assertEqual(beside["up"]["branch"], "side passage")
+        self.assertEqual(beside["down"]["at"], first["down"]["at"])
+
+    def test_the_stairs_and_the_passage_are_the_same_whichever_is_asked_first(self):
+        one, other = self.ways(), self.ways()
+        other.placed_own("2")
+        self.assertEqual(one.records("1"), other.records("1"))
+
+
 if __name__ == "__main__":
     unittest.main()

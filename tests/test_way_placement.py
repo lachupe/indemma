@@ -301,6 +301,7 @@ class Shell(unittest.TestCase):
         ctx = type("Ctx", (), {})()
         ctx.laid = laid_out({"1": {"cell": (0, 0, 0)}, "2": {"cell": (2, 0, 1)}})
         ctx.shell = {"1", "2"}
+        ctx.in_passage = lambda *asked: False
         placed = shell_ways.shell_placed(ctx, "1", "up", "2", "stairs", False, SHUT)
         self.assertTrue(placed["shell_rule"])
         self.assertGreater(placed["at"][0], 0.0)
