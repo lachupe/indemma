@@ -6278,6 +6278,18 @@
 			"author": "map-edit wave 1221, Mirkwood batch",
 			"made": "2026-12-21",
 			"request": "MAPEDIT.1342"
+		},
+		{
+			"id": "HS.1107",
+			"kind": "top",
+			"rooms": [
+				"9606"
+			],
+			"by_at_least": 23.6,
+			"reason": "MAPEDIT.1019 (the user, 2026-11-18, at Atop the Carrock 9606): \"mmm, landmarks, this needds to be much, much higher and special\"; the room's words: \"a small, almost square flat area at the top of the stone provides a perfect vantage point\", 9601's: \"a great rock, almost a hill of stone\". The summit stood 1.25 over its foot. The texts give no number: about 24 over the foot is the height on record for this rock (docs/model-requests.md, building:carrock-great-rock), 23.6 over the highest ground round it (9600, 9.27). Undo, or when that model is installed and carries the summit: drop this statement.",
+			"author": "map-edit session mapedit-1019",
+			"made": "2026-12-23",
+			"request": "MAPEDIT.1019"
 		}
 	]
 }
