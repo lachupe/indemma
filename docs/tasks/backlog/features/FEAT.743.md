@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "House kit"
 verification: {"scenario": "The dwarven and elven_house walls of 1496, 13353, 37247, 96472 and 3 show scanned stone and plaster with relief, near and far, in the same views as before"}
 topic_plan: "self"
 fast_check: "tests/material_library_smoke.gd"
 deep_check: "tests/shader_compile_smoke.gd"
+implementers: ["1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "House kit"]
+stage: "in-progress"
+branch: "feat/wall-surfaces-743-1223"
+worktree: "mume3d-walls-743"
+assignment: {"session": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "name": "House kit", "machine": "archalpha", "worktree": "mume3d-walls-743", "branch": "feat/wall-surfaces-743-1223", "started": "2026-12-23T19:52:19Z"}
 ---
 
 # FEAT.743 — Walls inside rooms wear scanned stone, plaster and wood with real relief, as the new houses do
