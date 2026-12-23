@@ -99,3 +99,7 @@ Pipeline 2026-12-01 (ticket cleanup): branch mapedit/pack-1119 gone (2026-12-01)
 ## Map-edit package 2026-12-21
 
 The cause is not a placement on the map. FEAT.325 covers it; this place is in its note of 2026-12-21.
+
+## Session 2026-12-23
+
+Arch: in today's baked data 2725 west has kit walls and a cavekit/gate-rock arch (read in data, no picture yet). Text naming the destination: not built; that is FEAT.325 (every instance's way out), wording and look are the user's choice. Question: a small '→ A Hidden Trail' label on each way out, shown in the current room? Recommended yes. No code change (base 240a21927b). View: hidden-trail-exit:2725:eyes:270
