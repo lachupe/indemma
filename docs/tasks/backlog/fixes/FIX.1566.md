@@ -59,3 +59,7 @@ Cause found 2026-12-23 (study <storage>/topics/bake-house-workers/1566-study.md,
 ## The user's words 2026-12-23
 
 On gate96684-straight.png and gate37881-straight.png: "the two archways are quite broken". 37881 counts too.
+
+## Note 2026-12-23
+
+2026-12-23, fixer for the session Bake (Bake's order, not the user's words): built and pushed fix/1566-sunk-gates-1223 @ d50a5cd5a1, for the bake AFTER tonight's. A doorway beside the lifted course alone takes its foot and offset; the leaf/cover place follows. In memory: only the five gate records and their five way rows differ. Model not changed (31 cave arches in dwarven walls; 054ab21b74 keeps the wide rock arch at 37881 and 96684). bake.needs in this worktree cannot isolate the change (data/world older than base): it names 1r 1t 2 2p 3 3l 3r 5 5h 6c 6e 6w 7 7c 7k 7p 7s 7v 8 8c 8f 8g 8i 8o 8s 8t 8te 8tp 8w 8x; by the study's reading the change itself runs 7s, then readers 7k 8s 8w 8c 8ce 7sy 8 8o 8i 8f 8t 9 10 11 (unproven). Not reviewed, not landed, not baked; no picture of the result.
