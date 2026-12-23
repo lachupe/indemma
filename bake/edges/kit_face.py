@@ -641,13 +641,43 @@ def tower_leaf():
     return doorway_openings.leaves()[model_file(wall_kits.leaf_path(wall_kits.leaf_from({"leaf": gate_tower.LEAF})))]
 
 
+def of_rock(file):
+    return file.startswith(str(wall_kits.packs()["natural"]) + "/")
+
+
+def built_face(face):
+    return bool(face) and face.get("family", "") != "natural" and wall_kits.base(str(face.get("kit", ""))) != "natural"
+
+
+def wall_gates(record, wall):
+    stands = way_piece({**record, "kit_a": wall, "kit_b": {}, "owned_by": None}, str(wall.get("family", "")), "gate")
+    wide = []
+    if stands["own"] and wall_kits.has_piece(stands["kit"], "gate_hewn"):
+        wide = [{**stands, "piece": "gate_hewn", "file": model_file(wall_kits.path_of(stands["kit"], "gate_hewn"))}]
+    return [made for made in [stands, *wide] if made["file"] and not of_rock(made["file"])]
+
+
+def from_its_wall(record, way):
+    faces = {"a": record.get("kit_a") or {}, "b": record.get("kit_b") or {}}
+    wall = faces[wall_kits.standing_face(faces)]
+    if not of_rock(way.get("file", "")) or not built_face(wall):
+        return way
+    for stands in wall_gates(record, wall):
+        file = worn_file(record, stands)
+        opening = doorway_openings.of(file)
+        if opening and opening["width"] >= width_of(way):
+            return {**way, "piece": "gate", "file": file, "family": str(wall.get("family", "")), "kit": stands["kit"], "arch": file,
+                    "of": stands["piece"], "opening": opening, "drawn": doorway_openings.drawn_file(file)}
+    return way
+
+
 def doorway(record):
     if record.get("holds"):
         leaf = tower_leaf()
         return {"piece": gate_tower.KIND, "holds": record["holds"], "file": "", "family": family_of(record), "kit": "", "arch": "", "of": "", "drawn": "",
                 "opening": {"width": 2.0 * leaf["width"], "height": leaf["height"], "depth": leaf["depth"], "shape": leaf["shape"]}}
     ways = [doorway_in(record, family) for family in [family_of(record)] + [face["across"] for face in owner_first(record) if face.get("across")]]
-    return max(ways, key=width_of)
+    return from_its_wall(record, max(ways, key=width_of))
 
 
 def doorway_in(record, family):

@@ -1002,11 +1002,11 @@ class DrawnLookGate(unittest.TestCase):
 
 
 class DoorwayBesideItsCourse(unittest.TestCase):
-    def gate(self, edge_of, fn):
+    def gate(self, edge_of, fn, file="dungeonkit/gate"):
         rooms, edges = house_map()
         at = next(i for i, e in enumerate(edges) if e["key"] == edge_of)
         edges[at] = dict(edges[at], kind="opening", way_kind="open", discovery={"secret": False}, exit_a=True, exit_b=True,
-                         doorway={"piece": "gate", "file": "dungeonkit/gate", "family": "worked", "opening": dict(OPENING, depth=0.9)})
+                         doorway={"piece": "gate", "file": file, "family": "worked", "opening": dict(OPENING, depth=0.9)})
         composed, result = laid(rooms, edges, ground_of(fn))
         ps = result["pieces"][edge_of]
         doors, walls = [p for p in ps if p.role == "kit_door"], [p for p in ps if p.role == sk.KIT]
@@ -1026,10 +1026,18 @@ class DoorwayBesideItsCourse(unittest.TestCase):
     def test_beside_the_lifted_course_alone_it_takes_that_courses_foot_and_offset(self):
         door, walls, shift = self.gate("h:north|", lambda X, Y: np.where(Y > 0.5 * CELL, 0.0, 10.0))
         self.assertTrue(all(w.lift > 0.0 for w in walls), "the made side has no lower course")
-        self.assertEqual({w.z for w in walls}, {door.z})
+        self.assertEqual({round(w.z + sk.TIER_SINK, 6) for w in walls}, {round(door.z, 6)})
         for wall in walls:
             self.assertAlmostEqual(door.v - wall.v, shift, places=3)
             self.assertNotEqual(wall.v, 0.0)
+
+    def test_nothing_is_open_over_the_wide_gate_and_nothing_of_it_is_stretched(self):
+        for fn in (lambda X, Y: 10.0 + 0.0 * X, lambda X, Y: np.where(Y > 0.5 * CELL, 0.0, 10.0)):
+            door, walls, _ = self.gate("h:north|", fn, "house_parts/dwarven/gate-wide")
+            width, height = sk.bounds("house_parts/dwarven/gate-wide")[:2]
+            self.assertGreaterEqual(door.z + door.h + 1e-6, max(w.z + w.h for w in walls if "wall-half" in w.mesh))
+            self.assertAlmostEqual(door.h, height, places=3)
+            self.assertGreaterEqual(width, sk.WAY_GAP)
 
     def test_the_leafs_place_in_the_doorway_moves_with_it(self):
         level, level_near = self.leaf_in("h:north|", "north", lambda X, Y: 10.0 + 0.0 * X)
@@ -1053,9 +1061,9 @@ class DoorwayBesideItsCourse(unittest.TestCase):
 
     def test_a_gate_with_its_own_floor_is_seated_on_the_floor_the_course_stands_for(self):
         over = lambda X, Y: np.where(Y > 0.5 * CELL, 0.0, 10.0)
-        with mock.patch.object(sk.model_floor, "own_floor", return_value=[0.35, 0.37]):
+        with mock.patch.object(sk.model_floor, "own_floor", return_value=[0.0, 0.02]):
             door, walls, _ = self.gate("h:north|", over)
-        self.assertAlmostEqual(door.z + 0.37, 10.0 + surface_rank.offset(sk.model_floor.LAYER), places=4)
+        self.assertAlmostEqual(door.z + 0.02, 10.0 + surface_rank.offset(sk.model_floor.LAYER), places=4)
         self.assertNotAlmostEqual(door.z, walls[0].z, places=3)
         self.assertEqual(door.lift, walls[0].lift)
 

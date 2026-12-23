@@ -953,23 +953,15 @@ def into_course(g, door, ps):
     beside = [p for p in course if p.u in nearest]
     if beside and all(p.lift > 0.0 for p in beside):
         wall = min(beside, key=lambda p: p.z)
-        door.z = model_floor.seated(door.mesh[4:], wall.z, wall.z + TIER_SINK)
+        walked = wall.z + TIER_SINK
+        door.z = model_floor.seated(door.mesh[4:], walked, walked)
         door.lift, door.v, door.moved = wall.lift, door.v + wall.v, wall.v
         door.x, door.y = g.xy(door.u, door.v)
     return door
 
 
 def chosen_face(rec):
-    """The face whose room the way's piece is built for: the outer face of an inside-partner pair, else a cave's (its rock is the side's),
-    else a building's, else a: "a" or "b"."""
-    paired = wall_kits.paired_face(rec.get("faces") or {})
-    if paired:
-        return paired
-    for cause in ("cave", "building"):
-        for k in ("a", "b"):
-            if rec["faces"].get(k, {}).get("cause") == cause:
-                return k
-    return "a"
+    return wall_kits.standing_face(rec.get("faces") or {})
 
 
 def across_box(file):

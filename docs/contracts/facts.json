@@ -11973,8 +11973,26 @@
    "state": "settled"
   },
   {
+   "id": "doorway.model",
+   "sees": "which arch stands in a doorway of a kit side. A way's opening belongs to the way: where a hall's own arch is narrower than the rock's, a wider one stands (FIX.794). Where the wall that stands in the side is built, that wider arch is its own kit's (the wide gate where the narrow one is too narrow), never the cave's rock arch; a wall of rock keeps its rock arch; a kit with no gate as wide as the rock's keeps the rock's, so no way narrows (FIX.1566, ordered by the session House kit, 2026-12-23, not the user's words)",
+   "stage": "4 edges",
+   "owner": "bake/edges/kit_face.py:doorway",
+   "record": "data/world/edges.json.gz#edges (doorway, climb_doorway)",
+   "readers": [
+    "bake/side_pieces/side_kits.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_gate_of_its_wall.py"
+   ],
+   "drawn_check": "tests/test_gate_of_its_wall.py (every gate a built kit can name, read from its model file, spans the wall's gap and height)",
+   "ticket": "FIX.1566: a way split between two frames or storeys has one arch for both sides, so where the rock's face stands in the edge the built side still wears the cave arch",
+   "state": "open"
+  },
+  {
    "id": "side.doorway_depth",
-   "sees": "how deep a kit doorway's piece (a gate, an open archway, a rock mouth) stands across its side and where: its middle on the middle of the one wall laid beside it, as deep as that wall where the model is deeper, so it stands past neither face (FIX.1195, FIX.1221). The wall is the owner face's module and the other face's lining (side_kits.wall_span()), read for each piece laid, so one file two kits lay fits each kit's wall. A blind arch, an ornament on a whole wall, stands out of the far face as deep as the owner's module. Where the course beside the doorway is the lifted one alone, the doorway stands on that course's foot and at its place across (side_kits.into_course(), FIX.1566), and the leaf's and cover's places follow it (side_kits.moved_in())",
+   "sees": "how deep a kit doorway's piece (a gate, an open archway, a rock mouth) stands across its side and where: its middle on the middle of the one wall laid beside it, as deep as that wall where the model is deeper, so it stands past neither face (FIX.1195, FIX.1221). The wall is the owner face's module and the other face's lining (side_kits.wall_span()), read for each piece laid, so one file two kits lay fits each kit's wall. A blind arch, an ornament on a whole wall, stands out of the far face as deep as the owner's module. Where the course beside the doorway is the lifted one alone, the doorway stands on the floor that course stands for, its top at the wall's, and at the course's place across (side_kits.into_course(), FIX.1566), and the leaf's and cover's places follow it (side_kits.moved_in())",
    "stage": "bake: side pieces",
    "owner": "bake/side_pieces/side_kits.py:doorway_fit",
    "record": "data/world/side_pieces.bin (the KTB1 pose of the kit_door/kit_mouth piece: its scale and place across, laid by side_kits.way_piece())",
