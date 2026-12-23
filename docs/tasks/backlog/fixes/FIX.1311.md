@@ -51,3 +51,7 @@ Implemented: cause found and tested; prompt and skills corrected; back-of-head r
 Validation: pb08 swap test clean
 Next action: install the 24 remade bodies, check and hand over
 Blockers / unverified: the 23 Tripo rebuilds running
+
+## Evidence check 2026-12-23 (Stabilize, Sonnet reviewer; read on main 53801977dd)
+
+NEEDS-TEST fix: d621974843, 09ce188234; check: none why: assets remade and the slot rule written into the body skills; no test on main looks at it. Write: a check that renders/records the back-of-head result for every installed remade body (test_player_bodies: each body in body-plan.json has a passed back-of-head entry). Or the user's word. not checked: the back-of-head renders.
