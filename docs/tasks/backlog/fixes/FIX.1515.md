@@ -10,11 +10,12 @@ verification: {"scenario": "In play during loading the strip stands under the st
 topic_plan: "self"
 fast_check: "tests/startup_in_game_smoke.gd"
 deep_check: "tests/start_service_window_fit_smoke.gd"
-implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing"]
 stage: "in-progress"
 branch: "fix/1398-1515-hud-c-1223"
 worktree: "mume3d-bf-hud"
 assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-hud", "branch": "fix/1398-1515-hud-c-1223", "started": "2026-12-23T16:35:38Z"}
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing", "a Sonnet worker led by the Bugfixing session, which wrote the last commits"]
+review: {"reviewer": "indemma-reviewer agent, fresh context, wrote none of it", "model": "opus", "day": "2026-12-23", "sha": "642968fd0485", "verdict": "land", "check": ["startup_in_game_smoke"], "source": "<storage>/topics/bugfixing-1223/review-hud.md; review started by the Bugfixing session, which led the builder", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
 ---
 
 # FIX.1515 — In play the loading strip stands at the top centre, a slim line under the status strip
@@ -55,3 +56,14 @@ Updated: 2026-12-22 (CET)
 Commit: none
 Implemented: nothing; the user was asked for the place only, and it is not built in this round
 Next action: build in a later round
+
+## Independent review 2026-12-23 · 642968fd0485 · indemma-reviewer agent, fresh context, wrote none of it
+
+- reviewer: indemma-reviewer agent, fresh context, wrote none of it
+- model: opus
+- day: 2026-12-23
+- sha: 642968fd0485
+- verdict: land
+- check: startup_in_game_smoke
+- source: <storage>/topics/bugfixing-1223/review-hud.md; review started by the Bugfixing session, which led the builder
+- recorded_by: 8b106d6d-3a5f-5385-ba46-db3b17e390f5
