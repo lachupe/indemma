@@ -5,6 +5,8 @@
  "dest": "assets/props/meshy-havens-gate",
  "piece_prefix": "hg1223_",
  "texture": 1024,
+ "angle": 30,
+ "weld": true,
  "provenance": {
   "id": "meshy-havens-gate-1223",
   "name": "Meshy AI: the city gates of the Grey Havens, Harlond and Forlond (2026-12-23)",
@@ -46,7 +48,7 @@
    "name": "Havens_Harlond_Leaf",
    "piece": "harlond_leaf",
    "what": "the LEFT door leaf of Harlond's gate: pale wood sheathed in worn silver with one swan-prowed ship on waves, three hinge plates on its -X edge, apex at the +X (inner) edge, a finished back (2.1 m wide, 0.5 m thick, 6.4 m tall); the right leaf is this model mirrored",
-   "source_file": {"path": "havens-gate-1223/repair/leaf-harlond-fit.glb", "name": "leaf-harlond-fit.glb", "md5": "e639887901b1363c3b2b6ba01f1b2009", "time": "2026-12-23T12:41:51Z", "bytes": 4543576},
+   "source_file": {"path": "havens-gate-1223/repair/leaf-harlond-fit.glb", "name": "leaf-harlond-fit.glb", "md5": "76efc229ad9717904c868a467e7dc5c4", "time": "2026-12-23T13:07:30Z", "bytes": 4543576},
    "tris": 2748,
    "metallic": 0,
    "height": 6.376
@@ -74,11 +76,11 @@
    ],
    "name": "Havens_Harlond_Wall",
    "piece": "harlond_wall",
-   "what": "one run of Harlond's white wall: foot moulding, three shallow blind arches, a wave band, a flowing parapet, a narrow ledge behind the band at 5.1 m; flat plain ends so runs join (4.6 m long, 1.6 m deep, 6 m tall); the raised post at its -X end is cut off (tools/blender/cut_box.py), a neighbour run overlaps that end",
-   "source_file": {"path": "havens-gate-1223/repair/wall-harlond-cut-tone.glb", "name": "wall-harlond-cut-tone.glb", "md5": "8e3a30bb45fa13c51a40fa58ffa3270c", "time": "2026-12-23T12:45:09Z", "bytes": 5141288},
+   "what": "one run of Harlond's white wall: foot moulding, three shallow blind arches, a wave band, a flowing parapet, a narrow ledge behind the band at 5.1 m; exactly 4.000 m long with a clean closed stone cap at both ends so runs tile with no overlap, every other run mirrored so each joint meets its own mirror image (1.45 m deep, 6.000 m tall; tools/blender/cut_to_length.py)",
+   "source_file": {"path": "havens-gate-1223/repair/wall-harlond-4m.glb", "name": "wall-harlond-4m.glb", "md5": "e5ef339d2e092a6fecb2eea00ca2eebd", "time": "2026-12-23T13:05:20Z", "bytes": 5150976},
    "tris": 2608,
    "metallic": 0,
-   "height": 5.998,
+   "height": 6.0,
    "class": "module"
   },
   "5": {
@@ -147,11 +149,11 @@
    ],
    "name": "Havens_Forlond_Wall",
    "piece": "forlond_wall",
-   "what": "one run of Forlond's wall: a dark sea-worn battered foot to about 1.9 m, white stone above with blind arches, a wave band and a low flat parapet at 5.9 m, no walk; flat plain ends so runs join (4.5 m long, 1.5 m deep, 6 m tall); the raised post at its -X end is cut off at the back (tools/blender/cut_box.py), a neighbour run overlaps that end",
-   "source_file": {"path": "havens-gate-1223/repair/wall-forlond-cut-tone.glb", "name": "wall-forlond-cut-tone.glb", "md5": "7670dce1d2f9faf810dcd7f678c6bebe", "time": "2026-12-23T12:45:15Z", "bytes": 5101476},
+   "what": "one run of Forlond's wall: a dark sea-worn battered foot to about 1.9 m, white stone above with blind arches, a wave band and a low flat parapet at 5.9 m, no walk; exactly 4.000 m long with a clean closed stone cap at both ends so runs tile with no overlap, unmirrored left of the gate and mirrored right of it (0.89 m deep, 6.000 m tall; tools/blender/cut_to_length.py)",
+   "source_file": {"path": "havens-gate-1223/repair/wall-forlond-4m.glb", "name": "wall-forlond-4m.glb", "md5": "18dfd77b660fc09a51d6e54f0d06fb08", "time": "2026-12-23T13:06:52Z", "bytes": 5104536},
    "tris": 2535,
    "metallic": 0,
-   "height": 5.959,
+   "height": 6.0,
    "class": "module"
   },
   "10": {
