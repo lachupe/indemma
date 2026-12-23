@@ -28,7 +28,8 @@ palisaded settlement's the sides the edge table letters `r`). Not every side of 
 words or the edge table's stated facts): a pier's, quay's, dock's, harbour's, ferry's or ship's room (WATERFRONT in its name), a side the
 edge table leaves open by a stated reason (`open_by`: waterfront, sea, bridge, bank, hand), a side whose own sentence states an opening
 or a way out (OPENING_SAID). The sea or a river beside a town is no exception, but in a harbour town (its rooms name its piers, quays, coves: harbour()) a side
-on the water whose own words name no wall stands open, the ring ending at the shore (open_shore(), FIX.545); only where the ring's line itself lies in the water, or
+on the water whose own words name no wall stands open, the ring ending at the shore (open_shore(), FIX.545), its end turned back to the
+outline there (mark_ashore()); only where the ring's line itself lies in the water, or
 its course finds no footing, nothing stands (`water`, `no ground`: the land's fact). A room whose words name a ruined, broken or crumbling wall has the ring ruined (stone
 only: stretches of the wall and stretches of its ruin).
 
@@ -58,6 +59,7 @@ LAID = (STONE, RUINED, PALISADE)
 COURSE = {"hedge": "hedgerow", "fence": "fence", "low_wall": "drystone_wall"}
 STATED = {"town_wall": STONE, "hedge": "hedge", "fence": "fence", "low_wall": "low_wall"}
 HAND = {"space:lorien": "hedge"}
+AT_WATER = frozenset(("shore", "waterfront", "sea", "bank"))
 RING_HOUSES = {"space:tharbad": [("11527:east|", "11493:south|", "11493:east|", "quay_house")]}
 MIN_ROOMS = 3
 MIN_SKY = 4
@@ -490,6 +492,14 @@ def ends_of(segs):
     return out, corners
 
 
+def mark_ashore(P, world, rows, segs, by_key):
+    point = lambda pt: (round(pt[0], 2), round(pt[1], 2))
+    water = {point(pt) for key, row in rows.items() if row["why"] in AT_WATER for pt in segment(P, world, by_key[key]) or ()}
+    goes_on = Counter(point(pt) for p, q, _ in segs.values() for pt in (p, q))
+    for key, (p, q, _) in segs.items():
+        rows[key]["ashore"] = tuple(point(pt) in water and goes_on[point(pt)] == 1 for pt in (p, q))
+
+
 def place(P, g, file, role, X, Y, out, size, foot):
     """One model as a Piece of side `g` at world (X, Y), its back turned to `out` (the way out of the town), `size` (along, height, depth)."""
     lo, hi = sk.box(file)
@@ -561,6 +571,9 @@ def lay_side(P, world, e, row, g, ends, ground, ways, gate_model=None, ceded=())
     out = (g.nx * row["out"], g.ny * row["out"])
     off = (OUT * k + (CELL if row.get("house") else 0.0)) * row["out"]
     kind = row["kind"]
+    others_ceded = lambda u: any(a - 1e-6 <= u <= b + 1e-6 for a, b in ceded)
+    returns = [(u, sign, tag) for u, sign, tag, here in zip((0.0, g.L), (-1.0, 1.0), "<>", row.get("ashore", (False, False)), strict=True)
+               if here and not row.get("front") and not others_ceded(u)]
     if kind in COURSE:
         mounds = not world.get("diked")
         if row.get("front"):
@@ -568,6 +581,8 @@ def lay_side(P, world, e, row, g, ends, ground, ways, gate_model=None, ceded=())
             legs = ((g.xy(0.0, off), g.xy(0.0, far), (-g.dx, -g.dy)), (g.xy(0.0, far), g.xy(g.L, far), out), (g.xy(g.L, far), g.xy(g.L, off), (g.dx, g.dy)))
             return clear([p for a, b, o in legs for p in lay_course(P, e, g, kind, o, 0.0, ground, (a, b), mounds)], ways, ground)
         laid = lay_course(P, e, g, kind, out, off, ground, mounds=mounds)
+        for u, sign, _ in returns:
+            laid += lay_course(P, e, g, kind, (sign * g.dx, sign * g.dy), 0.0, ground, (g.xy(u, off), g.xy(u, 0.0)), mounds)
         ps = clear(laid, ways, ground)
         if laid and not ps and clear(laid, [w for w in ways if not w.get("bridge")], ground):
             row["bridge_held"] = True
@@ -625,6 +640,8 @@ def lay_side(P, world, e, row, g, ends, ground, ways, gate_model=None, ceded=())
         return clear(pieces, ways, ground)
     for a, b in stretches.minus(spans, others):
         course(g.xy(a, off), g.xy(b, off), out)
+    for u, sign, tag in returns:
+        course(g.xy(u, off), g.xy(u, 0.0), (sign * g.dx, sign * g.dy), tag)
     return clear(pieces, ways, ground)
 
 
@@ -790,6 +807,7 @@ def plan_ring(P, world, edges, by_key, geos, ground, index, held, counts):
         segs[key] = (seg[0], seg[1], (n[0] * row["out"], n[1] * row["out"]))
     fit_ring_houses(world, rows, segs)
     ends, corners = ends_of(segs)
+    mark_ashore(P, world, rows, segs, by_key)
     roofed = {r["room"] for r in rows.values() if r["roofed"]}
     beside = {}
     for e in edges:

@@ -227,6 +227,41 @@ class Kinds(unittest.TestCase):
         self.assertEqual(ring.towns({"frames": {"space:hall": {"rooms": rows}}, "world": {}}, facts, ({}, {}))["places"], {})
 
 
+class ShoreEnds(unittest.TestCase):
+    def stones(self, key, names=None, shore=None):
+        from collections import Counter
+
+        import numpy as np
+
+        from bake.side_pieces import side_kits
+        from bake.side_pieces import side_pieces as sp
+        for held in (mock.patch.object(side_kits, "box", lambda file: ([-2.0, 0.0, -0.7], [2.0, 6.0, 0.7])), mock.patch.dict(side_kits.PROPS),
+                     mock.patch.object(ring, "open_shore", lambda P, world, e, row, *a: e["key"] == shore)):
+            held.start()
+            self.addCleanup(held.stop)
+        world, edges = town({"t1": (0, 0), "t2": (1, 0)}, names=names)
+        ground = sp.Ground(np.full((64, 64), 10.0, np.float32), -2, 4, 8, 8, 8)
+        R = ring.plan_ring(sp, world, edges, {e["key"]: e for e in edges}, {}, ground, {}, {}, Counter())
+        self.sides = {e["key"]: ring.segment(sp, world, e) for e in edges}
+        return R["stones"][key][1]
+
+    def at(self, pieces, one, other, out):
+        (x, y), = set(self.sides[one]) & set(self.sides[other])
+        return any(abs(p.x - x - out[0] * ring.OUT / 2) < 0.6 and abs(p.y - y - out[1] * ring.OUT / 2) < 0.6 for p in pieces)
+
+    def test_a_run_that_ends_at_an_open_shore_turns_back_to_the_outline(self):
+        east = self.stones("t2:east|", shore="t2:north|")
+        self.assertTrue(self.at(east, "t2:east|", "t2:north|", (1, 0)))
+
+    def test_a_run_that_ends_at_a_waterfront_turns_back_to_the_outline(self):
+        north = self.stones("t2:north|", names={"t1": "On the Long Quay"})
+        self.assertTrue(self.at(north, "t2:north|", "t1:north|", (0, 1)))
+
+    def test_a_run_that_turns_on_into_the_next_side_takes_no_end_piece(self):
+        east = self.stones("t2:east|")
+        self.assertFalse(self.at(east, "t2:east|", "t2:north|", (1, 0)))
+
+
 class Corners(unittest.TestCase):
     def test_runs_meet_where_the_ring_turns_outwards_and_stop_short_where_it_turns_inwards(self):
         # an L of three rooms: (0,0), (1,0), (0,1). (1,0)'s north side and (0,1)'s east side meet at the inner corner (16, 16).
