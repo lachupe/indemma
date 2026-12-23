@@ -312,7 +312,7 @@ class BrokenRoof:
 
     def lay_board(self) -> None:
         r, b = self.range, self.roof.b
-        inset = float(P.WALL_DEPTH) / 2
+        inset = float(self.roof.m.wall_depth) / 2
         poly = self.roof.poly(float(r.u0) + inset, float(r.u1) - inset, float(r.v0) + inset, float(r.v1) - inset)
         top = r.top - BOARD_DOWN
         self.add("dark-board", "dark_board", "a dark board shuts a broken roof until its room is known", H.column(poly, (top - BOARD_THICK, 0.0, 0.0), [(top, 0.0, 0.0)]))
