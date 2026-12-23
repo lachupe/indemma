@@ -26,7 +26,7 @@ func run() -> void:
 	var holder := Node3D.new()
 	get_root().add_child(holder)
 	stand_shells(loaded.catalogue, loaded.overlay, holder)
-	print("drawn_ground_smoke: %d rooms the land holds until their floor draws (a house model may stand over them)"
+	print("drawn_ground_smoke: %d rooms the land holds until their floor draws (a model may stand over them)"
 		% (held_in(MapLayout.WORLD).size()))
 	for state: String in ["shells standing", "body under every shell"]:
 		var standing: bool = state == "shells standing"
