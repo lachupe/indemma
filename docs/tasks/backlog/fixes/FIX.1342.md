@@ -1,7 +1,7 @@
 ---
 id: "FIX.1342"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -10,11 +10,11 @@ verification: {"scenario": "From 103154 the fortress gate shows one leaf that bl
 topic_plan: "docs/plan/house-kit-track.md"
 fast_check: "house_entry_probe.gd --entry=103154:east reports one owner on both faces"
 deep_check: "Every front with a gate hangs its measured leaf once. Open arches and gates without a leaf stay as they are"
-implementers: ["91013d92-6920-40ba-89b2-c14c56704d00", "House kit"]
 landed: "2de6016bc81a 2026-12-22"
 landed_work: "30683499c716"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py or *_smoke that proves it) \u00b7 planned: scenario \u00b7 From 103154 the fortress gate shows one leaf that blocks when shut, opens, and agrees with 103155"
+implementers: ["91013d92-6920-40ba-89b2-c14c56704d00", "House kit"]
+review: {"reviewer": "Stabilize evidence review, Sonnet worker list 02", "model": "Claude Sonnet", "day": "2026-12-23", "sha": "53801977dd", "verdict": "land", "check": ["house_door_smoke"], "source": "storage/topics/stabilize-1223/verdicts-02.md; the named tests ran green on 53801977dd on 2026-12-23", "landed": "2de6016bc81a 2026-12-22", "topic": {}, "recorded_by": "unregistered"}
+closed: "2026-12-23"
 ---
 
 # FIX.1342 — A portal gate standing as its own front never hangs the model's door leaf (Last Bridge fortress 103154 east)
@@ -60,3 +60,14 @@ Blockers / unverified: <explicit, or none>
 ## Note 2026-12-21
 
 Independent review 2026-12-21: LAND (storage topics/feat-633/review-43/claude-1221/review-goal1.md). Waits for the shared bake and its runs.
+
+## Independent review 2026-12-23 · 53801977dd · Stabilize evidence review, Sonnet worker list 02
+
+- reviewer: Stabilize evidence review, Sonnet worker list 02
+- model: Claude Sonnet
+- day: 2026-12-23
+- sha: 53801977dd
+- verdict: land
+- check: house_door_smoke
+- source: storage/topics/stabilize-1223/verdicts-02.md; the named tests ran green on 53801977dd on 2026-12-23
+- recorded_by: unregistered
