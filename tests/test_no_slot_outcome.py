@@ -1,6 +1,6 @@
-# guards: run.sh tools/place_by_hand.py tools/preflight.sh tools/py_tests.sh tools/python_test_timeout.py tests/test_step_folders_godot.py
-"""No slot (exit 75) is neither pass nor failure outside the landing's own tools too (FIX.1459): run.sh's import, the preflight's
-place_by_hand probe and a Godot test's Python module. The slot tool is a stub; no Godot runs.
+# guards: run.sh tests/run_all.sh tests/shared_split.py tools/lib/log_guard.py tools/place_by_hand.py tools/preflight.sh tools/py_tests.sh tools/python_test_timeout.py tests/test_step_folders_godot.py
+"""No slot (exit 75) is neither pass nor failure outside the landing's own tools too (FIX.1459): run.sh's import, on its own and under
+tests/run_all.sh, the preflight's place_by_hand probe, and a Godot test's Python module. The slot tool is a stub; no Godot runs.
 
     python3 -m unittest tests.test_no_slot_outcome
 """
@@ -28,6 +28,16 @@ class Example(unittest.TestCase):
 """
 FAILING = MODULE + "\n    def test_red(self):\n        self.fail('a real failure')\n"
 PASSING = "import unittest\nclass T(unittest.TestCase):\n    def test_it(self):\n        pass\n"
+IMPORT_SLOT_REFUSED = """#!/usr/bin/env bash
+[[ "$1" != --limit ]] || { echo 4; exit 0; }
+[[ "$1" != --exclusive ]] || exit 75
+exec "$@"
+"""
+ONE_TEST_THEN_A_NEW_CLASS = """#!/usr/bin/env bash
+for argument in "$@"; do [[ "$argument" != --tests=* ]] || first="$(head -n 1 "${argument#--tests=}")"; done
+printf 'Godot Engine v4\\n@@shared begin %s\\n@@shared end %s 0 1 0\\n' "$first" "$first"
+echo 'class_name Later' > src/later.gd
+"""
 
 
 def copy(repo, *names):
@@ -88,6 +98,60 @@ class RunShImport(Scratch):
             done = self.run_sh(slot, "tests/a_smoke.gd")
             self.assertEqual(done.returncode, 1, done.stderr)
             self.assertNotIn("NO SLOT", done.stderr)
+
+
+class RunAll(Scratch):
+    def setUp(self):
+        super().setUp()
+        copy(self.repo, "run.sh", "tests/run_all.sh", "tests/shared_split.py", "tools/lib/log_guard.py", "tools/machine.sh",
+             "tools/lib/machine.sh", "tools/lib/tool_user.sh")
+        write(self.repo, "map.conf", "MUME_MAP=/nowhere\n")
+        write(self.repo, "project.godot", 'config/name="scratch"\n')
+        write(self.repo, "src/a.gd", "class_name Missing\n")
+        write(self.repo, "tools/stale_imports.py", "")
+        write(self.repo, "tools/godot_slot.sh", IMPORT_SLOT_REFUSED)
+        write(self.repo, "tests/tiers.txt", "alpha_smoke fast\nbeta_smoke fast\n")
+        write(self.repo, "tests/leaks.txt", "")
+        write(self.repo, "tests/alpha_smoke.gd", "extends SceneTree\n")
+        write(self.repo, "tests/beta_smoke.gd", "extends SceneTree\n")
+        self.engine('echo ran >> "$ENGINE_LOG"\n')
+        self.env.update(GODOT_BIN=str(self.repo / "engine.sh"), ENGINE_LOG=str(self.tmp / "engine.log"), INDEMMA_MAP_CHECK="0",
+                        XDG_DATA_HOME=str(self.tmp / "data"), SHARED_GROUPS="1")
+
+    def engine(self, script):
+        write(self.repo, "engine.sh", script if script.startswith("#!") else "#!/usr/bin/env bash\n" + script)
+
+    def current_cache(self):
+        write(self.repo, ".godot/global_script_class_cache.cfg", '"class": &"Missing"\n')
+
+    def run_all(self, *names):
+        done = subprocess.run(["tests/run_all.sh", "--no-cache", f"--out={self.tmp / 'out'}", *names], cwd=self.repo,
+                              env=self.env, capture_output=True, text=True, timeout=60)
+        results = (self.tmp / "out" / "results.txt").read_text().splitlines()
+        return done, {words[0]: (words[1], "NOSLOT" in words) for words in map(str.split, results)}
+
+    def test_a_test_whose_import_got_no_slot_is_not_run_alone_or_in_a_group(self):
+        for names in (("alpha_smoke",), ("alpha_smoke", "beta_smoke")):
+            done, results = self.run_all(*names)
+            self.assertEqual(results, {name: ("75", True) for name in names}, done.stdout + done.stderr)
+            self.assertEqual(done.returncode, 75, done.stdout + done.stderr)
+            self.assertNotIn("Failed:", done.stdout)
+        self.assertFalse((self.tmp / "engine.log").exists())
+
+    def test_a_group_keeps_the_result_of_a_test_that_ran_before_the_import_was_refused(self):
+        self.current_cache()
+        self.engine(ONE_TEST_THEN_A_NEW_CLASS)
+        done, results = self.run_all("alpha_smoke", "beta_smoke")
+        self.assertEqual(sorted(results.values()), [("0", False), ("75", True)], done.stdout + done.stderr)
+        self.assertEqual(done.returncode, 75, done.stdout + done.stderr)
+
+    def test_an_engine_that_ends_75_without_that_line_stays_red(self):
+        self.current_cache()
+        self.engine("exit 75\n")
+        for names in (("alpha_smoke",), ("alpha_smoke", "beta_smoke")):
+            done, results = self.run_all(*names)
+            self.assertEqual(results, {name: ("75", False) for name in names}, done.stdout + done.stderr)
+            self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
 
 
 class PlaceByHandProbe(unittest.TestCase):
