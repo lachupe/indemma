@@ -5,9 +5,14 @@ status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "mapedit-231"
 request_id: "6a84f8d3fabc14559923aba2386a3a4c"
 requested_at: "2026-10-31T14:36:19Z"
+implementers: ["e8b58458-4db9-43d8-8fe0-f06b2a8cd14e", "mapedit-231"]
+stage: "in-progress"
+branch: "claude/mapedit-231-a2c2fc"
+worktree: "mapedit-231-a2c2fc"
+assignment: {"session": "e8b58458-4db9-43d8-8fe0-f06b2a8cd14e", "name": "mapedit-231", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mapedit-231-a2c2fc", "branch": "claude/mapedit-231-a2c2fc", "started": "2026-12-23T19:50:17Z"}
 ---
 
 # MAPEDIT.231 — this is an instance! Place it into an instance and make it look like white tower from the outside. L
