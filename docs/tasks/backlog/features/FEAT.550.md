@@ -226,3 +226,7 @@ feat/sound-takes-1222 @ 94607363dc, no bake. Verdicts applied; page with the 24 
 ## Re-check, 2026-12-23
 
 Same reviewer @ 94607363dc: findings 1 to 5 closed, eat and drink sound right. One hold: your own locking of a door is silent. It lifts if the user accepts the silence (asked 12-23), or when RoomDoors marks the player's own *click* in MMapper.Room.Door. The sound.thing fact now states the silence. Small and older: 'It's already unlocked, it seems.' on a door remembered as locked plays a lock; the same MMapper mark would fix it. FIX.1166: LAND, one green sound_mix_smoke on main still to record before closing.
+
+## The user's second listen, 2026-12-23 (verbatim)
+
+door.gate.open: keep door.stone: keep bed.indoors: keep bed.indoors.night: keep place.graveyard: keep weather.snow: change, This strange variating sound in mid is strange, i think pt.hiss: keep pt.rustling: keep pt.screech: keep pt.marching: keep pt.tavern: change, The main laughter is a bit unnatural pt.voices: keep mob.orc.notice: keep mob.orc.idle: keep mob.undead.notice: keep note.coins: keep item.cloth: keep pt.fire: keep pt.lava: keep pt.rumble: keep pt.wind_howl: keep place.barracks: keep place.guild: keep mob.insect.notice: keep
