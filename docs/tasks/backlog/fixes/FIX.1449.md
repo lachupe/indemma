@@ -56,3 +56,7 @@ Blockers / unverified: <explicit, or none>
 ## Found 2026-12-22 (Big Stabilization)
 
 From the review of FIX.1389 (stabilize-1221/REVIEW-13.md): place_of() reads a stored reading's 'where' without knowing a wall word as 'walls'. 196 room and thing pairs; in 14 sets a lost piece number.
+
+## Note 2026-12-23
+
+Scope after review (2026-12-23): 211 pairs in 210 rooms change, all from no place to walls (276 to 487 places). Of the 14 sets 11590, 102815, 38135 and 93833 now stand along the walls; 102811 and 37454 already did. 1704, 11560, 17292, 5100, 113517, 115430, 119394 and 13349 do not change: their stored place names no wall as a whole, so this rule does not reach them. One wrong new reading: 118160 'outside the barn walls', an open field without a set.
