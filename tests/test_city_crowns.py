@@ -5,6 +5,7 @@ import gzip
 import json
 import os
 import unittest
+from typing import ClassVar
 from unittest import mock
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -402,7 +403,7 @@ class GarrisonBodiesTest(unittest.TestCase):
         self.assertLess(max(b[1][0] for b in merlons), 40.0)
         self.assertGreater(max(b[0][0] for b in merlons) - min(b[0][0] for b in merlons), 30.0)
 
-    COURSE = {"parts": [
+    COURSE: ClassVar[dict] = {"parts": [
         {"kind": "stone", "points": [[20.5, 6.5], [20.5, -2.5], [5.5, -2.5]], "reason": "quoted"},
         {"kind": "palisade", "points": [[5.5, -2.5], [5.5, 6.5], [20.5, 6.5]], "reason": "quoted"}], "towers": []}
 

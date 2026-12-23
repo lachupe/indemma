@@ -10,6 +10,7 @@ import os
 import re
 import struct
 import unittest
+from itertools import pairwise
 from typing import ClassVar
 from unittest import mock
 
@@ -756,7 +757,7 @@ class LowWallRing(unittest.TestCase):
             spans, ground = self.lay(slope=slope)
             self.assertTrue(spans)
             self.assertEqual({p.mesh for _, _, p in spans}, {"kit:" + ring.MODULE[ring.LOW_WALL][0]})
-            for (_, b, _), (a, _, _) in zip(spans, spans[1:]):
+            for (_, b, _), (a, _, _) in pairwise(spans):
                 self.assertAlmostEqual(a, b, delta=0.02)
             import numpy as np
             for a, b, p in spans:
@@ -766,7 +767,7 @@ class LowWallRing(unittest.TestCase):
     def test_a_way_cuts_its_own_width_only(self):
         way = {"key": "b", "cx": 7.0, "cy": 0.0, "ax": 0.0, "ay": 1.0, "hl": 6.0, "hw": 1.2, "h": 0.5}
         spans, _ = self.lay(ways=[way])
-        gaps = [(b, a) for (_, b, _), (a, _, _) in zip(spans, spans[1:]) if a - b > 0.05]
+        gaps = [(b, a) for (_, b, _), (a, _, _) in pairwise(spans) if a - b > 0.05]
         self.assertEqual(len(gaps), 1)
         self.assertAlmostEqual(gaps[0][0], 5.8, delta=0.05)
         self.assertAlmostEqual(gaps[0][1], 8.2, delta=0.05)

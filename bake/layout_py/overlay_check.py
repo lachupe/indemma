@@ -817,7 +817,7 @@ def valid_side_kinds(value):
             return False
         if "cliff" in entry and not (isinstance(entry["cliff"], bool) and entry["kind"] == "sea_edge"):
             return False
-        if ("make" in entry) != (entry["kind"] == "railing") or "make" in entry and not among(entry["make"], RAIL_MAKES):
+        if ("make" in entry) != (entry["kind"] == "railing") or ("make" in entry and not among(entry["make"], RAIL_MAKES)):
             return False
         if not isinstance(entry.get("evidence", ""), str):
             return False

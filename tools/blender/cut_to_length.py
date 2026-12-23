@@ -9,16 +9,17 @@ alone (printed, within a few thousandths). Each cut plane is a true bisection of
 section is closed by a flat cap of stone that spans the section's front to back outline at every height, its UVs on a plain stone
 texel of the model's own texture. Prints one line starting "CUT_TO_LENGTH". Never writes over the input.
 """
-import os as _guard_os, sys as _guard_sys
-_guard_sys.path.insert(0, _guard_os.path.join(_guard_os.path.dirname(_guard_os.path.abspath(__file__)), ".."))
-import write_guard  # noqa: E402
 import argparse
+import os
 import sys
 
 import bmesh
 import bpy
 import numpy as np
 from mathutils import Vector
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+import write_guard  # noqa: E402
 
 BIN = 0.002
 
@@ -94,7 +95,7 @@ def main():
     a = arguments()
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.ops.import_scene.gltf(filepath=a.input)
-    ob = [x for x in bpy.data.objects if x.type == "MESH"][0]
+    ob = next(x for x in bpy.data.objects if x.type == "MESH")
     bpy.context.view_layer.objects.active = ob
     bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
     bm = bmesh.new()

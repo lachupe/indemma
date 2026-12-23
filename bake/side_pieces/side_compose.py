@@ -450,9 +450,9 @@ def low_town_walls(world, edges):
     outer, out = side_city.outer_faces(world, edges), []
     for e in edges:
         given = [k for k in ("kit_a", "kit_b") if e.get(k)]
-        if any(e[k].get("culture") == "elven" for k in given) and (town.get(e["key"]) == course or e["key"] not in town and e["key"] in outer
+        if any(e[k].get("culture") == "elven" for k in given) and (town.get(e["key"]) == course or (e["key"] not in town and e["key"] in outer
                 and e.get("kind") in ("closed", "void") and any(stated.get(area_of.get(e.get(s))) == "low_wall" for s in "ab")
-                and not any(sk.railed(e[k]) for k in given) and not sh.town_side(world, e) and sk.decide(world, e) == "field"):
+                and not any(sk.railed(e[k]) for k in given) and not sh.town_side(world, e) and sk.decide(world, e) == "field")):
             e = dict(e, **{k: dict(e[k], crest=sk.ELVEN_LOW, low=high) for k in given})
         out.append(e)
     return out

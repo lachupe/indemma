@@ -804,7 +804,7 @@ def build_crowns() -> dict:
             fix = with_own_look(with_accent(_auto_single_fixture(anchor), anchor), anchor)
             crowns[anchor] = _extract_crown(fix, (8.0, 8.0), comp, cells, ways, bree_rows, around[anchor])
 
-    for anchor, crown in crowns.items():
+    for crown in crowns.values():
         dressed(crown, plot_cells(bree_rows, crown["rooms"]))
         linings = {room: LININGS[room] for room in crown["rooms"] if room in LININGS}
         if linings:

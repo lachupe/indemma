@@ -8,11 +8,11 @@ import unittest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
-from bake.room_rules import wall_kits  # noqa: E402
-from bake.side_pieces import side_kits  # noqa: E402
 from bake.layout_py import overlay_check as oc
 from bake.layout_py import overlay_load
+from bake.room_rules import wall_kits  # noqa: E402
 from bake.room_rules.room_facts import world
+from bake.side_pieces import side_kits  # noqa: E402
 
 PROP = next(iter(world.prop_rules()["kinds"]))
 PIECE = next(iter(oc.imported_pieces()))

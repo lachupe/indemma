@@ -177,7 +177,7 @@ class APlaceWearsItsOwnKit(unittest.TestCase):
         w = World(patches, spaces={space: tuple(patches)}, **more)
         w.layout.around = {space: round_it}
         w.people = People("elven")
-        with mock.patch.object(wall_kits, "table", lambda: table):
+        with mock.patch.object(wall_kits, "table", return_value=table):
             return {rid: got[:2] for rid, got in worn(w).items()}
 
     def test_the_peoples_kit_gives_way_to_the_places(self):
