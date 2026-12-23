@@ -252,3 +252,7 @@ Asked whether Freesound's preview files (CC0, no account) may be used: 'Yes what
 ## New recordings to judge, 2026-12-23
 
 feat/sound-recordings-1223 @ 467de02fce: 14 sounds, 40 or so takes from Freesound previews and OpenGameArt (all CC0, keep/audio-libraries/SOURCES.md), on the listening page https://claude.ai/artifact/QMHxbnpnBazSXj2R7SKth6. Nothing lands before the user's verdicts. After them: reactions lines for mob.notice.troll, mob.idle.troll, mob.notice.beast.wolf, mob.idle.beast, mob.idle.undead; a trigger for fight.arrow.land; fight.death_you (the game says fight.death.you); a night stinger row for pt.owl; push the sounds pack.
+
+## The user's third listen, 2026-12-23 (verbatim)
+
+- door.gate.close: keep, 1, 2 - door.portcullis: keep, 1 - place.stable: change, Why birds nly? its a stable - mob.troll.notice: keep, 1,2 - mob.troll.idle: keep, 1 - mob.wolf.notice: keep, 1,2 - mob.beast.idle: keep, 3 - mob.undead.idle: keep - fight.arrow.land: keep, 2, this has the noise of flight, i like that - fight.death_you: change, 3, but this is ONLY deathtrap death - pt.scratching: keep - pt.frogs: keep, 1 - pt.owl: keep, 2 - pt.wolves: change, Keep both, but second has high noise volume
