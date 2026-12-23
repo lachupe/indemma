@@ -1,7 +1,7 @@
 ---
 id: "FIX.1540"
 kind: "fix"
-status: "done"
+status: "needs-verification"
 priority: "P3"
 area: "fix"
 renamed_from: []
@@ -14,7 +14,6 @@ implementers: ["Shader", "a0f3e61f-8aa3-52d3-afe6-f36ffda03312"]
 landed: "7917ebb153c8 2026-12-23"
 landed_work: "7917ebb153c8"
 review: {"reviewer": "Shaders fresh reviewer", "model": "sonnet", "day": "2026-12-23", "sha": "7917ebb153c8", "verdict": "land", "check": ["view_modes_smoke"], "source": "storage topics/shaders-1221/1540-review.md round 2", "topic": {}, "recorded_by": "a0f3e61f-8aa3-52d3-afe6-f36ffda03312", "landed": "7917ebb153c8 2026-12-23"}
-closed: "2026-12-23"
 ---
 
 # FIX.1540 — A profile's high view farther out than 400 comes back at 400
