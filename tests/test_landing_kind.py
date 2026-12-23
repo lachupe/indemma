@@ -5,9 +5,12 @@ the bake bucket with its window, and the text rule land.sh shares with it.
 """
 import datetime
 import re
+import subprocess
 import sys
+import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
@@ -43,13 +46,14 @@ class Decide(unittest.TestCase):
 
     def test_a_bake_input_the_godot_reach_code_under_bake_or_the_gate_says_needs_bake(self):
         for changed, needs in ((rows("data/world/rooms.json"), ""), (rows("src/shared/map/reach.gd"), ""),
-                               (rows("bake/ways/kinds.py"), ""), (rows("tools/x.py"), "data/world")):
+                               (rows("bake/ways/kinds.py", "data/world/rooms.json"), ""), (rows("tools/x.py"), "data/world")):
             found = self.kind(changed, needs)
             self.assertEqual((found["kind"], found["label"], found["bake"]), (landing_kind.BAKE, "needs bake", True), changed)
 
     def test_a_shader_that_a_bake_step_draws_with_needs_a_bake(self):
+        from bake import bake_inputs
         from bake.shared import manifest
-        kind = landing_kind.bake_kinds(ROOT)
+        kind = bake_inputs.kind_of_path
         includes = sorted(rel for row in manifest.STEP_CODE.values() for rel in row.godot if rel.endswith(".gdshaderinc"))
         self.assertTrue(includes)
         for rel in includes:
@@ -63,6 +67,13 @@ class Decide(unittest.TestCase):
             found = self.kind(changed, "", branch, rule_files)
             self.assertEqual((found["kind"], found["label"], found["bake"], found["alone"]),
                              (landing_kind.FULL, "full bake (maybe)", True, False), changed)
+
+    def test_a_speed_change_is_what_the_branch_changes_and_not_what_it_is_called(self):
+        for branch in ("perf/faster-7k", "bake/BAKE.9", "fix/y"):
+            found = self.kind(rows("bake/cave_shell/tone.py", "tests/test_tone.py"), "", branch)
+            self.assertEqual(found["kind"], landing_kind.FULL, branch)
+        for changed in (rows("bake/cave_shell/tone.py", "data/world/rooms.json"), rows("tools/x.py", "src/shared/map/reach.gd")):
+            self.assertNotEqual(self.kind(changed, "", "perf/faster-7k")["kind"], landing_kind.FULL, changed)
 
     def test_a_landing_tool_lands_alone_with_or_without_a_bake(self):
         for changed, kind, bake in ((rows("tools/land_package.sh"), landing_kind.RUNTIME, False),
@@ -79,6 +90,38 @@ class Decide(unittest.TestCase):
     def test_the_worst_of_a_package_decides_it(self):
         self.assertEqual(landing_kind.worst([landing_kind.DOCS, landing_kind.BAKE, landing_kind.RUNTIME]), landing_kind.BAKE)
         self.assertEqual(landing_kind.worst([]), "")
+
+
+class Triggers(unittest.TestCase):
+    def test_every_table_of_every_row_of_a_step_is_a_trigger(self):
+        from bake import bake_inputs, recipe
+        from bake.shared import manifest
+        triggers = bake_inputs.trigger_paths()
+        for tag, row in recipe.RELEASE_STEPS.items():
+            for rel in (*row.data, *row.files):
+                self.assertIn(rel, triggers, f"recipe row {tag}")
+        for tag, row in manifest.STEP_CODE.items():
+            for rel in row.data:
+                self.assertIn(rel, triggers, f"manifest row {tag}")
+
+    def test_a_list_is_kept_and_read_for_a_clean_tree_only(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            def run(*args):
+                subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@t", *args], cwd=tmp, check=True, capture_output=True)
+            run("init", "-q")
+            Path(tmp, "a.txt").write_text("one\n")
+            run("add", "a.txt")
+            run("commit", "-q", "-m", "one")
+            head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=tmp, capture_output=True, text=True).stdout.strip()
+            kept = Path(tmp, ".git", "landing-kind")
+            kept.mkdir()
+            (kept / f"{head}.json").write_text('{"triggers": ["only/kept.json"], "reach": []}')
+            with mock.patch.dict(landing_kind.TRIGGERS, clear=True):
+                self.assertEqual(landing_kind.bake_kinds(Path(tmp))("only/kept.json"), "bake")
+            Path(tmp, "a.txt").write_text("two\n")
+            with mock.patch.dict(landing_kind.TRIGGERS, clear=True):
+                self.assertEqual(landing_kind.bake_kinds(Path(tmp))("only/kept.json"), "not")
+                self.assertEqual(landing_kind.TRIGGERS, {})
 
 
 class Window(unittest.TestCase):

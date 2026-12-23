@@ -65,26 +65,33 @@ def rules(root: Path = ROOT) -> set[str]:
 TRIGGERS: dict[str, tuple] = {}
 
 
+def kept_lists(root: Path, head: str):
+    store = Path(git(root, "rev-parse", "--path-format=absolute", "--git-common-dir") or root) / "landing-kind" / f"{head}.json"
+    try:
+        saved = json.loads(store.read_text())
+        return store, (set(saved["triggers"]), set(saved["reach"]))
+    except (OSError, ValueError, KeyError):
+        return store, None
+
+
 def bake_kinds(root: Path = ROOT):
+    from bake import bake_inputs
     head = git(root, "rev-parse", "HEAD")
-    if head not in TRIGGERS:
-        store = Path(git(root, "rev-parse", "--path-format=absolute", "--git-common-dir") or root) / "landing-kind" / f"{head}.json"
-        try:
-            saved = json.loads(store.read_text())
-            TRIGGERS[head] = (set(saved["triggers"]), set(saved["reach"]))
-        except (OSError, ValueError, KeyError):
-            from bake import bake_inputs
-            triggers, reach = bake_inputs.trigger_paths(), bake_inputs.godot_reach()
-            TRIGGERS[head] = (triggers, reach)
-            try:
-                store.parent.mkdir(parents=True, exist_ok=True)
-                store.write_text(json.dumps({"triggers": sorted(triggers), "reach": sorted(reach)}))
-            except OSError:
-                pass
-    triggers, reach = TRIGGERS[head]
+    if head and not git(root, "status", "--porcelain", "--untracked-files=no"):
+        if head not in TRIGGERS:
+            store, TRIGGERS[head] = kept_lists(root, head)
+            if TRIGGERS[head] is None:
+                TRIGGERS[head] = (bake_inputs.trigger_paths(), bake_inputs.godot_reach())
+                try:
+                    store.parent.mkdir(parents=True, exist_ok=True)
+                    store.write_text(json.dumps({"triggers": sorted(TRIGGERS[head][0]), "reach": sorted(TRIGGERS[head][1])}))
+                except OSError:
+                    pass
+        triggers, reach = TRIGGERS[head]
+    else:
+        triggers, reach = bake_inputs.trigger_paths(), bake_inputs.godot_reach()
 
     def kind(path: str) -> str:
-        from bake import bake_inputs
         return bake_inputs.kind_of_path(path, triggers, reach)
     return kind
 
@@ -96,8 +103,8 @@ def decide(rows: list[tuple[str, bool]], needs_bake: str = "", branch: str = "",
     code = [path for path, link in rows if not is_text(path, link)]
     alone = [path for path in paths if is_landing_tool(path)]
     pipeline = [path for path in paths if path in PIPELINE or path in rule_files]
-    if branch.startswith("perf/") and any(path.startswith("bake/") for path in code):
-        pipeline.append(f"{branch} (a perf branch of the bake)")
+    if any(path.startswith("bake/") for path in code) and not any(bake_kind(path) == "bake" and not path.startswith("bake/") for path in code):
+        pipeline.append("bake code alone, no table or file it reads (a speed change: the output must stay the same)")
     baked = [path for path in code if bake_kind(path) in ("bake", "godot") or path.startswith("bake/")]
     if pipeline:
         kind, why = FULL, f"bake pipeline or found's rules (rides once reviewed, ADR 0524): {', '.join(pipeline[:3])}"
