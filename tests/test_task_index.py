@@ -531,10 +531,46 @@ class PipelineStageTest(unittest.TestCase):
         row = task_index.load(self.root)[0]
         self.assertEqual(row["stage"], "handed-over")
         self.assertEqual((row["owner"], row["worktree"], row["branch"]), ("House Kit", "wt-kit", "feat/kit"))
-        self.tool("release", "FIX.1")
+        self.tool("release", "FIX.1", "--why=never started")
         row = task_index.load(self.root)[0]
         self.assertEqual(row["owner"], "unassigned")
         self.assertFalse(set(task_index.STAGE_FIELDS) & set(row))
+
+    def held(self, ident):
+        return next(r for r in task_index.load(self.root) if r["id"] == ident)
+
+    def test_a_looked_into_ticket_never_falls_back_to_open(self):
+        who = ("--session=s1", "--name=Worker", "--branch=fix/1", "--worktree=wt-1")
+        self.tool("pickup", "FIX.1", "FIX.2", "FIX.3", *who)
+        refused = self.tool("release", "FIX.1", check=False)
+        self.assertNotEqual(refused.returncode, 0)
+        self.assertIn("outcome", refused.stderr)
+        self.assertEqual(self.held("FIX.1")["stage"], "in-progress")
+        self.assertNotEqual(self.tool("outcome", "FIX.1", "met", check=False).returncode, 0)
+        self.assertNotEqual(self.tool("outcome", "FIX.1", "someday", "--why=x", check=False).returncode, 0)
+        self.tool("outcome", "FIX.1", "met", "--why=the door is there in the baked data")
+        self.tool("outcome", "FIX.2", "waits", "--why=FIX.9 lays the wall")
+        self.tool("outcome", "FIX.3", "ask", "--why=Keep the roof?")
+        for ident, status, said in (("FIX.1", "needs-verification", "the door is there"), ("FIX.2", "blocked", "FIX.9 lays the wall"),
+                                    ("FIX.3", "needs-decision", "- Keep the roof?")):
+            with self.subTest(ident=ident):
+                row = self.held(ident)
+                self.assertEqual((row["status"], row["owner"]), (status, "unassigned"))
+                self.assertFalse(set(task_index.STAGE_FIELDS) & set(row))
+                self.assertIn(said, (self.root / row["path"]).read_text())
+        self.assertEqual(self.held("FIX.3")["blocked_on"], "user")
+        self.tool("unblock", "FIX.3")
+        self.assertEqual(self.held("FIX.3")["status"], "open")
+        self.tool("pickup", "FIX.2", *who)
+        self.assertEqual((self.held("FIX.2")["status"], self.held("FIX.2")["stage"]), ("open", "in-progress"))
+
+    def test_pickup_next_takes_the_first_free_ticket_of_the_kind(self):
+        who = ("--session=s1", "--name=Worker", "--branch=fix/1", "--worktree=wt-1")
+        free = [r["id"] for r in task_index.load(self.root) if r["kind"] == "fix" and r["status"] == "open" and not r.get("stage")]
+        for ident in free[:2]:
+            self.assertIn(f"{ident}: stage in-progress", self.tool("pickup", "--next", "--kind=fix", *who).stdout)
+        self.assertNotEqual(self.tool("pickup", "--next", "--kind=perf", *who, check=False).returncode, 0)
+        self.assertNotEqual(self.tool("pickup", "FIX.1", "--next", "--kind=fix", *who, check=False).returncode, 0)
 
     def test_set_done_and_superseded_strip_stage_fields_and_check_catches_bad_records(self):
         self.tool("pickup", "FIX.1", "--session=s1", "--name=Worker", "--branch=fix/1", "--worktree=wt-1")

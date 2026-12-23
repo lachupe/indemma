@@ -13,7 +13,9 @@
     python3 tools/task_index.py set FIX.12 --priority=P1   # the priority (tools/status.py priorities --apply writes the page's)
     python3 tools/task_index.py pickup FIX.12 [--branch=fix/x] [--worktree=wt] [--name="Session"] [--note="..."]
     python3 tools/task_index.py handover FIX.12 [--branch=fix/x@abc1234] [--note="ready for coordinator"]
-    python3 tools/task_index.py release FIX.12
+    python3 tools/task_index.py pickup --next --kind=mapedit   # the first free ticket of a kind (--priority=P1), picked up
+    python3 tools/task_index.py outcome FIX.12 met --why="..."   # looked into, no commit of yours: met | waits | ask
+    python3 tools/task_index.py release FIX.12 --why="never started"   # back to open, untouched
     python3 tools/task_index.py rename PERF.48 FIX.1003 --kind=bake [--dry-run]   # new ids; the old ones keep finding them
     python3 tools/task_index.py supersede FIX.12 --by=FIX.99 --why="replaced by FIX.99"
     python3 tools/task_index.py note FIX.12 [--heading="Audit 2026-12-20"] "What changed"
@@ -603,6 +605,7 @@ class StageRefused(ValueError):
 
 LANDED_STAGES = ("shots", "live", "user")
 BLOCKED_FIELD = "blocked_on"
+OUTCOMES = {"met": "needs-verification", "waits": "blocked", "ask": "needs-decision"}
 QUESTION_HEADING = "## Question for the user"
 SWEEP_NOTE = re.compile(r"^\s*(triage|likely[- ]?fixed)|names it|already on main", re.I)
 LANDED_FIELD = re.compile(rf"^({indemma_libs.COMMIT}) (\d{{4}}-\d\d-\d\d)$")
@@ -859,6 +862,27 @@ def unblock(root: Path, row: dict) -> None:
     head, front, rest = path.read_text().split("---", 2)
     lines = [l for l in front.strip("\n").split("\n") if l.split(":", 1)[0] != BLOCKED_FIELD]
     path.write_text(head + "---\n" + "\n".join(lines) + "\n---" + rest)
+    if row["status"] == "needs-decision":
+        set_status(root, row, "open")
+
+
+def outcome(root: Path, row: dict, word: str, why: str) -> None:
+    """What a session found on a ticket it brings no commit for, so that it never falls back to plain open: `met` (needs-verification),
+    `waits` (blocked, `why` names on what) or `ask` (needs-decision, `why` is the question for the user)."""
+    if row["status"] in FINAL:
+        raise StageRefused(f"{row['id']} is {row['status']} already")
+    if word == "ask":
+        block(root, row, why)
+    else:
+        append_note(root, row, why, f"Outcome {time.strftime('%Y-%m-%d')}: {word}")
+        set_stage(root, row, "none", clear_owner=True)
+    set_status(root, row, OUTCOMES[word])
+
+
+def next_free(rows: list[dict], args: argparse.Namespace) -> dict | None:
+    """The first ticket of `--kind` (and `--priority`) nobody holds and nothing blocks."""
+    return next((r for r in rows if r["kind"] == args.kind and r["status"] == "open" and args.priority in (None, r["priority"])
+                 and not r.get("stage") and not r.get(BLOCKED_FIELD) and not r.get("hold")), None)
 
 
 def supersede(root: Path, row: dict, by: str, why: str, day: str) -> None:
@@ -970,6 +994,10 @@ def apply_stage_cli(root: Path, rows: list[dict], ids: list[str], stage: str, ar
                 place["basis"] = basis.stdout.strip()
             set_stage(root, row, canonical, branch, args.note, worktree=worktree, owner=owner,
                       assignment=assignment, clear_owner=(canonical == "none" and args.command == "release"))
+            if canonical == "in-progress" and row["status"] in ("blocked", "needs-decision"):
+                set_status(root, row, "open")
+            if args.command == "release":
+                append_note(root, row, args.why, f"Released {day}")
             status_store.append("stage", {**place, "ticket": ident, "stage": canonical}, root=root)
             print(f"{ident}: stage {canonical}" + (f" ({owner}, {worktree}, {branch})" if assignment else ""))
         except StageRefused as error:
@@ -981,7 +1009,8 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("command", choices=("list", "show", "find", "new", "route", "set", "stage", "pickup",
                                              "handover", "release", "close", "rename", "supersede", "note", "block",
-                                             "unblock", "rebuild", "check"))
+                                             "unblock", "outcome", "rebuild", "check"))
+    parser.add_argument("--next", action="store_true", help="pickup: the first free ticket of --kind")
     parser.add_argument("id", nargs="?", help="a task ID (show, set) or the text to find")
     parser.add_argument("value", nargs="?", help="set: the new status; note: the note text")
     parser.add_argument("more", nargs="*", help="stage/pickup/handover/release: further IDs, then stage for `stage`")
@@ -994,7 +1023,7 @@ def main() -> None:
     parser.add_argument("--heading", help="note: section heading (defaults to Note YYYY-MM-DD)")
     parser.add_argument("--question", help="block: the question for the user (written under `## Question for the user`);"
                                            f" {ASK_USER}: the question the page shows (the stage note)")
-    parser.add_argument("--why", help=f"stage ... {ASK_USER} | supersede: reason (names user and day for ask-user; ADR 0294)")
+    parser.add_argument("--why", help=f"stage ... {ASK_USER} | supersede | outcome | release: reason (names user and day for ask-user; ADR 0294)")
     parser.add_argument("--quote", help="close: the user's exact words, never a session's own opinion")
     parser.add_argument("--day", help="close: the day the user said them, YYYY-MM-DD")
     parser.add_argument("--source", help="close: where the user said them (chat, board event, results file)")
@@ -1065,7 +1094,7 @@ def link_requests(root: Path, row: dict, given: list[str], drop: list[str], note
     return ". ".join(said)
 
 
-WRITERS = ("new", "route", "set", "stage", "pickup", "handover", "release", "close", "supersede", "note", "block", "unblock")
+WRITERS = ("new", "route", "set", "stage", "pickup", "handover", "release", "close", "supersede", "note", "block", "unblock", "outcome")
 
 
 MANY = ("stage", "pickup", "handover", "release", "close")
@@ -1190,9 +1219,30 @@ def run(parser: argparse.ArgumentParser, args: argparse.Namespace, rows: list[di
         else:
             unblock(ROOT, matched[0])
         print(f"{args.id}: {'blocked on the user' if args.command == 'block' else 'unblocked'}")
+    elif args.command == "outcome":
+        held = by_id(rows)
+        if args.id not in held or args.value not in OUTCOMES or args.more or not (args.why or "").strip():
+            parser.error("outcome ID met|waits|ask --why=TEXT: one existing ID; the proof, what it waits on, or the question")
+        try:
+            outcome(ROOT, held[args.id], args.value, args.why)
+        except StageRefused as error:
+            parser.exit(1, f"refused: {error}\n")
+        status_store.append("stage", {**status_store.place(ROOT), "ticket": args.id, "stage": "none"}, root=ROOT)
+        status_store.append("status", {**status_store.place(ROOT), "ticket": args.id, "status": OUTCOMES[args.value]}, root=ROOT)
+        print(f"{args.id}: {OUTCOMES[args.value]}")
     elif args.command in ("pickup", "handover", "release"):
         ids = [w for w in (args.id, args.value, *args.more) if w]
         held = by_id(rows)
+        if args.next:
+            if args.command != "pickup" or ids or not args.kind:
+                parser.error("pickup --next --kind=KIND [--priority=PN] takes no ID")
+            free = next_free(rows, args)
+            if not free:
+                parser.exit(1, f"no free {args.kind} ticket\n")
+            ids = [free["id"]]
+        if args.command == "release" and not (args.why or "").strip():
+            parser.error("release puts a ticket back to open as if nobody had touched it and needs --why=TEXT; "
+                         "if you looked into it: outcome ID met|waits|ask --why=TEXT")
         if not ids or any(i not in held for i in ids):
             parser.error(f"{args.command} ID [ID...]: one or more existing IDs")
         target = {"pickup": "in-progress", "handover": "handed-over", "release": "none"}[args.command]

@@ -26,6 +26,7 @@ Starting, keeping and ending a session; the board, reports and the plan.
 
 Records, priorities, refinement, review and the user's acceptance.
 
+- indemma-take-ticket — pick a ticket, claim it, leave it in its true state (never plain open).
 - indemma-task-records — create, find, update and stage tickets; record decisions as ADRs.
 - indemma-refine — clarify a topic or ticket before implementation; observable acceptance.
 - indemma-review — independent review of new tickets before closure.

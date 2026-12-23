@@ -27,7 +27,8 @@ All work with tickets goes through this skill (and the other ticket skills) and 
 3. Records (docs/tasks, docs/adr, docs/plan, docs/decisions) live on the records branch `ledger`, never on a branch for main (ADR 0400). Every ticket script publishes its change at once:
    - Pickup (work starts): `python3 tools/task_index.py pickup ID [--branch=BRANCH] [--worktree=NAME] [--name="Session"] [--note="..."]` sets `stage: in-progress`, records session ID, session name, worktree basename and branch, and sets `owner` to the picking-up session.
    - Handover (finished, gated, ready for coordinator): `python3 tools/task_index.py handover ID [--branch=BRANCH[@SHA]] [--note="..."]` sets `stage: handed-over` with the same assignment metadata.
-   - Release (stop working on it): `python3 tools/task_index.py release ID` clears stage fields and resets `owner: "unassigned"`.
+   - Outcome (looked into, no commit of yours): `outcome ID met|waits|ask --why="..."`. Release (never started): `release ID --why="..."`, back to open.
+   Taking a ticket and leaving it, step by step: [indemma-take-ticket](../indemma-take-ticket/SKILL.md).
    - Status, priority, supersede, note: `set ID STATUS`, `set ID --priority=PN`, `supersede ID --by=OTHER --why="..."`, `note ID [--heading=TITLE] "TEXT"`.
    - Another kind: `rename ID [ID...] --kind=KIND --dry-run`, read what would change, then without `--dry-run`. The old id keeps finding the ticket; never move a record by hand.
    After a prose body edit run `check`, then `python3 tools/records.py commit -m "what" PATH...`; it pushes in seconds, whatever lands or bakes. Never edit `TODO.md` or an index.

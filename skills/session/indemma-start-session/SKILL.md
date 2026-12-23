@@ -32,7 +32,7 @@ Runs: this session (the session's model) ([agent workflow, "Fresh agents and mod
    Register once with `tools/status.py hello --role=ROLE --topics=TOPIC`. Follow indemma-channel for the waiter
    and `tools/status.py inbox --brief` (ADR 0353). Use `tools/status.py board` for coordination or assignment gaps.
    Report current work with `session --state=working --doing="…" --next="…"`; update on changes and before pausing.
-   When picking up a ticket, go through `indemma-task-records` (`python3 tools/task_index.py pickup ID`), never edit frontmatter by hand.
+   When picking up a ticket, go through `indemma-take-ticket` (`python3 tools/task_index.py pickup ID`), never edit frontmatter by hand.
 5. Before edits, follow AGENTS.md Start and docs/agents/issue-tracker.md. Match the user's words to the
    applicable ADRs, design and a check. Read the skill for this job. State the next action and goal in one line.
 6. On reset or compaction repeat this procedure. Compare carried rules and the next step with the original

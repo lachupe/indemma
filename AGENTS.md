@@ -141,8 +141,8 @@ Procedures are skills, commands are the manual, and task state lives in task rec
 - No ticket reaches the user unchecked (skill indemma-verify-tickets). Judge room changes on the WHOLE room. Every ticket in flight has a pipeline stage ([pipeline](docs/tasks/pipeline.md)).
 - Records (tickets in docs/tasks, ADRs in docs/adr, docs/plan, docs/decisions, TODO.md) live on the branch `ledger`, apart
   from main ([ADR 0519](docs/adr/0519-records-live-on-the-ledger-branch-tools-write-every-state-and-pickup-n.md)); the checkout's paths
-  link to its copy in `.records`. All ticket work goes through the ticket skills
-  ([skill index](docs/agents/skills.md)) and underneath them through scripts (`tools/task_index.py pickup|handover|release|new|route|set|block|unblock|supersede|note`,
+  link to its copy in `.records`. Start any ticket with the skill indemma-take-ticket (a ticket looked into is never left open). All ticket work goes through the ticket skills
+  ([skill index](docs/agents/skills.md)) and underneath them through scripts (`tools/task_index.py pickup|handover|outcome|release|new|route|set|block|unblock|supersede|note`,
   `tools/ticket_review.py`, `tools/verify_tickets.py`, `tools/accept.py`, `tools/finds.py`, `tools/status.py`); never
   hand-edit ticket frontmatter or stage fields. Publish any remaining prose record edit with
   `python3 tools/records.py commit -m MSG PATH...`. Never put a record on a branch for main: a commit names the ticket it

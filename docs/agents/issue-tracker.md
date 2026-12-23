@@ -108,8 +108,9 @@ Use `tools/task_index.py pickup ID` in the working branch at pickup (sets `stage
 `tools/task_index.py handover ID` when finished, gated and handed to the coordinator (sets `stage: handed-over`).
 Both commands record the session ID, sanitized session name, machine, worktree folder basename, branch and start time,
 and set `owner` to the picking-up session (revising ADR 0379 in part; the board shows **In progress** and **Handed over**
-separately with owner, worktree and branch). Use `tools/task_index.py release ID` to relinquish work and reset
-`owner: "unassigned"`. Use `tools/task_index.py supersede ID --by=OTHER --why=...` and
+separately with owner, worktree and branch). A ticket somebody looked into
+never goes back to plain open: `tools/task_index.py outcome ID met|waits|ask --why=...` leaves it at needs-verification, blocked or
+needs-decision. `release ID --why=...` is for one nobody started ([indemma-take-ticket](../../.claude/skills/indemma-take-ticket/SKILL.md)). Use `tools/task_index.py supersede ID --by=OTHER --why=...` and
 `tools/task_index.py note ID "..."` instead of editing frontmatter by hand. Record any hold explicitly.
 After failed verification keep the finding and leave the ticket open without an assignment.
 

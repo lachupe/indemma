@@ -14,7 +14,8 @@ covering tests into the first prompt: do not read them again.
 - Work only in your worktree; never stash, reset, `git add -A` or touch another session's files or locks.
   Commit named files as the project identity (`git config user.email`).
 - Records (docs/tasks, docs/adr, docs/plan, docs/decisions) are never on your branch: all ticket work goes through
-  `indemma-task-records` and scripts (`tools/task_index.py pickup|handover|release|note`), never hand-edited frontmatter.
+  `indemma-take-ticket` and scripts (`tools/task_index.py pickup|handover|outcome|release|note`), never hand-edited frontmatter.
+  Pick it up before you read code. A ticket you looked into is never left `open`.
   Publish any prose record edit with `python3 tools/records.py commit -m MSG PATH...`. Name the ticket a commit closes with
   a `Fixes: ID` trailer (ADR 0400).
 - A blocking bug outside your ticket: write it in your report (file, line, how it fails) and stop; never fix it out of

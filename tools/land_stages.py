@@ -641,7 +641,7 @@ def libs_landing(root: Path, ids: list[str], commit: str, day: str) -> None:
                              "names the library suite as a second check")
         if stage in routes.WORKING:
             raise ValueError(f"{row['id']} is at stage {stage}: a ticket with work in this repository lands by its branch here and names "
-                             f"the library suite as a second check; one done in the libraries alone is released first (task_index.py release {row['id']})")
+                             f"the library suite as a second check; one done in the libraries alone is released first (task_index.py release {row['id']} --why=...)")
         newest = indemma_libs.newest_naming([row["id"], *ticket_ids.former(row)])
         if not newest or not indemma_libs.is_ancestor(indemma_libs.PREFIX + newest, sha):
             raise ValueError(f"{commit} does not hold the newest commit on indemma-libs' main that names {row['id']} "
