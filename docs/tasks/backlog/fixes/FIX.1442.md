@@ -6,7 +6,10 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "MapInfoGlyphs.shape() gives parts for every kind the map info names and no read-only error"}
+topic_plan: "self"
+fast_check: "tests/map_info_glyphs_smoke.gd"
+deep_check: "tools/quick_gate.sh --landing"
 ---
 
 # FIX.1442 — map_info_glyphs fills a const dictionary, which is read-only at run time
