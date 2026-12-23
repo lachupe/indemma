@@ -195,14 +195,18 @@ func check_rest_order(window: MapWindow) -> void:
 	window.process_mode = Node.PROCESS_MODE_DISABLED
 	await process_frame
 	var reach_preload: ReachPreload = window.reach_preload
-	var far: Array[String] = []
-	for id: String in window.catalogue.rooms:
-		if far.size() < 2 and not window.views.has(id) and not reach_preload.wanted.has(id) and window.catalogue.drawn(id):
-			far.append(id)
-	reach_preload.drop_plan()
-	reach_preload._rest_keys[far[0]] = true
-	reach_preload.rest.append(far[0])
+	var follows: bool = window.follow_memory
+	window.follow_memory = false
+	reach_preload.reach_enabled = true
+	reach_preload.follow_reach(-1)
+	var rest: Array[String] = reach_preload.rest
+	check(rest.size() > 1, "the reach leaves rooms for the rest: %d" % rest.size())
+	while build_one(window):
+		pass
+	var far: Array[String] = rest.filter(func(id: String) -> bool:
+		return not window.resting_pool.resting.has(id) and reach_preload.wants_ahead(id)).slice(0, 2)
 	check(reach_preload.build_next_rest(), "with near work done a room of the rest is queued")
+	check(window.ladder.ahead_ids() == ([far[0]] as Array[String]), "the first of the rest, in its order: %s" % [window.ladder.ahead_ids()])
 	check(not reach_preload.build_ahead(far[0]), "a room queued in the rest is not queued again")
 	window.ladder.rest_piece(-1)
 	reach_preload.want_near([far[1]])
@@ -213,6 +217,8 @@ func check_rest_order(window: MapWindow) -> void:
 	reach_preload.want_near([far[0]])
 	check(not window.ladder.rest_waiting(), "a rest room that turns near leaves the rest's queue")
 	check(window.ladder.ahead_ids().count(far[0]) == 1, "and waits once in the near queue: %s" % [window.ladder.ahead_ids()])
+	reach_preload.reach_enabled = false
+	window.follow_memory = follows
 	window.process_mode = Node.PROCESS_MODE_INHERIT
 	window.settle_now()
 
