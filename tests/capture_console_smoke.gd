@@ -107,6 +107,7 @@ func run() -> void:
 	await check_clutter(console)
 	await check_discovery(console)
 	await check_settle(console)
+	await check_features(console)
 	var goto_at: int = events.find("goto_done")
 	var rooms_at: int = events.find("rooms_ready")
 	check(goto_at >= 0 and rooms_at > goto_at, "The goto's events in order, goto_done before rooms_ready: %s" % [events])
@@ -258,6 +259,28 @@ func check_settle(console: CaptureConsole) -> void:
 			and app.camera_controller.land_cut_at_rest(), "#cam cut %s: camera_settled fires with the land's cut at rest" % word)
 	check(fired_resting > 0 and fired_moving.is_empty(),
 		"rooms_ready and camera_settled fire only with the window building nothing and the exit lines and the land's cut at rest: %s" % [fired_moving])
+
+func check_features(console: CaptureConsole) -> void:
+	var lighting: MapLighting = app.lighting
+	var warm: FeatureWarm = lighting.feature_warm
+	var method: String = RenderPath.method()
+	var key: String = GraphicsSettings.ATMOSPHERE_KEY
+	var shown: String = FeatureGroups.shown_word(key, str(FeatureGroups.live_words()[key]), method)
+	var other: String = "classic" if shown == "enhanced" else "enhanced"
+	if FeatureGroups.shown_word(key, other, method) == shown:
+		return
+	warm.see(FeatureGroups.live_chosen())
+	warm.seen.erase(FeatureGroups.feature_of(key, other, method))
+	check(console.events.features_idle(), "With nothing held and FeatureWarm idle the features wait for nothing")
+	check(bool((await console.run("#graphics %s %s" % [key, other]))["ok"]), "#graphics takes a choice whose feature is not yet compiled")
+	check(GraphicsSettings.is_held(key) and warm.running(), "The choice is held at its old word while FeatureWarm compiles")
+	check(not console.events.features_idle() and not console.events.parts()["shaders_ready"], "shaders_ready waits for the warm-up and the hold")
+	check(key in console.events.busy().get("shaders_ready", {}).get("held", []), "and the busy reply names the held choice: %s" % [console.events.busy()])
+	var until: int = Time.get_ticks_msec() + 130000
+	while warm.running() and Time.get_ticks_msec() < until:
+		await process_frame
+	check(not warm.running() and not GraphicsSettings.is_held(key) and console.events.features_idle(),
+		"shaders_ready's feature wait ends once the warm-up is through and the hold released")
 
 func found_exits() -> int:
 	var count: int = 0

@@ -14674,7 +14674,8 @@
     "src/runtime/render/shader_warmup.gd",
     "src/runtime/render/water_shaders.gd",
     "src/runtime/app/startup_watch.gd",
-    "src/runtime/world/world_terrain.gd"
+    "src/runtime/world/world_terrain.gd",
+    "tools/lib/capture_events.gd"
    ],
    "mirrors": [],
    "forbid": [
