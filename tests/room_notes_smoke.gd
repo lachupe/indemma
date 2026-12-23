@@ -3,7 +3,7 @@ extends "res://tests/test_support.gd"
 
 # The room card's Drawn / Missing lines (src/runtime/features/room_notes.gd, tools/room_record.py notes), no map:
 #   - RoomNotes.of() gives a shipped room its two lists and an unknown key nothing;
-#   - the card shows the lines with the Developer menu on or in free travel, and neither in normal play;
+#   - the card shows the lines with the developer options on or in free travel, and neither in normal play;
 #   - a line with nothing in it is hidden; the next room clears them.
 #
 #   ./run.sh --headless --script tests/room_notes_smoke.gd
@@ -13,7 +13,7 @@ var failed: bool = false
 func run() -> void:
 	var map := MapCatalogue.new()
 	map.bake_folder = BakeFolder.folder()
-	var shipped: Variant = JsonFile.read(BakeFolder.in_map(map, RoomNotes.FILE))
+	var shipped: Variant = JsonFile.read(MapBake.in_map(map, RoomNotes.FILE))
 	check(shipped is Dictionary and not ((shipped as Dictionary).get("rooms", {}) as Dictionary).is_empty(), "the shipped notes file loads")
 	var key: String = str(((shipped as Dictionary)["rooms"] as Dictionary).keys()[0])
 	check(not RoomNotes.of(map, key).is_empty() and RoomNotes.of(map, "mume:none").is_empty(), "a shipped room has notes, an unknown key none")
@@ -29,7 +29,7 @@ func run() -> void:
 	info.set_developer(true)
 	check(info.notes_lines.drawn.visible and info.notes_lines.drawn.get_parsed_text() == "Drawn: banner east (black dragon: generic) · ash ground+ash fall"
 		and info.notes_lines.missing.visible and info.notes_lines.missing.get_parsed_text() == "Missing: smoke thick west",
-		"with the Developer menu on both lines show: %s" % info.notes_lines.drawn.get_parsed_text())
+		"with the developer options on both lines show: %s" % info.notes_lines.drawn.get_parsed_text())
 	info.set_developer(false)
 	var many: Dictionary = {"d": ["a", "b", "c", "d", "e", "f"], "r": ["toys sold"]}
 	info.show_exits([{"direction": "east"}], many, true)
@@ -45,5 +45,5 @@ func run() -> void:
 	info.free()
 	await process_frame
 	if not failed:
-		print("PASS: the card's Drawn and Missing lines follow the Developer menu and free travel")
+		print("PASS: the card's Drawn and Missing lines follow the developer options and free travel")
 	end_test(1 if failed else 0)

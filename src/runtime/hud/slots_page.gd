@@ -5,6 +5,7 @@ const CELL: Vector2 = Vector2(58.0, 40.0)
 const EMPTY_WORDS: String = "Empty"
 const COMMAND_WORDS: String = "Command…"
 const ALIAS_PREFIX: String = "Alias: "
+const SWITCH_PREFIX: String = "Switch: "
 const QUICK_HELP: String = "Text-first buttons over the cells, made by #quick LABEL=COMMAND (an action may make them); #unquick LABEL takes one away."
 const HOLD_EMPTY: int = 0
 const HOLD_COMMAND: int = 1
@@ -33,7 +34,7 @@ func _init() -> void:
 	name = "SlotsPage"
 	add_theme_constant_override("separation", HudStyle.GAP)
 	HudStyle.group_heading(self, "Action bar slots")
-	var slots_note: Label = HudStyle.text("Click a slot to assign a skill, spell, alias or command.", HudStyle.TINY_SIZE, &"text_dim")
+	var slots_note: Label = HudStyle.text("Click a slot to assign a skill, spell, alias, command or an action's switch.", HudStyle.TINY_SIZE, &"text_dim")
 	slots_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	add_child(slots_note)
 	cells.name = "Cells"
@@ -125,14 +126,7 @@ func entry_of_slot(number: int) -> Dictionary:
 	return row.entry_at(number - row.first_slot) if row != null else {}
 
 func key_of_slot(number: int) -> String:
-	var entry: Dictionary = entry_of_slot(number)
-	if bindings == null:
-		return ""
-	if ActionButtons.is_command(entry):
-		var own: String = bindings.hint(str(entry["command"]))
-		if not own.is_empty():
-			return own
-	return bindings.hint(FightKeys.slot_command(number))
+	return ActionButtons.key_in(bindings, entry_of_slot(number), number)
 
 static func cell_words(entry: Dictionary) -> String:
 	if entry.is_empty():
@@ -163,6 +157,9 @@ func refresh() -> void:
 			cell.text = "%s\n%s" % [key if not key.is_empty() else str(number), cell_words(entry)]
 			cell.tooltip_text = "Slot %d%s: %s" % [number, " [%s]" % key if not key.is_empty() else "",
 				describe(entry) if not entry.is_empty() else "empty"]
+			var state: String = row.state_words(entry)
+			if not state.is_empty():
+				cell.tooltip_text += ", " + state
 			cell.add_theme_font_size_override("font_size", HudStyle.TINY_SIZE)
 			HudStyle.keep_keys_away(cell)
 			HudStyle.tint(cell, &"text" if not entry.is_empty() else &"text_dim")
@@ -185,8 +182,16 @@ func pick(number: int) -> void:
 		cell_buttons[number].set_pressed_no_signal(true)
 	var key: String = key_of_slot(number)
 	detail_title.text = "Slot %d · %s" % [number, "bound key: %s" % key if not key.is_empty() else "no key (#bind KEY=#slot %d gives one)" % number]
-	fill_holds(entry_of_slot(number))
-	note.text = ""
+	var entry: Dictionary = entry_of_slot(number)
+	fill_holds(entry)
+	var row: ActionButtons = row_of_slot(number)
+	var state: String = row.state_words(entry) if row != null else ""
+	var words: PackedStringArray = []
+	if not state.is_empty():
+		words.append("Now %s." % state)
+	if row != null and row.is_exchanged(number - row.first_slot):
+		words.append("Put here by an action until the game closes; Set or Clear replaces it.")
+	note.text = " ".join(words)
 
 func fill_holds(entry: Dictionary) -> void:
 	holds.clear()
@@ -203,6 +208,14 @@ func fill_holds(entry: Dictionary) -> void:
 		for alias: Variant in aliases:
 			holds.add_item(ALIAS_PREFIX + str(alias))
 			hold_names.append(ALIAS_PREFIX + str(alias))
+	var switches: PackedStringArray = switch_commands()
+	if not switches.is_empty():
+		holds.add_separator("An action's switch")
+		hold_names.append("")
+		for command: String in switches:
+			var switch: Array[String] = CommandEngine.switch_of(command)
+			holds.add_item(SWITCH_PREFIX + (switch[1] if switch[0] == "action" else "%s (%s)" % [switch[1], switch[0]]))
+			hold_names.append(SWITCH_PREFIX + command)
 	var row: ActionButtons = row_of_slot(slot)
 	var known_names: PackedStringArray = []
 	if row != null and row.known != null and row.known.known:
@@ -229,7 +242,14 @@ func fill_holds(entry: Dictionary) -> void:
 		holds.select(HOLD_EMPTY)
 	elif ActionButtons.is_command(entry):
 		var alias_at: int = hold_names.find(ALIAS_PREFIX + str(entry["command"]))
-		holds.select(alias_at if alias_at >= 0 and str(entry["name"]) == str(entry["command"]) else HOLD_COMMAND)
+		var switch: Array[String] = CommandEngine.switch_of(str(entry["command"]))
+		var switch_at: int = -1
+		if not switch.is_empty() and str(entry["name"]) == switch[1]:
+			switch_at = hold_names.find(SWITCH_PREFIX + switch_command(switch[0], switch[1]))
+		if switch_at >= 0:
+			holds.select(switch_at)
+		else:
+			holds.select(alias_at if alias_at >= 0 and str(entry["name"]) == str(entry["command"]) else HOLD_COMMAND)
 		label_field.text = str(entry["name"])
 		command_field.text = str(entry["command"])
 		ask_field.text = str(entry.get("ask", ""))
@@ -237,6 +257,20 @@ func fill_holds(entry: Dictionary) -> void:
 		var at: int = hold_names.find(str(entry["name"]))
 		holds.select(at if at >= 0 else HOLD_EMPTY)
 	show_fields()
+
+static func switch_command(verb: String, label: String) -> String:
+	return "#%s !%s" % [verb, label]
+
+func switch_commands() -> PackedStringArray:
+	var found: PackedStringArray = []
+	if engine == null:
+		return found
+	for action: Dictionary in engine.effective_actions():
+		var verb: String = InputProfile.rule_of(action)
+		var command: String = switch_command(verb, str(action.get("label", "")))
+		if not CommandEngine.switch_of(command).is_empty() and not found.has(command):
+			found.append(command)
+	return found
 
 func show_fields() -> void:
 	var command: bool = holds.selected == HOLD_COMMAND
@@ -248,6 +282,10 @@ func show_fields() -> void:
 		var named: String = picked_name().trim_prefix(ALIAS_PREFIX)
 		label_field.text = named
 		command_field.text = named
+	elif picked_name().begins_with(SWITCH_PREFIX):
+		command_field.text = picked_name().trim_prefix(SWITCH_PREFIX)
+		label_field.text = CommandEngine.switch_of(command_field.text)[1]
+		ask_field.text = ""
 	elif not command:
 		label_field.text = picked_name()
 		command_field.text = ""
@@ -271,6 +309,8 @@ func set_slot() -> void:
 	elif named.begins_with(ALIAS_PREFIX):
 		var alias: String = named.trim_prefix(ALIAS_PREFIX)
 		row.put_command(place, alias, alias, "", ask_field.text)
+	elif named.begins_with(SWITCH_PREFIX):
+		row.put_command(place, label_field.text, command_field.text)
 	elif not named.is_empty():
 		if not ask_field.text.strip_edges().is_empty():
 			note.text = "A skill or a spell asks for nothing; asks are for commands and aliases."
@@ -302,7 +342,7 @@ func fill_quick() -> void:
 		var label: Label = HudStyle.text(entry.label, HudStyle.SMALL_SIZE, &"text")
 		label.custom_minimum_size.x = 110.0
 		line.add_child(label)
-		var command: Label = HudStyle.text(entry.command, HudStyle.SMALL_SIZE, &"accent")
+		var command: Label = HudStyle.text(QuickButtons.shown(entry), HudStyle.SMALL_SIZE, &"accent")
 		command.add_theme_font_override(&"font", HudStyle.monospace())
 		command.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		command.clip_text = true

@@ -24,6 +24,8 @@ const FAR_BIAS: Dictionary[String, float] = {"near": 0.25, "normal": 0.5, "far":
 const STREAM_TARGET_USEC: Dictionary[String, int] = {"near": 12000, "normal": 15000, "far": 15000}
 const GROUP_FAR_NEW: StringName = &"far_ring_new"
 const META_OWN_BIAS: StringName = &"far_ring_own_bias"
+const META_DIAL_SHARE: StringName = &"level_dial_share"
+const META_RING_SHARE: StringName = &"level_ring_share"
 const META_PLAN: StringName = &"far_ring_plan"
 const META_FIELD: StringName = &"far_ring_field"
 const FIELD_CELL: float = 32.0
@@ -126,13 +128,26 @@ static func ring(node: GeometryInstance3D, extent: float, detail: String = "") -
 	_follow(node, far_reach(detail) + extent, MARGIN, GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED)
 
 static func levels(node: GeometryInstance3D, bias: float) -> void:
-	node.lod_bias = bias
+	node.set_meta(META_OWN_BIAS, bias)
+	settle(node)
 
 static func far(node: GeometryInstance3D, bias: float, plan: Rect2) -> void:
-	node.set_meta(META_OWN_BIAS, bias)
 	node.set_meta(META_PLAN, plan)
 	node.add_to_group(GROUP_FAR_NEW)
-	node.lod_bias = bias
+	levels(node, bias)
+
+static func set_share(node: GeometryInstance3D, whose: StringName, part: float) -> void:
+	node.set_meta(whose, part)
+	settle(node)
+
+static func settle(node: GeometryInstance3D) -> void:
+	var want: float = float(node.get_meta(META_OWN_BIAS, 1.0)) * float(node.get_meta(META_DIAL_SHARE, 1.0)) * float(node.get_meta(META_RING_SHARE, 1.0))
+	if is_equal_approx(node.lod_bias, want):
+		return
+	node.lod_bias = want
+	var twin := node.get_node_or_null(TREE_SHADOW_TWIN) as GeometryInstance3D
+	if twin != null:
+		levels(twin, want)
 
 static func plan_of(node: Node3D) -> Rect2:
 	var plan: Rect2 = node.get_meta(META_PLAN, Rect2())
@@ -167,6 +182,12 @@ static func shadow_only(node: GeometryInstance3D) -> void:
 static func put_back(node: GeometryInstance3D, setting: Variant) -> void:
 	node.cast_shadow = int(setting) as GeometryInstance3D.ShadowCastingSetting
 
+static func batch(instances: MultiMesh, largest_scale: float) -> MultiMeshInstance3D:
+	var node := MultiMeshInstance3D.new()
+	node.multimesh = instances
+	levels(node, largest_scale)
+	return node
+
 static func tree(node: GeometryInstance3D, mode: String = "") -> void:
 	if mode.is_empty():
 		mode = GraphicsSettings.live_tree_shadows()
@@ -178,9 +199,7 @@ static func tree(node: GeometryInstance3D, mode: String = "") -> void:
 		return
 	var twin: GeometryInstance3D
 	if node is MultiMeshInstance3D:
-		var many := MultiMeshInstance3D.new()
-		many.multimesh = (node as MultiMeshInstance3D).multimesh
-		twin = many
+		twin = batch((node as MultiMeshInstance3D).multimesh, node.lod_bias)
 	elif node is MeshInstance3D:
 		var one := MeshInstance3D.new()
 		one.mesh = (node as MeshInstance3D).mesh
@@ -283,11 +302,8 @@ class FarField extends RefCounted:
 		put(node, square, bias)
 
 	func put(node: GeometryInstance3D, now: Rect2, now_bias: float) -> void:
-		var own: float = float(node.get_meta(DrawReach.META_OWN_BIAS, 1.0))
 		var plan: Rect2 = plans.get(node.get_instance_id(), Rect2())
-		var want: float = own if now.intersects(plan, true) else own * now_bias
-		if not is_equal_approx(node.lod_bias, want):
-			node.lod_bias = want
+		DrawReach.set_share(node, DrawReach.META_RING_SHARE, 1.0 if now.intersects(plan, true) else now_bias)
 
 	func forget(node: GeometryInstance3D) -> void:
 		var id: int = node.get_instance_id()
@@ -302,9 +318,7 @@ class FarField extends RefCounted:
 
 	func leave(node: GeometryInstance3D) -> void:
 		forget(node)
-		var own: float = float(node.get_meta(DrawReach.META_OWN_BIAS, 1.0))
-		if not is_equal_approx(node.lod_bias, own):
-			node.lod_bias = own
+		DrawReach.set_share(node, DrawReach.META_RING_SHARE, 1.0)
 		node.add_to_group(DrawReach.GROUP_FAR_NEW)
 
 static func field_keys(plan: Rect2) -> Array[Vector2i]:

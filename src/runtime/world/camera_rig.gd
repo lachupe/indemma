@@ -462,14 +462,12 @@ static func clear_for(low: bool) -> float:
 func held() -> bool:
 	return minf(keep_share, _keep_want.y) < 1.0 - HELD
 
-## Makes the distance the eye stands at the player's zoom: where the land holds the camera in (keep_share under 1), the
-## zoom becomes what is seen and the share 1, the eye left where it is.
 func drop_held() -> void:
 	if keep_share >= 1.0 or keep_share <= 0.0:
 		return
-	var share: float = keep_share
+	var share: float = clampf(closest() / maxf(camera.size, 0.001), keep_share, 1.0)
 	camera.size *= share
-	keep_share = 1.0
+	keep_share = minf(1.0, keep_share / share)
 	_keep_want.y = minf(1.0, _keep_want.y / share)
 	_keep_goal.y = minf(1.0, _keep_goal.y / share)
 	_keep_asking = 0.0

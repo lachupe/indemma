@@ -296,12 +296,10 @@ func speech(element: Dictionary) -> void:
 	if XmlStream.tag(element) in TAGS:
 		heard(AnsiText.plain(XmlStream.text(element)))
 
-## GMCP Comm.Channel.Text (MumeLink.channel_text): `text` is the line as MUME wrote it, or what was said alone, and
-## then `talker` is who said it.
 func channel_text(payload: Dictionary) -> void:
 	if str(payload.get("channel", "")).to_lower() in CHANNELS_LEFT_OUT:
 		return
-	heard(AnsiText.plain(str(payload.get("text", ""))), AnsiText.plain(str(payload.get("talker", ""))))
+	heard(AnsiText.plain(str(payload.get("text", ""))), str(payload.get("talker", "")))
 
 ## Reads MMapper.Comm.Group from `router`: a group tell is read from that package alone, not from the speech markup or GMCP
 ## text (ARCH.8 slice 6).
@@ -342,30 +340,38 @@ func call_heard(who: String, said: String) -> Dictionary:
 		return {}
 	call["who"] = GroupFrames.name_of(group.members[member]) if member != 0 else RoomChars.title({"name": RoomOccupants.match_name(who)})
 	call["leader"] = leader != 0 and member == leader
+	var answer: Reactions.Answer = reactions().answer(reaction_id(call))
+	if answer.off:
+		return {}
 	var key: String = "%s|%s|%s|%s" % [call["who"], call["call"], call["direction"], call["named"]]
 	var at: float = now()
 	if at - float(_recent.get(key, -INF)) < REPEAT_SECONDS:
 		return call
 	_recent[key] = at
-	show_call(call)
+	show_call(call, answer)
 	if names_one(call):
 		call["offer"] = offers.asked(hud, who, str(call["named"]), BANNER_SECONDS)
 	return call
 
+func reactions() -> Reactions:
+	return hud.reactions
+
+static func reaction_id(call: Dictionary) -> String:
+	return "call.%s.%s" % [call["call"], "leader" if bool(call["leader"]) else "member"]
+
 func names_one(call: Dictionary) -> bool:
 	return bool(call_of(str(call.get("call", ""))).get("names", false))
 
-## Who spoke and what they said, from a line as MUME writes it; empty where it is not such a line.
 static func split_line(text: String) -> Dictionary:
 	var plain: String = text.strip_edges()
 	var open_at: int = plain.find("'")
 	var close_at: int = plain.rfind("'")
 	if open_at > 0 and close_at > open_at:
 		var head: String = plain.substr(0, open_at).strip_edges()
-		for verb: String in [" tells the group", " tells you", " says", " yells", " shouts"]:
+		for verb: String in [LastTeller.TELLS_GROUP, " tells you", " says", " yells", " shouts"]:
 			var at: int = head.rfind(verb)
 			if at > 0 and at + verb.length() == head.length():
-				return {"who": head.substr(0, at), "said": plain.substr(open_at + 1, close_at - open_at - 1), "group": verb == " tells the group"}
+				return {"who": head.substr(0, at), "said": plain.substr(open_at + 1, close_at - open_at - 1), "group": LastTeller.is_group_tell(plain)}
 		return {}
 	# The emote that speaks: "Kazadoe (K) hallucinates:  DISENGAGE", "Adur says :  all out".
 	var colon: int = plain.find(":")
@@ -433,21 +439,39 @@ static func words_of(call: Dictionary) -> String:
 			said.append(part)
 	return "%s: %s" % [call["who"], " ".join(said)]
 
-func show_call(call: Dictionary) -> void:
-	if bool(call["leader"]):
-		banner.text = words_of(call)
-		banner_until = now() + BANNER_SECONDS
-	else:
-		line.text = words_of(call)
-		line_until = now() + BANNER_SECONDS
-	refresh_shown()
+func show_call(call: Dictionary, answer: Reactions.Answer) -> void:
+	reactions().ring(answer)
+	match answer.zone:
+		Reactions.BANNER:
+			show_banner(words_of(call), answer.colour)
+		Reactions.LINE:
+			show_line(words_of(call), answer.colour)
+		Reactions.NONE:
+			pass
+		_:
+			if hud != null:
+				hud.reaction_places.show(answer.zone, words_of(call), answer.colour)
 
 ## A line shown in the banner as a leader's call is, for BANNER_SECONDS (`#show banner TEXT`, FEAT.368: an action's
 ## zone). It shows only; nothing is sent.
-func show_banner(text: String) -> void:
+func show_banner(text: String, colour: String = "") -> void:
 	banner.text = text
 	banner_until = now() + BANNER_SECONDS
+	paint(banner, colour)
 	refresh_shown()
+
+func show_line(text: String, colour: String = "") -> void:
+	line.text = text
+	line_until = now() + BANNER_SECONDS
+	paint(line, colour)
+	refresh_shown()
+
+static func paint(label: Label, colour: String) -> void:
+	if colour.is_empty():
+		HudStyle.tint(label, &"warning")
+	else:
+		HudStyle.unfollow(label)
+		label.add_theme_color_override("font_color", HudStyle.told(colour, HudStyle.ink(label, &"warning")))
 
 ## The banner's words while it shows, else "".
 func banner_text() -> String:

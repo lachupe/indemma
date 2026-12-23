@@ -8,6 +8,7 @@
     python3 -m unittest tests.test_planes_tiles
 """
 import gzip
+import importlib
 import itertools
 import json
 import pickle
@@ -15,6 +16,7 @@ import sys
 import tempfile
 import time
 import unittest
+import uuid
 from pathlib import Path
 from unittest import mock
 
@@ -24,10 +26,10 @@ from bake.edge_land import land_cells_step, side_banks
 from bake.layout_rooms import stair_pieces
 from bake.people import people_pieces
 from bake.planes import planes_faces as pf
-from bake.shared import map_seed, paths
+from bake.shared import code_ran, map_seed, paths
 from bake.shared.world_io import WorldFolder
 from bake.surface import surface_bake, surface_io
-from bake.planes import planes_faces_stage, side_kinds
+from bake.planes import planes_faces_stage, planes_region, side_kinds
 
 
 class CourseLevels(unittest.TestCase):
@@ -83,7 +85,6 @@ class TileReport(unittest.TestCase):
         statements.write_text("{}", encoding="utf-8")
         box = {"west": -6, "east": 8, "south": -6, "north": 8}
         inputs = surface_bake.synthetic(box, rooms)
-        inputs["ledges"] = []
         inputs_path = root / "inputs.pkl"
         inputs_path.write_bytes(pickle.dumps(inputs))
         logs = []
@@ -152,6 +153,95 @@ class TileReport(unittest.TestCase):
         self.assertIn("step faces", first_tile)
         self.assertIn("step faces", second_tile)
         self.assertNotEqual(first_tile, second_tile)
+
+    def test_a_tile_solved_in_the_stages_process_changes_nothing_of_the_kept_world(self):
+        def kept(pc):
+            return {name: value.tobytes() if isinstance(value, np.ndarray) else value if isinstance(value, bytes) else json.dumps(value)
+                    for name, value in pc.keep.data.items()}
+
+        def watched(pc, C, key, inputs, descs, today):
+            before = kept(pc)
+            outcome = solve(pc, C, key, inputs, descs, today)
+            seen[key] = before, kept(pc), today
+            return outcome
+        seen, solve = {}, planes_region.run
+        with tempfile.TemporaryDirectory() as root, mock.patch.object(planes_region, "run", watched):
+            report = json.loads(self.run_stage(Path(root) / "one", 1.0, 1)[0])
+        self.assertEqual(sorted(seen), [tile["key"] for tile in report["tiles"]])
+        self.assertEqual(report["failed"], [])
+        for key, (before, after, (fine, water, _levels, runs)) in seen.items():
+            self.assertEqual(before, after, key)
+            self.assertIn("height_fine.bin", before)
+            self.assertEqual(json.loads(json.dumps(water)), water, "plain, as the file gives it back")
+            for land in (fine, runs):
+                with self.assertRaises(ValueError):
+                    land[0] = 0
+
+    def code_of(self, root, jobs):
+        with code_ran.step("planes_tiles_%d" % jobs) as run:
+            self.run_stage(root, 1.0, jobs)
+        return set(run.code())
+
+    def test_two_jobs_record_the_code_one_process_records(self):
+        with tempfile.TemporaryDirectory() as root:
+            one = self.code_of(Path(root) / "one", 1)
+            two = self.code_of(Path(root) / "two", 2)
+        self.assertIn("bake/planes/blade_census.py", one)
+        self.assertEqual(sorted(one - two), [])
+        self.assertEqual(sorted(two - one), ["bake/shared/tile_order.py"])
+
+
+class TileCode(unittest.TestCase):
+    """A forked tile and a window made ahead hand up the modules they only read a value of (code_ran.settle())."""
+
+    def setUp(self):
+        made = tempfile.TemporaryDirectory()
+        self.addCleanup(made.cleanup)
+        self.root = Path(made.name).resolve()
+        self.names = ["tilecode_%s_%s" % (part, uuid.uuid4().hex[:8]) for part in ("values", "tile")]
+        values, tile = self.names
+        (self.root / (values + ".py")).write_text("LIMIT = 4\n")
+        (self.root / (tile + ".py")).write_text("import %s\n\n\ndef solve(k):\n    return 'solved', k * %s.LIMIT, None, None, {}\n" % (values, values))
+        sys.path.insert(0, str(self.root))
+        self.addCleanup(self.drop)
+        self.tile = importlib.import_module(tile)
+        scratch = mock.patch.dict("os.environ", {"SCRATCH": str(self.root / "scratch")})
+        scratch.start()
+        self.addCleanup(scratch.stop)
+        self.files = sorted(name + ".py" for name in self.names)
+
+    def drop(self):
+        sys.path.remove(str(self.root))
+        for name in self.names:
+            sys.modules.pop(name, None)
+
+    def test_a_tile_solved_in_its_own_process(self):
+        done = {}
+        tiles = [((0, 7, 0, 7), 1), ((400, 407, 400, 407), 1)]
+        with code_ran.step("tiles", str(self.root)) as run:
+            planes_faces_stage.tiles_side_by_side(tiles, 2, self.tile.solve, lambda k, outcome, *_: done.update({k: outcome[1]}), 8)
+        self.assertEqual(done, {0: 0, 1: 4})
+        self.assertEqual(sorted(run.code()), self.files)
+
+    def windows(self):
+        folder = self.root / "windows"
+        folder.mkdir()
+        with (mock.patch.object(planes_faces_stage, "build_window", side_effect=lambda inputs, cells, whole: self.tile.solve(1)),
+              mock.patch.object(surface_bake, "window_state", lambda window: window[1]),
+              code_ran.step("windows", str(self.root)) as run):
+            ahead = planes_faces_stage.WindowsAhead(None, [((0, 7, 0, 7), 1)], 1, str(folder), None)
+            ahead.close(True)
+        return run, sorted(path.name for path in folder.glob("*.pkl"))
+
+    def test_a_window_made_ahead(self):
+        run, made = self.windows()
+        self.assertEqual(made, ["window-000.pkl"])
+        self.assertEqual(sorted(run.code()), self.files)
+
+    def test_a_window_whose_code_is_not_handed_up_is_left_to_the_tile(self):
+        with mock.patch.object(code_ran, "settle", side_effect=OSError("no spool")):
+            _run, made = self.windows()
+        self.assertEqual(made, [])
 
 
 if __name__ == "__main__":

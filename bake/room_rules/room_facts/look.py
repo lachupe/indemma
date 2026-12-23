@@ -6,7 +6,7 @@ import copy
 
 from bake.room_rules import wall_kits
 from bake.shared import vocab
-from bake.room_rules.room_facts import overlay as overlay_mod, sky as sky_mod, words
+from bake.room_rules.room_facts import overlay as overlay_mod, sky as sky_mod, trees, words
 
 MASONRY = ("natural", "worked", "hewn")
 FAMILY_OF_WALLS = {"dressed_stone": "worked", "rough_stone": "worked", "hewn_rock": "worked", "living_rock": "natural", "marble": "worked",
@@ -56,8 +56,17 @@ def cave(terrain):
     return terrain in ("TUNNEL", "CAVERN")
 
 
-def default_family(terrain, sky=""):
-    return "natural" if cave(terrain) and sky != "roofed" else "worked"
+def hollow(terrain, sky, up_a_tree):
+    return cave(terrain) and (up_a_tree or sky != "roofed")
+
+
+def hollow_room(w, rid):
+    terrain = w.catalogue.field(rid, "terrain", "FIELD")
+    return cave(terrain) and hollow(terrain, w.sky.look_sky(rid), w.up_a_tree(rid))
+
+
+def default_family(terrain, sky="", up_a_tree=False):
+    return "natural" if hollow(terrain, sky, up_a_tree) else "worked"
 
 
 def kit_base(kit):
@@ -103,6 +112,22 @@ def uncut_masonry(materials, description, masonry):
     if masonry == "natural" or not walls_said_uncut(materials, description):
         return masonry
     return UNCUT_SAID_WALLS[str(materials["walls"])]
+
+
+def named_walls(materials, name, terrain):
+    said = materials if isinstance(materials, dict) else {}
+    if str(said.get("walls", "")):
+        return materials
+    walls = ""
+    if words.rx("material_rule.LIVING_WOOD_NAMES").search(name):
+        walls = "living_wood"
+    elif terrain == "INDOORS" and words.rx("material_rule.TIMBER_NAMES").search(name):
+        walls = "timber"
+    if not walls:
+        return materials
+    how = dict(said.get("how")) if isinstance(said.get("how"), dict) else {}
+    how["walls"] = "name"
+    return dict(said, walls=walls, how=how)
 
 
 def wall_look(materials):
@@ -400,9 +425,12 @@ def resolve(catalogue, overlay, people, floors, rid):
         result.pop("culture", None)
     else:
         result["culture"] = builders
-    said = result.get("materials")
+    said = named_walls(result.get("materials"), name, terrain)
+    if said is not result.get("materials"):
+        result["materials"] = said
     kit = kit_for(str(result.get("culture", "")), str(said.get("state", "")) if isinstance(said, dict) else "",
-                  str(result.get("masonry", default_family(terrain, str(result.get("look_sky", result.get("sky", "")))))),
+                  str(result.get("masonry", default_family(terrain, str(result.get("look_sky", result.get("sky", ""))),
+                                                           cave(terrain) and trees.up_a_tree(catalogue, overlay, rid)))),
                   roofed(terrain, result), wall_look(said),
                   str(said.get("walls", "")) if isinstance(said, dict) else "")
     if cut_kit:

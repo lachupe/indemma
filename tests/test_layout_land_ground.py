@@ -79,6 +79,14 @@ class OnLand(unittest.TestCase):
         self.assertEqual(heights, [HIGH] * 9)
         self.assertEqual(ground_choice.lattice(layout, (16.0 * 80, 0.0), 4.0, 2), [0.0] * 4)
 
+    def test_a_house_model_stands_on_the_land_unless_its_floor_is_stated_built(self):
+        catalogue, layout = self.laid({"a": room("a", 2, 0, "INDOORS"), "b": room("b", 3, 0, "INDOORS")}, owned=[(2, 0), (3, 0)])
+        catalogue.props["house_floors"] = {"a": "res://a.tscn", "b": "res://b.tscn"}
+        layout.places.hand["b"] = {"built_floor": True}
+        self.assertEqual([ground_choice.house(catalogue, layout, r) for r in "ab"], [True, False])
+        self.assertEqual([ground_choice.built(layout, r) for r in "ab"], [False, True])
+        self.assertEqual([ground_choice.land_holds(layout, r) for r in "ab"], [True, False])
+
     def test_a_room_the_land_holds_stands_on_it_unless_built(self):
         _, layout = self.laid({"a": room("a", 2, 0, "FIELD"), "b": room("b", 3, 0, "INDOORS"), "c": room("c", 4, 0, "FIELD")},
                               owned=[(2, 0), (3, 0)])
@@ -99,6 +107,13 @@ class OnLand(unittest.TestCase):
         self.assertEqual(ground_choice.raise_of(layout, "a"), 0.0)
         self.assertEqual(ground_choice.baked_floor(layout, "b"), 0.0)
         self.assertTrue(ground_choice.is_fixed(layout, "a") and ground_choice.land_under_deck(layout, "a"))
+
+    def test_a_house_on_a_slab_stands_on_its_slab_and_one_without_the_bakes_word_on_the_land(self):
+        course = {"centre": [2, 0], "path": [[0, -24], [0, 24]], "width": 5.2}
+        _, layout = self.laid({"a": room("a", 2, 0, "INDOORS"), "b": room("b", 3, 0, "INDOORS"), "c": room("c", 4, 0, "INDOORS")}, owned=[(2, 0), (3, 0)])
+        plate = {"f": 9.5, "c": [2, 0], "channel": course}
+        layout.ground.land.surface.plates.update({"a": {**plate, "slab": True}, "b": {**plate, "built_floor": True}, "c": plate})
+        self.assertEqual([ground_choice.room_floor(layout, r) for r in "abc"], [9.5, 0.0, 0.0])
 
     def test_a_room_in_a_reach_stands_at_its_level(self):
         water = ([{"id": 1, "level": 0.5}, {"id": 2, "level": 1.75}], [[0, 0, 1, 2]])

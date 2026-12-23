@@ -409,22 +409,26 @@ static func gather_some(state: Dictionary, until: int) -> bool:
 	var origin: Vector3i = state["origin"]
 	var rooms: Array = state["rooms"]
 	var sockets := BuildingIndex.resolved(catalogue, "sockets")
+	var houses := BuildingIndex.standing(catalogue)
 	var holes: Array[Dictionary] = state["holes"]
 	var under: Array[String] = state["under"]
 	var wedges: Array[Dictionary] = state["wedges"]
 	var kinds: Dictionary = state["kinds"]
 	var counts: Dictionary = state["counts"]
 	var looking_out: Dictionary = state["looking_out"]
+	var lands: FrameLandFile = FrameLandFile.of(catalogue)
 	var at: int = state["at"]
 	while at < rooms.size():
 		var id: String = rooms[at]
 		at += 1
-		if catalogue.drawn(id):
+		var known := catalogue.drawn(id)
+		if known or houses.has(id):
 			var sky: String = BakedRooms.look_sky(catalogue, id)
-			kinds[id] = sky
-			counts[sky] = counts.get(sky, 0) + 1
-			if sky == UNDERGROUND:
-				under.append(id)
+			if known:
+				kinds[id] = sky
+				counts[sky] = counts.get(sky, 0) + 1
+				if sky == UNDERGROUND:
+					under.append(id)
 			var rect: Rect2 = SurroundMesh.window_rect(layout.rect_of(id), origin)
 			var floor_y: float = RectIndex.room_transform(layout, id, space, origin).origin.y
 			var hole: Dictionary = {"rect": rect, "floor": floor_y, "sky": sky}
@@ -432,6 +436,8 @@ static func gather_some(state: Dictionary, until: int) -> bool:
 				var axis := RoomFloor.dry_span(catalogue, id)
 				if axis != Vector2.ZERO:
 					hole["dry_dike"] = axis
+			if bool(state["land"]) and lands.dike_under(space, id):
+				hole["over_dike"] = true
 			if (state["left"] as Dictionary).has(id):
 				hole["left_to_land"] = true
 			var apart: bool = false
@@ -460,7 +466,7 @@ static func gather_some(state: Dictionary, until: int) -> bool:
 				hole["sea"] = true
 				state["has_sea"] = true
 			holes.append(hole)
-			if overlay != null:
+			if overlay != null and known:
 				var resolved: Dictionary = overlay.resolve(catalogue, id)
 				if resolved.get("ceiling_unseen") == true and not (resolved.get("ceiling_rise") is float or resolved.get("ceiling_rise") is int):
 					hole["dark"] = true
@@ -742,9 +748,8 @@ func add_views(wanted: Array) -> void:
 		node.set_meta("tiles", tiles)
 		for batch: Variant in [ground.get("multimesh"), ground.get("tiles")]:
 			if batch is MultiMesh:
-				var part := MultiMeshInstance3D.new()
+				var part: MultiMeshInstance3D = DrawReach.batch(batch as MultiMesh, 1.0)
 				part.name = "World"
-				part.multimesh = batch
 				part.material_override = tiles
 				DrawReach.none(part)
 				node.add_child(part)

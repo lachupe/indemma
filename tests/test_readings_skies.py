@@ -5,14 +5,18 @@ Synthetic classes pin what each group writes, the hold on sky and environment un
 the SUNDEATH guard, the reading that no longer says so, and readings.json (Map Editing's A1) winning; the shipped layer
 is checked for what it holds since the user's decision of 2026-10-04: skies and environments, none for a room SKY_HELD
 keeps back, a note on every room. Also the Y.4 guard that keeps a tree
-out of any room under a roof or rock (bake/inputs/sky.py; bake/props/decide.py).
+out of any room under a roof or rock (bake/inputs/sky.py; bake/props/decide.py), over the baked overlay.var.
 """
 # reads: world
+import contextlib
 import gzip
+import io
 import json
 import os
 import sys
+import tempfile
 import unittest
+from unittest import mock
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
@@ -67,6 +71,26 @@ class Plan(unittest.TestCase):
         mm, index, readings, classes = setup()
         rooms, _ = rs.plan(mm, {}, index, readings, classes, {}, with_skies=True)
         self.assertEqual(rooms['k:2'], {'sky': 'underground', 'environment': 'interior', 'note': rooms['k:2']['note']})
+
+    def test_a_sunless_tunnel_up_a_tree_is_drawn_closed_and_keeps_its_sky(self):
+        def web(terrain, sun, **named):
+            mm, index, readings, _ = setup(sun=sun)
+            mm[1].update(name='A Tube of Webs', terrain=terrain)
+            rooms, report = rs.plan(mm, {}, index, readings, [{'id': 'S9', 'keys': ['k:1']}], {}, with_skies=True, **named)
+            return {f: v for f, v in rooms['k:1'].items() if f != 'note'}, rooms['k:1']['note'], report['counts']
+        kept = {'sky': 'open', 'up_a_tree': True}
+        for terrain in ('TUNNEL', 'CAVERN'):
+            said, note, _ = web(terrain, 'NO_SUNDEATH')
+            self.assertEqual(said, dict(kept, look_sky='roofed'), terrain)
+            self.assertIn('look only', note)
+        self.assertEqual(web('FOREST', 'NO_SUNDEATH')[0], kept)
+        self.assertEqual(web('TUNNEL', '')[0], kept)
+        self.assertEqual(web('TUNNEL', 'SUNDEATH')[0], kept)
+        self.assertEqual(web('TUNNEL', 'NO_SUNDEATH', looked=frozenset({'k:1'}))[0], kept)
+        with mock.patch.dict(rs.LID_WAITS, {'k:1': 'test'}):
+            said, _, count = web('TUNNEL', 'NO_SUNDEATH')
+        self.assertEqual(said, kept)
+        self.assertEqual(count['look_sky waits for a picture (LID_WAITS), A8'], 1)
 
     def test_sundeath_wins(self):
         mm, index, readings, classes = setup(sun='SUNDEATH')
@@ -132,10 +156,13 @@ class Shipped(unittest.TestCase):
         for key, entry in rooms.items():
             self.assertLessEqual(set(entry) - {'note'}, {'up_a_tree', 'sky', 'environment', 'look_sky'}, key)
             if 'look_sky' in entry:
-                self.assertIn(key, rs.LOOK_ONLY_KEYS, key)
-                self.assertNotIn('sky', entry, key)
-                self.assertNotIn('environment', entry, key)
                 self.assertIn('look only', entry['note'], key)
+                self.assertNotIn('environment', entry, key)
+                if 'sky' in entry:
+                    self.assertEqual((entry['sky'], entry['look_sky'], entry['up_a_tree']), ('open', 'roofed', True), key)
+                    self.assertNotIn(key, rs.LID_WAITS, key)
+                else:
+                    self.assertIn(key, rs.LOOK_ONLY_KEYS, key)
             self.assertGreater(len(set(entry) - {'note'}), 0, key)
             if entry == {'up_a_tree': False}:
                 continue
@@ -171,6 +198,81 @@ class SkyHeld(unittest.TestCase):
         self.assertNotIn('k:2', rooms)
         self.assertEqual(report['counts']['sky held by place (SKY_HELD), A2'], 1)
         self.assertEqual(report['counts']['sky held by place (SKY_HELD), A6'], 1)
+
+
+class Run(unittest.TestCase):
+    def setUp(self):
+        mm, index, readings, _ = setup()
+        keys = {i: k for k, i in index.items()}
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.out = os.path.join(folder.name, 'layer.json')
+        self.report = os.path.join(folder.name, 'report.json')
+        self.classes = os.path.join(folder.name, 'classes.json')
+        self.joined = os.path.join(folder.name, 'joined.jsonl')
+        with open(self.classes, 'w') as f:
+            json.dump([{'id': 'T2', 'keys': ['fp:0123456789ab']}, {'id': 'I4', 'keys': ['local:reading:2']}], f)
+        self.join(('fp:0123456789ab', 1, 'A Flet'), ('local:reading:2', 2, 'A Lake'))
+        for target, name, value in [(rs.rr, 'load', lambda path: mm), (rs.rr, 'by_key', lambda got: (keys, index)),
+                                    (rs.rr, 'stored_readings', lambda dirs: readings),
+                                    (rs.rr, 'text_hash', FakeRR.text_hash), (rs, 'decided_by', lambda path: {}),
+                                    (rs, 'looked_by', lambda path: frozenset())]:
+            patch = mock.patch.object(target, name, value)
+            patch.start()
+            self.addCleanup(patch.stop)
+
+    def join(self, *rows):
+        with open(self.joined, 'w') as f:
+            for key, i, name in rows:
+                f.write(json.dumps({'key': key, 'id': i, 'name': name}) + '\n')
+
+    def run_tool(self, *extra):
+        argv = ['readings_skies.py', '--map=map', '--classes=' + self.classes, '--out=' + self.out,
+                '--report=' + self.report, *extra]
+        printed = io.StringIO()
+        with mock.patch.object(sys, 'argv', argv), contextlib.redirect_stdout(printed):
+            rs.main()
+        return printed.getvalue()
+
+    def written(self):
+        with open(self.out) as f:
+            return json.load(f)['rooms']
+
+    def keep(self, rooms):
+        with open(self.out, 'w') as f:
+            json.dump({'rooms': rooms}, f)
+        with open(self.out, 'rb') as f:
+            return f.read()
+
+    def test_a_class_under_retired_keys_writes_todays_rooms(self):
+        self.run_tool()
+        self.assertEqual(self.written()['k:2']['sky'], 'underground')
+        self.assertIn('Y.8', self.written()['k:1']['note'])
+
+    def test_a_retired_key_whose_id_now_names_another_room_is_not_followed(self):
+        self.join(('local:reading:2', 2, 'Another Room'))
+        self.run_tool()
+        self.assertNotIn('k:2', self.written())
+
+    def test_a_run_that_would_drop_a_sky_writes_nothing_and_names_the_room(self):
+        before = self.keep({'k:2': {'sky': 'underground'}, 'k:9': {'sky': 'open', 'up_a_tree': False}})
+        with self.assertRaises(SystemExit) as refused:
+            self.run_tool()
+        self.assertIn('k:9', str(refused.exception))
+        self.assertIn('sky, up_a_tree', str(refused.exception))
+        self.assertNotIn('k:2', str(refused.exception))
+        with open(self.out, 'rb') as f:
+            self.assertEqual(f.read(), before)
+        self.assertFalse(os.path.exists(self.report))
+
+    def test_a_dry_run_names_the_rooms_too(self):
+        self.keep({'k:9': {'sky': 'open'}})
+        self.assertIn('k:9', self.run_tool('--dry-run'))
+
+    def test_a_drop_asked_for_is_written(self):
+        self.keep({'k:9': {'sky': 'open'}})
+        self.run_tool('--accept-drops')
+        self.assertNotIn('k:9', self.written())
 
 
 class TreesUnderARoof(unittest.TestCase):

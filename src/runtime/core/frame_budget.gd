@@ -754,7 +754,7 @@ func top_owners(frame_phases: Dictionary) -> Array:
 		top.append([entry[0], snappedf(TypedRead.int_val(entry[1]) / 1000.0, 0.01)])
 	return top
 
-func long_frame_usec() -> int:
+static func long_frame_usec() -> int:
 	if Engine.max_fps <= 0:
 		return LONG_FRAME_USEC
 	return maxi(LONG_FRAME_USEC, 1000000 / Engine.max_fps + LONG_FRAME_SLACK_USEC)

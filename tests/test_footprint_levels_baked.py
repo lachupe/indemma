@@ -1,24 +1,31 @@
 # tier: fast
-# reads: world
-import json
+"""The rule of the verify's check `footprint_levels` (step 7y): every world footprint has its level (bake/planes/footprint_levels.py)."""
 import os
+import sys
 import unittest
+from typing import ClassVar
 
-WORLD = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "world")
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+
+from bake.verification import world_rules  # noqa: E402
 
 
 class EveryWorldFootprintHasItsLevel(unittest.TestCase):
-    def test_the_bake_levelled_every_world_footprint(self):
-        with open(os.path.join(WORLD, "planes_faces.json"), encoding="utf-8") as handle:
-            report = json.load(handle)
-        self.assertIn("footprint_levels", report, "the bake made no footprint levels (bake/planes/footprint_levels.py)")
-        self.assertEqual(report["footprint_levels"]["unlevelled"], {}, "world footprints with no level: a bake defect")
-        with open(os.path.join(WORLD, "heights.json"), encoding="utf-8") as handle:
-            spaces = json.load(handle).get("spaces")
-        self.assertTrue(spaces, "heights.json holds no `spaces` levels")
-        self.assertEqual(sorted(report["footprint_levels"]["by"]), sorted(spaces))
-        self.assertEqual([sid for sid, entry in sorted(spaces.items()) if not isinstance(entry.get("meets"), list)], [],
-                         "spaces with no `meets` list (bake/planes/footprint_levels.py:meets)")
+    REPORT: ClassVar = {"by": {"space:a": "room", "space:b": "cells 1"}, "unlevelled": {}}
+    SPACES: ClassVar = {"space:a": {"level": 1.0, "meets": []}, "space:b": {"level": 2.0, "meets": ["1"]}}
+
+    def test_a_levelled_world(self):
+        self.assertEqual(world_rules.footprint_faults(self.REPORT, self.SPACES), [])
+
+    def test_a_footprint_with_no_level(self):
+        self.assertEqual(world_rules.footprint_faults(dict(self.REPORT, unlevelled={"space:c": "no room"}), self.SPACES), ["space:c: no level"])
+        self.assertEqual(world_rules.footprint_faults(self.REPORT, {"space:a": self.SPACES["space:a"]}), ["space:b: in one of the two files"])
+        self.assertEqual(world_rules.footprint_faults(self.REPORT, dict(self.SPACES, **{"space:b": {"level": 2.0}})), ["space:b: no list of what it meets"])
+
+    def test_a_world_with_no_levels_at_all(self):
+        self.assertTrue(world_rules.footprint_faults(None, self.SPACES))
+        self.assertTrue(world_rules.footprint_faults(self.REPORT, {}))
 
 
 if __name__ == "__main__":

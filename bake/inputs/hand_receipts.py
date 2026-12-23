@@ -1,8 +1,8 @@
 """A hand row's receipt (FIX.832, Fable H2, registry row `hand.receipt`): every hand row ends each bake with exactly one answer.
 
     note(book, file, row, field, verdict, why="")    # the one writer: a reader of a hand row calls it where it uses the row
-    write(folder, book)                               # data/world/hand_receipts.json (the bake's write stage, or release step 7s)
-    put_book(store, book, stage) / book_of(reader, stage)   # the story's book as a piece, world bake to release step 7s
+    write(folder, book)                               # hand_receipts.json: in a release step 8w alone, else the world bake's write stage
+    put_book(store, book, stage) / book_of(reader, stage)   # the book as a piece: the story's for release step 7s, then its own (SIDES) for 8w
     elevation_receipts(book, entries, floors)         # the rooms' `elevation` lines, after the story's floors are read back
     set_in_receipts(book, raw, results)               # the heights' `set_in` statements
     ROOM_FIELD_ANSWERS / room_field_rows(layers, field)   # how each room field of a hand line is answered (FIX.1294), and its lines
@@ -12,12 +12,15 @@ A receipt is (file, row, field) -> {verdict, why}: `taken` (applied as written),
 reader cannot apply is `moved` or `waiting` with the reason, and the after-bake check (Fable's test 2) compares the hand layers' rows and
 fields with the receipts. The book is a plain dict kept in the story (bake/land/story.py story_begin()), so a stage snapshot keeps it.
 
+The way lines (FIX.1297) are noted at release step 8w from the finished records (bake/ways/way_receipts.py): an incremental bake decides only the
+woken rooms, the book answers every line. A `way_models` line is `taken` where its way stands and carries it; whether the model is drawn is
+the game's choice (tests/hand_edits_hold_smoke.gd looks at the drawn world).
+
 Slice a (UI Fixes): the rooms' `elevation` (layout_hand.json, readings.json) and the heights' `set_in` statements. Slices b and c
 (the models, the door and side fields) note theirs here too; the Godot stages hand theirs in through their own record's `hand` section.
 """
 from __future__ import annotations
 
-import datetime
 import json
 import os
 
@@ -25,21 +28,26 @@ from bake.shared import hand_layer_files
 
 VERDICTS = ("taken", "moved", "waiting", "dropped")
 FILE = "hand_receipts.json"
+SIDES = "sides"
 ANSWER_KINDS = ("receipt", "held", "words", "open")
 ROOM_LAYERS = ("layout", "readings")
 HOLD_SMOKE = "tests/hand_edits_hold_smoke.gd"
-HOUSES, DOORS, WAYS, LOOKS, LAND, PROPS = "FIX.1295", "FIX.1296", "FIX.1297", "FIX.1298", "FIX.1299", "FIX.1300"
+WAY_RECEIPTS = "bake/ways/way_receipts.py"
+HOUSES, DOORS, SPACES, LOOKS, LAND, PROPS = "FIX.1295", "FIX.1296", "FIX.1301", "FIX.1298", "FIX.1299", "FIX.1300"
 ROOM_FIELD_ANSWERS = {
     "elevation": ("receipt", "bake/land/story.py"),
-    **{field: ("held", HOLD_SMOKE) for field in ("position", "local", "size", "boundaries", "side_kinds", "suppress", "hand")},
+    **{field: ("held", HOLD_SMOKE) for field in ("position", "local", "size", "instance_grade", "boundaries", "side_kinds", "suppress", "hand")},
     "note": ("words", "a note for people: applies nothing"),
     "server_id": ("words", "names the room: applies nothing"),
     "fingerprints": ("words", "names the room: applies nothing"),
     **{field: ("open", HOUSES) for field in ("house_model", "house_inside", "house_in_place", "built_floor", "building", "elven_roof",
                                              "complex")},
     **{field: ("open", DOORS) for field in ("door_looks", "door_sizes", "door_leaves", "one_sided_doors", "masonry", "materials")},
-    **{field: ("open", WAYS) for field in ("way_models", "ways", "climb", "path_course", "trodden", "road_style", "streets",
-                                           "up_a_tree")},
+    "dressed": ("held", "tests/test_dressed_rooms_baked.py"),
+    "roof_state": ("held", "tests/test_hand_roofs.py"),
+    "climb": ("open", SPACES),
+    **{field: ("receipt", WAY_RECEIPTS) for field in ("way_models", "ways", "path_course", "trodden", "road_style", "streets",
+                                                      "up_a_tree")},
     **{field: ("open", LOOKS) for field in ("sky", "look_sky", "lamp", "environment", "culture", "region", "biome", "ground_color",
                                             "palette", "saturation", "mist", "particles", "ground_cover", "looks_out", "gloom", "eyes",
                                             "cobwebs", "curated", "ceiling_rise", "ceiling_hall", "ceiling_unseen", "dome")},
@@ -85,7 +93,7 @@ def write(folder, book):
     """`folder`/hand_receipts.json: every receipt of the bake and the counts by field and verdict."""
     path = os.path.join(folder, FILE)
     with open(path, "w", encoding="utf-8") as handle:
-        json.dump({"schema": 1, "made": datetime.date.today().isoformat(), "tool": "bake/inputs/hand_receipts.py",
+        json.dump({"schema": 1, "tool": "bake/inputs/hand_receipts.py",
                    "what": "FIX.832: every hand row's answer in this bake, (file, row, field) -> verdict (taken, moved, waiting, dropped) and why",
                    "counts": counts(book), "receipts": receipts(book)}, handle, separators=(",", ":"))
         handle.write("\n")
@@ -97,7 +105,8 @@ def book_kind(stage):
 
 
 def put_book(store, book, stage):
-    """The story's book of world bake stage `stage` as one piece (release step 7s answers the hand lines' sides in it and writes the file)."""
+    """The book as one piece, for the step that answers the next lines in it: the story's of world bake stage `stage` for release step 7s, the
+    one with the sides answered (SIDES) for step 8w, which answers the ways and writes the file."""
     with store.tx() as tx:
         tx.put(book_kind(stage), "book", book, "land." + stage)
 
@@ -105,7 +114,7 @@ def put_book(store, book, stage):
 def book_of(reader, stage):
     book = reader.get(book_kind(stage), "book")
     if book is None:
-        raise LookupError("no %s piece in the store: the world bake of stage %s has not put its receipt book" % (book_kind(stage), stage))
+        raise LookupError("no %s piece in the store: the step before has not put its receipt book" % book_kind(stage))
     return book
 
 

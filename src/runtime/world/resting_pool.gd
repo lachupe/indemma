@@ -68,15 +68,16 @@ func wake(id: String) -> void:
 		window.retire(old)
 		window.erase_view(id)
 		local_spaces.settle_inside(id)
-	window.views[id] = view
+	window.show_view(id, view)
 	if view.plan_pending:
 		window.plans.finish(view)
+	DialFollow.arrive(window, view)
 	view.visible = window.details_shown and not local_spaces.under_shell(view.id)
 	view.fade_pass = -1
 	wall_fade.look_again(id, view)
 	if view.ceiling != null:
 		view.set_ceiling(roofing.ceilings)
-	elif roofing.ceilings and view.sky != BakedRooms.OPEN:
+	elif roofing.ceilings and view.ceiled:
 		roofing.ceilings_pending.append(id)
 	woken_count += 1
 	if view.rung == RoomRung.PROPS:

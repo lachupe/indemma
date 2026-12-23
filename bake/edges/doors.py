@@ -5,9 +5,11 @@ import os
 
 from bake.shared import exit_rule, vocab
 from bake.shared.common import PROJECT
+from bake.edges import hand_entrances
 from bake.room_rules.room_facts import presentation as p
 from bake.room_rules.room_facts import reads, words
 from bake.room_rules.room_facts.catalogue import OPPOSITE, SIDES
+from bake.room_rules.room_facts.layout import WORLD
 from bake.room_rules.room_facts.world import kind_of, side_of
 from bake.room_rules.side_records import boundary, door_models as house_models
 from bake.shared import code_ran
@@ -89,6 +91,28 @@ def hand_face_secret(step, rid, side):
         if other in step.catalogue.rooms and hand_one_sided(step.resolve(other), (side + 2) % 4):
             return -1
     return 0
+
+
+def hand_opened(step, rid, side, other):
+    direction = SIDES[side]
+    layout = step.layout
+    spaces = {str(found.get("space", "")) for found in layout.portals(rid) if str(found.get("dir", "")) == direction}
+    spaces.update(layout.space_of(room) for room in (rid, other) if room in step.catalogue.rooms)
+    return any([hand_entrances.stated_open(space, rid, direction) for space in sorted(spaces - {"", WORLD})])
+
+
+def hand_open(step, rid, side):
+    if rid not in step.catalogue.rooms or side < 0 or side > 3:
+        return False
+    other = p.far_end(step, rid, SIDES[side])
+    if hand_opened(step, rid, side, other):
+        return True
+    return other in step.catalogue.rooms and other != rid and step.layout.frame_of(other) == step.layout.frame_of(rid) \
+        and hand_opened(step, other, (side + 2) % 4, rid)
+
+
+def hand_open_through(step, faces):
+    return all(hand_open(step, rid, SIDES.index(direction)) for rid, direction in faces if rid and direction in SIDES)
 
 
 def one_sided_face(step, rid, side):
@@ -432,8 +456,9 @@ class Doors:
         for rid, direction in ((a, dir_a), (b, dir_b)):
             own = c.exits_of(rid).get(direction, {}) if rid else {}
             hidden = hidden or (p.visible_exit(own) and "HIDDEN" in own.get("door_flags", ()))
+        covered = hidden and not hand_open_through(step, ((a, dir_a), (b, dir_b)))
         made = {"flags": flags, "names": names, "called": called, "named": named, "family": family, "look": look,
-                "secret": p.secret_door(entry), "cover": cover_of(look, named) if hidden else "", "face": "a" if face == a else "b",
+                "secret": p.secret_door(entry), "cover": cover_of(look, named) if covered else "", "face": "a" if face == a else "b",
                 "size": float(boundary.stated_side(step, "door_sizes", face, side, other, 1.0))}
         if look == "growth" or family == "growth":
             made["growth"] = growth_look(step, a, SIDES.index(dir_a), named)
@@ -509,6 +534,10 @@ class Doors:
     def door_words(self, rid, direction, far):
         return [door_read(self.step, rid, direction), door_read(self.step, far, OPPOSITE[direction]) if far else {}]
 
+    def plain_door(self, rid, direction, to):
+        own = self.step.catalogue.exits_of(rid).get(direction, {}) if rid in self.step.catalogue.rooms else {}
+        return p.visible_exit(own) and to in own.get("outgoing", ()) and "DOOR" in own.get("flags", ()) and not self.face_secret(rid, direction)
+
     def look_facts(self, rid, direction):
         from bake.edges import door_look, kit_face
         from bake.room_rules.room_facts import look as look_rules
@@ -535,8 +564,9 @@ class Doors:
                 "hedge_gate": kind == "hedge" and bool(boundary.side_style(step, rid, side, beside, kind, step.land).get("gate", False)),
                 "plug": boundary.boulder_door(step, rid, side, beside), "log_big": log_big(step, rid, beside),
                 "faces": door_faces(step, rid, side, named), "model": door_model(named), "reading": reading,
-                "words": self.door_words(rid, direction, ""), "seen_gate": seen_gate(step.resolve(rid), side),
+                "words": self.door_words(rid, direction, far), "far_door": self.plain_door(far, OPPOSITE[direction], rid), "seen_gate": seen_gate(step.resolve(rid), side),
                 "city_gate": str(portal.get("piece", portal.get("icon", ""))) in door_look.CITY_PIECES,
+                "hand_open": hand_open(step, rid, side),
                 "stated_open": bool(held.get("secret", False)) and str((step.resolve(rid).get("boundaries") or {}).get(direction, "")) == "none"}
 
     def look_of_face(self, rid, direction):
@@ -564,12 +594,27 @@ class Doors:
             door["entry"] = entry
         return door
 
-    def looked(self, edge):
+    def covers(self, edge):
+        if edge["dir_a"] not in SIDES or not edge["discovery"].get("secret", False):
+            return {}
+        faces = (("a", edge["a"], edge["dir_a"]), ("b", edge["b"], edge["dir_b"]))
+        return {"covered_" + f: bool(edge["discovery"].get("secret_" + f, False)) and not self.look_of_face(rid, direction).get("described", False)
+                for f, rid, direction in faces if rid}
+
+    def looked(self, edge, covers):
         if not edge["door"] or edge["passage"] == "vertical":
             return edge["door"]
         face_b = str(edge["door"].get("face", "a")) != "a"
+        faces = ((edge["a"], edge["dir_a"]), (edge["b"], edge["dir_b"]))
+        opened = [bool(rid) and direction in SIDES and hand_open(self.step, rid, SIDES.index(direction)) for rid, direction in faces]
+        if opened[face_b] and faces[not face_b][0] and not opened[not face_b]:
+            face_b = not face_b
+        chosen, other = ("b", "a") if face_b else ("a", "b")
+        both = edge["discovery"].get("secret_a", False) and edge["discovery"].get("secret_b", False)
+        if both and covers.get("covered_" + chosen, False) and not covers.get("covered_" + other, True) and not opened[not face_b]:
+            face_b = not face_b
         rid = edge["b"] if face_b else edge["a"]
-        door = dict(edge["door"])
+        door = dict(edge["door"], face="b" if face_b else "a")
         door.update(self.look_of_face(rid, edge["dir_a"] if rid == edge["a"] else edge["dir_b"]))
         return door
 

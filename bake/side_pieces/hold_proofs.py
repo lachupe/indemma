@@ -8,7 +8,7 @@ TAKEN_OFF = ("building", "storey", "portal")
 SPANS, MODEL, TWIN, COVERED, WAY, OPEN_BY, DRAWER = "spans", "model", "twin", "covered", "way", "open_by", "drawer"
 HOLD_PROOFS = {"icon": SPANS, "gem": SPANS, "mouth": SPANS, "model": MODEL, "twin": TWIN, "stretch": COVERED,
                "open": WAY, "knob": WAY, "aloft": WAY, "ring": WAY, "over_wall": WAY, "small_room": WAY,
-               "unstated": OPEN_BY, "sea_cliff": OPEN_BY, "fall_air": OPEN_BY, "drop": OPEN_BY,
+               "unstated": OPEN_BY, "sea_cliff": OPEN_BY, "fall_air": OPEN_BY, "drop": OPEN_BY, "gate_tower": OPEN_BY,
                "bridge": SPANS, "miniature": DRAWER}
 HOLD_TICKETS = {}
 OPEN_HELD = "open"
@@ -47,6 +47,14 @@ def open_air(terrain, sky=None):
     """Whether a room of `terrain` (and frame row `sky`, where known; else built terrain is roofed) is under the open sky in natural terrain: its
     side with no exit is the land's (the frame's land, the open world; the user's rule: no kit walls on the open world grid)."""
     return (sky if sky is not None else "roofed" if terrain in BUILT_TERRAIN else "open") == "open" and terrain not in BUILT_TERRAIN
+
+
+def bare_in_air(e, rid, terrain):
+    """Whether edge `e`'s side of room `rid` is the open land's with no wall of its own: the room is natural ground (open_air() of its `terrain`), or
+    the edge bake calls the face outdoors (`outdoors_a`/`outdoors_b`, KitFace.outdoors(): a room MMapper calls INDOORS that no building
+    walls in) and gives it no kit facts. The one answer the model hold asks (side_small.model_unseen())."""
+    face = "a" if rid == e.get("a") else "b"
+    return open_air(terrain) or (bool(e.get("outdoors_" + face)) and not e.get("kit_" + face))
 
 
 def model_shown(kind, beside=False):

@@ -638,34 +638,7 @@ func owns(cell: Vector2i) -> bool:
 
 ## The fine grid and heights.json, where world.json names a "height_fine" and the files are there and fit the box; else
 ## `fine` stays null (and `fine_error` says why a named grid was left), so the game reads height.bin as before.
-## The ledges the bake planned on its own land and notched into the grid (data/world/ledges.json, tools/world_bake.py): "a|b" (the two
-## rooms in order) -> the course, world units. The client draws these and plans no ledge of its own (GroundWays.between(),
-## fix10 round 4: a ledge planned again at load stood on land notched for another course). `ledges_shipped` says the file was read.
-var ledges: Dictionary = {}
-var ledges_shipped: bool = false
-
-func load_ledges(folder: String) -> void:
-	ledges = {}
-	ledges_shipped = false
-	var path: String = folder.path_join(BakeFolder.LEDGES)
-	if not WorldPack.exists(path):
-		return
-	var parsed: Variant = WorldPack.read(path)
-	if not parsed is Dictionary or not (parsed as Dictionary).get("ledges") is Array:
-		return
-	for entry: Variant in (parsed as Dictionary)["ledges"]:
-		if not entry is Dictionary:
-			continue
-		var rooms: Array = ((entry as Dictionary).get("rooms", []) as Array).duplicate()
-		rooms.sort()
-		var course := PackedVector3Array()
-		for p: Variant in (entry as Dictionary).get("course", []):
-			course.append(Vector3(float(p[0]), float(p[1]), float(p[2])))
-		ledges["|".join(PackedStringArray(rooms))] = course
-	ledges_shipped = true
-
 func load_fine(folder: String) -> bool:
-	load_ledges(folder)
 	fine = null
 	fine_info = {}
 	room_heights = {}
@@ -732,7 +705,7 @@ func load_land_cells(folder: String) -> bool:
 
 func load_side_banks(folder: String) -> bool:
 	side_banks = null
-	var banks_path: String = WorldPack.twin_of(folder.path_join(LandRead.SIDE_BANKS))
+	var banks_path: String = WorldPack.twin_of(folder.path_join(BakeFolder.SIDE_BANKS))
 	if not WorldPack.exists(banks_path):
 		error = "%s: no side banks (no %s; bake/edge_land/side_banks.py, FEAT.586)" % [folder, banks_path.get_file()]
 		return false
@@ -750,32 +723,6 @@ func inflate(path: String, size: int) -> PackedByteArray:
 	if bytes.is_empty():
 		error = "Cannot read %s, or it does not inflate to the %d bytes world.json says" % [path, size]
 	return bytes
-
-## Whether this surface was baked for the map `catalogue` holds: most of the rooms the bake stood on
-## (world.json's anchors, one for each named place) stand at the same cells under the same names, found
-## by id or by name at the cell. A made-up map, or another world, gets no land. A surface baked before
-## the anchors existed fits any map.
-func fits(catalogue: MapCatalogue) -> bool:
-	if not loaded or catalogue == null:
-		return false
-	var anchors: Array = info.get("anchors", [])
-	if anchors.is_empty():
-		return true
-	var found: int = 0
-	for anchor: Variant in anchors:
-		if not anchor is Dictionary:
-			continue
-		var id: String = str(anchor.get("room", ""))
-		var cell := Vector3i(int(anchor.get("x", 0)), int(anchor.get("y", 0)), 0)
-		var name: String = str(anchor.get("name", ""))
-		if catalogue.rooms.has(id) and str(catalogue.rooms[id]["name"]) == name and catalogue.coordinate(id) == cell:
-			found += 1
-			continue
-		for other: String in catalogue.layout.rooms_at(MapLayout.WORLD, cell):
-			if str(catalogue.rooms[other]["name"]) == name:
-				found += 1
-				break
-	return found * 10 >= anchors.size() * 7
 
 ## Makes the textures, once: on the main thread.
 func textures() -> void:
@@ -922,7 +869,7 @@ static func input_files(land_dir: String) -> PackedStringArray:
 				seen[twin_name] = true
 	for name: String in BakeFolder.NAMED:
 		add_name.call(name)
-	for name: String in [LandCellFacts.FILE, LandRead.SIDE_BANKS]:
+	for name: String in [LandCellFacts.FILE, BakeFolder.SIDE_BANKS]:
 		add_name.call(name)
 	var seen_docs: Dictionary = {}
 	var world_doc_path: String = land_dir.path_join(BakeFolder.WORLD)

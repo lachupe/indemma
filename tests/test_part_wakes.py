@@ -1,3 +1,5 @@
+import os
+import tempfile
 import unittest
 import unittest.mock
 from types import SimpleNamespace
@@ -106,3 +108,36 @@ class StepsKeepPartTokensTest(unittest.TestCase):
             _record, read = transform_rooms.one(world, "1")
         self.assertEqual(read, sorted([PART, "room_a"]))
         self.assertEqual(transform_rooms.STEP.PARTS, (transform_rooms.READS,))
+
+    def test_rooms_read_a_place_s_record_and_wake_when_it_moves(self):
+        from bake.rooms import transform_rooms
+        from bake.shared.store import Store
+        from tests.test_room_facts import BASE, put_layout, write_map, write_project
+        with tempfile.TemporaryDirectory(prefix="rooms_space_") as folder:
+            path, project = os.path.join(folder, "map"), os.path.join(folder, "project")
+            write_map(path, BASE)
+            write_project(project)
+            store = Store(os.path.join(folder, "pieces.sqlite"))
+            try:
+                put_layout(store, path)
+                with store.tx() as tx:
+                    tx.put("layout_space", "space:town", {"icon": "town"}, "layout_rooms")
+                    tx.refresh_index(transform_rooms.READS, iter)
+                with unittest.mock.patch.dict(transform_rooms.RUN, {"map": path}):
+                    for local in (False, True):
+                        with store.tx() as tx:
+                            made = transform_rooms.world_of(tx, SimpleNamespace(notes={}, project=project), local=local)
+                            with unittest.mock.patch("bake.room_rules.room_facts.facts.room_of", side_effect=lambda w, rid: {"icon": w.layout.space("space:town").get("icon")}):
+                                rid = min(made.catalogue.rooms, key=int)
+                                record, read = transform_rooms.one(made, rid)
+                            self.assertEqual(record, {"icon": "town"})
+                    key = made.catalogue.keys[rid]
+                    with store.tx() as tx:
+                        tx.put(transform_rooms.READS, key, read, transform_rooms.NAME)
+                    with store.tx() as tx:
+                        tx.refresh_index(transform_rooms.READS, iter)
+                        woken = transform_rooms.wakes([("layout_space", "space:town")], tx, SimpleNamespace(notes={}))
+                self.assertEqual(woken, {key})
+            finally:
+                store.close()
+        self.assertIn("layout_space", transform_rooms.INPUTS)

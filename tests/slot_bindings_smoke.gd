@@ -58,8 +58,14 @@ func run() -> void:
 	fight.bind(keys, null, null, skills, app.hud.spell_buttons, app.combat.targets, SessionGate.playing_when(playing))
 	await settle()
 
-	for number: int in [1, 5, 12]:
-		check(not keys.chords_of(FightKeys.slot_command(number)).is_empty(), "slot %d has a key" % number)
+	for number: int in range(1, FightKeys.last_slot(fight.rows) + 1):
+		check(keys.chords_of(FightKeys.slot_command(number)).is_empty(), "slot %d ships with no key" % number)
+	skills.refresh()
+	check(skills.empties.all(func(empty: Button) -> bool: return (empty.get_node("Face") as ActionButtons.Face).hint.is_empty()),
+		"and an empty cell shows none")
+	typed("#bind 1=#slot 1")
+	typed("#bind F2=#slot 2")
+	await settle()
 
 	# A skill put on a slot, as the picker puts it.
 	# Every cell emptied by its place: since FIX.238 (0b822183d) put(place, "") empties that very cell in cells mode
@@ -76,10 +82,10 @@ func run() -> void:
 
 	# The key on the cell.
 	skills.refresh()
-	var face: ActionButtons.Face = skills.faces["bandage"]
-	check(face.corner and face.hint == keys.hint("#slot 1"), "the cell shows its slot's key in the corner: '%s'" % face.hint)
+	var face: ActionButtons.Face = skills.faces[skills.place_named("bandage")]
+	check(face.corner and face.hint == "1", "the cell shows its slot's key in the corner: '%s'" % face.hint)
 	var empty_face: ActionButtons.Face = skills.empties[0].get_node("Face")
-	check(empty_face.hint == keys.hint("#slot 2"), "an empty cell shows its slot's key too: '%s'" % empty_face.hint)
+	check(empty_face.hint == "F2", "an empty cell shows its slot's key too: '%s'" % empty_face.hint)
 
 	# The Keys and aliases window.
 	typed("#unbind F5")
@@ -108,11 +114,11 @@ func run() -> void:
 	typed("#unbind 1")
 	await settle()
 	skills.refresh()
-	check(skills.faces["bandage"].hint == keys.hint("#slot 1") and not skills.faces["bandage"].hint.is_empty(),
-		"and the cell shows the key it has now: '%s'" % skills.faces["bandage"].hint)
+	check(skills.faces[skills.place_named("bandage")].hint == keys.hint("#slot 1") and not skills.faces[skills.place_named("bandage")].hint.is_empty(),
+		"and the cell shows the key it has now: '%s'" % skills.faces[skills.place_named("bandage")].hint)
 
 	app.queue_free()
 	await settle(2)
 	if not failed:
-		print("PASS: the slots are Bindings: defaults, keys on cells, the window, #bind and #slot")
+		print("PASS: the slots are Bindings: none shipped, keys on cells, the window, #bind and #slot")
 	end_test(1 if failed else 0)

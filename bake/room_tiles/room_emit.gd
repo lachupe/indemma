@@ -6,19 +6,14 @@ const GROUND: String = "ground"
 const TREES: String = "trees."
 const PROPS: String = "props"
 
-static func entry(catalogue: MapCatalogue, overlay: MapOverlay, id: String, knowledge: RecordingKnowledge, stored: Dictionary, plans: Dictionary = {}) -> Dictionary:
+static func entry(catalogue: MapCatalogue, overlay: MapOverlay, id: String, knowledge: RecordingKnowledge, stored: Dictionary) -> Dictionary:
 	knowledge.take()
 	var own: PackedByteArray = RoomTileKeys.overlay_digest(catalogue, overlay, id)
 	var ground: RoomFloor = RoomFloor.of(catalogue, overlay, id, knowledge)
 	var families: Dictionary = {}
-	var poses: PackedByteArray
-	if plans.has(id):
-		poses = plans[id]
-	else:
-		var plan: Dictionary = prop_plan(catalogue, overlay, id, ground)
-		if not plan.is_empty():
-			poses = var_to_bytes(plan)
-	if not poses.is_empty():
+	var plan: Dictionary = prop_plan(catalogue, overlay, id, ground)
+	if not plan.is_empty():
+		var poses: PackedByteArray = var_to_bytes(plan)
 		var hash_poses := HashingContext.new()
 		hash_poses.start(HashingContext.HASH_SHA256)
 		hash_poses.update(poses)
@@ -68,7 +63,7 @@ static func prop_plan(catalogue: MapCatalogue, overlay: MapOverlay, id: String, 
 			if item["anchor"] in ["wall", "floor"]:
 				var exact: Dictionary = PropPlan.anchored(item)
 				plan[item["id"]] = {"anchor": PropPlan.anchor_key(item), "slot": exact}
-				taken.append_array(PropPlan.footprints(PropNames.kinds().get(PropNames.kind_of(str(item["prop"])), {}), exact))
+				taken.append_array(PropPlan.footprints(PropNames.kind_row(PropNames.kind_of(str(item["prop"]))), exact))
 			continue
 		if not item.has("at"):
 			loose.append(item)
@@ -76,7 +71,7 @@ static func prop_plan(catalogue: MapCatalogue, overlay: MapOverlay, id: String, 
 		var fixed: Dictionary = PropPlan.pinned_slot(item["at"])
 		plan[item["id"]] = {"at": item["at"], "slot": fixed}
 		var kind: String = PropNames.kind_of(str(item["prop"]))
-		taken.append_array(PropPlan.footprints(PropNames.kinds().get(kind, {}), fixed))
+		taken.append_array(PropPlan.footprints(PropNames.kind_row(kind), fixed))
 	if loose.is_empty():
 		return plan
 	if ground == null:
@@ -86,14 +81,20 @@ static func prop_plan(catalogue: MapCatalogue, overlay: MapOverlay, id: String, 
 	var area: ActiveArea = null
 	var sides: Array[Dictionary] = []
 	var key: String = OverlayKeys.stable_key(catalogue, id)
-	for item: Dictionary in PropPlan.spaced_first(loose):
+	var read: Callable = TreeWords.reader(catalogue, id)
+	for item: Dictionary in NamedTrees.middle_first(PropPlan.spaced_first(loose), read):
 		var name: String = str(item["prop"])
-		var spec: Dictionary = PropNames.kinds().get(PropNames.kind_of(name), {})
-		if spec.is_empty() or item.has("on") or not PropNames.side_of(name).is_empty():
+		var spec: Dictionary = PropNames.kind_row(PropNames.kind_of(name))
+		if spec.is_empty() or item.has("on") or not PropNames.side_of(name).is_empty() or NamedTrees.names_none(item, read):
 			continue
 		spec = PropPlan.under_roof(spec, ground.sky, PropNames.appearance_of(name))
+		if sides.is_empty() and (str(spec.get("place", "edge")) in ["approach", "wall"] or TreeWords.is_one(item)):
+			for side: int in range(4):
+				sides.append(BakedEdges.closure_on(catalogue, id, side))
+		if TreeWords.is_one(item):
+			spec = NamedTrees.spec_of(spec, read.call(item), sides, NamedTrees.grown_by(catalogue.layout, id), NamedTrees.on_open_ground(catalogue, id))
 		var place: String = str(spec.get("place", "edge"))
-		if place not in ["approach", "corner", "quadrant", "edge", "wall"]:
+		if place not in ["approach", "corner", "quadrant", "edge", "wall"] and place not in NamedTrees.PLACES:
 			continue
 		if place == "wall" and BakedRooms.flag(catalogue, id, "cave"):
 			continue
@@ -104,14 +105,11 @@ static func prop_plan(catalogue: MapCatalogue, overlay: MapOverlay, id: String, 
 					vertical.append(direction)
 			var anchors: Dictionary = RoomAnchors.resolve(catalogue, overlay, id, vertical)
 			area = ActiveArea.of_room(PlayZone.of(catalogue, id), anchors, ground.facts.road_lines, BakedRooms.all_side_facts(catalogue, id),
-				ground.indoor and ground.terrain == "INDOORS").laid()
-		if sides.is_empty() and place in ["approach", "wall"]:
-			for side: int in range(4):
-				sides.append(BakedEdges.closure_on(catalogue, id, side))
+				ground.indoor and ground.terrain == "INDOORS", catalogue, id).laid()
 		var rng := RandomNumberGenerator.new()
 		rng.seed = PropPlan.slot_seed(key, item)
 		var start: int = rng.state
-		var pose: Dictionary = PropPlan.placement(spec, sides, area, taken, rng)
+		var pose: Dictionary = PropPlan.placement(spec, sides, area, taken, rng, PropPlan.wall_faces(catalogue.layout, id))
 		if not pose.is_empty():
 			plan[start] = pose
 			taken.append_array(PropPlan.footprints(spec, pose["slot"]))

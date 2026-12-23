@@ -383,7 +383,7 @@ static func obstacles_of(room: MapRoomView) -> Array[Vector3]:
 			var placed := holder as Node3D
 			if placed == null:
 				continue
-			var spec: Dictionary = PropNames.kinds().get(str(placed.get_meta("kind", "")), {})
+			var spec: Dictionary = PropNames.kind_row(str(placed.get_meta("kind", "")))
 			if spec.is_empty() or str(spec.get("place", "")) == "span":
 				continue
 			for spot: Vector3 in PropSlots.footprints(spec, {"position": placed.position, "yaw": placed.rotation.y}):

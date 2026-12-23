@@ -27,7 +27,7 @@ static func of(catalogue: MapCatalogue) -> BakedEdges:
 	if not catalogue.has_meta(HELD):
 		var made := BakedEdges.new()
 		made.attach(catalogue)
-		made.read(BakeFolder.in_map(catalogue, NAME))
+		made.read(MapBake.in_map(catalogue, NAME))
 		catalogue.set_meta(HELD, made)
 	var held: Object = catalogue.get_meta(HELD)
 	return held as BakedEdges
@@ -217,6 +217,16 @@ static func closure_on(catalogue: MapCatalogue, id: String, side: int) -> Dictio
 static func model_on(catalogue: MapCatalogue, room: String) -> String:
 	var ways: BakedEdges = of(catalogue)
 	return str(TypedRead.dict_of(ways.rows.head("models")).get(room, "")) if ways != null and ways.rows != null else ""
+
+static func plans_plots(catalogue: MapCatalogue) -> bool:
+	var ways: BakedEdges = of(catalogue)
+	return ways != null and ways.rows != null and ways.rows.has_head("plots")
+
+static func plots_on(catalogue: MapCatalogue) -> Array:
+	if catalogue == null or not (catalogue.has_meta(HELD) or WorldPack.exists(MapBake.in_map(catalogue, NAME))):
+		return []
+	var ways: BakedEdges = of(catalogue)
+	return TypedRead.arr_of(ways.rows.head("plots")) if ways.rows != null and ways.rows.has_head("plots") else []
 
 static func door_on(catalogue: MapCatalogue, id: String, side: int) -> Dictionary:
 	var ways: BakedEdges = of(catalogue)

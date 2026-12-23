@@ -40,6 +40,10 @@ static func open_map(map_path: String, opts: Options = null) -> Loaded:
 	loaded.overlay.seeding = opts.seeding
 	var catalogue: MapCatalogue = loaded.catalogue
 	var at: int = _begin(progress, "map")
+	var heights: String = TreeHeights.refused()
+	if not heights.is_empty():
+		push_error(heights)
+		return _failed(loaded, progress, "map", heights)
 	var counter: Callable = Callable()
 	if progress != null:
 		counter = func(read: int) -> void: progress.count("map", read)
@@ -65,18 +69,19 @@ static func open_map(map_path: String, opts: Options = null) -> Loaded:
 	elif progress != null:
 		progress.skip("land", "kept from the map loaded before in this run")
 	loaded.surface = surface
-	if surface.fits(catalogue):
+	if MapBake.fits(surface, catalogue):
 		loaded.land_inputs = LandInputsFile.new()
 		var refused: String = loaded.land_inputs.read_in(surface.bake_dir)
 		if not refused.is_empty():
 			return _failed(loaded, progress, "land", refused)
+		catalogue.land_inputs = loaded.land_inputs
 	at = _begin(progress, "layout")
 	var why: String = BakedWorld.lay(catalogue, loaded.overlay, surface)
 	if why.is_empty():
 		why = BakedEdges.of(catalogue).refused
 	if not why.is_empty():
 		return _failed(loaded, progress, "layout", why)
-	if surface.loaded and surface.fits(catalogue):
+	if surface.loaded and MapBake.fits(surface, catalogue):
 		SettledLand.settle(loaded.layout, surface)
 	_end(loaded, progress, "layout", "layout_ms", at, {"done": loaded.layout.frames.spaces.size()})
 	if opts.ground_prep.is_valid():

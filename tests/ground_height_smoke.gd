@@ -594,7 +594,7 @@ func part_e(map_path: String) -> void:
 	for id: String in catalogue.rooms:
 		index += 1
 		if index % step != 0 or layout.frame_of(id) != MapLayout.WORLD or layout.realised(id) or layout.storey_of(id) != 0 \
-				or layout.dims_of(id) != Vector2.ONE:
+				or layout.dims_of(id) != Vector2.ONE or bool((surface.plates.get(id, {}) as Dictionary).get("slab", false)):
 			continue
 		sample.append(id)
 		before[id] = layout.ground.room_floor(id)
@@ -678,6 +678,21 @@ func part_e(map_path: String) -> void:
 		surface.room_heights = {upstairs: {"floor": 91.25, "storey": layout.storey_of(upstairs)}}
 		check(is_equal_approx(layout.ground.baked_floor(upstairs), 91.25),
 			"and with one naming its storey, its floor is heights.json's (room %s, storey %d)" % [upstairs, layout.storey_of(upstairs)])
+	# A plate's floor is a slab where the bake says so (surface.json plates[].slab), never by the river under it alone.
+	var dry: String = ""
+	for id: String in sample:
+		if is_nan(layout.ground.reach_level(id)) and is_nan(surface.atop_floor(id)) and not surface.water_decks.has(id) and not surface.room_fixed.has(id):
+			dry = id
+			break
+	check(not dry.is_empty(), "a dry room on the land is in the sample")
+	if not dry.is_empty():
+		var kept_plates: Dictionary = surface.plates
+		var land_floor: float = layout.ground.baked_floor(dry)
+		surface.plates = {dry: {"f": land_floor + 7.5, "slab": true}}
+		check(is_equal_approx(layout.ground.baked_floor(dry), land_floor + 7.5), "a room on a slab stands on its plate's floor (room %s)" % dry)
+		surface.plates = {dry: {"f": land_floor + 7.5, "built_floor": true}}
+		check(is_equal_approx(layout.ground.baked_floor(dry), land_floor), "and without the bake's word on the land (room %s)" % dry)
+		surface.plates = kept_plates
 	# The floor meshes.
 	var vertices: int = 0
 	var worst: float = 0.0

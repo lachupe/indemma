@@ -371,4 +371,5 @@ static func warm() -> float:
 	sum += DrawnGround.room_deferred_at([hills, cut, 0.0, PackedFloat32Array(), edge], Vector2(-1.2, 0.7))
 	sum += RoomBorders.warm_sites()
 	sum += DressingPlan.warm()
+	sum += TreeWords.warm()
 	return sum

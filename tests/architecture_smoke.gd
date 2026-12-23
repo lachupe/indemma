@@ -55,6 +55,7 @@ const OWNERS: Dictionary[String, String] = {
 	"audio_player": "res://src/runtime/audio/sound_engine.gd",
 	"audio_server": "res://src/runtime/audio/sound_engine.gd",
 	"discovery_reach": "res://src/runtime/profile/discovery_policy.gd",
+	"round_mesh_new": "res://src/runtime/render/shape_library.gd",
 }
 const COUNTED_DIRS: Dictionary[String, Array] = {
 	"json_read": ["res://src/"], "json_parse_string": ["res://src/"], "json_write": ["res://src/"], "file_write": ["res://src/"],
@@ -68,6 +69,7 @@ const COUNTED_DIRS: Dictionary[String, Array] = {
 	"hud_director": ["res://src/runtime/hud/"],
 	"word_const": ["res://src/"], "terrain_literal": ["res://src/"], "regex_inline": ["res://src/"], "regex_new": ["res://src/"],
 	"room_text": ["res://src/"],
+	"round_mesh_new": ["res://src/"],
 	"map_bake_baking": ["res://src/", "res://tools/"],
 	"retired_ring_plank": ["res://src/runtime/"], "retired_side_blobs": ["res://src/runtime/rooms/room_sides.gd"], "gem_seat": ["res://src/runtime/world/gem_stand.gd"], "retired_gem_prop": ["res://src/"],
 	"retired_side_deciders": ["res://src/"],
@@ -165,6 +167,7 @@ const KINDS: Dictionary[String, String] = {
 	"regex_new": "RegEx\\.new\\(",
 	"net_casts": "\\b(?:int|float|bool)\\(\\s*\\(?\\s*(?:payload|fields|given|incoming|reply)\\b\\s*(?:as\\s+Dictionary\\s*\\)\\s*)?(?:\\.get\\(|\\[)",
 	"room_text": "get\\(\"name\", \"\"\\)\\) \\+ \"", "kit_side": "\\bkit_side\\(", "retired_side_blobs": "\\bShapeLibrary\\.make_sphere\\(", "gem_seat": "\\bPlacement\\.|\\bMapProps\\.seat\\(|\\bModelFooting\\.", "retired_gem_prop": "\\bamon_sul_crown_whole\\b",
+	"round_mesh_new": "\\b(?:SphereMesh|TorusMesh|CapsuleMesh|CylinderMesh)\\.new\\(",
 	"retired_side_deciders": "\\b(?:RoomTrees\\.build_canopy_boundary|RoomDoors\\.dress_free_gate|CaveKit\\.free_gate_segments|free_gate)\\(|\\bRoomHedges\\.TOWERING\\b|\\b(?:OLD_SMALL|OLD_FACELESS|small_side|faces_miniature|old_builder|OLD_CITY|OLD_NO_BAKE|OLD_NONE)\\b",
 	"retired_ring_plank": "\\bplank_door\\(|\\bPLANK_WALL\\b|\\bring_sides\\b|\\bLowWallRun\\.(?:build_gate|gate_of|gate_for)\\(|\\bPalisadeRing\\.(?:inside|baked)\\(|\\bring_across\\(|\\bbuild_wall_tower\\(|\\bWALL_TOWER\\b|\\bTown_Wall_(?:Stone_Module|Corner_Tower)\\b|\\b(?:HedgeRing|hedged_row|ringed_row)\\b",
 	"fake_link": "^\\s*(?:class\\s+\\w+\\s+)?extends\\s+MumeLink\\b",
@@ -537,36 +540,45 @@ func count_forwarders(counts: Dictionary) -> void:
 
 func count_all() -> Dictionary:
 	var patterns: Dictionary[String, RegEx] = {}
-	for kind: String in KINDS:
-		patterns[kind] = RegEx.create_from_string(bake_read_pattern() if kind == "bake_read" else map_bake_read_pattern() if kind == "map_bake_read" else KINDS[kind])
+	var in_text: Dictionary[String, RegEx] = {}
 	var counts: Dictionary = {}
 	for kind: String in KINDS:
+		var pattern: String = bake_read_pattern() if kind == "bake_read" else map_bake_read_pattern() if kind == "map_bake_read" else KINDS[kind]
+		patterns[kind] = RegEx.create_from_string(pattern)
+		in_text[kind] = RegEx.create_from_string("(?m)" + pattern)
 		counts[kind] = {}
 	for path: String in scripts() + family_files():
-		var text := FileAccess.get_file_as_string(path)
-		var number := 0
-		var found_gd: bool = path.begins_with("res://tools/found_gd/")
-		var family_only: bool = not path.begins_with("res://src/") and not (path.begins_with("res://tools/") and not found_gd and path.ends_with(".gd"))
-		for line: String in text.split("\n"):
-			number += 1
-			if line.strip_edges().begins_with("#"):
+		var text: String = FileAccess.get_file_as_string(path)
+		var lines: PackedStringArray = []
+		for kind: String in kinds_of(path):
+			if in_text[kind].search(text) == null:
 				continue
-			for kind: String in KINDS:
-				if family_only and kind != "space_family" and not (kind == REACH and path.ends_with(".gd")) \
-						and not (kind in TEST_KINDS and path.begins_with("res://tests/") and path.ends_with(".gd")) \
-						and not (kind == "map_bake_read" and (path.begins_with("res://bake/") or found_gd) and path.ends_with(".gd")):
-					continue
-				if OWNERS.get(kind, "") == path:
-					continue
-				if (OWNER_DIRS.get(kind, []) as Array).any(func(dir: String) -> bool: return path.begins_with(dir)):
-					continue
-				if COUNTED_DIRS.has(kind) and not (COUNTED_DIRS[kind] as Array).any(func(dir: String) -> bool: return path.begins_with(dir)):
-					continue
-				var hits := patterns[kind].search_all(line).size()
-				if hits > 0:
+			if lines.is_empty():
+				lines = text.split("\n")
+			for index: int in range(lines.size()):
+				var hits := patterns[kind].search_all(lines[index]).size()
+				if hits > 0 and not lines[index].strip_edges().begins_with("#"):
 					counts[kind][path] = int(counts[kind].get(path, 0)) + hits
-					note_where(kind, path, number, line)
+					note_where(kind, path, index + 1, lines[index])
 	return counts
+
+static func kinds_of(path: String) -> PackedStringArray:
+	var found_gd: bool = path.begins_with("res://tools/found_gd/")
+	var script: bool = path.ends_with(".gd")
+	var every: bool = path.begins_with("res://src/") or (path.begins_with("res://tools/") and not found_gd and script)
+	var begins: Callable = func(dir: String) -> bool: return path.begins_with(dir)
+	var counted: PackedStringArray = []
+	for kind: String in KINDS:
+		if not every and kind != "space_family" and not (script and (kind == REACH \
+				or (kind in TEST_KINDS and path.begins_with("res://tests/")) \
+				or (kind == "map_bake_read" and (path.begins_with("res://bake/") or found_gd)))):
+			continue
+		if OWNERS.get(kind, "") == path or (OWNER_DIRS.get(kind, []) as Array).any(begins):
+			continue
+		if COUNTED_DIRS.has(kind) and not (COUNTED_DIRS[kind] as Array).any(begins):
+			continue
+		counted.append(kind)
+	return counted
 
 static func bake_read_pattern(world: Variant = null) -> String:
 	if world == null:
@@ -588,13 +600,13 @@ func check_map_bake_read() -> void:
 	for line: String in ['const NAME: String = "cave_shell.bin"', 'WorldPack.cached(BakeFolder.folder().path_join("mouth_seats.json"))',
 			'"res://data/world/people.json"', 'JsonFile.read_quiet("res://data/world/room_notes.json.gz")', 'folder.path_join("edges.json.gz")']:
 		check(rx.search(line) != null, "map_bake_read counts %s" % line)
-	for line: String in ['const NAME: String = BakeFolder.CAVE_SHELL', 'BakeFolder.in_map(catalogue, BakeFolder.PEOPLE)', '"res://data/world/exits.json"',
+	for line: String in ['const NAME: String = BakeFolder.CAVE_SHELL', 'MapBake.in_map(catalogue, BakeFolder.PEOPLE)', '"res://data/world/exits.json"',
 			'"res://data/world/world.json"', '"my_people.json"']:
 		check(rx.search(line) == null, "map_bake_read leaves %s alone" % line)
 
 func check_bake_read() -> void:
 	var rx := RegEx.create_from_string(bake_read_pattern())
-	for line: String in ['var doc: String = folder.path_join("water.json")', 'trial.path_join("ledges.json")', 'path_join("heights.json")',
+	for line: String in ['var doc: String = folder.path_join("water.json")', 'trial.path_join("massifs.json")', 'path_join("heights.json")',
 			'folder.path_join("surface_mask.bin")', 'const DIR := "res://data/world"', '"res://data/world/world.json"',
 			'OS.get_environment("MUME_WATER")', 'OS.get_environment("MUME_WORLD_FINE")', 'OS.get_environment("MUME_SOMETHING_NEW")', 'OS.get_environment("INDEMMA_HEIGHTS")']:
 		check(rx.search(line) != null, "bake_read counts %s" % line)

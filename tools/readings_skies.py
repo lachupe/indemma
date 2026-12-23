@@ -12,7 +12,8 @@ tools/proofreading_rules.py's classes.json), the room's own `sky`, `environment`
   A5  the Blue Mountains' dwarven rooms (S14)                              sky underground
   A6  hollow trees and treehouses (I9, S13)                                sky roofed, environment interior
   A7  rooms on branches and in tree houses (T1, T2)                        up_a_tree
-  A8  Mirkwood's spider-web tunnels (S9, T3)                               sky open (the canopy a lighting hint), up_a_tree
+  A8  Mirkwood's spider-web tunnels (S9, T3)                               sky open (the canopy a lighting hint), up_a_tree; look_sky
+      roofed where the game says no sun comes and readings_places.json states no sky (closed_over(), FIX.1366)
 
 and, beyond the classes, `up_a_tree` for every other room with a current reading (ARCH.26, "the reading is the one
 source"): the reading's verdict, true or false, whatever its basis. The client reads it as what is said of the room
@@ -53,7 +54,11 @@ space rules too: run `found run` after regenerating (docs/current/map-knowledge.
 
   python3 tools/readings_skies.py [--map=$MUME_MAP] [--out=data/overlays/readings_skies.json]
       [--classes=<store>/readings-runs/proofreading/final/classes.json] [--report=<file.json>] [--dry-run]
-      [--hold-skies]
+      [--hold-skies] [--accept-drops]
+
+A run that would take a sky, an environment or up_a_tree from a room the file at --out holds writes nothing and names
+the rooms. A class key today's map does not know (a retired form, FIX.915) is followed by the MMapper id joined.jsonl,
+beside classes.json, holds for it.
 """
 import argparse
 import collections
@@ -68,6 +73,7 @@ from bake.shared import paths as store_paths  # noqa: E402
 
 LAYER = os.path.join(rr.ROOT, 'data', 'overlays', 'readings_skies.json')
 READINGS_LAYER = os.path.join(rr.ROOT, 'data', 'overlays', 'readings.json')
+PLACES_LAYER = os.path.join(rr.ROOT, 'data', 'overlays', 'readings_places.json')
 CLASSES = os.path.join(store_paths.readings_runs(), 'proofreading', 'final', 'classes.json')
 
 # The accepted groups (review.md A2-A8): the classes each takes and what it writes. `check` is the reading's verdict
@@ -84,6 +90,7 @@ GROUPS = {
     'A7': {'classes': ['T1', 'T2'], 'write': {'up_a_tree': True}, 'check': ('up_a_tree', [True])},
     'A8': {'classes': ['S9', 'T3'], 'write': {'sky': 'open', 'up_a_tree': True}, 'check': ('sky', ['canopy', 'open'])},
 }
+SAID = ('sky', 'look_sky', 'environment', 'up_a_tree')
 # Accepted, but nothing in the overlay the client reads takes them yet.
 NOT_WRITTEN = {'A9': ['Y7'], 'A10': ['P1', 'P2', 'P4'], 'A11': ['S15']}
 # Single rooms whose reading the review's class misreads, left out by hand with the reason.
@@ -308,6 +315,18 @@ SKY_RELEASED = {key: SKY_HELD.pop(key) for key in SKY_RELEASED_KEYS if key not i
 # The rooms whose reading's sky is written as `look_sky` (the look alone), not `sky` (TODO B.6 P3b, the user, 2026-10-10:
 # "Look-only sky"). To undo one, take its key off this tuple.
 LOOK_ONLY_KEYS = SKY_STOPPED_KEYS
+HOLLOW_TERRAIN = ('TUNNEL', 'CAVERN')
+LID_NOTE = ('look only (`look_sky`, FIX.1366): a tunnel up a tree over a floor no sun reaches is drawn closed; its sky stays as '
+            'stated, which places it')
+LID_WAITS = {
+    'mume:2175070': 'Mirkwood web tunnel 107061, in no frame of the cave shell: its lid waits for a picture',
+    'mume:9288483': 'Mirkwood web tunnel 107062, in no frame of the cave shell: its lid waits for a picture',
+}
+
+
+def closed_over(room, write):
+    return write.get('sky') == 'open' and write.get('up_a_tree') is True and room.get('terrain') in HOLLOW_TERRAIN \
+        and room['flags'].get('sundeath') == 'NO_SUNDEATH'
 
 
 def look_note(key):
@@ -331,7 +350,7 @@ def verdict(reading, name):
     return v if isinstance(v, list) and v else None
 
 
-def plan(mm, keys, index, readings, classes, decided, with_skies=False):
+def plan(mm, keys, index, readings, classes, decided, with_skies=False, looked=frozenset()):
     """(rooms, report): the layer's rooms by overlay key and what was left out."""
     by_id = {c['id']: c for c in classes if c.get('id')}
     report = collections.OrderedDict()
@@ -380,8 +399,6 @@ def plan(mm, keys, index, readings, classes, decided, with_skies=False):
                     continue
                 if (key in SKY_RELEASED or look) and mm[i]['flags'].get('sundeath') == 'NO_SUNDEATH' \
                         and 'open' in (write.get('sky'), write.get('look_sky')):
-                    # The sun flag always wins (the user, 2026-10-10, TODO B.6 P3 answer 4): a released room gets no open
-                    # sky over a sunless floor. (The rooms written before keep what they had: A8's webs are open and dim.)
                     count['NO_SUNDEATH: the flag wins'] += 1
                     continue
                 said = decided.get(key)
@@ -392,6 +409,13 @@ def plan(mm, keys, index, readings, classes, decided, with_skies=False):
                         conflicts.append({'key': key, 'name': mm[i]['name'], 'group': group, 'class': cid,
                                           'readings.json vs reading': differs})
                     continue
+                lid = closed_over(mm[i], write) and key not in looked
+                if lid and key in LID_WAITS:
+                    count['look_sky waits for a picture (LID_WAITS), ' + group] += 1
+                    lid = False
+                if lid:
+                    write['look_sky'] = 'roofed'
+                    count['look_sky written (a closed hollow up a tree), ' + group] += 1
                 entry = rooms.setdefault(key, {})
                 for f, value in write.items():
                     entry[f] = value
@@ -401,6 +425,8 @@ def plan(mm, keys, index, readings, classes, decided, with_skies=False):
                     note += '; ' + released_note(key)
                 if look:
                     note += '; ' + look_note(key)
+                if lid:
+                    note += '; ' + LID_NOTE
                 entry['note'] = (entry['note'] + '; ' + note) if 'note' in entry else note
                 count['written, ' + group] += 1
                 if look:
@@ -468,6 +494,46 @@ def decided_by(path):
     return out
 
 
+def looked_by(path):
+    if not os.path.exists(path):
+        return frozenset()
+    with open(path, encoding='utf-8') as handle:
+        rooms = json.load(handle).get('rooms', {})
+    return frozenset(key for key, entry in rooms.items() if isinstance(entry, dict) and ('sky' in entry or 'look_sky' in entry))
+
+
+def todays_classes(classes, joined, mm, keys, index):
+    if all(key in index for c in classes for key in c.get('keys') or []):
+        return classes
+    now = {}
+    with open(store_paths.require(joined), encoding='utf-8') as handle:
+        for line in handle:
+            row = json.loads(line)
+            i = row['id']
+            if row['key'] not in index and i in mm and mm[i]['name'] == row['name']:
+                now[row['key']] = keys[i]
+    return [dict(c, keys=[now.get(key, key) for key in c.get('keys') or []]) for c in classes]
+
+
+def dropped(path, rooms):
+    if not os.path.exists(path):
+        return {}
+    out = {}
+    for key, entry in store_paths.read_json(path)['rooms'].items():
+        lost = [f for f in SAID if f in entry and f not in rooms.get(key, {})]
+        if lost:
+            out[key] = lost
+    return out
+
+
+def naming(lost, mm, index):
+    lines = ['%d rooms of the layer would lose what it says of them:' % len(lost)]
+    for key, fields in sorted(lost.items()):
+        name = mm[index[key]].get('name', '') if key in index else '(not on this map)'
+        lines.append('  %s %s: %s' % (key, name, ', '.join(fields)))
+    return '\n'.join(lines)
+
+
 def layer(rooms, report):
     return overlay_layer.layer(
         comment=[
@@ -492,6 +558,8 @@ def main():
     ap.add_argument('--out', default=LAYER)
     ap.add_argument('--report', default='', help='also write the report to this JSON file')
     ap.add_argument('--dry-run', action='store_true', help='print the report only')
+    ap.add_argument('--accept-drops', action='store_true', help='write even though rooms of the layer at --out lose a '
+                    'sky, an environment or up_a_tree (refused otherwise)')
     ap.add_argument('--with-skies', action='store_true', help='kept for old commands: sky and environment are written by '
                     'default since the user\'s decision of 2026-10-04')
     ap.add_argument('--hold-skies', action='store_true', help='write only up_a_tree, as before the space review')
@@ -500,10 +568,16 @@ def main():
     keys, index = rr.by_key(mm)
     readings = rr.stored_readings([a.readings])
     classes = json.load(open(store_paths.require(a.classes), encoding='utf-8'))
+    classes = todays_classes(classes, os.path.join(os.path.dirname(a.classes), 'joined.jsonl'), mm, keys, index)
     decided = decided_by(READINGS_LAYER)
-    rooms, report = plan(mm, keys, index, readings, classes, decided, not a.hold_skies)
+    rooms, report = plan(mm, keys, index, readings, classes, decided, not a.hold_skies, looked_by(PLACES_LAYER))
     rooms, report = trees(mm, index, readings, decided, rooms, report)
     print(json.dumps(report, ensure_ascii=False, indent=1))
+    lost = {} if a.accept_drops else dropped(a.out, rooms)
+    if lost and not a.dry_run:
+        sys.exit('nothing written. ' + naming(lost, mm, index) + '\n--accept-drops writes it all the same.')
+    if lost:
+        print('a run would be refused. ' + naming(lost, mm, index))
     if a.report:
         with open(a.report, 'w', encoding='utf-8') as f:
             json.dump(report, f, ensure_ascii=False, indent=1)

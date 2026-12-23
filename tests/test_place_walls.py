@@ -42,7 +42,7 @@ class Rules(unittest.TestCase):
         edges = [closed("t1", "north"), closed("t1", "south"), closed("t1", "west"), closed("t1", "east", "t2"),
                  closed("t2", "north"), closed("t2", "south"), closed("t2", "east")]
         spans = {"t1:north|": wall(8, 24, 24, 24), "t1:south|": wall(8, 8, 16, 8) + wall(20, 8, 24, 8),      # whole; a gap of 4 at 16..20
-                 "t1:east|t2:west": wall(24, 8, 24, 24, kit=False, h=0.6) * 2,                             # two courses of blocks: 1.2 high
+                 "t1:east|t2:west": wall(24, 8, 24, 24, kit=False, h=census.CLOSE_H / 2 + 0.05) * 2,
                  "t2:north|": wall(24, 24, 40, 24, kit=False, h=0.5)}                                      # one low course: closes nothing
         head = {"held": {"t2:south|": "unstated", "t2:east|": "model"}, "interface": ["t1:west|"], "twin_ways": {}}
         got = {k: r["bucket"] for k, r in self.rows(edges, head, spans).items()}

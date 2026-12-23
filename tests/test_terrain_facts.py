@@ -53,7 +53,6 @@ class TerrainFacts(unittest.TestCase):
         self.assertIn(("store", "layout_elevation"), code.reads)
         self.assertEqual(code.writes, (("store", "terrain_fact"), ("store", "terrain_fact_area")))
         self.assertIn(("store", "layout_elevation"), recipe.RELEASE_STEPS["3l"].writes)
-        self.assertNotIn("terrain_facts_elevation", manifest.GODOT_CODE)
         self.assertNotIn("terrain_facts.json", manifest.OUTPUTS)
         self.assertFalse(hasattr(terrain_facts, "subprocess"))
         with tempfile.TemporaryDirectory() as tmp:

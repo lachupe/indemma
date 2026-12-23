@@ -30,7 +30,7 @@ INT64 = 2 ** 63 - 1
 
 TERRAINS = vocab.terrain("every")
 FIELDS = {
-    "region": "name", "biome": "name", "masonry": "masonry", "culture": "culture", "ground_color": "color", "palette": "color",
+    "region": "name", "biome": "name", "masonry": "masonry", "dressed": "flag", "culture": "culture", "ground_color": "color", "palette": "color",
     "saturation": "scale", "environment": "environment", "sky": "sky", "look_sky": "sky", "building": "flag", "road_style": "road_style",
     "streets": "streets", "complex": "flag", "boundaries": "boundaries", "town_edge": "town_edge", "elven_roof": "elven_roof",
     "door_leaves": "door_leaves", "door_looks": "door_looks", "door_sizes": "door_sizes", "one_sided_doors": "one_sided_doors",
@@ -39,11 +39,12 @@ FIELDS = {
     "snow": "scale", "land": "land", "suppress": "names", "accents": "names", "props": "props", "add": "props",
     "baked_props": "baked_props", "hand": "hand_props", "remove": "removals", "place": "places", "fingerprints": "fingerprints",
     "curated": "flag", "landmark": "landmark", "note": "text", "server_id": "text", "ways": "ways", "elevation": "elevation",
+    "instance_grade": "instance_grade",
     "climb": "climb", "position": "position", "local": "local", "size": "size", "scale": "room_scale", "relief_scale": "relief_scale",
     "water_pace": "water_pace", "waterfall": "waterfall", "mist": "mist", "lamp": "lamp", "waterfront": "waterfront",
     "particles": "reading_kind", "ground_cover": "reading_kind", "materials": "materials", "looks_out": "looks_out", UP_A_TREE: "flag",
     "way_models": "way_models", "built_floor": "built_floor", "house_model": "house_model", "house_inside": "flag",
-    "house_in_place": "house_in_place", "ceiling_rise": "rise", "ceiling_hall": "text", "ceiling_unseen": "flag", "dome": "flag",
+    "house_in_place": "house_in_place", "ceiling_rise": "rise", "ceiling_hall": "text", "ceiling_unseen": "flag", "dome": "flag", "roof_state": "roof_state",
     "envelope": "envelope", "path_course": "path_course", "trodden": "trodden",
 }
 SPACE_FIELDS = {
@@ -84,6 +85,7 @@ PATH_COURSES = ("straight",)
 BOUNDARY_KINDS = ("stone", "rock", "hedge", "none")
 TOWN_EDGE_KINDS = ("stone", "rock", "hedge", "none", "fence", "low_wall", "town_wall")
 ELVEN_ROOFS = ("white_tile",)
+ROOF_STATES = ("whole", "holed", "half", "gone")
 SIDE_KINDS = ("sea_edge", "open_water", "cliff", "crag", "scree", "ruin_wall", "thorns", "wood_edge", "brush", "fence", "bank", "hedge",
               "parapet", "low_wall", "earth_wall", "palisade", "town_wall")
 SIDE_PARTS = ("kind", "height", "evidence", "along", "gate", "cliff", "seen")
@@ -232,7 +234,7 @@ def valid_house_model(value):
 
 
 def imported_pieces(project=PROJECT):
-    return keyed_table.load(os.path.join(project, IMPORTED_PIECES))
+    return keyed_table.load(os.path.join(project, IMPORTED_PIECES))["pieces"]
 
 
 def known_prop(name):
@@ -963,6 +965,7 @@ CHECKS = {
     "boundary_kind": lambda value: among(value, BOUNDARY_KINDS),
     "town_edge": lambda value: among(value, TOWN_EDGE_KINDS),
     "elven_roof": lambda value: among(value, ELVEN_ROOFS),
+    "roof_state": lambda value: among(value, ROOF_STATES),
     "culture": lambda value: among(value, MATERIAL_CULTURES),
     "road_style": lambda value: among(value, ROAD_STYLES),
     "streets": lambda value: among(value, STREET_FLOORS),
@@ -996,6 +999,7 @@ CHECKS = {
     "built_floor": valid_built_floor,
     "way_models": valid_way_models,
     "path_course": valid_path_course,
+    "instance_grade": lambda value: finite_number(value) and abs(float(value)) <= grid.LEVEL_HEIGHT,
     "elevation": lambda value: value is None or (finite_number(value) and abs(float(value)) <= 9.2),
     "climb": lambda value: value is None or valid_climb(value),
     "position": valid_position,

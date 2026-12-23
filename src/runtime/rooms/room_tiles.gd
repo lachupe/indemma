@@ -23,6 +23,12 @@ static func usable_row(catalogue: MapCatalogue, id: String, overlay: MapOverlay,
 			return -1
 	return row
 
+static func ground_row(catalogue: MapCatalogue, id: String, overlay: MapOverlay, knowledge: WayKnowledge) -> int:
+	var ground: GroundHeight = catalogue.layout.ground
+	if ground.building_sockets.has(id) or ground.building_approaches.has(id):
+		return -1
+	return usable_row(catalogue, id, overlay, knowledge, RoomTileKeys.GROUND)
+
 static func sink_of(catalogue: MapCatalogue, id: String, overlay: MapOverlay, knowledge: WayKnowledge) -> RoomSink:
 	var row: int = usable_row(catalogue, id, overlay, knowledge, RoomTileKeys.GROUND)
 	if row < 0:

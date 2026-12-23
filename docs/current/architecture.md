@@ -178,7 +178,7 @@ ARCH.17: the `src/runtime/app/` controllers called each other and read the explo
    is handed in (`RoomMenu.popup` is `room_context`).
 4. **Methods, not lambdas, into what the ports hold.** A controller registers its own methods with the lifecycle, the
    menus or a signal of a port's object: a GDScript lambda holds its RefCounted controller, which holds the ports,
-   which hold the lifecycle, and the cycle is never freed (editor_smoke's leak count, 2026-10-31).
+   which hold the lifecycle, and the cycle is never freed (a leak count found it, 2026-10-31).
 5. **The ratchet** `explorer_reach` counts `explorer.` and `MapExplorer` per file of `src/runtime/app/`; a ported file is at 0
    and leaves the allowlist. Ported: `LogOffController`, `StartController`, `ZoneController`, `RoomMenu`, `CommandRunner`, `InputController`,
    `Walker` (the eased `room_scale` is the walker's now), `DiscoveryController`, `MainMenu`, `Navigator` (the body's came-from side, the under-rock flag and the pace of the steps are `BodyContext` members; `UiContext.refresh_present()`, `MapContext.horizon_view`), `CameraController` (its zoom, facing and
@@ -194,7 +194,7 @@ ARCH.17: the `src/runtime/app/` controllers called each other and read the explo
 | `AtomicFile` | `src/shared/core/atomic_file.gd` | Write beside, then rename: a failed write never truncates. No state; any thread |
 | `IoQueue`, `IoJob` | `src/runtime/core/io_queue.gd`, `io_job.gd` | The game's one writer thread for files during play: `append()`, `replace()`, `run()`, `log_line()`; saves batched to quiet moments. Without it installed (tests, tools) a store saves on its own Thread |
 | `JobQueue` | `src/runtime/core/job_queue.gd` | Work on `WorkerThreadPool`, taken up on the main thread a few results a frame (`poll()`). Each job carries its owner's stamp; `bump(owner)` drops results made for a state that no longer holds |
-| `Workers` | `src/shared/core/workers.gd` | The one way GDScript reaches a thread: `Workers.start(work, key, high, description, queued)` on the pool, `Workers.thread(work)` for a thread of its own. A key's first start runs alone (godot#124010; `start` answers -1 until it has finished); JobQueue keys its jobs by script and method (`Workers.key_of`). Game work is high priority (the low lanes are the engine's loads and pipeline compiles, FIX.1196); a queue's jobs (`queued`: JobQueue, TileRing) run at most `queued_most()` at once (half the pool, at least `ENGINE_RESERVE` threads left to the engine's own tasks), `start` answering -1 over it. The ground's and the room plans' lanes stay: they serialise whole bodies. |
+| `Workers` | `src/shared/core/workers.gd` | The one way GDScript reaches a thread: `Workers.start(work, key, high, description, queued)` on the pool, `Workers.thread(work)` for a thread of its own. A key's first start runs alone (godot#124010; `start` answers -1 until it has finished); JobQueue keys its jobs by script and method (`Workers.key_of`). Game work is high priority (the low lanes are the engine's loads and pipeline compiles, FIX.1196); a queue's jobs (`queued`: JobQueue, TileRing) run at most `queued_most()` at once (half the pool, at least `ENGINE_RESERVE` threads left to the engine's own tasks), `start` answering -1 over it. The ground's and the room plans' lanes stay: they serialise whole bodies. Whoever starts a task waits for it before the scripts end: the pool keeps a finished task's callable, and what it holds, until then, and one left over holds the quit for ever (`WindowRoofs.end_dropped()`). |
 | `FanOut` | `src/shared/core/fan_out.gd` | The one place that hands a numbered group of items to the pool. Item 0 runs on the caller first (the godot#124010 first-run race); never called from a pool task |
 | `FrameBudget` | `src/runtime/core/frame_budget.gd` | One streaming budget a frame: 6 ms at rest, 12 ms while filling, 3 ms in a step's frame (`CAP_USEC`). Work asks `take()` and reports `spent()`. Frames over 25 ms of work are logged to `user://logs/frames.jsonl` with their owners. `FrameMarks` brackets the frame's `_process`; `MainThreadWaits` names what a long frame waited on (Linux) |
 | `BakedMapLoad` | `src/runtime/app/baked_map_load.gd` | `open_map()` on the loader thread: map, overlay, land, baked layout, ground input, edges, land pictures. `commit()` on the main thread |
@@ -287,7 +287,7 @@ config to a made ctx and to what `RoomBands` assigns. The CPU hashes behind the 
    tests; timing checks live in the nightly tier. Checked by `tests/frame_budget_smoke.gd`.
 9. **The overlay save never overwrites a newer file.** `OverlayDocument` compares the file on disk with what it read
    or last saved. If it differs, the game writes its own version beside it and says so. Checked by
-   `tests/editor_smoke.gd`.
+   `tests/overlay_disk_guard_smoke.gd`.
 10. **A move changes no logic; a logic change moves no code.** A function group moved out of a large file keeps its
     callers working through one-line forwarders until they are repointed. The explorer's menu and input methods
     listed above stay as forwarders for good. This is a review rule; the equivalence checks in

@@ -101,7 +101,7 @@ def surface_measures(world, fine, box, heights, doc, listing, overlaps=()):
     off = []
     losers = {pair[1] for pair in overlaps}               # of two rooms sharing points the smaller wins (the larger may lose its stand spot)
     for i, p in doc["plates"].items():
-        if p.get("kind") == "bridge" or i in losers or "water" in p or is_deck(p) or p.get("afloat"):  # water: its bed; a dock, a vessel: over it
+        if p.get("kind") == "bridge" or i in losers or "water" in p or is_deck(p) or p.get("afloat") or p.get("slab"):  # water: its bed; a dock, a vessel, a slab: over it
             continue
         v = sample(fine, box, p["c"][0], p["c"][1])
         if abs(v - p["f"]) > 0.05:
@@ -134,7 +134,7 @@ def placement_contract(world, other):
     losers = {pair[1] for pair in json.load(open(os.path.join(world, "heights.json"))).get("overlaps", [])}
     plates = 0
     for i, p in docs[0]["plates"].items():
-        if p.get("kind") == "bridge" or i in losers or "water" in p or is_deck(p) or p.get("afloat"):  # water: its bed; a dock, a vessel: over it
+        if p.get("kind") == "bridge" or i in losers or "water" in p or is_deck(p) or p.get("afloat") or p.get("slab"):  # water: its bed; a dock, a vessel, a slab: over it
             continue
         plates += 1
         vs = [sample(fines[k], boxes[k], p["c"][0], p["c"][1]) for k in (0, 1)]

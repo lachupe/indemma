@@ -6,6 +6,9 @@ const CoverClutterScript = preload("res://src/runtime/world/cover_clutter.gd")
 
 const WEST: int = 0
 const NORTH: int = 10
+const FOLIAGE_TONE_SPREAD: float = 0.2
+const FOLIAGE_HUED: float = 0.02
+const FOLIAGE_WOODLESS: PackedStringArray = ["m1121_thicket_dense"]
 
 class TestRoomView extends MapRoomView:
 	var test_catalogue: MapCatalogue = null
@@ -1695,15 +1698,51 @@ func foliage_material_ok(mesh: Mesh, entry: Dictionary) -> bool:
 		return false
 	if material.cull_mode != BaseMaterial3D.CULL_BACK or material.albedo_texture != null:
 		return false
-	var expected: Color = Color.WHITE
 	if entry.has("albedo"):
 		var dry: Color = Color(str(entry.get("albedo", "ffffff")))
 		var gain: float = float(entry.get("gain", 1.0))
-		expected = Color(dry.r * gain, dry.g * gain, dry.b * gain, 1.0)
-	if not material.albedo_color.is_equal_approx(expected):
+		if not material.albedo_color.is_equal_approx(Color(dry.r * gain, dry.g * gain, dry.b * gain, 1.0)):
+			return false
+	elif material.albedo_color.s < FOLIAGE_TONE_SPREAD:
 		return false
 	var shaded: ShaderMaterial = Palette.shade(material, Palette.COUNTRY)
 	return shaded != null and shaded.shader == Palette.SHADER
+
+func foliage_tones_neutral(arrays: Array) -> bool:
+	for colour: Color in arrays[Mesh.ARRAY_COLOR] as PackedColorArray:
+		if colour.s > FOLIAGE_TONE_SPREAD:
+			return false
+	return true
+
+func foliage_wood_brown(mesh: Mesh, shaded: ShaderMaterial, woody: bool) -> bool:
+	if shaded == null:
+		return false
+	var tint: Color = shaded.get_shader_parameter("tint")
+	var wood: int = 0
+	for colour: Color in GpuReadback.arrays(mesh, 0)[Mesh.ARRAY_COLOR] as PackedColorArray:
+		var drawn: Color = tint * colour
+		if drawn.r > drawn.g and drawn.g > drawn.b:
+			wood += 1
+		elif colour.s > FOLIAGE_HUED:
+			return false
+	return wood > 0 or not woody
+
+func foliage_room_wood_brown(mesh: Mesh, woody: bool) -> bool:
+	var colours: Array = Palette.for_room({})
+	return foliage_wood_brown(mesh, Palette.shade(mesh.surface_get_material(0) as StandardMaterial3D, colours[0], float(colours[1])), woody)
+
+func check_side_foliage() -> void:
+	for family: String in SideDraw.LEAFY:
+		if not SideDraw.modelled(family):
+			continue
+		var models: Array = SideDraw.models_of(family)
+		for i: int in range(models.size()):
+			for ending: String in ["", SideDraw.CLOSING]:
+				var key: String = family + SideDraw.VARIANT + str(i) + ending
+				var side: Mesh = SideDraw.piece_mesh(key)
+				check(side != null and side.get_surface_count() == 1 \
+					and foliage_wood_brown(side, side.surface_get_material(0) as ShaderMaterial, not str(models[i]) in FOLIAGE_WOODLESS),
+					"%s is drawn with brown twigs along a side" % key)
 
 func foliage_check(mesh: Mesh, label: String, entry: Dictionary, source_box: AABB, reduced: bool, budgets: Array) -> void:
 	var surface_ok: bool = mesh != null and mesh.get_surface_count() == 1
@@ -1715,6 +1754,9 @@ func foliage_check(mesh: Mesh, label: String, entry: Dictionary, source_box: AAB
 	var arrays: Array = GpuReadback.arrays(mesh, 0)
 	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array
 	check(foliage_attributes_ok(arrays, points.size()), "%s keeps finite aligned vertex attributes" % label)
+	check(foliage_tones_neutral(arrays), "%s carries its hue on the material, its vertices only light and dark" % label)
+	var woody: bool = not label.trim_suffix(" light") in FOLIAGE_WOODLESS
+	check(foliage_room_wood_brown(mesh, woody), "%s is drawn with brown twigs and stalks in a room" % label)
 	check(arrays[Mesh.ARRAY_INDEX] is PackedInt32Array, "%s keeps its own index buffer" % label)
 	var indices: PackedInt32Array = foliage_indices_of(arrays, points.size())
 	check(foliage_triangles_ok(arrays, indices), "%s has valid nondegenerate base triangles" % label)
@@ -1756,6 +1798,8 @@ func foliage_check(mesh: Mesh, label: String, entry: Dictionary, source_box: AAB
 	var far_arrays: Array = GpuReadback.arrays(far_mesh, 0)
 	var far_points: PackedVector3Array = far_arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array
 	check(foliage_attributes_ok(far_arrays, far_points.size()), "%s far copy keeps finite aligned vertex attributes" % label)
+	check(foliage_tones_neutral(far_arrays), "%s far copy carries its hue on the material, its vertices only light and dark" % label)
+	check(foliage_room_wood_brown(far_mesh, woody), "%s far copy is drawn with brown twigs and stalks in a room" % label)
 	check(far_arrays[Mesh.ARRAY_INDEX] is PackedInt32Array, "%s far copy keeps its own index buffer" % label)
 	var far_indices: PackedInt32Array = foliage_indices_of(far_arrays, far_points.size())
 	check(foliage_triangles_ok(far_arrays, far_indices), "%s far copy has valid nondegenerate triangles" % label)
@@ -2136,6 +2180,7 @@ func check_bushes() -> void:
 				varied = false
 	check(varied, "the four families and bush forms build varied geometry")
 	check_thicket_opacity(dense_meshes, airy_meshes, dense_box, airy_box)
+	check_side_foliage()
 	var other_roles: Array[String] = ["fern"]
 	for other: String in other_roles:
 		var other_entry: Dictionary = foliage_entry(other, false)

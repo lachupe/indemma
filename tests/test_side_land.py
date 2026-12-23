@@ -3,10 +3,14 @@
     python3 -m unittest tests.test_side_land
 """
 # reads: world
+import itertools
 import json
 import math
 import os
 import unittest
+import zlib
+from collections import Counter
+from typing import ClassVar
 from unittest import mock
 
 import numpy as np
@@ -226,38 +230,135 @@ class Ways(unittest.TestCase):
         self.assertGreaterEqual(float(land.fine[strip].min()), 2.4 - 1e-6)    # the whole strip keeps its bank, the way's own width too
 
 
-def rough_ways(cells=14):
-    """A rough land of cells*cells rooms 16 units apart, with ledges, and a way east and a way north out of every room."""
-    xs = (-2 - 0.5) * 16 + (np.arange(cells * 8) + 0.5) * 2.0
-    ys = (2 + 0.5) * 16 - (np.arange(cells * 8) + 0.5) * 2.0
-    X, Y = np.meshgrid(xs, ys)
-    f = (8.0 + 4.0 * np.sin(X / 23.0) * np.cos(Y / 19.0) + 3.0 * (np.sin(X / 7.0 + Y / 11.0) > 0.6)).astype(np.float32)
+def crowded_ways(cells=7, seed=116):
+    """(land, ways, Fine's masks) of cells*cells rooms on rough land with a river, a dyke between two columns and a pillar's plate over other rooms'
+    stands. A way east and a way south leave every room so near its corner that one's strip crosses the other's line; some ways have a twin on their
+    line, a few are a hand's walk, a few leave a house."""
+    rng, per = np.random.default_rng(seed), sl.PER
+    j, i = np.mgrid[0:cells * per, 0:cells * per]
+    wet = (i >= 3 * per) & (i < 4 * per)
+    dyke = np.maximum(0.0, 10.0 - 5.0 * np.abs(i - 6 * per + 0.5))
+    ledges = 3.0 * (np.sin(i / 7.0 + j / 11.0) > 0.6) + 1.5 * (np.sin(i / 5.0 - j / 6.0) > 0.7)
+    f = 4.0 + 2.0 * np.sin(i / 9.0) * np.cos(j / 8.0) + ledges + rng.normal(0.0, 0.05, i.shape) + dyke
+    held = ~wet & (np.minimum(i % per, j % per) >= 1) & (np.maximum(i % per, j % per) <= 6)
+    middle = (np.minimum(i % per, j % per) >= 3) & (np.maximum(i % per, j % per) <= 4)
+    owners = {"%d.%d" % at: (at[0] * per, (at[0] + 1) * per, at[1] * per, (at[1] + 1) * per) for at in itertools.product(range(cells), range(cells))}
+    owners["pillar"] = (2 * per, 5 * per, 4 * per, 7 * per)
     ways = []
-    for a in range(-1, cells - 3):
-        for b in range(-cells + 3, 2):
-            room, east, north = "%d.%d" % (a, b), "%d.%d" % (a + 1, b), "%d.%d" % (a, b + 1)
-            ways.append({"key": "%s:east|%s:west" % (room, east), "a": room, "b": east, "cx": a * 16.0 + 8.0, "cy": b * 16.0, "ax": 1.0, "ay": 0.0,
-                         "water": False, "water_end": 0, "made": (a + b) % 3 == 0, "climb": "steps", "built": (a + b) % 3 == 0})
-            ways.append({"key": "%s:north|%s:south" % (room, north), "a": room, "b": north, "cx": a * 16.0, "cy": b * 16.0 + 8.0, "ax": 0.0,
-                         "ay": 1.0, "water": False, "water_end": 0, "made": False, "climb": "slope", "built": False})
-    return f, ways
+    for row, column, down in itertools.product(range(cells), range(cells), (0, 1)):
+        right = 1 - down
+        if row + down == cells or column + right == cells or (down and column == 3):
+            continue
+        aside = 8.0 if down and column == 5 else float(rng.uniform(4.0, 7.0))
+        water_end = right * ((column == 2) - (column == 3))
+        w = {"a": "%d.%d" % (row, column), "b": "%d.%d" % (row + down, column + right), "ax": float(right), "ay": -float(down),
+             "cx": column * sl.CELL + (aside if down else sl.CELL / 2.0), "cy": -row * sl.CELL - (sl.CELL / 2.0 if down else aside),
+             "water": bool(water_end), "water_end": water_end, "made": bool(rng.random() < 0.4), "climb": "steps" if rng.random() < 0.6 else "",
+             "built": bool(rng.random() < 0.5), **({"grade": 0.6} if rng.random() < 0.2 else {})}
+        if (row + 2 * column + down) % 4 == 0 and "grade" not in w:
+            w["grades"] = sl.DOOR_GRADES
+        ways.append(dict(w, key="%(a)s|%(b)s" % w))
+        if rng.random() < 0.2:
+            ways.append(dict(w, key="%(a)s|%(b)s|twin" % w))
+    return np.where(wet, -1.0, f).astype(np.float32), ways, {
+        "sheet": np.where(wet, 0.0, np.nan).astype(np.float32), "wet": wet, "held": held, "loose": held & ~middle, "owners": owners,
+        "bank": np.where((i == 3 * per - 1) & (j % 16 < 8), 1.0, np.nan).astype(np.float32)}
 
 
-class InOrderPass(unittest.TestCase):
-    """The ways graded on the pool (piece_runner.in_order()): the bytes of the one-by-one pass, and no way reads land past its window."""
+class OnlyTheSteep(unittest.TestCase):
+    """grade_all() tests all ways at once and grades the steep ones: the land, the outcomes and what a way gets are those of a pass that takes every
+    way at its turn. Only a house's way that meets its gentlest grade as it came is not told that grade: nothing is laid at it."""
 
-    def grade(self, workers, check="0"):
-        f, ways = rough_ways()
-        land = sl.Fine(f, -2, 2)
-        with mock.patch.dict(os.environ, {"BAKE_PIECE_WORKERS": str(workers), "BAKE_PIECE_CHECK": check}):
+    def every_way(self, land, ways):
+        out = {"by": Counter(), "points": 0, "steep": [], "steps": []}
+        graded = set()
+        for w in sorted(ways, key=lambda w: w["key"]):
+            outcome, moved = sl.grade_way(land, w, zlib.crc32(w["key"].encode("utf-8")))
+            out["by"]["%s:%s" % ("water" if w["water"] else "made" if w["made"] else "wild", outcome)] += 1
+            out["points"] += moved
+            out["steep"] += [w["key"]] * outcome.startswith("steep")
+            out["steps"] += [w.pop(name) for name in ("steps", "notch") if name in w]
+            graded |= {w["key"]} if outcome != "ok" else set()
+            if outcome == "ok" and "grades" in w and w.get("grade") == w["grades"][0]:
+                del w["grade"]
+        return out, graded
+
+    def test_the_bytes_and_the_outcomes_of_every_way_at_its_turn(self):
+        outcomes, woken, spared = Counter(), set(), set()
+        for seed in (11, 116):
+            fine, ways, masks = crowded_ways(seed=seed)
+            plain, land, alone = (sl.Fine(fine.copy(), 0, 0, **{name: mask.copy() for name, mask in masks.items()}) for _ in range(3))
+            one_by_one, at_once = [dict(w) for w in ways], [dict(w) for w in ways]
+            first = {w["key"] for w in ways if sl.steep(sl.profile(land, w, sl.HALF_LEN)[1], sl.first_limit(w))}
+            want, turn = self.every_way(plain, one_by_one)
+            self.assertEqual(sl.grade_all(land, at_once), want)
+            self.assertEqual(at_once, one_by_one)
+            self.assertTrue(land.fine.tobytes() == plain.fine.tobytes())
+            for name in ("held", "wet", "loose"):
+                self.assertTrue(np.array_equal(getattr(land, name), masks[name]), name)
+            self.assertEqual(sl.faults(land, ways), [w["key"] for w in ways if sl.steep(sl.profile(land, w, sl.HALF_LEN)[1])])
+            alone.owners = None
+            sl.grade_all(alone, [dict(w) for w in ways])
+            self.assertFalse(np.array_equal(alone.fine, land.fine), "the pillar's plate keeps its points")
+            outcomes, woken, spared = outcomes + want["by"], woken | turn - first, spared | first - turn
+        self.assertTrue(woken, "ways made steep by an earlier one")
+        self.assertTrue(spared, "ways an earlier one laid")
+        for outcome in ("water:steps", "made:steps", "water:notched", "wild:graded", "wild:lengthened", "wild:steep:held", "wild:steep:face", "wild:ok"):
+            self.assertIn(outcome, outcomes)
+
+    def test_a_way_in_the_table_is_read_as_alone_and_only_in_its_box(self):
+        fine, ways, masks = crowded_ways()
+        ways += [dict(w, water=not w["water"]) for w in ways]
+        land, table = sl.Fine(fine, 0, 0, **masks), sl.table_of(ways)
+        for w, row, top, bottom, left, right in zip(ways, sl.profile(land, table, sl.HALF_LEN)[1], *sl.read_boxes(land, table), strict=True):
+            box = np.s_[int(top):int(bottom) + 1, int(left):int(right) + 1]
+            only = sl.Fine(np.full_like(fine, 99.0), 0, 0, **masks)
+            only.fine[box] = fine[box]
+            self.assertEqual(row.tobytes(), sl.profile(only, w, sl.HALF_LEN)[1].tobytes(), w["key"])
+
+    def test_a_notch_lets_go_the_loose_points_of_its_strip_but_a_third_rooms(self):
+        fine, ways, masks = crowded_ways()
+        land, kept = sl.Fine(fine, 0, 0, **masks), 0
+        for w in ways:
+            top, bottom, left, right = window = sl.way_window(land, w)
+            rows, columns = sl.patch(land, w, sl.LONG_LEN)[:2]
+            third = np.zeros(fine.shape, bool)
+            for room, (j0, j1, i0, i1) in masks["owners"].items():
+                third[j0:j1, i0:i1] |= room not in (w["a"], w["b"])
+            want = (masks["loose"] & ~third)[rows, columns]
+            kept += int((masks["loose"][rows, columns] & ~want).sum())
+            self.assertTrue(np.array_equal(sl.own_loose(land, w, window)[rows - top, columns - left], want), w["key"])
+        self.assertGreater(kept, 0)
+
+    def test_a_way_made_steep_by_an_earlier_one_is_graded_and_an_earlier_one_stays(self):
+        land, X, Y = fine(lambda X, Y: 5.0 + np.maximum(0.0, 10.0 - 2.0 * np.abs(X - 8.0)))
+        along = dict(way(), ax=0.0, ay=1.0)
+        ways = [dict(along, key="1 along"), dict(way(), key="2 across"), dict(along, key="3 along")]
+        self.assertEqual(sl.faults(land, ways), ["2 across"])
+        with mock.patch.object(sl, "grade_way", wraps=sl.grade_way) as grade:
             rep = sl.grade_all(land, ways)
-        return land.fine.tobytes(), json.dumps(rep, sort_keys=True, default=str), repr(sorted(ways, key=lambda w: w["key"]))
+        self.assertEqual([call.args[1]["key"] for call in grade.call_args_list], ["2 across", "3 along"])
+        self.assertEqual(rep["by"]["wild:ok"], 1)
 
-    def test_split_equals_whole(self):
-        whole = self.grade(1)
-        self.assertGreater(json.loads(whole[1])["points"], 0)
-        self.assertEqual(self.grade(4), whole)
-        self.assertEqual(self.grade(4, check="1"), whole)
+    def test_a_way_is_graded_at_its_turn_if_a_point_an_earlier_one_moved_made_it_steep(self):
+        cliff = dict(way(), key="1", cx=-16.0)
+        point = [0, 0]
+
+        def moves_one_point(land, w):
+            if w["key"] == "2":
+                return "steep:far", 0, None
+            land.fine[tuple(point)] = 9.0
+            return "graded", 1, (point[0], point[0], point[1], point[1])
+        for later in (dict(way(), key="2", cx=20.6, cy=-9.7), dict(way(), key="2", cx=21.7, cy=-8.6, ax=0.0, ay=-1.0)):
+            woken = []
+            top, bottom, left, right = (int(edge[0]) for edge in sl.read_boxes(fine(lambda X, Y: 0.0 * X)[0], sl.table_of([later])))
+            for point[:] in itertools.product(range(top - 1, bottom + 2), range(left - 1, right + 2)):
+                land = fine(lambda X, Y: np.where(X < -16.0, 9.0, 0.0))[0]
+                with mock.patch.object(sl, "grade_patch", moves_one_point):
+                    taken = sl.grade_all(land, [cliff, later])["steep"]
+                self.assertEqual(taken, ["2"] if "2" in sl.faults(land, [cliff, later]) else [], point)
+                woken += [tuple(point)] * len(taken)
+            self.assertEqual([edge(at[axis] for at in woken) for axis in (0, 1) for edge in (min, max)], [top, bottom, left, right], "every edge of its box counts")
 
 
 class Flights(unittest.TestCase):
@@ -348,6 +449,45 @@ class Flights(unittest.TestCase):
         sb.lay_steps(sp, [flight, notch], g, counts, pieces, geos, counts, counts, {(0, 0): [bridge]})
         self.assertEqual(pieces, {})                                                           # T9: nothing over 0.2 in a bridge's way
         self.assertEqual(counts["steps_cleared_for_bridges"], 3 * 2)                          # three treads of two modules
+
+
+def pads(*rows):
+    return {"house_pads": {"list": [{"rooms": rooms, "laid": laid, "centre": centre, "half": [5.0, 5.0]} for rooms, laid, centre in rows]}}
+
+
+class HouseDoors(unittest.TestCase):
+    PLATES: ClassVar[dict] = {"1": {"c": [0, 0], "class": "field"}, "2": {"c": [1, 0], "class": "field"}}
+
+    def edge(self, pair):
+        return {"a": "1", "b": "2", "dir_a": "east", "dir_b": "west", "key": "1:east|2:west", "kind": "opening", "class_pair": pair}
+
+    def ways(self, pair, surface, plates=None, sides=None):
+        return sl.walked_ways([self.edge(pair)], sides or {}, plates or self.PLATES, pads=sl.pads_of(surface))
+
+    def test_a_way_out_of_a_house_on_its_pad_is_walked_whatever_its_street_or_secret(self):
+        house = pads((["1"], True, [0, 0]))
+        city = dict(self.PLATES, **{"2": {"c": [1, 0], "class": "city"}})
+        secret = {"1:east|2:west": {"secret": True, "entrance": {"at": [16.0, 8.0], "state": "secret"}}}
+        for pair, plates, sides in (("indoors>land/level", None, None), ("indoors>city/level", city, None), ("indoors>land/level", None, secret)):
+            self.assertEqual(len(self.ways(pair, house, plates, sides)[0]), 1, (pair, bool(sides)))
+            self.assertEqual(self.ways(pair, pads((["1"], False, [0, 0])), plates, sides)[0], [], "no pad on the land")
+        self.assertEqual(self.ways("indoors>indoors/level", house)[0], [], "the far room has no land")
+        self.assertEqual(self.ways("indoors>indoors/level", pads((["1", "2"], True, [0, 0])))[0], [], "both rooms are one house's")
+        self.assertEqual(len(self.ways("indoors>indoors/level", pads((["1"], True, [0, 0]), (["2"], True, [1, 0])))[0]), 1, "from house to house")
+
+    def test_the_ground_before_a_door_is_walked_and_the_pad_stays_level(self):
+        for out, slope in ((-3.0, 0.85), (-1.5, 0.4), (2.3, 0.55), (2.6, 0.55)):
+            with self.subTest(out=out):
+                f = grid(lambda X, Y, rim=4.0 + out: np.where((np.abs(X) <= 5.0) & (np.abs(Y) <= 5.0), 4.0, rim))[0]
+                mask = sl.pads_mask(f.shape, {"west": -2, "north": 2}, pads((["1"], True, [0, 0])))
+                self.assertEqual(int(mask.sum()), int((f == 4.0).sum()))
+                (w,), _ = self.ways("indoors>land/level", pads((["1"], True, [0, 0])))
+                land = sl.Fine(f, -2, 2, held=mask)
+                outcome, _ = sl.grade_way(land, w)
+                self.assertIn(outcome, ("graded", "lengthened"))
+                self.assertEqual(w["grade"], slope)
+                self.assertFalse(sl.steep(sl.profile(land, w, sl.HALF_LEN)[1], slope * sl.STEP))
+                self.assertTrue((land.fine[mask] == 4.0).all())
 
 
 class Walked(unittest.TestCase):

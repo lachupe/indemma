@@ -12,6 +12,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
 import readings_ground as rg  # noqa: E402
 
+from bake.layout_py import overlay_load  # noqa: E402
+
 LAYER = os.path.join(ROOT, 'data', 'overlays', 'readings_ground.json')
 
 
@@ -28,7 +30,7 @@ class Rows(unittest.TestCase):
             ['ambience', 'particles', 'drips', 'stated', 'water drips'],
             ['ground', 'cover', {'kind': 'snow', 'amount': 'deep'}, 'implied', 'deep drifts'],
             ['ground', 'cover', 'mud', 'guess', 'none']]}}
-        rooms, report = rg.plan({1: {}}, {'k:1': 1}, readings)
+        rooms, report = rg.plan({1: {'terrain': 'INDOORS'}}, {'k:1': 1}, readings, lambda i: 'roofed')
         self.assertEqual(rooms['k:1']['particles']['kind'], 'drips')
         self.assertEqual(rooms['k:1']['particles']['family'], 'drips')
         self.assertEqual(rooms['k:1']['ground_cover'], {'kind': 'snow', 'amount': 'deep', 'family': 'snow', 'origin': 'reading',
@@ -79,9 +81,18 @@ class Shipped(unittest.TestCase):
         for key, entry in rooms.items():
             self.assertLessEqual(set(entry), {'particles', 'ground_cover'}, key)
             for field, value in entry.items():
-                self.assertEqual(value.get('family', ''), rg.family_in(value['kind'], *table[field]), key)
+                named = rg.family_in(value['kind'], *table[field])
+                if named == 'drips' and not value.get('family'):
+                    self.assertTrue(value['evidence'].endswith(rg.WITHHELD_OPEN_SKY), key)
+                else:
+                    self.assertEqual(value.get('family', ''), named, key)
                 self.assertTrue(value['kind'] and value['origin'] == 'reading', key)
                 self.assertTrue(value['evidence'].startswith('reading (tools/readings_ground.py, Y.12)'), key)
+
+    def test_the_layer_passes_the_overlay_loader(self):
+        candidate = overlay_load.load_json(LAYER)
+        read = overlay_load.read_file(candidate, LAYER, {}, [])
+        self.assertTrue(read['rooms'])
 
 
 if __name__ == '__main__':

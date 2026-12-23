@@ -61,6 +61,11 @@ func check_cave_pocket_and_fates() -> void:
 		old.free()
 	var field: CaveRoomField = pocket_field(5.5)
 	CaveRoomField.attach(view, field)
+	for corner: Vector3 in [Vector3(4.4, 0.0, 4.4), Vector3(6.7, 0.0, 0.0), Vector3(-5.4, 0.0, 4.0)]:
+		var clear: Vector3 = CaveRoomField.clear_of_rock(view, corner, 0.8)
+		check(clear != Vector3.INF and not CaveRoomField.in_rock(view, clear, 0.8), "A set-out pillar stands clear of the rock: %s" % clear)
+	check(CaveRoomField.clear_of_rock(view, Vector3(2.0, 0.0, 1.0), 0.8) == Vector3(2.0, 0.0, 1.0), "A pillar already clear stays put")
+	check(CaveRoomField.clear_of_rock(view, Vector3(4.4, 0.0, 0.0), 6.0) == Vector3.INF, "Where the rock leaves no room no pillar stands")
 	view.play_zone = {
 		"scale": 1.0,
 		"zone": [[-5.0, -5.0], [5.0, -5.0], [5.0, 5.0], [-5.0, 5.0]],
@@ -128,8 +133,8 @@ func run() -> void:
 		and PiecePlacer.of_words("", 0)["class"] == PiecePlacer.COUNTED and not PiecePlacer.of_words("", 0)["stated"]
 		and PiecePlacer.of_words("one", 1)["stated"] and PiecePlacer.of_words("littered", 0)["class"] == PiecePlacer.LITTERED
 		and PiecePlacer.of_words("few", 1)["class"] == PiecePlacer.FEW, "The layer's words map onto the one scale")
-	check(int(PropNames.kinds()["bones"].get("scatter_max", 1)) >= int(PiecePlacer.amount_row(PiecePlacer.MANY)["least"]), "Bones may be many")
-	check(int(PropNames.kinds()["statue"].get("scatter_max", 1)) <= 3, "A statue caps at a small count")
+	check(int(PropNames.kind_row("bones").get("scatter_max", 1)) >= int(PiecePlacer.amount_row(PiecePlacer.MANY)["least"]), "Bones may be many")
+	check(int(PropNames.kind_row("statue").get("scatter_max", 1)) <= 3, "A statue caps at a small count")
 	var item: Dictionary = {"id": "baked:bones#0", "prop": "bones", "origin": "reading", "amount": "many"}
 	var expanded: Array[Dictionary] = PropAmounts.expand([item] as Array[Dictionary], "mume:1", 1.0)
 	var ids: Dictionary = {}

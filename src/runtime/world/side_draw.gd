@@ -19,7 +19,7 @@ const UNDERGROWTH_VALUE: float = 0.46
 const UNDERGROWTH_SATURATION: float = 0.32
 const THIN: Dictionary[String, float] = {"lintel": 0.35, "limb": 0.38}
 const CANOPY_PIECES: PackedStringArray = ["crown", "limb"]
-const DEEPER: Dictionary[String, float] = {"ruin_run": 1.6, "ruin_breach": 1.6, "ruin_run_numenorean": 1.4, "ice": 0.6}
+const DEEPER: Dictionary[String, float] = {"ruin_run": 1.6, "ruin_breach": 1.6, "ruin_run_numenorean": 1.4, "ice": 0.6, "fence": 1.6}
 const LOW_LOOK: Dictionary[String, Dictionary] = {"ice": {1: Color(0.5, 0.56, 0.64)}}
 const LOW_SATURATION: float = 0.65
 const SMALL: PackedStringArray = ["stone", "tuft", "rubble", "step", "cobble", "scree"]
@@ -38,6 +38,10 @@ const HOUSE_SHOWN: int = 4
 const META_ROW: StringName = &"side_row"
 const META_STRIDE: StringName = &"side_stride"
 const META_BANK_EDGE: StringName = &"side_bank_edge"
+const WAY_FRAME: String = ":way:"
+const WAY_FRAME_ROLES: PackedStringArray = ["frame", "lintel", "mouth"]
+const FRAME_EDGE_META: StringName = &"side_frame_edge"
+const FRAME_HOLDER: String = "WayFrame_"
 
 var shown: bool = true
 var detail: String = ""
@@ -55,6 +59,8 @@ var _body_key: String = "-"
 var _here := Vector2(INF, INF)
 var _reach: float = 0.0
 var _frame: int = 0
+var _seen_frame: StringName = MapLayout.WORLD
+var _unsure: Dictionary[StringName, bool] = {}
 var _storeys: Array[int] = [0]
 var _origin := Vector3i(1 << 30, 0, 0)
 var _meshes: Dictionary[String, Mesh] = {}
@@ -70,6 +76,7 @@ var _shell := CaveShellDraw.new()
 var _trees_seen: String = "-"
 var _looks: Dictionary = {}
 var _material: Material = null
+var _room_now: String = ""
 
 func _init() -> void:
 	name = "SideDraw"
@@ -83,6 +90,18 @@ func _exit_tree() -> void:
 	_fill.reset()
 
 func on_released(frame: StringName, _storey: int) -> void:
+	_unsure[frame] = true
+
+func drop_unkept() -> void:
+	if attached.active_frame != _seen_frame:
+		_unsure[_seen_frame] = true
+		_seen_frame = attached.active_frame
+	for frame: StringName in _unsure:
+		if frame != attached.active_frame and not attached.cache.keeps(frame):
+			drop_frame(frame)
+	_unsure.clear()
+
+func drop_frame(frame: StringName) -> void:
 	_shell.forget(str(frame))
 	var at: int = pieces.frames.find(str(frame)) if pieces != null else -1
 	if at <= 0:
@@ -95,6 +114,8 @@ func on_released(frame: StringName, _storey: int) -> void:
 func _process(_delta: float) -> void:
 	FrameBudget.begin(&"side_draw")
 	var window: MapWindow = attached
+	if window != null:
+		drop_unkept()
 	if window != null and window.catalogue != null and window.overlay != null:
 		FrameBudget.begin(&"side_draw.table")
 		var ways: BakedEdges = BakedEdges.of(window.catalogue)
@@ -131,7 +152,7 @@ func _process(_delta: float) -> void:
 			FrameBudget.begin(&"side_draw.follow")
 			follow_discovery()
 			follow_body(window.current)
-			follow_inside(window.inside_room())
+			follow_inside(window.inside_room(), window.current)
 			FrameBudget.end(&"side_draw.follow")
 			follow_ring(centre, window.budget)
 			if _kits.looks_waiting():
@@ -154,7 +175,7 @@ func _process(_delta: float) -> void:
 					if SideKitDraw.fade(built, camera, fade.last_focus, window.transparent_walls, fade.kit_faded_rooms, window.catalogue.layout, over_rooms, cut_rooms):
 						fade.kit_walls_changed()
 				if window.catalogue.rooms.has(window.current):
-					SideKitDraw.fade_over(built, window.to_global(here))
+					SideKitDraw.fade_over(built, window.to_global(here), camera if window.transparent_walls else null)
 			FrameBudget.end(&"side_draw.fade")
 	FrameBudget.end(&"side_draw")
 
@@ -238,7 +259,7 @@ func take_filled() -> void:
 	_ring_dirty = true
 
 func start_fill(near: Vector2, frame: int, keep_drawn: bool = false) -> void:
-	_fill.start(BakeFolder.in_map(catalogue, SideChunks.FILE), pieces, near, frame, _dial, _looks, keep_drawn)
+	_fill.start(MapBake.in_map(catalogue, SideChunks.FILE), pieces, near, frame, _dial, _looks, keep_drawn)
 
 func fill_now(near: Vector2 = Vector2.ZERO, frame: int = 0) -> void:
 	follow_fill(near, frame)
@@ -284,14 +305,27 @@ func follow_discovery() -> void:
 		return
 	pieces.forget_lit()
 	if whole:
+		renew_walls(built.keys())
 		remask(built.keys())
 		return
 	var affected: Dictionary[Vector4i, bool] = {}
-	for room: String in rooms:
+	var told: Array[String] = []
+	told.assign(rooms.keys())
+	var none: Array[String] = []
+	var near := told + BuildingIndex.houses_seen_from(catalogue, told) + DiscoveryNeighbours.behind_hidden_ways(catalogue, told, none)
+	for room: String in near + HouseKitRoofs.housemates(near) + HouseKitRoofs.told_by(told):
 		for tile: Vector4i in pieces.tiles_of_room(room):
 			if built.has(tile):
 				affected[tile] = true
+	renew_walls(affected.keys())
 	remask(affected.keys())
+
+func renew_walls(tiles: Array) -> void:
+	for tile: Vector4i in tiles:
+		var node: Node3D = built.get(tile)
+		if node != null and SideKitDraw.outdated(node, catalogue):
+			release(tile)
+			_ring_dirty = true
 
 func _renew_tile(tile: Vector4i, id: int) -> void:
 	var node: Node3D = built.get(tile)
@@ -318,16 +352,17 @@ func follow_body(body: String) -> void:
 				affected[tile] = true
 	remask(affected.keys())
 
-func follow_inside(room: String) -> void:
+func follow_inside(room: String, standing: String = "") -> void:
+	_room_now = room if standing.is_empty() else standing
 	if is_inside_tree():
-		InsideOnly.follow(get_tree(), room)
+		InsideOnly.follow(get_tree(), room, _room_now)
 	if room == _kits.here:
 		return
 	_kits.here = room
 	SideKitDraw.follow_inside(built, room)
 
 func shows(edge: int) -> bool:
-	return pieces.closed[edge] == 1 and pieces.lit(edge, catalogue) and pieces.drawn_with(edge, catalogue, _body)
+	return pieces.stands(edge, catalogue) and pieces.drawn_with(edge, catalogue, _body)
 
 func mask_of(tile: Vector4i, posed: Dictionary) -> PackedByteArray:
 	var edges := PackedInt32Array(posed["edges"])
@@ -353,6 +388,7 @@ func remask(tiles: Array) -> void:
 		var node: Node3D = built.get(tile)
 		if node == null:
 			continue
+		style_frames(node)
 		var posed: Dictionary = node.get_meta(&"side_posed")
 		var before: PackedByteArray = masks[tile]
 		var mask: PackedByteArray = mask_of(tile, posed)
@@ -701,9 +737,8 @@ func _add_layer(tile: Vector4i, node: Node3D, key: String, layer_facts: Dictiona
 	piece_multi.mesh = mesh
 	piece_multi.instance_count = int(row[1])
 	piece_multi.buffer = masked(row[0], row[4], masks[tile], stride)
-	var layer := MultiMeshInstance3D.new()
+	var layer: MultiMeshInstance3D = DrawReach.batch(piece_multi, TypedRead.num_of(row[2]))
 	layer.name = "Side_" + key.replace(":", "_").replace(VARIANT, "_v")
-	layer.multimesh = piece_multi
 	layer.set_meta(META_ROW, row)
 	layer.set_meta(META_STRIDE, stride)
 	var plan: Rect2 = row[3]
@@ -716,7 +751,20 @@ func _add_layer(tile: Vector4i, node: Node3D, key: String, layer_facts: Dictiona
 		var scale: Vector3 = BatchPoses.from_rows(row[0] as PackedFloat32Array, 0).basis.get_scale()
 		DrawReach.decor(layer, mesh.get_aabb().get_longest_axis_size() * maxf(scale.x, maxf(scale.y, scale.z)))
 	layer.set_meta("decorative", true)
-	part_node(node, part).add_child(layer)
+	var parent: Node3D = part_node(node, part)
+	if layer_facts.has("frame_edge"):
+		var edge: String = str(layer_facts["frame_edge"])
+		var holder: Node3D = parent.get_node_or_null(frame_holder_name(edge)) as Node3D
+		if holder == null:
+			holder = Node3D.new()
+			holder.name = frame_holder_name(edge)
+			holder.set_meta(FRAME_EDGE_META, edge)
+			holder.set_meta(InsideOnly.STANDING, true)
+			parent.add_child(holder)
+			style_frame_holder(holder)
+		holder.add_child(layer)
+	else:
+		parent.add_child(layer)
 	layers += 1
 	instances += int(row[1])
 	return (row[0] as PackedFloat32Array).size() * 4
@@ -744,10 +792,40 @@ func _add_kits(node: Node3D, prepared: Dictionary) -> int:
 
 func _finish_upload(tile: Vector4i, node: Node3D) -> int:
 	mask_kits(node, masks[tile])
+	style_frames(node)
 	node.visible = tile.x == _frame and tile.y in _storeys
 	KitLoad.when_in(ModelMeshes.under(node), _renew_tile.bind(tile, node.get_instance_id()))
 	tiles_version += 1
 	return 0
+
+static func frame_holder_name(edge: String) -> String:
+	return FRAME_HOLDER + edge.replace(":", "_").replace("|", "__")
+
+func style_frames(node: Node3D) -> void:
+	for part: Node in node.get_children():
+		for child: Node in part.get_children():
+			if child.has_meta(FRAME_EDGE_META):
+				style_frame_holder(child as Node3D)
+
+func style_frame_holder(holder: Node3D) -> void:
+	var edge: String = str(holder.get_meta(FRAME_EDGE_META))
+	var row: Dictionary = {}
+	if catalogue != null:
+		row = TypedRead.dict_of(WayRecords.sides(catalogue).get(edge, {}))
+	var policy: DiscoveryPolicy = DiscoveryPolicy.of(catalogue) if catalogue != null else null
+	if policy != null and policy.frame_concealed(row):
+		var rooms := PackedStringArray()
+		if pieces != null and pieces.concealed_frames.has(edge) and pieces.concealed_frames[edge] is Array:
+			rooms = PackedStringArray(pieces.concealed_frames[edge] as Array)
+		if rooms.is_empty():
+			InsideOnly.untag(holder)
+			holder.visible = false
+			return
+		InsideOnly.tag(holder, rooms)
+		holder.visible = InsideOnly.shows(holder, _room_now)
+	else:
+		InsideOnly.untag(holder)
+		holder.visible = true
 
 func shared_facts() -> Dictionary:
 	if not _facts.is_read_only():
@@ -781,6 +859,7 @@ static func pose_chunk(decoded: Dictionary, table: SidePieces, facts: Dictionary
 	var colours: Dictionary = {}
 	var customs: Dictionary = {}
 	var edges: Dictionary = {}
+	var frame_edges: Dictionary[String, String] = {}
 	for n: int in int(decoded["count"]):
 		var one: Dictionary = SideChunks.row(rows, n)
 		var mesh_name: String = names[int(one["mesh"])]
@@ -809,8 +888,14 @@ static func pose_chunk(decoded: Dictionary, table: SidePieces, facts: Dictionary
 		var closes: bool = bool(flags & SideChunks.CLOSES) and (mesh_name in SMALL or mesh_name in LEAFY)
 		var pose := Transform3D(basis, local)
 		var edge: int = one["edge"]
-		var custom: Color = SideDial.custom_of(dial, mesh_name, names[int(one["role"])], pose, float(one["land"]), across[edge], float(one["nearest"]))
+		var role: String = names[int(one["role"])]
+		var custom: Color = SideDial.custom_of(dial, mesh_name, role, pose, float(one["land"]), across[edge], float(one["nearest"]))
 		var key: String = drawn + CLOSING if closes else drawn
+		if table != null and role in WAY_FRAME_ROLES:
+			var edge_key: String = str(edge_names[edge])
+			if table.concealed_frames.has(edge_key):
+				key = drawn + WAY_FRAME + str(edge) + (CLOSING if closes else "")
+				frame_edges[key] = edge_key
 		if not poses.has(key):
 			poses[key] = []
 			colours[key] = []
@@ -822,8 +907,11 @@ static func pose_chunk(decoded: Dictionary, table: SidePieces, facts: Dictionary
 		(edges[key] as Array).append(edge)
 	var made: Dictionary = {}
 	for key: String in poses:
+		var plain: String = str(key.get_slice(WAY_FRAME, 0))
 		made[key] = layer_of(key, poses[key] as Array, colours[key] as Array, customs[key] as Array, PackedInt32Array(edges[key]),
-			facts.get(key.trim_suffix(CLOSING), {}) as Dictionary)
+			facts.get(plain.trim_suffix(CLOSING), {}) as Dictionary)
+		if frame_edges.has(key):
+			made[key]["frame_edge"] = frame_edges[key]
 	var banks: Array = []
 	for bank: Dictionary in decoded["banks"] as Array:
 		var indices: PackedInt32Array = bank["indices"]
@@ -924,9 +1012,8 @@ func course_stones(stones: Array) -> Node3D:
 			reach = (placed[i] as Transform3D) * mesh.get_aabb() if i == 0 else reach.merge((placed[i] as Transform3D) * mesh.get_aabb())
 			if not own:
 				multi.set_instance_color(i, tints[i] as Color)
-		var layer := MultiMeshInstance3D.new()
+		var layer: MultiMeshInstance3D = DrawReach.batch(multi, FarLevels.bias_of(placed))
 		layer.name = "Side_" + drawn.replace(VARIANT, "_v")
-		layer.multimesh = multi
 		var look: Material = layer_material(drawn, mesh, own, false)
 		if look != null:
 			layer.material_override = look
@@ -975,7 +1062,7 @@ static func ranged(key: String) -> bool:
 	return base_of(key) in SMALL and not key.ends_with(CLOSING)
 
 static func base_of(key: String) -> String:
-	return key.trim_suffix(CLOSING).get_slice(VARIANT, 0)
+	return key.trim_suffix(CLOSING).get_slice(WAY_FRAME, 0).get_slice(VARIANT, 0)
 
 static func drawn_of(mesh_name: String, variant: int) -> String:
 	return mesh_name + VARIANT + str(variant) if models_of(mesh_name).size() > 1 else mesh_name
@@ -1097,16 +1184,22 @@ static func fit_of(mesh_name: String, shape: Mesh) -> Vector2:
 	return Vector2(1.0 / maxf(length, 0.001), 1.0 / maxf(float(facts["height"]), 0.001))
 
 static func leaves(source: Mesh, closes: bool = false) -> Mesh:
+	var colours: Array = Palette.for_room({})
 	var copy: Mesh = GpuReadback.copy(source)
 	for surface: int in range(copy.get_surface_count()):
 		var own: Material = source.surface_get_material(surface)
 		if own is StandardMaterial3D:
-			copy.surface_set_material(surface, Palette.crowned(Palette.foliage(Palette.shade(own as StandardMaterial3D, Color.WHITE, 1.0), closes), source, surface))
+			copy.surface_set_material(surface, Palette.crowned(Palette.foliage(Palette.shade(own as StandardMaterial3D, colours[0], float(colours[1])), closes), source, surface))
 		elif own is ShaderMaterial:
 			copy.surface_set_material(surface, Palette.crowned(Palette.foliage(own as ShaderMaterial, closes), source, surface))
 	return copy
 
 static func shape_of(key: String) -> String:
+	if key.contains(WAY_FRAME):
+		var plain: String = str(key.get_slice(WAY_FRAME, 0))
+		if base_of(key) in LEAFY:
+			return plain + (CLOSING if key.ends_with(CLOSING) else "")
+		return plain
 	return key if base_of(key) in LEAFY else key.trim_suffix(CLOSING)
 
 static func in_palette(source: Mesh, tone: Array = []) -> Mesh:
@@ -1121,14 +1214,7 @@ static func in_palette(source: Mesh, tone: Array = []) -> Mesh:
 	return copy
 
 static func tree_mesh(kind: String) -> Mesh:
-	var source: Mesh = TerrainDressing.mesh_for(kind)
-	var colours: Array = Palette.for_room({})
-	var copy: Mesh = GpuReadback.copy(source)
-	for surface: int in range(copy.get_surface_count()):
-		var own := source.surface_get_material(surface) as StandardMaterial3D
-		if own != null:
-			copy.surface_set_material(surface, Palette.crowned(Palette.foliage(Palette.shade(own, colours[0], float(colours[1]))), source, surface))
-	return copy
+	return leaves(TerrainDressing.mesh_for(kind))
 
 static func tree_of(x: float, y: float) -> String:
 	var n: int = int(floor(x * 8.0)) * 73856093 ^ int(floor(y * 8.0)) * 19349663
@@ -1138,12 +1224,7 @@ static func lifted_colour(colour: Color) -> Color:
 	return Color.from_hsv(colour.h, minf(colour.s, UNDERGROWTH_SATURATION), maxf(colour.v, UNDERGROWTH_VALUE), colour.a)
 
 static func limb() -> Mesh:
-	var shape := CylinderMesh.new()
-	shape.top_radius = 0.5
-	shape.bottom_radius = 0.5
-	shape.height = 1.0
-	shape.radial_segments = 6
-	shape.rings = 1
+	var shape := ShapeLibrary.make_cylinder(0.5, 0.5, 1.0, 6, 1)
 	var arrays: Array = shape.get_mesh_arrays()
 	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 	var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]

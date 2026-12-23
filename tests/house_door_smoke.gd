@@ -38,7 +38,9 @@ func run() -> void:
 	for name: String in MODELS:
 		check_model(map, view, name, int(MODELS[name]))
 		check_doorless(map, view, name)
+	check_front_of_a_place(map, view)
 	check_one_state_from_both_rooms(map, view)
+	check_every_way_of_a_kit_house(map)
 	view.queue_free()
 	await process_frame
 	end_test(1 if failed else 0)
@@ -90,6 +92,23 @@ func check_doorless(map: MapCatalogue, view: MapRoomView, name: String) -> void:
 	root.remove_child(icon)
 	icon.free()
 
+func check_front_of_a_place(map: MapCatalogue, view: MapRoomView) -> void:
+	for case: Array in [["north", 1], ["west", 0]]:
+		var direction: String = case[0]
+		var place := LocalSpaceRoot.new()
+		place.catalogue = map
+		place.space = &"space:a-fortress"
+		place.entry = {"room": "1", "dir": direction}
+		root.add_child(place)
+		var icon := PortalIcon.new()
+		place.add_child(icon)
+		check(icon.place_model("res://assets/props/meshy-houses/Small_Cabin.glb", 12.0, 12.0, INF, 0.0, true, "Model"), "a model at a place's front draws")
+		check(not SpaceRead.house_model(map.layout, place.space), "the place is no house space")
+		check(BuildingFront.hang_leaves(place, icon) == case[1], "%s: a place's front hangs its model's leaf where the way shuts, and drops it where it does not" % direction)
+		check(HouseDoor.leaves_of(view, direction).size() == case[1], "%s: the door state finds that leaf" % direction)
+		root.remove_child(place)
+		place.free()
+
 func check_one_state_from_both_rooms(map: MapCatalogue, view: MapRoomView) -> void:
 	const DoorStateScript = preload("res://src/runtime/features/door_state.gd")
 	map.rooms["1"]["server_id"] = "101"
@@ -129,3 +148,24 @@ func check_one_state_from_both_rooms(map: MapCatalogue, view: MapRoomView) -> vo
 	roof.free()
 	root.remove_child(doors)
 	doors.free()
+
+func check_every_way_of_a_kit_house(map: MapCatalogue) -> void:
+	var roof := MapRoof.new()
+	root.add_child(roof)
+	var cell := Vector3i.ZERO
+	roof.roof_facts = {"ways": [[cell, Grid.SIDES.find("south"), "1", true, "2"], [cell, Grid.SIDES.find("east"), "1", false, "3"]]}
+	var leaves: Dictionary[String, MeshInstance3D] = {}
+	for side: String in ["south", "east"]:
+		var out := RectIndex.side_normal(Grid.SIDES.find(side))
+		roof.add_mesh(BoxMesh.new(), null, MapRoof.TURF_MODEL)
+		var leaf: MeshInstance3D = roof.pieces.back()
+		leaf.position = out * 4.0
+		leaf.set_meta(HouseDoor.LEAF, side)
+		leaf.set_meta(HouseDoor.AXIS, Vector3.UP)
+		leaf.set_meta(HouseDoor.OUT, out)
+		leaves[side] = leaf
+	roof.adopt_ways(map, [cell] as Array[Vector3i], cell)
+	check(roof.pieces.has(leaves["south"]) and leaves["south"].has_meta(HouseDoor.WAY), "a kit house keeps the leaf of the way that shuts")
+	check(roof.pieces.size() == 1 and leaves["east"].get_parent() == null, "a kit house drops the leaf of the way that has no door")
+	root.remove_child(roof)
+	roof.free()

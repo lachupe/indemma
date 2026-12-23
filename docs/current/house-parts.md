@@ -1,0 +1,398 @@
+---
+status: current
+checked: 2026-12-22
+---
+# Houses: who draws them, and the parts they are made of
+
+FEAT.633. The user, 2026-12-21, on the systems that draw a house: "This is actually quite scary". One system is the
+goal: the plan and the placement are generated, the visible parts are authored meshes on one set of sockets.
+
+## Who draws a house
+
+`python3 tools/house_drawers.py` reads the baked world and counts every drawer by places and rooms.
+`tests/test_house_drawers_ratchet.py` holds the old ones to `tests/house_drawers_ratchet.json`, the rooms on an old drawer when it
+was written: a room may leave that set and never join it, unless it is new to the map. "Everywhere" is reached when the set is empty. A building with a model outside and rooms inside is two places, one for each view.
+
+| Drawer | Code | Draws | Replaced by |
+|---|---|---|---|
+| `kit_crown` | `house_kit_crown.gd` build | storeys and roof of a planned building | stays: the target |
+| `kit_portal`, `kit_street`, `standing` | the same, `sentry_box.gd` | one house in the land, a city in small, sealed street houses, the sentry | the kit's plans and parts |
+| `roof_older` | `map_roof.gd` lids over wall-kit rooms | the roof of any other building | a plan and the parts below |
+| `hobbit_hill`, `icon_hobbit` | `smial.gd`, `smial_model.gd` | a hobbit home in place, or at its way in | the generated hill with an authored `arch_front` |
+| `icon_code` | `portal_icon.gd` build_house, build_hut, build_cabin, `town_model.gd` | a place seen from outside that has no model | the place's own plan, or a sealed design |
+| `legend_home` | `legend_house.gd` | a named player's home by its street | a sealed design |
+| `rooms_small` | the rooms themselves, small | a building's rooms in place, without a roof | a plan at the frame's scale |
+| `roof_model`, `icon_model`, `row_model` | whole named models | a house, a way in, a row beside the way | nothing until the parts beat the model side by side |
+| `roof_stays`, `icon_stays` | as above | orcish and troll places, forts, crypts, tree homes, tents, hives | nothing: not houses |
+
+Caves, mines and ships are in no row. The wall kits under the older lids keep their dwarven, elven, Numenorean and orcish meshes. Their
+placement moves to the plan. `--json=FILE` writes every place with its rooms, people, building type and frame.
+
+## The parts table
+
+`data/house_kit/parts.json` says which mesh stands where. `HouseKitParts.fill()` is its one reader, for Bree, Fornost, the street
+houses and single houses alike. It reads the rows of a plan and answers which rows a mesh replaces. A slot
+without a file, a size out of its range, or a bay holding a row the table does not know keeps today's boxes, so nothing disappears.
+
+| Section | A slot is | Placed by |
+|---|---|---|
+| `bays` | window, door: a set round an opening | the bay's `anchor` row (`<bay>/anchor`). The clear opening is what the plan's lintel and sill leave free |
+| `pieces` | beam, post, shutter, door leaf, and any run | one row of the plan, a box or an `anchor`. A side given as 0 keeps the mesh's own size |
+| `stacks` | chimney: head, courses stretched to fill the shaft, foot | the shaft's row. The foot stands on the roof at the `chimney_foot` row |
+| `families` | per family, and in it per state (`ruined`), the fields of a slot that differ | the plan's `family` and `state` |
+
+`hides` names the plan parts whose `back` (-Z) or `ends` (both X) no eye reaches, and those faces are not poured. It is a claim about every exported plan:
+`tests/test_house_framing.py` looks for something solid behind each such face. A sill beam's back, the end of a rail (1 cm proud of the stud it meets) and the back of a
+ground window are seen, so they stay.
+
+A piece may name `surfaces` as a bay does; one it does not name takes the row's own material. A piece whose row is an anchor has no box to fall back on, so it
+keeps its bold form at the far level too. `lantern` is a point of a piece where a night light burns.
+
+**Inn signs.** `inn_sign` is an iron bracket with a lantern and a board any inn can use. A house asks for it in `bree_looks.json` (`own`, `sign`: room, side,
+picture); the picture is a row of `materials.json` with `picture`. The exporter hangs it beside the one door of that side and refuses a side without room
+for it. The same board hangs from the post where a room's name, description or contents speak of the inn and of its board (`SignKit.PAINTED`, chosen in
+the bake by `bake/props/looks.py`).
+
+A building may own any number of rooms and cells: slots belong to the plan, never to a room.
+
+## The socket contract
+
+| Item | Rule |
+|---|---|
+| Axes | 1 unit = 1 m. X along the wall, Y up, +Z out of the wall |
+| Pivot | the middle of the slot's `made` size. An opening set: the middle of the clear opening, Z = 0 on the wall's face. Chimney parts: on the shaft's axis, Y = 0 at the shaft's top (head), the roof (foot), the middle (course) |
+| Size | `made` is the size modelled, `hold` the ends that never stretch, the middle takes the rest. `size` or `clear` is the range accepted. Stretch the middle of plain lengths only, never ornament |
+| Bay | 4.0, 2.0 and 1.0 wide. Wall 4.15 high for every family, plus a 0.45 `storey_course`. Family scale from `data/folk_sizes.json` goes to openings and roof rise only |
+| Face depth | per family: 0.3 in the kit's own plans, 0.6 elven, 1.0 dwarven, each drawn at its full depth. `CaveKit.FACE_DEPTH` halves today's wall kits and goes when their bays become slots |
+| Proud of the wall | beams 0.05 to 0.08, corner posts 0.10, sills and shutters 0.20, eaves 0.80 |
+| Floor line | Y = 0 is the floor under a door. Nothing of a door set or leaf reaches below it, and both start on it exactly |
+| Openings | clear width and height come from the plan or the way record, never from the mesh |
+| Surfaces | at most three materials, named `body`, `trim`, `accent`. `surfaces` maps each to a row of the plan, whose material and paint it takes, or to a fixed material. No pictures in the file |
+| UV | UV0 in metres, U along the grain. UV2 is the house shader's |
+| Vertex colour | rgb is baked shade and wear, 1 = none, alpha 0 a fine piece the middle level drops. The game writes alpha 0 on authored parts and 1 on boxes, the flag for a shader branch that reads UV0 |
+| Mesh | one untransformed node, closed, no edge open, chamfered by 1 to 2.5 cm with weighted normals |
+| Triangles | beam 48, shutter 200, post 150, window 900, door frame or leaf 600, chimney part 700. One 16 m room of a house 16,000 |
+| Distance | Three levels in the house's own mesh. Near: the parts. Middle, from an error of 2 cm: windows, doors and shutters without their fine pieces (vertex alpha 0 in the file marks them), relief beams as three faces, the rest as the plan's boxes. Far, from 4.5 cm: the plan's boxes, relief beams as one face. A material without fine pieces keeps its whole form at the middle level; a level no smaller than the one before is left out. A miniature never takes a near mesh: its rows are under every slot's size |
+| Memory | A crown and a ground frame are only shown: indexed as the files are, with no copy kept on the CPU (`GpuReadback.add_shown`). Leaves and way-in houses keep theirs, their seats read it |
+| Loading | A house poured while a part is still read carries the files it waits for (`ModelMeshes.mark`), so `StandInRenew` and the side tiles pour it again |
+
+`tests/test_house_parts.py` measures each file against this table.
+
+## Wide doorways
+
+A way's opening is a fact of the way. It neither shrinks nor grows because its wall gets another family. The kits `dwarven` and `dwarven_ruined` (`data/props/wall_kits.json`)
+keep their own `gate`, 1.5 m wide, for halls that were always walled. A second piece, `gate_hewn`, stands where the room that owns the wall is cut in living rock, so a hall keeps the
+width of its rock doorways when it gets carved walls. A room is cut in rock when its masonry is `hewn`, or when its reading says so and its place is dressed: `tools/readings_places.py`
+then writes `dressed` beside `worked`. `dressed` changes no wall, ceiling, pillar or stair, only `cut_in_rock()` in `bake/edges/kit_face.py` reads it.
+The kits `elven` and `elven_house` follow the same rule: 1.7 m for walls that were always built, `gate_hewn` for a hall in living rock. Where a kit has an open arch (`gate_open`), the wide piece stands
+in for that too, and the way stays an open arch.
+`wide_open_ways` in the same file gives the wide arch to every open way without a door as well. It is off.
+
+`assets/house_parts/dwarven/gate-wide.glb` and `gate-wide-ruined.glb` are the wide pieces. They leave 2.8 x 3.4 m clear, no less than the rock arch of a cave. Their joints stand at the
+heights of the wall's courses, their top at the wall's 4.15. `tools/blender/dwarven_gates.py` models them and cuts their stone out of the pictures of the kit's own walls.
+
+`assets/house_parts/elven/gate-wide.glb` is the elven one: 4.4 x 4.15 x 1.4, a pointed arch 2.8 x 3.6 m clear, one closed surface alike on both faces. `tools/blender/elven_gates.py` models it; the ashlar,
+the frieze and the vine round the arch are laid out of the picture of the kit's own `gate-open`.
+`gate-wide-leaf.glb` is its leaf, half of the pointed opening, 1.4 x 3.6 x 0.12, both faces carved: the right one of a pair, hinged on its +X edge and mirrored for the left.
+`tools/blender/elven_leaves.py` models it from the same curve, so the pair closes the arch without a gap and is never stretched. The kit's own pair, made for 1.7 m, stays in the kit's other gates.
+`gate_leaves` in `data/props/wall_kits.json` names the leaf made for one of a kit's gates. It goes before the leaf a door's name asks for, since no other leaf has that opening's form.
+Such a leaf may list `finishes`, a colour for each metal it can be made of. The door wears the metal of the first side (a, then b) whose exit reading names a listed one (`data/door_reads.json`, `finish_of()` in `bake/edges/way_sides.py`):
+the House of the Mirdain has a bronze and a silver pair of one model. A metal it does not list changes nothing, and no other leaf lists any. A secret door wears its finish like any other door; one without a finish keeps the grey of a secret leaf.
+Until it is found, the covered side shows the wall. Where the leaf itself is the cover, it is drawn without its finish.
+
+## Rivendell's great house
+
+`tools/blender/rivendell_parts.py` models the wall parts of the Last Homely House (FEAT.407, ADR 0174): smooth white stone outside, pale oak inside. No kit names them yet, so no room wears them.
+Each file carries one material and one picture, like the elven gate: the wall drawer gives a mesh one material, so stone, window oak and pane share the picture. The vine, the leaves and the band of the
+arch are laid out of the kit's own `gate-open`, lightened to the white of the stone, and so is the fine grain of the plain stone; its soft clouds and the wood are drawn by the script. `closed_solids.py` beside it fills faces round holes and turns every solid outward.
+
+| Part | Size | Stands |
+|---|---|---|
+| `bay-plain`, `bay-window` | 4.0 x 4.15 x 0.6 | as the wall kits' bays: finished face at -Z, back on Z = 0. The top 0.30 is flat, for a carved band. The window is 1.8 x 2.0 clear, sill at 1.10, open through the wall |
+| `panel`, `panel-window` | 4.0 x 4.15 x 0.15 | the lining of the room's face, seen from -Z; the second leaves the window free |
+| `pier` | 0.6 x 0.6 x 4.15 | on its own axis, on every joint of the 4 m grid. Above 2.20 a core that the arches cover, seen only at corners and ends |
+| `arch` | 4.0 x 2.32 x 0.6, from 1.83 to 4.15 high | on its own axis, from pier to pier. Clear 2.8, springing at 2.20 on corbels, crown at 3.60 |
+| `balustrade-run`, `balustrade-post` | 2.0 x 1.0 x 0.3; 0.4 x 0.4 x 1.15 | two runs a bay, a post over each joint of the 4 m grid; it covers the last 0.2 of the runs beside it |
+| `bay-half`, `panel-half` | 2.0 x 4.15 x 0.6; 2.0 x 4.15 x 0.15 | beside a way, half with half. Same profile and same stone at the joints as the whole bay |
+| `band`, `band-corner` | 4.0 x 0.3 x 0.08; 0.08 x 0.3 x 0.08 | the carved leaves of the upper floor line, back on Z = 0 against the bay's flat top or the arch's face, foot at 3.85. The pattern repeats each 4 m. In an inner corner two bands cut into each other as a mitre; round an outer corner the corner piece closes the gap |
+| `eave-strut` | 0.14 x 1.75 x 0.9 | dark wood on the joints of the 4 m grid, wall face on Z = 0, Y = 0 at the wall's top. It hangs 1.47 down, reaches 0.88 out and rises 0.28, where the underside of the elven eave runs |
+
+Its green stands apart in `assets/house_parts/rivendell_green/` (`tools/blender/rivendell_green.py`): leaf cards on thin stems, at most 500 triangles a piece. All pieces name one picture, `leaves.png`,
+which `tools/blender/drawn_leaves.py` draws: lobed ivy, rose leaves, full pale roses, small white blossom, herbs. The game draws them as cut-outs (`palette_cutout.gdshader`): both faces, alpha scissor, no wind.
+Every piece looks to -Z and keeps to its side of the stone; the script stops if one leaves its place.
+
+| Piece | Size | Height (Y) | Stands |
+|---|---|---|---|
+| `green-pier-ivy`, `green-pier-rose` | 1.95 x 4.55 x 0.57; 1.64 x 4.54 x 0.59 | 0.05 to 4.60; 0.05 to 4.59 | on a pier's axis. Fans out over the spandrel, stays off the arch's opening. Goes through to the next floor |
+| `green-through-ivy`, `green-through-rose` | 1.58 x 4.59 x 0.59; 1.54 x 4.59 x 0.57 | 0.01 to 4.60; 0.01 to 4.60 | on a wall, from floor to floor. Its two stems stand at 0.12 left and right at both ends, as those of the pier and wall pieces do at theirs, so one follows the other |
+| `green-wall-ivy`, `green-wall-rose` | 1.58 x 3.35 x 0.57; 1.59 x 3.71 x 0.54 | 0.01 to 3.36; 0.01 to 3.72 | on a wall, thinning out at the top: on the ground, or on an upper floor over a pier or through piece of its kind, never by itself |
+| `green-hang-eave` | 1.61 x 2.12 x 0.42 | -2.12 to -0.00 | hangs from the top of a wall (Y = 0) |
+| `green-hang-rail` | 2.09 x 1.88 x 0.49 | -0.61 to 1.27 | over a balustrade run, on the run's own pivot, hanging out over the edge |
+| `green-post-a`, `green-post-b` | 1.11 x 2.21 x 0.51; 1.05 x 1.54 x 0.52 | -0.93 to 1.27; -0.28 to 1.26 | on a balustrade post's own pivot: ivy, rose |
+| `green-bed` | 1.20 x 0.48 x 0.85 | 0.00 to 0.48 | a flat bed round the front of a pier's foot, on the pier's axis |
+| `green-box` | 1.38 x 0.55 x 0.51 | 0.00 to 0.55 | a low stone box against a wall |
+
+## Dwarven stairs
+
+`assets/house_parts/dwarven/stair-*.glb` (`tools/blender/dwarven_stairs.py`, the stone of the kit's walls): step 2.0 wide, 0.20 x 0.30, its pivot in the middle of the tread's
+top; broken step; cheek 1.0 along the flight; newel; landing 2 x 2. `data/house_kit/dwarven_stairs.json` holds the step, the widths (1.6 narrow, 4.0 ordinary, 0 = the whole side)
+and the words that ask for one. `tools/house_lab/flight.py` lays a flight from rise, width and run: even steps, joints that alternate, and a landing with a turn where the run
+is longer than the room, never a steeper stair. That plan is for halls whose way records a flight of its own; no room has one yet.
+In the rooms of today the parts fill the way as it stands (`KitStair`, `src/runtime/rooms/kit_stair.gd`): spot, footprint, climb and the line the figures walk are the way's record, only the
+drawing changes. A finished room whose wall kit is in the table's `kits` lays every straight stair of stone from step, cheek and newel, over the same solid core; rough and natural rooms,
+winding stairs, slopes, wood and iron, and a model a hand names keep theirs. So does a look the room's own words ask for: where the installed model that would stand there
+has a tag at the start of one of the room's words ("carved", "ancient", "cracks"), it stays; a model picked with no word for it gives way. Treads are shorter than the part's 0.30 where the footprint is (`least_tread`), cheeks and newels stand inside
+the footprint, and only on a stair that goes up.
+
+## Elven roofs
+
+One roof lies over all elven houses that touch, not one lid over each 16 m cell. `data/house_kit/elven_looks.json` names the places, the
+shapes and the covering and paint of each look: grey slate, and white tile where the place reads `white_tile`. A shape is a profile (rise per metre of half width, sag, lift at
+the eave, overhangs), its parts, sizes and gable windows. `shape` names the one in use: `gentle`, steep with a slight
+sweep that eases towards the eave (ADR 0530), with plain verge boards, a triple window in the gable and a tall spire. Beside it stand `slender` (as steep, but straight) and `curved` (low and
+swept, with knobs on the ridge and curled verge feet). Foot and lift together are 0.4 m in every shape: the lip then lies in the trough of the eave part. To change, put a name in
+`shape` and run `python3 -m tools.house_lab.elven_roofs`; to compare first, add `--shape slender --out FILE`.
+`tools/house_lab/block_roof.py` plans a block of any outline: the longest runs of cells carry the ridges, a run that ends on another joins it, runs side by side share a
+gutter. Every quarter of a cell is a slope, a hip or a valley, so a corner never gets a pyramid. The curve is laid as strips, 5 cm from it at most.
+Where the next room belongs to another house, each house closes its own half with a wall under the tiles: whoever enters one house never sees the attic of the next.
+Only rooms with nothing above them get a roof; a room under another storey has none, whatever place that storey belongs to: the baked buildings say so (`capped`, `over`).
+A lower roof whose gable would stand in an upper storey's wall ends there. An eave or a gable ends on the wall where its tiles would come up through the floor of a higher room beside it.
+Where that room only meets the house at a corner, the eaves run on and end at the house's corner (`clear_of_floors` in `tools/house_lab/elven_roofs.py`).
+The rule is one for every people, `tools/house_lab/past_walls.py`: tiles, gable boards and timbers may pass their wall unless they come between the floor and the walls' top of a higher room beside the house. An eave
+that hangs high over a hill path stays. The houses of men (`bree_crowns.py`, `city_crowns.py`) keep their gables and eaves and lose only the stretch of tiles that would lie in the room; a gable whose whole outside
+face meets such a room stands plain, without its window or timber frame. A plot house carries the higher floor of each side in its design name (`bake/edges/plots.py`, `bake/edges/plots_beside.py:higher_sides`),
+so `tools/house_lab/plot_houses.py` builds the roof that respects it. The name knows the side, not the stretch: a room that meets a part of that side, or its corner alone, counts for all of it. A room over the house itself is no matter of this rule but of `capped`.
+`tools/roofs_through_floors.py` names every house of the baked map, of any people, whose roof still stands over such a floor.
+The roof sits on the highest wall under it. Where a side stands lower (the next room is smaller, the ground falls), the gap is closed in the plan's `wall_head`, the plaster of the gables;
+a plan without one is timber framed and gets a beam. A building's wall keeps its full height beside a terrace: the parapet belongs to the terrace's open sides (`LOWERED` in `bake/edges/kit_face.py`).
+An eave is a `profile` row: the model near by, and from about 30 m its own outline (`points`, `faces`), which stays under the tiles.
+`python3 -m tools.house_lab.elven_roofs` writes `elven_roofs.json`, one row list a room with the rooms its ridge runs on to. Run it after a bake that moves
+those houses: `test_house_drawers_ratchet` plans them anew and names every room whose rows are older than the map or the looks.
+`HouseKitRoofs.over()` draws a lid from it when every open room of the building stands in the plan's `frame`, with the plan's size and neighbours, and leaves the older lid otherwise. Each building draws its own
+share of the block, so entering one house opens only its part.
+
+**Rooms of one elven house.** A row of `joined` in `plot_houses.json` joins rooms of an elven town too, by the same rules (a town, two cells, one rectangle, one floor, a source and a reason; `plot_house.rooms_of_join` checks both). They stand under one roof: the
+rectangle as one range, its ridge along the longer side and, in a square, from room to room; curve, eave and height are those of a whole cell. `elven_roofs` writes each room's share of it as `joined` on its roof row, beside
+the roof it has alone, and `joined` and `runs_on` on its row of `houses`. Each room keeps its own lid, with a wall under the tiles, so entering one room opens its share alone. Where no ridge runs through all of the rooms the tool stops.
+The game asks one question for roof and walls, `HouseKitRoofs.one_house`: a hand joined the rooms, each is under a fitting roof, and the player knows the house (`DiscoveryPolicy.house_parted`): every room is drawn, and no hidden
+way between them is unfound. Then the rooms draw their shares, and `JoinedWalls` lays the wall between them in plain bays (its ways stay) and leaves out the pier where their outer wall runs on (`runs_on`). A pier stays where another
+wall, a courtyard's say, meets the house. Until then every piece is that of rooms nobody joined, so nothing outside tells of a room the player has not found. The bake lays all walls and piers as before; it knows nothing of this.
+
+**A side beside a room nobody knows.** With Discovery on, an elven room the player knows is drawn, on a side where only unknown rooms stand and through which no way in view leads, as if nothing stood there
+(ADR 0011). `HouseKitRoofs.untold_sides` is the one question. A room is known when it is drawn or its house shows its outside; a hidden way counts once found. `elven_roofs` names the rooms by side as `tells` on the
+roof row: those the roof stops at, those its ridge or gutter runs on to, and a higher room whose floor cuts it. `untold` holds, for each set of such sides, what differs in the roof. It is the roof the tool plans
+without those rooms, so a square house whose ridge ran north to an unknown room lies as any lone one, its ridge from west to east, and turns when the room is found. Only a known neighbour's own roof stays: where the
+ridge would then join it, the house ends in gables there (8056 without 8051). `walls` names the rooms by side for a ground room under its own house's roof (1672 under 1675). Below, `UntoldWalls` turns the bays that
+look outward into the kit's `front` bays. When one of the rooms becomes known, roof and wall are built again in the same refresh. A file without these fields draws as before. The map's loader thread reads the file
+(`StartupWatch.prepared`), so the main thread never does.
+What still shows: a corner of an eave cut by an unknown room round the corner stays cut; Rivendell's great block keeps the shape rooms further off give it; a room under another house's upper room keeps its ordinary
+wall; where the unknown room's side is finished in timber (8055|8056) the front bays outside are timber; and from inside the wall keeps its ordinary mix of windows, where an open side has one in each bay.
+
+The parts are `assets/house_parts/elven/` (`tools/blender/elven_parts.py`): eave run with a ribbed cove that starts on the wall's top and reaches the lip, so no gap is left between
+wall and roof, its mitred corner, ridge, hip, valley, verge with its curled foot, spire and gable window.
+
+The walls below are the kit `elven_house` of `data/props/wall_kits.json`. `front` names the piece of each 4 m bay of a side that looks at the open, counted from
+both corners inward and begun again when the list ends; a wall between two roofed rooms keeps the kit's ordinary mix (plain bays in a joined house). `corner` is the carved pier where two sides meet.
+A windowed bay left beside a way stays a half panel, and a room under the rock keeps its solid wall. A wall the room's words
+fill whole with art (`solid_for_art`) is solid inside and shows blind windows outside; any smaller picture hangs between two windows (`windows`). Any kit can state both. They need a bake.
+
+## Ceilings
+
+A roofed room of worked stone gets boards on joists only where something says house. `RoomCeiling.timber_frame` asks in this order, with the
+words of `data/house_kit/ceilings.json`:
+
+1. A reading of the roof, or the room's own words about its ceiling (`says`), decide.
+2. Elven, dwarven, hobbit and orcish people keep their stone.
+3. The room's own name, or the file name of the model that stands over it, says stone (a hall, a tower, a cellar, a road): stone.
+4. A model that stands (`house_model` of the baked room; a refused one says nothing), a kit house, or a house in the room's name: boards.
+5. The names of the building's rooms say stone, or its walls are read as marble or hewn rock: stone. Then a house among them: boards.
+6. The place is a stronghold: its own name is a `strongholds` word, or more than half of its covered rooms lie in the rock or are named for stone: stone.
+7. Nothing says anything: boards. These are private homes and back rooms.
+
+## Looks
+
+`data/house_kit/bree_looks.json` holds the paints, patterns, roofs, windows and accents of Bree. A house without a plan of its own takes
+each by a hash of its room, so a new room beside it changes nothing. Walls are lime plaster or weathered boards. Strong colour sits on
+shutters; a wall has it only where the room's words name it. `own` holds what one house takes from its words, or keeps because the user accepted it.
+
+## Houses in the villages
+
+`data/house_kit/house_types.json` holds the words that say what a building is; `house_type.py` reads the names first, then the first sentence.
+Where the words mislead or say only "a building", its `decided` row names the type and quotes the text it rests on, by the room's stable key.
+A building seen from open ground takes one of two footings (`plot_house.py`):
+
+- **Plot**: rooms of a whole or half cell at full scale on one floor. The house is as large as its rooms and its walls are their walls, so on entering only
+  the roof goes. The edge step names the design (`bake/edges/plots.py`), `python3 -m tools.house_lab.plot_houses NAME` builds its file in `data/house_kit/plots/`,
+  and `HouseKitCrown.wall_plans()` stands it on its rooms like a house of Bree. A design nobody built stops the step with that command.
+  A made model that has a doorway on every way out stands before it; where none has, the plot is asked before a kit house is fitted into the room.
+- **Fitted**: squeezed rooms, ruins, and houses on the open land. One whole house at one scale inside the room (`data/house_kit/plain/`).
+
+The rule acts in every place. `data/house_kit/plot_houses.json` holds the looks by people and wall, and `own_plans`: the towns that draw their houses from a plan
+of their own, each with its reason. A house such a plan leaves out stands in its `leaves`, by the room's stable key, and takes a plot like any other. `towns` says how a
+town builds where nothing was read of a house: its wall, its state, its least number of storeys, with the words that say so. A new place needs only the designs the step asks for. No house: an inner room, a road, a tent, a tower, a room of a castle or
+fort, a room narrower than half a cell, a house with a platform on its roof or a walked roof over it, a house the parts cannot show yet (`waits`: open sides), and a place of a people whose parts are not made yet. A room nobody is known to have
+built is of the people of its place. The release check `standing_houses` holds each plot house to its rooms' rectangles, floors and ways, and each room to one house.
+
+**Broken roofs.** A house whose words say holes in its roof, or half of it gone, wears that roof (bake rule 5.13): the mark `holed0` to `holed3` or `half0` to `half3` after the size in the design's name, the number drawn from the house's own key. `tools/house_lab/broken_roof.py` cuts
+the holes out of the planes of the longest range in steps, one course high, a metre clear of walls and other holes and off the chimney, and lays rafters and broken battens under them; thatch thins out to a lip and shows rafters only. A roof half gone keeps one gable, its ridge beam sticks out.
+Where no hole fits, the roof stays whole and the tool says so. The `board` of the crown is a dark board under the holes: `HouseKitCrown.shut_plan()` lays it while a room under the roof is unknown, and the lid is built again without it once all are known.
+The holes and missing planks of walls are not drawn. In a corner inside lies one heap of fallen timber (prop kind `roof_timbers`, the one kind the word rules may add to a read room), except in a ruin, under a roof that never closed or that was of stone, and where the reading places
+its own rubble or timber.
+
+The house stands on the storey of its way out. A loft, bedroom or cellar drawn at the same cell is another storey (`authored_storey`), never a neighbour; a bedroom
+above gives the house a second storey, a loft does not. Where the layout makes one building of a house and rooms that are none of it, the
+house's `leaves` row names its own `rooms`; the others keep their lid. A room whose text says it has no windows gets none.
+
+Rooms of a town that are one house by their words stand under one roof only by a row of `joined`: its rooms, its source and its reason. They cover at most two cells and
+fill one rectangle, else the step stops. The house is built as one room of that rectangle. Its design holds each room's own tiles (`1.0.1x2` covers one by two), and
+each doorway, window and ground frame belongs to the room behind it. Such a house takes its look after all others, so it changes none of them. The rooms stay
+separate buildings in the layout; the common house takes its plan whichever of them the player knows. An elven house of such a row takes no plot; its roof and walls follow "Elven roofs".
+
+Inn, shop and smithy have a front (`tools/house_lab/trade_front.py`): a gable to the street, and
+
+| Trade | Body | Sign |
+|---|---|---|
+| inn | two dormers, windows of many panes | tankard |
+| shop | a counter under each front window and its shutter propped up over it | its trade by its name (`trades`: loaf, sword, shield, letter, leaf), else a sack |
+| smithy | stone walls, never thatch, the front shutters propped up | anvil |
+
+A way that is `covered` on either face of its way row is no doorway of the design: a player on that side must not see from the wall that a door is there. A secret
+way that is not covered has its door described openly (`door_look.described_openly`, ADR 0504), and the game draws it from the start. Each face is covered or not by its own
+room's words (`Doors.covers`, FIX.1508); on a hidden door without a name a doorway
+or a curtain they state counts too and shows as that opening, open or with a hanging (a flap or a drapery is one), not as a door; a gap or an archway does not count (FIX.1532). Where the far face has a door of its own, a plain
+one or one its words state, that door keeps its leaf and the hidden face is only uncovered. A house front is one piece, so a way that one room names and the other does not is a hidden way of the design.
+
+**Door parts.** The name carries a hidden way with a mark of its own: `hw275x340` a hidden way in the west wall, `gwloaf` the front a trade has behind it (counter and,
+with a word, a sign), only where no open way has the front. The file is then two things. Its base is the house without its hidden ways, the same bytes wherever they are;
+roof, upper storey and every wall belong to it. `doors` holds beside it one part for each hidden way, and one for each set of them in one wall: that wall's ground frame
+with the doorway, its windows, its counter and sign. `HouseWays.part_on` picks the part of the ways that are known by `DiscoveryPolicy.side_concealed`, so with
+Discovery off always; the wall is built again when that changes. A window over the door stays, since the upper storey is the base's. A hidden way in the wall of an
+open trade front stops the builder. `standing_houses` holds each hidden way to its mark.
+
+**The painted door.** A house whose every way out is hidden has a painted shut door (ADR 0504): the mark `p` and the side's letter in the name (`pn`, `pe`, `ps`, `pw`), `painted` in the file.
+`plots.painted_side` chooses its wall from the outer walls that meet a street in their middle, else any open room, by a hash of the house's key. It never asks where the hidden way is, so both may
+share a wall; where one wall alone meets an open room they always do. A wall a neighbour or another room of the house touches is out, and so is one with an open counter; without a wall
+left there is no painted door. The door stands in the middle, 2.75 by 3.4, or 1.1 by 2.6 on a wall shorter than a cell. The part is that wall's ground frame round a doorway, its windows,
+and a leaf with straps and a ring (`tools/house_lab/shut_door.py`); a wall whose timbers the game does not draw brings the door's frame along. The gable of an inn, shop or smithy with hidden ways
+alone turns to the painted door, never to a hidden one. It stays turned that way with Discovery off and after a find, though the working door may then be on another side.
+Base and painted part are the same bytes wherever the hidden way is.
+
+The game draws it while `DiscoveryPolicy.house_shut` holds: Discovery on, and every way out not known. It is part of the wall, also of a house nobody entered: no leaf that moves, no way,
+label or exit, nothing to click. The pavement before it stays whole, as before every door the player does not know. That shows it is no door to walk through, and nothing about
+where the hidden one is, since that side has a whole pavement too. Lamps keep clear of the painted door, and wall art of every window the wall has in any state,
+whatever the player knows, so that nothing shifts when a door is found. With the first way known it goes, and the found side takes its door part. `standing_houses` holds the mark to
+the way rows, and its side to the house's key, which the row of such a house in `plots` carries.
+
+**A hidden way with Discovery on.** While it is not found, the game draws that side as one without a way: the whole wall with the house's own frame,
+no opening, leaf, cover or label, an unbroken pavement, and no rise of the street to the threshold. `DiscoveryPolicy.side_concealed` is the one question; it asks
+both faces of the way. A way that one side alone hides, or that the words of one room alone name, counts as known once the player was in the room that shows it. Then, and once found, the side
+is drawn as with Discovery off. The street before it (pavement, trodden entry) asks that question alone. The wall asks `HouseDoor.walled_up`, which also wants a house that lays a wall there, planned or under a kit roof (`HouseDoor.house_on`): without one, without a course or under
+a made model, or on the far face of a way into another frame, the hole stays and keeps its cover. Props and lamps keep clear of the door in every state, so that nothing shifts when it is found (FIX.1284).
+
+**Under a kit roof.** The walls below an elven roof are the side step's kit pieces, not a plan's. There `ClosedBays` closes the side: the doorway and the half panels beside it go, and
+the whole bay beside them stands once more on each side, with its lining, so windows and panels keep their rhythm. That holds towards the open and between two rooms under one roof, whatever
+the wall is made of. A side too short for a whole bay beside its door takes the first of the kit's `front` bays, or its plain wall between two rooms.
+
+**The painted door under a kit roof.** Where every way out of such a house is hidden, `python3 -m tools.house_lab.elven_roofs` lists its rooms under `houses` in `elven_roofs.json`, with `painted`, the side, on the room
+whose wall it is. A house is the rooms under one roof block, the rooms of the same building straight below them (`HouseKitRoofs.roofed` asks the same in the game: a ground room has no roof plan of its own), and those a
+way in view joins to them. The wall is on the lowest storey that meets open ground. The side comes from `plots.painted_wall`, the rule of the plots, never from the hidden way. A hidden door the house's own words name
+(`covered` false on its own face) is never painted shut: the house has no painted door. The game asks `house_shut` with those rooms; of a joined house not yet known as one (`one_house`) with the room by itself
+(`HouseKitRoofs.house_seen`), so nothing found at the other room moves its door. A joined house on a plot shows its whole outside from the start, so there all its rooms are asked. `PaintedArch` opens the middle of that wall outside: the kit's arch with its own leaves shut, half panels beside it, all in the wall's own pieces. Inside, the wall stays plain. The leaves have the colour of a door
+in view, not the grey of a secret one. Lamps keep clear of it in every state. After a bake that changes which ways are hidden, run the tool again; `test_house_drawers_ratchet` tells.
+
+**A fitted house with a hidden way alone** (the Inn of the Seven Stars) shows its painted shut door as it is: the model's own leaf, shut in its frame, in a wall that meets the street. It
+does not move, and has no label, exit or gap in the pavement, until the way is found. The room inside keeps the cover of its kit wall. A fitted house with a visible way as well would give its
+hidden side away by its own leaf; it needs a wall part first, as a plot has.
+
+**A house nobody entered, with Discovery on.** A house on its own plot (and of Bree and Fornost) shows its finished outside before the player was in it (ADR 0011). It takes
+its plan whatever rooms are known, and stands as soon as one of its rooms or a room beside it is drawn: `BuildingIndex.outside_stands`. Then its outer walls, roof, upper
+storey, foundations and front doors are those of Discovery off, and nothing outside moves when its rooms become known. The rooms themselves are not built: no floor, name, light,
+furniture, exit or wall between two unknown rooms. The inner face of an outer wall shows the outer wall's own stuff until its room is known, never its lining. Panes are
+opaque from both sides. The ground is cut under it as under a known one, in a nested space too, so the first visit cuts nothing new. `DiscoveryPolicy.houses_standing`
+keeps the rooms of every house that stands; it asks again only about the houses beside a room just learnt or lost from sight, and a loop over rooms takes that table once.
+A front door that hangs on the house's side of the way is hung by `HouseFronts`, one node of the window: it places the leaf where the room's own view would stand, without the
+door's name, takes it down in the moment that view stands (`MapWindow.show_view`), and looks over the houses again only when the look round, a lid or what the player knows changes. A wall that fades before the camera is
+no such change (`WallFade.kit_fades`, apart from `WindowRoofs.roof_changes`): a front that stands hides and shows with its wall and roof, and without one a camera step costs nothing.
+A room of an upper storey takes the roof off the house under it only when it is known.
+
+The front faces the first open way that has a doorway. The sign hangs beside its door. None hangs on an abandoned or ruined house, or where the words of the
+street already name a sign, since that one stands in the street, or call the house inconspicuous. A house of stone or brick carries no jetty.
+
+## Materials
+
+`data/house_kit/materials.json` holds them, `assets/house_materials/README.md` the pictures and how each is made. A row says its layer, metres a tile, tint,
+roughness, relief and `coat`: how much of the picture a paint hides (0.35 leaves the boards or the stains to be seen). `courses` lays a covering along its
+roof. `shades` darkens the foot and the head of a wall part by its height in its storey, on the corners the box has already. `variation.house` is how much lighter or darker one house is than the next.
+
+A roof has a cap over its ridge. Thatch has cut straw blocks there, scalloped along their lower edge and held by hazel spars, and a cut lip under its eaves, all of
+the straw of its field. A thatched ridge never sags. The city seen small keeps plain rolls (`outer_crowns.json`).
+
+A wall kit's part has one material and its own picture; `SideKitDraw` shades that picture by its kit's colour and the room's tone, never by the names of its surfaces.
+
+## The town from outside
+
+A hand row of `gems_hand.json` with `settlement: true` draws its space from outside as the town itself (`SmallTown`, stood by
+`GemStand`). Nothing is exported for it: places, sizes and floors come from the baked layout, houses from the crowns the streets use.
+
+| Part | Rule |
+|---|---|
+| House | `small` of its crown: the coarse form of the crown's own rows, written by the same export (`tools/house_lab/small_form.py`). It stands on its anchor room's middle and floor, at one scale; the crown is already as large as its room |
+| Colour | one vertex colour a face: the mean of the material's picture (`mean` in `materials.json`) under the house's tint or paint |
+| Ground | the floors of the rooms, with turf relaxed between them down to the hedge. No plinth |
+| Hillside home | a room the bake marks `home`, as in the street: turf over it, a round door on its way's side |
+| Cost | one mesh and one batch of windows, planned once a map |
+| Refused | a part that stands inside the hedge of a settlement row, so no icon can stand among the houses |
+
+`tools/blender/small_town_view.py` renders the same plan without the game.
+
+## The timber frame
+
+`tools/house_lab/framing.py` frames every outer wall and gable of a plan, one rule for all storeys: corner posts, a post on both
+sides of each opening, posts between them no further apart than the pattern's panel, rails from post to post, a plate under the
+eaves in lengths that meet over a post, joist heads over the posts where a storey stands above. A pattern (`STYLES`) only says
+the panel's width, the rails, the braces at the ends and the fields that carry a cross or a diamond. Gables get rafters,
+collars, posts and one window. `checks.timber_faults` asks that every timber ends on another timber, for any plan.
+
+A live ground floor stands on the ways of the map, not on the plan's own door: the export of Bree gives the plan the recorded
+opening of each side, and `frames` in a crown names the rows of `miniature_ground` that frame that side. `SideKitDraw` lays them
+through the parts table on its wall. When the way's opening is no longer the exported one, the side keeps its older panels.
+
+**The upper storey never stands behind the ground floor.** The planned timbers of the live ground floor stand on a plane 0.46 m outside the cell (`HouseKitCrown.PROUD`), so the
+exporter (`stood_out`) builds the whole plan that much larger on every side of the building that no roofed room touches, and a frame says how far it stands
+out (`out`). Where two houses meet at a corner only, `standing` lets both step out along one axis and neither along the other, so that no wall enters another
+house's space; it gives up the sides without a street first. On a side with a street before it a house of two storeys or more also gets a jetty of 0.3 m, when wall, jetty and eave of two such houses leave
+the lane open to the sky. The plan's own depths alone say how proud a timber stands. Behind a planned
+frame the live wall gives way: the outer faces of its plaster, beams and battens and of the fill round a doorway stand one lap (`HouseKitCrown.LAP_STEP`, 1.6 cm)
+further in than on a wall without a plan (`SideKitDraw.set_back`), so none lies in a timber's plane. What hangs on the frame (a sign, a shutter, a painted door)
+and the frame's own jambs need no offset of their own; only the wall's fill round a doorway is set back with the plaster.
+
+**A corner of a house has one post.** At a corner that no other finished house shares, the house's wall sets a post if both walls are solid for 0.7 m there; where the street's own key
+lays a side of the house, the wall that stands does it at either end. A post of the bake takes its place (`SideKitDraw.baked_posts`) when it is as wide as the wall is deep (1 m), begins no
+higher than the floor and is seen from outside. If it ends below the top of the house's wall, the house's post begins on top of it. A baked post that is thinner or begins above
+the floor leaves the corner open, so the house's post stands whole there and the two stand in each other. A baked post on a side that the house's panels replace is not drawn and does not count.
+
+With Discovery on a baked post counts only while its side is drawn (`SidePieces.stands`, which `SideDraw.shows` asks too): before that the house closes its corner itself, whatever the street has
+there, so the corner tells nothing of a street not yet known. The house's tile is built again when a side its corner relies on comes to be drawn. The fade, the storey the
+player stands in and the inside view never change the choice.
+
+**A house is planned at the size its room has, and nothing stretches it.** `size` in a crown is the room's size in cells, and every reader takes it from there: `BuildingIndex.fits`
+(a room of another size gets no plan), `LidPlacement.of_house` (a planned lid stands on the middle of its anchor room, unscaled), `SideKitDraw`
+(one ground frame for a side, on the whole side) and `tools/house_lab/plan_audit.py`. A house without a plan keeps `LidPlacement.lid_transform`. A longer wall gets more
+bays: `bay_axes` lays the windows 4.5 to 9 m apart, on the same axes in every storey, with the door on the axis its way has; a side without a street keeps every second one. A house deeper than one roof can span (`WIDEST_RANGE`) carries equal parallel
+ranges. Where a neighbour touches only a part of a side (`held`, `Fixture.party`) that part is bare wall. The live
+ground timbers of the free rest still stand 0.46 m outside, so `grounded` plans the ground floor once more on that outline and only the storeys above keep the room's own line; the frame
+stops where the neighbour's wall and jetty begin (`BESIDE_NEIGHBOUR`), and a free strip shorter than a bay stays bare.
+Export again with every change that moves or resizes a room of Bree, in the same commit: `python3 -m tools.house_lab.bree_crowns`. It solves the layout itself (`tools/house_lab/laid_town.py`), so the plans are right before the bake; `python3 -m tools.house_lab.plan_audit` checks them.
+
+## Named, not modelled yet
+
+Each is a piece slot unless said otherwise, and draws nothing until its row and its file exist.
+
+| Slot | Size, pivot | Who writes its row |
+|---|---|---|
+| `aperture` (dwarven 2.4 x 1.2), `window` of a family | a bay, as today's window | the wall plan |
+| `porch` 4.0 x 2.0, `bracket` | the door bay's foot, face line | the wall plan |
+| `ceiling_bay` 4.0 x 4.0, `beam_head`, `skylight` | the middle of the board plane | the room's ceiling |
+| `rib` 1.0 along the arc, `springer` | as a run | the room's ceiling |
+| `rail` 2.0 of a stair | the flight's line | the way's record, one per way |
+| `arch_front` (hobbit), `quoin`, `parapet` | the way record's radius, a stone corner, a battlement run | the wall plan |

@@ -1,19 +1,21 @@
 """The side record (BAKE.5 part 6, bake/side_plan/side_record.py): data/vocab/sides.json is what the module writes, no side-index table
-is left in src/ outside src/shared/map/height_story.gd, and the shipped world's side letters, faces and sides agree (check 6).
+is left in src/ outside src/shared/map/height_story.gd, and the rule of the final letters, faces and exits (check 6).
 
     python3 -m unittest tests.test_side_record
 """
-# reads: world
 import json
 import os
 import re
 import sys
 import unittest
+from types import SimpleNamespace
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 sys.path.insert(0, ROOT)
 from bake.planes import face_kinds
+from bake.shared.mapxml import MapExit  # noqa: E402
 from bake.side_plan import side_record  # noqa: E402
+from bake.verification import world_rules  # noqa: E402
 
 
 class Tables(unittest.TestCase):
@@ -241,53 +243,30 @@ class OneWriter(unittest.TestCase):
 class CheckSix(unittest.TestCase):
     """BAKE.5's check (6), redefined after S3 (the bake alone decides closed sides, the client draws its letter). As drafted (a C side has
     a face family, a family sits on a closed side) it was false: a face is a land cut and cuts sit on open sides too (5,727 of them on F).
-    The rule now, over the shipped data/world and the map: (a) every face is well formed (a side of `nesw`, a FAMILY_LETTER family, a
-    variant digit); (b) the exits rule holds on the final letters: no walked or ROAD/FLOW exit crosses a C or L side, a side with a climb
-    exit is L (and no walked exit), and an L side has a climb exit. That is what the letter owes the client, which no longer re-decides it.
-    The reasons for C (land face, words, water, no-land room, cave across) are tests/test_closed_sides.py's on made-up land; the client
-    following the letter is tests/cliff_side_agreement_smoke.gd's."""
+    The rule now, which the verify's check `side_letters` (step 7y) holds over heights.json and the map: (a) every face is well formed (a side of
+    `nesw`, a FAMILY_LETTER family, a variant digit); (b) the exits rule holds on the final letters: no walked or ROAD/FLOW exit crosses a C or
+    L side, a side with a climb exit is L (and no walked exit), and an L side has a climb exit. That is what the letter owes the client, which
+    no longer re-decides it. The reasons for C (land face, words, water, no-land room, cave across) are tests/test_closed_sides.py's on
+    made-up land; the client following the letter is tests/cliff_side_agreement_smoke.gd's."""
 
-    def rooms(self):
-        path = os.path.join(ROOT, "data", "world", "heights.json")
-        if not os.path.exists(path):
-            self.skipTest("no heights.json (tools/store.sh pull)")
-        with open(path, encoding="utf-8") as handle:
-            return json.load(handle)["rooms"]
+    def letters(self, sides, flags=None):
+        exits = [MapExit("north", ("2",), tuple(flags), (), None)] if flags is not None else []
+        rooms = [SimpleNamespace(id="1", terrain="FIELD", exits=exits), SimpleNamespace(id="2", terrain="FIELD", exits=[])]
+        return world_rules.letter_faults({"1": {"sides": sides}}, rooms)
 
     def test_faces_are_well_formed(self):
-        letters = set(side_record.FAMILY_LETTER.values())
-        for rid, row in self.rooms().items():
-            word = row.get("faces", "")
-            self.assertEqual(len(word) % 3, 0, rid)
-            for at in range(0, len(word), 3):
-                self.assertIn(word[at], side_record.SIDE_ORDER, rid)
-                self.assertIn(word[at + 1], letters, rid)
-                self.assertTrue(word[at + 2].isdigit(), rid)
+        self.assertEqual(world_rules.face_word_faults({"1": {"faces": "nR2eS0"}, "2": {}}), [])
+        for word in ("nR", "uR2", "nX2", "nRx", "nR2e"):
+            self.assertEqual(world_rules.face_word_faults({"1": {"faces": word}}), ["1"], word)
 
     def test_letters_keep_the_exits_rule(self):
-        from bake.shared import mapxml, paths
-        rows = self.rooms()
-        map_path = paths.map_path()
-        if not os.path.exists(map_path):
-            self.skipTest("no map (tools/store.sh pull)")
-        all_rooms = list(mapxml.rooms_of(map_path))
-        terrain_of = {room.id: room.terrain for room in all_rooms}
-        found = []
-        for room in all_rooms:
-            row = rows.get(room.id)
-            if row is None or len(row.get("sides") or "") != len(side_record.SIDE_ORDER):
-                continue
-            exits = [(e.dir, list(e.to), list(e.flags), list(e.doorflags)) for e in room.exits]
-            for side in side_record.SIDE_ORDER:
-                kind = side_record.exit_kind(exits, side, terrain_of)
-                letter = side_record.letter(row, side)
-                if kind in ("walk", "easy") and letter in (side_record.CLIFF_LETTER, side_record.CLIMB_LETTER):
-                    found.append("%s %s: a walked exit crosses a %s side" % (room.id, side, letter))
-                elif kind == "climb" and letter != side_record.CLIMB_LETTER:
-                    found.append("%s %s: a climb exit on a %s side" % (room.id, side, letter))
-                elif kind is None and letter == side_record.CLIMB_LETTER:
-                    found.append("%s %s: a climb side with no exit" % (room.id, side))
-        self.assertEqual(found[:10], [], "%d sides break the exits rule" % len(found))
+        self.assertEqual(self.letters("FCFC", ()), [])
+        self.assertEqual(self.letters("CFFF"), [], "a cliff with no exit")
+        self.assertEqual(self.letters("LFFF", ("CLIMB",)), [])
+        self.assertEqual(self.letters("CFFF", ()), ["1 n: walk exit on a side C"])
+        self.assertEqual(self.letters("LFFF", ("ROAD",)), ["1 n: easy exit on a side L"])
+        self.assertEqual(self.letters("FFFF", ("CLIMB",)), ["1 n: climb exit on a side F"])
+        self.assertEqual(self.letters("FLFF"), ["1 e: no exit on a side L"])
 
 
 if __name__ == "__main__":

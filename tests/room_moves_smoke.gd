@@ -64,7 +64,7 @@ func hobbiton_group() -> void:
 		print("Hobbiton as a group: skipped, no --map")
 		return
 	var tool: Object = load("res://tools/geo_tool.gd").new()
-	var stack: Dictionary = tool.call("stack_for", PackedStringArray(["--shipped"]))
+	var stack: Dictionary = tool.call("stack_for", PackedStringArray())
 	var trouble: String = tool.call("load_world", map_path, stack["layers"], stack["edited"])
 	check(trouble.is_empty(), "The real map loads with the shipped layers: %s" % trouble)
 	if not trouble.is_empty():
@@ -197,8 +197,8 @@ func run() -> void:
 	await frames(30)
 
 	# The room panel: MMapper's coordinates, and Indemma's after an arrow where they differ. The place column is a
-	# developer's since the room card (docs/current/hud-and-input.md, "Room card, thing card and examine dialog"): not there without the Developer menu.
-	check(app.hud.info.place_text().is_empty() and not app.hud.info.place_column.visible, "Without the Developer menu the room panel has no place column")
+	# developer's since the room card (docs/current/hud-and-input.md, "Room card, thing card and examine dialog"): not there without the developer options.
+	check(app.hud.info.place_text().is_empty() and not app.hud.info.place_column.visible, "without the developer options the room panel has no place column")
 	app.hud.menu.registry.set_developer(true)
 	app.navigator.confirm_room("20", true)
 	await frames(5)

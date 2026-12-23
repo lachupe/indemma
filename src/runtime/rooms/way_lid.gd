@@ -19,6 +19,7 @@ const DOOR_SWING: float = PI * 80.0 / 180.0
 const PAIR_LEAF: String = "DoorLeafPair"
 ## How much larger than its hole a boulder plugging it is drawn, across and up (hang_clump_leaf()).
 const CLUMP_FILL := Vector2(1.35, 1.15)
+const ASIDE: float = PI / 2.0
 
 ## What the leaves of a door on a side are called: one, or two for a door of growth that parts.
 const LEAF_NAMES: Array[String] = ["DoorLeaf", "DoorLeafB"]
@@ -62,6 +63,9 @@ static func hang_leaf(view: MapRoomView, leaf: MeshInstance3D, frame: Transform3
 	door.seconds = Door.SWING_SECONDS
 	leaf.set_meta(Door.META, door)
 	turn_leaf(view, 0.0, leaf)
+
+static func aside_hinge(gap_half: float, near: float, far: float) -> Vector3:
+	return Vector3(gap_half + (far - near) * 0.5, 0.0, (near + far) * 0.5)
 
 ## Turns a hung leaf to `angle` from shut. What a swing's tween calls on every step.
 static func turn_leaf(_view: MapRoomView, angle: float, leaf: MeshInstance3D) -> void:
@@ -244,26 +248,12 @@ static func hang_kit_leaf(view: MapRoomView, surface: Node3D, turn: Transform3D,
 	hang_leaf(view, leaf, turn, Vector3.DOWN, hinge, stretch,
 		Transform3D(Basis(), Vector3(0.0, 0.0, CaveKit.LEAF_THICKNESS / 2.0)), DOOR_SWING)
 
-## A wall kit's own leaf (WallKits.leaf_of(): `own`, its mesh `mesh`, CaveKit.kit_leaf()), filling the opening `clear`
-## (shut_clear()), its foot on the floor and its room face at the room's face of the opening, hinged at its outer edge
-## there as the shared leaf is (hang_kit_leaf()), so that it swings the same.
-## A pair is two: the model as the right leaf ("DoorLeaf"), hinged on the +X jamb, and mirrored as the left
-## (PAIR_LEAF), hinged on the -X jamb, turning the other way about its hinge so that both swing into the room; they
-## meet in the middle.
-##
-## Placed by the mesh's own bounds, stretched on each axis to the opening (a single leaf far out of its shape for it hangs
-## as a pair). A model whose bounds are not the `size` its entry says is warned of. Its own colours, as the kit's pieces keep theirs (MapRoomView.kit_material()); a secret door is
-## the same leaf greyed, as hang_kit_leaf()'s is.
 static func hang_own_leaf(view: MapRoomView, surface: Node3D, turn: Transform3D, secret: bool, clear: Vector3,
-		own: WallKits.Leaf, mesh: Mesh) -> void:
+		own: WallKits.Leaf, mesh: Mesh, finish: Array = []) -> void:
 	var bounds: AABB = mesh.get_aabb()
-	# Shut, the leaves fill the opening (shut_clear()), jamb to jamb and up to its crown, each axis to its own measure: at
-	# its true size a dwarven leaf left a sixth of its doorway open and an orc's nearly half (FIX.261). A single leaf that
-	# would be drawn far wider for its height than it was made -- the orcish leaf in its square doorway, three times
-	# wide -- hangs as a pair, each half as wide, nearer the shape it was made in.
 	var tall: float = clear.y / bounds.size.y
-	var pair: bool = own.pair or absf(log(clear.x / bounds.size.x / tall)) < absf(log(2.0 * clear.x / bounds.size.x / tall))
-	var leaves: int = 2 if pair else 1
+	var leaves: int = own.count_in(Vector2(2.0 * clear.x, clear.y))
+	var pair: bool = leaves == 2
 	var across: float = 2.0 * clear.x / (bounds.size.x * leaves)
 	var scale := Vector3(across, tall, minf(across, tall))
 	var off: Vector3 = (bounds.size - own.size).abs()
@@ -271,9 +261,10 @@ static func hang_own_leaf(view: MapRoomView, surface: Node3D, turn: Transform3D,
 		mesh.set_meta("leaf_size_warned", true)
 		push_warning("WayLid: the door leaf %s is %s as modelled, its entry says %s" % [own.path, bounds.size, own.size])
 	var material: ShaderMaterial = view.kit_material(mesh)
-	if secret:
+	if finish.size() == 3:
+		material = Palette.shade(mesh.surface_get_material(0) as StandardMaterial3D, Color(finish[0], finish[1], finish[2]), 0.0)
+	elif secret:
 		material = Palette.shade(mesh.surface_get_material(0) as StandardMaterial3D, WallKits.OWN_COLOUR * Color(0.74, 0.80, 0.80), 0.0)
-	# The hinge corner of the model's bounds: its +X edge, at its foot, on its room (-Z) face.
 	var corner := Transform3D(Basis(), -Vector3(bounds.end.x, bounds.position.y, bounds.position.z))
 	var reach: float = bounds.size.x * across
 	for index: int in range(leaves):
@@ -285,7 +276,6 @@ static func hang_own_leaf(view: MapRoomView, surface: Node3D, turn: Transform3D,
 		leaf.set_meta("opaque_material", material)
 		leaf.set_meta("fitted", Vector2(across, tall))
 		surface.add_child(leaf)
-		# Shut, the leaves fill the middle of the opening: one from -reach/2 to reach/2, a pair from -reach to reach.
 		var hinge_x: float = reach * (1.0 if pair else 0.5)
 		var hinge := Vector3(-hinge_x if left else hinge_x, 0.0, -clear.z)
 		hang_leaf(view, leaf, turn, Vector3.UP if left else Vector3.DOWN, hinge,
@@ -310,6 +300,7 @@ static func hang_clump_leaf(view: MapRoomView, holder: Node3D, turn: Transform3D
 	var bounds: AABB = mesh.get_aabb()
 	# A rock's rough outline covers far less than its bounds: drawn larger than the hole (CLUMP_FILL), its edges in the rock
 	# of the mouth round it, so that no open gap shows round it (FIX.261: half the hole stood open round some).
+	var hinge: Vector3 = aside_hinge(width * 0.5, -face, depth - face)
 	width *= CLUMP_FILL.x
 	height *= CLUMP_FILL.y
 	var stretch := Vector3(width / maxf(bounds.size.x, 0.01), height / maxf(bounds.size.y, 0.01), depth / maxf(bounds.size.z, 0.01))
@@ -321,11 +312,8 @@ static func hang_clump_leaf(view: MapRoomView, holder: Node3D, turn: Transform3D
 	leaf.set_meta("opaque_material", material)
 	leaf.set_meta("made", made)
 	holder.add_child(leaf)
-	# The corner of its bounds on the jamb, on the floor and at the room's face is the hinge, as a timber
-	# leaf's corner is: shut it fills the gap from jamb to jamb, and open it turns into the room.
-	# Pushed aside it turns the whole quarter: a thick clump turned as far as a leaf stayed in the arch.
-	hang_leaf(view, leaf, turn, Vector3.DOWN, Vector3(width * 0.5, 0.0, -face), stretch,
-		Transform3D(Basis(), -Vector3(bounds.end.x, bounds.position.y, bounds.position.z)), PI / 2.0)
+	var foot: Vector3 = Vector3(bounds.get_center().x, bounds.position.y, bounds.get_center().z)
+	hang_leaf(view, leaf, turn, Vector3.DOWN, hinge, stretch, Transform3D(Basis(), Vector3(-hinge.x / stretch.x, 0.0, 0.0) - foot), ASIDE)
 
 ## The transform that turns `bounds` by `turn` and fits it to `size`, the middle of its foot at the origin.
 static func fitted(bounds: AABB, turn: Basis, size: Vector3) -> Transform3D:

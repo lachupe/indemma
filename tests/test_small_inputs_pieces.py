@@ -72,9 +72,8 @@ class SmallInputsPieces(unittest.TestCase):
         self.assertEqual(recipe.RELEASE_STEPS["1t"].writes, (("store", "terrain_fact"), ("store", "terrain_fact_area")))
         self.assertEqual(recipe.RELEASE_STEPS["2"].writes, (("store", "fact"), ("store", "facts.code")))
         self.assertNotIn("4", recipe.RELEASE_STEPS)
-        for reader in ("5", "7"):
-            for kind in (step_pieces.TERRAIN_FACT, step_pieces.TERRAIN_FACT_AREA, step_pieces.RELIEF, step_pieces.FACT) + settle_input.KINDS:
-                self.assertIn(("store", kind), recipe.RELEASE_STEPS[reader].reads, (reader, kind))
+        for kind in (step_pieces.TERRAIN_FACT, step_pieces.TERRAIN_FACT_AREA, step_pieces.RELIEF, step_pieces.FACT) + settle_input.KINDS:
+            self.assertIn(("store", kind), recipe.RELEASE_STEPS[recipe.LAND_STEP].reads, kind)
 
     def put_settle_inputs(self, natural="HILLS"):
         with self.store.tx() as tx:
@@ -83,7 +82,7 @@ class SmallInputsPieces(unittest.TestCase):
             for k in settle_input.STOREY_SECTIONS:
                 tx.put("layout_storey", k, {} if k in ("storeys", "dropped") else [], "layout_rooms")
             for k, v in (("bridges", []), ("decks", {}), ("under", []), ("afloat", []), ("over_by_hand", []),
-                         ("frames", {}), ("spaces", {}), ("house_floors", []), ("land", {}),
+                         ("frames", {}), ("spaces", {}), ("house_floors", []), ("built_floors", []), ("land", {}),
                          ("way_down_reach", 1.7), ("way_hole_margin", 0.5)):
                 tx.put("layout_land", k, v, "layout_rooms")
             tx.put("room_fact", "mume:1", {"deathtrap": False, "waded": False, "natural_terrain": natural}, "rooms")

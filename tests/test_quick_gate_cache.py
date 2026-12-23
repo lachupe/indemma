@@ -39,14 +39,13 @@ class Runner(Scratch):
         self.assertIn("5 of 5 passed", done.stdout)
 
     def test_named_python_does_not_read_or_write_the_suite_pass(self):
-        (self.repo / "tests/test_extra.py").write_text("raise AssertionError('on demand')\n")
-        (self.repo / "tests/python_on_demand.txt").write_text("test_extra.py\n")
-        self.commit("on demand")
         done, _ = self.run_all("test_fine.py")
         self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
         done, results = self.run_all("python_unittests")
         self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
         self.assertNotIn("CACHED", results["python_unittests"])
+        (self.repo / "tests/test_extra.py").write_text("raise AssertionError('red')\n")
+        self.commit("a red module")
         done, _ = self.run_all("test_extra.py")
         self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
 

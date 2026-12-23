@@ -19,6 +19,7 @@ from bake.surface import land_compile  # noqa: E402
 from bake.surface import land_sides  # noqa: E402
 from bake.surface.land_world import Room  # noqa: E402
 from bake.land import landform_field as lf  # noqa: E402
+from bake.planes import abrupt_face  # noqa: E402
 from bake.shared import solver  # noqa: E402
 
 OPP = {"n": "s", "s": "n", "e": "w", "w": "e"}
@@ -58,6 +59,15 @@ class HillRules(unittest.TestCase):
         rooms = world({1: ("Top of a Small Hill", 0, 0, "HILLS"), 2: ("A Grassy Plain", 1, 0, "FIELD"),
                        3: ("A Grassy Plain", 0, 1, "FIELD")}, [(1, "n", 3)])
         self.assertEqual(lf.face_pairs(land_of(rooms)), [("1", "2")])     # the plain room 1 walks to is no face
+
+    def test_a_hand_slope_takes_the_cliff_and_leaves_the_hill_its_height(self):
+        rooms = world({1: ("Top of a Small Hill", 0, 0, "HILLS"), 2: ("A Grassy Plain", 1, 0, "FIELD"), 3: ("A Grassy Plain", 0, 1, "FIELD")}, [])
+        land = land_of(rooms)
+        both = {frozenset(("1", "2")), frozenset(("1", "3"))}
+        self.assertEqual(set(abrupt_face.hill_faces(land, {})), both)
+        for lines in ({"1": {"e": "line"}}, {"2": {"w": "line"}}):
+            self.assertEqual(set(abrupt_face.hill_faces(land, lines)), {frozenset(("1", "3"))}, lines)
+        self.assertEqual({frozenset(p) for p in lf.face_pairs(land)}, both)
 
     def test_a_face_stands_on_a_small_hill_whatever_the_heightmap(self):
         rooms = world({1: ("A Low Hillock", 0, 0, "FIELD"), 2: ("A Grassy Plain", 0, 1, "FIELD")}, [])

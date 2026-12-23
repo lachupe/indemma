@@ -4,16 +4,17 @@ house_front, house_key and keeps_inside ask it."""
 from __future__ import annotations
 
 from bake.layout_py import godot_math as gm
+from bake.layout_py import ground_choice as choice
 from bake.layout_py import map_layout as ml
 from bake.layout_py import rect_index as rx
 from bake.layout_py import rule_settings, space_nesting, space_schema
-from bake.layout_py.godot_values import Vector3i
+from bake.layout_py.godot_values import Rect2, Vector3i
 from bake.room_rules import model_doors
-from bake.room_rules.room_facts import presentation, words
-from bake.room_rules.side_records import boundary, door_models
+from bake.room_rules.room_facts import look, presentation, words
+from bake.room_rules.side_records import boundary, door_models, kit_house
 from bake.shared import exit_rule
+from bake.shared.grid import LEVEL_HEIGHT
 
-RUIN_NAMES = ("ruin", "ruins", "ruined", "roofless")
 UP = Vector3i(0, 0, 1)
 HEIGHT_TOLERANCE = 0.02
 SIDES = ("west", "north", "east", "south")
@@ -41,32 +42,24 @@ def by_id(rid):
     return to_int(rid), rid
 
 
-def ruined(w, rooms):
-    return any(room in w.catalogue.rooms and words.names_word(words.room_words(w.catalogue, room)["name"].lower(), RUIN_NAMES) for room in rooms)
-
-
-def chosen(w, room):
-    if room not in w.catalogue.rooms:
-        return {}
-    said = w.resolve(room)
-    path = str(said.get("house_model", ""))
-    if path and door_models.exists(path):
-        return {"house_model": path}
-    in_place = said.get("house_in_place")
-    if isinstance(in_place, dict) and in_place:
-        return {"house_in_place": in_place}
-    hut = door_models.hut_model(w, [room])
-    return {"hut": hut} if hut else {}
+def asked(w, rooms):
+    return bool(door_models.asked_for(w, rooms)[1])
 
 
 def house_inside(w, rooms):
     return any(bool(w.resolve(str(rid)).get("house_inside", False)) for rid in rooms)
 
 
-def keeps_inside(w, rooms):
-    if house_inside(w, rooms):
-        return True
-    return ruined(w, rooms) and any(chosen(w, room) for room in rooms)
+def keeps_inside(w, rooms, house):
+    return bool(house) and (house_inside(w, rooms) or kit_house.named_ruin(w, rooms))
+
+
+def under_no_lid(w, rooms):
+    return kit_house.named_ruin(w, rooms) and not asked(w, rooms)
+
+
+def unwalled(w, layout, rooms, roof):
+    return ml.space_of(layout, rooms[0]) == ml.WORLD and not roof["model_over"] and asked(w, rooms)
 
 
 def ways_out(rooms_of, rooms, cells, start):
@@ -134,13 +127,13 @@ def house_front_of(plan):
 
 def house_record(w, plan, ways):
     rooms = plan["rooms"]
-    asked = house_front_of(plan)
-    choice = door_models.standing_for(w, rooms, asked)
+    front_asked = house_front_of(plan)
+    choice = door_models.standing_for(w, rooms, front_asked)
     if not choice["model"]:
         return {}
     front = choice["front"]
     way = plan["front"]
-    if front != asked:
+    if front != front_asked:
         way = next((way for way in ways if way[4] == front["room"] and SIDES[way[1]] == front["dir"]), None)
         if way is None:
             return {}
@@ -165,7 +158,7 @@ def roof_facts(w, rooms_of, rooms, cells, around):
             "elven_roof": presentation.nearest_named(w, near, lambda room: w.sky.stated(room, "elven_roof")),
             "culture_around": presentation.nearest_named(w, near, w.people.kit_culture),
             "house": house, "model_over": smial or bool(str(house.get("model", ""))),
-            "keeps_inside": keeps_inside(w, own), "domes": domes(w, own)}
+            "keeps_inside": keeps_inside(w, own, house), "domes": domes(w, own)}
 
 
 def records(w, layout, rooms):
@@ -180,6 +173,7 @@ def records(w, layout, rooms):
         if own not in clusters:
             cluster = dict(index.building(own))
             cluster["roof"] = roof_facts(w, layout.rooms, cluster["rooms"], cluster["cells"], cluster["rooms"])
+            cluster["roof"]["unwalled"] = unwalled(w, layout, cluster["rooms"], cluster["roof"])
             clusters[own] = cluster
     return {"keys": keys, "clusters": clusters, "holes": hole_records(w, layout)}
 
@@ -246,11 +240,11 @@ class MapBuildings:
             for room in found:
                 self.keys[room] = ""
             for building in self.off_streets(found):
-                if ruined(w, building) and not self.chosen_in(building):
+                if under_no_lid(w, building):
                     continue
                 self.register(building)
             return self.keys[rid]
-        if not self.sunk(found) and not self.under_rock(found) and not self.streets(found) and (not ruined(w, found) or self.chosen_in(found)):
+        if not self.sunk(found) and not self.under_rock(found) and not self.streets(found) and not under_no_lid(w, found):
             self.register(found)
         else:
             for room in found:
@@ -279,12 +273,11 @@ class MapBuildings:
             and rx.rects_overlap(ml.rect_of(layout, room), ml.rect_of(layout, other))
 
     def housed(self, rid):
+        if self.w.up_a_tree(rid) and look.hollow_room(self.w, rid) and not self.w.resolve(rid).get("building"):
+            return False
         if self.encloses(rid):
             return True
-        return ruined(self.w, [rid]) and self.chosen_in([rid])
-
-    def chosen_in(self, rooms):
-        return any(chosen(self.w, room) for room in rooms)
+        return kit_house.named_ruin(self.w, [rid]) and asked(self.w, [rid])
 
     def by_height(self, group):
         layout = self.layout
@@ -472,10 +465,31 @@ class MapBuildings:
                 cells.append(cell)
                 low, high = gm.min3i(low, cell), gm.max3i(high, cell)
         span = gm.sub3i(high, low)
-        capped = [self.occupied(gm.add3i(cell, UP), frame) for cell in cells]
+        own = [self.occupied(gm.add3i(cell, UP), frame) for cell in cells]
+        over = [[] if held else self.over(room, self.drawn_part(room, cell)) for room, cell, held in zip(each, cells, own, strict=True)]
         eaves = [[self.eave_reaches(gm.add3i(cell, ml.OFFSETS[side]), cells, frame) for side in range(4)] for cell in cells]
-        return {"rooms": each, "cells": cells, "anchor": key, "ridge_x": span[0] >= span[1], "capped": capped, "eaves": eaves,
-                "house": house_plan(layout.rooms, each, cells)}
+        found = {"rooms": each, "cells": cells, "anchor": key, "ridge_x": span[0] >= span[1], "capped": [held or bool(rooms) for held, rooms in zip(own, over, strict=True)],
+                 "eaves": eaves, "house": house_plan(layout.rooms, each, cells)}
+        return {**found, "over": over} if any(over) else found
+
+    def drawn_part(self, room, cell):
+        layout = self.layout
+        authored, drawn, square = rx.authored_rect(layout, room), ml.rect_of(layout, room), rx.cell_rect(cell)
+        low = [max(authored[i], square[i]) for i in (0, 1)]
+        high = [min(authored[i] + authored[i + 2], square[i] + square[i + 2]) for i in (0, 1)]
+        scale = [drawn[i + 2] / authored[i + 2] for i in (0, 1)]
+        return Rect2(*(drawn[i] + (low[i] - authored[i]) * scale[i] for i in (0, 1)), *((high[i] - low[i]) * scale[i] for i in (0, 1)))
+
+    def over(self, room, part):
+        layout = self.layout
+        frame, space, storey, raised = ml.frame_of(layout, room), ml.space_of(layout, room), ml.storey_of(layout, room), choice.raise_of(layout, room)
+        found = []
+        for level in (storey, storey + 1):
+            for other in ml.taken_by(layout, part, frame, level, [room]):
+                rise = (level - storey) * LEVEL_HEIGHT + choice.raise_of(layout, other) - raised
+                if ml.space_of(layout, other) != space and rx.same_band(rise, LEVEL_HEIGHT) and self.w.catalogue.drawn(other):
+                    found.append(other)
+        return sorted(found, key=by_id)
 
     def occupied(self, cell, frame=ml.WORLD):
         return not ml.is_free(self.layout, rx.cell_rect(cell), frame, cell[2])
@@ -503,4 +517,7 @@ class MapBuildings:
         key = self.key_of(rid)
         if not key:
             return False
-        return keeps_inside(self.w, [str(room) for room in self.building(key).get("rooms", [])])
+        building, rooms_of = self.building(key), self.layout.rooms
+        rooms, cells = building["rooms"], building["cells"]
+        house = house_record(self.w, building["house"], ways_out(rooms_of, rooms, cells, cells))
+        return keeps_inside(self.w, building["house"]["rooms"], house)

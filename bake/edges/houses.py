@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from bake.layout_py.overlay_check import MODEL_BUILT
 from bake.room_rules.room_facts.catalogue import SIDES
-from bake.room_rules.side_records import door_models
+from bake.room_rules.side_records import door_models, plot_house
 
 MINIATURE = "miniature"
 FRONT = "front"
@@ -33,7 +33,13 @@ def part(step, rid):
     record = record_of(step, rid)
     if not key and not record:
         return {}
-    return {"key": key, "record": record, "inside": [room for room in record.get("rooms", ()) if step.layout.keeps_inside(room)]}
+    found = {"key": key, "record": record, "inside": [room for room in record.get("rooms", ()) if step.layout.keeps_inside(room)]}
+    plot = {} if record else plot_house.part(step, step.layout.house(rid))
+    return {**found, "plot": plot} if plot else found
+
+
+def plots(parts):
+    return list({found["plot"]["key"]: found["plot"] for found in (parts[rid] for rid in sorted(parts, key=by_id)) if found.get("plot")}.values())
 
 
 def miniature_shell(step, rid):

@@ -2,11 +2,11 @@ extends SceneTree
 
 # The census of the ways into buildings drawn as a model (FEAT.224 tower entrances, 2026-11-12; the user at End of the Worn Trail 87: "the
 # tower is exactly this room's east exit, so its entrance must stand at the room's east side line"): for every space of the world drawn at
-# its main way by a model whose portal piece is a building (a tower, a dark tower, a house, a hut, a chapel, a gate) or a town drawn as its
-# model, built as the window builds it (LocalSpaceRoot, ModelFooting.seat()), where the model's front stands against the side line of the
+# its main way by a model whose portal piece is a building (a tower, a dark tower, a house, a hut, a chapel, a gate),
+# built as the window builds it (LocalSpaceRoot, ModelFooting.seat()), where the model's front stands against the side line of the
 # room it is entered from: `off` units past the line (negative: inside the room), `aside` units along it from the side's middle, the
 # facing error in degrees (its door, -Z, against the way into the room), the foot of rock raised under it and its base over the room's
-# floor (`inside`: the bake stood it inside its room, its back on the line, where no seat beyond held). A town's row measures its gate ("CityGate", BuildingFront.add_gate()); a town with none is `gate: false`. Headless; writes --out.
+# floor (`inside`: the bake stood it inside its room, its back on the line, where no seat beyond held). Headless; writes --out.
 #
 #   ./run.sh --headless --script tools/building_fronts_census.gd -- --map=MAP.xml --out=FILE
 #
@@ -15,8 +15,8 @@ extends SceneTree
 const MapReportTool = preload("res://tools/map_report.gd")
 const HeadlessWorld = preload("res://tools/lib/headless_world.gd")
 
-## The portal pieces measured (bake/planes/building_fronts.py PIECES and its CITY).
-const PIECES: Array[String] = ["tower", "dark_tower", "house", "hut", "chapel", "gate", "town"]
+## The portal pieces measured (bake/planes/building_fronts.py PIECES).
+const PIECES: Array[String] = ["tower", "dark_tower", "house", "hut", "chapel", "gate"]
 ## A front further than this off the side line (units), or turned more than FACING_MOST degrees, is off its line.
 const OFF_MOST: float = 1.0
 const FACING_MOST: float = 20.0
@@ -46,7 +46,7 @@ func _initialize() -> void:
 	print("building_fronts_census: %s" % JSON.stringify(census["counts"], "", true))
 	quit(0)
 
-## Every front measured: {"rows": [...], "counts": {fronts, off_line, turned, spikes, no_gate, by_piece: {piece: [fronts, off_line, spikes]}}}.
+## Every front measured: {"rows": [...], "counts": {fronts, off_line, turned, spikes, by_piece: {piece: [fronts, off_line, spikes]}}}.
 static func measure(tree: SceneTree, catalogue: MapCatalogue, overlay: MapOverlay) -> Dictionary:
 	var layout: MapLayout = catalogue.layout
 	var buildings := BuildingIndex.new()
@@ -63,19 +63,15 @@ static func measure(tree: SceneTree, catalogue: MapCatalogue, overlay: MapOverla
 			continue
 		var portal: Dictionary = BakedEdges.portal_on(catalogue, room, dir, str(id))
 		var piece: String = str(portal.get("piece", ""))
-		if not piece in PIECES or str(portal.get("look", "")) != "model" or (piece == "town" and str(portal.get("model", "")).is_empty()):
+		if not piece in PIECES or str(portal.get("look", "")) != "model":
 			continue
 		var made := LocalSpaceRoot.new()
 		tree.root.add_child(made)
 		made.configure(catalogue, overlay, id, buildings, Vector3i.ZERO, MapLayout.WORLD)
 		made.follow("")
 		var shown: PortalIcon = made.icon
-		if piece == "town":
-			shown = made.get_node_or_null("CityGate") as PortalIcon
 		var row: Dictionary = {"space": str(id), "room": room, "dir": dir, "piece": piece, "name": str(catalogue.rooms[room].get("name", "")),
 			"model": str(made.icon.get_meta("model", made.icon.get_meta("entrance", ""))) if made.icon != null else ""}
-		if piece == "town":
-			row["gate"] = shown != null
 		if shown == null or shown.pieces.is_empty():
 			row["drawn"] = false
 		else:
@@ -93,7 +89,7 @@ static func measure(tree: SceneTree, catalogue: MapCatalogue, overlay: MapOverla
 				row["off"] = float(row["off"]) - float(row["gap"])
 		made.free()
 		rows.append(row)
-	var counts: Dictionary = {"fronts": rows.size(), "off_line": 0, "inside": 0, "turned": 0, "spikes": 0, "no_gate": 0, "buried_moved": 0, "by_piece": {}}
+	var counts: Dictionary = {"fronts": rows.size(), "off_line": 0, "inside": 0, "turned": 0, "spikes": 0, "buried_moved": 0, "by_piece": {}}
 	for row: Dictionary in rows:
 		var by: Array = (counts["by_piece"] as Dictionary).get(row["piece"], [0, 0, 0])
 		by[0] += 1
@@ -110,7 +106,6 @@ static func measure(tree: SceneTree, catalogue: MapCatalogue, overlay: MapOverla
 		counts["off_line"] += int(off)
 		counts["turned"] += int(turned)
 		counts["spikes"] += int(spike)
-		counts["no_gate"] += int(row["piece"] == "town" and not bool(row.get("gate", false)))
 		row["buried"] = float(row.get("land_over_base", 0.0)) > BURIED_MOST
 		counts["buried_moved"] += int(bool(row["buried"]) and bool(row.get("moved", false)))
 		by[1] += int(off or turned)
@@ -119,7 +114,7 @@ static func measure(tree: SceneTree, catalogue: MapCatalogue, overlay: MapOverla
 	return {"rows": rows, "counts": counts}
 
 ## Where `icon` (a model of root `made`) stands against side `dir` of `room`: off, aside, half (the side's half length), facing_error,
-## foot, base_over_floor.
+## foot, rise, base_over_floor (the floor its threshold stands at: the room's and the row's `rise`).
 static func front_of(made: LocalSpaceRoot, icon: PortalIcon, layout: MapLayout, room: String, dir: String) -> Dictionary:
 	var placed_room: Transform3D = RectIndex.room_transform(layout, room, MapLayout.WORLD, Vector3i.ZERO)
 	var half := Vector2(placed_room.basis.x.length(), placed_room.basis.z.length()) * Grid.SIZE * 0.5
@@ -136,6 +131,7 @@ static func front_of(made: LocalSpaceRoot, icon: PortalIcon, layout: MapLayout, 
 	for corner: int in range(8):
 		bottom = minf(bottom, (placed * box.get_endpoint(corner)).y)
 	var footing: Dictionary = icon.get_meta("footing", {})
+	var rise: float = BuildingFront.rise_of(icon.get_meta(BuildingFront.META, {}) as Dictionary)
 	var back: Vector3 = placed * Vector3(box.get_center().x, box.position.y, box.end.z)
 	# the land under the box's inner samples over its base: a model drawn inside a face (the window's frame is the world's, origin zero)
 	var over_base: float = -INF
@@ -146,5 +142,5 @@ static func front_of(made: LocalSpaceRoot, icon: PortalIcon, layout: MapLayout, 
 	return {"off": snappedf((front - line).dot(normal), 0.01), "back_off": snappedf((back - line).dot(normal), 0.01), "aside": snappedf((front - line).dot(tangent), 0.01),
 		"half": snappedf(half.y if dir in ["east", "west"] else half.x, 0.01),
 		"facing_error": snappedf(rad_to_deg(door.normalized().angle_to(-normal)), 0.1) if door.length() > 0.001 else 180.0,
-		"foot": snappedf(float(footing.get("foot", 0.0)), 0.01), "land_over_base": snappedf(over_base, 0.01), "base_over_floor": snappedf(bottom - placed_room.origin.y, 0.01),
+		"foot": snappedf(float(footing.get("foot", 0.0)), 0.01), "land_over_base": snappedf(over_base, 0.01), "base_over_floor": snappedf(bottom - placed_room.origin.y - rise, 0.01), "rise": rise,
 		"size": [snappedf(box.size.x, 0.1), snappedf(box.size.y, 0.1), snappedf(box.size.z, 0.1)]}

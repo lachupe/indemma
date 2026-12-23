@@ -1,5 +1,4 @@
 """D2b (docs/tasks/optimize/PLAN.md): tools read their inputs from data/ and write their reports to storage, never docs/."""
-# reads: world
 import os
 import sys
 import tempfile

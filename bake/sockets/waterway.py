@@ -1,15 +1,16 @@
-"""Channels through composed places, in the same east/north metres as their gate parts."""
+"""A river led through a composed place between two rooms of water: one walled course, its path and openings in the gem's east/north metres."""
 from itertools import pairwise
 
 import numpy as np
 
-from bake.shared import exit_rule, grid, land_mask
+from bake.shared import channel, exit_rule, grid
 
 OPPOSITE = {"north": "south", "south": "north", "east": "west", "west": "east"}
-TURN = {"north": 0.0, "west": 90.0, "south": 180.0, "east": 270.0}
 NORMAL = {"north": (0.0, 1.0), "south": (0.0, -1.0), "east": (1.0, 0.0), "west": (-1.0, 0.0)}
 FACE_TOL = 0.05
 APPROACH_TOL = 1e-3
+BED_DEPTH = 0.65
+MEET_STEP = 0.1
 
 
 def face_point(rect, direction):
@@ -30,51 +31,61 @@ def map_exit(room, direction):
                  if d == direction and exit_rule.is_exit(flags)), None)
 
 
-def gate_faults(row, rooms):
-    spec = row.get("waterway") or {}
-    directions = spec.get("directions")
-    if not isinstance(directions, list) or len(directions) != 2 or any(d not in OPPOSITE for d in directions):
-        return [(None, "waterway needs two portal directions")]
-    portals = spec.get("portals") or []
-    gates = spec.get("gates") or []
-    path = spec.get("path") or []
-    centre = row.get("centre")
-    if not isinstance(portals, list) or len(portals) != 2:
-        return [(None, "waterway needs two portals")]
-    if not isinstance(gates, list) or len(gates) != 2:
-        return [(None, "waterway needs two gate positions")]
-    if not isinstance(centre, list) or len(centre) != 2:
-        return [(None, "waterway needs the bed centre")]
-    parts = row.get("parts") or []
+def portals(spec):
+    return [str(o["portal"]) for o in (spec or {}).get("openings", ()) if o.get("portal")]
+
+
+def portal_sides(rows):
+    """{(room, side)}: the ways in that lead through an opening of a drawn gem's waterway; the gem draws those sides itself."""
+    return {(str(o["portal"]), OPPOSITE[o["side"]]) for row in rows if row.get("laid") and row.get("drawn")
+            for o in (row.get("waterway") or {}).get("openings", ()) if o.get("portal")}
+
+
+def resolved(spec, id_of):
+    return dict(spec, inlet=id_of[spec["inlet"]], outlet=id_of[spec["outlet"]],
+                openings=[dict(o, portal=id_of[o["portal"]]) if o.get("portal") else dict(o) for o in spec["openings"]])
+
+
+def course_faults(row, rooms):
+    spec, centre = row["waterway"], row["centre"]
     out = []
-    for number, (portal, direction, index) in enumerate(zip(portals, directions, gates, strict=True), 1):
-        portal = str(portal)
-        if type(index) is not int or not 0 <= index < len(path):
-            out.append((portal, f"water gate {number} is off the channel"))
+    for name, point in (("inlet", spec["path"][0]), ("outlet", spec["path"][-1])):
+        room = rooms.get(str(spec[name]))
+        if room is None or room.get("cls") != "water":
+            out.append((spec[name], f"the waterway's {name} is no room of water"))
+        elif _rect_gap(room["rect"], centre, point) > spec["width"] / 2:
+            out.append((spec[name], f"the waterway misses its {name}"))
+    ends = {str(spec["inlet"]), str(spec["outlet"])}
+    path = np.concatenate([np.linspace(a, b, max(2, int(np.hypot(b[0] - a[0], b[1] - a[1])) + 1)) for a, b in pairwise(spec["path"])])
+    for ident, room in rooms.items():
+        if room.get("cls") == "water" and str(ident) not in ends and "rect" in room and _rect_gap(
+                room["rect"], centre, path) < spec["width"] / 2 - FACE_TOL:
+            out.append((ident, "the waterway runs into unrelated water"))
+    for number, opening in enumerate(spec["openings"], 1):
+        if not opening.get("portal"):
             continue
+        portal = str(opening["portal"])
+        direction = OPPOSITE[opening["side"]]
         room = rooms.get(portal)
-        if not isinstance(room, dict) or "rect" not in room:
+        if room is None or "rect" not in room:
             out.append((portal, "water portal room is not on the map"))
             continue
         if map_exit(room, direction) is None:
             out.append((portal, f"water portal room has no {direction} exit"))
             continue
         point = face_point(room["rect"], direction)
-        want = ((point[0] - float(centre[0])) * grid.CELL_UNITS, (point[1] - float(centre[1])) * grid.CELL_UNITS)
-        at = spec.get("outlet_gate", path[index]) if number == 2 else path[index]
-        if not isinstance(at, (list, tuple)) or len(at) != 2 or any(
-                abs(float(at[k]) - want[k]) > FACE_TOL for k in (0, 1)):
-            out.append((portal, f"water gate {number} at {at} is not the {direction} edge of its room "
-                                f"({want[0]:.2f}, {want[1]:.2f})"))
-            continue
-        want_turn = TURN[OPPOSITE[direction]]
-        at_parts = [p for p in parts if isinstance(p.get("at"), (list, tuple)) and len(p["at"]) == 2 and
-                    abs(float(p["at"][0]) - float(at[0])) <= 1e-3 and abs(float(p["at"][1]) - float(at[1])) <= 1e-3]
-        if not at_parts:
-            out.append((portal, f"water gate {number} has no gate part on the channel at {at}"))
-        if any(abs(float(p.get("turn", 0.0)) - want_turn) > 1e-3 for p in at_parts):
-            out.append((portal, f"water gate {number} does not face {OPPOSITE[direction]} for a portal exiting {direction}"))
+        want = [(point[k] - float(centre[k])) * grid.CELL_UNITS for k in (0, 1)]
+        at = spec["path"][opening["vertex"]]
+        if any(abs(float(at[k]) - want[k]) > FACE_TOL for k in (0, 1)):
+            out.append((portal, f"water opening {number} at {at} is not the {direction} edge of its room ({want[0]:.2f}, {want[1]:.2f})"))
     return out
+
+
+def _rect_gap(rect, centre, points):
+    west, south, width, height = (float(v) for v in rect)
+    x, y = (np.asarray(centre, float) + np.asarray(points, float) / grid.CELL_UNITS).T
+    return float(np.min(np.hypot(np.maximum(np.maximum(west - x, x - west - width), 0),
+                                 np.maximum(np.maximum(south - y, y - south - height), 0)))) * grid.CELL_UNITS
 
 
 def approach_faults(exits, rooms, approaches):
@@ -110,59 +121,118 @@ def approach_faults(exits, rooms, approaches):
     return out
 
 
-def nearest(spec, x, y):
-    distance = np.full(np.broadcast(x, y).shape, np.inf)
-    segment = np.zeros_like(distance, dtype=int)
-    for i, ((ax, ay), (bx, by)) in enumerate(pairwise(spec["path"])):
-        dx, dy = bx - ax, by - ay
-        t = np.clip(((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy), 0, 1)
-        here = np.hypot(x - ax - t * dx, y - ay - t * dy)
-        segment = np.where(here < distance, i, segment)
-        distance = np.minimum(distance, here)
-    return distance, segment
-
-
-def join(row, box, height, labels, reaches, reach_of):
-    spec = row["waterway"]
-    entry, exit_ = spec["gates"]
-    start, end = (reach_of[spec[k]] for k in ("inlet", "outlet"))
-    high, low = (reaches[k]["level"] for k in (start, end))
+def levels(spec, high, low):
+    """The water's level on each stretch of the path: the inlet's before the first opening, the outlet's past the last, even steps between."""
     if high < low:
-        raise ValueError(f'{row["id"]} would flow uphill')
-    path = np.array(spec["path"], dtype=float)
-    radius = spec["width"] / 2
-    centre = np.asarray(row["centre"])
-    cell = grid.CELL_UNITS
-    west, south = centre + (path.min(axis=0) - radius) / cell
-    width, depth = (np.ptp(path, axis=0) + 2 * radius) / cell
-    i0, i1, j0, j1 = grid.fine_points((west, south, width, depth), box)
-    x = (grid.east_cells(box, np.arange(i0, i1)) - centre[0]) * cell
-    y = (grid.north_cells(box, np.arange(j0, j1)) - centre[1]) * cell
-    distance, segment = nearest(spec, x[None, :], y[:, None])
-    wet = distance <= radius
-    tag = labels[j0:j1, i0:i1]
-    bed = height[j0:j1, i0:i1]
-    for k, point in ((start, path[0]), (end, path[-1])):
-        contact = np.hypot(x[None, :] - point[0], y[:, None] - point[1]) <= radius
-        if not np.any(contact & (tag == k + 1)):
-            raise ValueError(f'{row["id"]} channel misses reach {k + 1}')
-    if np.any(wet & ~np.isin(tag, [0, start + 1, end + 1])):
-        raise ValueError(f'{row["id"]} channel touches unrelated water')
-    cut = wet & (tag == 0)
-    for i, delta in enumerate(np.diff(path, axis=0)):
-        mask = cut & (segment == i)
-        if not mask.any():
+        raise ValueError("a waterway would flow uphill")
+    entry, exit_ = spec["openings"][0]["vertex"], spec["openings"][-1]["vertex"]
+    share = [min(max((i - entry + 1) / (exit_ - entry + 1), 0.0), 1.0) for i in range(len(spec["path"]) - 1)]
+    return [round(float(high + (low - high) * s), 4) for s in share]
+
+
+def settle(sockets, rows, water_levels):
+    """Each laid gem's waterway given its levels from its two rooms' water, on its row and on its resolved socket. Returns the courses."""
+    by_id, out = {s["id"]: s for s in sockets}, []
+    for row in rows:
+        spec = row.get("waterway")
+        if not spec or not row.get("laid"):
             continue
-        if i < entry or i >= exit_:
-            k = start if i < entry else end
-        else:
-            k = len(reaches)
-            level = high + (low - high) * (i - entry + 1) / (exit_ - entry + 1)
-            reaches.append({"level": level, "rooms": [], "kind": "course", "course": row["id"],
-                            "flow": delta / np.linalg.norm(delta), "key": f'c{row["id"]}.{i}'})
-        tag[mask] = k + 1
-    floor = np.array([np.inf] + [r["level"] - 0.65 for r in reaches])
-    land_mask.write(height, np.minimum(bed, floor[tag]), mask=cut, win=(j0, j1, i0, i1), keep=~cut)
-    gates = {tuple(spec["path"][entry]): high, tuple(spec.get("outlet_gate", spec["path"][exit_])): low}
-    row["parts"] = [dict(p, rise=float(gates[tuple(p["at"])]) - row["level"] - 0.12)
-                    if tuple(p["at"]) in gates else p for p in row["parts"]]
+        spec["levels"] = levels(spec, water_levels[str(spec["inlet"])], water_levels[str(spec["outlet"])])
+        row["parts"] = [_on_water(part, row, spec) if "over_water" in part else part for part in row.get("parts", [])]
+        by_id[row["id"]].update(waterway=dict(spec), parts=row["parts"])
+        out.append({"id": row["id"], "centre": list(row["centre"]),
+                    **{k: spec[k] for k in ("inlet", "outlet", "path", "width", "levels")}})
+    return out
+
+
+def _on_water(part, row, spec):
+    _distance, segment = channel.nearest(spec, np.array([part["at"][0]]), np.array([part["at"][1]]))
+    return dict(part, rise=round(spec["levels"][int(segment[0])] + float(part["over_water"]) - float(row["level"]), 3))
+
+
+def window(course, win, west, north, per):
+    """(bool mask, level) over the fine points `win` (j0, j1, i0, i1): the points of the channel and the water's level on each."""
+    j0, j1, i0, i1 = win
+    centre = course["centre"]
+    x = ((np.arange(i0, i1) + 0.5) / per + west - 0.5 - centre[0]) * grid.CELL_UNITS
+    y = (north + 0.5 - (np.arange(j0, j1) + 0.5) / per - centre[1]) * grid.CELL_UNITS
+    distance, segment = channel.nearest(course, x[None, :], y[:, None])
+    return distance <= course["width"] / 2, np.asarray(course["levels"], float)[segment]
+
+
+def flows(course):
+    """{level: the summed (east, north) run of the stretches at that level}."""
+    out = {}
+    for level, step in zip(course["levels"], np.diff(np.asarray(course["path"], float), axis=0), strict=True):
+        out[level] = out.get(level, 0.0) + step
+    return out
+
+
+def hold(row, fine, west, north, per):
+    """The channel's bed on the final land: no point of it stands over its bed."""
+    course = {"centre": row["centre"], **row["waterway"]}
+    win = bounds(course, fine.shape, west, north, per)
+    mask, level = window(course, win, west, north, per)
+    part = fine[win[0]:win[1], win[2]:win[3]]
+    part[mask] = np.minimum(part[mask], (level - BED_DEPTH)[mask])
+
+
+def mask_of(row, shape, west, north, per):
+    course = {"centre": row["centre"], "levels": np.zeros(len(row["waterway"]["path"]) - 1), **row["waterway"]}
+    win = bounds(course, shape, west, north, per)
+    out = np.zeros(shape, bool)
+    out[win[0]:win[1], win[2]:win[3]] = window(course, win, west, north, per)[0]
+    return out
+
+
+def meets(course, rect):
+    """Whether the channel runs under any point of `rect` (west, south, width, height, in cells)."""
+    path = np.concatenate([np.linspace(a, b, max(2, int(np.hypot(b[0] - a[0], b[1] - a[1]) / MEET_STEP) + 1)) for a, b in pairwise(course["path"])])
+    return _rect_gap(rect, course["centre"], path) < course["width"] / 2
+
+
+def mark(rows, rooms, plates):
+    """The surface step's last word on the plates: each dry room's over a laid gem's channel given that `channel`, and `built_floor` where the
+    hand says so (layout_hand.json); slabs() by them, final for a world without the planes stage."""
+    for row in rows:
+        if not row.get("laid") or not row.get("waterway"):
+            continue
+        course = {"centre": row["centre"], "path": row["waterway"]["path"], "width": row["waterway"]["width"]}
+        for rid, room in rooms.items():
+            if rid in plates and room["cls"] != "water" and meets(course, room["rect"]):
+                plates[rid]["channel"] = course
+                if room.get("built_floor"):
+                    plates[rid]["built_floor"] = True
+    slabs(plates)
+
+
+def slabs(plates):
+    """`slab` on each plate with a built floor: whether it lies over the river, so that the land at its centre is the bed and never the floor.
+    Decided here alone, by each step that leaves the plates' centres (mark(), planes_faces_stage.contract()); every reader takes the field."""
+    for plate in plates.values():
+        if plate.get("built_floor"):
+            plate["slab"] = channel.bed_at_centre(plate)
+
+
+class Held:
+    """The channels of the laid gems on the join's final grid: `mask` is water no pass after the carve takes or banks, hold() their bed's last word."""
+
+    def __init__(self, rows, shape, west, north, per):
+        self.rows = [row for row in rows if row.get("laid") and row.get("waterway")]
+        self.place = (west, north, per)
+        self.mask = np.zeros(shape, bool)
+        for row in self.rows:
+            self.mask |= mask_of(row, shape, *self.place)
+
+    def hold(self, fine):
+        for row in self.rows:
+            hold(row, fine, *self.place)
+
+
+def bounds(course, shape, west, north, per):
+    path = np.asarray(course["centre"], float) + np.asarray(course["path"], float) / grid.CELL_UNITS
+    reach = course["width"] / 2 / grid.CELL_UNITS
+    (x0, y0), (x1, y1) = path.min(axis=0) - reach, path.max(axis=0) + reach
+    i0, i1 = (int(np.floor((v - west + 0.5) * per)) for v in (x0, x1))
+    j0, j1 = (int(np.floor((north + 0.5 - v) * per)) for v in (y1, y0))
+    return max(j0, 0), min(j1 + 1, shape[0]), max(i0, 0), min(i1 + 1, shape[1])

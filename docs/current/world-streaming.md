@@ -44,8 +44,8 @@ has left built and hidden, and builds ahead what the body can reach. The distant
 
 `run.sh` passes the seed directory from `map.conf` (or `MUME_MAP`). `MapExplorer` uses the shipped
 `res://data/map` if the saved path is not a seed. An explicit `--map=` overrides the selection.
-The overlay defaults to `data/world_overlay.json`
-(`OverlaySchema.GAME_OVERLAY`), read from `res://`.
+The file the prop editor opens defaults to `data/world_overlay.json`
+(`OverlaySchema.GAME_OVERLAY`), read from `res://`; it is no layer of the baked world.
 
 `StartupWatch.begin_load()` builds `BakedMapLoad.Options` on the main thread and runs `BakedMapLoad.open_map()` on a
 `Thread`. The stages, in order, each reported to `StartupMonitor` with its id:
@@ -65,7 +65,7 @@ left out.
 `finish_load()` runs on the main thread when the loader returns. It configures Discovery, calls
 `BakedMapLoad.commit()` and makes a new `MapWindow`. Then it hands the ground to `MapHorizon.take_ground()`
 and calls `window.configure()`. It builds the horizon (meshes on a worker) and configures `WorldTerrain` with the
-surface (only where `surface.fits(catalogue)`). Last it calls `navigator.confirm_room(first, true)`. Then the
+surface (only where `MapBake.fits(surface, catalogue)`). Last it calls `navigator.confirm_room(first, true)`. Then the
 settling stages run over frames: `minimap`, `rooms`, `tiles`, `models`, `distant`, `mask`, `graphics`, `horizon` and
 `renderer`. Each start and end is a line in `user://logs/startup.jsonl`, which keeps 200 runs and holds a final
 `settled` line.
@@ -84,7 +84,7 @@ That pack is not in git: `tools/store.sh pull` puts the version named in `data/s
 | File | Read by | When |
 |---|---|---|
 | `world.json` | `WorldSurface.load_file()` | loader thread, once a run; it names every file below |
-| `height.bin`, `height_fine.bin` (optional), `classes.bin`, `ground.bin`, `cuts.bin`, `ledges.json`, `massifs.json` | `WorldSurface` | the same read |
+| `height.bin`, `height_fine.bin` (optional), `classes.bin`, `ground.bin`, `cuts.bin`, `massifs.json` | `WorldSurface` | the same read |
 | `surface.json`, `surface_mask.bin` | `WorldSurface` (plates, ownership) | the same read |
 | `water.json`, `water.bin` | `WorldSurface` (reaches, runs), `WaterReaches`, `WaterFlow` | the same read |
 | `sea_mask.bin`, `sea_mask.json` | `WorldSurface.load_sea_mask()` | the same read; ignored if its `classes_sha256` does not match `classes.bin` |
@@ -92,7 +92,7 @@ That pack is not in git: `tools/store.sh pull` puts the version named in `data/s
 | `paint.bin`, `paint_classes.bin`, `paint_ways.bin` | `LandPaint.take()` | when the land is configured |
 | `exits.json`, `features.json.gz`, `rule_settings.json` | `ExitDatabase`, `FeatureLayer`, `RuleSettings` | on their first use |
 
-Without the files the surface is not loaded ("no land: …"); for a map it does not fit (`WorldSurface.fits()`) it is
+Without the files the surface is not loaded ("no land: …"); for a map it does not fit (`MapBake.fits()`) it is
 loaded but unused. Either way the rooms stay flat.
 
 ## The window
@@ -121,13 +121,26 @@ loaded but unused. Either way the rooms stay flat.
   `DrawReach.far_bias()` (`follow_window()`): it keeps the layers in a field of 32-unit cells by their plan when they
   enter the tree and, when the square moves, writes `lod_bias` only on the layers of the cells the old or the new square
   crosses, and only where the value changes; on Full (bias 1.0) it does nothing (scope `far.bias`).
+- **The dial's sizes and the mesh levels** (PERF.178): Godot sees neither an instance's scale nor the shader's shrink, so
+  a dialled batch carries the largest size one of its pieces can have before the next count (`DialLevels`) as a share of
+  its level bias. `DrawReach.settle()` is the one writer: own scale x dial share x ring share (facts row `level.bias`).
+  Rooms are sized with the ranks' count (`DialFollow.count()`), the forest band's and the ground cover's chunks by
+  `ChunkLevels`, when the figure moved `SLACK` / 2, the zoom entered another band or the numbers changed; a room that
+  joins the window (`wake()`, `show_frame()`, `create_room()`) is counted alone, for the place the others were counted
+  for (`DialFollow.arrive()`). A room or cell holds one place on the dial (`DialLevels.moves()`): nearer it is taken at
+  once, rounded towards the figure by `STEP`; farther only past `border()`, the most one count's border can change it by
+  (a zoom band or `SLACK`, from the dial's own numbers), so no level goes back and forth. While that place holds, no
+  batch is walked. Off with the dial, through the eyes, beside the figure, and for pieces that keep a full length (line
+  classes). `#dial levels-off` and `frame_cost_probe.gd --dial-levels=off` draw without it (`DialFollow.levels_wanted`,
+  no number of the dial: the stored dressing and the forest band stay as they are).
 - **The grid guides** (`WindowGuides`): one MultiMesh under the window while the grid is on, filled from the owner pass
   (`update_owners()` records which sides show a guide); none while it is off.
 - **The rooms at rest** (`resting`): rooms built and hidden that left the window or were built ahead. `wake()` takes
   them back unchanged. They hold while the map, overlay, layout version, origin, frame and Discovery revision hold
   (`check_resting()`).
 - **The spaces' roots**: those the window stands for (`space_roots`), and those at rest or built ahead
-  (`resting_spaces`, `spaces_ahead`).
+  (`resting_spaces`, `spaces_ahead`). A miniature's lid is placed in the frame its rooms are drawn in
+  (`LocalSpaceRoot.fit_lid()`), whichever frame the window shows when it is built (FIX.1490).
 - **The rooms retiring**, freed while the frame's stream slice lasts.
 
 A step (`refresh(id)`) builds the room stepped into at once and nothing else in that frame. `stream()` in
@@ -165,7 +178,9 @@ the dictionaries `views`, `resting`, `roofs`, `space_roots` and `masses` of node
 sets still to look at (`stale`, `stale_roofs`, `owners_dirty`, `roofs_dirty`), the faded rooms and `ahead`. The window and
 each subsystem `stash(state)` their own when the frame is put away and `restore(state)` them when it is shown;
 `tests/frame_state_smoke.gd` holds every field to the round trip. `InstanceSurround.forget()` follows
-`FrameCache.released`.
+`FrameCache.released`. The wall tiles and the cave shell belong to a frame, not to one storey of it: `SideDraw` frees
+them once a frame is not drawn and the cache holds no storey of it, judged in `drop_unkept()` after a frame switch or a
+release, never inside one (`tests/side_release_smoke.gd`).
 
 - **The stamp.** Another map or origin drops everything. Another overlay, layout version or Discovery mode means the
   entry is not shown. Rooms found since the stamp's Discovery revision, the rooms beside them, and rooms `rebuild_rooms()` named while hidden (`mark_rooms()`) become stale. They show
@@ -374,13 +389,26 @@ Share just the relevant diagnostic lines, since other parts of a player log may 
   and catalogues do not show answers one question, `static func warm_drawn() -> Array[Dictionary]`, found by the
   census under `src/`: `{"piece": Node}` is built and read like a catalogue piece; `{"material": M, "on": [...]}`
   holds `M` on every format of the sources (`ShaderWarmup.ON_FIGURES`, `ON_KITS`, `ON_WALKED`) or shader files named
-  in `on`, so an over names the narrowest source it is drawn on (the cutout names `palette.gdshader`). An entry may
-  carry `"needs"` (heavy, setting); the census writes it as the material's needs row and regenerates the owners' rows
-  whole, so a need an owner withdraws leaves the table. A heavy kind compiles last and alone; a kind whose setting is
-  off is left out (ADR 0419). An entry that holds
+  in `on`, so an over names the narrowest source it is drawn on (the cutout names `palette.gdshader`). A piece entry
+  with `"bare": true` carries no over named by source (house walls, roofs and linings; a house's door leaves are
+  hovered, so they are not bare); a kind stays bare only while no other taker but the walk carries it, so a format a
+  bare owner shares with an owner that is not bare, a figure or a catalogue piece keeps its overs (a walk sighting is
+  no proof an over is drawn on it). A sky or fog shader is declared `{"shader": path, "warmed": how}`; a canvas_item
+  shader needs no owner: `WarmFirst`, added in `begin()` at PUMP before the first kind, draws every one
+  `ShaderCatalogue` finds once, 2x2 in the root canvas under the loading panel (on Compatibility the warm-up does not
+  run, so it compiles at its first draw as every shader does there). On Mobile `WarmFirst` also draws two 2x2 views
+  with a camera that sees nothing, one at render scale 0.5 and one at 1.0, so both sticky post-pass bits are set before
+  the first kind and a later glow, scale or screen-reading switch does not recompile every surface (PERF.18). An entry may carry
+  `"needs"` (heavy, setting, `device`: drawn only through a RenderingDevice, left out on OpenGL); the census writes it
+  as the material's needs row and regenerates the owners' rows whole, so a need an owner withdraws leaves the table. A heavy kind compiles last and alone; a kind whose setting is
+  off is left out (ADR 0419): `FeatureGroups.CHOICES` maps the water, atmosphere and terrain lighting words to
+  features, so a start compiles the one land it draws (map or natural, PERF.190). An entry that holds
   nothing, or needs that differ between owners, fails `tests/warm_kinds_smoke.gd` (PERF.126). Nothing per machine is read or written:
   a kind drawn but not held is one log line ("drawn but not held") and the `unheld_kinds` tally of the long-frame log
-  (PERF.126). Every spatial shader is a file, so every kind can be named. The pass waits for
+  (PERF.126). Every spatial shader is a file, so every kind can be named; every `.gdshader` under `src/`
+  (`ShaderCatalogue`) is held on a format, declared or a canvas_item one, else the test fails. A piece made only to compile is bound
+  faded on Forward+ and opaque after its first shown frame (`WarmMaterials.compile_only()`), so both the alpha and the
+  opaque lists ask for their pipelines. The pass waits for
   the worker threads to go idle, then shows the batch.
 - Every drawn kind whose feature is on holds the load, the twins included, on every scope and preset, Minimum too
   (`pick()`, ADR 0419). LET ME IN lets the player in early; the rest compile in the background after the view.
@@ -400,6 +428,34 @@ Share just the relevant diagnostic lines, since other parts of a player log may 
   died in it comes up with the warm-up off.
 - Caps: the load is held at most `SET_CAP_MS` = 300 s and the first view `VIEW_CAP_MS` = 120 s. A pass is cold with no
   stamp for its device or where the shader cache gained a file during the set; a pipeline's time is no verdict.
+- Compiles in play (`render.play_compiles`): `ShaderWarmup.count_play()` and `WarmPlayCount` start when the first view
+  is shown and read the engine's counters every frame. They start with the warm-up skipped too (`--warm-up=off`, the
+  setting): nothing was compiled ahead, so what play compiles counts. Without a RenderingDevice
+  (Compatibility, headless) there are no such counters and nothing starts. A DRAW compile is always an escape; a SURFACE one is an escape
+  outside the warm-up's pass; in a frame longer than `FrameBudget.long_frame_usec()` it is a freeze, else a warn.
+  CANVAS is counted (tally `play_canvas`) but never an escape; MESH is not read. The tour prints one `TOUR_WARM` line
+  at its end (`draw`, `draw_long`, `draw_ms`, `surface`, `surface_long`, `surface_ms`, `canvas`,
+  `running`, `unheld`; `*_ms` is the longest frame with such a compile); `tools/perf_tour.py add`
+  refuses a run with a DRAW compile, with `surface_long` or `unheld` under `--caches=warm`, and a GPU tour on Forward+
+  or Mobile whose counter never ran ("unmeasured"); on Compatibility or headless it only says so.
+- Why a SURFACE compile came in play: `tools/perf_tour.sh --rises` (`tools/lib/surface_rises.gd`; it runs in the tour
+  only and writes no table row, because its looks lengthen frames).
+  - The walk begins only once the warm-up, the pipeline cache's save after it and the start are over; `RISES_START`
+    says so (`ended`, `kinds`, `capped`, `settled_ms`). After `SET_CAP_MS` + `VIEW_CAP_MS` of waiting the tour ends red
+    instead. A skipped warm-up is not waited for.
+  - Before each draw it reads the pieces added since the last one. When the counter rises it looks over the whole tree,
+    prints a `SURFACE_RISE` line with the kinds the warm-up lacks and their scripts, and tells them to the owner of
+    "drawn but not held".
+  - The cause is `added` (a piece came complete with such a kind), `late` (a standing piece got one after it was
+    added), `both`, or `other` (no such kind: a held kind asked for another pipeline, or a piece `kinds_of()` cannot
+    read). A cause is a suspect found by kinds and timing, not something the engine says.
+  - `SURFACE_QUIET` is a frame whose added pieces brought such a kind without a SURFACE rise: a mesh made from surfaces
+    asks for its pipelines at creation, which the engine counts as MESH (`mesh`, from the frame before to the next).
+  - Each line judges the frame `frame`, `frame_ms` long. `after_look=1`: that frame held a look over the tree, so its
+    length says nothing of a compile. `look_ms` is all the tool's own time in it.
+  - `TOUR_WARM` then also carries `rise_` words: frames by cause (`added`, `late`, `both`, `other`), `quiet`, `with_new`
+    and `without_new` (rises with or without any new piece), pipelines `before` the walk, `mesh` pipelines in it, and
+    `look_ms` over the run.
 
 **Compatibility** keeps `MapLighting.warm_up()`: pieces drawn in the load's frames, capped at `WARM_CAP_MS` = 20 s.
 It is needed because GL builds a program per light and fog combination. For the same reason `MapLighting` never
@@ -411,7 +467,8 @@ ends after `QUIET_MS` = 1.5 s with none, or is capped at 5 minutes.
 ### Render scale and Dynamic resolution
 
 - Only the root viewport's 3D is drawn at a share of the window and scaled up; the HUD, its text and every
-  SubViewport (the minimap's cache, the profile portrait, the figure stage, the warm-ups' views) stay at full size.
+  SubViewport (the minimap's cache, the profile portrait, the figure stage, the warm-ups' views) stay at full size,
+  but for `WarmFirst`'s Mobile view at 0.5, which draws once at the start to set the separate post pass's bit.
 - Godot 4.7.2 has FSR 1 on Forward+ only: below 100 % Forward+ scales with FSR, Mobile and Compatibility bilinear (asked
   for on Mobile, FSR warns "FSR1 3D scaling is only available when using the Forward+ renderer" and draws bilinear;
   the user saw it, 2026-10-09). At 100 % the mode is bilinear (nothing is scaled).

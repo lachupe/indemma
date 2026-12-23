@@ -74,6 +74,7 @@ var expanded: bool = false
 var inputs: HudInputs
 var history_path: String = ""
 var completion_words: Callable
+var argument_words: Callable
 var dismiss_foreground: Callable = Callable()
 var _completing: bool = false
 var _completed_text: String = ""
@@ -399,12 +400,13 @@ func complete() -> bool:
 		while start > 0 and not text[start - 1] in [" ", "\t"]:
 			start -= 1
 		var prefix: String = text.substr(start, caret - start)
-		if prefix.is_empty() or input.secret:
+		var arguments: PackedStringArray = argument_words.call(text.substr(0, start)) if argument_words.is_valid() and not input.secret else PackedStringArray()
+		if input.secret or (prefix.is_empty() and arguments.is_empty()):
 			_completing = false
 			return false
 		_completion_start = start
 		_completion_tail = text.substr(caret)
-		_completion_fits = fitting(prefix)
+		_completion_fits = beginning_with(prefix, arguments) if not arguments.is_empty() else fitting(prefix)
 		_completion_fits.append(prefix)
 		_completion_at = -1
 		if _completion_fits.size() == 1:
@@ -418,6 +420,13 @@ func complete() -> bool:
 	_completed_text = input.text
 	_completed_caret = input.caret_column
 	return true
+
+func beginning_with(prefix: String, words: PackedStringArray) -> PackedStringArray:
+	var found: PackedStringArray = []
+	for word: String in words:
+		if word.length() > prefix.length() and word.begins_with(prefix.to_lower()):
+			found.append(word)
+	return found
 
 func fitting(prefix: String) -> PackedStringArray:
 	var found: PackedStringArray = []
@@ -979,6 +988,9 @@ func now() -> float:
 func times_of(tab: String) -> PackedFloat64Array:
 	return _store[tab].times if _store.has(tab) else PackedFloat64Array()
 
+func tab_names() -> PackedStringArray:
+	return PackedStringArray(_store.keys())
+
 func store_of(tab: String) -> ConsoleLines:
 	return _store.get(tab)
 
@@ -1169,8 +1181,8 @@ func set_expanded(on: bool) -> void:
 
 func update_expand_button() -> void:
 	expand_button.text = "↧" if expanded else "↥"
-	expand_button.tooltip_text = ("Back down to the height it had [F2]" if expanded
-		else "Open the transcript up to read more [F2]")
+	expand_button.tooltip_text = ("Back down to the height it had" if expanded
+		else "Open the transcript up to read more")
 
 func set_link_state(text: String) -> void:
 	status.text = "MMapper: " + text

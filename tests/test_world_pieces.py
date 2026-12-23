@@ -1,7 +1,7 @@
-"""Step 7's world.json and surface.json as store pieces (FEAT.586): the world bake's tail stage puts them (world_io.put_files(), kinds
+"""The land's world.json and surface.json as store pieces (FEAT.586): step 5 puts them at its end (world_io.put_files(), kinds
 world_meta.<stage> and surface_doc.<stage>, writers steps of the recipe so begin() keeps them), and release steps 7p, 7v, 7c and 7s read
-them through WorldFolder(given=...) or world_io.file_of() in place of the files in step 7's folder. Step 7 no longer writes world.json;
-surface.json stays in its folder as the game's end result, read by no step of the tail.
+them through WorldFolder(given=...) or world_io.file_of(). world.json is no file of step 5: 7c writes it; surface.json stays in its folder as
+the game's end result, read by none of these steps.
 
     python3 -m unittest tests.test_world_pieces
 """
@@ -86,22 +86,22 @@ class Piece(unittest.TestCase):
 
 
 class Recipe(unittest.TestCase):
-    def test_step_7_puts_them_and_the_tail_reads_them_not_its_files(self):
+    def test_the_land_step_puts_them_and_the_steps_on_it_read_them_not_its_files(self):
         meta = ("store", world_io.piece_kind(world_io.META, "world"))
         surface = ("store", world_io.piece_kind(world_io.SURFACE, "world"))
-        self.assertIn(meta, recipe.RELEASE_STEPS["7"].writes)
-        self.assertIn(surface, recipe.RELEASE_STEPS["7"].writes)
-        self.assertNotIn("world.json", recipe.RELEASE_STEPS["7"].writes)
-        self.assertNotIn("world.var", recipe.RELEASE_STEPS["7"].writes)
+        land = recipe.RELEASE_STEPS[recipe.LAND_STEP].writes
+        self.assertLessEqual({meta, surface, "surface.json"}, set(land))
+        self.assertEqual({"world.json", "world.var"} & set(land), set())
+        self.assertEqual(recipe.world_file("world.json"), ("7c", "world.json"))
+        self.assertEqual(recipe.world_file("surface.json"), (recipe.LAND_STEP, "surface.json"))
         for tag in ("7p", "7c", "7s"):
             self.assertIn(meta, recipe.RELEASE_STEPS[tag].reads, tag)
-            self.assertNotIn(("7", "world.json"), recipe.RELEASE_STEPS[tag].reads, tag)
         for tag in ("7p", "7v", "7s"):
             self.assertIn(surface, recipe.RELEASE_STEPS[tag].reads, tag)
         for tag in ("7p", "7v", "7c", "7s", "7k"):
-            self.assertNotIn(("7", "surface.json"), recipe.RELEASE_STEPS[tag].reads, tag)
-        self.assertNotIn(("7", "side_kinds.json"), recipe.RELEASE_STEPS["7s"].reads)
-        self.assertEqual(recipe.world_file("world.json"), ("7c", "world.json"))
+            files = {read[-1] for read in recipe.RELEASE_STEPS[tag].reads if read[0] != "store"}
+            self.assertEqual(files & {"world.json", "surface.json"}, set(), tag)
+        self.assertNotIn(recipe.world_file("side_kinds.json"), recipe.RELEASE_STEPS["7s"].reads)
 
 
 class Folder(unittest.TestCase):

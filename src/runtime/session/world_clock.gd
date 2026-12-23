@@ -69,6 +69,7 @@ var moon_waxing: bool = true
 var _game: Dictionary = {}
 ## Hours per real second added on top of the clock's own pace, for the time-lapse preview.
 var lapse: float = 0.0
+var preview_choice: StringName = &""
 
 func listen(link: MumeLink) -> void:
 	PackageRouter.of(link).on_each([Protocol.EVENT_SUN, Protocol.EVENT_MOON, Protocol.MMAPPER_TIME_STATE], receive)
@@ -263,11 +264,10 @@ static func zenith_for(fullness: float, waxing: bool) -> float:
 	var offset: float = (1.0 - clampf(fullness, 0.0, 1.0)) * 720.0
 	return 0.0 + offset if not waxing else fposmod(-offset, MINUTES_PER_DAY)
 
-## Shows a chosen hour instead of the game's, until stop_preview(). `moon` is how much light
-## the moon gives meanwhile, 0 to 1; a moon at all stands high in the south at that hour.
-func set_preview(preview_hour: float, moon: float = 0.5) -> void:
+func set_preview(preview_hour: float, moon: float = 0.5, choice: StringName = &"") -> void:
 	if not previewing():
 		_game = snapshot()
+	preview_choice = choice
 	source = "preview"
 	hour = fposmod(preview_hour, 24.0)
 	lapse = 0.0
@@ -282,11 +282,10 @@ func set_preview(preview_hour: float, moon: float = 0.5) -> void:
 	moon_phase = ""
 	changed.emit()
 
-## Shows the moon at `fullness`, waxing or waning, at an hour it is up and the sun is not:
-## MMapper's model decides when that is, as it would in the game.
-func set_moon_preview(fullness: float, waxing: bool) -> void:
+func set_moon_preview(fullness: float, waxing: bool, choice: StringName = &"") -> void:
 	if not previewing():
 		_game = snapshot()
+	preview_choice = choice
 	source = "preview"
 	lapse = 0.0
 	moon_zenith = zenith_for(fullness, waxing)
@@ -312,8 +311,8 @@ func set_moon_preview(fullness: float, waxing: bool) -> void:
 	moon_position = "south" if moon_up else ""
 	changed.emit()
 
-## A whole day in `seconds` real seconds, starting from wherever the clock stands.
-func set_time_lapse(seconds: float = 120.0) -> void:
+func set_time_lapse(seconds: float = 120.0, choice: StringName = &"") -> void:
+	preview_choice = choice
 	if not previewing():
 		_game = snapshot()
 		source = "preview"
@@ -336,6 +335,7 @@ func stop_preview() -> void:
 		return
 	var elapsed: float = (Time.get_ticks_msec() - int(_game.get("taken_msec", Time.get_ticks_msec()))) / 1000.0
 	restore(_game)
+	preview_choice = &""
 	if known(): advance(elapsed)
 	lapse = 0.0
 	_game = {}

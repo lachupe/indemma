@@ -125,10 +125,8 @@ func commit(at: int = -1) -> int:
 			var one: AABB = placements[i] * own
 			box = one if i == 0 else box.merge(one)
 		var accent: String = group["accent"]
-		var node := MultiMeshInstance3D.new()
+		var node: MultiMeshInstance3D = DrawReach.batch(many, FarLevels.bias_of(placements))
 		node.name = "Barrier%d_%s_%d" % [side, accent, index]
-		node.multimesh = many
-		DrawReach.levels(node, FarLevels.bias_of(placements))
 		var material: ShaderMaterial = group["material"]
 		node.material_override = material
 		node.set_meta("opaque_material", material)

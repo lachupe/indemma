@@ -2,7 +2,7 @@
 reproducible"): the edge step's table, whose records asked the land (`land_if`), answered by a land's answers: a record whose answers
 are all "no land" stays, one whose answers match an alternative takes it and its side row, the answered table has no `land_if` and its
 counts follow; the answers are pieces of the step's own kind and the change log names only those that moved. The bank and sea answers
-are read from a land folder; the face answers are given (faces_of() lays the 6e layout out on stage 1's land in a bake) and asked again
+are read from a land folder; the face answers are given (faces_of() lays the 6e layout out on the land in a bake) and asked again
 only when the face questions or the land moved.
 
     python3 -m unittest tests.test_transform_edge_land
@@ -53,7 +53,7 @@ def full_table():
         edges += [made.edge(i, "north", kind="closed"), made.edge(i, "south", kind="closed")]
     edges.sort(key=lambda r: (int(r["a"]), DIRS.index(r["dir_a"])))
     table = {"schema": 1, "rooms": 5, "edges": edges, "doors": {"1:east": {"leaf": "plank"}, "2:west": {"leaf": "plank"}},
-             "exit_doors": {}, "unplaced": [], "kit_table": {}, "frames": {}, "world": {}, "models": {}, "models_inside": [], "houses": [], "shells": {},
+             "exit_doors": {}, "unplaced": [], "kit_table": {}, "frames": {}, "world": {}, "models": {}, "models_inside": [], "houses": [], "plots": [], "shells": {},
              "sides": {"schema": 2, "rows": {edges[0]["key"]: made.row(edges[0])}}, "land_if": {}}
     return made.recount(table)
 
@@ -354,26 +354,6 @@ class Step(unittest.TestCase):
             tel.main(["--map=" + self.inputs[0], "--stage=" + STAGE, "--land=" + self.land])
         with self.assertRaises(SystemExit):
             tel.main(["--map=" + self.inputs[0], "--stage=" + STAGE, "--out=" + os.path.join(self.tmp.name, "ignored.json.gz")])
-
-    def test_world_bake_stage_two_reads_answered_store_pieces(self):
-        from types import SimpleNamespace
-        from unittest import mock
-        sys.path.insert(0, os.path.join(ROOT, "tools"))
-        from bake import world_bake
-        self.put(faced_table())
-        args = SimpleNamespace(map=self.inputs[0], ledges=True, tile_pieces="world")
-        with mock.patch.dict(os.environ, {"MUME_BAKE_STORE": self.path}):
-            with self.assertRaises(LookupError):
-                world_bake.edges_table_of(SimpleNamespace(args=args))
-        self.run_step(given({FACE: True}))
-        ctx = SimpleNamespace(args=args)
-        with mock.patch.dict(os.environ, {"MUME_BAKE_STORE": self.path}):
-            table = world_bake.edges_table_of(ctx)
-            self.assertIs(world_bake.edges_houses_of(ctx), table)
-            digest = world_bake.edges_digest_of(args)
-        self.assertIn(tel.ANSWER, digest)
-        self.assertIn(tel.ASKED, digest)
-        self.assertNotIn("land_if", table)
 
     def test_changed_face_rule_reanswers_and_records_rule(self):
         from unittest import mock
