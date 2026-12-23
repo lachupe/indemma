@@ -4400,7 +4400,7 @@
   },
   {
    "id": "room.hollow",
-   "sees": "what is over or around a tree-nest room: rock, earth, trunk or web; and whether a cave or tunnel room is a hollow at all or a building: a hollow unless its sky is roofed, and always a hollow up a tree",
+   "sees": "what is over or around a tree-nest room: rock, earth, trunk or web; and whether a cave or tunnel room is a hollow at all or a building: a hollow unless its sky is roofed or it is the cellar of the house its way up leads into (worked masonry and that house's walls; where it has no builders of its own its walls and record take the house's culture and read_culture; unless its own words or a hand say cave or uncut walls), and always a hollow up a tree",
    "stage": "2 found layer",
    "owner": "",
    "record": "",

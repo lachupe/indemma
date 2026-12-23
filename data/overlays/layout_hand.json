@@ -1310,6 +1310,10 @@
 			"local": {"at": [20.5, -38.5, -2.0], "evidence": "the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285: Gabil Felak 64 from storey -1 to -2: the great cavern one storey under the homes street, as its words have it (from 63: \"fifty feet or so above you there is a large opening in the south wall\"; street 97310/97311: \"no wall to the north, only an opening into an enormous cavern\"); the grand hall and west quarter on the cavern floor, the lower city and Felak-Azan one storey further down under it (readings/blue-mountains-halls-2026-11-15/levels-and-room-size-2026-11-24.md); then Gabil Felak at its size (the user, 2026-11-28: \"we should always try to solve size with well size. Scale is last resort\", ADR 0089): the cavern's 4 x 3 rooms at 2 x 2 cells each, the space round it stretched evenly (west 2, east 2, north 3 cells; rooms across the stretch widen), on the cavern storey and every storey under it, the mountains' upper floors and the spiral's base with their rooms; every way still meets (the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285) (tools/place_by_hand.py, bm-halls-levels)", "origin": "hand", "space": "space:the-dwarven-halls-of-the-blue-mountains", "was": [22.0, -40.0, -1.0]},
 			"size": {"cells": [2.0, 2.0], "evidence": "the user, 2026-11-24 (via the Coordinator); the size its position's evidence gives (tools/place_by_hand.py, bm-halls-levels)", "in": "local", "origin": "hand"}
 		},
+		"mume:10690541": {
+			"masonry": "worked",
+			"note": "FIX.1357 (House kit review, 2026-12-23): the back room of the Fallen Inn's cellar, reached only from 19023, is built as it is (the user, 2026-12-11: \"An underground room below a house reads as a cellar, not a cave\"); its own words: \"In the centre is a small round wooden table, with hard chairs arranged around it\", \"this may be a meeting room\". Undo: drop `masonry` and this note."
+		},
 		"mume:1069877": {
 			"elevation": 0.0
 		},
@@ -2651,6 +2655,11 @@
 		"mume:12433394": {
 			"position": {"at": [438.75, -52, 0.0], "evidence": "MAPEDIT.49 (the user, 2026-10-17, of the stone bridge 8088 A Sloping Bridge): \"The ledge is located in a wrong place. If possible let it sit under the bridge, where the empty river cell flows. Like for a half room on the west side. The room 8194 should be south of the bridge and 8195 east of it.\" 8207 Ledge sits in the west half of the bridge's cell (438.5..439, -52.5..-51.5), on storey 0 under the deck at the river's level, its ways up to 8088 and down to 8194 short; the river flows from 8080 south under the deck to 8194, no room in the bridge's cell but the ledge (the user, 2026-10-17 (the walk of the height-field re-bake at 8207 Ledge)) (tools/place_by_hand.py, mapedit49-bridge-ledge)", "origin": "hand", "was": [438.0, -52.0, -1.0]},
 			"size": {"cells": [0.5, 1.0], "evidence": "MAPEDIT.49 (the user, 2026-10-17, of the stone bridge 8088 A Sloping Bridge); the size its position's evidence gives (tools/place_by_hand.py, mapedit49-bridge-ledge)", "origin": "hand"}
+		},
+		"mume:12435958": {
+			"masonry": "worked",
+			"materials": {"walls": "dressed_stone", "family": "worked", "roof": "timber", "state": "ruined", "tone": "grey", "how": {"roof": "desc", "state": "stated", "walls": "stated"}, "evidence": "105922 \"originally been constructed using large granite blocks\": built walls, not living rock as the reading had it; \"the partly collapsed walls have been temporarily repaired by rough wooden planks\""},
+			"note": "FIX.1357 (House kit review, 2026-12-23): a built cellar under the abandoned village (the user, 2026-12-11: \"An underground room below a house reads as a cellar, not a cave\"); its own words: \"This cellar had originally been constructed using large granite blocks\". Undo: drop `masonry`, `materials` and this note."
 		},
 		"mume:12437720": {
 			"elevation": 2.8,
