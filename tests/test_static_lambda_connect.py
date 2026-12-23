@@ -147,7 +147,8 @@ class StaticLambdaConnect(unittest.TestCase):
                 hits.append("%s:%d: %s" % (rel, line, made.splitlines()[0]))
         self.assertEqual(dict(found), SAFE,
                          "a lambda connect inside a static func has no owner node (FIX.1229); use an owner node "
-                         "connected on enter and disconnected on exit, as hand_settle.gd does:\n" + "\n".join(hits))
+                         "connected on enter and disconnected on exit, as hand_settle.gd does; when a listed one is gone, lower its "
+                         "count in SAFE:\n" + "\n".join(hits))
 
     def test_the_rule_sees_the_shapes_it_forbids(self):
         direct = "static func wire(node: Node) -> void:\n\tnode.pressed.connect(func() -> void: pass)\n"

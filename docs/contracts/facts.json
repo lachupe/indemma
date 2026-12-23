@@ -6774,7 +6774,7 @@
    "mirrors": [],
    "forbid": [
     {
-     "pattern": "(?:[\"']group [\\w%{])|(?:[\"']group [\"']\\s*\\+)|(?:\\bstr\\(\\s*[\"']group [\"'])|(?:[\"']group[\"']\\s*\\+)|(?:\\.(?:join|format)\\([^\\n]*[\"']group[\"'])",
+     "pattern": "(?:[\"']group (?:[%{\\d]|me[\"']))|(?:[\"']group [\"']\\s*\\+)|(?:\\bstr\\(\\s*[\"']group [\"'])|(?:[\"']group[\"']\\s*\\+)|(?:\\.(?:join|format)\\([^\\n]*[\"']group[\"'])",
      "paths": [
       "src/**/*.gd"
      ],
