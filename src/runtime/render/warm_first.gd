@@ -69,6 +69,8 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
+	FrameBudget.begin(&"render.warm_first")
 	_frames += 1
 	if _frames >= FRAMES:
 		queue_free()
+	FrameBudget.end(&"render.warm_first")
