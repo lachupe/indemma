@@ -1,7 +1,7 @@
 ---
 id: "FIX.1283"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -10,11 +10,10 @@ verification: {"test": "land_stages mark advances package tickets to baking with
 topic_plan: "self"
 fast_check: "python3 -m unittest tests.test_records tests.test_land_package tests.test_agent_types tests.test_agent_skills"
 deep_check: "tools/quick_gate.sh --landing (tools/docs only, no bake)"
-implementers: ["463dedd3-6e37-4dea-8700-09130f7a0ea1"]
 landed: "64358287b30f 2026-12-19"
-stage: "live"
-branch: "fix/1283-ticket-stage-workflow-1219"
-stage_note: "Coordinator \u00b7 test-only proof unavailable, check scope and named tests in Validation"
+implementers: ["463dedd3-6e37-4dea-8700-09130f7a0ea1"]
+review: {"reviewer": "Stabilize evidence review, Sonnet worker list 01", "model": "Claude Sonnet", "day": "2026-12-23", "sha": "53801977dd", "verdict": "land", "check": ["test_records.py"], "source": "storage/topics/stabilize-1223/verdicts-01.md; the named tests ran green on 53801977dd on 2026-12-23", "landed": "64358287b30f 2026-12-19", "topic": {}, "recorded_by": "unregistered"}
+closed: "2026-12-23"
 ---
 
 # FIX.1283 — Ticket pipeline stages: move package tickets to baking in land_package.sh, update indemma-run-batch for ledger, and add fixing stage at pickup to fixer card and gate skill
@@ -56,3 +55,14 @@ Blockers / unverified: none
 ## Branch fix/land-mark-landed-1219 (7f6d4d36cf), checked 2026-12-23: not to be landed
 
 Held 2026-12-19 by review (board 62a7c35f5860). Since then main replaced the code it patches: land_stages.stage_one settles by the closing rule (ADR 0521), which decides when a re-landed ticket goes back to shots. Its other half marks Root: tickets as landed, against the current rule that only Fixes: lands a ticket and a root stays open (FIX.791; gate-and-hand-over skill); main's mark never moves Root tickets into package or baking, so the tool leaves none stuck.
+
+## Independent review 2026-12-23 · 53801977dd · Stabilize evidence review, Sonnet worker list 01
+
+- reviewer: Stabilize evidence review, Sonnet worker list 01
+- model: Claude Sonnet
+- day: 2026-12-23
+- sha: 53801977dd
+- verdict: land
+- check: test_records.py
+- source: storage/topics/stabilize-1223/verdicts-01.md; the named tests ran green on 53801977dd on 2026-12-23
+- recorded_by: unregistered
