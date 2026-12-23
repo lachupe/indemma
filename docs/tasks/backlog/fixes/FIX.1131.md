@@ -5,16 +5,15 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Fix 1537 and 1131 white ball, drips"
+owner: "Laptop Stabilization"
 worker_size: "small"
 landed: "516e10dfbc3d 2026-12-22"
 requests: ["3f3244a9666dbebf1603efff0a3513cf"]
+implementers: ["4e7c202e-c3e2-4c76-894c-5ab01f42c2c0", "Fix 1537 and 1131 white ball, drips", "Laptop Stabilization"]
 stage: "in-progress"
 branch: "fix/1131-outdoor-drips-1223"
-worktree: "focused-wiles-d9230e"
-assignment: {"session": "4e7c202e-c3e2-4c76-894c-5ab01f42c2c0", "name": "Fix 1537 and 1131 white ball, drips", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "focused-wiles-d9230e", "branch": "fix/1131-outdoor-drips-1223", "started": "2026-12-23T16:20:54Z"}
-implementers: ["4e7c202e-c3e2-4c76-894c-5ab01f42c2c0", "Fix 1537 and 1131 white ball, drips"]
-review: {"reviewer": "indemma-reviewer (fresh agent)", "model": "opus", "day": "2026-12-23", "sha": "9a1a57c08b3a", "verdict": "land", "check": ["test_trickling_not_ceiling_drips.py"], "source": "subagent report 2026-12-23, session Fix 1537 and 1131 white ball, drips", "topic": {}, "recorded_by": "4e7c202e-c3e2-4c76-894c-5ab01f42c2c0"}
+worktree: "mume3d"
+assignment: {"session": "Laptop Stabilization", "name": "Laptop Stabilization", "machine": "archalpha", "worktree": "mume3d", "branch": "fix/1131-outdoor-drips-1223", "started": "2026-12-23T20:06:41Z"}
 ---
 
 # FIX.1131 — Outdoor rooms with trickling water render ceiling drips from above
