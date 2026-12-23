@@ -62,6 +62,10 @@ static func entry_on(catalogue: MapCatalogue, id: String, side: int) -> Dictiona
 	unnamed["label"] = ""
 	return unnamed
 
+static func sides_baked(catalogue: MapCatalogue, id: String) -> bool:
+	var ways: BakedEdges = BakedEdges.of(catalogue)
+	return ways != null and ways.rows != null and BakedRooms.holds(catalogue, id)
+
 static func closure_on(catalogue: MapCatalogue, id: String, side: int) -> Dictionary:
 	var ways: BakedEdges = BakedEdges.of(catalogue)
 	var edge: EdgeWay = ways.record_at(id, side) if ways != null else null

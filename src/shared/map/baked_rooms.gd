@@ -59,6 +59,10 @@ func take(table: WorldRows) -> void:
 	if rows != null:
 		rows.keep(TABLE, KEPT)
 
+static func holds(catalogue: MapCatalogue, id: String) -> bool:
+	var held: BakedRooms = of(catalogue)
+	return held != null and held.rows != null and held.rows.has(TABLE, id)
+
 func look(id: String) -> Dictionary:
 	return TypedRead.dict_of(rows.value(TABLE, id, "look")) if rows != null else {}
 

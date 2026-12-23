@@ -583,7 +583,7 @@ func update_openings() -> void:
 	var catalogue: MapCatalogue = ctx.map.catalogue() if ctx != null else null
 	if catalogue != null and not room.is_empty():
 		local = local_of(catalogue, room)
-	if not local.is_empty() and catalogue.room_table.has(local):
+	if not local.is_empty() and catalogue.room_table.has(local) and KnownExits.sides_baked(catalogue, local):
 		for direction: String in listed:
 			var side: int = Grid.SIDES.find(direction)
 			if side < 0 or BakedRooms.visible(catalogue, local, direction):

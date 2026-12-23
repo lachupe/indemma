@@ -40,8 +40,7 @@ var failed: bool = false
 var app: Node3D
 
 ## What DoorState reads of the explorer through Contexts, and no more: the link it listens to, the window whose new rooms it dresses,
-## the catalogue and the room the panel shows, and the call that writes the panel. Its catalogue has no index of
-## MUME's ids (server_ids), so DoorState finds no room to draw a leaf in and never asks the window for one.
+## the catalogue and the room the panel shows, and the call that writes the panel.
 class StubApp extends Node:
 	var link := OfflineLink.new()
 	var window := MapWindow.new()
@@ -96,6 +95,7 @@ func check_sources() -> void:
 	stub.add_child(stub.link)
 	stub.catalogue = MapCatalogue.new()
 	stub.catalogue.room_table.add(room_record("1", {"room_id": "1", "server_id": "100", "name": "Hall", "exits": {}}))
+	bake_made_up(stub.catalogue)
 	stub.current = "1"
 	var doors: DoorState = DoorState.new()
 	var contexts := Contexts.new()
@@ -164,7 +164,15 @@ func check_state() -> void:
 	stub.add_child(stub.link)
 	stub.catalogue = MapCatalogue.new()
 	stub.catalogue.room_table.add(room_record("1", {"room_id": "1", "server_id": "100", "name": "Hall", "exits": {}}))
-	stub.catalogue.room_table.add(room_record("2", {"room_id": "2", "server_id": "200", "name": "Yard", "exits": {}}))
+	stub.catalogue.room_table.add(room_record("2", {"room_id": "2", "server_id": "200", "name": "Yard", "map_position_enu": [0, 6, 0], "exits": {}}))
+	var cells: Dictionary = {"north": Vector3i(0, 1, 0), "east": Vector3i(1, 0, 0), "south": Vector3i(0, -1, 0),
+		"west": Vector3i(-1, 0, 0), "up": Vector3i(0, 0, 1)}
+	var next: int = 3
+	for direction: String in cells:
+		add_room(stub.catalogue, str(next), cells[direction])
+		join(stub.catalogue, "1", direction, str(next))
+		next += 1
+	bake_made_up(stub.catalogue)
 	stub.current = "1"
 	var doors: DoorState = DoorState.new()
 	var contexts := Contexts.new()
@@ -207,7 +215,7 @@ func check_state() -> void:
 	check(not doors.is_open("200", "north") and not doors.is_open("", "north") and not doors.is_open("100", "n"),
 		"Nothing is known of any other room, and the direction is the map's word, not MUME's letter")
 	check(stub.written == 1, "The panel, showing the body's room, is written once: %d" % stub.written)
-	check(doors.openings.is_empty(), "No side is opened where the room is not on the map")
+	check(doors.openings.is_empty(), "No side is opened where the map has the way MUME lists")
 	link.feed([["Room.Info", {"id": 100, "exits": {
 		"n": {"id": 101},
 		"e": {"id": 103, "name": "gate", "flags": ["door"]},
@@ -322,6 +330,18 @@ func check_state() -> void:
 	doors.forget()
 	doors.forget()
 	check(doors.room.is_empty() and doors.open.is_empty() and doors.waiting.is_empty(), "forget(), the explorer's hook for a link gone, twice over")
+	link.feed([["Room.Info", {"id": 200, "exits": {"n": {"id": 101}}}]])
+	check(doors.openings == {"2:1": true}, "A way MUME lists and the baked room lacks opens that side: %s" % [doors.openings])
+	var edges: Variant = stub.catalogue.get_meta(BakedEdges.HELD)
+	stub.catalogue.set_meta(BakedEdges.HELD, BakedEdges.new())
+	link.feed([["Room.Info", {"id": 200, "exits": {"n": {"id": 101}, "e": {"id": 102}}}]])
+	check(doors.openings.is_empty(), "No side is opened on a map with no baked edge table: %s" % [doors.openings])
+	stub.catalogue.set_meta(BakedEdges.HELD, edges)
+	add_room(stub.catalogue, "8", Vector3i(0, 12, 0))
+	link.feed([["Room.Info", {"id": 508, "exits": {"n": {"id": 101}}}]])
+	check(doors.room == "508" and doors.openings.is_empty(), "No side is opened in a room added after the bake: %s" % [doors.openings])
+	link.feed([["Room.Info", {"id": 999, "exits": {"n": {"id": 101}}}]])
+	check(doors.room == "999" and doors.openings.is_empty(), "No side is opened where the room is not on the map: %s" % [doors.openings])
 	stub.queue_free()
 	await process_frame
 
