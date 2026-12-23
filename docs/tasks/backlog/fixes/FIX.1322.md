@@ -1,7 +1,7 @@
 ---
 id: "FIX.1322"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -10,10 +10,10 @@ verification: {"scenario": "The smoke answers the same in any test order"}
 topic_plan: "self"
 fast_check: "The made-up case of the acceptance as a rule test"
 deep_check: "The ticket's rooms after the bake or in play"
-implementers: ["509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "Big Stabilization"]
 landed: "c3b5b4afbe4b 2026-12-22"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py or *_smoke that proves it) \u00b7 planned: scenario \u00b7 The smoke answers the same in any test order"
+implementers: ["509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "Big Stabilization"]
+review: {"reviewer": "independent review agent of Laptop Stabilization", "model": "opus", "day": "2026-12-23", "sha": "49c26510f5a8", "verdict": "land", "check": ["test_shared_statics.py"], "source": "fresh read-only review 2026-12-23 on origin/main 4b883223d7; named test passes there and fails without the fix", "landed": "c3b5b4afbe4b 2026-12-22", "topic": {}, "recorded_by": "unregistered"}
+closed: "2026-12-23"
 ---
 
 # FIX.1322 — way_records_smoke fails inside the verifier's fast tier and passes alone on the same head: the rules' mode of WayRules.rules_on() may be left on by another test
@@ -60,3 +60,14 @@ Seen in verify030rt on f8f05de054 (whole run otherwise green, 742 of 743): tests
 ## Evidence check 2026-12-23 (Stabilize, Sonnet reviewer; read on main 53801977dd)
 
 NEEDS-TEST fix: c3b5b4afbe / e46acbcb44 (one line in tests/shared_runner.gd STATICS); check: tests/test_shared_statics.py (read only) why: that test only checks that listed statics exist; removing the new line would leave it green. Write: a test_shared_statics case that way_rules.gd's _rules, shell_given, shell_rooms are in STATICS (or a runner case running a rules-on test before way_records_smoke). not checked: any-order run.
+
+## Independent review 2026-12-23 · 49c26510f5a8 · independent review agent of Laptop Stabilization
+
+- reviewer: independent review agent of Laptop Stabilization
+- model: opus
+- day: 2026-12-23
+- sha: 49c26510f5a8
+- verdict: land
+- check: test_shared_statics.py
+- source: fresh read-only review 2026-12-23 on origin/main 4b883223d7; named test passes there and fails without the fix
+- recorded_by: unregistered
