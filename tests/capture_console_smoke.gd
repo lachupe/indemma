@@ -261,26 +261,44 @@ func check_settle(console: CaptureConsole) -> void:
 		"rooms_ready and camera_settled fire only with the window building nothing and the exit lines and the land's cut at rest: %s" % [fired_moving])
 
 func check_features(console: CaptureConsole) -> void:
-	var lighting: MapLighting = app.lighting
-	var warm: FeatureWarm = lighting.feature_warm
+	var warm: FeatureWarm = app.lighting.feature_warm
 	var method: String = RenderPath.method()
-	var key: String = GraphicsSettings.ATMOSPHERE_KEY
-	var shown: String = FeatureGroups.shown_word(key, str(FeatureGroups.live_words()[key]), method)
-	var other: String = "classic" if shown == "enhanced" else "enhanced"
-	if FeatureGroups.shown_word(key, other, method) == shown:
-		return
+	var words: Dictionary = FeatureGroups.live_words()
+	var key: String = ""
+	var other: String = ""
+	for row: String in FeatureGroups.CHOICES:
+		if not row in [GraphicsSettings.ATMOSPHERE_KEY, GraphicsSettings.LAND_LIGHT_KEY]:
+			continue
+		for word: String in FeatureGroups.CHOICES[row]:
+			if key.is_empty() and FeatureGroups.feature_of(row, word, method) != FeatureGroups.feature_of(row, str(words[row]), method):
+				key = row
+				other = word
 	warm.see(FeatureGroups.live_chosen())
+	if key.is_empty():
+		check(method == "gl_compatibility", "Only Compatibility leaves a Graphics choice without a feature of its own, not %s" % method)
+		check(bool((await console.run("#graphics %s natural" % GraphicsSettings.LAND_LIGHT_KEY))["ok"]) and console.events.features_idle(),
+			"On Compatibility a land light change holds nothing and FeatureWarm stays idle")
+		return
+	var before: String = str(words[key])
 	warm.seen.erase(FeatureGroups.feature_of(key, other, method))
 	check(console.events.features_idle(), "With nothing held and FeatureWarm idle the features wait for nothing")
-	check(bool((await console.run("#graphics %s %s" % [key, other]))["ok"]), "#graphics takes a choice whose feature is not yet compiled")
-	check(GraphicsSettings.is_held(key) and warm.running(), "The choice is held at its old word while FeatureWarm compiles")
+	var set_live: bool = GraphicsSettings.set_live_atmosphere(other) if key == GraphicsSettings.ATMOSPHERE_KEY else GraphicsSettings.set_live_land_light(other)
+	app.lighting.refresh_lighting()
+	check(set_live and GraphicsSettings.is_held(key) and warm.running(), "A choice whose feature is not compiled is held at its old word while FeatureWarm compiles (%s %s)" % [key, other])
 	check(not console.events.features_idle() and not console.events.parts()["shaders_ready"], "shaders_ready waits for the warm-up and the hold")
 	check(key in console.events.busy().get("shaders_ready", {}).get("held", []), "and the busy reply names the held choice: %s" % [console.events.busy()])
-	var until: int = Time.get_ticks_msec() + 130000
-	while warm.running() and Time.get_ticks_msec() < until:
-		await process_frame
+	await settle_features(console)
 	check(not warm.running() and not GraphicsSettings.is_held(key) and console.events.features_idle(),
 		"shaders_ready's feature wait ends once the warm-up is through and the hold released")
+	var restored: bool = GraphicsSettings.set_live_atmosphere(before) if key == GraphicsSettings.ATMOSPHERE_KEY else GraphicsSettings.set_live_land_light(before)
+	app.lighting.refresh_lighting()
+	await settle_features(console)
+	check(restored and console.events.features_idle() and str(FeatureGroups.live_words()[key]) == before, "The choice is put back to %s and nothing is held" % before)
+
+func settle_features(console: CaptureConsole) -> void:
+	var until: int = Time.get_ticks_msec() + 130000
+	while not console.events.features_idle() and Time.get_ticks_msec() < until:
+		await process_frame
 
 func found_exits() -> int:
 	var count: int = 0
