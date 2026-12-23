@@ -15,7 +15,7 @@ Where each fact comes from:
   used or not      the asset census (tools/asset_census.py): `used` is a chain from the game's code or data to the file
   which mobs       data/mobs/made_for.json, a hand entry of mobs.json or notables.json, or the archetype pool that picks it
   weapons          data/weapons.json `sources`, whose `from` names the job and ends with what the weapon is
-  pictures         data/images/library.json, the picture files of keep/images and of the Tripo Studio batches
+  pictures         data/images/library.json, the picture files of keep/images and of the Tripo Studio batches (the views of one figure count once)
 
 States (one each, the first that holds):
   used             a file made from it is reached by the game
@@ -52,6 +52,8 @@ PICTURE_STEPS = {"image", "image2image"}
 NOT_JOBS = {"rejected", "tools", "scripts", "raw", "finished", "superseded", "pictures", "installed", "models", "split", "repair"}
 BODIES = ("assets/creatures/meshy/", "assets/creatures/tripo/")
 RENDER = "render"
+WORKING = {".thumbs", "raw", "up", "views", "_inbox", "tripo-input", "first-tries"}
+VIEW = re.compile(r"(-(front|back|left|right|head|fronthead)\d*(-grey|-asdrawn)?|-take\d+)+$")
 DERIVED = re.compile(r"(_LOD\d+|_Lod|_Far|_Leaves|_Fallen|_Broken)$")
 RES = "res://"
 PIECES = "data/props/imported_pieces.json"
@@ -506,16 +508,31 @@ def picture_entries(root, keep, models, links):
         if pid in shown:
             entry["pieces"], entry["files"] = [shown[pid]], [bare(links.pieces[shown[pid]]["path"])]
         out.append(entry)
+    seen = set()
     for rel in loose_pictures(keep, {i["id"] for i in library}, hashes) if keep else ():
-        stem = os.path.splitext(os.path.basename(rel))[0]
-        batch = os.path.dirname(os.path.dirname(rel))
-        made = any(e["source"].startswith(batch + "/") and (stem + "-").startswith(os.path.splitext(os.path.basename(e["source"]))[0] + "-")
-                   for e in models if e["tool"] == "tripo-studio" and rel.startswith("tripo-studio/"))
-        if not made:
-            entry = {**entry_of(rel, "picture", 0), "picture": rel, "shows": re.sub(r"[-_]+", " ", stem), "mobs": [], "pool": "", "pool_mobs": [], "pieces": []}
-            entry["state"] = "rejected" if "/rejected/" in rel else "earlier" if "-take" in stem else "picture"
-            out.append(entry)
+        subject = VIEW.sub("", os.path.splitext(rel)[0]) if rel.startswith("tripo-studio/") else os.path.splitext(rel)[0]
+        if subject in seen or made_from(subject, models):
+            continue
+        seen.add(subject)
+        entry = {**entry_of(rel, "picture", 0), "picture": rel, "shows": re.sub(r"[-_]+", " ", os.path.basename(subject)), "mobs": [], "pool": "",
+                 "pool_mobs": [], "pieces": []}
+        entry["state"] = "rejected" if "/rejected/" in rel else "earlier" if "-take" in subject else "picture"
+        out.append(entry)
     return out
+
+
+def made_from(subject, models):
+    """Whether a Tripo Studio body was made from this picture subject: the finished body has its name, its code (P2 for
+    P2-wolf-cub, which a later batch finished), or, in the same batch, its code and another name."""
+    if not subject.startswith("tripo-studio/"):
+        return False
+    batch, name = os.path.dirname(os.path.dirname(subject)), os.path.basename(subject)
+    code = name.split("-")[0]
+    for entry in models:
+        stem = os.path.splitext(os.path.basename(entry["source"]))[0]
+        if entry["tool"] == "tripo-studio" and (stem in (name, code) or (stem.startswith(code + "-") and entry["source"].startswith(batch + "/"))):
+            return True
+    return False
 
 
 def loose_pictures(keep, ids, hashes):
@@ -524,7 +541,7 @@ def loose_pictures(keep, ids, hashes):
     tops = [os.path.join(keep, "images"), *sorted(glob.glob(os.path.join(glob.escape(keep), "tripo-studio", "*", "pictures")))]
     for top in tops:
         for where, dirs, names in os.walk(top):
-            dirs[:] = sorted(d for d in dirs if d != ".thumbs")
+            dirs[:] = sorted(d for d in dirs if d not in WORKING)
             for name in sorted(names):
                 whole = os.path.join(where, name)
                 rel = os.path.relpath(whole, keep)
