@@ -116,3 +116,7 @@ Answer to Mapedits: the barn's inside walls (120206, 11404) are built from the h
 ## Model question 2026-12-24
 
 The user, asked about a new model here: "Align with house kit session". Not ordered; the question is with House kit (board, 2026-12-24).
+
+## House kit 2026-12-24
+
+House kit builds timber inside walls from the kit after Rivendell; no model.
