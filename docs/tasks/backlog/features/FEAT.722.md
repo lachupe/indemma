@@ -5,16 +5,17 @@ status: "open"
 priority: "P3"
 area: "feature"
 renamed_from: []
-owner: "Client"
+owner: "UX & UI track: finish and land"
 verification: {"scenario": "#inspect shows what the attach shows, link up or down"}
 topic_plan: "self"
 fast_check: "tests/client_verbs_smoke.gd"
 deep_check: "quick_gate with the inspector's stand-in test"
-implementers: ["8cebbf57-8189-506f-ad28-233e17b8a30d", "Client"]
-stage: "in-progress"
-branch: "feat/722-inspect-tests-1222"
-worktree: "mume3d-c722"
-assignment: {"session": "8cebbf57-8189-506f-ad28-233e17b8a30d", "name": "Client", "machine": "archalpha", "worktree": "mume3d-c722", "branch": "feat/722-inspect-tests-1222", "started": "2026-12-22T01:32:16Z"}
+implementers: ["8cebbf57-8189-506f-ad28-233e17b8a30d", "Client", "UX & UI track: finish and land", "f708b176-5c50-4943-8d0a-8f53ec85d8a5"]
+stage: "handed-over"
+branch: "feat/722-inspect-merged-1222@ca0eda53cd66748d34a23d81b60b02cc177eb38b"
+worktree: "ux-ui-track-5f190c"
+stage_note: "PLEASE LAND sent 2026-12-23, gate --landing 101 of 101 at ca0eda53cd, no bake; lands after FEAT.725"
+assignment: {"session": "f708b176-5c50-4943-8d0a-8f53ec85d8a5", "name": "UX & UI track: finish and land", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "ux-ui-track-5f190c", "branch": "feat/722-inspect-merged-1222@ca0eda53cd66748d34a23d81b60b02cc177eb38b", "started": "2026-12-23T00:50:08Z"}
 ---
 
 # FEAT.722 — #inspect: read the game's inspector from the built-in client, and #gd's value for the attach
