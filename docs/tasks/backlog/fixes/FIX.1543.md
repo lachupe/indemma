@@ -21,8 +21,8 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The shader warm-up holds the material a wall painting is drawn with, on the quad it is laid on.
+- warm_kinds_smoke finds no kind missing on bake2's world.
 
 ## Validation
 
