@@ -87,3 +87,7 @@ Pipeline 2026-12-01 (ticket cleanup): branch feat/trees-321b gone (2026-12-01); 
 ## The oak measured first 2026-12-22
 
 The broad oak has its middle and far levels (1,982 and 295 triangles) on feat/321-oak-levels-1222. Full preset, room 8778, on top of PERF.178, two separate starts: GPU 13.75 to 13.1 ms at zoom 110, about 12.2 to 11.5 ms at zoom 300; triangles 13 to 16 % fewer; no visible difference. The other trees follow with the same generator. Logs and pictures: <storage>/topics/vegetation-1221/oak-measure.
+
+## Middle and far levels, 2026-12-23
+
+All 19 trees have middle and far levels on feat/321-plants-next-bake-1223 @ cb1609414a, handed over for the next bake together with FIX.1413. Models are in the store (props 8e317ed19450). Only the oak has been seen in the game so far; look at the other trees after the bake. The ticket stays open.
