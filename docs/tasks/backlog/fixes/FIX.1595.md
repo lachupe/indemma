@@ -5,11 +5,16 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "fix-1570-1595"
 verification: {"scenario": "The window counts as building until the envelope's queued job is taken up"}
 topic_plan: "self"
 fast_check: "place_envelope_smoke"
 deep_check: "landing gate"
+implementers: ["efe231ba-d765-4ad5-a890-9e878cce294e", "fix-1570-1595"]
+stage: "in-progress"
+branch: "fix/1595-envelope-work-1223"
+worktree: "fix-1570-1595-c03913"
+assignment: {"session": "efe231ba-d765-4ad5-a890-9e878cce294e", "name": "fix-1570-1595", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "fix-1570-1595-c03913", "branch": "fix/1595-envelope-work-1223", "started": "2026-12-23T20:14:51Z"}
 ---
 
 # FIX.1595 — PlaceEnvelope has a job queue but never reports its work, so a place can count as drawn too early
