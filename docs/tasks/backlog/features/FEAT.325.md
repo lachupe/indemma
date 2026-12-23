@@ -59,3 +59,7 @@ The user, 2026-12-23, asked whether each way out of an instance gets a small lab
 ## Note 2026-12-23
 
 Built on claude/feat-325-way-labels-466ed2 (ADR 0541): '→ name' at each way from an instance out to the world or to a place it stands in (the Tharbad dungeons open into Tharbad, itself drawn on its own). Archways, read in baked data, no picture: 2725 west is a mouth in rock walls (arch there); 11646 south is an open side with no wall, so label only (ADR 0427); 11684 west is a door in a stone wall to 11671 inside the same dungeon, not a way out, so it gets NO label (MAPEDIT.491 is not answered by this rule). No archway FIX filed: none found missing. Views (not taken): hidden-trail-exit:2725:eyes:270 catacombs-exit-south:11646:eyes:180 intersection-door-west:11684:eyes:270
+
+## Note 2026-12-23
+
+Review faults fixed on claude/feat-325-way-labels-466ed2 @ ad89d57877: neighbouring instances named, unnamed rooms get no label, the label yields to other exit words, and it now draws over walls and posts with a wider outline (door names and warnings are still depth-tested and can be cut the same way; not changed). Extended test seen red on 1fb112f412. Six tests and pictures (job feat325-shots2, adds 3902:eyes:270 and 929:orbit:0:0.8:30) queued on the rented machine, results not yet in.
