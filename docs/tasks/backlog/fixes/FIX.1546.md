@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Graphics"
 verification: {"test": "named_trees_smoke"}
 topic_plan: "self"
 fast_check: "named_trees_smoke"
 deep_check: "a later bake shows the rows; no deeper check adds value now"
+implementers: ["8a4720e5-4b8c-5511-b19f-daf42d23a017", "Graphics"]
+stage: "in-progress"
+branch: "fix/named-trees-1546-1223"
+worktree: "mume3d-ground716"
+assignment: {"session": "8a4720e5-4b8c-5511-b19f-daf42d23a017", "name": "Graphics", "machine": "archalpha", "worktree": "mume3d-ground716", "branch": "fix/named-trees-1546-1223", "started": "2026-12-23T22:00:55Z"}
 ---
 
 # FIX.1546 — A tree that carries a flet with rope bridges is drawn low, and three small faults of the named trees
