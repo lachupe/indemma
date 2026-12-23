@@ -60,6 +60,7 @@ func run() -> void:
 	end_test(1 if failed else 0)
 
 const AT_THE_SURFACE: float = 0.01
+const RIM_OFF_MOST: float = 0.02
 
 func check_floating(catalogue: MapCatalogue, overlay: MapOverlay, buildings: BuildingIndex) -> void:
 	var floating: Array[String] = []
@@ -97,7 +98,8 @@ func check_on_water(view: MapRoomView, catalogue: MapCatalogue, holder: Node3D) 
 	var placed: Transform3D = RectIndex.room_transform(layout, view.id, frame)
 	var reach: float = float(holder.get_meta("footprint", 0.5))
 	var what: String = "Room %s %s at %s" % [view.id, holder.get_meta("kind"), holder.position]
-	for offset: Vector2 in [Vector2.ZERO, Vector2(reach, 0), Vector2(-reach, 0), Vector2(0, reach), Vector2(0, -reach)]:
+	for offset: Vector2 in [Vector2.ZERO, Vector2(reach, 0), Vector2(-reach, 0), Vector2(0, reach), Vector2(0, -reach),
+			Vector2(reach, reach) * 0.7, Vector2(reach, -reach) * 0.7, Vector2(-reach, reach) * 0.7, Vector2(-reach, -reach) * 0.7]:
 		var local: Vector3 = holder.position + Vector3(offset.x, 0.0, offset.y)
 		var world: Vector3 = placed * local
 		if frame == MapLayout.WORLD and view.surfaced:
@@ -106,8 +108,8 @@ func check_on_water(view: MapRoomView, catalogue: MapCatalogue, holder: Node3D) 
 			var water: int = surface.reach_at(floori(spot.x), floori(spot.y))
 			var sheet: float = surface.water_sheet_at(spot.x, spot.y, water)
 			check(water > 0 and layout.ground.at(world.x, world.z) < sheet, "%s: over water, not over land (%s)" % [what, offset])
-			if offset == Vector2.ZERO:
-				check(absf(world.y - sheet) <= AT_THE_SURFACE, "%s: at the water sheet (%.3f, sheet %.3f)" % [what, world.y, sheet])
+			check(absf(world.y - sheet) <= AT_THE_SURFACE + (0.0 if offset == Vector2.ZERO else RIM_OFF_MOST),
+				"%s: at the water sheet at %s (%.3f, sheet %.3f)" % [what, offset, world.y, sheet])
 		elif frame != MapLayout.WORLD and FrameLandFile.sheet_room(layout, view.id):
 			var lands: FrameLandFile = FrameLandFile.of(catalogue)
 			var middle: Vector2 = layout.rect_of(view.id).get_center()
