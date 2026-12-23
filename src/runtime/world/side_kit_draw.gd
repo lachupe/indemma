@@ -453,7 +453,7 @@ func finished_layer(holder: Node3D, mesh_name: String, facts: Dictionary, finish
 	multi.transform_format = MultiMesh.TRANSFORM_3D
 	multi.mesh = shape
 	multi.instance_count = 1
-	var layer: MultiMeshInstance3D = DrawReach.batch(multi, 1.0)
+	var layer: MultiMeshInstance3D = DrawReach.batch(multi, FarLevels.bias_of([Transform3D.IDENTITY]))
 	layer.material_override = piece_finish(finish, mesh_name)
 	layer.set_meta("opaque_material", layer.material_override)
 	holder.add_child(layer)
