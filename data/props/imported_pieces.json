@@ -14653,6 +14653,16 @@
 			"item": 10,
 			"what": "the left leaf of Bree's iron gate, barred over a riveted plate, its hinge on its -X edge; the right leaf is this model mirrored"
 		},
+		"bree_gate_apron": {
+			"path": "res://assets/house_parts/bree_line/gate-apron.glb",
+			"width": 5.138,
+			"depth": 5.2,
+			"height": 0.25,
+			"centre": false,
+			"kit": "bree-line-1223",
+			"item": 16,
+			"what": "the stone slabs in and before Bree's east gate, 5.2 m along the road: as far as the ground its two leaves turn over"
+		},
 		"bree_timber_post": {
 			"path": "res://assets/house_parts/bree_line/timber-post.glb",
 			"width": 1.04,

@@ -236,7 +236,7 @@ railing at 117647's floor) and `guardhouse()` the low house of 117641, 117642 an
 both house walls; a spur of its own stone, 6 m high, runs from it to the town wall on the cell's east side.
 
 Bree's outer line is made of the parts in `assets/house_parts/bree_line/`. `python3 -m tools.house_lab.ring_parts --out assets/house_parts/bree_line` makes
-the stone wall (three lengths), pier, arch, iron leaf, palisade (two lengths), timber gate and post; `tools.house_lab.hedge_parts` makes the four hedge
+the stone wall (three lengths), pier, arch, iron leaf, the stone slabs in and before the arch, palisade (two lengths), timber gate and post; `tools.house_lab.hedge_parts` makes the four hedge
 lengths, whose leaves reach over each joint; `blender -b -P tools/blender/bree_line.py` draws the hedge's leaf picture and its normals. The stones have the
 courses and tones of `gate_tower.py`. All but the hedge carry no picture: they wear the scans of the houses (Materials, below).
 `tools/house_lab/ring_view.gd` stands the parts beside Bree's houses in the game's light and ground and takes pictures; `bree_ring_view.json` holds the places.

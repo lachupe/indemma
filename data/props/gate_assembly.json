@@ -29,7 +29,7 @@
    "wall": {"piece": "bree_wall", "others": ["bree_wall_b", "bree_wall_c"], "length": 4.0, "handed": "alternate"},
    "tower": {"piece": "bree_wall_pier"},
    "corners": "outer",
-   "parts": {"arch": {"piece": "bree_wall_gate", "position": [0.0, 0.0, 0.0]}},
+   "parts": {"arch": {"piece": "bree_wall_gate", "position": [0.0, 0.0, 0.0]}, "apron": {"piece": "bree_gate_apron", "position": [0.0, -0.2, 0.0]}},
    "leaves": {"piece": "bree_iron_leaf", "offset": [1.093, 0.0, 0.0], "left": {"hinge": [-2.15, 0.0, 0.0], "axis": [0.0, 1.0, 0.0], "stretch": [1.0, 1.0, 1.0]}, "right": {"hinge": [2.15, 0.0, 0.0], "axis": [0.0, -1.0, 0.0], "stretch": [-1.0, 1.0, 1.0]}}
   },
   "bree-west": {

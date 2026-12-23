@@ -11,7 +11,7 @@ from tools.house_lab.ring_parts import Part, glb, unit
 
 LONG, OVER = 4.0, 0.25
 SKIN = ((0.95, 0.95), (1.5, 1.26), (2.2, 1.44), (3.0, 1.5), (3.8, 1.42), (4.4, 1.2), (4.78, 0.8), (4.92, 0.35))
-ROWS, SPRAYS = 17, 330
+ROWS, SPRAYS, ENDS = 17, 330, 54
 WIDE, TOP, FOOT = 1.95, 5.27, -0.9
 SHARED = ((1, 1.3, 0.4, 0.11), (2, 0.8, 2.1, 0.07))
 SKIN_TONE, HEART_TONE = 0.42, 0.2
@@ -79,7 +79,7 @@ class Hedge(Part):
             last = ROWS - 1
             for i in range(last // 2):
                 strip = [ring[i], ring[last - i], ring[last - i - 1], ring[i + 1]]
-                self.leaf(strip, [(p[2] / 2.0, 1.0 - tile[j]) for p, j in zip(strip, (i, i, i + 1, i + 1), strict=True)], [SKIN_TONE * 0.5] * 3, [(way, 0.1, 0.0)] * 4)
+                self.leaf(strip, [(p[2] / 2.0, 1.0 - tile[j]) for p, j in zip(strip, (i, i, i + 1, i + 1), strict=True)], self.tone(sum(strip) / 4) * SKIN_TONE, [(way, 0.1, 0.0)] * 4)
 
     def spray(self, root, aim, out, size, tone, cell=None):
         aim, out = unit(aim), unit(out)
@@ -116,12 +116,12 @@ class Hedge(Part):
     def ends(self):
         rng = self.rng
         for way in (-1.0, 1.0):
-            for i in range(24):
-                y = 1.05 + 3.8 * (i + rng.random()) / 24
+            for i in range(ENDS):
+                y = 0.95 + 4.0 * (i + rng.random()) / ENDS
                 half = float(np.interp(y, [p[0] for p in SKIN], [p[1] for p in SKIN]))
-                root = np.array((way * (LONG / 2 + 0.13), y, rng.uniform(-0.88, 0.88) * half))
+                root = np.array((way * (LONG / 2 + rng.uniform(0.12, 0.17)), y, rng.uniform(-0.98, 0.98) * half))
                 aim = unit((0.0, rng.uniform(-0.9, 0.6), rng.uniform(-0.8, 0.8)))
-                self.spray(root, aim + np.array((way * 0.08, 0.0, 0.0)), (way, 0.0, 0.0), rng.uniform(0.6, 0.9), self.tone(root) * rng.uniform(0.7, 1.0))
+                self.spray(root, aim + np.array((way * 0.08, 0.0, 0.0)), (way, 0.0, 0.0), rng.uniform(0.5, 0.82), self.tone(root) * rng.uniform(0.8, 1.1))
 
     def skirt(self):
         rng = self.rng

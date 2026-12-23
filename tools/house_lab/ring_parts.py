@@ -19,6 +19,7 @@ ARCH_HALF, GATE_HALF, SPRING, RISE, ARCH_HIGH, ARCH_DEEP = 4.25, 2.2, 3.7, 0.85,
 VOUSSOIRS, VOUSSOIR = 13, 0.62
 PALISADE_LONG, PALISADE_HIGH, PALISADE_HALF = 7.9305, 5.0, 0.483
 STAKES, PLINTH = 15, 0.92
+APRON_DEEP, APRON_SUNK = 2.6, 0.2
 FRAME_HALF, FRAME_HIGH, FRAME_OPEN, FRAME_CLEAR = 3.4, 5.39, 2.8, 4.92
 LEAF_LEFT, LEAF_RIGHT, LEAF_HIGH = -1.33, 1.36, 4.89
 RAILS = (1.62, 3.72)
@@ -27,6 +28,35 @@ RAILS = (1.62, 3.72)
 def unit(way):
     way = np.asarray(way, float)
     return way / max(float(np.linalg.norm(way)), 1e-9)
+
+
+def turn_of(a, b, c):
+    return float((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]))
+
+
+def heart_of(ring):
+    """A point from which every edge of the outline `ring` is seen from inside: its middle, or for a bent stone the best of the points between its corners."""
+    around = [(a, ring[(i + 1) % len(ring)]) for i, a in enumerate(ring)]
+    sees = lambda p: min(turn_of(a, b, p) for a, b in around)
+    middle = ring.mean(0)
+    return middle if sees(middle) > 0.0 else max([(a + b) / 2 for a in ring for b in ring], key=sees)
+
+
+def worn_ring(ring, wear, heart):
+    """The outline `ring` with each corner moved in by its `wear`, less where the stone is too narrow for it: every edge still turns the way it did."""
+    wear, count = [np.array(w) for w in wear], len(ring)
+    for _ in range(12):
+        inner = [p + w for p, w in zip(ring, wear, strict=True)]
+        crossed = set()
+        for i in range(count):
+            k = (i + 1) % count
+            if min(turn_of(ring[i], ring[k], inner[k]), turn_of(ring[i], inner[k], inner[i]), turn_of(inner[i], inner[k], heart)) <= 0.0:
+                crossed |= {i, k}
+        if not crossed:
+            break
+        for i in crossed:
+            wear[i] *= 0.6
+    return inner
 
 
 class Part:
@@ -54,23 +84,26 @@ class Part:
         """A dressed stone over the outline `ring` [(u, v)], counter-clockwise as `put(u, v, d)` shows it: an uneven face `proud` of the wall, its edges worn round."""
         rng = self.rng
         flat = np.array(ring, float)
-        heart = flat.mean(0)
+        heart = heart_of(flat)
         lean = (rng.uniform(-1, 1) * rough, rng.uniform(-1, 1) * rough)
         face = proud + rng.uniform(-0.55, 0.35) * rough * 2
         chip = rng.randrange(len(ring)) if rng.random() < 0.3 else -1
         normal = unit(np.array(put(0, 0, 1.0), float) - np.array(put(0, 0, 0.0), float))
-        near, far = [], []
+        near, wear, depths, sides = [], [], [], []
         for i, p in enumerate(flat):
             a, b = unit(flat[i - 1] - p), unit(flat[(i + 1) % len(flat)] - p)
             into = a + b
             straight = np.linalg.norm(into) < 0.25
             into = np.array((-b[1], b[0])) if straight else into
             worn = bevel * rng.uniform(0.6, 1.35) * (2.4 if i == chip else 1.0)
-            inner = p + into * worn
+            wear.append(into * worn)
             depth = face + lean[0] * (p[0] - heart[0]) + lean[1] * (p[1] - heart[1]) + rng.uniform(-0.4, 0.4) * rough - (0.03 if i == chip else 0.0)
             side = unit(np.array(put(*(p - into), 0.0), float) - np.array(put(*p, 0.0), float))
+            depths.append(max(depth, 0.014))
+            sides.append(side)
             near.append(self.vertex(put(*p, 0.0), side * 0.85 + normal * 0.5, [c * 0.62 for c in tone], slot, seed, 0.12))
-            far.append(self.vertex(put(*inner, max(depth, 0.014)), side * 0.32 + normal, tone, slot, seed))
+        inner = worn_ring(flat, wear, heart)
+        far = [self.vertex(put(*p, depth), side * 0.32 + normal, tone, slot, seed) for p, depth, side in zip(inner, depths, sides, strict=True)]
         middle = self.vertex(put(*heart, face + rng.uniform(-0.2, 1.0) * rough), normal, tone, slot, seed)
         count = len(ring)
         for i in range(count):
@@ -417,6 +450,24 @@ def iron_leaf(name):
     return made
 
 
+def apron(name):
+    """The slabs a gate's leaves turn over, on both sides of its arch; its ground is `APRON_SUNK` over its foot."""
+    made, top = Part(name), APRON_SUNK + 0.05
+    made.dirt = lambda p: 0.75 if p[1] < top - 0.03 else 0.3 + 0.25 * max(0.0, abs(p[2]) / APRON_DEEP - 0.6)
+    rng, count = made.rng, 8
+    cuts = [-APRON_DEEP + 2 * APRON_DEEP * i / count for i in range(count + 1)]
+    cuts = [z if i in (0, count) else z + rng.uniform(-0.09, 0.09) for i, z in enumerate(cuts)]
+    for i, (z0, z1) in enumerate(pairwise(cuts)):
+        half = GATE_HALF + (0.02 if min(abs(z0), abs(z1)) < ARCH_DEEP + 0.12 or z0 * z1 < 0 else 0.38)
+        made.quad([(-half + 0.05, top - 0.035, z1), (half - 0.05, top - 0.035, z1), (half - 0.05, top - 0.035, z0), (-half + 0.05, top - 0.035, z0)], MORTAR, BASE, 0.0, soil=0.4)
+        for x0, x1 in pairwise(seams(rng, -half, half, i, 0.98, 0.17)):
+            low = [top - rng.uniform(0.0, 0.012) for _ in range(4)]
+            a, b, c, d = x0 + 0.011, x1 - 0.011, z0 + 0.011, z1 - 0.011
+            made.hexa([(a, -0.022, d), (b, -0.022, d), (b, -0.022, c), (a, -0.022, c), (a, low[0], d), (b, low[1], d), (b, low[2], c), (a, low[3], c)],
+                      muted(rng, 0.8, 0.15), BASE, rng.uniform(0.0, 8.0), 0.022, skip=("under",))
+    return made
+
+
 def bark_wave(rng, sides):
     return [1.0 + rng.uniform(-0.07, 0.07) for _ in range(sides)]
 
@@ -545,7 +596,7 @@ def post(name):
 
 
 MASONRY, TIMBER = "bree_masonry", "bree_timber"
-PARTS = {"wall-a": (wall, MASONRY), "wall-b": (wall, MASONRY), "wall-c": (wall, MASONRY), "wall-pier": (pier, MASONRY), "wall-gate": (arch, MASONRY), "iron-leaf": (iron_leaf, MASONRY),
+PARTS = {"wall-a": (wall, MASONRY), "wall-b": (wall, MASONRY), "wall-c": (wall, MASONRY), "wall-pier": (pier, MASONRY), "wall-gate": (arch, MASONRY), "iron-leaf": (iron_leaf, MASONRY), "gate-apron": (apron, MASONRY),
          "palisade-a": (palisade, TIMBER), "palisade-b": (palisade, TIMBER), "gate-frame": (gate_frame, TIMBER), "gate-leaf": (gate_leaf, TIMBER), "timber-post": (post, TIMBER)}
 
 
