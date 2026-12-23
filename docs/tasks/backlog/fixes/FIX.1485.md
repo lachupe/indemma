@@ -10,12 +10,13 @@ verification: {"scenario": "lighting_smoke day_strength_checks: outside from a h
 topic_plan: "self"
 fast_check: "lighting_smoke"
 deep_check: "landing gate"
-stage: "in-progress"
-branch: "fix/1485-house-daylight-1223"
-worktree: "fix-1485-6b2466"
-assignment: {"session": "5d41b73e-f4e6-4b85-ae2b-9225aafc4f9e", "name": "fix-1485-house-daylight", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "fix-1485-6b2466", "branch": "fix/1485-house-daylight-1223", "started": "2026-12-23T20:14:09Z"}
-implementers: ["5d41b73e-f4e6-4b85-ae2b-9225aafc4f9e", "fix-1485-house-daylight"]
 review: {"reviewer": "fresh Opus reviewer", "model": "opus", "day": "2026-12-23", "sha": "62666bae86f8", "verdict": "land", "check": ["lighting_smoke"], "remaining": "the user looks at the view before it lands", "source": "<storage>/topics/stabilize-1223/FIX.1485-review.md", "topic": {}, "recorded_by": "5d41b73e-f4e6-4b85-ae2b-9225aafc4f9e"}
+implementers: ["5d41b73e-f4e6-4b85-ae2b-9225aafc4f9e", "fix-1485-6b2466", "fix-1485-house-daylight"]
+stage: "handed-over"
+branch: "fix/1485-house-daylight-1223@62666bae86f8d1acdc15052b51ccf1abc6e1cca1"
+worktree: "fix-1485-6b2466"
+stage_note: "PLEASE LAND sent"
+assignment: {"session": "fix-1485-6b2466", "name": "fix-1485-house-daylight", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "fix-1485-6b2466", "branch": "fix/1485-house-daylight-1223@62666bae86f8d1acdc15052b51ccf1abc6e1cca1", "started": "2026-12-23T21:05:53Z"}
 ---
 
 # FIX.1485 — From inside a house the world outside is drawn half as bright as standing in it
