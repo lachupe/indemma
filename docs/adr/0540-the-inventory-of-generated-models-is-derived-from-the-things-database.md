@@ -36,6 +36,7 @@ One owner for each fact: a separate inventory file would drift like the lists it
 ## Consequences
 - Refines 0254 point 6 (a model is named after its mob: still so, and the plain words are in the record) and 0161 (the asset
   list stays the source of what is placed).
+- Used means drawn: a table that only lists models (`asset_list.CATALOGUE_FILES`) is no use, and without the packs the state says "installed, use not known on this machine".
 - A new batch leaves `unrecorded` jobs until each is looked at and recorded, rejects too.
 
 ## Sources

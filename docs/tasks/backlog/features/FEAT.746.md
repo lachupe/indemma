@@ -9,7 +9,7 @@ owner: "unassigned"
 verification: {"test": "test_made_things.py: states, search, refusal of a body without words, every released body described"}
 topic_plan: "self"
 fast_check: "tests/test_made_things.py"
-deep_check: "tools/assets.py made and used on the test machine: none unrecorded"
+deep_check: "tools/assets.py made and used on the test machine: no model without a record or words"
 ---
 
 # FEAT.746 — Inventory and search over everything we ever generated: plain words, state and use for each model
@@ -26,8 +26,9 @@ Constraints: ADR 0540, 0254 (names avoid pool words), 0161, 0197; keep/ is never
 
 ## Acceptance
 
-- `tools/assets.py made` gives each generated thing one state, with totals per tool and none unrecorded.
-- `tools/assets.py used` lists every model file the game uses and what draws it.
+- `tools/assets.py made` gives each generated thing one state, with totals per tool; the columns "no record" and "no words" count
+  every state, and both are 0 for models (71 loose pictures under keep/images have words but no library entry).
+- `tools/assets.py used` lists every model file the game draws and what draws it; a table that only lists models is no use.
 - `tools/assets.py find trout` (thrush, songbird, cat, wolf cub) returns the right bodies with file, state, mobs and picture.
 - `tripo_install.py` and `player_bodies.py install` refuse a body without its plain words.
 
@@ -44,4 +45,5 @@ tests: test_made_things.py, test_things.py, test_assets_tool.py, test_made_for.p
 
 ## Handoff / resume
 
-Branch: feat/generated-inventory. Next action: the coordinator's check, then the review.
+Branch: feat/generated-inventory. The first review's eleven points are fixed. Next action: the coordinator's check and
+hand-over.
