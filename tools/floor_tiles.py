@@ -730,9 +730,9 @@ def wet_gravel(sp, x, y, pixel):
     return (premult + bed * keep[..., None]) * np.array(BED_WET), np.full(x.shape, 0.6), np.zeros(x.shape), np.zeros(x.shape), 1.0 - keep
 
 
-TRACK_PERIOD = 370.0 / 23.0
-TRACK_LATTICE = np.array([[296, -222], [222, 296]], dtype=np.int64)
-TRACK_FLAT = 596
+TRACK_PERIOD = 185.0 / 23.0
+TRACK_LATTICE = np.array([[148, -111], [111, 148]], dtype=np.int64)
+TRACK_FLAT = 298
 
 
 def lattice_noise(qx, qy, period):
@@ -760,7 +760,7 @@ def road_surface(chance, low, high):
         first = smoothstep(0.3, 0.7, lattice_noise(tx * 23.0, ty * 23.0, turned_period))
         second = smoothstep(0.35, 0.75, lattice_noise(y * flat_scale + 5.0, x * flat_scale + 5.0, flat_period))
         fleck = (first - second) * 0.1 * (1.0 - smoothstep(0.01, 0.03, pixel))
-        earth_ = lerp3(low, high, fbm_noise(sp, x, y, 1.1)) * (0.88 + fbm_noise(sp, x, y, 9.0, 9.0, (1.3, 1.3)) * 0.24)[..., None]
+        earth_ = mix(np.array(low), np.array(high), 0.5) * (0.88 + fbm_noise(sp, x, y, 9.0, 9.0, (1.3, 1.3)) * 0.24)[..., None]
         earth_ = earth_ * (1.0 + fleck)[..., None]
         surface = earth_
         for layer, (cell, rate) in enumerate(((0.45, chance), (0.19, chance * 1.6))):
@@ -931,7 +931,7 @@ MATERIALS = {
     "stony": dict(draw=absolute(road_surface(0.42, STONY_LOW, STONY_HIGH), (0.365, 0.35, 0.31)), period=TRACK_PERIOD, base=(0.365, 0.35, 0.31)),
     "sand": dict(draw=absolute(sand, (0.585, 0.545, 0.44)), period=16.0, base=(0.585, 0.545, 0.44)),
     "grass": dict(draw=absolute(grass, (1.0, 1.0, 1.0)), period=8.0, base=(1.0, 1.0, 1.0)),
-    "forest": dict(draw=absolute(forest, (1.0, 1.0, 1.0)), period=8.0, base=(1.0, 1.0, 1.0)),
+    "forest": dict(draw=absolute(forest, (1.0, 1.0, 1.0)), period=16.0, lot=(71274, 42651), base=(1.0, 1.0, 1.0)),
     "bottom_pebbles": dict(draw=absolute(bottom_pebbles, (0.29, 0.285, 0.26)), period=8.0, lot=(43452, 65346), base=(0.29, 0.285, 0.26)),
 }
 
@@ -1097,7 +1097,8 @@ def stain_track(sp, x, y, pixel):
     stretch = drift_noise(sp, x, y, 0.06, (3.7, 3.7))
     dry = smoothstep(0.58, 0.8, drift_noise(sp, x, y, 0.33, (5.1, 5.1))) * 0.5
     damp = smoothstep(0.62, 0.86, drift_noise(sp, x, y, 0.47, (11.7, 11.7))) * 0.45
-    factor = (0.92 + stretch * 0.14)[..., None] * lerp3((1.0, 1.0, 1.0), (1.09, 1.07, 1.0), dry) * mix(1.0, 0.8, damp)[..., None]
+    wear = lerp3(TRACK_LOW, TRACK_HIGH, fbm_noise(sp, x, y, 1.1)) / (np.array(TRACK_LOW) * 0.5 + np.array(TRACK_HIGH) * 0.5)
+    factor = wear * (0.92 + stretch * 0.14)[..., None] * lerp3((1.0, 1.0, 1.0), (1.09, 1.07, 1.0), dry) * mix(1.0, 0.8, damp)[..., None]
     return factor, np.zeros(x.shape)
 
 
@@ -1170,12 +1171,12 @@ GAIN = {
     "gravel": (1.0016, 1.0012, 1.0016),
     "rock": (0.9962, 0.9967, 0.9977),
     "wet_gravel": (1.0008, 0.9986, 0.9986),
-    "trail": (0.9998, 0.9998, 0.9998),
-    "dirt": (0.9997, 0.9997, 0.9997),
-    "stony": (0.9997, 0.9997, 0.9997),
+    "trail": (0.9997, 0.9997, 0.9998),
+    "dirt": (0.9996, 0.9995, 0.9992),
+    "stony": (1.0003, 1.0003, 1.0003),
     "sand": (1.0, 1.0001, 1.0001),
     "grass": (0.999, 0.999, 0.999),
-    "forest": (0.9226, 0.9226, 0.9226),
+    "forest": (1.007, 1.007, 1.007),
     "bottom_pebbles": (0.9621, 0.964, 0.9645),
 }
 
