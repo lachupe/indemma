@@ -166,9 +166,14 @@ func take(line: String) -> void:
 	speaking = false
 	_own_echo = ""
 
-func tell(package: String, payload: Dictionary) -> void:
-	if client != null and telnet.gmcp:
-		outgoing.append_array(TelnetLines.message(package, payload))
+func tell(package: String, payload: Dictionary) -> bool:
+	if client == null or not telnet.gmcp:
+		return true
+	var bytes: PackedByteArray = TelnetLines.message(package, payload)
+	if outgoing.size() + bytes.size() > WAITING_MOST:
+		return false
+	outgoing.append_array(bytes)
+	return true
 
 func hear(text: String, go_ahead: bool) -> void:
 	if client == null:

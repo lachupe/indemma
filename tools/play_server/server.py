@@ -333,6 +333,8 @@ class PlayServer:
         try:
             await asyncio.wait_for(self.ready.wait(), seconds)
         except TimeoutError:
+            if self.world == JOINED:
+                raise PlayError("the program on port %d did not answer as the game does within %d s" % (self.drive_port, seconds)) from None
             raise PlayError("the client was not ready within %d s: %s" % (seconds, self.last_client_line())) from None
         if self.problem:
             raise PlayError(self.problem)

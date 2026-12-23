@@ -456,6 +456,18 @@ class Joining(unittest.IsolatedAsyncioTestCase):
         one = await self.join((await self.game(about=False)).port)
         self.assertIn("another client", (await one.answer({"command": "ready 5"}))["error"])
 
+    async def test_another_program_on_the_port_is_told_from_the_game(self):
+        held = []
+        silent = await asyncio.start_server(lambda reader, writer: held.append(writer), "127.0.0.1", 0)
+        self.addCleanup(silent.close)
+        one = await self.join(silent.sockets[0].getsockname()[1])
+        self.assertIn("did not answer as the game does", (await one.answer({"command": "ready 1"}))["error"])
+
+    async def test_a_command_the_game_would_drop_is_refused_at_once(self):
+        one = await self.join((await self.game()).port)
+        await one.answer({"command": "ready 5"})
+        self.assertIn("over", (await one.answer({"command": "typed " + "x" * way_in.ASK_MOST}))["error"])
+
     async def test_a_command_is_answered_when_the_game_leaves(self):
         game = await self.game()
         one = await self.join(game.port)

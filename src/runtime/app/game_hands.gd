@@ -174,7 +174,8 @@ func answer(asked: Dictionary, here: int) -> void:
 	if not reply.has("ok"):
 		reply["ok"] = true
 	reply["id"] = asked.get("id", 0)
-	port.tell(ANSWER, reply)
+	if not port.tell(ANSWER, reply):
+		port.tell(ANSWER, {"ok": false, "id": reply["id"], "error": "the answer is too large to send: ask for less"})
 
 func perform(word: String, rest: String) -> Dictionary:
 	if not words.has(word) and not inspector.words.has(word):
@@ -219,11 +220,14 @@ func fill(work: Callable, rest: String, answers: Array) -> void:
 	for_client -= theirs
 	answers.append(told)
 
+func left(here: int) -> bool:
+	return here != visit and for_client > 0
+
 func until(met: Callable, seconds: float) -> bool:
 	var deadline: int = Time.get_ticks_msec() + int(seconds * 1000.0)
 	var here: int = visit
 	while not met.call():
-		if here != visit or Time.get_ticks_msec() > deadline:
+		if left(here) or Time.get_ticks_msec() > deadline:
 			return false
 		await get_tree().process_frame
 	return true
@@ -497,7 +501,7 @@ func walk_to(rest: String) -> Dictionary:
 	var here: int = visit
 	for direction: String in found[0]["way"]:
 		var before: String = str(ports.body_view.current)
-		if here != visit:
+		if left(here):
 			return failed("the client left on the way")
 		if not ports.commands.sink.send(direction):
 			return failed(ports.commands.sink.refusal())

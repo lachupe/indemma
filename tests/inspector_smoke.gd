@@ -203,8 +203,12 @@ func run() -> void:
 	var costs: Dictionary = (await ask("frames")).get("recording_costs", {})
 	print("inspector_smoke: recording costs %s" % [costs])
 
+	app.game_hands.own_token = "mine"
+	check(bool((await ask("own", "mine")).get("ok", false)) and app.game_hands.own_client, "the play server that started the game owns it")
+	app.game_hands.own_token = ""
 	app.client_port.use(false, number)
 	await settle()
+	check(not app.game_hands.own_client, "for that visit alone")
 	registry.set_developer(true)
 	check(app.inspector.recording, "the developer options keep the record without a client")
 	registry.set_developer(false)

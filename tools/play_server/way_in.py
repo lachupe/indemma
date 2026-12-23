@@ -10,6 +10,7 @@ HOST = "127.0.0.1"
 ASK, ANSWER, FLOW, READY = "Indemma.Do", "Indemma.Answer", "Indemma.Flow", "Indemma.Ready"
 CHUNK = 1 << 20
 ANSWER_MOST = 1 << 26
+ASK_MOST = 1 << 20
 
 
 def free_port():
@@ -24,7 +25,10 @@ class WayIn:
         writer.write(wire.option(wire.DO, wire.GMCP))
 
     def ask(self, number, word, rest=""):
-        self.writer.write(wire.gmcp(ASK, {"id": number, "word": word, "rest": rest}))
+        asked = wire.gmcp(ASK, {"id": number, "word": word, "rest": rest})
+        if len(asked) >= ASK_MOST:
+            raise ValueError("the game reads no command of over %d bytes" % ASK_MOST)
+        self.writer.write(asked)
 
     async def told(self):
         while True:
