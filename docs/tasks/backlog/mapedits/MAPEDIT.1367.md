@@ -139,3 +139,7 @@ The user, 2026-12-11: raise the river a bit. Direction: the Bruinen sits higher 
 ## Status 2026-12-23
 
 Looked into today; it waits on FEAT.733 (the valley of Rivendell). river raised (6969 8.49 ... 6303 4.40)
+
+## Aligned with House kit 2026-12-24
+
+House kit takes this (board b7f5e1fe8dc4); nobody else starts it.
