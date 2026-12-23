@@ -6,7 +6,10 @@ priority: "P2"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "tests/round_segments_smoke.gd passes; a bread shelf falls from 84576 to 5216 triangles with its box unchanged"}
+topic_plan: "self"
+fast_check: "tests/round_segments_smoke.gd"
+deep_check: "tools/quick_gate.sh --landing"
 ---
 
 # PERF.210 — Code-made props use Godot's default spheres and rings: a bread shelf is 84,480 triangles
