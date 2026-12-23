@@ -142,7 +142,7 @@ class SampledLand:
         return land_samples.sampled_at(self._cell, x, z)
 
     def at_many(self, xs, zs):
-        return [self.at(x, z) for x, z in zip(xs, zs)]
+        return [self.at(x, z) for x, z in zip(xs, zs, strict=False)]
 
 
 def _point_of(argument):
@@ -547,8 +547,8 @@ class LandLayout:
 
     def at_many(self, xs, zs):
         xs, zs = [float(x) for x in xs], [float(z) for z in zs]
-        reads.touch_all(reads.Checked.token(LAND_AT, "%r,%r" % (x, z)) for x, z in zip(xs, zs))
-        return self._heights_at(list(zip(xs, zs)))
+        reads.touch_all(reads.Checked.token(LAND_AT, "%r,%r" % (x, z)) for x, z in zip(xs, zs, strict=False))
+        return self._heights_at(list(zip(xs, zs, strict=False)))
 
     def _heights_at(self, points):
         held = self._heights
@@ -556,7 +556,7 @@ class LandLayout:
         if len(asked) == 1:
             held[asked[0]] = reads.unread(lambda: self.land.at(*asked[0]))
         elif asked:
-            held.update(zip(asked, reads.unread(lambda: self.land.at_many(*zip(*asked)))))
+            held.update(zip(asked, reads.unread(lambda: self.land.at_many(*zip(*asked, strict=False))), strict=False))
         return [held[point] for point in points]
 
     def sample(self, tokens):

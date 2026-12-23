@@ -9,6 +9,7 @@ import math
 import os
 import sys
 import unittest
+from types import MappingProxyType
 from unittest import mock
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -16,8 +17,23 @@ sys.path.insert(0, ROOT)
 from bake.layout import land_layout  # noqa: E402
 from bake.room_rules.room_facts import reads  # noqa: E402
 from bake.shared import grid, ground_reach, plate_rim  # noqa: E402
-from bake.ways import (deck_ends, ground_anchor, ground_between, ground_ends, ground_faces, ground_look, ground_passage,  # noqa: E402
-                       ground_piece, ground_placed, ground_plan, ledge_course, ledge_shelf, placed_ways, room_clear, way_refusals)
+from bake.ways import (  # noqa: E402
+    deck_ends,
+    ground_anchor,
+    ground_between,
+    ground_ends,
+    ground_faces,
+    ground_look,
+    ground_passage,
+    ground_piece,
+    ground_placed,
+    ground_plan,
+    ledge_course,
+    ledge_shelf,
+    placed_ways,
+    room_clear,
+    way_refusals,
+)
 
 
 class MadeLand:
@@ -358,8 +374,8 @@ class Decks(unittest.TestCase):
         self.assertEqual(ladder["foot"][1], 0.0)
 
     def test_a_deck_ladders_down_record_arrives_on_the_deck_never_in_the_air_outside_it(self):
-        from bake.ways import way_encode
         from bake.shared import way_shape as ws
+        from bake.ways import way_encode
 
         anchor = {"at": [3.8, -3.5, 0.0], "facing": 270.0, "size": [1.6, 2.0], "way": "rope_ladder",
                   "placed_by": "ground", "beside_deck": True, "facing_way": "arrow", "drawn_here": False,
@@ -651,7 +667,7 @@ class FloorStep(unittest.TestCase):
 class StairsBesideAPassage(unittest.TestCase):
     """Cave room "1" with a side passage up to "2" on `side` and stairs down to "3", a storey lower and three cells east, whose first corner is the north one."""
 
-    CELLS = {"north": (0, 1, 0), "south": (0, -1, 0)}
+    CELLS = MappingProxyType({"north": (0, 1, 0), "south": (0, -1, 0)})
 
     def ways(self, side="north", step=6.0, storey=0, shell=("1", "2"), room=None):
         x, y, _z = self.CELLS[side]

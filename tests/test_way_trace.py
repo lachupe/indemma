@@ -16,9 +16,9 @@ from unittest import mock
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 from bake.layout import land_layout  # noqa: E402
+from bake.shared import piece_runner  # noqa: E402
 from bake.shared.store import Store  # noqa: E402
 from bake.tools import room_facts_fixture  # noqa: E402
-from bake.shared import piece_runner  # noqa: E402
 from bake.ways import land_ways, way_pieces, way_trace  # noqa: E402
 
 INPUTS = "inputs"
@@ -295,8 +295,9 @@ class OnlyEqualsWhole(unittest.TestCase):
     def test_a_space_edit_does_not_request_the_whole_layout(self):
         from types import SimpleNamespace
         from unittest import mock
-        from bake.ways import way_trace
+
         from bake.layout import baked_layout
+        from bake.ways import way_trace
         store, _ = store_in(self)
         given = made_up()
         given["overlay"] = {"spaces": {"space:hall": {"rooms": ["1"]}}}

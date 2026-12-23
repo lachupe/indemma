@@ -13,7 +13,9 @@ import zlib
 
 import numpy as np
 
-from bake.planes import planes_faces as pf, planes_faces_stage as pfs, planes_keep, tile_laying
+from bake.planes import planes_faces as pf
+from bake.planes import planes_faces_stage as pfs
+from bake.planes import planes_keep, tile_laying
 from tests import plane_tiles_sample as sample
 
 GRIDS = ("fine", "cuts", "classes", "rock", "paint")

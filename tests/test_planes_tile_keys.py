@@ -6,15 +6,17 @@ tests/plane_tiles_sample.py, laid by the real code: every edit leaves the files 
 """
 import json
 import os
-import sqlite3
 import signal
+import sqlite3
 import tempfile
 import unittest
 from unittest import mock
 
 import numpy as np
 
-from bake.planes import planes_faces as pf, planes_faces_stage as pfs, planes_keep, tile_laying
+from bake.planes import planes_faces as pf
+from bake.planes import planes_faces_stage as pfs
+from bake.planes import planes_keep, tile_laying
 from bake.shared.fineio import decode_fine
 from bake.shared.grid import FINE
 from tests import plane_tiles_sample as sample
@@ -112,7 +114,7 @@ class Runs(unittest.TestCase):
         self.assertNotEqual(got.pieces["tile", key], self.base.pieces["tile", key])
 
     def test_a_key_that_ignores_the_neighbours_leaves_stale_land(self):
-        with mock.patch.object(tile_laying.Land, "seen", lambda land, k: "one for all"):
+        with mock.patch.object(tile_laying.Land, "seen", return_value="one for all"):
             bakes = self.bakes(kept=False)
             bakes.run(sample.rooms())
             got = bakes.run(sample.edited(CORNER, wide=15.0))
@@ -143,7 +145,7 @@ class Runs(unittest.TestCase):
             base = bakes.run(sample.rooms())
             got = bakes.run(of)
             cold = self.bakes(kept=False).run(of)
-            with mock.patch.object(tile_laying.Land, "seen", lambda land, k: "the chain is not asked for"):
+            with mock.patch.object(tile_laying.Land, "seen", return_value="the chain is not asked for"):
                 blind = self.bakes(kept=False)
                 blind.run(sample.rooms())
                 stale = blind.run(of)
@@ -162,7 +164,7 @@ class Runs(unittest.TestCase):
 
     def test_a_block_key_that_ignores_its_window_leaves_a_stale_grid(self):
         row, column = (v // 4 for v in point_of(8, 24))
-        with mock.patch.object(tile_laying.Land, "key", lambda land, k, result: "one for all"):
+        with mock.patch.object(tile_laying.Land, "key", return_value="one for all"):
             bakes = self.bakes(kept=False)
             bakes.run(sample.rooms())
             got = bakes.run(sample.rooms(), blue=[(row, column, 255)])

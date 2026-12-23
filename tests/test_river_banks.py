@@ -11,7 +11,8 @@ import unittest
 import numpy as np
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
-from bake.planes import planes_faces as pf, tile_documents  # noqa: E402
+from bake.planes import planes_faces as pf  # noqa: E402
+from bake.planes import tile_documents
 
 # a river bending left on the points' (i, j) axes: east along j 20, then turning to run towards larger j ("south" on the grid)
 BEND = [((0.0, 20.0), (20.0, 20.0)), ((20.0, 20.0), (34.0, 34.0)), ((34.0, 34.0), (34.0, 60.0))]

@@ -1,17 +1,17 @@
 import os
 import sys
 import unittest
+from types import MappingProxyType
 from unittest import mock
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 
 from bake.layout import land_layout
-from bake.layout_py import face_depth, ground_choice, ground_records, map_elevation, map_layout, rule_views, space_elevation, terrain_facts
-from bake.layout_rooms import front_stairs
-from bake.ways import way_encode, way_heights
-from bake.layout_py import world_surface
+from bake.layout_py import face_depth, ground_choice, ground_records, map_elevation, map_layout, rule_views, space_elevation, terrain_facts, world_surface
 from bake.layout_py.godot_values import NULL_CALLABLE, Bound, GodotObject, Vector3i
+from bake.layout_rooms import front_stairs
 from bake.shared import relief_height
+from bake.ways import way_encode, way_heights
 
 FRAME = "space:t"
 
@@ -214,8 +214,8 @@ class GroundRecords(unittest.TestCase):
 class WayRecords(unittest.TestCase):
     """The ground records of the ways steps: the land heights round a room (`ed`) stand only where its drawn floor asks for them."""
 
-    CASES = {"on the grid": (("FIELD", "FIELD"), ""), "indoors": (("INDOORS", "INDOORS"), ""), "hills off the grid": (("HILLS", "HILLS"), FRAME),
-             "flat off the grid": (("FIELD", "FIELD"), FRAME)}
+    CASES = MappingProxyType({"on the grid": (("FIELD", "FIELD"), ""), "indoors": (("INDOORS", "INDOORS"), ""), "hills off the grid": (("HILLS", "HILLS"), FRAME),
+             "flat off the grid": (("FIELD", "FIELD"), FRAME)})
 
     def grounds(self, terrains, frame):
         """The records of a made-up layout, asked only for the keys its few parts can answer."""

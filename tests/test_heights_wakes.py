@@ -16,7 +16,8 @@ import unittest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
-from tools import rehearsal, rehearsal_world as made_up  # noqa: E402
+from tools import rehearsal  # noqa: E402
+from tools import rehearsal_world as made_up
 
 INSIDE = """\
 import json

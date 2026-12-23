@@ -7,6 +7,8 @@ import numpy as np
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT]
+import itertools
+
 from bake.edges import frames  # noqa: E402
 from bake.room_rules import wall_packs  # noqa: E402
 from bake.room_rules.room_facts import presentation, water  # noqa: E402
@@ -380,7 +382,7 @@ class TheWorldsRoomsDrawnOffTheirCell(unittest.TestCase):
         self.assertEqual(frames.world_moved(step)["2"], [4.6667, -0.1667, 0.6666, 1.0, 0, 0.33333334])
         for start in (-180.5, 239.5, 474.25):
             rows = [frames.laid_rect(np.float32(start + i / 3.0), np.float32(0.0), np.float32(1.0 / 3.0), np.float32(1.0)) for i in range(3)]
-            for west, east in zip(rows, rows[1:], strict=False):
+            for west, east in itertools.pairwise(rows):
                 self.assertLess(abs(west[0] + west[2] - east[0]), 1e-9, start)
             self.assertAlmostEqual(rows[-1][0] + rows[-1][2], start + 1.0, places=9)
             for row in rows:

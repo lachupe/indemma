@@ -9,7 +9,6 @@ from bake.shared import paths as store_paths
 from bake.shared.common import PROJECT, log
 from bake.shared.mapxml import read_map
 
-
 RECIPE = os.path.join(PROJECT, "data", "world", "bake.json")
 
 
