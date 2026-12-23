@@ -41,7 +41,7 @@ func run() -> void:
 	var only: Array[String] = []
 	only.assign(HeadlessWorld.values("room"))
 	var ends: Dictionary = dump(catalogue, overlay, only)
-	if AtomicFile.write_text(out, JSON.stringify({"schema": 1, "tool": "tools/way_ends_dump.gd", "ends": ends}, "", true)) != OK:
+	if AtomicFile.write_text(out, JSON.stringify({"schema": 2, "tool": "tools/way_ends_dump.gd", "source": "records" if WayRules.records_apply(catalogue) else "rules", "ends": ends}, "", true)) != OK:
 		push_error("way_ends_dump: cannot write %s" % out)
 		quit(1)
 		return
@@ -90,6 +90,12 @@ static func row(direction: String, anchor: Dictionary) -> Dictionary:
 	}
 	if at.size() > 2:
 		out["h"] = snappedf(float(at[2]), 0.01)
+	out["branch"] = str(anchor.get("branch", anchor.get("placed_by", "")))
+	var support: Variant = anchor.get("support")
+	if support is Dictionary and not (support as Dictionary).is_empty():
+		out["support"] = support
+	if anchor.has("plate_fit"):
+		out["plate_fit"] = str(anchor["plate_fit"])
 	if direction == "down" and anchor.has("way"):
 		out["opening"] = rect(RoomSpots.hole_rect(anchor))
 	var ground: Variant = anchor.get("ground_way")

@@ -8,7 +8,11 @@
     # 2. the comparison (exit 1 when an end differs):
     python3 tools/way_ends_agree.py $SCRATCH/ends_records.json $SCRATCH/ends_rules.json
 
-An end is a room and a direction ("12:down"); each field of its dump is compared, numbers within 0.011 (the dump snaps to 0.01).
+An end is a room and a direction ("12:down"); each field of its dump is compared, numbers within 0.011 (the dump snaps to 0.01), among them
+`support` (what a climb leans on) and `branch`. Each dump names its `source` (records, or rules: what WayRules.records_apply() said
+when it was written); two dumps of one source, or a dump with none, are refused (exit 3), as the comparison would prove nothing.
+Each end that differs is counted under a cause, derived from the dump alone: an open deathtrap (the bake draws the end as an arrow,
+FIX.1249) and a channel plate fit are older differences the rules never had; a deck ladder or a free climb is a fault (exit 1).
 """
 from __future__ import annotations
 
@@ -16,12 +20,27 @@ import argparse
 import json
 import sys
 
+REFUSED = 3
+
 TOLERANCE = 0.011
 
 
-def ends_of(path):
+DEATHTRAP = "open deathtrap end (FIX.1249, not in the rules)"
+PLATE = "channel plate fit (not in the rules)"
+DECK = "deck ladder (a fault)"
+FREE = "free climb (a fault)"
+LEAN = "what a climb leans on (a fault)"
+OTHER = "other (unexplained)"
+FAULTS = (DECK, FREE, LEAN)
+
+
+def read(path):
     with open(path, encoding="utf-8") as handle:
-        return json.load(handle)["ends"]
+        return json.load(handle)
+
+
+def ends_of(path):
+    return read(path)["ends"]
 
 
 def alike(left, right):
@@ -46,19 +65,63 @@ def differences(records, rules):
     return found
 
 
+def _kinds(*rows):
+    support = {str((row or {}).get("support", {}).get("kind", "")) for row in rows}
+    branch = {str((row or {}).get("branch", "")) for row in rows}
+    return support, branch
+
+
+def cause_of(records, rules, fields):
+    """Why one end differs, from what both dumps say of it."""
+    mine, theirs = records or {}, rules or {}
+    if mine and theirs and mine.get("facing_way") == "arrow" and not mine.get("drawn_here", True) and theirs.get("drawn_here", True):
+        return DEATHTRAP
+    support, branch = _kinds(mine, theirs)
+    deck = "deck" in support or "deck ladder" in branch or bool(mine.get("beside_deck") or theirs.get("beside_deck"))
+    free = "none" in support or "free" in branch
+    if {"support", "branch"} & set(fields):
+        return DECK if deck else FREE if free else LEAN
+    if "plate_fit" in mine or "plate_fit" in theirs:
+        return PLATE
+    return DECK if deck else FREE if free else OTHER
+
+
+def causes(records, rules, found):
+    fields = {}
+    for key, field, _, _ in found:
+        fields.setdefault(key, []).append(field)
+    return {key: cause_of(records.get(key), rules.get(key), listed) for key, listed in fields.items()}
+
+
+def refusal(records, rules):
+    mine, theirs = records.get("source"), rules.get("source")
+    if mine not in ("records", "rules") or theirs not in ("records", "rules"):
+        return "a dump names no source (records or rules): write it again with the tool as it is now"
+    if mine == theirs:
+        return "both dumps are from the %s: the comparison would prove nothing (the first from the records, the second with --rules)" % mine
+    return ""
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("records", help="the dump of the way records' ends")
     parser.add_argument("rules", help="the dump of the GDScript rules' ends (--rules)")
     args = parser.parse_args()
-    records, rules = ends_of(args.records), ends_of(args.rules)
+    first, second = read(args.records), read(args.rules)
+    why = refusal(first, second)
+    if why:
+        print("way_ends_agree: " + why)
+        return REFUSED
+    records, rules = first["ends"], second["ends"]
     found = differences(records, rules)
+    cause = causes(records, rules, found)
     for key, field, mine, theirs in found:
-        print("%s %s: records %s, rules %s" % (key, field, json.dumps(mine), json.dumps(theirs)))
+        print("%s %s [%s]: records %s, rules %s" % (key, field, cause[key], json.dumps(mine), json.dumps(theirs)))
     ends = len(set(records) | set(rules))
-    differing = len({key for key, *_ in found})
-    print("%d ends, %d agree, %d differ (%d differences)" % (ends, ends - differing, differing, len(found)))
-    return 1 if found else 0
+    print("%d ends, %d agree, %d differ (%d differences)" % (ends, ends - len(cause), len(cause), len(found)))
+    for name in sorted(set(cause.values())):
+        print("  %4d ends: %s" % (sum(1 for value in cause.values() if value == name), name))
+    return 1 if any(name in FAULTS for name in cause.values()) or OTHER in cause.values() else 0
 
 
 if __name__ == "__main__":
