@@ -47,3 +47,7 @@ Fact and owner: new: way.into_town, bake/paint/site_roads.py:roads_into
 
 Updated: 2026-12-23
 Branch fix/road-into-bree-1223; needs a bake before it shows.
+
+## Note 2026-12-23
+
+The branch removes small_town.gd's bare earth strip before the hedge, so the painted road is seen: it must land TOGETHER with the world data of the bake that carries it (steps 5, 7, 7p, 7c, 7s). With the code alone no road is drawn between the room and the hedge. The cover changes three cells: (212,-78), (213,-78), (214,-78).
