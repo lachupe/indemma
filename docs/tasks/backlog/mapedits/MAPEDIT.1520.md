@@ -5,13 +5,18 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "Mapedits"
 request_id: "c3fa147b3b22f5d1633476a6b7e873f5"
 requested_at: "2026-12-22T19:22:10Z"
 verification: {"visual": "Entering room 24 from the north shows the front of the throne, inside the hall"}
 topic_plan: "self"
 fast_check: "test_room_props: a hand spot is in the room's own frame before its stretch"
 deep_check: "Props bake, then room 24 seen from its north way"
+implementers: ["920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedits"]
+stage: "in-progress"
+branch: "mapedit/me1223-all"
+worktree: "mume3d-me1223-opens"
+assignment: {"session": "920c6d17-8ad0-4929-8bcc-6df922eaad44", "name": "Mapedits", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-me1223-opens", "branch": "mapedit/me1223-all", "started": "2026-12-23T20:18:51Z"}
 ---
 
 # MAPEDIT.1520 — silly spot for the throne, when you enter the room you face right the back of it
