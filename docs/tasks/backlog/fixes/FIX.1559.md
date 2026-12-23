@@ -10,12 +10,13 @@ verification: {"measurement": "the floors solve on the landed inputs gives fores
 topic_plan: "self"
 fast_check: "python3 -m unittest tests.test_shores"
 deep_check: "the next bake's step 5 and a look at room 266 and its neighbours"
-stage: "in-progress"
-branch: "fix/bank-under-walked-way-1223"
-worktree: "mume3d-bakefaults"
-assignment: {"session": "d869c508-761f-535d-9205-e0d6efccbc04", "name": "Bake", "machine": "archalpha", "worktree": "mume3d-bakefaults", "branch": "fix/bank-under-walked-way-1223", "started": "2026-12-23T12:12:08Z"}
 implementers: ["Bake", "d869c508-761f-535d-9205-e0d6efccbc04", "fixer agent a3f194ec"]
 review: {"reviewer": "review agent ad986c13, solved it again on the real inputs", "model": "Opus", "day": "2026-12-23", "sha": "035a4d331c", "verdict": "land", "check": ["test_shores.py"], "source": "<storage>/bake-review-1221/checks/morning/REVIEW-NEXT-FINAL.md", "topic": {}, "recorded_by": "d869c508-761f-535d-9205-e0d6efccbc04"}
+stage: "baking"
+branch: "fix/bank-under-walked-way-1223"
+worktree: "mume3d-bakefaults"
+stage_note: "package bake1223"
+assignment: {"session": "d869c508-761f-535d-9205-e0d6efccbc04", "name": "Bake", "machine": "archalpha", "worktree": "mume3d-bakefaults", "branch": "fix/bank-under-walked-way-1223", "started": "2026-12-23T12:12:08Z"}
 ---
 
 # FIX.1559 — A river lifts the forest beside room 96 by almost 4 units: a bank must not raise land that a walked way places

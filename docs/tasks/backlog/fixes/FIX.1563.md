@@ -10,12 +10,13 @@ verification: {"test": "tests/test_lone_arches_baked.py passes on the world of t
 topic_plan: "self"
 fast_check: "python3 -m unittest tests.test_lone_arches_baked"
 deep_check: "the landing bake's side pieces hold no lone arch piece"
-stage: "in-progress"
-branch: "fix/1563-lone-arch-1223"
-worktree: "mume3d-bhw-arch1563"
-assignment: {"session": "worker-fixer-FIX.1563-df63b5e4", "name": "Claude fixer FIX.1563", "machine": "archalpha", "worktree": "mume3d-bhw-arch1563", "branch": "fix/1563-lone-arch-1223", "started": "2026-12-23T13:45:20Z"}
 implementers: ["02d6b495-11ef-4133-9eae-d807571d85e8", "Claude fixer FIX.1563", "a7a3342b-fe48-4e61-87b0-e8bf1abb5363", "c84f8c91-0ace-450b-80d1-db65db2cc2be", "fixer led by Bake and house workers", "worker-fixer-FIX.1563-18f1c561", "worker-fixer-FIX.1563-df63b5e4", "worker-fixer-FIX.1563-f353a885"]
 review: {"reviewer": "Bake session d869c508, read the diff and ran the tests", "model": "Opus", "day": "2026-12-23", "sha": "973c357656", "verdict": "land", "check": ["test_never_a_lone_arch.py"], "source": "board messages of 2026-12-23", "topic": {}, "recorded_by": "d869c508-761f-535d-9205-e0d6efccbc04"}
+stage: "baking"
+branch: "fix/1563-lone-arch-1223"
+worktree: "mume3d-bhw-arch1563"
+stage_note: "package bake1223"
+assignment: {"session": "worker-fixer-FIX.1563-df63b5e4", "name": "Claude fixer FIX.1563", "machine": "archalpha", "worktree": "mume3d-bhw-arch1563", "branch": "fix/1563-lone-arch-1223", "started": "2026-12-23T13:45:20Z"}
 ---
 
 # FIX.1563 — One arch piece stands without wall beside it in the town ring at room 11543 (ring:town/11543#0; test_lone_arches_baked is red on main)

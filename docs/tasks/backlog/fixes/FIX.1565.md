@@ -10,12 +10,13 @@ verification: {"test": "tests/test_room_key_stable.py passes with KNOWN_LOCAL_PR
 topic_plan: "self"
 fast_check: "python3 -m unittest tests.test_room_key_stable"
 deep_check: "Godot smokes quick_places, overlay_keys, architecture"
-stage: "in-progress"
-branch: "fix/quick-room-keys-1223"
-worktree: "mume3d-bhw-roomkey"
-assignment: {"session": "worker-fixer-FIX.1565-b44a6ba6", "name": "Claude fixer FIX.1565", "machine": "archalpha", "worktree": "mume3d-bhw-roomkey", "branch": "fix/quick-room-keys-1223", "started": "2026-12-23T13:34:01Z"}
 implementers: ["Claude fixer FIX.1565", "d6e34417-3ab3-4fb3-b0a7-67fd1be228fc", "fixer led by Bake and house workers", "worker-fixer-FIX.1565-b44a6ba6"]
 review: {"reviewer": "Bake session d869c508, read the diff and ran the tests", "model": "Opus", "day": "2026-12-23", "sha": "8aa57f3adc", "verdict": "land", "check": ["test_room_key_stable.py"], "source": "board messages of 2026-12-23", "topic": {}, "recorded_by": "d869c508-761f-535d-9205-e0d6efccbc04"}
+stage: "baking"
+branch: "fix/quick-room-keys-1223"
+worktree: "mume3d-bhw-roomkey"
+stage_note: "package bake1223"
+assignment: {"session": "worker-fixer-FIX.1565-b44a6ba6", "name": "Claude fixer FIX.1565", "machine": "archalpha", "worktree": "mume3d-bhw-roomkey", "branch": "fix/quick-room-keys-1223", "started": "2026-12-23T13:34:01Z"}
 ---
 
 # FIX.1565 — quick_places.gd and quick_line.gd read the local: room key outside the profile's scheme (test_room_key_stable is red on main)

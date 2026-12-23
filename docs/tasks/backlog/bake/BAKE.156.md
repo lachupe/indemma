@@ -10,12 +10,13 @@ verification: {"measurement": "windows solved in step 5 of the next normal bake 
 topic_plan: "self"
 fast_check: "tests/test_warm_read_back.py, tests/test_solve_regions.py, tests/test_story_cache.py"
 deep_check: "old against new bit for bit on the last landing's inputs, rehearsal bake, next normal bake"
-stage: "in-progress"
-branch: "perf/bake-156-window-problem-1222"
-worktree: "mume3d-bake156"
-assignment: {"session": "1708b84f-ec70-4bdd-97e1-36ae2ff2e0e8", "name": "Bake workers", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-bake156", "branch": "perf/bake-156-window-problem-1222", "started": "2026-12-22T10:53:51Z"}
 implementers: ["1708b84f-ec70-4bdd-97e1-36ae2ff2e0e8", "Bake workers", "Bake workers (1708b84f)"]
 review: {"reviewer": "fresh reviewer started by Bake session d869c508", "model": "Opus", "day": "2026-12-23", "sha": "1fcabf728c", "verdict": "land", "check": ["test_window_problem.py", "test_window_pieces.py"], "remaining": "digests; moved windows over six landed trees; 0 of 33 windows in a normal bake", "source": "<storage>/bake-review-1221/checks/morning/REVIEW-GROUP.md", "topic": {}, "recorded_by": "d869c508-761f-535d-9205-e0d6efccbc04"}
+stage: "baking"
+branch: "perf/bake-156-window-problem-1222"
+worktree: "mume3d-bake156"
+stage_note: "package bake1223"
+assignment: {"session": "1708b84f-ec70-4bdd-97e1-36ae2ff2e0e8", "name": "Bake workers", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-bake156", "branch": "perf/bake-156-window-problem-1222", "started": "2026-12-22T10:53:51Z"}
 ---
 
 # BAKE.156 — A height window is solved again although its problem is the same: it hangs on files and on the code that prepares it
