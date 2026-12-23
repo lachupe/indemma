@@ -134,12 +134,36 @@ static func clipped_opening(opening: Vector2, reach: float) -> Vector2:
 		return opening
 	return Vector2((low + high) * 0.5, (high - low) * 0.5)
 
-static func doorway(search: WallSearch, side: int, walls: Array[Dictionary], lane: Vector4) -> Vector2:
-	var face := StreetDressing.way_on(search.catalogue, search.id, side) if lane.y > 0.0 \
-		else HouseDoor.known_face(search.catalogue, search.id, Grid.SIDES[side])
-	var opening := face_opening(face, side, search.rect.size, search.scale)
+static func way_opening(catalogue: MapCatalogue, id: String, side: int, lane: Vector4) -> Vector2:
+	var face := StreetDressing.way_on(catalogue, id, side) if lane.y > 0.0 else HouseDoor.known_face(catalogue, id, Grid.SIDES[side])
+	var scale := MapLayout.room_scale(catalogue.layout, id)
+	var opening := face_opening(face, side, catalogue.layout.rect_of(id).size, scale)
 	if lane.y > 0.0 and side % 2 != int(lane.w) and opening.y > 0.0:
-		opening = clipped_opening(opening, StreetDressing.open_edge(lane, side, search.units[1 - side % 2]) * search.scale)
+		return clipped_opening(opening, StreetDressing.open_edge(lane, side, StreetDressing.breadth(catalogue, id)[1 - side % 2]) * scale)
+	return opening
+
+static func unframed(catalogue: MapCatalogue, id: String, side: int) -> bool:
+	return TypedRead.text(WayRecords.side_row(catalogue, id, Grid.SIDES[side]), "kind") == "open"
+
+static func passage(search: WallSearch, side: int, lane: Vector4, opening: Vector2) -> Vector2:
+	var far := TypedRead.text(HouseDoor.known_face(search.catalogue, search.id, Grid.SIDES[side]), "far")
+	if opening.y == 0.0 or not search.beside[side].has(far) or not open_sky(search.catalogue, far) or not unframed(search.catalogue, search.id, side):
+		return opening
+	var beyond := HouseKitCrown.street_widths(far)
+	if lane.y > 0.0 and beyond.y > 0.0:
+		return Vector2(opening.x, -opening.y)
+	var across := way_opening(search.catalogue, far, (side + 2) % 4, beyond)
+	if across.y == 0.0:
+		return opening
+	var axis := 1 - side % 2
+	var offset := (search.catalogue.layout.rect_of(far).get_center() - search.rect.get_center())[axis] * Grid.SIZE
+	var middle := across.x + (-offset if axis == 1 else offset)
+	var low := maxf(opening.x - opening.y, middle - across.y)
+	var high := minf(opening.x + opening.y, middle + across.y)
+	return Vector2((low + high) * 0.5, (high - low) * 0.5) if high > low else Vector2(opening.x, -opening.y)
+
+static func doorway(search: WallSearch, side: int, walls: Array[Dictionary], lane: Vector4) -> Vector2:
+	var opening := passage(search, side, lane, way_opening(search.catalogue, search.id, side, lane))
 	for wall: Dictionary in walls:
 		if opening.y == 0.0 and wall["half"] != 0.0:
 			var span: Vector2 = wall["span"]
@@ -226,9 +250,8 @@ static func frontage(view: MapRoomView, search: WallSearch) -> Dictionary:
 			if ended.y > ended.x:
 				runs.append(ended)
 		spans[side] = runs
-		found = found or not runs.is_empty()
+		found = found or not runs.is_empty() or access.y > 0.0
 		feet[side] = wall_foot(side, paths[side], street, search.units[side % 2]) * search.scale
-	found = found or widths != Vector4.ZERO
 	if not found and street.y == 0.0:
 		return {}
 	var params := {"wall_runs": RoadLines.span_vectors(spans), "wall_feet": feet, "entry_centres": centres, "entry_half_widths": widths, "has_frontage": found}
