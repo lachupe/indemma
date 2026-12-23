@@ -49,3 +49,7 @@ Updated: 2026-12-22 (CET)
 Commit: none
 Implemented: nothing
 Next action: after FIX.1512 is on main
+
+## Note 2026-12-23
+
+Cause: InventoryModel put a thing at the end of a container's list after a put, and of the worn list after a wear, and numbered it there. Counted in 1,088 logs: examine lists the newest first (44 of 45 puts), look in groups and sorts; a worn thing takes the first free place of its slot. Now a put stands first and a word the moved thing shares is not sent until the next list. Also mended: copies taken out of a room's container, contents left to the next bag of a name. Branch fix/1518-container-order-1223 @ c4a62ca40b, 17 of 17 affected smokes passed on the same change before the rebase.
