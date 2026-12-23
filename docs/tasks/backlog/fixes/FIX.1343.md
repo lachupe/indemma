@@ -1,7 +1,7 @@
 ---
 id: "FIX.1343"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P3"
 area: "fix"
 renamed_from: []
@@ -10,11 +10,11 @@ verification: {"scenario": "Kit doors at 103155 west and 21424 south open withou
 topic_plan: "docs/plan/house-kit-track.md"
 fast_check: "Active-area check: every shutting leaf reserves its measured swing, whatever its kind"
 deep_check: "Prop placement in houses, forts and caves: only pieces inside a swing move"
-implementers: ["91013d92-6920-40ba-89b2-c14c56704d00", "House kit"]
 landed: "44f9ef4043ea 2026-12-22"
 landed_work: "30683499c716"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py or *_smoke that proves it) \u00b7 planned: scenario \u00b7 Kit doors at 103155 west and 21424 south open without passing through rubble"
+implementers: ["91013d92-6920-40ba-89b2-c14c56704d00", "House kit"]
+review: {"reviewer": "Stabilize evidence review, Sonnet worker list 02", "model": "Claude Sonnet", "day": "2026-12-23", "sha": "53801977dd", "verdict": "land", "check": ["active_area_smoke"], "source": "storage/topics/stabilize-1223/verdicts-02.md; the named tests ran green on 53801977dd on 2026-12-23", "landed": "44f9ef4043ea 2026-12-22", "topic": {}, "recorded_by": "unregistered"}
+closed: "2026-12-23"
 ---
 
 # FIX.1343 — Rubble stands in the swing of kit doors: only plank leaves reserve their floor
@@ -55,3 +55,14 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Independent review 2026-12-23 · 53801977dd · Stabilize evidence review, Sonnet worker list 02
+
+- reviewer: Stabilize evidence review, Sonnet worker list 02
+- model: Claude Sonnet
+- day: 2026-12-23
+- sha: 53801977dd
+- verdict: land
+- check: active_area_smoke
+- source: storage/topics/stabilize-1223/verdicts-02.md; the named tests ran green on 53801977dd on 2026-12-23
+- recorded_by: unregistered
