@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Note 2026-12-23
+
+Found by the review of FIX.1485 (<storage>/topics/stabilize-1223/FIX.1485-review.md, finding 1), by reading, not seen drawn. MapLighting.apply_outside() lights the land outside from outdoor(), which leaves out the wood's gloom (DarkWood.under_trees). 5 of 367 doors from a roofed instance room lead to such a wood; worst 7360 to 7366 and 98628 to 9808 (gloom .55): 1.28 times too bright from above, 1.75 in first person, and one step in brightness on walking in. The step is older than FIX.1485. Outcome wanted: the land seen from the house has the gloom it has when you stand in it.
