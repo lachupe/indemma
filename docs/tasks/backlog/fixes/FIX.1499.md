@@ -15,7 +15,6 @@ landed: "24950b19b045 2026-12-23"
 landed_work: "18281949d3a7"
 review: {"reviewer": "fresh reviewer agent of the Shaders track (round 3)", "day": "2026-12-23", "sha": "349491be1e30", "verdict": "land", "check": ["cover_clutter_totals_smoke", "distance_dial_smoke"], "remaining": "both smokes not run in Godot yet", "source": "storage/topics/shaders-1221/batch-1223-review.md", "topic": {}, "recorded_by": "a0f3e61f-8aa3-52d3-afe6-f36ffda03312", "landed": "24950b19b045 2026-12-23"}
 stage: "live"
-stage_note: "Missing to close: the rest of the work: both smokes not run in Godot yet; a review of what landed (3 commit(s) with changes after the judged 349491be1e30)"
 ---
 
 # FIX.1499 — Ground clutter's totals add every pose a chunk builds but subtract only the drawn ones, so they creep up and the clutter caps close early
