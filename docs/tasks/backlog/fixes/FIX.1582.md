@@ -6,7 +6,10 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "forest_filler_smoke is green on a quiet and on a busy machine, from a spent frame slice"}
+topic_plan: "self"
+fast_check: "forest_filler_smoke"
+deep_check: "landing gate"
 ---
 
 # FIX.1582 — Forest chunks posed on a worker differ from chunks built at once (forest_filler_smoke red on main)
