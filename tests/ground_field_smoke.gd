@@ -214,7 +214,7 @@ func on_map(map_path: String) -> void:
 	check(course != null, "a river course room with a channel and a painted bank is found round 4989")
 	if course != null:
 		floor_facts(course)
-	await floor_facts_of_undrawn()
+	await floor_facts_of_undrawn(walker)
 	# Under the Nen-i-Sul bridge.
 	await visit("5375")
 	var under: MapRoomView = app.window.view_of("5375")
@@ -250,10 +250,10 @@ func on_map(map_path: String) -> void:
 						matched += 1
 		check(tried > 0 and matched == tried, "outside the rooms the field is the land as drawn: %d of %d points" % [matched, tried])
 
-func floor_facts(view: MapRoomView) -> void:
+func floor_facts(view: MapRoomView) -> Dictionary:
 	var made: RoomFloor = RoomFloor.of(app.catalogue, app.overlay, view.id, DiscoveryPolicy.of(app.catalogue))
 	if not made.laid or view.aloft:
-		return
+		return {}
 	var record: Dictionary = made.input
 	var params: Dictionary = TypedRead.dict(record, "params")
 	var undrawn: bool = bool(record.get("hidden", false)) or view.has_meta(CaveRoomField.META)
@@ -275,8 +275,9 @@ func floor_facts(view: MapRoomView) -> void:
 	if material != null:
 		for key: Variant in view.floor_inputs:
 			check(material.get_shader_parameter(StringName(str(key))) == view.floor_inputs[key], "%s: the material's %s equals the floor's facts" % [view.id, key])
+	return record
 
-func floor_facts_of_undrawn() -> void:
+func floor_facts_of_undrawn(walker: Walker) -> void:
 	var layout: MapLayout = app.catalogue.layout
 	var shell: TileStore = TileStore.of(app.catalogue)
 	var picks: Array[String] = []
@@ -293,13 +294,56 @@ func floor_facts_of_undrawn() -> void:
 			caves += 1
 			picks.append(id)
 	check(not picks.is_empty(), "rooms with a floor nobody sees are found: %s" % [picks])
+	var field: GroundField = GroundField.new(app.catalogue, walker.land_height(), app.window.views, Callable(), app.window.shaped)
+	field.origin = app.window.origin
+	var compared: int = 0
 	for id: String in picks:
 		await visit(id)
 		var view: MapRoomView = app.window.view_of(id)
 		if view == null:
 			continue
-		floor_facts(view)
+		var record: Dictionary = floor_facts(view)
 		check(view.floor_undrawn and view.get_node_or_null("Ground/TerrainSurface") == null, "%s: a floor nobody sees has no node" % id)
+		if record.is_empty() or view.bridge:
+			continue
+		compared += floor_points(field, view, record, shell)
+	check(compared >= 5, "the heights and waters of undrawn floors are compared at %d points" % compared)
+
+func floor_points(field: GroundField, view: MapRoomView, record: Dictionary, shell: TileStore) -> int:
+	var params: Dictionary = TypedRead.dict(record, "params")
+	var transform: Transform3D = record.get("transform", Transform3D.IDENTITY)
+	var cave: CaveRoomField = CaveRoomField.in_shell(shell, view.id)
+	var probe := MapRoomView.new()
+	probe.id = view.id
+	probe.floor_inputs = params
+	probe.ground_facts = view.ground_facts
+	for held: String in ["pool", "deck"]:
+		if view.has_meta(held):
+			probe.set_meta(held, view.get_meta(held))
+	var water: bool = int(params.get("terrain_type", 0)) in RoomMaterials.KEEPS_ITS_WATER
+	var scale: float = view.ground_facts.relief_scale
+	var compared: int = 0
+	for local: Vector2 in [Vector2.ZERO, Vector2(4.0, 4.0), Vector2(-4.0, 4.0), Vector2(4.0, -4.0), Vector2(-4.0, -4.0), Vector2(0.0, 6.0)]:
+		var world: Vector3 = view.global_transform * Vector3(local.x, 0.0, local.y)
+		var expected: float = NAN
+		if cave != null:
+			expected = (view.global_transform * Vector3(local.x, cave.floor_at(local.x, local.y), local.y)).y
+		elif view.surfaced:
+			expected = field.ground_at(world.x, world.z) if is_nan(DrawnGround.swum_level(view)) else NAN
+		else:
+			expected = view.global_position.y + transform.origin.y
+		var found: Dictionary = field.surface(world.x, world.z, expected if not is_nan(expected) else view.global_position.y)
+		if str(found["room"]) != view.id:
+			continue
+		compared += 1
+		if not is_nan(expected):
+			check(absf(float(found["ground_y"]) - expected) < 0.01,
+				"%s at (%.0f, %.0f): the ground is %.3f, the record and the land say %.3f" % [view.id, local.x, local.y, float(found["ground_y"]), expected])
+		if water:
+			check(field.water_at(view, local * scale) == field.water_at(probe, local * scale),
+				"%s at (%.0f, %.0f): the water is what the record's own params give" % [view.id, local.x, local.y])
+	probe.free()
+	return compared
 
 func visit(id: String) -> void:
 	app.navigator.request_room(id, true)

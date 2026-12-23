@@ -554,6 +554,14 @@ static func nodes_of(view: MapRoomView) -> Array[Dictionary]:
 		var material := node.material_override as ShaderMaterial
 		found.append({"transform": node.transform, "visible": node.visible, "box": node.mesh.get_aabb(),
 			"shader": material.shader if material != null else null, "material": material, "floor": view.has_meta("floor_mesh") and view.get_meta("floor_mesh") == node.mesh})
+	if found.is_empty() and view.floor_undrawn and view.room_sink != null:
+		var batches: Array[Dictionary] = view.room_sink.of_part(RoomSink.GROUND)
+		if not batches.is_empty():
+			var held: Variant = view.get_meta("floor_mesh") if view.has_meta("floor_mesh") else null
+			var mesh: ArrayMesh = held as ArrayMesh if held != null else (view.room_sink.floors[0] if not view.room_sink.floors.is_empty() else RoomFill.make_floor(batches[0]))
+			var drawn: ShaderMaterial = RoomAttach.ground_material(null, view.floor_inputs)
+			found.append({"transform": view.floor_transform, "visible": false, "box": mesh.get_aabb(), "shader": drawn.shader, "material": drawn,
+				"floor": held != null and held == mesh})
 	return found
 
 func same_ground(id: String, kind: String, made: Dictionary, stored: Dictionary) -> void:

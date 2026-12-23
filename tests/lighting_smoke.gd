@@ -551,7 +551,7 @@ func shadow_checks(lighting: MapLighting, catalogue: MapCatalogue, overlay: MapO
 		view.transform = RectIndex.room_transform(catalogue.layout, id)
 		view.build_map_room(catalogue, overlay, id)
 		var floors: Array[Node] = view.find_children("TerrainSurface", "GeometryInstance3D", true, false)
-		check(not floors.is_empty(), "perf: room %s has a floor" % id)
+		check(floors.is_empty() == view.floor_undrawn and view.floor_laid, "perf: room %s has a floor node exactly when its floor is drawn" % id)
 		for ground: Node in floors:
 			check((ground as GeometryInstance3D).cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF,
 				"perf: the floor of room %s casts no shadow" % id)
@@ -576,7 +576,7 @@ func world_floor_checks(world: MapCatalogue, world_overlay: MapOverlay) -> void:
 		view.transform = RectIndex.room_transform(world.layout, id)
 		view.build_map_room(world, world_overlay, id)
 		var floors: Array[Node] = view.find_children("TerrainSurface", "GeometryInstance3D", true, false)
-		check(not floors.is_empty(), "perf: room %s has a floor" % id)
+		check(floors.is_empty() == view.floor_undrawn and view.floor_laid, "perf: room %s has a floor node exactly when its floor is drawn" % id)
 		for ground: Node in floors:
 			check((ground as GeometryInstance3D).cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF,
 				"perf: the floor of room %s (%s) casts no shadow" % [id, world.field(id, "terrain", "")])

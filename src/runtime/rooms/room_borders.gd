@@ -1208,7 +1208,6 @@ static func dress_foot(view: MapRoomView, batch: BarrierBatch, side: int, plane:
 static func bank_tone(view: MapRoomView, side: int, key: String, step: int) -> Color:
 	return bank_tone_of(bank_wet(view, side), key, step)
 
-## Whether the edge of `side` is wet for its stones' tone: a wet terrain, or water along the side (the ground's water_edges).
 static func bank_wet(view: MapRoomView, side: int) -> bool:
 	var wet: bool = view.terrain in RoomHedges.HEDGE_WET
 	var water: Variant = view.floor_inputs.get("water_edges")

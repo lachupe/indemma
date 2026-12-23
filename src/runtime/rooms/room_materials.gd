@@ -147,9 +147,6 @@ static func closed_sides(catalogue: MapCatalogue, id: String) -> Vector4:
 		sides[side] = 0.0 if exits.has(Grid.SIDES[side]) else 1.0
 	return Vector4(sides[0], sides[1], sides[2], sides[3])
 
-## A street under the open sky that is not paved (MaterialRule.street_floor(): packed earth, sand, gravel or cobbles where
-## its words name them in a town whose streets are not paved): its floor's kind on the terrain shader, as a roofed
-## floor's is set (dress_floor()). Returns the kind set, 0 where none was.
 static func dress_street(view: MapRoomView, floor: String) -> int:
 	var kind: int = kind_of_floor(floor)
 	if kind == 0 or view.sky != BakedRooms.OPEN or view.terrain != "CITY":

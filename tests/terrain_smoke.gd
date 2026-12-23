@@ -162,7 +162,11 @@ func check_wet_ground() -> void:
 			continue
 		var sides: Vector4 = view.floor_inputs.get("land_sides", Vector4.ZERO)
 		check(sides.x > 0.5, "%s gives way to the land on its west side along the wandering line: %s" % [id, str(sides)])
-		var points: PackedVector3Array = surface.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+		var floor_mesh: ArrayMesh = floor_mesh_of_view(view, app.catalogue, app.overlay)
+		check(floor_mesh != null, "%s's floor mesh is found for the copy check" % id)
+		if floor_mesh == null:
+			continue
+		var points: PackedVector3Array = floor_mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
 		var copied: bool = false
 		for point: Vector3 in points:
 			copied = copied or point.is_equal_approx(points[0] - Vector3(0.0, 0.32, 0.0))
@@ -480,7 +484,7 @@ func check_river_banks() -> void:
 		var sheet: MeshInstance3D = view.get_node_or_null("Ground/TerrainSurface") if view != null else null
 		if FrameLandFile.land_under_deck(layout, id):
 			under_deck.append(id)
-			if sheet != null:
+			if sheet != null or (view != null and view.floor_laid):
 				sheet_kept.append(id)
 	check(not standing.is_empty(), "The map has bridges over water: %d" % standing.size())
 	check(sheet_kept.is_empty(), "and a bridge over owned land lays no floor under its deck: %s" % [sheet_kept])
