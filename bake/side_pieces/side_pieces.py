@@ -2133,8 +2133,9 @@ def face_walls(result, framed, rows, edges_by_key, through=None, model_faces=Non
             got = model_faces.of(key, faces[f]) if model_faces is not None and walls[f].startswith("model:") else None
             if got:
                 answers[key]["faces"][f]["model"] = got
-        if key not in house_doorways and not (((edges_by_key.get(key) or {}).get("doorway") or {}).get("opening")):
-            cut = cut_of(row, entrances, pieces, max(a["through"] for a in stands.values()), gate_cuts)
+        if not (((edges_by_key.get(key) or {}).get("doorway") or {}).get("opening")):
+            through_wall = max(a["through"] for a in stands.values())
+            cut = house_doorway(row, through_wall) if key in house_doorways else cut_of(row, entrances, pieces, through_wall, gate_cuts)
             if cut:
                 answers[key]["opening"] = cut
     result["concealed_frames"] = concealed_frames
@@ -2143,6 +2144,12 @@ def face_walls(result, framed, rows, edges_by_key, through=None, model_faces=Non
 
 OPEN_TOP, SQUARE = "open", "square"
 TOPPED = ("posts_lintel", "recess", "flush", "kit_doorway")
+
+
+def house_doorway(row, depth):
+    """The opening of a way into a plot house (plot_doorways()): the doorway the house was built with, the edge step's window, square."""
+    window = next(iter(row["faces"].values()))["window"]
+    return {"width": round(float(window["width"]), 2), "height": round(float(window["height"]), 2), "shape": SQUARE, "depth": round(depth, 3)}
 
 
 def cut_of(row, entrances, pieces, depth, gate_cuts=None):
