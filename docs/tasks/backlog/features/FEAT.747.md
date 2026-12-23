@@ -15,7 +15,7 @@ branch: "feat/trace-line-1223"
 worktree: "mume3d-trace"
 assignment: {"session": "930ca363-2328-486c-9f19-35345df82498", "name": "C++ libraries and sync", "machine": "archalpha", "worktree": "mume3d-trace", "branch": "feat/trace-line-1223", "started": "2026-12-23T22:03:59Z"}
 implementers: ["930ca363-2328-486c-9f19-35345df82498", "C++ libraries and sync"]
-review: {"reviewer": "indemma-reviewer", "model": "Claude Opus 5.6", "day": "2026-12-24", "sha": "47ea69342495", "verdict": "land", "check": ["inspector_smoke", "indemma-libs:TestMumeCore"], "remaining": "real MUME traffic not seen; cost while recording not measured in play", "source": "<storage>/reviews/FEAT.747-2026-12-24.md", "topic": {}, "recorded_by": "unregistered"}
+review: {"reviewer": "indemma-reviewer", "model": "Claude Opus 5.6", "day": "2026-12-24", "sha": "47ea69342495", "verdict": "land", "check": ["inspector_smoke", "indemma-libs:TestMumeCore"], "source": "<storage>/reviews/FEAT.747-2026-12-24.md", "topic": {}, "recorded_by": "unregistered"}
 ---
 
 # FEAT.747 — Trace a line on screen back to MUME's bytes: every read, joint, reader, rule and place, with times
@@ -82,5 +82,16 @@ Accepted in review: a rule that sends a pass phrase later (after a wait) shows i
 - verdict: land
 - check: inspector_smoke, indemma-libs:TestMumeCore
 - remaining: real MUME traffic not seen; cost while recording not measured in play
+- source: <storage>/reviews/FEAT.747-2026-12-24.md
+- recorded_by: unregistered
+
+## Independent review 2026-12-24 · 47ea69342495 · indemma-reviewer
+
+- reviewer: indemma-reviewer
+- model: Claude Opus 5.6
+- day: 2026-12-24
+- sha: 47ea69342495
+- verdict: land
+- check: inspector_smoke, indemma-libs:TestMumeCore
 - source: <storage>/reviews/FEAT.747-2026-12-24.md
 - recorded_by: unregistered
