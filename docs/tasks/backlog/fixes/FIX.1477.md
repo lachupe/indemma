@@ -6,9 +6,12 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 implementers: ["FIX.1477, 1520: lost hidden reads, quaff and draw"]
 review: {"reviewer": "independent Opus reviewer", "model": "opus", "day": "2026-12-23", "sha": "40486f6a32d0", "verdict": "land", "check": ["quiet_read_smoke"], "source": "storage/topics/stabilize-1223/review-1477-1520.md", "topic": {}, "recorded_by": "412d9d25-47c6-4343-bc8b-0c49261fa238"}
+verification: {"scenario": "A hidden read that waited its turn is answered"}
+topic_plan: "self"
+fast_check: "quiet_read_smoke"
+deep_check: "landing gate"
 ---
 
 # FIX.1477 — A hidden read that waited its turn is refused by the core as not idle and lost, the player's Refresh skills too
