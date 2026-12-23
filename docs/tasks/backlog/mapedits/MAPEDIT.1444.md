@@ -5,14 +5,10 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "mapedit-1444"
+owner: "unassigned"
 request_id: "7d808e49e7fcda95792f3c40863ba773"
 requested_at: "2026-12-12T02:15:35Z"
 implementers: ["f1df2407-6f61-43c6-8722-69d60e8f1e71", "mapedit-1444"]
-stage: "in-progress"
-branch: "claude/mapedit-1444-b76078"
-worktree: "mapedit-1444-b76078"
-assignment: {"session": "f1df2407-6f61-43c6-8722-69d60e8f1e71", "name": "mapedit-1444", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mapedit-1444-b76078", "branch": "claude/mapedit-1444-b76078", "started": "2026-12-23T18:57:42Z"}
 ---
 
 # MAPEDIT.1444 — We need much, much better elven roofs
