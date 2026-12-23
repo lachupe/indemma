@@ -10,11 +10,11 @@ verification: {"scenario": "A hidden read that waited its turn is answered"}
 topic_plan: "self"
 fast_check: "quiet_read_smoke"
 deep_check: "landing gate"
-implementers: ["144fc91b-325c-4a73-8b62-5aa2fdbf9f87", "FIX.1477, 1520: lost hidden reads, quaff and draw", "Laptop Stabilization"]
 landed: "40486f6a32d0 2026-12-23"
 landed_work: "40486f6a32d0"
 stage: "live"
 stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 A hidden read that waited its turn is answered"
+implementers: ["144fc91b-325c-4a73-8b62-5aa2fdbf9f87", "FIX.1477, 1520: lost hidden reads, quaff and draw", "Laptop Stabilization"]
 ---
 
 # FIX.1477 — A hidden read that waited its turn is refused by the core as not idle and lost, the player's Refresh skills too
