@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+review: {"reviewer": "fresh subagent a3e8ba589d319e64c", "model": "Claude Sonnet", "day": "2026-12-23", "sha": "bcfa547739ae", "verdict": "land", "check": ["small_town_smoke"], "source": "review hand-back in the session of 2026-12-23, re-judged at the tip", "topic": {}, "recorded_by": "1f10acee-1e61-4d44-8c73-c32b8deb5c17"}
 ---
 
 # FIX.1562 — Twenty planned houses do not fit their rooms and are not drawn as planned (16 in Bree)
@@ -36,3 +37,14 @@ The placing (`LidPlacement.planned_transform()`) already takes the room's own ce
 Fast: BuildingIndex.refused() over the committed plans and the baked world. Deep: a look at the Bree streets.
 
 Known gap (the review, not met by any plan today): `join_planned_rooms()` still refuses a plan over several building keys when one of its rooms covers more than one cell.
+
+## Independent review 2026-12-23 · bcfa547739ae · fresh subagent a3e8ba589d319e64c
+
+- reviewer: fresh subagent a3e8ba589d319e64c
+- model: Claude Sonnet
+- day: 2026-12-23
+- sha: bcfa547739ae
+- verdict: land
+- check: small_town_smoke
+- source: review hand-back in the session of 2026-12-23, re-judged at the tip
+- recorded_by: 1f10acee-1e61-4d44-8c73-c32b8deb5c17
