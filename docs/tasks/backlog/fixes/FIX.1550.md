@@ -10,11 +10,12 @@ verification: {"scenario": "a room's face is the same mesh whether built before 
 topic_plan: "self"
 fast_check: "a smoke comparing RoomFill's prepared face rows with the live ones"
 deep_check: "tests/instance_cache_smoke.gd"
-implementers: ["600aa1f2-7b96-4f46-aa5f-1519bc1db401", "Claude fixer PERF.206", "worker-fixer-PERF.206-ed06f680"]
 stage: "in-progress"
 branch: "fix/1550-face-rows"
 worktree: "mume3d-fix1550"
 assignment: {"session": "worker-fixer-PERF.206-ed06f680", "name": "Claude fixer PERF.206", "machine": "archalpha", "worktree": "mume3d-fix1550", "branch": "fix/1550-face-rows", "started": "2026-12-23T09:28:09Z"}
+implementers: ["600aa1f2-7b96-4f46-aa5f-1519bc1db401", "Claude fixer PERF.206", "worker-fixer-PERF.206-ed06f680"]
+review: {"reviewer": "Claude reviewer FIX.1550", "model": "claude-sonnet-5-6", "day": "2026-12-23", "sha": "ab578446b5", "verdict": "hold", "check": ["face_rows_smoke"], "source": "/home/aza/mume/storage/tmp/claude/Claude-reviewer-FIX.1550/FIX.1550/review.md: tests/face_rows_smoke.gd.uid not committed, landing gate fails; code and test otherwise pass", "holders": ["Claude reviewer FIX.1550"], "topic": {}, "recorded_by": "worker-reviewer-FIX.1550-96df09e2"}
 ---
 
 # FIX.1550 — A room's face is drawn from rows prepared by RoomFill or worked out live, and the two disagree (room 117616, 6 mm)
@@ -47,3 +48,15 @@ Blockers / unverified: which input differs; how many faces differ on the whole m
 ## Note 2026-12-23
 
 2026-12-23: cause found: RoomFill's FaceInput.of_room took the baked tile floor; MapTerrain draws rooms by a building on RoomFloor.produce(). Fixed on fix/1550-face-rows @ ab578446b5 (RoomTiles.ground_row). face_rows_smoke: 27/370 faces differ on main's src, 0/415 fixed. A first version of the test showed 3 more in room 60846 that were its own fault (a finished view holds no catalogue). Gate and Sonnet review running. Cause is in RoomFill, not the bake's data (bake.needs: fresh).
+
+## Independent review 2026-12-23 · ab578446b5 · Claude reviewer FIX.1550
+
+- reviewer: Claude reviewer FIX.1550
+- model: claude-sonnet-5-6
+- day: 2026-12-23
+- sha: ab578446b5
+- verdict: hold
+- check: face_rows_smoke
+- source: /home/aza/mume/storage/tmp/claude/Claude-reviewer-FIX.1550/FIX.1550/review.md: tests/face_rows_smoke.gd.uid not committed, landing gate fails; code and test otherwise pass
+- holders: Claude reviewer FIX.1550
+- recorded_by: worker-reviewer-FIX.1550-96df09e2
