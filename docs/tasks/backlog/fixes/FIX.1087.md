@@ -11,9 +11,9 @@ topic_plan: "self"
 fast_check: "tests/lid_seat_smoke.gd"
 deep_check: "town_sides_smoke alone"
 landed: "963421b4cc54 2026-12-19"
-stage: "shots"
-branch: "claude/fix-1087-1092-way-lids-ddc0c6"
-stage_note: "Coordinator \u00b7 identify builder with ticket_review.py attribute FIX.1087 --session=ID \u00b7 Verifier \u00b7 visual \u00b7 Inside 11532 and 114395 (lid taken off) no trapdoor plank stands over the walls at the stair's top \u00b7 capture --queue"
+review: {"reviewer": "Stabilize evidence review, Sonnet worker list 00", "model": "Claude Sonnet", "day": "2026-12-23", "sha": "53801977dd", "verdict": "land", "check": ["lid_seat_smoke"], "source": "storage/topics/stabilize-1223/verdicts-00.md; the named tests ran green on 53801977dd on 2026-12-23", "landed": "963421b4cc54 2026-12-19", "topic": {}, "recorded_by": "unregistered"}
+stage: "live"
+stage_note: "Missing to close: the builder's name, to know the review is independent (ticket_review.py attribute FIX.1087 --session=NAME)"
 ---
 
 # FIX.1087 — A squeezed house's lid floats over its walls: MapRoof.fit() lifts it to clear the up way, which climbs a full storey (3917, 11532, 114395, 3898, 113256)
@@ -104,3 +104,14 @@ Blockers / unverified: the stair itself still rises 0.45 over the walls' top whi
 storey up, the coordinator's 2026-12-11 rule); the lid gone while inside is FEAT.293's choice (FIX.1194).
 
 Capture rooms: 11532, 114395
+
+## Independent review 2026-12-23 · 53801977dd · Stabilize evidence review, Sonnet worker list 00
+
+- reviewer: Stabilize evidence review, Sonnet worker list 00
+- model: Claude Sonnet
+- day: 2026-12-23
+- sha: 53801977dd
+- verdict: land
+- check: lid_seat_smoke
+- source: storage/topics/stabilize-1223/verdicts-00.md; the named tests ran green on 53801977dd on 2026-12-23
+- recorded_by: unregistered
