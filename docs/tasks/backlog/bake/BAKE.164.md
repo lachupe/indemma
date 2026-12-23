@@ -110,3 +110,7 @@ Every file of the stage keeps its bytes but for one field nobody reads: `planes_
 - remaining: wall time in a real bake; the join replay on the 13:00 bake's real case before the next bake; part 2 (joins on a window)
 - source: <storage>/bake-review-1221/checks/review/REVIEW-77.md
 - recorded_by: 2745cdd2-aab8-5221-8987-7075e448bfa1
+
+## Review notes 2026-12-23 (REVIEW-GROUP.md)
+
+Review of the recording at 1fcabf728c (c7fec673d1, ab32992a81): reviewer judged LAND for the recording only, check test_join_case_capture.py (12 green), ticket stays open. NOT recorded as a review: ticket_review.py refused it with 'BAKE.164: the implementer may not review their own work'. Missing: the join replay on the real case (storage/bake-join-bake2, 30 files), the figures in the ticket, part 2. Clocks from the cold run 20261223-040255: planes and faces stage 247.7 s; room planes 19.3 (was 24), side_land 9.3 (42), join 65.1 s (118); more than halved against 21 Dec cold runs (1,280-1,340 s), not against the ticket's older base (332-374 s). Also minor: docs/contracts/bake-rules.md:394 still names PERF.77. Source: checks/morning/REVIEW-GROUP.md.
