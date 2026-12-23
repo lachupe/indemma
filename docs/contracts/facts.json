@@ -7701,7 +7701,7 @@
    "guards": [
     "tests/warm_counter_smoke.gd"
    ],
-   "drawn_check": "tests/warm_counter_smoke.gd (the canvas list covers every canvas_item shader, on the tree and on a planted one, and a list that leaves one out is caught; the sticky views' settings); whether the bits are set before the pass needs a Mobile GPU",
+   "drawn_check": "tests/warm_counter_smoke.gd (the canvas list covers every canvas_item shader, on the tree and on a planted one, and a list that leaves one out is caught; the sticky views' settings); whether the bits are set before the first kind needs a Mobile GPU",
    "ticket": "PERF.18",
    "state": "open"
   },

@@ -431,7 +431,8 @@ Share just the relevant diagnostic lines, since other parts of a player log may 
   (Compatibility, headless) there are no such counters and nothing starts. A DRAW compile is always an escape; a SURFACE one is an escape
   outside the warm-up's pass; in a frame longer than `FrameBudget.long_frame_usec()` it is a freeze, else a warn.
   CANVAS is counted (tally `play_canvas`) but never an escape; MESH is not read. The tour prints one `TOUR_WARM` line
-  at its end (`draw`, `draw_long`, `surface`, `surface_long`, `canvas`, `running`, `unheld`); `tools/perf_tour.py add`
+  at its end (`draw`, `draw_long`, `draw_ms`, `surface`, `surface_long`, `surface_ms`, `canvas`,
+  `running`, `unheld`; `*_ms` is the longest frame with such a compile); `tools/perf_tour.py add`
   refuses a run with a DRAW compile, with `surface_long` or `unheld` under `--caches=warm`, and a GPU tour on Forward+
   or Mobile whose counter never ran ("unmeasured"); on Compatibility or headless it only says so.
 
