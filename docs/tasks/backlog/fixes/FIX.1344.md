@@ -70,3 +70,7 @@ Review of 8ca5fd1204: NO_EXIT and kinds cleared as hard rules, the lid check hel
 - check: test_way_records_contract.py
 - source: <storage>/topics/bugfixing-1223/review-1344.md; review started by the Bugfixing session, which led the builder
 - recorded_by: 8b106d6d-3a5f-5385-ba46-db3b17e390f5
+
+## Note 2026-12-23
+
+Follow-up, before the lid check is made hard again: add layout.var to the way_records row of SHIPPED in bake/verification/checks.py, so a missing file reads as not checked, and give surfaced_rooms() a test. The check runs at step 8y, not 10.
