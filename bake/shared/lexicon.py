@@ -126,12 +126,13 @@ def beside_hill(name):
     return bool(beside.search(before) or (along.search(before) and passed.fullmatch(first.group(1))))
 
 
-def name_facts(name):
+def name_facts(name, high=False):
     """{"forms": sorted forms named, "words": {form: the word found}} for a room name, or None when it names none. A hyphen splits
-    words ("Hill-top" is hill and top). A name that puts the room beside a hill names no hill form."""
+    words ("Hill-top" is hill and top). A name that puts the room beside a hill names no hill form,
+    unless the room itself is `high` ground."""
     found = {}
     low = (name or "").lower()
-    left_out = HILL_FORMS if beside_hill(low) else ()
+    left_out = HILL_FORMS if beside_hill(low) and not high else ()
     for form, regex in _form_patterns():
         match = regex.search(low)
         if match and form not in left_out:

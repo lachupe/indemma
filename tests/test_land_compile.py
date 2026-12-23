@@ -143,6 +143,12 @@ class Hills(unittest.TestCase):
         rooms = world({1: ('Below the Ridge', 'hillside', [], None), 2: ('Meadow', 'plain', [], None)}, [(1, 'e', 2)])
         self.assertEqual([h['members'] for h in land_compile.compile_world(rooms)['hill']], [[1]])
 
+    def test_a_name_beside_a_hill_counts_on_the_top_of_high_ground(self):
+        for landform, members in (('cliff_top', [[1]]), ('plateau', [[1]]), ('cliff_foot', []), ('slope', []), ('pass', [])):
+            with self.subTest(landform=landform):
+                rooms = world({1: ('Between Ridge and Cliff', landform, [], None), 2: ('Meadow', 'plain', [], None)}, [(1, 'e', 2)])
+                self.assertEqual([h['members'] for h in land_compile.compile_world(rooms)['hill']], members)
+
     def test_a_hill_stands_over_the_room_at_its_foot(self):
         rooms = world({1: ('Foot of the Hill', 'plain', [], None), 2: ('Top of a Hill', 'hilltop', [], None)}, [])
         rooms = {i: r._replace(x=0, y=i, terrain='FIELD') for i, r in rooms.items()}
