@@ -51,3 +51,7 @@ src/runtime/editor/props/overlay_editor.gd apply() writes the overlay and rebuil
 ## Note 2026-12-23
 
 2026-12-23, Bugfixing: does not hold as written. The game resolves a room's looks from the baked looks only (baked_world.gd:40, map_overlay.gd:154-163), so kept facts and ShellFacts.of read the same row and agree; the fix 7232d3fca6 changed nothing and was reverted (cd6cf7a424). What is really missing is wider: no overlay edit shows in the game before the next bake (overlay.merged, PERF.51). Showing it at once needs MapOverlay.resolve to lay the editor's layer over the baked look, ShellFacts' deck gate to read the items, and then forget_closures in OverlayEditor.apply. Asked the user.
+
+## Note 2026-12-23
+
+Closed 2026-12-23 by the Bugfixing session as settled elsewhere: FIX.1021 found the same and ended it as design (overlay.merged, PERF.51; docs/current/architecture.md:139 'a changed overlay shows after the next bake'). Reopen if the user wants overlay edits to show at once; what that takes stands in the note above.
