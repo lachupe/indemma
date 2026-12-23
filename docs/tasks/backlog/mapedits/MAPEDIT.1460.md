@@ -14,7 +14,6 @@ topic_plan: "self"
 fast_check: "place_by_hand.py check + test_specs_apply"
 deep_check: "quick_gate --landing + bake + visual check"
 implementers: ["agy-ca702afd"]
-blocked_on: "user"
 ---
 
 # MAPEDIT.1460 — move the pier more to the south, to the ground (almost) and room down shall be squeezed in with it t
