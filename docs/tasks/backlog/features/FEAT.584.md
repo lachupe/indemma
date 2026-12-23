@@ -7,10 +7,10 @@ area: "feature"
 renamed_from: []
 owner: "mume-d5"
 implementers: ["fdac586b-80ce-54e8-b504-721b8751231e", "mume-d5"]
-stage: "handed-over"
+stage: "baking"
 branch: "feat/sound-mob-arrow-1223@2a4e1e1af6"
 worktree: "mume3d-sound"
-stage_note: "ready for coordinator, no bake; ticket stays open"
+stage_note: "package nb032a"
 assignment: {"session": "fdac586b-80ce-54e8-b504-721b8751231e", "name": "mume-d5", "machine": "archalpha", "worktree": "mume3d-sound", "branch": "feat/sound-mob-arrow-1223@2a4e1e1af6", "started": "2026-12-23T15:47:33Z"}
 ---
 
