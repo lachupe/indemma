@@ -645,8 +645,10 @@ func house_walk_checks(lighting: MapLighting, catalogue: MapCatalogue, overlay: 
 	check(differs_in_look(direct[door], direct[closed]), "house: the two rooms are lit differently when entered directly")
 	for way: Array in [[door, closed], [closed, door]]:
 		house_look(lighting, catalogue, overlay, way[0])
+		check(lighting.sky == BakedRooms.ROOFED, "house: room %s is roofed after entering it" % way[0])
 		lighting.enter(catalogue, overlay, way[1])
 		lighting.in_instance = true
+		check(lighting.sky == BakedRooms.ROOFED, "house: room %s is roofed after entering it" % way[1])
 		settle_light(lighting)
 		var walked: Dictionary = house_state(lighting)
 		for key: String in walked:
