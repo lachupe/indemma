@@ -1,7 +1,7 @@
 ---
 id: "FIX.1334"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -10,11 +10,11 @@ verification: {"scenario": "The player's cache, stamp and start record are uncha
 topic_plan: "docs/plan/performance-track.md"
 fast_check: "tests/test_tool_user.py"
 deep_check: "One drawn animation lab run with checksums before and after"
-implementers: ["Performance", "b14c3282-4367-48a0-b439-d38e65fc583f"]
 landed: "42590325faf6 2026-12-22"
 landed_work: "af0b7d0aa386"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py or *_smoke that proves it) \u00b7 planned: scenario \u00b7 The player's cache, stamp and start record are unchanged after a drawn tool run"
+implementers: ["Performance", "b14c3282-4367-48a0-b439-d38e65fc583f"]
+review: {"reviewer": "Stabilize evidence review, Sonnet worker list 02", "model": "Claude Sonnet", "day": "2026-12-23", "sha": "53801977dd", "verdict": "land", "check": ["test_tool_user.py"], "source": "storage/topics/stabilize-1223/verdicts-02.md; the named tests ran green on 53801977dd on 2026-12-23", "landed": "42590325faf6 2026-12-22", "topic": {}, "recorded_by": "unregistered"}
+closed: "2026-12-23"
 ---
 
 # FIX.1334 — A drawn tool run overwrites the player's compiled shaders, warm-up stamp and start record
@@ -58,3 +58,14 @@ Blockers / unverified: <explicit, or none>
 ## Drawn run on the graphics card, 2026-12-22
 
 Proven on arch, RTX 3060 Ti, Forward+, branch af0b7d0aa3: ./run.sh --script tools/animation_lab.gd with pictures, in a headless cage, XDG_DATA_HOME unset. The player's four pipeline caches, warm_up_stamp.json and start_record.json: same checksum and same date before and after. The lab wrote its own cache in the tool data folder (4,805,005 bytes), byte for byte the file that had replaced the player's on 2026-12-20, so the lab was the cause. One run. Evidence: <storage>/perf/audit-1221/fix1334-nvidia (run.sh, player.before, player.after, own.after, godot.log). Nothing owed but the landing.
+
+## Independent review 2026-12-23 · 53801977dd · Stabilize evidence review, Sonnet worker list 02
+
+- reviewer: Stabilize evidence review, Sonnet worker list 02
+- model: Claude Sonnet
+- day: 2026-12-23
+- sha: 53801977dd
+- verdict: land
+- check: test_tool_user.py
+- source: storage/topics/stabilize-1223/verdicts-02.md; the named tests ran green on 53801977dd on 2026-12-23
+- recorded_by: unregistered
