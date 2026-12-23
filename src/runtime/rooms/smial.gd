@@ -712,8 +712,7 @@ static func ridge(front: int, ends: Array[float], beds: Dictionary, reach: Dicti
 			turf.add_vertex(point)
 			if j == 1 and columns[i].w > 0.0 and fall == 0.0:
 				var inner := point - across * signf(u) * (WALL_OUT - WALL_FACE)
-				var pair: Array[Vector3] = [point, inner] if side == 0 else [inner, point]
-				caps.append_array(_curtain(pair[0], pair[1], feet[i], feet[i]))
+				caps.append_array(_curtain(point if side == 0 else inner, inner if side == 0 else point, feet[i], feet[i]))
 			if i == 0 or j == 0:
 				continue
 			var k := points.size() - 1
