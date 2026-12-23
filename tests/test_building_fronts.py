@@ -9,6 +9,7 @@ away far the footprint shrinks, or the front is `unlaid` with the reason (nothin
 import json
 import os
 import sys
+import types
 import unittest
 
 import numpy as np
@@ -484,12 +485,13 @@ class Fronts(unittest.TestCase):
         self.assertEqual(text.count("SIZES["), 1)
 
 
-class OverTheLine(unittest.TestCase):
-    HAND = {"width": 8.0, "depth": 10.0, "over_line": 4.0}
+OVER_LINE = types.MappingProxyType({"width": 8.0, "depth": 10.0, "over_line": 4.0})
 
+
+class OverTheLine(unittest.TestCase):
     def lay(self, on_water=True, held_at=None):
         ground = lambda ex, ny: np.where(ex > 5.5, 17.0, 13.0)
-        return lay("e", land_at=ground, wet_at=lambda ex, ny: ex < 5.5, piece="house", hand=self.HAND, on_water=on_water, held_at=held_at)
+        return lay("e", land_at=ground, wet_at=lambda ex, ny: ex < 5.5, piece="house", hand=OVER_LINE, on_water=on_water, held_at=held_at)
 
     def test_a_house_from_the_water_stands_partly_over_its_own_room(self):
         before, new, row, laid, out, along = self.lay()
@@ -518,7 +520,7 @@ class OverTheLine(unittest.TestCase):
     def test_the_line_is_a_hand_key_and_no_house_stands_wholly_behind_it(self):
         self.assertIn("over_line", bf.HAND_KEYS)
         with self.assertRaises(ValueError):
-            lay("e", piece="house", hand=dict(self.HAND, over_line=10.0), on_water=True)
+            lay("e", piece="house", hand=dict(OVER_LINE, over_line=10.0), on_water=True)
 
 
 class FrontRow(unittest.TestCase):
