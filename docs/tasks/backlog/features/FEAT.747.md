@@ -6,7 +6,10 @@ priority: "P1"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "A line cut over two reads and changed by a rule is traced to both reads, the joint, the rule and its place on screen, with times"}
+topic_plan: "self"
+fast_check: "tests/inspector_smoke.gd"
+deep_check: "tools/play_server.py check"
 ---
 
 # FEAT.747 — Trace a line on screen back to MUME's bytes: every read, joint, reader, rule and place, with times
