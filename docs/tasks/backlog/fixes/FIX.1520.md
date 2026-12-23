@@ -10,12 +10,13 @@ verification: {"scenario": "A quaffed potion leaves the carried list"}
 topic_plan: "self"
 fast_check: "char_items_smoke"
 deep_check: "landing gate"
-implementers: ["144fc91b-325c-4a73-8b62-5aa2fdbf9f87", "FIX.1477, 1520: lost hidden reads, quaff and draw", "Laptop Stabilization"]
 stage: "handed-over"
 branch: "fix/1520-quaff-draw-1223@c3abe68f62"
 worktree: "mume3d"
 stage_note: "PLEASE LAND sent; indemma-libs 6d36f057 lands first"
 assignment: {"session": "144fc91b-325c-4a73-8b62-5aa2fdbf9f87", "name": "Laptop Stabilization", "machine": "archalpha", "worktree": "mume3d", "branch": "fix/1520-quaff-draw-1223@c3abe68f62", "started": "2026-12-23T20:09:16Z"}
+implementers: ["144fc91b-325c-4a73-8b62-5aa2fdbf9f87", "FIX.1477, 1520: lost hidden reads, quaff and draw", "Laptop Stabilization"]
+review: {"reviewer": "independent Opus reviewer", "model": "opus", "day": "2026-12-23", "sha": "c3abe68f62", "verdict": "land", "check": ["indemma-libs:TestItemLines", "indemma-libs:TestCommandList", "char_items_smoke"], "source": "storage/topics/stabilize-1223/review-1477-1520.md", "topic": {}, "recorded_by": "unregistered"}
 ---
 
 # FIX.1520 — MMapper does not follow quaff, so the carried list keeps a potion that was drunk
@@ -73,3 +74,14 @@ Cause: the library's item reader did not know quaff or draw, and read 'You remov
 - check: indemma-libs:TestItemLines, indemma-libs:TestCommandList, char_items_smoke
 - source: storage/topics/stabilize-1223/review-1477-1520.md
 - recorded_by: 412d9d25-47c6-4343-bc8b-0c49261fa238
+
+## Independent review 2026-12-23 · c3abe68f62 · independent Opus reviewer
+
+- reviewer: independent Opus reviewer
+- model: opus
+- day: 2026-12-23
+- sha: c3abe68f62
+- verdict: land
+- check: indemma-libs:TestItemLines, indemma-libs:TestCommandList, char_items_smoke
+- source: storage/topics/stabilize-1223/review-1477-1520.md
+- recorded_by: unregistered
