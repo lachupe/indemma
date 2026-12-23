@@ -106,6 +106,13 @@ class FootprintLevels(unittest.TestCase):
         self.assertEqual(w.level({"by": "room", "front": "1", "footprint": []})[:2], (6.5, "room"))
         self.assertEqual(w.level({"footprint": FOOT}, miniatures={"s": 3.0})[:2], (3.0, "miniature"))
 
+    def test_a_footprint_entered_off_a_deck_up_a_tree_is_at_the_deck_not_at_the_land_under_it(self):
+        w = World().room("1", 0, 0, 1.0)
+        spec = {"s": {"by": "cells", "display": "portal", "front": "9", "front_at": (0.0, 0.0), "footprint": FOOT}}
+        for kind, level in (("aloft", 9.25), ("bridge", 1.0)):
+            out, _by, _u = fl.levels(spec, w.rooms, w.blocks, BOX, w.storeys, {}, lambda r, s: 0.0, lambda e, n: 0.0, {"9": {"floor": 9.25, "kind": kind}})
+            self.assertEqual(out["s"]["level"], level)
+
     def test_open_rooms_left_more_than_a_step_off_are_listed_with_their_letters(self):
         w = World().room("1", 0, 0, 10.0).room("2", 1, 0, 20.0).room("9", 5, 5, 18.0)
         spec = {"s": {"by": "cells", "display": "portal", "front": "9", "front_at": None, "footprint": FOOT}}

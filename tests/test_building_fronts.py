@@ -11,6 +11,7 @@ import os
 import sys
 import types
 import unittest
+import unittest.mock
 
 import numpy as np
 
@@ -751,6 +752,72 @@ class OpenWater(unittest.TestCase):
         held = lay_with(mask.copy())
         self.assertTrue(np.array_equal(held[mask], fine[mask]))
         self.assertEqual(self.faults(held, plates, sides), [])
+
+
+class OffADeck(unittest.TestCase):
+    """A front off a room up a tree (heights.json `fixed`, kind "aloft"): the model on the land, its way in at the deck."""
+
+    FIXED = types.MappingProxyType({"100": {"floor": 15.0, "kind": "aloft", "rect": [4.5, 4.5, 1.0, 1.0]}})
+    TRUNK = "res://assets/made_up/trunk.glb"
+
+    def stood(self, ground, size=(10.0, 8.0, 10.0), sill=0.0, hand=None, held=None, more=()):
+        from bake.planes import aloft_fronts
+        ex, ny = _whole()
+        fine = (ground(ex, ny) if callable(ground) else np.full(SHAPE, ground)).astype(np.float32)
+        before = fine.copy()
+        front = {"key": "100:e|2:x", "room": "100", "side": "e", "piece": "hut", "model_file": self.TRUNK,
+                 "hand": hand or {"width": size[0], "depth": size[2]}}
+        held = np.zeros(SHAPE, bool) if held is None else held(ex, ny)
+        with unittest.mock.patch.object(aloft_fronts.building_size, "model_size", return_value=size), \
+                unittest.mock.patch.object(aloft_fronts.model_doors, "opening", return_value={"sill": sill} if sill else {}):
+            rows = bf.lay_all([front, *more], {}, fine, BOX, np.zeros(SHAPE, bool), [], [], held, aloft=aloft_fronts.frames(self.FIXED))
+        self.assertTrue((fine == before).all(), "no land is laid")
+        self.assertFalse(bf.hand_ignored(rows[0], front["hand"]), rows[0])
+        out, along, _run = ml.frame(PLATE, "e", ex, ny)
+        under = bf.rect(out, along, rows[0]["along"], rows[0]["width"], rows[0]["depth"])
+        return rows, fine[under], rows[0]["width"] / size[0]
+
+    def test_the_base_is_on_the_land_and_enough_of_the_model_over_the_deck_for_a_way_in(self):
+        (row,), under, scale = self.stood(10.6)
+        self.assertAlmostEqual(row["rise"], -4.4, places=3)
+        self.assertAlmostEqual(15.0 + row["rise"], float(under.min()), places=3)
+        self.assertGreaterEqual(8.0 * scale + row["rise"], 3.5)
+        self.assertEqual((row["width"], row["depth"]), (10.0, 10.0))
+        self.assertNotIn("moved", row)
+        entry = bf.written(row)
+        self.assertEqual((entry["rise"], entry["laid"]), (row["rise"], False))
+
+    def test_on_a_slope_no_corner_of_the_base_hangs(self):
+        (row,), under, _scale = self.stood(lambda ex, ny: 13.0 - 0.8 * (ny - 5.0))
+        self.assertLessEqual(15.0 + row["rise"], float(under.min()) + 0.05)
+
+    def test_a_model_with_a_way_in_of_its_own_is_sized_till_that_is_at_the_deck(self):
+        (row,), under, scale = self.stood(11.0, size=(10.0, 12.0, 8.0), sill=5.0)
+        self.assertAlmostEqual(5.0 * scale, 4.0, delta=0.06)
+        self.assertAlmostEqual(row["rise"], -5.0 * scale, delta=0.01)
+        self.assertAlmostEqual(15.0 + row["rise"], float(under.min()), delta=0.06)
+
+    def test_a_model_too_low_for_a_way_in_is_kept_on_the_land_at_its_rule_size_and_named(self):
+        (row,), under, scale = self.stood(9.0)
+        self.assertEqual(scale, 1.0)
+        self.assertAlmostEqual(15.0 + row["rise"], float(under.min()), places=3)
+        self.assertIn("too low", row["moved"])
+        self.assertEqual(len(bf.census([dict(row)])["moved"]), 1)
+
+    def test_it_slides_off_land_that_is_anothers_and_no_later_house_stands_over_it(self):
+        from bake.planes import aloft_fronts, house_faults
+        hand = {"width": 6.0, "depth": 6.0}
+        later = {"key": "100:e|3:y", "room": "100", "side": "e", "piece": "hut", "model_file": self.TRUNK, "hand": hand}
+        rows, _under, _scale = self.stood(12.0, size=(6.0, 12.0, 6.0), hand=hand, more=[later],
+                                          held=lambda ex, ny: (ex > 5.5) & (ny < 4.95) & (ny > 4.85))
+        self.assertGreater(rows[0]["along"], 0.0)
+        self.assertAlmostEqual(rows[0]["slid"], rows[0]["along"])
+        boxes = [house_faults.box_cells(row, "e", aloft_fronts.frames(self.FIXED)["100"]) for row in rows]
+        self.assertFalse(house_faults.clash(boxes[1], "100", [(None, "the first", boxes[0])]), rows)
+
+    def test_a_deck_over_water_is_no_front_up_a_tree(self):
+        from bake.planes import aloft_fronts
+        self.assertEqual(aloft_fronts.frames({"1": {"floor": 3.0, "kind": "bridge", "rect": [0, 0, 1, 1]}, "2": {"floor": 3.0, "kind": "aloft"}}), {})
 
 
 if __name__ == "__main__":

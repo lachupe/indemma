@@ -62,7 +62,7 @@ class TheLandUnderADeck(unittest.TestCase):
 
     def test_the_deck_is_a_fixed_floor_and_no_row_of_the_land(self):
         state = stamped(["branch"], deck=5.0)
-        self.assertEqual(state["extra"]["fixed"], {"branch": {"floor": 5.0, "kind": "aloft"}})
+        self.assertEqual(state["extra"]["fixed"], {"branch": {"floor": 5.0, "kind": "aloft", "rect": list(cell(2, 3))}})
         self.assertEqual(sorted(state["info"]), ["garden"])
         self.assertEqual([spec["id"] for spec in state["specs"]], ["garden"])
 

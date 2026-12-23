@@ -7,6 +7,8 @@ over the cliff (the tunnel under Trail End, 8657 N and 123123 N). The bake gives
   "room": the floor of its front room, a deck's of heights.json `fixed` where that room has no land of its own (a room up a tree);
   "cells" with a hand's ground room (a Portal other than the front with `stands` "room", the room whose ground the place shares, as the
   east priest's temple shares the hill of Among the Ruins 5705 above its front room's slope): that room's floor;
+  "cells" whose front room is up a tree (heights.json `fixed`, kind "aloft"): the deck's floor, where its way in is
+  (aloft_fronts.stand()), never the land under the branch;
   "cells", read where rooms meet its footprint, never a mean of the land across a face, the first of:
     1. the front room meets it openly (a room of storey 0 in a cell beside it whose side letter toward it is neither C nor L): its floor;
     2. the rooms that meet it openly agree within LAND_STEP: the median of their floors;
@@ -92,6 +94,9 @@ def level_of(space, rooms, blocks, at, face_end, land_at, fixed=None):
     ground_floor = (rooms.get(space.get("ground_room") or "") or {}).get("floor")
     if space.get("by") == "cells" and ground_floor is not None:
         return round(float(ground_floor), 4), "ground room by hand"
+    deck = (fixed or {}).get(front) or {}
+    if space.get("by") == "cells" and front_floor is None and deck.get("kind") == "aloft":
+        return round(float(deck["floor"]), 4), "front up a tree"
     if space.get("by") != "cells" or not space.get("footprint"):
         return None, "no footprint"
     open_, shut = beside(space["footprint"], rooms, at)

@@ -211,7 +211,7 @@ def fine_stamp(rooms, height, rooms_height, surface, water, in_spaces, realised,
                 "waded": sorted(settling.waded, key=int) if settle else []}
     for spec in specs:
         if spec["aloft"]:
-            extra["fixed"][spec["id"]] = {"floor": spec["f"], "kind": "aloft"}
+            extra["fixed"][spec["id"]] = {"floor": spec["f"], "kind": "aloft", "rect": [float(v) for v in spec["rect"]]}
     specs = [spec for spec in specs if not spec["aloft"]]
     # The mountains' shape (bake/mountain/field.py): one field, made once here, which the fine grid's land and the surface both read.
     from bake.shared.common import log
