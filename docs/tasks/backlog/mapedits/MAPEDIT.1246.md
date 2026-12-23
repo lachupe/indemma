@@ -85,3 +85,7 @@ for these room keys, record the authored edit/provenance and undo, and link the
 shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome / batch / undo / visual acceptance: pending.
+
+## Session 2026-12-23
+
+Cause: the icon at (511,-79.5) between 104781 and 104782 (space:hidden-path-2) named no model, so the game drew its own knob, the closed rock with one opening (baked mouth_seats 104781:north 'knob'). Change: a hand line names meshy-next/Cave_Mouth_Rock_Shoulder, the installed rock with a mouth at both ends. Reading 'that one cave with two openings' = this model is a judgement from the model geometry; other see-through pieces are Natural_Rock_Arch (a bare arch) and Rockface_Cleft_Mouth (a split crag). Not seen in game. Branch claude/mapedit-1246-072bca @ 51a62e3969. Views: 104781 and 104782 at the icon, orbit.
