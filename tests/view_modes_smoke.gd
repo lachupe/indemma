@@ -179,5 +179,16 @@ func run() -> void:
 	app.profiles_controller.apply_profile(app.profiles.load_profile(str(made["slug"])))
 	await settle(3)
 	check(mode() == CameraController.THIRD_PERSON, "a profile with a view of its own keeps it: %s" % mode())
+	var far_out: Dictionary = app.profiles.load_profile(str(made["slug"]))
+	var far_prefs: Dictionary = far_out["prefs"]
+	far_prefs["view_mode"] = String(CameraController.HIGH_VIEW)
+	far_prefs["camera"] = {String(CameraController.HIGH_VIEW): [1.0, 5000.0]}
+	app.rig.max_zoom = 12000.0
+	app.profiles_controller.apply_profile(far_out)
+	await settle(3)
+	check(mode() == CameraController.HIGH_VIEW and is_equal_approx(app.zoom_base, 5000.0),
+		"a high view left far out comes back as far out: %s %.1f" % [mode(), app.zoom_base])
+	var again: Array = app.camera_controller.saved_view()[String(CameraController.HIGH_VIEW)]
+	check(is_equal_approx(float(again[1]), 5000.0), "and is kept as far out: %s" % [again])
 	print("View modes smoke: %d checks" % checks_run)
 	end_test(1 if failed else 0)
