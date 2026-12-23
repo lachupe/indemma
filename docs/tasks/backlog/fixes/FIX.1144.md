@@ -64,3 +64,7 @@ Implemented: ticket only
 Validation: reproduced twice (layer after and base copy)
 Next action: find why the front stair records carry a `rooms` key in the fixture bake
 Blockers / unverified: none
+
+## Note 2026-12-23
+
+The user, 2026-12-23, on the layout editor this check serves: "editor, well, low prio, but may be still used". So P3: finish what is queued (full-map proof, named tests), land it with a bake that happens anyway; if the full-map run finds another fault, park the ticket with the finding.
