@@ -38,7 +38,7 @@ const GROUPS: Array[String] = ["terrain", "regions", "areas", "rooms", "spaces"]
 const ROOM_HALF: float = 8.0
 const PLACEMENT_KEYS: Array[String] = ["at", "facing", "scale"]
 const WAY_PLACEMENT_KEYS: Array[String] = ["at", "facing", "scale", "reach"]
-const PLACED_KEYS: Array[String] = ["prop", "at", "facing", "scale", "origin", "evidence", "n", "where"]
+const PLACED_KEYS: Array[String] = ["prop", "at", "facing", "scale", "origin", "evidence", "n", "where", "amount"]
 const ORIGINS: Array[String] = ["words", "reading", "hand", "seeded", "flag"]
 const DOOR_LOOK_INLAY: String = "inlay"
 const DOOR_LOOK_ROCKDOOR: String = "rockdoor"
@@ -1020,6 +1020,8 @@ static func valid_prop(entry: Variant) -> bool:
 		return false
 	if placed.has("where") and not placed["where"] is String:
 		return false
+	if placed.has("amount") and not placed["amount"] in AMOUNT_WORDS:
+		return false
 	return valid_placement(placed, PLACED_KEYS)
 
 static func hand_error(value: Variant) -> String:
@@ -1097,7 +1099,7 @@ static func exact_hand_error(line: Dictionary) -> String:
 
 const BAKED_KEYS: Array[String] = ["prop", "origin", "evidence", "n", "where", "builder", "source", "rule", "material", "make",
 	"size", "state", "also", "amount", "on"]
-const BAKED_AMOUNTS: Array[String] = ["one", "few", "many", "covers", "littered"]
+const AMOUNT_WORDS: Array[String] = ["one", "few", "many", "covers", "littered"]
 
 static func valid_baked(entry: Variant) -> bool:
 	if not entry is Dictionary:
@@ -1110,7 +1112,7 @@ static func valid_baked(entry: Variant) -> bool:
 			return false
 	if baked.has("origin") and not baked["origin"] in ORIGINS:
 		return false
-	if baked.has("amount") and not str(baked["amount"]) in BAKED_AMOUNTS:
+	if baked.has("amount") and not str(baked["amount"]) in AMOUNT_WORDS:
 		return false
 	if baked.has("on") and (not baked["on"] is String or not PropNames.has_kind(PropNames.kind_of(str(baked["on"])))):
 		return false

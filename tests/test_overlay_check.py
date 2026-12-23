@@ -153,6 +153,12 @@ class PatchChecks(unittest.TestCase):
         wall.update(anchor="wall", side="north", along=0.5, off=17.0, up=1.0)
         self.assertEqual(oc.hand_error([wall]), "hand line 0: `off` is metres into the room, 0..16")
 
+    def test_a_hand_prop_line_may_say_its_amount_word(self):
+        for word in oc.AMOUNT_WORDS:
+            self.assertEqual(oc.hand_error([{"prop": PROP, "origin": "hand", "amount": word}]), "", word)
+        self.assertEqual(oc.hand_error([{"prop": PROP, "amount": "loads"}]), "hand line 0 is not a valid prop")
+        self.assertEqual(oc.hand_error([dict(EXACT, amount="many")]), "hand line 0: `amount` is not a field of a floor line")
+
     def test_numbers_are_numbers_not_flags(self):
         self.assertFalse(oc.valid_value("scale", True))
         self.assertFalse(oc.valid_value("variant", False))

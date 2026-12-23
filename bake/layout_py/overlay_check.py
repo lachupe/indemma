@@ -61,7 +61,7 @@ SPACE_FIELDS = {
 
 PLACEMENT_KEYS = ("at", "facing", "scale")
 WAY_PLACEMENT_KEYS = ("at", "facing", "scale", "reach")
-PLACED_KEYS = ("prop", "at", "facing", "scale", "origin", "evidence", "n", "where")
+PLACED_KEYS = ("prop", "at", "facing", "scale", "origin", "evidence", "n", "where", "amount")
 ORIGINS = ("words", "reading", "hand", "seeded", "flag")
 DOOR_LOOKS = ("growth", "rock", "ground", "fence", "wall", "stone", "inlay", "rockdoor")
 DOOR_SIZE_RANGE = (0.25, 2.0)
@@ -134,7 +134,7 @@ EXACT_HAND_TALLEST = 40.0
 IN_PLACE_ICONS = ("house", "hut", "tower", "chapel")
 BAKED_KEYS = ("prop", "origin", "evidence", "n", "where", "builder", "source", "rule", "material", "make", "size", "state", "also", "amount",
               "on")
-BAKED_AMOUNTS = ("one", "few", "many", "covers", "littered")
+AMOUNT_WORDS = ("one", "few", "many", "covers", "littered")
 WATERFRONT_KINDS = ("pier", "jetty", "dock", "landing", "quay", "vessel")
 WATERFRONT_PARTS = ("kind", "deck", "water_sides", "ruined", "evidence", "hull")
 WATERFALL_PARTS = ("side", "partner", "role", "basis", "origin", "evidence", "corner", "behind")
@@ -458,6 +458,8 @@ def valid_prop(entry):
         return False
     if "where" in entry and not isinstance(entry["where"], str):
         return False
+    if "amount" in entry and not among(entry["amount"], AMOUNT_WORDS):
+        return False
     return valid_placement(entry, PLACED_KEYS)
 
 
@@ -468,7 +470,7 @@ def valid_baked(entry):
         return False
     if "origin" in entry and not among(entry["origin"], ORIGINS):
         return False
-    if "amount" in entry and text_of(entry["amount"]) not in BAKED_AMOUNTS:
+    if "amount" in entry and text_of(entry["amount"]) not in AMOUNT_WORDS:
         return False
     if "on" in entry and not known_prop(entry["on"]):
         return False
