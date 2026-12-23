@@ -4,6 +4,7 @@ extends Node
 const SWING: String = "blow.swing"
 const FLY: String = "blow.fly"
 const HIT: String = "blow.hit"
+const LAND: String = "blow.land"
 const HARD: String = "blow.hard"
 const PARRY: String = "blow.parry"
 const DODGE: String = "blow.dodge"
@@ -11,8 +12,9 @@ const HURT: String = "you.hurt"
 const CRY: String = "you.cry"
 const SCREAM: String = "you.scream"
 const FALL: String = "body.fall"
-const EVENTS: Array[String] = [SWING, FLY, HIT, HARD, PARRY, DODGE, HURT, CRY, SCREAM, FALL, MobVoices.ATTACK,
-	MobVoices.HURT, MobVoices.DEATH, MobVoices.NOTICE, MobVoices.IDLE]
+const DEATHTRAP: String = "you.deathtrap"
+const EVENTS: Array[String] = [SWING, FLY, HIT, LAND, HARD, PARRY, DODGE, HURT, CRY, SCREAM, FALL, DEATHTRAP,
+	MobVoices.ATTACK, MobVoices.HURT, MobVoices.DEATH, MobVoices.NOTICE, MobVoices.IDLE]
 const WOMAN: String = "woman"
 const MAN: String = "man"
 const CRY_REST: float = 2.5
@@ -35,7 +37,7 @@ const FIRST_BAD_STEP: int = 2
 const NOTICE_AGAIN: float = 60.0
 const IDLE_FIRST := Vector2(10.0, 40.0)
 const IDLE_WAIT := Vector2(30.0, 90.0)
-const SILENT_POSITIONS: Array[String] = ["sleeping", "stunned", "incapacitated", "mortally wounded", "dying", "dead"]
+const SILENT_STATES: Array[String] = [AvatarState.SLEEPING, AvatarState.INCAP, AvatarState.DEAD]
 
 enum Hurt { NONE, PLAIN, HEAVY }
 
@@ -51,6 +53,7 @@ var held_max: float = -1.0
 var hurt_due: float = INF
 var hurt_kind: Hurt = Hurt.NONE
 var profile: Callable = func() -> Dictionary: return {}
+var trapped: Callable = func() -> bool: return false
 var cried: float = -INF
 var mobs: MobVoices = null
 var turned: Dictionary[int, float] = {}
@@ -71,6 +74,8 @@ func bind(combat: CombatDirector, char_vitals: CharVitals) -> void:
 		director.blow_swung.connect(on_swung)
 		director.blow_contact.connect(on_contact)
 		director.slain.connect(on_slain)
+		if director.feed != null:
+			director.feed.you_died.connect(on_you_died)
 		if director.chars != null:
 			director.chars.occupant_added.connect(on_arrived)
 			director.chars.occupant_updated.connect(on_occupant)
@@ -161,7 +166,7 @@ func shot_on(event: String, involved: int) -> ShotVoices.Shot:
 func on_contact(event: Dictionary, attacker: EntityView, defender: EntityView, catching_up: bool) -> void:
 	if on_you(event, defender):
 		blow_on_you = now()
-	var made: Array[ShotVoices.Shot] = contact_shots(event, attacker, defender)
+	var made: Array[ShotVoices.Shot] = contact_shots(event, attacker, defender, catching_up)
 	if catching_up:
 		if not made.is_empty():
 			burst.append(made)
@@ -181,6 +186,13 @@ func on_slain(event: Dictionary, fallen: EntityView) -> void:
 	var fall: ShotVoices.Shot = fall_shot(fallen)
 	if fall != null:
 		shots.play(fall)
+
+func on_you_died(_event: Dictionary) -> void:
+	if not trapped.call():
+		return
+	var shot: ShotVoices.Shot = shot_on(DEATHTRAP, YOURS)
+	if shot != null:
+		shots.play(shot)
 
 func fall_shot(fallen: EntityView) -> ShotVoices.Shot:
 	if fallen == null or (director != null and fallen == director.actor):
@@ -249,7 +261,7 @@ func fighting() -> bool:
 func idle_shot(id: int, sounding: int) -> ShotVoices.Shot:
 	var mob: Dictionary = director.chars.occupants[id]
 	if RoomChars.is_player(mob) or RoomChars.in_combat(mob) or director.chars.is_own_mount(id) or director.occupants == null \
-			or TypedRead.text(mob, "position").to_lower() in SILENT_POSITIONS:
+			or AvatarState.of_word(TypedRead.text(mob, "position"), false) in SILENT_STATES:
 		return null
 	var shot: ShotVoices.Shot = voice_shot(MobVoices.IDLE, TypedRead.text(mob, "name"), director.occupants.view_of(id), OTHERS, sounding)
 	if shot == null or not shot.place.placed:
@@ -291,7 +303,7 @@ func cry(hard: bool) -> void:
 	if shot != null and shots.play(shot):
 		cried = now()
 
-func contact_shots(event: Dictionary, attacker: EntityView, defender: EntityView) -> Array[ShotVoices.Shot]:
+func contact_shots(event: Dictionary, attacker: EntityView, defender: EntityView, catching_up: bool = false) -> Array[ShotVoices.Shot]:
 	var out: Array[ShotVoices.Shot] = []
 	var involved: int = involvement(event, attacker, defender)
 	var struck: bool = on_you(event, defender)
@@ -302,7 +314,11 @@ func contact_shots(event: Dictionary, attacker: EntityView, defender: EntityView
 	match outcome:
 		"hit":
 			var weight: float = CombatBlows.blow_weight(event)
-			first = shot_on(blow_event(HIT, TypedRead.text(event, "verb")), involved)
+			var verb: String = TypedRead.text(event, "verb")
+			if not catching_up and (struck or SoundPlace.figure(defender).placed):
+				first = shot_on(blow_event(LAND, verb), involved)
+			if first == null:
+				first = shot_on(blow_event(HIT, verb), involved)
 			if first != null:
 				first.gain_db += lerpf(LIGHT_DB, 0.0, weight)
 				first.pitch = lerpf(LIGHT_PITCH, HEAVY_PITCH, weight)

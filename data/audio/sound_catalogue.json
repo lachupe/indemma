@@ -161,6 +161,17 @@
       "autumn"
      ],
      "gain_db": 0.0
+    },
+    {
+     "sound": "pt.owl",
+     "every_s": 90.0,
+     "gap_s": 40.0,
+     "near": 10.0,
+     "far": 30.0,
+     "span_s": 0.0,
+     "when": "night",
+     "weather": "dry",
+     "gain_db": 0.0
     }
    ]
   },
@@ -205,6 +216,17 @@
      "span_s": 4.0,
      "when": "any",
      "weather": "any",
+     "gain_db": 0.0
+    },
+    {
+     "sound": "pt.owl",
+     "every_s": 90.0,
+     "gap_s": 40.0,
+     "near": 10.0,
+     "far": 30.0,
+     "span_s": 0.0,
+     "when": "night",
+     "weather": "dry",
      "gain_db": 0.0
     }
    ]
@@ -321,6 +343,17 @@
       "summer",
       "autumn"
      ],
+     "gain_db": 0.0
+    },
+    {
+     "sound": "pt.owl",
+     "every_s": 90.0,
+     "gap_s": 40.0,
+     "near": 10.0,
+     "far": 30.0,
+     "span_s": 0.0,
+     "when": "night",
+     "weather": "dry",
      "gain_db": 0.0
     }
    ]
@@ -698,7 +731,7 @@
    "max_distance": 40.0
   },
   "fight.death_you": {
-   "what": "your own death: a scream, a heavy fall and silence",
+   "what": "your own death in a deathtrap, and no other death: a falling scream and a heavy landing",
    "loop": false,
    "status": "chosen",
    "files": [
@@ -5138,7 +5171,7 @@
    "max_distance": 40.0
   },
   "fight.arrow.land": {
-   "what": "an arrow or a bolt striking wood",
+   "what": "an arrow's last bit of flight and its strike, heard at the target it hits",
    "loop": false,
    "status": "chosen",
    "files": [
@@ -5182,8 +5215,8 @@
  },
  "_beds": "FEAT.530: a bed's files are under assets/sounds (the sounds pack, tools/sound_loops.py makes them from keep's CC0 downloads); an id with no files plays its `fallback` (followed until one has files, else silence); `open_air` beds never play in a room indoors or under rock (bed.indoors, under rock bed.cave instead); `roofed` beds hear the weather muffled; `<bed>.night` is mixed in by the dark (WorldClock.daylight()). Which room plays which bed: data/audio/room_sounds.json.gz (tools/readings_sound.py), BedChoice. `stingers` (FEAT.553, BedStingers): the occasional single sounds of the bed that plays, each row a pt.* `sound` heard about every `every_s` seconds and never within `gap_s` of the last, at a random bearing `near` to `far` metres from the listener, `span_s` seconds of a looped file faded in and out (0: the whole one-shot), `when` any, day or night, `weather` any, dry (not under rain, storm or snow) or wet, `seasons` the seasons it is heard in (none or an unknown season: all; WorldClock.season), `gain_db` on top of the sound's own; played as PointSounds calls on the Ambience bus; a bed that falls back plays its fallback's stingers. Settings > Sound > Occasional sounds and `#audio mute occasional` switch the layer, and each stinger sound has its own switch (`#audio mute pt.crow`, SoundSettings STINGERS_OFF).",
  "_points": "FEAT.531: a pt.* id sounds from a place: `emitter` nearest (a loop, one voice per id at the source nearest the listener, six at most, the quietest at the listener dropped) or calls (one-shots at a random bearing 6 to 14 from the listener every `interval_s` [min, max] seconds while the body's room or a next room has the row, two at once); `unit_size` and `max_distance` in world units, both doubled for a row the words call loud. Drawn sources (fire, torch, lava, waterfall, drips, spray, leaves) sound where their node is (SoundMarks); the rest from data/audio/room_sounds.json.gz `points` (tools/readings_sound.py), placed by the reading's side. All on the Ambience bus: the ambience toggle and slider act on them (Fable, S4).",
- "_places": "FEAT.564: place.* is the bed of what a place is, played over the land bed (BedPlayer's Place layer, PlaceBed): whole in the place, at three tenths one exit away; `night_db` is added by the dark. Which room plays which: `places` in data/audio/room_sounds.json.gz (tools/readings_sound.py place_of): the reading's place kind and the words of the room's name first, else the room's MUME flags in the map seed (RENT an inn; SHOP, FOOD_SHOP, WEAPON_SHOP, ARMOUR_SHOP a shop; STABLE, PET_SHOP a stable; the guild flags a guild; FERRY a quay). A wanted place with no file is silent in its room until its recording comes.",
- "_mobs": "FEAT.551: mob.<voice>.<moment> is a mob's cry on its swing (attack), when a blow lands on it (hurt) and when it dies (death), played at the mob by FightSounds; the voice comes from the mob's race (data/audio/mob_cries.json, MobVoices); a voice without a moment of its own takes its kind's by the event's prefix (mob.death.beast.bear plays mob.beast.death). A blow at the hard-blow threshold is a heavy hurt, mob.hurt.<voice>.heavy: the voice's hurt cry, louder, lower and never resting, until a voice has a heavy take of its own. mob.<voice>.notice is a mob turning on you, mob.<voice>.idle one near you now and then while you are in no fight; these two play only for a voice with a line of its own in reactions.txt, never its kind's. fight.arrow.fly is a missile between shooter and target from the shot until it lands (blow.fly.missile).",
+ "_places": "FEAT.564: place.* is the bed of what a place is, played over the land bed (BedPlayer's Place layer, PlaceBed): whole in the place, at three tenths one exit away; `night_db` is added by the dark. Which room plays which: `places` in data/audio/room_sounds.json.gz (tools/readings_sound.py place_of): the reading's place kind and the words of the room's name first, else the room's MUME flags in the map seed (RENT an inn; SHOP, FOOD_SHOP, WEAPON_SHOP, ARMOUR_SHOP a shop; STABLE, PET_SHOP a stable; the guild flags a guild; FERRY a quay). A place whose row has no file would be silent in its room.",
+ "_mobs": "FEAT.551: mob.<voice>.<moment> is a mob's cry on its swing (attack), when a blow lands on it (hurt) and when it dies (death), played at the mob by FightSounds; the voice comes from the mob's race (data/audio/mob_cries.json, MobVoices); a voice without a moment of its own takes its kind's by the event's prefix (mob.death.beast.bear plays mob.beast.death). A blow at the hard-blow threshold is a heavy hurt, mob.hurt.<voice>.heavy: the voice's hurt cry, louder, lower and never resting, until a voice has a heavy take of its own. mob.<voice>.notice is a mob turning on you, mob.<voice>.idle one near you now and then while you are in no fight; these two play only for a voice with a line of its own in reactions.txt, never its kind's. fight.arrow.fly is a missile between shooter and target from the shot until it lands (blow.fly.missile). fight.arrow.land is that missile's hit, at the target, in place of the plain piercing hit (blow.land.missile); not for a miss, a dodge, a parry or blows catching up. fight.death_you is the player's own death in a deathtrap and no other death (you.deathtrap): it plays only when MUME had named the room the player stands in and the map marks that room as a deathtrap.",
  "_skills": "FEAT.584: skill.* is a skill used in sight, played by SkillSounds from the typed fight events (bash, a dodged bash, backstab, rescue, flee, a missile weapon made ready, any skill started as skill.use.<name>, with its own row for hide, track, butcher, scalp, drain, push, corrupt and focus; a stage of one, or its end, as skill.use.<name>.<stage> and only where a row names it); the player's own with no place, another's at its figure.",
- "_things": "item.*, note.coins, note.eat and note.drink are things you handle, coins, and what you eat or drink (played when the command is observed), door.* the doors of your room, weather.thunder the clap of a flash in the sky, played by ThingSounds from CharItems.item_event, CharItems.command_observed, TradeState.deal_seen, DoorState.swung, DoorState.lock_turned and MapLighting.thundered. The matter in an event is the item category (or the metal words of armour) and the leaf or material of the baked door. A gate shutting and a portcullis have candidate recordings awaiting a verdict, and are played by door swings of that material."
+ "_things": "item.*, note.coins, note.eat and note.drink are things you handle, coins, and what you eat or drink (played when the command is observed), door.* the doors of your room, weather.thunder the clap of a flash in the sky, played by ThingSounds from CharItems.item_event, CharItems.command_observed, TradeState.deal_seen, DoorState.swung, DoorState.lock_turned and MapLighting.thundered. The matter in an event is the item category (or the metal words of armour) and the leaf or material of the baked door. A gate has one sound for opening and one for shutting; a portcullis has one for both ways."
 }
