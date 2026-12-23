@@ -49,3 +49,7 @@ Blockers / unverified: <explicit, or none>
 ## Cause and fix
 
 Landed with 2a4e1e1af6: fight_sounds.gd listed the words itself. It now asks AvatarState.of_word, the owner of those words. The landing gate did not pick test_audio_no_game_text for a change under src/runtime/audio, so the fault went through: the picker finds Python tests by the files they name, and this one reads a folder.
+
+## Validation
+
+test: tests/test_audio_no_game_text.py passes; tests/fight_sounds_smoke.gd (idle_checks) passes, every sleeping, stunned, dying or dead word silent.
