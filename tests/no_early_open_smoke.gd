@@ -258,9 +258,10 @@ func check_quit() -> void:
 	warmup.sentinel_key = "test|device"
 	warmup.pipeline_cache_file = cache
 	warmup.seal.settle_ms = 0
+	var save := func() -> void: FileAccess.open(cache, FileAccess.WRITE).store_string("compiled so far")
 	warmup.seal.trigger = func() -> void:
 		saves[0] += 1
-		FileAccess.open(cache, FileAccess.WRITE).store_string("compiled so far")
+		process_frame.connect(save, CONNECT_ONE_SHOT)
 	for frame: int in range(8):
 		await process_frame
 	check(warmup.holding_load(), "the pass still runs")
@@ -277,6 +278,7 @@ func check_quit() -> void:
 	check(not idle.keeps_compiled(), "a quit with no pass running waits for nothing")
 	idle.free()
 	DirAccess.remove_absolute(cache)
+	DirAccess.remove_absolute(WarmNote.path_of(stamp))
 	DirAccess.remove_absolute(folder)
 
 
@@ -303,18 +305,24 @@ func check_minimised_reveal() -> void:
 	var warmup: Probe = planted(clock)
 	await until_loaded(warmup)
 	var drawing: Array[bool] = [false]
+	var count: Array[int] = [1]
 	warmup.draws = func() -> bool: return drawing[0]
+	warmup.draw_count = func() -> int: return count[0]
+	warmup.draw_hidden = func() -> bool: return false
 	var piece := MeshInstance3D.new()
 	piece.set_meta(&"warm_kind", {"m": "no_early_open_kind"})
 	piece.visible = false
 	root.add_child(piece)
+	var shown_before: int = warmup.shown
+	let_pass(warmup, 1)
 	warmup.reveal(piece)
 	let_pass(warmup, COMPILE_S)
-	check(warmup.stage == ShaderWarmup.Stage.REVEAL and warmup.shown == 0 and not piece.visible and not warmup.capped,
-		"a kind is not shown, nor counted as shown, while the window is not drawn")
+	check(warmup.stage == ShaderWarmup.Stage.REVEAL and warmup.shown == shown_before and int(warmup.progress()["left"]) == 1 and not warmup.capped,
+		"a kind is not counted as shown while no frame is drawn")
 	drawing[0] = true
+	count[0] += 1
 	let_pass(warmup, 1)
-	check(warmup.shown == 1 and piece.visible and not warmup.capped, "it is, once it draws again")
+	check(warmup.shown == shown_before + 1 and not warmup.capped, "it is, once a frame was drawn")
 	root.remove_child(piece)
 	piece.free()
 	await let_go(warmup)
@@ -370,8 +378,12 @@ func check_minimised_wait() -> void:
 
 
 func check_words() -> void:
-	var said: String = StartupMonitor.waiting_words({"piece": "terrain", "piece_ms": 160000, "beside": 7})
-	check(said == "still compiling terrain and 7 more, 160 s so far; the game opens when it is done", "a long compile is said plainly: %s" % said)
+	var said: String = StartupMonitor.waiting_words({"piece": "water_crash", "piece_ms": 90000, "waited": 32})
+	check(said == "32 shaders compiling, 90 s so far; the game opens when they are done", "a batch's wait is blamed on no single shader: %s" % said)
+	var short: String = StartupMonitor.waiting_words({"piece": "water_crash", "piece_ms": 4200, "waited": 32})
+	check(short == "32 shaders compiling, 4.2 s", "nor is a short one: %s" % short)
+	var alone: String = StartupMonitor.waiting_words({"piece": "terrain", "piece_ms": 160000, "waited": 1})
+	check(alone == "still compiling terrain, 160 s so far; the game opens when it is done", "a shader waited for alone is named: %s" % alone)
 	check(StartupMonitor.waiting_words({"piece": "terrain", "piece_ms": 100}).is_empty(), "a short one is not")
 	var shot: Dictionary = {"stages": [{"id": "graphics", "name": "Compiling shaders", "done": 144, "total": 287, "elapsed_ms": 200000,
 		"waits": said}]}
