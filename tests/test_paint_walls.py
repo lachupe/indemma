@@ -44,7 +44,7 @@ class PaintWalls(unittest.TestCase):
 
     def test_a_flat_way_at_the_foot_of_one_wall_keeps_its_middle(self):
         for row, middle in ((ROW, (0,)), (ROW + 0.5, (0, 2))):
-            across = painted(lambda east, off: np.maximum(off - (row - ROW) * UNIT, 0.0) * 2.0, row)
+            across = painted(lambda east, off, row=row: np.maximum(off - (row - ROW) * UNIT, 0.0) * 2.0, row)
             for off in middle:
                 distance, half = across[off]
                 self.assertLess(distance, ROAD_EDGE, (row, off))
