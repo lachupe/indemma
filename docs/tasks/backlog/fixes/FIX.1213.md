@@ -5,16 +5,16 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "mume-9f"
+owner: "Bugfixing"
 verification: {"scenario": "A resumed package keeps every branch"}
 topic_plan: "self"
 fast_check: "test_land_package.py"
 deep_check: "tools/quick_gate.sh --landing"
 implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing", "mume-9f"]
 stage: "in-progress"
-branch: "fix/1213-1461-landing-1223"
+branch: "fix/1213-1461-landing-b-1223"
 worktree: "mume3d-bf-land2"
-assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "mume-9f", "machine": "archalpha", "worktree": "mume3d-bf-land2", "branch": "fix/1213-1461-landing-1223", "started": "2026-12-23T19:07:30Z"}
+assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-land2", "branch": "fix/1213-1461-landing-b-1223", "started": "2026-12-23T19:20:04Z"}
 ---
 
 # FIX.1213 — land_package --resume can drop a branch, and a failed bake step names its culprit from the wake reasons
