@@ -36,6 +36,12 @@ Broad Pier, is a deck (a quay of planks, the settle input's `deck_fronts` "wharf
 - The exceptions come from facts the rooms carry (terrain, deck, bridge), never from a list of rooms.
 - The release verify counts the dry plates holding sea (checks.py verify_dry_plates_sea, `dry_plates_sea`): 0, a defect on any.
 
+- Amended 2026-12-23 (FIX.1375, the Mapedit lead's decision): the land never reaches out across a side the user listed as open sea
+  (ADR 0499, "Special sides": 110563, 110700, 110704 and the other rows of the hand list; the user, 2026-10-04: "Shoreline rule is a
+  mistake and only exceptions should be treated differently"). The exception is that list of his, not a list of rooms of this rule's;
+  the room's own rectangle stays land. Across the side the sea keeps a wandering trace in its first texel, and the cut fades past the
+  side's ends.
+
 ## Why
 The rooms are MUME's walkable land; the sea of a heightmap fitted round them must not stand in them. One rule at the land stage
 fixes the classes every reader takes (the near land, the far tiles, the sea mask), where a shader change would fix one model's pad.
