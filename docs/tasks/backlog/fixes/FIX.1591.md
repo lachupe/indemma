@@ -6,46 +6,39 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "The roads of 117097 and 117063 run unbroken and at full width to the entrance of Bree's miniature and are the most worn track there"}
+topic_plan: "self"
+fast_check: "python3 -m unittest tests.test_town_roads"
+deep_check: "bake 7p and 7c, then pictures of 117097 and 117063"
 ---
 
 # FIX.1591 — The Old East Road stops in the grass before Bree's miniature (117097 east): a road that leads into a town runs up to its gate, as the most used track
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-23, on the picture of 117097: "The road in front of bree should not cut like that, it goes INTO the city. There will be the most used track of it"
+Outcome: a road the map marks, that is not hidden and leads into a site drawn as a miniature with a proven entrance, runs unbroken and at full width to that entrance; into a town it is the most worn track there. Unmarked, hidden and unproven ways stay as they are.
+Depends on: none (FEAT.691 owns the miniature, its hedge and gate)
+Constraints: the land's roads come from the bake's paint (7p) and their wear from the cover (7c); nothing at runtime; no new shader variant or sampler.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: new: way.into_town, bake/paint/site_roads.py:roads_into
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The road of 117097 runs unbroken and at full width to the opening of the west gate of Bree's hedge; the road of 117063 likewise to the ditch's outer lip on the east side.
+- The road into the town is more worn than the earth roads round it, muted, no painted stripe.
+- A changed row of the site moves the road's end with it.
+- No road is drawn to a hidden way, with Discovery on or off.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+- tests/test_town_roads.py (red on the old paint, green on the new).
+- After a bake of 7p and 7c: pictures of 117097 (`#view play-117097-h13:117097:orbit:0:0.7:46`) and 117063.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- The cause: painted_walks() dropped every walk that ends on a `level: "way"` pad; Bree's is one, so the two rooms were dead ends and their road ran out to a point.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
-
-## Order, the user 2026-12-23
-
-The user, on the street ground picture of 117097 (storage/topics/bree-finish/1223/shots/ground-pairs/117097.png), to the Graphics session: 'The road in front of bree should not cut like that, it goes INTO the city. There will be the most used track of it'. Seen: the two ruts of the road narrow and end at a point in the grass at the east side of 117097, about a room's length before the hedge of Bree's miniature. Map: 117097 Old East Road, ROAD, 'wide and frequently travelled by wagons, horses and feet', exit east (ROAD) to 117096 Under a Large Hedge, which lies in Bree's own space, then 117095 and the West Gate 117094. The same view shows it on main 4b883223d7, so FEAT.716 did not cause it. Class: every road that leads into a town drawn as a miniature; look at 117063 (Bree's other side) too. Beside FEAT.691 (House Kit: miniatures meet their entrances) and feat/bree-outer-line-1223 (hedge and west gate).
+Updated: 2026-12-23
+Branch fix/road-into-bree-1223; needs a bake before it shows.
