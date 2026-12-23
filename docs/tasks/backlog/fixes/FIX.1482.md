@@ -10,11 +10,12 @@ verification: {"test": "tests/test_rehearsal.py: two sessions' kept folders both
 topic_plan: "self"
 fast_check: "python3 -m unittest tests.test_rehearsal"
 deep_check: "tools/preflight.sh in a checkout without its models says not run"
-implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing"]
 stage: "in-progress"
 branch: "fix/1482-rehearsal-b-1223"
 worktree: "mume3d-bf-tools2"
 assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-tools2", "branch": "fix/1482-rehearsal-b-1223", "started": "2026-12-23T17:10:52Z"}
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing", "a DeepSeek and a Sonnet worker led by the Bugfixing session"]
+review: {"reviewer": "indemma-reviewer agent, fresh context, wrote none of it", "model": "opus", "day": "2026-12-23", "sha": "0afcb2c20dc6", "verdict": "land", "check": ["test_rehearsal.py"], "source": "<storage>/topics/bugfixing-1223/review-tools3.md; review started by the Bugfixing session, which led the builders", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
 ---
 
 # FIX.1482 — A kept or failed rehearsal deletes the folder another session kept, and a checkout without its models reads as a failed bake step
@@ -55,3 +56,14 @@ Implemented: nothing
 Validation: none
 Next action: refine and fix once FEAT.708 is on main
 Blockers / unverified: the list of models the steps open
+
+## Independent review 2026-12-23 · 0afcb2c20dc6 · indemma-reviewer agent, fresh context, wrote none of it
+
+- reviewer: indemma-reviewer agent, fresh context, wrote none of it
+- model: opus
+- day: 2026-12-23
+- sha: 0afcb2c20dc6
+- verdict: land
+- check: test_rehearsal.py
+- source: <storage>/topics/bugfixing-1223/review-tools3.md; review started by the Bugfixing session, which led the builders
+- recorded_by: 8b106d6d-3a5f-5385-ba46-db3b17e390f5
