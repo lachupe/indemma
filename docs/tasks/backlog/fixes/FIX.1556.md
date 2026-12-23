@@ -12,17 +12,17 @@ verification: {}
 # FIX.1556 — One of the guard tower's own walls draws from outside, at the East Gate (space_shell_smoke)
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
+Request: space_shell_smoke, red on the landed world of be9342e04f, twice (Tests role, 2026-12-23).
+Outcome: From outside, no inner wall of a miniature under its model is drawn; inside they are.
+Depends on: none
 Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
 
 Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- From 120219 none of space:guard-tower's own walls is drawn, before going in and after coming back (tests/space_shell_smoke.gd).
+- Inside the tower its walls are drawn.
 
 ## Validation
 

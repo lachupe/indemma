@@ -12,17 +12,16 @@ verification: {}
 # FIX.1580 — Room 10140 window holds six spaces no room wants (room_entrances_smoke red on main)
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
+Request: room_entrances_smoke, red on main c63e3ed04 (rented machine, 2026-12-23): 'room 10140 window holds six spaces no room wants'.
+Outcome: A settled window holds only the spaces its rooms, near or far, want.
+Depends on: none
 Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
 
 Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- At a portal room, a side-door room and a room inside a space, the settled window holds no space that no room it holds wants (tests/room_entrances_smoke.gd).
 
 ## Validation
 
