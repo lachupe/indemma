@@ -5,9 +5,14 @@ status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "mapedit-712"
 request_id: "1f2682ff2a83d0ff81f008132ca25b7d"
 requested_at: "2026-11-14T10:16:27Z"
+implementers: ["9202837a-7f98-4ace-89b0-73fb3700c7aa", "mapedit-712"]
+stage: "in-progress"
+branch: "claude/mapedit-712-8257bf"
+worktree: "mapedit-712-8257bf"
+assignment: {"session": "9202837a-7f98-4ace-89b0-73fb3700c7aa", "name": "mapedit-712", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mapedit-712-8257bf", "branch": "claude/mapedit-712-8257bf", "started": "2026-12-23T19:12:08Z"}
 ---
 
 # MAPEDIT.712 — exit to the north is just plain, non numenorean archway, without wall.
