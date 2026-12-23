@@ -8,8 +8,9 @@ renamed_from: []
 owner: "unassigned"
 verification: {}
 landed: "85c91d6479c1 2026-12-23"
+review: {"reviewer": "independent review agent of Laptop Stabilization", "model": "opus", "day": "2026-12-23", "sha": "83a012ad1dc2", "verdict": "land", "check": ["test_text_check.py"], "source": "fresh read-only review 2026-12-23 on origin/main 4b883223d7; named test passes there and fails without the fix", "landed": "85c91d6479c1 2026-12-23", "topic": {}, "recorded_by": "unregistered"}
 stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 name the builder with ticket_review.py attribute FEAT.727 --session=ID"
+stage_note: "Missing to close: the builder's name, to know the review is independent (ticket_review.py attribute FEAT.727 --session=NAME)"
 ---
 
 # FEAT.727 — One quick text check before a hand-over: lint, layers, paths, uids, tiers, facts and architecture counts in one tool
@@ -52,3 +53,14 @@ Blockers / unverified: <explicit, or none>
 ## Found 2026-12-22 (Big Stabilization)
 
 Turn storage/topics/stabilize-1221/quick.sh, layers.py and storage/coordinator/arch_quick.py into one tool in tools/, a few seconds, no Godot. Asked for by the coordinator 2026-12-22; it found four real faults in open branches on its first run. After the 13:00 bake.
+
+## Independent review 2026-12-23 · 83a012ad1dc2 · independent review agent of Laptop Stabilization
+
+- reviewer: independent review agent of Laptop Stabilization
+- model: opus
+- day: 2026-12-23
+- sha: 83a012ad1dc2
+- verdict: land
+- check: test_text_check.py
+- source: fresh read-only review 2026-12-23 on origin/main 4b883223d7; named test passes there and fails without the fix
+- recorded_by: unregistered
