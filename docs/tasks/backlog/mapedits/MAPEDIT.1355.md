@@ -5,9 +5,14 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "mapedit-1352"
 request_id: "f67c86a71c3e566e0767804b574b5132"
 requested_at: "2026-12-02T22:11:53Z"
+implementers: ["6bd2ed2f-cb51-4eaf-9630-40f07216241b", "mapedit-1352"]
+stage: "in-progress"
+branch: "claude/mapedit-1352-266b59"
+worktree: "mapedit-1352-266b59"
+assignment: {"session": "6bd2ed2f-cb51-4eaf-9630-40f07216241b", "name": "mapedit-1352", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mapedit-1352-266b59", "branch": "claude/mapedit-1352-266b59", "started": "2026-12-23T18:39:30Z"}
 ---
 
 # MAPEDIT.1355 — things are still floating. this rocks left and right of the entrance. THe entrance also has a huge s
