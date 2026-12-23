@@ -205,9 +205,20 @@ func check_hollows() -> void:
 			"%s: the room inside a massive tree does not cut its crown: %s" % [id, heights])
 		if not stood.is_empty():
 			stood[0].get_parent().get_parent().queue_free()
-	var bridges: Array = catalogue.rooms.keys().filter(func(id: String) -> bool:
-		return BakedRooms.flag(catalogue, id, "bridge") and not BakedRooms.flag(catalogue, id, "aloft") and TreeStand.held_by_tree(catalogue, id))
-	check(bridges.is_empty(), "A bridge between trees keeps the crowns under it: %s" % [bridges])
+	var spans: Array = []
+	var flets: Array = []
+	for id: String in catalogue.rooms.keys():
+		var look: Dictionary = BakedRooms.record(catalogue, id, "look")
+		if not TypedRead.flag(look, "up_a_tree") or not BakedRooms.flag(catalogue, id, "bridge") or BakedRooms.flag(catalogue, id, "aloft"):
+			continue
+		var kinds: Array = TypedRead.arr(look, "add").map(func(name: Variant) -> String: return PropNames.kind_of(str(name)))
+		if kinds.is_empty() or kinds.any(func(kind: String) -> bool: return kind != "bridge_cross"):
+			if TreeStand.held_by_tree(catalogue, id):
+				spans.append(id)
+		elif not TreeStand.held_by_tree(catalogue, id):
+			flets.append(id)
+	check(spans.is_empty(), "A room that is itself a rope bridge keeps the crowns under it: %s" % [spans])
+	check(flets.is_empty(), "A flet that bridges leave from holds its tree: %s" % [flets])
 
 func check_drawn() -> void:
 	var great_oak := func(id: String, item: Dictionary) -> bool:
