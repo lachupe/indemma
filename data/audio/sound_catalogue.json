@@ -702,9 +702,7 @@
    "loop": false,
    "status": "chosen",
    "files": [
-    "fight/death_you_1.ogg",
-    "fight/death_you_2.ogg",
-    "fight/death_you_3.ogg"
+    "fight/death_you_1.ogg"
    ],
    "bus": "world",
    "priority": 5,
@@ -2408,16 +2406,14 @@
    "loop": true,
    "status": "chosen",
    "files": [
-    "places/stable_1.ogg",
-    "places/stable_2.ogg",
-    "places/stable_3.ogg"
+    "places/stable.ogg"
    ],
    "bus": "ambience",
    "priority": 1,
    "spatial": "2d",
    "fade_s": 3.0,
    "gain_db": -9.0,
-   "source": "https://freesound.org/s/208063/ and https://freesound.org/s/574094/",
+   "source": "https://freesound.org/s/574094/ and https://freesound.org/s/400702/ and https://freesound.org/s/776155/",
    "licence": "CC0"
   },
   "place.barracks": {
@@ -2881,9 +2877,7 @@
    "loop": false,
    "status": "chosen",
    "files": [
-    "points/frogs_1.ogg",
-    "points/frogs_2.ogg",
-    "points/frogs_3.ogg"
+    "points/frogs_1.ogg"
    ],
    "bus": "ambience",
    "priority": 2,
@@ -2896,7 +2890,7 @@
     8.0,
     40.0
    ],
-   "source": "https://freesound.org/s/710246/ and https://freesound.org/s/482117/ and https://freesound.org/s/426462/",
+   "source": "https://freesound.org/s/710246/",
    "licence": "CC0"
   },
   "pt.hiss": {
@@ -4680,8 +4674,7 @@
    "status": "chosen",
    "files": [
     "door/gate_close_1.ogg",
-    "door/gate_close_2.ogg",
-    "door/gate_close_3.ogg"
+    "door/gate_close_2.ogg"
    ],
    "gain_db": -3.0,
    "loop": false,
@@ -4694,17 +4687,15 @@
    "spatial": "3d",
    "unit_size": 4.0,
    "max_distance": 40.0,
-   "variants": 3,
-   "source": "https://freesound.org/s/740351/ and https://freesound.org/s/263532/ and https://freesound.org/s/274767/",
+   "variants": 2,
+   "source": "https://freesound.org/s/740351/ and https://freesound.org/s/263532/",
    "licence": "CC0"
   },
   "door.portcullis": {
    "what": "a portcullis on its chains, up or down",
    "status": "chosen",
    "files": [
-    "door/portcullis_1.ogg",
-    "door/portcullis_2.ogg",
-    "door/portcullis_3.ogg"
+    "door/portcullis_1.ogg"
    ],
    "gain_db": -3.0,
    "loop": false,
@@ -4717,8 +4708,8 @@
    "spatial": "3d",
    "unit_size": 4.0,
    "max_distance": 40.0,
-   "variants": 3,
-   "source": "https://freesound.org/s/529393/ and https://freesound.org/s/832096/",
+   "variants": 1,
+   "source": "https://freesound.org/s/529393/",
    "licence": "CC0"
   },
   "door.stone": {
@@ -5044,19 +5035,18 @@
    "status": "chosen",
    "files": [
     "mob/troll_notice_1.ogg",
-    "mob/troll_notice_2.ogg",
-    "mob/troll_notice_3.ogg"
+    "mob/troll_notice_2.ogg"
    ],
    "bus": "world",
    "priority": 3,
    "spatial": "3d",
    "band": "wide",
-   "variants": 3,
+   "variants": 2,
    "random_pitch": 1.04,
    "gain_db": -6.0,
    "cooldown_s": 0.3,
    "max_instances": 2,
-   "source": "https://opengameart.org/content/big-scary-troll-sounds and https://freesound.org/s/222523/",
+   "source": "https://opengameart.org/content/big-scary-troll-sounds",
    "licence": "CC0",
    "unit_size": 4.0,
    "max_distance": 40.0
@@ -5066,20 +5056,18 @@
    "loop": false,
    "status": "chosen",
    "files": [
-    "mob/troll_idle_1.ogg",
-    "mob/troll_idle_2.ogg",
-    "mob/troll_idle_3.ogg"
+    "mob/troll_idle_1.ogg"
    ],
    "bus": "world",
    "priority": 3,
    "spatial": "3d",
    "band": "wide",
-   "variants": 3,
+   "variants": 1,
    "random_pitch": 1.04,
    "gain_db": -12.0,
    "cooldown_s": 0.3,
    "max_instances": 2,
-   "source": "https://opengameart.org/content/big-scary-troll-sounds and https://freesound.org/s/650592/",
+   "source": "https://opengameart.org/content/big-scary-troll-sounds",
    "licence": "CC0",
    "unit_size": 4.0,
    "max_distance": 40.0
@@ -5090,19 +5078,18 @@
    "status": "chosen",
    "files": [
     "mob/wolf_notice_1.ogg",
-    "mob/wolf_notice_2.ogg",
-    "mob/wolf_notice_3.ogg"
+    "mob/wolf_notice_2.ogg"
    ],
    "bus": "world",
    "priority": 3,
    "spatial": "3d",
    "band": "wide",
-   "variants": 3,
+   "variants": 2,
    "random_pitch": 1.04,
    "gain_db": -6.0,
    "cooldown_s": 0.3,
    "max_instances": 2,
-   "source": "https://freesound.org/s/472401/ and https://freesound.org/s/429123/",
+   "source": "https://freesound.org/s/472401/",
    "licence": "CC0",
    "unit_size": 4.0,
    "max_distance": 40.0
@@ -5112,20 +5099,18 @@
    "loop": false,
    "status": "chosen",
    "files": [
-    "mob/beast_idle_1.ogg",
-    "mob/beast_idle_2.ogg",
-    "mob/beast_idle_3.ogg"
+    "mob/beast_idle_1.ogg"
    ],
    "bus": "world",
    "priority": 3,
    "spatial": "3d",
    "band": "wide",
-   "variants": 3,
+   "variants": 1,
    "random_pitch": 1.04,
    "gain_db": -12.0,
    "cooldown_s": 0.3,
    "max_instances": 2,
-   "source": "https://freesound.org/s/342203/ and https://freesound.org/s/844096/ and https://freesound.org/s/763026/",
+   "source": "https://freesound.org/s/763026/",
    "licence": "CC0",
    "unit_size": 4.0,
    "max_distance": 40.0
@@ -5157,20 +5142,18 @@
    "loop": false,
    "status": "chosen",
    "files": [
-    "fight/arrow_land_1.ogg",
-    "fight/arrow_land_2.ogg",
-    "fight/arrow_land_3.ogg"
+    "fight/arrow_land_1.ogg"
    ],
    "bus": "world",
    "priority": 4,
    "spatial": "3d",
    "band": "low-mid",
-   "variants": 3,
+   "variants": 1,
    "random_pitch": 1.05,
    "gain_db": -6.0,
    "cooldown_s": 0.2,
    "max_instances": 2,
-   "source": "https://freesound.org/s/534956/ and https://freesound.org/s/675822/ and https://freesound.org/s/521242/",
+   "source": "https://freesound.org/s/675822/",
    "licence": "CC0",
    "unit_size": 4.0,
    "max_distance": 40.0
@@ -5180,9 +5163,7 @@
    "loop": false,
    "status": "chosen",
    "files": [
-    "points/owl_1.ogg",
-    "points/owl_2.ogg",
-    "points/owl_3.ogg"
+    "points/owl_1.ogg"
    ],
    "bus": "ambience",
    "priority": 2,
@@ -5195,7 +5176,7 @@
     30.0,
     90.0
    ],
-   "source": "https://freesound.org/s/528623/ and https://freesound.org/s/450214/ and https://freesound.org/s/871239/",
+   "source": "https://freesound.org/s/450214/",
    "licence": "CC0"
   }
  },
