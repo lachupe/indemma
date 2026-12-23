@@ -5,11 +5,17 @@ status: "open"
 priority: "P1"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "c330392c-783d-5c80-969b-fa34620089c6"
 verification: {"test": "The page holds the listed views and no provider, account, limit or token usage reading"}
 topic_plan: "self"
 fast_check: "tests/test_status_page.py"
 deep_check: "tests/test_status_page.py, test_status_board.py, test_status_accept.py, test_status_topic.py"
+implementers: ["c330392c-783d-5c80-969b-fa34620089c6"]
+stage: "handed-over"
+branch: "feat/board-views-742-1223@527b2a04c9"
+worktree: "mume3d-boardviews"
+stage_note: "contains feat/machine-slots-board-1223 (FEAT.741): lands after it"
+assignment: {"session": "c330392c-783d-5c80-969b-fa34620089c6", "name": "c330392c-783d-5c80-969b-fa34620089c6", "machine": "archalpha", "worktree": "mume3d-boardviews", "branch": "feat/board-views-742-1223@527b2a04c9", "started": "2026-12-23T23:13:32Z"}
 ---
 
 # FEAT.742 — Status board: only machines, queues, landings, tracks, tickets, decisions and sessions; provider and limit info goes
@@ -24,14 +30,16 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- No provider, account or session-limit reading on the page; the Token usage page stays, with the board's header and a working Back.
+- Overview: machines, then ticket states (fix, perf, map edit, bake), then the topics being worked on, then session counts.
+- Landings: tickets, the normal and the bake queue side by side (next bake, waiting), the machines with what runs where, then what landed.
+- For you holds only what needs the user; a message is written in a popup; priorities are set on the Topics tab only.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Test-only proof (Python page and tools, no Godot): test_status_page.py, test_status_board.py, test_status_accept.py, test_status_topic.py,
+test_status_landings.py, test_status_providers.py, test_status_workers.py, test_landing_kind.py, test_layout_editor_server.py.
+The page was also looked at in a browser, desktop and phone width (storage/status-page-742/).
 
 ## Decisions and evidence
 
@@ -56,3 +64,11 @@ The user, 2026-12-23: "Proposals as well remove codex etc CLI and session limits
 ## Priorities and what is worked on 2026-12-23
 
 The user, 2026-12-23: "Allow me to edit priorities, but this functionality belongs to the topics tab I guess i need overview WHAT is being worked on, not which sessions work on what, right." So: the overview's main list is the WORK, grouped by track and topic: each ticket in work once, with its title, its state (being coded, testing, waiting for a gate, waiting to land, baking, waits on the user) and since when. The state comes from the runs, queues and landings (FEAT.741's records), not from what a session says. A session or worker is a small detail on the ticket's line, never the heading. This replaces "sessions and workers as the overview shows them now" as the ordering; sessions with no ticket stay as one short line at the end. Priorities are edited in the topics tab only: the P0 P1 P2 P3 buttons go from the other views, which show the priority as plain text.
+
+## The second list 2026-12-23
+
+The user gave a layout list to session "Orga Small" after the request above, then chose this ticket's branch: "Implement the things i gave orga
+session as well". Words: storage/status-page-742/users-words-orga.md. Where they differ the later list holds, so the Token usage page stays
+(provider and session limits stay gone). Queue layout: "Keep bake queue separate from the normal queue. normal and bake queues next to each
+other. Bake split in two parts - waiting and next bake. Then machines with what is running where. And then landed list." Then: "On the overview
+page, pull the tickets states above". Open: what "Proposals as well" asks for (asked 2026-12-23); "needs my input" among blockers is a text rule.
