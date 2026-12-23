@@ -6736,7 +6736,7 @@
   },
   {
    "id": "group.leader",
-   "sees": "who leads the player's group (GroupState.leader_id): MMapper's groupLeader first (MUME's group sentences, FEAT.681), and where it says there is no group (a leave or disband) nobody leads at once, which counts as not known; else MMapper.Char.Followers leader; either names the player (you) or the member of that name; where neither names anybody of the group, a member's own GMCP leader flag; 0 while nobody is known to lead, and then nothing guesses one from the list's order: Assist names no leader (GroupState.leader_member is empty, so with nobody picked nothing is offered or sent) and the frames treat the group as led by nobody",
+   "sees": "who leads the player's group (GroupState.leader_id): MMapper's groupLeader first (MUME's group sentences, FEAT.681), and where it says there is no group (a leave or disband) nobody leads at once, which counts as not known; only when groupLeader is absent does MMapper.Char.Followers leader speak (it is never consulted while groupLeader is present); whichever speaks names the player (you) or the member of that name; where it names nobody of the group, a member's own GMCP leader flag; 0 while nobody is known to lead, and then nothing guesses one from the list's order: Assist names no leader (GroupState.leader_member is empty, so with nobody picked nothing is offered or sent) and the frames treat the group as led by nobody",
    "stage": "game runtime",
    "owner": "src/runtime/session/group_state.gd:leader_id",
    "record": "",
@@ -6774,7 +6774,7 @@
    "mirrors": [],
    "forbid": [
     {
-     "pattern": "\"group (%s|me\")|\"group \" *\\+",
+     "pattern": "(?:[\"']group [\\w%{])|(?:[\"']group [\"']\\s*\\+)|(?:\\bstr\\(\\s*[\"']group [\"'])|(?:[\"']group[\"']\\s*\\+)|(?:\\.(?:join|format)\\([^\\n]*[\"']group[\"'])",
      "paths": [
       "src/**/*.gd"
      ],
@@ -6782,7 +6782,14 @@
       "src/runtime/session/group_state.gd"
      ],
      "known": [],
-     "removed_by": "FEAT.482 (every group command built by GroupState)"
+     "removed_by": "FEAT.482 (every group command built by GroupState)",
+     "sample": [
+      "const COMMAND: String = 'group %s remove'",
+      "var command: String = str(\"group \", word)",
+      "var command: String = \"group {0}\".format(word)",
+      "var command: String = \" \".join([\"group\", word])",
+      "var command: String = \"group\" + \" \" + word"
+     ]
     }
    ],
    "guards": [
