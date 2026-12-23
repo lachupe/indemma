@@ -878,9 +878,9 @@ def modules(P, g, rec, ground, gaps=(), split=frozenset(), ceded=()):
                 out.append(piece(P, g, lining_name(lfile), LINING, u, v, width * stretch * fit, tall, face_yaw + lk * math.pi + lean, looks[lk],
                                  lrng.randrange(SHADES) if rock[lface] and not hewn else 1 + lrng.randrange(3), foot, lifted, 1.0))
     if door_mesh(rec, g.key) and (WAY_ROLES[way["piece"]] != "kit_door" or fr.walled_both_sides(out, g.L / 2.0)):
-        out.append(way_piece(P, g, rec, ground, looks, face_yaw, way))
+        out.append(into_course(g, way_piece(P, g, rec, ground, looks, face_yaw, way), out))
     if blind and fr.walled_both_sides(out, g.L / 2.0):
-        out.append(way_piece(P, g, rec, ground, looks, face_yaw, blind, True))
+        out.append(into_course(g, way_piece(P, g, rec, ground, looks, face_yaw, blind, True), out))
     if not hewn and not tiered and not way and not blind and not gaps and not ceded:
         out += seams(P, g, ground, looks, face_yaw, [k for k in ("a", "b") if rock[k] and not faces[k].get("rock_behind")])
     return out
@@ -946,6 +946,19 @@ def run(P, g, file, high, look, yaw, ground, gaps, seed):
     return out
 
 
+def into_course(g, door, ps):
+    middle = g.L / 2.0
+    course = [p for p in ps if p.role == KIT]
+    nearest = (max((p.u for p in course if p.u <= middle), default=None), min((p.u for p in course if p.u >= middle), default=None))
+    beside = [p for p in course if p.u in nearest]
+    if beside and all(p.lift > 0.0 for p in beside):
+        wall = min(beside, key=lambda p: p.z)
+        door.z = model_floor.seated(door.mesh[4:], wall.z, wall.z + TIER_SINK)
+        door.lift, door.v, door.moved = wall.lift, door.v + wall.v, wall.v
+        door.x, door.y = g.xy(door.u, door.v)
+    return door
+
+
 def chosen_face(rec):
     """The face whose room the way's piece is built for: the outer face of an inside-partner pair, else a cave's (its rock is the side's),
     else a building's, else a: "a" or "b"."""
@@ -985,28 +998,28 @@ def fit_of(rec, key, file, blind=False):
     return doorway_fit(file, span[near], span[near] if blind else span["b" if near == "a" else "a"])
 
 
-def into_rooms(rec, key, lo, hi):
-    """{face: how far the slice `lo` to `hi` (the model's own z) of the doorway's piece in kit way `rec` stands into that face's room}, under 0 where it
-    stays on the other side of the line; None for a way with no piece."""
+def moved_in(ps):
+    return next((p.moved for p in ps if p.role in ("kit_door", "kit_mouth")), 0.0)
+
+
+def into_rooms(rec, key, lo, hi, moved=0.0):
     name = door_mesh(rec, key)
     if not name:
         return None
     scale, shift = fit_of(rec, key, name[4:])
     near = chosen_face(rec)
+    shift += moved if near == "a" else -moved
     return {near: round(-(lo * scale + shift), 3), "b" if near == "a" else "a": round(hi * scale + shift, 3)}
 
 
-def reach_of(rec, key):
-    """{face: how far the doorway piece laid in kit way `rec` stands into that face's room}, None for a way with no piece."""
+def reach_of(rec, key, moved=0.0):
     name = door_mesh(rec, key)
-    return {f: max(0.0, v) for f, v in into_rooms(rec, key, *across_box(name[4:])).items()} if name else None
+    return {f: max(0.0, v) for f, v in into_rooms(rec, key, *across_box(name[4:]), moved).items()} if name else None
 
 
-def jambs_of(rec, key):
-    """{face: how far the jambs of the doorway in kit way `rec` stand into that face's room} (its measured opening's depth, WayOpening, on the piece as
-    laid): where a leaf shut in it has its face to that room; None for a way with no piece or no measured depth."""
+def jambs_of(rec, key, moved=0.0):
     half = float(((rec.get("doorway") or {}).get("opening") or {}).get("depth") or 0.0) / 2.0
-    return into_rooms(rec, key, -half, half) if half else None
+    return into_rooms(rec, key, -half, half, moved) if half else None
 
 
 def door_mesh(rec, key):

@@ -15,6 +15,7 @@ import numpy as np
 
 from bake.room_rules import wall_kits  # noqa: E402
 from bake.coarse_plan import plan_world as pw
+from bake.shared import surface_rank
 from bake.shared.grid import CELL_UNITS as CELL
 from bake.side_pieces import side_compose as sc
 from bake.side_pieces import side_kits as sk
@@ -998,6 +999,77 @@ class DrawnLookGate(unittest.TestCase):
     def test_a_built_look_gate_keeps_its_name(self):
         rec = {"doorway": {"file": "look/earth/gate", "drawn": "", "piece": "gate"}}
         self.assertEqual(sk.door_mesh(rec, "1:north|2:south"), "kit:look/earth/gate")
+
+
+class DoorwayBesideItsCourse(unittest.TestCase):
+    def gate(self, edge_of, fn):
+        rooms, edges = house_map()
+        at = next(i for i, e in enumerate(edges) if e["key"] == edge_of)
+        edges[at] = dict(edges[at], kind="opening", way_kind="open", discovery={"secret": False}, exit_a=True, exit_b=True,
+                         doorway={"piece": "gate", "file": "dungeonkit/gate", "family": "worked", "opening": dict(OPENING, depth=0.9)})
+        composed, result = laid(rooms, edges, ground_of(fn))
+        ps = result["pieces"][edge_of]
+        doors, walls = [p for p in ps if p.role == "kit_door"], [p for p in ps if p.role == sk.KIT]
+        self.assertEqual(len(doors), 1)
+        self.assertTrue(walls)
+        door = doors[0]
+        _, shift = sk.fit_of(composed["sides"][edge_of], edge_of, door.mesh[4:])
+        self.result, self.laid = result, (composed, result)
+        return door, walls, shift
+
+    def leaf_in(self, edge_of, side, fn):
+        door, _, _ = self.gate(edge_of, fn)
+        rows = {edge_of: {"key": edge_of, "faces": {"a": {"room": edge_of.split(":")[0], "dir": side}}}}
+        answers = sp.face_walls(self.result, [], rows, {})[0]
+        return door, answers[edge_of]["faces"]["a"]["near"]
+
+    def test_beside_the_lifted_course_alone_it_takes_that_courses_foot_and_offset(self):
+        door, walls, shift = self.gate("h:north|", lambda X, Y: np.where(Y > 0.5 * CELL, 0.0, 10.0))
+        self.assertTrue(all(w.lift > 0.0 for w in walls), "the made side has no lower course")
+        self.assertEqual({w.z for w in walls}, {door.z})
+        for wall in walls:
+            self.assertAlmostEqual(door.v - wall.v, shift, places=3)
+            self.assertNotEqual(wall.v, 0.0)
+
+    def test_the_leafs_place_in_the_doorway_moves_with_it(self):
+        level, level_near = self.leaf_in("h:north|", "north", lambda X, Y: 10.0 + 0.0 * X)
+        stepped, stepped_near = self.leaf_in("h:north|", "north", lambda X, Y: np.where(Y > 0.5 * CELL, 0.0, 10.0))
+        moved = abs(stepped.v - level.v)
+        self.assertGreater(moved, 0.0)
+        self.assertAlmostEqual(stepped_near - level_near, moved, places=3)
+
+    def test_between_two_level_rooms_it_keeps_its_place(self):
+        door, walls, shift = self.gate("f:east|h:west", lambda X, Y: 10.0 + 0.0 * X)
+        self.assertEqual((door.z, door.lift), (10.0, 0.0))
+        self.assertAlmostEqual(abs(door.v), abs(shift), places=3)
+        self.assertEqual({w.v for w in walls}, {0.0})
+
+    def test_where_a_lower_course_stands_beside_it_it_keeps_the_line(self):
+        door, walls, shift = self.gate("h:north|", lambda X, Y: np.where(Y > 0.5 * CELL, 20.0, 10.0))
+        self.assertTrue(any(w.lift == 0.0 for w in walls), "the made side has a lower course")
+        self.assertEqual(door.lift, 0.0)
+        self.assertAlmostEqual(abs(door.v), abs(shift), places=3)
+
+
+    def test_a_gate_with_its_own_floor_is_seated_on_the_floor_the_course_stands_for(self):
+        over = lambda X, Y: np.where(Y > 0.5 * CELL, 0.0, 10.0)
+        with mock.patch.object(sk.model_floor, "own_floor", return_value=[0.35, 0.37]):
+            door, walls, _ = self.gate("h:north|", over)
+        self.assertAlmostEqual(door.z + 0.37, 10.0 + surface_rank.offset(sk.model_floor.LAYER), places=4)
+        self.assertNotAlmostEqual(door.z, walls[0].z, places=3)
+        self.assertEqual(door.lift, walls[0].lift)
+
+    def test_the_bay_in_front_of_a_moved_gate_reaches_as_far_as_the_gate(self):
+        door, _, _ = self.gate("h:north|", lambda X, Y: np.where(Y > 0.5 * CELL, 0.0, 10.0))
+        composed, result = self.laid
+        key = "h:north|"
+        rec, g = composed["sides"][key], result["geos"][key]
+        home = {key: {"geos": result["geos"]}}
+        faces = {"a": {"room": "h", "dir": "north"}}
+        gap = {key: [0.0, 4.0, "portal", "", {"frame": "none"}]}
+        bays = sp.own_bays(key, faces, result["pieces"], {key: dict(rec, blocker=sk.KIT)}, home, gap)
+        self.assertEqual(bays["a"]["reach"], sp.kit_across(rec, key, g, "north", door.moved)["reach"])
+        self.assertNotEqual(bays["a"]["reach"], sp.kit_across(rec, key, g, "north")["reach"])
 
 
 class DoorwayInItsWall(unittest.TestCase):
