@@ -150,12 +150,12 @@ static func around_secrets(bytes: PackedByteArray, size: int, start: int, end: i
 	var first: int = bytes.size()
 	var last: int = 0
 	for instead: String in [Inspector.PASS_PHRASE, Inspector.ACCOUNT]:
-		var sign: PackedByteArray = instead.to_utf8_buffer()
-		var at: int = WireBytes.place_of(bytes, sign, 0)
+		var placeholder: PackedByteArray = instead.to_utf8_buffer()
+		var at: int = WireBytes.place_of(bytes, placeholder, 0)
 		while at >= 0:
 			first = mini(first, at)
-			last = maxi(last, at + sign.size())
-			at = WireBytes.place_of(bytes, sign, at + sign.size())
+			last = maxi(last, at + placeholder.size())
+			at = WireBytes.place_of(bytes, placeholder, at + placeholder.size())
 	var moved: int = bytes.size() - size
 	if last == 0:
 		return []
