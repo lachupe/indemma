@@ -462,6 +462,7 @@ func apply(room: String, entry: Dictionary, select_item: String) -> void:
 	var previous: Dictionary = ctx.overlay().room_entry(room)
 	var names: Array[String] = ctx.overlay().room_props(ctx.catalogue(), room)
 	ctx.overlay().set_room_entry(room, entry)
+	ctx.window().forget_wall_facts([room])
 	if moves_room(previous, entry):
 		ctx.window().rebuild_rooms([room])
 	elif stays_in_room(previous, entry):

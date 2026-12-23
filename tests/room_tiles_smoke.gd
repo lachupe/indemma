@@ -39,6 +39,7 @@ func run() -> void:
 		return (looks.get(id, {}) as Dictionary).duplicate(true)
 	columns_hold_changed_rooms()
 	finds_change_the_facts()
+	overlay_edit_remakes_kept_facts()
 	round_trip(chosen, "room_tiles")
 	own_data_moves_its_room_only(chosen.keys())
 	local_dressing_keeps_its_stamp_between_storeys("7")
@@ -374,6 +375,25 @@ func finds_change_the_facts() -> void:
 	walls_answer(fill, ids, "once the secret door is found", map)
 	policy.configure(map, {}, false)
 	walls_answer(fill, ids, "with Discovery off", map)
+
+func overlay_edit_remakes_kept_facts() -> void:
+	var map: MapCatalogue = secret_corridor()
+	var edits := MapOverlay.new()
+	OverlayMerge.load_files(edits, [], null, false)
+	var fill := RoomFill.new()
+	fill.prepare_walls = true
+	var ids: Array = map.rooms.keys()
+	walls_answer(fill, ids, "before an overlay edit", map)
+	var before: String = flat_facts(fill.shell_facts(map, edits, "2", null))
+	var far_before: String = flat_facts(fill.shell_facts(map, edits, "4", null))
+	for deck: bool in [true, false, true]:
+		edits.set_room_entry("2", {"props": [{"prop": "bridge@north", "origin": "words", "evidence": "test"}]} if deck else {})
+		fill.forget_closures(map, ["2"] as Array[String])
+		for id: String in ids:
+			check_eq(flat_facts(fill.shell_facts(map, edits, id, null)), flat_facts(ShellFacts.of(map, edits, id, null)),
+				"%s: after the overlay edit (deck %s) the kept facts equal the ones made on demand" % [id, deck])
+		check_eq(flat_facts(fill.shell_facts(map, edits, "2", null)) != before, deck, "the deck shows its arms only while it stands (deck %s)" % deck)
+	check_eq(flat_facts(fill.shell_facts(map, edits, "4", null)), far_before, "a room away from the edit keeps its facts")
 
 func some_walls(kind: String, across: String) -> RoomWalls:
 	var made := RoomWalls.new()
