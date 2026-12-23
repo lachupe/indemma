@@ -512,7 +512,7 @@ def solve(inputs, descs, hold, side_facts, say=print, water_levels=None, orders=
                 # steps down, below): the bank stands over it however far the story's floor lay under, hard
                 ineq.append((l_, w_, BANK_OVER, "bank over the sea", 1e6))
                 sea_banks += 1
-            elif under <= BANK_RAISE_MOST:
+            elif under <= BANK_RAISE_MOST and rooms[l_].get("space") not in entered:
                 ineq.append((l_, w_, BANK_OVER, "bank over water", BANK_WEIGHT_MOST))
                 banks += 1
     rep["banks_over_water"] = banks
