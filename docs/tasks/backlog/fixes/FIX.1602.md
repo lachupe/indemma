@@ -12,23 +12,22 @@ verification: {}
 # FIX.1602 — Rooms of the map without an area have no region and are drawn in ordinary country colours
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: the finding below (review of FIX.1554). The Graphics session chose option A on 2026-12-23; whether it goes into the bake is asked of the user separately.
+Outcome: the open-world rooms without an area whose exits reach one region, and whose words fit it, carry a `region` entry in `data/overlays/regions.json`. No rule in code, no `area` invented. Rooms inside instances and unclear rooms stay as they are.
+Depends on: a bake.
+Constraints: an entry in `layout_hand.json` still wins; a room's words win over its neighbours.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- After the bake, rooms 111352, 112278, 112361 and 112375 have the look of the Mirkwood rooms beside them.
+- Every region entry of this ticket is on a room without an area and names the one region its exits reach.
+- An entry in `layout_hand.json` still wins over it.
+- Rooms whose words say otherwise (107233, 109082, 111765, 111955, 112377 and others in the findings) have no region.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+- `python3 tests/test_rooms_without_region.py`
+- After the bake: before and after pictures of the places named in `storage/topics/bree-finish/1223/rooms-without-region.md`.
 
 ## Decisions and evidence
 
