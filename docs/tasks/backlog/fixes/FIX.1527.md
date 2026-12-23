@@ -22,8 +22,8 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- In the baked world the floor of 93651 is its slab's, about 2.10, not the river bed's 0.28 (heights in the world's records; height_invariants_smoke, red for this room before the bake, is green).
+- No other room's floor moves by this rule.
 
 ## Validation
 

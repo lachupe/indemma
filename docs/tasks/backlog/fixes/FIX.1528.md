@@ -21,8 +21,7 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- way_object_rows_smoke is green with the gates of 3373 north and 3855 south, whose row it reads with the portcullis the game hangs there.
 
 ## Validation
 
