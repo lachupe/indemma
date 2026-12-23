@@ -60,3 +60,7 @@ Test: tests/room_entrances_smoke.gd. Red on main c63e3ed04 (source A: full suite
 ## Cause 2026-12-23
 
 A race in the test, not in the window. The window keeps a far room's spaces until MapWindow.follow_far() has renewed the far rooms, on a later frame; the smoke waited for drawn_whole(), which does not wait for that, where settled() does (not _far_stale). On a quick machine the last place's six spaces were still held. Already mended by 5a1699d21b on fix/print-room-surround-1223 @ afdae6206c (FIX.1583, reviewed, handed over, in land/small-fixes-1223): the smoke waits for settled(). Main 40913fddfe ran green once, red on other runs: it depends on timing. Nothing is built here; closes when that branch lands.
+
+## Proof 2026-12-23
+
+room_entrances_smoke green on fix/print-room-surround-1223 @ afdae6206c (rented machine, storage/rented/results/fix-print-room-surround-1223-1223-211944-2975312 on arch), the reviewed tip that waits to land.
