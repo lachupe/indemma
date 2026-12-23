@@ -132,3 +132,7 @@ The commands for the pictures and the FPS (every option read in the code of the 
 ## Verification 2026-12-23: failed
 
 The landing 4b3e58667068 names it in a `Fixes:` trailer, but its rooms (21662 7285 8937) printed the same before and after the package (tools/room_changes.py show FIX.1502): an unchanged room cannot pass, so it is open again.
+
+## Note 2026-12-23
+
+The section 'Verification 2026-12-23: failed' is void: the automatic room check counted unchanged rooms of a landing that baked nothing (FIX.1571, repaired). The change is on main since b93a4a6085cf. The independent review of 2026-12-22 stands as written above. Still open: the look and the frame rate in play.
