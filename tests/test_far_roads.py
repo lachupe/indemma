@@ -1,5 +1,5 @@
-"""A secondary road of the map is a whole line on every far level (BAKE.186): the land shader's own road lines are worked
-out over the baked classes and over a made-up road one class texel wide.
+"""A secondary road of the map is a whole, narrow line on every far level, and keeps its look on the near ones (BAKE.186):
+the land shader's own road functions are worked out over the baked classes and over a made-up road one class texel wide.
 
     python3 -m unittest tests.test_far_roads
 """
@@ -14,15 +14,23 @@ import zlib
 
 import numpy as np
 
+from bake.far import far_levels
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SHADER = os.path.join(ROOT, "src/shared/world/shaders/world_terrain_body.gdshaderinc")
 WORLD = os.path.join(ROOT, "data", "world")
 CLASS_UNITS = 8.0
 FAR_TEXELS = (2, 8, 32)
-SEEN = 0.25
-GAPS_AT_MOST = 0.02
+NEAR_TEXEL = 0.5
+NEAR_LIMITS = (0.3, 0.6)
+SEEN = 0.19
+GAPS_AT_MOST = 0.01
+WIDTH_AT_MOST = {2: 10.0, 8: 14.0, 32: 40.0}
+STEP_IN_WIDTH_AT_MOST = 2.0
 CONSTANT = re.compile(r"^const float (\w+) = ([\d.]+);$", re.M)
-ROAD_LINE = re.compile(r"^\tfloat (road_thin|road_class) = ([^;]+);$", re.M)
+LINE = re.compile(r"^\tfloat (\w+) = ([^;]+);$", re.M)
+RETURN = re.compile(r"^\treturn ([^;]+);$", re.M)
+TURNS = np.arange(8) * np.pi / 8
 
 
 def smoothstep(low, high, value):
@@ -43,49 +51,96 @@ def baked_classes():
     return texels.reshape(row["height"], row["width"], 4).astype(np.float32) / 255.0
 
 
-def road_drawn(code, share, texel):
-    names = {name: float(value) for name, value in CONSTANT.findall(code)}
-    names.update(smoothstep=smoothstep, sqrt=np.sqrt, min=np.minimum, max=np.maximum, road_pixel=float(texel),
-                 kind=types.SimpleNamespace(a=share))
-    lines = ROAD_LINE.findall(code)
-    if [name for name, _ in lines] != ["road_thin", "road_class"]:
-        raise AssertionError("the land shader's road lines moved: %s" % lines)
-    for name, expression in lines:
-        names[name] = eval(expression, {"__builtins__": {}}, names)
-    return names["road_class"]
+def run(code, name, *given):
+    """The value of a shader function made of plain float lines."""
+    found = re.search(r"^float %s\(([^)]*)\) \{\n(.*?)\n\}" % name, code, re.M | re.S)
+    if not found:
+        raise AssertionError("the land shader has no %s()" % name)
+    names = {word: float(value) for word, value in CONSTANT.findall(code)}
+    names.update(smoothstep=smoothstep, min=np.minimum, max=np.maximum)
+    names.update(zip((word.split()[-1] for word in found.group(1).split(",")), given))
+    for word, expression in LINE.findall(found.group(2)):
+        names[word] = eval(expression, {"__builtins__": {}}, names)
+    return eval(RETURN.search(found.group(2)).group(1), {"__builtins__": {}}, names)
+
+
+def constant(code, name):
+    return float(dict(CONSTANT.findall(code))[name])
 
 
 def bilinear(image, rows, columns):
     top, left = np.floor(rows).astype(int), np.floor(columns).astype(int)
-    down, right = (rows - top)[:, None], (columns - left)[None, :]
+    down, right = rows - top, columns - left
 
     def at(row, column):
-        return image[np.clip(row, 0, image.shape[0] - 1)][:, np.clip(column, 0, image.shape[1] - 1)]
+        return image[np.clip(row, 0, image.shape[0] - 1), np.clip(column, 0, image.shape[1] - 1)]
     return ((at(top, left) * (1 - right) + at(top, left + 1) * right) * (1 - down)
             + (at(top + 1, left) * (1 - right) + at(top + 1, left + 1) * right) * down)
 
 
-def on_level(classes, texel):
-    image, size = classes, CLASS_UNITS
-    while size < texel:
-        high, wide = image.shape[0] // 2, image.shape[1] // 2
-        image = image[:high * 2, :wide * 2].reshape(high, 2, wide, 2).mean((1, 3))
-        size *= 2
-    rows, columns = (np.arange(int(edge * CLASS_UNITS / texel)) for edge in classes.shape)
-    return bilinear(image, (rows + 0.5) * texel / size - 0.5, (columns + 0.5) * texel / size - 0.5)
+class Drawn:
+    """The road share the shader draws on one level; places are units from the classes' corner, down and right."""
 
+    def __init__(self, code, classes, texel):
+        self.code, self.texel, self.image, self.size = code, texel, classes, CLASS_UNITS
+        while self.size < texel:
+            high, wide = self.image.shape[0] // 2, self.image.shape[1] // 2
+            self.image = self.image[:high * 2, :wide * 2].reshape(high, 2, wide, 2).mean((1, 3))
+            self.size *= 2
 
-def widest_near(image):
-    padded = np.pad(image, 1)
-    high, wide = image.shape
-    return functools.reduce(np.maximum, (padded[row:row + high, column:column + wide] for row in range(3) for column in range(3)))
+    def mapped(self, down, right):
+        return bilinear(self.image, down / self.size - 0.5, right / self.size - 0.5)
 
+    def at(self, down, right):
+        here = self.mapped(down, right)
+        if self.texel <= constant(self.code, "FAR_ROAD_TEXEL"):
+            return run(self.code, "near_road", here)
+        reach = max(constant(self.code, "FAR_ROAD_REACH"), self.texel)
+        crest = here
+        for turn in np.arange(8) * np.pi / 4:
+            crest = np.maximum(crest, self.mapped(down + np.sin(turn) * reach, right + np.cos(turn) * reach))
+        return run(self.code, "far_road", here, crest, float(self.texel))
 
-def gaps(code, classes, ridge, texel):
-    drawn = widest_near(road_drawn(code, on_level(classes, texel), texel))
-    rows, columns = (np.minimum(((at + 0.5) * CLASS_UNITS / texel).astype(int), edge - 1)
-                     for at, edge in zip(np.nonzero(ridge), drawn.shape))
-    return float((drawn[rows, columns] < SEEN).mean())
+    def seen(self, down, right):
+        if self.texel <= constant(self.code, "FAR_ROAD_TEXEL"):
+            return self.at(down, right)
+        rows, columns = down / self.texel - 0.5, right / self.texel - 0.5
+        top, left = np.floor(rows), np.floor(columns)
+        low, across = rows - top, columns - left
+        corners = [self.at((top + row + 0.5) * self.texel, (left + column + 0.5) * self.texel) for row in (0, 1) for column in (0, 1)]
+        return (corners[0] * (1 - across) + corners[1] * across) * (1 - low) + (corners[2] * (1 - across) + corners[3] * across) * low
+
+    def strongest(self, down, right):
+        reach = max(4.0, self.texel / 2.0)
+        best, best_down, best_right = self.seen(down, right), down, right
+        for away in (0.5 * reach, reach):
+            for turn in np.concatenate((TURNS, TURNS + np.pi)):
+                there = down + np.sin(turn) * away, right + np.cos(turn) * away
+                value = self.seen(*there)
+                better = value > best + 1e-6
+                best, best_down, best_right = (np.where(better, new, old) for new, old in
+                                               ((value, best), (there[0], best_down), (there[1], best_right)))
+        return best, best_down, best_right
+
+    def gaps(self, down, right):
+        return float((self.strongest(down, right)[0] < SEEN).mean())
+
+    def width(self, down, right):
+        """The middle of the shortest chords, in units, over the places where a road is seen."""
+        best, down, right = self.strongest(down, right)
+        down, right = down[best >= SEEN], right[best >= SEEN]
+        step, shortest = max(0.5, self.texel / 8.0), np.full(len(down), np.inf)
+        for turn in TURNS:
+            steps = np.ones(len(down))
+            for side in (1, -1):
+                still = np.ones(len(down), bool)
+                for away in range(1, 40):
+                    still &= self.seen(down + side * away * step * np.sin(turn), right + side * away * step * np.cos(turn)) >= SEEN
+                    if not still.any():
+                        break
+                    steps += still
+            shortest = np.minimum(shortest, steps * step)
+        return float(np.median(shortest))
 
 
 def ridge_of(road, water):
@@ -103,39 +158,64 @@ def ridge_of(road, water):
 def made_up_road(slope):
     drawn = np.zeros((128, 128))
     columns = np.arange(16, 112)
-    drawn[np.round(20 + slope * (columns - 16)).astype(int), columns] = 1.0
-    bent = bilinear(drawn, np.arange(128) + 0.5, np.arange(128) + 0.5)
-    ridge = np.zeros(drawn.shape, bool)
-    ridge[np.round(20 + slope * (columns - 16)).astype(int), columns] = True
-    return bent, ridge
+    rows = np.round(20 + slope * (columns - 16)).astype(int)
+    drawn[rows, columns] = 1.0
+    places = np.arange(128)[:, None] + 0.5, np.arange(128)[None, :] + 0.5
+    return bilinear(drawn, *np.broadcast_arrays(*places)), (rows + 0.5) * CLASS_UNITS, (columns + 0.5) * CLASS_UNITS
+
+
+@functools.lru_cache(None)
+def baked_roads():
+    classes = baked_classes()
+    rows, columns = np.nonzero(ridge_of(classes[..., 3], classes[..., 2]))
+    return classes[..., 3], (rows + 0.5) * CLASS_UNITS, (columns + 0.5) * CLASS_UNITS
 
 
 class FarRoads(unittest.TestCase):
+    def test_a_near_level_draws_a_road_by_the_shares_it_always_had(self):
+        code, share = shader_code(), np.linspace(0.0, 1.0, 101)
+        np.testing.assert_allclose(run(code, "near_road", share), smoothstep(*NEAR_LIMITS, share))
+        for level in far_levels.LEVELS:
+            self.assertGreater(level["texel"], constant(code, "FAR_ROAD_TEXEL"))
+        self.assertRegex(code, r"float road_class = near_road\(kind\.a\);\n\tif \(road_texel > FAR_ROAD_TEXEL\) \{")
+
     def test_a_road_one_texel_wide_has_no_gap_on_any_level(self):
-        code = shader_code()
         for slope in (0.0, 0.3, 0.7):
-            road, ridge = made_up_road(slope)
+            road, down, right = made_up_road(slope)
             for texel in FAR_TEXELS:
                 with self.subTest(slope=slope, texel=texel):
-                    self.assertEqual(gaps(code, road, ridge, texel), 0.0)
+                    self.assertEqual(Drawn(shader_code(), road, texel).gaps(down, right), 0.0)
 
-    def test_the_baked_roads_are_whole_on_every_level(self):
-        code = shader_code()
-        classes = baked_classes()
-        road, ridge = classes[..., 3], ridge_of(classes[..., 3], classes[..., 2])
-        self.assertGreater(int(ridge.sum()), 0)
+    def test_the_baked_roads_are_whole_and_narrow_on_every_level(self):
+        road, down, right = baked_roads()
+        self.assertGreater(len(down), 1000)
+        some = slice(None, None, len(down) // 1000)
+        near = Drawn(shader_code(), road, NEAR_TEXEL).width(down[some], right[some])
         for texel in FAR_TEXELS:
             with self.subTest(texel=texel):
-                self.assertLessEqual(gaps(code, road, ridge, texel), GAPS_AT_MOST)
+                level = Drawn(shader_code(), road, texel)
+                self.assertLessEqual(level.gaps(down, right), GAPS_AT_MOST)
+                width = level.width(down[some], right[some])
+                self.assertLessEqual(width, WIDTH_AT_MOST[texel])
+                if texel == FAR_TEXELS[0]:
+                    self.assertLessEqual(abs(width - near), STEP_IN_WIDTH_AT_MOST)
 
     def test_ground_away_from_a_road_stays_bare(self):
-        code = shader_code()
-        road, _ = made_up_road(0.0)
+        road, down, right = made_up_road(0.0)
         for texel in FAR_TEXELS:
             with self.subTest(texel=texel):
-                drawn = road_drawn(code, on_level(road, texel), texel)
-                beyond = int((20 + 1 + 2 * max(1.0, texel / CLASS_UNITS)) * CLASS_UNITS / texel) + 1
-                self.assertEqual(float(drawn[beyond:].max()), 0.0)
+                beyond = down + 2.5 * max(CLASS_UNITS, texel)
+                self.assertEqual(float(Drawn(shader_code(), road, texel).at(beyond, right).max()), 0.0)
+
+    def test_a_tile_is_keyed_by_the_classes_its_roads_look_at(self):
+        self.assertEqual(far_levels.ROAD_CREST, constant(shader_code(), "FAR_ROAD_REACH"))
+        classes = types.SimpleNamespace(per_cell=2, array=np.zeros((1244, 2644, 4), np.uint8))
+        for level in far_levels.LEVELS:
+            unit = far_levels.CELL / classes.per_cell
+            read = far_levels.CLASS_WANDER + far_levels.mip_reach(
+                unit, far_levels.implicit_lod(unit, level["texel"], far_levels.CLASS_WANDER_STEP), classes.array.shape[:2])
+            self.assertGreaterEqual(far_levels.reaches(level, {"classes": classes})["classes"],
+                                    read + max(constant(shader_code(), "FAR_ROAD_REACH"), level["texel"]))
 
 
 if __name__ == "__main__":

@@ -61,6 +61,9 @@ LandNear land_near_of(CoverMix cm, float wood_class, float road, float marsh) {
 #include "res://src/shared/world/shaders/land_finish.gdshaderinc"
 
 const float ROOM_KIND_STEP = 28.0;
+const float ROOM_MARSH_STEPS = 10.0;
+const float RIVER_PULL = 2.0;
+const float RIVER_PULL_FAR = 3.0;
 const float ROAD_STEP = 16.0;
 const float ROAD_OFFSET_STEP = 16.0;
 const float ROAD_OFFSET_ZERO = 128.0;
@@ -77,6 +80,12 @@ bool cell_built(ivec2 t) {
 }
 int room_kind(float a) {
 	return int(floor(a * 255.0 / ROOM_KIND_STEP + 0.5)) - 1;
+}
+float room_marsh(float a) {
+	return clamp((a * 255.0 - ROOM_KIND_STEP * float(room_kind(a) + 1)) / ROOM_MARSH_STEPS, 0.0, 1.0);
+}
+float room_open_water(int kind, float marsh, float texel) {
+	return kind == 5 ? 1.0 - marsh : mix(RIVER_PULL, RIVER_PULL_FAR, smoothstep(8.0, 32.0, texel));
 }
 
 vec3 mountain_rock(vec2 xz, float h, float grain) {
@@ -153,9 +162,30 @@ const float FACE_DROP_HIGH = 12.0;
 const float FACE_REACH_LEAST = 0.45;
 const float FACE_REACH_MOST = 1.6;
 const float FACE_LIP = 0.4;
-const float ROAD_CLASS_LOW = 0.1;
-const float ROAD_CLASS_FULL = 0.35;
 const float CLASS_TEXEL = 8.0;
+const float FAR_ROAD_TEXEL = 1.0;
+const float FAR_ROAD_REACH = 4.0;
+const float FAR_ROAD_WIDEST = 16.0;
+float near_road(float here) {
+	return smoothstep(0.3, 0.6, here);
+}
+float far_road(float here, float crest, float texel) {
+	float cover = min(1.0, FAR_ROAD_WIDEST / texel);
+	float low = 0.2 + 0.2 * cover;
+	float line = smoothstep(low, 0.9, here / max(crest, 0.001));
+	float strong = smoothstep(0.05, 0.15, here * max(1.0, texel / CLASS_TEXEL));
+	return cover * line * strong;
+}
+float far_road_crest(vec2 at, vec2 dx, vec2 dy, float here, float texel) {
+	float ring = max(FAR_ROAD_REACH, texel);
+	float crest = here;
+	for (int k = 0; k < 8; k++) {
+		float turn = float(k) * PI * 0.25;
+		vec2 beside = at + vec2(cos(turn), sin(turn)) * ring;
+		crest = max(crest, textureGrad(world_classes, world_uv(beside), dx, dy).a);
+	}
+	return crest;
+}
 float rock_face(vec2 uv, vec2 xz) {
 	vec2 texel = 1.0 / vec2(textureSize(world_height, 0));
 	float here = textureLod(world_height, uv, 0.0).r;
@@ -298,6 +328,7 @@ void fragment() {
 	vec3 land_ground = color;
 	float room_share = 0.0;
 	float room_wet = 0.0;
+	float room_blue = 0.0;
 	float room_open = 0.0;
 	bool home_drawn = false;
 	bool home_path = false;
@@ -306,6 +337,7 @@ void fragment() {
 	float sheer = smoothstep(0.35, 0.6, max(steep, drawn_steep));
 	if (rooms_drawn) {
 		float cell_pixel = length(fwidth(world_xz)) / 16.0;
+		float room_texel = max(length(ground_dx), length(ground_dy));
 		vec2 bend = (vec2(texture(noise_map, world_xz / 131.0).r, texture(noise_map, world_xz / 131.0 + vec2(0.43, 0.29)).r) - 0.5) * 0.7
 			+ (vec2(texture(noise_map, world_xz / 37.0).r, texture(noise_map, world_xz / 37.0 + vec2(0.17, 0.71)).r) - 0.5) * 0.3
 			+ (vec2(texture(noise_map, world_xz / 7.3 + vec2(0.41, 0.19)).g, texture(noise_map, world_xz / 7.3 + vec2(0.07, 0.63)).g) - 0.5) * 0.3;
@@ -326,6 +358,7 @@ void fragment() {
 		float rooms = 0.0;
 		float total = 0.0;
 		float wet = 0.0;
+		float blue = 0.0;
 		ivec2 home = ivec2(floor(vec2(cell.x - world_box.x + 0.5, world_box.y + 0.5 - cell.y)));
 		vec4 home_ground = room_ground(home);
 		home_drawn = home_ground.a >= 0.05 && !cell_built(home);
@@ -349,10 +382,12 @@ void fragment() {
 			sum += room_colour(g, world_xz, near, far, crowns, gp, min(cover.hold + cover.open, 1.0)) * w;
 			rooms += w;
 			wet += watery ? w : 0.0;
+			blue += watery ? w * room_open_water(kind, room_marsh(g.a), room_texel) : 0.0;
 		}
 		if (rooms > 0.0) {
 			room_share = rooms / total;
 			room_wet = wet / rooms;
+			room_blue = min(blue / rooms, room_wet);
 			room_open /= rooms;
 			float cliff = cliff_at(uv, near.b, stone_grain);
 			color = mix(color, crag, cliff);
@@ -398,9 +433,14 @@ void fragment() {
 	if (water_detail > 0.5 && sea_kind > 0.001 && sea_kind < 0.999 && surf_near > 0.0) {
 		color = mix(color, SEA_CAP, sea_surf(world_xz, 1.0 - sea_kind, land_clock, mix(SEA_CALM, SEA_STRONG, ocean)) * surf_near);
 	}
-	float road_pixel = max(length(ground_dx), length(ground_dy));
-	float road_thin = sqrt(min(1.0, CLASS_TEXEL / max(road_pixel, 0.001)));
-	float road_class = smoothstep(ROAD_CLASS_LOW * road_thin, ROAD_CLASS_FULL * road_thin, kind.a);
+	float road_texel = max(length(ground_dx), length(ground_dy));
+	float road_class = near_road(kind.a);
+	if (road_texel > FAR_ROAD_TEXEL) {
+		vec2 class_dx = ground_dx / (16.0 * world_box.zw);
+		vec2 class_dy = ground_dy / (16.0 * world_box.zw);
+		float road_mapped = textureGrad(world_classes, world_uv(world_xz + class_wander), class_dx, class_dy).a;
+		road_class = far_road(road_mapped, far_road_crest(world_xz + class_wander, class_dx, class_dy, road_mapped, road_texel), road_texel);
+	}
 	float road_here = road_class * (1.0 - sea) * (1.0 - room_share);
 	color = mix(color, srgb_in(road_color), road_here * 0.85);
 	road_here = max(road_here, painted_way);
@@ -475,6 +515,7 @@ void fragment() {
 		hold_here = cover_hold(normal, mp);
 	}
 #endif
+	float open_water = max(max(max(sea, river), room_share * room_blue), road_pool);
 	vec3 pass_2 = vec3(hold_here, road_here, max(max(sea, river), room_share * room_wet));
 	vec3 near_ground = land_near_bytes(LAND_NEAR_NONE | (LAND_NEAR_NONE << 5));
 	vec3 near_road = land_near_bytes(0);
@@ -485,5 +526,5 @@ void fragment() {
 #endif
 	ALBEDO = to_output(bake_pass == 0 ? color : (bake_pass == 1 ? vec3(lit_bump.x * 0.5 + 0.5, lit_bump.z * 0.5 + 0.5, baked_water)
 		: (bake_pass == 2 ? pass_2 : (bake_pass == LAND_NEAR_GROUND_PASS ? near_ground : near_road))));
-	ALPHA = bake_pass == 0 ? smoothstep(0.2, 0.6, kind.g) : (bake_pass == 1 ? (country_on ? land_country(uv) : 0.0) : 1.0);
+	ALPHA = bake_pass == 0 ? smoothstep(0.2, 0.6, kind.g) : (bake_pass == 1 ? (country_on ? land_country(uv) : 0.0) : (bake_pass == 2 ? open_water : 1.0));
 }

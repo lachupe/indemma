@@ -439,7 +439,7 @@ func make_rooms(job: Dictionary, until_usec: int) -> bool:
 		var widths: Color = ground[2]
 		batch.set_instance_color(i, tint)
 		colours.append(tint)
-		kinds.append(int(ground[1]))
+		kinds.append(GroundTable.kind_code(key, int(ground[1]), layout.ground.marshiness))
 		batch.set_instance_custom_data(i, widths)
 		roads.append(widths)
 		if ground[3]:
