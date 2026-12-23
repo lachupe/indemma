@@ -863,7 +863,7 @@ func region_leans() -> PackedColorArray:
 	for at: int in pieces.room_a.size():
 		var region: String = window.overlay.region_of(catalogue, pieces.room_a[at])
 		if not by_region.has(region):
-			by_region[region] = PlantColours.region_tint(region, pieces.room_a[at])
+			by_region[region] = NatureKit.region_tint(region, pieces.room_a[at])
 		leans[at] = by_region[region]
 	return leans
 

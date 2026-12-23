@@ -12,13 +12,8 @@ static func share_of(source: StandardMaterial3D) -> float:
 static func light_of(source: StandardMaterial3D) -> float:
 	return TypedRead.num(_group_of(source), LIGHT, 1.0)
 
-static func region_tint(region: String, room: String = "") -> Color:
-	if region.is_empty():
-		return Color.WHITE
-	return Color(str(TreeSpecies.tone(NatureKit.trial_wood(room), region, "tint", "ffffff")))
-
-static func lean(source: StandardMaterial3D, tint: Color, region: String, room: String = "") -> Color:
-	return tint * region_tint(region, room) if natural(source) else tint
+static func lean(source: StandardMaterial3D, tint: Color, region_tint: Color) -> Color:
+	return tint * region_tint if natural(source) else tint
 
 static func natural(source: StandardMaterial3D) -> bool:
 	return not _group_of(source).is_empty()

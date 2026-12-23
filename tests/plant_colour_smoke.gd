@@ -136,11 +136,11 @@ func check_lean() -> void:
 	var tint: Color = Color(0.8, 0.7, 0.6)
 	var wood: Color = Color(str(TreeSpecies.tone({}, "mirkwood", "tint", "ffffff")))
 	check(wood != Color.WHITE, "Mirkwood has a tint of its own in the tree trial")
-	check(PlantColours.region_tint("mirkwood") == wood, "the region's tint is the one TreeSpecies.tone() gives")
-	check(PlantColours.region_tint("") == Color.WHITE and PlantColours.region_tint("bree") == Color.WHITE, "Bree and a room with no region have no tint")
-	check(PlantColours.lean(plant, tint, "mirkwood") == tint * wood, "a plant standing in Mirkwood takes its tint")
-	check(PlantColours.lean(plant, tint, "bree") == tint and PlantColours.lean(plant, tint, "") == tint, "a plant standing in Bree takes none")
-	check(PlantColours.lean(pictured(ROCK), tint, "mirkwood") == tint, "a stone in Mirkwood takes none")
+	check(NatureKit.region_tint("mirkwood") == wood, "the region's tint is the one TreeSpecies.tone() gives")
+	check(NatureKit.region_tint("") == Color.WHITE and NatureKit.region_tint("bree") == Color.WHITE, "Bree and a room with no region have no tint")
+	check(PlantColours.lean(plant, tint, wood) == tint * wood, "a plant standing in Mirkwood takes its tint")
+	check(PlantColours.lean(plant, tint, NatureKit.region_tint("bree")) == tint and PlantColours.lean(plant, tint, NatureKit.region_tint("")) == tint, "a plant standing in Bree takes none")
+	check(PlantColours.lean(pictured(ROCK), tint, wood) == tint, "a stone in Mirkwood takes none")
 
 func side_colour(mesh_name: String, plant: bool, lean: Color) -> Color:
 	var rows := PackedByteArray()
@@ -169,10 +169,10 @@ func side_colour(mesh_name: String, plant: bool, lean: Color) -> Color:
 	return Color.BLACK
 
 func check_side_lean() -> void:
-	var wood: Color = PlantColours.region_tint("mirkwood")
+	var wood: Color = NatureKit.region_tint("mirkwood")
 	var undergrowth: String = str(SideDraw.UNDERGROWTH[0])
 	for mesh_name: String in ["crown", undergrowth]:
-		var home: Color = side_colour(mesh_name, true, PlantColours.region_tint("bree"))
+		var home: Color = side_colour(mesh_name, true, NatureKit.region_tint("bree"))
 		var dark: Color = side_colour(mesh_name, true, wood)
 		var stone: Color = side_colour(mesh_name, false, wood)
 		check(home.r > 0.0 and absf(dark.r / home.r - wood.r) < 0.02 and absf(dark.g / home.g - wood.g) < 0.02 \
