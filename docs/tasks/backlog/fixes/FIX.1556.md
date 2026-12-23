@@ -10,12 +10,13 @@ verification: {"scenario": "space_shell_smoke green on main's map"}
 topic_plan: "self"
 fast_check: "tests/space_shell_smoke.gd"
 deep_check: "landing gate"
-stage: "in-progress"
-branch: "fix/1556-tower-wall-1223"
-worktree: "fix-1580-1556-ac1e8b"
-assignment: {"session": "4bda539e-949c-4e9a-bdae-ecdf05800a6b", "name": "Fix 1580 and 1556", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "fix-1580-1556-ac1e8b", "branch": "fix/1556-tower-wall-1223", "started": "2026-12-23T20:23:16Z"}
-implementers: ["4bda539e-949c-4e9a-bdae-ecdf05800a6b", "Fix 1580 and 1556"]
 review: {"reviewer": "independent Opus review agent aae3a34d", "model": "opus", "day": "2026-12-23", "sha": "8cd6f1330b33", "verdict": "land", "check": ["test_building_rooms.py"], "remaining": "space_shell_smoke is green only after a bake with this change", "source": "storage/topics/stabilize-1223/review-FIX.1556.md", "topic": {}, "recorded_by": "4bda539e-949c-4e9a-bdae-ecdf05800a6b"}
+implementers: ["4bda539e-949c-4e9a-bdae-ecdf05800a6b", "Fix 1580 and 1556"]
+stage: "handed-over"
+branch: "fix/1556-tower-wall-1223@f0d2a81af70cf0b9a33449beff13bab0e09c4f23"
+worktree: "fix-1580-1556-ac1e8b"
+stage_note: "NOT passed by handover_check: gate red on space_shell_smoke alone, needs the bake after tonight's; coordinator asked to decide"
+assignment: {"session": "4bda539e-949c-4e9a-bdae-ecdf05800a6b", "name": "Fix 1580 and 1556", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "fix-1580-1556-ac1e8b", "branch": "fix/1556-tower-wall-1223@f0d2a81af70cf0b9a33449beff13bab0e09c4f23", "started": "2026-12-23T21:38:38Z"}
 ---
 
 # FIX.1556 — One of the guard tower's own walls draws from outside, at the East Gate (space_shell_smoke)
