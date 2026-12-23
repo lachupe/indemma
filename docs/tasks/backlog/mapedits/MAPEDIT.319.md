@@ -1,11 +1,16 @@
 ---
 id: "MAPEDIT.319"
 kind: "mapedit"
-status: "blocked"
+status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "Mapedits"
+implementers: ["5bc737cf-c625-47d2-a772-5654c3b5afdc", "Mapedits"]
+stage: "in-progress"
+branch: "claude/me-1598-pond-59ea94"
+worktree: "me-1598-pond-59ea94"
+assignment: {"session": "5bc737cf-c625-47d2-a772-5654c3b5afdc", "name": "Mapedits", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "me-1598-pond-59ea94", "branch": "claude/me-1598-pond-59ea94", "started": "2026-12-23T22:25:22Z"}
 ---
 
 # MAPEDIT.319 — Door of 3166 Inside a Pond stands far from its water: read the room text, then lower the door or keep it under water
