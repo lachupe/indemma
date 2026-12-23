@@ -6,6 +6,8 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-23 — The crack in the bank under Tharbad's stone bridge can be seen again.
+
 ## 2026-12-23 — Finished fixes of windows, the log, light and shaders are no longer set back to open because the rooms they were seen in did not change.
 
 ## 2026-12-23 — Finished fixes of windows, the log, light and shaders are no longer set back to open because the rooms they were seen in did not change.
@@ -295,5 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-23 — More of Bree's lanes are narrow, with the houses standing right up to them.
 
 ## 2026-12-23 — The houses of the Grey Havens and Rivendell have elven roofs that run on over whole rows and turn corners, and no gap shows under their eaves
-
-## 2026-12-23 — Doorways in dwarven halls are wide enough for a company to pass
