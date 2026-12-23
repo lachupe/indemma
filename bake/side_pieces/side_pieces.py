@@ -1970,7 +1970,7 @@ def concealing(faces):
     return any(face.get("secret") and face.get("covered") for face in faces.values())
 
 
-def kit_across(rec, key, g, direction, moved=0.0):
+def kit_across(rec, key, g, direction, moved):
     span = sk.wall_span(rec, key)
     out = pw.SIDES[direction]
     f, o = ("a", "b") if out[0] * g.nx + out[1] * g.ny > 0 else ("b", "a")

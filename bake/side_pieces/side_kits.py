@@ -878,9 +878,9 @@ def modules(P, g, rec, ground, gaps=(), split=frozenset(), ceded=()):
                 out.append(piece(P, g, lining_name(lfile), LINING, u, v, width * stretch * fit, tall, face_yaw + lk * math.pi + lean, looks[lk],
                                  lrng.randrange(SHADES) if rock[lface] and not hewn else 1 + lrng.randrange(3), foot, lifted, 1.0))
     if door_mesh(rec, g.key) and (WAY_ROLES[way["piece"]] != "kit_door" or fr.walled_both_sides(out, g.L / 2.0)):
-        out.append(into_course(g, way_piece(P, g, rec, ground, looks, face_yaw, way), out))
+        out.append(way_piece(P, g, rec, ground, looks, face_yaw, way, course_beside(g, out)))
     if blind and fr.walled_both_sides(out, g.L / 2.0):
-        out.append(into_course(g, way_piece(P, g, rec, ground, looks, face_yaw, blind, True), out))
+        out.append(way_piece(P, g, rec, ground, looks, face_yaw, blind, course_beside(g, out), True))
     if not hewn and not tiered and not way and not blind and not gaps and not ceded:
         out += seams(P, g, ground, looks, face_yaw, [k for k in ("a", "b") if rock[k] and not faces[k].get("rock_behind")])
     return out
@@ -946,18 +946,11 @@ def run(P, g, file, high, look, yaw, ground, gaps, seed):
     return out
 
 
-def into_course(g, door, ps):
+def course_beside(g, ps):
     middle = g.L / 2.0
     course = [p for p in ps if p.role == KIT]
     nearest = (max((p.u for p in course if p.u <= middle), default=None), min((p.u for p in course if p.u >= middle), default=None))
-    beside = [p for p in course if p.u in nearest]
-    if beside and all(p.lift > 0.0 for p in beside):
-        wall = min(beside, key=lambda p: p.z)
-        walked = wall.z + TIER_SINK
-        door.z = model_floor.seated(door.mesh[4:], walked, walked)
-        door.lift, door.v, door.moved = wall.lift, door.v + wall.v, wall.v
-        door.x, door.y = g.xy(door.u, door.v)
-    return door
+    return min(((p.z + (TIER_SINK if p.lift > 0.0 else 0.0), p.z, p.v) for p in course if p.u in nearest), default=None)
 
 
 def chosen_face(rec):
@@ -994,7 +987,7 @@ def moved_in(ps):
     return next((p.moved for p in ps if p.role in ("kit_door", "kit_mouth")), 0.0)
 
 
-def into_rooms(rec, key, lo, hi, moved=0.0):
+def into_rooms(rec, key, lo, hi, moved):
     name = door_mesh(rec, key)
     if not name:
         return None
@@ -1004,12 +997,12 @@ def into_rooms(rec, key, lo, hi, moved=0.0):
     return {near: round(-(lo * scale + shift), 3), "b" if near == "a" else "a": round(hi * scale + shift, 3)}
 
 
-def reach_of(rec, key, moved=0.0):
+def reach_of(rec, key, moved):
     name = door_mesh(rec, key)
     return {f: max(0.0, v) for f, v in into_rooms(rec, key, *across_box(name[4:]), moved).items()} if name else None
 
 
-def jambs_of(rec, key, moved=0.0):
+def jambs_of(rec, key, moved):
     half = float(((rec.get("doorway") or {}).get("opening") or {}).get("depth") or 0.0) / 2.0
     return into_rooms(rec, key, -half, half, moved) if half else None
 
@@ -1061,7 +1054,7 @@ def kit_look(e, rec, opening=None):
     return dict({"frame": "kit_doorway", "leaf": leaf, "material": material, **({"opening": opening} if opening else {})}, **found)
 
 
-def way_piece(P, g, rec, ground, looks, face_yaw, way, blind=False):
+def way_piece(P, g, rec, ground, looks, face_yaw, way, course, blind=False):
     """The doorway's piece at the side's middle (CaveKit.segments(): single, fit_of() the wall it stands in): a door's arch on the floor of the room it is
     built for where it stands over the line's ground (the leaf hangs there: build_cave_boundary() lowers no door's arch), else as a mouth or an open
     archway does, on the lowest ground under it."""
@@ -1071,8 +1064,16 @@ def way_piece(P, g, rec, ground, looks, face_yaw, way, blind=False):
     lows = ground_sides(g, ground, g.L / 2.0, width / 2.0)
     raised = way["piece"] == "gate" and rec.get("door") and lows[k] > lows[2] + TIER_SINK
     deep, shift = fit_of(rec, g.key, name[4:], blind)
-    return piece(P, g, name, WAY_ROLES[way["piece"]], g.L / 2.0, shift if k == 0 else -shift, width, height, face_yaw + k * math.pi, looks[k], 1,
-                 lows[k] - TIER_SINK if raised else model_floor.seated(name[4:], lows[2], lows[2]), raised, deep)
+    foot = lows[k] - TIER_SINK if raised else model_floor.seated(name[4:], lows[2], lows[2])
+    across, lifted, stands = 0.0, raised, False
+    if course and foot < course[0] - sstand.FLOOR_AGREE:
+        level = bool(g.key.split("|")[-1]) and abs(lows[0] - lows[1]) <= sstand.FLOOR_AGREE
+        across = 0.0 if level else course[2]
+        foot, lifted, stands = model_floor.seated(name[4:], course[0], course[0]), True, True
+    door = piece(P, g, name, WAY_ROLES[way["piece"]], g.L / 2.0, (shift if k == 0 else -shift) + across, width, height, face_yaw + k * math.pi,
+                 looks[k], 1, foot, lifted, deep)
+    door.moved, door.held_up = across, stands
+    return door
 
 
 def seams(P, g, ground, looks, face_yaw, laid=("a", "b")):
