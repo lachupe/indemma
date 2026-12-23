@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Found, 2026-12-23
+
+Found by FEAT.716 in Bree pictures (storage/topics/bree-finish/1223/shots/after-forward_plus/play-117089-h13.png, play-117078-h13.png): clean curved patches of flat land lie over room floors. Cause: src/runtime/world/instance_surround.gd, the 'apart' test, hands a room's relief to FrameLand.floors_of() only when MapLayout.unit_room() holds (1x1 cell, scale 1); every other room gives its flat origin height, roofed rooms a flat socket. Measured share of floor points under the land: 117669 57 %, 117090 42 %, 117663 42 %, 117660 24 %, 117077 52 %; four 1x1 rooms 0 %. With the relief handed over for every room: 0, 7, 0, 1 and 15 %, so a smaller second cause remains. instance_floors_smoke check_land_under_floors compares flat floors only and cannot see it. Breaks the rule of FIX.504 (the land never stands over a drawn room's floor). Details: storage/topics/bree-finish/1223/ground-look.md, item 2. Same place as FEAT.689: agree with House Kit before starting.
