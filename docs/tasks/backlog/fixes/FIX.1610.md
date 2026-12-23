@@ -6,7 +6,10 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "7013 seen from the south shows the river under the natural rock bridge and no gateway"}
+topic_plan: "self"
+fast_check: "test_side_frame: an arch stands only in a built wall on both sides"
+deep_check: "test_lone_arches_baked after the bake: every client arch has built wall on both sides"
 ---
 
 # FIX.1610 — An arch counts bushes, fences and boulders as its wall: 24 arches still stand in the open
