@@ -126,6 +126,7 @@ func build() -> void:
 	app.add_child(items)
 	items.set_process(false)
 	quiet = QuietRead.new()
+	settle_reads_at_once(quiet)
 	quiet.send_package = func(package: String, payload: Dictionary) -> void: link.send_package(package, payload)
 	quiet.may_send = func() -> bool: return true
 	quiet.playing = true

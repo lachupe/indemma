@@ -174,10 +174,13 @@ from a watch tower has no row: no capture shows its reply.
 `examine`, `KnownSkills`'s `prac` and `CharLevelRequest`'s `info MMXP %l %x %X %t %T`. With `quiet` >= 1 it goes as `MMapper.Input.Quiet {id,
 text}`; MMapper sends it at once when MUME is idle (else refuses it as `not idle`), answers the pager, hides the reply and ends with `MMapper.Input.Reply`
 ([spec §36](../specs/mmapper_frontend_protocol_spec.md#36-quiet-commands)). One out, four waiting, duplicates dropped,
-given up after 60 s while playing, driving and no trade runs. Skills and level use `MMapper.Char.Skills` and
+given up after 60 s while playing, driving and no trade runs. MMapper is idle only 500 ms after the last line sent, so
+the next read goes half a second after a reply (`SETTLE_SECONDS`, looked at in `tick()`), and one that waited its turn
+and is still refused as `not idle` (the player typed meanwhile) is tried once more, an automatic one only while the gate is open (FIX.1477). A read the player asks
+for takes over the same automatic one waiting for the gate or its turn: "Refresh skills" sends the login's held `prac` at once. Skills and level use `MMapper.Char.Skills` and
 `MMapper.Char.Level`. The details dialog uses the matched reply's lines and `MMapper.Char.Equipment` to fill its
 prose, condition and gear. A refused, failed or cut-short read writes one warning line
-in Info (`TranscriptFilter.on_read_ended()`) and is not resent. `prac` goes once a session after the first room and
+in Info (`TranscriptFilter.on_read_ended()`) and is not resent but for that one retry. `prac` goes once a session after the first room and
 on "Refresh skills"; the level read on entering the game, on a level-up, and at most every 45 s after experience
 changes, never in a fight.
 
