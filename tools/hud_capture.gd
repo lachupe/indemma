@@ -10,7 +10,7 @@ extends SceneTree
 # and a tell floating on the left, each saved whole and as the bottom band enlarged twice. Run inside a virtual
 # display, so nothing opens on the desktop:
 #
-#   xvfb-run -a -s "-screen 0 1920x1080x24" env -u WAYLAND_DISPLAY ./run.sh --display-driver x11 \
+#   tools/xvfb.sh -s "-screen 0 1920x1080x24" env -u WAYLAND_DISPLAY ./run.sh --display-driver x11 \
 #       --script tools/hud_capture.gd -- \
 #       --map=$(tools/store_paths.py map) --out=<scratch>/hud [--room=117089] [--race=man] [--limit=180] [--fight] [--sheet] [--account] [--console] [--menus] [--start [--mmapper=absent|present|both]]
 #

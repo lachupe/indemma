@@ -201,6 +201,10 @@ func take_from_looked(event: Dictionary) -> bool:
 	var at: int = _held(items, name)
 	if at < 0:
 		return false
+	if ItemClassifier.loss_unsure(items, str(items[at].get("name", ""))):
+		var chest: Dictionary = looked[index]
+		var unplaced: Array = chest.get_or_add("unplaced", [])
+		unplaced.append(str(items[at]["name"]).to_lower())
 	var count: int = int(items[at].get("count", 1))
 	if count > 1:
 		items[at]["count"] = count - 1
