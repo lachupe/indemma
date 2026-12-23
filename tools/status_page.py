@@ -592,26 +592,28 @@ def not_started_list(board: dict, live: bool) -> str:
     return '<div class="not-started"><h3>Open tickets</h3>' + "".join(out) + "</div>" if out else ""
 
 
-def ticket_split_row(kind: str, row: dict, open_count: int, aside_count: int | None = None) -> str:
+def ticket_split_row(kind: str, row: dict, open_count: int, apart: dict[str, int]) -> str:
     landing = row["package"] + row["baking"]
-    verify = row["shots"] + row["live"] + row["user"]
-    aside_cell = f'<td class="number" title="parked, blocked or waiting on review or verification, no stage">{aside_count}</td>' if aside_count is not None else ""
+    verify = row["shots"] + row["live"] + row["user"] + apart["verify"]
+    waiting = f'<td class="number" title="blocked by another ticket or a model, waiting for a decision, or parked">{apart["waiting"]}</td>'
     return (f'<tr><th scope="row">{e(status_board.KINDS[kind])}</th><td class="number">{open_count}</td>'
             f'<td class="number">{row["in-progress"]}</td><td class="number">{row["handed-over"]}</td>'
-            f'<td class="number">{landing}</td><td class="number">{verify}</td>{aside_cell}'
+            f'<td class="number">{landing}</td><td class="number">{verify}</td>{waiting}'
             f'<td class="number">{row["closed"]}</td></tr>')
 
 
 def tickets_widget(board: dict) -> str:
     counted = status_board.counts(board["records"])
     starts = status_board.not_started(board["records"])
+    apart = status_board.unstaged(board["records"])
     out = ['<section id="tickets-summary"><div class="section-head"><h2>Tickets</h2></div>'
            '<div class="table-wrap"><table aria-label="Ticket summary"><thead><tr><th scope="col">Type</th>'
            '<th scope="col" class="number">Open</th><th scope="col" class="number">In progress</th>'
            '<th scope="col" class="number">Handed over</th><th scope="col" class="number">Landing</th>'
-           '<th scope="col" class="number">Verify</th><th scope="col" class="number">Closed</th></tr></thead><tbody>']
+           '<th scope="col" class="number">Verify</th><th scope="col" class="number">Waiting</th>'
+           '<th scope="col" class="number">Closed</th></tr></thead><tbody>']
     for kind, row in counted.items():
-        out.append(ticket_split_row(kind, row, len(starts[kind])))
+        out.append(ticket_split_row(kind, row, len(starts[kind]), apart[kind]))
     out.append("</tbody></table></div></section>")
     return "".join(out)
 
@@ -624,12 +626,12 @@ def tickets(board: dict, now: datetime.datetime, live: bool = False) -> str:
            '<div class="table-wrap"><table aria-label="Tickets by stage"><thead><tr><th scope="col">Type</th>'
            '<th scope="col" class="number">Open</th><th scope="col" class="number">In progress</th>'
            '<th scope="col" class="number">Handed over</th><th scope="col" class="number">Landing</th>'
-           '<th scope="col" class="number">Verify</th><th scope="col" class="number">Set aside</th>'
+           '<th scope="col" class="number">Verify</th><th scope="col" class="number">Waiting</th>'
            '<th scope="col" class="number">Closed</th></tr></thead><tbody>']
     starts = status_board.not_started(board["records"])
-    aside = status_board.set_aside(board["records"])
+    apart = status_board.unstaged(board["records"])
     for kind, row in counted.items():
-        out.append(ticket_split_row(kind, row, len(starts[kind]), aside[kind]))
+        out.append(ticket_split_row(kind, row, len(starts[kind]), apart[kind]))
     out.append('</tbody></table></div>')
     checks = verification_routes.waiting(board["records"])
     if checks:

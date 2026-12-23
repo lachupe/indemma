@@ -379,11 +379,15 @@ def not_started(records: list[dict]) -> dict[str, list[dict]]:
     return {kind: sorted(rows, key=ranked) for kind, rows in found.items()}
 
 
-def set_aside(records: list[dict]) -> dict[str, int]:
-    found = dict.fromkeys(KINDS, 0)
+TO_VERIFY = ("needs-verification", "needs-review")
+
+
+def unstaged(records: list[dict]) -> dict[str, dict[str, int]]:
+    """Tickets at no stage that are not open work: `verify` (looked into, a check is owed) and `waiting` (blocked, a decision, parked)."""
+    found = {kind: {"verify": 0, "waiting": 0} for kind in KINDS}
     for row in records:
-        if column(row) == "open" and row["status"] not in ("open", *task_index.FINAL):
-            found[row["kind"]] += 1
+        if column(row) == "open" and row["status"] != "open":
+            found[row["kind"]]["verify" if row["status"] in TO_VERIFY else "waiting"] += 1
     return found
 
 
@@ -1180,13 +1184,13 @@ def lines(board: dict, now: datetime.datetime, rows: int = 8) -> list[str]:
         if len(found) > rows:
             out.append(f"    and {len(found) - rows} more")
     out.append("\n== tickets (in-progress = picked up, handed-over = ready to land, package = queued, user = awaiting acceptance, closed = done or superseded)")
-    columns = ["open", "aside", *COLUMNS[1:]]
+    columns = ["open", "waiting", "to check", *COLUMNS[1:]]
     widths = [max(8, len(c) + 1) for c in columns]
     out.append(f"  {'':10}" + "".join(f"{stage_label(c):>{w}}" for c, w in zip(columns, widths)))
-    aside = set_aside(board["records"])
+    apart = unstaged(board["records"])
     for kind, row in counts(board["records"]).items():
-        row["aside"] = aside[kind]
-        row["open"] -= row["aside"]
+        row["waiting"], row["to check"] = apart[kind]["waiting"], apart[kind]["verify"]
+        row["open"] -= row["waiting"] + row["to check"]
         out.append(f"  {KINDS[kind]:10}" + "".join(f"{row[c]:>{w}}" for c, w in zip(columns, widths)))
     for label, stages in (("in progress", ("in-progress",)), ("handed over", ("handed-over",))):
         members = in_stage(board["records"], stages)

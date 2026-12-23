@@ -162,12 +162,14 @@ class Page(unittest.TestCase):
         self.assertIn("s1", receivers)
         self.assertNotIn(title, receivers)
 
-    def test_tickets_nobody_works_on_are_counted_apart_from_set_aside_ones_and_listed_by_priority(self):
+    def test_tickets_nobody_works_on_are_counted_apart_from_waiting_ones_in_every_table_and_listed_by_priority(self):
         rows = [("FIX.1", "open", "P2"), ("FIX.2", "open", "P0"), ("FIX.3", "parked", "P1"), ("FIX.4", "needs-verification", "P1")]
         records = [{"id": i, "kind": "fix", "status": st, "priority": pr, "title": f"{i} — t"} for i, st, pr in rows]
         text = status_page.page({**board(), "records": records}, NOW)
         table = text.split('<section id="tickets"', 1)[1].split("</tbody>", 1)[0]
-        self.assertRegex(table, r'fixes</th><td class="number">2</td><td class="number">0</td><td class="number">0</td><td class="number">0</td><td class="number">0</td><td class="number"[^>]*>2</td>')
+        summary = text.split('<section id="tickets-summary"', 1)[1].split("</tbody>", 1)[0]
+        for shown in (table, summary):
+            self.assertRegex(shown, r'fixes</th><td class="number">2</td><td class="number">0</td><td class="number">0</td><td class="number">0</td><td class="number">1</td><td class="number"[^>]*>1</td><td class="number">0</td>')
         listed = text[text.index("Open tickets"):]
         self.assertIn("fixes: 2 open (P0 1, P2 1)", listed)
         self.assertLess(listed.index("FIX.2"), listed.index("FIX.1"))
