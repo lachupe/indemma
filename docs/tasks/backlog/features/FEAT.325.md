@@ -76,3 +76,7 @@ Review faults fixed on claude/feat-325-way-labels-466ed2 @ ad89d57877: neighbour
 - remaining: gate, pictures shown to the user
 - source: <storage>/mapedit-batch/1223/reports/review-feat325.md
 - recorded_by: 920c6d17-8ad0-4929-8bcc-6df922eaad44
+
+## Note 2026-12-24
+
+Pictures of claude/feat-325-fact-owner (run claude-feat-325-fact-owner-1224-003614-3969698 on arch, seven views): trail-above, cave-119319, gate-3902, farmhouse-929 and catacombs-eyes looked at by the author session; every label reads whole. Not an independent verification.
