@@ -5,9 +5,14 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "mapedit-1411"
 request_id: "8f5fc19f37fe3b760f73da301ffa085e"
 requested_at: "2026-12-08T22:04:01Z"
+implementers: ["86c926fb-6545-4b8b-9900-667fe5624cf1", "mapedit-1411"]
+stage: "in-progress"
+branch: "claude/mapedit-1411-7b9d55"
+worktree: "mapedit-1411-7b9d55"
+assignment: {"session": "86c926fb-6545-4b8b-9900-667fe5624cf1", "name": "mapedit-1411", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mapedit-1411-7b9d55", "branch": "claude/mapedit-1411-7b9d55", "started": "2026-12-23T18:59:46Z"}
 ---
 
 # MAPEDIT.1411 — the roof should be there, still.
