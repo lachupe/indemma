@@ -323,7 +323,7 @@ def geo_of(world, e, rec, runs):
 class Piece:
     """r is the footing radius (the hull T1 tests: the contact patch, half the visible radius of a round stand-in), wr the visible radius (corridor
     tests, the file), ar the half length along the side's line (the gap tests)."""
-    __slots__ = ("mesh", "role", "u", "v", "r", "wr", "ar", "h", "yaw", "tint", "blo", "bhi", "lift", "x", "y", "z", "kind", "cap", "k", "shut", "most", "deep")
+    __slots__ = ("mesh", "role", "u", "v", "r", "wr", "ar", "h", "yaw", "tint", "blo", "bhi", "lift", "x", "y", "z", "kind", "cap", "k", "shut", "most", "deep", "moved")
 
     def __init__(self, g, mesh, role, u, v, r, ar, h, yaw, col, blo, bhi, kind, lift=0.0, wr=None):
         self.mesh, self.role, self.u, self.v, self.r, self.ar, self.h, self.yaw, self.tint = mesh, role, u, v, r, ar, h, yaw, col
@@ -335,6 +335,7 @@ class Piece:
         self.k, self.shut = 1.0, False
         self.most = rise.most_of(g, kind, mesh, role)
         self.deep = 1.0
+        self.moved = 0.0
 
 
 def piece_height(kind, w, scale=1.0):
@@ -1913,14 +1914,11 @@ def cover_of(face, f, wall, family, rec, shell_rooms, key="", top=None, reach=(0
     return {"of": "leaf"}
 
 
-def kit_across(rec, key, g, direction):
-    """Where the kit wall of side record `rec` stands across the way for the face that looks `direction` over side `g`, all from side_kits.wall_span():
-    how deep the wall goes on past the side's line (`depth`), how far the doorway's piece, or the bare wall, stands into this face's room and into the
-    other (`reach`), how far into this room a leaf shut in it has its face (`near`, under 0 past the line) and the wall's whole depth (`through`)."""
+def kit_across(rec, key, g, direction, moved=0.0):
     span = sk.wall_span(rec, key)
     out = pw.SIDES[direction]
     f, o = ("a", "b") if out[0] * g.nx + out[1] * g.ny > 0 else ("b", "a")
-    reach, jambs = sk.reach_of(rec, key) or span, sk.jambs_of(rec, key) or span
+    reach, jambs = sk.reach_of(rec, key, moved) or span, sk.jambs_of(rec, key, moved) or span
     return {"depth": span[o], "reach": [reach[f], reach[o]], "near": jambs[f], "through": span["a"] + span["b"]}
 
 
@@ -2117,7 +2115,7 @@ def face_walls(result, framed, rows, edges_by_key, through=None, model_faces=Non
         for f in faces:
             rec, g = recs.get(own[f] or "") or {}, ((home.get(own[f] or "") or {}).get("geos") or {}).get(own[f])
             if walls[f] == "kit" and rec.get("blocker") == sk.KIT and g is not None:
-                stands[f] = kit_across(rec, own[f], g, faces[f]["dir"])
+                stands[f] = kit_across(rec, own[f], g, faces[f]["dir"], sk.moved_in(pieces[own[f]]))
             else:
                 depth = way_records.depth_of(walls[f], fams[f])
                 stands[f] = {"depth": depth, "reach": [depth / 2.0] * 2, "through": depth}

@@ -962,6 +962,56 @@ class DrawnLookGate(unittest.TestCase):
         self.assertEqual(sk.door_mesh(rec, "1:north|2:south"), "kit:look/earth/gate")
 
 
+class DoorwayBesideItsCourse(unittest.TestCase):
+    def gate(self, edge_of, fn):
+        rooms, edges = house_map()
+        at = next(i for i, e in enumerate(edges) if e["key"] == edge_of)
+        edges[at] = dict(edges[at], kind="opening", way_kind="open", discovery={"secret": False}, exit_a=True, exit_b=True,
+                         doorway={"piece": "gate", "file": "dungeonkit/gate", "family": "worked", "opening": dict(OPENING, depth=0.9)})
+        composed, result = laid(rooms, edges, ground_of(fn))
+        ps = result["pieces"][edge_of]
+        doors, walls = [p for p in ps if p.role == "kit_door"], [p for p in ps if p.role == sk.KIT]
+        self.assertEqual(len(doors), 1)
+        self.assertTrue(walls)
+        door = doors[0]
+        _, shift = sk.fit_of(composed["sides"][edge_of], edge_of, door.mesh[4:])
+        self.result = result
+        return door, walls, shift
+
+    def leaf_in(self, edge_of, side, fn):
+        door, _, _ = self.gate(edge_of, fn)
+        rows = {edge_of: {"key": edge_of, "faces": {"a": {"room": edge_of.split(":")[0], "dir": side}}}}
+        answers = sp.face_walls(self.result, [], rows, {})[0]
+        return door, answers[edge_of]["faces"]["a"]["near"]
+
+    def test_beside_the_lifted_course_alone_it_takes_that_courses_foot_and_offset(self):
+        door, walls, shift = self.gate("h:north|", lambda X, Y: np.where(Y > 0.5 * CELL, 0.0, 10.0))
+        self.assertTrue(all(w.lift > 0.0 for w in walls), "the made side has no lower course")
+        self.assertEqual({w.z for w in walls}, {door.z})
+        for wall in walls:
+            self.assertAlmostEqual(door.v - wall.v, shift, places=3)
+            self.assertNotEqual(wall.v, 0.0)
+
+    def test_the_leafs_place_in_the_doorway_moves_with_it(self):
+        level, level_near = self.leaf_in("h:north|", "north", lambda X, Y: 10.0 + 0.0 * X)
+        stepped, stepped_near = self.leaf_in("h:north|", "north", lambda X, Y: np.where(Y > 0.5 * CELL, 0.0, 10.0))
+        moved = abs(stepped.v - level.v)
+        self.assertGreater(moved, 0.0)
+        self.assertAlmostEqual(stepped_near - level_near, moved, places=3)
+
+    def test_between_two_level_rooms_it_keeps_its_place(self):
+        door, walls, shift = self.gate("f:east|h:west", lambda X, Y: 10.0 + 0.0 * X)
+        self.assertEqual((door.z, door.lift), (10.0, 0.0))
+        self.assertAlmostEqual(abs(door.v), abs(shift), places=3)
+        self.assertEqual({w.v for w in walls}, {0.0})
+
+    def test_where_a_lower_course_stands_beside_it_it_keeps_the_line(self):
+        door, walls, shift = self.gate("h:north|", lambda X, Y: np.where(Y > 0.5 * CELL, 20.0, 10.0))
+        self.assertTrue(any(w.lift == 0.0 for w in walls), "the made side has a lower course")
+        self.assertEqual(door.lift, 0.0)
+        self.assertAlmostEqual(abs(door.v), abs(shift), places=3)
+
+
 class DoorwayInItsWall(unittest.TestCase):
     """FIX.1195, FIX.1221: the piece in a way stands in the one wall laid beside it, the owner's module and the other face's lining: its middle on the
     wall's middle, never past either face, in the wall of the kit that lays it there and no other's."""
