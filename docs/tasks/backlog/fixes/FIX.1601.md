@@ -21,8 +21,8 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- A hand-given floor, road or state of a room reaches the bake from one reader; 5765 is a desolated field covered with weeds like 5766.
+- No room without a hand value changes.
 
 ## Validation
 

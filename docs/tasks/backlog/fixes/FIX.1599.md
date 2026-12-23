@@ -21,8 +21,8 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- A hand prop line can carry the amount word; the bones at 17755 thin out when zooming out.
+- A hand line without the word stays counted as before.
 
 ## Validation
 

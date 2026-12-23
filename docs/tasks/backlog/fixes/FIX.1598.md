@@ -21,8 +21,8 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- A way in that leaves an underwater room stands on the pond's bed, under the surface (3166 east, 3157 north, 18161 north, 14674 east).
+- No way in from a dry room moves.
 
 ## Validation
 
