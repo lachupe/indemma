@@ -10,12 +10,13 @@ verification: {"measurement": "before/after floor solve of all rooms: 120824 has
 topic_plan: "self"
 fast_check: "python3 -m unittest tests.test_land_compile tests.test_land_reading_first tests.test_crest_compile"
 deep_check: "none: the before/after solve of all rooms covers the real map"
-implementers: ["FIX.1385: a hill in a room's name lifts the room", "FIX.1385: rooms beside a hill", "d0f1cc0d-f01c-47e5-88c2-500c15d4c1bf"]
 stage: "in-progress"
 branch: "fix/1385-beside-a-hill-1223"
 worktree: "mume3d"
 stage_note: "hand-over withdrawn 2026-12-23: new base ede953d5e6, floors being solved again"
 assignment: {"session": "FIX.1385: a hill in a room's name lifts the room", "name": "FIX.1385: a hill in a room's name lifts the room", "machine": "archalpha", "worktree": "mume3d", "branch": "fix/1385-beside-a-hill-1223", "started": "2026-12-23T20:06:51Z"}
+implementers: ["FIX.1385: a hill in a room's name lifts the room", "FIX.1385: rooms beside a hill", "d0f1cc0d-f01c-47e5-88c2-500c15d4c1bf"]
+review: {"reviewer": "Independent review of FIX.1385 (indemma-reviewer a8822681450f163f1)", "model": "opus", "day": "2026-12-23", "sha": "ede953d5e618", "verdict": "land", "check": ["test_land_compile.py"], "source": "subagent report to session FIX.1385, 2026-12-23: LAND for ede953d5e6, subject to its gate; merge and new tables read; proving test Hills.test_a_name_beside_a_hill_counts_on_the_top_of_high_ground; follow-ups are FIX.1584 and FIX.1576", "topic": {}, "recorded_by": "d0f1cc0d-f01c-47e5-88c2-500c15d4c1bf"}
 ---
 
 # FIX.1385 — A room whose name only mentions a hill is lifted as the hill itself
@@ -121,3 +122,14 @@ The lead withdrew the PLEASE LAND of dde5120e61. Bake (message 24af108cce26): th
 ## Solved again on the cured base, 2026-12-23
 
 Now fix/1385-beside-a-hill-1223 @ ede953d5e6, with FIX.1347's cured tip 4350ccc8f3 merged in. Before 4350ccc8f3, after ede953d5e6: 120824 22.3 to 14.6, no lift; 120823 14.3; 120825 13.5; 684 of 27604 rooms move more than 0.3 (392 up, 292 down), none unexplained. The before equals FIX.1347's own whole-map floors on that tip in all 20609 comparable rooms (to 0.0005). The withdrawn floors were not bent after all: their inputs were older than the seven dry rooms, so nothing was dried; the numbers noted above, and FIX.1584 and MAPEDIT.598, stand. Room 7658 needs no workaround any more.
+
+## Independent review 2026-12-23 · ede953d5e618 · Independent review of FIX.1385 (indemma-reviewer a8822681450f163f1)
+
+- reviewer: Independent review of FIX.1385 (indemma-reviewer a8822681450f163f1)
+- model: opus
+- day: 2026-12-23
+- sha: ede953d5e618
+- verdict: land
+- check: test_land_compile.py
+- source: subagent report to session FIX.1385, 2026-12-23: LAND for ede953d5e6, subject to its gate; merge and new tables read; proving test Hills.test_a_name_beside_a_hill_counts_on_the_top_of_high_ground; follow-ups are FIX.1584 and FIX.1576
+- recorded_by: d0f1cc0d-f01c-47e5-88c2-500c15d4c1bf
