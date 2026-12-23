@@ -308,7 +308,6 @@ func build_ways_piece(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	end_build()
 
 func end_build() -> void:
-	sides_known = []
 	soil = {}
 	room_sink = null
 	_catalogue = null
