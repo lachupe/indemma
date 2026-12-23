@@ -5,12 +5,17 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "House kit"
 verification: {"visual": "far_ways_smoke passes, and pictures show no gap or black beside or under the stair at 37879 north"}
 worker_size: "small"
 topic_plan: "self"
 fast_check: "tests/far_ways_smoke.gd: a passage in a built opening fills it jamb to jamb"
 deep_check: "off-screen pictures of 37879 north, 1496 north and other kits on the rented machine"
+implementers: ["1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "House kit"]
+stage: "in-progress"
+branch: "fix/stair-width-1590-1223"
+worktree: "mume3d-stairs-1590"
+assignment: {"session": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "name": "House kit", "machine": "archalpha", "worktree": "mume3d-stairs-1590", "branch": "fix/stair-width-1590-1223", "started": "2026-12-23T18:12:10Z"}
 ---
 
 # FIX.1590 — A stair up or down in a built opening is narrower than the opening: black gaps left and right of it (Moria 37879 north)
