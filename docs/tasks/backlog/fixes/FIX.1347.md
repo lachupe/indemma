@@ -151,3 +151,7 @@ Blockers / unverified: see below
 - remaining: After the bake: no reach names 11897, the pair 11924-11897 in deck_ends, pictures of 119632, 11897 and 11924; the east end of the deck may still overhang (11897 fills half its cell)
 - source: storage/wrap-up-1222/review-FIX.1347-5e8859dd10.md on the laptop; the agent was started and its verdict entered by the builder's session Wrapping up
 - recorded_by: 2941fd78-ba72-4842-a59e-624eee509d69
+
+## Note 2026-12-23
+
+Combined with the bake group: merge/water-1347-on-bake153-1223 @ 240a21927b0a429b3d9275075372c6af8f33d23f, handed over 2026-12-23 for the next bake; review LAND at c1090059e0; gate red only on room_windows_smoke's three known walls. Follow-up: bake/land/knowledge.py read_here() compares a relief reading's terrain with the laid terrain, so a future water_dry room inside a relief area stops step 5h.
