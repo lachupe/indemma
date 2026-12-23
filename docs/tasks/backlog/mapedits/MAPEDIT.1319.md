@@ -65,3 +65,7 @@ Covered by FIX.793 (the user's root-cause run: storage/rootcause-2026-12-02/). F
 ## Status 2026-12-23
 
 Looked into today; it waits on FIX.793 (one course per closed stretch). REFUTED as met: place_walls_census --miniatures on today's bake still reports overlap_sides for hobbitonsquare in a-mill-yard and road-to-the-hill, white-square 2463, majestic-trees in shepherdess-home
+
+## Aligned with House kit 2026-12-24
+
+Mapedits does it on top of House kit's landed branch.
