@@ -29,7 +29,7 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- From 120219 none of space:guard-tower's own walls is drawn, before going in and after coming back (tests/space_shell_smoke.gd).
+- From 120219, before going in and after coming back, no wall inside space:guard-tower or under its model is drawn, and every outer wall its model leaves uncovered is (tests/space_shell_smoke.gd; green only on a map baked with this change).
 - Inside the tower its walls are drawn.
 
 ## Validation
