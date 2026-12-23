@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "A reading's place that names a wall answers walls"}
+topic_plan: "self"
+fast_check: "a test of place_of()"
+deep_check: "tools/quick_gate.sh --landing"
 ---
 
 # FIX.1449 — A reading's place that names a wall is not read as along the walls (196 readings, 14 sets lose their piece numbers)
