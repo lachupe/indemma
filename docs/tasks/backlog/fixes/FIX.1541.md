@@ -56,3 +56,7 @@ Implemented: nothing yet
 Validation: none
 Next action: decide where the rule lives (the bake's land inputs or the game's detail cut), then fix; land it together with the test branch
 Blockers / unverified: how much of the hole the trunk hides from the play camera
+
+## Tests role 2026-12-23: proven on a trial folder
+
+Branch fix/1541-land-under-place-models-1223 @ 896ea9cc3f. On a trial folder (the landed world of be9342e04f with only land_inputs.bin rebuilt by this branch's step code) drawn_ground_smoke passes: 16 rooms held, 0 points cut with nothing drawn in all 8 states. On the landed world itself it fails with 8 points at 22618. One room changes hands (22618), one plate cut less. Independent review of 5b6f7efd7d: READY, minor findings only. Needs the next bake (8o, 8i, 8f); acceptance is drawn_ground_smoke on that world.
