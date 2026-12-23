@@ -3,7 +3,7 @@ extends SceneTree
 # Pictures of the horizon (docs/current/water-sky-weather.md, "The horizon") from the first-person view, to look at
 # without a session -- and, run inside a virtual display, without anything opening on the desktop:
 #
-#   xvfb-run -a -s "-screen 0 1280x800x24" env -u WAYLAND_DISPLAY ./run.sh --display-driver x11 \
+#   tools/xvfb.sh -s "-screen 0 1280x800x24" env -u WAYLAND_DISPLAY ./run.sh --display-driver x11 \
 #       --script tools/horizon_capture.gd -- \
 #       --map=$(tools/store_paths.py map) --out=/tmp/horizon [--only=noon,rain] [--views=fornost-road]
 #       [--baseline] [--limit=90]
