@@ -223,6 +223,14 @@ def paired_face(faces):
     return ""
 
 
+def standing_face(faces):
+    paired = paired_face(faces)
+    if paired:
+        return paired
+    causes = [(key, (faces.get(key) or {}).get("cause")) for key in ("a", "b")]
+    return next((key for cause in ("cave", "building") for key, held in causes if held == cause), "a" if faces.get("a") else "b")
+
+
 def under_roof(kit):
     return str(part("roofed").get(kit, kit))
 

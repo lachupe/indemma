@@ -878,9 +878,9 @@ def modules(P, g, rec, ground, gaps=(), split=frozenset(), ceded=()):
                 out.append(piece(P, g, lining_name(lfile), LINING, u, v, width * stretch * fit, tall, face_yaw + lk * math.pi + lean, looks[lk],
                                  lrng.randrange(SHADES) if rock[lface] and not hewn else 1 + lrng.randrange(3), foot, lifted, 1.0))
     if door_mesh(rec, g.key) and (WAY_ROLES[way["piece"]] != "kit_door" or fr.walled_both_sides(out, g.L / 2.0)):
-        out.append(way_piece(P, g, rec, ground, looks, face_yaw, way))
+        out.append(way_piece(P, g, rec, ground, looks, face_yaw, way, course_beside(g, out)))
     if blind and fr.walled_both_sides(out, g.L / 2.0):
-        out.append(way_piece(P, g, rec, ground, looks, face_yaw, blind, True))
+        out.append(way_piece(P, g, rec, ground, looks, face_yaw, blind, course_beside(g, out), True))
     if not hewn and not tiered and not way and not blind and not gaps and not ceded:
         out += seams(P, g, ground, looks, face_yaw, [k for k in ("a", "b") if rock[k] and not faces[k].get("rock_behind")])
     return out
@@ -946,17 +946,15 @@ def run(P, g, file, high, look, yaw, ground, gaps, seed):
     return out
 
 
+def course_beside(g, ps):
+    middle = g.L / 2.0
+    course = [p for p in ps if p.role == KIT]
+    nearest = (max((p.u for p in course if p.u <= middle), default=None), min((p.u for p in course if p.u >= middle), default=None))
+    return min(((p.z + (TIER_SINK if p.lift > 0.0 else 0.0), p.z, p.v) for p in course if p.u in nearest), default=None)
+
+
 def chosen_face(rec):
-    """The face whose room the way's piece is built for: the outer face of an inside-partner pair, else a cave's (its rock is the side's),
-    else a building's, else a: "a" or "b"."""
-    paired = wall_kits.paired_face(rec.get("faces") or {})
-    if paired:
-        return paired
-    for cause in ("cave", "building"):
-        for k in ("a", "b"):
-            if rec["faces"].get(k, {}).get("cause") == cause:
-                return k
-    return "a"
+    return wall_kits.standing_face(rec.get("faces") or {})
 
 
 def across_box(file):
@@ -985,28 +983,28 @@ def fit_of(rec, key, file, blind=False):
     return doorway_fit(file, span[near], span[near] if blind else span["b" if near == "a" else "a"])
 
 
-def into_rooms(rec, key, lo, hi):
-    """{face: how far the slice `lo` to `hi` (the model's own z) of the doorway's piece in kit way `rec` stands into that face's room}, under 0 where it
-    stays on the other side of the line; None for a way with no piece."""
+def moved_in(ps):
+    return next((p.moved for p in ps if p.role in ("kit_door", "kit_mouth")), 0.0)
+
+
+def into_rooms(rec, key, lo, hi, moved):
     name = door_mesh(rec, key)
     if not name:
         return None
     scale, shift = fit_of(rec, key, name[4:])
     near = chosen_face(rec)
+    shift += moved if near == "a" else -moved
     return {near: round(-(lo * scale + shift), 3), "b" if near == "a" else "a": round(hi * scale + shift, 3)}
 
 
-def reach_of(rec, key):
-    """{face: how far the doorway piece laid in kit way `rec` stands into that face's room}, None for a way with no piece."""
+def reach_of(rec, key, moved):
     name = door_mesh(rec, key)
-    return {f: max(0.0, v) for f, v in into_rooms(rec, key, *across_box(name[4:])).items()} if name else None
+    return {f: max(0.0, v) for f, v in into_rooms(rec, key, *across_box(name[4:]), moved).items()} if name else None
 
 
-def jambs_of(rec, key):
-    """{face: how far the jambs of the doorway in kit way `rec` stand into that face's room} (its measured opening's depth, WayOpening, on the piece as
-    laid): where a leaf shut in it has its face to that room; None for a way with no piece or no measured depth."""
+def jambs_of(rec, key, moved):
     half = float(((rec.get("doorway") or {}).get("opening") or {}).get("depth") or 0.0) / 2.0
-    return into_rooms(rec, key, -half, half) if half else None
+    return into_rooms(rec, key, -half, half, moved) if half else None
 
 
 def door_mesh(rec, key):
@@ -1056,18 +1054,23 @@ def kit_look(e, rec, opening=None):
     return dict({"frame": "kit_doorway", "leaf": leaf, "material": material, **({"opening": opening} if opening else {})}, **found)
 
 
-def way_piece(P, g, rec, ground, looks, face_yaw, way, blind=False):
-    """The doorway's piece at the side's middle (CaveKit.segments(): single, fit_of() the wall it stands in): a door's arch on the floor of the room it is
-    built for where it stands over the line's ground (the leaf hangs there: build_cave_boundary() lowers no door's arch), else as a mouth or an open
-    archway does, on the lowest ground under it."""
+def way_piece(P, g, rec, ground, looks, face_yaw, way, course, blind=False):
     name = piece_mesh(way, rec, g.key)
     width, height = bounds(name[4:])[:2]
     k = 0 if chosen_face(rec) == "a" else 1
     lows = ground_sides(g, ground, g.L / 2.0, width / 2.0)
     raised = way["piece"] == "gate" and rec.get("door") and lows[k] > lows[2] + TIER_SINK
     deep, shift = fit_of(rec, g.key, name[4:], blind)
-    return piece(P, g, name, WAY_ROLES[way["piece"]], g.L / 2.0, shift if k == 0 else -shift, width, height, face_yaw + k * math.pi, looks[k], 1,
-                 lows[k] - TIER_SINK if raised else model_floor.seated(name[4:], lows[2], lows[2]), raised, deep)
+    foot = lows[k] - TIER_SINK if raised else model_floor.seated(name[4:], lows[2], lows[2])
+    across, lifted, stands = 0.0, raised, False
+    if course and (foot < course[0] - sstand.FLOOR_AGREE or raised and course[0] > course[1]):
+        level = bool(g.key.split("|")[-1]) and abs(lows[0] - lows[1]) <= sstand.FLOOR_AGREE
+        across = 0.0 if level else course[2]
+        foot, lifted, stands = model_floor.seated(name[4:], course[0], course[0]), True, True
+    door = piece(P, g, name, WAY_ROLES[way["piece"]], g.L / 2.0, (shift if k == 0 else -shift) + across, width, height, face_yaw + k * math.pi,
+                 looks[k], 1, foot, lifted, deep)
+    door.moved, door.held_up = across, stands
+    return door
 
 
 def seams(P, g, ground, looks, face_yaw, laid=("a", "b")):
