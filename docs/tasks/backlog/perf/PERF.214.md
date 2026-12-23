@@ -54,3 +54,7 @@ Updated: 2026-12-23 22:45 CET
 Implemented: nothing on main; prototype in work.
 Next action: finish the prototype's numbers, then the bake step.
 Blockers / unverified: the bake batch is not named yet.
+
+## Note 2026-12-23
+
+The user, 2026-12-23, to the session Shader: "Write a plan, split it into sonnet subsession, verify their work".
