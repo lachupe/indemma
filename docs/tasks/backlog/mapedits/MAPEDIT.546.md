@@ -86,3 +86,7 @@ The user, 2026-12-11: go by rule, not a hand edit. (1) An underground room below
 The cause is not a placement on the map. It is filed as FIX.1357 (An underground room under a house reads as a cave, not a cellar), and this ticket waits for it.
 
 A cause outside the map data is filed as FIX.1358 (A ruined house has whole furniture and no ruin props).
+
+## Aligned with House kit 2026-12-24
+
+Mapedits may do it: cellar and ruin props only, no change to the house's walls or roof.
