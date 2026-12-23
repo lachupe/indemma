@@ -113,6 +113,7 @@ STAND_KEEP = 2.0
 SHAPE_CARVE = 1.0
 SHAPE_CARVE_MOST = 2.5
 LEVEE_MOST = 1.0
+SLOT_MOST = 2
 LINE_PUSH = 0.9
 SHORE_LEAST = 0.04
 SHORE_BAND = 1.5
@@ -156,6 +157,21 @@ def _hash01(*values):
         for ch in str(v):
             h = ((h ^ ord(ch)) * 16777619) & 0xFFFFFFFF
     return (h & 0xFFFFFF) / float(0xFFFFFF)
+
+
+def fill_dry_slots(land, level, dry, free):
+    low = dry & free & np.isfinite(level) & (land < level - 0.05)
+    wall = dry & (land >= level - 0.05)
+    slot = np.zeros(land.shape, bool)
+    for dy, dx in ((1, 0), (0, 1)):
+        for width in range(1, SLOT_MOST + 1):
+            for back in range(1, width + 1):
+                ahead = width + 1 - back
+                found = low & shift(wall, -back * dy, -back * dx, False) & shift(wall, ahead * dy, ahead * dx, False)
+                for k in range(-back + 1, ahead):
+                    found &= shift(dry, k * dy, k * dx, False)
+                slot |= found
+    return np.where(slot, np.maximum(land, f16_up(level + SHORE_LEAST)), land), slot
 
 
 def water_rooms(C):
@@ -1255,6 +1271,8 @@ def water_reaches(C, h, say=print, pieces=None):
         land = np.where(ok, np.maximum(land, rise), land)
         shore_out = ok & ~on_walk & (np.where(np.isfinite(sdw), sdw, BANK_BAND) < SHORE_BAND + UNIT) & (land - rise < SHORE_SET)
         land = np.where(shore_out, rise, land)
+        land, slot = fill_dry_slots(land, need2, ~wet, ~prot & ~cor & ~on_walk & ~open_apron & ~marsh_dry)
+        stats["slots_filled"] += int(slot.sum())
         stats["bank_sunk"] += int((~wet & np.isfinite(need) & (prot | cor) & (land < need - 0.02)).sum())
         low = ~wet & ~prot & ~cor & np.isfinite(sea_apron) & ((land < sea_apron + OS.SEA_LOW_LAND) | (np.isfinite(sea_apron).any() and ~(_rect_raster(rimmed_rects, win) > 0)))
         stats["sea_apron_let_down"] += int(low.sum())

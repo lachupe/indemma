@@ -865,5 +865,19 @@ class ClosedCut(unittest.TestCase):
         self.assertEqual(wb.land_beside({1: dict(marshy, rect=(0, 0, 1, 1), cx=0.5, cy=0.5, f=0.0)}, {}), {})
 
 
+class DrySlots(unittest.TestCase):
+    def test_a_narrow_dry_bed_between_banks_is_raised_and_a_wide_hollow_is_not(self):
+        land = np.full((12, 12), 0.3, np.float32)
+        land[:4] = -1.8
+        land[5] = -1.8
+        land[8:11] = -1.8
+        level = np.zeros((12, 12), np.float32)
+        dry = np.ones((12, 12), bool)
+        dry[:4] = False
+        out, slot = wb.fill_dry_slots(land, level, dry, np.ones((12, 12), bool))
+        self.assertTrue(slot[5].all() and (out[5] >= 0.0).all())
+        self.assertFalse(slot[8:11].any() or slot[:4].any())
+
+
 if __name__ == "__main__":
     unittest.main()
