@@ -100,3 +100,7 @@ It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixe
 ## Map-edit package 2026-12-21
 
 The cause is not a placement on the map. FEAT.322 covers it; this place is in its note of 2026-12-21.
+
+## Session 2026-12-23
+
+Cause (proven from data/world/edges.json.gz): 17856 and 17860 have four closed Dunedain sides, unroofed, each one plain 1.6 parapet course; bake/side_pieces/battlements.py (FEAT.322 first slice) read only the room name, and 'Tower at the Gate' names no battlement. Changed: the rule also takes words saying 'you lean on the battlement' (FEAT.322's own 'lean on'; matches 17856 and 17860 only in data/map/rooms). Expected (read in code, not baked): the closed sides take the merlon run low_walls/parapet-mannish at 1.7, or the knee-high kerb on a side over a lower open yard. Still missing: the corbelled crown and corner piers (models installed, unused; FEAT.322 tower-top kind). Branch claude/mapedit-714-c7fc0c @ a94b987b81, no Fixes trailer. Views: tower-a:17856:orbit:0:0.6:18 tower-b:17860:orbit:0:0.6:18
