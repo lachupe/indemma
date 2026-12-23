@@ -124,8 +124,7 @@ static func smaller_inside(inner: Rect2, outer: Rect2) -> bool:
 static func clash(layout: MapLayout, a: String, b: String) -> bool:
 	var a_rect: Rect2 = layout.rect_of(a)
 	var b_rect: Rect2 = layout.rect_of(b)
-	return RectIndex.rects_overlap(a_rect, b_rect) and not shares_by_design(layout, a, b, a_rect, b_rect) \
-		and not layout.room_name(a).containsn("bridge") and not layout.room_name(b).containsn("bridge")
+	return RectIndex.rects_overlap(a_rect, b_rect) and not shares_by_design(layout, a, b, a_rect, b_rect)
 
 static func warn_shared_cells(layout: MapLayout, frame: StringName, cells: Dictionary) -> void:
 	for cell: Vector3i in cells:
