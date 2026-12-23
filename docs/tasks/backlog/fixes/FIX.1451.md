@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "Rock words or no floor words give a road room no ruts, track words keep them"}
+topic_plan: "self"
+fast_check: "test_road_ruts.py"
+deep_check: "tools/quick_gate.sh --landing"
 ---
 
 # FIX.1451 — 68 Moria road rooms whose words name rock or no floor keep cart ruts
