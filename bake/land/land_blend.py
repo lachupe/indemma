@@ -13,8 +13,8 @@ from bake.inputs.rect_points import rect_of
 from bake.land.sea import sea_mask
 from bake.shared import land_codecs
 from bake.shared.common import WATERY
-from bake.side_plan.open_sides import side_offsets
 from bake.shared.grid import cell_texels, east_cells, north_cells, rect_texels
+from bake.side_plan.open_sides import side_offsets
 
 STAND_BACK = {"radius": 0.45, "wander": 0.25, "soft": 0.3}
 OPEN_FRINGE = (255 - land_codecs.WATER_SEA_READ) / 255.0
