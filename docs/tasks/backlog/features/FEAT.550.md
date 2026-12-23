@@ -5,7 +5,13 @@ status: "open"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "Sound"
+owner: "mume-d5"
+implementers: ["fdac586b-80ce-54e8-b504-721b8751231e", "mume-d5"]
+stage: "handed-over"
+branch: "feat/sound-takes-1222@9753d43f8f"
+worktree: "mume3d-sound"
+stage_note: "ready for coordinator, no bake"
+assignment: {"session": "fdac586b-80ce-54e8-b504-721b8751231e", "name": "mume-d5", "machine": "archalpha", "worktree": "mume3d-sound", "branch": "feat/sound-takes-1222@9753d43f8f", "started": "2026-12-23T14:02:03Z"}
 ---
 
 # FEAT.550 — Action sounds: footsteps by ground, water and riding, items and shop, doors, character moments and UI, each group with its own switch
