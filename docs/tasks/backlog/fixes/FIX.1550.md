@@ -12,36 +12,26 @@ verification: {}
 # FIX.1550 — A room's face is drawn from rows prepared by RoomFill or worked out live, and the two disagree (room 117616, 6 mm)
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: Performance, 2026-12-23, answer to 2a6fa75e0c53 on the board: a bug of main found by PERF.206; fix it in one place both ways use, not a tolerance; find why the two differ and which is right against the baked height; lands before PERF.206.
+Outcome: a face built from rows prepared by RoomFill and one built from rows worked out as the room is built are the same. Not here: PERF.206's look-ahead.
+Depends on: none; PERF.206 waits for it.
+Constraints: if the cause sits in the bake's data and not in RoomFill, stop and ask Performance.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- On a test red on main, every room's prepared face rows equal its live rows (or a stated sample if the whole map is too slow).
+- Room 117616's side 2 face has one height however the room was built.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+A smoke comparing prepared and live face rows; tests/instance_cache_smoke.gd.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+2026-12-23, main 53801977dd: room 117616 side 2 (`Ground/Side2/Face/Rock`) is 2.000021 m tall from live rows (map_room_view.gd face_input) and 2.006250 m from prepared rows (room_fill.gd faces_of, FaceInput.of_room), with the same step, segment and piece in the same build. Main never shows it because it builds that room after RoomFill is ready. Which input differs is not found.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-23
+Next action: own branch from origin/main; find the differing input.
+Blockers / unverified: which input differs; how many faces differ on the whole map.
