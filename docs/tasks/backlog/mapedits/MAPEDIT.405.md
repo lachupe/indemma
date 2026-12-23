@@ -5,15 +5,11 @@ status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "mapedit-405"
+owner: "unassigned"
 request_id: "2ff19b5f1b4bb7ec6b297712c26298c5"
 requested_at: "2026-11-07T01:12:21Z"
 covered_by: "FIX.379"
 implementers: ["db4100ef-af00-4bec-9d3f-636144b5ce6f", "mapedit-405"]
-stage: "in-progress"
-branch: "claude/mapedit-405-ca8e5e"
-worktree: "mapedit-405-ca8e5e"
-assignment: {"session": "db4100ef-af00-4bec-9d3f-636144b5ce6f", "name": "mapedit-405", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mapedit-405-ca8e5e", "branch": "claude/mapedit-405-ca8e5e", "started": "2026-12-23T19:11:53Z"}
 ---
 
 # MAPEDIT.405 — this and eastern rooms are somehow up / down. I guess this is a bridge and below the bridge relastio
