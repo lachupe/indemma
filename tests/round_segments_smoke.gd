@@ -18,7 +18,7 @@ func run() -> void:
 
 func built_kinds() -> Array[PackedStringArray]:
 	var seen: Dictionary[String, PackedStringArray] = {}
-	var kinds: Dictionary = PropNames.kinds()
+	var kinds: Dictionary = PropNames.kind_rows()
 	for name: String in kinds:
 		var spec: Dictionary = TypedRead.dict_of(kinds[name])
 		var looks: Array[String] = [""]
@@ -28,7 +28,7 @@ func built_kinds() -> Array[PackedStringArray]:
 			for kind: String in PropsAhead.procedural_of(spec, look):
 				seen["%s|%s" % [kind, look]] = PackedStringArray([kind, look])
 	var stand_ins: Dictionary[String, bool] = {}
-	RoomObjectView.named_in(PropNames.RULES.data, stand_ins)
+	RoomObjectView.named_in(PropNames.kind_rows(), stand_ins)
 	for kind: String in stand_ins:
 		if not seen.keys().any(func(key: String) -> bool: return key.begins_with(kind + "|")):
 			seen[kind + "|"] = PackedStringArray([kind, ""])
