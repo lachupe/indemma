@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Mapedits"
 verification: {"test": "test_way_pieces: no way lacks an opening piece, no side is open without a way, the opening is at least the way's width"}
 topic_plan: "self"
 fast_check: "the rule test on the made-up case in Acceptance"
 deep_check: "bake verification of the landing package"
+implementers: ["920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedits"]
+stage: "in-progress"
+branch: "fix/me1223-open-exits"
+worktree: "mume3d-me1223-opens"
+assignment: {"session": "920c6d17-8ad0-4929-8bcc-6df922eaad44", "name": "Mapedits", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-me1223-opens", "branch": "fix/me1223-open-exits", "started": "2026-12-23T16:04:11Z"}
 ---
 
 # FIX.1193 — An exit the map shows opens its side: nothing drawn across it, a miniature's side to the world has no wall, the opening is at least the way's width
