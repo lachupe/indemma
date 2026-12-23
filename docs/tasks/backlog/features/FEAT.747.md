@@ -67,3 +67,7 @@ Open: which readers keep a line for later (GameObserver's subscribers have to be
 - indemma-libs: TestMumeCore (places over every cut of a session, with and without MCCP), a test for held lines
 - `tests/inspector_smoke.gd`, `tests/mumecore_godot_smoke.gd`, `tests/test_play_server.py`
 - Deep: `tools/play_server.py check` with a line sent in two parts and a highlight rule. Never on the edit machine.
+
+## Remaining limit
+
+Accepted in review: a rule that sends a pass phrase later (after a wait) shows its own text to a connected client in its ran step before the inspector knows the phrase. That client can already ask for the rules, so it gains no new reach. Later traces and saved files mask it.
