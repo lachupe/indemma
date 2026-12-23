@@ -12,17 +12,12 @@ verification: {}
 # FIX.1593 — Creature idle cries hold MUME's position words in the audio code: test_audio_no_game_text is red on main
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+The audio code holds no game text (ADR 0272). fight_sounds.gd listed MUME's position words itself, so test_audio_no_game_text is red on main since 2026-12-23.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- test_audio_no_game_text is green on main.
+- A sleeping, stunned, incapacitated, dying or dead creature still gives no idle cry; every other creature still can.
 
 ## Validation
 
