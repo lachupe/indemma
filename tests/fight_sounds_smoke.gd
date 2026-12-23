@@ -460,6 +460,7 @@ func landing_checks() -> void:
 	var plain: String = "fight.hit.pierce"
 	var contact: Callable = func(event: Dictionary, attacker: EntityView, defender: EntityView, catching_up: bool) -> PackedStringArray:
 		engine.shots.stop_all()
+		director.blow_swung.emit(event, attacker, defender, 0.5, catching_up)
 		director.blow_contact.emit(event, attacker, defender, catching_up)
 		return ids_of(sounding(engine))
 	for pair: Array in [["you", room["actor"]], ["a tall man", man]]:
@@ -467,6 +468,12 @@ func landing_checks() -> void:
 		check(heard.has(land) and not heard.has(plain), "an arrow of %s that hits strikes, with no plain hit on top: %s" % [pair[0], heard])
 		var struck: Array[ShotVoices.Shot] = sounding(engine).filter(func(shot: ShotVoices.Shot) -> bool: return shot.id == land)
 		check(struck.size() == 1 and struck[0].place.placed and struck[0].place.at.is_equal_approx(SoundPlace.figure(orc).at), "at the one it hits")
+		check(is_equal_approx(struck[0].delay, 0.5 - FightSounds.LAND_FLIGHT), "begun so that its strike meets the blow: %.2f" % struck[0].delay)
+	var shot_at: Dictionary = {"outcome": "hit", "actor": "you", "target": "a burly orc", "verb": "shoot"}
+	director.blow_swung.emit(shot_at, room["actor"], orc, 0.5, false)
+	engine.shots.stop_all()
+	director.blow_contact.emit(shot_at, room["actor"], orc, false)
+	check(ids_of(sounding(engine)).has(plain), "an arrow whose own sound was cut off still has the plain hit")
 	var on_you: PackedStringArray = contact.call({"outcome": "hit", "actor": "a burly orc", "target": "you", "verb": "shoot"}, orc, room["actor"], false)
 	check(on_you.has(land) and on_you.has("fight.hurt") and not on_you.has(plain), "one that hits you strikes and hurts: %s" % [on_you])
 	for outcome: String in ["miss", "dodge", "parry"]:

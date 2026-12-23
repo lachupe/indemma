@@ -15,6 +15,7 @@ class Shot:
 	var gain_db: float = 0.0
 	var rank: int = 0
 	var span: float = 0.0
+	var delay: float = 0.0
 	var pitch: float = 1.0
 	var urgent: bool = false
 	var notification: bool = false
@@ -173,6 +174,9 @@ func voices() -> Array[Voice]:
 	all.append_array(flats)
 	return all
 
+func holds(shot: Shot) -> bool:
+	return voices().any(func(voice: Voice) -> bool: return voice.shot == shot)
+
 func sounding(id: String = "") -> int:
 	return count_in(voices(), id)
 
@@ -228,9 +232,10 @@ func play(shot: Shot) -> bool:
 		for pending: Voice in all:
 			if pending != replaced and pending != voice and pending.playing == playable and not pending.started:
 				latest = maxf(latest, pending.starts_at)
-		wait = staggered(clock - latest, sounds.number(playable, "cooldown_s", 0.0))
+		wait = staggered(clock + shot.delay - latest, sounds.number(playable, "cooldown_s", 0.0))
 	if wait < 0.0:
 		return false
+	wait += shot.delay
 	if replaced != null and replaced != voice:
 		replaced.end()
 	if not voice.free_now():
