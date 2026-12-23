@@ -82,13 +82,13 @@ SLOT = 4.0
 MODULE_OVERLAP = 1.08
 from bake.shared.grid import ROOF_EAVE as EAVE  # noqa: E402
 from bake.shared import code_ran, gate_tower
+from bake.shared.grid import CITY_WALL_HEIGHT
 GATE = {STONE: 7.0, RUINED: 7.0, PALISADE: 5.9}
 MODULE = {STONE: ("props/meshy-urgent/Town_Wall_Stone_Module", 4.0, 6.0, 1.4), PALISADE: ("props/meshy-urgent/Palisade_Run_Village", 4.0, 2.4, 0.44),
           "ruin": ("props/meshy-urgent/Ruin_Wall_Run_Mannish", 4.0, 2.03, 0.49)}
 TOWER = ("props/meshy-urgent/Town_Wall_Corner_Tower", 9.0)
 GATEHOUSE = "props/meshy-mapedits-c/Tharbad_Gate_Tower"
 OUTSIDE_MOST = 1.3
-INSIDE_WALL_HEIGHT = 9.0
 COURSE_LINE_TOL = 0.01
 RUIN_SHARE = 0.45
 LOOK = ["", -1.0, "", [1.0, 1.0, 1.0]]
@@ -604,8 +604,8 @@ def course_wall(spec, kind):
     if base is None:
         base = MODULE[STONE]
     file, length, tall, thick = base
-    scale = INSIDE_WALL_HEIGHT / tall
-    return (file, length * scale, INSIDE_WALL_HEIGHT, thick * scale)
+    scale = CITY_WALL_HEIGHT / tall
+    return (file, length * scale, CITY_WALL_HEIGHT, thick * scale)
 
 
 def course_tower(spec):
@@ -614,9 +614,9 @@ def course_tower(spec):
         outer_tower = curtain_tower(spec)
         if outer_tower:
             base_tall = outer_wall[2] if outer_wall else MODULE[STONE][2]
-            return (outer_tower[0], outer_tower[1] * (INSIDE_WALL_HEIGHT / base_tall))
+            return (outer_tower[0], outer_tower[1] * (CITY_WALL_HEIGHT / base_tall))
     file, tall = TOWER
-    return (file, tall * (INSIDE_WALL_HEIGHT / MODULE[STONE][2]))
+    return (file, tall * (CITY_WALL_HEIGHT / MODULE[STONE][2]))
 
 
 def way_stretch_world(P, world, e):

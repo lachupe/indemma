@@ -20,6 +20,10 @@ const PROUD: float = 0.46
 const GOLDEN: float = 0.6180339887498949
 const LAP: float = 0.01
 const LAP_STEP: float = 0.016
+const WALL_BODY_PARTS: Array[String] = [
+	"wall", "wall_half", "base_course", "ashlar", "ashlar_half", "ashlar_end",
+	"pier_corner", "pier_wall", "pier_inner",
+]
 
 
 static func _as_float(v: Variant, fallback: float = 0.0) -> float:
@@ -1165,15 +1169,19 @@ static func draw_plans(roof: MapRoof, anchor_id: String, targets: Array[Dictiona
 		var shift: Vector3 = entry["shift"]
 		if src.get("old", false) == true:
 			is_old = true
-		for item: Variant in TypedRead.arr(src, "placements"):
+		var rows := TypedRead.arr(src, "placements")
+		var ground_crown: bool = rows.any(func(item: Variant) -> bool:
+			return item is Dictionary and TypedRead.flag(item as Dictionary, "ground"))
+		for item: Variant in rows:
 			if not item is Dictionary:
 				continue
 			var piece: Dictionary = item
-			if not TypedRead.flag(piece, "ground"):
+			if not ground_crown and not TypedRead.flag(piece, "ground"):
 				continue
-			grounded = true
+			if TypedRead.flag(piece, "ground"):
+				grounded = true
 			var part: String = str(piece.get("part", ""))
-			if part in ["wall", "wall_half", "base_course"]:
+			if part in WALL_BODY_PARTS:
 				wall_top = maxf(wall_top, _vertical_span(piece, _as_vec3(piece.get("origin")) + shift).y)
 	var bounds := AABB()
 	var first: bool = true

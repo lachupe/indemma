@@ -11,6 +11,7 @@ const WHOLE_SIDE: String = "*"
 const EDGES: String = "edges"
 const EXIT_DOORS: String = "exit_doors"
 const KEPT: int = 4096
+const FORNOST_CROWNS_PATH: String = "res://data/house_kit/fornost_crowns.json"
 
 var rows: WorldRows = null
 var refused: String = ""
@@ -20,6 +21,16 @@ var hung: Dictionary = {}
 var _catalogue: WeakRef = null
 var _ways: Dictionary[int, EdgeWay] = {}
 var _lock: Mutex = Mutex.new()
+
+static func crown_groups() -> Dictionary:
+	var doc: Dictionary = JsonFile.fixed(FORNOST_CROWNS_PATH)
+	var crowns := TypedRead.dict(doc, "crowns")
+	var groups := {}
+	for anchor: String in crowns:
+		var rooms := TypedRead.arr(TypedRead.dict(crowns, anchor), "rooms")
+		if rooms.size() > 1:
+			groups[anchor] = rooms
+	return groups
 
 static func of(catalogue: MapCatalogue) -> BakedEdges:
 	if catalogue == null:

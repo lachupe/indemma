@@ -44,6 +44,7 @@ with no row has no owner: add the row in the same branch as the code that decide
 | Fact the player sees | Stage | Owner | Copies left | State |
 |---|---|---|---|---|
 | how high a storey is and how wide a cell is (`grid.numbers`) | shared numbers | `src/shared/core/grid.gd:LEVEL_HEIGHT` | none | settled (FIX.800) |
+| how high a city's wall stands: the ring's wall walk and the wall body of its south row (`grid.city_wall`) | shared numbers | `bake/shared/grid.py:CITY_WALL_HEIGHT` | none | settled (FEAT.633) |
 | the browser layout editor's unsaved room placements in the opened frame: one move per changed room with its cell, storey and dimensions, removed when they match the opened layout again (`layout_editor.moves`) | layout editor draft | `tools/layout_editor/page/moves.js:updateMoves` | none | settled (FEAT.562) |
 | the saved place, frame, placements, note, user's words, MAPEDIT tickets and hand-over mark that a draft reopens (`layout_editor.saved_draft`) | layout editor draft | `tools/layout_editor/server.py:save_draft` | none | settled (FEAT.562) |
 | which open MAPEDIT records name rooms in the opened layout and the titles of those records (`layout_editor.mapedits`) | layout editor open | `tools/layout_editor/export.py:room_mapedits` | none | settled (FEAT.562) |
