@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "house_parts_smoke green in a landing gate, where other tests run beside it"}
+topic_plan: "self"
+fast_check: "tests/house_parts_smoke.gd"
+deep_check: "the landing gate; a change of the test runner alone needs no more"
 ---
 
 # FIX.1521 — house_parts_smoke fails in the gate when another test of the same process has loaded the house parts
