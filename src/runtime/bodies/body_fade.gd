@@ -2,7 +2,6 @@ class_name BodyFade
 extends RefCounted
 
 const VEIL: float = 0.3
-const FADE_STEPS: int = 4
 ## How long a fall onto the side takes, and how far over it rolls (radians): a little short of flat, so that a
 ## figure lying on uneven ground does not sink into it.
 const TOPPLE_SECONDS: float = 0.45
@@ -15,8 +14,6 @@ const FALLEN_POSES: PackedStringArray = ["die", "down", "bashed"]
 var view: EntityView
 var _fading: Tween
 var _veiled: bool = false
-var by_materials: bool = RenderPath.method() != "forward_plus"
-var _laid: float = 1.0
 var _solid: Dictionary[int, Array] = {}
 ## The body's roll onto its side where it has no clip to lie down by, in radians, the roll it is going to, and the
 ## fall under way (topple()).
@@ -44,20 +41,10 @@ func fade_to(gone: float, seconds: float, delay: float = 0.0) -> void:
 
 func apply(gone: float) -> void:
 	view.fade = clampf(gone, 0.0, 1.0)
-	if by_materials:
-		if not is_equal_approx(look_opacity(), _laid):
-			lay_veil()
-	else:
-		for node: Node in view.find_children("*", "GeometryInstance3D", true, false):
-			if not node is Label3D:
-				(node as GeometryInstance3D).transparency = view.fade
+	for node: Node in view.find_children("*", "GeometryInstance3D", true, false):
+		if not node is Label3D:
+			(node as GeometryInstance3D).transparency = view.fade
 	view.plate.shown = 1.0 - view.fade
-
-func look_opacity() -> float:
-	return (1.0 - VEIL if _veiled and not view.spirit else 1.0) * drawn_step()
-
-func drawn_step() -> float:
-	return roundf((1.0 - view.fade) * FADE_STEPS) / FADE_STEPS if by_materials else 1.0
 
 func veil(on: bool) -> void:
 	if _veiled != on:
@@ -66,8 +53,7 @@ func veil(on: bool) -> void:
 
 func lay_veil() -> void:
 	lift_veil()
-	_laid = look_opacity()
-	if _laid >= 1.0 or view.spirit or view.model == null or not is_instance_valid(view.model):
+	if not _veiled or view.spirit or view.model == null or not is_instance_valid(view.model):
 		return
 	for node: Node in view.model.find_children("*", "MeshInstance3D", true, false):
 		var mesh := node as MeshInstance3D
@@ -78,13 +64,12 @@ func lay_veil() -> void:
 			surfaces.append(mesh.get_surface_override_material(surface))
 		_solid[mesh.get_instance_id()] = [mesh, mesh.material_override, surfaces]
 		if mesh.material_override != null:
-			mesh.material_override = looked(mesh.material_override)
+			mesh.material_override = veiled_look(mesh.material_override)
 			continue
 		for surface: int in range(surfaces.size()):
-			mesh.set_surface_override_material(surface, looked(mesh.get_active_material(surface)))
+			mesh.set_surface_override_material(surface, veiled_look(mesh.get_active_material(surface)))
 
 func lift_veil() -> void:
-	_laid = 1.0
 	for id: int in _solid:
 		var kept: Array = _solid[id]
 		if not is_instance_valid(kept[0]):
@@ -97,11 +82,11 @@ func lift_veil() -> void:
 			mesh.set_surface_override_material(surface, look)
 	_solid.clear()
 
-func looked(look: Material) -> Material:
+static func veiled_look(look: Material) -> Material:
 	var plain := look as BaseMaterial3D
-	if plain == null or (plain.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA and drawn_step() >= 1.0):
+	if plain == null or plain.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA:
 		return look
-	return MaterialLibrary.see_through(plain, _laid, false, _veiled and plain.transparency == BaseMaterial3D.TRANSPARENCY_DISABLED)
+	return MaterialLibrary.see_through(plain, 1.0 - VEIL, false, plain.transparency == BaseMaterial3D.TRANSPARENCY_DISABLED)
 
 ## Whether the body has a clip that shows `pose` lying on the floor: a death clip for "die", any clip at all the
 ## pose resolves to for the others (bind_clips() has followed POSE_FALLBACK already).
