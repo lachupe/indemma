@@ -5,17 +5,18 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "927ad807-151c-5fc8-8bcf-b5815dc2ebac"
 verification: {"test": "test_legend_home_far_edge"}
 topic_plan: "self"
 fast_check: "python3 -m unittest tests.test_legend_home_far_edge"
 deep_check: "101329 north shows a roofed house on (389,-24) after the next bake"
-implementers: ["House kit worker"]
 landed: "20757ab1640e 2026-12-23"
-landed_work: "20757ab1640e"
-review: {"reviewer": "indemma-reviewer", "model": "Claude Sonnet 5.5 (Medium)", "day": "2026-12-23", "sha": "2abfc3bcdc", "verdict": "land", "check": ["test_legend_home_far_edge.py"], "remaining": "101329 north on pictures after the next bake; face_taken guard does not cover the far-edge cell", "source": "subagent review e9a99894-e314-46b2-a0aa-8de8d853f889", "topic": {}, "recorded_by": "unregistered", "landed": "20757ab1640e 2026-12-23"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: 101329 north on pictures after the next bake; face_taken guard does not cover the far-edge cell; a review of what landed (1 commit(s) with changes after the judged 2abfc3bcdc); the named check on main (test_legend_home_far_edge.py)"
+implementers: ["927ad807-151c-5fc8-8bcf-b5815dc2ebac", "House kit worker"]
+stage: "in-progress"
+branch: "fix/1359-legend-home-1223"
+worktree: "mume3d"
+stage_note: "Reverted in bake2 (8693debfff): not on main. Comes back with FIX.1545 (house kit draws legend homes)."
+assignment: {"session": "927ad807-151c-5fc8-8bcf-b5815dc2ebac", "name": "927ad807-151c-5fc8-8bcf-b5815dc2ebac", "machine": "archalpha", "worktree": "mume3d", "branch": "fix/1359-legend-home-1223", "started": "2026-12-23T10:37:26Z"}
 ---
 
 # FIX.1359 — A legend home on a two-cell room gets only a door, not its house
