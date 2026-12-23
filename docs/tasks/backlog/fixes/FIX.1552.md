@@ -5,13 +5,18 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Vegetation"
 verification: {"scenario": "No rule names lily_large or lily_small; lilies and the pool stand the white water lily bed, its pads read green in the game's colours, and a flat plant changes level by its longest side"}
 worker_size: "medium"
 topic_plan: "self"
 fast_check: "props_smoke"
 deep_check: "far_levels_smoke"
 requests: ["FEAT.113"]
+implementers: ["Vegetation"]
+stage: "in-progress"
+branch: "fix/1552-water-lilies-1223"
+worktree: "mume3d-trees-a"
+assignment: {"session": "Vegetation", "name": "Vegetation", "machine": "archalpha", "worktree": "mume3d-trees-a", "branch": "fix/1552-water-lilies-1223", "started": "2026-12-23T11:34:29Z"}
 ---
 
 # FIX.1552 — Water lilies are toy trays: replace both with a real lily bed
