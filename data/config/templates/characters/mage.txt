@@ -7,6 +7,6 @@
 #bind F4=cast 'fireball' $target
 
 # --- Action bar
-# Select a target with Tab, then use the spell button. Drag it to choose its slot.
+# Select a target with Tab, then use the spell button. Right click a slot to change what it holds.
 #button Magic missile=cast 'magic missile' $target
 #button Flee=flee

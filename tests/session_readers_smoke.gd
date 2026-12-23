@@ -166,7 +166,7 @@ func clock_checks() -> void:
 func membership_checks() -> void:
 	var fields: PackedStringArray = []
 	var files: PackedStringArray = []
-	var registry := SessionReaders.build()
+	var registry := SessionReaders.build(ReactionRules.shipped())
 	for property: Dictionary in registry.get_property_list():
 		if int(property["usage"]) & PROPERTY_USAGE_SCRIPT_VARIABLE != 0 and property["class_name"] != &"" \
 				and property["name"] != "clock":

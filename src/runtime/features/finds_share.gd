@@ -111,7 +111,8 @@ func _ready() -> void:
 	if ctx != null and ctx.ui.hud != null:
 		ctx.ui.hud.add_child(dialog)
 		ctx.ui.hud.add_child(picture_dialog)
-		ctx.ui.hud.menu.registry.add(&"game.data_program", SettingsWindow.PATH + "/" + SettingsWindow.DATA, DataProgramDialog.MENU_WORDS, open_program, 22)
+		ctx.ui.hud.menu.windows.add("data", DataProgramDialog.TITLE, open_program, dialog.close, func() -> bool: return dialog.visible)
+		ctx.ui.hud.menu.registry.add(&"game.data_program", SettingsWindow.PATH + "/" + SettingsWindow.DATA, DataProgramDialog.MENU_WORDS, ctx.ui.hud.menu.windows.open.bind("data"), 22)
 		ctx.ui.hud.menu.registry.add(&"game.run_report", SettingsWindow.PATH + "/" + SettingsWindow.DATA,
 			"Send report about this run…", ask_run_report, 25)
 		register_picture_settings(ctx.ui.hud.menu.registry)

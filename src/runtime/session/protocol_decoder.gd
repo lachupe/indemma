@@ -202,6 +202,13 @@ static func known_names() -> Dictionary[String, bool]:
 				names[(entry as Dictionary)["name"]] = true
 	return names
 
+static func is_name(package: String) -> bool:
+	var constants: Dictionary = (Protocol as Script).get_script_constant_map()
+	for constant: String in constants:
+		if constants[constant] is String and constants[constant] == package and not _is_wire_word(constant):
+			return true
+	return known_names().has(package)
+
 static func _is_wire_word(constant: String) -> bool:
 	for prefix: String in NOT_NAMES:
 		if constant.begins_with(prefix):

@@ -18,6 +18,7 @@ config/
   core.txt           yours: what holds for all your characters
   characters/NAME.txt  yours: one character's own lines
   include/NAME.txt   yours: pieces you share between files, if any
+  import/            files waiting to be read in by Settings > Client Settings > AI Setup & Convert (section 10)
   scripts/NAME.gd    yours: GDScript run by #script NAME, if you switch scripts on (section 12)
   MANUAL.md  CONVERT.md   this manual and the prompt that lets an AI convert another client's config
 ```
@@ -37,15 +38,28 @@ the lines before it. A cycle of includes, a missing file and a file more than ei
 notice. The files in `system/` and `templates/` are copies: an edit there is lost at the next update. A template is
 copied once when you set a character up, and from then on the copy is yours.
 
+Your first character is asked how to begin: **Use Azazello's** copies the proposed core and a starter for the
+character, **Bring my own** converts another client's settings or reads your files, **Start empty** writes files with
+no rules. Settings > Client Settings > **Setup…** opens the same page again. A click on a profile shows what the
+character starts from (a starter, another character's file, nothing) and changes it. A file with lines of your own is
+asked about first and kept beside itself as `NAME.txt.bak`; an older `.bak` is kept as `NAME.txt.bak-1`.
+The kept files stand in the same list, to go back to. Where the `.bak` cannot be written, nothing is replaced.
+
 ## 2. The shape of a file
 
 - One rule a line, in the order you like. A rule starts with `#`, a verb, a space: `#alias`, `#bind`, `#var`,
-  `#action`, `#gag`, `#level`, `#mark`, `#reaction`, `#button`, `#list`, `#include`.
+  `#action`, `#gag`, `#level`, `#mark`, `#reaction`, `#button`, `#list`, `#include`, and `#quick` with a place (section 9).
 - A comment is a line that starts with `# ` (hash, space) or is only `#`; a blank line is ignored. A rule line starts
   `#` directly followed by the verb, so `#alias` is a rule and `# alias` is a comment.
 - Sections are comment headings you write yourself (`# --- Fight`). The client never reorders them.
 - When you change a rule in the game's editors, only that rule is written back, in the place it stands. Your
   comments, blank lines and the order of everything else stay. A new rule goes to a last section, `# Added in the editor`.
+- Settings > Client Settings names each rule's file under **From**. Choose one file to see it in its own order under
+  its section headings, or sort all files by name or by file. **Show overridden** adds the rules another file replaces,
+  struck through. A new rule can be put in any section of the file, and **Open file** opens the file as text.
+- A file changed in a text editor meanwhile keeps those changes when the game saves. Where both changed the same rule,
+  the game's stands and the file as it was is kept as `.bak`, with a notice.
+- A shipped rule is never changed: Save puts your own over it, in the character's file unless you choose Core.
 - A later line for the same name or key replaces an earlier one in the same file.
 
 ```client
@@ -139,8 +153,7 @@ How the editors treat a block, and what the file keeps:
 - A `{` that is never closed is reported (`never closed`) with the row it starts on, and the file is read as before:
   that row alone is the rule and the rows below it are read as their own rules.
 
-Conditions, loops and timers inside a block are planned (section 13); a block's body is passed on as written. A script
-(section 12) has all three today.
+A block may hold conditions and timers (section 16); its body is passed on as written. Loops need a script (section 12).
 
 ## 5. Aliases
 
@@ -181,7 +194,8 @@ look in backpack
 file; a plain `#var` is for this session. `$target` is the word your fight commands use: the game sets it from Tab,
 a click on a figure and `#target`. The game's own values are read-only names read as `$gmcp.<Package>.<field>` and
 `$map.*`; a read-only value never takes a name of your own. `$tell` is who told you something last and `$tellers`
-all of them, newest first (`Ellara, Kili`): `#alias te=tell $tell $0`.
+all of them, newest first (`Ellara, Kili`): `#alias te=tell $tell $0`. `$event.FIELD` holds the fields of the event
+a rule runs for (section 8, Events).
 
 An unknown variable in a command you run stops that command with a notice (`$name is not set.`); in a file it stays
 as written until it is run.
@@ -222,7 +236,8 @@ to a command; the shipped ones are in `config/system/keys.txt` and yours win ove
 - `^` first in the pattern means the line must start with it; without it the pattern may stand anywhere in the line.
 - `\x` is the character x itself (`\$1`, `\&`, `\^`, `\\`, and `\=` for an equals sign in the pattern).
 - `$0` is the whole line. Everything else is the text itself, case and all.
-- `>label` names the action: `>-label` writes it switched off, `#action +label` and `#action -label` switch it. A rule
+- `>label` names the action: `>-label` writes it switched off, `#action +label` and `#action -label` switch it, `#action !label`
+  turns it the other way. A rule
   with no label is written switched off with `>-` alone: `#action >- PATTERN=COMMANDS`.
 
 ```client
@@ -240,18 +255,63 @@ to a command; the shipped ones are in `config/system/keys.txt` and yours win ove
   a whole kind of message, by its id (`comm.tell`).
 - `#mark [>label] PATTERN=COLOUR [bold] [pulse|notice] [{$1}]` draws the matching lines in a colour (`red`, `green`,
   `yellow`, `blue`, `magenta`, `cyan`, `white`, `orange` or `#rrggbb`); `{$1}` colours only what `$1` took.
-- `#reaction KIND [level=N] [zone=log|comms|toast] [colour=C] [bold] [pulse|notice] [sound=ID|off]` changes what the
-  client does with a kind of message, and `#reaction KIND off` leaves it out.
+- `#reaction ID [level=N] [zone=ZONE] [colour=C] [bold] [pulse|notice] [sound=ID|off]` changes what the client does by
+  itself on a kind of event: a tell, a group call, a spell lost, a blow. Only the fields you name change; the rest stays
+  as shipped. `#reaction ID off` shows and sounds it nowhere, `#reaction ID on` brings it back in your file, and
+  `#unreaction ID` takes your line away.
+  The zones: `toast` (beside your frame), `change` (the fading lines at the lower right), `banner` and `line` (large and
+  small, over the fight), `float` (over the world), `card` (the event's own small card), `comms`, `combat`, `group`,
+  `info` (the reader's tabs), `transcript` (a notice line in it), `log`, `none`. A Log line you move leaves the Log; what
+  people say stays there and leaves Comms. A lost link (`link.lost`) keeps its line in the Transcript even switched off.
+  An id also speaks for the longer ids that begin with it: `blow.hit` for `blow.hit.slash`, unless the longer one has a
+  line of its own in the same file or a later one. MUME's kinds of line (`comm.tell`) are matched as they stand.
+  `#reaction` lists the shipped ids by group, `#reaction call` shows one group, line by line.
 
 ```client
 #level >weather ^The wind blows=2
 #mark >mine ^$1 tells you=yellow bold {$1}
 #reaction comm.tell colour=cyan pulse
+#reaction call.flee zone=toast sound=ui.alert
+#reaction effect.spell.lost.bless off
 ```
 
 An action never hears a line your own command produced, and one that fires more than ten times in two seconds is
 switched off for the session (a loop through MUME's reply). Actions run only while you play: nothing at the login or
 the account menu fires one.
+
+### Events
+
+`#event [>label] NAME={COMMANDS}` runs COMMANDS when something happens that is no line of text. Its fields are read as
+`$event.FIELD`, only inside that rule. `#help events` lists every name:
+
+- the client's own: `connected`, `disconnected`, `playing` (your character is in the game), `left` (it left the game),
+  `room` (`$event.id`, `$event.name`) and `target` (`$event.word`, what `$target` holds at that moment, and `$event.name`):
+  both are empty when the target you chose died or left; with none chosen, the one fighting you is the target.
+  It comes too when only the word changes, as when `2.orc` becomes `orc` or your target gets a label;
+- the packages of MUME and MMapper, written as in `$gmcp` (`Char.Vitals`, `Group.Update`). Their fields are named as in
+  `$gmcp` too: `$event.hp`, `$event.0.name`, `${event.next-level-xp}`. Many packages carry only what changed: a field
+  that is not in this one reads empty, and `$gmcp.Char.Vitals.hp` always holds the last value;
+- the kinds of line, by the id `#level` and `#reaction` take (`comm.tell`): `$event.line`, `$event.kind`, `$event.level`,
+  and `$event.who` and `$event.said` where someone speaks.
+
+```client
+#event >enter room=#show status $event.name
+#event >aimed target={#show notice now: $event.word}
+#event >-tells comm.tell=#show banner $event.who: $event.said
+#event >gone disconnected=#show log the link is down
+#event >moon Event.Moon=#print $event.what
+```
+
+A name the client does not know is refused; of a kind of line only the form is checked (`word.word`), so a mistyped
+kind never runs. Labels, `#event +label`, `#event -label`, `#event` alone and `#unevent LABEL|NAME` work as for actions.
+A rule with no label replaces the one before it for the same event: give two rules two labels.
+
+Event rules run only while you play. `connected`, `disconnected` and `left` run then too, but client commands only: a
+line for MUME is refused in them. A script that `disconnected` starts runs, but one that waits is stopped at once, as the
+end of the connection stops every script. What an event rule's own commands cause raises no event, nor what a script it
+starts does before its first wait, so a `target` rule may use `#target`. An event that comes while a typed line or a key
+runs waits until that line is done. A rule that fires more than ten times in two seconds is switched off for the session,
+as an action is: some packages come that fast in a fight.
 
 ## 9. Buttons, lists and slots
 
@@ -268,9 +328,26 @@ the account menu fires one.
   Ctrl+L the view).
 - `#slot N` presses cell N of the action bar; `#slot N SKILL` or `#slot N NAME=COMMAND` puts a skill, a spell or a
   command line there; `#unslot N` empties it. The slots ship with no key: bind the ones
-  you want (`#bind 1=#slot 1`), and the key stays with the cell whatever you put in it.
+  you want (`#bind 1=#slot 1`), and the key stays with the cell whatever you put in it. A cell whose command has a key
+  of its own shows that key.
+- A cell may be an action's switch: `#slot 2 Idle=#action !idle` turns the action labelled `idle` on and off, and the
+  cell shows `on`, `off`, or `gone` where no action has that label (`#gag !label` and the other rules likewise).
+- An action may change what a cell holds: `#action ^You wield a bow=#slot 1 Shoot=shoot $target`. The key bound to
+  `#slot 1` runs the new command at once. `$1` keeps what the line said; `$target` is read when you press. Such a change
+  is not saved: it lasts until the game closes or you put something on that cell yourself; next time your own cell is back.
 - `#quick LABEL=COMMAND` puts a button on the quick action bar over the slots. It stays until the session ends, or for
   SECONDS with `-for SECONDS`. Each shows its key; Alt+1 to Alt+6 press them (`#bind Alt+1=#quick 1` as shipped).
+- `#send TEXT` sends its text exactly as written, `$1` and `$target` too, inside a button's or an action's commands as
+  well. To have them filled, leave `#send` out: `#quick Tell={tell $1 hello}`.
+- `#quick -room LABEL=COMMAND` saves a quick button for the room you stand in: it shows there and nowhere else. Name
+  another room by its id (`#quick -room ID LABEL=COMMAND`, an id as `#goto` takes it; a file always holds the id).
+  `#quick -mob WORD LABEL=COMMAND` shows while a mob with that word in its name is in the room, `#quick -item WORD
+  LABEL=COMMAND` while a thing with that word lies on the ground. `-pri N` works as for the others; `-char` saves for
+  this character alone. At most six quick buttons show at once, saved or not, the higher priority first.
+- `#unquick -room LABEL` (or `-mob WORD`, `-item WORD`) removes a saved one. Some rooms have a button as shipped
+  (`config/system/places.txt`): removing one switches it off with a line that has no command, `#quick -room ID LABEL=`.
+  Your own line with the same room and label wins over the shipped one. `#quick` alone lists them all.
+- A button whose own command has a key shows that key, else the key of its number.
 
 ```client
 #button Flee=flee
@@ -278,16 +355,22 @@ the account menu fires one.
 #list view=world, log, transcript
 #bind Ctrl+L=#cycle view
 #bind 6=#slot 6
+#quick -mob guard Pass=say citizen
+#quick -item chest -pri 7 Open chest={open chest;look in chest}
 ```
 
 ## 10. Importing and exporting
 
 - `#export [FILE]` writes every rule of the character to one file (`export.txt` in the config folder).
-- `#import [FILE]` merges aliases, bindings, lists, variables, buttons, actions and includes into core.txt.
+- `#import [FILE]` merges aliases, bindings, lists, variables, buttons, saved quick buttons, actions and includes into core.txt.
   Matching rules are replaced. Use `#import -char FILE` for the current character. The default file is import.txt.
   For example, put shared.txt and mage.txt in a folder called myrules inside the config folder. Run
   `#import myrules/shared.txt` once, then `#import -char myrules/mage.txt` while playing your mage.
   Review files before importing them. Actions can send commands automatically.
+- Settings > Client Settings > AI Setup & Convert > Import AI Reply reads whole files: pasted, loaded, or put into
+  `config/import/` as core.txt and characters/NAME.txt. It lists every line it cannot read and every script line, and
+  leaves them out as comments. The files replace yours, and yours are kept as `.bak`. Several blocks for one file are
+  joined in their order.
 - `#reload` reads the files again after you edit them in a text editor.
 
 ## 11. What the game already does: do not write it again
@@ -365,37 +448,32 @@ func remind():
   end of the connection. Started again, it replaces itself, read afresh from its file.
 - `#script` alone lists your scripts and which run. What goes wrong is shown with its file and line, and a script that
   fails is stopped.
-- Scripts together send at most 20 lines and commands a second; more stops the one that sent them. A script that never gives back
+- Scripts, actions and timers together send at most 20 lines and commands a second; more stops the script that sent
+  them. A script that never gives back
   control (`while true` with no `await`) freezes the game.
 - `#gd` keeps its text as written: use `value("target")`, not `$target`. Several statements go in braces:
   `#gd {var n = 3; send("say %d" % n)}`.
 - MUME's own rules on automation hold for scripts as for actions: keeping to them is up to you.
 
-## 13. Planned, not built yet
+## 13. What the language leaves out
 
-These are designed and not part of the client yet; do not rely on them, and do not write them in a file:
-
-```text
-#if (EXPR) COMMAND / #else COMMAND     conditions, and (EXPR) as a value: #var n=($n + 1)
-#in LABEL (MS) COMMAND, #at LABEL (HH:MM:SS) COMMAND     timers
-#event >label NAME=COMMANDS            rules for typed events and GMCP packages, fields as $event.FIELD
-```
-
-When they land, a block (section 4) will hold them; the multi-line reader already takes the braces of any such rule.
-Until then the way to say "only when" is a separate action or alias per case, or a script.
+Nothing: every form this manual names runs. Loops and text substitution are not part of the language.
 
 ## 14. Every client command
 
 `#help COMMAND` says how each is written (`#help #rules` where a page has the same name).
 
 - **Rules:** `#alias` `#unalias` `#var` `#unvar` `#bind` `#unbind` `#list` `#button` `#unbutton` `#action` `#unaction`
-  `#gag` `#ungag` `#level` `#unlevel` `#mark` `#unmark` `#reaction` `#unreaction` `#include` `#uninclude` `#import`
-  `#export` `#reload` `#rules` `#help`
+  `#gag` `#ungag` `#level` `#unlevel` `#mark` `#unmark` `#reaction` `#unreaction` `#event` `#unevent` `#include`
+  `#uninclude` `#import` `#export` `#reload` `#rules` `#help` `#if` `#else` `#in` `#at`
 - **Text:** `#print` `#show` `#prompt` `#send` `#edit` `#complete` `#socials`
 - **Things:** `#select` `#target` `#card` `#examine` `#take` `#way` `#assist` `#rescue` `#change` `#cycle` `#stat`
 - **Moving:** `#walk` `#ghost` `#aim` `#goto` `#travel`
 - **Camera:** `#view` `#turn` `#camera` `#pointer`
 - **Windows:** `#window` `#mode` `#comms` `#peek` `#menu` `#dismiss` `#leave` `#back`
+  - `#window NAME` opens or closes a window, `#window NAME on` and `#window NAME off` do one of the two; `#window` alone
+    lists every name and which are open. Tab completes the name. `#window line` and `#window grid` are not windows:
+    they go to the command line and step the room grid.
 - **Slots and group:** `#slot` `#unslot` `#quick` `#unquick` `#calls`
 - **Sound, scripts, project:** `#audio` `#script` `#gd` `#createticket`
 - **For the developers:** `#dev` `#collect` `#scouting` `#loadmap` `#savemobs`
@@ -406,3 +484,84 @@ Until then the way to say "only when" is a separate action or alias per case, or
 - Names: letters, digits, `_`, `.`, `-`; a button's label is at most 16 letters and has none of `= { } ;`.
 - Include file names are small letters, digits, `-` and `_`, and start with a letter. Script names too.
 - A rules file holds rules only. A script is its own file, started by you.
+
+## 16. Conditions, sums and timers
+
+`#if (CONDITION) COMMAND` runs COMMAND only when the condition holds. `#else COMMAND`, as the very next command, runs
+when it does not. Several commands go in braces.
+
+```typed
+#var target=orc
+#var n=4
+#if ($n > 3 && $target != "") {bash $target;kill $target};#else say nobody
+#if ($n > 9) say many;#else #if ($n > 3) say some;#else say few
+```
+
+```sent
+bash orc
+kill orc
+say some
+```
+
+- `#else` stands after a `;` or on a row of its own, and belongs to the `#if` just before it.
+- A condition holds numbers, `"text"` or `'text'` in quotes, variables (`$n`, `$1`, `$gmcp.Char.Vitals.hp`,
+  `$map.door.north`), `+ - * / %`, `== != < <= > >=`, `&&` (and), `||` (or), `!` (not) and brackets. `0` and empty text
+  do not hold, anything else does. Text is compared as it is written, capitals too.
+- What a variable holds is only ever a value: a name with a `)`, a quote or a `;` in it does no harm.
+- An empty value is no number: `<`, `<=`, `>` and `>=` with it never hold, and a sum with it is empty. So
+  `#if ($event.hp < 50) quaff` does nothing when the package brings no `hp`. (`!($event.hp >= 50)` does hold then: write
+  the comparison itself.)
+- An unknown variable, a division by zero, a sum with text or a mistake in writing shows a notice, and the rest of the
+  line does not run.
+- A `;` or a brace inside quotes needs a backslash before it, as anywhere in a rule: `"a\;b"`.
+
+`#var NAME=(SUM)` works the sum out and keeps the result. Two whole numbers divide to a whole number (`7 / 2` is 3,
+`7 / 2.0` is 3.5).
+
+```typed
+#var n=2
+#var n=($n + 1)
+#var half=($n / 2.0)
+#var mood=(very tired)
+say $n $half $mood
+```
+
+```sent
+say 3 1.5 (very tired)
+```
+
+Only a value that is all numbers, variables, quoted text and signs is a sum; any other text in brackets stays text. To
+keep `(5)` itself, write `{(5)}`. The `#var` lines of a file are starting values and are taken as written.
+
+`#in LABEL (MILLISECONDS) COMMAND` runs COMMAND once, that much later. `#at LABEL (HH:MM:SS) COMMAND` runs it once when
+this computer's clock says so, tomorrow when that time has passed today. It follows the clock when that is set or the
+computer has slept.
+
+```typed
+#in shield (1500) {say shield soon;#if (2 > 1) stand}
+#in never (500) say never
+#in never=
+```
+
+```sent
+say shield soon
+stand
+```
+
+- `#in LABEL=` and `#at LABEL=` take a timer away; `#in` and `#at` alone list them. The same label set again replaces
+  the timer.
+- A timer keeps the values its variables had when it was set. To read them when it runs, put the commands in an alias.
+- A timer runs once. To repeat, let its command set it again:
+
+```client
+#alias beat={
+  #if ($gmcp.Char.Vitals.hp < 50) say I am hurt
+  #in beat (60000) beat
+}
+```
+
+- The shortest wait is 100 milliseconds, 1000 when a timer sets it, and the longest is a day. At most 32 timers are set.
+- Timers run only while you play. They are cleared when the connection ends and when your character leaves the game.
+- Actions, timers and scripts together send at most 20 commands a second; what goes over is not sent, and a notice says
+  so. What you type, click or press is never counted.
+- The Log shows where a command came from: `> cast heal (action heal)`, `> stand (timer shield)`.
