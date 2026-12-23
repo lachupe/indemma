@@ -89,3 +89,7 @@ Worker me-1201d, 2026-12-01: On the Balcony 4026 is the Old Castle of Fornost: t
 ## Map-edit package 2026-12-21
 
 One part belongs to FEAT.322; see its note of 2026-12-21.
+
+## Session 2026-12-23
+
+The 12-21 hand parapet (east, south, west) is on main; the north side drew nothing (no pieces on 4026:north|4027:south in the baked side_pieces.bin), so no tower wall stood behind the balcony. Added boundaries north stone by hand (kit wall, way open). Needs a bake; not seen. Left: plank floor (reading, from the hall), room still 16 m deep. Branch claude/mapedit-616-b2796c @ 7c2955afb6; views balcony:4026:eyes:0, balcony:4026:eyes:180, balcony-top:4026:orbit:180:0.6:22
