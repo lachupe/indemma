@@ -15,8 +15,11 @@ the body arriving from the west stands and where the ground under the house cann
 ## Decision
 A hand's front portal may state `over_line`, the units the house stands over the line into the room it is entered from.
 Only a house standing from the water by its words (`on_water`) takes it, by less than its depth; the bake refuses it
-on any other. The row says the same with a negative `gap`, the dry ground under the box is lowered to the water room's
-floor (no walkable core, threshold or walk touched), and cover is kept off the whole box on both sides of the line.
+on any other. The row says the same with a negative `gap`. The dry ground the drawn floor covers is lowered to the water
+room's floor, judged by the water sheet, not classes.bin texels; no walkable core or walk is touched, and another
+house's door threshold stays held. A way's threshold under the house's own box is lowered with the ground: at 21446,
+21725 west's is lowered 1.8, and that way ends 2 behind the house's back wall. Cover is kept off the whole box on both
+sides of the line.
 
 ## Why
 The house is on the water: partly over its own river it covers no standing spot, no arrival and no core.
