@@ -44,6 +44,7 @@ from bake.coarse_plan import plan_world as pw
 from bake.shared import grid, side_key
 from bake.side_pieces import side_city
 from bake.side_pieces.frame_rect import lattice_rect as rect_of
+from bake.side_pieces import city_fillers
 from bake.side_pieces import city_ring
 from bake.side_plan import side_hand
 from bake.side_pieces import side_compose as sc
@@ -512,6 +513,7 @@ def lay_storey(base, frame_rooms, rids, edges_of, city=frozenset(), deck=0, mode
     world["town_edge"] = base.get("town_edge")
     world["ring"] = base.get("ring")
     world["diked"] = land is not None and land.dug is not None
+    world["fillers"] = (base.get("fillers") or ()) if deck == 0 else ()
     ring_sides = city_ring.outline(world["ring"])
     here = world["rooms"]
     if not here:
@@ -636,6 +638,7 @@ def lay(map_path, table, overlays_dir, land_dir, city=frozenset(), town=None, ed
     base["shells"] = table.get("shells") or {}
     base["way_sides"] = way_records.sides(table)
     base["hand_sides"] = side_hand.hand_sides(overlays_dir)
+    base["fillers"] = city_fillers.load(overlays_dir, table)
     base["sea_cliffs"] = side_hand.sea_cliffs(map_path, overlays_dir)
     lands = None
     if land is not None:

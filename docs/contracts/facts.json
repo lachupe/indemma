@@ -17297,6 +17297,22 @@
    "drawn_check": "tests/test_land_bind.py (test_the_land_clock_is_only_ever_the_far_pin: in src and tools no .gd names land_clock, LandBind.clock or land_bind.gd beside LandBind.clock(LandTable.FAR_GLOBALS' pin), none sets a shader global by a name not written out or through the project settings, and land_bind.gd names clock and land_clock once each, so the game's tiles are drawn on the clock the far tiles are baked with; test_the_producer_reads_no_clock_of_its_own: the producer reads no TIME)",
    "ticket": "FIX.1475",
    "state": "settled"
+  },
+  {
+   "id": "cell.filler",
+   "sees": "which cells of a city block that hold no room have a building (a filler: walls only, no room, exit or door), in which drawn house's walls (the city's culture and state), and which room it is shown with",
+   "stage": "7s side pieces",
+   "owner": "bake/side_pieces/city_fillers.py:load",
+   "record": "data/overlays/fillers_hand.json",
+   "readers": [],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_city_fillers.py"
+   ],
+   "drawn_check": "",
+   "ticket": "FEAT.278",
+   "state": "open"
   }
  ],
  "mirror_phrases": {
