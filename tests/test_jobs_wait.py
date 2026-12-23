@@ -40,6 +40,17 @@ class JobsWait(unittest.TestCase):
         self.assertEqual(code, 1, said)
         self.assertIn("FAILED: exit 7", said)
 
+    def test_a_job_without_a_slot_is_no_failure_and_a_failed_one_beside_it_is(self):
+        self.assertEqual(self.tool("job.sh", "run", "noslot", "--", "sh", "-c", "exit 75")[0], 75)
+        self.tool("job.sh", "run", "bad", "--", "false")
+        self.tool("job.sh", "run", "ok", "--", "true")
+        code, said = self.tool("wait_for.sh", "noslot", "ok")
+        self.assertEqual(code, 75, said)
+        self.assertIn("noslot NO SLOT: exit 75", said)
+        self.assertNotIn("FAILED", said)
+        for names in (("noslot", "bad"), ("bad", "noslot")):
+            self.assertEqual(self.tool("wait_for.sh", *names)[0], 1)
+
     def test_a_detached_job_is_waited_for(self):
         self.tool("job.sh", "start", "slow", "--", "sleep", "2")
         code, said = self.tool("wait_for.sh", "--poll=1", "slow")

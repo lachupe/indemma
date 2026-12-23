@@ -6,8 +6,9 @@ and the accept list data/world/readings/places_accept.json: for every row of the
 reading says it (tools/place_reading.py's SKY: under_rock underground, indoors roofed, the rest open), with what the
 row adds (`with`: `building`, `masonry`), and a `note` that is its provenance: the place, the prompt's version, the
 reading's setting and making, its basis and its quote. A row with `"line": "masonry"` writes no sky but the stone the
-room's walls are (tools/place_reading.py's MASONRY: a natural room `natural`, a hewn or built one `worked`), for a
-room the reading puts under rock: what a cave is drawn in, living rock or laid stone.
+room's walls are (stone_of(): a natural room `natural`, a hewn one `hewn`, a built one `worked`; in a place of the
+list's `dressed`, {"place", "batch", "why"}, a hewn room is its people's finished stonework, `worked` with `dressed`: true
+(the rock under the stonework is hewn, so its ways keep the rock's width, bake/edges/kit_face.py), unless its own words say living rock), for a room the reading puts under rock: what a cave is drawn in, living rock, cut rock or laid stone.
 
 The accept list is the decision, a row a room and a line: {"place", "key", "batch", "line"? (`sky`, the default, or
 `masonry` or `look_sky`: the reading's sky for the look alone, LOOK_NOTE), "with"?, "over_skies"?, "over_materials"?,
@@ -55,8 +56,6 @@ HAND_LAYERS = ('readings.json', 'layout_hand.json')  # pandora.json: retired int
 # `gloom`: how much of the daylight is kept out under the open sky (MapLighting.gloom_of()): a ravine, a crevasse or a
 # pit the sun does not reach (NO_SUNDEATH) is open above and dim, not under rock.
 WITH = {'building': (True,), 'masonry': ('worked', 'natural'), 'gloom': (0.6,)}
-# The stone a reading's `made` is written as (OverlaySchema.MASONRY: `hewn` is rock cut by hand, drawn in the
-# place's own rock on straight walls under a cut roof), and the family of pieces each is built on.
 STONE = {'natural': 'natural', 'hewn': 'hewn', 'built': 'worked'}
 STONE_FAMILY = {'natural': 'natural', 'hewn': 'natural', 'worked': 'worked'}
 LINES = ('sky', 'masonry', 'look_sky')
@@ -69,6 +68,10 @@ LOOK_NOTE = ('; look only (`look_sky`, TODO B.6 P3b, the user, 2026-10-10: "Look
 FAMILY_OF_WALLS = {'dressed_stone': 'worked', 'rough_stone': 'worked', 'hewn_rock': 'worked', 'living_rock': 'natural',
                    'marble': 'worked', 'brick': 'worked'}
 CULTURE_MASONRY = {'dwarven': 'worked', 'numenorean': 'worked', 'elven': 'worked', 'orcish': 'natural', 'trollish': 'natural'}
+
+
+def stone_of(room, theirs, dressed):
+    return 'worked' if room['made'] == 'hewn' and dressed and theirs != 'natural' else STONE[room['made']]
 
 
 def hand_stated(overlays=os.path.join(ROOT, 'data', 'overlays')):
@@ -106,10 +109,10 @@ def note_of(row, place, reading, room, said=''):
         pr.fold(room.get('quote', '')), said, '; ' + row['why'] if row.get('why') else '')
 
 
-def plan(accept, readings, hand, skies, held, stone=None, materials=None):
+def plan(accept, readings, hand, skies, held, stone=None, materials=None, dressed=frozenset()):
     """(the layer's rooms, the refusals). `readings` {place: its stored reading}, `hand` hand_stated(), `skies` the
     single-room layer's rooms, `held` SKY_HELD, `stone` hand_masonry(), `materials` the single-room materials layer's
-    rooms."""
+    rooms, `dressed` the places whose hewn rooms are finished stonework."""
     rooms, refused, done = {}, [], set()
     stone, materials = stone or {}, materials or {}
     for row in accept:
@@ -128,14 +131,12 @@ def plan(accept, readings, hand, skies, held, stone=None, materials=None):
             refused.append('%s: accepted twice' % where)
             continue
         if line == 'masonry':
-            family = STONE[room['made']]
             theirs = materials_masonry(materials.get(key, {}).get('materials'))
+            family = stone_of(room, theirs, place in dressed)
             if room['basis'] not in ('stated', 'implied') and not row.get('any_basis'):
                 refused.append('%s: the basis is %s' % (where, room['basis']))
             elif room['setting'] != 'under_rock':
                 refused.append('%s: a masonry line is for a room under rock, this one is %s' % (where, room['setting']))
-            elif room['made'] == 'hewn' and family != 'hewn':
-                refused.append('%s: hewn is written hewn' % where)
             elif key in stone:
                 refused.append('%s: a hand states %s' % (where, stone[key]))
             elif 'masonry' in rooms.get(key, {}):
@@ -147,6 +148,8 @@ def plan(accept, readings, hand, skies, held, stone=None, materials=None):
             else:
                 entry = rooms.setdefault(key, {})
                 entry['masonry'] = family
+                if family != STONE[room['made']]:
+                    entry['dressed'] = True
                 said = note_of(row, place, reading, room, '; walls %s' % family)
                 entry['note'] = '%s | %s' % (entry['note'], said) if entry.get('note') else said
                 done.add((key, line))
@@ -212,6 +215,12 @@ def space_families(overlays=os.path.join(ROOT, 'data', 'overlays')):
     return out
 
 
+def dressed_places(rows, readings):
+    refused = ['dressed %s: a row names a stored place once, with its `why`' % r.get('place') for i, r in enumerate(rows)
+               if r.get('place') not in readings or not r.get('why') or r.get('place') in [x.get('place') for x in rows[:i]]]
+    return frozenset(r.get('place') for r in rows), refused
+
+
 def spaces_of(rows, readings, families):
     """(the layer's spaces, the refusals) from the accept list's `spaces` rows: {"place", "space", "batch", "layout":
     "over", "from": the lower room's key}. A perch (a space whose `family`, by `families`, is perch) a reading says is
@@ -274,13 +283,14 @@ def build_all(accept_path=ACCEPT):
     readings = dict(pr.stored_places())
     skies = store_paths.read_json(os.path.join(ROOT, 'data', 'overlays', 'readings_skies.json'))['rooms']
     materials = store_paths.read_json(os.path.join(ROOT, 'data', 'overlays', 'readings_materials.json'))['rooms']
-    rooms, refused = plan(accept, readings, hand_stated(), skies, readings_skies.SKY_HELD, hand_masonry(), materials)
+    dressed, unknown = dressed_places(whole.get('dressed', []), readings)
+    rooms, refused = plan(accept, readings, hand_stated(), skies, readings_skies.SKY_HELD, hand_masonry(), materials, dressed)
     # Over the hand layers: a masonry line only, and only where the row says why the hand's word and the reading agree.
     above = [row for row in whole['rooms'] if row.get('over')]
     bad = ['%s %s: an `over` row is a masonry line with its `why`' % (r.get('place'), r.get('key')) for r in above if r.get('line') != 'masonry' or not r.get('why')]
     over, refused_over = plan([r for r in above if r.get('line') == 'masonry' and r.get('why')], readings, {}, skies, {}, {}, materials)
     spaces, refused_spaces = spaces_of(whole.get('spaces', []), readings, space_families())
-    return rooms, refused + bad + refused_over + refused_spaces, spaces, over
+    return rooms, unknown + refused + bad + refused_over + refused_spaces, spaces, over
 
 
 def main(argv=None):

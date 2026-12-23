@@ -54,7 +54,11 @@ space rules too: run `found run` after regenerating (docs/current/map-knowledge.
 
   python3 tools/readings_skies.py [--map=$MUME_MAP] [--out=data/overlays/readings_skies.json]
       [--classes=<store>/readings-runs/proofreading/final/classes.json] [--report=<file.json>] [--dry-run]
-      [--hold-skies]
+      [--hold-skies] [--accept-drops]
+
+A run that would take a sky, an environment or up_a_tree from a room the file at --out holds writes nothing and names
+the rooms. A class key today's map does not know (a retired form, FIX.915) is followed by the MMapper id joined.jsonl,
+beside classes.json, holds for it.
 """
 import argparse
 import collections
@@ -86,6 +90,7 @@ GROUPS = {
     'A7': {'classes': ['T1', 'T2'], 'write': {'up_a_tree': True}, 'check': ('up_a_tree', [True])},
     'A8': {'classes': ['S9', 'T3'], 'write': {'sky': 'open', 'up_a_tree': True}, 'check': ('sky', ['canopy', 'open'])},
 }
+SAID = ('sky', 'look_sky', 'environment', 'up_a_tree')
 # Accepted, but nothing in the overlay the client reads takes them yet.
 NOT_WRITTEN = {'A9': ['Y7'], 'A10': ['P1', 'P2', 'P4'], 'A11': ['S15']}
 # Single rooms whose reading the review's class misreads, left out by hand with the reason.
@@ -497,6 +502,38 @@ def looked_by(path):
     return frozenset(key for key, entry in rooms.items() if isinstance(entry, dict) and ('sky' in entry or 'look_sky' in entry))
 
 
+def todays_classes(classes, joined, mm, keys, index):
+    if all(key in index for c in classes for key in c.get('keys') or []):
+        return classes
+    now = {}
+    with open(store_paths.require(joined), encoding='utf-8') as handle:
+        for line in handle:
+            row = json.loads(line)
+            i = row['id']
+            if row['key'] not in index and i in mm and mm[i]['name'] == row['name']:
+                now[row['key']] = keys[i]
+    return [dict(c, keys=[now.get(key, key) for key in c.get('keys') or []]) for c in classes]
+
+
+def dropped(path, rooms):
+    if not os.path.exists(path):
+        return {}
+    out = {}
+    for key, entry in store_paths.read_json(path)['rooms'].items():
+        lost = [f for f in SAID if f in entry and f not in rooms.get(key, {})]
+        if lost:
+            out[key] = lost
+    return out
+
+
+def naming(lost, mm, index):
+    lines = ['%d rooms of the layer would lose what it says of them:' % len(lost)]
+    for key, fields in sorted(lost.items()):
+        name = mm[index[key]].get('name', '') if key in index else '(not on this map)'
+        lines.append('  %s %s: %s' % (key, name, ', '.join(fields)))
+    return '\n'.join(lines)
+
+
 def layer(rooms, report):
     return overlay_layer.layer(
         comment=[
@@ -521,6 +558,8 @@ def main():
     ap.add_argument('--out', default=LAYER)
     ap.add_argument('--report', default='', help='also write the report to this JSON file')
     ap.add_argument('--dry-run', action='store_true', help='print the report only')
+    ap.add_argument('--accept-drops', action='store_true', help='write even though rooms of the layer at --out lose a '
+                    'sky, an environment or up_a_tree (refused otherwise)')
     ap.add_argument('--with-skies', action='store_true', help='kept for old commands: sky and environment are written by '
                     'default since the user\'s decision of 2026-10-04')
     ap.add_argument('--hold-skies', action='store_true', help='write only up_a_tree, as before the space review')
@@ -529,10 +568,16 @@ def main():
     keys, index = rr.by_key(mm)
     readings = rr.stored_readings([a.readings])
     classes = json.load(open(store_paths.require(a.classes), encoding='utf-8'))
+    classes = todays_classes(classes, os.path.join(os.path.dirname(a.classes), 'joined.jsonl'), mm, keys, index)
     decided = decided_by(READINGS_LAYER)
     rooms, report = plan(mm, keys, index, readings, classes, decided, not a.hold_skies, looked_by(PLACES_LAYER))
     rooms, report = trees(mm, index, readings, decided, rooms, report)
     print(json.dumps(report, ensure_ascii=False, indent=1))
+    lost = {} if a.accept_drops else dropped(a.out, rooms)
+    if lost and not a.dry_run:
+        sys.exit('nothing written. ' + naming(lost, mm, index) + '\n--accept-drops writes it all the same.')
+    if lost:
+        print('a run would be refused. ' + naming(lost, mm, index))
     if a.report:
         with open(a.report, 'w', encoding='utf-8') as f:
             json.dump(report, f, ensure_ascii=False, indent=1)

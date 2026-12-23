@@ -37,10 +37,11 @@ static func join(node: Control, close: Callable, is_open: Callable = Callable())
 		if node.visible:
 			raise(node))
 
-## Whether `key` is a bare letter (A-Z, no Ctrl or Meta): an open window that takes the keyboard (the inventory, the sheet, the
-## trade windows) swallows these so the play keys on the letters do not also run under it. The one guard they share.
-static func swallows_letters(key: InputEventKey) -> bool:
-	return key != null and key.keycode >= KEY_A and key.keycode <= KEY_Z and not key.ctrl_pressed and not key.meta_pressed
+static func keeps_letter(key: InputEventKey, bindings: InputBindings, viewport: Viewport) -> bool:
+	if key == null or key.keycode < KEY_A or key.keycode > KEY_Z or key.ctrl_pressed or key.meta_pressed:
+		return false
+	var focused: Control = viewport.gui_get_focus_owner()
+	return focused is LineEdit or focused is TextEdit or not bindings.opens_a_window(key)
 
 ## Puts `node` on top, as if just opened: for a dialog shown again while it was already up (a new examine in the
 ## examine card, the thing card moved to another subject, a trade window brought forward).

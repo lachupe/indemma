@@ -7,6 +7,12 @@
    "shape": "arch",
    "width": 3.0
   },
+  "house_parts/elven/gate-wide-leaf": {
+   "depth": 0.12,
+   "height": 3.6,
+   "shape": "arch",
+   "width": 1.4
+  },
   "wallkits/dwarven/door-leaf": {
    "depth": 0.25,
    "height": 2.69,
@@ -74,6 +80,24 @@
    "height": 3.4,
    "shape": "arch",
    "width": 2.7
+  },
+  "house_parts/dwarven/gate-wide": {
+   "depth": 1.1,
+   "height": 3.45,
+   "shape": "arch",
+   "width": 2.8
+  },
+  "house_parts/dwarven/gate-wide-ruined": {
+   "depth": 1.1,
+   "height": 3.4,
+   "shape": "arch",
+   "width": 2.8
+  },
+  "house_parts/elven/gate-wide": {
+   "depth": 1.2,
+   "height": 3.6,
+   "shape": "arch",
+   "width": 2.8
   },
   "props/meshy-desolation-models/Ruin_Doorway_Mannish": {
    "depth": 0.8,

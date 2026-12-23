@@ -185,7 +185,7 @@ and no Godot runs), `own` (a fast test that needs its own Godot), `timeout=SECON
 - Each test's line in `OUT/results.txt` is
   `name code SECONDSs [TIMEOUT | LEAK n>limit | NOSLOT | UNPAIR n | CACHED] [errors=N] [late=N] [wait=SECONDSs]`.
   A test that passed but left more objects than `tests/leaks.txt` allows fails with `LEAK`.
-- Exit codes: 0 all passed, 1 a failure, 75 a test got no slot (NOSLOT: not a failure), 5 bad arguments.
+- Exit codes: 0 all passed, 1 a failure, 75 a test got no slot (NOSLOT: not a failure), 5 bad arguments or the worktree is not ready.
 - `--record-deps` runs each test with the engine under strace and keeps what it touched in
   `<git common dir>/test-deps/NAME.txt`. The verifier records; sessions do not.
 
@@ -235,7 +235,7 @@ including compilation. File checks still run. `--auto --dry-run` previews an opt
 broader plan.
 
 1. **Worktree readiness.** `tools/worktree_setup.sh --check`. If the worktree is not ready it runs the setup once;
-   still not ready, it exits 75 with `NOT READY (not a test failure)`.
+   still not ready, it exits 5 with `NOT READY (not a test failure)`.
 2. Every changed `*.json` parses.
 3. Every changed `.sh` passes `bash -n` and every changed `.py` compiles.
 4. No untracked `*.uid`.
@@ -252,8 +252,8 @@ broader plan.
    `ERROR`, `SCRIPT ERROR`, `test_support: FAIL`, `FAILED CHECK` or `  at:` are printed as
    `quick_gate:   NAME: ...`. A pass with `errors=N` prints `WARN NAME: N error lines (first: ...)`.
 
-The last line is `quick_gate: PASSED|NO SLOT|FAILED in N s; logs in DIR`. Exit codes: 0 passed, 1 failed, 75 no slot
-or not ready (run again; not a failure), 5 usage. The broad tiers are the verifier's, not the gate's.
+The last line is `quick_gate: PASSED|NO SLOT|NOT READY|FAILED in N s; logs in DIR`. Exit codes: 0 passed, 1 failed, 75 no slot
+(run again; not a failure), 5 usage or the worktree is not ready. The broad tiers are the verifier's, not the gate's.
 `tests/test_quick_gate_cache.py`, `tests/test_quick_gate_gate.py`, `tests/test_quick_gate_verifier.py` (one scratch repository, `tests/quick_gate_support.py`) and `tests/test_gate_syntax.py` check the gate without Godot.
 
 ## The verifier
@@ -289,7 +289,7 @@ required or explicitly named. `--all-fast` selects fast plus regular Python. `--
   A worker record covers handover only.
 - A lock left by a dead land.sh is moved aside. A hand-made lock is never removed.
 - Each landing adds a line to `.git/landing.log`.
-- Exit codes: 0 landed, 1 tests failed, 2 lock not taken, 3 merge conflict, 4 push refused, 5 usage, 75 not ready.
+- Exit codes: 0 landed, 1 tests failed, 2 lock not taken, 3 merge conflict, 4 push refused, 5 usage or not ready, 75 no slot.
 
 `tools/claim.sh --session=NAME <paths>`, `--release`, `--list`, `--check`. Claims live in `<git common dir>/claims/`.
 They inform and do not lock; land.sh names a clash.
@@ -332,7 +332,7 @@ A landing that claims "no change of behaviour" cites a before/after check.
   (a seeded 400, or all with `--build`) the sides' steps, the boxes and the room signature. Run
   `./run.sh --headless --script tools/land_signatures.gd -- --map=MAP --out=BEFORE [--build] [--level=all]`, then
   the same with `--out=AFTER --against=BEFORE`. It exits 1 and names each room that differs.
-  `tests/land_signatures_smoke.gd` (map) keeps it from going vacuous.
+  `tests/land_signatures_smoke.gd` (fast) holds its reading and comparing on made-up rows.
 - `LayoutPipeline.fingerprint()` names a whole layout; `tests/layout_pipeline_smoke.gd` compares them.
 - None of these sees a picture: shader and mesh looks need captures.
 
@@ -401,7 +401,8 @@ requested, and is named as off-screen in the report.
 - `#wait` and `#shot` read tools/lib/capture_events.gd, never a clock: `settled` is every part at once: the body in
   the room asked for; the window building nothing (`MapWindow.building()`: settled, the surround, the distant map, the
   window's hooks), no plan, view or mob body waiting; no kit read, barrier or land bake pending; the shader warm-up
-  through; the camera, the words over the world, the exit lines' strength and the land's cut at rest; one laid-out
+  through, FeatureWarm idle and no Graphics choice held at its old word (`features_idle()`, named in the reply's `busy` as
+  `feature_warm` and `held`); the camera, the words over the world, the exit lines' strength and the land's cut at rest; one laid-out
   frame of the interface.
 - Repeatable pictures (FEAT.381): every capture run passes `--fixed-fps 30` (the three scripts above do; CAPTURE_FPS
   changes it). Under it the console pins the clock at each `#shot`:
@@ -446,7 +447,7 @@ doc text.
 ## Project audit and task index
 
 - `python3 tools/project_audit.py [--json] [--top=N]` is read-only. It reports tracked line counts, whole-file
-  duplicates, effective smoke tiers, and local Markdown links whose target is missing (`docs/history/` is skipped).
+  duplicates, effective smoke tiers, and local Markdown links whose target is missing (`docs/history/` and the ticket records in `docs/tasks/` are skipped: tickets change all day on the ledger branch, so no audit check reads them).
   `python3 -m unittest tests.test_project_audit` keeps the docs' links valid.
 - `python3 tools/task_index.py list|show ID|new --kind=K --title=T|rebuild|check`: task records live in
   `docs/tasks/backlog/`. After editing one, run `rebuild` to regenerate `TODO.md` and the indexes.

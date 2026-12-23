@@ -71,7 +71,7 @@ INPUTS = {
     "data/props/wall_kits.json": "fine_field",
     "data/cave_shell_waves.json": "planes",                # FEAT.212: the caves the shell draws (bake/cave_shell/step.py in_bake(), after the planes)
     "data/cave_shell_pilot.json": "planes",                # FEAT.212: the shell's hand table (a room's finish, shape, tone, a place's rock)
-    "data/props/murals.json": "planes",                    # FEAT.212: the sides wall art is on, where the shell dresses a flat face
+    keyed_table.WALL_ART: "planes",
     "data/world/features.json.gz": "planes",               # land_features.py
     "data/floor_kinds.json": "planes",                     # bake/rooms/room_floors.py: the table of the floors the game has a texture for
     "data/overlays/readings_water.json": "planes",
@@ -80,7 +80,9 @@ INPUTS = {
     "data/vocab/desolation_words.json": "fine_field",
     "data/props/hobbit_holes.json": "planes",
     "data/model_doors.json": "planes",
+    "data/house_kit/house_types.json": "planes",
     "data/house_kit/plain_houses.json": "planes",
+    "data/house_kit/plot_houses.json": "planes",
     "data/vocab/room_words.json": "fine_field",
     "data/course_heights.json": "read",
     "data/tree_heights.json": "read",

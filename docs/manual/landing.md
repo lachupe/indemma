@@ -22,7 +22,7 @@ tools/store.sh pull                # when data/store.json moved (a merge of main
 ```
 
 **See**: setup prints the pack table, ending "OK: every file the records name is here" and the native libraries
-copied. **Traps**: `quick_gate.sh` and `land.sh` run the setup once themselves and exit 75 when still not ready;
+copied. **Traps**: `quick_gate.sh` and `land.sh` run the setup once themselves and exit 5 (`NOT READY`) when still not ready;
 commit each new script's `.uid`; claim files with `tools/claim.sh --session="name" PATH...` (`--list`, `--release`),
 advisory only. Never stash, reset, `git add -A`, or touch another session's worktree.
 
@@ -155,22 +155,47 @@ waits for (R7): `package_status.py` prints `NOW waiting in the landing queue beh
 and `wait_for.sh package-NAME` ends with exit 3 (`WAITING: ...`; the package still runs) once either passes `--wake=S` (300 s).
 
 **Exit**: 0 landed, 1 tests failed (or `tools/facts.py check` refused the merge result), 2 lock not taken, 3 merge conflict
-(resolve in the worktree and run again), 4 push refused or main kept moving, 5 usage, state, a refused gate record, CHANGELOG.md
+(resolve in the worktree and run again), 4 push refused or main kept moving, 5 usage, state, a worktree that is not ready, a refused gate record, CHANGELOG.md
 edited by the branch or a fresh `data/world` that is not verified and published (`world-pending` 4: no passed release verify stamped it; 0: verified but `data/store.json` does not record it yet), with the hint to publish it (`tools/publish_pending.sh NAME` or `land_package.sh --resume NAME`), never a bare verify, 6 under the disk floor (no landing
 worktree, no bake), 7 landed and pushed but the shared checkout behind (its `land.sh: RED:` lines say how to finish; a land job
-ending 7 is landed), 75 worktree not ready. **Traps**: take `--gate` when main moved under the branch; a lock without a pid is never removed by the script;
+ending 7 is landed), 75 no slot (below). **Traps**: take `--gate` when main moved under the branch; a lock without a pid is never removed by the script;
 each landing appends a line to `<git common dir>/landing.log` (with how far the verifier is behind main).
+
+**No slot (FIX.1345).** 75 has one meaning along a landing: a Godot of the import, the gate or the bake got no slot or no memory. It is
+neither pass nor failure, and a true red beside it still wins (exit 1, handled as any red). `tools/godot_slot.sh` writes the reason of each
+such refusal to `godot-slots/refused.log`, and `--refusal=SINCE` prints this worktree's largest one; `land.sh` and `land_package.sh` say it
+as `NO SLOT ...` and end with 75. Nothing is pushed, no branch is dropped, `land/NAME` and its bake stay. A bake step that failed
+after its job was refused ends `bake/release.sh` with 75 and its kept run goes on with the resume. When the import after the merge gets no slot,
+land.sh takes the merge back, so the next run sees the change and imports it. `--resume NAME` without a branch right after a NO SLOT may
+still drop a red branch, as the interrupted start could (`<storage>/packages/NAME/no-slot`).
+
+**The hold.** The next package would meet the same shortage, so a package that ends NO SLOT holds the queue (`tools/landing_queue.py hold`,
+record `<storage>/landing-queue.hold`): its `--resume NAME`, with its options, is first, and nothing starts from the queue. The recorded
+job `landing-hold` holds no slot, ticket or lock and asks once a minute `tools/godot_slot.sh --room=KEY`: could the refused job start once
+the slots' own commands have ended, by the rules of a real start? Two yes in a row start the first line. It gives up, with one notice and
+the queue still held, after `LANDING_HOLD_MAX` (6 h), at the same package's third refusal running, when the job can never fit, or when
+the question fails five times. `tools/landing_queue.py show` and `package_status.py` say what holds it. `add`, `resume` and `start`
+only queue meanwhile, and ask afresh where the job gave up or died (a reboot); `start --now` goes on at once. Gates, previews and
+`land.sh` landings are not held. A package started by hand goes past the hold. The held package started by hand ends the hold; its waiting line
+leaves the queue only when that start names every branch and option of it, a line without `--alone` is batched in as always, and any other
+stays queued (steps.log says what the start did not name). Whoever looks next tells once that a hold's job is gone (killed, a reboot);
+the machine's beat looks too, and a job in another pid namespace counts as there while the record shows it still asks. **Queue only from
+the shared checkout** (`tools/landing_queue.py` there): a held line lies in the hold's record, so an older copy of the tool in another
+worktree cannot start it, but such a copy knows no hold and starts the lines behind it. A package whose wait for the bake lock ran out (`PACKAGE_LOCK_WAIT`) goes back first the same way, and the queue is held until
+that lock is free. Where the shared checkout's queue tool is older than the package's, nothing starts and the notice names the command.
 
 `tools/sync_checkout.sh [--to=REV] [--from=REV] [--local] [--no-import] [--background]` is the one place that knows what a
 commit needs beyond git (store pull, native libraries, Godot import); land.sh, the verifier, the remote gate and the
-worktree setup call it. `tools/install_hooks.sh` installs `tools/hooks/pre-commit` (conflict markers, files over 95 MB, `*.import`,
+worktree setup call it. `--to` does not move the code while a game runs from that checkout (exit 75: close it, run it again), and
+a native library that is not there is named with the way it was left out. `tools/install_hooks.sh` installs `tools/hooks/pre-commit` (conflict markers, files over 95 MB, `*.import`,
 a new `.gd` without `.uid`, edits to CHANGELOG.md, world_overlay.json from a worktree, absolute home-directory paths); not installed by default.
 
 `tools/package_locks.sh COMMAND` (land_package.sh starts itself through it) takes the bake lock (`BAKE_LOCK`, else `<storage>/bake.lock`)
 BEFORE the package marks itself live or holds a slot, then runs COMMAND with `BAKE_LOCK_HELD=1` (bake/release.sh then takes none): a bake
 from outside that holds the lock and needs a Godot slot can never wait for a live package that waits for the lock (2026-11-14/15). While
 it waits it leaves `package-waiting` beside the lock, so a preview started later waits behind it. The lock is the inherited descriptor 7:
-a child that outlives the package closes it (`7>&-`). `PACKAGE_LOCK_WAIT` is the seconds to wait (7200; exit 75 then).
+a child that outlives the package closes it (`7>&-`). `PACKAGE_LOCK_WAIT` is the seconds to wait (7200; exit 75 then, and
+a landing package goes back first into the queue, which is held until the lock is free: "The hold" above).
 
 ## MMapper half of a landing
 

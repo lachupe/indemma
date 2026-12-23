@@ -13,7 +13,7 @@ import zlib
 
 import numpy as np
 
-from bake.shared import code_ran
+from bake.shared import code_ran, side_key
 from bake.side_pieces import side_fallen
 
 PATH = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "data", "props", "side_families.json")
@@ -57,9 +57,8 @@ def _pick(models, text):
 
 def hand_model(key, models, places):
     """The model a hand line names for a side of edge `key`, where `models` hold it; else None."""
-    for half in str(key).split("|"):
-        rid, _, side = half.partition(":")
-        model = places["hand"].get((rid, side))
+    for face in side_key.sides_of(key):
+        model = places["hand"].get(face)
         if model in models:
             return model
     return None
@@ -68,11 +67,10 @@ def hand_model(key, models, places):
 def fence_set(kind, key, places):
     """(the models the fence rule leaves for a course of `kind` on edge `key` no hand line names, the reason)."""
     rule = table()["rules"]["fence"]
-    halves = [half.split(":") for half in str(key).split("|") if ":" in half]
     state = side_fallen.desolation_of(places["desolation"], key)
     if state in rule["desolation"]:
         return rule["desolation"][state], "desolation " + state
-    for rid, _ in halves:
+    for rid, _ in side_key.sides_of(key):
         who = places["people"].get(rid, "")
         if who in rule["people"]:
             return rule["people"][who], "people " + who

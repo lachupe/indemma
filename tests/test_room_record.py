@@ -143,6 +143,14 @@ class MadeUp(unittest.TestCase):
         self.assertEqual(chk.landform_state(face, "summit")["state"], "drawn")
         self.assertIsNone(chk.landform_state(face, "valley_floor"))
 
+    def test_a_hobbits_home_seen_through_its_doorway_is_drawn_on_flat_land(self):
+        import room_record_checks as chk
+        door = {"dir": "north", "edge": {"doorway": {"file": "gate"}}}
+        for way, side, seen, state in ((door, "north", "a hobbit hole built into the ground", "drawn"), (door, "north", "a low ridge", "missing"),
+                                       (door, "south", "a hobbit hole", "missing"), ({"dir": "north", "edge": {}}, "north", "a hobbit hole", "missing")):
+            ctx = types.SimpleNamespace(edge_rows=[way], letter=lambda side: "F")
+            self.assertEqual(chk.exit_field(ctx, side, "seen", seen)[1]["state"], state, (side, seen))
+
     def test_a_mob_is_never_missing(self):
         """FIX.498: a props row the reading's life rows name, or whose quote opens a mob's room line, is the mob layer's (n/a)."""
         import room_record_checks as chk
@@ -210,6 +218,24 @@ class Notes(unittest.TestCase):
         self.assertIn("well", got["m"][0])
         record["groups"]["objects"][1]["drawn"]["state"] = "disagree"
         self.assertEqual(len(rn.room_entry(record)["m"]), 2)
+
+    def test_a_shared_side_is_not_a_shared_thing_but_a_hedge_drawn_and_missing_is_one_line_and_an_unnamed_side_is_covered(self):
+        def item(what, state, source="rr-6:props"):
+            return {"what": what, "source": source, "conf": 0.9, "drawn": {"state": state, "by": "", "value": "x"}}
+
+        def room(group, *pairs):
+            return rn.room_entry({"groups": {group: [item(w, st) for w, st in pairs]}})
+        got = room("objects", ("cliff (south)", "drawn"), ("ridge (south)", "missing"))
+        self.assertEqual((got["d"], got["m"]), (["cliff south"], ["ridge south"]))
+        got = room("objects", ("long hedge (north)", "drawn"), ("hedge (north)", "missing"))
+        self.assertEqual(got, {"d": ["long hedge north"]})
+        got = rn.room_entry({"groups": {"objects": [item("cliff (south)", "drawn")],
+                                        "sides": [item("other south", "missing", "sd-2"), item("other east", "missing", "sd-2")]}})
+        self.assertEqual(got["m"], ["other east"])
+        got = room("objects", ("cliff (south)", "missing"), ("ridge (south)", "missing"))
+        self.assertEqual(sorted(got["m"]), ["cliff south", "ridge south"])
+        self.assertEqual(room("objects", ("hut (south)", "drawn"), ("hut (south)", "missing")), {"d": ["hut south"]})
+        self.assertEqual(room("objects", ("inn (south)", "missing"), ("old inn (south)", "missing")).get("d", []), [])
 
     def test_a_stand_in_outside_the_kind_s_words_is_not_drawn(self):
         src = made_up()

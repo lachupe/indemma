@@ -21,6 +21,7 @@ extends "res://tools/long_frames_probe.gd"
 # next step; a late step is one the next step came before. Headless: gpu_ms, draws and prims are 0 (nothing is drawn).
 # STAMP lines at the start and end: CPU temperature and clock, AC power, load average (a throttled run is thrown away).
 
+const SurfaceRises = preload("res://tools/lib/surface_rises.gd")
 const QUIET_RUN: int = 3
 const LAND_KEYS: Array[String] = ["changed", "changed_local", "requeued", "chunks", "stale_chunks", "passes", "copied"]
 
@@ -64,10 +65,22 @@ func run() -> void:
 			await process_frame
 	print("WINDOW %s size=%s mode=%d viewport=%s" % [label, DisplayServer.window_get_size(), DisplayServer.window_get_mode(),
 		get_root().get_visible_rect().size])
+	var warmup: ShaderWarmup = app.startup_watch.warmup
+	var rises: SurfaceRises = null
+	if HeadlessWorld.flag("rises"):
+		if not await start_ended(warmup):
+			return
+		rises = SurfaceRises.new()
+		rises.begin(root, warmup, label)
 	_total = new_stats()
 	for index: int in range(legs.size()):
 		await run_leg(legs[index], index == 0)
 	print_leg("total", "-", _total)
+	var by_cause: String = ""
+	if rises != null:
+		by_cause = " " + rises.words()
+		rises.end()
+	print("TOUR_WARM %s %s unheld=%d%s" % [label, warmup.play.words(), warmup.unheld, by_cause])
 	var late: int = int(KitLoad.counts()["after_ready"])
 	print("MODELS_LATE %s read_after_play=%d ready=%s" % [label, late, not KitLoad.models_awaited()])
 	stamp("end")
@@ -76,6 +89,19 @@ func run() -> void:
 		quit(1)
 		return
 	quit(0)
+
+func start_ended(warmup: ShaderWarmup) -> bool:
+	var began: int = Time.get_ticks_msec()
+	var reason: String = SurfaceRises.waiting_for(warmup, app.startup.is_active())
+	while not reason.is_empty() and Time.get_ticks_msec() - began < SurfaceRises.WAIT_MOST_MS:
+		await process_frame
+		reason = SurfaceRises.waiting_for(warmup, app.startup.is_active())
+	print("RISES_START %s ended=%d waited_ms=%d %s" % [label, int(reason.is_empty()), Time.get_ticks_msec() - began,
+		SurfaceRises.start_words(warmup, int(app.startup.snapshot()["settled_ms"]))])
+	if not reason.is_empty():
+		push_error("perf_tour: --rises walks only once the start is over; still waiting for %s after %d s" % [reason, SurfaceRises.WAIT_MOST_MS / 1000])
+		quit(1)
+	return reason.is_empty()
 
 ## Writes the preset into the tour's own user:// (never the user's) and sets what the start already read (the scale).
 ## The sun's shadow cascades every tour runs with (GraphicsSettings.CASCADES_KEY), whatever the preset says.

@@ -14,7 +14,7 @@ import math
 
 import numpy as np
 
-from bake.side_pieces import gap_rule, side_rim
+from bake.side_pieces import gap_rule, side_kits, side_rim
 
 
 def exempt_spans(g, ways):
@@ -49,14 +49,32 @@ def closing(sp, ps, k=1.0, floor=None):
         np.array([p.mesh in LINEAR or p.mesh.startswith("kit:") or p.role.startswith("kit_") for p in keep], bool)
 
 
+def body(g, p):
+    u, v = g.uv(p.x, p.y)
+    kind, _, name = getattr(p, "mesh", "").partition(":")
+    file, _, made = name.partition(":")
+    if kind != "kit" or file.startswith(side_kits.LOOK) or made in (side_kits.BOX, side_kits.LINED):
+        return u, v, 0.0
+    lo, hi = side_kits.box(file)
+    along = 2.0 * p.ar / max(hi[0] - lo[0], 0.01) * (-1.0 if made == "m" else 1.0)
+    cos, sin = math.cos(p.yaw), math.sin(p.yaw)
+    ends = [g.uv(p.x + x * along * cos + z * p.deep * sin, p.y + x * along * sin - z * p.deep * cos) for x in (lo[0], hi[0]) for z in (lo[2], hi[2])]
+    us, vs = [end[0] for end in ends], [end[1] for end in ends]
+    return (min(us) + max(us)) / 2.0, (min(vs) + max(vs)) / 2.0, (max(vs) - min(vs)) / 2.0
+
+
+def bodies(g, ps):
+    return np.array([body(g, p) for p in ps], float).reshape(-1, 3).T
+
+
 def line_spans(g, cols, curve):
     """The spans of a line across the side (`curve`: v at each piece's u) that the closing pieces cover: a round piece by its footprint's chord
-    on the line, a linear one wholly where the line passes ON_LINE of it."""
+    on the line, a linear one wholly where the line passes ON_LINE of its body (body(): a house reaches from its back to its front)."""
     keep, ar, wr, lin = cols
     if not keep:
         return []
-    u, v = g.uv(np.array([p.x for p in keep]), np.array([p.y for p in keep]))
-    dv = np.abs(v - curve(u))
+    u, v, deep = bodies(g, keep)
+    dv = np.maximum(0.0, np.abs(v - curve(u)) - deep)
     half = np.where(lin, np.where(dv <= ON_LINE, ar, 0.0), ar * np.sqrt(np.clip(1.0 - (dv / wr) ** 2, 0.0, 1.0)))
     return [(float(a - h), float(a + h)) for a, h in zip(u, half) if h > 0.05]
 
@@ -78,17 +96,17 @@ def graph(g, cols, land, exempt, k=1.0):
     keep, ar, wr, lin = cols
     gap = gap_rule.GAP_MOST * k
     if keep:
-        pu, pv = g.uv(np.array([p.x for p in keep]), np.array([p.y for p in keep]))
+        pu, pv, deep = bodies(g, keep)
         half, rad = np.where(lin, ar, 0.0), np.where(lin, THIN, wr)
     else:
-        pu = pv = half = rad = np.zeros(0)
+        pu = pv = deep = half = rad = np.zeros(0)
     spans = list(land) + list(exempt)
     a0 = np.concatenate([pu - half - rad, [s[0] for s in spans]])
     a1 = np.concatenate([pu + half + rad, [s[1] for s in spans]])
     n, m = len(pu), len(a0)
     du = np.maximum(0.0, np.abs(pu[:, None] - pu[None, :]) - half[:, None] - half[None, :])
     dist = np.full((m, m), np.inf)
-    dist[:n, :n] = np.hypot(du, pv[:, None] - pv[None, :]) - rad[:, None] - rad[None, :]
+    dist[:n, :n] = np.hypot(du, np.maximum(0.0, np.abs(pv[:, None] - pv[None, :]) - deep[:, None] - deep[None, :])) - rad[:, None] - rad[None, :]
     span_d = np.maximum(a0[None, :] - a1[:, None], a0[:, None] - a1[None, :])
     dist[:, n:] = span_d[:, n:]
     dist[n:, :] = span_d[n:, :]
@@ -99,13 +117,13 @@ def graph(g, cols, land, exempt, k=1.0):
         if (more == reach).all():
             break
         reach = more
-    return pu, pv, half, rad, a0, a1, n, dist, reach
+    return pu, pv, half, rad, a0, a1, n, dist, reach, deep
 
 
 def barrier(g, cols, land, exempt, k=1.0):
     """(closed, reach): whether the closing pieces (with the land's and the exempt spans, each across the whole band) make one barrier from end
     to end of the side, two of them joined where less than GAP_MOST of open ground lies between their footprints (a round piece a disc of its
-    visible radius, a linear one a strip along the side's line) and an end shut where it lies under GAP_MOST from a piece; and how far along the
+    visible radius, a linear one a strip along the side's line, as deep as its body stands across it: body()) and an end shut where it lies under GAP_MOST from a piece; and how far along the
     side the barrier from the first end reaches."""
     a0, a1, reach = (graph(g, cols, land, exempt, k)[i] for i in (4, 5, 8))
     if not len(a0):
@@ -168,7 +186,7 @@ def bridge(g, cols, land, exempt, hops=12):
 
 def hop(g, cols, land, exempt):
     """One hop of bridge()."""
-    pu, pv, half, rad, a0, a1, n, dist, reach = graph(g, cols, land, exempt)
+    pu, pv, half, rad, a0, a1, n, dist, reach, deep = graph(g, cols, land, exempt)
     far = float(a1[reach].max()) if reach.any() else 0.0
     best = (g.L - far, None, None)
     for i in np.nonzero(reach)[0]:
@@ -182,7 +200,8 @@ def hop(g, cols, land, exempt):
         if node >= n:
             return (a0[node] if toward is None or toward[0] < a0[node] else a1[node], toward[1] if toward is not None else g.centre(0.0))
         u = min(max(toward[0], pu[node] - half[node]), pu[node] + half[node]) if toward is not None else pu[node]
-        return (u, pv[node])
+        v = min(max(toward[1], pv[node] - deep[node]), pv[node] + deep[node]) if toward is not None else pv[node]
+        return (u, v)
     if i is None:
         far_i = int(np.argmax(np.where(reach, a1, -np.inf))) if reach.any() else None
         p = point(far_i, None) if far_i is not None else (0.0, g.centre(0.0))

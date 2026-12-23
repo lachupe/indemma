@@ -56,6 +56,11 @@ const TAG_TO_CHANNEL: Dictionary = {
 const EMOTE_TAGS: PackedStringArray = ["emote", "emotes", "social", "socials"]
 const GROUP_DESTINATIONS: PackedStringArray = ["group", "the group", "your group"]
 
+const KINDS: PackedStringArray = ["comm.tell", "comm.gtell", "comm.say", "comm.yell", "comm.shout", "comm.narrate",
+	"comm.song", "comm.pray", "comm.emote", "comm.social", "comm.watched"]
+const ROOM_KINDS: PackedStringArray = ["emote", "social"]
+
+var reactions: Reactions
 var feed := TextFeed.new()
 var default_clock := SessionClock.new()
 var clock: Callable = default_clock.wall:
@@ -88,8 +93,9 @@ class Heard:
 		channel = on_channel
 		tag = with_tag
 
-func _init() -> void:
+func _init(table: Reactions) -> void:
 	name = "CommsFeed"
+	reactions = table
 	feed.clock = clock
 
 func set_drawer_open(open: bool) -> void:
@@ -117,11 +123,9 @@ func on_speech(element: Dictionary) -> void:
 	var plain: String = AnsiText.strip(raw_text).replace("\r", "").strip_edges()
 	if plain.is_empty():
 		return
-	var heard := Heard.new(LastTeller.Source.MARKUP, str(TAG_TO_CHANNEL.get(tag_name, "room")), tag_name)
+	var heard := Heard.new(LastTeller.Source.MARKUP, channel_of(tag_name, plain), tag_name)
 	heard.plain = plain
 	heard.self_spoken = _is_self_spoken(plain)
-	if tag_name == "tell" and LastTeller.is_group_tell(plain):
-		heard.channel = "group"
 	heard.speaker = "" if heard.channel == "group" and heard.self_spoken else _speaker_from_element(element, plain)
 	heard.emote = tag_name in EMOTE_TAGS
 	heard.words = plain if heard.emote else spoken_words(plain)
@@ -195,6 +199,33 @@ func on_watch_line(watch: String, entry: Dictionary) -> void:
 	heard.plain = plain
 	heard.bbcode = AnsiText.coloured(AnsiText.trim(raw_text.replace("\r", "")))
 	_record_entry(heard)
+
+func on_placed(words: String) -> void:
+	var heard := Heard.new(LastTeller.Source.LOG, "watched", "reaction")
+	heard.words = words
+	heard.plain = words
+	heard.bbcode = AnsiText.escape(words)
+	_push(heard)
+
+static func kind_of(channel: String, tag_name: String) -> String:
+	var one: String = tag_name.trim_suffix("s")
+	match channel:
+		"group":
+			return "comm.gtell"
+		"yell":
+			return "comm.shout" if one == "shout" else "comm.yell"
+		"room":
+			return "comm." + one if one in ROOM_KINDS else "comm.say"
+	return "comm." + channel
+
+static func channel_of(tag_name: String, plain: String) -> String:
+	if tag_name == "tell" and LastTeller.is_group_tell(plain):
+		return "group"
+	return str(TAG_TO_CHANNEL.get(tag_name, "room"))
+
+static func kind_of_element(element: Dictionary) -> String:
+	var tag_name: String = XmlStream.tag(element).to_lower()
+	return kind_of(channel_of(tag_name, AnsiText.strip(XmlStream.text(element))), tag_name)
 
 static func channel_named(word: String) -> String:
 	var clean: String = word.strip_edges().to_lower()
@@ -277,16 +308,20 @@ func _messages(channel_ok: Callable, include_emotes: bool, speaker_filter: Strin
 		return true)
 
 func _record_entry(heard: Heard) -> void:
-	var stamp: float = float(clock.call()) if clock.is_valid() else 0.0
-	var to: String = ""
-	if heard.self_spoken:
-		to = heard.destination if not heard.destination.is_empty() else addressee_of(heard.plain)
-	var count_unread: bool = not drawer_open and not heard.self_spoken
 	if not heard.self_spoken and not heard.speaker.is_empty():
 		if heard.channel == "watched":
 			last_watched_speaker = heard.speaker
 		elif heard.channel == "tell":
 			last_tell_speaker = heard.speaker
+	if reactions.answer(kind_of(heard.channel, heard.tag)).zone == Reactions.COMMS:
+		_push(heard)
+
+func _push(heard: Heard) -> void:
+	var stamp: float = float(clock.call()) if clock.is_valid() else 0.0
+	var to: String = ""
+	if heard.self_spoken:
+		to = heard.destination if not heard.destination.is_empty() else addressee_of(heard.plain)
+	var count_unread: bool = not drawer_open and not heard.self_spoken
 	var entry: Dictionary = feed.push({
 		"channel": heard.channel,
 		"tag": heard.tag,

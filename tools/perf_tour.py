@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """PERF.1, the load test tour's results table (docs/perf/tour-results.md).
 
+    tools/perf_tour.py extract RUN/godot.log RUN/tour.txt
     tools/perf_tour.py add RUN/tour.txt --commit=SHA --machine=HOST --mode=gpu --preset=laptop --caches=warm --table=PATH
     tools/perf_tour.py compare BEFORE_LABEL AFTER_LABEL [--machine=HOST] [--noise=PCT] [--table=PATH]
 
+extract: the lines of KINDS from a run's godot.log into RUN/tour.txt, the one list of what the table reads.
 add: one row per leg of the run's TOUR lines and its total, appended under the table's header (made where missing).
 compare: the deciding numbers of two labels' total rows on one machine (the latest row of each), with the legs whose
 sign agrees. The rule (decided by Fable, 2026-11-21): a move counts when a deciding number changes by more than
@@ -40,6 +42,7 @@ the hottest CPU zone at the start and end in degrees, and AC power.
 
 """
 TABLE = "docs/perf/tour-results.md"
+KINDS = ("ENV", "START", "PRESET", "STAMP", "TOUR", "TOUR_LAND", "TOUR_WARM", "MODELS_LATE")
 
 
 def parse_line(line: str) -> dict[str, str]:
@@ -56,6 +59,33 @@ def stamp_words(lines: list[str]) -> str:
     return "%s ac=%s" % (">".join(temps), ac)
 
 
+RD_METHODS = ("forward_plus", "mobile")
+UNMEASURED = "unmeasured: the compile counter never ran"
+
+
+def warm_red(found: list[dict[str, str]], release: bool, counted: bool) -> tuple[list[str], list[str]]:
+    red: list[str] = []
+    said: list[str] = []
+    if not any(int(fields.get("running", "0")) for fields in found):
+        (red if counted else said).append(UNMEASURED)
+    for fields in found:
+        draw, surface_long, unheld = (int(fields.get(word, "0")) for word in ("draw", "surface_long", "unheld"))
+        if draw:
+            red.append("DRAW pipelines compiled in play: %d, the longest frame %s ms" % (draw, fields.get("draw_ms", "?")))
+        if release and surface_long:
+            red.append("SURFACE pipelines compiled after the warm-up in long frames: %d, the longest frame %s ms"
+                       % (surface_long, fields.get("surface_ms", "?")))
+        if release and unheld:
+            red.append("kinds drawn but not held: %d" % unheld)
+    return red, said
+
+
+def extract(args: argparse.Namespace) -> int:
+    kept = [line for line in Path(args.log).read_text(errors="replace").splitlines() if line.split(" ", 1)[0] in KINDS]
+    Path(args.out).write_text("".join(line + "\n" for line in kept))
+    return 0
+
+
 def add(args: argparse.Namespace) -> int:
     lines = Path(args.run).read_text().splitlines()
     tours = [parse_line(line) for line in lines if line.startswith("TOUR ") and "leg=" in line and "rooms=" in line]
@@ -67,6 +97,14 @@ def add(args: argparse.Namespace) -> int:
     if late:
         print("perf_tour.py: %s read %d model files after Play opened; the Loading step's list misses them (ADR 0404)"
               % (args.run, late), file=sys.stderr)
+        return 1
+    red, said = warm_red([parse_line(line) for line in lines if line.startswith("TOUR_WARM ")], args.caches == "warm",
+                         args.mode == "gpu" and args.method in RD_METHODS)
+    for line in said:
+        print("perf_tour.py: %s %s" % (args.run, line), file=sys.stderr)
+    for line in red:
+        print("perf_tour.py: %s %s" % (args.run, line), file=sys.stderr)
+    if red:
         return 1
     table = Path(args.table)
     table.parent.mkdir(parents=True, exist_ok=True)
@@ -149,6 +187,9 @@ def compare(args: argparse.Namespace) -> int:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = parser.add_subparsers(dest="command", required=True)
+    three = sub.add_parser("extract")
+    three.add_argument("log")
+    three.add_argument("out")
     one = sub.add_parser("add")
     one.add_argument("run")
     for name in ["commit", "machine", "mode", "preset", "caches", "method", "display"]:
@@ -161,7 +202,7 @@ def main() -> int:
     two.add_argument("--noise", type=float, default=5.0)
     two.add_argument("--table", default=TABLE)
     args = parser.parse_args()
-    return add(args) if args.command == "add" else compare(args)
+    return {"add": add, "compare": compare, "extract": extract}[args.command](args)
 
 
 if __name__ == "__main__":

@@ -43,7 +43,7 @@ static func resolve_event(sounds: SoundCatalogue, event: String) -> String:
 	var at: String = base
 	while at.count(SoundCatalogue.PART) >= 2:
 		var heavy_key: String = at + suffix
-		if sounds.heard.has(heavy_key):
+		if sounds.reactions.names(heavy_key):
 			return heavy_key
 		var cut: int = at.rfind(SoundCatalogue.PART)
 		if cut < 0:

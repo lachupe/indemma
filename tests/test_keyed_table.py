@@ -519,7 +519,7 @@ class OneLoader(unittest.TestCase):
 
     def test_no_bake_code_names_a_keyed_table_but_the_loader(self):
         """A ratchet at 0: no string in bake/ names a table file as a path but bake/shared/keyed_table.py; every reader takes its name there
-        (keyed_table.PIECES, keyed_table.RULES) and load()."""
+        (keyed_table.PIECES, keyed_table.RULES, keyed_table.WALL_ART) and load()."""
         names = {os.path.basename(rel) for rel in bake_inputs.VIEWED}
         offenders = ["%s:%d %r" % (rel, node.lineno, node.value[:60]) for rel, tree in self.trees.items() for node in ast.walk(tree)
                      if isinstance(node, ast.Constant) and isinstance(node.value, str) and not any(c.isspace() for c in node.value)
@@ -531,7 +531,7 @@ class OneLoader(unittest.TestCase):
         wakes the step for every edit. A hand layer is also read whole, by the ingest and by steps that declare it: step_folders.check() stops one
         that does not (tests/test_step_folders.py HandLayers)."""
         names = {name for name, value in vars(keyed_table).items() if isinstance(value, str) and value in keyed_table.TABLES}
-        self.assertEqual(names, {"PIECES", "RULES"})
+        self.assertEqual(names, {"PIECES", "RULES", "WALL_ART"})
         self.assertEqual(openings(self.trees, names), [])
         for source in ("def f():\n    return json.load(open(keyed_table.path_of(keyed_table.RULES)))\n",
                        "PATH = keyed_table.path_of(keyed_table.RULES)\n\n\ndef f(path=PATH):\n    with open(path) as handle:\n        pass\n",

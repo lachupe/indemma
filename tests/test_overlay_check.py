@@ -28,6 +28,7 @@ PATCH_VALUES = {
     "masonry": ("hewn", "carved"),
     "town_edge": ("town_wall", "moat"),
     "elven_roof": ("white_tile", "slate"),
+    "roof_state": ("holed", "leaking"),
     "culture": ("hobbit", "goblin"),
     "road_style": ("paved", "tar"),
     "streets": ("cobbles", "grass"),

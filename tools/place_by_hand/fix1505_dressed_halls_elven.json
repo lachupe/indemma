@@ -1,0 +1,236 @@
+{
+ "name": "fix1505-dressed-halls-elven",
+ "who": "House kit, 2026-12-22 (FIX.1505)",
+ "rooms": [
+  {
+   "room": "map:13334",
+   "frame": "space:house-of-mirdain",
+   "fields": {
+    "masonry": "worked",
+    "dressed": true,
+    "note": "FIX.1505 (House kit, 2026-12-22): finished elven stonework, no bare cut rock: its own words: \"the granite walls that form this room\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
+   },
+   "evidence": "FIX.1505 (House kit, 2026-12-22): finished elven stonework, no bare cut rock: its own words: \"the granite walls that form this room\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
+  },
+  {
+   "room": "map:13335",
+   "frame": "space:house-of-mirdain",
+   "fields": {
+    "masonry": "worked",
+    "dressed": true,
+    "note": "FIX.1505 (House kit, 2026-12-22): finished elven stonework, no bare cut rock: its own words: \"the carved mouldings that line the floor to the stone picture frames carved into the walls\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
+   },
+   "evidence": "FIX.1505 (House kit, 2026-12-22): finished elven stonework, no bare cut rock: its own words: \"the carved mouldings that line the floor to the stone picture frames carved into the walls\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
+  },
+  {
+   "room": "map:13336",
+   "frame": "space:house-of-mirdain",
+   "fields": {
+    "masonry": "worked",
+    "dressed": true,
+    "note": "FIX.1505 (House kit, 2026-12-22): finished elven stonework, no bare cut rock: part of the hall of The East Hall 13335, whose words are \"the stone picture frames carved into the walls\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
+   },
+   "evidence": "FIX.1505 (House kit, 2026-12-22): finished elven stonework, no bare cut rock: part of the hall of The East Hall 13335, whose words are \"the stone picture frames carved into the walls\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
+  },
+  {
+   "room": "map:13337",
+   "frame": "space:house-of-mirdain",
+   "fields": {
+    "masonry": "worked",
+    "dressed": true,
+    "note": "FIX.1505 (House kit, 2026-12-22): finished elven stonework, no bare cut rock: its own words: \"A meticulously carved granite arch forms the entrance to this wing\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
+   },
+   "evidence": "FIX.1505 (House kit, 2026-12-22): finished elven stonework, no bare cut rock: its own words: \"A meticulously carved granite arch forms the entrance to this wing\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
+  },
+  {
+   "room": "map:13338",
+   "frame": "space:house-of-mirdain",
+   "fields": {
+    "masonry": "worked",
+    "dressed": true,
+    "note": "FIX.1505 (House kit, 2026-12-22): finished elven stonework, no bare cut rock: its own words: \"the large columns that run the course of this great hall\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
+   },
+   "evidence": "FIX.1505 (House kit, 2026-12-22): finished elven stonework, no bare cut rock: its own words: \"the large columns that run the course of this great hall\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
+  },
+  {
+   "room": "map:13339",
+   "frame": "space:house-of-mirdain",
+   "fields": {
+    "masonry": "worked",
+    "dressed": true,
+    "note": "FIX.1505 (House kit, 2026-12-22): finished elven stonework, no bare cut rock: its own words: \"Along the smooth granite wall to the south\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
+   },
+   "evidence": "FIX.1505 (House kit, 2026-12-22): finished elven stonework, no bare cut rock: its own words: \"Along the smooth granite wall to the south\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
+  },
+  {
+   "room": "map:13340",
+   "frame": "space:house-of-mirdain",
+   "fields": {
+    "masonry": "worked",
+    "dressed": true,
+    "note": "FIX.1505 (House kit, 2026-12-22): finished elven stonework, no bare cut rock: part of the hall of Hall of the Mirdain 13348, whose words are \"Where the arched ceiling meets the smooth granite columns are elaborate etchings\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
+   },
+   "evidence": "FIX.1505 (House kit, 2026-12-22): finished elven stonework, no bare cut rock: part of the hall of Hall of the Mirdain 13348, whose words are \"Where the arched ceiling meets the smooth granite columns are elaborate etchings\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
+  },
+  {
+   "room": "map:13341",
+   "frame": "space:house-of-mirdain",
+   "fields": {
+    "masonry": "worked",
+    "dressed": true,
+    "note": "FIX.1505 (House kit, 2026-12-22): finished elven stonework, no bare cut rock: its own words: \"Its smooth round surface seems to have been polished to a flawless shine\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
+   },
+   "evidence": "FIX.1505 (House kit, 2026-12-22): finished elven stonework, no bare cut rock: its own words: \"Its smooth round surface seems to have been polished to a flawless shine\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
+  },
+  {
+   "room": "map:13342",
+   "frame": "space:house-of-mirdain",
+   "fields": {
+    "masonry": "worked",
+    "dressed": true,
+    "note": "FIX.1505 (House kit, 2026-12-22): finished elven stonework, no bare cut rock: its own words: \"The granite tile floor, once polished to a perfect reflective surface\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
+   },
+   "evidence": "FIX.1505 (House kit, 2026-12-22): finished elven stonework, no bare cut rock: its own words: \"The granite tile floor, once polished to a perfect reflective surface\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
+  },
+  {
+   "room": "map:13343",
+   "frame": "space:house-of-mirdain",
+   "fields": {
+    "masonry": "worked",
+    "dressed": true,
+    "note": "FIX.1505 (House kit, 2026-12-22): finished elven stonework, no bare cut rock: its own words: \"the domed granite ceiling\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
+   },
+   "evidence": "FIX.1505 (House kit, 2026-12-22): finished elven stonework, no bare cut rock: its own words: \"the domed granite ceiling\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
+  },
+  {
+   "room": "map:13344",
+   "frame": "space:house-of-mirdain",
+   "fields": {
+    "masonry": "worked",
+    "dressed": true,
+    "note": "FIX.1505 (House kit, 2026-12-22): finished elven stonework, no bare cut rock: its own words: \"One quarter of a carved column sticks out in place of what would be the sharp edge of two walls meeting\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
+   },
+   "evidence": "FIX.1505 (House kit, 2026-12-22): finished elven stonework, no bare cut rock: its own words: \"One quarter of a carved column sticks out in place of what would be the sharp edge of two walls meeting\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
+  },
+  {
+   "room": "map:13345",
+   "frame": "space:house-of-mirdain",
+   "fields": {
+    "masonry": "worked",
+    "dressed": true,
+    "note": "FIX.1505 (House kit, 2026-12-22): finished elven stonework, no bare cut rock: its own words: \"the precise curvature of the roof\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
+   },
+   "evidence": "FIX.1505 (House kit, 2026-12-22): finished elven stonework, no bare cut rock: its own words: \"the precise curvature of the roof\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
+  },
+  {
+   "room": "map:13346",
+   "frame": "space:house-of-mirdain",
+   "fields": {
+    "masonry": "worked",
+    "dressed": true,
+    "note": "FIX.1505 (House kit, 2026-12-22): finished elven stonework, no bare cut rock: its own words: \"the large columns that run the course of this great hall\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
+   },
+   "evidence": "FIX.1505 (House kit, 2026-12-22): finished elven stonework, no bare cut rock: its own words: \"the large columns that run the course of this great hall\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
+  },
+  {
+   "room": "map:13347",
+   "frame": "space:house-of-mirdain",
+   "fields": {
+    "masonry": "worked",
+    "dressed": true,
+    "note": "FIX.1505 (House kit, 2026-12-22): finished elven stonework, no bare cut rock: part of the hall of Hall of the Mirdain 13348, whose words are \"Where the arched ceiling meets the smooth granite columns are elaborate etchings\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
+   },
+   "evidence": "FIX.1505 (House kit, 2026-12-22): finished elven stonework, no bare cut rock: part of the hall of Hall of the Mirdain 13348, whose words are \"Where the arched ceiling meets the smooth granite columns are elaborate etchings\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
+  },
+  {
+   "room": "map:13348",
+   "frame": "space:house-of-mirdain",
+   "fields": {
+    "masonry": "worked",
+    "dressed": true,
+    "note": "FIX.1505 (House kit, 2026-12-22): finished elven stonework, no bare cut rock: its own words: \"Where the arched ceiling meets the smooth granite columns are elaborate etchings\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
+   },
+   "evidence": "FIX.1505 (House kit, 2026-12-22): finished elven stonework, no bare cut rock: its own words: \"Where the arched ceiling meets the smooth granite columns are elaborate etchings\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
+  },
+  {
+   "room": "map:13349",
+   "frame": "space:house-of-mirdain",
+   "fields": {
+    "masonry": "worked",
+    "dressed": true,
+    "note": "FIX.1505 (House kit, 2026-12-22): finished elven stonework, no bare cut rock: part of the hall of Hall of the Mirdain 13348, whose words are \"Where the arched ceiling meets the smooth granite columns are elaborate etchings\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
+   },
+   "evidence": "FIX.1505 (House kit, 2026-12-22): finished elven stonework, no bare cut rock: part of the hall of Hall of the Mirdain 13348, whose words are \"Where the arched ceiling meets the smooth granite columns are elaborate etchings\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
+  },
+  {
+   "room": "map:13350",
+   "frame": "space:house-of-mirdain",
+   "fields": {
+    "masonry": "worked",
+    "dressed": true,
+    "note": "FIX.1505 (House kit, 2026-12-22): finished elven stonework, no bare cut rock: its own words: \"engraved in the granite archway, are some elven runes etched so smooth\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
+   },
+   "evidence": "FIX.1505 (House kit, 2026-12-22): finished elven stonework, no bare cut rock: its own words: \"engraved in the granite archway, are some elven runes etched so smooth\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
+  },
+  {
+   "room": "map:13353",
+   "frame": "space:house-of-mirdain",
+   "fields": {
+    "masonry": "worked",
+    "dressed": true,
+    "note": "FIX.1505 (House kit, 2026-12-22): finished elven stonework, no bare cut rock: its own words: \"This hall with its high ceiling and ornate granite arches\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
+   },
+   "evidence": "FIX.1505 (House kit, 2026-12-22): finished elven stonework, no bare cut rock: its own words: \"This hall with its high ceiling and ornate granite arches\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
+  },
+  {
+   "room": "map:13354",
+   "frame": "space:house-of-mirdain",
+   "fields": {
+    "masonry": "worked",
+    "dressed": true,
+    "note": "FIX.1505 (House kit, 2026-12-22): finished elven stonework, no bare cut rock: its own words: \"The granite walls stand like curtains between sets of large carved columns\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
+   },
+   "evidence": "FIX.1505 (House kit, 2026-12-22): finished elven stonework, no bare cut rock: its own words: \"The granite walls stand like curtains between sets of large carved columns\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
+  },
+  {
+   "room": "map:13355",
+   "frame": "space:house-of-mirdain",
+   "fields": {
+    "masonry": "worked",
+    "dressed": true,
+    "note": "FIX.1505 (House kit, 2026-12-22): finished elven stonework, no bare cut rock: its own words: \"The walls are adorned with many finely engraved murals and designs\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
+   },
+   "evidence": "FIX.1505 (House kit, 2026-12-22): finished elven stonework, no bare cut rock: its own words: \"The walls are adorned with many finely engraved murals and designs\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
+  },
+  {
+   "room": "map:13356",
+   "frame": "space:house-of-mirdain",
+   "fields": {
+    "masonry": "worked",
+    "dressed": true,
+    "note": "FIX.1505 (House kit, 2026-12-22): finished elven stonework, no bare cut rock: its own words: \"their smooth surfaces line up perfectly with this chambers walls\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
+   },
+   "evidence": "FIX.1505 (House kit, 2026-12-22): finished elven stonework, no bare cut rock: its own words: \"their smooth surfaces line up perfectly with this chambers walls\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
+  },
+  {
+   "room": "map:13357",
+   "frame": "space:house-of-mirdain",
+   "fields": {
+    "masonry": "worked",
+    "dressed": true,
+    "note": "FIX.1505 (House kit, 2026-12-22): finished elven stonework, no bare cut rock: part of the hall of Inner Aperture 13358, whose words are \"Along the carved granite walls\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
+   },
+   "evidence": "FIX.1505 (House kit, 2026-12-22): finished elven stonework, no bare cut rock: part of the hall of Inner Aperture 13358, whose words are \"Along the carved granite walls\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
+  },
+  {
+   "room": "map:13358",
+   "frame": "space:house-of-mirdain",
+   "fields": {
+    "masonry": "worked",
+    "dressed": true,
+    "note": "FIX.1505 (House kit, 2026-12-22): finished elven stonework, no bare cut rock: its own words: \"Along the carved granite walls\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
+   },
+   "evidence": "FIX.1505 (House kit, 2026-12-22): finished elven stonework, no bare cut rock: its own words: \"Along the carved granite walls\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
+  }
+ ]
+}

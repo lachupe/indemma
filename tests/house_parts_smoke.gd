@@ -150,6 +150,35 @@ func levels() -> void:
 	for each: Dictionary in HouseKitParts.shapes("window") + HouseKitParts.shapes("door-frame"):
 		check(not (each["bold"] as PackedInt32Array).is_empty(), "The %s of a window or door keeps a form at the middle level" % each["surface"])
 	check(counts[1] < counts[0] * 0.75 and counts[2] < counts[0] * 0.25, "Each level is cheaper than the one before: %s" % counts)
+	check_eq(level_keys(12, true), [], "A level that draws as much as the near crown is left out")
+	check_eq(level_keys(6, false), [6, 3], "A smaller level is made, down to the empty one")
+	check_eq(level_keys(6, true), [6], "A further level no smaller than the one before is left out")
+
+
+func level_keys(bold: int, alone: bool) -> Array:
+	var laid := HouseKitParts.Laid.new()
+	for x: float in [0.0, 2.0]:
+		for corner: Vector2 in [Vector2.ZERO, Vector2(1, 0), Vector2.ONE, Vector2(0, 1)]:
+			laid.vertices.append(Vector3(x + corner.x, corner.y, 0))
+			laid.normals.append(Vector3.BACK)
+			laid.coords.append(corner)
+			laid.tones.append(Color.WHITE)
+	laid.index = PackedInt32Array([0, 1, 2, 0, 2, 3, 4, 5, 6, 4, 6, 7])
+	laid.bold = laid.index.slice(0, bold)
+	laid.alone = alone
+	laid.material = "timber"
+	var pour := HouseKitCrown.Pour.new()
+	pour.lay(laid)
+	var made := pour.mesh_of(pour.key_of(laid.material, laid.colour))
+	check_eq(made.get_surface_count(), 1, "A made-up crown of laid parts is one surface")
+	var held: Array = made.get_meta(GpuReadback.WHOLE, [{}])
+	var own: Dictionary = held[0]
+	var sizes: Array = []
+	var keys := own.keys()
+	keys.sort()
+	for key: float in keys:
+		sizes.append((own[key] as PackedInt32Array).size())
+	return sizes
 
 
 func floor_line() -> void:

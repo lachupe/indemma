@@ -40,7 +40,14 @@ class Plot:
 	var kind: int
 	var floor: float
 	var rect: Rect2
+	var frame: StringName
 	var out := Vector2.ZERO
+
+	func clashes(other: Plot) -> bool:
+		return other.rect.grow(-0.1).intersects(rect) and not in_street(other) and not other.in_street(self)
+
+	func in_street(other: Plot) -> bool:
+		return kind == HOUSE and other.kind == OPEN and frame != other.frame and other.rect.grow(0.1).encloses(rect)
 
 	func along(at: Vector2) -> Vector2:
 		var side := Vector2(out.y, out.x)
@@ -198,6 +205,17 @@ static func stand(map: MapCatalogue, row: Dictionary, room: MapRoomView = null) 
 	return holder
 
 
+static func warm_drawn() -> Array[Dictionary]:
+	var plan := Plan.new()
+	plan.form = Form.new()
+	plan.form.fan(PackedVector3Array([Vector3.ZERO, Vector3.RIGHT, Vector3.FORWARD]), TURF)
+	plan.windows = HouseKitCrown.Panes.new("", false)
+	plan.windows.add(Transform3D.IDENTITY)
+	var holder := Node3D.new()
+	plan.fill(holder)
+	return [{"piece": holder}]
+
+
 static func arrive(room: MapRoomView, id: int, plan: Plan) -> bool:
 	var holder := instance_from_id(id) as Node3D
 	if holder == null or not room.is_ancestor_of(holder) or holder.is_queued_for_deletion() or holder.get_child_count() > 0:
@@ -251,9 +269,11 @@ func read_plots() -> void:
 		if ways.is_empty() and not owned.has(id) and sky != BakedRooms.OPEN:
 			continue
 		var pose := RectIndex.room_transform(layout, id, space)
-		var size := layout.dims_of(id) * Grid.SIZE
+		var shrunk := 1.0 if frame == space else RectIndex.frame_in(layout, frame, space).basis.get_scale().x
+		var size := layout.dims_of(id) * Grid.SIZE * shrunk
 		var plot := Plot.new()
 		plot.id = id
+		plot.frame = frame
 		plot.floor = pose.origin.y
 		plot.rect = Rect2(Vector2(pose.origin.x, pose.origin.z) - size * 0.5, size)
 		plot.kind = HOME if not ways.is_empty() else HOUSE if owned.has(id) else OPEN
@@ -264,7 +284,7 @@ func read_plots() -> void:
 		found.append(plot)
 	found.sort_custom(func(a: Plot, b: Plot) -> bool: return a.floor < b.floor if a.floor != b.floor else int(a.id) < int(b.id))
 	for plot: Plot in found:
-		if not plots.any(func(other: Plot) -> bool: return other.rect.grow(-0.1).intersects(plot.rect)):
+		if not plots.any(plot.clashes):
 			plots.append(plot)
 			held[plot.id] = plot
 
@@ -584,21 +604,9 @@ func standing() -> Dictionary[String, String]:
 
 
 func pose_of(crown: Dictionary) -> Transform3D:
-	var rooms := TypedRead.arr(crown, "rooms")
-	var offsets := TypedRead.arr(crown, "offsets")
-	var first: String = rooms[0]
-	var bounds := held[first].rect
-	var cells := Rect2()
-	for i: int in rooms.size():
-		var room: String = rooms[i]
-		var offset := TypedRead.arr_of(offsets[i])
-		var cell := Rect2(TypedRead.num_of(offset[0]) - 0.5, -TypedRead.num_of(offset[1]) - 0.5, 1.0, 1.0)
-		bounds = bounds.merge(held[room].rect)
-		cells = cell if i == 0 else cells.merge(cell)
-	var stretch := bounds.size / (cells.size * Grid.SIZE)
-	var foot := bounds.position - cells.position * Grid.SIZE * stretch
-	return Transform3D(Basis.from_scale(Vector3(stretch.x * scale, scale * STEEP, stretch.y * scale)),
-		at(foot.x, stand_at(held[first].floor), foot.y))
+	var anchor := held[TypedRead.text_of(TypedRead.arr(crown, "rooms")[0])]
+	var middle := anchor.rect.get_center()
+	return Transform3D(Basis.from_scale(Vector3(scale, scale * STEEP, scale)), at(middle.x, stand_at(anchor.floor), middle.y))
 
 
 func add_houses(made: Form) -> void:

@@ -52,6 +52,7 @@ sys.path[:0] = [ROOT, HERE]
 from bake.shared.gzip_io import gzip_writer  # noqa: E402
 from bake.props import released as props_released  # noqa: E402
 from bake.room_rules import model_pool  # noqa: E402
+from bake.shared import side_key  # noqa: E402
 
 SCHEMA = 1
 PIECES = "data/props/imported_pieces.json"
@@ -79,11 +80,6 @@ def side_records(path):
     from bake.side_pieces import side_pieces_file  # noqa: PLC0415
     head, rec = side_pieces_file.read(path)
     return head, list(zip(rec["mesh"].tolist(), rec["edge"].tolist(), rec["variant"].tolist()))
-
-
-def edge_rooms(key):
-    """The rooms of a side key: '10009:north|10010:south' -> ['10009', '10010']."""
-    return [part.split(":", 1)[0] for part in str(key).split("|") if part and ":" in part]
 
 
 # ----------------------------------------------------------------------------------------------------------------------------------
@@ -208,7 +204,7 @@ def side_uses(uses, head, records, models):
         else:
             family = (models.get(name) or {}).get("models") or []
             targets, exact, label = family[variant:variant + 1], True, "sides " + name
-        for room in edge_rooms(edges[edge]):
+        for room in side_key.rooms_of(edges[edge]):
             for target in targets:
                 uses.use(room, target, exact, label)
 

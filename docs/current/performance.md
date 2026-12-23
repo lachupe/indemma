@@ -14,7 +14,7 @@ Load tests and changes up to 2026-12-07: [perf/progress.md](../perf/progress.md)
 | Path | Role |
 |---|---|
 | `src/shared/world/shaders/world_terrain_body.gdshaderinc`, `world_terrain_sampled_body.gdshaderinc` | the land producer's shader body (the pictures, run in `LAND_BAKE` by LandBake and the bake's far harness) and the placer's (ring 0's vertex stage, the levels read, the cut-outs, the cutaway, cut faces, the cover and the light live) |
-| `src/shared/world/shaders/world_terrain_bake.gdshader`, `world_terrain_sampled*.gdshader`, `src/runtime/world/land_materials/*.tres` | the producer and the placer (plain and lit) as files, each with a saved material: the export's shader baker bakes them, `LandBake.variant()` loads them. There is no full land shader (PERF.62) |
+| `src/shared/world/shaders/world_terrain_bake.gdshader`, `world_terrain_sampled*.gdshader`, `data/render/shader_materials/` | the producer and the placer (plain and lit) as files, each with its saved material (tools/shader_materials.py writes one for every shader file under src/): the export's shader baker bakes them, `LandBake.variant()` loads them. There is no full land shader (PERF.62) |
 | `src/shared/world/shaders/mountain_surface.gdshaderinc`, `ground_surface.gdshaderinc` | the rock, scree and snow surface (biplanar); the ground's hex-tiled pictures |
 | `src/runtime/world/world_terrain.gd` | the land node: the 8 rings (`build_rings()`, `follow_point()`), Land mesh (`ring0_cut_frame()`), Land detail (`land_bake_frame()`) |
 | `src/runtime/world/land_bake.gd`, `far_levels_window.gd` | `LandBake`: the land's colour, normal and cover baked into 3 wrap-round near levels round the camera, a chunk a frame (Forward+ and Mobile, Land detail on); `FarLevelsWindow`: the far levels read from the release (PERF.38, PERF.62) |
@@ -230,7 +230,7 @@ from the shipped far levels alone.
 - `changed()` queues every chunk of the near levels again, the old texels shown until then. No mipmaps: the shader picks
   the level by the pixel's size.
 - The variants are compiled before anything is baked (`warm_step()`, FIX.573). They are the warm-up's
-  heavy kinds, the same materials it compiles (`WarmMaterials.of()`): where this start's warm-up showed both after a
+  heavy kinds, the same materials it compiles (`WarmMaterials.material_of()`): where this start's warm-up showed both after a
   wait that went through (MapLighting's `FeatureWarm.seen`, read again each frame it waits), the bake starts at once;
   otherwise `warm_step()` shows hidden pieces of them and waits `CompileWait.begin_rounds()`: a high marker, then every
   worker thread broken off since, twice on every start (a pipeline's task waits inside its worker for its shader's
@@ -279,11 +279,14 @@ No kit calls `FarLevels.with_levels()` itself (facts row `mesh.levels` forbids i
   the importer's simplifier stops early on Meshy's split, open meshes.
 - **Copies**: `GpuReadback.copy()` carries the levels; a copy with moved vertices (turned, mirrored, stretched) gets
   its own when it passes the memo. A mesh is given levels once (the meta `far_levels`), whatever keys name it.
+- **A batch is born with its scale** (facts row `batch.scale`, FIX.1502): `DrawReach.batch(instances, largest_scale)` is the
+  one maker of a `MultiMeshInstance3D`, with `FarLevels.bias_of(poses)` as the scale; the registry forbids another, and a bare
+  number outside the few drawers of sheets and marks without levels. Small pieces of a batch take its largest piece's level.
 - **Cost**: clustering runs where the mesh is made (a worker for what is made ahead, else the main thread, once a mesh).
   A mesh with no heavy surface is told by its counts, without reading its arrays. The memo never reads a mesh back from
   the GPU for levels (`GpuReadback.at_hand()`): a mesh handed straight to the renderer stays as it is.
-- **A MultiMesh** takes its level by its box and does not see its instances' scale: its drawer sets
-  `lod_bias = FarLevels.bias_of(poses)` and keeps a batch about 16 units wide (`FarLevels.cells_of()`, FIX.578). On the
+- **A MultiMesh** takes its level by its box and does not see its instances' scale: it is born with it (above), and its
+  drawer keeps a batch about 16 units wide (`FarLevels.cells_of()`, FIX.578). On the
   distance dial that is multiplied by the size the dial draws its pieces at (world-streaming.md, The window).
 - **What has no levels, and why**: `FarLevels.WITHOUT`, one list; `FarLevels.without(mesh)` names the reason for a mesh.
   The census: `tools/frame_cost_probe.gd` prints `FC levels room= without=<reason> class= meshes= nodes= tris=`.

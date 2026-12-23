@@ -51,7 +51,8 @@ ROWS = "rows"
 LISTED = "listed"
 PIECES = "data/props/imported_pieces.json"
 RULES = "data/props/rules.json"
-TABLES = {PIECES: {"pieces": ROWS}, RULES: {"kinds": ROWS, "rules": LISTED}}
+WALL_ART = "data/props/murals.json"
+TABLES = {PIECES: {"pieces": ROWS}, RULES: {"kinds": ROWS, "rules": LISTED}, WALL_ART: {"walls": ROWS}}
 TABLES.update({"data/overlays/%s.json" % layer: dict.fromkeys(("terrain", "regions", "areas", "rooms", "spaces"), ROWS)
                for layer in ("regions", "readings", "readings_sides", "readings_materials", "readings_ceilings", "places_envelopes", "layout_hand")})
 RECORDERS = {PIECES: "src/shared/map/imported_pieces.gd", RULES: "src/shared/map/prop_names.gd"}

@@ -242,7 +242,7 @@ def apply_standing_trials(root: Path, judged: dict[str, dict], folder: Path | No
 # reason, a ring, an entrance row, a way over or beside it, an open or inside-only side). Lists of keys say the same by
 # membership. Any of them changing is a change of the room's side.
 KEYED = ("held", "ring", "entrances", "over_ways", "twin_ways", "open_sides", "bodies", "inside_only", "past_stretch")
-LISTED = ("city", "interface", "land", "model_unreached", "tower_ways")
+LISTED = ("city", "interface", "land", "model_unreached")
 
 
 def side_lines(head: dict, rec, rooms: set[str]) -> dict[str, list[str]]:
@@ -251,11 +251,12 @@ def side_lines(head: dict, rec, rooms: set[str]) -> dict[str, list[str]]:
     only a side was judged unchanged, MAPEDIT.1322 on recs2). A line names the edge key, the pieces (count, a hash of mesh,
     role, place and size of each), and every header section that names the key."""
     import hashlib  # noqa: PLC0415
+
+    from bake.shared import side_key  # noqa: PLC0415
     keys = head["edges"]
     wanted = {}
     for index, key in enumerate(keys):
-        for face in key.split("|"):
-            room = face.split(":", 1)[0]
+        for room in side_key.rooms_of(key):
             if room in rooms:
                 wanted.setdefault(index, set()).add(room)
     pieces: dict[int, list] = {index: [] for index in wanted}
