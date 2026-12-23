@@ -5,9 +5,15 @@ status: "blocked"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "House kit"
 request_id: "b0b52d215d687e8c4b2f1697d4f54ff9"
 requested_at: "2026-11-13T21:24:22Z"
+implementers: ["1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "House kit"]
+stage: "in-progress"
+branch: "feat/house-kit-all-1223"
+worktree: "mume3d-fornost-walls-1223"
+stage_note: "Reserved by House kit (agreed with Mapedits and Stabilize, 2026-12-24); work starts after the cities package has landed"
+assignment: {"session": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "name": "House kit", "machine": "archalpha", "worktree": "mume3d-fornost-walls-1223", "branch": "feat/house-kit-all-1223", "started": "2026-12-23T23:56:11Z"}
 ---
 
 # MAPEDIT.684 — we also need a ruined numenor floor, add this to the land and floor tickets
