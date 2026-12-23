@@ -10,6 +10,8 @@ topic_plan: "self"
 deep_check: "The pools' lines in the logs of the next bake that computes the land, against worker-peaks.json before it"
 verification: {"measurement": "In the next release bakes edges gets two workers where about 10 GB are available, no listed pool is planned beyond free memory less the reserve, and each forked pool's line names items, workers, seconds and a worker's peak"}
 fast_check: "test_piece_runner: a step without a run starts with two workers or one, the largest of the last three full runs counts, a small run lowers nothing, parts never fall, own swapped pages count, a damaged entry stops nothing; test_runner_reads"
+implementers: ["agent adec6f9f"]
+review: {"reviewer": "review agent aed3f3b9, second look", "model": "Opus", "day": "2026-12-23", "sha": "544d8b45af", "verdict": "land", "check": ["test_piece_runner.py"], "measured": "edges workers at 12 GB free 1 before, 2 after, by calculation; no bake measured", "remaining": "pools in a step's own process print no line; seconds in a real bake", "source": "<storage>/bake-review-1221/checks/morning/REVIEW-106.md", "topic": {}, "recorded_by": "d869c508-761f-535d-9205-e0d6efccbc04"}
 ---
 
 # BAKE.106 — The bake pools' memory record only grows and counts memory that is not the worker's own: a pool that got one worker keeps one
@@ -66,3 +68,16 @@ Blockers / unverified: whether the 5,737 MB hold swap as well is a guess
 ## Second version 2026-12-23
 
 On perf/bake-106-pool-record-1223 @ 544d8b45af, pushed, not gated and not landed. It replaces the first version (868f8abe06), which its review rejected. - Rule: a pool of real items with a name of its own (FALLING in bake/shared/pool_size.py) is charged the largest worker peak since its third last full run, times 1.15, never under its floor. Full means at least half the items of the largest kept run. Old numbers do not count for these steps. Without a run near the asked size the pool gets at most two workers, and one where two do not fit with the reserve kept. - Every other step keeps the largest number ever: it counts parts or batches, shares its name between passes, or gives no count. frame_storeys is one of them (two passes under one name) and stays at 2,745 MB. - A worker's own swapped pages count. Edges' floor is 3,100 MB (3,048 measured on 4 workers). A damaged entry counts as no record and prints a line. - side_land has no pool any more: since 266fd6a66c it runs in its step's own process, and nothing reads its row of 5,737 MB. The measurement asked for side_land workers and was changed for that reason. - Acceptance line 1 is met on the safe side only: up to one part in n + 1 of the swapped shared pages still counts, and an own page swapped out and read back can count twice. - Acceptance line 3 is met in part: a pool that runs in the step's own process prints no line. Only piece_runner.py could print it, and that file is out of scope. - Simulated at a steady 8, 12, 16 and 20 GB available, edges gets 1; 2; 2 then 3, 3, 3, 4 in turn; 2 then 4 workers, never over the reserve at the measured needs. The swing of one worker at 16 GB remains. - Open: no bake has run with it. The first bake after landing runs each listed step on at most two workers; its cost in time is not measured. A step held at one worker notes nothing and stays there until a bake with more memory.
+
+## Independent review 2026-12-23 · 544d8b45af · review agent aed3f3b9, second look
+
+- reviewer: review agent aed3f3b9, second look
+- model: Opus
+- day: 2026-12-23
+- sha: 544d8b45af
+- verdict: land
+- check: test_piece_runner.py
+- measured: edges workers at 12 GB free 1 before, 2 after, by calculation; no bake measured
+- remaining: pools in a step's own process print no line; seconds in a real bake
+- source: <storage>/bake-review-1221/checks/morning/REVIEW-106.md
+- recorded_by: d869c508-761f-535d-9205-e0d6efccbc04
