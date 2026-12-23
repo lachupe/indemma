@@ -102,3 +102,7 @@ The rooms at 120824 are mended by FIX.1385 (fix/1385-beside-a-hill-1223 @ dde512
 ## Status 2026-12-23
 
 Looked into today; it waits on FIX.1385 (a name that only mentions a hill). floor 21.89 vs 120823 17.31 and 120825 20.26: still a lifted hill; walls laid by hand
+
+## Fix handed over again, 2026-12-23
+
+FIX.1385 is now fix/1385-beside-a-hill-1223 @ ede953d5e6, on FIX.1347's cured tip 4350ccc8f3. The solved heights of 120824, 120823, 120825 and 120693 are the same as noted above. The checks after the bake are unchanged.
