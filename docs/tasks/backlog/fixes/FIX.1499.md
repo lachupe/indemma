@@ -5,11 +5,16 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "mume-14"
 verification: {"test": "after build, rebatch and free of a chunk with a model kind that is not palette-drawn and has rank-fill poses, every clutter total equals the pieces its batches hold"}
 topic_plan: "self"
 fast_check: "a new smoke beside tests/cover_plan_smoke.gd (the fixer names it): totals against the batches' instance counts after each step"
 deep_check: "none beyond the smoke; optional: one view after a long camera path reports the same totals as from a fresh start (FIX.1493's shot reply)"
+implementers: ["a0f3e61f-8aa3-52d3-afe6-f36ffda03312", "mume-14"]
+stage: "in-progress"
+branch: "fix/1499-clutter-totals-1223"
+worktree: "mume3d-clutter-1499"
+assignment: {"session": "a0f3e61f-8aa3-52d3-afe6-f36ffda03312", "name": "mume-14", "machine": "archalpha", "worktree": "mume3d-clutter-1499", "branch": "fix/1499-clutter-totals-1223", "started": "2026-12-23T08:15:57Z"}
 ---
 
 # FIX.1499 — Ground clutter's totals add every pose a chunk builds but subtract only the drawn ones, so they creep up and the clutter caps close early
