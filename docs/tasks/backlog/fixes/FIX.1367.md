@@ -5,16 +5,12 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Mapedits"
+owner: "unassigned"
 verification: {"scenario": "A made-up room up a tree on storey 0 beside a garden has the garden's ground under its deck"}
 topic_plan: "self"
 fast_check: "the rule test on the made-up case in Acceptance"
 deep_check: "bake verification of the landing package"
 implementers: ["920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedits"]
-stage: "in-progress"
-branch: "fix/me1223-land"
-worktree: "mume3d-me1223-land"
-assignment: {"session": "920c6d17-8ad0-4929-8bcc-6df922eaad44", "name": "Mapedits", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-me1223-land", "branch": "fix/me1223-land", "started": "2026-12-23T16:07:43Z"}
 ---
 
 # FIX.1367 — The land rises under a room up a tree, so a branch stands on a hill
