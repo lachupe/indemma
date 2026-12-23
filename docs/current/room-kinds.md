@@ -174,7 +174,7 @@ numenorean->numenorean_ruined, mannish->mannish_ruined; ROOFED_KITS picks elven_
 | elven_ruined | x | half-ruined | corner (broken) | - | gate (cracked arch) | pillar-stump | - | wall-b |
 | elven_house | x | x | elven/corner | - | - | - | - | wall-plain (roofed houses), windows by `front` |
 | elven_house_ruined | wall-ruined | - | - | - | - | - | - | wall-window-empty |
-| low_walls | - | - | - | - | - | - | - | earth-wall-crest, balustrade-run (Rivendell, Grey Havens), low-wall-elven, parapet-elven, parapet-mannish (parapets) |
+| low_walls | - | - | - | - | - | - | - | earth-wall-crest, balustrade-run (Rivendell, Grey Havens), low-wall-elven (the low edge of an elven town), parapet-elven, parapet-mannish (parapets) |
 | eaves | - | - | - | - | - | - | - | eaves-hide, -shingle, -slate, -thatch, -turf (roof edges) |
 
 Ruined walls outside wallkits: `numenorean_ruined` and `mannish_ruined` kits take props-pack pieces (Ruin_Wall_Numenorean_Run, Ruin_Wall_Mannish_*,

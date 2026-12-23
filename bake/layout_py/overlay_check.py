@@ -87,8 +87,9 @@ TOWN_EDGE_KINDS = ("stone", "rock", "hedge", "none", "fence", "low_wall", "town_
 ELVEN_ROOFS = ("white_tile",)
 ROOF_STATES = ("whole", "holed", "half", "gone")
 SIDE_KINDS = ("sea_edge", "open_water", "cliff", "crag", "scree", "ruin_wall", "thorns", "wood_edge", "brush", "fence", "bank", "hedge",
-              "parapet", "low_wall", "earth_wall", "palisade", "town_wall")
-SIDE_PARTS = ("kind", "height", "evidence", "along", "gate", "cliff", "seen")
+              "parapet", "low_wall", "earth_wall", "palisade", "town_wall", "railing")
+SIDE_PARTS = ("kind", "height", "evidence", "along", "gate", "cliff", "seen", "make")
+RAIL_MAKES = ("rivendell_rail", "havens_rail")
 SIDE_HEIGHTS = ("low", "high")
 SIDE_ALONG = ("west half", "east half", "north half", "south half", "west end", "east end", "north end", "south end")
 SLOTS = ("floor_nw", "floor_ne", "floor_sw", "floor_se", "floor_center", "edge_north", "edge_south", "edge_east", "edge_west")
@@ -808,6 +809,8 @@ def valid_side_kinds(value):
         if "seen" in entry and not (isinstance(entry["seen"], bool) and bool(entry.get("gate", False))):
             return False
         if "cliff" in entry and not (isinstance(entry["cliff"], bool) and entry["kind"] == "sea_edge"):
+            return False
+        if ("make" in entry) != (entry["kind"] == "railing") or "make" in entry and not among(entry["make"], RAIL_MAKES):
             return False
         if not isinstance(entry.get("evidence", ""), str):
             return False

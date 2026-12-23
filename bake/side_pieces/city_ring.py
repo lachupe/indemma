@@ -21,15 +21,17 @@ neighbouring CITY rooms of the land; a palisaded settlement (the edge table's `r
   stone; hedge, fence, low_wall), then the words of its rooms (a city wall, a palisade, a fence, a hedge: the one most rooms name, in one
   room of a place under SMALL rooms, two of a larger, a stone wall three), then the place's default (decided by Fable, 2026-11-15): a
   city (CITY_ROOMS rooms under the sky) and a dwarven place stone, a hobbit village and a farm a fence, an elven place its low wall, any
-  other village, hamlet or camp a palisade. A hedge, fence or low wall is the side pass's course of that kind on the ring's line
-  (lay_course()), behind a building too; where side_compose.town_courses() already laid it on an open room's side that course is the ring.
+  other village, hamlet or camp a palisade. A hedge or fence is the side pass's course of that kind on the ring's line
+  (lay_course()), a low wall the elven low wall's own modules (MODULE), behind a building too; where side_compose.town_courses() already
+  laid it on an open room's side that course is the ring.
 The outline: a side of a town's room on the town's main storey with no room of the town across it (a street's and a building's alike; a
 palisaded settlement's the sides the edge table letters `r`). Not every side of it carries the wall (exceptions(), all from the room's
 words or the edge table's stated facts): a pier's, quay's, dock's, harbour's, ferry's or ship's room (WATERFRONT in its name), a side the
 edge table leaves open by a stated reason (`open_by`: waterfront, sea, bridge, bank, hand), a side whose own sentence states an opening
-or a way out (OPENING_SAID). The sea or a river beside a town is no exception, but in a harbour town (its rooms name its piers, quays, coves: harbour()) a side
-on the water whose own words name no wall stands open, the ring ending at the shore (open_shore(), FIX.545); only where the ring's line itself lies in the water, or
-its course finds no footing, nothing stands (`water`, `no ground`: the land's fact). A room whose words name a ruined, broken or crumbling wall has the ring ruined (stone
+or a way out (OPENING_SAID), in a hedge, fence or low-wall town a closed side whose kit face is a balustrade or the low wall itself
+(side_kits.railed()). The sea or a river beside a town is no exception, but in a harbour town (its rooms name its piers, quays, coves:
+harbour()) a side on the water whose own words name no wall stands open, the ring ending at the shore (open_shore(), FIX.545); only where
+the ring's line itself lies in the water, or its course finds no footing, nothing stands (`water`, `no ground`: the land's fact). A room whose words name a ruined, broken or crumbling wall has the ring ruined (stone
 only: stretches of the wall and stretches of its ruin).
 
 Pieces (lay_side()): the kind's module from corner to corner on a line OUT units out of the side, at the side's scale; at a corner where the
@@ -55,7 +57,9 @@ from bake.side_pieces import side_kits as sk
 
 STONE, RUINED, PALISADE = "stone", "ruined", "palisade"
 LAID = (STONE, RUINED, PALISADE)
-COURSE = {"hedge": "hedgerow", "fence": "fence", "low_wall": "drystone_wall"}
+LOW_WALL = "low_wall"
+COURSE = {"hedge": "hedgerow", "fence": "fence"}
+YIELDING = (*COURSE, LOW_WALL)
 STATED = {"town_wall": STONE, "hedge": "hedge", "fence": "fence", "low_wall": "low_wall"}
 HAND = {"space:lorien": "hedge"}
 RING_HOUSES = {"space:tharbad": [("11527:east|", "11493:south|", "11493:east|", "quay_house")]}
@@ -79,9 +83,9 @@ SLOT = 4.0
 MODULE_OVERLAP = 1.08
 from bake.shared.grid import ROOF_EAVE as EAVE  # noqa: E402
 from bake.shared import code_ran, gate_tower
-GATE = {STONE: 7.0, RUINED: 7.0, PALISADE: 5.9}
+GATE = {STONE: 7.0, RUINED: 7.0, PALISADE: 5.9, LOW_WALL: 7.0}
 MODULE = {STONE: ("props/meshy-urgent/Town_Wall_Stone_Module", 4.0, 6.0, 1.4), PALISADE: ("props/meshy-urgent/Palisade_Run_Village", 4.0, 2.4, 0.44),
-          "ruin": ("props/meshy-urgent/Ruin_Wall_Run_Mannish", 4.0, 2.03, 0.49)}
+          "ruin": ("props/meshy-urgent/Ruin_Wall_Run_Mannish", 4.0, 2.03, 0.49), LOW_WALL: (sk.wall_kits.kit_file(sk.CRESTS[sk.ELVEN_LOW][0]), 4.0, 1.0, 0.5)}
 TOWER = ("props/meshy-urgent/Town_Wall_Corner_Tower", 9.0)
 GATEHOUSE = "props/meshy-mapedits-c/Tharbad_Gate_Tower"
 OUTSIDE_MOST = 1.3
@@ -362,7 +366,8 @@ def plan(world, edges):
                     or not outside[town[here]].beyond(pw.stretch_of(world["rooms"], e), pw.SIDES[side]):
                 continue
             fact = every[here]
-            why = exception(e, here, there, side, closure, fact, every.get(there or "")) or hand_open(world.get("hand_sides"), here, side, e)
+            why = exception(e, here, there, side, closure, fact, every.get(there or "")) or hand_open(world.get("hand_sides"), here, side, e) \
+                or ("rail" if kinds[here] in YIELDING and e.get("kind") in NO_EXIT and sk.railed(kit) else "")
             into = e.get("kind") in WAY_KINDS and there and frame_of.get(there, "") not in ("", frame_of.get(here, ""))
             kind = kinds[here]
             ruined = kind == STONE and bool(RUIN_SAID.search(text_of(fact))) and not RUIN_DENIED.search(text_of(fact)) and e.get("kind") not in WAY_KINDS
@@ -514,17 +519,31 @@ def register():
     sk.PROPS[TOWER[0]] = 0.0
 
 
+def module_of(kind):
+    """The MODULE entry a ring of `kind` is laid of: its own, a ruined ring's sound stretches the stone one."""
+    return kind if kind in MODULE else STONE
+
+
+def reach_of(kind, turn, along_x):
+    """How far a side's run of `kind` goes on past the side's end (under 0: stops short of it) where the ring turns by `turn` (ends_of()). A low wall has no
+    tower to stand in the corner: there the run along x fills the corner square and the run along y butts against it."""
+    thick = MODULE[module_of(kind)][3]
+    if kind == LOW_WALL and turn:
+        return OUT * turn + (thick / 2.0 if along_x else -thick / 2.0)
+    return OUT if turn > 0 else -min(OUT - thick / 2.0, INWARD_MOST) if turn < 0 else 0.0
+
+
 def gate_cut(row, kind, wide, k):
     """FIX.922 slice 5 (the user: "the door does not quite fit the opening"): the opening a ring's gate with no gate model and no gatehouse cuts
     in the ring, as the way's opening (side_pieces.cut_of() reads it, way_records.set_walls() writes it once): {width, height, shape "open"}:
     the gap `wide` between its flanks, as tall as the lower flank module (a ruined ring's broken run where it is ruined; MODULE), open to the
     top (no lintel). A gate model or a gatehouse is a model's opening, not this one: None."""
-    tall = MODULE["ruin"][2] if row.get("ruined") else MODULE[PALISADE if kind == PALISADE else STONE][2]
+    tall = MODULE["ruin" if row.get("ruined") else module_of(kind)][2]
     return {"width": round(float(wide), 2), "height": round(float(tall) * float(k), 2), "shape": "open"}
 
 
 def course_cut(pieces, wide):
-    """FIX.922 slice 5: the opening a hedge, fence or low-wall ring's gate cuts: the way's gap `wide`, as tall as the tallest piece of the
+    """FIX.922 slice 5: the opening a hedge or fence ring's gate cuts: the way's gap `wide`, as tall as the tallest piece of the
     course laid beside it, open to the top; None where nothing stood (no seat: the way stays unowned, a T8 failure, never a leaf in nothing)."""
     tall = max((float(p.h) for p in pieces if float(getattr(p, "h", 0.0) or 0.0) > 0.0), default=0.0)
     return {"width": round(float(wide), 2), "height": round(tall, 2), "shape": "open"} if tall > 0.0 else None
@@ -576,14 +595,14 @@ def lay_side(P, world, e, row, g, ends, ground, ways, gate_model=None, ceded=())
             wide = max(float(own[0].get("w") or 0.0) if own else 0.0, way_clear.CLEAR_WAY * k)
             row["cut"] = course_cut(ps, wide)
         return ps
-    reach = [OUT if t > 0 else min(OUT - MODULE[PALISADE if kind == PALISADE else STONE][3] / 2.0, INWARD_MOST) if t < 0 else 0.0 for t in ends]
-    lo, hi = -ends[0] * reach[0] * k, g.L + ends[1] * reach[1] * k
+    reach = [reach_of(kind, t, abs(g.dx) > abs(g.dy)) for t in ends]
+    lo, hi = -reach[0] * k, g.L + reach[1] * k
     spans, pieces = [(lo, hi)], []
-    if row["gate"] and not row.get("tower") and (not row.get("into") or kind in (STONE, RUINED)):
+    if row["gate"] and not row.get("tower") and (not row.get("into") or kind in (STONE, RUINED, LOW_WALL)):
         own = [w for w in ways if w["key"] == e["key"]]
         at = own[0]["u"] if own and "u" in own[0] else g.L / 2.0
         wide = (float((gate_model or {}).get("width") or 0.0) or GATE[kind]) * k
-        if not gate_model and kind in (STONE, RUINED):
+        if not gate_model and kind in (STONE, RUINED, LOW_WALL):
             way = max(float(own[0].get("w") or 0.0) if own else 0.0, way_clear.CLEAR_WAY * k)
             wide = min(wide, way + 2.0 * (SLOT * k * (MODULE_OVERLAP - 1.0) / 2.0 + GATE_EDGE * k))
         at = min(max(at, lo + wide / 2.0), hi - wide / 2.0) if hi - lo > wide else (lo + hi) / 2.0
@@ -597,7 +616,8 @@ def lay_side(P, world, e, row, g, ends, ground, ways, gate_model=None, ceded=())
     others = stretches.merged([(lo if a <= 1e-6 else a, hi if b >= g.L - 1e-6 else b) for a, b in ceded])
 
     def course(p0, p1, facing, tag=""):
-        """The ring's modules from world point p0 to p1, their backs to `facing`."""
+        """The ring's modules from world point p0 to p1, their backs to `facing`. A low wall's stand end to end (their ends are cut flat), each its
+        full height over the highest ground along it."""
         length = math.hypot(p1[0] - p0[0], p1[1] - p0[1])
         if length < 0.05:
             return
@@ -611,10 +631,14 @@ def lay_side(P, world, e, row, g, ends, ground, ways, gate_model=None, ceded=())
             if np.count_nonzero(~np.isnan(ground.water_at(xs, ys))) >= 3:
                 row["wet"] = row.get("wet", 0) + 1
                 continue
-            which = "ruin" if row["ruined"] and unit(e["key"] + tag, "ruin", i) < RUIN_SHARE else PALISADE if kind == PALISADE else STONE
+            which = "ruin" if row["ruined"] and unit(e["key"] + tag, "ruin", i) < RUIN_SHARE else module_of(kind)
             file, _, tall, thick = MODULE[which]
             X, Y = at(u)
             foot = float(np.sort(np.asarray(ground.at(xs, ys), float))[1])
+            if kind == LOW_WALL:
+                rise = max(0.0, float(np.max(np.asarray(ground.at(xs, ys), float))) - foot)
+                pieces.append(place(P, g, file, "kit_wall", X, Y, facing, (each, tall * k + rise, thick), foot - sk.PARAPET_SINK))
+                continue
             pieces.append(place(P, g, file, "kit_wall", X, Y, facing, (each * MODULE_OVERLAP, tall * k, thick), foot - SINK * k))
     if row.get("front"):
         far = row["out"] * (OUT * k + row["front"][2])
@@ -623,13 +647,18 @@ def lay_side(P, world, e, row, g, ends, ground, ways, gate_model=None, ceded=())
             course(g.xy(a, far), g.xy(b, far), out, "^")
         course(g.xy(hi, far), g.xy(hi, off), (g.dx, g.dy), ">")
         return clear(pieces, ways, ground)
+    if kind == LOW_WALL:
+        others = stretches.merged(others + way_spans(g, off, ways, MODULE[LOW_WALL][2] * k))
     for a, b in stretches.minus(spans, others):
         course(g.xy(a, off), g.xy(b, off), out)
-    return clear(pieces, ways, ground)
+    kept = clear(pieces, ways, ground)
+    if kind == LOW_WALL and pieces and not kept and clear(pieces, [w for w in ways if not w.get("bridge")], ground):
+        row["bridge_held"] = True
+    return kept
 
 
 def lay_course(P, e, g, kind, out, off, ground, line=None, mounds=True, height=None):
-    """A hedge, fence or low-wall ring's pieces of one side: the side pass's own course of that kind (side_pieces.lay_course(), a town's
+    """A hedge or fence ring's pieces of one side: the side pass's own course of that kind (side_pieces.lay_course(), a town's
     hedge as side_bodies.lay_hedge()) on the ring's line, standing on the ground, none in the water. `kind`: a ring's (COURSE) or a course kind of
     the side pass (side_pieces.SPEC). `mounds` and `height`: lay_hedge()'s."""
     import random
@@ -691,6 +720,23 @@ def rooms_near_rect(rooms, rect):
     index = _west_index(rooms)
     f = int(math.floor(rect[0]))
     return [rid for k in (f - 1, f, f + 1) for rid in index.get(k, ())]
+
+
+def way_spans(g, off, ways, tall):
+    """The stretches [(u0, u1)] of the line `off` out of side frame `g` that the corridors of `ways` cross, for a wall `tall` high: a low wall is cut
+    at each way's own width and runs whole up to it, where clear() would drop the module the way touches."""
+    from bake.side_pieces import way_clear
+    x0, y0 = g.xy(0.0, off)
+    out = []
+    for w in ways:
+        turn = g.dy * w["ax"] - g.dx * w["ay"]
+        if abs(turn) < 0.5 or tall <= w.get("h", way_clear.CLEAR_H):
+            continue
+        at = -((y0 - w["cy"]) * w["ax"] - (x0 - w["cx"]) * w["ay"]) / turn
+        along = (x0 + g.dx * at - w["cx"]) * w["ax"] + (y0 + g.dy * at - w["cy"]) * w["ay"]
+        if abs(along) < w["hl"]:
+            out.append((at - w["hw"] / abs(turn), at + w["hw"] / abs(turn)))
+    return out
 
 
 def clear(pieces, ways, ground):
@@ -927,6 +973,16 @@ def covered_on(g, towers, v=0.0, past=0.0):
     return [(max(-past, a), min(g.L + past, b)) for a, b in spans if min(g.L + past, b) - max(-past, a) > 1e-6]
 
 
+def own_course(kind, own_stones, before):
+    """Whether a side's own candidates `own_stones` are its town's course already, so a ring of `kind` (`before`, its stones) is not laid beside it:
+    mostly the ring's own mesh, or for a low wall the drystone course of a people without a low wall of their own make
+    (side_compose.low_town_walls())."""
+    from bake.side_pieces.side_compose import TOWN_EDGE_KINDS
+    own = Counter(str(p.mesh) for p in own_stones if not str(p.mesh).startswith("kit:")).most_common(1)
+    return bool(own) and own[0][0] in {str(p.mesh) for p in before} \
+        or kind == LOW_WALL and any(p.kind == TOWN_EDGE_KINDS[LOW_WALL][1] for p in own_stones)
+
+
 def place_rings(P, R, stones_of, world, city, held, why, counts, extra=None):
     """Where each ring of R (plan_ring()) stands, decided with the sides' candidate stones (`stones_of(key)`: side_pieces.candidates(), not
     laid yet; FIX.793 S4b): {"pieces": {key: the ring's stones}, "geos": {key: g}, "owned": {the keys whose line the ring lays in place of the
@@ -947,15 +1003,15 @@ def place_rings(P, R, stones_of, world, city, held, why, counts, extra=None):
         row, e = rows[key], by_key[key]
         before, ps, g = R["stones"][key]
         own_stones = stones_of(key)
-        if not before and (row.get("wet") or row["kind"] in COURSE and not row["gate"]):
+        if not before and (row.get("wet") or row["kind"] in YIELDING and not row["gate"]):
             row["why"] = "water" if row.get("wet") else "bridge" if row.get("bridge_held") else "no ground"
             continue
-        if row["kind"] in COURSE and not row["gate"] and (Counter(str(p.mesh) for p in own_stones if not str(p.mesh).startswith("kit:")).most_common(1) or [("",)])[0][0] in {str(p.mesh) for p in before} if before else False:
+        if before and row["kind"] in YIELDING and not row["gate"] and own_course(row["kind"], own_stones, before):
             result["laid"].append(key)
             continue
-        if row["kind"] in COURSE and row["gate"] and key not in city:
+        if row["kind"] in YIELDING and row["gate"] and key not in city:
             continue
-        if key in city or row["gate"] or row["roofed"] or own_closure(e) and ringed(world, row["room"]) or held.get(key) == "model" or row["kind"] in COURSE \
+        if key in city or row["gate"] or row["roofed"] or own_closure(e) and ringed(world, row["room"]) or held.get(key) == "model" or row["kind"] in YIELDING \
                 or any(side_houses.is_row_piece(p) for p in own_stones):
             if before:
                 shown = shown_with(row["room"]) if row["roofed"] else row["room"]

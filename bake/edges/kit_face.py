@@ -163,6 +163,21 @@ def uncut_inside(patch, description):
             and look.walls_said_uncut(materials, description))
 
 
+def crest_of(step, rid, side, face, placed, open_side, beside):
+    """(crest, how high) of what closes stone side `side` of room `rid` in place of a room-high wall, ("", 0.0) for none: a hand's railing on
+    this very side (`side_kinds` railing, its `make`) first, under a roof too; else on a side under the open sky (`open_side`) an earth wall
+    top's turf, or the balustrade of the place's kit where the room's words name a rail."""
+    said = p.hand_rail(step.resolve(rid), side)
+    if said:
+        return said, RAIL_LOW
+    if p.earth_wall_top(step, rid):
+        return EARTH_CREST, CREST_LOW
+    rail = wall_kits.placed_rail(placed, face["kit"])
+    if rail and open_side and not beside and p.railed(step, rid):
+        return rail, RAIL_LOW
+    return "", 0.0
+
+
 def builds_its_own(step, rid):
     return p.walled_building(step, rid) and not p.in_rock(step, rid) and not p.natural_city(step, rid)
 
@@ -216,13 +231,10 @@ def room_face(step, rid, side, narrowed, walled_arch=False):
     if wears["culture"]:
         face["culture"] = wears["culture"]
     if kind == "stone":
-        rail = wall_kits.placed_rail(stands["places"], wears["kit"])
-        if p.earth_wall_top(step, rid):
-            face["low"] = CREST_LOW
-            face["crest"] = EARTH_CREST
-        elif rail and not roofed_here and not beside and p.railed(step, rid):
-            face["low"] = RAIL_LOW
-            face["crest"] = rail
+        crest, low = crest_of(step, rid, side, face, stands["places"], not roofed_here, beside)
+        if crest:
+            face["low"] = low
+            face["crest"] = crest
         elif p.wall_top(step, rid) or (town_wall and not roofed_here and (open_place(step, rid) or any(open_place(step, o) for o in beside))):
             face["low"] = PARAPET_LOW
     return face
