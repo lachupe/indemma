@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "test_legend_home_far_edge"}
+topic_plan: "self"
+fast_check: "python3 -m unittest tests.test_legend_home_far_edge"
+deep_check: "101329 north shows a roofed house on (389,-24) after the next bake"
 ---
 
 # FIX.1359 — A legend home on a two-cell room gets only a door, not its house
