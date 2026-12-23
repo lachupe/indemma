@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "8552 east keeps its hand-lined pieces"}
+topic_plan: "self"
+fast_check: "test_side_hand.py"
+deep_check: "landing gate"
 ---
 
 # FIX.1547 — A hand-lined side becomes the twin of a held bridge side and loses its pieces (8552 east, 10 pieces to 0)
