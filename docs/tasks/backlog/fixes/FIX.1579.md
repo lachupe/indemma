@@ -72,3 +72,7 @@ By the words the ladder belongs on that tree: 21570 'a thin rope ladder can be s
 - check: stairs_smoke
 - source: reviewer agent's report in session fix-1579-1600-43ced8, 2026-12-23; its condition, a green stairs_smoke at this SHA, met by the landing gate
 - recorded_by: 5c706dba-8892-4335-afe1-17812ce98dea
+
+## Result 2026-12-23
+
+stairs_smoke green at c17f8a416218b23196a5b654f1b41745f99f5a3c in the landing gate on the test machine, not cached. Nine rope ladders go up in rooms that name a tree and all are clear of the trunk: 111170, 112240, 113466, 17149, 21570, 21890, 21894, 21920, 2734.
