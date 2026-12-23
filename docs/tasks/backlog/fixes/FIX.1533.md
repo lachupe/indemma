@@ -6,8 +6,11 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 requests: ["fcedda06da91aff3b030b51f07eef0e8"]
+verification: {"scenario": "Under every bridge look the way out in the bridge's end is in sight from the room below; at 11595 the opening stands on the pier's face"}
+topic_plan: "self"
+fast_check: "tests/cave_mouths_smoke.gd"
+deep_check: "the same test on the real map (map tier)"
 ---
 
 # FIX.1533 — The bridge covers the north exit at Under the Bridge (11595)
