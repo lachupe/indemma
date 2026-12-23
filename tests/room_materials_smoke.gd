@@ -3,6 +3,8 @@ extends "res://tests/test_support.gd"
 
 
 const LayoutOrder = preload("res://tests/layout_order_smoke.gd")
+const ReadonlyWorld = preload("res://tests/readonly_world.gd")
+const KERB_SLACK: float = 0.01
 
 var failed: bool = false
 
@@ -34,11 +36,12 @@ func check_frontage() -> void:
 	check_eq(RoomAttach.frontage_span(site, Rect2(1, 0.5, 1, 1), 2), Vector2(-24, -8), "An east wall only marks its northward span")
 	check_eq(RoomAttach.frontage_span(site, Rect2(-2, 2, 1.5, 1), 1), Vector2(-16, -8), "A north wall clips at the street corner")
 	var face := {"dir": "north", "window": {"at": [1.25, 8.0], "width": 1.5}}
-	check_eq(RoomAttach.face_opening(face, 1, site.size), Vector2(2.5, 0.75), "Door wear is centred by the scaled opening and as wide as the window")
+	check_eq(RoomAttach.face_opening(face, 1, site.size, 1.0), Vector2(2.5, 0.75), "Door wear is centred by the scaled opening and as wide as the window")
+	check_eq(RoomAttach.face_opening(face, 1, site.size, 0.5), Vector2(2.5, 0.375), "and as narrow as the window is drawn in a small room")
 	check_eq(RoomAttach.ended_run(Vector2(-8, 8), 8.0, true, false), Vector2(-8.0 - RoomAttach.WALL_CARRY, 8.0 - RoomAttach.WALL_TAPER),
 		"Dirt runs on where the wall does and tapers inside the room where it stops")
 	check_eq(RoomAttach.ended_run(Vector2(-4, 3), 8.0, true, true), Vector2(-4, 3), "A wall ending inside the room keeps its ends")
-	check_eq(RoomAttach.face_opening({}, 2, site.size), Vector2.ZERO, "No door trace on a solid wall")
+	check_eq(RoomAttach.face_opening({}, 2, site.size, 1.0), Vector2.ZERO, "No door trace on a solid wall")
 	var side := {ShellFacts.SEGMENTED: false, ShellFacts.KIND: "none", ShellFacts.DOOR: false, ShellFacts.OPENING: false}
 	check(RoomAttach.wall_pieces(side, site, 3).is_empty(), "A closed side without a wall gathers no dirt")
 	side[ShellFacts.KIND] = "stone"
@@ -323,7 +326,7 @@ func check_streets() -> void:
 				"Room %s names a street material the game understands: %s" % [key, patch["streets"]])
 
 func check_towns(map_path: String) -> void:
-	var result: LayoutPipeline.LayoutResult = LayoutPipeline.load(map_path, preload("res://tests/map_source.gd").layers())
+	var result: BakedMapLoad.Loaded = ReadonlyWorld.laid(map_path)
 	check(result.error.is_empty(), "The map loads: %s" % result.error)
 	if not result.error.is_empty():
 		return
@@ -349,11 +352,16 @@ func check_feet() -> void:
 	check(is_equal_approx(StreetDressing.lane_edge(Vector4(0, 7.5, 0, 1), StreetDressing.HALF), 6.21), "The land shader's kerb at an open lane end is the drawn one")
 
 func check_wear(map: MapCatalogue, overlay: MapOverlay) -> void:
-	var seen := {"walls": 0, "bare": 0, "fans": 0, "secret": 0, "far secret": 0, "carried": 0, "stopped": 0, "owned": 0}
+	var seen := {"walls": 0, "bare": 0, "fans": 0, "secret": 0, "far secret": 0, "carried": 0, "stopped": 0, "owned": 0, "kerbs": 0, "small kerbs": 0, "lane kerbs": 0}
 	BuildingIndex.new().configure(map, HouseKitCrown.wall_plans(map), SideKitDraw.site_facts)
 	var secret: Array[String] = []
 	var far: Array[String] = []
 	var plain: Array[String] = []
+	var owned: Array[String] = []
+	var small: Array[String] = []
+	var lanes: Array[String] = []
+	var owners := BuildingIndex.resolved(map, "owners")
+	var planned := func(other: String) -> bool: return owners.has(other)
 	for id: String in map.rooms:
 		if not map.layout.rooms.has(id):
 			continue
@@ -369,7 +377,16 @@ func check_wear(map: MapCatalogue, overlay: MapOverlay) -> void:
 					far.append(other)
 		if map.field(id, "terrain", "") == "CITY" and BakedRooms.sky(map, id) == BakedRooms.OPEN:
 			(secret if hides else plain).append(id)
-	for id: String in secret.slice(0, 12) + far.slice(0, 24) + plain.slice(0, 60):
+			if range(4).any(func(side: int) -> bool: return map.layout.beside(id, side).any(planned)):
+				owned.append(id)
+			if HouseKitCrown.street_widths(id).y > 0.0:
+				lanes.append(id)
+			elif map.layout.scale_of(id) < 1.0:
+				small.append(id)
+	var chosen: Dictionary[String, bool] = {}
+	for id: String in secret.slice(0, 12) + far.slice(0, 24) + owned.slice(0, 24) + small + lanes + plain.slice(0, 60):
+		chosen[id] = true
+	for id: String in chosen:
 		var site := wear_of(map, overlay, id, seen)
 		if not site.is_empty():
 			check_ends(map, overlay, id, site, seen)
@@ -387,9 +404,11 @@ func wear_of(map: MapCatalogue, overlay: MapOverlay, id: String, seen: Dictionar
 		site = RoomAttach.frontage(view, search)
 		if not seen.is_empty():
 			check_wear_of(view, map, search.houses, site, seen)
-			for next: Array in search.beside:
-				if next.any(func(other: String) -> bool: return search.owners.has(other)):
+			check_kerbs(view, map, search, site, seen)
+			for side: int in range(4):
+				if search.beside[side].any(func(other: String) -> bool: return search.owners.has(other)):
 					seen["owned"] += 1
+					check(not search.houses[side].is_empty(), "Room %s side %d is dirty before the planned house there" % [id, side])
 	view.free()
 	return site
 
@@ -411,6 +430,37 @@ func check_wear_of(view: MapRoomView, map: MapCatalogue, houses: Array[Array], s
 		if own or (across and stands):
 			seen["secret" if own else "far secret"] += 1
 			check(half == 0.0, "Room %s side %d gives no secret door away, from whichever face it is secret" % [view.id, side])
+
+func check_kerbs(view: MapRoomView, map: MapCatalogue, search: RoomAttach.WallSearch, site: Dictionary, seen: Dictionary) -> void:
+	var curbs := view.get_node_or_null(^"StreetDressing/Curbs") as MeshInstance3D
+	if curbs == null or site.is_empty():
+		return
+	var points: PackedVector3Array = curbs.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	var lane := HouseKitCrown.street_widths(view.id)
+	var paths := StreetDressing.pavement_runs(view.id, map)
+	for side: int in range(4):
+		var foot: float = (site["wall_feet"] as Vector4)[side]
+		if foot <= 0.0:
+			continue
+		var flank := lane.y > 0.0 and side % 2 == int(lane.w)
+		var normal := RectIndex.side_normal(side)
+		var tangent := Vector3.RIGHT if side % 2 else Vector3.BACK
+		for run: Vector2 in paths[side]:
+			var middle := (run.x + run.y) * 0.5
+			var laid := false
+			for point: Vector3 in points:
+				var along := point.dot(tangent)
+				if absf(along - middle) > (run.y - run.x) * 0.25:
+					continue
+				var edge := StreetDressing.lane_edge(lane, along, search.units[side % 2]) - lane.y * 0.5 if flank else 0.0
+				var depth := (StreetDressing.HALF - point.dot(normal)) * search.rect.size[side % 2]
+				laid = laid or absf(depth - foot + edge * search.scale) < KERB_SLACK
+			check(laid, "Room %s side %d begins its dirt at the foot of the kerb drawn there: %.3f" % [view.id, side, foot])
+			seen["lane kerbs" if flank else "small kerbs" if search.scale < 1.0 else "kerbs"] += 1
+		if paths[side].size() == 2 and paths[side][0].x == -StreetDressing.HALF and paths[side][1].y == StreetDressing.HALF:
+			var gap: float = (paths[side][1].x - paths[side][0].y) * 0.5 * search.rect.size[1 - side % 2] - StreetDressing.CURB_WIDTH * search.scale
+			var half: float = (site["entry_half_widths"] as Vector4)[side]
+			check(half == 0.0 or absf(half - gap) < KERB_SLACK, "Room %s side %d wears its ground as wide as the kerb leaves free: %.3f, %.3f" % [view.id, side, half, gap])
 
 func check_ends(map: MapCatalogue, overlay: MapOverlay, id: String, site: Dictionary, seen: Dictionary) -> void:
 	var rect := map.layout.rect_of(id)

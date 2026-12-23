@@ -15,6 +15,8 @@ class WallSearch:
 	var catalogue: MapCatalogue
 	var id: String
 	var rect: Rect2
+	var units: Vector2
+	var scale: float
 	var owners: Dictionary
 	var beside: Array[Array] = []
 	var houses: Array[Array] = []
@@ -24,6 +26,8 @@ class WallSearch:
 		catalogue = map
 		id = room
 		rect = map.layout.rect_of(room)
+		units = StreetDressing.breadth(map, room)
+		scale = MapLayout.room_scale(map.layout, room)
 		owners = BuildingIndex.resolved(map, "owners")
 		for side: int in Grid.SIDES.size():
 			var next: Array = map.layout.beside(room, side)
@@ -110,21 +114,23 @@ static func local_span(rect: Rect2, along: Vector2, side: int) -> Vector2:
 static func at_end(span: Vector2, half: float, high: bool) -> bool:
 	return span.y >= half - WALL_JOIN if high else span.x <= WALL_JOIN - half
 
-static func face_opening(face: Dictionary, side: int, scale: Vector2) -> Vector2:
+static func face_opening(face: Dictionary, side: int, size: Vector2, scale: float) -> Vector2:
 	if face.is_empty():
 		return Vector2.ZERO
 	var opening := WayObject.window_transform(face).origin
 	var width := TypedRead.num(TypedRead.dict(face, "window"), "width")
-	return Vector2((opening.z if side % 2 == 0 else opening.x) * scale[1 - side % 2], width * 0.5)
+	return Vector2((opening.z if side % 2 == 0 else opening.x) * size[1 - side % 2], width * 0.5 * scale)
 
-static func doorway(search: WallSearch, side: int, walls: Array[Dictionary], lane: bool) -> Vector2:
-	var face := StreetDressing.way_on(search.catalogue, search.id, side) if lane \
+static func doorway(search: WallSearch, side: int, walls: Array[Dictionary], lane: Vector4) -> Vector2:
+	var face := StreetDressing.way_on(search.catalogue, search.id, side) if lane.y > 0.0 \
 		else HouseDoor.known_face(search.catalogue, search.id, Grid.SIDES[side])
-	var opening := face_opening(face, side, search.rect.size)
+	var opening := face_opening(face, side, search.rect.size, search.scale)
+	if lane.y > 0.0 and side % 2 != int(lane.w):
+		opening.y = minf(opening.y, StreetDressing.open_edge(lane, side, search.units[1 - side % 2]) * search.scale)
 	for wall: Dictionary in walls:
 		if opening.y == 0.0 and wall["half"] != 0.0:
 			var span: Vector2 = wall["span"]
-			opening = Vector2((span.x + span.y) * 0.5, wall["half"])
+			opening = Vector2((span.x + span.y) * 0.5, wall["half"] * search.scale)
 	if opening.y == 0.0 or DiscoveryPolicy.secret_either(search.catalogue, search.id, side, search.beside[side]):
 		return Vector2.ZERO
 	return opening
@@ -196,7 +202,7 @@ static func frontage(view: MapRoomView, search: WallSearch) -> Dictionary:
 			continue
 		if paths.is_empty():
 			paths = paved(search.catalogue, search.id)
-		var access := doorway(search, side, walls, street.y > 0.0)
+		var access := doorway(search, side, walls, street)
 		centres[side] = access.x
 		widths[side] = access.y
 		var half := rect.size[1 - side % 2] * Grid.SIZE * 0.5
@@ -208,7 +214,7 @@ static func frontage(view: MapRoomView, search: WallSearch) -> Dictionary:
 				runs.append(ended)
 		spans[side] = runs
 		found = found or not runs.is_empty()
-		feet[side] = wall_foot(side, paths[side], street, rect.size[side % 2])
+		feet[side] = wall_foot(side, paths[side], street, search.units[side % 2]) * search.scale
 	if not found and street.y == 0.0:
 		return {}
 	var params := {"wall_runs": RoadLines.span_vectors(spans), "wall_feet": feet, "entry_centres": centres, "entry_half_widths": widths, "has_frontage": found}
