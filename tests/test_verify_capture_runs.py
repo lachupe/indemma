@@ -21,9 +21,24 @@ for a in "$@"; do
 done
 { echo "RUN"; cat "$script"; } >> "$STUB_LOG"
 mkdir -p "$out/run"; echo log > "$out/run/godot.log"
-if [[ -n "${STUB_REFUSE:-}" ]] && grep -qxF "$STUB_REFUSE" "$script"; then
-  echo "Capture console: refused set-up line $STUB_REFUSE: no layer figurez" >> "$out/run/godot.log"
-  exit 1
+run=1
+[[ "$script" =~ capture-script\.([0-9]+)\.txt$ ]] && run="${BASH_REMATCH[1]}"
+if [[ -n "${STUB_FAIL_RUN:-}" && "$run" == "$STUB_FAIL_RUN" ]]; then
+  echo "stub failed run $run" >> "$out/run/godot.log"
+  exit "${STUB_FAIL_CODE:-9}"
+fi
+if [[ -n "${STUB_REFUSE:-}" ]]; then
+  first_view=0 replay=0
+  while IFS= read -r line; do
+    line="${line#"${line%%[![:space:]]*}"}"
+    line="${line%"${line##*[![:space:]]}"}"
+    [[ "$line" == "## replayed set-up lines" ]] && { replay=1; continue; }
+    [[ "$line" == "#view "* ]] && { first_view=1; replay=0; continue; }
+    if [[ "$line" == "$STUB_REFUSE" && "$first_view" == 0 && "$replay" == 0 ]]; then
+      echo "Capture console: refused set-up line $STUB_REFUSE: no layer figurez" >> "$out/run/godot.log"
+      exit 6
+    fi
+  done < "$script"
 fi
 sed -n 's/^#view \([^:]*\):.*/\1/p' "$script" | grep -v '^warmup$' | while read -r name; do echo x > "$out/$name.png"; done
 exit 0
@@ -99,13 +114,33 @@ class CaptureRuns(unittest.TestCase):
         lines.insert(1, "@hide figurez")
         self.views.write_text("\n".join(lines) + "\n")
         done, out, runs = self.capture(STUB_REFUSE="#hide figurez")
-        self.assertNotEqual(done.returncode, 0)
+        self.assertEqual(done.returncode, 6)
         self.assertEqual(len(runs), 1, "no later split run starts after a failed run")
         self.assertIn("#hide figurez", runs[0])
         self.assertIn("#view ", runs[0])
         self.assertEqual(list(out.glob("*.png")), [])
         self.assertIn("refused set-up line #hide figurez", (out / "run" / "godot.1.log").read_text())
-        self.assertIn("Capture ended with rc=1, 0 of 34 pictures", done.stdout)
+        self.assertIn("Capture ended with rc=6, 0 of 34 pictures", done.stdout)
+
+    def test_a_failed_split_run_still_runs_the_later_ones(self):
+        done, out, runs = self.capture(STUB_FAIL_RUN="1", STUB_FAIL_CODE="9")
+        self.assertEqual(done.returncode, 9)
+        self.assertEqual(len(runs), 3)
+        self.assertEqual(len(list(out.glob("*.png"))), 19)
+        self.assertIn("Capture ended with rc=9, 19 of 34 pictures", done.stdout)
+
+    def test_a_refused_set_up_line_after_the_first_view_is_tolerated_when_replayed(self):
+        lines = self.views.read_text().splitlines()
+        lines.insert(3, "@hide figurez")
+        self.views.write_text("\n".join(lines) + "\n")
+        done, out, runs = self.capture(STUB_REFUSE="#hide figurez")
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.assertEqual(len(runs), 3)
+        self.assertEqual(len(list(out.glob("*.png"))), 33)
+        self.assertLess(runs[0].index("#view"), runs[0].index("#hide figurez"))
+        self.assertIn("## replayed set-up lines", runs[1])
+        self.assertLess(runs[1].index("## replayed set-up lines"), runs[1].index("#hide figurez"))
+        self.assertLess(runs[1].index("#hide figurez"), runs[1].index("#view"))
 
 
 if __name__ == "__main__":
