@@ -472,7 +472,7 @@ phase_specs() {
   local specs=()
   python3 tools/place_by_hand.py changed "$specs_base" HEAD > "$log_dir/specs-changed.txt" 2>> "$log_dir/apply.log" \
     || fail "which specs changed (place_by_hand.py changed, apply.log)"
-  local really order kept apply_from refused
+  local really order kept apply_from refused code=0
   mapfile -t really < "$log_dir/specs-changed.txt"
   step "specs changed in content: ${#really[@]}"
   for order in "${orders[@]+"${orders[@]}"}"; do while read -r s; do
@@ -484,9 +484,10 @@ phase_specs() {
   (( ${#specs[@]} )) || return 0
   step "apply ${#specs[@]} specs --force"
   apply_from=$(( $(wc -l < "$log_dir/apply.log" 2>/dev/null || echo 0) + 1 ))
-  if ! python3 tools/place_by_hand.py apply --force "${specs[@]}" >> "$log_dir/apply.log" 2>&1; then
+  python3 tools/place_by_hand.py apply --force "${specs[@]}" >> "$log_dir/apply.log" 2>&1 || code=$?
+  if (( code )); then
     refused="$(tail -n "+$apply_from" "$log_dir/apply.log" | sed -n 's/^\([^ ]*\): FAILED: .*/\1/p' | paste -sd' ')"
-    fail "apply ${refused:-stopped before it named a spec} (apply.log)"
+    fail_or_no_slot "$code" "apply ${refused:-stopped before it named a spec} (apply.log)"
   fi
   step "specs held already: $(tail -n "+$apply_from" "$log_dir/apply.log" | grep -c ': held already$' || true), applied: $(tail -n "+$apply_from" "$log_dir/apply.log" | grep -c ': applied$' || true) (apply.log)"
   kept="$(tail -n "+$apply_from" "$log_dir/apply.log" | grep -c '(newer: ' || true)"

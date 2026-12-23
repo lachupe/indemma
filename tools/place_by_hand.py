@@ -1243,6 +1243,11 @@ def changed_specs(base, head="HEAD", root=ROOT):
     return out
 
 
+def ends_the_apply(stop):
+    """A signal (128 and over) or no slot (75) says nothing of the spec at hand."""
+    return isinstance(stop, SystemExit) and isinstance(stop.code, int) and (stop.code == 75 or stop.code >= 128)
+
+
 def why_not_held(spec, overlay, layout):
     """"" where the layer holds all `spec` states, on the places its rooms have now, so that an apply would write nothing; else the reason.
     `layout()` is what the probe says of the layer as it stands. A fault while judging is a reason too: the file is applied, and stops there if it must."""
@@ -1259,7 +1264,7 @@ def why_not_held(spec, overlay, layout):
             if not held_ok(spec, load_layer(), stable_keys(spec_references(spec)), layout()):
                 return "a room it names has another base or frame now, or a lost, dead or clashing line"
     except (SystemExit, Exception) as stop:
-        if isinstance(stop, SystemExit) and isinstance(stop.code, int) and stop.code >= 128:
+        if ends_the_apply(stop):
             raise
         return "not judged: %s" % (str(stop).split("\n")[0][:200] or type(stop).__name__)
     return ""
@@ -1282,7 +1287,7 @@ def apply_files(paths, overlay="", dry_run=False, force=False):
 
     def failed(path, stop):
         global APPLIED
-        if isinstance(stop, SystemExit) and isinstance(stop.code, int) and stop.code >= 128:
+        if ends_the_apply(stop):
             raise stop
         if not faults:
             shutil.copyfile(LAYER, trial_path())

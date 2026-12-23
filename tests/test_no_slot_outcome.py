@@ -1,6 +1,6 @@
 # guards: run.sh tests/run_all.sh tests/shared_split.py tools/lib/log_guard.py tools/place_by_hand.py tools/preflight.sh tools/py_tests.sh tools/python_test_timeout.py tests/test_step_folders_godot.py
 """No slot (exit 75) is neither pass nor failure outside the landing's own tools too (FIX.1459): run.sh's import, on its own and under
-tests/run_all.sh, the preflight's place_by_hand probe, and a Godot test's Python module. The slot tool is a stub; no Godot runs.
+tests/run_all.sh, the preflight's place_by_hand probe and apply, and a Godot test's Python module. The slot tool is a stub; no Godot runs.
 
     python3 -m unittest tests.test_no_slot_outcome
 """
@@ -152,6 +152,31 @@ class RunAll(Scratch):
             done, results = self.run_all(*names)
             self.assertEqual(results, {name: ("75", False) for name in names}, done.stdout + done.stderr)
             self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
+
+
+class PlaceByHandApply(unittest.TestCase):
+    def setUp(self):
+        layer = Path(self.enterContext(tempfile.TemporaryDirectory())) / "layer.json"
+        layer.write_text("{}")
+        self.spec = layer.with_name("spec.json")
+        self.spec.write_text("{}")
+        self.enterContext(mock.patch.multiple(place_by_hand, LAYER=str(layer), restore_backup=mock.DEFAULT,
+                                              end_trial=mock.DEFAULT))
+
+    def test_no_slot_in_the_apply_of_a_spec_ends_75_and_names_no_failed_spec(self):
+        with mock.patch.object(place_by_hand, "why_not_held", return_value="changed"), \
+                mock.patch.object(place_by_hand, "apply", side_effect=SystemExit(75)), mock.patch("sys.stdout") as said:
+            with self.assertRaises(SystemExit) as stop:
+                place_by_hand.apply_files([str(self.spec)])
+        self.assertEqual(stop.exception.code, 75)
+        self.assertNotIn("FAILED", "".join(call.args[0] for call in said.write.call_args_list))
+
+    def test_no_slot_while_judging_a_spec_ends_75(self):
+        with mock.patch.multiple(place_by_hand, stated=lambda spec: set(), written_by=lambda spec: set(),
+                                 placing_rooms=lambda spec: {"1"}):
+            with self.assertRaises(SystemExit) as stop:
+                place_by_hand.why_not_held({}, "", mock.Mock(side_effect=SystemExit(75)))
+        self.assertEqual(stop.exception.code, 75)
 
 
 class PlaceByHandProbe(unittest.TestCase):
