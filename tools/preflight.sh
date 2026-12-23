@@ -171,7 +171,7 @@ if [[ -s "$out/python/noslot.txt" ]]; then
   noslot+=("python")
   echo "preflight: NO SLOT: python ($(sed 's/\.py$//' "$out/python/noslot.txt" | paste -sd ' ')); the logs are in $out/python"
 fi
-if (( python_code == 75 )); then :
+if (( python_code == 75 )); then [[ -s "$out/python/noslot.txt" ]] || { noslot+=("python"); echo "preflight: NO SLOT: python, no module named; the logs are in $out/python"; }
 elif (( python_code == 0 )); then
   echo "preflight: python: ${#modules[@]} modules passed ($(tail -n 1 "$out/python-runner.log" | sed 's/^py_tests.sh: //'))"
 else

@@ -380,7 +380,7 @@ if [[ -n "$python_pid" ]]; then
     python_noslot=1
     echo "quick_gate: python: NO SLOT for $(sed 's/\.py$//' "$out/python/noslot.txt" | paste -sd ' ') (not a failure; run it again)"
   fi
-  if (( python_code == 75 )); then :
+  if (( python_code == 75 )); then python_noslot=1
   elif (( python_code == 0 )); then
     echo "quick_gate: python: ${#modules[@]} modules passed ($(tail -n 1 "$out/python-runner.log" | sed 's/^py_tests.sh: //'))"
   elif python_bake=() python_real=0; while read -r module; do

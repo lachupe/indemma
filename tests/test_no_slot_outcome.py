@@ -132,6 +132,12 @@ class Preflight(Scratch):
         self.assertEqual(done.returncode, 1, done.stdout)
         self.assertIn("did not finish", done.stdout)
 
+    def test_a_python_run_that_names_no_module_without_a_slot_is_never_a_pass(self):
+        write(self.repo, "tools/py_tests.sh", "#!/bin/sh\nmkdir -p \"$1\"\nexit 75\n")
+        done = self.preflight(0)
+        self.assertEqual(done.returncode, 75, done.stdout)
+        self.assertNotIn("PASSED", done.stdout)
+
     def test_a_module_without_a_slot_is_no_slot_and_a_real_red_beside_it_wins(self):
         write(self.repo, "tests/test_tier.py", MODULE)
         done = self.preflight(0)
