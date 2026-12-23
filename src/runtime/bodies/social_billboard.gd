@@ -406,22 +406,29 @@ func _prepare_trail() -> void:
 		_trail.name = "Trail"
 		_trail.top_level = true
 		DrawReach.none(_trail)
-		var dot := ShapeLibrary.make_sphere(0.5, 1.0, 8, 4)
-		var material := StandardMaterial3D.new()
-		material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		material.vertex_color_use_as_albedo = true
-		# The dots' colours are in sRGB: without this Forward+ and Mobile take them as linear, paler.
-		material.vertex_color_is_srgb = true
-		material.no_depth_test = true
-		material.render_priority = 2
-		dot.material = material
 		dots.transform_format = MultiMesh.TRANSFORM_3D
 		dots.use_colors = true
-		dots.mesh = dot
+		dots.mesh = dot_mesh()
 		dots.instance_count = TRAIL_DOTS
 		add_child(_trail)
 	_trail.visible = true
+
+static func dot_mesh() -> PrimitiveMesh:
+	var dot: PrimitiveMesh = ShapeLibrary.make_sphere(0.5, 1.0, 8, 4)
+	var material := StandardMaterial3D.new()
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	material.vertex_color_use_as_albedo = true
+	material.vertex_color_is_srgb = true
+	material.no_depth_test = true
+	material.render_priority = 2
+	dot.material = material
+	return dot
+
+static func warm_drawn() -> Array[Dictionary]:
+	var dot := MeshInstance3D.new()
+	dot.mesh = dot_mesh()
+	return [{"piece": dot, "bare": true}]
 
 ## The dots along the arc flown so far, the newest brightest, gone shortly after the landing.
 func _apply_trail(time: float) -> void:

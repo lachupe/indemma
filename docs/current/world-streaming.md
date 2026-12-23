@@ -393,7 +393,11 @@ Share just the relevant diagnostic lines, since other parts of a player log may 
   with `"bare": true` carries no over named by source (house walls, roofs and linings; a house's door leaves are
   hovered, so they are not bare); a kind stays bare only while no other taker but the walk carries it, so a format a
   bare owner shares with an owner that is not bare, a figure or a catalogue piece keeps its overs (a walk sighting is
-  no proof an over is drawn on it). A sky or fog shader is declared `{"shader": path, "warmed": how}`; a canvas_item
+  no proof an over is drawn on it). A state of a figure is held by rule, not by a list: `{"look": F, "on": [...]}` names
+  the function that turns a plain material into the state's (the veil), and every pass it adds is held on each format of
+  `on`; a piece entry with `"worn": true` hangs on a figure (`BodyProps`, `WeaponProps`) and takes every look and over
+  of `ON_FIGURES`. `tests/figure_states_smoke.gd` calls every `set_*` of a figure and its parts and fails on a kind not
+  held. A sky or fog shader is declared `{"shader": path, "warmed": how}`; a canvas_item
   shader needs no owner: `WarmFirst`, added in `begin()` at PUMP before the first kind, draws every one
   `ShaderCatalogue` finds once, 2x2 in the root canvas under the loading panel (on Compatibility the warm-up does not
   run, so it compiles at its first draw as every shader does there). On Mobile `WarmFirst` also draws two 2x2 views
