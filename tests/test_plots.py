@@ -665,7 +665,7 @@ class LegendHomes(unittest.TestCase):
                 garden = ("garden" in name.lower()) if legend_garden is None else legend_garden
                 return {"display": "legendhome", "legend_house": True, "legend_garden": garden,
                         "door_look": "garden" if garden else "house",
-                        "parent": "space:town", "front": {"room": front_room, "to": room, "dir": front_dir}}
+                        "parent": "space:town", "front": front_room, "front_to": room}
             return {"display": "instance"}
         layout = SimpleNamespace(frame_of=lambda rid: frame if rid in frame_rooms else "space:town", space=space, frame_rooms=lambda f: list(frame_rooms),
                                 of=lambda rid: {"size": (1.0, 1.0), "centre": (0.5, 0.5)}, scale_of=lambda rid: 1.0, floor=lambda rid: 0.0,
