@@ -7666,7 +7666,7 @@
   },
   {
    "id": "render.play_compiles",
-   "sees": "which pipeline compiles after the start are escapes the warm-up missed: every DRAW one, and a SURFACE rise after the warm-up's pass (while it runs, its own; a piece the first-draw guard holds excuses one only once that guard exists, PERF.18 step 1b-ii), each paired with its frame's length by FrameBudget.long_frame_usec (a freeze in a long frame, a warn in a short one); CANVAS ones counted, MESH ones left out; logged and tallied in play, red in the tours, and a Forward+ or Mobile tour whose counter never ran is red as unmeasured (PERF.18)",
+   "sees": "which pipeline compiles after the start are escapes the warm-up missed: every DRAW one, and a SURFACE rise after the warm-up's pass (while it runs, its own; a piece the first-draw guard holds excuses one only once that guard exists, PERF.18 step 1b-ii), each paired with its frame's length by FrameBudget.long_frame_usec (a freeze in a long frame, a warn in a short one); CANVAS ones counted, MESH ones left out; logged and tallied in play, red in the tours; counted from the first view shown on every start with a RenderingDevice, a skipped warm-up included (nothing explains its compiles), and a Forward+ or Mobile tour whose counter never ran is red as unmeasured (PERF.18)",
    "stage": "game runtime",
    "owner": "src/runtime/render/warm_play_count.gd:escapes_of",
    "record": "the log's 'compiled in play' lines, FrameBudget tallies play_draw, play_surface, play_canvas, and the tour's TOUR_WARM line",
@@ -7681,7 +7681,7 @@
     "tests/warm_counter_smoke.gd",
     "tests/test_perf_tour.py"
    ],
-   "drawn_check": "tests/warm_counter_smoke.gd (the first view shown starts the counter; each frame of the warm-up reads the running counter (a planted rise through process_frame_work); a planted DRAW compile after the start counted and logged, even while the warm-up runs; a SURFACE rise while the warm-up runs not counted, after it counted as a freeze or a warn by the frame's length); tests/test_perf_tour.py (DRAW red in every tour; long SURFACE after the warm-up and drawn but not held red in the warm-cache tour; a Forward+ or Mobile tour with no running counter red, a Compatibility one said unmeasured); the counts themselves on a GPU in the tours",
+   "drawn_check": "tests/warm_counter_smoke.gd (the first view shown starts the counter, with the warm-up skipped too, never without a RenderingDevice; each frame of the warm-up reads the running counter (a planted rise through process_frame_work); a planted DRAW compile after the start counted and logged, even while the warm-up runs; a SURFACE rise while the warm-up runs not counted, after it counted as a freeze or a warn by the frame's length); tests/test_perf_tour.py (DRAW red in every tour; long SURFACE after the warm-up and drawn but not held red in the warm-cache tour; a Forward+ or Mobile tour with no running counter red, a Compatibility one said unmeasured); the counts themselves on a GPU in the tours",
    "ticket": "PERF.18",
    "state": "open"
   },

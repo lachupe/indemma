@@ -25,6 +25,7 @@ func run() -> void:
 		shared_before.unshare()
 	budget.share()
 	the_first_view_starts_the_counter()
+	a_skipped_warm_up_is_counted_too()
 	each_frame_reads_the_counter()
 	draw_after_the_start(budget)
 	surface_inside_and_after_the_warm_up(budget)
@@ -52,6 +53,24 @@ func the_first_view_starts_the_counter() -> void:
 	warm.view_opening(null)
 	check(warm.play.running, "the first view shown starts the counter")
 	warm.free()
+
+
+func a_skipped_warm_up_is_counted_too() -> void:
+	var skipped := ShaderWarmup.new()
+	skipped.view_opening(null, true)
+	check(skipped.play.running, "with the warm-up skipped the first view still starts the counter on a RenderingDevice")
+	check_eq(skipped.count_play(rise(0, 2, 0), LONG_MS).size(), 1, "what a skipped warm-up left to play counts as compiled in play")
+	skipped.free()
+	var bare := ShaderWarmup.new()
+	bare.view_opening(null, false)
+	check(not bare.play.running, "without a RenderingDevice nothing is counted, so the tour says unmeasured")
+	bare.free()
+	var held := ShaderWarmup.new()
+	held.begun = true
+	held.stage = ShaderWarmup.Stage.KICK
+	held.view_opening(null, true)
+	check(not held.play.running, "a warm-up still in its pass starts the counter only when it lets the view go")
+	held.free()
 
 
 func each_frame_reads_the_counter() -> void:

@@ -426,7 +426,9 @@ Share just the relevant diagnostic lines, since other parts of a player log may 
 - Caps: the load is held at most `SET_CAP_MS` = 300 s and the first view `VIEW_CAP_MS` = 120 s. A pass is cold with no
   stamp for its device or where the shader cache gained a file during the set; a pipeline's time is no verdict.
 - Compiles in play (`render.play_compiles`): `ShaderWarmup.count_play()` and `WarmPlayCount` start when the first view
-  is shown and read the engine's counters every frame. A DRAW compile is always an escape; a SURFACE one is an escape
+  is shown and read the engine's counters every frame. They start with the warm-up skipped too (`--warm-up=off`, the
+  setting, an adapter rule): nothing was compiled ahead, so what play compiles counts. Without a RenderingDevice
+  (Compatibility, headless) there are no such counters and nothing starts. A DRAW compile is always an escape; a SURFACE one is an escape
   outside the warm-up's pass; in a frame longer than `FrameBudget.long_frame_usec()` it is a freeze, else a warn.
   CANVAS is counted (tally `play_canvas`) but never an escape; MESH is not read. The tour prints one `TOUR_WARM` line
   at its end (`draw`, `draw_long`, `surface`, `surface_long`, `canvas`, `running`, `unheld`); `tools/perf_tour.py add`
