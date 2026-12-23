@@ -4898,7 +4898,7 @@
   },
   {
    "id": "plant.level_files",
-   "sees": "what a plant's authored distance levels draw: every level's file bears the full model's material names and no picture of its own, a far card's picture stands beside the full model's on one sheet, and the two sides of a card stand apart (the game draws all levels of a mesh with the full model's materials, NatureMeshes.with_lod_blocks())",
+   "sees": "what a plant's authored distance levels draw: every level's file bears the full model's material names and no picture of its own, a far card's picture stands beside the full model's on one sheet, the two sides of a card stand apart, and the last level shows the whole plant, since the game adds no level behind the authored ones (it draws all levels of a mesh with the full model's materials, NatureMeshes.with_lod_blocks())",
    "stage": "tools",
    "owner": "tools/plant_levels.py:pack",
    "record": "data/props/imported_pieces.json (a piece's `lod`)",
@@ -4911,7 +4911,7 @@
     "tests/test_plant_levels.py",
     "tests/far_levels_smoke.gd"
    ],
-   "drawn_check": "tests/test_plant_levels.py (each level's UVs, read from the full model's sheet, give the picture the level was made with; no installed level holds a picture or a name of its own) and tests/far_levels_smoke.gd (each piece with authored levels as the game builds it)",
+   "drawn_check": "tests/test_plant_levels.py (each level's UVs, read from the full model's sheet, give the picture the level was made with; no installed level holds a picture or a name of its own, and each covers the full model's outline) and tests/far_levels_smoke.gd (each piece with authored levels as the game builds it: its authored levels and no other)",
    "ticket": "FIX.1395",
    "state": "settled"
   },
@@ -5397,6 +5397,33 @@
    "drawn_check": "tests/active_area_smoke.gd checks tree stands and clear walking areas on a synthetic map",
    "ticket": "FIX.798",
    "state": "open"
+  },
+  {
+   "id": "tree.named",
+   "sees": "how tall, of which kind, how many and where a tree stands that a room's words name: ordinary, large and massive, standing, lying, dead or a stump, in the middle, beside the road, before the houses, round what stands between two trees",
+   "stage": "game runtime",
+   "owner": "src/shared/rooms/named_trees.gd:spec_of",
+   "record": "data/props/named_trees.json",
+   "readers": [
+    "src/shared/rooms/tree_words.gd",
+    "src/runtime/rooms/tree_words_job.gd",
+    "src/shared/rooms/prop_plan.gd",
+    "bake/room_tiles/room_emit.gd",
+    "src/runtime/rooms/tree_stand.gd",
+    "src/runtime/rooms/prop_amounts.gd",
+    "src/runtime/rooms/prop_slots.gd",
+    "src/runtime/rooms/map_props.gd",
+    "src/runtime/rooms/props_ahead.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/room_tiles_smoke.gd",
+    "tests/named_trees_smoke.gd"
+   ],
+   "drawn_check": "tests/named_trees_smoke.gd (the great oaks, the fallen trees and the trees in the plural of the baked map, as their rooms draw them)",
+   "ticket": "FEAT.717",
+   "state": "settled"
   },
   {
    "id": "tree.size",
@@ -9663,7 +9690,7 @@
    "sees": "the opening a way's doorway piece cuts in a side (its width, its height, arched, square or open to the top), and the way's window, its leaf's size and its leaf's shape, which are fitted to it (the leaf's form the opening's both ways, a model leaf within WayOpening.ASPECT_TOLERANCE of its own shape: WayOpening.fitted_leaf(), the one chooser; the leaf models measured into data/doorway_openings.json leaves): the door fits the opening (a way with no doorway piece: the cut the side stage made, its gap's width and its frame's or its wall's height; FIX.922; MAPEDIT.1358, the player: \"the door does not quite fit the opening\")",
    "stage": "4 edges",
    "owner": "bake/edges/way_opening.py:fitted_leaf",
-   "record": "data/world/edges.json.gz (edges[].doorway.opening, written by KitFace.doorway() beside a doorway piece, measured in data/doorway_openings.json by tools/doorway_openings.py); data/world/ways.json.gz#sides rows' `opening`, window and leaf.size: WaySides.row() from the edge's, or for a way with no piece bake/side_pieces/side_pieces.py:cut_of() (the side stage's cut, its entrance row) written by bake/ways/way_records.py:set_walls; the owner for a way with no doorway piece is bake/side_pieces/side_pieces.py:cut_of() (a disjoint domain: only where the edge has no opening; accepted in the 2026-12-05 Fable review, F7); a way the stage hands to a town's ring (no entrance row): the gap its gate cuts, bake/side_pieces/city_ring.py:gate_cut() (slice 5), read by cut_of(); a way the city keeps with a leaf and no ring or doorway piece: the gap of the course the city lays there, bake/side_pieces/city_ring.py:own_ways() with course_cut() (FIX.933), read by cut_of(); a face of a cave shell room with nothing in its opening (no frame, no leaf: bake/ways/way_records.py:plain_windows) has its window as wide as the shell's hollow there, measured by bake/cave_shell/mesh.py:plain_widths and written by bake/ways/way_records.py:set_shell_windows after the side stage (a disjoint domain: the shell cuts that opening, nothing stands in it); a built leaf whose every face stands in a yard's low course: bake/ways/way_records.py:yard_gate(), called by set_walls after the side stage, makes it the yard's field gate (height side_frame.FIELD_GATE_H, the opening open to the top), overriding the edge's answer on those rows, since only the side stage knows face.wall (MAPEDIT.1385, FIX.1033; a second writer until the rule moves into the side stage's one answer, face_walls(): FIX.1033's follow-up; the frame record of such a row still names the edge's kit gate)",
+   "record": "data/world/edges.json.gz (edges[].doorway.opening, written by KitFace.doorway() beside a doorway piece, measured in data/doorway_openings.json by tools/doorway_openings.py); data/world/ways.json.gz#sides rows' `opening`, window and leaf.size: WaySides.row() from the edge's, or for a way with no piece bake/side_pieces/side_pieces.py:cut_of() (the side stage's cut, its entrance row) written by bake/ways/way_records.py:set_walls; the owner for a way with no doorway piece is bake/side_pieces/side_pieces.py:cut_of() (a disjoint domain: only where the edge has no opening; accepted in the 2026-12-05 Fable review, F7); a way into a plot house from outside it (the edge table's `plots`, side_pieces.py:plot_doorways()) takes no cut: the house's wall stands there and the opening is its doorway, the edge step's window (side_pieces.py:house_doorway()); a way the stage hands to a town's ring (no entrance row): the gap its gate cuts, bake/side_pieces/city_ring.py:gate_cut() (slice 5), read by cut_of(); a way the city keeps with a leaf and no ring or doorway piece: the gap of the course the city lays there, bake/side_pieces/city_ring.py:own_ways() with course_cut() (FIX.933), read by cut_of(); a face of a cave shell room with nothing in its opening (no frame, no leaf: bake/ways/way_records.py:plain_windows) has its window as wide as the shell's hollow there, measured by bake/cave_shell/mesh.py:plain_widths and written by bake/ways/way_records.py:set_shell_windows after the side stage (a disjoint domain: the shell cuts that opening, nothing stands in it); a built leaf whose every face stands in a yard's low course: bake/ways/way_records.py:yard_gate(), called by set_walls after the side stage, makes it the yard's field gate (height side_frame.FIELD_GATE_H, the opening open to the top), overriding the edge's answer on those rows, since only the side stage knows face.wall (MAPEDIT.1385, FIX.1033; a second writer until the rule moves into the side stage's one answer, face_walls(): FIX.1033's follow-up; the frame record of such a row still names the edge's kit gate)",
    "readers": [
     "bake/side_pieces/city_ring.py",
     "bake/side_pieces/side_city.py",

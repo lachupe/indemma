@@ -288,14 +288,6 @@ def hand_footprint(stated, found):
     return result
 
 
-def far_cells(layout, room, normal):
-    centre = ml.centre_of(layout, room)
-    cell = ml.cell_of(layout, room)
-    edge = (centre[0] * normal[0] + centre[1] * normal[1]) + float(ml.dims_of(layout, room)[0 if normal[1] == 0 else 1]) * 0.5
-    first_beyond = gm.ceili(edge + 0.5 - 0.0001)
-    return max(0, first_beyond - 1 - (cell[0] * normal[0] + cell[1] * normal[1]))
-
-
 def face_taken(layout, front_room, side, at, size, round_middle):
     if side < 0 or size[0] <= 0.0 or size[1] <= 0.0:
         return False
@@ -946,14 +938,12 @@ def place(layout, record):
     depth = deep if normal[0] == 0 else wide
     deepest = min(settings.fit_reach, gm.ceili(depth - 0.0001))
     widest = min(settings.fit_reach, gm.ceili(along - 0.0001))
-    legend = space_schema.door_only(record)
-    beyond = far_cells(layout, front_room, normal) if legend else 0
-    edge_cell = gm.add3i(front_cell, gm.mul3i(normal, beyond))
-    reach = {0: storeys.column_reach(layout, parent, edge_cell, normal, tangent, 0, deepest)}
+    reach = {0: storeys.column_reach(layout, parent, front_cell, normal, tangent, 0, deepest)}
     best_scale = 0.0
     best = []
     best_area = 0
     best_free = 0
+    legend = space_schema.door_only(record)
     stored = [] if legend else stored_fit(layout, record, reach[0], widest, deepest)
     if len(stored) == 4:
         best = [stored[0], stored[1], stored[2]]
@@ -1018,7 +1008,7 @@ def place(layout, record):
         by = "inside"
     record.pop("legend_house", None)
     if space_schema.door_only(record):
-        house = gm.mul2(normal2, grid.CELL_UNITS * (0.5 + LEGEND_HOUSE * 0.5 + beyond))
+        house = gm.mul2(normal2, grid.CELL_UNITS * (0.5 + LEGEND_HOUSE * 0.5))
         house_size = gm.mul2(gm.ONE2, grid.CELL_UNITS * LEGEND_HOUSE)
         in_miniature = parent != ml.WORLD and str(layout.frames.spaces.get(parent, {}).get("display", "")) == "miniature"
         if reach[0] >= 1 and not in_miniature and not bool(stated["by_hand"]) and not face_taken(layout, front_room, side, house, house_size, False):

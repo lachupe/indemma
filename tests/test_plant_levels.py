@@ -1,14 +1,16 @@
 """tools/plant_levels.py: every level of a plant draws its own picture through the full model's material, and the installed levels hold
-no picture of their own. A level's solid parts look the same with back faces left out, as the game draws them.
+no picture of their own. The full model's pictures beside it are the ones in it. A level's solid parts look the same with back faces left out, as the game draws them.
 
     python3 -m unittest tests.test_plant_levels
 """
+import contextlib
 import importlib.util
 import io
 import json
 import os
 import pathlib
 import struct
+import tempfile
 import unittest
 
 import numpy as np
@@ -86,6 +88,52 @@ def drawn(model, sheet, across, down):
 SPOTS = [(x, y) for x in (0.03, 0.3, 0.5, 0.7, 0.97) for y in (0.03, 0.3, 0.6, 0.97)]
 
 
+OUTLINE_CELLS = 12
+OUTLINE_KEPT = 0.8
+
+
+def corners(model, primitive, attribute):
+    return model.read(primitive["attributes"][attribute])[model.read(primitive["indices"]).reshape(-1, 3).astype(int)].astype(np.float64)
+
+
+def extent(model):
+    points = [model.read(primitive["attributes"]["POSITION"]) * node.get("scale", [1, 1, 1]) + node.get("translation", [0, 0, 0])
+              for node in model.doc["nodes"] if "mesh" in node for primitive in model.doc["meshes"][node["mesh"]]["primitives"]]
+    return float(np.ptp(np.concatenate(points), axis=0).max())
+
+
+def drawn_points(model, full, step):
+    found = []
+    names = [material["name"] for material in full.doc["materials"]]
+    for node in model.doc["nodes"]:
+        for primitive in model.doc["meshes"][node["mesh"]]["primitives"] if "mesh" in node else []:
+            faces = corners(model, primitive, "POSITION") * node.get("scale", [1, 1, 1]) + node.get("translation", [0, 0, 0])
+            uvs = corners(model, primitive, "TEXCOORD_0")
+            whole = names.index(model.doc["materials"][primitive["material"]]["name"])
+            material = full.doc["materials"][whole]
+            alpha = np.asarray(full.picture(full.sheet(whole, "color")))[..., 3] / 255.0
+            cutoff = material.get("alphaCutoff", 0.5) if material.get("alphaMode") == "MASK" else 0.0
+            parts = np.ceil(np.linalg.norm(faces - np.roll(faces, 1, 1), axis=2).max(1) / step).astype(int).clip(1)
+            for count in np.unique(parts):
+                along, up = np.nonzero(np.add.outer(np.arange(count), np.arange(count)) < count)
+                shares = np.stack([along + 1 / 3, up + 1 / 3], 1) / count
+                shares = np.column_stack([1.0 - shares.sum(1), shares])
+                spots, at = (np.einsum("sk,tkc->tsc", shares, of[parts == count]).reshape(-1, of.shape[2]) for of in (faces, uvs))
+                across, down = ((at % 1.0) * alpha.shape[::-1]).astype(int).T
+                found.append(spots[alpha[down % alpha.shape[0], across % alpha.shape[1]] >= cutoff])
+    return np.concatenate(found)
+
+
+def outline_kept(full, level):
+    step = extent(full) / OUTLINE_CELLS
+    whole, coarse = (np.floor(drawn_points(model, full, step / 4) / step).astype(int) for model in (full, level))
+    kept = []
+    for axes in ([0, 1], [2, 1], [0, 2]):
+        wanted, got = (set(map(tuple, np.unique(cells[:, axes], axis=0))) for cells in (whole, coarse))
+        kept.append(len(wanted & got) / len(wanted))
+    return min(kept)
+
+
 class PlantLevels(unittest.TestCase):
     def packed(self, *files):
         return [plant_levels.Model(data) for data in plant_levels.pack(list(files))]
@@ -128,6 +176,38 @@ class PlantLevels(unittest.TestCase):
             self.assertNotIn("Texture", json.dumps(level.doc["materials"]))
             self.assertEqual(len(level.doc["bufferViews"]), 2)
 
+    def test_the_pictures_beside_the_model_are_the_ones_in_it(self):
+        with tempfile.TemporaryDirectory() as folder:
+            place = pathlib.Path(folder)
+            (place / "full.glb").write_bytes(glb("heath", leaves(64), flat(32)))
+            (place / "far.glb").write_bytes(glb("heath_far", card(64), flat(32)))
+            (place / "Heath_heath_levels_color.png").write_bytes(png(leaves(64)))
+            (place / "Heath_heath_levels_color.png.import").write_text("kept")
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(plant_levels.main([str(place / "full.glb"), str(place / "far.glb"), "--to=%s" % (place / "Heath")]), 0)
+            full = plant_levels.Model((place / "Heath.glb").read_bytes())
+            images = full.doc["images"]
+            self.assertEqual({p.name for p in place.glob("Heath_*.png")}, {"Heath_%s.png" % image["name"] for image in images})
+            for number, image in enumerate(images):
+                self.assertEqual((place / ("Heath_%s.png" % image["name"])).read_bytes(), full.image_bytes(number))
+            self.assertEqual((place / "Heath_heath_levels_color.png.import").read_text(), "kept")
+
+    def test_a_picture_is_named_as_godot_reads_it_or_refused(self):
+        def named(*pictures):
+            model = plant_levels.Model(glb("heath", leaves(64), flat(32)))
+            for image, given in zip(model.doc["images"], pictures, strict=True):
+                image.clear()
+                image.update(given, bufferView=2)
+            return model
+        jpeg, picture = {"mimeType": "image/jpeg"}, {"name": "n", "mimeType": "image/png"}
+        self.assertEqual(set(named({"name": "c", **jpeg}, picture).picture_files()), {"c.jpg", "n.png"})
+        for name in ("", "Material.001", "sheets/c", "sheets\\c", "c:1", "n"):
+            with self.assertRaises(plant_levels.Refused, msg=name):
+                named({"name": name, **jpeg}, picture).picture_files()
+        for other in (jpeg, {"name": "c"}, {"name": "c", "mimeType": "image/webp"}):
+            with self.assertRaises(plant_levels.Refused):
+                named(other, picture).picture_files()
+
     def test_the_sides_of_a_card_move_apart_each_to_its_own_side(self):
         _full, far = self.packed(glb("heath", leaves(64), flat(32)), glb("heath_far", card(64), flat(32), both_sides=True, double_sided=False))
         depth = far.read(0)[:, 2]
@@ -148,6 +228,17 @@ class PlantLevels(unittest.TestCase):
                            ("a repeated sheet", glb("heath_far", card(64), flat(32), uvs=repeated))):
             with self.subTest(why), self.assertRaises(plant_levels.Refused):
                 plant_levels.pack([full, level])
+
+    def test_a_level_that_draws_the_clear_part_of_its_sheet_loses_the_outline(self):
+        solid = [[0, 0.4], [0.1, 0.4], [0.1, 0.3], [0, 0.3]]
+        clear = [[0.75, 0.99], [1, 0.99], [1, 0.75], [0.75, 0.75]]
+        sheet = Image.new("RGBA", (64, 64), (60, 120, 40, 255))
+        sheet.paste((60, 120, 40, 0), (32, 32, 64, 64))
+        full, near, shards = self.packed(glb("heath", sheet, flat(32), uvs=solid, alphaMode="MASK"),
+                                         glb("heath_1", sheet, flat(32), uvs=solid, alphaMode="MASK"),
+                                         glb("heath_2", sheet, flat(32), uvs=clear, alphaMode="MASK"))
+        self.assertEqual(outline_kept(full, near), 1.0)
+        self.assertLess(outline_kept(full, shards), OUTLINE_KEPT)
 
 
 def turned(points, degrees):
@@ -216,7 +307,7 @@ class BackFaces(unittest.TestCase):
 
 
 class InstalledLevels(unittest.TestCase):
-    def test_no_installed_level_brings_a_picture_or_a_material_of_its_own(self):
+    def test_installed_levels_bring_no_picture_or_material_and_keep_the_outline(self):
         with open(os.path.join(ROOT, "data", "props", "imported_pieces.json"), encoding="utf-8") as file:
             pieces = json.load(file)["pieces"]
         seen = 0
@@ -230,6 +321,7 @@ class InstalledLevels(unittest.TestCase):
             for path, level in zip(row["lod"], levels, strict=True):
                 self.assertFalse(level.doc.get("images"), "%s: %s holds a picture; install it with tools/plant_levels.py" % (piece, path))
                 self.assertLessEqual({m["name"] for m in level.doc["materials"]}, names, "%s: %s" % (piece, path))
+                self.assertGreaterEqual(outline_kept(full, level), OUTLINE_KEPT, "%s: %s draws too little of the full model's outline" % (piece, path))
                 self.assertGreaterEqual(plant_levels.least_facing(level), plant_levels.LEAST_FACING,
                                         "%s: %s has sheets without a back, and the game draws no back faces" % (piece, path))
         if not seen:

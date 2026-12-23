@@ -613,8 +613,6 @@ static func open_shell(shell: Node3D, open: bool, floor_y: float) -> void:
 		mesh.set_instance_shader_parameter(&"cut_y", floor_y + LID_OVER)
 		mesh.set_instance_shader_parameter(&"cut_below", floor_y + BASE_UNDER)
 
-## The props of a room that enclose its middle from the floor to over a body's head and stand SHELL_TALL or more: the
-## room is inside them. Found once a view (its meta "shells").
 static func shells_of(view: MapRoomView) -> Array[Node3D]:
 	var props: Node3D = view.get_node_or_null("Props") as Node3D
 	if view.has_meta("shells") and int(view.get_meta("shells_of", 0)) == (props.get_instance_id() if props != null else 0):
@@ -623,7 +621,7 @@ static func shells_of(view: MapRoomView) -> Array[Node3D]:
 	if props != null:
 		var middle: Vector3 = view.global_position
 		for holder: Node in props.get_children():
-			if not holder is Node3D or holder.name == &"bridge":
+			if not holder is Node3D or holder.name == &"bridge" or holder.has_meta(TreeStand.FOOT):
 				continue
 			var box := AABB()
 			var first: bool = true

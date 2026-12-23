@@ -5,9 +5,14 @@ import hashlib
 import json
 import math
 import re
+import sys
 from collections import deque
 from dataclasses import replace
 from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+if not __package__:
+    sys.path.insert(0, str(ROOT))
 
 from bake.edges import plots
 from bake.inputs import ring_course
@@ -19,7 +24,6 @@ from tools.house_lab import parts as P
 from tools.house_lab import plan
 from tools.house_lab.past_walls import higher_rooms
 
-ROOT = Path(__file__).resolve().parents[2]
 EDGES_PATH = ROOT / "data" / "world" / "edges.json.gz"
 ROOMS_PATH = ROOT / "data" / "world" / "rooms.json.gz"
 FALLBACK_ROOMS_PATH = ROOT.parent / "mume3d" / "data" / "world" / "rooms.json.gz"

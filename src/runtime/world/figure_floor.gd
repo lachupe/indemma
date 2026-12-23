@@ -64,11 +64,6 @@ static func doorways(view: MapRoomView) -> Array[Vector3]:
 		doors.append(middle if middle != Vector3.INF else view.normals[side] * Grid.SIZE * 0.5)
 	return doors
 
-## What stands on the room's floor, as (x, z, radius) in `frame`'s own (the world with none): the scatter and the
-## town's pieces MapProps keeps its props off, the props themselves, and the pieces along its sides (band_pieces()).
-## Through each piece's whole transform, and as much smaller as it is drawn: a miniature's pieces -- the Prancing
-## Pony's tables -- stood where they would at full size, and the crowd stood in them (tools/figures_ground_probe.gd,
-## docs/current/props-and-figures.md, "The room's people").
 static func taken(view: MapRoomView, frame: Node3D = null) -> Array[Vector3]:
 	var result: Array[Vector3] = []
 	if view == null:
@@ -87,6 +82,10 @@ static func taken(view: MapRoomView, frame: Node3D = null) -> Array[Vector3]:
 			continue
 		var spec: Dictionary = PropNames.kind_row(str(placed.get_meta("kind", "")))
 		if spec.is_empty() or str(spec.get("place", "")) == "span":
+			continue
+		if placed.has_meta(TreeStand.FOOT):
+			for spot: Vector3 in placed.get_meta(TreeStand.FOOT):
+				result.append(circle(through, spot))
 			continue
 		for spot: Vector3 in PropSlots.footprints(spec, {"position": placed.position, "yaw": placed.rotation.y}):
 			result.append(circle(through, spot))

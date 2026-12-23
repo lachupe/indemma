@@ -174,7 +174,7 @@ from the cold proof of their split on 12-13; steps ported off Godot on 12-13 fro
 | 3l | rooms layout, no land | Python (`bake/layout_py`) | about 60 s | store room, exit, cell, entry, people, props | `front_stairs.json`/`.var` **E**; store `layout_*` (6 kinds) |
 | 1t | terrain facts | Python | 2.4 s (95 s as Godot) | store `area_mask`, `layout_elevation`; the facts hand file | store `terrain_fact`, `terrain_fact_area` |
 | 3 | edges | Python | 813 s | store room, exit, cell, entry, people, `layout_room`, `layout_space`, props | 14 store kinds |
-| 3r | rooms | Python, forked | 45-53 s | store room, exit, cell, entry, people, `layout_room`, props | `rooms.json.gz`/`.var` **E**; store `room_fact`, `room_fact_reads` |
+| 3r | rooms | Python, forked | 45-53 s | store room, exit, cell, entry, people, `layout_room`, `layout_space`, props | `rooms.json.gz`/`.var` **E**; store `room_fact`, `room_fact_reads` |
 | 3y | verify of the doors | Python | not timed | store `edge`, `door`, `edge_land` | verdict pieces |
 | 5 | the land | Python, forked tiles | 745 s | store masks, facts, relief, settle, census, `layout_room`, `people`, `layout_stair`, edge kinds | the 40 land files **E** (`recipe.LAND_FILES`); store `land_surface.land`, `side_ground`, `coarse_mark`, `world_meta.world`, `surface_doc.world`, `surface_inputs.world`, `hand_receipts.world`, land kinds, resume |
 | 6e | edges on the land | Python (`bake/layout_py`) | ~150 s | store `land_surface.land`, edge kinds, the land's cells and banks, props, `people`, `layout_stair` | store `land_answer`, `land_asked` |
@@ -343,7 +343,7 @@ and stops if either layer is stale. Step 8 still decides placements that depend 
 
 - **Does**: every room's facts the game reads (sky, ground, walls, ways...), decided in Python
   (`bake/rooms/transform_rooms.py`; rules in `bake/room_rules/room_facts/`).
-- **Reads**: room, exit, cell, entry, people, `layout_room`, props.
+- **Reads**: room, exit, cell, entry, people, `layout_room`, `layout_space`, props.
 - **Writes**: `rooms.json.gz`/`.var` (the game reads it; 6e, 6w, 8s, 8 and 8t read the file), `room_fact` (read by 4) and
   `room_fact_reads` (each room's reads).
 - **Redo**: per room: a room wakes when anything in its `room_fact_reads` changed, when a room it leads to or from changed,

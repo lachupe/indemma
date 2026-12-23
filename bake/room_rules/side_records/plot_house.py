@@ -149,6 +149,8 @@ def joined_rooms(w, row):
 
 
 def own_rooms(w, rooms):
+    if not rooms:
+        return rooms
     row = joined_row(w, rooms)
     if row:
         return joined_rooms(w, row)

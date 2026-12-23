@@ -63,6 +63,7 @@ RING = "r"
 KIT = "k"
 ALOFT = "a"
 DROP = "drop"
+GATE_TOWER = "gate_tower"
 DIKE_SAMPLES = 32
 LAID = (COURSE, ALOFT)
 FULL = 0.999
@@ -440,6 +441,12 @@ def over_dike(here, e, land):
     return bool((land.dug[rows[inside], cols[inside]] > 0.0).sum() > DIKE_SAMPLES / 2)
 
 
+def state_tower(result, key, edge):
+    if not hold_proofs.is_way(edge):
+        result["held"].setdefault(key, GATE_TOWER)
+        result.setdefault("open_by", {})[key] = GATE_TOWER
+
+
 def drop_keys(course, sides, edge_of, here, listed=frozenset(), held=None, land=None):
     """The course keys of a storey that are the drop's (DROP): a composed course (its record has a blocker, no plate) whose edge is over_drop() or, in the
     frame's `land`, over_dike(), not a city's or interface side nor a model's room. Decided from the map alone, before and whatever the laying: no piece is kept on such a
@@ -599,6 +606,7 @@ def lay_storey(base, frame_rooms, rids, edges_of, city=frozenset(), deck=0, mode
         if result["pieces"].get(key) or (twin and result["pieces"].get(twin)) or key in listed or result["held"].get(key) in ("model", sp.stretches.HELD):
             continue
         if key in ((result.get("ring") or {}).get("tower_sides") or ()):
+            state_tower(result, key, edge_of.get(key))
             continue
         if rec.get("reason") == sc.UNSTATED:
             result["held"][key] = sc.UNSTATED
