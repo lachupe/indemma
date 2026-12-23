@@ -71,3 +71,7 @@ Blockers / unverified: <explicit, or none>
 ## Request link 2026-12-22
 
 the request's words, room and day are this ticket's own; the intake held it for this ticket (requests 92bba6dff4f87b36ac776c6d45a89dbc, 9edba26202eb39a583edaff3c42e1447)
+
+## Decision 2026-12-23
+
+The user was asked "Should the Bree guard tower's uncovered outer walls show from the street?" (show them / hide them) and answered 2026-12-23: "Show them" (FIX.1556). FIX.1174's rule stays for interior walls and for walls the model covers; outer walls of a miniature that its model does not cover show from outside, as FIX.1273 asked.
