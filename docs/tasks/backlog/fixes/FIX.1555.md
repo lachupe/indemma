@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Laptops mume3d main sync"
 verification: {"scenario": "At render scales 0.5 to 1 both warm-up views hold the mips their glow reads, and a Mobile start at 0.7 logs no mip error"}
 topic_plan: "docs/plan/shader-track.md"
 fast_check: "subviewport_jobs_smoke at each render scale"
 deep_check: "one laptop Mobile start log at 0.7"
+implementers: ["1f10acee-1e61-4d44-8c73-c32b8deb5c17", "Laptops mume3d main sync"]
+stage: "in-progress"
+branch: "fix/warm-glow-scale-1223"
+worktree: "mume3d-glowscale"
+assignment: {"session": "1f10acee-1e61-4d44-8c73-c32b8deb5c17", "name": "Laptops mume3d main sync", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-glowscale", "branch": "fix/warm-glow-scale-1223", "started": "2026-12-23T11:20:26Z"}
 ---
 
 # FIX.1555 — Mobile with a render scale under 1: the warm-up's views are still too small for the glow, every warm-up frame fails
