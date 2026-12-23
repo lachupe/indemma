@@ -67,3 +67,7 @@ the sun's horizon lit?
 Question for the user (only if they want light before MUME's sunrise): should the sky lighten in MUME's last night hour before "rise"
 and its first after "dark" (a blue hour outside MUME's dawn and dusk)? Recommended: no, keep the light on MUME's own sun events
 (the hour MUME calls night stays night); then this ticket closes on the pictures above.
+
+## Note 2026-12-23
+
+Traced on origin/main 4b883223d7: WorldClock.daylight() is 0 outside dawn_hour..dawn_hour+1 and dusk_hour..dusk_hour+1, and warmth() reaches 1.25 h from their middles. With the default hours (6 and 18) hour 5.2 has daylight 0 and warmth 0, so SkyModel.outdoor() gives exactly midnight's light; 19.2 has daylight 0 and a little warmth. Not a drawing bug: no light is defined outside MUME's own dawn and dusk hours. No ADR or recorded decision on a blue hour was found.
