@@ -5,11 +5,16 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 verification: {"scenario": "No lambda connect inside a static func in src/ without an owner node; a check forbids it"}
 topic_plan: "self"
 fast_check: "the new check"
 deep_check: "tools/quick_gate.sh --landing"
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing"]
+stage: "in-progress"
+branch: "fix/1229-1315-checks-1223"
+worktree: "mume3d-bf-small"
+assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-small", "branch": "fix/1229-1315-checks-1223", "started": "2026-12-23T19:07:10Z"}
 ---
 
 # FIX.1229 — Signal handlers made as lambdas in static functions: one owner node per connection, the rest forbidden (FIX.846 class)
