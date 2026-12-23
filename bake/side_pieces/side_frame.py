@@ -101,7 +101,8 @@ def frame_stands(rec, ps, uc, land_closed=False):
 
 def arch_stands(edge, ps, uc, rec=None):
     """Whether the edge's arch (`edge["arch"]`, bake/edges/doors.py) stands on its side: the side's pieces `ps` hold wall course on both sides of
-    `uc`, the gap's middle (ADR 0427), and its way record `rec` is no gap whose arch nothing names (side_compose.unnamed_arch(), FIX.1600). The one decider of the client's edge arch (side_pieces.run()'s `arches`, RoomArches reads it)."""
+    `uc`, the gap's middle (ADR 0427), and its way record `rec` is no gap whose arch nothing names (side_compose.unnamed_arch(), FIX.1600).
+    The one decider of the client's edge arch (side_pieces.run()'s `arches`, RoomArches reads it)."""
     return bool(edge.get("arch")) and not (rec or {}).get("unnamed_arch") and walled_both_sides(ps, uc)
 
 

@@ -725,14 +725,16 @@ class EntranceLook(unittest.TestCase):
         self.assertEqual((rec["entrance"]["frame"], rec["entrance"]["leaf"]), ("arch", "none"))
 
 
+KIT_ARCH = {"kind": "kit", "kit": "", "bars": False}
+
+
 class UnnamedArches(unittest.TestCase):
     """FIX.1600 (3028 east): an archway in a fence, a hedge or a wood that no words and no door name is a plain gap in its course."""
     KEY = "a:east|b:west"
-    ARCH = {"kind": "kit", "kit": "", "bars": False}
 
     def way(self, text_a="", text_b="", terrain="FIELD", name_b="", **more):
         rooms = {"a": room(0, 0, terrain, text=text_a), "b": dict(room(1, 0, terrain, text=text_b), name=name_b)}
-        way = opening("a", "east", "b", "west", way="arch", arch=self.ARCH, **more)
+        way = opening("a", "east", "b", "west", way="arch", arch=KIT_ARCH, **more)
         return way, run(rooms, [way])[1]["sides"][self.KEY]
 
     def stands(self, way, rec):
@@ -765,7 +767,7 @@ class UnnamedArches(unittest.TestCase):
         self.assertTrue(self.stands(way, rec))
 
     def test_a_way_a_wall_kit_carries_keeps_its_doorway_whatever_the_course(self):
-        way = opening("a", "east", "b", "west", way="arch", arch=self.ARCH, doorway={"kit": "", "piece": "gate", "family": "worked"})
+        way = opening("a", "east", "b", "west", way="arch", arch=KIT_ARCH, doorway={"kit": "", "piece": "gate", "family": "worked"})
         world = {"rooms": {"a": room(0, 0, "FIELD"), "b": room(1, 0, "FIELD")}}
         for family in sc.FIELD_FAMILIES:
             with self.subTest(family=family):
