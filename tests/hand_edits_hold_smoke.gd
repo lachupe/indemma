@@ -38,6 +38,7 @@ func run() -> void:
 	sides_and_props()
 	no_clashes()
 	none_lost()
+	receipts_answer_hand_lines()
 	print("hand_edits_hold_smoke: %s, %d checks" % ["FAILED" if failed else "passed", checks_run])
 	end_test(1 if failed else 0)
 
@@ -105,6 +106,41 @@ func none_lost() -> void:
 	if not answered.is_empty():
 		print("hand_edits_hold_smoke: %d lost places of data/lost_places_known.json are answered now; take them out of it: %s"
 			% [answered.size(), ", ".join(answered)])
+
+const RECEIPT_FIELDS: Array[String] = ["elevation", "path_course", "road_style", "streets", "trodden", "up_a_tree", "way_models", "ways"]
+const RECEIPT_LAYERS: Array[String] = ["layout_hand.json", "readings.json"]
+const RECEIPT_VERDICTS: Array[String] = ["taken", "moved", "waiting", "dropped"]
+
+func receipts_answer_hand_lines() -> void:
+	var path: String = BakeFolder.folder().path_join("hand_receipts.json")
+	var book: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+	check(book is Dictionary and (book as Dictionary).get("receipts") is Array, "the bake wrote its hand receipts: %s" % path)
+	if not (book is Dictionary and (book as Dictionary).get("receipts") is Array):
+		return
+	var held: Dictionary[String, Dictionary] = {}
+	for receipt: Variant in (book as Dictionary)["receipts"]:
+		var row: Dictionary = receipt as Dictionary
+		held["%s\t%s\t%s" % [row.get("file", ""), row.get("row", ""), row.get("field", "")]] = row
+	var unanswered: PackedStringArray = []
+	var unknown: PackedStringArray = []
+	var lines: int = 0
+	for file: String in RECEIPT_LAYERS:
+		var layer: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/overlays".path_join(file)))
+		var rooms: Dictionary = (layer as Dictionary).get("rooms", {}) if layer is Dictionary else {}
+		for key: String in rooms:
+			var entry: Variant = rooms[key]
+			for field: String in RECEIPT_FIELDS:
+				if not (entry is Dictionary and (entry as Dictionary).get(field) != null):
+					continue
+				lines += 1
+				var at: String = "%s\t%s\t%s" % [file, key, field]
+				if not held.has(at):
+					unanswered.append("%s %s %s" % [file, key, field])
+				elif not str(held[at].get("verdict", "")) in RECEIPT_VERDICTS or (held[at].get("verdict") != "taken" and str(held[at].get("why", "")).is_empty()):
+					unknown.append("%s %s %s" % [file, key, field])
+	check(lines > 0, "the shipped layers hold lines of the receipt fields")
+	check(unanswered.is_empty(), "every hand line of a receipt field has a receipt: %d of %d lack one, %s" % [unanswered.size(), lines, ", ".join(unanswered.slice(0, 10))])
+	check(unknown.is_empty(), "every receipt names a verdict and, but for taken, its why: %d, %s" % [unknown.size(), ", ".join(unknown.slice(0, 10))])
 
 func room_id(key: String) -> String:
 	if catalogue.rooms.has(key):
