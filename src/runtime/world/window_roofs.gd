@@ -329,11 +329,9 @@ func walked_over(key: String, cluster: Dictionary, level: int) -> bool:
 	if level >= window.horizon.level:
 		return false
 	var layout: MapLayout = window.catalogue.layout
-	var held: Dictionary = window.buildings.building(key)
-	var own: Array = held.get("own", held.get("rooms", cluster["rooms"]))
 	for cell: Variant in cluster["cells"]:
 		for room: Variant in layout.rooms_at(window.active_frame, (cell as Vector3i) + Vector3i(0, 0, 1)):
-			if not own.has(str(room)):
+			if not window.buildings.belongs(str(room), key):
 				return true
 	return false
 

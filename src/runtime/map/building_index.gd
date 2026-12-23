@@ -88,30 +88,35 @@ func join_crown_groups() -> void:
 		var members := TypedRead.arr(groups, anchor)
 		if not members.all(func(room: Variant) -> bool: return keys.has(room) and clusters.has(str(keys[room]))):
 			continue
-		var joined := crown_cluster(anchor, members, keys, clusters, catalogue.layout if catalogue != null else null)
+		var joined := crown_cluster(anchor, members, keys, clusters)
 		if joined.is_empty():
 			continue
 		planned_clusters[anchor] = joined
-		for room: Variant in TypedRead.arr(joined, "rooms"):
-			var id := str(room)
-			planned_keys[id] = anchor
-			covered[id] = true
-		for room: Variant in TypedRead.arr(joined, "own"):
-			var id := str(room)
-			planned_keys[id] = anchor
-			covered[id] = true
 		for room: Variant in members:
-			var key := TypedRead.text(keys, str(room))
-			if not key.is_empty():
-				touched[key] = true
+			covered[str(room)] = anchor
+			touched[TypedRead.text(keys, str(room))] = true
 	for key: String in touched:
-		var cluster := TypedRead.dict(clusters, key)
-		for room: Variant in TypedRead.arr(cluster, "rooms"):
-			var id := str(room)
-			if not covered.has(id):
-				planned_keys[id] = ""
+		planned_keys.merge(crown_owners(TypedRead.dict(clusters, key), covered), true)
 
-static func crown_cluster(anchor: String, members: Array, keys: Dictionary, clusters: Dictionary, layout: MapLayout = null) -> Dictionary:
+static func crown_owners(cluster: Dictionary, covered: Dictionary) -> Dictionary[String, String]:
+	var rooms := TypedRead.arr(cluster, "rooms")
+	var cells := TypedRead.arr(cluster, "cells")
+	var crowns := {}
+	for i: int in rooms.size():
+		if covered.has(str(rooms[i])):
+			var cell: Vector3i = cells[i]
+			crowns[cell] = covered[str(rooms[i])]
+	var owners: Dictionary[String, String] = {}
+	for i: int in rooms.size():
+		var room := str(rooms[i])
+		owners[room] = TypedRead.text(covered, room)
+		for cell: Vector3i in crowns:
+			var site: Vector3i = cells[i]
+			if owners[room].is_empty() and site.x == cell.x and site.y == cell.y and site.z > cell.z:
+				owners[room] = str(crowns[cell])
+	return owners
+
+static func crown_cluster(anchor: String, members: Array, keys: Dictionary, clusters: Dictionary) -> Dictionary:
 	var wanted := {}
 	for room: Variant in members:
 		wanted[str(room)] = true
@@ -160,23 +165,7 @@ static func crown_cluster(anchor: String, members: Array, keys: Dictionary, clus
 		if not rooms.has(str(room)):
 			return {}
 	roof["ways"] = ways
-	var own: Array[String] = []
-	for room: Variant in rooms:
-		own.append(str(room))
-	if layout != null and not rooms.is_empty():
-		var frame := layout.frame_of(rooms[0])
-		for cell: Variant in cells:
-			var step := 1
-			while true:
-				var found := layout.rooms_at(frame, (cell as Vector3i) + Vector3i(0, 0, step))
-				if found.is_empty():
-					break
-				for room: Variant in found:
-					var id := str(room)
-					if not own.has(id):
-						own.append(id)
-				step += 1
-	var joined := {"anchor": anchor, "rooms": rooms, "cells": cells, "eaves": eaves, "capped": capped, "roof": roof, "own": own,
+	var joined := {"anchor": anchor, "rooms": rooms, "cells": cells, "eaves": eaves, "capped": capped, "roof": roof,
 			"house": {"rooms": members, "front": front_of(roof, cells)}}
 	if over.any(func(found: Array) -> bool: return not found.is_empty()):
 		joined["over"] = over
@@ -588,6 +577,9 @@ func key_of(id: String) -> String:
 func key_held(id: String) -> String:
 	return _key(id) if catalogue != null and catalogue.placed(id) else ""
 
+func belongs(id: String, key: String) -> bool:
+	return _key(id) == key
+
 func _key(id: String) -> String:
 	if planned_keys.has(id):
 		return planned_keys[id]
@@ -760,8 +752,6 @@ static func footprint_part(cluster: Dictionary, best: Array) -> Dictionary:
 	var span: Vector3i = high - low
 	var part := {"rooms": rooms, "cells": cells, "anchor": anchor, "ridge_x": span.x >= span.y, "capped": capped, "eaves": eaves,
 		"house": cluster.get("house", {}), "roof": cluster.get("roof", {})}
-	if cluster.has("own"):
-		part["own"] = cluster["own"]
 	if cluster.has("over"):
 		part["over"] = best.map(func(i: int) -> Array: return TypedRead.arr_of(TypedRead.arr(cluster, "over")[i]))
 	return part
@@ -809,8 +799,5 @@ static func level_part(cluster: Dictionary, level: int, top: int, covered: Array
 		low = low.min(cell)
 		high = high.max(cell)
 	var span: Vector3i = high - low
-	var part := {"rooms": rooms, "cells": cells, "anchor": anchor, "ridge_x": span.x >= span.y, "capped": capped, "eaves": eaves,
+	return {"rooms": rooms, "cells": cells, "anchor": anchor, "ridge_x": span.x >= span.y, "capped": capped, "eaves": eaves,
 		"house": cluster.get("house", {}), "roof": cluster.get("roof", {})}
-	if cluster.has("own"):
-		part["own"] = cluster["own"]
-	return part
