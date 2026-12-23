@@ -1,7 +1,7 @@
 ---
 id: "FIX.1321"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -10,10 +10,10 @@ verification: {"scenario": "Connect remains reachable after Escape"}
 topic_plan: "self"
 fast_check: "Dismiss and restore Connect without connecting"
 deep_check: "Repeat after a nested dialog and verify selected profile"
-implementers: ["01a29441-bbf4-7c72-bbb1-c6cbe8893473", "Coordinator"]
 landed: "3d8a2486964e 2026-12-21"
-stage: "live"
-stage_note: "Coordinator \u00b7 scenario \u00b7 Connect remains reachable after Escape"
+implementers: ["01a29441-bbf4-7c72-bbb1-c6cbe8893473", "Coordinator"]
+review: {"reviewer": "Stabilize evidence review, Sonnet worker list 01", "model": "Claude Sonnet", "day": "2026-12-23", "sha": "53801977dd", "verdict": "land", "check": ["start_screen_smoke", "offline_start_smoke", "account_screen_smoke"], "source": "storage/topics/stabilize-1223/verdicts-01.md; the named tests ran green on 53801977dd on 2026-12-23", "landed": "3d8a2486964e 2026-12-21", "topic": {}, "recorded_by": "unregistered"}
+closed: "2026-12-23"
 ---
 
 # FIX.1321 — Restore the Connect window after Escape on the start screen
@@ -41,3 +41,14 @@ User: About the launcher and escape - i think any dialog in game closes the same
 ## Note 2026-12-21
 
 Astra independent review passed astra030esc2. Repeated Escape with Settings, loading and ready start options passed gd030start2 60 checks. Account menu, login, Windows and startup gd030esc passed. Offline entry and creation from MUME list gd030off3 34 passed, wizard 15 and profiles 392 passed. No live connection. Character selection now exposes Back to characters before play.
+
+## Independent review 2026-12-23 · 53801977dd · Stabilize evidence review, Sonnet worker list 01
+
+- reviewer: Stabilize evidence review, Sonnet worker list 01
+- model: Claude Sonnet
+- day: 2026-12-23
+- sha: 53801977dd
+- verdict: land
+- check: start_screen_smoke, offline_start_smoke, account_screen_smoke
+- source: storage/topics/stabilize-1223/verdicts-01.md; the named tests ran green on 53801977dd on 2026-12-23
+- recorded_by: unregistered
