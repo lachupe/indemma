@@ -57,3 +57,7 @@ The user in play, 2026-12-22, version 0.3.0, at The Greyflood (11593), verbatim:
 Capture rooms: 11593
 
 Done when: the ceiling stays drawn seen from below in first person.
+
+## Note 2026-12-23
+
+Root cause: WallFade.update_bridge() (src/runtime/world/wall_fade.gd) makes every room of the storey over the body's room see-through and never asks for the view regime. In first person transparent_walls is off, but update_bridge() and its over_rooms do not read it; update_cover() in the same file already leaves ViewRegime.EYES alone, and ViewRegime says of EYES 'nothing cut'. The file is held by Performance (perf/idle-scans-1223): the lead is asked where to build.
