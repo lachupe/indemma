@@ -1,7 +1,7 @@
 ---
 id: "FIX.1341"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -10,11 +10,11 @@ verification: {"scenario": "At 21424 south and 21429 north the shut leaf fills i
 topic_plan: "docs/plan/house-kit-track.md"
 fast_check: "A bake check fails where a doored way's window centre misses the shared stretch or its kit entrance by 3 cm or more"
 deep_check: "All doored rows: the 11 rows and 17 faces in diagnose-1327.md corrected, 117961 north keeps its fitting leaf, every other window unchanged"
-implementers: ["91013d92-6920-40ba-89b2-c14c56704d00", "House kit"]
 landed: "46f4bbca5922 2026-12-22"
 landed_work: "30683499c716"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py or *_smoke that proves it) \u00b7 planned: scenario \u00b7 At 21424 south and 21429 north the shut leaf fills its frame on both sides, opens clear and blocks when shut"
+implementers: ["91013d92-6920-40ba-89b2-c14c56704d00", "House kit"]
+review: {"reviewer": "Stabilize evidence review, Sonnet worker list 02", "model": "Claude Sonnet", "day": "2026-12-23", "sha": "53801977dd", "verdict": "land", "check": ["test_edges_sides.py", "test_way_window_gates.py"], "source": "storage/topics/stabilize-1223/verdicts-02.md; the named tests ran green on 53801977dd on 2026-12-23", "landed": "46f4bbca5922 2026-12-22", "topic": {}, "recorded_by": "unregistered"}
+closed: "2026-12-23"
 ---
 
 # FIX.1341 — A door between two offset rooms hangs beside its frame: its window is centred on one cell, not on the stretch the rooms share (Shabby Stone Well 21424 south)
@@ -60,3 +60,14 @@ Blockers / unverified: <explicit, or none>
 ## Note 2026-12-21
 
 Independent review 2026-12-21: LAND (storage topics/feat-633/review-43/claude-1221/review-goal1.md). Waits for the shared bake and its runs.
+
+## Independent review 2026-12-23 · 53801977dd · Stabilize evidence review, Sonnet worker list 02
+
+- reviewer: Stabilize evidence review, Sonnet worker list 02
+- model: Claude Sonnet
+- day: 2026-12-23
+- sha: 53801977dd
+- verdict: land
+- check: test_edges_sides.py, test_way_window_gates.py
+- source: storage/topics/stabilize-1223/verdicts-02.md; the named tests ran green on 53801977dd on 2026-12-23
+- recorded_by: unregistered
