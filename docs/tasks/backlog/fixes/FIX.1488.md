@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Graphics"
 verification: {"test": "lighting_smoke walks between two roofed rooms of one house and matches entering each directly"}
 topic_plan: "self"
 fast_check: "python3 -m unittest tests.test_file_sizes"
 deep_check: "lighting_smoke after review"
+implementers: ["8a4720e5-4b8c-5511-b19f-daf42d23a017", "Graphics"]
+stage: "in-progress"
+branch: "fix/1488-house-room-sky-1223"
+worktree: "mume3d-sky1488"
+assignment: {"session": "8a4720e5-4b8c-5511-b19f-daf42d23a017", "name": "Graphics", "machine": "archalpha", "worktree": "mume3d-sky1488", "branch": "fix/1488-house-room-sky-1223", "started": "2026-12-23T08:14:50Z"}
 ---
 
 # FIX.1488 — Walking between two rooms of one house keeps the first room's sky, haze and fog
