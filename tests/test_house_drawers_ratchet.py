@@ -12,8 +12,10 @@ import house_drawers  # noqa: E402
 from tools.house_lab import elven_roofs  # noqa: E402
 
 RECORD = os.path.join(ROOT, "tests", "house_drawers_ratchet.json")
+EDGES = os.path.join(ROOT, "data", "world", "edges.json.gz")
 
 
+@unittest.skipUnless(os.path.exists(EDGES), "no baked world")
 class HouseDrawersRatchet(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
