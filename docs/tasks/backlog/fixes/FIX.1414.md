@@ -1,7 +1,7 @@
 ---
 id: "FIX.1414"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -10,11 +10,11 @@ verification: {"visual": "Bushes and hedges in room 117063 are a muted green clo
 topic_plan: "self"
 fast_check: "cover_plan_smoke checks that drawn leaves carry only neutral tones and the material the colour"
 deep_check: "graphics_settings_smoke, barrier_preload_smoke, gpu_readback_smoke and meshy_looks_smoke build the plants on each preset"
-implementers: ["Vegetation", "e0f06ebb-e2f5-5894-a9cd-12baaa4c4a24"]
 landed: "0fd216aff321 2026-12-22"
 landed_work: "0fd216aff321"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
+implementers: ["Vegetation", "e0f06ebb-e2f5-5894-a9cd-12baaa4c4a24"]
+review: {"reviewer": "Stabilize evidence review, Sonnet worker list 02", "model": "Claude Sonnet", "day": "2026-12-23", "sha": "53801977dd", "verdict": "land", "check": ["cover_plan_smoke"], "source": "storage/topics/stabilize-1223/verdicts-02.md; the named tests ran green on 53801977dd on 2026-12-23", "landed": "0fd216aff321 2026-12-22", "topic": {}, "recorded_by": "unregistered"}
+closed: "2026-12-23"
 ---
 
 # FIX.1414 — Bushes and hedges draw bright lime beside near-black trees: the drawn leaves carry a saturated green the room's muting never reaches
@@ -73,3 +73,14 @@ Capture rooms: 117063
 ## Note 2026-12-22
 
 2026-12-22: second review on 0fd216aff3: LAND after pictures and a green gate. Left as low: side tussock still unmuted (side_draw.gd:1120), surround grass at 0.45. Pictures of 117063 and 8778 about 09:00.
+
+## Independent review 2026-12-23 · 53801977dd · Stabilize evidence review, Sonnet worker list 02
+
+- reviewer: Stabilize evidence review, Sonnet worker list 02
+- model: Claude Sonnet
+- day: 2026-12-23
+- sha: 53801977dd
+- verdict: land
+- check: cover_plan_smoke
+- source: storage/topics/stabilize-1223/verdicts-02.md; the named tests ran green on 53801977dd on 2026-12-23
+- recorded_by: unregistered
