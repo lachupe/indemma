@@ -329,7 +329,7 @@ func cover_levels() -> void:
 	window.set_meta(DialFollow.ZOOM_META, 0.0)
 	window.set_meta(DialFollow.FOCUS_META, Vector3.ZERO)
 	levels.follow(window, shipped)
-	check(is_equal_approx(small.lod_bias, 1.0) and is_equal_approx(large.lod_bias, 1.0), "Ground cover beside the figure keeps its level bias")
+	check(is_equal_approx(small.lod_bias, 1.0) and is_equal_approx(large.lod_bias, 1.5), "Ground cover beside the figure keeps its own scale as its level bias")
 	window.set_meta(DialFollow.FOCUS_META, Vector3(1000.0, 0.0, 0.0))
 	levels.follow(window, shipped)
 	check(is_equal_approx(small.lod_bias, 0.5) and is_equal_approx(large.lod_bias, 0.75),
@@ -377,7 +377,7 @@ func cover_levels() -> void:
 	second.free()
 	window.set_meta(DialFollow.LEVELS_META, false)
 	levels.follow(window, shipped)
-	check(is_equal_approx(small.lod_bias, 1.0) and is_equal_approx(large.lod_bias, 1.0), "and in first person or with the dial's levels off it has its own again")
+	check(is_equal_approx(small.lod_bias, 1.0) and is_equal_approx(large.lod_bias, 1.5), "and in first person or with the dial's levels off it has its own again")
 	chunk.free()
 	window.free()
 	clutter.free()

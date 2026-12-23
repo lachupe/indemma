@@ -129,12 +129,7 @@ class PrimitiveShape:
 
 	func mesh() -> PrimitiveMesh:
 		if kind == "cylinder" or kind == "frustum":
-			var cylinder := CylinderMesh.new()
-			cylinder.height = size.y
-			cylinder.bottom_radius = size.x * 0.5
-			cylinder.top_radius = size.x * 0.5 * (apex if kind == "frustum" else 1.0)
-			cylinder.radial_segments = 12
-			return cylinder
+			return ShapeLibrary.make_cylinder(size.x * 0.5, size.x * 0.5 * (apex if kind == "frustum" else 1.0), size.y, 12)
 		if kind == "prism":
 			var prism := PrismMesh.new()
 			prism.size = size

@@ -6,6 +6,36 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-23 — Coming to a room with a wall painting no longer has to prepare its drawing during play.
+
+## 2026-12-23 — A camera left far out over the open world comes back just as far out at the next start.
+
+## 2026-12-23 — A rock face beside a room by a building now meets the floor drawn there, however soon the room is built.
+
+## 2026-12-23 — Props built in code (bread shelves, key racks, baskets, cauldrons, hearths) use far fewer triangles.
+
+## 2026-12-23 — Props built in code (bread shelves, key racks, baskets, cauldrons, hearths) use far fewer triangles.
+
+## 2026-12-23 — Props built in code (bread shelves, key racks, baskets, cauldrons, hearths) use far fewer triangles.
+
+## 2026-12-23 — Props built in code (bread shelves, key racks, baskets, cauldrons, hearths) use far fewer triangles.
+
+## 2026-12-23 — Props built in code (bread shelves, key racks, baskets, cauldrons, hearths) use far fewer triangles.
+
+## 2026-12-23 — Walls you are standing among are no longer thrown away and built again, which stopped the game for a moment.
+
+## 2026-12-23 — A prop seen for the first time no longer stops the game to measure its shape; Loading measures them, about half a second longer.
+
+## 2026-12-23 — A new quick text check (tools/text_check.py) names lint, layer, path, uid, tier, fact and architecture faults in seconds, before the gate.
+
+## 2026-12-23 — tools/readings_skies.py no longer drops rooms silently when regenerating the skies; it refuses and names them.
+
+## 2026-12-23 — Bushes of the ground cover keep their leafy shape when you look at them from near by, instead of turning into a few huge flat leaves.
+
+## 2026-12-23 — The first look at a prop in a town no longer stops the game for a moment.
+
+## 2026-12-23 — The land's still sea, shore surf and the mottle on bare ground are drawn on one fixed clock: no more jumps at the edges between land pieces, no shift when a piece is redrawn, one pattern with the far land beyond, and no doubled crests or mottle where the near land fades into the far.
+
 ## 2026-12-23 — The poor blackthorn, hawthorn and wild rose bushes are gone; hazel, juniper and bilberry stand in their places.
 
 ## 2026-12-23 — Barns, stables and the insides of trees are drawn with timber or living-wood walls instead of the town's stone.
@@ -267,33 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-23 — Editing a rule in Edit Line Fate never loses it: a failed save leaves the old rule working, and an edit keeps the rule's label, its on or off state, a mark's part and the file it stands in.
 
 ## 2026-12-23 — Reset bindings says whose keys go and which files it kept, and editing a switched-off reaction leaves it off.
-
-## 2026-12-23 — An alias, key, list or button you change takes effect even when an included file has one of the same name.
-
-## 2026-12-23 — A rules file cut short or locked by another program no longer costs you your rules; what stood before is kept as .bak.
-
-## 2026-12-23 — #slot 13 to #slot 24 press the commands row, and switching an action off works when an included file holds it.
-
-## 2026-12-23 — Changing many rules at once no longer holds the picture, and a rules file edited outside the game meanwhile keeps its lines.
-
-## 2026-12-23 — Quick buttons saved for a place keep their number, change in the right file, and text from the game can no longer pass as an option of #quick or #unquick.
-
-## 2026-12-23 — Sums with decimals, timers across sleep and rules on partial game data now do what the manual says.
-
-## 2026-12-23 — Keys that open a window also work while the inventory or the character sheet is open.
-
-## 2026-12-23 — Your own keys, aliases and actions are never replaced without a kept copy, and edits in a text editor survive the game's saves.
-
-## 2026-12-23 — `#reaction` also moves or switches off the Combat and Group tabs' lines and the notices of creatures, scouting and the link; a Log line you move leaves the Log.
-
-## 2026-12-23 — A slot can be an action's on/off switch (#slot 2 Idle=#action !idle), and an action can change what a slot holds while its key stays the same.
-
-## 2026-12-23 — Every window has a name: `#window NAME` opens or closes it, `#window NAME on` or `off` does one of the two, `#window` alone lists them, and Tab completes the name.
-
-## 2026-12-23 — `#reaction` moves, silences or switches off what the client shows and sounds by itself, group calls too, and a right click on a Log line sets its level.
-
-## 2026-12-23 — Your rules can now decide, count and wait: #if and #else, #var n=($n + 1), and the timers #in and #at.
-
-## 2026-12-23 — Your first character is asked how to set up keys and aliases, a click on a profile changes its starter, and Client Settings shows which file each line comes from.
-
-## 2026-12-23 — Save a quick button for a room, a mob or an item with #quick -room, -mob or -item; it shows only there, and a few rooms with levers and chains have one as shipped.

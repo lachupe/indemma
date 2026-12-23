@@ -117,6 +117,7 @@ static func build(room: MapRoomView, catalogue: MapCatalogue) -> void:
 	if placements.is_empty():
 		return
 	var frame_mesh: BoxMesh = MaterialLibrary.shapes().box(Vector3(WINDOW_WIDTH + 0.14, WINDOW_HEIGHT + 0.14, FRAME_DEPTH))
+	var poses: Array[Transform3D] = []
 	var frame_batch := MultiMesh.new()
 	frame_batch.transform_format = MultiMesh.TRANSFORM_3D
 	frame_batch.mesh = frame_mesh
@@ -134,19 +135,18 @@ static func build(room: MapRoomView, catalogue: MapCatalogue) -> void:
 		var basis := Basis(Vector3.UP, TypedRead.num(p, "yaw", 0.0)) * Basis.from_scale(Vector3(sx, sy, 1.0))
 		var at: Vector3 = p["at"]
 		var normal: Vector3 = p["normal"]
-		frame_batch.set_instance_transform(i, Transform3D(basis, at))
+		poses.append(Transform3D(basis, at))
+		frame_batch.set_instance_transform(i, poses[i])
 		pane_batch.set_instance_transform(i, Transform3D(basis, at + normal * (FRAME_DEPTH * 0.5 + 0.015)))
 		pane_batch.set_instance_custom_data(i, Color(TypedRead.num(p, "lit", 0.0), TypedRead.num(p, "warm", 0.5), 0.0, 0.0))
-	var frames := MultiMeshInstance3D.new()
+	var frames: MultiMeshInstance3D = DrawReach.batch(frame_batch, FarLevels.bias_of(poses))
 	frames.name = "RoomWindowFrames"
-	frames.multimesh = frame_batch
 	frames.material_override = Palette.shade(MaterialLibrary.standard(Color(0.20, 0.15, 0.11), 0.85), Color.WHITE, 0.85, 0.0, Palette.DETAIL_TIMBER)
 	DrawReach.none(frames)
 	DrawReach.camera_end(frames, REACH)
 	room.add_child(frames)
-	var panes := MultiMeshInstance3D.new()
+	var panes: MultiMeshInstance3D = DrawReach.batch(pane_batch, FarLevels.bias_of(poses))
 	panes.name = "RoomWindowPanes"
-	panes.multimesh = pane_batch
 	panes.material_override = MaterialLibrary.shaded(WINDOW_SHADER)
 	DrawReach.none(panes)
 	DrawReach.camera_end(panes, REACH)
@@ -188,9 +188,8 @@ static func add_batch(room: MapRoomView, label: String, mesh: Mesh, xforms: Arra
 	batch.instance_count = xforms.size()
 	for i: int in range(xforms.size()):
 		batch.set_instance_transform(i, xforms[i])
-	var view := MultiMeshInstance3D.new()
+	var view: MultiMeshInstance3D = DrawReach.batch(batch, FarLevels.bias_of(xforms))
 	view.name = label
-	view.multimesh = batch
 	view.material_override = mat
 	DrawReach.none(view)
 	DrawReach.camera_end(view, REACH)

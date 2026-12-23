@@ -1092,9 +1092,8 @@ static func batch_of(batch: String, placed: Array, under: bool) -> MultiMeshInst
 	for index: int in range(placed.size()):
 		multimesh.set_instance_transform(index, placed[index][0])
 		multimesh.set_instance_color(index, placed[index][1])
-	var node := MultiMeshInstance3D.new()
+	var node: MultiMeshInstance3D = DrawReach.batch(multimesh, FarLevels.bias_of(placed.map(func(one: Array) -> Transform3D: return one[0])))
 	node.name = "Dressing_" + batch
-	node.multimesh = multimesh
 	node.material_override = MaterialLibrary.standard(Color.WHITE, 1.0, MaterialLibrary.VERTEX_COLOURS)
 	DrawReach.none(node)
 	DrawReach.camera_end(node, DRESSING_EYE_FAR, 16.0)

@@ -748,9 +748,8 @@ func add_views(wanted: Array) -> void:
 		node.set_meta("tiles", tiles)
 		for batch: Variant in [ground.get("multimesh"), ground.get("tiles")]:
 			if batch is MultiMesh:
-				var part := MultiMeshInstance3D.new()
+				var part: MultiMeshInstance3D = DrawReach.batch(batch as MultiMesh, 1.0)
 				part.name = "World"
-				part.multimesh = batch
 				part.material_override = tiles
 				DrawReach.none(part)
 				node.add_child(part)

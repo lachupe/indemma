@@ -579,7 +579,6 @@ func saved_view() -> Dictionary:
 		poses[String(which)] = [snappedf(_poses[which].x, 0.001), snappedf(_poses[which].y, 0.01)]
 	return poses
 
-## Takes the tilts and zooms a profile kept (saved_view()); what is missing or unreadable is left as made.
 func restore_view(saved: Variant) -> void:
 	_poses = PRESETS.duplicate()
 	if not saved is Dictionary:
@@ -587,9 +586,9 @@ func restore_view(saved: Variant) -> void:
 	var kept_poses: Dictionary = saved
 	for which: StringName in PRESETS:
 		var pose: Array = TypedRead.arr_of(kept_poses.get(String(which)))
-		if pose.size() == 2:
+		if pose.size() == 2 and is_finite(TypedRead.num_of(pose[1])):
 			var tilt: float = clampf(TypedRead.num_of(pose[0]), least_tilt(which, false), OrbitRig.PITCH_MOST)
-			var size: float = clampf(TypedRead.num_of(pose[1]), closest_zoom(which), 400.0)
+			var size: float = maxf(TypedRead.num_of(pose[1]), closest_zoom(which))
 			_poses[which] = Vector2(tilt, size)
 
 func nearby_view() -> void:
