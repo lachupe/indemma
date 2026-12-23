@@ -144,3 +144,7 @@ The user: "i bet all of this is a ruined numenor style. Is it?" and, 2026-12-01,
 ## Map-edit package 2026-12-21
 
 One part belongs to FIX.793; see its note of 2026-12-21.
+
+## Session 2026-12-23
+
+Yard 5047: ruin walls (hand line mapedit728-old-castle-ruin-walls), two rubble heaps (batch castle-temple) and the cracked stair up (MAPEDIT.729, stair_flight_weathered) are already in the baked data; the gate side 5047 north stays bare until 9a78ed4b4c (FIX.1548, on test/next-bake-1223) lands. Room above, On the Castle Walls 5046: all four closed sides drew hedge bushes (proven in side_pieces.bin). Now: ruined Numenorean battlement on the four edges, one rubble heap, closers off (spec mapedit-683-castle-walls). Branch claude/mapedit-683-b62a05 @ 641f8e43f1, not baked, no picture. Views: walls:5046:orbit:0:0.6:20, walls-north:5046:eyes:0, yard:5047:orbit:0:0.6:20.
