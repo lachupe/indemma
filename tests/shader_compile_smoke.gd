@@ -158,9 +158,14 @@ func collect(directory: String, includes: PackedStringArray) -> void:
 
 ## A shader from the project by resource path, or from anywhere by its text (an --extra outside the project).
 func load_shader(path: String) -> Shader:
+	var text := ""
 	if path.begins_with("res://"):
-		return load(path) as Shader
-	var text := FileAccess.get_file_as_string(path)
+		var loaded := load(path) as Shader
+		if loaded == null:
+			return null
+		text = loaded.code
+	else:
+		text = FileAccess.get_file_as_string(path)
 	if text == "":
 		return null
 	var shader := Shader.new()
