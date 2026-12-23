@@ -38,6 +38,7 @@ FLOOR_MB = {
     "edges": 1700,
     "cave_shell": 1024,
     "planes_tiles": 1700,
+    "way_ends": 700,
 }
 DEFAULT_MB = 1000
 MARGIN = 1.15
