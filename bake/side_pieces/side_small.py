@@ -305,6 +305,16 @@ def seen_inside(world, inside, laid):
     return {k: [r for r in v if not hold_proofs.open_air((rooms.get(r) or {}).get("terrain", ""))] if k in laid else v for k, v in inside.items()}
 
 
+def shown_in(passes):
+    rooms = defaultdict(set)
+    for one in passes:
+        pieces = one.get("pieces") or {}
+        for key, seen in (one.get("inside") or {}).items():
+            if pieces.get(key):
+                rooms[key].update(str(room) for room in seen)
+    return dict(rooms)
+
+
 def building_of(houses):
     return {str(r): str(h["rooms"][0]) for h in houses or () for r in h["rooms"]}
 

@@ -5,11 +5,15 @@ extends "res://tests/test_support.gd"
 const MapSource = preload("res://tests/map_source.gd")
 const TOWER_ROOM: String = "117641"
 const GATE: String = "120219"
+const MODEL_REACH: float = 2.5
+
+enum Stand {INSIDE, OUTSIDE, EITHER}
 
 var failed: bool = false
 var app: MapExplorer
 var tower_id: StringName
-var drawn_walls: PackedStringArray = []
+var hidden_walls_drawn: PackedStringArray = []
+var outer_walls_missing: PackedStringArray = []
 
 func settle_scene() -> void:
 	if await await_frames_until(func() -> bool: return app.window.drawn_whole()):
@@ -45,7 +49,8 @@ func run() -> void:
 func inner_walls(space: StringName) -> Vector2i:
 	var under: LocalSpaceRoot = app.window.local_spaces.space_roots.get(space)
 	var found := Vector2i.ZERO
-	drawn_walls.clear()
+	hidden_walls_drawn.clear()
+	outer_walls_missing.clear()
 	if under == null:
 		return found
 	for tile: Vector4i in app.window.sides.built:
@@ -58,9 +63,29 @@ func inner_walls(space: StringName) -> Vector2i:
 				var multi: MultiMesh = (layer as MultiMeshInstance3D).multimesh if layer is MultiMeshInstance3D else null
 				return (layer as Node3D).visible and multi != null and multi.instance_count > 0 and multi.visible_instance_count != 0)
 			found.y += 1 if drawn else 0
-			if drawn:
-				drawn_walls.append("%s of %s, seen from %s" % [holder.name, rooms, holder.get_meta(InsideOnly.META, "anywhere")])
+			var stands: Stand = stand_of(under, holder as Node3D, rooms)
+			if drawn and stands == Stand.INSIDE:
+				hidden_walls_drawn.append("%s of %s" % [holder.name, rooms])
+			elif not drawn and stands == Stand.OUTSIDE:
+				outer_walls_missing.append("%s of %s" % [holder.name, rooms])
 	return found
+
+func stand_of(under: LocalSpaceRoot, holder: Node3D, rooms: PackedStringArray) -> Stand:
+	var own: Array[String] = under.wanted.filter(func(room: String) -> bool: return room in rooms)
+	var outer: bool = rooms.size() < 2 or own.size() < rooms.size()
+	if under.shell == null or not outer or own.any(func(room: String) -> bool: return app.catalogue.layout.storey_of(room) != 0):
+		return Stand.INSIDE
+	if not holder.has_meta("plane_span"):
+		return Stand.EITHER
+	var span: Array = holder.get_meta("plane_span")
+	var model: AABB = (under.shell.global_transform * under.shell.extent).grow(MODEL_REACH)
+	var from: Vector3 = holder.global_transform * (span[0] as Vector3)
+	var to: Vector3 = holder.global_transform * (span[1] as Vector3)
+	from.y = model.get_center().y
+	to.y = from.y
+	if model.has_point(from) and model.has_point(to):
+		return Stand.INSIDE
+	return Stand.EITHER if model.intersects_segment(from, to) != null or model.has_point(from) else Stand.OUTSIDE
 
 func walls_after(room: String, space: StringName) -> Vector2i:
 	app.navigator.request_room(room, true)
@@ -78,14 +103,18 @@ func walls_follow(space: StringName, outside: String, inside: String) -> void:
 	for room: String in under.wanted:
 		if room != inside and app.catalogue.layout.storey_of(room) == app.catalogue.layout.storey_of(inside):
 			another = room
-	check(street.x > 0 and street.y == 0, "From %s none of %s's own walls is drawn: %d laid, %d drawn: %s" % [outside, space, street.x, street.y, drawn_walls])
+	check_from_outside(outside, space, street)
 	var walked: Vector2i = await walls_after(inside, space)
 	check(walked.y > 0, "Walked into %s its walls are drawn: %d of %d" % [inside, walked.y, walked.x])
 	if not another.is_empty():
 		var next: Vector2i = await walls_after(another, space)
 		check(next.y > 0, "In %s, another of its rooms, they stay drawn: %d of %d" % [another, next.y, next.x])
 	var back: Vector2i = await walls_after(outside, space)
-	check(back.x > 0 and back.y == 0, "Back in %s they are hidden again: %d laid, %d drawn: %s" % [outside, back.x, back.y, drawn_walls])
+	check_from_outside(outside, space, back)
+
+func check_from_outside(outside: String, space: StringName, walls: Vector2i) -> void:
+	check(walls.x > 0 and hidden_walls_drawn.is_empty(), "From %s no wall inside %s or under its model is drawn: %d laid, %d drawn: %s" % [outside, space, walls.x, walls.y, hidden_walls_drawn])
+	check(outer_walls_missing.is_empty(), "From %s the outer walls of %s its model leaves uncovered are drawn, missing: %s" % [outside, space, outer_walls_missing])
 
 func tower_checks(layout: MapLayout) -> void:
 	var record: Dictionary = layout.space(tower_id)
