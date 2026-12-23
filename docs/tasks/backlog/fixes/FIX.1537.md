@@ -65,3 +65,7 @@ The user in play, 2026-12-22, version 0.3.0, at Windblown Jetty (1732), verbatim
 Capture rooms: 1732
 
 Done when: no unexplained white ball stands or floats on the jetty.
+
+## Note 2026-12-23
+
+2026-12-23 cause: the ball is the porch lantern's glow (PropLights LampGlow, a sphere of 8 sides) of the Grey Havens Lighthouse (1733), whose front is 1732's south side. PortalIcon.set_faded() makes the tower see-through for the camera, but the glow was no piece of the icon and stayed solid. The house kit's lanterns had the same fault, mended after 0.3.0 by 5e5f39ebe8. Fix on fix/1537-white-ball-1223: the icon hides its glows while faded. No bake.
