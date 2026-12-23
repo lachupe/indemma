@@ -21,8 +21,9 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- `tests/instance_cache_smoke.gd` is green on arch and on the rented machine, every case: the node count after everything is dropped is the same both times.
+- The null material logged beside it on arch is named, and mended or shown to come from another test.
+- What the player sees does not change; the cache still keeps frames as before.
 
 ## Validation
 
