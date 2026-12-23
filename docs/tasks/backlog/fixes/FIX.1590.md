@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## The user's words 2026-12-23
+
+On <storage>/topics/feat-633/review-43/claude-1221/pictures-bake2/second/gate37879-straight.png and gate37879-along.png: "Also, such stairs should take the space at least. there should be no openings left and right". Outcome: a stair in a built opening is as wide as the opening, jamb to jamb, its sides closed by the wall; it is made of the room's own stone, and nothing black shows beside or under it. By rule for every built kit; ladders, ropes and natural cave steps stay as they are.
