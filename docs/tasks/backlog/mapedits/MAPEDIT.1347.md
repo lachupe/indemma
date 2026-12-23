@@ -127,3 +127,7 @@ Partly covered by FIX.797: the place's kind (step 4) once filed; this ticket is 
 ## Status 2026-12-23
 
 Looked into today; it waits on a model: a crude dwarven stone shelter in a hillside. inside: rough stone walls, roofed; outside at 13420 is still the cave mouth of the instance
+
+## Model question 2026-12-24
+
+The user, asked about a new model here: "Align with house kit session". Not ordered; the question is with House kit (board, 2026-12-24).
