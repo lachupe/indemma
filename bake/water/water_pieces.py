@@ -123,7 +123,7 @@ class WindowInputs:
             k = self.P["reach_of"].get(rid)
             if k is not None:
                 used.append(k)
-            parts.append(["room", rid, list(r["rect"][:4]), r.get("name", ""), self.marsh_shares.get(rid), None if k is None else self.key_of[k]])
+            parts.append(["room", rid, list(r["rect"][:4]), r.get("name", ""), r.get("terrain"), self.marsh_shares.get(rid), None if k is None else self.key_of[k]])
         for name in ("rooms", "others", "rimmed", "decks"):
             rects, bounds = self.rects[name]
             parts.append([name, [rects[n] for n in _meets(bounds, win, 2).tolist()]])

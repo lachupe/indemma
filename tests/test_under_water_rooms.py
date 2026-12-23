@@ -77,16 +77,36 @@ class UnderWaterRooms(unittest.TestCase):
                 longest = max(longest, run)
             self.assertLess(longest, 6)
 
+    def test_the_bed_meets_the_shore_as_shallow_as_any_water(self):
+        land, out, _inside, wet, _stats = sunken_bed(dry_from=3 * FINE + 1)
+        near, far = slice(None, -1), slice(1, None)
+        for bed, ground, dry in ((out, land, ~wet), (out.T, land.T, ~wet.T)):
+            for a, b in ((near, far), (far, near)):
+                beside = ~dry[:, a] & dry[:, b]
+                if beside.any():
+                    self.assertLessEqual(float((ground[:, b] - bed[:, a])[beside].max()), 0.35)
 
-def sunken_bed():
+    def test_the_ground_of_a_waded_room_stays(self):
+        waded = np.zeros((5 * FINE, 5 * FINE), bool)
+        waded[:, 3 * FINE + 1:4 * FINE] = True
+        land, out, _inside, wet, _stats = sunken_bed(waded=waded)
+        self.assertTrue(np.array_equal(out[waded], land[waded]))
+        beside = wet & ~waded & np.roll(waded, -1, 1)
+        self.assertLessEqual(float((np.roll(land, -1, 1) - out)[beside].max()), 0.35)
+
+
+UNDER_SHORE_LAND = 0.34
+
+
+def sunken_bed(dry_from=4 * FINE, waded=None):
     size = 5 * FINE
     box = {"west": 0, "east": 4, "south": 0, "north": 4}
     J, I = np.meshgrid(np.arange(size), np.arange(size), indexing="ij")
-    wet = I < 4 * FINE
-    land = np.full((size, size), -1.0, np.float32)
+    wet = I < dry_from
+    land = np.where(wet, -UNDER_SHORE_LAND, 0.0).astype(np.float32)
     C = types.SimpleNamespace(box=box, under_water={"2": {"rect": [1.5, 1.5, 1.0, 1.0], "host": "1", "lift": -4.6}})
     stats = collections.Counter()
-    out = fall_beds.under_water_bed(land, C, wet, I, J, np.zeros((size, size), np.float32), stats)
+    out = fall_beds.under_water_bed(land, C, wet, I, J, np.zeros((size, size), np.float32), stats, waded)
     x, y = east_cells(box, I), north_cells(box, J)
     inside = (x > 1.5) & (x < 2.5) & (y > 1.5) & (y < 2.5)
     return land, out, inside, wet, stats

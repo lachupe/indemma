@@ -81,6 +81,7 @@ UNDER_SLOPE = 0.4
 UNDER_WANDER_LEAST = 1.0
 UNDER_WANDER = 8.0
 UNDER_WANDER_POINTS = 3.5
+UNDER_SHORE = 0.34
 
 
 def under_water_reach(lift):
@@ -88,23 +89,42 @@ def under_water_reach(lift):
     return int(np.ceil((UNDER_WANDER_LEAST + UNDER_WANDER + abs(float(lift)) / UNDER_SLOPE) / UNIT))
 
 
-def under_water_bed(land, C, wet, I, J, lev, stats):
+def shore_distance(shore, reach):
+    """Each point's distance (units) to the nearest point of `shore` (a mask), (reach + 1) points' where none is within `reach`."""
+    rows, columns = shore.shape
+    padded = np.pad(shore, reach)
+    out = np.full(shore.shape, (reach + 1) * UNIT, np.float32)
+    for dy in range(-reach, reach + 1):
+        for dx in range(-reach, reach + 1):
+            r = np.hypot(dx, dy)
+            if r <= reach:
+                out = np.where(padded[reach + dy:reach + dy + rows, reach + dx:reach + dx + columns], np.minimum(out, r * UNIT), out)
+    return out
+
+
+def under_water_bed(land, C, wet, I, J, lev, stats, waded=None):
     """`land` let down to the bed under the rooms under the water (C.under_water, bake/land/fine.py under_water_of(): 110719 Sunken Wreck on
     110683 Shallow Gulf): on the water's points inside each one's rect no higher than its stand, the water's level `lev` and its lift
     (water_bake.water_reaches(), after the wading), and outside it no higher than that rising UNDER_SLOPE a unit from a flat bed's edge
     UNDER_WANDER_LEAST to UNDER_WANDER_LEAST + UNDER_WANDER units past the rect, wandering: no pit cut on the cell's lines (FIX.1376).
+    Outside the rect it is also no lower than a shore's bed, UNDER_SHORE deep by the nearest dry or waded point and falling UNDER_SLOPE a
+    unit from there; the ground of waded rooms (`waded`, a mask) is left as it is.
     I, J: the points' global columns and rows. Counts the points lowered into stats["under_water_bed"]."""
     under = list((getattr(C, "under_water", None) or {}).values())
     if not under:
         return land.astype(np.float32)
     x, y = east_cells(C.box, I), north_cells(C.box, J)
     edge = UNDER_WANDER_LEAST + UNDER_WANDER * value_noise(I / UNDER_WANDER_POINTS + 31.7, J / UNDER_WANDER_POINTS + 8.9)
+    waded = np.zeros(wet.shape, bool) if waded is None else waded
+    reach = max(int(np.ceil(abs(float(u["lift"])) / UNDER_SLOPE / UNIT)) for u in under) + 1
+    shore = lev - (UNDER_SHORE + UNDER_SLOPE * np.maximum(shore_distance(~wet | waded, reach) - UNIT, 0.0))
     bed = np.full(wet.shape, np.inf, np.float32)
     for u in under:
         west, south, width, height = u["rect"][:4]
         d = np.hypot(np.maximum(np.maximum(west - x, x - west - width), 0.0),
                      np.maximum(np.maximum(south - y, y - south - height), 0.0)) * CELL_UNITS
-        want = f16_down(lev + float(u["lift"]) + UNDER_SLOPE * np.maximum(d - edge, 0.0))
-        bed = np.where(wet, np.minimum(bed, want), bed).astype(np.float32)
+        want = lev + float(u["lift"]) + UNDER_SLOPE * np.maximum(d - edge, 0.0)
+        want = f16_down(np.where(d > 0.0, np.maximum(want, shore), want))
+        bed = np.where(wet & ~waded, np.minimum(bed, want), bed).astype(np.float32)
     stats["under_water_bed"] += int((bed < land).sum())
     return np.minimum(land, bed).astype(np.float32)
