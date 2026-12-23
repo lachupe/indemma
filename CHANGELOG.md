@@ -6,6 +6,8 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-23 — #inspect shows what the client knows (#inspect state, #inspect errors), and scripts can read it and listen to it.
+
 ## 2026-12-23 — The stone arch that stood alone in front of Forlond, Harlond and Ost-in-Edhil is gone; the city's own gate shows.
 
 ## 2026-12-23 — Settings has a Developer page: one switch, Developer options, opens the map overlay, sky preview and tools there instead of in the game menu.
@@ -295,5 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-22 — Dungeons, castles and towers keep their stone ceilings.
 
 ## 2026-12-22 — The key window shows a key as bound only when it does something without a modifier; the guide's slot picture shows no fixed keys.
-
-## 2026-12-22 — Rooms deep in castles and dungeons keep their stone ceilings.
