@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Finding 2026-12-23 (Mapedits)
+
+Request: MAPEDIT.1188, room 5765: "this one is desolated. a bit of wheat, but mostlz grass". The hand state 'abandoned' is applied, but cover.json for 5765 still says weeds patches, variant 0, basis neighbour. Read by a worker, not proven by a run: road_surfaces.load_materials() and the desolation reader read readings_materials.json only, and room_floors misses layout_hand.json. Wanted: one resolver in the overlay layer order for all readers, its files in the cache keys, a rule test per reader and layer. MAPEDIT.1188 names FIX.1348, which does not exist; this ticket takes its place.
