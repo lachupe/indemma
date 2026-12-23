@@ -1,7 +1,7 @@
 ---
 id: "FIX.1196"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -10,11 +10,10 @@ verification: {"measurement": "Cold start: no model read in flight more than 1 s
 topic_plan: "docs/plan/loading-track.md"
 fast_check: "A smoke runs KitLoad's reader while the RenderingServer is held and counts the files delivered"
 deep_check: "The walls probe cold and warm on the test machine, before and after"
-implementers: ["f0ffa217-da62-406a-9669-09db27bf1a09"]
 landed: "ae9d1772a49a 2026-12-16"
-stage: "live"
-branch: "fix/loading-preload-1216"
-stage_note: "Coordinator \u00b7 scenario \u00b7 The cause of the stall is shown in a log of the reads and the warm-up"
+implementers: ["f0ffa217-da62-406a-9669-09db27bf1a09"]
+review: {"reviewer": "Stabilize evidence review, Sonnet worker list 00", "model": "Claude Sonnet", "day": "2026-12-23", "sha": "53801977dd", "verdict": "land", "check": ["kit_load_smoke"], "source": "storage/topics/stabilize-1223/verdicts-00.md; the named tests ran green on 53801977dd on 2026-12-23", "landed": "ae9d1772a49a 2026-12-16", "topic": {}, "recorded_by": "unregistered"}
+closed: "2026-12-23"
 ---
 
 # FIX.1196 — Model reads stall behind the cold shader warm-up: walls appear 10 s after the room
@@ -105,3 +104,14 @@ Measured 2026-12-16, walls probe on the test machine (Laptop preset, machine sha
   `<storage>/loading-1216/ab-final.txt`.
 Next action: Fable re-review, then land
 Blockers / unverified: RigPool's own read for a body the list misses (FIX.1198)
+
+## Independent review 2026-12-23 · 53801977dd · Stabilize evidence review, Sonnet worker list 00
+
+- reviewer: Stabilize evidence review, Sonnet worker list 00
+- model: Claude Sonnet
+- day: 2026-12-23
+- sha: 53801977dd
+- verdict: land
+- check: kit_load_smoke
+- source: storage/topics/stabilize-1223/verdicts-00.md; the named tests ran green on 53801977dd on 2026-12-23
+- recorded_by: unregistered
