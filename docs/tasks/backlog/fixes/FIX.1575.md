@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Acceptance
+
+- After a bake the picture elf-arch.png shows one look from corner to corner on the wall with the arch. - A side open to the sky keeps a window in every bay.
