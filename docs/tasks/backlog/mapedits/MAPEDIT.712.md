@@ -114,3 +114,7 @@ The cause is not a placement on the map. FIX.794 covers it; this place is in its
 ## Session 2026-12-23
 
 Read as a description: no wall and no Numenorean arch. Wall met in the 12-23 bake (054ab21b74, 815ee36f86). Arch still cavekit/gate: the cave owns the wall (side.wall_owner), so the way takes the rock doorway. Nothing changed: a hand wall_kit on 3777 would also swap its south way; a general rule moves about 50 ways; a one-way hand line is FIX.794 step 5, not built. Question for the user: give this one way the Numenorean doorway although it is a square 1.1 wide opening instead of the 2.7 wide rock arch (recommended yes)? Views hall-north:3777:eyes:0, cave-south:3776:eyes:180.
+
+## 2026-12-23: the user's decision
+
+The user, 2026-12-23, asked whether 3777's way north gets the hall's Numenorean doorway instead of the rock arch: "For that session about room 3777 - make it numenorean archway".
