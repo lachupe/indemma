@@ -402,6 +402,7 @@ ground_field_smoke map
 ground_height_smoke map
 ground_model_smoke nightly
 hooks_smoke fast
+hooks_rest_smoke fast
 horizon_smoke map
 hud_smoke fast
 hut_frontage_smoke map

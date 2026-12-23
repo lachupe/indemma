@@ -354,7 +354,7 @@ func forget_meshes() -> void:
 	forget_asked()
 
 func building() -> bool:
-	return not _asked.is_empty()
+	return visible and not _asked.is_empty()
 
 func pose_now(chunk: Vector2i, wanted: Dictionary, cached: bool = true) -> Dictionary:
 	var job: Dictionary = chunk_job(chunk, wanted, cached)
