@@ -7,9 +7,9 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "5c84a4276703 2026-12-19"
-stage: "shots"
-branch: "main"
-stage_note: "landed 2026-12-19; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
+review: {"reviewer": "Stabilize evidence review, Sonnet worker list 00", "model": "Claude Sonnet", "day": "2026-12-23", "sha": "53801977dd", "verdict": "land", "check": ["test_way_placement.py"], "source": "storage/topics/stabilize-1223/verdicts-00.md; the named tests ran green on 53801977dd on 2026-12-23", "landed": "5c84a4276703 2026-12-19", "topic": {}, "recorded_by": "unregistered"}
+stage: "live"
+stage_note: "Missing to close: the builder's name, to know the review is independent (ticket_review.py attribute FIX.1097 --session=NAME)"
 ---
 
 # FIX.1097 — Ost-in-Edhil: five ways reach into the next room (13253, 13254, 13255, 13294 slopes; 99129 stairs)
@@ -58,3 +58,14 @@ The user (2026-12-12): raise the ceiling 3 -> 5 to land pkg29 for the release; l
 
 Capture rooms: 13253, 13254, 13255, 13294, 99129
 Look from the south at the ways between the rooms.
+
+## Independent review 2026-12-23 · 53801977dd · Stabilize evidence review, Sonnet worker list 00
+
+- reviewer: Stabilize evidence review, Sonnet worker list 00
+- model: Claude Sonnet
+- day: 2026-12-23
+- sha: 53801977dd
+- verdict: land
+- check: test_way_placement.py
+- source: storage/topics/stabilize-1223/verdicts-00.md; the named tests ran green on 53801977dd on 2026-12-23
+- recorded_by: unregistered
