@@ -12,23 +12,27 @@ verification: {}
 # FIX.1554 — Realistic plant textures are greyed and browned by a filter made for toy-coloured packs
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-23, "every colour change on your screenshots seems incorrect. Why is 'game colour' like this?"; look wanted: "Not photorealistic, muted, not really fantasy. But close to reality."
+Outcome: natural plants keep a share of their own texture's colour, by kind, and the region tint works relative to ordinary country for them. The light, the tone curve, the ground, toy packs, rock, walls and roofs do not change.
+Depends on: none
+Constraints: no new shader variant, materials stay shared; the user sees before and after pictures before it lands.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: new: plant.colour_share, src/runtime/ground/plant_colours.gd:share_of (table data/render/plant_colours.json)
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- A natural-textured plant in ordinary country keeps its own mean colour within its kind's share.
+- Mirkwood, Lorien and the other special regions lean a plant by as much as their palette differs from ordinary country.
+- Toy packs, rock, boulders, walls and roofs are drawn exactly as before.
+- A plant has the same colour near and far, in rooms, on sides, as cover and in miniatures.
+- The user has seen before and after game pictures and agrees.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+- tests/test_plant_colours.py: the table names known models, one group each, no other model is taken for a plant.
+- plant_colour_smoke: the material's tint and saturation in ordinary country, Mirkwood and Lorien; rock and toy packs unchanged.
+- cover_plan_smoke, side_draw_smoke, gem_stand_smoke, props_smoke, variance_smoke: the callers changed.
+- Pictures at 117711, 117097, 8778, 117778 and 6552, before and after.
 
 ## Decisions and evidence
 
