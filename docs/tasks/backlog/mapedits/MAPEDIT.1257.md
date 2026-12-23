@@ -5,14 +5,10 @@ status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "mapedit-1257"
+owner: "unassigned"
 request_id: "b32780f9339296d0b5dc3820e89af22e"
 requested_at: "2026-11-28T00:22:00Z"
 implementers: ["e04733e6-a1d2-4f62-a71f-4d4b3d2a3583", "mapedit-1257"]
-stage: "in-progress"
-branch: "claude/mapedit-1257-2f29cd"
-worktree: "mapedit-1257-2f29cd"
-assignment: {"session": "e04733e6-a1d2-4f62-a71f-4d4b3d2a3583", "name": "mapedit-1257", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mapedit-1257-2f29cd", "branch": "claude/mapedit-1257-2f29cd", "started": "2026-12-23T19:26:52Z"}
 ---
 
 # MAPEDIT.1257 — i guess the light of the lantern should be stronger, lighter
