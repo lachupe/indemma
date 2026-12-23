@@ -11,11 +11,12 @@ topic_plan: "self"
 fast_check: "long_frames_smoke"
 deep_check: "tools/quick_gate.sh --landing with long_frames_smoke added"
 requests: ["FEAT.718"]
-implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing"]
 stage: "in-progress"
 branch: "fix/1498-rebuilt-rooms-1223"
 worktree: "mume3d-bf-walk"
 assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-walk", "branch": "fix/1498-rebuilt-rooms-1223", "started": "2026-12-23T19:07:38Z"}
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing", "Opus worker of the Bugfixing session"]
+review: {"reviewer": "indemma-reviewer agent, fresh context, wrote none of it", "model": "opus", "day": "2026-12-23", "sha": "30c69bac4475", "verdict": "land", "check": ["room_ladder_smoke"], "source": "<storage>/topics/bugfixing-1223/review-1498.md; review started by the Bugfixing session, which led the builder", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
 ---
 
 # FIX.1498 — A room the window still wants is built again while walking (long_frames_smoke red)
@@ -56,3 +57,14 @@ Blockers / unverified: cause unknown; heavy runs on the test machine wait for th
 ## Note 2026-12-23
 
 Order agreed with Performance 2026-12-23: lands after PERF.212 (perf/idle-scans-1223), main merged before the gate, with wall_idle, land_idle and filler_idle smokes; before PERF.206. The fix corrects the count of side rebuilds, it does not make them fewer.
+
+## Independent review 2026-12-23 · 30c69bac4475 · indemma-reviewer agent, fresh context, wrote none of it
+
+- reviewer: indemma-reviewer agent, fresh context, wrote none of it
+- model: opus
+- day: 2026-12-23
+- sha: 30c69bac4475
+- verdict: land
+- check: room_ladder_smoke
+- source: <storage>/topics/bugfixing-1223/review-1498.md; review started by the Bugfixing session, which led the builder
+- recorded_by: 8b106d6d-3a5f-5385-ba46-db3b17e390f5
