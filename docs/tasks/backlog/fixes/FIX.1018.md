@@ -54,3 +54,7 @@ Blockers / unverified: the audit read code only; estimates are not measures
 ## Reconciled 2026-12-18 (Stabilize)
 
 Not started: the user's stop on new tickets 2026-12-18 ("finish the tickets you work on and do not start any new"). Status open, no stage, owner unassigned.
+
+## Red on main 2026-12-23
+
+main_thread_waits_smoke red on main c63e3ed04 (source A: rented machine, session c330392c, board 398f74604f84): inspector_attach.gd:143 connects on the main thread. FEAT.737 deleted InspectorAttach at 4b883223d7, so this may be gone on newer main; recheck before work. (This ticket empties the test's OS.create_process lists.)
