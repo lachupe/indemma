@@ -5,12 +5,12 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "FIX.1486 and FIX.1487 capture refusals"
-implementers: ["3d54c1ec-5f31-4473-9c35-af5d5eddfd7d", "FIX.1486 and FIX.1487 capture refusals"]
-stage: "in-progress"
+owner: "FIX.1487, 1135, 1136: capture smoke, release export"
+implementers: ["3d54c1ec-5f31-4473-9c35-af5d5eddfd7d", "FIX.1486 and FIX.1487 capture refusals", "FIX.1487, 1135, 1136: capture smoke, release export"]
+stage: "handed-over"
 branch: "fix/1135-1136-export-1223"
 worktree: "trusting-kalam-d3638b"
-assignment: {"session": "3d54c1ec-5f31-4473-9c35-af5d5eddfd7d", "name": "FIX.1486 and FIX.1487 capture refusals", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "trusting-kalam-d3638b", "branch": "fix/1135-1136-export-1223", "started": "2026-12-23T16:24:00Z"}
+assignment: {"session": "3d54c1ec-5f31-4473-9c35-af5d5eddfd7d", "name": "FIX.1487, 1135, 1136: capture smoke, release export", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "trusting-kalam-d3638b", "branch": "fix/1135-1136-export-1223", "started": "2026-12-23T16:24:00Z"}
 ---
 
 # FIX.1136 — build.sh export: xvfb-run -a fails on a stale display lock (exit 1, clean log)
