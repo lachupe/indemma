@@ -60,3 +60,7 @@ Blockers / unverified: <explicit, or none>
 A Python copy of the arrival spot and of KeptClear.wells() on the shipped data/world puts the player's feet (0.2) in a well in
 these three rooms, of 4163 with a way up or down. No Godot run has confirmed it: confirm it first. The copy leaves out
 props, StandClear and arrivals by up or down.
+
+## Note 2026-12-23
+
+Scope after review (2026-12-23): the first acceptance line holds for the level ways of 17109, 4770 and 98277. An arrival by a way up or down stays at the stair's mouth as on main. By a Python count 136 level points in 123 rooms lay in a well; 135 find a clear place 0.5 to 3.0 m off.
