@@ -35,7 +35,7 @@ const FIRST_BAD_STEP: int = 2
 const NOTICE_AGAIN: float = 60.0
 const IDLE_FIRST := Vector2(10.0, 40.0)
 const IDLE_WAIT := Vector2(30.0, 90.0)
-const SILENT_POSITIONS: Array[String] = ["sleeping", "stunned", "incapacitated", "mortally wounded", "dying", "dead"]
+const SILENT_STATES: Array[String] = [AvatarState.SLEEPING, AvatarState.INCAP, AvatarState.DEAD]
 
 enum Hurt { NONE, PLAIN, HEAVY }
 
@@ -249,7 +249,7 @@ func fighting() -> bool:
 func idle_shot(id: int, sounding: int) -> ShotVoices.Shot:
 	var mob: Dictionary = director.chars.occupants[id]
 	if RoomChars.is_player(mob) or RoomChars.in_combat(mob) or director.chars.is_own_mount(id) or director.occupants == null \
-			or TypedRead.text(mob, "position").to_lower() in SILENT_POSITIONS:
+			or AvatarState.of_word(TypedRead.text(mob, "position"), false) in SILENT_STATES:
 		return null
 	var shot: ShotVoices.Shot = voice_shot(MobVoices.IDLE, TypedRead.text(mob, "name"), director.occupants.view_of(id), OTHERS, sounding)
 	if shot == null or not shot.place.placed:
