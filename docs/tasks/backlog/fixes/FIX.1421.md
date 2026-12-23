@@ -10,12 +10,13 @@ verification: {"scenario": "A failed save in Line fate leaves the earlier rule s
 topic_plan: "self"
 fast_check: "the ticket's new headless test"
 deep_check: "tests/client_settings_smoke.gd"
-stage: "in-progress"
-branch: "fix/line-fate-rules-1222"
-worktree: "ux-ui-track-5f190c"
-assignment: {"session": "f708b176-5c50-4943-8d0a-8f53ec85d8a5", "name": "UX & UI track: finish and land", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "ux-ui-track-5f190c", "branch": "fix/line-fate-rules-1222", "started": "2026-12-22T08:35:18Z"}
-implementers: ["96ff51b8-285d-54ed-8f78-e3f52b4c9a1c", "Client session", "Game UX/UI", "UX & UI track: finish and land", "f708b176-5c50-4943-8d0a-8f53ec85d8a5"]
 review: {"reviewer": "fresh reviewer agents (indemma-reviewer), several rounds", "model": "opus,sonnet", "day": "2026-12-23", "sha": "ae736ceacd5a", "verdict": "land", "check": ["line_fates_smoke"], "source": "side-session notes 2026-12-22 and 23: review-final-ux-1222.md, review-deltas-1222.md", "topic": {}, "recorded_by": "f708b176-5c50-4943-8d0a-8f53ec85d8a5"}
+implementers: ["96ff51b8-285d-54ed-8f78-e3f52b4c9a1c", "Client session", "Game UX/UI", "UX & UI track: finish and land", "f708b176-5c50-4943-8d0a-8f53ec85d8a5"]
+stage: "handed-over"
+branch: "fix/carried-doubt-1222@f7f6e15f43feca112553509d645df1c6bf744695"
+worktree: "ux-ui-track-5f190c"
+stage_note: "PLEASE LAND sent 2026-12-23 01:06, gate --landing 90 of 90 at f7f6e15f43, no bake"
+assignment: {"session": "f708b176-5c50-4943-8d0a-8f53ec85d8a5", "name": "UX & UI track: finish and land", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "ux-ui-track-5f190c", "branch": "fix/carried-doubt-1222@f7f6e15f43feca112553509d645df1c6bf744695", "started": "2026-12-23T00:05:32Z"}
 ---
 
 # FIX.1421 — Line fate: an edit writes the new rule before the old one goes

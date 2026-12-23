@@ -10,12 +10,13 @@ verification: {"scenario": "One item ticked, another clicked: Offer and Sell bot
 topic_plan: "self"
 fast_check: "tests/shop_window_smoke.gd"
 deep_check: "tests/trade_windows_smoke.gd, tests/inventory_actions_smoke.gd"
-stage: "in-progress"
-branch: "fix/shop-one-selection-1222"
-worktree: "ux-ui-track-5f190c"
-assignment: {"session": "f708b176-5c50-4943-8d0a-8f53ec85d8a5", "name": "UX & UI track: finish and land", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "ux-ui-track-5f190c", "branch": "fix/shop-one-selection-1222", "started": "2026-12-22T11:55:39Z"}
-implementers: ["UX & UI track session", "UX & UI track: finish and land", "f708b176-5c50-4943-8d0a-8f53ec85d8a5"]
 review: {"reviewer": "fresh reviewer agents (indemma-reviewer), several rounds", "model": "opus,sonnet", "day": "2026-12-23", "sha": "ae736ceacd5a", "verdict": "land", "check": ["shop_window_smoke"], "source": "side-session notes 2026-12-22 and 23: review-final-ux-1222.md, review-deltas-1222.md", "topic": {}, "recorded_by": "f708b176-5c50-4943-8d0a-8f53ec85d8a5"}
+implementers: ["UX & UI track session", "UX & UI track: finish and land", "f708b176-5c50-4943-8d0a-8f53ec85d8a5"]
+stage: "handed-over"
+branch: "fix/carried-doubt-1222@f7f6e15f43feca112553509d645df1c6bf744695"
+worktree: "ux-ui-track-5f190c"
+stage_note: "PLEASE LAND sent 2026-12-23 01:06, gate --landing 90 of 90 at f7f6e15f43, no bake"
+assignment: {"session": "f708b176-5c50-4943-8d0a-8f53ec85d8a5", "name": "UX & UI track: finish and land", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "ux-ui-track-5f190c", "branch": "fix/carried-doubt-1222@f7f6e15f43feca112553509d645df1c6bf744695", "started": "2026-12-23T00:05:36Z"}
 ---
 
 # FIX.1511 — Shop, Yours tab: one selection for Offer and Sell, and Sell names the item
