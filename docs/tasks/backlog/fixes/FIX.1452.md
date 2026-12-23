@@ -59,3 +59,7 @@ The words say marsh or wet ground, the water plan gives an open river. From FIX.
 ## Note 2026-12-23
 
 Decided by the Bugfixing session, 2026-12-23: 1057 Stream Bank is marsh; a stream-named room whose water neighbours are all marsh keeps a short line to the marsh's edge, so 1058 Small Stream does not lose its stream. 12585 Bushes loses its only link and stays without a line.
+
+## Note 2026-12-23
+
+Decided 2026-12-23 (replaces the note before it): no extra stream rule. With 1057 a marsh, 1058 Small Stream has no water link left and becomes a small pond body, as every water room with only marsh beside it does; a short stream line would need changes in lake_bodies.py, water_bake.py and hand.py for one room. Look at 1058 after the bake.
