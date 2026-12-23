@@ -7,6 +7,8 @@ area: "bake"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+implementers: ["worker of Bake session, repair agent ae355d75"]
+review: {"reviewer": "review agent aeb8cdf4; repair by ad986c13", "model": "Opus", "day": "2026-12-23", "sha": "035a4d331c", "verdict": "land", "check": ["test_way_trace.py", "test_way_seat.py"], "measured": "6w+8s 625 s in the kept bake; about 150 s by the author outside a bake with 2 workers, not in a bake", "remaining": "narrowing on a code change is not built; seconds in a real bake", "source": "<storage>/bake-review-1221/checks/morning/REVIEW-183.md", "topic": {}, "recorded_by": "d869c508-761f-535d-9205-e0d6efccbc04"}
 ---
 
 # BAKE.183 — Way ends are decided only for the rooms an edit or a code change touches: steps 6w and 8s decided all 30,057 rooms twice in bake2, 627 s, 0 changed
@@ -57,3 +59,16 @@ Tests, no bake and no Godot: tests.test_way_trace, tests.test_way_seat (a whole 
 ## Name change
 
 The helper way_trace.units() was renamed way_trace.decided_on_pool(): the registry's room.transform row names any function called units in a copy (tests.test_fact_owners).
+
+## Independent review 2026-12-23 · 035a4d331c · review agent aeb8cdf4; repair by ad986c13
+
+- reviewer: review agent aeb8cdf4; repair by ad986c13
+- model: Opus
+- day: 2026-12-23
+- sha: 035a4d331c
+- verdict: land
+- check: test_way_trace.py, test_way_seat.py
+- measured: 6w+8s 625 s in the kept bake; about 150 s by the author outside a bake with 2 workers, not in a bake
+- remaining: narrowing on a code change is not built; seconds in a real bake
+- source: <storage>/bake-review-1221/checks/morning/REVIEW-183.md
+- recorded_by: d869c508-761f-535d-9205-e0d6efccbc04
