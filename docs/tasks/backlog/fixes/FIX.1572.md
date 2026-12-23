@@ -52,3 +52,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Cause
+
+Drawn by MapRoof.build_kit_roof() with the piece rv1129_roof_square (Rivendell_Roof_Square.glb). The normals stored in the model are averaged over the hard steps between the tile courses: 45% of its area has a corner over 60 degrees off its face, 33% one that faces away, so lit slopes break into long dark wedges, on all four sides. A software render with the stored normals gives the same streaks; with normals made from the faces (40 degree crease) they go. Second cause: triangles missing from several tile courses, through which the underside shows. Cure at the mesh maker: HardEdges, by the keys crease and lined on the piece. No bake.
