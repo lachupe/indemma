@@ -2,7 +2,7 @@
 id: "FIX.1144"
 kind: "fix"
 status: "open"
-priority: "P2"
+priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "mume-9f"
