@@ -10,13 +10,13 @@ verification: {"visual": "The named rooms, before and after from the play camera
 topic_plan: "docs/plan/visuals-track.md"
 fast_check: "room_materials_smoke"
 deep_check: "Laptop pictures of the named rooms on Forward+ and Mobile"
-review: {"reviewer": "Named trees on bake2, merge review 2026-12-23", "model": "sonnet", "day": "2026-12-23", "sha": "d34f7258e5", "verdict": "land", "check": ["named_trees_smoke"], "remaining": "Judges the merges with House B, Vegetation and prep/bake2b-1223 only, by reading; the feature was reviewed on 1dc369037b. No picture taken: 21988, 21462. Not checked: warm-up of the crown materials. bake/props/decide.py turns a row none into a tree (6972, 99113).", "source": "<storage>/topics/bree-finish/trees-bake2-review.md", "topic": {}, "recorded_by": "20fc4e28-ddee-4260-b159-8c08b483f308"}
-implementers: ["20fc4e28-ddee-4260-b159-8c08b483f308", "3b786bc1-5468-50ca-bf93-782cf7ba770d", "Graphics"]
 stage: "handed-over"
 branch: "feat/named-trees-717-bake2@d34f7258e5"
 worktree: "mume3d-trees717"
 stage_note: "Missed bake2 (started 02:00 without Vegetation 471a154972, which this branch holds). Goes into the next bake together with it; merge main again after bake2 lands. Own three smokes pass on this SHA; full gate not run. No picture."
 assignment: {"session": "20fc4e28-ddee-4260-b159-8c08b483f308", "name": "Graphics", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-trees717", "branch": "feat/named-trees-717-bake2@d34f7258e5", "started": "2026-12-23T00:53:34Z"}
+implementers: ["20fc4e28-ddee-4260-b159-8c08b483f308", "3b786bc1-5468-50ca-bf93-782cf7ba770d", "Graphics"]
+review: {"reviewer": "Named trees on House V, merge review 2026-12-23", "model": "sonnet", "day": "2026-12-23", "sha": "9c174d8e91", "verdict": "land", "check": ["named_trees_smoke"], "remaining": "Judges the merges with House V cb358e8e31 and Vegetation cb1609414a only, by reading; the feature was reviewed on 1dc369037b. No picture taken: 21988, 21462. Not checked: warm-up of the crown materials. bake/props/decide.py turns a row none into a tree (6972, 99113).", "source": "<storage>/topics/bree-finish/trees-bake2v-review.md", "topic": {}, "recorded_by": "20fc4e28-ddee-4260-b159-8c08b483f308"}
 ---
 
 # FEAT.717 — Trees named in a room's text get the size, place and kind the words give
@@ -118,4 +118,16 @@ Reworked after the HOLD: feat/named-trees-717 @ e9cbe6f699. Four smokes pass on 
 - check: named_trees_smoke
 - remaining: Judges the merges with House B, Vegetation and prep/bake2b-1223 only, by reading; the feature was reviewed on 1dc369037b. No picture taken: 21988, 21462. Not checked: warm-up of the crown materials. bake/props/decide.py turns a row none into a tree (6972, 99113).
 - source: <storage>/topics/bree-finish/trees-bake2-review.md
+- recorded_by: 20fc4e28-ddee-4260-b159-8c08b483f308
+
+## Independent review 2026-12-23 · 9c174d8e91 · Named trees on House V, merge review 2026-12-23
+
+- reviewer: Named trees on House V, merge review 2026-12-23
+- model: sonnet
+- day: 2026-12-23
+- sha: 9c174d8e91
+- verdict: land
+- check: named_trees_smoke
+- remaining: Judges the merges with House V cb358e8e31 and Vegetation cb1609414a only, by reading; the feature was reviewed on 1dc369037b. No picture taken: 21988, 21462. Not checked: warm-up of the crown materials. bake/props/decide.py turns a row none into a tree (6972, 99113).
+- source: <storage>/topics/bree-finish/trees-bake2v-review.md
 - recorded_by: 20fc4e28-ddee-4260-b159-8c08b483f308
