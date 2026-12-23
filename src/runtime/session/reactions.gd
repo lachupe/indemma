@@ -43,6 +43,7 @@ const GROUPS: Dictionary[String, String] = {
 	"creature": "the creatures this client records", "scout": "scouting a zone", "link": "the link to MMapper and MUME",
 	"blow": "sounds of blows", "you": "your own voice", "mob": "creatures' cries", "skill": "sounds of skills",
 	"cast": "sounds of casting", "spell": "sounds of spells", "step": "steps", "ui": "buttons and windows",
+	"item": "things you handle", "door": "the doors of your room", "sky": "thunder", "body": "falling bodies",
 }
 
 class Answer:
