@@ -927,6 +927,12 @@ meshy-fornost-1123/Fornost_Town.glb  # reserved: FEAT.507 list c, made for us an
 meshy-fornost-1123/Fornost_Town_Image_0.jpg  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
 meshy-fornost-1123/Fornost_Town_Leaves.glb
 meshy-fornost-1123/Fornost_Town_Leaves_Image_0.jpg
+meshy-fornost-gate/Gate_Frame.glb
+meshy-fornost-gate/Gate_Guard_Cabin.glb  # reserved: FEAT.633 palisade gate of room 3902, installed unplaced; the placing wires it
+meshy-fornost-gate/Gate_Leaf.glb
+meshy-fornost-gate/Gate_Palisade.glb
+meshy-fornost-gate/Gate_Tower.glb
+meshy-fornost-gate/Gate_Walkway.glb
 meshy-fornost-ruins/Fornost_House_Roofless.glb
 meshy-fornost-ruins/Fornost_House_Roofless_Image_0.jpg
 meshy-fornost-ruins/Fornost_Wall_Breach.glb
@@ -1005,6 +1011,16 @@ meshy-generated/Table_Trestle.glb
 meshy-generated/Table_Trestle_Image_0.jpg
 meshy-generated/Torch_Sconce_Iron.glb
 meshy-generated/Torch_Sconce_Iron_Image_0.jpg
+meshy-havens-gate/Havens_Forlond_Arch.glb
+meshy-havens-gate/Havens_Forlond_Leaf.glb
+meshy-havens-gate/Havens_Forlond_Wall.glb
+meshy-havens-gate/Havens_Forlond_Watchtower.glb
+meshy-havens-gate/Havens_Harlond_Arch.glb
+meshy-havens-gate/Havens_Harlond_Buttress.glb
+meshy-havens-gate/Havens_Harlond_Leaf.glb
+meshy-havens-gate/Havens_Harlond_Tower.glb
+meshy-havens-gate/Havens_Harlond_Wall.glb
+meshy-havens-gate/Havens_Harlond_Watchtower.glb
 meshy-houses/Barn.glb
 meshy-houses/Barn_Image_0.jpg
 meshy-houses/Boat_House.glb

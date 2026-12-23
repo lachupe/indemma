@@ -64,6 +64,7 @@
     "bake.shared.slope_words",
     "bake.shared.snapshots",
     "bake.shared.solver",
+    "bake.shared.space_key",
     "bake.shared.stage_clocks",
     "bake.shared.step_pieces",
     "bake.shared.step_record",
@@ -107,8 +108,10 @@
     "bake.inputs.curtain_spec",
     "bake.inputs.ditch_spec",
     "bake.inputs.earthworks_spec",
+    "bake.inputs.town_hedge",
     "bake.inputs.drawn_rooms",
     "bake.inputs.folk",
+    "bake.inputs.gate_assembly",
     "bake.inputs.hand_layers",
     "bake.inputs.hand_readers",
     "bake.inputs.hand_receipts",
@@ -126,6 +129,7 @@
     "bake.inputs.readings_sides",
     "bake.inputs.rect_points",
     "bake.inputs.regions",
+    "bake.inputs.ring_course",
     "bake.inputs.room_reading",
     "bake.inputs.side_readings",
     "bake.inputs.sky",
@@ -167,12 +171,15 @@
     "bake.room_rules.settle_input",
     "bake.room_rules.side_records",
     "bake.room_rules.side_records.boundary",
+    "bake.room_rules.side_records.city_way",
     "bake.room_rules.side_records.door_models",
+    "bake.room_rules.side_records.frame_rect",
     "bake.room_rules.side_records.geometry",
     "bake.room_rules.side_records.house_type",
     "bake.room_rules.side_records.kit_house",
     "bake.room_rules.side_records.plot_house",
     "bake.room_rules.side_records.side_records",
+    "bake.room_rules.side_records.split_way",
     "bake.room_rules.trunk_outside",
     "bake.room_rules.trunks",
     "bake.room_rules.wall_kits",
@@ -184,6 +191,7 @@
    "modules": [
     "bake.layout_py",
     "bake.layout_py.boundary_dump",
+    "bake.layout_py.built_floor",
     "bake.layout_py.elevation_read",
     "bake.layout_py.exact_compare",
     "bake.layout_py.face_depth",
@@ -1199,16 +1207,18 @@
     "bake.side_pieces.battlements",
     "bake.side_pieces.canyon_dress",
     "bake.side_pieces.city_ring",
+    "bake.side_pieces.hedge_ring",
     "bake.side_pieces.closer_band",
     "bake.side_pieces.entrance_stretch",
+    "bake.side_pieces.frame_coast",
     "bake.side_pieces.frame_earthworks",
     "bake.side_pieces.frame_land",
     "bake.side_pieces.frame_land_file",
-    "bake.side_pieces.frame_rect",
     "bake.side_pieces.gap_rule",
     "bake.side_pieces.hold_proofs",
     "bake.side_pieces.kit_batches",
     "bake.side_pieces.leaf_frame",
+    "bake.side_pieces.model_floor",
     "bake.side_pieces.piece_footing",
     "bake.side_pieces.ruined_kits",
     "bake.side_pieces.shell_rock",
@@ -1253,6 +1263,7 @@
    ],
    "imports": {
     "bake.coarse_plan.plan_world": "the coarse plan's world: the side pieces stand on its cell grid, its stretches and corners, its decks and the words that say what a side is (one rule with the plan)",
+    "bake.edges.doorway_openings": "the table of what the doorway models measure (document): a model that brings its own floor is seated by that floor's measured heights",
     "bake.edges.edge_index": "the edge table's index by room (edges_by_room, edges_of_rows): the edges step's one indexing of its table, used to find a frame's ways out",
     "bake.edges.edge_pieces": "the edges' interface (SCHEMA): the side pieces' small rooms read the edge table's pieces",
     "bake.land.face_line": "the face line's rule (toward, bounded, WANDER): a frame's land lays its faces by the land's one face-line rule",
@@ -1285,7 +1296,9 @@
       "bake.world_bake"
      ],
      "data": [
+      "data/props/gate_assembly.json",
       "data/props/way_shapes.json",
+      "data/doorway_openings.json",
       "data/props/aloft_tree.json"
      ]
     },
@@ -1298,6 +1311,7 @@
      ],
      "data": [
       "data/props/way_shapes.json",
+      "data/doorway_openings.json",
       "data/props/aloft_tree.json"
      ]
     },
@@ -1310,6 +1324,7 @@
      ],
      "data": [
       "data/props/way_shapes.json",
+      "data/doorway_openings.json",
       "data/props/aloft_tree.json"
      ]
     },
@@ -1322,6 +1337,7 @@
      ],
      "data": [
       "data/props/way_shapes.json",
+      "data/doorway_openings.json",
       "data/props/aloft_tree.json"
      ]
     },
@@ -1344,6 +1360,7 @@
       "bake.world_bake"
      ],
      "data": [
+      "data/props/gate_assembly.json",
       "data/props/way_shapes.json"
      ]
     },
@@ -1355,6 +1372,7 @@
       "bake.world_bake"
      ],
      "data": [
+      "data/props/gate_assembly.json",
       "data/props/way_shapes.json"
      ]
     },
@@ -1366,6 +1384,7 @@
       "bake.world_bake"
      ],
      "data": [
+      "data/props/gate_assembly.json",
       "data/props/way_shapes.json"
      ]
     },
@@ -1377,6 +1396,7 @@
       "bake.world_bake"
      ],
      "data": [
+      "data/props/gate_assembly.json",
       "data/props/way_shapes.json"
      ]
     },

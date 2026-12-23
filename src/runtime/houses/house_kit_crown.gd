@@ -8,6 +8,7 @@ const RING_PATH := "res://data/house_kit/ring_houses.json"
 const OUTER_PATH: String = "res://data/house_kit/outer_crowns.json"
 const PLAIN_FOLDER: String = "res://data/house_kit/plain/"
 const PLOT_FOLDER: String = "res://data/house_kit/plots/"
+const SHELL_FOLDER: String = "res://data/house_kit/shells/"
 const MATERIALS_PATH: String = "res://data/house_kit/materials.json"
 const DOOR_SIDE_META: StringName = &"house_kit_door_side"
 const DOOR_FOOT_META: StringName = &"house_kit_door_foot"
@@ -16,10 +17,15 @@ const BOARDS: Dictionary[String, Texture2D] = {"prancing_pony": preload("res://a
 const WINDOW_SHADER: Shader = preload("res://src/runtime/world/shaders/window_glow.gdshader")
 const ALBEDO_PATH: String = "res://assets/house_materials/house_albedo_height.webp"
 const NORMAL_PATH: String = "res://assets/house_materials/house_normal_rough.webp"
+const PIECE_SLOTS: Array[String] = ["base", "outer", "frame"]
 const PROUD: float = 0.46
 const GOLDEN: float = 0.6180339887498949
 const LAP: float = 0.01
 const LAP_STEP: float = 0.016
+const WALL_BODY_PARTS: Array[String] = [
+	"wall", "wall_half", "base_course", "ashlar", "ashlar_half", "ashlar_end",
+	"pier_corner", "pier_wall", "pier_inner",
+]
 
 
 static func _as_float(v: Variant, fallback: float = 0.0) -> float:
@@ -214,6 +220,35 @@ static func material_for(kind: String, painted: String = "", shader: Shader = RE
 		return MaterialLibrary.textured(kind, BOARDS[kind])
 	var col_str: String = painted if not painted.is_empty() else str(entry.get("colour", entry.get("tint", "8a857c")))
 	return MaterialLibrary.standard(Color(col_str), _as_float(entry.get("rough", 1.0), 1.0), 0, _as_float(entry.get("metal", 0.0)))
+
+
+static func piece_finish(mesh: Mesh) -> Dictionary:
+	var said: Material = mesh.surface_get_material(0) if mesh != null and mesh.get_surface_count() > 0 else null
+	return TypedRead.dict(TypedRead.dict(_spec_doc(), "pieces"), said.resource_name) if said != null else {}
+
+
+static func piece_material(mesh: Mesh, turns: bool = false) -> ShaderMaterial:
+	var finish := piece_finish(mesh)
+	if finish.is_empty():
+		return null
+	var values: Dictionary = {}
+	for slot: String in PIECE_SLOTS:
+		var worn := TypedRead.dict(finish, slot)
+		if worn.is_empty():
+			continue
+		var scan := material_for(TypedRead.text(worn, "material"), TypedRead.text(worn, "colour"), Palette.HOUSE_WALL) as ShaderMaterial
+		if scan == null:
+			return null
+		if values.is_empty():
+			for field: String in ["albedo_height", "normal_rough", "layer", "metres", "tint", "rough", "bump", "painted_coat"]:
+				values[field] = scan.get_shader_parameter(field)
+			continue
+		for field: String in ["layer", "metres", "bump", "rough", "tint"]:
+			values["%s_%s" % [slot, field]] = scan.get_shader_parameter(field)
+		values[slot + "_paint"] = scan.get_shader_parameter("painted_coat")
+	values["piece"] = true
+	values["piece_turns"] = turns
+	return MaterialLibrary.shaded_with(RELIEF_SHADER, values)
 
 
 static func mean_tone(kind: String, painted: String = "") -> Color:
@@ -506,6 +541,14 @@ static func _emit_quad(tool: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d:
 
 static func owns_room(room_id: String) -> bool:
 	return _room_groups().has(room_id)
+
+
+static func stone_crown(room_id: String) -> bool:
+	var crowns := TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(FORNOST_PATH)), "crowns")
+	for member: Variant in TypedRead.arr(_room_groups(), room_id):
+		if TypedRead.text(TypedRead.dict(crowns, str(member)), "family") == "castle":
+			return true
+	return false
 
 
 static func owned_in(room_ids: PackedStringArray) -> PackedStringArray:
@@ -824,8 +867,68 @@ static func _append_relief(tool: SurfaceTool, size: Vector3, pose: Transform3D, 
 		_emit_quad(tool, a + deep, b + deep, b, a, facing.normalized())
 
 
+static func _room_offset(catalogue: MapCatalogue, anchor: String, room: String) -> Vector3:
+	var layout: MapLayout = catalogue.layout if catalogue != null else null
+	if layout == null or not layout.rooms.has(anchor) or not layout.rooms.has(room):
+		return Vector3.ZERO
+	var delta: Vector2 = layout.centre_of(room) - layout.centre_of(anchor)
+	return Vector3(delta.x * Grid.SIZE, 0.0, -delta.y * Grid.SIZE)
+
+static func _home_in(key: String, homes: Dictionary) -> String:
+	var home := key.get_base_dir()
+	while not home.is_empty() and not homes.has(home):
+		home = home.get_base_dir()
+	return home
+
+
+static func _storey_box(piece: Dictionary) -> AABB:
+	var size := _as_vec3(piece.get("size"))
+	var centre := _as_vec3(piece.get("origin")) + Vector3.UP * Grid.LEVEL_HEIGHT
+	return Transform3D(HouseKitParts.turn_of(piece), centre) * AABB(-size * 0.5, size)
+
+
+static func shut_bays(catalogue: MapCatalogue, crown: Dictionary) -> Dictionary:
+	var homes: Dictionary[String, bool] = {}
+	for twin: Dictionary in TypedRead.arr(crown, "shut"):
+		var way := TypedRead.arr(twin, "way")
+		if way.size() == 2 and WayRecords.side_concealed(catalogue, str(way[0]), str(way[1])):
+			homes[TypedRead.text(twin, "key").get_base_dir()] = false
+	if homes.is_empty():
+		return crown
+	var kept: Array = []
+	for piece: Dictionary in TypedRead.arr(crown, "placements"):
+		var home := _home_in(TypedRead.text(piece, "key"), homes)
+		if home.is_empty() or TypedRead.text(piece, "key").get_file() == "backing":
+			kept.append(piece)
+		else:
+			homes[home] = true
+	for twin: Dictionary in TypedRead.arr(crown, "shut"):
+		var home := _home_in(TypedRead.text(twin, "key"), homes)
+		if not home.is_empty() and homes[home]:
+			kept.append(twin)
+	return crown.merged({"placements": kept}, true)
+
+
+static func ways_seen(catalogue: MapCatalogue, rooms: Array) -> Array:
+	if catalogue == null or not catalogue.discovering():
+		return []
+	var fornost := TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(FORNOST_PATH)), "crowns")
+	return rooms.filter(func(room: String) -> bool: return fornost.has(room)).map(func(room: String) -> Array: return crown_openings(catalogue, TypedRead.dict(fornost, room)))
+
+
+static func crown_openings(catalogue: MapCatalogue, crown: Dictionary) -> Array[AABB]:
+	var openings: Array[AABB] = []
+	var members := TypedRead.arr(crown, "rooms")
+	for member: String in members:
+		var delta := _room_offset(catalogue, str(members[0]), member)
+		for gap: AABB in storey_openings(catalogue, member):
+			openings.append(AABB(gap.position + delta, gap.size))
+	return openings
+
+
 static func storey_target(catalogue: MapCatalogue, crown: Dictionary, room: String, offset: Vector3) -> Dictionary:
-	return storey_plan(crown, offset, storey_openings(catalogue, room), storey_blind(catalogue, room))
+	var openings := crown_openings(catalogue, crown)
+	return storey_plan(shut_bays(catalogue, crown), offset, openings, storey_blind(catalogue, room))
 
 
 static func storey_plan(crown: Dictionary, offset: Vector3, openings: Array[AABB], blind := PackedStringArray()) -> Dictionary:
@@ -839,14 +942,9 @@ static func storey_plan(crown: Dictionary, offset: Vector3, openings: Array[AABB
 	for piece: Dictionary in rows:
 		if TypedRead.flag(piece, "ground"):
 			var key := TypedRead.text(piece, "key")
-			var home := key.get_base_dir()
-			while not home.is_empty() and not fitted.has(home):
-				home = home.get_base_dir()
-			if not home.is_empty():
+			if not _home_in(key, fitted).is_empty():
 				continue
-			var size := _as_vec3(piece.get("size"))
-			var centre := _as_vec3(piece.get("origin")) + Vector3.UP * Grid.LEVEL_HEIGHT
-			var box := Transform3D(HouseKitParts.turn_of(piece), centre) * AABB(-size * 0.5, size)
+			var box := _storey_box(piece).grow(-HouseKitParts.LEAST)
 			if openings.any(func(gap: AABB) -> bool: return gap.intersects(box)):
 				broken[key.get_base_dir()] = true
 				continue
@@ -957,14 +1055,15 @@ static func storey_openings(catalogue: MapCatalogue, room: String) -> Array[AABB
 	var openings: Array[AABB] = []
 	if catalogue == null or not WayRecords.ours(catalogue):
 		return openings
+	var dims := catalogue.layout.dims_of(room) if catalogue.layout != null else Vector2.ONE
 	for side: String in Grid.SIDES:
-		var face := HouseDoor.entry_face(catalogue, room, side)
-		if face.is_empty() or TypedRead.flag(face, "secret"):
-			continue
+		var face := HouseDoor.known_face(catalogue, room, side)
 		var window := TypedRead.dict(face, "window")
 		var size := Vector2(TypedRead.num(window, "width"), TypedRead.num(window, "height"))
 		if size.x > 0.0 and size.y > 0.0:
-			openings.append(WayObject.window_transform(face) * AABB(Vector3(-size.x * 0.5, 0, -1), Vector3(size.x, size.y, 2)))
+			var pose := WayObject.window_transform(face)
+			pose.origin *= Vector3(dims.x, 1.0, dims.y)
+			openings.append(pose * AABB(Vector3(-size.x * 0.5, 0, -1), Vector3(size.x, size.y, 2)))
 	return openings
 
 
@@ -987,7 +1086,7 @@ static func crowns_on(roof: MapRoof, anchor_id: String) -> Array[Dictionary]:
 	var crowns := BuildingIndex.resolved(roof.map_catalogue, "crowns")
 	var targets: Array[Dictionary] = []
 	if crowns.has(anchor_id):
-		targets.append({"crown": crowns[anchor_id], "shift": Vector3.ZERO})
+		targets.append({"crown": TypedRead.dict(crowns, anchor_id), "shift": Vector3.ZERO})
 	else:
 		var legacy: Dictionary = JsonFile.fixed(FORNOST_PATH)
 		var outside := TypedRead.dict(legacy, "crowns")
@@ -1108,6 +1207,9 @@ static func warm_drawn() -> Array[Dictionary]:
 	var portal := PortalIcon.new()
 	for space_id: String in _outer_spaces():
 		build_portal(portal, space_id)
+	for file: String in DirAccess.get_files_at(SHELL_FOLDER):
+		if file.get_extension() == "json":
+			portal.place_shell(SHELL_FOLDER + file, null, "Shell")
 	portal.set_faded(true)
 	drawn.append({"piece": portal})
 	return drawn
@@ -1166,15 +1268,19 @@ static func draw_plans(roof: MapRoof, anchor_id: String, targets: Array[Dictiona
 		var shift: Vector3 = entry["shift"]
 		if src.get("old", false) == true:
 			is_old = true
-		for item: Variant in TypedRead.arr(src, "placements"):
+		var rows := TypedRead.arr(src, "placements")
+		var ground_crown: bool = rows.any(func(item: Variant) -> bool:
+			return TypedRead.flag(TypedRead.dict_of(item), "ground"))
+		for item: Variant in rows:
 			if not item is Dictionary:
 				continue
 			var piece: Dictionary = item
-			if not TypedRead.flag(piece, "ground"):
+			if not ground_crown and not TypedRead.flag(piece, "ground"):
 				continue
-			grounded = true
+			if TypedRead.flag(piece, "ground"):
+				grounded = true
 			var part: String = str(piece.get("part", ""))
-			if part in ["wall", "wall_half", "base_course"]:
+			if part in WALL_BODY_PARTS:
 				wall_top = maxf(wall_top, _vertical_span(piece, _as_vec3(piece.get("origin")) + shift).y)
 	var bounds := AABB()
 	var first: bool = true
@@ -1232,6 +1338,14 @@ static func leaf_parts(src: Dictionary, piece: Dictionary, size: Vector3, pose: 
 
 static func is_plan(path: String) -> bool:
 	return path.begins_with(PLAIN_FOLDER)
+
+
+static func is_shell(path: String) -> bool:
+	return path.begins_with(SHELL_FOLDER)
+
+
+static func plan_foot(plan: Dictionary) -> Vector3:
+	return _as_vec3(plan.get("door_foot"))
 
 
 static func plan_box(plan: Dictionary) -> AABB:

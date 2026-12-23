@@ -1,4 +1,9 @@
 {
+	"cellar.HOUSE_NAMES": "(?i)\\b(?:houses?|home|farmhouse|cottage|cabin|huts?|shack|shed|hovel|barn|inn|tavern|mill|building|shop|smithy|workshop)\\b",
+	"cellar.DUG_WORDS": "(?i)\\b(?:hacked|hewed)\\b[^.]*\\bwalls?\\b|\\bwalls?\\b[^.]*\\b(?:hacked|hewed)\\b|\\b(?:dirt|soil|earth)\\b[^.]*\\bfall(?:s|ing)\\b[^.]*\\bceiling\\b",
+	"cellar.ROCK_HOUSE": "(?i)\\b(?:carved|hewn|cut|delved) (?:from|out of|into) the living (?:rock|stone)\\b",
+	"cellar.NO_HOUSE": "(?i)\\btents?\\b",
+	"cellar.OUTSIDE_NAMES": "(?i)\\b(?:outside|before|behind|beside|near|by|path|trail|road|yard|courtyard|in front of)\\b",
 	"house_furniture.STABLE": "\\bstables?\\b",
 	"house_furniture.DINING": "\\b(?:common room|dining (?:hall|room)|tap ?room|alehouse|tavern|lounge|mess hall|refectory|game room|public house)\\b",
 	"house_furniture.TABLES": "\\btables\\b",
@@ -14,6 +19,7 @@
 	"complex_rule.CAVE_NAMES": "(?i)\\b(?:caves?|caverns?|grottos?|grottoes|cracks?|clefts?|fissures?|crevices?|crevasses?|crawlspaces?|dens?|lairs?|burrows?)\\b",
 	"material_rule.TIMBER_NAMES": "(?i)\\b(?:barns?|stables?|byres?|cowsheds?)\\b",
 	"material_rule.LIVING_WOOD_NAMES": "(?i)^inside (?:a|an|the) (?:[a-z]+ )?tree\\b",
+	"material_rule.BUILT_OF_WOOD": "(?i)\\b(?:(?:walls?|cottage|house|home|dwelling|building|hut|cabin|lodge|chamber|room|suite|hall|hallway|passage|stairwell)(?:,?\\s+(?:itself|here|left|right|and|the|roof|door|which|that|has|is|are|was|were|all|seems?|to|be|been))*,?\\s+(?:made|built|crafted|constructed)(?:\\s+\\w+)?\\s+(?:of|from)\\b(?![^.;]*\\bpanel)[^.,;]{0,40}?\\b(?:wood|wooden|timber|oak\\w*|pine\\w*|beams?|planks?|logs?|branches)|(?:planks|beams|logs)\\s+of\\s+\\w+\\s+form\\s+a\\s+(?:\\w+\\s+)?(?:walls?|cottage|house|home|dwelling|building|hut|cabin|lodge|chamber|room|suite|hall|hallway|passage|stairwell)|walls?(?:,?\\s+(?:itself|here|left|right|and|the|roof|door|which|that|has|is|are|was|were|all|seems?|to|be|been))*(?:\\s+one|\\s+a)?(?:\\s+single,?)?(?:\\s+thick)?\\s+(?:bush|hedge))\\b",
 	"material_rule.CUT_WORDS": "(?i)\\b(?:hewn|hewed|hew|cut|carved|carve|chisel\\w*|worked|smooth\\w*|dressed)\\b",
 	"masonry_rule.INDOOR_CAVE": "(?i)\\b(caves?|caverns?|grotto|grot|tunnels?|burrows?|den|lair|hole|pits?|mines?|hollow|chasm|crevice|fissure|cleft|warrens?|delvings?|passages?|excavations?|shafts?|crawlway)\\b",
 	"masonry_rule.CAVE_NAME": "(?i)\\b(caves?|caverns?|grottos?|grottoes)\\b",

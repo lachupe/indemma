@@ -2,12 +2,15 @@
 facts read). Each function reads a World (world.py)."""
 from __future__ import annotations
 
+import re
+
 from bake.shared import keyed_table, vocab
 from bake.shared import words as shared_words
 from bake.shared.grid import LEVEL_HEIGHT
 from bake.room_rules.room_facts import look, sky as sky_mod, words
 from bake.room_rules.room_facts.world import is_span, kind_of, prop_rules
 
+SENTENCE = re.compile(r"(?<=[.!?])\s")
 SIDES = ("west", "north", "east", "south")
 OPPOSITE = {"west": "east", "east": "west", "north": "south", "south": "north", "up": "down", "down": "up"}
 WATERY = sky_mod.WATER_TERRAIN
@@ -15,6 +18,8 @@ WATER_STILL = tuple(vocab.terrain("water_still"))
 WATER_AND_UNDER = tuple(vocab.terrain("water_and_under"))
 ROCK_LOOK = ("HILLS", "MOUNTAINS", "TUNNEL", "CAVERN", "WATER", "RAPIDS", "SHALLOW", "UNDERWATER")
 SEA_EDGE, OPEN_WATER = "sea_edge", "open_water"
+RAILING = "railing"
+PARAPET = "parapet"
 DECK_FRONTS = ("pier", "jetty", "dock", "landing", "vessel")
 INLAID_LOOKS = ("inlay", "rockdoor")
 LAID_STONE = (*look.STONE_FLOORS, "broken")
@@ -28,6 +33,8 @@ GUILD_HINTS = (("scout", "GUILD_SCOUT"), ("mage", "GUILD_MAGE"), ("ranger", "GUI
 WALL_TOP_WORDS = ("city wall", "town wall", "battlement", "battlements", "rampart", "ramparts", "parapet", "parapets", "wall walk", "wall-walk")
 EARTH_WALL_REGIONS = ("lorien",)
 EARTH_WALL_WORDS = ("wall", "walls", "bulwark", "bulwarks")
+RAIL_WORDS = ("balcony", "balconies", "balustrade", "balustrades", "railing", "railings")
+RAIL_OWN_WORDS = ("iron", "steel", "bronze", "wood", "wooden", "oak")
 WATCH_WORDS = ("outlook", "lookout", "look-out", "watchtower", "watch-tower", "watch post", "watchpost")
 WATCH_TIMBER = ("timber", "timbers", "log", "logs", "plank", "planks", "wooden", "boards", "thatch", "thatched", "poles", "hides")
 WATCH_CLOSED = ("window", "windows", "crenellations", "crenellated", "battlement", "battlements", "stone walls", "walls of stone", "enclosed",
@@ -181,6 +188,17 @@ def side_kind(patch, side):
     return str(kinds[SIDES[side]].get("kind", ""))
 
 
+def hand_rail(patch, side):
+    """The balustrade a hand set on `side` of a room (its `side_kinds` railing: the wall kits' `rail` its `make` names), "" for none."""
+    if side_kind(patch, side) != RAILING:
+        return ""
+    return str(patch["side_kinds"][SIDES[side]].get("make", ""))
+
+
+def hand_parapet(patch, side):
+    return side_kind(patch, side) == PARAPET and patch["side_kinds"][SIDES[side]].get("height") == "low"
+
+
 def sea_edge(w, rid, side):
     return side_kind(w.resolve(rid), side) == SEA_EDGE
 
@@ -290,6 +308,13 @@ def earth_wall_top(w, rid):
     if not place or w.overlay.region_of(w.catalogue, place) not in EARTH_WALL_REGIONS:
         return False
     return not is_indoor(w, rid) and not w.encloses(rid)
+
+
+def railed(w, rid):
+    if is_indoor(w, rid) or w.encloses(rid):
+        return False
+    said = [part for part in SENTENCE.split(text(w, rid).lower()) if words.names_word(part, RAIL_WORDS)]
+    return bool(said) and not any(words.names_word(part, RAIL_OWN_WORDS) for part in said)
 
 
 def watch_platform(w, rid):

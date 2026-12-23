@@ -2,7 +2,7 @@
  "active": {},
  "aliases": [],
  "briefs": [],
- "decision": null,
+ "decision": "not-needed",
  "family": "building",
  "id": "building:bree-east-gate-tower",
  "jobs": [],
@@ -27,14 +27,18 @@
    },
    "job": "storage/meshy/remesh-bree-east-gate-tower",
    "md5": "bd611196dab02458af1f376efd34e432",
-   "verdict": "accepted",
+   "retired": {
+    "when": "2026-12-23",
+    "why": "the user, 2026-12-23: \"One more remark about bree - this tower at the east gate, it has to go. I mean the old model we are using does not fit the city anymore. Can you check and replace it?\"; Bree's east gate is drawn by the house kit's own tower and guardhouse (tools/house_lab/gate_tower.py); the files stay installed, unused"
+   },
+   "verdict": "rejected",
    "when": "2026-10-10",
    "why": "Remeshed from the original download in place of the local decimation (the user: \"The models look so-so. Have you used meshy to downscale polygons?\"): one closed shell instead of hundreds of loose patches."
   }
  ],
  "pictures": [],
  "prompts": [],
- "status": "installed",
+ "status": "not-needed",
  "subject": {
   "db": "hand"
  }

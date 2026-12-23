@@ -47,13 +47,6 @@ const SOIL_SEED: int = 231
 const SOIL_FREQUENCY: float = 0.008
 const BODY_LOOK: Dictionary = {"daylight": 1.0, "body": 1.0}
 
-## How far over the shown storey's floor (its storey * level_height) the land of a higher storey may stand (make()): a little. A room of a
-## storey over the body's is cut whole, whatever its floor, so the land it stands for is cut at the shown storey's floor: the ground round the
-## body lies level with its storey (half a storey over it left a bank round the courtyard of 13351, Ost-in-Edhil). A little over the floor,
-## not in its plane: the world's land under the instance (MapWindow's world terrain) can lie at that very floor, and flush with it the two
-## flickered (at 13351 the world's paved ruins, at the floor of storey -1; cut under it they showed as a paved square past the rooms).
-const CUT_RISE: float = 0.15
-
 ## The window coordinate of a point's left edge (column `i`) and top edge (row `j`).
 static func window_x(land: Dictionary, per: int, origin: Vector3i, i: int) -> float:
 	return (float(land["west"]) + float(i) / per - 0.5 - origin.x) * Grid.SIZE
@@ -89,7 +82,7 @@ static func make(land: FrameLandFile, frame: StringName, origin: Vector3i, groun
 	var families: Array = header.get("families", [])
 	var count: int = int(e["count"])
 	var at: int = int(e["offset"])
-	var cut: float = cut_level(header, shown) - lift
+	var cut: float = FrameLandFile.cut_level(header, shown) - lift
 	var kinds := land.kinds_on(frame, shown)
 	FrameLandFile.as_rock(kinds)
 	var sockets := PackedByteArray()
@@ -339,7 +332,7 @@ static func drawn_heights(land: FrameLandFile, frame: StringName, origin: Vector
 	var count: int = int(e["count"])
 	var at: int = int(e["offset"])
 	heights.resize(count)
-	var cut: float = cut_level(header, shown) - lift
+	var cut: float = FrameLandFile.cut_level(header, shown) - lift
 	var storeys: int = at + 5 * count
 	var kinds := at + 2 * count
 	var room_offset := SurfaceRank.offset(SurfaceRank.Layer.FRAME_LAND)
@@ -593,10 +586,6 @@ static func border_sea(e: Dictionary, kinds: PackedByteArray, waters: PackedByte
 	var k: int = [t, (deep - 1) * wide + t, t * wide, t * wide + wide - 1][side]
 	var w: int = waters[k]
 	return w if w != 0 and kinds[k] != ROCK and water_kind(e, w) == "sea" else 0
-
-## The level the land of a storey over `shown` is cut at, in the frame's units: the shown storey's floor and CUT_RISE.
-static func cut_level(header: Dictionary, shown: int) -> float:
-	return float(shown) * float(header.get("level_height", Grid.LEVEL_HEIGHT)) + CUT_RISE
 
 ## Whether body `id`'s sheet is drawn with storey `shown` shown: a body of that storey or under it, or one whose level is under the cut
 ## (`cut`, the frame's units).

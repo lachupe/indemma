@@ -307,8 +307,10 @@ class Memo:
         from bake.side_pieces import side_bodies as sb, side_canopy as cn, side_pieces as sp
         world, ground = c.world, c.ground
         from bake.side_pieces import side_kits as sk
+        from bake.edges import doorway_openings
         from bake.room_rules import aloft_tree
         extra = {"found.aloft": set(cn.aloft_rooms()), "found.model_sides": set(sb.model_sides()), "kit_table": [dict(sk.TABLE)],
+                 "model_floors": [doorway_openings.document().get("floors", {})],
                  "tree_model": [aloft_tree.model_now(), sorted(aloft_tree.kept_areas())]}
         wtiles, glob, names = world_pieces(world, extra)
         glob = sign(canon({"tables": glob, "box": [ground.west, ground.north, ground.wide, ground.deep, ground.per],

@@ -76,6 +76,7 @@ INPUTS = {
     "data/floor_kinds.json": "planes",                     # bake/rooms/room_floors.py: the table of the floors the game has a texture for
     "data/overlays/readings_water.json": "solve",
     "data/overlays/rock_hand.json": "planes",
+    "data/overlays/frame_sides_hand.json": "planes",
     "data/vocab/cover_areas.json": "planes",
     "data/vocab/desolation_words.json": "fine_field",
     "data/props/hobbit_holes.json": "planes",

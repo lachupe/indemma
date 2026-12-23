@@ -81,8 +81,23 @@ static func framed(catalogue: Object, kind: String) -> Array:
 static func side_concealed(catalogue: MapCatalogue, id: String, direction: String) -> bool:
 	return catalogue != null and catalogue.discovering() and catalogue.side_concealed(side_row(catalogue, id, direction))
 
+static func conceals(face: Dictionary) -> bool:
+	return TypedRead.flag(face, "secret") and TypedRead.flag(face, "covered")
+
 static func shuts(row: Dictionary) -> bool:
 	return "closed" in TypedRead.arr(row, "states")
+
+static func hangs_own_gate(row: Dictionary, f: String) -> bool:
+	return TypedRead.dict(TypedRead.dict(TypedRead.dict(row, "leaf"), "hung"), "stands").has(f)
+
+static func side_hangs_own_gate(catalogue: Object, id: String, direction: String) -> bool:
+	var row: Dictionary = side_row(catalogue, id, direction)
+	var faces: Dictionary = TypedRead.dict(row, "faces")
+	for f: String in faces:
+		var face: Dictionary = TypedRead.dict(faces, f)
+		if face.get("room") == id and face.get("dir") == direction:
+			return hangs_own_gate(row, f)
+	return false
 
 static func forget(catalogue: Object) -> void:
 	if catalogue != null and catalogue.has_meta(HELD):

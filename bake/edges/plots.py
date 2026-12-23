@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import hashlib
+import math
 import os
 from dataclasses import dataclass, field, replace
 
@@ -326,22 +327,81 @@ def cells_in(rows, members, size=()):
     return {room: (x - west, y - south) for room, (x, y) in found.items()}
 
 
+STEP = {"north": (0, 1), "east": (1, 0), "south": (0, -1), "west": (-1, 0)}
+
+
+def row_cell(row):
+    return math.floor(row[0] + row[2] / 2 + 0.5), math.floor(row[1] + row[3] / 2 + 0.5)
+
+
+def legend_cell(frames, home_frame, room=""):
+    held = frames.get(home_frame) or {}
+    front = held.get("front") or {}
+    front_room, side = str(front.get("room", "")), str(front.get("dir", ""))
+    room = room or str(held.get("entrance", ""))
+    if not front_room or side not in STEP or room not in held.get("rooms", {}):
+        return "", []
+    parent = next((name for name, frame in frames.items() if front_room in frame.get("rooms", {})), "")
+    if not parent:
+        return "", []
+    front_cell = row_cell(frames[parent]["rooms"][front_room])
+    dx, dy = STEP[side]
+    template = held["rooms"][room]
+    return parent, [front_cell[0] + dx - 0.5, front_cell[1] + dy - 0.5, 1.0, 1.0, *template[4:8], "roofed", *template[9:]]
+
+
+def legend_rows(frames, houses=()):
+    found = {}
+    for house in houses:
+        if house.get("legend"):
+            parent, row = legend_cell(frames, house["legend"]["frame"], house["rooms"][0])
+            if row:
+                found.setdefault(parent, {})[house["rooms"][0]] = row
+    for name, frame in frames.items():
+        room = str(frame.get("entrance", ""))
+        if room:
+            parent, row = legend_cell(frames, name, room)
+            if row:
+                found.setdefault(parent, {})[room] = row
+    return found
+
+
+def home_frame_of(frames, rooms):
+    return next((name for name, frame in frames.items()
+                 if frame.get("kind") == "legendhome" and all(room in frame.get("rooms", {}) for room in rooms)), "")
+
+
 def table(houses, frames, sides):
+    legends = [house for house in houses if house.get("legend")]
     by_frame, by_room = {}, {}
-    for house in sorted(houses, key=lambda one: one["key"]):
+    for house in sorted((house for house in houses if not house.get("legend")), key=lambda one: one["key"]):
         by_frame.setdefault(next(name for name, frame in frames.items() if house["rooms"][0] in frame["rooms"]), []).append(house)
+    for house in legends:
+        parent, row = legend_cell(frames, house["legend"]["frame"], house["rooms"][0])
+        if not row:
+            raise NoPlot("the legend home %s lies in no town frame of its front" % house["rooms"][0])
+        by_frame.setdefault(parent, []).append(house)
+    legend_cells = legend_rows(frames, legends)
     for row in sides:
         for face in row["faces"].values():
             by_room.setdefault(face["room"], {})[row["key"]] = row
     out = []
     wall_top = float(folk.size_of("")["storey"])
     for frame, own in sorted(by_frame.items()):
+        own = sorted(own, key=lambda one: one["key"])
         stacked = {room for house in own for room in house.get("over_or_under", ())}
+        here = legend_cells.get(frame, {})
         rows = {room: row for room, row in frames[frame]["rooms"].items() if room not in stacked}
+        rows.update(here)
+        town_rows = dict(frames[frame]["rooms"])
+        town_rows.update(here)
         around, look = surrounded(rows, [house["rooms"] for house in own]), looks(rows, own)
         for house in own:
             members = house["rooms"]
-            beside = [row for key, row in sorted({key: row for room in members for key, row in by_room.get(room, {}).items()}.items())]
+            legend = house.get("legend")
+            inside = set(frames[legend["frame"]].get("rooms", {})) - set(members) if legend else set()
+            beside = [row for key, row in sorted({key: row for room in members for key, row in by_room.get(room, {}).items()}.items())
+                      if not any(face["room"] in inside for face in row["faces"].values())]
             ways, hidden = ways_of(beside, members), ways_of(beside, members, hidden=True)
             size = tile_of(rows, members)
             cells, spans = cells_in(rows, members, size), spans_in(rows, members, size)
@@ -354,7 +414,7 @@ def table(houses, frames, sides):
                         {cells[room]: set(SIDES) if room in dark else plots_beside.closed_sides(rows, room, members) for room in members},
                         (cells[front["room"]], front["side"], front["board"]) if front else (), {cells[room]: span for room, span in spans.items()},
                         {cells[room]: hidden[room] for room in members if room in hidden}, (cells[behind["room"]], behind["side"], behind["board"]) if behind else (),
-                        higher=plots_beside.higher_sides(frames[frame]["rooms"], members, wall_top, set(house.get("over_or_under", ()))), roof=roof_mark(house.get("roof", ""), house["key"]))
+                        higher=plots_beside.higher_sides(town_rows, members, wall_top, set(house.get("over_or_under", ()))), roof=roof_mark(house.get("roof", ""), house["key"]))
             if shut(beside, members):
                 plot = replace(plot, painted=painted_side(house["key"], plot, [(cells[room], side) for room, side in plots_beside.open_walls(rows, members)]))
             out.append({"rooms": members, "design": plot.name, **({"key": house["key"]} if plot.painted else {})})

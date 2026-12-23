@@ -56,7 +56,7 @@ class World:
 
     def resolve(self, rid):
         from bake.room_rules.room_facts import reads
-        return reads.memo(self._looks, rid, lambda: look.resolve(self.catalogue, self.overlay, self.people, self.floors, rid))
+        return reads.memo(self._looks, rid, lambda: look.resolve(self.catalogue, self.overlay, self.people, self.floors, self.sky, rid))
 
     def room_props(self, rid):
         return [name for name, _ in self.room_items(rid)]
