@@ -16,7 +16,7 @@ work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 export XDG_DATA_HOME="$work"
 map="$(python3 tools/store_paths.py map)"
-tools/godot_slot.sh ./run.sh --headless --script tools/layout_reference_dump.gd -- --map="$map" --out="$out/layout.json" || exit 3
+tools/godot_slot.sh ./run.sh --headless --script tools/layout_reference_dump.gd -- --map="$map" --shipped --out="$out/layout.json" || exit 3
 args=(--layout="$out/layout.json" --out="$out/stops.json")
 [[ -n "$shard" ]] && args+=(--shard="$shard")
 [[ -n "$only" ]] && args+=(--only="$only")
