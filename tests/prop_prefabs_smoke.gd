@@ -8,6 +8,7 @@ func run() -> void:
 	check_signs_shared()
 	check_named_models()
 	check_glows()
+	check_tints()
 	PropPrefabs.choose(false)
 	end_test(0)
 
@@ -190,6 +191,30 @@ func point_box(view: Node3D) -> AABB:
 
 func same_box(a: AABB, b: AABB) -> bool:
 	return a.position.distance_to(b.position) < 0.01 and a.end.distance_to(b.end) < 0.01
+
+class MaterialErrors extends Logger:
+	var count: int = 0
+
+	func _log_error(_function: String, _file: String, _line: int, code: String, _rationale: String, _editor_notify: bool,
+			_error_type: int, _script_backtraces: Array[ScriptBacktrace]) -> void:
+		count += int(code.contains("material"))
+
+func check_tints() -> void:
+	var model := BoxMesh.new()
+	model.material = StandardMaterial3D.new()
+	var errors := MaterialErrors.new()
+	OS.add_logger(errors)
+	var worn: Array[Material] = []
+	for look: String in ["copper", "copper", "gold"]:
+		var view := RoomObjectView.new()
+		view.model = model
+		PropPrefabs.build(view, "crystals", look)
+		worn.append(drawn(view)[0].get_surface_override_material(0))
+		view.free()
+	OS.remove_logger(errors)
+	check(worn[0] != null and worn[0] == worn[1] and worn[1] != worn[2], "props of a tint share one tinted material")
+	check((worn[0] as StandardMaterial3D).albedo_color.is_equal_approx(ObjectVariety.ORE_TONES["copper"]), "which has the tint")
+	check(errors.count == 0, "a tinted prop never drawn goes without an error: %d" % errors.count)
 
 func check_glows() -> void:
 	var fires: Array[FireView] = [FireView.new(), FireView.new()]
