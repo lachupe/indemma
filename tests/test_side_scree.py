@@ -56,7 +56,7 @@ class Compose(unittest.TestCase):
                                    [sc_closed(r, s) for r in rooms for s in ("north", "south")]])
         self.assertTrue(all("fine_open" not in r or r["fine_open"] == "drystone_wall" for r in plain["sides"].values()))
 
-    def test_a_level_ridge_side_lays_its_own_kind_and_a_rise_keeps_the_scree(self):
+    def test_a_level_ridge_side_lays_its_own_kind_and_a_rise_has_the_scree_at_its_foot(self):
         rooms = {"g%d" % x: {"x": x, "y": 0, "z": 0, "terrain": "FIELD", "region": "r", "floor": 10.0, "text": ""} for x in range(4)}
         edges = [dict(sc_closed(r, "north"), coarse="ridge:x") for r in rooms] + [sc_closed(r, "south") for r in rooms]
         world = pw.make_world(rooms)
@@ -66,7 +66,7 @@ class Compose(unittest.TestCase):
                "runs": composed["runs"]}
         for ground, want in ((flat_ground(), "drystone_wall"), (land(lambda X, Y: 10.0 + 0.8 * np.clip(Y - 8.0, 0.0, None)), "scree")):
             result = sp.run(world, edges, doc, ground)
-            kinds = {p.kind for k, ps in result["pieces"].items() if k.endswith("north|") for p in ps if p.role in ("core", "hero")}
+            kinds = {p.kind for k, ps in result["pieces"].items() if k.endswith("north|") for p in ps}
             self.assertIn(want, kinds, want)
 
 

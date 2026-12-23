@@ -792,7 +792,7 @@ def extras(map_path, edges_table, floors, overlays_dir, out_dir):
     import copy
     from bake.inputs.spaces import land_floors
     table = copy.deepcopy(edges_table() if callable(edges_table) else edges_table)
-    world = load_world(map_path, floors, overlays_dir, table.get("world"), out_dir)
+    world = load_world(map_path, floors, overlays_dir, table.get("world"), landform_field.hill_of(out_dir))
     from bake.sockets import gem_fronts
     gem_fronts.apply(table["edges"], gem_fronts.hand_fronts(map_path))
     result = plan(world, table["edges"])
@@ -820,11 +820,15 @@ def write_marked(table, path):
 MARKS = ("coarse", "coarse_why")
 
 
-def carry_marks(base_edges, edges):
-    """The base's coarse marks on every closed record of `edges` whose key the base has closed (a preview that does not bake the land
-    keeps the shipped land and its bodies; a new closed edge has none: the side pass composes it fine). Returns the number marked."""
-    marks = {record["key"]: {k: record[k] for k in MARKS if k in record} for record in base_edges
-             if record.get("kind") == "closed" and any(k in record for k in MARKS)}
+def marks_of(edges):
+    """{edge key: its coarse marks} of the closed records of `edges` that carry any."""
+    return {record["key"]: {k: record[k] for k in MARKS if k in record} for record in edges
+            if record.get("kind") == "closed" and any(k in record for k in MARKS)}
+
+
+def lay_marks(edges, marks):
+    """marks_of()'s `marks` on every closed record of `edges` they name (step 7 lays the land's marks on the answered table, a preview that does
+    not bake the land the shipped ones; a new closed edge has none: the side pass composes it fine). Returns the number marked."""
     n = 0
     for record in edges:
         for k in MARKS:
@@ -850,7 +854,7 @@ def carry(argv):
     except (OSError, ValueError) as error:
         print("coarse_bodies carry: %s" % error, file=sys.stderr)
         return 2
-    n = carry_marks(base["edges"], table["edges"])
+    n = lay_marks(table["edges"], marks_of(base["edges"]))
     write_marked(table, out)
     print("coarse_bodies carry: the coarse marks of %d closed edges carried from %s into %s" % (n, base_path, out))
     return 0
@@ -873,7 +877,7 @@ def main(argv=None):
     with open(args.heights, encoding="utf-8") as handle:
         floors = {rid: r["floor"] for rid, r in json.load(handle)["rooms"].items()}
     table = read_edges(args.edges)
-    world = load_world(args.map, floors, args.overlays, table.get("world"), os.path.dirname(os.path.abspath(args.edges)))
+    world = load_world(args.map, floors, args.overlays, table.get("world"), landform_field.hill_of(os.path.dirname(os.path.abspath(args.edges))))
     result = plan(world, table["edges"])
     text = report_text(result, table["edges"])
     print(text)
@@ -889,7 +893,7 @@ def main(argv=None):
 
 def coarse_plan(map_path, edges_table, floors, overlays_dir, out_dir, edges_digest):
     """extras() (world_bake.fine_field_stage), kept: masses.json and the marked edges.json.gz written into `out_dir`, (ridge
-    records, report) returned. Stage 2 plans on stage 1's floors: read back."""
+    records, report) returned."""
     return call_cache.kept("coarse_bodies", [floors, edges_digest],
                            [map_path] + call_cache.files_under(overlays_dir) + landform_field.land_files(out_dir),
                            [os.path.join(out_dir, "masses.json"), os.path.join(out_dir, "edges.json.gz")],

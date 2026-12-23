@@ -12,7 +12,7 @@ func run() -> void:
 	end_test(0)
 
 func check_kinds() -> void:
-	var kinds: Dictionary = PropNames.kinds()
+	var kinds: Dictionary = PropNames.kind_rows()
 	var tried: int = 0
 	var whole: int = 0
 	for name: String in kinds:
@@ -80,7 +80,7 @@ func check_warnings() -> void:
 
 func trade_sign(emblem: String) -> Node3D:
 	var group := Node3D.new()
-	MapProps.place(group, TypedRead.dict_of(PropNames.kinds()["sign_trade"]), emblem, {"position": Vector3.ZERO, "yaw": 0.0}, null)
+	MapProps.place(group, TypedRead.dict_of(PropNames.kind_row("sign_trade")), emblem, {"position": Vector3.ZERO, "yaw": 0.0}, null)
 	return group
 
 func check_signs_shared() -> void:
@@ -135,7 +135,7 @@ func piece_model(spec: Dictionary) -> String:
 func check_named_models() -> void:
 	if not NatureKit.available():
 		return
-	var kinds: Dictionary = PropNames.kinds()
+	var kinds: Dictionary = PropNames.kind_rows()
 	var names: Array[String] = []
 	var own_models: int = 0
 	for kind: String in kinds:

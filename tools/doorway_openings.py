@@ -44,9 +44,9 @@ THROAT_ROWS = 5
 THROAT_FOOT = 0.3
 # The leaf models (WallKitRule's own_leaf / named_leaves / TIMBER_GATE_LEAF / IRON_GATE_LEAF, and CaveKit.door_leaf(): the "door" node of the
 # worked-stone pack's gate-door): file under assets/ (no extension) -> the node measured ("" the whole model).
-LEAF_PATTERNS = ("wallkits/*/*leaf*.glb",)
+LEAF_PATTERNS = ("wallkits/*/*leaf*.glb", "house_parts/*/*leaf*.glb")
 LEAF_NODES = {"dungeonkit/gate-door": "door"}
-KIT_PATTERNS = ("wallkits/*/gate*.glb", "props/meshy-desolation-models/Ruin_Doorway_*.glb")
+KIT_PATTERNS = ("wallkits/*/gate*.glb", "house_parts/*/gate*.glb", "props/meshy-desolation-models/Ruin_Doorway_*.glb")
 
 
 def patterns():

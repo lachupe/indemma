@@ -489,12 +489,16 @@ def main():
     parser.add_argument("--out", required=True)
     parser.add_argument("--part", action="append", choices=sorted(PARTS))
     args = parser.parse_args(argv)
-    os.makedirs(args.out, exist_ok=True)
-    for name in args.part or PARTS:
+    write(args.out, args.part or list(PARTS), PARTS)
+
+
+def write(folder, names, parts):
+    os.makedirs(folder, exist_ok=True)
+    for name in names:
         bpy.ops.wm.read_factory_settings(use_empty=True)
-        part = PARTS[name]()
+        part = parts[name]()
         object_of(part)
-        path = os.path.join(args.out, name + ".glb")
+        path = os.path.join(folder, name + ".glb")
         bpy.ops.export_scene.gltf(filepath=path, export_format="GLB", export_apply=True, export_yup=True, export_materials="EXPORT",
                                   export_vertex_color="ACTIVE", export_all_vertex_colors=False, export_active_vertex_color_when_no_material=True, export_animations=False)
         print("house_parts: %s %d triangles" % (name, part.triangles()))

@@ -28,6 +28,14 @@ demo_looks_smoke fast
 demo_studio_smoke fast
 doors_smoke fast
 doorway_openings_smoke fast
+hidden_house_side_smoke fast
+unknown_house_smoke fast
+house_ways_smoke fast
+closed_bays_smoke fast
+painted_arch_smoke fast
+joined_walls_smoke fast
+untold_sides_smoke fast
+known_house_smoke fast
 outdoor_doors_smoke fast
 exit_marks_smoke fast
 death_post_smoke fast
@@ -302,8 +310,7 @@ zones_smoke fast
 mob_notes_smoke fast
 hud_resize_smoke fast
 room_window_interaction_smoke fast
-# parked 2026-12-22 (the user, 19:25, on bake1300's three reds: "Land anyway"; fixed in the next bake, then back to map): real fault: Tharbad sentry house 93651 stands on the river bed (Bake/House kit)
-height_invariants_smoke parked
+height_invariants_smoke map
 ways_ends_smoke map
 float_smoke map own timeout=600 -- --quads=1000
 float_smoke@full nightly timeout=1800
@@ -313,6 +320,7 @@ path_marker_drape_smoke fast
 inside_front_smoke fast
 opening_record_smoke fast
 mouth_approach_smoke fast
+gate_tower_smoke fast
 placement_contract_smoke map own timeout=2400 -- --random=10
 placement_contract_smoke@full nightly timeout=2400 -- --random=300
 borders_smoke map timeout=1200
@@ -331,6 +339,7 @@ selection_target_smoke fast
 group_asks_smoke fast
 height_story_smoke fast
 storey_rule_smoke fast
+storey_slot_smoke fast
 vocab_parity_smoke fast
 bake_folder_smoke fast own
 fall_rule_smoke fast
@@ -598,8 +607,7 @@ sky_parity_smoke fast
 map_seed_smoke fast
 folk_sizes_smoke fast
 building_front_row_smoke fast
-# parked 2026-12-22 (the user, 19:25, on bake1300's three reds: "Land anyway"; fixed in the next bake, then back to map): test fault: secret gate 3373|3855 now carries House kit's portcullis (Bake)
-way_object_rows_smoke parked
+way_object_rows_smoke map
 launcher_chunks_smoke fast
 course_heights_smoke fast
 tree_heights_smoke fast
@@ -766,7 +774,8 @@ way_markers_smoke fast
 tree_kit_switch_smoke map
 house_lab_town_smoke fast
 house_lab_looks_smoke fast
-room_windows_smoke map timeout=900
+# parked 2026-12-23 (the user, ~11:15, on bake2's one red: "Land anyway (Recommended)"; back to map when Bake's group perf/bake-153-heights-step-1223 lands): real fault: the bake rounds room rectangles and scales to 0.001 in the edge table, so walls of 117677:west|120172:east, 117725:east|120173:west and 1699:north are 1-1.6 cm short of their stretch (Bake)
+room_windows_smoke parked timeout=900
 side_kit_lining_smoke fast
 auto_display_smoke fast
 side_door_frame_smoke fast
@@ -805,14 +814,22 @@ transcript_key_smoke fast
 frame_shore_smoke fast
 house_furniture_smoke fast
 house_roof_detail_smoke fast
+named_trees_smoke map
 house_parts_smoke fast own
-# parked 2026-12-22 (the user, 19:25, on bake1300's three reds: "Land anyway"; fixed in the next bake, then back to map): first real run: small Bree loses homes 117718, 119723 where two plots overlap (House kit)
-small_town_smoke parked
+small_town_smoke map
 overlay_disk_guard_smoke fast
 client_scripts_smoke fast
 crowd_wells_smoke fast
 fight_wells_smoke fast
+plot_house_smoke fast
+village_lids_smoke fast
+lids_ahead_smoke fast
+covered_house_lids_smoke map
+kit_stair_smoke fast
+covered_side_leaf_smoke fast
+ledge_points_smoke fast
 inspector_smoke fast
 client_port_smoke fast
 mmapper_commands_smoke fast
 body_ties_worker_smoke fast
+broken_roof_board_smoke fast

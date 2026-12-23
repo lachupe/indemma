@@ -231,9 +231,7 @@ func room_files(id: String) -> PackedStringArray:
 		var kind: String = PropNames.kind_of(name)
 		if not _kind_pieces.has(kind):
 			var of_kind: Dictionary[String, bool] = {}
-			var spec: Variant = PropNames.kinds().get(kind, {})
-			if spec is Dictionary:
-				gather(spec, of_kind, 0)
+			gather(PropNames.kind_row(kind), of_kind, 0)
 			_kind_pieces[kind] = of_kind.keys()
 		for piece: String in _kind_pieces[kind]:
 			pieces[piece] = true

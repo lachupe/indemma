@@ -188,7 +188,7 @@ class Keys(unittest.TestCase):
         pc.global_planes.update({"1": (7.4, 0.0, 0.0), "3": (2.0, 0.0, 0.0)})
         coarse = np.zeros((SHAPE[0] // 4, SHAPE[1] // 4), np.float32)
         rects = {i: {"rect": (r["x"] - 0.5, r["y"] - 0.5, 1.0, 1.0)} for i, r in self.rooms.items()}
-        kept = planes_keep.PieceKeep("planes.world", None, os.path.join(self.tmp.name, "s%d" % self.runs), TILES, BOX, lambda line: None, pc,
+        kept = planes_keep.PieceKeep("planes.land", os.path.join(self.tmp.name, "s%d" % self.runs), TILES, BOX, lambda line: None, pc,
                                      {"map": rects, "coarse": coarse, "box": BOX}, {}, self.world, {"up_land": types.SimpleNamespace(coarse=coarse)},
                                      store=self.store)
         solved = set()

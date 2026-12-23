@@ -35,14 +35,14 @@ class Records(unittest.TestCase):
         self.store.close()
         self.tmp.cleanup()
 
-    def run_once(self, step="s", code="k", base=None, rooms=None, ctx=None, tile_in=None):
-        with codes(dict.fromkeys([step] + ([base] if base else []), code)):
-            rec = TileRecords(step, base=base, store=self.store)
+    def run_once(self, step="s", code="k", rooms=None, ctx=None, tile_in=None):
+        with codes({step: code}):
+            rec = TileRecords(step, store=self.store)
         rooms = self.rooms if rooms is None else rooms
         dirty = rec.plan(TILES, rooms=rooms, ctx=ctx or {"box": "1"}, tile_in=tile_in or self.tile_in, meets=meets,
                          room_rect=lambda r: [tuple(x["_rect"]) for x in (rooms.get(r), rec.prev["room"].get(r)) if x])
         replayed = {t: rec.replay_bytes(t) for t in TILES if t not in dirty}
-        outcomes = {t: (b"out-" + t.encode()) if t in dirty else (None if rec.source == step else replayed[t]) for t in TILES}
+        outcomes = {t: (b"out-" + t.encode()) if t in dirty else None for t in TILES}
         rec.finish(outcomes)
         return dirty, replayed, rec
 
@@ -66,14 +66,6 @@ class Records(unittest.TestCase):
         self.assertEqual(self.run_once(ctx={"box": "2"})[0], set(TILES))
         self.assertEqual(self.run_once(ctx={"box": "2"}, tile_in=dict(self.tile_in, b={"w.land": "x"}))[0], {"b"})
         self.assertEqual(self.run_once(ctx={"box": "2"}, tile_in=dict(self.tile_in, b={"w.land": "x"}), code="k2")[0], set(TILES))
-
-    def test_base_step_stands_for_last_time(self):
-        self.run_once(step="planes.land")
-        dirty, replayed, _ = self.run_once(step="planes.world", base="planes.land")
-        self.assertEqual(dirty, set())
-        self.assertEqual(replayed["a"], b"out-a")
-        self.assertEqual(self.store.db.execute("SELECT by FROM piece WHERE kind='planes.world.tile' AND key='a'").fetchone()[0], "planes.world")
-        self.assertEqual(self.run_once(step="planes.world2", base="planes.land", code="k9")[0], set(TILES))
 
     def test_live_parts_checked_where_solved(self):
         self.run_once()

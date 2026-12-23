@@ -63,7 +63,7 @@ def pack_step(levels, drawn, store=None, say=print):
         replayed = [k for k in keys if k not in blobs]
         say("  far levels (pieces, %s): %s" % (PACKED, tile_pieces.summary(record, {names[k] for k in todo}, replayed)))
         outcomes = {names[k]: blobs[k] for k in todo}
-        outcomes.update({names[k]: None if record.source == PACKED else kept[names[k]] for k in replayed})
+        outcomes.update({names[k]: None for k in replayed})
         started = time.monotonic()
         record.finish(outcomes)
         say("  far levels: %d packed tiles kept in the store in %.1f s" % (len(todo), time.monotonic() - started))

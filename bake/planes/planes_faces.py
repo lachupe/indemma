@@ -243,26 +243,19 @@ def load_descs(map_path):
     return {r.id: (r.name, r.desc.replace("\n", " "), list(r.loadflags), []) for r in mapxml.rooms_of(map_path)}
 
 
-def load_today(keep, live=False):
-    """Today's world: (the fine land, water.json, the reaches' levels, the water runs), copies a tile may change. `live`: while kept
-    (keep.data), the kept land and water.json themselves, which write_world() patches (the stage's commit)."""
-    kept = keep.data
-    if live and kept is not None:
-        meta = _live_json(keep, "world.json")["height_fine"]
-        fine = _live_array(keep, meta["file"], meta["codec"], "<f2", (meta["height"], meta["width"]))
-        doc = _live_json(keep, "water.json")
-    else:
-        meta = world_json(keep, "world.json")["height_fine"]
-        if kept is not None and isinstance(kept.get(meta["file"]), np.ndarray):
-            fine = kept[meta["file"]].copy()
-        else:
-            fine = np.array(np.frombuffer(world_raw(keep, meta["file"], meta["codec"]), "<f2").reshape(meta["height"], meta["width"]))
-        doc = world_json(keep, "water.json")
+def load_today(keep):
+    """Today's world as a tile reads it: (the fine land, water.json, the reaches' levels, the water runs). While kept (keep.data) the land and
+    water.json are the live ones that write_world() patches, nothing copied: a tile reads its window out of them, and only its result changes the
+    world. The land and the runs are read only, so a tile that writes into them fails, in a process of its own as in the stage's. Asked once before
+    the tiles fork, it unpacks the land for all of them."""
+    meta = _live_json(keep, "world.json")["height_fine"]
+    fine = _live_array(keep, meta["file"], meta["codec"], "<f2", (meta["height"], meta["width"]))[:]
+    fine.flags.writeable = False
+    doc = _live_json(keep, "water.json")
     levels = np.zeros(len(doc["reaches"]) + 1, np.float32)
     for r in doc["reaches"]:
         levels[r["id"]] = r["level"]
-    runs = np.frombuffer(world_raw(keep, "water.bin", "zlib"), "<i4").reshape(-1, 4).copy()
-    return fine, doc, levels, runs
+    return fine, doc, levels, np.frombuffer(world_raw(keep, "water.bin", "zlib"), "<i4").reshape(-1, 4)
 
 
 def world_json(keep, name):
@@ -1495,7 +1488,7 @@ def write_world(pc, name, fine_today, wdoc, runs_today, results):
     reaches with their rooms, points, bbox and flow, their steps, the water rooms' reaches; today's runs and steps in the windows gone);
     classes.bin's water channel from the new label; heights.json (the solved rooms' floors, their sides' kinds and flat cores from the new
     planes and faces, the bridges' decks in `fixed`); surface.json's plates (floor and tilt of the solved rooms, the decks); cuts.bin with no
-    cut in the windows; world.json's counts. ledges.json has no course in either window and stays as it is (the client plans the ways up)."""
+    cut in the windows; world.json's counts."""
     import zlib
     from compression import zstd
     folder = pc.world_out or os.path.join(pc.out, "world_" + name)

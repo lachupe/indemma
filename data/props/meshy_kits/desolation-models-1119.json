@@ -108,7 +108,7 @@
    "metallic": 0,
    "height": 1.15
   },
-  "11": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+  "11": {"target": [{"none": "the only piece of rules.json roof_timbers, written by hand (2026-12-22): what fell through a broken roof"}], 
    "name": "Timber_Debris_Heap",
    "piece": "timber_debris_heap",
    "what": "a heap of fallen roof timbers and rotten thatch, 3 m across; floor slab inside the corner removed, open at the bottom (drop_plate.py --plane, the user 2026-11-19)",

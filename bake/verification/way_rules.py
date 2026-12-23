@@ -343,7 +343,7 @@ def unstaged(row, cut=None, shells=(), free=None):
     for face in (out.get("faces") or {}).values():
         for field in ("wall", "cover", "flanks", "model"):
             face.pop(field, None)
-        for field in ("depth",) + (("width", "height") if cut else ()):
+        for field in ("depth", "near") + (("width", "height") if cut else ()):
             (face.get("window") or {}).pop(field, None)
         if face.get("frame") in shells and (face.get("window") or {}).get("at"):
             along = 1 if face.get("dir") in ("east", "west") else 0
@@ -351,6 +351,22 @@ def unstaged(row, cut=None, shells=(), free=None):
     if isinstance(out.get("leaf"), dict):
         for field in ("hinge", "opening") + (("size",) if cut else ()):
             out["leaf"].pop(field, None)
+    return out
+
+
+def door_parts(sides):
+    """{what is missing: [edge key and leaf]} of the ways through a side (way_records.sides()): a leaf with no wall on one of its faces, with
+    no frame, a door with no leaf."""
+    out = {"door leaves with no wall on a face": [], "door leaves with no frame": [], "doors with no leaf": []}
+    for key, row in sorted(sides.items()):
+        leaf = (row.get("leaf") or {}).get("kind") or "none"
+        if leaf == "none":
+            out["doors with no leaf"] += [key] if row.get("kind") == "door" else []
+            continue
+        if any((face.get("wall") or "none") == "none" for face in (row.get("faces") or {}).values()):
+            out["door leaves with no wall on a face"].append("%s %s" % (key, leaf))
+        if ((row.get("frame") or {}).get("kind") or "none") == "none":
+            out["door leaves with no frame"].append("%s %s" % (key, leaf))
     return out
 
 

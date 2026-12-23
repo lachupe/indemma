@@ -42,7 +42,7 @@ are listed separately below. None of these counts is a claim about a new release
 
 The last trial exposes 81 more shortfalls outside the original set. The actual bake also applies
 channel and silent room holds, walk clamps, area solves, hand statements and later floor changes.
-Read the step 10 `summit_floors` result after baking. It recomputes the highest surrounding ground
+Read the step 7y `summit_floors` result after baking. It recomputes the highest surrounding ground
 room, reports the final deficit with its earlier `summit_solve` record, and identifies new shortfalls or
 a changed limiting room. The 157 compiled summits without a ground core or floor in this snapshot
 are listed outside the 1,480. A missing floor is never a pass.

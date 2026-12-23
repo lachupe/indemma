@@ -11,7 +11,7 @@ import os
 import re
 import sys
 
-from bake.shared import vocab
+from bake.shared import side_key, vocab
 from bake.shared import paths as store_paths
 ROOT = store_paths.ROOT
 
@@ -50,7 +50,7 @@ def audit(rooms, sides):
     by_name, by_words = named_rooms(rooms)
     out = {"counts": {}}
     for tag, group in (("name", by_name), ("words", by_words)):
-        c = collections.Counter(category(v) for k, v in sides.items() if any(p.split(":")[0] in group for p in k.split("|") if p))
+        c = collections.Counter(category(v) for k, v in sides.items() if any(room in group for room in side_key.rooms_of(k)))
         total = sum(c.values()) or 1
         out[tag] = {k: round(n / total, 4) for k, n in sorted(c.items())}
         out["counts"][tag] = {"rooms": len(group), "sides": sum(c.values())}
@@ -64,7 +64,7 @@ def rough_in(rooms, sides, box):
     x0, x1, y0, y1 = box
     inside = {i for i, r in rooms.items() if x0 <= r["x"] <= x1 and y0 <= r["y"] <= y1}
     return sum(1 for k, v in sides.items() if not v.get("coarse") and v.get("blocker") in ROUGH
-               and any(p.split(":")[0] in inside for p in k.split("|") if p))
+               and any(room in inside for room in side_key.rooms_of(k)))
 
 
 def main():
