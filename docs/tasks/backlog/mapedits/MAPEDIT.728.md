@@ -91,3 +91,7 @@ Worker me-1201d, 2026-12-01: block B5 (an archway exit with no wall either side,
 ## Map-edit package 2026-12-21
 
 One part belongs to FIX.793; see its note of 2026-12-21.
+
+## Session 2026-12-23
+
+Cause: the gate side 5047 north is left bare by side_city.interface_keys() although hand line mapedit728-old-castle-ruin-walls names it (0 pieces in the baked data). Already fixed by 9a78ed4b4c (FIX.1548), on origin/test/next-bake-1223, not on main; no second change made. Trial of that one edge with the commit lays ruined walls both sides of the archway window; no picture. Views after a bake with it: 5048 side south, 5047 side north. Open: ruin walls about 2.1-2.4 high, may read low beside the gate.
