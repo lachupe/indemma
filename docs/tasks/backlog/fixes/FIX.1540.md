@@ -6,9 +6,12 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 implementers: ["Shader"]
 review: {"reviewer": "Shaders fresh reviewer", "model": "sonnet", "day": "2026-12-23", "sha": "7917ebb153c8", "verdict": "land", "check": ["view_modes_smoke"], "source": "storage topics/shaders-1221/1540-review.md round 2", "topic": {}, "recorded_by": "a0f3e61f-8aa3-52d3-afe6-f36ffda03312"}
+verification: {"test": "a high view left at 5000 comes back at 5000"}
+topic_plan: "self"
+fast_check: "tests/view_modes_smoke.gd"
+deep_check: "tests/instance_surround_smoke.gd"
 ---
 
 # FIX.1540 — A profile's high view farther out than 400 comes back at 400
