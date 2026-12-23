@@ -80,9 +80,9 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - [0203 — Outdoor up/down rooms that are truly stacked may sit on a storey](0203-outdoor-up-down-rooms-that-are-truly-stacked-may-sit-on-a-storey.md) · accepted · heights, layout
 - [0204 — Study results that touch only docs or unread files land directly as text](0204-study-results-that-touch-only-docs-or-unread-files-land-directly-as-te.md) · accepted · process, studies
 - [0206 — The Fable adviser role of ADR 0160 stands; an older "no Fable" note is void](0206-the-fable-adviser-role-of-adr-0160-stands.md) · accepted · process, agents
-- [0209 — The logo screen stays until a character is in; online Play waits until the world can run](0209-the-logo-screen-stays-until-a-character-is-in-online-play-waits-until.md) · accepted · start-up, release, ui, launcher
+- [0209 — The logo screen stays until a character is in; online Play waits until the world can run](0209-the-logo-screen-stays-until-a-character-is-in-online-play-waits-until.md) · accepted, revised in part by 0539 · start-up, release, ui, launcher
 - [0472 — Bake results live in one local piece store; a kept result is keyed by everything it read, and each kind has one writer](0472-bake-results-live-in-one-local-piece-store-a-kept-result-is-keyed-by-e.md) · accepted · bake, architecture, store, release
-- [0478 — Every shader kind a start can draw compiles before the player enters; a warm start is proven by its stamp](0478-every-shader-kind-a-start-can-draw-compiles-before-the-player-enters-a.md) · accepted, revised in part by 0527 and 0536 · start-up, render, shaders, perf, graphics
+- [0478 — Every shader kind a start can draw compiles before the player enters; a warm start is proven by its stamp](0478-every-shader-kind-a-start-can-draw-compiles-before-the-player-enters-a.md) · accepted, revised in part by 0527, 0536 and 0539 · start-up, render, shaders, perf, graphics
 - [0536 — The shader warm-up always runs before play; only the launcher turns it off](0536-the-shader-warm-up-always-runs-before-play-only-the-launcher-turns-it.md) · accepted · start-up, render, shaders, graphics
 - [0527 — Volumetric sky clouds are retired; the sky draws one flat cloud layer](0527-volumetric-sky-clouds-are-retired-the-sky-draws-one-flat-cloud-layer.md) · accepted · render, shaders, sky, graphics, perf
 - [0469 — Models, rooms and the minimap are ready before Play, and stay in memory](0469-models-rooms-and-the-minimap-are-ready-before-play-and-stay-in-memory.md) · accepted · memory, perf, streaming, start-up, hud
@@ -114,6 +114,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - [0428 — Rooms become baked chunks: every room's static parts made once, kept in RAM, a ring handed to the renderer; the live layer stays nodes](0428-rooms-become-baked-chunks-every-room-s-static-parts-made-once-kept-in.md) · accepted · bake, perf, streaming, rooms
 - [0457 — The library keeps every asset; a list in git says what ships; closed files never go public](0457-the-library-keeps-every-asset-a-list-in-git-says-what-ships-closed-fil.md) · accepted · store, release, tooling, models, assets
 - [0532 — The rooms stepped into next pass the window's queue up to their shell](0532-the-rooms-stepped-into-next-pass-the-window-s-queue-up-to-their-shell.md) · accepted · perf, streaming, rooms
+- [0539 — For now every way into MUME waits until the shaders are ready](0539-for-now-every-way-into-mume-waits-until-the-shaders-are-ready.md) · accepted · start-up, render, shaders, ui
 
 ## Land, layout and sides
 
@@ -384,7 +385,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **readings**: 0047, 0055, 0060, 0103, 0107, 0120, 0456, 0471, 0498, 0499
 - **references**: 0075, 0124
 - **release**: 0183, 0209, 0220, 0221, 0254, 0274, 0296, 0312, 0457, 0464, 0465, 0468, 0472, 0474, 0475, 0477, 0537
-- **render**: 0271, 0465, 0477, 0478, 0527, 0536
+- **render**: 0271, 0465, 0477, 0478, 0527, 0536, 0539
 - **rendering**: 0031, 0069, 0092, 0106, 0114, 0116, 0258, 0264, 0268, 0270, 0372, 0373, 0376, 0377, 0538
 - **repositories**: 0470, 0514
 - **requests**: 0438
@@ -398,7 +399,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **security**: 0468
 - **sessions**: 0365, 0448, 0455, 0507, 0509, 0510, 0512, 0516, 0519, 0533
 - **settings**: 0372, 0393, 0489, 0491
-- **shaders**: 0312, 0350, 0465, 0478, 0527, 0536
+- **shaders**: 0312, 0350, 0465, 0478, 0527, 0536, 0539
 - **sheet**: 0246
 - **sides**: 0003, 0041, 0050, 0135, 0311, 0331, 0499, 0505, 0531
 - **sight**: 0311
@@ -410,7 +411,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **special-places**: 0083, 0093, 0103, 0129, 0171, 0484, 0496, 0505
 - **spending**: 0484, 0485
 - **stabilize**: 0417
-- **start-up**: 0209, 0271, 0465, 0469, 0477, 0478, 0486, 0536
+- **start-up**: 0209, 0271, 0465, 0469, 0477, 0478, 0486, 0536, 0539
 - **store**: 0254, 0265, 0289, 0291, 0312, 0350, 0457, 0458, 0459, 0461, 0464, 0466, 0467, 0472, 0485
 - **streaming**: 0428, 0463, 0469, 0476, 0532
 - **studies**: 0204
@@ -425,7 +426,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **transcript**: 0433
 - **trees**: 0432, 0440, 0503
 - **tripo**: 0484
-- **ui**: 0011, 0113, 0116, 0165, 0184, 0191, 0209, 0213, 0227, 0246, 0250, 0276, 0347, 0381, 0393, 0438, 0480, 0481, 0483, 0486, 0488, 0489, 0491
+- **ui**: 0011, 0113, 0116, 0165, 0184, 0191, 0209, 0213, 0227, 0246, 0250, 0276, 0347, 0381, 0393, 0438, 0480, 0481, 0483, 0486, 0488, 0489, 0491, 0539
 - **variety**: 0331
 - **verification**: 0417
 - **verifier**: 0513

@@ -1,5 +1,5 @@
 # 0478 — Every shader kind a start can draw compiles before the player enters; a warm start is proven by its stamp
-Status: accepted, revised in part by 0527 and 0536
+Status: accepted, revised in part by 0527, 0536 and 0539
 Date: 2026-12-21   Decided by: the user (source decisions 2026-12-04 to 2026-12-17); the feature table by its session, from the user's words
 Tags: start-up, render, shaders, perf, graphics   Tickets: FEAT.422, FIX.821, PERF.18, PERF.126, PERF.132, PERF.133
 
@@ -55,8 +55,8 @@ Note: Accepted (merges six accepted decisions; no new rule).
 
 **Entry**
 11. Play opens once every other start step is done, and waits for compiling, not for a warm re-check: `ShaderWarmup.holds_play()` is true
-    while a start not proven warm runs its pass, false on a warm start. A typed `play NAME` and MMapper's own login are not held. Offline
-    never waits. A failed load ends the pass, so it never locks Play. (from 0242)
+    while a start not proven warm runs its pass, false on a warm start. The connection to MUME waits the same way for now, and with it a
+    typed `play NAME` and MMapper's own login (0539, which replaced "are not held"). Offline never waits. A failed load ends the pass, so it never locks Play. (from 0242)
 12. The loading panel never shows LET ME IN; every start waits for its warm-up (confirmed by the user, 2026-12-22; the code still lets a
     start proven warm in at once, item 11). Only the button is hidden: the let-in path stays, so
     showing it again is a one-line change and a new decision. (from 0429)

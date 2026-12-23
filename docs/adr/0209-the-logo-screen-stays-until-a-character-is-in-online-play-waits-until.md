@@ -1,5 +1,5 @@
 # 0209 — The logo screen stays until a character is in; online Play waits until the world can run
-Status: accepted
+Status: accepted, revised in part by 0539
 Date: 2026-12-01   Decided by: the user
 Tags: start-up, release, ui, launcher   Tickets: FEAT.422, FEAT.436, FEAT.441, FEAT.442, FEAT.424 (launcher)
 
@@ -34,7 +34,8 @@ enter where it rented or fled, in danger.
    and its shaders compile hidden behind it.
 3. **Online, Play waits until the world can run**: the held shader set compiled and the world around the character's
    last known room built (pre-filled). Until then the character select's Play [name] says how far ("Preparing the world
-   · 62 %"); logging in and the character list stay usable. Anything that would put a character in the game by itself
+   · 62 %"); logging in and the character list stay usable (for now
+   not while the shaders compile: the connection itself waits, 0539). Anything that would put a character in the game by itself
    waits the same way. **Offline play does not wait.**
 4. **The newcomer guide** (FEAT.442) runs on the logo screen during that wait: on the very first run it opens at once
    and is gone through before Play, the Data collection question last; on later runs its pages rotate as a slide show.
