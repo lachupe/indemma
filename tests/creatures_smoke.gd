@@ -327,11 +327,6 @@ func installed_checks() -> void:
 
 	check(str(catalogue.resolve("a black cat")["model"]).contains("/tripo/"), "a cat is the Tripo lynx until a cat is made")
 	check(str(catalogue.resolve("a lion")["model"]).get_file() == "Lion_Tripo.glb", "and a lion the lion's body (Tripo, 2026-10-09)")
-	# The bodies made in the models night (Meshy, 2026-10-09), each its kind's and within its triangle budget: a
-	# room may hold eight mobs and a view hundreds. None but
-	# the hobbit and the giant has a rig: they stand still. Since the same day the animals that move are Tripo's,
-	# rigged, each with every triangle it was made with (never cut, 2026-12-23): the rabbit, squirrel, mouse, snake, fish, songbird, crow, duck and swan;
-	# the beetle shares its entry with the slug, so both beetles stay in its pool.
 	for row: Array in [["a rabbit", "Rabbit_Tripo.glb", 3300], ["a red squirrel", "Squirrel_Tripo.glb", 3300], ["a viper", "Snake_Tripo.glb", 3300],
 			["a trout", "Fish_Tripo.glb", 3300], ["a sparrow", "Songbird_Tripo.glb", 3300], ["a black beetle", "Beetle_Tripo.glb", 3300],
 			["a slug", "Slug_Meshy.glb", 800], ["a fungus", "Fungus_Meshy.glb", 1200], ["a hobbit", "Hobbit_", 3300],

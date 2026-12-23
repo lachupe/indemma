@@ -4,7 +4,7 @@ Run headless, at low priority (never opens a window):
 
     $BLENDER_BIN -b --factory-startup -P tools/blender/tripo_body_clips.py -- \
         --rig rigged.glb --output assets/creatures/tripo/Crow_Tripo.glb --kind avian --height 0.45 \
-        [--walk anim-march.glb] [--size length] [--forward +X] [--texture 512]
+        [--walk anim-march.glb] [--size length] [--forward +X] [--texture 1024]
 
 What it does:
 1. Loads the rig (Tripo's "Icosphere" rig helper dropped), turns it to face Blender -Y (glTF +Z, as the Quaternius
@@ -52,7 +52,7 @@ def arguments():
     p.add_argument("--size", default="height", choices=["height", "length"])
     p.add_argument("--walk", default="", help="a Tripo animate_retarget GLB whose clip becomes Walk")
     p.add_argument("--forward", default="+X", help="the axis the Tripo model faces in Blender")
-    p.add_argument("--texture", type=int, default=512)
+    p.add_argument("--texture", type=int, default=1024)
     return p.parse_args(sys.argv[sys.argv.index("--") + 1:])
 
 
