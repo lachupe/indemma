@@ -6,7 +6,11 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "drawn_ground_smoke is green on the baked world: no point of the land is cut with nothing drawn (14 places with a model); tests/test_ground_owners.py holds the rule on the made-up map"}
+worker_size: "small"
+topic_plan: "self"
+fast_check: "python3 -m unittest tests.test_ground_owners tests.test_land_inputs"
+deep_check: "drawn_ground_smoke on the world of the next bake"
 ---
 
 # FIX.1541 — The land is cut under a room that a tree or tower model hides: nothing is drawn there (22618, the big oak)
