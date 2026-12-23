@@ -122,7 +122,9 @@ class Board(unittest.TestCase):
         self.assertIn(f"waiting for a bake (the next bake window: {window}): 2", text)
         self.assertIn("handed over fix/c @ aaaaaaaaaa [needs bake", text)
         page = status_page.landing_queue(data, NOW)
-        self.assertIn(f"next bake window {window}", page)
+        self.assertIn(f"window {window}", page)
+        self.assertLess(page.index("fix/b"), page.index('id="bake-queue"'))
+        self.assertGreater(page.index("fix/c"), page.index('id="bake-queue"'))
         self.assertIn('class="landing-kind needs-bake"', page)
         self.assertIn("Waiting to land · 4", page)
 

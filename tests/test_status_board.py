@@ -490,10 +490,11 @@ class Queue(unittest.TestCase):
     def test_exclusive_import_reserves_the_configured_capacity_despite_old_lock_files(self):
         with tempfile.TemporaryDirectory() as tmp, mock.patch.object(status_store, "git", return_value=mock.Mock(stdout=tmp)), \
                 mock.patch.object(status.subprocess, "run", return_value=mock.Mock(stdout="6")), \
-                mock.patch.object(status, "slot_ids", return_value=list(range(12))):
+                mock.patch.object(status, "slot_holds", return_value=dict.fromkeys(range(12), "1")):
             slots = status.slots_here()
             self.assertEqual(slots["held"], list(range(6)))
             self.assertEqual(slots["occupied"], 6)
+            self.assertEqual({holder["slot"] for holder in slots["holders"] if holder.get("exclusive")}, set(range(6)))
 
     def test_slots_count_held_work_locks_and_exclude_waiters_and_other_locks(self):
         with tempfile.TemporaryDirectory() as tmp:

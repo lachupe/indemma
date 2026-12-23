@@ -302,7 +302,7 @@ sent reads **you**.
 | Topics | the ticket table, the topics of docs/plan/goals.md by group, the ticket timelines and the focus view of each topic |
 | Messages | every message, note, question and response of the board, newest first, as threads (from → to, topic, about, ID, time; long ones open with "more"); your unread ones marked "new", with "Mark N read"; **New message** opens the send form in a window |
 | For you | questions from sessions (with an Answer button), each ticket at stage `user` with its pictures (click to enlarge; arrow keys, Esc), its hand-over note and Accept / Not yet; each ticket question or decision with its recommended option and You decide / Submit / Do not understand, let's talk; the blockers that wait on your input; your priority requests |
-| Landings | the ticket table; one queue of everything waiting to land (planned packages, hand-overs, those waiting for a bake, oldest first); the three machines, each with its stats, its slots and what holds them, what runs on it now and what waits on it (jobs queued there and runs waiting for a Godot slot); then what landed, per day and as a list with marks (the machine it landed on, branches, tickets, how long the package took from its first start, how often it failed and was resumed, pictures); branch activity and coordinator runs folded below |
+| Landings | the ticket table; two queues side by side: without a bake (planned no-bake packages, then hand-overs, oldest first) and the bake queue in two parts, *Next bake* (the packages the coordinator planned with a bake, `tools/status.py plan --bake`) and *Waiting* (bake hand-overs in no planned package); then the machines under *what is running where*, each with its stats, its slots and what holds them, what runs on it now and what waits on it (jobs queued there and runs waiting for a Godot slot); then what landed, per day and as a list with marks (the machine it landed on, branches, tickets, how long the package took from its first start, how often it failed and was resumed, pictures); branch activity and coordinator runs folded below |
 
 **Token usage** and **Play tests** are pages of their own. Token usage carries the same tabs (each opens that tab of
 the board) and **← Back to the board**, which returns to the tab you came from.
@@ -549,7 +549,7 @@ Matching tips appear once. Quiet means at least 24 hours without activity and gr
 Expand Worktrees with tracked edits for live machine snapshots. Check for untracked files separately before cleanup.
 
 **Landings** reads local jobs and Godot locks on live refresh and shows the five most recent completed slot runs.
-The scheduler reserves all configured slots for exclusive imports. Python bake steps can run with all Godot slots open.
+The scheduler reserves all configured slots for exclusive imports. A run that takes every slot also locks the slot files past the limit; the board counts slots up to the limit and names the holder of each from its lock. Python bake steps can run with all Godot slots open.
 A package reports its last confirmed step from the package logs. Passing the Godot checks can leave
 Python checks running. The package command allows a bake when needed and does not prove one ran.
 A successful handover check alone never creates a landing request ([Landings](#landings)).

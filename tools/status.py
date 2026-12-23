@@ -486,7 +486,19 @@ def command_of(pid: str) -> str:
     return " ".join(Path(word).name if word.startswith("/") else word for word in words if word)[:110]
 
 
+def age_of(pid: str) -> int:
+    try:
+        ticks = int(started(pid)) / os.sysconf("SC_CLK_TCK")
+        return max(0, int(float(Path("/proc/uptime").read_text().split()[0]) - ticks))
+    except (OSError, ValueError):
+        return 0
+
+
 def slot_ids(folder: Path, locks: str) -> list[int]:
+    return sorted(slot_holds(folder, locks))
+
+
+def slot_holds(folder: Path, locks: str) -> dict[int, str]:
     slots = {}
     for path in folder.glob("slot.*"):
         if not path.suffix[1:].isdigit():
@@ -496,17 +508,17 @@ def slot_ids(folder: Path, locks: str) -> list[int]:
         except OSError:
             continue
         slots[(os.major(file.st_dev), os.minor(file.st_dev), file.st_ino)] = int(path.suffix[1:])
-    held = set()
+    held = {}
     for line in locks.splitlines():
         words = line.split()
         if len(words) < 6 or words[1] != "FLOCK":
             continue
         try:
             major, minor, inode = words[5].split(":")
-            held.add((int(major, 16), int(minor, 16), int(inode)))
+            held[(int(major, 16), int(minor, 16), int(inode))] = words[4]
         except ValueError:
             continue
-    return sorted(slots[key] for key in slots.keys() & held)
+    return {slots[key]: held[key] for key in slots.keys() & held.keys()}
 
 
 def slot_occupancy(folder: Path, locks: str) -> int:
@@ -542,7 +554,8 @@ def slots_here() -> dict:
     except subprocess.TimeoutExpired:
         said = []
     holders, waits = [], []
-    held = slot_ids(folder, Path("/proc/locks").read_text())
+    holds = slot_holds(folder, Path("/proc/locks").read_text())
+    held = sorted(holds)
     limit = int(said[0]) if said and said[0].isdigit() else None
     now = store.now().timestamp()
     for charge in sorted(folder.glob("charge.*")):
@@ -557,8 +570,15 @@ def slots_here() -> dict:
             seconds = max(0, int(now - began))
             holders.append({"slot": int(charge.suffix[1:]), "minutes": seconds // 60, "seconds": seconds,
                             "gb": float(words[2]) if len(words) > 2 else 0.0, "what": slot_command(words[0])})
-    if limit and not holders and set(range(limit)).issubset(held):
-        held = list(range(limit))
+    charged = {holder["slot"] for holder in holders}
+    for index in held:
+        if index not in charged:
+            seconds = age_of(holds[index])
+            holders.append({"slot": index, "minutes": seconds // 60, "seconds": seconds, "gb": 0.0,
+                            "what": slot_command(holds[index]), "exclusive": True})
+    if limit:
+        held = [index for index in held if index < limit]
+        holders = [holder for holder in holders if holder["slot"] < limit]
     queue = folder / "queue"
     for ticket in queue.iterdir() if queue.is_dir() else []:
         try:

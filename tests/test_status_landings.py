@@ -214,6 +214,10 @@ class Plan(unittest.TestCase):
         for shown in (text, page):
             for expected in ("p · bake · 13:00 · 1 branch", "Caves", f"tip moved since: {TIP[:10]} (+1)"):
                 self.assertIn(expected, shown)
+        self.assertGreater(page.index("p · bake · 13:00"), page.index("Next bake · 1"))
+        plain = status_page.landing_queue(board(planned(3, "q", ("fix/a", MID))), NOW)
+        self.assertLess(plain.index("q · no bake"), plain.index('id="bake-queue"'))
+        self.assertIn("No bake package planned yet", plain)
 
     def test_a_planned_branch_shows_a_withdrawn_or_blocked_request(self):
         request, package = asked(5, f"PLEASE LAND fix/a @ {TIP}"), planned(4, "p", ("fix/a", TIP))

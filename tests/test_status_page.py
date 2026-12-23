@@ -136,6 +136,15 @@ class Page(unittest.TestCase):
         self.assertLess(text.index('id="landing"'), text.index('id="machine-board"'))
         self.assertLess(text.index('id="machine-board"'), text.index('id="landings"'))
 
+    def test_slots_held_past_the_limit_by_a_run_taking_every_slot_count_up_to_the_limit(self):
+        holders = [{"slot": i, "seconds": 60, "minutes": 1, "what": "run.sh --import", "exclusive": True} for i in range(6)]
+        machine = {"machine": "one", "slots": {"limit": 6, "occupied": 12, "held": list(range(12)), "holders": holders}}
+        view = status_page.slot_view(machine)
+        self.assertIn("0 open · 6 occupied", view)
+        self.assertEqual(view.count("Held for a run that takes every slot"), 6)
+        self.assertNotIn("Slot 7", view)
+        self.assertIn("6 of 6 slots", status_page.health({**machine, "at": "2026-12-09T11:59:00Z"}, NOW))
+
     def test_the_send_dialog_sits_outside_the_swapped_main(self):
         text = status_page.page(board(), NOW, token="t")
         self.assertLess(text.index("</main>"), text.index('<dialog class="send-dialog"'))

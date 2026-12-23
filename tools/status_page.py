@@ -249,6 +249,10 @@ summary { overflow-wrap: anywhere; }
 .track > div { margin: .3rem 0 .3rem .85rem; }
 .track .bar { display: inline-flex; width: 5rem; vertical-align: middle; }
 .queue-group + .queue-group { margin-top: .65rem; }
+.queues { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 28rem), 1fr)); gap: .8rem; align-items: start; margin: .6rem 0; }
+.queue { border: 1px solid var(--line); border-radius: 10px; padding: .6rem .8rem; min-width: 0; }
+.queue > h3 { margin: 0 0 .4rem; }
+.queue h4 { margin: .2rem 0 .3rem; }
 .queue-group h3 { margin-bottom: .25rem; }
 .queue-table th:first-child, .queue-table td:first-child { white-space: nowrap; }
 .queue-table td:last-child { overflow-wrap: anywhere; }
@@ -690,7 +694,7 @@ def health(one: dict, now: datetime.datetime) -> str:
     out += ['<div class="alert">⚠ memory low</div>'] if free is not None and free < MEMORY_LOW_GB else []
     out += ['<div class="alert">⚠ disk nearly full: clean up (skill indemma-cleanup)</div>'] if disk is not None and disk < DISK_LOW_GB else []
     slots = one.get("slots") or {}
-    limit, occupied = slots.get("limit"), slots.get("occupied")
+    limit, occupied = slot_use(slots)
     if (slots.get("waiting") and limit and occupied is not None and occupied < limit
             and slots.get("longest_wait", 0) >= STALL_MINUTES):
         out.append(f'<div class="alert">⚠ {slots["waiting"]} wait for a slot, the longest {slots["longest_wait"]} min, '
@@ -838,12 +842,17 @@ def duration(seconds):
     return f"{hours}h {minutes:02d}m"
 
 
+def slot_use(slots: dict) -> tuple[int | None, int | None]:
+    limit, used = slots.get("limit"), slots.get("occupied")
+    return limit, (min(used, limit) if limit is not None and used is not None else used)
+
+
 def slot_view(machine, waiters: bool = True):
     slots = machine.get("slots") or {}
-    limit, used = slots.get("limit"), slots.get("occupied")
+    limit, used = slot_use(slots)
     if limit is None or used is None:
         return '<p class="dim">Godot slot usage unavailable</p>'
-    held = slots.get("held", [])
+    held = [index for index in slots.get("held", []) if index < limit]
     holders = {h["slot"]: h for h in slots.get("holders", []) if "slot" in h}
     out = [f'<p><b>Godot · {max(0, limit-used)} open · {used} occupied</b> · {slots.get("waiting", 0)} waiting</p>']
     if "held" in slots:
@@ -853,8 +862,10 @@ def slot_view(machine, waiters: bool = True):
                 out.append(f'<div>Slot {index+1} · Open</div>')
                 continue
             holder = holders.get(index)
-            detail = (f'<span title="{e(holder["what"])}">{e(status_board.brief(holder["what"], 70))}</span> · {duration(holder["seconds"])} running' if holder
-                      else e(machine.get("package") or "Reserved · command unavailable"))
+            detail = (f'{"Held for a run that takes every slot · " if holder.get("exclusive") else ""}'
+                      f'<span title="{e(holder["what"])}">{e(status_board.brief(holder["what"], 70))}</span> · {duration(holder["seconds"])}'
+                      f'{" held" if holder.get("exclusive") else " running"}' if holder
+                      else e(machine.get("package") or "Held · the holder was not recorded"))
             out.append(f'<div class="occupied"><b>Slot {index+1} · Occupied</b><br>{detail}</div>')
         out.append("</div>")
     if slots.get("recent"):
@@ -917,7 +928,7 @@ def busy_row(board: dict, one: dict, part: str) -> str:
 
 
 def machine_board(board: dict, now: datetime.datetime, found: dict) -> str:
-    out = ['<section id="machine-board"><div class="section-head"><h2>Machines</h2>'
+    out = ['<section id="machine-board"><div class="section-head"><h2>Machines · what is running where</h2>'
            '<span class="dim">Only Godot work takes slots. A bake can run other steps with all slots open.</span></div><div class="machine-board">']
     here = status_store.machine()
     for one in board["machines"]:
@@ -1075,15 +1086,21 @@ def ticket_page(board: dict, ident: str, read=None) -> bytes | None:
 def landing_queue(board: dict, now: datetime.datetime, found: dict | None = None) -> str:
     found = status_board.queue(board, now) if found is None else found
     places = status_board.named_places(board, now)
-    rows = sorted((one for part in status_board.WAITING_PARTS for one in found[part]), key=lambda one: -one["hours"])
-    total = len(rows) + sum(len(package["rows"]) for package in places["plan"])
+    plain = [package for package in places["plan"] if not package.get("bake")]
+    baked = [package for package in places["plan"] if package.get("bake")]
+    normal, waiting = found["waiting"], found[status_board.BAKE_PART]
+    count = lambda packages, rows: len(rows) + sum(len(package["rows"]) for package in packages)
     window = e(status_board.landing_kind.window(now)["label"])
-    out = [f'<section id="landing"><div class="section-head"><h2>Waiting to land · {total}</h2>'
-           f'<span class="dim">next bake window {window}</span></div>',
-           f'<p class="landing-gate">{linked(status_landings.gate_line(board, now))}</p>']
-    if places["plan"]:
-        out.append(planned(places, now))
-    out.append(work_table(board, rows, "waiting", "waiting to land") if rows or not places["plan"] else "")
+    out = [f'<section id="landing"><div class="section-head"><h2>Waiting to land · {count(places["plan"], normal + waiting)}</h2>'
+           f'<span class="dim">Planned packages first, then hand-overs by how long they wait</span></div>',
+           f'<p class="landing-gate">{linked(status_landings.gate_line(board, now))}</p><div class="queues">',
+           f'<div class="queue" id="normal-queue"><h3>Without a bake · {count(plain, normal)}</h3>',
+           planned(plain, now) + (work_table(board, normal, "waiting", "waiting to land without a bake") if normal or not plain else ""),
+           f'</div><div class="queue" id="bake-queue"><h3>Bake · {count(baked, waiting)}</h3>',
+           f'<div class="queue-group"><h4>Next bake · {count(baked, [])} <span class="dim">· window {window}</span></h4>',
+           planned(baked, now) if baked else '<p class="dim">No bake package planned yet</p>',
+           f'</div><div class="queue-group"><h4>Waiting · {len(waiting)} <span class="dim">· handed over, in no planned package</span></h4>',
+           work_table(board, waiting, "waiting", "waiting for a bake") + "</div></div></div>"]
     return "".join(out) + named_in_requests(places) + not_handed_over(places, now) + "</section>"
 
 
@@ -1092,12 +1109,9 @@ def place_line(one: dict, now: datetime.datetime) -> str:
             f'<span class="dim">{linked(" · ".join(status_board.place_bits(one, now)))}</span></div>')
 
 
-def planned(places: dict, now: datetime.datetime) -> str:
-    out = [f'<div class="queue-group"><h3>planned <span class="dim">· {len(places["plan"])}</span></h3>']
-    for package in places["plan"]:
-        out.append(f'<details id="{key("plan", package["package"])}"><summary>{linked(status_board.plan_head(package))}</summary>'
-                   + "".join(place_line(one, now) for one in package["rows"]) + "</details>")
-    return "".join(out) + ("" if places["plan"] else '<p class="dim">None</p>') + "</div>"
+def planned(packages: list[dict], now: datetime.datetime) -> str:
+    return "".join(f'<details open id="{key("plan", package["package"])}"><summary>{linked(status_board.plan_head(package))}</summary>'
+                   + "".join(place_line(one, now) for one in package["rows"]) + "</details>" for package in packages)
 
 
 def named_in_requests(places: dict) -> str:
