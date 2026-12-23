@@ -65,3 +65,7 @@ The user in play, 2026-12-22, version 0.3.0, at Under the Bridge (11595), verbat
 Capture rooms: 11595
 
 Done when: releasing the left button always ends the drag.
+
+## Note 2026-12-23
+
+Reading only, cause NOT proven (side session, stood down): left-button state is kept in camera_rig.gd (_primary_down, _alt_orbit_down), InputBindings.Pointer.held and minimap.gd _dragging. The rig clears _primary_down in _input before windows see the release, but with preview=true, so Pointer.held keeps its entry when a window swallows the release; world panning also needs the motion's own button_mask, so a stale held entry alone should not pan. Check next: minimap motion against the real mask, map_explorer.gd focus-out, a mask the engine leaves set after a release outside the game.
