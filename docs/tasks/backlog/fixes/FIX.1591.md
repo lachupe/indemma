@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Order, the user 2026-12-23
+
+The user, on the street ground picture of 117097 (storage/topics/bree-finish/1223/shots/ground-pairs/117097.png), to the Graphics session: 'The road in front of bree should not cut like that, it goes INTO the city. There will be the most used track of it'. Seen: the two ruts of the road narrow and end at a point in the grass at the east side of 117097, about a room's length before the hedge of Bree's miniature. Map: 117097 Old East Road, ROAD, 'wide and frequently travelled by wagons, horses and feet', exit east (ROAD) to 117096 Under a Large Hedge, which lies in Bree's own space, then 117095 and the West Gate 117094. The same view shows it on main 4b883223d7, so FEAT.716 did not cause it. Class: every road that leads into a town drawn as a miniature; look at 117063 (Bree's other side) too. Beside FEAT.691 (House Kit: miniatures meet their entrances) and feat/bree-outer-line-1223 (hedge and west gate).
