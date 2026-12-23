@@ -1,21 +1,19 @@
 ---
 id: "FIX.1231"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "01a29441-bbf4-7c72-bbb1-c6cbe8893473"
+owner: "unassigned"
 verification: {"scenario": "Wall murals hang one real picture per wall bay at proper aspect ratio without tiling or covering doors/windows"}
 topic_plan: "self"
 fast_check: "tests/murals_smoke.gd tests/test_lab_town.py"
 deep_check: "tools/quick_gate.sh --landing + post-bake visual check of mural rooms"
 implementers: ["01a29441-bbf4-7c72-bbb1-c6cbe8893473", "174c063e-383c-400e-b8fe-65f24f85a6a7", "463dedd3-6e37-4dea-8700-09130f7a0ea1", "Laptop performance and shader tracks"]
-stage: "handed-over"
-branch: "feat/lab-mural-pictures-1219@d7c36790ab"
-worktree: "mume3d"
-stage_note: "Correct gated handover 3c87508427c6, original owner 463dedd3. Waiting for merge reconciliation against 3695962465."
-assignment: {"session": "01a29441-bbf4-7c72-bbb1-c6cbe8893473", "name": "01a29441-bbf4-7c72-bbb1-c6cbe8893473", "machine": "archalpha", "worktree": "mume3d", "branch": "feat/lab-mural-pictures-1219@d7c36790ab", "started": "2026-12-21T00:36:21Z"}
+landed: "8f304ccc3c69 2026-12-23"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 Wall murals hang one real picture per wall bay at proper aspect ratio without tiling or covering doors/windows"
 ---
 
 # FIX.1231 — Wall art repeats one picture along a whole wall, and small art is one metre

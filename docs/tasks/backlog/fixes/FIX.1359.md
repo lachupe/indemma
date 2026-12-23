@@ -1,22 +1,21 @@
 ---
 id: "FIX.1359"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "House kit worker"
+owner: "unassigned"
 verification: {"test": "test_legend_home_far_edge"}
 topic_plan: "self"
 fast_check: "python3 -m unittest tests.test_legend_home_far_edge"
 deep_check: "101329 north shows a roofed house on (389,-24) after the next bake"
-review: {"reviewer": "indemma-reviewer", "model": "Claude Sonnet 5.5 (Medium)", "day": "2026-12-23", "sha": "2abfc3bcdc", "verdict": "land", "check": ["test_legend_home_far_edge.py"], "remaining": "101329 north on pictures after the next bake; face_taken guard does not cover the far-edge cell", "source": "subagent review e9a99894-e314-46b2-a0aa-8de8d853f889", "topic": {}, "recorded_by": "unregistered"}
 implementers: ["House kit worker"]
-stage: "handed-over"
-branch: "fix/1359-legend-home-1223@20757ab164"
-worktree: "mume3d-fix1359"
-stage_note: "NEEDS BAKE; ready for the next bake"
-assignment: {"session": "House kit worker", "name": "House kit worker", "machine": "archalpha", "worktree": "mume3d-fix1359", "branch": "fix/1359-legend-home-1223@20757ab164", "started": "2026-12-23T00:19:48Z"}
+landed: "20757ab1640e 2026-12-23"
+landed_work: "20757ab1640e"
+review: {"reviewer": "indemma-reviewer", "model": "Claude Sonnet 5.5 (Medium)", "day": "2026-12-23", "sha": "2abfc3bcdc", "verdict": "land", "check": ["test_legend_home_far_edge.py"], "remaining": "101329 north on pictures after the next bake; face_taken guard does not cover the far-edge cell", "source": "subagent review e9a99894-e314-46b2-a0aa-8de8d853f889", "topic": {}, "recorded_by": "unregistered", "landed": "20757ab1640e 2026-12-23"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: 101329 north on pictures after the next bake; face_taken guard does not cover the far-edge cell; a review of what landed (1 commit(s) with changes after the judged 2abfc3bcdc); the named check on main (test_legend_home_far_edge.py)"
 ---
 
 # FIX.1359 — A legend home on a two-cell room gets only a door, not its house

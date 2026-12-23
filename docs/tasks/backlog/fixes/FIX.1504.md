@@ -1,12 +1,15 @@
 ---
 id: "FIX.1504"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+landed: "a162eefe115b 2026-12-23"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 name the builder with ticket_review.py attribute FIX.1504 --session=ID"
 ---
 
 # FIX.1504 — Hidden doors that the room's words name openly are not shown, because no reading row says so

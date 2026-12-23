@@ -1,12 +1,15 @@
 ---
 id: "FIX.1221"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+landed: "74d760c5b58f 2026-12-23"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 name the builder with ticket_review.py attribute FIX.1221 --session=ID"
 ---
 
 # FIX.1221 — A doorway piece several kits lay is fitted to one kit's wall, and stands proud of the thinner walls

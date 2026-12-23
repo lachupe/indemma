@@ -1,21 +1,20 @@
 ---
 id: "FIX.1413"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Vegetation"
+owner: "unassigned"
 verification: {"scenario": "Every piece with authored levels draws those levels and no other, and each level covers the full model's outline", "visual": "Hazel and juniper at their last level show whole shrubs from the front, turned round and from 40 degrees above"}
 topic_plan: "self"
 fast_check: "test_plant_levels.py: every installed level covers at least 80 % of the full model's outline"
 deep_check: "far_levels_smoke builds each piece with authored levels; the line-up in the game's renderer"
 implementers: ["Vegetation", "e0f06ebb-e2f5-5894-a9cd-12baaa4c4a24"]
-stage: "handed-over"
-branch: "feat/321-plants-next-bake-1223@cb1609414a"
-worktree: "mume3d-farshrub"
-stage_note: "Hazel, juniper, bilberry and heather have far levels of small cards; seen in the game renderer (line-up), brightness within 6 of 255 across the switch. Rides one branch with the FEAT.321 trees; needs a bake. Landing gate passed."
-assignment: {"session": "e0f06ebb-e2f5-5894-a9cd-12baaa4c4a24", "name": "Vegetation", "machine": "archalpha", "worktree": "mume3d-farshrub", "branch": "feat/321-plants-next-bake-1223@cb1609414a", "started": "2026-12-23T01:40:00Z"}
+landed: "471a154972b8 2026-12-23"
+landed_work: "cb1609414a29"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 Every piece with authored levels draws those levels and no other, and each level covers the full model's outline"
 ---
 
 # FIX.1413 — Hazel and juniper shrubs fall apart into loose shards in the far distance: the automatic outline level draws a hull through a see-through leaf sheet

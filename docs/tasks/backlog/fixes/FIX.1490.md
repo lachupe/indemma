@@ -1,12 +1,15 @@
 ---
 id: "FIX.1490"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+landed: "127717f5785b 2026-12-23"
+stage: "live"
+stage_note: "Missing to close: an independent review; camera unclear: the text of FIX.1490 names FEAT.692; say whose request it is with task_index.py set FIX.1490 --request=ID, or --drop-request=ID --note=WHY where it is only quoted; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 name the builder with ticket_review.py attribute FIX.1490 --session=ID"
 ---
 
 # FIX.1490 — A miniature built ahead for another frame leaves the lids of its realised rooms at their authored cell

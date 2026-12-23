@@ -1,21 +1,20 @@
 ---
 id: "FIX.1544"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Vegetation"
+owner: "unassigned"
 verification: {"scenario": "No rule names the three bushes; every other place keeps its bush"}
 topic_plan: "self"
 fast_check: "tests/test_asset_names.py"
 deep_check: "props_smoke"
 implementers: ["Vegetation"]
-stage: "handed-over"
-branch: "fix/1544-three-bushes-out-1223@e04efc13d1"
-worktree: "mume3d-trees-a"
-stage_note: "On top of feat/321-plants-next-bake-1223; needs a bake. Gate 5 of 5 and 26 Python modules, 7 more smokes, 64 release tests, census 0 problems"
-assignment: {"session": "Vegetation", "name": "Vegetation", "machine": "archalpha", "worktree": "mume3d-trees-a", "branch": "fix/1544-three-bushes-out-1223@e04efc13d1", "started": "2026-12-23T08:30:22Z"}
+landed: "e04efc13d190 2026-12-23"
+landed_work: "e04efc13d190"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 No rule names the three bushes; every other place keeps its bush"
 ---
 
 # FIX.1544 — Take the poor blackthorn, hawthorn and wild rose bushes out; hazel, juniper and bilberry stand there

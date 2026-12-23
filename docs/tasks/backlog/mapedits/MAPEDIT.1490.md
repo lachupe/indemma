@@ -13,10 +13,9 @@ verification: {"visual": "From 117075 show the bend between house fronts widenin
 fast_check: "Compare wall and door positions with the six-yard and three-yard readings. A paving width alone cannot prove facade separation."
 deep_check: "Walk 117077 south through 117076 into the bend. Turn west into 117620, return and check the eastern shop. Keep all real doors and the carriageway clear."
 implementers: ["01a290a3-bbc2-75e1-8f13-df40e1108778", "House Kit", "House kit", "a5f8f5c6-04fe-56ed-bc1d-20d6af8ef71f"]
-landed: "89cca6448a11 2026-12-22"
-landed_work: "e545d9f8942c"
+landed: "0eb04b4b83e5 2026-12-23"
 stage: "shots"
-stage_note: "landed 2026-12-22: its rooms changed in the package of FEAT.633 (tied feed); next: tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: an independent review; the picture check (the request stores a camera)"
+stage_note: "landed 2026-12-23; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: an independent review; the picture check (the request stores a camera)"
 ---
 
 # MAPEDIT.1490 — I was promised narrow street, like in the POC

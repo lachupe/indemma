@@ -1,21 +1,20 @@
 ---
 id: "PERF.191"
 kind: "perf"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "perf"
 renamed_from: []
-owner: "Shaders track"
+owner: "unassigned"
 topic_plan: "docs/plan/shader-track.md"
 verification: {"measurement": "pixel difference 0 against PERF.179's tip at grass, border, road near and far, street, ice, marsh, river room and still lake views; ns per pixel before and after on the weak stand-in (glbench); count_ref.py counts"}
 fast_check: "shader_compile_smoke on the three renderers; count_ref.py --compare"
 deep_check: "the pixel-difference views and glbench"
 implementers: ["6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "Shaders track"]
-stage: "handed-over"
-branch: "land/room-land-1223@a4dcdfa2f5"
-worktree: "mume3d-roomland-191"
-stage_note: "For bake2, with PERF.179. Pictures identical, gate passed 01:53 (session Shader)."
-assignment: {"session": "6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "name": "Shaders track", "machine": "archalpha", "worktree": "mume3d-roomland-191", "branch": "land/room-land-1223@a4dcdfa2f5", "started": "2026-12-23T00:54:01Z"}
+landed: "a4dcdfa2f596 2026-12-23"
+landed_work: "a4dcdfa2f596"
+stage: "live"
+stage_note: "Missing to close: an independent review; the measured number \u00b7 planned: measurement \u00b7 pixel difference 0 against PERF.179's tip at grass, border, road near and far, street, ice, marsh, river room and still lake views; ns per pixel before and after on the weak stand-in (glbench); count_ref.py counts"
 ---
 
 # PERF.191 — Room land works out road, ice, soak and still-water noise where its weight is 0

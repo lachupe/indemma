@@ -1,12 +1,15 @@
 ---
 id: "FIX.1447"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+landed: "9381b3acef56 2026-12-23"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 name the builder with ticket_review.py attribute FIX.1447 --session=ID"
 ---
 
 # FIX.1447 — The open side census measures a house on a side as a thin line: 2746 east and 1927 north count as open

@@ -1,7 +1,7 @@
 ---
 id: "FIX.1425"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -10,6 +10,9 @@ verification: {"visual": "From the street no sky or dark slot shows between the 
 topic_plan: "docs/plan/house-kit-track.md"
 fast_check: "terrace_gap() closes the course between two storeys of one building on made-up rooms"
 deep_check: "Replay the 207 places: closed, and no wall enters a room, a stair or a balcony"
+landed: "6b2dd1b772f1 2026-12-23"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 name the builder with ticket_review.py attribute FIX.1425 --session=ID"
 ---
 
 # FIX.1425 — A slot of 0.45 m stands open between two storeys of a building at 207 places (Harlond 1672 and 1675)

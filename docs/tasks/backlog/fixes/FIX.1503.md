@@ -1,12 +1,15 @@
 ---
 id: "FIX.1503"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+landed: "e9c1d7f95be3 2026-12-23"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 name the builder with ticket_review.py attribute FIX.1503 --session=ID"
 ---
 
 # FIX.1503 — A house with only hidden doors shows a painted shut door

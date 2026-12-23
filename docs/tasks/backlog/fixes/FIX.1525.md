@@ -1,11 +1,11 @@
 ---
 id: "FIX.1525"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "House kit"
+owner: "unassigned"
 verification: {"test": "eave and front windows as on an open side until the neighbour is known; red without the change"}
 worker_size: "small"
 topic_plan: "self"
@@ -13,10 +13,9 @@ fast_check: "joined_walls_smoke, untold_sides_smoke, test_family_parts"
 deep_check: "elven_lids_map_smoke; after the export test_house_drawers_ratchet"
 requests: ["FEAT.692"]
 implementers: ["House kit", "f75f28e2-2317-46df-9c3d-43c53271f2f3"]
-stage: "in-progress"
-branch: "fix/elven-eave-tell-1222"
-worktree: "elven-joins"
-assignment: {"session": "f75f28e2-2317-46df-9c3d-43c53271f2f3", "name": "House kit", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "elven-joins", "branch": "fix/elven-eave-tell-1222", "started": "2026-12-22T18:13:19Z"}
+landed: "680ce4f1d783 2026-12-23"
+stage: "live"
+stage_note: "Missing to close: an independent review; through FEAT.692: camera unclear: the text of FEAT.692 names FEAT.690, FEAT.691, MAPEDIT.1453, FIX.793; say whose request it is with task_index.py set FEAT.692 --request=ID, or --drop-request=ID --note=WHY where it is only quoted; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
 ---
 
 # FIX.1525 — A known elven house shows by its missing eave that an unknown room stands beside it

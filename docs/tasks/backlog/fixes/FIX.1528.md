@@ -1,7 +1,7 @@
 ---
 id: "FIX.1528"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -10,6 +10,11 @@ verification: {"test": "way_object_rows_smoke green in a landing gate, the portc
 topic_plan: "self"
 fast_check: "tests/way_object_rows_smoke.gd"
 deep_check: "the landing gate; a change of the test alone needs no more"
+landed: "2c1e87d5abe2 2026-12-23"
+proven: "606a2a35424c 2026-12-23 way_object_rows_smoke"
+proof_landing: "2c1e87d5abe2 2026-12-23"
+stage: "live"
+stage_note: "Missing to close: an independent review \u00b7 name the builder with ticket_review.py attribute FIX.1528 --session=ID"
 ---
 
 # FIX.1528 — way_object_rows_smoke reads a gate's row without the portcullis the game hangs there (3373 north, 3855 south)

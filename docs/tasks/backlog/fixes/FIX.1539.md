@@ -1,13 +1,16 @@
 ---
 id: "FIX.1539"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
 requests: ["68390e639d1fb94caf5f4d9c131aed4c"]
+landed: "18b3b6e49189 2026-12-23"
+stage: "live"
+stage_note: "Missing to close: an independent review; the picture check (the request stores a camera) \u00b7 name the builder with ticket_review.py attribute FIX.1539 --session=ID"
 ---
 
 # FIX.1539 — Tranquil Grassy Park: the north door and the size of the house are still broken (117087)

@@ -1,11 +1,11 @@
 ---
 id: "PERF.179"
 kind: "perf"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "perf"
 renamed_from: []
-owner: "Shaders track"
+owner: "unassigned"
 verification: {"measurement": "instructions and compile time of each land pipeline before and after; identical land pictures"}
 topic_plan: "docs/plan/shader-track.md"
 fast_check: "land bake smoke; offline compile counts"
@@ -14,11 +14,10 @@ worker_size: "medium"
 requests: []
 dropped_requests: ["FIX.1415"]
 implementers: ["6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "Shaders track"]
-stage: "handed-over"
-branch: "land/ground-dead-code-1222@c671194191"
-worktree: "mume3d-ground-179"
-stage_note: "For bake2. Pictures and gate passed 01:49 (session Shader)."
-assignment: {"session": "6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "name": "Shaders track", "machine": "archalpha", "worktree": "mume3d-ground-179", "branch": "land/ground-dead-code-1222@c671194191", "started": "2026-12-23T00:49:33Z"}
+landed: "984a432a7690 2026-12-23"
+landed_work: "c67119419145"
+stage: "live"
+stage_note: "Missing to close: an independent review; the measured number \u00b7 planned: measurement \u00b7 instructions and compile time of each land pipeline before and after; identical land pictures"
 ---
 
 # PERF.179 — Ground shaders compile code they can never run: ring 0's snapping in the land bake, river, gravel and sea-bottom code in terrain_land, 67 stone copies in terrain

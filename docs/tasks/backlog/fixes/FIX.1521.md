@@ -1,7 +1,7 @@
 ---
 id: "FIX.1521"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -11,7 +11,9 @@ topic_plan: "self"
 fast_check: "tests/house_parts_smoke.gd"
 deep_check: "the landing gate; a change of the test runner alone needs no more"
 implementers: ["Bake workers (1708b84f)"]
-review: {"reviewer": "fresh reviewer started by Bake session d869c508", "model": "Sonnet", "day": "2026-12-23", "sha": "032b62bd6f", "verdict": "land", "check": ["house_parts_smoke"], "source": "<storage>/bake-review-1221/checks/morning/REVIEW-FIXES.md", "topic": {}, "recorded_by": "d869c508-761f-535d-9205-e0d6efccbc04"}
+landed: "a9bedd06a97b 2026-12-23"
+review: {"reviewer": "fresh reviewer started by Bake session d869c508", "model": "Sonnet", "day": "2026-12-23", "sha": "032b62bd6f", "verdict": "land", "check": ["house_parts_smoke"], "source": "<storage>/bake-review-1221/checks/morning/REVIEW-FIXES.md", "topic": {}, "recorded_by": "d869c508-761f-535d-9205-e0d6efccbc04", "landed": "a9bedd06a97b 2026-12-23"}
+closed: "2026-12-23"
 ---
 
 # FIX.1521 — house_parts_smoke fails in the gate when another test of the same process has loaded the house parts

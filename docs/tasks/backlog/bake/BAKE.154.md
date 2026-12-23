@@ -1,21 +1,21 @@
 ---
 id: "BAKE.154"
 kind: "bake"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "bake"
 renamed_from: []
-owner: "Bake"
+owner: "unassigned"
 verification: {"measurement": "files a height window names in its kept piece, before and after, on the rehearsal map; and windows read back in step 5 of the next normal bake"}
 topic_plan: "self"
 fast_check: "tests/test_story_cache.py"
 deep_check: "rehearsal bake, comparison of the files opened with the files named, next normal bake"
-stage: "in-progress"
-branch: "perf/bake-154-handed-sums-1222"
-worktree: "mume3d-farview"
-assignment: {"session": "2745cdd2-aab8-5221-8987-7075e448bfa1", "name": "Bake", "machine": "archalpha", "worktree": "mume3d-farview", "branch": "perf/bake-154-handed-sums-1222", "started": "2026-12-22T05:55:34Z"}
 implementers: ["2745cdd2-aab8-5221-8987-7075e448bfa1", "Bake"]
-review: {"reviewer": "Fresh reviewer of the kept heights", "day": "2026-12-22", "sha": "48d1431557", "verdict": "land", "check": ["test_bake_replay_keeps.py", "test_solve_regions.py", "test_story_cache.py", "test_bake_rules_page.py"], "measured": "made-up map: a window names 298 entries before, 187 after; one byte more in murals.json: all windows solved again before, all read back after", "remaining": "windows read back in step 5 of a normal bake; exact words of rule 4.9; Arda cache recorded by making(); a shift entry without its reads file", "source": "<storage>/bake-review-1221/checks/review/REVIEW-154b.md", "topic": {}, "recorded_by": "2745cdd2-aab8-5221-8987-7075e448bfa1"}
+landed: "48d143155770 2026-12-23"
+landed_work: "48d143155770"
+review: {"reviewer": "Fresh reviewer of the kept heights", "day": "2026-12-22", "sha": "48d1431557", "verdict": "land", "check": ["test_bake_replay_keeps.py", "test_solve_regions.py", "test_story_cache.py", "test_bake_rules_page.py"], "measured": "made-up map: a window names 298 entries before, 187 after; one byte more in murals.json: all windows solved again before, all read back after", "remaining": "windows read back in step 5 of a normal bake; exact words of rule 4.9; Arda cache recorded by making(); a shift entry without its reads file", "source": "<storage>/bake-review-1221/checks/review/REVIEW-154b.md", "topic": {}, "recorded_by": "2745cdd2-aab8-5221-8987-7075e448bfa1", "landed": "48d143155770 2026-12-23"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: windows read back in step 5 of a normal bake; exact words of rule 4.9; Arda cache recorded by making(); a shift entry without its reads file \u00b7 planned: measurement \u00b7 files a height window names in its kept piece, before and after, on the rehearsal map; and windows read back in step 5 of the next normal bake"
 ---
 
 # BAKE.154 — Every kept height hangs on 1,087 files it does not use: the story cache sums all inputs of the bake to keep the sums of its arguments

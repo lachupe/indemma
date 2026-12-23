@@ -1,12 +1,15 @@
 ---
 id: "FIX.1443"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+landed: "e38e67a1ae76 2026-12-23"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 name the builder with ticket_review.py attribute FIX.1443 --session=ID"
 ---
 
 # FIX.1443 — A closed house wall gets no piece in the bake: Rivendell 114396 south stands open over 16 m

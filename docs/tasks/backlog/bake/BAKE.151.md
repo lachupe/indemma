@@ -1,22 +1,21 @@
 ---
 id: "BAKE.151"
 kind: "bake"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "bake"
 renamed_from: []
-owner: "Bake workers"
+owner: "unassigned"
 verification: {"measurement": "seconds of a cold run of 7k and its longest task, before and after"}
 topic_plan: "self"
 fast_check: "tests/test_cave_shell.py"
 deep_check: "old against new on a store copy, rehearsal bake, next normal bake"
-stage: "in-progress"
-branch: "perf/bake-151-cave-shell-blocks-1222"
-worktree: "mume3d-farview"
-stage_note: "picked up by the laptop session Bake workers, 2026-12-22 10:35; tests run on the test machine by Bake"
-assignment: {"session": "2745cdd2-aab8-5221-8987-7075e448bfa1", "name": "Bake workers", "machine": "archalpha", "worktree": "mume3d-farview", "branch": "perf/bake-151-cave-shell-blocks-1222", "started": "2026-12-22T09:35:38Z"}
 implementers: ["1708b84f-ec70-4bdd-97e1-36ae2ff2e0e8", "2745cdd2-aab8-5221-8987-7075e448bfa1", "Bake workers"]
-review: {"reviewer": "Fresh reviewer of the laptop session (final branch)", "model": "opus", "day": "2026-12-22", "sha": "c33611c25b", "verdict": "land", "remaining": "by reading only; the merged branch's Python modules, rehearsal and bake follow", "source": "<storage>/bake-review-1221/checks/night/FINAL-REVIEW.md", "topic": {}, "recorded_by": "unregistered"}
+landed: "95ea5aae9224 2026-12-23"
+landed_work: "95ea5aae9224"
+review: {"reviewer": "Fresh reviewer of the laptop session (final branch)", "model": "opus", "day": "2026-12-22", "sha": "c33611c25b", "verdict": "land", "remaining": "by reading only; the merged branch's Python modules, rehearsal and bake follow", "source": "<storage>/bake-review-1221/checks/night/FINAL-REVIEW.md", "topic": {}, "recorded_by": "unregistered", "landed": "95ea5aae9224 2026-12-23"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: by reading only; the merged branch's Python modules, rehearsal and bake follow; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) or the measured number \u00b7 planned: measurement \u00b7 seconds of a cold run of 7k and its longest task, before and after"
 ---
 
 # BAKE.151 — The cave shell (7k) reads the land point by point: 345 seconds of a cold run for two minutes of work

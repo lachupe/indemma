@@ -1,13 +1,16 @@
 ---
 id: "MAPEDIT.485"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "6dfce02987854e5509819fed292fd4fd"
 requested_at: "2026-11-07T17:21:00Z"
+landed: "73933b27c102 2026-12-23"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
 ---
 
 # MAPEDIT.485 — actually this whole room may be replaced by the model we use for the gateway. I mean, make it bigger

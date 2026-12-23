@@ -1,12 +1,15 @@
 ---
 id: "FIX.1514"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+landed: "7b4f25fe6ccf 2026-12-23"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 name the builder with ticket_review.py attribute FIX.1514 --session=ID"
 ---
 
 # FIX.1514 — The fitted Inn of the Seven Stars and nine elven roof plans still give a hidden door's side away

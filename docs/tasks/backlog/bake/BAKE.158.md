@@ -1,7 +1,7 @@
 ---
 id: "BAKE.158"
 kind: "bake"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "bake"
 renamed_from: []
@@ -10,7 +10,10 @@ verification: {"measurement": "seconds of the landing's spec phase with more tha
 topic_plan: "self"
 fast_check: "tests/test_place_by_hand.py"
 deep_check: "next package with map edits"
-review: {"reviewer": "Fresh reviewer of the laptop session (final branch)", "model": "opus", "day": "2026-12-22", "sha": "c33611c25b", "verdict": "land", "remaining": "by reading only; the merged branch's Python modules, rehearsal and bake follow", "source": "<storage>/bake-review-1221/checks/night/FINAL-REVIEW.md", "topic": {}, "recorded_by": "unregistered"}
+landed: "352e8be0e945 2026-12-23"
+review: {"reviewer": "Fresh reviewer of the laptop session (final branch)", "model": "opus", "day": "2026-12-22", "sha": "c33611c25b", "verdict": "land", "remaining": "by reading only; the merged branch's Python modules, rehearsal and bake follow", "source": "<storage>/bake-review-1221/checks/night/FINAL-REVIEW.md", "topic": {}, "recorded_by": "unregistered", "landed": "352e8be0e945 2026-12-23"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: by reading only; the merged branch's Python modules, rehearsal and bake follow; the builder's name, to know the review is independent (ticket_review.py attribute BAKE.158 --session=NAME); a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) or the measured number \u00b7 planned: measurement \u00b7 seconds of the landing's spec phase with more than five files, against 77 to 91 a file"
 ---
 
 # BAKE.158 — The landing asks Godot two or three times for every changed map-edit file, one file after the other: about 80 seconds each, 27 files on 22 December

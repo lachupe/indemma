@@ -1,22 +1,20 @@
 ---
 id: "FIX.1305"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "Big Stabilization"
+owner: "unassigned"
 worker_size: "medium"
 verification: {"visual": "15242, 15599, 7860, 8562 and 15870 show a rock shelf standing against the face, no floating or buried lane", "judgement": "The user accepts rock shelves out of the face, from pictures made before the bake"}
 topic_plan: "self"
 fast_check: "test_ground_ways, test_ground_ways_verified, test_ledge_points, test_ledge_courses, test_ledge_rule_owner, zigzag_ledge_smoke, ledge_points_smoke, ledge_rock_smoke"
 deep_check: "verify_ground_ways on the bake: no notch lost, the ways without a course listed by key"
 implementers: ["509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "Big Stabilization"]
-stage: "handed-over"
-branch: "fix/1305-ledge-rock-1222@e26b138502"
-worktree: "mume3d-f1305"
-stage_note: "Reviewed, smokes green. The user 2026-12-22: 'probably ok, skip more screenshots for now': may go to its bake with BAKE.102 (session Bake), no look first. Rock colour not yet seen in a picture."
-assignment: {"session": "509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "name": "Big Stabilization", "machine": "archalpha", "worktree": "mume3d-f1305", "branch": "fix/1305-ledge-rock-1222@e26b138502", "started": "2026-12-22T08:03:40Z"}
+landed: "c1e8b6ec21dc 2026-12-23"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
 ---
 
 # FIX.1305 — Ledges drawn as ladders: 42 of 46 shipped ledge courses are 'notch lost' because the planes stage rewrites the land after the notch

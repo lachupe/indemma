@@ -1,7 +1,7 @@
 ---
 id: "FIX.1424"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P3"
 area: "fix"
 renamed_from: []
@@ -10,6 +10,9 @@ verification: {"scenario": "The baked place of every prop is the place the game 
 topic_plan: "docs/plan/house-kit-track.md"
 fast_check: "A made-up room with a thick wall: PropPlan.placement in the bake keeps a bed clear of the wall face"
 deep_check: "Replay all rooms: props moved at load before and after"
+landed: "04366cd1c0f1 2026-12-23"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 The baked place of every prop is the place the game draws; the game's own search for a place counts zero in Bree \u00b7 name the builder with ticket_review.py attribute FIX.1424 --session=ID"
 ---
 
 # FIX.1424 — The bake places furniture through walls and the game moves it at load (the bed of 117660, about 65 pieces in 56 Bree rooms)

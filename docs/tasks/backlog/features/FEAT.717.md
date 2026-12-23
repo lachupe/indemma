@@ -1,22 +1,21 @@
 ---
 id: "FEAT.717"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "Graphics"
+owner: "unassigned"
 verification: {"visual": "The named rooms, before and after from the play camera, judged by the user"}
 topic_plan: "docs/plan/visuals-track.md"
 fast_check: "room_materials_smoke"
 deep_check: "Laptop pictures of the named rooms on Forward+ and Mobile"
-review: {"reviewer": "Named trees on House V, merge review 2026-12-23", "model": "sonnet", "day": "2026-12-23", "sha": "9c174d8e91", "verdict": "land", "check": ["named_trees_smoke"], "remaining": "Judges the merges with House V cb358e8e31 and Vegetation cb1609414a only, by reading; the feature was reviewed on 1dc369037b. No picture taken: 21988, 21462. Not checked: warm-up of the crown materials. bake/props/decide.py turns a row none into a tree (6972, 99113).", "source": "<storage>/topics/bree-finish/trees-bake2v-review.md", "topic": {}, "recorded_by": "20fc4e28-ddee-4260-b159-8c08b483f308"}
 implementers: ["20fc4e28-ddee-4260-b159-8c08b483f308", "3b786bc1-5468-50ca-bf93-782cf7ba770d", "Graphics"]
-stage: "handed-over"
-branch: "feat/named-trees-717-bake2v@9c174d8e91"
-worktree: "mume3d-trees717"
-stage_note: "For bake2 on the package's gate, after House V cb358e8e31 and Vegetation cb1609414a. Review LAND and five smokes green on this SHA; full quick gate not run by Graphics. No picture."
-assignment: {"session": "20fc4e28-ddee-4260-b159-8c08b483f308", "name": "Graphics", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-trees717", "branch": "feat/named-trees-717-bake2v@9c174d8e91", "started": "2026-12-23T01:53:53Z"}
+landed: "1dc369037b14 2026-12-23"
+landed_work: "9c174d8e91db"
+review: {"reviewer": "Named trees on House V, merge review 2026-12-23", "model": "sonnet", "day": "2026-12-23", "sha": "9c174d8e91", "verdict": "land", "check": ["named_trees_smoke"], "remaining": "Judges the merges with House V cb358e8e31 and Vegetation cb1609414a only, by reading; the feature was reviewed on 1dc369037b. No picture taken: 21988, 21462. Not checked: warm-up of the crown materials. bake/props/decide.py turns a row none into a tree (6972, 99113).", "source": "<storage>/topics/bree-finish/trees-bake2v-review.md", "topic": {}, "recorded_by": "20fc4e28-ddee-4260-b159-8c08b483f308", "landed": "1dc369037b14 2026-12-23"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: Judges the merges with House V cb358e8e31 and Vegetation cb1609414a only, by reading; the feature was reviewed on 1dc369037b. No picture taken: 21988, 21462. Not checked: warm-up of the crown materials. bake/props/decide.py turns a row none into a tree (6972, 99113)."
 ---
 
 # FEAT.717 — Trees named in a room's text get the size, place and kind the words give

@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1522"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -9,6 +9,9 @@ owner: "unassigned"
 request_id: "655764b237d2dd98476f1cf04b74e2d4"
 requested_at: "2026-12-22T19:35:38Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+landed: "73933b27c102 2026-12-23"
+stage: "live"
+stage_note: "Missing to close: an independent review; the picture check (the request stores a camera) \u00b7 name the builder with ticket_review.py attribute MAPEDIT.1522 --session=ID"
 ---
 
 # MAPEDIT.1522 — This does not look like a city gate

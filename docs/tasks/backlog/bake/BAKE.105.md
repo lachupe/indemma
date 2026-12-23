@@ -1,21 +1,21 @@
 ---
 id: "BAKE.105"
 kind: "bake"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "perf"
 renamed_from: ["PERF.173"]
-owner: "Bake"
+owner: "unassigned"
 verification: {"measurement": "steps woken by a changed footprint, comment and look in data/props/imported_pieces.json in a normal bake, against all readers of the file before"}
 topic_plan: "self"
 fast_check: "tests/test_keyed_table.py"
 deep_check: "Godot batch of the changed readers, next normal bake with an edited table"
-stage: "in-progress"
-branch: "perf/bake-105-table-parts-1222"
-worktree: "mume3d-bakeslow"
-assignment: {"session": "2745cdd2-aab8-5221-8987-7075e448bfa1", "name": "Bake", "machine": "archalpha", "worktree": "mume3d-bakeslow", "branch": "perf/bake-105-table-parts-1222", "started": "2026-12-22T08:35:39Z"}
 implementers: ["2745cdd2-aab8-5221-8987-7075e448bfa1", "Bake"]
-review: {"reviewer": "Fresh reviewer of the laptop session (final branch)", "model": "opus", "day": "2026-12-22", "sha": "c33611c25b", "verdict": "land", "remaining": "by reading only; the merged branch's Python modules, rehearsal and bake follow", "source": "<storage>/bake-review-1221/checks/night/FINAL-REVIEW.md", "topic": {}, "recorded_by": "unregistered"}
+landed: "e98e9e220e4b 2026-12-23"
+landed_work: "e98e9e220e4b"
+review: {"reviewer": "Fresh reviewer of the laptop session (final branch)", "model": "opus", "day": "2026-12-22", "sha": "c33611c25b", "verdict": "land", "remaining": "by reading only; the merged branch's Python modules, rehearsal and bake follow", "source": "<storage>/bake-review-1221/checks/night/FINAL-REVIEW.md", "topic": {}, "recorded_by": "unregistered", "landed": "e98e9e220e4b 2026-12-23"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: by reading only; the merged branch's Python modules, rehearsal and bake follow; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) or the measured number \u00b7 planned: measurement \u00b7 steps woken by a changed footprint, comment and look in data/props/imported_pieces.json in a normal bake, against all readers of the file before"
 ---
 
 # BAKE.105 — One number in the prop rules wakes eleven bake steps: every reader is keyed by the whole file

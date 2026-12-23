@@ -1,21 +1,21 @@
 ---
 id: "BAKE.102"
 kind: "bake"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "perf"
 renamed_from: ["PERF.177"]
-owner: "Bake"
+owner: "unassigned"
 verification: {"measurement": "seconds of steps 5 and 7 and of the whole bake before and after; the land differs from the last world with the pass only at the points the pass had moved"}
 topic_plan: "self"
 fast_check: "tests/test_bake_recipe.py"
 deep_check: "the small step against the kept bake's pieces, rehearsal bake, next normal bake"
-stage: "in-progress"
-branch: "perf/bake-102-land-once-1222"
-worktree: "mume3d-bakeholes"
-assignment: {"session": "2745cdd2-aab8-5221-8987-7075e448bfa1", "name": "Bake", "machine": "archalpha", "worktree": "mume3d-bakeholes", "branch": "perf/bake-102-land-once-1222", "started": "2026-12-22T05:25:51Z"}
 implementers: ["2745cdd2-aab8-5221-8987-7075e448bfa1", "Bake"]
-review: {"reviewer": "Fresh reader of the land laid once", "day": "2026-12-22", "sha": "47c3e158bf", "verdict": "land", "check": ["test_step_folders.py", "test_answered_sides.py", "test_land_hand_over.py", "found_equivalence_smoke"], "measured": "2 of 2 conditions met: merged with FIX.1305 with both red tests repaired, and every named Godot smoke green, found_equivalence last (732 s, 910aeb59db)", "remaining": "step 5 whole on the real map: its time and memory at the hand-over", "source": "<storage>/bake-review-1221/checks/review/REVIEW-102.md", "topic": {}, "recorded_by": "unregistered"}
+landed: "47c3e158bf5a 2026-12-23"
+landed_work: "47c3e158bf5a"
+review: {"reviewer": "Fresh reader of the land laid once", "day": "2026-12-22", "sha": "47c3e158bf", "verdict": "land", "check": ["test_step_folders.py", "test_answered_sides.py", "test_land_hand_over.py", "found_equivalence_smoke"], "measured": "2 of 2 conditions met: merged with FIX.1305 with both red tests repaired, and every named Godot smoke green, found_equivalence last (732 s, 910aeb59db)", "remaining": "step 5 whole on the real map: its time and memory at the hand-over", "source": "<storage>/bake-review-1221/checks/review/REVIEW-102.md", "topic": {}, "recorded_by": "unregistered", "landed": "47c3e158bf5a 2026-12-23"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: step 5 whole on the real map: its time and memory at the hand-over \u00b7 planned: measurement \u00b7 seconds of steps 5 and 7 and of the whole bake before and after; the land differs from the last world with the pass only at the points the pass had moved"
 ---
 
 # BAKE.102 — Step 7 lays the whole land a second time: the pass goes, a small step keeps what it really gives

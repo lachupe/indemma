@@ -1,22 +1,20 @@
 ---
 id: "FIX.375"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "map"
 renamed_from: []
-owner: "Mapedits"
+owner: "unassigned"
 verification: {"visual": "The sides in the measured table look closed at eye height, and no side with an exit is closed or narrowed"}
 topic_plan: "self"
 fast_check: "tests/test_closed_sides_look.py"
 deep_check: "bake, whole-map count of closed sides, pictures"
-review: {"reviewer": "fix375-review-5", "model": "opus", "day": "2026-12-22", "sha": "a16eab64f86f", "verdict": "land", "check": ["test_closed_sides_look.py"], "remaining": "11435 south and 117141 west are not cured; 5443 north and 5444 south were not looked at; stouter fence posts need a model; pictures after the bake", "source": "arch: storage/mapedit-batch/1221/wave3/fix375/REVIEW-5.md; it said FIX FIRST for one test limit only, no new review needed; that limit was changed in d303cbfbbc by the user's word", "topic": {}, "recorded_by": "c6c9811a-82aa-45a9-bad3-5069b77dd55f"}
 implementers: ["Mapedits", "c6c9811a-82aa-45a9-bad3-5069b77dd55f", "f2e52c7c-4b4f-5760-984a-1531eee40cce"]
-stage: "handed-over"
-branch: "fix/375-closed-sides-main-1222"
-worktree: "mume3d-fix375"
-stage_note: "@ 4dedbb0dd4, landing gate passed, reviewed; waits for the next bake"
-assignment: {"session": "c6c9811a-82aa-45a9-bad3-5069b77dd55f", "name": "Mapedits", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-fix375", "branch": "fix/375-closed-sides-main-1222", "started": "2026-12-22T20:29:47Z"}
+landed: "c68fc8108cc3 2026-12-23"
+review: {"reviewer": "fix375-review-5", "model": "opus", "day": "2026-12-22", "sha": "a16eab64f86f", "verdict": "land", "check": ["test_closed_sides_look.py"], "remaining": "11435 south and 117141 west are not cured; 5443 north and 5444 south were not looked at; stouter fence posts need a model; pictures after the bake", "source": "arch: storage/mapedit-batch/1221/wave3/fix375/REVIEW-5.md; it said FIX FIRST for one test limit only, no new review needed; that limit was changed in d303cbfbbc by the user's word", "topic": {}, "recorded_by": "c6c9811a-82aa-45a9-bad3-5069b77dd55f", "landed": "c68fc8108cc3 2026-12-23"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: 11435 south and 117141 west are not cured; 5443 north and 5444 south were not looked at; stouter fence posts need a model; pictures after the bake; a review of what landed (it judged a16eab64f86f, the work is c68fc8108cc3)"
 ---
 
 # FIX.375 — Sides without an exit look open and walkable (Greenway hills, the Greyflood fields; MAPEDIT.345, 349, 369, 382, 403, 406, 407, 410, 411)

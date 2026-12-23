@@ -1,12 +1,15 @@
 ---
 id: "FIX.1495"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+landed: "2098d562fe02 2026-12-23"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 name the builder with ticket_review.py attribute FIX.1495 --session=ID"
 ---
 
 # FIX.1495 — Secret doors shown from the start because a reading says 'stated' where the room's words name no door

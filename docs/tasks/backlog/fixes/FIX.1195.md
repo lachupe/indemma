@@ -1,12 +1,15 @@
 ---
 id: "FIX.1195"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+landed: "74d760c5b58f 2026-12-23"
+stage: "live"
+stage_note: "Missing to close: an independent review; camera unclear: the text of FIX.1195 names FIX.793; say whose request it is with task_index.py set FIX.1195 --request=ID, or --drop-request=ID --note=WHY where it is only quoted; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 name the builder with ticket_review.py attribute FIX.1195 --session=ID"
 ---
 
 # FIX.1195 — A doorway's arch is centred on the one wall of its stretch, not on the side line
