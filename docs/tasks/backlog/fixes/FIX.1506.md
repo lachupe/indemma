@@ -51,3 +51,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Note 2026-12-23
+
+Diagnosis 2026-12-23: 116183 carries NO_SUNDEATH and INDOORS, so the sky rule roofs it, as the user decided on 2026-10-09 and 10-10 ('the sun flag always wins'; Dreary Glade is named among the rooms not written open for it). No fault of the rule; no code change. Its words do describe a garden court. It would need the user's word to change.
