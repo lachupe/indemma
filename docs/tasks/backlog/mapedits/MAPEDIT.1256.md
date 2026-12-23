@@ -5,16 +5,12 @@ status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "mapedit-1256"
+owner: "unassigned"
 request_id: "2e20bacc45867c6f4b95c07c1ec36b4f"
 requested_at: "2026-11-28T00:20:11Z"
 covered_by: "FIX.793"
 landed: "97fcf0ea9d09 2026-12-18"
 implementers: ["5425ff1c-ac38-4fb9-bb71-3142f3401341", "mapedit-1256"]
-stage: "in-progress"
-branch: "claude/mapedit-1256-7a2cd4"
-worktree: "mapedit-1256-7a2cd4"
-assignment: {"session": "5425ff1c-ac38-4fb9-bb71-3142f3401341", "name": "mapedit-1256", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mapedit-1256-7a2cd4", "branch": "claude/mapedit-1256-7a2cd4", "started": "2026-12-23T19:09:57Z"}
 ---
 
 # MAPEDIT.1256 — this probably is hewn stone, but it needs a better texture then
