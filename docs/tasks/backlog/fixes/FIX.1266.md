@@ -13,6 +13,7 @@ deep_check: "quick_gate.sh"
 requests: ["5e74992b9127ce35fb842c7c30eeff9d"]
 implementers: ["96ff51b8-285d-54ed-8f78-e3f52b4c9a1c", "Game UX/UI", "agy-ca702afd"]
 landed: "6cca13d2baf9 2026-12-22"
+stage: "live"
 ---
 
 # FIX.1266 — Group menu shows only 'someone' and no stats
