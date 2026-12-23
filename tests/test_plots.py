@@ -695,6 +695,11 @@ class Footing(unittest.TestCase):
             self.assertEqual(self.joined(halves, asked=asked), ["1", "2"])
             self.assertEqual(self.joined(halves, asked=asked, rooms=["mume:8", "mume:9"]), [asked])
 
+    def test_a_hole_in_a_row_of_houses_has_no_rooms_and_is_no_house(self):
+        self.assertEqual(plot_house.own_rooms(self.world({"1": {}}), []), [])
+        self.assertEqual(plot_house.asked(self.world({"1": {}}), []), {})
+        self.assertEqual(plot_house.part(self.world({"1": {}}), []), {})
+
     def test_a_join_that_breaks_its_rule_stops_the_step(self):
         halves = {"1": {"centre": (0.25, 0.5), "size": (0.5, 1.0)}, "2": {"centre": (0.75, 0.5), "size": (0.5, 1.0)}}
         large = {"1": {"centre": (0.5, 0.5), "size": (1.0, 1.0)}, "2": {"centre": (1.75, 0.5), "size": (1.5, 1.0)}}
