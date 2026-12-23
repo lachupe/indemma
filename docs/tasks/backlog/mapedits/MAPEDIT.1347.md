@@ -131,3 +131,7 @@ Looked into today; it waits on a model: a crude dwarven stone shelter in a hills
 ## Model question 2026-12-24
 
 The user, asked about a new model here: "Align with house kit session". Not ordered; the question is with House kit (board, 2026-12-24).
+
+## House kit 2026-12-24
+
+House kit: a model, no kit part fits. About 15 Meshy credits; waits for the user's yes.
