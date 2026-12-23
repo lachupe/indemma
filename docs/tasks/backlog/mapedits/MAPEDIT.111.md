@@ -8,6 +8,7 @@ legacy_id: "MAPEDIT.111"
 owner: "unassigned"
 request_id: "ba00796d2625f3605791d7ea725f6baa"
 requested_at: "2026-10-25T21:23:09Z"
+blocked_on: "user"
 ---
 
 # MAPEDIT.111 — In this room exits east and south are blocked, but this is totally invisible. Also the water is sqau
@@ -127,3 +128,7 @@ It waits for a model. 7013. The user, 2026-11-02: "I guess this bridge needs spe
 ## Status 2026-12-23
 
 Waits on the user: whether to order a bridge model for 7013.
+
+## Question for the user
+
+- Order a bridge model for 7013, whose archway only suggests a bridge? Recommended: yes.
