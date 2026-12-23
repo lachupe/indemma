@@ -6,7 +6,7 @@ import unittest
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 
 from bake.layout_py import godot_math as gm
-from bake.layout_py import rect_index, space_doors, storey_rule, storeys
+from bake.layout_py import layout_placement, rect_index, space_doors, space_schema, storey_rule, storeys
 from bake.layout_py.godot_values import GodotObject, Rect2, Vector2, Vector2i, Vector3i
 
 
@@ -93,6 +93,11 @@ class SpaceDoorsTest(unittest.TestCase):
     def test_a_hand_front_is_read_along_the_side_and_snapped(self):
         self.assertEqual(space_doors.hand_front("north", Vector2(3.333, 8.0), Vector2(4.0, 2.0)), {"along": 3.33, "width": 4.0, "depth": 2.0})
         self.assertEqual(space_doors.hand_front("up", Vector2(1.0, 1.0), None), {})
+
+    def test_a_size_alone_on_a_front_portal_is_its_width_and_depth_and_moves_nothing(self):
+        entry = {"front": "out east", "portals": {"out east": {"size": [0.5, 0.25]}}}
+        stated = layout_placement.hand_footprint(space_schema.said_fit(entry), {})
+        self.assertEqual(space_doors.hand_front("east", None, stated["size"]), {"width": 4.0, "depth": 8.0})
 
 
 if __name__ == "__main__":
