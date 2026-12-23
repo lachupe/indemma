@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "5765 is a desolated field covered with weeds like 5766"}
+topic_plan: "self"
+fast_check: "hand layer python tests"
+deep_check: "pictures after the bake"
 ---
 
 # FIX.1601 — A room's hand-given materials are lost: floor and state are read from different overlay layers (5765)
