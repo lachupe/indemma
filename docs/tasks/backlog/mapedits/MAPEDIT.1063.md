@@ -1,13 +1,18 @@
 ---
 id: "MAPEDIT.1063"
 kind: "mapedit"
-status: "blocked"
+status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "Mapedits"
 request_id: "85c7504fd6add3495bfcf90753131fbe"
 requested_at: "2026-11-19T00:38:04Z"
+implementers: ["13927d6c-bc79-4fc5-b259-a0a893c88531", "Mapedits"]
+stage: "in-progress"
+branch: "claude/me-open-sides-e31a04"
+worktree: "me-open-sides-e31a04"
+assignment: {"session": "13927d6c-bc79-4fc5-b259-a0a893c88531", "name": "Mapedits", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "me-open-sides-e31a04", "branch": "claude/me-open-sides-e31a04", "started": "2026-12-23T22:26:47Z"}
 ---
 
 # MAPEDIT.1063 — totally missing the door and blocked exit here. rocks are not representing enough
