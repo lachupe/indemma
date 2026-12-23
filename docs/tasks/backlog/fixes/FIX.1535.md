@@ -5,12 +5,17 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "fix-1535-1533 Greyflood bridge"
 requests: ["a88182084c7b6ed78df2493224aa2218"]
 verification: {"scenario": "Standing under the deck: seen through in high view and third person, solid in first person, both ways without a step"}
 topic_plan: "self"
 fast_check: "tests/bank_storey_smoke.gd"
 deep_check: "tests/under_bridge_smoke.gd on the real map"
+implementers: ["26d77c52-2f2b-4d5e-add6-d10774e65f63", "fix-1535-1533 Greyflood bridge"]
+stage: "in-progress"
+branch: "fix/1535-ceiling-first-person-1223"
+worktree: "gifted-bohr-e1074d"
+assignment: {"session": "26d77c52-2f2b-4d5e-add6-d10774e65f63", "name": "fix-1535-1533 Greyflood bridge", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "gifted-bohr-e1074d", "branch": "fix/1535-ceiling-first-person-1223", "started": "2026-12-23T16:37:35Z"}
 ---
 
 # FIX.1535 — Ceiling disappears seen from below in first person at The Greyflood (11593)
