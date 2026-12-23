@@ -129,3 +129,7 @@ Covered by FIX.793 (one owner per stretch; T4 "a hold names its taker"): the sid
 ## Map-edit package 2026-12-21
 
 The cause is not a placement on the map. FIX.793 covers it; this place is in its note of 2026-12-21.
+
+## Session 2026-12-23
+
+Already met in baked data, no change. 'Western room' = 12970 (13143 has all four exits). Its north (13142 south, 53 pieces) and south (12971 north, 16 pieces) sides are closed by thicket, the north also by a low wall on its west half; data/world/side_pieces.bin of 2026-12-23. Fixed by 159f2e74f8 (2026-12-02, after the request): an instance icon holds only the spans its model stands on. 13143 west is the way into the tower, not a side to block. Picture owed; views: icon-north:13142:side:south, icon-south:12971:side:north, icon-both:13143:side:west
