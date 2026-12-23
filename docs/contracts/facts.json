@@ -15452,6 +15452,26 @@
    "state": "settled"
   },
   {
+   "id": "wall.surface",
+   "sees": "which scanned stone or plaster a wall kit's picture is drawn with, and which part of a piece is which stone, dressed stone or plaster (the kit itself: wall.wears)",
+   "stage": "runtime: materials",
+   "owner": "src/runtime/ground/wall_surfaces.gd:lay",
+   "record": "data/props/wall_surfaces.json and the maps in assets/wall_surfaces, made from the kits' models by tools/wall_surfaces.py",
+   "readers": [
+    "src/runtime/ground/palette.gd",
+    "src/runtime/world/shaders/palette_opaque.gdshaderinc"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_wall_surfaces.py",
+    "tests/material_library_smoke.gd"
+   ],
+   "drawn_check": "tests/material_library_smoke.gd (check_wall_surfaces: every mapped kit picture is drawn with its scan, its cut twin too, its see-through twin keeps the picture)",
+   "ticket": "FEAT.743",
+   "state": "settled"
+  },
+  {
    "id": "render.palette_pbr",
    "sees": "how palette-shaded buildings, roofs, walls and props derive per-material PBR roughness, specular, metallic and exposed rain wetness without extra texture samplers",
    "stage": "runtime: materials",
@@ -17213,6 +17233,9 @@
       "src/runtime/world/shaders/palette_cutout.gdshader",
       "src/runtime/world/shaders/palette_canopy.gdshader",
       "src/runtime/world/shaders/palette_cut.gdshader",
+      "src/runtime/world/shaders/palette_scan.gdshaderinc",
+      "src/runtime/world/shaders/palette_scan.gdshader",
+      "src/runtime/world/shaders/palette_scan_cut.gdshader",
       "src/runtime/world/shaders/way_piece.gdshader"
      ],
      "allow": [],

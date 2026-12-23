@@ -1,0 +1,35 @@
+{
+  "schema": "wall-surfaces-1",
+  "pack": {"folder": "assets/wall_surfaces", "albedo": "wall_albedo_height.webp", "normals": "wall_normal_rough.webp", "columns": 3, "size": 1024},
+  "licences": {
+    "ambientcg": {"name": "CC0 1.0 Universal", "url": "https://docs.ambientcg.com/license/"}
+  },
+  "layers": [
+    {"id": "Rock004", "from": "ambientcg", "url": "https://ambientcg.com/view?id=Rock004", "fetched": "2026-12-23", "make": {"even": 0.8, "patch": 0.06, "joints": 0.12, "contrast": 1.4, "saturation": 0.2, "mean": "808080", "rough": [0.55, 0.95]}},
+    {"id": "Rock054", "from": "ambientcg", "url": "https://ambientcg.com/view?id=Rock054", "fetched": "2026-12-23", "make": {"even": 0.7, "hue": 1.0, "contrast": 1.3, "saturation": 0.15, "mean": "808080", "joints": 0.1, "rough": [0.5, 0.95]}},
+    {"id": "Plaster001", "from": "ambientcg", "url": "https://ambientcg.com/view?id=Plaster001", "fetched": "2026-12-23", "make": {"even": 0.5, "contrast": 1.2, "saturation": 0.5, "mean": "808080", "joints": 0.1, "rough": [0.7, 1.0]}}
+  ],
+  "materials": {
+    "hewn": {"layer": "Rock004", "bump": 0.55, "grain": 1.0},
+    "dressed": {"layer": "Rock054", "bump": 1.6, "grain": 0.9},
+    "plaster": {"layer": "Plaster001", "bump": 0.8, "grain": 0.8}
+  },
+  "wears": {
+    "dwarven": {"stone": "hewn", "dressed": "dressed", "field": "hewn", "joint": 0.5, "wear": 0.85},
+    "elven": {"stone": "dressed", "dressed": "dressed", "field": "plaster", "joint": 0.22, "wear": 0.5}
+  },
+  "maps": {
+    "dwarven-wall": {"wears": "dwarven", "models": ["dwarven/wall", "dwarven/wall-half", "dwarven/wall-course", "dwarven/wall-half-course"]},
+    "dwarven-wall-half-column": {"wears": "dwarven", "models": ["dwarven/wall-half-column"]},
+    "dwarven-wall-niche": {"wears": "dwarven", "models": ["dwarven/wall-niche"]},
+    "dwarven-wall-band": {"wears": "dwarven", "models": ["dwarven/wall-band"]},
+    "dwarven-corner": {"wears": "dwarven", "models": ["dwarven/corner"]},
+    "dwarven-gate": {"wears": "dwarven", "models": ["dwarven/gate"]},
+    "dwarven-pillar": {"wears": "dwarven", "models": ["dwarven/pillar", "dwarven/pillar-foot", "dwarven/pillar-shaft", "dwarven/pillar-head"]},
+    "elven_house-wall": {"wears": "elven", "field": [0.68, 3.72], "models": ["elven_house/wall", "elven_house/wall-half"]},
+    "elven_house-wall-plain": {"wears": "elven", "field": [0.68, 3.86], "models": ["elven_house/wall-plain"]},
+    "elven-corner": {"wears": "elven", "models": ["elven/corner"]},
+    "elven-gate-open": {"wears": "elven", "models": ["elven/gate-open"]},
+    "elven-pillar": {"wears": "elven", "models": ["elven/pillar-shaft", "elven/pillar-foot", "elven/pillar-head"]}
+  }
+}
