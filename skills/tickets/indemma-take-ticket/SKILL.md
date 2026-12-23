@@ -18,6 +18,8 @@ Runs: this session. The state of the ticket is part of the work: a ticket you re
    Expect `ID: stage in-progress (name, worktree, branch)`. Any other answer means you do not hold it. Do what the line names, then run it again:
    - `write concrete bullet points under ## Acceptance`: write them from the user's words into the ticket's file (`find ID` names it), then `python3 tools/records.py commit -m "ID: acceptance" FILE`.
    - `set a verification method` or `name the shared docs plan`: `python3 tools/task_index.py route ID --topic-plan=self --fast="the quick check" --deep="the fuller check" --verify="visual=what the picture must show"` (methods: docs/agents/issue-tracker.md).
+   A ticket in a town, village, castle or fort: ask the House kit session on the board first, and wait for its word before you build
+   (docs/current/mapedit-process.md, Triage).
 2. **Work it**, then leave it by the one row that is true:
 
    | What is true now | Command | The board then says |

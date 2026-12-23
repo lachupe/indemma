@@ -32,6 +32,9 @@ At most two or three agents run at once (workers and verifiers together).
    by a FIX, another track's (sides, land shapes P1.8, openings and ways in, villages: send it to that
    owner with a note; a model the ticket asks for: skill indemma-request-model adds its row, linked to the ticket), a duplicate, or a question for the user (asked one at a time, the answer recorded in the
    ticket at once).
+   A ticket about a city (a town, village, castle or fort) is agreed with the House kit session before it is built and again
+   before it is handed over (the user, 2026-12-24: "Any tickets about cities have to be aligned with house kit"); so is a rule
+   change that alters rooms there.
 3. **Group.** Open work goes into batches **by place**: one town, zone or space, about 8–15 tickets, areas disjoint
    by MMapper cells so no two batches move the same rooms. A place that already has a running batch session keeps it
    (later tickets there join that owner).
