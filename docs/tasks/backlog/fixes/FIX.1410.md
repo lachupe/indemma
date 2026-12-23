@@ -1,7 +1,7 @@
 ---
 id: "FIX.1410"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -14,10 +14,9 @@ landed: "a1958a8322fe 2026-12-22"
 landed_work: "36cf47104c5f"
 implementers: ["91013d92-6920-40ba-89b2-c14c56704d00", "House kit"]
 review: {"reviewer": "Stabilize evidence review, Sonnet worker list 02", "model": "Claude Sonnet", "day": "2026-12-23", "sha": "53801977dd", "verdict": "land", "check": ["smial_roofs_smoke", "named_house_lid_smoke"], "source": "storage/topics/stabilize-1223/verdicts-02.md; the named tests ran green on 53801977dd on 2026-12-23", "landed": "a1958a8322fe 2026-12-22", "topic": {}, "recorded_by": "unregistered"}
-stage: "live"
-stage_note: "Missing to close: camera unclear: the text of FIX.1410 names FIX.1289; say whose request it is with task_index.py set FIX.1410 --request=ID, or --drop-request=ID --note=WHY where it is only quoted \u00b7 planned: scenario \u00b7 Rael's Alcove in Dwaling shows the hill houses on the drawn ground without a square turf patch"
 requests: []
 dropped_requests: ["FIX.1289"]
+closed: "2026-12-23"
 ---
 
 # FIX.1410 — Hill houses in an instance lie on a square turf patch of their own (Rael's Alcove in Dwaling, 22 houses in 13 instances): MapRoof lays its apron although the frame has land
