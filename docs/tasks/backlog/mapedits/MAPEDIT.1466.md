@@ -5,7 +5,7 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "mapedit-1466"
+owner: "unassigned"
 request_id: "0ccc4c3e9ce3179c18badec7b2e08609"
 requested_at: "2026-12-17T21:45:26Z"
 follows: "MAPEDIT.1302"
@@ -14,10 +14,6 @@ topic_plan: "self"
 fast_check: "place_by_hand.py check and unit tests"
 deep_check: "visual capture of reported room after bake"
 implementers: ["aacc0cba-5f5b-458b-88db-99450d2a6606", "agy-ca702afd", "mapedit-1466"]
-stage: "in-progress"
-branch: "claude/mapedit-1466-ed1590"
-worktree: "mapedit-1466-ed1590"
-assignment: {"session": "aacc0cba-5f5b-458b-88db-99450d2a6606", "name": "mapedit-1466", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mapedit-1466-ed1590", "branch": "claude/mapedit-1466-ed1590", "started": "2026-12-23T18:45:34Z"}
 ---
 
 # MAPEDIT.1466 — This doesn't really work. This likely has to be an actual full ruined cottage, built using new kit
