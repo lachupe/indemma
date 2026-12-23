@@ -3,6 +3,7 @@ from __future__ import annotations
 import argparse
 import glob
 import hashlib
+import json
 import os
 import subprocess
 import sys
@@ -21,6 +22,24 @@ POLL_S = 1.0
 FACT = "room_fact"
 ROW = "room_encoded"
 INPUTS = (FACT, ROW, "room", "exit")
+FLOORS = ("room_floors.json", "room_floors.var")
+
+
+def parts_of(key):
+    parts = str(key).split(":", 2)
+    return parts + [""] * (3 - len(parts))
+
+
+def floor_names(world):
+    try:
+        with open(os.path.join(world, FLOORS[0]), encoding="utf-8") as handle:
+            return {str(room): str(name) for room, name in json.load(handle).get("rooms", {}).items()}
+    except (OSError, ValueError, AttributeError):
+        return {}
+
+
+def renamed(tx, names):
+    return {room for room, row in tx.all(kinds.NUMBERS).items() if str(row.get("floor", "")) != names.get(room, "")}
 
 
 def shape(fact):
@@ -34,9 +53,10 @@ def proof(tx, world, code, data):
                  if entry.name != kinds.OUT and entry.is_file()}
         files["data/world/features.json.gz"] = reads.file_sha(os.path.join(manifest.PROJECT, "data/world/features.json.gz"))
     rooms = files.get("rooms.var", "none")
-    files = {name: value for name, value in files.items() if name != "rooms.var"}
+    floors = hashlib.sha256(canon([files.get(name, "none") for name in FLOORS])).hexdigest()
+    files = {name: value for name, value in files.items() if name != "rooms.var" and name not in FLOORS}
     global_key = hashlib.sha256(canon([code, data, files])).hexdigest()
-    return global_key + ":" + rooms
+    return global_key + ":" + rooms + ":" + floors
 
 
 def previous_row(tx, room):
@@ -47,7 +67,7 @@ def previous_row(tx, room):
     return None
 
 
-def select(tx, step, key):
+def select(tx, step, key, names=None):
     state = tx.step(step)
     before = state["code"] or ""
     if kinds.forced():
@@ -59,11 +79,18 @@ def select(tx, step, key):
     if any(kind == ROW and name not in facts for kind, name in changes):
         return None, "encoded room changed without a matching fact"
     changes = [(kind, name) for kind, name in changes if kind != ROW]
-    if before.partition(":")[0] != key.partition(":")[0]:
+    now = parts_of(key)
+    was = parts_of(before)
+    if was[0] != now[0]:
         return None, "producer, tables or global world input changed"
+    floors_moved = was[2] != now[2]
+    if floors_moved and names is None:
+        return None, "room floors changed"
     if not changes:
-        if before != key:
+        if was[:2] != now[:2]:
             return None, "rooms file changed outside the room queue"
+        if floors_moved:
+            return renamed(tx, names), "room floors"
         return set(), "no input changed"
     rooms = set()
     for kind, token in changes:
@@ -80,6 +107,8 @@ def select(tx, step, key):
         elif held.get("key") != token or held.get("shape") != shape(fact):
             return None, "room membership or non-placement facts changed"
         rooms.add(room)
+    if floors_moved:
+        rooms.update(renamed(tx, names))
     readers = tx.readers(kinds.IN, rooms)
     rooms.update(key.split("|", 1)[0] for key in readers)
     return rooms, "room looks and their readers"
@@ -138,6 +167,7 @@ def numbers_row(room, held, code, data):
                 "asks": [[int(a[0]), bool(a[1]), str(a[2]), str(a[3]), str(a[4])] for a in entry["asks"]]}
     row = shown(held)
     row["others"] = [shown(other) for other in held["others"]]
+    row["floor"] = str(held["floor"])
     row.update({"code": code, "data": data, "frame": room["frame"], "storey": int(room["storey"]), "cell": [int(c) for c in room["cell"]]})
     return row
 
@@ -212,7 +242,7 @@ def run(world, map_path, shards, store, say=print):
         data = step_data(held_parts)
         seq = tx.seq_now()
         signature = proof(tx, world, code, data)
-        scope, reason = select(tx, STEP, signature)
+        scope, reason = select(tx, STEP, signature, floor_names(world))
         if scope is None:
             tx.forget([STEP])
     say("room tiles: %s (%s)" % (reason, "global" if scope is None else "%d rooms" % len(scope)))
