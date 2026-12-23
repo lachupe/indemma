@@ -1,12 +1,14 @@
 ---
 id: "FIX.1480"
 kind: "fix"
-status: "open"
+status: "superseded"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+closed: "2026-12-23"
+superseded_by: "BAKE.158"
 ---
 
 # FIX.1480 — A landing package holds the version of a map edit stated as applied, and one start's list never reaches another
@@ -47,3 +49,7 @@ Blockers / unverified: no real package run; a receipt lists what was written, no
 ## Note 2026-12-23
 
 2026-12-23, Tools sweep laptop: handed over to the session Bake work handover (test machine, d869c508; message 375db700bc02) on the user's word: 'Handover 1480 to the new bake session'. It supersedes this ticket by BAKE.158 once bake2 is on main; the steps are in the notes above.
+
+## Superseded 2026-12-23 by BAKE.158
+
+BAKE.158 (c33611c25b) landed with bake2 as be9342e04f on 2026-12-23: the landing asks every changed map-edit file at once and the --specs-applied option is gone, so no list of files stated as applied can go stale
