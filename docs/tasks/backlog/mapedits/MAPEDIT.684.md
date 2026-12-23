@@ -93,3 +93,7 @@ Open, another track: a ruined Numenorean floor is a ground texture (the user: ad
 ## Status 2026-12-23
 
 Looked into today; it waits on FEAT.174 (covered floors as a ground texture). room_floors.json 5045 and 5046 = broken (applied); a Numenorean make is a texture
+
+## Aligned with House kit 2026-12-24
+
+House kit takes this (board b7f5e1fe8dc4); nobody else starts it.
