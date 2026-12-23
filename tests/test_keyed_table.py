@@ -616,8 +616,16 @@ class LayerReaders(Folder):
             json.dump(doc, handle)
 
     def coarse_plan(self):
-        world = plan_world.load_world("map", {"1": 0.0}, self.overlays, None, set())
+        world = plan_world.load_world("map", {"1": 0.0}, self.overlays, None, set(), {})
         return {"A": world["rooms"]["1"]["region"]}, dict(world["filler"]), world["biomes"]
+
+    def test_a_room_of_water_stated_dry_is_land_to_the_plan(self):
+        with mock.patch.object(mapxml, "rooms_of", return_value=[SimpleNamespace(
+                id="1", x=1, y=0, z=0, terrain="SHALLOW", name="A Marsh", area="A", desc="", loadflags=())]):
+            wet = plan_world.load_world("map", {"1": 0.0}, self.overlays, None, set(), {})
+            dry = plan_world.load_world("map", {"1": 0.0}, self.overlays, None, set(), {"1": {"terrain": "FIELD", "ground": "land"}})
+        self.assertEqual((wet["rooms"]["1"]["terrain"], wet["marsh"]), ("SHALLOW", {"1"}))
+        self.assertEqual((dry["rooms"]["1"]["terrain"], dry["marsh"]), ("FIELD", set()))
 
     def test_each_reader_answers_from_its_columns(self):
         for name, read in self.readers.items():

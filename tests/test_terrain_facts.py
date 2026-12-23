@@ -119,7 +119,6 @@ class TerrainFacts(unittest.TestCase):
             self.assertEqual(reloaded["me:%s>%s" % (k[1], k[2])]["value"], 4.6)
 
     def test_changed_terrain_fact_moves_story_cache_and_knowledge_reads_store(self):
-        import argparse
         import tempfile
         from unittest import mock
         from bake.land import knowledge
@@ -132,13 +131,12 @@ class TerrainFacts(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             store_file = os.path.join(tmp, "pieces.sqlite")
             terrain_facts.write_store(data, store_file)
-            args = argparse.Namespace(story_passes=2, no_settle=True)
             with mock.patch.dict(os.environ, {"MUME_BAKE_STORE": store_file}):
-                before = story_cache.base_parts(args, {})
+                before = story_cache.base_parts(2, {}, {}, {})
                 data2, _ = terrain_facts.generate(mm, k, masks, [{"name": "tiny", "step": 2.0}], hand, bake_path,
                                                   [dict(records[0], step=4.6)])
                 terrain_facts.write_store(data2, store_file)
-                after = story_cache.base_parts(args, {})
+                after = story_cache.base_parts(2, {}, {}, {})
                 self.assertNotEqual(before, after)
             areas_file = os.path.join(tmp, "areas.json")
             with open(areas_file, "w", encoding="utf-8") as handle:

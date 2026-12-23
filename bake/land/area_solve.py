@@ -775,7 +775,7 @@ def _settle(g, run):
         moved = False
         for i in free:
             if i in banks:
-                lowest = min(height[j] if kind == "room" else j for kind, j in banks[i]) - below
+                lowest = water_rules.under_banks(height, banks[i], below)
                 if height[i] > lowest + 1e-9:
                     low, high = room_range(i)
                     new = max(lowest, low, height[i] - (drop - let_down.get(i, 0.0)))
@@ -803,7 +803,7 @@ def _settle(g, run):
     # yield there, and the channel cut down wherever it still rises downstream. Without them an area's rivers stood
     # where its soft solve and its steps left them, over their banks (REPORT heights-everywhere, "What the bake
     # needs" 2). An area read from the relief has its own channel pass below, with its listing.
-    water_rules.let_down_water(height, {i: banks[i] for i in sorted(free, key=int) if i in banks}, below, drop, channel=channel, let_down=let_down)
+    water_rules.let_down_water(height, {i: banks[i] for i in banks if i in free_set}, below, drop, channel=channel, let_down=let_down)
     if not relief:
         water_rules.cut_channel(g.flows or [], height, free_set)
     run.let_down = let_down; run.shore_raised = shore_raised; run.sweeps = sweeps

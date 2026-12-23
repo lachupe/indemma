@@ -121,6 +121,23 @@ class Frames(unittest.TestCase):
         for key in (e["key"] for e in table["edges"]):
             self.assertEqual({p.mesh for f in framed for p in f["result"]["pieces"].get(key, ())}, {wall}, key)
 
+    def test_a_room_a_hair_off_the_line_leaves_the_rests_beside_it(self):
+        for gap, rested in ((0.0, True), (0.0002, True), (-0.0002, True), (0.01, False)):
+            here = {"a": {"rect": (0, 0, 1, 1), "floor": 0.0}, "b": {"rect": (0.25, -0.5 - gap, 0.75, -gap), "floor": 0.0, "scale": 0.5}}
+            edges = [{"key": "a:south|b:north", "a": "a", "dir_a": "south", "b": "b", "dir_b": "north", "kind": "opening", "kit_a": {"kit": "mannish"}}]
+            stretch = pw.stretch_of(here, edges[0])
+            self.assertEqual([x for x, _ in stretch], [0.25, 0.75], gap)
+            rests = {r["key"]: [x for x, _ in r["stretch"]] for r in sf.rests(here, {rid: r["rect"] for rid, r in here.items()}, edges, 0)}
+            self.assertEqual(rests, {"rest:south/a#0": [0.0, 0.25], "rest:south/a#1": [0.75, 1.0]} if rested else {}, gap)
+
+    def test_a_wall_a_hair_off_the_line_is_not_doubled(self):
+        for gap, rested in ((0.0, False), (0.0003, False), (0.01, True)):
+            here = {rid: {"rect": rect, "floor": 0.0} for rid, rect in (("a", (0, 0, 1, 1)), ("b", (0, -1, 0.5, 0)), ("c", (0.5, -0.5 - gap, 1, -gap)))}
+            edges = [{"key": "a:south|b:north", "a": "a", "dir_a": "south", "b": "b", "dir_b": "north", "kind": "opening"},
+                     {"key": "c:north|", "a": "c", "dir_a": "north", "kind": "closed"}]
+            keys = {r["key"] for r in sf.rests(here, {rid: r["rect"] for rid, r in here.items()}, edges, 0)}
+            self.assertEqual("rest:south/a#0" in keys, rested, gap)
+
     def test_a_side_along_a_lower_rooms_lone_wall_lays_its_own_rest(self):
         """MAPEDIT.985 (Moria 38203): a room's side met by a room squeezed beside it (one edge) and, along the rest, by another room's lone wall 4 units
         lower: that wall tops out under this room's floor, so the side lays its own rest there; at the same floor it would double the wall."""

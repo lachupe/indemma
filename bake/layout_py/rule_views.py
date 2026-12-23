@@ -96,7 +96,7 @@ def floors_of(catalogue, layout, view=None):
     if isinstance(held, floor_mod.Floors):
         return held
     made = floor_mod.Floors.held(view or CatalogueView(catalogue), LayoutBeside(layout), catalogue.rock_floors, catalogue.open_skies,
-                                 catalogue.laid_floors)
+                                 catalogue.laid_floors, catalogue.dry_rooms)
     catalogue.props["place_floors"] = made
     return made
 

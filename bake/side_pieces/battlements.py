@@ -24,7 +24,7 @@ from __future__ import annotations
 import re
 
 from bake.room_rules import wall_kits
-from bake.shared import vocab
+from bake.shared import grid, vocab
 
 RUN, KERB = "run", "kerb"
 NAME = re.compile(r"\bbattlements?\b|\bramparts?\b|\bparapets?\b|\bcrenel+ations?\b|\bwall[- ]walks?\b", re.I)
@@ -77,14 +77,13 @@ def faces_in(world, rid, side):
     named as the place's inside (YARD)."""
     rows = world.get("frame_rows") or {}
     here = rows[rid]
-    x0, y0, x1, y1 = beyond(here, side)
+    strip = grid.sized(beyond(here, side))
     for other, row in rows.items():
         if other == rid or len(row) <= SKY or int(row[STOREY]) >= int(here[STOREY]) or row[SKY] != OPEN:
             continue
         if not YARD.search(((world.get("frame_facts") or world.get("rooms") or {}).get(other) or {}).get("name") or ""):
             continue
-        w, s, e, n = rect(row)
-        if min(x1, e) - max(x0, w) > 1e-6 and min(y1, n) - max(y0, s) > 1e-6:
+        if grid.rects_overlap(strip, tuple(float(v) for v in row[:4])):
             return True
     return False
 
