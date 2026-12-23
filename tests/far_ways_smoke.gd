@@ -104,31 +104,41 @@ func one_flight(feature: FarWays, view: MapRoomView, side: int, hole: Vector2, r
 	var holder := Node3D.new()
 	feature.build_flight(holder, view, side, normal * Grid.SIZE * 0.5, rising)
 	var flight := holder.get_node("Passage") as Node3D
-	var spans: Array[Vector2] = []
-	var highest: float = -INF
+	var lowest: float = INF
 	for part: Node in flight.get_children():
 		var piece := part as MeshInstance3D
 		var box: AABB = flight.transform * piece.transform * piece.get_aabb()
 		var a: float = box.position.dot(tangent)
 		var b: float = box.end.dot(tangent)
 		check(minf(a, b) >= hole.x - 0.1 and maxf(a, b) <= hole.y + 0.1, "%s: no part stands out of the opening: %s" % [what, box])
-		check(WayMaterial.textured(piece.material_override), "%s: every part wears a grain or its kit's picture" % what)
-		if piece.name == &"StairParts":
-			continue
-		check(minf(a, b) <= hole.x and maxf(a, b) >= hole.y, "%s: every step reaches from jamb to jamb: %s" % [what, box])
-		var floor_y: float = DrawnGround.in_room(view, box.get_center())
-		check(box.position.y < floor_y, "%s: nothing is open under a step: %s" % [what, box])
-		highest = maxf(highest, box.end.y - floor_y)
-		var c: float = box.position.dot(normal)
-		var d: float = box.end.dot(normal)
-		spans.append(Vector2(minf(c, d), maxf(c, d)))
-	spans.sort_custom(func(one: Vector2, other: Vector2) -> bool: return one.x < other.x)
-	for index: int in range(1, spans.size()):
-		check(spans[index].x <= spans[index - 1].y + 0.001, "%s: no gap between two steps: %s" % [what, spans])
-	check(not spans.is_empty() and absf(spans[-1].y - Grid.SIZE * 0.5) < 0.001, "%s: the flight runs through the wall to the side's line: %s" % [what, spans])
-	check(absf(highest - FarWays.PASSAGE_RISE) < 0.2 if rising else highest < 0.2, "%s: it rises, or lies on the floor: %.2f" % [what, highest])
+		check(maxf(box.position.dot(normal), box.end.dot(normal)) <= Grid.SIZE * 0.5 + 0.01, "%s: no part goes over the side's line: %s" % [what, box])
+		check(WayMaterial.textured(piece.material_override), "%s: every part wears a picture" % what)
+		lowest = minf(lowest, box.position.y)
+	var highest: float = -INF
+	for row: int in range(13):
+		var inward: float = lerpf(FarWays.PASSAGE_FROM - 0.03, 0.03, row / 12.0)
+		var last: float = highest
+		for column: int in range(9):
+			var spot: Vector3 = normal * (Grid.SIZE * 0.5 - inward) + tangent * lerpf(hole.x + 0.02, hole.y - 0.02, column / 8.0)
+			var floor_y: float = DrawnGround.in_room(view, spot)
+			var top: float = top_at(flight, spot)
+			check(top > floor_y, "%s: stone lies at every spot of the opening, %.2f inward: %.2f over %.2f" % [what, inward, top, floor_y])
+			check(lowest < floor_y, "%s: nothing is open under it: %.2f" % [what, lowest])
+			highest = maxf(highest, top - floor_y)
+		check(not rising or highest >= last - 0.001, "%s: it rises toward the way" % what)
+	check(highest > FarWays.PASSAGE_RISE - 0.2 if rising else highest < 0.2, "%s: it rises, or lies on the floor: %.2f" % [what, highest])
 	check((flight.get_node_or_null("StairParts") != null) == (rising and view.wall_kit == "dwarven"), "%s: the dwarven stair is laid from its kit's parts" % what)
 	holder.free()
+
+func top_at(flight: Node3D, spot: Vector3) -> float:
+	var top: float = -INF
+	for part: Node in flight.get_children():
+		var piece := part as MeshInstance3D
+		var place: Transform3D = (flight.transform * piece.transform).affine_inverse()
+		var hit: Dictionary = GpuReadback.triangles(piece.mesh).intersect_ray(place * Vector3(spot.x, 20.0, spot.z), Vector3.DOWN)
+		if not hit.is_empty():
+			top = maxf(top, (piece.position + (hit["position"] as Vector3)).y)
+	return top
 
 func run() -> void:
 	var map: MapCatalogue = made_up_map()

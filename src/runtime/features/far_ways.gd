@@ -17,6 +17,8 @@ const PASSAGE_RISE: float = 1.5
 const PASSAGE_TUCK: float = 0.05
 const PASSAGE_SUNK: float = 0.4
 const TREAD_TOP: float = 0.06
+const TREAD_JOINT: float = 0.05
+const TREAD_SHADE: float = 0.5
 const STEP_STONE := Color(0.47, 0.46, 0.43)
 const STEP_DARK := Color(0.08, 0.09, 0.09)
 const SETTINGS: String = "user://exit-lines.cfg"
@@ -298,45 +300,68 @@ func build_flight(node: Node3D, view: MapRoomView, side: int, door: Vector3, ris
 	flight.set_meta("rising", rising)
 	flight.transform = Transform3D(Basis(across, Vector3.UP, normal), normal * door.dot(normal) - across * (hole.x + hole.y) * 0.5)
 	node.add_child(flight)
-	var stone: Color = view.wall_rock(view.masonry if WallKits.packs().has(view.masonry) else "worked")
 	if rising:
-		lay_rising(flight, view, wide, stone)
+		lay_rising(flight, view, wide)
 	else:
-		lay_falling(flight, view, wide, stone)
+		lay_falling(flight, view, wide)
+	var waits: PackedStringArray = KitLoad.paths_of(KitStair.step_of(view.wall_kit))
+	if not waits.is_empty():
+		KitLoad.when_in(waits, _draw_again)
 
-func lay_rising(flight: Node3D, view: MapRoomView, wide: float, stone: Color) -> void:
+func _draw_again() -> void:
+	_version = -1
+
+static func stone_of(view: MapRoomView) -> Color:
+	return view.wall_rock(view.masonry if WallKits.packs().has(view.masonry) else "worked")
+
+func lay_rising(flight: Node3D, view: MapRoomView, wide: float) -> void:
 	var size := Vector2(wide, PASSAGE_FROM - PASSAGE_TO)
 	var foot: float = floor_span(flight, view, wide, -PASSAGE_FROM, -PASSAGE_FROM).y
-	var bottom: float = floor_span(flight, view, wide, -PASSAGE_FROM, 0.0).x - PASSAGE_SUNK
+	var sunk: float = foot - floor_span(flight, view, wide, -PASSAGE_FROM, 0.0).x + PASSAGE_SUNK
 	var of_kit: bool = KitStair.draws(view.wall_kit, "stairs", "stone", WayShape.FINISHED, PASSAGE_RISE, size, true)
+	var step: Mesh = KitStair.step_of(view.wall_kit)
 	var count: int = KitStair.steps(PASSAGE_RISE, size.y)
-	var tread: float = size.y / count
-	var rise: float = PASSAGE_RISE / count
-	var under: float = rise * 0.1 if of_kit else 0.0
-	for step: int in range(count):
-		var from: float = -PASSAGE_FROM + tread * step
-		lay_block(flight, wide, Vector2(from, from + tread), Vector2(bottom, foot + rise * (step + 1) - under), stone)
-	lay_block(flight, wide, Vector2(-PASSAGE_TO, 0.0), Vector2(bottom, foot + PASSAGE_RISE), stone)
+	var courses: int = ceili(sunk / (PASSAGE_RISE / count))
+	var body: String = "body|%s|%.3f|%d" % [of_kit, wide, courses]
+	var solid: ArrayMesh = ModelMeshes.keep(_laid, body, func() -> ArrayMesh:
+		return KitStair.solid_flight(KitStair.step_of(view.wall_kit), PASSAGE_RISE, size, PASSAGE_TO, courses, of_kit))
+	add_part(flight, "Body", solid, Vector3(0.0, foot, -PASSAGE_FROM), Palette.as_colour(step, 0, stone_of(view)))
 	if not of_kit:
 		return
 	var key: String = "%s|%.3f" % [view.wall_kit, wide]
-	if not _laid.has(key):
-		_laid[key] = KitStair.laid(view.wall_kit, true, PASSAGE_RISE, size)
-	var parts := MeshInstance3D.new()
-	parts.name = "StairParts"
-	parts.mesh = _laid[key]
-	parts.position = Vector3(0.0, foot, -(PASSAGE_FROM + PASSAGE_TO) * 0.5)
-	parts.material_override = view.kit_material(KitStair.parts_of(view.wall_kit)[0])
-	DrawReach.cast(parts)
-	flight.add_child(parts)
+	var laid: ArrayMesh = ModelMeshes.keep(_laid, key, func() -> ArrayMesh: return KitStair.laid(view.wall_kit, true, PASSAGE_RISE, size))
+	add_part(flight, "StairParts", laid, Vector3(0.0, foot, -(PASSAGE_FROM + PASSAGE_TO) * 0.5), view.kit_material(step))
 
-func lay_falling(flight: Node3D, view: MapRoomView, wide: float, stone: Color) -> void:
+func lay_falling(flight: Node3D, view: MapRoomView, wide: float) -> void:
+	var step: Mesh = KitStair.step_of(view.wall_kit)
+	var stone: Color = stone_of(view)
 	var tread: float = PASSAGE_FROM / PASSAGE_STEPS
-	for step: int in range(PASSAGE_STEPS):
-		var from: float = -PASSAGE_FROM + tread * step
+	for index: int in range(PASSAGE_STEPS):
+		var from: float = -PASSAGE_FROM + tread * index
 		var level: Vector2 = floor_span(flight, view, wide, from, from + tread)
-		var share: float = float(step + 1) / PASSAGE_STEPS
-		DrawReach.none(lay_block(flight, wide, Vector2(from, from + tread), Vector2(level.x - PASSAGE_SUNK, level.y + TREAD_TOP), stone.lerp(STEP_DARK, share)))
+		var colour: Color = stone.lerp(STEP_DARK, TREAD_SHADE * index / (PASSAGE_STEPS - 1.0))
+		var bed := AABB(Vector3(-wide * 0.5, level.x - PASSAGE_SUNK, from), Vector3(wide, level.y - level.x + PASSAGE_SUNK + TREAD_TOP * 0.5, tread))
+		var slab := AABB(Vector3(-wide * 0.5, level.y - TREAD_TOP, from), Vector3(wide, TREAD_TOP * 2.0, tread - TREAD_JOINT))
+		DrawReach.none(add_part(flight, "Bed", block(view.wall_kit, bed.size), bed.get_center(), Palette.as_colour(step, 0, colour.lerp(STEP_DARK, TREAD_SHADE))))
+		DrawReach.none(add_part(flight, "Tread", block(view.wall_kit, slab.size), slab.get_center(), Palette.as_colour(step, 0, colour)))
+
+func block(kit: String, size: Vector3) -> ArrayMesh:
+	var held: Vector3 = size.snappedf(0.01)
+	return ModelMeshes.keep(_laid, "block|%s|%s" % [kit, held], func() -> ArrayMesh:
+		var tool := SurfaceTool.new()
+		tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+		KitStair.lay_block(tool, KitStair.step_of(kit), AABB(-held * 0.5, held))
+		return GpuReadback.made(tool))
+
+func add_part(flight: Node3D, part_name: String, mesh: Mesh, at: Vector3, material: Material) -> MeshInstance3D:
+	var part := MeshInstance3D.new()
+	part.name = part_name
+	part.mesh = mesh
+	part.position = at
+	part.material_override = material
+	DrawReach.cast(part)
+	flight.add_child(part)
+	return part
 
 static func floor_span(flight: Node3D, view: MapRoomView, wide: float, from: float, to: float) -> Vector2:
 	var found := Vector2(INF, -INF)
@@ -346,18 +371,6 @@ static func floor_span(flight: Node3D, view: MapRoomView, wide: float, from: flo
 			if is_finite(height):
 				found = Vector2(minf(found.x, height), maxf(found.y, height))
 	return found if is_finite(found.x) else Vector2.ZERO
-
-func lay_block(flight: Node3D, wide: float, along: Vector2, heights: Vector2, colour: Color) -> MeshInstance3D:
-	var size := Vector3(wide, heights.y - heights.x, along.y - along.x)
-	if not _boxes.has(size):
-		_boxes[size] = ShapeLibrary.make_box(size)
-	var block := MeshInstance3D.new()
-	block.mesh = _boxes[size]
-	block.position = Vector3(0.0, (heights.x + heights.y) * 0.5, (along.x + along.y) * 0.5)
-	block.material_override = WayMaterial.over(Palette.shade(null, colour, 0.0, 0.0, Palette.DETAIL_ROCK), WayMaterial.STONE)
-	DrawReach.cast(block)
-	flight.add_child(block)
-	return block
 
 func assert_targets(window: MapWindow) -> void:
 	var wanted: Array[Node3D] = []
