@@ -28,7 +28,7 @@ Fact and owner: landing.ticket_landed names the landed tickets; the print's word
 
 ## Acceptance
 
-- A landing without a new bake (data/world/manifest.json as before) judges no ticket by unchanged rooms.
+- A landing without a new bake (data/world/manifest.json as before) judges no ticket by unchanged rooms, tied tickets included.
 - In a landing with a new bake, a ticket whose branch changed nothing the bake reads gets no word; one whose branch did, and whose rooms print unchanged, is open again.
 - No word also removes an older word, so a passed picture check is not refused for it.
 
