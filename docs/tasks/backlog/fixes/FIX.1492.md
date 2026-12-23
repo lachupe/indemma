@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "On Mobile a figure at a door passes through steps of opacity"}
+topic_plan: "self"
+fast_check: "a smoke of BodyFade's steps"
+deep_check: "tools/quick_gate.sh --landing"
 ---
 
 # FIX.1492 — On Mobile and Compatibility, figures do not fade in and out at doors: only Forward+ draws a mesh's transparency
