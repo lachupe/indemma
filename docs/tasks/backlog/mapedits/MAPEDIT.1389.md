@@ -139,3 +139,7 @@ The user's words (tools/accept.py, 2026-12-17-2211.json):
 ## Map-edit package 2026-12-21
 
 The cause is not a placement on the map. FIX.1193 covers it; this place is in its note of 2026-12-21.
+
+## Session 2026-12-23
+
+Likely already met, no code change. The way north is a rock door, a 2.7 wide boulder in a 2.7 wide opening. At the 12-17 acceptance an opened boulder rolled only 30 degrees and stayed in front of about half the gap; 46746ed86a (12-22, in main) turns it 90 degrees clear. Read in code and computed, not seen. Needs a look with the door open from 15690 north and 15689 south (tests/door_leaf_fit_smoke.gd). The exit is north, not south.
