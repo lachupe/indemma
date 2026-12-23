@@ -1,7 +1,7 @@
 ---
 id: "BAKE.181"
 kind: "bake"
-status: "open"
+status: "parked"
 priority: "P1"
 area: "bake"
 renamed_from: []
