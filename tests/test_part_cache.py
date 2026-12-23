@@ -99,7 +99,7 @@ class Scratch(unittest.TestCase):
 class Modules(Scratch):
     def test_after_a_repair_only_what_reads_the_changed_file_is_asked(self):
         self.assertEqual(self.asked(), ["both", "rooms", "trees"])
-        self.write("data/other.txt", "a file nobody reads\n")
+        self.write("other/note.txt", "a file nobody reads\n")
         self.commit("a repair elsewhere")
         self.assertEqual(self.asked(), [])
         self.write("data/trees.txt", "trees, one felled\n")
@@ -239,7 +239,7 @@ class OtherParts(Scratch):
 
     def test_a_part_is_held_with_its_output_until_a_read_a_listing_or_an_asked_path_moves(self):
         self.assertEqual(self.part(*self.command), ("preflight.sides asked", "sides: held\n"))
-        self.write("data/other.txt", "a file nobody reads\n")
+        self.write("other/note.txt", "a file nobody reads\n")
         said, log = self.part(*self.command)
         self.assertRegex(said, r"^preflight\.sides held from \d\d:\d\d$")
         self.assertEqual(log, "sides: held\n")
