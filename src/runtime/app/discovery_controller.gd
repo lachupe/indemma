@@ -355,7 +355,7 @@ func refresh_discovery_now(full: bool = false, visited: Array[String] = [], lear
 	else:
 		ports.map.window().horizon.apply_discovery(ports.map.catalogue())
 		var behind: Array[String] = DiscoveryNeighbours.behind_hidden_ways(ports.map.catalogue(), visited, learned)
-		if not behind.is_empty():
+		if not (behind.is_empty() and learned.is_empty()):
 			ports.map.window().renew_house_ground()
 		ports.map.window().roofing.follow_covers()
 		# A room drawn now that the window has not built: seen from the eyes, or entered with no step.

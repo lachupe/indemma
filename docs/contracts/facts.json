@@ -2506,20 +2506,22 @@
   },
   {
    "id": "floor.built",
-   "sees": "whether a room's floor is built (indoors, no water, and a wall kit, worked masonry or a stated built floor): it then lies flat over the room, and a height between rooms is taken by a straight ramp before the shared side; natural ground keeps its soft shape",
+   "sees": "whether a room's floor is built (indoors, no water, and a wall kit, worked masonry or a stated built floor): it then lies flat over the room, and a height between rooms is taken by a straight ramp before the shared side; a side whose way is secret from either room is laid as a closed one, and its ramp is kept apart until the way is found (BuildingIndex.approaches() adds it by MapCatalogue.side_unknown()); natural ground keeps its soft shape",
    "stage": "3 layout",
    "owner": "bake/layout_py/built_floor.py:built",
-   "record": "the ground record's relief `rl`, bit BUILT_AT of its land number",
+   "record": "the ground record's relief `rl`, bit BUILT_AT of its land number; `hr`, the same relief with the ramps of its secret ways behind",
    "readers": [
     "bake/layout_py/map_elevation.py",
     "bake/layout_py/terrain_facts.py",
+    "src/runtime/map/building_index.gd",
     "src/shared/map/height/relief_height.gd",
     "src/shared/rooms/ground_producer.gd"
    ],
    "mirrors": [],
    "forbid": [],
    "guards": [
-    "tests/test_built_floor.py"
+    "tests/test_built_floor.py",
+    "tests/built_floor_smoke.gd"
    ],
    "drawn_check": "tests/built_floor_smoke.gd (the floor GroundProducer.relief_arrays draws from a built relief: flat, straight ramp, sharp edges, at the walking height)",
    "ticket": "FIX.1589",
@@ -6843,7 +6845,7 @@
   },
   {
    "id": "floor.bed_stair",
-   "sees": "whether steps lie on the straight ramp of a built floor (floor.built): where the ramp takes more than BedStair.LEAST_GAP, treads as wide as the ramp from the lower floor to the upper with closed cheeks, of the wall kit's step (KitStair.step_of()) in the room's stone (KitStair.material()); none where the room's own way up or down stands on the ramp, and no flight to a far room (way.far_flight) on a side that has them",
+   "sees": "whether steps lie on the straight ramp of a built floor (floor.built): where the ramp takes more than BedStair.LEAST_GAP, treads as wide as the ramp from the lower floor to the upper with closed cheeks, of the wall kit's step (KitStair.step_of()) in the room's stone (KitStair.material()); none where the room's own way up or down stands on the ramp, none on a secret side until its way is found (the ramp is not there), and no flight to a far room (way.far_flight) on a side that has them",
    "stage": "runtime: rooms",
    "owner": "src/runtime/rooms/bed_stair.gd:flights",
    "record": "",

@@ -144,5 +144,68 @@ class Shape(unittest.TestCase):
         self.assertTrue(all(math.isfinite(value) for value in relief(view, layout, "a")))
 
 
+class SecretSide(unittest.TestCase):
+    """A secret side stands as a closed one until its way is found; the found relief carries the whole gap in its ramp."""
+
+    GAPS = (0.5, 2.3, 4.6)
+
+    def secret(self, first, second, gap, marked="a"):
+        view, layout = pair(first, second, gap)
+        for entry in view.rooms[marked]["exits"].values():
+            entry.update(flags=["EXIT", "DOOR"], door_flags=["HIDDEN"])
+        return view, layout
+
+    def found_height(self, view, layout, x, z):
+        return rh.drawn_height(terrain_facts.found_relief(view, layout, "a"), [], (x, z)) + map_elevation.room_floor(layout, "a")
+
+    def by_both_ways(self, asked):
+        for by_cell in (True, False):
+            with self.subTest(by_cell=by_cell), mock.patch.object(elevation_read, "by_cell", return_value=by_cell):
+                asked()
+
+    def test_an_unfound_side_is_baked_as_a_closed_one_whichever_room_knows_the_secret(self):
+        def asked():
+            for second, gap, marked in itertools.product(("INDOORS", "FIELD"), self.GAPS, ("a", "b")):
+                view, layout = self.secret("INDOORS", second, gap, marked)
+                closed, shut = pair("INDOORS", second, gap, joined=False)
+                for rid in ("a", "b"):
+                    self.assertEqual(relief(view, layout, rid), relief(closed, shut, rid), (second, gap, marked, rid))
+        self.by_both_ways(asked)
+
+    def test_a_found_side_joins_both_floors_in_its_opening(self):
+        def asked():
+            for second, gap in itertools.product(("INDOORS", "FIELD"), self.GAPS):
+                view, layout = self.secret("INDOORS", second, gap)
+                for z in (-3.0, -1.5, 0.0, 1.5, 3.0):
+                    self.assertAlmostEqual(self.found_height(view, layout, 8.0, z), height(view, layout, "b", -8.0, z), places=4)
+                self.assertAlmostEqual(self.found_height(view, layout, 0.0, 0.0), 0.0, places=5)
+        self.by_both_ways(asked)
+
+    def test_the_found_ramp_is_the_ramp_of_an_open_way(self):
+        for gap in self.GAPS:
+            view, layout = self.secret("INDOORS", "INDOORS", gap)
+            plain, open_layout = pair("INDOORS", "INDOORS", gap)
+            for x, z in itertools.product((3.0, 5.0, 6.5, 7.0), (-4.0, -3.0, 0.0, 2.0)):
+                self.assertAlmostEqual(self.found_height(view, layout, x, z), height(plain, open_layout, "a", x, z), places=5)
+
+    def test_the_found_relief_is_the_unfound_one_with_its_ramps_behind(self):
+        def asked():
+            rooms = {"a": room("a", 0, 0, "INDOORS", {"east": "b", "north": "c"}), "b": room("b", 1, 0, "INDOORS", {"west": "a"}),
+                     "c": room("c", 0, 1, "INDOORS", {"south": "a"})}
+            rooms["a"]["exits"]["east"].update(flags=["EXIT", "DOOR"], door_flags=["HIDDEN"])
+            view, layout = laid(rooms, {"b": 2.3, "c": 4.6})
+            bare, found = relief(view, layout, "a"), terrain_facts.found_relief(view, layout, "a")
+            self.assertEqual(found[:len(bare)], bare)
+            self.assertEqual([int(found[k]) for k in range(len(bare), len(found), 6)], [2 + rh.STRAIGHT_CODE + rh.RAMP_CODE])
+        self.by_both_ways(asked)
+
+    def test_only_the_lower_room_of_a_secret_step_keeps_a_found_relief(self):
+        view, layout = self.secret("INDOORS", "INDOORS", 2.3)
+        self.assertEqual(terrain_facts.found_relief(view, layout, "b"), [])
+        view, layout = pair("INDOORS", "INDOORS", 2.3)
+        self.assertEqual(terrain_facts.found_relief(view, layout, "a"), [])
+
+
+
 if __name__ == "__main__":
     unittest.main()

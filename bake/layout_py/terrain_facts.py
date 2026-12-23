@@ -7,7 +7,6 @@ import math
 
 from bake.layout_py import built_floor, elevation_read, godot_math, ground_choice, land_read, map_elevation, map_layout, rect_index
 from bake.layout_py.godot_values import Vector3i
-from bake.room_rules.room_facts import presentation
 from bake.shared import exit_rule
 from bake.shared import relief_height as rm
 from bake.shared import surface_rank
@@ -22,7 +21,7 @@ NONE, MERGED, FACED = 0, 1, 2
 EASE_LEAST = 0.4
 
 
-def relief_of(view, layout, rid, hills=True):
+def relief_of(view, layout, rid, hills=True, found_ways=False):
     if grid_floor(layout, rid):
         return []
     cell = map_layout.cell_of(layout, rid)
@@ -39,7 +38,7 @@ def relief_of(view, layout, rid, hills=True):
                 rm.shared_rise([around[4], around[5], around[1], around[2]]),
                 rm.shared_rise([around[4], around[3], around[1], around[0]]),
             ]
-    lift = map_elevation.controls(view, layout, rid)
+    lift = map_elevation.controls(view, layout, rid, found_ways)
     if max(controls) <= 0.0 and not lift:
         return []
     result = [v32.r(cell[0] * SIZE), v32.r(-cell[1] * SIZE)]
@@ -56,6 +55,10 @@ def relief_of(view, layout, rid, hills=True):
         result.append(v32.r(ground_choice.raise_of(layout, rid)))
         result.extend(lift[9:])
     return result
+
+
+def found_relief(view, layout, rid):
+    return relief_of(view, layout, rid, False, True) if map_elevation.hides_ramps(view, layout, rid) else []
 
 
 def side_bit(side):
@@ -111,7 +114,7 @@ def way_sides(view, layout, rid):
         if other not in view.rooms or not (country or view.field(other, "terrain", "FIELD") in WAY_COUNTRY):
             continue
         back = view.rooms[other]["exits"].get(map_layout.HORIZONTAL[(side + 2) % 4], {})
-        if presentation.secret_door(out) or presentation.secret_door(back):
+        if map_elevation.secret_side(view, rid, side, other):
             continue
         if not ((other in out.get("outgoing", []) and way_marked(out)) or (rid in back.get("outgoing", []) and way_marked(back))):
             continue

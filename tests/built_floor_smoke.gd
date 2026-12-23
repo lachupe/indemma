@@ -16,6 +16,7 @@ func run() -> void:
 	natural_ground_stays_smooth()
 	steps_where_steep()
 	steps_drawn()
+	secret_side()
 	print("Built floor smoke: " + ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
 
@@ -146,6 +147,58 @@ func steps_drawn() -> void:
 	BedStair.build(held)
 	check(not BedStair.stands(held, 2), "Where the room's own way up stands on the ramp no second stair is laid")
 	held.free()
+
+func secret_town(bare: PackedFloat32Array, found: PackedFloat32Array) -> MapCatalogue:
+	var map := MapCatalogue.new()
+	var ways: Dictionary = {"1": ["east", "2"], "2": ["west", "1"]}
+	for id: String in ways:
+		map.index_room({"room_id": id, "server_id": "", "name": id, "attributes": {}, "map_position_enu": [int(id), 0, 0],
+			"fields": {"terrain": ["INDOORS"]}, "exits": {ways[id][0]: {"flags": ["EXIT", "DOOR"], "door_flags": ["HIDDEN"], "door_name": "", "outgoing": [ways[id][1]]}}})
+	BakedFixture.room_rows(map, {"1": {"sky": BakedRooms.ROOFED}, "2": {"sky": BakedRooms.ROOFED}})
+	map.layout.take_grounds({"1": {"f": 0.0, "rl": bare, "hr": found}, "2": {"f": 4.6}})
+	var secret := {"secret": true, "seamless": false, "delayed": false, "label": ""}
+	BakedFixture.edge_rows(map, {"exit_doors": {"1:east": secret, "2:west": secret}})
+	var file := WayRecords.new()
+	file.found = true
+	map.set_meta(&"way_records", file)
+	return map
+
+func ground_of(map: MapCatalogue) -> PackedFloat32Array:
+	var index := BuildingIndex.new()
+	index.catalogue = map
+	map.layout.ground.building_approaches = index.approaches({})
+	return map.layout.ground.relief("1")
+
+func secret_side() -> void:
+	var found: PackedFloat32Array = ramped(4.6)
+	found[ReliefMaths.LIFT_AT + 3] = 0.0
+	var other: PackedFloat32Array = found.slice(0, ReliefMaths.LIFT_AT + 10)
+	other.append_array(PackedFloat32Array([ReliefMaths.STRAIGHT_CODE + ReliefMaths.RAMP_CODE + 1.0, -8.0, 8.0, 2.3, 0.0, 0.0]))
+	var both: PackedFloat32Array = other.duplicate()
+	both.append_array(found.slice(ReliefMaths.LIFT_AT + 10))
+	for said: Array in [["a level room", PackedFloat32Array(), found], ["a room with an open ramp north", other, both]]:
+		var bare: PackedFloat32Array = said[1]
+		var map: MapCatalogue = secret_town(bare, said[2])
+		var policy: DiscoveryPolicy = DiscoveryPolicy.of(map)
+		policy.configure(map, {}, true)
+		var unfound: PackedFloat32Array = ground_of(map)
+		check(unfound == bare, "%s: until its way is found the floor is that of a closed side" % said[0])
+		check(not map.layout.ground.building_approaches.has("1"), "%s: unfound, it keeps the floor of the bake" % said[0])
+		check(BedStair.flights(unfound).is_empty(), "%s: no steps tell of the way" % said[0])
+		check(absf(walked(unfound, Vector2(7.9, 0.0))) < 0.0001, "%s: the floor is level to the wall" % said[0])
+		policy.learn("2", "west")
+		policy.learn("1", "east")
+		found_floor(str(said[0]) + ", found", ground_of(map), said[2])
+		policy.configure(map, {}, false)
+		found_floor(str(said[0]) + ", Discovery off", ground_of(map), said[2])
+
+func found_floor(what: String, relief: PackedFloat32Array, want: PackedFloat32Array) -> void:
+	check(relief == want, "%s: the floor has the ramp the bake kept for it" % what)
+	var flights: Array[BedStair.Flight] = BedStair.flights(relief)
+	check(flights.size() == 1 and flights[0].side == 2, "%s: steps in the opening" % what)
+	for z: float in [-3.0, 0.0, 3.0] as Array[float]:
+		check(absf(walked(relief, Vector2(8.0, z)) - 4.6) < 0.0001, "%s: the ramp meets the upper floor at %.1f" % [what, z])
+	check(absf(walked(relief, Vector2.ZERO)) < 0.0001, "%s: the room's middle stays level" % what)
 
 func walked(relief: PackedFloat32Array, at: Vector2) -> float:
 	return GroundHeight.room_drawn_at(relief, PackedFloat32Array(), at)

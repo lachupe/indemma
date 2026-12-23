@@ -816,6 +816,11 @@ func baked_relief(id: String) -> PackedFloat32Array:
 		return PackedFloat32Array()
 	return _floats(id, "rl")
 
+func found_relief(id: String) -> PackedFloat32Array:
+	if building_sockets.has(id):
+		return PackedFloat32Array()
+	return _floats(id, "hr")
+
 func edge(id: String) -> PackedFloat32Array:
 	if building_sockets.has(id):
 		return PackedFloat32Array()
