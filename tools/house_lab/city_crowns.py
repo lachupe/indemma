@@ -40,6 +40,7 @@ STONE_PARTS = frozenset(("base_course", "storey_course", "quoin", "gable", "roof
 WALL_BODY_PARTS = frozenset(("wall", "wall_half", "base_course", "ashlar", "ashlar_half", "ashlar_end",
                              "pier_corner", "pier_wall", "pier_inner"))
 DIR_DELTA = {"north": (0, 1), "south": (0, -1), "east": (1, 0), "west": (-1, 0)}
+SECRET_WAY = "secret way:"
 
 q = P.q
 
@@ -177,20 +178,21 @@ def _touch_span(building_cells: list[tuple[int, int]], wall_cells: list[tuple[in
 
 
 def _way_doors(
-    key: str, body: list[str], cells: list[tuple[int, int]], frooms: dict, rooms: dict, opening: P.Opening | None = None,
+    key: str, body: list[str], cells: list[tuple[int, int]], frooms: dict, rooms: dict, ed: dict, opening: P.Opening | None = None,
 ) -> tuple[plan.Opening, ...]:
     cell_set, west, north = set(cells), min(cell[0] for cell in cells) - 0.5, max(cell[1] for cell in cells) + 0.5
     found = {}
     for rid in body:
         x, y, wide, deep, level = frooms[rid][:5]
-        cell = _room_cell(frooms[rid])
+        cell, secret = _room_cell(frooms[rid]), _hidden_outer_sides([rid], ed)
         for side, (dx, dy) in DIR_DELTA.items():
             target = str((((rooms.get(rid) or {}).get("exits") or {}).get(side) or {}).get("target", ""))
             if target not in frooms or target in body or (cell[0] + dx, cell[1] + dy) in cell_set:
                 continue
             at = q(((x + wide / 2 - west) if side in ("north", "south") else (north - y - deep / 2)) * 16)
+            source = SECRET_WAY if side in secret else "way:"
             found.setdefault((level, side, at), plan.Opening(key.format(level=level, cell=cells.index(cell) if cell in cells else 0),
-                                                             side, at, "door", q(4), f"way:{rid}-{side}", opening=opening))
+                                                             side, at, "door", q(4), f"{source}{rid}-{side}", opening=opening))
     return tuple(found.values())
 
 
@@ -716,12 +718,12 @@ def _extract_crown(
         "rooms": member_rooms,
         "placements": kept,
     })
-    return shut_bays.with_twins(crown, _bay_ways(placements, member_rooms)) if member_rooms else crown
+    return shut_bays.with_twins(crown, _secret_bays(placements))
 
 
-def _bay_ways(placements: list[dict], members: list[str]) -> dict[str, list[str]]:
-    ways = {shut_bays.home_of(p): str(p["source"].get("from", "")).removeprefix("way:").rpartition("-") for p in placements if "source" in p}
-    return {home: [room, side] for home, (room, _, side) in ways.items() if room in members}
+def _secret_bays(placements: list[dict]) -> dict[str, list[str]]:
+    laid = {shut_bays.home_of(p): str(p["source"].get("from", "")) for p in placements if "source" in p}
+    return {home: source.removeprefix(SECRET_WAY).split("-") for home, source in laid.items() if source.startswith(SECRET_WAY)}
 
 
 def _collect_components(ed: dict, rooms: dict, space_id: str, whole_cells: bool = False) -> tuple[dict, list[list[str]]]:
@@ -937,7 +939,7 @@ def build_fornost_crowns() -> dict:
                 continue
             axz = _anchor_at(cells, _room_cell(frooms[anchor]))
             if kind == "wall":
-                fix = _wall_fixture(cells, _way_doors("wall-row", body, cells, frooms, rooms))
+                fix = _wall_fixture(cells, _way_doors("wall-row", body, cells, frooms, rooms, ed))
                 stone_tone, shutter_tone = FORNOST_WALL_TONE, ""
                 extra = {"placements_of": lambda placements, cells=cells: _wall_placements(cells, placements, _ring_runs(cells, course))}
             else:
@@ -946,7 +948,7 @@ def build_fornost_crowns() -> dict:
                 window_sides = _cell_window_sides(body, frooms, rooms)
                 key = f"fornost-house-{anchor}"
                 fix = _building_fixture(key, f"Fornost stone house ({anchor})", cells, hidden, touch, window_sides,
-                                        _way_doors(key + "-s{level}-r{cell}", body, cells, frooms, rooms, HOUSE_DOOR))
+                                        _way_doors(key + "-s{level}-r{cell}", body, cells, frooms, rooms, ed, HOUSE_DOOR))
                 stone_tone, shutter_tone = FORNOST_HOUSE_TONE, FORNOST_SHUTTER_TONE
                 extra = {"placements_of": _building_placements}
             fix = replace(fix, higher=higher_rooms(frooms, anchor, body, float(P.STOREY), axz),

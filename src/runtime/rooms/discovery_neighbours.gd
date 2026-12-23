@@ -61,7 +61,7 @@ static func spaces_beside(map: MapCatalogue, found: Array[String]) -> Array[Stri
 	for id: String in found:
 		if not map.rooms.has(id):
 			continue
-		var spaces: Array[StringName] = SpaceRead.fronts_from(layout, id)
+		var spaces: Array[StringName] = HouseReach.places_told_by(map, id)
 		var own: StringName = layout.space_of(id)
 		if own != MapLayout.WORLD and not spaces.has(own):
 			spaces.append(own)

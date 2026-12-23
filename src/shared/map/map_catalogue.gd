@@ -99,8 +99,8 @@ func side_concealed(row: Dictionary) -> bool:
 func houses_standing() -> Dictionary:
 	return discovery.houses_standing(self) if discovery != null else {}
 
-func house_known(house: Array) -> bool:
-	return house.all(drawn) and (discovery == null or not discovery.house_parted(self, house))
+func house_parted(house: Array) -> bool:
+	return discovery != null and discovery.house_parted(self, house)
 
 func house_shut(house: Array) -> bool:
 	return discovery != null and discovery.house_shut(self, house)

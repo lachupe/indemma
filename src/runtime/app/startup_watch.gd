@@ -103,6 +103,8 @@ static func prepared(result: Dictionary, book: ZoneBook) -> Dictionary:
 	var catalogue: MapCatalogue = result["catalogue"]
 	var registry: LandmarkRegistry = result["landmarks"]
 	HouseKitRoofs.read_ahead()
+	if catalogue.layout != null and WayRecords.held(catalogue):
+		HouseReach.read_ahead(catalogue, HouseKitCrown.wall_plans(catalogue))
 	result["places"] = place_candidates(catalogue, registry)
 	result["prepared_for"] = layout_mark(catalogue)
 	if catalogue.layout == null:

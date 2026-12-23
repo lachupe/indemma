@@ -19,6 +19,10 @@ def box_of(p: dict) -> tuple[list[float], list[float]]:
     return [o - h for o, h in zip(p["origin"], half, strict=False)], [o + h for o, h in zip(p["origin"], half, strict=False)]
 
 
+def hidden_way(a: str, dir_a: str, b: str, dir_b: str) -> dict:
+    return {"a": a, "b": b, "dir_a": dir_a, "dir_b": dir_b, "discovery": {"hidden": True, "secret": True, "secret_a": True, "secret_b": True}}
+
+
 def gaps_in(crown: dict, side: str, height: float, length: float) -> list[tuple[float, float]]:
     from tools.house_lab import city_crowns
     along, across, line = (0, 2, 8.0) if side == "south" else (2, 0, max(box_of(p)[1][0] for p in crown["placements"] if p["part"] == "plinth"))
@@ -540,9 +544,10 @@ class GarrisonBodiesTest(unittest.TestCase):
     def test_a_wall_row_reserves_a_door_bay_for_every_outer_way_a_hidden_one_too(self):
         from tools.house_lab import city_crowns
         frooms = {"1": self.row(9.5, -0.5, 1, 1), "2": self.row(9.5, 0.5, 1, 1), "3": self.row(10.5, -0.5, 1, 1)}
-        rooms = {"1": {"exits": {"north": {"target": "2", "flags": ["HIDDEN"]}, "east": {"target": "3"}}}, "3": {"exits": {}}}
+        rooms = {"1": {"exits": {"north": {"target": "2"}, "east": {"target": "3"}}}, "3": {"exits": {}}}
+        ways = {"edges": [hidden_way("1", "north", "2", "south")]}
         cells, body = [(10, 0), (11, 0)], ["1", "3"]
-        doors = city_crowns._way_doors("wall-row", body, cells, frooms, rooms)
+        doors = city_crowns._way_doors("wall-row", body, cells, frooms, rooms, ways)
         self.assertEqual([(o.kind, o.side, float(o.at)) for o in doors], [("door", "north", 8.0)])
         crown = city_crowns._extract_crown(
             city_crowns._wall_fixture(cells, doors), city_crowns._anchor_at(cells, cells[0]), body,
@@ -565,9 +570,10 @@ class GarrisonBodiesTest(unittest.TestCase):
                   "20": self.row(10.5, -0.5, 1, 1, 1), "1": self.row(9.5, -1.5, 1, 1), "2": self.row(11.5, -1.5, 1, 1),
                   "3": self.row(12.5, -0.5, 1, 1), "4": self.row(10.5, -1.5, 1, 1, 1)}
         rooms = {"10": {"exits": {"south": {"target": "1"}, "east": {"target": "11"}}}, "11": {"exits": {"up": {"target": "20"}}},
-                 "12": {"exits": {"south": {"target": "2"}, "east": {"target": "3", "flags": ["HIDDEN"]}}},
+                 "12": {"exits": {"south": {"target": "2"}, "east": {"target": "3"}}},
                  "20": {"exits": {"south": {"target": "4"}}}}
-        doors = city_crowns._way_doors("madeup-house-s{level}-r{cell}", body, cells, frooms, rooms, city_crowns.HOUSE_DOOR)
+        doors = city_crowns._way_doors("madeup-house-s{level}-r{cell}", body, cells, frooms, rooms,
+                                       {"edges": [hidden_way("12", "east", "3", "west")]}, city_crowns.HOUSE_DOOR)
         fixture = city_crowns._building_fixture("madeup-house", "Made up stone house", cells, {"east"},
                                                 city_crowns._touch_span(cells, [(10, -1), (11, -1), (12, -1)]), doors=doors)
         return city_crowns._extract_crown(
@@ -588,7 +594,7 @@ class GarrisonBodiesTest(unittest.TestCase):
         self.assertEqual(gaps_in(crown, "east", 1.3, 16.0), [(3.45, 4.55)])
         self.assertEqual(gaps_in(crown, "east", 3.0, 16.0), [])
         ways = [p["way"] for p in crown["shut"] if "way" in p]
-        self.assertEqual(sorted(ways), [["10", "south"], ["12", "east"], ["12", "south"], ["20", "south"]])
+        self.assertEqual(ways, [["12", "east"]])
 
     def test_a_house_looks_as_its_own_stable_key_says(self):
         from tools.house_lab import city_crowns

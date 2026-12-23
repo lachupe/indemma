@@ -1125,8 +1125,7 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 		var hides_way := seats.is_empty() and pieces.entrances.has(edge) and not hidden_ways(catalogue, edge).is_empty()
 		var paints := seats.is_empty() and not holder.has_meta(InsideOnly.META) and not PaintedArch.face_on(catalogue, edge).is_empty()
 		var joins := seats.is_empty() and JoinedWalls.joined_on(edge)
-		var untold := seats.is_empty() and not holder.has_meta(InsideOnly.META) and UntoldWalls.tells_on(edge)
-		if not seats.is_empty() or hides_way or paints or joins or untold:
+		if not seats.is_empty() or hides_way or paints or joins:
 			holder.set_meta(CLOSED_META, [edge, side_state(catalogue, edge), PackedStringArray()])
 		if not spans.is_empty():
 			var bed := wall_bed(catalogue, edge_rooms, tile.y, seats[0].x)
@@ -1194,8 +1193,6 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 			groups = arch.over(groups) if arch != null else groups
 		if joins:
 			groups = JoinedWalls.of_side(pieces, catalogue, edge, tile).over(groups)
-		if untold:
-			groups = UntoldWalls.of_side(pieces, catalogue, edge, tile).over(groups)
 		for group: String in groups:
 			var row: Array = groups[group]
 			var facts: Dictionary = row[8] if row.size() > 8 else pieces.kit_meshes.get(str(row[0]), {})
@@ -1301,7 +1298,7 @@ static func standing_of(catalogue: MapCatalogue, keys: PackedStringArray) -> Arr
 
 static func side_state(catalogue: MapCatalogue, edge: String, relied := PackedStringArray()) -> Array:
 	return standing_of(catalogue, relied) + [closes_edge(catalogue, edge), PaintedArch.shown_on(catalogue, edge)] \
-		+ JoinedWalls.whole_on(catalogue, edge) + UntoldWalls.shown_on(catalogue, edge) + HouseWays.side_state(catalogue, edge)
+		+ JoinedWalls.whole_on(catalogue, edge) + HouseWays.side_state(catalogue, edge)
 
 static func poses_of(rows: PackedFloat32Array) -> Array:
 	var out: Array = []

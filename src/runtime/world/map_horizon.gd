@@ -561,7 +561,7 @@ func fog_now(record: Dictionary, catalogue: MapCatalogue, detailed: Dictionary, 
 		var layout: MapLayout = catalogue.layout
 		for change: Array in policy.changes_since(since):
 			var id: String = change[2]
-			spaces.append_array(SpaceRead.fronts_from(layout, id))
+			spaces.append_array(HouseReach.places_told_by(catalogue, id))
 			if change[1] == "visit":
 				spaces.append(layout.frame_of(id))
 				if hidden.has(id):

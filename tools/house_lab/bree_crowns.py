@@ -16,7 +16,7 @@ if not __package__:
 
 from bake.edges import plots_beside
 from bake.edges.plots_beside import SIDES, standing, surroundings
-from tools.house_lab import bree, broken_roof, framing, laid_town, shut_bays
+from tools.house_lab import bree, broken_roof, framing, laid_town
 from tools.house_lab import parts as P
 from tools.house_lab import plan
 from tools.house_lab.past_walls import Higher, higher_rooms
@@ -813,7 +813,6 @@ def build_crowns() -> dict:
         if sign:
             crown["placements"].append(inn_sign(dict(crown, placements=crown["miniature_ground"]), *sign))
         crown["small"] = small_form(crown["miniature_ground"] + crown["placements"])
-        crowns[anchor] = shut_bays.with_twins(crown)
     east_gate = "120214:west|120219:east"
     if sides[east_gate]["leaf"]["kind"] != "iron_gate":
         raise ValueError(f"{east_gate}: expected the paired iron gate")

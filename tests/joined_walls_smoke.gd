@@ -79,7 +79,7 @@ func windowed(map: MapCatalogue) -> bool:
 	return names_drawn(map).any(func(named: String) -> bool: return named.contains(JoinedWalls.DETAIL))
 
 func block_of(map: MapCatalogue) -> String:
-	return TypedRead.text(HouseKitRoofs.plan_in(map, "home"), "block")
+	return TypedRead.text(HouseKitRoofs.known_plan(map, "home"), "block")
 
 func shows_house(map: MapCatalogue, whole: bool, said: String) -> void:
 	check_eq(HouseKitRoofs.one_house(map, "home"), whole, said + ": one house")
@@ -87,22 +87,18 @@ func shows_house(map: MapCatalogue, whole: bool, said: String) -> void:
 	check_eq(windowed(map), not whole, said + ": the wall between its rooms")
 	check_eq(block_of(map), "one ridge" if whole else "", said + ": the roof")
 
-func one_house_only_when_known() -> void:
+func joined_rooms_are_one_house_known_or_not() -> void:
 	var map := joined_town("", "")
 	var policy := DiscoveryPolicy.of(map)
 	policy.configure(map, {}, false)
 	shows_house(map, true, "Discovery off")
 	policy.configure(map, {}, true)
-	shows_house(map, false, "nothing known")
-	policy.visit("home")
-	shows_house(map, false, "one room known")
+	shows_house(map, true, "nothing known")
 	var tile := tile_of(map)
-	policy.visit("yard")
-	check(not SideKitDraw.outdated(tile, map), "a visit elsewhere builds nothing again")
-	policy.visit("lane")
-	check(SideKitDraw.outdated(tile, map), "the last room of the house builds its walls again")
+	for room: String in ["yard", "home", "lane"]:
+		policy.visit(room)
+	check(not SideKitDraw.outdated(tile, map), "no visit builds its walls again")
 	tile.free()
-	shows_house(map, true, "both rooms known")
 	forget_town()
 
 func hidden_door_parts_the_house() -> void:
@@ -140,7 +136,7 @@ func run() -> void:
 	inner_wall_is_plain()
 	every_kit_has_its_plain_wall()
 	pier_goes_where_the_wall_runs_on()
-	one_house_only_when_known()
+	joined_rooms_are_one_house_known_or_not()
 	hidden_door_parts_the_house()
 	only_joined_rooms_are_one_house()
 	seam_lies_at_the_rooms_corner()

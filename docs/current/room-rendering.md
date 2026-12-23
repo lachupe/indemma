@@ -326,7 +326,7 @@ none, inner face on y -13.5) and its northern house under a pitched slate roof w
 eaves top out at 9.17 m, below the wall's north parapet, with the house's own south wall on both storeys. In every town
 `WindowRoofs.walked_over()` counts only rooms of another building, so standing on the tower top takes no roof off the
 row. A room under a stone crown has a stone ceiling (`HouseKitCrown.stone_crown()`). The walls have a door bay at each
-way out, a plain wall while the way is not known (docs/current/house-parts.md, "What an unknown house shows"). Each body
+way out, a plain wall while the way is hidden and not found (docs/current/house-parts.md, "A hidden way in a Fornost house"). Each body
 has one lid; it opens when the player stands in one of its rooms, and the other stays, the see-through fade still fading
 any lid that would hide the figure or a room behind a faded wall from the player.
 

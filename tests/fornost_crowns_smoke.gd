@@ -23,9 +23,6 @@ func has_key(placements: Array, key: String) -> bool:
 func placements_of(map: MapCatalogue, crown: Dictionary, room: String) -> Array:
 	return TypedRead.arr(TypedRead.dict(HouseKitCrown.storey_target(map, crown, room, Vector3.ZERO), "crown"), "placements")
 
-func starts(placements: Array, home: String) -> bool:
-	return placements.any(func(row: Dictionary) -> bool: return TypedRead.text(row, "key").begins_with(home + "/") and TypedRead.text(row, "key").get_file() != "backing")
-
 func over_house(map: MapCatalogue, crown: Dictionary) -> Array:
 	var current: Dictionary = map.derived_get(BuildingIndex.PLANS, &"current")
 	current["crowns"] = {"home": crown}
@@ -83,67 +80,51 @@ func half_cell_room_opens_on_its_wall() -> void:
 		check(is_equal_approx(half[0].get_center().z, 4.0), "a half room's opening is on its nearer wall: %s" % half[0])
 		check(is_equal_approx(half[0].size.x, 1.4), "and keeps the way's width")
 
-func discovery_unknown_room_openings() -> void:
-	var crown: Dictionary = {"rooms": ["home", "lane"], "placements": [
-		piece("outline/home", "wall", "box", [0.0, 0.0, 0.0], [4.0, 4.0, 0.3]),
+func from_the_street_only_a_secret_way_is_shut() -> void:
+	var crown := door_bay_crown()
+	(crown["placements"] as Array).append_array([
 		piece("north/6-10/anchor", "window", "anchor", [0.0, -4.6, -24.0], [4.0, 0.0, 0.0]),
-		piece("north/6-10/glass", "blind_glass", "box", [0.0, 0.0, -24.0], [1.4, 2.4, 0.1]),
-		piece("north/2-6/glass", "blind_glass", "box", [-4.0, 0.0, -24.0], [1.4, 2.4, 0.1]),
-	], "shut": [piece("north/6-10/shut", "wall", "box", [0.0, 0.0, -24.0], [4.0, 4.0, 0.3])]}
-	var map := crown_town({})
+		piece("north/6-10/glass", "blind_glass", "box", [0.0, 0.0, -24.0], [1.4, 2.4, 0.1])])
+	for hidden: bool in [false, true]:
+		var map := crown_town(way_row("covered", "covered") if hidden else way_row("open", "open"))
+		var policy := DiscoveryPolicy.of(map)
+		policy.configure(map, {}, true)
+		policy.visit("yard")
+		check(not map.drawn("lane") and not map.drawn("home"), "nobody has been in the house nor at the far end of its way")
+		var seen := placements_of(map, crown, "yard")
+		check(has_key(seen, "north/6-10/glass"), "the window of an unknown room stands")
+		door_bay_stands(seen, not hidden, "a hidden way not found" if hidden else "an ordinary way, nobody has been at either end")
+		policy.learn("lane", "south")
+		door_bay_stands(placements_of(map, crown, "yard"), true, "the way found" if hidden else "an ordinary way searched")
+
+func roof_follows_the_find_alone() -> void:
+	var map := crown_town(way_row("covered", "covered"))
 	var policy := DiscoveryPolicy.of(map)
 	policy.configure(map, {}, true)
-	policy.visit("home")
-	var unknown := placements_of(map, crown, "home")
-	check(has_key(unknown, "outline/home"), "one known room keeps the outline whole")
-	check(has_key(unknown, "north/6-10/shut") and not starts(unknown.filter(func(row: Dictionary) -> bool: return TypedRead.text(row, "key").get_file() != "shut"), "north/6-10"),
-		"an unknown room's window gives way to its plain wall")
-	check(has_key(unknown, "north/2-6/glass"), "a bay without a plain wall stays as it is")
+	var told := HouseKitCrown.crown_openings(map, {"rooms": ["yard", "lane"]})
+	policy.visit("yard")
 	policy.visit("lane")
-	check_eq(placements_of(map, crown, "home"), crown["placements"], "a known room shows its windows and no plain wall")
-	var open_map := crown_town({})
-	DiscoveryPolicy.of(open_map).configure(open_map, {}, false)
-	check_eq(placements_of(open_map, crown, "home"), crown["placements"], "with Discovery off the crown stands as built")
+	check_eq(HouseKitCrown.crown_openings(map, {"rooms": ["yard", "lane"]}), told, "a visit opens nothing in the walls")
+	policy.learn("lane", "south")
+	check(HouseKitCrown.crown_openings(map, {"rooms": ["yard", "lane"]}) != told, "the find does")
 
-func single_house(crowns: Array) -> Dictionary:
-	for crown: Dictionary in crowns:
-		var twins := TypedRead.arr(crown, "shut")
-		var homes := twins.map(func(row: Dictionary) -> String: return TypedRead.text(row, "key").get_base_dir())
-		if TypedRead.arr(crown, "rooms").size() == 1 and TypedRead.arr(crown, "board").is_empty() and homes.any(func(home: String) -> bool: return starts(TypedRead.arr(crown, "placements"), home)):
-			return HouseKitCrown.stood_on(["home"], crown)
-	return {}
-
-func every_town_shuts_by_one_rule() -> void:
+func every_town_stands_as_built() -> void:
 	var plots: Array = []
 	for file: String in DirAccess.get_files_at(HouseKitCrown.PLOT_FOLDER):
 		if file.ends_with(".json"):
 			plots.append(TypedRead.dict_of(JsonFile.fixed(HouseKitCrown.PLOT_FOLDER + file)))
 	var towns: Dictionary[String, Array] = {
 		"Bree": TypedRead.dict(JsonFile.fixed(HouseKitCrown.PATH), "crowns").values(), "a plot": plots}
+	var map := crown_town({})
+	var policy := DiscoveryPolicy.of(map)
+	policy.configure(map, {}, true)
+	policy.visit("lane")
 	for town_name: String in towns:
-		var crown := single_house(towns[town_name])
-		check(not crown.is_empty(), "%s has a house of one room with an upper opening" % town_name)
-		var built_rows := TypedRead.arr(crown, "placements")
-		var map := crown_town({})
-		var policy := DiscoveryPolicy.of(map)
-		policy.configure(map, {}, true)
-		policy.visit("lane")
-		var unknown := over_house(map, crown)
-		var told := HouseKitRoofs.seen_as(map, ["home"])
-		var homes: Array[String] = []
-		for twin: Dictionary in TypedRead.arr(crown, "shut"):
-			var key := TypedRead.text(twin, "key")
-			var home := key.get_base_dir()
-			if key.get_file() == "shut" and starts(built_rows, home):
-				homes.append(home)
-				check(has_key(unknown, key), "%s: a plain wall stands in %s" % [town_name, home])
-		var others := func(rows: Array) -> Array:
-			return rows.filter(func(row: Dictionary) -> bool: return not homes.any(func(home: String) -> bool: return TypedRead.text(row, "key").begins_with(home + "/")))
-		check(not homes.is_empty(), "%s: a bay is shut" % town_name)
-		check_eq(others.call(unknown), others.call(built_rows), "%s: nothing else of the house changes" % town_name)
-		policy.visit("home")
-		check_eq(over_house(map, crown), built_rows, "%s: once the room is known the house stands as built" % town_name)
-		check(HouseKitRoofs.seen_as(map, ["home"]) != told, "%s: the visit has the roof built again" % town_name)
+		var changed: Array[String] = []
+		for crown: Dictionary in towns[town_name]:
+			if TypedRead.arr(crown, "rooms").size() == 1 and over_house(map, HouseKitCrown.stood_on(["home"], crown)) != TypedRead.arr(crown, "placements") + TypedRead.arr(crown, "board"):
+				changed.append(TypedRead.text(crown, "key"))
+		check_eq(changed, [] as Array[String], "%s: from the street every house stands as built, its windows and doors too" % town_name)
 
 func only_strangers_walk_a_roof() -> void:
 	var map := MapCatalogue.new()
@@ -168,8 +149,9 @@ func only_strangers_walk_a_roof() -> void:
 func run() -> void:
 	secret_way_both_ways()
 	half_cell_room_opens_on_its_wall()
-	discovery_unknown_room_openings()
-	every_town_shuts_by_one_rule()
+	from_the_street_only_a_secret_way_is_shut()
+	roof_follows_the_find_alone()
+	every_town_stands_as_built()
 	only_strangers_walk_a_roof()
 	print("fornost_crowns_smoke: %s" % ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)

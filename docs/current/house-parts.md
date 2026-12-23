@@ -174,19 +174,12 @@ share of the block, so entering one house opens only its part.
 **Rooms of one elven house.** A row of `joined` in `plot_houses.json` joins rooms of an elven town too, by the same rules (a town, two cells, one rectangle, one floor, a source and a reason; `plot_house.rooms_of_join` checks both). They stand under one roof: the
 rectangle as one range, its ridge along the longer side and, in a square, from room to room; curve, eave and height are those of a whole cell. `elven_roofs` writes each room's share of it as `joined` on its roof row, beside
 the roof it has alone, and `joined` and `runs_on` on its row of `houses`. Each room keeps its own lid, with a wall under the tiles, so entering one room opens its share alone. Where no ridge runs through all of the rooms the tool stops.
-The game asks one question for roof and walls, `HouseKitRoofs.one_house`: a hand joined the rooms, each is under a fitting roof, and the player knows the house (`DiscoveryPolicy.house_parted`): every room is drawn, and no hidden
-way between them is unfound. Then the rooms draw their shares, and `JoinedWalls` lays the wall between them in plain bays (its ways stay) and leaves out the pier where their outer wall runs on (`runs_on`). A pier stays where another
-wall, a courtyard's say, meets the house. Until then every piece is that of rooms nobody joined, so nothing outside tells of a room the player has not found. The bake lays all walls and piers as before; it knows nothing of this.
+The game asks one question for roof and walls, `HouseKitRoofs.one_house`: a hand joined the rooms, each is under a fitting roof, and no hidden
+way between them is unfound (`DiscoveryPolicy.house_parted`), whether or not the player knows the rooms. Then the rooms draw their shares, and `JoinedWalls` lays the wall between them in plain bays (its ways stay) and leaves out the pier where their outer wall runs on (`runs_on`). A pier stays where another
+wall, a courtyard's say, meets the house. While such a hidden way is not found, every piece is that of rooms nobody joined, so nothing outside tells of it. The bake lays all walls and piers as before; it knows nothing of this.
 
-**A side beside a room nobody knows.** With Discovery on, an elven room the player knows is drawn, on a side where only unknown rooms stand and through which no way in view leads, as if nothing stood there
-(ADR 0011). `HouseKitRoofs.untold_sides` is the one question. A room is known when it is drawn or its house shows its outside; a hidden way counts once found. `elven_roofs` names the rooms by side as `tells` on the
-roof row: those the roof stops at, those its ridge or gutter runs on to, and a higher room whose floor cuts it. `untold` holds, for each set of such sides, what differs in the roof. It is the roof the tool plans
-without those rooms, so a square house whose ridge ran north to an unknown room lies as any lone one, its ridge from west to east, and turns when the room is found. Only a known neighbour's own roof stays: where the
-ridge would then join it, the house ends in gables there (8056 without 8051). `walls` names the rooms by side for a ground room under its own house's roof (1672 under 1675). Below, `UntoldWalls` turns the bays that
-look outward into the kit's `front` bays. When one of the rooms becomes known, roof and wall are built again in the same refresh. A file without these fields draws as before. The map's loader thread reads the file
+Roof and walls of an elven house are the same whether or not the player knows the rooms beside it: the houses next to a known one stand too (ADR 0011). The map's loader thread reads the file
 (`StartupWatch.prepared`), so the main thread never does.
-What still shows: a corner of an eave cut by an unknown room round the corner stays cut; Rivendell's great block keeps the shape rooms further off give it; a room under another house's upper room keeps its ordinary
-wall; where the unknown room's side is finished in timber (8055|8056) the front bays outside are timber; and from inside the wall keeps its ordinary mix of windows, where an open side has one in each bay.
 
 The parts are `assets/house_parts/elven/` (`tools/blender/elven_parts.py`): eave run with a ribbed cove that starts on the wall's top and reaches the lip, so no gap is left between
 wall and roof, its mitred corner, ridge, hip, valley, verge with its curled foot, spire and gable window.
@@ -246,11 +239,9 @@ wall readings of the Fornost houses 3898, 3932 and 102588 are hand rows of their
 (`dressed_stone`); `plain_houses.json` `read_walls` holds only the base table's readings.
 The one city-wall height is `bake/shared/grid.py:CITY_WALL_HEIGHT`.
 
-**What an unknown house shows.** Every crown and every plot design holds a list `shut` (`tools/house_lab/shut_bays.py`): for
-each bay of an outer wall with a door or a window, the plain wall of the same bay, under the bay's key with `/shut` behind it.
-With Discovery on, `HouseKitCrown.shut_bays()` puts that wall in the place of a window's bay while its room is not known and of
-a door's bay while the way is not known, so nothing marks a hidden way. A bay without a `shut` wall stays as it is. Once the
-room or the way is known, or with Discovery off, the house stands as built.
+**A hidden way in a Fornost house.** The bays of a crown's outer walls stand as built whether or not the rooms behind them are known (ADR 0011): only a hidden way the player has not found is
+closed. The bay of such a way has a plain wall of its own width in the crown's list `shut` (`tools/house_lab/shut_bays.py`), under the bay's key with `/shut` behind it, with the room and side of the way.
+`HouseKitCrown.shut_bays()` puts it in the place of the bay until the way is found. No other bay has one. A house of Bree or on a plot has no such list: `HouseWays` gives it its wall.
 
 The rule acts in every place. `data/house_kit/plot_houses.json` holds the looks by people and wall, and `own_plans`: the towns that draw their houses from a plan
 of their own, each with its reason. A house such a plan leaves out stands in its `leaves`, by the room's stable key, and takes a plot like any other. `towns` says how a
@@ -321,16 +312,22 @@ the wall is made of. A side too short for a whole bay beside its door takes the 
 **The painted door under a kit roof.** Where every way out of such a house is hidden, `python3 -m tools.house_lab.elven_roofs` lists its rooms under `houses` in `elven_roofs.json`, with `painted`, the side, on the room
 whose wall it is. A house is the rooms under one roof block, the rooms of the same building straight below them (`HouseKitRoofs.roofed` asks the same in the game: a ground room has no roof plan of its own), and those a
 way in view joins to them. The wall is on the lowest storey that meets open ground. The side comes from `plots.painted_wall`, the rule of the plots, never from the hidden way. A hidden door the house's own words name
-(`covered` false on its own face) is never painted shut: the house has no painted door. The game asks `house_shut` with those rooms; of a joined house not yet known as one (`one_house`) with the room by itself
-(`HouseKitRoofs.house_seen`), so nothing found at the other room moves its door. A joined house on a plot shows its whole outside from the start, so there all its rooms are asked. `PaintedArch` opens the middle of that wall outside: the kit's arch with its own leaves shut, half panels beside it, all in the wall's own pieces. Inside, the wall stays plain. The leaves have the colour of a door
+(`covered` false on its own face) is never painted shut: the house has no painted door. The game asks `house_shut` with those rooms; of a joined house with a hidden way inside not found (`one_house`) with the room by itself
+(`HouseKitRoofs.house_seen`), so nothing found at the other room moves its door. A joined house on a plot is one house whatever is found, so there all its rooms are asked. `PaintedArch` opens the middle of that wall outside: the kit's arch with its own leaves shut, half panels beside it, all in the wall's own pieces. Inside, the wall stays plain. The leaves have the colour of a door
 in view, not the grey of a secret one. Lamps keep clear of it in every state. After a bake that changes which ways are hidden, run the tool again; `test_house_drawers_ratchet` tells.
 
 **A fitted house with a hidden way alone** (the Inn of the Seven Stars) shows its painted shut door as it is: the model's own leaf, shut in its frame, in a wall that meets the street. It
 does not move, and has no label, exit or gap in the pavement, until the way is found. The room inside keeps the cover of its kit wall. A fitted house with a visible way as well would give its
 hidden side away by its own leaf; it needs a wall part first, as a plot has.
 
-**A house nobody entered, with Discovery on.** A house on its own plot (and of Bree and Fornost) shows its finished outside before the player was in it (ADR 0011). It takes
-its plan whatever rooms are known, and stands as soon as one of its rooms or a room beside it is drawn: `BuildingIndex.outside_stands`. Then its outer walls, roof, upper
+**A house nobody entered, with Discovery on.** Every house shows its finished outside before the player was in it (ADR 0011): one of Bree or on a plot, a stone house of Fornost, an elven house, a house
+under an ordinary lid or in one whole model. A house here is a building of which a room touches a room under the open sky; an inner hall is none. `HouseReach` (`src/runtime/map/house_reach.gd`) is the one
+owner of which houses there are and from where each is seen: from its own rooms, from a room that touches it by a side or a corner, and from a room across one open room, two cells at most. It
+stands as soon as one of those rooms is drawn: `BuildingIndex.outside_stands`. One kind is itself a secret: where every way in is hidden, no room outside names one openly and each leads from a room under a
+roof (a cache behind a map on the wall), the whole house is away, with roof and outer walls, until a way is found or the player was inside (`HouseReach.stands`). An elven roof beside one is then
+the roof it has without that house: `alone` in `elven_roofs.json`. A house whose hidden way leads from under the open sky stands, that way closed. It takes its plan whatever rooms are known. A house that is a small place of its own (a miniature or a model entered by a
+front way) is seen from the same reach round its footprint, once such a room is visited (`HouseReach.places`, `DiscoveryPolicy.way_in_known`); while its front way is hidden and not found it stays away, unless it is a model that
+shows a shut door to the open sky. The loader's thread asks all of this once for a layout (`HouseReach.read_ahead`); a room just learnt only looks it up. Then its outer walls, roof, upper
 storey, foundations and front doors are those of Discovery off, and nothing outside moves when its rooms become known. The rooms themselves are not built: no floor, name, light,
 furniture, exit or wall between two unknown rooms. The inner face of an outer wall shows the outer wall's own stuff until its room is known, never its lining. Panes are
 opaque from both sides. The ground is cut under it as under a known one, in a nested space too, so the first visit cuts nothing new. `DiscoveryPolicy.houses_standing`
@@ -338,7 +335,7 @@ keeps the rooms of every house that stands; it asks again only about the houses 
 A front door that hangs on the house's side of the way is hung by `HouseFronts`, one node of the window: it places the leaf where the room's own view would stand, without the
 door's name, takes it down in the moment that view stands (`MapWindow.show_view`), and looks over the houses again only when the look round, a lid or what the player knows changes. A wall that fades before the camera is
 no such change (`WallFade.kit_fades`, apart from `WindowRoofs.roof_changes`): a front that stands hides and shows with its wall and roof, and without one a camera step costs nothing.
-A room of an upper storey takes the roof off the house under it only when it is known.
+A room of an upper storey takes the roof off the house under it when it is known or its own house stands.
 
 The front faces the first open way that has a doorway. The sign hangs beside its door. None hangs on an abandoned or ruined house, or where the words of the
 street already name a sign, since that one stands in the street, or call the house inconspicuous. A house of stone or brick carries no jetty.
