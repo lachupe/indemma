@@ -19,6 +19,7 @@ WATER_AND_UNDER = tuple(vocab.terrain("water_and_under"))
 ROCK_LOOK = ("HILLS", "MOUNTAINS", "TUNNEL", "CAVERN", "WATER", "RAPIDS", "SHALLOW", "UNDERWATER")
 SEA_EDGE, OPEN_WATER = "sea_edge", "open_water"
 RAILING = "railing"
+PARAPET = "parapet"
 DECK_FRONTS = ("pier", "jetty", "dock", "landing", "vessel")
 INLAID_LOOKS = ("inlay", "rockdoor")
 LAID_STONE = (*look.STONE_FLOORS, "broken")
@@ -188,6 +189,10 @@ def hand_rail(patch, side):
     if side_kind(patch, side) != RAILING:
         return ""
     return str(patch["side_kinds"][SIDES[side]].get("make", ""))
+
+
+def hand_parapet(patch, side):
+    return side_kind(patch, side) == PARAPET and patch["side_kinds"][SIDES[side]].get("height") == "low"
 
 
 def sea_edge(w, rid, side):

@@ -154,6 +154,12 @@ class OneWallASide(MadeUpKits):
                 self.assertEqual(self.railed_side(said, {}, hand=hand, terrain=terrain, at="west"), (None, None))
         self.assertEqual(self.railed_side("A balcony over the falls.", {"": {"hall_roofed": "white"}}, hand=hand), (kit_face.RAIL_LOW, "ivy"))
 
+    def test_a_hands_low_parapet_is_the_low_wall_on_its_own_side_only(self):
+        hand = {"east": {"kind": "parapet", "height": "low"}}
+        self.assertEqual(self.railed_side("A quiet street.", {}, hand=hand), (kit_face.PARAPET_LOW, None))
+        self.assertEqual(self.railed_side("A quiet street.", {}, hand=hand, at="west"), (None, None))
+        self.assertEqual(self.railed_side("A quiet street.", {}, hand={"east": {"kind": "parapet"}}), (None, None))
+
     def test_a_roofed_face_reads_another_owners_kit_as_its_own_place_wears_it(self):
         for places, wanted in (({"hall_roofed": "white"}, "white"), ({}, "hall_roofed")):
             mine = face(roofed=True, **stands(places=places))

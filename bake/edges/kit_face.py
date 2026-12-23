@@ -235,7 +235,7 @@ def room_face(step, rid, side, narrowed, walled_arch=False):
         if crest:
             face["low"] = low
             face["crest"] = crest
-        elif p.wall_top(step, rid) or (town_wall and not roofed_here and (open_place(step, rid) or any(open_place(step, o) for o in beside))):
+        elif p.hand_parapet(step.resolve(rid), side) or p.wall_top(step, rid) or (town_wall and not roofed_here and (open_place(step, rid) or any(open_place(step, o) for o in beside))):
             face["low"] = PARAPET_LOW
     return face
 
