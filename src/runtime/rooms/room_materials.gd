@@ -9,7 +9,7 @@ extends RefCounted
 ##     (MapWindow.update_owners()), so both copies must agree, and a wooden hut beside a stone street shows boards inside
 ##     and stone outside, whichever copy is shown. Timber, rough stone and earth swap the kit's piece for the same piece
 ##     of their own (WallPieces), every other kind keeps the kit's piece in its tint (MaterialRule.wall_tint());
-##   - a room whose words state a floor takes it on any terrain (RoomFloors: the bake's record, bake/rooms/room_floors.py; terrain.gdshader's
+##   - a room whose words state a floor takes it on any terrain (RoomFloors: the bake's record, bake/rooms/room_floors.py; terrain_body.gdshaderinc's
 ##     `floor_kind`): planks, earth, rushes (earth tinted straw), cobbles, tiles, marble, rock, sand or gravel. The cave shell's rooms
 ##     keep the shell's rock.
 ##

@@ -14,6 +14,7 @@ const HALL_SPACE: StringName = &"hall:test"
 const DEN_SPACE: StringName = &"den:test"
 const CABIN: String = "res://assets/props/meshy-houses/Small_Cabin.glb"
 const NEAR: float = 0.01
+const WALL: float = 3.2
 
 func run() -> void:
 	var catalogue := made_up_map()
@@ -22,6 +23,7 @@ func run() -> void:
 	name_the_cottage(catalogue.layout)
 	built_ahead(catalogue, overlay)
 	half_built_ahead(catalogue, overlay)
+	measured_on_arrival()
 	end_test(0)
 
 func add_room(map: MapCatalogue, id: String, cell: Vector3i, terrain: String, exits: Dictionary) -> void:
@@ -145,3 +147,49 @@ func half_built_ahead(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	lid_sits(window, cottage, "finished in the street,")
 	root.remove_child(window)
 	window.free()
+
+func measured_on_arrival() -> void:
+	arrives_over_walls("")
+	arrives_over_walls("soft")
+
+func give_walls(view: MapRoomView) -> void:
+	var walled: Array[Dictionary] = []
+	for side: int in range(4):
+		walled.append(RoomBuild.side(view, side).merged({"top": WALL}, true))
+	view.bake_sides = walled
+
+func arrives_over_walls(grid: String) -> void:
+	var when: String = "on arrival%s" % (" with the grid changed" if not grid.is_empty() else "")
+	var catalogue := made_up_map()
+	var overlay := MapOverlay.new()
+	bake_made_up(catalogue, overlay)
+	var window := window_in(catalogue, overlay, HALL)
+	var street: FrameCache.Entry = reach_the_street(window)
+	while window.local_spaces.build_space_ahead(true):
+		pass
+	var ahead: LocalSpaceRoot = street.state.space_roots.get(COTTAGE)
+	check(ahead != null and ahead.roofs.size() == 1, "%s: the plain cottage has its lid built ahead" % when)
+	for room: String in [KITCHEN, BEDROOM]:
+		var view: MapRoomView = street.state.resting.get(room)
+		check(view != null and view.wall_shells.size() >= 4, "%s: room %s is built ahead with its four sides" % [when, room])
+		if view != null:
+			give_walls(view)
+	if not grid.is_empty():
+		window.grid_mode = grid
+	window.refresh(DOOR)
+	var cottage: LocalSpaceRoot = window.space_root(COTTAGE)
+	check(cottage != null and cottage == ahead and cottage.roofs.size() == 1, "%s: the cottage built ahead is the one shown" % when)
+	if cottage != null and cottage.roofs.size() == 1:
+		eave_on_walls(window, cottage.roofs.values()[0], when)
+	root.remove_child(window)
+	window.free()
+
+func eave_on_walls(window: MapWindow, lid: MapRoof, when: String) -> void:
+	var top: float = 0.0
+	for room: String in [KITCHEN, BEDROOM]:
+		var view: MapRoomView = window.views.get(room)
+		check(view != null and room in lid.rooms, "%s: room %s stands under the lid" % [when, room])
+		for side: int in range(4 if view != null else 0):
+			top = maxf(top, lid.wall_top(view, side))
+	check(top > 0.0 and absf(top - MapRoof.eave_height()) > NEAR, "%s: the walls are measured and not of the default height: %.3f" % [when, top])
+	check(absf(lid.base - top) < NEAR, "%s: the lid's eave stands at its walls' tops: %.3f, %.3f" % [when, lid.base, top])
