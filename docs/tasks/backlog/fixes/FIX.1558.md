@@ -10,11 +10,12 @@ verification: {"scenario": "With thousands of moved files the landing decides th
 topic_plan: "self"
 fast_check: "a test of the predicates over a large list"
 deep_check: "none"
-implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing"]
 stage: "in-progress"
 branch: "fix/1558-1516-landing-1223"
 worktree: "mume3d-bf-land"
 assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-land", "branch": "fix/1558-1516-landing-1223", "started": "2026-12-23T16:17:39Z"}
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing", "a worker led by the Bugfixing session"]
+review: {"reviewer": "indemma-reviewer agent, fresh context, wrote none of it", "model": "opus", "day": "2026-12-23", "sha": "ae9d46233230", "verdict": "land", "check": ["test_pipe_into_grep_quiet.py"], "source": "<storage>/topics/bugfixing-1223/review-land.md; review started by the Bugfixing session, which led the builder", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
 ---
 
 # FIX.1558 — land.sh: printf or git piped into grep -q under pipefail reads a found match as none on large lists; a retest can be skipped
@@ -41,3 +42,14 @@ Fast: a test of the predicates over a list of thousands of paths. Deep: none.
 ## Note 2026-12-23
 
 Read at 4b883223d7 on 2026-12-23 (nothing run): the piped form stands in tools/land.sh 277, 525, 526, 542, 543, 551, 555, 729, 731, 749, 757, tools/land_package.sh 346 and 503, and also in tools/lib/conflict_resolvers.sh 2 and 6, which the ticket does not list. Outside the landing: quick_gate.sh 302 and 305, preview_bake.sh 282-283, found_refresh.sh 33, perf_tour.sh 44, tests/run_all.sh 327, tools/hooks/pre-commit 37 and 45.
+
+## Independent review 2026-12-23 · ae9d46233230 · indemma-reviewer agent, fresh context, wrote none of it
+
+- reviewer: indemma-reviewer agent, fresh context, wrote none of it
+- model: opus
+- day: 2026-12-23
+- sha: ae9d46233230
+- verdict: land
+- check: test_pipe_into_grep_quiet.py
+- source: <storage>/topics/bugfixing-1223/review-land.md; review started by the Bugfixing session, which led the builder
+- recorded_by: 8b106d6d-3a5f-5385-ba46-db3b17e390f5
