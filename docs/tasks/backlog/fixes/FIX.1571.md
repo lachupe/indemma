@@ -49,3 +49,7 @@ Branch fix/reopen-rule-1223. No bake.
 ## Note 2026-12-23
 
 Named by FIX.1465 and FIX.1466's task; those two stay with session Bugfixing.
+
+## Note 2026-12-23
+
+Known limits, accepted: where a sub-branch was merged into a feature branch and the bake change came later on the feature branch, or where a second branch carries an early copy of the first and merges first, the innermost merge misses that bake work. The ticket then gets no word and its pictures decide; nothing is closed by it.
