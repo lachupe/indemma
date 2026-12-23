@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "mume-9f"
 verification: {"test": "Marsh words beside a river give marsh, river words stay river"}
 topic_plan: "self"
 fast_check: "test_marsh_words.py"
 deep_check: "tools/quick_gate.sh --landing"
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "mume-9f"]
+stage: "in-progress"
+branch: "fix/1452-marsh-words-1223"
+worktree: "mume3d-bf-1452"
+assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "mume-9f", "machine": "archalpha", "worktree": "mume3d-bf-1452", "branch": "fix/1452-marsh-words-1223", "started": "2026-12-23T22:26:01Z"}
 ---
 
 # FIX.1452 — Wet land beside 11897 is drawn as open river (11904, 11906, 11907, 11892, 12588, 1057, 101607, 118834)
