@@ -589,9 +589,12 @@ vec3 worn_ground(vec3 ground, int kind, vec4 broad, vec4 tufts, float wear) {
 	float fine = tufts.a;
 	float crumb = 0.88 + fine * 0.24;
 	if (kind == 0) {
-		float straw = smoothstep(0.30, 0.66, tufts.g * 0.5 + tufts.r * 0.3 + fine * 0.2);
-		float scuffed = smoothstep(0.56, 0.72, tufts.b * 0.55 + fine * 0.45);
+		float part = smoothstep(0.38, 0.56, broad.g);
+		float blades = mix(tufts.g, tufts.b * 0.82, part);
+		float straw = smoothstep(0.30, 0.66, blades * 0.42 + broad.b * 0.24 + broad.a * 0.16 + fine * 0.18);
+		float scuffed = smoothstep(0.56, 0.72, mix(tufts.b, tufts.r, part) * 0.55 + fine * 0.45);
 		ground *= mix(vec3(0.94, 0.965, 0.82), vec3(1.075, 1.035, 0.90), straw);
+		ground *= mix(vec3(0.955, 0.98, 0.94), vec3(1.035, 1.012, 1.0), smoothstep(0.22, 0.72, broad.r));
 		ground = mix(ground, vec3(0.41, 0.365, 0.285) * crumb, scuffed * 0.3);
 		return mix(fresh, ground * (0.935 + fine * 0.13), wear);
 	}
@@ -1614,7 +1617,7 @@ vec3 trodden(vec2 point, vec4 broad, vec4 tufts) {
 			foot *= smoothstep(abs(width) - 0.2, abs(width) + 0.5, across + drift * 0.8);
 			if (width > 0.0) {
 				float fan = 1.15 - max(across / (width + 0.2 + 0.42 * depth), depth / 6.5) + drift + fine * 0.3;
-				trail = max(trail, smoothstep(0.12, 0.75, fan) * (1.0 - smoothstep(5.5, 8.5, depth)) * smoothstep(0.0, 1.2, inside - tufts.r));
+				trail = max(trail, smoothstep(0.12, 0.75, fan) * (1.0 - smoothstep(5.5, 8.5, depth)) * mix(1.0, smoothstep(0.0, 1.2, inside - tufts.r), smoothstep(0.0, 1.0, depth)));
 			}
 		}
 		dirt = max(dirt, foot * (1.0 - smoothstep(0.0, 1.0, (depth - kerb + fine * 0.6) / reach)));
@@ -2317,10 +2320,9 @@ void fragment() {
 #ifdef LAND_FLOOR
 	vec3 tread = has_frontage && weathered ? trodden(real, broad, tufts) : vec3(0.0);
 	float earth = 0.0;
-	if (weathered && terrain_type == 0) {
+	if (has_frontage && weathered && terrain_type == 0) {
 		float used = max(tread.y, tread.z);
 		used = max(used, 0.7 * smoothstep(0.0, 0.5, bed_weights.y + bed_weights.z));
-		used = max(used, 0.7 * (1.0 - smoothstep(0.0, 2.2, nearest + (tufts.r - 0.5) * 2.5)));
 		used *= (1.0 - road) * (1.0 - rocky) * (1.0 - water_cover) * wear;
 		earth = smoothstep(0.42, 0.90, used + (tufts.r - 0.5) * 0.5 + (tufts.a - 0.5) * 0.4) * smoothstep(0.0, 0.2, used);
 		albedo *= mix(vec3(1.0), vec3(1.08, 1.0, 0.84), used);
@@ -2363,7 +2365,7 @@ void fragment() {
 		float verge = across_street - 0.5 * width - opening * 3.0 + edge_wobble;
 		float spine = 1.0 - smoothstep(-0.15, 0.23 + pixel, verge);
 		int edge = east_west ? (real.y < 0.0 ? 1 : 3) : (real.x < 0.0 ? 0 : 2);
-		float gap = max(entry_half_widths[edge], 0.85 * (1.0 - wall_grime_sides[edge]));
+		float gap = max(abs(entry_half_widths[edge]), 0.85 * (1.0 - wall_grime_sides[edge]));
 		float distance_along = abs((east_west ? real.x : real.y) - entry_centres[edge]);
 		float access = gap > 0.0 ? smoothstep(gap, gap + 0.85, distance_along) : 1.0;
 		float fade = smoothstep(0.0, 0.8, (east_west ? room_scale.y : room_scale.x) * 8.0 - across_street);
