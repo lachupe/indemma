@@ -12,17 +12,17 @@ verification: {}
 # FIX.1442 — map_info_glyphs fills a const dictionary, which is read-only at run time
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: found by Client, 2026-12-22, by reading (note below)
+Outcome: every Map info glyph has its parts at run time; no const container is filled in place. The look of the glyphs does not change
+Depends on: none
+Constraints: ARCH.27 (no static var)
 
 Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- `MapInfoGlyphs.shape()` gives parts for every note, herb, mob, load and room kind, twice in a row, with no read-only error.
+- The parts are the ones `_make_shapes()` described before.
 
 ## Validation
 
