@@ -2422,7 +2422,7 @@
   },
   {
    "id": "way.style",
-   "sees": "what a way between two rooms is drawn as (trail, dirt with ruts, gravel, paved) and how wide: the hand's line first (the side's `trodden`, the room's `road_style`), then paved in a room under a roof or in rock whose words lay a stone floor (flagstones, cobbles, tiles, marble, broken: LAID_STONE), then the terrain's own; under the open sky the terrain decides, whatever the floor. Paved over laid stone shows the bare floor only because the shader says so: terrain_body.gdshaderinc floor_is_street() answers true for every kind of LAID_STONE and a paved way there draws the ground itself; a kind left out of it would lay setts on that floor (tests/test_way_style.py works the shader's own expressions out for every kind). The floor it reads is the room's resolved materials.floor, which must be the floor room_floors.json lays (verify rule way_floors)",
+   "sees": "what a way between two rooms is drawn as (trail, dirt with ruts, gravel, paved) and how wide: the hand's line first (the side's `trodden`, the room's `road_style`), then paved in a room under a roof or in rock whose words lay a stone floor (flagstones, cobbles, tiles, marble, broken: LAID_STONE), then the terrain's own; under the open sky the terrain decides, whatever the floor. Paved over laid stone shows the bare floor only because the shader says so: FloorSlots.is_street() answers true for every kind of LAID_STONE and a paved way there draws the ground itself; a kind left out of it would lay setts on that floor (tests/test_way_style.py reads FloorSlots.STREET_FLOOR_KINDS for every kind). The floor it reads is the room's resolved materials.floor, which must be the floor room_floors.json lays (verify rule way_floors)",
    "stage": "3 bake Python",
    "owner": "bake/room_rules/room_facts/presentation.py:way_style",
    "record": "data/world/rooms.json.gz rooms.*.exits.*.road and rooms.*.roads (style, width, edge_width, partner_style), and its twin rooms.var",
@@ -2431,7 +2431,7 @@
     "bake/ways/way_receipts.py",
     "src/shared/map/known_ways.gd",
     "src/shared/rooms/room_floor.gd",
-    "src/runtime/world/shaders/terrain_body.gdshaderinc"
+    "src/runtime/rooms/floor_slots.gd"
    ],
    "mirrors": [
     {
@@ -3879,6 +3879,25 @@
    "drawn_check": "",
    "ticket": "FIX.800 step 7",
    "state": "settled"
+  },
+  {
+   "id": "floor.material_table",
+   "sees": "what each dry floor material is made of: its layer in the prepared pictures floor_look, floor_slope and floor_stain, its scale, the share of the room's ground colour and the fixed colour in its base and tint, its stain layers, its level for the edge by height, whether stones march with the parallax, whether it is rock",
+   "stage": "shared rule",
+   "owner": "tools/floor_tiles.py",
+   "record": "data/render/floor_tiles.json",
+   "readers": [
+    "src/runtime/rooms/floor_slots.gd",
+    "src/runtime/rooms/room_attach.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_floor_tiles.py"
+   ],
+   "drawn_check": "",
+   "ticket": "PERF.214",
+   "state": "open"
   },
   {
    "id": "roof.numbers",
@@ -15128,14 +15147,13 @@
    "id": "world.town_ground",
    "sees": "town paving courses, worn joints, broken paving infill, nearby grain, wheel rut and verge transitions, wall-base dirt, surface roughness and pooling",
    "stage": "runtime: ground",
-   "owner": "src/runtime/world/shaders/terrain_body.gdshaderinc",
-   "record": "road_stone_cell in road_stones.gdshaderinc sets shared course geometry. road_stone_at in the same include sets stone and infill relief. road_line_field in road_line.gdshaderinc supplies the rut strength. RoomMaterials supplies wall_grime_sides. lay_cover supplies pooling.",
+   "owner": "src/runtime/world/shaders/terrain_floor.gdshaderinc",
+   "record": "The stones, joints and relief are the prepared layers floor_look and floor_slope (data/render/floor_tiles.json, tools/floor_tiles.py); the bake's room picture supplies the road share and the rut strength. RoomMaterials supplies wall_grime_sides. lay_cover supplies pooling.",
    "readers": [
     "src/runtime/rooms/room_materials.gd",
     "src/runtime/rooms/room_attach.gd",
     "src/shared/world/shaders/ground_cover.gdshaderinc",
-    "src/shared/world/shaders/road_stones.gdshaderinc",
-    "src/shared/world/shaders/road_line.gdshaderinc"
+    "src/runtime/rooms/floor_slots.gd"
    ],
    "mirrors": [],
    "forbid": [],
@@ -15152,7 +15170,7 @@
    "sees": "which shader draws a floor: dry ground, water, or the bottom of the sea",
    "stage": "runtime: ground",
    "owner": "src/runtime/rooms/room_attach.gd:floor_shader",
-   "record": "terrain_type in the floor's parameters: 0 to 3 terrain_land, 4 to 6 terrain_water, 7 terrain_bottom",
+   "record": "terrain_type in the floor's parameters: 0 to 3 terrain_floor (terrain_floor_cut where land_sides is set), 4 to 6 terrain_water, 7 terrain_bottom",
    "readers": [
     "src/runtime/rooms/portal_icon.gd",
     "src/runtime/world/local_space_root.gd"
@@ -15160,7 +15178,7 @@
    "mirrors": [],
    "forbid": [
     {
-     "pattern": "\\bMapTerrain\\.GROUND_SHADER\\b|(pre)?load\\(\"res://src/runtime/world/shaders/terrain(_land|_water|_bottom)?\\.gdshader\"\\)",
+     "pattern": "\\bMapTerrain\\.GROUND_SHADER\\b|(pre)?load\\(\"res://src/runtime/world/shaders/terrain(_floor|_floor_cut|_water|_bottom)?\\.gdshader\"\\)",
      "sample": [
       "\tmaterial.shader = MapTerrain.GROUND_SHADER",
       "const FLOOR: Shader = preload(\"res://src/runtime/world/shaders/terrain_water.gdshader\")"
@@ -15185,12 +15203,11 @@
   },
   {
    "id": "ground.rock_floor",
-   "sees": "how a rock floor looks (terrain_type 2, floor_kind 7): its plates and seams, broad tone, strata, grit and the slope of its relief, read from the prepared noise tile",
+   "sees": "how a rock floor looks under water (terrain_type 2, floor_kind 7 only in the water and bottom shaders): its plates and seams, broad tone, strata, grit and the slope of its relief, read from the prepared noise tile; dry rock floors are the prepared material `rock` of floor.material_table",
    "stage": "runtime: ground",
    "owner": "src/runtime/world/shaders/terrain_body.gdshaderinc:rock_floor",
    "record": "assets/noise/fbm_tile.png (built by tools/fbm_tile.py from the shared cell_hash), bound as the material uniform fbm_tile by src/runtime/rooms/room_attach.gd:ground_material, the one maker of floor materials, for each of the three floor shaders; tests/test_fbm_tile.py forbids any other script naming a floor shader to a maker, and a floor shader held in a variable before it reaches a maker stays a review item",
    "readers": [
-    "src/runtime/world/shaders/terrain_land.gdshader",
     "src/runtime/world/shaders/terrain_water.gdshader",
     "src/runtime/world/shaders/terrain_bottom.gdshader",
     "src/runtime/rooms/room_attach.gd:ground_material",
@@ -15205,7 +15222,7 @@
     "tests/test_fbm_tile.py"
    ],
    "drawn_check": "tests/rock_floor_detail_smoke.gd (the rock floor shows crisp local detail and tonal relief with ground_fine off, and differs from the same floor with a white tile)",
-   "ticket": "PERF.181",
+   "ticket": "PERF.181, PERF.214",
    "state": "settled"
   },
   {
