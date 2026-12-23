@@ -6,13 +6,10 @@ const SURFACE_SSR: Shader = preload("res://src/runtime/world/shaders/water_surfa
 const REACH_PLAIN: Shader = preload("res://src/runtime/world/shaders/water_reach.gdshader")
 const REACH_SSR: Shader = preload("res://src/runtime/world/shaders/water_reach_ssr.gdshader")
 const WAVES: Texture2D = preload("res://assets/noise/wave_tile.png")
-const ROOM_LOOK_TYPES: Array[int] = [4, 5, 6]
 const SHALLOWS: int = 5
 const RAPIDS: int = 6
-const BED_STREAM: int = 10
-const BED_CLEAR: int = 8
 const PEAT_FOAM: float = 0.25
-const SHALLOW_SHARES: Dictionary = {BED_CLEAR: 0.35, BED_STREAM: 0.18}
+const SHALLOW_SHARES: Dictionary = {FloorSlots.BED_CLEAR_KIND: 0.35, FloorSlots.BED_STREAM_KIND: 0.18}
 const SURFACE_GROUP: StringName = &"water_surface_meshes"
 const REACH_GROUP: StringName = &"water_reach_nodes"
 
@@ -33,7 +30,7 @@ static func sheet_inputs(params: Dictionary, terrain_type: int, floor_kind: int)
 	for key: StringName in [&"map_origin", &"room_scale", &"flow_north", &"flow_south", &"open_sea", &"sea_color", &"caustics"]:
 		if params.has(key):
 			inputs[key] = params[key]
-	if terrain_type not in ROOM_LOOK_TYPES:
+	if terrain_type not in FloorSlots.WATER_TYPES:
 		return inputs
 	var pace: float = (params.get(&"flow_direction", Vector2.ZERO) as Vector2).length()
 	var still: float = 1.0 - smoothstep(0.12, 0.6, pace)
@@ -42,7 +39,7 @@ static func sheet_inputs(params: Dictionary, terrain_type: int, floor_kind: int)
 	var rapids: float = 1.0 if terrain_type == RAPIDS else 0.0
 	var peat: float = clampf(float(params.get(&"marsh", 0.0)), 0.0, 1.0)
 	var strength: float = lerpf(0.07, 0.04, still) * lerpf(1.0, 0.7, calm) + swift * 0.03 + rapids * 0.12
-	var own_bed: bool = floor_kind == BED_CLEAR or floor_kind == BED_STREAM
+	var own_bed: bool = floor_kind == FloorSlots.BED_CLEAR_KIND or floor_kind == FloorSlots.BED_STREAM_KIND
 	inputs[&"room_look"] = true
 	var ground: Color = params.get(&"ground_color", Color(0.19, 0.27, 0.28)) as Color
 	inputs[&"tint"] = Vector3(ground.r, ground.g, ground.b)

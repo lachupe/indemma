@@ -14383,7 +14383,7 @@
    "readers": [
     "bake/rooms/room_floors.py",
     "src/runtime/rooms/room_materials.gd",
-    "src/runtime/world/shaders/terrain_body.gdshaderinc"
+    "src/runtime/rooms/floor_slots.gd"
    ],
    "mirrors": [],
    "forbid": [],
@@ -14487,7 +14487,7 @@
    "sees": "the ripples of rivers, lakes, shore foam and the water in rooms: their height and slope, and how the current carries them",
    "stage": "world rendering",
    "owner": "src/runtime/world/shaders/water_waves.gdshaderinc:carried_waves",
-   "record": "assets/noise/wave_tile.png (built by tools/fbm_tile.py), bound as the material uniform wave_tile by src/runtime/render/water_shaders.gd:bind_surface and bind_reach; the water floor of a room still works its ripples out with water.gdshaderinc:flowing, an input of the world bake",
+   "record": "assets/noise/wave_tile.png (built by tools/fbm_tile.py), bound as the material uniform wave_tile by src/runtime/render/water_shaders.gd:bind_surface and bind_reach; the room's water sheet reads them as the reaches do",
    "readers": [
     "src/runtime/world/shaders/water_reach_body.gdshaderinc",
     "src/runtime/world/shaders/water_surface_body.gdshaderinc",
@@ -15216,10 +15216,10 @@
   },
   {
    "id": "world.floor_shader",
-   "sees": "which shader draws a floor: dry ground, water, or the bottom of the sea",
+   "sees": "which shader draws a floor: terrain_floor, or terrain_floor_cut where land_sides is set; the water of a room is a sheet over it",
    "stage": "runtime: ground",
    "owner": "src/runtime/rooms/room_attach.gd:floor_shader",
-   "record": "terrain_type in the floor's parameters: 0 to 3 terrain_floor (terrain_floor_cut where land_sides is set), 4 to 6 terrain_water, 7 terrain_bottom",
+   "record": "land_sides in the floor's parameters: terrain_floor_cut where set, else terrain_floor, for every terrain type (water 4 to 6 and the sea bottom 7 have a bed and bank from slot materials and a water sheet of water_surface.gdshader over them)",
    "readers": [
     "src/runtime/rooms/portal_icon.gd",
     "src/runtime/world/local_space_root.gd"
@@ -15252,13 +15252,11 @@
   },
   {
    "id": "ground.rock_floor",
-   "sees": "how a rock floor looks under water (terrain_type 2, floor_kind 7 only in the water and bottom shaders): its plates and seams, broad tone, strata, grit and the slope of its relief, read from the prepared noise tile; dry rock floors are the prepared material `rock` of floor.material_table",
+   "sees": "how a rock floor looks: the prepared material `rock` of floor.material_table, for terrain_type 2 and for floor_kind 7",
    "stage": "runtime: ground",
-   "owner": "src/runtime/world/shaders/terrain_body.gdshaderinc:rock_floor",
-   "record": "assets/noise/fbm_tile.png (built by tools/fbm_tile.py from the shared cell_hash), bound as the material uniform fbm_tile by src/runtime/rooms/room_attach.gd:ground_material, the one maker of floor materials, for each of the three floor shaders; tests/test_fbm_tile.py forbids any other script naming a floor shader to a maker, and a floor shader held in a variable before it reaches a maker stays a review item",
+   "owner": "src/runtime/rooms/floor_slots.gd:own_material",
+   "record": "data/render/floor_tiles.json materials.rock, drawn by src/runtime/world/shaders/terrain_floor.gdshaderinc; tests/test_floor_factory.py forbids any other script naming a floor shader to a maker, and a floor shader held in a variable before it reaches a maker stays a review item",
    "readers": [
-    "src/runtime/world/shaders/terrain_water.gdshader",
-    "src/runtime/world/shaders/terrain_bottom.gdshader",
     "src/runtime/rooms/room_attach.gd:ground_material",
     "src/runtime/rooms/portal_icon.gd",
     "src/runtime/world/local_space_root.gd:ground_piece"
@@ -15268,9 +15266,9 @@
    "guards": [
     "tests/rock_floor_detail_smoke.gd",
     "tests/room_materials_smoke.gd",
-    "tests/test_fbm_tile.py"
+    "tests/test_floor_factory.py"
    ],
-   "drawn_check": "tests/rock_floor_detail_smoke.gd (the rock floor shows crisp local detail and tonal relief with ground_fine off, and differs from the same floor with a white tile)",
+   "drawn_check": "tests/rock_floor_detail_smoke.gd (the rock floor shows crisp local detail and tonal relief with ground_fine off)",
    "ticket": "PERF.181, PERF.214",
    "state": "settled"
   },
