@@ -27,8 +27,6 @@ LOADED_UNDRAWN = {
     "side_banks.var": "WorldSurface.load_side_banks; load_file refuses without it",
     "side_banks.json": "side_banks.var's twin",
     "cuts.bin": "bake/surface_io.py; WorldSurface.load_cuts",
-    "ledges.json": "WorldSurface.load_ledges",
-    "ledges.var": "ledges.json's twin",
     "heights.json": "WorldSurface.load_fine (BakeFolder.heights_path)",
     "heights.var": "heights.json's twin",
     "massifs.json": "WorldSurface.load_massifs",

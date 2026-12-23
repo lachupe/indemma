@@ -84,7 +84,7 @@ That pack is not in git: `tools/store.sh pull` puts the version named in `data/s
 | File | Read by | When |
 |---|---|---|
 | `world.json` | `WorldSurface.load_file()` | loader thread, once a run; it names every file below |
-| `height.bin`, `height_fine.bin` (optional), `classes.bin`, `ground.bin`, `cuts.bin`, `ledges.json`, `massifs.json` | `WorldSurface` | the same read |
+| `height.bin`, `height_fine.bin` (optional), `classes.bin`, `ground.bin`, `cuts.bin`, `massifs.json` | `WorldSurface` | the same read |
 | `surface.json`, `surface_mask.bin` | `WorldSurface` (plates, ownership) | the same read |
 | `water.json`, `water.bin` | `WorldSurface` (reaches, runs), `WaterReaches`, `WaterFlow` | the same read |
 | `sea_mask.bin`, `sea_mask.json` | `WorldSurface.load_sea_mask()` | the same read; ignored if its `classes_sha256` does not match `classes.bin` |
@@ -139,7 +139,8 @@ loaded but unused. Either way the rooms stay flat.
   them back unchanged. They hold while the map, overlay, layout version, origin, frame and Discovery revision hold
   (`check_resting()`).
 - **The spaces' roots**: those the window stands for (`space_roots`), and those at rest or built ahead
-  (`resting_spaces`, `spaces_ahead`).
+  (`resting_spaces`, `spaces_ahead`). A miniature's lid is placed in the frame its rooms are drawn in
+  (`LocalSpaceRoot.fit_lid()`), whichever frame the window shows when it is built (FIX.1490).
 - **The rooms retiring**, freed while the frame's stream slice lasts.
 
 A step (`refresh(id)`) builds the room stepped into at once and nothing else in that frame. `stream()` in

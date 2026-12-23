@@ -1,5 +1,5 @@
 """The cave shell's task store (bake/cave_shell/step.py, bake/shared/call_cache.py TaskStore; bake-speed 2026-12-03) on a made-up map: a bake
-writes the same bytes with the store or without, cold or warm, in turn or in a pool, its frames whole or cut in tasks (PERF.48 A1+A2); a warm
+writes the same bytes with the store or without, cold or warm, in turn or in a pool (PERF.48 A1+A2); a warm
 bake bakes no kept task again; and every kept task's data key holds the data files the modules of its code set read when they are imported (a
 task cannot record those), its code set none of them (ADR 0357).
 
@@ -46,7 +46,7 @@ class Store(unittest.TestCase):
             ("turn, cold", 1, turn), ("pool, warm from turn", 2, turn), ("pool, cold", 2, pool), ("turn, warm from pool", 1, pool))}
         cls.entries = {name: sorted(glob.glob(os.path.join(cache, "bake-tasks", "cave-shell", "*.pkl"))) for name, cache in (("turn", turn), ("pool", pool))}
 
-    def test_every_bake_writes_the_bytes_of_whole_frames_in_turn_with_no_store(self):
+    def test_every_bake_writes_the_bytes_of_a_bake_in_turn_with_no_store(self):
         self.assertIsNone(self.none)
         for name, (made, _counts) in self.runs.items():
             self.assertEqual(made, self.plain, name)

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The room readings' door-like exit rows as the table DoorLook reads (FIX.443): data/door_reads.json.
 
-For every reading exit whose `kind` names a gate, a grate, a portcullis, a trapdoor or hatch, an archway, a gap in a hedge or a curtain
+For every reading exit whose `kind` names a gate, a grate, a portcullis, a trapdoor or hatch, an archway, a gap in a hedge, a curtain or a doorway
 (KINDS), one row [kind, door look, door material] under the reading's key and the direction. The edge bake's door record (DoorLook.read_of())
 reads it beside the door's name; the name wins.
 
@@ -18,7 +18,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # the project, for the package bake
 from bake.shared import paths as store_paths  # noqa: E402
 ROOT = store_paths.ROOT
-KINDS = ("door", "gate", "gate_in_fence", "wicket", "grate", "portcullis", "trapdoor", "hatch", "archway", "gap_in_hedge", "curtain")
+KINDS = ("door", "gate", "gate_in_fence", "wicket", "grate", "portcullis", "trapdoor", "hatch", "archway", "gap_in_hedge", "curtain", "doorway")
 
 
 def rows(reading_dir):

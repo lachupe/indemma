@@ -148,12 +148,11 @@ static func build(view: MapRoomView, surface: Node3D, side: int) -> void:
 	rock.mesh = GpuReadback.made(tool)
 	DrawReach.none(rock)
 	var white: bool = chalk(view, side)
-	var stone: Mesh = NatureMeshes.mesh(NatureKit.BANK_ROCKS[0]) if white and NatureKit.available() else null
-	rock.material_override = view.shaded_material(stone, 2, tone_of(true), true) if stone != null else view.face_material(false, true)
-	holder.set_meta("chalk", stone != null)
+	rock.material_override = LandRock.material(view, NatureKit.ROCK_TONES["cliff"], true, "chalk" if white else "")
+	holder.set_meta("chalk", white)
 	holder.add_child(rock)
-	foot_rocks(view, holder, side, drop, key, stone != null)
-	edge_rocks(view, holder, side, key, stone != null)
+	foot_rocks(view, holder, side, drop, key, white)
+	edge_rocks(view, holder, side, key, white)
 
 ## Two to five boulders fallen at the face's foot, half in the sea.
 static func foot_rocks(view: MapRoomView, holder: Node3D, side: int, drop: float, key: String, white: bool = false) -> void:

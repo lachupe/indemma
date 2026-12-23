@@ -96,12 +96,11 @@ TILE_READS = {
     "in.levels": not_read("tools/room_planes.py (the whole map's plane solve); reaches a tile as `plane`"),
     "in.water_of_the_land": not_read("tools/room_planes.py (a land room keeps its own floor); reaches a tile as `plane`"),
     "in.fine_old": not_read("bake/surface/surface_bake.py solve_all (the surface's land before it)"),
-    "in.ledges": not_read("bake/surface/surface_bake.py build (notch_ledges); the notch reaches a tile as its land, the live part"),
     "in.waded": not_read("tools/planes_faces_stage.py run_in; reaches a tile as pc.waded"),
     "in.house_sizes": WHOLE,
     "in.sockets_refused": not_read("bake/surface/surface_bake.py build (surface.json sockets)"),
     "in.floor_sockets": not_read("bake/surface/surface_bake.py build (surface.json sockets)"),
-    "pc.world": apart("a folder: the tiles read its documents, keyed as heights.*, water.* and ledges"),
+    "pc.world": apart("a folder: the tiles read its documents, keyed as heights.* and water.*"),
     "pc.world_out": apart("the folder the stage writes"),
     "pc.out": apart("the stage's scratch folder"),
     "pc.mapxml": apart("the map: its rooms reach the tiles as in.map"),
@@ -270,12 +269,11 @@ def context_fields(pc):
 
 class PieceKeep:
     """The planes tiles against the store: the same face to planes_faces_stage.run_in() as NoKeep (keep, reuse, replay(), save()), and
-    finish() after the tiles (the pieces, the order piece, the cursor). `step` the step's name ("planes.land",
-    "planes.world"), `base` the step whose pieces stand for "last time" where this one has none (release stage 2: "planes.land").
+    finish() after the tiles (the pieces, the order piece, the cursor). `step` the step's name ("planes.land"),
     `scratch` a folder the tiles' processes hand their outcomes back through; `whole` the whole map's parts the windows take
     (surface_bake.whole_map_of()), its filled land keyed as a grid."""
 
-    def __init__(self, step, base, scratch, cells, box, say, pc, inputs, descs, world, whole, store=None):
+    def __init__(self, step, scratch, cells, box, say, pc, inputs, descs, world, whole, store=None):
         import time
         import numpy as np
         from bake.shared import tile_pieces, touched
@@ -285,7 +283,7 @@ class PieceKeep:
         self.keep = os.path.join(scratch, "tile-pieces")
         shutil.rmtree(self.keep, ignore_errors=True)
         os.makedirs(self.keep)
-        self.rec = tile_pieces.TileRecords(step, base=base, store=store)
+        self.rec = tile_pieces.TileRecords(step, store=store)
         with open(os.path.join(world, "world.json")) as handle:
             meta = json.load(handle)
         fine_shape = (meta["height_fine"]["height"], meta["height_fine"]["width"])
@@ -399,10 +397,7 @@ class PieceKeep:
                 moved += k in self.reuse
                 continue
             replayed += 1
-            if self.rec.source == self.rec.step:
-                outcomes[t] = None
-            else:
-                outcomes[t] = self.rec.replay_bytes(t)
+            outcomes[t] = None
         order = [[t, (rows.get(k) or {}).get("write", {}).get("reaches_added"), (rows.get(k) or {}).get("write", {}).get("steps_added")]
                  for k, t in enumerate(self.keys)]
         d = self.rec.d

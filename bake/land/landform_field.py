@@ -123,6 +123,10 @@ def hill_rooms(land):
     return {i for h in land.hills for i in h["members"]}
 
 
+def hill_of(world_dir):
+    return hill_rooms(load(world_dir))
+
+
 def side_forms(land):
     """{room id: "crown" (a summit or the ridge line) | "flank" (any other member)}."""
     out = {}

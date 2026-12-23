@@ -6,26 +6,17 @@ secret's; never a look from the kit's wear record. Rules on made faces and recor
 """
 import json
 import os
+import random
 import sys
 import unittest
-from unittest import mock
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 from bake.room_rules import wall_kits  # noqa: E402
-from bake.side_pieces import side_kits, side_pieces  # noqa: E402
+from bake.side_pieces import side_kits, side_pieces, side_variants  # noqa: E402
 from bake.ways import way_records  # noqa: E402
 
 KIT_REC = {"blocker": "kit", "family": "worked", "faces": {"a": {"kit": "mannish"}, "b": {"kit": "dwarven"}}}
-
-
-LAYING = {"troll": {"base": "worked", "files": {"wall": "troll/wall", "gate": "troll/gate"}},
-          "mannish_iron": {"base": "worked", "files": {"wall": "mannish/wall", "gate": "mannish/gate-leaf-iron"}}}
-
-
-def laying():
-    held = wall_kits.table()
-    return mock.patch.object(wall_kits, "table", return_value=dict(held, kits=dict(held["kits"], **LAYING)))
 
 
 WIDTH = 2.95
@@ -67,38 +58,8 @@ class TheCoverIsTheFacesOwnWall(unittest.TestCase):
         self.assertEqual(side_pieces.cover_of(face("6859"), "b", "kit", "natural", KIT_REC, {"6859"}), {"of": "shell"})
 
     def test_a_kit_wall_is_continued_by_the_stretch_owners_own_kit(self):
-        self.assertEqual(side_pieces.cover_of(face(), "b", "kit", "worked", KIT_REC, set()),
-                         {"of": "kit", "family": "worked", "kit": "dwarven", "reach": [round(way_records.depth_of("kit", "worked") / 2.0, 3)] * 2})
-
-    def test_a_kit_cover_reaches_as_far_as_the_laid_doorway_piece_on_its_own_side(self):
-        held = laying()
-        held.start()
-        self.addCleanup(held.stop)
-        for file in ("wallkits/dwarven/gate", "wallkits/dwarven/gate-ruined", "wallkits/troll/gate", "wallkits/mannish/gate-leaf-iron"):
-            name = side_kits.mesh_name(file)
-            scale = float(side_kits.table([name])["meshes"][name]["depth"])
-            shift = side_kits.doorway_fit(file)[1]
-            lo, hi = (c[2] * scale + shift for c in side_kits.box(file))
-            for chosen in ("a", "b"):
-                rec = dict(KIT_REC, doorway={"file": file}, faces={k: dict(v, cause="cave" if k == chosen else "") for k, v in KIT_REC["faces"].items()})
-                for f in ("a", "b"):
-                    got = side_pieces.cover_of(face(), f, "kit", "worked", rec, set(), "1:north|2:south")["reach"]
-                    near, far = (-lo, hi) if f == chosen else (hi, -lo)
-                    self.assertEqual(len(got), 2)
-                    self.assertAlmostEqual(got[0], max(0.0, near), places=2, msg="%s chosen %s face %s near" % (file, chosen, f))
-                    self.assertAlmostEqual(got[1], max(0.0, far), places=2, msg="%s chosen %s face %s far" % (file, chosen, f))
-
-    def test_an_off_centre_doorway_piece_moved_onto_the_line_reaches_its_walls_half_each_side(self):
-        held = laying()
-        held.start()
-        self.addCleanup(held.stop)
-        for file in ("wallkits/troll/gate", "wallkits/dwarven/gate-ruined"):
-            half = side_kits.FACE_DEPTH * side_kits.depth_of(side_kits.doorway_walls()[file])
-            rec = dict(KIT_REC, doorway={"file": file})
-            for f in ("a", "b"):
-                got = side_pieces.cover_of(face(), f, "kit", "worked", rec, set(), "1:north|2:south")["reach"]
-                self.assertAlmostEqual(got[0], half, places=2, msg="%s face %s" % (file, f))
-                self.assertAlmostEqual(got[1], half, places=2, msg="%s face %s" % (file, f))
+        self.assertEqual(side_pieces.cover_of(face(), "b", "kit", "worked", KIT_REC, set(), reach=[0.15, 0.5]),
+                         {"of": "kit", "family": "worked", "kit": "dwarven", "reach": [0.15, 0.5]})
 
     def test_a_face_with_no_wall_of_its_own_is_covered_by_the_leaf(self):
         for wall in ("land", "none", "model:space:inn", "course:canopy"):
@@ -106,6 +67,198 @@ class TheCoverIsTheFacesOwnWall(unittest.TestCase):
 
     def test_a_face_not_covered_has_no_cover(self):
         self.assertIsNone(side_pieces.cover_of(face(covered=False), "a", "kit", "worked", KIT_REC, set()))
+
+
+KEY = "1:north|2:south"
+AWAY = {"north": "south", "south": "north", "east": "west", "west": "east"}
+
+
+class TheCoverWithoutASpanIsOnlyTheCoursesLaying(unittest.TestCase):
+    """FIX.1519: a cover with no widened span keeps the course's own laying, with no slits filled."""
+
+    def laid(self, kind, width, top=None):
+        g = side_pieces.Geo("%s#cover:a" % KEY, (-width / 2.0, 0.0), (width / 2.0, 0.0), (0.0, 1.0), -side_pieces.ENCLOSURE_BAND / 2.0,
+                            side_pieces.ENCLOSURE_BAND / 2.0, side_pieces.sc.run_course(KEY, 1, side_pieces.ENCLOSURE_BAND))
+        rng = random.Random(side_pieces.seed_of(g.key))
+        tall = top if top and top > 0.0 else None
+        ps = side_pieces.stack_walls(g, side_pieces.lay_stone_wall(g, rng, kind, 0.0, width, tall=tall)) \
+            if kind in side_pieces.WALL_BOX_KINDS else side_pieces.lay_course(g, rng, kind, 0.0, width)
+        ps = [p for p in ps if p.role in side_pieces.COVER_ROLES and p.h > 0.0]
+        return [[p.mesh, int(side_variants.choose(p.mesh, p.kind, KEY, p.x, p.y, False)[0]), round(p.x, 3), round(p.z, 3),
+                 round(p.y, 3), round(2.0 * p.wr, 3), round(p.h, 3), round(p.yaw - g.dir, 4), "%06x" % int(p.tint)] for p in ps]
+
+    def test_every_course_without_a_span_gives_only_its_own_laying(self):
+        for kind in side_pieces.SPEC:
+            with self.subTest(kind=kind):
+                got = side_pieces.cover_of(face(), "a", "course:" + kind, "", {}, set(), KEY)
+                self.assertEqual(got["stones"], self.laid(kind, WIDTH))
+
+
+class TheCoverStandsAsHighAsTheCourseBeside(unittest.TestCase):
+    """FIX.1517: a hedge's or a rock face's cover was laid as wide as the window, so about 1 high in a course of 2 to 6: a notch, and the leaf over it."""
+
+    def side(self, direction):
+        out = side_pieces.pw.SIDES[direction]
+        mid, along = (out[0] * 8.0, out[1] * 8.0), (abs(out[1]), abs(out[0]))
+        ends = [(mid[0] + s * along[0], mid[1] + s * along[1]) for s in (-8.0, 8.0)]
+        return side_pieces.Geo(KEY, ends[0], ends[1], out, -1.6, 1.6, side_pieces.sc.run_course(KEY, 1, 3.2))
+
+    def piece(self, g, u, wide, kind="hedgerow", role="enclosure", tall=None, mesh=None):
+        p = side_pieces.make(g, side_pieces.random.Random(1), kind, role, u, wide, 0.0)
+        p.h, p.mesh = tall or p.h, mesh or p.mesh
+        return p
+
+    def cover(self, pieces, direction="north", kind="hedgerow", face_of="a"):
+        g = self.side(direction)
+        ps = [self.piece(g, *row[:2], **(row[2] if len(row) > 2 else {})) for row in pieces]
+        window = {"at": [0.0, 0.0], "width": 1.2, "height": 2.2, "depth": 1.2}
+        far = "b" if face_of == "a" else "a"
+        looks = {face_of: direction, far: AWAY[direction]}
+        row = {"key": KEY, "drawer": "way_object", "kind": "door", "leaf": {"kind": "thicket", "hinge": "a", "size": [1.2, 2.2]},
+               "faces": {f: {"room": "1" if f == "a" else "2", "dir": looks[f], "frame": "world", "covered": f == face_of, "secret": f == face_of, "window": dict(window)}
+                         for f in "ab"}}
+        middle = g.xy(8.0, 0.0)
+        rec = {"enclosure": {"kind": kind, "family": "natural"}, "family": "natural",
+               "entrance": {"at": [middle[0] + side_pieces.PLAN_SHIFT, middle[1] + side_pieces.PLAN_SHIFT], "width": 1.2}}
+        answers, _, _ = side_pieces.face_walls({"pieces": {KEY: ps}, "geos": {KEY: g}, "sides": {KEY: rec}}, [], {KEY: row}, {})
+        got = answers[KEY]["faces"][face_of]
+        self.assertEqual(got["wall"], "course:" + kind)
+        return got["cover"]["stones"], ps, g
+
+    def top(self, stones):
+        return max(s[3] + s[6] for s in stones)
+
+    def seen(self, p):
+        return p.h * (1.0 - p.blo)
+
+    def test_a_cover_is_as_high_as_the_lower_of_the_two_beside_it(self):
+        for kind in ("hedgerow", "forest_edge", "cliff_face", "shore", "bank"):
+            for wide in ((4.4, 5.6), (5.6, 4.4), (5.0, 5.0)):
+                with self.subTest(kind=kind, wide=wide):
+                    stones, ps, _ = self.cover([(4.0, wide[0], {"kind": kind}), (12.0, wide[1], {"kind": kind})], kind=kind)
+                    low = min(ps, key=self.seen)
+                    self.assertAlmostEqual(self.top(stones), self.seen(low), places=2)
+                    self.assertLessEqual(self.top(stones), min(self.seen(p) for p in ps) + 0.01, "it stands out from neither neighbour")
+
+    def test_the_height_comes_from_a_piece_of_the_courses_own_size(self):
+        stones, ps, _ = self.cover([(4.0, 4.4), (12.0, 5.6)])
+        tall = max(stones, key=lambda s: s[3] + s[6])
+        self.assertEqual((tall[0], tall[5], tall[6]), (ps[0].mesh, round(2.0 * ps[0].wr, 3), round(ps[0].h, 3)))
+        self.assertAlmostEqual(tall[3], -ps[0].blo * ps[0].h, places=2, msg="as deep in the ground as the piece beside it")
+
+    def test_a_tree_behind_the_hedge_is_not_the_hedges_height(self):
+        plain, _, _ = self.cover([(4.0, 4.4), (12.0, 4.4)], kind="forest_edge")
+        wooded, _, _ = self.cover([(4.0, 4.4), (12.0, 4.4)] + [(u, 0.8, {"tall": 6.5, "mesh": "tree", "role": "small"}) for u in (6.6, 9.4)], kind="forest_edge")
+        self.assertEqual(wooded, plain)
+
+    def test_a_rock_grown_tall_on_a_slope_is_not_copied_stretched(self):
+        rock = {"kind": "cliff_face", "tall": 4.7}
+        stones, ps, _ = self.cover([(6.0, 1.9, rock), (10.0, 1.9, rock)], kind="cliff_face")
+        self.assertTrue(all(s[6] <= side_pieces.piece_height("cliff_face", s[5]) + 0.01 for s in stones), stones)
+        self.assertLess(self.top(stones), self.seen(ps[0]))
+
+    def test_beside_a_missing_neighbour_the_cover_leans_on_the_one_that_stands(self):
+        for direction in AWAY:
+            for face_of in "ab":
+                for u in (4.0, 12.0):
+                    with self.subTest(direction=direction, face=face_of, u=u):
+                        stones, ps, g = self.cover([(u, 4.4)], direction, face_of=face_of)
+                        tall = max(stones, key=lambda s: s[3] + s[6])
+                        self.assertAlmostEqual(self.top(stones), self.seen(ps[0]), places=2)
+                        out = side_pieces.pw.SIDES[direction]
+                        middle = g.xy(8.0, 0.0)
+                        toward = (ps[0].x - middle[0]) * -out[1] + (ps[0].y - middle[1]) * out[0]
+                        self.assertGreater(tall[2] * toward, 0.0, "it runs into the course, not past the end of it")
+                        self.assertLessEqual(abs(tall[2]) - ps[0].ar, -0.6 + 0.01, "and still closes the window from edge to edge")
+
+    def test_with_no_course_beside_it_the_cover_stays_as_laid(self):
+        far, _, _ = self.cover([(1.0, 1.2), (15.0, 1.2)])
+        self.assertEqual(far, side_pieces.course_stones("hedgerow", 1.2, None, KEY, "a"))
+
+    def test_the_same_way_gets_the_same_cover_every_bake(self):
+        beside = [(4.0, 4.4), (12.0, 5.6)]
+        self.assertEqual(self.cover(beside)[0], self.cover(beside)[0])
+
+    def test_built_courses_take_no_growth_from_beside(self):
+        for kind in ("fence", "palisade", "building_back"):
+            with self.subTest(kind=kind):
+                got, _, _ = self.cover([(4.0, 4.4), (12.0, 4.4)], kind=kind)
+                self.assertEqual(got, side_pieces.course_stones(kind, 1.2, None, KEY, "a"))
+
+
+class TheConcealedFramesTag(unittest.TestCase):
+    """FIX.1519: the side tile's frame pieces of a way hidden from one face are tagged to the rooms that may see the way."""
+
+    KEY = "1:north|2:south"
+
+    def tagged(self, covered=True, framed=True):
+        g = side_pieces.Geo(self.KEY, (0.0, 0.0), (16.0, 0.0), (0.0, 1.0), -1.6, 1.6, side_pieces.sc.run_course(self.KEY, 1, 3.2))
+        ps = [side_pieces.make(g, side_pieces.random.Random(1), "fence", "enclosure", u, 3.0, 0.0) for u in (4.0, 12.0)]
+        if framed:
+            ps += [side_pieces.make(g, side_pieces.random.Random(1), "fence", "frame", u, 0.4, 0.0) for u in (7.15, 8.85)]
+        row = {"key": self.KEY, "drawer": "way_object", "kind": "door", "leaf": {"kind": "field_gate", "hinge": "a", "size": [1.2, 1.4]},
+               "faces": {f: {"room": "1" if f == "a" else "2", "dir": "north" if f == "a" else "south", "frame": "world", "exit": True,
+                             "covered": f == "a" and covered, "secret": f == "a" and covered,
+                             "window": {"at": [0.0, 8.0] if f == "a" else [0.0, -8.0], "width": 1.2, "height": 1.4, "depth": 0.6}}
+                         for f in "ab"}}
+        rec = {"enclosure": {"kind": "fence", "family": "fence"}, "family": "fence",
+               "entrance": {"at": [8.0 + side_pieces.PLAN_SHIFT, side_pieces.PLAN_SHIFT], "width": 1.2, "type": "gap", "state": "closed"}}
+        result = {"pieces": {self.KEY: ps}, "geos": {self.KEY: g}, "sides": {self.KEY: rec}}
+        side_pieces.face_walls(result, [], {self.KEY: row}, {})
+        return result["concealed_frames"]
+
+    def test_a_hidden_face_tags_its_frame_to_the_room_that_may_see_it(self):
+        self.assertEqual(self.tagged(), {self.KEY: ["2"]})
+
+    def test_a_way_with_no_frame_pieces_is_not_tagged(self):
+        self.assertEqual(self.tagged(framed=False), {})
+
+    def test_a_secret_face_without_a_cover_is_not_tagged(self):
+        self.assertEqual(self.tagged(covered=False), {})
+
+    def test_the_cover_spans_the_gap_where_the_hidden_frame_stands(self):
+        g = side_pieces.Geo(self.KEY, (0.0, 0.0), (16.0, 0.0), (0.0, 1.0), -1.6, 1.6, side_pieces.sc.run_course(self.KEY, 1, 3.2))
+        ps = [side_pieces.make(g, side_pieces.random.Random(1), "fence", "enclosure", u, 2.0, 0.0) for u in (6.0, 10.4)]
+        ps += [side_pieces.make(g, side_pieces.random.Random(1), "fence", "frame", u, 0.4, 0.0) for u in (7.15, 8.85)]
+        row = {"key": self.KEY, "drawer": "way_object", "kind": "door", "leaf": {"kind": "field_gate", "hinge": "a", "size": [1.2, 1.4]},
+               "faces": {f: {"room": "1" if f == "a" else "2", "dir": "north" if f == "a" else "south", "frame": "world", "exit": True,
+                             "covered": f == "a", "secret": f == "a",
+                             "window": {"at": [0.0, 8.0] if f == "a" else [0.0, -8.0], "width": 1.2, "height": 1.4, "depth": 0.6}}
+                         for f in "ab"}}
+        rec = {"enclosure": {"kind": "fence", "family": "fence"}, "family": "fence",
+               "entrance": {"at": [8.0 + side_pieces.PLAN_SHIFT, side_pieces.PLAN_SHIFT], "width": 1.2, "type": "gap", "state": "closed"}}
+        result = {"pieces": {self.KEY: ps}, "geos": {self.KEY: g}, "sides": {self.KEY: rec}}
+        answers, _, _ = side_pieces.face_walls(result, [], {self.KEY: row}, {})
+        stones = answers[self.KEY]["faces"]["a"]["cover"]["stones"]
+        self.assertLessEqual(min(s[2] - s[5] / 2.0 for s in stones), -1.4 + 0.01)
+        self.assertGreaterEqual(max(s[2] + s[5] / 2.0 for s in stones), 1.0 - 0.01)
+
+
+class TheWallAcrossTheWay(unittest.TestCase):
+    """FIX.1195: how deep a way's window, its cover and its leaf stand is read from the one wall laid beside the way, on the side the face looks from."""
+
+    KEY = "1:north|2:south"
+
+    def rec(self, owner, **more):
+        wear = {"look": ["", -1.0, "", [1.0, 1.0, 1.0]], "kit": "", "family": "worked", "pack": wall_kits.packs()["worked"]}
+        return dict({"blocker": "kit", "faces": {k: dict(wear, cause="building" if k == owner else "stone") for k in "ab"}}, **more)
+
+    def side(self):
+        return side_pieces.Geo(self.KEY, (0.0, 0.0), (16.0, 0.0), (0.0, 1.0), -2.0, 2.0, None)
+
+    def test_each_face_reads_the_wall_from_its_own_side(self):
+        for owner, deep, thin in (("a", "north", "south"), ("b", "south", "north")):
+            for way in ({}, {"doorway": {"file": "dungeonkit/gate", "opening": {"width": 2.7, "height": 3.4, "depth": 1.1}}}):
+                rec = self.rec(owner, **way)
+                span = side_kits.wall_span(rec, self.KEY)
+                own, other = (side_pieces.kit_across(rec, self.KEY, self.side(), d) for d in (deep, thin))
+                self.assertGreater(span[owner], side_kits.LINING_DEPTH)
+                self.assertEqual((own["depth"], other["depth"]), (side_kits.LINING_DEPTH, span[owner]))
+                self.assertEqual(own["reach"], other["reach"][::-1])
+                self.assertEqual(own["through"], other["through"])
+                for got, into in ((own, span[owner]), (other, side_kits.LINING_DEPTH)):
+                    self.assertAlmostEqual(got["reach"][0], into, places=2)
+                    self.assertLessEqual(got["near"], got["reach"][0] + 0.001, "the leaf does not stand out of the wall")
 
 
 class SetWallsWritesTheCover(unittest.TestCase):
@@ -122,6 +275,14 @@ class SetWallsWritesTheCover(unittest.TestCase):
                                                     "b": {"wall": "course:drystone_wall", "depth": 0.6, "cover": None}}, "hinge": "a"}})
         faces = doc["sides"]["rows"][key]["faces"]
         self.assertEqual((faces["a"]["cover"], faces["b"]["cover"]), (cover, None))
+
+    def test_the_jamb_a_leaf_stands_at_is_written_and_taken_back(self):
+        doc, key = self.doc()
+        window = doc["sides"]["rows"][key]["faces"]["b"]["window"]
+        way_records.set_walls(doc, {key: {"faces": {"b": {"wall": "kit", "depth": 0.5, "near": -0.0214}}, "hinge": "b"}})
+        self.assertEqual((window["depth"], window["near"]), (0.5, -0.021))
+        way_records.set_walls(doc, {key: {"faces": {"b": {"wall": "course:fence", "depth": 0.6}}, "hinge": "b"}})
+        self.assertNotIn("near", window)
 
     def test_a_cover_that_is_not_the_faces_wall_is_refused(self):
         kit = {"of": "kit", "family": "worked", "kit": "", "reach": [0.7, 0.7]}

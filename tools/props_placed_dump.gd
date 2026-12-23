@@ -88,6 +88,7 @@ static func code_hash() -> String:
 static func rows_of(view: MapRoomView, items: Array[Dictionary]) -> Array[Dictionary]:
 	var fates: Dictionary = view.get_meta(PropFates.META, {})
 	var asked_map: Dictionary = view.get_meta(PropFates.ASKED, {})
+	var moved: Dictionary = view.get_meta(PropFates.MOVED, {})
 	var group: Node = view.get_node_or_null("Props")
 	var laid: Dictionary = {}
 	if group != null:
@@ -127,9 +128,16 @@ static func rows_of(view: MapRoomView, items: Array[Dictionary]) -> Array[Dictio
 		var fate: String = "drawn" if holders.size() >= asked else ("dropped" if holders.is_empty() else "partial")
 		rows.append({"id": id, "kind": PropNames.kind_of(str(item["prop"])), "row": str(item.get("evidence", "")), "asked": asked,
 			"placed": holders.size(), "fate": fate, "top_m": snappedf(top, 0.01), "foot_m": [snappedf(foot.x, 0.01), snappedf(foot.y, 0.01)],
-			"scale": snappedf(scale, 0.001), "slot": slot_of(holders, view), "why_not": why,
+			"scale": snappedf(scale, 0.001), "slot": slot_of(holders, view), "why_not": why, "moved": moved_of(moved, id),
 			"prop": str(item.get("prop", "")), "authored": bool(item.get("authored", false)), "drawn": drawn_of(holders)})
 	return rows
+
+static func moved_of(moved: Dictionary, id: String) -> Array[String]:
+	var out: Array[String] = []
+	for key: String in moved:
+		if key.get_slice("~", 0) == id:
+			out.append(str(moved[key]))
+	return out
 
 static func slot_of(holders: Array, view: MapRoomView) -> String:
 	if holders.is_empty():

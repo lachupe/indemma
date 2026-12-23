@@ -105,6 +105,10 @@ keeps the region's default.
 | `span` | The room as a deck: a bridge, `bridge_cross`, `drawbridge` |
 | `water` | On water (`water_slot()`, `moorings()`): a boat afloat |
 
+A standing piece at a side of stone keeps its whole footprint in front of the wall's inner face, half a unit in at the
+room's drawn size (`wall_backs()`, FIX.1424). The bake's plan and the game's search ask the same function, so a baked
+place is the drawn one; what hangs keeps to the wall's line, and a hedge, rock or fence line keeps `ROUGH_INSET`.
+
 A kind with a `length` (a wagon, a mine cart, a clothesline) stands lengthwise along a side in a corner square. A hand's
 `at` and `facing` win (`pinned_slot()`). Nothing stands in the middle or the approaches, where the player and the mobs
 are staged; props keep out of the scatter already placed (`occupied()`), out of each other's footprints (`MARGIN`), the

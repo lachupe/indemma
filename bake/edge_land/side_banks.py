@@ -1,8 +1,8 @@
 """The river's bank on each side of a room (FEAT.586): the rule is bank() (the room's own row of the land's `borders.banks`, else the back
 row of the first room beside that side), resolved once with the rooms beside each side as the layout holds them (the `layout_room` pieces,
 bake/room_rules/room_facts/layout.py beside()). The step `side_bank` reads the `layout_room` pieces through its Dirty and the land folder's surface.json
-(the planes stage's own file), and puts one piece of kind `side_bank.<stage>` (kind()) a room keyed by the room (stage `land`, `world`, or `bake` for the
-tiers with no tile pieces, bake/shared/tile_keep.py stage_name(): each stage writes its own kind), only rooms with a bank on some side, and one piece
+(the planes stage's own file), and puts one piece of kind `side_bank.<stage>` (kind()) a room keyed by the room (stage `land`, the release's step 5, or
+`bake` for the tiers with no tile pieces, bake/shared/tile_keep.py stage_name()), only rooms with a bank on some side, and one piece
 keyed MADE saying the stage was made. The edge step reads those pieces; the world
 folder's side_banks.json {"schema", "banks": {room id: [w, n, e, s]}} and its row file (bake/shared/game_rows.py), which the game reads, are
 exported from the stage's pieces by the planes stage.
@@ -149,7 +149,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description="The river banks of each room as `side_bank` pieces (FEAT.586).")
     parser.add_argument("--map", required=True)
     parser.add_argument("--land", required=True, help="the land folder whose surface.json holds borders.banks")
-    parser.add_argument("--stage", required=True, help="the pieces' stage: land (stage 1) or world (the shipped land)")
+    parser.add_argument("--stage", required=True, help="the name of the pieces: land (the release's, step 5)")
     parser.add_argument("--store", default=None)
     a = parser.parse_args(argv)
     from bake.shared.store import Store, store_path

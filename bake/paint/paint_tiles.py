@@ -86,7 +86,7 @@ class PaintPieces:
             n = (y1 - y0) * (x1 - x0) * 4
             self.replayed.append(((y0, y1, x0, x1), np.frombuffer(raw[:n], np.uint8).reshape(y1 - y0, x1 - x0, 4),
                                   np.frombuffer(raw[n:], np.uint8).reshape(y1 - y0, x1 - x0, 4)))
-            self.outcomes[k] = None if self.rec.source == self.step else data
+            self.outcomes[k] = None
         self.say("  paint tiles (pieces, %s): %s" % (self.step, tile_pieces.summary(self.rec, {_key(j[0]) for j in todo}, self.replayed)))
         return todo
 

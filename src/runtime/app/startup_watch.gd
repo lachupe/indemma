@@ -102,6 +102,7 @@ static func played_files() -> PackedStringArray:
 static func prepared(result: Dictionary, book: ZoneBook) -> Dictionary:
 	var catalogue: MapCatalogue = result["catalogue"]
 	var registry: LandmarkRegistry = result["landmarks"]
+	HouseKitRoofs.read_ahead()
 	result["places"] = place_candidates(catalogue, registry)
 	result["prepared_for"] = layout_mark(catalogue)
 	if catalogue.layout == null:

@@ -96,14 +96,15 @@ func check_armed() -> Array[Vector2i]:
 	for id: String in app.catalogue.rooms:
 		if not BakedRooms.flag(app.catalogue, id, "bridge"):
 			continue
-		var facts: ShellFacts = ShellFacts.of(app.catalogue, app.overlay, id, null)
+		var facts: RoomWalls = ShellFacts.of(app.catalogue, app.overlay, id, null)
+		var known: Array[Dictionary] = KnownWays.side_facts(app.catalogue, id, DiscoveryPolicy.of(app.catalogue))
 		var slot: Dictionary = slot_of(id, facts)
 		var openings: Array = TypedRead.arr(slot, "openings")
 		var rects: Array[Rect2] = DeckSpans.deck_rects(int(slot.get("turn", 0)), openings, width)
 		var level: bool = not DeckArms.level_deck(app.catalogue, app.overlay, id).is_empty()
 		for side: int in range(4):
 			var out: Vector3 = Basis(Vector3.UP, -float(slot["yaw"])) * OUTWARD[side]
-			var dry: bool = TypedRead.arr(facts.known[side], "targets").any(
+			var dry: bool = TypedRead.arr(known[side], "targets").any(
 				func(other: Variant) -> bool: return DeckArms.dry(app.catalogue, id, str(other)))
 			var has_arm: bool = openings.any(func(row: Vector3) -> bool: return DeckSpans.is_arm(row) and row.z * out.z > 0.5)
 			check(not has_arm or (dry and level), "%s: an arm %s leads only to a known dry way off a level deck" % [id, Grid.SIDES[side]])
@@ -121,7 +122,7 @@ func check_armed() -> Array[Vector2i]:
 	print("bridge deck crowd smoke: arms %s" % [armed])
 	return hidden
 
-func slot_of(id: String, facts: ShellFacts) -> Dictionary:
+func slot_of(id: String, facts: RoomWalls) -> Dictionary:
 	var room := MapRoomView.new()
 	room.id = id
 	room.shell_facts = facts

@@ -57,6 +57,7 @@ const FIELDS: Dictionary = {
 	"region": "name",
 	"biome": "name",
 	"masonry": "masonry",
+	"dressed": "flag",
 	"culture": "culture",
 	"ground_color": "color",
 	"palette": "color",
@@ -128,6 +129,7 @@ const FIELDS: Dictionary = {
 	"ceiling_hall": "text",
 	"ceiling_unseen": "flag",
 	"dome": "flag",
+	"roof_state": "roof_state",
 	"envelope": "envelope",
 	"path_course": "path_course", "trodden": "trodden",
 }
@@ -152,6 +154,7 @@ const PATH_COURSES: Array[String] = ["straight"]
 const BOUNDARY_KINDS: Array[String] = ["stone", "rock", "hedge", "none"]
 const TOWN_EDGE_KINDS: Array[String] = ["stone", "rock", "hedge", "none", "fence", "low_wall", "town_wall"]
 const ELVEN_ROOFS: Array[String] = ["white_tile"]
+const ROOF_STATES: Array[String] = ["whole", "holed", "half", "gone"]
 const SIDE_KINDS: Array[String] = ["sea_edge", "open_water", "cliff", "crag", "scree", "ruin_wall", "thorns", "wood_edge", "brush", "fence",
 	"bank", "hedge", "parapet", "low_wall", "earth_wall", "palisade", "town_wall"]
 const SIDE_HEIGHTS: Array[String] = ["low", "high"]
@@ -481,6 +484,8 @@ static func valid_value(kind: String, value: Variant) -> bool:
 			return value is String and value in TOWN_EDGE_KINDS
 		"elven_roof":
 			return value is String and value in ELVEN_ROOFS
+		"roof_state":
+			return value is String and value in ROOF_STATES
 		"culture":
 			return value is String and value in MATERIAL_CULTURES
 		"road_style":
@@ -1001,11 +1006,11 @@ static func valid_filler(value: Variant) -> bool:
 
 static func valid_prop(entry: Variant) -> bool:
 	if entry is String:
-		return PropNames.kinds().has(PropNames.kind_of(entry))
+		return PropNames.has_kind(PropNames.kind_of(entry))
 	if not entry is Dictionary:
 		return false
 	var placed: Dictionary = entry
-	if not placed.get("prop") is String or not PropNames.kinds().has(PropNames.kind_of(placed["prop"])):
+	if not placed.get("prop") is String or not PropNames.has_kind(PropNames.kind_of(placed["prop"])):
 		return false
 	if placed.has("origin") and not placed["origin"] in ORIGINS:
 		return false
@@ -1052,7 +1057,7 @@ static func exact_hand_error(line: Dictionary) -> String:
 	for key: Variant in line:
 		if not str(key) in wanted:
 			return "`%s` is not a field of a %s line" % [key, anchor]
-	if not line["prop"] is String or not PropNames.kinds().has(PropNames.kind_of(line["prop"])):
+	if not line["prop"] is String or not PropNames.has_kind(PropNames.kind_of(line["prop"])):
 		return "`prop` names no known kind"
 	var pieces: Variant = line["pieces"]
 	if not pieces is Array or (pieces as Array).is_empty():
@@ -1098,7 +1103,7 @@ static func valid_baked(entry: Variant) -> bool:
 	if not entry is Dictionary:
 		return false
 	var baked: Dictionary = entry
-	if not baked.get("prop") is String or not PropNames.kinds().has(PropNames.kind_of(baked["prop"])):
+	if not baked.get("prop") is String or not PropNames.has_kind(PropNames.kind_of(baked["prop"])):
 		return false
 	for key: Variant in baked:
 		if not key in BAKED_KEYS:
@@ -1107,7 +1112,7 @@ static func valid_baked(entry: Variant) -> bool:
 		return false
 	if baked.has("amount") and not str(baked["amount"]) in BAKED_AMOUNTS:
 		return false
-	if baked.has("on") and (not baked["on"] is String or not PropNames.kinds().has(PropNames.kind_of(str(baked["on"])))):
+	if baked.has("on") and (not baked["on"] is String or not PropNames.has_kind(PropNames.kind_of(str(baked["on"])))):
 		return false
 	return not baked.has("n") or (finite_number(baked["n"]) and float(baked["n"]) >= 1.0 and float(baked["n"]) <= 99.0)
 

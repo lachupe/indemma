@@ -29,6 +29,29 @@ func facts(door: Dictionary, rest: Dictionary = {}) -> Dictionary:
 func leaf(given: Dictionary) -> String:
 	return str(DoorLook.of(given)["leaf"])
 
+func named_openings(unseen: Dictionary) -> void:
+	var doorway: Dictionary = {"kind": "doorway", "look": "", "material": "", "said": "stated"}
+	var flap: Dictionary = doorway.merged({"look": "large hide flap"}, true)
+	var curtain: Dictionary = doorway.merged({"kind": "curtain"}, true)
+	var guessed: Dictionary = doorway.merged({"said": "context"}, true)
+	var far_door: Dictionary = {"kind": "door", "said": "stated"}
+	for row: Array in [
+		[{"words": [doorway, {}]}, true, "none", "a doorway its own words state is open, with no leaf"],
+		[{"words": [curtain, {}]}, true, "cloth", "a curtain hangs there"],
+		[{"words": [flap, {}]}, true, "cloth", "a flap hangs there"],
+		[{"words": [guessed, {}]}, false, "plank", "a doorway only inferred stays hidden"],
+		[{"words": [{}, doorway]}, false, "plank", "a doorway the far room states does not show from here"],
+		[{"words": [doorway, far_door]}, true, "plank", "a door the far room states keeps its leaf"],
+		[{"words": [doorway, {}], "far_door": true}, true, "plank", "a plain door on the far face keeps its leaf, the hidden face shows it"],
+		[{"words": [curtain, {}], "far_door": true}, true, "plank", "a curtain does not take it either"],
+	]:
+		var look: Dictionary = DoorLook.of(facts(unseen, row[0]))
+		check_eq([look["described"], look["leaf"]], [row[1], row[2]], str(row[3]))
+		check(look["leaf"] == "plank" or (look["found_leaf"] == "" and look["cover"] == ""), "%s: an opening has no cover and no other look once found" % row[3])
+	var called: Dictionary = DoorLook.of(facts(unseen.merged({"named": "panel", "called": "panel"}, true), {"words": [doorway, {}]}))
+	check_eq([called["described"], called["leaf"]], [false, "plank"], "a door with a name is not opened by a doorway")
+	check_eq(leaf(facts({"named": ""}, {"words": [doorway, {}]})), "plank", "a way that is no secret keeps its leaf")
+
 func run() -> void:
 	var dwarven: Dictionary = {"cause": "building", "family": "worked", "kit": "dwarven"}
 	var cave: Dictionary = {"cause": "cave", "family": "natural", "kit": ""}
@@ -377,4 +400,5 @@ func run() -> void:
 	check(not DoorLook.described_openly(facts(unseen, {"words": [stated_gate, {}], "vertical": "down"})), "a way up or down keeps its lid rule")
 	check(DoorLook.described_openly(facts(unseen, {"seen_gate": true})), "a gate a hand says is in plain sight (MAPEDIT.24): described")
 	check(bool(DoorLook.of(facts(unseen, {"words": [stated_gate, {}]}))["described"]), "the record carries `described`")
+	named_openings(unseen)
 	end_test(1 if failed else 0)

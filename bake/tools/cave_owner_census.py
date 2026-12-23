@@ -28,7 +28,7 @@ Classes (a room once a class; every list names the room, its kit and its frame):
   indoors_cave_named    a built room MUME calls INDOORS under the rock whose name says cave (Moria's 37370 A Freezing Cave): list only,
                         the user's call;
   windowed_underground  a built room under the rock whose kit still lays a wall panel with a window there after the side bake's own rule
-                        (bake/side_pieces/side_kits.py solid_under_rock(): windowed_under_rock());
+                        (bake/side_pieces/side_kits.py solid_panel(): windowed_under_rock());
   land_shell_disagree   a room the shell (frame_rooms() with each room's name and words, as rooms.load() gives) and the frame's land
                         (frame_land.shelled(), its words by frame_land.said_of()) own differently.
 
@@ -124,11 +124,12 @@ def room_classes(owner: str, kit: str, sky: str, terrain: str, name: str, desc: 
 
 def windowed_under_rock(row) -> bool:
     """Whether kit `row` (the edge file's kit_table row) lays a panel with a window on a face under the rock: any of its wall files, after
-    the side bake's own rule (bake/side_pieces/side_kits.py solid_under_rock())."""
+    the side bake's own rule (bake/side_pieces/side_kits.py solid_panel())."""
+    from bake.room_rules import wall_kits
     from bake.side_pieces import side_kits
     files = row.get("files") or {}
     wanted = [files.get(p) for p in ("wall", "wall_half", "wall_detail")] + list((row.get("variants") or {}).get("wall_detail") or [])
-    return any(side_kits.solid_under_rock(row, f, True) in side_kits.WINDOW_PANELS for f in wanted if f)
+    return any(side_kits.solid_panel(row, f, True) in wall_kits.windows() for f in wanted if f)
 
 
 # --- reading the bake's files --------------------------------------------------------------------------------------------------------

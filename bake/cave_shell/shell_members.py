@@ -1,6 +1,7 @@
 """The rooms the cave shell draws and the frames it bakes (its waves), release step 6c: put as pieces, `shell_room` (key room, value its frame) and
 `shell_frame` (key frame, value its place in the waves' order), writer cave_shell_members. record_of() is the one reader: the ways (bake/ways/land_ways.py,
-seat_pieces.py) place the shell's rooms by their rock's rule, the frames' land (bake/side_pieces/frame_land.py) lays the frames by it.
+seat_pieces.py) place the shell's rooms by their rock's rule, the frames' land (bake/side_pieces/frame_land.py) lays the frames by it, the layout on the
+final land (bake/layout_py/land_input.py) takes rooms_of().
 
     python3 -m bake.cave_shell.shell_members [--map=FILE] [--store=FILE]
 """
@@ -73,6 +74,12 @@ def record_of(tx):
     """The shell's record as the pieces hold it: {"rooms", "frames"} as shell_record()."""
     frames = tx.all(FRAME)
     return record(tx.keys(ROOM), sorted(frames, key=lambda fid: frames[fid]["order"]))
+
+
+def rooms_of(tx):
+    """The rooms of record_of(), None where step 6c has put no frame: it puts one for every frame of the waves, rooms in it or not."""
+    held = record_of(tx)
+    return held["rooms"] if held["frames"] else None
 
 
 def read(store_path):

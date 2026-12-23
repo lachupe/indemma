@@ -3,7 +3,7 @@ extends "res://tests/test_support.gd"
 
 const Census = preload("res://tools/warm_kinds_census.gd")
 const SurfaceRises = preload("res://tools/lib/surface_rises.gd")
-const FIXTURE: String = "user://warm_counter_fixture"
+var fixture: String = ""
 const LONG_MS: float = 40.0
 const SHORT_MS: float = 10.0
 
@@ -20,6 +20,7 @@ func _initialize() -> void:
 
 
 func run() -> void:
+	fixture = test_path("warm_counter_fixture")
 	var budget := FrameBudget.new()
 	var shared_before: FrameBudget = FrameBudget.shared()
 	if shared_before != null:
@@ -303,23 +304,23 @@ func canvas_list_covers_the_catalogue() -> void:
 
 
 func canvas_list_on_a_tree() -> void:
-	var deep: String = FIXTURE.path_join("new_folder")
+	var deep: String = fixture.path_join("new_folder")
 	DirAccess.make_dir_recursive_absolute(deep)
 	var plant: String = deep.path_join("plant_canvas.gdshader")
 	var file := FileAccess.open(plant, FileAccess.WRITE)
 	file.store_string("shader_type canvas_item;\nvoid fragment() { COLOR = vec4(1.0); }\n")
 	file.close()
-	var first := WarmFirst.build(false, FIXTURE)
+	var first := WarmFirst.build(false, fixture)
 	var planted: Array[String] = [plant]
 	check(first.shaders() == planted, "a canvas_item shader in a new folder is drawn by the canvas warm: %s" % [first.shaders()])
-	check(Census.new().shader_files_unwarmed(FIXTURE).is_empty(), "the census asks no owner to say how a canvas shader is warmed")
+	check(Census.new().shader_files_unwarmed(fixture).is_empty(), "the census asks no owner to say how a canvas shader is warmed")
 	var item: CanvasItem = first.items[0]
 	first.items.clear()
-	check(uncovered(first, FIXTURE) == planted, "a canvas list that leaves a shader out is caught: %s" % [uncovered(first, FIXTURE)])
+	check(uncovered(first, fixture) == planted, "a canvas list that leaves a shader out is caught: %s" % [uncovered(first, fixture)])
 	item.free()
 	first.free()
 	DirAccess.remove_absolute(plant)
-	for folder: String in [deep, FIXTURE]:
+	for folder: String in [deep, fixture]:
 		DirAccess.remove_absolute(folder)
 
 

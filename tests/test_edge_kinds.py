@@ -1,7 +1,7 @@
 """T10 on the bake's output (borders design §10, slice P1.1): edges.json.gz holds every side of every room as one edge with exactly one kind.
 The edge step refuses a table that breaks its rules (bake/edges/checks.py problems(): one kind, one key, a way never closed, no way never open but
 by hand, a way into a place drawn, a town's side closed or saying why, no archway on open floor, every side an edge); step 6e then puts the land's
-answers over records of it. The verify's check `edge_table` (step 10) asks the same function of the shipped table, whose rows leave their defaults
+answers over records of it. The verify's check `edge_table` (step 7y) asks the same function of the shipped table, whose rows leave their defaults
 out, and holds the rules no step refuses: a way in whose model is off, each face's secrecy, one place's one piece. Here on made-up tables.
 
     python3 -m unittest tests.test_edge_kinds

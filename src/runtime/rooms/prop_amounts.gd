@@ -26,20 +26,25 @@ static func expand(items: Array[Dictionary], key: String, cells: float) -> Array
 		result.append(item)
 		if item["origin"] == "seeded" or item.has("at"):
 			continue
-		var spec: Dictionary = PropNames.kinds().get(PropNames.kind_of(str(item["prop"])), {})
+		var spec: Dictionary = PropNames.kind_row(PropNames.kind_of(str(item["prop"])))
 		if spec.has("arranged") and (spec["arranged"] is Dictionary or bool(spec["arranged"])):
 			continue
 		var how: Dictionary = of(item)
 		var strewn: bool = how["class"] == PiecePlacer.LITTERED and strews(spec)
 		if how["class"] == PiecePlacer.LITTERED and not strewn:
 			how = PiecePlacer.amount(PiecePlacer.MANY)
-		var pieces: int = PiecePlacer.pieces(how, int(spec.get("scatter_max", 1)), cells, seed_of(key, item))
+		if item.has("stand"):
+			how = PiecePlacer.amount(PiecePlacer.FEW)
+		var pieces: int = int(item["stand"]) if item.has("stand") else PiecePlacer.pieces(how, int(spec.get("scatter_max", 1)), cells, seed_of(key, item))
 		var ends: PackedFloat32Array = PiecePlacer.thinning(how, pieces)
+		var voiced: bool = pieces > 1 and TreeWords.is_one(item)
 		for copy: int in range(1, pieces):
 			var twin: Dictionary = item.duplicate()
 			twin["amount_copy"] = copy
 			if ends[copy] < INF:
 				twin[DIAL_END] = ends[copy]
+			if voiced:
+				twin.merge(NamedTrees.voice(item, copy, pieces), true)
 			twin["id"] = "%s~%d" % [item["id"], copy]
 			twin["place_key"] = "%s~%d" % [item.get("place_key", item["id"]), copy]
 			if how["class"] == PiecePlacer.COUNTED:
@@ -49,6 +54,8 @@ static func expand(items: Array[Dictionary], key: String, cells: float) -> Array
 				twin["strewn"] = lerpf(float(span[0]), float(span[1]), PiecePlacer.h(Vector2(copy, 0.0), seed_of(key, item)))
 				twin["scale"] = float(item.get("scale", 1.0)) * float(twin["strewn"])
 			result.append(twin)
+		if voiced:
+			result[result.size() - pieces] = item.merged(NamedTrees.voice(item, 0, pieces), true)
 	return result
 
 static func strewn_slot(room: MapRoomView, spec: Dictionary, taken: Array[Vector3], item: Dictionary, key: String, memo: Dictionary) -> Dictionary:

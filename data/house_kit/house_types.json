@@ -1,0 +1,41 @@
+{
+ "schema": "house-types-1",
+ "types": {
+  "inn": ["inns?", "taverns?", "pubs?", "alehouses?", "taprooms?", "common room", "bar"],
+  "shop": ["shops?", "store", "bakery", "grocery", "clothery", "market hall", "mail office"],
+  "store": ["warehouse", "armou?ry"],
+  "smithy": ["smithy", "forge", "blacksmiths?", "metalworks", "workshop"],
+  "mill": ["mills?", "windmills?", "watermills?"],
+  "temple": ["temples?", "chapel", "shrine", "sanctuary"],
+  "tower": ["towers?", "watchtower", "gatehouse", "guard ?post", "lighthouse"],
+  "barn": ["barns?", "stables?", "stalls?", "granary", "byre", "cattle shed", "hay storage", "pigsty", "chicken coop"],
+  "farmhouse": ["farm ?houses?", "farm", "homestead"],
+  "shed": ["sheds?", "lean-to", "wagon house", "boat ?house", "log preparation site", "corral"],
+  "hut": ["huts?", "shacks?", "shanty", "hovels?", "shelters?", "hideaway"],
+  "cabin": ["cabins?", "lodge"],
+  "cottage": ["cottages?"],
+  "house": ["(?<!to )houses?", "homes?", "residence", "dwellings?", "abode", "mansion", "villa", "manor", "lodging", "building"],
+  "barracks": ["barracks"]
+ },
+ "builds": {"inn": "farmhouse", "shop": "farmhouse", "store": "barn", "smithy": "farmhouse", "mill": "farmhouse", "temple": "farmhouse", "house": "farmhouse", "barracks": "farmhouse"},
+ "no_house_on": ["UNDERWATER", "TUNNEL", "CAVERN"],
+ "apart": {
+  "below": ["cellars?", "basements?", "crypts?", "graves?", "tombs?", "barrows?", "mortuary", "catacombs?", "caverns?", "caves?", "den", "dungeons?", "cistern", "pit", "^(?:under|beneath|below) the \\w+", "bottom of the \\w+"],
+  "room": ["rooms?", "\\w*bed-?(?:room|chamber)s?", "chambers?", "quarters", "kitchens?", "halls?", "hallways?", "foyer", "parlour", "lofts?", "attic", "closet", "alcove", "study", "librar(?:y|ies)", "living ?room", "corridors?", "entrance ?way", "entryway", "entrance hall", "guardroom", "storeroom", "bathroom", "pantry", "cells?", "reception", "office", "bookshelves", "corner", "balcony", "stair(?:case|s)?", "landing", "retreat"],
+  "open": ["roads?", "paths?", "passages?", "squares?", "gardens?", "courtyard", "bridge", "pier", "porch", "veranda", "portico", "threshold", "gangway", "intersection", "junction", "tunnels?", "crawlspace", "platforms?", "bend", "nest", "cocoon", "chute", "dead end", "webs?", "trunk", "ending", "breeding area", "market", "gates?", "checkpoint", "arch(?:way)?", "camp", "wrecks?", "ship", "treehouse", "tree house", "flet", "tents?", "hide roof", "wagon", "basket", "covered path"]
+ },
+ "turns": ["behind", "beside", "near", "outside", "before", "above", "over", "around", "among", "by", "with", "from", "on"],
+ "room_turns": ["of", "in", "at", "to", "inside"],
+ "leads": ["inside", "within", "in", "on", "under", "beneath", "below", "among"],
+ "stands_in": ["this", "you (?:have )?enter(?:ed)?(?: into)?", "you are (?:in|inside|standing in)", "you stand (?:in|inside)", "you find yourself (?:in|inside)", "inside", "within"],
+ "tent": "tent(?:s|ed)?",
+ "in_tent": "(?:inside|within|in|of) (?:the|this) tent",
+ "between": 4,
+ "decided": {
+  "mume:1641130": {"type": "house", "room": "3917", "why": "Its name says 'library', which is a room elsewhere. The text: 'the legendary great library of fornost', with 'a massive staircase', a building of its own."},
+  "mume:2476211": {"type": "shop", "room": "11497", "why": "Its name says 'armoury', a store. The text: armours 'on the wall behind the counter' and 'the items on display', so it sells them."},
+  "mume:4483342": {"type": "barn", "room": "108509", "why": "Its name says only 'a simple building'. The text: 'only three walls to allow horses to easily enter from the west', bridles, saddles, a water trough."},
+  "mume:13975539": {"type": "farmhouse", "room": "120601", "why": "One building of two rooms, 'large barn' and 'expansive farmhouse'. The lived-in half decides: a fire, a kitchen and living quarters need a chimney and windows."},
+  "mume:5498344": {"type": "barracks", "room": "5094", "why": "Its name says only 'old stone building'. The text: rotten cots with rusted spears beside them, in a castle's yard."}
+ }
+}
