@@ -242,6 +242,11 @@ static func put_place(entry: Dictionary, frame: String, line: Dictionary) -> voi
 	if entry.get("size") is Dictionary and str((entry["size"] as Dictionary).get("in", "")) == "local" and size_frame(entry) != frame:
 		entry.erase("size")
 
+static func drop_world_lines(entry: Dictionary) -> void:
+	entry.erase("position")
+	if entry.get("size") is Dictionary and size_frame(entry).is_empty():
+		entry.erase("size")
+
 static func put_size(entry: Dictionary, frame: String, line: Dictionary) -> void:
 	if line.is_empty():
 		entry.erase("size")
