@@ -6,8 +6,10 @@ priority: "P0"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
-verification: {}
-topic_plan: "docs/plan/shader-track.md"
+verification: {"measurement": "Intel instructions and compile seconds of the one floor shader against main's three; before/after pictures of every floor kind, border, road, shore and weather"}
+topic_plan: "self"
+fast_check: "shader_compile_smoke, warm_kinds_smoke, room_materials_smoke"
+deep_check: "cold every-place tour; cold start on the Intel laptop"
 ---
 
 # PERF.214 — The room floor from prepared pictures: one small floor shader, everything fixed worked out offline
