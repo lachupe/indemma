@@ -15,7 +15,7 @@ implementers: ["20fc4e28-ddee-4260-b159-8c08b483f308", "3b786bc1-5468-50ca-bf93-
 stage: "handed-over"
 branch: "feat/named-trees-717-bake2v@9c174d8e91"
 worktree: "mume3d-trees717"
-stage_note: "For bake2 on the package's gate, after House V cb358e8e31 and Vegetation cb1609414a. Own smokes on this SHA wait for memory on arch (job trees717ownw). No picture."
+stage_note: "For bake2 on the package's gate, after House V cb358e8e31 and Vegetation cb1609414a. Review LAND and five smokes green on this SHA; full quick gate not run by Graphics. No picture."
 assignment: {"session": "20fc4e28-ddee-4260-b159-8c08b483f308", "name": "Graphics", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-trees717", "branch": "feat/named-trees-717-bake2v@9c174d8e91", "started": "2026-12-23T01:53:53Z"}
 ---
 
