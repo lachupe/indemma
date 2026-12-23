@@ -6,7 +6,10 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "No lambda connect inside a static func in src/ without an owner node; a check forbids it"}
+topic_plan: "self"
+fast_check: "the new check"
+deep_check: "tools/quick_gate.sh --landing"
 ---
 
 # FIX.1229 — Signal handlers made as lambdas in static functions: one owner node per connection, the rest forbidden (FIX.846 class)
