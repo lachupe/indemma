@@ -130,11 +130,15 @@ def run(folder, inputs, say=log, workers=None, store_step=None, out=None, given=
     paint = surface_paint.paint_layers(C, workers, say, plates_of=plates_by_tile(C), pieces=pieces)
     clock.lap("paint_layers")
     if paint is None:
+        entry = {"site_roads": site_roads.worn(C.site_roads)}
+        if out is None:
+            world.dump("world.json", merge_entry(meta, entry), indent="\t", ensure_ascii=False)
+            world.flush()
         say("paint after the planes: nothing owned, no paint")
-        return {"plates_moved": len(moved), "corridors_new_ends": 0, "paint": None, "entry": {}}
+        return {"plates_moved": len(moved), "corridors_new_ends": 0, "paint": None, "entry": entry}
     written = write_paint(world, {"paint": paint["paint"], "ways": paint["ways"], "cells": paint["cells"], "stats": paint["stats"]})
     entry = {"points": written["points"], "ways": written["ways"], "written": True, "file": "paint.bin", "cells": paint["cells"], "stats": paint["stats"],
-             "site_roads": sorted(C.site_roads.values(), key=lambda road: (road["gem"], int(road["room"])))}
+             "site_roads": site_roads.worn(C.site_roads)}
     if out is None:
         merge_entry(meta, entry)
         world.dump("world.json", meta, indent="\t", ensure_ascii=False)

@@ -1,9 +1,10 @@
 """The roads that run into a site drawn beside its rooms (FIX.1591, the user, on Bree's miniature: "it goes INTO the city. There will be the most
 used track of it"): bake/paint/site_roads.py, painted by surface_paint.py, worn by road_surfaces.used_most().
   - Made-up town: the road of the room at the gate runs unbroken and at its whole width to the opening in the town's outer line, or to the outer
-    lip of a ditch that runs whole before it, and follows the site's row when its line, its gate or its scale moves;
+    lip of a ditch that runs whole before it, painted there over the bridge's whole width, and follows the site's row when its line, its gate or its scale moves;
   - two roads into one town stay two; an unmarked walk, a secret way and a way whose opening nothing proves are painted as before;
-  - the road into a town is worn deeper than an earth road of the country, stone and gravel stay what they are;
+  - the road into a town is worn deeper than an earth road of the country, stone and gravel stay what they are, and no land beside it takes
+    another way for that;
   - Shipped: the same over every site of data/overlays/gems_hand.json on the last baked world and the map (skipped without them).
 
     python3 -m unittest tests.test_town_roads
@@ -11,11 +12,13 @@ used track of it"): bake/paint/site_roads.py, painted by surface_paint.py, worn 
 from __future__ import annotations
 
 import copy
+import json
 import math
 import os
 import sys
 import types
 import unittest
+from unittest import mock
 
 import numpy as np
 
@@ -38,7 +41,8 @@ from bake.surface.surface_plates import RectIndex  # noqa: E402
 CELL = 16.0
 UNIT = 2.0
 ROAD = ("EXIT", "ROAD")
-OPPOSITE = {"north": "south", "south": "north", "east": "west", "west": "east"}
+BRIDGE_HALF = 0.92
+EDGE = 255.0 / sp.PATH_RANGE
 
 
 def room(i, x, exits, terrain="ROAD"):
@@ -97,6 +101,21 @@ def at_gate(paths, road):
     return None
 
 
+def painted(C, road, reach=8):
+    """paint.bin's path distance at the points round `road`'s entrance, as surface_paint.paint_tile() writes it: [(units on from the entrance towards
+    the site, units across, the byte: under EDGE is road)]."""
+    i, j = pt_of(*road["at"])
+    window = (int(j) - reach, int(j) + reach + 2, int(i) - reach, int(i) + reach + 2)
+    C.plates, C.rivers, C.paint_paths, C.paint_area = [], None, sp.paint_paths(C), window
+    C.paint_class_fine = np.zeros((window[1] - window[0], window[3] - window[2]), np.float32)
+    with mock.patch.object(sp.ctx, "fork_context", return_value=C):
+        _window, points, _ways = sp.paint_tile((window, [], range(len(C.paint_paths))))
+    rows, columns = np.mgrid[window[0]:window[1], window[2]:window[3]]
+    east, north = (columns - i) * UNIT, (j - rows) * UNIT
+    x, y = road["out"]
+    return list(zip((-east * x - north * y).ravel(), (east * -y + north * x).ravel(), points[..., 1].ravel().tolist()))
+
+
 class OnTheBox(unittest.TestCase):
     BOX = {"west": -500, "east": 500, "north": 500, "south": -500}
 
@@ -131,6 +150,18 @@ class Town(OnTheBox):
             self.reaches(C, roads[rid])
             line = row["enclosure"]["lines"][{"2": "west", "3": "east"}[rid]] * row["scale"]
             self.assertAlmostEqual((roads[rid]["at"][0] - row["centre"][0]) * CELL, sign * line, places=2)
+
+    def test_the_paint_is_road_over_the_gates_width_up_to_the_opening_and_over_the_bridge_at_a_ditch(self):
+        C, row, roads = self.build(ditch={"side": ["south", "east"], "width": 1.2, "depth": 2.2})
+        points = np.arange(UNIT / 2.0, row["half"][0], UNIT)
+        lip = float(points[socket_fit.ditch_part(row, points, np.zeros_like(points)) > 0].max()) + UNIT
+        lines = {"2": 0.0, "3": (roads["3"]["at"][0] - row["centre"][0]) * CELL - lip}
+        for rid, wide in (("2", row["enclosure"]["gate_width"] * row["scale"] / 2.0), ("3", BRIDGE_HALF)):
+            with self.subTest(rid):
+                wide = max(wide, UNIT / 2.0)
+                here = [p for p in painted(C, roads[rid]) if abs(p[1]) <= wide and -CELL / 2.0 <= p[0] <= lines[rid] + 1e-6]
+                self.assertGreaterEqual(max(p[0] for p in here), lines[rid] - UNIT)
+                self.assertEqual([p for p in here if p[2] >= EDGE], [], "grass on the way in")
 
     def test_two_roads_into_one_town_stay_two(self):
         C, row, _roads = self.build()
@@ -193,6 +224,17 @@ class MostUsed(unittest.TestCase):
             self.assertEqual(towns, {(5, 0): roads["2"]})
             self.assertGreater(cc.ROAD_ROWS["rutted"][7], cc.ROAD_ROWS[road[0]][7])
 
+    def test_the_wear_changes_the_cells_of_the_road_and_the_town_and_none_beside_them(self):
+        box, shape = {"west": 0, "north": 5}, (11, 11)
+        placed = [("1", (3, 5), 0), ("2", (4, 5), 0), ("3", (6, 7), 0), ("4", (9, 9), 0)]
+        roads = {"1": ("dirt", "worn", "road"), "2": ("dirt", "worn", "road"), "3": ("cobbles", "worn", "words"), "4": ("grassy", "kept", "words")}
+        before = rs.cells(placed, roads, shape)
+        after = rs.way_cells(placed, dict(roads), json.loads(json.dumps([self.site("2")])), box, shape)
+        self.assertEqual(set(after), set(before) | {(5, 5)})
+        self.assertEqual({cell for cell in after if after[cell] != before.get(cell)}, {(4, 5), (5, 5)})
+        self.assertEqual(after[(4, 5)], (cc.ROAD_SURFACES.index("rutted"), cc.ROAD_CONDITIONS.index("worn")))
+        self.assertEqual(rs.way_cells(placed, dict(roads), [], box, shape), before)
+
     def test_stone_gravel_and_ruin_stay_and_a_site_that_is_no_town_wears_nothing(self):
         for road in (("flagstones", "worn", "floor"), ("gravel", "worn", "terrain"), ("broken", "ruined", "reading")):
             roads = {"2": road}
@@ -239,6 +281,9 @@ class Shipped(OnTheBox):
             self.assertLess(float(np.hypot(*np.diff(line, axis=0).T).max()), UNIT)
             last = np.hypot(line[:, 0], line[:, 1]) <= CELL / 2.0
             self.assertGreaterEqual(float(half[last].min()), sp.PATH_HALF[roads[key]["way"]] * sp.PATH_WIDTH_FLOOR - 1e-6, roads[key])
+            here = [p for p in painted(C, roads[key]) if abs(p[1]) <= 0.5 * sp.PATH_HALF[roads[key]["way"]] and -CELL / 2.0 <= p[0] <= 0.0]
+            self.assertTrue(here)
+            self.assertEqual([p for p in here if p[2] >= EDGE], [], "grass on the road into %s" % (roads[key],))
 
 
 if __name__ == "__main__":

@@ -705,9 +705,7 @@ def run(world, map_path, readings_path=READINGS, areas_path=AREAS, say=log, writ
                                            desolation={rid: d["state"] for rid, d in desol.items()})
     road_placed = [(rid, (((h["core"][0] + h["core"][1]) // 2) // FINE, ((h["core"][2] + h["core"][3]) // 2) // FINE),
                     -(h["core"][1] - h["core"][0] + 1) * (h["core"][3] - h["core"][2] + 1)) for rid, h in heights.items() if rid in roads]
-    towns = road_surfaces.used_most(roads, (paint if paint is not None else meta["surface"].get("paint") or {}).get("site_roads", ()))
-    road_placed += [(cell, (cell[0] - box["west"], box["north"] - cell[1]), 0) for cell in towns]
-    road_cells = road_surfaces.cells(road_placed, {**roads, **towns}, shape)
+    road_cells = road_surfaces.way_cells(road_placed, roads, paint_files.site_roads(meta, paint), box, shape)
     for (cx, cy), (surface, condition) in road_cells.items():
         tex[cy, T * cx + cc.REGION_TEXEL] = cc.set_road(tex[cy, T * cx + cc.REGION_TEXEL], surface, condition)
     road_census["cells"] = len(road_cells)

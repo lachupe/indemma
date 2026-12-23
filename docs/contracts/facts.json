@@ -2434,10 +2434,10 @@
   },
   {
    "id": "way.into_town",
-   "sees": "where a road that leads into a town or site drawn as a miniature beside its rooms ends on the land, and that it is the most used road there: every way the map marks ROAD, that is not HIDDEN, from a room of the land into a laid site whose opening is proven (a gate of its enclosure, the exit entry's `at`, or a door measured on its model) runs on, unbroken and at its whole width, to the opening in the site's outer line, or to the outer lip of a ditch that runs whole before it. The place is worked out from the site's own row, so a changed miniature moves the road's end. A way into a `settlement` is worn deeper than an earth road of the country (road_surfaces.used_most()); an unmarked walk, a secret way and an unproven opening get no road",
+   "sees": "where a road that leads into a town or site drawn as a miniature beside its rooms ends on the land, and that it is the most used road there: every way the map marks ROAD, that is not HIDDEN, from a room of the land into a laid site whose opening is proven (a gate of its enclosure, the exit entry's `at`, or a door measured on its model) runs on, unbroken and at its whole width, to the opening in the site's outer line, or onto the outer lip of a ditch that runs whole before it, under the bridge's end and wider than it. The place is worked out from the site's own row, so a changed miniature moves the road's end. A way into a `settlement` is worn deeper than an earth road of the country (road_surfaces.used_most()), in the cells of the road and the town alone (way_cells()); an unmarked walk, a secret way and an unproven opening get no road",
    "stage": "3 bake Python",
    "owner": "bake/paint/site_roads.py:roads_into",
-   "record": "data/world/world.json surface.paint.site_roads; drawn by paint.bin and paint_ways.bin, the wear by the cover's road surface",
+   "record": "data/world/world.json surface.paint.site_roads (the room, the town's cell, whether it is a town: paint_files.site_roads()); drawn by paint.bin and paint_ways.bin, the wear by the cover's road surface",
    "readers": [
     "bake/paint/surface_paint.py",
     "bake/paint/paint_stage.py",
@@ -2449,7 +2449,7 @@
    "guards": [
     "tests/test_town_roads.py"
    ],
-   "drawn_check": "tests/test_town_roads.py Shipped (the painted line of every such road over the shipped sites: no gap, whole width, its end at the entrance)",
+   "drawn_check": "tests/test_town_roads.py Shipped (the painted line and the bytes of paint.bin of every such road over the shipped sites: no gap, whole width, no grass up to the entrance)",
    "ticket": "FIX.1591",
    "state": "settled"
   },

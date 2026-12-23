@@ -29,7 +29,8 @@ The road that runs into a town drawn beside its rooms (world.json `surface.paint
 there: used_most() wears its earth to deep ruts, whatever rule named it, from the room at the gate to the town's own cell.
 
 cells(): each road room's cell, then the cells round them with none (the corridors between the rooms' plates that a way crosses) take the
-nearest road cell's, over SPREAD rings; cover_stage writes them into the region texel (cover_codecs.pack_region()).
+nearest road cell's, over SPREAD rings; way_cells() wears the towns' roads after that, in their own cells alone, so no land beside them takes
+another way for it; cover_stage writes them into the region texel (cover_codecs.pack_region()).
 """
 from __future__ import annotations
 
@@ -329,6 +330,16 @@ def cells(placed, roads, shape, spread=SPREAD):
         for n, (_d, v) in grown.items():
             out[n] = v
         taken = set(grown)
+    return out
+
+
+def way_cells(placed, roads, site_roads, box, shape):
+    """cells() of the rooms' ways as decided, then the most used roads (used_most(), which changes `roads`) in the cells of their own rooms and of
+    their towns: what a neighbour takes never turns on the wear."""
+    out = cells(placed, roads, shape)
+    towns = used_most(roads, site_roads)
+    placed = placed + [(cell, (cell[0] - box["west"], box["north"] - cell[1]), 0) for cell in towns]
+    out.update(cells(placed, {**roads, **towns}, shape, spread=0))
     return out
 
 

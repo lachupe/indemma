@@ -85,8 +85,7 @@ def painted_walks(C):
     land round it, and its walk, counted as one more way out of the room, wore that room's own path away (117336's stones). A road the map leads
     into the site (site_roads.roads_into()) is painted up to its entrance."""
     pads = {b for b, r in getattr(C, "beds", {}).items() if r.get("by_way")}
-    roads = getattr(C, "site_roads", {})
-    return [rec for rec in C.corridor_records if rec["a"] not in pads and rec["b"] not in pads or frozenset((rec["a"], rec["b"])) in roads]
+    return [rec for rec in C.corridor_records if rec["a"] not in pads and rec["b"] not in pads or frozenset((rec["a"], rec["b"])) in C.site_roads]
 
 
 def _edge_lines(C):
@@ -124,7 +123,7 @@ def _edge_lines(C):
             continue
         ra, rb = rooms.get(rec["a"]), rooms.get(rec["b"])
         way = way_of(ra, rb)
-        road = getattr(C, "site_roads", {}).get(frozenset((rec["a"], rec["b"])))
+        road = C.site_roads.get(frozenset((rec["a"], rec["b"])))
         if road is not None:
             ra = rb = rooms[road["room"]]
             way = road["way"]

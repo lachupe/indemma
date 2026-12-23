@@ -49,19 +49,19 @@ def outer_lip(row, side, across, half_width):
 
 def entrance(row, approach, half_width):
     """The point (cells) where a road of `half_width` units ends at a laid site: in the opening of its outer line, or, where its ditch runs whole
-    under a bridge, with its round end on the ditch's outer lip."""
+    under a bridge, with its round end half over the ditch's outer lip: still wider than the bridge there, and short of the first point that is dug."""
     side, (nx, ny), (x, y) = approach["side"], approach["out"], approach["at"]
     turn = math.radians(float(row.get("turn") or 0.0))
     dx, dy = (x - row["centre"][0]) * CELL, (y - row["centre"][1]) * CELL
     across = (-math.sin(turn) * dx + math.cos(turn) * dy) if side in ("east", "west") else (math.cos(turn) * dx + math.sin(turn) * dy)
     lip = outer_lip(row, side, across, half_width)
     half = float(row["half"][0 if side in ("east", "west") else 1])
-    out = lip + half_width - half if lip is not None else -max(half - face_of(row, side), 0.0)
+    out = lip + half_width / 2.0 - half if lip is not None else -max(half - face_of(row, side), 0.0)
     return x + nx * out / CELL, y + ny * out / CELL
 
 
 def roads_into(sockets, rows, rooms, half_of):
-    """{frozenset({bed, room}): {"gem", "bed", "room", "direction", "way", "at", "out", "cell", "town"}} of every ROAD exit that is not HIDDEN from a room of the
+    """{frozenset({bed, room}): {"bed", "room", "way", "at", "out", "cell", "town"}} of every ROAD exit that is not HIDDEN from a room of the
     land (`rooms`) into a laid site beside it whose entrance is proven. `half_of` {"road", "trail"}: a way's half width."""
     laid = {row["id"]: row for row in rows if row.get("laid") and row.get("bed")}
     out = {}
@@ -81,10 +81,15 @@ def roads_into(sockets, rows, rooms, half_of):
                 continue
             way = "road" if room["terrain"] == "ROAD" else "trail"
             at = entrance(row, approach, half_of[way])
-            out[frozenset((row["bed"], rid))] = {"gem": row["id"], "bed": row["bed"], "room": rid, "direction": direction, "way": way,
+            out[frozenset((row["bed"], rid))] = {"bed": row["bed"], "room": rid, "way": way,
                                                  "at": [round(v, 4) for v in at], "out": list(approach["out"]), "cell": [int(round(v)) for v in row["centre"]],
                                                  "town": bool(row.get("settlement"))}
     return out
+
+
+def worn(roads):
+    """world.json `surface.paint.site_roads`: what the cover reads of roads_into()'s `roads` (road_surfaces.way_cells())."""
+    return [{key: road[key] for key in ("room", "cell", "town")} for road in sorted(roads.values(), key=lambda road: (int(road["room"]), int(road["bed"])))]
 
 
 def ended(line, road):
