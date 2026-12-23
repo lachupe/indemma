@@ -24,7 +24,7 @@ from bake.shared import godot_bytes
 SUFFIX = ".var"
 
 TWINNED = (
-    "world.json", "heights.json", "ledges.json", "massifs.json", "sea_mask.json", "surface.json", "water.json",
+    "world.json", "heights.json", "massifs.json", "sea_mask.json", "surface.json", "water.json",
     "edges.json.gz", "ways.json.gz", "people.json", "play_zones.json", "room_floors.json", "mouth_seats.json", "front_stairs.json",
     "rooms.json.gz", "side_banks.json",
 )

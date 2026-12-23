@@ -49,9 +49,9 @@ class LandingQueue(unittest.TestCase):
         self.assertEqual(self.queue.read_text().splitlines(), ["m1 fix/a fix/d", "risky --alone feat/big"])
 
     def test_absorb_takes_every_waiting_line_but_the_alone_ones(self):
-        self.queue.write_text("m1115j --spec-order=/o.txt --specs-applied=/s.txt fix/doors fix/walls\nrisky --alone feat/big\nm1115k feat/causeway fix/doors\n")
+        self.queue.write_text("m1115j --spec-order=/o.txt fix/doors fix/walls\nrisky --alone feat/big\nm1115k feat/causeway fix/doors\n")
         said = self.run_tool("absorb", "--have=fix/walls")
-        self.assertEqual(said, ["from m1115j", "order /o.txt", "stated /s.txt", "branch fix/doors", "from m1115k", "branch feat/causeway"])
+        self.assertEqual(said, ["from m1115j", "order /o.txt", "branch fix/doors", "from m1115k", "branch feat/causeway"])
         self.assertEqual(self.queue.read_text(), "risky --alone feat/big\n")
 
     def wait_started(self):

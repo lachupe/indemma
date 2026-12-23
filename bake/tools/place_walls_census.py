@@ -60,13 +60,13 @@ import sys
 from bake.inputs import rect_points
 from bake.shared import found_layer
 from bake.side_pieces import side_miniature as smi
+from bake.side_pieces.gap_rule import CLOSE_H
 
 from bake.shared.grid import CELL_UNITS as CELL
 from bake.shared.paths import ROOT
 GAP = 2.0                       # units: a gap this wide in a closing run reads as a way through (a kit wall's module is 4 wide; a door 2)
 OFF_LINE = 3.0                  # units: a piece farther than this from the side's line does not close it
 STEP = 0.25                     # units: the step the side's line is sampled at
-CLOSE_H = 1.0                   # units: the pieces over a spot of the line close it where their heights add up to this (bake/side_pieces/gap_rule.py CLOSE_H); a kit's piece always does
 SIDES = ("north", "east", "south", "west")
 OPPOSITE = {"north": "south", "south": "north", "east": "west", "west": "east"}
 WRONG = ("kit_gap", "interface", "bare")     # held at 0 by tests/test_place_walls.py
@@ -1229,13 +1229,14 @@ def load_census_world(world_dir_, map_path, overlays_dir):
     from bake.side_pieces import side_miniature as smi_
     from bake.side_pieces import side_pieces as sp
     from bake.coarse_plan import plan_world as pw
+    from bake.land import landform_field
     with open(os.path.join(world_dir_, "heights.json"), encoding="utf-8") as handle:
         heights = json.load(handle)
     floors = sp.drawn_floors(heights["rooms"], fixed=heights.get("fixed"))
     table = pw.read_edges(os.path.join(world_dir_, "edges.json.gz"))
     from bake.side_pieces import side_kits
     side_kits.use(table)
-    world = pw.load_world(map_path, floors, overlays_dir, table.get("world"), world_dir_)
+    world = pw.load_world(map_path, floors, overlays_dir, table.get("world"), landform_field.hill_of(world_dir_))
     smi_.load(world, table, overlays_dir)
     world["census_edges"] = {e["key"]: e for e in table["edges"]}
     world["frame_worlds"] = {fid: frame_world(world, frame) for fid, frame in (table.get("frames") or {}).items()}

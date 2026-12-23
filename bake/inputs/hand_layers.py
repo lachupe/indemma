@@ -397,7 +397,7 @@ SOLVE_LAYERS = ("layout", "readings")
 def solve_rows(path="readings"):
     """{overlay key: {field: value}} of a layer's room entries, each holding only the fields the height solve takes (SOLVE_FIELDS: the story's
     elevation steps, the hand's waterfalls, the sea cliffs' side kinds), sorted by key; entries without one are left out. The one reader of
-    those fields for the solve's readers (story.read_elevation_entries(), water_falls.hand_falls(), side_hand.sea_cliffs()) and for the
+    those fields for the solve's readers (story.read_elevation_entries(), water_falls.hand_falls()) and for the
     height windows' keys (solve_regions.window_keys())."""
     out = {}
     for key, room in sorted((read(path).get("rooms") or {}).items()):

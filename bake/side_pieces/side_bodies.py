@@ -61,7 +61,7 @@ def body_of(rec):
 
 def sub(sp, g, lo, hi):
     """The same side with another band across it (lo, hi), the course and the position along the run kept."""
-    return sp.Geo(g.key, (g.px, g.py), g.xy(g.L, 0.0), (g.nx, g.ny), lo, hi, g.course, g.lo_t, g.hi_t, g.forward)
+    return sp.Geo(g.key, (g.px, g.py), g.xy(g.L, 0.0), (g.nx, g.ny), lo, hi, g.course, g.lo_t, g.hi_t, g.forward).seen(g.look)
 
 
 def geo_of(sp, world, e, body):
@@ -87,7 +87,7 @@ def fine_geo(sp, world, e, g):
     across half the cell (S4b B9: the banks' fingers round the courtyard miniature 105509). The wander stays keyed by the body id along the line."""
     d = sp.sc.band_depth(world, e)
     course = sp.sc.run_course(str(e.get("coarse")), 1, d["total"])
-    return sp.Geo(g.key, (g.px, g.py), g.xy(g.L, 0.0), (g.nx, g.ny), -d["a"], d["b"] + d["beyond"], course, g.lo_t, g.hi_t, g.forward)
+    return sp.Geo(g.key, (g.px, g.py), g.xy(g.L, 0.0), (g.nx, g.ny), -d["a"], d["b"] + d["beyond"], course, g.lo_t, g.hi_t, g.forward).seen(g.look)
 
 
 def corner_hit(sp, g, e):

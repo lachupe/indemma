@@ -41,7 +41,7 @@ def rock_channels(C, h):
     return np.stack([share, drop], axis=-1)
 
 
-def surface_documents(C, mode, pairs, stats, rivers_report):
+def surface_documents(C, mode, rivers_report):
     plates = {}
     beds = getattr(C, "beds", {})
     for p in C.plates:

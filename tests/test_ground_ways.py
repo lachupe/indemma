@@ -4,6 +4,7 @@ ground_placed.py) on made-up rooms laid on a made-up land.
 
     python3 -m unittest tests.test_ground_ways
 """
+import itertools
 import math
 import os
 import sys
@@ -13,14 +14,14 @@ from unittest import mock
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 from bake.layout import land_layout  # noqa: E402
+from bake.room_rules.room_facts import reads  # noqa: E402
 from bake.shared import grid, ground_reach, plate_rim  # noqa: E402
 from bake.ways import (deck_ends, ground_anchor, ground_between, ground_ends, ground_faces, ground_look, ground_passage,  # noqa: E402
-                       ground_piece, ground_placed, ground_plan, ledge_course, placed_ways)
+                       ground_piece, ground_placed, ground_plan, ledge_course, ledge_shelf, placed_ways)
 
 
 class MadeLand:
-    plates, fixed, water_rooms, ledges = {}, {}, {}, {}
-    ledges_shipped = False
+    plates, fixed, water_rooms = {}, {}, {}
     water_levels = [float("nan")]
 
     def __init__(self, height=None):
@@ -35,6 +36,19 @@ class MadeLand:
 
 def cliff(edge, low, high):
     return lambda x, z: high if x >= edge else low
+
+
+def on_grid(height, step=2.0):
+    def at(x, z):
+        i, j = math.floor(x / step), math.floor(z / step)
+        u, w = x / step - i, z / step - j
+        near = height(i * step, j * step) * (1.0 - u) + height((i + 1) * step, j * step) * u
+        far = height(i * step, (j + 1) * step) * (1.0 - u) + height((i + 1) * step, (j + 1) * step) * u
+        return near * (1.0 - w) + far * w
+    return at
+
+
+PAIR = {"1": {"cell": (0, 0, 0)}, "2": {"cell": (1, 0, 0)}}
 
 
 def laid_out(rooms, height=None, held=(), floors=None, fixed=(), water=None, levels=None):
@@ -167,10 +181,70 @@ class Ledges(unittest.TestCase):
         self.assertGreater(len(set(round(p[2], 3) for p in course)), 2)
         self.assertTrue(ledge_course.ledge_whole(course))
 
-    def test_a_shipped_course_is_seated_on_the_land_its_inner_points_a_little_above(self):
-        course = ledge_course.seated([(0.0, 9.0, 0.0), (1.0, 9.0, 0.0), (2.0, 9.0, 0.0)], lambda x, z: x)
-        for got, want in zip([p[1] for p in course], [0.0, 1.0 + ledge_course.OVER, 2.0]):
-            self.assertAlmostEqual(got, want, 6)
+    def test_stacked_lanes_on_a_sheer_face_of_the_height_grid_keep_their_planned_heights(self):
+        laid = laid_out(PAIR, on_grid(cliff(9.0, 0.0, 14.0)))
+        way = ground_between.between(laid, (0.0, 0.0, 0.0), (16.0, 14.0, 0.0), True)
+        self.assertEqual(way["piece"], "ledge")
+        course = way["course"]
+        self.assertTrue(ledge_course.ledge_whole(course))
+        self.assertTrue(ledge_course.against_face(laid.at, course))
+        lanes = course[1:-1]
+        self.assertAlmostEqual(lanes[-1][1], 14.0, 4)
+        self.assertGreater(max(abs(p[1] - laid.at(p[0], p[2])) for p in lanes), 3.0)
+        self.assertTrue(any(math.hypot(a[0] - b[0], a[2] - b[2]) < 1.0 and abs(a[1] - b[1]) > 2.0 for a in lanes for b in lanes))
+
+    def test_every_tread_stands_out_from_where_the_face_reaches_its_height(self):
+        ramp = lambda x, z: max(0.0, min(6.0, x - 4.0))
+        course = ledge_course.zigzag(ramp, (2.0, 0.0, 0.0), (12.0, 6.0, 0.0), (1.0, 0.0), (0.0, 1.0))
+        for p, out in zip(course[1:-1], ledge_shelf.outs(course)):
+            reached = 4.0 + min(max(p[1], ledge_course.END_IN), 6.0 - ledge_course.END_IN)
+            self.assertAlmostEqual(p[0], reached - ledge_course.LEDGE_OFF - out, 4)
+
+    def test_a_ledge_is_walked_from_door_to_door_by_its_legs_and_treads(self):
+        laid = laid_out(PAIR, on_grid(cliff(9.0, 0.0, 14.0)))
+        for a, b in (((0.0, 0.0, 0.0), (16.0, 14.0, 0.0)), ((16.0, 14.0, 0.0), (0.0, 0.0, 0.0))):
+            way = ground_between.between(laid, a, b, True)
+            route = ground_anchor.walked(way)
+            self.assertEqual((route[0], route[-1]), (a, b))
+            treads = way["course"][1:-1]
+            self.assertTrue(all(p in route for p in treads))
+            for p, q in itertools.pairwise(route):
+                level = math.hypot(q[0] - p[0], q[2] - p[2])
+                self.assertLess(level, 1.3)
+                self.assertLessEqual(abs(q[1] - p[1]), 0.81 * max(level, 0.05))
+            for p in route:
+                if p not in treads:
+                    self.assertAlmostEqual(laid.at(p[0], p[2]), p[1], 2)
+
+    def test_a_shelf_buried_or_off_its_face_is_refused(self):
+        course = [(0.0, 0.0, 0.0), (4.0, 1.0, -1.0), (4.0, 1.4, 0.0), (4.0, 1.8, 1.0), (8.0, 2.0, 0.0)]
+        self.assertTrue(ledge_course.against_face(cliff(4.5, 0.0, 2.0), course))
+        self.assertFalse(ledge_course.against_face(cliff(3.5, 0.0, 2.0), course))
+        self.assertFalse(ledge_course.against_face(cliff(6.5, 0.0, 2.0), course))
+
+    def test_a_face_with_no_whole_course_is_a_ladder_in_stages(self):
+        spur = lambda x, z: 0.0 if x < 8.0 else 12.0 if abs(z) < 0.8 else 0.0
+        way = ground_between.between(laid_out(PAIR, spur), (0.0, 0.0, 0.0), (16.0, 12.0, 0.0), True)
+        self.assertEqual((way["piece"], way["chosen_by"]), ("ladder", ground_between.NO_COURSE))
+        self.assertGreater(len(way["stages"]), 1)
+        self.assertNotIn("course", way)
+
+    def test_the_land_round_the_face_is_in_the_rooms_reads(self):
+        land = {"beside": 0.0}
+        face = cliff(8.0, 0.0, 14.0)
+        laid = laid_out(PAIR, lambda x, z: face(x, z) + (land["beside"] if z > 2.0 else 0.0))
+        reads.begin()
+        try:
+            way = ground_between.between(laid, (0.0, 0.0, 0.0), (16.0, 14.0, 0.0), True)
+        finally:
+            found = reads.end()
+        self.assertEqual(way["piece"], "ledge")
+        kept = reads.Checked(laid.sources()).digests(found)
+        self.assertEqual(reads.Checked(laid.sources()).moved(kept), set())
+        land["beside"] = 1.0
+        moved = reads.Checked(laid.sources()).moved(kept)
+        self.assertTrue(moved)
+        self.assertTrue(all(token.startswith("land_at:") for token in moved))
 
     def test_a_vector_is_hashed_as_godot_prints_it(self):
         self.assertEqual(ledge_course.vector_text((801.0, 4.0, -0.5)), "(801.0, 4.0, -0.5)")
@@ -418,6 +492,21 @@ class Plan(unittest.TestCase):
         laid = laid_out({"1": {"cell": (0, 0, 0)}, "2": {"cell": (2, 0, 0)}}, held=("1", "2"), water={"1": 3, "2": 3})
         way = ground_plan.plan(ways_of(laid, {"1": {"up": ["2"]}, "2": {}}), "1", "2")
         self.assertEqual((way["piece"], way["chosen_by"]), ("arrow", "water"))
+
+    def test_a_ledge_that_becomes_an_arrow_keeps_no_course_and_is_walked_over_the_land(self):
+        cells = {"1": {"cell": (0, 0, 0)}, "2": {"cell": (2, 0, 0)}}
+        cases = (({"up": ["2"]}, None, "ledge"), ({"east": ["2"], "up": ["2"]}, None, "side"), ({"up": ["2"]}, {"1": 3, "2": 3}, "water"))
+        for exits, water, by in cases:
+            laid = laid_out(cells, on_grid(cliff(16.0, 0.0, 14.0)), held=("1", "2"), floors={"2": 14.0}, water=water)
+            way = ground_plan.plan(ways_of(laid, {"1": exits, "2": {}}), "1", "2")
+            if by == "ledge":
+                self.assertEqual(way["piece"], "ledge")
+                self.assertGreater(len(ground_anchor.walked(way)), len(way["profile"]))
+                continue
+            self.assertEqual((way["piece"], way["chosen_by"]), ("arrow", by))
+            self.assertNotIn("course", way)
+            self.assertNotIn("legs", way)
+            self.assertEqual(ground_anchor.walked(way), list(way["profile"]))
 
 
 class Passage(unittest.TestCase):

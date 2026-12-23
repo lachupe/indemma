@@ -24,7 +24,7 @@ place's words name mist, fog or veils, `mist` puts veils along its rims.
 
 Every quote is checked against the room texts of the map (whitespace folded): a hand's against its room's words, the
 brief's against the words of any room of its place; a quote not found is refused, and so is a room with no server id
-(its fp: key needs the Godot probe, tools/place_by_hand_probe.gd --keys).
+(tools/place_by_hand.py stable_keys() gives its key).
 
   python3 tools/place_envelopes.py [--map=$(tools/store_paths.py map)] [--places=chosen|all|KEY,KEY] [--out=<layer>]
                                    [--dry-run]

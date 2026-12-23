@@ -1,6 +1,6 @@
 """way.side (FIX.794, FIX.793 S3): every way through a side is decided once, by WaySides' rows() in the edge step (edges.json.gz "sides"), and the
 way records carry those rows unchanged into ways.json.gz "sides" for the game. The two files of one bake are held to it by the verify's check
-`way_sides` (step 10, bake/verification/way_rules.py drifted()); here its rule and the few stages that may write a row, on made-up rows.
+`way_sides` (step 8y, bake/verification/way_rules.py drifted()); here its rule and the few stages that may write a row, on made-up rows.
 
     python3 -m unittest tests.test_way_sides_carried
 """
@@ -114,6 +114,14 @@ class Carried(unittest.TestCase):
         self.assertEqual(way_records.window_of(row, "1")["width"], 1.2)
         self.assertIsNone(way_records.window_of(row, "3"))
         self.assertEqual(way_records.sides({}), {})
+
+    def test_a_leaf_wants_a_wall_on_each_face_and_a_frame_and_a_door_wants_a_leaf(self):
+        from bake.verification import way_rules
+        whole = {"kind": "door", "leaf": {"kind": "plank"}, "frame": {"kind": "timber"}, "faces": {"a": {"wall": "kit"}, "b": {"wall": "kit"}}}
+        rows = {"1:east|2:west": whole, "3:east|4:west": dict(whole, faces={"a": {"wall": "kit"}, "b": {"wall": "none"}}),
+                "5:east|6:west": dict(whole, frame={"kind": "none"}), "7:east|8:west": dict(whole, leaf={"kind": "none"}),
+                "9:east|10:west": {"kind": "opening", "leaf": {"kind": "none"}, "faces": {"a": {"wall": "none"}}}}
+        self.assertEqual(list(way_rules.door_parts(rows).values()), [["3:east|4:west plank"], ["5:east|6:west plank"], ["7:east|8:west"]])
 
 
 if __name__ == "__main__":

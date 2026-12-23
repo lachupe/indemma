@@ -2,8 +2,8 @@
 BakeLoad.load takes them for each mode. One reader: the steps 6e, 6w, 8s and 8 hand their folder here and the chain gets the land
 (world_surface.WorldSurface), the story (HeightStory: heights.json as WorldPack.cached shares it with the surface), the edge table
 (BakeLoad.edge_table, 6w and 8s), the way records' ends where the step gives them (bake/ways/way_records.game_ends, step 8; None where
-the way rules place the ways: WayRules.use_rules, records_apply), the layout step's front stairs (FrontStairsRead.held) and the people
-record.
+the way rules place the ways: WayRules.use_rules, records_apply), the layout step's front stairs (FrontStairsRead.held), the people
+record and, on the final land (8s and 8), the rooms the cave shell draws (step 6c's pieces, `shell` {room: True}; none in the others).
 
     mode   story  rules                 edges                      found_land
     6e     off    no way records there  none                       none
@@ -19,10 +19,9 @@ from bake.layout_py import godot_values as gv
 from bake.layout_py import world_surface as ws
 from bake.shared import land_surface_pieces
 
-Mode = namedtuple("Mode", "story rules edges shell ledges")
-MODES = {"6e": Mode(False, False, False, False, False), "6w": Mode(True, True, True, False, False),
-         "8s": Mode(True, True, True, True, True), "8": Mode(True, False, False, True, True)}
-CAVE_SHELL = "cave_shell.bin"
+Mode = namedtuple("Mode", "story rules edges shell")
+MODES = {"6e": Mode(False, False, False, False), "6w": Mode(True, True, True, False),
+         "8s": Mode(True, True, True, True), "8": Mode(True, False, False, True)}
 SCHEMA = 1
 Inputs = namedtuple("Inputs", "mode folder source surface story edge_table ends front people shell")
 
@@ -31,20 +30,17 @@ class NotALandStep(ValueError):
     pass
 
 
-def of_step(mode, source, edges=None, heights_on=True, ends=None, people=None, front=None):
+def of_step(mode, source, edges=None, heights_on=True, ends=None, people=None, front=None, shell=None):
     if mode not in MODES:
         raise NotALandStep("%r is not a land mode of the layout (%s)" % (mode, ", ".join(MODES)))
     held = MODES[mode]
     is_store = isinstance(source, land_surface_pieces.StoreSurface)
     folder = "" if is_store else source
-    if is_store:
-        surface = ws.WorldSurface.of_store(source, require_heights=heights_on, require_ledges=held.ledges)
-    else:
-        surface = ws.WorldSurface.of_folder(source, require_heights=heights_on, require_ledges=held.ledges)
+    surface = (ws.WorldSurface.of_store if is_store else ws.WorldSurface.of_folder)(source, require_heights=heights_on)
     if not surface.loaded:
         raise ws.NoLand(surface.error or ("%s: land did not load" % source))
-    if held.shell and (is_store or not os.path.exists(os.path.join(folder, CAVE_SHELL))):
-        raise ws.NoLand("no %s at %s" % (CAVE_SHELL, folder or "store"))
+    if held.shell and shell is None:
+        raise ws.NoLand("no record of the cave shell's rooms (run step 6c first)")
     if not isinstance(people, dict):
         raise ws.NoLand("no people record (run step 2p first)")
     if not isinstance(front, dict):
@@ -54,7 +50,7 @@ def of_step(mode, source, edges=None, heights_on=True, ends=None, people=None, f
     else:
         story = None
     return Inputs(mode, folder, source, surface, story, edge_table(edges) if held.edges else {},
-                  None if held.rules else ends, gv.as_godot_json(front), people, held.shell)
+                  None if held.rules else ends, gv.as_godot_json(front), people, dict.fromkeys(shell, True) if held.shell else {})
 
 
 def height_story(data, path, loaded):

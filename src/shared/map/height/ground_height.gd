@@ -630,6 +630,9 @@ func baked_floor(id: String) -> float:
 		return land.surface.atop_floor(id)
 	if land.surface != null and land.surface.water_decks.has(id):
 		return float(land.surface.water_decks[id])
+	var plate: Variant = land.surface.plates.get(id) if land.surface != null else null
+	if plate is Dictionary and bool((plate as Dictionary).get("slab", false)):
+		return float((plate as Dictionary)["f"])
 	if map.storey_of(id) == 0:
 		var level: float = reach_level(id)
 		if not is_nan(level):

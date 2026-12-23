@@ -190,6 +190,16 @@ keep_out_beside_a_package() {
     [[ "$1" != held ]] || queue_take "$2"
   done
 }
+look_ahead_stop() {
+  [[ -f bake/look_ahead.py ]] || return 0
+  python3 -m bake.look_ahead stop || echo "land.sh: the look-ahead of the last bake was not stopped (above)" >&2
+}
+disk_floor_held() {
+  source "$(dirname "${BASH_SOURCE[0]}")/lib/disk_floor.sh"
+  disk_floor_ok "$@" 2>/dev/null && return 0
+  look_ahead_stop
+  disk_floor_ok "$@"
+}
 keep_out_beside_a_package before
 # --sha=SHA --name=NAME (FIX.789): the landing worktree is made here, AFTER this landing is first in the queue and the disk
 # floor holds, never by the caller while it waits (2026-12-01 00:41: each queued landing held a 4-7 GB synced worktree and the
@@ -200,8 +210,7 @@ if [[ -n "$land_sha$land_name" ]]; then
   exec 9>>"$common/landing-queue.lock"
   queue_take " (no worktree made yet)"
   keep_out_beside_a_package held " (no worktree made yet)"
-  source "$(dirname "${BASH_SOURCE[0]}")/lib/disk_floor.sh"
-  disk_floor_ok "$main_checkout" "the landing worktree for $land_name" || exit 6
+  disk_floor_held "$main_checkout" "the landing worktree for $land_name" || exit 6
   land_wt="$(dirname "$main_checkout")/$(basename "$main_checkout")-$land_name-landing"
   git -C "$main_checkout" fetch -q "$remote" 2>/dev/null
   if [[ ! -d "$land_wt" ]]; then
@@ -459,6 +468,7 @@ if [[ "${LAND_QUEUE_HELD:-}" != 1 ]]; then
 fi
 echo "$session $(date '+%Y-%m-%d %H:%M') $branch (land.sh pid $$)" > "$common/landing-queue.owner"
 note "first in the landing queue"
+(( dry || (notests && ! bake) )) || look_ahead_stop
 # Everything this landing starts gets Godot slots and its probe even while a package is live (tools/godot_slot.sh,
 # bake/release.sh): a package waits behind the queue's holder, so holding the holder back deadlocked the two (2026-11-16).
 export LANDING_QUEUE_HELD=1
@@ -643,8 +653,7 @@ for round in 1 2 3; do
       push_args="--take-mine --only=world"
       release_args=(--run ${bake_resume:+"--resume=$bake_resume"} ${bake_from:+"--from=$bake_from"} ${bake_manual:+"$bake_manual"} ${bake_record:+"--kept-record=$bake_record"})
       note "a bake is needed (${stale%%$'\n'*}): bake/release.sh ${release_args[*]}"
-      source "$(dirname "${BASH_SOURCE[0]}")/lib/disk_floor.sh"
-      disk_floor_ok "$PWD" "the release bake for $branch" || exit 6
+      disk_floor_held "$PWD" "the release bake for $branch" || exit 6
       RELEASE_PUSH_ARGS="$push_args" bake/release.sh "${release_args[@]}" 8>&- 9>&-; baked=$?
       (( baked == 0 )) || { note "the release bake failed (above; a kept run is named there); nothing pushed" >&2; exit 1; }
       bake_resume="" bake_from="" bake_manual=""

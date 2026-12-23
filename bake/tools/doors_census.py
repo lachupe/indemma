@@ -51,6 +51,7 @@ import sys
 
 from bake.shared import mapxml
 from bake.shared import paths as store_paths
+from bake.side_pieces.gap_rule import CLOSE_H, GAP_MOST
 ROOT = store_paths.ROOT
 
 SIDES = ("west", "north", "east", "south")
@@ -88,7 +89,6 @@ def side_header(path: str) -> dict:
 
 SOFT_MESHES = {"mound", "scree", "stone", "tuft", "reed", "snow", "ice", "cobble", "step", "rubble", "mouth", "lintel", "crown", "limb"}
 STACK_MESHES = {"block", "wall"}
-CLOSE_H, GAP_MOST = 1.0, 0.9          # bake/side_pieces/gap_rule.py: a closing piece's height, the widest walkable gap
 
 
 KIT_ROLES = {"kit_wall", "kit_seam", "kit_post", "kit_door", "kit_mouth", "kit_lining"}

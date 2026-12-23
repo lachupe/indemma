@@ -84,7 +84,7 @@ That pack is not in git: `tools/store.sh pull` puts the version named in `data/s
 | File | Read by | When |
 |---|---|---|
 | `world.json` | `WorldSurface.load_file()` | loader thread, once a run; it names every file below |
-| `height.bin`, `height_fine.bin` (optional), `classes.bin`, `ground.bin`, `cuts.bin`, `ledges.json`, `massifs.json` | `WorldSurface` | the same read |
+| `height.bin`, `height_fine.bin` (optional), `classes.bin`, `ground.bin`, `cuts.bin`, `massifs.json` | `WorldSurface` | the same read |
 | `surface.json`, `surface_mask.bin` | `WorldSurface` (plates, ownership) | the same read |
 | `water.json`, `water.bin` | `WorldSurface` (reaches, runs), `WaterReaches`, `WaterFlow` | the same read |
 | `sea_mask.bin`, `sea_mask.json` | `WorldSurface.load_sea_mask()` | the same read; ignored if its `classes_sha256` does not match `classes.bin` |

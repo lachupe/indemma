@@ -107,15 +107,15 @@ def heights(f, px, py):
 
 def blended(f, px, py):
     """(floor, ceiling) at plan points: the rooms' own, each weighed by how near it lies, under any built room of a storey above."""
-    total, fl, ce = np.zeros(px.shape), np.zeros(px.shape), np.zeros(px.shape)
-    for r in f.members:
-        (cx, cy), (hx, hy) = r.centre, r.half
-        out = np.hypot(np.maximum(np.abs(px - cx) - hx * 0.6, 0), np.maximum(np.abs(py - cy) - hy * 0.6, 0))
+    floors, ceilings = f.kept("heights", lambda: fields.columns([(r.floor, r.floor + room_height(f.place, r)) for r in f.members], 2))
+
+    def read(x, y):
+        out = f.apart(x, y)
         w = 1.0 / (out * out + 1.0) ** 2
-        total += w
-        fl += w * r.floor
-        ce += w * (r.floor + room_height(f.place, r))
-    fl, ce = fl / total, ce / total
+        total = fields.running(w)
+        return np.stack([fields.running(w * floors) / total, fields.running(w * ceilings) / total])
+
+    fl, ce = fields.in_blocks(read, px, py)
     return fl, np.minimum(ce, fl + headroom(f, px, py))
 
 
@@ -183,7 +183,7 @@ def graded(f, px, py, fl, ce):
         take = off < best_off
         best_off = np.where(take, off, best_off)
         best_ramp = np.where(take, ramp, best_ramp)
-        best_reach = np.where(take, fields.WAY_NARROW * r.size.way + fields.PASSAGE_PAST, best_reach)
+        best_reach = np.where(take, f.way_radius(r) + fields.PASSAGE_PAST, best_reach)
     t = np.clip((best_off - best_reach) / PASSAGE_FADE, 0.0, 1.0)
     share = 1.0 - t * t * (3.0 - 2.0 * t)
     tall = ce - fl
@@ -200,7 +200,7 @@ def ramped(f, px, py, fl, ce):
     back over PASSAGE_FADE past the hollow. The piece the game lays on the passage's line stands on that ground."""
     for r, foot, head, span in getattr(f, "passages", []):
         ramp, off = fields.passage_ramp(px, py, foot, head, span)
-        reach = fields.WAY_NARROW * r.size.way + fields.PASSAGE_PAST
+        reach = f.way_radius(r) + fields.PASSAGE_PAST
         t = np.clip((off - reach) / PASSAGE_FADE, 0.0, 1.0)
         share = 1.0 - t * t * (3.0 - 2.0 * t)
         tall = ce - fl
@@ -210,15 +210,11 @@ def ramped(f, px, py, fl, ce):
 
 
 def massif(f, px, py):
-    """The rock the cave is cut in (negative inside): every room of the storey a little grown, its edge wandering with the land's."""
-    qx, qy = f.bent(px, py)
-    m = np.full(px.shape, 1e9)
-    for r in f.members:
-        (cx, cy), (hx, hy) = r.centre, r.half
-        m = fields.smin(m, fields.rounded_rect(qx, qy, cx, cy, hx + MASSIF_GROW, hy + MASSIF_GROW, 3.0), 3.0)
+    """The rock the cave is cut in (negative inside): every room of the storey a little grown, its edge wandering with the land's. Along a side
+    into a built room (and behind a ruined kit's gaps) it stands whole to the side, its top unrolled, since the room looks at it (jambs())."""
+    grown = f.kept("massif", lambda: fields.rects([(*r.centre, r.half[0] + MASSIF_GROW, r.half[1] + MASSIF_GROW, 3.0) for r in f.members]))
+    m = fields.in_blocks(lambda x, y: fields.melted(np.full(x.shape, 1e9), fields.rect_rows(grown, x, y), [3.0] * len(f.members)), *f.bent(px, py))
     for (dx, dy), (x0, y0, x1, y1), _built, _ways in fields.closing_rows(f.place, f.storey):
-        # along a side into a built room (and behind a ruined kit's gaps) the rock stands whole to the side, its top unrolled: the room looks at
-        # it (jambs()), and where the massif's wandering edge rolled the cap down there the room saw under it into the void
         far = EDGE_IN + EDGE_OUT
         sx0, sx1 = sorted((x0, x1 + dx * far))
         sy0, sy1 = sorted((y0, y1 + dy * far))
@@ -310,7 +306,7 @@ def out_of_water(f, X, Y, ground):
     the water: the piece climbs out of the pool on the ramp, never over the bed's slump past the bank."""
     for r, foot, head, span in getattr(f, "passages", []):
         ramp, off = fields.passage_ramp(X, Y, foot, head, span)
-        dry = (off <= fields.WAY_NARROW * r.size.way) & (ramp > min(foot[2], head[2]) + 0.05)
+        dry = (off <= f.way_radius(r)) & (ramp > min(foot[2], head[2]) + 0.05)
         ground = np.where(dry, np.maximum(ground, ramp + FLOOR_OVER), ground)
     return ground
 
@@ -371,7 +367,7 @@ def stands_flat(f, X, Y):
         out = np.minimum(out, np.clip((np.hypot(X - ax, Y - ay) - ways.ARROW_HALF) / WAY_LEVEL, 0.0, 1.0))
     for r, foot, head, span in getattr(f, "passages", []):
         _ramp, off = fields.passage_ramp(X, Y, foot, head, span)
-        out = np.minimum(out, np.clip((off - fields.WAY_NARROW * r.size.way) / WAY_LEVEL, 0.0, 1.0))
+        out = np.minimum(out, np.clip((off - f.way_radius(r)) / WAY_LEVEL, 0.0, 1.0))
     for x0, y0, x1, y1 in thresholds(f):
         past = np.hypot(np.maximum(np.maximum(x0 - X, X - x1), 0.0), np.maximum(np.maximum(y0 - Y, Y - y1), 0.0))
         out = np.minimum(out, np.clip(past / WAY_LEVEL, 0.0, 1.0))
@@ -388,7 +384,11 @@ DOOR_HALF, DOOR_IN, DOOR_OUT = 1.6, 1.5, 0.6
 
 def thresholds(f):
     """[(x0, y0, x1, y1)] in plan units: the thresholds of the doors of the storey's shell rooms, of the cave's own rock (Place.doors) and
-    hidden (Place.secrets), where each crosses its side (rooms.side_point())."""
+    hidden (Place.secrets), where each crosses its side (rooms.side_point()), worked out once a field."""
+    return f.kept("thresholds", lambda: door_thresholds(f))
+
+
+def door_thresholds(f):
     from bake.cave_shell.rooms import STEP, side_point
     sides = {tuple(k.split(":", 1)) for k in getattr(f.place, "doors", {})}
     sides |= {(room, word) for room, _step, word, _other in getattr(f.place, "secrets", [])}
@@ -403,7 +403,7 @@ def thresholds(f):
         reach = hx if dx else hy
         t = np.linspace(0.0, reach, int(reach / 0.25) + 1)
         inside = f(sx - dx * t, sy - dy * t) < 0.0
-        opens = float(t[np.argmax(inside)]) if inside.any() else reach * 0.5     # where the hollow opens on the line in
+        opens = float(t[np.argmax(inside)]) if inside.any() else reach * 0.5
         if dx:
             xs = sorted((sx - dx * (opens + DOOR_IN), sx + dx * DOOR_OUT))
             out.append((xs[0], sy - DOOR_HALF, xs[1], sy + DOOR_HALF))
@@ -435,7 +435,7 @@ def seed_of(f):
 def roof_field(f, X, Y, F, base, seed):
     """The cave's rough ceiling over `base`: it rises away from the walls, as much as the rooms' forms let it (Finish.rise), lumpy by their
     Finish.lump, broken up into fallen-out slabs by their Finish.slab (a collapsed hollow's). What hangs from it reads this same height."""
-    soft, rise, lump, slab = (f.blended(X, Y, name) for name in ("soft", "rise", "lump", "slab"))
+    soft, rise, lump, slab = f.blends(X, Y, ("soft", "rise", "lump", "slab"))
     away = np.clip(-F, 0, 6)
     roof = base + soft * (away * 0.22 * rise + lump * ((value_noise(X / 5.3 + seed, Y / 5.3) - 0.5) * 1.1
                                                       + (value_noise(X / 2.4, Y / 2.4 + 4.4) - 0.5) * 0.35)) \
@@ -662,10 +662,9 @@ def lean_off_collars(f, px, py):
     boxes = getattr(f, "collars", [])
     if not boxes:
         return np.full(np.shape(px), np.inf)
-    near = np.full(np.shape(px), np.inf)
     grow = fields.COLLAR
-    for x0, y0, x1, y1 in boxes:
-        near = np.minimum(near, fields.collar_field(px, py, (x0 + grow, y0 + grow, x1 - grow, y1 - grow)))
+    openings = fields.rects([fields.collar_row((x0 + grow, y0 + grow, x1 - grow, y1 - grow)) for x0, y0, x1, y1 in boxes])
+    near = fields.in_blocks(lambda x, y: fields.nearest(fields.rect_rows, openings, x, y), px, py)
     return np.maximum(near - COLLAR_KEEP, 0.0)
 
 
@@ -780,12 +779,10 @@ def onto_line(read, level, px, py, out_is_above):
     return px, py
 
 
-def cap_mesh(f, CX, CY, CF, seed, floor, CE):
-    """(points, triangles) of the rock's cap: its own surface (rock_top()) from CAP_IN out from the wall's line to the rock's edge
+def cap_mesh(f, CX, CY, CF, seed, top, M):
+    """(points, triangles) of the rock's cap: its own surface (`top` and `M`, rock_top()'s) from CAP_IN out from the wall's line to the rock's edge
     (rock_edge() = EDGE_OUT), not over a built room. Both edges follow their lines (onto_line()): a cell with a corner between them is
     kept, its corners past either line drawn back onto it."""
-    _top, M, _floor, _ce = rock_top(f, CX, CY, CF, seed, floor, CE)
-    top = _top
     inside = (M < EDGE_OUT) & (CF > CAP_IN)
     some = inside[:-1, :-1] | inside[1:, :-1] | inside[:-1, 1:] | inside[1:, 1:]
     near = (M < EDGE_OUT + GRID * 1.5) & (CF > CAP_IN - GRID * 1.5) & ~in_built(f, CX, CY)
@@ -990,9 +987,8 @@ def walls(f, loops, seed):
         top = np.minimum(np.minimum(fl + f.place.top, ce), rock_top(f, px, py, f(px, py), seed, fl, ce)[0])
         fl = water_bed(f, px, py, fl)     # by a room of water the wall goes down to its bed, so the water's face meets its rough middle, not its foot
         top = np.maximum(top, fl - SINK + 0.05)
-        natural = f.blended(px, py, "soft")
-        rough = f.blended(px, py, "fine") / fields.FINISHES["natural"].fine
-        notch = f.blended(px, py, "notch")
+        natural, fine, notch = f.blends(px, py, ("soft", "fine", "notch"))
+        rough = fine / fields.FINISHES["natural"].fine
         n = len(px)
         tall = ce - fl
         rim_kept = (1.0 - by_void(f, px, py)) * (1.0 - at_way_ends(f, px, py))
@@ -1104,9 +1100,9 @@ def build(f, seed=SEED):
     dark = (share[:-1, :-1] + share[1:, :-1] + share[:-1, 1:] + share[1:, 1:]) / 4 > 0.5
     in_dark = dark[plan_cell[:, 0], plan_cell[:, 1]] if len(plan_cell) else np.zeros(0, bool)
     ceiling, sheet = (roof[0], roof[1][~in_dark]), (roof[0], roof[1][in_dark])
-    _top, M, _floor, _ce = rock_top(f, CX, CY, CF, seed, floor, CE)
+    top, M, _floor, _ce = rock_top(f, CX, CY, CF, seed, floor, CE)
     built = in_built(f, CX, CY)
-    cap = cap_mesh(f, CX, CY, CF, seed, floor, CE)
+    cap = cap_mesh(f, CX, CY, CF, seed, top, M)
     # Under the solid rock: what shows where the rock's top is cut away to keep the figure in sight. Coarse, flat and dark.
     # Under a room of water's bank it lies under the water's bed (water_bed()), not over it inside the hollow.
     bed = grid_mesh(CX[::2, ::2], CY[::2, ::2], water_bed(f, CX, CY, floor)[::2, ::2] - BED_UNDER,
@@ -1260,12 +1256,12 @@ HOLLOW = ("floor", "walls", "walls_high", "ceiling", "dark", "lid")
 DECLARED_NEAR = 1.6    # units round a declared opening (a way's side into a built room, a void's column, a built room) an edge may end
 
 
-def loose_edges(f, parts, names=HOLLOW, folds=True):
-    """[(x, height, -y)] the middles of the edges of the storey's welded hollow (`names` of `parts`, {name: (points, normals, triangles)})
-    used by one triangle or by more than two, past every declared opening (declared()): a hole the eye sees through, or a fold. A way's
+def loose_edges(f, parts, names=HOLLOW):
+    """(holes, folds): [(x, height, -y)] the middles of the edges of the storey's welded hollow (`names` of `parts`, {name: (points, normals,
+    triangles)}) used by one triangle, and of those used by more than two, past every declared opening (declared()): a hole the eye sees
+    through, or a fold (two loops whose walls touch within the file's grid share an edge four times: closed, but no longer two). A way's
     opening up or down is no declared opening: its lining stands on the cut edge's own points (ways.lining()), so the hollow is closed
-    round it too. Without `folds`, only the edges used by one triangle: the holes (two loops whose walls touch within the file's grid
-    share an edge four times: closed, but no longer two)."""
+    round it too."""
     from bake.tiles import pack
     vs, ts, at = [], [], 0
     for name in names:
@@ -1275,18 +1271,19 @@ def loose_edges(f, parts, names=HOLLOW, folds=True):
             ts.append(tri + at)
             at += len(v)
     if not vs:
-        return np.zeros((0, 3))
+        return np.zeros((0, 3)), np.zeros((0, 3))
     v, tri = np.vstack(vs), np.vstack(ts)
     _key, first = np.unique(np.rint(v * pack.QUANTUM).astype(np.int64), axis=0, return_inverse=True)
     tri = first.reshape(-1)[tri]
     tri = tri[(tri[:, 0] != tri[:, 1]) & (tri[:, 1] != tri[:, 2]) & (tri[:, 2] != tri[:, 0])]
     e = np.sort(np.concatenate([tri[:, [0, 1]], tri[:, [1, 2]], tri[:, [2, 0]]]), axis=1)
     uniq, count = np.unique(e, axis=0, return_counts=True)
-    loose = uniq[(count != 2) if folds else (count == 1)]
+    loose, once = uniq[count != 2], count[count != 2] == 1
     pos = np.zeros((first.max() + 1, 3))
     pos[first.reshape(-1)] = v
     mid = (pos[loose[:, 0]] + pos[loose[:, 1]]) / 2.0
-    return mid[~declared(f, mid[:, 0], -mid[:, 2])]
+    past = ~declared(f, mid[:, 0], -mid[:, 2])
+    return mid[past & once], mid[past & ~once]
 
 
 def declared(f, px, py):

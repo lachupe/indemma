@@ -20,9 +20,17 @@ func check_families() -> void:
 			check(SideDraw.model_of(SideDraw.drawn_of(mesh_name, at)) == str(models[at]),
 				"a %s piece of variant %d draws the table's model %d, the one the bake chose" % [mesh_name, at, at])
 
+func check_fence_depth() -> void:
+	var layer: Dictionary = {"fit": Vector2(0.5, 1.0), "own": false, "foot": 0.0}
+	var plain: Vector3 = SideDraw.piece_pose("wall", "wall", 2.0, 2.0, 0.0, Vector3.ZERO, layer).basis.get_scale()
+	var fence: Vector3 = SideDraw.piece_pose("fence", "fence", 2.0, 2.0, 0.0, Vector3.ZERO, layer).basis.get_scale()
+	check(is_equal_approx(fence.x, plain.x) and is_equal_approx(fence.y, plain.y), "a fence panel keeps the length and the height the bake gives it")
+	check(is_equal_approx(fence.z, plain.z * SideDraw.DEEPER["fence"]) and fence.z > plain.z, "a fence panel is drawn thicker across its line")
+
 func run() -> void:
 	check_near_lookup()
 	check_families()
+	check_fence_depth()
 	var pieces := SidePieces.new()
 	var path: String = BakeFolder.folder().path_join(BakeFolder.SIDE_PIECES)
 	if not FileAccess.file_exists(path):

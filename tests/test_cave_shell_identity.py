@@ -67,7 +67,7 @@ class SharedWork(unittest.TestCase):
         f = StoreyField(p, 0, cut=([("1", R.STEP["west"], "99")], box, far))
         px, py = np.meshgrid(np.arange(box[0] - 2, box[2] + 2, 0.37), np.arange(box[1] - 2, box[3] + 2, 0.41))
         px, py = px.ravel(), py.ravel()
-        own, cut = StoreyField(p, 0).distance(px, py, ()), StoreyField(p, 0, cut=([("1", R.STEP["west"], "99")], box, far)).distance(px, py, f.cuts)
+        own, cut = StoreyField(p, 0).distance(px, py, False), StoreyField(p, 0, cut=([("1", R.STEP["west"], "99")], box, far)).distance(px, py, True)
         self.assertFalse(np.array_equal(own, cut))
         x0, y0, x1, y1 = box
         edges = [px - x0, py - y0, x1 - px, y1 - py]
@@ -79,7 +79,7 @@ class SharedWork(unittest.TestCase):
 
     def test_no_reach_no_vast_hollow(self):
         f = StoreyField(cave(), 0)
-        self.assertIsNone(f.vast(np.zeros(3), np.zeros(3)))
+        self.assertIsNone(f.vast(np.zeros(3), np.zeros(3), np.zeros(3)))
 
 
 if __name__ == "__main__":
