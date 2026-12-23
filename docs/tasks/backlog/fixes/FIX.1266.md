@@ -100,3 +100,7 @@ the request's words, room and day are this ticket's own; the intake held it for 
 ## Verification 2026-12-22: failed
 
 The landing efd2add3708f names it in a `Fixes:` trailer, but its rooms (117080) printed the same before and after the package (tools/room_changes.py show FIX.1266): an unchanged room cannot pass, so it is open again.
+
+## Note 2026-12-23
+
+The 'Verification 2026-12-22: failed' above is void. It came only from an unchanged room print, and the landing efd2add3708f baked nothing, so no room could change (FIX.1571). It also removed the stored review; the same review of 2026-12-22 is recorded again below, unchanged.
