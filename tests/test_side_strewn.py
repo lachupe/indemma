@@ -11,13 +11,14 @@ from tests.test_side_pieces import flat_ground, land
 WORDS = "A steep slope covered by fallen boulders blocks your way south."
 
 
-def laid(text, ground, extra=None):
+def laid(text, ground, extra=None, framed=False):
     rooms = {"g%d" % x: {"x": x, "y": 0, "z": 0, "terrain": "MOUNTAINS", "region": "r", "floor": 10.0, "text": text} for x in range(4)}
     edges = [{"a": r, "b": "", "dir_a": s, "dir_b": "", "kind": "closed", "key": "%s:%s|" % (r, s), "closure_a": {"kind": "none"}}
              for r in rooms for s in ("north", "south")]
     rooms.update(extra or {})
     world = pw.make_world(rooms)
     world["plates"] = {}
+    world["framed"] = framed
     composed = sc.compose(world, edges)
     result = sp.run(world, edges, {"sides": composed["sides"], "runs": composed["runs"]}, ground)
     every = [p for ps in result["pieces"].values() for p in ps]
@@ -50,7 +51,13 @@ class Strewn(unittest.TestCase):
         ps, _ = laid(WORDS, wet)
         self.assertEqual(ps, [])
 
+    def test_a_frame_has_no_land_to_strew(self):
+        ps, _ = laid(WORDS, flat_ground(), framed=True)
+        self.assertEqual(ps, [])
+
     def test_the_sentence_rule(self):
+        for amount in ("occasional sharp-edged", "a few", "some large"):
+            self.assertFalse(strewn.names("The slope to the south has %s boulders." % amount, "south"), amount)
         self.assertTrue(strewn.names("Down to the south you see a long steep slope filled with rocks and boulders.", "south"))
         self.assertFalse(strewn.names("The western hillside has boulders, the ground farther south is unsteady.", "south"))
         self.assertFalse(strewn.names("The wall slopes down to the east beyond the pile of boulders.", "east"))

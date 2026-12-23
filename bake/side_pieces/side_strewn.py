@@ -10,6 +10,7 @@ from bake.inputs import sky
 
 BOULDERS = re.compile(r"\bboulders\b", re.I)
 SLOPE = re.compile(r"\b(?:hillsides?|mountain ?sides?|incline|flank|(?<!wall )slop(?:e|es|ing))\b", re.I)
+FEW = re.compile(r"\b(?:occasional|few|some)\b(?:[\s,-]+[\w-]+){0,3}?[\s,-]+boulders\b", re.I)
 SIDE = {s: re.compile(r"(?<!farther )(?<!further )\b%s(?:ern|wards?)?\b" % s, re.I) for s in ("north", "east", "south", "west")}
 KIND = "boulder_field"
 COUNT, REACH, START = 14, 11.0, 0.8
@@ -19,7 +20,7 @@ RING = np.arange(8) * (np.pi / 4.0)
 
 
 def names(text, side):
-    return any(BOULDERS.search(s) and SLOPE.search(s) and SIDE[side].search(s) for s in re.split(r"(?<=[.!?;])\s+", text or ""))
+    return any(BOULDERS.search(s) and not FEW.search(s) and SLOPE.search(s) and SIDE[side].search(s) for s in re.split(r"(?<=[.!?;])\s+", text or ""))
 
 
 def outward(P, world, e):
@@ -52,6 +53,8 @@ def scatter(P, key, g, sign):
 
 
 def lay(P, world, edges, ground, ways, pieces, geos, counts):
+    if world.get("framed"):
+        return
     rooms = []
     for room in world["rooms"].values():
         rect = pw.drawn_rect(room)

@@ -1226,6 +1226,7 @@
    "readers": [
     "bake/side_pieces/side_pieces.py"
    ],
+   "drawn_check": "tests/test_side_strewn.py (the pieces the whole side stage lays: on the ground beyond the named side, none in a room, in water or in a frame)",
    "mirrors": [],
    "forbid": [],
    "guards": [
