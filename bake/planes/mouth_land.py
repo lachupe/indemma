@@ -765,13 +765,16 @@ def _across(key, room):
 
 
 def drops_of(edges):
-    out = set()
+    drops, others = set(), set()
     for e in edges:
-        if e.get("one_way_kind") != "drop-or-ledge":
+        if not (e.get("exit_a") or e.get("exit_b")):
             continue
         a, b = str(e.get("a", "")), str(e.get("far") or e.get("b", ""))
-        out.add((a, b) if e.get("exit_a") else (b, a))
-    return frozenset(out)
+        if e.get("one_way_kind") == "drop-or-ledge":
+            drops.add((a, b) if e.get("exit_a") else (b, a))
+        else:
+            others.add(frozenset((a, b)))
+    return frozenset(drop for drop in drops if frozenset(drop) not in others)
 
 
 def falls_onto(drops, plates, room, floor):

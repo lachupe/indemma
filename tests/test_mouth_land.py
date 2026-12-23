@@ -153,7 +153,8 @@ def slope(ex, ny):
 
 class Drop(unittest.TestCase):
     EDGES = [{"a": "200", "far": "100", "exit_a": True, "one_way_kind": "drop-or-ledge"},
-             {"a": "300", "b": "400", "exit_a": False, "one_way_kind": "drop-or-ledge"},
+             {"a": "300", "b": "400", "exit_a": False, "exit_b": True, "one_way_kind": "drop-or-ledge"},
+             {"a": "400", "b": "300", "exit_a": False, "exit_b": False, "kind": "closed"},
              {"a": "500", "b": "100", "exit_a": True, "one_way_kind": "silent"}]
 
     def row(self, bank, drops):
@@ -169,6 +170,10 @@ class Drop(unittest.TestCase):
 
     def test_a_drop_is_read_from_its_source_to_its_far_end(self):
         self.assertEqual(ml.drops_of(self.EDGES), {("200", "100"), ("400", "300")})
+
+    def test_a_second_way_between_the_two_rooms_keeps_the_pair_a_walk(self):
+        second = {"a": "100", "b": "200", "exit_a": True, "exit_b": True, "dir_a": "south"}
+        self.assertEqual(ml.drops_of(self.EDGES + [second]), {("400", "300")})
 
     def test_a_mouth_under_a_one_way_drop_from_a_bank_is_laid(self):
         row = self.row(4.5, ml.drops_of(self.EDGES))
