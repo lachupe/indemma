@@ -642,7 +642,7 @@ def attention(board: dict, now: datetime.datetime) -> list[dict]:
     for machine in board["machines"]:
         if live_machine(machine, now):
             continue
-        work = any(machine.get(key) for key in ("jobs", "package", "queue", "godots"))
+        work = any(machine.get(key) for key in ("jobs", "package", "queue", "runs"))
         if work or machine.get("service") or machine.get("place") == "the test machine":
             found.append({"source": machine["machine"] + machine["at"], "title": f"{machine.get('place') or machine['machine']} is not reporting",
                           "text": "Check the last recorded workload." if work else "Check the board service."})
@@ -1163,6 +1163,7 @@ def brief(text: str, limit: int = 78) -> str:
 
 
 def lines(board: dict, now: datetime.datetime, rows: int = 8) -> list[str]:
+    import status_machine
     out = [f"Indemma status, {now.astimezone().strftime('%Y-%m-%d %H:%M')}; main {board['main']}"]
     out += [f"  NOTE: {note}" for note in board["notes"]]
     waits = waits_on_user(board["records"])
@@ -1209,12 +1210,8 @@ def lines(board: dict, now: datetime.datetime, rows: int = 8) -> list[str]:
         age = f"seen {seen}"
         out.append(f"  {snapshot['machine']} ({snapshot.get('place') or 'unknown'}): {age}; {snapshot.get('memory_free_gb', '?')} GB memory and "
                    f"{snapshot.get('disk_free_gb', '?')} GB disk free; up since {clock(snapshot['boot']) if snapshot.get('boot') else '?'}")
-        if snapshot.get("package"):
-            out.append(f"    package: {brief(snapshot['package'], 100)}")
-        out += [f"    queue: {brief(line, 100)}" for line in snapshot.get("queue", [])]
-        for job in job_groups(snapshot.get("jobs", []))[0][:rows]:
-            state = "waiting" if job.get("waiting") else "job"
-            out.append(f"    {state} {job['name']} ({job['minutes']} min): {job.get('what', '')}")
+        out += status_machine.lines(board, snapshot)
+        out += [f"    landing queue: {brief(line, 100)}" for line in snapshot.get("queue", [])]
     if not board["machines"]:
         out.append("  no machine has written a snapshot yet (tools/status.py beat)")
     out.append("\n== landings and queue")

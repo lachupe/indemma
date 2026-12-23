@@ -677,9 +677,10 @@ class Drawn(unittest.TestCase):
         machines = [{"machine": "one", "at": "2026-12-09T11:59:00Z", "package": "p: baking", "queue": ["q fix/c"], "memory_free_gb": 2,
                      "memory_total_gb": 30, "disk_free_gb": 90, "disk_total_gb": 900, "load": 3.0, "cores": 12,
                      "sessions": [{"id": "s1", "name": "Caves", "status": "busy"}],
-                     "godots": [{"kind": "screenshots", "folder": "mume3d-caves", "what": "capture.gd", "minutes": 4, "gb": 6.8}] * 2,
-                     "slots": {"limit": 2, "occupied": 1, "waiting": 3, "longest_wait": 11,
-                               "holders": [{"minutes": 12, "gb": 12.0, "what": "godot_slot.sh run_all.sh"}]},
+                     "runs": [{"kind": "screenshots", "branches": ["fix/c"], "session": "s1", "seconds": 300,
+                               "slots": [{"folder": "", "slot": 1, "what": "capture.gd", "seconds": 240, "gb": 6.8}]}],
+                     "slots": {"limit": 2, "occupied": 1, "held": [1], "waiting": 3, "longest_wait": 11,
+                               "folders": [{"name": "", "limit": 2, "held": [1]}]},
                      "jobs": [{"name": "gate-a", "minutes": 2, "what": "quick_gate", "session": "s1"}]}]
         full = {**board(), "events": events, "branches": branches, "machines": machines}
         found = status_board.queue(full, NOW)
@@ -688,8 +689,8 @@ class Drawn(unittest.TestCase):
         self.assertEqual([i["what"] for i in found["job queue"]], ["queued package q fix/c"])
         text = status_page.page(full, NOW)
         for expected in ("<b>Testing</b>", ">Caves</a>", "queued package q fix/c", "<b>Waiting</b> for the coordinator to take it", "memory low", "Sessions: 1 open, 1 working", "1 of 2 slots, 3 waiting for one",
-                         "<b>screenshots</b> mume3d-caves", "<b>job</b> gate-a",
-                         "3 wait for a slot, the longest 11 min, and 1 of 2 are unoccupied", "<b>holds a slot</b> 12 min, 12.0 GB", "last event: handover fix/a"):
+                         "<b>slot 1</b> free", "<b>slot 2</b> screenshots · fix/c · Caves · capture.gd · 4 min · 6.8 GB",
+                         "3 wait for a slot, the longest 11 min, and 1 of 2 are unoccupied", "last event: handover fix/a"):
             self.assertIn(expected, text)
 
 

@@ -193,6 +193,15 @@ def live_note(file: Path, table: dict) -> tuple[str, float, float] | None:
     return None
 
 
+def title(run: dict) -> str:
+    kind, branches = run.get("kind", ""), run.get("branches", [])
+    if not kind:
+        return "started by an older script, no record"
+    more = f" and {len(branches) - 2} more" if len(branches) > 2 else ""
+    where = ", ".join(branches[:2]) + more or run.get("tree", "")
+    return " · ".join(filter(None, [f"{kind} {run.get('name', '')}".strip(), where]))
+
+
 def merged(root: str, members: list[str], records: dict, now: float) -> dict:
     own = records[root]
     run = {"kind": own.get("kind", "job"), "seconds": int(now - own.get("started", own["asked"])), "slots": []}
@@ -235,7 +244,7 @@ def listed(folder: Path, limit: int | None, table: dict | None = None, now: floa
         locks = Path("/proc/locks").read_text()
     except OSError:
         locks = ""
-    unknown, folders = [], []
+    unknown, folders, waiters = [], [], []
     for number, (path, most) in enumerate(limits.items()):
         name = Path(path).name if number else ""
         taken = {}
@@ -267,7 +276,10 @@ def listed(folder: Path, limit: int | None, table: dict | None = None, now: floa
         queue = Path(path) / "queue"
         for ticket in sorted(queue.iterdir()) if queue.is_dir() else []:
             note = None if ticket.name.startswith(".") else live_note(ticket, table)
-            if note and not outermost(note[0], table, records):
+            root = outermost(note[0], table, records) if note else ""
+            if note and not number:
+                waiters.append({"seconds": int(now - note[1]), "what": title(runs[root] if root else {})})
+            if note and not root:
                 unknown.append({"kind": "", "slots": [], "for": "a slot", "wait_seconds": int(now - note[1])})
     for root, run in runs.items():
         run["slots"].sort(key=lambda one: (one["folder"], one["slot"]))
@@ -276,7 +288,8 @@ def listed(folder: Path, limit: int | None, table: dict | None = None, now: floa
         if own or waits and not run["slots"]:
             first = min(own or waits, key=lambda one: one["since"])
             run.update({"for": first["for"], "wait_seconds": int(now - first["since"])})
-    return {"runs": sorted(runs.values(), key=lambda run: -run["seconds"]) + unknown, "folders": folders}
+    return {"runs": sorted(runs.values(), key=lambda run: -run["seconds"]) + unknown, "folders": folders,
+            "waiters": sorted(waiters, key=lambda one: -one["seconds"])}
 
 
 def main(argv: list[str]) -> None:

@@ -19,6 +19,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 
 import run_records  # noqa: E402
+import status_machine  # noqa: E402
 
 LIB = f'source "{ROOT}/tools/lib/machine.sh"; '
 
@@ -113,6 +114,42 @@ class RunRecords(unittest.TestCase):
         for key, kind in (("bash -c tools/quick_gate.sh --landing; g=$?", ("tool", "")), ("import", ("import", "")),
                           ("tests/door_smoke.gd", ("tests", "door_smoke.gd")), ("tools/capture_console.gd", ("screenshots", "capture_console.gd"))):
             self.assertEqual(run_records.kind_of(key), kind)
+
+
+class Card(unittest.TestCase):
+    def rows(self, runs, folders=({"name": "", "limit": 2, "held": [0]},), **more):
+        records = [{"id": "FIX.1", "title": "FIX.1 — a door", "status": "open", "priority": "P1"}]
+        machine = {"machine": "one", "sessions": [{"id": "s1", "name": "Caves"}], "runs": runs, "slots": {"folders": list(folders)}, **more}
+        return [(row["head"], row["text"]) for row in status_machine.card({"events": [], "records": records}, machine)]
+
+    def test_slots_then_bake_and_package_then_waiters(self):
+        gate = {"kind": "gate", "branches": ["fix/FIX.1-door"], "session": "s1", "seconds": 600,
+                "slots": [{"folder": "", "slot": 0, "what": "door_smoke.gd", "seconds": 180, "gb": 2.1}]}
+        package = {"kind": "package", "name": "nb1", "branches": ["a", "b", "c"], "seconds": 3600, "slots": [], "part": {"kind": "bake", "seconds": 720}}
+        waiting = {"kind": "gate", "branches": ["fix/x"], "seconds": 60, "slots": [], "for": "a gate token, 2 ahead", "wait_seconds": 60}
+        older = {"kind": "", "slots": [], "for": "a slot", "wait_seconds": 120}
+        self.assertEqual(self.rows([gate, package, waiting, older, older], package="package nb1 runs (pid 3): packages first"), [
+            ("slot 1", "gate · fix/FIX.1-door · FIX.1 · Caves · door_smoke.gd · 3 min · 2.1 GB"),
+            ("slot 2", "free"),
+            ("running", "package nb1 · a, b and 1 more · 1 h · now: bake, 12 min"),
+            ("waiting", "gate · fix/x · for a gate token, 2 ahead · 1 min"),
+            ("waiting", "2 started by an older script, no record · for a slot · longest 2 min")])
+
+    def test_a_held_slot_nothing_tells_of_is_not_free(self):
+        rows = self.rows([{"kind": "", "slots": [{"folder": "", "slot": 0, "what": ""}]}])
+        self.assertEqual(rows, [("slot 1", "started by an older script, no record"), ("slot 2", "free")])
+
+    def test_every_slot_folder_is_shown(self):
+        rows = self.rows([], [{"name": "", "limit": 1, "held": []}, {"name": "slots-tests", "limit": 2, "held": []}])
+        self.assertEqual([head for head, _ in rows], ["slot 1", "slots-tests slot 1", "slots-tests slot 2"])
+
+    def test_a_snapshot_without_the_list_says_so(self):
+        rows = status_machine.card({"events": [], "records": []}, {"machine": "old", "godots": [{}]})
+        self.assertIn("not reported", rows[0]["text"])
+
+    def test_the_text_board_shows_the_same_rows(self):
+        machine = {"runs": [], "slots": {"folders": [{"name": "", "limit": 1, "held": []}]}}
+        self.assertEqual(status_machine.lines({"events": [], "records": []}, machine), ["    0 of 1 slots taken", "      slot 1  free"])
 
 
 if __name__ == "__main__":

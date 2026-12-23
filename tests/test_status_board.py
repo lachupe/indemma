@@ -14,6 +14,7 @@ from unittest import mock
 ROOT = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(ROOT), str(ROOT / "tools")]
 import status_board  # noqa: E402
+import run_records  # noqa: E402
 import status  # noqa: E402
 import status_page  # noqa: E402
 import status_store  # noqa: E402
@@ -490,8 +491,8 @@ class Queue(unittest.TestCase):
     def test_exclusive_import_reserves_the_configured_capacity_despite_old_lock_files(self):
         with tempfile.TemporaryDirectory() as tmp, mock.patch.object(status_store, "git", return_value=mock.Mock(stdout=tmp)), \
                 mock.patch.object(status.subprocess, "run", return_value=mock.Mock(stdout="6")), \
-                mock.patch.object(status, "slot_ids", return_value=list(range(12))):
-            slots = status.slots_here()
+                mock.patch.object(run_records, "locked_slots", return_value=list(range(12))):
+            slots = status.runs_here()["slots"]
             self.assertEqual(slots["held"], list(range(6)))
             self.assertEqual(slots["occupied"], 6)
 
@@ -511,7 +512,7 @@ class Queue(unittest.TestCase):
                                f"1: -> FLOCK ADVISORY WRITE 43 {device('slot.1')} 0 EOF",
                                f"2: POSIX ADVISORY WRITE 43 {device('slot.2')} 0 EOF",
                                f"3: FLOCK ADVISORY WRITE 42 {device('start.lock')} 0 EOF"])
-            self.assertEqual(status.slot_occupancy(folder, locks), 1)
+            self.assertEqual(run_records.locked_slots(folder, locks), [1])
 
 
 def unfiltered_env_uses(source: str, name: str) -> list[str]:

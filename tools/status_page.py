@@ -35,6 +35,7 @@ import status_store
 import status_transcript
 import status_overview
 import status_capacity
+import status_machine
 import verification_routes
 
 PORT = 8583
@@ -276,6 +277,7 @@ summary { overflow-wrap: anywhere; }
 .meter .track2 i { display: block; height: 100%; background: var(--s1); }
 .meter.warn .track2 i { background: var(--s0); }
 .meter.crit .track2 i { background: var(--warn); }
+.run-free { opacity: .6; }
 .busy-line { font-size: .82rem; border-top: 1px solid var(--line); padding: .16rem 0; overflow-wrap: anywhere; }
 .dot { display: inline-block; width: .55rem; height: .55rem; border-radius: 50%; margin-right: .25rem; background: var(--idle); }
 .dot.busy { background: var(--done); }
@@ -679,9 +681,8 @@ def machines(board: dict, now: datetime.datetime) -> str:
                          "no data" if disk is None else f"{disk} GB free" + (f" of {room}" if room else ""),
                          "crit" if disk is not None and disk < DISK_LOW_GB else "warn" if disk is not None and disk < DISK_SHORT_GB else ""))
         out += [f'<div class="alert">⚠ {e(alert)}</div>' for alert in alerts]
-        godots, slots = one.get("godots", []), one.get("slots") or {}
+        slots = one.get("slots") or {}
         limit = slots.get("limit")
-        holders = slots.get("holders", [])
         occupied = slots.get("occupied")
         stalled = (slots.get("waiting") and limit and occupied is not None and occupied < limit
                    and slots.get("longest_wait", 0) >= STALL_MINUTES)
@@ -692,20 +693,14 @@ def machines(board: dict, now: datetime.datetime) -> str:
             waiting = f', {slots["waiting"]} waiting for one' if slots.get("waiting") else ""
             use = f"{occupied} of {limit} slots" if limit and occupied is not None else "occupancy unavailable"
             out.append(meter("Slots", occupied / limit * 100 if limit and occupied is not None else None, use + waiting))
-        jobs, background = status_board.job_groups(one.get("jobs", []))
-        inside = [f'<div class="busy-line"><b>{e(g["kind"])}</b> {e(g["folder"])} <span class="dim">{e(g["what"])} · {g["minutes"]} min · {g["gb"]} GB</span></div>'
-                  for g in godots]
-        inside += [f'<div class="busy-line"><b>holds a slot</b> {h["minutes"]} min, {h["gb"]} GB · <span class="dim">{e(h["what"])}</span></div>'
-                   for h in holders]
-        inside += [f'<div class="busy-line"><b>{"waiting" if j.get("waiting") else "job"}</b> {e(j["name"])} <span class="dim">{j["minutes"]} min · {e(j.get("what", ""))}</span></div>'
-                   for j in jobs]
-        inside += [f'<div class="busy-line"><b>Background</b> {e(j["description"])}</div>' for j in background]
-        inside += [f'<div class="busy-line"><b>package</b> {e(one["package"])}</div>'] if one.get("package") else []
+        _, background = status_board.job_groups(one.get("jobs", []))
+        out += [f'<div class="busy-line run-{row["state"]}"><b>{e(row["head"])}</b> {linked(row["text"])}</div>' for row in status_machine.card(board, one)]
+        inside = [f'<div class="busy-line"><b>Background</b> {e(j["description"])}</div>' for j in background]
         inside += [f'<div class="busy-line"><b>queue</b> {e(line)}</div>' for line in one.get("queue", [])]
         inside += [f'<div class="busy-line"><b>worktree</b> {e(w["name"])} <span class="dim">{e(w.get("branch", "?"))} · {w["dirty"]} changed file(s)</span></div>'
                    for w in one.get("worktrees", []) if w.get("dirty")]
-        out.append(f'<details id="{key("machine", one["machine"])}"><summary class="dim">{len(godots)} Godot processes, {len(jobs)} jobs, '
-                   f'{len(one.get("queue", []))} queued{", a package" if one.get("package") else ""}</summary>{"".join(inside) or "nothing running"}</details>')
+        out.append(f'<details id="{key("machine", one["machine"])}"><summary class="dim">{len(one.get("queue", []))} in the landing queue, '
+                   f'{len(background)} background services, worktrees</summary>{"".join(inside) or "none"}</details>')
         out.append("</div>")
     if not board["machines"]:
         out.append('<div class="machine dim">no machine has written a snapshot yet</div>')
