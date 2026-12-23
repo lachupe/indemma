@@ -196,7 +196,7 @@ func synthetic() -> void:
 	check(falls.falls_of("1").is_empty() and falls.falls.size() == 2, "No fall into a room not entered: %d" % falls.falls.size())
 	DiscoveryPolicy.of(map).configure(map, knowledge.data, false)
 	await frames(3)
-	check(falls.falls.size() == 3, "The mode off draws it again")
+	check(falls.falls.size() == 4, "The mode off draws them again")
 	window.details_shown = false
 	await frames(2)
 	check(not falls.visible, "Hidden in the whole-map view")
