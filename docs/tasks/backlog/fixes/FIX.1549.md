@@ -49,3 +49,7 @@ Blockers / unverified: <explicit, or none>
 ## Found 2026-12-23 (Stabilize, comparison after bake1300)
 
 115133: 'A steep, wide slope leads down from the forest'. Both way records say slope; plate_fit.fit_on() shrinks it to the small way 'hole'. MAPEDIT.995 (55e0a88c39) put the room back in the world. Done when a slope by words stays a slope when fitted small. No picture taken.
+
+## State 2026-12-23 (Stabilize), NOT handed over
+
+Branch fix/1549-worded-slope-stays-1223 @ b55cbb5307: a doorless way whose words say slope keeps a slope of 1.1 x 1.25 instead of the hole. 71 Python tests green. 9 drawn ways change (8482 101262 107350 107981 112068 114315 115143 118810 119344), 3 as arrows only (8350 9513 111423). Held back: 4.6 down over 1.25 is a chute, not the 'steep, wide slope' of 115133; it needs a look, or more room on 115143's plate. Also open: the found_gd copy of the rule, vertical_ways_census, and 12 doored ways that keep their trapdoor though their words name a slope (651 8176 15186 16162 18398 104540 113938 118728 118855 119216 120482 121451), several only as scenery.
