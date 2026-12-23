@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Found by the review of FIX.1385, 2026-12-23
+
+Seen in the solved floors of all rooms (step 5h alone, 240a21927b against 5c5d819a15, not in a bake or picture): with FIX.1385 hills stand over the valley floors beside them, and in a few places the lift of single hill rooms leaves an odd step. 101725/101726 Among the Hills: the walk between two valley floors goes from 0.0 to 4.5. 101729/101736: the bare and steep slope between hilltop and forest goes from 5.2 to 0.5. 21636 Lightly Forested Clearing, high up the southern slope, stands 4.9 below 21637 Switchbacks on the path up to it, before 1.1 above. 14283/14284: the hill room's stand over its low neighbour gets worse by 3.1. Cause not traced: likely hill_lifts() and the clamps in bake/land/landform_field.py, which lift each face to the cap room by room. Tables on the test machine: storage/topics/stabilize-1223/hills-1385/. Look at them again in the bake that holds FIX.1385 before changing anything.
