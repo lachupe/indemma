@@ -6,7 +6,10 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "hooks_rest_smoke passes, and views of 14409 and 14410 are drawn without giving up"}
+topic_plan: "self"
+fast_check: "tests/hooks_rest_smoke.gd"
+deep_check: "capture of rooms 14409 and 14410 on the rented machine"
 ---
 
 # FIX.1588 — The game never finishes drawing the remains of an inn: 14409 and 14410 stay busy for ever
