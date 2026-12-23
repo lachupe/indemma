@@ -2,6 +2,7 @@ class_name NatureMeshes
 extends NatureKit
 
 const FieldFoliage = preload("res://src/runtime/rooms/field_foliage.gd")
+const SCATTERED_KEY: String = MADE_KEY + "scattered|"
 
 static func cached(piece: String) -> bool:
 	return ModelMeshes.has(MESH_KEY + piece)
@@ -15,17 +16,25 @@ static func mesh(piece: String) -> Mesh:
 		return null
 	return ModelMeshes.of(MESH_KEY + piece, _make_mesh.bind(piece, path))
 
+static func scattered(piece: String) -> Mesh:
+	var path: String = path_of(piece)
+	if not path.get_file() in FieldFoliage.BUSH_FILES or not ResourceLoader.exists(path):
+		return mesh(piece)
+	return ModelMeshes.of(SCATTERED_KEY + piece, _make_mesh.bind(piece, path, true))
+
 static func installed(piece: String) -> Mesh:
 	var found: Mesh = mesh(piece)
 	if found == null:
 		KitLoad.missing(piece)
 	return found
 
-static func _make_mesh(piece: String, path: String) -> Mesh:
+static func _make_mesh(piece: String, path: String, reduced: bool = false) -> Mesh:
 	var barrier: bool = barrier_piece(piece)
 	var load_label: StringName = &"kit.load.barrier" if barrier else &"kit.load"
 	var mesh_label: StringName = &"kit.mesh.barrier" if barrier else &"kit.mesh"
 	var entry: Dictionary = making_entry(piece)
+	if reduced:
+		entry["reduced"] = true
 	var scene: PackedScene = KitLoad.scene(path, load_label)
 	FrameBudget.begin(mesh_label, path)
 	var bytes: int = GpuReadback.gpu_bytes()

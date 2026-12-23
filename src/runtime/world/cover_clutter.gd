@@ -510,7 +510,7 @@ func clump_made(arrays: Array, made_of: Array) -> ArrayMesh:
 
 func model_mesh(name: String) -> Mesh:
 	return ModelMeshes.keep(_meshes, "model|" + name, func() -> Mesh:
-		var mesh: Mesh = NatureMeshes.mesh(name)
+		var mesh: Mesh = NatureMeshes.scattered(name)
 		return toned(name, mesh) if mesh != null else null)
 
 static func toned(name: String, mesh: Mesh) -> Mesh:
