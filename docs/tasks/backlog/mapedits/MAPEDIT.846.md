@@ -1,12 +1,11 @@
 ---
 id: "MAPEDIT.846"
 kind: "mapedit"
-status: "needs-decision"
+status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
-blocked_on: "user"
 ---
 
 # MAPEDIT.846 — 119318 east: Before a Crevasse, its level may belong to the same instance as the rest
