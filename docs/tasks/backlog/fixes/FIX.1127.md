@@ -43,3 +43,7 @@ Implemented: nothing yet
 Validation: none
 Next action: decide the room-number rule in rooms_of
 Blockers / unverified: none
+
+## Measured 2026-12-23 (Bugfixing)
+
+Two tries, neither landed. (1) A rule that lists the words that may not stand beside a number (units, counted things): right on every title of today, but about 100 special words. (2) A rule by the title's shape only (room N, mume:N, parentheses, N:, beside a compass side or the map's own name): removes all 9 wrong rooms (FIX.165, 191, 305, 311, 745, 907, 1127, PERF.53, PERF.163) and loses 71 true rooms in 61 titles, because 'in 7829 stands' and 'within 1200 frames' have the same shape. A title cannot carry this fact. The cure at the source would be a rooms field in the record, written when the ticket is filed, with the title no longer read; that is a change of the record format, not of this function. Evidence: <storage>/topics/bugfixing-1223/FIX.1127-measured.md and 1127-first-try.patch.
