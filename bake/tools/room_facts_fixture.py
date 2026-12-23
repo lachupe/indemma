@@ -44,6 +44,8 @@ from bake.room_rules.room_facts.layout import Layout
 from bake.room_rules.room_facts.people import People
 from bake.room_rules.room_facts.world import World
 
+LEFT_OUT = "left_out_houses.txt"
+
 
 class GridSampler(gv.Bound):
     def __new__(cls, cells):
@@ -543,7 +545,14 @@ def bake_fixture(map_path, folder, edited=None, layers=None, land_dir=None, expl
     step.prepare()
     lacking = []
     edge_out = per_room.run(step, lacking=lacking)
-    print("fixture bake: %d plot house designs missing, those houses are left out: %s" % (len(set(lacking)), " ".join(sorted(set(lacking)))))
+    left_out = os.path.join(folder, LEFT_OUT)
+    if lacking:
+        line = "fixture bake: %d plot house designs missing, those houses are left out: %s" % (len(set(lacking)), " ".join(sorted(set(lacking))))
+        print(line)
+        with open(left_out, "w", encoding="utf-8") as handle:
+            handle.write(line + "\n")
+    elif os.path.exists(left_out):
+        os.remove(left_out)
     transform_edges.checked(step, edge_out.pieces)
     edges_table = per_room.table_of(step, edge_out.pieces)
     edges_text = edge_pieces.text(edges_table)

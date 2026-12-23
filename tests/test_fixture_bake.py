@@ -1,5 +1,7 @@
-"""bake/tools/room_facts_fixture.py hands the front stair records unwrapped to the ways."""
+"""bake/tools/room_facts_fixture.py bake_fixture: it hands the front stair records unwrapped to the ways, and it leaves out the plot houses
+whose design is not made, which the real bake refuses."""
 import contextlib
+import gzip
 import io
 import json
 import os
@@ -82,7 +84,9 @@ class FixtureFrontStairs(unittest.TestCase):
 
 class FixtureMissingPlotDesigns(unittest.TestCase):
     def test_the_fixture_goes_on_and_names_the_missing_design_where_the_bake_refuses(self):
+        made = sorted(os.listdir(os.path.join(ROOT, plots.FOLDER)))[0][:-len(".json")]
         row = {"rooms": ["1"], "design": "no_such_design_1144"}
+        kept = {"rooms": ["2"], "design": made}
         entry = {"down": {"room_name": "Room One", "at": [0.0, 0.0], "facing": 180.0, "way": "stairs", "placed_by": "default"}}
         steps = []
         real = per_room.run
@@ -98,13 +102,17 @@ class FixtureMissingPlotDesigns(unittest.TestCase):
             write_map(map_path, {1: ["101", "Room One", "Bree", "FIELD", (0, 0, 0), {}, {}, "A field."]})
             land = front_land(os.path.join(tmp, "land"), {"1": entry})
             said = io.StringIO()
-            with mock.patch.object(plots, "table", return_value=[row]), mock.patch.object(per_room, "run", side_effect=run), \
+            with mock.patch.object(plots, "table", return_value=[row, kept]), mock.patch.object(per_room, "run", side_effect=run), \
                     contextlib.redirect_stdout(said):
                 out = room_facts_fixture.bake_fixture(map_path, os.path.join(tmp, "bake"), land_dir=land, explicit_land=True, project=project)
             self.assertTrue(os.path.isfile(os.path.join(out, "rooms.json.gz")))
+            with gzip.open(os.path.join(out, "edges.json.gz"), "rt", encoding="utf-8") as handle:
+                self.assertEqual(json.load(handle)["plots"], [kept])
+            with open(os.path.join(out, room_facts_fixture.LEFT_OUT), encoding="utf-8") as handle:
+                self.assertIn("no_such_design_1144", handle.read())
             self.assertIn("1 plot house designs missing", said.getvalue())
             self.assertIn("no_such_design_1144", said.getvalue())
-            with mock.patch.object(plots, "table", return_value=[row]), self.assertRaises(plots.NoPlot) as raised:
+            with mock.patch.object(plots, "table", return_value=[row, kept]), self.assertRaises(plots.NoPlot) as raised:
                 real(steps[0])
             self.assertIn("no_such_design_1144", str(raised.exception))
 
