@@ -66,7 +66,6 @@ func run() -> void:
 	root.add_child(window)
 	window.configure(map, overlay, "1")
 	await await_frames_until(func() -> bool: return window.drawn_whole())
-	window.set_process(false)
 	camera = Camera3D.new()
 	root.add_child(camera)
 	camera.position = Vector3(0.0, 40.0, 30.0)
@@ -75,8 +74,22 @@ func run() -> void:
 	if window.views.has("3"):
 		window.retire(window.views["3"])
 		window.erase_view("3")
+	await settle(60)
+	var serial: int = window.views_serial
+	layout.asked = 0
+	for k: int in range(30):
+		await process_frame
+		walls()
+	check(window.views_serial == serial, "A settled window that runs counts no change to its rooms (%d, then %d)" % [serial, window.views_serial])
+	window.set_process(false)
 	walls()
 	check(window.views.has("1") and not cut("1"), "With nothing above, the lower room is whole")
+	var wall := MeshInstance3D.new()
+	var box := BoxMesh.new()
+	box.size = Vector3(1.0, 30.0, 1.0)
+	wall.mesh = box
+	wall.material_override = Palette.shade(null, Color(0.4, 0.4, 0.4), 0.0)
+	window.views["1"].add_child(wall)
 
 	var upper: MapRoomView = window.make_view("3", window.active_frame)
 	upper.visible = true
@@ -98,10 +111,18 @@ func run() -> void:
 	check(layout.asked > 0 and cut("1"), "A room built at another rung is cut again")
 	settled_is_still("After another rung")
 
+	var low: MapRoomView = window.views["1"]
+	var cut_y: float = window.wall_fade.cut_rooms["1"]
+	check(WallFade.is_cut_applied(wall, cut_y), "The room's wall is cut at the floor above (%.2f)" % cut_y)
+	WallFade.clear_storey_cut(wall)
 	window.wall_fade.fade_again()
+	var passed: int = low.fade_pass
 	layout.asked = 0
 	walls()
-	check(cut("1"), "Walls faded again keep the cut")
+	check(low.fade_pass != passed, "The room is in the new fade pass")
+	check(layout.asked > 0, "A room faded again has its cut worked out again")
+	check(cut("1") and WallFade.is_cut_applied(wall, cut_y), "and its wall cut again")
+	settled_is_still("After the walls were faded again")
 
 	layout.decked = "2"
 	walls()
@@ -123,6 +144,12 @@ func run() -> void:
 	walls()
 	check(layout.asked > 0, "Another layout version works the cuts out again")
 	settled_is_still("After another layout version")
+
+	layout.asked = 0
+	layout.places.version += 1
+	walls()
+	check(layout.asked > 0, "Rooms placed again work the cuts out again")
+	settled_is_still("After the rooms were placed again")
 
 	window.erase_view("3")
 	window.retire(upper)

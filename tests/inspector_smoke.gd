@@ -104,6 +104,7 @@ func run() -> void:
 
 	registry.set_developer(true)
 	check(not await let_in("f".repeat(ANSWER.length())) and app.inspector_attach.server == null, "one who did not write the call is not let in")
+	slow_frames_are_thinned()
 	check(await let_in(ANSWER), "options on: the game takes the call: %s" % [heard])
 	if app.inspector_attach.server == null:
 		finish()
@@ -219,6 +220,26 @@ func run() -> void:
 	check(app.inspector.record.entries.is_empty() and app.inspector.phrases_kept() == 0, "options off: neither record nor phrase is kept")
 	check(not app.inspector_attach.notice.visible and not app.inspector.recording, "options off: sign and record are gone")
 	finish()
+
+func slow_entries() -> Array:
+	return app.inspector.record.entries.filter(func(entry: Dictionary) -> bool: return entry["from"] == "frame")
+
+func slow_frames_are_thinned() -> void:
+	var inspector: Inspector = app.inspector
+	inspector.forget_slow_frame()
+	inspector.record.clear()
+	var from: int = Time.get_ticks_msec()
+	for made: Array in [[40000, 0], [900000, 300], [50000, 600]]:
+		var usec: int = made[0]
+		var after: int = made[1]
+		inspector.keep_slow_frame(usec, {"frame_usec": usec}, from + after)
+	inspector.tell_slow_frame(from + 900)
+	check(slow_entries().is_empty(), "with no session attached, nothing is noted within the second")
+	inspector.tell_slow_frame(from + 1000)
+	var noted: Array = slow_entries()
+	var said: String = JSON.stringify(noted)
+	check(noted.size() == 1 and said.contains("\"ms\":900") and said.contains("\"left_out\":2"),
+		"then the longest frame of the second, and how many were left out: %s" % said)
 
 func finish() -> void:
 	DirAccess.remove_absolute(join_file)

@@ -103,9 +103,11 @@ func run() -> void:
 	window.origin += Vector3i(2, 0, 0)
 	check(holes() == 0, "Another origin gathers again (%d)" % holes())
 
-	var old: Node = surface
-	old.get_parent().remove_child(old)
-	old.free()
+	var holder: Node = surface.get_parent()
+	holder.remove_child(surface)
 	check(floors() == "2", "A floor taken away is not drawn (%s)" % floors())
+	is_still("With a floor taken away")
+	holder.add_child(surface)
+	check(floors() == "1,2", "A floor added later is drawn (%s)" % floors())
 	print("Land idle smoke: " + ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
