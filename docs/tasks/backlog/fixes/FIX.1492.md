@@ -5,16 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "mume-9f"
 verification: {"scenario": "On Mobile a figure at a door passes through steps of opacity"}
 topic_plan: "self"
 fast_check: "a smoke of BodyFade's steps"
 deep_check: "tools/quick_gate.sh --landing"
-implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing"]
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing", "mume-9f"]
 stage: "in-progress"
 branch: "fix/961-1492-client-1223"
 worktree: "mume3d-bf-client"
-assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-client", "branch": "fix/961-1492-client-1223", "started": "2026-12-23T19:07:00Z"}
+assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "mume-9f", "machine": "archalpha", "worktree": "mume3d-bf-client", "branch": "fix/961-1492-client-1223", "started": "2026-12-23T19:07:00Z"}
 ---
 
 # FIX.1492 — On Mobile and Compatibility, figures do not fade in and out at doors: only Forward+ draws a mesh's transparency
