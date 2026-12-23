@@ -49,20 +49,25 @@ def git(root: Path, *args: str) -> str:
     return subprocess.run(["git", "-C", str(root), *args], capture_output=True, text=True, check=True).stdout
 
 
-def fixes(root: Path, base: str, head: str = "HEAD", key: str = "Fixes") -> dict[str, str]:
-    """Per ticket id: the newest commit of base..head whose `Fixes:` trailer (or `key`'s) names it (tools/trailers.py: every
-    trailing trailer paragraph, not only git's last one). A trailer that names a former id names the ticket that holds it."""
-    found: dict[str, str] = {}
-    for sha, values in trailers.log(root, f"{base}..{head}", key):
-        for ident in IDS.findall(" ".join(values)):
-            found.setdefault(ident, sha)
+def naming(root: Path, base: str, head: str = "HEAD", key: str = "Fixes") -> dict[str, list[str]]:
+    """Per ticket id: the commits of base..head whose `Fixes:` trailer (or `key`'s) names it, newest first (tools/trailers.py:
+    every trailing trailer paragraph, not only git's last one). A trailer that names a former id names the ticket that holds it."""
+    found: list[tuple[str, str]] = [(ident, sha) for sha, values in trailers.log(root, f"{base}..{head}", key)
+                                    for ident in IDS.findall(" ".join(values))]
     if not found:
-        return found
+        return {}
     held = task_index.by_id(task_index.load(root))
-    current: dict[str, str] = {}
-    for ident, sha in found.items():
-        current.setdefault(held.current(ident), sha)
+    current: dict[str, list[str]] = {}
+    for ident, sha in found:
+        shas = current.setdefault(held.current(ident), [])
+        if sha not in shas:
+            shas.append(sha)
     return current
+
+
+def fixes(root: Path, base: str, head: str = "HEAD", key: str = "Fixes") -> dict[str, str]:
+    """Per ticket id: the newest commit of base..head that names it (naming())."""
+    return {ident: shas[0] for ident, shas in naming(root, base, head, key).items()}
 
 
 def before(current: str, stage: str) -> bool:
@@ -195,22 +200,36 @@ def tests_of(text: str) -> list[str]:
 
 def branch_files(root: Path, base: str, sha: str) -> set[str]:
     """The files the commits of base..sha changed (the fixing branch's own commits up to its `Fixes:` commit)."""
-    out = subprocess.run(["git", "-C", str(root), "log", "--format=", "--name-only", f"{base}..{sha}"],
-                         capture_output=True, text=True)
-    return {line for line in out.stdout.split("\n") if line.strip()}
+    return {line for line in git(root, "log", "--format=", "--name-only", f"{base}..{sha}").split("\n") if line.strip()}
+
+
+def merged_tips(root: Path, base: str, head: str, shas: list[str]) -> list[str]:
+    """Per commit of `shas`: the tip of the branch that brought it into base..head (the innermost merge whose merged side holds
+    it), so work committed after the trailer counts; `head` where no merge brought it."""
+    merges = [line.split() for line in git(root, "rev-list", "--topo-order", "--reverse", "--merges", "--parents", f"{base}..{head}").splitlines()]
+    tips = []
+    for sha in shas:
+        for _, into, *sides in merges:
+            side = next((s for s in sides if task_index.is_ancestor(root, sha, s)), "")
+            if side and not task_index.is_ancestor(root, sha, into):
+                tips.append(side)
+                break
+        else:
+            tips.append(head)
+    return tips
 
 
 BAKED_WORLD = "data/world/manifest.json"
 
 
-def not_baked(root: Path, base: str, head: str, sha: str, bake_kind=None) -> str:
-    """Why the package's room prints say nothing against the ticket that `sha` fixes, "" when they do. An unchanged print is a
-    failed fix only where the landing base..head carries a new bake and the branch of `sha` changed something the bake reads."""
+def not_baked(root: Path, base: str, head: str, tips: list[str]) -> str:
+    """Why the package's room prints say nothing against the ticket whose work stands at `tips`, "" when they do. An unchanged
+    print is a failed fix only where the landing base..head carries a new bake and that work changed something the bake reads."""
     if not git(root, "diff", "--name-only", base, head, "--", BAKED_WORLD).strip():
         return "the landing baked nothing"
     import landing_kind  # noqa: PLC0415
-    rows = [(path, False) for path in sorted(branch_files(root, base, sha))]
-    if landing_kind.decide(rows, bake_kind=bake_kind or landing_kind.bake_kinds(root), rule_files=landing_kind.rules(root))["bake"]:
+    rows = [(path, False) for path in sorted(set().union(*(branch_files(root, base, tip) for tip in tips)))]
+    if landing_kind.decide(rows, bake_kind=landing_kind.bake_kinds(root), rule_files=landing_kind.rules(root))["bake"]:
         return ""
     return "its work changes nothing the bake reads"
 

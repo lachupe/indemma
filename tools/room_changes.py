@@ -124,8 +124,17 @@ def digest(lines) -> str:
     return hashlib.sha1(json.dumps(lines, sort_keys=True).encode()).hexdigest()[:16]
 
 
+def no_word(ident: str, per_room: dict[str, bool], out: Path, unjudged) -> bool:
+    """True where the ticket's rooms are unchanged and `unjudged(ID)` says why that counts for nothing (land_stages.not_baked())."""
+    reason = unjudged(ident) if unjudged and not any(per_room.values()) else ""
+    if reason:
+        forget(out, [ident])
+        print(f"{ident}: unchanged, no word: {reason}")
+    return bool(reason)
+
+
 def judge_tied(tied: dict[str, dict], before: dict, after: dict, sha: str, out: Path, package: str = "",
-               landed_tips: set[str] | None = None) -> dict[str, dict]:
+               landed_tips: set[str] | None = None, unjudged=None) -> dict[str, dict]:
     """The tied tickets whose root's branch landed (its tip in `landed_tips`, when given) and whose rooms were printed:
     id -> {"root", "changed", "rooms", "prints"}; each also written to out/<ID>.json (what capture and apply read)."""
     out.mkdir(parents=True, exist_ok=True)
@@ -140,6 +149,8 @@ def judge_tied(tied: dict[str, dict], before: dict, after: dict, sha: str, out: 
         if not printed:
             continue
         per_room = {room: before.get(room) != after.get(room) for room in printed}
+        if no_word(ident, per_room, out, unjudged):
+            continue
         doc = {"landed": sha, "changed": any(per_room.values()), "rooms": per_room, "root": entry["root"],
                "tip": entry.get("tip"), "package": package, "prints": {room: digest(after.get(room)) for room in printed}}
         (out / f"{ident}.json").write_text(json.dumps(doc) + "\n")
@@ -297,8 +308,7 @@ def add_sides(print_file: Path, side_bin: Path) -> int:
 
 def judge(planned: dict[str, list[str]], before: dict, after: dict, sha: str, out: Path,
           landed: set[str] | None = None, unjudged=None) -> dict[str, bool]:
-    """Write out/<ID>.json per ticket (of `landed`, when given) whose rooms were printed; ticket -> changed. An unchanged one
-    gets no word where `unjudged(ID)` gives a reason (land_stages.not_baked())."""
+    """Write out/<ID>.json per ticket (of `landed`, when given) whose rooms were printed; ticket -> changed."""
     out.mkdir(parents=True, exist_ok=True)
     result = {}
     if not comparable(before, after):
@@ -311,10 +321,7 @@ def judge(planned: dict[str, list[str]], before: dict, after: dict, sha: str, ou
         if not printed:
             continue
         per_room = {room: before.get(room) != after.get(room) for room in printed}
-        reason = unjudged(ident) if unjudged and not any(per_room.values()) else ""
-        if reason:
-            forget(out, [ident])
-            print(f"{ident}: unchanged, no word: {reason}")
+        if no_word(ident, per_room, out, unjudged):
             continue
         result[ident] = any(per_room.values())
         (out / f"{ident}.json").write_text(json.dumps({"landed": sha, "changed": result[ident], "rooms": per_room}) + "\n")
@@ -408,17 +415,19 @@ def main(argv: list[str] | None = None) -> int:
         read = [json.loads(p.read_text()) if p.is_file() else {} for p in (args.plan, args.before, args.after)]
         head = git(ROOT, "rev-parse", args.head).stdout.strip()
         base = read[0].get("base")
-        landed = land_stages.fixes(ROOT, base, head) if base else {}
+        landed = land_stages.naming(ROOT, base, head) if base else {}
         if not comparable(read[1], read[2]):
             print("room prints: the two prints are of different formats (%s, %s): no word for any ticket"
                   % (read[1].get(FORMAT_KEY, "none"), read[2].get(FORMAT_KEY, "none")))
         result = judge(read[0].get("tickets", {}), read[1], read[2], head[:12], changes_dir(), set(landed),
-                       lambda ident: land_stages.not_baked(ROOT, base, head, landed[ident]))
+                       lambda ident: land_stages.not_baked(ROOT, base, head, land_stages.merged_tips(ROOT, base, head, landed[ident])))
         for ident, value in sorted(result.items()):
             print(f"{ident}: {'changed' if value else 'UNCHANGED'}")
         tips = {e["tip"] for e in read[0].get("tied", {}).values()
                 if git(ROOT, "merge-base", "--is-ancestor", e["tip"], head, check=False).returncode == 0}
-        tied = judge_tied(read[0].get("tied", {}), read[1], read[2], head[:12], changes_dir(), args.package, tips)
+        planned_tied = read[0].get("tied", {})
+        tied = judge_tied(planned_tied, read[1], read[2], head[:12], changes_dir(), args.package, tips,
+                          lambda ident: land_stages.not_baked(ROOT, base, head, [planned_tied[ident]["tip"]]))
         for ident, doc in sorted(tied.items()):
             print(f"{ident}: tied to {doc['root']}: {'changed' if doc['changed'] else 'UNCHANGED'}")
         if args.feed:
