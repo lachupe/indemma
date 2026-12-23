@@ -41,7 +41,7 @@ from bake.room_rules import settle_input
 from bake.room_tiles import kinds as room_tiles_kinds, produce as room_tiles_producer
 from bake.side_chunks import kinds as side_chunks_kinds
 from bake.side_pieces import tile_pieces
-from bake.rooms import transform_rooms
+from bake.rooms import room_floors, transform_rooms
 from bake.shared import code_ran, found_layer, hand_layer_files, land_surface_pieces, surface_resume, way_shape, world_io
 from bake.shared.common import PROJECT
 from bake.shared.manifest import WAYS_RECORDS
@@ -133,7 +133,7 @@ LAND_KINDS = BAKE_KINDS + tuple("%s.land%s" % (kind, end) for kind in ("land_cel
     "%s.land.%s.%s" % (step, story, part) for story in STORY_PASSES_NAMED for step, parts in (("land", ("area", "code")), ("solve_regions", ("code", "window")))
     for part in parts)
 HANDED_KINDS = (land_surface_pieces.kind("land"), constraint_pieces.inputs_kind("world"), hand_receipts.book_kind("world"), WORLD_META[1],
-                WORLD_SURFACE[1]) + side_ground.KINDS
+                WORLD_SURFACE[1], room_floors.KIND) + side_ground.KINDS
 SIDE_KINDS = ("side_batches.code", "side_batches:out", "side_batches_view.code", "side_batches_view:common", "side_batches_view:in",
               "side_index.code", "side_index:out", "side_index_view.code", "side_index_view:common", "side_index_view:in",
               "frame_land.code", "frame_land:out", "frame_land_view.code", "frame_land_view:common", "frame_land_view:in", "frame_storeys.code",

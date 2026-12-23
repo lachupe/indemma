@@ -5,7 +5,7 @@ const LayoutOrder = preload("res://tests/layout_order_smoke.gd")
 const SECRET_WEST: String = "21"
 const SECRET_MIDDLE: String = "22"
 const SECRET_EAST: String = "23"
-const ROOMS: Dictionary = {"1": "FIELD", "2": "ROAD", "3": "WATER", "4": "INDOORS", "5": "SHALLOW", "6": "CAVERN", "7": "FOREST", "8": "HILLS"}
+const ROOMS: Dictionary = {"1": "FIELD", "2": "ROAD", "3": "WATER", "4": "INDOORS", "5": "SHALLOW", "6": "CAVERN", "7": "FOREST", "8": "HILLS", "9": "CITY"}
 
 var failed: bool = false
 var catalogue: MapCatalogue
@@ -25,6 +25,7 @@ func run() -> void:
 	check_eq(BakedFixture.layout(catalogue, overlay), "", "the made-up map's layout is baked")
 	check_eq(BakedFixture.ways(catalogue, overlay), "", "the fixture has baked edges and ways")
 	baked_equals_live()
+	floor_names_decide_the_kind()
 	kinds_need_pictures()
 	numbers_decide_the_digest()
 	another_answer_can_change_the_numbers()
@@ -57,14 +58,40 @@ func with(extra: Dictionary) -> Dictionary:
 func baked_equals_live() -> void:
 	for id: String in ROOMS:
 		var floor_now: RoomFloor = RoomFloor.of(catalogue, overlay, id, RecordingKnowledge.new())
-		var live: Dictionary = FloorNumbers.numbers_of_ground_record_before_dressing(floor_now)
+		var live: Dictionary = FloorNumbers.numbers_as_drawn(floor_now, "")
 		var baked: Variant = bytes_to_var(var_to_bytes(live))
 		check(baked is Dictionary, "%s: the numbers survive the file" % id)
 		check_eq(FloorNumbers.digest(baked as Dictionary), FloorNumbers.digest(live), "%s: the baked digest is the live digest" % id)
-		var made: Dictionary = FloorNumbers.entry(floor_now)
+		var made: Dictionary = FloorNumbers.entry(floor_now, "")
 		if not made.is_empty():
 			var held: Variant = bytes_to_var(made["raw"])
 			check_eq(FloorNumbers.digest(held as Dictionary), str(made["digest"]), "%s: the stored digest matches its stored numbers" % id)
+
+func numbers_named(floor_name: String, id: String) -> Dictionary:
+	return FloorNumbers.numbers_as_drawn(RoomFloor.of(catalogue, overlay, id, RecordingKnowledge.new()), floor_name)
+
+func floor_names_decide_the_kind() -> void:
+	var city: int = GroundKinds.TYPES["CITY"]
+	var field_own: Dictionary = numbers_named("", "1")
+	var field_planks: Dictionary = numbers_named("planks", "1")
+	var field_earth: Dictionary = numbers_named("earth", "1")
+	check(int(field_own["terrain_type"]) != city, "a land room with no name keeps its own kind")
+	check_eq(int(field_planks["terrain_type"]), city, "a named land room is CITY in its numbers")
+	check_eq(int(field_earth["terrain_type"]), city, "a land room named another floor is CITY too")
+	check(FloorNumbers.digest(field_own) != FloorNumbers.digest(field_planks), "a name on a land room changes the digest")
+	check_eq(FloorNumbers.digest(field_planks), FloorNumbers.digest(field_earth), "another name on the same land room keeps the digest: the kind is what is drawn")
+	var water_own: Dictionary = numbers_named("", "3")
+	var water_planks: Dictionary = numbers_named("planks", "3")
+	check_eq(int(water_planks["terrain_type"]), int(water_own["terrain_type"]), "a named water room keeps its kind")
+	check_eq(FloorNumbers.digest(water_planks), FloorNumbers.digest(water_own), "a name on a water room keeps the digest")
+	var town_own: Dictionary = numbers_named("", "9")
+	var town_planks: Dictionary = numbers_named("planks", "9")
+	check_eq(int(town_own["terrain_type"]), city, "a CITY room is CITY")
+	check_eq(FloorNumbers.digest(town_planks), FloorNumbers.digest(town_own), "a name on a room that is CITY already keeps the digest")
+	check_eq(RoomFloors.drawn_kind(GroundKinds.TYPES["HILLS"], "planks"), city, "the shared rule: named land is CITY")
+	check_eq(RoomFloors.drawn_kind(GroundKinds.TYPES["HILLS"], ""), GroundKinds.TYPES["HILLS"], "the shared rule: no name keeps the kind")
+	for water: String in ["UNDERWATER", "WATER", "SHALLOW", "RAPIDS"]:
+		check_eq(RoomFloors.drawn_kind(GroundKinds.TYPES[water], "planks"), GroundKinds.TYPES[water], "the shared rule: %s keeps its water" % water)
 
 func kinds_need_pictures() -> void:
 	check(not FloorNumbers.needs_picture(base()), "a plain floor needs no picture")
@@ -113,25 +140,25 @@ func props_moved(id: String) -> Dictionary:
 	var rule_was: Callable = overlay.look_rule
 	overlay.look_rule = func(_overlay: MapOverlay, _map: MapCatalogue, room: String) -> Dictionary:
 		return looks.duplicate(true) if room == id else {}
-	var before: String = FloorNumbers.digest(FloorNumbers.numbers_of_ground_record_before_dressing(RoomFloor.of(catalogue, overlay, id, RecordingKnowledge.new())))
+	var before: String = FloorNumbers.digest(FloorNumbers.numbers_as_drawn(RoomFloor.of(catalogue, overlay, id, RecordingKnowledge.new()), ""))
 	looks["props"] = [{"prop": "lamp", "at": [-2.0, -3.0, 0.5]}]
-	var after: String = FloorNumbers.digest(FloorNumbers.numbers_of_ground_record_before_dressing(RoomFloor.of(catalogue, overlay, id, RecordingKnowledge.new())))
+	var after: String = FloorNumbers.digest(FloorNumbers.numbers_as_drawn(RoomFloor.of(catalogue, overlay, id, RecordingKnowledge.new()), ""))
 	overlay.look_rule = rule_was
 	return {"before": before, "after": after}
 
 func another_answer_can_change_the_numbers() -> void:
 	var knowledge := RecordingKnowledge.new()
 	var ground: RoomFloor = RoomFloor.of(catalogue, overlay, SECRET_MIDDLE, knowledge)
-	var made: Dictionary = FloorNumbers.entry(ground)
+	var made: Dictionary = FloorNumbers.entry(ground, "")
 	var asks: Array = knowledge.peek()
 	check(not made.is_empty(), "the room on a secret road needs a picture")
 	check(asks.size() >= 1, "the room on a secret road asks the player's knowledge")
 	check_eq(knowledge.peek(), asks, "peek keeps the asks")
-	var held: Dictionary = RoomEmit.floor_numbers(catalogue, overlay, SECRET_MIDDLE, ground, asks)
+	var held: Dictionary = RoomEmit.floor_numbers(catalogue, overlay, SECRET_MIDDLE, ground, asks, "")
 	var others: Array = held.get("others", [])
 	var changed: int = 0
 	for ask: Array in asks:
-		var flipped: Dictionary = FloorNumbers.entry(RoomFloor.of(catalogue, overlay, SECRET_MIDDLE, FlippedKnowledge.of(ask)))
+		var flipped: Dictionary = FloorNumbers.entry(RoomFloor.of(catalogue, overlay, SECRET_MIDDLE, FlippedKnowledge.of(ask)), "")
 		if flipped.is_empty() or str(flipped["digest"]) == str(made["digest"]):
 			continue
 		changed += 1

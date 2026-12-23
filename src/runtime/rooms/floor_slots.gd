@@ -24,6 +24,7 @@ const PASSED: Array[StringName] = [&"map_origin", &"room_scale", &"relief_in_uv2
 	&"rock_sample", &"yard_sample"]
 const BOUND: Array[StringName] = [&"floor_look", &"floor_slope", &"floor_stain", &"floor_where", &"floor_shade", &"where_uv", &"shade_uv",
 	&"has_where", &"has_shade", &"where_roads", &"own_sloped", &"culture_on", &"slot_tile", &"slot_more", &"slot_base", &"slot_tint", &"slot_wet"]
+const FACTS_META: StringName = &"floor_facts"
 const DEFAULT_GROUND: Color = Color(0.32, 0.40, 0.23)
 
 const LOOK: Texture = preload("res://assets/floors/floor_albedo_height.webp")
@@ -101,7 +102,7 @@ static func slot(name: String, ground: Color, weights: Vector3, hollow: float, d
 static func _vector(values: Array) -> Vector3:
 	return Vector3(TypedRead.num_of(values[0]), TypedRead.num_of(values[1]), TypedRead.num_of(values[2])) if values.size() >= 3 else Vector3.ZERO
 
-static func slots_of(inputs: Dictionary, picture: Dictionary) -> Array[Dictionary]:
+static func slots_of(inputs: Dictionary, picture: FloorPicture) -> Array[Dictionary]:
 	var data_table: Dictionary = table()
 	var terrain: int = TypedRead.int_of(inputs, "terrain_type")
 	var kind: int = TypedRead.int_of(inputs, "floor_kind")
@@ -112,15 +113,13 @@ static func slots_of(inputs: Dictionary, picture: Dictionary) -> Array[Dictionar
 	var street: bool = is_street(terrain, kind, culture)
 	var first: Dictionary = slot(own_material(terrain, kind, culture), ground, own, 1.0 if stone else 0.0, data_table)
 	var made: Array[Dictionary] = [first]
-	var named: Array = TypedRead.arr(picture, "slots")
-	var grounds: bool = (TypedRead.int_of(picture, "flags") & GROUNDS_FLAG) != 0
+	var grounds: bool = picture != null and (picture.flags & GROUNDS_FLAG) != 0
 	for index: int in range(1, SLOTS):
-		var told: Dictionary = TypedRead.dict_of(named[index]) if index < named.size() else {}
-		var told_kind: int = TypedRead.int_of(told, "kind", -1)
+		var told_kind: int = picture.kinds[index] if picture != null and index < picture.kinds.size() else -1
 		if told_kind < 0:
 			made.append(first)
 			continue
-		var colour: Color = told.get("colour", ground) as Color
+		var colour: Color = picture.colours[index] if index < picture.colours.size() else ground
 		if index < 2 or grounds:
 			made.append(slot(kind_material(told_kind, culture), colour, Vector3.ZERO, 0.0, data_table))
 		else:
@@ -137,19 +136,18 @@ static func uniforms(slots: Array[Dictionary]) -> Dictionary:
 		result["slot_" + key] = column
 	return result
 
-static func picture_inputs(picture: Dictionary) -> Dictionary:
-	var result: Dictionary = {"has_where": false, "has_shade": false, "where_roads": true}
-	var flags: int = TypedRead.int_of(picture, "flags")
-	result["where_roads"] = (flags & GROUNDS_FLAG) == 0
-	var where: Variant = picture.get("where")
-	if (flags & WHERE_FLAG) != 0 and where is Texture2D:
-		result["floor_where"] = where
-		result["where_uv"] = _uv(where as Texture2D)
+static func picture_inputs(picture: FloorPicture) -> Dictionary:
+	var result: Dictionary = {"has_where": false, "has_shade": false, "where_roads": true, "floor_where": null, "floor_shade": null}
+	if picture == null:
+		return result
+	result["where_roads"] = (picture.flags & GROUNDS_FLAG) == 0
+	if (picture.flags & WHERE_FLAG) != 0 and picture.where != null:
+		result["floor_where"] = picture.where
+		result["where_uv"] = _uv(picture.where)
 		result["has_where"] = true
-	var shade: Variant = picture.get("shade")
-	if (flags & SHADE_FLAG) != 0 and shade is Texture2D:
-		result["floor_shade"] = shade
-		result["shade_uv"] = _uv(shade as Texture2D)
+	if (picture.flags & SHADE_FLAG) != 0 and picture.shade != null:
+		result["floor_shade"] = picture.shade
+		result["shade_uv"] = _uv(picture.shade)
 		result["has_shade"] = true
 	return result
 
@@ -158,13 +156,13 @@ static func _uv(texture: Texture2D) -> Vector4:
 	var down: float = float(texture.get_height())
 	return Vector4((across - 1.0) / across / Grid.SIZE, (down - 1.0) / down / Grid.SIZE, 0.5, 0.5)
 
-static func fitted(inputs: Dictionary, picture: Dictionary) -> Dictionary:
+static func fitted(inputs: Dictionary, picture: FloorPicture) -> Dictionary:
 	var result: Dictionary = uniforms(slots_of(inputs, picture))
 	result["own_sloped"] = TypedRead.int_of(inputs, "terrain_type") <= 2
 	result["culture_on"] = TypedRead.int_of(inputs, "terrain_type") == PAVING and TypedRead.int_of(inputs, "culture_floor") == CULTURE_PICTURE
 	return result
 
-static func inputs_for(params: Dictionary, picture: Dictionary) -> Dictionary:
+static func inputs_for(params: Dictionary, picture: FloorPicture) -> Dictionary:
 	var result: Dictionary = fitted(params, picture)
 	result.merge(picture_inputs(picture), true)
 	result.merge(arrays(), true)
@@ -172,3 +170,24 @@ static func inputs_for(params: Dictionary, picture: Dictionary) -> Dictionary:
 		if params.has(name):
 			result[name] = params[name]
 	return result
+
+static func facts_of(params: Dictionary) -> Dictionary:
+	var facts: Dictionary = {}
+	for name: StringName in FITTED:
+		if params.has(name):
+			facts[name] = params[name]
+	return facts
+
+static func refit(material: ShaderMaterial) -> void:
+	var facts: Dictionary = TypedRead.dict_of(material.get_meta(FACTS_META, {}))
+	var picture: FloorPicture = material.get_meta(FloorPicture.KEPT, null) as FloorPicture
+	var made: Dictionary = fitted(facts, picture)
+	made.merge(picture_inputs(picture), true)
+	for uniform: String in made:
+		material.set_shader_parameter(uniform, made[uniform])
+
+static func set_fact(material: ShaderMaterial, name: StringName, value: Variant) -> void:
+	var facts: Dictionary = TypedRead.dict_of(material.get_meta(FACTS_META, {}))
+	facts[name] = value
+	material.set_meta(FACTS_META, facts)
+	refit(material)
