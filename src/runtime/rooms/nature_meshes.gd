@@ -184,8 +184,14 @@ static func light_from_own_levels(piece: String) -> bool:
 static func _grown(piece: String) -> float:
 	return height_of(piece) / height_of(piece, false)
 
+static func drawn_width_of(piece: String) -> float:
+	return width_of(piece, false) * _grown(piece) if light_from_own_levels(piece) else width_of(piece)
+
+static func drawn_depth_of(piece: String) -> float:
+	return depth_of(piece, false) * _grown(piece) if light_from_own_levels(piece) else depth_of(piece)
+
 static func drawn_radius_of(piece: String) -> float:
-	return radius_of(piece, false) * _grown(piece) if light_from_own_levels(piece) else radius_of(piece)
+	return drawn_width_of(piece) * 0.5
 
 static func model_path(piece: String) -> String:
 	return path_of(piece, false) if light_from_own_levels(piece) else path_of(piece)

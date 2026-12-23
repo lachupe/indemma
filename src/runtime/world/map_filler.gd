@@ -350,6 +350,9 @@ func forget_asked() -> void:
 func forget_meshes() -> void:
 	_meshes.clear()
 	_facts.clear()
+	for layer: MultiMeshInstance3D in shadow_layers.values():
+		layer.queue_free()
+	shadow_layers.clear()
 	forget_asked()
 
 func building() -> bool:

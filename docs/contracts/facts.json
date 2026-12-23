@@ -15422,7 +15422,7 @@
    "sees": "which installed model represents a kit piece at the selected graphics detail",
    "stage": "prop rules",
    "owner": "data/props/rules.json:model_set",
-   "record": "model_set.replaced maps kit roles to installed pieces and model_set.light_of maps full pieces to their light variants; a full piece with own levels is drawn from its middle level at its light variant's height and at its own width (NatureMeshes.drawn_radius_of())",
+   "record": "model_set.replaced maps kit roles to installed pieces and model_set.light_of maps full pieces to their light variants; a full piece with own levels is drawn from its middle level at its light variant's height and at its own width (NatureMeshes.drawn_width_of(), drawn_depth_of(), drawn_radius_of())",
    "readers": [
     "src/shared/rooms/model_set.gd:entry",
     "src/shared/rooms/nature_kit.gd:entry_of",
@@ -15441,6 +15441,18 @@
      "removed_by": "FEAT.728 (how wide a piece is drawn is NatureMeshes.drawn_radius_of(); NatureKit.radius_of() is the width the baked places are made for)",
      "sample": [
       "reach = NatureKit.radius_of(kind)"
+     ]
+    },
+    {
+     "pattern": "NatureKit\\.(width|depth)_of\\(",
+     "paths": [
+      "src/runtime/rooms/tree_stand.gd"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FEAT.728 (a named tree is fitted by the crown that is drawn, NatureMeshes.drawn_width_of() and drawn_depth_of())",
+     "sample": [
+      "widest / NatureKit.width_of(name)"
      ]
     },
     {
