@@ -127,3 +127,7 @@ Outcome 2026-12-14 (branch `mapedit/1330-atop-the-tower`, neon2):
 - **Whole-room check:** Position, stacking, and `numenorean`/`worked` masonry match the watchtower; note for visual acceptance after bake that `11450` says `"The top of the tower is not enclosed, but a turretted wall stands on all sides"` (currently baked `sky: roofed`, `kit_roofed: true` from `terrain: INDOORS`, `indoor: false`) and its `down` exit is read as `slope` rather than `11451`'s `"small staircase made of iron"`. Left untouched to keep this a clean 1-room layout edit.
 - **Undo:** drop `tools/place_by_hand/hand_mapedit.1330_atop_tower.json` and restore `mume:3038659` in `data/overlays/layout_hand.json` (or re-apply `hand_mapedit.1298_castle_island_east.json`).
 - **Visual acceptance:** pending (after bake).
+
+## 2026-12-23: walls and open sky taken out again
+
+The parapet sides and the hand sky for 11450 are not in the package: the accepted place reading says roofed (flag NO_SUNDEATH, readings_places.json), the room's words say 'not enclosed'. The user asked for the height only, which is done. Open: roof or open top?
