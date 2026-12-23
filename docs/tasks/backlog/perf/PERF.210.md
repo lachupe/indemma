@@ -19,7 +19,7 @@ Constraints: to be settled in refinement.
 
 Fact and owner: to be looked up in refinement; the shapes are made in src/runtime/render/shape_library.gd.
 
-## Acceptance (proposed)
+## Acceptance
 
 - No builder can ask for a round shape without its size deciding the segments; a test counts triangles per built kind.
 - The kinds in the list look the same from the play camera (pictures before and after, only when asked for).
