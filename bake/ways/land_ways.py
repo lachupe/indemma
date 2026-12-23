@@ -121,7 +121,7 @@ def decided(tx, ways, project=None, say=print, stage=baked_layout.LAND, outer_ru
     state = tx.step(way_pieces.BY)
     def run_body():
         kept = code_ran.Kept.of(tx, way_pieces.BY, state["code"])
-        made = way_trace.traced(tx, ways, stage, not kept.fresh())
+        made = way_trace.traced(tx, ways, stage, not kept.fresh(), say)
         before = dict(tx.puts)
         if made.whole:
             ends = checked(ways, made.ends, say, project)

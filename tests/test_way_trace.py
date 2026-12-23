@@ -18,7 +18,8 @@ sys.path.insert(0, ROOT)
 from bake.layout import land_layout  # noqa: E402
 from bake.shared.store import Store  # noqa: E402
 from bake.tools import room_facts_fixture  # noqa: E402
-from bake.ways import land_ways, way_pieces  # noqa: E402
+from bake.shared import piece_runner  # noqa: E402
+from bake.ways import land_ways, way_pieces, way_trace  # noqa: E402
 
 INPUTS = "inputs"
 
@@ -104,10 +105,23 @@ class CountedLand(land_layout.SampledLand):
     def __init__(self, *given):
         super().__init__(*given)
         self.asked = collections.Counter()
+        self.batches = []
+
+    def at_many(self, xs, zs):
+        self.batches.append(len(list(xs)))
+        return super().at_many(xs, zs)
 
     def at(self, x, z):
         self.asked[(x, z)] += 1
         return super().at(x, z)
+
+
+def sampling():
+    return mock.patch.object(land_layout.LandLayout, "sample", autospec=True, side_effect=land_layout.LandLayout.sample)
+
+
+def pool_runs(since):
+    return [run for run in piece_runner.RUNS[since:] if run[0] == way_trace.POOL]
 
 
 def pieces(store):
@@ -115,7 +129,48 @@ def pieces(store):
         return {kind: tx.all(kind) for kind in way_pieces.KINDS + (way_pieces.READS,)}
 
 
+def reshaped(store, kind, by, shape):
+    with store.tx() as tx:
+        for rid, held in tx.all(kind).items():
+            tx.put(kind, rid, shape(copy.deepcopy(held)), by)
+
+
+def without_checked(held):
+    del held["checked"]
+    return held
+
+
+def with_other_point_token(held):
+    held["checked"] = list(held["checked"]) + ["land_at:1.0;2.0"]
+    return held
+
+
+def forced_whole():
+    return mock.patch("bake.shared.code_ran.Kept.fresh", return_value=False)
+
+
 class OnlyEqualsWhole(unittest.TestCase):
+    def test_a_whole_run_over_kept_reads_of_an_older_shape_equals_a_fresh_run(self):
+        for shape in (without_checked, with_other_point_token):
+            with self.subTest(shape=shape.__name__):
+                store, folder = store_in(self)
+                given = made_up()
+                run(store, folder, given)
+                reshaped(store, way_pieces.READS, way_pieces.BY, shape)
+                with forced_whole():
+                    self.assertEqual(run(store, folder, given).woken, set(given["rooms"]))
+                fresh, fresh_folder = store_in(self)
+                run(fresh, fresh_folder, given)
+                self.assertEqual(pieces(store), pieces(fresh))
+
+    def test_a_partial_run_over_a_malformed_kept_record_still_fails(self):
+        store, folder = store_in(self)
+        given = made_up()
+        run(store, folder, given)
+        reshaped(store, way_pieces.READS, way_pieces.BY, without_checked)
+        with self.assertRaises(KeyError):
+            run(store, folder, given)
+
     def edited(self, edit):
         store, folder = store_in(self)
         given = made_up()
@@ -153,6 +208,49 @@ class OnlyEqualsWhole(unittest.TestCase):
         self.assertEqual([woken for woken, _asked in asked], [set(given["rooms"]), set()])
         for _woken, points in asked:
             self.assertEqual(set(points.values()), {1})
+
+    def test_the_land_under_the_reads_is_sampled_by_the_deciding_and_by_the_kept_reads(self):
+        store, folder = store_in(self)
+        given = made_up()
+        with sampling() as sample:
+            run(store, folder, given)
+            self.assertEqual(sample.call_count, 1)
+            self.assertTrue(any(token.startswith("land_at:") for token in sample.call_args.args[1]))
+            self.assertEqual(run(store, folder, given).woken, set())
+            self.assertEqual(sample.call_count, 2)
+            self.assertTrue(any(token.startswith("land_at:") for token in sample.call_args.args[1]))
+
+    def test_a_whole_run_does_not_sample_the_kept_reads(self):
+        store, folder = store_in(self)
+        given = made_up()
+        run(store, folder, given)
+        with sampling() as sample, forced_whole():
+            run(store, folder, given)
+        self.assertEqual(sample.call_count, 1)
+
+    def test_the_land_is_asked_in_batches(self):
+        store, folder = store_in(self)
+        given = made_up()
+        ingest(store, given)
+        land_ways.put(store, stage_of(given))
+        land = CountedLand(folder, given["land"])
+        with store.tx() as tx:
+            land_ways.decided(tx, land_ways.ways_on(tx, room_facts_fixture.world_of(given), land, {}), say=lambda _m: None)
+        self.assertTrue(land.batches)
+        self.assertGreater(max(land.batches), 1)
+
+    def test_the_rooms_are_decided_on_the_pool_and_a_run_that_decides_none_starts_no_pool_run(self):
+        store, folder = store_in(self)
+        given = made_up()
+        since = len(piece_runner.RUNS)
+        with on_workers(1):
+            woken = run(store, folder, given).woken
+        runs = pool_runs(since)
+        self.assertEqual(woken, set(given["rooms"]))
+        self.assertTrue(runs)
+        self.assertEqual(runs[0][1], len(woken))
+        self.assertEqual(run(store, folder, given).woken, set())
+        self.assertEqual(len(pool_runs(since)), len(runs))
 
     def test_a_run_with_nothing_edited_decides_no_room(self):
         self.assertEqual(self.edited(lambda given: None), set())

@@ -13,9 +13,10 @@ import unittest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 from bake.layout import baked_layout, land_layout  # noqa: E402
+from bake.shared import piece_runner  # noqa: E402
 from bake.tools import room_facts_fixture  # noqa: E402
 from bake.ways import land_ways, placed_ways, seat_pieces, seat_queue, way_heights, way_records  # noqa: E402
-from tests.test_way_trace import made_up, on_workers, run, stage_of, store_in  # noqa: E402
+from tests.test_way_trace import forced_whole, made_up, on_workers, pool_runs, reshaped, run, sampling, stage_of, store_in, with_other_point_token, without_checked  # noqa: E402
 
 
 def seat(store, folder, given, final=None):
@@ -58,7 +59,8 @@ class Seat(unittest.TestCase):
         self.assertTrue(all(end.get("ground") for own in held[seat_pieces.SEAT].values() for end in own.values()))
         self.assertEqual(held[seat_pieces.SEAT], whole[seat_pieces.SEAT])
         self.assertEqual(held[seat_pieces.HEIGHT], whole[seat_pieces.HEIGHT])
-        self.assertTrue(said[0].startswith("way records: 2 ends over the ground seated on the final land"))
+        self.assertTrue(any(line.startswith("piece runner: way_ends") for line in said))
+        self.assertTrue(any(line.startswith("way records: 2 ends over the ground seated on the final land") for line in said))
 
     def test_the_shells_records_are_not_changed(self):
         store, folder = store_in(self)
@@ -74,6 +76,20 @@ class Seat(unittest.TestCase):
 
 
 class OnlyEqualsWhole(unittest.TestCase):
+    def test_a_whole_run_over_kept_reads_of_an_older_shape_equals_a_fresh_run(self):
+        for shape in (without_checked, with_other_point_token):
+            with self.subTest(shape=shape.__name__):
+                store, folder = store_in(self)
+                given = made_up()
+                seat(store, folder, given)
+                reshaped(store, seat_pieces.READS, seat_pieces.BY, shape)
+                with forced_whole():
+                    made, _whole, _shell, _said = seat(store, folder, given)
+                self.assertEqual(made.woken, set(given["rooms"]))
+                fresh, fresh_folder = store_in(self)
+                seat(fresh, fresh_folder, given)
+                self.assertEqual(pieces(store), pieces(fresh))
+
     def edited(self, edit, final_only=False):
         store, folder = store_in(self)
         given = made_up()
@@ -89,6 +105,17 @@ class OnlyEqualsWhole(unittest.TestCase):
         self.assertEqual(held[seat_pieces.SEAT], whole[seat_pieces.SEAT])
         self.assertEqual(held[seat_pieces.HEIGHT], whole[seat_pieces.HEIGHT])
         return made.woken
+
+    def test_the_seat_samples_the_land_and_decides_on_the_pool(self):
+        store, folder = store_in(self)
+        given = made_up()
+        run(store, folder, given)
+        since = len(piece_runner.RUNS)
+        with sampling() as sample:
+            made, _whole, _shell, _said = seat(store, folder, given)
+            self.assertEqual(sample.call_count, 2)
+            self.assertTrue(any(token.startswith("land_at:") for token in sample.call_args.args[1]))
+        self.assertEqual(pool_runs(since)[-1][1], len(made.woken))
 
     def test_one_and_several_workers_put_equal_pieces(self):
         held = []
