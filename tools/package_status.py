@@ -36,8 +36,9 @@ QUEUE_ENDS = ('land.sh: first in the landing queue', 'land.sh: the landing queue
 STEP = re.compile(r'^== (\d\d:\d\d) (.*)$')
 LOG_IN_TEXT = re.compile(r'\(([\w.-]+\.log)\)')
 LANDED_FOLLOW = ('feed:', 'report:', 'next package:')
-NO_SLOT_FOLLOW = ('the queue is held;', 'the queue could NOT be held', 'next package:')
+NO_SLOT_FOLLOW = ('the queue is held;', 'the queue could NOT be held')
 FAILED_FOLLOW = ('next package:',)
+PRE_START = ('NOT STARTED', 'the queue:', 'batched:', '--allow-stale-tools:')
 # the logs a retry keeps (land_package.sh keep_log) and the step each run of them writes first: an attempt wrote that log
 WRITERS = {'land.log': 'land.sh --gate', 'preflight.log': 'preflight: tools/preflight.sh', 'publish.log': 'publish: tools/publish_pending.sh'}
 PHASE_LOG = {'merge': 'merge.log', 'sync': 'sync.log', 'specs': 'apply.log', 'found': 'found-run.log',
@@ -178,11 +179,14 @@ def parse_attempts(steps):
                            or (last['no_slot'] and text.startswith(NO_SLOT_FOLLOW))
                            or (last['failed'] and text.startswith(FAILED_FOLLOW)))
         ended = last and (last['failed'] or last['no_slot'] or last['landed']) and not follow
-        if not attempts or text.startswith('RESUME at ') or text.startswith('STARTED ') or ended:
+        starts = text.startswith('STARTED ') or text.startswith('RESUME at ')
+        if not attempts or ended or (starts and last['started']):
             attempts.append({'number': len(attempts) + 1, 'from': when, 'to': when, 'resumed_at': None, 'previous_stopped_in': None,
                              'merged': [], 'dropped': [], 'failed': None, 'no_slot': None, 'landed': None, 'feed_failed': None,
-                             'land_step': False, 'wrote': []})
+                             'feed_worked': False, 'started': False, 'land_step': False, 'wrote': []})
         a = attempts[-1]
+        if starts or not text.startswith(PRE_START):
+            a['started'] = True
         a['to'] = when
         a['wrote'].extend(log for log, marker in WRITERS.items() if text.startswith(marker) and log not in a['wrote'])
         m = re.match(r'RESUME at (\S+) (\S+); the failed run stopped in: (\S+)', text)
@@ -202,6 +206,9 @@ def parse_attempts(steps):
             a['landed'] = text.split()[1].rstrip(';')
         elif text.startswith('feed: failed'):
             a['feed_failed'] = text
+            a['feed_worked'] = False
+        elif text.startswith('feed: '):
+            a['feed_worked'] = True
     return attempts
 
 
@@ -291,7 +298,13 @@ def status(name, storage=None, jobs=None, slots=None, now=None):
     elif out['job'].startswith('RUNNING'):
         out['state'] = 'running'
     out['attempts'] = attempts
-    feed_failed = next((a['feed_failed'] for a in reversed(attempts) if a.get('feed_failed')), None)
+    feed_failed = None
+    for a in reversed(attempts):
+        if a['feed_worked']:
+            break
+        if a['feed_failed']:
+            feed_failed = a['feed_failed']
+            break
     if feed_failed:
         feed_log = os.path.join(folder, 'feed.log')
         out['feed'] = {'failed': feed_failed, 'log': feed_log if os.path.exists(feed_log) else None,
