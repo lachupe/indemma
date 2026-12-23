@@ -10,11 +10,12 @@ verification: {"scenario": "A miniature roof built before its rooms is measured 
 topic_plan: "self"
 fast_check: "a case in lids_ahead_smoke or lid_seat_smoke"
 deep_check: "tools/quick_gate.sh --landing"
-implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing"]
 stage: "in-progress"
 branch: "fix/1491-arrived-lids-1223"
 worktree: "mume3d-bf-tasks"
 assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-tasks", "branch": "fix/1491-arrived-lids-1223", "started": "2026-12-23T17:09:13Z"}
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing", "Opus worker of the Bugfixing session"]
+review: {"reviewer": "indemma-reviewer agent, fresh context, wrote none of it", "model": "opus", "day": "2026-12-23", "sha": "f850ae58f205", "verdict": "land", "check": ["lids_ahead_smoke"], "source": "<storage>/topics/bugfixing-1223/review-1491.md; review started by the Bugfixing session, which led the builder", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
 ---
 
 # FIX.1491 — On arrival a miniature's lids are measured only over the rooms that changed, so a roof built ahead can keep the default eave height
@@ -51,3 +52,14 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Independent review 2026-12-23 · f850ae58f205 · indemma-reviewer agent, fresh context, wrote none of it
+
+- reviewer: indemma-reviewer agent, fresh context, wrote none of it
+- model: opus
+- day: 2026-12-23
+- sha: f850ae58f205
+- verdict: land
+- check: lids_ahead_smoke
+- source: <storage>/topics/bugfixing-1223/review-1491.md; review started by the Bugfixing session, which led the builder
+- recorded_by: 8b106d6d-3a5f-5385-ba46-db3b17e390f5
