@@ -5,9 +5,14 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "Mapedits"
 request_id: "ff97811e37aa116e7485b14449fb887c"
 requested_at: "2026-12-01T22:05:34Z"
+implementers: ["920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedits"]
+stage: "in-progress"
+branch: "mapedit/me1223-all"
+worktree: "mume3d-me1223-opens"
+assignment: {"session": "920c6d17-8ad0-4929-8bcc-6df922eaad44", "name": "Mapedits", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-me1223-opens", "branch": "mapedit/me1223-all", "started": "2026-12-23T20:25:17Z"}
 ---
 
 # MAPEDIT.1343 — East is actually more or less mapped. It should be at least an instance entrance
