@@ -1,7 +1,7 @@
 ---
 id: "FIX.1380"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -10,10 +10,10 @@ verification: {"scenario": "Each listed command does what its help says; no # li
 topic_plan: "self"
 fast_check: "tests/command_engine_smoke.gd and tests/client_verbs_smoke.gd"
 deep_check: "quick_gate; a live session typing the listed lines"
-implementers: ["8cebbf57-8189-506f-ad28-233e17b8a30d", "Client", "mume-19"]
 landed: "89e996d09242 2026-12-22"
-stage: "live"
-stage_note: "Coordinator \u00b7 scenario \u00b7 Each listed command does what its help says; no # line reaches MUME"
+implementers: ["8cebbf57-8189-506f-ad28-233e17b8a30d", "Client", "mume-19"]
+review: {"reviewer": "Stabilize evidence review, Sonnet worker list 02", "model": "Claude Sonnet", "day": "2026-12-23", "sha": "53801977dd", "verdict": "land", "check": ["command_engine_smoke", "client_verbs_smoke"], "source": "storage/topics/stabilize-1223/verdicts-02.md; the named tests ran green on 53801977dd on 2026-12-23", "landed": "89e996d09242 2026-12-22", "topic": {}, "recorded_by": "unregistered"}
+closed: "2026-12-23"
 ---
 
 # FIX.1380 — Client language: commands and rules that did other than written (review 2026-12-21)
@@ -63,3 +63,14 @@ Blockers / unverified: not played on a live character
 ## Independent review 2026-12-21
 
 Added by the review: a value in #aim was read as commands too; a layer option matched a prefix (#gag -charm made a character gag on m); a line that became a # line after its variables were filled in was sent; #export could write over a script; #var -core could write a value that reads back as rules. All fixed on the branch with tests. command_engine_smoke fails 29 checks on main's sources.
+
+## Independent review 2026-12-23 · 53801977dd · Stabilize evidence review, Sonnet worker list 02
+
+- reviewer: Stabilize evidence review, Sonnet worker list 02
+- model: Claude Sonnet
+- day: 2026-12-23
+- sha: 53801977dd
+- verdict: land
+- check: command_engine_smoke, client_verbs_smoke
+- source: storage/topics/stabilize-1223/verdicts-02.md; the named tests ran green on 53801977dd on 2026-12-23
+- recorded_by: unregistered
