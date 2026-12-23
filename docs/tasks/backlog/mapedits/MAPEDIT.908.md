@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.908"
 kind: "mapedit"
-status: "needs-decision"
+status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -9,7 +9,6 @@ owner: "unassigned"
 request_id: "8fc9c4d98febae48f4cbc7f7b9316a6d"
 requested_at: "2026-11-17T13:44:09Z"
 implementers: ["997e6c1d-8d96-4914-9164-2685af0e3db0", "mapedit-908"]
-blocked_on: "user"
 ---
 
 # MAPEDIT.908 — west is not yet marked as exit? A door? A door archway? May be even add text stating where it leads?
