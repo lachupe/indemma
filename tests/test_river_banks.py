@@ -12,6 +12,7 @@ import numpy as np
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 from bake.planes import planes_faces as pf  # noqa: E402
+from bake.planes import tile_documents
 
 # a river bending left on the points' (i, j) axes: east along j 20, then turning to run towards larger j ("south" on the grid)
 BEND = [((0.0, 20.0), (20.0, 20.0)), ((20.0, 20.0), (34.0, 34.0)), ((34.0, 34.0), (34.0, 60.0))]
@@ -65,7 +66,7 @@ class Records(unittest.TestCase):
         bars[39:42, int((1.5 + 0.5) * 8) + 1:int((2.5 + 0.5) * 8) - 1] = True
         game = {"reg_ids": ["1", "2", "3"], "klass": {"1": "natural", "2": "natural", "3": "water"},
                 "rooms": {"1": {"rect": (3.5, 4.5, 1.0, 1.0)}, "2": {"rect": (1.5, 4.5, 1.0, 1.0)}, "3": {"rect": (4.5, 4.5, 1.0, 1.0)}}}
-        records = pf.bank_records(game, cut, bars, (0, 0), box)
+        records = tile_documents.bank_records(game, cut, bars, (0, 0), box)
         self.assertEqual(records.get("1"), {"e": "cut"})
         self.assertEqual(records.get("2"), {"s": "bar"})
         self.assertNotIn("3", records, "a room of water has no bank record of its own")
