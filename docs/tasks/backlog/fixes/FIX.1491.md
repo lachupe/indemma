@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 verification: {"scenario": "A miniature roof built before its rooms is measured once they stand, also when they were not in the changed list"}
 topic_plan: "self"
 fast_check: "a case in lids_ahead_smoke or lid_seat_smoke"
 deep_check: "tools/quick_gate.sh --landing"
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing"]
+stage: "in-progress"
+branch: "fix/1491-1494-1450-client-1223"
+worktree: "mume3d-bf-tasks"
+assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-tasks", "branch": "fix/1491-1494-1450-client-1223", "started": "2026-12-23T16:59:20Z"}
 ---
 
 # FIX.1491 — On arrival a miniature's lids are measured only over the rooms that changed, so a roof built ahead can keep the default eave height
