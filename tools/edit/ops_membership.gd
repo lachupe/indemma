@@ -550,17 +550,22 @@ static func positions_in(ops: GeometryOps, id: StringName, rooms: Array[String],
 		var cell: Vector3i = RectIndex.authored_cell(ops.layout, room)
 		var base: Vector3i = stacked.get(room, ops.layout.mmapper_cell(room))
 		SpaceSchema.put_place(after, str(id), {} if cell == base else {"at": [cell.x, cell.y, cell.z], "was": [base.x, base.y, base.z]})
-		SpaceSchema.drop_world_lines(after)
+		drop_world_lines(after)
 		after = ops.tidy(room, after)
 		if not OverlayIO.same(before, after):
 			changed[room] = [before, after]
 	return changed
 
+static func drop_world_lines(entry: Dictionary) -> void:
+	entry.erase("position")
+	if entry.get("size") is Dictionary and SpaceSchema.size_frame(entry).is_empty():
+		entry.erase("size")
+
 static func leaving_world(ops: GeometryOps, rooms: Array[String], changed: Dictionary[String, Array] = {}) -> Dictionary[String, Array]:
 	for room: String in rooms:
 		var before: Dictionary = changed[room][0] if changed.has(room) else ops.overlay.room_entry(room)
 		var after: Dictionary = (changed[room][1] if changed.has(room) else before).duplicate(true)
-		SpaceSchema.drop_world_lines(after)
+		drop_world_lines(after)
 		after = ops.tidy(room, after)
 		if not OverlayIO.same(before, after):
 			changed[room] = [before, after]
