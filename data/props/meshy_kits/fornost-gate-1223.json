@@ -1,0 +1,115 @@
+{
+ "_comment": "The palisade gate of Fornost (room 3902), 2026-12-23 (the user: \"you did not forget that the gate has to open?\"; FEAT.633). Part pictures by Tripo page / GPT Image 2.5 from keep/meshy/fornost-gate-1223/2026-12-23-fornost-gate.md (whole-gate choice C, old stone footings); models by Meshy image-to-3D, meshy-t2.5 smart topology, meshy-n1 paint, 15 credits each. Tower, walkway, leaf, palisade and cabin are Meshy's (walkway and leaf repaired in Blender: repair/gateall.py), the frame is made in Blender from the leaf's own parts. `height` stands each model at the metres of the trial assembly, so the assembly (data/props/gate_assembly.json) is positions only, every scale 1. The leaf is the LEFT leaf, hinge edge at -X; the right leaf is the same model mirrored. Installed unplaced; finished smooth at 1024, never decimated.",
+ "kit": "fornost-gate-1223",
+ "culture": "general",
+ "dest": "assets/props/meshy-fornost-gate",
+ "piece_prefix": "fg1223_",
+ "texture": 1024,
+ "angle": 30,
+ "weld": true,
+ "provenance": {
+  "id": "meshy-fornost-gate-1223",
+  "name": "Meshy AI: the palisade gate of Fornost (2026-12-23)",
+  "author": "generated with Meshy AI (meshy.ai) on the user's paid subscription through its REST API, image-to-3D (meshy-t2.5, meshy-n1) from pictures made with Tripo and GPT Image 2.5 from Indemma's prompts; the frame made in Blender from the leaf",
+  "url": "https://www.meshy.ai",
+  "license": "Meshy terms: output of a paid plan belongs to the subscriber (licence: the user checks before publication)",
+  "attribution_required": false,
+  "imported_formats": [
+   "glb",
+   "png"
+  ],
+  "added": "2026-12-23",
+  "notes": [
+   "105 credits (2026-12-23): 7 x meshy-t2.5 (15), five kept and two rejected; jobs keep/meshy/fornost-gate-1223 (tower 01a2a04d-65e2-7614-b871-88993ab031ea, walkway 01a2a04f-cd09-77f7-8802-cd512b7f98aa, leaf 01a2a04e-6a5c-7404-b820-71ba14687fcb, palisade 01a2a04e-7356-7733-89a0-492c914c94be, cabin 01a2a04e-7e83-746e-89f0-726f4e58757f).",
+   "The frame is made in Blender, no credits."
+  ]
+ },
+ "items": {
+  "1": {
+   "target": [
+    {
+     "none": "installed 2026-12-23 for the palisade gate of room 3902 (data/props/gate_assembly.json, FEAT.633); placing on the walls branch later"
+    }
+   ],
+   "name": "Gate_Tower",
+   "piece": "tower",
+   "what": "a tall square timber watch tower of dark logs with a roofed platform, one of the pair that flank Fornost's palisade gate (9 m tall, about 2.9 m square)",
+   "source_file": {"path": "fornost-gate-1223/models/tower.glb", "name": "tower.glb", "md5": "9c1fb4b167e86de1000244855b052215", "time": "2026-12-23T00:30:02Z", "bytes": 6354380},
+   "tris": 5428,
+   "metallic": 0,
+   "height": 8.997,
+   "class": "building"
+  },
+  "2": {
+   "target": [
+    {
+     "none": "installed 2026-12-23 for the palisade gate of room 3902 (data/props/gate_assembly.json, FEAT.633); placing on the walls branch later"
+    }
+   ],
+   "name": "Gate_Walkway",
+   "piece": "walkway",
+   "what": "a timber walkway beam with a plank deck and a rail that spans the gate between its two towers (6.5 m long, 2.3 m deep); one stray spike cut, repaired",
+   "source_file": {"path": "fornost-gate-1223/models/walkway.glb", "name": "walkway.glb", "md5": "4c8df4ddc5fb3e6de0bb34de7a5ae627", "time": "2026-12-23T00:32:58Z", "bytes": 5818836},
+   "tris": 2895,
+   "metallic": 0,
+   "height": 1.333
+  },
+  "3": {
+   "target": [
+    {
+     "none": "installed 2026-12-23 for the palisade gate of room 3902 (data/props/gate_assembly.json, FEAT.633); placing on the walls branch later"
+    }
+   ],
+   "name": "Gate_Leaf",
+   "piece": "leaf",
+   "what": "the left leaf of the double gate: heavy dark planks with iron bands, hinge sleeves on its -X edge, a dark board set inside to close the gaps (2.8 m wide, 4.9 m tall); the right leaf is this model mirrored",
+   "source_file": {"path": "fornost-gate-1223/models/leaf.glb", "name": "leaf.glb", "md5": "843dccb127d18578bb5f1bb98013b9fb", "time": "2026-12-23T00:32:57Z", "bytes": 6165912},
+   "tris": 2853,
+   "metallic": 0,
+   "height": 4.898
+  },
+  "4": {
+   "target": [
+    {
+     "none": "installed 2026-12-23 for the palisade gate of room 3902 (data/props/gate_assembly.json, FEAT.633); placing on the walls branch later"
+    }
+   ],
+   "name": "Gate_Palisade",
+   "piece": "palisade",
+   "what": "one run of the heavy sharpened log palisade wall beside the gate (about 7.9 m long, 5 m tall, 1 m thick)",
+   "source_file": {"path": "fornost-gate-1223/models/palisade.glb", "name": "palisade.glb", "md5": "a096186f062ed043d2888428e3097d04", "time": "2026-12-23T00:31:18Z", "bytes": 6035068},
+   "tris": 3004,
+   "metallic": 0,
+   "height": 5.0
+  },
+  "5": {
+   "target": [
+    {
+     "none": "installed 2026-12-23 for the palisade gate of room 3902 (data/props/gate_assembly.json, FEAT.633); placing on the walls branch later"
+    }
+   ],
+   "name": "Gate_Guard_Cabin",
+   "piece": "cabin",
+   "what": "the guard cabin beside the gate, rough timber with a roof and a door on its +X side (3.4 m tall, about 3.6 wide, 3.2 deep)",
+   "source_file": {"path": "fornost-gate-1223/models/cabin.glb", "name": "cabin.glb", "md5": "ee032ad616acfea442709dc0bcd25f09", "time": "2026-12-23T00:31:19Z", "bytes": 5946808},
+   "tris": 5689,
+   "metallic": 0,
+   "height": 3.399,
+   "class": "building"
+  },
+  "6": {
+   "target": [
+    {
+     "none": "installed 2026-12-23 for the palisade gate of room 3902 (data/props/gate_assembly.json, FEAT.633); placing on the walls branch later"
+    }
+   ],
+   "name": "Gate_Frame",
+   "piece": "frame",
+   "what": "the gate's frame: two posts, a head beam, a stop strip behind each hinge gap and iron plates, made in Blender from the leaf's own timber and hinge plates (6.8 m wide, 5.4 m tall); origin the middle of the opening at ground level",
+   "source_file": {"path": "fornost-gate-1223/models/frame.glb", "name": "frame.glb", "md5": "5b43f7618e065cff8bccf39cbbba4d47", "time": "2026-12-23T08:03:06Z", "bytes": 6088224},
+   "tris": 1020,
+   "metallic": 0,
+   "height": 5.39
+  }
+ }
+}

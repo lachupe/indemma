@@ -260,6 +260,8 @@ class TheWallAcrossTheWay(unittest.TestCase):
                     self.assertAlmostEqual(got["reach"][0], into, places=2)
                     self.assertLessEqual(got["near"], got["reach"][0] + 0.001, "the leaf does not stand out of the wall")
 
+RING = {"of": "ring", "path": "wall.glb", "scale": 2.0, "width": 5.0, "height": 6.0, "foot": -0.25, "shade": 2, "turned": True, "span": [-3.0, 0.0]}
+
 
 class SetWallsWritesTheCover(unittest.TestCase):
     def doc(self):
@@ -298,6 +300,29 @@ class SetWallsWritesTheCover(unittest.TestCase):
         with self.assertRaises(ValueError):
             way_records.set_walls(doc, {key: {"faces": {"b": {"wall": "kit", "depth": 0.6, "cover": {"of": "kit", "family": "worked", "kit": "", "reach": [0.7, 0.7]}}},
                                               "hinge": "a"}})
+
+
+    def closed_by(self, cover, secret):
+        doc, key = self.doc()
+        doc["sides"]["rows"][key]["faces"]["a"]["secret"] = secret
+        way_records.set_walls(doc, {key: {"faces": {f: {"wall": "kit", "depth": 0.6, "cover": cover} for f in "ab"}, "hinge": "a"}})
+        return [doc["sides"]["rows"][key]["faces"][f]["cover"] for f in "ab"]
+
+    def test_a_ring_wall_closes_a_secret_way_for_both_its_faces(self):
+        self.assertEqual(self.closed_by(RING, True), [RING, RING])
+        with self.assertRaises(ValueError):
+            self.closed_by(RING, False)
+
+    def test_a_ring_cover_without_size_or_depth_is_refused(self):
+        for wrong in ({"scale": 0.0}, {"width": 0.0}, {"height": -1.0}, {"span": [0.0, -3.0]}):
+            with self.assertRaises(ValueError, msg=wrong):
+                self.closed_by(dict(RING, **wrong), True)
+
+    def test_a_ring_cover_with_a_bay_that_is_no_kit_wall_is_refused(self):
+        bay = {"of": "kit", "family": "worked", "kit": "", "reach": [0.5, 0.15], "width": 4.0, "height": 4.15}
+        self.assertTrue(way_records.cover_ok(dict(RING, bay=bay), "kit"))
+        for wrong in (dict(bay, of="leaf"), dict(bay, reach=[0.5]), dict(bay, width=0.0), {"of": "kit"}, 3):
+            self.assertFalse(way_records.cover_ok(dict(RING, bay=wrong), "kit"), wrong)
 
 
 if __name__ == "__main__":

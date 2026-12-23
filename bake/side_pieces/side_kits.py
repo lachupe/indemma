@@ -71,6 +71,7 @@ PLAIN = "kit_plain"
 ROLES = ("kit_wall", "kit_seam", "kit_post", "kit_door", "kit_mouth", PLAIN, LINING)
 TILED = (KIT, LINING, PLAIN)
 BOX = "box"
+CUT = "cut"
 WAY_ROLES = {"gate": "kit_door", "gate_open": "kit_door", "gate_rock": "kit_mouth"}
 ROOT = "res://assets/%s.glb"
 HERE = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -108,7 +109,12 @@ TABLE: dict = {}
 _BOXES: dict = {}
 READ = None
 PROPS: dict = {}
-CRESTS = {"earth": ("low_walls/earth-wall-crest", 1.2, 1.0)}
+ELVEN_LOW = "elven_low"
+CRESTS = {"earth": ("low_walls/earth-wall-crest", 1.2, 1.0),
+          "rivendell_rail": ("../house_parts/rivendell/balustrade-run", 1.0, 1.0),
+          "havens_rail": ("../house_parts/grey_havens/balustrade-run", 1.0, 1.0),
+          ELVEN_LOW: ("low_walls/low-wall-elven", 1.0, 1.0)}
+RAILS = frozenset(CRESTS) - {"earth"}
 PROPS.update({wall_kits.kit_file(file): depth for file, _, depth in list(bl.PIECES.values()) + list(CRESTS.values())})
 
 
@@ -157,6 +163,24 @@ def _first_mesh_box(doc):
 
 def mesh_name(file, mirror=False):
     return "kit:%s%s" % (file, ":m" if mirror else "")
+
+
+def cut_name(file, cut):
+    return "kit:%s:%s:%.3f:%.3f" % (file, CUT, *cut)
+
+
+def cut_of(made):
+    kind, _, window = made.partition(":")
+    if kind != CUT:
+        return None
+    wide, low = window.split(":")
+    return float(wide), float(low)
+
+
+def cut_box(file, cut):
+    lo, hi = box(file)
+    wide, low = cut
+    return (-wide / 2.0, 0.0, lo[2]), (wide / 2.0, hi[1] - lo[1] - low, hi[2])
 
 
 def lining_name(file):
@@ -435,7 +459,7 @@ def seat(pieces, ground):
     under = np.asarray(ground.at(x[:, None] + t * np.cos(yaw)[:, None], y[:, None] + t * np.sin(yaw)[:, None]), float).min(axis=1)
     drawn = 0
     for p, low in zip(ps, under):
-        if p.z > low:
+        if p.z > low and not getattr(p, "held_up", False):
             p.h, p.z = p.h + p.z - float(low), round(float(low), 3)
             drawn += 1
     for key in sorted(pieces):
@@ -733,6 +757,10 @@ def own_module(module, face, key, side):
     raise NoKit("FIX.793 T2: the %s face of edge %s is worked with no kit, no look and no stated dungeon (KitFace.room_kit())" % (side, key))
 
 
+def draws_details(face):
+    return float((TABLE.get(face["kit"]) or {}).get("share", 1.0)) > 0.0
+
+
 def front_module(rec, face, u, length):
     bays = (TABLE.get(face["kit"]) or {}).get("front") if rec.get("front") else None
     return {"wall": WALL, "wall_detail": DETAIL}[bays[int(min(u, length - u) // SEGMENT) % len(bays)]] if bays else ""
@@ -817,7 +845,7 @@ def modules(P, g, rec, ground, gaps=(), split=frozenset(), ceded=()):
             if faces[face].get("rock_behind"):
                 continue
             rng = random.Random(sc.seed_of(g.key, face, i))
-            module = DETAIL if slot == WALL and not (hewn and rock[face]) and rng.random() < DETAIL_SHARE else slot
+            module = DETAIL if slot == WALL and not (hewn and rock[face]) and rng.random() < DETAIL_SHARE and draws_details(faces[face]) else slot
             module = front_module(rec, faces[face], u, g.L) or module if slot == WALL else module
             chosen.append((k, face, rng, module, file_of(module, faces[face], g.key, face, i)))
         if not chosen:
@@ -858,12 +886,19 @@ def modules(P, g, rec, ground, gaps=(), split=frozenset(), ceded=()):
     return out
 
 
+def railed(face):
+    """Whether edge face `face` (`kit_a`, `kit_b`) carries a balustrade or an elven town's low wall (`crest`, set by kit_face.py and
+    side_compose.low_town_walls(): one of RAILS): the closed side is that run (parapet()), so no town course
+    (side_compose.town_courses()) and no low ring (city_ring.plan()) stands on it."""
+    return (face or {}).get("crest") in RAILS
+
+
 def parapet(P, g, faces, look, yaw, low, ground, gaps=()):
     """FIX.441: a wall top's parapet (`low` over the floor, KitFace.PARAPET_LOW): ONE plain course of the face's wall stone
     ("kit:<file>:box", role kit_plain, as side_frames.plank_pieces() lays), standing on the higher floor, never a room-high module; the spans
     other rooms' ways cross (`gaps` [(centre, half width)]) left clear. A battlement room's outer side (face a's `battlement` run, FEAT.322,
-    bake/side_pieces/battlements.py) is its merlon run instead, an earth wall top's (a face's `crest`, KitFace.EARTH_CREST, FIX.212) its turf
-    crest: run()."""
+    bake/side_pieces/battlements.py) is its merlon run instead, a face's `crest` (CRESTS: an earth wall top's
+    turf, FIX.212, a balustrade, an elven town's low wall) its own: run()."""
     if faces["a"].get("battlement") == bl.RUN:
         file, high, _ = bl.piece_of(faces["a"].get("kit"), False)
         return run(P, g, file, min(high, bl.MOST), look, yaw, ground, gaps, "battlement")
@@ -893,8 +928,8 @@ def spans_of(g, gaps):
 
 
 def run(P, g, file, high, look, yaw, ground, gaps, seed):
-    """FEAT.322: a battlement room's outer side, the merlon run of its look (bake/side_pieces/battlements.py piece_of()), or an earth wall top's turf
-    crest (CRESTS, FIX.212): an installed model, drawn in its own colours, `high` tall (PROPS), laid corner to corner in modules of about the
+    """FEAT.322: a battlement room's outer side, the merlon run of its look (bake/side_pieces/battlements.py piece_of()), or a face's crest (CRESTS: an
+    earth wall top's turf, FIX.212, a balustrade, an elven town's low wall): an installed model, drawn in its own colours, `high` tall (PROPS), laid corner to corner in modules of about the
     model's length, each stretch the ways leave filled whole, standing on the walk's floor (the higher floor over a drop)."""
     file = wall_kits.kit_file(file)
     length = bounds(file)[0]
@@ -1057,6 +1092,36 @@ def seams(P, g, ground, looks, face_yaw, laid=("a", "b")):
     return out
 
 
+def meet_runs(sides, geos, pieces):
+    """Close the corners of the crest runs (run(): each centred on its side's line, from corner to corner): where two sides' runs of one height end at one
+    corner square to each other, the run along x goes on half the other's depth and fills the corner square, the run along y ends against it. A
+    corner where more runs meet has one going straight through and is closed already. Returns how many corners it closed."""
+    ends = {}
+    for key, ps in pieces.items():
+        crest = (sides.get(key) or {}).get("faces") and next((f["crest"] for f in sides[key]["faces"].values() if f.get("crest")), "")
+        if not crest:
+            continue
+        g, mesh = geos[key], mesh_name(wall_kits.kit_file(CRESTS[crest][0]))
+        for p in ps:
+            for sign, u in ((-1.0, 0.0), (1.0, g.L)):
+                if p.mesh == mesh and abs(p.u + sign * p.wr - u) < 0.02:
+                    x, y = g.xy(u, 0.0)
+                    ends.setdefault((round(x, 1), round(y, 1), round(p.z, 1)), []).append((g, p, sign))
+    closed = 0
+    for corner in sorted(ends):
+        met = ends[corner]
+        if len(met) != 2 or abs(met[0][0].dx * met[1][0].dx + met[0][0].dy * met[1][0].dy) > 0.1:
+            continue
+        deep = [abs(box(p.mesh[4:])[1][2] - box(p.mesh[4:])[0][2]) * p.deep for _, p, _ in met]
+        for (g, p, sign), across in zip(met, reversed(deep), strict=True):
+            more = across / 2.0 if abs(g.dx) > abs(g.dy) else -across / 2.0
+            p.u += sign * more / 2.0
+            p.wr, p.ar = p.wr + more / 2.0, p.ar + more / 2.0
+            p.x, p.y = g.xy(p.u, p.v)
+        closed += 1
+    return closed
+
+
 def lay_posts(P, sides, geos, ground, index, pieces, by_kind, by_role, counts, scales=None, given=None):
     """One post at each corner of the laid kit sides whose side kit has one (MapRoomView.build_end_posts(): the elven pillar, the dwarven pier, the
     mannish one), once a corner and storey however many sides meet there: the first kit by name of those sides, on the first of them by key.
@@ -1152,9 +1217,15 @@ def table(kit_meshes):
             if file.startswith(LOOK):
                 meshes[name]["look"], meshes[name]["piece"] = file[len(LOOK):].split("/", 1)
             continue
+        cut = cut_of(mirror)
+        if cut:
+            lo, hi = cut_box(file, cut)
+            meshes[name] = {"path": ROOT % file, "width": round(hi[0] - lo[0], 3), "height": round(hi[1] - lo[1], 3), "depth": PROPS[file],
+                            "mirror": False, "own": [1.0, 1.0, 1.0], CUT: cut[1]}
+            continue
         if file in PROPS:
             width, height = bounds(file)[:2]
-            meshes[name] = {"path": ROOT % file, "width": width, "height": height, "depth": PROPS[file], "mirror": False, "own": [1.0, 1.0, 1.0]}
+            meshes[name] = {"path": ROOT % file, "width": width, "height": height, "depth": PROPS[file], "mirror": mirror == "m", "own": [1.0, 1.0, 1.0]}
             continue
         width, height = bounds(file)[:2]
         facts = {"path": "" if file.startswith(LOOK) else ROOT % file, "width": width, "height": height, "depth": module_depth(file), "mirror": mirror == "m"}

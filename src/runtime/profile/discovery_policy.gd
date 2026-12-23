@@ -196,7 +196,7 @@ func discovering() -> bool:
 	return enabled
 
 static func face_conceals(face: Dictionary) -> bool:
-	return TypedRead.flag(face, "secret") and TypedRead.flag(face, "covered")
+	return WayRecords.conceals(face)
 
 static func face_shows(face: Dictionary) -> bool:
 	return TypedRead.flag(face, "exit") and not face_conceals(face)
@@ -235,7 +235,7 @@ func _follow_houses(map: MapCatalogue, plans: Dictionary) -> void:
 	var whole := not is_same(plans, _standing_plans) or _standing_map < configured_at
 	var asked: Dictionary[String, bool] = {}
 	if whole:
-		_beside = BuildingIndex.houses_by_room(sights)
+		_beside = TypedRead.dict(plans, "heard")
 		for house: String in sights:
 			asked[house] = true
 	else:
@@ -251,10 +251,10 @@ func _follow_houses(map: MapCatalogue, plans: Dictionary) -> void:
 	var next: Dictionary[String, String] = {}
 	if not whole:
 		next = _standing.duplicate()
-	var houses := TypedRead.dict(plans, "crowns")
+	var houses := TypedRead.dict(plans, "houses")
 	for house: String in asked:
-		var stands := TypedRead.arr(sights, house).any(func(room: String) -> bool: return map.drawn(room))
-		for room: String in TypedRead.arr(TypedRead.dict(houses, house), "rooms"):
+		var stands := HouseReach.stands(map, plans, house)
+		for room: String in TypedRead.arr(houses, house):
 			if stands:
 				next[room] = house
 			else:
@@ -388,11 +388,11 @@ func way_in_known(map: MapCatalogue, space: StringName) -> bool:
 	var from: String = str(front.get("room", ""))
 	if from.is_empty() or not map.rooms.has(from):
 		return TypedRead.arr(map.layout.space(space), "members").any(func(id: String) -> bool: return visited.has(id))
-	if not visited.has(from):
+	if not visited.has(from) and not HouseReach.place_seen(map, space):
 		return false
-	if SpaceRead.house_model(map.layout, space):
-		return true
 	var direction: String = str(front["dir"])
+	if SpaceRead.house_model(map.layout, space) and (BakedRooms.sky(map, from) == BakedRooms.OPEN or not way_unknown(map, from, direction)):
+		return true
 	if direction.is_empty():
 		return false
 	var to: String = str(front["to"])

@@ -197,6 +197,17 @@ class Lone(unittest.TestCase):
         self.assertIsNone(sk.lone_face(world, dict(way, b="far", key="far|c:west"), way=True))
 
 
+class CutPiece(unittest.TestCase):
+    def test_a_cut_piece_keeps_the_models_own_size_in_what_is_left(self):
+        with mock.patch.object(sk, "box", return_value=([-2.0, 0.5, -0.6], [3.0, 4.5, 0.7])), mock.patch.dict(sk.PROPS, {"props/a/Wall": 2.0}):
+            name = sk.cut_name("props/a/Wall", (3.0, 1.25))
+            facts = sk.table([name])["meshes"][name]
+            lo, hi = sk.cut_box("props/a/Wall", sk.cut_of(name.split(":", 2)[2]))
+        self.assertEqual((lo, hi), ((-1.5, 0.0, -0.6), (1.5, 2.75, 0.7)))
+        self.assertEqual((facts["width"], facts["height"], facts["cut"], facts["depth"]), (3.0, 2.75, 1.25, 2.0))
+        self.assertIsNone(sk.cut_of(sk.LINED))
+
+
 class Laid(unittest.TestCase):
     def test_a_kit_side_is_four_modules_each_lined_on_its_other_face_and_no_land_course(self):
         composed, result = laid(*cave_map(), ground_of(lambda X, Y: np.full(X.shape, 10.0)))
@@ -498,6 +509,15 @@ class Buildings(unittest.TestCase):
         self.assertNotIn("front", sk.record(pw.make_world(rooms), inner))
         self.assertTrue(sk.record(pw.make_world(rooms), edges[0])["front"])
 
+    def test_a_kit_with_no_share_of_details_lays_them_only_on_a_front(self):
+        rooms, edges = house_map("elven_house")
+        detail = wall_kits.kit_file(KIT_TABLE["elven_house"]["files"]["wall_detail"])
+        for share, some in ((0.0, False), (0.35, True)):
+            table = dict(KIT_TABLE, elven_house=dict(KIT_TABLE["elven_house"], front=[], share=share))
+            sk.use({"edges": [], "kit_table": table})
+            _, result = self.flat((rooms, edges))
+            self.assertEqual(any(p.mesh[4:].partition(":")[0] == detail for ps in result["pieces"].values() for p in ps), some, share)
+
     def test_a_stone_side_between_open_rooms_is_a_field_wall(self):
         rooms = {"f": room(0, 0), "g": room(1, 0)}
         edges = [closed("f", "east", "g", "west", kit_a=stone(), kit_b=stone())] + [closed(r, s) for r in rooms for s in ("north", "south")]
@@ -580,6 +600,24 @@ class Drops(unittest.TestCase):
                     self.assertAlmostEqual(p.z + p.h, min(7.0, lifted + sk.TIER_SINK), msg=floor)
             beside, = [p for p in pieces["k"] if p.u == 2.0]
             self.assertAlmostEqual(beside.z + beside.h, 9.0)
+
+    def test_only_a_course_closure_above_its_opening_keeps_its_foot_over_the_ground(self):
+        from types import SimpleNamespace
+
+        class Flat:
+            def at(self, X, Y):
+                return np.full(np.shape(X), 5.0)
+
+        def module(z, h, lift, held, u=6.0):
+            p = SimpleNamespace(role=sk.KIT, u=u, x=u, y=0.0, yaw=0.0, wr=0.9, r=0.01, z=z, h=h, lift=lift)
+            p.held_up = held
+            return p
+
+        grounded, closure = module(6.5, 2.0, 0.01, False, u=3.0), module(7.6, 4.3, 0.01, True, u=9.0)
+        pieces = {"k": [grounded, closure]}
+        sk.seat(pieces, Flat())
+        self.assertEqual((round(grounded.z, 2), round(grounded.h, 2)), (5.0, 3.5))
+        self.assertEqual((round(closure.z, 2), round(closure.h, 2)), (7.6, 4.3))
 
     def test_a_cave_up_a_cliff_lays_and_holds_t1(self):
         ground = ground_of(lambda X, Y: np.where(X > 16.0 * 0.5, 22.0, 10.0))     # the cave's cell, east of the line x = 8, stands 12 higher

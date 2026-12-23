@@ -1,6 +1,6 @@
 """The land stages' small inputs as store pieces (FEAT.517): relief (1r), reading facts (2), and the settle input the land stages
 make from the 3l and 3r pieces (bake/room_rules/settle_input.py). Each kind has one registered recipe writer that survives begin()'s orphan
-drop, puts are read-on-write with stale removals, and steps 5 and 7 declare every store kind they read.
+drop, puts are read-on-write with stale removals, and steps 5h and 5 declare every store kind they read.
 
     python3 -m unittest tests.test_small_inputs_pieces
 """
@@ -73,6 +73,8 @@ class SmallInputsPieces(unittest.TestCase):
         self.assertEqual(recipe.RELEASE_STEPS["2"].writes, (("store", "fact"), ("store", "facts.code")))
         self.assertNotIn("4", recipe.RELEASE_STEPS)
         for kind in (step_pieces.TERRAIN_FACT, step_pieces.TERRAIN_FACT_AREA, step_pieces.RELIEF, step_pieces.FACT) + settle_input.KINDS:
+            self.assertIn(("store", kind), recipe.RELEASE_STEPS[recipe.HEIGHTS_STEP].reads, kind)
+        for kind in (step_pieces.FACT,) + settle_input.KINDS:
             self.assertIn(("store", kind), recipe.RELEASE_STEPS[recipe.LAND_STEP].reads, kind)
 
     def put_settle_inputs(self, natural="HILLS"):
@@ -140,30 +142,25 @@ class SmallInputsPieces(unittest.TestCase):
                 knowledge.load_relief("hills", {"mume:1": "1"}, rooms)
 
     def test_story_cache_base_parts_moves_when_the_settle_input_moves(self):
-        import argparse
         from unittest import mock
         from bake.room_rules.room_facts.catalogue import Catalogue
         from bake.shared import story_cache
-        args = argparse.Namespace(story_passes=2, no_settle=False, map="map")
         with mock.patch.dict(os.environ, {"MUME_BAKE_STORE": self.path}), \
                 mock.patch.object(Catalogue, "read", return_value=self.catalogue()):
             self.put_settle_inputs("HILLS")
-            first = story_cache.base_parts(args, {}, settle=settle_input.document("map", self.path))
+            first = story_cache.base_parts(2, {}, settle_input.document("map", self.path), {})
             self.put_settle_inputs("FIELD")
-            second = story_cache.base_parts(args, {}, settle=settle_input.document("map", self.path))
+            second = story_cache.base_parts(2, {}, settle_input.document("map", self.path), {})
             self.assertNotEqual(first, second)
 
-    def test_readings_and_world_bake_refuse_missing_or_unrun_store_pieces(self):
-        import argparse
+    def test_readings_and_the_land_refuse_missing_or_unrun_store_pieces(self):
         from unittest import mock
-        from bake.land import readings
-        from bake import world_bake
+        from bake.land import read_stage, readings
         with mock.patch.dict(os.environ, {"MUME_BAKE_STORE": self.path}):
             with self.assertRaisesRegex(SystemExit, "step 2"):
                 readings.read_reading_facts("map")
             with self.assertRaisesRegex(SystemExit, "step 3l"):
-                world_bake.settle_of(argparse.Namespace(no_settle=False, map="map"))
-            self.assertIsNone(world_bake.settle_of(argparse.Namespace(no_settle=True)))
+                read_stage.settle_of("map")
         with mock.patch.dict(os.environ, {"MUME_BAKE_STORE": self.path + ".missing"}):
             with self.assertRaisesRegex(SystemExit, "step 2"):
                 readings.read_reading_facts("map")

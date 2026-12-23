@@ -30,6 +30,7 @@ func run() -> void:
 			and not SpaceIds.hand_owned(odd, "a", {}), "a value that is no entry says nothing: %s" % [odd])
 	check_displays()
 	check_literals()
+	check_ring_course()
 	end_test(0)
 
 func check_displays() -> void:
@@ -74,3 +75,45 @@ func scan(folder: String, others: Dictionary, found: Array[String]) -> void:
 			if code.contains("\"rejected\"") and (code.contains("state") or code.contains("== \"rejected\"")):
 				found.append(path.get_file())
 				break
+
+
+func check_ring_course() -> void:
+	var good: Dictionary = {"parts": [{"kind": "stone", "points": [[0.0, 0.0], [0.0, 1.0], [1.0, 1.0], [1.0, 0.0], [0.0, 0.0]], "reason": "quoted"}],
+		"towers": [{"at": [1.0, 1.0], "reason": "stated"}]}
+	check(OverlaySchema.valid_ring_course(good), "a closed square ring course is valid")
+	var stone: Dictionary = {"kind": "stone", "points": [[1.0, 1.0], [1.0, 0.0], [0.0, 0.0]], "reason": "quoted"}
+	var logs: Dictionary = {"kind": "palisade", "points": [[0.0, 1.0], [1.0, 1.0]], "reason": "quoted", "assembly": "log-gate", "beyond": "space:ruins"}
+	var cliff: Dictionary = {"kind": "open", "points": [[0.0, 0.0], [0.0, 1.0]], "reason": "quoted", "rise": 91.0}
+	check(OverlaySchema.valid_ring_course({"parts": [stone, logs, cliff]}), "a course with a palisade's gate and a cliff's rise is valid")
+	for wrong: Array in [[logs, "assembly", null], [logs, "assembly", ""], [logs, "beyond", "ruins"], [cliff, "rise", 0.0], [cliff, "beyond", "space:ruins"]]:
+		var part: Dictionary = (wrong[0] as Dictionary).duplicate()
+		part[wrong[1]] = wrong[2]
+		check(not OverlaySchema.valid_ring_course({"parts": [stone, part if wrong[0] == logs else logs, part if wrong[0] == cliff else cliff]}),
+				"a course part with %s %s is refused" % [wrong[1], wrong[2]])
+	for bad: Variant in [
+		null, [],
+		{"parts": []},
+		{"parts": [{"kind": "stone", "points": [[0.0, 0.0]], "reason": "quoted"}]},
+		{"parts": [{"kind": "wood", "points": [[0.0, 0.0], [1.0, 0.0], [1.0, 1.0], [0.0, 1.0], [0.0, 0.0]], "reason": "r"}]},
+		{"parts": [{"kind": "stone", "points": [[0.0, 0.0], [1.0, 1.0], [0.0, 0.0]], "reason": "r"}]},
+		{"parts": [{"kind": "stone", "points": [[0.0, 0.0], [1.0, 0.0]], "reason": "r"}]},
+		{"parts": [{"kind": "stone", "points": [[0.0, 0.0], [0.0, 1.0], [1.0, 1.0], [1.0, 0.0], [0.0, 0.0]], "reason": "r"}],
+			"towers": [{"at": [0.0, 0.0], "reason": ""}]},
+	]:
+		check(not OverlaySchema.valid_ring_course(bad), "a bad ring course is refused: %s" % [bad])
+	check_open_ring_course(good)
+
+
+func check_open_ring_course(closed: Dictionary) -> void:
+	var reach: Dictionary = {"kind": "stone", "assembly": "white-gate", "points": [[0.0, 0.0], [0.0, 1.0], [1.0, 1.0]], "reason": "quoted"}
+	var open: Dictionary = {"open": true, "parts": [reach]}
+	check(OverlaySchema.valid_ring_course(open), "an open course with a gate assembly of stone is valid")
+	check(OverlaySchema.valid_ring_courses([closed, open]), "a town may state several courses")
+	for bad: Variant in [null, [], closed, [closed, null]]:
+		check(not OverlaySchema.valid_ring_courses(bad), "a bad list of courses is refused: %s" % [bad])
+	var back: Dictionary = reach.duplicate()
+	back["points"] = [[1.0, 1.0], [0.0, 1.0], [0.0, 0.0]]
+	var round_about: Dictionary = {"kind": "stone", "points": [[0.0, 0.0], [1.0, 0.0], [1.0, 1.0], [0.0, 1.0], [0.0, 0.0]], "reason": "quoted"}
+	for bad: Dictionary in [{"parts": [reach]}, {"open": false, "parts": [reach]}, {"open": true, "parts": closed["parts"]},
+			{"open": true, "parts": [back]}, {"parts": [round_about]}]:
+		check(not OverlaySchema.valid_ring_course(bad), "a course that does not close as it says, or is walked the wrong way round, is refused: %s" % [bad])

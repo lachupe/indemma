@@ -13,6 +13,7 @@ from bake.side_pieces import battlements as bl
 from bake.coarse_plan import plan_world as pw
 from bake.shared.grid import CELL_UNITS as CELL
 from bake.side_pieces import side_compose as sc
+from bake.side_pieces import side_fallen
 from bake.side_pieces import side_kits as sk
 from bake.side_pieces import side_pieces as sp
 from tests.test_side_kits import closed, covered, ground_of, stone
@@ -54,6 +55,16 @@ class Rule(unittest.TestCase):
     def test_a_lower_room_not_named_as_the_places_inside_is_outside(self):
         world, edges = fort(yard="Before the Gates")
         self.assertEqual([bl.side_of(world, e, "a") for e in edges], [bl.RUN, bl.RUN])
+
+
+    def test_a_kit_that_stands_in_for_a_people_in_a_place_has_the_peoples_run_and_ruin(self):
+        placed = [(people, kit) for stands in wall_kits.part("places").values() for people, kit in stands.items()]
+        self.assertTrue(placed)
+        for people, kit in placed:
+            for ruined in (False, True):
+                self.assertEqual(bl.piece_of(kit, ruined), bl.piece_of(people, ruined), (kit, ruined))
+            edges = [{"key": "k", "kit_a": {"kit": held}} for held in (kit, people)]
+            self.assertEqual(*[side_fallen.ruin_makes([e]) for e in edges])
 
 
 class Laid(unittest.TestCase):
@@ -100,6 +111,34 @@ class EarthCrest(unittest.TestCase):
             self.assertLess(covered(ps, CELL), 0.05, key)
         for rule in ("T0", "T1", "T9"):
             self.assertEqual(result["failures"][rule], [], rule)
+
+    def test_a_rail_crest_is_its_kits_balustrade_from_corner_to_corner(self):
+        from bake.edges import kit_face
+        rails = [str(row["rail"]) for row in wall_kits.kits().values() if row.get("rail")]
+        self.assertTrue(rails)
+        for rail in rails:
+            world, edges = fort(name="Balcony", storey=1)
+            edges = [dict(e, kit_a=dict(stone(kit="elven"), low=kit_face.RAIL_LOW, crest=rail)) for e in edges]
+            result = laid(world, edges)
+            for key in ("w:north|", "w:south|"):
+                ps = result["pieces"].get(key) or []
+                self.assertEqual({p.mesh for p in ps}, {"kit:" + wall_kits.kit_file(sk.CRESTS[rail][0])}, key)
+                self.assertTrue(all(p.h <= kit_face.RAIL_LOW + 1e-6 for p in ps), key)
+                self.assertLess(covered(ps, CELL), 0.05, key)
+            for rule in ("T0", "T1", "T9"):
+                self.assertEqual(result["failures"][rule], [], (rail, rule))
+
+    def test_two_crest_runs_that_meet_at_a_corner_close_it_without_crossing(self):
+        world, _ = fort(name="Balcony", storey=1)
+        walk = dict(stone(kit="elven"), low=1.0, crest=sk.ELVEN_LOW)
+        sides = {side: "w:%s|" % side for side in ("north", "east", "south", "west")}
+        result = laid(world, [closed("w", side, kit_a=walk) for side in sides])
+        for side, key in sides.items():
+            g, ps = result["geos"][key], result["pieces"][key]
+            deep = abs(sk.box(ps[0].mesh[4:])[1][2] - sk.box(ps[0].mesh[4:])[0][2]) * ps[0].deep
+            past = deep / 2.0 if side in ("north", "south") else -deep / 2.0
+            self.assertAlmostEqual(min(p.u - p.wr for p in ps), -past, delta=0.02, msg=key)
+            self.assertAlmostEqual(max(p.u + p.wr for p in ps), g.L + past, delta=0.02, msg=key)
 
     def test_every_crest_model_is_installed(self):
         import os

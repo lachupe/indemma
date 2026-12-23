@@ -33,7 +33,7 @@ func sync_spaces(holding: Dictionary[String, bool], defer: bool = false) -> void
 		var root: LocalSpaceRoot = space_roots.get(space)
 		if root == null and resting_spaces.has(space):
 			root = wake_space(space)
-		var signature: int = drawn_signature(space) if miniature and policy.enabled else 0
+		var signature: int = space_signature(space, miniature, policy)
 		var rebuilt: bool = false
 		if root != null and root.drawn_signature != signature:
 			window.remove_child(root)
@@ -241,7 +241,7 @@ func flush_resting_spaces() -> void:
 
 func note_spaces_ahead(id: String, frame: StringName, storey: int) -> void:
 	var layout: MapLayout = window.catalogue.layout
-	var by_room: Dictionary = SpaceRead.spaces_held_by(layout, frame)["by_room"]
+	var index: Dictionary = SpaceRead.spaces_held_by(layout, frame)
 	var here: bool = frame == window.active_frame and storey == window.drawn_storey
 	var kept: Dictionary = {}
 	if not here:
@@ -250,7 +250,7 @@ func note_spaces_ahead(id: String, frame: StringName, storey: int) -> void:
 			return
 		kept = entry.state.space_roots
 	var keys: Array[StringName] = []
-	for space: StringName in by_room.get(id, []):
+	for space: StringName in spaces_held_with(id, index):
 		if DiscoveryPolicy.of(window.catalogue).space_streamed(window.catalogue, space):
 			keys.append(space)
 	var doors: Dictionary = layout.side_models_of(id)
@@ -286,6 +286,9 @@ func build_space_ahead(at_once: bool = false) -> bool:
 	while not spaces_ahead.is_empty():
 		var next: Array = spaces_ahead.pop_front()
 		var key: StringName = next[0]
+		if not at_once and not window.warmer.shell_ready(key):
+			spaces_ahead.append(next)
+			return false
 		var frame: StringName = next[1]
 		var storey: int = next[2]
 		var layout: MapLayout = window.catalogue.layout
@@ -313,7 +316,7 @@ func build_space_ahead(at_once: bool = false) -> bool:
 			var miniature: bool = layout.miniature_space(key)
 			root = LocalSpaceRoot.new()
 			root.window = window
-			root.drawn_signature = drawn_signature(key) if miniature and DiscoveryPolicy.of(window.catalogue).enabled else 0
+			root.drawn_signature = space_signature(key, miniature, DiscoveryPolicy.of(window.catalogue))
 			root.visible = false
 			window.add_child(root)
 			root.configure(window.catalogue, window.overlay, key, window.buildings, window.origin, frame)
@@ -358,7 +361,7 @@ func build_next(space: StringName) -> void:
 
 func _build_waiting(space: StringName) -> void:
 	var miniature: bool = window.catalogue.layout.miniature_space(space)
-	var root: LocalSpaceRoot = build_space(space, drawn_signature(space) if miniature and DiscoveryPolicy.of(window.catalogue).enabled else 0)
+	var root: LocalSpaceRoot = build_space(space, space_signature(space, miniature, DiscoveryPolicy.of(window.catalogue)))
 	root.follow(window.current)
 
 var _none_ready_frame: int = -1
@@ -410,13 +413,21 @@ func lidded_roots() -> Dictionary:
 			whole[space] = space_roots[space]
 	return whole
 
+func spaces_held_with(room: String, index: Dictionary) -> Array[StringName]:
+	var held: Array[StringName] = []
+	held.assign(TypedRead.arr(TypedRead.dict(index, "by_room"), room))
+	if window.catalogue.discovering():
+		for space: StringName in HouseReach.places_beside(window.catalogue, room):
+			if TypedRead.dict(index, "order").has(space):
+				held.append(space)
+	return held
+
 func held_spaces(holding: Dictionary[String, bool], frame: StringName = window.active_frame) -> Array[StringName]:
 	var index: Dictionary = SpaceRead.spaces_held_by(window.catalogue.layout, frame)
-	var by_room: Dictionary = index["by_room"]
 	var order: Dictionary = index["order"]
 	var found: Dictionary[StringName, bool] = {}
 	for room: String in holding:
-		for space: StringName in by_room.get(room, []):
+		for space: StringName in spaces_held_with(room, index):
 			found[space] = true
 	var held: Array[StringName] = []
 	for space: StringName in found:
@@ -424,6 +435,11 @@ func held_spaces(holding: Dictionary[String, bool], frame: StringName = window.a
 			held.append(space)
 	held.sort_custom(func(a: StringName, b: StringName) -> bool: return int(order[a]) < int(order[b]))
 	return held
+
+func space_signature(space: StringName, miniature: bool, policy: DiscoveryPolicy) -> int:
+	var legend: bool = SpaceSchema.legend_house(window.catalogue.layout.space(space))
+	return drawn_signature(space) if policy.enabled and (miniature or legend) else 0
+
 
 func drawn_signature(space: StringName) -> int:
 	var layout: MapLayout = window.catalogue.layout
@@ -437,6 +453,12 @@ func drawn_signature(space: StringName) -> int:
 			parts.append(room)
 		elif houses.has(room):
 			parts.append("outside " + room)
+	var record: Dictionary = layout.space(space)
+	if SpaceSchema.legend_house(record):
+		var entrance: String = SpaceSchema.front_into(record)
+		for side: String in Grid.SIDES:
+			parts.append("%s=%d" % [side, int(WayRecords.side_concealed(window.catalogue, entrance, side))])
+		parts.append("shut=%d" % int(window.catalogue.house_shut(SpaceRead.members_of(layout, space))))
 	return hash("|".join(parts))
 
 func resync_spaces() -> void:

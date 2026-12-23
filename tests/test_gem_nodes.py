@@ -80,7 +80,7 @@ def solve(rooms, spaces, rows, prior=lambda x, y: 10.0, statements=None, keep=No
             json.dump({"statements": statements or []}, handle)
         tale = story.story_begin(rooms, body | set(nodes), left_out, path, stand_in=stand_in)
     height, neighbours, _report, solved = room_heights(rooms, settings(), prior, (body | set(nodes)) - left_out, frozenset(), None, None, None,
-                                                       stand_in)
+                                                       gem_nodes.seen_table(rooms, [i for i in rooms if i not in left_out], stand_in))
     story.story_enforce(tale, rooms, height, neighbours, solved, {}, body, left_out)
     if keep is not None:
         keep["nodes"] = {b: dict(r) for b, r in nodes.items()}

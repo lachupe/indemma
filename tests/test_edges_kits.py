@@ -5,13 +5,13 @@ from unittest import mock
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT]
-from bake.room_rules import wall_kits  # noqa: E402
+from bake.room_rules import wall_kits, wall_packs  # noqa: E402
 from bake.edges import kit_face  # noqa: E402
 from bake.room_rules.room_facts.catalogue import SIDES  # noqa: E402
 from tests.test_edges_doors import PAIR, way, world  # noqa: E402
 
 KITS = {
-    "schema": 1, "roofed": {"hall": "hall_roofed"}, "varied_share": 0.5, "windows": {}, "solid_for_art": [], "whole_files": "../whole/", "leaves": {}, "look_leaves": {},
+    "schema": 1, "roofed": {"hall": "hall_roofed"}, "places": {}, "varied_share": 0.5, "windows": {}, "solid_for_art": [], "whole_files": "../whole/", "leaves": {}, "look_leaves": {},
     "packs": {"natural": "rockpack", "worked": "hallpack"},
     "way_files": {"gate": "arch", "gate_open": "arch-open", "gate_rock": "arch-rock"},
     "look_gates": {"clear_half": 1.25, "clear_top": 3.0, "depth": 0.5, "models": {}},
@@ -117,7 +117,7 @@ class OneWallASide(MadeUpKits):
         step = world({**OPEN_PAIR, "3": {}}, PAIR, terrain="INDOORS", said={"1": "Cold earthen walls."})
         patches = {"1": {"masonry": "natural", "materials": {"walls": "earth", "how": {"walls": "desc"}}},
                    "2": {"masonry": "worked"}, "3": {"masonry": "natural"}}
-        with mock.patch.object(step, "resolve", side_effect=patches.get), mock.patch.object(kit_face, "available", return_value=True), \
+        with mock.patch.object(step, "resolve", side_effect=patches.get), mock.patch.object(wall_packs, "available", return_value=True), \
                 mock.patch.object(kit_face.room_wear, "chosen", return_value="3"), \
                 mock.patch.object(kit_face.boundary, "boundary", return_value={"kind": "stone"}):
             tunnel = kit_face.room_face(step, "1", 2, False)
@@ -128,10 +128,48 @@ class OneWallASide(MadeUpKits):
         self.assertTrue(tunnel["inner"])
         self.assertEqual(tunnel["family"], "natural")
 
+    def railed_side(self, words, places, beside=(), hand=None, terrain="CITY", at="east"):
+        table = dict(KITS, places=places, kits=dict(KITS["kits"], white={"base": "worked", "files": {}, "rail": "vines"}))
+        patch = dict({"masonry": "worked", "wall_kit": "hall"}, **({"side_kinds": hand} if hand else {}))
+        step = world({"1": {}, "2": {}}, beside, terrain=terrain, said={"1": words})
+        with mock.patch.object(wall_kits, "table", return_value=table), mock.patch.object(step, "resolve", return_value=patch), \
+                mock.patch.object(kit_face, "available", return_value=True), \
+                mock.patch.object(kit_face.boundary, "boundary", return_value={"kind": "stone"}):
+            got = kit_face.room_face(step, "1", SIDES.index(at), False)
+        return got.get("low"), got.get("crest")
+
+    def test_an_open_side_wears_the_rail_of_its_places_kit(self):
+        here = {"": {"hall_roofed": "white"}}
+        self.assertEqual(self.railed_side("A balcony over the falls.", here), (kit_face.RAIL_LOW, "vines"))
+        for said, places, beside in (("A quiet court.", here, ()), ("A balcony over the falls.", {}, ()), ("A balcony over the falls.", {"": {}}, ()),
+                                     ("An iron railing runs round the balcony.", here, ()), ("A balcony over the falls.", here, PAIR)):
+            with self.subTest(said=said, places=places, beside=beside):
+                self.assertEqual(self.railed_side(said, places, beside), (None, None))
+
+    def test_a_hands_railing_stands_on_its_own_side_whatever_the_words_or_the_roof_say(self):
+        hand = {"east": {"kind": "railing", "make": "ivy"}}
+        for said, terrain in (("An iron railing runs round the balcony.", "CITY"), ("A quiet hall.", "INDOORS")):
+            with self.subTest(said=said, terrain=terrain):
+                self.assertEqual(self.railed_side(said, {}, hand=hand, terrain=terrain), (kit_face.RAIL_LOW, "ivy"))
+                self.assertEqual(self.railed_side(said, {}, hand=hand, terrain=terrain, at="west"), (None, None))
+        self.assertEqual(self.railed_side("A balcony over the falls.", {"": {"hall_roofed": "white"}}, hand=hand), (kit_face.RAIL_LOW, "ivy"))
+
+    def test_a_hands_low_parapet_is_the_low_wall_on_its_own_side_only(self):
+        hand = {"east": {"kind": "parapet", "height": "low"}}
+        self.assertEqual(self.railed_side("A quiet street.", {}, hand=hand), (kit_face.PARAPET_LOW, None))
+        self.assertEqual(self.railed_side("A quiet street.", {}, hand=hand, at="west"), (None, None))
+        self.assertEqual(self.railed_side("A quiet street.", {}, hand={"east": {"kind": "parapet"}}), (None, None))
+
+    def test_a_roofed_face_reads_another_owners_kit_as_its_own_place_wears_it(self):
+        for places, wanted in (({"hall_roofed": "white"}, "white"), ({}, "hall_roofed")):
+            mine = face(roofed=True, **stands(places=places))
+            kit_face.read_owner(mine, face(kit="hall"), False)
+            self.assertEqual(mine["kit"], wanted)
+
     def side_by_a_cave(self, hall, cave, hall_terrain="INDOORS"):
         step = world(OPEN_PAIR, PAIR, terrain=hall_terrain)
         patches = {"1": hall, "2": cave}
-        with mock.patch.object(step, "resolve", side_effect=patches.get), mock.patch.object(kit_face, "available", return_value=True), \
+        with mock.patch.object(step, "resolve", side_effect=patches.get), mock.patch.object(wall_packs, "available", return_value=True), \
                 mock.patch.object(step.layout, "frame_of", return_value="space:under"), \
                 mock.patch.object(kit_face.p, "in_rock", side_effect=lambda held, rid: rid == "2"), \
                 mock.patch.object(kit_face.boundary, "boundary", return_value={"kind": "stone"}):

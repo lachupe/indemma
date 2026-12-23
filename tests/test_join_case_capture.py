@@ -14,7 +14,7 @@ sys.path[:0] = [ROOT, os.path.join(ROOT, "tools")]
 
 from bake.planes import planes_faces_stage as stage  # noqa: E402
 from bake.planes import planes_join  # noqa: E402
-from bake.shared import manifest  # noqa: E402
+from bake.shared import manifest, reads  # noqa: E402
 from bake.shared.world_io import WorldFolder  # noqa: E402
 
 KNOB = "MUME_BAKE_JOIN_CASE"
@@ -78,27 +78,36 @@ class TheKnob(unittest.TestCase):
             os.environ[KNOB] = ""
             self.assertIsNone(stage.join_case_folder())
 
-    def test_set_it_names_the_folder_new_or_empty(self):
+    def test_set_it_makes_the_new_folder(self):
         with tempfile.TemporaryDirectory() as root, mock.patch.dict(os.environ):
             os.environ[KNOB] = os.path.join(root, "new")
             self.assertEqual(stage.join_case_folder(), os.path.join(root, "new"))
-            os.makedirs(os.path.join(root, "empty"))
-            os.environ[KNOB] = os.path.join(root, "empty")
-            self.assertEqual(stage.join_case_folder(), os.path.join(root, "empty"))
+            self.assertEqual(os.listdir(root), ["new"])
 
-    def test_a_folder_that_holds_files_is_refused(self):
+    def test_a_folder_that_stands_is_refused(self):
         with tempfile.TemporaryDirectory() as root, mock.patch.dict(os.environ):
-            with open(os.path.join(root, "old.json"), "w") as handle:
-                handle.write("{}")
             os.environ[KNOB] = root
             with self.assertRaises(ValueError):
                 stage.join_case_folder()
 
 
+def new_case(root):
+    with mock.patch.dict(os.environ, {KNOB: os.path.join(root, "case")}):
+        return stage.join_case_folder()
+
+
 class TheCase(unittest.TestCase):
+    def test_the_recording_reads_nothing_beside_the_held_folder(self):
+        with tempfile.TemporaryDirectory() as root:
+            folder = held_world(root)
+            with reads.recording() as recorded:
+                stage.write_join_case(new_case(root), folder, made_up_args())
+            inside = os.path.join(root, "world")
+            self.assertEqual([path for _kind, path in recorded.rows() if path.startswith(root) and path != inside and not path.startswith(inside + os.sep)], [])
+
     def test_the_case_holds_the_folder_as_the_join_finds_it_and_the_arguments(self):
         with tempfile.TemporaryDirectory() as root:
-            folder, case = held_world(root), os.path.join(root, "case")
+            folder, case = held_world(root), new_case(root)
             args = made_up_args({"store": object()})
             names = stage.write_join_case(case, folder, args)
             self.assertEqual(sorted(names), sorted(os.listdir(case)))
@@ -116,7 +125,7 @@ class TheCase(unittest.TestCase):
         with tempfile.TemporaryDirectory() as root:
             folder = held_world(root)
             before = {name: folder.read_bytes(name) for name in ("world.json", "water.json")}
-            stage.write_join_case(os.path.join(root, "case"), folder, made_up_args())
+            stage.write_join_case(new_case(root), folder, made_up_args())
             self.assertEqual({name: folder.read_bytes(name) for name in before}, before)
             self.assertFalse(folder.exists("going.bin"))
             folder.write_bytes("water.json", b"later")
@@ -125,7 +134,7 @@ class TheCase(unittest.TestCase):
 
     def test_the_case_is_copies_not_links(self):
         with tempfile.TemporaryDirectory() as root:
-            folder, case = held_world(root), os.path.join(root, "case")
+            folder, case = held_world(root), new_case(root)
             stage.write_join_case(case, folder, made_up_args())
             for name in ("world.json", "water.json"):
                 self.assertFalse(os.path.samefile(os.path.join(case, name), folder.path(name)))

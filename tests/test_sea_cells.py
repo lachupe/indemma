@@ -5,8 +5,8 @@ import numpy as np
 
 from bake.edge_land.land_cells import LandCells
 from bake.land.sea import sea_mask
-from bake.planes.planes_context import WorldKeep
-from bake.planes.planes_faces import _map_reach_rooms, load_sea
+from bake.planes import tile_documents
+from bake.planes.planes_faces import load_sea
 from bake.shared import sea_cells
 from bake.shared.grid import FINE
 from bake.shared.world_io import WorldFolder
@@ -67,7 +67,7 @@ class SeaMaskReaders(unittest.TestCase):
 
     def test_true_sea_and_land_cell_answers_differ_at_coasts_and_lakes(self):
         land = LandCells(self.world)
-        mask = load_sea(WorldKeep(self.folder))
+        mask = load_sea(self.folder)
         _, _, side_sea = side_kinds.read_water(self.folder)
         for x, y, touches_sea, sea_or_lake in [(-2, 5, True, False), (-1, 4, False, True)]:
             with self.subTest(cell=(x, y)):
@@ -82,12 +82,13 @@ class SeaMaskReaders(unittest.TestCase):
             "lake": {"cx": -1, "cy": 4},
             "off_tile": {"cx": 0, "cy": 5},
         }
-        reach = {"id": 2, "rooms": list(rooms)}
-        room_reaches = {"coast": 1, "lake": 1}
-        mask = load_sea(WorldKeep(self.folder))
+        reach = {"rooms": list(rooms), "level": 1.0}
+        water = {"reaches": [{"id": 1, "level": 0.0}], "rooms": {"coast": 1, "lake": 1}, "steps": []}
+        mask = load_sea(self.folder)
         core = (0, 2 * FINE, 0, 2 * FINE)
-        _map_reach_rooms(reach, rooms, room_reaches, core, BOX, mask, PER)
-        self.assertEqual(room_reaches, {"coast": 1, "unassigned": 2, "lake": 2})
+        res = {"win": core, "core": core, "game": {"rooms": rooms, "water": {"_reaches": [reach]}}}
+        tile_documents.add_reaches(water, {"reaches": tile_documents._reaches(res, np.zeros((core[1], core[3]), int), BOX, mask, PER)})
+        self.assertEqual(water["rooms"], {"coast": 1, "unassigned": 2, "lake": 2})
 
     def test_frame_uses_cell_contact_for_water_kind(self):
         self.world.dump("water.json", {"reaches": [{"kind": "lake", "rooms": ["lake"]}]})

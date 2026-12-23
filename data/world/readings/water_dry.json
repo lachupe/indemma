@@ -1,0 +1,33 @@
+{
+ "_comment": "FIX.1347: the rooms MUME calls water whose own words say they are dry, each read by hand (docs/tasks FIX.1347 lists the rooms that were read and left water). `ground` land: laid as the land beside it; bed: a river's dry bed. tools/readings_water.py copies them into data/overlays/readings_water.json and refuses a quote the room does not hold.",
+ "rooms": {
+  "mume:6671087": {
+   "ground": "land",
+   "quote": "You see a grassy peninsula, extending into the waters of the Hoarwell."
+  },
+  "mume:9480270": {
+   "ground": "bed",
+   "quote": "this place must once have been a ford when the river was in full flow"
+  },
+  "mume:1338331": {
+   "ground": "land",
+   "quote": "a small shelf of dry land arcs around the waters"
+  },
+  "mume:1030757": {
+   "ground": "land",
+   "quote": "the river used to go through these fields at some point leaving behind a low, flat area"
+  },
+  "mume:14057167": {
+   "ground": "land",
+   "quote": "Rising above the calm surface of the surrounding water, this small island is covered with thick, green grass."
+  },
+  "mume:5250091": {
+   "ground": "land",
+   "quote": "Rising above the water of the Glanduin Delta, this piece of land is covered with short green grass."
+  },
+  "mume:15702703": {
+   "ground": "land",
+   "quote": "this little bank is formed of packed dirt, probably the result of a land shift"
+  }
+ }
+}

@@ -125,9 +125,12 @@ ring's one kind (a hand's word, the edge table's palisade ring, the area's state
 rooms' words; a town whose words name none has no ring); `plan()` finds the outline, the sides past which the ground is outside the
 town's rooms (flooded from the border, so a yard the town encloses is inside), and the exceptions, each from the room's words or the
 edge table's stated facts (a pier's, quay's or ship's room, the sea or the water named on that side, a side open by `open_by`, water on
-the line, a way into a place of the town); `lay()` stands the kind's modules 2.2 out of the outline (clear of a roof's eaves) (stone 6 m, a ruin where the words
-say the wall is broken, the village palisade), the runs meeting where the ring turns outwards, a tower there on a stone ring, a gate
-where the town's way leaves (the course's own opening, a palisaded settlement's own gate, or the gate tower of a side that
+the line, a way into a place of the town); `lay()` stands the kind's modules 2.2 out of the outline (clear of a roof's eaves) (stone 6 m, or the wall and tower of the drawn gem's
+curtain kit at its height when that kit's wall is not the ring's stone module, as Fornost's pale ashlar at 4.5 m; a ruin where the
+words say the wall is broken; the village palisade, also on a stone ring side whose way's leaf is `palisade_gate`), the runs meeting
+where the ring turns outwards, a tower there on a stone ring, a gate where the town's way leaves (the course's own opening, a palisaded
+settlement's own gate, the ring_gates town gate of a palisade-gate leaf, the kit's gate piece where the portal piece is `gate`, or the
+gate tower of a side that
 `bake/shared/gate_tower.py` `GATES` names: Tharbad's north gate, MAPEDIT.1522), any other way's corridor left clear. A gate tower stands at
 its model's own size (30.83 wide, 23.94 deep, 17.5 high) with its passage along the way. Its middle lies `gate_tower.SEAT` = 10.17 m behind the
 gate's line, in the room that holds it: that room stands one cell out before the town's wall, so the wall's line is a cell less 2.2 m
@@ -145,7 +148,9 @@ are the side's own: an open street's side gets the ring in place of FIX.530's ro
 ring behind it; a way the city keeps has its flanks under `ring:town/<room>#n`. Deleted: the rectangle palisade ring
 (`side_frames.ring_pieces()`), the stated town wall as the game's own builders' side (`side_city.own_keys()`'s wall branch,
 `LowWallRun`'s `town_wall` and its tower). A hedge, fence or low-wall town keeps the course `side_compose.town_courses()` lays; the ring
-counts it. side_pieces.bin's header carries `ring` ({key: [kind, why no ring, gate, laid]}); `bake/tools/place_walls_census.py` holds it
+counts it. A closed side with a balustrade of its kit (`side_kits.railed()`) gets that balustrade instead, no course and no such ring (`why` `rail`).
+The low wall of an elven town (its rooms' people, `culture`) is no course of field stones but its own make, `low-wall-elven`: `side_compose.low_town_walls()` gives those sides that run,
+and where the ring has a low-wall line of its own it stands the same model. Any other people's low wall is the drystone course. side_pieces.bin's header carries `ring` ({key: [kind, why no ring, gate, laid]}); `bake/tools/place_walls_census.py` holds it
 (`ring_missing`, `ring_inner`, `ring_on_exception`, `gate_missing`, a miniature's `exit_bare`: 0 each, `tests/place_walls_ratchet.json`)
 and `tests/test_city_ring.py` holds the rules and that no other file lays a town's wall. Since FIX.536 (the user, 2026-11-15: "It is in general always a ring, except for exceptions: piers, harbours, ferries, places where
 descriptions literally state, that there is some opening and exit out") every town, village and camp has a ring: the words choose only
@@ -153,6 +158,53 @@ its kind, with a default by what the place is (a city and a dwarven place stone,
 its low wall, any other village or camp a palisade); a hedge, fence or low-wall ring is the side pass's course of that kind on the
 ring's line, behind buildings too; the exceptions are only a pier's, quay's, harbour's, ferry's or ship's room, a side open by a stated
 reason and a side whose own sentence states a way out (the header's `ring_towns`, the census's `town_no_ring`).
+A town's ring may state its courses in a hand row on its space: `ring_course` in `data/overlays/layout_hand.json`
+(`bake/inputs/ring_course.py`) is a list of courses, each with the corner points of its stone wall and palisade line and its open sides, in the frame's cells, each
+part with the reason quoted from the rooms, and any extra towers. A course is walked with the town on the right, so the way out is on the left; both
+validators refuse the other way round. It closes, or says `open: true`: the wall then ends at the water or at a house, as each of the Grey Havens' two
+cities does. A city's wall runs straight: a course follows the rooms' outline only where a gate or a room that names the wall
+pins it, and level open ground lies between it and the rooms further in. `city_ring.py` lays that course in straight runs in place of the outline
+round the rooms: each wall stands with its inner face on the course line and its thickness outward, towers stand outside the corners
+where two wall runs meet and at the stated towers, the ashlar pieces are scaled evenly so their walk stands at `CITY_WALL_HEIGHT`
+(bake/shared/grid.py) above the town floor, with the sink and the model's breastwork taken into account in `city_wall_scale()` and
+towers higher in proportion (a model's walk is measured in its glb, `WALL_WALK` in `city_ring.py`); the kit's gate arch stands at its
+kit size. A palisade part names its `assembly`, and a stone part may (without one it is the town's own wall kit), a row of the table `data/props/gate_assembly.json` (read by name by `bake/inputs/gate_assembly.py` alone, each row checked
+strictly), which states the
+wall (piece, run length, how runs are turned), joint and tower pieces, the gate's frame, towers and walkway, its opening and its two hung leaves. The wall runs from both ends of the part to the
+gate's towers in whole runs at its own scale, the last run cut to length; where no way crosses, it runs through. A wall whose runs are turned
+(`handed`: every other run mirrored, or mirrored right of the gate) or jointed is never cut: a side or a gate that whole runs do not fit stops the bake. A
+mirrored run is the kit mesh `:m`. The assembly's `joint` piece stands before every so many joints, none within 3 m of a tower or a gate; its
+`tower` stands on the wall's middle line at the outer corners (at the inner ones too with `corners` `all`), and at an open course's end, set inward by half its
+width, unless the wall ends at a room. A tower the rooms name where the assembly gives none, as at an inner corner, is stated in the course's `towers`.
+An upper room lays no rail on a side where such a wall tops out above its floor (`city_ring.rail_on_course_wall()`): the wall is its barrier. A covered way whose gate's gap one run cannot close stops the bake. A part whose line is
+also the edge of another space names that space as `beyond`, and `city_ring.py` lays the same wall and gate in both spaces' own draws,
+since the game draws one space at a time. A way through
+the course is judged on each face's own room words by the existing secret rule (`door_look.described_openly()`, `way_sides` `cover`):
+the wall across it stands as its found gate or opening with the wall closed above to full height, and a covered way gets its own cover
+(`side_pieces.cover_of()`, `way_records` `face.cover`, `of` `ring`) while it is unknown. The closure above and the cover are the wall's
+own model at the wall's one scale, cut to their place (`side_kits.cut_name()`, `WayObject.cut_to_window()`), never a piece scaled
+apart in width, height and depth. Where the room at the way has a kit wall of its own with a gap there (3855), the gap is closed with
+that kit's own wall behind the ring's cover (the cover's `bay`, `side_pieces.own_bays()`), so the inner wall shows no niche. The cover of a stone gate fills the wall's whole depth, flush with both its faces; the cover of a
+palisade gate is one whole run of the same log wall, in line, height and depth with the runs beside it. Both faces of the
+way carry the same cover in the same place while either is unfound. No tower, height or stone marks it, and found or with Discovery off the cover goes and
+the arch and its opening show. A
+stone course names its gate's face, its hinge and its opening and lays ONE frame: the way record has no `gate_towers` pair beside the
+course's gate, both faces name the city's frame, and the leaf hangs in the city's gate, never in the fence of the frame across. A
+palisade gate stands in both spaces: the way record carries its leaves as `leaf.hung` with a stand for each face, `WayObject.hang_own_gate()`
+hangs both as the way's `Door` in the room the player is in, they turn into the town, and no way marker stands in the opening. Course pieces are anchored by `shown_with()` only to a town room a player reaches without a secret way (`course_reachable()`),
+never to a room Discovery can hide or by a way's name. `city_ring.check_course()` stops the bake when a stated course crosses a
+room, a home cell or a way. The ground inside the course and under its walls and towers to their whole depth belongs to the town:
+`frame_land.make()` levels it at the town's floor with a short bank outside down to the land, open and dry, with grass and rubble
+cover (`course_ground()`, `cover_ground()`), leaving rock and shell cells inside as they are. Where a way leaves through a gate of an assembly, the first row of
+land points past the room's side, across the opening and under the arch, wears the gate room's own ground and not the town's grass
+(`gate_strips()`). An open course encloses nothing: only the strip under its
+wall and on both its sides is levelled, at the floor of the rooms beside it, never water; where it ends in the sea a stated rock of the coast
+(`frame_sides_hand.json` `rocks`) is its foot. A course part stated `open` with a
+`rise` is a cliff of that height: `course_cliffs()` raises the land outward from the foot of the rooms beside the whole stretch along a
+wandering line, its ends run on past the course as falling rock that reaches the ground before the first room beyond, and the palisade
+ends at it. A cave the shell draws under it keeps the hill whole while the ground is shown; while the cave's storey is shown the whole hill over it
+is the shell's rock (`shell_plane()`, `FrameLandFile.kinds_on()`), so no land is drawn through the cave. An `open` part without `rise` leaves the land as it lies. In the space a palisade names as `beyond` the ground is
+level under the wall and on both its sides at the floor of the rooms beside it (`beyond_ground()`). A town with no `ring_course` keeps its ring exactly as before.
 Not yet the ring's: the symbols a town or a
 palisaded village is drawn as from outside (`TownModel`, `PalisadeRing.stand()`).
 
@@ -173,6 +225,7 @@ mesh and material, the piece's shade its instance colour), laid into the window'
 `side_kinds` from `readings_sides.json` (`MapPresentation.side_style()`) draw a finer band each (`SideKindBands`):
 `cliff` (a face of tall crags where the land steps), `crag` (low crags on level ground), `scree`, `ruin_wall`, `thorns`,
 `brush`, `wood_edge`, `fence` (with `WallPieces.build_gate()` for a gate), `bank` (a soft mound in the ground's colour).
+`railing` (a hand's only, with the balustrade it is made as in `make`) is no band: the edge step gives the side that balustrade.
 `sea_edge` with a cliff is a `SeaCliffs` face: the side stays open, a ragged lip and a face of rock fall to the sea.
 
 **Native bodies.** A band's mesh body is built by `RoomBands.band_body()` or, line for line, by the C++ `NativeBands`
@@ -219,7 +272,9 @@ An entrance's frame in the side tiles (`side_frame.frame_pieces()`, roles `frame
 the way. While Discovery is on and the way is not found (`DiscoveryPolicy.frame_concealed()`), `SideDraw` draws those pieces in a
 holder tagged to those rooms (`InsideOnly.tag()`, read against the player's room `MapWindow.current`), so the room the gate is secret
 from and a third room see the fence run through without posts; the room that may see the gate keeps them. Found or with Discovery off
-the frame stands from every room as before. The cover stones span the gap between the course's standing pieces either side of the frame,
+the frame stands from every room as before. The gate a town's ring course stands in a covered way (arch, palisade gate) is named in the
+header's `frame_ways` ({the piece's key: the way's row}); `SideKitDraw` tags its holder with the way, so it is hidden from every room
+until the way is known. The cover stones span the gap between the course's standing pieces either side of the frame,
 past the window where the posts stood and filled to the edge (`covered_span()`, `course_stones()`), so the cover closes the gap while
 the way is shut and unfound and the leaf closes it when shown. A gate opened from the room that may see it before it is found has the
 cover gone and the leaf standing open while its posts stay hidden from the room it is secret from and from a third room, so a third
@@ -278,7 +333,18 @@ turf and its model for a hobbit hole (`build_turf()`, `build_turf_model()`). Its
 (`COVERINGS`), weighted by area (`COVERING_WEIGHTS`) and size; a small thatched or shingled house has a chimney 45% of
 the time. Its base starts at `BASE` (4.15) and, once the rooms are built, lifts clear of the tallest wall, arch or door
 frame under or beside it (`fit()`), up to `MAX_BASE` (6.5); its eaves overhang (`EAVE`) with a fascia over the slot. A
-cell with a room directly over it gets no lid of its own.
+cell with a room directly over it gets no lid of its own. A Fornost crown that covers several rooms joins its rooms
+into bodies in `BuildingIndex.join_crown_groups()`: the Garrison is two bodies, its southern wall row 3863-3866 (cell
+3863 the staircase tower with its top above its storeys, no gap beside 3855) under a wall walk at the city wall's
+height (9 m, `CITY_WALL_HEIGHT`, the walk's height above the ground, with its north low parapet at 9.6 m and its own
+south battlements above the walk, since the city wall of `feat/fornost-walls-1223` stands outside its south face with
+none, inner face on y -13.5) and its northern house under a pitched slate roof whose walls stop 8.75 m up and whose
+eaves top out at 9.17 m, below the wall's north parapet, with the house's own south wall on both storeys. In every town
+`WindowRoofs.walked_over()` counts only rooms of another building, so standing on the tower top takes no roof off the
+row. A room under a stone crown has a stone ceiling (`HouseKitCrown.stone_crown()`). The walls have a door bay at each
+way out, a plain wall while the way is hidden and not found (docs/current/house-parts.md, "A hidden way in a Fornost house"). Each body
+has one lid; it opens when the player stands in one of its rooms, and the other stays, the see-through fade still fading
+any lid that would hide the figure or a room behind a faded wall from the player.
 
 **Taking it off.** `WindowRoofs.update_roofs()`: the building the character is in has no lid (`take_off()`); a smial
 keeps its front. With see-through walls on, any other lid fades only where it stands between the camera and the character

@@ -22,6 +22,7 @@ from bake.edges import edge_pieces
 from bake.shared import common, side_key
 from bake.layout_py.overlay_check import MODEL_BUILT
 from bake.planes.building_size import drawn_box, model_size, named_fit
+from bake.room_rules import model_doors
 from bake.side_pieces import side_frame as fr, side_kits as sk, side_water as sw, side_canopy as cn
 from bake.side_plan import side_stand as sstand
 
@@ -110,15 +111,17 @@ def shell_footprint(shell, size):
     grown = float(shell.get("model_scale", 1.0))
     tallest = float(shell["model_height"]) if "model_height" in shell else math.inf
     sx, sy, sz = size
-    scale = min(across * grown / max(sx, 0.001), deep * grown / max(sz, 0.001), tallest / max(sy, 0.001))
+    own_size = str(shell.get("model", "")).startswith(model_doors.SHELLS)
+    scale = 1.0 if own_size else min(across * grown / max(sx, 0.001), deep * grown / max(sz, 0.001), tallest / max(sy, 0.001))
     mx, mz = sx * scale, sz * scale
+    front = -mz / 2.0 if own_size else -deep / 2.0
     theta = -math.radians(facing)
     ct, st = math.cos(theta), math.sin(theta)
     moved = shell.get("model_shift") or (0.0, 0.0)
     mx0, mz0 = float(moved[0]), float(moved[1])
     xs, ys = [], []
     for lx in (-mx / 2.0, mx / 2.0):
-        for lz in (-deep / 2.0, -deep / 2.0 + mz):
+        for lz in (front, front + mz):
             xs.append(at_x * GRID + lx * ct + lz * st + mx0)
             ys.append(at_y * GRID - (-lx * st + lz * ct) - mz0)
     return (min(xs), min(ys), max(xs), max(ys))
