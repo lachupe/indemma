@@ -10,6 +10,7 @@ landed: "e7da7a711f 2026-12-17"
 review: {"reviewer": "Stabilize evidence review, Sonnet worker list 00", "model": "Claude Sonnet", "day": "2026-12-23", "sha": "53801977dd", "verdict": "land", "check": ["test_cave_owner_census.py", "test_frame_land.py"], "source": "storage/topics/stabilize-1223/verdicts-00.md; the named tests ran green on 53801977dd on 2026-12-23", "landed": "e7da7a711f 2026-12-17", "topic": {}, "recorded_by": "unregistered"}
 stage: "live"
 stage_note: "Missing to close: the builder's name, to know the review is independent (ticket_review.py attribute FIX.974 --session=NAME)"
+implementers: ["session of commit 037fc7cf56, name not recorded"]
 ---
 
 # FIX.974 — The cave shell's plane of who owns the rock is storey-blind: kept rooms of other storeys claim a shell room's edge (37221, 34322, 41092)
