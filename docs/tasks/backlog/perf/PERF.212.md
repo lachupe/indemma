@@ -40,8 +40,12 @@ filler_idle_smoke, wall_idle_smoke, land_idle_smoke; review and a measured numbe
 ## Handoff / resume
 
 Updated: 2026-12-23
-Commit: perf/idle-scans-1223 (pushed)
-Implemented: five items, one commit each.
-Validation: idle smokes and covering fast and map smokes pass on the test machine; no full gate.
-Next action: independent review, frame measurement.
-Blockers / unverified: no saving in ms measured; items 4 and 5 have no test of their own.
+Commit: perf/idle-scans-1223 @ cb247d18951657ef2a4346fce08af4070bf1f1f0 (pushed), origin/main 9622e3a4d8 merged.
+Implemented: five items; review fixes (longest slow frame of each second and the number left out; the idle smokes' weak
+and missing cases). Merge with FEAT.737: a client connected to the game's port counts as the attached session.
+Validation: independent review "land after fixes", fixes made. On the rented machine 8 of 8 (scripts_compile,
+architecture, inspector, client_inspect, client_port, filler_idle, wall_idle, land_idle). wall_idle goes red when the
+reset in wall_fade.gd fade_room (line 264 then) is removed. Red on main too: instance_cache_smoke (node count after
+everything is freed), space_shell_smoke (guard-tower walls).
+Next action: landing gate result, then the coordinator lands.
+Blockers / unverified: no saving in ms measured; no pictures; the character sheet item has no test of its own.
