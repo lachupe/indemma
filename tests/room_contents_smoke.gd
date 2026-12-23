@@ -158,6 +158,15 @@ func looked_checks() -> void:
 	check(str(contents.looked_into(0).get("listingMode")) == "separate", "the listing's own package says how it was laid out")
 	link.receive(CONTAINER_FRAME)
 	check(str(contents.looked_into(0).get("listingMode")) == "separate", "and the same look paired again keeps that")
+	var rings: String = 'MMapper.Char.Container {"keyword":"chest","where":"here","closed":false,"target":"chest","listingMode":"separate","items":[{"name":"a gold ring","count":1},{"name":"a silver ring","count":1},{"name":"a gold ring","count":1}]}'
+	link.receive(rings)
+	link.receive('MMapper.Char.Item {"action":"get","item":"a gold ring","container":"a wooden chest","text":"You get a gold ring from a wooden chest."}')
+	var sorter := ItemClassifier.new()
+	check((contents.looked_into(0)["items"] as Array).size() == 2 and SubjectVerbs.item_target(contents.looked_into(0), 0, sorter).is_empty()
+		and SubjectVerbs.item_target(contents.looked_into(0), 1, sorter).is_empty(), "one of two gold rings taken from around a silver one: no ring has a word")
+	link.receive(rings)
+	check(SubjectVerbs.item_target(contents.looked_into(0), 1, sorter) == "2.ring", "until the chest is looked into again")
+	link.receive(CONTAINER_FRAME)
 	link.receive('MMapper.Char.Container {"keyword":"backpack","where":"used","closed":false,"items":[]}')
 	check(contents.looked.size() == 1, "the player's own backpack is not the room's")
 	link.receive('MMapper.Char.Container {"complete":false,"keyword":"chest","where":"here","closed":false,"target":"chest",'
