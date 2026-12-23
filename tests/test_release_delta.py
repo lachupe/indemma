@@ -36,15 +36,17 @@ def write(folder, file, data):
     return {"file": file, "bytes": len(data), "sha256": hashlib.sha256(data).hexdigest()}
 
 
-def release(folder, name, serial, files, engine_platform="linux.x86_64"):
+def release(folder, name, serial, files, engine_platform="linux.x86_64", godot="4.7.2.stable"):
     """A small fake release: `files` maps pack name to (version, bytes); writes the files and the manifest, compresses."""
     packs = []
     for pack, (version, data) in files.items():
         if packer.is_engine(pack):
             parts = [write(folder, f, d) for f, d in data]
-            packs.append(dict(parts[0], name=pack, version=version, parts=parts))
+            packs.append(dict(parts[0], name=pack, version=version, parts=parts, godot=godot))
         else:
             packs.append(dict(write(folder, f"packs/{pack}.pck", data), name=pack, version=version))
+            if pack == packer.LAUNCHER:
+                packs[-1]["godot"] = godot
     manifest = {"schema": 1, "release": name, "kind": "base", "serial": serial, "platform": "", "packs": packs}
     os.makedirs(os.path.join(folder, "packs"), exist_ok=True)
     path = os.path.join(folder, "packs", "manifest.json")
@@ -108,11 +110,11 @@ class ThreePlatforms(FakeReleases):
             self.base_files[f"engine-{platform}"] = engine(platform, platform[:3] + "1")
         self.base = release(os.path.join(self.tmp, "r1"), "r1", 100, self.base_files)
 
-    def build(self, name, serial, changes, platforms=PLATFORMS):
+    def build(self, name, serial, changes, platforms=PLATFORMS, godot="4.7.2.stable"):
         files = {k: v for k, v in self.base_files.items() if not k.startswith("engine-") or k[7:] in platforms}
         files.update(changes)
         folder = os.path.join(self.tmp, name)
-        return folder, release(folder, name, serial, files)
+        return folder, release(folder, name, serial, files, godot=godot)
 
     def make_in(self, out, folder, manifest, **kw):
         return delta.make(self.base, manifest, os.path.join(folder, compress.FOLDER), os.path.join(self.tmp, out),
@@ -177,7 +179,7 @@ class PlatformDeltaTest(ThreePlatforms, unittest.TestCase):
         self.assertEqual(self.read("d", delta.MANIFEST), self.read("d", "manifest-macos.universal.json"))
         self.assertEqual([e["name"] for e in legacy["packs"]], ["launcher"])
         self.assertEqual((legacy["release"], legacy["base"], legacy["serial"], legacy["kind"]), ("r1", "r1", 200, "delta"))
-        self.assertEqual(legacy["platforms"], list(PLATFORMS))
+        self.assertEqual((legacy["platforms"], legacy["launcher_refresh"]), (list(PLATFORMS), True))
         with open(os.path.join(self.tmp, "d", delta.UPLOAD_LIST)) as handle:
             uploads = set(handle.read().split())
         self.assertTrue({c["file"] for c in delta.chunks_of(legacy["packs"])} <= uploads)
@@ -198,13 +200,23 @@ class PlatformDeltaTest(ThreePlatforms, unittest.TestCase):
         self.assertEqual(next(e for e in fresh["packs"] if e["name"] == "launcher")["version"], "launcher-3")
         for chunk in delta.chunks_of(fresh["packs"]):
             self.assertTrue(os.path.isfile(os.path.join(self.tmp, "d3", chunk["file"])))
-        with self.assertRaisesRegex(delta.Refused, "chunks missing"):
+        with self.assertRaisesRegex(delta.Refused, "--held-chunks"):
             self.make_in("d4", folder3, manifest3, platforms=["linux"], refresh_held=held)
 
     def test_the_refresh_with_every_platform_named_is_refused(self):
         folder, manifest = self.build("r2", 200, {"launcher": ("launcher-2", b"L" * 700)})
         with self.assertRaisesRegex(delta.Refused, "every platform"):
             self.make_in("d", folder, manifest, refresh_held="base")
+
+    def test_a_refresh_without_a_new_launcher_or_for_another_godot_is_refused(self):
+        folder, manifest = self.build("r2", 200, {"world": ("world-2", b"W" * 3000)}, ("linux.x86_64",))
+        with self.assertRaisesRegex(delta.Refused, "is the base's"):
+            self.make_in("d1", folder, manifest, platforms=["linux"], refresh_held="base")
+        changes = {"launcher": ("launcher-2", b"L" * 700)}
+        folder, manifest = self.build("r3", 300, changes, ("linux.x86_64",), godot="4.8.0.stable")
+        with self.assertRaisesRegex(delta.Refused, "would not start on macos.universal"):
+            self.make_in("d2", folder, manifest, platforms=["linux"], refresh_held="base")
+        self.assertFalse(os.path.exists(os.path.join(self.tmp, "d2")))
 
 
 @unittest.skipUnless(shutil.which("zstd") and shutil.which("openssl"), "no zstd or openssl")

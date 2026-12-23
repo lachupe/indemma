@@ -150,6 +150,19 @@ func plans() -> void:
 	check(not ReleaseManifest.parse("{\"schema\": 1, \"platforms\": \"linux.x86_64\"}").problems.is_empty(),
 		"platforms that are not a list are a problem of the manifest")
 	check_eq(LauncherPlan.delta_manifest(PLATFORM), "manifest-linux.x86_64.json", "each platform reads its own delta")
+	var refresh: ReleaseManifest = ReleaseManifest.parse(JSON.stringify({"schema": 1, "release": "r1", "base": "r1",
+		"kind": "delta", "serial": 20, "platforms": [PLATFORM, "windows.x86_64"], "launcher_refresh": true,
+		"packs": [entry("launcher", "launcher-2", "launcher.pck")]}))
+	var refreshed: LauncherPlan = LauncherPlan.make(installed, base_release(), refresh, PLATFORM, false, all_there)
+	check(fetched(refreshed) == ["launcher.pck"] and refreshed.restart and str(refreshed.manifest["release"]) == "r1",
+		"a launcher refresh fetches the launcher alone, restarts it and keeps the release: %s" % str(fetched(refreshed)))
+	var after_refresh := ReleaseManifest.parse(JSON.stringify(refreshed.manifest))
+	var partial: ReleaseManifest = ReleaseManifest.parse(JSON.stringify({"schema": 1, "release": "r2", "base": "r1",
+		"kind": "delta", "serial": 20, "platforms": [PLATFORM], "packs": [entry("launcher", "launcher-2",
+		"launcher.pck"), entry("props", "props-2", "packs/props.pck")]}))
+	var next: LauncherPlan = LauncherPlan.make(after_refresh, base_release(), partial, PLATFORM, false, all_there)
+	check(fetched(next) == ["packs/props.pck"] and not next.held and str(next.manifest["release"]) == "r2",
+		"then its platform's delta of the same serial installs: %s; %s" % [str(fetched(next)), "; ".join(next.notes)])
 	var engine_delta: ReleaseManifest = manifest([entry("launcher", "launcher-2", "launcher.pck"),
 		entry("props", "props-2", "packs/props.pck")], "r2", "r1")
 	var program: LauncherPlan = LauncherPlan.make(installed, base_release(), engine_delta, PLATFORM, true, all_there)

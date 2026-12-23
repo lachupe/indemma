@@ -21,7 +21,7 @@ delta launchers from before ADR 0537 read on every platform. A partial release w
 --refresh-held names the content the held platforms stand on now (the published legacy delta manifest, or "base" when
 none is published): then manifest.json and each held platform's manifest are the launcher refresh, that content with only
 the launcher entry replaced by the new release's, under the held content's release name and notes and the new serial,
-for every platform. --held-chunks is the folder of the held delta's chunk files. DELTA_DIR also holds every chunk the
+for every platform (`launcher_refresh` true). --held-chunks is the folder of the held delta's chunk files. DELTA_DIR also holds every chunk the
 manifests name (hard links, each checked against its size and sha256), upload.txt (one chunk file name a line) and
 manifests.txt (one manifest name a line): the folder IS what goes under delta/ in the bucket (tools/release/publish.py).
 
@@ -34,7 +34,9 @@ Refused (nothing written):
 - a named platform the base lacks, or whose engine the new release lacks;
 - a pack the base has and the new release drops (a delta only adds or replaces entries; make a new base); an engine of a
   platform not named is not a drop;
-- --refresh-held when every platform is named, a held delta for another base, a new release without a launcher;
+- --refresh-held when every platform is named, a held delta for another base, a new release without a launcher or
+  with the base's launcher, a launcher exported with another Godot than an engine it would run on, a held delta that
+  names chunks without --held-chunks;
 - a file without its chunks, or a chunk missing or not matching in NEW_CHUNKS_DIR (or HELD_CHUNKS_DIR);
 - a delta over the budget (--budget-gb, 5 GB: the user's share of the free 10 GB) unless --over-budget.
 Said, not refused: a delta over --share of the base's download ("Worst case - delta equals pack", the user, 2026-11-30).
@@ -163,20 +165,29 @@ def refresh(base, held, new):
         problems.append(f"the new release {new.get('release')} has no {packer.LAUNCHER} entry")
     if held is not None and int(held.get("serial", 0)) >= int(new.get("serial", 0)):
         problems.append(f"the held delta's serial {held.get('serial')} is not below the new release's {new.get('serial')}")
-    if problems:
-        raise Refused("delta.py: refused:\n  " + "\n  ".join(problems))
     before = next((e for e in base.get("packs", []) if e["name"] == packer.LAUNCHER), None)
-    entries = [e for e in (held or {}).get("packs", []) if e["name"] != packer.LAUNCHER]
-    if before is None or before.get("version") != launcher.get("version"):
+    if launcher is not None and before is not None and before.get("version") == launcher.get("version"):
+        problems.append(f"the new release's {packer.LAUNCHER} is the base's ({launcher.get('version')}): a refresh "
+                        f"would bring launchers nothing; publish a delta for every platform first")
+    held_entries = {e["name"]: e for e in (held or {}).get("packs", [])}
+    for platform in platforms_of(base):
+        name = packer.engine_name(platform)
+        engine = held_entries.get(name) or next(e for e in base["packs"] if e["name"] == name)
+        if launcher is not None and (not engine.get("godot") or engine.get("godot") != launcher.get("godot")):
+            problems.append(f"{name} {engine.get('version')} runs Godot {engine.get('godot') or '(not said)'}, the "
+                            f"new {packer.LAUNCHER} was exported with {launcher.get('godot') or '(not said)'}: the "
+                            f"refresh would not start on {platform}")
+    if launcher is not None:
         for item in launcher.get("parts") or [launcher]:
             if not item.get("chunks"):
-                raise Refused(f"delta.py: refused: {packer.LAUNCHER}: {item['file']} has no chunks (run "
-                              f"tools/release/compress.py)")
-        entries.append(launcher)
+                problems.append(f"{packer.LAUNCHER}: {item['file']} has no chunks (run tools/release/compress.py)")
+    if problems:
+        raise Refused("delta.py: refused:\n  " + "\n  ".join(problems))
+    entries = [e for e in held_entries.values() if e["name"] != packer.LAUNCHER] + [launcher]
     content = held or base
     made = {"schema": new.get("schema", 1), "release": content["release"], "kind": "delta", "base": base["release"],
             "serial": int(new["serial"]), "platform": new.get("platform", ""), "platforms": platforms_of(base),
-            "base_platforms": platforms_of(base), "packs": entries}
+            "base_platforms": platforms_of(base), "launcher_refresh": True, "packs": entries}
     if content.get("notes"):
         made["notes"] = content["notes"]
     return made
@@ -222,6 +233,9 @@ def make(base_path, new_path, chunks_dir, out, key=None, pem=None, share=SHARE, 
                 held = json.load(handle)
         fresh = refresh(base, held, new)
         held_names = {c["file"] for c in chunks_of(held["packs"])} if held else set()
+        if held_names and not held_chunks:
+            raise Refused("delta.py: refused: the held delta names chunks: --held-chunks names the folder of its build's "
+                          "chunk files")
         for chunk in chunks_of(fresh["packs"]):
             sources.setdefault(chunk["file"], held_chunks if chunk["file"] in held_names else chunks_dir)
         manifests[MANIFEST] = fresh

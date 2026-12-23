@@ -184,10 +184,11 @@ class PlatformPublishTest(BucketStandIn, fake.ThreePlatforms, unittest.TestCase)
             json.dump(old, handle)
         with self.assertRaisesRegex(publish.Refused, "before ADR 0537"):
             self.publish(out)
-        refreshed, _ = self.released("r3", 300, linux, ("linux.x86_64",), platforms=["linux"], refresh_held="base")
+        refreshed, _ = self.released("r3", 300, linux, ("linux.x86_64",), platforms=["linux"],
+                                     refresh_held=os.path.join(self.held, publish.MANIFEST))
         self.publish(refreshed)
         self.assertEqual([e["name"] for e in self.live(publish.MANIFEST)["packs"]], ["launcher"])
-        self.assertEqual(self.live("manifest-macos.universal.json")["release"], "r1")
+        self.assertEqual(self.live("manifest-macos.universal.json")["release"], "r1b")
         self.assertEqual(self.live("manifest-linux.x86_64.json")["release"], "r3")
         mac = {"props": ("props-4", b"q" * 500), "engine-macos.universal": fake.engine("macos.universal", "mac4")}
         out4, _ = self.released("r4", 400, dict(linux, **mac), ("linux.x86_64", "macos.universal"),
@@ -196,6 +197,43 @@ class PlatformPublishTest(BucketStandIn, fake.ThreePlatforms, unittest.TestCase)
         self.assertEqual(self.live("manifest-macos.universal.json")["release"], "r4")
         self.assertEqual(self.live("manifest-linux.x86_64.json")["release"], "r3", "a platform not named stays")
         self.assertEqual(self.live(publish.MANIFEST)["serial"], 300)
+
+    def test_a_refresh_never_changes_the_release_its_readers_stand_on(self):
+        out2, _ = self.released("r2", 200, {"props": ("props-2", b"P" * 500)})
+        self.publish(out2)
+        linux = {"world": ("world-3", b"V" * 3000), "launcher": ("launcher-3", b"M" * 700)}
+        from_base, _ = self.released("r3", 300, linux, ("linux.x86_64",), platforms=["linux"], refresh_held="base")
+        with self.assertRaisesRegex(publish.Refused, "stand on r2"):
+            self.publish(from_base)
+        self.assertEqual(self.live("manifest-macos.universal.json")["release"], "r2")
+        held = os.path.join(out2, publish.MANIFEST)
+        over, _ = self.released("r3b", 310, linux, ("linux.x86_64",), platforms=["linux"], refresh_held=held,
+                                held_chunks=os.path.join(self.tmp, "r2", compress.FOLDER))
+        self.publish(over)
+        mac = self.live("manifest-macos.universal.json")
+        self.assertEqual((mac["release"], sorted(e["name"] for e in mac["packs"])), ("r2", ["launcher", "props"]))
+        self.assertEqual(self.live("manifest-linux.x86_64.json")["release"], "r3b")
+
+    def test_the_worker_must_serve_manifests_short_lived(self):
+        self.assertTrue(publish.short_lived("public, max-age=60"))
+        for cache in ("public, max-age=31536000, immutable", "", "max-age=61", "max-age=60, immutable"):
+            self.assertFalse(publish.short_lived(cache), cache)
+        out, _ = self.released("r2", 200, {"world": ("world-2", b"W" * 3000)})
+        served = {}
+        real = publish.fetch_url
+        publish.fetch_url = lambda url: (served[url.rsplit("/", 1)[1]], "public, max-age=31536000, immutable")
+        self.addCleanup(setattr, publish, "fetch_url", real)
+        put = self.bucket.put
+
+        def keep(local, name):
+            with open(local, "rb") as handle:
+                served[name] = handle.read()
+            put(local, name)
+
+        self.bucket.put = keep
+        with self.assertRaisesRegex(publish.Refused, "Cache-Control"):
+            publish.publish(out, self.bucket, apply=True, pem=self.pem, url="https://worker.test/delta", state=self.state,
+                            say=lambda _line: None)
 
     def test_a_serial_never_goes_back_per_name(self):
         out3, _ = self.released("r3", 300, {"world": ("world-3", b"V" * 3000)})

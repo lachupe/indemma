@@ -11,7 +11,8 @@ manifests name), says what would be uploaded, switched and deleted, and changes 
   1. every manifest's signature is verified against the keys the launcher trusts (sign.py), its kind is "delta", and
      every chunk it names is in DELTA_DIR with its size and sha256, none over R2's 300 MiB per upload;
   2. refused: a manifest whose serial is below the published one of its name, or equal with other bytes (never
-     backwards); a folder without manifest.json while the published one is missing or was made before ADR 0537 (no
+     backwards); a launcher refresh (`launcher_refresh`) whose release is not the one its readers stand on (the
+     published manifest of its name, else manifest.json, else the base); a folder without manifest.json while the published one is missing or was made before ADR 0537 (no
      `platforms`): launchers from before it read only manifest.json, on every platform, and must get a launcher that
      reads its own platform's manifest first; delta.py --refresh-held makes that manifest.json;
   3. the chunk objects no published manifest names are uploaded (chunk names carry the whole file's sha, so a chunk
@@ -21,8 +22,8 @@ manifests name), says what would be uploaded, switched and deleted, and changes 
   5. the objects no manifest published after the switch names, and the uploads of a publish that broke before its
      switch (the journal), are deleted: one delta per platform, never a chain ("Old gone, new uploaded", the user,
      2026-11-30). The budget counts every chunk the published manifests name;
-  6. every manifest written and its signature are read back (from the bucket, and through the Worker with --url) and
-     checked again.
+  6. every manifest written and its signature are read back (from the bucket, and through the Worker with --url, which
+     must serve them with a cache of at most a minute) and checked again.
 One publish at a time: a lock file (<storage>/release-delta/publish.lock) is held for the whole run; the journal
 (<storage>/release-delta/publish-journal.json) lists the objects uploaded and not yet switched.
 
@@ -179,6 +180,15 @@ def plan(local, published, pending=(), local_bytes=None, published_bytes=None):
             problems.append(f"{name}: serial {serial} is published already with other bytes")
         elif serial > live_serial:
             writes.append(name)
+    for name in writes:
+        if not local[name].get("launcher_refresh"):
+            continue
+        live = published.get(name) or published.get(MANIFEST)
+        stands_on = live.get("release") if live else local[name].get("base")
+        if local[name].get("release") != stands_on:
+            problems.append(f"{name}: a launcher refresh of release {local[name].get('release')}, but the launchers "
+                            f"reading it stand on {stands_on}: a refresh never changes a release (--refresh-held "
+                            f"names the published legacy delta manifest)")
     after = dict(published)
     after.update(local)
     legacy = after.get(MANIFEST)
@@ -231,9 +241,17 @@ def verify_bytes(manifest_bytes, signature_bytes, pem, where):
 
 
 def fetch_url(url):
+    """The body and the Cache-Control header of `url`."""
     request = urllib.request.Request(url, headers={"User-Agent": "indemma-publish"})
     with urllib.request.urlopen(request, timeout=30) as answer:
-        return answer.read()
+        return answer.read(), answer.headers.get("Cache-Control", "")
+
+
+def short_lived(cache_control):
+    """Whether a Cache-Control header lets a manifest switch within a minute."""
+    words = [w.strip() for w in cache_control.lower().split(",")]
+    ages = [w.partition("=")[2] for w in words if w.startswith("max-age=")]
+    return "immutable" not in words and len(ages) == 1 and ages[0].isdigit() and int(ages[0]) <= 60
 
 
 def describe(manifest):
@@ -294,8 +312,12 @@ def publish(folder, bucket, apply=False, pem=None, url=None, budget_gb=delta_too
         for name in writes:
             sources = [("the bucket", bucket.read(name), bucket.read(name + sign.SUFFIX))]
             if url:
-                sources.append((url, fetch_url(url.rstrip("/") + "/" + name),
-                                fetch_url(url.rstrip("/") + "/" + name + sign.SUFFIX)))
+                body, cache = fetch_url(url.rstrip("/") + "/" + name)
+                signature, signature_cache = fetch_url(url.rstrip("/") + "/" + name + sign.SUFFIX)
+                if not short_lived(cache) or not short_lived(signature_cache):
+                    raise Refused(f"publish.py: {url} serves {name} with Cache-Control '{cache}' / "
+                                  f"'{signature_cache}': deploy the releases Worker of ADR 0537 (a minute's cache)")
+                sources.append((url, body, signature))
             for where, body, signature in sources:
                 if body != local_bytes[name] or signature is None:
                     raise Refused(f"publish.py: {name} read back from {where} is not the one published (a cache?)")
