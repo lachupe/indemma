@@ -470,7 +470,7 @@ def write_stage(ctx):
                            "its floor, its four sides' kinds in the order n, e, s, w (F flat, S slope, T steep, C cliff), the points of "
                            "its flat core [i0, i1, j0, j1] (half open, of height_fine.bin) and the band widths [n, e, s, w]; "
                            "overlaps: [smaller, larger] rects that share points, the smaller wins; fixed: the floors of rooms the grid does not "
-                           "hold (a bridge's deck, settle_surface()), {room: {floor, kind, water (a deck that is its river's own cell: "
+                           "hold (a bridge's deck, settle_surface(); a room up a tree's, kind `aloft`), {room: {floor, kind, water (a deck that is its river's own cell: "
                            "the water under it)}}; a room of water's floor is its reach's level (water.json), written by water_verdict.levels(); deck_ends: {pairs: [[deck, bank]] settle.deck_banks()'s, unmet: [{deck, bank, gap, why}] the banks settle.deck_ends() listed}; a row with `bed` (a negative id, no room of the map) is an AWAY gem's bed as the solve placed it (bake/sockets/gem_nodes.py).",
                    "fixed": dict(sorted(fine_extra["fixed"].items(), key=lambda kv: int(kv[0]))),
                    "hand_floors": fine_extra.get("hand_floors") or [],

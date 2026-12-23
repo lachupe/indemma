@@ -62,28 +62,30 @@ def laid(inputs, height, height_report):
         inputs.rooms, inputs.body, inputs.left_out, inputs.spaces, inputs.spaces_source, inputs.paths, inputs.shaping, inputs.box,
         inputs.texels, inputs.width)
     aloft = inputs.aloft
+    grounded = {room_id for room_id in body if room_id not in aloft}
+    floors = {room_id: value for room_id, value in height.items() if room_id not in aloft}
 
     def texel_index(texel):
         return texel[1] * width + texel[0]
 
-    clusters = flat_clusters(rooms, height, body, solve_out)
+    clusters = flat_clusters(rooms, floors, grounded, solve_out)
     flat = {room_id: level for group, level in clusters for room_id in group}
     height_report["flat_clusters"] = len(clusters)
     by_texel = collections.defaultdict(list)
-    for room_id, value in sorted(height.items(), key=lambda row: str(row[0])):
+    for room_id, value in sorted(floors.items(), key=lambda row: str(row[0])):
         room = rooms[room_id]
-        if room_id not in body or room["terrain"] not in shaping or room_id in solve_out or room_id in aloft:
+        if room_id not in body or room["terrain"] not in shaping or room_id in solve_out:
             continue
         value = flat.get(room_id, value)
         for texel in rect_texels(rect_of(room), box, texels):
             by_texel[texel].append(value)
     room_cells, room_ids = collections.defaultdict(list), collections.defaultdict(set)
     for room_id, room in rooms.items():
-        if room_id in body and room_id not in solve_out and room_id not in aloft and room["z"] == 0 and room_id in height and room["terrain"] in shaping:
+        if room_id in body and room_id not in solve_out and room["z"] == 0 and room_id in floors and room["terrain"] in shaping:
             west, south, wide, deep = rect_of(room)
             for y in range(math.floor(south + 0.5), math.ceil(south + deep + 0.5)):
                 for x in range(math.floor(west + 0.5), math.ceil(west + wide + 0.5)):
-                    room_cells[(x, y)].append(flat.get(room_id, height[room_id]))
+                    room_cells[(x, y)].append(flat.get(room_id, floors[room_id]))
                     room_ids[(x, y)].add(str(room_id))
     footprints, footprint_offsets = 0, []
     land_without = blended(inputs, {texel_index(t): sum(v) / len(v) for t, v in by_texel.items()})
@@ -95,14 +97,14 @@ def laid(inputs, height, height_report):
                   if (x + dx, y + dy) not in cells for value in room_cells.get((x + dx, y + dy), [])]
         front = space["front"]
         ground_room = space.get("ground_room") or ""
-        stand_room = ground_room if ground_room in height else (front if space["stands_front"] and front in height else "")
+        stand_room = ground_room if ground_room in floors else (front if space["stands_front"] and front in floors else "")
         stands = bool(stand_room)
         if stands:
-            level = flat.get(stand_room, height[stand_room])
+            level = flat.get(stand_room, floors[stand_room])
         elif around:
             level = sum(around) / len(around)
-        elif front in height:
-            level = flat.get(front, height[front])
+        elif front in floors:
+            level = flat.get(front, floors[front])
         else:
             level = sum(prior_at(inputs.grid, inputs.small, inputs.sea, inputs.curve, x, y) for x, y in cells) / len(cells)
         under = [land_without[texel_index(t)] for x, y in cells for t in cell_texels(x, y, box, texels)]
@@ -121,7 +123,7 @@ def laid(inputs, height, height_report):
                 "rooms shape without them: seated on that land; the level's offset from it, each",
         "limit": SEAT_LIMIT, "seated": len(footprint_offsets),
         "offsets": sorted(footprint_offsets, key=lambda row: abs(row[0]), reverse=True)[:40]}
-    corridors, corridor_water = stage_clocks.timed(log, "corridor_cells", "corridor_cells", corridor_cells, rooms, height, body - solve_out, flat, solve_out, paths)
+    corridors, corridor_water = stage_clocks.timed(log, "corridor_cells", "corridor_cells", corridor_cells, rooms, floors, grounded - solve_out, flat, solve_out, paths)
     gaps = 0
     for (x, y), values in corridors.items():
         free = [texel for texel in cell_texels(x, y, box, texels) if texel not in by_texel]

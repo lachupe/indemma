@@ -61,7 +61,7 @@ def fine_stamp(rooms, height, rooms_height, surface, water, in_spaces, realised,
             f = final_mean          # FEAT.118: a room of the world a land room's way up leads to (Hidden Perch) stands on the land it is drawn on
         up_a_tree = room_id in aloft and room_id in height and room_id not in realised
         if up_a_tree:
-            f = height[room_id]     # FIX.1367: a room up a tree keeps its solved floor; the land under it is the land round it (fine_field())
+            f = height[room_id]
         exits = {}
         for direction, targets, flags in room["exits"]:
             if direction in ("north", "east", "south", "west"):
@@ -209,6 +209,10 @@ def fine_stamp(rooms, height, rooms_height, surface, water, in_spaces, realised,
                 "info": {spec["id"]: {"floor": float(np.float32(spec["f"]))} for spec in specs}, "overlaps": [], "mountain_report": None,
                 "solved": made, "deathtraps": list(settling.deathtraps) if settle else [],
                 "waded": sorted(settling.waded, key=int) if settle else []}
+    for spec in specs:
+        if spec["aloft"]:
+            extra["fixed"][spec["id"]] = {"floor": spec["f"], "kind": "aloft"}
+    specs = [spec for spec in specs if not spec["aloft"]]
     # The mountains' shape (bake/mountain/field.py): one field, made once here, which the fine grid's land and the surface both read.
     from bake.shared.common import log
     from bake.land.fine import natural_places
@@ -251,7 +255,7 @@ def fine_stage(rooms, height, rooms_height, surface, water, in_spaces, realised,
     from the coarse steps after laid() (the final mean of its texels minus laid()'s), as float16 (SPEC section 3), then
     the rules of MapLayout.settle_surface() (settle_surface() above; step 2a) where `settle` is given: built
     groups level, rivers under bridges let down, banks risen, decks. A bridge is not stamped: its deck stands over the land,
-    its floor is a `fixed` one of heights.json.
+    its floor is a `fixed` one of heights.json; so is the deck of a room up a tree, and the land under it is the land round it.
     Returns (fine, heights.json's `rooms` and `overlaps`, a report, {"fixed": {room: floor}}, what the surface stage is handed besides
     `solved` ({specs, deathtraps, coarse}), or None where no surface is made): the world's stage runs the surface after this one."""
     from bake.shared import step_pieces
@@ -293,7 +297,7 @@ def fine_stage(rooms, height, rooms_height, surface, water, in_spaces, realised,
     for_surface = None
     if solved and solved.get("mode") not in (None, "off"):
         solved["waded"] = waded
-        for_surface = {"specs": [spec for spec in specs if not spec.get("aloft")], "deathtraps": deathtraps, "coarse": coarse}
+        for_surface = {"specs": specs, "deathtraps": deathtraps, "coarse": coarse}
     log(clock.line("fine_stage"))
     kinds = collections.Counter(letter for entry in info.values() for letter in entry["sides"])
     report = {"rooms": len(specs), "mean_of_the_land_floor": left_out_floor, "overlaps": len(overlaps),

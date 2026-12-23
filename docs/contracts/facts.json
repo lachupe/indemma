@@ -2661,23 +2661,26 @@
   },
   {
    "id": "land.under_aloft",
-   "sees": "the ground under a room up a tree: the land round it (the blend of its neighbours' ground, the terrain prior where none is near), never a hill raised to its deck; the room keeps its floor row (the deck the figure stands on) and its ways meet the ground room below and the deck row at their two ends",
+   "sees": "the ground under a room up a tree: the land round it (the blend of its neighbours' ground, the terrain prior where none is near), never a hill raised to its deck; the deck the figure stands on is a fixed floor (heights.json `fixed`, kind `aloft`) and its ways meet the ground room below and the deck at their two ends, a ladder where nothing by hand says otherwise",
    "stage": "5 land",
-   "owner": "bake/land/fine.py:fine_field",
-   "record": "data/world/heights.json (the room's row keeps its deck floor, no bands)",
+   "owner": "bake/land/fine_stage.py:fine_stamp",
+   "record": "data/world/heights.json (`fixed`, kind `aloft`; no `rooms` row)",
    "readers": [
-    "bake/land/fine_stage.py",
     "bake/land/land_lay.py",
     "bake/land/solve_stage.py",
     "bake/world_bake.py",
-    "bake/land/heights_step.py"
+    "bake/land/heights_step.py",
+    "bake/layout/land_layout.py",
+    "bake/ways/ground_plan.py",
+    "bake/ways/deck_ends.py",
+    "src/shared/map/height/ground_height.gd"
    ],
    "mirrors": [],
    "forbid": [],
    "guards": [
     "tests/test_aloft_land.py"
    ],
-   "drawn_check": "tests/test_aloft_land.py (made-up rooms through fine_field, fine_stamp and land_lay.laid: the ground under a deck is the neighbours' land, the deck row keeps its floor, the garden below is untouched)",
+   "drawn_check": "tests/test_aloft_land.py (made-up rooms through fine_stamp and land_lay.laid: the ground under a deck is the neighbours' land, the deck is a fixed floor, the garden below is untouched)",
    "ticket": "FIX.1367",
    "state": "settled"
   },

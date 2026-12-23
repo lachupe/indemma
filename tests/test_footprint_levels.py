@@ -77,6 +77,19 @@ class FootprintLevels(unittest.TestCase):
         w = World().room("9", 5, 5, 3.0)
         self.assertEqual(w.level({"footprint": FOOT, "front": "9", "front_at": (0.5, 1.0)}, land=8.25)[:2], (8.25, "land at the front Portal"))
 
+    def test_a_front_room_up_a_tree_has_no_ground_and_the_open_room_beside_gives_the_level(self):
+        w = World().room("1", 0, 0, 5.0).room("2", 1, 0, 0.5)
+        del w.rooms["1"], w.blocks["1"]
+        self.assertEqual(w.level({"footprint": FOOT, "front": "1", "front_at": (0.5, 0.5)}, land=0.25)[:2], (0.5, "open agree"))
+        del w.rooms["2"], w.blocks["2"]
+        self.assertEqual(w.level({"footprint": FOOT, "front": "1", "front_at": (0.5, 0.5)}, land=0.25)[:2], (0.25, "land at the front Portal"))
+
+    def test_a_space_that_is_its_front_room_stands_on_the_deck_of_a_front_up_a_tree(self):
+        spec = {"s": {"by": "room", "display": "portal", "front": "1", "front_at": None}}
+        fixed = {"1": {"floor": 9.25, "kind": "aloft"}}
+        out, _settled, _report = fl.final({}, spec, {}, {}, {}, BOX, {}, None, None, lambda rooms: None, fixed)
+        self.assertEqual(out["s"]["level"], 9.25)
+
     def test_a_footprint_no_rule_reaches_is_listed(self):
         w = World()
         level, _by, unlevelled = w.level({"footprint": FOOT})

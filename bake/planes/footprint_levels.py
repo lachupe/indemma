@@ -4,7 +4,7 @@ over the cliff (the tunnel under Trail End, 8657 N and 123123 N). The bake gives
 {space id: {"level"}}, which LayoutLand.space_level() reads, the one reader:
 
   a miniature: its level of FIX.366 (bake/inputs/miniature_levels.py);
-  "room": the floor of its front room;
+  "room": the floor of its front room, a deck's of heights.json `fixed` where that room has no land of its own (a room up a tree);
   "cells" with a hand's ground room (a Portal other than the front with `stands` "room", the room whose ground the place shares, as the
   east priest's temple shares the hill of Among the Ruins 5705 above its front room's slope): that room's floor;
   "cells", read where rooms meet its footprint, never a mean of the land across a face, the first of:
@@ -79,14 +79,16 @@ def nearest(rooms_at, blocks, spot):
     return min(sorted(rooms_at, key=int), key=lambda r: math.hypot(blocks[r][0] - spot[0], blocks[r][1] - spot[1]))
 
 
-def level_of(space, rooms, blocks, at, face_end, land_at):
+def level_of(space, rooms, blocks, at, face_end, land_at, fixed=None):
     """(the level of a space of the answer's `levels` `spaces` {"by", "front", "display", "footprint", "front_at"} that is no miniature, or
-    None, the rule that gave it). `face_end(room, side)`: closed_sides.face_ends() of one side; `land_at(east, north)`: the final land."""
+    None, the rule that gave it). `face_end(room, side)`: closed_sides.face_ends() of one side; `land_at(east, north)`: the final land;
+    `fixed`: heights.json `fixed`."""
     front = space.get("front") or ""
     front_floor = (rooms.get(front) or {}).get("floor")
     spot = space.get("front_at")
     if space.get("by") == "room":
-        return (None, "room: no front floor") if front_floor is None else (round(float(front_floor), 4), "room")
+        stood = ((fixed or {}).get(front) or {}).get("floor") if front_floor is None else front_floor
+        return (None, "room: no front floor") if stood is None else (round(float(stood), 4), "room")
     ground_floor = (rooms.get(space.get("ground_room") or "") or {}).get("floor")
     if space.get("by") == "cells" and ground_floor is not None:
         return round(float(ground_floor), 4), "ground room by hand"
@@ -120,7 +122,7 @@ def level_of(space, rooms, blocks, at, face_end, land_at):
     return None, "nothing beside, no front Portal"
 
 
-def levels(spec, rooms, blocks, box, storeys, miniatures, face_end, land_at):
+def levels(spec, rooms, blocks, box, storeys, miniatures, face_end, land_at, fixed=None):
     """({space id: {"level"}} for every world space of the answer's `levels` `spaces` (`spec`) that gets one, {space id: the rule} of those,
     {space id: why} of those that get none). `miniatures` {space id: level} (miniature_levels()), taken as they are."""
     at = cells_of(blocks, box, storeys)
@@ -132,7 +134,7 @@ def levels(spec, rooms, blocks, box, storeys, miniatures, face_end, land_at):
             continue
         if spec[sid].get("display") == "miniature":
             continue
-        level, how = level_of(spec[sid], rooms, blocks, at, face_end, land_at)
+        level, how = level_of(spec[sid], rooms, blocks, at, face_end, land_at, fixed)
         if level is None:
             if spec[sid].get("footprint") or spec[sid].get("by") == "room":
                 unlevelled[sid] = how
@@ -178,18 +180,18 @@ def meets(spec, rooms, blocks, box, storeys, out, by, lifts=None):
     return found
 
 
-def final(rooms, spec, miniatures, lifts, blocks, box, storeys, face_end, land_at, settle_sides):
+def final(rooms, spec, miniatures, lifts, blocks, box, storeys, face_end, land_at, settle_sides, fixed=None):
     """settle_sides(rooms) first, the last steps that write a side's letter (closed_sides, then the exits rule), then levels(), meets() and
     left_off() on those final letters, in one go: no rule reads a letter a later step can change. Returns (heights.json `spaces` {id:
     {"level", "meets"}}, what settle_sides returned, the report {"by", "unlevelled", "left_off"})."""
     settled = settle_sides(rooms)
-    out, by, unlevelled = levels(spec, rooms, blocks, box, storeys, miniatures, face_end, land_at)
+    out, by, unlevelled = levels(spec, rooms, blocks, box, storeys, miniatures, face_end, land_at, fixed)
     for sid, ids in meets(spec, rooms, blocks, box, storeys, out, by, lifts).items():
         out[sid]["meets"] = ids
     return out, settled, {"by": by, "unlevelled": unlevelled, "left_off": left_off(spec, rooms, blocks, box, storeys, out, by)}
 
 
-def stage(rooms, answer, miniatures, world, map_path, settle_sides):
+def stage(rooms, answer, miniatures, world, map_path, settle_sides, fixed=None):
     """final() on the final land of the world folder `world` and heights.json `rooms`, with the map's storeys."""
     import numpy as np
     from bake.shared import land_samples
@@ -207,4 +209,4 @@ def stage(rooms, answer, miniatures, world, map_path, settle_sides):
         return land_samples.sample(fine, box, east, north)
 
     return final(rooms, (answer or {}).get("spaces") or {}, miniatures, (answer or {}).get("rooms") or {}, blocks, box, storeys, face_end,
-                 land_at, settle_sides)
+                 land_at, settle_sides, fixed)

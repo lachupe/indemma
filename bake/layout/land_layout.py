@@ -262,6 +262,7 @@ class LandLayout:
             LAND_AT: at,
             "land_plate": lambda rid: self.land.plates.get(rid),
             "land_fixed": lambda rid: rid in self.land.fixed,
+            "land_aloft": self._aloft,
             "land_water": lambda rid: self.land.water_rooms.get(rid, 0),
             "land_levels": lambda _none: self.land.water_levels,
             "cell_rooms": in_cells(self._index), "cell_rooms" + ANY: lambda frame: bool(self._index(frame)),
@@ -459,6 +460,13 @@ class LandLayout:
 
     def is_fixed(self, rid):
         return self._checked("land_fixed", rid, lambda: rid in self.land.fixed)
+
+    def _aloft(self, rid):
+        fixed = self.land.fixed.get(rid)
+        return isinstance(fixed, dict) and fixed.get("kind") == "aloft"
+
+    def is_aloft(self, rid):
+        return self._checked("land_aloft", rid, lambda: self._aloft(rid))
 
     def reach_of(self, rid):
         return self._checked("land_water", rid, lambda: self.land.water_rooms.get(rid, 0))

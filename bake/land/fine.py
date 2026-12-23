@@ -69,8 +69,7 @@ def side_kinds(f, across, room, joined, climb_only, words):
 def fine_field(box, coarse, texels, water, specs, detail=1.0, mountain=None):
     """The fine grid. `coarse`: the final coarse surface (rows x columns, float32, `texels` to a cell); `water`: the
     classes' water channel in 0..1 on the same texels (or None); `specs`: one dict per room to stamp, {"id", "rect"
-    (cells), "f" (float16-exact), "words" (bool), "exits" ({direction: {target id: climb only?}}), and "aloft" (True: a room up a tree, its floor a row of the answer and
-    no part of the land: it owns no point, no neighbour takes a band to it, the grid there is the land round it)}.
+    (cells), "f" (float16-exact), "words" (bool), "exits" ({direction: {target id: climb only?}})}.
     Returns (float16 array rows x columns north to south, rooms {id: {"floor", "sides", "core", "inset"}}, overlaps
     [[smaller, larger], ...])."""
     columns, rows = fine_dims(box)
@@ -82,7 +81,7 @@ def fine_field(box, coarse, texels, water, specs, detail=1.0, mountain=None):
     for spec in specs:
         # (at least MIN_SIDE a side; neighbours whose widened blocks share points both stand on them: bake/inputs/core_claims.py)
         blocks.append(core_claims.stand_block(fine_points(spec["rect"], box), spec["rect"], box, columns, rows))
-    order = sorted((k for k in range(len(specs)) if not specs[k].get("aloft")), key=lambda k: -((blocks[k][1] - blocks[k][0]) * (blocks[k][3] - blocks[k][2])))
+    order = sorted(range(len(specs)), key=lambda k: -((blocks[k][1] - blocks[k][0]) * (blocks[k][3] - blocks[k][2])))
     overlaps = set()
     for k in order:
         i0, i1, j0, j1 = blocks[k]
@@ -100,9 +99,6 @@ def fine_field(box, coarse, texels, water, specs, detail=1.0, mountain=None):
         i0, i1, j0, j1 = blocks[k]
         ni, nj = i1 - i0, j1 - j0
         f = floors[k]
-        if spec.get("aloft"):
-            info[spec["id"]] = {"floor": float(f), "sides": SIDE_LETTERS[0] * 4, "core": [i0, i1, j0, j1], "inset": [0, 0, 0, 0]}
-            continue
         # per side: (neighbour owner along the edge, outside points)
         sides = {}
         raw = {}

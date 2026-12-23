@@ -5,6 +5,8 @@ extends "res://tests/ground_model_smoke.gd"
 const WorldSurfaceScript = preload("res://src/shared/map/world_surface.gd")
 const FIXTURE_MAP: String = "res://tests/fixtures/ground_map"
 const FIXTURE_LAYER: String = "res://tests/fixtures/ground_map.json"
+const LayoutOrder = preload("res://tests/layout_order_smoke.gd")
+const ALOFT_CASES: String = "res://tests/fixtures/parity/aloft_floor.json"
 const BOX := Rect2i(-6, -8, 22, 18)
 const TEXELS: int = 2
 
@@ -41,6 +43,7 @@ static func made_heights(surface: WorldSurfaceScript, per: int) -> Image:
 
 func run() -> void:
 	OS.low_processor_usage_mode_sleep_usec = 0
+	check_aloft()
 	var opts := LayoutPipeline.Options.new()
 	opts.seeding = RoomSeeding.seeded_items
 	opts.check_edits = false
@@ -78,6 +81,29 @@ func run() -> void:
 	kinds_held(terrain, catalogue)
 	await paths_turned_on(terrain, catalogue)
 	end_test(1 if failed else 0)
+
+func check_aloft() -> void:
+	var cases: Array = (JsonFile.read(ALOFT_CASES) as Dictionary).get("cases", [])
+	check(not cases.is_empty(), "the cases of a room up a tree are read")
+	for case: Dictionary in cases:
+		var map := MapCatalogue.new()
+		LayoutOrder.add_room(map, "1", Vector3i(0, 0, 0), "FOREST", {"down": "2"})
+		LayoutOrder.add_room(map, "2", Vector3i(0, 1, 0), "FIELD", {"up": "1"})
+		LayoutSpaces.apply_spaces(map.layout, {}, null, {})
+		var surface: WorldSurfaceScript = fixture_surface()
+		if case["fixed"] != null:
+			surface.room_fixed = {"1": case["fixed"]}
+		var ground: GroundHeight = map.layout.ground
+		ground.attach(surface)
+		var land: float = ground.land_under("1")
+		var want: float = land if case["floor"] == null else float(case["floor"])
+		check(is_equal_approx(ground.baked_floor("1"), want) and is_equal_approx(ground.fine_floor("1"), want),
+			"%s: the floor %.3f is %.3f over land at %.3f" % [case["name"], ground.fine_floor("1"), want, land])
+		check(ground.is_aloft("1") == bool(case["aloft"]), "%s: up a tree %s" % [case["name"], ground.is_aloft("1")])
+		var drop: float = WayRules.deck_drop(map.layout, "1", "2", "down")
+		check(is_nan(drop) if case["deck_drop"] == null else is_equal_approx(drop, float(case["deck_drop"]) - ground.baked_floor("2")),
+			"%s: the drop off a deck %.3f" % [case["name"], drop])
+		check_eq(GroundWays.aloft_climb(ground, "1", "2", Vector3(0.0, want, 0.0), Vector3(0.0, want - 5.0, 0.0)), case["climb"], "%s: the way" % case["name"])
 
 func kinds_held(terrain: Node3D, catalogue: MapCatalogue) -> void:
 	var layout: MapLayout = catalogue.layout

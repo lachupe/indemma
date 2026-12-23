@@ -798,7 +798,7 @@ static func laid_model(catalogue: MapCatalogue, overlay: MapOverlay, id: String,
 
 static func deck_drop(layout: MapLayout, id: String, far: String, direction: String) -> float:
 	var ground: GroundHeight = layout.ground
-	if not (ground.is_fixed(id) or ground.is_fixed(far)):
+	if not (ground.is_fixed(id) or ground.is_fixed(far)) or ground.is_aloft(id) or ground.is_aloft(far):
 		return NAN
 	var mine: float = ground.baked_floor(id)
 	var theirs: float = ground.baked_floor(far)
