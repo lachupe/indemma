@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Finding 2026-12-23
+
+CodeKey.test_an_imported_file_changes_the_key_and_another_does_not failed once in the rented gate of fix/road-into-bree-1223 @ 87b343a3b7; quick_gate filed it as waiting for the bake, which it is not. The test writes deep.py twice with the same size; when both writes fall into one tick of the file clock, the file's stamp is the same and the key does not change. The review reproduced it with a simulated 4 ms clock (264 of 300 runs fail), 0 of 200 on arch; that the rented machine has such a clock is inferred, not measured. Wanted: the test does not depend on the clock (another size, or an explicit time stamp), and a look at whether a real bake could keep an old key after a same-size edit within one tick. Source: storage/topics/bree-finish/1223/road-into-bree-review-2.md.
