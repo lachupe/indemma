@@ -222,3 +222,7 @@ The user, 2026-12-23 about 14:05, relayed by Performance: 'Pull in the shader se
 ## Note 2026-12-23
 
 The user, 2026-12-23 about 14:40, verbatim: 'We have to make sure issues like todays test do not happen anymore, when I had to recompile shaders during play'. This is the acceptance now: after the world opens, no shader the picture waits for is compiled in play, on a cold start too.
+
+## Note 2026-12-23
+
+Read 2026-12-23, after FIX.1560 (no flat cap; opens after 300 s without progress) these ways into play before the set is compiled remain: (1) shader_warmup.gd VIEW_CAP_MS 120 s: a batch's wait and the first view's hold go on although compiles still run; hit at 13:33:02, 13:35:12 and 13:49:27 on the laptop today; (2) SET_CAP_MS 300 s without a shown kind or finished pipeline: terrain alone took 167 s on that chip with little else running; (3) LandBake WARM_CAP_MS 300 s; (4) a kind that is not in the list is only counted in play, nothing holds it back. Work: branch perf/18-no-early-open-1223 on FIX.1560's branch.
