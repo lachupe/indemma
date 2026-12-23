@@ -698,14 +698,20 @@
    "max_distance": 40.0
   },
   "fight.death_you": {
-   "what": "your own death: a heavy fall and silence",
+   "what": "your own death: a scream, a heavy fall and silence",
    "loop": false,
-   "status": "wanted",
-   "files": [],
+   "status": "chosen",
+   "files": [
+    "fight/death_you_1.ogg",
+    "fight/death_you_2.ogg",
+    "fight/death_you_3.ogg"
+   ],
    "bus": "world",
    "priority": 5,
    "spatial": "self",
-   "gain_db": 0.0
+   "gain_db": -3.0,
+   "source": "https://freesound.org/s/713549/ and https://freesound.org/s/504626/",
+   "licence": "CC0"
   },
   "fight.dodge": {
    "what": "swing whoosh past",
@@ -2398,15 +2404,21 @@
    "licence": "CC0"
   },
   "place.stable": {
-   "what": "a stable: straw, a hoof on a board; no snort or whinny found free",
+   "what": "a stable: breathing, a horse shifting, straw",
    "loop": true,
-   "status": "wanted",
-   "files": [],
+   "status": "chosen",
+   "files": [
+    "places/stable_1.ogg",
+    "places/stable_2.ogg",
+    "places/stable_3.ogg"
+   ],
    "bus": "ambience",
    "priority": 1,
    "spatial": "2d",
    "fade_s": 3.0,
-   "gain_db": -6.0
+   "gain_db": -9.0,
+   "source": "https://freesound.org/s/208063/ and https://freesound.org/s/574094/",
+   "licence": "CC0"
   },
   "place.barracks": {
    "what": "a barracks or guardroom: mail clinking, a bench scraping, low talk, a far order",
@@ -2867,20 +2879,25 @@
   "pt.frogs": {
    "what": "frogs",
    "loop": false,
-   "source_first": "Sonniss GDC bundle / Pixabay / Freesound CC0",
-   "status": "wanted",
-   "files": [],
+   "status": "chosen",
+   "files": [
+    "points/frogs_1.ogg",
+    "points/frogs_2.ogg",
+    "points/frogs_3.ogg"
+   ],
    "bus": "ambience",
    "priority": 2,
    "spatial": "3d",
    "emitter": "calls",
-   "gain_db": 0.0,
+   "gain_db": -8.0,
    "unit_size": 3.0,
    "max_distance": 14.0,
    "interval_s": [
     8.0,
     40.0
-   ]
+   ],
+   "source": "https://freesound.org/s/710246/ and https://freesound.org/s/482117/ and https://freesound.org/s/426462/",
+   "licence": "CC0"
   },
   "pt.hiss": {
    "what": "a hiss",
@@ -3106,8 +3123,12 @@
   "pt.scratching": {
    "what": "scratching",
    "loop": false,
-   "status": "wanted",
-   "files": [],
+   "status": "chosen",
+   "files": [
+    "points/scratching_1.ogg",
+    "points/scratching_2.ogg",
+    "points/scratching_3.ogg"
+   ],
    "bus": "ambience",
    "priority": 2,
    "spatial": "3d",
@@ -3118,7 +3139,9 @@
    "interval_s": [
     8.0,
     40.0
-   ]
+   ],
+   "source": "https://freesound.org/s/655451/ and https://freesound.org/s/390869/ and https://freesound.org/s/786010/",
+   "licence": "CC0"
   },
   "pt.screech": {
    "what": "a screech now and then",
@@ -3410,20 +3433,24 @@
   "pt.wolves": {
    "what": "wolves howling far off",
    "loop": false,
-   "source_first": "Sonniss GDC bundle / Pixabay / Freesound CC0",
-   "status": "wanted",
-   "files": [],
+   "status": "chosen",
+   "files": [
+    "points/wolves_1.ogg",
+    "points/wolves_2.ogg"
+   ],
    "bus": "ambience",
    "priority": 2,
    "spatial": "3d",
    "emitter": "calls",
-   "gain_db": 0.0,
+   "gain_db": -10.0,
    "unit_size": 10.0,
    "max_distance": 60.0,
    "interval_s": [
     20.0,
     60.0
-   ]
+   ],
+   "source": "https://freesound.org/s/158780/ and https://freesound.org/s/130500/",
+   "licence": "CC0"
   },
   "pt.woodcutting": {
    "what": "an axe on wood",
@@ -4651,8 +4678,12 @@
   },
   "door.gate.close": {
    "what": "an iron gate or grate falls shut",
-   "status": "wanted",
-   "files": [],
+   "status": "chosen",
+   "files": [
+    "door/gate_close_1.ogg",
+    "door/gate_close_2.ogg",
+    "door/gate_close_3.ogg"
+   ],
    "gain_db": -3.0,
    "loop": false,
    "bus": "world",
@@ -4663,12 +4694,19 @@
    "max_instances": 2,
    "spatial": "3d",
    "unit_size": 4.0,
-   "max_distance": 40.0
+   "max_distance": 40.0,
+   "variants": 3,
+   "source": "https://freesound.org/s/740351/ and https://freesound.org/s/263532/ and https://freesound.org/s/274767/",
+   "licence": "CC0"
   },
   "door.portcullis": {
    "what": "a portcullis on its chains, up or down",
-   "status": "wanted",
-   "files": [],
+   "status": "chosen",
+   "files": [
+    "door/portcullis_1.ogg",
+    "door/portcullis_2.ogg",
+    "door/portcullis_3.ogg"
+   ],
    "gain_db": -3.0,
    "loop": false,
    "bus": "world",
@@ -4679,7 +4717,10 @@
    "max_instances": 2,
    "spatial": "3d",
    "unit_size": 4.0,
-   "max_distance": 40.0
+   "max_distance": 40.0,
+   "variants": 3,
+   "source": "https://freesound.org/s/529393/ and https://freesound.org/s/832096/",
+   "licence": "CC0"
   },
   "door.stone": {
    "what": "a door of stone or rock grinding",
@@ -4997,6 +5038,166 @@
    "licence": "CC0",
    "unit_size": 4.0,
    "max_distance": 40.0
+  },
+  "mob.troll.notice": {
+   "what": "troll: turning on you",
+   "loop": false,
+   "status": "chosen",
+   "files": [
+    "mob/troll_notice_1.ogg",
+    "mob/troll_notice_2.ogg",
+    "mob/troll_notice_3.ogg"
+   ],
+   "bus": "world",
+   "priority": 3,
+   "spatial": "3d",
+   "band": "wide",
+   "variants": 3,
+   "random_pitch": 1.04,
+   "gain_db": -6.0,
+   "cooldown_s": 0.3,
+   "max_instances": 2,
+   "source": "https://opengameart.org/content/big-scary-troll-sounds and https://freesound.org/s/222523/",
+   "licence": "CC0",
+   "unit_size": 4.0,
+   "max_distance": 40.0
+  },
+  "mob.troll.idle": {
+   "what": "troll: near you, now and then",
+   "loop": false,
+   "status": "chosen",
+   "files": [
+    "mob/troll_idle_1.ogg",
+    "mob/troll_idle_2.ogg",
+    "mob/troll_idle_3.ogg"
+   ],
+   "bus": "world",
+   "priority": 3,
+   "spatial": "3d",
+   "band": "wide",
+   "variants": 3,
+   "random_pitch": 1.04,
+   "gain_db": -12.0,
+   "cooldown_s": 0.3,
+   "max_instances": 2,
+   "source": "https://opengameart.org/content/big-scary-troll-sounds and https://freesound.org/s/650592/",
+   "licence": "CC0",
+   "unit_size": 4.0,
+   "max_distance": 40.0
+  },
+  "mob.wolf.notice": {
+   "what": "wolf: turning on you",
+   "loop": false,
+   "status": "chosen",
+   "files": [
+    "mob/wolf_notice_1.ogg",
+    "mob/wolf_notice_2.ogg",
+    "mob/wolf_notice_3.ogg"
+   ],
+   "bus": "world",
+   "priority": 3,
+   "spatial": "3d",
+   "band": "wide",
+   "variants": 3,
+   "random_pitch": 1.04,
+   "gain_db": -6.0,
+   "cooldown_s": 0.3,
+   "max_instances": 2,
+   "source": "https://freesound.org/s/472401/ and https://freesound.org/s/429123/",
+   "licence": "CC0",
+   "unit_size": 4.0,
+   "max_distance": 40.0
+  },
+  "mob.beast.idle": {
+   "what": "beast: near you, now and then",
+   "loop": false,
+   "status": "chosen",
+   "files": [
+    "mob/beast_idle_1.ogg",
+    "mob/beast_idle_2.ogg",
+    "mob/beast_idle_3.ogg"
+   ],
+   "bus": "world",
+   "priority": 3,
+   "spatial": "3d",
+   "band": "wide",
+   "variants": 3,
+   "random_pitch": 1.04,
+   "gain_db": -12.0,
+   "cooldown_s": 0.3,
+   "max_instances": 2,
+   "source": "https://freesound.org/s/342203/ and https://freesound.org/s/844096/ and https://freesound.org/s/763026/",
+   "licence": "CC0",
+   "unit_size": 4.0,
+   "max_distance": 40.0
+  },
+  "mob.undead.idle": {
+   "what": "undead: near you, now and then",
+   "loop": false,
+   "status": "chosen",
+   "files": [
+    "mob/undead_idle_1.ogg",
+    "mob/undead_idle_2.ogg"
+   ],
+   "bus": "world",
+   "priority": 3,
+   "spatial": "3d",
+   "band": "wide",
+   "variants": 2,
+   "random_pitch": 1.04,
+   "gain_db": -12.0,
+   "cooldown_s": 0.3,
+   "max_instances": 2,
+   "source": "https://freesound.org/s/417827/ and https://freesound.org/s/798923/",
+   "licence": "CC0",
+   "unit_size": 4.0,
+   "max_distance": 40.0
+  },
+  "fight.arrow.land": {
+   "what": "an arrow or a bolt striking wood",
+   "loop": false,
+   "status": "chosen",
+   "files": [
+    "fight/arrow_land_1.ogg",
+    "fight/arrow_land_2.ogg",
+    "fight/arrow_land_3.ogg"
+   ],
+   "bus": "world",
+   "priority": 4,
+   "spatial": "3d",
+   "band": "low-mid",
+   "variants": 3,
+   "random_pitch": 1.05,
+   "gain_db": -6.0,
+   "cooldown_s": 0.2,
+   "max_instances": 2,
+   "source": "https://freesound.org/s/534956/ and https://freesound.org/s/675822/ and https://freesound.org/s/521242/",
+   "licence": "CC0",
+   "unit_size": 4.0,
+   "max_distance": 40.0
+  },
+  "pt.owl": {
+   "what": "an owl hooting at night",
+   "loop": false,
+   "status": "chosen",
+   "files": [
+    "points/owl_1.ogg",
+    "points/owl_2.ogg",
+    "points/owl_3.ogg"
+   ],
+   "bus": "ambience",
+   "priority": 2,
+   "spatial": "3d",
+   "emitter": "calls",
+   "gain_db": -10.0,
+   "unit_size": 6.0,
+   "max_distance": 36.0,
+   "interval_s": [
+    30.0,
+    90.0
+   ],
+   "source": "https://freesound.org/s/528623/ and https://freesound.org/s/450214/ and https://freesound.org/s/871239/",
+   "licence": "CC0"
   }
  },
  "_beds": "FEAT.530: a bed's files are under assets/sounds (the sounds pack, tools/sound_loops.py makes them from keep's CC0 downloads); an id with no files plays its `fallback` (followed until one has files, else silence); `open_air` beds never play in a room indoors or under rock (bed.indoors, under rock bed.cave instead); `roofed` beds hear the weather muffled; `<bed>.night` is mixed in by the dark (WorldClock.daylight()). Which room plays which bed: data/audio/room_sounds.json.gz (tools/readings_sound.py), BedChoice. `stingers` (FEAT.553, BedStingers): the occasional single sounds of the bed that plays, each row a pt.* `sound` heard about every `every_s` seconds and never within `gap_s` of the last, at a random bearing `near` to `far` metres from the listener, `span_s` seconds of a looped file faded in and out (0: the whole one-shot), `when` any, day or night, `weather` any, dry (not under rain, storm or snow) or wet, `seasons` the seasons it is heard in (none or an unknown season: all; WorldClock.season), `gain_db` on top of the sound's own; played as PointSounds calls on the Ambience bus; a bed that falls back plays its fallback's stingers. Settings > Sound > Occasional sounds and `#audio mute occasional` switch the layer, and each stinger sound has its own switch (`#audio mute pt.crow`, SoundSettings STINGERS_OFF).",
@@ -5004,5 +5205,5 @@
  "_places": "FEAT.564: place.* is the bed of what a place is, played over the land bed (BedPlayer's Place layer, PlaceBed): whole in the place, at three tenths one exit away; `night_db` is added by the dark. Which room plays which: `places` in data/audio/room_sounds.json.gz (tools/readings_sound.py place_of): the reading's place kind and the words of the room's name first, else the room's MUME flags in the map seed (RENT an inn; SHOP, FOOD_SHOP, WEAPON_SHOP, ARMOUR_SHOP a shop; STABLE, PET_SHOP a stable; the guild flags a guild; FERRY a quay). A wanted place with no file is silent in its room until its recording comes.",
  "_mobs": "FEAT.551: mob.<voice>.<moment> is a mob's cry on its swing (attack), when a blow lands on it (hurt) and when it dies (death), played at the mob by FightSounds; the voice comes from the mob's race (data/audio/mob_cries.json, MobVoices); a voice without a moment of its own takes its kind's by the event's prefix (mob.death.beast.bear plays mob.beast.death). A blow at the hard-blow threshold is a heavy hurt, mob.hurt.<voice>.heavy: the voice's hurt cry, louder, lower and never resting, until a voice has a heavy take of its own. mob.<voice>.notice is a mob turning on you, mob.<voice>.idle one near you now and then while you are in no fight; these two play only for a voice with a line of its own in reactions.txt, never its kind's. fight.arrow.fly is a missile between shooter and target from the shot until it lands (blow.fly.missile).",
  "_skills": "FEAT.584: skill.* is a skill used in sight, played by SkillSounds from the typed fight events (bash, a dodged bash, backstab, rescue, flee, a missile weapon made ready, any skill started as skill.use.<name>, with its own row for hide, track, butcher, scalp, drain, push, corrupt and focus; a stage of one, or its end, as skill.use.<name>.<stage> and only where a row names it); the player's own with no place, another's at its figure.",
- "_things": "item.*, note.coins, note.eat and note.drink are things you handle, coins, and what you eat or drink (played when the command is observed), door.* the doors of your room, weather.thunder the clap of a flash in the sky, played by ThingSounds from CharItems.item_event, CharItems.command_observed, TradeState.deal_seen, DoorState.swung, DoorState.lock_turned and MapLighting.thundered. The matter in an event is the item category (or the metal words of armour) and the leaf or material of the baked door. A gate shutting and a portcullis are silent until a recording fits."
+ "_things": "item.*, note.coins, note.eat and note.drink are things you handle, coins, and what you eat or drink (played when the command is observed), door.* the doors of your room, weather.thunder the clap of a flash in the sky, played by ThingSounds from CharItems.item_event, CharItems.command_observed, TradeState.deal_seen, DoorState.swung, DoorState.lock_turned and MapLighting.thundered. The matter in an event is the item category (or the metal words of armour) and the leaf or material of the baked door. A gate shutting and a portcullis have candidate recordings awaiting a verdict, and are played by door swings of that material."
 }
