@@ -6,12 +6,13 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "mume-9f"
-stage: "in-progress"
-branch: "fix/961-1492-client-1223"
-worktree: "mume3d-bf-client"
-assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "mume-9f", "machine": "archalpha", "worktree": "mume3d-bf-client", "branch": "fix/961-1492-client-1223", "started": "2026-12-23T19:06:51Z"}
-implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing", "Sonnet worker of the Bugfixing session", "mume-9f"]
 review: {"reviewer": "indemma-reviewer agent, fresh context, wrote none of it", "model": "opus", "day": "2026-12-23", "sha": "592586b9523e", "verdict": "land", "check": ["rules_roundtrip_smoke"], "source": "<storage>/topics/bugfixing-1223/review-client.md; review started by the Bugfixing session, which led the builder", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing", "Sonnet worker of the Bugfixing session", "mume-9f"]
+stage: "handed-over"
+branch: "fix/bugfixing-batch2-b-1223@ab81e8e34c245337a736767e20f0ae52fc1b1657"
+worktree: "mume3d-bf-client"
+stage_note: "In the second batch; reviewed LAND; gate passed 2026-12-23 on the rented machine (11 smokes, 20 Python modules)."
+assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "mume-9f", "machine": "archalpha", "worktree": "mume3d-bf-client", "branch": "fix/bugfixing-batch2-b-1223@ab81e8e34c245337a736767e20f0ae52fc1b1657", "started": "2026-12-23T20:00:53Z"}
 ---
 
 # FIX.961 — Rule engine hygiene
