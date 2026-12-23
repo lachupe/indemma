@@ -11,9 +11,11 @@ topic_plan: "self"
 fast_check: "Focused GDScript/C++ group manager smoke test"
 deep_check: "quick_gate.sh"
 requests: ["5e74992b9127ce35fb842c7c30eeff9d"]
-implementers: ["96ff51b8-285d-54ed-8f78-e3f52b4c9a1c", "Game UX/UI", "agy-ca702afd"]
 landed: "6cca13d2baf9 2026-12-22"
+implementers: ["96ff51b8-285d-54ed-8f78-e3f52b4c9a1c", "Game UX/UI", "agy-ca702afd"]
+review: {"reviewer": "fresh reviewer agent (indemma-reviewer)", "model": "opus", "day": "2026-12-22", "sha": "7c984eceeaa7", "verdict": "land", "check": ["group_window_smoke", "protocol_decoder_smoke"], "source": "side-session notes, review-six-tips-1222.md, 2026-12-22; restored 2026-12-23, wiped by the void print check (FIX.1571)", "landed": "6cca13d2baf9 2026-12-22", "topic": {}, "recorded_by": "10891b12-1c87-4741-ab79-29a7d9ac4a96"}
 stage: "live"
+stage_note: "Missing to close: camera unknown: request 5e74992b9127ce35fb842c7c30eeff9d cannot be read on this machine"
 ---
 
 # FIX.1266 — Group menu shows only 'someone' and no stats
@@ -105,3 +107,14 @@ The landing efd2add3708f names it in a `Fixes:` trailer, but its rooms (117080) 
 ## Note 2026-12-23
 
 The 'Verification 2026-12-22: failed' above is void. It came only from an unchanged room print, and the landing efd2add3708f baked nothing, so no room could change (FIX.1571). It also removed the stored review; the same review of 2026-12-22 is recorded again below, unchanged.
+
+## Independent review 2026-12-22 · 7c984eceeaa7 · fresh reviewer agent (indemma-reviewer)
+
+- reviewer: fresh reviewer agent (indemma-reviewer)
+- model: opus
+- day: 2026-12-22
+- sha: 7c984eceeaa7
+- verdict: land
+- check: group_window_smoke, protocol_decoder_smoke
+- source: side-session notes, review-six-tips-1222.md, 2026-12-22; restored 2026-12-23, wiped by the void print check (FIX.1571)
+- recorded_by: 10891b12-1c87-4741-ab79-29a7d9ac4a96
