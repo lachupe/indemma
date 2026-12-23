@@ -79,3 +79,7 @@ Carries cut F of BAKE.103 as its first commit (7ff76dbb0e: nobody parses the map
 - remaining: digests; moved windows over six landed trees; 0 of 33 windows in a normal bake
 - source: /home/aza/mume/storage/bake-review-1221/checks/morning/REVIEW-GROUP.md
 - recorded_by: d869c508-761f-535d-9205-e0d6efccbc04
+
+## Review notes 2026-12-23 (REVIEW-GROUP.md)
+
+Independent review at 1fcabf728c: LAND, check test_window_problem.py, test_window_pieces.py (recorded). Missing: the digests (not run); moved windows over six landed trees; and the measurement of 0 of 33 windows solved in a normal bake. Source: checks/morning/REVIEW-GROUP.md finding 4 and table.
