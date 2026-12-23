@@ -11,11 +11,12 @@ verification: {"scenario": "Releasing the left button anywhere (over a window, o
 topic_plan: "self"
 fast_check: "a smoke that presses over the map and releases over a window or loses focus"
 deep_check: "tools/quick_gate.sh --landing"
-implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing"]
 stage: "in-progress"
 branch: "fix/1534-mouse-release-b-1223"
 worktree: "mume3d-bf-mouse"
 assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-mouse", "branch": "fix/1534-mouse-release-b-1223", "started": "2026-12-23T16:36:29Z"}
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing", "a Sonnet worker led by the Bugfixing session, which wrote the last commits"]
+review: {"reviewer": "indemma-reviewer agent, fresh context, wrote none of it", "model": "opus", "day": "2026-12-23", "sha": "eeba8a585a85", "verdict": "land", "check": ["drag_release_smoke"], "source": "<storage>/topics/bugfixing-1223/review-mouse.md; review started by the Bugfixing session, which led the builder", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
 ---
 
 # FIX.1534 — Left mouse button stays held: in high view every mouse move pans the map
@@ -69,3 +70,14 @@ Done when: releasing the left button always ends the drag.
 ## Note 2026-12-23
 
 Reading only, cause NOT proven (side session, stood down): left-button state is kept in camera_rig.gd (_primary_down, _alt_orbit_down), InputBindings.Pointer.held and minimap.gd _dragging. The rig clears _primary_down in _input before windows see the release, but with preview=true, so Pointer.held keeps its entry when a window swallows the release; world panning also needs the motion's own button_mask, so a stale held entry alone should not pan. Check next: minimap motion against the real mask, map_explorer.gd focus-out, a mask the engine leaves set after a release outside the game.
+
+## Independent review 2026-12-23 · eeba8a585a85 · indemma-reviewer agent, fresh context, wrote none of it
+
+- reviewer: indemma-reviewer agent, fresh context, wrote none of it
+- model: opus
+- day: 2026-12-23
+- sha: eeba8a585a85
+- verdict: land
+- check: drag_release_smoke
+- source: <storage>/topics/bugfixing-1223/review-mouse.md; review started by the Bugfixing session, which led the builder
+- recorded_by: 8b106d6d-3a5f-5385-ba46-db3b17e390f5
