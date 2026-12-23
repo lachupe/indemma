@@ -10,11 +10,12 @@ verification: {"test": "Marsh words beside a river give marsh, river words stay 
 topic_plan: "self"
 fast_check: "test_marsh_words.py"
 deep_check: "tools/quick_gate.sh --landing"
-implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "mume-9f"]
 stage: "in-progress"
 branch: "fix/1452-marsh-words-1223"
 worktree: "mume3d-bf-1452"
 assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "mume-9f", "machine": "archalpha", "worktree": "mume3d-bf-1452", "branch": "fix/1452-marsh-words-1223", "started": "2026-12-23T22:26:01Z"}
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Sonnet worker of the Bugfixing session", "mume-9f"]
+review: {"reviewer": "indemma-reviewer agent, fresh context, wrote none of it", "model": "opus", "day": "2026-12-23", "sha": "9140a7a13c7e", "verdict": "land", "check": ["test_marsh.py"], "source": "<storage>/topics/bugfixing-1223/review-1452.md; review started by the Bugfixing session, which led the builder", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
 ---
 
 # FIX.1452 — Wet land beside 11897 is drawn as open river (11904, 11906, 11907, 11892, 12588, 1057, 101607, 118834)
@@ -63,3 +64,14 @@ Decided by the Bugfixing session, 2026-12-23: 1057 Stream Bank is marsh; a strea
 ## Note 2026-12-23
 
 Decided 2026-12-23 (replaces the note before it): no extra stream rule. With 1057 a marsh, 1058 Small Stream has no water link left and becomes a small pond body, as every water room with only marsh beside it does; a short stream line would need changes in lake_bodies.py, water_bake.py and hand.py for one room. Look at 1058 after the bake.
+
+## Independent review 2026-12-23 · 9140a7a13c7e · indemma-reviewer agent, fresh context, wrote none of it
+
+- reviewer: indemma-reviewer agent, fresh context, wrote none of it
+- model: opus
+- day: 2026-12-23
+- sha: 9140a7a13c7e
+- verdict: land
+- check: test_marsh.py
+- source: <storage>/topics/bugfixing-1223/review-1452.md; review started by the Bugfixing session, which led the builder
+- recorded_by: 8b106d6d-3a5f-5385-ba46-db3b17e390f5
