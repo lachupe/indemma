@@ -12,10 +12,10 @@ fast_check: "shader_compile_smoke on the three renderers; count_ref.py --compare
 deep_check: "the pixel-difference views and glbench"
 worker_size: "medium"
 implementers: ["6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "Shaders track"]
-stage: "handed-over"
+stage: "baking"
 branch: "land/shader-cheap-1223@c27b3b0e4b"
 worktree: "mume3d-cave-192"
-stage_note: "Pictures passed, gate passed 01:33 (session Shader)."
+stage_note: "package nb7"
 assignment: {"session": "6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "name": "Shaders track", "machine": "archalpha", "worktree": "mume3d-cave-192", "branch": "land/shader-cheap-1223@c27b3b0e4b", "started": "2026-12-23T00:34:52Z"}
 ---
 

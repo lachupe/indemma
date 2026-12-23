@@ -14,10 +14,10 @@ review: {"reviewer": "indemma-reviewer", "model": "Gemini Neon (Medium)", "day":
 requests: []
 dropped_requests: ["FEAT.633"]
 implementers: ["House kit worker"]
-stage: "handed-over"
+stage: "baking"
 branch: "fix/1235-wall-depth-1223@5acb94f2a5"
 worktree: "mume3d-fix1235"
-stage_note: "ready for coordinator; no bake needed"
+stage_note: "package nb7"
 assignment: {"session": "House kit worker", "name": "House kit worker", "machine": "archalpha", "worktree": "mume3d-fix1235", "branch": "fix/1235-wall-depth-1223@5acb94f2a5", "started": "2026-12-23T00:10:45Z"}
 ---
 

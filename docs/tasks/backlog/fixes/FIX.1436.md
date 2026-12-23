@@ -11,10 +11,10 @@ verification: {"visual": "rooms 109506 (marble against 109507's granite), 109641
 fast_check: "shader_compile_smoke on the three renderers; the GPU kit's FIX-against-PERF report with minified textures"
 deep_check: "the look pairs and the bench (textureGrad cost on the weak chip)"
 implementers: ["6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "Shaders track"]
-stage: "handed-over"
+stage: "baking"
 branch: "land/cave-stone-1223@bfc44c6163"
 worktree: "mume3d-cave-192"
-stage_note: "The user: Yes, land it. Gate passed 01:36 (session Shader)."
+stage_note: "package nb7"
 assignment: {"session": "6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "name": "Shaders track", "machine": "archalpha", "worktree": "mume3d-cave-192", "branch": "land/cave-stone-1223@bfc44c6163", "started": "2026-12-23T00:38:08Z"}
 ---
 

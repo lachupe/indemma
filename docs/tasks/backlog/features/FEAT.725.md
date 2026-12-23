@@ -10,13 +10,13 @@ verification: {"scenario": "Settings lists Developer first with every surviving 
 topic_plan: "self"
 fast_check: "tests/menu_smoke.gd"
 deep_check: "tests/weather_smoke.gd, tests/demo_studio_smoke.gd, tests/offline_world_smoke.gd"
-stage: "handed-over"
-branch: "prep/developer-page-merge-1222@2e4c3b15325af323f83b9c7ffe2634dad63d9d43"
-worktree: "ux-ui-track-5f190c"
-stage_note: "PLEASE LAND sent 2026-12-23, gate --landing 100 of 100 at 2e4c3b1532, no bake"
-assignment: {"session": "f708b176-5c50-4943-8d0a-8f53ec85d8a5", "name": "UX & UI track: finish and land", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "ux-ui-track-5f190c", "branch": "prep/developer-page-merge-1222@2e4c3b15325af323f83b9c7ffe2634dad63d9d43", "started": "2026-12-23T00:30:31Z"}
 implementers: ["96ff51b8-285d-54ed-8f78-e3f52b4c9a1c", "Developer page session, UX & UI track session", "Game UX/UI", "UX & UI track: finish and land", "f708b176-5c50-4943-8d0a-8f53ec85d8a5"]
 review: {"reviewer": "fresh reviewer agents (indemma-reviewer), three rounds", "model": "opus,sonnet", "day": "2026-12-23", "sha": "cc29beec7905", "verdict": "land", "check": ["menu_smoke", "settings_window_smoke"], "source": "side-session notes: review-final-ux-1222.md, review-deltas-1222.md (second round 2026-12-23); the user: 'Land, but move developer option down in the menu left, last point' (relayed)", "topic": {}, "recorded_by": "f708b176-5c50-4943-8d0a-8f53ec85d8a5"}
+stage: "baking"
+branch: "prep/developer-page-merge-1222@2e4c3b15325af323f83b9c7ffe2634dad63d9d43"
+worktree: "ux-ui-track-5f190c"
+stage_note: "package nb7"
+assignment: {"session": "f708b176-5c50-4943-8d0a-8f53ec85d8a5", "name": "UX & UI track: finish and land", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "ux-ui-track-5f190c", "branch": "prep/developer-page-merge-1222@2e4c3b15325af323f83b9c7ffe2634dad63d9d43", "started": "2026-12-23T00:30:31Z"}
 ---
 
 # FEAT.725 — Settings: a Developer page, first in the list, that takes over the whole Developer menu
