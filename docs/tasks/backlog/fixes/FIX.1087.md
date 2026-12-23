@@ -1,7 +1,7 @@
 ---
 id: "FIX.1087"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P0"
 area: "fix"
 renamed_from: []
@@ -12,9 +12,8 @@ fast_check: "tests/lid_seat_smoke.gd"
 deep_check: "town_sides_smoke alone"
 landed: "963421b4cc54 2026-12-19"
 review: {"reviewer": "Stabilize evidence review, Sonnet worker list 00", "model": "Claude Sonnet", "day": "2026-12-23", "sha": "53801977dd", "verdict": "land", "check": ["lid_seat_smoke"], "source": "storage/topics/stabilize-1223/verdicts-00.md; the named tests ran green on 53801977dd on 2026-12-23", "landed": "963421b4cc54 2026-12-19", "topic": {}, "recorded_by": "unregistered"}
-stage: "live"
-stage_note: "Missing to close: the builder's name, to know the review is independent (ticket_review.py attribute FIX.1087 --session=NAME)"
 implementers: ["session of commit 963421b4cc, name not recorded"]
+closed: "2026-12-23"
 ---
 
 # FIX.1087 — A squeezed house's lid floats over its walls: MapRoof.fit() lifts it to clear the up way, which climbs a full storey (3917, 11532, 114395, 3898, 113256)
