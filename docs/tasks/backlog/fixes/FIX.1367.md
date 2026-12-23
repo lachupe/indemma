@@ -5,12 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "mume-9f"
 verification: {"scenario": "A made-up room up a tree on storey 0 beside a garden has the garden's ground under its deck"}
 topic_plan: "self"
 fast_check: "the rule test on the made-up case in Acceptance"
 deep_check: "bake verification of the landing package"
-implementers: ["920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedits"]
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedits", "mume-9f"]
+stage: "in-progress"
+branch: "fix/1367-aloft-land-1223"
+worktree: "mume3d-bf-1367"
+assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "mume-9f", "machine": "archalpha", "worktree": "mume3d-bf-1367", "branch": "fix/1367-aloft-land-1223", "started": "2026-12-23T22:22:57Z"}
 ---
 
 # FIX.1367 — The land rises under a room up a tree, so a branch stands on a hill
