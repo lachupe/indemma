@@ -591,7 +591,7 @@ func restore_view(saved: Variant) -> void:
 	var kept_poses: Dictionary = saved
 	for which: StringName in PRESETS:
 		var pose: Array = TypedRead.arr_of(kept_poses.get(String(which)))
-		if pose.size() == 2:
+		if pose.size() == 2 and is_finite(TypedRead.num_of(pose[1])):
 			var tilt: float = clampf(TypedRead.num_of(pose[0]), least_tilt(which, false), OrbitRig.PITCH_MOST)
 			var size: float = maxf(TypedRead.num_of(pose[1]), closest_zoom(which))
 			_poses[which] = Vector2(tilt, size)

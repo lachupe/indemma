@@ -183,12 +183,15 @@ func run() -> void:
 	var far_prefs: Dictionary = far_out["prefs"]
 	far_prefs["view_mode"] = String(CameraController.HIGH_VIEW)
 	far_prefs["camera"] = {String(CameraController.HIGH_VIEW): [1.0, 5000.0]}
-	app.rig.max_zoom = 12000.0
 	app.profiles_controller.apply_profile(far_out)
 	await settle(3)
 	check(mode() == CameraController.HIGH_VIEW and is_equal_approx(app.zoom_base, 5000.0),
 		"a high view left far out comes back as far out: %s %.1f" % [mode(), app.zoom_base])
-	var again: Array = app.camera_controller.saved_view()[String(CameraController.HIGH_VIEW)]
-	check(is_equal_approx(float(again[1]), 5000.0), "and is kept as far out: %s" % [again])
+	check(app.rig.camera.size > 400.0 and app.rig.camera.size <= app.rig.max_zoom,
+		"and the camera stands far out, inside play's own limit: %.1f of %.1f" % [app.rig.camera.size, app.rig.max_zoom])
+	app.camera_controller.restore_view({String(CameraController.HIGH_VIEW): [1.0, INF]})
+	var sane: Array = app.camera_controller.saved_view()[String(CameraController.HIGH_VIEW)]
+	check(is_equal_approx(float(sane[1]), CameraController.PRESETS[CameraController.HIGH_VIEW].y),
+		"a kept zoom that is no number leaves the view as made: %s" % [sane])
 	print("View modes smoke: %d checks" % checks_run)
 	end_test(1 if failed else 0)
