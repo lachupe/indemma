@@ -17,6 +17,13 @@ requests: ["FEAT.113"]
 # FIX.1552 — Water lilies are toy trays: replace both with a real lily bed
 ## Goal and scope
 
+Request: the user, 2026-12-23, on a comparison picture of our lily_large and lily_small: "This has to go though. What is it??"
+Outcome: both Kenney pads leave every rule and the release. The rules `lilies` and `pool` stand one bed of white water lilies (tevy `water-lily-pads`, CC0): 1.3 m wide in `lilies`, small enough to lie inside the rock rim in `pool`.
+Colour: in the game's muted colours the new pads turn almost black (sheet lilies-near.png), so they get a lighter green of their own.
+Levels: the switch reads a model's height, so a bed 5 cm high would always show its far card. Flat plants switch by their longest side, as one general rule in `NatureMeshes.lod_keys`' caller, never a case for lilies.
+Scope: only the lilies. The other small plants of FEAT.113 wait for the user's answer. Needs a bake.
+Source: <storage>/topics/vegetation-1221/small-plants/PROPOSAL.md
+
 Request: <original words and source, including later corrections>
 Outcome: <goal, change and exclusions>
 Depends on: <IDs if any>
