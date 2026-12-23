@@ -12,36 +12,21 @@ verification: {}
 # FIX.1611 — An escaped character cut right before the account name lets the live flow show the name, and an emptied piece logs an engine error on save
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Found by the independent review and the landing gate of FEAT.744 on 2026-12-23. Both are rare and neither loses a byte.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+1. `WireBytes.begun()` holds back an unfinished colour code only when it starts with a real ESC byte. A read that ends inside a JSON escape
+   right before the account name (`\\` then `nAnna`, or `\\u001b[3` then `2mAnna`) lets `flow mume`, `story` and `#inspect wire` show the name.
+   A saved moment masks it. The pass phrase is not affected. Hold a trailing backslash and an open `[digits;` too.
+2. `WireBytes.masked_entry()` encodes a piece that masking emptied (a secret over three stored pieces), and the engine prints
+   `Condition "ret.is_empty()" is true` from `raw_to_base64`. The saved file is right. Write "" for an empty piece.
+
+Fact and owner: client.inspector, `src/runtime/app/game_hands.gd:GameHands`
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Both texts of point 1 are in `cuts_hide_nothing()` and show no name at any cut.
+- `inspector_smoke` prints no engine error when it saves.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
-
-## Decisions and evidence
-
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
-
-## Handoff / resume
-
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+- `tests/inspector_smoke.gd`
