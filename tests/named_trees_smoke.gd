@@ -211,8 +211,7 @@ func check_hollows() -> void:
 		var look: Dictionary = BakedRooms.record(catalogue, id, "look")
 		if not TypedRead.flag(look, "up_a_tree") or not BakedRooms.flag(catalogue, id, "bridge") or BakedRooms.flag(catalogue, id, "aloft"):
 			continue
-		var kinds: Array = TypedRead.arr(look, "add").map(func(name: Variant) -> String: return PropNames.kind_of(str(name)))
-		if kinds.is_empty() or kinds.any(func(kind: String) -> bool: return kind != "bridge_cross"):
+		if not TreeStand.only_crossings(look):
 			if TreeStand.held_by_tree(catalogue, id):
 				spans.append(id)
 		elif not TreeStand.held_by_tree(catalogue, id):

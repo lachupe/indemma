@@ -176,8 +176,16 @@ func fitted(spec: Dictionary, slot: Dictionary, size: float, turns: bool) -> Dic
 	return result
 
 static func held_by_tree(map: MapCatalogue, id: String) -> bool:
-	return BakedRooms.flag(map, id, "aloft") \
-		or (TypedRead.flag(BakedRooms.record(map, id, "look"), "up_a_tree") and not BakedRooms.flag(map, id, "bridge"))
+	if BakedRooms.flag(map, id, "aloft"):
+		return true
+	var look: Dictionary = BakedRooms.record(map, id, "look")
+	if not TypedRead.flag(look, "up_a_tree"):
+		return false
+	return not BakedRooms.flag(map, id, "bridge") or only_crossings(look)
+
+static func only_crossings(look: Dictionary) -> bool:
+	var added: Array = TypedRead.arr(look, "add")
+	return not added.is_empty() and added.all(func(name: Variant) -> bool: return PropNames.kind_of(str(name)) == "bridge_cross")
 
 func headroom(point: Vector3, reach: float) -> float:
 	var layout: MapLayout = catalogue.layout
