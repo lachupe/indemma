@@ -197,6 +197,7 @@ const SPACE_FIELDS: Dictionary = {
 }
 const MODEL_PREFIX: String = "res://"
 const MODEL_SUFFIX: String = ".glb"
+const SHELL_PLANS: String = "res://data/house_kit/shells/"
 const MODEL_BUILT: String = "built"
 const HEIGHTS: Array[String] = ["stated"]
 const FOOTINGS: Array[String] = ["cut", "draped"]
@@ -259,7 +260,7 @@ static func space_error(patch: Dictionary) -> String:
 			return "Unknown field '%s'" % key
 		if not valid_space_value(str(SPACE_FIELDS[key]), patch[key]):
 			if key == "model":
-				return "Invalid value for 'model': %s is not the res:// path of an existing .glb" % str(patch[key])
+				return "Invalid value for 'model': %s is not the res:// path of an existing .glb or shell plan" % str(patch[key])
 			return "Invalid value for '%s'" % key
 	return ""
 
@@ -349,6 +350,8 @@ static func valid_model(value: Variant) -> bool:
 	var path: String = value
 	if path == MODEL_BUILT:
 		return true
+	if path.begins_with(SHELL_PLANS) and path.ends_with(".json"):
+		return FileAccess.file_exists(path)
 	return path.begins_with(MODEL_PREFIX) and path.to_lower().ends_with(MODEL_SUFFIX) and ResourceLoader.exists(path)
 
 static func valid_space_value(kind: String, value: Variant) -> bool:

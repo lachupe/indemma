@@ -302,8 +302,8 @@ A hand's footprint takes its cells whatever stands there; an overlap with an ear
 
 **The kind and model** (`LayoutPlacement.describe()`): three storeys or more of at most two rooms is a tower, mostly
 under rock a cave, twelve rooms or more a gate, else a house; the rules' `kind` and a hand's `icon` win. A portal from a
-forest room into the wood's rooms is a `thicket` (`forest_entrance()`). A hand may give `model` (a `res://...glb`),
-`model_height`, `model_scale`, `model_shift`, `stairwell_model` and `outside: none`. `PortalIcon` builds each icon
+forest room into the wood's rooms is a `thicket` (`forest_entrance()`). A hand may give `model` (a `res://...glb`,
+or for a miniature a shell plan of `data/house_kit/shells/`), `model_height`, `model_scale`, `model_shift`, `stairwell_model` and `outside: none`. `PortalIcon` builds each icon
 from the CC0 kits and falls back to plain shapes where a kit is missing.
 
 ### Storeys drawn

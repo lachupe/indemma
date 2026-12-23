@@ -200,7 +200,7 @@ class SpaceChecks(unittest.TestCase):
     def test_a_space_names_its_first_fault(self):
         self.assertEqual(oc.space_error({"name": "x", "walls": "dungeon"}), "")
         self.assertEqual(oc.space_error({"size": 2.0}), "Unknown field 'size'")
-        self.assertEqual(oc.space_error({"model": "res://x.glb"}), "Invalid value for 'model': res://x.glb is not the res:// path of an existing .glb")
+        self.assertEqual(oc.space_error({"model": "res://x.glb"}), "Invalid value for 'model': res://x.glb is not the res:// path of an existing .glb or shell plan")
 
 
 class LayerRead(unittest.TestCase):

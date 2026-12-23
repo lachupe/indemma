@@ -16859,6 +16859,30 @@
    "state": "settled"
   },
   {
+   "id": "building.shell_plan",
+   "sees": "a miniature seen from the street as one body the house kit builds where its rooms' own square walls cannot make its shape: Bree's round tower and guardhouse at the East Gate; at its own size over its rooms, off while the body stands in one of them (miniature.shell_rooms), and the same rows as its crown, which the town seen small draws",
+   "stage": "house kit export",
+   "owner": "tools/house_lab/bree_crowns.py:gate_tower_shell",
+   "record": "data/house_kit/shells/<name>.json {low, size, doorways, door_foot, placements}, named by the space's `model` in the hand layer; its size also in data/model_doors.json",
+   "readers": [
+    "src/runtime/rooms/portal_icon.gd",
+    "src/runtime/world/kit_warmer.gd",
+    "src/runtime/world/local_space_root.gd",
+    "tools/model_doors.py",
+    "bake/side_pieces/side_small.py",
+    "bake/layout_py/overlay_check.py",
+    "src/shared/map/overlay_schema.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_gate_tower.py"
+   ],
+   "drawn_check": "tests/space_shell_smoke.gd tower_checks(): from the East Gate the shell stands three storeys and its railing tall, clear of the gate's cell, and is off with the body inside",
+   "ticket": "FEAT.633",
+   "state": "settled"
+  },
+  {
    "id": "building.elven_roof_plan",
    "sees": "the roof over an elven house of the Grey Havens and Rivendell: one roof over all houses that touch, with its ridges, hips, valleys, gables and eaves, its curve, and whether it is grey slate or white tile; for the rooms a hand joined also their shares of one roof over their rectangle, its ridge along the longer side, drawn only while they stand as one house (house.one_house)",
    "stage": "house kit export",
