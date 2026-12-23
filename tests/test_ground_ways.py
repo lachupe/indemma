@@ -17,7 +17,7 @@ from bake.layout import land_layout  # noqa: E402
 from bake.room_rules.room_facts import reads  # noqa: E402
 from bake.shared import grid, ground_reach, plate_rim  # noqa: E402
 from bake.ways import (deck_ends, ground_anchor, ground_between, ground_ends, ground_faces, ground_look, ground_passage,  # noqa: E402
-                       ground_piece, ground_placed, ground_plan, ledge_course, ledge_shelf, placed_ways)
+                       ground_piece, ground_placed, ground_plan, ledge_course, ledge_shelf, placed_ways, room_clear, way_refusals)
 
 
 class MadeLand:
@@ -415,6 +415,11 @@ class Pier:
         self.ways.w, self.ways.laid, self.ways.shell = self.w, self.laid, set()
         self.deck = self.laid, self.w, "pier", "sea"
 
+    def placed(self, way):
+        ground = ground_placed.Ground()
+        plan = ground.planned(self.ways, "pier", "down", "sea", way, "", "pier", None)
+        return ground.placed(self.ways, "pier", "down", "sea", way, "pier", plan, [False] * 4)
+
 
 class PierWays(unittest.TestCase):
     def test_a_decks_way_down_to_its_water_is_a_ground_way_not_a_column(self):
@@ -446,7 +451,7 @@ class PierWays(unittest.TestCase):
         pier = Pier(deck=1.0)
         way = {"kind": "ladder", "origin": "deck", "evidence": "a way between a deck and the water under it", "material": "wood",
                "door": False, "said": "ladder"}
-        anchor = ground_placed.Ground().placed(pier.ways, "pier", "down", "sea", way, "", "pier", None, [False] * 4)
+        anchor = pier.placed(way)
         self.assertEqual((anchor["branch"], anchor["way"], anchor["drawn_here"]), ("deck ladder", "rope_ladder", True))
         self.assertEqual(min(point[1] for point in anchor["ground_way"]["profile"]), 0.5)
         self.assertEqual([end[2] for end in anchor["support"]["line"]], [1.0, 0.0])
@@ -466,7 +471,7 @@ class PierWays(unittest.TestCase):
         pier = Pier()
         way = {"kind": "ladder", "origin": "deck", "evidence": "a way between a deck and the water under it", "material": "wood",
                "door": False, "said": "ladder"}
-        anchor = ground_placed.Ground().placed(pier.ways, "pier", "down", "sea", way, "", "pier", None, [False] * 4)
+        anchor = pier.placed(way)
         self.assertIn("ground_way", anchor)
         self.assertNotIn(anchor["way"], ("stairs", "slope", "hole", "trapdoor"))
         self.assertEqual(anchor["branch"], "deck ladder")
@@ -664,10 +669,9 @@ class StairsBesideAPassage(unittest.TestCase):
 
     def climbing(self, ways, down):
         """The heights over the room's floor of the passage's line where it runs beside the stairs' piece."""
-        from bake.ways import room_clear
         up = ways.placed_own("1")["up"]
         box = room_clear.piece_rect(ways.laid, "1", "down", down)
-        near = ground_passage.KEEP / grid.CELL_UNITS
+        near = ground_passage.lift_reach() / grid.CELL_UNITS
         out = []
         for x, y, z in up["ground_way"]["profile"]:
             px, py = x / grid.CELL_UNITS, -z / grid.CELL_UNITS
@@ -698,6 +702,44 @@ class StairsBesideAPassage(unittest.TestCase):
         one, other = self.ways(), self.ways()
         other.placed_own("2")
         self.assertEqual(one.records("1"), other.records("1"))
+
+    def test_a_way_just_past_the_lifted_ground_and_its_arrow_is_left_where_it_is(self):
+        way, reach = {"a": (0.0, 0.0, 0.0), "b": (0.0, 6.0, -8.0)}, ground_passage.lift_reach()
+        self.assertTrue(ground_passage.climbs_through(way, (reach - 0.05, 0.0, 2.0, 8.0), 0.0))
+        self.assertFalse(ground_passage.climbs_through(way, (reach + 0.05, 0.0, 2.0, 8.0), 0.0))
+
+    def shaft(self, passage):
+        """Cave room "1" with a way up to "2" right over it, whose own way up is a side passage north to "3" (`passage`) or none."""
+        laid = laid_out({"1": {"cell": (0, 0, 0)}, "2": {"cell": (0, 0, 1)}, "3": {"cell": (0, 1, 1)}}, floors={"1": 0.0, "2": 0.0, "3": 6.0})
+        w = cave_ways().w
+        w.catalogue = CaveCatalogue({"1": {"up": ["2"]}, "2": dict({"down": ["1"]}, **({"up": ["3"]} if passage else {})), "3": {"down": ["2"]} if passage else {}})
+        for rid, room in w.catalogue.rooms.items():
+            room["fields"].update(terrain=["CAVERN"], description=["Stairs lead up." if rid == "1" else ""])
+        ways = placed_ways.Ways(w, laid.land, laid, ("1", "2", "3"), ground_placed.Ground())
+        ways.depths = lambda rid: [0.3, 0.3, 0.3, 0.3]
+        return ways
+
+    def test_a_way_up_keeps_off_the_passage_of_the_room_right_over_it_and_the_way_down_follows(self):
+        plain, ways = self.shaft(False), self.shaft(True)
+        first, up = plain.placed_own("1")["up"], ways.placed_own("1")["up"]
+        self.assertEqual(ways.placed_own("2")["up"]["branch"], "side passage")
+        self.assertEqual(ways.in_passage("1", "up", first), "2")
+        self.assertEqual(ways.in_passage("1", "up", up), "")
+        self.assertNotEqual(up["at"], first["at"])
+        self.assertEqual(ways.placed_own("2")["down"]["at"], up["at"])
+
+    def test_a_way_with_no_free_corner_is_refused_by_its_room_and_the_passages(self):
+        ways = self.ways()
+        exits = ways.w.catalogue.exits_of
+        self.assertEqual(way_refusals.refused({"1": ways.records("1")}, exits, {"1"}), [])
+        ways = self.ways()
+        with mock.patch.object(ground_passage, "climbs_through", return_value=True):
+            ends = {"1": ways.records("1")}
+        self.assertEqual(ends["1"]["down"]["in_passage"], "1")
+        self.assertNotIn("in_passage", ends["1"]["up"])
+        lines = way_refusals.refused(ends, exits, {"1"})
+        self.assertEqual(len(lines), 1)
+        self.assertRegex(lines[0], "^room 1: its way down .* room 1 climbs")
 
 
 if __name__ == "__main__":

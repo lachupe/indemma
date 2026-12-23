@@ -108,14 +108,10 @@ class Ground:
                 return through, bank, wanted, landing
         return planned, bank, wanted, math.nan
 
-    def passage(self, ways, rid, direction, far, way, laid_model, deck, point):
-        planned, _bank, _wanted, landing = self.planned(ways, rid, direction, far, way, laid_model, deck, point)
-        return {} if math.isnan(landing) else planned
-
-    def placed(self, ways, rid, direction, far, way, laid_model, deck, point, doorways):
+    def placed(self, ways, rid, direction, far, way, deck, plan, doorways):
         laid = ways.laid
         kind = str(way["kind"])
-        planned, bank, wanted, landing = self.planned(ways, rid, direction, far, way, laid_model, deck, point)
+        planned, bank, wanted, landing = plan
         passing = not math.isnan(landing)
         one_storey = laid.storey_of(rid) == laid.storey_of(far)
         if wanted and not passing and not one_storey:

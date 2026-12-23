@@ -1,5 +1,5 @@
 """Where a way of a room of the cave shell stands (WayRules.shell_placed and its helpers): against the side its far room lies on,
-in the column of the way up beneath, the shell's own wall depths, in the first corner no side passage of the room climbs through
+in the column of the way up beneath, the shell's own wall depths, in the first corner no side passage climbs through
 (Ways.in_passage()); rooms of a hand-made space keep their own rules."""
 from __future__ import annotations
 
@@ -91,13 +91,13 @@ def _spots(direction, kind, side, depths, doorways):
         yield rs.place_in_slot(kind, direction, slot, depths, doorways)
 
 
-def _spot(ctx, rid, direction, column, kind, side, depths, doorways):
+def _spot(ctx, rid, direction, kind, side, depths, doorways):
     own = {}
     for placed in _spots(direction, kind, side, depths, doorways):
         stood = dict(placed, way=kind)
         if own and not rs.fits(ws.stairwell_rect(direction, stood), depths):
             continue
-        if not ctx.in_passage(rid, direction, stood, column):
+        if not ctx.in_passage(rid, direction, stood):
             return placed
         own = own or placed
     return own
@@ -131,7 +131,7 @@ def shell_placed(ctx, rid, direction, far, kind, over, doorways):
     side = -1
     if beside and abs(toward[0]) != abs(toward[1]) and max(abs(toward[0]), abs(toward[1])) <= 3:
         side = (2 if toward[0] > 0 else 0) if abs(toward[0]) > abs(toward[1]) else (1 if toward[1] > 0 else 3)
-    placed = _spot(ctx, rid, direction, far if over else "", kind, side, depths, doorways)
+    placed = _spot(ctx, rid, direction, kind, side, depths, doorways)
     if beside and toward != (0, 0) and max(abs(toward[0]), abs(toward[1])) <= SHELL_REACH:
         turn = math.radians(float(ws.exit_place(direction)["facing"]) - float(placed["facing"]))
         if math.sin(turn) * toward[0] - math.cos(turn) * toward[1] < 0.0:
