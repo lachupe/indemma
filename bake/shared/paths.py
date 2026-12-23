@@ -66,7 +66,7 @@ def beside_checkout():
     return os.path.dirname(os.path.dirname(common)) if common else os.path.dirname(ROOT)
 
 
-MACHINE_KEYS = ('GODOT_SLOTS', 'GATE_JOBS', 'STAGGER', 'NICE', 'SCRATCH', 'BAKE_WORKERS', 'BAKE_JOBS')
+MACHINE_KEYS = ('GODOT_SLOTS', 'GATE_JOBS', 'STAGGER', 'NICE', 'SCRATCH', 'BAKE_WORKERS', 'BAKE_JOBS', 'REHEARSAL_KEEPS')
 
 
 def common_dir():
@@ -87,7 +87,7 @@ def machine_settings():
     (AGT.7), shell tools source it, this reads its output. Asked once per environment seen; {} where bash cannot run it."""
     names = ('MUME_MACHINE_CONF', 'TMPDIR', 'GODOT_SLOTS', 'GATE_JOBS', 'STAGGER', 'PYTHON_JOBS', 'NICE', 'SCRATCH',
              'BAKE_WORKERS', 'BAKE_JOBS', 'DEV_MODE', 'GODOT_BIN',
-             'SCREEN', 'CAPTURES', 'FAR_TILES', 'ROLE', 'TEST_HOST')
+             'SCREEN', 'CAPTURES', 'FAR_TILES', 'ROLE', 'TEST_HOST', 'REHEARSAL_KEEPS')
     key = tuple(os.environ.get(name) for name in names)
     if key not in _machine_cache:
         try:

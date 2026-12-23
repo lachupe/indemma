@@ -183,6 +183,10 @@ class Folder(OneStep):
             code = rehearsal.main(["--out=" + self.out, *more])
         return code, out.getvalue()
 
+    def run_as(self, session, *more):
+        with mock.patch.dict(os.environ, {"INDEMMA_SESSION_ID": session}):
+            return self.run_it(*more)
+
     def left(self, name, side, **said):
         folder = os.path.join(self.out, name)
         os.makedirs(os.path.join(folder, side))
@@ -245,6 +249,77 @@ class Folder(OneStep):
             self.assertEqual(code, rehearsal.FAILED)
             self.assertIn("no folder a rehearsal kept", said)
 
+    def test_two_sessions_keep_both_folders_after_a_red_run(self):
+        cases = (({"cold": {"code": 1}}, ()), ({"again": {"moved": ["kind k"]}}, ()), ({}, ("--keep",)))
+        for index, (more, flags) in enumerate(cases):
+            self.out = os.path.join(self.root, "out-%d" % index)
+            os.mkdir(self.out)
+            shutil.rmtree(os.path.join(self.root, "passes"), ignore_errors=True)
+            self.more = {"cold": {"code": 1}}
+            self.assertEqual(self.run_as("session-a", "--fresh")[0], rehearsal.FAILED)
+            first = self.met[-1][0]
+            self.more = more
+            expected = rehearsal.DIFFERS if "again" in more else rehearsal.FAILED if more else rehearsal.PASSED
+            self.assertEqual(self.run_as("session-b", "--fresh", *flags)[0], expected)
+            second = self.met[-1][0]
+            self.assertEqual(sorted(os.listdir(self.out)), sorted([os.path.basename(first), os.path.basename(second)]))
+            self.assertEqual(rehearsal.owner(second).get("maker"), "session-b")
+
+    def test_the_same_makers_older_kept_folder_goes(self):
+        self.more = {"cold": {"code": 1}}
+        self.run_as("session-a", "--fresh")
+        first = self.met[-1][0]
+        self.run_as("session-a", "--fresh")
+        second = self.met[-1][0]
+        self.assertEqual(os.listdir(self.out), [os.path.basename(second)])
+        self.assertFalse(os.path.exists(first))
+
+    def test_the_kept_folder_limit_refuses_a_new_keep_and_deletes_nothing(self):
+        self.more = {"cold": {"code": 1}}
+        with mock.patch.dict(os.environ, {"REHEARSAL_KEEPS": "1"}):
+            self.run_as("session-a", "--fresh")
+            first = self.met[-1][0]
+            code, said = self.run_as("session-b", "--fresh")
+        self.assertEqual(code, rehearsal.FAILED)
+        self.assertEqual(os.listdir(self.out), [os.path.basename(first)])
+        self.assertIn("keep refused", said)
+        self.assertIn(first, said)
+        self.assertIn("session-a", said)
+        self.assertIn("REHEARSAL_KEEPS=1", said)
+
+
+class Models(unittest.TestCase):
+    def setUp(self):
+        self.root = tempfile.mkdtemp()
+        self.addCleanup(rehearsal_world.remove, self.root)
+        os.makedirs(os.path.join(self.root, "assets", "kit"))
+        with open(os.path.join(self.root, "assets", "kit", "present.glb"), "wb") as handle:
+            handle.write(b"x")
+        world = os.path.join(self.root, "data", "world")
+        os.makedirs(world)
+        with open(os.path.join(world, "manifest.json"), "w", encoding="utf-8") as handle:
+            handle.write('{"code": {"5": {"reads": [["f", "assets/kit/present.glb", "x"], ["s", "assets/kit/missing.glb", "x"], ["f", "data/table.json", "x"]]}, "8f": {"reads": []}}}')
+
+    def test_missing_models_come_from_the_steps_read_records(self):
+        self.assertEqual(rehearsal.missing_models(self.root), ["assets/kit/missing.glb"])
+
+    def test_a_checkout_without_a_model_is_not_run_before_the_first_step(self):
+        out = os.path.join(self.root, "out")
+        printed = io.StringIO()
+        with mock.patch.object(rehearsal, "PROJECT", self.root), mock.patch.object(rehearsal, "bwrap_reason", return_value=""), mock.patch.object(signal, "signal"), contextlib.redirect_stdout(printed):
+            code = rehearsal.main(["--out=" + out])
+        self.assertEqual(code, rehearsal.NOT_RUN)
+        self.assertIn("assets/kit/missing.glb", printed.getvalue())
+        self.assertFalse(os.path.exists(out))
+
+    def test_without_a_record_the_model_check_is_left_out(self):
+        empty = tempfile.mkdtemp(dir=self.root)
+        self.assertIsNone(rehearsal.recorded_models(empty))
+        stderr = io.StringIO()
+        with mock.patch.object(rehearsal, "PROJECT", empty), mock.patch.object(rehearsal, "bwrap_reason", return_value=""), contextlib.redirect_stderr(stderr):
+            self.assertEqual(rehearsal.refused(), "")
+        self.assertIn("no record of the steps' reads", stderr.getvalue())
+
 
 class Sums(unittest.TestCase):
     def test_the_sums_follow_every_file_and_no_compiled_one(self):
@@ -265,8 +340,9 @@ class Sums(unittest.TestCase):
 @unittest.skipUnless(shutil.which("bwrap"), "no bwrap: the rehearsal does not run here")
 class Planted(unittest.TestCase):
     def test_a_planted_fault_stops_its_step_and_names_it(self):
-        folder = rehearsal.new_folder(paths.scratch())
-        self.addCleanup(rehearsal_world.remove, folder)
+        self.root = tempfile.mkdtemp()
+        self.addCleanup(rehearsal_world.remove, self.root)
+        folder = rehearsal.new_folder(self.root)
         rehearsal.lay(folder)
         rehearsal.make(folder, "first")
         driver = os.path.join(folder, "first", "checkout", "tools", "rehearsal.py")

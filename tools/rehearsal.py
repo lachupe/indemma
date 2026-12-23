@@ -118,13 +118,17 @@ def environment(folder, workers):
 
 
 def owner(folder):
-    """What the rehearsal that made `folder` wrote of itself: {pid, start}, {kept} once it is kept; {} for a folder no rehearsal made."""
+    """What the rehearsal that made `folder` wrote of itself: {pid, start, maker}, {kept} once it is kept; {} for a folder no rehearsal made."""
     from bake.shared import paths
     try:
         with open(os.path.join(folder, paths.OWNER_FILE), encoding="utf-8") as handle:
             return json.load(handle)
     except (OSError, ValueError):
         return {}
+
+
+def maker():
+    return os.environ.get("INDEMMA_SESSION_ID") or os.environ.get("INDEMMA_SESSION_NAME") or os.path.basename(PROJECT)
 
 
 def own(folder, **said):
@@ -148,18 +152,34 @@ def new_folder(root):
         if not said.get("kept") and paths._start_time(said["pid"]) != said["start"]:
             world.remove(folder)
     folder = tempfile.mkdtemp(prefix=PREFIX, dir=root)
-    own(folder, pid=os.getpid(), start=paths._start_time(os.getpid()))
+    own(folder, pid=os.getpid(), start=paths._start_time(os.getpid()), maker=maker())
     return folder
 
 
+def kept_limit():
+    from bake.shared import paths
+    return int(paths.machine("REHEARSAL_KEEPS"))
+
+
 def keep(folder):
-    """`folder` kept for a look, the one kept before it removed."""
+    """`folder` kept for a look, the maker's older kept folder removed, unless the machine's kept-folder limit is reached."""
     from tools import rehearsal_world as world
-    for older, said in rehearsals(os.path.dirname(folder)):
-        if said.get("kept") and older != folder:
+    mine = owner(folder).get("maker") or maker()
+    everyone = [(older, said) for older, said in rehearsals(os.path.dirname(folder)) if said.get("kept")]
+    replacing = {older for older, said in everyone if older != folder and said.get("maker") == mine}
+    surviving = [(older, said) for older, said in everyone if older != folder and older not in replacing]
+    limit = kept_limit()
+    if len(surviving) + 1 > limit:
+        print("rehearsal: keep refused: %d kept folders would pass REHEARSAL_KEEPS=%d; no folder was removed:" % (len(surviving) + 1, limit))
+        for older, said in everyone:
+            print("rehearsal:   %s (maker %s)" % (older, said.get("maker") or "unknown"))
+        return False
+    for older, _said in everyone:
+        if older in replacing:
             world.remove(older)
-    own(folder, kept=True)
+    own(folder, **{**owner(folder), "kept": True, "maker": mine})
     print("rehearsal: kept: %s (python3 tools/rehearsal.py verdict KEPT says what differs)" % folder)
+    return True
 
 
 def lay(folder):
@@ -182,12 +202,53 @@ def make(folder, name):
         world.lay_map(os.path.join(side, "checkout"), world.World().edited(), world.clean())
 
 
-def refused():
+def bwrap_reason():
     """Why bwrap cannot hold the steps here, "" when it can."""
     if not shutil.which("bwrap"):
         return "bwrap is not on PATH, so nothing would hold the steps to the scratch folder"
     tried = subprocess.run([*SHUT, "--", "true"], capture_output=True, text=True)
     return "the system refuses bwrap (exit %d): %s" % (tried.returncode, " ".join(tried.stderr.split())) if tried.returncode else ""
+
+
+def recorded_models(root=None):
+    root = root or PROJECT
+    path = os.path.join(root, "data", "world", "manifest.json")
+    try:
+        with open(path, encoding="utf-8") as handle:
+            record = json.load(handle)
+    except (OSError, ValueError):
+        return None
+    code = record.get("code")
+    if not isinstance(code, dict):
+        return None
+    found = set()
+    for step in code.values():
+        for row in (step or {}).get("reads", ()):
+            if len(row) >= 2 and isinstance(row[1], str) and row[1].startswith("assets/") and row[1].endswith((".glb", ".gltf")):
+                found.add(row[1])
+    return sorted(found) if found else None
+
+
+def missing_models(root=None):
+    models = recorded_models(root)
+    if models is None:
+        return None
+    root = root or PROJECT
+    return [name for name in models if not os.path.isfile(os.path.join(root, name))]
+
+
+def refused():
+    """Why the rehearsal cannot run here, "" when it can."""
+    why = bwrap_reason()
+    if why:
+        return why
+    missing = missing_models()
+    if missing is None:
+        print("rehearsal: note: no record of the steps' reads at data/world/manifest.json, so the models a step opens are not checked", file=sys.stderr)
+        return ""
+    if missing:
+        return "%d models a step opens are missing from this checkout: %s" % (len(missing), ", ".join(missing))
+    return ""
 
 
 def driver(folder, name, first, last, **popen):
@@ -534,7 +595,8 @@ def whole(a):
         print("rehearsal: FAILED: %s" % (error or type(error).__name__))
     finally:
         if outcome in (FAILED, DIFFERS) or (a.keep and outcome is not None):
-            keep(folder)
+            if not keep(folder):
+                world.remove(folder)
         else:
             world.remove(folder)
     return outcome
