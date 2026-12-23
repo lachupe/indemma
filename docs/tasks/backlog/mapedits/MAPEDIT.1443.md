@@ -5,9 +5,14 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "mapedit-1443"
 request_id: "6928fd24ea0324775a3d7314e8264f82"
 requested_at: "2026-12-11T12:22:35Z"
+implementers: ["ae5f7405-44c0-444e-b28c-6fa769a59d32", "mapedit-1443"]
+stage: "in-progress"
+branch: "claude/mapedit-1443-0fed00"
+worktree: "mapedit-1443-0fed00"
+assignment: {"session": "ae5f7405-44c0-444e-b28c-6fa769a59d32", "name": "mapedit-1443", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mapedit-1443-0fed00", "branch": "claude/mapedit-1443-0fed00", "started": "2026-12-23T18:45:19Z"}
 ---
 
 # MAPEDIT.1443 — also, this whole look is wrong. Houses? Roofs? river right to the west?
