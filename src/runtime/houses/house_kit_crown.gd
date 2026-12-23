@@ -474,12 +474,7 @@ static func _primitive_mesh(p: Dictionary, size: Vector3) -> PrimitiveMesh:
 	var kind: String = str(p.get("shape", "box"))
 	var apex: float = _as_float(p.get("apex", 0.5), 0.5)
 	if kind == "cylinder" or kind == "frustum":
-		var cyl := CylinderMesh.new()
-		cyl.height = size.y
-		cyl.bottom_radius = size.x * 0.5
-		cyl.top_radius = size.x * 0.5 * (apex if kind == "frustum" else 1.0)
-		cyl.radial_segments = 12
-		return cyl
+		return ShapeLibrary.make_cylinder(size.x * 0.5, size.x * 0.5 * (apex if kind == "frustum" else 1.0), size.y, 12)
 	if kind == "prism":
 		var prism := PrismMesh.new()
 		prism.size = size

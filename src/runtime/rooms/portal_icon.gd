@@ -685,25 +685,12 @@ func build_cabin(across: float, deep: float, look: Dictionary) -> void:
 func build_waymark(across: float, deep: float) -> void:
 	var x: float = minf(across * 0.5 - 0.8, 2.0) if deep < Grid.SIZE * 0.5 else 0.0
 	var z: float = 0.0 if deep < Grid.SIZE * 0.5 else -deep * 0.5 + 1.2
-	var foot := CylinderMesh.new()
-	foot.top_radius = 0.55
-	foot.bottom_radius = 0.7
-	foot.height = 0.2
-	foot.radial_segments = 7
+	var foot := ShapeLibrary.make_cylinder(0.7, 0.55, 0.2, 7)
 	add_piece(foot, Transform3D(Basis.from_scale(Vector3(1.0, 1.0, 0.8)), Vector3(x, 0.05, z)), plain_material(WAYMARK_FOOT), "Plinth")
-	var stone := CylinderMesh.new()
-	stone.top_radius = 0.16
-	stone.bottom_radius = 0.3
-	stone.height = WAYMARK_HEIGHT
-	stone.radial_segments = 5
-	stone.rings = 1
+	var stone := ShapeLibrary.make_cylinder(0.3, 0.16, WAYMARK_HEIGHT, 5, 1)
 	add_piece(stone, Transform3D(Basis(Vector3.RIGHT, 0.08) * Basis.from_scale(Vector3(1.0, 1.0, 0.7)), Vector3(x, WAYMARK_HEIGHT * 0.5, z)),
 		plain_material(WAYMARK_STONE), "Stone")
-	var low := CylinderMesh.new()
-	low.top_radius = 0.12
-	low.bottom_radius = 0.22
-	low.height = 0.6
-	low.radial_segments = 5
+	var low := ShapeLibrary.make_cylinder(0.22, 0.12, 0.6, 5)
 	add_piece(low, Transform3D(Basis(Vector3.FORWARD, 0.25), Vector3(x + 0.45, 0.3, z + 0.15)), plain_material(WAYMARK_STONE.darkened(0.12)), "Stone")
 
 func build_hut(across: float, deep: float, look: Dictionary) -> void:

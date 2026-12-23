@@ -55,6 +55,7 @@ const OWNERS: Dictionary[String, String] = {
 	"audio_player": "res://src/runtime/audio/sound_engine.gd",
 	"audio_server": "res://src/runtime/audio/sound_engine.gd",
 	"discovery_reach": "res://src/runtime/profile/discovery_policy.gd",
+	"round_mesh_new": "res://src/runtime/render/shape_library.gd",
 }
 const COUNTED_DIRS: Dictionary[String, Array] = {
 	"json_read": ["res://src/"], "json_parse_string": ["res://src/"], "json_write": ["res://src/"], "file_write": ["res://src/"],
@@ -68,6 +69,7 @@ const COUNTED_DIRS: Dictionary[String, Array] = {
 	"hud_director": ["res://src/runtime/hud/"],
 	"word_const": ["res://src/"], "terrain_literal": ["res://src/"], "regex_inline": ["res://src/"], "regex_new": ["res://src/"],
 	"room_text": ["res://src/"],
+	"round_mesh_new": ["res://src/"],
 	"map_bake_baking": ["res://src/", "res://tools/"],
 	"retired_ring_plank": ["res://src/runtime/"], "retired_side_blobs": ["res://src/runtime/rooms/room_sides.gd"], "gem_seat": ["res://src/runtime/world/gem_stand.gd"], "retired_gem_prop": ["res://src/"],
 	"retired_side_deciders": ["res://src/"],
@@ -165,6 +167,7 @@ const KINDS: Dictionary[String, String] = {
 	"regex_new": "RegEx\\.new\\(",
 	"net_casts": "\\b(?:int|float|bool)\\(\\s*\\(?\\s*(?:payload|fields|given|incoming|reply)\\b\\s*(?:as\\s+Dictionary\\s*\\)\\s*)?(?:\\.get\\(|\\[)",
 	"room_text": "get\\(\"name\", \"\"\\)\\) \\+ \"", "kit_side": "\\bkit_side\\(", "retired_side_blobs": "\\bShapeLibrary\\.make_sphere\\(", "gem_seat": "\\bPlacement\\.|\\bMapProps\\.seat\\(|\\bModelFooting\\.", "retired_gem_prop": "\\bamon_sul_crown_whole\\b",
+	"round_mesh_new": "\\b(?:SphereMesh|TorusMesh|CapsuleMesh|CylinderMesh)\\.new\\(",
 	"retired_side_deciders": "\\b(?:RoomTrees\\.build_canopy_boundary|RoomDoors\\.dress_free_gate|CaveKit\\.free_gate_segments|free_gate)\\(|\\bRoomHedges\\.TOWERING\\b|\\b(?:OLD_SMALL|OLD_FACELESS|small_side|faces_miniature|old_builder|OLD_CITY|OLD_NO_BAKE|OLD_NONE)\\b",
 	"retired_ring_plank": "\\bplank_door\\(|\\bPLANK_WALL\\b|\\bring_sides\\b|\\bLowWallRun\\.(?:build_gate|gate_of|gate_for)\\(|\\bPalisadeRing\\.(?:inside|baked)\\(|\\bring_across\\(|\\bbuild_wall_tower\\(|\\bWALL_TOWER\\b|\\bTown_Wall_(?:Stone_Module|Corner_Tower)\\b|\\b(?:HedgeRing|hedged_row|ringed_row)\\b",
 	"fake_link": "^\\s*(?:class\\s+\\w+\\s+)?extends\\s+MumeLink\\b",
