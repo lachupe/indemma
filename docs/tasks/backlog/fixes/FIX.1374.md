@@ -70,3 +70,7 @@ Implemented: nothing (filed while covering all open map edits)
 Validation: none
 Next action: refine and route, then a fixer
 Blockers / unverified: see the proof levels under Cause
+
+## Finding 2026-12-23 (Mapedits)
+
+Diagnosis (worker, 2026-12-23) with Bake's agreement. Stage: the coarse bodies pass, a border ridge from land_records() in bake/coarse_plan/coarse_bodies.py, rasterised by bake/surface/surface_window.py. Not the heightmap, not bake/land. Part A (this ticket, after tonight's bake, from main): clear_of() keeps 3 cells clear on an exit side even when a mapped room is next door, so the hill north of 5370 starts at y -72. Rule: no clearance on an exit side whose next cell holds a mapped room. List every coarse body that moves; check that no hill then stands on a way or in a room's cell. Part B (own ticket and commit, not holding A back): each room's strip has its own crest, so the top is one flat level per column; neighbouring strips should share crest heights along the ridge. Before/after picture on a trial surface and the user's look come before a bake.
