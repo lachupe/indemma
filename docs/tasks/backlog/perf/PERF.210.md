@@ -24,10 +24,6 @@ Fact and owner: to be looked up in refinement; the shapes are made in src/runtim
 - No builder can ask for a round shape without its size deciding the segments; a test counts triangles per built kind.
 - The kinds in the list look the same from the play camera (pictures before and after, only when asked for).
 
-## Validation
-
-To be named in refinement.
-
 ## Cause and list, 2026-12-22 (PERF.205 fixer, by reading and from its logs; nothing run for this)
 
 `RoomObjectView.sphere()` names no segments, so every ball is Godot's default sphere, 64 by 32: 4,224 triangles, for a 2 cm seal as for a haystack. `shapes.torus()` without segments is 4,096. Cylinders are given 16 segments and cost little.
@@ -65,9 +61,72 @@ Not known: which of these are still drawn (many kinds have a pack model instead,
 
 Direction, not yet refined: the segments follow the size of the shape in one place (`ShapeLibrary`), so no builder can ask for a default ball again; not a number per prop. The look of the larger ones (dome, haystack) needs a picture check.
 
+## Refined and built, 2026-12-23 (PERF.210 fixer)
+
+Branch perf/210-round-shapes-by-size @ 63c7f28c79. One rule in `ShapeLibrary.round_segments`: the count a caller leaves out comes from the radius (chord within 2 mm of the circle, `PI / acos(1 - gap / radius)`), 8 to 32, rounded up to a multiple of 4 so a vertex lies on each axis. A ring's tube has the floor 8, not 6: six segments lose up to 3.4 mm a side of the tube's height. Every Sphere, Torus, Capsule and CylinderMesh in src is now made by the library; architecture rule `round_mesh_new` forbids another (allowlist empty). `tests/block_batch_smoke.gd` asserted that a left-out count is Godot's default; it now asserts that it follows the size.
+
+Census (by reading, and the baked props of data/world/overlay.var; hand changes at run time not counted):
+
+| built kind (look) | on the map as the built shape | triangles before | after |
+|---|---|---|---|
+| produce | no: a pack model is drawn | 119,040 | 7,936 |
+| bread_shelf | 14 | 84,576 | 5,216 |
+| key_rack | 10 | 65,920 | 3,456 |
+| apothecary_shelf | no: a pack model is drawn | 60,000 | 12,384 |
+| fish_rack | no: a pack model is drawn | 55,464 | 3,880 |
+| jewel_case | 0 | 46,140 | 1,788 |
+| gorse | 0 | 43,228 | 2,428 |
+| cauldron_fire | 7 lit | 42,268 | 3,116 |
+| flowers | 0 | 39,744 | 4,032 |
+| campfire | no: a pack model is drawn | 38,056 | 4,024 |
+| bread_oven | no: a pack model is drawn | 34,012 | 3,180 |
+| scroll_rack | no: a pack model is drawn | 28,752 | 7,952 |
+| pool | 7 frozen | 26,496 | 3,264 |
+| butcher_block | no: a pack model is drawn | 23,340 | 2,868 |
+| hut | 21 | 21,168 | 2,928 |
+| cauldron | 23 | 18,336 | 2,896 |
+| mushrooms | 18 | 17,664 | 4,384 |
+| mushrooms | 18 | 17,664 | 2,720 |
+| roots | no: a pack model is drawn | 16,576 | 3,264 |
+| hay | no: a pack model is drawn | 12,672 | 2,832 |
+| rope | 52 | 12,492 | 1,292 |
+| training_dummy | no: a pack model is drawn | 12,372 | 1,876 |
+| rope | 52 | 12,288 | 1,088 |
+| dress_form | 0 | 8,640 | 1,968 |
+| shackles | no: a pack model is drawn | 8,336 | 656 |
+| bones | no: a pack model is drawn | 5,184 | 1,360 |
+| hut | 21 | 4,644 | 564 |
+| hut | 21 | 4,640 | 560 |
+| scarecrow | 11 | 4,616 | 968 |
+| wall_lever | 16 | 4,440 | 472 |
+| hearth_fire | 341 | 4,240 | 800 |
+| archway | 0 | 1,926 | 1,926 |
+| heather | 0 | 648 | 648 |
+
+The count of triangles is of the whole built piece, from tests/round_segments_smoke.gd (old code: 269 failed checks; new: none). Largest change of any piece's box, old to new: 0.6 mm.
+
+`FloorClear.tops()` (the reading PERF.205 moves into Loading), timed over the 156 distinct meshes of these 40 built kinds and looks on this machine, three runs each, a bake package running: before 72.3, 70.4, 69.9 ms (203,332 triangles); after 12.3, 12.0, 12.3 ms (32,388 triangles). This is not the whole of the 0.5 s PERF.205 added, and prop_tops_ahead_smoke.gd was not run (it is not on this branch).
+
+`python3 -m bake.needs`: fresh. No bake step names shape_library.gd.
+
+perf/205-wall-release also changes src/runtime/rooms/portal_icon.gd and src/runtime/world/side_draw.gd.
+
+### Picture list (prepared, not ordered; nothing drawn)
+
+Of haystack, dome, produce and cauldron only the cauldron is drawn from the built shape (the other three are pack models), so the list takes the largest drawn rounds instead. Capture console lines, to run once on main and once on the branch (`#view name:room:camera:kind`):
+
+    #view cauldron:9239:prop:cauldron
+    #view bread_shelf:7991:prop:bread_shelf
+    #view hearth:14182:prop:hearth
+    #view huge_mushroom:115417:prop:mushrooms
+
+## Validation
+
+Test only: tests/round_segments_smoke.gd and the triangle counts above (a PERF ticket: the measured number). Pictures are the Performance session's call.
+
 ## Handoff / resume
 
-Updated: 2026-12-22
-Implemented: nothing
-Next action: refine
-Blockers / unverified: the "Not known" lines above
+Updated: 2026-12-23
+Implemented: the rule, the moved builders, the architecture rule, the smoke; committed 63c7f28c79
+Next action: fresh review, landing gate on the tip, hand over to Performance
+Blockers / unverified: no picture taken; prop_tops_ahead_smoke.gd not run
