@@ -26,13 +26,13 @@ Other trees the rooms name: 117631 Mason Road and 117728 Western Square (a state
 
 | # | Step | Result on screen | Ticket | State |
 |---|---|---|---|---|
-| 1 | Daylight | Sun, fill, land and water use the full range | FEAT.712 | **handed over** 2026-12-22, `feat/daylight-half-712` @ 65604dfe61, for the package after the 13:00 bake. The user chose "Half": sun 1.6, fill 0.90 on clear days; night, dusk, rain and snow as before |
-| 2 | Tree crowns | No dot grid where crowns open | FIX.1346 | **handed over** 2026-12-22, `fix/crown-dots-1346` @ 8029ebd071, same package. Merged with House Kit's shared sight cone (FIX.1360) |
+| 1 | Daylight | Sun, fill, land and water use the full range | FEAT.712 | **landed** 2026-12-22, not verified by eye. The user chose "Half": sun 1.6, fill 0.90 on clear days; night, dusk, rain and snow as before |
+| 2 | Tree crowns | No dot grid where crowns open | FIX.1346 | **landed** 2026-12-23, not verified by eye. Merged with House Kit's shared sight cone (FIX.1360) |
 | 3 | Street study | Ground, verges, trees and hedges of the example places listed: what draws each, what is wrong, the smallest cure | FEAT.624 | done 2026-12-22, `<storage>/topics/bree-finish/STREET-STUDY.md` |
 | 4 | Walls | Uneven plaster, stains, grain on beams, a stone foot, a frame that joins | House Kit, FEAT.633 | in House Kit's hands |
 | 5 | Roofs | Old and new patches, softer rows, ridges and eaves that read | House Kit, FEAT.633 | in House Kit's hands |
 | 6 | Ground | Dirt along walls, worn paths, wheel marks, no straight edge between rooms. Shader only, no bake | FEAT.716 | written, reviewed, reworked, no pictures yet. Lands after PERF.179 and PERF.191. Before landing: cheaper wall search per room |
-| 7 | Trees of Bree | The oak crossing, the named trees, foliage without big flat plates. Runtime, no bake to see it | FEAT.717 | **handed over** 2026-12-22, `feat/named-trees-717` @ 1dc369037b, for the next baked package. Reviewed twice, 15 smokes pass, no landing gate yet, no picture taken. Bushes and their greens: Vegetation session, FEAT.113 |
+| 7 | Trees of Bree | The oak crossing, the named trees, foliage without big flat plates. Runtime, no bake to see it | FEAT.717 | **handed over**, `feat/named-trees-717-bake2v` @ 9c174d8e91, in package `bake2`, not landed on 2026-12-23 09:05. No picture taken. Bushes and their greens: Vegetation session, FEAT.113 |
 | 8 | Evening | Warm windows and lamps with shadows, cool street | after 4 to 6 | |
 | 9 | The whole town | The street's standard on every Bree street, checked by a walk | after the user approves the street | |
 
@@ -53,55 +53,58 @@ The user looks three times: at the light (step 1), at the finished street (after
 - One brightness and colour range for every material outside Bree.
 - Baked sky light, water and river edges.
 
-## State, 2026-12-22 11:20
+## Handover, 2026-12-23 09:05
 
-Leads from the edit machine. Worktrees there: `mume3d-daylight712`, `mume3d-crown1346`, `mume3d-trees717`; remove each after its landing, and its twin on the test machine (`mume3d-aaexport`, `mume3d-crown1346`, `mume3d-trees717`).
+The user, 2026-12-23: "Write a handover, lets move you to the old agent". This replaces the handover of 2026-12-22; that text is in this file's history on `ledger`. Everything is pushed, no worker or test of this session runs, and nothing waits on the user except the author name under "Open with the user".
 
-- Waits on landings: steps 1 and 2 (package after the 13:00 bake), step 7 (next bake). FEAT.706, smooth edges, is in the 13:00 bake branch.
-- After the landings: the night sky with and without debanding, GPU time and Mobile's first-effect pause for FEAT.706; the pictures of `trees-order.txt`, with 21988 (a tree kept low under a flet) and 21462 (told across a river, now large), once the user wants pictures.
-- Next to build: step 6, the ground, after PERF.179 and PERF.191. Ask the user for one picture before it lands.
-- New tickets from the reviews: FIX.1485 the world seen from a house is half as bright (the user looks before it lands), FIX.1488 a house keeps the first room's sky and fog, FIX.1489 dots on trunks, walls and props.
-- No single test runs or gates on the test machine until the coordinator lifts the freeze (board 4543d678592b).
-- A picture of the old crowns in the same view exists: `<storage>/topics/aa706/arch-forward/mirkwood-day-*.png`. The handover below says there is none.
-
-## Handover, 2026-12-22 09:50
-
-The user, 09:18: "summarize and wrap up, write a handover, the session moves to the laptop". The next session of this topic leads from the edit machine. Every branch below is pushed. Pictures, review files and picture scripts exist only on the test machine, under `<storage>/topics/bree-finish/` and `<storage>/topics/light712/`; read them there over ssh.
-
-### Branches
+### Where each ticket stands
 
 | Ticket | Branch @ SHA | State | Next |
 |---|---|---|---|
-| FEAT.706 smooth edges as a setting (SMAA on Forward+) | `feat/anti-aliasing-706` @ e48b0ee9c6, `fix/launcher-aa-export-706` @ f46811118e | both merged into `prep/bake1300-1222` for the 13:00 bake. `tests.test_launcher_export` was red without the second and passes with it | after the landing: night sky with and without debanding, GPU time on a quiet machine, Mobile's first-effect pause. The ticket stays open for these |
-| FEAT.712 daylight "Half" | `feat/daylight-half-712` @ 94bb0e09f2, from main 4d94045b67 | **WIP: nothing has run on it**, no parse check, no test, no review. `feat/daylight-712` @ 0ab9e5d94c is only the trial with six settings; it does not land | `lighting_smoke` and `graphics_settings_smoke`, fresh review, `Changelog:` line, hand over for the package after the bake |
-| FIX.1346 dots in tree crowns | `fix/crown-dots-1346` @ 81b788b1ad | reviewed, tests green, landing held for the pictures; those are taken | compare `m0`, `yaw1`, `yaw2` at full size, add a `Changelog:` line, hand over |
-| FEAT.716 street ground | `feat/bree-ground-716` @ 03c3a2e0ae | reviewed and reworked. `ground_field_smoke` not rerun; Mobile and Compatibility never run | wait for PERF.179 and PERF.191, merge main, make the wall search per room cheaper (median 0.35 ms against 0.14, worst 7 ms). PERF.181 comes after it. The user's look is still owed before it lands, and needs a picture |
-| FEAT.717 named trees | `feat/named-trees-717` @ e9cbe6f699 | reworked after the review's HOLD. scripts_compile, named_trees, architecture and room_tiles smokes pass on it. Sample by the words: 1 clear error in 50 fresh rooms, so "under 2 %" is just missed. Details: `<storage>/topics/bree-finish/trees-rework/STATE.md` | rerun props, prop_amounts, props_placed, prop_footprint, shell_open, arrival_spots and prop_prefabs smokes; list the reading error in `bake/props/decide.py` (6972, 99113) in the ticket; measure the first-build peak against main (1014 ms against 195, not a fair run); second review; then a bake |
+| FEAT.712 daylight "Half" | landed 2026-12-22 23:32 (`efd2add370`) | live, not verified by eye | look at the dusk ramp, cloud at noon, prop shadows on rock at a cave mouth |
+| FIX.1346 tree crowns | landed 2026-12-23 00:28 (`17f1d8cc8e`) | live, not verified by eye | look during a climb and on Mobile; do holes slide when the camera moves by one degree |
+| FEAT.717 named trees | `feat/named-trees-717-bake2v` @ 9c174d8e91dbca1c33c0a26c19bdf20b1d9bad96 | in package `bake2`, **not landed**. Fresh merge review LAND, recorded on this SHA. Older branches `feat/named-trees-717`, `-717-cuts`, `-717-bake2` are superseded | see "The bake" |
+| FEAT.716 street ground | `feat/bree-ground-716` @ 03c3a2e0ae, worktree `mume3d-ground716` on the test machine | reviewed and reworked, not ready | see "The ground" |
+| FEAT.706 smooth edges | landed | open for three checks | night sky with and without debanding, GPU time per choice on a quiet machine, Mobile's first-effect pause |
 
-### Daylight: what the branch does
+`feat/daylight-712` @ 0ab9e5d94c is the trial with six settings. It must not land.
 
-- `map_lighting.gd`: the sun's day gain 1.6 and the fill's 0.90 follow the daylight, so night keeps its strength.
-- The gains used to switch with the room's sky. With a stronger sun, stepping under rock or a roof would jump, so sun, fill and lantern now ease with the light. The world seen from a cave's mouth or a house keeps the open sky's strength. A relocation reads the hour's daylight before its first frame.
-- `lighting_smoke.gd` has a new `day_strength_checks` for these four rules. Its limits were never tried.
-- Found and left alone: `rock_sun` and `open_sun_light` do not get `RenderPath.sun_gain()` (2.3 on Forward+ and Mobile), the main sun does. The world seen from inside a house may therefore be too dark. No ticket yet.
+### The bake
 
-### Crowns: seen so far
+- `bake2` is the coordinator's package. It holds FEAT.717, House Kit's and Vegetation's work, PERF.179 and PERF.191. Log on the test machine: `<storage>/jobs/package-bake2.log`, status beside it.
+- 05:44 failed after the bake: `elven_lids_map_smoke` (8015, 8056), `room_windows_smoke` (117677, 117725, 1699), `test_door_fit` (11555, 4811). 07:21 failed in preflight: `test_house_drawers_ratchet` (17260, 103023). Restarted about 09:01 and running at 09:03. No tree check was among the failures; their causes were not traced here.
+- On 9c174d8e91: scripts_compile, named_trees, room_tiles, props and architecture smokes pass. The full landing gate was never run on the branch alone; the package's gate covers it.
+- If a red belongs to the trees: fix on the branch, fresh review of the new SHA, PLEASE LAND with `--request`.
+- If the trees are dropped: merge new main, rerun those five smokes, hand over for the next bake.
+- When it lands: check that 9c174d8e91 is an ancestor of origin/main and that the record says landed; remove `mume3d-trees717` on both machines with `tools/worktree_remove.py`; three lines to the user. The twin on the test machine has untracked `data/world/ledges.json` and `ledges.var` from 2026-12-22 21:36, not made by this session: look before removing.
 
-Pictures: `pictures/crown-after-stills/` and `pictures/crown-after-motion/`. Looked at: four stills (Mirkwood play and wide, the oak crossing 117711, a thicket 97453) and nine turned, tilted and zoomed Mirkwood views, the nine only at half size. No dot grid in any; crowns open in leaf-sized pieces; the character stays visible. Some leaf scraps hang loose above the big trunks, and those trunks end in a ragged edge. Not judged: whether holes slide when the camera moves by one degree, and bare trunks (then `OPEN_NEAR` back to 0.9). There is no picture of the old shader in the same views. Trunks, walls and props still use the old dot pattern near the character, a separate follow-up.
+### The ground
 
-### Machines
+After PERF.179 and PERF.191 are on main: merge main (conflict in `room_attach.gd`), make the wall search per room cheaper (median 0.35 ms against 0.14, worst 7 ms), rerun `ground_field_smoke`, run Mobile and Compatibility for the first time, fresh review. PERF.181 comes after it. The user's look is owed before it lands and needs one picture: ask for it.
 
-- Nothing of this session runs or waits any more. The picture job `bree-pictures` was stopped at 09:47 on the user's "skip more screenshots for now"; `ground-after`, `ground-before` and `light-six` were never taken. `run-all.sh` would first need the shader swap in `mume3d-aa706` and `mume3d-crown1346` again; both worktrees are clean now.
-- Tests still run on the test machine (slots, `tools/job.sh start`), also when this topic leads from the edit machine.
-- `mume3d-aaexport` on the test machine holds the daylight branch. It was never set up for Godot: run `tools/worktree_setup.sh` first.
+### Open, small
+
+- FEAT.717: no picture was ever taken. Judge 21988 (kept low under the flet 22031) and 21462 (told across a river, now large). `bake/props/decide.py` turns a "none" into a tree in 6972 and 99113. Warm-up of the crown materials is not measured.
+- FIX.1485 the world seen from a house is half as bright (the user looks before it lands), FIX.1488 a house keeps the first room's sky and fog, FIX.1489 dots on trunks, walls and props.
+- Farm haze stays open until pictures are wanted. In the Bree and country views it made little difference.
+
+### What the user has said
+
+- "skip more screenshots for now" (2026-12-22). Not withdrawn: no pictures until the user wants them.
+- Relayed by the coordinator on the board, not said here: after the bake land the pending work without a bake, finish pending work and prepare the next bake; start nothing new.
+
+### Open with the user
+
+The shared clone on the edit machine has the author name `--show-origin` in its git config. Asked once, no answer, not changed. The cure: `git -C /home/db/mume/mume3d config user.name lachupe`. Until then set `GIT_AUTHOR_NAME` and `GIT_COMMITTER_NAME` per command.
+
+### Files
+
+- Edit machine, `<storage>/topics/bree-finish/`: `trees-bake2v-review.md` (the current review), the earlier tree reviews.
+- Test machine, same folder: `STREET-STUDY.md`, `ground-review.md`, `crown-review.md`, `trees-rework/` (logs, `STATE.md`), `pictures/`, and the picture orders `trees-order.txt`, `ground-order.txt`, `crown-order.txt`. Old crowns in the same view: `<storage>/topics/aa706/arch-forward/mirkwood-day-*.png`.
 
 ### Order of work
 
-1. Daylight: test, review, hand over for the package after the bake.
-2. Crowns: the full-size comparison, then hand over.
-3. Named trees: the reruns, second review, then a bake.
-4. Ground: after PERF.179 and PERF.191. Ask the user for one picture when it is ready to land.
-5. Farm haze (the user: "Many terrains look rather weak and bleak"): open until pictures are wanted again. In the Bree and country views haze made little difference.
-6. Steps 8 and 9 of the plan.
-
-Nothing waits on the user now.
+1. `bake2` with the named trees: listen on the board, clean up after the landing.
+2. The ground, FEAT.716.
+3. Pictures and looks owed above, once the user wants pictures.
+4. Steps 8 and 9 of the plan.
