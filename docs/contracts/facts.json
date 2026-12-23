@@ -19872,6 +19872,22 @@
    "drawn_check": "tests/rock_held_cut_smoke.gd ceiling_stays() and arrived() (drawn pixels of held props in and beyond the cut)",
    "ticket": "FIX.1708",
    "state": "settled"
+  },
+  {
+   "id": "cell.filler",
+   "sees": "which cells of a city block that hold no room have a building (a filler: walls only, no room, exit or door), in which drawn house's walls (the city's culture and state), and which room it is shown with",
+   "stage": "7s side pieces",
+   "owner": "bake/side_pieces/city_fillers.py:load",
+   "record": "data/overlays/fillers_hand.json",
+   "readers": [],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_city_fillers.py"
+   ],
+   "drawn_check": "",
+   "ticket": "FEAT.278",
+   "state": "open"
   }
  ],
  "mirror_phrases": {

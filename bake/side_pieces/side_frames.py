@@ -47,6 +47,7 @@ from bake.room_rules import aloft_tree
 from bake.room_rules.side_records import split_way
 from bake.side_pieces import side_city
 from bake.room_rules.side_records.frame_rect import lattice_rect as rect_of
+from bake.side_pieces import city_fillers
 from bake.side_pieces import city_ring
 from bake.side_plan import side_hand
 from bake.side_pieces import side_compose as sc
@@ -568,6 +569,7 @@ def lay_storey(base, frame_rooms, rids, edges_of, city=frozenset(), deck=0, mode
     world["town_edge"] = base.get("town_edge")
     world["ring"], world["deck"] = base.get("ring"), deck
     world["diked"] = land is not None and land.dug is not None
+    world["fillers"] = (base.get("fillers") or ()) if deck == 0 else ()
     ring_sides = city_ring.outline(world["ring"])
     here = world["rooms"]
     if not here:
@@ -706,6 +708,7 @@ def lay(map_path, table, overlays_dir, land_dir, city=frozenset(), town=None, ed
     base["way_sides"] = way_records.sides(table)
     base["hand_sides"] = side_hand.hand_sides(overlays_dir)
     base["places"] = places or {}
+    base["fillers"] = city_fillers.load(overlays_dir, table)
     base["sea_cliffs"] = side_hand.sea_cliffs(map_path, overlays_dir)
     base["ring_courses"] = ring_course.read(overlays_dir)
     base["gate_assemblies"] = gate_assembly.read(sk.box)

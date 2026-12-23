@@ -58,6 +58,7 @@ from bake.side_pieces import support
 from bake.side_pieces import tree_heights
 from bake.side_pieces import side_census as census
 from bake.side_pieces.side_census import exempt_spans
+from bake.side_pieces import city_fillers
 from bake.side_pieces import side_bodies as sb
 from bake.side_pieces import side_city as sc_city, city_ring
 from bake.side_pieces import side_compose as sc
@@ -1481,6 +1482,7 @@ def run(world, edges, doc, ground, flat=(), bridges=(), lips=(), steps=(), memo=
     standing = rim.Standing(sys.modules[__name__], pieces) if opened else None
     for key in opened:
         rim.lay_open(sys.modules[__name__], c, key, first[key], standing, given.get(key, ()))
+    city_fillers.lay(sys.modules[__name__], world, ground, c.index, counts, pieces, geos)
     counts["kit_drawn_to_support"] += sk.seat(pieces, c.support)
     plan_edges = stretches.edges_of(by_key, dict(pieces, **{k: () for k in ceded}))
     inside_pass = {k: stretches.minus(v, c.to_outside.get(k) or []) for k, v in ceded.items()}

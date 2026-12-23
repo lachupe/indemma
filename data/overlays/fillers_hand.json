@@ -1,0 +1,10 @@
+{
+ "_comment": [
+  "Buildings in cells of a city block that hold no room (FEAT.278; bake/side_pieces/city_fillers.py reads it). No room, exit or door: walls only.",
+  "fillers: [{\"anchor\": the room the cells are counted from, \"cells\": [[east, north] cells], \"like\": the drawn house whose walls they take, \"evidence\": who asked, when, their words}]"
+ ],
+ "fillers": [
+  {"anchor": "13303", "cells": [[-1, 0], [-3, 0], [-1, 1], [-3, 2], [-1, 2]], "like": "13313",
+   "evidence": "MAPEDIT.580, the user 2026-11-13, at Ost-in-Edhil: \"literally every hole\" in the 3x3 block west of 13303 gets a building; ruined elven stone, the size of the drawn houses, no rooms, no exits"}
+ ]
+}
