@@ -5,9 +5,14 @@ status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "mapedit-919"
 request_id: "ad415aa4bbf1e97894220092876c528d"
 requested_at: "2026-11-17T14:15:47Z"
+implementers: ["45e8ce11-64af-40aa-9030-e0956ba2a80d", "mapedit-919"]
+stage: "in-progress"
+branch: "claude/mapedit-919-fa48df"
+worktree: "mapedit-919-fa48df"
+assignment: {"session": "45e8ce11-64af-40aa-9030-e0956ba2a80d", "name": "mapedit-919", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mapedit-919-fa48df", "branch": "claude/mapedit-919-fa48df", "started": "2026-12-23T19:26:20Z"}
 ---
 
 # MAPEDIT.919 — north if flickering, like a lot
