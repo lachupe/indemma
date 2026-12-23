@@ -929,6 +929,25 @@
    "state": "settled"
   },
   {
+   "id": "room.floor_source",
+   "sees": "which floor a built room stands on, the baked tile's or the one produced from its RoomFloor (a room by a building, or one whose tile no longer matches the map, the overlay or what the player knows), so that the faces prepared while loading are cut against the floor that is drawn",
+   "stage": "game runtime",
+   "owner": "src/runtime/rooms/room_tiles.gd:ground_row",
+   "record": "",
+   "readers": [
+    "src/runtime/rooms/map_terrain.gd",
+    "src/runtime/rooms/face_input.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/face_rows_smoke.gd"
+   ],
+   "drawn_check": "tests/face_rows_smoke.gd (every room by a building and every 61st other: a face prepared by RoomFill is the face worked out as the room is built)",
+   "ticket": "FIX.1550",
+   "state": "settled"
+  },
+  {
    "id": "room.floor",
    "sees": "how high a room's floor stands; the story decides a land room's (storey 0), its frame's land a frame room's, its seat a miniature's land room's, and every later pass keeps what an earlier one guaranteed; a room stacked over or under another stands a storey off the final floor of that room, seated by the story and again by the planes stage once the land is final (a room over water whose way down leads into that water, and a room with none under it, keep the ground of the story plus the storey)",
    "stage": "3 bake Python",
