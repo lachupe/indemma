@@ -6,9 +6,10 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
-fast_check: "tests for land_package resume and needs.py"
-deep_check: "a failed package resumes without the named branch instead of a fresh package"
+verification: {"scenario": "A resumed package keeps every branch"}
+topic_plan: "self"
+fast_check: "test_land_package.py"
+deep_check: "tools/quick_gate.sh --landing"
 ---
 
 # FIX.1213 — land_package --resume can drop a branch, and a failed bake step names its culprit from the wake reasons
