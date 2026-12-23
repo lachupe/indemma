@@ -1,6 +1,6 @@
 # Step 4: picture the rooms with Codex
 
-Read when step 4 starts. Where we do not know what a room should hold, ask for a picture and read it.
+Read when step 4 starts. Start with silhouette, scale and use. Where we do not know what a room should hold, ask for a picture and read it.
 
 - One prompt per key room from steps 1 and 3: the room's own words verbatim, its size, its light, the floor, walls
   and ceiling, and "an empty game room interior, eye level from the doorway, no people". Keep prompts in the folder.
