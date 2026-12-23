@@ -74,7 +74,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - [0190 — One hall has one floor and one ceiling; a painted ceiling is a smooth vault between stone ribs](0190-one-hall-has-one-floor-and-one-ceiling-a-painted-ceiling-is-a-smooth-v.md) · accepted · rooms, floors, ceilings, dwarven
 - [0192 — The project is named Indemma](0192-the-project-is-named-indemma.md) · accepted · project, naming
 - [0475 — A release is a checked main commit on a v tag: one base, at most one delta, under MUME's wing](0475-a-release-is-a-checked-main-commit-on-a-v-tag-one-base-at-most-one-del.md) · accepted · release, distribution, tooling
-- [0537 — A delta is published per platform; the legacy manifest keeps old launchers safe](0537-a-delta-is-published-per-platform-the-legacy-manifest-keeps-old-launch.md) · proposed · release, launcher, distribution, tooling
+- [0537 — A delta is published per platform; the legacy manifest keeps old launchers safe](0537-a-delta-is-published-per-platform-the-legacy-manifest-keeps-old-launch.md) · accepted · release, launcher, distribution, tooling
 - [0200 — One coordinator session leads and lands; either machine can host it](0200-one-coordinator-session-leads-and-lands-either-machine-can-host-it.md) · accepted · process, landing
 - [0201 — A yes the user gave, passed on by another session of theirs, counts](0201-a-yes-the-user-gave-passed-on-by-another-session-of-theirs-counts.md) · accepted, revised in part by 0366 · process, channel
 - [0203 — Outdoor up/down rooms that are truly stacked may sit on a storey](0203-outdoor-up-down-rooms-that-are-truly-stacked-may-sit-on-a-storey.md) · accepted · heights, layout

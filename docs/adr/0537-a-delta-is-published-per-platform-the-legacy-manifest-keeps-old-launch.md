@@ -1,9 +1,10 @@
 # 0537 — A delta is published per platform; the legacy manifest keeps old launchers safe
-Status: proposed
+Status: accepted
 Date: 2026-12-23   Decided by: the user (the goal), via the coordinator; the mechanism by the FEAT.740 worker, for review
 Tags: release, launcher, distribution, tooling   Tickets: FEAT.740
 
 ## Evidence
+- 2026-12-23 evening, the user accepted this record: "Yes, go on" (relayed by the coordinator on the board).
 - 2026-12-23, the user (relayed by the coordinator): "We need to be able to deploy separately" (per platform), after the
   0.3.1 release was held for every platform because GitHub had no macOS runner for the macOS launcher app job.
 
