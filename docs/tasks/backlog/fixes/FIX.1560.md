@@ -40,3 +40,4 @@ Deep: one start on the laptop that logs warm-up=on.
 - 2026-12-23, laptop, 13:29 start at 0206afb274: warm-up on, 0 errors (FIX.1555 holds at render scale 0.7), cut by the flat cap at 144 of 287 kinds.
   One batch with the terrain and terrain_land kinds ran into the 120 s wait and memory rose from 6.4 to 15.4 GB; why those compile so slowly is not looked at.
 - Remaining: `tools/lib/surface_rises.gd` WAIT_MOST_MS still counts a flat 420 s, so `perf_tour.sh --rises` can end red on a cold laptop.
+- 2026-12-23, the user, asked whether the fix lands before the slow shader compile is found (the Performance session advised holding it, since a cold start can load longer without the flat cap): "Land it now".
