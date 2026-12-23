@@ -27,6 +27,7 @@ import math
 import numpy as np
 
 from bake.shared.surface_pieces import Hasher, unwrap, wrap  # noqa: E402
+from bake.water import fall_beds  # noqa: E402
 
 KIND_REACH = "water_reach"
 KIND_WINDOW = "water_window"
@@ -122,12 +123,12 @@ class WindowInputs:
             k = self.P["reach_of"].get(rid)
             if k is not None:
                 used.append(k)
-            parts.append(["room", rid, list(r["rect"][:4]), r.get("name", ""), self.marsh_shares.get(rid), None if k is None else self.key_of[k]])
+            parts.append(["room", rid, list(r["rect"][:4]), r.get("name", ""), r.get("terrain"), self.marsh_shares.get(rid), None if k is None else self.key_of[k]])
         for name in ("rooms", "others", "rimmed", "decks"):
             rects, bounds = self.rects[name]
             parts.append([name, [rects[n] for n in _meets(bounds, win, 2).tolist()]])
-        parts.append(["under", [[rid, list(u["rect"][:4]), float(u["lift"])] for n in _meets(self.under_bounds, win, 2).tolist()
-                                for rid, u in [self.under[n]]]])
+        parts.append(["under", [[rid, list(u["rect"][:4]), float(u["lift"])] for n, (rid, u) in enumerate(self.under)
+                                if _meets(self.under_bounds[n:n + 1], win, fall_beds.under_water_reach(u["lift"])).size]])
         d.text(json.dumps(parts, sort_keys=True, default=str))
         keys, _ = self._local(sorted(set(int(k) for k in used if k is not None and k >= 0)))
         hs = [self.handle_of[k] for k in keys]
