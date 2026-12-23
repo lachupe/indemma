@@ -395,13 +395,16 @@ def join_args(waded, descs, rooms_seen, reaches_before, door_list, inputs, falls
 
 
 def join_case_folder():
-    """The folder MUME_BAKE_JOIN_CASE names for this run's join case (None: no case asked). A folder that holds anything is refused,
-    here at the stage's start: a case is one run's files, never a mix of two."""
+    """The folder MUME_BAKE_JOIN_CASE names for this run's join case (None: no case asked), made here at the stage's start. A folder that
+    stands is refused: a case is one run's files, never a mix of two. os.mkdir() alone, for a look at a folder outside the step's own is a read
+    the step's record refuses (bake/step_folders.py)."""
     case = env("MUME_BAKE_JOIN_CASE")
     if not case:
         return None
-    if os.path.isdir(case) and os.listdir(case):
-        raise ValueError("MUME_BAKE_JOIN_CASE: %s holds files already; name a new or an empty folder" % case)
+    try:
+        os.mkdir(case)
+    except FileExistsError:
+        raise ValueError("MUME_BAKE_JOIN_CASE: %s stands already; name a new folder" % case) from None
     return case
 
 
@@ -411,7 +414,6 @@ def write_join_case(case, folder, args):
     first (folder.flush()); the join then goes on in the same folder. Returns the names of the files written."""
     import shutil
     folder.flush()
-    os.makedirs(case, exist_ok=True)
     names = sorted(name for name in os.listdir(folder.folder) if os.path.isfile(folder.path(name)))
     if JOIN_ARGS_FILE in names:
         raise ValueError("%s holds a %s of its own" % (folder.folder, JOIN_ARGS_FILE))
