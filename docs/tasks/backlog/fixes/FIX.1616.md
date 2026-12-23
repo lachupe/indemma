@@ -6,15 +6,15 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {"test": "A knowledge change during the faces task leaves no stale face and no write beside a read", "scenario": "Closing the map during the faces task leaves no task running on freed data"}
+verification: {"scenario": "A knowledge change or closing the map during the faces task leaves no stale face and no task running on freed data"}
 fast_check: "unit test of RoomFill's faces task with a held pool"
 ---
 
 # FIX.1616 — The room fill's faces task reads discovery knowledge while the main loop writes it, and is not waited for at teardown
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
+Request: found by the review of FIX.1609 on 2026-12-23, not asked for by the user.
+Outcome: RoomFill._start_faces and its task get the same halt and end as the walls' facts batch of FIX.1609.
 Depends on: <IDs if any>
 Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
 
