@@ -137,3 +137,7 @@ Outcome / batch / undo / visual acceptance: pending.
 The user's words (tools/accept.py, 2026-12-17-2235.json):
 
 > I just figured - the screenshots are taken without the UI?? I wrote a ticket about the UI
+
+## Session 2026-12-23
+
+Built 12-11 (11e48cf444, b90ba95d7a: ask on selection, wider window with a fact table). The 12-17 'broken' says the pictures were taken without the UI. Since a4463354da (FIX.1264, 12-19: two windows at once) a left click opens only the small card and asks for no info, so 'on every selection request the char info automatically' is no longer met. Doubled, removed here: MUME's room line (the room card on the left already writes it) and 'holds X' when the equipment list is shown. Branch claude/mapedit-1442-5f521f @ e2467c3da2; examine_popup_smoke not run; needs a picture WITH the UI. Open question for the user: should a left click again fetch the info and show it in the big window in place of the small card (recommended, keepers keep their card), or in the small card?
