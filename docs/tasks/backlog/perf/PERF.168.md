@@ -168,14 +168,18 @@ Map stage and peak, two runs each, 30,057 rooms:
 
 So 1.48 s to 0.35 s and 215 to 75 MB is the seed-text path against the packed file, both on this branch. Against main it is about 0.5 s to 0.35 s and 400 to 75 MB. The `map.var` map stage was 186 to 264 ms in earlier runs.
 
+### door_state and thing_sounds, b7951ef6d3 (2026-12-23)
+
+`thing_sounds` is red on main alone (c63e3ed043) with the same seven FAIL lines, so it is main's. `door_state` is green there only because the test's stub rooms were not found by server id (`main3/`). On the branch they are found, which showed the behaviour underneath: a room with no baked sides had every way MUME lists taken for a wall and opened. A checkout can meet that (between a map change and the next bake the edge table is refused and a new room has no row; `--map` of another map); a release ships a matching map and bake; no live map edit or room added in play exists. `DoorState.update_openings` now asks `KnownExits.sides_baked`. Test change, on Performance's word: the made-up maps are baked, room 1 has the ways MUME lists, and the old claim is checked with an id the table does not know, next to a map with no edge table and a room added after the bake. With the guard removed (not committed) those three go red (`fix1223/door_state.guard_out.log`); with it, 119 checks ok, `doors_smoke` 171 ok, scripts_compile 2089 ok.
+
 ## Handoff / resume
 
 Updated: 2026-12-23
-Commit: perf/168-room-table-packed @ e3f976f9ff, pushed
-Done: two reds fixed (5aac14c58d); main with bake2 (be9342e04f) merged (94cd2ec2f7, 17 conflicts by hand, 35 readers moved), then two readers only Godot saw (`MapCatalogue.placed()`, `room_tiles_smoke`'s `lay_out`). Python 573 ok / 7 skipped on 94cd2ec2f7; scripts_compile 2076 checks and room_table_smoke green on the tip
-Next action: wait for Performance's word that the no-bake package landed; merge it, move `tests/face_rows_smoke.gd`'s `map.rooms` (fix/1550-face-rows), full round once both ways on that commit, `tools/quick_gate.sh --landing`, fresh Sonnet review, hand-over
-Hand-over must name: the `_far_held` race as main's own (1 of 3 before, 6 of 6 after); the accepted 1.5 s seed text path with its numbers; needs a bake: yes
-Unverified: the full round on the merged tree; no gate, no review
+Commit: perf/168-room-table-packed @ b7951ef6d3, pushed
+Done: main (v0.3.1) merged; full round both ways on 6c5a7c23ff; our reds fixed
+Next action: Sonnet review of b7951ef6d3 (running), `tools/quick_gate.sh --landing`, `tools/handover_check.sh`, send Performance branch @ SHA; goes into the next baked package
+Hand-over must name: the `_far_held` race as main's own (1 of 3 before, 6 of 6 after); the accepted 1.5 s seed text path with its numbers; main's own reds (buildings, local_spaces, overlay_keys, room_windows, thing_sounds); the door_state test change; needs a bake: yes
+Unverified: the gate; no full round on b7951ef6d3; exported build not run
 
 ## Taken up again, and what it gives in speed, 2026-12-22
 
