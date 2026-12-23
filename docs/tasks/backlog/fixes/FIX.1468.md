@@ -5,16 +5,16 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "mume-9f"
+owner: "Bugfixing"
 verification: {"scenario": "After an overlay edit, its undo and redo the kept wall facts equal ShellFacts.of"}
 topic_plan: "self"
 fast_check: "room_tiles_smoke"
 deep_check: "tools/quick_gate.sh --landing"
 implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing", "mume-9f"]
 stage: "in-progress"
-branch: "fix/1181-1468-1303-editor-1223"
+branch: "fix/1181-1468-1303-editor-b-1223"
 worktree: "mume3d-bf-edit"
-assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "mume-9f", "machine": "archalpha", "worktree": "mume3d-bf-edit", "branch": "fix/1181-1468-1303-editor-1223", "started": "2026-12-23T19:06:39Z"}
+assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-edit", "branch": "fix/1181-1468-1303-editor-b-1223", "started": "2026-12-23T19:14:05Z"}
 ---
 
 # FIX.1468 — An overlay edit in the editor leaves the room's kept wall facts as they were
