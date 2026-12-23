@@ -456,6 +456,22 @@ Share just the relevant diagnostic lines, since other parts of a player log may 
   - `TOUR_WARM` then also carries `rise_` words: frames by cause (`added`, `late`, `both`, `other`), `quiet`, `with_new`
     and `without_new` (rises with or without any new piece), pipelines `before` the walk, `mesh` pipelines in it, and
     `look_ms` over the run.
+- Proof that no SURFACE or DRAW pipeline is compiled in play anywhere the game draws differently (PERF.18, the user,
+  2026-12-23): `tools/perf_tour.sh --mode=gpu --cold --every-place` (`--cold` for the cold start, without it the warm one).
+  It runs `--rises` over the legs of `tools/perf_tour.json` marked `proof` (about 40 short walks after a jump, one kind of
+  place each: terrains, floors, kits, bridges, waters, caves and mines, instances and miniatures, ruins, wall paintings,
+  weather, fog, hours, view modes, crowds), with the `states` of a leg (capture console lines: `#hour`, `#weather SKY FOG
+  DARKNESS`, `#season`, `#cam`, `#mobs theory`) applied one after the other and the `reset` lines after it. Its shorter
+  times are the `proof` row. A leg's `kinds` name what the place stands for in the result.
+  - Exit 1 on any `surface` or `draw` in `TOUR_WARM`, any kind drawn but not held, a counter that never ran, a start that
+    never ended or a run that is not GPU; the result lists each compile (`SURFACE_RISE`/`DRAW_RISE`: `place=LEG:ROOM`, the
+    kinds and scripts, the cause), each leg with the held kinds it drew first (`PROOF_LEG`), and the held kinds no leg drew
+    (`PROOF_UNREACHED`, by shader): unproven, not red. Not reachable with the console: spells, fights and body shells
+    (`fx_*`, `cast_ring`, `body_shell`), the mouse's hover rim, the 3D previews of the character, roster and equipment doll
+    windows, the device-only shaders.
+  - About 12 to 15 minutes on the laptop with warm caches after the start (arrive median 7.5 s and 90th percentile 20 s on the
+    ThinkPad's laptop-preset rows of docs/perf/tour-results.md, settle 1.5 s, plus the jump's walk and a 3 s stay: 15 to 20 s a leg
+    over 38 legs, plus the state steps); a cold start adds the warm-up (up to `SET_CAP_MS`).
 
 **Compatibility** keeps `MapLighting.warm_up()`: pieces drawn in the load's frames, capped at `WARM_CAP_MS` = 20 s.
 It is needed because GL builds a program per light and fog combination. For the same reason `MapLighting` never

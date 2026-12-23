@@ -4,10 +4,13 @@ const NAMED_MOST: int = 8
 const WAIT_MOST_MS: int = ShaderWarmup.SET_CAP_MS + ShaderWarmup.VIEW_CAP_MS
 
 var label: String = ""
-var frames: Dictionary[String, int] = {"added": 0, "late": 0, "both": 0, "other": 0, "quiet": 0, "with_new": 0, "without_new": 0}
+var frames: Dictionary[String, int] = {"added": 0, "late": 0, "both": 0, "other": 0, "draw": 0, "quiet": 0, "with_new": 0, "without_new": 0}
 var before: int = 0
 var look_usec: int = 0
 var line: String = ""
+var place: Callable = func() -> String: return "-"
+var reached: Dictionary[String, String] = {}
+var held: Dictionary[String, bool] = {}
 var clock_usec: Callable = func() -> int: return Time.get_ticks_usec()
 var mesh_asked: Callable = func() -> int: return RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_MESH)
 var _root: Node = null
@@ -18,6 +21,7 @@ var _added: Array[Dictionary] = []
 var _new: int = 0
 var _surface: int = 0
 var _surface_long: int = 0
+var _draw: int = 0
 var _mesh_before: int = 0
 var _mesh: int = 0
 var _mesh_rose: int = 0
@@ -50,8 +54,10 @@ func begin(root: Node, warm: ShaderWarmup, run_label: String) -> void:
 	before = warm.play.counts["surface"]
 	_surface = before
 	_surface_long = warm.play.counts["surface_long"]
+	_draw = warm.play.counts["draw"]
 	for id: String in warm.known:
 		_met[id] = true
+		held[id] = true
 	unmet_standing()
 	_mesh_before = int(mesh_asked.call())
 	_mesh = _mesh_before
@@ -85,6 +91,12 @@ func before_draw() -> void:
 		_frame_usec / 1000.0, _mesh_rose + mesh_rose]
 	var surface: int = _warm.play.counts["surface"]
 	var surface_long: int = _warm.play.counts["surface_long"]
+	var draw: int = _warm.play.counts["draw"]
+	if draw > _draw:
+		frames["draw"] += 1
+		line = "DRAW_RISE %s place=%s %s pipelines=%d new=%d %s" % [label, str(place.call()), judged, draw - _draw, _new, names_of(_added)]
+		print(line)
+	_draw = draw
 	_looked = surface > _surface
 	if _looked:
 		_tell(judged, surface - _surface, surface_long > _surface_long)
@@ -115,10 +127,20 @@ func unmet_of(piece: GeometryInstance3D) -> Array[Dictionary]:
 	var found: Array[Dictionary] = []
 	for kind: Dictionary in _warm.kinds_of(piece):
 		var id: String = ShaderWarmup.kind_id(kind)
+		if held.has(id) and not reached.has(id):
+			reached[id] = str(place.call())
 		if not _met.has(id):
 			_met[id] = true
 			found.append({"kind": kind, "by": script_of(piece)})
 	return found
+
+
+func reach_standing() -> void:
+	for node: Node in _root.find_children("*", "GeometryInstance3D", true, false):
+		for kind: Dictionary in _warm.kinds_of(node as GeometryInstance3D):
+			var id: String = ShaderWarmup.kind_id(kind)
+			if held.has(id) and not reached.has(id):
+				reached[id] = str(place.call())
 
 
 func unmet_standing() -> Array[Dictionary]:
@@ -153,6 +175,24 @@ static func names_of(found: Array[Dictionary]) -> String:
 	return "; ".join(named) if not named.is_empty() else "no kind the warm-up lacks"
 
 
+func unreached() -> PackedStringArray:
+	var left: PackedStringArray = []
+	for id: String in held:
+		if not reached.has(id):
+			left.append(id)
+	left.sort()
+	return left
+
+
+static func shader_of(id: String) -> String:
+	return id.get_slice("|", 0).get_file().get_slice("#", 0)
+
+
+func proof_words() -> String:
+	return "proof_held=%d proof_reached=%d proof_unreached=%d proof_compiles=%d" % [held.size(), reached.size(),
+		held.size() - reached.size(), frames["draw"] + frames["added"] + frames["late"] + frames["both"] + frames["other"]]
+
+
 func words() -> String:
 	var said: PackedStringArray = ["rise_before=%d" % before]
 	for word: String in frames:
@@ -177,6 +217,6 @@ func _tell(judged: String, pipelines: int, long: bool) -> void:
 	for each: Dictionary in late:
 		var kind: Dictionary = each["kind"]
 		_warm.note(kind)
-	line = "SURFACE_RISE %s cause=%s %s pipelines=%d long=%d new=%d late_kinds=%d added_kinds=%d %s" % [label, cause, judged, pipelines,
+	line = "SURFACE_RISE %s place=%s cause=%s %s pipelines=%d long=%d new=%d late_kinds=%d added_kinds=%d %s" % [label, str(place.call()), cause, judged, pipelines,
 		int(long), _new, late_kinds, _added.size(), names_of(late)]
 	print(line)

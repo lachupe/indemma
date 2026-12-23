@@ -3,7 +3,7 @@
 # off screen, then tools/perf_tour.py adds its rows to docs/perf/tour-results.md (--no-table: not).
 #
 #   tools/perf_tour.sh --mode=gpu|headless [--preset=laptop|balanced|full] [--cold] [--label=PERF.7-before] \
-#       [--legs=shire,mirkwood] [--no-table] [--rises] [--size=1920x1080] [--method=forward_plus|mobile|gl_compatibility] [--display=window] [--dynamic=on|off]
+#       [--legs=shire,mirkwood] [--no-table] [--rises] [--size=1920x1080] [--method=forward_plus|mobile|gl_compatibility] [--display=window] [--dynamic=on|off] [--every-place]
 #
 # --mode=gpu (the deciding one): a real renderer off screen through tools/headless_gpu_run.sh --gpu=auto, which picks
 #   the GPU and the display (cage where installed); the table's display column says which ran. --display=window instead: a
@@ -21,7 +21,7 @@
 set -uo pipefail
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
-mode="" preset="laptop" cold=0 label="run" legs="" table=1 size="1920x1080" method="" window=0 dynamic="" rises=0
+mode="" preset="laptop" cold=0 label="run" legs="" table=1 size="1920x1080" method="" window=0 dynamic="" rises=0 proof=0 timeout=1500
 for arg in "$@"; do
   case "$arg" in
     --mode=*) mode="${arg#*=}" ;;
@@ -31,6 +31,7 @@ for arg in "$@"; do
     --legs=*) legs="${arg#*=}" ;;
     --no-table) table=0 ;;
     --rises) rises=1; table=0 ;;
+    --every-place) proof=1; rises=1; table=0; timeout=3300 ;;
     --size=*) size="${arg#*=}" ;;
     --method=*) method="${arg#*=}" ;;
     --display=window) window=1 ;;
@@ -61,6 +62,7 @@ export INDEMMA_TOUR_DATA="$state/data"
 args=(--map="$map" --tour=res://tools/perf_tour.json --preset="$preset" --label="$label")
 [[ -n "$legs" ]] && args+=(--legs="$legs")
 (( rises )) && args+=(--rises)
+(( proof )) && args+=(--every-place --limit=$((timeout - 300)))
 [[ -n "$dynamic" ]] && args+=(--dynamic-scale="$dynamic")
 echo "perf_tour: renderer $([[ $mode == gpu ]] && echo "$method" || echo "none (headless draws nothing; the game runs $method)") $mode $preset $caches -> $out"
 
@@ -69,7 +71,7 @@ if [[ "$mode" == gpu ]]; then
   (( window )) && display+=(--display=window)
   "$root/tools/class_cache.sh" ensure "$root" || { echo "perf_tour: the class cache is still out of date" >&2; exit 3; }
   "$root/tools/godot_slot.sh" "$root/tools/headless_gpu_run.sh" --out="$out" --method="$method" --size="$size" \
-    --data="$state/data" --cache="$state/cache" --timeout=1500 --done='^STAMP .* end ' "${display[@]}" \
+    --data="$state/data" --cache="$state/cache" --timeout=$timeout --done='^STAMP .* end ' "${display[@]}" \
     -- --script res://tools/perf_tour.gd -- "${args[@]}"
   code=$?
   log="$out/godot.log"
@@ -85,6 +87,11 @@ grep -E "^(START|TOUR .* leg=total|STAMP) " "$out/tour.txt"
 if ! grep -q "leg=total" "$out/tour.txt"; then
   echo "perf_tour: no total line (exit $code); see $log" >&2
   exit 1
+fi
+if (( proof )); then
+  python3 "$root/tools/perf_tour.py" proof "$out/tour.txt" --mode="$mode" --method="$method" || exit 1
+  (( code == 0 )) || { echo "perf_tour: the tour ended with exit $code; see $log" >&2; exit 1; }
+  exit 0
 fi
 if (( table )); then
   python3 "$root/tools/perf_tour.py" add "$out/tour.txt" --commit="$(git -C "$root" rev-parse --short HEAD)" \

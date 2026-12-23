@@ -17,7 +17,8 @@ extends RefCounted
 #                                         another storey (FarWays: up, down)
 #   #cam way up|down                      the eyes on the room's own way up or down, aimed at its opening (FEAT.499)
 #   #cam high / third / first             the view modes; #cam cut on|off (the land's cut along the sight line)
-#   #hour H [MOON 0-1], #season NAME|default, #weather NAME, #graphics ROW VALUE (a Lighting row, this run only)  the sky and the ground (the ground cover worked through to the new state)
+#   #hour H [MOON 0-1], #season NAME|default, #weather NAME [FOG none|light|dense [DARKNESS none|grow]],
+#   #graphics ROW VALUE (a Lighting row, this run only)  the sky and the ground (the ground cover worked through to the new state)
 #   #size WxH                             the picture's size
 #   #shot NAME [ui] [png|jpg [QUALITY]] [crop X Y W H]   waits for settled (`ui`: only for the interface's laid-out
 #                                         frame, ui_settled), then saves under the output folder
@@ -361,7 +362,7 @@ func _graphics(args: PackedStringArray) -> String:
 func _weather(args: PackedStringArray) -> String:
 	if args.is_empty():
 		return "#weather needs a sky"
-	app.weather.set_preview(args[0], "none", "none")
+	app.weather.set_preview(args[0], args[1] if args.size() > 1 else "none", args[2] if args.size() > 2 else "none")
 	for step: int in range(3):
 		app.lighting.advance(30.0)
 	_ground()

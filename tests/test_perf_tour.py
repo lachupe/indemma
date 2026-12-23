@@ -6,6 +6,7 @@ agreeing in sign, a rerun between 1x and 2x noise, no matter under 1x.
 """
 import contextlib
 import io
+import json
 import os
 import shutil
 import subprocess
@@ -31,6 +32,152 @@ def run_text(label: str, stay: list[float], warm: str = COUNTED) -> str:
     if warm:
         lines.append("TOUR_WARM %s %s" % (label, warm))
     return "\n".join(lines) + "\n"
+
+
+PROOF_WARM = "draw=0 draw_long=0 draw_ms=0 surface=0 surface_long=0 surface_ms=0 canvas=0 running=1 unheld=0 rise_before=0 proof_held=249 proof_reached=240"
+PROOF_LEGS = ("PROOF_LEG run leg=p_kizdin start=1 kinds=spawn,city reached_new=120 reached=120/249\n"
+              "PROOF_LEG run leg=p_lava start=96690 kinds=lava reached_new=3 reached=123/249\n")
+PROOF_LEFT = "PROOF_UNREACHED run shader=hover_rim.gdshader kind=a\nPROOF_UNREACHED run shader=hover_rim.gdshader kind=b\n"
+SURFACE_RISE = ("SURFACE_RISE run place=p_lava:96690 cause=added frame=9 after_look=0 look_ms=1.0 frame_ms=80.0 mesh=0 pipelines=2 long=1 "
+                "new=3 late_kinds=0 added_kinds=1 res://src/runtime/world/shaders/lava.gdshader#0#4#0 by lava_pool.gd\n")
+DRAW_RISE = "DRAW_RISE run place=p_views:117089 frame=9 after_look=1 look_ms=1.0 frame_ms=60.0 mesh=0 pipelines=1 new=0 no kind the warm-up lacks\n"
+
+
+class PerfTourProof(unittest.TestCase):
+    def prove(self, body: str, warm: str = PROOF_WARM, mode: str = "gpu", legs: str = PROOF_LEGS) -> tuple[int, str, str]:
+        with tempfile.TemporaryDirectory() as folder:
+            path = os.path.join(folder, "tour.txt")
+            with open(path, "w") as file:
+                file.write("RISES_START run ended=1\n" + legs + PROOF_LEFT + body + "TOUR_WARM run %s\n" % warm)
+            out, err = io.StringIO(), io.StringIO()
+            with redirect_stdout(out), contextlib.redirect_stderr(err):
+                code = perf_tour.proof(SimpleNamespace(run=path, mode=mode, method="forward_plus"))
+            return code, out.getvalue(), err.getvalue()
+
+    def test_a_quiet_tour_is_green_and_names_what_it_did_not_draw(self) -> None:
+        code, out, err = self.prove("")
+        self.assertEqual((code, err), (0, ""))
+        self.assertIn("240 of 249", out)
+        self.assertIn("unproven hover_rim.gdshader: 2", out)
+        self.assertIn("leg p_lava", out)
+
+    def test_a_surface_compile_is_red_and_listed_with_place_kind_and_cause(self) -> None:
+        code, out, err = self.prove(SURFACE_RISE, PROOF_WARM.replace("surface=0", "surface=2"))
+        self.assertEqual(code, 1)
+        self.assertIn("place=p_lava:96690 kind=lava.gdshader by lava_pool.gd cause=added", out)
+        self.assertIn("SURFACE pipelines compiled in play: 2", err)
+
+    def test_a_draw_compile_is_red_and_listed(self) -> None:
+        code, out, err = self.prove(DRAW_RISE, PROOF_WARM.replace("draw=0", "draw=1"))
+        self.assertEqual(code, 1)
+        self.assertIn("compile DRAW place=p_views:117089", out)
+        self.assertIn("cause=draw", out)
+        self.assertIn("DRAW pipelines compiled in play: 1", err)
+
+    def test_a_short_surface_frame_is_red_too(self) -> None:
+        code, _, err = self.prove("", PROOF_WARM.replace("surface=0", "surface=1"))
+        self.assertEqual(code, 1)
+        self.assertIn("SURFACE", err)
+
+    def test_what_the_proof_cannot_measure_is_red(self) -> None:
+        self.assertEqual(self.prove("", mode="headless")[0], 1)
+        self.assertEqual(self.prove("", PROOF_WARM.replace("running=1", "running=0"))[0], 1)
+        self.assertEqual(self.prove("", legs="")[0], 1)
+        self.assertEqual(self.prove("", PROOF_WARM.replace("unheld=0", "unheld=1"))[0], 1)
+        self.assertEqual(self.prove("", PROOF_WARM.replace("rise_before=0", "rise_before=3"))[0], 1)
+
+    def test_the_run_lines_reach_the_extract(self) -> None:
+        with tempfile.TemporaryDirectory() as folder:
+            log, out = os.path.join(folder, "godot.log"), os.path.join(folder, "tour.txt")
+            with open(log, "w") as file:
+                file.write("noise\n" + SURFACE_RISE + DRAW_RISE + PROOF_LEGS + PROOF_LEFT)
+            perf_tour.extract(SimpleNamespace(log=log, out=out))
+            with open(out) as file:
+                kept = file.read()
+        self.assertEqual(len(kept.splitlines()), 6)
+        self.assertEqual(len(perf_tour.compiles_of(kept.splitlines())), 2)
+
+    def test_the_script_is_red_for_a_headless_proof(self) -> None:
+        with tempfile.TemporaryDirectory() as folder:
+            tools = os.path.join(folder, "tools")
+            os.makedirs(tools)
+            for name in ("perf_tour.sh", "perf_tour.py"):
+                shutil.copy(os.path.join(ROOT, "tools", name), tools)
+            log = os.path.join(folder, "game.log")
+            with open(log, "w") as file:
+                file.write(run_text("run", [20.0]) + PROOF_LEGS + "TOUR_WARM run %s\n" % PROOF_WARM)
+            stubs = {"job.sh": "exit 0", "game_renderer.sh": "echo mobile",
+                     "store_paths.py": "#!/usr/bin/env python3\nimport os\nprint(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'store'))",
+                     "godot_slot.sh": 'cat "%s"' % log}
+            for name, body in stubs.items():
+                with open(os.path.join(tools, name), "w") as file:
+                    file.write(body if body.startswith("#!") else "#!/bin/bash\n" + body + "\n")
+                os.chmod(os.path.join(tools, name), 0o755)
+            done = subprocess.run(["bash", os.path.join(tools, "perf_tour.sh"), "--mode=headless", "--every-place"], capture_output=True,
+                                  text=True, timeout=60, stdin=subprocess.DEVNULL)
+        self.assertEqual(done.returncode, 1)
+        self.assertIn("every-place proof: RED", done.stdout)
+
+
+class PerfTourLegs(unittest.TestCase):
+    STEPS_NEAR = 3
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        with open(os.path.join(ROOT, "tools", "perf_tour.json")) as file:
+            cls.tour = json.load(file)
+        cls.legs = [leg for leg in cls.tour["legs"] if leg.get("proof")]
+        cls.rooms: dict[str, dict] = {}
+        folder = os.path.join(ROOT, "data", "map", "rooms")
+        for name in sorted(os.listdir(folder)):
+            room: dict = {}
+            with open(os.path.join(folder, name), errors="replace") as file:
+                for line in file:
+                    if line.startswith("room "):
+                        room = {"to": []}
+                    elif line.startswith("id ") and room:
+                        cls.rooms[line.split()[1]] = room
+                    elif line.startswith("terrain ") and room:
+                        room["terrain"] = line.split()[1]
+                    elif line.startswith("  to ") and room:
+                        room["to"].append(line.split()[1])
+        with open(os.path.join(ROOT, "data", "world", "room_floors.json")) as file:
+            cls.floors: dict[str, str] = json.load(file)["rooms"]
+
+    def near(self, start: str) -> set[str]:
+        seen, edge = {start}, [start]
+        for _ in range(self.STEPS_NEAR):
+            edge = [other for each in edge for other in self.rooms[each]["to"] if other in self.rooms and other not in seen]
+            seen.update(edge)
+        return seen
+
+    def test_the_legs_are_named_once_and_start_in_the_map(self) -> None:
+        names = [leg["name"] for leg in self.legs]
+        self.assertEqual(len(names), len(set(names)))
+        self.assertGreater(len(names), 20)
+        for leg in self.legs:
+            self.assertIn(leg["start"], self.rooms, leg["name"])
+            self.assertTrue(leg["kinds"], leg["name"])
+            self.assertTrue(leg.get("extra"), leg["name"])
+
+    def test_the_legs_reach_every_terrain_and_floor_the_map_draws(self) -> None:
+        near = set().union(*(self.near(leg["start"]) for leg in self.legs))
+        terrains = {room["terrain"] for room in self.rooms.values() if "terrain" in room}
+        self.assertEqual(terrains - {self.rooms[each]["terrain"] for each in near if "terrain" in self.rooms[each]}, set())
+        floors = set(self.floors.values())
+        self.assertEqual(floors - {self.floors[each] for each in near if each in self.floors}, set())
+
+    def test_the_states_are_lines_the_capture_console_knows(self) -> None:
+        with open(os.path.join(ROOT, "tools", "lib", "capture_console.gd")) as file:
+            console = file.read()
+        lines = [command for leg in self.legs for variant in leg.get("states", []) for command in variant] + self.tour["reset"]
+        for command in lines:
+            self.assertTrue(command.startswith("#"), command)
+            self.assertIn('"%s":' % command[1:].split()[0], console, command)
+
+    def test_the_proof_legs_stay_out_of_the_other_tours(self) -> None:
+        self.assertTrue(all(leg.get("extra") for leg in self.legs))
+        self.assertTrue(set(self.tour["proof"]) <= {"arrive_s", "settle_s", "stay_s"})
 
 
 class PerfTourTable(unittest.TestCase):
