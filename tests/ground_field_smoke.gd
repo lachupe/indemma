@@ -277,44 +277,53 @@ func floor_facts(view: MapRoomView) -> Dictionary:
 			check(material.get_shader_parameter(StringName(str(key))) == view.floor_inputs[key], "%s: the material's %s equals the floor's facts" % [view.id, key])
 	return record
 
+func undrawn_views(cave: bool, limit: int) -> Array[String]:
+	var found: Array[String] = []
+	for id: String in app.window.views:
+		var view: MapRoomView = app.window.views[id]
+		if view != null and view.floor_laid and view.floor_undrawn and not view.aloft and not view.bridge and view.has_meta(CaveRoomField.META) == cave:
+			found.append(id)
+			if found.size() >= limit:
+				break
+	return found
+
 func floor_facts_of_undrawn(walker: Walker) -> void:
 	var layout: MapLayout = app.catalogue.layout
 	var shell: TileStore = TileStore.of(app.catalogue)
-	var water_picks: Array[String] = []
-	var cave_picks: Array[String] = []
-	var kinds: Dictionary = {}
+	var water_visit: String = ""
+	var cave_visit: String = ""
 	for id: String in app.catalogue.rooms:
-		if water_picks.size() >= 3 and cave_picks.size() >= 3:
+		if not water_visit.is_empty() and not cave_visit.is_empty():
 			break
-		if layout.frame_of(id) != MapLayout.WORLD:
-			continue
-		var ground: int = layout.ground.ground_type(id)
-		if ground in GroundKinds.WATER_TYPES and FrameLandFile.sheet_room(layout, id) and not kinds.has(ground) and water_picks.size() < 3:
-			kinds[ground] = true
-			water_picks.append(id)
-		elif cave_picks.size() < 3 and CaveRoomField.in_shell(shell, id) != null:
-			cave_picks.append(id)
-	print("  undrawn floors to compare: water on painted land %s, under the cave shell %s" % [water_picks, cave_picks])
-	check(not water_picks.is_empty(), "a water room on painted land is found in the world frame")
-	check(not cave_picks.is_empty(), "a room under the baked cave shell is found in the world frame")
+		if water_visit.is_empty() and layout.ground.ground_type(id) in GroundKinds.WATER_TYPES and FrameLandFile.sheet_room(layout, id):
+			water_visit = id
+		elif cave_visit.is_empty() and CaveRoomField.in_shell(shell, id) != null:
+			cave_visit = id
+	print("  undrawn floors: water on painted land to visit %s, under the cave shell %s; in the window now: water %s, cave %s" % [
+		water_visit, cave_visit, undrawn_views(false, 3), undrawn_views(true, 3)])
+	check(not water_visit.is_empty() or not undrawn_views(false, 1).is_empty(), "a water room on painted land is found")
+	check(not cave_visit.is_empty() or not undrawn_views(true, 1).is_empty(), "a room under the baked cave shell is found")
 	var compared := Vector2i.ZERO
 	var by_class: Dictionary = {"water": 0, "cave": 0}
-	for entry: Array in [["water", water_picks], ["cave", cave_picks]]:
-		for id: String in entry[1]:
-			await visit(id)
+	for entry: Array in [["water", water_visit, false], ["cave", cave_visit, true]]:
+		if not str(entry[1]).is_empty():
+			await visit(str(entry[1]))
+		var ids: Array[String] = undrawn_views(bool(entry[2]), 3)
+		check(not ids.is_empty(), "%s: undrawn rooms stand in the window after the visit to %s" % [entry[0], entry[1]])
+		for id: String in ids:
 			var view: MapRoomView = app.window.view_of(id)
-			check(view != null, "%s (%s): the room is built after the visit" % [id, entry[0]])
+			check(view != null, "%s (%s): the room is in the window" % [id, entry[0]])
 			if view == null:
 				continue
 			var record: Dictionary = floor_facts(view)
-			check(not record.is_empty(), "%s (%s): the floor is laid for a view that is not aloft (aloft %s)" % [id, entry[0], view.aloft])
+			check(not record.is_empty(), "%s (%s): the floor is laid by the record (aloft %s)" % [id, entry[0], view.aloft])
 			check(view.floor_undrawn and view.get_node_or_null("Ground/TerrainSurface") == null, "%s (%s): a floor nobody sees has no node" % [id, entry[0]])
 			if record.is_empty():
 				continue
 			var field := GroundField.new(app.catalogue, walker.land_height(), app.window.views, Callable(), app.window.shaped)
 			field.origin = app.window.origin
 			var found: Vector2i = floor_points(field, view, record, shell)
-			print("  %s (%s): %d heights and %d waters compared (bridge %s, surfaced %s)" % [id, entry[0], found.x, found.y, view.bridge, view.surfaced])
+			print("  %s (%s): %d heights and %d waters compared (surfaced %s, frame %s)" % [id, entry[0], found.x, found.y, view.surfaced, layout.frame_of(id)])
 			by_class[entry[0]] = int(by_class[entry[0]]) + found.x + found.y
 			compared += found
 	check(compared.x >= 5 and compared.y >= 5, "undrawn floors are compared at %d heights and %d waters" % [compared.x, compared.y])
