@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 verification: {"test": "tests/test_rehearsal.py: two sessions' kept folders both stay, also after a red run; a checkout without a model ends with exit 3 and names it"}
 topic_plan: "self"
 fast_check: "python3 -m unittest tests.test_rehearsal"
 deep_check: "tools/preflight.sh in a checkout without its models says not run"
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing"]
+stage: "in-progress"
+branch: "fix/1143-1098-1482-tools-1223"
+worktree: "mume3d-bf-tools2"
+assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-tools2", "branch": "fix/1143-1098-1482-tools-1223", "started": "2026-12-23T16:34:33Z"}
 ---
 
 # FIX.1482 — A kept or failed rehearsal deletes the folder another session kept, and a checkout without its models reads as a failed bake step
