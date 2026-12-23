@@ -5,16 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "mume-9f"
 verification: {"scenario": "The player arriving in 17109, 4770 and 98277 stands clear of every well"}
 topic_plan: "self"
 fast_check: "a smoke of the arrival spot"
 deep_check: "tools/quick_gate.sh --landing"
-implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing"]
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing", "mume-9f"]
 stage: "in-progress"
 branch: "fix/1431-1449-client-1223"
 worktree: "mume3d-bf-edit"
-assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-edit", "branch": "fix/1431-1449-client-1223", "started": "2026-12-23T20:02:43Z"}
+assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "mume-9f", "machine": "archalpha", "worktree": "mume3d-bf-edit", "branch": "fix/1431-1449-client-1223", "started": "2026-12-23T20:02:43Z"}
 ---
 
 # FIX.1431 — The player's own arrival spot lies in a stairwell in 17109, 4770 and 98277
