@@ -40,9 +40,9 @@ import subprocess
 
 import asset_list
 import plain_words
-from thingsdb import core
 
 from bake.shared import paths
+from thingsdb import core
 
 STORES = tuple(s.rstrip("/") for s in core.STORES)
 STATES = ("used", "installed", "kept", "earlier", "rejected", "deleted", "picture", "unrecorded")
