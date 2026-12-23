@@ -5,11 +5,16 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "fix-1582-1594"
 verification: {"scenario": "forest_filler_smoke is green on a quiet and on a busy machine, from a spent frame slice"}
 topic_plan: "self"
 fast_check: "forest_filler_smoke"
 deep_check: "landing gate"
+implementers: ["aa51eeb8-df2a-4007-9068-aca6ad7669a9", "fix-1582-1594"]
+stage: "in-progress"
+branch: "fix/1582-1594-forest-filler-1223"
+worktree: "fix-1582-1594-8785ad"
+assignment: {"session": "aa51eeb8-df2a-4007-9068-aca6ad7669a9", "name": "fix-1582-1594", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "fix-1582-1594-8785ad", "branch": "fix/1582-1594-forest-filler-1223", "started": "2026-12-23T20:17:35Z"}
 ---
 
 # FIX.1594 — forest_filler_smoke fails on a busy machine: its 1000 rounds run inside one shared frame budget
