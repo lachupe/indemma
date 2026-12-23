@@ -5,11 +5,16 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Stabilize FIX.1518: container and worn order"
 verification: {"scenario": "After a put and before the next look, and after a wear and before the next equipment list, every word the model gives for a contained or worn thing names that thing in the list MUME gave next in recorded play (tests/inventory_model_smoke.gd)"}
 topic_plan: "self"
 fast_check: "tests/inventory_model_smoke.gd"
 deep_check: "tests/inventory_actions_smoke.gd, tests/inventory_smoke.gd"
+implementers: ["137e9d59-3819-4ca7-a168-646c1e31175e", "Stabilize FIX.1518: container and worn order"]
+stage: "in-progress"
+branch: "fix/1518-container-order-1223"
+worktree: "quizzical-newton-b58eff"
+assignment: {"session": "137e9d59-3819-4ca7-a168-646c1e31175e", "name": "Stabilize FIX.1518: container and worn order", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "quizzical-newton-b58eff", "branch": "fix/1518-container-order-1223", "started": "2026-12-23T16:20:55Z"}
 ---
 
 # FIX.1518 — Things inside a container under old numbers after a put, where item commands are not confirmed
