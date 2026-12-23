@@ -64,8 +64,24 @@ compares new with new.
 
 ## Validation
 
-`room_around_smoke`, `room_entrances_smoke`; two kept worlds printed and compared on the test machine.
+`room_around_smoke` (34 checks) and `room_entrances_smoke` (107 checks) passed at 4d1ad8eb51.
+
+203 rooms (200 drawn at random, and 108, 109292, 60838) printed from kept worlds on the test machine, 2026-12-23:
+
+| Worlds | Changed by the old print | Quiet by the old, changed by the new |
+| --- | --- | --- |
+| neighbouring bakes (0169126f to e890b32f by height_fine.bin) | 142 | 11 of 61 |
+| neighbouring bakes (67b9b834 to 0169126f) | 71 | 35 of 132 |
+| many bakes apart (ce68f6f8 to e890b32f) | 178 | 19 of 25 |
+
+- Room 108's drips are one of the 11: the old print called it unchanged. This is the case FIX.1131 was reopened on.
+- The other ten of the 11 are land, paint or cave rock beside a rebaked place that moved by at most 6 cm, most by under 1 cm. Most of the 35 are
+  changed face kinds in a few places of the ground.
+- So the print errs towards "changed". That word closes nothing: it only means no automatic reopening, and the pictures or the named check decide.
+  The cost is that a fix which did nothing, beside a rebaked place, is caught by the review and not by this check.
+- The new part costs about 4 to 5 ms a room.
+- `tools/land_package.sh` prints the rooms before its merges, so with the old tool: the first package has two formats and gives no word.
 
 ## Handoff / resume
 
-Next action: build on fix/print-room-surround-1223.
+Next action: independent review, landing gate, hand-over to the coordinator. No bake needed.
