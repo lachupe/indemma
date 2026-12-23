@@ -181,6 +181,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - [0154 — City icons are done in order: Fornost, Tharbad, Bree, Rivendell](0154-city-icons-order-fornost-tharbad-bree-rivendell.md) · accepted · cities, instances, entrances, process
 - [0246 — The character sheet shows the stats as MUME prints them; the rest in one fold-out](0246-the-character-sheet-shows-the-stats-as-mume-prints-them-the-rest-in-on.md) · accepted · ui, hud, sheet
 - [0497 — A front stair stands inside its room's block, or the room's flat ground reaches it at a face](0497-a-front-stair-stands-inside-its-room-s-block-or-the-room-s-flat-ground.md) · accepted · bake, ways
+- [0541 — Every way out of an instance is named, in the room you stand in](0541-every-way-out-of-an-instance-is-named-in-the-room.md) · accepted · instances, ui, discovery
 
 ## Models, houses and kits
 
@@ -312,7 +313,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **deathtraps**: 0492
 - **dial**: 0069, 0503
 - **directions**: 0500
-- **discovery**: 0011, 0481, 0504
+- **discovery**: 0011, 0481, 0504, 0541
 - **distance**: 0215
 - **distribution**: 0475, 0537
 - **docs**: 0514
@@ -343,7 +344,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **hud**: 0116, 0125, 0184, 0191, 0227, 0246, 0276, 0347, 0381, 0393, 0433, 0469, 0470, 0483, 0488, 0489, 0491, 0520
 - **icons**: 0158, 0167, 0171
 - **input**: 0165, 0213, 0272, 0347, 0463, 0480, 0481, 0483, 0520, 0534
-- **instances**: 0085, 0087, 0093, 0154, 0158, 0167, 0171, 0439, 0494, 0496, 0501, 0502
+- **instances**: 0085, 0087, 0093, 0154, 0158, 0167, 0171, 0439, 0494, 0496, 0501, 0502, 0541
 - **keys**: 0255
 - **kits**: 0095, 0150, 0174, 0208, 0384, 0386, 0456, 0490, 0505, 0530, 0531
 - **ladders**: 0506
@@ -426,7 +427,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **transcript**: 0433
 - **trees**: 0432, 0440, 0503
 - **tripo**: 0484
-- **ui**: 0011, 0113, 0116, 0165, 0184, 0191, 0209, 0213, 0227, 0246, 0250, 0276, 0347, 0381, 0393, 0438, 0480, 0481, 0483, 0486, 0488, 0489, 0491, 0539
+- **ui**: 0011, 0113, 0116, 0165, 0184, 0191, 0209, 0213, 0227, 0246, 0250, 0276, 0347, 0381, 0393, 0438, 0480, 0481, 0483, 0486, 0488, 0489, 0491, 0539, 0541
 - **variety**: 0331
 - **verification**: 0417
 - **verifier**: 0513
