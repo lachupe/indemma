@@ -6,8 +6,11 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 requests: ["a88182084c7b6ed78df2493224aa2218"]
+verification: {"scenario": "Standing under the deck: seen through in high view and third person, solid in first person, both ways without a step"}
+topic_plan: "self"
+fast_check: "tests/bank_storey_smoke.gd"
+deep_check: "tests/under_bridge_smoke.gd on the real map"
 ---
 
 # FIX.1535 — Ceiling disappears seen from below in first person at The Greyflood (11593)
