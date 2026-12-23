@@ -224,9 +224,10 @@ func run() -> void:
 	check(not popup.up() and popup.waiting() == 1, "nothing shows before MUME answers; the examine waits")
 	await melrandir_reply(true)
 	check(popup.up() and popup.visible, "MUME's reply brings the card up")
-	check(popup.title.text == "Melrandir" and popup.short_line.text == "Melrandir the Hobbit is standing here."
-		and popup.condition_line.text == "Melrandir is in an excellent condition.",
-		"name, room line and condition line: %s / %s / %s" % [popup.title.text, popup.short_line.text, popup.condition_line.text])
+	check(popup.title.text == "Melrandir" and popup.condition_line.text == "Melrandir is in an excellent condition.",
+		"name and condition line: %s / %s" % [popup.title.text, popup.condition_line.text])
+	check(popup.card.find_children("*", "Label", true, false).all(func(label: Node) -> bool: return (label as Label).text != "Melrandir the Hobbit is standing here."),
+		"the room's line stands on the room card only, not again on the dialog")
 	var said: PackedStringArray = item_lines()
 	check(said.size() == WORN.size(), "every item MMapper listed, one line each: %d" % said.size())
 	check(said.size() == WORN.size() and said[0] == "wielded | an engraved warhammer" and said[2] == "worn on head | a great helm (flawless)"
@@ -377,7 +378,7 @@ func run() -> void:
 	check(friend != null and popup.actions.get_node_or_null("mark_friend") == null,
 		"the marks stand in the foot, not by the subject (FEAT.437): %s" % [popup.foot.get_children().map(func(n: Node) -> String: return str(n.name))])
 	check(popup.condition_line.get_parent() == popup.column and popup.stats_box.get_parent() == popup.info
-		and popup.stats_box.get_index() < popup.short_line.get_index() and popup.short_line.get_index() < popup.description_line.get_index(),
+		and popup.stats_box.get_index() < popup.description_line.get_index(),
 		"the condition on the left, the facts then the prose in the info bar")
 	popup.stack(true)
 	check(popup.stacked and popup.info.get_parent() == popup.column and popup.actions.get_parent() == popup.info
@@ -460,6 +461,16 @@ func run() -> void:
 			else:
 				check(cell.autowrap_mode == TextServer.AUTOWRAP_WORD_SMART and cell.size.x >= 180.0 and cell.custom_minimum_size.x >= 180.0,
 					"fact value '%s' wraps across a wide column: wrap=%d min_x=%.0f size=%s" % [cell.text, cell.autowrap_mode, cell.custom_minimum_size.x, cell.size])
+	var wolf: Dictionary = app.session.room_chars.occupants[WOLF]
+	wolf["weapon"] = "a club"
+	popup.fill_stats()
+	check(holds_said(popup), "with no equipment listed, what it holds is a fact of the table")
+	popup.shown["items"] = [{"name": "a club", "label": "wielded"}]
+	popup.fill_stats()
+	check(not holds_said(popup), "with its equipment listed, the weapon is not said again")
+	wolf.erase("weapon")
+	popup.shown["items"] = []
+	popup.fill_stats()
 	var wolf_buttons: PackedStringArray = []
 	for child: Node in popup.actions.get_children():
 		wolf_buttons.append(str(child.name))
@@ -673,3 +684,6 @@ func run() -> void:
 	await settle(3)
 	check(not popup.up(), "it goes when the body changes room")
 	end_test(1 if failed else 0)
+
+static func holds_said(popup: ExaminePopup) -> bool:
+	return popup.stats_box.find_children("*", "Label", true, false).any(func(label: Node) -> bool: return (label as Label).text == "Holds a club")

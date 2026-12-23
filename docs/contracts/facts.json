@@ -2225,7 +2225,7 @@
   },
   {
    "id": "way.gate_piece",
-   "sees": "a way through a gem's palisade ring gate drawn by the gem (its drawer model:gem:<space>)",
+   "sees": "a way through a gem's palisade ring gate, or on an exit its model has a leaf of its own, drawn by the gem (its drawer model:gem:<space>)",
    "stage": "3 bake Python",
    "owner": "bake/ways/gate_pieces.py:put",
    "record": "piece way_gate, key the side row (bake/shared/store.py); laid by way_records.lay_gates()",
@@ -2825,7 +2825,7 @@
       "bake/ways/way_records.py"
      ],
      "known": [],
-     "removed_by": "FIX.794: a way's drawer is chosen by WaySides.drawer_of(), and for a way through a gem's palisade ring gate by bake/sockets/socket_bed.py gates_of() alone, written into the carried rows by bake/ways/way_records.py ring_gates() (the Coordinator, 2026-12-03)"
+     "removed_by": "FIX.794: a way's drawer is chosen by WaySides.drawer_of(), and for a way through a gem's palisade ring gate or model leaf by bake/sockets/socket_bed.py gates_of() and leaves_of() alone, written into the carried rows by bake/ways/way_records.py ring_gates() (the Coordinator, 2026-12-03)"
     },
     {
      "pattern": "WaySides\\.rows\\(",

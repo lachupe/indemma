@@ -117,6 +117,9 @@ static func plan(layout: MapLayout, id: String, far: String, hand: String = "", 
 		if aside != Vector3.ZERO:
 			a = shifted_end(layout, lo, a, aside)
 			b = shifted_end(layout, hi, b, aside)
+		var spanned: Array[Vector3] = over_the_water(layout, lo, hi, a, b)
+		a = spanned[0]
+		b = spanned[1]
 	var pair: Array = [lo, hi]
 	pair.sort()
 	var result: Dictionary = between(layout, a, b, on_land(layout, lo, hi), hand, not ladder.is_empty() or
@@ -248,6 +251,41 @@ static func shifted_end(layout: MapLayout, id: String, end: Vector3, aside: Vect
 		moved.y = ground.at(moved.x, moved.z)
 		moved = meet_floor(layout, id, moved)
 	return moved
+
+static func over_the_water(layout: MapLayout, lo: String, hi: String, a: Vector3, b: Vector3) -> Array[Vector3]:
+	var ground: GroundHeight = layout.ground
+	var same: Array[Vector3] = [a, b]
+	if not (ground.reach_of(lo) > 0 and ground.reach_of(hi) > 0 and ground.reach_of(lo) != ground.reach_of(hi)):
+		return same
+	var lo_stand: float = ground.stand_height(lo)
+	var hi_stand: float = ground.stand_height(hi)
+	if absf(lo_stand - hi_stand) < FACE_LEAST:
+		return same
+	var rising: bool = lo_stand < hi_stand
+	var low: Vector3 = a if rising else b
+	var high: Vector3 = b if rising else a
+	var bottom: float = minf(lo_stand, hi_stand)
+	var top: float = maxf(lo_stand, hi_stand)
+	var run: float = Vector2(high.x - low.x, high.z - low.z).length()
+	var count: int = int(floorf(run / SAMPLE))
+	if count < 2:
+		return same
+	var points := PackedVector3Array()
+	var heights := PackedFloat32Array()
+	for i: int in range(count + 1):
+		var p: Vector3 = low.lerp(high, i * SAMPLE / run)
+		points.append(p)
+		heights.append(ground.at(p.x, p.z))
+	var first: int = 0
+	while first < count and heights[first + 1] <= bottom + FLAT:
+		first += 1
+	var last: int = count
+	while last > first + 1 and heights[last - 1] >= top - FLAT:
+		last -= 1
+	var foot := Vector3(points[first].x, maxf(heights[first], bottom), points[first].z)
+	var head := Vector3(points[last].x, maxf(heights[last], top), points[last].z)
+	var spanned: Array[Vector3] = [foot, head] if rising else [head, foot]
+	return spanned
 
 static func wide_enough(layout: MapLayout, lo: String, hi: String) -> bool:
 	var apart: Vector2 = layout.rect_of(hi).get_center() - layout.rect_of(lo).get_center()
