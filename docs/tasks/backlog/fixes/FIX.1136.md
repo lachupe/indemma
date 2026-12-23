@@ -43,3 +43,7 @@ Implemented: nothing yet
 Validation: none
 Next action: fix as above
 Blockers / unverified: none
+
+## Note 2026-12-23
+
+Cause: xvfb-run -a looks at lock files only. tools/xvfb.sh skips any display with a lock, socket or kernel listener, answers with the command's own exit code, and exits 69 when no display starts. Reproduced on arch (old rc 1, new ok).
