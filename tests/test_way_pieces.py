@@ -16,7 +16,8 @@ import unittest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 from bake.shared.store import Store  # noqa: E402
-from bake.ways import gate_pieces, seat_pieces, way_pieces, shell_pieces, wall_pieces, way_export, way_records  # noqa: E402
+from bake.verification import way_rules  # noqa: E402
+from bake.ways import gate_pieces, seat_pieces, way_encode, way_pieces, shell_pieces, wall_pieces, way_export, way_records  # noqa: E402
 
 WRITERS = {way_pieces: way_pieces.KINDS, gate_pieces: (gate_pieces.KIND,), wall_pieces: (wall_pieces.KIND,), shell_pieces: shell_pieces.KINDS, seat_pieces: seat_pieces.KINDS}
 
@@ -65,6 +66,7 @@ def old_assembly(base):
     way_records.set_shell(doc, copy.deepcopy(SEATED))
     way_records.set_shell_windows(doc, WIDTHS)
     way_records.set_shell_crossings(doc, CROSSINGS)
+    way_encode.set_shell_arrivals(doc)
     for k, room in SEAT_DOC["ends"].items():
         for d, end in room.items():
             doc["ends"][k][d] = copy.deepcopy(end)
@@ -89,7 +91,7 @@ class Folder:
     def bake(self, answers=ANSWERS, seated=SEATED, widths=WIDTHS, crossings=CROSSINGS):
         moved = {}
         with self.store.tx() as tx:
-            way_pieces.put(tx, copy.deepcopy(self.base["ends"]), copy.deepcopy(self.base["sides"]["rows"]), {})
+            way_pieces.put(tx, copy.deepcopy(self.base["ends"]), copy.deepcopy(self.base["sides"]["rows"]))
             tx.set_step(way_pieces.BY, "ran")
         gate_pieces.step(self.store, copy.deepcopy(SOCKETS), say=lambda _m: None)
         with self.store.tx() as tx:
@@ -131,12 +133,26 @@ class Pieces(unittest.TestCase):
         with gzip.open(out, "rt", encoding="utf-8") as handle:
             self.assertEqual(handle.read(), old_assembly(world()))
 
+    def test_a_way_the_shell_moves_into_its_room_says_where_its_traveller_arrives(self):
+        def climb(at, facing):
+            return {"at": at, "facing": facing, "size": [2.2, 1.3], "way": "climb", "placed_by": "shell", "shell_linked": True, "shell_rule": True}
+        outside = way_encode.encode("down", climb([-16.9, 0.0], 270.0))
+        inside = way_encode.encode("up", climb([4.0, 4.0], 270.0))
+        self.assertNotIn("arrive_off", outside)
+        doc = {"ends": {"1": {"down": outside, "up": inside}}}
+        way_records.set_shell(doc, {("1", "down"): {"at": (-4.45, 0.0), "arrow_off": (0.9, 0.0), "hidden": False, "stays": False},
+                                    ("1", "up"): {"at": (2.4, -3.9), "arrow_off": (-0.9, 0.0), "hidden": False, "stays": False, "floor_rise": 0.0}})
+        way_encode.set_shell_arrivals(doc)
+        self.assertEqual(way_rules.arrive_faults(doc["ends"]), [])
+        for end in doc["ends"]["1"].values():
+            self.assertEqual([type(value) for value in end["arrive_off"]], [float, float])
+
     def test_a_map_with_no_vertical_way_still_has_its_records(self):
         base = world()
         base["ends"] = {}
         folder = Folder(self, base)
         with folder.store.tx() as tx:
-            way_pieces.put(tx, {}, copy.deepcopy(base["sides"]["rows"]), {})
+            way_pieces.put(tx, {}, copy.deepcopy(base["sides"]["rows"]))
             tx.set_step(way_pieces.BY, "ran")
         doc = way_records.taken(folder.store)
         self.assertIsNotNone(doc, "the way bake ran: its records are the store's, never another map's")

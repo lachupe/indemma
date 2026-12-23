@@ -1,0 +1,259 @@
+# What the client does by itself when something happens: one line an event, with the place it is shown in (zone=)
+# and the sound it makes (sound=). Your own line of the same id in core.txt or a character's file changes only what it
+# names: `#reaction call.flee zone=toast`, `#reaction blow.parry sound=off`, `#reaction moment.level off`.
+# An id also speaks for every longer id that begins with it (blow.hit for blow.hit.slash), unless a line for the longer
+# id says otherwise in the same file or in a later one.
+# Zones: toast (beside your frame), change (the fading lines at the lower right), banner and line (large and small, over the
+# fight), float (on the left over the world), card (the event's own small card), comms, info, combat, group
+# (the tabs of the reader), transcript (a notice line in it), log, none.
+
+# What people say: the Comms list, the sound of a tell, and the tell, private or of the group, that floats over the world.
+#reaction comm.tell zone=comms sound=note.tell
+#reaction comm.gtell zone=comms sound=note.group_tell
+#reaction comm.say zone=comms
+#reaction comm.yell zone=comms
+#reaction comm.shout zone=comms
+#reaction comm.narrate zone=comms
+#reaction comm.song zone=comms
+#reaction comm.pray zone=comms
+#reaction comm.emote zone=comms
+#reaction comm.social zone=comms
+#reaction comm.watched zone=comms
+#reaction comm.tell.floating zone=float
+#reaction comm.gtell.floating zone=float
+
+# Lines MMapper sends to the screen instead of the Log.
+#reaction log.screen zone=float
+
+# Calls of your group in a fight, from its leader and from anybody else in it.
+#reaction call.flee.leader zone=banner
+#reaction call.flee.member zone=line
+#reaction call.rescue.leader zone=banner
+#reaction call.rescue.member zone=line
+#reaction call.disengage.leader zone=banner
+#reaction call.disengage.member zone=line
+#reaction call.go.leader zone=banner
+#reaction call.go.member zone=line
+#reaction call.wait.leader zone=banner
+#reaction call.wait.member zone=line
+#reaction call.ride.leader zone=banner
+#reaction call.ride.member zone=line
+
+# News of a fight, and the copy of its lines in the reader's Combat tab.
+#reaction fight.flee.failed zone=transcript colour=#e0876a
+#reaction fight.engaged zone=transcript colour=#e0876a
+#reaction fight.death.you zone=transcript colour=#e0876a
+#reaction fight.death.other zone=transcript colour=#e0876a
+#reaction fight.death.cry zone=transcript colour=#e0876a
+#reaction fight.line zone=combat
+
+# Your group: who joins, leaves, and what changes.
+#reaction group.list zone=group
+#reaction group.joined zone=group
+#reaction group.left zone=group
+#reaction group.changed zone=group
+
+# The creatures this client records, and scouting a zone.
+#reaction creature.seen zone=transcript
+#reaction creature.updated zone=transcript
+#reaction creature.saved zone=transcript
+#reaction creature.examined zone=transcript
+#reaction creature.model zone=transcript
+#reaction scout.done zone=transcript colour=#7f956a
+#reaction scout.left zone=transcript colour=#7f956a
+
+# The link. A lost link always keeps its line in the Transcript, also when it is switched off here.
+#reaction link.connecting zone=transcript
+#reaction link.connected zone=transcript
+#reaction link.lost zone=transcript colour=#ef2929
+#reaction link.old zone=transcript colour=#c4a000
+#reaction link.away zone=transcript colour=#888a85
+
+# Your own moments.
+#reaction moment.death.got zone=change sound=ui.alert
+#reaction moment.level.got zone=change
+#reaction moment.level.lost zone=change sound=ui.alert
+#reaction moment.experience.lost zone=change
+#reaction moment.achievement.got zone=change
+#reaction moment.achievement.record zone=info colour=#c4a000
+#reaction moment.secret.got zone=change
+#reaction moment.secret.record zone=info colour=#a8bc92
+
+# Spells, troubles and wounds on you: effect.CLASS.PHASE, and one effect by its name after it.
+#reaction effect.spell.got zone=change
+#reaction effect.spell.refreshed zone=change
+#reaction effect.spell.lost zone=change
+#reaction effect.spell.lost.armour zone=toast
+#reaction effect.spell.lost.shield zone=toast
+#reaction effect.spell.lost.sanctuary zone=toast
+#reaction effect.boon.got zone=change
+#reaction effect.boon.refreshed zone=change
+#reaction effect.boon.lost zone=change
+#reaction effect.trouble.got zone=change
+#reaction effect.trouble.lost zone=change
+#reaction effect.condition.got zone=change
+#reaction effect.condition.got.poison zone=toast
+#reaction effect.condition.got.blindness zone=toast
+#reaction effect.condition.got.sleep zone=toast
+#reaction effect.condition.got.paralysis zone=toast
+#reaction effect.condition.got.entangled zone=toast
+#reaction effect.condition.lost zone=change
+#reaction effect.wound.got zone=change
+#reaction effect.wound.partly_cured zone=change
+#reaction effect.wound.lost zone=change
+#reaction effect.bleeding.got zone=toast
+#reaction effect.bleeding.lost zone=change
+#reaction effect.need.got zone=none
+#reaction effect.need.lost zone=none
+#reaction effect.lock.got zone=none
+#reaction effect.lock.lost zone=none
+#reaction effect.heal.partly_cured zone=change
+#reaction effect.being.got zone=none
+#reaction effect.being.lost zone=none
+#reaction effect.other.got zone=none
+#reaction effect.other.refreshed zone=none
+#reaction effect.other.lost zone=none
+
+# The map and the boards.
+#reaction map.zone.found zone=card
+#reaction map.unplaced zone=transcript colour=#c4a000
+#reaction news.unread zone=card
+
+# Blows (sound only).
+#reaction blow.dodge sound=fight.dodge
+#reaction blow.hard sound=fight.hit.heavy
+#reaction blow.hard.shatter sound=fight.hit.shatter
+#reaction blow.hit sound=fight.hit.crush
+#reaction blow.hit.cleave sound=fight.hit.slash
+#reaction blow.hit.crush sound=fight.hit.crush
+#reaction blow.hit.missile sound=fight.hit.pierce
+#reaction blow.hit.natural sound=fight.hit.beast
+#reaction blow.hit.natural.butt sound=fight.hit.crush
+#reaction blow.hit.natural.charge sound=fight.hit.crush
+#reaction blow.hit.natural.kick sound=fight.hit.crush
+#reaction blow.hit.natural.trample sound=fight.hit.crush
+#reaction blow.hit.pierce sound=fight.hit.pierce
+#reaction blow.hit.slash sound=fight.hit.slash
+#reaction blow.hit.stab sound=fight.hit.pierce
+#reaction blow.hit.whip sound=fight.hit.crush
+#reaction blow.parry sound=fight.parry
+#reaction blow.parry.block sound=fight.block
+#reaction blow.swing sound=fight.swing
+#reaction blow.swing.missile sound=fight.shoot
+
+# Your own body and voice (sound only).
+#reaction you.cry sound=voice.man.cry
+#reaction you.cry.woman sound=voice.woman.cry
+#reaction you.cry.woman.shadow sound=voice.woman_dark.cry
+#reaction you.hurt sound=fight.hurt
+#reaction you.scream sound=voice.man.scream
+#reaction you.scream.woman sound=voice.woman.scream
+#reaction you.scream.woman.shadow sound=voice.woman_dark.scream
+
+# Creatures' cries (sound only).
+#reaction mob.attack.beast sound=mob.beast.attack
+#reaction mob.attack.beast.bat sound=mob.bat.attack
+#reaction mob.attack.beast.bear sound=mob.bear.attack
+#reaction mob.attack.beast.bird sound=mob.bird.attack
+#reaction mob.attack.beast.boar sound=mob.boar.attack
+#reaction mob.attack.beast.rat sound=mob.rat.attack
+#reaction mob.attack.beast.wolf sound=mob.wolf.attack
+#reaction mob.attack.insect sound=mob.insect.attack
+#reaction mob.attack.orc sound=mob.orc.attack
+#reaction mob.attack.person sound=mob.person.attack
+#reaction mob.attack.troll sound=mob.troll.attack
+#reaction mob.attack.undead sound=mob.undead.attack
+#reaction mob.death.beast sound=mob.beast.death
+#reaction mob.death.beast.rat sound=mob.rat.death
+#reaction mob.death.beast.wolf sound=mob.wolf.death
+#reaction mob.death.insect sound=mob.insect.death
+#reaction mob.death.orc sound=mob.orc.death
+#reaction mob.death.person sound=mob.person.death
+#reaction mob.death.troll sound=mob.troll.death
+#reaction mob.death.undead sound=mob.undead.death
+#reaction mob.hurt.beast sound=mob.beast.hurt
+#reaction mob.hurt.beast.rat sound=mob.rat.hurt
+#reaction mob.hurt.beast.wolf sound=mob.wolf.hurt
+#reaction mob.hurt.insect sound=mob.insect.hurt
+#reaction mob.hurt.orc sound=mob.orc.hurt
+#reaction mob.hurt.person sound=mob.person.hurt
+#reaction mob.hurt.troll sound=mob.troll.hurt
+#reaction mob.hurt.undead sound=mob.undead.hurt
+
+# Skills (sound only).
+#reaction skill.backstab sound=skill.backstab
+#reaction skill.bash sound=skill.bash
+#reaction skill.bash.dodged sound=skill.bash_dodged
+#reaction skill.flee sound=skill.flee
+#reaction skill.rescue sound=skill.rescue
+#reaction skill.shoot sound=skill.shoot_draw
+#reaction skill.shoot.aim sound=skill.shoot_draw
+#reaction skill.shoot.load sound=skill.shoot_load
+#reaction skill.shoot.nock sound=skill.shoot_draw
+#reaction skill.use sound=skill.use
+#reaction skill.use.butcher sound=skill.cut
+#reaction skill.use.corrupt sound=skill.dark_rite
+#reaction skill.use.corrupt.done sound=skill.dark_rite
+#reaction skill.use.corrupt.lightning sound=skill.rite_lightning
+#reaction skill.use.drain sound=skill.cut
+#reaction skill.use.focus sound=skill.dark_rite
+#reaction skill.use.focus.done sound=skill.rite_light
+#reaction skill.use.focus.light sound=skill.rite_light
+#reaction skill.use.hide sound=skill.hide
+#reaction skill.use.pick sound=skill.pick
+#reaction skill.use.push sound=skill.push
+#reaction skill.use.scalp sound=skill.cut
+#reaction skill.use.track sound=skill.track
+
+# Casting (sound only).
+#reaction cast.backfire sound=cast.backfire
+#reaction cast.fizzle sound=cast.fizzle
+#reaction cast.gather sound=cast.plain
+#reaction cast.gather.black sound=cast.black
+#reaction cast.gather.elven sound=cast.elven
+#reaction cast.gather.fell sound=cast.fell
+#reaction cast.gather.orc sound=cast.orc
+#reaction cast.gather.west sound=cast.west
+
+# Spells, by their group or their name (sound only).
+#reaction spell.group sound=spell.other
+#reaction spell.group.bane sound=spell.bane
+#reaction spell.group.earth sound=spell.earth
+#reaction spell.group.fire sound=spell.fire
+#reaction spell.group.force sound=spell.force
+#reaction spell.group.frost sound=spell.frost
+#reaction spell.group.light sound=spell.light
+#reaction spell.group.lightning sound=spell.lightning
+#reaction spell.group.make sound=spell.make
+#reaction spell.group.mend sound=spell.mend
+#reaction spell.group.mind sound=spell.mind
+#reaction spell.group.shadow sound=spell.shadow
+#reaction spell.group.sight sound=spell.sight
+#reaction spell.group.travel sound=spell.travel
+#reaction spell.group.ward sound=spell.ward
+#reaction spell.land sound=spell.land.struck
+#reaction spell.named.black_breath sound=spell.black_breath
+#reaction spell.named.bless sound=spell.bless
+#reaction spell.named.call_lightning sound=spell.call_lightning
+#reaction spell.named.dispel_evil sound=spell.dispel_evil
+#reaction spell.named.raise_dead sound=spell.raise_dead
+#reaction spell.received sound=spell.land.received
+
+# Steps (sound only).
+#reaction step.foot sound=step.foot
+#reaction step.foot.grass sound=step.foot.grass
+#reaction step.foot.gravel sound=step.foot.gravel
+#reaction step.foot.leaves sound=step.foot.leaves
+#reaction step.foot.stone sound=step.foot.stone
+#reaction step.foot.wade sound=step.wade
+#reaction step.foot.wood sound=step.foot.wood
+#reaction step.hoof sound=step.hoof
+#reaction step.hoof.wade sound=step.wade
+#reaction step.swim sound=step.swim
+
+# Buttons and windows (sound only).
+#reaction ui.click sound=ui.click
+#reaction ui.click.toggle sound=ui.toggle
+#reaction ui.close sound=ui.close
+#reaction ui.open sound=ui.open
+#reaction ui.page sound=ui.page

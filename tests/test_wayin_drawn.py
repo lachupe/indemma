@@ -6,14 +6,11 @@ the game only reads it (CaveMouth.look_of()). Before, seven yes/no tests in the 
 Rules any map satisfies: every way into a place (an edge of kind `drawn` with its portal row) has exactly one word of DRAWN; `none` only
 with a reason of the closed list WHY_NONE, and no other word carries one; the rules on made-up rows (a seated mouth a pocket, an unlaid
 one the rock, at the water the water's rock, in a place's own frame the whole rock unless a town's, behind a waterfall its opening, a gem's
-front or a hand's outside none nothing, a building's row its front, any other look a model). The world's file is the map tier: it is
-checked where the baked world holds the word.
+front or a hand's outside none nothing, a building's row its front, any other look a model). The verify's check `way_in_words` (step 7y) holds
+the shipped file to the first two.
 
     python3 -m unittest tests/test_wayin_drawn.py
 """
-# reads: world
-import gzip
-import json
 import os
 import sys
 import unittest
@@ -21,6 +18,7 @@ import unittest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 from bake.planes import mouth_choice as mc  # noqa: E402
+from bake.verification import world_rules  # noqa: E402
 
 
 def edge(room, side, portal, cls="land", into="under", kind="drawn"):
@@ -124,32 +122,22 @@ class Rules(unittest.TestCase):
         self.assertEqual(mc.one_ways([lone]), [lone["key"]])
 
 
-WORLD = os.path.join(ROOT, "data", "world")
-
-
 class World(unittest.TestCase):
-    """The baked world's file: every way into a place has exactly one word, `none` only with a reason of the closed list."""
+    """The rule of the baked file: every way into a place has exactly one word, `none` only with a reason of the closed list."""
 
-    def setUp(self):
-        seats, edges = os.path.join(WORLD, "mouth_seats.json"), os.path.join(WORLD, "edges.json.gz")
-        if not (os.path.exists(seats) and os.path.exists(edges)):
-            self.skipTest("no baked world")
-        with open(seats, encoding="utf-8") as handle:
-            self.drawn = json.load(handle).get(mc.DRAWN_KEY)
-        if self.drawn is None:
-            self.skipTest("the world was baked before fact wayin.drawn (NEEDS BAKE)")
-        with gzip.open(edges) as handle:
-            self.edges = json.load(handle).get("edges") or []
+    def faults(self, drawn):
+        return world_rules.way_in_word_faults([edge("1", "north", CAVE)], drawn)
 
     def test_every_way_in_has_exactly_one_word(self):
-        missing = [k for k, _e, _p in mc.ways_in(self.edges) if k not in self.drawn]
-        self.assertEqual(missing[:12], [], "ways into a place with no word")
-        bad = {k: r for k, r in self.drawn.items() if not isinstance(r, dict) or r.get("drawn") not in mc.DRAWN}
-        self.assertEqual(bad, {}, "rows whose word is none of DRAWN")
+        self.assertEqual(self.faults({"1:north": {"drawn": "knob"}}), [])
+        self.assertEqual(self.faults({}), ["1:north: no word"])
+        self.assertEqual(self.faults({"1:north": {"drawn": "hump"}}), ["1:north: hump"])
+        self.assertEqual(self.faults({"1:north": "knob"}), ["1:north: knob"])
 
     def test_none_only_with_a_reason_of_the_closed_list(self):
-        bad = {k: r for k, r in self.drawn.items() if (r.get("drawn") == "none") != (r.get("why") in mc.WHY_NONE)}
-        self.assertEqual(bad, {}, "a `none` without its reason, or a reason on a drawn way")
+        self.assertEqual(self.faults({"1:north": {"drawn": "none", "why": mc.WAY_OUT_WHY}}), [])
+        self.assertEqual(self.faults({"1:north": {"drawn": "none", "why": "lost"}}), ["1:north: none because lost"])
+        self.assertEqual(self.faults({"1:north": {"drawn": "knob", "why": mc.WAY_OUT_WHY}}), ["1:north: knob because " + mc.WAY_OUT_WHY])
 
 
 if __name__ == "__main__":

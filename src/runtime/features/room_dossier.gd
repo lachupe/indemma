@@ -160,7 +160,6 @@ static func build(sources: Sources, id: String) -> Dictionary:
 		sections.append(nature(sources, id))
 		sections.append(features(sources, id))
 		sections.append(exits(sources, id))
-		sections.append(RoomNotesLines.section(RoomNotes.of(catalogue, str(result["key"]))))
 		sections.append(text_section("Note", "Note", catalogue.field(id, "note"), "MMapper"))
 		sections.append(text_section("Description", "Text", catalogue.field(id, "description"), "MMapper"))
 		sections.append(text_section("Contents", "Saved", catalogue.field(id, "contents"), "MMapper"))
@@ -169,8 +168,8 @@ static func build(sources: Sources, id: String) -> Dictionary:
 	else:
 		result["name"] = "Undiscovered"
 	sections.append(discovery(sources, id))
-	# The overlay's own data, then what only a developer reads: how the room is drawn, where each value came from,
-	# and what was seen live.
+	if catalogue.mapped(id):
+		sections.append(RoomNotesLines.section(RoomNotes.of(catalogue, str(result["key"]))))
 	sections.append(look(sources, id))
 	sections.append(overlay_section(sources, id))
 	sections.append(placement(sources, id))
@@ -518,8 +517,12 @@ static func height(sources: Sources, id: String) -> Dictionary:
 		add(found, "Climb", "%s to %s, rise %.2f, side %s (%s)" % [str(climb["kind"]), str(climb["to"]), float(climb["rise"]),
 			BakedRooms.SIDES[clampi(int(climb["side"]), 0, 3)], str(climb["lay"])], "RoomFacts.climb_of",
 			("%s: %s" % [str(climb["by"]), str(climb["why"])]).strip_edges())
-	if sources.overlay != null and sources.overlay.room_entry(id).has("elevation"):
-		add(found, "Hand override", str(sources.overlay.room_entry(id)["elevation"]), "hand",
+	var entry: Dictionary = sources.overlay.room_entry(id) if sources.overlay != null else {}
+	if entry.has("instance_grade"):
+		add(found, "Instance grade", ElevationRead.instance_grade(layout, id, entry), "hand",
+			"the overlay's `instance_grade`: the rise of the ground under the room's street and houses, added to `elevation`")
+	if entry.has("elevation"):
+		add(found, "Hand override", str(entry["elevation"]), "hand",
 			"the overlay's `elevation`; for a room of the world the bake takes it as a step and the editor shows it read-only: use a height statement")
 	story_rows(found, layout, id, sources.story)
 	return found

@@ -1,7 +1,7 @@
 """The way records (FIX.795 step 1): the ONE reader of the way facts for the bake's Python stages and tools.
 
-bake/ways/land_ways.py decides every end of every way up or down on stage 1's land and puts the base pieces into the piece store
-(way_end, way_side, ledge_course; bake/shared/store.py). The stages after it never rewrite a file: each writes its own per-room pieces into
+bake/ways/land_ways.py decides every end of every way up or down on the land and puts the base pieces into the piece store
+(way_end, way_side; bake/shared/store.py). The stages after it never rewrite a file: each writes its own per-room pieces into
 the store, one kind one writer, and taken() lays them over the base in LAYERS' order:
 
   gates   bake/ways/gate_pieces.py   the planes stage: the rows a gem's ring gate draws (ring_gates());
@@ -22,6 +22,7 @@ import json
 import math
 import os
 
+from bake.room_rules import model_doors
 from bake.shared import vec32 as v32, walk_opening
 from bake.side_pieces.leaf_frame import FIELD_GATE_H, FRAME_POST_H, UNFRAMED_LEAVES
 from bake.side_pieces.yard_kinds import YARD_KINDS
@@ -375,8 +376,9 @@ def cover_ok(cover, wall):
 
 
 def depth_of(wall, family=""):
-    """A window's depth in the face's wall `wall`: none 0; a kit wall or course by its family (`family`, the face's wear: worked or natural),
-    worked where it names none; the land's natural; a model's doorway worked (its frame is the model's)."""
+    """A window's depth in the face's wall `wall`: none 0; a course by its family (`family`, the face's wear: worked or natural), worked where it
+    names none; the land's natural; a model's doorway worked (its frame is the model's). A kit wall's is measured where it is laid
+    (side_pieces.kit_across())."""
     if wall == "none":
         return 0.0
     if wall == "land":
@@ -468,7 +470,7 @@ def free_frame(row, leaf, own_frame):
 def set_walls(doc, answers):
     """FIX.907 (Fable, 2026-12-04; fact face.wall, owner bake/side_pieces/side_pieces.py:face_walls()): the ONE writer of what stands on a way's faces in the
     carried rows. `answers` {row key: {"faces": {"a"|"b": {"wall", "depth", "cover"}}, "hinge": "a" | "b" | None}} as face_walls() gave them; for every
-    row it names, each face's `wall`, `cover` (the unfound secret's look, of the face's own wall: fact face.cover) and `window.depth` and, for a row with a leaf, `leaf.hinge` are written over the edge step's guesses;
+    row it names, each face's `wall`, `cover` (the unfound secret's look, of the face's own wall: fact face.cover), `window.depth`, in a kit wall `window.near` (how far into the room a leaf shut in it stands) and, for a row with a leaf, `leaf.hinge` are written over the edge step's guesses;
     a "model:" face's `model` {file, face} (FIX.934), and where the answer says the model's own leaf is the way's door (bake/room_rules/model_doors.py,
     the table tools/model_doors.py measured) a leaf row WayObject drew gets that face's wall as its `drawer` (MODEL_LEAF_BY). Nothing else of a row changes (tests/test_way_sides_carried.py). No leaf thickness is written: the leaf keeps its own. A ValueError on an
     answer outside the row shape (wall_ok(), a depth under 0, a hinge not a face of the row). The number of rows changed."""
@@ -493,7 +495,11 @@ def set_walls(doc, answers):
                 raise ValueError("%s face %s: cover %r is not face.cover's shape" % (key, f, cover))
             face["wall"] = wall
             face["cover"] = dict(cover) if cover else None
-            face.setdefault("window", {})["depth"] = round(depth, 3)
+            window = face.setdefault("window", {})
+            window["depth"] = round(depth, 3)
+            window.pop("near", None)
+            if got.get("near") is not None:
+                window["near"] = round(float(got["near"]), 3)
             if got.get("flanks") is not None:
                 face["flanks"] = [round(float(v), 2) for v in got["flanks"]]
             model = got.get("model")
@@ -508,7 +514,8 @@ def set_walls(doc, answers):
         if own and isinstance(leaf, dict) and leaf.get("kind", "none") != "none" and row.get("drawer", "way_object") == "way_object":
             row["drawer"] = own
             row.setdefault("by", {})["drawer"] = MODEL_LEAF_BY
-        cut = ans.get("opening")
+        cut = next((c for face in faces.values() if face.get("model") and (c := model_doors.standing_opening(face["model"]))), None) \
+            or ans.get("opening")
         if cut:
             if not (float(cut["width"]) > 0.0 and float(cut["height"]) > 0.0 and cut.get("shape") in CUT_SHAPES):
                 raise ValueError("%s: opening %r is not way.side_opening's shape" % (key, cut))
@@ -741,7 +748,8 @@ PASSAGE = "side passage"
 
 def shell_passages(doc, rooms, hidden):
     """[(room, far room, foot, head)] of the side passages (FIX.795 step 3: the branch bake/steps/bake_ways.gd gave a way between two shell
-    rooms side by side on two storeys) of `rooms`, each as its own room's record gives it: `foot` and `head` (east, north, up) in units from
+    rooms side by side on two storeys, or on one with a step between their floors) of `rooms`, each as its own room's record gives it (on two
+    storeys either room's, on one storey the record of the room that draws the piece alone): `foot` and `head` (east, north, up) in units from
     that room's middle and floor, the foot the lower room's end, the head the upper's. The shell opens the rock of the room's storey along it
     (bake/cave_shell/field.py: its hollow; mesh.py: its ramped ground and roof). A hidden way's (`hidden`) is left rock."""
     out = []
@@ -757,9 +765,6 @@ def shell_passages(doc, rooms, hidden):
 
 SEATED_BY = "seated_by"
 FLOOR_RISE = "floor_rise"
-
-
-ARRIVE_OFF = "arrive_off"
 
 
 def set_shell(doc, seated):
@@ -782,8 +787,6 @@ def set_shell(doc, seated):
                 end["support"] = a["support"]
         if a.get("arrow_off") is not None:
             arrow = [round(float(a["arrow_off"][0]), 2), round(float(a["arrow_off"][1]), 2)]
-            if end.get(ARRIVE_OFF) is not None and end.get("arrow_off") is not None:
-                end[ARRIVE_OFF] = [round(float(end[ARRIVE_OFF][i]) + arrow[i] - float(end["arrow_off"][i]), 2) for i in (0, 1)]
             end["arrow_off"] = arrow
         if d == "up":
             end[FLOOR_RISE] = round(float(a.get(FLOOR_RISE) or 0.0), 2)

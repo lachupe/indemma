@@ -10,7 +10,15 @@ echo "$$ $(date +%s) $*" > "$waiting_mark"
 trap '[[ "$(cut -d" " -f1 "$waiting_mark" 2>/dev/null)" == "$$" ]] && rm -f "$waiting_mark"' EXIT
 if ! flock -n 7; then
   echo "package_locks.sh: waiting for the bake lock $bake_lock (a bake runs; the package is not live yet, nothing held meanwhile)" >&2
-  flock -w "$wait_s" 7 || { echo "package_locks.sh: the bake lock was not free within $wait_s s" >&2; exit 75; }
+  if ! flock -w "$wait_s" 7; then
+    refused="the bake lock was not free within $wait_s s"
+    echo "package_locks.sh: $refused" >&2
+    if [[ "${3:-}" == */land_package.sh ]]; then
+      python3 tools/landing_queue.py hold "--reason=$refused" "--lock=$bake_lock" "--after=$$" ${LAND_PACKAGE_QUEUED_AT:+"--queued-at=$LAND_PACKAGE_QUEUED_AT"} -- "${@:4}" >&2 \
+        || python3 -B tools/status.py notify package "coordinator: a package did NOT START: $refused; the queue could not take it back, start it by hand: tools/land_package.sh ${*:4}"
+    fi
+    exit 75
+  fi
 fi
 rm -f "$waiting_mark"; trap - EXIT
 export BAKE_LOCK_HELD=1

@@ -1,7 +1,15 @@
 # Working in Indemma — shared agent instructions
 
-Rules for Codex, Claude and other coding agents; provider independent. `CLAUDE.md` imports this file. It holds the standing
-rules only. Procedures are skills, commands are the manual, and task state lives in task records.
+Rules for every coding agent, whatever the provider; `CLAUDE.md` imports this file. It holds the standing rules only.
+Procedures are skills, commands are the manual, and task state lives in task records.
+
+## Keep the goal through the discussion
+
+- The topic lead owns the user conversation and one current plan on the ledger. Answer questions and resume. Only the
+  user's explicit change of goal or priority changes the order. Record steering at once, with the step it displaced.
+- Run the [track check](skills/session/indemma-track-check/SKILL.md) at resume, after steering, before assigning work and
+  after every landing or review. Keep acceptance short and proportionate
+  ([session workflow](docs/agent-workflow.md#keeping-a-track-on-course)).
 
 ## Start
 
@@ -21,79 +29,79 @@ rules only. Procedures are skills, commands are the manual, and task state lives
    out of guides. Link the ticket, update the [standing summary](docs/decisions/current-project-decisions.md)
    and archive fully replaced decisions. See [ticket refinement](docs/agents/issue-tracker.md).
 4. For new work use [indemma-refine](skills/tickets/indemma-refine/SKILL.md) before implementation.
-   Every new ticket needs [indemma-review](skills/tickets/indemma-review/SKILL.md) by a fresh agent before completion.
+   Every ticket needs one [indemma-review](skills/tickets/indemma-review/SKILL.md) by a fresh agent before it lands.
    Check `tools/status.py capacity` before assigning a reviewer. Related tickets may share one review run.
-5. Skills are procedures loaded only when the job needs one (ADR 0412). Groups: **session and board** (start, context,
-   board, reports, goals, cleanup); **tickets and review** (records, refine, review, priorities, intake, verify,
-   acceptance); **branches, landing and release** (gate and hand-over, batch and bake, store, profiling, release);
-   **map and places** (map edits, map intake, curating, looks, placing models); **models and assets** (requests,
-   making, fixing, rigging, catalogues, Blender); **play and pictures** (live play, picture machine, players' finds);
-   **research**; **knowledge** (the knowledge repo: find, file, publish). Find the skill in
-   [the skill index](docs/agents/skills.md), then read `skills/<group>/<name>/SKILL.md` (linked for Claude Code at
-   `.claude/skills/<name>`, for Codex through `.agents/skills/indemma-index`; `tools/agent_types.py` writes the links).
-   [Roles](docs/agent-workflow.md), [commands](docs/manual/README.md) and [terms](CONTEXT.md) are on demand.
-   Use fff when available for this checkout, naming the folder, otherwise search explicit paths.
+5. Skills are procedures, loaded only when the job needs one (ADR 0507). Find the skill in
+   [the skill index](docs/agents/skills.md), then read `skills/<group>/<name>/SKILL.md` (`tools/agent_types.py` writes each
+   harness's links). [Roles](docs/agent-workflow.md), [commands](docs/manual/README.md) and [terms](CONTEXT.md) are on
+   demand. Use fff when available for this checkout, naming the folder, otherwise search explicit paths.
 
 ## Principles
 
-- **No comments in the code.** Write none in code (GDScript, Python, shell, shaders, tests); delete the ones in code you
-  change. The why goes in the commit message, the ticket, the ADR or `docs/`; names say the what. Only lines a tool reads
+- **No comments in the code.** Write none (GDScript, Python, shell, shaders, tests); delete the ones in code you change.
+  The why goes in the commit message, the ticket, the ADR or `docs/`; names say the what. Only lines a tool reads
   stay (a test's `# tier:` header, a shebang, a lint or type directive).
-- **No quick fixes: solve the root cause.** Find why it broke and change that; never a patch, a special case, a clamp,
-  a retry or a loosened check that makes the symptom go away. Principle 1 says how.
+- **GDScript follows [the style page](docs/current/gdscript-style.md).** Read skill indemma-gdscript before writing or
+  reviewing a `.gd` file: Godot 4.7.2 only, typed, signals and calls by reference never by name, engine names from the
+  class reference never from memory. New code adds no old-way idiom.
+- **No quick fixes: solve the root cause.** Never a patch, a special case, a clamp, a retry or a loosened check that
+  makes the symptom go away.
 
-1. **Remove a class of bug at its source.** When a kind of bug appears, change the code so it cannot occur: one API, the
+1. **Remove a class of bug at its source.** Change the code so that kind of bug cannot occur: one API, the
    old path deleted, a contract test that forbids the old way (ratchet to 0). Never fix one case at a time with captures,
    and never leave two systems side by side. A new stage, layer or feature is a writer too: look the fact up in
    [the registry](docs/contracts/facts.json) (`tools/facts.py who`) before writing code that decides it, and add the row
    in the same branch if there is none (ADR 0212, [where things are decided](docs/architecture/where-things-are-decided.md)).
-   Reason: per-case fixes leave the source alive and the user finds the next ten; every copy the 2026-12-02 audit found
-   came in as a feature after this rule, never as a fix.
 2. **Tests guard rules, not map state.** A test asserts what any correct map satisfies (footing, nothing sunk, ways climb
    their storey), never today's bake numbers, room lists or recorded goldens. A red snapshot is removed, not re-recorded;
-   a timing or load check warns. Nor a source file's wording: no test that a script or shader contains some text (a check
-   that FORBIDS an old way across the tree stays). Reason: we edit geometry a lot, and four of five reds one day were
-   stale snapshots; on 2026-11-07 a landing failed on a test that land.sh still held an old sentence.
-3. **One track at a time, priced first.** Finish and hand over the assigned track before starting another. State workers, model and rough time
-   before starting; at most two workers and one adviser at once (board workers: the user's Workers limit, ADR 0397); which job runs where and on which model:
-   [fresh agents and models](docs/agent-workflow.md#fresh-agents-and-models) (ADR 0160). New findings become tickets; fix
-   at once only what breaks main. Reason: every task exploded in tokens, time and workers.
+   a timing or load check warns. No test that a source file, script or shader contains some text (a check that FORBIDS an
+   old way across the tree stays).
+3. **One track at a time, priced first.** Finish and hand over the assigned track before starting another. State workers,
+   model and rough time before starting. A main session holds topic, plan and checks; the work runs in bounded subsessions
+   on Opus at medium effort, which may start quick Sonnet workers (ADR 0455); the user sets how many run at once; for now
+   Codex only makes images. Which job runs where and on which model:
+   [fresh agents and models](docs/agent-workflow.md#fresh-agents-and-models) (ADR 0507). New findings become tickets; fix
+   at once only what breaks main.
 4. **Keep a job one problem long.** A worker whose job outgrows its brief commits WIP plus a short state note and a fresh
-   one continues. Reason: each step re-reads the whole context, so cost grows with the square of the job.
-   Start a worker as one of the agent types in `docs/agents/types/` (fixer, reviewer, reader, map-editor) with
+   one continues: each step re-reads the whole context, so cost grows with the square of the job. Start a worker as one of
+   the agent types in `docs/agents/types/` (fixer, reviewer, reader, map-editor) with
    `tools/status_providers.py start PROVIDER TYPE ID` (the context pack as its prompt): it starts without this file and
-   holds the worker card (ADR 0412). `tools/agent_types.py` writes each harness's form; never edit those by hand.
+   holds the worker card (ADR 0507). `tools/agent_types.py` writes each harness's form; never edit those by hand.
 5. **Stop on any conflict a script did not resolve.** After a merge, if any path other than generated task views conflicts,
    stop and resolve by hand before adding anything; never chain `git add` or `git commit -a` after a merge, and check
-   `git diff --name-only --diff-filter=U` is empty first. Reason: conflict markers were committed three times.
+   `git diff --name-only --diff-filter=U` is empty first.
 6. **After a landing, the user's own checkout is current.** `tools/land.sh` brings the test machine's along; after any
    other landing run `tools/sync_checkout.sh` and say it is in the user's Indemma folder. On the other machine:
-   `git fetch -q origin && tools/sync_checkout.sh --to=origin/main` (without the fetch it reports "already at" a stale
-   main; 2026-11-21 the edit machine sat three landings behind). Reason: a stale store or native library broke tests.
+   `git fetch -q origin && tools/sync_checkout.sh --to=origin/main` (without the fetch it reports "already at" a stale main).
 7. **No absolute paths in committed files, no machine facts in prose.** Anything that differs per machine or role is a
    `machine.conf` key (`tools/machine.sh --show`): slots, jobs, niceness, scratch, SCREEN, CAPTURES, ROLE, TEST_HOST.
    Name machines by role ("the test machine", "the edit machine"), never by host. Before hand-over,
    `git diff origin/main...HEAD | grep '^+' | grep -E '/(home|tmp)/'` must be empty (write `<storage>/...` or a
-   repo path). Reason: one ticket quoting a home folder turned main red (FIX.694, 2026-11-29).
+   repo path).
 
 ## Boundaries
 
-- Godot 4.7.2, typed GDScript (C++ GDExtension only for optimization); Forward+, Mobile, Compatibility. No addons in what the
+- Godot 4.7.2, typed GDScript (C++ GDExtension only for optimization; see [GDScript style](docs/current/gdscript-style.md));
+  Forward+, Mobile, Compatibility. No addons in what the
   game runs or ships; a tool that helps debug or test may be added if it never ships and needs no editor for any test
   ([ADR 0220](docs/adr/0220-addons-only-for-debugging-and-testing.md)).
-  MUME text parsing and the protocol live in the shared C++ libraries, used by the embedded core and
+- MUME text parsing and the protocol live in the shared C++ libraries, used by the embedded core and
   the separate MMapper fork. See the [protocol contract](docs/specs/mmapper_frontend_protocol_spec.md).
   Read the target repository's instructions before editing it.
 - Indemma owns the [room and exit seed](docs/current/map-seed.md) in `data/map/` (ADR 0265).
   MMapper exports are import inputs. Keep 3D placement and visual overrides in the overlay layers with provenance.
-- Use typed contexts, `Protocol`, `Grid`, `MaterialLibrary`, `LayoutPipeline`; `tests/architecture_smoke.gd` enforces
+- Use typed contexts, `Protocol`, `Grid`, `MaterialLibrary`, `BakedMapLoad`; `tests/architecture_smoke.gd` enforces
   `tests/architecture_allowlist.json`. Folders by who runs the code: `bake/`, `src/shared/<layer>/`,
   `src/runtime/<layer>/`, `tools/` ([architecture](docs/current/architecture.md#layers)).
+- Before you change bake code, a step's row in `bake/recipe.py` or a file the bake writes, read
+  [the rules of the bake](docs/contracts/bake-rules.md). They are exact and numbered, and each names what holds it.
+  `python3 -m bake.tools.step_contract TAG` prints what a step may read and must write.
 - One MUME log is not a spec: MUME's output follows each player's settings, and logs carry client and mapper additions
   ([game messages](docs/current/game-messages.md#the-sources-and-the-census)). `data/mobs/mobs.json` is the mob database.
 - A new kind of data from MMapper is wired end to end in the same change: the client decodes it and exposes it, with
   labelled stub handlers where nothing uses it yet, never a package the client silently drops.
-- MUME community data (the wiki, player-kept lists, MumeDB) may be imported without a licence hunt; record the source URL and fetch date beside the data. Commercial packs are not community data.
+- MUME community data (the wiki, player-kept lists, MumeDB) may be imported without a licence hunt; record the source URL
+  and fetch date beside the data. Commercial packs are not community data.
 - Record asset provenance; flag redistribution limits before committing a pack (the user checks licensing). Models:
   [model process](docs/current/model-process.md); catalogues, reuse first: [catalogue index](docs/current/assets-and-models.md#catalogues).
 - Use the [repository and storage guide](docs/manual/store-and-machine.md#where-a-file-goes) and skill
@@ -105,36 +113,40 @@ rules only. Procedures are skills, commands are the manual, and task state lives
   thermal safeguards or another session's lock. Limits and scratch: `tools/machine.sh --show` ([setup](docs/setup.md)).
 - SCREEN `ask`: ask and wait before opening anything on the user's screen. CAPTURES `ask`: off-screen captures only
   when requested; `ok`: verification captures need no ask (Light jobs, never while a package runs).
-- Before hand-over run `tools/quick_gate.sh` once (plain, no `--auto`), then `tools/handover_check.sh`; a text-only
-  branch needs neither (ADR 0057). Exit 75 is neither pass nor failure ([tests and gates](docs/manual/tests-and-gates.md)).
-- **Workers do not bake** ([ADR 0140](docs/adr/0140-one-builder-batched-bakes.md)): the landing package's bake is the
+- Before hand-over run `tools/quick_gate.sh --landing` once on the branch's tip (ADR 0513; the plain `tools/quick_gate.sh`
+  is feedback while working, never `--auto`), then `tools/handover_check.sh`; a text-only
+  branch needs neither (ADR 0515). Exit 75 is neither pass nor failure ([tests and gates](docs/manual/tests-and-gates.md)).
+- **Workers do not bake** ([ADR 0515](docs/adr/0515-sessions-code-one-coordinator-bakes-and-lands-in-batches-bakes-run-at.md)): the landing package's bake is the
   release; any separate trial needs the coordinator's explicit scope ([coordinator rules](docs/manual/landing.md#coordinator-rules-and-lessons)).
 - A ratchet (a `tests/*ratchet*.json` ceiling, a size limit) rises only by the user's word, never to land a package.
 - Wait for a job only on its record (`tools/wait_for.sh NAME`); never `pgrep -f`, `pkill -f` or a loop on a log line.
-  Commit each script and shader's `.uid`; run `tools/worktree_setup.sh` before a worktree's first Godot run.
+- Commit each script and shader's `.uid`; run `tools/worktree_setup.sh` before a worktree's first Godot run.
 
 ## Integrate
 
 - Keep other sessions' dirty files intact: never stash, reset, switch the shared checkout's branch, `git add -A`, or
   remove another's worktree or lock. Use a branch/worktree beside active work, stage only your files, claim paths with
   `tools/claim.sh` ([workflow](docs/agent-workflow.md#branches-and-integration)).
-- Only the designated coordinator using an integrator machine (`ROLE=integrator`) lands and pushes Indemma `main` and MMapper `mume3d` on `lachupe`,
-  never MMapper `master`; always through `tools/land_package.sh` or `tools/land.sh`, never by hand. Others push their
-  branch and hand over branch, SHA and gate evidence (skill indemma-gate-and-hand-over); report only when ready or blocked.
+- Only the designated coordinator using an integrator machine (`ROLE=integrator`) lands and pushes Indemma `main` and MMapper
+  `mume3d` on `lachupe`, never MMapper `master`; always through `tools/land_package.sh` or `tools/land.sh`, never by hand.
+  Others push their branch and hand over branch, SHA and gate evidence (skill indemma-gate-and-hand-over); report only
+  when ready or blocked.
 - The coordinator is the one builder: one coherent batch, one package, one bake, resumed on failure, never restarted
   (skill indemma-run-batch; [coordinator rules](docs/manual/landing.md#coordinator-rules-and-lessons); reread
   [the checklist](docs/COORDINATOR.md) after every compaction).
-- No ticket reaches the user unchecked. Judge room changes on the WHOLE room. New tools-only changes need proof and independent review under ADRs 0222 and 0371 (skill
-  indemma-verify-tickets). Every ticket in flight has a pipeline stage ([pipeline](docs/tasks/pipeline.md)).
+- **One rule closes a ticket** ([ADR 0521](docs/adr/0521-one-rule-closes-a-ticket-an-independent-review-that-names-its-check-a.md), `missing()` in tools/verification_routes.py):
+  one independent review from before the landing, which names the check that proves the fix (a PERF ticket: its measured
+  number), or the user's own dated words. Pictures only where the request stored a camera. Without them the ticket stays open and
+  says what is missing (skills indemma-review, indemma-verify-tickets). Never record your own opinion as the user's word.
+- No ticket reaches the user unchecked (skill indemma-verify-tickets). Judge room changes on the WHOLE room. Every ticket in flight has a pipeline stage ([pipeline](docs/tasks/pipeline.md)).
 - Records (tickets in docs/tasks, ADRs in docs/adr, docs/plan, docs/decisions, TODO.md) live on the branch `ledger`, apart
-  from main ([ADR 0400](docs/adr/0400-ticket-records-live-on-their-own-branch-apart-from-main.md)); the checkout's paths
-  link to its copy in `.records`. All ticket work goes through the ticket skills (`indemma-task-records`,
-  `indemma-refine`, `indemma-prioritize`, `indemma-review`, `indemma-verify-tickets`, `indemma-acceptance`,
-  `indemma-intake-requests`) and underneath them through scripts (`tools/task_index.py pickup|handover|release|new|route|set|block|unblock|supersede|note`,
+  from main ([ADR 0519](docs/adr/0519-records-live-on-the-ledger-branch-tools-write-every-state-and-pickup-n.md)); the checkout's paths
+  link to its copy in `.records`. All ticket work goes through the ticket skills
+  ([skill index](docs/agents/skills.md)) and underneath them through scripts (`tools/task_index.py pickup|handover|release|new|route|set|block|unblock|supersede|note`,
   `tools/ticket_review.py`, `tools/verify_tickets.py`, `tools/accept.py`, `tools/finds.py`, `tools/status.py`); never
   hand-edit ticket frontmatter or stage fields. Publish any remaining prose record edit with
   `python3 tools/records.py commit -m MSG PATH...`. Never put a record on a branch for main: a commit names the ticket it
   closes with a `Fixes: ID` trailer, and the landing writes that ticket's stage on the records branch.
-- Check the project Git identity with `git config user.email` before committing. The CHANGELOG entry comes from a `Changelog:` trailer via `land.sh`; never edit
-  `CHANGELOG.md` on a branch.
+- Check the project Git identity with `git config user.email` before committing. The CHANGELOG entry comes from a
+  `Changelog:` trailer via `land.sh`; never edit `CHANGELOG.md` on a branch.
 - `data/overlays/found.json` has one designated writer; never write `data/world_overlay.json` from a worktree.

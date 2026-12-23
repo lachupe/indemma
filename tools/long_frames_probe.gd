@@ -64,6 +64,7 @@ extends SceneTree
 # Headless Godot draws nothing: the times are the scripts' alone.
 
 const HeadlessWorld = preload("res://tools/lib/headless_world.gd")
+const ProbeRoute = preload("res://tools/lib/probe_route.gd")
 const DIRECTIONS: Array[String] = ["north", "east", "south", "west", "up", "down"]
 const QUIET_FRAMES: int = 30
 ## The places by name: the space's id.
@@ -203,7 +204,7 @@ func load_world(start: String) -> bool:
 	var shot: Dictionary = app.startup.snapshot()
 	var warmup: ShaderWarmup = app.startup_watch.warmup
 	print("START label=%s loading_ms=%d settled_ms=%d worst_frame_ms=%.0f frames_over_100ms=%d pipelines=%d warm_up=%s kinds=%d/%d skipped=%d set_ms=%d view_held_ms=%d cold=%s warm_worst_frame_ms=%.0f warm_script_ms=%.1f" % [
-		label, int(shot["loaded_ms"]), int(shot["settled_ms"]), float(shot["worst_ms"]), int(shot["slow_frames"]), pipelines(),
+		label, int(shot["loaded_ms"]), int(shot["settled_ms"]), float(shot["worst_ms"]), int(shot["slow_frames"]), ProbeRoute.pipelines(),
 		"on" if warmup.begun else "off", warmup.shown, warmup.total, warmup.skipped, warmup.set_ms, warmup.held_ms, str(warmup.cold),
 		warmup.worst_frame_ms, warmup.worst_script_usec / 1000.0])
 	return true
@@ -312,42 +313,9 @@ static func rounded_transform(t: Transform3D) -> String:
 static func rounded_aabb(box: AABB) -> String:
 	return "%.3f,%.3f,%.3f+%.3f,%.3f,%.3f" % [box.position.x, box.position.y, box.position.z, box.size.x, box.size.y, box.size.z]
 
-## The pipelines the renderer has been asked to compile so far, of every kind (it counts what it starts, not what
-## it finishes; 0 headless and on the Compatibility renderer).
-func pipelines() -> int:
-	var total: int = 0
-	for kind: int in [RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_CANVAS, RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_MESH,
-			RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_SURFACE, RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_DRAW,
-			RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_SPECIALIZATION]:
-		total += RenderingServer.get_rendering_info(kind)
-	return total
-
 func cache_words() -> String:
 	var counters: Dictionary = app.window.cache.counters()
 	return "%d/%d+%d of %d" % [int(counters["entries"]), int(counters["rooms_held"]), int(counters["reserved"]), int(counters["rooms_most"])]
-
-## The way from one room to another through the map's exits, the rooms stepped to in turn.
-func way_to(from: String, to: String) -> Array[String]:
-	var catalogue: MapCatalogue = app.catalogue
-	var came: Dictionary[String, String] = {from: ""}
-	var queue: Array[String] = [from]
-	var head: int = 0
-	while head < queue.size() and not came.has(to):
-		var here: String = queue[head]
-		head += 1
-		for direction: String in DIRECTIONS:
-			for target: String in ExitRule.of_room(catalogue.rooms, here, direction):
-				if not came.has(target) and not MapPresentation.is_deathtrap(catalogue, target):
-					came[target] = here
-					queue.append(target)
-	var path: Array[String] = []
-	if not came.has(to):
-		return path
-	var at: String = to
-	while at != from:
-		path.push_front(at)
-		at = came[at]
-	return path
 
 ## A room of the world `steps` steps from `anchor` by the map's exits (the furthest found where none is that far), and
 ## not through the place itself.
@@ -396,7 +364,7 @@ func visit(place: String, round: int) -> void:
 	var anchor: String = SpaceSchema.front_room(record)
 	var entrance: String = SpaceSchema.front_into(record)
 	var start: String = far_room(anchor, int(HeadlessWorld.argument("approach", "25")), space)
-	var approach: Array[String] = way_to(start, anchor)
+	var approach: Array[String] = ProbeRoute.way_to(app.catalogue, start, anchor)
 	# Put there by a relocation, the window let settle: the walk begins from a place at rest.
 	await go(start, true)
 	await HeadlessWorld.settle_quiet(self, app, 3000)
@@ -412,7 +380,7 @@ func visit(place: String, round: int) -> void:
 				break
 			visits[next] = int(visits.get(next, 0)) + 1
 			await step(place, "inside", next)
-		for id: String in way_to(app.body_view.body_room, entrance):
+		for id: String in ProbeRoute.way_to(app.catalogue, app.body_view.body_room, entrance):
 			await step(place, "back", id)
 		await step(place, "leave", anchor)
 	approach.reverse()
@@ -426,7 +394,7 @@ func begin_stats() -> void:
 	times = []
 	stats = {"steps": 0, "over50": 0, "over250": 0, "over1000": 0, "worst": 0.0, "worst_top": "", "built0": app.window.created_count,
 		"woken0": app.window.resting_pool.woken_count, "evicted0": app.window.cache.evicted, "freed0": app.window.cache.freed, "freed_most": 0,
-		"built_most": 0, "pipelines0": pipelines(), "resources0": int(Performance.get_monitor(Performance.OBJECT_RESOURCE_COUNT)),
+		"built_most": 0, "pipelines0": ProbeRoute.pipelines(), "resources0": int(Performance.get_monitor(Performance.OBJECT_RESOURCE_COUNT)),
 		"copies0": MaterialLibrary.copies(), "work_worst": 0.0, "work_blocked_worst": 0.0, "asked0": CompileWait.pipelines_asked(),
 		"draw0": RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_DRAW),
 		"kinds0": new_kinds()}
@@ -508,7 +476,7 @@ func end_stats(place: String, round: int, rooms: int) -> void:
 		app.window.created_count - int(stats["built0"]), app.window.resting_pool.woken_count - int(stats["woken0"]),
 		int(counters["evicted"]) - int(stats["evicted0"]), int(counters["freed"]) - int(stats["freed0"]), int(stats["freed_most"]),
 		int(stats["built_most"]), cache_words(), Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0, rss_mb(),
-		float(stats["work_worst"]), float(stats["work_blocked_worst"]), pipelines() - int(stats["pipelines0"]),
+		float(stats["work_worst"]), float(stats["work_blocked_worst"]), ProbeRoute.pipelines() - int(stats["pipelines0"]),
 		CompileWait.pipelines_asked() - int(stats["asked0"]),
 		RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_DRAW) - int(stats["draw0"]),
 		new_kinds() - int(stats["kinds0"]),
@@ -536,9 +504,9 @@ func walk_route(route: String, round: int) -> void:
 	await go(start, true)
 	await HeadlessWorld.settle_quiet(self, app, 3000)
 	begin_stats()
-	var path: Array[String] = way_to(start, stops[0])
+	var path: Array[String] = ProbeRoute.way_to(app.catalogue, start, stops[0])
 	for index: int in range(1, stops.size()):
-		path.append_array(way_to(stops[index - 1], stops[index]))
+		path.append_array(ProbeRoute.way_to(app.catalogue, stops[index - 1], stops[index]))
 	for id: String in path:
 		await step(route, "route", id)
 	if not HeadlessWorld.flag("one-way"):

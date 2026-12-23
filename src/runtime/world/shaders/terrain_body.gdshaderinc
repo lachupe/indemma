@@ -1578,8 +1578,9 @@ float kerb_foot(int side, float along, vec2 extent) {
 	if (foot <= 0.0 || street_widths.y <= 0.0 || side % 2 != int(street_widths.w)) return foot;
 	float t = min(abs(along) / (side % 2 == 0 ? extent.y : extent.x), 1.0);
 	float end = along < 0.0 ? street_widths.x : street_widths.z;
-	float edge = end > 0.0 ? mix(street_widths.y, end, t) * 0.5 : mix(street_widths.y * 0.5, 6.21, smoothstep(0.0, 1.0, t));
-	return foot - (edge - street_widths.y * 0.5) * (side % 2 == 0 ? room_scale.x : room_scale.y);
+	float open_end = max(street_widths.y * 0.5, (side % 2 == 0 ? extent.x : extent.y) - 1.79);
+	float edge = end > 0.0 ? mix(street_widths.y, end, t) * 0.5 : mix(street_widths.y * 0.5, open_end, smoothstep(0.0, 1.0, t));
+	return foot - (edge - street_widths.y * 0.5);
 }
 vec2 trodden(vec2 point, vec4 broad, vec4 tufts) {
 	vec2 extent = 8.0 * room_scale;

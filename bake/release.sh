@@ -28,13 +28,17 @@
 # A stop (SIGTERM, SIGHUP, SIGINT where not ignored) is passed to the running step's runner as SIGTERM and waited for: the step commits what
 # it finished (bake/shared/dirty.py), the run is kept as failed and resumes with --resume. A second stop kills the step.
 #
-# Exit: 0 every step ran (or the dry run), 1 a step failed, 5 usage, 75 refused beside a landing package, 143 stopped.
+# After a red step the look-ahead starts (bake/look_ahead.py): the later steps in a throwaway copy, for the list of what else is wrong. The run
+# kept here is not touched by it and resumes as ever; the next --run or landing stops it as soon as its turn comes. A trial (--out) has none.
+#
+# Exit: 0 every step ran (or the dry run), 1 a step failed, 5 usage or the worktree is not ready, 75 refused beside a landing package or a step's
+# Godot got no slot (the kept run goes on with --resume), 143 stopped.
 set -uo pipefail
 cd "$(dirname "$0")/.."
 export PYTHONHASHSEED=0
 source ./map.conf
 source tools/machine.sh
-pf_set="$(env | sed -n 's/^\(PF_[A-Za-z0-9_]*\|INDEMMA_TREE_TRIAL\)=.*/\1/p' | tr '\n' ' ')"
+pf_set="$(env | sed -n 's/^\(PF_[A-Za-z0-9_]*\|INDEMMA_TREE_TRIAL\|BAKE_LOOK_AHEAD\)=.*/\1/p' | tr '\n' ' ')"
 [[ -z "$pf_set" ]] || { echo "release.sh: refusing to run with $pf_set set in the environment (unset it; the bake's tuning lives in code)" >&2; exit 5; }
 run=0 map="$MUME_MAP" out="" push=1 verify=1 resume="" from="" manual="" kept_record="" dry_work=""
 argv=("$@")
@@ -59,7 +63,10 @@ done
 trial=0
 if [[ -n "$out" && "$(realpath -m "$out")" != "$(realpath -m data/world)" ]]; then trial=1 push=0; fi
 common="$(python3 tools/store_paths.py common)"
-(( trial )) || [[ -z "$common" ]] || export BAKE_POOL_PEAKS="$common/bake-pools/worker-peaks.json"
+if (( ! trial )) && [[ -n "$common" ]]; then
+  export BAKE_POOL_PEAKS="$common/bake-pools/worker-peaks.json"
+  (( ! run )) || mkdir -p "$common/bake-pools"
+fi
 (( verify || trial )) || { echo "release.sh: --no-verify is for a trial (--out=DIR); a release always verifies" >&2; exit 5; }
 [[ -z "$manual" ]] || [[ -n "$resume" && -n "$from" ]] || { echo "release.sh: --manual goes with --resume=DIR --from=TAG" >&2; exit 5; }
 [[ -z "$from" || -n "$resume" ]] || { echo "release.sh: --from=TAG goes with --resume=DIR" >&2; exit 5; }
@@ -78,9 +85,10 @@ fi
 if (( run )) && [[ "${BAKE_LOCK_HELD:-}" != 1 ]]; then
   lock="${BAKE_LOCK:-$(python3 tools/store_paths.py storage)/bake.lock}"
   exec 9>>"$lock" || { echo "release.sh: cannot open the bake lock $lock" >&2; exit 5; }
-  flock -n 9 || { echo "release.sh: waiting for the bake lock $lock (another bake runs)"; flock 9; }
+  flock -n 9 || { echo "release.sh: waiting for the bake lock $lock (another bake runs, or a look-ahead copies)"; flock 9; }
   export BAKE_LOCK_HELD=1
 fi
+(( ! run )) || python3 -m bake.look_ahead stop >&2 || echo "release.sh: the look-ahead was not stopped (above); it can change nothing here" >&2
 if (( run )); then
   ready_or_stop "$SCRATCH/release-ready-$$.txt" release.sh || exit $?
 fi
@@ -106,6 +114,8 @@ finish() {
   if kept="$(python3 -m bake.step_folders keep "--work=$work" "--tag=$current_tag" "--title=$current_title" \
     "--label=$(basename "$(realpath -m "$target")")" ${kept_record:+"--record=$kept_record"} -- "${argv[@]}")"; then
     echo "release bake: the failed run is kept in $kept (failed.json); nothing placed, nothing pushed; continue it: $(resume_line "$kept")" >&2
+    (( trial )) || python3 -m bake.look_ahead start "--kept=$kept" "--tag=$current_tag" "--map=$map" $( (( stopped )) && echo --stopped) >&2 \
+      || echo "release bake: the look-ahead did not start (above); the kept run is untouched" >&2
   else
     echo "release bake: the failed run could not be kept; its folder is $work" >&2
   fi
@@ -171,6 +181,8 @@ step() {
   if (( code != 0 )); then
     echo "    FAILED (exit $code after $wall s); the end of its log $work/$tag/step.log:" >&2
     tail -n 25 "$work/$tag/step.log" 2>/dev/null | sed 's/^/      /' >&2
+    local refused; refused="$(tools/godot_slot.sh "--refusal=$start" 2>/dev/null)"
+    [[ -z "$refused" ]] || { echo "release.sh: NO SLOT for step $tag: ${refused#*$'\t'}" >&2; exit 75; }
     exit 1
   fi
 }
@@ -197,26 +209,40 @@ while IFS=$'\t' read -r tag title line; do
   case "$tag" in 2|2p|props|3l|3|3r) words+=(--no-ingest) ;; esac
   step "$tag" "$title" "${words[@]}"
 done < <(python3 -m bake.recipe inputs "--map=$map" "--work=$work")
+if (( verify )); then
+  step 3y "verify of the doors: whom each hides from, before the land" python3 -m bake.tools.verify "$(in_of 3y)" --stage=rooms
+else skip 3y "verify of the doors" "--no-verify"; fi
 bake_command 5 release-land "--out=$(out_of 5)"
-step 5 "land bake (stage 1, no ledges)" "${command[@]}"
-step 6e "edges on the land (the edge table answered by stage 1's land)" python3 -m bake.edge_land.transform_edge_land "--map=$map" --stage=land --ingested
+step 5 "the land, laid once, and the pieces later steps read of it" "${command[@]}"
+step 6e "edges on the land (the edge table's land-dependent sides answered)" python3 -m bake.edge_land.transform_edge_land "--map=$map" --stage=land --ingested
 step 6c "the cave shell's rooms and frames, as pieces" python3 -m bake.cave_shell.shell_members "--map=$map"
-step 6w "the land's layout, then every way end and ledge course decided on it, as pieces" python3 -m bake.ways.land_ways \
+step 6w "the land's layout, then every way end decided on it, as pieces" python3 -m bake.ways.land_ways \
   "--map=$map"
-bake_command 7 release-world "--out=$(out_of 7)"
-step 7 "world bake (stage 2, the ledges notched)" "${command[@]}"
+step 7 "the edge table with the land's answers, and the side plan on it" python3 -m bake.edge_land.answered_sides "--map=$map" "--out=$(out_of 7)"
 step 7p "the paint on the final plates and the walks' ends on the final land" python3 -m bake.paint.paint_stage "--in=$(in_of 7p)" "--out=$(out_of 7p)"
 step 7v "the ways through a gem's ring gate, as pieces" python3 -m bake.ways.gate_pieces --stage=world
 step 7c "the cover map, the ground field and the world's final world.json" python3 -m bake.surface.cover_stage "--in=$(in_of 7c)" "--out=$(out_of 7c)" "--map=$map"
+if (( verify )); then
+  step 7y "verify of the land: every check whose files are finished" python3 -m bake.tools.verify "$(in_of 7y)" --stage=land
+else skip 7y "verify of the land" "--no-verify"; fi
 step 7s "the side pieces, the frames' land, the way walls and the hand receipts" python3 -m bake.side_pieces.side_pieces "--map=$map" "--in=$(in_of 7s)" "--out=$(out_of 7s)"
+if (( verify )); then
+  step 7sy "verify of the sides: the side pieces and the frames" python3 -m bake.tools.verify "$(in_of 7sy)" --stage=sides
+else skip 7sy "verify of the sides" "--no-verify"; fi
 step 7k "the cave shell and the play zones" env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python3 -m bake.cave_shell.step "--out=$(out_of 7k)" "--edges-piece=world" "--map=$map" --zones
+if (( verify )); then
+  step 7ky "verify of the caves: the shell's masonry" python3 -m bake.tools.verify "$(in_of 7ky)" --stage=caves
+else skip 7ky "verify of the caves" "--no-verify"; fi
 step 8s "the ground ways seated on the final land (its layout, the ends decided on it) and every way's heights, as pieces" python3 -m bake.ways.seat_pieces \
   "--map=$map" "--world=$(in_of 8s)"
-step 8w "the game's way records from the pieces" python3 -m bake.ways.way_export export "--out=$(out_of 8w)"
+step 8w "the game's way records from the pieces, and the way lines' hand receipts" python3 -m bake.ways.way_export export "--out=$(out_of 8w)"
 step 8 "found land (the placement answers searched on the land, the game's layout into the store)" python3 -m bake.layout.transform_layout step "--map=$map" "--in=$(in_of 8)" "--out=$(out_of 8)"
 step 8o "who draws the ground at every point" python3 -m bake.ground_owners.ground_owners "--in=$(in_of 8o)" "--out=$(out_of 8o)"
 step 8i "the land's inputs: country, regions' rock, owned cells, palette" python3 -m bake.land_inputs.land_inputs "--in=$(in_of 8i)" "--map=$map" "--out=$(out_of 8i)"
 step 8x "the game's layout binary from the store" python3 -m bake.layout.transform_layout export "--out=$(out_of 8x)"
+if (( verify )); then
+  step 8y "verify of the pieces: the ways, the hand receipts and the layout" python3 -m bake.tools.verify "$(in_of 8y)" --stage=pieces --layout-exported
+else skip 8y "verify of the pieces" "--no-verify"; fi
 step 8g "the far land's ground rasters as the far draw binds them (one Godot run)" python3 -m bake.far.far_rasters "--in=$(in_of 8g)"
 step 8f "the far levels drawn and packed (one Godot run where a tile changed; machine.conf FAR_TILES)" python3 -m bake.far.far_levels "--in=$(in_of 8f)" "--map=$map" "--out=$(out_of 8f)"
 step 8t "the rooms' ground and trees produced into the store where their input changed (Godot shards)" python3 -m bake.room_tiles.produce "$(in_of 8t)" "--map=$map"
@@ -226,7 +252,7 @@ step 8c "the side tiles' model-free rows where a side tile piece moved" python3 
 step 8ce "side_chunks.bin from the store" python3 -m bake.side_chunks.export "$(out_of 8ce)"
 step 9 "the release's manifest and the game's files of its JSON files" python3 -m bake.bake_inputs release "$(in_of 9)" "--out=$(out_of 9)"
 if (( verify )); then
-  step 10 "verify, and its stamp" python3 -m bake.tools.verify "$(in_of 10)" --layout-exported --ledges "--out=$(out_of 10)"
+  step 10 "verify of the far levels and the manifest, every earlier verdict read back, and its stamp" python3 -m bake.tools.verify "$(in_of 10)" --stage=release --layout-exported "--out=$(out_of 10)"
 else skip 10 "verify" "--no-verify: tools/preview_bake.sh --verify runs it later"; fi
 step 11 "place the release into $target" python3 -m bake.place "$(in_of 11)" "$target"
 if (( run && verify && ! trial )); then python3 tools/preflight.py sides-save "$target" || echo "release: warning: the side probe's copy was not kept"; fi

@@ -63,8 +63,8 @@ static func _line_file_hint(line: String) -> String:
 static func _has_rules(text: String) -> bool:
 	for row: String in text.split("\n"):
 		var s: String = row.strip_edges()
-		for verb: String in ["#alias ", "#bind ", "#var ", "#action ", "#gag ", "#button ", "#list ", "#include "]:
-			if s.begins_with(verb):
+		for verb: String in InputProfile.rule_verbs():
+			if s.begins_with("#%s " % verb):
 				return true
 	return false
 
@@ -112,20 +112,40 @@ static func extract_import_files(text: String, fallback_name: String = "core.txt
 	return out
 
 static func _append_import_entry(out: Array[Dictionary], seen: Dictionary[String, int], target: String, body: String) -> void:
+	if not seen.has(target):
+		seen[target] = out.size()
+		out.append(import_entry(target, body))
+		return
+	var first: Dictionary = out[seen[target]]
+	var before: String = str(first["body"])
+	var joined: Dictionary = import_entry(target, before + ("" if before.ends_with("\n") else "\n") + body)
+	var errors: PackedStringArray = first["errors"]
+	errors = errors.duplicate()
+	errors.append_array(joined["errors"])
+	joined["errors"] = errors
+	out[seen[target]] = joined
+
+static func import_entry(target: String, body: String) -> Dictionary:
+	var cleaned: Dictionary = ConfigText.cleaned(body, target)
+	var text: String = str(cleaned["text"])
 	var profile := InputProfile.new()
 	profile.clear()
-	var errors: PackedStringArray = profile.read_text(body, target)
-	var item: Dictionary = {
-		"path": target,
-		"body": body,
-		"rules": profile.keys().size(),
-		"errors": errors,
-	}
-	if seen.has(target):
-		out[seen[target]] = item
-	else:
-		seen[target] = out.size()
-		out.append(item)
+	profile.read_text(text, target)
+	if target.begins_with(ConfigTree.CHARACTERS + "/") and not profile.includes.has(ConfigTree.CORE):
+		text = "#include %s\n" % ConfigTree.CORE + text
+	return {"path": target, "body": text, "rules": profile.keys().size() - profile.includes.size(), "errors": cleaned["left_out"]}
+
+static func folder_files(folder: String) -> Dictionary:
+	var files: Array[Dictionary] = []
+	var skipped: PackedStringArray = []
+	var seen: Dictionary[String, int] = {}
+	for name: String in ConfigTree.files_under(folder):
+		var target: String = import_path_of(name)
+		if target.is_empty():
+			skipped.append(name)
+		else:
+			_append_import_entry(files, seen, target, ConfigTree.text_at(folder.path_join(name)))
+	return {"files": files, "skipped": skipped}
 
 static func fences(text: String) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []

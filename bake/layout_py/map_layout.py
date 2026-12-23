@@ -303,7 +303,10 @@ def scale_in(reads, id):
         return scale
     if inside_in(reads, id):
         return 1.0
-    size = reads.dims_of(id)
+    return own_scale(reads.dims_of(id))
+
+
+def own_scale(size):
     return min(1.0, math.sqrt(size[0] * size[1]))
 
 
@@ -575,7 +578,7 @@ def new(catalogue):
         "MapLayout", ("rooms", p["rooms"]), ("cells", p["cells"]), ("server_ids", p["server_ids"]), ("_world_cells", p["cells"]),
         ("frames", layout_frames()), ("claimed", space_claims()), ("places", room_places()), ("lifted", room_lifts()),
         ("land", land_state()), ("rects", room_rects()), ("derived", {}), ("rules_census", {}), ("rules_dropped", []),
-        ("rules_source", ""), ("found_moves", {}), ("story", None), ("plan_ledges", False), ("found_placed", {}), ("fit_answers", {}),
+        ("rules_source", ""), ("found_moves", {}), ("story", None), ("found_placed", {}), ("fit_answers", {}),
         ("superseded", {}), ("rejected", []), ("falls", {}), ("in_world", []), ("apply_ms", {}), ("seat_ms", 0.0),
         ("seat_took_prepared", False), ("warnings", []), ("version", 0), ("ground", ground_choice(ground_land())), ("grounds", {}),
         ("ground_rows", None), ("space_grounds", {}), ("room_rows", room_rows_file()), ("storeys", {}), ("storey_rule", {}),

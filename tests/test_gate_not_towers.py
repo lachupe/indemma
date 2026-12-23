@@ -127,18 +127,25 @@ class GateNotTowers(unittest.TestCase):
         self.assertEqual(rows["1:east|2:west"][2], "gap")
         self.assertEqual(rows["3:east|4:west"][2], "model")
 
-    def test_described_secret_is_laid_as_its_door(self):
-        """ADR 0145: the shared side of a secret is laid as the door it is only where every face that hides it is described openly
-        (DoorLook.described_openly(), the faces' records); a door seen from inside stays concealed outside (0039)."""
+    def test_a_secret_is_laid_as_its_door_where_a_room_names_it(self):
+        """ADR 0504, FIX.1508: a side is laid whole as a secret only where both faces are covered (Doors.covers(), the edge's `covered_a` and
+        `covered_b`); with one face covered it is laid as the open face holds the door, and the row names the covered one."""
         from bake.side_pieces import side_portals as sp
-        e = {"key": "1:east|2:west", "a": "1", "b": "2", "dir_a": "east", "dir_b": "west", "door": {"secret": True},
-             "discovery": {"secret": True, "secret_a": True, "secret_b": True}}
-        both = {"1:east": {"described": True}, "2:west": {"described": True}}
-        self.assertTrue(sp.described(e, both)["door"]["described"])
-        self.assertFalse(sp.described(e, {"1:east": {"described": True}, "2:west": {}})["door"].get("described"))
-        one = dict(e, discovery={"secret": True, "secret_a": True, "secret_b": False})
-        self.assertTrue(sp.described(one, {"1:east": {"described": True}})["door"]["described"])
-        self.assertIs(sp.described(dict(e, door={"secret": False}), both)["door"].get("described"), None)
+        looks = {"1:east": {"secret": True, "leaf": "kit", "flags": ["HIDDEN"], "cover": "rocks"}, "2:west": {"secret": True, "leaf": "slab", "flags": ["HIDDEN"], "cover": "rocks"}}
+
+        def laid(a, b, hidden_b=True, held=looks):
+            return sp.shared({"key": "1:east|2:west", "a": "1", "b": "2", "dir_a": "east", "dir_b": "west", "door": dict(looks["1:east"], described=not a), "way_kind": "hidden",
+                              "discovery": {"secret": True, "secret_a": True, "secret_b": hidden_b, "covered_a": a, "covered_b": b}}, held)
+        self.assertFalse(laid(True, True)["door"].get("described"))
+        self.assertTrue(laid(False, False)["door"]["described"])
+        for covered, leaf in (((True, False), "slab"), ((False, True), "kit")):
+            half = laid(*covered)
+            self.assertEqual((half["door"]["leaf"], half["door"]["secret"], half["discovery"]["secret"], half["way_kind"]), (leaf, False, False, "door"))
+            self.assertEqual([half["secret_faces"][face]["cover"] for face in ("1:east", "2:west")], ["rocks" if c else "" for c in covered])
+            self.assertTrue(all(face["secret"] for face in half["secret_faces"].values()))
+        self.assertEqual(laid(False, False, hidden_b=False)["secret_faces"]["1:east"]["cover"], "")
+        lone = laid(False, True, held={"2:west": looks["2:west"]})
+        self.assertEqual(("secret_faces" in lone, lone["door"]["described"]), (False, False), "the face that shows the door holds none: a secret of both faces")
 
 if __name__ == "__main__":
     unittest.main()

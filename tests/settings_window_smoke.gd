@@ -43,7 +43,7 @@ func run() -> void:
 	registry.add_check(&"view.walls", interface, "See-through walls", func() -> void: state["walls"] = not state["walls"],
 		func() -> bool: return state["walls"], 51)
 	var data: String = SettingsWindow.PATH + "/" + SettingsWindow.DATA
-	registry.add(&"map.load", data, "Load map XML…", func() -> void: state["pressed"] += 1, 10).when(func() -> bool: return state["ready"])
+	registry.add(&"map.load", data, "Load a map folder…", func() -> void: state["pressed"] += 1, 10).when(func() -> bool: return state["ready"])
 	registry.add_submenu(data, "Shown", 20)
 	for shown: String in ["Off", "All"]:
 		registry.add_radio(StringName("data.shown." + shown), data + "/Shown", shown, func() -> void: state["shown"] = shown,
@@ -72,7 +72,7 @@ func run() -> void:
 	var names: Array[String] = []
 	for index: int in window.tabs.get_tab_count():
 		names.append(window.tabs.get_tab_title(index))
-	check(names == Array(SettingsWindow.TABS) and names.size() == 9, "nine categories in the rail's order: %s" % [names])
+	check(names == Array(SettingsWindow.TABS) and names.size() == 10, "ten categories in the rail's order: %s" % [names])
 	for tab: String in SettingsWindow.RAIL_GROUPS:
 		var heading: Node = window.rail.get_child(window.rail_buttons[tab].get_index() - 1)
 		check(heading.name.begins_with("Group"), "the rail group %s is headed right above %s" % [SettingsWindow.RAIL_GROUPS[tab], tab])
@@ -234,10 +234,8 @@ func run() -> void:
 	await process_frame
 	var lines := window.controls.get(&"view.exit_lines") as CheckBox
 	check(lines != null and lines.button_pressed, "an entry registered later has its row")
-	window.toggle(SettingsWindow.INTERFACE)
-	check(not window.visible, "toggle() on the open tab closes")
-	window.toggle(SettingsWindow.GAMEPLAY)
-	check(window.visible and window.current() == SettingsWindow.GAMEPLAY, "and on another tab opens it")
+	window.open(SettingsWindow.GAMEPLAY)
+	check(window.visible and window.current() == SettingsWindow.GAMEPLAY, "open() on another tab shows it")
 	window.close()
 	check(not window.visible, "close() closes")
 
@@ -246,6 +244,6 @@ func run() -> void:
 	await process_frame
 	await process_frame
 	if not failed:
-		print("PASS: nine categories; settings rows drawn from the registry, in headed groups, controls in one column, keys right;"
+		print("PASS: ten categories; settings rows drawn from the registry, in headed groups, controls in one column, keys right;"
 			+ " a row does its entry and shows its value; greyed rows off; pages; toggle and close; the Workspace size")
 	end_test(1 if failed else 0)

@@ -176,7 +176,6 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("world", nargs="?", help="a world folder read and written in place, with --inputs")
     ap.add_argument("--inputs", help="the surface's inputs the bake pickled (--surface-dump)")
-    ap.add_argument("--tiles-store", default=None, metavar="STEP", help="the paint tiles as pieces of STEP in the piece store (bake/paint/paint_tiles.py, FEAT.517)")
     ap.add_argument("--in", dest="in_dir", help="release step 7p: the step's in/ folder (the surface's inputs from the piece store)")
     ap.add_argument("--out", help="release step 7p: the step's out/ folder")
     ap.add_argument("--stage", default="world", help="release step 7p: the bake stage whose pieces it reads and writes")
@@ -190,7 +189,7 @@ def main(argv=None):
         ap.error("WORLD and --inputs, or --in and --out")
     with open(a.inputs, "rb") as handle:
         inputs = pickle.load(handle)
-    run(a.world, inputs, store_step=a.tiles_store)
+    run(a.world, inputs)
     return 0
 
 

@@ -1,10 +1,34 @@
 ---
 status: current
-checked: 2026-12-15
+checked: 2026-12-22
 ---
 # Agent workflow
 
 [Standing rules](../AGENTS.md) · [Refinement and closure](agents/issue-tracker.md) · [Manual](manual/README.md)
+
+## Keeping a track on course
+
+The topic lead keeps one discussion open for questions, design and steering. The linked ledger plan holds
+the outcome, constraints, order, open dependencies and next proof. The board points to the current step.
+Each ticket owns the detail and evidence of its ask. Update a stale plan before dispatching from it.
+
+**At start, resume, a change of direction, dispatch, landing or verdict**, use the
+[track check](../skills/session/indemma-track-check/SKILL.md). The lead performs this coordination in the
+current session. It needs no new daemon, second queue or additional authority over releases.
+
+| Responsibility | What to hand on |
+|---|---|
+| Discussion lead | Capture the user's exact decision, what it changes, and what to resume. Questions can be answered without changing priorities. |
+| Track check | Compare the agreed outcome with what shipped and what was actually observed. Select the next ready dependency, owner and proof. Keep blocked work visible. |
+| Worker | Take one bounded ticket with original words, dependencies, owned paths, things to preserve and a short acceptance check. Return the change, evidence and gaps. |
+| Fresh reviewer | Compare the result with the original ask and the track outcome. For a settlement also check the relationships its study names (ADR 0449). Pictures follow the closing rule (ADR 0521). |
+| Release coordinator | Schedule shared resources, integrate gated work and identify the build available for verification. |
+
+Independent ready work can proceed within existing worker limits. A discussion about a future family
+does not interrupt a gate repair. A direction to preserve the gate's exterior changes the repair's
+acceptance immediately. On return from a tangent, state the next action briefly and continue.
+A small change can have one observable success condition and one thing to preserve. Keep required
+review, verification and user decisions. Add checks in proportion to impact and uncertainty.
 
 ## Resume and delegate
 
@@ -40,24 +64,28 @@ It does not publish prompts or write to the board. The command uses the local or
 
 ## Fresh agents and models
 
-The user, 2026-11-28 ([ADR 0160](adr/0160-fresh-agents-and-models-by-job.md)); refines AGENTS.md principles 3 and 4. Each skill's
+[ADR 0507](adr/0507-fresh-agents-by-job-defined-once-as-typed-workers-loading-only-what-th.md) and
+[ADR 0455](adr/0455-work-runs-in-opus-subsessions-and-codex-only-makes-images.md) (the user, 2026-12-22): a main session holds its
+topic, the plan and the checks; the work runs in subsessions; for now Codex only makes images; DeepSeek and Sonnet workers take simpler bounded tasks, DeepSeek only after
+skill indemma-deepseek's price check ([ADR 0533](adr/0533-deepseek-runs-check-the-peak-price-first.md)). Refines
+AGENTS.md principles 3 and 4. Each skill's
 `Runs:` line says which row it is.
 
 | Job | Where it runs | Model |
 |---|---|---|
-| Short jobs that need this session's context: indemma-context-check, indemma-report, indemma-channel, indemma-cleanup, indemma-task-records, indemma-where-files-go, indemma-gate-and-hand-over, indemma-request-model, indemma-start-session, indemma-goals, indemma-roadmap, indemma-intake-requests, indemma-prioritize (a few tickets), indemma-apply-finds (the review), indemma-manage-assets (a catalogue update), indemma-live-play (when the user asks), indemma-take-pictures (the second machine's standing job) | this session | the session's |
+| Short jobs that need this session's context: indemma-context-check, indemma-report, indemma-channel, indemma-deepseek, indemma-cleanup, indemma-task-records, indemma-where-files-go, indemma-gate-and-hand-over, indemma-request-model, indemma-start-session, indemma-goals, indemma-roadmap, indemma-intake-requests, indemma-prioritize (a few tickets), indemma-apply-finds (the review), indemma-manage-assets (a catalogue update), indemma-live-play (when the user asks), indemma-take-pictures (the second machine's standing job) | this session | the session's |
 | The one builder's jobs: indemma-run-batch, indemma-found-and-bake, indemma-overnight, the indemma-verify-tickets capture, indemma-acceptance | the coordinator's own session; never delegated | the session's |
 | An independent judgement: the indemma-verify-tickets verifier (every picture against the user's words), a review, an adviser | a fresh agent given the evidence, not your conclusion | Opus, high effort; Fable for a call that would stop a ticket, a disputed room, or a special-place prompt before money is spent |
-| Briefed, checkable work: a whole-backlog prioritize pass, a large apply-finds, a map-edit batch, fix-models, blender, tripo-bodies, rig-and-animate, import-meshy-kit, place-assets, curate-rooms (a place's models), new-map-intake, profiling (a measured before/after), a known-cause test fix, records, mechanical edits | a fresh worker in its own worktree | Sonnet |
-| Unknown-cause diagnosis, cross-system refactors, bake code | a fresh worker (code and hand-over; the coordinator bakes) | Opus |
-| research | a fresh adviser for the design or review half; the counts and reads in this session | Fresh available reviewer, including Codex when it is the only model (ADR 0371). Check `tools/status.py capacity`. |
-| picture-batches, create-models: prompts and the look of pictures (the user takes part) | this session; a fresh Sonnet worker only for bulk mechanical steps | the session's / Sonnet |
+| Briefed, checkable work: a whole-backlog prioritize pass, a large apply-finds, a map-edit batch, fix-models, blender, tripo-bodies, rig-and-animate, import-meshy-kit, place-assets, curate-rooms (a place's models), new-map-intake, profiling (a measured before/after), a known-cause test fix, records, mechanical edits | a subsession in its own worktree; it may start quick Sonnet workers | Opus, medium effort |
+| Unknown-cause diagnosis, cross-system refactors, bake code | a subsession (code and hand-over; the coordinator bakes) | Opus, higher effort where it needs refinement |
+| research | a fresh adviser for the design or review half; the counts and reads in this session | A fresh available reviewer (ADR 0371), never Codex. Check `tools/status.py capacity`. |
+| picture-batches, create-models: prompts and the look of pictures (the user takes part) | this session; a Sonnet worker only for bulk mechanical steps; Codex renders the pictures | the session's / Sonnet |
 | Many reads by a model (readings, write-ups, gem studies) | the Batch API (`tools/claude_batch.py`), not agents; priced first | as the run's job.json |
 
 Rules for every row:
 - A fresh agent only for independent work or an outside view, never for a lookup a few commands answer.
-- Every launch names its model; Sonnet is the default.
-- At most two workers and one adviser at once ([how it is counted](#fresh-sub-sessions)), each on the goal's critical path; permission to use more CPU is no reason for more.
+- Every launch names its model and effort. A subsession gets one bounded job, hands over and ends.
+- Quick Sonnet workers do bounded reading and mechanical checks. Start only what the goal's critical path needs.
 - A worker that hits a usage limit or outgrows its brief commits WIP and a state note; a fresh worker continues from it, never a resume.
 - Brief like a peer: goal, what is ruled out, the files, acceptance and checks; ask for a compact result.
 - The coordinator may run a few independent
@@ -86,7 +114,7 @@ needs the quote, ADR 0201). Rules common to all roles are in AGENTS.md; a role's
 | Picture taker (board-driven, the machine that does not run the package) | renders the views it is given on the commit it is told; delivers pictures and sheets, not judged; small tool branches | judges, lands, uses the user's screen, runs a second Godot | lost its state to compactions and rebuilt it from the channel; missed orders by watching one direction; a watcher that expired unnoticed (all 2026-12-04) | indemma-take-pictures, indemma-channel |
 | Adviser (Fable or Opus, read only) | reads a complex fix, a new fact or a design before hand-over and reports blockers; decides a call that would stop a ticket | edits, lands; is given the conclusion to confirm | handed the author's verdict, it returns it confirmed; waiting for one blocked work (an unavailable adviser never blocks) | [Fresh agents and models](#fresh-agents-and-models) |
 
-A map-edit batch has its own split of these (map-edit coordinator, Sonnet workers, Opus verifier):
+A map-edit batch has its own split of these (map-edit coordinator, Opus subsessions, a fresh Opus verifier):
 [map-edit process](current/mapedit-process.md).
 
 **Modes.** Interactive, message-driven and overnight sessions use the same record and board.
@@ -110,9 +138,9 @@ whole capture batch with its sheets, bulk records.
   pictures and logs out of this context), never one per view, never beside another Godot;
 - work whose detail is the result: the one who judges reads the pictures or the diff itself, never an agent's summary.
 
-**The cap counts the project, not the session**: two workers and one adviser in all (the coordinator's 2026-11-14
-exception stays). A session other than the coordinator runs one sub-session at a time and names it in its
-acknowledgement; more is the coordinator's call. (Fable's reading of principle 3, 2026-12-04; the user has not yet said.)
+**How many**: the user set no number of subsessions on 2026-12-22. Open the few whose jobs are independent and need no
+merge with each other; more is the user's call. Quick Sonnet workers inside one are not counted (ADR 0455). Machine limits
+(Godot slots, memory, `machine.conf`) bound what all of them run.
 
 **A brief holds**, since the agent knows nothing else: the goal with the user's or the ticket's exact words; the base
 commit, worktree and branch; the paths it owns; what is ruled out; the rules it would otherwise break (no bake, no
@@ -151,7 +179,7 @@ live events and [the pipeline](tasks/pipeline.md) for the generated stage view.
 ## Small map edits in batches
 
 Command syntax and examples: [manual: map edits](manual/map-edits.md).
-Who does what, from the inbox to the coordinator's package (map-edit coordinator, Sonnet workers, Opus
+Who does what, from the inbox to the coordinator's package (map-edit coordinator, Opus subsessions, a fresh Opus
 verifier): [map-edit process](current/mapedit-process.md).
 
 Compatible small map edits are one batch: one worktree, one setup, one landing; each
@@ -172,7 +200,7 @@ edits, new rules or contracts and rebakes get their own scope.
    `space_dump` fixture and `room_fingerprint` against the base, arrows and ways in
    before and after, `found status` (whether a found refresh is needed; never writes
    found.json), off-screen captures before and after, and one `review.html` for the worker's own whole-room check.
-4. **Hand over.** Commit the layer and the specs, one `tools/quick_gate.sh` with the union of the tickets' smokes, hand
+4. **Hand over.** Commit the layer and the specs, one `tools/quick_gate.sh --landing` with the union of the tickets' smokes, hand
    over branch, SHA, gate line and the review page. The coordinator lands it in a package with one grouped changelog
    entry; a needed found refresh is done once by its designated writer at that point.
 5. **After the landing.** The tickets reach stage `shots`; the verifier judges them on off-screen pictures (skill
@@ -184,7 +212,7 @@ edits, new rules or contracts and rebakes get their own scope.
 - Never relink onto an existing asset-pack link (`docs/setup.md` has the pack steps). Avoid repeated forced imports or
   manually overwriting source import metadata.
 - Spatial shaders use `src/shared/world/shaders/colour_space.gdshaderinc`, `srgb_in()` and `to_output()`, and
-  `road_hash` rather than sine noise. Set vertex colours' sRGB flag in code-built materials.
+  `cell_hash()` (`hash_noise.gdshaderinc`) rather than sine noise. Set vertex colours' sRGB flag in code-built materials.
 - Cached green is only proof over recorded inputs (`tools/test_cache.py` lists what it excludes); use cold or uncached
   runs when those change. Exit 75 / NO SLOT is incomplete validation, never green.
 - Tests: prefer fixture checks for contracts and keep map-wide census for integration; a check by the clock is a

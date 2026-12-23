@@ -287,7 +287,7 @@ These controls replace the previous footer utility/stat text. Keep persistent mo
 
 Developer features are hidden by default behind an explicit menu switch. Convenient component-specific developer details may be reached through an extra click/menu action while the switch is on. Ordinary gameplay controls should not permanently show inspectors, parser traces, IDs beyond the requested room ID, capture/debug controls or editor actions.
 
-The existing Game → Developer menu and `MenuRegistry`/`KeyMap` gating provide the mechanism to reuse. Gating applies to developer shortcuts as well as visible menu entries. Palette/layout state remains shared with developer tools.
+Settings › Developer and `MenuRegistry`/`KeyMap` gating provide the mechanism to reuse. Gating applies to developer shortcuts as well as visible menu entries. Palette/layout state remains shared with developer tools.
 
 Define the top-level menu, window destinations and advanced tools in the [separate navigation specification](hud-navigation.md), currently an initial outline. A top-edge menubar revealed on pointer approach is a candidate, not a settled requirement. If adopted, it must stay open while a menu is active, support an explicit keyboard/button route and avoid activation during normal world interaction. Provide a visible small menu affordance or equivalent access when hidden; hover cannot be the sole route.
 
@@ -310,7 +310,7 @@ Reuse session models; keep layout controls from becoming a second parser or comm
 | `src/runtime/hud/effects_strip.gd`, `effect_bubbles.gd` | Single effect state presented as persistent slots and transient changes |
 | `src/runtime/features/console_panel.gd`, `transcript_filter.gd` | Retained stream/views, two log modes without tabs, resizable preview, reader state and shared draft |
 | `src/runtime/hud/floating_messages.gd`, `group_calls.gd`, `action_notice.gd` | Route existing tells/calls/notices through shared event identity |
-| `src/runtime/app/input_controller.gd`, `src/runtime/hud/key_map.gd`, `fight_keys.gd` | Explicit input contexts, one consumed event, profile-compatible dispatch |
+| `src/runtime/app/input_controller.gd`, `src/runtime/hud/input_bindings.gd`, `fight_keys.gd` | Explicit input contexts, one consumed event, profile-compatible dispatch |
 | `src/runtime/hud/action_buttons.gd`, `smart_panel.gd`, `quick_strip.gd`, `door_row.gd` | Reuse action execution; new layout and twelve-slot assignment |
 | `src/runtime/session/action_model.gd` | Existing capability/refusal/override model; no autonomous sends |
 | `src/runtime/app/session_controller.gd` | Keep the existing session ownership and command/login routing |

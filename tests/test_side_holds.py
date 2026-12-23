@@ -31,6 +31,23 @@ class HoldProofs(unittest.TestCase):
         self.assertTrue(hold_proofs.header_proof("unstated", {"kind": "closed", "closure_a": {"open_by": "waterfront"}}))
         self.assertFalse(hold_proofs.header_proof("unstated", {"kind": "closed", "closure_a": {}}))
 
+    def test_a_closed_side_a_gate_tower_stands_in_says_so_and_its_way_does_not(self):
+        import numpy as np
+
+        from bake.side_pieces import side_frames as sf
+        from bake.tools import taken_walls_census
+        kit = {"kit": "numenorean"}
+        shut = {"key": "1:east|", "a": "1", "dir_a": "east", "kind": "closed", "kit_a": kit}
+        gate = {"key": "1:north|2:south", "a": "1", "b": "2", "dir_a": "north", "dir_b": "south", "kind": "drawn", "exit_a": True, "exit_b": True}
+        result = {"held": {}, "pieces": {}}
+        head, rec = {"edges": [], "held": result["held"]}, {"edge": np.zeros(0, np.int64)}
+        self.assertEqual(taken_walls_census.unanswered({"edges": [shut, gate]}, head, rec), ["1:east|"])
+        for e in (shut, gate):
+            sf.state_tower(result, e["key"], e)
+        self.assertEqual(result["held"], {"1:east|": "gate_tower"})
+        self.assertEqual(taken_walls_census.unanswered({"edges": [shut, gate]}, head, rec), [])
+        self.assertEqual(sf.unproven_holds({}, [{"result": result}], [shut, gate]), {})
+
     def test_the_stages_and_the_census_proofs_are_theirs(self):
         for reason in ("mouth", "bridge", "model", "twin", "stretch", "miniature"):
             self.assertIsNone(hold_proofs.header_proof(reason, {"kind": "closed"}), reason)
@@ -160,6 +177,17 @@ class Stage(unittest.TestCase):
     def test_open_air_rooms_under_a_model_keep_the_hold(self):
         world = self.world({"top": "storey"}, {"top": "MOUNTAINS"})
         self.assertEqual(sm.model_unseen(world, {"key": "top:east|", "a": "top"}, world["over"]), [])
+
+    def test_an_open_sheds_side_with_no_wall_is_the_lands_and_keeps_the_hold(self):
+        world = self.world({"hut": "building"})
+        side = {"key": "hut:east|", "a": "hut", "dir_a": "east", "kind": "closed", "outdoors_a": True}
+        self.assertEqual(sm.model_unseen(world, side, world["over"]), [])
+        walled = dict(side, kit_a=tk.stone("building", "dwarven", roofed=True))
+        self.assertEqual(sm.model_unseen(world, walled, world["over"]), ["hut"])
+        roofed = {k: v for k, v in side.items() if k != "outdoors_a"}
+        self.assertEqual(sm.model_unseen(world, roofed, world["over"]), ["hut"])
+        far = {"key": "yard:west|hut:east", "a": "yard", "dir_a": "west", "b": "hut", "dir_b": "east", "kind": "closed", "outdoors_a": True}
+        self.assertEqual(sm.model_unseen(world, far, world["over"]), ["hut"])
 
     def test_a_twin_under_the_rooms_floor_is_laid_as_its_own(self):
         world = self.world({})

@@ -1,5 +1,5 @@
 """bake/water/water_verdict.py (water track S1): each rule's fault function on made-up grids, failing before and passing after, with no
-map numbers. The shipped land is held to the rules by the ratchet (tests/test_water_verdict_ratchet.py), not here."""
+map numbers. The shipped land's faults are counted by the verify, not here."""
 import os
 import sys
 import unittest

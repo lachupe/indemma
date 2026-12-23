@@ -69,9 +69,9 @@
 # aside to landing-lock.stale-<time> and logged. A lock without a pid (made by hand) is never removed: past 15 minutes it is
 # reported, and its owner is asked.
 #
-# Exit codes: 75 worktree not ready (tools/worktree_setup.sh --check; the setup ran once); 0 landed (or dry run done); 1 tests
-# failed; 2 lock not taken (or refused beside a live package, R2); 3 merge conflict (resolve it in the worktree, run again); 4 push refused or main kept moving;
-# 5 usage, state, ROLE not integrator (machine.conf), a refused gate record, CHANGELOG.md edited by the branch or a fresh data/world
+# Exit codes: 75 NO SLOT (a Godot of the import, the gate or the bake got no slot or no memory: neither pass nor failure, the slot's reason
+# is said, nothing is pushed, run it again); 0 landed (or dry run done); 1 tests failed; 2 lock not taken (or refused beside a live package, R2); 3 merge conflict (resolve it in the worktree, run again); 4 push refused or main kept moving;
+# 5 usage, state, the worktree is not ready (tools/worktree_setup.sh --check; the setup ran once), ROLE not integrator (machine.conf), a refused gate record, CHANGELOG.md edited by the branch or a fresh data/world
 # no release verify stamped (store_check.py world-pending 4); 1 also when tools/facts.py check or tools/store_check.py provenance (FIX.605) refuses the merge result; 6 under the disk
 # floor (DISK_FLOOR_GB: no landing worktree, no bake); 7 landed and pushed, but the shared checkout could not be brought along (its fast-forward or sync refused: the last lines say why and how to
 # finish; FIX.740). Each landing appends a line to
@@ -79,6 +79,7 @@
 # tried against a scratch bare repository.
 set -uo pipefail
 cd "$(dirname "$0")/.."
+land_began=$EPOCHSECONDS
 source tools/machine.sh   # the machine's settings: NICE, SCRATCH (TMPDIR), GATE_JOBS (tools/machine.sh)
 
 session="" tests="" full=0 notests=0 allfast=0 gate=0 show=0 wait_min=20 queue_wait_min=120 dry=0
@@ -142,6 +143,7 @@ fi
 common="$(cd "$(git rev-parse --git-common-dir)" && pwd)"
 main_checkout="$(dirname "$common")"
 source "$(dirname "${BASH_SOURCE[0]}")/lib/land_turns.sh"
+source "$(dirname "${BASH_SOURCE[0]}")/lib/conflict_resolvers.sh"
 
 after_package_until=""
 [[ -z "$after_package_min" ]] || after_package_until=$(( EPOCHSECONDS + after_package_min * 60 ))
@@ -189,6 +191,16 @@ keep_out_beside_a_package() {
     [[ "$1" != held ]] || queue_take "$2"
   done
 }
+look_ahead_stop() {
+  [[ -f bake/look_ahead.py ]] || return 0
+  python3 -m bake.look_ahead stop || echo "land.sh: the look-ahead of the last bake was not stopped (above)" >&2
+}
+disk_floor_held() {
+  source "$(dirname "${BASH_SOURCE[0]}")/lib/disk_floor.sh"
+  disk_floor_ok "$@" 2>/dev/null && return 0
+  look_ahead_stop
+  disk_floor_ok "$@"
+}
 keep_out_beside_a_package before
 # --sha=SHA --name=NAME (FIX.789): the landing worktree is made here, AFTER this landing is first in the queue and the disk
 # floor holds, never by the caller while it waits (2026-12-01 00:41: each queued landing held a 4-7 GB synced worktree and the
@@ -199,8 +211,7 @@ if [[ -n "$land_sha$land_name" ]]; then
   exec 9>>"$common/landing-queue.lock"
   queue_take " (no worktree made yet)"
   keep_out_beside_a_package held " (no worktree made yet)"
-  source "$(dirname "${BASH_SOURCE[0]}")/lib/disk_floor.sh"
-  disk_floor_ok "$main_checkout" "the landing worktree for $land_name" || exit 6
+  disk_floor_held "$main_checkout" "the landing worktree for $land_name" || exit 6
   land_wt="$(dirname "$main_checkout")/$(basename "$main_checkout")-$land_name-landing"
   git -C "$main_checkout" fetch -q "$remote" 2>/dev/null
   if [[ ! -d "$land_wt" ]]; then
@@ -289,6 +300,20 @@ lock="$common/landing-lock"
 log="$common/landing.log"
 mine=0
 note() { echo "land.sh: $*"; }
+no_slot() {
+  local refused; refused="$(tools/godot_slot.sh "--refusal=$land_began" 2>/dev/null)"
+  refused="${refused#*$'\t'}"
+  note "NO SLOT ($1; neither pass nor failure, nothing pushed): ${refused:-the slots left no reason (godot-slots/refused.log)}" >&2
+  exit 75
+}
+stop_on() {
+  case "$1" in
+    0) return 0 ;;
+    75) no_slot "$2" ;;
+    5) note "$2 did not run: refused or the worktree is not ready (above); nothing pushed" >&2; exit 5 ;;
+    *) note "$3" >&2; exit 1 ;;
+  esac
+}
 
 # --- The MMapper half (AGT.12) -------------------------------------------------------------------------------------
 mm_repo="${MMAPPER_REPO:-$(dirname "$main_checkout")/MMapper}"
@@ -458,6 +483,7 @@ if [[ "${LAND_QUEUE_HELD:-}" != 1 ]]; then
 fi
 echo "$session $(date '+%Y-%m-%d %H:%M') $branch (land.sh pid $$)" > "$common/landing-queue.owner"
 note "first in the landing queue"
+(( dry || (notests && ! bake) )) || look_ahead_stop
 # Everything this landing starts gets Godot slots and its probe even while a package is live (tools/godot_slot.sh,
 # bake/release.sh): a package waits behind the queue's holder, so holding the holder back deadlocked the two (2026-11-16).
 export LANDING_QUEUE_HELD=1
@@ -502,21 +528,10 @@ absorb_records() {
   [[ -e "$(git rev-parse --git-dir)/MERGE_HEAD" ]] || git commit -q --amend --no-edit
 }
 finish_conflicted_merge() {
-  local git_dir unmerged; git_dir="$(git rev-parse --git-dir)"
+  local git_dir unmerged line; git_dir="$(git rev-parse --git-dir)"
   [[ -e "$git_dir/MERGE_HEAD" ]] || return 1
   absorb_records HEAD MERGE_HEAD || return 1
-  if git diff --name-only --diff-filter=U | grep -q -x -E 'tests/architecture_(allowlist\.json|smoke\.gd)'; then
-    python3 tools/merge_allowlist.py \
-      && git add -- tests/architecture_allowlist.json tests/architecture_smoke.gd && note "architecture allowlist merged by tools/merge_allowlist.py"
-  fi
-  # The fact registry merges by row and its architecture page is regenerated from it (tools/facts.py merge, as
-  # land_package.sh does; FIX.854: every parallel landing that added a row stopped here with exit 3). The same row
-  # changed differently on both sides stays a conflict.
-  if git diff --name-only --diff-filter=U | grep -q -x -E 'docs/contracts/facts\.json|docs/architecture/where-things-are-decided\.md'; then
-    python3 tools/facts.py merge > /dev/null \
-      && git add -- docs/contracts/facts.json docs/architecture/where-things-are-decided.md \
-      && note "fact registry merged by row, its page regenerated (tools/facts.py merge)"
-  fi
+  while IFS= read -r line; do note "$line"; done < <(resolve_script_conflicts)
   unmerged="$(git diff --name-only --diff-filter=U)"
   [[ -z "$unmerged" ]] || return 1
   git commit -q --no-edit && note "conflicts in the architecture allowlist or the fact registry resolved by script"
@@ -537,8 +552,8 @@ check_merge() {
     python3 tools/facts.py check >&2 || { note "tools/facts.py check refused the merge result (above); nothing pushed" >&2; return 1; }
   fi
   if [[ -f data/asset-provenance.json ]] \
-      && git diff --name-only "${base:-HEAD}" HEAD | grep -q -E '^data/(asset-provenance|store)\.json$|^assets/'; then
-    python3 tools/store_check.py provenance >&2 || { note "a recorded provenance hash is not the installed file's (above; FIX.605): push the pack or tools/store.sh provenance --record; nothing pushed" >&2; return 1; }
+      && git diff --name-only "${base:-HEAD}" HEAD | grep -q -E '^data/(asset-provenance|store|house_kit/materials)\.json$|^assets/'; then
+    python3 tools/store_check.py provenance >&2 || { note "a recorded hash is not the installed file's, or the house layers are not the recorded pack's (above; FIX.605): push the pack or tools/store.sh provenance --record; nothing pushed" >&2; return 1; }
   fi
 }
 
@@ -572,10 +587,10 @@ run_tests() {
   elif (( gate )); then quick_gate "$1"
   elif (( ! notests )); then
     if (( allfast )); then
-      tests/run_all.sh --tier=fast 8>&- 9>&- || return 1
+      tests/run_all.sh --tier=fast 8>&- 9>&- || return
     else
       pick "$1" || return 1
-      tests/run_all.sh ${picked//,/ } 8>&- 9>&- || return 1
+      tests/run_all.sh ${picked//,/ } 8>&- 9>&- || return
     fi
     [[ -z "$tests" ]] || tests/run_all.sh ${tests//,/ } 8>&- 9>&-
   fi
@@ -606,10 +621,19 @@ for round in 1 2 3; do
     python3 tools/preflight.py map-lineage 8>&- 9>&- || { note "map lineage check failed; nothing baked or pushed" >&2; exit 1; }
   fi
   check_merge || exit 1
+  regen_said="$(regenerate_shared_lists "$common/regenerate.log")" && regen_rc=0 || regen_rc=$?
+  if (( regen_rc != 0 )); then
+    note "regenerating the shared lists failed: $regen_said (regenerate.log in the git common dir); nothing pushed" >&2; exit 1
+  fi
+  [[ -z "$regen_said" ]] || note "$regen_said"
   # What the merge brought in (store packs, native sources, assets) is not here yet, and a test that loads one fails
   # (space_model_smoke on the lighthouse .glb, 2026-10-05; the verifier's store.json-only commits, 2026-10-24): one call
   # pulls, restores and imports what the diff needs (tools/sync_checkout.sh owns the rule).
-  tools/sync_checkout.sh "--from=$before_merge" || { note "tools/sync_checkout.sh did not finish (above): the tests below may fail for that reason" >&2; }
+  tools/sync_checkout.sh "--from=$before_merge"; synced=$?
+  if (( synced == 75 )); then
+    git reset -q --hard "$before_merge"
+    no_slot "the import of what the merge brought; the merge is taken back, so the next run imports it"
+  elif (( synced )); then note "tools/sync_checkout.sh did not finish (above): the tests below may fail for that reason" >&2; fi
   mapfile -t touched < <(git diff --name-only "$base"...HEAD)
   if (( ${#touched[@]} )) && [[ -x tools/claim.sh ]] && ! tools/claim.sh --check "${touched[@]}"; then
     note "the files above are claimed by another session: make sure it knows (tools/status.py say) before this lands" >&2
@@ -643,14 +667,15 @@ for round in 1 2 3; do
     elif (( ! bake )); then
       note "this landing needs a bake: ${stale%%$'\n'*}; run it again with --bake (nothing pushed)" >&2; exit 5
     else
-      GATE_PHASE=before run_tests "$base" || { note "tests failed ($result) before the bake; nothing baked, nothing pushed" >&2; exit 1; }
+      GATE_PHASE=before run_tests "$base"
+      stop_on "$?" "$result before the bake" "tests failed ($result) before the bake; nothing baked, nothing pushed"
       gated_before_bake=1
       push_args="--take-mine --only=world"
       release_args=(--run ${bake_resume:+"--resume=$bake_resume"} ${bake_from:+"--from=$bake_from"} ${bake_manual:+"$bake_manual"} ${bake_record:+"--kept-record=$bake_record"})
       note "a bake is needed (${stale%%$'\n'*}): bake/release.sh ${release_args[*]}"
-      source "$(dirname "${BASH_SOURCE[0]}")/lib/disk_floor.sh"
-      disk_floor_ok "$PWD" "the release bake for $branch" || exit 6
+      disk_floor_held "$PWD" "the release bake for $branch" || exit 6
       RELEASE_PUSH_ARGS="$push_args" bake/release.sh "${release_args[@]}" 8>&- 9>&-; baked=$?
+      (( baked != 75 )) || no_slot "the release bake; the kept run is named above"
       (( baked == 0 )) || { note "the release bake failed (above; a kept run is named there); nothing pushed" >&2; exit 1; }
       bake_resume="" bake_from="" bake_manual=""
       made_by="Release bake for the landing of $branch (world, store push)"
@@ -668,16 +693,23 @@ for round in 1 2 3; do
   # full rerun every round never got to land (2026-10-01).
   if (( round == 1 )); then
     # after a bake only the tests that read the baked world (GATE_PHASE=after); the others ran before it, once
-    if (( ${gated_before_bake:-0} )); then GATE_PHASE=after run_tests "$base" || { note "the tests that read the baked world failed ($result); nothing pushed" >&2; exit 1; }
-    else run_tests "$base" || { note "tests failed ($result); nothing pushed" >&2; exit 1; }; fi
+    if (( ${gated_before_bake:-0} )); then
+      GATE_PHASE=after run_tests "$base"
+      stop_on "$?" "$result after the bake" "the tests that read the baked world failed ($result); nothing pushed"
+    else
+      run_tests "$base"
+      stop_on "$?" "$result" "tests failed ($result); nothing pushed"
+    fi
   elif (( gate )); then
-    quick_gate "$base" || { note "the quick gate failed after merging the moved main; nothing pushed" >&2; exit 1; }
+    quick_gate "$base"
+    stop_on "$?" "the quick gate on the moved main" "the quick gate failed after merging the moved main; nothing pushed"
   elif (( ! notests )); then
     if (( allfast )); then
-      tests/run_all.sh --tier=fast 8>&- 9>&- || { note "fast tier failed after merging the moved main; nothing pushed" >&2; exit 1; }
+      tests/run_all.sh --tier=fast 8>&- 9>&-
+      stop_on "$?" "the fast tier on the moved main" "fast tier failed after merging the moved main; nothing pushed"
     else
-      pick "$base" && tests/run_all.sh ${picked//,/ } 8>&- 9>&- \
-        || { note "picked tests failed after merging the moved main; nothing pushed" >&2; exit 1; }
+      pick "$base" && tests/run_all.sh ${picked//,/ } 8>&- 9>&-
+      stop_on "$?" "the picked tests on the moved main" "picked tests failed after merging the moved main; nothing pushed"
     fi
   fi
   if (( dry )); then note "dry run: merged $remote/main and passed $result; stopping before the lock"; exit 0; fi
@@ -693,6 +725,8 @@ for round in 1 2 3; do
     # every few minutes on 2026-10-01 by such commits, and code landings starved (the performance session's idea).
     # Likewise when main's new commits touch none of this branch's files (a hand landing past the queue).
     mapfile -t main_moved < <(git diff --name-only "$base" "$moved")
+    moved_code=0
+    ! printf '%s\n' "${main_moved[@]}" | grep -q -v -E '(\.md$|^docs/)' || moved_code=1
     overlap="$(comm -12 <(printf '%s\n' "${main_moved[@]}" | sort -u) <(printf '%s\n' "${touched[@]}" | sort -u))"
     if ! printf '%s\n' "${main_moved[@]}" | grep -q -v -E '(\.md$|^docs/)' || [[ -z "$overlap" ]]; then
       pre_moved_merge="$(git rev-parse HEAD)"
@@ -703,22 +737,33 @@ for round in 1 2 3; do
         # A refusal of the records or of the fact registry on the merge result (main brought rows while the tests ran) is a
         # refusal, not a conflict: nothing is pushed and the branch goes back to what was tested.
         check_merge || { git reset -q --hard "$pre_moved_merge"; release; exit 1; }
+        pre_regen="$(git rev-parse HEAD)"
+        regen_said="$(regenerate_shared_lists "$common/regenerate.log")" && regen_rc=0 || regen_rc=$?
+        if (( regen_rc != 0 )); then
+          git reset -q --hard "$pre_moved_merge"; note "regenerating the shared lists failed on the moved main: $regen_said; nothing pushed" >&2; release; exit 1
+        fi
+        again=()
+        [[ "$(git rev-parse HEAD)" == "$pre_regen" ]] || again+=("the lists were stale after the moved main merged")
         # Not text: what main brought may be a bake input this branch does not touch (the Codex review, 2026-11-28). The planner
         # answers on the actual merge result; stale there means the tested world is not this tree's: plan again next round.
         if printf '%s\n' "${main_moved[@]}" | grep -q -v -E '(\.md$|^docs/)' && [[ -f bake/needs.py ]] \
             && ! python3 -m bake.needs "${stale_map[@]}" > /dev/null 2>&1; then
-          note "main moved by a bake input while the tests ran (bake/needs.py on the merge result): planning again"
-          git reset -q --hard "$pre_moved_merge"; release; replan=1; continue
+          again+=("main moved by a bake input while the tests ran (bake/needs.py on the merge result)"); replan=1
+        fi
+        if (( ${#again[@]} )); then
+          note "${again[*]}: going round again"
+          git reset -q --hard "$pre_moved_merge"; release; continue
         fi
         if printf '%s\n' "${main_moved[@]}" | grep -q -v -E '(\.md$|^docs/)'; then result="$result, not retested after main moved by other files"; fi
         note "main moved by text or by files this branch does not touch; merged under the lock without another test round"
       else
         note "main moved by text only, but the merge conflicts; merging again" >&2
-        git merge --abort 2>/dev/null; release; continue
+        git merge --abort 2>/dev/null; release; replan=$(( replan || moved_code )); continue
       fi
     else
       note "main moved while the tests ran; merging again"
       release
+      replan=$(( replan || moved_code ))
       continue
     fi
   fi

@@ -23,6 +23,13 @@ def set_kinds(spec, roofed, key, flag):
     return out
 
 
+def deals_in(sets, room, kind):
+    """Whether a game flag of the room brings `kind` with its furniture set: the room sells it."""
+    present = {'mob:' + f for f in room.get('mob', ())} | {'load:' + f for f in room.get('load', ())}
+    slots = (slot for flag in present & set(sets) for field in ('kinds', 'indoor', 'outdoor') for slot in sets[flag].get(field) or ())
+    return any(kind in (slot if isinstance(slot, list) else [slot]) for slot in slots)
+
+
 def room_sets(sets, room, key, have, place, suppress, owned, roofed):
     """Counter((flag, why)) of the set kinds not added to one room; `place(flag, kind, look)` places each other kind and says whether it
     stood. sets: the registry's flag_sets; room: the MMapper room (mob, load); have: the kinds the room already has (the reading's);

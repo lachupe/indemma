@@ -26,6 +26,7 @@ extends SceneTree
 
 const MapReportTool = preload("res://tools/map_report.gd")
 const HeadlessWorld = preload("res://tools/lib/headless_world.gd")
+const SpaceRoots = preload("res://tools/lib/space_roots.gd")
 
 ## A front within this of the side line (units) stands on it.
 const EDGE: float = 1.0
@@ -88,18 +89,11 @@ static func measure(tree: SceneTree, catalogue: MapCatalogue, overlay: MapOverla
 			if not why.is_empty():
 				skipped[why] = int(skipped.get(why, 0)) + 1
 				continue
-			var made := LocalSpaceRoot.new()
-			tree.root.add_child(made)
-			if bool(portal["front"]):
-				made.configure(catalogue, overlay, id, buildings, Vector3i.ZERO, layout.frame_of(room))
-				made.follow("")
-			else:
-				made.configure_portal(catalogue, overlay, portal, buildings, Vector3i.ZERO, layout.frame_of(room))
+			var made: LocalSpaceRoot = SpaceRoots.build_space(tree.root, catalogue, overlay, buildings, id, layout.frame_of(room)) \
+				if bool(portal["front"]) else SpaceRoots.build_portal(tree.root, catalogue, overlay, buildings, portal, layout.frame_of(room))
 			var edge: Dictionary = BakedEdges.portal_on(catalogue, room, dir, str(id))
 			var piece: String = str(edge.get("piece", ""))
 			var shown: PortalIcon = made.icon
-			if piece == "town" and made.get_node_or_null("CityGate") is PortalIcon:
-				shown = made.get_node_or_null("CityGate") as PortalIcon
 			var row: Dictionary = {"key": "%s %s" % [room, dir], "space": str(id), "room": room, "dir": dir, "kind": "front" if bool(portal["front"]) else "side",
 				"name": str(catalogue.rooms[room].get("name", "")), "by": str(portal.get("by", "")), "piece": piece, "mouth": str(edge.get("mouth", "")),
 				"footprint_by": str(record.get("footprint_by", "")) if bool(portal["front"]) else "", "inside": bool(record.get("inside", false)) if bool(portal["front"]) else bool(portal.get("inside", false)),

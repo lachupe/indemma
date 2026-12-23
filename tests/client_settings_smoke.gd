@@ -17,6 +17,10 @@ func typed(line: String) -> void:
 func row_named(dialog: KeysDialog, named: String) -> int:
 	return dialog.shown.find_custom(func(row: Array) -> bool: return str(row[0]) == named)
 
+func file_words(dialog: KeysDialog, id: String) -> String:
+	var at: int = dialog.file_ids.find(id)
+	return dialog.file_picker.get_item_text(at) if at >= 0 else ""
+
 func run() -> void:
 	app = load("res://scenes/world.tscn").instantiate()
 	app.auto_load = false
@@ -67,8 +71,7 @@ func run() -> void:
 	check(row_named(dialog, "cr") < 0 and dialog.shown.all(func(row: Array) -> bool: return str(row[3]).begins_with("character")),
 		"the character's filter shows its rows only")
 	dialog.set_layer_filter("all")
-	check(dialog.layer_buttons["char"].text.to_lower() == "tester" and not dialog.layer_buttons["char"].disabled,
-		"the character's filter is named after it: %s" % dialog.layer_buttons["char"].text)
+	check(file_words(dialog, "char").to_lower() == "tester", "the character's file is named after it: %s" % file_words(dialog, "char"))
 
 	dialog.new_entry()
 	dialog.input_field.text = "prep"
@@ -161,18 +164,75 @@ func run() -> void:
 	app.commands.docs_dialog.apply_import()
 	await settle()
 	check(app.commands.engine.alias_of("aiheal") == "cast 'cure light'" and IoQueue.has_file(app.commands.engine.core.path + ".bak"),
-		"Apply & Reload writes .bak backup, writes core.txt, and reloads rules")
+		"Import writes .bak backup, writes core.txt, and reloads rules")
 	app.commands.docs_dialog.import_input.text = "```core.txt\n#if {1} {\nsay bad\n```\n"
 	app.commands.docs_dialog.update_import_preview()
-	check(app.commands.docs_dialog.import_apply.disabled and app.commands.docs_dialog.import_summary.text.contains("errors"),
-		"Import AI Reply rejects syntax errors and reports error count: %s" % app.commands.docs_dialog.import_summary.text)
+	check(app.commands.docs_dialog.import_apply.disabled and app.commands.docs_dialog.import_summary.text.contains("2 left out")
+		and app.commands.docs_dialog.left_out.text.contains("never closed"),
+		"a file with no line that can be read is not imported, and its line is listed: %s" % app.commands.docs_dialog.left_out.text)
 	app.commands.docs_dialog.close()
 	app.commands.load_rules("offline-1", "Bereg")
 	dialog.open()
 	await settle()
-	check(dialog.layer_buttons["char"].text == "Bereg" and dialog.layer_picker.get_item_text(1) == "Bereg"
+	check(file_words(dialog, "char") == "Bereg" and dialog.layer_picker.get_item_text(1) == "Bereg"
 		and not dialog.syntax_label.text.contains("offline-1"),
-		"offline character shows display name Bereg instead of offline-1: %s / %s" % [dialog.layer_buttons["char"].text, dialog.syntax_label.text])
+		"offline character shows display name Bereg instead of offline-1: %s / %s" % [file_words(dialog, "char"), dialog.syntax_label.text])
+	var core_path: String = ConfigTree.core_path(ROOT)
+	typed("#bind -core F9=look")
+	await settle()
+	var bound: String = ConfigTree.text_at(core_path)
+	app.commands.reset_bindings()
+	check(app.commands.engine.core.bindings.is_empty() and not ConfigTree.text_at(core_path).contains("#bind ")
+		and ConfigTree.text_at(CharConfigCopy.backup_path(core_path)) == bound, "Reset bindings keeps the file before as .bak")
+	typed("#bind -core F9=look")
+	await settle()
+	DirAccess.remove_absolute(CharConfigCopy.backup_path(core_path))
+	DirAccess.make_dir_recursive_absolute(CharConfigCopy.backup_path(core_path).path_join("in the way"))
+	var told: Array[String] = []
+	app.commands.reset_bindings(func(words: String) -> void: told.append(words))
+	check(told.size() == 1 and told[0].contains("Nothing was reset") and app.commands.engine.core.bindings.has("play|F9")
+		and ConfigTree.text_at(core_path).contains("#bind F9=look"), "and resets nothing where it cannot")
+	var queue: IoQueue = IoQueue.install(root)
+	var read_again: Array[String] = []
+	app.commands.engine.said.connect(func(words: String, _bad: bool) -> void:
+		if words.begins_with("Rules read again"):
+			read_again.append(words))
+	app.commands.run_typed("#alias -core waits=look")
+	app.commands.reload()
+	app.commands.reload(true)
+	check(app.commands.engine.tree.saving() and read_again.is_empty(), "a reload waits for the save before it")
+	queue.flush_and_wait()
+	await settle()
+	check(read_again.size() == 1 and app.commands.engine.core.aliases.has("waits"), "and still says so when a silent one waited first: %s" % [read_again])
+	DirAccess.remove_absolute(CharConfigCopy.backup_path(core_path).path_join("in the way"))
+	DirAccess.remove_absolute(CharConfigCopy.backup_path(core_path))
+	told.clear()
+	app.commands.reset_bindings(func(words: String) -> void: told.append(words))
+	app.commands.run_typed("#bind -core F10=score")
+	for _step: int in range(2):
+		queue.flush_and_wait()
+		await settle()
+	var left: Dictionary = app.commands.engine.core.bindings
+	check(told.size() == 1 and told[0].contains("core.txt.bak") and not left.has("play|F9"), "a reset names the files it kept: %s" % [told])
+	check(left.get("play|F10", "") == "score" and ConfigTree.text_at(core_path).contains("#bind F10=score")
+		and not ConfigTree.text_at(CharConfigCopy.backup_path(core_path)).contains("F10"),
+		"a key bound while the files are kept is not in them, so it stays: %s" % [left])
+	queue.close()
+	for path: String in [core_path, ConfigTree.character_path(ROOT, app.commands.engine.character.character)]:
+		DirAccess.remove_absolute(path)
+	told.clear()
+	app.commands.reset_bindings(func(words: String) -> void: told.append(words))
+	check(told.size() == 1 and told[0].contains("there was no file to keep") and not told[0].contains(".bak"), "with no file there, none is said to be kept: %s" % [told])
+	typed("#window setup on")
+	var setup: SetupDialog = app.commands.setup_dialog
+	check(setup != null and setup.visible, "#window setup opens the setup page")
+	setup.page.starter.select(ConfigTree.template_classes().find("warrior") + 1)
+	setup.page.use_button.pressed.emit()
+	if setup.question.visible:
+		setup.replace_button.pressed.emit()
+	await settle()
+	check_eq(app.commands.engine.binding("play", "F2"), "bash", "the starter's keys work at once: %s" % setup.page.status.text)
+	setup.close()
 	settings.close()
 	app.queue_free()
 	await settle(2)

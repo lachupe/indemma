@@ -2,15 +2,15 @@ class_name CanopyStand
 extends RefCounted
 
 const TRUNKS := {Canopy.CLOSED: Vector2i(10, 14), Canopy.SHADED: Vector2i(8, 10)}
-const TALL := {Canopy.CLOSED: Vector2(9.0, 13.0), Canopy.SHADED: Vector2(8.0, 12.0)}
-const LONE_TALL := Vector2(11.0, 14.0)
+const GROWTH := {Canopy.CLOSED: "wood", Canopy.SHADED: "shaded_wood"}
+const LONE_GROWTH: String = "lone"
 const DEAD_SHARE: float = 0.10
 
 static func dress(groups: Dictionary[String, Array], site: DressingSite, rng: RandomNumberGenerator, tier: StringName) -> void:
 	if tier == Canopy.LONE:
 		dress_lone(groups, site, rng)
 		return
-	var tall: Vector2 = TALL[tier]
+	var growth: String = GROWTH[tier]
 	var count: Vector2i = TRUNKS[tier]
 	var variant: int = clampi(site.variant, 0, NatureKit.FOREST_TREES.size() - 1)
 	var species: Array = NatureKit.trial_trees(site.id, variant, NatureKit.TREES[NatureKit.FOREST_TREES[variant]], site.mood, site.region, site.species)
@@ -36,7 +36,7 @@ static func dress(groups: Dictionary[String, Array], site: DressingSite, rng: Ra
 		var point: Vector3 = edges[i] if i < edges.size() else spots[i - edges.size()]
 		if KeptClear.in_wells(site.wells, point, 0.6):
 			continue
-		var height: float = rng.randf_range(tall.x, tall.y)
+		var height: float = TreeHeights.draw(growth, rng)
 		var stands: bool = false
 		if rng.randf() < dead:
 			stands = TerrainPlacing.stand_dead(groups, site, point, height * rng.randf_range(0.6, 0.8), rng.randf_range(0.0, TAU))
@@ -76,7 +76,7 @@ static func dress_lone(groups: Dictionary[String, Array], site: DressingSite, rn
 		if KeptClear.in_wells(site.wells, place, 0.6):
 			continue
 		var kind: String = str(species[rng.randi() % species.size()])
-		if TerrainPlacing.stand_tall(groups, site, kind, place, rng.randf_range(LONE_TALL.x, LONE_TALL.y), rng.randf_range(0.0, TAU)):
+		if TerrainPlacing.stand_tall(groups, site, kind, place, TreeHeights.draw(LONE_GROWTH, rng), rng.randf_range(0.0, TAU)):
 			stood += 1
 
 const NAMED_DROP: float = 1.0
@@ -88,13 +88,14 @@ static func stand_named(groups: Dictionary[String, Array], site: DressingSite, p
 		tries.append(corner * 6.0)
 	var ground: Callable = site.ground
 	var floor_: float = float(ground.call(Vector3.ZERO))
+	var tall: float = TreeHeights.most(LONE_GROWTH)
 	var best: Vector3 = Vector3.INF
 	var best_drop: float = INF
 	for place: Vector3 in tries:
 		if KeptClear.in_wells(site.wells, place, 0.6):
 			continue
 		var trial: Dictionary[String, Array] = {}
-		TerrainPlacing.stand_tall(trial, site, kind, place, LONE_TALL.y, yaw)
+		TerrainPlacing.stand_tall(trial, site, kind, place, tall, yaw)
 		site.keep_outs.apply(trial, site.light)
 		if (trial.get(kind, []) as Array).is_empty():
 			continue
@@ -107,7 +108,7 @@ static func stand_named(groups: Dictionary[String, Array], site: DressingSite, p
 	if best == Vector3.INF:
 		return
 	var before: int = (groups.get(kind, []) as Array).size()
-	if TerrainPlacing.stand_tall(groups, site, kind, best, LONE_TALL.y, yaw):
+	if TerrainPlacing.stand_tall(groups, site, kind, best, tall, yaw):
 		site.counted.append_array((groups[kind] as Array).slice(before))
 
 static func closed_sides(catalogue: MapCatalogue, id: String, knowledge: WayKnowledge) -> Array[int]:

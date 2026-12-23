@@ -1,8 +1,8 @@
-# tier: map
+# tier: fast
 extends "res://tests/test_support.gd"
 
 const Census = preload("res://tools/warm_kinds_census.gd")
-const RATCHET: String = "res://tests/unheld_kinds_ratchet.json"
+var fixture: String = ""
 
 var failed: bool = false
 
@@ -12,10 +12,11 @@ func _initialize() -> void:
 
 
 func run() -> void:
+	fixture = test_path("warm_kinds_fixture")
 	var census := Census.new()
 	var text: String = census.held_set(root, Census.shipped_of(Census.WALK), Census.walks_shipped())
-	if FileAccess.get_file_as_string(ShaderWarmup.SHIPPED) != text:
-		print("warm_kinds_smoke: STALE: data/render/warm_kinds.json is behind the figures and catalogues (%s): run tools/warm_kinds.sh and commit it" % census.counts())
+	check(FileAccess.get_file_as_string(ShaderWarmup.SHIPPED) == text,
+		"data/render/warm_kinds.json is what the figures, catalogues and owners give (%s): else run tools/warm_kinds.sh and commit it" % census.counts())
 	check(census.dropped.is_empty(), "every held kind can be made: %s" % ", ".join(census.dropped))
 	check(census.needs_dropped.is_empty(), "every need names a shader: %s" % ", ".join(census.needs_dropped))
 	check(not census.owners.is_empty(), "the owners that draw outside the figures and catalogues are asked (%s)" % Census.ASK)
@@ -30,18 +31,21 @@ func run() -> void:
 			stale.append(id)
 	check(stale.is_empty(), "the shipped file carries the needs each owner gives: %s" % ", ".join(stale))
 	var unheld: PackedStringArray = census.shader_files_unheld()
-	var most: int = int((JsonFile.read(RATCHET) as Dictionary).get("shader_files_on_no_format", 0))
-	if unheld.size() > most:
-		print("warm_kinds_smoke: WARNING: %d spatial shader files held on no format, more than %d (%s): %s" % [unheld.size(), most, RATCHET,
-			", ".join(unheld)])
+	check(unheld.is_empty(), "every spatial shader file under %s is held on a format: an owner that draws it answers %s with its piece: %s"
+		% [ShaderCatalogue.UNDER, Census.ASK, ", ".join(unheld)])
+	var unwarmed: PackedStringArray = census.shader_files_unwarmed()
+	check(unwarmed.is_empty(), "every shader file of another mode under %s has an owner whose %s says how it is warmed: %s"
+		% [ShaderCatalogue.UNDER, Census.ASK, ", ".join(unwarmed)])
+	gate_on_a_tree()
 	walks_expire()
 	walk_alone_named()
+	bare_carries_nothing()
 	print("warm_kinds_smoke: ", "FAILED" if failed else "passed")
 	end_test(1 if failed else 0)
 
 
 func walks_expire() -> void:
-	var shader: String = WarmMaterials.shader_paths()[0]
+	var shader: String = ShaderCatalogue.spatial()[0]
 	var stays: Dictionary = {"m": shader, "f": Mesh.ARRAY_FORMAT_VERTEX, "p": Mesh.PRIMITIVE_POINTS, "i": false}
 	var leaves: Dictionary = {"m": shader, "f": Mesh.ARRAY_FORMAT_VERTEX | Mesh.ARRAY_FORMAT_TEX_UV2, "p": Mesh.PRIMITIVE_POINTS, "i": false}
 	var held: Array[Dictionary] = Census.walked_again([], [stays, leaves], 1)
@@ -65,3 +69,71 @@ func walk_alone_named() -> void:
 	census.found.assign({"a": {"m": "walked", "s": Census.WALK}, "b": {"m": "owned", "s": Census.CATALOGUE},
 		"c": {"m": "owned", "s": Census.WALK}, "d": {"m": "worn", "s": Census.FIGURE}})
 	check(census.walk_only() == PackedStringArray(["walked"]), "a material only the walk holds is named, one an owner also draws is not")
+
+
+func bare_carries_nothing() -> void:
+	var files: Array[String] = ShaderCatalogue.spatial()
+	var plain: int = Mesh.ARRAY_FORMAT_VERTEX | Mesh.ARRAY_FORMAT_NORMAL | Mesh.ARRAY_FORMAT_TANGENT  # the engine adds tangents to normals
+	var coloured: int = plain | Mesh.ARRAY_FORMAT_COLOR
+	var shared: int = plain | Mesh.ARRAY_FORMAT_TEX_UV
+	for bare_first: bool in [true, false]:
+		var census := Census.new()
+		census.root = root
+		census.warm = ShaderWarmup.new()
+		var alone: MeshInstance3D = owned_piece(files[0], plain)
+		var drawn: MeshInstance3D = owned_piece(files[1], coloured)
+		var twice: Array[MeshInstance3D] = [owned_piece(files[0], shared), owned_piece(files[0], shared)]
+		var bare_format: int = int(census.warm.kinds_of(alone)[0]["f"])
+		var wanted: Array[int] = [int(census.warm.kinds_of(drawn)[0]["f"]), int(census.warm.kinds_of(twice[0])[0]["f"])]
+		wanted.sort()
+		census.read_entry(get_script(), {"piece": alone, "bare": true})
+		census.read_entry(get_script(), {"piece": drawn})
+		var both: Array[Dictionary] = [{"piece": twice[0], "bare": true}, {"piece": twice[1]}]
+		if not bare_first:
+			both.reverse()
+		for entry: Dictionary in both:
+			census.read_entry(get_script(), entry)
+		census.read_entry(get_script(), {"material": MaterialLibrary.shaded(load(files[2]) as Shader), "on": [Census.CATALOGUE]})
+		census.put_over()
+		var formats: Array[int] = []
+		for key: String in census.found:
+			if str(census.found[key]["m"]) == files[2]:
+				formats.append(int(census.found[key]["f"]))
+		formats.sort()
+		check(formats == wanted and not formats.has(bare_format),
+			"an over on the catalogues rides the formats a piece not marked bare draws, whichever owner came first (bare first: %s): %s" % [bare_first, formats])
+		census.warm.free()
+
+
+func owned_piece(shader: String, format: int) -> MeshInstance3D:
+	var piece := MeshInstance3D.new()
+	piece.mesh = ShaderWarmup.make_mesh(format, Mesh.PRIMITIVE_TRIANGLES)
+	piece.material_override = MaterialLibrary.shaded(load(shader) as Shader)
+	return piece
+
+
+func gate_on_a_tree() -> void:
+	var deep: String = fixture.path_join("new_folder/deeper")
+	DirAccess.make_dir_recursive_absolute(deep)
+	var plant: String = deep.path_join("plant.gdshader")
+	var sky: String = fixture.path_join("plant_sky.gdshader")
+	for written: Array in [[plant, "shader_type spatial;\nvoid fragment() { ALBEDO = vec3(1.0); }\n"], [sky, "shader_type sky;\nvoid sky() { COLOR = vec3(0.5); }\n"]]:
+		var file := FileAccess.open(str(written[0]), FileAccess.WRITE)
+		file.store_string(str(written[1]))
+		file.close()
+	var census := Census.new()
+	var both: Array[String] = [plant, sky]
+	check(ShaderCatalogue.files(fixture) == both, "the catalogue finds every shader file under a tree, nested folders too: %s" % [ShaderCatalogue.files(fixture)])
+	check(census.shader_files_unheld(fixture) == PackedStringArray([plant]), "a spatial shader in a new folder that nobody draws is named: %s" % census.shader_files_unheld(fixture))
+	check(census.shader_files_unwarmed(fixture) == PackedStringArray([sky]), "a sky shader no owner declares is named: %s" % census.shader_files_unwarmed(fixture))
+	census.warmed_by(get_script(), {"shader": plant, "warmed": "said"})
+	census.warmed_by(get_script(), {"shader": sky})
+	check(census.unread.size() == 2 and census.warmed.is_empty(), "a spatial file cannot be declared warmed, nor a file without saying how: %s" % census.unread)
+	census.found["plant"] = {"m": plant, "f": Mesh.ARRAY_FORMAT_VERTEX, "p": Mesh.PRIMITIVE_TRIANGLES, "i": false, "s": Census.CATALOGUE}
+	census.warmed_by(get_script(), {"shader": sky, "warmed": "drawn as the sky"})
+	check(census.shader_files_unheld(fixture).is_empty() and census.shader_files_unwarmed(fixture).is_empty(),
+		"held on a format and declared warmed, neither is named")
+	for path: String in [plant, sky]:
+		DirAccess.remove_absolute(path)
+	for folder: String in [deep, deep.get_base_dir(), fixture]:
+		DirAccess.remove_absolute(folder)

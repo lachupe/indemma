@@ -16,13 +16,19 @@ extends "res://tests/test_support.gd"
 #     settled without a map: nothing in it draws every frame.
 # MapLighting's own warm-up (the Compatibility renderer's, never headless) frees its view in the frame its queue ends.
 
+const ENGINE_GLOW_LEVELS: int = 7
+const ENGINE_GLOW_LEVEL_SEEN: float = 0.01
+const ENGINE_MIPS_PAST_HIGHEST_LEVEL: int = 3
+
 var failed: bool = false
 
 func _initialize() -> void:
 	call_deferred("run")
 
 func run() -> void:
+	sizing_pass()
 	await warm_up_pass()
+	await feature_pass()
 	await game_scene()
 	print("subviewport_jobs_smoke: %s (%d checks)" % ["FAIL" if failed else "ok", checks_run])
 	end_test(1 if failed else 0)
@@ -36,6 +42,97 @@ static func drawing_always(node: Node) -> PackedStringArray:
 	for child: Node in node.get_children(true):
 		found.append_array(drawing_always(child))
 	return found
+
+
+static func drawn_environment(view: SubViewport) -> Environment:
+	var camera: Camera3D = view.get_camera_3d()
+	if camera != null and camera.environment != null:
+		return camera.environment
+	var world: World3D = view.find_world_3d()
+	if world == null:
+		return null
+	return world.environment if world.environment != null else world.fallback_environment
+
+
+static func glow_mips_needed(environment: Environment) -> int:
+	if environment == null or not environment.glow_enabled:
+		return 0
+	var highest: int = -1
+	for level: int in range(ENGINE_GLOW_LEVELS):
+		if environment.get_glow_level(level) > ENGINE_GLOW_LEVEL_SEEN:
+			highest = level
+	if highest < 0:
+		return 0
+	return highest + ENGINE_MIPS_PAST_HIGHEST_LEVEL
+
+
+static func mips_of(size: Vector2i) -> int:
+	return Image.create_empty(maxi(size.x, 1), maxi(size.y, 1), true, Image.FORMAT_RGBAH).get_mipmap_count()
+
+
+static func game_atmospheres() -> Array[Environment]:
+	var made: Array[Environment] = []
+	for enhanced: bool in [false, true]:
+		var environment := Environment.new()
+		GraphicsSettings.apply_atmosphere(environment, enhanced)
+		made.append(environment)
+	return made
+
+
+static func most_mips_needed() -> int:
+	var most: int = 0
+	for environment: Environment in game_atmospheres():
+		most = maxi(most, glow_mips_needed(environment))
+	return most
+
+
+static func warm_view_faults(view: SubViewport) -> PackedStringArray:
+	var found := PackedStringArray()
+	var needed: int = most_mips_needed()
+	if mips_of(view.size) < needed:
+		found.append("%s %s has %d mips, needs %d" % [view.name, view.size, mips_of(view.size), needed])
+	if mips_of(view.size / 2) >= needed:
+		found.append("%s %s is larger than the %d mips need" % [view.name, view.size, needed])
+	return found
+
+
+static func short_of_glow(node: Node) -> PackedStringArray:
+	var found := PackedStringArray()
+	if node is SubViewport and not (node as SubViewport).disable_3d:
+		var view := node as SubViewport
+		var side: Vector2i = Vector2i(Vector2(view.size) * view.scaling_3d_scale)
+		var needed: int = glow_mips_needed(drawn_environment(view))
+		if mips_of(side) < needed:
+			found.append("%s %s has %d mips, needs %d" % [view.get_path(), view.size, mips_of(side), needed])
+	for child: Node in node.get_children(true):
+		found.append_array(short_of_glow(child))
+	return found
+
+
+func sizing_pass() -> void:
+	check(GraphicsSettings.glow_least_side(null) == 1, "no environment needs no glow side")
+	var plain := Environment.new()
+	plain.glow_enabled = false
+	check(GraphicsSettings.glow_least_side(plain) == 1, "an environment with glow off needs no glow side")
+	check(most_mips_needed() > 0, "an atmosphere the game applies has glow on")
+
+
+func feature_pass() -> void:
+	var glowing := Environment.new()
+	GraphicsSettings.apply_atmosphere(glowing, true)
+	var feature := FeatureWarm.new()
+	root.add_child(feature)
+	feature.begin(PackedStringArray([FeatureGroups.ATMOSPHERE_ENHANCED]), glowing)
+	await process_frame
+	var short: PackedStringArray = short_of_glow(feature)
+	var feature_view := feature.find_child("FeatureWarmView", true, false) as SubViewport
+	check(feature_view != null, "FeatureWarm holds its view")
+	if feature_view != null:
+		short.append_array(warm_view_faults(feature_view))
+	check(feature.running() and short.is_empty(),
+		"FeatureWarm's view is not smaller than its environment's glow needs: %s" % [short])
+	feature.queue_free()
+	await process_frame
 
 
 func warm_up_pass() -> void:
@@ -54,23 +151,41 @@ func warm_up_pass() -> void:
 	warmup.shipped_path = list
 	warmup.stamp_path = folder + "/stamp.json"
 	warmup.ladder_path = folder + "/ladder.json"
-	warmup.materials_provider = WarmMaterials.of
+	var world: World3D = root.find_world_3d()
+	var before: Environment = world.environment
+	world.environment = Environment.new()
+	GraphicsSettings.apply_atmosphere(world.environment, true)
 	root.add_child(warmup)
 	warmup.begin(true)
 	var during: bool = false
+	var short := PackedStringArray()
 	var frames: int = 0
+	var viewed: bool = false
 	while warmup.holding_load() and frames < 2000:
 		await process_frame
 		frames += 1
 		during = during or not drawing_always(warmup).is_empty()
+		short.append_array(short_of_glow(warmup))
+		viewed = viewed or warmup.find_child("WarmView", true, false) != null
+		var warm_view := warmup.find_child("WarmView", true, false) as SubViewport
+		if warm_view != null:
+			short.append_array(warm_view_faults(warm_view))
 	warmup.cold = false
 	warmup.view_opening(root)
 	while not warmup.done() and frames < 4000:
 		await process_frame
 		frames += 1
 		during = during or not drawing_always(warmup).is_empty()
+		short.append_array(short_of_glow(warmup))
+		viewed = viewed or warmup.find_child("WarmView", true, false) != null
+		var warm_view := warmup.find_child("WarmView", true, false) as SubViewport
+		if warm_view != null:
+			short.append_array(warm_view_faults(warm_view))
 	check(warmup.done(), "the warm-up's pass ends (%d frames)" % frames)
+	check(viewed, "the warm-up held its WarmView")
 	check(during, "its view draws every frame while its pieces are shown")
+	check(short.is_empty(), "with glow on in the world, its view is never smaller than the glow needs: %s" % [short])
+	world.environment = before
 	await process_frame
 	var left: PackedStringArray = drawing_always(root)
 	check(left.is_empty(), "the warm-up done, nothing in the tree draws every frame: %s" % [left])
@@ -93,6 +208,8 @@ func game_scene() -> void:
 	print("The game's scene holds %d SubViewports." % views)
 	check(views > 0 and left.is_empty(),
 		"the game's scene settled: %d SubViewports, none drawing every frame: %s" % [views, left])
+	var short: PackedStringArray = short_of_glow(root)
+	check(short.is_empty(), "no SubViewport of the game's scene draws 3D smaller than its glow needs: %s" % [short])
 	app.queue_free()
 	await process_frame
 

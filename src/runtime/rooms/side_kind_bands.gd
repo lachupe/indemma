@@ -591,13 +591,14 @@ static func wood_edge(ctx: Dictionary, wooded: bool) -> void:
 		BandGrowth.band_thicket(ctx, true)
 		return
 	var places: Array[float] = RoomBands.band_places(key, 2.2, 3.6)
+	var trees_tall: Vector2 = TreeHeights.span("side_band")
 	for step: int in range(places.size()):
 		var along: float = places[step]
 		var rng := RandomNumberGenerator.new()
 		rng.seed = (key + ":" + str(step)).hash()
 		var piece: String = trees[rng.randi() % trees.size()] if odd.is_empty() or rng.randf() < 0.85 \
 			else odd[rng.randi() % odd.size()]
-		var height: float = lerpf(BandGrowth.BAND_TREES.x, BandGrowth.BAND_TREES.y, rng.randf()) * tall
+		var height: float = lerpf(trees_tall.x, trees_tall.y, rng.randf()) * tall
 		var yaw: float = rng.randf_range(0.0, TAU)
 		var jitter: float = rng.randf_range(-1.0, 1.0)
 		var mass_piece: String = NatureKit.HEDGE_WOOD[rng.randi() % NatureKit.HEDGE_WOOD.size()]

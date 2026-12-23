@@ -1,4 +1,4 @@
-# tier: map
+# tier: fast
 extends "res://tests/test_support.gd"
 
 # The shader warm-up (ShaderWarmup; archive: tasks/igpu-rerun/TASK.md (git tag docs-archive-2026-10-21), "followups: the warm-up, 2026-10-02"): the kinds
@@ -25,21 +25,16 @@ extends "res://tests/test_support.gd"
 #     cache's chunk is put back;
 #   - a kind met that the shipped list lacks is counted once and written nowhere; a kind known is not, nor a shader
 #     made in code; under --warm-record every kind met goes to the walk's file;
-#   - in the game on adra.xml with the shipped layers: a walk into Bree and one into Moria's gate meet at most
-#     UNKNOWN_MOST kinds the shipped list lacks (they are printed: run tools/warm_kinds.sh --walk when they grow);
-#   - where the renderer draws and counts (off screen under xvfb on Mobile or Forward+, with --warm-up=on): the load
-#     waits for the pass, and the walks after it ask the renderer for no pipeline at a draw and for at most
-#     ASKED_MOST in all (headless nothing is compiled and this part is skipped: four checks, named in a line
-#     "SKIPPED, not checked" of the output. No tier runs the test off screen, so the suite never runs them: they are
-#     for the second command below, by hand).
+#   - in the game on the real map, only where the renderer draws and counts (off screen under xvfb on Mobile or Forward+,
+#     with --warm-up=on: the second command below, by hand, no tier runs it): the load waits for the pass, a walk into
+#     Bree and one into Moria's gate ask the renderer for no pipeline at a draw and for at most ASKED_MOST in all, and
+#     the kinds they meet that the shipped list lacks are printed (tools/warm_kinds.sh --walk when they grow).
 #
-#   ./run.sh --headless --script tests/shader_warmup_smoke.gd -- --map=$(tools/store_paths.py map)
+#   ./run.sh --headless --script tests/shader_warmup_smoke.gd
 #   xvfb-run -a -s "-screen 0 1280x800x24" env -u WAYLAND_DISPLAY ./run.sh --display-driver x11 \
 #       --rendering-method mobile --script tests/shader_warmup_smoke.gd -- --map=$(tools/store_paths.py map) --warm-up=on
 #
 # The shipped list is written by tools/warm_kinds.sh (ADR 0271).
-#
-# Map tier.
 
 const MapSource = preload("res://tests/map_source.gd")
 const DIRECTIONS: Array[String] = ["north", "east", "south", "west", "up", "down"]
@@ -48,6 +43,7 @@ const BREE_ROOM: String = "mume:5449420"
 const MORIA_ROOM: String = "mume:14605767"
 ## The shaders of the project's the shipped list must have.
 const SHADERS: Array[String] = ["terrain", "palette", "water_surface", "horizon"]
+const FOLDER: String = "res://src/runtime/world/shaders"
 ## The most one frame of the pass may take its own script (ms), by the wall clock on a busy machine.
 const SCRIPT_MS: float = 250.0
 ## The most kinds the walks may meet that the shipped list lacks, and the most pipelines they may ask for after the
@@ -63,16 +59,18 @@ func _initialize() -> void:
 	call_deferred("run")
 
 func run() -> void:
-	var map_path: String = real_map_path()
-	if map_path.is_empty():
+	var drawn: bool = DisplayServer.get_name() != "headless" and "--warm-up=on" in OS.get_cmdline_user_args()
+	var map_path: String = real_map_path() if drawn else ""
+	if drawn and map_path.is_empty():
 		return
-	# The first four need no map (made-up sets and the shipped list); the map is asked for first all the same, so that
-	# a run without one says so at once. Only in_the_game() loads it.
 	shipped_list()
 	pieces()
 	await pass_spreads()
 	record()
-	await in_the_game(map_path)
+	if drawn:
+		await in_the_game(map_path)
+	else:
+		print("  SKIPPED: the walk in the game, checked only off screen (xvfb) with --warm-up=on")
 	print("shader_warmup_smoke: " + ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
 
@@ -88,13 +86,13 @@ func shipped_list() -> void:
 		skinned += int(bool(kind["i"]))
 	var missing: Array[String] = []
 	for shader: String in SHADERS:
-		if not materials.has("%s/%s.gdshader" % [ShaderWarmup.SHADER_FOLDER, shader]):
+		if not materials.has("%s/%s.gdshader" % [FOLDER, shader]):
 			missing.append(shader)
 	check(missing.is_empty(), "among them the project's own shaders (missing: %s)" % [missing])
 	check(plain > 0 and skinned > 0, "plain materials' (%d) and skinned figures' (%d)" % [plain, skinned])
 	# Every one can be made again.
 	var given: Dictionary[String, bool] = {}
-	for material: Material in WarmMaterials.all():
+	for material: Material in WarmMaterials.made(ShaderCatalogue.spatial()):
 		given[ShaderWarmup.id_of(material)] = true
 	var unmade: Array[String] = []
 	var meshes: Dictionary[String, bool] = {}
@@ -267,7 +265,6 @@ func warm_stamp(list: String, folder: String, wanted: int) -> void:
 		made.seal.quiet_ms = 200
 		made.seal.settle_ms = 0
 		made.cache_files = func() -> int: return files[0]
-		made.materials_provider = WarmMaterials.of
 		root.add_child(made)
 		return made
 	await stamp_across_scales(make)
@@ -347,6 +344,24 @@ func warm_stamp(list: String, folder: String, wanted: int) -> void:
 	DirAccess.remove_absolute(pipes)
 	DirAccess.remove_absolute(stamp)
 
+func fade_steps(stage: Node, shown_frames: Dictionary[Node, int], faded: float) -> Array[String]:
+	var wrong: Array[String] = []
+	if stage == null:
+		return wrong
+	for found: Node in stage.find_children("*", "GeometryInstance3D", true, false):
+		var piece := found as GeometryInstance3D
+		if not piece.has_meta(&"warm_kind"):
+			continue
+		var frame: int = shown_frames.get(piece, 0)
+		if piece.visible:
+			frame += 1
+			shown_frames[piece] = frame
+		var kind: Dictionary = piece.get_meta(&"warm_kind")
+		if not is_equal_approx(piece.transparency, faded if frame <= 1 else 0.0):
+			wrong.append("%s at shown frame %d: %.2f" % [ShaderWarmup.kind_id(kind), frame, piece.transparency])
+	return wrong
+
+
 func pass_spreads() -> void:
 	var folder: String = "user://shader_warmup_smoke-%d" % OS.get_process_id()
 	DirAccess.make_dir_recursive_absolute(folder)
@@ -357,9 +372,9 @@ func pass_spreads() -> void:
 		plain_format | Mesh.ARRAY_FORMAT_TEX_UV | Mesh.ARRAY_FORMAT_BONES | Mesh.ARRAY_FORMAT_WEIGHTS]
 	var lines: PackedStringArray = []
 	for shader: String in SHADERS + ["fire", "eyes", "spirit"]:
-		check(ResourceLoader.exists("%s/%s.gdshader" % [ShaderWarmup.SHADER_FOLDER, shader]), "the set's shader %s is a shipped file" % shader)
+		check(ResourceLoader.exists("%s/%s.gdshader" % [FOLDER, shader]), "the set's shader %s is a shipped file" % shader)
 		for format: int in formats.slice(0, 3):
-			lines.append(JSON.stringify({"m": "%s/%s.gdshader" % [ShaderWarmup.SHADER_FOLDER, shader], "f": format, "p": Mesh.PRIMITIVE_TRIANGLES, "i": false}))
+			lines.append(JSON.stringify({"m": "%s/%s.gdshader" % [FOLDER, shader], "f": format, "p": Mesh.PRIMITIVE_TRIANGLES, "i": false}))
 	for format: int in formats:
 		lines.append(JSON.stringify({"m": plain, "f": format, "p": Mesh.PRIMITIVE_TRIANGLES, "i": (format & Mesh.ARRAY_FORMAT_BONES) != 0}))
 	lines.append(JSON.stringify({"m": "node:Label3D|1|0|1|0|0|0|0|3", "f": 0, "p": Mesh.PRIMITIVE_TRIANGLES, "i": false}))
@@ -369,12 +384,11 @@ func pass_spreads() -> void:
 	file.close()
 	var warmup := ShaderWarmup.new()
 	warmup.shipped_path = list
-	warmup.materials_provider = WarmMaterials.of
 	root.add_child(warmup)
 	check(not warmup.holding_load() and not warmup.progress()["active"], "before it begins nothing is held")
 	var journal := GameLog.made(folder)
 	OS.add_logger(journal)
-	var sampled := ShaderWarmup.SHADER_FOLDER + "/world_terrain_sampled.gdshader"
+	var sampled := FOLDER + "/world_terrain_sampled.gdshader"
 	ShaderWarmup.report_shader("apply_bind", "kind=" + sampled, sampled)
 	warmup.begin(true)
 	# The shipped, their twins (the see-through plain ones, the palette's faded), less the one that cannot be made.
@@ -384,11 +398,18 @@ func pass_spreads() -> void:
 	var most_in_frame: int = 0
 	var frames: int = 0
 	var seen: int = 0
+	var faded: float = WarmMaterials.FADED if RenderPath.method() == "forward_plus" else 0.0
+	var shown_frames: Dictionary[Node, int] = {}
+	var fade_wrong: Array[String] = []
 	while warmup.holding_load() and frames < 2000:
 		await process_frame
 		frames += 1
 		most_in_frame = maxi(most_in_frame, warmup.shown - seen)
 		seen = warmup.shown
+		fade_wrong.append_array(fade_steps(warmup.get_node_or_null("WarmStage"), shown_frames, faded))
+	var twice: int = shown_frames.values().filter(func(count: int) -> bool: return count >= 2).size()
+	check(fade_wrong.is_empty() and twice > 0,
+		"every piece is faded from its binding through its first shown frame and opaque from its second (%d seen twice): %s" % [twice, fade_wrong])
 	OS.remove_logger(journal)
 	IoQueue.settle(journal.path)
 	var log_text := FileAccess.get_file_as_string(journal.path)
@@ -399,7 +420,7 @@ func pass_spreads() -> void:
 	var lines_logged := log_text.split("\n")
 	for index: int in lines_logged.size():
 		var entry := lines_logged[index]
-		if entry.contains("kind=%s/terrain.gdshader#%d#" % [ShaderWarmup.SHADER_FOLDER, formats[0]]):
+		if entry.contains("kind=%s/terrain.gdshader#%d#" % [FOLDER, formats[0]]):
 			if entry.contains("SHADER phase=bind "):
 				first_bind = index
 			if entry.contains("SHADER phase=show "):
@@ -453,16 +474,36 @@ func pass_spreads() -> void:
 	await warm_stamp(list, folder, wanted)
 	await clock_through()
 	warmup.queue_free()
-	# A cold pass: the view opens with the root's 3D off, and is shown once its rooms are built.
-	var cold := ShaderWarmup.new()
-	cold.shipped_path = list
-	cold.materials_provider = WarmMaterials.of
-	root.add_child(cold)
-	cold.begin(true)
-	frames = 0
-	while cold.holding_load() and frames < 2000:
+	await modes(list)
+
+## A warm-up over the made-up set at `list`, in the tree, not begun.
+func made(list: String) -> ShaderWarmup:
+	var warmup := ShaderWarmup.new()
+	warmup.shipped_path = list
+	root.add_child(warmup)
+	return warmup
+
+## Runs a pass begun until it holds the load no longer: the frames it took.
+func through(warmup: ShaderWarmup) -> int:
+	var frames: int = 0
+	while warmup.holding_load() and frames < 2000:
 		await process_frame
 		frames += 1
+	return frames
+
+## The modes of the candidate (docs/current/world-streaming.md, "Start-up, renderers and the shader warm-up"), each over the made-up set.
+func modes(list: String) -> void:
+	var cold: ShaderWarmup = made(list)
+	var none: ShaderWarmup = made(list)
+	none.hold = ShaderWarmup.Hold.NONE
+	var held: ShaderWarmup = made(list)
+	var early: ShaderWarmup = made(list)
+	early.free_early = true
+	for warmup: ShaderWarmup in [cold, none, held, early]:
+		warmup.begin(true)
+	for warmup: ShaderWarmup in [cold, none, held, early]:
+		await through(warmup)
+	var frames: int = 0
 	cold.cold = true
 	cold.view_opening(root)
 	check(cold.holding_view() and root.disable_3d, "after a cold pass the view opens with the root's 3D off")
@@ -479,30 +520,6 @@ func pass_spreads() -> void:
 	root.disable_3d = false
 	cold.queue_free()
 	await process_frame
-	await modes(list)
-
-## A warm-up over the made-up set at `list`, in the tree, not begun.
-func made(list: String) -> ShaderWarmup:
-	var warmup := ShaderWarmup.new()
-	warmup.shipped_path = list
-	warmup.materials_provider = WarmMaterials.of
-	root.add_child(warmup)
-	return warmup
-
-## Runs a pass begun until it holds the load no longer: the frames it took.
-func through(warmup: ShaderWarmup) -> int:
-	var frames: int = 0
-	while warmup.holding_load() and frames < 2000:
-		await process_frame
-		frames += 1
-	return frames
-
-## The modes of the candidate (docs/current/world-streaming.md, "Start-up, renderers and the shader warm-up"), each over the made-up set.
-func modes(list: String) -> void:
-	var none: ShaderWarmup = made(list)
-	none.hold = ShaderWarmup.Hold.NONE
-	none.begin(true)
-	await through(none)
 	none.cold = true
 	none.view_opening(root)
 	check(not none.holding_view() and not root.disable_3d, "--warm-hold=none: a view after a cold pass is not held")
@@ -531,9 +548,6 @@ func modes(list: String) -> void:
 		"every kind the set had left is compiled in the tail after the view (%d of %d)" % [hurried.tail_kinds, left_before])
 	hurried.queue_free()
 	await process_frame
-	var held: ShaderWarmup = made(list)
-	held.begin(true)
-	await through(held)
 	held.cold = true
 	held.view_opening(root)
 	check(held.holding_view() and root.disable_3d and held.offers_let_in(), "a cold pass's held first view offers LET ME IN")
@@ -547,10 +561,6 @@ func modes(list: String) -> void:
 	held.queue_free()
 	await process_frame
 	# The blind hold with the pass's view freed early: gone in the frame the view is shown.
-	var early: ShaderWarmup = made(list)
-	early.free_early = true
-	early.begin(true)
-	await through(early)
 	early.cold = true
 	early.view_opening(root)
 	check(early.holding_view() and root.disable_3d and early.get_node_or_null("WarmView") != null,
@@ -579,7 +589,7 @@ func modes(list: String) -> void:
 	hidden.hold = ShaderWarmup.Hold.HIDDEN
 	hidden.begin(true)
 	var had_view: bool = false
-	var frames: int = 0
+	frames = 0
 	while hidden.holding_load() and frames < 2000:
 		await process_frame
 		frames += 1
@@ -668,11 +678,15 @@ func modes(list: String) -> void:
 	var views: int = 0
 	var last_shown: int = 0
 	var near_camera: bool = true
+	var faded: float = WarmMaterials.FADED if RenderPath.method() == "forward_plus" else 0.0
+	var plain_frames: Dictionary[Node, int] = {}
+	var plain_wrong: Array[String] = []
 	frames = 0
 	while plain.holding_load() and frames < 2000:
 		await process_frame
 		frames += 1
 		views += int(plain.get_node_or_null("WarmView") != null)
+		plain_wrong.append_array(fade_steps(plain.get_node_or_null("WarmStage"), plain_frames, faded))
 		most_in_frame = maxi(most_in_frame, plain.shown - last_shown)
 		last_shown = plain.shown
 		var stage_root := plain.get_node_or_null("WarmStage") as Node3D
@@ -688,6 +702,9 @@ func modes(list: String) -> void:
 	check(most_in_frame == 1 and most_visible == 1 and frames >= 2 * (wanted - 1) and near_camera,
 		"a kind a frame, alone, before the camera, and a frame of rest after each (%d frames for %d kinds)" % [frames, wanted - 1])
 	check(plain.get_node_or_null("WarmStage") == null, "its pieces are gone when the set ends")
+	var plain_twice: int = plain_frames.values().filter(func(count: int) -> bool: return count >= 2).size()
+	check(plain_wrong.is_empty() and plain_twice > 0,
+		"a plain kind is faded on its first shown frame and opaque on its second before it hides (%d seen twice): %s" % [plain_twice, plain_wrong])
 	plain.cold = true
 	plain.view_opening(root)
 	check(not plain.holding_view() and not root.disable_3d and other.cull_mask == 0xFFFFF & ~8, "and the view after it is not held")
@@ -751,9 +768,7 @@ func in_the_game(map_path: String) -> void:
 	app.initial_reference = "local:117089"
 	app.startup.log_path = ""
 	app.startup_watch.begin_load(map_path, MapSource.OVERLAY)
-	# Whether the renderer draws and counts: only off screen under xvfb with --warm-up=on. Headless the pass never
-	# begins, and the four checks under `if drawn` below are not run; the line at the end says so.
-	var drawn: bool = warmup.begun
+	check(warmup.begun, "the pass begins with the load")
 	var held: int = 0
 	while app.loading:
 		await process_frame
@@ -763,20 +778,17 @@ func in_the_game(map_path: String) -> void:
 		failed = true
 		return
 	app.window.budget.log_path = ""
-	if drawn:
-		check(warmup.set_done and warmup.shown > 0, "the load waited for the pass (%d frames held): %d of %d kinds shown, %d not made" % [
-			held, warmup.shown, warmup.total, warmup.skipped])
-		# The Compatibility renderer's pass (MapLighting.warm_up()) is not this renderer's, with --warm-up=on either.
-		var old: Dictionary = app.lighting.warm_progress()
-		check(not MapLighting.warm_wanted() and not bool(old["warmed"]) and not bool(old["active"])
-			and app.lighting.get_node_or_null("WarmUp") == null, "and MapLighting's own pass did not run beside it")
+	check(warmup.set_done and warmup.shown > 0, "the load waited for the pass (%d frames held): %d of %d kinds shown, %d not made" % [
+		held, warmup.shown, warmup.total, warmup.skipped])
+	var old: Dictionary = app.lighting.warm_progress()
+	check(not MapLighting.warm_wanted() and not bool(old["warmed"]) and not bool(old["active"])
+		and app.lighting.get_node_or_null("WarmUp") == null, "and MapLighting's own pass did not run beside it")
 	await settle_scene()
 	var waited: int = 0
 	while warmup.progress()["active"] and waited < 3000:
 		await process_frame
 		waited += 1
-	if drawn:
-		check(not warmup.progress()["active"] and not root.disable_3d, "the pass is over and the view shown: %s" % warmup.summary())
+	check(not warmup.progress()["active"] and not root.disable_3d, "the pass is over and the view shown: %s" % warmup.summary())
 	var unknown_before: int = warmup.met.size()
 	var asked_before: int = CompileWait.pipelines_asked()
 	var draw_before: int = RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_DRAW)
@@ -789,16 +801,10 @@ func in_the_game(map_path: String) -> void:
 	if warmup.met.size() > UNKNOWN_MOST:
 		print("WARNING: the start and the walks into Bree and Moria's gate meet %d kinds the shipped list lacks, more than %d (%d of them in the walks): run tools/warm_kinds.sh --walk" % [
 			warmup.met.size(), UNKNOWN_MOST, unknown.size()])
-	if drawn:
-		var asked: int = CompileWait.pipelines_asked() - asked_before
-		var at_draw: int = RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_DRAW) - draw_before
-		check(at_draw == 0 and asked <= ASKED_MOST, "after the pass the walks ask for no pipeline at a draw (%d) and for at most %d in all (%d)" % [
-			at_draw, ASKED_MOST, asked])
-	else:
-		print(("  SKIPPED, not checked (%s, %s: nothing is compiled or counted here), 4 checks: the load waited for the pass; "
-			+ "MapLighting's own pass did not run beside it; the pass is over and the view shown; after the pass the walks ask "
-			+ "for no pipeline at a draw and for at most %d in all. They run only off screen (xvfb) with --warm-up=on, "
-			+ "which no tier of the suite does.") % [DisplayServer.get_name(), RenderPath.method(), ASKED_MOST])
+	var asked: int = CompileWait.pipelines_asked() - asked_before
+	var at_draw: int = RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_DRAW) - draw_before
+	check(at_draw == 0 and asked <= ASKED_MOST, "after the pass the walks ask for no pipeline at a draw (%d) and for at most %d in all (%d)" % [
+		at_draw, ASKED_MOST, asked])
 
 func settle_scene() -> void:
 	var quiet: int = 0

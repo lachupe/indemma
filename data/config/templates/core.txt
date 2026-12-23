@@ -8,3 +8,5 @@
 # --- Your shortcuts
 # To add a key, copy the example below and remove the leading "# " before #bind.
 # #bind L=look
+# The action bar's slots have no keys until you bind them, for example:
+# #bind 1=#slot 1

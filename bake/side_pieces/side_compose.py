@@ -33,7 +33,7 @@ from collections import Counter, defaultdict
 
 from bake.shared import vocab
 from bake.ways import way_records
-from bake.land import landform_field
+from bake.land import landform_field, side_ground
 from bake.coarse_plan import plan_world as pw
 from bake.shared.grid import CELL_UNITS as CELL
 from bake.side_pieces import side_fallen, side_frame as fr, side_canopy as cn, side_city, side_marsh as sm, side_small as small, side_kits as sk, side_portals as portals
@@ -103,6 +103,7 @@ CATALOGUE = {
     "dune":           ("bank",  3.0, True,  "the dune"),
     "canopy":         ("wood",  0.0, False, "the tree's leaves and limb at the platform (bake/side_pieces/side_canopy.py)"),
     "rapids":         ("water", 1.0, True,  "rocks across the river (a hand line's only, side_water.HAND_WET_KINDS)")}
+LAND_FAMILIES, SLOPE = ("rock", "bank", "water"), "steep_hillside"
 BUILT = ("hedgerow", "drystone_wall", "ruined_wall", "fence")
 FIELD_WALL = "drystone_wall"
 FIELD_BUILT = ("drystone_wall", "ruined_wall")
@@ -163,6 +164,8 @@ FALLBACKS = ("bramble", "boulder_field", "field_fence")
 GIVE_WAY = ("boulder_field", "bramble", "deadfall", "hedgerow", "field_fence", "fence", "scree", "crag", "drystone_wall", "broken_wall", "ruined_wall")
 HILL_FALLBACKS = ("steep_hillside",) + FALLBACKS
 LAND_BODIES = ("ridge", "escarpment")
+NAMED_LEAST = 5.0
+NAMED_GROWTH = ("bramble", "forest_edge", "deadfall", "ditch", "gully")
 FOOT_KINDS = {"ridge": {"scree": 2.0, "rockfall": 1.0, "crag": 1.0}, "escarpment": {"rockfall": 2.0, "boulder_field": 1.0, "scree": 1.0}}
 ROCK_WORDS = words.pattern(words.SHEER_ALT, r"rocks?|rocky|stones?|stony|crags?|boulders?|granite")
 CLOSURE_HINT = {"hedge": "hedgerow", "fence": "fence", "rock": "crag", "stone": "drystone_wall"}
@@ -174,6 +177,11 @@ ENTRANCES = {
     "stile": ("stile", "none"), "ford": ("ford", "none"), "open": ("gap", "none"),
 }
 ENTRANCE_DEFAULT = ("gap", "none")
+
+
+def is_land(kind):
+    """Whether course kind `kind` is the shape of the land (a cliff, a bank, a shore), never something built or planted on it."""
+    return kind == SLOPE or CATALOGUE[kind][0] in LAND_FAMILIES
 
 
 class NoWindow(ValueError):
@@ -893,7 +901,7 @@ def compose(world, edges):
             weights, why, avail, drop, plate = compose_closed(world, e, ctx)
             body = str(sides[e["key"]]["coarse"]).split(":")[0]
             if body in LAND_BODIES:
-                own = {k: v for k, v in weights.items() if k in FOOT_KINDS[body]} or dict(FOOT_KINDS[body])
+                own = {k: v for k, v in weights.items() if k in NAMED_GROWTH and why.get(k) == "words" and v >= NAMED_LEAST} or {k: v for k, v in weights.items() if k in FOOT_KINDS[body]} or dict(FOOT_KINDS[body])
             else:
                 own = {k: v for k, v in weights.items() if k not in SECONDARY_ONLY and (k not in BUILT + ("field_fence",) or why.get(k) == "words")} or {sm.fallbacks(world, faces_of(world, e), hill_edge(world, e), HILL_FALLBACKS, FALLBACKS)[0]: 1.0}
             sides[e["key"]]["fine"] = choose_fit(own, avail, drop, plate, e["key"], "own")[0]
@@ -1143,7 +1151,7 @@ def plan_openings(world, edges, sides, placed, ends, reasons):
         wk = e.get("way_kind") or ""
         door = e.get("door") or {}
         flags = door.get("flags") or []
-        secret = bool((e.get("discovery") or {}).get("secret") or door.get("secret")) and not door.get("described")
+        secret = any(portals.covered_on(e, k) for k in "ab") if door.get("secret") else bool((e.get("discovery") or {}).get("secret"))
         if wk == "hidden" and not secret:
             wk = "door"
         etype, state = ENTRANCES.get(wk, ENTRANCE_DEFAULT)
@@ -1169,6 +1177,10 @@ def plan_openings(world, edges, sides, placed, ends, reasons):
             flank, free = None, True
         if said_wall:
             etype, state, family, by, flank = said_wall[0], "none", CATALOGUE[said_wall[1]][0] if said_wall[1] in CATALOGUE else "wall", "words", None
+        kind = hand[0] if hand else said_wall[1] if said_wall else sm.kind(world, faces_of(world, e), family, FAMILY_KIND)
+        bare = walled != "lay" and not said_wall and not hand and not secret and not door and side_miniature.open_out(world, e) and not is_land(kind)
+        if bare:
+            flank, free = None, True
         width = small.front_width(world, e, width, length)
         jitter = 0.0
         mx, my = (p[0] + q[0]) / 2.0 * CELL, (p[1] + q[1]) / 2.0 * CELL
@@ -1189,7 +1201,7 @@ def plan_openings(world, edges, sides, placed, ends, reasons):
         if free:
             left = right = 0.0
         joins = []
-        for c, name in ((p, "p"), (q, "q")) if walled != "lay" else ():
+        for c, name in ((p, "p"), (q, "q")) if walled != "lay" and not bare else ():
             for k in ends.get((c,) + z, ()):
                 if k == e["key"] or k not in sides or "blocker" not in sides[k]:
                     continue
@@ -1200,7 +1212,7 @@ def plan_openings(world, edges, sides, placed, ends, reasons):
                     n.setdefault("joins", []).append({"opening": e["key"], "corner": list(c), "kind": small.join_kind(n["blocker"], sm.kind(world, faces_of(world, e), family, FAMILY_KIND), BUILT + ("field_fence", "broken_wall", "building_back")), "units": JOIN_UNITS})
                 else:
                     joins.append({"edge": k, "end": name, "kind": n["blocker"], "units": 0.0})
-        rec = {"kind": e["kind"], "enclosure": {"family": family, "kind": hand[0] if hand else said_wall[1] if said_wall else sm.kind(world, faces_of(world, e), family, FAMILY_KIND), "by": by, "gaps": 1,
+        rec = {"kind": e["kind"], "enclosure": {"family": family, "kind": kind, "by": by, "gaps": 1,
                                               "run": {"left": left, "right": right, "to_corner": not free}, "joins": joins},
                "frame": frame, "entrance": {"type": etype, "width": width, "at": at, "along": round(jitter, 3), "profile": profile, "state": state,
                             "ornament": orn[0] if orn else "", "faces": face},
@@ -1271,9 +1283,12 @@ def load_plates(map_path, world):
     return {m.id: {"x": m.x, "y": m.y, "z": m.z, "terrain": m.terrain, "name": m.name, "text": m.desc, "deathtrap": "DEATHTRAP" in m.loadflags} for m in mapxml.rooms_of(map_path) if m.id not in world["rooms"]}
 
 
-def land_world(map_path, floors, overlays_dir, table, off, land_dir):
+def land_world(map_path, ground, overlays_dir, table):
     from bake.inputs.spaces import land_floors
-    world = pw.load_world(map_path, land_floors(floors, table.get("frames"), off), overlays_dir, table.get("world"), land_dir)
+    floors, off = {rid: row["floor"] for rid, row in ground.items()}, off_of(ground)
+    world = pw.load_world(map_path, land_floors(floors, table.get("frames"), off), overlays_dir, table.get("world"),
+                          {rid for rid, row in ground.items() if row.get("hill")})
+    world["landforms"] = {rid: row["landform"] for rid, row in ground.items() if row.get("landform")}
     world["way_sides"] = way_records.sides(table)
     world["plates"], world["stands"] = load_plates(map_path, world), side_city.stands_of(table)
     world["town_edge"] = side_city.town_edges(map_path, overlays_dir)
@@ -1288,17 +1303,23 @@ def land_world(map_path, floors, overlays_dir, table, off, land_dir):
     return world
 
 
-def extras(map_path, edges_path, floors, overlays_dir, out_dir, landforms=None, off=()):
-    """The bake's call (world_bake.fine_field_stage, after the fine grid: the floors of every room it stamps, heights.json's): the edge table at
-    `edges_path` (with the coarse marks), the floors and the rooms' landforms (room id -> crown / flank / foot / hollow, P1.8); writes sides.json
-    into `out_dir` and returns the report text."""
-    table = pw.read_edges(edges_path)
+def off_of(ground):
+    return {rid for rid, row in ground.items() if row.get("off")}
+
+
+def planned(map_path, table, ground, overlays_dir):
+    """The side plan of the edge table `table` (with the coarse marks) on the rooms' `ground` (bake/land/side_ground.py ground_of())."""
     sk.use(table)
-    world = land_world(map_path, floors, overlays_dir, table, off, out_dir)
-    world["landforms"] = landforms or {}
-    split_off = set(off)
-    result = compose(world, portals.split(world, table, off=split_off))
-    write_sides(result, os.path.join(out_dir, "sides.json"), split_off)
+    world = land_world(map_path, ground, overlays_dir, table)
+    return compose(world, portals.split(world, table, off=off_of(ground)))
+
+
+def extras(map_path, edges_path, ground, overlays_dir, out_dir):
+    """The bake's call: step 5's own plan, on the edges the land is laid by (world_bake.fine_field_stage), and step 7's, on the edges the land
+    answered (bake/edge_land/answered_sides.py). Writes sides.json into `out_dir` and returns the report text."""
+    table = pw.read_edges(edges_path)
+    result = planned(map_path, table, ground, overlays_dir)
+    write_sides(result, os.path.join(out_dir, "sides.json"), off_of(ground))
     return report_text(result, table["edges"])
 
 
@@ -1318,22 +1339,19 @@ def main(argv=None):
         heights = json.load(handle)
     rooms = heights["rooms"]
     table = pw.read_edges(args.edges)
-    sk.use(table)
-    world = land_world(args.map, drawn_floors(rooms, fixed=heights.get("fixed")), args.overlays, table, off_land(rooms), os.path.dirname(os.path.abspath(args.edges)))
-    world["landforms"] = {rid: r["landform"] for rid, r in rooms.items() if r.get("landform")}
-    split_off = off_land(rooms)
-    result = compose(world, portals.split(world, table, off=split_off))
+    ground = side_ground.ground_of(drawn_floors(rooms, fixed=heights.get("fixed")), {rid: r["landform"] for rid, r in rooms.items() if r.get("landform")},
+                                   landform_field.hill_of(os.path.dirname(os.path.abspath(args.edges))), off_land(rooms))
+    result = planned(args.map, table, ground, args.overlays)
     print(report_text(result, table["edges"]))
     if args.out:
-        write_sides(result, args.out, split_off)
+        write_sides(result, args.out, off_of(ground))
     return 0
 
 
-def side_plan(map_path, edges_path, floors, overlays_dir, out_dir, landforms=None, off=()):
+def side_plan(map_path, edges_path, ground, overlays_dir, out_dir):
     """extras() (world_bake.fine_field_stage), kept: sides.json written into `out_dir`, the report returned."""
-    return call_cache.kept("side_compose", [floors, landforms or {}, sorted(str(r) for r in off or ())],
-                           [map_path, edges_path] + call_cache.files_under(overlays_dir) + landform_field.land_files(out_dir), [os.path.join(out_dir, "sides.json")],
-                           lambda: extras(map_path, edges_path, floors, overlays_dir, out_dir, landforms, off),
+    return call_cache.kept("side_compose", [ground], [map_path, edges_path] + call_cache.files_under(overlays_dir), [os.path.join(out_dir, "sides.json")],
+                           lambda: extras(map_path, edges_path, ground, overlays_dir, out_dir),
                            call_cache.roots(map_path=map_path, edges_path=edges_path, overlays_dir=overlays_dir, out_dir=out_dir))
 
 

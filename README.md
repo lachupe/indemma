@@ -1,59 +1,54 @@
 # Indemma
 
 Indemma is a 3D client for [MUME](https://mume.org/), a text-based multiplayer game set in Middle-earth.
-MUME runs the game. Indemma displays the text, sends player commands and renders a view of the current
-room and its surroundings. You can also explore the map offline.
+MUME runs the game. Indemma shows its text, sends your commands and draws the room you are in and the land around it.
+You can also explore the map offline.
 
-The project is in **alpha**. Its goal is to represent MUME's rooms and exits in 3D while keeping text
-commands and game messages available during play. The map, room descriptions and authored corrections
-inform the layout. Some models are missing and some locations differ from their descriptions.
+The project is in **alpha**. You can play with it, but some models are missing and some places do not yet match their
+descriptions. Work now goes into [stability, unfinished features and release preparation](docs/plan/goals.md).
 
-Current priorities are [stability, unfinished features and release preparation](docs/plan/goals.md).
+## Play
 
-## Playing
+1. Download the launcher for your system from
+   [GitHub Releases](https://github.com/lachupe/indemma/releases/latest) and extract it.
 
-Download the launcher for your platform from [GitHub Releases](https://github.com/lachupe/indemma/releases).
-The launcher downloads the game and its data, verifies the files and checks for updates on subsequent starts.
+   | System | File | Start |
+   |---|---|---|
+   | Linux x86_64 (glibc 2.35+) | `indemma-launcher-linux.tar.gz` | `launcher.sh` |
+   | Windows x86_64 | `indemma-launcher-windows.zip` | `launcher.exe` |
+   | macOS 13.3+ (limited testing) | `indemma-launcher-macos.zip` | `Indemma.app` |
 
-| Platform | Installation |
-|---|---|
-| Linux x86_64 (glibc 2.35+) | Put `launcher.sh`, `launcher.x86_64`, `launcher.pck` and `launcher.cfg` in one empty folder. Run `chmod +x launcher.sh launcher.x86_64` and then `./launcher.sh`. |
-| Windows x86_64 | Put `launcher.exe`, `launcher.pck` and `launcher.cfg` in one empty folder. Run `launcher.exe`. |
-| macOS 13.3+ (Apple Silicon or Intel) | Extract `indemma-launcher-macos.zip` and move `Indemma.app` to Applications. This build has limited testing. |
+2. Start it. It downloads the game (about 3.5 GB; keep 10 GB free) and keeps it up to date.
+3. Press **Play Indemma**. Choose **Play online** to log in with your MUME account, or **Play offline** to explore.
 
-Allow several GB for the installation. Windows builds lack a publisher signature and the macOS app is signed ad hoc.
+Windows and macOS warn about the program the first time. [Installing Indemma](Installing.md) explains how to open it,
+what your computer needs, how the parts work together and how to play alongside MMapper or another MUD client.
 
-- **Play online** with **Integrated MMapper core** connects directly to MUME. You need a MUME account.
-- **Play online** with **MMapper** connects to a separate [MMapper fork](https://github.com/lachupe/MMapper/tree/mume3d)
-  on the same computer. Use this mode to keep playing through another client connected to that mapper.
-- **Play offline** lets you explore without a server connection.
+The [player guide](docs/current/player-guide.md) covers the screen, the controls and the settings.
 
-See the [player guide](docs/current/player-guide.md) for controls and connection settings.
-To [report a problem](docs/mapedit-requests.md) with the room in view, enter `#createticket` followed by a description.
-Sending a report requires opting in to the data collection program.
+## Report a problem
 
-## Building from source
+- **In the game:** press the flag at the top right, or type `#createticket` and what is wrong. The report includes the room you are in.
+  You need to join the data collection program first;
+  [the player guide says what is sent](docs/current/player-guide.md#reporting-a-problem).
+- **Installing or starting:** [open an issue on GitHub](https://github.com/lachupe/indemma/issues).
 
-The client uses Godot 4.7.2, typed GDScript and C++ extensions. A full build requires
-[indemma-libs](https://github.com/lachupe/indemma-libs) and access to the private asset store.
-This repository contains the [text map](docs/current/map-seed.md). The store supplies the baked world
-and large asset packs. Players using the launcher do not need store access.
+## Build and contribute
 
-Follow [development setup](docs/setup.md#setting-up-the-second-machine) to install dependencies,
-restore the packs, build the native libraries and import the project. Then run `./run.sh` to start the
-client or `./run.sh --editor` to open the project in Godot.
+The client uses Godot 4.7.2, typed GDScript and C++ extensions. The code and the
+[text map](docs/current/map-seed.md) are public. The models, textures and prepared world are in a private store, so a
+complete build needs access to it. [Build from source](Installing.md#build-from-source) lists the repositories, and
+[development setup](docs/setup.md#setting-up-the-second-machine) has the steps.
 
-## Contributing
-
-Start with the [documentation](docs/README.md), [repository and storage guide](docs/manual/store-and-machine.md#where-a-file-goes)
-and [project index](docs/project-index.md). The project uses AI tools for development, room analysis
-and asset production. [AGENTS.md](AGENTS.md) describes the workflow for automated sessions.
+Start with the [documentation](docs/README.md) and the [project index](docs/project-index.md). The project uses AI
+tools for development, room analysis and asset production; [AGENTS.md](AGENTS.md) describes the workflow for automated
+sessions.
 
 ## Licence
 
 Indemma's own code, shaders, tools and documentation are free software under the
 [GNU General Public License, version 3](LICENSE). MMapper's libraries are GPL-2.0-or-later. The source of a release
-is this repository at the release's tag, together with indemma-libs.
+is this repository at the release's tag, together with [indemma-libs](https://github.com/lachupe/indemma-libs).
 
 The art, music, map and MUME-derived data each keep their own terms, and some may be shipped only inside the game.
 [NOTICE.md](NOTICE.md) lists them.
@@ -67,6 +62,6 @@ The art, music, map and MUME-derived data each keep their own terms, and some ma
   and the Meshy community's CC0 models. Emoji by OpenMoji (CC BY-SA 4.0).
 - Item statistics from **Faine**'s lists and MUME wiki contributors.
 - **Godot Engine** (MIT).
-- Meshy and Tripo for model generation, Claude for room analysis.
+- Meshy and Tripo for model generation, OpenAI (gpt-image-2) for the wall paintings, Claude for room analysis.
 
 See [asset provenance](data/asset-provenance.json) for pack sources and terms.

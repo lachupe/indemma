@@ -36,6 +36,7 @@ ACCENT_COUNT = 32
 STATE_COUNT = 8
 UNSEEN = 1 << 20
 PATCH_GRAIN_UNITS = 2.5
+BLOCK = 2048
 
 CROP = np.zeros(32, bool)
 CROP[[cc.B[k] for k in cc.CROP_KINDS]] = True
@@ -392,6 +393,14 @@ def pack(mix):
 
 def at_points(window, pe, ps, fade):
     pe, ps = np.asarray(pe, np.float64).ravel(), np.asarray(ps, np.float64).ravel()
+    out = np.empty((len(pe), BYTES), np.uint8)
+    for first in range(0, len(pe), BLOCK):
+        part = slice(first, first + BLOCK)
+        out[part] = block_at(window, pe[part], ps[part], fade)
+    return out
+
+
+def block_at(window, pe, ps, fade):
     r_u = np.stack([pe / CELL + 0.5, ps / CELL + 0.5], -1)
     home = np.floor(r_u).astype(np.int64)
     crop = is_crop(window.read(window.base, home[:, 0], home[:, 1]))
@@ -540,7 +549,7 @@ def build(window, step=None, workers=1, say=print, store=None):
         replayed = [at for at in tiles if at not in blobs]
         say("  ground field (pieces, %s): %s" % (step, tile_pieces.summary(record, {names[at] for at in todo}, replayed)))
         outcomes = {names[at]: blobs[at] for at in todo}
-        outcomes.update({names[at]: None if record.source == step else kept[names[at]] for at in replayed})
+        outcomes.update({names[at]: None for at in replayed})
         record.finish(outcomes)
         blobs.update({at: kept[names[at]] for at in replayed})
         return pack_blobs(blobs)

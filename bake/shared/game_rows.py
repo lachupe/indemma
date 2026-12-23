@@ -45,7 +45,7 @@ def edges_rows(doc: dict):
     doors, door_keys = _keyed(doc.get(DOORS) or {})
     exit_doors, exit_door_keys = _keyed(doc.get(EXIT_DOORS) or {})
     names = sorted({edge.get("kind", "") for edge in edges})
-    head = {"rooms": doc.get("rooms", -1), "models": doc.get("models") or {}, "kind_names": names,
+    head = {"rooms": doc.get("rooms", -1), "models": doc.get("models") or {}, "plots": doc.get("plots") or [], "kind_names": names,
             "kinds": bytes(names.index(edge.get("kind", "")) for edge in edges)}
     tables = {EDGES: {"rows": edges, "keys": keys, "defaults": "edge", "nested": {}, "packed": PACKED},
               DOORS: {"rows": doors, "keys": door_keys, "defaults": "", "nested": {}, "packed": PACKED},

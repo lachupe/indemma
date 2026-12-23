@@ -7,6 +7,15 @@ import unittest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FORNOST_PATH = os.path.join(ROOT, "data", "house_kit", "fornost_crowns.json")
 
+WALLS = ("wall", "wall_half", "base_course", "quoin")
+
+
+def box_of(p: dict) -> tuple[list[float], list[float]]:
+    wide, high, deep = p["size"]
+    turned = round(p["yaw"]) % 180 == 90
+    half = [(deep if turned else wide) / 2, high / 2, (wide if turned else deep) / 2]
+    return [o - h for o, h in zip(p["origin"], half, strict=False)], [o + h for o, h in zip(p["origin"], half, strict=False)]
+
 
 class CityCrownsTest(unittest.TestCase):
     def _check_city(self, path: str, min_buildings: int, expected_anchors: tuple[str, ...]) -> dict:
@@ -65,6 +74,30 @@ class CityCrownsTest(unittest.TestCase):
                 self.assertEqual((w, d), fixture.size)
                 self.assertAlmostEqual(y - h / 2, float((i - 1) * city_crowns.P.LEVEL + city_crowns.P.STOREY))
                 self.assertAlmostEqual(y + h / 2, float(i * city_crowns.P.LEVEL))
+
+    def test_the_ground_storey_closes_round_every_corner(self) -> None:
+        from tools.house_lab import city_crowns
+        half = float(city_crowns.P.CELL) / 2
+        with open(FORNOST_PATH, encoding="utf-8") as handle:
+            houses = dict(json.load(handle)["crowns"])
+        with open(os.path.join(ROOT, "data", "house_kit", "ring_houses.json"), encoding="utf-8") as handle:
+            houses.update(json.load(handle))
+        for name, house in houses.items():
+            ground = [box_of(p) for p in house["placements"] if p.get("ground") and p["shape"] == "box" and p["part"] != "plinth"]
+            walls = [box_of(p) for p in house["placements"] if p["part"] in WALLS and p["role"] == "exterior"]
+            under = max(high[1] for (_, high), p in ((box_of(p), p) for p in house["placements"]) if p.get("ground") and p["role"] == "exterior" and p["part"] in WALLS) - 0.05
+            for axis, along in ((0, 2), (2, 0)):
+                for hand in (-1, 1):
+                    face = max(hand * box[hand > 0][axis] for box in walls)
+                    self.assertAlmostEqual(face % (2 * half), half, places=3, msg=f"{name} stands off its cell")
+                    inside = hand * (face - 0.02)
+                    spans = sorted((low[along], high[along]) for low, high in ground
+                                   if low[axis] < inside < high[axis] and low[1] < under < high[1])
+                    reach = min(low[along] for low, _ in walls)
+                    for start, end in spans:
+                        self.assertLessEqual(start, reach + 1e-3, f"{name} has a slit in its wall")
+                        reach = max(reach, end)
+                    self.assertAlmostEqual(reach, max(high[along] for _, high in walls), places=3, msg=name)
 
     def test_requested_street_plots_have_sealed_fronts(self) -> None:
         from tools.house_lab import city_crowns

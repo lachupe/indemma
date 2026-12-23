@@ -139,6 +139,34 @@ class Reexec(unittest.TestCase):
                 record = json.load(handle)
             self.assertIn("bake/bake_inputs.py", record["code"])
 
+    def test_a_hand_layer_a_child_takes_from_a_kept_result_is_in_the_step_s_record(self):
+        import json
+        import tempfile
+        layer = "data/overlays/places_envelopes.json"
+        with tempfile.TemporaryDirectory() as folder:
+            package = os.path.join(folder, "madeup")
+            os.makedirs(package)
+            for name, text in (("__init__", ""),
+                               ("top", "import subprocess\nfrom bake.shared import step_record\nsubprocess.run(step_record.command('madeup.kid'), check=True)\n"),
+                               ("kid", "from bake.shared import call_cache\nLAYER = %r\n\n\ndef made():\n    with open(LAYER) as handle:\n        return len(handle.read())\n\n\n"
+                                       "if __name__ == '__main__':\n    call_cache.kept('madeup', [], [LAYER], [], made)\n" % os.path.join(ROOT, layer))):
+                with open(os.path.join(package, name + ".py"), "w") as handle:
+                    handle.write(text)
+            env = dict(os.environ, MUME_STEP_RECORD=os.path.join(folder, "record.json"), MUME_STEP_NAMES=json.dumps({os.path.join(ROOT, "data"): "data"}),
+                       MUME_CACHE=os.path.join(folder, "cache"), MUME_BAKE_STORE=os.path.join(folder, "none.sqlite"), PYTHONPATH=folder + os.pathsep + ROOT)
+            for name in ("MUME_STEP_PARENT", "MUME_BAKE_CALL_CACHE"):
+                env.pop(name, None)
+            records = []
+            for _run in range(2):
+                subprocess.run([sys.executable, "-m", "bake.shared.step_record", "madeup.top"], cwd=ROOT, env=env, capture_output=True, timeout=300, check=True)
+                with open(env["MUME_STEP_RECORD"]) as handle:
+                    records.append(json.load(handle))
+                os.remove(env["MUME_STEP_RECORD"])
+                os.remove(env["MUME_STEP_RECORD"] + ".children")
+        self.assertIn(layer, [row[1] for row in records[0]["reads"]])
+        self.assertNotIn(layer, [row[1] for row in records[1]["reads"]])
+        self.assertEqual(records[1]["layers"], [layer])
+
 
 if __name__ == "__main__":
     unittest.main()

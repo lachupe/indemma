@@ -68,7 +68,7 @@ class Recipe(unittest.TestCase):
         for tag in ("7s", "7k", "8o"):
             self.assertIn(piece, recipe.RELEASE_STEPS[tag].reads, tag)
         readers = {tag for tag, step in recipe.RELEASE_STEPS.items() if ("7", "edges.json.gz") in step.reads}
-        self.assertEqual(readers, {"8", "9", "10", "11"})
+        self.assertEqual(readers, {"7y", "7sy", "8", "8y", "9", "10", "11"})
 
 
 if __name__ == "__main__":

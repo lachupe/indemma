@@ -1,6 +1,6 @@
 ---
 status: current
-checked: 2026-11-28
+checked: 2026-12-21
 ---
 # Room kinds catalogue
 
@@ -33,7 +33,7 @@ Sources of the models side: things records (data/things/{building,module,prop}, 
   plus module-level regexes in bake/ (frame_land WALL_TOP_WORDS, battlements NAME and YARD, side_bodies WALL_WORDS, side_compose WORD_KINDS,
   story STORY_WORDS, water_verdict DOCK_WORDS ...). The same idea ("wall top", "tower") is therefore recognised with 4 to 5 different regexes
   (see part E, "Drift"). FEAT.274 (words-first look resolver, open) is the ticket that would make it one order.
-- Layers, strongest first: user's overlay > hand layers (data/overlays/*_hand.json, layout_hand.json) > readings (data/overlays/readings*.json,
+- Layers, strongest first: hand layers (data/overlays/*_hand.json, layout_hand.json) > readings (data/overlays/readings*.json,
   paid reads, ADR 0008/0047) > rules (words, flags; ADR 0120: MMapper flags are game facts) > land/terrain default.
 - Hand keys that name a kind (layout_hand.json `rooms` entry unless noted; counts from the file today):
   `side_kinds` (10 rooms: parapet x10 lines, ruin_wall x3, open_water x3, cliff, low_wall), `boundaries` (63 rooms: none/stone/rock), `door_looks` (6),
@@ -65,7 +65,7 @@ Columns: kind | how recognised | what is drawn | state | example rooms | open ti
 |---|---|---|---|---|---|
 | Wall top / rampart / wall walk (BAKE side) | bake/side_pieces/frame_land.py `wall_top()`: WALL_TOP_WORDS (rampart, battlement, parapet, wall walk, wall) in the room NAME, minus WALL_BESIDE_WORDS (below, beneath, inside, outside, gate, breach, "wall street"...), hand WALL_TOP_HAND (109493, 109506 = False). Also story.py STORY_WORDS (flets, platforms, towers, battlements, ramparts, wall walk, tree tops) puts the room a storey up | the floor stays in its rectangle, the land past it terraces away (no plateau, MAPEDIT.766, Fable 2026-11-22) | done for the land; the look is partial | 1710 Atop the City Wall, 13238/13239 Ost-in-Edhil ramparts, 5633-5635 Last Bridge fort | FEAT.322 (parked), FIX.446 |
 | Parapet side (BAKE sides) | bake/side_pieces/side_kits.py `parapet()` (FIX.441, PARAPET_SINK 0.05): a wall top's closed side gets ONE plain course of the family's wall stone ("kit:<file>:box"), waist-high, standing on the higher floor, gaps left for other rooms' ways; `side_kinds: parapet` by hand (layout_hand.json, 10 lines, MAPEDIT.16 Last Bridge fort 5633-5635) | plain box course, no merlons | partial: low plain course only | same | FEAT.322 |
-| Battlement room (wall walk, battlement top; BAKE side) | bake/side_pieces/battlements.py (FEAT.322, 2026-12-01): a frame room whose NAME names battlement(s), rampart(s), parapet(s), crenellations or a wall walk, a storey or more up, open to the sky; a closed side over a lower open room named as the place's inside (YARD: courtyard, yard, bailey, ward, square, inside the walls) is a knee-high kerb (0.5 m plain course), every other closed side a waist-high merlon run (side_kits.run()): ruined Mannish m1123_battlement_mannish_ruined (1.38 m, 0.6 of its depth), ruined Dunedain Numenorean_Battlement_Ruined (raised to 1.3 m), kept low_walls/parapet-elven or parapet-mannish (1.7 m); a face with no kit facts gets Dunedain stone, ruined where the name says so. Replaces side_kits `battlement_of()` (the crest on a room-high ruined wall) | merlon run outside, kerb inside, never room high | done, unseen (no bake yet) | 5633, 5634, 5635 (Last Bridge fort), 116945 Crumbling Battlement, 3779, 102606 | FEAT.322 (tower-top kind, corner piers, crown, timber breastwork: next slices) |
+| Battlement room (wall walk, battlement top; BAKE side) | bake/side_pieces/battlements.py (FEAT.322, 2026-12-01): a frame room whose NAME names battlement(s), rampart(s), parapet(s), crenellations or a wall walk, a storey or more up, open to the sky; a closed side over a lower open room named as the place's inside (YARD: courtyard, yard, bailey, ward, square, inside the walls) is a knee-high kerb (0.5 m plain course), every other closed side a waist-high merlon run (side_kits.run()): ruined Mannish m1123_battlement_mannish_ruined (1.38 m, 0.6 of its depth), ruined Dunedain Numenorean_Battlement_Ruined (raised to 1.3 m), kept low_walls/parapet-elven or parapet-mannish (1.7 m); a face with no kit facts gets Dunedain stone, ruined where the name says so. | merlon run outside, kerb inside, never room high | done, unseen (no bake yet) | 5633, 5634, 5635 (Last Bridge fort), 116945 Crumbling Battlement, 3779, 102606 | FEAT.322 (tower-top kind, corner piers, crown, timber breastwork: next slices) |
 | Wall top (GAME side) | tools/found_gd/rooms/map_presentation.gd `wall_top()` (FIX.71): terrain CITY, text names city wall / town wall / battlement(s) / rampart(s) / parapet / wall walk, open (not indoor, not a building), another room under it (`wall_top_under`); `parapet_make()` = elven where culture elven | `LowWallRun` pieces low_walls/parapet-mannish, parapet-elven, `RoomPlinths.terrace_gap()` masonry mass under the walk | done (accepted FIX.71) but still decided at run time | 1703, 1710, 1750 (elven Grey Havens), 3779, 17856 (Fornost) | FIX.446, FEAT.322 says retire into a bake rule bake/side_pieces/battlements.py (does not exist) |
 | Earth wall top (Lorien) | map_presentation.gd `earth_wall_top()`: CITY, place region in EARTH_WALL_REGIONS ("lorien"), name wall/walls/bulwark, a storey up | LowWallRun "earth_wall" turf crest with grassy merlons, slab of green earth below | done, one region only | 22024-22027, 22036-22047, 22522-22525 | none |
 | Timber watch platform | map_presentation.gd `watch_platform()`: INDOORS, WATCH_WORDS (outlook, lookout, watchtower, watch post), a timber word, none of WATCH_CLOSED (window, crenellations, stone walls, tree), look sky OPEN | `WatchPlatform`: plank floor, roof on four posts, "parapet_timber" rail | done (accepted 2026-10-25) | 98356 Up in the Outlook Post, 9196, 120688 Makeshift Tower | none; FEAT.322 lists 14 timber tops, the rule covers 3 |
@@ -82,7 +82,7 @@ Columns: kind | how recognised | what is drawn | state | example rooms | open ti
 
 | kind | recognised | drawn | state | examples | open tickets |
 |---|---|---|---|---|---|
-| Gate / gatehouse / portcullis / barbican | room_words: map_presentation.GATE_NAME, STREET_NAME (gates), FORT_DOOR_WORDS, PALISADE_WORDS; exit-door name; `room_facts.portcullis_on()`; readings_sides GATE_WORDS; side_compose SEED_NAMES gate 3.0 / gateway 3.2 | city: stone gatehouse in the ring (city_ring), palisade gate, field gate (fence_doors.gd), kit `gate`/`gate_open`, dwarven gate in mountain (ADR 0082), portcullis via props layer | done in pieces; many looks | 1122 Harlond East Gate, 146 Before the North Gate of Forlond (106 rooms with gate words) | FEAT.304, FEAT.209, FIX.475, FEAT.108 |
+| Gate / gatehouse / portcullis / barbican | room_words: map_presentation.GATE_NAME, STREET_NAME (gates), FORT_DOOR_WORDS, PALISADE_WORDS; exit-door name; `room_facts.portcullis_on()`; readings_sides GATE_WORDS; side_compose SEED_NAMES gate 3.0 / gateway 3.2 | city: the ring's opening, Tharbad north the gate tower (city_ring, bake/shared/gate_tower.py), palisade gate, field gate (fence_doors.gd), kit `gate`/`gate_open`, dwarven gate in mountain (ADR 0082), portcullis via props layer | done in pieces; many looks | 1122 Harlond East Gate, 146 Before the North Gate of Forlond (106 rooms with gate words) | FEAT.304, FEAT.209, FIX.475, FEAT.108 |
 | Archway ("whenever named") | ADR 0038; room_facts.ARCH_WORDS / RUIN_ARCH_WORDS / WOOD_ARCH_WORDS; edge `arch`; room_arches.gd | arch in the opening in the place's own stone (elven gate_open, ruined arch where words say ruin), only ever set in a wall: never a single archway (ADR 0427; the user, 2026-12-18: "thats archway with a wall, not without it"), the bake's frame only with course on both sides of the gap (side_frame.frame_stands()), the client's arch only in a kit wall's gap or the room's own wall (room_arches.gd); R2 bake rule `EdgeRules.arch_named()` | done | 2976 Under an Archway, 5756 Before the Stone Arch (13 name hits) | `suppress: archway` on 2 rooms by hand |
 | Door families / outdoor door look | ADR 0042 (bake decides): map_presentation.door_family(), door_look() 6-step order, room_words DOOR/WAY words (wall, furniture, cloth, growth, rock, slab, log, bars), hand `door_looks` (inlay, stone, rockdoor) | wall-flush slab, furniture slab, cloth/web, growth gap, boulder, ground burrow (burrow_door.gd), fence gate, fallen log; inlay door (West-gate of Moria) | done; bake side finished 2026-11-09, game still has runtime leftovers | Moria West-gate 14967 | FEAT.114, FEAT.108, FIX.632 (doors with no baked leaf in Hobbiton, Bree), FIX.446 |
 | Secret door | ADR 0039 (concealed-looking, secret and hidden are one thing), ADR 0145 (an openly described secret gate shows before found); Discovery mode (DiscoveryPolicy), HIDDEN doorflag | no gap/leaf/label until found; then leaf + label from the map's name | done | cave shell secrets (cave_secret_faces.gd), Dunlending gem gate | FIX.409, FIX.492, FIX.663, FIX.670, FIX.604 |
@@ -163,7 +163,7 @@ numenorean->numenorean_ruined, mannish->mannish_ruined; ROOFED_KITS picks elven_
 |---|---|---|---|---|---|---|---|---|
 | numenorean | x | x | x | x | x | x | wall-weathered | wall-pilaster, wall-arch-blind |
 | mannish | x | x | x | x | x | x | wall-course, half-course | gate-leaf-iron, wall-buttress |
-| elven | x | x | x | x | x | x | wall-course, half-course | gate-open |
+| elven | x | x | x | x | x | x | wall-course, half-course | gate-open; gate-wide in `assets/house_parts/elven` (halls cut in rock; `elven_house` takes it too) |
 | dwarven | x | x | x | x (+iron leaf) | x | x | wall-course, half-course, wall-band | corner-broken, gate-ruined, wall-ruined, wall-ruined-b, wall-half-column, wall-niche (fullest kit, 19 glb) |
 | dwarven_defiled | x | x | - | - | x | x | - | wall-chains, wall-frieze, wall-niche |
 | orcish | x | x | - | x | x | x | wall-course, half-course | wall-eye, wall-shored |
@@ -172,7 +172,7 @@ numenorean->numenorean_ruined, mannish->mannish_ruined; ROOFED_KITS picks elven_
 | hewn | x | x | - | - | - | - | wall-band | |
 | troll | x | x | - | - | x | - | - | wall-gouged, wall-sockets |
 | elven_ruined | x | half-ruined | corner (broken) | - | gate (cracked arch) | pillar-stump | - | wall-b |
-| elven_house | x | x | - | - | - | - | - | wall-plain (roofed houses) |
+| elven_house | x | x | elven/corner | - | - | - | - | wall-plain (roofed houses), windows by `front` |
 | elven_house_ruined | wall-ruined | - | - | - | - | - | - | wall-window-empty |
 | low_walls | - | - | - | - | - | - | - | earth-wall-crest, low-wall-elven, parapet-elven, parapet-mannish (parapets) |
 | eaves | - | - | - | - | - | - | - | eaves-hide, -shingle, -slate, -thatch, -turf (roof edges) |
@@ -298,8 +298,8 @@ name and date), reason, author. `GemSchema.gem_fault()` holds every row. ADR 008
 a whole generated block on a pad (the Wolf's Gate). ADR 0093: a summit room that is a landmark building is drawn inside that building's model
 (Durin's Tower, FIX.627). ADR 0131: read both rooms' words and the door name before drawing a way in.
 
-**Build.** One model or several parts. Default for a compact building: one Meshy model (stylised, hand-painted, triangle cap by complexity,
-ADR 0077/0078, reuse first ADR 0058; a model that needs rescaling counts as new, ADR 0111). For a LARGE open-world place: parts inside one icon
+**Build.** One model or several parts. Default for a compact building: one Meshy model (close to reality, muted and worn, triangle cap by complexity,
+ADR 0454/0078, reuse first ADR 0058; a model that needs rescaling counts as new, ADR 0111). For a LARGE open-world place: parts inside one icon
 (ADR 0088, model-process.md "Big places: build from parts"): each major building (keep, gatehouse, tower) its own picture and model; straight walls from
 a wall kit (`bake/sockets/curtain_walls.py`: kits grey-castle, numenorean-ashlar; towers, gate, stairs, broken runs, laid by the bake from the gem row's
 `curtain`); the best quality goes to the face the player stands before (gate/entrance); one part tried first. Composed gems (a palisade ring
@@ -438,7 +438,7 @@ rooms resolved against the current map;
 
 ## F. Fornost ruins and the Old Castle
 
-Context: the current batch docs/image-batches/2026-11-28-fornost-ruins/BATCH.md asks ChatGPT for eight pictures (021 numenorean-wall-battlement,
+Context: the picture batch 2026-11-28-fornost-ruins asked for eight pictures (021 numenorean-wall-battlement,
 022 wall-breach, 023 wall-ruined-corner, 024 gateway-empty, 025 tower-crown, 026 fornost-house-roofless, 027 old-castle-gate-tower, 028 old-castle-citadel-tower)
 and says "the pieces already installed are the intact numenorean kit plus ruined battlement, tower shell, wall run, small fort".
 

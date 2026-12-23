@@ -259,11 +259,6 @@ def room_pieces(f, r):
     return plan_room(f, r) + rim_stones(f, r)
 
 
-def plan(f):
-    """{room id: its pieces} of a storey."""
-    return {r.id: room_pieces(f, r) for r in f.members}
-
-
 def aprons(f, plans):
     """The floor's build-up round what stands on it (aprons.py), from the rooms' pieces. Small stones lie on the ground and raise none."""
     kinds = {k.name: k for k in KINDS}

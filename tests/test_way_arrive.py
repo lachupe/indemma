@@ -1,60 +1,46 @@
-# reads: world
-import gzip
-import json
+"""The rule of the verify's check `way_records` (step 8y) on where a traveller of a way arrives, on made-up records."""
+import copy
 import os
+import sys
 import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-MOST = 4.0
-HALF = 8.0
+sys.path.insert(0, ROOT)
 
+from bake.verification import way_rules  # noqa: E402
 
-def ends():
-    world = os.environ.get("MUME_WORLD_FINE") or os.path.join(ROOT, "data", "world")
-    path = os.path.join(world, "ways.json.gz")
-    if not os.path.exists(path):
-        return None
-    with gzip.open(path, "rt", encoding="utf-8") as handle:
-        return json.load(handle).get("ends") or {}
-
-
-def box(end, key):
-    off = end.get(key)
-    return None if not off else tuple(float(end["at"][i % 2]) + float(off[i]) for i in range(4))
-
-
-def inside(found, point):
-    return found is not None and found[0] < point[0] < found[2] and found[1] < point[1] < found[3]
+WAY = {"at": [-4.0, 4.0], "size": [2.0, 2.0], "facing": 0.0, "footprint_off": [-1.0, -1.0, 1.0, 1.0], "opening_off": [-1.3, -1.3, 1.3, 1.3],
+       "arrow_off": [0.0, -1.5], "arrive_off": [0.0, -3.5]}
 
 
 class AWayUpOrDownSaysWhereItsTravellerArrives(unittest.TestCase):
-    def test_the_arriving_spot_is_on_the_floor_beside_the_ways_end_and_off_every_way(self):
-        rooms = ends()
-        if rooms is None:
-            self.skipTest("no baked world")
-        shaped = [(room, direction, end) for room, held in rooms.items() for direction, end in held.items()
-                  if isinstance(end, dict) and end.get("arrow_off") is not None]
-        told = [row for row in shaped if row[2].get("arrive_off") is not None]
-        if shaped and not told:
-            self.skipTest("the world was baked before the ends carried arrive_off (NEEDS BAKE)")
-        far, sunk, off_floor = [], [], []
-        for room, direction, end in told:
-            spot = tuple(float(end["at"][i]) + float(end["arrive_off"][i]) for i in (0, 1))
-            mouth = tuple(float(end["at"][i]) + float(end["arrow_off"][i]) for i in (0, 1))
-            if ((spot[0] - mouth[0]) ** 2 + (spot[1] - mouth[1]) ** 2) ** 0.5 > MOST + 0.02:
-                far.append("%s %s" % (room, direction))
-            if max(abs(spot[0]), abs(spot[1])) > HALF + 0.02:
-                off_floor.append("%s %s" % (room, direction))
-            for other_direction, other in rooms[room].items():
-                if not isinstance(other, dict) or other.get("seated_by") == "shell" or end.get("seated_by") == "shell":
-                    continue
-                keys = ("footprint_off", "opening_off") if other_direction == "down" else ("footprint_off",)
-                if any(inside(box(other, key), spot) for key in keys):
-                    sunk.append("%s %s in %s" % (room, direction, other_direction))
-        self.assertEqual(far, [], "an arriving spot lies beside its way's mouth")
-        self.assertEqual(off_floor, [], "an arriving spot lies on its room's floor")
-        self.assertEqual(sunk, [], "an arriving spot lies off every way's floor and opening of its room")
-        self.assertEqual(len(told), len(shaped), "every way with a shape says where its traveller arrives")
+    def faults(self, down=None, up=None):
+        ends = {"1": {"down": dict(copy.deepcopy(WAY), **(down or {}))}}
+        if up:
+            ends["1"]["up"] = dict(copy.deepcopy(WAY), at=[4.0, 4.0], **up)
+        return way_rules.arrive_faults(ends)
+
+    def test_beside_the_mouth_on_the_floor_and_off_every_way(self):
+        self.assertEqual(self.faults(up={"arrive_off": [0.0, -3.5]}), [])
+
+    def test_a_way_with_a_shape_says_its_spot(self):
+        self.assertEqual(self.faults({"arrive_off": None}), ["1 down: no arriving spot"])
+        self.assertEqual(self.faults({"arrive_off": None, "arrow_off": None}), [], "an arrow alone has no shape")
+
+    def test_a_spot_far_from_the_mouth_or_off_the_floor(self):
+        self.assertEqual(self.faults({"arrive_off": [0.0, -6.0]}), ["1 down: arrives 4.50 from its mouth"])
+        self.assertEqual(self.faults({"at": [-7.0, 4.0], "arrive_off": [-1.5, -3.0]}), ["1 down: arrives off its room's floor"])
+
+    def test_a_spot_in_a_way_of_the_room(self):
+        way = {"at": [0.0, 0.0], "arrow_off": [3.0, 1.5], "arrive_off": [4.0, 3.5]}
+        self.assertEqual(self.faults(way), [])
+        self.assertEqual(self.faults(way, {"reach": 1.0}), ["1 down: arrives in its room's way up"])
+        self.assertEqual(self.faults(way, {"seated_by": "shell"}), [])
+
+    def test_an_opening_counts_only_for_the_way_down(self):
+        rim = {"arrow_off": [0.0, -1.0], "arrive_off": [0.0, -1.2]}
+        self.assertEqual(self.faults(rim), ["1 down: arrives in its room's way down"])
+        self.assertEqual(way_rules.arrive_faults({"1": {"up": dict(copy.deepcopy(WAY), **rim)}}), [])
 
 
 if __name__ == "__main__":

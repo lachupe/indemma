@@ -256,7 +256,7 @@ func kit_doorways() -> void:
 			"kit_b": ruin, "side_kit": "dwarven_ruined"})
 		ruin_files[str(ruined.get("file", ""))] = true
 		check_eq(ruined.get("opening"), DoorwayOpenings.of(str(ruined.get("file", ""))), "F4: the opening is of the variant that stands (%d)" % n)
-	check(ruin_files.has("wallkits/dwarven/gate") and ruin_files.has("wallkits/dwarven/gate-ruined"),
+	check(ruin_files.size() == WallKits.variants_of("dwarven_ruined", "gate").size(),
 		"F4: a ruined hall's doorways are whole or cracked, each by its edge: %s" % [ruin_files.keys()])
 	check_eq(CaveKit.way_source(KitFace.doorway({"kind": EdgeWay.OPENING, "door": door, "kit_a": bare, "kit_b": bare, "side_kit": ""})), {},
 		"w7a: a worked face with no kit, no look and no stated dungeon: the room builds a bare gap, no pack's arch")
@@ -285,7 +285,7 @@ func doorway_owner() -> void:
 	var prop: Dictionary = {"kind": "archway", "dropped": false}
 	for kind: String in [EdgeWay.OPEN, EdgeWay.OPENING, EdgeWay.DRAWN]:
 		var road: Dictionary = KitFace.doorway({"kind": kind, "kit_a": dwarven, "kit_b": dwarven, "side_kit": "dwarven"})
-		check_eq([road.get("piece"), road.get("file")], ["gate", "wallkits/dwarven/gate"], "r8a: a road (%s) through a dwarven wall is its arch" % kind)
+		check_eq([road.get("piece"), road.get("file")], ["gate", WallKits.path_of("dwarven", "gate").trim_prefix("res://assets/").trim_suffix(".glb")], "r8a: a road (%s) through a dwarven wall is its arch" % kind)
 		for faces: Array in [[dwarven, "dwarven", "gate"], [elven, "elven", "gate_open"], [orcs, "orcish", "gate"]]:
 			var propped: Dictionary = KitFace.doorway({"kind": kind, "kit_a": faces[0], "kit_b": faces[0], "side_kit": faces[1], "doorway_prop": prop})
 			check_eq(str(propped.get("piece", "?")), str(faces[2]), "archway prop in a %s way through %s's wall takes the kit's arch" % [kind, faces[1]])
@@ -344,6 +344,10 @@ func elven_arch_owner() -> void:
 					"r8b: %s (%s): the elven archway stands: %s" % [said, kind, got])
 			else:
 				check_eq([str(got.get("piece", "?")), str(got.get("file", "?"))], ["", ""], "r8b: %s (%s): no arch stands" % [said, kind])
+	var hewn: Dictionary = elven.merged({"hewn": true}, true)
+	for way: Dictionary in [{"kind": EdgeWay.OPENING, "door": {"family": "", "flags": []}}, {"kind": EdgeWay.OPEN, "arch": DoorLook.elven_open(street)}]:
+		var wide: Dictionary = KitFace.doorway(way.merged({"kit_a": hewn, "kit_b": hewn, "side_kit": "elven"}))
+		check_eq([wide.get("of"), wide.get("file")], ["gate_hewn", "house_parts/elven/gate-wide"], "FEAT.730: an elven hall in rock keeps a wide arch: %s" % [wide])
 
 func run_closures() -> void:
 	var map := MapCatalogue.new()

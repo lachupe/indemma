@@ -21,11 +21,13 @@ static func retaining_lining(baked: Dictionary, finish: Dictionary) -> String:
 static func retaining_material(view: MapRoomView, side: int, rows: FaceRows) -> ShaderMaterial:
 	if rows.cliff or rows.lip or rows.leaves or not rows.rocks.is_empty() or view.room_build == null:
 		return null
-	var baked := RoomBuild.side(view, side)
-	if not bool(baked.get("walled", false)):
-		return null
 	var rise: float = float(rows.metas.get(&"face_rise", 0.0))
 	if is_zero_approx(rise):
+		return null
+	if StreetDressing.fenced(view.catalogue_of(), view.id, side):
+		return StreetDressing.edge_material("earth", true) as ShaderMaterial
+	var baked := RoomBuild.side(view, side)
+	if not bool(baked.get("walled", false)):
 		return null
 	var edge := view.room_build.edge_at(view.id, side)
 	if edge == null or edge.through:
@@ -38,6 +40,12 @@ static func retaining_material(view: MapRoomView, side: int, rows: FaceRows) -> 
 	if kind.is_empty():
 		return null
 	return HouseKitCrown.material_for(kind, "", Palette.HOUSE_WALL) as ShaderMaterial
+
+static func retaining_line(baked: Dictionary, fenced: bool) -> float:
+	if fenced or baked.has("storey_top"):
+		return Grid.SIZE * 0.5
+	var spans: Array = baked["stretches"]
+	return float(spans[0]["face"])
 
 static func retaining_finish(baked: Dictionary, finishes: Dictionary, lower: String, higher: String) -> String:
 	if finishes.has(lower):
@@ -88,23 +96,36 @@ static func attach(view: MapRoomView, surface: Node3D, side: int, plane: Vector3
 		(holder as FaceHolder).hips = rows.hips
 	RoomGroundFrame.ground_side(view, surface, side).add_child(holder)
 	if rows.drawn():
-		var node := MeshInstance3D.new()
-		node.name = "Rock"
-		SightLand.mark(node)
-		var mesh := ArrayMesh.new()
 		var lining := retaining_material(view, side, rows)
 		var arrays := rows.arrays
 		if lining != null:
-			var spans: Array = RoomBuild.side(view, side)["stretches"]
-			var face := Grid.SIZE * 0.5 if RoomBuild.side(view, side).has("storey_top") else float(spans[0]["face"])
+			var face := retaining_line(RoomBuild.side(view, side), StreetDressing.fenced(view.catalogue_of(), view.id, side))
 			arrays = wall_face(arrays, view.normals[side], float(rows.metas[&"face_rise"]), face)
-		GpuReadback.add_held(mesh, Mesh.PRIMITIVE_TRIANGLES, arrays)
-		node.mesh = mesh
-		DrawReach.none(node)
-		node.material_override = lining if lining != null else view.face_material(rows.leaves, rows.toned)
-		holder.add_child(node)
+		holder.add_child(face_piece(arrays, lining if lining != null else view.face_material(rows.leaves, rows.toned)))
 	if not rows.rocks.is_empty():
 		build_face_rocks(view, holder, side, plane, rows.rocks[0], rows.rocks[1], rows.rocks[2], rows.key)
+
+static func face_piece(arrays: Array, material: Material) -> MeshInstance3D:
+	var node := MeshInstance3D.new()
+	node.name = "Rock"
+	SightLand.mark(node)
+	var mesh := ArrayMesh.new()
+	GpuReadback.add_held(mesh, Mesh.PRIMITIVE_TRIANGLES, arrays)
+	node.mesh = mesh
+	DrawReach.none(node)
+	node.material_override = material
+	return node
+
+static func warm_drawn() -> Array[Dictionary]:
+	var normal: Vector3 = FaceInput.NORMALS[0]
+	var rise: float = RoomCliffs.CLIFF_LOOK_LEAST * 0.5
+	var drawn: Array[Dictionary] = []
+	for lining: Material in [HouseKitCrown.material_for("stone", "", Palette.HOUSE_WALL), StreetDressing.edge_material("earth", true)]:
+		for rocky: bool in [false, true]:
+			var rows: FaceRows = face_rows(FaceInput.new(), 0, normal * Grid.SIZE * 0.5, {"rise": rise, "rocky": rocky})
+			if rows.drawn():
+				drawn.append({"piece": face_piece(wall_face(rows.arrays, normal, rise, Grid.SIZE * 0.5), lining), "bare": true})
+	return drawn
 
 static func face_rows(input: FaceInput, side: int, plane: Vector3, step: Dictionary) -> FaceRows:
 	var none := FaceRows.new()

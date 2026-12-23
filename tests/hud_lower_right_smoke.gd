@@ -43,7 +43,7 @@ func run() -> void:
 	var fighting: Array[bool] = [false]
 	gate.room_fight_source = func() -> bool: return fighting[0]
 	var alerts: Array[String] = []
-	notices.bind(affects, HudIcons.new(), needs, gate, func(text: String) -> void: alerts.append(text))
+	notices.bind(affects, HudIcons.new(), needs, gate, func(_zone: String, text: String, _colour: String) -> void: alerts.append(text))
 	told.stat(["armour", "strength"])
 	check(notices.lines.is_empty(), "a stat's list is a snapshot: no news")
 	affect(told, "shield", "up")

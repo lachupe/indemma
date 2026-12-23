@@ -193,10 +193,10 @@ sloping-corridor-11747211	cave:mume:11747211	mm:8162	Icy Blackness	UNDERWATER	na
 small-cave-3340854	cave:mume:3340854	mume:3154511	Small Cave	TUNNEL	natural	worked	natural	implied	The entrance to the cave in the west	worked	M1	no	the materials layer makes it worked
 small-cave-5134608	cave:mume:5134608	mume:9703641	Dark Tunnel	TUNNEL	natural	worked	natural	implied	The walls of the tunnel are made	worked	M1	no	the materials layer makes it worked
 smelly-cave-15567552	cave:mume:15567552	mume:2846845	Home of the Giants	CAVERN	built	natural	worked	implied	The high arched vaulting still remains		M1	take	
-smugglers-burrow-8082597	patch:mume:8082597	mume:12864466	Depository	CAVERN	built	natural	worked	stated	installed to keep the ceiling from collapsing		M1	take	
+smugglers-burrow-8082597	patch:mume:8082597	mume:12864466	Depository	CAVERN	built	natural	worked	stated	installed to keep the ceiling from collapsing		M1	no	a hand line states its masonry (hewn)
 smugglers-burrow-8082597	patch:mume:8082597	mume:14408757	Landing	CAVERN	built	natural	worked	stated	with hand-worked walls and ceiling		M1	take	
 smugglers-burrow-8082597	patch:mume:8082597	mume:16137126	Stream under an Overhang	WATER	natural	worked	natural	stated	the forest floor above forms a natural roof		M1	take	
-smugglers-burrow-8082597	patch:mume:8082597	mume:7871354	Smugglers' Burrow	CAVERN	built	natural	worked	stated	ducking under a very low ceiling		M1	take	
+smugglers-burrow-8082597	patch:mume:8082597	mume:7871354	Smugglers' Burrow	CAVERN	built	natural	worked	stated	ducking under a very low ceiling		M1	no	a hand line states its masonry (hewn)
 steep-gravel-passageway-16061021	enclosed:mume:16061021	mm:98603	Cobwebbed Corridor	TUNNEL	built	natural	worked	implied	covers the stony ground of this old corridor		M1	take	
 steep-gravel-passageway-16061021	enclosed:mume:16061021	mm:98604	A Cobwebbed Chamber	CAVERN	built	natural	worked	implied	The floor is made of large flagstones		M1	take	
 subterranean-torrent-7317271	patch:mume:7317271	mume:11807469	Subterranean River	WATER	natural	worked	natural	stated	The arched ceiling lowers even more		M1	take	

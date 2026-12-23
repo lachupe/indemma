@@ -7,6 +7,7 @@ var failed: bool = false
 func run() -> void:
 	check_levels_rule()
 	check_bias()
+	check_full_points()
 	var checked: int = 0
 	var missing: Array[String] = []
 	for kit: String in DirAccess.get_directories_at("res://assets/wallkits"):
@@ -20,7 +21,7 @@ func run() -> void:
 			checked += check_mesh(path, mesh, missing)
 			checked += check_mesh(path + " mirrored", SideKitDraw.new().mesh_of("kit:far_levels_smoke/%s:m" % path, {"path": path, "mirror": true}), missing)
 	var pieces: Dictionary = {}
-	var kinds: Dictionary = PropNames.kinds()
+	var kinds: Dictionary = PropNames.kind_rows()
 	for kind: String in kinds:
 		for piece: Variant in (kinds[kind] as Dictionary).get("pieces", []):
 			if piece is Dictionary and (piece as Dictionary).has("piece"):
@@ -29,29 +30,36 @@ func run() -> void:
 		var mesh: Mesh = NatureMeshes.mesh(piece)
 		if mesh != null:
 			checked += check_mesh(piece, mesh, missing)
-	check_tevy_bush_lods()
+	check_authored_levels()
 	if checked == 0:
 		skip("no kit or prop model installed")
 		return
 	check(missing.is_empty(), "every heavy kit module and prop model has far levels (%d of %d without: %s)" % [missing.size(), checked, ", ".join(missing.slice(0, 12))])
 	end_test(1 if failed else 0)
 
-func check_tevy_bush_lods() -> void:
+func check_authored_levels() -> void:
 	if not NatureKit.available():
 		return
-	for piece: String in ["tevy_hazel_shrub", "tevy_juniper_shrub", "tevy_bilberry_bush", "tevy_heather_clump"]:
+	for given: Variant in ImportedPieces.names():
+		var piece: String = str(given)
+		var paths: Array[String] = NatureMeshes.lod_paths_of(NatureMeshes.entry_of(piece))
+		if paths.is_empty() or not paths.all(func(path: String) -> bool: return ResourceLoader.exists(path)):
+			continue
 		var mesh: Mesh = NatureMeshes.mesh(piece)
-		check(mesh != null, "%s: a tevy bush has a mesh" % piece)
+		check(mesh != null, "%s: a piece with authored levels has a mesh" % piece)
 		if mesh == null:
 			continue
 		var whole: Array = mesh.get_meta(GpuReadback.WHOLE) if mesh.has_meta(GpuReadback.WHOLE) else []
 		var enough: bool = mesh.get_surface_count() > 0 and whole.size() == mesh.get_surface_count()
+		var only_authored: bool = enough
 		var coarsest_key: float = -1.0
 		for surface: int in range(mesh.get_surface_count()):
 			var lods: Dictionary = (whole[surface] as Dictionary) if enough and whole[surface] is Dictionary else {}
 			enough = enough and lods.size() >= 2
+			only_authored = only_authored and lods.size() == paths.size()
 			for key: Variant in lods:
 				coarsest_key = maxf(coarsest_key, float(key))
+		check(only_authored, "%s: draws its %d authored levels and no other behind them" % [piece, paths.size()])
 		var triangles: int = 0
 		if enough and coarsest_key >= 0.0:
 			for surface: int in range(mesh.get_surface_count()):
@@ -126,6 +134,18 @@ func check_levels_rule() -> void:
 	check(FarLevels.with_levels(made) == made, "a mesh with levels is kept as it is")
 	var small := BoxMesh.new()
 	check(FarLevels.with_levels(small) == small, "a light mesh (a box) is kept as it is")
+
+func check_full_points() -> void:
+	var near: Array = []
+	near.resize(Mesh.ARRAY_MAX)
+	near[Mesh.ARRAY_VERTEX] = PackedVector3Array([Vector3.ZERO, Vector3.RIGHT, Vector3.UP])
+	near[Mesh.ARRAY_NORMAL] = PackedVector3Array([Vector3.BACK, Vector3.BACK, Vector3.BACK])
+	near[Mesh.ARRAY_INDEX] = PackedInt32Array([0, 1, 2])
+	var far: Array = near.duplicate(true)
+	far[Mesh.ARRAY_VERTEX] = PackedVector3Array([Vector3.ZERO, Vector3.RIGHT * 9.0, Vector3.UP * 9.0])
+	var made: ArrayMesh = NatureMeshes.with_lod_blocks([near], [[far]], [null], [Mesh.PRIMITIVE_TRIANGLES], [0.5], ["leaf"])
+	var points: PackedVector3Array = NatureMeshes.full_points(made.surface_get_arrays(0))
+	check(points == near[Mesh.ARRAY_VERTEX], "a trunk is found from the full model's points, not from its levels' (%d points)" % points.size())
 
 func check_bias() -> void:
 	var poses: Array = [Transform3D(Basis.from_scale(Vector3(0.5, 0.5, 0.5)), Vector3.ZERO), Transform3D(Basis.from_scale(Vector3(1.0, 2.5, 1.0)), Vector3.ONE)]

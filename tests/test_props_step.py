@@ -60,7 +60,7 @@ class Registered(unittest.TestCase):
         from bake.props import amounts, contents, registry
         from bake.shared import manifest
         named = set(recipe.RELEASE_STEPS["props"].data) | set(manifest.step_row("props").data)
-        for path in (registry.REGISTRY, registry.RULES, amounts.RR7, amounts.AMOUNT_WORDS) + tuple(
+        for path in (registry.REGISTRY, amounts.RR7, amounts.AMOUNT_WORDS) + tuple(
                 os.path.join(ROOT, rel) for rel in contents.INPUTS) + (os.path.join(ROOT, word_rules.OBJECTS),):
             self.assertIn(os.path.relpath(path, ROOT), named, path)
 

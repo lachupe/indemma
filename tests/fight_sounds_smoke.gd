@@ -1,4 +1,4 @@
-# tier: map
+# tier: fast
 extends "res://tests/combat_smoke.gd"
 
 var PATH: String = test_path("fight-sounds-smoke.cfg")
@@ -47,10 +47,10 @@ func place_checks() -> void:
 
 func event_checks() -> void:
 	var made := SoundCatalogue.new({
-		"hit": {"on": ["blow.hit", "blow.hit.whip"], "files": ["a.ogg"]},
-		"hard": {"on": ["blow.hard"], "files": ["b.ogg"]},
-		"shatter": {"on": ["blow.hard.shatter"], "files": ["c.ogg"]},
-	})
+		"hit": {"files": ["a.ogg"]},
+		"hard": {"files": ["b.ogg"]},
+		"shatter": {"files": ["c.ogg"]},
+	}, SoundCatalogue.FILES, ReactionRules.of_text("#reaction blow.hit sound=hit\n#reaction blow.hit.whip sound=hit\n#reaction blow.hard sound=hard\n#reaction blow.hard.shatter sound=shatter"))
 	check(made.heard_on("blow.hit.slash") == "hit" and made.heard_on("blow.hit.") == "hit", "an event with no sound of its own takes its kind's")
 	check(made.heard_on("blow.hard.shatter") == "shatter" and made.heard_on("blow.hard.crush") == "hard",
 		"a shatter has its own sound where one is named, else the hard blow's")
@@ -251,6 +251,15 @@ func voice_checks() -> void:
 	fights.on_contact({"outcome": "hit", "actor": "you", "target": "a burly orc", "verb": "slash"}, room["actor"], orc, false)
 	check(not Array(ids_of(sounding(engine))).any(func(id: String) -> bool: return id.begins_with("voice.")), "your own blows make no cry")
 	engine.shots.stop_all()
+	var shipped: Reactions = fights.sounds.reactions
+	fights.sounds.reactions = ReactionRules.of_text(FileAccess.get_file_as_string("res://data/config/system/reactions.txt") + "\n#reaction blow.hit.slash off\n")
+	fights.cried = -INF
+	fights.on_contact(blow, orc, room["actor"], false)
+	var hushed: PackedStringArray = ids_of(sounding(engine))
+	check(hushed.has("voice.woman.cry") and not Array(hushed).any(func(id: String) -> bool: return id.begins_with("fight.hit")),
+		"the hit's own sound switched off, you still cry out: %s" % [hushed])
+	fights.sounds.reactions = shipped
+	engine.shots.stop_all()
 	fights.cried = -INF
 	fights.play_hurt(FightSounds.Hurt.HEAVY)
 	check(ids_of(sounding(engine)).has("voice.woman.scream"), "a heavy fall with no blow is a scream: %s" % [ids_of(sounding(engine))])
@@ -332,14 +341,14 @@ func admission_checks() -> void:
 	check(shots.last.is_empty() and shots.sounding() == 0, "mute consumes no cooldown")
 	check(notes.message(LastTeller.DIRECT, {}) and shots.sounding() == 1, "a tell remains audible with Effects off")
 	engine.settings.set_value(SoundSettings.NOTIFY_ON, false, false)
-	check(shots.sounding() == 0 and not notes.message(LastTeller.GROUP, {}) and not ui.play(UiSounds.ALERT), "Notify mute releases and blocks alerts")
+	check(shots.sounding() == 0 and not notes.message(LastTeller.GROUP, {}) and not ui.notice("ui.alert"), "Notify mute releases and blocks alerts")
 	engine.settings.set_value(SoundSettings.NOTIFY_ON, true, false)
 	engine.settings.set_value(SoundSettings.EFFECTS_ON, true, false)
 	shots.clock += 2.0
 	for effect: ShotVoices.Shot in effects:
 		check(shots.play(effect), "an audible effect occupies a voice")
 	check(shots.sounding() == ShotVoices.FLATS and not ui.play(UiSounds.CLICK), "a click yields to a full pool")
-	check(notes.message(LastTeller.DIRECT, {}) and ui.play(UiSounds.ALERT), "a tell and critical alert displace higher-ranked effects")
+	check(notes.message(LastTeller.DIRECT, {}) and ui.notice("ui.alert"), "a tell and critical alert displace higher-ranked effects")
 	check(shots.sounding() == ShotVoices.FLATS, "alerts respect the voice budget")
 	engine.settings.set_value(SoundSettings.EFFECTS, 0.0, false)
 	check(shots.sounding() == 2 and shots.sounding("note.tell") == 1 and shots.sounding("ui.alert") == 1,

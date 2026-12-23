@@ -1,6 +1,6 @@
 ---
 status: current
-checked: 2026-10-30
+checked: 2026-12-21
 ---
 # Props and figures
 
@@ -105,6 +105,10 @@ keeps the region's default.
 | `span` | The room as a deck: a bridge, `bridge_cross`, `drawbridge` |
 | `water` | On water (`water_slot()`, `moorings()`): a boat afloat |
 
+A standing piece at a side of stone keeps its whole footprint in front of the wall's inner face, half a unit in at the
+room's drawn size (`wall_backs()`, FIX.1424). The bake's plan and the game's search ask the same function, so a baked
+place is the drawn one; what hangs keeps to the wall's line, and a hedge, rock or fence line keeps `ROUGH_INSET`.
+
 A kind with a `length` (a wagon, a mine cart, a clothesline) stands lengthwise along a side in a corner square. A hand's
 `at` and `facing` win (`pinned_slot()`). Nothing stands in the middle or the approaches, where the player and the mobs
 are staged; props keep out of the scatter already placed (`occupied()`), out of each other's footprints (`MARGIN`), the
@@ -114,6 +118,13 @@ off a room is as it was.
 
 `PropArrangement.read()` counts what the words say of columns and pillars (`plural`, `count`, `kind`: flank, corners,
 rows, walls, ring, centre) and `spots()` lays them out; a singular with no place keeps the kind's own slot.
+A place word counts only in the thing's own clause (FIX.1389: "pillars hold up a vault, with a sun in the middle" puts the sun
+there, not the pillars). `clauses()` cuts the sentence at punctuation, at "while", "where" and "but", at "and" before a new subject
+and at "with", unless a participle governs it ("lined with pillars") or the thing's verb follows ("pillars with carved heads line
+the walls"). Only where the own clause places nothing do its neighbours count: a bare place phrase ("in the middle, a ring of
+pillars"), a phrase that goes on about the thing ("standing along the walls") and, for a clause starting with "where", all before
+it. A reading's `where` is about the thing alone and is read whole (`place_of()`). Still misread: a comma between adjectives ("the
+high, arched walls"), a second noun joined by "and" without an article, and a place of what stands between the pillars.
 
 **A place the words state is evidence** (the user, 2026-10-03: the Orkish Camp's lumber "against the northern wall" stood
 elsewhere). A prop read from the words keeps their place: a compass side becomes its side (`kind@north`); a corner, the back,
@@ -127,7 +138,7 @@ that would otherwise be bare; never across the walking line or an exit. Furnitur
 
 A kind's pieces are `NatureKit` pieces, `RoomObjectView` shapes (`procedural`), or a `TownKit` piece (`town`) with the
 pack piece that stands in where the town pack is not installed. `RoomObjectView` models each shape with its front at
-local +Z. A span's deck is `RoomWays.DECK_WIDTH` (12) across; its words pick planks, stone or marble, rope, logs or iron.
+local +Z. A span's deck is `WayShape.deck_width()` across; its words pick planks, stone or marble, rope, logs or iron.
 A bridge room builds no walls at its sides, and the land runs on under its deck ([ground-and-ways.md](ground-and-ways.md#bridges-and-rivers-under-them)).
 A boat afloat lies on the room's own water or across a side on the water there, never on dry land.
 
@@ -141,7 +152,7 @@ Everything placed on the land goes through `Placement.place(node, spot, footing)
 | `LEVEL` | Buildings, huts, towers | Level on the highest ground under the footprint, `LEVEL_SINK` into it; a foot down to the lowest |
 | `INTO_FACE` | A cave's mouth, a gate or door in a face | The floor of the room it is entered from, back in the face |
 | `SLOPE` | Rocks, scatter, props of the open | On the ground under it, leaning to the slope where asked |
-| `STAND` | Mobs, players, items | Inside the stand area (`RoomGround.clip_slot()`), on the ground |
+| `STAND` | Mobs, players, items | Inside the stand area (`PlateRim.clip_slot()`), on the ground |
 | `EDGE` | Stairwells, doors, signs | At the stand area's edge (`GroundHeight.edge_point()`), facing the target |
 | `HANG` | Ladders, ropes | At the height given (`GroundWays`) |
 | `WALL` | Murals, wall art | At the wall's own seat |
@@ -158,8 +169,8 @@ rock behind goes `INTO_FACE`. A model standing on water is moved off it, up to `
 `OFF_WATER_LARGEST`.
 
 **Detail.** `PropDetail` makes a whole prop no taller than `KNEE` and no wider than `SMALL_ACROSS`, and any piece no
-bigger than `PIECE`, cast no shadow and draw only within the small-prop distance (`thin_end()`, Game > Graphics,
-small-prop detail), faded over `THIN_MARGIN`. `INDEMMA_PROP_DETAIL=off` turns it off.
+bigger than `PIECE`, cast no shadow and fade out at the end of their range. `DrawReach` sets that range by the piece's
+size on screen (Game > Graphics, small-prop detail). `INDEMMA_PROP_DETAIL=off` turns it off.
 
 ## Doors and climbs read from names and flags
 
@@ -194,10 +205,10 @@ orbit view, off the camera's side of the player). A spot must be clear (`clear_f
 `PROP_CLEARANCE` wide: on the active area or its ways, off what stands on the floor (`FigureFloor.taken()`), the doors
 (`FigureFloor.DOOR_CLEARANCE`) and the wells of the ways and a space's footprint (`RoomExits.in_stairwell()`). The mobs
 where they in theory belong (`RoomMobs`) stand by the same rule, and a keeper at his counter stands where
-`RoomLayout.counter_spot()` puts him for both; the live keeper's spot keeps off the doorways too (FIX.364). Where the floor is full, the
+`RoomSpots.counter_spot()` puts him for both; the live keeper's spot keeps off the doorways too (FIX.364). Where the floor is full, the
 overflow takes rows ahead of the player (`ROW_DISTANCE`, `ROW_SLOTS`); past `SLOT_COUNT` (36) no body is made.
 
-A keeper stands on his role's spot (`NotableMobs.default_spots()`, `RoomLayout.keeper_spot()`): in front of his
+A keeper stands on his role's spot (`NotableMobs.default_spots()`, `RoomSpots.keeper_spot()`): in front of his
 counter or at the far side, always where the view shows him (`RoomOccupantsFloor.keeper_seen()`: on the map ahead along
 the camera's look within `KEEPER_MAP_FAR` and `KEEPER_MAP_SIDE`, whichever way the player faces), off the ground's heap
 and herb patch, which keep off the player as the camera looks (`GroundItemsView.marker_places()`, FIX.347); a keeper
@@ -205,7 +216,13 @@ at his counter stays there anywhere in the picture clear of the bottom bars. A c
 (`FigurePick`) is picked after the heap's pictures and before the heap and the room, and does nothing.
 
 A place once given is kept while its holder stays; whoever moves walks. Fighters stand by their opponents
-(`fight_places()`); the player's group stands to one side and the followers on the other, marked with a ring
+(`fight_places()`), never in a well (FIX.1323): a fighter that had to be moved keeps its place while that is clear and its
+foe has not moved away from it, but one round the player closes in to its reach once everyone left fits the first row
+and a place there is clear (`held_or_nearer()`); else one whose wanted place is clear gets it; any other goes through
+`RoomOccupantsFight.stand_by()`: the place it has against the same foe while that is clear, else the
+nearest clear point round the foe, in view first, at its own reach and then on the rows of `MELEE_ROWS`, else the nearest
+clear floor. Where no floor is `PROP_CLEARANCE` off every well, `FEET_RADIUS` will do; where there is none at all it
+stands on the player's own place. Where a well is, only `RoomOccupantsFloor.in_well()` says. The player's group stands to one side and the followers on the other, marked with a ring
 (`party_places()`); a hand's crowd spot puts them in rings round it (`RING_SLOTS`, `RING_RADIUS`). Heights come from the
 drawn ground: `ground_field().stand_y()` (`GroundField`), refreshed by `settle_heights()`; a figure's own stand goes
 through `Placement` with `STAND` (`EntityView`). Figures in water swim at the water's surface.
@@ -235,7 +252,8 @@ through `Placement` with `STAND` (`EntityView`). Figures in water swim at the wa
 | `tests/arrangement_size_smoke.gd` | Column spacing around synthetic walls, rows and rings | fast |
 | `tests/containers_smoke.gd` | Live containers | map |
 | `tests/crowd_smoke.gd`, `tests/group_figures_smoke.gd`, `tests/figure_pool_smoke.gd` | The crowd's places and groups | fast |
-| `tests/occupant_spots_smoke.gd`, `tests/occupant_bodies_smoke.gd`, `tests/figures_ground_smoke.gd` | One figure to a keeper's spot, bodies, figures on the drawn ground | map |
+| `tests/occupant_spots_smoke.gd`, `tests/occupant_bodies_smoke.gd` | One figure to a keeper's spot, bodies | fast |
+| `tests/figures_ground_smoke.gd` | Figures on the drawn ground | map |
 | `tests/test_props_bake.py`, `tests/test_props_step.py` | The props decisions: precedence, closed outcomes, doorways; the step's pieces, freshness and registration | Python, `python3 -m unittest` |
 
 Tiers are in `tests/tiers.txt` (an unlisted test is map). A worker runs the changed tests through `tools/quick_gate.sh`;

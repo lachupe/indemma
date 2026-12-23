@@ -4,9 +4,11 @@ laid pieces are only checked (owners(): T10), never taken away. Rules over synth
 
     python3 -m unittest tests.test_side_stretches
 """
+import types
 import unittest
 
 from bake.shared.grid import CELL_UNITS as CELL
+from bake.side_pieces import side_pieces as sp
 from bake.side_pieces import side_stretches as st
 
 
@@ -126,8 +128,51 @@ class Owners(unittest.TestCase):
         recs = {e1["key"]: KIT, e2["key"]: COURSE}
         self.assertEqual(list(plan(rs, e1, e2, recs=recs)), [e2["key"]])       # the kit wall owns it ...
         by = {e["key"]: e for e in (e1, e2)}
-        mine = st.plan(rs, by, {e["key"]: recs[e["key"]] for e in (e1, e2)}, built, None, lambda a, b: True, lambda k: (k == e2["key"],))
+        mine = st.plan(rs, by, {e["key"]: recs[e["key"]] for e in (e1, e2)}, built, None, lambda a, b: True, lambda k, a, b: (k == e2["key"],))
         self.assertEqual(list(mine), [e1["key"]])       # ... but a miniature or instance behind the other side owns it before any kit (ADR 0234)
+
+    def test_a_door_owns_the_stretch_it_hangs_in_and_no_other(self):
+        rs = rooms(**{"80": (0, 0, 6, 1), "10": (0, 1, 1, 2), "11": (2, 1, 4, 2)})
+        long, far, near = lone("80", "north"), lone("10", "south"), lone("11", "south")
+        by = {e["key"]: e for e in (long, far, near)}
+        way = {"cx": 3.0 * CELL - st.SHIFT, "cy": 1.0 * CELL - st.SHIFT, "w": 4.0}
+        place = st.way_place(rs, long, way, 3.0)
+        self.assertAlmostEqual(place[0], 3.0 - 5.0 / CELL)
+        self.assertAlmostEqual(place[1], 3.0 + 5.0 / CELL)
+        got = st.plan(rs, by, {k: KIT for k in by}, built, first=lambda k, a, b: (k == long["key"] and st.holds_way(place, a, b),))
+        self.assertEqual(got, {long["key"]: [(0.0, 1.0, far["key"])], near["key"]: [(2.0, 4.0, long["key"])]})
+
+    def test_equals_are_told_apart_by_whose_wall_it_is_and_only_then_by_key(self):
+        rs = rooms(**{"80": (0, 0, 6, 1), "99": (5, 1, 6, 2)})
+        path, hall = lone("80", "north"), lone("99", "south")
+        by, recs = {e["key"]: e for e in (path, hall)}, {path["key"]: KIT, hall["key"]: KIT}
+        self.assertEqual(st.plan(rs, by, recs, built), {hall["key"]: [(5.0, 6.0, path["key"])]})
+        mine = lambda k, a, b: k == hall["key"]
+        self.assertEqual(st.plan(rs, by, recs, built, own=mine), {path["key"]: [(5.0, 6.0, hall["key"])]})
+        self.assertEqual(st.plan(rs, by, dict(recs, **{hall["key"]: WALL}), built, own=mine), {hall["key"]: [(5.0, 6.0, path["key"])]})
+
+    def test_the_bakes_one_rule_says_who_owns_a_whole_line(self):
+        portal = lambda look, **more: {"portal": dict({"space": "space:x", "look": look, "icon": "legend_home"}, **more), "door": {"leaf": "stone"}}
+        edges = {"door": portal("door"), "window": portal("window"), "model": portal("model"), "front": {"portal": {"look": "window"}}, "plain": {},
+                 "plot": {}, "gem": {}, "seated": {}, "ring": {}, "rim": {}}
+        c = types.SimpleNamespace(by_key=edges, seated={"seated": "space:y"}, plots={"plot": "icon"}, gems={"gem"}, rims={"rim": 1}, world={"models": frozenset()})
+        owns = {key for key in edges if any(sp.line_claims(c, key, frozenset({"ring"})))}
+        self.assertEqual(owns, {"model", "front", "plot", "gem", "seated", "ring", "rim"})
+
+    def test_a_kit_wall_is_its_own_under_a_roof_or_where_its_way_stands(self):
+        roofed, open_ = {"kit_a": {"roofed": True}}, {"kit_a": {"roofed": False}}
+        self.assertTrue(sp.own_wall(roofed, KIT, None, 5.0, 6.0))
+        self.assertFalse(sp.own_wall(roofed, COURSE, None, 5.0, 6.0))
+        self.assertFalse(sp.own_wall(open_, KIT, (2.7, 3.3), 5.0, 6.0))
+        self.assertTrue(sp.own_wall(open_, KIT, (2.7, 3.3), 3.0, 4.0))
+
+    def test_a_door_keeps_the_wall_its_frame_stands_between(self):
+        rs = rooms(**{"81": (0, 0, 1, 1), "12": (0.66, 1, 1, 2)})
+        door, house = lone("81", "north"), lone("12", "south")
+        way = {"cx": 0.5 * CELL - st.SHIFT, "cy": 1.0 * CELL - st.SHIFT, "w": 4.0}
+        self.assertFalse(st.holds_way(st.way_place(rs, door, way, 0.0), 0.66, 1.0))
+        self.assertTrue(st.holds_way(st.way_place(rs, door, way, 3.0), 0.66, 1.0))
+        self.assertFalse(st.holds_way(st.way_place(rs, house, None, 3.0), 0.66, 1.0))
 
     def test_each_ceded_stretch_names_its_owner(self):
         rs = rooms(**{"66": (0, 0, 3, 1), "67": (0, 0, 1, 1), "68": (2, 0, 3, 1)})       # 66's line shared with two keys, one at each end
@@ -155,7 +200,7 @@ class Outside(unittest.TestCase):
         rs = rooms(**{"80": (0, 0, 2, 1), "81": (0, 1, 2, 2)})
         held, laid = lone("80", "north"), lone("81", "south")       # back to back: the model's side and a room's own kit wall
         by = {e["key"]: e for e in (held, laid)}
-        got = st.plan(rs, by, {held["key"]: COURSE, laid["key"]: KIT}, built, None, lambda a, b: True, lambda k: (), {held["key"]})
+        got = st.plan(rs, by, {held["key"]: COURSE, laid["key"]: KIT}, built, None, lambda a, b: True, lambda k, a, b: (), {held["key"]})
         self.assertEqual(got, {laid["key"]: [(0.0, 2.0, held["key"])]})          # the kit wall cedes the line; the drawer's own key never appears
         self.assertEqual(st.outside_of(got[laid["key"]], {held["key"]}), (held["key"], [(0.0, 2.0)]))
 
@@ -163,7 +208,7 @@ class Outside(unittest.TestCase):
         rs = rooms(**{"82": (0, 0, 1, 1), "83": (0, 1, 3, 2)})
         held, laid = lone("82", "north"), lone("83", "south")
         by = {e["key"]: e for e in (held, laid)}
-        got = st.plan(rs, by, {held["key"]: COURSE, laid["key"]: KIT}, built, None, lambda a, b: True, lambda k: (), {held["key"]})
+        got = st.plan(rs, by, {held["key"]: COURSE, laid["key"]: KIT}, built, None, lambda a, b: True, lambda k, a, b: (), {held["key"]})
         self.assertEqual(got, {laid["key"]: [(0.0, 1.0, held["key"])]})          # the rest of 83's side is its own course
         self.assertEqual(st.outside_of(got[laid["key"]] + [(1.0, 3.0, "other")], {held["key"]}), (held["key"], [(0.0, 1.0)]))
 
@@ -172,7 +217,7 @@ class Outside(unittest.TestCase):
         held, laid = lone("85", "north"), lone("84", "north")
         by = {e["key"]: e for e in (held, laid)}
         together = st.drawn_together({"rooms": rs})
-        self.assertEqual(st.plan(rs, by, {held["key"]: COURSE, laid["key"]: KIT}, built, None, together, lambda k: (), {held["key"]}), {})
+        self.assertEqual(st.plan(rs, by, {held["key"]: COURSE, laid["key"]: KIT}, built, None, together, lambda k, a, b: (), {held["key"]}), {})
         self.assertEqual(st.outside_of([], {held["key"]}), (None, []))
 
     def test_the_census_finds_a_course_on_an_outside_drawers_stretch(self):
@@ -299,7 +344,7 @@ class ThinRooms(unittest.TestCase):
     def test_opposite_sides_of_a_thin_room_are_one_line(self):
         joined = st.one_lines(self.rs, self.by, self.ps)
         self.assertEqual(joined, {self.n["key"]: ("x", 0.3, 0), self.s["key"]: ("x", 0.3, 0)})
-        got = st.plan(self.rs, self.by, {k: COURSE for k in self.by}, built, None, lambda a, b: True, lambda k: (), frozenset(), joined)
+        got = st.plan(self.rs, self.by, {k: COURSE for k in self.by}, built, None, lambda a, b: True, lambda k, a, b: (), frozenset(), joined)
         self.assertEqual(got, {self.s["key"]: [(0.2, 0.8, self.n["key"])]})       # one owner, one course
         self.assertEqual(st.plan(self.rs, self.by, {k: COURSE for k in self.by}, built), {})       # read as two lines: two courses
 
@@ -327,7 +372,7 @@ class ThinRooms(unittest.TestCase):
         ps = dict(self.ps, **{far_n["key"]: heap(3, 4, 1.0, 0.08), far_s["key"]: heap(3, 4, 0.0, 0.08), twin["key"]: heap(3, 4, 0.4, 0.08)})
         joined = st.one_lines(rs, by, ps)
         self.assertEqual(sorted(joined), sorted([self.n["key"], self.s["key"]]))
-        got = st.plan(rs, by, {k: COURSE for k in by}, built, None, lambda a, b: True, lambda k: (), frozenset(), joined)
+        got = st.plan(rs, by, {k: COURSE for k in by}, built, None, lambda a, b: True, lambda k, a, b: (), frozenset(), joined)
         self.assertEqual(sorted(got), [self.s["key"]])
 
     def test_a_twin_on_a_joined_keys_line_goes_with_it(self):
@@ -344,7 +389,7 @@ class ThinRooms(unittest.TestCase):
         thicket = heap(0.0, 1.0, 0.45, 0.12, axis="y")       # 105511's west course stands in its cell's band, over 105510's east side
         joined = st.one_lines(rs, by, {e1["key"]: row(0.0, 0.3, 0.57, axis="y"), e2["key"]: thicket})
         self.assertEqual(joined, {e1["key"]: ("y", 0.0, 0), e2["key"]: ("y", 0.0, 0)})
-        got = st.plan(rs, by, {e1["key"]: WALL, e2["key"]: COURSE}, built, None, lambda a, b: True, lambda k: (), frozenset(), joined)
+        got = st.plan(rs, by, {e1["key"]: WALL, e2["key"]: COURSE}, built, None, lambda a, b: True, lambda k, a, b: (), frozenset(), joined)
         self.assertEqual(got, {e2["key"]: [(0.0, 0.3, e1["key"])]})       # the built side owns the stretch they share, the course the rest
 
 

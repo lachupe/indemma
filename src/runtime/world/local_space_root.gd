@@ -11,6 +11,7 @@ var overlay: MapOverlay
 var buildings: BuildingIndex
 var display: String = ""
 var wanted: Array[String] = []
+var outsides: Array[String] = []
 var levels := Vector2i.ZERO
 var body_room: String = ""
 var roofs: Dictionary[String, MapRoof] = {}
@@ -77,7 +78,7 @@ static func model_files(map: MapCatalogue, id: StringName) -> PackedStringArray:
 	var way: Dictionary = map.layout.front_way(id)
 	var front: Dictionary = BuildingFront.of(map, way)
 	var wanted: Array[String] = [PortalIcon.named_model(record), str(record.get("stairwell_model", "")),
-		NatureKit.path_of(str(front.get("model", ""))), NatureKit.path_of(str(front.get("gate", ""))),
+		NatureKit.path_of(str(front.get("model", ""))),
 		NatureKit.path_of(BuildingFront.entrance_of(map, EntranceModels.way_of(map, record, way)))]
 	for path: String in wanted:
 		if path.begins_with("res://") and not path in files and ResourceLoader.exists(path):
@@ -136,7 +137,7 @@ func configure(map: MapCatalogue, visuals: MapOverlay, id: StringName, index: Bu
 		transform = to_parent * map.layout.frame_transform(id)
 		levels = Vector2i.ONE * int(record.get("front_level", 0))
 		wanted = SpaceRead.members_at(map.layout, id, levels.x)
-		wanted = wanted.filter(func(room: String) -> bool: return map.drawn(room))
+		want_drawn()
 		natural = NaturalSpace.of(map, record, record.get("members", wanted))
 		var delving: bool = RectIndex.delving(record)
 		if not natural and not delving:
@@ -685,20 +686,28 @@ func follow(current: String) -> void:
 	var entrance: int = int(record.get("front_level", 0))
 	var shown: Vector2i = StoreyRead.shown_storeys(layout, space, current) + Vector2i.ONE * entrance
 	body_room = current if catalogue.rooms.has(current) and layout.space_of(current) == space else ""
-	if shown == levels and _followed:
+	if shown == levels and _followed and not covers_changed():
+		stand_over_body()
 		return
 	_followed = true
 	levels = shown
 	wanted.clear()
 	for level: int in range(shown.x, shown.y + 1):
 		wanted.append_array(SpaceRead.members_at(layout, space, level))
-	wanted = wanted.filter(func(id: String) -> bool: return catalogue.drawn(id))
-	for key: String in roofs:
-		remove_child(roofs[key])
-		roofs[key].queue_free()
-	roofs.clear()
-	for id: String in wanted:
-		add_lid_for(id)
+	want_drawn()
+	lids_waiting.clear()
+	for id: String in wanted + outsides:
+		var key: String = lid_key(id)
+		if not key.is_empty() and not lids_waiting.has(key):
+			lids_waiting[key] = id
+	for key: String in roofs.keys():
+		if not lids_waiting.has(key):
+			drop_lid(key)
+	if window == null:
+		settle_lids()
+	else:
+		clear_covered()
+		stand_over_body()
 	var entrance_drawn: bool = shown.x <= entrance and entrance <= shown.y
 	for mass: Node3D in masses:
 		mass.visible = entrance_drawn
@@ -708,6 +717,28 @@ func follow(current: String) -> void:
 var drawn_signature: int = 0
 
 var _followed: bool = false
+
+var lid_covers: Dictionary[String, Array] = {}
+
+var lid_boards: Dictionary[String, bool] = {}
+
+func lids_seen() -> BuildingIndex.Seen:
+	return window.lids_seen() if window != null else null
+
+func boarded(key: String) -> bool:
+	return roofs.has(key) and HouseKitCrown.boarded(catalogue, roofs[key].rooms)
+
+func board_outdated(key: String) -> bool:
+	return roofs.has(key) and lid_boards.has(key) and lid_boards[key] != boarded(key)
+
+func covers_changed() -> bool:
+	for key: String in lid_boards:
+		if board_outdated(key):
+			return true
+	for key: String in lid_covers:
+		if BuildingIndex.covers(buildings.building(key), catalogue.layout, lids_seen()) != lid_covers[key]:
+			return true
+	return false
 
 func cellar_only() -> bool:
 	return display == "miniature" and levels.y < int(record.get("front_level", 0))
@@ -776,11 +807,16 @@ static func shelled(space_record: Dictionary, shown_as: String) -> bool:
 	var path: String = str(space_record.get("model", ""))
 	return shown_as == "miniature" and not path.is_empty() and path != EntranceModels.BUILT
 
+func want_drawn() -> void:
+	var houses := BuildingIndex.standing(catalogue)
+	outsides = wanted.filter(func(id: String) -> bool: return houses.has(id) and not catalogue.drawn(id))
+	wanted = wanted.filter(func(id: String) -> bool: return catalogue.drawn(id))
+
 func covered_by_plan(outer: StringName) -> bool:
-	if wanted.is_empty() or natural:
+	if (wanted.is_empty() and outsides.is_empty()) or natural:
 		return false
 	var fronts := BuildingIndex.resolved(catalogue, "fronts")
-	for room: String in wanted:
+	for room: String in wanted + outsides:
 		if fronts.get(room) != outer:
 			return false
 	return true
@@ -845,15 +881,70 @@ func under_shell(current: String) -> bool:
 		return false
 	return SpaceRead.within(catalogue.layout, catalogue.layout.space_of(current), space)
 
-func add_lid_for(id: String) -> void:
-	var key: String = buildings.key_of(id) if buildings != null else ""
-	if key.is_empty() or shell != null or natural:
+var lids_waiting: Dictionary[String, String] = {}
+
+func lid_key(id: String) -> String:
+	return "" if buildings == null or shell != null or natural else buildings.key_of(id)
+
+func lacks_lid() -> bool:
+	return lids_waiting.keys().any(func(key: String) -> bool: return not roofs.has(key))
+
+func drop_lid(key: String) -> void:
+	var old: MapRoof = roofs[key]
+	remove_child(old)
+	old.queue_free()
+	roofs.erase(key)
+	lid_covers.erase(key)
+	lid_boards.erase(key)
+
+func stand_lid(key: String, made: HouseDraft = null) -> void:
+	var id: String = lids_waiting[key]
+	lids_waiting.erase(key)
+	if roofs.has(key):
+		drop_lid(key)
+	add_lid_for(id, made)
+
+func take_over(old: LocalSpaceRoot) -> void:
+	for key: String in old.roofs.keys():
+		if lids_waiting.has(key) and not roofs.has(key):
+			var lid: MapRoof = old.roofs[key]
+			old.roofs.erase(key)
+			lid.reparent(self, false)
+			roofs[key] = lid
+			if old.lid_covers.has(key):
+				lid_covers[key] = old.lid_covers[key]
+			if old.lid_boards.has(key):
+				lid_boards[key] = old.lid_boards[key]
+
+func settle_lids() -> void:
+	for key: String in lids_waiting.keys():
+		stand_lid(key)
+
+func stand_over_body() -> void:
+	if body_room.is_empty():
+		return
+	for key: String in lids_waiting.keys():
+		if TypedRead.arr(buildings.building(key), "rooms").has(body_room):
+			stand_lid(key)
+
+func clear_covered() -> void:
+	for key: String in lids_waiting.keys():
+		if board_outdated(key) or (roofs.has(key) and buildings.building(key).has("over") and BuildingIndex.under_rooms(lid_cluster(key))):
+			stand_lid(key)
+
+func lid_cluster(key: String) -> Dictionary:
+	return BuildingIndex.on_level(buildings.building(key), levels.y, levels.y, catalogue.layout, lids_seen())
+
+func add_lid_for(id: String, made: HouseDraft = null) -> void:
+	var key: String = lid_key(id)
+	if key.is_empty():
 		return
 	if not roofs.has(key):
-		var cluster: Dictionary = BuildingIndex.on_level(buildings.building(key), levels.y, levels.y, catalogue.layout)
+		var cluster: Dictionary = lid_cluster(key)
 		if cluster.is_empty():
 			return
 		var roof := MapRoof.new()
+		roof.draft = made
 		roof.framed = true
 		roof.map_catalogue = catalogue
 		roof.map_overlay = overlay
@@ -865,6 +956,9 @@ func add_lid_for(id: String) -> void:
 			"roof": Color(0.63, 0.47, 0.33) * wash, "gable": Color(0.58, 0.53, 0.45) * wash})
 		fit_lid(roof, cluster)
 		roofs[key] = roof
+		lid_boards[key] = boarded(key)
+		if buildings.building(key).has("over"):
+			lid_covers[key] = BuildingIndex.covers(buildings.building(key), catalogue.layout, lids_seen())
 		if window != null:
 			WindowRoofs.follow_turf_walls(window, roof, roof.holds(window.current))
 	if window != null:
@@ -872,14 +966,35 @@ func add_lid_for(id: String) -> void:
 
 func fit_lid(roof: MapRoof, cluster: Dictionary) -> void:
 	var anchor: String = str(cluster["anchor"])
-	if window == null or not catalogue.layout.realised(anchor) or catalogue.layout.frame_of(anchor) != window.active_frame:
+	if window == null or not catalogue.layout.realised(anchor):
 		return
-	var placed: Transform3D = LidPlacement.lid_transform(catalogue.layout, cluster, window.active_frame, window.origin)
-	placed.origin.y = RectIndex.room_transform(catalogue.layout, anchor, window.active_frame, window.origin).origin.y
+	var frame: StringName = catalogue.layout.frame_of(anchor)
+	var placed: Transform3D = LidPlacement.of_house(catalogue, cluster, frame, window.origin)
+	placed.origin.y = RectIndex.room_transform(catalogue.layout, anchor, frame, window.origin).origin.y
 	roof.transform = transform.affine_inverse() * placed
 
 static func lays_footprint_ground(record: Dictionary, shown_as: String = "portal") -> bool:
 	return shown_as == "miniature" or str(record.get("icon", "")) != "cave"
+
+func ground_holes(placed: Transform3D) -> Array[Rect2]:
+	var layout: MapLayout = catalogue.layout
+	var holes: Array[Rect2] = []
+	if display != "miniature":
+		return holes
+	for id: String in wanted + outsides:
+		if layout.ground.entrance_lift(id) > ElevationRead.SAME:
+			continue
+		var size: Vector2 = RectIndex.authored_rect(layout, id).size
+		var middle: Vector3 = room_placement(id).origin - Vector3.UP * layout.ground.entrance_lift(id)
+		var reach := Vector3(size.x * Grid.SIZE * 0.5 - RoomFloor.GROUND_TUCK, 0.0, size.y * Grid.SIZE * 0.5 - RoomFloor.GROUND_TUCK)
+		var low := Vector2(INF, INF)
+		var high := Vector2(-INF, -INF)
+		for corner: Vector3 in [Vector3(-1, 0, -1), Vector3(1, 0, -1), Vector3(1, 0, 1), Vector3(-1, 0, 1)]:
+			var at: Vector3 = placed * (middle + corner * reach)
+			low = low.min(Vector2(at.x, at.z))
+			high = high.max(Vector2(at.x, at.z))
+		holes.append(Rect2(low, high - low))
+	return holes
 
 func build_ground() -> void:
 	if not lays_footprint_ground(record, display) or bool(record.get("inside", true)) or outside_room().is_empty() or not DiscoveryPolicy.of(catalogue).space_drawn(catalogue, space) \
@@ -904,21 +1019,7 @@ func build_ground() -> void:
 	var terrain: String = FootRead.ground_terrain(catalogue, record, outside)
 	var tint := Color(Vocab.ground_colour(terrain)) if FootRead.stated_ground(record) \
 		else Color(str(overlay.resolve(catalogue, outside).get("ground_color", Vocab.ground_colour(terrain))))
-	var holes: Array[Rect2] = []
-	if display == "miniature":
-		for id: String in wanted:
-			if layout.ground.entrance_lift(id) > ElevationRead.SAME:
-				continue
-			var size: Vector2 = RectIndex.authored_rect(layout, id).size
-			var middle: Vector3 = room_placement(id).origin - Vector3.UP * layout.ground.entrance_lift(id)
-			var reach := Vector3(size.x * Grid.SIZE * 0.5 - RoomFloor.GROUND_TUCK, 0.0, size.y * Grid.SIZE * 0.5 - RoomFloor.GROUND_TUCK)
-			var low := Vector2(INF, INF)
-			var high := Vector2(-INF, -INF)
-			for corner: Vector3 in [Vector3(-1, 0, -1), Vector3(1, 0, -1), Vector3(1, 0, 1), Vector3(-1, 0, 1)]:
-				var at: Vector3 = placed * (middle + corner * reach)
-				low = low.min(Vector2(at.x, at.z))
-				high = high.max(Vector2(at.x, at.z))
-			holes.append(Rect2(low, high - low))
+	var holes := ground_holes(placed)
 	var blend: bool = display != "miniature" and FootRead.blends_with_land(layout, space)
 	var cells: Array[Vector3i] = []
 	if record.has("cells"):

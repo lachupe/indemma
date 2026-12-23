@@ -3,14 +3,22 @@ from __future__ import annotations
 import gzip
 import json
 import math
+import sys
 from collections import deque
+from dataclasses import replace
 from pathlib import Path
 
-from tools.house_lab import bree
+ROOT = Path(__file__).resolve().parents[2]
+if not __package__:
+    sys.path.insert(0, str(ROOT))
+
+from bake.edges import plots
+from bake.room_rules.side_records import kit_house
+from tools.house_lab import bree, broken_roof, laid_town
 from tools.house_lab import parts as P
 from tools.house_lab import plan
+from tools.house_lab.past_walls import higher_rooms
 
-ROOT = Path(__file__).resolve().parents[2]
 EDGES_PATH = ROOT / "data" / "world" / "edges.json.gz"
 ROOMS_PATH = ROOT / "data" / "world" / "rooms.json.gz"
 FALLBACK_ROOMS_PATH = ROOT.parent / "mume3d" / "data" / "world" / "rooms.json.gz"
@@ -22,9 +30,8 @@ CROWN_PARTS = frozenset((
     "bargeboard", "dormer_wall", "dormer_roof", "thatch_eave", "thatch_ridge",
     "roof_parapet", "roof_plane", "ridge",
 ))
-EXTERIOR_ROLES = frozenset(("exterior", "frame", "detail", "solid", "cutaway"))
-STONE_PARTS = frozenset(("base_course", "quoin", "gable", "roof_parapet", "window_hood", "window_sill"))
-GROUND_EXPAND = 0.06
+EXTERIOR_ROLES = frozenset(("exterior", "frame", "detail", "solid", "cutaway", "anchor"))
+STONE_PARTS = frozenset(("base_course", "storey_course", "quoin", "gable", "roof_parapet", "window_hood", "window_sill"))
 DIR_DELTA = {"north": (0, 1), "south": (0, -1), "east": (1, 0), "west": (-1, 0)}
 
 q = P.q
@@ -138,37 +145,20 @@ def _build_fixture(
     return fix, (ax, az)
 
 
-def _nudge_ground_outward(o: list[float], w: float, d: float) -> tuple[float, float]:
-    x, z = o[0], o[2]
-    if abs(x) < 1.0:
-        x -= GROUND_EXPAND
-    elif abs(x - w) < 1.0:
-        x += GROUND_EXPAND
-    if abs(z) < 1.0:
-        z -= GROUND_EXPAND
-    elif abs(z - d) < 1.0:
-        z += GROUND_EXPAND
-    return x, z
-
-
 def _compact_placement(
     p: dict,
     ox: float,
     oy: float,
     oz: float,
     is_ground: bool,
-    w: float,
-    d: float,
     stone_colour: str = "",
     roof_colour: str = "",
     shutter_colour: str = "",
 ) -> dict:
     o = p["origin"]
-    gx, gz = _nudge_ground_outward(o, w, d) if is_ground else (o[0], o[2])
+    gx, gz = o[0], o[2]
     mat = p.get("material", "")
     part = p["part"]
-    if part == "mid_rail" and mat == "plaster":
-        mat = "timber"
     yaw_deg = round(float(p["yaw"]), 2)
     if part == "blind_glass" and not is_ground:
         rad = math.radians(yaw_deg)
@@ -238,13 +228,13 @@ def _extract_crown(
     win_ledges: dict[str, dict] = {}
     has_built_glass: set[str] = set()
     for p in doc["placements"]:
-        if p["role"] in ("reserve", "clear", "interior", "furnishing", "anchor"):
+        if p["role"] in ("reserve", "clear", "interior", "furnishing"):
             continue
         is_roof = p["layer"] == "roof" or p["part"] in CROWN_PARTS
         st = int(p.get("storey", 0))
         sealed_floor = not member_rooms and p["part"] == "ceiling"
         if is_roof or st >= 1 or sealed_floor:
-            cp = _compact_placement(p, ox, oy, oz, False, w, d, stone_colour, roof_colour, shutter_colour)
+            cp = _compact_placement(p, ox, oy, oz, False, stone_colour, roof_colour, shutter_colour)
             kept.append(cp)
             key = str(p.get("key", ""))
             if p["part"] == "blind_glass" and key.endswith("/glass"):
@@ -254,10 +244,10 @@ def _extract_crown(
             elif p["part"] == "window_sill" and key.endswith("/sill-ledge"):
                 win_ledges[key[:-11]] = cp
         elif _is_ground_exterior(p, w, d):
-            cp = _compact_placement(p, ox, oy, oz, True, w, d, stone_colour, roof_colour, shutter_colour)
+            cp = _compact_placement(p, ox, oy, oz, True, stone_colour, roof_colour, shutter_colour)
             kept.append(cp)
             key = str(p.get("key", ""))
-            if p["part"] == "window":
+            if p["part"] == "window" and p["role"] != "anchor":
                 if key.endswith("/lintel"):
                     win_lintels[key[:-7]] = cp
                 elif key.endswith("/sill"):
@@ -266,7 +256,7 @@ def _extract_crown(
                 win_hoods[key[:-5]] = (cp, True)
             elif p["part"] == "window_sill" and key.endswith("/sill-ledge"):
                 win_ledges[key[:-11]] = cp
-            if p["part"] in ("wall", "wall_half", "base_course"):
+            if p["part"] in ("wall", "wall_half", "base_course") and p["role"] != "anchor":
                 kept.append({
                     "key": cp["key"] + "/plinth",
                     "part": "plinth",
@@ -335,13 +325,13 @@ def _extract_crown(
         if is_g:
             pane["ground"] = True
         kept.append(pane)
-    return {
+    return broken_roof.shut({
         "key": fixture.key,
         "family": fixture.family,
         "old": bool(fixture.old),
         "rooms": member_rooms,
         "placements": kept,
-    }
+    })
 
 
 def _collect_components(ed: dict, rooms: dict, space_id: str) -> tuple[dict, list[list[str]]]:
@@ -371,14 +361,21 @@ def _collect_components(ed: dict, rooms: dict, space_id: str) -> tuple[dict, lis
     return frooms, components
 
 
+RED_BARN = {
+    "3859": ("fornost-gordun-barn", "Gordun's red-painted barn (3859)", "x"),
+    "3858": ("fornost-stables-barn", "The stables in the eastern end of the red-painted barn (3858)", "z"),
+}
+
+
 def _fornost_spec(anchor: str, idx: int, cells: list[tuple[int, int]], door_side: str) -> tuple[plan.Fixture, tuple[float, float], str, str]:
     stone_tone = FORNOST_STONE_TONES[idx % len(FORNOST_STONE_TONES)]
     shutter_tone = FORNOST_SHUTTER_TONES[idx % len(FORNOST_SHUTTER_TONES)]
-    if anchor == "3859":
+    if anchor in RED_BARN:
+        key, about, ridge = RED_BARN[anchor]
         fix, axz = _build_fixture(
-            "fornost-gordun-barn", "Gordun's red-painted barn (3859)", cells, 2, "x", "gable", "shingle", 48.0,
+            key, about, cells, 2, ridge, "gable", "shingle", 48.0,
             door_side=door_side, stone_to=0,
-            face=plan.Face(pattern="boards", infill="plank", paint="terracotta", windows="plain"),
+            face=plan.Face(pattern="boards", infill="plank", paint="ox_red", windows="plain"),
             chimney=False, old=True,
         )
         return fix, axz, "", ""
@@ -520,6 +517,7 @@ def build_fornost_crowns() -> dict:
     with gzip.open(EDGES_PATH, "rt", encoding="utf-8") as handle:
         ed = json.load(handle)
     rooms = _load_rooms()
+    _made, world = laid_town.laid()
     frooms, components = _collect_components(ed, rooms, "space:fornost-erain")
     crowns = {}
     for idx, comp in enumerate(components):
@@ -529,6 +527,8 @@ def build_fornost_crowns() -> dict:
         cells = _component_cells(comp, rooms)
         door_side = _open_door_side(comp, rooms, frooms)
         fix, axz, stone_tone, shutter_tone = _fornost_spec(anchor, idx, cells, door_side)
+        fix = replace(fix, higher=higher_rooms(frooms, anchor, comp, float(P.STOREY), axz),
+                      broken=plots.roof_mark(kit_house.roof_over(world, comp), world.catalogue.keys[anchor]))
         crowns[anchor] = _extract_crown(fix, axz, comp, stone_colour=stone_tone, shutter_colour=shutter_tone)
     for crown in crowns.values():
         crown["wall_top"] = _wall_top(crown)
@@ -553,6 +553,7 @@ def build_tharbad_crowns() -> dict:
         cells = _component_cells(comp, rooms)
         door_side = _open_door_side(comp, rooms, frooms)
         fix, axz, stone_tone, roof_tone, shutter_tone = _tharbad_spec(anchor, idx, cells, door_side)
+        fix = replace(fix, higher=higher_rooms(frooms, anchor, comp, float(P.STOREY), axz))
         crowns[anchor] = _extract_crown(
             fix, axz, comp, stone_colour=stone_tone, roof_colour=roof_tone, shutter_colour=shutter_tone,
         )

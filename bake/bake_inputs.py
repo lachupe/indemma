@@ -2,7 +2,7 @@
 gate's kind of a path (BAKE.2). The code keys, knobs and outputs it is built on are bake/shared/manifest.py.
 
     python3 -m bake.bake_inputs kind PATH...      bake / godot / not: is PATH a bake input or code, or in the Godot reach (tools/gate_auto.py)
-    python3 -m bake.bake_inputs stamp [--map M] [FILE...]   one key over every input and the code (height_quick_world.sh)
+    python3 -m bake.bake_inputs stamp [--map M] [FILE...]   one key over every input and the code
     python3 -m bake.bake_inputs files            the inputs, the code and the outputs, one a line
     python3 -m bake.bake_inputs commits          the files a release commits (bake/release.sh)
     python3 -m bake.bake_inputs release DIR --out=OUT   release step 9: OUT/manifest.json and the game's files of the release in DIR
@@ -23,10 +23,10 @@ import os
 import sys
 
 from bake.inputs import hand_layers
-from bake.shared import code_ran, data_sums, found_layer, hand_layer_files, keyed_table
+from bake.shared import code_ran, data_sums, found_layer, hand_layer_files, keyed_table, overlay_defaults
 from bake.shared.manifest import PROJECT, OUTPUTS, SCHEMA, code_trigger_paths, file_sha, key, knobs, godot_reach, release_commits, stamp_code, step_row, tree_sums
 
-VIEWED = tuple(keyed_table.TABLES)
+VIEWED = tuple(rel for rel in keyed_table.TABLES if rel not in overlay_defaults.DEFAULTS)
 
 INPUTS = {
     "data/world/bake.json": "read",                       # the recipe
@@ -63,6 +63,7 @@ INPUTS = {
     "data/overlays/readings_place.json": "planes",         # its words, the hand's lines and the waterfronts (the layers' hand sides are
                                                            # readings.json, layout_hand.json, sea_sides_hand.json, listed here)
     keyed_table.PIECES: "solve",
+    keyed_table.RULES: "read",
     "data/vocab/road_words.json": "planes",                # bake/surface/road_surfaces.py (the cover stage): a way's words to its road surface
     "data/props/aloft_tree.json": "read",
     "data/props/side_families.json": "planes",             # FIX.963: bake/side_pieces/side_variants.py, a side piece's model by its family (side_pieces.after_planes)
@@ -70,18 +71,21 @@ INPUTS = {
     "data/props/wall_kits.json": "fine_field",
     "data/cave_shell_waves.json": "planes",                # FEAT.212: the caves the shell draws (bake/cave_shell/step.py in_bake(), after the planes)
     "data/cave_shell_pilot.json": "planes",                # FEAT.212: the shell's hand table (a room's finish, shape, tone, a place's rock)
-    "data/props/murals.json": "planes",                    # FEAT.212: the sides wall art is on, where the shell dresses a flat face
+    keyed_table.WALL_ART: "planes",
     "data/world/features.json.gz": "planes",               # land_features.py
     "data/floor_kinds.json": "planes",                     # bake/rooms/room_floors.py: the table of the floors the game has a texture for
-    "data/world_overlay.json": "planes",
     "data/overlays/readings_water.json": "planes",
     "data/overlays/rock_hand.json": "planes",
     "data/vocab/cover_areas.json": "planes",
     "data/vocab/desolation_words.json": "fine_field",
     "data/props/hobbit_holes.json": "planes",
     "data/model_doors.json": "planes",
+    "data/house_kit/house_types.json": "planes",
+    "data/house_kit/plain_houses.json": "planes",
+    "data/house_kit/plot_houses.json": "planes",
     "data/vocab/room_words.json": "fine_field",
     "data/course_heights.json": "read",
+    "data/tree_heights.json": "read",
     "data/overlays/readings_materials.json": "read",       # bake/inputs/folk.py's people step (a room's own reading of its people), before Godot; bake/rooms/room_floors.py
     "data/overlays/pandora_seed.json": "read",
     "data/overlays/relief_climbs.json": "read",
@@ -127,18 +131,6 @@ def _found_sum(path):
     """found.json by what the bake reads of it (bake/shared/found_layer.py): a rewrite that changes no part of its view leaves the bake fresh."""
     from bake.shared.found_layer import digest, exact, load
     return digest(load(path, parse=exact))
-
-
-@code_ran.for_caller
-def _waterfall_sum(path):
-    """An overlay by the rooms' `waterfall` alone (bake/water/mouth_water.py waterfalls()): the one part the bake reads of it."""
-    from bake.water.mouth_water import waterfalls
-    try:
-        with open(path) as handle:
-            doc = json.load(handle)
-    except ValueError:
-        return file_sha(path)
-    return "falls:" + key(waterfalls(doc))
 
 
 @code_ran.for_caller
@@ -207,17 +199,13 @@ def write(out, arguments, say=None, project=PROJECT):
 
 @code_ran.for_caller
 def write_release(release, out, say=None, project=PROJECT):
-    """Release step 9: OUT/manifest.json of the release whose files RELEASE holds (the release steps' files, the world bake's manifest.json
-    among them): OUT holds manifest.json alone, the twins are the steps' own. Its inputs
-    are the world bake's manifest's, the bake that read them; its code is every earlier step's record of the code it ran (RELEASE/done/,
-    bake/step_folders.py ran_of()); the knobs and every output's sum are this run's."""
-    path = os.path.join(release, "manifest.json")
-    if not os.path.isfile(path):
-        raise FileNotFoundError("%s: no manifest.json of the world bake (release step 7)" % release)
-    with open(path) as handle:
-        inputs = json.load(handle)["inputs"]
-    from bake import step_folders
-    return _write(out, inputs, step_folders.ran_records(os.path.join(release, step_folders.DONE_LINKS)), [release, out], say, project)
+    """Release step 9: OUT/manifest.json of the release whose files RELEASE holds; OUT holds manifest.json alone, the twins are the steps' own.
+    Its inputs are the land step's, summed when it ended (bake/step_folders.py sources_of()); its code is every earlier step's record of the
+    code it ran (ran_of()), both from RELEASE/done/; the knobs and every output's sum are this run's."""
+    from bake import recipe, step_folders
+    done = os.path.join(release, step_folders.DONE_LINKS)
+    code = step_folders.ran_records(done)
+    return _write(out, step_folders.sources_of(done, recipe.LAND_STEP), code, [release, out], say, project)
 
 
 @code_ran.for_caller
@@ -321,8 +309,7 @@ def main(argv=None):
 
 
 # input -> its sum where the bake reads only a part of the file (the default: the file's sha256); a pattern's sum takes the project
-PART_SUMS = {found_layer.REL: _found_sum, "data/world_overlay.json": _waterfall_sum,
-             "data/overlays/readings_water.json": _water_readings_sum}
+PART_SUMS = {found_layer.REL: _found_sum, "data/overlays/readings_water.json": _water_readings_sum}
 PATTERN_SUMS = {"data/overlays/*.json": _hand_sides_sum}
 ARGUMENT_PART_SUMS = {"found": _found_sum}
 

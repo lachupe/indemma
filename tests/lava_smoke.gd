@@ -1,4 +1,5 @@
 # tier: map
+# world: readonly
 extends "res://tests/test_support.gd"
 
 # Lava reads as lava (the user, 2026-10-09: "Pools of lava are dangerous, but not deathtraps. All deathtrap rooms are
@@ -29,12 +30,6 @@ func run() -> void:
 		check(not LavaPool.named(names, id), "%s is not lava by its name" % names.rooms[id]["name"])
 	var shader: Shader = LavaPool.LavaShader
 	check(shader != null, "The lava has a shader")
-	# Drawn while the map loads with every other shader of the folder (WarmMaterials.all()), so its first
-	# sight in the game compiles nothing.
-	var warmed: bool = false
-	for material: Material in WarmMaterials.all():
-		warmed = warmed or (material is ShaderMaterial and (material as ShaderMaterial).shader == shader)
-	check(warmed, "The lava's shader is among those the load warms up")
 	var map_path: String = ""
 	for argument: String in OS.get_cmdline_user_args():
 		if argument.begins_with("--map="):

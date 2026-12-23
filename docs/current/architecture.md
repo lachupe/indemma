@@ -1,6 +1,6 @@
 ---
 status: current
-checked: 2026-11-03
+checked: 2026-12-21
 ---
 # Architecture
 
@@ -17,7 +17,8 @@ source of truth; this page says where to look. Tests and tools are in [testing-a
 | `src/runtime/app/*.gd` | The explorer's controllers: `SessionController`, `OverlayDocument`, `StartupWatch`, `Walker`, `Navigator`, `CameraController`, `InputController`, `MainMenu`, `RoomMenu`, `DiscoveryController`, `ProfilesController`, `StartController`, `LogOffController`, `ZoneController`, `CommandRunner` |
 | `src/runtime/features/contexts.gd` | `Contexts`: the typed contexts handed to features |
 | `src/shared/core/*.gd`, `src/runtime/core/*.gd` | Leaves with no project imports: `Grid`, `AtomicFile`, `JsonFile`, `SavedStore`, `IoQueue`/`IoJob`, `Workers`, `JobQueue`, `FanOut`, `FrameBudget`/`FrameMarks`/`MainThreadWaits`, `FastRooms`, `BuildClock`, `QuitClock`/`QuitExit`, `script_keeper.gd` |
-| `tools/found_gd/layout/layout_pipeline.gd` | `LayoutPipeline`: the one load order of a map |
+| `src/runtime/app/baked_map_load.gd` | `BakedMapLoad`: the game's one load order of a map, from the bake's files |
+| `tools/found_gd/layout/layout_pipeline.gd` | `LayoutPipeline`: laying a map out, for tools and tests only |
 | `src/runtime/session/protocol.gd` | `Protocol`: every MMapper frontend-protocol package name, and the one Room.Info id parse |
 | `src/runtime/render/material_library.gd`, `src/runtime/render/layers.gd` | `MaterialLibrary` (shared materials), `RenderLayers` (visual layers and node groups) |
 | `native/` | C++ GDExtensions with GDScript twins: `band_body/`, `mumecore_godot/`; [native/README.md](../../native/README.md) |
@@ -57,8 +58,8 @@ source of truth; this page says where to look. Tests and tools are in [testing-a
    keep their sums; `--all` rewrites the whole tree).
 
 Lower layers reach upward through hooks the higher layer installs, never by naming it: `MapOverlay.seeding` (the
-overlay's seeded props, installed by whoever builds an overlay), `LayoutPipeline.Options.ground_prep` (the ground's
-input, made by `GroundModel` and kept as a plain `RefCounted` in `LayoutResult.ground`), and Callables in the
+overlay's seeded props, installed by whoever builds an overlay), `BakedMapLoad.Options.ground_prep` (the ground's
+input, made by `GroundInput` and kept as a plain `RefCounted` in `BakedMapLoad.Loaded.ground`), and Callables in the
 contexts.
 
 ## The ratchet
@@ -133,9 +134,9 @@ static members.
 - **Features.** `add_feature(node)` gives a feature the contexts through `bind_contexts(contexts)` (and `app` to
   the few not migrated, which the `app_*` counts hold), appends it to `features` and adds it as a child. Its own
   `_ready()` then connects to the link and the menus.
-- **Loading.** `StartupWatch.begin_load()` runs `LayoutPipeline.load()` on a loader thread. `finish_load()` takes the
-  result up on the main thread through `LayoutPipeline.commit()`. `OverlayDocument` relayouts in place with
-  `LayoutPipeline.relayout()` on a thread.
+- **Loading.** `StartupWatch.begin_load()` runs `BakedMapLoad.open_map()` on a loader thread. `finish_load()` takes the
+  result up on the main thread through `BakedMapLoad.commit()`. The game reads the baked layout and never lays a map
+  out; a changed overlay shows after the next bake.
 
 ## Typed contexts
 
@@ -150,7 +151,7 @@ MapExplorer has no member of those names, so every reader asks the port: `explor
 | `ui` | `hud`, `features`, `context_providers`; `add_feature()`, `can_add_feature()`, `pickers_open()`, `profile_open()`, `end_peek()`, `trade_running()`, `collecting_changed()`, `command_pending()`, `keepers()`, `profile_screen()`, `viewport()`, `add_node()` |
 | `commands` | `sink` (the `CommandSink`), `send_to_mume()`, `send_auto()`, `press()`, `run()` |
 | `map` | `catalogue()`, `overlay()`, `window()`, `loading()`, `terrain` (the explorer's `world_terrain`) |
-| `editor` | `EditorContext` (ARCH.17), what the overlay and geometry editors read and call of the explorer: `catalogue()`, `overlay()`, `window()`, `layout()`, `current()`, `body_room()`, `camera()`, `room_at_screen()`, the notice and Log (`set_notice()`, `write_notice()`), the open document (`save_overlay()`, `adopt_overlay()`, `room_changed()`, `busy()`, `disk_changed()`) and the way to a room (`request_room()`, `focus_room()`); filled by `MapExplorer._fill_editor_context()`, bound with `OverlayEditor.bind_contexts()` |
+| `editor` | `EditorContext` (ARCH.17), what the overlay and geometry editors read and call of the explorer: `catalogue()`, `overlay()`, `window()`, `layout()`, `current()`, `body_room()`, `camera()`, `room_at_screen()`, the notice and Log (`set_notice()`, `write_notice()`), the open document (`save_overlay()`, `room_changed()`, `busy()`, `disk_changed()`) and the way to a room (`request_room()`, `focus_room()`); filled by `MapExplorer._fill_editor_context()`, bound with `OverlayEditor.bind_contexts()` |
 
 1. A member the explorer never reassigns is a plain typed reference. One it reassigns or computes (the map, overlay
    and window on every load, the profile, the body's room) is a private Callable behind a typed accessor.
@@ -173,17 +174,16 @@ ARCH.17: the `src/runtime/app/` controllers called each other and read the explo
    where the explorer reassigns the value).
 2. **Peers are typed fields**, set once by the composition root (`ExplorerRoot.wire_controllers()`): `room_menu.navigator`,
    `start_controller.session_controller`. A controller names only the peers it calls, never the explorer.
-3. **State moves with the code** ("Split files"): what only a controller writes is its own (`RoomMenu.room_id`, was
-   the explorer's `context_room_id`); a node the explorer puts in the tree and the tests read stays the explorer's and
+3. **State moves with the code** ("Split files"): what only a controller writes is its own (`RoomMenu.room_id`); a node the explorer puts in the tree and the tests read stays the explorer's and
    is handed in (`RoomMenu.popup` is `room_context`).
 4. **Methods, not lambdas, into what the ports hold.** A controller registers its own methods with the lifecycle, the
    menus or a signal of a port's object: a GDScript lambda holds its RefCounted controller, which holds the ports,
-   which hold the lifecycle, and the cycle is never freed (editor_smoke's leak count, 2026-10-31).
+   which hold the lifecycle, and the cycle is never freed (a leak count found it, 2026-10-31).
 5. **The ratchet** `explorer_reach` counts `explorer.` and `MapExplorer` per file of `src/runtime/app/`; a ported file is at 0
    and leaves the allowlist. Ported: `LogOffController`, `StartController`, `ZoneController`, `RoomMenu`, `CommandRunner`, `InputController`,
    `Walker` (the eased `room_scale` is the walker's now), `DiscoveryController`, `MainMenu`, `Navigator` (the body's came-from side, the under-rock flag and the pace of the steps are `BodyContext` members; `UiContext.refresh_present()`, `MapContext.horizon_view`), `CameraController` (its zoom, facing and
    eyes writes go through `BodyContext.set_zoom_base()/set_facing()/set_first_person()`; `travel_zoom` and `combat_camera` are `BodyContext` fields).
-   `OverlayDocument`, `StartupWatch` and `ProfilesController` (the map, overlay, window, world surface and path writes are `MapContext` setters, `MapContext.replace_window()` puts a loaded map's window in the tree; the loader thread, `start_first_person` and `initial_reference` are `Contexts.start`; the profile, store, knowledge and race-table writes are `SessionContext` setters; `ProfilesController` owns `xp_floors`). `release()` on predelete lets go of peers and ports.
+   `OverlayDocument`, `StartupWatch` and `ProfilesController` (the map, overlay, window, world surface and path writes are `MapContext` setters, `MapContext.replace_window()` puts a loaded map's window in the tree; the loader thread and `initial_reference` are `Contexts.start`; the profile, store, knowledge and race-table writes are `SessionContext` setters; `ProfilesController` owns `xp_floors`). `release()` on predelete lets go of peers and ports.
    The status notice is `StatusNotice` (`src/runtime/hud/status_notice.gd`), held by `Contexts.UiContext` (`ports.ui.tell()`, `notice()`); the explorer keeps none. Left of ARCH.17: the geo_tool undo journal; the composition root is not counted.
 
 ## Core services
@@ -194,10 +194,11 @@ ARCH.17: the `src/runtime/app/` controllers called each other and read the explo
 | `AtomicFile` | `src/shared/core/atomic_file.gd` | Write beside, then rename: a failed write never truncates. No state; any thread |
 | `IoQueue`, `IoJob` | `src/runtime/core/io_queue.gd`, `io_job.gd` | The game's one writer thread for files during play: `append()`, `replace()`, `run()`, `log_line()`; saves batched to quiet moments. Without it installed (tests, tools) a store saves on its own Thread |
 | `JobQueue` | `src/runtime/core/job_queue.gd` | Work on `WorkerThreadPool`, taken up on the main thread a few results a frame (`poll()`). Each job carries its owner's stamp; `bump(owner)` drops results made for a state that no longer holds |
-| `Workers` | `src/shared/core/workers.gd` | The one way GDScript reaches a thread: `Workers.start(work, key, high, description, queued)` on the pool, `Workers.thread(work)` for a thread of its own. A key's first start runs alone (godot#124010; `start` answers -1 until it has finished); JobQueue keys its jobs by script and method (`Workers.key_of`). Game work is high priority (the low lanes are the engine's loads and pipeline compiles, FIX.1196); a queue's jobs (`queued`: JobQueue, TileRing) run at most `queued_most()` at once (half the pool, at least `ENGINE_RESERVE` threads left to the engine's own tasks), `start` answering -1 over it. The ground's and the room plans' lanes stay: they serialise whole bodies. |
+| `Workers` | `src/shared/core/workers.gd` | The one way GDScript reaches a thread: `Workers.start(work, key, high, description, queued)` on the pool, `Workers.thread(work)` for a thread of its own. A key's first start runs alone (godot#124010; `start` answers -1 until it has finished); JobQueue keys its jobs by script and method (`Workers.key_of`). Game work is high priority (the low lanes are the engine's loads and pipeline compiles, FIX.1196); a queue's jobs (`queued`: JobQueue, TileRing) run at most `queued_most()` at once (half the pool, at least `ENGINE_RESERVE` threads left to the engine's own tasks), `start` answering -1 over it. The ground's and the room plans' lanes stay: they serialise whole bodies. Whoever starts a task waits for it before the scripts end: the pool keeps a finished task's callable, and what it holds, until then, and one left over holds the quit for ever (`WindowRoofs.end_dropped()`). |
 | `FanOut` | `src/shared/core/fan_out.gd` | The one place that hands a numbered group of items to the pool. Item 0 runs on the caller first (the godot#124010 first-run race); never called from a pool task |
 | `FrameBudget` | `src/runtime/core/frame_budget.gd` | One streaming budget a frame: 6 ms at rest, 12 ms while filling, 3 ms in a step's frame (`CAP_USEC`). Work asks `take()` and reports `spent()`. Frames over 25 ms of work are logged to `user://logs/frames.jsonl` with their owners. `FrameMarks` brackets the frame's `_process`; `MainThreadWaits` names what a long frame waited on (Linux) |
-| `LayoutPipeline` | `tools/found_gd/layout/layout_pipeline.gd` | `load()` and `relayout()` from any thread, in the game's order: map, overlay stack, land, decks, spaces (`found.json` or the rules), elevation, paths, water, the hand's checks, optional ground input. `commit()` on the main thread seats the vertical spaces. `fingerprint()` names a layout in one string. `Options.parallel` fans the independent stages out |
+| `BakedMapLoad` | `src/runtime/app/baked_map_load.gd` | `open_map()` on the loader thread: map, overlay, land, baked layout, ground input, edges, land pictures. `commit()` on the main thread |
+| `LayoutPipeline` | `tools/found_gd/layout/layout_pipeline.gd` | Tools and tests only. `load()` and `relayout()` from any thread, in the order map, overlay stack, land, decks, spaces (`found.json` or the rules), elevation, paths, water, the hand's checks, optional ground input. `commit()` on the main thread seats the vertical spaces. `fingerprint()` names a layout in one string. `Options.parallel` fans the independent stages out |
 | `CommandSink` | `src/runtime/session/command_sink.gd` | The one way a line or package goes to MMapper: the open/driving guard and its notices (`driving()`, `refusal()`), the echo, the taps, `send_auto()`/`note_auto()` (the one Log line per automatic send), `send_package()`. Session layer; made by `SessionController`. Ratchet kinds `command_sink`, `link_driving`, `auto_note` |
 | `ClientVerbs` | `src/runtime/session/client_verbs.gd` | The client's only bare words, the offline door and the offline step (`ClientVerbs.ALLOWED`, FEAT.364), asked once by `SessionController.run_line()`; `client_verbs_smoke` holds the list. Every other client command (`#goto`, `#createticket`, `#socials`, `#collect`, `#scouting` ...) is a `#` command in `CommandRunner` |
 | `Protocol` | `src/runtime/session/protocol.gd` | Package names as String constants, `MumeLink`'s subscriptions, `room_id_of()` |
@@ -247,7 +248,7 @@ config to a made ctx and to what `RoomBands` assigns. The CPU hashes behind the 
 - **Features to the game.** Through `Contexts`: a command through `commands.send_to_mume()` (or `send_auto()` for one the client sends by itself), its guard and packages through `ctx.sink()` (`CommandSink`), the client's own bare words in `ClientVerbs`, a room-menu item by appending to
   `ui.context_providers`.
 - **Hooks.** Callables a higher layer installs on a lower object (`MapOverlay.seeding`,
-  `LayoutPipeline.Options.ground_prep`, `IoQueue.quiet_source`).
+  `BakedMapLoad.Options.ground_prep`, `IoQueue.quiet_source`).
 - **Threads.** A worker job returns a value and the main thread takes it up (`JobQueue.poll()`, `commit()`). Workers
   never call into Nodes.
 
@@ -259,9 +260,9 @@ config to a made ctx and to what `RoomBands` assigns. The CPU hashes behind the 
    allowlist in the same landing. Enforced by `architecture_smoke` (`"enforce": true`).
 3. **No string lookups on the explorer.** Features read `Contexts`; a missing member becomes a typed member.
    Enforced by `app_lookup`, `app_in`, `app_untyped`.
-4. **One owner per concern.** Protocol names live in `Protocol`, the load order in `LayoutPipeline`, materials in
+4. **One owner per concern.** Protocol names live in `Protocol`, the load order in `BakedMapLoad`, materials in
    `MaterialLibrary`, pool group tasks in `FanOut`, a y on the land in `Placement.place()`, heights in
-   `bake/ground/` and `src/runtime/ground/` (`GroundHeight`). Enforced by the kinds in the table above.
+   `src/shared/map/height/` (`GroundHeight`). Enforced by the kinds in the table above.
 5. **Every `static var` has a reset and a thread contract.** It is written on the main thread only, or kept behind
    its own lock, and the reason is in the allowlist's `reasons`: a file with a `static var` and no entry there fails
    (`static_var`). What is worked out from one map is that map's (`MapCatalogue.derived_get/keep/set`, one lock, freed
@@ -270,13 +271,13 @@ config to a made ctx and to what `RoomBands` assigns. The CPU hashes behind the 
    (`engine_meta`); a value a call needs is handed to it (`relief_mesh()` is given its `RoomPlans`), not left in Engine's meta.
 6. **Threads.** The main thread owns Nodes, scene resources and every unlocked static. Worker work goes through
    `Workers` (`JobQueue` and `FanOut` sit on it or beside it). They take snapshots, return values, and call no Node and no
-   unlocked static. `MapOverlay.resolve()` and `map_facts()` are asked on the loader's and a relayout's threads too, and each
+   unlocked static. `MapOverlay.resolve()` and `map_facts()` are asked on the loader's thread too, and each
    overlay has one memo owner: the thread that made it (`Threads.id()` in `_memo_owner`), until a job `claim()`s it
-   (`LayoutPipeline.load()` and `relayout()` claim the copy they work on; `RoomDataCache` has the same owner) and
-   `LayoutPipeline.commit()` claims it back for the main thread. A copy nobody owns (`disown()`: `snapshot()`, `OverlayCopies.reading_copy()`)
+   (`BakedMapLoad.open_map()` claims the copy it works on) and
+   `BakedMapLoad.commit()` claims it back for the main thread. A copy nobody owns (`disown()`: `snapshot()`, `OverlayCopies.reading_copy()`)
    keeps no memo, so another thread works the answer out afresh; a non-owner's ask of the live overlay warns once per call
    site (no hard assert yet). A worker that only reads the stated skies and regions (the forest band) reads
-   `OverlayCopies.reading_copy()`, taken on the main thread (~10 ms a map load or relayout), not the live overlay. A worker's hot loop copies the members it reads into
+   `OverlayCopies.reading_copy()`, taken on the main thread (~10 ms a map load), not the live overlay. A worker's hot loop copies the members it reads into
    locals: another object's `object.member` takes a lock shared by every thread. Checked by
    `tests/layout_pipeline_smoke.gd` (parallel and serial fingerprints equal) and `tests/job_queue_smoke.gd`.
 7. **No file writes on the main thread in play.** Use `IoQueue`, and `AtomicFile` for whole files. Checked by
@@ -286,7 +287,7 @@ config to a made ctx and to what `RoomBands` assigns. The CPU hashes behind the 
    tests; timing checks live in the nightly tier. Checked by `tests/frame_budget_smoke.gd`.
 9. **The overlay save never overwrites a newer file.** `OverlayDocument` compares the file on disk with what it read
    or last saved. If it differs, the game writes its own version beside it and says so. Checked by
-   `tests/editor_smoke.gd`.
+   `tests/overlay_disk_guard_smoke.gd`.
 10. **A move changes no logic; a logic change moves no code.** A function group moved out of a large file keeps its
     callers working through one-line forwarders until they are repointed. The explorer's menu and input methods
     listed above stay as forwarders for good. This is a review rule; the equivalence checks in

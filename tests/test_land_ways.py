@@ -1,4 +1,4 @@
-"""The ways step on stage 1's land (release step 6w, bake/ways/land_ways.py): the way ends decided in Python on the land's layout are put
+"""The ways step on the land (release step 6w, bake/ways/land_ways.py): the way ends decided in Python on the land's layout are put
 as pieces (way_end per room, way_side per edge key), every later reader takes them from the store, and no records file passes between
 steps.
 
@@ -50,7 +50,7 @@ def store_of(test):
 
 def put(store, ends, sides):
     with store.tx() as tx:
-        way_pieces.put(tx, json.loads(json.dumps(ends)), sides, {})
+        way_pieces.put(tx, json.loads(json.dumps(ends)), sides)
         tx.set_step(way_pieces.BY, "ran")
     return [(kind, key) for kind, key in store.db.execute("SELECT kind, key FROM journal ORDER BY seq, kind, key")]
 

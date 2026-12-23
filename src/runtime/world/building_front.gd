@@ -11,14 +11,15 @@ extends RefCounted
 const SEATS: String = CaveMouth.SEATS
 ## The icon's meta that says it stands where the bake put it (ModelFooting.seat() reads it).
 const META: StringName = &"front_stand"
+const CITY: String = "town"
 
 ## The bake's front of the way `way` ({"room", "dir"}: the room outside and its side), {} where the bake gave none.
 ## The keys of a front row (mouth_seats.json `buildings`) the game reads: here, RoomExits.inside_fronts(), KeptClear.front_no_ground(),
 ## InlayDoor. docs/contracts/facts.json `building.front_row` lists the same (`game_reads`); the bake writes every key but its INTERNAL ones
 ## (bake/planes/building_fronts.py written()), and tests/test_building_fronts.py fails a read key the bake would drop (the boathouse of 21446 E
 ## lost `on_water` that way and stood under the river). A new read key goes here and in the row's list.
-const ROW_KEYS: Array[String] = ["along", "back", "depth", "gap", "gate", "inside", "laid", "model", "no_ground", "on_water", "piece", "tall",
-	"width", "with"]
+const ROW_KEYS: Array[String] = ["along", "back", "depth", "gap", "inside", "laid", "model", "no_ground", "on_water", "piece", "rise",
+	"tall", "width", "with"]
 
 static func of(catalogue: MapCatalogue, way: Dictionary) -> Dictionary:
 	var seats: Variant = KeptClear.mouth_seats(catalogue)
@@ -60,6 +61,9 @@ static func with_entrance(catalogue: MapCatalogue, shown: Dictionary, way: Dicti
 	var out: Dictionary = shown.duplicate()
 	out[PortalIcon.ENTRANCE_PIECE] = piece
 	return out
+
+static func rise_of(front: Dictionary) -> float:
+	return float(front.get("rise", 0.0))
 
 ## The side's middle (at the room's floor) and its outward normal, in the window's frame, `along` units along it (east along a north or
 ## south side, north along an east or west one).
@@ -108,10 +112,10 @@ static func stand(root: LocalSpaceRoot, front: Dictionary, origin: Vector3i) -> 
 		var outside := RectIndex.room_transform(layout, room, MapLayout.WORLD, origin)
 		var foot: Vector3 = root.icon.get_meta(HouseKitCrown.DOOR_FOOT_META)
 		var side: String = root.icon.get_meta(HouseKitCrown.DOOR_SIDE_META)
-		placed = HouseDoor.on_threshold(outside, face, foot, side)
+		placed = HouseDoor.on_threshold(outside, face, foot, side).translated(Vector3.UP * rise_of(front))
 	else:
 		var line := side_line(layout, room, direction, float(front.get("along", 0.0)), origin)
-		placed = placed_of(ModelFooting.bounds(root.icon), line[0], line[1], front)
+		placed = placed_of(ModelFooting.bounds(root.icon), (line[0] as Vector3) + Vector3.UP * rise_of(front), line[1], front)
 	root.icon.transform = root.transform.affine_inverse() * placed
 	root.icon.set_meta(META, front)
 	if bool(front.get("on_water", false)):
@@ -137,32 +141,8 @@ static func placed_of(box: AABB, point: Vector3, normal: Vector3, front: Diction
 	var anchor := Vector3(box.get_center().x, box.position.y, box.end.z if inside else box.position.z)
 	return Transform3D(turn, at - turn * anchor)
 
-## The gate of a town drawn as its model (the front's `gate`, a piece the bake picked by the site's culture), set in the city's face on the
-## room's side line, facing the room, at the room's floor: a PortalIcon of its own beside the town's, named "CityGate".
-static func add_gate(root: LocalSpaceRoot, front: Dictionary, origin: Vector3i) -> PortalIcon:
-	var layout: MapLayout = root.catalogue.layout
-	var room: String = root.outside_room()
-	var path: String = NatureKit.path_of(str(front.get("gate", "")))
-	if room.is_empty() or not root.catalogue.rooms.has(room) or layout.frame_of(room) != MapLayout.WORLD or not ResourceLoader.exists(path):
-		return null
-	var gate := PortalIcon.new()
-	gate.name = "CityGate"
-	gate.space = root.space
-	root.add_child(gate)
-	if not gate.place_model(path, float(front["width"]), float(front["depth"]), float(front.get("tall", EntranceModels.TALLEST)), 0.0, true, "Gate"):
-		root.remove_child(gate)
-		gate.free()
-		return null
-	var line: Array = side_line(layout, room, str(root.entry.get("dir", "")), float(front.get("along", 0.0)), origin)
-	var normal: Vector3 = line[1]
-	var box: AABB = ModelFooting.bounds(gate)
-	var turn := Basis(Vector3.UP, atan2(normal.x, normal.z))
-	gate.transform = root.transform.affine_inverse() * Transform3D(turn, (line[0] as Vector3) - turn * Vector3(box.get_center().x, box.position.y, box.position.z))
-	gate.set_meta(META, front)
-	return gate
-
-## The model at the front way of `root` where the bake stood one (of()): built from `shown` and stood on the side line, a town's gate added
-## beside its own model. False where the bake gave none for the way (or the room is not on the land): the caller draws it as ever. A
+## The model at the front way of `root` where the bake stood one (of()): built from `shown` and stood on the side line. False
+## where the bake gave none for the way (or the room is not on the land): the caller draws it as ever. A
 ## hobbit-hole set into its hill keeps its own seat and size (SmialModel; ModelFooting: SINK); a cosy home on its square takes the bake's
 ## row like any house (FIX.539: 101718 S stood at the layout's footprint, larger, a tree of the room through it).
 ## A room drawn smaller than its cell (a member of a miniature, MapLayout.scale_of() under 1) takes no row: the bake measures a row in the
@@ -180,23 +160,24 @@ static func stand_front(root: LocalSpaceRoot, shown: Dictionary, origin: Vector3
 	# a second door of one house (ADR 0163: "One house, both doors"): the bake stood the house's one model at its other front (`with`)
 	if front.has("with"):
 		return true
-	if front.has("gate"):
+	if str(front.get("piece", "")) == CITY:
 		root.add_icon(shown)
 		if ground_too:
 			root.build_ground()
 		ModelFooting.seat(root, origin, root.look())
-		add_gate(root, front, origin)
 		return true
 	root.add_icon(shown_of(shown, front))
 	if not root.icon.earthen and stand(root, front, origin):
 		ModelFooting.seat(root, origin, root.look())
-		if root.icon.has_meta(HouseKitCrown.DOOR_FOOT_META) or SpaceRead.house_model(root.catalogue.layout, StringName(str(root.space))):
-			HouseDoor.adopt(root.catalogue, root.icon, str(root.entry.get("room", "")), str(root.entry.get("dir", "")), root.icon.drop_piece)
+		hang_leaves(root, root.icon)
 		return true
 	root.remove_child(root.icon)
 	root.icon.free()
 	root.icon = null
 	return false
+
+static func hang_leaves(root: LocalSpaceRoot, model: PortalIcon) -> int:
+	return HouseDoor.adopt(root.catalogue, model, TypedRead.text(root.entry, "room"), TypedRead.text(root.entry, "dir"), model.drop_piece)
 
 ## Whether the way in `root` draws is a gate of the land's own course (the bake's piece BakedEdges.PIECE_COURSE, FIX.569: a place drawn as a
 ## gate only by the field gate it is entered through): no gate model stands there, the side's fence or hedge hangs the gate (SidePieces), the

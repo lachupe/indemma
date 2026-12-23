@@ -15,6 +15,7 @@ import json
 import os
 
 from bake.inputs import hand_receipts
+from bake.shared import side_key
 
 MOUND_KINDS = ("bank", "ditch", "gully")
 BANK_STEP = 1.0             # the floors' step across a side from which a bank may mark it
@@ -169,10 +170,8 @@ def note_fates(book, hand, sides, pieces, held, city=()):
     storey's and frame's), `pieces` {key: pieces laid}, `held` {key: reason}, `city` the keys a town draws."""
     by_face = {}
     for key in set(sides) | set(pieces) | set(held) | set(city):
-        for half in key.split("|"):
-            rid, _, side = half.partition(":")
-            if side in SIDES:
-                by_face.setdefault((rid, side), []).append(key)
+        for face in side_key.sides_of(key):
+            by_face.setdefault(face, []).append(key)
     for (rid, side), (kind, name) in sorted(hand.items()):
         verdict, why = fate_of(rid, side, kind, by_face.get((rid, side), ()), sides, pieces, held, set(city))
         hand_receipts.note(book, FILE, "%s %s %s" % (name, rid, side), FIELD, verdict, why)
@@ -186,8 +185,23 @@ def side_receipts(book):
 def refused(book, key):
     """Whether edge key `key` is a hand line's side the book answers `waiting` UNLAID (note_fates()): the proof of hold_proofs' `hand_unlaid`
     hold, read from the one receipt book."""
-    faces = {"%s %s" % tuple(half.split(":")[:2]) for half in key.split("|") if ":" in half}
+    faces = {"%s %s" % face for face in side_key.sides_of(key)}
     return any(" ".join(row.rsplit(" ", 2)[-2:]) in faces and verdict == "waiting" and why == UNLAID for row, verdict, why in side_receipts(book))
+
+
+def slopes(hand):
+    """{room id: {side letter: line name}} of the hand's `slope` lines in `hand` (hand_sides())."""
+    out = {}
+    for (rid, side), (kind, name) in sorted(hand.items()):
+        if kind == HAND_KINDS["slope"]:
+            out.setdefault(rid, {})[side[0]] = name
+    return out
+
+
+def slope_line(lines, a, letter, b):
+    """The hand's `slope` line on the side `letter` of room `a` toward room `b`, said from either room, or None. `lines`: slopes()."""
+    across = {"n": "s", "s": "n", "e": "w", "w": "e"}[letter]
+    return (lines.get(a) or {}).get(letter) or (lines.get(b) or {}).get(across)
 
 
 def hand_of(hand, faces):
@@ -209,17 +223,20 @@ SEA_LAYERS = ("readings_sides.json", "readings.json", "layout_hand.json")     # 
 
 def sea_cliffs(map_path, overlays_dir=None):
     """{(room id, side name)} of the cliff tops' sides onto the sea (the layers' side_kinds sea_edge with `cliff`: MapPresentation.sea_cliff()),
-    the client's own SeaCliffs face: no course is composed there. Read here, not through closed_sides (a later bake stage's module)."""
-    from bake.inputs import hand_layers, room_reading as rr
-    from bake.shared import hand_layer_files
+    the client's own SeaCliffs face: no course is composed there. A later layer's entry of a side, which always has a `kind`, stands for the earlier one's. Read here, not through closed_sides (a later bake stage's module)."""
+    from bake.inputs import room_reading as rr
+    from bake.shared import hand_layer_files, keyed_table
     overlays_dir = overlays_dir or hand_layer_files.OVERLAYS
     entries = {}
     for name in SEA_LAYERS:
-        for key, row in hand_layers.solve_rows(os.path.join(overlays_dir, name)).items():
-            for side, e in (row.get("side_kinds") or {}).items():
-                if isinstance(e, dict):
-                    entries[(key, side)] = e
-    cliffs = {k for k, e in entries.items() if e.get("kind") == "sea_edge" and e.get("cliff") and k[1] in SIDES}
+        try:
+            rooms = keyed_table.load(os.path.join(overlays_dir, name))["rooms"]
+        except FileNotFoundError:
+            continue
+        cliff = keyed_table.column(rooms, "side_kinds", keyed_table.EACH, "cliff")
+        for key, sides in keyed_table.column(rooms, "side_kinds", keyed_table.EACH, "kind").items():
+            entries.update({(key, side): kind == "sea_edge" and bool(cliff.get(key, {}).get(side)) for side, kind in sides.items()})
+    cliffs = {k for k, stands in entries.items() if stands and k[1] in SIDES}
     if not cliffs:
         return set()
     _, ids = rr.by_key(rr.load(map_path))

@@ -1,33 +1,44 @@
 class_name InsideOnly
 extends RefCounted
-## What shows only while the body stands in one of a building model's rooms (MAPEDIT.971): the model's kit walls (the bake's header
-## `inside_only`, SideKitDraw) and the rooms' door leaves hung in those walls' doorways, shown and hidden with them as the model is taken off
-## (MapRoof.take_off(), SideDraw.follow_inside()). From outside the model is the door. FIX.632: the bake typed such a doorway's row "model", so
-## no leaf hung at all and every door of a building FEAT.271 gave a model stood leafless inside.
 
-## The meta naming the building's rooms on such a node.
 const META: StringName = &"inside_only"
-## The group of the rooms' door leaves in such doorways.
 const LEAVES: StringName = &"inside_only_leaves"
+const STANDING: StringName = &"inside_only_standing"
 
-## Whether `node` shows with the body in room `room`: always, but one carrying META only while `room` is one of its building's rooms.
 static func shows(node: Node, room: String) -> bool:
 	return not node.has_meta(META) or room in (node.get_meta(META) as PackedStringArray)
 
-## Marks the ways room `view` has on side `side` (their WayObjects: leaf and cover) as the building's (LEAVES), where that side is a
-## building model's kit wall (WayObject.hang_all()).
 static func tag_leaves(view: MapRoomView, side: int) -> void:
-	var rooms: PackedStringArray = view.room_build.inside_only(view.id, side) if view.room_build != null else PackedStringArray()
-	if rooms.is_empty():
-		return
+	var walled: PackedStringArray = view.room_build.inside_only(view.id, side) if view.room_build != null else PackedStringArray()
 	for way: WayObject in WayObject.of_view(view):
 		if way.direction() == Grid.SIDES[side]:
-			way.set_meta(META, rooms)
-			way.add_to_group(LEAVES)
+			tag(way, viewers(way.row, way.face, walled, roofed(view.catalogue_of(), view.id)))
 
-## Shows or hides every tagged leaf of `tree` for the body in room `room`, those just hung too.
-static func follow(tree: SceneTree, room: String) -> void:
+static func viewers(row: Dictionary, face: String, walled: PackedStringArray, own_house: PackedStringArray) -> PackedStringArray:
+	if WayObject.behind_model(row, face):
+		return own_house
+	return PackedStringArray() if WayObject.on_model(row, face) else walled
+
+static func tag(node: Node3D, rooms: PackedStringArray) -> void:
+	if rooms.is_empty():
+		return
+	node.set_meta(META, rooms)
+	node.add_to_group(LEAVES)
+
+static func untag(node: Node3D) -> void:
+	node.remove_meta(META)
+	if node.is_in_group(LEAVES):
+		node.remove_from_group(LEAVES)
+
+static func roofed(catalogue: MapCatalogue, room: String) -> PackedStringArray:
+	var own: Array[String] = [room]
+	var rooms := PackedStringArray(own)
+	rooms.append_array(SidePieces.taken_off_with(catalogue, own))
+	return rooms
+
+static func follow(tree: SceneTree, room: String, standing: String = "") -> void:
+	var here: String = room if standing.is_empty() else standing
 	for leaf: Node in tree.get_nodes_in_group(LEAVES):
-		var shown: bool = shows(leaf, room)
+		var shown: bool = shows(leaf, here if leaf.has_meta(WayObject.LEAF_KIND) or leaf.has_meta(STANDING) else room)
 		if (leaf as Node3D).visible != shown:
 			(leaf as Node3D).visible = shown

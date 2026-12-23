@@ -29,6 +29,7 @@ var raw: bool = false
 var strip: Array[Array] = []
 
 func _initialize() -> void:
+	KitLoad.mode = KitLoad.Mode.OFFLINE
 	call_deferred("run")
 
 func run() -> void:
@@ -44,6 +45,12 @@ func run() -> void:
 			strip.append([bits[0], bits[2], 1.2, bits[1], bits[3] if bits.size() > 3 else ""])
 	if HeadlessWorld.flag("lod"):
 		await lod_probe()
+		quit(0)
+		return
+	var pieces: String = HeadlessWorld.argument("levels", "")
+	if not pieces.is_empty():
+		for piece: String in pieces.split(",", false):
+			await photograph(level_items(piece), "%s/bush-levels-%s.png" % [out, piece])
 		quit(0)
 		return
 	var models: Array[Array] = []
@@ -70,6 +77,29 @@ func mesh_of(entry: Array) -> Mesh:
 			found = found.duplicate()
 			found.surface_set_material(0, source.surface_get_material(0))
 	return found
+
+const LEVELS_HEIGHT: float = 1.4
+
+func level_items(piece: String) -> Array[Array]:
+	var items: Array[Array] = []
+	var mesh: Mesh = NatureMeshes.mesh(piece)
+	var whole: Array = mesh.get_meta(GpuReadback.WHOLE)
+	var keys: Array = (whole[0] as Dictionary).keys()
+	keys.sort()
+	var scale: float = LEVELS_HEIGHT / mesh.get_aabb().size.y
+	print("LEVELS %s | keys %s | pixels high at the switch %s" % [piece, str(keys),
+		str(keys.map(func(key: float) -> float: return snappedf(mesh.get_aabb().size.y / key, 0.1)))])
+	for level: int in range(keys.size() + 1):
+		var made := ArrayMesh.new()
+		for surface: int in range(mesh.get_surface_count()):
+			var arrays: Array = mesh.surface_get_arrays(surface)
+			if level > 0:
+				arrays[Mesh.ARRAY_INDEX] = (whole[surface] as Dictionary)[keys[level - 1]]
+			made.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+			made.surface_set_material(surface, mesh.surface_get_material(surface))
+		for turn: float in [0.0, 180.0]:
+			items.append([["%s level %d%s" % [piece, level, "" if turn == 0.0 else " turned"], "", LEVELS_HEIGHT], made, scale, triangles(made), [], turn])
+	return items
 
 ## A model file's meshes merged: a project file as imported, one outside the project read as delivered (GLTFDocument).
 func file_mesh(path: String) -> Mesh:
@@ -165,7 +195,8 @@ func photograph(items: Array, path: String) -> void:
 		node.mesh = mesh
 		node.scale = Vector3.ONE * scale
 		x += width * 0.5
-		node.position = Vector3(x - bounds.get_center().x * scale, -bounds.position.y * scale, -bounds.get_center().z * scale)
+		node.rotation_degrees.y = item[5] if item.size() > 5 else 0.0
+		node.position = Vector3(x, 0.0, 0.0) - node.basis * Vector3(bounds.get_center().x, bounds.position.y, bounds.get_center().z)
 		var entry_mode: String = str((item[0] as Array)[3]) if (item[0] as Array).size() > 3 else ""
 		if not raw and entry_mode != "own":
 			for surface: int in range(mesh.get_surface_count()):
@@ -200,7 +231,6 @@ func photograph(items: Array, path: String) -> void:
 	camera.fov = 30.0
 	camera.far = 400.0
 	stage.add_child(camera)
-	# Eye level (1.6 m), back far enough for the row's width and its tallest model.
 	var half_v: float = tan(deg_to_rad(camera.fov * 0.5))
 	var back: float = maxf((span * 0.5) / (half_v * 1920.0 / 1080.0), (tallest + 0.8) / (half_v * 2.0)) * 1.08
 	var middle: float = span * 0.5 - 0.9

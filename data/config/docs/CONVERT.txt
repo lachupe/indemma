@@ -8,7 +8,7 @@ Indemma renders MUME in 3D and provides structured controls old clients did not 
 
 - **Camera & views:** `#view high`, `#view third`, `#view first`, `#view next`, `#view prev`, `#turn left`, `#turn right`, `#walk forward|back|left|right|up|down`, `#ghost <dir>|home`, `#cycle view`, `#mode log`
 - **Windows & overlays:** `#window map`, `#window inventory`, `#window sheet`, `#window keymap`, `#window grid`, `#window line`, `#back`, `#dismiss`, `#peek stat`
-- **Action bar, quick bar & HUD:** `#slot N` (press action cell 1–13 or bind skills/spells/aliases into Slots & Quick), `#quick N`, `#button [-icon NAME] LABEL=COMMAND`, `#calls`
+- **Action bar, quick bar & HUD:** `#slot N` (press action cell 1–13 or bind skills/spells/aliases into Slots & Quick), `#quick LABEL=COMMAND`, `#button [-icon NAME] LABEL=COMMAND`, `#calls`
 - **Targets, doors & custom notices:** `#target [next|prev|ally|NAME]`, `#var door=...`, `#rescue worst`, `#show notice TEXT` (pop-up floating notice / alert), `#print TEXT`
 - **Live structured data & 3D clicks:** Read-only `$gmcp.<Package>.<field>`, `$map.door.<dir>`, `$map.door`, `$target`, `$door`, `$follower`, `$me`. Mouse clicks on 3D entities work directly via `#bind Left on mob=...`, `Double Left on mob=...`, `Right on item=...`, `Left on door=...` (with `$mob`, `$player`, `$item`, `$door`, `$room`).
 - **Trigger timing & combos:** `press:KEY`, `release:KEY`, `hold:KEY`, two-key chords like `W+E`, and UI contexts `play:`, `text:`, `dialog:`, `global:`.
@@ -18,8 +18,8 @@ Indemma renders MUME in 3D and provides structured controls old clients did not 
 Before printing files, explain clearly how the player's classic habits translate into Indemma's 3D client:
 
 - **What to drop with confidence:** Walking macros, MMapper/Pandora speedwalks, ASCII prompt bars, door-name guessers, colour triggers for standard MUME rooms/exits, and spell timers are built natively into the 3D view, Minimap, Stats corner, Effects strip, and Group frames. Keeping old script hacks for these adds clutter or fights the built-in HUD.
-- **What carries over cleanly:** Combat rotation keys, weapon/container swaps (`$pack`, `$pouch`), rescue/order macros, loot aliases, gag filters (`#gag`), and custom `#action` alerts keep working right away as Indemma rules.
-- **What has no built-in replacement yet:** Highlight recolours (`#mark`), priority levels (`#level`), conditionals (`#if`), loops, timers (`#in`/`#at`), and Lua/script functions cannot be written in files yet (manual, section 12). List them cleanly so the player knows what stays manual or on an external MMapper profile during transition.
+- **What carries over cleanly:** Combat rotation keys, weapon/container swaps (`$pack`, `$pouch`), rescue/order macros, loot aliases, gag filters (`#gag`), highlights (`#mark`), Log levels (`#level`) and custom `#action` alerts keep working right away as Indemma rules.
+- **What has no built-in replacement yet:** Loops, text substitutions and Lua/script functions cannot be written in rule files. Conditionals (`#if`/`#else`), sums and timers (`#in`/`#at`) can (manual, section 16). List them cleanly. The player may write them as GDScript files of their own (manual, section 12), which you never put in the output files: an import refuses any rule that runs a script.
 
 ## What to ask the player before you convert
 
@@ -41,11 +41,11 @@ Use explicit fence headers such as ```` ```core.txt ```` or ```` ```characters/b
 After the files, include a clear plain-text report with three sections:
 
 1. **Left out — Indemma handles this natively:** each old rule skipped and what built-in 3D feature replaces it.
-2. **Cannot be expressed yet:** each rule skipped because section 12 features (`#if`, timers, loops, highlights, scripts) are not built in yet, including the original source snippet.
+2. **Cannot be expressed yet:** each rule skipped because it needs a loop, a text substitution or a script, including the original source snippet.
 3. **What to check & do next:**
    - Copy your entire reply (or save individual `.txt` blocks).
    - In Indemma, open **Settings › Client Settings › AI Setup & Convert › Import AI Reply**.
-   - Click **Paste from clipboard** (or **Load file…**): Indemma detects `core.txt` and `characters/NAME.txt` blocks automatically, checks every line for syntax errors, creates `.bak` backups of any replaced files, and reloads everything in one click with **Apply & Reload**.
+   - Click **Paste from clipboard** (or **Load file…**): Indemma detects `core.txt` and `characters/NAME.txt` blocks automatically, lists every line it cannot read, and **Import** makes the files yours: a replaced file is kept as `.bak`, a listed line is left out. Files can also go into the import folder (**Open import folder**, then **Read import folder**).
 
 Every rule line you write must load with zero errors: follow the manual strictly.
 
@@ -69,18 +69,21 @@ Every wildcard of an original pattern becomes `$1`..`$9` (one word) or `&1`..`&9
 | TinTin++ `#alias {name} {cmd}` | `#alias name=cmd`; `%1`..`%9` become `$1`..`$9` |
 | TinTin++ `#action {pattern} {cmd}` | `#action pattern=cmd`; multi-word `%1` becomes `&1`, one-word `$1`; `%*` `&1` |
 | TinTin++ `#variable {n} {v}` | `#var n=v` |
-| TinTin++ `#highlight`, `#substitute`, `#gag` | `#gag pattern` for gags; highlights and substitutions cannot be expressed yet |
+| TinTin++ `#highlight`, `#substitute`, `#gag` | `#mark pattern=colour`, `#gag pattern`; substitutions cannot be expressed |
 | TinTin++ `#macro {key} {cmd}` | `#bind Key=cmd` |
 | Mudlet alias (regex or plain) | `#alias`; regex with captures only if reducible to fixed words + `$1`/`&1`, else list it |
 | Mudlet trigger | `#action` for plain/wildcard text; colour or complex regex/Lua triggers: list them |
 | Mudlet key | `#bind` |
-| Mudlet script, timer, Lua | cannot be expressed yet: list them |
+| Mudlet event handler (`gmcp.Char.Vitals`, `sysConnectionEvent`) | `#event Char.Vitals=cmd`, `#event connected=cmd` (manual, section 8, Events) where the body is plain commands, else list it |
+| Mudlet timer | `#in label (milliseconds) command` inside an alias or action |
+| Mudlet script, Lua | cannot be expressed yet: list them |
 | JMC `#alias`, `#action`, `#hotkey`, `#var` | `#alias`, `#action`, `#bind`, `#var`; `%0`..`%9` become `$0`..`$9` |
-| JMC `#highlight`, `#substitute`, `#gag` | `#gag` only; the rest listed |
+| JMC `#highlight`, `#substitute`, `#gag` | `#mark pattern=colour`, `#gag`; substitutions listed |
 | zMUD `#ALIAS`, `#TRIGGER`, `#KEY`, `#VAR` | `#alias`, `#action`, `#bind`, `#var`; `%1`..`%9` become `$1`..`$9` |
-| zMUD `#IF`, `#WHILE`, `#TIMER`, classes, folders | cannot be expressed yet (put class-specific rules into sections or `characters/NAME.txt`) |
+| zMUD `#IF`, `#ALARM` | `#if (condition) {commands};#else {commands}`, `#in label (milliseconds) command` (manual, section 16) |
+| zMUD `#WHILE`, classes, folders | cannot be expressed yet (put class-specific rules into sections or `characters/NAME.txt`) |
 
-Conditions (`#if`, `#else`), arithmetic, timers, loops, event handlers, Log levels, highlight colours and substitutions are not built in the client yet (manual, section 12). Do not write them. If a condition only chooses between two text outcomes, you may split it into two separate `#action` rules with distinct patterns and note that in your report.
+Conditions (`#if`, `#else`), arithmetic and timers are written as the manual says in section 16, always inside an alias, key, button or action: a file row cannot start with them. Loops and substitutions are not built in the rule language: do not write them.
 
 ## Do not convert (the client does this itself)
 
@@ -88,8 +91,8 @@ Skip these and list them under "Left out — Indemma handles this natively": the
 
 ## Check before you answer
 
-1. Every rule line starts with `#alias`, `#bind`, `#var`, `#action`, `#gag`, `#button`, `#list` or `#include`, or is inside a balanced `{ ... }` block that began on such a line.
+1. Every rule line starts with `#alias`, `#bind`, `#var`, `#action`, `#gag`, `#level`, `#mark`, `#reaction`, `#event`, `#button`, `#list` or `#include`, or is inside a balanced `{ ... }` block that began on such a line.
 2. Braces balance in every rule. Names are valid. No `$n` or `&n` appears twice in one pattern.
 3. Each `characters/NAME.txt` starts with `#include core`. No file includes itself.
-4. Nothing from section 12 of the manual is written inside output files.
+4. Nothing from section 12 of the manual (`#script`, `#gd`) is written inside output files.
 5. Output files use clear fenced headers (`core.txt`, `characters/NAME.txt`) ready for Indemma's **Import AI Reply** tab, and the report covers Left out, Cannot be expressed yet, and What to do next.
