@@ -344,7 +344,7 @@ func _make(job: Piecework, collect: bool) -> void:
 	if collect:
 		window.plans.leave()
 
-func _made(job: Piecework) -> void:
+func _t__made(job: Piecework) -> void:
 	job.made = true
 	var view: MapRoomView = job.view
 	if not window.plans.end(view, window.finish_shell.bind(view)):
@@ -431,4 +431,11 @@ func follow_wanted(wanted: Dictionary[String, bool]) -> void:
 	var spent: Dictionary = Engine.get_meta("spent", {})
 	spent["follow_wanted"] = int(spent.get("follow_wanted", 0)) + Time.get_ticks_usec() - began
 	spent["follow_wanted#"] = int(spent.get("follow_wanted#", 0)) + 1
+	Engine.set_meta("spent", spent)
+
+func _made(job: Piecework) -> void:
+	_t__made(job)
+	var spent: Dictionary = Engine.get_meta("spent", {})
+	spent["_made"] = int(spent.get("_made", 0))
+	spent["_made#"] = int(spent.get("_made#", 0)) + 1
 	Engine.set_meta("spent", spent)
