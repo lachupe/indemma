@@ -334,7 +334,7 @@ static func way_model(piece: String, up: bool, h: float, size: Vector2) -> MeshI
 		turn_by = -turn_by
 	var start: float = bottom if up else bottom + turn_by
 	var spread: float = 1.5 / (NatureKit.width_of(piece) * 0.5)
-	var key: String = "model|%s|%s" % [piece, up]
+	var key: String = "model|%s|%s|%s" % [piece, up, NatureMeshes.made_for()]
 	node.mesh = ModelMeshes.keep(_meshes, key, func() -> Mesh: return turned(NatureMeshes.mesh(piece), deg_to_rad(start + 90.0) * mirror))
 	node.scale = Vector3(spread, tall, spread * mirror)
 	return node
