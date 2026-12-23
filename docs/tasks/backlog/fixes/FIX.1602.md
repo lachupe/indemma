@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Graphics"
 verification: {"scenario": "in the game with the baked world, rooms 111352, 112278, 112361 and 112375 have the look of the Mirkwood rooms beside them"}
 topic_plan: "self"
 fast_check: "python3 tests/test_rooms_without_region.py"
 deep_check: "bake with the entries, then before and after pictures"
+implementers: ["8a4720e5-4b8c-5511-b19f-daf42d23a017", "Graphics"]
+stage: "in-progress"
+branch: "fix/rooms-without-region-1602-1223"
+worktree: "mume3d-land1567"
+assignment: {"session": "8a4720e5-4b8c-5511-b19f-daf42d23a017", "name": "Graphics", "machine": "archalpha", "worktree": "mume3d-land1567", "branch": "fix/rooms-without-region-1602-1223", "started": "2026-12-23T22:13:04Z"}
 ---
 
 # FIX.1602 — Rooms of the map without an area have no region and are drawn in ordinary country colours
