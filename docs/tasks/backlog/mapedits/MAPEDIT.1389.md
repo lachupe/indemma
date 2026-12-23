@@ -5,10 +5,15 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "mapedit-1389"
 request_id: "9004a3104b9072058165014774b9c786"
 requested_at: "2026-12-08T21:19:52Z"
 landed: "62ba87491e16 2026-12-09"
+implementers: ["b221754f-a65c-4ac3-ac4e-51e38d9e0832", "mapedit-1389"]
+stage: "in-progress"
+branch: "claude/mapedit-1389-0a75ec"
+worktree: "mapedit-1389-0a75ec"
+assignment: {"session": "b221754f-a65c-4ac3-ac4e-51e38d9e0832", "name": "mapedit-1389", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mapedit-1389-0a75ec", "branch": "claude/mapedit-1389-0a75ec", "started": "2026-12-23T18:38:59Z"}
 ---
 
 # MAPEDIT.1389 — same story, broken exit out. Also does not move on open exit
