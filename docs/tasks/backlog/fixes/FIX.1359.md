@@ -10,11 +10,12 @@ verification: {"test": "test_legend_home_far_edge"}
 topic_plan: "self"
 fast_check: "python3 -m unittest tests.test_legend_home_far_edge"
 deep_check: "101329 north shows a roofed house on (389,-24) after the next bake"
-implementers: ["House kit worker"]
 stage: "in-progress"
 branch: "fix/1359-legend-home-1223"
 worktree: "mume3d-fix1359"
 assignment: {"session": "House kit worker", "name": "House kit worker", "machine": "archalpha", "worktree": "mume3d-fix1359", "branch": "fix/1359-legend-home-1223", "started": "2026-12-23T00:13:29Z"}
+implementers: ["House kit worker"]
+review: {"reviewer": "indemma-reviewer", "model": "Claude Sonnet 5.5 (Medium)", "day": "2026-12-23", "sha": "2abfc3bcdc", "verdict": "land", "check": ["test_legend_home_far_edge.py"], "remaining": "101329 north on pictures after the next bake; face_taken guard does not cover the far-edge cell", "source": "subagent review e9a99894-e314-46b2-a0aa-8de8d853f889", "topic": {}, "recorded_by": "unregistered"}
 ---
 
 # FIX.1359 — A legend home on a two-cell room gets only a door, not its house
@@ -70,3 +71,15 @@ Implemented: nothing (filed while covering all open map edits)
 Validation: none
 Next action: refine and route, then a fixer
 Blockers / unverified: see the proof levels under Cause
+
+## Independent review 2026-12-23 · 2abfc3bcdc · indemma-reviewer
+
+- reviewer: indemma-reviewer
+- model: Claude Sonnet 5.5 (Medium)
+- day: 2026-12-23
+- sha: 2abfc3bcdc
+- verdict: land
+- check: test_legend_home_far_edge.py
+- remaining: 101329 north on pictures after the next bake; face_taken guard does not cover the far-edge cell
+- source: subagent review e9a99894-e314-46b2-a0aa-8de8d853f889
+- recorded_by: unregistered
