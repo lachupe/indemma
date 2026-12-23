@@ -1224,7 +1224,7 @@ def table(kit_meshes):
             continue
         if file in PROPS:
             width, height = bounds(file)[:2]
-            meshes[name] = {"path": ROOT % file, "width": width, "height": height, "depth": PROPS[file], "mirror": False, "own": [1.0, 1.0, 1.0]}
+            meshes[name] = {"path": ROOT % file, "width": width, "height": height, "depth": PROPS[file], "mirror": mirror == "m", "own": [1.0, 1.0, 1.0]}
             continue
         width, height = bounds(file)[:2]
         facts = {"path": "" if file.startswith(LOOK) else ROOT % file, "width": width, "height": height, "depth": module_depth(file), "mirror": mirror == "m"}

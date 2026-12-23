@@ -1,14 +1,17 @@
-"""The `ring_course` a hand states on a town's space (data/overlays/layout_hand.json `spaces`): a frame's town ring laid on the
-course the row gives in place of the outline round its rooms. The course is in the frame's cells, x east and y north, as the frame's
-rows write them (a cell c's middle at c; the frame land's lattice and the side pass's plan lattice add 0.5 to both axes). Its parts are
-chained end to start and close: `stone` runs, `palisade` runs of the wall and gate their `assembly` names (bake/inputs/gate_assembly.py),
-laid on the side of the space `beyond` too, and `open` sides where the wall stands none, each with its reason quoted from the rooms; an optional `towers` list adds towers beyond those at the corners where two wall runs meet."""
+"""The `ring_course` a hand states on a town's space (data/overlays/layout_hand.json `spaces`): the list of courses a frame's town ring is laid
+on, in place of the outline round its rooms. A course is in the frame's cells, x east and y north, as the frame's rows write them (a cell c's
+middle at c; the frame land's lattice and the side pass's plan lattice add 0.5 to both axes). It is walked with the town on the right, so the
+way out is always on the left. Its parts are chained end to start: `stone` and `palisade` runs, of the wall and gate their `assembly` names
+(bake/inputs/gate_assembly.py; a palisade always names one, a stone part without one is the town's own wall kit), a palisade laid on the side of
+the space `beyond` too, and `open` sides where the wall stands none, each with its reason quoted from the rooms. The chain closes, or the course says `open`: the
+wall then ends at the water or at a house. An optional `towers` list adds towers beyond those at the corners where two wall runs meet."""
 from __future__ import annotations
 
 import json
 import math
 import os
 from itertools import pairwise
+from typing import NamedTuple
 
 import numpy as np
 
@@ -17,18 +20,33 @@ from bake.shared import hand_layer_files
 KINDS = ("stone", "palisade", "open")
 WALL_KINDS = ("stone", "palisade")
 PART_KEYS = ("kind", "points", "reason", "rise", "assembly", "beyond")
+COURSE_KEYS = ("parts", "towers", "open")
+SIDES = {"north": (0.0, 1.0), "south": (0.0, -1.0), "east": (1.0, 0.0), "west": (-1.0, 0.0)}
 AXIS_EPS = 1e-6
 
 
+class Corner(NamedTuple):
+    at: tuple
+    outer: bool
+    before: dict
+    after: dict
+
+
+class End(NamedTuple):
+    at: tuple
+    ahead: tuple
+    segment: dict
+
+
 def read(overlays_dir=hand_layer_files.OVERLAYS):
-    """{space: its ring_course} of the hand's layout, {} without the file or without a stated course."""
+    """{space: [its courses]} of the hand's layout, {} without the file or without a stated course."""
     path = os.path.join(overlays_dir, hand_layer_files.LAYERS["layout"][0])
     if not os.path.exists(path):
         return {}
     with open(path, encoding="utf-8") as handle:
         spaces = json.load(handle).get("spaces") or {}
     return {str(space): entry["ring_course"] for space, entry in spaces.items()
-            if isinstance(entry, dict) and isinstance(entry.get("ring_course"), dict)}
+            if isinstance(entry, dict) and isinstance(entry.get("ring_course"), list)}
 
 
 def points(part):
@@ -39,23 +57,19 @@ def parts(course):
     return list(course.get("parts") or ())
 
 
+def is_open(course):
+    return course.get("open") is True
+
+
 def chained(course):
-    """`course`'s parts as a closed chain of points: every part's last point is the next part's first and the last returns to the first."""
+    """The points of `course` in the frame's cells along its walk, a closed course's first point not repeated at its end."""
     out = []
     for part in parts(course):
         pts = points(part)
-        if not out:
-            out = list(pts)
-            continue
-        out.extend(pts[1:] if _at(out[-1], pts[0]) else pts)
+        out.extend(pts[1:] if out and _at(out[-1], pts[0]) else pts)
     if len(out) > 1 and _at(out[0], out[-1]):
         out.pop()
     return out
-
-
-def outline(course):
-    """The polygon of `course` in the frame's cells (layout coordinates), closing from the last point to the first."""
-    return chained(course)
 
 
 def segments(course):
@@ -81,6 +95,34 @@ def segments_beyond(course, space):
     return [s for s in wall_segments(course) if s["beyond"] and s["beyond"] == space]
 
 
+def outward(a, b):
+    """The unit normal of the walk a->b pointing out of the town: its left."""
+    dx, dy = b[0] - a[0], b[1] - a[1]
+    length = math.hypot(dx, dy) or 1.0
+    return (0.0 - dy / length, dx / length)
+
+
+def assembly_at(courses, row, side):
+    """The gate assembly of the wall that stands on `side` of the room of frame row `row` ([x, y, wide, deep, ...]), "" where none does: a way
+    through that side is a gate of it."""
+    x0, y0, x1, y1 = float(row[0]), float(row[1]), float(row[0]) + float(row[2]), float(row[1]) + float(row[3])
+    out = SIDES[side]
+    axis = 0 if out[0] else 1
+    line = {"north": y1, "south": y0, "east": x1, "west": x0}[side]
+    lo, hi = (y0, y1) if axis == 0 else (x0, x1)
+    for course in courses or ():
+        for s in wall_segments(course):
+            a, b = s["a"], s["b"]
+            if s["assembly"] and outward(a, b)[axis] * out[axis] > 0.5 and abs(a[axis] - line) <= AXIS_EPS \
+                    and min(max(a[1 - axis], b[1 - axis]), hi) - max(min(a[1 - axis], b[1 - axis]), lo) > AXIS_EPS:
+                return s["assembly"]
+    return ""
+
+
+def on_side(segment, point):
+    return _on_segment(segment["a"], segment["b"], point)
+
+
 def beside(segment, rects):
     a, b = lattice(segment["a"]), lattice(segment["b"])
     axis = 0 if abs(a[0] - b[0]) <= AXIS_EPS else 1
@@ -88,6 +130,22 @@ def beside(segment, rects):
     return sorted(rid for rid, rect in rects.items()
                   if min(abs(rect[axis] - a[axis]), abs(rect[axis + 2] - a[axis])) <= AXIS_EPS
                   and min(rect[3 - axis], hi) - max(rect[1 - axis], lo) > AXIS_EPS)
+
+
+def stands_outside(segment, rect):
+    """Whether the room of lattice rectangle `rect` stands against `segment` on the way out of the town."""
+    a, n = lattice(segment["a"]), outward(segment["a"], segment["b"])
+    near = min((x - a[0]) * n[0] + (y - a[1]) * n[1] for x, y in ((rect[0], rect[1]), (rect[2], rect[3])))
+    return near >= -AXIS_EPS and bool(beside(segment, {"": rect}))
+
+
+def walked(course):
+    """{point: how far along the walk it lies} of the ends of `course`'s sides, in cells; a closed course's first point is its last."""
+    out, far = {}, 0.0
+    for s in segments(course):
+        far += math.dist(s["a"], s["b"])
+        out[s["b"]] = far
+    return out
 
 
 def town_level(levels):
@@ -111,16 +169,27 @@ def _axis_aligned(a, b):
     return abs(a[0] - b[0]) <= AXIS_EPS or abs(a[1] - b[1]) <= AXIS_EPS
 
 
-def _corner_ok(a, b):
-    return (abs(a[0] - b[0]) <= AXIS_EPS) != (abs(a[1] - b[1]) <= AXIS_EPS)
+def turning(points_):
+    """Twice the area the walk through `points_` and straight back to its first encloses, under 0 when it goes clockwise (the town on its right)."""
+    return sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(points_, points_[1:] + points_[:1], strict=True))
 
 
-def fault(course):
-    """Why `course` is refused ("" when sound): its parts kinds, reasons and points, axis-aligned sides, a closed chain, a stone wall."""
+def fault(courses):
+    """Why a space's list of courses is refused ("" when sound)."""
+    if not isinstance(courses, list) or not courses:
+        return "ring_course is not a list of courses"
+    return next((why for why in map(course_fault, courses) if why), "")
+
+
+def course_fault(course):
+    """Why `course` is refused ("" when sound): its parts' kinds, reasons and points, axis-aligned sides, a whole chain that closes or says it is
+    open, a stone wall, the town on the right of the walk."""
     if not isinstance(course, dict):
-        return "ring_course is not an object"
-    if any(key not in ("parts", "towers") for key in course):
-        return "ring_course has a key other than parts and towers"
+        return "ring_course has a course that is not an object"
+    if any(key not in COURSE_KEYS for key in course):
+        return "ring_course has a key other than %s" % ", ".join(COURSE_KEYS)
+    if "open" in course and course["open"] is not True:
+        return "ring_course open is said only as true"
     raw = course.get("parts")
     if not isinstance(raw, list) or not raw:
         return "ring_course parts is not a list of parts"
@@ -140,10 +209,12 @@ def fault(course):
         if "rise" in part and part["kind"] != "open":
             return "ring_course %s part has a rise, which only an open side has" % part["kind"]
         if part["kind"] == "palisade":
-            if not isinstance(part.get("assembly"), str) or not part["assembly"]:
+            if "assembly" not in part:
                 return "ring_course palisade part names no assembly"
-        elif "assembly" in part or "beyond" in part:
-            return "ring_course %s part has an assembly or a beyond, which only a palisade has" % part["kind"]
+        elif "beyond" in part:
+            return "ring_course %s part has a beyond, which only a palisade has" % part["kind"]
+        if "assembly" in part and (part["kind"] not in WALL_KINDS or not isinstance(part["assembly"], str) or not part["assembly"]):
+            return "ring_course %s part names no assembly a wall could have" % part["kind"]
         if "beyond" in part and not (isinstance(part["beyond"], str) and part["beyond"].startswith("space:")):
             return "ring_course palisade beyond is no space"
         pts = part.get("points")
@@ -156,10 +227,15 @@ def fault(course):
             if _at(a, b) or not _axis_aligned(a, b):
                 return "ring_course %s side %s-%s is not a straight axis side" % (part["kind"], a, b)
         made.append((str(part["kind"]), pts))
-    for i, (kind, pts) in enumerate(made):
+    if is_open(course) and _at(made[0][1][0], made[-1][1][-1]):
+        return "ring_course is said open and closes"
+    for i, (kind, pts) in enumerate(made[:-1] if is_open(course) else made):
         nxt_kind, nxt = made[(i + 1) % len(made)]
         if not _at(pts[-1], nxt[0]):
             return "ring_course parts are not chained: %s ends at %s, %s starts at %s" % (kind, pts[-1], nxt_kind, nxt[0])
+    around = turning(chained(course))
+    if around > AXIS_EPS or not is_open(course) and around > -AXIS_EPS:
+        return "ring_course is walked the wrong way round: the town lies on the right of the walk"
     towers = course.get("towers", [])
     if not isinstance(towers, list):
         return "ring_course towers is not a list"
@@ -175,39 +251,38 @@ def fault(course):
 
 
 def corners(course):
-    """The corners of `course` where two wall runs meet, in layout coordinates, in a stable order."""
+    """The corners of `course` where two wall runs meet, in the walk's order; `outer` where the walk turns right, round the town."""
+    row = segments(course)
     out = []
-    for part in parts(course):
-        kind = str(part.get("kind") or "")
-        pts = points(part)
-        if kind not in WALL_KINDS:
-            continue
-        for pt in pts[1:-1]:
-            out.append(pt)
-    raw = parts(course)
-    for i, part in enumerate(raw):
-        nxt = raw[(i + 1) % len(raw)]
-        if part.get("kind") in WALL_KINDS and nxt.get("kind") in WALL_KINDS and _at(points(part)[-1], points(nxt)[0]):
-            out.append(points(part)[-1])
-    return _unique(out)
+    for before, after in pairwise(row if is_open(course) else [*row, row[0]]):
+        turn = _turn(before, after)
+        if before["kind"] in WALL_KINDS and after["kind"] in WALL_KINDS and abs(turn) > 0.5:
+            out.append(Corner(before["b"], turn < 0.0, before, after))
+    return out
+
+
+def ends(course):
+    """Where the wall of an open course starts and stops: the point, the way on past it, its last segment there."""
+    if not is_open(course):
+        return []
+    first, last = segments(course)[0], segments(course)[-1]
+    out = [End(first["a"], _heading(first["b"], first["a"]), first), End(last["b"], _heading(last["a"], last["b"]), last)]
+    return [end for end in out if end.segment["kind"] in WALL_KINDS]
+
+
+def _heading(a, b):
+    length = math.dist(a, b)
+    return ((b[0] - a[0]) / length, (b[1] - a[1]) / length)
+
+
+def _turn(before, after):
+    (ax, ay), (bx, by) = _heading(before["a"], before["b"]), _heading(after["a"], after["b"])
+    return ax * by - ay * bx
 
 
 def towers(course):
     """The extra towers `course` states (beyond its corners), in layout coordinates."""
     return [(float(t["at"][0]), float(t["at"][1])) for t in course.get("towers") or ()]
-
-
-def tower_points(course):
-    """Every tower of `course`: its wall corners and its stated extra towers, in layout coordinates."""
-    return _unique(corners(course) + towers(course))
-
-
-def _unique(seq):
-    out = []
-    for pt in seq:
-        if not any(_at(pt, q) for q in out):
-            out.append(pt)
-    return out
 
 
 def inside(points_, x, y):
@@ -252,18 +327,3 @@ def _on_segment(a, b, p):
     if abs(a[0] - b[0]) <= AXIS_EPS:
         return abs(p[0] - a[0]) <= AXIS_EPS and min(a[1], b[1]) - AXIS_EPS <= p[1] <= max(a[1], b[1]) + AXIS_EPS
     return abs(p[1] - a[1]) <= AXIS_EPS and min(a[0], b[0]) - AXIS_EPS <= p[0] <= max(a[0], b[0]) + AXIS_EPS
-
-
-def inside_course(course, x, y):
-    return inside(chained(course), x, y)
-
-
-def outward(course, a, b):
-    """The unit normal of segment a->b pointing out of the course."""
-    dx, dy = b[0] - a[0], b[1] - a[1]
-    length = (dx * dx + dy * dy) ** 0.5 or 1.0
-    for n in ((dy / length, -dx / length), (-dy / length, dx / length)):
-        mid = ((a[0] + b[0]) / 2.0 + n[0] * 0.25, (a[1] + b[1]) / 2.0 + n[1] * 0.25)
-        if not inside(chained(course), mid[0], mid[1]):
-            return n
-    return (dy / length, -dx / length)
