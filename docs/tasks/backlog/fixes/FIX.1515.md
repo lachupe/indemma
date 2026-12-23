@@ -5,17 +5,18 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "mume-9f"
 verification: {"scenario": "In play during loading the strip stands under the status strip and covers no button or log line"}
 topic_plan: "self"
 fast_check: "tests/startup_in_game_smoke.gd"
 deep_check: "tests/start_service_window_fit_smoke.gd"
-stage: "in-progress"
-branch: "fix/1398-1515-hud-c-1223"
-worktree: "mume3d-bf-hud"
-assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-hud", "branch": "fix/1398-1515-hud-c-1223", "started": "2026-12-23T16:35:38Z"}
-implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing", "a Sonnet worker led by the Bugfixing session, which wrote the last commits"]
 review: {"reviewer": "indemma-reviewer agent, fresh context, wrote none of it", "model": "opus", "day": "2026-12-23", "sha": "642968fd0485", "verdict": "land", "check": ["startup_in_game_smoke"], "source": "<storage>/topics/bugfixing-1223/review-hud.md; review started by the Bugfixing session, which led the builder", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing", "a Sonnet worker led by the Bugfixing session, which wrote the last commits", "mume-9f"]
+stage: "handed-over"
+branch: "fix/bugfixing-batch-1223@f67f6b50748118240a0ccfbe47d10bab1fc2d60c"
+worktree: "mume3d-bf-hud"
+stage_note: "In the batch fix/bugfixing-batch-1223; reviewed LAND; gate passed 2026-12-23 (15 smokes, 26 Python modules)."
+assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "mume-9f", "machine": "archalpha", "worktree": "mume3d-bf-hud", "branch": "fix/bugfixing-batch-1223@f67f6b50748118240a0ccfbe47d10bab1fc2d60c", "started": "2026-12-23T19:38:49Z"}
 ---
 
 # FIX.1515 — In play the loading strip stands at the top centre, a slim line under the status strip
