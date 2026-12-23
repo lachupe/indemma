@@ -8,7 +8,7 @@ import math
 from bake.layout.land_layout import EDGE_INSET, OFFSETS, RIM_INSET
 from bake.shared import grid, meet, plate_rim
 from bake.shared import vec32 as v
-from bake.ways.ground_faces import FLAT, SAMPLE
+from bake.ways.ground_faces import CLIMB_RISE_LEAST, FLAT, SAMPLE
 from bake.shared.ground_reach import side_toward
 
 CELL = grid.CELL_UNITS
@@ -201,6 +201,30 @@ def shifted_end(laid, rid, end, aside):
     if laid.has_land() and laid.land_holds(rid):
         moved = meet_floor(laid, rid, v.with_y(moved, laid.at(moved[0], moved[2])))
     return moved
+
+
+def over_the_water(laid, lo, hi, a, b):
+    if not (laid.reach_of(lo) > 0 and laid.reach_of(hi) > 0 and laid.reach_of(lo) != laid.reach_of(hi)):
+        return a, b
+    stands = (laid.stand_height(lo), laid.stand_height(hi))
+    if abs(stands[0] - stands[1]) < CLIMB_RISE_LEAST:
+        return a, b
+    low, high = (a, b) if stands[0] < stands[1] else (b, a)
+    bottom, top = min(stands), max(stands)
+    run = v.length(v.v2(high[0] - low[0], high[2] - low[2]))
+    count = int(run // SAMPLE)
+    if count < 2:
+        return a, b
+    points = [v.lerp(low, high, i * SAMPLE / run) for i in range(count + 1)]
+    ground = [laid.at(p[0], p[2]) for p in points]
+    first = 0
+    while first < count and ground[first + 1] <= bottom + FLAT:
+        first += 1
+    last = count
+    while last > first + 1 and ground[last - 1] >= top - FLAT:
+        last -= 1
+    low, high = v.with_y(points[first], bottom), v.with_y(points[last], top)
+    return (low, high) if stands[0] < stands[1] else (high, low)
 
 
 def wide_enough(laid, lo, hi):
