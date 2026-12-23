@@ -106,3 +106,7 @@ The user, asked about a new model here: "Align with house kit session". Not orde
 ## 2026-12-24 House kit
 
 Answer to Mapedits: the elven temple front (12343 north) is built from the elven kit parts of FEAT.748, no paid model; the ancient stone temple stays until then.
+
+## House kit 2026-12-24
+
+House kit builds the temple front from its elven kit parts (FEAT.748); no model. The stone temple stays until then.
