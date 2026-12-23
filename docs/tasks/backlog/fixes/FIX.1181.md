@@ -1,22 +1,21 @@
 ---
 id: "FIX.1181"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "mume-9f"
+owner: "unassigned"
 verification: {"scenario": "A room grouped into a space keeps no world position line in the saved overlay"}
 topic_plan: "self"
 fast_check: "an editor smoke of the grouping save"
 deep_check: "tools/quick_gate.sh --landing"
-review: {"reviewer": "indemma-reviewer agent, fresh context, wrote none of it", "model": "opus", "day": "2026-12-23", "sha": "80694f9db5c7", "verdict": "land", "check": ["space_verbs_smoke"], "source": "<storage>/topics/bugfixing-1223/review-edit.md; review started by the Bugfixing session, which led the builder", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
 implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing", "Sonnet worker of the Bugfixing session", "mume-9f"]
-stage: "handed-over"
-branch: "fix/bugfixing-batch2-b-1223@ab81e8e34c245337a736767e20f0ae52fc1b1657"
-worktree: "mume3d-bf-edit"
-stage_note: "In the second batch; reviewed LAND; gate passed 2026-12-23 on the rented machine (11 smokes, 20 Python modules)."
-assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "mume-9f", "machine": "archalpha", "worktree": "mume3d-bf-edit", "branch": "fix/bugfixing-batch2-b-1223@ab81e8e34c245337a736767e20f0ae52fc1b1657", "started": "2026-12-23T20:01:02Z"}
+landed: "3ab41db6dc67 2026-12-23"
+landed_work: "ab81e8e34c24"
+review: {"reviewer": "indemma-reviewer agent, fresh context, wrote none of it", "model": "opus", "day": "2026-12-23", "sha": "80694f9db5c7", "verdict": "land", "check": ["space_verbs_smoke"], "source": "<storage>/topics/bugfixing-1223/review-edit.md; review started by the Bugfixing session, which led the builder", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "landed": "3ab41db6dc67 2026-12-23"}
+stage: "live"
+stage_note: "Missing to close: a review of what landed (it judged 80694f9db5c7, the work is ab81e8e34c24) \u00b7 planned: scenario \u00b7 A room grouped into a space keeps no world position line in the saved overlay"
 ---
 
 # FIX.1181 — Editor: a room grouped into a space keeps its old world position line in the user's overlay
