@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Scope
+
+From MAPEDIT.1243 (skulls and bones do not react on zooming). OverlaySchema.PLACED_KEYS and valid_prop allow no amount on a hand prop line; the Lost Trail's two hand bones lines carry n=12 and are counted, never thinned. Wanted: hand lines take the amount word, then those two say many. FIX.754 did not cover hand lines.
