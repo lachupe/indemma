@@ -142,7 +142,7 @@ func trees_of(id: String) -> Array[Node3D]:
 func height_of(holder: Node3D) -> float:
 	return (holder.get_meta("extent") as AABB).size.y * holder.scale.y
 
-func rooms_where(rule: Callable) -> Array[String]:
+func rooms_where(rule: Callable, most: int = ROOMS_EACH) -> Array[String]:
 	var found: Array[String] = []
 	for id: String in overlay.data["rooms"]:
 		if not catalogue.rooms.has(id) or not catalogue.drawn(id):
@@ -151,12 +151,12 @@ func rooms_where(rule: Callable) -> Array[String]:
 			if TreeWords.is_one(item) and bool(rule.call(id, item)):
 				found.append(id)
 				break
-		if found.size() >= ROOMS_EACH:
+		if found.size() >= most:
 			break
 	return found
 
-func matched(what: String, rule: Callable) -> Array[String]:
-	var ids: Array[String] = rooms_where(rule)
+func matched(what: String, rule: Callable, most: int = ROOMS_EACH) -> Array[String]:
+	var ids: Array[String] = rooms_where(rule, most)
 	check(not ids.is_empty(), "The map has a room for: %s" % what)
 	return ids
 
@@ -195,12 +195,15 @@ func hollow_over(id: String) -> bool:
 		and over.any(func(other: String) -> bool: return not BakedRooms.flag(catalogue, other, "aloft"))
 
 func check_hollows() -> void:
-	var is_on_bridge := func(id: String) -> bool:
+	var crossing_only := func(id: String) -> bool:
+		var added: Array = TypedRead.arr(BakedRooms.record(catalogue, id, "look"), "add")
+		return not added.is_empty() and added.all(func(name: Variant) -> bool: return str(name).begins_with("bridge_cross"))
+	var on_bridge := func(id: String) -> bool:
 		return TypedRead.flag(BakedRooms.record(catalogue, id, "look"), "up_a_tree") and BakedRooms.flag(catalogue, id, "bridge") \
 			and not BakedRooms.flag(catalogue, id, "aloft")
 	var is_flet := func(id: String) -> bool:
 		var note: String = str(BakedRooms.record(catalogue, id, "look").get("note", ""))
-		return is_on_bridge.call(id) and WordLists.compiled("\\b(?:flet|platform)\\b").search(note) != null \
+		return on_bridge.call(id) and crossing_only.call(id) and WordLists.compiled("\\b(?:flet|platform)\\b").search(note) != null \
 			and WordLists.compiled("intersection|junction").search(note) == null
 	var holds := func(id: String, item: Dictionary) -> bool:
 		return words_at(id, item)["size"] == "massive" and words_at(id, item)["state"] == TreeWords.LIVING \
@@ -215,7 +218,7 @@ func check_hollows() -> void:
 	var over_flet := func(id: String, item: Dictionary) -> bool:
 		return words_at(id, item)["size"] == "massive" and words_at(id, item)["state"] == TreeWords.LIVING \
 			and NamedTrees.on_open_ground(catalogue, id) and rooms_over(id).any(is_flet)
-	for id: String in matched("a massive tree with a flet over it", over_flet):
+	for id: String in matched("a massive tree with a flet over it", over_flet, 100):
 		var stood: Array[Node3D] = trees_of(id)
 		var heights: Array = stood.map(height_of)
 		check(not heights.is_empty() and float(heights.max()) > float(NamedTrees.size_row("large")["height"]),
@@ -224,7 +227,7 @@ func check_hollows() -> void:
 			stood[0].get_parent().get_parent().queue_free()
 	var wrong: Array = []
 	for id: String in catalogue.rooms.keys():
-		if is_flet.call(id) != TreeStand.held_by_tree(catalogue, id) and is_on_bridge.call(id):
+		if on_bridge.call(id) and is_flet.call(id) != TreeStand.held_by_tree(catalogue, id):
 			wrong.append(id)
 	check(wrong.is_empty(), "A flet holds its tree and a room that is itself where rope bridges meet or run does not: %s" % [wrong])
 
