@@ -103,3 +103,7 @@ The user, 2026-12-11: keep open as is; no direction beyond the request itself ye
 ## Map-edit package 2026-12-21
 
 A fresh picture comes first; no fix is filed yet. 2782, 2026-11-16: "when looking west from this room, the lids open up in two place, all west and in the north western corner". Suspected: neither the surround nor the shell draws a lid over the empty cell (186,-68). Look from 2782 to the west and north-west; if still open, find which of the two should draw there.
+
+## Session 2026-12-23
+
+No change. The cave shell is closed seen from inside 2782 looking west (sight lines on today's bake; lid census flags only the mouths' open ends). North-west, cell (186,-68) is left to the surround on purpose as the ground outside 2725's west way out (to 17719 Hidden Trail), with no rock and no surround round it: guessed to be what was seen. FIX.1366 does not cover this room. Needs pictures, then a surround design call. branch claude/mapedit-885-25cba8 @ 240a21927b (no commit). views: m885w:2782:side:west, m885nw:2782:eyes:315, m885top:2782:orbit:0:0.8:12, m885mouth:2725:side:west
