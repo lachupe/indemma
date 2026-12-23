@@ -446,7 +446,7 @@ doc text.
 ## Project audit and task index
 
 - `python3 tools/project_audit.py [--json] [--top=N]` is read-only. It reports tracked line counts, whole-file
-  duplicates, effective smoke tiers, and local Markdown links whose target is missing (`docs/history/` is skipped).
+  duplicates, effective smoke tiers, and local Markdown links whose target is missing (`docs/history/` and the ticket records in `docs/tasks/` are skipped: tickets change all day on the ledger branch, so no audit check reads them).
   `python3 -m unittest tests.test_project_audit` keeps the docs' links valid.
 - `python3 tools/task_index.py list|show ID|new --kind=K --title=T|rebuild|check`: task records live in
   `docs/tasks/backlog/`. After editing one, run `rebuild` to regenerate `TODO.md` and the indexes.
