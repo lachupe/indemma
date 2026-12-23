@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "The palisade ways out at 12855 south and 12862 north have a gate, a wooden leaf and one palisade; the made-up case passes"}
+topic_plan: "self"
+fast_check: "unit rule test"
+deep_check: "bake and picture"
 ---
 
 # FIX.1356 — Palisade ways out: every one stands as the culture's palisade gate with a wooden leaf
