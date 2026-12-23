@@ -55,3 +55,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Note 2026-12-23
+
+Census 2026-12-23 (independent review, by reading): 27 lambda connects in static funcs of src/. Two in room_exits.gd (the hidden hatch) were unsafe and are now the node FoundHatch. The other 25 are safe and listed in tests/test_static_lambda_connect.py: window_frame.gd 5, hud_style.gd 3, settings_window.gd 3, dialog_stack.gd, ui_scale.gd, editor_panel.gd 1 each (source is the captured control, its child or sibling, they die together); explorer_root.gd 5 (parts of the one explorer, built once); room_occupants_departure.gd 3 and later.gd 1 (weak references); collector_pill.gd 1 (the registry belongs to the HUD that holds the pill; the weakest); combat_group.gd 1 (both live as long as the app).
