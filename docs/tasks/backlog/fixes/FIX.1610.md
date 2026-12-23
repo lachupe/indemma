@@ -10,11 +10,12 @@ verification: {"visual": "7013 seen from the south shows the river under the nat
 topic_plan: "self"
 fast_check: "test_side_frame: an arch stands only in a built wall on both sides"
 deep_check: "test_lone_arches_baked after the bake: every client arch has built wall on both sides"
-implementers: ["920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedits"]
 stage: "in-progress"
 branch: "fix/arch-in-built-wall-1223"
 worktree: "mume3d-arch-wall"
 assignment: {"session": "920c6d17-8ad0-4929-8bcc-6df922eaad44", "name": "Mapedits", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-arch-wall", "branch": "fix/arch-in-built-wall-1223", "started": "2026-12-23T20:54:08Z"}
+implementers: ["920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedits"]
+review: {"reviewer": "independent Opus review, fresh context", "model": "claude-opus-5-6", "day": "2026-12-23", "sha": "3e987885604f", "verdict": "land", "check": ["test_side_frame.py"], "remaining": "gate, bake, picture 7013 from the south", "source": "<storage>/mapedit-batch/1223/reports/review-1610.md", "topic": {}, "recorded_by": "920c6d17-8ad0-4929-8bcc-6df922eaad44"}
 ---
 
 # FIX.1610 — An arch counts bushes, fences and boulders as its wall: 24 arches still stand in the open
@@ -39,3 +40,15 @@ Fact and owner: `prop.arch`; the client's edge arch: side_frame.arch_stands().
 Capture rooms: 7013
 
 test_side_frame.py, test_never_a_lone_arch.py, test_lone_arches_baked.py (after the bake). Picture: 7013 from the south, looking north at the natural bridge.
+
+## Independent review 2026-12-23 · 3e987885604f · independent Opus review, fresh context
+
+- reviewer: independent Opus review, fresh context
+- model: claude-opus-5-6
+- day: 2026-12-23
+- sha: 3e987885604f
+- verdict: land
+- check: test_side_frame.py
+- remaining: gate, bake, picture 7013 from the south
+- source: <storage>/mapedit-batch/1223/reports/review-1610.md
+- recorded_by: 920c6d17-8ad0-4929-8bcc-6df922eaad44
