@@ -122,3 +122,7 @@ Read as a description: no wall and no Numenorean arch. Wall met in the 12-23 bak
 ## 2026-12-23: the user's decision
 
 The user, 2026-12-23, asked whether 3777's way north gets the hall's Numenorean doorway instead of the rock arch: "For that session about room 3777 - make it numenorean archway".
+
+## 2026-12-23: built
+
+New per-side hand line doorway_kits (bake/edges/kit_face.py stated_kit()); 3777 north = numenorean, square, 1.1 wide, 2.6 high. The south way is untouched. Needs a bake, then the pictures m712hall and m712cave.
