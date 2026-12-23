@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.411"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -9,6 +9,10 @@ owner: "unassigned"
 request_id: "ab7b512fa8dd451891ac4f33e996b479"
 requested_at: "2026-11-07T01:14:56Z"
 covered_by: "FIX.375"
+landed: "be9342e04fb9 2026-12-23"
+landed_work: "1df67937b98f"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
 ---
 
 # MAPEDIT.411 — no exit south and west
