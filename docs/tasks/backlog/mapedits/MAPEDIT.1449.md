@@ -132,3 +132,7 @@ Looked into today; it waits on a model: an elven village icon. way north has the
 ## Model question 2026-12-24
 
 The user, asked about a new model here: "Align with house kit session". Not ordered; the question is with House kit (board, 2026-12-24).
+
+## House kit 2026-12-24
+
+Not House kit's. First compose the camp from installed tents, fence and fire (Mapedits, next batch); a model only if that fails.
