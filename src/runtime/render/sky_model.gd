@@ -86,22 +86,9 @@ const NADIR_DEPTH: float = 40.0
 ## A full moon stands where the sun does not, so it rides high in winter and low in summer.
 const OPPOSITE_SEASON: Dictionary = {"winter": "summer", "summer": "winter", "spring": "autumn", "autumn": "spring"}
 
-## The open sky's light for `input`, which may carry, each from 0 to 1:
-##
-##   daylight      how much of the sun is up (WorldClock.daylight())
-##   warmth        how much a sunrise or sunset colours it (WorldClock.warmth())
-##   moon          how much light the moon gives, when it is up
-##   cloud         how much cloud covers the sky (WeatherState.cloud_cover())
-##   snow, storm   whether it is snowing, or storming
-##   fog           how thick the fog is (WeatherState.fog_weight())
-##   blizzard      whether the snow is driven by a storm
-##   darkness      how far the Necromancer's clouds cover it
-##   lantern_need  how much the character's own light matters (from MUME's light symbol)
-##
-## Missing inputs are a clear midday. `day` is MapLighting's open sky, which a clear midday
-## reproduces exactly.
 static func outdoor(day: Dictionary, input: Dictionary) -> Dictionary:
 	var d: float = clampf(float(input.get("daylight", 1.0)), 0.0, 1.0)
+	var sky: float = d + (1.0 - d) * clampf(float(input.get("twilight", 0.0)), 0.0, 1.0)
 	var w: float = clampf(float(input.get("warmth", 0.0)), 0.0, 1.0)
 	var m: float = clampf(float(input.get("moon", 0.0)), 0.0, 1.0)
 	var c: float = clampf(float(input.get("cloud", 0.0)), 0.0, 1.0)
@@ -111,15 +98,12 @@ static func outdoor(day: Dictionary, input: Dictionary) -> Dictionary:
 	var need: float = clampf(float(input.get("lantern_need", 1.0)), 0.0, 1.0)
 	var bz: float = clampf(float(input.get("blizzard", 0.0)), 0.0, 1.0)
 
-	# Night, with or without a moon; the day as it has always been lit; and between them the
-	# hour MUME calls dawn or dusk.
-	var ambient: float = lerpf(lerpf(NIGHT_AMBIENT, NIGHT_AMBIENT_MOON, m), float(day["ambient"]), d)
-	var ambient_color: Color = NIGHT_COLOR.lerp(NIGHT_COLOR_MOON, m).lerp(day["ambient_color"], d)
-	var background: Color = NIGHT_BACKGROUND.lerp(NIGHT_BACKGROUND_MOON, m).lerp(day["background"], d)
+	var ambient: float = lerpf(lerpf(NIGHT_AMBIENT, NIGHT_AMBIENT_MOON, m), float(day["ambient"]), sky)
+	var ambient_color: Color = NIGHT_COLOR.lerp(NIGHT_COLOR_MOON, m).lerp(day["ambient_color"], sky)
+	var background: Color = NIGHT_BACKGROUND.lerp(NIGHT_BACKGROUND_MOON, m).lerp(day["background"], sky)
 	ambient_color = ambient_color.lerp(WARM_AMBIENT, WARM_AMBIENT_SHARE * w)
 	background = background.lerp(WARM_BACKGROUND, WARM_BACKGROUND_SHARE * w)
 
-	# The key light: the sun by day, the moon by night.
 	var sun_part: float = float(day["sun"]) * d
 	var moon_part: float = MOON_ENERGY * m * (1.0 - d)
 	var key: float = sun_part + moon_part
@@ -128,31 +112,25 @@ static func outdoor(day: Dictionary, input: Dictionary) -> Dictionary:
 	if key > 0.0001:
 		key_color = MOON_COLOR.lerp(sun_color, sun_part / key)
 
-	# The dome: the same hour, the same moon and the same sunrise or sunset.
-	var zenith: Color = NIGHT_ZENITH.lerp(NIGHT_ZENITH_MOON, m).lerp(DAY_ZENITH, d)
-	var horizon: Color = NIGHT_HORIZON.lerp(NIGHT_HORIZON_MOON, m).lerp(DAY_HORIZON, d)
-	var dim: float = lerpf(0.25, 1.0, d)
-	zenith = zenith.lerp(WARM_ZENITH * lerpf(0.5, 1.0, d), 0.45 * w)
+	var zenith: Color = NIGHT_ZENITH.lerp(NIGHT_ZENITH_MOON, m).lerp(DAY_ZENITH, sky)
+	var horizon: Color = NIGHT_HORIZON.lerp(NIGHT_HORIZON_MOON, m).lerp(DAY_HORIZON, sky)
+	var dim: float = lerpf(0.25, 1.0, sky)
+	zenith = zenith.lerp(WARM_ZENITH * lerpf(0.5, 1.0, sky), 0.45 * w)
 	horizon = horizon.lerp(WARM_HORIZON * dim, 0.75 * w)
 
-	# Cloud takes the sun away and greys the sky; a storm darkens it besides. Snow keeps a
-	# snowy day bright and cold.
 	key *= 1.0 - 0.72 * c
 	ambient *= 1.0 - 0.10 * c
 	ambient_color = ambient_color.lerp(grey(ambient_color), 0.55 * c)
 	background = background.lerp(grey(background) * (1.0 - 0.35 * st), 0.65 * c)
-	ambient += 0.06 * s * d
+	ambient += 0.06 * s * sky
 	ambient_color = ambient_color.lerp(SNOW_AMBIENT, 0.30 * s)
-	background = background.lerp(SNOW_BACKGROUND * lerpf(0.35, 1.0, d), 0.35 * s)
-	# An overcast dome keeps the hour's brightness and loses its colour; the clouds drawn
-	# over it do the rest.
+	background = background.lerp(SNOW_BACKGROUND * lerpf(0.35, 1.0, sky), 0.35 * s)
 	var gloom: float = 1.0 - 0.45 * st
 	zenith = zenith.lerp(OVERCAST_ZENITH * dim * gloom, 0.7 * c)
 	horizon = horizon.lerp(OVERCAST_HORIZON * dim * gloom, 0.6 * c)
 	zenith = zenith.lerp(SNOW_SKY * dim, 0.45 * s)
 	horizon = horizon.lerp(SNOW_SKY * dim, 0.5 * s)
 
-	# The Necromancer's clouds take the sun and the moon whatever the hour.
 	key *= 1.0 - k
 	ambient *= 1.0 - 0.30 * k
 	ambient_color = ambient_color.lerp(DARKNESS_AMBIENT, 0.6 * k)
@@ -162,14 +140,11 @@ static func outdoor(day: Dictionary, input: Dictionary) -> Dictionary:
 
 	ambient = maxf(ambient, AMBIENT_FLOOR)
 
-	# Fog takes the colour of the light it hangs in; a blizzard's is the snow's own.
 	var brightness: float = clampf(ambient / maxf(float(day["ambient"]), 0.01), 0.25, 1.1)
 	var fog_color: Color = (ambient_color * brightness).lerp(background, 0.35)
 	fog_color = fog_color.lerp(SNOW_AMBIENT * brightness, 0.6 * bz)
 	fog_color.a = 1.0
 
-	# The character's own light matters where the sky gives little: at night, and under the
-	# Darkness, as far as MUME says they carry one.
 	var lantern: float = LANTERN_OUTDOORS * need * clampf((1.0 - d) * 1.2 + 0.8 * k, 0.0, 1.0)
 
 	return {
@@ -177,7 +152,6 @@ static func outdoor(day: Dictionary, input: Dictionary) -> Dictionary:
 		"ambient": ambient, "ambient_color": ambient_color,
 		"background": background,
 		"fog": 0.0, "fog_color": fog_color,
-		# Driven snow closes the view in as light fog does.
 		"mist": clampf(maxf(float(input.get("fog", 0.0)), BLIZZARD_MIST * bz), 0.0, 1.0),
 		"lantern": lantern, "rock": 0.0, "darkness": 0.0,
 		"tint": tint(day, ambient, ambient_color, key, key_color),

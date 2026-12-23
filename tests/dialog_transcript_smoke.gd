@@ -47,6 +47,7 @@ func run() -> void:
 		ProtocolFrames.room_char(WATCHER, "a grey watcher", "npc", "standing", {"desc": "A grey watcher is here."})
 	])])
 	await settle()
+	settle_reads_at_once(app.session_controller.quiet)
 	console = app.console
 	popup = app.examine_popup
 	var card: ThingCard = app.thing_card
