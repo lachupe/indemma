@@ -47,3 +47,7 @@ Blockers / unverified: found by reading, not reproduced
 ## Found 2026-12-22, by the review of PERF.167's merge (by reading, not reproduced)
 
 src/runtime/editor/props/overlay_editor.gd apply() writes the overlay and rebuilds the room, but RoomFill.settle_knowledge (src/runtime/rooms/room_fill.gd) drops kept facts only for new knowledge or a new layout version. With prepare_wall_facts on, the floor, the own wear, the side kits and the deck arms (deck_ways) of the edited room and its neighbours stay as they were until the next start: a deck added or removed keeps its old arms. Already so on main before PERF.167. Cause to change: an overlay change must unmake the rows of the room and the rooms beside it, by the one rule finds use (forget_closures). Acceptance: after an overlay edit the kept facts of the room and its neighbours equal ShellFacts.of. Related: FIX.1021.
+
+## Note 2026-12-23
+
+2026-12-23, Bugfixing: does not hold as written. The game resolves a room's looks from the baked looks only (baked_world.gd:40, map_overlay.gd:154-163), so kept facts and ShellFacts.of read the same row and agree; the fix 7232d3fca6 changed nothing and was reverted (cd6cf7a424). What is really missing is wider: no overlay edit shows in the game before the next bake (overlay.merged, PERF.51). Showing it at once needs MapOverlay.resolve to lay the editor's layer over the baked look, ShellFacts' deck gate to read the items, and then forget_closures in OverlayEditor.apply. Asked the user.
