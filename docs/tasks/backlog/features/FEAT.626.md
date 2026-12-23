@@ -5,16 +5,17 @@ status: "needs-verification"
 priority: "P2"
 area: "presentation/graphics"
 renamed_from: []
-owner: "unassigned"
+owner: "Graphics"
 verification: {"visual": "Keep relief and colour across zoom and clear on instance entry", "scenario": "Atlas Off and Auto persist and respond live without changing overlays"}
 topic_plan: "docs/plan/visuals-track.md"
 fast_check: "map_areas_smoke and graphics_settings_smoke"
 deep_check: "Compare the same world pose on both lighting paths, enter Bree and return at survey distance"
-implementers: ["01a27933-e09a-7701-89c7-569e1def750d"]
 landed: "f2f3a2fc2fa0 2026-12-15"
-stage: "live"
-branch: "feat/atlas-terrain-dec15"
-stage_note: "Coordinator \u00b7 scenario \u00b7 Atlas Off and Auto persist and respond live without changing overlays"
+implementers: ["01a27933-e09a-7701-89c7-569e1def750d", "8a4720e5-4b8c-5511-b19f-daf42d23a017", "Graphics"]
+stage: "in-progress"
+branch: "feat/atlas-stronger-626-1223"
+worktree: "mume3d-atlas626"
+assignment: {"session": "8a4720e5-4b8c-5511-b19f-daf42d23a017", "name": "Graphics", "machine": "archalpha", "worktree": "mume3d-atlas626", "branch": "feat/atlas-stronger-626-1223", "started": "2026-12-23T10:09:55Z"}
 ---
 
 # FEAT.626 — Living atlas trial — preserve 3D relief and paint regional terrain beyond Nearby in the open world
