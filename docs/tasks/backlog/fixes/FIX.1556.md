@@ -77,3 +77,7 @@ Decided by the user, 2026-12-23. Asked: Should the Bree guard tower's uncovered 
 ## Decision 2026-12-23
 
 The user was asked "Should the Bree guard tower's uncovered outer walls show from the street?" (show them / hide them) and answered 2026-12-23: "Show them" (FIX.1556). FIX.1174's rule stays for interior walls and for walls the model covers; outer walls of a miniature that its model does not cover show from outside, as FIX.1273 asked.
+
+## Before and after 2026-12-23
+
+Measured with the committed inside_only() on the real per-storey results of the last bake (1,782 storeys, 23,301 keys, none differing from the current map). Hidden lists: 940 before, 933 after; no list gained, no list's rooms changed. Guard tower, hidden before and shown after: 117067|117644, 117068|117641, 117072|117642, 117086|117643, 117087|117644, 117642|117655, 117643|117656. Still hidden: its four inner partitions, 117641|120219 (the gate side) and the twelve sides of 117645, 117646, 117647 upstairs. Rest 117643|117657 shown before and after. The other 13 miniatures: identical lists.
