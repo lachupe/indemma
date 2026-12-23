@@ -54,6 +54,19 @@ class PackageStatus(unittest.TestCase):
         self.assertEqual(s['attempts'][0]['evidence'], ['land.log'])
         self.assertIn('--resume p', s['next'])
 
+    def test_a_package_without_a_slot_is_no_failed_one_and_its_resume_is_the_next_command(self):
+        steps = FAIL.replace("FAILED: land.sh exit 1 (land.log)", "NO SLOT: land.sh exit 75 (land.log): x needs 7.5 GB, 5.8 available")
+        self.package('p', {'steps.log': steps, 'land.log': 'land.sh: NO SLOT\n', 'failed-phase': 'land\n'})
+        s = self.status('p')
+        self.assertEqual(s['state'], 'no-slot')
+        self.assertEqual(s['attempts'][0]['state'], 'no-slot')
+        self.assertIsNone(s['attempts'][0]['failed'])
+        self.assertIn('5.8 available', s['attempts'][0]['no_slot'])
+        self.assertIn('--resume p', s['next'])
+        self.package('p', {'steps.log': steps + RESUME + "== 10:20 LANDED 1234567\n"})
+        s = self.status('p')
+        self.assertEqual([a['state'] for a in s['attempts']], ['no-slot', 'landed'])
+
     def test_resumed_then_landed_shows_both_and_keeps_logs(self):
         self.package('p', {'steps.log': FAIL + RESUME + "== 10:20 LANDED 1234567\n", 'land.attempt-1.log': 'old\nland.sh: tests failed\n',
                            'land.log': 'new\n'})

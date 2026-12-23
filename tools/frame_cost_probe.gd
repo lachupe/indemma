@@ -7,6 +7,7 @@ const HeadlessWorld = preload("res://tools/lib/headless_world.gd")
 var app: Node
 var vp: RID
 var room: String = ""
+var zoom: float = 0.0
 ## class -> Array[GeometryInstance3D]
 var groups: Dictionary = {}
 var lights: Array[Light3D] = []
@@ -38,6 +39,10 @@ func run() -> void:
 		RenderingServer.get_current_rendering_driver_name(), str(DisplayServer.window_get_size()), str(root.size)])
 	var scale: float = RendererChoice.scale_from(OS.get_cmdline_user_args())
 	RenderScale.choose(root, scale if scale > 0.0 else 1.0)
+	if not HeadlessWorld.apply_preset(root, HeadlessWorld.argument("preset", "")):
+		print("FC done")
+		quit(2)
+		return
 	print("FC project msaa=%s shadow_size=%s soft=%s lod_threshold=%s scaling=%s scaling_mode=%d" % [
 		str(ProjectSettings.get_setting("rendering/anti_aliasing/quality/msaa_3d")),
 		str(ProjectSettings.get_setting("rendering/lights_and_shadows/directional_shadow/size")),
@@ -51,8 +56,6 @@ func run() -> void:
 		return
 	# --props=near|normal|far: the Graphics dialog's small-prop detail for the run (the place cover's and the forest
 	# band's tiers, MapFiller), as the dialog would set it; without it the project's default.
-	if not HeadlessWorld.argument("sky-clouds", "").is_empty():
-		ProjectSettings.set_setting("%s/%s" % [GraphicsSettings.SECTION, GraphicsSettings.SKY_CLOUDS_KEY], HeadlessWorld.argument("sky-clouds"))
 	# --land-light=map|natural: Graphics > Land light for the run (FEAT.382 C).
 	if GraphicsSettings.set_live_land_light(HeadlessWorld.argument("land-light", "")):
 		print("FC land light %s" % GraphicsSettings.live_land_light())
@@ -68,6 +71,7 @@ func run() -> void:
 		return
 	app.set("auto_load", false)
 	app.set("persist_settings", false)
+	app.dial.levels_wanted = HeadlessWorld.argument("dial-levels", "on") != "off"
 	root.add_child(app)
 	current_scene = app
 	var map_path: String = HeadlessWorld.require()
@@ -86,6 +90,7 @@ func run() -> void:
 		print("FC done")
 		quit(3)
 		return
+	print("FC dial levels %s" % ("on" if app.dial.levels_wanted else "off"))
 	app.world_clock.set_preview(12.5, 0.0)
 	app.weather.set_preview(HeadlessWorld.argument("sky", "clear"), "none", "none")
 	var settle_s: float = float(HeadlessWorld.argument("settle", "4"))
@@ -100,16 +105,18 @@ func run() -> void:
 			print("FC step %s -> %s: %s" % [room, enter, str(ok)])
 			room = enter
 			await settle(settle_s + 2.0)
-		if not HeadlessWorld.argument("zoom", "").is_empty():
-			(app.rig.camera as Camera3D).size = float(HeadlessWorld.argument("zoom"))
-			app.rig.update_camera()
-			await settle(2.0)
-		if HeadlessWorld.flag("fps"):
-			app.camera_controller.set_first_person(true)
-			await settle(3.0)
-		await measure_room()
-		if HeadlessWorld.flag("fps"):
-			app.camera_controller.set_first_person(false)
+		for size: String in HeadlessWorld.argument("zoom", "0").split(",", false):
+			zoom = float(size)
+			if zoom > 0.0:
+				(app.rig.camera as Camera3D).size = zoom
+				app.rig.update_camera()
+				await settle(2.0)
+			if HeadlessWorld.flag("fps"):
+				app.camera_controller.set_first_person(true)
+				await settle(3.0)
+			await measure_room()
+			if HeadlessWorld.flag("fps"):
+				app.camera_controller.set_first_person(false)
 	print("FC done")
 	quit(0)
 
@@ -476,6 +483,16 @@ func land_mesh(cut: String) -> void:
 	print("FC land_mesh %s" % cut)
 
 ## Graphics > Fine ground, as the dialog sets it (WorldTerrain hands it to the rings each frame).
+func dial_levels(on: bool) -> void:
+	app.dial.levels_wanted = on
+	var worst: float = 0.0
+	for frame: int in range(4):
+		var at: int = Time.get_ticks_usec()
+		await process_frame
+		worst = maxf(worst, (Time.get_ticks_usec() - at) / 1000.0)
+	print("FC dial recount room=%s zoom=%.0f levels=%s worst_frame=%.2f" % [room, zoom, "on" if on else "off", worst])
+	await settle(1.0)
+
 func fine_ground(on: bool) -> void:
 	ProjectSettings.set_setting("%s/%s" % [GraphicsSettings.SECTION, GraphicsSettings.GROUND_FINE_KEY], on)
 
@@ -489,7 +506,7 @@ func shot(tag: String) -> void:
 	for frame: int in range(4):
 		await process_frame
 	await RenderingServer.frame_post_draw
-	var path: String = "%s/%s-%s.png" % [HeadlessWorld.argument("shot"), room, tag]
+	var path: String = "%s/%s-%s%s.png" % [HeadlessWorld.argument("shot"), room, "z%.0f-" % zoom if zoom > 0.0 else "", tag]
 	DirAccess.make_dir_recursive_absolute(HeadlessWorld.argument("shot"))
 	root.get_texture().get_image().save_png(path)
 	set_canvas(true)
@@ -535,7 +552,8 @@ func measure_room() -> void:
 	var env: Environment = lighting.environment
 	collect()
 	var name: String = str(app.catalogue.rooms[room]["name"]) if app.catalogue.rooms.has(room) else "?"
-	print("FC place room=%s name=%s current=%s first_person=%s" % [room, name, str(app.body_view.current), str(app.get("first_person"))])
+	print("FC place room=%s name=%s current=%s first_person=%s zoom=%.0f" % [
+		room, name, str(app.body_view.current), str(app.get("first_person")), zoom])
 	census(int(HeadlessWorld.argument("census", "30")))
 	if HeadlessWorld.flag("alpha"):
 		alpha_census()
@@ -600,6 +618,7 @@ func measure_room() -> void:
 					rows.append(["mesh_%s" % cut, land_mesh.bind(cut), land_mesh.bind(was)])
 	if HeadlessWorld.flag("bake"):
 		await bake_land()
+	rows.append(["dial_levels_off", dial_levels.bind(false), dial_levels.bind(true)])
 	rows.append(["rings_outer_hidden", land_rings.bind(false, false), land_rings.bind(false, true)])
 	rows.append(["hud_hidden", func() -> void: set_canvas(false), func() -> void: set_canvas(true)])
 	rows.append(["all_geometry_hidden", func() -> void:
@@ -647,6 +666,10 @@ func measure_room() -> void:
 			await shot("alt")
 			use_alt(false)
 			await wait(1.0)
+		if app.dial.levels_wanted:
+			await dial_levels(false)
+			await shot("dial_levels_off")
+			await dial_levels(true)
 		fine_ground(false)
 		await wait(1.0)
 		await shot("fine_off")

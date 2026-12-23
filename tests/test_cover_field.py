@@ -3,6 +3,7 @@ import sys
 import unittest
 import struct
 import zlib
+from unittest import mock
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
@@ -256,6 +257,17 @@ class SoftEdges(unittest.TestCase):
         window.base[:, 4:] = cc.pack_base(cc.B["grass"], cc.B["grass"], 1.0, 0)
         soft = cf.split(cf.at_points(window, pe, ps, NEAR))
         self.assertGreater(float(soft["open"].max()), 0.5)
+
+
+class InBlocks(unittest.TestCase):
+    def test_blocks_give_the_bytes_of_the_whole_tile(self):
+        window = cf.tile_window(made_up(31, 24, 24, -4, -4), 0, 0)
+        pe, ps = cf.tile_points(0, 0)
+        for fade, other in ((NEAR, 1000), (land_table.FAR_FADE, 4099)):
+            whole = cf.block_at(window, pe.ravel(), ps.ravel(), fade)
+            for size in (cf.BLOCK, other):
+                with self.subTest(fade=fade, block=size), mock.patch.object(cf, "BLOCK", size):
+                    self.assertEqual(cf.at_points(window, pe, ps, fade).tobytes(), whole.tobytes())
 
 
 class TheFile(unittest.TestCase):

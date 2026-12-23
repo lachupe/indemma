@@ -310,7 +310,7 @@ func refresh(id: String) -> void:
 	if roofing.ceilings and StoreyRead.below_shown(layout, layout.frame_of(id)):
 		for shown: String in views:
 			var view: MapRoomView = views[shown]
-			if view != null and is_instance_valid(view) and view.sky != BakedRooms.OPEN:
+			if view != null and is_instance_valid(view) and view.ceiled:
 				view.overhead = over_head(shown)
 				view.set_ceiling(true)
 	pin_way_out()
@@ -902,6 +902,9 @@ func hooks_building() -> bool:
 			return true
 	return false
 
+func building() -> bool:
+	return not settled() or surround.building or horizon.building or hooks_building()
+
 func switch_frame(frame: StringName, storey: int, wanted: Dictionary[String, bool]) -> bool:
 	revision += 1
 	cache.hold(frame, storey)
@@ -1233,10 +1236,11 @@ func show_frame(entry: FrameCache.Entry, wanted: Dictionary[String, bool]) -> bo
 			continue
 		if view.plan_pending:
 			plans.finish(view)
+		DialFollow.arrive(self, view)
 		view.visible = details_shown and not local_spaces.under_shell(id)
 		if view.ceiling != null:
 			view.set_ceiling(roofing.ceilings)
-		elif roofing.ceilings and view.sky != BakedRooms.OPEN:
+		elif roofing.ceilings and view.ceiled:
 			roofing.ceilings_pending.append(view.id)
 	for roof: MapRoof in roofing.roofs.values():
 		roof.visible = true
@@ -1490,6 +1494,7 @@ func create_room(id: String) -> void:
 	if roofing.ceilings:
 		view.set_ceiling(true)
 	views[id] = view
+	DialFollow.arrive(self, view)
 	wall_fade.look_again(id)
 	created_count += 1
 	room_dressed.emit(id)
@@ -1557,6 +1562,8 @@ func props_piece(view: MapRoomView, stage: StringName) -> void:
 			GemStand.stand(view, catalogue)
 		&"room.zone":
 			ZoneDressing.lay(view)
+			if views.get(id) == view:
+				DialFollow.arrive(self, view)
 			if timer != null:
 				timer.lap(RoomPhases.PROPS)
 		&"room.occupants":

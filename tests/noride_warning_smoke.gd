@@ -11,7 +11,7 @@ extends "res://tests/test_support.gd"
 #
 #   - the facts: the room's `ridable`, each exit's, and `noride` among the flags of an exit into a room that takes
 #     no mounts; no word says nothing;
-#   - riding beside such an exit: the smart panel's small alternative "Dismount · no riding east", which sends `lead`
+#   - riding beside such an exit: the strip's cell "Dismount", its hint "Dismount · no riding east", which sends `lead`
 #     (it dismounts and keeps the mount; the rules' row lead.riding), one command for one press;
 #   - walking that way while riding: the step is sent, and the reason line says "No riding there: dismount first";
 #     any other way is sent with no warning;
@@ -50,6 +50,7 @@ var director: CombatDirector
 var model: ActionModel
 var notice: ActionNotice
 var panel: SmartPanel
+var strip: QuickStrip
 
 func _initialize() -> void:
 	call_deferred("run")
@@ -67,9 +68,13 @@ func say(package: String, payload: Variant) -> void:
 		model.refused_event(payload as Dictionary)
 	tell()
 
+func look() -> void:
+	panel.refresh()
+	strip.refresh()
+
 func tell() -> void:
 	model.update(ActionFacts.gather(vitals, modes, chars, group, sheet.affects, {"room": room, "riding": position}))
-	panel.refresh()
+	look()
 
 ## The body stands in room `id`, of which the map says `payload` of riding.
 func stand_in(id: String, payload: Dictionary) -> void:
@@ -86,20 +91,19 @@ func walk(direction: String) -> Array[String]:
 	sent.clear()
 	notice.say("")
 	record(direction)
-	panel.refresh()
+	look()
 	return sent.duplicate()
 
 func later(seconds: float) -> void:
 	clock_now += seconds
 	model.tick()
-	panel.refresh()
+	look()
 
-## The small alternatives as they read.
 func alternatives() -> Array[String]:
 	var found: Array[String] = []
-	for button: Button in panel.alts:
-		if button.visible:
-			found.append(button.text)
+	for index: int in range(1, QuickStrip.CELLS):
+		if strip.visible and strip.cells[index].visible:
+			found.append(strip.hint_of(index) if strip.hint_of(index).begins_with(strip.cells[index].text) else strip.cells[index].text)
 	return found
 
 func dismount_at() -> int:
@@ -130,13 +134,13 @@ func build() -> void:
 	chars.clock = now
 	director.targets.pick_clock = now
 	panel = hud.smart
+	strip = hud.strip
 	hud.bind_bars(director.targets, vitals, sheet, modes, group, record, SessionGate.playing_when(func() -> bool: return playing))
 	model = ActionModel.new()
 	model.clock = now
 	model.report_path = test_path("noride_warning_reports.log")
 	model.load_rules()
 	hud.bind_actions(model, SessionGate.playing_when(func() -> bool: return playing))
-	hud.set_band_panel_shown(true) # off as shipped, and the panel on the band is what is tested here
 	notice = hud.notice()
 	notice.clock = now
 
@@ -186,14 +190,14 @@ func the_facts() -> void:
 func the_offer() -> void:
 	sent.clear()
 	check(OFFER in alternatives() and dismount_at() >= 0, "riding beside a room that takes no mounts: \"%s\" among %s" % [OFFER, alternatives()])
-	check(panel.large_text() != "Dismount" and not bool(panel.shown_large.get("row", "") == "noride.lead"),
-		"a small alternative, never the large button: \"%s\"" % panel.large_text())
+	check(str(panel.shown_large.get("row", "")) != "noride.lead" and strip.cells[dismount_at() + 1].text == "Dismount",
+		"an alternative, never the first cell: \"%s\"" % strip.cells[dismount_at() + 1].text)
 	check(sent.is_empty(), "showing it sent nothing")
 	var at: int = dismount_at()
-	panel.alts[at].pressed.emit()
-	panel.refresh()
+	strip.cells[at + 1].pressed.emit()
+	look()
 	check(sent == ["lead"] and panel.sends == 1, "its press sends `lead`, one command: %s" % [sent])
-	panel.alts[at].pressed.emit()
+	strip.cells[at + 1].pressed.emit()
 	check(sent == ["lead"], "and not twice while MUME has not answered")
 	# MUME answers: the character is down, the mount follows. The offer is gone.
 	ride(false)
@@ -209,11 +213,7 @@ func the_layout() -> void:
 	check(at >= 0, "the offer stands")
 	if at < 0:
 		return
-	var button: Button = panel.alts[at]
-	var font: Font = button.get_theme_font("font")
-	var wanted: float = font.get_string_size(button.text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, button.get_theme_font_size("font_size")).x
-	check(button.size.x >= wanted and panel.get_global_rect().end.x <= hud.bars.get_global_rect().end.x + 1.0,
-		"its button is wide enough for its words (%d of %d), inside the band" % [int(button.size.x), int(wanted)])
+	check(strip.cells[at + 1].text == "Dismount" and strip.fits("Dismount"), "its word stands whole in its cell")
 
 func walking() -> void:
 	check(walk("east") == ["east"] and notice.shown_text() == WARNING, "riding east: the step is sent, and the line says \"%s\"" % notice.shown_text())
@@ -233,7 +233,7 @@ func learnt_from_mume() -> void:
 	check(model.noride_learnt("1", "down") and model.noride_ways() == PackedStringArray(["east", "down"]) and notice.shown_text() == OOPS,
 		"MUME's refusal teaches it, and its words stand on the line: %s, \"%s\"" % [model.noride_ways(), notice.shown_text()])
 	check(model.refusals_heard == heard + 1, "the event is one refusal")
-	panel.refresh()
+	look()
 	check("Dismount · no riding east, down" in alternatives(), "the offer names both ways: %s" % [alternatives()])
 	later(5.0)
 	check(walk("down") == ["down"] and notice.shown_text() == WARNING, "the next step down is warned of, and sent")
@@ -260,7 +260,7 @@ func the_event_without_dir() -> void:
 		"MUME's refusal after the step teaches that way of that room")
 	check(model.refusals_heard == heard + 1, "counted once")
 	later(1.0)
-	panel.refresh()
+	look()
 	check("Dismount · no riding west" in alternatives() and walk("west") == ["west"] and notice.shown_text() == WARNING,
 		"and from then on it is offered and warned of: %s" % [alternatives()])
 	# The line long after any step teaches nothing.
@@ -296,5 +296,5 @@ func nothing_by_itself() -> void:
 	stand_in("1", STABLE)
 	say(Protocol.MMAPPER_CHAR_REFUSED, {"action": "move", "dir": "e", "reason": "noride", "text": OOPS})
 	later(30.0)
-	panel.refresh()
+	look()
 	check(sent.is_empty() and panel.sends == presses and dismount_at() >= 0, "the offer standing, MUME's refusals and time passing send nothing: no dismount by itself")

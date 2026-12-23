@@ -140,10 +140,10 @@ source tools/machine.sh              # in a script: sets NICE, SCRATCH, TMPDIR, 
 | `SCRATCH` | base folder for temporary files (`<storage>/tmp`, never `/tmp`); `tools/machine.sh` scopes `$SCRATCH` and `$TMPDIR` to `<base>/<agent>/<session>/<ticket>` using `INDEMMA_AGENT`/`INDEMMA_HARNESS`, `INDEMMA_SESSION_NAME`/`INDEMMA_SESSION_ID` (fallback: worktree name), and `INDEMMA_TICKET` (fallback: branch ticket/name or `general`). Setting `SCRATCH` in the environment uses that exact path unchanged. Inspect and sweep with `python3 tools/sweep_scratch.py`. |
 | `BAKE_WORKERS`, `BAKE_JOBS` | processes of the surface bake, of the one-core passes (all cores) |
 | `DEV_MODE` | 1: the game starts in developer mode, for the editor commands (0; never in a script run) |
-| `GODOT_SLOT_GB` | the charge of a command with no measured peak, and the unit of the memory budget: min(GODOT_SLOTS, MemTotal / this) x this GB (4.5; 0 for no memory budget); [memory](#godot-slots-and-memory) |
+| `GODOT_SLOT_GB` | the charge of a command with no measured peak, and the unit of the memory budget of commands side by side: min(GODOT_SLOTS, MemTotal / this) x this GB (4.5; 0 for no memory budget); [memory](#godot-slots-and-memory) |
 | `GODOT_SLOT_LOAD` | no new Godot while the 1-minute load average is over this (12, the laptop's heat guard; 0 = off; PERF.51 rule A) |
 | `GODOT_SLOT_PACKAGE_RESERVE` | slots a running landing package keeps for its own jobs; other sessions may take the rest (2; PERF.51 rule C) |
-| `PLAYER_RESERVE_GB` | GB kept for the user's game and desktop (FIX.827): the work slice's MemoryHigh is MemTotal less this; beside a busy slot another Godot starts only while MemAvailable less this holds one more (8) |
+| `PLAYER_RESERVE_GB` | GB kept free for the user's game, only while it runs (FIX.827, FIX.1310): the work slice's MemoryHigh is then MemTotal less this, and a Godot starts only while MemAvailable less this holds its charge, alone or beside others (8) |
 | `PRESSURE_MAX` | no new Godot while `/proc/pressure/memory` `some avg10` is over this percent (10; 0 turns it off) |
 | `WORK_SLICE` | 1: `godot_slot.sh` and `job.sh` run their commands in the systemd user slice `indemma-work.slice` (`systemctl --user status indemma-work.slice`); 0: outside it (1; without user systemd it runs outside and says so) |
 | `WORK_CPU_WEIGHT`, `WORK_IO_WEIGHT` | the slice's CPUWeight and IOWeight, the desktop's being 100 (20 each; IOWeight only where the user manager has the io controller) |
@@ -166,7 +166,8 @@ variable of the same name beats the file (except `GODOT_SLOTS`). **Traps**: the 
 **For**: one limit for the machine's Godots, first come first served, with a temperature gate, load and memory checks. One
 exception to the order (FEAT.591): a waiter the memory rule refuses is passed by later ordinary waiters with a smaller
 charge, which start if the same rule admits them; after `GODOT_SLOT_PASS_S` seconds (300) of being passed it holds the
-line again. An `--exclusive` waiter, a yielding one and a package's own are never passed.
+line again. An `--exclusive` waiter, a yielding one and a package's own are never passed, except that whoever waits for memory
+no slot's command holds has no place in the line (below).
 `run.sh` goes through it for scripts and imports; call it yourself only for other Godot launchers.
 
 ```
@@ -181,12 +182,25 @@ tools/godot_slot.sh --exclusive ./run.sh --headless --import        # waits for 
 `GODOT_SLOTS` caps how many commands run at once; memory is a separate budget of min(`GODOT_SLOTS`, MemTotal / `GODOT_SLOT_GB`)
 x `GODOT_SLOT_GB` GB (24 GB on a 30 GB machine with 8). Each command is charged its own measured peak: the largest `peak=` of
 its last five passed runs (the script a Godot ran, else the command's first words, as runs.log's `cmd=`), plus 15 %, kept in
-`<git common dir>/godot-slots/peaks.json` by `bake/shared/slot_charge.py` (godot_slot.sh notes each passed run; a failed or cut
-run is not kept, it took less than the command needs). A command never measured is charged `GODOT_SLOT_GB`. A start waits
-while the charges of the running commands plus its own exceed the budget, and while its charge does not fit in what is really left:
-MemAvailable now (it holds every other program's use: bakes, Python, other sessions) less `PLAYER_RESERVE_GB` less the growth the
+`<git common dir>/godot-slots/peaks.json` by `bake/shared/slot_charge.py` (godot_slot.sh notes each passed run). A failed or
+cut run never lowers a charge. One that held more than the charge of the passed runs raises it for the command's next five tries
+(`peaks-failed.json` beside it); a try is a run, or a start given up for memory, so the charge falls again even where it lets
+nothing start. A command never measured is charged `GODOT_SLOT_GB`. A start waits
+while others run and their charges plus its own exceed the budget, and always while its charge does not fit in what is really left:
+MemAvailable now (it holds every other program's use: bakes, Python, other sessions) less `PLAYER_RESERVE_GB` while the user's game runs, less the growth the
 running commands still owe (each one's charge less the resident set of the largest process of its command now) and less the growth
-the bake's live pools still owe. Into empty slots one always starts unless a pool's promise leaves no room. The ledger is the one record
+the bake's live pools still owe. The same holds with every slot empty
+(FIX.1310), so a map run charged 10 GB needs 10 GB available, and 18 GB while the game runs with the default reserve of 8 GB, or ends with 75 after `GODOT_SLOT_WAIT`.
+The reserve counts only while the user plays (the user, 2026-12-22: "only when play"): a game started in the middle of a test can lag until that
+test ends, the next start is held back, and it goes on once the game has ended. An open launcher or editor counts as the game, and so does a
+game that hangs, until its process is gone (`tools/lib/machine.sh` player_playing).
+A charge above MemTotal can never fit: the command stops at once with 75 and names the peak it was charged
+for. Smaller commands pass one refused for memory until `GODOT_SLOT_PASS_S` seconds have gone by with others running; then it holds
+the line until they end. Holding the line helps only where ending slot runs would free the memory. A start that would not fit even with
+every slot empty (other programs or a bake pool hold the memory) gives up its place: exclusive, small and outside jobs run past it, a
+package's included, and it takes its old place again once slot runs hold what it lacks. A package's own job waits `GODOT_SLOT_PACKAGE_MEM_WAIT`
+(600 s, counted over the package's jobs; not while a bake pool lives) for such memory, then ends with 75, its reason in `runs.log` and a
+notice: a landing holds everyone up, and nothing promises that memory back. The ledger is the one record
 of memory promises for both sides (PERF.2): a bake pool, once sized, writes `godot-slots/pool.PID.N` (its workers times their charge)
 until it ends, and sizes itself by the same owed growth of Godots and other pools (`bake/shared/pool_size.py`). The rule is `slot_charge.py admit` (2026-12-06: the budget alone let 10.7 + 8.6 GB of tests run beside 8 GB of
 other programs, 3 GB left). Each holder
@@ -197,11 +211,14 @@ Why (2026-12-06, Fable's package-time study): every map test was charged 8 GB, s
 at once past the machine's memory, while twenty under 5 GB queued behind an 8 GB charge.
 
 The player's game comes first (FIX.827): the reserve above, and nothing starts while `/proc/pressure/memory` `some avg10` is over `PRESSURE_MAX` (`GODOT_SLOT_PRESSURE` names another
-file, for tests). Commands run in the work slice `indemma-work.slice` (MemoryHigh = MemTotal less `PLAYER_RESERVE_GB`, CPU and IO
+file, for tests). Commands run in the work slice `indemma-work.slice` (MemoryHigh = MemTotal, less `PLAYER_RESERVE_GB` while the game runs, set anew at each start; CPU and IO
 weights `WORK_CPU_WEIGHT`, `WORK_IO_WEIGHT`; `WORK_SLICE=0` or no user systemd runs them outside), and at `PLAYER_NICE` in the
 idle I/O class while the user's game runs.
 
-Exit: the command's own; 124 timed out (`GODOT_SLOT_TIMEOUT`, capped at `GODOT_SLOT_TIMEOUT_MAX` 900 s except for a package's jobs and `GODOT_SLOT_UNCAPPED=1`); 75 no slot within `GODOT_SLOT_WAIT`.
+Exit: the command's own; 124 timed out (`GODOT_SLOT_TIMEOUT`, capped at `GODOT_SLOT_TIMEOUT_MAX` 900 s except for a package's jobs and `GODOT_SLOT_UNCAPPED=1`); 75 no slot within `GODOT_SLOT_WAIT`,
+or no memory. The reason of each 75 is a line of `godot-slots/refused.log` (the last 50); `tools/godot_slot.sh --refusal=SINCE` prints this worktree's
+largest since that second as `KEY<tab>REASON` (exit 1: none). `--room=KEY` takes nothing and says whether KEY could start once the slots'
+own commands have ended (0 yes, 1 not now, 3 never, 2 no answer); the held landing queue asks it ([landing](landing.md)).
 Never bypass it, and never take another session's lock.
 
 `run.sh` flags used most:
@@ -220,10 +237,16 @@ Never bypass it, and never take another session's lock.
 Scripts and imports are killed after `INDEMMA_TIMEOUT` seconds (900, 0 for none; exit 124). A tool's log goes to
 `INDEMMA_TOOL_LOGS` (kept a week). Without `--headless`, `DISPLAY` stays set: a window can open.
 
+A drawn `--script` run sees the player's `user://` through links under `INDEMMA_TOOL_DATA`
+(`~/.local/share/indemma-tools/data`), with its own pipeline cache (`vulkan/`), warm-up stamp and start record, so a tool
+never costs the player's next start its compiled shaders. `INDEMMA_PLAYERS_ROOT` names that folder, so ScriptRun still
+keeps a tool from writing the player's rules and profiles. `XDG_DATA_HOME` given by the caller wins. Everything but the
+game runs without the player's frame cap (`--max-fps 0`).
+
 ## Jobs: job.sh and wait_for.sh
 
 A long job is recorded (`tools/job.sh start NAME -- CMD`, its log `<storage>/jobs/NAME.log`) and waited for on its record
-(`tools/wait_for.sh NAME`). To start one when the machine is free, put it in the one queue:
+(`tools/wait_for.sh NAME`; a job that ended 75 is `NO SLOT`, neither pass nor failure, exit 75 unless another job failed). To start one when the machine is free, put it in the one queue:
 `tools/job.sh start --when-free NAME -- CMD`. It starts when it is the first live waiter (first come, first served by its
 queue record, not by its name), no package runs and memory pressure is low; `tools/job.sh list` shows a waiter as
 `WAITING place/total`, and a waiter whose process died drops out. A hand-written until/grep loop over `job.sh list` is

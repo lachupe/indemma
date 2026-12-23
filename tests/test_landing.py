@@ -4,7 +4,9 @@ store.sh/run.sh/native_libs.py recording their calls, tools/merge_allowlist.py, 
     python3 -m unittest tests/test_landing.py
 """
 # preflight: change-only
+import copy
 import datetime
+import functools
 import json
 import os
 import shutil
@@ -197,6 +199,14 @@ class SyncCheckoutTest(unittest.TestCase):
         self.assertEqual(git(self.repo, "rev-parse", "HEAD").stdout, git(self.repo, "rev-parse", "feat").stdout)
 
 
+@functools.cache
+def laid():
+    """(folder, Scratch) of the landing tests' repository, laid once."""
+    folder = tempfile.TemporaryDirectory()
+    unittest.addModuleCleanup(folder.cleanup)
+    return folder.name, LandBase.lay(Path(folder.name))
+
+
 class LandBase(unittest.TestCase):
     """tools/land.sh in a worktree of a scratch repository against a bare origin; the gate is a stub."""
 
@@ -204,13 +214,29 @@ class LandBase(unittest.TestCase):
              "tools/changelog_add.py", "tools/changelog_roll.py", "tools/merge_allowlist.py", "tools/land_stages.py", "tools/trailers.py", "tools/adr_index.py",
              "tools/facts.py", "tools/tiers.py", "tools/worktree_remove.py", "bake/__init__.py", "bake/shared/paths.py", "bake/shared/code_ran.py")
 
+    REPOINTED = ("main/.git/config", "seed/.git/config", "seed/.records/.git", "seed/.git/worktrees/-records/gitdir")
+
     def setUp(self):
+        """A copy of the one repository laid(), the four files that name its folder by path pointed at the copy."""
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
         tmp = Path(self.tmp.name)
-        self.scratch = Scratch(tmp)
-        seed = self.scratch.seed
-        for name in self.FILES:
+        first, scratch = laid()
+        shutil.copytree(first, tmp, symlinks=True, dirs_exist_ok=True)
+        for name in self.REPOINTED:
+            (tmp / name).write_text((tmp / name).read_text().replace(first, str(tmp)))
+        self.scratch = copy.copy(scratch)
+        for name in ("tmp", "origin", "seed"):
+            setattr(self.scratch, name, tmp / getattr(scratch, name).relative_to(first))
+        self.main = tmp / "main"
+        self.env = status_store.scratch_env({**ENV, "SCRATCH": str(tmp / "scratch"), "PYTHON_JOBS": "1",
+                                             "MUME_GATE_STORAGE": str(tmp / "gate-store")}, tmp)
+
+    @classmethod
+    def lay(cls, tmp):
+        scratch = Scratch(tmp)
+        seed = scratch.seed
+        for name in cls.FILES:
             (seed / name).parent.mkdir(parents=True, exist_ok=True)
             shutil.copy(ROOT / name, seed / name)
         (seed / "tools/quick_gate.sh").write_text(
@@ -236,12 +262,10 @@ class LandBase(unittest.TestCase):
         (seed / "tests/architecture_smoke.gd").write_text("# head\n# tail\n")
         git(seed, "add", "-A"); git(seed, "commit", "-qm", "landing tools")
         git(seed, "push", "-q", "origin", "main")
-        self.main = tmp / "main"
-        git(tmp, "clone", "-q", str(self.scratch.origin), str(self.main))
-        (self.main / ".git/info").mkdir(exist_ok=True)
+        git(tmp, "clone", "-q", str(scratch.origin), str(tmp / "main"))
+        (tmp / "main/.git/info").mkdir(exist_ok=True)
         (tmp / "scratch").mkdir()
-        self.env = status_store.scratch_env({**ENV, "SCRATCH": str(tmp / "scratch"), "PYTHON_JOBS": "1",
-                                             "MUME_GATE_STORAGE": str(tmp / "gate-store")}, tmp)
+        return scratch
 
     def worktree(self, name):
         path = Path(self.tmp.name, name)
@@ -316,7 +340,7 @@ class LandShTest(LandBase):
         self.assertIn(f"LANDED {landed} on origin", red[-2])
         self.assertIn("tools/sync_checkout.sh --to=origin/main", red[-1])
 
-    def test_landed_tickets_move_to_shots_on_the_records_branch_and_others_stay(self):
+    def test_landed_tickets_are_staged_on_the_records_branch_and_others_stay(self):
         seed = self.scratch.seed
         write_new_record(seed, "FIX.2", "Fixed by a trailer", status="open")
         write_new_record(seed, "FIX.3", "Fixed but not landed here", status="needs-verification")
@@ -328,7 +352,7 @@ class LandShTest(LandBase):
         self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
         def front(ident):
             return self.ledger(f"docs/tasks/backlog/fixes/{ident}.md").split("---")[1]
-        self.assertIn('stage: "shots"', front("FIX.2"))
+        self.assertIn('stage: "live"', front("FIX.2"))
         self.assertIn('status: "needs-verification"', front("FIX.2"))
         self.assertRegex(front("FIX.2"), r'landed: "[0-9a-f]{12} \d{4}-\d\d-\d\d"')
         self.assertNotIn("landed:", front("FIX.4"))
@@ -353,7 +377,7 @@ class LandShTest(LandBase):
         self.assertEqual(done.returncode, 0, said)
         self.assertIn("record paths carried", said)
         self.assertIn("a note from the old branch", self.ledger("docs/tasks/backlog/fixes/FIX.1.md"))
-        self.assertIn('stage: "shots"', self.ledger("docs/tasks/backlog/fixes/FIX.9.md"))
+        self.assertIn('stage: "live"', self.ledger("docs/tasks/backlog/fixes/FIX.9.md"))
         self.assertNotIn("docs/tasks", git(self.scratch.origin, "ls-tree", "-r", "--name-only", "main").stdout)
         self.assertEqual(git(self.scratch.origin, "show", "main:old.txt").stdout, "x")
 
@@ -398,7 +422,7 @@ class LandShTest(LandBase):
         git(wt, "commit", "-q", "--amend", "-m", "FIX.5: the bridge\n\nChangelog: Bridge (FIX.5)\nFixes: FIX.5")
         done = self.land(wt, "--gate")
         self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
-        self.assertIn('stage: "shots"', self.ledger("docs/tasks/backlog/fixes/FIX.5.md"))
+        self.assertIn('stage: "live"', self.ledger("docs/tasks/backlog/fixes/FIX.5.md"))
 
     def test_a_root_trailer_names_the_ticket_and_a_landed_one_is_not_asked_again(self):
         self.claim("FIX.6", "rooted")
@@ -433,6 +457,59 @@ class LandShTest(LandBase):
         self.assertEqual(git(wt, "diff", "origin/main", "HEAD", "--", "CHANGELOG.md").stdout, "")
         self.assertEqual(self.land(wt, "--gate").returncode, 0)
         self.assertEqual(self.origin_changelog().count("Feature B (T.2)"), 1)
+
+    def refuse(self, wt):
+        slot = wt / "tools/godot_slot.sh"
+        slot.write_text(slot.read_text().replace('case "$1" in\n', 'case "$1" in\n  --refusal=*) printf "tests/shared_runner.gd@map\\tit needs 7.5 GB, 5.8 available\\n"; exit 0 ;;\n'))
+        self.commit(wt, "slots that said why")
+
+    def test_a_gate_without_a_slot_is_no_failed_test_and_the_retry_lands(self):
+        wt = self.worktree("noslot")
+        self.commit(wt, "feature\n\nChangelog: Feature N (T.2)", feature_dot_txt="x")
+        self.refuse(wt)
+        before = git(self.scratch.origin, "rev-parse", "main").stdout
+        done = self.land(wt, "--gate", STUB_GATE_STATUS="75")
+        self.assertEqual(done.returncode, 75, done.stdout + done.stderr)
+        self.assertIn("NO SLOT (quick gate", done.stderr)
+        self.assertIn("it needs 7.5 GB, 5.8 available", done.stderr)
+        self.assertNotIn("tests failed", done.stdout + done.stderr)
+        self.assertEqual(git(self.scratch.origin, "rev-parse", "main").stdout, before)
+        self.assertEqual(self.land(wt, "--gate").returncode, 0)
+
+    def test_a_gate_that_refused_is_5_and_ran_no_test(self):
+        wt = self.worktree("refused")
+        self.commit(wt, "feature\n\nChangelog: Feature R (T.2)", feature_dot_txt="x")
+        done = self.land(wt, "--gate", STUB_GATE_STATUS="5")
+        self.assertEqual(done.returncode, 5, done.stdout + done.stderr)
+        self.assertNotIn("tests failed", done.stdout + done.stderr)
+
+    def test_an_unready_worktree_is_5(self):
+        wt = self.worktree("unready")
+        self.commit(wt, "feature\n\nChangelog: Feature U (T.2)", feature_dot_txt="x",
+                    tools__worktree_setup_dot_sh="#!/usr/bin/env bash\necho missing pack\nexit 3\n")
+        (wt / "tools/worktree_setup.sh").chmod(0o755)
+        self.commit(wt, "executable")
+        done = self.land(wt, "--gate", WORKTREE_READY_SKIP="")
+        self.assertEqual(done.returncode, 5, done.stdout + done.stderr)
+        self.assertIn("NOT READY", done.stderr)
+
+    def test_an_import_without_a_slot_takes_the_merge_back_and_the_next_run_imports(self):
+        wt = self.worktree("import")
+        self.commit(wt, "feature\n\nChangelog: Feature I (T.2)", feature_dot_txt="x",
+                    run_dot_sh='#!/usr/bin/env bash\necho import >> "$STUB_IMPORTS"\nexit "${STUB_IMPORT:-0}"\n')
+        tip = git(wt, "rev-parse", "HEAD").stdout
+        other = self.worktree("mover")
+        self.commit(other, "an asset", new__thing_dot_png="png")
+        git(other, "push", "-q", "origin", "HEAD:main")
+        imports, gate = Path(self.tmp.name, "imports"), Path(self.tmp.name, "gate-ran")
+        done = self.land(wt, "--gate", STUB_IMPORT="75", STUB_IMPORTS=str(imports), STUB_GATE_MARK=str(gate))
+        self.assertEqual(done.returncode, 75, done.stdout + done.stderr)
+        self.assertIn("NO SLOT (the import", done.stderr)
+        self.assertFalse(gate.exists())
+        self.assertEqual(git(wt, "rev-parse", "HEAD").stdout, tip)
+        done = self.land(wt, "--gate", STUB_IMPORTS=str(imports))
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.assertEqual(imports.read_text().split(), ["import", "import"])
 
     def test_no_tests_reads_the_gate_record(self):
         wt = self.worktree("c")
@@ -857,20 +934,20 @@ class AWorldFreshButNotOneVerifiedBake(LandBase):
     it (4): both need a bake, never a fresh landing. 0 (verified, unpublished) is publish_pending's. Stub planner, store check and
     release."""
 
-    def land_with(self, pending, *args, foreign=False):
+    def land_with(self, pending, *args, foreign=False, release_exit=1, **env):
         wt = self.worktree("world-%d" % pending)
         copy_lineage_checker(wt)
         map_folder = write_lineage_fixture(wt, foreign=foreign)
         release = wt / "bake/release.sh"
         release.parent.mkdir(exist_ok=True)
-        release.write_text("#!/usr/bin/env bash\necho \"stub release $*\"\nexit 1\n")
+        release.write_text("#!/usr/bin/env bash\necho \"stub release $*\"\nexit %d\n" % release_exit)
         release.chmod(0o755)
         self.commit(wt, "a change\n\nChangelog: Change (T.6)", bake__needs_dot_py="import sys\nsys.exit(0)\n",
                     tools__store_check_dot_py="import sys\nprint('world says %d')\nsys.exit(%d)\n" % (pending, pending),
                     change_dot_txt="c")
         before = git(self.scratch.origin, "rev-parse", "main").stdout
         gate = Path(self.tmp.name, "gate-ran")
-        done = self.land(wt, "--gate", *args, DISK_FREE_GB="500", MUME_MAP=str(map_folder), STUB_GATE_MARK=str(gate))
+        done = self.land(wt, "--gate", *args, DISK_FREE_GB="500", MUME_MAP=str(map_folder), STUB_GATE_MARK=str(gate), **env)
         return done, git(self.scratch.origin, "rev-parse", "main").stdout != before
 
     def test_not_one_world_needs_a_bake(self):
@@ -885,6 +962,19 @@ class AWorldFreshButNotOneVerifiedBake(LandBase):
         self.assertIn("stub release --run", done.stdout + done.stderr)
         self.assertIn("world says 4", done.stdout + done.stderr)
         self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
+        self.assertFalse(moved)
+
+    def test_a_release_without_a_slot_is_75_and_a_failed_one_1(self):
+        done, moved = self.land_with(4, "--bake", release_exit=75)
+        self.assertEqual(done.returncode, 75, done.stdout + done.stderr)
+        self.assertIn("NO SLOT (the release bake", done.stderr)
+        self.assertFalse(moved)
+
+    def test_a_gate_before_the_bake_without_a_slot_bakes_nothing(self):
+        done, moved = self.land_with(4, "--bake", STUB_GATE_STATUS="75")
+        self.assertEqual(done.returncode, 75, done.stdout + done.stderr)
+        self.assertIn("NO SLOT (quick gate before the bake", done.stderr)
+        self.assertNotIn("stub release", done.stdout)
         self.assertFalse(moved)
 
     def test_bake_refuses_a_map_of_another_lineage_before_gate_or_release(self):
@@ -1017,7 +1107,7 @@ class AParentBoard(unittest.TestCase):
     def test_a_direct_run_leaves_the_callers_board_alone(self):
         with tempfile.TemporaryDirectory() as tmp:
             env, board = parent_board(Path(tmp))
-            test = "tests.test_landing.LandShTest.test_landed_tickets_move_to_shots_on_the_records_branch_and_others_stay"
+            test = "tests.test_landing.LandShTest.test_landed_tickets_are_staged_on_the_records_branch_and_others_stay"
             done = subprocess.run([sys.executable, "-m", "unittest", test], cwd=ROOT, env=env, capture_output=True,
                                   text=True, timeout=300)
             self.assertEqual(done.returncode, 0, done.stdout + done.stderr)

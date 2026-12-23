@@ -85,6 +85,22 @@ static func run(call: Callable, path: String = "") -> IoJob:
 	queue._submit({"kind": Kind.CALL, "path": path, "call": call, "job": job}, true)
 	return job
 
+static func ask(call: Callable, path: String, then: Callable) -> void:
+	var queue: IoQueue = shared()
+	if queue == null:
+		then.call(call.call())
+		return
+	in_order(_answer_later.bind(call, then), path)
+	queue.hurry()
+
+static func _answer_later(call: Callable, then: Callable) -> void:
+	then.call_deferred(call.call())
+
+static func hurry_shared() -> void:
+	var queue: IoQueue = shared()
+	if queue != null:
+		queue.hurry()
+
 static func log_line(text: String) -> void:
 	if shared() == null:
 		print(text)

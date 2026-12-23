@@ -27,19 +27,17 @@ reported. The client invents detail inside a state, never a state.
 | `src/runtime/session/weather_state.gd` | `WeatherState`: the weather where the body stands |
 | `src/runtime/render/weather_view.gd` | `WeatherView`: rain, snow, blizzard and lightning bolts round the body |
 | `src/runtime/world/ground_cover.gd` | `GroundCover`: snow, frost, ice and wet on the floors and the land round the body |
-| `src/runtime/features/sky_preview.gd` | the Sky menu's previews of hours, moons, weathers and ground |
+| `src/runtime/features/sky_preview.gd` | the Developer page's previews of hours, moons, weathers and ground |
 | `src/runtime/world/horizon_view.gd` | `HorizonView`: the relief of distant ranges and the landmark meshes, built once per map |
 | `src/runtime/map/horizon_landmarks.gd` | `HorizonLandmarks`: `data/landmarks.json` resolved to cells; which parts a room sees |
 | `src/runtime/world/map_horizon.gd` | `MapHorizon`: the distant map batch, darkened with `set_darkness()` and `set_tint()` (residency is in the world-streaming doc) |
 | `src/runtime/world/shaders/water_reach.gdshader`, `waterfall.gdshader`, `water_surface.gdshader`, `water.gdshaderinc`, `water_level.gdshaderinc` | reach water, falls, the sheet over a room under water, shared ripples, the reaches' levels for the land shader |
-| `src/runtime/world/shaders/sky.gdshader` | the dome; colours authored in sRGB, converted once on Forward+ and Mobile |
-| `src/runtime/world/shaders/sky_volumetric.gdshader`, `sky_dome.gdshaderinc` | the dome with volumetric clouds (half-resolution pass); the body both share |
+| `src/runtime/world/shaders/sky.gdshader`, `sky_dome.gdshaderinc` | the dome and its body; colours authored in sRGB, converted once on Forward+ and Mobile |
 | `src/runtime/world/shaders/horizon_relief.gdshader`, `horizon.gdshader` | the horizon's relief and landmarks; the distant map's tiles (`sky_tint`) |
 | `data/landmarks.json` | the horizon's landmarks (`ered_luin`, `fornost`) |
 | `data/overlays/readings_water.json` | per-room `water_pace` and `waterfall`, written by `tools/readings_water.py` |
 | `bake/water/water_bake.py`, `bake/land/sea.py`, `bake/tools/water_spikes.py` | the bake's reaches and beds, the sea mask, a check for water spikes |
 | `tools/sky_capture.gd`, `tools/horizon_capture.gd`, `tools/water_depth_probe.gd` | off-screen pictures of the presets and the horizon; water depth by room |
-| `tools/weather_logs.py` | counts weather lines in MUME logs |
 
 ## Water
 
@@ -130,7 +128,8 @@ tint, exposure, zenith, horizon (`SKIES`).
 - A cave's mouth takes `MOUTH_SHARE` = 0.35 of the open sky (0.12 one room in), plus daylight standing in the mouth
   (`build_mouth_lights()`). A dark wood (`gloom`, `canopy`) dims the open sky under its crowns (`DarkWood.under_trees()`; its murk begins past the character, FIX.300).
 - Lamps are lit only within `LAMP_NEAR` = 24 to `LAMP_FAR` = 40 units of the body. The carried light reaches
-  `LANTERN_RANGE` = 26 and follows MUME's light symbol. Orcs and trolls see in the dark (`DARK_SIGHT_RACES`).
+  `LANTERN_RANGE` = 26 and follows MUME's light symbol. Under rock, and only there, its strength is `CaveLight.LANTERN` = 1.1 and it falls to half
+  of its light at `CaveLight.LANTERN_POOL` = 3 body lengths; both are proposals until the user has seen them. Orcs and trolls see in the dark (`DARK_SIGHT_RACES`).
 - The zoom never changes the light. `closeness()` (zoom 110 to 220) only thins the falling weather, the horizon's
   relief and the distant map's readable reach.
 - The distant map gets no light. It is darkened through `MapHorizon.set_darkness()` and `set_tint()`.
@@ -188,15 +187,24 @@ does.
   - It takes the hour's zenith and horizon colours, with the sun and the moon at true height.
   - The moon is a sphere lit from the sun's side, which is its phase. Stars turn about the pole.
   - Clouds cover as much as the weather says. The Darkness is a brown shroud.
-  - Game > Graphics > Sky clouds (FEAT.378): Flat, the one noise layer (as shipped, and always on Compatibility), or
-    Volumetric, the same pattern ray-marched through a slab in the half-resolution pass (`sky_volumetric.gdshader`).
-    The volume gives way to the flat layer under a roof and once the map is read, and is never in the radiance
-    cubemap. Measured at the full map on the RTX 3060 Ti: about +1 to +3 ms GPU in first person under cloud, within
-    noise in the play and survey views ([study](../references/volumetric-clouds-2026-11-27.md)).
+  - The clouds are one flat noise layer on every renderer; there is no clouds setting. The ray-marched look of
+    FEAT.378 was retired by the user (ADR 0527); a stored `sky_clouds` word is ignored.
   - Under a roof or rock the flat backdrop takes over.
   - The shader keeps no clock of its own: every value comes from the game, so a capture shows the game's frame.
-- `SkyPreview` (the Sky menu) takes over the clock, weather or ground until "Follow the game". Whatever MUME says
-  meanwhile is kept.
+  - `SkyDome.update(delta, state)` takes, each optional: `shown` (MapLighting's applied light: zenith, horizon,
+    background, fog_color, mist, exposure, sun_color), `closeness` (1 unless given; MapLighting gives none since
+    2026-10-02), `sun` and `moon` (true directions from `SkyModel`), `daylight`, `warmth`, `moon_light`,
+    `moon_fullness`, `star_turn`, `cloud`, `storm`, `snow`, `darkness` (MapLighting.mix) and `flash`. Only a value
+    that changed is sent to the material: once the light has arrived only the drift and the stars' turn move.
+  - The colours are authored in sRGB, as Compatibility runs the sky shader, and turned linear once at the end on
+    Forward+ and Mobile (`colour_space.gdshaderinc`). The shader applies the weather's fog itself as `haze`
+    (`render_mode disable_fog`), so a roof's or rock's haze leaves the plain backdrop below the horizon unchanged.
+  - Nothing is lit or reflected by the sky (the ambient light is MapLighting's own colour), so its radiance map is
+    the smallest (32) and redrawn only when something changes.
+- `SkyPreview` (Settings › Developer › Sky and weather preview) takes over the clock, weather or ground until "Follow the game",
+  the list's "As MUME says" or the developer options going off. Whatever MUME says meanwhile is kept. The clock, the
+  weather and the ground each keep the name of the page's choice (`preview_choice`); a preview made without one (the demo
+  studio's, the offline world's) is not the page's to end.
 
 ## The horizon
 
@@ -231,7 +239,7 @@ parts (`shape` ridge, line or box, `height`, `open`, `sight`) and seeing regions
 3. A room's water is drawn once: by its own floor, or by the land's reach where the land holds it
    (`WaterReaches._cell_drawn`, `GroundHeight.land_holds()`; no test names it).
 4. Joined reaches make one sheet with no vertical steps. A curtain hangs only at a named fall (`WaterSheet`;
-   `tests/water_sheet_smoke.gd`, `tests/water_flume_smoke.gd`, `bake/tools/water_spikes.py` with
+   `tests/water_sheet_smoke.gd`, `bake/tools/water_spikes.py` with
    `tests/test_water_spikes.py`).
 5. A figure in water is never sunk to the head (`tests/water_depth_smoke.gd`).
 6. Sea rooms, deep sea and the instance sea each take their own colour (`SeaLevel`; `tests/sea_colour_smoke.gd`,
@@ -244,9 +252,9 @@ parts (`shape` ridge, line or box, `height`, `open`, `sight`) and seeing regions
 - Fast tier: `weather_smoke` (clock, weather, sky model, dome, cover, previews, headless), `look_sky_smoke`, `room_sky_smoke`,
   `call_lightning_smoke`, `waterfall_addons_smoke`.
 - Map tier: `lighting_smoke`, `horizon_smoke`, `water_sheet_smoke`, `waterfalls_smoke`,
-  `water_flume_smoke`, `water_depth_smoke`, `waterfront_smoke`, `sea_colour_smoke`, `instance_sea_smoke`,
+  `water_depth_smoke`, `waterfront_smoke`, `sea_colour_smoke`, `instance_sea_smoke`,
   `hud_log_clock_smoke`.
-- Python (`python3 -m unittest`): `tests.test_water_bake`, `tests.test_water_spikes`, `tests.test_weather_logs`,
+- Python (`python3 -m unittest`): `tests.test_water_bake`, `tests.test_water_spikes`,
   `tests.test_readings_water`.
 - Pictures (off screen, only when asked): `tools/sky_capture.gd`, `tools/horizon_capture.gd`.
 

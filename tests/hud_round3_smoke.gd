@@ -103,12 +103,16 @@ func run() -> void:
 	var fight: FightKeys = hud.fight_keys()
 	fight.bind(hud.bindings, null, null, hud.skill_buttons, hud.spell_buttons, director.targets, SessionGate.playing_when(playing))
 	await process_frame
-	check(hud.skill_buttons.slots.get("escape") == 1 and hud.skill_buttons.slots.get("bandage") == 6
-		and hud.spell_buttons.slots.get("lightning bolt") == 7 and hud.spell_buttons.slots.get("armour") == 12,
+	check(hud.skill_buttons.slots.get(hud.skill_buttons.place_named("escape")) == 1 and hud.skill_buttons.slots.get(hud.skill_buttons.place_named("bandage")) == 6
+		and hud.spell_buttons.slots.get(hud.spell_buttons.place_named("lightning bolt")) == 7 and hud.spell_buttons.slots.get(hud.spell_buttons.place_named("armour")) == 12,
 		"the cells are slots 1-12 in their order: %s %s" % [hud.skill_buttons.slots, hud.spell_buttons.slots])
 	var keys: InputBindings = hud.bindings
-	check(hud.skill_buttons.hint_of("search") == keys.hint("#slot 2")
-		and hud.spell_buttons.hint_of("burning hands") == keys.hint("#slot 8"), "each cell shows the key bound to its slot's `#slot N`")
+	var own := InputProfile.new()
+	own.bindings["play|2"] = "#slot 2"
+	own.bindings["play|8"] = "#slot 8"
+	keys.lay([own])
+	check(hud.skill_buttons.hint_of(hud.skill_buttons.place_named("search")) == "2"
+		and hud.spell_buttons.hint_of(hud.spell_buttons.place_named("burning hands")) == "8", "each cell shows the key bound to its slot's `#slot N`")
 	sent.clear()
 	check(fight.press_slot(8) and sent == ["cast 'burning hands'"], "the eighth cell's key casts its spell: %s" % [sent])
 

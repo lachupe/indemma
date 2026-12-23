@@ -100,6 +100,30 @@ class Precedence(unittest.TestCase):
         ordinary = prop('mushrooms', 'mushrooms', what='mushrooms on a black shelf', where='beside glowing stones')
         self.assertEqual(names(bake(props=[ordinary], terrain='TUNNEL', desc='mushrooms')[0]), ['mushrooms'])
 
+    def test_wooden_supports_under_rock_or_beams_are_timber(self):
+        def drawn(what, terrain='TUNNEL', sky='underground', kind='column', desc=None, n=0):
+            row = prop(kind, what, what=what, where='along the walls', n=n)
+            return bake(props=[row], terrain=terrain, desc=desc or 'Here stand %s.' % what, room={'sky': sky})[0]['baked_props']
+        for what in ('a few wooden support pillars', 'stout wooden props', 'wooden ceiling supports', 'log columns',
+                     'pillars made of solid wood', 'eight large timbers'):
+            self.assertEqual([i['prop'] for i in drawn(what)], ['timber_supports'], what)
+        for what in ('stone pillars', 'columns crafted like wooden posts', 'columns carved as large oak trees'):
+            self.assertEqual([i['prop'] for i in drawn(what)], ['column'], what)
+        for kind in ('wooden_pillars', 'timber_support', 'timber_shoring'):
+            self.assertEqual([i['prop'] for i in drawn('rotten wooden shores', kind=kind)], ['timber_supports'], kind)
+        hall = 'Varnished wooden columns flank the hallway.'
+        self.assertEqual([i['prop'] for i in drawn('wooden columns', 'INDOORS', 'roofed', desc=hall)], ['column'])
+        ruin = 'Carvings are visible on wooden beams lying on the floor.'
+        self.assertEqual([i['prop'] for i in drawn('wooden beams', 'INDOORS', 'roofed', desc=ruin, kind='pillar')], [])
+        crypt = 'The walls are held by wooden columns, and the roof by beams secured to them.'
+        self.assertEqual([i['prop'] for i in drawn('wooden columns', 'INDOORS', 'roofed', desc=crypt)], ['timber_supports'])
+
+    def test_a_timber_frame_counts_for_two_posts(self):
+        for posts, frames in ((8, 4), (3, 2), (2, 1)):
+            row = prop('column', 'wooden pillars', what='wooden pillars', n=posts)
+            entry = bake(props=[row], terrain='TUNNEL', desc='Here stand wooden pillars.')[0]
+            self.assertEqual(entry['baked_props'][0]['n'], frames)
+
     def test_hanging_roots_use_the_reading_and_keep_hand_items(self):
         def roots(where, terrain='TUNNEL', hand=None):
             return names(bake(props=[prop('roots', 'roots', where=where)], desc='Twisted roots', terrain=terrain, hand=hand)[0])
@@ -505,6 +529,23 @@ class RereadAnswerTests(unittest.TestCase):
             self.assertEqual(rr7.check(), [])
 
 
+class InnBoards(unittest.TestCase):
+    LINE = 'A brightly-painted signboard hangs from the street-lamp.'
+
+    def board(self, name, desc, what='painted signboard'):
+        entry, _, _ = bake([prop('signpost', 'hangs from the street-lamp', what=what)], desc=desc, terrain='CITY', room={'name': name},
+                           rr7_items={'p0': {'kind': 'sign_trade', 'n': 1, 'place': 'here', 'verdict': 'right'}})
+        return names(entry)
+
+    def test_a_board_shows_the_inn_its_places_name_or_words_speak_of(self):
+        for name, desc in (('Sign of the Prancing Pony Inn', 'A sign hangs from the street-lamp.'), ('Square', self.LINE + ' The Prancing Pony lies north.')):
+            self.assertEqual([each.split('@')[0] for each in self.board(name, desc)], ['sign_trade:prancing_pony'], name)
+
+    def test_another_houses_board_and_a_mere_mention_stay_plain(self):
+        for name, desc in (('Fish Shop', self.LINE), ('Sign of the Green Dragon', self.LINE), ('Old Road', 'A sign hangs from the street-lamp near the Prancing Pony.')):
+            self.assertEqual([each.split('@')[0] for each in self.board(name, desc)], ['sign_trade'], name)
+
+
 class Houses(unittest.TestCase):
     """A house the words see (FEAT.126 stage 4b fixes, 2026-11-01): one the reread saw far off is neither in the room nor
     beside it; in the Shire it is a hobbit-hole whoever the words say built it, never a Man's cottage."""
@@ -735,6 +776,45 @@ class Reread(unittest.TestCase):
 
     def test_platform_is_a_timber_outlook(self):
         self.assertEqual(pr.final(REG, 'platform').get('kind'), 'timber_outlook')
+
+
+GOODS = {'kind': 'produce', 'n': 10, 'amount': 'many', 'size': 'small', 'state': 'worn', 'place': 'west', 'verdict': 'right'}
+
+
+class Harvest(unittest.TestCase):
+    """FIX.1386: the fruit, berries and roots the reread reads off a growing plant are the plant's; goods stand where they are sold or stored."""
+
+    def drawn(self, sub, what, quote, more=(), **room):
+        row = ['forage', sub, what, 'stated', quote]
+        return bake(features=[*more, row], desc=quote, rr7_items={'f%d' % len(more): dict(GOODS)}, **room)[0]['baked_props']
+
+    def test_gathered_berries_draw_one_bush_not_ten(self):
+        items = self.drawn('berries', 'blackberries', 'ten piles of blackberries')
+        self.assertEqual([i['prop'].split('@')[0] for i in items], ['bush'])
+        self.assertFalse({'n', 'amount', 'size', 'state'} & set(items[0]))
+        self.assertEqual(items[0]['where'], 'west')
+
+    def test_a_bush_the_reading_names_carries_its_own_berries(self):
+        items = self.drawn('berries', 'blackberries', 'ten piles of blackberries', [['vegetation', 'bushes', 'thorny shrub', 'stated', 'thorny shrub']])
+        self.assertEqual(len(items), 1)
+        self.assertNotIn('n', items[0])
+
+    def test_the_words_choose_the_plant(self):
+        for sub, what, kind in (('fruit', 'plums', 'tree'), ('fruit', 'wild strawberries', 'herbs'), ('berries', 'wild strawberries', 'herbs'),
+                                ('fruit', 'juicy grapes', 'vine'), ('berries', 'rowan berries', 'tree'), ('crop', 'turnips', 'crops'),
+                                ('fruit', 'cherry shrubs', 'bush')):
+            self.assertEqual([i['prop'].split('@')[0] for i in self.drawn(sub, what, what)], [kind], what)
+
+    def test_grapes_named_as_a_crop_are_vines(self):
+        quote = 'three piles of juicy grapes'
+        for said in (GOODS, dict(GOODS, kind='crops')):
+            items = bake(features=[['vegetation', 'crops', 'grapes', 'stated', quote]], desc=quote, rr7_items={'f0': said})[0]['baked_props']
+            self.assertEqual([i['prop'].split('@')[0] for i in items], ['vine'])
+
+    def test_goods_sold_or_stored_stay_goods(self):
+        self.assertIn('produce', [i['prop'].split('@')[0] for i in self.drawn('fruit', 'apples', 'apples', room={'mob': ['FOOD_SHOP']})])
+        self.assertIn('produce', [i['prop'].split('@')[0] for i in self.drawn('fruit', 'apples', 'apples', terrain='INDOORS',
+                                                                             room={'sky': 'roofed'})])
 
 
 LAMP_LINE = 'A street-lamp of black iron stands at the corner.'

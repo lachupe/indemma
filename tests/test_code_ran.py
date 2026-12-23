@@ -1054,9 +1054,10 @@ if __name__ == "__main__":
 
 class Pools(unittest.TestCase):
     """A forked worker's code reaches its step's record only when the worker settles it (code_ran.settle()): bake/shared/piece_runner.py does for
-    every part, and the cave shell's own pool through call_cache.recorded(). No other pool in the bake."""
+    every part, the cave shell's own pool through call_cache.recorded(), and the planes' tile and window processes themselves
+    (tests/test_planes_tiles.py TileCode). No other pool or fork in the bake."""
 
-    OWN = {"bake/shared/piece_runner.py", "bake/cave_shell/step.py"}
+    OWN = {"bake/shared/piece_runner.py", "bake/cave_shell/step.py", "bake/planes/planes_faces_stage.py"}
 
     def test_no_fork_pool_outside_the_piece_runner(self):
         found = []
@@ -1073,7 +1074,7 @@ class Pools(unittest.TestCase):
                     for node in ast.walk(tree):
                         if isinstance(node, ast.Call):
                             called = node.func.attr if isinstance(node.func, ast.Attribute) else getattr(node.func, "id", "")
-                            if called in ("Pool", "ProcessPoolExecutor", "Thread", "ThreadPoolExecutor", "ThreadPool"):
+                            if called in ("Pool", "ProcessPoolExecutor", "Thread", "ThreadPoolExecutor", "ThreadPool", "Process", "fork"):
                                 found.append("%s:%d" % (rel, node.lineno))
         self.assertEqual(found, [], "run the pieces through bake/shared/piece_runner.py imap()")
 
@@ -1095,6 +1096,15 @@ class Spool(Fixture):
                 run.hand_up()
             self.assertEqual([call.args[1] for call in merged.call_args_list], [{self.path("deep"): "b" * 40}])
             self.assertEqual(run.data, {self.path("tables"): "a" * 40, self.path("deep"): "b" * 40})
+
+    def test_a_hand_layer_in_the_data_is_named_as_a_layer_and_no_table(self):
+        from bake.shared import manifest
+        layer = "data/overlays/regions.json"
+        with code_ran.Run("spool", manifest.PROJECT, callers=False) as run:
+            for name in (layer, "data/props/side_families.json"):
+                self.append(run, ("data\t" + json.dumps({os.path.join(manifest.PROJECT, name): "a" * 40}) + "\n").encode())
+            self.assertEqual(run.layers(), [layer])
+            self.assertNotIn(layer, run.tables())
 
     def test_a_partial_line_left_at_exit_raises(self):
         run = code_ran.Run("spool", self.root, callers=False)

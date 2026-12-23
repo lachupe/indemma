@@ -2,7 +2,7 @@ class_name FightKeys
 extends Node
 
 # The fight's cells (TODO 8.7, 8.11): which skill or spell stands in which slot, a bare `#slot N` pressing cell N
-# (press_slot(); the shipped F1-F12 and 1-4 bind it, FEAT.365), and the ring on a slot whose cast is under way. The
+# (press_slot(); no shipped key binds it), and the ring on a slot whose cast is under way. The
 # keys themselves are bindings (InputBindings, data/config/system/keys.txt) that InputController runs; the
 # guards a key had here stay as helpers it asks: nothing out of the game, under a window that shades the world
 # (modal_open()), or for a key that would type a character while a line is being typed (line_busy()).
@@ -18,14 +18,10 @@ extends Node
 # same events as the one beside the character's name (CastRing), and ends as well when the fight says the cast is
 # over (TargetState's release: the spell's hit line, Char.Vitals' waiting gone) or after its timeout.
 
-const SLOTS: int = 12
-## How many slots the plan before the twelve cells gave (positional off): the first two skills, the first two spells.
 const LEGACY_SLOTS: int = 4
 ## How long after a slot was used a cast that begins is taken as that slot's.
 const ARM_SECONDS: float = 3.0
 var hud: Hud
-## Whether the twelve cells are the slots one by one, in the block's order (HUD v1 round 3, F1-F12); off, the plan
-## before them (four slots, skills and spells interleaved), which tests/fight_keys_smoke.gd keeps checking.
 var positional: bool = true
 var bindings: InputBindings
 var target: TargetBar
@@ -33,7 +29,6 @@ var badges: ModeBadges
 var rows: Array[ActionButtons] = []
 var targets: TargetState
 var gate: SessionGate
-## The slot used last: which row, which entry, and when (seconds); empty once a cast took it.
 var armed: Dictionary = {}
 ## The row whose slot carries the ring of the cast under way, or null.
 var ring_row: ActionButtons
@@ -48,7 +43,7 @@ static func slot_command(number: int) -> String:
 	return "#slot %d" % number
 
 func bind(table: InputBindings, fight_line: TargetBar, mood_badges: ModeBadges, skills: ActionButtons, spells: ActionButtons,
-		source: TargetState, session_gate: SessionGate) -> void:
+		source: TargetState, session_gate: SessionGate, extras: ActionButtons = null) -> void:
 	bindings = table
 	target = fight_line
 	badges = mood_badges
@@ -56,13 +51,13 @@ func bind(table: InputBindings, fight_line: TargetBar, mood_badges: ModeBadges, 
 	gate = session_gate
 	if target != null:
 		target.bind_keys(bindings)
-	for row: ActionButtons in [skills, spells]:
+	for row: ActionButtons in [skills, spells, extras]:
 		if row == null:
 			continue
 		row.bindings = bindings
 		if not rows.has(row):
 			rows.append(row)
-			row.used.connect(func(entry_name: String) -> void: on_used(entry_name, row))
+			row.used.connect(func(place: int) -> void: on_used(place, row))
 			row.entries_changed.connect(plan)
 	plan()
 	listen()
@@ -82,35 +77,37 @@ func listen() -> void:
 
 # -- Which entry stands in which slot --------------------------------------------------------------
 
-## Slot number -> [row, entry name], from the rows' lists (see the head of the file).
+static func last_slot(cell_rows: Array[ActionButtons]) -> int:
+	var last: int = 0
+	for row: ActionButtons in cell_rows:
+		last = maxi(last, row.first_slot + row.places - 1)
+	return last
+
 func slot_plan() -> Dictionary:
-	# HUD v1's twelve cells: each cell is its own slot, in the block's order (ActionButtons.first_slot), so F1 is the
-	# first cell whatever stands in it.
 	if positional and not rows.is_empty() and rows.all(func(row: ActionButtons) -> bool: return row.cells):
 		var placed: Dictionary = {}
 		for row: ActionButtons in rows:
 			for entry: Dictionary in row.entries:
-				# The entry's own cell (FIX.238): an empty cell before it keeps its number.
-				var number: int = row.first_slot + row.place_of(entry)
-				if number >= 1 and number <= SLOTS:
-					placed[number] = [row, str(entry["name"])]
+				placed[row.first_slot + row.place_of(entry)] = [row, row.place_of(entry)]
 		return placed
 	var taken: Dictionary = {}
 	var rest: Array = []
 	var later: Array = []
 	for row: ActionButtons in rows:
+		if row.kind == ActionButtons.EXTRAS:
+			continue
 		var filled: int = 0
 		for entry: Dictionary in row.entries:
 			var wanted: int = int(CharVitals.number(entry.get("slot"), 0.0))
 			if wanted >= 1 and wanted <= LEGACY_SLOTS and not taken.has(wanted):
-				taken[wanted] = [row, str(entry["name"])]
+				taken[wanted] = [row, row.place_of(entry)]
 			elif entry.has("slot"):
 				continue
 			elif filled < 2:
 				filled += 1
-				rest.append([row, str(entry["name"])])
+				rest.append([row, row.place_of(entry)])
 			else:
-				later.append([row, str(entry["name"])])
+				later.append([row, row.place_of(entry)])
 	rest.append_array(later)
 	for number: int in range(1, LEGACY_SLOTS + 1):
 		if not taken.has(number) and not rest.is_empty():
@@ -138,9 +135,8 @@ func slot_entry(number: int) -> Array:
 
 # -- Pressing a cell --------------------------------------------------------------------------------
 
-## Cell `number` pressed, as its click does (`#slot N`); false for a number that is no slot. An empty cell does nothing.
 func press_slot(number: int) -> bool:
-	if number < 1 or number > SLOTS:
+	if number < 1 or number > last_slot(rows):
 		return false
 	var found: Array = slot_entry(number)
 	if not found.is_empty():
@@ -177,8 +173,8 @@ func line_busy() -> bool:
 
 # -- The ring on a slot -----------------------------------------------------------------------------
 
-func on_used(entry_name: String, row: ActionButtons) -> void:
-	armed = {"row": row, "name": entry_name, "at": now()}
+func on_used(place: int, row: ActionButtons) -> void:
+	armed = {"row": row, "place": place, "at": now()}
 
 func on_own_cast(phase: String, _spell: String, _event: Dictionary) -> void:
 	match phase:
@@ -188,7 +184,7 @@ func on_own_cast(phase: String, _spell: String, _event: Dictionary) -> void:
 				armed = {}
 				return
 			ring_row = armed["row"]
-			ring_row.start_ring(str(armed["name"]))
+			ring_row.start_ring(int(armed["place"]))
 			armed = {}
 			_saw_casting = false
 			tell_rows()

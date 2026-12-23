@@ -18,7 +18,7 @@ leave behind. The bake that turns some of it into land is in [bake-pipeline.md](
 | `tools/place_readings_apply.py`, `tools/place_readings_land.sh` | What stored place readings would change, in batches; the batch check and landing |
 | `tools/reading_targets.py`, `tools/sides_findings.py` | The rooms worth a sides reading and why; findings checked against neighbours |
 | `tools/proofreading_rules_probe.gd`, `tools/proofreading_rules.py` | Today's rules' answers per room; joined with the readings into disagreement classes |
-| `tools/readings_*.py` | Generators of the `data/overlays/readings_*.json` layers; `readings_dryrun_*.py` and `readings_stats.py` write reports only |
+| `tools/readings_*.py` | Generators of the `data/overlays/readings_*.json` layers |
 | `bake/facts/terrain_facts.py` | The bake's knowledge layer (step 1t): facts on rooms' heights from area masks (1m) and `layout_elevation` pieces (3l) |
 | `tools/pandora_match.py`, `tools/pandora_place.py` | Pandora rooms matched to MMapper's; an area's first positions seeded from Pandora |
 | `tools/pandora_spaces.py`, `bake/tools/pandora_survey.py` | The client's layout ported to Python (place readings use it), a survey of the Pandora map |
@@ -285,10 +285,10 @@ What git and the store do not hold, so these steps cannot yet be repeated exactl
 |---|---|
 | `python3 -m unittest tests.test_room_reading tests.test_terrain_facts tests.test_terrain_facts_readings tests.test_relief_read tests.test_relief_show tests.test_relief_reading_sides tests.test_place_readings_apply` | `python_unittests` |
 | `tests/test_readings_*.py` (one per layer) | `python_unittests` |
-| `tests.test_pandora_{match,place}`, `tests.test_place_reading`, `tests.test_cloud_*` | On demand (`tests/python_on_demand.txt`) |
-| `found_tool_smoke`, `found_ids_smoke`, `found_review_smoke`, `found_stale_smoke`, `rule_settings_smoke`, `terrain_facts_smoke`, `zone_scout_smoke`, `look_sky_smoke`, `cliff_face_smoke`, `relief_scale_smoke` | fast tier |
+| `tests.test_pandora_{match,place}`, `tests.test_place_reading`, `tests.test_cloud_*` | `python_unittests` |
+| `found_tool_smoke`, `found_ids_smoke`, `found_review_smoke`, `found_stale_smoke`, `rule_settings_smoke`, `terrain_facts_smoke`, `terrain_facts_layer_smoke`, `zone_scout_smoke`, `look_sky_smoke`, `cliff_face_smoke`, `relief_scale_smoke` | fast tier |
 | `found_equivalence_smoke` | nightly tier |
-| `found_fresh_smoke`, `found_live_area_smoke`, `terrain_facts_layer_smoke`, `readings_rule_fixes_smoke`, `readings_places_smoke` | map tier |
+| `found_fresh_smoke`, `readings_rule_fixes_smoke`, `readings_places_smoke` | map tier |
 | `python3 -m bake.layout_py.found_fresh --status [--map=MAP]` | By hand: fresh or stale, and why |
 
 ## History

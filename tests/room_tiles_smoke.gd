@@ -8,6 +8,8 @@ const SHADE_NEAR: float = 1.0 / TileStore.UV2_STEPS
 const POINT_NEAR: float = 0.5 / TileStore.QUANTUM + 1e-4
 const ROOMS: Dictionary = {"1": "FIELD", "2": "ROAD", "3": "WATER", "4": "INDOORS", "5": "SHALLOW", "6": "CAVERN", "7": "FOREST", "8": "HILLS"}
 
+const STOOD: Dictionary = {"5": {"lift": -0.75, "hidden": false}, "8": {"lift": 0.0, "hidden": true}}
+
 var failed: bool = false
 var catalogue: MapCatalogue
 var overlay: MapOverlay
@@ -133,6 +135,8 @@ func round_trip(chosen: Dictionary, name: String) -> void:
 		made[id] = ground_of(id)
 		var room: Dictionary = RoomEmit.entry(catalogue, overlay, id, knowledge, {})
 		check(not room.is_empty() and (room["families"] as Dictionary).has(RoomEmit.GROUND), "%s (%s): the bake's producer emits the room" % [id, chosen[id]])
+		if STOOD.has(id):
+			stand_otherwise(made[id], room["families"][RoomEmit.GROUND], STOOD[id])
 		rooms.append(room)
 	var emit: FileAccess = FileAccess.open(folder.path_join("shard_0_000000.emit"), FileAccess.WRITE)
 	emit.store_buffer(var_to_bytes(rooms))
@@ -160,6 +164,23 @@ func round_trip(chosen: Dictionary, name: String) -> void:
 			check_slots(sink.prop_plan, id)
 	catalogue.set_meta(RoomTiles.META, TileStore.new())
 
+func stand_otherwise(made: Dictionary, family: Dictionary, stood: Dictionary) -> void:
+	var emitted: Dictionary = bytes_to_var(family["emit"])
+	var held: Dictionary = bytes_to_var(emitted["record"])
+	for row: Dictionary in held["batches"]:
+		stand_record(row["record"], stood)
+	emitted["record"] = var_to_bytes(held)
+	family["emit"] = var_to_bytes(emitted)
+	for batch: Dictionary in (made["sink"] as RoomSink).of_part(RoomSink.GROUND):
+		stand_record(batch["record"], stood)
+	for node: Dictionary in made["nodes"]:
+		node["transform"] = (node["transform"] as Transform3D).translated(Vector3.UP * float(stood["lift"]))
+		node["visible"] = not bool(stood["hidden"])
+
+static func stand_record(record: Dictionary, stood: Dictionary) -> void:
+	record["transform"] = (record["transform"] as Transform3D).translated(Vector3.UP * float(stood["lift"]))
+	record["hidden"] = bool(stood["hidden"])
+
 func fill_keeps_every_tile(store: TileStore, chosen: Dictionary, policy: DiscoveryPolicy) -> void:
 	var fill: RoomFill = RoomFill.of(catalogue)
 	check(fill.store == store, "the fill reads the store the catalogue holds")
@@ -175,6 +196,7 @@ func fill_keeps_every_tile(store: TileStore, chosen: Dictionary, policy: Discove
 	check(lazy.ready() and lazy.floors_made == 0 and lazy.dressings_made == 0 and lazy.closures_made == 0 and lazy.pieces_made == 0,
 		"switched off, the fill reads the tiles and prepares nothing ahead")
 	fill_makes_the_pieces(store, str(chosen.keys()[0]))
+	fill_waits_only_for_models_that_come(store, str(chosen.keys()[0]))
 	var walls_only := RoomFill.new()
 	walls_only.store = store
 	switch_env(PerformanceSwitches.PREPARE_WALL_FACTS, "1")
@@ -249,11 +271,31 @@ func fill_makes_the_pieces(store: TileStore, near: String) -> void:
 	for kind: String in CaveFormations.SHAPES:
 		check(is_same(pieces.formation(kind), pieces.formation(kind)), "the cave formation %s is made once and kept" % kind)
 
+func fill_waits_only_for_models_that_come(store: TileStore, near: String) -> void:
+	var was: KitLoad.Mode = KitLoad.mode
+	switch_env(PerformanceSwitches.PREPARE_PIECES, "1")
+	for mode: KitLoad.Mode in [KitLoad.Mode.OFFLINE, KitLoad.Mode.PLAY]:
+		KitLoad.mode = mode
+		var fill := RoomFill.new()
+		fill.store = store
+		fill.start(catalogue, overlay, near)
+		var deadline: int = Time.get_ticks_msec() + 30000
+		while not fill.ready() and fill.kit_waits == 0 and Time.get_ticks_msec() < deadline:
+			fill.step(-1)
+			OS.delay_msec(1)
+		if mode == KitLoad.Mode.OFFLINE:
+			check(fill.ready() and fill.kit_waits == 0, "where models are read on demand the fill ends frame by frame, with no models step to wait for")
+		else:
+			check(not fill.ready() and fill.kit_waits == 1, "where the models step runs the fill waits for it")
+			fill.fill_now()
+	KitLoad.mode = was
+	switch_env(PerformanceSwitches.PREPARE_PIECES, "0")
+
 func switch_env(key: String, word: String) -> void:
 	OS.set_environment(str(PerformanceSwitches.row(key)["env"]), word)
 
 func flat_facts(facts: ShellFacts) -> String:
-	return var_to_str([facts.sides, facts.floor, facts.own, facts.known, facts.whole, facts.indoor, facts.sky, facts.wall_kit, facts.walls_roofed])
+	return var_to_str([facts.sides, facts.floor, facts.own, facts.known, facts.whole, facts.indoor, facts.sky, facts.wall_kit, facts.walls_roofed, facts.deck_ways])
 
 func fill_prepares_shell_facts(fill: RoomFill, chosen: Dictionary, policy: DiscoveryPolicy) -> void:
 	check(fill.closures_made > 0, "switched on, the fill prepares the rooms' shell facts ahead")

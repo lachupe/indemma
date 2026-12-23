@@ -14,7 +14,9 @@ Starting, keeping and ending a session; the board, reports and the plan.
 - indemma-start-session — start or reset a session: goals, roadmap, role, where state lives.
 - indemma-context-check — context past 35-40 %: state note at a clean point, keep working.
 - indemma-channel — board messages, questions, acks, waiters, PLEASE LAND and LANDED.
+- indemma-deepseek — peak price check before a DeepSeek run; offer something else while it is costly.
 - indemma-report — the user's standing status report in its fixed format.
+- indemma-track-check — hold the discussion to the track goal at resume, steering, dispatch, landing and review.
 - indemma-goals — goals and progress from tickets and landings.
 - indemma-roadmap — the now / next / later roadmap and where an idea belongs.
 - indemma-overnight — run the project as coordinator while the user is away.
@@ -52,7 +54,7 @@ Rooms, layouts and the look of places.
 - indemma-map-edits — move, size or house rooms by hand (MAPEDIT tickets, hand specs).
 - indemma-new-map-intake — take a new MMapper map export in (rekey, found, stamps).
 - indemma-curate-rooms — dress a zone room by room: props, murals, ceilings, floors.
-- indemma-looksmaxing — one place's full look: layout from the words, props, doors.
+- indemma-looksmaxing — a place from its words, terrain, routes and buildings, verified on screen across scales.
 - indemma-place-assets — make a room or entrance draw a model; hand specs, wall kits.
 
 ## Models and assets
@@ -74,7 +76,7 @@ Asking for, making, fixing, rigging and cataloguing models.
 
 The live game, the picture machine and what players' clients learn.
 
-- indemma-live-play — online tests with the user's character (only on request).
+- indemma-live-play — whole-session tests: the stand-in MUME, or online with the user there.
 - indemma-take-pictures — the laptop's picture job from the coordinator's views lists.
 - indemma-apply-finds — apply players' play updates (items, exits, mobs) to the data.
 

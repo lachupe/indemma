@@ -29,7 +29,7 @@ signal member_left(id: int, member: Dictionary)
 signal group_reset
 signal stands_changed
 ## One line for the Group tab.
-signal event(text: String)
+signal event(text: String, kind: String)
 ## Where a member went is known, or no longer shown (note_departure(), TODO 12.3): the frames draw it.
 signal departure_changed(id: int)
 
@@ -108,13 +108,13 @@ func apply_set(list: Array) -> void:
 		var names: PackedStringArray = []
 		for id: int in members:
 			names.append(label_of(members[id]))
-		event.emit("The group: " + ", ".join(names) if not names.is_empty() else "No group.")
+		event.emit("The group: " + ", ".join(names) if not names.is_empty() else "No group.", "group.list")
 		return
 	var updated: Dictionary = report["updated"]
 	for id: int in updated:
 		var news: String = describe_change(before[id], members[id], updated[id])
 		if not news.is_empty():
-			event.emit(news)
+			event.emit(news, "group.changed")
 
 ## Makes the group exactly `wanted` (id -> member, in the group's order) and says what that changed: member_left for
 ## everyone no longer in it, member_joined for everyone new, member_updated with the fields that differ -- one the
@@ -183,7 +183,7 @@ func apply_add(payload: Dictionary) -> void:
 	members[id] = payload.duplicate(true)
 	assign_colours()
 	member_joined.emit(id, members[id])
-	event.emit("%s joins the group." % label_of(members[id]))
+	event.emit("%s joins the group." % label_of(members[id]), "group.joined")
 
 func apply_update(payload: Dictionary) -> void:
 	var id: int = int(payload.get("id", 0))
@@ -213,7 +213,7 @@ func apply_update(payload: Dictionary) -> void:
 		settle_overlays(moved)
 	var news: String = describe_change(before, member, changed)
 	if not news.is_empty():
-		event.emit(news)
+		event.emit(news, "group.changed")
 
 func apply_remove(id: int) -> void:
 	if not members.has(id):
@@ -223,7 +223,7 @@ func apply_remove(id: int) -> void:
 	assign_colours()
 	member_left.emit(id, member)
 	settle_overlays()
-	event.emit("%s leaves the group." % label_of(member))
+	event.emit("%s leaves the group." % label_of(member), "group.left")
 
 ## Nothing is observed any more once the link is gone.
 func clear() -> void:
@@ -541,11 +541,9 @@ static func label_word(member: Dictionary) -> String:
 
 static func label_of(member: Dictionary) -> String:
 	var given: String = RoomChars.bare_name(member)
-	if given.is_empty():
-		given = "someone"
-	if str(member.get("type", "")).to_lower() == "you":
-		given += " (you)"
-	return given
+	if is_you(member):
+		return "you" if given.is_empty() else given + " (you)"
+	return given if not given.is_empty() else "someone"
 
 # -- Friends in a fight (TODO 12.3) -------------------------------------------------------------
 #

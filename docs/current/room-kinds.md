@@ -33,7 +33,7 @@ Sources of the models side: things records (data/things/{building,module,prop}, 
   plus module-level regexes in bake/ (frame_land WALL_TOP_WORDS, battlements NAME and YARD, side_bodies WALL_WORDS, side_compose WORD_KINDS,
   story STORY_WORDS, water_verdict DOCK_WORDS ...). The same idea ("wall top", "tower") is therefore recognised with 4 to 5 different regexes
   (see part E, "Drift"). FEAT.274 (words-first look resolver, open) is the ticket that would make it one order.
-- Layers, strongest first: user's overlay > hand layers (data/overlays/*_hand.json, layout_hand.json) > readings (data/overlays/readings*.json,
+- Layers, strongest first: hand layers (data/overlays/*_hand.json, layout_hand.json) > readings (data/overlays/readings*.json,
   paid reads, ADR 0008/0047) > rules (words, flags; ADR 0120: MMapper flags are game facts) > land/terrain default.
 - Hand keys that name a kind (layout_hand.json `rooms` entry unless noted; counts from the file today):
   `side_kinds` (10 rooms: parapet x10 lines, ruin_wall x3, open_water x3, cliff, low_wall), `boundaries` (63 rooms: none/stone/rock), `door_looks` (6),
@@ -298,8 +298,8 @@ name and date), reason, author. `GemSchema.gem_fault()` holds every row. ADR 008
 a whole generated block on a pad (the Wolf's Gate). ADR 0093: a summit room that is a landmark building is drawn inside that building's model
 (Durin's Tower, FIX.627). ADR 0131: read both rooms' words and the door name before drawing a way in.
 
-**Build.** One model or several parts. Default for a compact building: one Meshy model (stylised, hand-painted, triangle cap by complexity,
-ADR 0077/0078, reuse first ADR 0058; a model that needs rescaling counts as new, ADR 0111). For a LARGE open-world place: parts inside one icon
+**Build.** One model or several parts. Default for a compact building: one Meshy model (close to reality, muted and worn, triangle cap by complexity,
+ADR 0454/0078, reuse first ADR 0058; a model that needs rescaling counts as new, ADR 0111). For a LARGE open-world place: parts inside one icon
 (ADR 0088, model-process.md "Big places: build from parts"): each major building (keep, gatehouse, tower) its own picture and model; straight walls from
 a wall kit (`bake/sockets/curtain_walls.py`: kits grey-castle, numenorean-ashlar; towers, gate, stairs, broken runs, laid by the bake from the gem row's
 `curtain`); the best quality goes to the face the player stands before (gate/entrance); one part tried first. Composed gems (a palisade ring

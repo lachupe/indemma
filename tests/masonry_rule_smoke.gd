@@ -50,13 +50,26 @@ func run() -> void:
 	check_cut_in_rock()
 	check_halls_and_ways()
 	check_drawer()
+	check_hollow()
 	print("Masonry rule smoke: " + ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
 
 func drawn(kit: String, terrain: String, name: String, sky: String = "underground", hewn: bool = false, family: String = "worked",
-		description: String = "", look: String = "") -> String:
-	var got: Dictionary = MasonryRule.drawer({"hewn": hewn}, terrain, name, description, sky == "underground", kit, family, look)
+		description: String = "", look: String = "", up_a_tree: bool = false) -> String:
+	var got: Dictionary = MasonryRule.drawer({"hewn": hewn}, terrain, name, description, sky == "underground", up_a_tree, kit, family, look)
 	return "built" if str(got["drawer"]) == MasonryRule.BUILDER else str(got["finish"])
+
+func check_hollow() -> void:
+	var cases: Array = TypedRead.arr(TypedRead.dict_of(JsonFile.read("res://tests/fixtures/parity/room_hollow.json")), "cases")
+	check(not cases.is_empty(), "The hollow fixture has cases")
+	for raw: Variant in cases:
+		var case: Dictionary = TypedRead.dict_of(raw)
+		var terrain: String = TypedRead.text(case, "terrain")
+		var sky: String = TypedRead.text(case, "sky")
+		var up_a_tree: bool = bool(case["up_a_tree"])
+		var hollow: bool = bool(case["hollow"])
+		check(CaveRule.hollow(terrain, sky, up_a_tree) == hollow, "Hollow or built, as the bake answers it: %s" % [case])
+		check((CaveRule.default_family(terrain, sky, up_a_tree) == "natural") == hollow, "A hollow is natural unless said: %s" % [case])
 
 func check_drawer() -> void:
 	check(drawn("", "INDOORS", "Prancing Pony Inn") == "built", "A kitless indoor room is not rock by itself (the Prancing Pony)")
@@ -105,6 +118,13 @@ func check_drawer() -> void:
 		"A roofed cavern or tunnel defaults to worked masonry")
 	check(CaveRule.default_family("CAVERN", "underground") == "natural" and CaveRule.default_family("TUNNEL", "underground") == "natural",
 		"An underground cavern or tunnel defaults to natural masonry")
+	for sky: String in ["open", "roofed", "underground"]:
+		check(drawn("", "TUNNEL", "Confusion of Webs", sky, false, "natural", "", "", true) == "natural", "A tunnel up a tree is hollow under any sky: " + sky)
+		check(drawn("mannish", "CAVERN", "Webbed Platform", sky, false, "worked", "", "", true) == "natural",
+			"A cavern up a tree is no house, whatever kit its walls would wear: " + sky)
+		check(CaveRule.default_family("TUNNEL", sky, true) == "natural", "A tunnel up a tree defaults to natural masonry: " + sky)
+	check(drawn("mannish", "INDOORS", "A Flet", "roofed", false, "worked", "", "", true) == "built", "A house up a tree stays a house")
+	check(drawn("", "FOREST", "On top of the Highest Tree", "open", false, "worked", "", "", true) == "built", "A wood up a tree is no hollow")
 
 ## FIX.816: rock cut by hand in a tunnel or a cavern (cut_in_rock(); decided by Fable, 2026-12-03, call B).
 func check_cut_in_rock() -> void:

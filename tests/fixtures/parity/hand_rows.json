@@ -122,6 +122,36 @@
     "role": "centre"
    },
    "ok": true
+  },
+  {
+   "value": {
+    "piece": "pier",
+    "at": [
+     0,
+     0
+    ],
+    "over_water": -0.5
+   },
+   "ok": true
+  },
+  {
+   "value": {
+    "piece": "pier",
+    "over_water": 1
+   },
+   "ok": false
+  },
+  {
+   "value": {
+    "piece": "pier",
+    "at": [
+     0,
+     0
+    ],
+    "over_water": 1,
+    "rise": 1
+   },
+   "ok": false
   }
  ],
  "curtain_fault": [
@@ -206,9 +236,330 @@
     ]
    },
    "fault": "curtain bare is not a list of corners (ne, nw, se, sw) without a tower"
+  },
+  {
+   "value": {
+    "kit": "grey-castle",
+    "height": 4,
+    "ring": {
+     "outline": [
+      [
+       -10,
+       10
+      ],
+      [
+       10,
+       10
+      ],
+      [
+       10,
+       -10
+      ],
+      [
+       -10,
+       -10
+      ]
+     ],
+     "towers": [
+      [
+       0,
+       "north"
+      ]
+     ],
+     "closed": [
+      [
+       -2,
+       -2,
+       2,
+       2
+      ]
+     ]
+    }
+   },
+   "fault": ""
+  },
+  {
+   "value": {
+    "kit": "grey-castle",
+    "height": 4,
+    "ring": {
+     "outline": [
+      [
+       -10,
+       -10
+      ],
+      [
+       10,
+       -10
+      ],
+      [
+       10,
+       10
+      ],
+      [
+       -10,
+       10
+      ]
+     ],
+     "towers": [
+      [
+       0,
+       "north"
+      ]
+     ],
+     "closed": [
+      [
+       -2,
+       -2,
+       2,
+       2
+      ]
+     ]
+    }
+   },
+   "fault": "curtain ring outline is not clockwise"
+  },
+  {
+   "value": {
+    "kit": "grey-castle",
+    "height": 4,
+    "ring": {
+     "outline": [
+      [
+       -10,
+       10
+      ],
+      [
+       10,
+       10
+      ],
+      [
+       10,
+       -10
+      ]
+     ],
+     "towers": [
+      [
+       0,
+       "north"
+      ]
+     ],
+     "closed": [
+      [
+       -2,
+       -2,
+       2,
+       2
+      ]
+     ]
+    }
+   },
+   "fault": "curtain ring needs an outline of points"
+  },
+  {
+   "value": {
+    "kit": "grey-castle",
+    "height": 4,
+    "ring": {
+     "outline": [
+      [
+       -9,
+       9
+      ],
+      [
+       10,
+       10
+      ],
+      [
+       10,
+       -10
+      ],
+      [
+       -10,
+       -10
+      ]
+     ],
+     "towers": [
+      [
+       0,
+       "north"
+      ]
+     ],
+     "closed": [
+      [
+       -2,
+       -2,
+       2,
+       2
+      ]
+     ]
+    }
+   },
+   "fault": "curtain ring outline has a side off the axes"
+  },
+  {
+   "value": {
+    "kit": "grey-castle",
+    "height": 4,
+    "ring": {
+     "outline": [
+      [
+       -10,
+       10
+      ],
+      [
+       10,
+       10
+      ],
+      [
+       10,
+       -10
+      ],
+      [
+       -10,
+       -10
+      ]
+     ],
+     "towers": [
+      [
+       4,
+       "north"
+      ]
+     ],
+     "closed": [
+      [
+       -2,
+       -2,
+       2,
+       2
+      ]
+     ]
+    }
+   },
+   "fault": "curtain ring towers is not a list of [corner, side]"
+  },
+  {
+   "value": {
+    "kit": "grey-castle",
+    "height": 4,
+    "ring": {
+     "outline": [
+      [
+       -10,
+       10
+      ],
+      [
+       10,
+       10
+      ],
+      [
+       10,
+       -10
+      ],
+      [
+       -10,
+       -10
+      ]
+     ],
+     "towers": [
+      [
+       0,
+       "up"
+      ]
+     ],
+     "closed": [
+      [
+       -2,
+       -2,
+       2,
+       2
+      ]
+     ]
+    }
+   },
+   "fault": "curtain ring towers is not a list of [corner, side]"
+  },
+  {
+   "value": {
+    "kit": "grey-castle",
+    "height": 4,
+    "ring": {
+     "outline": [
+      [
+       -10,
+       10
+      ],
+      [
+       10,
+       10
+      ],
+      [
+       10,
+       -10
+      ],
+      [
+       -10,
+       -10
+      ]
+     ],
+     "towers": [
+      [
+       0,
+       "north"
+      ]
+     ],
+     "closed": [
+      [
+       2,
+       0,
+       1,
+       1
+      ]
+     ]
+    }
+   },
+   "fault": "curtain ring closed is not a list of [west, south, east, north]"
+  },
+  {
+   "value": {
+    "kit": "grey-castle",
+    "height": 4,
+    "ring": {
+     "towers": [
+      [
+       0,
+       "north"
+      ]
+     ],
+     "closed": [
+      [
+       -2,
+       -2,
+       2,
+       2
+      ]
+     ]
+    }
+   },
+   "fault": "curtain ring needs an outline of points"
   }
  ],
  "ditch_fault": [
+  {
+   "value": {
+    "width": 2.0,
+    "depth": 1.0
+   },
+   "fault": ""
+  },
+  {
+   "value": {
+    "side": [],
+    "width": 2.0,
+    "depth": 1.0
+   },
+   "fault": "ditch is not {side, width, depth}"
+  },
   {
    "value": {
     "side": "north",
@@ -429,6 +780,532 @@
     "colour": "red"
    },
    "ok": false
+  }
+ ],
+ "waterway_fault": [
+  {
+   "value": {
+    "waterway": {
+     "inlet": "mume:1",
+     "outlet": "mume:2",
+     "width": 5.2,
+     "path": [
+      [
+       24,
+       0
+      ],
+      [
+       16,
+       0
+      ],
+      [
+       0,
+       0
+      ],
+      [
+       -16,
+       0
+      ],
+      [
+       -24,
+       0
+      ]
+     ],
+     "openings": [
+      {
+       "vertex": 1,
+       "side": "east",
+       "crown": 3.5,
+       "portal": "mume:1"
+      },
+      {
+       "vertex": 3,
+       "side": "west",
+       "crown": 2.7
+      }
+     ]
+    }
+   },
+   "fault": ""
+  },
+  {
+   "value": {
+    "waterway": {
+     "inlet": "mume:1",
+     "outlet": "mume:2",
+     "width": 0,
+     "path": [
+      [
+       24,
+       0
+      ],
+      [
+       16,
+       0
+      ],
+      [
+       0,
+       0
+      ],
+      [
+       -16,
+       0
+      ],
+      [
+       -24,
+       0
+      ]
+     ],
+     "openings": [
+      {
+       "vertex": 1,
+       "side": "east",
+       "crown": 3.5,
+       "portal": "mume:1"
+      },
+      {
+       "vertex": 3,
+       "side": "west",
+       "crown": 2.7
+      }
+     ]
+    }
+   },
+   "fault": "waterway needs a positive width and unturned bed"
+  },
+  {
+   "value": {
+    "waterway": {
+     "inlet": "mume:1",
+     "outlet": "mume:2",
+     "width": 5.2,
+     "path": [
+      [
+       24,
+       0
+      ],
+      [
+       16,
+       0
+      ],
+      [
+       0,
+       0
+      ],
+      [
+       -16,
+       0
+      ],
+      [
+       -24,
+       0
+      ]
+     ],
+     "openings": [
+      {
+       "vertex": 1,
+       "side": "east",
+       "crown": 3.5,
+       "portal": "mume:1"
+      },
+      {
+       "vertex": 3,
+       "side": "west",
+       "crown": 2.7
+      }
+     ]
+    },
+    "turn": 90
+   },
+   "fault": "waterway needs a positive width and unturned bed"
+  },
+  {
+   "value": {
+    "waterway": {
+     "inlet": "mume:1",
+     "width": 5.2,
+     "path": [
+      [
+       24,
+       0
+      ],
+      [
+       16,
+       0
+      ],
+      [
+       0,
+       0
+      ],
+      [
+       -16,
+       0
+      ],
+      [
+       -24,
+       0
+      ]
+     ],
+     "openings": [
+      {
+       "vertex": 1,
+       "side": "east",
+       "crown": 3.5,
+       "portal": "mume:1"
+      },
+      {
+       "vertex": 3,
+       "side": "west",
+       "crown": 2.7
+      }
+     ]
+    }
+   },
+   "fault": "waterway needs two ends"
+  },
+  {
+   "value": {
+    "waterway": {
+     "inlet": "mume:1",
+     "outlet": "mume:2",
+     "width": 5.2,
+     "path": [
+      [
+       0,
+       0
+      ],
+      [
+       0,
+       0
+      ],
+      [
+       1,
+       0
+      ],
+      [
+       2,
+       0
+      ]
+     ],
+     "openings": [
+      {
+       "vertex": 1,
+       "side": "east",
+       "crown": 3.5,
+       "portal": "mume:1"
+      },
+      {
+       "vertex": 3,
+       "side": "west",
+       "crown": 2.7
+      }
+     ]
+    }
+   },
+   "fault": "invalid waterway path"
+  },
+  {
+   "value": {
+    "waterway": {
+     "inlet": "mume:1",
+     "outlet": "mume:2",
+     "width": 5.2,
+     "path": [
+      [
+       24,
+       0
+      ],
+      [
+       16,
+       0
+      ],
+      [
+       0,
+       0
+      ],
+      [
+       -16,
+       0
+      ],
+      [
+       -24,
+       0
+      ]
+     ],
+     "openings": []
+    }
+   },
+   "fault": "waterway needs two openings"
+  },
+  {
+   "value": {
+    "waterway": {
+     "inlet": "mume:1",
+     "outlet": "mume:2",
+     "width": 5.2,
+     "path": [
+      [
+       24,
+       0
+      ],
+      [
+       16,
+       0
+      ],
+      [
+       0,
+       0
+      ],
+      [
+       -16,
+       0
+      ],
+      [
+       -24,
+       0
+      ]
+     ],
+     "openings": [
+      {
+       "vertex": 3,
+       "side": "west",
+       "crown": 2.7
+      },
+      {
+       "vertex": 1,
+       "side": "east",
+       "crown": 3.5,
+       "portal": "mume:1"
+      }
+     ]
+    }
+   },
+   "fault": "invalid waterway opening positions"
+  },
+  {
+   "value": {
+    "waterway": {
+     "inlet": "mume:1",
+     "outlet": "mume:2",
+     "width": 5.2,
+     "path": [
+      [
+       24,
+       0
+      ],
+      [
+       16,
+       0
+      ],
+      [
+       0,
+       0
+      ],
+      [
+       -16,
+       0
+      ],
+      [
+       -24,
+       0
+      ]
+     ],
+     "openings": [
+      {
+       "vertex": 1,
+       "side": "east",
+       "crown": 3.5,
+       "portal": "mume:1"
+      },
+      {
+       "vertex": 4,
+       "side": "west",
+       "crown": 2.7
+      }
+     ]
+    }
+   },
+   "fault": "invalid waterway opening positions"
+  },
+  {
+   "value": {
+    "waterway": {
+     "inlet": "mume:1",
+     "outlet": "mume:2",
+     "width": 5.2,
+     "path": [
+      [
+       24,
+       0
+      ],
+      [
+       16,
+       0
+      ],
+      [
+       0,
+       0
+      ],
+      [
+       -16,
+       0
+      ],
+      [
+       -24,
+       0
+      ]
+     ],
+     "openings": [
+      {
+       "vertex": 1.5,
+       "side": "east",
+       "crown": 3.5,
+       "portal": "mume:1"
+      },
+      {
+       "vertex": 3,
+       "side": "west",
+       "crown": 2.7
+      }
+     ]
+    }
+   },
+   "fault": "invalid waterway opening positions"
+  },
+  {
+   "value": {
+    "waterway": {
+     "inlet": "mume:1",
+     "outlet": "mume:2",
+     "width": 5.2,
+     "path": [
+      [
+       24,
+       0
+      ],
+      [
+       16,
+       0
+      ],
+      [
+       0,
+       0
+      ],
+      [
+       -16,
+       0
+      ],
+      [
+       -24,
+       0
+      ]
+     ],
+     "openings": [
+      {
+       "vertex": 1,
+       "side": "up",
+       "crown": 3.5,
+       "portal": "mume:1"
+      },
+      {
+       "vertex": 3,
+       "side": "west",
+       "crown": 2.7
+      }
+     ]
+    }
+   },
+   "fault": "waterway opening needs a side and a crown"
+  },
+  {
+   "value": {
+    "waterway": {
+     "inlet": "mume:1",
+     "outlet": "mume:2",
+     "width": 5.2,
+     "path": [
+      [
+       24,
+       0
+      ],
+      [
+       16,
+       0
+      ],
+      [
+       0,
+       0
+      ],
+      [
+       -16,
+       0
+      ],
+      [
+       -24,
+       0
+      ]
+     ],
+     "openings": [
+      {
+       "vertex": 1,
+       "side": "east",
+       "crown": 0,
+       "portal": "mume:1"
+      },
+      {
+       "vertex": 3,
+       "side": "west",
+       "crown": 2.7
+      }
+     ]
+    }
+   },
+   "fault": "waterway opening needs a side and a crown"
+  },
+  {
+   "value": {
+    "waterway": {
+     "inlet": "mume:1",
+     "outlet": "mume:2",
+     "width": 5.2,
+     "path": [
+      [
+       24,
+       0
+      ],
+      [
+       16,
+       0
+      ],
+      [
+       0,
+       0
+      ],
+      [
+       -16,
+       0
+      ],
+      [
+       -24,
+       0
+      ]
+     ],
+     "openings": [
+      {
+       "vertex": 1,
+       "side": "east",
+       "crown": 3.5,
+       "portal": ""
+      },
+      {
+       "vertex": 3,
+       "side": "west",
+       "crown": 2.7
+      }
+     ]
+    }
+   },
+   "fault": "waterway opening portal is not a room"
   }
  ]
 }

@@ -46,6 +46,7 @@ from __future__ import annotations
 import math
 
 from bake.shared import exit_rule
+from bake.shared import course_heights
 from bake.sockets import bed_outline
 from bake.inputs.ditch_spec import BEARING, ditch_fault, ditch_sides
 from bake.shared.surface_math import rim_radius
@@ -491,14 +492,74 @@ def bed_points(row, shape, west, north, per):
     j1 = min(int(math.ceil(((north + 0.5) - (cy - reach) / CELL) * per - 0.5)) + 1, rows_n)
     if i1 <= i0 or j1 <= j0:
         return None
-    jj, ii = np.mgrid[j0:j1, i0:i1]
-    x = ((ii + 0.5) / per + (west - 0.5)) * CELL - cx
-    y = ((north + 0.5) - (jj + 0.5) / per) * CELL - cy
-    a = math.radians(float(row.get("turn", 0.0)))
-    c, s = math.cos(a), math.sin(a)
-    ex, ey = c * x + s * y, -s * x + c * y
+    ex, ey = own_axes(row, *np.mgrid[j0:j1, i0:i1], west, north, per)
     inside = held_part(row, ex, ey, hx, hy)
     return j0, i0, inside, inside & ditch_part(row, ex, ey)
+
+
+def own_axes(row, jj, ii, west, north, per):
+    """The points (rows `jj`, columns `ii`) of a fine grid (bed_points()) in socket row `row`'s own frame: (east, north) units from its middle."""
+    x = ((ii + 0.5) / per + (west - 0.5)) * CELL - float(row["centre"][0]) * CELL
+    y = ((north + 0.5) - (jj + 0.5) / per) * CELL - float(row["centre"][1]) * CELL
+    a = math.radians(float(row.get("turn", 0.0)))
+    c, s = math.cos(a), math.sin(a)
+    return c * x + s * y, -s * x + c * y
+
+
+def ring_lines(row, inset):
+    """{side: how far from its middle, in units of its own size, the ring of gem `row` stands on that side}: `inset` in from the edge, and on
+    the inner lip of its `ditch` where one runs before the side. The lip is where the drawn land starts down: one point of the fine grid in
+    from the first point the ditch digs, so the ring and its ditch come from one row."""
+    import numpy as np
+    east, north = (float(v) / 2.0 - inset for v in row["size"])
+    lines = {"east": east, "west": east, "north": north, "south": north}
+    ditch = row.get("ditch")
+    if not ditch or ditch_fault(ditch):
+        return lines
+    reach = int(math.ceil(math.hypot(*(float(v) for v in row["half"])) / CELL)) + 1
+    left, top = int(math.floor(float(row["centre"][0]))) - reach, int(math.floor(float(row["centre"][1]))) + reach + 1
+    points = (2 * reach + 2) * grid.FINE
+    ex, ey = own_axes(row, *np.mgrid[0:points, 0:points], left, top, grid.FINE)
+    held = held_part(row, ex, ey, *(float(v) - BED_HOLD_MARGIN for v in row["half"]))
+    a = math.radians(float(row.get("turn", 0.0)))
+    step = CELL / grid.FINE * (abs(math.cos(a)) + abs(math.sin(a)))
+    for side in ditch_sides(ditch):
+        dug = held & ditch_strip(row, side, ex, ey)
+        if dug.any():
+            lines[side] = min(lines[side], (float(open_along(side, ex, ey)[dug].min()) - step) / float(row.get("scale") or 1.0))
+    return lines
+
+
+def hedge_line(row):
+    """What the game reads of a gem's hedge (`enclosure`): `lines`, where it stands on each side (ring_lines()), and `thick`, how thick it is."""
+    ring = row["enclosure"]
+    lines = ring_lines(row, float(ring["inset"]))
+    height = float(ring.get("height") or course_heights.height_of("hedge"))
+    return {"lines": {side: round(at, 4) for side, at in lines.items()}, "thick": round(course_heights.hedge_width(height), 4)}
+
+
+def settlement_faults(row, records):
+    """The faults (R12) of a settlement's parts (`row` with its `enclosure` as the game reads it): the town inside the hedge is its own houses,
+    so each part belongs to a gate. None stands inside the hedge, and each reaches the hedge's line where a gate opens it."""
+    ring, out = row["enclosure"], []
+    for n, part in enumerate(row.get("parts") or ()):
+        record = records.get(part["piece"]) or {}
+        k, turn = float(part.get("scale") or 1.0), math.radians(float(part.get("turn") or 0.0))
+        wide, deep = (float(record.get(side) or 0.0) * k / 2.0 for side in ("width", "depth"))
+        reach = (abs(wide * math.cos(turn)) + abs(deep * math.sin(turn)), abs(wide * math.sin(turn)) + abs(deep * math.cos(turn)))
+        east, north = (float(v) for v in part["at"])
+        if -ring["lines"]["west"] + NEAR < east < ring["lines"]["east"] - NEAR and -ring["lines"]["south"] + NEAR < north < ring["lines"]["north"] - NEAR:
+            out.append(fault("R12", None, "part %d %s stands inside the settlement's hedge" % (n, part["piece"])))
+            continue
+        met = False
+        for gate in ring["gates"]:
+            across = gate["side"] in ("east", "west")
+            out_at, along, far, wide_at = (east, north, *reach) if across else (north, east, *reversed(reach))
+            line = ring["lines"][gate["side"]] * (1 if gate["side"] in ("east", "north") else -1)
+            met = met or (abs(out_at - line) <= far + FLOOR_TOL and abs(along - gate["offset"]) <= wide_at)
+        if not met:
+            out.append(fault("R12", None, "part %d %s meets no gate of the settlement's hedge" % (n, part["piece"])))
+    return out
 
 
 def ditch_part(row, ex, ey):
@@ -513,14 +574,20 @@ def ditch_part(row, ex, ey):
         return np.zeros(np.shape(ex), bool)
     mask = np.zeros(np.shape(ex), bool)
     for side in ditch_sides(ditch):
-        edge = float(row["half"][0 if side in ("east", "west") else 1]) - BED_HOLD_MARGIN
-        part = open_along(side, ex, ey) >= edge - float(ditch["width"])
-        along = ey if side in ("east", "west") else ex
-        for gap in ditch.get("gaps", ()):
-            if gap[0] == side:
-                part &= ~((along >= float(gap[1])) & (along <= float(gap[2])))
-        mask |= part
+        mask |= ditch_strip(row, side, ex, ey)
     return mask
+
+
+def ditch_strip(row, side, ex, ey):
+    """ditch_part() of one side of the row's ditch."""
+    ditch = row["ditch"]
+    edge = float(row["half"][0 if side in ("east", "west") else 1]) - BED_HOLD_MARGIN
+    part = open_along(side, ex, ey) >= edge - float(ditch["width"])
+    along = ey if side in ("east", "west") else ex
+    for gap in ditch.get("gaps", ()):
+        if gap[0] == side:
+            part &= ~((along >= float(gap[1])) & (along <= float(gap[2])))
+    return part
 
 
 def held_box(row):

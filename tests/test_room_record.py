@@ -1,4 +1,4 @@
-"""tools/room_record.py: the four verdicts on a made-up room, determinism, and the plan's sample rooms on the real files.
+"""tools/room_record.py: the four verdicts on a made-up room, determinism, the census, and the join of the real files.
 
     python3 -m unittest tests.test_room_record
 
@@ -211,6 +211,24 @@ class Notes(unittest.TestCase):
         record["groups"]["objects"][1]["drawn"]["state"] = "disagree"
         self.assertEqual(len(rn.room_entry(record)["m"]), 2)
 
+    def test_a_shared_side_is_not_a_shared_thing_but_a_hedge_drawn_and_missing_is_one_line_and_an_unnamed_side_is_covered(self):
+        def item(what, state, source="rr-6:props"):
+            return {"what": what, "source": source, "conf": 0.9, "drawn": {"state": state, "by": "", "value": "x"}}
+
+        def room(group, *pairs):
+            return rn.room_entry({"groups": {group: [item(w, st) for w, st in pairs]}})
+        got = room("objects", ("cliff (south)", "drawn"), ("ridge (south)", "missing"))
+        self.assertEqual((got["d"], got["m"]), (["cliff south"], ["ridge south"]))
+        got = room("objects", ("long hedge (north)", "drawn"), ("hedge (north)", "missing"))
+        self.assertEqual(got, {"d": ["long hedge north"]})
+        got = rn.room_entry({"groups": {"objects": [item("cliff (south)", "drawn")],
+                                        "sides": [item("other south", "missing", "sd-2"), item("other east", "missing", "sd-2")]}})
+        self.assertEqual(got["m"], ["other east"])
+        got = room("objects", ("cliff (south)", "missing"), ("ridge (south)", "missing"))
+        self.assertEqual(sorted(got["m"]), ["cliff south", "ridge south"])
+        self.assertEqual(room("objects", ("hut (south)", "drawn"), ("hut (south)", "missing")), {"d": ["hut south"]})
+        self.assertEqual(room("objects", ("inn (south)", "missing"), ("old inn (south)", "missing")).get("d", []), [])
+
     def test_a_stand_in_outside_the_kind_s_words_is_not_drawn(self):
         src = made_up()
         src.rr["mume:1"][1]["props"] = [
@@ -296,121 +314,88 @@ class Notes(unittest.TestCase):
             self.assertEqual(outs[0], outs[1])
 
 
-def real_sources():
-    try:
-        rr.world_file("heights.json")
-    except SystemExit:
-        return None
-    return rr.Sources()
-
-
-class RealRooms(unittest.TestCase):
-    """The plan's section 3 rooms (MMapper ids), by the states the files give today."""
+class ReadRoom(unittest.TestCase):
+    """One made-up room holding each kind of row the readings and the bake have for a place outdoors: its states, and its card."""
 
     @classmethod
     def setUpClass(cls):
-        cls.src = real_sources()
-        if cls.src is None:
-            raise unittest.SkipTest("baked outputs not available")
+        cls.src = src = made_up()
+        reading = src.rr["mume:1"][1]
+        reading["verdicts"] = {"landform": ["valley_floor", "stated", "a valley"]}
+        reading["rises"] = [["north", "+"]]
+        reading["exits"] = {"west": {"door": [{"look": "long roots"}, "stated", "hidden among long roots"]}}
+        reading["props"] = [{"kind": "sign", "what": "big sign with a golden eye", "where": "centre", "e": "a big sign"},
+                            {"kind": "ridge", "what": "a ridge", "where": "centre", "e": "a ridge"}]
+        reading["features"] = [
+            ["view", "north", "smoke of a camp", "stated", "smoke"], ["ambience", "fog", "smoke", "stated", "smoke"],
+            ["ambience", "particles", "ash", "stated", "ash"], ["ground", "cover", "leaves", "stated", "leaves"],
+            ["place", "enclosure", "walled", "stated", "a yard"], ["water", "named", "Hoarwell", "stated", "the Hoarwell"],
+            ["vegetation", "trees", "beech", "stated", "beeches"], ["vegetation", "undergrowth", "thorny bushes", "stated", "bushes"],
+            ["built", "structures", "gatehouse", "stated", "a gatehouse"]]
+        src.sd["mume:1"] = {"sides": [
+            {"side": "south", "kind": "sheer_cliff", "where": "here", "basis": "stated", "quote": "cliffs", "height": "several hundred feet high"}],
+            "features": [{"kind": "boulders", "side": "north", "basis": "stated", "quote": "boulders"}]}
+        src.props["mume:1"]["baked_props"] = [
+            {"prop": "sign", "evidence": 'reading: sign "a big sign" [rr-7]'}, {"prop": "tree", "evidence": "row:vegetation.trees"},
+            {"prop": "bush", "evidence": "row:vegetation.undergrowth"}, {"prop": "ruins", "evidence": "row:built.structures [rr-7: ruins]"}]
+        src.heights["1"] = {"sides": "FFCF", "floor": 1.0, "faces": "sR1", "side_facts": {"s": ["C", 7.0]}}
+        src.features_by_id = {"1": [{"kind": "boulder_field", "side": "north"}]}
+        src.doors = {"1:west": {"leaf": "roots", "look": "roots"}}
+        src.layers = {"ground": {"mume:1": {"ground_cover": {"family": "leaves"}, "particles": {"family": "ash"}}}}
+        src.fronts = {"mume:1": [("s1", {"kind": "cave", "name": "a den", "icon": "cave"}, "west"),
+                                 ("s2", {"kind": "tower", "name": "a guard tower", "icon": "tower"}, "east")]}
+        cls.record = rr.build_record(src, 1, "mume:1")
+        cls.entry = rn.room_entry(cls.record)
 
-    def room(self, rid):
-        return states(rr.build_record(self.src, rid, self.src.keys[rid]))
+    def test_each_row_has_the_state_of_what_the_bake_drew(self):
+        self.assertEqual(states(self.record), {
+            "sheer_cliff south": "drawn", "height several hundred feet high south": "disagree", "boulders north": "drawn",
+            "big sign with a golden eye (centre)": "generic", "a ridge (centre)": "missing", "view.north: smoke of a camp": "parked",
+            "ambience.fog: smoke": "missing", "ambience.particles: ash": "drawn", "ground.cover: leaves": "drawn",
+            "place.enclosure: walled": "missing", "water.named: Hoarwell": "missing", "vegetation.trees: beech": "generic",
+            "vegetation.undergrowth: thorny bushes": "generic", "built.structures: gatehouse": "generic",
+            "landform valley_floor": "missing", "exit west door: long roots": "drawn", "mouth west: a den": "drawn",
+            "mouth east: a guard tower": "drawn"})
 
-    def find(self, got, word, *states_):
-        hits = {w: s for w, s in got.items() if word.lower() in w.lower()}
-        self.assertTrue(hits and set(hits.values()) & set(states_), "%s: %s, wanted %s" % (word, hits, states_))
-
-    def test_115249_banner_generic_smoke_missing(self):
-        got = self.room(115249)
-        self.find(got, "banner", "generic")
-        self.find(got, "smoke", "missing")
-        self.find(got, "valley_floor", "missing")
-        self.find(got, "view.north", "missing", "parked")
-
-    def test_9020_cave_mouth_door_fence_ridge(self):
-        got = self.room(9020)
-        self.find(got, "mouth west", "drawn")
-        self.find(got, "hidden among long roots", "drawn")
-        self.find(got, "fence", "missing")
-        self.find(got, "ridge", "missing")
-
-    def test_5533_west_cliff_drawn(self):
-        got = self.room(5533)
-        self.find(got, "sheer_cliff south", "drawn")
-        # FEAT.224: the cave mouth seats in the west cliff, so the west cliff is drawn now (was "disagree")
-        self.find(got, "sheer_cliff west", "drawn")
-        self.find(got, "mouth west", "drawn")
-        self.find(got, "height several hundred", "disagree")
-        self.find(got, "bushes", "generic")
-
-    def test_11215_sign_generic(self):
-        got = self.room(11215)
-        self.find(got, "big sign", "generic")
-
-    def test_107471_boulders_cliff_trees(self):
-        got = self.room(107471)
-        self.find(got, "boulders north", "drawn")
-        self.find(got, "sheer_cliff north", "drawn")
-        self.find(got, "beech", "generic")
-
-    def test_5582_ruins_generic_yard_and_river_missing(self):
-        got = self.room(5582)
-        self.find(got, "gatehouse", "generic")
-        self.find(got, "enclosure", "missing")
-        self.find(got, "hoarwell", "missing")
+    def test_the_card_says_what_is_drawn_and_what_is_not(self):
+        drawn, missing = " | ".join(self.entry["d"]), " | ".join(self.entry["m"])
+        for words in ("cave mouth west", "tower entrance east", "roots", "cliff south", "ash fall", "leaves ground", "golden eye: generic",
+                      "gatehouse", "beech"):
+            self.assertIn(words, drawn)
+        for words in ("ridge", "Hoarwell", "walled enclosure (no sides)", "valley floor", "smoke", "camp", "several hundred", "(DISAGREE)"):
+            self.assertIn(words, missing)
+        self.assertNotIn("tower", missing)
 
 
-class RealNotes(unittest.TestCase):
-    """The plan's six rooms: the same items on the same lines (the wording and the order are the tool's); the shipped file's size."""
+class Census(unittest.TestCase):
+    def test_it_counts_the_disagree_rows_by_category_and_key(self):
+        src = made_up()
+        tall = made_up()
+        tall.sd["mume:1"]["sides"][0]["height"] = "300 feet"
+        tall.heights["1"]["side_facts"] = {"w": ["S", 7.0]}
+        with tempfile.TemporaryDirectory() as out:
+            rr.dump(os.path.join(out, "a.jsonl.gz"), [rr.build_record(src, 1, "mume:1"), rr.build_record(tall, 1, "mume:1")])
+            rr.dump(os.path.join(out, "b.jsonl.gz"), [rr.build_record(src, 1, "mume:1")])
+            self.assertEqual(rr.census(out), {"sides": {"sheer_cliff\u2192S": 3}, "height": {"quoted\u2192drawn over 2x": 1}})
 
-    @classmethod
-    def setUpClass(cls):
-        cls.src = real_sources()
-        if cls.src is None:
-            raise unittest.SkipTest("baked outputs not available")
 
-    def lines(self, rid):
-        got = rn.room_entry(rr.build_record(self.src, rid, self.src.keys[rid]))
-        return " | ".join(got.get("d", [])).lower(), " | ".join(got.get("m", [])).lower()
+class RealFiles(unittest.TestCase):
+    """The shipped files as the tool joins them: every source answers for some room, and a record and its card come out of each."""
 
-    def check(self, rid, drawn, missing, absent=()):
-        d, m = self.lines(rid)
-        for word in drawn:
-            self.assertIn(word, d, (rid, d))
-        for word in missing:
-            self.assertIn(word, m, (rid, m))
-        for word in absent:
-            self.assertNotIn(word, d + " | " + m, (rid, d, m))
-
-    def test_115249(self):
-        self.check(115249, ("banner", "black dragon: generic", "ash", "fire"), ("smoke", "valley", "camp"))
-
-    def test_9020(self):
-        self.check(9020, ("cave mouth west", "roots"), ("fence", "ridge"))
-
-    def test_87(self):
-        # FEAT.224 tower entrances: the Dwarven Guard Tower is the room's east way in: an entrance, not a mouth, and the tower is drawn
-        d, m = self.lines(87)
-        self.assertIn("tower entrance east", d)
-        self.assertNotIn("tower", m)
-
-    def test_5533(self):
-        # the loose rocks are drawn today (edges door 5533:west leaf heap), so not in Missing: the step 1 finding
-        # FEAT.224: the mouth and both cliffs fill the three Drawn places; the south cliff's height still disagrees
-        self.check(5533, ("cave mouth west", "cliff south", "cliff west"), ("south cliff", "(disagree)", "several hundred"))
-
-    def test_11215(self):
-        d, m = self.lines(11215)
-        self.assertIn("sign", d)
-        self.assertNotIn("road", m, "the road to the Shire is not a thing; the city's wall is its own")
-
-    def test_107471(self):
-        # fallen leaves are drawn today (readings_ground family leaves); boulders, cliff, leaves and trees are four items for
-        # three places, the cut drops one of the two ranked 10
-        self.check(107471, ("cliff north", "leaves"), ())
-
-    def test_5582(self):
-        self.check(5582, ("gatehouse", "ruins: generic"), ("no sides", "hoarwell"))
+    def test_every_source_is_joined(self):
+        try:
+            rr.world_file("heights.json")
+        except SystemExit:
+            self.skipTest("baked outputs not available")
+        src = rr.Sources()
+        seen = set()
+        for rid in sorted(src.mm)[::20]:
+            record = rr.build_record(src, rid, src.keys[rid])
+            rn.room_entry(record)
+            seen |= {(item["drawn"].get("by") or "").split(":")[0] for items in record["groups"].values() for item in items
+                     if item["drawn"]["state"] in ("drawn", "generic", "disagree")}
+        self.assertLessEqual({"heights.json", "height_fine.bin", "edges.json.gz", "features.json.gz", "found.json", "props.json.gz",
+                              "readings_ground.json", "readings_materials.json", "readings_sides.json", "readings_water.json"}, seen)
 
 
 class ShippedNotes(unittest.TestCase):

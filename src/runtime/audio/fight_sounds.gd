@@ -66,11 +66,7 @@ func bind(combat: CombatDirector, char_vitals: CharVitals) -> void:
 	if char_vitals != null and char_vitals != vitals:
 		vitals = char_vitals
 		vitals.vitals_changed.connect(on_vitals)
-	var ids: Array[String] = []
-	for event: String in sounds.heard:
-		if EVENTS.any(func(root: String) -> bool: return event.begins_with(root)) and not ids.has(sounds.heard[event]):
-			ids.append(sounds.heard[event])
-	shots.warm(ids)
+	shots.warm(sounds.reactions.sounds_under(EVENTS))
 
 func ear() -> Vector3:
 	var listener: AudioListener3D = shots.engine.listener
@@ -133,10 +129,9 @@ func on_contact(event: Dictionary, attacker: EntityView, defender: EntityView, c
 	if on_you(event, defender):
 		blow_on_you = now()
 	var made: Array[ShotVoices.Shot] = contact_shots(event, attacker, defender)
-	if made.is_empty():
-		return
 	if catching_up:
-		burst.append(made)
+		if not made.is_empty():
+			burst.append(made)
 		return
 	for shot: ShotVoices.Shot in made:
 		shots.play(shot)
@@ -219,10 +214,9 @@ func contact_shots(event: Dictionary, attacker: EntityView, defender: EntityView
 			first = shot_on(PARRY if detail.is_empty() else PARRY + SoundCatalogue.PART + detail, involved)
 		"dodge":
 			first = shot_on(DODGE if detail.is_empty() else DODGE + SoundCatalogue.PART + detail, involved)
-	if first == null:
-		return out
-	first.place = place
-	out.append(first)
+	if first != null:
+		first.place = place
+		out.append(first)
 	var hard_hit: bool = outcome == "hit" and CombatBlows.hard_blow(event)
 	if hard_hit:
 		var effect: String = TypedRead.text(event, "effect")

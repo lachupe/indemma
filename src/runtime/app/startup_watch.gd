@@ -143,12 +143,14 @@ static func warm_groups(method: String) -> PackedStringArray:
 
 func begin_warmup() -> void:
 	if warmup.get_parent() == null:
-		warmup.materials_provider = WarmMaterials.of
 		ports.ui.add_node(warmup)
 	warmup.adopt_device()
 	warmup.raise_chunk()
 	warmup.feature_groups = warm_groups(RenderingServer.get_current_rendering_method())
 	warmup.features_compiled = ports.ui.lighting.feature_warm.see
+	warmup.materials_compiled = ports.ui.lighting.feature_warm.see
+	if ports.map.terrain != null:
+		ports.map.terrain.materials_unseen = ports.ui.lighting.feature_warm.unseen
 	warmup.begin()
 	startup.graphics_extra = warmup.graphics_extra()
 	startup.graphics_extra["scene_at_warmup"] = RenderSnapshot.scene_settings(ports.ui.lighting.environment, ports.ui.lighting.sun)
@@ -218,7 +220,7 @@ func finish_load(result: Dictionary) -> void:
 	FrameBudget.end(&"view.horizon")
 	var loaded_surface: WorldSurfaceScript = result.get("surface")
 	ports.map.set_world_surface(loaded_surface)
-	var fitting: WorldSurfaceScript = ports.map.world_surface() if ports.map.world_surface() != null and ports.map.world_surface().fits(ports.map.catalogue()) else null
+	var fitting: WorldSurfaceScript = ports.map.world_surface() if ports.map.world_surface() != null and MapBake.fits(ports.map.world_surface(), ports.map.catalogue()) else null
 	ports.map.terrain.take_pictures(TypedRead.dict(result, "land_pictures"))
 	FrameBudget.begin(&"view.terrain")
 	ports.map.terrain.configure(fitting, ports.map.window(), [ports.map.window().horizon.material, ports.map.horizon_view.material])
@@ -378,7 +380,7 @@ func watch_startup() -> void:
 	startup.poll()
 
 func mask_skipped() -> String:
-	if ports.map.world_surface() == null or not ports.map.world_surface().loaded or ports.map.catalogue() == null or not ports.map.world_surface().fits(ports.map.catalogue()):
+	if ports.map.world_surface() == null or not ports.map.world_surface().loaded or ports.map.catalogue() == null or not MapBake.fits(ports.map.world_surface(), ports.map.catalogue()):
 		return "no land under this map"
 	if ports.map.terrain.visible:
 		return "the land in view works its mask out as it is drawn"

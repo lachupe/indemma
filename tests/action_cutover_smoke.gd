@@ -259,7 +259,7 @@ func bashed() -> void:
 	check(by_key.size() == 1 and by_key[0].begins_with("bash") and notice.shown_text() == "Bashed: MUME runs it when the bash ends"
 		and bool(model.last_notice["sent"]) and bool(model.last_notice["held"]),
 		"a slot pressed while bashed sends once, and the line says what MUME will do: %s, %s" % [by_key, notice.shown_text()])
-	check(click(spells.buttons["armour"]) == ["cast 'armour'"] and click(skills.buttons["kick"]).size() == 1
+	check(click(spells.buttons[spells.place_named("armour")]) == ["cast 'armour'"] and click(skills.buttons[skills.place_named("kick")]).size() == 1
 		and not notice.shown_text().contains(ActionModel.AGAIN_WORDS), "by click as by key, one command a press, no 'press again'")
 	check(str(model.state_of(&"stand")["status"]) == "blocked" and bool(model.state_of(&"stand")["held"]), "Stand while bashed is held too")
 	check(click(bar.flee) == ["flee"], "a flee is sent while bashed: MUME keeps it")
@@ -268,10 +268,10 @@ func bashed() -> void:
 	say("Char.Vitals", {"bashed": false, "position": "sleeping"})
 	await settle(2)
 	clock_now += 5.0
-	check(click(spells.buttons["armour"]).is_empty() and notice.shown_text() == "In your dreams, or what?" + ActionModel.AGAIN_WORDS,
+	check(click(spells.buttons[spells.place_named("armour")]).is_empty() and notice.shown_text() == "In your dreams, or what?" + ActionModel.AGAIN_WORDS,
 		"asleep: a cast sends nothing the first time: %s" % notice.shown_text())
 	clock_now += 0.3
-	check(click(spells.buttons["armour"]) == ["cast 'armour'"], "the same slot again within a second sends anyway")
+	check(click(spells.buttons[spells.place_named("armour")]) == ["cast 'armour'"], "the same slot again within a second sends anyway")
 	hud.get_node("FightKeys").set("armed", {})
 	say("Char.Vitals", {"position": "fighting"})
 	say("Char.Vitals", {"bashed": false})
@@ -367,7 +367,7 @@ func the_line() -> void:
 	check(act(bar.press_assist).is_empty() and notice.shown_text().begins_with(ASSIST_WORDS), "a block stands on the line")
 	say("Char.Vitals", {"bashed": true})
 	clock_now += 0.1
-	check(click(skills.buttons["kick"]).size() == 1 and notice.shown_text().begins_with("Bashed"), "the next one replaces it: one line")
+	check(click(skills.buttons[skills.place_named("kick")]).size() == 1 and notice.shown_text().begins_with("Bashed"), "the next one replaces it: one line")
 	say("Char.Vitals", {"bashed": false})
 	var before: int = model.reports.size()
 	var path: String = model.report_path

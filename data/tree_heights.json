@@ -1,0 +1,31 @@
+{
+  "about": "How tall a tree is drawn, in units (a man is about 1.8), by the growth class it stands in: the one home of the fact (docs/contracts/facts.json `tree.size`, FIX.810). The game's dressers read it through TreeHeights (src/shared/rooms/tree_heights.gd), the C++ bands through NativeBandConfig, the bake's side pieces through bake/side_pieces/tree_heights.py. `least` and `most` are the range a height is drawn from, `usual` a height where one number is asked for, `cap` the tallest a drawn height is let be before the tree's own factors. A dresser multiplies by its own factors after (the room's tree scale and density, the species, a dead trunk's share, a hillside's); a region's `tree_height` and its filler's `height` in data/overlays/regions.json stand in for dark_wood and far_wood there.",
+  "evidence": "Moved unchanged from the code that held each range (FIX.810). Where two places drew the same growth at two heights, each keeps its own class: evening them out is a choice of looks, written on the ticket.",
+  "classes": {
+    "room": {"least": 3.0, "most": 4.6, "cap": 7.5},
+    "room_spill": {"least": 3.0, "most": 4.4},
+    "wood": {"least": 9.0, "most": 13.0},
+    "shaded_wood": {"least": 8.0, "most": 12.0},
+    "dark_wood": {"least": 9.5, "most": 14.0},
+    "far_wood": {"least": 5.0, "most": 8.0},
+    "lone": {"least": 11.0, "most": 14.0},
+    "lone_in_words": {"least": 3.0, "usual": 6.0, "most": 7.5},
+    "lone_in_catalogue": {"usual": 8.0},
+    "side_band": {"least": 3.6, "most": 5.4},
+    "side_band_young": {"least": 2.4, "most": 3.4},
+    "side_band_outlier": {"least": 2.4, "most": 3.3},
+    "side_band_hedge_tree": {"least": 3.6, "most": 4.6},
+    "side_band_thicket": {"most": 3.6},
+    "hedge_tree": {"least": 3.5, "most": 4.0},
+    "barrier_leaning_wood": {"least": 5.0, "most": 7.0},
+    "barrier_windfall": {"least": 4.6, "most": 6.4},
+    "barrier_dark_wall": {"least": 5.4, "most": 7.2},
+    "barrier_deadwood": {"least": 3.8, "most": 5.0},
+    "barrier_saplings": {"least": 4.0, "most": 5.4},
+    "face_pine": {"least": 6.0, "most": 9.0},
+    "side_piece_hillside": {"usual": 5.0},
+    "side_piece_wood_edge": {"usual": 5.5},
+    "side_piece_wood": {"least": 5.5, "most": 9.0},
+    "side_piece_lone": {"least": 6.0, "usual": 7.0, "most": 10.0}
+  }
+}

@@ -238,6 +238,24 @@ class Cellar(unittest.TestCase):
         self.assertFalse(w.moved_under(found, {"server": "8"}))
 
 
+class Moving(unittest.TestCase):
+    def held(self, **space):
+        rooms = {"1": {"x": 5, "y": 5, "z": 0, "exits": [("west", ["9"], [])]}, "9": {"x": 14, "y": 8, "z": 0, "mmapper": (4, 5, 0), "exits": [("east", ["1"], [])]}}
+        spaces = {"space:h": dict({"rooms": {"1"}, "front": "9", "footprint": [(15, 8)]}, **space)}
+        for _ in range(2):
+            house_solve.held(spaces, {"1"}, set(), {"spaces": {"space:h": {"house_model": True}}}, rooms)
+        return rooms
+
+    def test_the_rooms_of_a_house_go_where_its_moved_front_went(self):
+        room = self.held()["1"]
+        self.assertEqual((room["x"], room["y"], room["z"], room["mmapper"]), (15, 8, 0, (5, 5, 0)))
+
+    def test_a_front_moved_to_the_house_leaves_the_house_where_it_stands(self):
+        room = self.held(footprint=[(5, 5)])["1"]
+        self.assertEqual((room["x"], room["y"], room["z"]), (5, 5, 0))
+        self.assertNotIn("mmapper", room)
+
+
 class Joining(unittest.TestCase):
     """A building takes its own cellar or loft of any terrain; one whose every way leads into one place is that place's; one in a place the hand
     rejected stays as it is."""

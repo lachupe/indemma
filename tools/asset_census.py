@@ -113,7 +113,7 @@ LISTERS = {
                            "and the creature gallery offer every listed body for a hand choice)"),
     "full_textures": ("src/runtime/render/full_textures.gd", "a model's folder, for the .glb stems beside a picture",
                       "resolver: a model's pictures (stem_) follow the model"),
-    "warm_materials": ("src/runtime/render/warm_materials.gd", "src/runtime/world/shaders", "no pack file (shaders are in git)"),
+    "shader_catalogue": ("src/runtime/render/shader_catalogue.gd", "src, every .gdshader", "no pack file (shaders are in git)"),
     "space_rules_load": ("tools/found_gd/layout/space_rules_load.gd", "user://cache/spaces", "no pack file (a user cache)"),
     "quit_exit": ("src/runtime/core/quit_exit.gd", "the pipeline cache", "no pack file"),
 }
@@ -135,26 +135,66 @@ SUFFIX = re.compile(r"^[_\-][A-Za-z0-9_\-]*\.[a-z0-9]{2,5}$")
 # ------------------------------------------------------------------------------------------------------------------------------
 # strings
 # ------------------------------------------------------------------------------------------------------------------------------
+def model_document(full):
+    """A glTF model's JSON: a .gltf's own, a .glb's JSON chunk; {} when it cannot be read."""
+    import struct
+    try:
+        with open(full, "rb") as handle:
+            if full.lower().endswith(".gltf"):
+                return json.loads(handle.read())
+            head = handle.read(20)
+            if head[:4] == b"glTF" and len(head) == 20:
+                return json.loads(handle.read(struct.unpack("<I", head[12:16])[0]))
+    except (OSError, ValueError):
+        pass
+    return {}
+
+
+def model_images(full):
+    return [image for image in model_document(full).get("images", []) or [] if isinstance(image, dict)]
+
+
+def own_pictures(full, stem, names):
+    """Of `names`, the pictures Godot took out of the model at import (its stem, _, the embedded picture's name), when every
+    embedded picture has its file there; else None. A model made anew under its old name leaves the old one's pictures in
+    the library: they share the stem and are not its own (FEAT.662). A model that holds no picture owns none (FIX.1395)."""
+    document = model_document(full)
+    if document and not document.get("images"):
+        return set()
+    inside = [(str(image.get("name", "")).lower(), str(image.get("mimeType", ""))) for image in model_images(full)
+              if "bufferView" in image]
+    kinds = {"image/png": (".png",), "image/jpeg": (".jpg", ".jpeg"), "image/webp": (".webp",)}
+    if not inside or not all(name and kind in kinds for name, kind in inside):
+        return None
+    by_name = {n.lower(): n for n in names}
+    own = set()
+    for name, kind in inside:
+        found = [by_name[w] for w in ("%s_%s%s" % (stem, name, end) for end in kinds[kind]) if w in by_name]
+        if not found:
+            return None
+        own.update(found)
+    return own
+
+
 def model_image_uris(full):
     """The external images a glTF model names (images[].uri, data: URIs left out): a .gltf's JSON, a .glb's JSON chunk.
     A model's texture can sit in another folder (Kenney's kits: Textures/colormap.png beside the models; the release split
     of 2026-11-30 missed six of them), so these are followed by their own relative path, not by the model's folder."""
-    import struct
     import urllib.parse
+    return [urllib.parse.unquote(image["uri"]) for image in model_images(full)
+            if isinstance(image.get("uri"), str) and not image["uri"].startswith("data:")]
+
+
+def names_in(full, names):
+    if not names:
+        return set()
     try:
         with open(full, "rb") as handle:
-            data = handle.read()
-        if full.lower().endswith(".gltf"):
-            doc = json.loads(data)
-        elif data[:4] == b"glTF" and len(data) >= 20:
-            size = struct.unpack("<I", data[12:16])[0]
-            doc = json.loads(data[20:20 + size])
-        else:
-            return []
-    except (OSError, ValueError):
-        return []
-    return [urllib.parse.unquote(image["uri"]) for image in doc.get("images", []) or []
-            if isinstance(image, dict) and isinstance(image.get("uri"), str) and not image["uri"].startswith("data:")]
+            blob = handle.read()
+    except OSError:
+        return set()
+    held = {end: end in blob for end in {os.path.splitext(name)[1] for name in names}}
+    return {name for name in names if held[os.path.splitext(name)[1]] and name in blob}
 
 
 def norm(text):
@@ -220,37 +260,49 @@ def cut_comment(line):
 
 
 def json_strings(node, out):
-    """Every key and string value of parsed JSON, the values under RECORD_KEYS left out."""
+    """Every key and string value of parsed JSON as a key of the dict `out`, the values under RECORD_KEYS left out."""
     if isinstance(node, dict):
-        for k, v in node.items():
-            out.append(str(k))
-            if str(k) not in RECORD_KEYS and not str(k).startswith("_comment"):
-                json_strings(v, out)
+        for name, v in node.items():
+            out[name] = None
+            kind = type(v)
+            if (kind is str or kind is dict or kind is list) and name not in RECORD_KEYS and not name.startswith("_comment"):
+                if kind is str:
+                    out[v] = None
+                elif v:
+                    json_strings(v, out)
     elif isinstance(node, list):
-        for v in node:
-            json_strings(v, out)
+        kinds = set(map(type, node))
+        if kinds == {str}:
+            out.update(dict.fromkeys(node))
+        elif not kinds.isdisjoint((str, dict, list)):
+            for v in node:
+                kind = type(v)
+                if kind is str:
+                    out[v] = None
+                elif kind is dict or kind is list:
+                    json_strings(v, out)
     elif isinstance(node, str):
-        out.append(node)
+        out[node] = None
     return out
 
 
 def strings_of(path, text):
-    """The strings of a text file. JSON: every key and string value, those under RECORD_KEYS (records, prompts,
-    provenance) left out. Else the quoted strings: full-line comments skipped; a script's trailing comments cut and its
+    """The strings of a text file. JSON: every distinct key and string value in the order they first stand, those under
+    RECORD_KEYS (records, prompts, provenance) left out. Else the quoted strings: full-line comments skipped; a script's trailing comments cut and its
     single-quoted strings taken too."""
     if path.endswith((".json", ".json.gz", ".gltf")):
         try:
-            return json_strings(json.loads(text), [])
+            return list(json_strings(json.loads(text), {}))
         except ValueError:
             pass
     if path.endswith(".jsonl"):
-        out = []
+        out = {}
         for line in text.splitlines():
             try:
                 json_strings(json.loads(line), out)
             except ValueError:
-                out += STRING_DQ.findall(line)
-        return out
+                out.update(dict.fromkeys(STRING_DQ.findall(line)))
+        return list(out)
     gd = path.endswith((".gd", ".gdshader", ".gdshaderinc"))
     out = []
     for line in text.splitlines():
@@ -270,7 +322,9 @@ def candidates(string):
     whole = norm(string)
     out = [(whole, True)] if whole else []
     if " " in string or "," in string or ";" in string:
-        for tok in PATH_TOKEN.findall(string):
+        for tok in PATH_TOKEN.findall(string) if "/" in string or "." in string else ():
+            if "/" not in tok and "." not in tok:
+                continue
             t = norm(tok.strip(".:"))
             if t and t != whole and ("/" in t or FILE_EXT.search(t)):
                 out.append((t, False))
@@ -512,20 +566,23 @@ class Census:
                         for target in self.lookup(norm(path), True):
                             self.use(target, rel, "named by the model's .import")
             stem = os.path.splitext(os.path.basename(low))[0]
-            blob = b""
-            if not low.endswith(".gltf"):
-                try:
-                    with open(full, "rb") as handle:
-                        blob = handle.read()
-                except OSError:
-                    pass
+            pictures = [name for name in (os.path.basename(other) for other in self.folders.get(folder, ()))
+                        if name.lower().startswith(stem + "_") and name.lower().endswith((".jpg", ".jpeg", ".png", ".webp"))]
+            own = own_pictures(full, stem, pictures) if pictures and low.endswith(".glb") else None
+            inside = []
             for other in self.folders.get(folder, ()):
-                if other == rel or other.endswith(".import") or other.lower().endswith(MODEL_EXTS):
+                if other in self.parent or other == rel or other.endswith(".import") or other.lower().endswith(MODEL_EXTS):
                     continue
                 name = os.path.basename(other)
-                if name.lower().startswith(stem + "_"):
+                if name.lower().startswith(stem + "_") and (own is None or name not in pictures or name in own):
+                    inside.append((other, None))
+                else:
+                    inside.append((other, name.encode()))
+            carried = names_in(full, [name for _other, name in inside if name]) if not low.endswith(".gltf") else ()
+            for other, name in inside:
+                if name is None:
                     self.use(other, rel, "texture of the model (%s_*)" % stem)
-                elif blob and name.encode() in blob:
+                elif name in carried:
                     self.use(other, rel, "named inside the model")
         if low.endswith(BINARY_RES_EXTS):
             try:

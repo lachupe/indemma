@@ -301,6 +301,9 @@ func spare(path: String) -> void:
 func busy() -> bool:
 	return not _making.is_empty() or not _wanted.is_empty() or not _spares_wanted.is_empty()
 
+func tying() -> bool:
+	return _making.has("task")
+
 func step(idle: bool, quiet: bool = true) -> void:
 	if _closed or holder == null or not holder.is_inside_tree():
 		return
@@ -366,6 +369,8 @@ func _advance(making: String, state: String) -> void:
 				_give_up()
 		"build":
 			_build_spare()
+		"ties":
+			_tie()
 		"scan":
 			var scan: RetargetedBody.ContactScan = _making["scan"]
 			var body: Variant = _making.get("body")
@@ -395,13 +400,45 @@ func _build_spare() -> void:
 			rig.free()
 			_give_up()
 			return
-		if not RetargetedBody.has_contact(path) and rig.hip_motion != null:
-			_making["body"] = rig
-			_making["scan"] = RetargetedBody.ContactScan.new(rig.target_skeleton)
-			_making["state"] = "scan"
-			return
-		body = rig
+		_making["body"] = rig
+		_making["jobs"] = HeadTies.jobs_of(rig.target_skeleton)
+		_making["state"] = "ties"
+		_tie()
+		return
 	_keep_spare(body)
+
+func _tie() -> void:
+	var held_body: Variant = _making.get("body")
+	if not is_instance_valid(held_body):
+		_give_up()
+		return
+	var jobs: Array[HeadTies.Job] = _making["jobs"]
+	if not jobs.is_empty():
+		if not _making.has("task"):
+			_making["task"] = Workers.start(HeadTies.run_all.bind(jobs.duplicate()), null, true, "RigPool ties")
+			return
+		if not Workers.is_done(TypedRead.int_val(_making["task"])):
+			return
+		var job: HeadTies.Job = jobs.pop_front()
+		job.finish()
+		if not jobs.is_empty():
+			return
+	_end_task(_making)
+	var rig: RetargetedBody = held_body
+	var path: String = _making["path"]
+	if RetargetedBody.has_contact(path) or rig.hip_motion == null:
+		_keep_spare(rig)
+		return
+	_making["scan"] = RetargetedBody.ContactScan.new(rig.target_skeleton)
+	_making["state"] = "scan"
+
+static func _end_task(making: Dictionary) -> void:
+	if not making.has("task"):
+		return
+	var task: int = making["task"]
+	Workers.wait(task)
+	Workers.forget(task)
+	making.erase("task")
 
 func _keep_spare(body: Node3D) -> void:
 	var path: String = _making["path"]
@@ -428,10 +465,12 @@ func _give_up() -> void:
 
 func _drop_making() -> void:
 	var body: Variant = _making.get("body")
+	_end_task(_making)
 	_making = {}
 	_free_body(body)
 
 func _drop_aside() -> void:
 	var body: Variant = _aside.get("body")
+	_end_task(_aside)
 	_aside = {}
 	_free_body(body)

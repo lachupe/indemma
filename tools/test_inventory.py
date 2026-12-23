@@ -30,15 +30,13 @@ def python_times():
 
 def inventory():
     times = python_times()
-    demand = set((TESTS / "python_on_demand.txt").read_text().splitlines())
     for name, why in preflight.classes().items():
         source = (TESTS / name).read_text()
         world = "# reads: world" in source.splitlines()
         goal = "world output" if world else "input checks" if why == "preflight" else "unit and tooling"
-        suite = "on demand" if name in demand else "python_unittests"
         checks = re.findall(r"^\s*def (test_\w+)\(", source, re.M)
         guards = re.findall(r"^# guards: (.+)", source, re.M)
-        yield ("Python", goal, name, suite, "after" if world else "before", times.get(name),
+        yield ("Python", goal, name, "python_unittests", "after" if world else "before", times.get(name),
                why, " ".join(checks), " ".join(guards))
 
     times = pick_tests.durations()

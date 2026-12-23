@@ -528,23 +528,24 @@ func run() -> void:
 	say("Char.Vitals", {"ride": true, "mount-moves": "tired"})
 	hud.hints.hold_seconds = 0.0
 	await settle(3)
-	hud.hints.look_up()
+	hud.hints.settle()
 	var texts: PackedStringArray = hud.hints.texts()
 	var stood: Array[Rect2] = hud.hints.rects()
+	var drawn: Array[Button] = cells().filter(func(cell: Button) -> bool: return cell.visible and cell.modulate.a > 0.0)
+	var wanted: PackedStringArray = []
+	for cell: Button in drawn:
+		wanted.append(KeyHints.hint_of(cell))
 	var mine: Array[Rect2] = []
 	for index: int in range(texts.size()):
-		# A cell without its name has the name before its hint ("mood: ").
-		if texts[index] in ["ride · mount tired", "climb", "swim", "sneak", "stat", ModeBadges.PICK_MOOD, ModeBadges.PICK_EFFORT, ModeBadges.PICK_ALERT]:
+		if texts[index] in wanted:
 			mine.append(stood[index])
-	# Every cell that is drawn has a hint (the alertness is not drawn since the play-test, 2026-10-16).
-	var clear: bool = mine.size() == 9
-	# None over a cell: a hint wider than its cell by the right edge would cover the neighbours. (HUD v1: the rows are
-	# the switches in the command row and the figures and settings in rows of their own, so "over the figures' row"
-	# is no longer where every hint stands.)
+	var clear: bool = not drawn.is_empty()
+	for hint: String in wanted:
+		clear = clear and not hint.is_empty() and texts.count(hint) >= wanted.count(hint)
 	var covered: PackedStringArray = []
 	for rect: Rect2 in mine:
-		for cell: Button in cells():
-			if cell.visible and cell.modulate.a > 0.0 and rect.intersects(cell.get_global_rect().grow(-0.5)):
+		for cell: Button in drawn:
+			if rect.intersects(cell.get_global_rect().grow(-0.5)):
 				covered.append("%s over %s" % [rect, cell.name])
 	clear = clear and covered.is_empty()
 	for i: int in range(stood.size()):

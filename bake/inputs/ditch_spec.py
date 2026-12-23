@@ -10,11 +10,12 @@ def ditch_sides(ditch):
 
 
 def ditch_fault(ditch):
-    """Why a row's `ditch` is refused ("" when sound): {"side": north, east, south or west of the gem's own frame (or a list of them), "width",
+    """Why a row's `ditch` is refused ("" when sound): {"side": north, east, south or west of the gem's own frame (or a list of them; left out,
+    the sides its space's own dike runs along, bake/inputs/earthworks_spec.py), "width",
     "depth": units over 0, optional "gaps": [[side, from, to]] where the land is left whole: a road crossing the dike, from and to units along
     that side, east for a north or south side, north for an east or west one}. The same rule as GemSchema.ditch_fault()."""
     sides = ditch_sides(ditch) if isinstance(ditch, dict) else []
-    if not sides or any(side not in BEARING for side in sides):
+    if not isinstance(ditch, dict) or ("side" in ditch and not sides) or any(side not in BEARING for side in sides):
         return "ditch is not {side, width, depth}"
     for key in ("width", "depth"):
         v = ditch.get(key)

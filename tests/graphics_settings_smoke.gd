@@ -2,6 +2,7 @@
 extends "res://tests/test_support.gd"
 
 const SKULL_POLE: String = "res://assets/props/meshy-singles-c/Deathtrap_Skull_Pole.glb"
+const RETIRED_CLOUDS_KEY: String = "sky_clouds"
 
 var PATH: String = test_path("graphics-settings-smoke.cfg")
 
@@ -14,11 +15,14 @@ func run() -> void:
 	var fps_own: int = Engine.max_fps
 	var scale_own: float = root.scaling_3d_scale
 	var mode_own: Viewport.Scaling3DMode = root.scaling_3d_mode
+	var edges_own: Viewport.ScreenSpaceAA = root.screen_space_aa
+	var debanding_own: bool = root.use_debanding
 	check_round_trips()
 	check_presets()
 	check_command_line()
 	check_readers()
 	check_cascades()
+	check_anti_aliasing()
 	check_dim()
 	check_follow()
 	check_sizes()
@@ -27,8 +31,10 @@ func run() -> void:
 	Engine.max_fps = fps_own
 	root.scaling_3d_scale = scale_own
 	root.scaling_3d_mode = mode_own
+	root.screen_space_aa = edges_own
+	root.use_debanding = debanding_own
 	for key: String in [GraphicsSettings.PROPS_KEY, GraphicsSettings.TREES_KEY, GraphicsSettings.TREE_SHADOWS_KEY,
-			GraphicsSettings.CASCADES_KEY, GraphicsSettings.DIM_KEY]:
+			GraphicsSettings.CASCADES_KEY, GraphicsSettings.ANTI_ALIASING_KEY, GraphicsSettings.DIM_KEY]:
 		ProjectSettings.set_setting("%s/%s" % [GraphicsSettings.SECTION, key], null)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(PATH))
 	print("graphics_settings_smoke: %s (%d checks)" % ["FAIL" if failed else "ok", checks_run])
@@ -134,8 +140,8 @@ func check_presets() -> void:
 	check(GraphicsSettings.PRESETS.values().all(func(each: Dictionary) -> bool: return float(each["scale"]) in RendererChoice.SCALE_CHOICES),
 		"every preset's render scale is a row of the picker (FIX.591)")
 	check(GraphicsSettings.PRESETS["laptop"] == {"scale": 0.7, "fps": 30, "shadows": false, "props": "near", "trees": "light",
-		"tree_shadows": "off", "land": "low", "land_mesh": "2", "fine": false, "water": "plain", "clouds": "flat",
-		"atmosphere": "classic", "cascades": 2, "model_textures": "low", "dynamic_scale": true, "cache_max": 4096},
+		"tree_shadows": "off", "land": "low", "land_mesh": "2", "fine": false, "water": "plain",
+		"atmosphere": "classic", "cascades": 2, "anti_aliasing": "auto", "model_textures": "low", "dynamic_scale": true, "cache_max": 4096},
 		"Laptop: 70 %, 30 fps, no shadows, props near, the light level, no tree shadows, land low, land mesh 2x2, no fine ground, plain water, classic atmosphere, 2 cascades, low model textures, dynamic scale on, a 4 GB room cache (ADR 0404's floor)")
 	check(GraphicsSettings.store_preset("laptop", PATH), "laptop preset stored for dynamic scale check")
 	check(GraphicsSettings.dynamic_scale_in(PATH) and GraphicsSettings.land_mesh_in(PATH) == "2" and GraphicsSettings.model_textures_in(PATH) == "low",
@@ -147,13 +153,13 @@ func check_presets() -> void:
 		and GraphicsSettings.model_textures_in(PATH) == GraphicsSettings.TEXTURES_DEFAULT,
 		"switching from Laptop to Balanced resets dynamic_scale, land_mesh and model_textures to defaults")
 	check(GraphicsSettings.PRESETS["balanced"] == {"scale": 0.75, "fps": 60, "shadows": true, "props": "normal", "trees": "full",
-		"tree_shadows": "near", "land": "medium", "fine": true, "water": "low", "clouds": "flat", "atmosphere": "enhanced",
-		"cascades": 2, "cache_max": 0},
+		"tree_shadows": "near", "land": "medium", "fine": true, "water": "low", "atmosphere": "enhanced",
+		"cascades": 2, "anti_aliasing": "auto", "cache_max": 0},
 		"Balanced: 75 %, 60 fps, shadows, props normal, the full level, tree shadows near, land medium, fine ground, water low, enhanced atmosphere, 2 cascades")
 	check(GraphicsSettings.PRESETS["full"] == {"scale": 1.0, "fps": 0, "shadows": true, "props": "far", "trees": "full",
-		"tree_shadows": "all", "land": "high", "fine": true, "water": "high", "clouds": "volumetric", "atmosphere": "enhanced",
-		"cascades": 4, "cache_max": 0},
-		"Full: 100 %, no cap, shadows, props far, trees 2k, every tree's shadow, land high, fine ground, water high, volumetric clouds, enhanced atmosphere, 4 cascades")
+		"tree_shadows": "all", "land": "high", "fine": true, "water": "high", "atmosphere": "enhanced",
+		"cascades": 4, "anti_aliasing": "auto", "cache_max": 0},
+		"Full: 100 %, no cap, shadows, props far, trees 2k, every tree's shadow, land high, fine ground, water high, enhanced atmosphere, 4 cascades")
 	for name: String in GraphicsSettings.PRESETS:
 		check(GraphicsSettings.store_preset(name, PATH), "%s is written" % name)
 		var rows: Dictionary = GraphicsSettings.preset_rows(PATH)
@@ -161,25 +167,28 @@ func check_presets() -> void:
 		check(is_equal_approx(float(rows["scale"]), float(preset["scale"])) and rows["fps"] == preset["fps"]
 			and rows["shadows"] == preset["shadows"] and rows["props"] == preset["props"] and rows["trees"] == preset["trees"]
 			and rows["tree_shadows"] == preset["tree_shadows"] and rows["land"] == preset["land"] and rows["fine"] == preset["fine"]
-			and rows["water"] == preset["water"] and rows["clouds"] == preset["clouds"] and rows["atmosphere"] == preset["atmosphere"]
-			and rows["cascades"] == preset["cascades"] and rows["cache_max"] == preset["cache_max"],
+			and rows["water"] == preset["water"] and rows["atmosphere"] == preset["atmosphere"]
+			and rows["cascades"] == preset["cascades"] and rows["cache_max"] == preset["cache_max"]
+			and rows["anti_aliasing"] == preset["anti_aliasing"],
 			"%s sets its rows: %s" % [name, str(rows)])
 		check(GraphicsSettings.preset_of(rows) == name, "and the rows read as %s" % name)
+		check(GraphicsSettings.store(RETIRED_CLOUDS_KEY, "volumetric", PATH) and GraphicsSettings.preset_of(GraphicsSettings.preset_rows(PATH)) == name,
+			"FEAT.723: a file still holding the retired sky clouds word reads as %s; nothing reads that word" % name)
 	GraphicsSettings.write_prop_detail("near", PATH)
 	check(GraphicsSettings.preset_of(GraphicsSettings.preset_rows(PATH)) == "custom", "a row changed after Full reads Custom")
-	for row: Array in [["trees", "light"], ["tree_shadows", "all"], ["fine", false], ["water", "high"], ["clouds", "volumetric"],
-			["cascades", 4]]:
+	for row: Array in [["trees", "light"], ["tree_shadows", "all"], ["fine", false], ["water", "high"],
+			["cascades", 4], ["anti_aliasing", "fxaa"]]:
 		GraphicsSettings.store_preset("balanced", PATH)
 		if row[0] == "cascades":
 			GraphicsSettings.write_cascades(int(row[1]), PATH)
+		elif row[0] == "anti_aliasing":
+			GraphicsSettings.write_anti_aliasing(str(row[1]), PATH)
 		elif row[0] == "trees":
 			GraphicsSettings.write_tree_kit(str(row[1]), PATH)
 		elif row[0] == "fine":
 			GraphicsSettings.write_ground_fine(bool(row[1]), PATH)
 		elif row[0] == "water":
 			GraphicsSettings.write_water(str(row[1]), PATH)
-		elif row[0] == "clouds":
-			GraphicsSettings.write_sky_clouds(str(row[1]), PATH)
 		else:
 			GraphicsSettings.write_tree_shadows(str(row[1]), PATH)
 		check(GraphicsSettings.preset_of(GraphicsSettings.preset_rows(PATH)) == "custom", "%s changed after Balanced reads Custom" % row[0])
@@ -206,9 +215,8 @@ func check_minimum_is_lowest() -> void:
 			"Minimum's land detail is not above %s's" % name)
 		check(GraphicsSettings.WATER_CHOICES.find(minimum["water"]) <= GraphicsSettings.WATER_CHOICES.find(other["water"]),
 			"Minimum's water is not above %s's" % name)
-		check(GraphicsSettings.SKY_CLOUDS_CHOICES.find(minimum["clouds"]) <= GraphicsSettings.SKY_CLOUDS_CHOICES.find(other["clouds"]),
-			"Minimum's clouds are not above %s's" % name)
 		check(int(minimum["cascades"]) <= int(other["cascades"]), "Minimum's cascades are not above %s's" % name)
+		check(minimum["anti_aliasing"] == "off", "Minimum smooths no edges")
 	check(minimum["land"] == GraphicsSettings.LAND_DETAIL_CHOICES[0] and not minimum.has("warm_up")
 		and minimum["model_textures"] == GraphicsSettings.TEXTURE_CHOICES.back() and minimum["character_textures"] == GraphicsSettings.CHARACTER_TEXTURE_CHOICES[0]
 		and minimum["full_textures"] == false, "Minimum has land detail off, the lowest texture rows, and leaves the warm-up to the machine (PERF.132)")
@@ -557,6 +565,29 @@ func check_lighting_profiles(dialog: GraphicsDialog) -> void:
 	dialog.path = saved
 	dialog.refresh()
 
+func check_anti_aliasing() -> void:
+	var view := SubViewport.new()
+	for method: String in ["forward_plus", "mobile"]:
+		for word: String in AntiAliasing.MODES:
+			AntiAliasing.lay(view, word, method)
+			check(int(view.screen_space_aa) == AntiAliasing.MODES[word] and view.use_debanding and AntiAliasing.shown(view) == word,
+				"%s on %s is drawn as chosen, with debanding" % [word, method])
+		AntiAliasing.lay(view, "auto", method)
+		check(AntiAliasing.shown(view) == AntiAliasing.AUTO[method], "auto on %s draws that renderer's own choice" % method)
+	AntiAliasing.lay(view, "smaa", "gl_compatibility")
+	check(AntiAliasing.shown(view) == "off" and not view.use_debanding, "OpenGL draws neither, whatever is stored")
+	check(view.msaa_3d == Viewport.MSAA_DISABLED and not view.use_taa, "the row never sets MSAA or TAA (PERF.132)")
+	view.free()
+	GraphicsSettings.forget(GraphicsSettings.ANTI_ALIASING_KEY, PATH)
+	check(GraphicsSettings.anti_aliasing_in(PATH) == "auto", "nothing stored: auto")
+	check(GraphicsSettings.write_anti_aliasing("fxaa", PATH) and GraphicsSettings.anti_aliasing_in(PATH) == "fxaa",
+		"a choice is kept")
+	check(not GraphicsSettings.write_anti_aliasing("msaa", PATH) and GraphicsSettings.anti_aliasing_in(PATH) == "fxaa",
+		"a choice not offered is refused")
+	check(AntiAliasing.for_run(PackedStringArray(["--anti-aliasing=off"])) == "off"
+		and AntiAliasing.for_run(PackedStringArray(["--anti-aliasing=msaa"])) == GraphicsSettings.live_anti_aliasing(),
+		"--anti-aliasing= wins for the run, an unknown word does not")
+
 func check_menu() -> void:
 	var app: MapExplorer = load("res://scenes/world.tscn").instantiate()
 	app.auto_load = false
@@ -581,10 +612,10 @@ func check_menu() -> void:
 	if dialog == null:
 		app.queue_free()
 		return
-	check(dialog.pickers.keys() == ["preset", "renderer", "window", "size", "fps", "vsync", "dim", "scale", "dynamic_scale",
+	check(dialog.pickers.keys() == ["preset", "renderer", "window", "size", "fps", "vsync", "dim", "scale", "dynamic_scale", "anti_aliasing",
 		"textures", "characters", "full_textures", "warm", "atmosphere", "land_light", "shadows", "cascades", "tree_shadows",
 		"ssao", "ssr", "ssil", "sdfgi", "sdfgi_occlusion", "sdfgi_sky", "sdfgi_energy", "ambient_fill",
-		"props", "trees", "clouds", "water", "features", "barrier", "land", "land_mesh", "fine", "atlas"],
+		"props", "trees", "water", "features", "barrier", "land", "land_mesh", "fine", "atlas"],
 		"its rows: %s" % str(dialog.pickers.keys()))
 	dialog.path = PATH
 	dialog.running.clear()
@@ -597,6 +628,16 @@ func check_menu() -> void:
 	check(dialog.selected("vsync") == false and Engine.max_fps == previous_cap, "VSync is independent of the frame cap")
 	dialog.picked("vsync", 1)
 	check(RendererChoice.vsync_in(PATH), "VSync can be restored")
+	dialog.picked("anti_aliasing", GraphicsSettings.ANTI_ALIASING_CHOICES.find("smaa"))
+	check(GraphicsSettings.anti_aliasing_in(PATH) == "smaa" and AntiAliasing.shown(root) == AntiAliasing.drawn("smaa", RenderPath.method()),
+		"the Anti-aliasing row is kept and applied at once")
+	dialog.fill_anti_aliasing("gl_compatibility")
+	check(dialog.pickers["anti_aliasing"].disabled and dialog.selected("anti_aliasing") == "smaa"
+		and dialog.notes["anti_aliasing"].text == GraphicsDialog.NOTE_ANTI_ALIASING_COMPATIBILITY,
+		"on OpenGL the row is off limits and says so, the stored choice kept")
+	dialog.fill_anti_aliasing("mobile")
+	check(not dialog.pickers["anti_aliasing"].disabled and dialog.pickers["anti_aliasing"].get_item_text(0)
+		== "Auto (%s)" % AntiAliasing.NAMES[AntiAliasing.AUTO["mobile"]], "Auto names what the renderer draws")
 	check(dialog.selected("atlas") == false and not GraphicsSettings.atlas_in(PATH), "atlas starts off")
 	dialog.picked("atlas", 1)
 	dialog.refresh()
@@ -641,13 +682,6 @@ func check_menu() -> void:
 	dialog.picked("barrier", (dialog.values["barrier"] as Array).find("light"))
 	check(GraphicsSettings.barrier_detail_in(PATH) == "light", "barrier detail Light is stored")
 	dialog.picked("barrier", (dialog.values["barrier"] as Array).find("auto"))
-	check(GraphicsSettings.sky_clouds_in(PATH + ".none") == "flat", "sky clouds are flat where nothing was chosen")
-	dialog.picked("clouds", (dialog.values["clouds"] as Array).find("volumetric"))
-	check(GraphicsSettings.sky_clouds_in(PATH) == "volumetric", "sky clouds Volumetric is stored")
-	check(GraphicsSettings.sky_clouds_for("volumetric", "gl_compatibility") == "flat"
-		and GraphicsSettings.sky_clouds_for("volumetric", "forward_plus") == "volumetric"
-		and GraphicsSettings.sky_clouds_for("flat", "mobile") == "flat", "volumetric clouds draw flat on Compatibility; a choice holds elsewhere")
-	dialog.picked("clouds", (dialog.values["clouds"] as Array).find("flat"))
 	check(GraphicsSettings.land_light_in(PATH + ".none") == "natural", "the default Enhanced profile lights terrain naturally")
 	dialog.picked("land_light", (dialog.values["land_light"] as Array).find("natural"))
 	check(GraphicsSettings.land_light_in(PATH) == "natural", "land light Natural is stored")
