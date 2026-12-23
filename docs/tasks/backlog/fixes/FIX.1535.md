@@ -5,18 +5,18 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "fix-1535-1533 Greyflood bridge"
+owner: "FIX.1535, 1533: Tharbad bridge from below, north exit"
 requests: ["a88182084c7b6ed78df2493224aa2218"]
 verification: {"scenario": "Standing under the deck: seen through in high view and third person, solid in first person, both ways without a step"}
 topic_plan: "self"
 fast_check: "tests/bank_storey_smoke.gd"
 deep_check: "tests/under_bridge_smoke.gd on the real map"
-stage: "in-progress"
-branch: "fix/1535-ceiling-first-person-1223"
-worktree: "gifted-bohr-e1074d"
-assignment: {"session": "26d77c52-2f2b-4d5e-add6-d10774e65f63", "name": "fix-1535-1533 Greyflood bridge", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "gifted-bohr-e1074d", "branch": "fix/1535-ceiling-first-person-1223", "started": "2026-12-23T16:37:35Z"}
-implementers: ["26d77c52-2f2b-4d5e-add6-d10774e65f63", "fix-1535-1533 Greyflood bridge"]
 review: {"reviewer": "fresh Opus agent a8bf8c24bd6f178bf", "model": "opus", "day": "2026-12-23", "sha": "c33f8932f281", "verdict": "land", "check": ["bank_storey_smoke"], "source": "storage/topics/stabilize-1223/review-FIX.1535.md", "topic": {}, "recorded_by": "26d77c52-2f2b-4d5e-add6-d10774e65f63"}
+implementers: ["26d77c52-2f2b-4d5e-add6-d10774e65f63", "FIX.1535, 1533: Tharbad bridge from below, north exit", "fix-1535-1533 Greyflood bridge"]
+stage: "handed-over"
+branch: "fix/1535-ceiling-first-person-1223@c33f8932f281a00a73ece4920e00cfd1e4f35b43"
+worktree: "gifted-bohr-e1074d"
+assignment: {"session": "26d77c52-2f2b-4d5e-add6-d10774e65f63", "name": "FIX.1535, 1533: Tharbad bridge from below, north exit", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "gifted-bohr-e1074d", "branch": "fix/1535-ceiling-first-person-1223@c33f8932f281a00a73ece4920e00cfd1e4f35b43", "started": "2026-12-23T21:05:16Z"}
 ---
 
 # FIX.1535 — Ceiling disappears seen from below in first person at The Greyflood (11593)
