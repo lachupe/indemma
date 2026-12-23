@@ -6,6 +6,14 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-24 — The river beside the worn trail and the dense forest (rooms 96 and 17534) now falls in two smaller steps instead of one tall one.
+
+## 2026-12-24 — Only the stairs in room 60838 move off the side passage; the ladders near it stay where they were, and the bake stops if a way ever has no free place.
+
+## 2026-12-24 — The stairs down in room 60838 are no longer buried under the cave floor beside them.
+
+## 2026-12-24 — The bake makes the map's layout for the game once instead of three times and is about 20 seconds faster
+
 ## 2026-12-23 — Seen from inside a house through an open door, the land outside is as bright as when you stand in it.
 
 ## 2026-12-23 — The check of landed tickets sees changed particles, ground cover, mist, light, land, water and cave rock.
@@ -287,13 +295,5 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-23 — The larger houses along Bree's narrow lanes have more windows and timber bays instead of stretched ones, and their upper storeys lean out over the lane.
 
 ## 2026-12-23 — The elven roofs of the Grey Havens and Rivendell are steeper and plainer, with tall windows in their gables.
-
-## 2026-12-23 — Room land and rivers skip road, ice, marsh and current noise where it cannot show, with the same pictures.
-
-## 2026-12-23 — The gap in the row of hobbit houses north of the Shire road room 1927 is closed by a fence.
-
-## 2026-12-23 — Open ways between a miniature and the big world no longer have bits of wall, fence, hedge or forest edge beside them; cliffs and shores stay.
-
-## 2026-12-23 — Door frames, arches and their doors sit in the middle of their wall and no longer stick out of it on one side; elven gates are as thin as the elven walls.
 
 ## 2026-12-23 — Room land and rivers skip road, ice, marsh and current noise where it cannot show, with the same pictures.
