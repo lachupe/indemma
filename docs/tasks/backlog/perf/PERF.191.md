@@ -14,7 +14,6 @@ implementers: ["6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "Shaders track"]
 landed: "a4dcdfa2f596 2026-12-23"
 landed_work: "a4dcdfa2f596"
 stage: "live"
-stage_note: "Missing to close: an independent review; the measured number \u00b7 planned: measurement \u00b7 pixel difference 0 against PERF.179's tip at grass, border, road near and far, street, ice, marsh, river room and still lake views; ns per pixel before and after on the weak stand-in (glbench); count_ref.py counts"
 ---
 
 # PERF.191 — Room land works out road, ice, soak and still-water noise where its weight is 0
