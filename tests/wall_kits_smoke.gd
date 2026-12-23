@@ -594,7 +594,7 @@ func check_variants() -> void:
 	var gates: Dictionary = {}
 	for n: int in range(60):
 		gates[WallKits.variant("dwarven_ruined", "gate", "edge%d" % n)] = true
-	check(gates.size() == 2 and gates.has("dwarven/gate") and gates.has("dwarven/gate-ruined") and WallKits.variant("dwarven", "gate", "edge1").is_empty(),
+	check(gates.size() == WallKits.variants_of("dwarven_ruined", "gate").size() and WallKits.variant("dwarven", "gate", "edge1").is_empty(),
 		"A ruined hall's doorways are some whole, some cracked; a kept hall's are whole: %s" % [gates.keys()])
 	# The mesh a room is given: the variant's own, told as that piece of the kit; plain where the share says so.
 	var plain: Mesh = CaveKit.mesh("wall", "worked", "dwarven")

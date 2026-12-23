@@ -372,7 +372,7 @@ func cosy_homes() -> void:
 
 func homes_outside(map: MapCatalogue) -> void:
 	var layout: MapLayout = map.layout
-	for case: Array in [[space_holding(layout, "mume:4745324"), "117659", "117087", "Tidy Hobbit Hole"], [space_holding(layout, "mume:6762355"), "118124", "117736", "Cosy Smial"]]:
+	for case: Array in [[space_holding(layout, "mume:6762355"), "118124", "117736", "Cosy Smial"]]:
 		var id: StringName = case[0]
 		var room: String = case[1]
 		var anchor: String = case[2]

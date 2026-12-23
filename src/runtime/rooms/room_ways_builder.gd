@@ -63,6 +63,12 @@ static func build(view: MapRoomView, parent: Node3D, direction: String, anchor: 
 	var reach: float = WayShape.reach(direction) if arrow_only else WayShape.reach_of(anchor, direction)
 	var door: bool = bool(anchor.get("way_door", false))
 	var model: String = "" if arrow_only else chosen_model(view, model_kind(kind, material), direction, model_material(kind, material), anchor)
+	var of_kit: bool = not arrow_only and hand_model(view, direction).is_empty() and not asked_for(model, room_words(view)) \
+		and KitStair.draws(view.wall_kit, kind, material, WayMouth.finish_of(anchor), reach, size, direction == "up")
+	if of_kit:
+		anchor = anchor.duplicate()
+		anchor[KitStair.KIT] = view.wall_kit
+		model = ""
 	if not model.is_empty():
 		anchor = anchor.duplicate()
 		anchor["way_model"] = model
@@ -73,13 +79,13 @@ static func build(view: MapRoomView, parent: Node3D, direction: String, anchor: 
 		+ ("|%s" % [anchor["lining_tops"]] if anchor.has("lining_tops") else "") \
 		+ ("|%s" % [anchor["lining_skirt_tops"]] if anchor.has("lining_skirt_tops") else "") \
 		+ "|%s|%d|%s|%s|%s|%s" % [anchor[WayMouth.FINISH], anchor[WayMouth.SEED], WayShape.shell_cut(anchor), anchor.get(WayMouth.TOPS, ""),
-			anchor.get(WayMouth.SKIRT_TOPS, ""), anchor.get(WayMouth.OPEN_AIR, false)] + "|%s" % [anchor.get(WayMouth.INTO_TREE, false)]
+			anchor.get(WayMouth.SKIRT_TOPS, ""), anchor.get(WayMouth.OPEN_AIR, false)] + "|%s" % [anchor.get(WayMouth.INTO_TREE, false)] + "|%s" % [anchor.get(KitStair.KIT, "")]
 	var meshes: Array = ModelMeshes.keep(_meshes, key, func() -> Array:
 		var mesher := Mesher.new(kit, RoomCeiling.swatch(family) if kit else Vector2.ZERO)
 		mesher.own_normals = walled
 		shape(mesher, kind, direction, size, material, lining, door, anchor)
 		return [mesher.solid_mesh(), mesher.plain_mesh(), mesher.rough_mesh(), mesher.model, mesher.timber_mesh(), mesher.dark_mesh(), mesher.shaft_mesh(),
-			mesher.colour_of(mesher.shaft_stuff)])
+			mesher.colour_of(mesher.shaft_stuff), KitStair.laid(view.wall_kit, direction == "up", reach, size) if of_kit else null])
 	if meshes[2] != null:
 		var rock := MeshInstance3D.new()
 		rock.name = "Rock"
@@ -118,6 +124,12 @@ static func build(view: MapRoomView, parent: Node3D, direction: String, anchor: 
 		bottom.mesh = meshes[5]
 		bottom.material_override = OpeningDark.flat(view.kit_tint * STONE)
 		parent.add_child(bottom)
+	if meshes[8] != null:
+		var laid := MeshInstance3D.new()
+		laid.name = "StairParts"
+		laid.mesh = meshes[8]
+		laid.material_override = view.kit_material(KitStair.parts_of(view.wall_kit)[0])
+		parent.add_child(laid)
 	if not str(meshes[3]).is_empty():
 		var stair: MeshInstance3D = way_model(str(meshes[3]), direction == "up", reach, size)
 		if walled and material in ROCK_MATERIALS:
@@ -129,7 +141,8 @@ const STONE_LIFT: float = 1.3
 
 static func chosen_model(view: MapRoomView, kind: String, direction: String, material: String, anchor: Dictionary) -> String:
 	var pieces: Array[String] = model_pieces(view, kind, material, hand_model(view, direction))
-	if pieces.is_empty() or view._catalogue == null or not view._catalogue.room_table.has(view.id):
+	var words: String = room_words(view)
+	if pieces.is_empty() or words.is_empty():
 		return ""
 	if view._overlay != null:
 		var hand: String = str((view._overlay.resolve(view._catalogue, view.id).get("way_models", {}) as Dictionary).get(direction, ""))
@@ -137,8 +150,18 @@ static func chosen_model(view: MapRoomView, kind: String, direction: String, mat
 			return ""
 		if hand in pieces:
 			return hand
-	var words: String = RoomWords.joined(view._catalogue, view.id)
 	return pick_model(pieces, kind, WayShape.reach_of(anchor, direction), WayShape.size_of(anchor), words, "%s|%s" % [view.id, direction])
+
+static func room_words(view: MapRoomView) -> String:
+	if view._catalogue == null or not view._catalogue.room_table.has(view.id):
+		return ""
+	return RoomWords.joined(view._catalogue, view.id)
+
+static func asked_for(piece: String, words: String) -> bool:
+	if piece.is_empty():
+		return false
+	var tags: Array = TypedRead.arr(TypedRead.dict(NatureKit.entry_of(piece), "way"), "tags")
+	return tags.any(func(tag: Variant) -> bool: return WordLists.compiled("\\b" + str(tag)).search(words) != null)
 
 static func model_pieces(view: MapRoomView, kind: String, material: String, said: String) -> Array[String]:
 	var pieces: Array[String] = []
@@ -430,7 +453,9 @@ static func shape(m: Mesher, kind: String, direction: String, size: Vector2, mat
 				m.steps += WayShape.winding_steps()
 		"stairs":
 			var model: String = str(anchor.get("way_model", ""))
-			if model.is_empty():
+			if anchor.has(KitStair.KIT):
+				KitStair.solid_under(m, up, size)
+			elif model.is_empty():
 				m.flight(up, size, material)
 			else:
 				m.model = model

@@ -5,6 +5,7 @@ const MapElevation = preload("res://tools/found_gd/ground/map_elevation.gd")
 
 const PARAPET_LOW: float = 1.6
 const CREST_LOW: float = 1.2
+const WIDENED: PackedStringArray = ["gate", "gate_open"]
 
 static func of(catalogue: MapCatalogue, overlay: MapOverlay, id: String, side: int, narrowed: bool = false, walled_arch: bool = false) -> Dictionary:
 	if id.is_empty() or side < 0 or side >= Grid.SIDES.size() or not catalogue.room_table.has(id):
@@ -268,6 +269,14 @@ static func look_says(faces: Array) -> bool:
 		fell = fell or (not str(worn.get("kit", "")).is_empty() and fallback)
 	return looked and fell
 
+static func clear_gate(record: Dictionary, faces: Array, kit: String, piece: String) -> String:
+	if not piece in WIDENED or not WallKits.has_piece(kit, "gate_hewn"):
+		return piece
+	var door: Dictionary = record.get("door", {}) if record.get("door", {}) is Dictionary else {}
+	var open_way: bool = str(record.get("kind", "")) in [EdgeWay.OPENING, EdgeWay.OPEN, EdgeWay.DRAWN] and door.is_empty()
+	var hewn: bool = faces.any(func(face: Variant) -> bool: return bool((face as Dictionary).get("hewn", false)))
+	return "gate_hewn" if hewn or open_way and bool(WallKits.table()["wide_open_ways"]) else piece
+
 static func way_piece(record: Dictionary, family: String, piece: String) -> Dictionary:
 	var faces: Array = [record.get("kit_a", {}), record.get("kit_b", {})]
 	var kits: Array[String] = [str(record.get("side_kit", ""))]
@@ -281,7 +290,8 @@ static func way_piece(record: Dictionary, family: String, piece: String) -> Dict
 	for wanted: String in ([piece, "gate"] if piece == "gate_rock" else [piece]):
 		for kit: String in kits:
 			if not kit.is_empty() and WallKits.base(kit) == family and WallKits.has_piece(kit, wanted):
-				return {"file": WallKits.path_of(kit, wanted).trim_prefix("res://assets/").trim_suffix(".glb"), "kit": kit, "own": true, "piece": wanted}
+				var stands: String = clear_gate(record, faces, kit, wanted)
+				return {"file": WallKits.path_of(kit, stands).trim_prefix("res://assets/").trim_suffix(".glb"), "kit": kit, "own": true, "piece": stands}
 	if piece == "gate_open":
 		return {"file": "", "kit": "", "own": false, "piece": piece}
 	if piece == "gate":
@@ -321,7 +331,7 @@ static func table() -> Dictionary:
 		var row: Dictionary = WallKits.row(kit)
 		var files: Dictionary = {}
 		var variants: Dictionary = {}
-		for piece: String in ["wall", "wall_half", "wall_detail", "corner", "gate", "gate_open"]:
+		for piece: String in ["wall", "wall_half", "wall_detail", "corner", "gate", "gate_hewn", "gate_open"]:
 			if WallKits.has_piece(kit, piece):
 				files[piece] = str((row["files"] as Dictionary)[piece])
 			if not WallKits.variants_of(kit, piece).is_empty():

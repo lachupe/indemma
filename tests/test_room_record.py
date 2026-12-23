@@ -143,6 +143,14 @@ class MadeUp(unittest.TestCase):
         self.assertEqual(chk.landform_state(face, "summit")["state"], "drawn")
         self.assertIsNone(chk.landform_state(face, "valley_floor"))
 
+    def test_a_hobbits_home_seen_through_its_doorway_is_drawn_on_flat_land(self):
+        import room_record_checks as chk
+        door = {"dir": "north", "edge": {"doorway": {"file": "gate"}}}
+        for way, side, seen, state in ((door, "north", "a hobbit hole built into the ground", "drawn"), (door, "north", "a low ridge", "missing"),
+                                       (door, "south", "a hobbit hole", "missing"), ({"dir": "north", "edge": {}}, "north", "a hobbit hole", "missing")):
+            ctx = types.SimpleNamespace(edge_rows=[way], letter=lambda side: "F")
+            self.assertEqual(chk.exit_field(ctx, side, "seen", seen)[1]["state"], state, (side, seen))
+
     def test_a_mob_is_never_missing(self):
         """FIX.498: a props row the reading's life rows name, or whose quote opens a mob's room line, is the mob layer's (n/a)."""
         import room_record_checks as chk

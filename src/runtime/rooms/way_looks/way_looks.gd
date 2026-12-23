@@ -24,6 +24,8 @@ const WALL_LEAVES: Array[String] = ["slab", "furniture", "cloth", "inlay", "rock
 const OWN_LEAVES: Array[String] = ["field_gate", "palisade_gate"]
 ## How deep a plug boulder stands where no cave shell carves its arch (hang_clump_leaf()).
 const PLUG_DEPTH: float = 0.8
+const PLANNED_WALL_HALF: float = 0.5
+const HUNG_BY_THE_JAMB: Array[String] = ["plank", "kit", "timber_gate", "iron_gate", "portcullis"]
 
 ## A leaf that is a slab of the wall (hang_slab_leaf()): the depths of its two faces from the side and the rest transform and half width
 ## it hangs by (the old DoorSlab).
@@ -47,12 +49,11 @@ static func build(view: MapRoomView, holder: Node3D, side: int, leaf: Dictionary
 	var carved: Dictionary = leaf.get("carved", {}) as Dictionary if leaf.get("carved") is Dictionary else {}
 	match kind:
 		"plank":
-			build_box_doorway(view, holder, turn, family.is_empty() and material != "stone", size.x + BOX_REBATE, size.y,
-				float((leaf.get("opening", {}) as Dictionary).get("depth", 0.0)) if leaf.get("opening") is Dictionary else 0.0,
+			build_box_doorway(view, holder, turn, family.is_empty() and material != "stone", size.x + BOX_REBATE, size.y, seat_depth(leaf),
 				not secret and not material in STONY and not material in ["iron", "metal"])
 		"kit", "timber_gate", "iron_gate", "portcullis":
 			return hang_model(view, leaf.get("model", {}) as Dictionary if leaf.get("model") is Dictionary else {}, holder, turn, secret, size,
-				kind, material, float((leaf.get("opening", {}) as Dictionary).get("depth", 0.0)) if leaf.get("opening") is Dictionary else 0.0)
+				kind, material, seat_depth(leaf))
 		"slab":
 			# The wall it is cut from: the row's leaf.slab (its face's kit and family), else the side's own.
 			var wall: Dictionary = leaf.get("slab", {}) as Dictionary if leaf.get("slab") is Dictionary else {}
@@ -102,6 +103,11 @@ static func build(view: MapRoomView, holder: Node3D, side: int, leaf: Dictionary
 			return false
 	return holder.get_child_count() > 0
 
+static func seat_depth(leaf: Dictionary) -> float:
+	if leaf.has("near"):
+		return 2.0 * TypedRead.num(leaf, "near")
+	return TypedRead.num(TypedRead.dict(leaf, "opening"), "depth")
+
 ## The cover of a secret's leaf while it is not found, by the row's leaf.cover word: a screen of the barrier's rocks ("rocks"), hung
 ## with lichen ("curtain") (hang_rock_screen()). False for any other word: the caller draws the leaf as a secret's (build(), `secret`).
 static func cover(view: MapRoomView, holder: Node3D, side: int, word: String) -> bool:
@@ -113,8 +119,6 @@ static func cover(view: MapRoomView, holder: Node3D, side: int, word: String) ->
 ## The materials of a stone leaf (a kit leaf of them is hung in the grey of stone).
 const STONY: Array[String] = ["stone", "marble", "granite"]
 
-## A model leaf (the old DoorLeafDispatch.hang_model()): the kit's own (the row's leaf.model: file, size, pair), the timber look's gate
-## pair, the iron bars, else the shared dungeon leaf, filling the window (the row's leaf.size) at the opening's `depth` through the wall. False where the model is not installed.
 static func hang_model(view: MapRoomView, model: Dictionary, holder: Node3D, turn: Transform3D, secret: bool, size: Vector2, leaf: String,
 		material: String, depth: float) -> bool:
 	if leaf == "portcullis" and model.has("lift_frame"):
@@ -129,7 +133,6 @@ static func hang_model(view: MapRoomView, model: Dictionary, holder: Node3D, tur
 		door.fixed = true
 		return true
 	var kit: String = str(model.get("kit", ""))
-	# FIX.922: the opening the leaf shuts is the way's (the row's leaf.size and leaf.opening's depth, WayOpening), never a kit's named clear.
 	var clear := Vector3(size.x * 0.5, size.y, depth * 0.5)
 	var stony: bool = material in STONY
 	var own: WallKits.Leaf = null
@@ -147,14 +150,12 @@ static func hang_model(view: MapRoomView, model: Dictionary, holder: Node3D, tur
 			if own != null and ResourceLoader.exists(own.path):
 				mesh = CaveKit.loaded("look/leaf/%s" % own.path.get_file(), own.path)
 		_:
-			# A secret's leaf is the kit's own plain one (no name's), else the leaf the row names.
-			own = WallKits.leaf_of(kit, "") if secret and not kit.is_empty() else leaf_of_row(model)
+			own = WallKits.leaf_of(kit, "", TypedRead.text(model, "gate")) if secret and not kit.is_empty() else leaf_of_row(model)
 			mesh = CaveKit.loaded("%s/leaf/%s" % [kit, own.path.get_file()], own.path) if own != null else null
 	if own != null and mesh != null:
-		WayLid.hang_own_leaf(view, holder, turn, secret, clear, own, mesh)
+		WayLid.hang_own_leaf(view, holder, turn, secret, clear, own, mesh, TypedRead.arr(model, "finish"))
 		return true
 	if leaf == "kit" and CaveKit.door_leaf() != null:
-		# the dungeon kit's plain leaf, in the grey of stone for a stone door
 		WayLid.hang_kit_leaf(view, holder, turn, secret or stony, clear, stony)
 		return true
 	return false
@@ -460,6 +461,9 @@ static func cloth_wall_faces(view: MapRoomView, side: int, kit_family: String, o
 		var ways: BakedEdges = BakedEdges.of(catalogue)
 		var pieces: SidePieces = SidePieces.of(ways) if ways != null and ways.loaded() else null
 		if pieces != null:
+			var rooms := Array(pieces.key_of(ways, view.id, side).split("|", false)).map(func(end: String) -> String: return end.get_slice(":", 0))
+			if WayObject.in_planned_wall(catalogue, rooms):
+				return Vector2(PLANNED_WALL_HALF, PLANNED_WALL_HALF)
 			var baked: Vector2 = pieces.wall_face_depths(ways, view.id, side, view.normals[side])
 			if baked.x >= 0.0:
 				return baked
@@ -564,7 +568,7 @@ static func build_box_doorway(view: MapRoomView, frame: Node3D, turn: Transform3
 		else view.make_material(Color(0.32, 0.23, 0.14))
 	var leaves: int = DoorwayOpenings.leaves("plank", 2.0 * half)
 	var width: float = 2.0 * half / float(leaves)
-	var face: float = depth * 0.5 if depth > 0.0 else 0.12
+	var face: float = depth * 0.5 if depth != 0.0 else 0.12
 	for index: int in range(leaves):
 		var left: bool = index == 1
 		var leaf: MeshInstance3D = view.box(frame, Vector3.ZERO, Vector3(width, height, thickness), material)

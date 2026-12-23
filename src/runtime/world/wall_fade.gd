@@ -59,7 +59,6 @@ var _fade_moving: Array = []
 var _fade_seen: Array = []
 var _fade_frame: int = 0
 var _fade_focus := Vector3.ZERO
-## The lids were last looked at (update_roofs()) for this fade pass, room and change of the lids (WindowRoofs.roof_changes).
 var _roofs_for: Array = []
 var _spaces_for: Array[int] = []
 
@@ -73,9 +72,11 @@ var faded_rooms: Dictionary[String, int] = {}
 ## The rooms a kit wall of the bake's is faded of (SideKitDraw.fade()), by how many: their lids fade too (WindowRoofs.walls_faded()).
 var kit_faded_rooms: Dictionary = {}
 
-## A kit wall of the bake's faded or came back (SideDraw): the lids are looked at again on the next pass.
+var kit_fades: int = 0
+
 func kit_walls_changed() -> void:
-	roofing.roof_changes += 1
+	kit_fades += 1
+
 var _fade_planes: Array[Plane] = []
 var _fade_eye := Vector3.ZERO
 var _fade_forward := Vector3.FORWARD
@@ -186,7 +187,7 @@ func fade_walls(camera: Camera3D, focus: Vector3) -> void:
 		_fade_fresh.clear()
 	update_bridge()
 	update_storey_cuts()
-	var lids_for: Array = [_fade_pass, window.current, roofing.roof_changes, roofing.roofs.size(), over_rooms.hash()]
+	var lids_for: Array = [_fade_pass, window.current, roofing.roof_changes, kit_fades, roofing.roofs.size(), over_rooms.hash()]
 	window.budget.open(MapWindow.WALLS_LIDS)
 	if lids_for != _roofs_for:
 		_roofs_for = lids_for

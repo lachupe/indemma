@@ -92,6 +92,7 @@ var anchor_id: String = ""
 var base: float = BASE
 var bearings: Dictionary[String, PackedFloat32Array] = {}
 var bearing: MeshInstance3D
+var wall_head: Dictionary = {}
 var fits_wall_top: bool = false
 var framed: bool = false
 var map_catalogue: MapCatalogue
@@ -113,14 +114,17 @@ var taken_inside: bool = false
 var window_panes: MultiMeshInstance3D = null
 var glows: Array[MeshInstance3D] = []
 var roof_facts: Dictionary = {}
+var draft: HouseDraft = null
+var _present: Dictionary[Vector3i, bool] = {}
+var _eaves: Dictionary[Vector3i, Array] = {}
+var _anchor_cell := Vector3i.ZERO
 
-func build(cluster: Dictionary, look: Dictionary) -> void:
+func read(cluster: Dictionary) -> void:
 	rooms.assign(cluster["rooms"])
 	drawn_with = SidePieces.taken_off_with(map_catalogue, rooms)
 	roof_facts = cluster.get("roof", {})
 	cells.assign(cluster["cells"])
 	name = "Roof_" + str(cluster["anchor"])
-	var ridge_x: bool = bool(cluster["ridge_x"])
 	base = eave_height()
 	anchor_id = str(cluster["anchor"])
 	var catalogue: MapCatalogue = map_catalogue
@@ -136,15 +140,15 @@ func build(cluster: Dictionary, look: Dictionary) -> void:
 		covering = "turf"
 		keeps_inside = TypedRead.flag(roof_facts, "keeps_inside")
 	var index: int = (cluster["rooms"] as Array).find(str(cluster["anchor"]))
-	var anchor: Vector3i = cells[maxi(index, 0)]
+	_anchor_cell = cells[maxi(index, 0)]
 	var capped: Array = cluster.get("capped", [])
 	var covered: Array[Vector3i] = []
-	var present: Dictionary[Vector3i, bool] = {}
-	var eaves: Dictionary[Vector3i, Array] = {}
+	_present.clear()
+	_eaves.clear()
 	var all_eaves: Array = cluster.get("eaves", [])
 	for i: int in range(cells.size()):
-		present[cells[i]] = true
-		eaves[cells[i]] = all_eaves[i] if i < all_eaves.size() else [true, true, true, true]
+		_present[cells[i]] = true
+		_eaves[cells[i]] = all_eaves[i] if i < all_eaves.size() else [true, true, true, true]
 		if i >= capped.size() or not bool(capped[i]):
 			covered.append(cells[i])
 	capped_by.clear()
@@ -162,6 +166,16 @@ func build(cluster: Dictionary, look: Dictionary) -> void:
 						capped_by.append(over)
 		set_meta(CAPPED_BY, capped_by)
 	covered_cells = covered
+
+func build(cluster: Dictionary, look: Dictionary) -> void:
+	read(cluster)
+	var ridge_x: bool = bool(cluster["ridge_x"])
+	var catalogue: MapCatalogue = map_catalogue
+	var overlay: MapOverlay = map_overlay
+	var anchor: Vector3i = _anchor_cell
+	var covered: Array[Vector3i] = covered_cells
+	var present: Dictionary[Vector3i, bool] = _present
+	var eaves: Dictionary[Vector3i, Array] = _eaves
 	if covered.is_empty():
 		return
 	if framed and catalogue != null and overlay != null:
@@ -182,6 +196,7 @@ func build(cluster: Dictionary, look: Dictionary) -> void:
 			build_plain_roof(covered, present, eaves, anchor, ridge_x, look)
 		add_domes(covered, anchor, look)
 	refresh_extent()
+	draft = null
 
 func lid_kit() -> String:
 	if covering == "elven":
@@ -379,8 +394,8 @@ func build_turf_model(specs: Array[Dictionary], normal: Vector3, level: float) -
 	for i: int in range(pool.size()):
 		var name: String = pool[(start + i) % pool.size()]
 		var plan: Dictionary = JsonFile.fixed(name) if HouseKitCrown.is_plan(name) else {}
-		var panes := HouseKitCrown.Panes.new(anchor_id, false)
-		var parts: Array[Array] = HouseKitCrown.plan_parts(plan, panes) if not plan.is_empty() \
+		var house: HouseDraft = HouseDraft.ready_for(draft, anchor_id, HouseKitCrown.plan_walls(plan), false) if not plan.is_empty() else null
+		var parts: Array[Array] = HouseKitCrown.plan_parts(plan, house.pour) if house != null \
 			else SmialModel.parts(name) if named_model.is_empty() else file_parts(name)
 		var low: Vector3
 		var high: Vector3
@@ -439,8 +454,8 @@ func build_turf_model(specs: Array[Dictionary], normal: Vector3, level: float) -
 		if apron: add_mesh(Smial.worn_mesh(turf_extent, normal, level, anchor_id), Palette.shade(null, Smial.WORN, 1.0, 0.0,
 			Palette.DETAIL_NONE), "TurfWorn")
 		set_meta("turf_model", name)
-		if not panes.poses.is_empty():
-			window_panes = panes.node()
+		if house != null and not house.panes.poses.is_empty():
+			window_panes = house.panes.node()
 			window_panes.transform = seat
 			add_child(window_panes)
 			show_windows()
@@ -645,14 +660,15 @@ func fit_bearings() -> void:
 			bearing.queue_free()
 			bearing = null
 	elif bearing == null:
-		var timber := HouseKitCrown.material_for("timber")
-		add_mesh(mesh, timber, "WallHead")
+		var finish := HouseKitCrown.material_for(TypedRead.text(wall_head, "material", "timber"), TypedRead.text(wall_head, "colour"))
+		add_mesh(mesh, finish, "WallHead")
 		bearing = pieces.back()
+		bearing.set_instance_shader_parameter("house_shade", HouseKitCrown.shade_of(anchor_id))
 		if faded:
-			if timber is ShaderMaterial and (timber as ShaderMaterial).shader == HouseKitCrown.RELIEF_SHADER:
+			if finish is ShaderMaterial and (finish as ShaderMaterial).shader == HouseKitCrown.RELIEF_SHADER:
 				bearing.set_instance_shader_parameter("house_cutaway", true)
 			else:
-				bearing.material_override = Chamber.translucent_copy(timber)
+				bearing.material_override = Chamber.translucent_copy(finish)
 	else:
 		bearing.mesh = mesh
 

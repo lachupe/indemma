@@ -352,7 +352,20 @@ func party_walls() -> void:
 	check(sides > 0, "The map has roofed rooms beside rooms drawn smaller (%d sides)" % sides)
 	check(low.is_empty(), "No roofed room's wall is the low copy of a smaller room beside it (%d are): %s" % [low.size(), low.slice(0, 8)])
 
+func lid_measure_rule() -> void:
+	var span := Vector3(1.0 / 3.0, 1.0, 0.5)
+	var floors := AABB(Vector3.ZERO, Vector3(16.0, 0.0, 16.0) * span)
+	var eave: float = MapRoof.EAVE + 0.06
+	var fitting := floors.grow(eave)
+	var wide := floors.grow(eave + 2.0)
+	var planned: Vector3 = RoofFit.true_scale(span, Vector3.ONE / span, true)
+	var stretched: Vector3 = RoofFit.true_scale(span, Vector3.ONE, false)
+	check_eq(RoofFit.side_faults(RoofFit.edge_gaps(fitting, floors, planned)).size(), 0, "A planned lid with an eave of its plan fits its room, however narrow")
+	check_eq(RoofFit.side_faults(RoofFit.edge_gaps(wide, floors, planned)).size(), 4, "A planned lid two metres too wide is found on every side")
+	check_eq(RoofFit.side_faults(RoofFit.edge_gaps(fitting, floors, stretched)).size(), 4, "A lid stretched with its room is measured in its own units")
+
 func lid_checks(lids: Dictionary) -> void:
+	lid_measure_rule()
 	var faults: Array[String] = []
 	var known: Array[String] = []
 	var grounded: int = 0
@@ -373,6 +386,7 @@ func lid_checks(lids: Dictionary) -> void:
 	for line: String in faults + known:
 		print("  ", line)
 	check(not lids.is_empty(), "The towns' lids are measured as built (%d)" % lids.size())
+	check(lids.values().any(func(one: Dictionary) -> bool: return bool(one.get("planned", false))), "The towns' planned elven lids are measured as built")
 	check(grounded > 0, "The towns' grounded house-kit lids are measured as built (%d)" % grounded)
 	check(panes > 0, "The towns' authored house-kit window panes are measured as built (%d)" % panes)
 	check(faults.is_empty(), "Every town lid sits on its walls and over its rooms (%d do not): %s" % [faults.size(), faults.slice(0, 8)])

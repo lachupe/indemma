@@ -318,11 +318,11 @@ func fill_kinds() -> void:
 	if (typed.contains(":") or typed.contains("@")) and OverlaySchema.valid_prop(typed):
 		kinds.add_item(typed + " · as typed")
 		kinds.set_item_metadata(kinds.item_count - 1, typed)
-	var all: Dictionary = PropNames.kinds()
-	var names: Array = all.keys()
+	var places: Dictionary = PropNames.kind_column("place")
+	var names: Array = PropNames.kind_names()
 	names.sort()
 	for kind: String in names:
-		var where: String = str(all[kind].get("place", "edge"))
+		var where: String = str(places.get(kind, "edge"))
 		if not kind_matches(query, kind, where):
 			continue
 		kinds.add_item("%s · %s" % [kind.replace("_", " "), where])

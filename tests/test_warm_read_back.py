@@ -189,7 +189,7 @@ class Fixture:
             store.close()
         write_json(found, cls.found)
         argv = ["--map", cls.map, "--arda", cls.arda, "--found", found, "--story-passes", str(len(PASSES)),
-                "--tile-pieces", "land",
+                "--tile-pieces",
                 "--readings", "off", "--story-cache", story_cache, "--out", os.path.join(work, "land")]
         arda_cache._MEMORY.clear()
         cls.seen = []

@@ -2,6 +2,8 @@
 its faults, [] on a correct world."""
 from __future__ import annotations
 
+import math
+
 import numpy as np
 
 from bake.edges import checks as edge_checks
@@ -9,13 +11,15 @@ from bake.edges import records
 from bake.inputs import hand_receipts
 from bake.planes import mouth_choice
 from bake.planes.room_planes import WALK_CAP
-from bake.shared import exit_rule, vocab
+from bake.shared import exit_rule, side_key, vocab
 from bake.side_pieces import frame_land
 from bake.side_plan import side_record
 
+DECIDED = ("closed", "void", "opening", "drawn")
 WALKED = ("north", "east", "south", "west")
 OPPOSITE = vocab.opposite(4)
 FLOOR_SLACK = 0.1
+OUTWARD = {"west": (-1, 0), "north": (0, 1), "east": (1, 0), "south": (0, -1)}
 
 
 def faces_of(edge):
@@ -46,6 +50,15 @@ def secret_door_faults(edges, doors):
         if not edge.get("b") or not edge.get("door") or edge.get("dir_a") not in WALKED or "secret_a" not in hidden:
             continue
         out += [face for k, face in faces_of(edge) if face in doors and bool(doors[face].get("secret")) != bool(hidden["secret_" + k])]
+    return out
+
+
+def secret_piece_faults(key, records, doors):
+    """secret_door_faults() of an edge's `records` by the store's pieces: `key` the edge's own ("face|face" by room key), `doors` {face by room key: door}."""
+    out = []
+    for edge in records:
+        named = {face: doors[own] for (_side, face), own in zip(faces_of(edge), key.split("|"), strict=False) if own in doors}
+        out += secret_door_faults([edge], named)
     return out
 
 
@@ -135,17 +148,32 @@ def receipt_faults(receipts, asked, whole=()):
 
 
 def one_hidden(edge, doors=None):
-    """Whether a way is hidden from one face only and the seen face holds a door of `doors` (bake/side_portals.shared(), FIX.632)."""
+    """Whether one face only shows a way's door (bake/side_portals.shared()), hidden from the other alone or hidden from both and covered on one
+    (FIX.1508), and that face holds a door of `doors` (FIX.632)."""
     hidden = edge.get("discovery") or {}
-    if not edge.get("b") or edge.get("dir_a") not in WALKED or "secret_a" not in hidden or bool(hidden["secret_a"]) == bool(hidden.get("secret_b")):
+    if not edge.get("b") or edge.get("dir_a") not in WALKED or "secret_a" not in hidden:
         return False
-    faces = dict(faces_of(edge))
-    return doors is None or bool(doors.get(faces["b" if hidden["secret_a"] else "a"]))
+    word = "secret_" if bool(hidden["secret_a"]) != bool(hidden.get("secret_b")) else "covered_"
+    if bool(hidden.get(word + "a")) == bool(hidden.get(word + "b")):
+        return False
+    return doors is None or bool(doors.get(dict(faces_of(edge))["b" if hidden.get(word + "a") else "a"]))
 
 
 def header_rows(header, drawn):
     """The edge keys side_pieces.bin holds a row of; `drawn` the indices its pieces name."""
     return {key for i, key in enumerate(header["edges"]) if i in drawn}.union(*(header.get(name) or () for name in ("land", "city", "interface", "held")))
+
+
+def unrecorded_faces(edges, rows):
+    """The faces of an edge whose side the bake decided that have a row neither of their own nor of their edge in `rows` (header_rows())."""
+    return [face for edge in edges if edge.get("kind") in DECIDED and edge.get("dir_a") in WALKED
+            for _side, face in faces_of(edge) if face + "|" not in rows and edge["key"] not in rows]
+
+
+def bare_edges(header, drawn):
+    """The edges side_pieces.bin lists that have no piece and that neither the land, a city, its interface nor a named reason holds."""
+    held = header_rows(header, drawn)
+    return [key for key in header["edges"] if key not in held]
 
 
 def secret_face_faults(edges, header, held=frozenset(), doors=None):
@@ -160,6 +188,22 @@ def secret_face_faults(edges, header, held=frozenset(), doors=None):
                 out.append("%s: a pair row without its faces" % edge["key"])
         elif not any(face in entrances or face in held for face in faces) and edge["key"] not in held:
             out.append("%s: no row" % edge["key"])
+    return out
+
+
+def art_window_faults(edges, header, pieces, windows):
+    """A window panel on a face whose words fill that wall with art (KitFace's `art`); `windows` the kit files with a window."""
+    filled = {tuple(face.rsplit(":", 1)) for edge in edges for name, face in faces_of(edge) if (edge.get("kit_" + name) or {}).get("art")}
+    glazed = {i for i, mesh in enumerate(header["meshes"]) if mesh.startswith("kit:") and mesh.split(":")[1] in windows}
+    out = []
+    for at, key in enumerate(header["edges"]):
+        for room, side in filled.intersection(side_key.sides_of(key)):
+            east, north = OUTWARD[side]
+            rows = pieces[pieces["edge"] == at]
+            yaw = rows["yaw"] / 65535.0 * math.tau
+            inside = np.sin(yaw) * east - np.cos(yaw) * north > 0.5
+            if glazed.intersection(rows["mesh"][inside].tolist()):
+                out.append("%s:%s: a window in a wall filled with art" % (room, side))
     return out
 
 

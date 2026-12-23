@@ -40,7 +40,7 @@ static func fixture(t, view: MapRoomView) -> void:
 	t.check(not hung and box.size.y < 1.0, "and it is the lantern's on_top form, hung from nothing: %.2f tall" % box.size.y)
 
 static func on_map(t, catalogue: MapCatalogue, overlay: MapOverlay) -> void:
-	var kinds: Dictionary = PropNames.kinds()
+	var kinds: Dictionary = PropNames.kind_rows()
 	var rooms: int = 0
 	var stood: int = 0
 	for id: String in catalogue.room_table.ids():

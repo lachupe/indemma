@@ -38,7 +38,7 @@ func run() -> void:
 			if cluster.is_empty():
 				continue
 			lids += 1
-			var placed: Transform3D = LidPlacement.lid_transform(layout, cluster, layout.frame_of(str(cluster["anchor"])), Vector3i.ZERO)
+			var placed: Transform3D = LidPlacement.of_house(laid.catalogue, cluster, layout.frame_of(str(cluster["anchor"])), Vector3i.ZERO)
 			var lid_scale: float = placed.basis.get_scale().y
 			for room: Variant in cluster["rooms"]:
 				var own: float = minf(layout.scale_of(str(room)), 1.0)

@@ -18,7 +18,7 @@ RULE = re.compile(r"^\*\*(\d+)\.(\d+) ")
 NAMED = re.compile(r"`(test_\w+)((?:\.\w+)*)`")
 
 WORKS_ON_FINISHED_FILES = ("bake.bake_inputs", "bake.tools.verify")
-FILES_FROM_OTHER_STEPS = {"7p": 3, "7c": 2, "7s": 14, "8s": 25, "8": 63, "8o": 4, "8i": 4, "8g": 27, "8f": 28, "8t": 29}
+FILES_FROM_OTHER_STEPS = {"7p": 3, "7c": 2, "7s": 14, "8s": 22, "8": 56, "8o": 4, "8i": 4, "8g": 25, "8f": 26, "8t": 28}
 
 HAND_KEPT = {
     ("bake/inputs/layout_members.py", "tokens.index_version"),
@@ -44,6 +44,8 @@ FILE_FORMATS = {
 RAISED = re.compile(r"version|epoch|revision|generation", re.I)
 OWN_PROCESSES = {"bake/planes/planes_faces_stage.py", "bake/shared/piece_runner.py"}
 STARTS = ("Process", "fork", "forkpty", "Pool", "ThreadPool", "ProcessPoolExecutor", "ThreadPoolExecutor", "Thread")
+MAKING = "bake/shared/surface_resume.py"
+RUNNER = "bake/step_folders.py"
 NAMES_A_DAY = {
     "bake/inputs/room_reading.py": "who read a room, and when",
     "bake/layout_py/found_review.py": "when a person looked at a place",
@@ -211,6 +213,25 @@ class OwnProcesses(unittest.TestCase):
         for line in ("os.fork()", "ctx.Process(target=f).start()", "Thread(target=f)", "mp.Pool(4)", "futures.ThreadPoolExecutor(2)"):
             self.assertTrue(starts_a_process(ast.parse(line)), line)
         self.assertFalse(starts_a_process(ast.parse("piece_runner.imap(f, items)")))
+
+
+def called(tree, name):
+    return any(isinstance(node, ast.Call) and ast.unparse(node.func) == name for node in ast.walk(tree))
+
+
+def functions(tree):
+    return [node for node in ast.walk(tree) if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))]
+
+
+class KeptResults(unittest.TestCase):
+    def test_the_making_of_a_kept_result_is_recorded_one_way(self):
+        found = sorted(rel for rel, tree in bake_modules() if called(tree, "reads.recording"))
+        self.assertEqual(found, [MAKING], "rule 4.9: record it with surface_resume.making(), which also names the files that came from memory")
+
+    def test_a_result_read_back_hands_its_files_on(self):
+        silent = sorted("%s %s" % (rel, node.name) for rel, tree in bake_modules() if rel != RUNNER for node in functions(tree)
+                        if called(node, "reads.unchanged") and not called(node, "reads.hand_on"))
+        self.assertEqual(silent, [], "rule 4.9: a result made with this one inside it must name its files too")
 
 
 def asks_the_day(tree):

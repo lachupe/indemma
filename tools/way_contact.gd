@@ -2,7 +2,8 @@ extends SceneTree
 # The contact census of the ways drawn over the land (fix10 round 4, the user's rule of 2026-10-19: "everything stands on the standing
 # surface at its own point, never on a room's level"): every ladder's foot and top, every flight's and path's two ends and every ledge
 # tread, against the land under it (GroundHeight.at()). A ladder's foot stands on the land at its own (leaned) point; its top at the
-# rim; a ledge's tread LEDGE_OVER over the notched land, never under it. Off the land (a space's frame) nothing is counted.
+# rim; a ledge's tread against its face, never buried in it
+# nor hanging off it (GroundLedges.contact()). Off the land (a space's frame) nothing is counted.
 # Headless; prints the counts and the worst rooms, writes --out (JSON) when given.
 #
 #   ./run.sh --headless --script tools/way_contact.gd -- --map=MAP.xml [--out=FILE] [--rooms=101929,115322]
@@ -47,7 +48,7 @@ static func census(catalogue: MapCatalogue, overlay: MapOverlay) -> Dictionary:
 	var cache: Dictionary = {}
 	var seen: Dictionary = {}
 	var rows: Array = []
-	var counts: Dictionary = {"ways": 0, "ends": 0, "ends_off": 0, "ladder_ends": 0, "ladder_ends_off": 0, "treads": 0, "treads_off": 0,
+	var counts: Dictionary = {"ways": 0, "ends": 0, "ends_off": 0, "ladder_ends": 0, "ladder_ends_off": 0, "shelves": 0, "shelves_off": 0,
 		"ways_off": 0}
 	var ids: Array = catalogue.room_table.ids()
 	ids.sort_custom(func(a: Variant, b: Variant) -> bool: return int(str(a)) < int(str(b)))
@@ -93,12 +94,10 @@ static func measure(ground: GroundHeight, way: Dictionary, pair: Array, counts: 
 	counts["ways"] += 1
 	var worst: float = 0.0
 	var what: String = ""
-	var check := func(p: Vector3, kind: String, over: float) -> float:
-		var land: float = ground.at(p.x, p.z)
-		var dy: float = maxf(p.y - land - over, land - p.y) if over > 0.0 else absf(p.y - land)
-		return dy
+	var check := func(p: Vector3) -> float:
+		return absf(p.y - ground.at(p.x, p.z))
 	for end: Vector3 in [profile[0], profile[profile.size() - 1]]:
-		var dy: float = check.call(end, "end", 0.0)
+		var dy: float = check.call(end)
 		counts["ends"] += 1
 		if dy > TOLERANCE:
 			counts["ends_off"] += 1
@@ -113,21 +112,21 @@ static func measure(ground: GroundHeight, way: Dictionary, pair: Array, counts: 
 			counts["lane_stretches"] = int(counts.get("lane_stretches", 0)) + 1
 			if absf(course[i + 1].y - course[i].y) > GroundLedges.LEDGE_STRETCH_MOST * maxf(run, 0.05):
 				counts["lane_stretches_steep"] = int(counts.get("lane_stretches_steep", 0)) + 1
-		for i: int in range(1, course.size() - 1):
-			var dy: float = check.call(course[i], "tread", GroundLedges.LEDGE_OVER)
-			counts["treads"] += 1
-			if dy > TOLERANCE:
-				counts["treads_off"] += 1
-			if dy > worst:
-				worst = dy
-				what = "tread %d" % i
+		var touch: Vector2 = GroundLedges.contact(ground.at, course)
+		var over: float = maxf(touch.x - GroundLedges.LEDGE_BURIED_MOST, touch.y - GroundLedges.LEDGE_HANGING_MOST)
+		counts["shelves"] += 1
+		if over > 0.0:
+			counts["shelves_off"] += 1
+		if over > worst:
+			worst = over
+			what = "shelf buried %.2f, off its face %.2f" % [touch.x, touch.y]
 	elif piece == "ladder" and not (way.get("stages", []) as Array).is_empty():
 		# The ladder on the land (GroundWays.land_stages()): its first foot and its last top on the ground at their points, and the top at
 		# the upper room's floor (the real rim) within GroundWays.FLAT.
 		var stages: Array = way["stages"]
 		var ends: Array[Vector3] = [stages[0][0], stages[stages.size() - 1][1]]
 		for k: int in range(2):
-			var dy: float = check.call(ends[k], "ladder", 0.0)
+			var dy: float = check.call(ends[k])
 			counts["ladder_ends"] += 1
 			if dy > TOLERANCE:
 				counts["ladder_ends_off"] += 1

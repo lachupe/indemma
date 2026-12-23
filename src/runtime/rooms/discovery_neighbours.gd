@@ -31,6 +31,20 @@ static func touched(map: MapCatalogue, visited: Array[String]) -> Array[String]:
 	result.assign(found.keys())
 	return result
 
+static func behind_hidden_ways(map: MapCatalogue, visited: Array[String], found: Array[String]) -> Array[String]:
+	var near: Dictionary[String, bool] = {}
+	for id: String in visited + found:
+		for pair: Array in WayRecords.sides_of(map, id):
+			var row: Dictionary = TypedRead.dict(WayRecords.sides(map), str(pair[0]))
+			var faces: Dictionary = TypedRead.dict(row, "faces")
+			if not DiscoveryPolicy.row_conceals(row) or not (id in found or DiscoveryPolicy.face_shows(TypedRead.dict(faces, str(pair[1])))):
+				continue
+			for face: Dictionary in faces.values():
+				near[TypedRead.text(face, "room")] = true
+	var result: Array[String] = []
+	result.assign(near.keys())
+	return result
+
 static func spaces_beside(map: MapCatalogue, found: Array[String]) -> Array[String]:
 	var near: Dictionary[String, bool] = {}
 	var layout: MapLayout = map.layout

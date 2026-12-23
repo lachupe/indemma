@@ -23,7 +23,7 @@ const CELL: float = 200.0
 const MISSING: Vector3i = Vector3i(2147483647, 2147483647, 2147483647)
 
 ## One record per lid with any covered room built: {"key", "space", "anchor", "name", "scale", "rooms", "sides"
-## (west, north, east, south: the lid's edge past the rooms' edge, outward positive, in the lid's units), "gap" (eaves
+## (west, north, east, south: the lid's edge past the rooms' edge, outward positive, in the lid's units; a planned elven lid's in its pieces' own), "gap" (eaves
 ## over the walls' top, in the lid's units; NAN with no wall), "faults": [String]}.
 static func measure(window: MapWindow, catalogue: MapCatalogue) -> Array[Dictionary]:
 	var found: Array[Dictionary] = []
@@ -88,9 +88,8 @@ static func measure_lid(window: MapWindow, catalogue: MapCatalogue, roof: MapRoo
 		return {}
 	var drawn: Vector3 = roof.global_transform.basis.get_scale()
 	var scale: float = maxf(drawn.y, 0.001)
-	var sides: Array[float] = [
-		(floors.position.x - lid.position.x) / maxf(drawn.x, 0.001), (floors.position.z - lid.position.z) / maxf(drawn.z, 0.001),
-		(lid.end.x - floors.end.x) / maxf(drawn.x, 0.001), (lid.end.z - floors.end.z) / maxf(drawn.z, 0.001)]
+	var planned: bool = roof.map_catalogue != null and not HouseKitCrown.roofs_over(roof, roof.anchor_id).is_empty()
+	var sides: Array[float] = edge_gaps(lid, floors, true_scale(drawn, roof.pieces[0].scale, planned))
 	var faults: Array[String] = []
 	if crown:
 		_check_panes(roof, panes, grounded, faults)
@@ -127,11 +126,7 @@ static func measure_lid(window: MapWindow, catalogue: MapCatalogue, roof: MapRoo
 	else:
 		var eaves: float = (roof.global_transform * Vector3(0.0, roof.base, 0.0)).y
 		gap = NAN if walls_top == -INF else (eaves - walls_top) / scale
-	for side: int in range(4):
-		if sides[side] < -SHORT:
-			faults.append("short %s %.2f" % [Grid.SIDES[side], -sides[side]])
-		elif sides[side] > MapRoof.EAVE + OVER:
-			faults.append("over %s %.2f" % [Grid.SIDES[side], sides[side]])
+	faults.append_array(side_faults(sides))
 	if not is_nan(gap) and gap > FLOAT:
 		faults.append("floats %.2f" % gap)
 	elif not is_nan(gap) and gap < -SUNK:
@@ -140,7 +135,25 @@ static func measure_lid(window: MapWindow, catalogue: MapCatalogue, roof: MapRoo
 		"name": catalogue.room_table.name_of(roof.anchor_id), "scale": scale,
 		"rooms": built, "sides": sides, "gap": gap, "faults": faults, "base": roof.base, "covering": roof.covering,
 		"walls": NAN if walls_top == -INF else (walls_top - floors.position.y) / scale,
-		"grounded": grounded, "panes": panes.size()}
+		"grounded": grounded, "panes": panes.size(), "planned": planned}
+
+static func true_scale(root: Vector3, piece: Vector3, planned: bool) -> Vector3:
+	return root * piece if planned else root
+
+static func edge_gaps(lid: AABB, floors: AABB, drawn: Vector3) -> Array[float]:
+	var wide: float = maxf(drawn.x, 0.001)
+	var deep: float = maxf(drawn.z, 0.001)
+	return [(floors.position.x - lid.position.x) / wide, (floors.position.z - lid.position.z) / deep,
+		(lid.end.x - floors.end.x) / wide, (lid.end.z - floors.end.z) / deep]
+
+static func side_faults(sides: Array[float]) -> Array[String]:
+	var faults: Array[String] = []
+	for side: int in range(4):
+		if sides[side] < -SHORT:
+			faults.append("short %s %.2f" % [Grid.SIDES[side], -sides[side]])
+		elif sides[side] > MapRoof.EAVE + OVER:
+			faults.append("over %s %.2f" % [Grid.SIDES[side], sides[side]])
+	return faults
 
 static func _authored(catalogue: MapCatalogue, roof: MapRoof) -> Dictionary:
 	var targets: Array[Dictionary] = []

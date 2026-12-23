@@ -174,7 +174,7 @@ static func open_sides(app: Node, id: String) -> Array:
 			found.append([side, across])
 	return found
 
-const STATED_OPEN_BY: Array[String] = ["waterfront", "bridge", "bank", "palisade"]
+const STATED_OPEN_BY: Array[String] = ["waterfront", "bridge", "bank", "palisade", "hand"]
 
 static func open_by_rule(app: Node, id: String, side: int, across: Array) -> String:
 	var map: MapCatalogue = app.catalogue

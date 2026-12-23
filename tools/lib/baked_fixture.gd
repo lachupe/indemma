@@ -481,7 +481,6 @@ static func _surface_doc(layout: MapLayout) -> Dictionary:
 		"plates": surface.plates,
 		"sockets": surface.sockets,
 		"massif_rooms": surface.massif_rooms,
-		"ledges_shipped": bool(surface.ledges_shipped),
 		"water_levels": Array(surface.water_levels),
 		"water_rooms": surface.water_rooms,
 		"water_waded": surface.water_waded,
@@ -498,14 +497,6 @@ static func _surface_doc(layout: MapLayout) -> Dictionary:
 		out["owned"] = Marshalls.raw_to_base64(surface.owned.compress(FileAccess.COMPRESSION_DEFLATE))
 		out["owned_source"] = str(surface.owned_source)
 		out["owned_cells"] = int(surface.owned_cells)
-	if not surface.ledges.is_empty():
-		var ledges_out: Dictionary = {}
-		for key: Variant in surface.ledges:
-			var pts: Array = []
-			for pt: Vector3 in surface.ledges[key]:
-				pts.append([pt.x, pt.y, pt.z])
-			ledges_out[str(key)] = pts
-		out["ledges"] = ledges_out
 	if not surface.water_chunks.is_empty():
 		var chunks_out: Array = []
 		for key: Variant in surface.water_chunks:

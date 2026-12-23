@@ -7,7 +7,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT]
 from bake.edges import step as edges
 from bake.room_rules import wall_kits  # noqa: E402
-from bake.edges import door_look, doors, records, way_sides  # noqa: E402
+from bake.edges import door_look, doors, plots, records, way_sides  # noqa: E402
 from bake.room_rules.room_facts import overlay as overlay_mod  # noqa: E402
 from bake.room_rules.room_facts.catalogue import Catalogue  # noqa: E402
 from bake.room_rules.room_facts.layout import WORLD, Layout  # noqa: E402
@@ -182,6 +182,57 @@ class SecretFaces(unittest.TestCase):
         made, found = table(world(rooms, PAIR, hand={"1": {"one_sided_doors": {"east": True}}}))
         said = found["1:east|2:west"]["discovery"]
         self.assertEqual((said["secret_a"], said["secret_b"]), (True, False))
+
+    def told(self, named, hidden="12", frames=None):
+        rooms = {"1": {"east": door(["2"], "", ["HIDDEN"] if "1" in hidden else [])}, "2": {"west": door(["1"], "", ["HIDDEN"] if "2" in hidden else [])}}
+        words = {room: {"kind": "gate", "look": "tall " + room, "material": "", "said": "stated"} for room in named}
+        with mock.patch.object(doors, "door_read", side_effect=lambda _step, rid, _direction: words.get(rid, {})):
+            step = world(rooms, PAIR)
+            for room, frame in (frames or {}).items():
+                piece(step, room).update(frame=frame, space=frame)
+            edge = emitted(step)["1:east|2:west"]
+            return edge, way_sides.row(step, edge)["faces"]
+
+    def test_each_face_of_a_door_hidden_from_both_asks_its_own_rooms_words(self):
+        for named, covered in (("1", (False, True)), ("2", (True, False)), ("12", (False, False)), ("", (True, True))):
+            for frames in (None, {"2": "space:den"}):
+                with self.subTest(named=named, frames=frames):
+                    edge, faces = self.told(named, frames=frames)
+                    self.assertEqual((faces["a"]["covered"], faces["b"]["covered"]), covered)
+                    self.assertEqual((edge["discovery"]["covered_a"], edge["discovery"]["covered_b"]), covered)
+                    self.assertTrue(faces["a"]["secret"] and faces["b"]["secret"], "it stays a secret until found")
+
+    def test_a_door_hidden_from_one_face_is_covered_there_unless_that_room_names_it(self):
+        for hidden, named, covered in (("1", "", (True, False)), ("1", "2", (True, False)), ("1", "1", (False, False)),
+                                       ("2", "", (False, True)), ("2", "1", (False, True)), ("2", "2", (False, False))):
+            with self.subTest(hidden=hidden, named=named):
+                _edge, faces = self.told(named, hidden)
+                self.assertEqual((faces["a"]["covered"], faces["b"]["covered"]), covered)
+
+    def test_the_leaf_of_a_door_hidden_from_both_has_the_look_of_the_one_room_that_names_it(self):
+        self.assertEqual([self.told(named)[0]["door"]["face"] for named in ("1", "2", "12", "")], ["a", "b", "a", "a"])
+
+    def test_an_opening_a_hidden_face_names_never_takes_the_leaf_of_a_plain_door_on_the_other(self):
+        hidden, plain = (lambda to: door([to], "", ["HIDDEN"])), (lambda to: door([to]))
+        for named, ways in (("1", lambda far: {"1": {"east": hidden("2")}, "2": {"west": far("1")}}), ("2", lambda far: {"1": {"east": far("2")}, "2": {"west": hidden("1")}})):
+            words = {named: {"kind": "doorway", "look": "", "material": "", "said": "stated"}}
+            for far, leafless in ((plain, False), (hidden, True)):
+                with self.subTest(named=named, leafless=leafless), mock.patch.object(doors, "door_read", side_effect=lambda _step, rid, _direction, words=words: words.get(rid, {})):
+                    step = world(ways(far), PAIR)
+                    row = way_sides.row(step, emitted(step)["1:east|2:west"])
+                    self.assertEqual(row["leaf"]["kind"] in ("", "none"), leafless)
+                    self.assertFalse(next(face for face in row["faces"].values() if face["room"] == named)["covered"])
+
+    def test_a_house_takes_a_door_one_room_alone_names_for_a_hidden_way(self):
+        for named, hidden in (("1", True), ("2", True), ("12", False), ("", True)):
+            with self.subTest(named=named):
+                _edge, faces = self.told(named)
+                self.assertEqual(plots.shut([{"faces": faces}], ["1"]), hidden)
+
+    def test_a_plain_door_has_no_cover_fields(self):
+        edge, faces = self.told("1", hidden="")
+        self.assertNotIn("covered_a", edge["discovery"])
+        self.assertFalse(faces["a"]["covered"] or faces["b"]["covered"])
 
     def test_a_face_with_no_exit_of_its_own_takes_the_doors_secret(self):
         rooms = {"1": {"east": door(["2"], "panel", ["HIDDEN"])}, "2": {}}

@@ -281,6 +281,10 @@ class Tx:
         self.puts["removed"] += 1
         return True
 
+    def retire(self, kinds):
+        """The live pieces of kinds no step writes any more, removed in their last writer's name. Returns how many."""
+        return sum(self.remove(kind, key, self._owner(kind)) for kind in kinds for key in self.keys(kind))
+
     def _field_change(self, kind, key, value):
         """One bounded record per watched piece. Each field retains its last change across independent reader cursors."""
         previous = self.db.execute("SELECT seq,value FROM piece WHERE kind=? AND key=?", (kind, key)).fetchone()

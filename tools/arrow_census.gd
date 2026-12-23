@@ -10,7 +10,7 @@ func _initialize() -> void:
 		push_error("arrow_census: --map= and --out= are needed")
 		quit(2)
 		return
-	var laid: LayoutPipeline.LayoutResult = BakeLoad.load(map_path, BakeLoad.argument("story") != "off", false)
+	var laid: LayoutPipeline.LayoutResult = BakeLoad.load(map_path, BakeLoad.argument("story") != "off")
 	if not laid.error.is_empty():
 		push_error(laid.error)
 		quit(1)

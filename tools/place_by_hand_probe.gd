@@ -2,11 +2,9 @@ extends SceneTree
 
 # The helper of tools/place_by_hand.py. Headless, read only, the shipped layers alone (no user overlay):
 #
-#   ./run.sh --headless --no-header --script tools/place_by_hand_probe.gd -- --map=$(tools/store_paths.py map) --keys 1649 1704
-#   ./run.sh --headless --no-header --script tools/place_by_hand_probe.gd -- --map=$(tools/store_paths.py map) --probe 1637 101440
+#   ./run.sh --headless --no-header --script tools/place_by_hand_probe.gd -- --map=$(tools/store_paths.py map) 1637 101440
 #
-# --keys: {map id: the key the overlay files name the room by} (OverlayKeys.stable_key(): mume:<server id>, else
-# fp:<fingerprint>), from the map alone. --probe: the layout as the game lays it out, and for each room asked its key,
+# The layout as the game lays it out, and for each room asked its key,
 # frame, space, rectangle in its frame (float cells: the middle's east and north, its width and depth), storey,
 # elevation, storey in its miniature, the stale hand lines naming it, and every exit with the room it leads to and
 # whether the two meet (across a side for north, east, south and west: MapLayout.beside(); over or under for up and
@@ -28,26 +26,8 @@ const DIRECTIONS: Array[String] = ["north", "east", "south", "west", "up", "down
 func _initialize() -> void:
 	var map_path: String = ""
 	var ids: Array[String] = []
-	var probe: bool = false
 	map_path = HeadlessWorld.argument("map", map_path)
-	probe = HeadlessWorld.flag("probe") and not HeadlessWorld.flag("keys")
 	ids.assign(HeadlessWorld.positional())
-	if not probe:
-		var map := MapCatalogue.new()
-		if not map.load_map(map_path):
-			printerr(map.error)
-			quit(2)
-			return
-		var keys: Dictionary = {}
-		for id: String in ids:
-			if not map.room_table.has(id):
-				printerr("No room %s in this map." % id)
-				quit(1)
-				return
-			keys[id] = OverlayKeys.stable_key(map, id)
-		printraw(JSON.stringify(keys))
-		quit(0)
-		return
 	var options := LayoutPipeline.Options.new()
 	options.check_edits = false
 	var result: LayoutPipeline.LayoutResult = LayoutPipeline.load(map_path, OverlayMerge.stack(MapOverlay.SPACES), options)

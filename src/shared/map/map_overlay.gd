@@ -504,7 +504,7 @@ func room_places(catalogue: MapCatalogue, id: String) -> Dictionary:
 	return resolve(catalogue, id).get("place", {})
 
 static func is_span(kind: String) -> bool:
-	return PropNames.kinds().get(kind, {}).get("place", "") == "span"
+	return PropNames.kind_value(kind, "place", "") == "span"
 
 static func entry_of(value: Variant) -> Dictionary:
 	if value is Dictionary:

@@ -38,6 +38,7 @@ func run() -> void:
 		check_doorless(map, view, name)
 	check_front_of_a_place(map, view)
 	check_one_state_from_both_rooms(map, view)
+	check_every_way_of_a_kit_house(map)
 	view.queue_free()
 	await process_frame
 	end_test(1 if failed else 0)
@@ -145,3 +146,24 @@ func check_one_state_from_both_rooms(map: MapCatalogue, view: MapRoomView) -> vo
 	roof.free()
 	root.remove_child(doors)
 	doors.free()
+
+func check_every_way_of_a_kit_house(map: MapCatalogue) -> void:
+	var roof := MapRoof.new()
+	root.add_child(roof)
+	var cell := Vector3i.ZERO
+	roof.roof_facts = {"ways": [[cell, Grid.SIDES.find("south"), "1", true, "2"], [cell, Grid.SIDES.find("east"), "1", false, "3"]]}
+	var leaves: Dictionary[String, MeshInstance3D] = {}
+	for side: String in ["south", "east"]:
+		var out := RectIndex.side_normal(Grid.SIDES.find(side))
+		roof.add_mesh(BoxMesh.new(), null, MapRoof.TURF_MODEL)
+		var leaf: MeshInstance3D = roof.pieces.back()
+		leaf.position = out * 4.0
+		leaf.set_meta(HouseDoor.LEAF, side)
+		leaf.set_meta(HouseDoor.AXIS, Vector3.UP)
+		leaf.set_meta(HouseDoor.OUT, out)
+		leaves[side] = leaf
+	roof.adopt_ways(map, [cell] as Array[Vector3i], cell)
+	check(roof.pieces.has(leaves["south"]) and leaves["south"].has_meta(HouseDoor.WAY), "a kit house keeps the leaf of the way that shuts")
+	check(roof.pieces.size() == 1 and leaves["east"].get_parent() == null, "a kit house drops the leaf of the way that has no door")
+	root.remove_child(roof)
+	roof.free()

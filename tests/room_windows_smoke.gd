@@ -1,4 +1,4 @@
-# tier: map timeout=900
+# tier: parked timeout=900
 # world: readonly
 extends "res://tests/test_support.gd"
 
@@ -24,6 +24,7 @@ func run() -> void:
 	if pieces == null:
 		skip("the checkout has no side_pieces.bin")
 		return
+	check_stretches(map.layout, pieces)
 	var rooms: Array[String] = candidates(map)
 	if map.room_table.has(HUNTING_CABIN) and not HUNTING_CABIN in rooms:
 		rooms.append(HUNTING_CABIN)
@@ -31,7 +32,7 @@ func run() -> void:
 	var windowed: int = 0
 	var windows: int = 0
 	var buildings := BuildingIndex.new()
-	buildings.configure(map, HouseKitCrown.wall_plans(), SideKitDraw.site_facts)
+	buildings.configure(map, HouseKitCrown.wall_plans(map), SideKitDraw.site_facts)
 	var owners := BuildingIndex.resolved(map, "owners")
 	for room: String in owners:
 		var planned := MapRoomView.new()
@@ -56,7 +57,7 @@ func run() -> void:
 				continue
 			check((pieces.inside_only.get(key, []) as Array).is_empty(),
 				"%s %s: a window on a kit wall a model's outside covers" % [id, Grid.SIDES[side]])
-			check_inside(id, side, window_box(slot), pieces.wall_spans(wall), pieces.wall_foot(wall, floor), pieces.wall_top(wall, floor))
+			check_inside(id, side, window_box(slot), pieces.room_spans(map.layout, key, id, side, pieces.wall_spans(wall)), pieces.wall_foot(wall, floor), pieces.wall_top(wall, floor))
 		var under_model: Array[int] = sides_under_model(view)
 		for slot: Dictionary in slots:
 			check(not TypedRead.int_of(slot, "side") in under_model,
@@ -68,6 +69,20 @@ func run() -> void:
 	print("room_windows_smoke: %d of %d inhabited rooms with a side onto the open keep windows, %d windows; %d under a building model" % [windowed, rooms.size(), windows, modelled])
 	print("room_windows_smoke: building models with their own windows: %s" % ", ".join(dressed))
 	end_test(1 if failed else 0)
+
+func check_stretches(layout: MapLayout, pieces: SidePieces) -> void:
+	for key: String in pieces.edge_index:
+		var spans := pieces.wall_spans(pieces.wall_layout(key))
+		if spans.is_empty() or SidePieces.is_ring(key):
+			continue
+		var id := str(SidePieces.sides_of(key)[0][0])
+		if not layout.room_table.has(id) or layout.frame_of(id) == MapLayout.WORLD:
+			continue
+		var stretch := pieces.stretch_of(layout, key, id)
+		var metres := (stretch.y - stretch.x) * Grid.SIZE
+		var laid := float(spans[-1]["to"]) - float(spans[0]["from"])
+		var scales: Array = SidePieces.sides_of(key).map(func(face: Array) -> float: return layout.scale_of(str(face[0])) if layout.room_table.has(str(face[0])) else 1.0)
+		check(absf(laid * float(scales.min()) - metres) < 0.01, "%s: the baked spans fill the stretch the two rooms share" % key)
 
 func sides_under_model(view: MapRoomView) -> Array[int]:
 	var found: Array[int] = []

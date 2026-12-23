@@ -93,6 +93,46 @@ static func overlap_along(rect: Rect2, other: Rect2, side: int) -> Vector2:
 		return Vector2(maxf(rect.position.y, other.position.y), minf(rect.end.y, other.end.y))
 	return Vector2(maxf(rect.position.x, other.position.x), minf(rect.end.x, other.end.x))
 
+static func side_line(rect: Rect2, side: int) -> float:
+	match side:
+		0:
+			return rect.position.x
+		1:
+			return rect.end.y
+		2:
+			return rect.end.x
+	return rect.position.y
+
+static func side_span(rect: Rect2, side: int) -> Vector2:
+	return Vector2(rect.position.y, rect.end.y) if side % 2 == 0 else Vector2(rect.position.x, rect.end.x)
+
+static func stretch_between(rect: Rect2, other: Rect2, side: int) -> Vector2:
+	if absf(side_line(rect, side) - side_line(other, (side + 2) % 4)) > MapLayout.RECT_EPSILON:
+		return Vector2.ZERO
+	var shared := overlap_along(rect, other, side)
+	return shared if shared.y - shared.x > MapLayout.RECT_EPSILON else Vector2.ZERO
+
+static func edge_stretch(layout: MapLayout, id: String, side: int, other: String = "") -> Vector2:
+	var rect := layout.rect_of(id)
+	var whole := side_span(rect, side)
+	if not layout.room_table.has(other) or layout.frame_of(other) != layout.frame_of(id) or layout.storey_of(other) != layout.storey_of(id):
+		return whole
+	var across := layout.rect_of(other)
+	var shared := stretch_between(rect, across, side)
+	if shared != Vector2.ZERO:
+		return whole if shared.distance_to(whole) <= MapLayout.RECT_EPSILON else shared
+	if absf(side_line(rect, side) - side_line(across, (side + 2) % 4)) > MapLayout.RECT_EPSILON and layout.scale_of(other) < layout.scale_of(id):
+		return side_span(across, side)
+	return whole
+
+static func stretch_middle(rect: Rect2, side: int, stretch: Vector2) -> Vector3:
+	var line := side_line(rect, side) * Grid.SIZE
+	var along := (stretch.x + stretch.y) * 0.5 * Grid.SIZE
+	return Vector3(line, 0.0, -along) if side % 2 == 0 else Vector3(along, 0.0, -line)
+
+static func room_units(layout: MapLayout, id: String) -> Vector2:
+	return layout.dims_of(id) / layout.scale_of(id)
+
 static func stands_across(rect: Rect2, other: Rect2, side: int) -> bool:
 	if not other.intersects(side_strip(rect, side)):
 		return false

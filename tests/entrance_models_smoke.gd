@@ -155,7 +155,7 @@ func piece_checks() -> void:
 		check(ResourceLoader.exists(NatureKit.path_of(piece)), "%s is installed: %s" % [piece, NatureKit.path_of(piece)])
 	check(DoorLook.pieces_of("nothing").is_empty(), "no look, no piece")
 	NatureKit.entry_of("entrance_stone_watchtower")
-	check(ResourceLoader.has_cached(ImportedPieces.PATH) and not ImportedPieces.rows().is_empty(),
+	check(ResourceLoader.has_cached("res://data/props/imported_pieces.json") and not ImportedPieces.rows().is_empty(),
 		"the imported pieces' file stays held between two questions (%d pieces)" % ImportedPieces.rows().size())
 
 func choice_checks() -> void:

@@ -246,6 +246,9 @@ func stacked(room: String, other: String) -> bool:
 			and RectIndex.rects_overlap(layout.rect_of(room), layout.rect_of(other))
 
 func housed(id: String) -> bool:
+	if RoomFacts.up_a_tree(catalogue, overlay, id) and CaveRule.hollow_room(catalogue, overlay, id) \
+			and not TypedRead.flag(overlay.resolve(catalogue, id), "building"):
+		return false
 	if encloses(catalogue, overlay, id):
 		return true
 	var one: Array[String] = [id]
@@ -500,14 +503,43 @@ func describe(key: String, rooms: Array[String]) -> Dictionary:
 	var span: Vector3i = high - low
 	var capped: Array[bool] = []
 	var eaves: Array = []
-	for cell: Vector3i in cells:
-		capped.append(occupied(cell + Vector3i(0, 0, 1), frame))
+	var others: Array[Array] = []
+	for i: int in cells.size():
+		var cell := cells[i]
+		var own := occupied(cell + Vector3i(0, 0, 1), frame)
+		var above: Array[String] = []
+		if not own:
+			above = over(rooms[i], drawn_part(rooms[i], cell))
+		others.append(above)
+		capped.append(own or not above.is_empty())
 		var reach: Array[bool] = []
 		for side: int in range(4):
 			reach.append(eave_reaches(cell + Grid.OFFSETS[side], cells, frame))
 		eaves.append(reach)
-	return {"rooms": rooms, "cells": cells, "anchor": key, "ridge_x": span.x >= span.y,
+	var found := {"rooms": rooms, "cells": cells, "anchor": key, "ridge_x": span.x >= span.y,
 		"capped": capped, "eaves": eaves, "house": house_plan(catalogue, rooms, cells)}
+	if others.any(func(above: Array) -> bool: return not above.is_empty()):
+		found["over"] = others
+	return found
+
+func drawn_part(room: String, cell: Vector3i) -> Rect2:
+	var authored := RectIndex.authored_rect(catalogue.layout, room)
+	var drawn := catalogue.layout.rect_of(room)
+	var part := authored.intersection(RectIndex.cell_rect(cell))
+	var scale := drawn.size / authored.size
+	return Rect2(drawn.position + (part.position - authored.position) * scale, part.size * scale)
+
+func over(room: String, part: Rect2) -> Array[String]:
+	var layout := catalogue.layout
+	var storey := layout.storey_of(room)
+	var found: Array[String] = []
+	for level: int in [storey, storey + 1]:
+		for other: String in layout.taken_by(part, layout.frame_of(room), level, [room]):
+			var rise := (level - storey) * Grid.LEVEL_HEIGHT + layout.ground.raise_of(other) - layout.ground.raise_of(room)
+			if layout.space_of(other) != layout.space_of(room) and RectIndex.same_band(rise, Grid.LEVEL_HEIGHT) and catalogue.drawn(other):
+				found.append(other)
+	found.sort_custom(by_id)
+	return found
 
 static func by_id(a: String, b: String) -> bool:
 	return int(a) < int(b) if int(a) != int(b) else a < b

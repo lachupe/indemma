@@ -45,12 +45,6 @@ func entrance_of(id: String, side: int) -> Vector2:
 	var pieces: SidePieces = SidePieces.of(ways) if ways != null and ways.loaded() else null
 	return pieces.entrance_of(ways, id, side) if pieces != null else Vector2(NAN, NAN)
 
-## Whether a ring's gate tower stands over room `id`'s way through side `side` (SidePieces.under_tower()): its arch is the gate, no leaf.
-func under_tower(id: String, side: int) -> bool:
-	var ways: BakedEdges = BakedEdges.of(catalogue)
-	var pieces: SidePieces = SidePieces.of(ways) if ways != null and ways.loaded() else null
-	return pieces != null and pieces.under_tower(ways, id, side)
-
 func arch_stands(id: String, side: int) -> bool:
 	var ways: BakedEdges = BakedEdges.of(catalogue)
 	var pieces: SidePieces = SidePieces.of(ways) if ways != null and ways.loaded() else null
@@ -104,7 +98,8 @@ static func located_spans(spans: Array, face: Dictionary) -> Array:
 	var along := -opening.origin.dot(opening.basis.x)
 	var lo := float(spans[1]["from"])
 	var hi := float(spans[1]["to"])
-	if not is_zero_approx(lo + hi) or is_zero_approx(along) or lo + along < float(spans[0]["from"]) or hi + along > float(spans[2]["to"]):
+	along -= (lo + hi) * 0.5
+	if is_zero_approx(along) or lo + along < float(spans[0]["from"]) or hi + along > float(spans[2]["to"]):
 		return spans
 	var moved := spans.duplicate(true)
 	moved[0]["to"] = lo + along
@@ -117,6 +112,7 @@ func read_sides(id: String) -> Array[Dictionary]:
 	var ways: BakedEdges = BakedEdges.of(catalogue)
 	var pieces: SidePieces = SidePieces.of(ways) if ways != null and ways.loaded() else null
 	var socket: Vector2 = BuildingIndex.resolved(catalogue, "sockets").get(id, Vector2.ZERO)
+	var courses := BuildingIndex.resolved(catalogue, "courses")
 	var floor: float = NAN
 	var found: Array[Dictionary] = []
 	for side: int in range(4):
@@ -126,14 +122,20 @@ func read_sides(id: String) -> Array[Dictionary]:
 			floor = SpaceRead.floor_in_frame(layout, id, layout.frame_of(id))
 		found.append({"drawn": drawn_by_bake(id, side), "walled": not wall.is_empty(),
 			"top": pieces.wall_top(wall, floor) if pieces != null else 0.0, "foot": pieces.wall_foot(wall, floor) if pieces != null else INF,
-			"stretches": pieces.wall_spans(wall) if pieces != null else [],
+			"stretches": pieces.room_spans(layout, key, id, side, pieces.wall_spans(wall)) if not wall.is_empty() else [],
 			"outside_model": pieces != null and not pieces.covered_rooms(catalogue, key).is_empty()})
-		var course := TypedRead.dict(BuildingIndex.resolved(catalogue, "courses"), key)
+		var course := TypedRead.dict(courses, key)
 		if not course.is_empty():
 			found.back()["walled"] = true
-			found.back()["stretches"] = course["spans"]
+			found.back()["stretches"] = pieces.room_spans(layout, key, id, side, TypedRead.arr(course, "spans"))
 		elif found.back()["stretches"].size() == 3:
 			found.back()["stretches"] = located_spans(found.back()["stretches"], HouseDoor.entry_face(catalogue, id, Grid.SIDES[side]))
+		if found.back()["walled"]:
+			var run: Array = found.back()["stretches"]
+			for more: String in pieces.keys_along(ways, layout, id, side).slice(1):
+				var spans := TypedRead.arr(TypedRead.dict(courses, more), "spans") if courses.has(more) else pieces.wall_spans(pieces.wall_layout(more))
+				run = run + pieces.room_spans(layout, more, id, side, spans)
+			found.back()["stretches"] = run
 		if socket.y > 0.0 and found.back()["walled"] and not found.back()["outside_model"]:
 			found.back()["storey_top"] = socket.y
 	return found
