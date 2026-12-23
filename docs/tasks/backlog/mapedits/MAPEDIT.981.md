@@ -5,9 +5,14 @@ status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "mapedit-981"
 request_id: "b96575265296ae67ab3d9abb8281cf59"
 requested_at: "2026-11-18T21:18:54Z"
+implementers: ["37f7f222-2881-44e8-99bb-5bc440550733", "mapedit-981"]
+stage: "in-progress"
+branch: "claude/mapedit-981-4be63e"
+worktree: "mapedit-981-4be63e"
+assignment: {"session": "37f7f222-2881-44e8-99bb-5bc440550733", "name": "mapedit-981", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mapedit-981-4be63e", "branch": "claude/mapedit-981-4be63e", "started": "2026-12-23T18:57:52Z"}
 ---
 
 # MAPEDIT.981 — there should be no second entrance, this house entrance may go
