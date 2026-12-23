@@ -8,7 +8,7 @@ TAKEN_OFF = ("building", "storey", "portal")
 SPANS, MODEL, TWIN, COVERED, WAY, OPEN_BY, DRAWER = "spans", "model", "twin", "covered", "way", "open_by", "drawer"
 HOLD_PROOFS = {"icon": SPANS, "gem": SPANS, "mouth": SPANS, "model": MODEL, "twin": TWIN, "stretch": COVERED,
                "open": WAY, "knob": WAY, "aloft": WAY, "ring": WAY, "over_wall": WAY, "small_room": WAY,
-               "unstated": OPEN_BY, "sea_cliff": OPEN_BY, "fall_air": OPEN_BY, "drop": OPEN_BY,
+               "unstated": OPEN_BY, "sea_cliff": OPEN_BY, "fall_air": OPEN_BY, "drop": OPEN_BY, "gate_tower": OPEN_BY,
                "bridge": SPANS, "miniature": DRAWER}
 HOLD_TICKETS = {}
 OPEN_HELD = "open"
