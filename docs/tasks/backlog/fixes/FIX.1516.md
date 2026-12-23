@@ -10,11 +10,12 @@ verification: {"test": "tests/test_step_folders.py: a failed step with an early 
 topic_plan: "self"
 fast_check: "python3 -m unittest tests.test_step_folders"
 deep_check: "the next red package's land.log"
-implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing"]
 stage: "in-progress"
 branch: "fix/1516-failed-checks-named-b-1223"
 worktree: "mume3d-bf-land"
 assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-land", "branch": "fix/1516-failed-checks-named-b-1223", "started": "2026-12-23T17:07:57Z"}
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing", "a worker led by the Bugfixing session"]
+review: {"reviewer": "indemma-reviewer agent, fresh context, wrote none of it", "model": "opus", "day": "2026-12-23", "sha": "aa19513cbdca", "verdict": "land", "check": ["test_step_folders.py", "test_land_package.py"], "source": "<storage>/topics/bugfixing-1223/review-land.md; review started by the Bugfixing session, which led the builder", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
 ---
 
 # FIX.1516 — A failed verify step shows only its last lines in the package log, so a second red is missed
@@ -54,3 +55,14 @@ Blockers / unverified: none
 ## Note 2026-12-23
 
 Read at 240a21927b on 2026-12-23 (nothing run): step() in bake/release.sh prints only tail -n 25 of the failed step's step.log; the whole log is kept, so only the printing has to change.
+
+## Independent review 2026-12-23 · aa19513cbdca · indemma-reviewer agent, fresh context, wrote none of it
+
+- reviewer: indemma-reviewer agent, fresh context, wrote none of it
+- model: opus
+- day: 2026-12-23
+- sha: aa19513cbdca
+- verdict: land
+- check: test_step_folders.py, test_land_package.py
+- source: <storage>/topics/bugfixing-1223/review-land.md; review started by the Bugfixing session, which led the builder
+- recorded_by: 8b106d6d-3a5f-5385-ba46-db3b17e390f5
