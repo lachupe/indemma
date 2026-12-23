@@ -952,10 +952,15 @@ func settled() -> bool:
 		and retiring.is_empty() and not roofing.lids_waiting() and _owners_dirty.is_empty() and not horizon.making_any() and not _far_stale
 
 func hooks_building() -> bool:
-	for hook: Node in get_children():
-		if hook is WindowHook and (hook as WindowHook).building():
-			return true
-	return false
+	return not busy_hooks().is_empty()
+
+func busy_hooks() -> PackedStringArray:
+	var busy: PackedStringArray = []
+	for child: Node in get_children():
+		var hook := child as WindowHook
+		if hook != null and hook.building():
+			busy.append(hook.name)
+	return busy
 
 func building() -> bool:
 	return not settled() or surround.building or horizon.building or hooks_building()

@@ -541,8 +541,6 @@ func upload_p90() -> int:
 	return sorted[mini(sorted.size() - 1, int(sorted.size() * 0.9))]
 
 func follow_ring(centre: Vector2, budget: FrameBudget) -> void:
-	if _frame < 0:
-		return
 	var reach: float = reach_now()
 	if _ring_dirty or reach != _reach or centre.distance_to(_here) > SidePieces.TILE * 0.25:
 		FrameBudget.begin(&"side_draw.free")
