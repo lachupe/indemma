@@ -1,7 +1,7 @@
 ---
 id: "FIX.1502"
 kind: "fix"
-status: "needs-verification"
+status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -12,9 +12,6 @@ fast_check: "far_levels_smoke"
 deep_check: "cover_plan_smoke"
 implementers: ["Cover bias", "Vegetation"]
 landed: "b93a4a6085cf 2026-12-23"
-landed_work: "7a111fbdf475"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 A ground cover bush changes level at 83 and 28 px of its own height on every preset, and no batch is made without its scale"
 ---
 
 # FIX.1502 — Bushes of the ground cover are drawn in their coarsest shape even close up, on every graphics setting
@@ -130,3 +127,7 @@ The commands for the pictures and the FPS (every option read in the code of the 
 ## Independent review 2026-12-22
 
 07015126de is ready to run: all 35 makers build the same node and pass the right scale, no bake. on-2613.patch corrected (distance_dial_smoke line 380 expects 1.5 as well) and checked to apply on the merge with 2613c95e80. HOW IT LANDS: never hand over 07015126de itself. Once 2613c95e80 is an ancestor of origin/main (it may come in with merge/client-1222, prep/afterbake-1222, feat/named-trees-717 or fix/crown-dots-1346): git merge --no-commit origin/main, apply storage/vegetation-1222/cover-bias/on-2613.patch in that same merge commit, landing gate with distance_dial_smoke, filler_dial_smoke, graphics_settings_smoke, hand over that SHA. If this branch lands before 2613c95e80, the patch travels with that merge instead. Cost not named before: pebbles of scree and gravel, up to +58,000 triangles on Balanced and Full at zoom 21; room 16250 added to the FPS run. Laptop ceiling by the piece caps about 255,000; room 8828 gives 84,630 at zoom 15. mume3d-coverbias needs tools/worktree_setup.sh before its first run.
+
+## Verification 2026-12-23: failed
+
+The landing 4b3e58667068 names it in a `Fixes:` trailer, but its rooms (21662 7285 8937) printed the same before and after the package (tools/room_changes.py show FIX.1502): an unchanged room cannot pass, so it is open again.
