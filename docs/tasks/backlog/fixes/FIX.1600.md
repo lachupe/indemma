@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "FIX.1579 1600 ladder and fence arch"
 verification: {"scenario": "3028 east has no arch in the side plan and exits whose words name one keep theirs"}
 topic_plan: "self"
 fast_check: "test_side_compose"
 deep_check: "old and new side plan of the whole map compared"
+implementers: ["5c706dba-8892-4335-afe1-17812ce98dea", "FIX.1579 1600 ladder and fence arch"]
+stage: "in-progress"
+branch: "fix/1600-fence-arch-1223"
+worktree: "fix-1579-1600-43ced8"
+assignment: {"session": "5c706dba-8892-4335-afe1-17812ce98dea", "name": "FIX.1579 1600 ladder and fence arch", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "fix-1579-1600-43ced8", "branch": "fix/1600-fence-arch-1223", "started": "2026-12-23T20:24:00Z"}
 ---
 
 # FIX.1600 — An exit through a fence gets the jambs of an arch nobody named (3028 east)
