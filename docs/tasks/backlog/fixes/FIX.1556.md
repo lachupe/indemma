@@ -10,11 +10,12 @@ verification: {"scenario": "space_shell_smoke green on main's map"}
 topic_plan: "self"
 fast_check: "tests/space_shell_smoke.gd"
 deep_check: "landing gate"
-implementers: ["4bda539e-949c-4e9a-bdae-ecdf05800a6b", "Fix 1580 and 1556"]
 stage: "in-progress"
 branch: "fix/1556-tower-wall-1223"
 worktree: "fix-1580-1556-ac1e8b"
 assignment: {"session": "4bda539e-949c-4e9a-bdae-ecdf05800a6b", "name": "Fix 1580 and 1556", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "fix-1580-1556-ac1e8b", "branch": "fix/1556-tower-wall-1223", "started": "2026-12-23T20:23:16Z"}
+implementers: ["4bda539e-949c-4e9a-bdae-ecdf05800a6b", "Fix 1580 and 1556"]
+review: {"reviewer": "independent Opus review agent aae3a34d", "model": "opus", "day": "2026-12-23", "sha": "8cd6f1330b33", "verdict": "land", "check": ["test_building_rooms.py"], "remaining": "space_shell_smoke is green only after a bake with this change", "source": "storage/topics/stabilize-1223/review-FIX.1556.md", "topic": {}, "recorded_by": "4bda539e-949c-4e9a-bdae-ecdf05800a6b"}
 ---
 
 # FIX.1556 — One of the guard tower's own walls draws from outside, at the East Gate (space_shell_smoke)
@@ -82,3 +83,15 @@ The user was asked "Should the Bree guard tower's uncovered outer walls show fro
 ## Before and after 2026-12-23
 
 Measured with the committed inside_only() on the real per-storey results of the last bake (1,782 storeys, 23,301 keys, none differing from the current map). Hidden lists: 940 before, 933 after; no list gained, no list's rooms changed. Guard tower, hidden before and shown after: 117067|117644, 117068|117641, 117072|117642, 117086|117643, 117087|117644, 117642|117655, 117643|117656. Still hidden: its four inner partitions, 117641|120219 (the gate side) and the twelve sides of 117645, 117646, 117647 upstairs. Rest 117643|117657 shown before and after. The other 13 miniatures: identical lists.
+
+## Independent review 2026-12-23 · 8cd6f1330b33 · independent Opus review agent aae3a34d
+
+- reviewer: independent Opus review agent aae3a34d
+- model: opus
+- day: 2026-12-23
+- sha: 8cd6f1330b33
+- verdict: land
+- check: test_building_rooms.py
+- remaining: space_shell_smoke is green only after a bake with this change
+- source: storage/topics/stabilize-1223/review-FIX.1556.md
+- recorded_by: 4bda539e-949c-4e9a-bdae-ecdf05800a6b
