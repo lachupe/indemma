@@ -13,9 +13,9 @@ deep_check: "tools/quick_gate.sh --landing"
 verification: {"scenario": "Each health level has its own colour in every palette, the same on the frame and the fight bar; the enemy bar stays red"}
 implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing"]
 stage: "in-progress"
-branch: "fix/1398-1515-hud-b-1223"
+branch: "fix/1398-1515-hud-c-1223"
 worktree: "mume3d-bf-hud"
-assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-hud", "branch": "fix/1398-1515-hud-b-1223", "started": "2026-12-23T16:35:11Z"}
+assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-hud", "branch": "fix/1398-1515-hud-c-1223", "started": "2026-12-23T16:35:35Z"}
 ---
 
 # FIX.1398 — Health bars: one colour per health level, never back to normal red near death, on the frame and the fight bar
