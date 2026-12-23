@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Mapedits"
 verification: {"visual": "5765 is a desolated field covered with weeds like 5766"}
 topic_plan: "self"
 fast_check: "hand layer python tests"
 deep_check: "pictures after the bake"
+implementers: ["920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedits"]
+stage: "in-progress"
+branch: "claude/me-1599-hand-lines-263492"
+worktree: "mume3d-take-ticket"
+assignment: {"session": "920c6d17-8ad0-4929-8bcc-6df922eaad44", "name": "Mapedits", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-take-ticket", "branch": "claude/me-1599-hand-lines-263492", "started": "2026-12-23T23:02:51Z"}
 ---
 
 # FIX.1601 — A room's hand-given materials are lost: floor and state are read from different overlay layers (5765)
