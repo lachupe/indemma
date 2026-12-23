@@ -12,17 +12,17 @@ verification: {}
 # FEAT.743 — Walls inside rooms wear scanned stone, plaster and wood with real relief, as the new houses do
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-23, on dwarven and elven rooms: "Why are the textures and walls so plain - will this be improved?"
+Outcome: the wall kits' stone and plaster wear scanned materials with relief; shapes, carving, joints and colour stay. First a trial on dwarven and elven_house.
+Constraints: ADR 0490 (which kit a wall wears stays the bake's), the camera fade, the storey cut and the instanced drawing go on as they are.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: new: wall.surface, src/runtime/ground/wall_surfaces.gd:lay
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- In 1496 west, 13353 north, 37247 west, 96472 north and 3 south the walls show stone and plaster with relief, near and far, where they were flat before.
+- A long wall does not repeat piece by piece, and no stone's grain runs across a joint.
+- Fade, storey cut and see-through work as before, with no more draw calls.
 
 ## Validation
 
