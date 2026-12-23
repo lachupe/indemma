@@ -12,36 +12,47 @@ verification: {}
 # FIX.1577 — A bridge's solid end may stand in an ordinary way out of the room under it (12826, 12833, 38154, 96425, 98125)
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: found while fixing FIX.1533, 2026-12-23; not reported by the user. The rule is FIX.1533's: a bridge's piers and walls
+never stand in a drawn way out of the room under it. FIX.1533 cures only openings drawn in a bridge's end; the lead asked for
+the rest as one ticket.
+Outcome: each side below is looked at, and where the bridge really stands in the way, the way is free. A side that is fine is struck out.
+Depends on: FIX.1533 (`BridgeFace`, the measure).
+Constraints: ADR 0332; a bridge look the user chose is not swapped.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: `bridge.pier_face` (`src/runtime/rooms/bridge_face.gd`)
+
+Measured by a Godot census over the baked map (57 rooms straight under a bridge). "Solid" is how far in from the bank the bridge's
+end closes a way 1.6 wide and 1.9 high, in units of a 16 unit deck. Listed where the bridge also has an exit on the way's side.
+
+| Room | Bridge | Solid | Floor under deck | Sides | Bridge model |
+|---|---|---|---|---|---|
+| 12826 | 12637 | 5.03 | 3.50 | west to 12825 (shallow) | br1219_ruined_stone |
+| 12833 | 12637 | 5.69 | 1.21 | west to 12832, east to 12834 (field) | br1219_ruined_stone |
+| 38154 | 34389 | 7.99 | 2.30 | south to 38158 (shallow) | none named |
+| 96425 | 96230 | 6.35 | 2.99 | north to 96402, south to 96424 (water) | br1219_stone_arch |
+| 98125 | 111275 | 7.50 | 0.50 | west to 98121, east to 98049 (forest) | none named |
+
+Not known: the measure runs along the deck's length and does not say which side of the room that is, so a side may be a false
+alarm. No picture was taken. Two bridges stand very low over their room (12833: 1.21, 98125: 0.50), where the cause may be the
+floor heights, not the piers.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- For each side above: walking out that way, no part of the bridge stands across the way, or the ticket says why the side was fine.
+- The bridges keep their looks, and FIX.1533's opening at 11595 north stays free.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+- Fast: `tests/cave_mouths_smoke.gd`, extended by a rule for ordinary ways once the cause is known.
+- Deep: the same census over the real map, and one picture per side when pictures are wanted.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- Measurements above: main `4b883223d7` plus FIX.1533, 2026-12-23.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-23
+Implemented: nothing yet
+Next action: find for each side which way the deck runs, and drop the false alarms
+Blockers / unverified: whether any of these sides is really blocked
