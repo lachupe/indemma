@@ -62,6 +62,7 @@ const WORDS: StringName = &"label_words"
 ## the figures (mobs, people), then what lies about (loot, corpses), the words at the exits, and the place names last. Within a
 ## kind the word nearer the figure is kept.
 const IMPORTANCE: Array[StringName] = [LETTERS, FIGURES, THINGS, EXITS, PLACES]
+const YIELDS: float = 0.5
 ## A word drawn less than this tall on screen (pixels: the way arrows far off, kept at their least size) cannot be read, so it
 ## neither takes room nor gives way.
 const LEAST_PIXELS: float = 4.0
@@ -229,6 +230,8 @@ static func declutter(camera: Camera3D, delta: float) -> void:
 		boxes.append(word.call("word_box", camera))
 		var word_kind: StringName = word.get("kind")
 		var rank: Vector2 = rank_of(word_kind, (word as Node3D).global_position, live.focus)
+		if word.get("yields") == true:
+			rank.x += YIELDS
 		if word.get("fixed_word") == true:
 			rank.x = -1.0
 		ranks.append(rank)

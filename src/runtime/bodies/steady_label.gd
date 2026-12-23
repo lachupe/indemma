@@ -21,6 +21,7 @@ const MAX_SCALE: float = 3.0
 var max_scale: float = MAX_SCALE
 ## What kind of words these are (LabelKinds): their on/off, size and show-distance in third person. The exits' words by default.
 var kind: StringName = LabelKinds.EXITS
+var yields: bool = false
 ## Whether the kind's setting or reach hides the label now (scaled to nothing, so that it keeps running and comes back).
 var hidden_by_kind: bool = false
 const HIDDEN_SCALE: float = 0.0001

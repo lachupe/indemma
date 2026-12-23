@@ -80,19 +80,19 @@ const WAY_OUT_LIFT: float = 1.8
 const SHOWN_WHEN: StringName = &"shown_when"
 
 static func leads_out(layout: MapLayout, from: StringName, to: StringName) -> bool:
-	var at: StringName = from
-	while at != MapLayout.WORLD:
+	var at: StringName = to
+	while at != from and at != MapLayout.WORLD:
 		at = layout.parent_of(at)
-		if at == to:
-			return true
-	return false
+	return at != from
 
 static func way_out_far(view: MapRoomView, catalogue: MapCatalogue, direction: String) -> String:
 	var frame: StringName = catalogue.layout.frame_of(view.id)
-	if catalogue.layout.miniature_space(frame):
+	if frame == MapLayout.WORLD or catalogue.layout.miniature_space(frame):
 		return ""
 	var far: String = BakedRooms.exit_word(catalogue, view.id, direction, "target")
-	return far if catalogue.rooms.has(far) and leads_out(catalogue.layout, frame, catalogue.layout.frame_of(far)) else ""
+	if not catalogue.rooms.has(far) or str((catalogue.rooms[far] as Dictionary).get("name", "")).is_empty():
+		return ""
+	return far if leads_out(catalogue.layout, frame, catalogue.layout.frame_of(far)) else ""
 
 static func may_name(catalogue: MapCatalogue, id: String, direction: String, far: String) -> bool:
 	var policy: DiscoveryPolicy = DiscoveryPolicy.of(catalogue)
@@ -107,6 +107,7 @@ static func build_way_out_label(view: MapRoomView, catalogue: MapCatalogue, dire
 	view.add_child(holder)
 	var label: Label3D = way_marker(view, catalogue, far, point + Vector3.UP * WAY_OUT_LIFT, holder)
 	label.set_meta(SHOWN_WHEN, may_name.bind(catalogue, view.id, direction, far))
+	(label as SteadyLabel).yields = true
 	label.visible = false
 
 const EXIT_POINTS: StringName = &"exit_points"
