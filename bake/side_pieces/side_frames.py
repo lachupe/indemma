@@ -38,6 +38,7 @@ from collections import Counter, defaultdict
 import numpy as np
 
 from bake.inputs.spaces import off_storeys
+from bake.inputs import ring_course
 from bake.ways import way_records
 from bake.coarse_plan import plan_world as pw
 from bake.shared import grid, side_key
@@ -287,6 +288,8 @@ def storey_world(base, frame_rooms, rids, models=()):
                  shells=base.get("shells") or {},
                  way_sides=base.get("way_sides") or {},
                  gem_walls=base.get("gem_walls") or {},
+                 ring_courses=base.get("ring_courses") or {},
+                 legend_homes=base.get("legend_homes") or {},
                  open_world=bool(base.get("open_world")),
                  underground=frozenset(rid for rid in rooms if row_sky(frame_rooms, rid) == "underground"))
     if base.get("city_rooms") is None:
@@ -544,6 +547,14 @@ def lay_storey(base, frame_rooms, rids, edges_of, city=frozenset(), deck=0, mode
     near = drops & (side_city.near_keys(world, chosen) - side_city.city_keys(world, chosen))
     result["interface"], drops = list(result["interface"]) + sorted(near), drops - near
     result["pieces"] = {k: ps for k, ps in result["pieces"].items() if (k in kept or k.startswith("ring:")) and k not in drops | near}
+    for key in city_ring.course_way_edges(world, chosen):
+        if key not in result["pieces"]:
+            continue
+        e, rec = edge_of.get(key) or {}, (doc["sides"].get(key) or result.get("sides", {}).get(key) or {})
+        secret = bool((e.get("discovery") or {}).get("secret") or (e.get("door") or {}).get("secret"))
+        if secret and rec.get("blocker") == sk.KIT:
+            continue
+        result["pieces"][key] = []
     result["failures"] = {t: [f for f in fs if f[0] in kept and f[0] not in drops] for t, fs in result["failures"].items()}
     for key, (ps, span, _look) in planks.items():
         result["pieces"][key], result["line_spans"][key] = ps, span
@@ -618,6 +629,8 @@ def lay(map_path, table, overlays_dir, land_dir, city=frozenset(), town=None, ed
     base["way_sides"] = way_records.sides(table)
     base["hand_sides"] = side_hand.hand_sides(overlays_dir)
     base["sea_cliffs"] = side_hand.sea_cliffs(map_path, overlays_dir)
+    base["ring_courses"] = ring_course.read(overlays_dir)
+    base["legend_homes"] = legend_home_cells(table)
     from bake.shared import world_io
     sockets = ((world_io.surface_of(land_dir) or {}).get("sockets") or {}).get("list") or () if land_dir is not None else ()
     base["gem_walls"] = side_city.gem_walls(sockets)
@@ -626,7 +639,7 @@ def lay(map_path, table, overlays_dir, land_dir, city=frozenset(), town=None, ed
         from bake.inputs import earthworks_spec
         from bake.side_pieces import frame_land
         works = earthworks_spec.on_map(map_path, overlays_dir)
-        lands = frame_land.run(table, base["rooms"], land[0], land[2], land[1], overlays_dir, memo, shell, works)
+        lands = frame_land.run(table, base["rooms"], land[0], land[2], land[1], overlays_dir, memo, shell, base["ring_courses"], works)
         if dikes is not None:
             dikes += frame_land.dike_faults(works, lands, table, base["rooms"])
     return lay_frames(base, table, city, edges, lands, memo)
@@ -660,6 +673,27 @@ def lay_frames(base, table, city=frozenset(), edges=None, lands=None, memo=None)
         out[0]["result"].setdefault("held", {}).update({k: RING_HELD for k in sorted(ringed_sides(table) - drawn)})
     out.sort(key=lambda f: (f["frame"], f["storey"], f["deck"]))
     return out
+
+
+def legend_home_cells(table):
+    """{front room: [(x, y)]} of the free cells of the legend homes entered there: a legend home's frame whose front room is a room of
+    another frame, the cell across the front room's side by the way's direction (the house LegendHouse.build() stands there)."""
+    frames = table.get("frames") or {}
+    rows = {rid: row for f in frames.values() for rid, row in f["rooms"].items()}
+    out = defaultdict(list)
+    for f in frames.values():
+        if str(f.get("kind") or "") != "legendhome":
+            continue
+        front = f.get("front") or {}
+        room, side = str(front.get("room") or ""), str(front.get("dir") or "")
+        row = rows.get(room)
+        if row is None or side not in pw.SIDES:
+            continue
+        dx, dy = pw.SIDES[side]
+        cx = math.floor(row[0] + row[2] / 2.0 + 0.5)
+        cy = math.floor(row[1] + row[3] / 2.0 + 0.5)
+        out[room].append((cx + dx, cy + dy))
+    return dict(out)
 
 
 def world_storeys(world, storeys, edges, support, taken=frozenset(), beside=()):

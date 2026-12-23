@@ -870,6 +870,8 @@ def compose(world, edges):
             elif e.get("dir_a") not in SIDES:
                 reason(e, "diagonal")
             elif any((rid, sd) in (world.get("sea_cliffs") or ()) for rid, _, sd in faces_of(world, e)): reason(e, "sea_cliff")
+            elif _course_open_ground(world, e):
+                reason(e, sh.OPEN)
             elif e["a"] not in rooms or (e.get("b") and e["b"] not in rooms):
                 kit = kit_of(world, e)
                 if kit:
@@ -1020,6 +1022,11 @@ def compose(world, edges):
               "void_composed": sum(1 for r in sides.values() if r.get("void") and "blocker" in r),
               "openings": sum(1 for r in sides.values() if "entrance" in r)}
     return {"sides": sides, "runs": runs, "reasons": reasons, "counts": counts}
+
+
+def _course_open_ground(world, e):
+    from bake.side_pieces import city_ring
+    return city_ring.course_open_ground(world, e)
 
 
 def enclosure_family(world, e, neighbours):

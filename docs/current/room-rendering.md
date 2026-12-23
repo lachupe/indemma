@@ -156,6 +156,15 @@ its kind, with a default by what the place is (a city and a dwarven place stone,
 its low wall, any other village or camp a palisade); a hedge, fence or low-wall ring is the side pass's course of that kind on the
 ring's line, behind buildings too; the exceptions are only a pier's, quay's, harbour's, ferry's or ship's room, a side open by a stated
 reason and a side whose own sentence states a way out (the header's `ring_towns`, the census's `town_no_ring`).
+A town's ring may state its course in a hand row on its space: `ring_course` in `data/overlays/layout_hand.json`
+(`bake/inputs/ring_course.py`) gives the corner points of its stone wall and palisade line and its open sides, in the frame's cells, each
+with the reason quoted from the rooms, and any extra towers. `city_ring.py` lays that course in straight runs with towers at every corner
+where two wall runs meet and at its stated towers, in place of the outline round the rooms; inside, the ashlar pieces are scaled evenly
+to about 9 m (`city_ring.INSIDE_WALL_HEIGHT`) with towers higher in proportion, and the kit's gate arch and the first-round palisade
+gate tower stand at their kit sizes. Every way through the course keeps its gap, and `city_ring.check_course()` stops the bake when a
+stated course crosses a room, a home cell or a way; hidden ways keep their concealment from the side pass. The ground inside the course
+belongs to the town: `frame_land.make()` fills it level at the town's floor, open and dry, with grass and rubble cover
+(`course_ground()`, `cover_ground()`). A town with no `ring_course` keeps its ring exactly as before.
 Not yet the ring's: the symbols a town or a
 palisaded village is drawn as from outside (`TownModel`, `PalisadeRing.stand()`).
 
