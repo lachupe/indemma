@@ -34,3 +34,5 @@ The placing (`LidPlacement.planned_transform()`) already takes the room's own ce
 ## Validation
 
 Fast: BuildingIndex.refused() over the committed plans and the baked world. Deep: a look at the Bree streets.
+
+Known gap (the review, not met by any plan today): `join_planned_rooms()` still refuses a plan over several building keys when one of its rooms covers more than one cell.
