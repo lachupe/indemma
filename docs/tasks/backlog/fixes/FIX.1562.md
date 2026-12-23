@@ -22,7 +22,9 @@ The same twenty come in arch test logs of 2026-12-23 12:17 and 12:47, so it is m
 - 117716 Curlybraid's Beauty Salon (beside them), 119385 Cebol's Shelter, 119479 Scylhiun's Shelter (the Shire), 119754 Wrong-looking House, 119755 Theilthol's House (Lorien)
 
 Fact and owner: the houses in use, `BuildingIndex.resolve()` (src/runtime/map/building_index.gd); the warning is FEAT.692's (249da1d275), so when they first failed is not known.
-Not looked at: which of its tests refuses each (`compatible_plans()`/`fits()`, or anchor and room count in `resolve()`), and what the player sees in their place.
+Cause (2026-12-23, probe on arch): `resolve()` compared the count of the cluster's `rooms` with the plan's. That list names a room once per cell it covers,
+so each house larger than one cell (all twenty, enlarged by MAPEDIT.1490) counted as two to four rooms. Sizes, floors, roofs and `fits()` agree.
+The placing (`LidPlacement.planned_transform()`) already takes the room's own centre. Runtime only, no bake.
 
 ## Acceptance
 
