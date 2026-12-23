@@ -11,6 +11,7 @@ the worktree root. Machine limits come from `tools/machine.sh --show`, never fro
 
 | I want to ... | Page |
 |---|---|
+| study a settlement and verify its defining relationships in game | [looksmaxing.md](looksmaxing.md) |
 | move, size or house rooms by hand; write a spec; batch several edits | [map-edits.md](map-edits.md) |
 | know what a map-edit script command does | [map-edits.md](map-edits.md#map-edit-script-commands) |
 | undo a map edit, see who made it, take a look at a place | [map-edits.md](map-edits.md#undo-and-provenance) |

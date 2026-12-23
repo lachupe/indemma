@@ -11,10 +11,6 @@ extends SceneTree
 # --capture-script=FILE: one command a line, "# " or "##" lines are comments; run top to bottom, then the run quits
 # (unless #stay). --capture-inbox=DIR: files NNN.cmd (CaptureInbox: in the order of their number, replies in NNN.reply);
 # the run ends at #quit. Both: the script first, then the inbox.
-# Give the engine `--fixed-fps 30` (before --script; the three capture scripts do, FEAT.381): every frame then advances
-# time by exactly 1/30 s, and each #shot pins the clock (CaptureConsole.SHOT_ALIGN_FRAMES): two runs of one view then
-# differ in 0.1-0.6 % of pixels over 8 (water 3.6 % without it), so `capture_diff.py --tolerance=1` compares before and
-# after. Without the flag the run warns at start. Every reply and event is also printed, prefixed "Capture: ".
 # At the start: the HUD and the prop tooltip hidden (#hud show brings them back), noon, a clear sky, nothing
 # written to the player's settings, the user's overlay unless --overlay or --shipped.
 
@@ -60,9 +56,6 @@ func run() -> void:
 		return
 	app.auto_load = false
 	app.persist_settings = false
-	# --offline-link: the offline link, as HeadlessWorld.boot() sets it, for #feed (MUME/MMapper packages played into it). It
-	# makes the game act as with a character in it: the theory mobs stand back (RoomMobs yields) and the game's clock wins
-	# over #hour. Without it: free travel, nothing connected.
 	var offline: OfflineLink = OfflineLink.new() if HeadlessWorld.flag("offline-link") else null
 	if offline != null:
 		app.link.free()
@@ -106,6 +99,7 @@ func serve(map_path: String, plan: Dictionary, out: String, fixed: bool, booted:
 	console = CaptureConsole.new(app, self, out)
 	console.watchdog_seconds = float(HeadlessWorld.argument("watchdog", "120"))
 	console.fixed_step = fixed
+	app.render_scale.set_dynamic(RenderScale.dynamic_from(OS.get_cmdline_user_args()) == "on")
 	print("Capture console: ready in %d ms" % (Time.get_ticks_msec() - booted))
 	for line: String in ["#hud hide", "#hour 12.5", "#weather clear"]:
 		await console.run(line)
