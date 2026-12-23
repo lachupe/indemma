@@ -13,7 +13,7 @@ const PARAMS: PackedStringArray = [
 	"course", "pool", "edge_kinds", "marsh", "quay_corners"]
 const ORDER: PackedStringArray = LEADING + PARAMS
 
-static func numbers_as_drawn(room_floor: RoomFloor) -> Dictionary:
+static func numbers_as_drawn(room_floor: RoomFloor, floor_name: String) -> Dictionary:
 	var out: Dictionary = {}
 	if not room_floor.laid:
 		return out
@@ -26,7 +26,7 @@ static func numbers_as_drawn(room_floor: RoomFloor) -> Dictionary:
 		if params.has(name):
 			out[name] = params[name]
 	if params.has("terrain_type"):
-		out["terrain_type"] = RoomFloors.drawn_kind(int(params["terrain_type"]), RoomFloors.of(room_floor.catalogue, room_floor.id))
+		out["terrain_type"] = RoomFloors.drawn_kind(int(params["terrain_type"]), floor_name)
 	return out
 
 static func canonical(held: Dictionary) -> PackedByteArray:
@@ -134,8 +134,8 @@ static func has_shore(held: Dictionary) -> bool:
 static func has_water(held: Dictionary) -> bool:
 	return str(held["key"]) != GroundProducer.LAND
 
-static func entry(room_floor: RoomFloor) -> Dictionary:
-	var held: Dictionary = numbers_as_drawn(room_floor)
+static func entry(room_floor: RoomFloor, floor_name: String) -> Dictionary:
+	var held: Dictionary = numbers_as_drawn(room_floor, floor_name)
 	if not needs_picture(held):
 		return {}
 	return {"raw": var_to_bytes(held), "digest": digest(held)}
