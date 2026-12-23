@@ -2709,7 +2709,14 @@
     "archetype": "insect",
     "at": "2026-12-23",
     "by": "hand",
-    "height": 0.07
+    "height": 0.07,
+    "clips": {
+     "idle": "Fly",
+     "walk": "Fly",
+     "run": "Fly",
+     "fly": "Fly",
+     "die": "Death"
+    }
    }
   },
   "black raven": {
@@ -3180,7 +3187,14 @@
     "archetype": "insect",
     "at": "2026-12-23",
     "by": "hand",
-    "height": 0.05
+    "height": 0.05,
+    "clips": {
+     "idle": "Fly",
+     "walk": "Fly",
+     "run": "Fly",
+     "fly": "Fly",
+     "die": "Death"
+    }
    }
   },
   "boar": {
@@ -6987,9 +7001,10 @@
     }
    },
    "model": {
-    "archetype": "undergrowth",
-    "at": "2026-12-22",
-    "by": "hand"
+    "archetype": "plant",
+    "at": "2026-12-23",
+    "by": "hand",
+    "height": 1.6
    }
   },
   "dark iridescent dragonfly": {
@@ -7016,7 +7031,14 @@
     "archetype": "insect",
     "at": "2026-12-23",
     "by": "hand",
-    "height": 0.05
+    "height": 0.05,
+    "clips": {
+     "idle": "Fly",
+     "walk": "Fly",
+     "run": "Fly",
+     "fly": "Fly",
+     "die": "Death"
+    }
    }
   },
   "dark maned lion": {
@@ -16606,7 +16628,7 @@
     "archetype": "crawler",
     "at": "2026-12-23",
     "by": "hand",
-    "height": 0.18
+    "height": 0.55
    }
   },
   "giant spine-bush": {
@@ -22055,7 +22077,7 @@
     "archetype": "crawler",
     "at": "2026-12-23",
     "by": "hand",
-    "height": 0.35
+    "height": 0.16
    }
   },
   "king thorin ii": {
@@ -23665,7 +23687,7 @@
     "archetype": "crawler",
     "at": "2026-12-23",
     "by": "hand",
-    "height": 0.3
+    "height": 0.16
    }
   },
   "line:a little rohir girl peers about shyly": {
@@ -41259,7 +41281,7 @@
     "archetype": "wolf",
     "at": "2026-12-23",
     "by": "hand",
-    "height": 0.45
+    "height": 0.7
    }
   },
   "wolf spider": {

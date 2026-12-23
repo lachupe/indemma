@@ -55,11 +55,14 @@
   },
   {
    "model": "res://assets/creatures/tripo/Anguilla_River_Tripo.glb",
+   "on": "2026-12-23",
+   "pack": "tripo-studio-beasts-2-2026-10-29",
    "mobs": [
     "line:a long slender eel glides along the water, its body coiled to strike"
    ],
-   "on": "2026-10-29",
-   "pack": "tripo-studio-beasts-2-2026-10-29"
+   "notables": [
+    "slender-eel"
+   ]
   },
   {
    "model": "res://assets/creatures/tripo/Apron_Lass_Tripo.glb",
@@ -2030,6 +2033,7 @@
    "on": "2026-12-23",
    "pack": "tripo-creatures-2026-12-23",
    "mobs": [
+    "dark",
     "thick tangle of dark vines"
    ],
    "notables": [
@@ -2437,7 +2441,6 @@
    "model": "res://assets/creatures/tripo/Roots_Tangle_Tripo.glb",
    "mobs": [
     "clump of roots",
-    "dark",
     "massive tangle of roots",
     "small tangle of roots"
    ],

@@ -3064,16 +3064,27 @@
 			"role": "notable",
 			"archetype": "insect",
 			"height": 0.09,
-			"evidence": "Room line: 'A large, black butterfly is fluttering about erratically.' (data/mobs/room_mobs.json); body of the Tripo batch of 2026-12-23 (FEAT.662)."
+			"evidence": "Room line: 'A large, black butterfly is fluttering about erratically.' (data/mobs/room_mobs.json); body of the Tripo batch of 2026-12-23 (FEAT.662).",
+			"clips": {
+				"idle": "Fly",
+				"walk": "Fly",
+				"run": "Fly",
+				"fly": "Fly",
+				"die": "Death"
+			}
 		},
 		"plain-toad": {
-			"lines": [
-				"a toad is standing here"
-			],
 			"role": "notable",
 			"archetype": "frog",
 			"height": 0.12,
-			"evidence": "Room line: 'A toad is standing here.' (data/mobs/room_mobs.json); body of the Tripo batch of 2026-12-23 (FEAT.662)."
+			"evidence": "Room line: 'A toad is standing here.' (data/mobs/room_mobs.json); body of the Tripo batch of 2026-12-23 (FEAT.662).",
+			"local_names": [
+				"toad"
+			],
+			"rooms": [
+				"mume:16045485",
+				"mume:7831037"
+			]
 		},
 		"white-worm-like-creature": {
 			"names": [
@@ -3112,13 +3123,13 @@
 			"evidence": "Room line: 'Some thick writhing vines whip all around you.' (data/mobs/room_mobs.json); body of the Tripo batch of 2026-12-23 (FEAT.662)."
 		},
 		"dark-thick-writhing-vines": {
-			"lines": [
-				"some dark, thick writhing vines"
-			],
 			"role": "notable",
 			"archetype": "plant",
 			"height": 1.6,
-			"evidence": "Room line: 'Some dark, thick writhing vines whip all around you.' (data/mobs/room_mobs.json); body of the Tripo batch of 2026-12-23 (FEAT.662)."
+			"evidence": "Room line: 'Some dark, thick writhing vines whip all around you.' (data/mobs/room_mobs.json); body of the Tripo batch of 2026-12-23 (FEAT.662).",
+			"names": [
+				"dark, thick writhing vines"
+			]
 		},
 		"black-oozing-vines": {
 			"names": [
@@ -3146,6 +3157,15 @@
 			"archetype": "child",
 			"height": 1.05,
 			"evidence": "Room line: 'A cute little girl with tangled hair is standing here.' (data/mobs/room_mobs.json); body of the Tripo batch of 2026-12-23 (FEAT.662)."
+		},
+		"slender-eel": {
+			"names": [
+				"slender eel",
+				"eel"
+			],
+			"role": "notable",
+			"archetype": "fish",
+			"evidence": "Seen by name (data/mobs/room_mobs.json); the request row (docs/model-requests.md, mob:fierce-looking-eel) keeps the river eel for the slender ones (FEAT.662)."
 		}
 	}
 }
