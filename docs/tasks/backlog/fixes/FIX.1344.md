@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "A made-up NO_EXIT row gets no way record and the three kinds are hard rules"}
+topic_plan: "self"
+fast_check: "test_way_rules.py"
+deep_check: "tools/quick_gate.sh --landing"
 ---
 
 # FIX.1344 — Ways up and down recorded where the map holds no exit, two lids off the land, six return ways of another kind
