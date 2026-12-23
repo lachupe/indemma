@@ -19,6 +19,7 @@ from pathlib import Path
 
 SESSION_KEYS = ("INDEMMA_SESSION_ID", "CODEX_THREAD_ID", "CODEX_SESSION_ID", "CLAUDE_CODE_SESSION_ID")
 LOOKS, LOOK_SECONDS = 4, 0.15
+DAY_SECONDS = 86400
 OWN_LINE = ("package", "bake", "trial bake")
 SCRIPT = re.compile(r"^[\w.@/-]+[.](?:gd|py|sh)$")
 
@@ -34,6 +35,8 @@ def git_dir(folder: Path) -> tuple[Path, Path] | None:
 
 
 def records_dir() -> Path:
+    if os.environ.get("MUME_RUN_RECORDS_DIR"):
+        return Path(os.environ["MUME_RUN_RECORDS_DIR"]).resolve()
     if os.environ.get("MUME_MACHINE_CONF"):
         return Path(os.environ["MUME_MACHINE_CONF"]).resolve().parent / "run-records"
     _, folder = git_dir(Path(__file__).resolve().parent)
@@ -78,6 +81,36 @@ def kind_of(key: str) -> tuple[str, str]:
     return "tests" if key.startswith("tests/") else "tool", name
 
 
+def parent_of(pid: str) -> str:
+    info = stat(pid)
+    return info[0] if info else ""
+
+
+def inherited_branches(pid: str, folder: Path) -> tuple[list[str], bool]:
+    seen, current, fallback = set(), pid, []
+    while current and current not in seen:
+        seen.add(current)
+        parent = parent_of(current)
+        if not parent or parent in ("0", "1", *seen):
+            break
+        current = parent
+        info = stat(parent)
+        if not info:
+            continue
+        try:
+            record = json.loads((folder / f"{parent}-{info[1]}.json").read_text())
+        except (OSError, ValueError):
+            continue
+        branches = record.get("branches")
+        if not branches:
+            continue
+        if record.get("branch_given"):
+            return branches, True
+        if not fallback:
+            fallback = branches
+    return fallback, False
+
+
 def write(state: str, pid: str, fields: dict) -> None:
     known = stat(pid)
     if not known:
@@ -91,11 +124,21 @@ def write(state: str, pid: str, fields: dict) -> None:
     try:
         record = json.loads(file.read_text())
     except (OSError, ValueError):
-        record = {"pid": pid, "start": known[1], "namespace": namespace(), "asked": now, **place(Path.cwd())}
+        located = place(Path.cwd())
+        inherited, given = inherited_branches(pid, folder)
+        if inherited and (given or not located.get("branches")):
+            located["branches"] = inherited
+            if given:
+                located["branch_given"] = True
+        record = {"pid": pid, "start": known[1], "namespace": namespace(), "asked": now, **located}
         session = next((os.environ[key] for key in SESSION_KEYS if os.environ.get(key)), "")
         if session:
             record["session"] = session
     kind = fields.pop("kind", "")
+    given_branches = fields.pop("branches", None)
+    if given_branches:
+        record["branches"] = given_branches
+        record["branch_given"] = True
     if "key" in fields:
         slot_kind, what = kind_of(fields.pop("key"))
         kind = kind or slot_kind
@@ -119,21 +162,43 @@ def write(state: str, pid: str, fields: dict) -> None:
 def read(table: dict) -> dict[str, dict]:
     found, mine = {}, namespace()
     try:
-        files = sorted(records_dir().glob("*.json"))
+        files = sorted(records_dir().iterdir())
     except OSError:
         return found
+    now = time.time()
     for file in files:
+        if file.name.startswith("."):
+            if ".json." in file.name:
+                try:
+                    if now - file.stat().st_mtime > DAY_SECONDS:
+                        file.unlink(missing_ok=True)
+                except OSError:
+                    pass
+            continue
+        if not file.name.endswith(".json"):
+            continue
         pid, _, start = file.stem.partition("-")
         try:
             record = json.loads(file.read_text())
-            if record["namespace"] != mine:
-                continue
-            if pid in table and table[pid][1] == start:
-                found[pid] = record
-            else:
-                file.unlink(missing_ok=True)
-        except (OSError, ValueError, KeyError, TypeError):
+        except (OSError, ValueError):
             continue
+        if not isinstance(record, dict) or record.get("namespace") != mine:
+            try:
+                if now - file.stat().st_mtime > DAY_SECONDS:
+                    file.unlink(missing_ok=True)
+            except OSError:
+                pass
+            continue
+        if pid in table and table[pid][1] == start:
+            found[pid] = record
+            continue
+        live = stat(pid)
+        if live and live[1] == start:
+            continue
+        try:
+            file.unlink(missing_ok=True)
+        except OSError:
+            pass
     return found
 
 
@@ -252,6 +317,17 @@ def listed(folder: Path, limit: int | None, table: dict | None = None, now: floa
         groups.setdefault(outermost(pid, table, records), []).append(pid)
     wrappers = {one for root in groups if records[root].get("kind", "job") != "job" for one in chain(root, table, records)[1:]}
     runs = {root: merged(root, members, records, now) for root, members in groups.items() if root not in wrappers}
+    owners = {}
+    for root in runs:
+        if records[root].get("kind", "job") != "job":
+            for one in chain(root, table, records)[1:]:
+                if one in wrappers:
+                    owners.setdefault(one, root)
+
+    def run_root(pid: str) -> str:
+        root = outermost(pid, table, records)
+        return root if root in runs else owners.get(root, "")
+
     limits = {str(folder.resolve()): limit}
     for record in records.values():
         if record.get("folder"):
@@ -270,7 +346,11 @@ def listed(folder: Path, limit: int | None, table: dict | None = None, now: floa
         entries = {slot: {"folder": name, "slot": slot, "what": records[pid].get("what", ""), "gb": tree_gb(pid, table, children),
                           "seconds": int(now - records[pid]["started"])} for slot, pid in taken.items()}
         for slot, pid in taken.items():
-            runs[outermost(pid, table, records)]["slots"].append(entries[slot])
+            root = run_root(pid)
+            if root:
+                runs[root]["slots"].append(entries[slot])
+            else:
+                unknown.append({"kind": "", "slots": [entries[slot]]})
         for slot, charge in unrecorded(Path(path), taken, table).items():
             if not charge and most is not None and slot >= most:
                 continue
@@ -278,7 +358,7 @@ def listed(folder: Path, limit: int | None, table: dict | None = None, now: floa
             if charge:
                 entry.update(seconds=int(now - charge[1]), charged_gb=charge[2])
             entries[slot] = entry
-            root = outermost(charge[0], table, records) if charge else ""
+            root = run_root(charge[0]) if charge else ""
             if root:
                 runs[root]["slots"].append(entry)
             else:
@@ -287,7 +367,7 @@ def listed(folder: Path, limit: int | None, table: dict | None = None, now: floa
         queue = Path(path) / "queue"
         for ticket in sorted(queue.iterdir()) if queue.is_dir() else []:
             note = None if ticket.name.startswith(".") else live_note(ticket, table)
-            root = outermost(note[0], table, records) if note else ""
+            root = run_root(note[0]) if note else ""
             if note and not number:
                 waiters.append({"seconds": int(now - note[1]), "what": title(runs[root] if root else {})})
             if note and not root:
@@ -298,7 +378,11 @@ def listed(folder: Path, limit: int | None, table: dict | None = None, now: floa
         own = [records[root]] if "for" in records[root] else []
         if own or waits and not run["slots"]:
             first = min(own or waits, key=lambda one: one["since"])
-            run.update({"for": first["for"], "wait_seconds": int(now - first["since"])})
+            waiting = {"for": first["for"], "wait_seconds": int(now - first["since"])}
+            if own or "started" not in records[root] or run["kind"] not in OWN_LINE:
+                run.update(waiting)
+            else:
+                run["child_wait"] = waiting
     return {"runs": sorted(runs.values(), key=lambda run: -run["seconds"]) + unknown, "folders": folders,
             "waiters": sorted(waiters, key=lambda one: -one["seconds"])}
 

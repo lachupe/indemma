@@ -25,7 +25,9 @@ def slot_text(run: dict, slot: dict, tickets, names: dict[str, str]) -> str:
 def run_text(run: dict, tickets, names: dict[str, str]) -> str:
     part = run.get("part")
     now = f"now: {part['kind']}, {minutes(part['seconds'])}" if part else ""
-    return " · ".join(filter(None, [*describe(run, tickets, names), run.get("what", ""), minutes(run["seconds"]), now]))
+    waited = run.get("child_wait")
+    child = f"waiting for {waited['for']}, {minutes(waited['wait_seconds'])}" if waited else ""
+    return " · ".join(filter(None, [*describe(run, tickets, names), run.get("what", ""), minutes(run["seconds"]), now, child]))
 
 
 def slot_rows(folder: dict, runs: list[dict], tickets, names: dict[str, str]) -> list[dict]:
@@ -50,7 +52,8 @@ def waiting_rows(runs: list[dict], tickets, names: dict[str, str]) -> list[dict]
 
 def card(board: dict, machine: dict) -> list[dict]:
     if "runs" not in machine:
-        return [{"head": "runs", "text": "not reported: the machine's status tool is older than the list of runs", "state": "note"}]
+        reason = machine.get("runs_error") or "the machine's status tool is older than the list of runs"
+        return [{"head": "runs", "text": f"not reported: {reason}", "state": "note"}]
     found = status_board.slices(board["events"])
     names = {event["session"]: event["name"] for event in board["events"] if event.get("session") and event.get("name")}
     names.update({one["id"]: one["name"] for one in machine.get("sessions", []) if one.get("id") and one.get("name")})
@@ -66,6 +69,10 @@ def card(board: dict, machine: dict) -> list[dict]:
     rows += [{"head": "running", "text": run_text(run, tickets, names), "state": "own"} for run in own]
     if machine.get("package") and not any(run["kind"] == "package" for run in runs):
         rows.append({"head": "running", "text": machine["package"].partition(" runs")[0], "state": "own"})
+    outside = [godot for godot in machine.get("godots", []) if isinstance(godot, dict) and not godot.get("in_slot")]
+    if outside:
+        total = sum(float(godot.get("gb", 0.0)) for godot in outside)
+        rows.append({"head": "outside the slots", "text": f"{len(outside)} Godots, {total:.1f} GB", "state": "outside"})
     rows += [{"head": "no slot", "text": run_text(run, tickets, names), "state": "running"} for run in running
              if run["kind"] and not run["slots"] and run not in own]
     return rows + waiting_rows(waiting, tickets, names)

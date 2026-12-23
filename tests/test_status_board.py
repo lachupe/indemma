@@ -468,7 +468,8 @@ class Queue(unittest.TestCase):
 
     def test_the_job_runner_records_the_session_and_cleans_the_owner_record(self):
         with tempfile.TemporaryDirectory() as tmp:
-            env = status_env(JOBS_DIR=tmp, WORK_SLICE="0", NICE="0", GODOT_SLOT_PLAYER="0",
+            env = status_env(JOBS_DIR=tmp, MUME_RUN_RECORDS_DIR=str(Path(tmp) / "run-records"),
+                             WORK_SLICE="0", NICE="0", GODOT_SLOT_PLAYER="0",
                              CODEX_THREAD_ID="thread", CLAUDE_CODE_SESSION_ID="outer",
                              PYTHONPATH=str(ROOT / "tools"))
             probe = 'import json, status; print(json.dumps(status.jobs_here()))'
@@ -513,6 +514,34 @@ class Queue(unittest.TestCase):
                                f"2: POSIX ADVISORY WRITE 43 {device('slot.2')} 0 EOF",
                                f"3: FLOCK ADVISORY WRITE 42 {device('start.lock')} 0 EOF"])
             self.assertEqual(status_run_records.locked_slots(folder, locks), [1])
+
+    def test_slot_holders_keep_minutes_and_gb_and_the_snapshot_keeps_godots(self):
+        found = {
+            "runs": [{"kind": "gate", "seconds": 120,
+                      "slots": [{"folder": "", "slot": 0, "what": "door.gd", "seconds": 95, "gb": 2.5}]}],
+            "folders": [{"name": "", "limit": 2, "held": [0]}],
+            "waiters": [],
+        }
+        with tempfile.TemporaryDirectory() as tmp, \
+                mock.patch.object(status_store, "git", return_value=mock.Mock(stdout=tmp)), \
+                mock.patch.object(status.subprocess, "run", return_value=mock.Mock(stdout="6")), \
+                mock.patch.object(status_run_records, "listed", return_value=found), \
+                mock.patch.object(status, "godots_here", return_value=[{"kind": "game", "minutes": 1, "gb": 2.0, "in_slot": False}],
+                                  create=True):
+            got = status.runs_here()
+        holder, = got["slots"]["holders"]
+        self.assertEqual((holder["minutes"], holder["gb"]), (1, 2.5))
+        self.assertIsInstance(got["godots"], list)
+        self.assertEqual(got["godots"][0]["gb"], 2.0)
+
+    def test_a_fault_in_the_list_of_runs_leaves_the_snapshot_with_the_reason(self):
+        with tempfile.TemporaryDirectory() as tmp, \
+                mock.patch.object(status_store, "git", return_value=mock.Mock(stdout=tmp)), \
+                mock.patch.object(status.subprocess, "run", return_value=mock.Mock(stdout="6")), \
+                mock.patch.object(status_run_records, "listed", side_effect=OSError("records unreadable")):
+            got = status.runs_here()
+        self.assertNotIn("runs", got)
+        self.assertIn("records unreadable", got["runs_error"])
 
 
 def unfiltered_env_uses(source: str, name: str) -> list[str]:

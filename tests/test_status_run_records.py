@@ -39,8 +39,8 @@ class RunRecords(unittest.TestCase):
         patched.start()
         self.addCleanup(patched.stop)
 
-    def run_script(self, script: str, **env):
-        process = subprocess.Popen(["bash", "-c", LIB + script], cwd=self.tree, env={**self.env, **env}, start_new_session=True,
+    def run_script(self, script: str, cwd=None, **env):
+        process = subprocess.Popen(["bash", "-c", LIB + script], cwd=cwd or self.tree, env={**self.env, **env}, start_new_session=True,
                                    stdout=subprocess.PIPE, text=True)
         self.addCleanup(process.stdout.close)
         self.addCleanup(process.wait)
@@ -120,6 +120,94 @@ class RunRecords(unittest.TestCase):
                           ("tests/door_smoke.gd", ("tests", "door_smoke.gd")), ("tools/capture_console.gd", ("screenshots", "capture_console.gd"))):
             self.assertEqual(status_run_records.kind_of(key), kind)
 
+    def test_a_job_wrapper_with_a_recorded_gate_and_an_unrecorded_slot_waiter_does_not_break_the_list(self):
+        table = {"20": ("1", "100", 10), "30": ("20", "101", 10), "40": ("20", "102", 10)}
+        records = {
+            "20": {"pid": "20", "start": "100", "namespace": status_run_records.namespace(), "asked": 1, "started": 1,
+                   "kind": "job", "name": "j", "tree": "t"},
+            "30": {"pid": "30", "start": "101", "namespace": status_run_records.namespace(), "asked": 1, "started": 1,
+                   "kind": "gate", "tree": "t"},
+        }
+        (self.slots / "charge.2").write_text("40 102 4.5\n")
+        with mock.patch.object(status_run_records, "processes", return_value=table), \
+                mock.patch.object(status_run_records, "read", return_value=records), \
+                mock.patch.object(status_run_records, "locked_slots", return_value=[2]):
+            found = self.listed()
+        run, = found["runs"]
+        self.assertEqual((run["kind"], run["slots"][0]["slot"], run["slots"][0]["charged_gb"]), ("gate", 2, 4.5))
+
+    def test_the_reader_keeps_the_record_of_a_live_run_missed_by_its_process_table(self):
+        folder = self.root / "run-records"
+        folder.mkdir()
+        start = status_run_records.stat(str(os.getpid()))[1]
+        file = folder / f"{os.getpid()}-{start}.json"
+        file.write_text(json.dumps({"pid": str(os.getpid()), "start": start, "namespace": status_run_records.namespace(),
+                                    "asked": 1, "started": 1, "kind": "gate"}))
+        self.assertEqual(status_run_records.read({}), {})
+        self.assertTrue(file.exists())
+
+    def test_an_old_record_of_another_namespace_and_an_old_temporary_file_are_removed(self):
+        folder = self.root / "run-records"
+        folder.mkdir()
+        old = time.time() - 2 * 86400
+        other = folder / "999999-1.json"
+        other.write_text(json.dumps({"pid": "999999", "start": "1", "namespace": "pid:[1]", "asked": 1, "started": 1, "kind": "gate"}))
+        temporary = folder / ".999999-1.json.777"
+        temporary.write_text("{}")
+        fresh = folder / ".999999-2.json.778"
+        fresh.write_text("{}")
+        os.utime(other, (old, old))
+        os.utime(temporary, (old, old))
+        self.assertEqual(status_run_records.read({}), {})
+        self.assertFalse(other.exists())
+        self.assertFalse(temporary.exists())
+        self.assertTrue(fresh.exists())
+
+    def test_a_started_package_or_bake_keeps_its_running_line_when_a_child_waits_for_memory(self):
+        for kind in ("package", "bake"):
+            with self.subTest(kind=kind):
+                marker = self.root / f"{kind}.child"
+                process = self.run_script(
+                    f'run_record started --kind={kind} --name=n; '
+                    f'bash -c \'{LIB}run_record asked --key=tests/x.gd "--folder={self.slots}" --limit=3 "--for=memory"; '
+                    f'touch "{marker}"; sleep 60\' & '
+                    f'while [[ ! -e "{marker}" ]]; do sleep 0.05; done; echo ready; sleep 60; :')
+                found = self.listed()
+                self.assertEqual([run["kind"] for run in found["runs"]], [kind])
+                self.assertNotIn("for", found["runs"][0])
+                rows = status_machine.card({"events": [], "records": []},
+                                           {"machine": "one", "runs": found["runs"], "slots": {"folders": found["folders"]}})
+                self.assertTrue(any(row["head"] == "running" for row in rows))
+                self.assertFalse(any(row["head"] == "waiting" for row in rows))
+                os.killpg(process.pid, signal.SIGKILL)
+                process.wait()
+
+    def test_an_ancestors_given_branch_wins_in_a_detached_worktree_and_names_its_ticket(self):
+        repo = Path(tempfile.mkdtemp(prefix="run-records-git-"))
+        self.addCleanup(shutil.rmtree, repo, True)
+        main = repo / "main"
+        main.mkdir()
+        git = ["git", "-c", "user.email=t@t", "-c", "user.name=t"]
+        subprocess.run([*git, "init", "-q", "-b", "main"], cwd=main, check=True)
+        subprocess.run([*git, "commit", "-q", "--allow-empty", "-m", "seed"], cwd=main, check=True)
+        detached = repo / "detached"
+        subprocess.run(git + ["worktree", "add", "-q", "--detach", str(detached), "HEAD"], cwd=main, check=True)
+        marker = self.root / "gate.child"
+        self.run_script(
+            'run_record asked --kind=job --branch=fix/FIX.7-door "--for=waiting"; '
+            f'bash -c \'{LIB}run_record started --kind=gate; touch "{marker}"; sleep 60\' & '
+            f'while [[ ! -e "{marker}" ]]; do sleep 0.05; done; echo ready; sleep 60; :', cwd=detached)
+        run, = self.listed()["runs"]
+        self.assertEqual((run["kind"], run["branches"]), ("gate", ["fix/FIX.7-door"]))
+        board = {"events": [], "records": [{"id": "FIX.7", "title": "FIX.7 — a door", "status": "open", "priority": "P1"}]}
+        rows = status_machine.card(board, {"machine": "one", "runs": [run], "slots": {"folders": [{"name": "", "limit": 3, "held": []}]}})
+        self.assertTrue(any("FIX.7" in row["text"] for row in rows))
+
+    def test_the_records_folder_follows_its_own_environment_setting(self):
+        custom = self.root / "custom-records"
+        with patch_status_env(MUME_RUN_RECORDS_DIR=str(custom)):
+            self.assertEqual(status_run_records.records_dir(), custom)
+
 
 class Card(unittest.TestCase):
     def rows(self, runs, folders=({"name": "", "limit": 2, "held": [0]},), **more):
@@ -155,6 +243,19 @@ class Card(unittest.TestCase):
     def test_the_text_board_shows_the_same_rows(self):
         machine = {"runs": [], "slots": {"folders": [{"name": "", "limit": 1, "held": []}]}}
         self.assertEqual(status_machine.lines({"events": [], "records": []}, machine), ["    0 of 1 slots taken", "      slot 1  free"])
+
+    def test_godots_outside_the_slots_are_one_line_from_the_process_list(self):
+        rows = self.rows([{"kind": "", "slots": []}], godots=[
+            {"kind": "game", "minutes": 5, "gb": 4.2, "in_slot": False},
+            {"kind": "tests", "minutes": 2, "gb": 2.0, "in_slot": True},
+            {"kind": "tests", "minutes": 1, "gb": 1.3, "in_slot": False}])
+        line = next(text for head, text in rows if head == "outside the slots")
+        self.assertEqual(line, "2 Godots, 5.5 GB")
+
+    def test_a_fault_in_the_list_is_one_line_naming_the_fault(self):
+        rows = status_machine.card({"events": [], "records": []}, {"machine": "one", "runs_error": "records unreadable", "godots": []})
+        self.assertIn("not reported", rows[0]["text"])
+        self.assertIn("records unreadable", rows[0]["text"])
 
 
 if __name__ == "__main__":

@@ -453,21 +453,75 @@ def recent_slot_runs(folder: Path) -> list[dict]:
     return runs
 
 
-def runs_here() -> dict:
-    folder = Path(store.git(ROOT, "rev-parse", "--path-format=absolute", "--git-common-dir").stdout.strip()) / "godot-slots"
+def godot_kind(words: list[str]) -> str:
+    line = " ".join(words)
+    script = next((words[i + 1] for i, word in enumerate(words[:-1]) if word == "--script"), "")
+    if "--import" in words:
+        return "import"
+    if "capture" in line or "shots" in line:
+        return "screenshots"
+    if "bake" in script or "found" in script:
+        return "bake"
+    return "tests" if script.startswith("tests/") else "game" if not script else "tool"
+
+
+def slot_godot(folder: Path) -> bool:
     try:
-        said = subprocess.run([str(ROOT / "tools/godot_slot.sh"), "--limit"], capture_output=True, text=True, timeout=10).stdout.split()
-    except subprocess.TimeoutExpired:
-        said = []
-    limit = int(said[0]) if said and said[0].isdigit() else None
-    found = status_run_records.listed(folder, limit)
-    held, waits = found["folders"][0]["held"], found["waiters"]
-    holders = [{"slot": one["slot"], "seconds": one["seconds"], "what": status_run_records.title(run)}
-               for run in found["runs"] for one in run["slots"] if not one["folder"] and "seconds" in one]
-    return {"runs": found["runs"],
-            "slots": {"limit": limit, "occupied": len(held), "held": held, "recent": recent_slot_runs(folder), "folders": found["folders"],
-                      "waiting": len(waits), "waiters": waits, "longest_wait": waits[0]["seconds"] // 60 if waits else 0,
-                      "holders": sorted(holders, key=lambda h: -h["seconds"])}}
+        return any(word.startswith(b"GODOT_SLOT_HELD=") for word in (folder / "environ").read_bytes().split(b"\0"))
+    except OSError:
+        return False
+
+
+def godots_here() -> list[dict]:
+    found = []
+    ticks = os.sysconf("SC_CLK_TCK")
+    try:
+        up = float(Path("/proc/uptime").read_text().split()[0])
+    except (OSError, ValueError):
+        return found
+    for folder in Path("/proc").iterdir():
+        if not folder.name.isdigit():
+            continue
+        try:
+            if not os.path.basename(os.readlink(folder / "exe")).startswith("Godot"):
+                continue
+            words = (folder / "cmdline").read_bytes().decode(errors="replace").split("\0")
+            pages = int((folder / "statm").read_text().split()[1])
+            began = int((folder / "stat").read_text().rsplit(")", 1)[1].split()[19]) / ticks
+        except (OSError, IndexError, ValueError):
+            continue
+        named = {word: words[i + 1] for i, word in enumerate(words[:-1]) if word in ("--path", "--script")}
+        tests = next((Path(word.split("=", 1)[1]).parent.parent.name for word in words if word.startswith("--tests=")), "")
+        found.append({"kind": godot_kind(words), "folder": Path(named.get("--path", "")).name, "what": Path(named.get("--script", "")).name or tests,
+                      "run": tests, "minutes": int((up - began) // 60), "gb": round(pages * os.sysconf("SC_PAGE_SIZE") / 2**30, 1),
+                      "in_slot": slot_godot(folder)})
+    return sorted(found, key=lambda g: -g["minutes"])
+
+
+def runs_here() -> dict:
+    try:
+        folder = Path(store.git(ROOT, "rev-parse", "--path-format=absolute", "--git-common-dir").stdout.strip()) / "godot-slots"
+        try:
+            said = subprocess.run([str(ROOT / "tools/godot_slot.sh"), "--limit"], capture_output=True, text=True, timeout=10).stdout.split()
+        except subprocess.TimeoutExpired:
+            said = []
+        limit = int(said[0]) if said and said[0].isdigit() else None
+        found = status_run_records.listed(folder, limit)
+        held, waits = found["folders"][0]["held"], found["waiters"]
+        holders = []
+        for run in found["runs"]:
+            for one in run["slots"]:
+                if not one["folder"] and "seconds" in one:
+                    holders.append({"slot": one["slot"], "minutes": one["seconds"] // 60, "seconds": one["seconds"],
+                                    "gb": one.get("gb", one.get("charged_gb", 0.0)), "what": status_run_records.title(run)})
+        return {"runs": found["runs"],
+                "slots": {"limit": limit, "occupied": len(held), "held": held, "recent": recent_slot_runs(folder), "folders": found["folders"],
+                          "waiting": len(waits), "waiters": waits, "longest_wait": waits[0]["seconds"] // 60 if waits else 0,
+                          "holders": sorted(holders, key=lambda h: -h["seconds"])},
+                "godots": godots_here()}
+    except Exception as error:
+        return {"runs_error": f"{type(error).__name__}: {error}", "godots": [],
+                "slots": {"limit": None, "occupied": 0, "held": [], "recent": [], "folders": [], "waiting": 0, "waiters": [], "longest_wait": 0, "holders": []}}
 
 
 def worktrees_here() -> list[dict]:
@@ -856,7 +910,10 @@ def page(named: dict) -> int:
             target = store.store_root() / "machines" / f"{store.machine()}.json"
             mine = json.loads(target.read_text()) if target.is_file() else {}
             if mine:
-                mine.update(runs_here(), slots_at=store.stamp(), jobs=jobs_here())
+                fresh = runs_here()
+                if "runs_error" in fresh:
+                    mine.pop("runs", None)
+                mine.update(fresh, slots_at=store.stamp(), jobs=jobs_here())
             machines = [mine, *(m for m in board["machines"] if m["machine"] != mine.get("machine"))] if mine else board["machines"]
             return {**board, "machines": machines, "events": ticket_ids.ById(board["records"]).events(store.read_events()), "service": status_service.health()}
         mine = snapshot_now()
