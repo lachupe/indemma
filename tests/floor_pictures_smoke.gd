@@ -1,6 +1,7 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
+const LayoutOrder = preload("res://tests/layout_order_smoke.gd")
 const FOLDER: String = "user://floor_pictures_smoke"
 const HEADER: int = 12
 const ROW: int = 80
