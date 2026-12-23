@@ -6,6 +6,12 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-23 — The check of landed tickets sees changed particles, ground cover, mist, light, land, water and cave rock.
+
+## 2026-12-23 — The sky now lightens faintly for a while before dawn and after dusk.
+
+## 2026-12-23 — Refresh skills, shop and examine reads are no longer lost when the game answers quickly.
+
 ## 2026-12-23 — Assist is disabled while no group leader is known and sends nothing, instead of naming or sending an order to a guessed member.
 
 ## 2026-12-23 — The closed character sheet is no longer redrawn every second.
@@ -291,9 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-23 — Room land and rivers skip road, ice, marsh and current noise where it cannot show, with the same pictures.
 
 ## 2026-12-23 — Trees named in a room's text stand at the size, place and kind the words give, seen first in Bree.
-
-## 2026-12-23 — Elven houses show a row of tall windows between carved corner piers instead of blank walls.
-
-## 2026-12-23 — Walls of small houses and miniatures are as thin as the house is small; the Blue Trout Inn no longer looks like stacked boxes.
-
-## 2026-12-23 — A first start compiles less ground shader code: the floors and the land no longer compile code they can never draw, with the same pictures.
