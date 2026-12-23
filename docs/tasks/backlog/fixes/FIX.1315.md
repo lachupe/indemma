@@ -5,17 +5,18 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "mume-9f"
 verification: {"scenario": "Each form of a hand-built group command is found by the forbid"}
 topic_plan: "self"
 fast_check: "the test of the forbids; group_manage_smoke"
 deep_check: "tools/quick_gate.sh --landing"
-stage: "in-progress"
-branch: "fix/1229-1315-checks-1223"
-worktree: "mume3d-bf-small"
-assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-small", "branch": "fix/1229-1315-checks-1223", "started": "2026-12-23T19:07:20Z"}
-implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing", "DeepSeek worker; small follow-up edits by the Bugfixing session"]
 review: {"reviewer": "indemma-reviewer agent, fresh context, wrote none of it", "model": "opus", "day": "2026-12-23", "sha": "cf0d82c5c428", "verdict": "land", "check": ["test_fact_owners.py"], "source": "<storage>/topics/bugfixing-1223/review-small.md; review started by the Bugfixing session, which led the builder", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing", "DeepSeek worker; small follow-up edits by the Bugfixing session", "mume-9f"]
+stage: "handed-over"
+branch: "fix/bugfixing-batch2-b-1223@ab81e8e34c245337a736767e20f0ae52fc1b1657"
+worktree: "mume3d-bf-small"
+stage_note: "In the second batch; reviewed LAND; gate passed 2026-12-23 on the rented machine (11 smokes, 20 Python modules)."
+assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "mume-9f", "machine": "archalpha", "worktree": "mume3d-bf-small", "branch": "fix/bugfixing-batch2-b-1223@ab81e8e34c245337a736767e20f0ae52fc1b1657", "started": "2026-12-23T20:00:59Z"}
 ---
 
 # FIX.1315 — FEAT.482 follow-ups from the architecture recheck: the group.commands forbid's sample and gaps, wording nits, Assist changelog
