@@ -22,6 +22,7 @@ KIND_TINTS = {"marble": (1.16, 1.15, 1.12), "brick": (1.12, 0.98, 0.90), "wattle
 CULTURE_TINTS = {"elven": (1.06, 1.06, 1.04)}
 WHITE = (1.0, 1.0, 1.0)
 STONE_FLOORS = ("flagstones", "cobbles", "tiles", "marble")
+BUILT_FLOORS = STONE_FLOORS + ("planks", "rushes", "broken")
 STREET_WORDS = ("earth", "sand", "gravel", "cobbles", "broken")
 STREET_COLOURS = {"earth": "7d705b", "sand": "9c957e", "gravel": "8e8a80"}
 STREET_ROADS = {"earth": "dirt", "sand": "gravel", "gravel": "gravel"}
