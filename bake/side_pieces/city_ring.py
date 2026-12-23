@@ -86,7 +86,7 @@ from bake.shared.grid import city_wall_scale
 GATE = {STONE: 7.0, RUINED: 7.0, PALISADE: 5.9}
 MODULE = {STONE: ("props/meshy-urgent/Town_Wall_Stone_Module", 4.0, 6.0, 1.4), PALISADE: ("props/meshy-urgent/Palisade_Run_Village", 4.0, 2.4, 0.44),
           "ruin": ("props/meshy-urgent/Ruin_Wall_Run_Mannish", 4.0, 2.03, 0.49)}
-WALL_WALK = {"props/meshy-p1/Wall_Ashlar_Straight": 3.83, "props/meshy-urgent/Town_Wall_Stone_Module": 5.0}
+WALL_WALK = {"props/meshy-p1/Wall_Ashlar_Straight": 3.83, "props/meshy-urgent/Town_Wall_Stone_Module": 5.315}
 TOWER = ("props/meshy-urgent/Town_Wall_Corner_Tower", 9.0)
 GATEHOUSE = "props/meshy-mapedits-c/Tharbad_Gate_Tower"
 OUTSIDE_MOST = 1.3
@@ -602,14 +602,28 @@ def course_open_ground(world, e):
 
 
 def course_wall(spec, kind):
-    if kind == PALISADE:
-        return MODULE[PALISADE]
-    base = curtain_wall(spec) if spec else None
-    if base is None:
-        base = MODULE[STONE]
-    file, length, tall, thick = base
-    scale = city_wall_scale(WALL_WALK.get(file, tall))
+    file = MODULE[PALISADE][0] if kind == PALISADE else (curtain_wall(spec) or MODULE[STONE])[0]
+    lo, hi = sk.box(file)
+    length, tall, thick = (h - l for l, h in zip(lo, hi, strict=True))
+    scale = MODULE[PALISADE][2] / tall if kind == PALISADE else city_wall_scale(WALL_WALK.get(file, tall))
     return (file, length * scale, tall * scale, thick * scale)
+
+
+def wall_piece(P, g, file, X, Y, out, tall, along, low, foot, lifted=False):
+    lo, hi = sk.box(file)
+    scale = tall / (hi[1] - lo[1])
+    wide, low = round(min(along / scale, hi[0] - lo[0]), 3), round(low / scale, 3)
+    cut = (wide, low) if low or wide < hi[0] - lo[0] - 0.002 else None
+    lo, hi = sk.cut_box(file, cut) if cut else (lo, hi)
+    size = [(h - l) * scale for l, h in zip(lo, hi, strict=True)]
+    return place(P, g, file, "kit_wall", X, Y, out, size, foot + low * scale, lifted, cut)
+
+
+def course_cover(file, tall, thick, wide, high, deep):
+    scale = max(1.0, high / tall)
+    lo, hi = sk.box(file)
+    return {"path": sk.ROOT % file, "scale": round(scale * tall / (hi[1] - lo[1]), 4), "width": round(wide, 3), "height": round(high, 3),
+            "foot": -SINK, "shade": SHADE, "span": [round(thick - deep, 3), round(thick, 3)]}
 
 
 def course_tower(spec):
@@ -661,12 +675,17 @@ def free_spans(length, gaps):
     return out
 
 
-def course_gate_model(e, spec):
+def course_gate_model(world, e, spec, kind):
     if (e.get("door") or {}).get("leaf") == "palisade_gate":
         return palisade_gate_model()
-    if (e.get("portal") or {}).get("piece") == "gate" and spec:
+    if spec and kind == STONE and arch_way(world, e):
         return curtain_gate(spec)
     return None
+
+
+def arch_way(world, e):
+    row = (world.get("way_sides") or {}).get(e.get("edge") or e.get("key")) or {}
+    return (e.get("portal") or {}).get("piece") == "gate" or (row.get("frame") or {}).get("kind") == "kit_gate"
 
 
 def nearest_anchor(anchors, X, Y):
@@ -793,7 +812,7 @@ def lay_course_ring(P, world, edges, ground, index, counts):
     if not courses:
         return None
     town = (world.get("ring") or {}).get("town") or {}
-    pieces, geos, plan_rows, apart = {}, {}, {}, {}
+    pieces, geos, plan_rows, apart, gate_ways = {}, {}, {}, {}, {}
     register()
     for space, course in sorted(courses.items()):
         place_rooms = sorted(rid for rid, p in town.items() if p == space and rid in world["rooms"] and course_storey(world, rid))
@@ -810,6 +829,7 @@ def lay_course_ring(P, world, edges, ground, index, counts):
             anchors.append((rid, cx, cy))
         if not anchors:
             continue
+        town_foot = ring_course.town_level([float(ground.at([x], [y])[0]) for _, x, y in anchors]) - SINK
         shown_with, roofed, reachable = course_shown_with(world, edges, place_set)
         anchors = [a for a in anchors if a[0] in reachable] or anchors
 
@@ -843,7 +863,7 @@ def lay_course_ring(P, world, edges, ground, index, counts):
                 if ov is None:
                     continue
                 faces = course_way_faces(world, e, place_set)
-                gate_model = course_gate_model(e, spec)
+                gate_model = course_gate_model(world, e, spec, kind)
                 own = [w for w in ways if w.get("key") == e["key"] or w.get("key") == "%s:%s|" % (e.get("a"), e.get("dir_a"))]
                 at = (ov[0] + ov[1]) / 2.0
                 wide = float((gate_model or {}).get("width") or 0.0)
@@ -864,20 +884,22 @@ def lay_course_ring(P, world, edges, ground, index, counts):
                 if gate_model and gate_model.get("path"):
                     depth = float(gate_model["depth"])
                     X, Y = run_geo.xy(at, depth / 2.0)
-                    foot = float(np.min(ground.at(*zip(*[run_geo.xy(at + t * wide, depth / 2.0) for t in (-0.4, 0.0, 0.4)], strict=False)))) - SINK
                     sk.PROPS[str(gate_model["path"])] = round(depth / max(sk.box(str(gate_model["path"]))[1][2] - sk.box(str(gate_model["path"]))[0][2], 0.01), 4)
-                    gate_ps.append(place(P, run_geo, str(gate_model["path"]), "kit_door", X, Y, outward, (wide, float(gate_model["height"]), depth), foot))
-                    opening_h = min(tall, float(gate_model["height"]))
+                    gate_ps.append(place(P, run_geo, str(gate_model["path"]), "kit_door", X, Y, outward, (wide, float(gate_model["height"]), depth), town_foot))
+                    opening_h, low = min(tall, float(gate_model["height"])), float(gate_model["height"])
                     if gate_model.get("opening"):
                         height = way_face_height(world, e, edge_room, edge_side)
                         opening_h = min(tall, height) if height > 0.0 else opening_h
                 else:
                     height = way_face_height(world, e, edge_room, edge_side)
                     opening_h = min(tall, height) if height > 0.0 else tall
-                if opening_h > 0.01 and opening_h < tall - 0.01:
-                    X, Y = run_geo.xy(at, thick / 2.0)
-                    foot = float(np.min(ground.at(*zip(*[run_geo.xy(at + t * wide, thick / 2.0) for t in (-0.4, 0.0, 0.4)], strict=False)))) - SINK
-                    closures.append(place(P, run_geo, file, "kit_wall", X, Y, outward, (wide, tall - opening_h, thick), foot + opening_h, lifted=True))
+                    low = opening_h + SINK
+                if low < tall - 0.01:
+                    parts = max(1, math.ceil((hi - lo) / module_len - 1e-6))
+                    each = (hi - lo) / parts
+                    for part in range(parts):
+                        X, Y = run_geo.xy(lo + (part + 0.5) * each, thick / 2.0)
+                        closures.append(wall_piece(P, run_geo, file, X, Y, outward, tall, each, low, town_foot, lifted=True))
                 cut_width = float(gate_model["opening"]) if gate_model and gate_model.get("opening") else wide
                 cut_height = way_face_height(world, e, edge_room, edge_side) if gate_model and gate_model.get("opening") else opening_h
                 cut_height = cut_height if cut_height > 0.0 else opening_h
@@ -888,8 +910,11 @@ def lay_course_ring(P, world, edges, ground, index, counts):
                               if (not gate_ps or (gate_model and gate_model.get("opening"))) else None}
                 if (e.get("door") or {}).get("leaf") == "palisade_gate":
                     row["pal_gate"] = True
-                if (e.get("portal") or {}).get("piece") == "gate":
+                if gate_ps and kind == STONE:
                     row["arch_gate"] = True
+                high = float(gate_model["height"]) if row.get("arch_gate") else cut_height + SINK
+                deep = max(thick, float(gate_model["depth"])) if row.get("pal_gate") else thick
+                row["cover_wall"] = course_cover(file, tall, thick, hi - lo, high, deep)
                 gates.append({"edge": e["key"], "row": row, "at": at, "pieces": gate_ps})
             run_records = []
             for u0, u1 in free_spans(run_geo.L, gaps):
@@ -907,16 +932,12 @@ def lay_course_ring(P, world, edges, ground, index, counts):
                     if np.count_nonzero(~np.isnan(ground.water_at(xs, ys))) >= 3:
                         continue
                     X, Y = run_geo.xy(u, thick / 2.0)
-                    foot = float(np.sort(np.asarray(ground.at(xs, ys), float))[1]) - SINK
-                    run_records.append((anchor_for(X, Y), place(P, run_geo, file, "kit_wall", X, Y, outward, (along, tall, thick), foot)))
+                    run_records.append((anchor_for(X, Y), wall_piece(P, run_geo, file, X, Y, outward, tall, along, 0.0, town_foot)))
             for piece in closures:
                 run_records.append((anchor_for(piece.x, piece.y), piece))
-            for gate in gates:
-                for gp in gate["pieces"]:
-                    run_records.append((anchor_for(gp.x, gp.y), gp))
             runs.append({"geo": run_geo, "p": p, "q": q, "out": outward, "band": band, "records": run_records, "gates": gates,
                          "hidden": hidden_spans})
-            counts["ring_pieces"] += len(run_records)
+            counts["ring_pieces"] += len(run_records) + sum(len(gate["pieces"]) for gate in gates)
         tower_file, tower_tall = course_tower(spec)
         sk.PROPS[tower_file] = 0.0
         lo3, hi3 = sk.box(tower_file)
@@ -937,8 +958,7 @@ def lay_course_ring(P, world, edges, ground, index, counts):
                 shift_x += extent * nx
                 shift_y += extent * ny
             X, Y = base_x + shift_x, base_y + shift_y
-            foot = float(ground.at([X], [Y])[0]) - SINK
-            piece = place(P, g, tower_file, "kit_post", X, Y, run["out"], size, foot)
+            piece = place(P, g, tower_file, "kit_post", X, Y, run["out"], size, town_foot)
             ways = P.corridors_near(index, X - 8.0, Y - 8.0, X + 8.0, Y + 8.0)
             clear_ways.extend(ways)
             run["records"].append((anchor_for(X, Y), piece))
@@ -965,9 +985,16 @@ def lay_course_ring(P, world, edges, ground, index, counts):
                 best = min(keys, key=lambda k: min((p.x - mid[0]) ** 2 + (p.y - mid[1]) ** 2 for p in pieces[k]))
                 plan_rows[gate["edge"]] = gate["row"]
                 apart[gate["edge"]] = best
+                if gate["pieces"]:
+                    room = anchor_for(*mid)
+                    key = ring_key(room, key_counts.get(room, 0), "course")
+                    key_counts[room] = key_counts.get(room, 0) + 1
+                    geos[key] = P.Geo(key, run["p"], run["q"], run["out"], 0.0, run["band"], P.sc.run_course(key, 1, run["band"]))
+                    pieces[key] = gate["pieces"]
+                    gate_ways[key] = gate["edge"]
     if not pieces:
         return None
-    return {"pieces": pieces, "geos": geos, "plan": plan_rows, "apart": apart}
+    return {"pieces": pieces, "geos": geos, "plan": plan_rows, "apart": apart, "gate_ways": gate_ways}
 
 
 def plan(world, edges):
@@ -1151,9 +1178,9 @@ def ends_of(segs):
     return out, corners
 
 
-def place(P, g, file, role, X, Y, out, size, foot, lifted=False):
+def place(P, g, file, role, X, Y, out, size, foot, lifted=False, cut=None):
     """One model as a Piece of side `g` at world (X, Y), its back turned to `out` (the way out of the town), `size` (along, height, depth)."""
-    lo, hi = sk.box(file)
+    lo, hi = sk.cut_box(file, cut) if cut else sk.box(file)
     native = [max(h - l, 0.01) for l, h in zip(lo, hi, strict=True)]
     scale = [size[i] / native[i] for i in range(3)]
     ox, oz = out[0], -out[1]
@@ -1162,7 +1189,7 @@ def place(P, g, file, role, X, Y, out, size, foot, lifted=False):
     mx = mid[0] * math.cos(turn) + mid[2] * math.sin(turn)
     mz = -mid[0] * math.sin(turn) + mid[2] * math.cos(turn)
     u, v = g.uv(X, Y)
-    p = sk.piece(P, g, sk.mesh_name(file), role, u, v, size[0], size[1], turn, sk.look_of(LOOK), SHADE, foot + mid[1], lifted, scale[2])
+    p = sk.piece(P, g, sk.cut_name(file, cut) if cut else sk.mesh_name(file), role, u, v, size[0], size[1], turn, sk.look_of(LOOK), SHADE, foot + mid[1], lifted, scale[2])
     p.held_up = lifted
     p.x, p.y = X + mx, Y - mz
     return p
@@ -1447,6 +1474,7 @@ def plan_ring(P, world, edges, by_key, geos, ground, index, held, counts):
             rows.update(course["plan"])
             result["plan"] = rows
             result["apart"].update(course["apart"])
+            result["gate_ways"] = course["gate_ways"]
             result.setdefault("tower_gate", [])
             R["rows"] = rows
         return R
@@ -1580,6 +1608,7 @@ def plan_ring(P, world, edges, by_key, geos, ground, index, held, counts):
         rows.update(course["plan"])
         result["plan"] = rows
         result["apart"].update(course["apart"])
+        result["gate_ways"] = course["gate_ways"]
         R["rows"] = rows
     return R
 

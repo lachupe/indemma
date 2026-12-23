@@ -134,6 +134,7 @@ func run() -> void:
 	check_hand_open_face()
 	check_model_keeps_cover()
 	check_kit_fronts()
+	check_ring_covers()
 	check_leaf_by_the_jamb()
 	check_both_secret()
 	check_course_halves()
@@ -396,6 +397,52 @@ func check_kit_fronts() -> void:
 			check(not behind or box.end.z <= leaf_face + 0.001, "a %s kit cover stops before the other face's curtain at %.2f: %s" % [name, leaf_face, box])
 			check(share >= 0.95, "a %s kit cover shows the wall's front to the face's own room over the whole opening: %.1f%%" % [name, share * 100.0])
 	print("kit cover depths and fronts: ", ", ".join(said))
+
+func ring_row(secret_both: bool, wide: float, high: float, spans: Array, scale_to: float, path: String) -> Dictionary:
+	var row: Dictionary = WayFixture.row_between("47", 3, "48", {"kind": "slab", "material": "stone"}, true, 3.0, 3.2, 0.6, secret_both)
+	for i: int in 2:
+		var face: Dictionary = row["faces"][["a", "b"][i]]
+		face["cover"] = {"of": "ring", "path": path, "scale": scale_to, "width": wide, "height": high, "foot": -0.25, "span": spans[i],
+			"turned": i == 0, "shade": 2}
+	return row
+
+func check_ring_covers() -> void:
+	const PATH: String = "res://assets/props/meshy-p1/Wall_Ashlar_Straight.glb"
+	const SCALE_TO: float = 2.4
+	var wall: Mesh = CaveKit.loaded(CaveKit.DRAWN_KEY + PATH.trim_prefix("res://assets/").trim_suffix(".glb"), PATH)
+	check(wall != null, "the ring wall's model is there to cut a cover from")
+	if wall == null:
+		return
+	var deep: float = wall.get_aabb().size.z * SCALE_TO
+	for wide: float in [2.0, 7.4, 13.0]:
+		for secret_both: bool in [false, true]:
+			var row: Dictionary = ring_row(secret_both, wide, 6.5, [[-deep, 0.0], [0.0, deep]], SCALE_TO, PATH)
+			for i: int in 2:
+				var f: String = ["a", "b"][i]
+				var said: String = "ring cover %.1f wide, both secret %s, face %s" % [wide, secret_both, f]
+				check(WayObject.filling(row, f, false, false) == WayObject.COVER, "%s: unfound it closes the way from both rooms" % said)
+				check(WayObject.filling(row, f, false, true) != WayObject.COVER, "%s: found it is gone" % said)
+				var way: WayObject = WayObject.make(row, f)
+				root.add_child(way)
+				way.draw_state(false, false)
+				var piece := way.find_child("CoverPiece", true, false) as MeshInstance3D
+				check(piece != null, "%s: the wall's own piece stands" % said)
+				if piece != null:
+					var scales: Vector3 = piece.transform.basis.get_scale()
+					check(scales.is_equal_approx(Vector3.ONE * SCALE_TO), "%s: one scale, the wall's: %s" % [said, scales])
+					var box: AABB = piece.transform * piece.mesh.get_aabb()
+					check(absf(box.size.x - wide) < 0.02 and absf(box.position.y + 0.25) < 0.02 and box.end.y > 5.5 and box.end.y < 6.27,
+							"%s: as wide as asked, from its foot to the wall's height: %s" % [said, box])
+					check(absf(box.position.z - (-deep if i == 0 else 0.0)) < 0.03 and absf(box.size.z - deep) < 0.03, "%s: the wall's whole depth, flush: %s" % [said, box])
+				way.free()
+	var bounds_of: AABB = wall.get_aabb()
+	var across := Vector2(bounds_of.position.z, bounds_of.end.z)
+	var low: float = bounds_of.size.y * 0.5
+	var upper: AABB = WayObject.cut_to_window(wall, Vector2(1.0, low), across, low, 1, true).get_aabb()
+	check(absf(upper.position.y) < 0.01 and absf(upper.size.y - low) < 0.01, "a wall cut from below keeps its upper part, laid on the cut: %s" % upper)
+	var open_cut: ArrayMesh = WayObject.cut_to_window(wall, Vector2(1.0, low), across)
+	var closed_cut: ArrayMesh = WayObject.cut_to_window(wall, Vector2(1.0, low), across, 0.0, 1, true)
+	check(closed_cut.get_faces().size() > open_cut.get_faces().size() and closed_cut.get_aabb().is_equal_approx(open_cut.get_aabb()), "a closed cut has caps inside the same box")
 
 func check_leaf_by_the_jamb() -> void:
 	check(is_equal_approx(WayLooks.seat_depth({"near": -0.1, "opening": {"depth": 1.3}}), -0.2) and is_equal_approx(WayLooks.seat_depth({"opening": {"depth": 1.3}}), 1.3),

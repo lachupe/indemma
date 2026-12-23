@@ -48,6 +48,7 @@ var ring_faces: Dictionary = {}
 var arches: Dictionary = {}
 var inside_only: Dictionary = {}
 var concealed_frames: Dictionary = {}
+var frame_ways: Dictionary = {}
 var together: Dictionary[String, PackedStringArray] = {}
 var tiles: Dictionary[Vector2i, Vector2i] = {}
 var frame_tiles: Dictionary[Vector4i, Vector2i] = {}
@@ -478,6 +479,7 @@ func from_raw(raw: PackedByteArray, began: int = -1) -> bool:
 	rests = TypedRead.dict(header, "rests")
 	inside_only = header.get("inside_only", {}) as Dictionary if header.get("inside_only", {}) is Dictionary else {}
 	concealed_frames = header.get("concealed_frames", {}) as Dictionary if header.get("concealed_frames", {}) is Dictionary else {}
+	frame_ways = TypedRead.dict(header, "frame_ways")
 	together.clear()
 	for key: Variant in inside_only:
 		var listed: Array = inside_only[key] as Array if inside_only[key] is Array else []
@@ -804,4 +806,4 @@ const PIER_REACH: float = 0.1
 static func _kit_base_mesh(mesh_name: String, facts: Dictionary) -> Mesh:
 	if facts.has("look"):
 		return WallPieces.mesh(str(facts.get("piece", "")), str(facts["look"]))
-	return CaveKit.loaded(CaveKit.DRAWN_KEY + mesh_name.trim_suffix(":m").substr(4), str(facts.get("path", "")))
+	return CaveKit.loaded(CaveKit.DRAWN_KEY + mesh_name.trim_suffix(":m").get_slice(":", 1), str(facts.get("path", "")))

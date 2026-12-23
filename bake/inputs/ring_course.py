@@ -1,7 +1,7 @@
 """The `ring_course` a hand states on a town's space (data/overlays/layout_hand.json `spaces`): a frame's town ring laid on the
 course the row gives in place of the outline round its rooms. The course is in the frame's cells, x east and y north, as the frame's
 rows write them (a cell c's middle at c; the frame land's lattice and the side pass's plan lattice add 0.5 to both axes). Its parts are
-chained end to start and close: `stone` runs, `palisade` runs, and `open` sides where the wall stands none (the cliff), each with its
+chained end to start and close: `stone` runs, `palisade` runs, and `open` sides where the wall stands none, each with its
 reason quoted from the rooms; an optional `towers` list adds towers beyond those at the corners where two wall runs meet."""
 from __future__ import annotations
 
@@ -58,17 +58,26 @@ def outline(course):
 
 
 def segments(course):
-    """[{"kind", "a", "b", "reason"}] of every straight segment of the chained course, in layout coordinates."""
     out = []
     for part in parts(course):
         pts = points(part)
         for a, b in pairwise(pts):
-            out.append({"kind": str(part.get("kind") or ""), "a": a, "b": b, "reason": str(part.get("reason") or "")})
+            out.append({"kind": str(part.get("kind") or ""), "a": a, "b": b, "reason": str(part.get("reason") or ""),
+                        "rise": float(part.get("rise") or 0.0)})
     return out
 
 
 def wall_segments(course):
     return [s for s in segments(course) if s["kind"] in WALL_KINDS]
+
+
+def cliff_segments(course):
+    return [s for s in segments(course) if s["kind"] == "open" and s["rise"] > 0.0]
+
+
+def town_level(levels):
+    ordered = sorted(levels)
+    return ordered[len(ordered) // 2]
 
 
 def lattice(point):
@@ -104,12 +113,17 @@ def fault(course):
         return "ring_course has no stone wall part"
     made = []
     for part in raw:
-        if not isinstance(part, dict) or any(key not in ("kind", "points", "reason") for key in part):
-            return "ring_course part is not {kind, points, reason}"
+        if not isinstance(part, dict) or any(key not in ("kind", "points", "reason", "rise") for key in part):
+            return "ring_course part is not {kind, points, reason, rise}"
         if part.get("kind") not in KINDS:
             return "ring_course part kind %r is not one of %s" % (part.get("kind"), ", ".join(KINDS))
         if not isinstance(part.get("reason"), str) or not part["reason"].strip():
             return "ring_course %s part has no reason" % part["kind"]
+        rise = part.get("rise", 1.0)
+        if isinstance(rise, bool) or not isinstance(rise, (int, float)) or not math.isfinite(float(rise)) or rise <= 0.0:
+            return "ring_course %s rise is not a height over 0" % part["kind"]
+        if "rise" in part and part["kind"] != "open":
+            return "ring_course %s part has a rise, which only an open side has" % part["kind"]
         pts = part.get("points")
         if not isinstance(pts, list) or len(pts) < 2 or any(
                 not isinstance(p, list) or len(p) != 2 or not all(isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(float(v)) for v in p)

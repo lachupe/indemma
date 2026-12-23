@@ -197,6 +197,17 @@ class Lone(unittest.TestCase):
         self.assertIsNone(sk.lone_face(world, dict(way, b="far", key="far|c:west"), way=True))
 
 
+class CutPiece(unittest.TestCase):
+    def test_a_cut_piece_keeps_the_models_own_size_in_what_is_left(self):
+        with mock.patch.object(sk, "box", return_value=([-2.0, 0.5, -0.6], [3.0, 4.5, 0.7])), mock.patch.dict(sk.PROPS, {"props/a/Wall": 2.0}):
+            name = sk.cut_name("props/a/Wall", (3.0, 1.25))
+            facts = sk.table([name])["meshes"][name]
+            lo, hi = sk.cut_box("props/a/Wall", sk.cut_of(name.split(":", 2)[2]))
+        self.assertEqual((lo, hi), ((-1.5, 0.0, -0.6), (1.5, 2.75, 0.7)))
+        self.assertEqual((facts["width"], facts["height"], facts["cut"], facts["depth"]), (3.0, 2.75, 1.25, 2.0))
+        self.assertIsNone(sk.cut_of(sk.LINED))
+
+
 class Laid(unittest.TestCase):
     def test_a_kit_side_is_four_modules_each_lined_on_its_other_face_and_no_land_course(self):
         composed, result = laid(*cave_map(), ground_of(lambda X, Y: np.full(X.shape, 10.0)))

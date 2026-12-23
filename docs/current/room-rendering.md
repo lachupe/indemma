@@ -162,11 +162,15 @@ with the reason quoted from the rooms, and any extra towers. `city_ring.py` lays
 round the rooms: each wall stands with its inner face on the course line and its thickness outward, towers stand outside the corners
 where two wall runs meet and at the stated towers, the ashlar pieces are scaled evenly so their walk stands at `CITY_WALL_HEIGHT`
 (bake/shared/grid.py) above the town floor, with the sink and the model's breastwork taken into account in `city_wall_scale()` and
-towers higher in proportion; the kit's gate arch and the palisade gate's stand-in tower stand at their kit sizes. A way through
+towers higher in proportion (a model's walk is measured in its glb, `WALL_WALK` in `city_ring.py`); the kit's gate arch and the palisade gate's stand-in tower stand at their kit sizes. A way through
 the course is judged on each face's own room words by the existing secret rule (`door_look.described_openly()`, `way_sides` `cover`):
-the wall across it stands as its found gate or opening with the wall closed above to full height, and a covered face gets the way's
-own cover (`side_pieces.cover_of()`, `way_records` `face.cover`), of the ring wall's own kit and full wall height while the way is
-unknown; no tower, height or stone marks it, and found or with Discovery off the cover goes and the arch and its opening show. The
+the wall across it stands as its found gate or opening with the wall closed above to full height, and a covered way gets its own cover
+(`side_pieces.cover_of()`, `way_records` `face.cover`, `of` `ring`) while it is unknown. The closure above and the cover are the wall's
+own model at the wall's one scale, cut to their place (`side_kits.cut_name()`, `WayObject.cut_to_window()`), never a piece scaled
+apart in width, height and depth. The cover of a stone gate fills the wall's whole depth, flush with both its faces; the cover of
+a palisade gate is as high as the gate's opening and as deep as the gate's model, one row of logs behind another. Both faces of the
+way carry the same cover in the same place while either is unfound. No tower, height or stone marks it, and found or with Discovery off the cover goes and
+the arch and its opening show. The
 course names its gate's face, its hinge and its opening and lays ONE frame: the way record has no `gate_towers` pair beside the
 course's gate, both faces name the city's frame, and the leaf hangs in the city's gate, never in the fence of the frame across
 (3902: opening 4.2 m wide for the two 2.1 m leaves a later model brings, hinge on the city face, covered from the far face until
@@ -174,8 +178,9 @@ known). Course pieces are anchored by `shown_with()` only to a town room a playe
 never to a room Discovery can hide or by a way's name. `city_ring.check_course()` stops the bake when a stated course crosses a
 room, a home cell or a way. The ground inside the course and under its walls and towers to their whole depth belongs to the town:
 `frame_land.make()` levels it at the town's floor with a short bank outside down to the land, open and dry, with grass and rubble
-cover (`course_ground()`, `cover_ground()`), leaving rock and shell cells inside as they are; a course part stated `open` keeps its
-cliff and the palisade ends at it. A town with no `ring_course` keeps its ring exactly as before.
+cover (`course_ground()`, `cover_ground()`), leaving rock and shell cells inside as they are. A course part stated `open` with a
+`rise` is a cliff of that height: `course_cliffs()` raises the land outward from the foot of the rooms beside the whole stretch, and
+the palisade ends at it; an `open` part without `rise` leaves the land as it lies. A town with no `ring_course` keeps its ring exactly as before.
 Not yet the ring's: the symbols a town or a
 palisaded village is drawn as from outside (`TownModel`, `PalisadeRing.stand()`).
 
@@ -242,7 +247,9 @@ An entrance's frame in the side tiles (`side_frame.frame_pieces()`, roles `frame
 the way. While Discovery is on and the way is not found (`DiscoveryPolicy.frame_concealed()`), `SideDraw` draws those pieces in a
 holder tagged to those rooms (`InsideOnly.tag()`, read against the player's room `MapWindow.current`), so the room the gate is secret
 from and a third room see the fence run through without posts; the room that may see the gate keeps them. Found or with Discovery off
-the frame stands from every room as before. The cover stones span the gap between the course's standing pieces either side of the frame,
+the frame stands from every room as before. The gate a town's ring course stands in a covered way (arch, palisade gate) is named in the
+header's `frame_ways` ({the piece's key: the way's row}); `SideKitDraw` tags its holder with the way, so it is hidden from every room
+until the way is known. The cover stones span the gap between the course's standing pieces either side of the frame,
 past the window where the posts stood and filled to the edge (`covered_span()`, `course_stones()`), so the cover closes the gap while
 the way is shut and unfound and the leaf closes it when shown. A gate opened from the room that may see it before it is found has the
 cover gone and the leaf standing open while its posts stay hidden from the room it is secret from and from a third room, so a third

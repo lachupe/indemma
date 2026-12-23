@@ -789,6 +789,8 @@ static func frame_holder_name(edge: String) -> String:
 
 func style_frames(node: Node3D) -> void:
 	for part: Node in node.get_children():
+		if part.has_meta(FRAME_EDGE_META):
+			style_frame_holder(part as Node3D)
 		for child: Node in part.get_children():
 			if child.has_meta(FRAME_EDGE_META):
 				style_frame_holder(child as Node3D)

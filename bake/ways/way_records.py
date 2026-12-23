@@ -344,7 +344,8 @@ WALLS = ("kit", "land", "none")
 DEPTHS = {"worked": 0.6, "natural": 1.2}
 HINGES = ("a", "b")
 CUT_SHAPES = ("square", "open")
-COVERS = {"shell": (), "leaf": (), "kit": ("family", "kit", "reach"), "course": ("kind", "mesh", "piece", "colour", "stones")}
+COVERS = {"shell": (), "leaf": (), "kit": ("family", "kit", "reach"), "course": ("kind", "mesh", "piece", "colour", "stones"),
+          "ring": ("path", "scale", "width", "height", "foot", "span", "turned", "shade")}
 MODEL_LEAF_BY = "bake/room_rules/model_doors.py: the model's own leaf on the face the way meets (data/model_doors.json, FIX.934); HouseDoor hangs it"
 YARD_COURSES = YARD_KINDS
 YARD_BOARDS = ("plank", "kit", "pair", "timber_gate", "slab", "field_gate")
@@ -371,6 +372,8 @@ def cover_ok(cover, wall):
         return False
     reach = cover.get("reach", [0.0, 0.0])
     if not (isinstance(reach, list) and len(reach) == 2 and all(isinstance(x, (int, float)) and x >= 0.0 for x in reach)):
+        return False
+    if cover["of"] == "ring" and not (all(cover[field] > 0.0 for field in ("scale", "width", "height")) and cover["span"][0] < cover["span"][1]):
         return False
     return {"kit": wall == "kit", "course": wall == "course:%s" % cover.get("kind")}.get(cover["of"], True)
 
@@ -483,6 +486,7 @@ def set_walls(doc, answers):
         faces = row.get("faces") or {}
         before = json.dumps(row, sort_keys=True)
         own = ""
+        conceals = any(face.get("secret") and face.get("covered") for face in faces.values())
         for f, got in (ans.get("faces") or {}).items():
             face = faces.get(f)
             if face is None:
@@ -491,7 +495,8 @@ def set_walls(doc, answers):
             if not wall_ok(wall) or depth < 0.0:
                 raise ValueError("%s face %s: wall %r depth %r is not face.wall's shape" % (key, f, wall, depth))
             cover = got.get("cover")
-            if not cover_ok(cover, wall) or bool(cover) != bool(face.get("covered", cover)):
+            shut = face.get("covered", cover) or (isinstance(cover, dict) and cover.get("of") == "ring" and conceals)
+            if not cover_ok(cover, wall) or bool(cover) != bool(shut):
                 raise ValueError("%s face %s: cover %r is not face.cover's shape" % (key, f, cover))
             face["wall"] = wall
             face["cover"] = dict(cover) if cover else None

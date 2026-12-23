@@ -389,6 +389,14 @@ class SideIndex(unittest.TestCase):
         plain, _ = decoded(sp.encode(land_result(), []))
         self.assertEqual(plain["concealed_frames"], {})
 
+    def test_a_gate_piece_beside_its_way_names_the_way_in_the_header(self):
+        land = land_result()
+        land["frame_ways"] = {"ring:town/1#course.1": "1:north|2:south"}
+        head, _ = decoded(sp.encode(land, []))
+        self.assertEqual(head["frame_ways"], {"ring:town/1#course.1": "1:north|2:south"})
+        plain, _ = decoded(sp.encode(land_result(), []))
+        self.assertEqual(plain["frame_ways"], {})
+
     def test_encoded_kit_keeps_its_gate_and_height_above_the_storey(self):
         head, rec = decoded(sp.encode(land_result(), laid(*house_frame())))
         index = head["side_index"]

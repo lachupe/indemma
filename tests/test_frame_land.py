@@ -858,7 +858,7 @@ class CourseGround(unittest.TestCase):
         ix, iy = int(np.argmin(abs(px - 0.8))), int(np.argmin(abs(py - 0.8)))
         self.assertEqual(int(land.kind[iy, ix]), fl.OPEN)
         self.assertEqual(int(land.water[iy, ix]), 0)
-        self.assertAlmostEqual(float(land.height[iy, ix]), surface_rank.offset("frame_land"), delta=0.05)
+        self.assertEqual(float(land.height[iy, ix]), float(np.float32(surface_rank.offset("frame_land"))))
         allowed = {cc.LAYERS.index(name) for name in ("grass_short", "stony", "scree")}
         self.assertIn(int(land.cover[iy, ix]), allowed)
         inside = np.ix_((py >= 0.0) & (py <= 1.0), (px >= 0.5) & (px <= 1.0))
@@ -879,12 +879,37 @@ class CourseGround(unittest.TestCase):
         def at(x, y):
             return float(land.height[int(np.argmin(abs(py - y))), int(np.argmin(abs(px - x)))])
 
-        self.assertAlmostEqual(at(-2.25, 0.0), 0.0, delta=0.05)
-        self.assertAlmostEqual(at(3.25, 0.0), 0.0, delta=0.05)
+        level = float(np.float32(surface_rank.offset("frame_land")))
+        self.assertEqual(at(-2.25, 0.0), level)
+        self.assertEqual(at(3.25, 0.0), level)
         bank, far = at(-2.75, 0.0), at(-3.5, 0.0)
         self.assertLess(bank, -0.05)
         self.assertGreater(bank, far + 0.05)
         self.assertLess(far, -1.0)
+
+    def test_a_cliff_stands_along_the_whole_open_side_with_the_rooms_spread_beside_it(self):
+        rise = 40.0
+        course = {"parts": [
+            {"kind": "stone", "points": [[-2.5, -2.5], [2.5, -2.5], [2.5, 2.5], [-2.5, 2.5]], "reason": "quoted"},
+            {"kind": "open", "points": [[-2.5, 2.5], [-2.5, -2.5]], "reason": "quoted", "rise": rise}]}
+        rows = {"a": row(-1, 0, 0, sky="open", terrain="CITY"), "b": row(1, 1, 0, sky="open", terrain="CITY"),
+                "u": row(-2, 1, 1, floor=4.6, sky="underground", terrain="INDOORS"), "low": row(6, 6, -2, sky="roofed", terrain="CITY")}
+        land = fl.make(rows, town_course=course)
+        px, py = fl.point_axes(land.west, land.north, land.wide, land.deep)
+        level = float(np.float32(surface_rank.offset("frame_land")))
+        x0, y0, _x1, y1 = fl.lattice_rect(rows["a"])
+        wander = 3.5 / 16.0
+        stretch = (py > -2.0) & (py < 3.0)
+        cliff = np.ix_(stretch, (px >= -2.0) & (px < x0 - wander))
+        self.assertTrue(np.all(land.kind[cliff] == fl.OPEN), "the runtime draws no rock point")
+        self.assertGreater(float(land.height[cliff].min()), level + rise - 1.0)
+        feet = np.ix_(stretch, (px > x0) & (px < x0 + 1.0))
+        self.assertLessEqual(float(land.height[feet].max()), 0.0)
+        edge = np.ix_(stretch, (px >= x0 - wander - 0.2) & (px <= x0 + 0.2))
+        self.assertTrue(np.all(land.face[edge].max(axis=1) > 0), "a face in every row of the stretch")
+        room = np.ix_((py > y0) & (py < y1), (px > x0) & (px < x0 + 1.0))
+        self.assertTrue(np.all(land.kind[room] == fl.ROOM))
+        self.assertEqual(float(np.abs(land.height[room]).max()), 0.0)
 
     def test_rock_and_shell_cells_inside_the_course_stay_and_an_open_side_keeps_its_cliff(self):
         stone = {"parts": [

@@ -70,6 +70,7 @@ PLAIN = "kit_plain"
 ROLES = ("kit_wall", "kit_seam", "kit_post", "kit_door", "kit_mouth", PLAIN, LINING)
 TILED = (KIT, LINING, PLAIN)
 BOX = "box"
+CUT = "cut"
 WAY_ROLES = {"gate": "kit_door", "gate_open": "kit_door", "gate_rock": "kit_mouth"}
 ROOT = "res://assets/%s.glb"
 HERE = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -156,6 +157,24 @@ def _first_mesh_box(doc):
 
 def mesh_name(file, mirror=False):
     return "kit:%s%s" % (file, ":m" if mirror else "")
+
+
+def cut_name(file, cut):
+    return "kit:%s:%s:%.3f:%.3f" % (file, CUT, *cut)
+
+
+def cut_of(made):
+    kind, _, window = made.partition(":")
+    if kind != CUT:
+        return None
+    wide, low = window.split(":")
+    return float(wide), float(low)
+
+
+def cut_box(file, cut):
+    lo, hi = box(file)
+    wide, low = cut
+    return (-wide / 2.0, 0.0, lo[2]), (wide / 2.0, hi[1] - lo[1] - low, hi[2])
 
 
 def lining_name(file):
@@ -1150,6 +1169,12 @@ def table(kit_meshes):
                             BOX: True}
             if file.startswith(LOOK):
                 meshes[name]["look"], meshes[name]["piece"] = file[len(LOOK):].split("/", 1)
+            continue
+        cut = cut_of(mirror)
+        if cut:
+            lo, hi = cut_box(file, cut)
+            meshes[name] = {"path": ROOT % file, "width": round(hi[0] - lo[0], 3), "height": round(hi[1] - lo[1], 3), "depth": PROPS[file],
+                            "mirror": False, "own": [1.0, 1.0, 1.0], CUT: cut[1]}
             continue
         if file in PROPS:
             width, height = bounds(file)[:2]

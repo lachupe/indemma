@@ -221,6 +221,9 @@ class RingCourseFault(unittest.TestCase):
         good = {"parts": [{"kind": "stone", "points": [[0.0, 0.0], [1.0, 0.0], [1.0, 1.0], [0.0, 1.0], [0.0, 0.0]], "reason": "quoted"}],
                 "towers": []}
         self.assertEqual(ring_course.fault(good), "")
+        cliff = {"parts": [{"kind": "stone", "points": [[0.0, 0.0], [1.0, 0.0], [1.0, 1.0], [0.0, 1.0]], "reason": "quoted"},
+                           {"kind": "open", "points": [[0.0, 1.0], [0.0, 0.0]], "reason": "quoted", "rise": 91.0}]}
+        self.assertEqual(ring_course.fault(cliff), "")
         self.assertTrue(oc.valid_space_value("ring_course", good))
         bad = [
             ("not an object", []),
@@ -228,6 +231,9 @@ class RingCourseFault(unittest.TestCase):
             ("parts is not", {}),
             ("no stone wall", {"parts": [{"kind": "open", "points": [[0.0, 0.0], [1.0, 0.0]], "reason": "r"}]}),
             ("part is not", {"parts": [{"kind": "stone", "points": [[0.0, 0.0], [1.0, 0.0]], "reason": "r", "note": "x"}]}),
+            ("not a height over 0", {"parts": [{"kind": "stone", "points": [[0.0, 0.0], [1.0, 0.0]], "reason": "r"},
+                                               {"kind": "open", "points": [[1.0, 0.0], [0.0, 0.0]], "reason": "r", "rise": -1.0}]}),
+            ("only an open side", {"parts": [{"kind": "stone", "points": [[0.0, 0.0], [1.0, 0.0]], "reason": "r", "rise": 9.0}]}),
             ("kind", {"parts": [{"kind": "stone", "points": [[0.0, 0.0], [1.0, 0.0], [1.0, 1.0], [0.0, 1.0], [0.0, 0.0]], "reason": "r"},
                                  {"kind": "wood", "points": [[0.0, 0.0], [1.0, 0.0]], "reason": "r"}]}),
             ("no reason", {"parts": [{"kind": "stone", "points": [[0.0, 0.0], [1.0, 0.0]], "reason": " "}]}),

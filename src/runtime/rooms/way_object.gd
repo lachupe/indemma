@@ -374,7 +374,8 @@ static func filling(row_in: Dictionary, f: String, open: bool, found: bool) -> S
 
 static func covered(row_in: Dictionary, f: String) -> bool:
 	var face_row: Dictionary = (row_in.get("faces", {}) as Dictionary).get(f, {})
-	return DiscoveryPolicy.face_conceals(face_row) and face_row.get("cover") is Dictionary
+	return face_row.get("cover") is Dictionary and (DiscoveryPolicy.face_conceals(face_row) \
+			or (not ring_cover_of(row_in, f).is_empty() and DiscoveryPolicy.row_conceals(row_in)))
 
 static func hangs_leaf(row_in: Dictionary, f: String) -> bool:
 	var leaf: Dictionary = row_in.get("leaf", {}) if row_in.get("leaf") is Dictionary else {}
@@ -506,6 +507,10 @@ static func covered_across(row_in: Dictionary, f: String) -> String:
 static func course_cover_of(row_in: Dictionary, f: String) -> Dictionary:
 	var cover: Dictionary = TypedRead.dict(TypedRead.dict(TypedRead.dict(row_in, "faces"), f), "cover")
 	return cover if TypedRead.text(cover, "of") == "course" else {}
+
+static func ring_cover_of(row_in: Dictionary, f: String) -> Dictionary:
+	var cover: Dictionary = TypedRead.dict(TypedRead.dict(TypedRead.dict(row_in, "faces"), f), "cover")
+	return cover if TypedRead.text(cover, "of") == "ring" else {}
 
 static func seen_through(row_in: Dictionary, f: String) -> bool:
 	return TypedRead.text(course_cover_of(row_in, f), "mesh") in SEEN_THROUGH
@@ -1019,6 +1024,8 @@ func cover_node() -> Node3D:
 			kit_cover(node, cover, size, view)
 		"course":
 			course_cover(node, cover, size, view)
+		"ring":
+			ring_cover(node, cover)
 	return node
 
 func kit_cover(node: Node3D, cover: Dictionary, size: Vector3, view: MapRoomView) -> void:
@@ -1080,6 +1087,9 @@ static func prepare_face(row_in: Dictionary, f: String) -> void:
 	if cover is Dictionary and str((cover as Dictionary).get("of", "")) == "kit" and WallKits.available(str((cover as Dictionary).get("family", ""))):
 		var window: Dictionary = face_row.get("window", {})
 		cover_cut(row_in, f, cover, Vector3(float(window.get("width", 1.4)), float(window.get("height", 2.4)), float(window["depth"])))
+	var ring: Dictionary = ring_cover_of(row_in, f)
+	if not ring.is_empty():
+		ring_cut(ring)
 	var leaf: Dictionary = seated_leaf(row_in, f)
 	var kind: String = str(leaf.get("kind", ""))
 	if not str(leaf.get("file", "")).is_empty():
@@ -1115,16 +1125,25 @@ const SEEN_THROUGH: Array[String] = ["fence"]
 
 const COVER_TOLERANCE: float = 0.05
 
-static func cut_to_window(wall: Mesh, window: Vector2, span: Vector2) -> ArrayMesh:
+const CUT_LEAST: float = 0.001
+
+const ON_THE_CUT: float = 0.0001
+
+const LAYER_SLACK: float = 0.01
+
+static func cut_to_window(wall: Mesh, window: Vector2, span: Vector2, low: float = 0.0, layers: int = 1, closed: bool = false) -> ArrayMesh:
 	var box: AABB = wall.get_aabb()
 	if box.size.x <= 0.01 or box.size.y <= 0.01:
 		return null
 	var across: int = ceili(window.x / box.size.x)
-	var up: int = ceili(window.y / box.size.y)
+	var up: int = ceili((window.y + low - CUT_LEAST) / box.size.y)
 	var limits: Array[float] = [-window.x * 0.5, window.x * 0.5, 0.0, window.y]
 	var press: float = minf(1.0, (span.y - span.x) / maxf(box.size.z, 0.001))
 	var lay := Basis.from_scale(Vector3(1.0, 1.0, press))
 	var turn := Basis.from_scale(Vector3(1.0, 1.0, 1.0 / press))
+	var step: float = (span.y - span.x - box.size.z * press) / maxf(layers - 1.0, 1.0) if layers > 1 else 0.0
+	var beyond: float = across * box.size.x * 0.5 - window.x * 0.5
+	var past: Array[float] = [beyond, beyond, low, up * box.size.y - low - window.y]
 	var result := ArrayMesh.new()
 	for surface: int in range(wall.get_surface_count()):
 		var arrays: Array = GpuReadback.arrays(wall, surface)
@@ -1138,9 +1157,11 @@ static func cut_to_window(wall: Mesh, window: Vector2, span: Vector2) -> ArrayMe
 		tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 		var laid: int = 0
 		for i: int in across:
-			for j: int in up:
-				var shift := Vector3(-across * box.size.x * 0.5 + (i + 0.5) * box.size.x - box.get_center().x, j * box.size.y - box.position.y,
-						span.x / press - box.position.z)
+			for tile: int in up * layers:
+				var layer: int = floori(tile / float(up))
+				var near: float = span.x + step * layer
+				var shift := Vector3(-across * box.size.x * 0.5 + (i + 0.5) * box.size.x - box.get_center().x,
+						(tile - layer * up) * box.size.y - box.position.y - low, near / press - box.position.z)
 				for t: int in range(0, order.size() - 2, 3):
 					var polygon: Array = []
 					for k: int in 3:
@@ -1157,6 +1178,8 @@ static func cut_to_window(wall: Mesh, window: Vector2, span: Vector2) -> ArrayMe
 							tool.set_uv(corner[2])
 							tool.add_vertex(corner[0])
 							laid += 1
+					if closed and polygon.size() >= 3:
+						close_cut(tool, polygon, limits, past, near + box.size.z * press * 0.5)
 		if laid == 0:
 			continue
 		if not uvs.is_empty():
@@ -1164,6 +1187,28 @@ static func cut_to_window(wall: Mesh, window: Vector2, span: Vector2) -> ArrayMe
 		GpuReadback.made(tool, result)
 		result.surface_set_material(result.get_surface_count() - 1, wall.surface_get_material(surface))
 	return result if result.get_surface_count() > 0 else null
+
+static func close_cut(tool: SurfaceTool, polygon: Array, limits: Array[float], past: Array[float], middle: float) -> void:
+	for plane: Vector2i in WINDOW_PLANES:
+		var at: int = plane.x * 2 + (1 if plane.y > 0 else 0)
+		if past[at] <= CUT_LEAST:
+			continue
+		var normal := Vector3.ZERO
+		normal[plane.x] = plane.y
+		for i: int in polygon.size():
+			var here: Array = polygon[i]
+			var next: Array = polygon[(i + 1) % polygon.size()]
+			var from: Vector3 = here[0]
+			var to: Vector3 = next[0]
+			if absf(from[plane.x] - limits[at]) > ON_THE_CUT or absf(to[plane.x] - limits[at]) > ON_THE_CUT:
+				continue
+			var corners: Array = [here, next, [Vector3(to.x, to.y, middle), normal, next[2]], [Vector3(from.x, from.y, middle), normal, here[2]]]
+			if (to - from).cross(Vector3(0.0, 0.0, middle - from.z)).dot(normal) > 0.0:
+				corners.reverse()
+			for k: int in [0, 1, 2, 0, 2, 3]:
+				tool.set_normal(normal)
+				tool.set_uv(corners[k][2])
+				tool.add_vertex(corners[k][0])
 
 static func clipped(polygon: Array, axis: int, side: int, limit: float) -> Array:
 	var out: Array = []
@@ -1178,6 +1223,52 @@ static func clipped(polygon: Array, axis: int, side: int, limit: float) -> Array
 			var t: float = a / (a - b)
 			out.append([(here[0] as Vector3).lerp(next[0], t), (here[1] as Vector3).lerp(next[1], t).normalized(), (here[2] as Vector2).lerp(next[2], t)])
 	return out
+
+static func ring_cut(cover: Dictionary) -> Array:
+	var path: String = TypedRead.text(cover, "path")
+	var scale_to: float = TypedRead.num(cover, "scale")
+	var mesh: Mesh = CaveKit.loaded(CaveKit.DRAWN_KEY + path.trim_prefix("res://assets/").trim_suffix(".glb"), path)
+	if mesh == null or scale_to <= 0.0:
+		return []
+	var size := Vector2(TypedRead.num(cover, "width"), TypedRead.num(cover, "height")) / scale_to
+	var span: Vector2 = ring_span(cover)
+	var deep: Vector2 = (Vector2(-span.y, -span.x) if TypedRead.flag(cover, "turned") else span) / scale_to
+	var layers: int = maxi(1, ceili((deep.y - deep.x) / maxf(mesh.get_aabb().size.z, 0.001) - LAYER_SLACK))
+	var key: String = "ring:%s:%.4f:%.4f:%.4f:%.4f" % [path, size.x, size.y, deep.x, deep.y]
+	var cut: Mesh = ModelMeshes.keep(_made, key, cut_to_window.bind(mesh, size, deep, 0.0, layers, true))
+	return [] if cut == null else [mesh, cut, scale_to]
+
+static func ring_span(cover: Dictionary) -> Vector2:
+	var ends: Array = TypedRead.arr(cover, "span")
+	return Vector2(TypedRead.num_of(ends[0]), TypedRead.num_of(ends[1])) if ends.size() == 2 else Vector2.ZERO
+
+static func ring_material(mesh: Mesh, shade: int) -> Material:
+	var source := mesh.surface_get_material(0) as StandardMaterial3D
+	for surface: int in range(mesh.get_surface_count()):
+		var candidate := mesh.surface_get_material(surface) as StandardMaterial3D
+		if candidate != null and candidate.resource_name in Palette.ROCK_MATERIALS:
+			source = candidate
+			break
+	return Palette.with_relief(Palette.shade(source, Palette.WALL_SHADES[clampi(shade, 0, Palette.WALL_SHADES.size() - 1)], 1.0))
+
+func ring_cover(node: Node3D, cover: Dictionary) -> void:
+	var made_of: Array = ring_cut(cover)
+	if made_of.is_empty():
+		return
+	var source: Mesh = made_of[0]
+	var cut: Mesh = made_of[1]
+	var scale_to: float = made_of[2]
+	var foot: float = TypedRead.num(cover, "foot")
+	var piece := MeshInstance3D.new()
+	piece.name = "CoverPiece"
+	piece.mesh = cut
+	piece.material_override = ring_material(source, TypedRead.int_of(cover, "shade"))
+	piece.set_meta("opaque_material", piece.material_override)
+	piece.transform = Transform3D(Basis(Vector3.UP, PI if TypedRead.flag(cover, "turned") else 0.0).scaled(Vector3.ONE * scale_to), Vector3(0.0, foot, 0.0))
+	node.add_child(piece)
+	var span: Vector2 = ring_span(cover)
+	var high: float = TypedRead.num(cover, "height")
+	node.add_child(collider(Vector3(TypedRead.num(cover, "width"), high, span.y - span.x), Vector3(0.0, foot + high * 0.5, (span.x + span.y) * 0.5)))
 
 func course_cover(node: Node3D, cover: Dictionary, size: Vector3, view: MapRoomView) -> void:
 	var stones: Array = cover.get("stones", []) if cover.get("stones") is Array else []

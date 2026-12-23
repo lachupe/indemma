@@ -7,6 +7,7 @@ that the ring has ONE owner: no other file of the bake or the game lays a town's
 import json
 import os
 import re
+import struct
 import unittest
 from typing import ClassVar
 from unittest import mock
@@ -743,6 +744,29 @@ class InterfaceLeafWay(unittest.TestCase):
         self.assertEqual(answers[ls.KEY]["faces"]["a"]["wall"], "course:city", "a city's way with no leaf: the city draws its walls")
 
 
+def upward_faces(path):
+    with open(path, "rb") as handle:
+        data = handle.read()
+    size = struct.unpack("<I", data[12:16])[0]
+    doc, blob = json.loads(data[20:20 + size]), data[28 + size:]
+    kinds = {5126: "<f4", 5123: "<u2", 5125: "<u4"}
+
+    def accessor(index):
+        row = doc["accessors"][index]
+        view = doc["bufferViews"][row["bufferView"]]
+        kind = np.dtype(kinds[row["componentType"]])
+        wide = {"SCALAR": 1, "VEC3": 3}[row["type"]]
+        return np.ndarray((row["count"], wide), kind, blob, view.get("byteOffset", 0) + row.get("byteOffset", 0),
+                          (view.get("byteStride") or kind.itemsize * wide, kind.itemsize))
+
+    corners = np.concatenate([accessor(p["attributes"]["POSITION"]).astype(float)[accessor(p["indices"]).ravel()].reshape(-1, 3, 3)
+                              for mesh in doc["meshes"] for p in mesh["primitives"]])
+    normal = np.cross(corners[:, 1] - corners[:, 0], corners[:, 2] - corners[:, 0])
+    length = np.linalg.norm(normal, axis=1)
+    up = normal[:, 1] > 0.9 * np.maximum(length, 1e-12)
+    return corners[up, :, 1].mean(1), length[up] / 2.0
+
+
 class TownCourse(unittest.TestCase):
     """The user's plan of 23 Dec 2026: a town's space may state its ring's course (data/overlays/layout_hand.json `ring_course`):
     city_ring lays that course in straight runs with towers at its corners and at its stated towers, keeps every way through it open,
@@ -797,7 +821,7 @@ class TownCourse(unittest.TestCase):
         return R, pieces, counts, ground
 
     def wall(self, pieces, mesh="Wall_Ashlar_Straight"):
-        return [p for ps in pieces.values() for p in ps if p.mesh.endswith("/" + mesh)]
+        return [p for ps in pieces.values() for p in ps if p.mesh.split(":")[:2][-1].endswith("/" + mesh)]
 
     def wall_scale(self):
         from bake.shared.grid import CITY_WALL_HEIGHT, RING_SINK
@@ -929,9 +953,11 @@ class TownCourse(unittest.TestCase):
         rows = {k: dict(v, key=k) for k, v in rows.items()}
         plan = R["result"]["plan"]
         result = {"pieces": pieces, "ring": {"plan": plan, "apart": R["result"].get("apart") or {},
-                                             "tower_gate": R["result"].get("tower_gate") or []},
+                                             "tower_gate": R["result"].get("tower_gate") or [],
+                                             "gate_ways": R["result"].get("gate_ways") or {}},
                   "gate_cuts": {k: r["cut"] for k, r in plan.items() if r.get("gate") and r.get("cut")},
-                  "sides": {}, "composed": {}, "geos": {}}
+                  "sides": {}, "composed": {}, "geos": dict((R.get("course") or {}).get("geos") or {})}
+        self.answered = result
         answers, unseated, unlaid = sp.face_walls(result, list(framed), rows, {e["key"]: e for e in edges}, {}, None, None, set())
         return answers, unseated, unlaid
 
@@ -952,7 +978,7 @@ class TownCourse(unittest.TestCase):
         self.assertAlmostEqual(closures[0].h, self.wall_tall() - 6.5, places=2)
         answers, _, _ = self.wall_answers(R, pieces, world, edges)
         covered = answers["outside:north|r:south"]["faces"]["b"]["cover"]
-        self.assertEqual((covered["of"], covered["kit"]), ("kit", "numenorean-ashlar"))
+        self.assertEqual(covered["of"], "ring")
 
     def test_a_covered_gate_keeps_its_closure_with_the_way_corridor_and_hides_only_the_covered_face(self):
         world, edges = self.way_world(covered_r=False, covered_outside=True, towers=[(10.0, 9.5)], portal=False)
@@ -963,16 +989,15 @@ class TownCourse(unittest.TestCase):
         closures = [p for p in self.wall(pieces) if p.lift > 0]
         self.assertEqual(len(closures), 1, "the module in the way's corridor is not dropped into a hole")
         self.assertTrue(closures[0].held_up)
-        self.assertAlmostEqual(closures[0].h, self.wall_tall() - 2.6, places=2)
+        self.assertAlmostEqual(closures[0].h, self.wall_tall() - 2.6 - ring.SINK, places=2)
         self.assertEqual(len(self.wall(pieces, "Tower_Intact")), 4)
         answers, _, _ = self.wall_answers(R, pieces, world, edges)
         faces = answers["outside:north|r:south"]["faces"]
-        self.assertEqual((faces["a"]["cover"]["of"], faces["a"]["cover"]["kit"]), ("kit", "numenorean-ashlar"))
-        self.assertIsNone(faces["b"]["cover"])
+        self.assertEqual([faces[f]["cover"]["of"] for f in "ab"], ["ring", "ring"])
         world_off = dict(world, way_sides={"outside:north|r:south": {"faces": {
             f: dict(face, covered=False) for f, face in world["way_sides"]["outside:north|r:south"]["faces"].items()}}})
         answers_off, _, _ = self.wall_answers(R, pieces, world_off, edges)
-        self.assertIsNone(answers_off["outside:north|r:south"]["faces"]["a"]["cover"])
+        self.assertEqual([answers_off["outside:north|r:south"]["faces"][f]["cover"] for f in "ab"], [None, None])
 
     def test_a_secret_way_described_openly_by_its_own_face_may_show_its_gate(self):
         world, edges = self.way_world(covered_r=False, covered_outside=True)
@@ -983,8 +1008,7 @@ class TownCourse(unittest.TestCase):
         self.assertEqual(len(closure), 1)
         self.assertAlmostEqual(closure[0].z + closure[0].h, self.wall(pieces, "Gate_Arch")[0].z + self.wall_tall(), places=2)
         answers, _, _ = self.wall_answers(R, pieces, world, edges)
-        self.assertEqual((answers["outside:north|r:south"]["faces"]["a"]["cover"]["of"],
-                          answers["outside:north|r:south"]["faces"]["a"]["cover"]["kit"]), ("kit", "numenorean-ashlar"))
+        self.assertEqual([answers["outside:north|r:south"]["faces"][f]["cover"]["of"] for f in "ab"], ["ring", "ring"])
 
     def test_the_wall_closes_over_an_openly_described_ways_opening(self):
         world, edges = self.way_world(covered_r=False, covered_outside=True)
@@ -996,7 +1020,7 @@ class TownCourse(unittest.TestCase):
         self.assertEqual(R["result"]["plan"]["r:south|"]["cut"]["height"], 2.6)
         closure = [p for p in self.wall(pieces) if p.lift > 0 and abs(p.x - 160.0) < 0.1]
         self.assertEqual(len(closure), 1)
-        self.assertAlmostEqual(closure[0].h, self.wall_tall() - 2.6, places=2)
+        self.assertAlmostEqual(closure[0].h, self.wall_tall() - 2.6 - ring.SINK, places=2)
         self.assertAlmostEqual(closure[0].z + closure[0].h, 10.0 - ring.SINK + self.wall_tall(), places=2)
 
     def test_course_pieces_anchor_to_a_visible_street_not_a_hidden_room(self):
@@ -1067,9 +1091,22 @@ class TownCourse(unittest.TestCase):
         self.assertEqual(answer["faces"]["b"]["wall"], "course:ruined_wall")
         self.assertEqual(answer["faces"]["a"]["frame"], "space:town")
         self.assertEqual(answer["faces"]["b"]["frame"], "space:town")
-        self.assertIsNone(answer["faces"]["a"]["cover"])
-        self.assertEqual(answer["faces"]["b"]["cover"]["kind"], "ruined_wall")
-        self.assertEqual(len(self.wall(pieces, "Palisade_Gate_Tower")), 1)
+        gate = self.wall(pieces, "Palisade_Gate_Tower")
+        self.assertEqual(len(gate), 1)
+        run = self.wall(pieces, "Palisade_Run_Village")[0]
+        outer, depth = 152.0 - (run.x - 0.22), gate[0].deep * 2.8
+        for f, span in (("a", (outer - depth, outer)), ("b", (-outer, depth - outer))):
+            cover = answer["faces"][f]["cover"]
+            self.assertEqual(cover["of"], "ring")
+            self.assertTrue(cover["path"].endswith("/Palisade_Run_Village.glb"), cover["path"])
+            self.assertGreaterEqual(cover["foot"] + cover["height"], answer["opening"]["height"] - 1e-3)
+            self.assertAlmostEqual(cover["width"], 2.0 * gate[0].wr, places=2)
+            self.assertEqual((cover["turned"], cover["shade"]), (f == "b", ring.SHADE))
+            for got, want in zip(cover["span"], span, strict=True):
+                self.assertAlmostEqual(got, want, places=2)
+        gate_key = next(k for k, ps in pieces.items() if gate[0] in ps)
+        self.assertEqual(self.answered["frame_ways"], {gate_key: row["key"]})
+        self.assertEqual(self.answered["concealed_frames"], {row["key"]: []})
         doc = {"sides": {"schema": 1, "rows": {row["key"]: json.loads(json.dumps(row))}}}
         way_records.set_walls(doc, {row["key"]: answer})
         written = doc["sides"]["rows"][row["key"]]
@@ -1078,20 +1115,104 @@ class TownCourse(unittest.TestCase):
         self.assertEqual(written["leaf"]["size"], [4.2, 3.2])
         self.assertEqual(written["opening"]["width"], 4.2)
         self.assertEqual([written["faces"][f]["frame"] for f in "ab"], ["space:town", "space:town"])
-        self.assertEqual(written["faces"]["b"]["cover"]["kind"], "ruined_wall")
+        self.assertEqual([written["faces"][f]["cover"]["of"] for f in "ab"], ["ring", "ring"])
 
-    def test_the_palisade_stops_at_the_open_cliff_part(self):
+    def test_no_wall_piece_stands_on_the_open_side_and_the_palisade_reaches_its_end(self):
         world, edges = self.world(course=None)
-        course = {"parts": [
+        world["ring_courses"] = {"space:town": {"parts": [
             {"kind": "stone", "points": [[9.5, 9.5], [10.5, 9.5], [10.5, 10.5], [9.5, 10.5]], "reason": "quoted"},
             {"kind": "palisade", "points": [[9.5, 10.5], [9.5, 10.0]], "reason": "quoted"},
-            {"kind": "open", "points": [[9.5, 10.0], [9.5, 9.5]], "reason": "quoted"}], "towers": []}
-        world["ring_courses"] = {"space:town": course}
+            {"kind": "open", "points": [[9.5, 10.0], [9.5, 9.5]], "reason": "quoted"}], "towers": []}}
         _, pieces, _, _ = self.lay(world, edges)
         palisade = self.wall(pieces, "Palisade_Run_Village")
-        self.assertTrue(palisade)
-        for p in palisade:
-            self.assertGreaterEqual(p.y - p.wr, 160.0 - 0.01, "the palisade runs on past the open cliff part")
+        self.assertAlmostEqual(min(p.y - p.wr for p in palisade), 160.0, places=2)
+        half = self.wall_half()
+        standing = [p for ps in pieces.values() for p in ps if abs(p.x - 152.0) < 2.0 * half and 152.0 + 2.0 * half < p.y < 159.9]
+        self.assertEqual(standing, [])
+
+    def scales(self, p):
+        name = p.mesh.split(":")
+        w, h, d = self.DIMS[name[1].rsplit("/", 1)[-1]]
+        y0 = 0.0
+        if len(name) > 2:
+            w, y0 = float(name[3]), float(name[4])
+        return 2.0 * p.wr / w, p.h / (h - y0), p.deep, y0
+
+    def opening_world(self, width, portal):
+        world, edges = self.way_world(covered_r=True, portal=portal)
+        for face in world["way_sides"]["outside:north|r:south"]["faces"].values():
+            face["window"] = {"height": 2.6, "width": width}
+        return world, edges
+
+    def test_the_wall_over_a_gate_is_the_walls_own_model_at_its_own_scale_with_its_walk_going_on(self):
+        native = ring.WALL_WALK["props/meshy-p1/Wall_Ashlar_Straight"]
+        for width in (1.1, 4.0):
+            for portal in (True, False):
+                with self.subTest(width=width, portal=portal):
+                    world, edges = self.opening_world(width, portal)
+                    _, pieces, _, _ = self.lay(world, edges)
+                    over = [p for p in self.wall(pieces) if p.lift > 0]
+                    beside = next(p for p in self.wall(pieces) if p.lift <= 0)
+                    self.assertEqual(len(over), 1)
+                    sx, sy, sz, y0 = self.scales(over[0])
+                    for value in (sx, sy, sz):
+                        self.assertAlmostEqual(value, beside.deep, places=2)
+                    self.assertAlmostEqual(over[0].z + (native - y0) * sz, beside.z + native * beside.deep, places=2)
+                    self.assertAlmostEqual(over[0].z + over[0].h, beside.z + beside.h, places=2)
+
+    def test_an_unknown_stone_gate_is_closed_by_the_ring_wall_through_its_whole_depth(self):
+        world, edges = self.opening_world(4.0, True)
+        R, pieces, _, _ = self.lay(world, edges)
+        answers, _, _ = self.wall_answers(R, pieces, world, edges)
+        beside = next(p for p in self.wall(pieces) if p.lift <= 0)
+        arch = self.wall(pieces, "Gate_Arch")[0]
+        over = next(p for p in self.wall(pieces) if p.lift > 0)
+        depth = 2.0 * self.wall_half()
+        spans = {"a": [-depth, 0.0], "b": [0.0, depth]}
+        for f in "ab":
+            cover = answers["outside:north|r:south"]["faces"][f]["cover"]
+            self.assertEqual(cover["of"], "ring")
+            self.assertTrue(cover["path"].endswith("/Wall_Ashlar_Straight.glb"), cover["path"])
+            self.assertAlmostEqual(cover["scale"], beside.deep, places=3)
+            self.assertEqual((cover["turned"], cover["shade"]), (f == "a", ring.SHADE))
+            self.assertAlmostEqual(cover["width"], 2.0 * arch.wr, places=2)
+            self.assertAlmostEqual(cover["foot"] + 10.0, beside.z, places=2)
+            self.assertAlmostEqual(cover["foot"] + 10.0 + cover["height"], over.z, places=2)
+            for got, want in zip(cover["span"], spans[f], strict=True):
+                self.assertAlmostEqual(got, want, places=2)
+
+    def test_a_stone_gate_holds_its_arch_apart_so_it_shows_only_once_known(self):
+        world, edges = self.opening_world(4.0, True)
+        R, pieces, _, _ = self.lay(world, edges)
+        answers, _, _ = self.wall_answers(R, pieces, world, edges)
+        self.assertTrue(answers)
+        arch_keys = [k for k, ps in pieces.items() if any(p.mesh.endswith("/Gate_Arch") for p in ps)]
+        self.assertEqual(len(arch_keys), 1)
+        self.assertEqual([p.mesh.rsplit("/", 1)[-1] for p in pieces[arch_keys[0]]], ["Gate_Arch"])
+        self.assertEqual(self.answered["frame_ways"], {arch_keys[0]: "outside:north|r:south"})
+        self.assertEqual(self.answered["concealed_frames"], {"outside:north|r:south": []})
+
+    def test_a_gate_that_is_no_secret_shows_its_arch_and_wears_no_cover(self):
+        world, edges = self.opening_world(4.0, True)
+        for face in world["way_sides"]["outside:north|r:south"]["faces"].values():
+            face.update(secret=False, covered=False)
+        R, pieces, _, _ = self.lay(world, edges)
+        answers, _, _ = self.wall_answers(R, pieces, world, edges)
+        self.assertEqual(len(self.wall(pieces, "Gate_Arch")), 1)
+        self.assertEqual([answers["outside:north|r:south"]["faces"][f]["cover"] for f in "ab"], [None, None])
+        self.assertEqual(self.answered["concealed_frames"], {})
+
+    def test_every_wall_model_names_the_walk_its_mesh_has(self):
+        root = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "assets")
+        for name, stated in ring.WALL_WALK.items():
+            path = os.path.join(root, name + ".glb")
+            if not os.path.exists(path):
+                self.skipTest("no assets/ here to measure")
+            with self.subTest(model=name):
+                heights, areas = upward_faces(path)
+                near = [float(areas[np.abs(heights - at) <= 0.02].sum()) for at in heights]
+                walk = heights[int(np.argmax(near))]
+                self.assertAlmostEqual(stated, float(walk), delta=0.02)
 
     def test_a_course_crossing_a_room_stops_the_plan(self):
         world, edges = self.world(course=self.course([(10.0, 9.5), (11.5, 9.5), (11.5, 10.5), (10.0, 10.5), (10.0, 9.5)]))

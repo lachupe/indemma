@@ -200,6 +200,10 @@ def faces_of_frame(lines, rows):
     return out
 
 
+def face_step(by, past):
+    return np.maximum(by - np.maximum(past - FACE_HOLD, 0.0) * FACE_BACK, 0.0)
+
+
 def lay_faces(faces, rows, rects, tops, kind, height, px, py):
     """FIX.798 call C: past each hand face line's side of a frame room (`faces`, faces_of_frame()) the open land stands the line's height over
     the room's floor (`up`) or under it (`down`), from the natural face line (bake/land/face_line.py toward(): the lip wanders, never on the cell
@@ -229,7 +233,7 @@ def lay_faces(faces, rows, rects, tops, kind, height, px, py):
             strip = along & (past > 0.0) & (kind == OPEN)
             if not strip.any():
                 continue
-            step = np.maximum(by - np.maximum(past - FACE_HOLD, 0.0) * FACE_BACK, 0.0)
+            step = face_step(by, past)
             if way == "up":
                 height[strip] = np.maximum(height[strip], tops[rid] + step[strip])
             else:
@@ -536,16 +540,12 @@ def make(rows, facts=None, world_kinds=None, fronts=None, shelled=None, mouths=(
 
 
 def course_ground(course, rows, order, footing, rects, spreads, owner, water, kind, height, source, px, py):
-    """Level the stated ring course's interior and the wall and tower depth outside it at the town's storey-0 floor, leaving rock and
-    shell cells as they are and dropping a short bank outside the walls to the land. Returns (mask, representative room index) or None
-    without a storey-0 room."""
     from bake.inputs import ring_course
     ground_rooms = [rid for rid in footing if int(rows[rid][4]) == 0]
     if not ground_rooms:
         return None
     rep = order.index(sorted(ground_rooms, key=str)[0])
-    levels = sorted(spreads[rid] for rid in ground_rooms)
-    level = levels[len(levels) // 2]
+    level = ring_course.town_level([spreads[rid] for rid in ground_rooms]) + surface_rank.offset("frame_land")
     x, y = np.meshgrid(px, py)
     poly = ring_course.lattice_points(ring_course.outline(course))
     inside = course_mask(poly, x, y)
@@ -568,7 +568,38 @@ def course_ground(course, rows, order, footing, rects, spreads, owner, water, ki
         kind[mask] = OPEN
         water[mask] = 0
         source[mask] = rep
-    return mask | bank_mask, rep
+    rise = course_cliffs(course, [rects[rid] for rid in ground_rooms], x, y)
+    cliff = (rise > 0.0) & (owner < 0) & (water == 0) & (kind != SHELL)
+    height[cliff] = level + rise[cliff]
+    kind[cliff] = OPEN
+    source[cliff] = rep
+    return (mask | bank_mask) & ~cliff, rep
+
+
+def course_cliffs(course, rects, x, y):
+    from bake.inputs import ring_course
+    from bake.land import face_line
+    cell = grid.FINE * grid.UNIT
+    rise = np.zeros(np.shape(x))
+    for seg in ring_course.cliff_segments(course):
+        a, b = ring_course.lattice(seg["a"]), ring_course.lattice(seg["b"])
+        nx, ny = ring_course.outward(course, seg["a"], seg["b"])
+        letter = ("e" if nx > 0 else "w") if abs(nx) > 0.5 else ("n" if ny > 0 else "s")
+        out = (x - a[0]) * nx + (y - a[1]) * ny
+        run = y if abs(nx) > 0.5 else x
+        lo, hi = sorted((a[1], b[1]) if abs(nx) > 0.5 else (a[0], b[0]))
+        before = []
+        for x0, y0, x1, y1 in rects:
+            r0, r1 = (y0, y1) if abs(nx) > 0.5 else (x0, x1)
+            depth = max((px - a[0]) * nx + (py - a[1]) * ny for px, py in ((x0, y0), (x1, y1)))
+            if r0 < hi and r1 > lo and depth <= 0.0:
+                before.append(depth)
+        foot = max(before) if before else 0.0
+        lip = face_line.bounded(face_line.toward(x * cell, y * cell, letter), 0.0, face_line.WANDER)
+        past = (out - foot) * cell - lip
+        on = (run >= lo) & (run <= hi) & (past > 0.0)
+        rise = np.where(on, np.maximum(rise, face_step(seg["rise"], past)), rise)
+    return rise
 
 
 def course_outer(course, x, y, ring_course):
