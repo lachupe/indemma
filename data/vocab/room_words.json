@@ -140,6 +140,7 @@
 	"prop_arrangement.LIKENESS": "\\b(?:like|as|resembl\\w+|form(?:s|ing)? (?:a |an )?(?:\\w+ )?(?:maze|forest) of)(?: [\\w-]+){0,3} ?$",
 	"prop_arrangement.NOT_BUILT": "^ of (?:smoke|light|fire|dust|mist|water|ice|rock|flame)",
 	"prop_arrangement.SIDE_WORDS": "\\b(north|south|east|west)(?:ern)?\\b",
+	"prop_arrangement.STORED_WALLS": "\\bwalls\\b",
 	"prop_looks.BANKS_LOOK": "\\b(stone|marble|rope|log|iron|wooden|wood|timber|plank)\\b(?: [a-z'-]+){0,2} bridge\\b",
 	"prop_looks.NATURAL_BRIDGE": "(?i)(?:natural (?:rock |stone |granite )?(?:bridge|span|arch)|(?:slab|block|boulder)[^.]{0,60}(?:forms?|forming|makes?|making) (?:a |an )?(?:natural )?(?:bridge|span))",
 	"prop_looks.NOT_ROCK_BRIDGE": "(?i)\\b(?:log|logs|trunk|tree|fallen tree)\\b[^.]{0,30}natural",

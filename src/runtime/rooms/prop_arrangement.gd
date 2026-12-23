@@ -47,10 +47,10 @@ static func clauses(sentence: String, at: int) -> Array[String]:
 		last += 1
 	return [parts[own], ", ".join(parts.slice(first, last))]
 
-static func place_of(said: String) -> Dictionary:
+static func place_of(said: String, stored: bool = false) -> Dictionary:
 	var kinds: Array[RegEx] = kind_rules()
 	for index: int in range(kinds.size()):
-		if kinds[index].search(said) != null:
+		if kinds[index].search(said) != null or (stored and KINDS[index] == "walls" and WordLists.rx("prop_arrangement.STORED_WALLS").search(said) != null):
 			var side: RegExMatch = WordLists.rx("prop_arrangement.SIDE_WORDS").search(said) if KINDS[index] == "flank" else null
 			return {"kind": KINDS[index], "toward": side.get_string(1) if side != null else ""}
 	return {"kind": "", "toward": ""}
