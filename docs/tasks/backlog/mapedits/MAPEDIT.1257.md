@@ -144,3 +144,7 @@ The linked work is closed. Recheck this room against the original feedback befor
 ## Map-edit package 2026-12-21
 
 The cause is not a placement on the map. It is filed as FIX.1379 (The light the player carries is too weak under rock), and this ticket waits for it.
+
+## Session 2026-12-23
+
+Cause: the carried light under rock was too weak (LANTERN 0.6, falloff 0.55). FIX.1379 (fc492caffd, landed 00fee9da0f, in origin/main) already changed it to 1.1 with falloff 0.655 under rock; nothing further changed here. 101448 is baked look_sky=underground, so it takes these values. Computed direct light on the floor, old -> new: feet 0.41 -> 0.70 (x1.7), 3 body lengths 0.079 -> 0.121 (x1.52), 8 lengths x1.38; on screen the gain looks smaller (about x1.2-1.3 after gamma, an estimate). Floor at 3 lengths still gets about 17% of the light at the feet. Lantern colour unchanged. Not proven: how it looks; no picture taken. Waits for the user yes on view lantern:101448:orbit:0:0.7:18. No commit; branch claude/mapedit-1257-2f29cd @ 240a21927b.
