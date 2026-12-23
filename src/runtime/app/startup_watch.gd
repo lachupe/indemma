@@ -48,7 +48,10 @@ func holds_link() -> bool:
 	return not _play_begun and (warmup.holds_play() or pass_coming(ports.start.auto_load(), _load_decided, warm_wanted))
 
 static func pass_coming(loads_by_itself: bool, decided: bool, wanted: Callable) -> bool:
-	return loads_by_itself and not decided and bool(wanted.call())
+	if not loads_by_itself or decided:
+		return false
+	var comes: bool = wanted.call()
+	return comes
 
 func no_load() -> void:
 	_load_decided = true

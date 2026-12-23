@@ -95,7 +95,7 @@ func run() -> void:
 	await reconnect_in_play()
 	await way_in("a connect asked for", func() -> void: app.session_controller.open_link())
 	await way_in("Play online in the menu", func() -> void: app.hud.menu.registry.run(&"game.link"))
-	await way_in("the inspector", func() -> void: await app.inspector_attach.connect_again(""))
+	await way_in("the inspector", func() -> void: await app.game_hands.connect_again(""))
 	await connect_at_start()
 	await ends_of_the_hold()
 	await inspector_waits()
@@ -298,10 +298,9 @@ func ends_of_the_hold() -> void:
 func inspector_waits() -> void:
 	holding(true)
 	await build()
-	var attach: InspectorAttach = app.inspector_attach
-	attach.server = StreamPeerTCP.new()
+	var hands: GameHands = app.game_hands
 	var answers: Array[Dictionary] = []
-	var ask := func() -> void: answers.append(await attach.connect_again(""))
+	var ask := func() -> void: answers.append(await hands.connect_again(""))
 	ask.call()
 	await settle(10)
 	check(answers.is_empty() and link.opened == 0 and app.session_controller.connect_held(), "the inspector waits while the connect is held")
