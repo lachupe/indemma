@@ -417,11 +417,12 @@ for _stem, (_takes, _pitch, _most, _fade) in DOORS.items():
     RECIPES.update(cuts('door', _stem, _takes, _pitch, _most, _fade))
 STEEL = KENNEY + 'music-jingles/Audio/Steel jingles/jingles_STEEL%s.ogg'
 RUMBLE = OGA + 'rumble-fx/rumble.wav'
+HUSH = OGA + '30-cc0-sfx-loops/unpacked/noise_0%d.ogg'
 LAUGHTER = OGA + 'do-you-remember-laughter/ogalaughter_2.ogg'
 
 
 def laugh(at, gain, start, end):
-    return LAUGHTER, at, gain, 'atrim=%s:%s,asetpts=PTS-STARTPTS,lowpass=f=2500' % (start, end)
+    return LAUGHTER, at, gain, 'atrim=%s:%s,asetpts=PTS-STARTPTS,lowpass=f=1800,aecho=1:0.9:45|83:0.3|0.2' % (start, end)
 
 
 MARCHERS = 3
@@ -437,13 +438,13 @@ RECIPES.update({
     'beds/indoors_night.ogg': {'from': OGA + 'crickets-ambient-noise-loopable/crickets-oneloop.mp3', 'whole': True,
                                'filter': 'highpass=f=250,lowpass=f=2500'},
     'beds/storm.ogg': {'from': THUNDER, 'start': 2.0, 'length': 16.0, 'blend': 3.0},
-    'beds/snowfall.ogg': {'from': WIND, 'start': 95.0, 'length': 40.0, 'blend': 4.0, 'filter': 'highpass=f=900,lowpass=f=4000'},
+    'beds/snowfall.ogg': layered(40.0, [(HUSH % 2, None, 0.0, 'highpass=f=500,lowpass=f=2600'),
+                                        (HUSH % 3, None, -3.0, 'highpass=f=500,lowpass=f=2600')]),
     'points/fire.ogg': point(**{'from': HEARTH, 'whole': True}),
     'points/voices.ogg': point(**{'from': CROWD, 'start': 1.0, 'length': 22.0, 'blend': 3.0,
                                   'filter': 'asetrate=31752,aresample=44100,lowpass=f=420,highpass=f=110'}),
-    'points/tavern.ogg': point(**layered(24.0, [(CROWD, None, -14.0, 'asetrate=37485,lowpass=f=1100,highpass=f=150'),
-                                                laugh(3.0, 0.0, 2.4, 4.5), laugh(10.5, -1.0, 9.6, 12.3),
-                                                laugh(17.0, -5.0, 22.2, 25.4)])),
+    'points/tavern.ogg': point(**layered(48.0, [(CROWD, None, -14.0, 'asetrate=37485,lowpass=f=1100,highpass=f=150'),
+                                                laugh(6.0, 1.0, 9.6, 12.3)])),
     'points/marching.ogg': point(beats=MARCH, length=9.6, filter='lowpass=f=900'),
     'points/rumble.ogg': point(**{'from': RUMBLE, 'start': 1.0, 'length': 14.0, 'blend': 3.0, 'filter': 'lowpass=f=200'}),
     'points/wind_howl.ogg': point(**{'from': WIND, 'start': 10.0, 'length': 30.0, 'blend': 4.0,

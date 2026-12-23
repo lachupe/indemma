@@ -211,10 +211,11 @@ def place_of(reading, flags=frozenset(), area=''):
     all_named = set(re.findall(r"[a-z]+", name.lower()))
     named = own_words(name)
     state = {word(v) for k, v in rows(reading) if k == 'provenance.state'}
+    users = {word(v) for k, v in rows(reading) if k == 'provenance.used_by'}
     if all_named & LEFT or state & LEFT_STATES:
         return ''
     for sound, by_kind, by_name in PLACE_KINDS:
-        if sound == 'place.barracks' and not (area in CITIES and state & LIVED_IN):
+        if sound == 'place.barracks' and not ((area in CITIES or 'dwarven' in users) and state & LIVED_IN):
             continue
         if (kinds & by_kind or named & set(by_name)) and not (sound == 'place.den' and all_named & WEBBED):
             return sound

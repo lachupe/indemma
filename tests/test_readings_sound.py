@@ -126,6 +126,9 @@ class ReadingsSound(unittest.TestCase):
         self.assertEqual(rs.place_of(reading('b2', features=kind('guardroom') + left), area='bree'), '')
         self.assertEqual(rs.place_of(reading('b3', features=kind('guardroom') + lived), area='moria'), '')
         self.assertEqual(rs.place_of(reading('b4', features=kind('guardroom')), area='bree'), '')
+        dwarven = [('provenance', 'used_by', 'dwarven', 'stated')]
+        self.assertEqual(rs.place_of(reading('b5', features=kind('barracks') + lived + dwarven), area='lhun-valley'), 'place.barracks')
+        self.assertEqual(rs.place_of(reading('b6', features=kind('barracks') + left + dwarven), area='lhun-valley'), '')
         self.assertEqual(rs.place_of(reading('c', name='The Guild of Mystics')), 'place.guild')
         self.assertEqual(rs.place_of(reading('d', name='Fish Quay')), 'place.docks')
         self.assertEqual(rs.place_of(reading('e', name='The Cemetery')), 'place.graveyard')
