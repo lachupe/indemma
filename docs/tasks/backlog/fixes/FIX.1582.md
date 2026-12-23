@@ -55,3 +55,7 @@ Blockers / unverified: <explicit, or none>
 ## Red on main 2026-12-23
 
 Test: tests/forest_filler_smoke.gd. Red on main 0206afb274 (source B: map tier, arch, coordinator). Failing: 'Chunks posed on a worker are the chunks built at once: 1000 rounds, 503 layers (205 on the worker)', with differing fangorn tree counts (trees_1119_ancient_giant 235, broad_oak 235, beech 117, m1121_dead_spreading 114 against different numbers). Worker-posed chunks differ from at-once chunks. Related: FIX.1502 (needs-verification) names this test as deep check.
+
+## Cause
+
+One fault with FIX.1582/1594. The 1000 rounds ran inside one frame; take_posed() takes chunks only within the frame's shared slice, so after it was spent the rest took nothing. Red logs of 2026-12-23: 373 and 414 of 503 layers, none that differs from the at-once build. The worker poses the same trees. The smoke now starts from a spent slice and waits over frames. Fix f56afa2fe2, test only. Found beside it: FIX.1606.
