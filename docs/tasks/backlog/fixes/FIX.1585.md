@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "House kit"
 verification: {"visual": "Pictures of 96472 and 37879 after a bake show level floors, a straight ramp in the lower room and no slit under the walls"}
 topic_plan: "self"
 fast_check: "tests/test_built_floor.py"
 deep_check: "built_floor_smoke, terrain_smoke, drawn_height_smoke, native_bands_smoke"
+implementers: ["1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "House kit"]
+stage: "in-progress"
+branch: "fix/dwarven-foot-1585-1223"
+worktree: "mume3d-foot-1585"
+assignment: {"session": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "name": "House kit", "machine": "archalpha", "worktree": "mume3d-foot-1585", "branch": "fix/dwarven-foot-1585-1223", "started": "2026-12-23T18:16:52Z"}
 ---
 
 # FIX.1585 — Dwarven kit walls hang over a lower floor: a slit under the wall shows the void or the lava behind (37879 north, 96472 north)
