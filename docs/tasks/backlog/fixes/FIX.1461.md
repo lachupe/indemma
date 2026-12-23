@@ -5,17 +5,18 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "mume-9f"
 verification: {"test": "the tests name every table of every row"}
 topic_plan: "self"
 fast_check: "tests/test_landing_kind.py"
 deep_check: "the gate of the next landing"
-stage: "in-progress"
-branch: "fix/1213-1461-landing-c-1223"
-worktree: "mume3d-bf-land2"
-assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-land2", "branch": "fix/1213-1461-landing-c-1223", "started": "2026-12-23T19:41:03Z"}
-implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing", "Sonnet worker of the Bugfixing session", "Sonnet, then Opus worker of the Bugfixing session"]
 review: {"reviewer": "indemma-reviewer agent, fresh context, wrote none of it", "model": "opus", "day": "2026-12-23", "sha": "7f587d4a7503", "verdict": "land", "check": ["test_landing_kind.py"], "source": "<storage>/topics/bugfixing-1223/review-land2.md; review started by the Bugfixing session, which led the builder", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing", "Sonnet worker of the Bugfixing session", "Sonnet, then Opus worker of the Bugfixing session", "mume-9f"]
+stage: "handed-over"
+branch: "fix/1213-1461-landing-c-1223@adc28c74783724067bc9b32e417f141f090ef4a3"
+worktree: "mume3d-bf-land2"
+stage_note: "Reviewed LAND; gate passed 2026-12-23 on arch. After landing: clear .git/landing-kind and restart the status service."
+assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "mume-9f", "machine": "archalpha", "worktree": "mume3d-bf-land2", "branch": "fix/1213-1461-landing-c-1223@adc28c74783724067bc9b32e417f141f090ef4a3", "started": "2026-12-23T20:25:32Z"}
 ---
 
 # FIX.1461 — The landing tool calls a table that wakes bake steps runtime code, and may answer from a list that other code made
