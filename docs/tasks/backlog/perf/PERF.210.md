@@ -84,7 +84,7 @@ Census (by reading, and the baked props of data/world/overlay.var; hand changes 
 | fish_rack | no: a pack model is drawn | 55,464 | 3,880 |
 | jewel_case | 0 | 46,140 | 1,788 |
 | gorse | 0 | 43,228 | 2,428 |
-| cauldron_fire | 7 lit | 42,268 | 3,116 |
+| cauldron_fire | 0 lit | 42,268 | 3,116 |
 | flowers | 0 | 39,744 | 4,032 |
 | campfire | no: a pack model is drawn | 38,056 | 4,024 |
 | bread_oven | no: a pack model is drawn | 34,012 | 3,180 |
@@ -119,14 +119,20 @@ The count of triangles is of the whole built piece, from tests/round_segments_sm
 
 perf/205-wall-release also changes src/runtime/rooms/portal_icon.gd and src/runtime/world/side_draw.gd.
 
-### Picture list (prepared, not ordered; nothing drawn)
+### Gain as drawn on the map
 
-Of haystack, dome, produce and cauldron only the cauldron is drawn from the built shape (the other three are pack models), so the list takes the largest drawn rounds instead. Capture console lines, to run once on main and once on the branch (`#view name:room:camera:kind`):
+Triangles saved, summed over every placed prop (492 placements in 479 rooms; baked props of overlay.var, the smoke's per-piece counts): 4,363,168. hearth_fire 341 placements 1,173,040; bread_shelf 14: 1,111,040; key_rack 10: 624,640; rope 52: 582,400; cauldron 23: 355,120; mushrooms 18: 250,688; frozen pool 7: 162,624; wall_lever 16: 63,488; scarecrow 11: 40,128.
 
-    #view cauldron:9239:prop:cauldron
+For one frame this is small: the total is spread over 479 rooms, the median room with such a prop saves 3,440 triangles (a hearth) and the largest 82,800 (a bread shelf). No frame time was measured. The gain that shows is in the worst rooms and in what Loading reads (tops() below).
+
+### Picture list (the four kinds Performance chose; nothing drawn)
+
+Capture console lines, to run once on main and once on the branch (`#view name:room:camera:kind`):
+
+    #view hearth_fire:14182:prop:hearth
     #view bread_shelf:7991:prop:bread_shelf
-    #view hearth:14182:prop:hearth
-    #view huge_mushroom:115417:prop:mushrooms
+    #view cauldron:9239:prop:cauldron
+    #view rope:4226165:prop:rope
 
 ## Validation
 
