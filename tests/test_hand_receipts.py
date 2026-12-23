@@ -92,6 +92,36 @@ class SetIn(unittest.TestCase):
         self.assertIn("side facts", got["HS.4"]["why"])
 
 
+class Dry(unittest.TestCase):
+
+    IDS = {"k1": "1", "k2": "2", "k3": "3", "k4": "4"}
+    ROOMS = {"1": {"terrain": "FIELD", "dry_ground": "land"}, "2": {"terrain": "SHALLOW"}, "3": {"terrain": "WATER"}, "4": {"terrain": "FIELD", "dry_ground": "land"}}
+
+    def answered(self, layers):
+        book = hr.new_book()
+        hr.dry_receipts(book, hr.dry_lines(layers, self.IDS), self.ROOMS)
+        return {(r["file"], r["row"]): r for r in hr.receipts(book)}
+
+    def test_every_dry_line_is_answered(self):
+        got = self.answered({"readings_water.json": {"rooms": {
+            "k1": {"water_dry": {"ground": "land"}}, "k2": {"water_dry": {"ground": "land"}}, "k3": {"water_pace": {"pace": 1.0}},
+            "k4": {"water_dry": {"ground": "bed"}}, "k9": {"water_dry": {"ground": "land"}}}}})
+        self.assertEqual({row: r["verdict"] for (_file, row), r in got.items()}, {"k1": "taken", "k2": "moved", "k4": "moved", "k9": "waiting"})
+        self.assertIn("SHALLOW", got["readings_water.json", "k2"]["why"])
+        self.assertIn("laid as land", got["readings_water.json", "k4"]["why"])
+
+    def test_a_hand_line_that_takes_a_reading_back(self):
+        got = self.answered({"layout_hand.json": {"rooms": {"k2": {"water_dry": {"ground": "water"}}, "k1": {"water_dry": {"ground": "water"}}}}})
+        self.assertEqual(got["layout_hand.json", "k2"]["verdict"], "taken")
+        self.assertEqual(got["layout_hand.json", "k1"]["verdict"], "moved")
+
+    def test_the_water_readings_are_asked(self):
+        with tempfile.TemporaryDirectory() as folder:
+            with open(os.path.join(folder, "readings_water.json"), "w", encoding="utf-8") as handle:
+                json.dump({"rooms": {"k1": {"water_dry": {"ground": "land"}}}}, handle)
+            self.assertEqual(hr.dry_lines(hr.room_layers(folder), self.IDS), [("readings_water.json", "k1", "land", "1")])
+
+
 class FaceLine(unittest.TestCase):
     """FIX.798 call C's face lines answered through note(): taken or moved where a room stands across, waiting where the land beyond
     carries the step or the line is refused."""
