@@ -6,7 +6,10 @@ priority: "P1"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "test_made_things.py: states, search, refusal of a body without words, every released body described"}
+topic_plan: "self"
+fast_check: "tests/test_made_things.py"
+deep_check: "tools/assets.py made and used on the test machine: none unrecorded"
 ---
 
 # FEAT.746 — Inventory and search over everything we ever generated: plain words, state and use for each model
