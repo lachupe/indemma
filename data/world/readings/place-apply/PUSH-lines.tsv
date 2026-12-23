@@ -509,23 +509,23 @@ a-dank-grotto-406831	cave:mume:406831	P1	masonry	mume:13152626	A Blackened Caver
 a-dank-grotto-406831	cave:mume:406831	P1	masonry	mume:5971723	Cavern Pool	worked	natural	stated	this icy pool	over_materials	take		
 a-dark-forest-chapel-329608	house:mume:329608	P1	masonry	mume:10944620	The Cloister	worked	hewn	implied	The roots and tendrils have shaped the room		take		
 a-dark-forest-chapel-329608	house:mume:329608	P1	masonry	mume:16696619	A Dark Forest Chapel	worked	hewn	implied	The ceiling is composed of roots		take		
-a-dark-hall-5452661	cave:mume:5452661	P1	masonry	mm:13171	A Dark Hall	worked	hewn	implied	The walls of the hall seem to stretch	over_materials	take		
+a-dark-hall-5452661	cave:mume:5452661	P1	masonry	mm:13171	A Dark Hall	worked	hewn	implied	The walls of the hall seem to stretch	over_materials	no		a hand line states its masonry (worked)
 a-dark-hall-5452661	cave:mume:5452661	P1	masonry	mm:13184	A Mine Tunnel	worked	hewn	implied	passage are well finished and the craftsmanship	over_materials	take		
-a-dark-hall-5452661	cave:mume:5452661	P1	masonry	mm:13169	A Dark Hall	worked	hewn	implied	The paintings have been done by an elven hand	over_materials	take		
-a-dark-hall-5452661	cave:mume:5452661	P1	masonry	mm:13172	Descending Stairs	worked	hewn	implied	a large shaft drilled into the floor	over_materials	take		
-a-dark-hall-5452661	cave:mume:5452661	P1	masonry	mm:13168	A Dark Hall	worked	hewn	implied	The walls are covered with cracked	over_materials	take		
-a-dark-hall-5452661	cave:mume:5452661	P1	masonry	mm:13170	A Dark Hallway	worked	hewn	implied	The hallway continues its way, sparsely lit	over_materials	take		
+a-dark-hall-5452661	cave:mume:5452661	P1	masonry	mm:13169	A Dark Hall	worked	hewn	implied	The paintings have been done by an elven hand	over_materials	no		a hand line states its masonry (worked)
+a-dark-hall-5452661	cave:mume:5452661	P1	masonry	mm:13172	Descending Stairs	worked	hewn	implied	a large shaft drilled into the floor	over_materials	no		a hand line states its masonry (worked)
+a-dark-hall-5452661	cave:mume:5452661	P1	masonry	mm:13168	A Dark Hall	worked	hewn	implied	The walls are covered with cracked	over_materials	no		a hand line states its masonry (worked)
+a-dark-hall-5452661	cave:mume:5452661	P1	masonry	mm:13170	A Dark Hallway	worked	hewn	implied	The hallway continues its way, sparsely lit	over_materials	no		a hand line states its masonry (worked)
 a-dark-hall-5452661	cave:mume:5452661	P1	masonry	mm:13178	Base of a Ladder	worked	hewn	implied	looking into the passage to the south	over_materials	take		
 a-dark-hall-5452661	cave:mume:5452661	P1	masonry	mm:13181	The Mine Operations Room	worked	hewn	implied	The dwarves who are working in	over_materials	take		
 a-dark-hall-5452661	cave:mume:5452661	P1	masonry	mm:13177	A Mine Passage	worked	hewn	stated	passage are smooth and have been well mined.	over_materials	take		
 a-dark-hall-5452661	cave:mume:5452661	P1	masonry	mm:13183	A Mine Tunnel	worked	hewn	stated	this tunnel looks newer than the rest	over_materials	take		
-a-dark-hall-5452661	cave:mume:5452661	P1	masonry	mm:13165	A Dark Entryway	worked	hewn	implied	they have been painted and sculpted	over_materials	take		
+a-dark-hall-5452661	cave:mume:5452661	P1	masonry	mm:13165	A Dark Entryway	worked	hewn	implied	they have been painted and sculpted	over_materials	no		a hand line states its masonry (worked)
 a-dark-hall-5452661	cave:mume:5452661	P1	masonry	mm:13182	A Mine Tunnel	worked	hewn	stated	reached a nexus in the tunnels	over_materials	take		
 a-dark-hall-5452661	cave:mume:5452661	P1	masonry	mm:13185	A Side Tunnel	natural	hewn	stated	You enter a small side tunnel.		take		
 a-dark-hall-5452661	cave:mume:5452661	P1	masonry	mm:13180	End of the Passage	worked	hewn	implied	This seems to be the end of the passage.	over_materials	take		
 a-dark-hall-5452661	cave:mume:5452661	P1	masonry	mm:13179	A Ladder Going Down	worked	hewn	implied	the large round hole in the centre	over_materials	take		
-a-dark-hall-5452661	cave:mume:5452661	P1	masonry	mm:13166	A Dark Hallway	worked	hewn	stated	This room was carved out of the rock	over_materials	take		
-a-dark-hall-5452661	cave:mume:5452661	P1	masonry	mm:13167	A Dark Hall	worked	hewn	implied	The walls are covered with cracked	over_materials	take		
+a-dark-hall-5452661	cave:mume:5452661	P1	masonry	mm:13166	A Dark Hallway	worked	hewn	stated	This room was carved out of the rock	over_materials	no		a hand line states its masonry (worked)
+a-dark-hall-5452661	cave:mume:5452661	P1	masonry	mm:13167	A Dark Hall	worked	hewn	implied	The walls are covered with cracked	over_materials	no		a hand line states its masonry (worked)
 a-dark-hall-5452661	cave:mume:5452661	P1	masonry	mm:13176	A Rough Damp Tunnel	natural	hewn	implied	you have to keep one hand on the wall		take		
 a-dark-hall-5452661	cave:mume:5452661	P1	masonry	mm:13186	Rock Face	natural	hewn	stated	what must be the rock face		take		
 a-dark-hall-5452661	cave:mume:5452661	P1	masonry	mm:13188	The Treasury	worked	hewn	implied	This is obviously a treasure chamber.	over_materials	take		
@@ -668,7 +668,7 @@ cluttered-tomb-4227667	cave:mume:4227667	P1	masonry	mume:6791868	End of a Fusty 
 cluttered-tomb-4227667	cave:mume:4227667	P1	masonry	mume:9320081	End of a Passage	natural	hewn	implied	This passage was cut roughly from the surrounding stone		take		
 common-room-of-the-foaming-mug-8224145	house:mume:8224145	P1	masonry	mume:7471384	Tavern's Cellar	worked	hewn	stated	This underground cellar is cramped and musty.		take		
 corridor-by-massive-metal-doors-4802593	cave:mume:4802593	P1	masonry	mume:12509323	Crossroad beneath a Steep Shaft	worked	hewn	stated	Four broad corridors meet at this underground junction	over_materials	take		
-corridor-by-massive-metal-doors-4802593	cave:mume:4802593	P1	masonry	mume:12954557	Small Tomb	worked	hewn	implied	This tomb is small and cramped	over_materials	take		
+corridor-by-massive-metal-doors-4802593	cave:mume:4802593	P1	masonry	mume:12954557	Small Tomb	worked	hewn	implied	This tomb is small and cramped	over_materials	no		a hand line states its masonry (worked)
 corridor-by-massive-metal-doors-4802593	cave:mume:4802593	P1	masonry	mume:13913193	Tunnel at the Foot of Spiral Stairs	worked	hewn	stated	This tunnel cuts straight through solid rock	over_materials	take		
 corridor-by-massive-metal-doors-4802593	cave:mume:4802593	P1	masonry	mume:3146199	Slanting Corridor at the Bottom of a Shaft	worked	natural	implied	The corridor walls are very smooth	over_materials	take		
 corridor-by-massive-metal-doors-4802593	cave:mume:4802593	P1	masonry	mume:4418738	Steep, Wet, Roughly-mined Tunnel	natural	hewn	stated	This crudely excavated tunnel runs mostly up		take		
@@ -766,7 +766,7 @@ escape-passage-12541023	patch:mume:12541023	P1	masonry	mume:13160966	Carved Hall
 escape-passage-12541023	patch:mume:12541023	P1	masonry	mume:14629994	Escape Passage	worked	hewn	stated	buried deep below the rocky pinnacle	over_materials	take		
 escape-passage-12541023	patch:mume:12541023	P1	masonry	mume:16099447	Quarters	worked	hewn	implied	carved with more skill or care	over_materials	take		
 escape-route-6305685	cave:mume:6305685	P1	masonry	mume:16061405	Escape Route	worked	hewn	stated	The cracked ceiling with its long	over_materials	take		
-escape-route-6305685	cave:mume:6305685	P1	masonry	mume:2181686	Thrain's Escape	worked	hewn	stated	A smooth ceiling curving gently up	over_materials	take		
+escape-route-6305685	cave:mume:6305685	P1	masonry	mume:2181686	Thrain's Escape	worked	hewn	stated	A smooth ceiling curving gently up	over_materials	no		a hand line states its masonry (worked)
 escape-route-6305685	cave:mume:6305685	P1	masonry	mume:5540404	Escape Route	worked	hewn	implied	The narrow fissure twisting through the underground	over_materials	take		
 escape-route-6305685	cave:mume:6305685	P1	masonry	mume:12976852	Dwarven Mine	worked	hewn	implied	one of the many small mines	over_materials	take		
 filthy-burrow-15963146	cave:mume:15963146	P1	masonry	mume:4317887	Filthy Burrow	natural	hewn	stated	dark earthen burrow beneath an		take		
@@ -779,7 +779,7 @@ fortress-13373470	tower:mume:13373470	P1	masonry	mume:12522787	Beneath the Fortr
 foxhole-2706913	cave:mume:2706913	P1	masonry	mume:5763450	Foxhole	natural	hewn	implied	tight fit getting down here		take		
 foxhole-2706913	cave:mume:2706913	P1	masonry	mume:6721964	A Passage Sloping Down	natural	hewn	implied	Torches hang in small brackets along both walls		take		
 foyer-3984532	cave:mume:3984532	P1	masonry	mume:241808	Crystal Room	worked	hewn	implied	took advantage of a crystal formation in the hill		take		
-foyer-3984532	cave:mume:3984532	P1	masonry	mume:945647	Foyer	worked	hewn	stated	a typical dwarven home cut into one	over_materials	take		
+foyer-3984532	cave:mume:3984532	P1	masonry	mume:945647	Foyer	worked	hewn	stated	a typical dwarven home cut into one	over_materials	no		a hand line states its masonry (worked)
 front-hall-10610642	house:mume:10610642	P1	masonry	mume:8880047	A Musty Food Cellar	natural	hewn	stated	dug from the earth, with no stone walls		take		
 front-hall-13592503	house:mume:13592503	P1	masonry	mume:14408358	In a Hobbit Hole	worked	hewn	implied	You continue along the main hall.		take		
 front-hall-13592503	house:mume:13592503	P1	masonry	mume:4133836	In a Hobbit Hole	worked	hewn	implied	one end of this homes' main hall		take		
