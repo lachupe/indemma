@@ -111,6 +111,8 @@ func check_sources() -> void:
 	var link: OfflineLink = stub.link
 	var told: Array[int] = [0]
 	doors.changed.connect(func() -> void: told[0] += 1)
+	var turned: Array[int] = [0]
+	doors.lock_turned.connect(func(_direction: String) -> void: turned[0] += 1)
 	var shut: Dictionary = {"id": 103, "name": "gate", "flags": ["door", "closed"]}
 	var ajar: Dictionary = {"id": 103, "name": "gate", "flags": ["door"]}
 	var sources: Dictionary = {
@@ -130,6 +132,14 @@ func check_sources() -> void:
 	for state: String in ["locked", "iced", "blocked", "molten"]:
 		link.feed([["Room.UpdateExits", {"e": ajar}], ["MMapper.Room.Door", {"room": 100, "doors": [{"dir": "e", "state": state}]}]])
 		check(not doors.is_open("100", "east"), "MUME printed the door %s: shut" % state)
+	check(turned[0] == 0, "a door found locked, with no one named as turning it, sounds no lock: %d" % turned[0])
+	link.feed([["MMapper.Room.Door", {"room": 100, "doors": [{"dir": "e", "state": "closed", "since": 8}]}]])
+	link.feed([["MMapper.Room.Door", {"room": 100, "doors": [{"dir": "e", "state": "locked", "since": 9, "by": "Stolb"}]}]])
+	check(turned[0] == 1, "a door somebody locked sounds one lock: %d" % turned[0])
+	link.feed([["MMapper.Room.Door", {"room": 100, "doors": [{"dir": "e", "state": "locked", "since": 9, "by": "Stolb"}]}]])
+	check(turned[0] == 1, "and not again when the package is restated: %d" % turned[0])
+	link.feed([["MMapper.Room.Door", {"room": 100, "doors": [{"dir": "e", "state": "closed", "since": 10}]}]])
+	check(turned[0] == 2, "a door unlocked sounds one lock: %d" % turned[0])
 	link.feed([["MMapper.Room.Door", {"room": 100, "doors": [{"dir": "e", "state": "broken"}]}]])
 	check(doors.is_open("100", "east"), "a door broken in is a way with nothing to shut")
 	link.feed([["MMapper.Room.Door", {"room": 100, "doors": [{"dir": "e", "state": "unknown"}]}]])
@@ -168,6 +178,8 @@ func check_state() -> void:
 	root.add_child(stub)
 	stub.add_child(doors)
 	var link: OfflineLink = stub.link
+	var swung_seen: Array[int] = [0]
+	doors.swung.connect(func(_direction: String, _opened: bool) -> void: swung_seen[0] += 1)
 	check(doors.name == "DoorState" and doors.room.is_empty() and doors.open.is_empty() and doors.swings == 0,
 		"DoorState starts knowing no room and no door")
 	check(not doors.is_open("100", "east") and not doors.is_open("", "east") and not doors.is_open("", ""), "and every door is shut until it is seen open")
@@ -188,6 +200,7 @@ func check_state() -> void:
 		"An open way, a shut door, a locked one, a secret found open and a named one open: %s" % [doors.open])
 	check(doors.shown == doors.open and doors.swings == 0 and doors.waiting.is_empty() and doors.swung_at.is_empty(),
 		"On arrival the doors are put where MUME says at once, with no swing: %s, %d swings" % [doors.shown, doors.swings])
+	check(swung_seen[0] == 0, "and the swung signal is not emitted on arrival: %d" % swung_seen[0])
 	check(doors.listed == {"north": true, "east": true, "south": true, "west": true, "up": true},
 		"The ways MUME lists, shut ones too; `false` and a key that is no direction are not among them: %s" % [doors.listed])
 	check(doors.is_open("100", "north") and doors.is_open("100", "west") and doors.is_open("100", "up")
@@ -215,6 +228,7 @@ func check_state() -> void:
 		"w": {"id": 105, "name": "panel", "flags": ["door", "hidden"]},
 		"u": {"id": 106, "name": "trapdoor", "flags": ["door"]}}}]])
 	check(doors.swings == 1 and stub.written == 2, "The same said again changes nothing")
+	check(swung_seen[0] == 1, "the swung signal came once for the one real swing and not for the restatement: %d" % swung_seen[0])
 	# Room.UpdateExits inside the gap: MUME's word is taken at once, the leaf waits.
 	link.feed([["Room.UpdateExits", {"e": {"id": 103, "name": "gate", "flags": ["door", "closed"]}}]])
 	check(not doors.open["east"] and not doors.is_open("100", "east") and doors.shown["east"] and doors.waiting == {"east": true} and doors.swings == 1,
@@ -234,6 +248,7 @@ func check_state() -> void:
 	fake_ms += GAP_MS
 	doors.advance()
 	check(doors.swings == 3 and doors.shown["east"] and doors.waiting.is_empty(), "and swings when the gap has passed: %d" % doors.swings)
+	check(swung_seen[0] == doors.swings, "the swung signal came once for each swing drawn: %d of %d" % [swung_seen[0], doors.swings])
 	# Taken away, added, unchanged, and what is no way.
 	var before: int = doors.swings
 	link.feed([["Room.UpdateExits", {"w": false}]])
