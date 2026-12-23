@@ -224,3 +224,12 @@ By reading this ticket and the logs of the two headless timer runs. Nothing was 
 - Proposed and not built: B (house finishes made in the tile's slices, `makes_of`, instead of in the upload) and C (one stone and one timber material for corner posts and foundations). By the first run's figures they leave about 8 to 10 of 16.6 ms headless.
 - Not known: how the 44 ms drawn divides (a headless run uploads nothing to the card), and where the unnamed part of the second run goes.
 - A next step would need the timer run on a quiet machine, twice, and a drawn walk. Waits for Performance's word.
+
+## Walls: the frame line of the proof run, 2026-12-23
+
+Performance accepted it as proof. The figure to keep for this pause is 22.4 ms, from the quiet run of 2026-12-22. The 293 ms of this run is the loaded machine and is not a gain to quote.
+
+```
+ZZ t=120064 frame=2851 LETGO space=space:bree storey=-1 active=space:bree drawn_storeys=[0] cache_keeps_storeys=[] slot=254 tiles_dropped=22 room=117080
+ZZ t=120064 frame=2851 RELEASED space=space:bree storey=-1 drawn=space:bree storeys=[0] tiles=22 by=["_release", "evict", "build_ahead", "build_next_ahead", "stream"]
+```
