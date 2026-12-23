@@ -850,7 +850,7 @@ def close_side(g, rng, kind, ps, ground, ways, counts, extra=(), whole=False, su
                 piece.h = max(piece.h, FILL_H)
                 add.append(rubble_of(g, rng, piece) if fk == "ruined_wall" else piece)
         add, _ = clear_ways(rim.grown(sys.modules[__name__], g, add, ground if support is None else support), ways, ground)
-        add, _ = stand_across(g, ground if support is None else support, sw.over_water(add, ground), steep=attempt >= FILL_ROUNDS - 3)
+        add, _ = stand_across(g, ground if support is None else support, sw.over_water(add, ground), steep=attempt >= FILL_ROUNDS - 3 or fk == "drystone_wall")
         for p in add:
             p.h = max(p.h, FILL_H) if p.mesh != "block" else p.h
         add = rise.raised(sys.modules[__name__], g, add, ground if support is None else support, over)
