@@ -1,7 +1,7 @@
 ---
 id: "FIX.1416"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -10,13 +10,13 @@ verification: {"scenario": "A Mobile start's log has no mip, framebuffer or pipe
 topic_plan: "docs/plan/shader-track.md"
 fast_check: "a SubViewport-size rule test"
 deep_check: "one laptop Mobile start log"
-implementers: ["6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "Shaders track"]
 landed: "81d1786c0336 2026-12-22"
 landed_work: "81d1786c0336"
-stage: "live"
-stage_note: "Missing to close: an independent review; camera unclear: the text of FIX.1416 names FIX.1415; say whose request it is with task_index.py set FIX.1416 --request=ID, or --drop-request=ID --note=WHY where it is only quoted; a named check (a test_*.py or *_smoke that proves it) \u00b7 planned: scenario \u00b7 A Mobile start's log has no mip, framebuffer or pipeline error"
 requests: []
 dropped_requests: ["FIX.1415"]
+implementers: ["6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "Shaders track"]
+review: {"reviewer": "Stabilize evidence review, Sonnet worker list 02", "model": "Claude Sonnet", "day": "2026-12-23", "sha": "53801977dd", "verdict": "land", "check": ["subviewport_jobs_smoke"], "source": "storage/topics/stabilize-1223/verdicts-02.md; the named test ran green on 53801977dd on 2026-12-23", "landed": "81d1786c0336 2026-12-22", "topic": {}, "recorded_by": "unregistered"}
+closed: "2026-12-23"
 ---
 
 # FIX.1416 — Mobile: from frame 11 on, every frame asks mip 6 of a 6-mip buffer, and a framebuffer, a pipeline and a draw fail
@@ -58,3 +58,14 @@ The viewport is ShaderWarmup's WarmView (src/runtime/render/shader_warmup.gd _ma
 ## Request link 2026-12-22
 
 found by a session in a log; FIX.1415 names only what the reader was working on (requests none. dropped FIX.1415, which held camera unclear: the text of FIX.1415 names FIX.1242; say whose request it is with task_index.py set FIX.1415 --request=ID, or --drop-request=ID --note=WHY where it is only quoted)
+
+## Independent review 2026-12-23 · 53801977dd · Stabilize evidence review, Sonnet worker list 02
+
+- reviewer: Stabilize evidence review, Sonnet worker list 02
+- model: Claude Sonnet
+- day: 2026-12-23
+- sha: 53801977dd
+- verdict: land
+- check: subviewport_jobs_smoke
+- source: storage/topics/stabilize-1223/verdicts-02.md; the named test ran green on 53801977dd on 2026-12-23
+- recorded_by: unregistered
