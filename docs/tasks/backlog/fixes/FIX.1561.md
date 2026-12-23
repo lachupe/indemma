@@ -7,6 +7,8 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+implementers: ["study agent ac80037c"]
+review: {"reviewer": "Bake session d869c508, read the diff and ran it on the landed world", "model": "Opus", "day": "2026-12-23", "sha": "8be2462e0f", "verdict": "land", "check": ["test_way_window_gates.py"], "source": "<storage>/bake-review-1221/checks/morning/LEAVES-1561.md", "topic": {}, "recorded_by": "d869c508-761f-535d-9205-e0d6efccbc04"}
 ---
 
 # FIX.1561 — Twenty door leaves on house models stand 4 to 18 cm beside their doorway on the world landed on 23 December (test_way_window_gates is red on main)
@@ -49,3 +51,14 @@ Blockers / unverified: <explicit, or none>
 ## Note 2026-12-23
 
 Cause: since 74d760c5b5 the leaf hangs by window.near in a doorway centred in the kit wall; the test measured from the side's line. The baked data is right, the test was outdated: all 20 offsets are depth through the wall, 0.0 along it; leaf face and drawn jamb agree within 0.0006. Test only, no bake. Still red for the old near rule, near = 0 and a leaf 0.05 sideways. Not seen in a picture; 21052 and 21107 are thickets whose drawing ignores near. Evidence: <storage>/bake-review-1221/checks/morning/LEAVES-1561.md
+
+## Independent review 2026-12-23 · 8be2462e0f · Bake session d869c508, read the diff and ran it on the landed world
+
+- reviewer: Bake session d869c508, read the diff and ran it on the landed world
+- model: Opus
+- day: 2026-12-23
+- sha: 8be2462e0f
+- verdict: land
+- check: test_way_window_gates.py
+- source: <storage>/bake-review-1221/checks/morning/LEAVES-1561.md
+- recorded_by: d869c508-761f-535d-9205-e0d6efccbc04
