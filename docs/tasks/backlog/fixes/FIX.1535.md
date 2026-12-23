@@ -61,3 +61,7 @@ Done when: the ceiling stays drawn seen from below in first person.
 ## Note 2026-12-23
 
 Root cause: WallFade.update_bridge() (src/runtime/world/wall_fade.gd) makes every room of the storey over the body's room see-through and never asks for the view regime. In first person transparent_walls is off, but update_bridge() and its over_rooms do not read it; update_cover() in the same file already leaves ViewRegime.EYES alone, and ViewRegime says of EYES 'nothing cut'. The file is held by Performance (perf/idle-scans-1223): the lead is asked where to build.
+
+## Note 2026-12-23
+
+In first person WallFade.over_rooms is empty, so not only the deck but also the roofs, space lids, way-in models and kit walls of the storey overhead stay solid (their fade keys hold over_rooms.hash()). That is wanted: the user's picture shows the houses over the river as glass too. High view and third person are unchanged. Built on perf/idle-scans-1223; lands after or with it.
