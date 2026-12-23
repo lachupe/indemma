@@ -11,11 +11,12 @@ verification: {"scenario": "Standing under the deck: seen through in high view a
 topic_plan: "self"
 fast_check: "tests/bank_storey_smoke.gd"
 deep_check: "tests/under_bridge_smoke.gd on the real map"
-implementers: ["26d77c52-2f2b-4d5e-add6-d10774e65f63", "fix-1535-1533 Greyflood bridge"]
 stage: "in-progress"
 branch: "fix/1535-ceiling-first-person-1223"
 worktree: "gifted-bohr-e1074d"
 assignment: {"session": "26d77c52-2f2b-4d5e-add6-d10774e65f63", "name": "fix-1535-1533 Greyflood bridge", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "gifted-bohr-e1074d", "branch": "fix/1535-ceiling-first-person-1223", "started": "2026-12-23T16:37:35Z"}
+implementers: ["26d77c52-2f2b-4d5e-add6-d10774e65f63", "fix-1535-1533 Greyflood bridge"]
+review: {"reviewer": "fresh Opus agent a8bf8c24bd6f178bf", "model": "opus", "day": "2026-12-23", "sha": "94f266ac16a5", "verdict": "land", "check": ["bank_storey_smoke"], "source": "storage/topics/stabilize-1223/review-FIX.1535.md", "topic": {}, "recorded_by": "26d77c52-2f2b-4d5e-add6-d10774e65f63"}
 ---
 
 # FIX.1535 — Ceiling disappears seen from below in first person at The Greyflood (11593)
@@ -77,3 +78,14 @@ In first person WallFade.over_rooms is empty, so not only the deck but also the 
 ## Note 2026-12-23
 
 Proof: bank_storey_smoke (view_modes_under_the_deck) passes at 94f266ac16 with under_bridge_smoke and first_person_smoke; with the old wall_fade.gd it fails only in first person (deck solid, its pieces drawn solid, roofs and walls follow). Not covered: the mountain shells of window_roofs.gd (Zirakzigil, Barazinbar, Bundushathur) are still cut open overhead in first person; a code comment records that cut as the user's choice, so it is his to say whether it should hold in first person.
+
+## Independent review 2026-12-23 · 94f266ac16a5 · fresh Opus agent a8bf8c24bd6f178bf
+
+- reviewer: fresh Opus agent a8bf8c24bd6f178bf
+- model: opus
+- day: 2026-12-23
+- sha: 94f266ac16a5
+- verdict: land
+- check: bank_storey_smoke
+- source: storage/topics/stabilize-1223/review-FIX.1535.md
+- recorded_by: 26d77c52-2f2b-4d5e-add6-d10774e65f63
