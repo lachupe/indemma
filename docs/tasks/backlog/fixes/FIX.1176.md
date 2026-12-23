@@ -10,12 +10,13 @@ verification: {"test": "Recorder callbacks from several threads during start-up 
 topic_plan: "self"
 fast_check: "test_code_ran.py"
 deep_check: "tools/quick_gate.sh --landing"
-stage: "in-progress"
-branch: "fix/1176-recorder-lock-1223"
-worktree: "mume3d-bf-1176"
-assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "mume-9f", "machine": "archalpha", "worktree": "mume3d-bf-1176", "branch": "fix/1176-recorder-lock-1223", "started": "2026-12-23T22:22:44Z"}
-implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Sonnet worker of the Bugfixing session", "mume-9f"]
 review: {"reviewer": "indemma-reviewer agent, fresh context, wrote none of it", "model": "opus", "day": "2026-12-23", "sha": "8be2a663db47", "verdict": "land", "check": ["test_code_ran.py"], "source": "<storage>/topics/bugfixing-1223/review-1176.md; review started by the Bugfixing session, which led the builder", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Sonnet worker of the Bugfixing session", "mume-9f"]
+stage: "handed-over"
+branch: "fix/bugfixing-bake-1224@c1f8fc92f97a207eb6070ddd837dace134eeeaa5"
+worktree: "mume3d-bf-1176"
+stage_note: "In the Bugfixing group for the next bake, handed to Bake. Reviewed LAND."
+assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "mume-9f", "machine": "archalpha", "worktree": "mume3d-bf-1176", "branch": "fix/bugfixing-bake-1224@c1f8fc92f97a207eb6070ddd837dace134eeeaa5", "started": "2026-12-23T23:56:38Z"}
 ---
 
 # FIX.1176 — Keep recorder callbacks safe during concurrent board startup imports
