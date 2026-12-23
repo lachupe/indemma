@@ -49,3 +49,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Cause
+
+tools/house_lab/block_roof.py places each gable_light as a plain box of trim wood. Near by, HouseKitParts draws the model elven/gable-light in its place (data/house_kit/parts.json, gable_light); at the far level house_kit_crown.gd draws the plan's box again, which has neither arch nor dark opening. Read from the code and from pictures of MAPEDIT.1444, not measured in the game. On main since 335c12be21 (2026-12-22, FEAT.633), so older than MAPEDIT.1444. A cure would be a flat far form with the arch and a dark pane, not a longer reach of the full model.
