@@ -7,6 +7,8 @@ const DoorStateScript = preload("res://src/runtime/features/door_state.gd")
 const CharLevelRequestScript = preload("res://src/runtime/session/char_level_request.gd")
 const CharItemsScript = preload("res://src/runtime/session/char_items.gd")
 
+signal held_connect_cancelled
+
 var ports: Contexts
 var step_cautions: StepCautions
 var map_match: MapMatch
@@ -105,6 +107,8 @@ var fate_dialog := LineFateDialog.new()
 var _door_state: DoorStateScript
 var offline_doors: OfflineDoors
 var _char_items: CharItemsScript
+const LINK_WAIT: String = "The connection to MUME waits until the shaders are ready. It is made by itself."
+const LINE_WAIT: String = "Not sent: logging in to MUME waits until the shaders are ready."
 const DOOR_FLAGS: Dictionary[String, String] = {"NO_PICK": "no_pick", "NO_BASH": "no_bash", "NO_BREAK": "no_break", "NO_BLOCK": "no_block"}
 var _friends_profile: Dictionary = {}
 const ORDER_LINES: Dictionary[String, String] = {"none-here": "You have no loyal subjects here.",
@@ -118,6 +122,8 @@ var _room_before: String = ""
 var _session_upstream: String = ""
 var _minimum_said: bool = false
 var _login_ended: bool = false
+var _connect_held: bool = false
+var _hold_said: bool = false
 
 func setup_link() -> void:
 	hud.bind_reactions(commands.engine.reactions if commands != null else hud.reactions, console, readers.comms_feed)
@@ -317,7 +323,7 @@ func setup_link() -> void:
 			readers.text_reader.update_room_fixtures(ports.session.room_objects))
 	ports.ui.set_login_dialog(LoginDialog.new())
 	ports.ui.login_dialog().send = sink.send_login
-	ports.ui.login_dialog().may_send = func() -> bool: return sink.driving()
+	ports.ui.login_dialog().may_send = func() -> bool: return sink.refusal() != CommandSink.OBSERVING
 	sink.world_wait = func() -> String: return Contexts.MapContext.wait_words(ports.map.world_ready, ports.map.start_progress)
 	ports.ui.login_dialog().entry_refusal = sink.entry_refusal
 	ports.ui.login_dialog().closed.connect(func() -> void: hud.gate.set_terminal_login(true))
@@ -830,14 +836,45 @@ func on_rooms_known(package: String, _payload: Variant) -> void:
 func note_unread(what: String) -> void:
 	relayed_unread[what] = TypedRead.int_of(relayed_unread, what) + 1
 
+func connect_held() -> bool:
+	return _connect_held
+
+func link_wait_words() -> String:
+	if not ports.session.link_held():
+		return ""
+	if ports.session.link_now().is_open():
+		return LINE_WAIT
+	return LINK_WAIT if _connect_held else ""
+
+func drop_held_connect() -> void:
+	_connect_held = false
+	_hold_said = false
+
+func watch_held_connect() -> void:
+	if not _connect_held:
+		return
+	if not ports.session.link_held():
+		open_link()
+	elif not _hold_said:
+		_hold_said = true
+		console.write_notice(LINK_WAIT)
+
 func open_link() -> void:
+	if ports.session.link_held():
+		_connect_held = true
+		return
+	drop_held_connect()
 	var link: MumeLink = ports.session.link_now()
 	link.url = ports.session.mmapper_url()
 	hud.reaction_places.tell("Connecting to " + link.target() + "…", Reactions.LINK_CONNECTING)
 	link.open(link.url)
 
 func toggle_link() -> void:
-	if ports.session.link_now().state == "disconnected":
+	if _connect_held:
+		drop_held_connect()
+		console.write_notice("The waiting connection is cancelled.")
+		held_connect_cancelled.emit()
+	elif ports.session.link_now().state == "disconnected":
 		open_link()
 	else:
 		ports.session.link_now().close()
@@ -961,6 +998,7 @@ func install_sink() -> void:
 	sink.echo = func(text: String) -> void: screen.echo(text)
 	sink.notice = func(text: String, color: String) -> void: screen.write_notice(text, color)
 	sink.remote_echo = session.remote_echo
+	sink.link_wait = link_wait_words
 	sink.taps = [
 		func(text: String) -> void: capture.capture.command_sent(text),
 		func(text: String) -> void: model.line_sent(text),

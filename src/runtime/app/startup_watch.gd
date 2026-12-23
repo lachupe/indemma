@@ -40,12 +40,28 @@ var models_ahead := ModelPreload.new()
 
 var _distant_note: String = ""
 var _load_held: bool = false
+var _load_decided: bool = false
+var _play_begun: bool = false
+
+func holds_link() -> bool:
+	return not _play_begun and (warmup.holds_play() or pass_coming(ports.start.auto_load(), _load_decided, ShaderWarmup.wanted))
+
+static func pass_coming(loads_by_itself: bool, decided: bool, wanted: Callable) -> bool:
+	return loads_by_itself and not decided and bool(wanted.call())
+
+func no_load() -> void:
+	_load_decided = true
+
+func note_session(payload: Dictionary) -> void:
+	if SessionState.of(payload).in_game:
+		_play_begun = true
 
 func begin_load(path: String, visual_path: String = "") -> void:
 	if ports.map.loading(): return
 	room_menu.close()
 	ports.map.set_loading(true)
 	begin_warmup()
+	_load_decided = true
 	ports.ui.tell("Loading map and overlay…")
 	var known_surface: WorldSurfaceScript = ports.map.world_surface()
 	var monitor: StartupMonitor = startup

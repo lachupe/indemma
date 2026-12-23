@@ -8109,7 +8109,7 @@
   },
   {
    "id": "start.play_ready",
-   "sees": "whether online Play or a login window may put a character in the game (one gate, CommandSink.entry_refusal(), every window only shows it; a pass phrase typed on the command line is not held): off, saying how far, until the map is loaded, the start settled and the shader warm-up over with its tail (ADR 0209 item 3, ADR 0242); offline never waits",
+   "sees": "whether online Play or a login window may put a character in the game (one gate, CommandSink.entry_refusal(), every window only shows it; a pass phrase or `play NAME` typed on the command line is not held by this gate but by start.link_wait): off, saying how far, until the map is loaded, the start settled and the shader warm-up over with its tail (ADR 0209 item 3, ADR 0242); offline never waits",
    "stage": "game runtime",
    "owner": "src/runtime/features/contexts.gd:world_ready",
    "record": "",
@@ -8130,6 +8130,26 @@
    ],
    "drawn_check": "tests/account_screen_smoke.gd (Play wired to MapContext.world_ready(), and in tests/login_dialog_smoke.gd the login window's pass phrase; off and 'Preparing the world · N %' while it says no, nothing played meanwhile; on again once ready)",
    "ticket": "FIX.821",
+   "state": "settled"
+  },
+  {
+   "id": "start.link_wait",
+   "sees": "whether the connection to MUME waits for the shaders (one gate, SessionController.open_link(); the condition is ShaderWarmup.holds_play(), and before the load has begun whether a pass is going to come): a connect asked for meanwhile is remembered and made by itself; on a link already open nothing typed goes out. Never after a character has been in the game, and offline play never waits",
+   "stage": "game runtime",
+   "owner": "src/runtime/app/startup_watch.gd:holds_link",
+   "record": "",
+   "readers": [
+    "src/runtime/features/contexts.gd",
+    "src/runtime/app/session_controller.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/link_waits_smoke.gd",
+    "tests/test_entry_gate_contract.py"
+   ],
+   "drawn_check": "tests/link_waits_smoke.gd (the start window's words while the connection waits, and the line in the text output)",
+   "ticket": "PERF.18",
    "state": "settled"
   },
   {

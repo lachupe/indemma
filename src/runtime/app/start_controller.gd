@@ -59,7 +59,6 @@ var _last_game: String = ""
 func _init(explorer_ports: Contexts) -> void:
 	ports = explorer_ports
 
-## Makes the window and the probe, and listens to the link; once. The window stays hidden until open_start().
 func setup() -> void:
 	if _wired:
 		return
@@ -73,12 +72,9 @@ func setup() -> void:
 	screen.cancel_pressed.connect(cancel)
 	screen.exit_pressed.connect(func() -> void: ports.ui.hud.menu.registry.run(&"game.quit"))
 	screen.link_chosen.connect(choose_link)
-	# The login window and the character select wait behind it while the choices stand.
 	screen.visibility_changed.connect(session_controller.update_account_hold)
-	# One statement of the link on the screen (FIX.471): the top line is hidden while a start window stands.
 	screen.visibility_changed.connect(hide_link_line)
 	screen.visibility_changed.connect(uncover)
-	# Play offline's list of the stored profiles (step 4).
 	offline_screen = OfflineScreen.new()
 	ports.ui.hud.add_popup(offline_screen)
 	WindowPlace.lift(offline_screen, MapGate.CHARACTER_LIFT)
@@ -93,10 +89,10 @@ func setup() -> void:
 		account.offline_requested.connect(offline_from_account)
 		account.log_out_requested.connect(log_out)
 	probe = MmapperProbe.new()
-	# A test run never knocks at the port of an MMapper that may be the player's own.
 	probe.enabled = ports.persist()
 	ports.ui.add_node(probe)
 	probe.probed.connect(on_probed)
+	session_controller.held_connect_cancelled.connect(cancel)
 	ports.session.lifecycle.on_link_state(SessionLifecycle.Stage.WATCHERS, on_link_state)
 	ports.session.lifecycle.on_session_state(SessionLifecycle.Stage.WATCHERS, on_session_state)
 	log_off = LogOffController.new(ports)
@@ -146,6 +142,9 @@ func blocking() -> bool:
 	return (screen != null and screen.visible) or (offline_screen != null and offline_screen.visible) \
 		or (guide != null and guide.walking())
 
+func link_wanted() -> bool:
+	return ports.session.link.state != "disconnected" or session_controller.connect_held()
+
 func open_start(why: String = "") -> void:
 	setup()
 	follow_loading()
@@ -156,7 +155,7 @@ func open_start(why: String = "") -> void:
 		editor.set_enabled(false)
 	ports.ui.end_peek()
 	ports.ui.viewport().gui_release_focus()
-	if ports.session.link.state != "disconnected":
+	if link_wanted():
 		phase = "connecting"
 		sync_map()
 		screen.visible = true
@@ -228,11 +227,10 @@ func on_probed(ready: bool) -> void:
 	else:
 		screen.say_notice("MMapper did not answer: start it, then Play online again.")
 
-## Log in: connects to MMapper where it is there (looking first where that is not known yet).
 func log_in() -> void:
 	if phase != "choose" or not blocking():
 		return
-	if ports.session.link.state != "disconnected":
+	if link_wanted():
 		phase = "connecting"
 		sync_map()
 		screen.show_connecting(connecting_words())
@@ -249,24 +247,26 @@ func connect_now() -> void:
 	_mume_seen = false
 	screen.show_connecting(connecting_words())
 	session_controller.open_link()
+	if session_controller.connect_held():
+		screen.show_connecting(connecting_words())
 
-## Cancel while connecting: the link is closed (MMapper drops MUME with it) and the choices come back.
 func cancel() -> void:
 	if phase != "connecting":
 		return
 	phase = "choose"
 	sync_map()
 	_connect_after_probe = false
+	session_controller.drop_held_connect()
 	ports.session.link.close()
 	screen.open()
 	look_for_mmapper()
 
-## Play offline: the profiles to play, and free travel; nothing goes to MMapper or MUME.
 func play_offline() -> void:
 	if phase != "choose":
 		return
 	phase = "offline_list"
 	_connect_after_probe = false
+	session_controller.drop_held_connect()
 	probe.stop()
 	screen.close()
 	offline_screen.bind(ports.session.profiles(), ports.session.race_table() as ProfileRaces)
@@ -354,9 +354,9 @@ func sync_map() -> void:
 	if ports != null and ports.ui != null and ports.ui.hud != null:
 		ports.ui.hud.gate.set_in_game(in_game, phase in ["offline", "offline_list"])
 
-## The connecting phase's words for the link as it stands.
 func connecting_words() -> String:
-	# The embedded core is in the game: the wait is MUME's (CoreTransport).
+	if session_controller.connect_held():
+		return SessionController.LINK_WAIT
 	var peer: String = ports.session.link.current_transport().peer_name()
 	match ports.session.link.state:
 		"connecting":
@@ -394,12 +394,11 @@ func on_link_state(state: String) -> void:
 ## available reconnect or offline route).
 const WAY_BACK: String = "Play online to connect again, or Play offline."
 
-## After a disconnect, the start window (Log in or Play offline), with why. MUME gone with MMapper still there: the
-## link is closed too, so that the next Log in takes MMapper's session anew and MMapper connects to MUME again.
 func back_to_start(why: String) -> void:
 	phase = "closing"
 	_mume_seen = false
 	_last_game = ""
+	session_controller.drop_held_connect()
 	if ports.session.link.state != "disconnected":
 		ports.session.link.close()
 	open_start(("%s %s" % [why, WAY_BACK]) if not why.is_empty() else WAY_BACK)

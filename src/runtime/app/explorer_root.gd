@@ -184,6 +184,7 @@ static func wire_controllers(explorer: MapExplorer) -> void:
 	var session: Contexts.SessionContext = explorer.contexts.session
 	session.host_link = func() -> MumeLink: return explorer.link
 	session.host_auto_connect = func() -> bool: return explorer.auto_connect
+	session.host_link_held = explorer.startup_watch.holds_link
 	session.host_set_game_away = func(why: String) -> void: explorer.game_away = why
 	session.host_set_last_position = func(payload: Dictionary) -> void: explorer.last_remote_position = payload
 	session.host_set_remote_echo = func(on: bool) -> void: explorer.remote_echo = on
@@ -237,6 +238,7 @@ static func wire_controllers(explorer: MapExplorer) -> void:
 	explorer.commands.scripts.visited = func() -> bool: return explorer.inspector_attach.visiting() or explorer.client_port.speaking
 	explorer.client_port.submit = explorer.session_controller.submit_typed
 	explorer.client_port.echoes = explorer.contexts.session.remote_echo
+	explorer.client_port.waits = explorer.session_controller.link_wait_words
 	explorer.client_port.said.connect(func(text: String, bad: bool) -> void: explorer.console.write_notice(text, "#ef2929" if bad else ""))
 	explorer.console.shown.connect(explorer.client_port.hear)
 	explorer.console.line_shown.connect(explorer.client_port.hear_own)

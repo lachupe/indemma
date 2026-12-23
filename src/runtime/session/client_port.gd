@@ -15,6 +15,7 @@ const TLS_HELLO: int = 22
 
 var submit: Callable
 var echoes: Callable
+var waits: Callable
 var on: bool = false
 var port: int = DEFAULT_PORT
 var problem: String = ""
@@ -118,6 +119,9 @@ func welcome(caller: StreamPeerTCP) -> void:
 	_line_open = false
 	outgoing.append_array(TelnetLines.offer())
 	outgoing.append_array(telnet.written(HELLO))
+	var wait: String = str(waits.call()) if waits.is_valid() else ""
+	if not wait.is_empty():
+		outgoing.append_array(telnet.written(wait + "\n"))
 	changed.emit()
 
 func tell_echo() -> void:

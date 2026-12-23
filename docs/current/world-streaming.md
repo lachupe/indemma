@@ -417,6 +417,11 @@ Share just the relevant diagnostic lines, since other parts of a player log may 
   nothing: every kind goes to the tail and the world is built at once (ADR 0242). A tail that grows the shader cache
   deletes the stamp. Online Play waits for `ShaderWarmup.done()` through `MapContext.world_ready()` (ADR 0209 item 3);
   offline never waits.
+- For now the connection to MUME itself waits for the shaders (ADR 0539, PERF.18). `StartupWatch.holds_link()` decides:
+  `ShaderWarmup.holds_play()`, and before the load has begun whether a pass is going to come. A start proven warm, the
+  warm-up off, a pass that ended or gave up, and a session in which a character has been in the game do not hold.
+  `SessionController.open_link()` is the one place that asks; it remembers the connect and `watch_held_connect()` makes
+  it (`tests/link_waits_smoke.gd`).
 - `wanted()`: never headless or on Compatibility. `--warm-up=on|off` wins for that run, then the launcher's
   Shader warm-up row (on by default). Nothing else turns it off (ADR 0536).
 - An Intel adapter defaults to `--warm-hold=hidden` and a pipeline-cache chunk of `INTEL_CHUNK_MB` = 64. Other

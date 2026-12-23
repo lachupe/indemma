@@ -411,6 +411,7 @@ func _ready() -> void:
 	FrameBudget.end(&"boot.ui")
 	FrameBudget.begin(&"boot.link")
 	session_controller.setup_link()
+	lifecycle.on_session_state(SessionLifecycle.Stage.CONTROL, startup_watch.note_session)
 	FrameBudget.end(&"boot.link")
 	editor.bind_contexts(contexts)
 	editor.recovery_path = OverlayEditor.RECOVERY if persist_settings else ""
@@ -443,6 +444,7 @@ func _ready() -> void:
 		elif MapSeed.is_seed(map_path):
 			startup_watch.begin_load(map_path, overlay_path)
 		else:
+			startup_watch.no_load()
 			contexts.ui.tell("Map not found. Type #loadmap to choose a map folder.")
 	FrameBudget.begin(&"boot.profiles")
 	profiles_controller.start_profiles()
@@ -878,6 +880,7 @@ func process_frame_work(delta: float) -> void:
 		worker = null
 		startup_watch.finish_load(result)
 	startup_watch.watch_startup()
+	session_controller.watch_held_connect()
 	walker.fit_to_room(delta)
 	FrameBudget.begin(&"explorer.camera")
 	input_controller.watch_holds()
