@@ -19,7 +19,7 @@ import os
 import sys
 
 from bake.inputs import readings_sides, spaces
-from bake.layout_py import map_catalogue, overlay_load, room_positions, rule_settings, space_rules_load
+from bake.layout_py import layout_found, map_catalogue, overlay_check, overlay_load, room_positions, rule_settings, space_rules_load
 from bake.shared import found_layer, paths
 from bake.shared.common import PROJECT
 
@@ -54,11 +54,23 @@ def current_stamps(map_path, project=PROJECT, layer_paths=None):
             "layout_inputs": room_positions.inputs_fingerprint(data)}
 
 
+def format_error(found):
+    """Why this code does not read the parsed found layer `found` by its header's format number, "" where it does."""
+    header = found.get("found")
+    form = header.get("format", layout_found.FORMAT) if isinstance(header, dict) else layout_found.FORMAT
+    if overlay_check.finite_number(form) and int(form) <= layout_found.FORMAT:
+        return ""
+    return "Found layer format %s is newer than %d" % (form, layout_found.FORMAT)
+
+
 def check_found(found_path, current):
     try:
         found = found_layer.load(found_path, part=found_layer.document)
     except (OSError, ValueError) as error:
         raise StaleAuthoring("cannot read %s (%s); run tools/found_refresh.sh" % (found_path, error))
+    refused = format_error(found)
+    if refused:
+        raise StaleAuthoring("%s: %s; run tools/found_refresh.sh with this code, or bring the code up to date" % (found_path, refused))
     bake = spaces.found_read(found)["bake"]
     if not bake.get("spaces") and not bake.get("positions"):
         raise StaleAuthoring("%s has no `bake` section; run tools/found_refresh.sh" % found_path)

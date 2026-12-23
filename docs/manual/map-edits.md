@@ -154,7 +154,7 @@ files a ticket for the room viewed and `#goto ID` moves the view.
 ## Captures for a look
 
 Off screen only, and only when asked (AGENTS.md). The batch tool makes before and after captures itself. By hand:
-`tools/geo.gd ... render --view=NAME [--out=PATH]` (needs `xvfb-run`, refuses without it, prints the PNG path). Keep
+`tools/geo.gd ... render --view=NAME [--out=PATH]` (needs `Xvfb`, refuses without it, prints the PNG path). Keep
 pictures in `../storage/`, never the repo.
 
 ## The layout editor (FEAT.562)

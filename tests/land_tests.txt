@@ -23,6 +23,7 @@ test_quick_gate_cache.py        gates
 test_quick_gate_gate.py         gates
 test_quick_gate_verifier.py     gates
 test_hud_style_contract.py      gd
+test_static_lambda_connect.py   gd
 test_found_gd_outside_bake.py   gd,bake
 test_code_map.py                py
 test_no_shadowed_imports.py     py

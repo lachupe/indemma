@@ -93,12 +93,14 @@ func run() -> void:
 	await settle()
 	number = free_port()
 	check(not app.inspector.recording and app.inspector.record.entries.is_empty(), "nobody connected: nothing is recorded")
+	slow_frames_are_thinned()
 	app.client_port.use(true, number)
 	check(await let_in(), "a client asks beside the text: %s" % [heard])
 	if not app.client_port.connected():
 		finish()
 		return
 	check(app.inspector.recording, "while it hears the flow, the record runs")
+	check(app.inspector.session_attached, "a connected client counts as attached: every slow frame is noted")
 
 	link.attached = true
 	link.set_state("connected")
@@ -209,6 +211,7 @@ func run() -> void:
 	app.client_port.use(false, number)
 	await settle()
 	check(not app.game_hands.own_client, "for that visit alone")
+	check(not app.inspector.session_attached, "and nobody is attached once the way in is closed")
 	registry.set_developer(true)
 	check(app.inspector.recording, "the developer options keep the record without a client")
 	registry.set_developer(false)
@@ -260,6 +263,27 @@ func commands_typed() -> void:
 	app.commands.run_typed("#drive set hud.hints.hold_seconds 9")
 	await settle(3)
 	check("\n".join(app.console.all_lines()).contains("needs Player scripts"), "a refusal is told")
+
+func slow_entries() -> Array:
+	return app.inspector.record.entries.filter(func(entry: Dictionary) -> bool: return entry["from"] == "frame")
+
+func slow_frames_are_thinned() -> void:
+	var inspector: Inspector = app.inspector
+	inspector.forget_slow_frame()
+	inspector.record.clear()
+	var from: int = Time.get_ticks_msec()
+	for made: Array in [[40000, 0], [900000, 300], [50000, 600]]:
+		var usec: int = made[0]
+		var after: int = made[1]
+		inspector.keep_slow_frame(usec, {"frame_usec": usec}, from + after)
+	inspector.tell_slow_frame(from + 900)
+	check(slow_entries().is_empty(), "with no session attached, nothing is noted within the second")
+	inspector.tell_slow_frame(from + 1000)
+	var noted: Array = slow_entries()
+	var said: String = JSON.stringify(noted)
+	check(noted.size() == 1 and said.contains("\"ms\":900") and said.contains("\"left_out\":2"),
+		"then the longest frame of the second, and how many were left out: %s" % said)
+	inspector.record.clear()
 
 func finish() -> void:
 	end_test(0)
