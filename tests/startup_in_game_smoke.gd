@@ -245,14 +245,40 @@ func run() -> void:
 			% [window, LoadingPanel.IN_PLAY_WIDTH, line])
 		check(WindowPlace.bottom_band() == 0.0 and is_equal_approx(WindowPlace.top_band(), line.end.y),
 			"%s: in play the line takes no band at the bottom and reports its foot at the top: %s, %s" % [window, WindowPlace.bottom_band(), WindowPlace.top_band()])
-		check(absf(line.get_center().x - root.get_visible_rect().size.x * 0.5) <= 2.0 or hud.shown_map().has_area(),
-			"%s: the line is centred unless the minimap pushes it aside: %s" % [window, line])
+		var slot: Rect2 = hud.loading_slot()
+		var centred: float = clampf((hud.screen.x - line.size.x) * 0.5, slot.position.x, slot.end.x - line.size.x)
+		check(absf(line.position.x - centred) <= 1.0, "%s: the line is centred in its slot: %s, slot %s" % [window, line, slot])
 		check(line.position.y >= hud.top_status.get_rect().end.y and line.position.y <= hud.top_status.get_rect().end.y + 2.0 * Hud.MARGIN,
 			"%s: the line stands right under the status strip: %s, strip %s" % [window, line, hud.top_status.get_rect()])
-		for part: Control in [hud.fight_row, hud.bars, hud.system, hud.stats, hud.console, hud.minimap, hud.frame, hud.info]:
+		for part: Control in [hud.fight_row, hud.bars, hud.system, hud.stats, hud.console, hud.minimap, hud.frame, hud.info, hud.menu_back]:
 			check(not part.is_visible_in_tree() or not line.intersects(part.get_global_rect()),
 				"%s: in play the line covers no panel, button or log line: %s over %s %s"
 				% [window, line, part.name, part.get_global_rect()])
+		check(not hud.group_rect().has_area() or not line.intersects(hud.group_rect()), "%s: the line covers no roster: %s over %s" % [window, line, hud.group_rect()])
+		if is_instance_valid(hud.unread_banner):
+			var banner: Control = hud.unread_banner
+			var banner_was: bool = banner.visible
+			banner.show()
+			hud.queue_layout()
+			await settle(2)
+			check(banner.get_global_rect().position.y >= line.end.y or not banner.get_global_rect().intersects(line),
+				"%s: the banner stands under the line while it shows: %s, %s" % [window, banner.get_global_rect(), line])
+			banner.visible = banner_was
+		hud.gate.apply_minimap_option(false)
+		await settle(2)
+		var open_slot: Rect2 = hud.loading_slot()
+		var open_line: Rect2 = line_panel.get_global_rect()
+		var open_centre: float = clampf((hud.screen.x - open_line.size.x) * 0.5, open_slot.position.x, open_slot.end.x - open_line.size.x)
+		check(absf(open_line.position.x - open_centre) <= 1.0, "%s: with the minimap hidden the line is centred in its slot: %s, slot %s" % [window, open_line, open_slot])
+		hud.gate.apply_minimap_option(true)
+		await settle(2)
+		var view_was: String = hud.view_mode
+		hud.set_view_mode("transcript", false)
+		await settle(3)
+		check(hud.console.get_global_rect().position.y >= line_panel.get_global_rect().end.y,
+			"%s: in transcript mode the log starts under the line: %s, line %s" % [window, hud.console.get_global_rect(), line_panel.get_global_rect()])
+		hud.set_view_mode(view_was, false)
+		await settle(2)
 		check(line.position.x >= 0.0 and line.end.x <= root.get_visible_rect().size.x, "%s: the line fits the width: %s" % [window, line])
 		var map: Rect2 = hud.shown_map()
 		check(map.has_area(), "%s: the minimap shows" % window)

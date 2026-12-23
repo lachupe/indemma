@@ -388,6 +388,7 @@ func place() -> void:
 		WindowPlace.set_top_band(top_edge)
 		if board != null:
 			board.windows.place_all.call_deferred()
+			board.queue_layout()
 	if details.visible:
 		details.reset_size()
 		_details_size = _details_size.max(details.get_combined_minimum_size())
