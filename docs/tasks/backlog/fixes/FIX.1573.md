@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "House kit"
 verification: {"scenario": "117087 looking north shows 117659 with a whole plank front and a grassy hill over and beside it"}
 topic_plan: "self"
 fast_check: "structure_dial_smoke"
 deep_check: "picture check in the next capture round"
+implementers: ["1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "House kit"]
+stage: "in-progress"
+branch: "fix/roofs-1572-1223"
+worktree: "mume3d-roofs-1572"
+assignment: {"session": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "name": "House kit", "machine": "archalpha", "worktree": "mume3d-roofs-1572", "branch": "fix/roofs-1572-1223", "started": "2026-12-23T16:48:58Z"}
 ---
 
 # FIX.1573 — Bree 117659, the hobbit home north of the park: its turf hill is plain green sheets that cut through the plank front (117087 north)
