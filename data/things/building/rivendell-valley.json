@@ -85,6 +85,10 @@
    "file": "model.glb",
    "job": "keep/hi3d/rivendell-valley/v21-views3",
    "md5": "ce9005d2dfa27fdb86d70986e883a7b9",
+   "retired": {
+    "when": "2026-11-29",
+    "why": "the valley model was retired (ADR 0171)"
+   },
    "verdict": "candidate",
    "when": "2026-10-30",
    "why": "Hi3D v2.1 fast, three views: the briefed layout holds (the house on the north bank, one bridge west of it, the falls at the east end, rapids west); soft, blobby detail, the south wall's zigzag path lost, a red smear at the bridge's foot, a deep rock body (1.87 x 0.97 x 0.91) with cliffs all round. The best fit so far for the map icon: the layout reads from above."
@@ -129,13 +133,13 @@
    "file": "model.glb",
    "job": "keep/hi3d/rivendell-valley/v21-views3-remesh40k-squared",
    "md5": "5dc46ae067163dbd54d52eebefcc41e2",
-   "verdict": "candidate",
-   "when": "2026-10-30",
-   "why": "The oval remesh left the rectangular hole's corners open; squared, at model_scale 1.1 (a portal's model honours model_scale since 5ef359962) it fills the hole: no open corner, no fringe, no plinth (storage/captures/rivendell-icon-2026-10-29/valley-5).",
    "retired": {
     "when": "2026-12-16",
     "why": "removed from the library pack town/hi3d, the user, 2026-12-16: \"Oh, replace it, asap.\"; \"codex is out, render the image using meshy\"; \"Oh, do we even use the model?? Because we replaced it with something self built\"; \"There is another one, of rivendell, get rid of both of them, if they are even loaded\" (FEAT.651); retired as Rivendell's look on 2026-11-29 (ADR 0171); the installed files are kept in keep/hi3d/rivendell-valley/installed-town-hi3d"
-   }
+   },
+   "verdict": "candidate",
+   "when": "2026-10-30",
+   "why": "The oval remesh left the rectangular hole's corners open; squared, at model_scale 1.1 (a portal's model honours model_scale since 5ef359962) it fills the hole: no open corner, no fringe, no plinth (storage/captures/rivendell-icon-2026-10-29/valley-5)."
   }
  ],
  "pictures": [

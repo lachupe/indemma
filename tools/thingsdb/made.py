@@ -422,7 +422,7 @@ def state_of(entry, uses):
     if entry["files"]:
         return "installed"
     rows = [row for _tid, row in entry["rows"]]
-    if "/rejected/" in entry["source"] or entry["models"] == 0 or (rows and all(r.get("verdict") in ("rejected", "deleted") for r in rows)):
+    if "/rejected/" in entry["source"] or entry["models"] == 0 or (rows and all(r.get("retired") or str(r.get("verdict")).startswith(("rejected", "deleted")) for r in rows)):
         return "rejected"
     if any(r.get("take_of") for r in rows) or entry["replaced"]:
         return "earlier"

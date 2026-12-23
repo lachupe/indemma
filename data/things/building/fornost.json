@@ -20,8 +20,8 @@
    "picture": "inventory-1223/fornost-v30-2to1",
    "shows": "rectangular diorama tile of a ruined walled town with towers and keep (Fornost)",
    "source": "hi3d/fornost-v30-2to1",
-   "verdict": "candidate",
-   "why": "original of worktree Fornost_Tile_Full.glb (identical); ragged white edges round the base; good model but not in the game: Fornost tile rejected and retired by the user (data/things/building/fornost-tile.json)"
+   "verdict": "rejected",
+   "why": "Fornost tile, retired by the user (data/things/building/fornost-tile.json): \"It looks real crappy\", \"does not look like it has proper size\""
   },
   {
    "judged_by": "render",

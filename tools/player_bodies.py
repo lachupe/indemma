@@ -54,8 +54,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, os.path.dirname(HERE))
 sys.path.insert(0, HERE)
-from bake.shared import paths as store_paths  # noqa: E402
 from thingsdb import core  # noqa: E402
+
+from bake.shared import paths as store_paths  # noqa: E402
 
 PLAN = os.path.join(ROOT, "data", "players", "body-plan.json")
 AVATARS = os.path.join(ROOT, "assets", "ui", "avatars")

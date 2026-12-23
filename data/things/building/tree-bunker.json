@@ -20,12 +20,12 @@
    "picture": "inventory-1223/kit-secret-tree-bunker",
    "shows": "mound with a great stump and roots over a ruined stone doorway, on a green base",
    "source": "meshy/kit-secret-tree-bunker",
-   "verdict": "candidate",
-   "why": "community download; not in the game: records say the Secret Tree Bunker diorama was dropped by the user"
+   "verdict": "rejected",
+   "why": "the Secret Tree Bunker diorama was dropped by the user"
   }
  ],
  "pictures": [],
  "prompts": [],
- "status": "modelled",
+ "status": "rejected",
  "subject": {}
 }

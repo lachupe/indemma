@@ -18,8 +18,8 @@
    "picture": "inventory-1223/vis612-07-drying-herbs-bundle",
    "shows": "wooden A-frame drying rack hung with bundles and garlic",
    "source": "meshy/vis612-07-drying-herbs-bundle",
-   "verdict": "candidate",
-   "why": "herbs read as paper bags; a rejected attempt per visuals-batch2.json (2 rejected drying-herbs takes)"
+   "verdict": "rejected",
+   "why": "herbs read as paper bags; a rejected attempt (visuals-batch2.json)"
   },
   {
    "deleted": "deleted 2026-12-23 by the user's word (\"Yes, all broken. Drop and delete all of them fully.\")",
@@ -39,6 +39,6 @@
  ],
  "pictures": [],
  "prompts": [],
- "status": "modelled",
+ "status": "rejected",
  "subject": {}
 }
