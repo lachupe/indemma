@@ -10,11 +10,12 @@ verification: {"scenario": "forest_filler_smoke is green on a quiet and on a bus
 topic_plan: "self"
 fast_check: "forest_filler_smoke"
 deep_check: "landing gate"
-implementers: ["aa51eeb8-df2a-4007-9068-aca6ad7669a9", "fix-1582-1594"]
 stage: "in-progress"
 branch: "fix/1582-1594-forest-filler-1223"
 worktree: "fix-1582-1594-8785ad"
 assignment: {"session": "aa51eeb8-df2a-4007-9068-aca6ad7669a9", "name": "fix-1582-1594", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "fix-1582-1594-8785ad", "branch": "fix/1582-1594-forest-filler-1223", "started": "2026-12-23T20:17:35Z"}
+implementers: ["aa51eeb8-df2a-4007-9068-aca6ad7669a9", "fix-1582-1594"]
+review: {"reviewer": "indemma-reviewer agent, fresh context, wrote none of it", "model": "opus", "day": "2026-12-23", "sha": "f56afa2fe25a", "verdict": "land", "check": ["forest_filler_smoke"], "source": "<storage>/topics/stabilize-1223/FIX.1582-1594-review.md", "topic": {}, "recorded_by": "aa51eeb8-df2a-4007-9068-aca6ad7669a9"}
 ---
 
 # FIX.1594 — forest_filler_smoke fails on a busy machine: its 1000 rounds run inside one shared frame budget
@@ -55,3 +56,14 @@ Blockers / unverified: <explicit, or none>
 ## Cause
 
 One fault with FIX.1582/1594. The 1000 rounds ran inside one frame; take_posed() takes chunks only within the frame's shared slice, so after it was spent the rest took nothing. Red logs of 2026-12-23: 373 and 414 of 503 layers, none that differs from the at-once build. The worker poses the same trees. The smoke now starts from a spent slice and waits over frames. Fix f56afa2fe2, test only. Found beside it: FIX.1606.
+
+## Independent review 2026-12-23 · f56afa2fe25a · indemma-reviewer agent, fresh context, wrote none of it
+
+- reviewer: indemma-reviewer agent, fresh context, wrote none of it
+- model: opus
+- day: 2026-12-23
+- sha: f56afa2fe25a
+- verdict: land
+- check: forest_filler_smoke
+- source: <storage>/topics/stabilize-1223/FIX.1582-1594-review.md
+- recorded_by: aa51eeb8-df2a-4007-9068-aca6ad7669a9
