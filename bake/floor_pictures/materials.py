@@ -27,11 +27,6 @@ def encode(c):
     return np.where(c <= 0.0031308, c * 12.92, 1.055 * np.maximum(c, 1e-9) ** (1 / 2.4) - 0.055)
 
 
-def decode(c):
-    c = np.asarray(c, float)
-    return np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4)
-
-
 def mean_colour(materials, name, ground_srgb):
     entry = materials[name]
     share = entry["base"]["ground"] + entry["tint"]["ground"]
@@ -41,9 +36,9 @@ def mean_colour(materials, name, ground_srgb):
 def flat_ground(materials, kind, linear_rgb):
     if kind == BED_KIND or kind == MARSH_KIND:
         return np.asarray(linear_rgb, float)
-    return decode(mean_colour(materials, GROUND_MATERIAL[kind], encode(linear_rgb)))
+    return mean_colour(materials, GROUND_MATERIAL[kind], encode(linear_rgb))
 
 
 def flat_road(materials, style):
     name = EARTH_ROAD if style is None or style < 2.5 else STONE_ROAD
-    return decode(mean_colour(materials, name, (0.0, 0.0, 0.0)))
+    return mean_colour(materials, name, (0.0, 0.0, 0.0))

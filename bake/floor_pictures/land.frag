@@ -795,11 +795,11 @@ void fragment() {
    float pass_style = pass == 0 ? style : partner_style; float pass_water = 0.0; own_ground_ = 0.0;
    float portion = passes < 2 ? 1.0 : pass == 0 ? 1.0 - partner_share : partner_share;
    vec3 factor = vec3(1.0); bool second = abs(pass_style - style_c_) > 0.25 && has_d_ > 0.5;
-   if (pass_style > 2.5 && floor_is_street()) own_ground_ = 1.0;
-   else if (pass_style <= 2.5) factor = track(p, pass_style, arm_width, across, nearest, ruts, ground, pixel, pass_water);
-   float real_ = portion * road * (1.0 - own_ground_); vec3 stuff = flat_[second ? 3 : 2];
+   bool street_ = pass_style > 2.5 && floor_is_street();
+   if (!street_ && pass_style <= 2.5) factor = track(p, pass_style, arm_width, across, nearest, ruts, ground, pixel, pass_water);
+   float real_ = street_ ? 0.0 : portion * road; vec3 stuff = flat_[second ? 3 : 2];
    road_g_ += real_; if (second) road_d_ += real_; standing_ += pass_water * real_;
-   lay_full_ += stuff * factor * real_; lay_bare_ += stuff * real_;
+   lay_full_ += mix(stuff * factor, ground, own_ground_) * real_; lay_bare_ += stuff * real_;
   }
  }
  /*out*/float t3_ = kq_.z * third_; float t4_ = kq_.w * fourth_; float ks_ = max(kq_.x + kq_.y + t3_ + t4_, 0.001); if (mode_ != 0) { t3_ = 0.0; t4_ = 0.0; }
