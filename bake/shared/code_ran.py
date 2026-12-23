@@ -339,7 +339,7 @@ def _use_tool():
 
 def _release_tool():
     with _TOOL_LOCK:
-        if _TOOL:
+        if _TOOL and not _STACK:
             monitoring = sys.monitoring
             monitoring.clear_tool_id(_TOOL[0])
             monitoring.free_tool_id(_TOOL[0])
@@ -396,10 +396,11 @@ class Run:
         self.begun = frozenset(frames)
         self.resumers = [_code_key(f.f_code) for f in frames if f.f_code.co_flags & GENERATING]
         _RESUMERS.update(self.resumers)
-        _STACK.append(self)
-        if self.filling:
-            _FILLS.append(self)
-        _use_tool()
+        with _TOOL_LOCK:
+            _STACK.append(self)
+            if self.filling:
+                _FILLS.append(self)
+            _use_tool()
         if self.callers:
             self._take_stack(frames[first:])
         return self
@@ -416,18 +417,19 @@ class Run:
 
     def __exit__(self, *exc):
         self.begun = frozenset()
-        if self in _STACK:
-            _STACK.remove(self)
-            if self in _FILLS:
-                _FILLS.remove(self)
-            _RESUMERS.subtract(self.resumers)
-            for key in self.resumers:
-                if key in _RESUMERS and _RESUMERS[key] <= 0:
-                    del _RESUMERS[key]
-            if _STACK:
-                _restart()
-            else:
-                _release_tool()
+        with _TOOL_LOCK:
+            if self in _STACK:
+                _STACK.remove(self)
+                if self in _FILLS:
+                    _FILLS.remove(self)
+                _RESUMERS.subtract(self.resumers)
+                for key in self.resumers:
+                    if key in _RESUMERS and _RESUMERS[key] <= 0:
+                        del _RESUMERS[key]
+                if _STACK:
+                    _restart()
+                else:
+                    _release_tool()
         if self.spool is not None:
             self._join_spool(final=True)
             os.remove(self.spool)
