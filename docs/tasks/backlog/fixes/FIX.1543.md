@@ -13,7 +13,7 @@ deep_check: "tests/architecture_smoke.gd"
 landed: "18281949d3a7 2026-12-23"
 landed_work: "18281949d3a7"
 implementers: ["Shader", "a0f3e61f-8aa3-52d3-afe6-f36ffda03312"]
-review: {"reviewer": "reviewer", "model": "claude-sonnet-5-5", "day": "2026-12-23", "sha": "18281949d3a7", "verdict": "land", "check": ["warm_kinds_smoke"], "remaining": "no play run with a real wall painting", "source": "/home/aza/mume/storage/topics/shaders-1221/landed-1223-review.md", "landed": "18281949d3a7 2026-12-23", "topic": {}, "recorded_by": "a0f3e61f-8aa3-52d3-afe6-f36ffda03312"}
+review: {"reviewer": "reviewer", "model": "sonnet", "day": "2026-12-23", "sha": "18281949d3a7", "verdict": "land", "check": ["warm_kinds_smoke"], "remaining": "no play run with a real wall painting", "source": "/home/aza/mume/storage/topics/shaders-1221/landed-1223-review.md", "landed": "18281949d3a7 2026-12-23", "topic": {}, "recorded_by": "a0f3e61f-8aa3-52d3-afe6-f36ffda03312"}
 stage: "live"
 stage_note: "Missing to close: the rest of the work: no play run with a real wall painting"
 ---
@@ -60,7 +60,7 @@ Fresh review 12-23 (Opus): LAND once warm_kinds_smoke is green; no defects. Bran
 ## Independent review 2026-12-23 · 18281949d3a7 · reviewer
 
 - reviewer: reviewer
-- model: claude-sonnet-5-5
+- model: sonnet
 - day: 2026-12-23
 - sha: 18281949d3a7
 - verdict: land

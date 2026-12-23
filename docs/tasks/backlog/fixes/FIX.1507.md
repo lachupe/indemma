@@ -15,7 +15,7 @@ landed_work: "18281949d3a7"
 proven: "5ac364e77a0f 2026-12-23 capture_console_smoke"
 proof_landing: "67258947f9f6 2026-12-23"
 implementers: ["Shader", "a0f3e61f-8aa3-52d3-afe6-f36ffda03312", "mume-14"]
-review: {"reviewer": "reviewer", "model": "claude-sonnet-5-5", "day": "2026-12-23", "sha": "18281949d3a7", "verdict": "land", "check": ["capture_console_smoke"], "source": "/home/aza/mume/storage/topics/shaders-1221/landed-1223-review.md", "landed": "67258947f9f6 2026-12-23", "topic": {}, "recorded_by": "a0f3e61f-8aa3-52d3-afe6-f36ffda03312"}
+review: {"reviewer": "reviewer", "model": "sonnet", "day": "2026-12-23", "sha": "18281949d3a7", "verdict": "land", "check": ["capture_console_smoke"], "source": "/home/aza/mume/storage/topics/shaders-1221/landed-1223-review.md", "landed": "67258947f9f6 2026-12-23", "topic": {}, "recorded_by": "a0f3e61f-8aa3-52d3-afe6-f36ffda03312"}
 closed: "2026-12-23"
 ---
 
@@ -65,7 +65,7 @@ Blockers / unverified: none
 ## Independent review 2026-12-23 · 18281949d3a7 · reviewer
 
 - reviewer: reviewer
-- model: claude-sonnet-5-5
+- model: sonnet
 - day: 2026-12-23
 - sha: 18281949d3a7
 - verdict: land

@@ -13,7 +13,7 @@ deep_check: "pinA and pinA2 with far land and sea after a camera move: every vie
 landed: "044298aaec36 2026-12-23"
 landed_work: "18281949d3a7"
 implementers: ["6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "Shader", "Shaders track", "a0f3e61f-8aa3-52d3-afe6-f36ffda03312"]
-review: {"reviewer": "reviewer", "model": "claude-sonnet-5-5", "day": "2026-12-23", "sha": "18281949d3a7", "verdict": "land", "check": ["test_land_bind.py"], "remaining": "ticket-1 captures pinA/pinA2 (capture_diff --threshold=0) and ticket-2 the user's look of the far sea", "source": "/home/aza/mume/storage/topics/shaders-1221/landed-1223-review.md", "landed": "044298aaec36 2026-12-23", "topic": {}, "recorded_by": "a0f3e61f-8aa3-52d3-afe6-f36ffda03312"}
+review: {"reviewer": "reviewer", "model": "sonnet", "day": "2026-12-23", "sha": "18281949d3a7", "verdict": "land", "check": ["test_land_bind.py"], "remaining": "ticket-1 captures pinA/pinA2 (capture_diff --threshold=0) and ticket-2 the user's look of the far sea", "source": "/home/aza/mume/storage/topics/shaders-1221/landed-1223-review.md", "landed": "044298aaec36 2026-12-23", "topic": {}, "recorded_by": "a0f3e61f-8aa3-52d3-afe6-f36ffda03312"}
 stage: "live"
 stage_note: "Missing to close: the rest of the work: ticket-1 captures pinA/pinA2 (capture_diff --threshold=0) and ticket-2 the user's look of the far sea \u00b7 planned: measurement \u00b7 two captures of one list on one commit with far land and sea in view after a camera move: every view max 0 or a scattered 1 step (tools/capture_diff.py --threshold=0)"
 ---
@@ -60,7 +60,7 @@ Blockers / unverified: why the far land has its own clock and not TIME (the land
 ## Independent review 2026-12-23 · 18281949d3a7 · reviewer
 
 - reviewer: reviewer
-- model: claude-sonnet-5-5
+- model: sonnet
 - day: 2026-12-23
 - sha: 18281949d3a7
 - verdict: land
