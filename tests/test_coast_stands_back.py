@@ -105,23 +105,31 @@ class StandBack(unittest.TestCase):
 
 
 class OpenSeaSide(unittest.TestCase):
-    def test_the_land_never_reaches_across_an_open_sea_side(self):
-        rooms, masks, surface, laid = made_up()
+    def setUp(self):
+        self.rooms, self.masks, self.surface, self.laid = made_up()
         for y in range(8, 16):
-            del rooms["w%d" % y]
-        beach = rooms["s10"]
-        land_blend.stand_back(rooms, set(), {"bridge"}, BOX, TEXELS, masks, surface, laid, [("s10", "west")])
-        sea = sea_of(masks)
-        own = texels_of(beach)
-        west = min(i for i, _ in own)
-        rows = sorted({j for _, j in own})
-        self.assertFalse(any(sea[j, i] for i, j in own))
-        for j in rows:
-            for i in range(west - TEXELS // 2, west):
-                self.assertTrue(sea[j, i])
-                self.assertEqual(surface[j * SIZE[0] + i], -2.0)
-        other = sorted({j for _, j in texels_of(rooms["s14"])})
-        self.assertFalse(any(sea[j, west - 1] for j in other[1:-1]))
+            del self.rooms["w%d" % y]
+        land_blend.stand_back(self.rooms, set(), {"bridge"}, BOX, TEXELS, self.masks, self.surface, self.laid, [("s10", "west")])
+        self.after, self.sea = np.array(self.masks[2]), sea_of(self.masks)
+        own = texels_of(self.rooms["s10"])
+        self.own, self.west = own, min(i for i, _ in own)
+        self.rows = sorted({j for _, j in own})
+
+    def test_the_sea_meets_an_open_sea_side_and_the_room_stays_land(self):
+        self.assertFalse(any(self.sea[j, i] for i, j in self.own))
+        for j in self.rows:
+            for i in range(self.west - TEXELS // 2, self.west):
+                self.assertTrue(self.sea[j, i])
+                self.assertEqual(self.surface[j * SIZE[0] + i], -2.0)
+
+    def test_the_cut_wanders_and_fades_past_the_sides_ends(self):
+        first = self.west - 1
+        self.assertGreater(len({int(self.after[j, first]) for j in self.rows}), 1)
+        for start, step in ((self.rows[0] - 1, -1), (self.rows[-1] + 1, 1)):
+            fade = [int(self.after[start + step * k, first]) for k in range(TEXELS)]
+            self.assertEqual(fade, sorted(fade, reverse=True))
+            self.assertTrue(0 < fade[0])
+            self.assertGreater(fade[0], fade[-1])
 
 
 class CaveMouthOnTheCoast(unittest.TestCase):

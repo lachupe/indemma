@@ -91,15 +91,15 @@ def listed_sides(rooms, open_sides):
     return out
 
 
-def past_side(x, y, rect, side, most):
-    """Whether the point (x, y), in cells, lies across the rect (west, south, width, height) from its `side`, between the side's ends and at
-    most `most` cells past it."""
+def side_offsets(x, y, rect, side):
+    """(out, beyond) of the point (x, y), in cells, from `side` of the rect (west, south, width, height): `out` how far across the side
+    (0 or less on the rect's side of its line), `beyond` how far past the side's ends along it (0 between them)."""
     west, south, width, height = rect[:4]
     if side in ("west", "east"):
         out, along, length = (west - x if side == "west" else x - west - width), y - south, height
     else:
         out, along, length = (y - south - height if side == "north" else south - y), x - west, width
-    return 0.0 < out <= most and 0.0 <= along <= length
+    return out, max(-along, along - length, 0.0)
 
 
 def side_distances(I, J, rect, side, box, fine):
