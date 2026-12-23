@@ -807,7 +807,7 @@
   },
   {
    "id": "props.prefab",
-   "sees": "each made-in-code prop (RoomObjectView kinds: signs, fingerposts, warnings, racks, bridges...) drawn as one merged mesh per material, vertex format and detail band, keyed by kind, appearance and the inputs its build read (variety in a fixed set of eight, turn, openings, whether a model was handed in); a handed model's mesh is a part of its own, shared as it is; a prefab with no live part is laid without building, live parts (fires, lights, labels, scripted or marked nodes) stay nodes; every made-in-code prop and every prop model mesh the world's items name, each bridge in its room's own look (PropLooks.bridge_look) and its deck model, made in the Loading step when the performance switch prepare_props is on, else built as before",
+   "sees": "each made-in-code prop (RoomObjectView kinds: signs, fingerposts, warnings, racks, bridges...) drawn as one merged mesh per material, vertex format and detail band, keyed by kind, appearance and the inputs its build read (variety in a fixed set of eight, turn, openings, whether a model was handed in); a handed model's mesh is a part of its own, shared as it is; a prefab with no live part is laid without building, live parts (fires, lights, labels, scripted or marked nodes) stay nodes; every made-in-code prop and every prop model mesh the world's items name, each bridge in its room's own look (PropLooks.bridge_look) and its deck model, with the flat heights their clearance is read from (FloorClear.tops), made in the Loading step when the performance switch prepare_props is on, else built as before",
    "stage": "game runtime",
    "owner": "src/runtime/bodies/prop_prefabs.gd:PropPrefabs",
    "record": "",
@@ -815,6 +815,7 @@
     "src/runtime/rooms/map_props.gd",
     "src/runtime/bodies/sign_kit.gd",
     "src/runtime/rooms/room_fill.gd",
+    "src/runtime/rooms/floor_clear.gd",
     "src/runtime/rooms/props_ahead.gd",
     "src/runtime/rooms/prop_looks.gd",
     "src/runtime/render/material_library.gd",
@@ -1018,6 +1019,25 @@
    "guards": [],
    "drawn_check": "tests/cliff_side_agreement_smoke.gd",
    "ticket": "FIX.798",
+   "state": "settled"
+  },
+  {
+   "id": "room.floor_source",
+   "sees": "which floor a built room stands on, the baked tile's or the one produced from its RoomFloor (a room by a building, or one whose tile no longer matches the map, the overlay or what the player knows), so that the faces prepared while loading are cut against the floor that is drawn",
+   "stage": "game runtime",
+   "owner": "src/runtime/rooms/room_tiles.gd:ground_row",
+   "record": "",
+   "readers": [
+    "src/runtime/rooms/map_terrain.gd",
+    "src/runtime/rooms/face_input.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/face_rows_smoke.gd"
+   ],
+   "drawn_check": "tests/face_rows_smoke.gd (every room by a building and every 61st other: a face prepared by RoomFill is the face worked out as the room is built)",
+   "ticket": "FIX.1550",
    "state": "settled"
   },
   {
@@ -4818,6 +4838,76 @@
    "state": "settled"
   },
   {
+   "id": "batch.scale",
+   "sees": "how large a batch's pieces (a MultiMesh: bushes, tufts, trees, stones, panes) stand against their own mesh, which Godot does not see when it picks their level of detail: every batch is born with its largest piece's scale, so a bush drawn twenty times its file's size changes shape at the size it is seen at",
+   "stage": "game runtime",
+   "owner": "src/runtime/render/draw_reach.gd:batch",
+   "record": "",
+   "readers": [
+    "src/runtime/render/far_levels.gd",
+    "src/runtime/rooms/terrain_dressing.gd",
+    "src/runtime/rooms/room_windows.gd",
+    "src/runtime/rooms/model_windows.gd",
+    "src/runtime/houses/house_kit_crown.gd",
+    "src/runtime/world/chimney_depths.gd",
+    "src/runtime/world/place_envelope.gd",
+    "src/runtime/rooms/dressing_job.gd",
+    "src/runtime/rooms/barrier_batch.gd",
+    "src/runtime/rooms/band_kit.gd",
+    "src/runtime/rooms/room_marks.gd",
+    "src/runtime/rooms/wood_crowns.gd",
+    "src/runtime/world/cover_clutter.gd",
+    "src/runtime/world/surround_cover.gd",
+    "src/runtime/world/map_filler.gd",
+    "src/runtime/world/side_draw.gd",
+    "src/runtime/world/side_kit_draw.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\\bMultiMeshInstance3D\\.new\\b",
+     "paths": [
+      "src/*"
+     ],
+     "allow": [
+      "src/runtime/render/draw_reach.gd"
+     ],
+     "known": [],
+     "removed_by": "FIX.1502",
+     "sample": [
+      "var batch := MultiMeshInstance3D.new()"
+     ]
+    },
+    {
+     "pattern": "DrawReach\\.batch\\(.*,\\s*[0-9.]+\\s*\\)",
+     "paths": [
+      "src/*"
+     ],
+     "allow": [
+      "src/runtime/bodies/social_billboard.gd",
+      "src/runtime/render/map_lighting.gd",
+      "src/runtime/rooms/bridge_abutment.gd",
+      "src/runtime/rooms/terrain_dressing.gd",
+      "src/runtime/world/instance_surround.gd",
+      "src/runtime/world/map_horizon.gd",
+      "src/runtime/world/place_cover.gd",
+      "src/runtime/world/window_guides.gd"
+     ],
+     "known": [],
+     "removed_by": "FIX.1502",
+     "sample": [
+      "var batch: MultiMeshInstance3D = DrawReach.batch(instances, 1.0)"
+     ]
+    }
+   ],
+   "guards": [
+    "tests/far_levels_smoke.gd"
+   ],
+   "drawn_check": "tests/far_levels_smoke.gd check_batches() (the ground cover's and the surround's batches carry the scale of their largest piece, once, and so does a tree's shadow twin)",
+   "ticket": "FIX.1502",
+   "state": "settled"
+  },
+  {
    "id": "mesh.levels",
    "sees": "which drawn meshes carry lighter levels for the distance (Godot's levels of detail, FarLevels' vertex clustering): every mesh made of a model file, as the memo hands it out (of(), keep(), derived(), adopt(), and a worker's own hand-over through leveled()), a copy keeping its source's levels (GpuReadback.copy()) or getting its own (a turned, mirrored or stretched one); never at the cost of a GPU read back (GpuReadback.at_hand()), never for a stand-in. What has none, and why, is FarLevels.WITHOUT, told for a mesh by FarLevels.without()",
    "stage": "game runtime",
@@ -7946,13 +8036,14 @@
   },
   {
    "id": "render.play_compiles",
-   "sees": "which pipeline compiles after the start are escapes the warm-up missed: every DRAW one, and a SURFACE rise after the warm-up's pass (while it runs, its own; a piece the first-draw guard holds excuses one only once that guard exists, PERF.18 step 1b-ii), each paired with its frame's length by FrameBudget.long_frame_usec (a freeze in a long frame, a warn in a short one); CANVAS ones counted, MESH ones left out; logged and tallied in play, red in the tours, and a Forward+ or Mobile tour whose counter never ran is red as unmeasured (PERF.18)",
+   "sees": "which pipeline compiles after the start are escapes the warm-up missed: every DRAW one, and a SURFACE rise after the warm-up's pass (while it runs, its own; a piece the first-draw guard holds excuses one only once that guard exists, PERF.18 step 1b-ii), each paired with its frame's length by FrameBudget.long_frame_usec (a freeze in a long frame, a warn in a short one); CANVAS ones counted, MESH ones left out; logged and tallied in play, red in the tours; counted from the first view shown on every start with a RenderingDevice, a skipped warm-up included (nothing explains its compiles), and a Forward+ or Mobile tour whose counter never ran is red as unmeasured (PERF.18)",
    "stage": "game runtime",
    "owner": "src/runtime/render/warm_play_count.gd:escapes_of",
    "record": "the log's 'compiled in play' lines, FrameBudget tallies play_draw, play_surface, play_canvas, and the tour's TOUR_WARM line",
    "readers": [
     "src/runtime/render/shader_warmup.gd",
     "tools/perf_tour.gd",
+    "tools/lib/surface_rises.gd",
     "tools/perf_tour.py"
    ],
    "mirrors": [],
@@ -7961,7 +8052,7 @@
     "tests/warm_counter_smoke.gd",
     "tests/test_perf_tour.py"
    ],
-   "drawn_check": "tests/warm_counter_smoke.gd (the first view shown starts the counter; each frame of the warm-up reads the running counter (a planted rise through process_frame_work); a planted DRAW compile after the start counted and logged, even while the warm-up runs; a SURFACE rise while the warm-up runs not counted, after it counted as a freeze or a warn by the frame's length); tests/test_perf_tour.py (DRAW red in every tour; long SURFACE after the warm-up and drawn but not held red in the warm-cache tour; a Forward+ or Mobile tour with no running counter red, a Compatibility one said unmeasured); the counts themselves on a GPU in the tours",
+   "drawn_check": "tests/warm_counter_smoke.gd (the first view shown starts the counter, with the warm-up skipped too, never without a RenderingDevice; each frame of the warm-up reads the running counter (a planted rise through process_frame_work); a planted DRAW compile after the start counted and logged, even while the warm-up runs; a SURFACE rise while the warm-up runs not counted, after it counted as a freeze or a warn by the frame's length; the tour's --rises lays a planted rise on a piece that came complete, on one given its mesh later, on both or on neither, tells a kind that came without a rise, marks the frame that held its look, and its walk waits for the warm-up, the cache's save and the start); tests/test_perf_tour.py (DRAW red in every tour; long SURFACE after the warm-up and drawn but not held red in the warm-cache tour; a Forward+ or Mobile tour with no running counter red, a Compatibility one said unmeasured); the counts themselves on a GPU in the tours",
    "ticket": "PERF.18",
    "state": "open"
   },
@@ -7980,7 +8071,7 @@
    "guards": [
     "tests/warm_counter_smoke.gd"
    ],
-   "drawn_check": "tests/warm_counter_smoke.gd (the canvas list covers every canvas_item shader, on the tree and on a planted one, and a list that leaves one out is caught; the sticky views' settings); whether the bits are set before the pass needs a Mobile GPU",
+   "drawn_check": "tests/warm_counter_smoke.gd (the canvas list covers every canvas_item shader, on the tree and on a planted one, and a list that leaves one out is caught; the sticky views' settings); whether the bits are set before the first kind needs a Mobile GPU",
    "ticket": "PERF.18",
    "state": "open"
   },
@@ -8365,6 +8456,24 @@
    ],
    "drawn_check": "tests/kit_load_smoke.gd kept_models_never_released() (a kept model survives the sweep and release(); the released count names only the model not kept; a replaced window keeps it), reads_after_ready_counted() (a read after the step is counted once a file, a kept one is not), late_reads_watched() (a file read past KitLoad after the step is counted once and reaches the startup monitor), reader_reopened_for_a_session() (a closed reader reads again after open()), rig_pool_reads_through_kit_load() (the pool's body read is KitLoad's, close() takes no main-loop turn, a missing file is given up at once and an unarriving one after LOAD_FRAMES), reads_beside_a_busy_pool() (a model read finishes while every low-priority pool lane is busy, FIX.1196); tests/test_perf_tour.py (a tour that read models after Play fails)",
    "ticket": "PERF.127",
+   "state": "settled"
+  },
+  {
+   "id": "side.tiles_kept",
+   "sees": "how long the wall tiles and the cave shell of a frame stay built: while the frame is drawn or the frame cache holds any storey of it; a release of one storey takes nothing from the frame the body is in, so walls are not made again under the body",
+   "stage": "game runtime",
+   "owner": "src/runtime/world/side_draw.gd:drop_unkept",
+   "record": "",
+   "readers": [
+    "src/runtime/world/cave_shell_draw.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/side_release_smoke.gd"
+   ],
+   "drawn_check": "tests/side_release_smoke.gd (another storey let go, or every storey, while the frame is drawn: the tiles stay the same nodes; left, they stay until the last storey goes)",
+   "ticket": "PERF.205",
    "state": "settled"
   },
   {
@@ -14904,10 +15013,10 @@
    "sees": "how palette-shaded buildings, roofs, walls and props derive per-material PBR roughness, specular, metallic and exposed rain wetness without extra texture samplers",
    "stage": "runtime: materials",
    "owner": "src/runtime/ground/palette.gd:shade",
-   "record": "ShaderMaterial base_roughness and base_metallic uniforms consumed by palette_pbr() in palette.gdshaderinc",
+   "record": "ShaderMaterial base_roughness and base_metallic uniforms consumed by palette_pbr() in palette.gdshaderinc; its gloss grain fades out by pixel size (gloss_grain()) and is a constant with Graphics > Fine ground off, as the Minimum and Laptop presets have it (the shader global ground_fine, GraphicsSettings.hand_ground_fine())",
    "readers": [
     "src/runtime/world/shaders/palette.gdshaderinc",
-    "src/runtime/world/shaders/palette.gdshader",
+    "src/runtime/world/shaders/palette_opaque.gdshaderinc",
     "src/runtime/world/shaders/palette_both.gdshader"
    ],
    "mirrors": [],
@@ -15544,7 +15653,8 @@
     "src/runtime/render/shader_warmup.gd",
     "src/runtime/render/water_shaders.gd",
     "src/runtime/app/startup_watch.gd",
-    "src/runtime/world/world_terrain.gd"
+    "src/runtime/world/world_terrain.gd",
+    "tools/lib/capture_events.gd"
    ],
    "mirrors": [],
    "forbid": [
@@ -16996,6 +17106,23 @@
    "state": "settled"
   },
   {
+   "id": "shape.round_segments",
+   "state": "settled",
+   "ticket": "PERF.210",
+   "sees": "how smooth a round shape built in code is (balls, rings, capsules, cylinders)",
+   "stage": "the game draws",
+   "owner": "src/runtime/render/shape_library.gd:round_segments",
+   "record": "",
+   "readers": [],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/round_segments_smoke.gd",
+    "tests/architecture_smoke.gd"
+   ],
+   "drawn_check": "tests/round_segments_smoke.gd"
+  },
+  {
    "id": "water.slab",
    "sees": "a house whose floor is a slab over a place's river: its floor is not the land under it, and its way down opens on dry ground",
    "stage": "3 bake Python",
@@ -17041,6 +17168,37 @@
    "drawn_check": "tests/side_draw_smoke.gd check_concealed_frames (a hidden way's frame is posed in its own layer tagged to the way and shows only from the room that may see it while unfound, from every room found or with Discovery off); tests/test_face_cover.py TheConcealedFramesTag (the bake tags only a frame of a covered secret face to its showing room)",
    "ticket": "FIX.1519",
    "state": "open"
+  },
+  {
+   "id": "land.producer_clock",
+   "sees": "the clock the land producer draws the sea, surf and mottle of the land's tiles with: the far harness's pin (LandTable.FAR_GLOBALS land_clock), the same in the bake's far tiles (bake/steps/far_tiles.gd) and the game's LandBake (LandBake.setup); no live clock, as each tile is drawn once and kept",
+   "stage": "world rendering",
+   "owner": "bake/surface/land_table.py:FAR_GLOBALS",
+   "record": "",
+   "readers": [
+    "src/shared/map/land_table.gd",
+    "src/shared/map/land_bind.gd",
+    "src/runtime/world/land_bake.gd",
+    "bake/steps/far_tiles.gd",
+    "src/shared/world/shaders/world_terrain_body.gdshaderinc"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "global_shader_parameter_set\\w*\\(\\s*[&^]?[\"']land_clock[\"']",
+     "allow": [
+      "src/shared/map/land_bind.gd"
+     ],
+     "known": [],
+     "removed_by": "FIX.1475 (LandBind.clock the one writer; tests/test_land_bind.py test_the_land_clock_is_only_ever_the_far_pin holds what it is given)"
+    }
+   ],
+   "guards": [
+    "tests/test_land_bind.py"
+   ],
+   "drawn_check": "tests/test_land_bind.py (test_the_land_clock_is_only_ever_the_far_pin: in src and tools no .gd names land_clock, LandBind.clock or land_bind.gd beside LandBind.clock(LandTable.FAR_GLOBALS' pin), none sets a shader global by a name not written out or through the project settings, and land_bind.gd names clock and land_clock once each, so the game's tiles are drawn on the clock the far tiles are baked with; test_the_producer_reads_no_clock_of_its_own: the producer reads no TIME)",
+   "ticket": "FIX.1475",
+   "state": "settled"
   }
  ],
  "mirror_phrases": {

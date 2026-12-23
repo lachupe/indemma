@@ -419,8 +419,16 @@ vec4 palette_albedo(vec2 uv) {
 		texel.a * tint.a);
 }
 
-void palette_pbr(inout vec3 albedo, vec3 world, vec3 face, out float out_roughness, out float out_specular, out float out_metallic) {
-	float grain = detail_noise(detail_point * 2.4) * 0.65 + detail_noise(detail_point * 6.7) * 0.35;
+float gloss_grain(bool fine) {
+	float share = 1.0 - smoothstep(0.03, 0.09, length(fwidth(detail_point)));
+	if (!fine || share <= 0.0) {
+		return 0.5;
+	}
+	return mix(0.5, detail_noise(detail_point * 2.4) * 0.65 + detail_noise(detail_point * 6.7) * 0.35, share);
+}
+
+void palette_pbr(inout vec3 albedo, vec3 world, vec3 face, bool fine, out float out_roughness, out float out_specular, out float out_metallic) {
+	float grain = gloss_grain(fine);
 	float luma = dot(albedo, vec3(0.2126, 0.7152, 0.0722));
 	float rough = min(base_roughness, 0.88);
 	float spec = 0.24;
