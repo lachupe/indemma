@@ -1,7 +1,7 @@
 ---
 id: "FIX.1386"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -10,10 +10,10 @@ verification: {"scenario": "Gathered berries and fruit draw plants, a grocer's g
 topic_plan: "self"
 fast_check: "The made-up case of the acceptance as a rule test"
 deep_check: "The ticket's rooms after the bake or in play"
-implementers: ["509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "Big Stabilization"]
 landed: "76766a4e4085 2026-12-22"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py or *_smoke that proves it) \u00b7 planned: scenario \u00b7 Gathered berries and fruit draw plants, a grocer's goods draw crates"
+implementers: ["509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "Big Stabilization"]
+review: {"reviewer": "Stabilize evidence review, Sonnet worker list 02", "model": "Claude Sonnet", "day": "2026-12-23", "sha": "53801977dd", "verdict": "land", "check": ["test_props_bake.py"], "source": "storage/topics/stabilize-1223/verdicts-02.md; the named tests ran green on 53801977dd on 2026-12-23", "landed": "76766a4e4085 2026-12-22", "topic": {}, "recorded_by": "unregistered"}
+closed: "2026-12-23"
 ---
 
 # FIX.1386 — Wild berries and fruit are drawn as a grocer's crates
@@ -74,3 +74,14 @@ Blockers / unverified: see the proof levels under Cause
 ## Handoff 2026-12-22
 
 Built on fix/1386-wild-berries-1222 @ dcd8ca20cb, not baked. Corrections: 113 rooms, not 108 (110 forage rows, two vegetation.crops, one crops prop); all read, none is a store. The registry sent every forage.fruit to a tree, so strawberries, grapes and inkberries needed a kind by their words. The reread's count is of piles of fruit, so count and amount go and only the place stays. Simulated on 999 rooms: 113 lose the crates, 5 more vineyard or garden rooms change to or gain vines. 6075 needs no hand row. 240 Python tests pass. Unproved: the bake and pictures of 6075, 10174, 108300, 10238.
+
+## Independent review 2026-12-23 · 53801977dd · Stabilize evidence review, Sonnet worker list 02
+
+- reviewer: Stabilize evidence review, Sonnet worker list 02
+- model: Claude Sonnet
+- day: 2026-12-23
+- sha: 53801977dd
+- verdict: land
+- check: test_props_bake.py
+- source: storage/topics/stabilize-1223/verdicts-02.md; the named tests ran green on 53801977dd on 2026-12-23
+- recorded_by: unregistered
