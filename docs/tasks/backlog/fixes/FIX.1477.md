@@ -1,7 +1,7 @@
 ---
 id: "FIX.1477"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -12,9 +12,9 @@ fast_check: "quiet_read_smoke"
 deep_check: "landing gate"
 landed: "40486f6a32d0 2026-12-23"
 landed_work: "40486f6a32d0"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 A hidden read that waited its turn is answered"
 implementers: ["144fc91b-325c-4a73-8b62-5aa2fdbf9f87", "FIX.1477, 1520: lost hidden reads, quaff and draw", "Laptop Stabilization"]
+review: {"reviewer": "independent Opus reviewer", "model": "opus", "day": "2026-12-23", "sha": "40486f6a32d0", "verdict": "land", "check": ["quiet_read_smoke"], "source": "storage/topics/stabilize-1223/review-1477-1520.md", "landed": "40486f6a32d0 2026-12-23", "topic": {}, "recorded_by": "unregistered"}
+closed: "2026-12-23"
 ---
 
 # FIX.1477 — A hidden read that waited its turn is refused by the core as not idle and lost, the player's Refresh skills too
@@ -80,3 +80,14 @@ Cause: the core takes a hidden read only when 500 ms have passed since the last 
 ## Note 2026-12-23
 
 Handed over in the bundle land/small-fixes-1223 @ cbf4099e53, gate 18 of 18 green (2026-12-23)
+
+## Independent review 2026-12-23 · 40486f6a32d0 · independent Opus reviewer
+
+- reviewer: independent Opus reviewer
+- model: opus
+- day: 2026-12-23
+- sha: 40486f6a32d0
+- verdict: land
+- check: quiet_read_smoke
+- source: storage/topics/stabilize-1223/review-1477-1520.md
+- recorded_by: unregistered
