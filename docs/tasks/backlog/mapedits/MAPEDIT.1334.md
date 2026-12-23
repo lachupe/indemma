@@ -5,14 +5,10 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "mapedit-1334"
+owner: "unassigned"
 request_id: "a62ac22efb6b429d71a1e038b5746d26"
 requested_at: "2026-12-01T21:08:33Z"
 implementers: ["41ed1198-5748-4c30-9b04-54f6f7580719", "mapedit-1334"]
-stage: "in-progress"
-branch: "claude/mapedit-1334-61ee70"
-worktree: "mapedit-1334-61ee70"
-assignment: {"session": "41ed1198-5748-4c30-9b04-54f6f7580719", "name": "mapedit-1334", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mapedit-1334-61ee70", "branch": "claude/mapedit-1334-61ee70", "started": "2026-12-23T18:58:02Z"}
 ---
 
 # MAPEDIT.1334 — idea for this rock - just render an actual huge rock and place it in the north east corner of the ro
