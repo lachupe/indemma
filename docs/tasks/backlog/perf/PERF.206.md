@@ -149,3 +149,7 @@ HANDOFF 2026-12-23, checkpoint by Claude fixer PERF.206 (job outgrew a small 'te
 ## Note 2026-12-23
 
 2026-12-23 slice 2 (pacing, FrameBudget.STANDING_REST_USEC 2000) pushed 3e0f1b2fcc: room_ladder, architecture, reach_near green. reach_near, one run, load fell to 4: 8778 walk at once 34/8, typed run at once 448/5; 6321 walk at once 145/8, typed run at once 226/6; other rows 0. Next: merge main (bake2, be9342e04f) then slice 3 counts.
+
+## Note 2026-12-23
+
+2026-12-23 main be9342e04f (bake2) merged into perf/206-forest-standing, pushed 5b4dacfce0. Conflicts resolved by hand, both sides' meaning kept: src/runtime/world/local_spaces.gd (main's lids built ahead, with their own slot for the rest's spaces), map_window.gd (main's forget_ahead, which now clears the rest's spaces too), reach_preload.gd (reach_settled and settle_reach_now cover main's lids and the rest), resting_pool.gd (main's show_view, plus the rest mark cleared). scripts_compile, room_ladder, architecture, lids_ahead green. Store check: only murals and sound import files outside the release set differ. Next: slice 3 counts.
