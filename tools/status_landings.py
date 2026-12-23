@@ -205,7 +205,7 @@ def plan(events: list[dict]) -> list[dict]:
 def commits_to_check(board: dict) -> list[str]:
     unlanded = Unlanded(board)
     said = [one["sha"] for package in plan(board["events"]) for one in package["entries"] if one["sha"] not in unlanded.graph]
-    for entry in status_messages.Messages(board["events"]).entries:
+    for entry in status_messages.threads_of(board["events"]).entries:
         text = entry.get("text", "")
         if VERB.search(text) and unlanded.paired:
             said += [match["sha"] for match in unlanded.paired.finditer(text) if not unlanded.commit(match["name"], match["sha"])]
@@ -298,7 +298,7 @@ def later_words(entries: list[dict], routes: set[str], unlanded: Unlanded, rows:
 def where(board: dict, found: dict[str, dict], now: datetime.datetime) -> dict:
     unlanded = Unlanded(board)
     packages = Packages(board, unlanded, now)
-    entries = status_messages.Messages(board["events"]).entries
+    entries = status_messages.threads_of(board["events"]).entries
     routes = coordinators(board["events"])
     asked, named = requests(entries, routes, unlanded, packages.landed)
     places: dict[str, dict] = {}

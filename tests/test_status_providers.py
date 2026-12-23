@@ -12,15 +12,15 @@ from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "tools")]
-import status_run_records
-import status
 import status_board
 import status_dispatch
 import status_page
 import status_providers as providers
+import status_run_records
 import status_store
 import status_worker_run
 import status_workers
+
 from tests.status_support import patch_status_env
 
 

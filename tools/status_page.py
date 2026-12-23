@@ -19,6 +19,7 @@ import threading
 import time
 import urllib.parse
 
+import agent_efficiency
 import status_accept
 import status_board
 import status_landings
@@ -33,6 +34,7 @@ import status_play
 import status_priority
 import status_store
 import status_transcript
+import status_usage
 import status_overview
 import status_machine
 import verification_routes
@@ -70,8 +72,6 @@ STYLE = """
   --s0: #e6a558; --s1: #5cc4cf; --s2: #76aefb; --s3: #ba9aea; --s4: #66c8bc; } }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--plane); color: var(--ink); font: 14px/1.5 system-ui, sans-serif; }
-.dashboard { display: grid; grid-template-columns: minmax(20rem, .9fr) minmax(0, 1.3fr); gap: .8rem; align-items: start; }
-.dashboard .cards { grid-template-columns: minmax(0, 1fr); }
 .topic-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: .75rem; }
 .topic-card { position:relative; }
 .topic-card:has(.open-topic:hover), .topic-card:focus-within { border-color:var(--action); background:var(--wash); }
@@ -129,10 +129,11 @@ body { margin: 0; background: var(--plane); color: var(--ink); font: 14px/1.5 sy
 .state-working { background: var(--action-bg); color: var(--action); }
 .state-blocked { background: var(--urgent-bg); color: var(--urgent); }
 .state-done, .state-closed { color: var(--done); }
-.pulse-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .6rem; }
-.pulse-grid a { text-decoration: none; color: var(--muted); }
-.pulse-grid strong { font-size: 1.5rem; color: var(--ink); margin-right: .25rem; }
-.service-line { border-top: 1px solid var(--line); margin-top: .7rem; padding-top: .5rem; color: var(--muted); }
+.service-line { color: var(--muted); }
+.work-grid { align-items: start; }
+.work-grid .work-item { gap: .15rem .4rem; font-size: .85rem; }
+.work-grid .work-title { flex: 1 1 100%; order: 1; font-weight: 500; }
+.work-grid .work-item > :not(.chip, .prio, b) { order: 2; }
 .work-control, .work-line { display:flex; flex-wrap:wrap; gap:.4rem; align-items:center; overflow-wrap:anywhere; }
 .work-control { position:relative; font-size:.86rem; margin:.4rem 0; }
 .work-control button { min-height:42px; padding:.45rem .8rem; color:var(--action); border-color:var(--action); background:var(--action-bg); }
@@ -148,8 +149,6 @@ body { margin: 0; background: var(--plane); color: var(--ink); font: 14px/1.5 sy
 .alert-actions button, .alert-actions select { min-height: 44px; }
 .alert-actions select { max-width: 100%; min-width: 0; padding: .5rem; font: inherit; background: var(--wash); color: var(--ink); }
 .issue { border-left: 3px solid var(--urgent); padding: .35rem .7rem; margin-top: .4rem; }
-@media (max-width: 65rem) { .dashboard { grid-template-columns: minmax(0, 1fr); } }
-@media (max-width: 40rem) { .pulse-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 a { color: var(--action); }
 a:focus-visible, summary:focus-visible, button:focus-visible { outline: 2px solid var(--action); outline-offset: 3px; }
 header { background: var(--surface); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 5; }
@@ -179,7 +178,7 @@ button { font: inherit; font-weight: 600; color: var(--action); background: var(
   padding: .3rem .6rem; border-radius: 6px; cursor: pointer; }
 main { padding-block: .9rem 2rem; }
 main > * + * { margin-top: .8rem; }
-section, #send { scroll-margin-top: 8rem; }
+section { scroll-margin-top: 8rem; }
 section { min-width: 0; padding: .85rem 1rem; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
 .section-head { display: flex; justify-content: space-between; flex-wrap: wrap; align-items: baseline; gap: .25rem 1rem;
   margin-bottom: .65rem; }
@@ -191,13 +190,18 @@ time, .number { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .waits h3 { margin: .7rem 0 .3rem; }
 .waits > details { border-top: 1px solid var(--line); padding-block: .35rem; }
 .waits .info { margin-bottom: .3rem; }
-.comms-grid { display: grid; grid-template-columns: minmax(16rem, 1fr) minmax(0, 2.4fr); align-items: start; gap: 1rem; }
-.send { position: sticky; top: 7.5rem; display: grid; gap: .5rem; padding: .7rem; background: var(--wash);
-  border: 1px solid var(--line); border-radius: 8px; }
+.send-dialog { width: min(42rem, calc(100% - 2rem)); padding: 0; border: 1px solid var(--line); border-radius: 12px;
+  background: var(--surface); color: var(--ink); box-shadow: 0 18px 50px rgba(0,0,0,.25); }
+.send-dialog::backdrop { background: rgba(10,20,35,.45); }
+.send { display: grid; gap: .6rem; padding: 1rem 1.1rem; }
+.send .dialog-head { display: flex; justify-content: space-between; align-items: center; }
 .send label { display: grid; gap: .15rem; font-size: .82rem; font-weight: 600; color: var(--muted); }
 .queue-table ul.tickets {margin:.25rem 0;padding-left:1.1rem}
 .queue-table td:first-child {white-space:nowrap;vertical-align:top}
 #queue-slots p {margin:.45rem 0;overflow-wrap:anywhere}
+.comms-tools { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+.comms-tools .compose { padding: .4rem .9rem; color: #fff; background: var(--action); border-color: var(--action); }
+@media (prefers-color-scheme: dark) { .comms-tools .compose { color: var(--plane); } }
 .send .request-toggle { display: flex; align-items: center; gap: .5rem; min-height: 2.5rem; font-weight: 400; cursor: pointer; }
 .send .request-toggle input { flex: none; width: 1rem; height: 1rem; margin: 0; cursor: pointer; }
 .send .two { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
@@ -233,14 +237,16 @@ details > summary { cursor: pointer; }
 summary { overflow-wrap: anywhere; }
 .info { margin: .25rem 0 .5rem .9rem; font-size: .82rem; color: var(--muted); overflow-wrap: anywhere; }
 .info b { color: var(--ink); }
-.feed { display: grid; gap: .4rem; }
-.entry { min-width: 0; padding: .55rem .65rem; border: 1px solid var(--line); border-radius: 7px; }
-.entry.kind-question { border-left: 3px solid var(--urgent); background: var(--urgent-bg); }
-.entry.kind-answer { border-left: 3px solid var(--done); background: var(--wash); }
-.entry-meta { display: flex; flex-wrap: wrap; gap: .15rem .65rem; align-items: baseline; color: var(--muted); font-size: .8rem; }
-.entry-meta b { color: var(--ink); }
+.feed { display: grid; gap: .55rem; }
+.entry { min-width: 0; padding: .65rem .85rem; border: 1px solid var(--line); border-left: 3px solid var(--line); border-radius: 8px; background: var(--surface); }
+.entry.kind-question { border-left-color: var(--urgent); background: var(--urgent-bg); }
+.entry.kind-answer { border-left-color: var(--done); background: var(--wash); }
+.entry.kind-message { border-left-color: var(--s2); }
+.entry.kind-note, .entry.kind-topic { border-left-color: var(--s4); }
+.entry-meta { display: flex; flex-wrap: wrap; gap: .2rem .7rem; align-items: center; color: var(--muted); font-size: .8rem; }
+.entry-meta b { color: var(--ink); padding: 0 .4rem; border-radius: 999px; background: var(--wash); font-weight: 650; }
 .entry-meta time { margin-left: auto; }
-.entry-text { margin-top: .26rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+.entry-text { margin-top: .35rem; white-space: pre-wrap; overflow-wrap: anywhere; max-width: 110ch; line-height: 1.55; }
 .responses { margin: .45rem 0 0 .25rem; padding-left: .55rem; border-left: 1px solid var(--line); }
 .responses > .entry + .entry { margin-top: .35rem; }
 .inline { margin-top: .4rem; }
@@ -278,10 +284,6 @@ summary { overflow-wrap: anywhere; }
 .landed-marks .failed { color: var(--warn); }
 .machines, .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: .5rem; align-items: start; }
 .machine, .card { min-width: 0; border: 1px solid var(--line); border-radius: 7px; padding: .5rem .7rem; overflow-wrap: anywhere; }
-.quick { display: flex; gap: .35rem; align-items: center; margin-top: .45rem; }
-.quick input { flex: 1 1 8rem; padding: .15rem .4rem; font-size: .85rem; }
-.quick button { padding: .15rem .5rem; font-size: .82rem; }
-.quick .said { font-size: .78rem; }
 .machine h3 { text-transform: capitalize; }
 .meter { display: grid; grid-template-columns: 2.4rem minmax(2rem, 1fr) minmax(7rem, auto); gap: .5rem; align-items: center;
   font-size: .8rem; margin: .22rem 0; }
@@ -303,9 +305,9 @@ summary { overflow-wrap: anywhere; }
 .days i { display: block; width: 70%; max-width: 1.8rem; background: var(--s1); border-radius: 4px 4px 0 0; }
 .dates { display: flex; gap: 2px; font-size: .7rem; color: var(--muted); margin-bottom: .7rem; }
 .dates span { flex: 1; text-align: center; }
-@media (max-width: 70rem) { .comms-grid { grid-template-columns: minmax(0, 1fr); } .send { position: static; } }
 @media (max-width: 34rem) { .shell { width: calc(100% - 1rem); } section { padding-inline: .65rem; } .lane { grid-template-columns: 1fr; }
   .queues, .machine-board { grid-template-columns: minmax(0, 1fr); }
+  .queue-table td, .queue-table tr { display: block; } .queue-table td { border-bottom: 0; }
   .entry-meta time { margin-left: 0; } header { position: static; } .send .two { grid-template-columns: 1fr; }
   body:has(.topic-focus:not([hidden])) .tabs { flex-wrap:nowrap; }
   body:has(.topic-focus:not([hidden])) .heading > :first-child { display:none; }
@@ -387,12 +389,33 @@ const again = async () => {
     if (reply.ok) { swap(new DOMParser().parseFromString(await reply.text(), "text/html")); restoreOlder(); }
   } catch (error) { console.warn(error); } finally { fetching = false; }
 };
-const busy = () => (window.typing && window.typing()) || document.activeElement?.matches("input, textarea, select")
+const busy = () => document.querySelector("dialog[open]") || (window.typing && window.typing()) || document.activeElement?.matches("input, textarea, select")
   || [...document.querySelectorAll(".alert-actions select")].some(field => field.value)
   || [...document.querySelectorAll("main input:not([type=hidden]), main textarea")].some(edited)
   || String(window.getSelection() || "").length > 0;
 const every = Number(document.body.dataset.refresh || 0);
 if (every) setInterval(() => { if (Date.now() - last >= every * 1000 && !busy()) again(); }, 1000);
+const draftKey = (field) => { const ask = field.closest(".ask"), q = field.closest(".q"), form = field.closest("form[data-parent]");
+  return ask ? "ask " + ask.dataset.ticket + " " + (q ? q.dataset.qid : "") : form ? "form " + form.dataset.parent : ""; };
+const drafts = (root) => new Map([...root.querySelectorAll("input:not([type=hidden]), textarea")]
+  .filter((field) => edited(field) && draftKey(field)).map((field) => [draftKey(field), field.value]));
+const forYou = async () => {
+  try {
+    const reply = await fetch("/foryou", { cache: "no-store" });
+    if (!reply.ok) { again(); return; }
+    const data = await reply.json();
+    const panel = document.getElementById("panel-acceptance"), y = window.scrollY, kept = drafts(panel);
+    panel.innerHTML = data.html; reopen(panel);
+    panel.querySelectorAll("input:not([type=hidden]), textarea").forEach((field) => {
+      if (kept.has(draftKey(field))) field.value = kept.get(draftKey(field)); });
+    parts(panel).forEach((el, id) => served.set(id, el.outerHTML));
+    const tab = document.querySelector('[data-tab="acceptance"]');
+    tab.querySelector(".count")?.remove();
+    if (data.count) tab.insertAdjacentHTML("beforeend", ' <span class="count">' + data.count + '</span>');
+    window.scrollTo(0, y);
+  } catch { again(); }
+};
+const refreshAfter = (element) => element && element.isConnected && element.closest("#panel-acceptance") ? forYou() : again();
 const post = (body) => boardFetch("/say", { method: "POST", headers: { "Content-Type": "application/json" },
   body: JSON.stringify({ token: token(), ...body }) });
 const older = { q: "", show: 30, call: 0, timer: 0, open: () => document.getElementById("older-messages")?.open };
@@ -436,7 +459,7 @@ document.addEventListener("click", async (event) => {
         body:JSON.stringify({token:token(), action:data.work, topic:data.topic, ticket:data.item,
           revision:data.revision, withdraw:data.withdraw === "1"})});
       note.textContent = await result.text();
-      if (result.ok) await again();
+      if (result.ok) await refreshAfter(work);
     } catch { note.textContent = "Refresh to check whether the request was saved."; }
     finally { work.disabled = false; }
     return;
@@ -459,7 +482,7 @@ document.addEventListener("click", async (event) => {
       note.textContent = await response.text();
       if (response.ok) {
         if (picker) picker.value = "";
-        await again();
+        await refreshAfter(group);
       }
     } catch { note.textContent = "Connection lost. Refresh to check the result."; }
     finally { control.disabled = false; }
@@ -485,7 +508,7 @@ document.addEventListener("click", async (event) => {
   if (!button) return;
   button.disabled = true;
   const response = await post({ action: "resolve", id: button.dataset.resolve });
-  if (response.ok) await again(); else { button.disabled = false; button.textContent = await response.text(); }
+  if (response.ok) await refreshAfter(button); else { button.disabled = false; button.textContent = await response.text(); }
 });
 const sendForm = () => document.getElementById("send");
 const plain = (form) => { form.parent.value = ""; form.kind.value = ""; form.to.disabled = false; form.querySelector(".replying").hidden = true; };
@@ -494,7 +517,7 @@ const answer = async (form, text, button) => {
   const sent = await post({ parent: form.dataset.parent, kind: form.dataset.kind, text }).finally(() => { button.disabled = false; });
   const said = form.querySelector(".said");
   said.textContent = await sent.text();
-  if (sent.ok) setTimeout(again, 600);
+  if (sent.ok) setTimeout(() => refreshAfter(form), 600);
 };
 document.addEventListener("submit", async (ev) => {
   const form = ev.target;
@@ -505,17 +528,15 @@ document.addEventListener("submit", async (ev) => {
     answer(form, form.text.value, form.querySelector("[type=submit]"));
     return;
   }
-  if (!form.matches("#send, form.quick")) return;
+  if (!form.matches("#send")) return;
   ev.preventDefault();
   const button = form.querySelector("[type=submit]");
   button.disabled = true;
-  const body = form.matches(".quick") ? { to: form.dataset.to, text: form.text.value } : Object.fromEntries(new FormData(form));
-  const sent = await post(body).finally(() => { button.disabled = false; });
+  const sent = await post(Object.fromEntries(new FormData(form))).finally(() => { button.disabled = false; });
   form.querySelector(".said").textContent = await sent.text();
   if (!sent.ok) return;
-  if (form.matches(".quick")) { form.text.value = ""; form.querySelector(".said").textContent = "sent"; form.text.blur(); }
-  else { form.reset(); plain(form); }
-  setTimeout(again, 800);
+  form.reset(); plain(form);
+  setTimeout(() => { form.closest("dialog")?.close(); form.querySelector(".said").textContent = ""; again(); }, 700);
 });
 document.addEventListener("click", async (ev) => {
   const link = ev.target.closest("a[data-keep-tab]");
@@ -524,8 +545,10 @@ document.addEventListener("click", async (ev) => {
   if (pick) { answer(pick.closest("form.inline"), pick.dataset.pick, pick); return; }
   const form = sendForm();
   const respond = ev.target.closest("[data-respond]");
+  const opening = () => { const box = form.closest("dialog"); if (box && !box.open) box.showModal(); };
+  if (ev.target.closest("[data-compose]") && form) { plain(form); opening(); form.to.focus(); return; }
   if (respond && form) {
-    history.replaceState(null, "", "#send"); choose();
+    opening();
     form.parent.value = respond.dataset.parent; form.kind.value = respond.dataset.respond; form.to.disabled = true;
     const line = form.querySelector(".replying");
     line.querySelector("span").textContent = "Replying to "
@@ -533,6 +556,7 @@ document.addEventListener("click", async (ev) => {
     line.hidden = false; form.text.focus(); return;
   }
   if (ev.target.closest("[data-cancel]") && form) { plain(form); return; }
+  if (ev.target.closest("[data-close]") && form) { form.closest("dialog")?.close(); return; }
   const ack = ev.target.closest("[data-ack]");
   if (ack) { const sent = await post({ action: "ack", ids: ack.dataset.ack.split(" ") }); if (sent.ok) again(); else ack.textContent = await sent.text(); }
 });
@@ -633,16 +657,19 @@ def ticket_split_row(kind: str, row: dict, open_count: int, aside_count: int | N
             f'<td class="number">{row["closed"]}</td></tr>')
 
 
-def tickets_widget(board: dict) -> str:
+OVERVIEW_KINDS = ("fix", "perf", "mapedit", "bake")
+
+
+def tickets_widget(board: dict, kinds: tuple[str, ...] = (), ident: str = "tickets-summary", title: str = "Tickets") -> str:
     counted = status_board.counts(board["records"])
     starts = status_board.not_started(board["records"])
-    out = ['<section id="tickets-summary"><div class="section-head"><h2>Ticket types</h2></div>'
+    out = [f'<section id="{ident}"><div class="section-head"><h2>{e(title)}</h2></div>'
            '<div class="table-wrap"><table aria-label="Ticket types"><thead><tr><th scope="col">Type</th>'
            '<th scope="col" class="number">Open</th><th scope="col" class="number">In progress</th>'
            '<th scope="col" class="number">Handed over</th><th scope="col" class="number">Landing</th>'
            '<th scope="col" class="number">Verify</th><th scope="col" class="number">Closed</th></tr></thead><tbody>']
-    for kind, row in counted.items():
-        out.append(ticket_split_row(kind, row, len(starts[kind])))
+    for kind in kinds or counted:
+        out.append(ticket_split_row(kind, counted[kind], len(starts[kind])))
     out.append("</tbody></table></div></section>")
     return "".join(out)
 
@@ -650,6 +677,7 @@ def tickets_widget(board: dict) -> str:
 def tickets(board: dict, now: datetime.datetime, live: bool = False) -> str:
     counted = status_board.counts(board["records"])
     out = ['<section id="tickets"><div class="section-head"><h2>Tickets by stage</h2></div>',
+           '<p><a href="/efficiency">Agent efficiency · last 24 hours</a></p>' if live else "",
            tiles(counted, board.get("landings", []), now),
            '<div class="table-wrap"><table aria-label="Tickets by stage"><thead><tr><th scope="col">Type</th>'
            '<th scope="col" class="number">Open</th><th scope="col" class="number">In progress</th>'
@@ -719,7 +747,7 @@ def machines(board: dict, now: datetime.datetime) -> str:
             continue
         runs = one.get("runs", [])
         waits = sum("for" in run for run in runs)
-        busy = ", ".join([f"{len(runs) - waits} running", f"{waits} waiting", f'{len(one.get("queue", []))} packages queued',
+        busy = ", ".join([f"{len(runs) - waits} running", f"{waits} waiting", status_board.plural(len(one.get("queue", [])), "package") + " queued",
                           *(["a package runs"] if one.get("package") else [])])
         out.append(f'<div class="machine"><h3>{e(one.get("place") or one["machine"])}</h3>'
                    f'<div class="dim">{e(one["machine"])} · seen {elapsed(at, now)}</div>{health(one, now)}'
@@ -909,7 +937,9 @@ def machine_board(board: dict, now: datetime.datetime) -> str:
         inside += [f'<div class="busy-line"><b>worktree</b> {e(w["name"])} <span class="dim">{e(w.get("branch", "?"))} · {w["dirty"]} changed file(s)</span></div>'
                    for w in one.get("worktrees", []) if w.get("dirty")]
         if inside:
-            out.append(f'<details id="{key("background", name)}"><summary class="dim">{len(background)} background services, worktrees with edits</summary>'
+            said = [status_board.plural(len(background), "background service")] if background else []
+            said += ["worktrees with edits"] if len(inside) > len(background) else []
+            out.append(f'<details id="{key("background", name)}"><summary class="dim">{", ".join(said)}</summary>'
                        + "".join(inside) + "</details>")
         out.append("</div>")
     if not board["machines"]:
@@ -988,7 +1018,7 @@ def timing(one: dict, part: str) -> str:
 
 def work_row(board: dict, one: dict, part: str) -> str:
     verb = one.get("activity") or one["kind"].capitalize()
-    head = f'<b>{e(verb)}</b>' + "".join(f' {e(one[bit])}' for bit in ("detail", "moved") if one.get(bit))
+    head = f'<b>{e(verb)}</b>' + (f' {e(one["detail"])}' if one.get("detail") else "") + (f' · {e(one["moved"])}' if one.get("moved") else "")
     if one.get("landing"):
         head += (f' <span class="landing-kind {e(one["landing"]["kind"].replace(" ", "-"))}" title="{e(one["landing"].get("why", ""))}">'
                  f'{e(status_board.landing_mark(one["landing"]))}</span>')
@@ -1173,9 +1203,10 @@ def feed(entries: list[dict], now: datetime.datetime, unread: frozenset = frozen
 
 def send_form(receivers: list[tuple[str, str]], live: bool) -> str:
     if not live:
-        return '<div class="send"><h3>Send a message</h3><p class="dim">Sending works on the served page: tools/status.py open.</p></div>'
+        return ""
     options = "".join(f'<option value="{e(name)}"' + (f' label="{e(said)} · {e(name)}">' if said else ">") for name, said in receivers)
-    return ('<form id="send" class="send" autocomplete="off"><h3>Send a message</h3>'
+    return ('<dialog class="send-dialog" id="send-dialog" aria-label="Send a message"><form id="send" class="send" autocomplete="off">'
+            '<div class="dialog-head"><h3>Send a message</h3><button type="button" class="quiet" data-close aria-label="Close">Close</button></div>'
             '<p class="replying" hidden><span></span> <button type="button" class="quiet" data-cancel>Cancel</button></p>'
             '<input type="hidden" name="parent"><input type="hidden" name="kind">'
             '<label class="to">To <input name="to" list="receivers" maxlength="80" required '
@@ -1186,7 +1217,7 @@ def send_form(receivers: list[tuple[str, str]], live: bool) -> str:
             f'<label>Text <textarea name="text" rows="5" maxlength="{MAX_TEXT}" required></textarea></label>'
             '<label class="request-toggle"><input type="checkbox" name="request" value="on"> Track as a request until handled</label>'
             '<div class="row"><button type="submit">Send</button><span class="said dim" aria-live="polite"></span></div>'
-            '<p class="dim">Sent as you on the status board.</p></form>')
+            '<p class="dim">Sent as you on the status board. Esc closes this window; what you typed stays.</p></form></dialog>')
 
 
 def receivers_of(board: dict, now: datetime.datetime) -> list[tuple[str, str]]:
@@ -1226,7 +1257,7 @@ def mentions(entry: dict, query: str) -> bool:
 
 
 def older(events: list[dict], now: datetime.datetime, query: str, show: int, tags: dict[str, str]) -> str:
-    messages = status_messages.Messages(events)
+    messages = status_messages.threads_of(events)
     unread = frozenset(m["id"] for m in status_messages.unread_for_user(events, now) if m.get("id"))
     query = query.strip().casefold()
     found = [entry for entry in messages.threads() if mentions(entry, query)] if query else split_threads(messages, unread)[2]
@@ -1237,19 +1268,20 @@ def older(events: list[dict], now: datetime.datetime, query: str, show: int, tag
     return feed(found[:show], now, unread, live=True, tags=tags, scope="older") + more
 
 
-def comms(messages: status_messages.Messages, unread: frozenset, receivers: list[tuple[str, str]], now: datetime.datetime, live: bool,
+def comms(messages: status_messages.Messages, unread: frozenset, now: datetime.datetime, live: bool,
           tags: dict[str, str] | None = None) -> str:
     recent, reports, rest = split_threads(messages, unread)
     readable = [i for i in unread if not messages.by_id.get(i, {}).get("type") == "question"]
     mark = (f'<button type="button" class="quiet" data-ack="{e(" ".join(sorted(readable)[:MAX_IDS]))}">Mark {len(readable)} read</button>'
             if live and readable else "")
-    out = [f'<section id="comms"><div class="section-head"><h2>Messages</h2>{mark}</div><div class="comms-grid">',
-           send_form(receivers, live), '<div class="threads">',
+    compose = '<button type="button" class="compose" data-compose>New message</button>' if live else ""
+    out = [f'<section id="comms"><div class="section-head"><h2>Messages</h2><div class="comms-tools">{mark}{compose}</div></div>',
+           '<p class="dim">Sending works on the served page: tools/status.py open.</p>' if not live else "", '<div class="threads">',
            feed(recent, now, unread, live, tags, "comms") if recent else '<p class="dim">No conversation yet.</p>']
     if reports:
         out.append(f'<details id="latest-reports"><summary>Latest report per topic ({len(reports)})</summary>'
                    + feed(reports, now, unread, live, tags, "reports") + '</details>')
-    out.append("</div></div></section>")
+    out.append("</div></section>")
     if live:
         out.append('<section id="comms-older"><details id="older-messages"><summary>Search and older messages</summary>'
                    '<input type="search" data-older-search aria-label="Search all messages" placeholder="Topic, session, ticket or text">'
@@ -1276,31 +1308,15 @@ def ticket_waits(found: dict, scope: str, live: bool = False) -> str:
     return "".join(out)
 
 
-def waits(board: dict, for_user: list[dict], now: datetime.datetime, unread: frozenset = frozenset(), live: bool = False,
+def waits(for_user: list[dict], now: datetime.datetime, unread: frozenset = frozenset(), live: bool = False,
           tags: dict[str, str] | None = None) -> str:
-    found = status_board.waits_on_user(board["records"])
-    total = len({row["id"] for rows in found.values() for row in rows})
-    accepted = board.get("accept")
-    if accepted is not None:
-        pending = status_accept.pending(accepted, board["events"])
-        total = len(pending["tickets"]) + len(pending["questions"])
-    out = ['<section id="waits-on-you" class="waits"><div class="section-head"><h2>Waits on you</h2>'
-           f'<span class="dim">Questions {len(for_user)} · Tickets {total}</span></div>']
-    if for_user:
-        out.append(feed(for_user, now, unread, live, tags, "waits"))
-        if not live:
-            out.append('<div class="info">Answer in a terminal with <code>tools/status.py answer ID TEXT</code>.</div>')
-    if total:
-        if accepted is not None:
-            left = status_accept.pending(accepted, board["events"])
-            out.append(f'<p class="info"><a href="#accept">{len(left["tickets"])} to look at, '
-                       f'{len(left["questions"])} to decide</a></p>')
-        else:
-            out.extend(('<h3>Ticket reviews and decisions</h3>', ticket_waits(found, "waits", live)))
-    if not (for_user or total):
-        out.insert(1, '<p class="dim">Nothing waiting on you.</p>')
-    out.append("</section>")
-    return "".join(out)
+    if not for_user:
+        return ""
+    out = ['<section id="waits-on-you" class="waits"><div class="section-head"><h2>Questions from sessions</h2>'
+           f'<span class="dim">{len(for_user)}</span></div>', feed(for_user, now, unread, live, tags, "waits")]
+    if not live:
+        out.append('<div class="info">Answer in a terminal with <code>tools/status.py answer ID TEXT</code>.</div>')
+    return "".join(out) + "</section>"
 
 
 def acceptance(board: dict, live: bool) -> str:
@@ -1368,7 +1384,7 @@ def landed_list(board: dict, now: datetime.datetime, rows: int) -> str:
         if mark.get("landed") and mark.get("started"):
             took = (status_store.moment(mark["landed"]) - status_store.moment(mark["started"])).total_seconds()
             bits.append(f'<span title="from its first start to the landing">took {e(duration(took))}</span>')
-        bits += [f'<span class="failed">failed {mark["failed"]}× and resumed</span>'] if mark.get("failed") else []
+        bits += [f'<span class="failed">failed {mark["failed"]}\u00d7 and resumed</span>'] if mark.get("failed") else []
         bits += ['<span>pictures</span>'] if package.get("shots") else []
         out.append(f'<tr><td class="dim">{when}</td><td><b>{e(package["package"] or "—")}</b> <span class="dim">{e(package["sha"][:10])}</span>{links}</td>'
                    f'<td><div class="landed-marks">{"".join(bits)}</div></td>'
@@ -1386,32 +1402,72 @@ TABS = (("overview", "Overview"), ("topics", "Topics"), ("communication", "Messa
         ("acceptance", "For you"), ("landed", "Landings"))
 
 
+SELECTED = ' aria-selected="true"'
+PAGES = (("/usage", "usage", "Token usage"), ("/play", "play", "Play tests"))
+
+
+def nav(counts: dict[str, int], live: bool, here: str = "") -> str:
+    out = ['<nav class="tabs" role="tablist" aria-label="Views">']
+    for name, label in TABS:
+        badge = f' <span class="count">{counts[name]}</span>' if counts.get(name) else ""
+        target = f"/#{name}" if here else f"#{name}"
+        out.append(f'<a role="tab" href="{target}" data-tab="{name}">{e(label)}{badge}</a>')
+    if live:
+        out += [f'<a href="{path}"{SELECTED if name == here else ""}>{e(label)}</a>' for path, name, label in PAGES]
+        if not here:
+            out.append('<button type="button" data-layout-editor>Layout editor</button>'
+                       '<span class="dim" role="status" data-layout-status></span>')
+    return "".join(out) + "</nav>"
+
+
 def panel(name: str, parts: list[str]) -> str:
     hidden = "" if name == TABS[0][0] else " hidden"
     return f'<div class="tab-panel" id="panel-{name}" role="tabpanel"{hidden}>' + "".join(parts) + "</div>"
+
+
+def decisions_of(board: dict) -> tuple[int, set[str], list[dict]]:
+    messages = status_messages.threads_of(board["events"])
+    for_user = [q for q in messages.open_questions() if status_messages.waits_on_user(q)]
+    accepted = board.get("accept")
+    if accepted is not None:
+        left = status_accept.pending(accepted, board["events"])
+        decisions = {t["id"] for t in left["tickets"]}
+        decisions.update(t["id"] for q in left["questions"] for t in q["items"] if t["id"] not in left["marks"])
+        return len(left["tickets"]) + len(left["questions"]), decisions, for_user
+    decisions = {t["id"] for rows in status_board.waits_on_user(board["records"]).values() for t in rows}
+    return len(decisions), decisions, for_user
+
+
+def for_you(board: dict, now: datetime.datetime, live: bool, for_user: list[dict], unread: frozenset = frozenset(),
+            tags: dict[str, str] | None = None, blockers: list[dict] | None = None) -> str:
+    return "".join((waits(for_user, now, unread, live, tags), acceptance(board, live),
+                    status_overview.issues(board, now, live, blockers)))
+
+
+def for_you_part(board: dict, now: datetime.datetime, token: str) -> str:
+    live = bool(token)
+    board = {**board, "records": status_priority.annotate(board["records"], board["events"])}
+    waiting, _, for_user = decisions_of(board)
+    blockers = status_overview.user_blockers(board, now)
+    unread = frozenset(m["id"] for m in status_messages.unread_for_user(board["events"], now) if m.get("id"))
+    body = for_you(board, now, live, for_user, unread, status_board.tags_of(board["machines"]), blockers)
+    return json.dumps({"html": body, "count": waiting + len(for_user) + len(blockers)})
 
 
 def page(board: dict, now: datetime.datetime, rows: int = 12, collected: datetime.datetime | None = None,
          paused: bool = False, token: str = "") -> str:
     live = bool(token)
     board = {**board, "work": status_work.requests(board["events"]), "records": status_priority.annotate(board["records"], board["events"])}
-    messages = status_messages.Messages(board["events"])
+    messages = status_messages.threads_of(board["events"])
     unread = frozenset(m["id"] for m in status_messages.unread_for_user(board["events"], now) if m.get("id"))
-    for_user = [q for q in messages.open_questions() if status_messages.waits_on_user(q)]
-    accepted = board.get("accept")
-    left = status_accept.pending(accepted, board["events"]) if accepted is not None else None
-    waiting = (len(left["tickets"]) + len(left["questions"])) if left is not None else \
-        len({row["id"] for rows in status_board.waits_on_user(board["records"]).values() for row in rows})
-    if left is not None:
-        decisions = {t["id"] for t in left["tickets"]}
-        decisions.update(t["id"] for q in left["questions"] for t in q["items"] if t["id"] not in left["marks"])
-    else:
-        decisions = {t["id"] for rows in status_board.waits_on_user(board["records"]).values() for t in rows}
+    waiting, decisions, for_user = decisions_of(board)
+    blockers = status_overview.user_blockers(board, now)
     board.update(decision_ids=decisions, user_questions=for_user,
                  ticket_checks=status_workers.ticket_checks(board, (board.get("workers") or {}).get("jobs", [])),
                  aliases=status_board.topic_aliases(status_board.tracks(board.get("goals", ""), board["records"])),
                  topic_jobs=status_worker_ui.topic_jobs(board.get("workers") or {}, now.timestamp()))
-    counts = {"acceptance": waiting, "communication": len(unread)}
+    wanted = waiting + len(for_user) + len(blockers)
+    counts = {"acceptance": wanted, "communication": len(unread)}
     tags = status_board.tags_of(board["machines"])
     found = status_board.queue(board, now)
     out = ["<!DOCTYPE html>", '<html lang="en"><head><meta charset="utf-8">',
@@ -1427,30 +1483,22 @@ def page(board: dict, now: datetime.datetime, rows: int = 12, collected: datetim
         option = '<input type="hidden" name="pause">' if paused else ""
         out.append(f'<div class="refresh"><span class="dim">{mode}</span><form action="/" data-keep-tab>{option}'
                    '<button id="refresh" type="submit" name="now">Refresh now</button></form></div>')
-    out.append('</div><nav class="tabs" role="tablist" aria-label="Views">')
-    for name, label in TABS:
-        badge = f' <span class="count">{counts[name]}</span>' if counts.get(name) else ""
-        out.append(f'<a role="tab" href="#{name}" data-tab="{name}">{e(label)}{badge}</a>')
-    if token:
-        out.append('<a href="/play">Play tests</a><button type="button" data-layout-editor>Layout editor</button>'
-                   '<span class="dim" role="status" data-layout-status></span>')
-    out.append('</nav></div></header><main class="shell">')
+    out.append('</div>' + nav(counts, live) + '</div></header><main class="shell">')
     notes = ['<div data-part id="notes">' + "".join(f'<p class="note">{e(note)}</p>' for note in board["notes"]) + "</div>"]
-    out.append(panel("overview", [status_overview.pulse(board, now, waiting + len(for_user)), *notes,
-                                  waits(board, for_user, now, unread, live, tags),
-                                  status_work.overview(board, live, status_overview.key),
-                                  status_overview.work(board, now, live),
-                                  status_overview.issues(board, now, live), machines(board, now)]))
+    out.append(panel("overview", [status_overview.service_line(board, now, wanted), *notes, machines(board, now),
+                                  status_overview.work(board, now),
+                                  tickets_widget(board, OVERVIEW_KINDS, "ticket-states", "Ticket states"),
+                                  status_overview.session_stats(board, now)]))
     bodies = {
-        "acceptance": [acceptance(board, live)],
-        "communication": [comms(messages, unread, receivers_of(board, now), now, live, tags)],
-        "landed": [landing_queue(board, now, found), machine_board(board, now), landed_list(board, now, rows),
+        "acceptance": [for_you(board, now, live, for_user, unread, tags, blockers)],
+        "communication": [comms(messages, unread, now, live, tags)],
+        "landed": [tickets_widget(board), landing_queue(board, now, found), machine_board(board, now), landed_list(board, now, rows),
                    branch_activity(board, now), run_history(board)],
-        "topics": [tickets(board, now, live), tickets_widget(board), status_overview.topics(board, now, live=live),
+        "topics": [status_work.overview(board, live, status_overview.key), tickets(board, now, live), status_overview.topics(board, now, live=live),
                    '<details id="ticket-timelines"><summary>Ticket timelines</summary>', tracks(board, now, live), '</details>',
                    status_topic.details(board, now, live)]}
     out.extend(panel(name, bodies[name]) for name, _ in TABS[1:])
-    out.append(f"</main><script>{status_post.SCRIPT}{SCRIPT}{status_accept.SCRIPT}{status_priority.SCRIPT}{status_worker_ui.SCRIPT}</script></body></html>")
+    out.append(f"</main>{send_form(receivers_of(board, now), live)}<script>{status_post.SCRIPT}{SCRIPT}{status_accept.SCRIPT}{status_priority.SCRIPT}{status_worker_ui.SCRIPT}</script></body></html>")
     return "\n".join(out) + "\n"
 
 
@@ -1603,6 +1651,7 @@ class Source:
         self.layout_editor = layout_editor
         self.token = secrets.token_urlsafe(24) if act or say or prioritize else ""
         self.extra: list[dict] = []
+        self.joined: tuple = ((), [], [])
         self.lock = threading.Lock()
         self.building = threading.Lock()
         self.rendering = threading.Lock()
@@ -1654,10 +1703,21 @@ class Source:
         return older(board["events"], now, query, show, status_board.tags_of(board["machines"]))
 
     def shown(self, board: dict) -> dict:
-        known = {same_event(event) for event in board.get("events", [])}
+        events = board.get("events", [])
         with self.lock:
+            if not self.extra:
+                return board
+            known = {same_event(event) for event in events}
             self.extra = [event for event in self.extra if same_event(event) not in known]
-            return {**board, "events": [*board.get("events", []), *self.extra]}
+            mark = (id(events), len(events), tuple(id(event) for event in self.extra))
+            if self.joined[0] != mark:
+                self.joined = (mark, [*events, *self.extra], events)
+            return {**board, "events": self.joined[1]}
+
+    def for_you(self) -> str:
+        now = status_store.now()
+        last = self.lived
+        return for_you_part(self.shown(last[1] if last else self.versioned(now)[0]), now, self.token)
 
     def run_report(self, ident: str) -> bytes | None:
         if not self.run_folder or not status_runs.RUN.fullmatch(ident):
@@ -1745,13 +1805,13 @@ class Source:
 
 def handler(source: Source) -> type:
     class Page(http.server.BaseHTTPRequestHandler):
-        def reply(self, code: int, body: bytes, kind: str = "text/html; charset=utf-8", expired=False) -> None:
+        def reply(self, code: int, body: bytes, kind: str = "text/html; charset=utf-8", expired=False, kept=False) -> None:
             self.send_response(code)
             if expired:
                 self.send_header("X-Board-Error", "expired-page")
             self.send_header("Content-Type", kind)
             self.send_header("Content-Length", str(len(body)))
-            self.send_header("Cache-Control", "no-store")
+            self.send_header("Cache-Control", "private, max-age=3600" if kept else "no-store")
             self.end_headers()
             self.wfile.write(body)
 
@@ -1759,6 +1819,30 @@ def handler(source: Source) -> type:
             path, _, query = self.path.partition("?")
             if path == "/layout-editor":
                 self.send_error(405)
+                return
+            if path == "/usage" and source.token:
+                if not host_allowed(self.headers.get("Host", ""), self.server.server_address[1]):
+                    self.send_error(403)
+                    return
+                try:
+                    day = datetime.date.fromisoformat(query.removeprefix("day=")) if query else datetime.date.today()
+                except ValueError:
+                    self.send_error(400)
+                    return
+                self.reply(200, status_usage.page(day, STYLE, nav({}, True, "usage")).encode())
+                return
+            if path == "/efficiency" and source.token:
+                if not host_allowed(self.headers.get("Host", ""), self.server.server_address[1]):
+                    self.send_error(403)
+                    return
+                text = agent_efficiency.summary(agent_efficiency.report())
+                body = ('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width">'
+                        '<title>Agent efficiency · Indemma</title>'
+                        '<style>body{font:1rem/1.6 system-ui;max-width:54rem;margin:2rem auto;padding:0 1rem}'
+                        'pre{font:inherit;white-space:pre-wrap}</style>'
+                        '<a href="/#topics">Topics and tickets</a><h1>Agent efficiency</h1>'
+                        f'<pre>{e(text)}</pre>')
+                self.reply(200, body.encode())
                 return
             if (path == "/play" or path.startswith("/play/")) and source.token:
                 if not host_allowed(self.headers.get("Host", ""), self.server.server_address[1]):
@@ -1777,6 +1861,12 @@ def handler(source: Source) -> type:
                     return
                 self.reply(200, source.older(asked.get("q", [""])[0][:200], int(show)).encode())
                 return
+            if path == "/foryou" and source.token:
+                if not host_allowed(self.headers.get("Host", ""), self.server.server_address[1]):
+                    self.send_error(403)
+                    return
+                self.reply(200, source.for_you().encode(), "application/json")
+                return
             if path == "/health" and source.health:
                 self.reply(200, json.dumps(source.health()).encode(), "application/json")
                 return
@@ -1789,10 +1879,15 @@ def handler(source: Source) -> type:
                     found = None
                 if found and len(parts) == 5 and status_reports.picture_digest(name, found[0]) != parts[4]:
                     found = None
+                asked = urllib.parse.parse_qs(query, keep_blank_values=True)
+                if found and "v" in asked and asked["v"][0] != status_accept.version(name):
+                    found = None
                 if not found:
                     self.send_error(404)
                     return
-                self.reply(200, found[0], found[1])
+                if "thumb" in asked:
+                    found = status_accept.thumbnail(found)
+                self.reply(200, found[0], found[1], kept="v" in asked or len(parts) == 5)
                 return
             if path.startswith("/ticket/"):
                 if not host_allowed(self.headers.get("Host", ""), self.server.server_address[1]):

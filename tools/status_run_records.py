@@ -10,6 +10,7 @@ the run_all.sh it starts and that one's Godots are one run with its slots. The s
 (tools/lib/machine.sh). Writing never fails a run: every error is swallowed and the exit code is 0. It loads the standard
 library only, so that a write costs milliseconds.
 """
+import contextlib
 import json
 import os
 import re
@@ -195,10 +196,8 @@ def read(table: dict) -> dict[str, dict]:
         live = stat(pid)
         if live and live[1] == start:
             continue
-        try:
+        with contextlib.suppress(OSError):
             file.unlink(missing_ok=True)
-        except OSError:
-            pass
     return found
 
 
@@ -376,7 +375,7 @@ def listed(folder: Path, limit: int | None, table: dict | None = None, now: floa
         run["slots"].sort(key=lambda one: (one["folder"], one["slot"]))
         waits = [records[one] for one in groups[root] if "for" in records[one]]
         own = [records[root]] if "for" in records[root] else []
-        if own or waits and not run["slots"]:
+        if own or (waits and not run["slots"]):
             first = min(own or waits, key=lambda one: one["since"])
             waiting = {"for": first["for"], "wait_seconds": int(now - first["since"])}
             if own or "started" not in records[root] or run["kind"] not in OWN_LINE:
@@ -404,7 +403,5 @@ if __name__ == "__main__":
     if len(sys.argv) < 3 or sys.argv[1] not in ("asked", "started", "ended"):
         print(__doc__, file=sys.stderr)
         sys.exit(2)
-    try:
+    with contextlib.suppress(Exception):
         main(sys.argv[1:])
-    except Exception:
-        pass

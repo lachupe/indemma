@@ -1,8 +1,8 @@
 """A machine's card (FEAT.741): its slots with what runs in each, a line for a bake and for a package, what runs without a
 slot, and what waits for what. Read from the snapshot's `runs` (tools/status_run_records.py); the text board and the page both show
 these rows."""
-import status_run_records
 import status_board
+import status_run_records
 
 FREE = "free"
 

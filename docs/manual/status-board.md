@@ -9,6 +9,18 @@ Run `tools/status.py board` to see where things stand. FEAT.583 follows
 [ADR 0516](../adr/0516-every-project-message-goes-on-the-board-to-one-session-and-wakes-its-r.md); the page's acceptance and
 messages follow [ADR 0509](../adr/0509-the-board-page-the-user-s-clicks-are-events-and-each-list-means-one-th.md).
 
+## Token usage
+
+Open **Token usage** on the live board (`/usage`) and select a local calendar day. The page reads local counters
+on demand. A run belongs to its start day. The coordinator totals cover Claude and Codex sessions matched by
+board session ID. Dedicated Codex reviewers are counted separately. Reviews inside another session stay there.
+New input includes cache writes. The total adds output once and shows cache reads separately.
+Missing counters are excluded. The rate per landing divides measured coordinator tokens by distinct landed
+commits attributed to those runs, including packages that finished later. A run without a landing can still
+resolve issues. The external section estimates prepared prompts and imported replies from character counts.
+The page never publishes transcript text or changes provider settings.
+It carries the board's tabs, and **← Back to the board** returns to the tab you came from.
+
 ## Play tests
 
 **Play tests** (`/play`) lists this machine's play sessions and follows one live: MUME's lines, the core's packages with the
@@ -77,11 +89,13 @@ For an actionable message, use `say --request --to=coordinator "…"`; a hand-ov
 request handled on the page. Only the sender, recipient, designated coordinator or user can resolve it. Older messages
 retain their meaning and history; the tool does not guess whether their text promises completion.
 
-The overview starts with what waits on you, then what is being worked on grouped by track and topic, then blockers and
-machines. Each ticket in work appears once with its title, state (being coded, testing, waiting for a gate, waiting to
-land, baking, waits on the user) and since when; a session or worker is a small detail on its line. Sessions with no
-ticket stay as one short line at the end. **Blockers** lists five new ones; the rest and those marked seen are folded,
-and one returns to the top when its follow-up is blocked. Topics includes active tickets and Done / Archive.
+The overview holds four blocks: machine health and usage; the topics being worked on, one card per track and topic with
+its tickets in work, their state (being coded, testing, waiting for a gate, waiting to land, baking, waits on the user)
+and since when, four shown and the rest folded; ticket states for fix, perf, map edit and bake; and session counts by
+machine and state. No session is named there and nothing blocked is listed. **For you** collects what needs your input:
+questions from sessions, the tickets to look at, the questions to decide, and the blockers whose text says they wait on
+the user. A click there refreshes that tab alone (`GET /foryou`); its pictures load as small thumbnails the browser keeps.
+Topics includes your priority requests, active tickets and Done / Archive.
 
 **Messages** holds the 15 latest conversations with their last two replies, and every conversation with an unread
 message. **Search and older messages** fetches the rest 30 at a time (`GET /messages?q=TEXT&show=N`); the page itself
@@ -110,7 +124,7 @@ priorities appear first. Use P0–P3 on open tickets in the topics tab to reques
 selects one ticket across the board. It takes precedence over topic preferences. These are one-time
 requests. P0–P3 remain the controls for a lasting change to a ticket’s priority.
 
-**Overview → Your priorities** shows open requests and their blockers. Select a request to return to its topic. **Withdraw** removes the preference and
+**Topics → Your priorities** shows open requests and their blockers. Select a request to return to its topic. **Withdraw** removes the preference and
 leaves jobs already running intact. Withdraw the existing next ticket before selecting a different one.
 The coordinator reports pickup or a blocker and verifies pickup before marking the request handled.
 Handling a request leaves ticket completion and landing checks to the usual workflow.
@@ -214,16 +228,17 @@ An offline session whose last sign of life (its session file's last update, or i
 hours old (`status_board.OFFLINE_HOURS`; the user: "Remove offline sessions or rather sessions offline for over 1.5 - 2
 days") is left out of the ticket details, the text board and the send form's receivers; its messages stay in the threads.
 
-The Issues count covers service failures, lost contact with a builder or recorded workload, current session and
-topic blockers, blocked investigations and outstanding tool alerts. Team waits (ticket requests between sessions,
-working sessions waiting on another step and design checks) stay off the Overview (the user, 2026-12-21: "Remove the
-“Team follow-up” from the overview"); they remain on their sessions, threads and topics. Decisions are under **Waits on you**. A silent edit machine with no recorded workload
+**For you → Blocked on your input** lists only the alerts and blockers whose wording asks for the user's decision,
+approval or acceptance (`needs_user` in `tools/status_overview.py`). Other service failures, lost contact, session and
+topic blockers, blocked investigations and team waits (ticket requests between sessions, working sessions waiting on
+another step and design checks) are not listed there or on the Overview; the service line, the machine cards and the
+topic cards report their state. Decisions are under **Waits on you**. A silent edit machine with no recorded workload
 appears offline under Machines. The diagnostic `lost` command still lists silent machines. Handover notes stay
 on their topics.
 
 ## Respond to an alert
 
-Under **Overview → Blockers**, open a line and choose **Mark seen** to record that you saw it.
+Under **For you → Blocked on your input**, open a line and choose **Mark seen** to record that you saw it.
 It stays listed, folded, until the cause clears. This leaves the recipient’s inbox and the ticket state alone.
 A changed blocker comes back as new.
 
@@ -269,11 +284,11 @@ sent reads **you**.
 
 | Tab | Shows |
 |---|---|
-| Overview (default) | what waits on you, the tickets in work grouped by track and topic with their state and since time, blockers, and a card per machine: load, memory, disk, slot use and what runs or waits |
-| Acceptance | each ticket at stage `user` with its pictures (click to enlarge; arrow keys, Esc), its hand-over note and Accept / Not yet; each ticket question or decision with its recommended option and You decide / Submit / Do not understand, let's talk |
-| Communication | every message, note, question and response of the board, newest first, as threads (from → to, topic, about, ID, time; long ones open with "more"); your unread ones marked "new", with "Mark N read"; the form that sends as the user |
-| Landings | two queues side by side: *Without a bake* (planned no-bake packages, then hand-overs, oldest first) and *Bake* in two parts, *Next bake* (the packages the coordinator planned with a bake, `tools/status.py plan --bake`) and *Waiting* (bake hand-overs in no planned package), stacked on a narrow screen; then the machines under *Machines · what is running where*, each with its stats, its card of runs (each slot and what holds it, what runs without a slot, what waits and for what) and the packages queued on it; then the landed list with its per-day chart and marks (the machine it landed on, branches, tickets, how long the package took from its first start, how often it failed and was resumed, pictures); branch activity and coordinator runs below |
-| Topics | the tickets overview and **Ticket types** dashboard, the tracks and topics of docs/plan/goals.md, each opening into active tickets on a 60-day line, a collapsible Done / Archive folder for finished tickets, and the ticket priorities |
+| Overview (default) | machine cards, the topics being worked on, ticket states (fix, perf, map edit, bake), session counts |
+| For you | questions from sessions (with an Answer button), each ticket at stage `user` with its pictures (click to enlarge; arrow keys, Esc), its hand-over note and Accept / Not yet; each ticket question or decision with its recommended option and You decide / Submit / Do not understand, let's talk; the blockers that wait on your input |
+| Messages | every message, note, question and response of the board, newest first, as threads (from → to, topic, about, ID, time; long ones open with "more"); your unread ones marked "new", with "Mark N read"; **New message** and **Reply** open the send form in a window |
+| Landings | the tickets table; two queues side by side: *Without a bake* (planned no-bake packages, then hand-overs, oldest first) and *Bake* in two parts, *Next bake* (the packages the coordinator planned with a bake, `tools/status.py plan --bake`) and *Waiting* (bake hand-overs in no planned package), stacked on a narrow screen; then the machines under *Machines · what is running where*, each with its stats, its card of runs (each slot and what holds it, what runs without a slot, what waits and for what) and the packages queued on it; then the landed list with its per-day chart and marks (the machine it landed on, branches, tickets, how long the package took from its first start, how often it failed and was resumed, pictures); branch activity and coordinator runs below |
+| Topics | your priority requests, the tickets by stage, the tracks and topics of docs/plan/goals.md, each opening into active tickets on a 60-day line, a collapsible Done / Archive folder for finished tickets, and the ticket priorities |
 
 Every track and topic has a Done / Archive folder, including when empty. Tickets whose record on main is `done` or
 `superseded` appear there automatically; reopening a record returns it to the active list. The totals and progress bar
@@ -290,7 +305,7 @@ goes once the write moved it (to the asked priority or, by a later call, another
 a click on the record's own priority takes a pending request back. Pick order follows the record: `task_index.py list`
 and each session's backlog sort by it.
 
-Sending: the form takes To (a session's name, a role, a machine or `all`; the list suggests the known ones), an optional
+Sending: the form (a window opened by **New message**; Esc closes it and keeps what you typed) takes To (a session's name, a role, a machine or `all`; the list suggests the known ones), an optional
 topic and about, and the text. Every entry on the served page carries its own reply field; a question waiting on you also has one button per option, **You decide** and **Already decided** (you answered it elsewhere; the asker looks up your answer), each sending the answer at once (the Answer button still opens the long form). Reply on an entry answers in its thread (the receiver is its author); Answer on a
 question addressed to you closes it. The page writes these through `tools/status_messages.py` (post, respond, ack), the
 functions `say`, `answer`, `reply` and `ack` use, with you as the author (`actor: user`), and the receiver reads them
@@ -447,7 +462,7 @@ After thirty minutes of reported work, a recently active registered session rece
 The service sends a separate request to an active registered advisor or to the coordinator for independent
 review. Each reports evidence and the next step through `resolve ID --state=done "Evidence and next step"`.
 If the work conflicts with the original goal, evidence is missing or the reviewer is involved, use
-`resolve ID --state=blocked "Reason"`. Overview shows both reports. A blocked check prevents handover
+`resolve ID --state=blocked "Reason"`. Both reports stay on the board. A blocked check prevents handover
 on its named branch until resolved with evidence. The coordinator can supersede an obsolete request after
 confirming why it no longer applies. This does not terminate running processes or undo a landing.
 

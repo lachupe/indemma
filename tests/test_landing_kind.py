@@ -13,7 +13,6 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 import landing_kind  # noqa: E402
 import status_board  # noqa: E402
-import status_overview  # noqa: E402
 import status_page  # noqa: E402
 import status_store  # noqa: E402
 
@@ -128,7 +127,6 @@ class Board(unittest.TestCase):
         self.assertGreater(page.index("fix/c"), page.index('id="bake-queue"'))
         self.assertIn('class="landing-kind needs-bake"', page)
         self.assertIn("Waiting to land · 4", page)
-        self.assertIn("<strong>4</strong> waiting to land", status_overview.pulse(data, NOW, 0))
 
     def test_a_landing_tool_branch_is_marked_alone_on_the_board(self):
         one, = status_board.queue(self.board({"fix/e": "tools/land.sh"}), NOW)["waiting"]

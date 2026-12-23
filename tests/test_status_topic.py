@@ -124,7 +124,7 @@ class TopicDetail(unittest.TestCase):
         self.board["events"] = [question]
         text = status_page.page(self.board, self.now)
         self.assertIn("Needs your decision · 1", text)
-        self.assertIn('href="#waits-on-you">Answer on Overview', text)
+        self.assertIn('href="#waits-on-you">Answer on For you', text)
         self.board["events"].append(dict(kind="message", type="answer", parent="q", id="a", to="s", at=status_store.stamp(self.now),
                                          machine="one", actor="user", text="First"))
         self.board["events"].append(dict(kind="message", at=status_store.stamp(self.now), id="m",
