@@ -5,11 +5,17 @@ status: "open"
 priority: "P1"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "TripoAI creature bodies batch"
 verification: {"test": "test_made_things.py: states, search, refusal of a body without words, every released body described"}
 topic_plan: "self"
 fast_check: "tests/test_made_things.py"
 deep_check: "tools/assets.py made and used on the test machine: no model without a record or words"
+implementers: ["48cde4bb-6fba-4600-ae52-31e5d94541ca", "TripoAI creature bodies batch"]
+stage: "handed-over"
+branch: "feat/generated-inventory@8c0f93b0a8"
+worktree: "mume3d-batch-g"
+stage_note: "gate passed 2026-12-23, handed to the coordinator"
+assignment: {"session": "48cde4bb-6fba-4600-ae52-31e5d94541ca", "name": "TripoAI creature bodies batch", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-batch-g", "branch": "feat/generated-inventory@8c0f93b0a8", "started": "2026-12-23T22:10:04Z"}
 ---
 
 # FEAT.746 — Inventory and search over everything we ever generated: plain words, state and use for each model
