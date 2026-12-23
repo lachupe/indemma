@@ -132,7 +132,7 @@ def gem_palisade(step, rid):
 
 def into_city(edge):
     portal = edge.get("portal") or {}
-    return str(portal.get("piece", portal.get("icon", ""))) in CITY_PIECES
+    return str(portal.get("gem_old_piece") or portal.get("piece", portal.get("icon", ""))) in CITY_PIECES
 
 
 def town_gate(step, edge):
