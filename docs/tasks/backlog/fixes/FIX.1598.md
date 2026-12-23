@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "the way in stands on the pond bed under the surface at 3166 east"}
+topic_plan: "self"
+fast_check: "cave_mouths_smoke"
+deep_check: "pictures after the bake"
 ---
 
 # FIX.1598 — A way in from an underwater room stands on the pond's surface instead of under it (3166 east)
