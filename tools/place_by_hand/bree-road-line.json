@@ -71,6 +71,20 @@
 				1
 			],
 			"evidence": "FEAT.739, the user, 2026-12-23: \"the bridge goes south, over the dyke, but the dyke should go around the city\"; on moving the road rooms: \"Whatever you as as useful!\". The bridge half a cell east, its size unchanged: its deck runs straight north and south through its middle, so half its width lands on 117067 moved east and half on 120214. Undo: drop this line and its size"
+		},
+		{
+			"room": "map:120214",
+			"frame": "space:bree",
+			"at": [
+				248.125,
+				-114.0,
+				0
+			],
+			"size": [
+				1.25,
+				1
+			],
+			"evidence": "FEAT.739, the user, 2026-12-23: \"the bridge goes south, over the dyke, but the dyke should go around the city\"; on moving the road rooms: \"Whatever you as as useful!\". The road south of the bridge reaches a quarter of a cell further east, its west edge unchanged, so the whole width of the bridge's deck ends on it. Undo: drop this line and its size"
 		}
 	]
 }

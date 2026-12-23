@@ -127,6 +127,12 @@ SPACE_VALUES = {
 
 
 class PatchChecks(unittest.TestCase):
+    def test_a_dikes_landings_are_boxes(self):
+        works = {"fosse": {"line": [[0.0, 0.0], [1.0, 1.0]], "depth": 2.0}}
+        self.assertTrue(oc.valid_earthworks(dict(works, landings=[[0.0, 0.0, 0.5, 0.25]])))
+        for wrong in ([0.0, 0.0, 0.5, 0.25], [[0.0, 0.0, 0.5]], [[0.5, 0.0, 0.0, 0.25]], {}):
+            self.assertFalse(oc.valid_earthworks(dict(works, landings=wrong)), wrong)
+
     def test_every_patch_kind_takes_a_good_value_and_refuses_a_bad_one(self):
         self.assertEqual(set(PATCH_VALUES), set(oc.FIELDS.values()))
         for kind, (good, bad) in PATCH_VALUES.items():

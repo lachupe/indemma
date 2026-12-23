@@ -81,6 +81,17 @@ class Dug(unittest.TestCase):
         self.assertTrue((under[:, 0] == 0.0).all(), "and the house's footing")
         self.assertGreater(under[len(under) // 2, 1], DEPTH / 2.0, "the bank before the house falls within the bridge's side")
 
+    def test_a_landing_keeps_the_ground_a_deck_ends_on_and_the_dike_its_depth_beside_it(self):
+        rows = {"bridge": row(0, 0, floor=0.6), "road": [0.0, 0.5, 0.5] + row(0, 1)[3:], "south": row(0, -1)}
+        stated = dict(works(((-0.25, 2), (-0.25, 0), (3, 0))), landings=[[-0.22, 0.43, 0.0, 0.7]])
+        land = fl.make(rows, works=stated)
+        self.assertGreater(cut_at(fl.make(rows, works=works(((-0.25, 2), (-0.25, 0), (3, 0)))), -0.1875, 0.5625), 0.0, "without it the deck's end is dug away")
+        px, py = axes(land)
+        held = np.ix_((py >= 0.93) & (py <= 1.2), (px >= 0.28) & (px <= 0.5))
+        self.assertGreater(land.dug[held].size, 0)
+        self.assertTrue((land.dug[held] == 0.0).all())
+        self.assertAlmostEqual(cut_at(land, -0.3125, 0.5625), DEPTH, places=5)
+
     def test_a_dike_off_the_bridge_keeps_clear_of_a_house(self):
         rows = town(house=row(1, -2, sky="roofed"))
         land = fl.make(rows, works=works(((3, 0), (3, -3), (-2, -3), (-2, 2))))

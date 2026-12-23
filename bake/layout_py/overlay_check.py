@@ -773,7 +773,7 @@ def valid_filler(value):
 def valid_earthworks(value):
     if not isinstance(value, dict):
         return False
-    if any(key not in ("storey", "bank", "fosse", "spans", "hedge", "evidence") for key in value):
+    if any(key not in ("storey", "bank", "fosse", "spans", "landings", "hedge", "evidence") for key in value):
         return False
     if "storey" in value:
         storey = value["storey"]
@@ -792,6 +792,10 @@ def valid_earthworks(value):
         if len(line) < 2 or not all(isinstance(point, list) and len(point) == 2 and finite_number(point[0]) and finite_number(point[1])
                                     for point in line):
             return False
+    landings = value.get("landings", [])
+    if not isinstance(landings, list) or not all(isinstance(box, list) and len(box) == 4 and all(finite_number(v) for v in box)
+                                                 and box[0] < box[2] and box[1] < box[3] for box in landings):
+        return False
     if "hedge" in value:
         from bake.inputs import town_hedge
         if town_hedge.fault(value["hedge"]):

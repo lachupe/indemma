@@ -1193,7 +1193,7 @@ static func valid_earthworks(value: Variant) -> bool:
 		return false
 	var works: Dictionary = value
 	for key: Variant in works:
-		if not str(key) in ["storey", "bank", "fosse", "spans", "hedge", "evidence"]:
+		if not str(key) in ["storey", "bank", "fosse", "spans", "landings", "hedge", "evidence"]:
 			return false
 	if works.has("storey") and not (finite_number(works["storey"]) and is_equal_approx(float(works["storey"]), roundf(float(works["storey"])))):
 		return false
@@ -1212,6 +1212,14 @@ static func valid_earthworks(value: Variant) -> bool:
 			return false
 		for point: Variant in line:
 			if not point is Array or (point as Array).size() != 2 or not finite_number(point[0]) or not finite_number(point[1]):
+				return false
+	if works.has("landings"):
+		if not works["landings"] is Array:
+			return false
+		for box: Variant in works["landings"]:
+			if not box is Array or (box as Array).size() != 4 or not (box as Array).all(finite_number):
+				return false
+			if float(box[0]) >= float(box[2]) or float(box[1]) >= float(box[3]):
 				return false
 	if works.has("hedge") and not valid_town_hedge(works["hedge"]):
 		return false
