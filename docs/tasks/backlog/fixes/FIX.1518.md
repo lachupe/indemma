@@ -6,7 +6,10 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "After a put and before the next look, and after a wear and before the next equipment list, every word the model gives for a contained or worn thing names that thing in the list MUME gave next in recorded play (tests/inventory_model_smoke.gd)"}
+topic_plan: "self"
+fast_check: "tests/inventory_model_smoke.gd"
+deep_check: "tests/inventory_actions_smoke.gd, tests/inventory_smoke.gd"
 ---
 
 # FIX.1518 — Things inside a container under old numbers after a put, where item commands are not confirmed
