@@ -53,9 +53,11 @@ const CLOSED: String = "closed"
 static func floor_look(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> Dictionary:
 	var patch: Dictionary = overlay.resolve(catalogue, id)
 	var said: Variant = patch.get("materials")
-	var floor: String = floor_on_ground(RoomFloors.of(catalogue, id), BakedRooms.flag(catalogue, id, "bridge"), RoomFloor.bridge_bed(catalogue, id))
+	var bridge: bool = BakedRooms.flag(catalogue, id, "bridge")
+	var bed: RoomFloor.Bed = RoomFloor.bridge_bed(catalogue, id)
+	var floor: String = floor_on_ground(RoomFloors.of(catalogue, id), bridge, bed)
 	return {FLOOR: floor, STREET: str(patch.get("street_floor", "")),
-		CULTURE: BakedRooms.word(catalogue, id, "culture"),
+		CULTURE: floor_on_ground(BakedRooms.word(catalogue, id, "culture"), bridge, bed),
 		VARIANT: str((said as Dictionary).get("floor_look", "")) if said is Dictionary else "", CLOSED: closed_sides(catalogue, id)}
 
 static func floor_on_ground(floor: String, bridge: bool, bed: RoomFloor.Bed) -> String:
