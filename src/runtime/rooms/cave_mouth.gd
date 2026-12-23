@@ -407,7 +407,7 @@ static func build_cave(icon: PortalIcon, record: Dictionary, across: float, deep
 		KNOB_LOOK:
 			build_knob(icon, look, bool(mouth["whole"]))
 		ABUTMENT:
-			build_abutment_opening(icon)
+			build_abutment_opening(icon, BridgeFace.over(catalogue, str(EntranceModels.way_of(catalogue, record, way).get("room", "")), ABUT_OPENING))
 		FALLS, NONE:
 			pass    # the waterfall draws the way in (the falling water and its dark opening, Waterfalls); `none`: the bake's reason
 		HOLE:
@@ -428,15 +428,7 @@ static func at_water(icon: Node) -> bool:
 	return str(icon.get_meta(MOUTH, "")) == "bank" or str(icon.get_meta(LOOK, "")) in [BANK, ABUTMENT]
 
 
-## The dark opening in a bridge's abutment (ABUTMENT, the bake's `abutment_opening`; the user, 2026-12-04, FIX.904: "Dark opening in the
-## abutment", over the rock at the waterline): the abutment's face stands BridgeAbutment.DEPTH into the river's cell from its bank's side
-## line, so the opening is drawn on that face, its sill at the water, never standing free in it: the one upright dark opening's drawing
-## (OpeningDark.arch_fan() and fan()) set in a block of the abutment's stone from the face back to the side line (where
-## BridgeAbutment draws the wall too, the block's face stands a hair behind its, ABUT_RECESS; a bridge with a model, or one in a place's own
-## frame, has none there, and the block is the abutment's face round the opening). Its foot at the water (WATER, ModelFooting.knob_on_land()),
-## its back on the side line (`mouth_front`, ModelFooting.to_side()). No leaf: the way's leaf is WayObject's.
-static func build_abutment_opening(icon: PortalIcon) -> void:
-	var depth: float = BridgeAbutment.DEPTH
+static func build_abutment_opening(icon: PortalIcon, depth: float) -> void:
 	var stone: Color = BridgeAbutment.colour_for("stone")
 	var wide: float = ABUT_OPENING.x + 2.0 * ABUT_STONE_MARGIN
 	var block := BoxMesh.new()
@@ -448,7 +440,7 @@ static func build_abutment_opening(icon: PortalIcon) -> void:
 	var dark: MeshInstance3D = icon.add_piece(fan, Transform3D(), OpeningDark.fan(stone), "Opening")
 	DrawReach.none(dark)
 	icon.set_meta(WATER, true)
-	icon.set_meta(KNOB, true)       # stood at the water by ModelFooting.knob_on_land(), as the rock at the water is
+	icon.set_meta(KNOB, true)
 	icon.set_meta(MIDDLE, 0.0)
 	icon.set_meta("mouth_front", depth)
 	icon.earthen = true

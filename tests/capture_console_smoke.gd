@@ -128,12 +128,17 @@ func check_hidden(console: CaptureConsole) -> void:
 	var drawn: Array[Node] = drawn_parts()
 	check(not drawn.is_empty(), "The figure stands drawn before #hide")
 	check(bool((await console.run("#hide figure,particles,boats"))["ok"]), "#hide figure,particles,boats ends ok")
+	var left_out: Callable = func() -> bool:
+		return drawn_parts().is_empty() and app.actor.visible and not sparks.visible and not app.weather_view.visible and not boat.visible
 	for shot: int in range(2):
-		console.looks.apply()
-		check(drawn_parts().is_empty() and app.actor.visible, "Shot %d leaves out every drawn part of the figure, not the figure: %s" % [shot + 1, drawn_parts()])
-		check(not sparks.visible and not app.weather_view.visible and not boat.visible, "and the particles, the weather and the boats afloat")
-		console.looks.show_all()
+		var frames: Array[bool] = await shot_frames(console, left_out)
+		check(frames.size() >= 4 and not false in frames,
+			"Shot %d leaves out the figure's drawn parts, the particles, the weather and the boats in every frame it draws: %s" % [shot + 1, frames])
 		check(drawn_parts() == drawn and sparks.visible and app.weather_view.visible and boat.visible, "and puts each back after it")
+	var come_back: Callable = func() -> void: sparks.visible = true
+	console.frame_drawn.connect(come_back)
+	check(false in await shot_frames(console, left_out), "A layer that comes back within a shot's frames is seen")
+	console.frame_drawn.disconnect(come_back)
 	console.looks.apply()
 	check(bool((await console.run("#hide none"))["ok"]) and console.looks.hidden.is_empty(), "#hide none ends ok and names no layer")
 	check(drawn_parts() == drawn and sparks.visible and app.weather_view.visible and boat.visible, "#hide none brings every layer back")
@@ -142,6 +147,14 @@ func check_hidden(console: CaptureConsole) -> void:
 	console.looks.show_all()
 	sparks.queue_free()
 	boat.queue_free()
+
+func shot_frames(console: CaptureConsole, holds: Callable, reply: Dictionary = {}) -> Array[bool]:
+	var seen: Array[bool] = []
+	var look: Callable = func() -> void: seen.append(holds.call())
+	console.frame_drawn.connect(look)
+	await console.take_picture(reply)
+	console.frame_drawn.disconnect(look)
+	return seen
 
 func check_clutter(console: CaptureConsole) -> void:
 	var layers: Array[CoverClutter] = console.looks.clutter_layers()
@@ -154,13 +167,11 @@ func check_clutter(console: CaptureConsole) -> void:
 		return
 	check(shown_layers(layers) == 2, "Both clutter layers are shown before #hide cover")
 	check(bool((await console.run("#hide cover"))["ok"]), "#hide cover ends ok")
-	console.looks.apply()
-	for frame: int in range(3):
-		await process_frame
-	check(shown_layers(layers) == 0 and layers.all(func(hook: CoverClutter) -> bool: return not hook.visible) and drawn_clutter(layers).is_empty(),
-		"A shot after #hide cover leaves out every clutter piece of both layers: %s" % [drawn_clutter(layers)])
-	check_clutter_report(console.looks.clutter())
-	console.looks.show_all()
+	var reply: Dictionary = {}
+	var frames: Array[bool] = await shot_frames(console, func() -> bool: return shown_layers(layers) == 0 and drawn_clutter(layers).is_empty(), reply)
+	check(frames.size() >= 4 and not false in frames.slice(1),
+		"A shot after #hide cover leaves out every clutter piece of both layers from its second frame on: %s" % [frames])
+	check_clutter_report(TypedRead.dict(reply, "clutter"))
 	check(shown_layers(layers) == 2, "and the shot puts both layers' shown back")
 	check(bool((await console.run("#hide figure"))["ok"]), "#hide figure ends ok")
 	console.looks.apply()

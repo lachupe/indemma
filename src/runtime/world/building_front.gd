@@ -227,6 +227,7 @@ static func mark_structure(root: LocalSpaceRoot) -> void:
 	if root.icon == null:
 		return
 	root.icon.remove_meta(STRUCTURE_META)
+	LabelKinds.held_changed()
 	if dial_class_of(root) != DistanceDial.STRUCTURE:
 		return
 	var box: AABB = ModelFooting.bounds(root.icon)

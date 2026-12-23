@@ -43,6 +43,7 @@ extends RefCounted
 # Not yet (FEAT.355's later steps): #clock, #anim.
 
 signal replied(line: String)
+signal frame_drawn
 
 const PREFIX: String = "Capture: "
 const SIDES: Array[String] = ["north", "east", "south", "west"]
@@ -54,6 +55,7 @@ const BLACK_RETRIES: int = 4
 ## another number of frames to settle. 240 frames are 8 s at 30 fps.
 const SHOT_ALIGN_FRAMES: int = 240
 const BLACK_WAIT_FRAMES: int = 90
+const HIDDEN_FRAMES: int = 3
 
 var app: MapExplorer
 var tree: SceneTree
@@ -470,36 +472,11 @@ func _shot(args: PackedStringArray, reply: Dictionary) -> String:
 	reply["waited_for_settled"] = error.is_empty() and not ui_only
 	if not error.is_empty():
 		reply["busy"] = events.busy()
-	looks.apply()   # what #hide names, left out of this picture (and put back after it)
-	if fixed_step:
-		var rig: OrbitRig = app.rig
-		if not app.first_person and rig.follow_enabled and is_instance_valid(rig.follow_target):
-			rig.follow(rig.follow_target, true)
-		while Engine.get_process_frames() % SHOT_ALIGN_FRAMES != 0:
-			await tree.process_frame
-		reply["shot_frame"] = Engine.get_process_frames()
-		for step: int in range(3):
-			app.lighting.advance(30.0)
-		app.lighting.snap(app.lighting.sky)
-	for frame: int in range(3 if not looks.hidden.is_empty() or not looks.pieces.is_empty() else 0):
-		await RenderingServer.frame_post_draw
-	await RenderingServer.frame_post_draw
-	var picture: Image = tree.root.get_texture().get_image()
+	var picture: Image = await take_picture(reply)
 	if picture == null or picture.is_empty():
-		looks.show_all()
 		return "no picture: the renderer drew none (a headless run draws nothing)"
-	var tries: int = 0
-	while near_black(picture) and tries < BLACK_RETRIES:
-		tries += 1
-		for frame: int in range(BLACK_WAIT_FRAMES):
-			await RenderingServer.frame_post_draw
-		picture = tree.root.get_texture().get_image()
-	reply["clutter"] = looks.clutter()
-	looks.show_all()
 	if app.world_clock.known():
 		reply["hour"] = app.world_clock.hour
-	if tries > 0:
-		reply["black_retries"] = tries
 	if crop.has_area():
 		picture = picture.get_region(crop.intersection(Rect2i(Vector2i.ZERO, picture.get_size())))
 	DirAccess.make_dir_recursive_absolute(out)
@@ -512,6 +489,42 @@ func _shot(args: PackedStringArray, reply: Dictionary) -> String:
 	print(PREFIX + line)
 	replied.emit(line)
 	return error
+
+func take_picture(reply: Dictionary) -> Image:
+	looks.apply()
+	if fixed_step:
+		var rig: OrbitRig = app.rig
+		if not app.first_person and rig.follow_enabled and is_instance_valid(rig.follow_target):
+			rig.follow(rig.follow_target, true)
+		while Engine.get_process_frames() % SHOT_ALIGN_FRAMES != 0:
+			await tree.process_frame
+		reply["shot_frame"] = Engine.get_process_frames()
+		for step: int in range(3):
+			app.lighting.advance(30.0)
+		app.lighting.snap(app.lighting.sky)
+	await draw_frames(1 if looks.hidden.is_empty() and looks.pieces.is_empty() else 1 + HIDDEN_FRAMES)
+	var picture: Image = drawn_picture()
+	var tries: int = 0
+	while near_black(picture) and tries < BLACK_RETRIES:
+		tries += 1
+		await draw_frames(BLACK_WAIT_FRAMES)
+		picture = drawn_picture()
+	if tries > 0:
+		reply["black_retries"] = tries
+	reply["clutter"] = looks.clutter()
+	looks.show_all()
+	return picture
+
+func draw_frames(count: int) -> void:
+	for frame: int in range(count):
+		if DisplayServer.get_name() == "headless":
+			await tree.process_frame
+		else:
+			await RenderingServer.frame_post_draw
+		frame_drawn.emit()
+
+func drawn_picture() -> Image:
+	return null if DisplayServer.get_name() == "headless" else tree.root.get_texture().get_image()
 
 ## One view spec (name:room:camera:bearing:pitch:size[:toward@share]): the goto, the camera
 ## and the shot, so a view list moves over unchanged.

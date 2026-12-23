@@ -60,6 +60,7 @@ var kind: String = ""
 var space: StringName = &""
 var origin: String = ""
 var pieces: Array[MeshInstance3D] = []
+var glows: Array[GeometryInstance3D] = []
 var faded: bool = false
 var extent := AABB()
 var earthen: bool = false
@@ -206,9 +207,12 @@ func attach_inhabited_porch(icon_kind: String, record: Dictionary) -> void:
 	if has_meta(HouseKitCrown.DOOR_FOOT_META):
 		var door_foot: Vector3 = get_meta(HouseKitCrown.DOOR_FOOT_META)
 		porch_at = Vector3(door_foot.x, extent.position.y + y, door_foot.z - 0.35)
-	PropLights.attach_porch(self, porch_at)
+	glows.append(PropLights.attach_porch(self, porch_at))
 	if not model_path.is_empty():
-		ModelWindows.attach(self, model_path, model_seat, record)
+		var panes: MultiMeshInstance3D = ModelWindows.attach(self, model_path, model_seat, record)
+		if panes != null:
+			glows.append(panes)
+	show_glows()
 
 func build_model(path: String, across: float, deep: float, tallest: float = INF) -> bool:
 	return place_model(path, across, deep, tallest, 0.0, false, "Model")
@@ -1260,12 +1264,17 @@ func set_faded(value: bool) -> void:
 	if value == faded:
 		return
 	faded = value
+	show_glows()
 	for piece: MeshInstance3D in pieces:
 		var material: Material = piece.get_meta("opaque_material") as Material
 		if value and piece.has_meta("faded_material"):
 			piece.material_override = piece.get_meta("faded_material") as Material
 			continue
 		piece.material_override = (Palette.faded(material as ShaderMaterial, FADE_OPACITY) if material is ShaderMaterial else MaterialLibrary.see_through(material, FADE_OPACITY)) if value else material
+
+func show_glows() -> void:
+	for glow: GeometryInstance3D in glows:
+		glow.visible = not faded
 
 func blocks(from: Vector3, to: Vector3) -> bool:
 	if pieces.is_empty():

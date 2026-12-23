@@ -183,6 +183,7 @@ func wake_space(space: StringName) -> LocalSpaceRoot:
 	space_roots[space] = root
 	root.visible = window.details_shown
 	spaces_rested += 1
+	LabelKinds.held_changed()
 	return root
 
 func build_side_door(key: StringName, id: String, side: int, frame: StringName, shown: bool) -> LocalSpaceRoot:
