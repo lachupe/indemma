@@ -63,3 +63,7 @@ Blockers / unverified: <explicit, or none>
 ## Note 2026-12-23
 
 Calculated 2026-12-23 with the next bake's code (fix/1551-three-walls-1223 @ 8ce73a9e63, a test only): 117677 and 117725 miss by 0.05 cm instead of 1.07, 1699 north by 0.05 cm; all within 1 cm. Not explained: bake2's world showed 1.60 cm at 1699 north, rounding of the rows gives only 0.53. Last proof: room_windows_smoke on the world of the next bake; take the three exceptions out if they are on main by then.
+
+## Note 2026-12-24
+
+room_windows_smoke green on main a52da4ac3f, the world of the bake of 2026-12-24 (rented run probe-bugfixing-main-1224-1224-004458-34334); no exception for the three walls is on main. Left: the Python test on the shape of 1699 north.
