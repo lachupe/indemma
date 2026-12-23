@@ -210,6 +210,11 @@ static func read_report(view: MapRoomView, reading: Dictionary) -> PackedStringA
 					and PropWallArt.opening_stretch(stretch):
 				faults.append("window (%s at %.1f)" % [stretch["kind"], (float(stretch["from"]) + float(stretch["to"])) / 2.0])
 				break
+		var under: Array = PropWallArt.wall_stretches(view, side).filter(func(stretch: Dictionary) -> bool:
+			return minf(centre + width / 2.0, float(stretch["to"])) - maxf(centre - width / 2.0, float(stretch["from"])) > 0.05).map(
+			func(stretch: Dictionary) -> float: return float(stretch["face"]))
+		if holder.has_meta("art") and not under.is_empty() and absf(holder.position.dot(normal) - float(under.min())) > OFF_WALL:
+			faults.append("off (%.2f from its wall)" % (float(under.min()) - holder.position.dot(normal)))
 	for side: String in named:
 		var index: int = MapPresentation.SIDES.find(side)
 		if not on.has(side) and not PropWallArt.wall_stretches(view, index).is_empty() and not PropSlots.way_through(view, index):

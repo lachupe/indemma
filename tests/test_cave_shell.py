@@ -181,7 +181,7 @@ class Rules(unittest.TestCase):
         f = StoreyField(p, 0)
         parts = mesh.build(f)
         self.assertTrue(len(parts["ceiling"][2]) and len(parts["dark"][2]))
-        self.assertEqual(len(mesh.loose_edges(f, parts)), 0)
+        self.assertEqual([len(edges) for edges in mesh.loose_edges(f, parts)], [0, 0])
 
     def test_a_room_tone_needs_its_rock_named(self):
         self.assertEqual(tone.of_text("A fire burns. The walls are blackened with soot."), "soot")
@@ -485,7 +485,7 @@ class Rules(unittest.TestCase):
         broken_roof = mesh.roof_field(f, X, Y, F, base, mesh.SEED)
         try:
             Fd.FINISHES["collapsed"] = dataclasses.replace(collapsed, slab=0.0)
-            whole_roof = mesh.roof_field(f, X, Y, F, base, mesh.SEED)
+            whole_roof = mesh.roof_field(StoreyField(place([fallen]), 0), X, Y, F, base, mesh.SEED)
         finally:
             Fd.FINISHES["collapsed"] = collapsed
         out = broken_roof - whole_roof
@@ -1311,7 +1311,7 @@ class Rules(unittest.TestCase):
         north_y = np.full_like(xs, a.centre[1] + a.half[1] - 1.0)
         self.assertGreater(float(f(xs, north_y).min()), 0.0)
         parts = mesh.open_voids(mesh.build(f), p.open_over(0))
-        self.assertEqual(len(mesh.loose_edges(f, parts)), 0)
+        self.assertEqual([len(edges) for edges in mesh.loose_edges(f, parts)], [0, 0])
         rows = zones.rows_of(f)
         for k in ("1", "2"):
             sx, sz = rows[k]["stand"]

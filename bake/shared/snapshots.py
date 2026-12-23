@@ -13,7 +13,7 @@ a fix loop reruns only the stages after the one it changes, and a land fault is 
 `world_bake.py --from-stage=NAME [--snapshot-run=DIR]` loads the snapshot of the stage before NAME (from DIR, else the newest run that
 has it) and runs NAME and the stages after it; with --snapshots the new run links the snapshots it starts from. The new command line
 should be the old one: the restored context holds what the old flags made; summary differences are logged, not refused.
-A release puts stage 1's `land` context into the bake store (`--snapshot-stage-store land` / `--snapshot-store`, kind `land_snapshot`), without writing a run folder. This module is in the code keys: Pixels feeds the terrain reading and the restart loads its contexts.
+This module is in the code keys: Pixels feeds the terrain reading and the restart loads its contexts.
 
 Nothing here changes what the bake makes: snapshots only read the context (a bake with them is byte-identical to one without,
 docs/current/bake-pipeline.md "Stage snapshots").
@@ -62,25 +62,20 @@ def stage_name(function):
     return function.__name__[:-len("_stage")] if function.__name__.endswith("_stage") else function.__name__
 
 
-STORE_KIND = "land_snapshot"
-STORE_BY = "land.snapshot"
-CHUNK_BYTES = 64 * 1024 * 1024
-
-
-def ctx_bytes(ctx, deterministic=False):
+def save_ctx(ctx, path):
     fields = {name: getattr(ctx, name) for name in ctx.__dataclass_fields__ if name not in SKIP_FIELDS}
-    if deterministic:
-        fields["stage_marks"] = [(name, 0.0) for name, _ in fields["stage_marks"]]
-        fields["started"] = 0.0
-    else:
-        base = fields["stage_marks"][0][1]
-        fields["stage_marks"] = [(name, at - base) for name, at in fields["stage_marks"]]
-        fields["started"] = time.time() - fields["started"]
-    return pickle.dumps(fields, protocol=5)
+    base = fields["stage_marks"][0][1]
+    fields["stage_marks"] = [(name, at - base) for name, at in fields["stage_marks"]]
+    fields["started"] = time.time() - fields["started"]
+    with open(path + ".part", "wb") as handle:
+        pickle.dump(fields, handle, protocol=5)
+    os.replace(path + ".part", path)
 
 
-def ctx_from_bytes(cls, args, data):
-    fields = pickle.loads(data)
+def load_ctx(cls, args, folder):
+    """The BakeContext of a snapshot folder with this run's `args`; the clock moved on so world.json's timings stay the stages' own."""
+    with open(os.path.join(folder, "ctx.pkl"), "rb") as handle:
+        fields = pickle.load(handle)
     elapsed = fields["stage_marks"][-1][1]
     now = time.monotonic()
     fields["stage_marks"] = [(name, now - elapsed + at) for name, at in fields["stage_marks"]]
@@ -88,71 +83,12 @@ def ctx_from_bytes(cls, args, data):
     ctx = cls(args)
     for name, value in fields.items():
         setattr(ctx, name, value)
-    return ctx
-
-
-def save_ctx(ctx, path):
-    data = ctx_bytes(ctx)
-    with open(path + ".part", "wb") as handle:
-        handle.write(data)
-    os.replace(path + ".part", path)
-
-
-def load_ctx(cls, args, folder):
-    """The BakeContext of a snapshot folder with this run's `args`; the clock moved on so world.json's timings stay the stages' own."""
-    with open(os.path.join(folder, "ctx.pkl"), "rb") as handle:
-        ctx = ctx_from_bytes(cls, args, handle.read())
     field = os.path.join(folder, "height.npz")
     if "fine" in ctx.__dataclass_fields__ and os.path.exists(field):
         with np.load(field) as data:
             if "fine" in data:
                 ctx.fine = data["fine"]
     return ctx
-
-
-def put_store_snapshot(store_path, stage, ctx, argv, chunk_bytes=CHUNK_BYTES):
-    from bake.shared.store import Store
-    data = ctx_bytes(ctx, deterministic=True)
-    chunks = [data[i:i + chunk_bytes] for i in range(0, len(data), chunk_bytes)] or [b""]
-    store = Store(store_path)
-    try:
-        with store.tx() as tx:
-            tx.put(STORE_KIND, "meta", {"stage": stage, "argv": list(argv), "chunks": len(chunks), "bytes": len(data)}, STORE_BY)
-            keep_keys = {"meta"}
-            for i, part in enumerate(chunks):
-                key = "ctx:%d" % i
-                keep_keys.add(key)
-                tx.put_bytes(STORE_KIND, key, part, STORE_BY)
-            for old in tx.keys(STORE_KIND):
-                if old not in keep_keys:
-                    tx.remove(STORE_KIND, old, STORE_BY)
-    finally:
-        store.close()
-    return len(data), len(chunks)
-
-
-def load_store_snapshot(store_path, stage, cls, args):
-    from bake.shared.store import Store
-    store = Store(store_path, create=False)
-    try:
-        tx = store.reader()
-        meta = tx.get(STORE_KIND, "meta")
-        if not isinstance(meta, dict) or meta.get("stage") != stage:
-            raise LookupError("no store snapshot of stage %s (found %r)" % (stage, meta.get("stage") if isinstance(meta, dict) else None))
-        n = int(meta["chunks"])
-        parts = []
-        for i in range(n):
-            part = tx.get_bytes(STORE_KIND, "ctx:%d" % i)
-            if part is None:
-                raise LookupError("store snapshot of stage %s is missing chunk %d/%d" % (stage, i, n))
-            parts.append(part)
-    finally:
-        store.close()
-    data = b"".join(parts)
-    expected = int(meta.get("bytes", len(data)))
-    if len(data) != expected:
-        raise LookupError("store snapshot of stage %s has %d bytes, meta says %d" % (stage, len(data), expected))
-    return ctx_from_bytes(cls, args, data), meta
 
 
 class Pixels:
@@ -216,12 +152,12 @@ def _size(value):
         return None
 
 
-def _beside(*folders):
-    """copytree()'s ignore of `folders` where they lie inside the folder copied (a release step's out/ holds its runs/ and its kept states)."""
-    roots = {os.path.realpath(folder) for folder in folders if folder}
+def _beside(runs_root):
+    """copytree()'s ignore of the folder of the runs where it lies inside the folder copied."""
+    root = os.path.realpath(runs_root)
 
     def ignore(folder, names):
-        return [name for name in names if os.path.realpath(os.path.join(folder, name)) in roots]
+        return [name for name in names if os.path.realpath(os.path.join(folder, name)) == root]
     return ignore
 
 
@@ -308,7 +244,7 @@ class Run:
         if name == "fine_field" and ctx.planes_dump and os.path.exists(ctx.planes_dump):
             shutil.copy2(ctx.planes_dump, os.path.join(where, "surface_inputs.pkl"))
         if name == "write":
-            shutil.copytree(ctx.args.out, os.path.join(where, "world"), symlinks=True, ignore=_beside(os.path.dirname(self.path), getattr(ctx.args, "keep", None)))
+            shutil.copytree(ctx.args.out, os.path.join(where, "world"), symlinks=True, ignore=_beside(os.path.dirname(self.path)))
         summary = {"stage": name, "seconds": round(seconds, 1), "elapsed": round(time.time() - ctx.started, 1),
                    "fields_set": fields, "field": _field_summary(key, array), "resumable": resumable,
                    "since_last_snapshot": cores, "snapshot_seconds": round(time.monotonic() - began, 1)}

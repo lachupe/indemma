@@ -20,6 +20,7 @@ import numpy as np
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
 from bake.planes import word_cliffs as wc  # noqa: E402
+from bake.planes.stage_folder import StageFolder  # noqa: E402
 
 BOX = {"west": 0, "north": 10}
 RECT = (4.5, 4.5, 1.0, 1.0)
@@ -231,7 +232,9 @@ class InOrderPass(unittest.TestCase):
             sides = cliff_world(root)
             env = {"BAKE_PIECE_WORKERS": str(workers), "BAKE_PIECE_CHECK": check}
             with mock.patch.dict(os.environ, env), mock.patch.object(wc, "report_path", lambda: os.path.join(root, "report.json")):
-                rep = wc.apply(sides, root, say=lambda m: None)
+                folder = StageFolder(root)
+                rep = wc.apply(sides, folder, say=lambda m: None)
+                folder.flush()
             files = {}
             for name in sorted(os.listdir(root)):
                 with open(os.path.join(root, name), "rb") as handle:

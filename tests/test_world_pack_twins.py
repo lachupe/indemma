@@ -31,7 +31,7 @@ FIXTURE = os.path.join(ROOT, "tests", "fixtures", "world_pack")
 PARSE = re.compile(r"JsonFile\.(read|cached|fixed|read_quiet|read_if_exists|text_of|read_bytes_quiet)\(|JSON\.parse_string\(|JSON\.new\(\)|"
                    r"\.parse\(|decompress_dynamic\(")
 # How src/ names a twinned file: its literal name, or BakeFolder's constants of one.
-BAKE_CONSTANTS = ("BakeFolder.WORLD", "BakeFolder.HEIGHTS", "BakeFolder.LEDGES", "BakeFolder.MASSIFS", "BakeFolder.SEA_MASK",
+BAKE_CONSTANTS = ("BakeFolder.WORLD", "BakeFolder.HEIGHTS", "BakeFolder.MASSIFS", "BakeFolder.SEA_MASK",
                   "read_world(", "read_heights(", "heights_of(")
 
 
@@ -172,7 +172,8 @@ class WorldPackTwins(unittest.TestCase):
         self.assertFalse(bake_imports("bake.shared.godot_variant") & {"bake.shared.game_file", "bake.shared.game_rows"})
 
     def test_no_twin_written_in_gdscript(self):
-        allowed = {"tools/found_gd/layout/space_rules_load.gd", "src/runtime/core/gpu_readback.gd", "tests/held_floor_land_smoke.gd"}
+        allowed = {"tools/found_gd/layout/space_rules_load.gd", "src/runtime/core/gpu_readback.gd", "tests/held_floor_land_smoke.gd",
+                   "tests/ledge_rock_smoke.gd"}
         found = []
         for top in ("tests", "tools", "src", "bake"):
             for folder, _dirs, files in os.walk(os.path.join(ROOT, top)):

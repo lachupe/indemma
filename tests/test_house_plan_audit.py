@@ -9,7 +9,7 @@ class HousePlanAudit(unittest.TestCase):
                      "origin": [0, 7, 0], "size": [4, 4, 0.3]}
         self.rail = {"part": "sill_beam", "key": "s1/bay/exterior/rail",
                      "origin": [0, 4.8, 0], "size": [4, 0.4, 0.3]}
-        self.plan = {"rooms": ["a"], "offsets": [[0, 0]], "finish": {"lining": "wood"}, "placements": [self.wall, self.rail], "wall_top": 4.6}
+        self.plan = {"rooms": ["a"], "offsets": [[0, 0]], "size": [1, 1], "finish": {"lining": "wood"}, "placements": [self.wall, self.rail], "wall_top": 4.6}
         self.doc = {"crowns": {"a": self.plan}}
         self.plots = {"a": [0, 0, 1, 1, 0, 2, 1, "", "roofed"], "b": [0, 1, 1, 1, 0, 1.5, 1, "", "open"]}
         self.rooms = {"a": {"exits": {"north": {"target": "b"}}}}
@@ -80,6 +80,12 @@ class HousePlanAudit(unittest.TestCase):
     def test_model_needs_scene_check(self):
         self.way["drawer"] = "model:house"
         self.assertTrue(self.audit()[2])
+
+    def test_a_plan_of_another_size_is_named(self):
+        self.plan["size"] = [1.5, 1]
+        self.assertTrue(any("export the plans again" in text for text in self.audit()[1]))
+        self.plots["a"][:4] = [-0.25, 0, 1.5, 1]
+        self.assertEqual(self.audit()[1:], ([], []))
 
     def test_stale_and_duplicate_plot(self):
         self.plan["offsets"][0][0] = 1

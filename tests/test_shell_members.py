@@ -45,6 +45,13 @@ class ShellPieces(unittest.TestCase):
         self.assertEqual(shell_members.record_of(self.store.reader()), {"rooms": ["7", "12", "130"], "frames": FRAMES})
         self.assertEqual(shell_members.read(self.path), shell_members.record(ROOMS, FRAMES))
 
+    def test_the_rooms_are_none_before_the_step_and_a_list_after_it_with_or_without_a_room(self):
+        self.assertIsNone(shell_members.rooms_of(self.store.reader()))
+        self.put({}, FRAMES)
+        self.assertEqual(shell_members.rooms_of(self.store.reader()), [])
+        self.put(ROOMS, FRAMES)
+        self.assertEqual(shell_members.rooms_of(self.store.reader()), ["7", "12", "130"])
+
     def test_a_piece_a_room_and_a_frame(self):
         self.put(ROOMS, FRAMES)
         reader = self.store.reader()
@@ -115,7 +122,7 @@ class Readers(unittest.TestCase):
     def test_a_world_bake_off_the_release_puts_the_record_in_its_scratch_store(self):
         from bake import world_bake
         table = {"edges": [], "frames": {}}
-        ctx = types.SimpleNamespace(args=types.SimpleNamespace(tile_pieces=None, edge_land=None, map="map"), _edges_table=table)
+        ctx = types.SimpleNamespace(args=types.SimpleNamespace(map="map"), _edges_table=table)
         with mock.patch.object(shell_members, "members", return_value=(ROOMS, FRAMES)) as made:
             path, scratch = world_bake.ways_store(ctx)
         try:
@@ -124,13 +131,6 @@ class Readers(unittest.TestCase):
         finally:
             import shutil
             shutil.rmtree(scratch, ignore_errors=True)
-
-    def test_a_release_world_bake_reads_the_steps_record_and_puts_none(self):
-        from bake import world_bake
-        ctx = types.SimpleNamespace(args=types.SimpleNamespace(tile_pieces="world", ledges=True, map="map"))
-        with mock.patch.object(shell_members, "members") as made:
-            world_bake.ways_store(ctx)
-        made.assert_not_called()
 
     def test_shell_members_main_reads_store_and_refuses_before_6e(self):
         import tempfile
@@ -161,6 +161,13 @@ class Readers(unittest.TestCase):
                             if old.search(handle.read()):
                                 found.append(os.path.relpath(path, ROOT))
         self.assertEqual(found, [])
+
+    def test_the_seat_and_the_layout_wake_for_a_shells_rooms_and_not_for_its_rock(self):
+        from bake import recipe, step_folders
+        for tag in ("8s", "8"):
+            self.assertEqual(set(recipe.TAIL_FILES["7k"]) & set(step_folders.links(tag)), set(), tag)
+            for kind in shell_members.KINDS:
+                self.assertIn(("store", kind), recipe.RELEASE_STEPS[tag].reads, tag)
 
     def test_cave_shell_step_requires_edges_and_never_falls_back_to_data_world(self):
         from bake.cave_shell import step

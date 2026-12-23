@@ -130,8 +130,11 @@ func run() -> void:
 	check_unstamped(rows)
 	check_behind_falls(rows)
 	check_covers()
+	check_half_covered_door()
 	check_hand_open_face()
+	check_model_keeps_cover()
 	check_kit_fronts()
+	check_leaf_by_the_jamb()
 	check_both_secret()
 	check_course_halves()
 	check_no_board(rows)
@@ -373,7 +376,7 @@ func check_kit_fronts() -> void:
 	var window := Vector2(2.7, 3.4)
 	var open: Dictionary = WayFixture.row_between("41", 1, "42", {"kind": "none"}, true, window.x, window.y, 0.6)
 	var curtained: Dictionary = WayFixture.row_between("43", 1, "44", {"kind": "curtain", "material": "cloth", "hinge": "b"}, true, window.x, window.y, 0.6)
-	var leaf_face: float = -(0.6 + WayObject.thickness_of(curtained, "b")) * 0.5
+	var leaf_face: float = -WayObject.leaf_end(curtained, "b")
 	var said: PackedStringArray = []
 	for pair: Array in [["worked", "elven"], ["worked", "dwarven"], ["worked", "mannish"], ["worked", "orcish"], ["worked", "orcish_hewn"], ["natural", ""]]:
 		var name: String = "%s %s" % pair
@@ -393,6 +396,16 @@ func check_kit_fronts() -> void:
 			check(not behind or box.end.z <= leaf_face + 0.001, "a %s kit cover stops before the other face's curtain at %.2f: %s" % [name, leaf_face, box])
 			check(share >= 0.95, "a %s kit cover shows the wall's front to the face's own room over the whole opening: %.1f%%" % [name, share * 100.0])
 	print("kit cover depths and fronts: ", ", ".join(said))
+
+func check_leaf_by_the_jamb() -> void:
+	check(is_equal_approx(WayLooks.seat_depth({"near": -0.1, "opening": {"depth": 1.3}}), -0.2) and is_equal_approx(WayLooks.seat_depth({"opening": {"depth": 1.3}}), 1.3),
+			"a leaf stands where the baked jamb of its face is, by its opening's half depth where the bake measured none")
+	var row: Dictionary = WayFixture.row_between("45", 1, "46", {"kind": "plank", "material": "timber", "hinge": "b"}, true, 2.7, 3.4, 0.6)
+	for near: float in [-0.1, 0.02, 0.43]:
+		row["faces"]["b"]["window"]["near"] = near
+		var span: Vector2 = WayObject.cover_span(row, "a", 0.5)
+		check(span.y <= 0.0 and span.y <= near - WayObject.thickness_of(row, "b") and span.x <= span.y - WayObject.COVER_THIN + 0.001,
+				"a cover ends before the leaf hung %.2f into the other room: %s" % [near, span])
 
 func check_both_secret() -> void:
 	var holder := Node3D.new()
@@ -492,6 +505,19 @@ func covered_row(cover: Dictionary, flanks: Array = []) -> Dictionary:
 		row["faces"]["a"]["flanks"] = flanks
 	return row
 
+func check_half_covered_door() -> void:
+	for open_face: String in ["a", "b"]:
+		var hidden: String = "b" if open_face == "a" else "a"
+		var row: Dictionary = WayFixture.row_between("21", 1, "22", {"kind": "plank", "material": "timber", "hinge": open_face}, true, 1.4, 2.4, 0.6, true)
+		row["faces"][open_face].merge({"covered": false, "cover": null}, true)
+		check(WayObject.filling(row, open_face, false, false) == WayObject.LEAF and WayObject.filling(row, hidden, false, false) == WayObject.COVER,
+				"a secret one room names shows its leaf there and its cover in the other room (%s open)" % open_face)
+		check(WayObject.filling(row, open_face, false, true) == WayObject.LEAF and WayObject.filling(row, hidden, false, true) == WayObject.NOTHING,
+				"found, the one leaf stands for both rooms (%s open)" % open_face)
+		row["faces"][open_face]["cover"] = row["faces"][hidden]["cover"]
+		check(WayObject.filling(row, open_face, false, false) == WayObject.LEAF,
+				"a secret face that is not covered shows its leaf though its row still holds a cover (%s open)" % open_face)
+
 func check_hand_open_face() -> void:
 	var row: Dictionary = WayFixture.row_between("21", 1, "22", {"kind": "boulder", "material": "rock", "size": [1.1, 2.6]}, false, 1.1, 2.6)
 	row["faces"]["b"]["frame"] = "space:den"
@@ -504,6 +530,78 @@ func check_hand_open_face() -> void:
 		check(WayObject.filling(row, "a", false, found) == WayObject.NOTHING, "a face a hand states open is empty while MUME's door is shut, found %s" % found)
 	row["drawer"] = "model:space:den"
 	check(not WayObject.hangs_leaf(row, "a") and WayObject.hangs_leaf(row, "b"), "the same with the inner space's model as the drawer")
+
+func entered_house(outside: Dictionary, inside: Dictionary, secret: bool = true) -> Dictionary:
+	var row: Dictionary = WayFixture.row_between("61", 3, "62", {"kind": "plank", "material": "timber", "hinge": "b"}, false, 2.95, 3.5)
+	row["drawer"] = "model:space:snug"
+	row["faces"]["a"].merge({"secret": secret, "covered": secret, "cover": outside if secret else null}, true)
+	row["faces"]["a"]["wall"] = "course:" + str(outside["kind"]) if str(outside["of"]) == "course" else "none"
+	row["faces"]["b"].merge({"frame": "space:snug", "secret": secret and not inside.is_empty(), "covered": secret and not inside.is_empty(),
+		"cover": inside if secret and not inside.is_empty() else null}, true)
+	return row
+
+func check_model_keeps_cover() -> void:
+	var wood: Dictionary = wall_cover("forest_edge", "thicket", "3f6232")
+	var kit: Dictionary = {"of": "kit", "family": "worked", "kit": "", "reach": [0.35, 0.35]}
+	var houses: Array[Array] = [["a gap in a wood", wood, {}], ["an open line", {"of": "leaf"}, kit], ["a gap in a wood, secret from both", wood, kit]]
+	for each: Array in houses:
+		check_hidden_house(str(each[0]), entered_house(each[1], each[2]))
+	var plain: Dictionary = entered_house(wood, {}, false)
+	check(WayObject.make(plain, "a") == null and WayObject.seats(plain) == ["b"], "a house whose way is no secret: the model alone outside, the leaf inside")
+	var falls: Dictionary = entered_house(wood, {})
+	falls["faces"]["a"]["falls"] = true
+	check(not WayObject.draws_face(falls, "a"), "a covered face behind a waterfall gets no WayObject, a model's too")
+	var standing: Dictionary = house_way("model:space:hut", "kit", "a")
+	standing["faces"]["a"].merge({"secret": true, "covered": true, "cover": {"of": "leaf"}}, true)
+	check(WayObject.make(standing, "a") == null, "a house that stands in place before the find keeps its own front")
+
+func check_hidden_house(said: String, row: Dictionary) -> void:
+	var holder: Node3D = course_holder()
+	var view := holder.get_parent() as MapRoomView
+	view.id = "61"
+	view.door_entries.assign([{}, {}, {}, {}])
+	var home := Node3D.new()
+	root.add_child(home)
+	var catalogue := MapCatalogue.new()
+	catalogue.rooms["61"] = {"server_id": "S61"}
+	catalogue.rooms["62"] = {"server_id": "S62"}
+	var doors := FakeDoors.new()
+	home.add_child(doors)
+	var policy: DiscoveryPolicy = DiscoveryPolicy.of(catalogue)
+	policy.configure(catalogue, {}, true)
+	policy.visit("61")
+	var walled: bool = str(row["faces"]["a"]["cover"]["of"]) == "course"
+	var hidden_inside: bool = bool(row["faces"]["b"]["covered"])
+	check(WayObject.seats(row) == ["b"], "%s: the house owns the way's door outside, only the inner face seats a leaf (%s)" % [said, WayObject.seats(row)])
+	var outside: WayObject = WayObject.make(row, "a")
+	check((outside != null) == walled, "%s: a cover that continues a wall is drawn; a cover that is the door itself is the house's, and stands nowhere before it" % said)
+	var inside: WayObject = WayObject.make(row, "b")
+	home.add_child(inside)
+	inside.follow(catalogue, doors, policy)
+	check(inside.shown == (WayObject.COVER if hidden_inside else WayObject.LEAF), "%s: unfound, the inner face (%s)" % [said, inside.shown])
+	if outside != null:
+		holder.add_child(outside)
+		outside.follow(catalogue, doors, policy)
+		check(outside.shown == WayObject.COVER and not outside.find_children("*", "MultiMeshInstance3D", true, false).is_empty()
+				and outside.get_node_or_null(WayObject.LEAF_NODE) == null and outside.label == null,
+				"%s: unfound, the wall goes on over the way: no leaf, no name (%s)" % [said, outside.shown])
+		view.door_entries[3] = {"label": "woodendoor"}
+	policy.learn("61", "south")
+	check(inside.shown == WayObject.LEAF, "%s: found, the inner face shows its leaf (%s)" % [said, inside.shown])
+	if outside != null:
+		check(outside.shown == WayObject.NOTHING and parts(outside) == Vector2i.ZERO and outside.find_child(WayObject.COVER_NODE, true, false) == null,
+				"%s: found, no cover and no second leaf before the house's door (%s)" % [said, outside.shown])
+		check(outside.label != null and outside.label.visible and outside.label.text == "woodendoor", "%s: found, the way's name shows" % said)
+		doors.open("S61", "south", true)
+		check(outside.shown == WayObject.NOTHING, "%s: opened, still nothing before the house's door" % said)
+		doors.open("S61", "south", false)
+	policy.configure(catalogue, {}, true)
+	check(inside.shown == (WayObject.COVER if hidden_inside else WayObject.LEAF) and (outside == null or outside.shown == WayObject.COVER),
+			"%s: read again without the find, covered again" % said)
+	policy.configure(catalogue, {}, false)
+	check(inside.shown == WayObject.LEAF and (outside == null or outside.shown == WayObject.NOTHING), "%s: Discovery off, all is shown: no cover" % said)
+	view.free()
+	home.free()
 
 func check_covers() -> void:
 	var holder: Node3D = course_holder()

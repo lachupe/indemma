@@ -2,7 +2,7 @@
 face states in its entrance row (side_pieces.bin entrances[key][4].secret_faces, bake/side_portals.shared()): the client stands the
 hidden face's cover from them (FaceCover). A way laid face by face (side_portals.split(): one_face()) has each face's own door, and
 the hidden face's own record holds its cover; a way whose faces only another row holds (a city's, the interface, `held`, a way-in model's
-pieces) has no doorway of the side passes. A door with no row of any kind is a bake miss. The verify's check `secret_faces` (step 10) holds
+pieces) has no doorway of the side passes. A door with no row of any kind is a bake miss. The verify's check `secret_faces` (step 7sy) holds
 the shipped files to it; here its rule on made-up rows."""
 import os
 import sys
@@ -39,6 +39,14 @@ class Rule(unittest.TestCase):
         self.assertEqual(self.faults({}, hidden=(True, True)), [])
         self.assertEqual(self.faults({}, doors={"1:east": {"leaf": "kit"}}), [], "the seen face holds no door")
         self.assertEqual(self.faults({}, doors={"2:west": {"leaf": "kit"}}), ["1:east|2:west: no row"])
+
+    def test_a_door_hidden_from_both_and_covered_on_one(self):
+        for covered, faults in (((True, False), ["1:east|2:west: no row"]), ((False, True), ["1:east|2:west: no row"]), ((True, True), []), ((False, False), [])):
+            made = edge("1", "2", True, True)
+            made["discovery"].update(covered_a=covered[0], covered_b=covered[1])
+            self.assertEqual(world_rules.secret_face_faults([made], {"entrances": {}}), faults, covered)
+            for face, shows in (("1:east", not covered[0]), ("2:west", not covered[1])):
+                self.assertEqual(world_rules.secret_face_faults([made], {"entrances": {}}, doors={face: {"leaf": "kit"}}), faults if shows else [], (covered, face))
 
     def test_the_rows_of_the_file(self):
         header = {"edges": ["a", "b", "c"], "land": ["d"], "held": {"e": 1}}

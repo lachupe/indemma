@@ -17,7 +17,7 @@ def settings(path=DATA):
 
 def installed_model(path=DATA, pieces=None):
     name = str(settings(path).get("model") or "")
-    rows = keyed_table.load(keyed_table.path_of(keyed_table.PIECES)) if pieces is None else pieces
+    rows = keyed_table.load(keyed_table.path_of(keyed_table.PIECES))["pieces"] if pieces is None else pieces
     return name if name and rows.get(name) else ""
 
 

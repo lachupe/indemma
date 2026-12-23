@@ -243,7 +243,7 @@ class OneWriter(unittest.TestCase):
 class CheckSix(unittest.TestCase):
     """BAKE.5's check (6), redefined after S3 (the bake alone decides closed sides, the client draws its letter). As drafted (a C side has
     a face family, a family sits on a closed side) it was false: a face is a land cut and cuts sit on open sides too (5,727 of them on F).
-    The rule now, which the verify's check `side_letters` (step 10) holds over heights.json and the map: (a) every face is well formed (a side of
+    The rule now, which the verify's check `side_letters` (step 7y) holds over heights.json and the map: (a) every face is well formed (a side of
     `nesw`, a FAMILY_LETTER family, a variant digit); (b) the exits rule holds on the final letters: no walked or ROAD/FLOW exit crosses a C or
     L side, a side with a climb exit is L (and no walked exit), and an L side has a climb exit. That is what the letter owes the client, which
     no longer re-decides it. The reasons for C (land face, words, water, no-land room, cave across) are tests/test_closed_sides.py's on

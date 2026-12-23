@@ -38,7 +38,7 @@ import time
 
 import numpy as np
 
-from bake.shared import piece_runner, pool_size
+from bake.shared import piece_runner, pool_size, side_key
 from bake.shared.dirty import ALL, Dirty
 
 VIEW, FIRST, PLAN, LAID = "side_view", "side_first", "side_plan", "side_laid"
@@ -185,8 +185,7 @@ def place(cells, k):
     if isinstance(k, str):
         if k in cells:
             return world_tile_of_cell(*cells[k])
-        for half in k.split("|"):
-            rid = half.split(":")[0]
+        for rid in side_key.rooms_of(k):
             if rid in cells:
                 return world_tile_of_cell(*cells[rid])
         return None

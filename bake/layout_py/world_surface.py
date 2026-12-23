@@ -4,8 +4,7 @@ GroundLand.of_surface. The one reader of a step's land for the layout port: ever
 FileAccess.get_var() decodes them, floats where Godot keeps float32 as float32), so a port reading it compares exactly with the boundary
 dumps' L.json (tools/layout_dump.gd --mode=...).
 
-Every section a stage declares is read through req() (raises NoLand on missing key, wrong type, or wrong byte/point count). Only sections
-explicitly listed in OPTIONAL_BEFORE_STAGE (ledges, absent on stage 1 before step 6w plans them) may be absent before their producer runs.
+Every section is read through req() (raises NoLand on missing key, wrong type, or wrong byte/point count); none may be absent.
 
 Images are not decoded into Godot images: `fine`, `cuts`, `heights` are numpy arrays (rows north to south) and the Image fields hold
 image_text(), the name the dumps give an Image (size, format, mipmaps, sha256 of its data). Not read: the classes image (mipmapped, drawn
@@ -33,7 +32,6 @@ WATER_NEAREST = 4
 WORLD = "world.json"
 HEIGHTS = "heights.json"
 MASSIFS = "massifs.json"
-LEDGES = "ledges.json"
 SEA_MASK = "sea_mask.json"
 SIDE_BANKS = "side_banks.json"
 LAND_CELLS = "land_cells.bin"
@@ -48,13 +46,8 @@ KEPT = 1024
 DEFLATE = "deflate"
 NO_LAND, SAMPLER, FINE = 0, 1, 2
 REQUIRED_SECTIONS = frozenset(("mask", "document", "sockets", "water", "cuts", "faces", "classes", "sea_mask", "massifs", "heights"))
-OPTIONAL_BEFORE_STAGE = frozenset(("ledges",))
 NOT_READ = ("classes", "cover_cells", "shown_classes", "height_texture", "ground_texture", "classes_texture", "sea_mask_texture",
             "faces_texture", "load_ms")
-
-
-def section_optional(name, stage_has):
-    return name in OPTIONAL_BEFORE_STAGE and not stage_has
 
 
 class NoLand(ValueError):
@@ -397,7 +390,6 @@ class WorldSurface:
         self.water_rooms, self.water_waded, self.water_decks, self.water_steps, self.water_chunks = {}, {}, {}, [], {}
         self.water_falls, self._sheet_group, self._sheet_parted = [], gv.PackedInt32Array(), {}
         self._reach_dense, self._sheet_dense = {}, {}
-        self.ledges, self.ledges_shipped = {}, False
 
     def dumped(self):
         return gv.native("held world_surface.gd")
@@ -406,34 +398,33 @@ class WorldSurface:
         return gv.Bound(self, "height_at", "RefCounted(world_surface.gd)::height_at")
 
     @classmethod
-    def of_folder(cls, folder, require_heights=False, require_ledges=False):
+    def of_folder(cls, folder, require_heights=False):
         made = cls()
-        if not made.load_file(os.path.join(folder, WORLD), require_heights=require_heights, require_ledges=require_ledges):
+        if not made.load_file(os.path.join(folder, WORLD), require_heights=require_heights):
             raise NoLand(made.error)
         return made
 
     @classmethod
-    def of_store(cls, surface, require_heights=False, require_ledges=False):
+    def of_store(cls, surface, require_heights=False):
         made = cls()
-        if not made._load_checked(_StoreSource(surface), WORLD, require_heights=require_heights, require_ledges=require_ledges):
+        if not made._load_checked(_StoreSource(surface), WORLD, require_heights=require_heights):
             raise NoLand(made.error)
         return made
 
-    def load_file(self, path, require_heights=False, require_ledges=False):
-        return self._load_checked(_FolderSource(os.path.dirname(path)), os.path.basename(path),
-                                  require_heights=require_heights, require_ledges=require_ledges)
+    def load_file(self, path, require_heights=False):
+        return self._load_checked(_FolderSource(os.path.dirname(path)), os.path.basename(path), require_heights=require_heights)
 
-    def _load_checked(self, src, world_name, require_heights=False, require_ledges=False):
+    def _load_checked(self, src, world_name, require_heights=False):
         self.loaded, self.error, self.notes = False, "", []
         try:
-            self._load(src, world_name, require_heights=require_heights, require_ledges=require_ledges)
+            self._load(src, world_name, require_heights=require_heights)
         except NoLand as err:
             self.error = str(err)
             return False
         self.loaded = True
         return True
 
-    def _load(self, src, world_name, require_heights=False, require_ledges=False):
+    def _load(self, src, world_name, require_heights=False):
         path = src.path_of(world_name)
         if not src.pack_exists(world_name):
             raise NoLand("No world surface at %s (tools/world_bake.py makes it)" % path)
@@ -459,7 +450,7 @@ class WorldSurface:
         self.load_sea_mask(src, req(class_spec, "file", str, path),
                            req(class_spec, "width", int, path), req(class_spec, "height", int, path))
         self.surface_info = req(self.info, "surface", dict, path)
-        self.load_fine(src, require_heights=require_heights, require_ledges=require_ledges)
+        self.load_fine(src, require_heights=require_heights)
         self.load_ownership(src)
         self.load_cuts(src)
         self.load_massifs(src)
@@ -729,27 +720,8 @@ class WorldSurface:
             return False
         return self.owned[(self.north - y) * self.width + (x - self.west)] == 1
 
-    def load_ledges(self, source, stage_has=False):
+    def load_fine(self, source, require_heights=False):
         src = _as_source(source)
-        self.ledges, self.ledges_shipped = {}, False
-        if not src.pack_exists(LEDGES):
-            if section_optional("ledges", stage_has):
-                return
-            raise NoLand("%s: missing required %s" % (src.label, LEDGES))
-        path = src.path_of(LEDGES)
-        parsed = src.pack_of(LEDGES)
-        entries = req(parsed, "ledges", list, path)
-        for entry in entries:
-            if not isinstance(entry, dict):
-                raise NoLand("%s: ledge entry must be a dict" % path)
-            rooms = sorted(req(entry, "rooms", list, path))
-            course = gv.PackedVector3Array(gv.Vector3(*(vec32.r(float(n)) for n in p[:3])) for p in req(entry, "course", list, path))
-            self.ledges["|".join(rooms)] = course
-        self.ledges_shipped = True
-
-    def load_fine(self, source, require_heights=False, require_ledges=False):
-        src = _as_source(source)
-        self.load_ledges(src, stage_has=require_ledges or "ledges" in self.info)
         self.fine, self.fine_info, self.room_heights, self.space_heights, self.room_fixed = None, {}, {}, {}, {}
         self.fine_error, self.heights_path, self.heights_doc = "", "", None
         spec = req(self.info, "height_fine", dict, src.label)

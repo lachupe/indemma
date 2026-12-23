@@ -3,7 +3,7 @@
 A compass way between a room of the world and a land room of a miniature (data/overlays/found.json bake.land_rooms) whose two rooms
 share no side in the planes solve was tied by nothing: space:dense-forest (17534-17538) kept the floor it was seated at (41.3) while
 its front rooms 757 and 96 solved near 31, its ways in a 10- and 12-unit wall. A rule, not map state: every such way (not NO_EXIT, not a
-CLIMB) steps at most room_planes.WALK_CAP between the two rooms' floors. The verify's check `side_letters` (step 10) holds the bake to it.
+CLIMB) steps at most room_planes.WALK_CAP between the two rooms' floors. The verify's check `side_letters` (step 7y) holds the bake to it.
 
     python3 -m unittest tests.test_way_in_walk
 """
