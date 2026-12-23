@@ -132,7 +132,7 @@ Capture console lines, to run once on main and once on the branch (`#view name:r
     #view hearth_fire:14182:prop:hearth
     #view bread_shelf:7991:prop:bread_shelf
     #view cauldron:9239:prop:cauldron
-    #view rope:4226165:prop:rope
+    #view rope:14178:prop:rope
 
 ## Validation
 
