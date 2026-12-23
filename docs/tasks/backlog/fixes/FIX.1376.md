@@ -6,7 +6,10 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "The made-up bed round a sunken room has no straight run of 6 or more points at the cell's border"}
+topic_plan: "self"
+fast_check: "the rule test on the made-up case in Acceptance"
+deep_check: "bake verification of the landing package"
 ---
 
 # FIX.1376 — The sea bed over a sunken room is cut as a square pit
