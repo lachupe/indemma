@@ -15,7 +15,7 @@ sys.path.insert(0, ROOT)
 from bake.layout import baked_layout, land_layout  # noqa: E402
 from bake.tools import room_facts_fixture  # noqa: E402
 from bake.ways import land_ways, placed_ways, seat_pieces, seat_queue, way_heights, way_records  # noqa: E402
-from tests.test_way_trace import made_up, run, stage_of, store_in  # noqa: E402
+from tests.test_way_trace import made_up, on_workers, run, stage_of, store_in  # noqa: E402
 
 
 def seat(store, folder, given, final=None):
@@ -89,6 +89,16 @@ class OnlyEqualsWhole(unittest.TestCase):
         self.assertEqual(held[seat_pieces.SEAT], whole[seat_pieces.SEAT])
         self.assertEqual(held[seat_pieces.HEIGHT], whole[seat_pieces.HEIGHT])
         return made.woken
+
+    def test_one_and_several_workers_put_equal_pieces(self):
+        held = []
+        for count in (1, 3):
+            store, folder = store_in(self)
+            with on_workers(count):
+                seat(store, folder, made_up())
+            held.append(pieces(store))
+        self.assertTrue(held[0][seat_pieces.SEAT])
+        self.assertEqual(*held)
 
     def test_a_run_with_nothing_edited_decides_no_room(self):
         self.assertEqual(self.edited(lambda given: None), set())

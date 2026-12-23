@@ -24,6 +24,7 @@ STREET = "street"
 TABLE = "table"
 WHOLE = None
 META = "meta"
+POOL = "way_ends"
 
 
 class ReadsHole(ValueError):
@@ -128,6 +129,18 @@ def unit(ways, rid):
     return records, found
 
 
+def units(ways, rids, decide):
+    """{room: decide(ways, room)} of `rids` in the placing order, on the bake's pool: no room's unit asks how another was decided. The land
+    under every point they read is then sampled at once for the digests."""
+    from bake.shared import piece_runner
+    first_run = len(piece_runner.RUNS)
+    made = piece_runner.compute(POOL, placed_ways.ordered(list(rids)), lambda rid: decide(ways, rid))
+    for line in piece_runner.report(POOL, since=first_run):
+        print(line)
+    ways.laid.sample({token for _own, found in made.values() for token in found})
+    return made
+
+
 def heights_of(ways, rid, ends):
     def anchor(room, way):
         reads.touch(END + room)
@@ -146,6 +159,13 @@ def heights_of(ways, rid, ends):
     return rows, found
 
 
+def kept_of(tx, ways, kind):
+    """Every room's reads kept in `kind`, the land under all their points sampled at once (LandLayout.sample())."""
+    kept = tx.all(kind)
+    ways.laid.sample({token for held in kept.values() for token in held["checked"]})
+    return kept
+
+
 def ended(records):
     return {rid: copy.deepcopy(own) for rid, own in records.items() if own}
 
@@ -155,7 +175,8 @@ def traced(tx, ways, stage, whole):
     checked = reads.Checked(sources(ways))
     prefixes = piece_prefixes(stage)
     state = tx.step(way_pieces.BY)
-    kept = {} if whole else tx.all(way_pieces.READS)
+    kept = kept_of(tx, ways, way_pieces.READS)
+    kept = {} if whole else kept
     is_whole = whole or not kept
     gone = set() if is_whole else set(kept) - set(catalogue.keys)
     decide = woken(tx, catalogue, checked, kept, stage, state, is_whole)
@@ -165,9 +186,9 @@ def traced(tx, ways, stage, whole):
     found = {}
     done = set()
     while decide - done:
-        for rid in placed_ways.ordered(list(decide - done)):
+        for rid, (own, found[rid]) in units(ways, decide - done, unit).items():
             before = kept.get(rid, {}).get("records")
-            records[rid], found[rid] = unit(ways, rid)
+            records[rid] = own
             done.add(rid)
             if before != records[rid]:
                 decide |= {other for other, held in kept.items() if END + rid in held["read"] and other in catalogue.keys}

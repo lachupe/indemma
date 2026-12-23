@@ -25,10 +25,11 @@ def laid_of(shell_ends, ground):
 def seated(tx, ways, shell_ends, whole):
     from bake.layout import baked_layout
     from bake.room_rules.room_facts import reads
-    from bake.ways import placed_ways, way_pieces, way_trace
+    from bake.ways import way_pieces, way_trace
     catalogue = ways.w.catalogue
     state = tx.step(BY)
-    kept_all = {} if whole else tx.all(READS)
+    kept_all = way_trace.kept_of(tx, ways, READS)
+    kept_all = {} if whole else kept_all
     is_whole = whole or not kept_all
     gone = set() if is_whole else set(kept_all) - set(catalogue.keys)
     kept = {rid: held for rid, held in kept_all.items() if rid in catalogue.keys}
@@ -41,9 +42,8 @@ def seated(tx, ways, shell_ends, whole):
     found = {}
     done = set()
     while decide - done:
-        for rid in placed_ways.ordered(list(decide - done)):
+        for rid, (own, found[rid]) in way_trace.units(ways, decide - done, unit).items():
             before = ground.pop(rid, {})
-            own, found[rid] = unit(ways, rid)
             done.add(rid)
             if own:
                 ground[rid] = own

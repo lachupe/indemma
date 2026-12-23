@@ -230,9 +230,8 @@ class Ledges(unittest.TestCase):
         self.assertNotIn("course", way)
 
     def test_the_land_round_the_face_is_in_the_rooms_reads(self):
-        land = {"beside": 0.0}
         face = cliff(8.0, 0.0, 14.0)
-        laid = laid_out(PAIR, lambda x, z: face(x, z) + (land["beside"] if z > 2.0 else 0.0))
+        laid, raised = (laid_out(PAIR, lambda x, z, beside=beside: face(x, z) + (beside if z > 2.0 else 0.0)) for beside in (0.0, 1.0))
         reads.begin()
         try:
             way = ground_between.between(laid, (0.0, 0.0, 0.0), (16.0, 14.0, 0.0), True)
@@ -241,8 +240,7 @@ class Ledges(unittest.TestCase):
         self.assertEqual(way["piece"], "ledge")
         kept = reads.Checked(laid.sources()).digests(found)
         self.assertEqual(reads.Checked(laid.sources()).moved(kept), set())
-        land["beside"] = 1.0
-        moved = reads.Checked(laid.sources()).moved(kept)
+        moved = reads.Checked(raised.sources()).moved(kept)
         self.assertTrue(moved)
         self.assertTrue(all(token.startswith("land_at:") for token in moved))
 

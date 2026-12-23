@@ -4,11 +4,14 @@ edited inputs after a run on the old ones puts exactly the pieces a fresh store'
 
     python3 -m unittest tests.test_way_trace
 """
+import collections
+import contextlib
 import copy
 import os
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
@@ -90,6 +93,23 @@ def run(store, folder, given):
         return land_ways.decided(tx, ways, say=lambda _m: None)
 
 
+def on_workers(count):
+    patches = contextlib.ExitStack()
+    patches.enter_context(mock.patch.dict(os.environ, {"BAKE_PIECE_WORKERS": str(count)}))
+    patches.enter_context(mock.patch("bake.shared.piece_runner.MIN_KEYS", 1))
+    return patches
+
+
+class CountedLand(land_layout.SampledLand):
+    def __init__(self, *given):
+        super().__init__(*given)
+        self.asked = collections.Counter()
+
+    def at(self, x, z):
+        self.asked[(x, z)] += 1
+        return super().at(x, z)
+
+
 def pieces(store):
     with store.tx() as tx:
         return {kind: tx.all(kind) for kind in way_pieces.KINDS + (way_pieces.READS,)}
@@ -108,6 +128,31 @@ class OnlyEqualsWhole(unittest.TestCase):
         run(fresh, fresh_folder, after)
         self.assertEqual(pieces(store), pieces(fresh))
         return woken
+
+    def test_one_and_several_workers_put_equal_pieces(self):
+        held = []
+        for count in (1, 3):
+            store, folder = store_in(self)
+            with on_workers(count):
+                self.assertEqual(run(store, folder, made_up()).woken, set(made_up()["rooms"]))
+            held.append(pieces(store))
+        self.assertTrue(held[0][way_pieces.END])
+        self.assertEqual(*held)
+
+    def test_a_run_asks_the_land_once_at_each_point_and_an_unchanged_run_too(self):
+        store, folder = store_in(self)
+        given = made_up()
+        asked = []
+        for _ in range(2):
+            ingest(store, given)
+            land_ways.put(store, stage_of(given))
+            land = CountedLand(folder, given["land"])
+            with store.tx() as tx:
+                ways = land_ways.ways_on(tx, room_facts_fixture.world_of(given), land, {})
+                asked.append((land_ways.decided(tx, ways, say=lambda _m: None).woken, land.asked))
+        self.assertEqual([woken for woken, _asked in asked], [set(given["rooms"]), set()])
+        for _woken, points in asked:
+            self.assertEqual(set(points.values()), {1})
 
     def test_a_run_with_nothing_edited_decides_no_room(self):
         self.assertEqual(self.edited(lambda given: None), set())
