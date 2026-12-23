@@ -1092,6 +1092,9 @@ static func prepare_face(row_in: Dictionary, f: String) -> void:
 		ring_cut(ring)
 	var leaf: Dictionary = seated_leaf(row_in, f)
 	var kind: String = str(leaf.get("kind", ""))
+	if WayRecords.hangs_own_gate(row_in):
+		own_gate_mesh(TypedRead.dict(leaf, "hung"))
+		return
 	if not str(leaf.get("file", "")).is_empty():
 		return
 	var board: Vector3 = board_of(row_in, f)
@@ -1300,6 +1303,9 @@ func leaf_node() -> Node3D:
 	node.name = LEAF_NODE
 	node.set_meta(LEAF_KIND, kind)
 	add_child(node)
+	if WayRecords.hangs_own_gate(row):
+		hang_own_gate(node, TypedRead.dict(leaf, "hung"))
+		return node
 	var pivot: String = str(leaf.get("pivot", "left"))
 	var side_pivot: String = pivot if face == "a" else ("right" if pivot == "left" else "left")
 	node.set_meta("pivot", side_pivot)
@@ -1364,6 +1370,39 @@ func leaf_node() -> Node3D:
 	if not kind in SOFT_LEAVES:
 		node.add_child(collider(board, middle))
 	return node
+
+func hang_own_gate(node: Node3D, hung: Dictionary) -> void:
+	var mesh: Mesh = own_gate_mesh(hung)
+	var stand: Dictionary = TypedRead.dict(TypedRead.dict(hung, "stands"), face)
+	if mesh == null or stand.is_empty():
+		return
+	var turned: float = PI if TypedRead.flag(stand, "turned") else 0.0
+	var frame := Transform3D(Basis(Vector3.UP, turned), Vector3(0.0, TypedRead.num(stand, "foot"), TypedRead.num(stand, "out")))
+	var offset := Transform3D(Basis.IDENTITY, triple(hung, "offset"))
+	var material: Material = ring_material(mesh, TypedRead.int_of(hung, "shade"))
+	var size: Vector3 = triple(hung, "size")
+	var middle := Vector3(0.0, size.y * 0.5, 0.0)
+	for said: Variant in TypedRead.arr(hung, "leaves"):
+		var leaf: Dictionary = TypedRead.dict_of(said)
+		var hinge: Vector3 = triple(leaf, "hinge")
+		var piece := MeshInstance3D.new()
+		piece.name = "LeafPiece"
+		piece.mesh = mesh
+		piece.material_override = material
+		piece.set_meta("opaque_material", material)
+		node.add_child(piece, true)
+		WayLid.hang_leaf(room_view(), piece, frame, triple(leaf, "axis"), hinge, triple(leaf, "stretch"), offset, WayLid.DOOR_SWING)
+		Door.of(piece).fixed = true
+		middle.z = hinge.z
+	node.add_child(collider(size, frame * middle))
+
+static func own_gate_mesh(hung: Dictionary) -> Mesh:
+	var path: String = TypedRead.text(hung, "path")
+	return CaveKit.loaded(CaveKit.DRAWN_KEY + path.trim_prefix("res://assets/").trim_suffix(".glb"), path)
+
+static func triple(from: Dictionary, key: String) -> Vector3:
+	var said: Array = TypedRead.arr(from, key)
+	return Vector3(TypedRead.num_of(said[0]), TypedRead.num_of(said[1]), TypedRead.num_of(said[2])) if said.size() == 3 else Vector3.ZERO
 
 const CLOTH_COLOURS: Array[Color] = [Color(0.28, 0.15, 0.12), Color(0.34, 0.27, 0.15), Color(0.19, 0.24, 0.17), Color(0.17, 0.20, 0.26)]
 

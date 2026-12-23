@@ -40,6 +40,15 @@ func run() -> void:
 		"The side door's root stands at its Portal, from 3, by the same path, with no record made up that 3 is the anchor: %s" % [door.entry])
 	check(door.icon != null and not door.icon.pieces.is_empty() and main.icon != null,
 		"A piece is drawn at 3 north, whatever the bake laid: icon %s, look %s" % [door.icon, CaveMouth.look_of(map, door.record, side)])
+	var gated := LocalSpaceRoot.new()
+	holder.add_child(gated)
+	var records := WayRecords.new()
+	records.side_rows = {"11:south|3:north": {"key": "11:south|3:north", "leaf": {"kind": "palisade_gate", "hung": {"path": "res://gate.glb"}},
+		"faces": {"a": {"room": "11", "dir": "south"}, "b": {"room": "3", "dir": "north"}}}}
+	map.set_meta(WayRecords.HELD, records)
+	gated.configure_portal(map, MapOverlay.new(), side, null, Vector3i.ZERO)
+	check(gated.icon == null, "Where the way hangs its own gate no marker or model stands in its opening")
+	map.remove_meta(WayRecords.HELD)
 	var field := MapCatalogue.new()
 	room(field, "1", Vector3i(0, 0, 0), "FIELD", {"east": "2"})
 	room(field, "2", Vector3i(1, 0, 0), "FIELD", {"west": "1", "east": "3", "north": "10"})

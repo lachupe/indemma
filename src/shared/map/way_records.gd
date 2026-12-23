@@ -84,6 +84,9 @@ static func side_concealed(catalogue: MapCatalogue, id: String, direction: Strin
 static func shuts(row: Dictionary) -> bool:
 	return "closed" in TypedRead.arr(row, "states")
 
+static func hangs_own_gate(row: Dictionary) -> bool:
+	return not TypedRead.dict(TypedRead.dict(row, "leaf"), "hung").is_empty()
+
 static func forget(catalogue: Object) -> void:
 	if catalogue != null and catalogue.has_meta(HELD):
 		catalogue.remove_meta(HELD)

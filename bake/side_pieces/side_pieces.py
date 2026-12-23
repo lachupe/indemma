@@ -1914,17 +1914,31 @@ def cover_of(face, f, wall, family, rec, shell_rooms, key="", top=None, reach=(0
     return {"of": "leaf"}
 
 
-def ring_covers(faces, answers, info, out):
-    if not (info["row"].get("cover_wall") and concealing(faces)):
+def looks_in(face, geo):
+    side = pw.SIDES[face["dir"]]
+    return side[0] * geo.nx + side[1] * geo.ny < 0
+
+
+def ring_covers(faces, answers, gates):
+    if not concealing(faces):
         return
-    for f, face in faces.items():
-        if (answers[f].get("cover") or {}).get("of") == "shell":
+    for f, info in gates.items():
+        if not info["row"].get("cover_wall") or (answers[f].get("cover") or {}).get("of") == "shell":
             continue
         cover = dict(info["row"]["cover_wall"])
         near, far = cover["span"]
-        side = pw.SIDES[face["dir"]]
-        turned = side[0] * out[0] + side[1] * out[1] < 0
+        turned = looks_in(faces[f], info["geo"])
         answers[f]["cover"] = dict(cover, of="ring", turned=turned, span=[-far, -near] if turned else [near, far])
+
+
+def ring_gate(faces, gates):
+    if any(not info["row"].get("hung") for info in gates.values()):
+        return None
+    hung = [dict(info["row"]["hung"]) for info in gates.values()]
+    out = [(one.pop("out"), one.pop("foot")) for one in hung]
+    stands = {f: {"out": -at if looks_in(faces[f], info["geo"]) else at, "foot": foot, "turned": looks_in(faces[f], info["geo"])}
+              for (f, info), (at, foot) in zip(gates.items(), out, strict=True)}
+    return dict(hung[0], stands=stands)
 
 
 def concealing(faces):
@@ -2119,11 +2133,13 @@ def face_walls(result, framed, rows, edges_by_key, through=None, model_faces=Non
         faces = row.get("faces") or {}
         if not faces:
             continue
-        gate = next((course_face[k] for k in [key] + ["%s:%s|" % (face.get("room", ""), face.get("dir", "")) for face in faces.values()] if k in course_face), None)
-        if gate and gate["gate"]:
-            frame_ways[gate["gate"]] = key
+        own_gates = {f: course_face.get("%s:%s|" % (face.get("room", ""), face.get("dir", ""))) or course_face.get(key) for f, face in faces.items()}
+        gate = next((info for info in own_gates.values() if info), None)
+        gates = {f: info or gate for f, info in own_gates.items()} if gate else {}
+        ways_through = {info["gate"] for info in gates.values()} - {""}
+        frame_ways.update(dict.fromkeys(ways_through, key))
         concealed = concealing(faces)
-        if concealed and gate and gate["gate"]:
+        if concealed and ways_through:
             concealed_frames[key] = []
         elif concealed and any(p.role in fr.FRAME_ROLES for p in pieces.get(key, ())):
             concealed_frames[key] = sorted({str(face.get("room", "")) for face in faces.values()
@@ -2175,13 +2191,15 @@ def face_walls(result, framed, rows, edges_by_key, through=None, model_faces=Non
                         "hinge": hinge}
         if ring_faces:
             view_frame = str(faces[ring_faces[0]].get("frame") or "")
-            if view_frame:
-                for f in faces:
+            for f in faces if view_frame else ():
+                if f not in ring_faces:
                     answers[key]["faces"][f]["frame"] = view_frame
         if ring_faces and str(((row.get("frame") or {}).get("kind")) or "") == "gate_towers":
             answers[key]["frame"] = {"kind": "none", "file": "", "piece": ""}
-        if gate:
-            ring_covers(faces, answers[key]["faces"], gate, (gate["geo"].nx, gate["geo"].ny))
+        ring_covers(faces, answers[key]["faces"], gates)
+        hung = ring_gate(faces, gates) if gates and leaf_row(row) else None
+        if hung:
+            answers[key]["hung"] = hung
         for f, flanks in flanked.items():
             answers[key]["faces"][f]["flanks"] = flanks
             answers[key]["framed"] = framed

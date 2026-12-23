@@ -38,7 +38,7 @@ from collections import Counter, defaultdict
 import numpy as np
 
 from bake.inputs.spaces import off_storeys
-from bake.inputs import ring_course
+from bake.inputs import gate_assembly, ring_course
 from bake.land import landform_field
 from bake.ways import way_records
 from bake.coarse_plan import plan_world as pw
@@ -290,6 +290,7 @@ def storey_world(base, frame_rooms, rids, models=()):
                  way_sides=base.get("way_sides") or {},
                  gem_walls=base.get("gem_walls") or {},
                  ring_courses=base.get("ring_courses") or {},
+                 gate_assembly=base.get("gate_assembly"),
                  legend_homes=base.get("legend_homes") or {},
                  open_world=bool(base.get("open_world")),
                  underground=frozenset(rid for rid in rooms if row_sky(frame_rooms, rid) == "underground"))
@@ -642,6 +643,7 @@ def lay(map_path, table, overlays_dir, land_dir, city=frozenset(), town=None, ed
     base["hand_sides"] = side_hand.hand_sides(overlays_dir)
     base["sea_cliffs"] = side_hand.sea_cliffs(map_path, overlays_dir)
     base["ring_courses"] = ring_course.read(overlays_dir)
+    base["gate_assembly"] = gate_assembly.read()
     base["legend_homes"] = legend_home_cells(table)
     from bake.shared import world_io
     sockets = ((world_io.surface_of(land_dir) or {}).get("sockets") or {}).get("list") or () if land_dir is not None else ()

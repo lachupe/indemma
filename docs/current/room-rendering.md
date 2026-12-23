@@ -162,25 +162,31 @@ with the reason quoted from the rooms, and any extra towers. `city_ring.py` lays
 round the rooms: each wall stands with its inner face on the course line and its thickness outward, towers stand outside the corners
 where two wall runs meet and at the stated towers, the ashlar pieces are scaled evenly so their walk stands at `CITY_WALL_HEIGHT`
 (bake/shared/grid.py) above the town floor, with the sink and the model's breastwork taken into account in `city_wall_scale()` and
-towers higher in proportion (a model's walk is measured in its glb, `WALL_WALK` in `city_ring.py`); the kit's gate arch and the palisade gate's stand-in tower stand at their kit sizes. A way through
+towers higher in proportion (a model's walk is measured in its glb, `WALL_WALK` in `city_ring.py`); the kit's gate arch stands at its
+kit size. A palisade part names its `assembly`: `data/props/gate_assembly.json`, read by `bake/inputs/gate_assembly.py` alone, states the
+log wall, the gate's frame, towers and walkway, its opening and its two hung leaves. The wall runs from both ends of the part to the
+gate's towers in whole runs at its own scale, the last run cut to length; where no way crosses, it runs through. A part whose line is
+also the edge of another space names that space as `beyond`, and `city_ring.py` lays the same wall and gate in both spaces' own draws,
+since the game draws one space at a time. A way through
 the course is judged on each face's own room words by the existing secret rule (`door_look.described_openly()`, `way_sides` `cover`):
 the wall across it stands as its found gate or opening with the wall closed above to full height, and a covered way gets its own cover
 (`side_pieces.cover_of()`, `way_records` `face.cover`, `of` `ring`) while it is unknown. The closure above and the cover are the wall's
 own model at the wall's one scale, cut to their place (`side_kits.cut_name()`, `WayObject.cut_to_window()`), never a piece scaled
 apart in width, height and depth. The cover of a stone gate fills the wall's whole depth, flush with both its faces; the cover of
-a palisade gate is as high as the gate's opening and as deep as the gate's model, one row of logs behind another. Both faces of the
+a palisade gate is one whole run of the same log wall, in line, height and depth with the runs beside it. Both faces of the
 way carry the same cover in the same place while either is unfound. No tower, height or stone marks it, and found or with Discovery off the cover goes and
-the arch and its opening show. The
-course names its gate's face, its hinge and its opening and lays ONE frame: the way record has no `gate_towers` pair beside the
-course's gate, both faces name the city's frame, and the leaf hangs in the city's gate, never in the fence of the frame across
-(3902: opening 4.2 m wide for the two 2.1 m leaves a later model brings, hinge on the city face, covered from the far face until
-known). Course pieces are anchored by `shown_with()` only to a town room a player reaches without a secret way (`course_reachable()`),
+the arch and its opening show. A
+stone course names its gate's face, its hinge and its opening and lays ONE frame: the way record has no `gate_towers` pair beside the
+course's gate, both faces name the city's frame, and the leaf hangs in the city's gate, never in the fence of the frame across. A
+palisade gate stands in both spaces: the way record carries its leaves as `leaf.hung` with a stand for each face, `WayObject.hang_own_gate()`
+hangs both as the way's `Door` in the room the player is in, they turn into the town, and no way marker stands in the opening. Course pieces are anchored by `shown_with()` only to a town room a player reaches without a secret way (`course_reachable()`),
 never to a room Discovery can hide or by a way's name. `city_ring.check_course()` stops the bake when a stated course crosses a
 room, a home cell or a way. The ground inside the course and under its walls and towers to their whole depth belongs to the town:
 `frame_land.make()` levels it at the town's floor with a short bank outside down to the land, open and dry, with grass and rubble
 cover (`course_ground()`, `cover_ground()`), leaving rock and shell cells inside as they are. A course part stated `open` with a
 `rise` is a cliff of that height: `course_cliffs()` raises the land outward from the foot of the rooms beside the whole stretch, and
-the palisade ends at it; an `open` part without `rise` leaves the land as it lies. A town with no `ring_course` keeps its ring exactly as before.
+the palisade ends at it; an `open` part without `rise` leaves the land as it lies. In the space a palisade names as `beyond` the ground is
+level under the wall and on both its sides at the floor of the rooms beside it (`beyond_ground()`). A town with no `ring_course` keeps its ring exactly as before.
 Not yet the ring's: the symbols a town or a
 palisaded village is drawn as from outside (`TownModel`, `PalisadeRing.stand()`).
 
