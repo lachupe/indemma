@@ -254,8 +254,22 @@ fail_or_no_slot() {
   (( $1 == 75 )) && no_slot "${*:2}"
   fail "${*:2}"
 }
+undo_drop() {
+  [[ -n "${drop_undo:-}" ]] || return 0
+  git merge --abort 2>/dev/null
+  git reset -q --hard "$drop_undo"
+  local f
+  for f in merged dropped; do
+    if [[ -f "$log_dir/drop-undo/$f" ]]; then cp "$log_dir/drop-undo/$f" "$log_dir/$f"; else rm -f "$log_dir/$f"; fi
+  done
+  [[ ! -f "$log_dir/drop-undo/phases" ]] || cp "$log_dir/drop-undo/phases" "$phases_file"
+  phase="$drop_phase"
+  step "the drop is undone: land/$name is back at $(git rev-parse --short HEAD) with its merged branches as before"
+  drop_undo=""
+}
 fail() {
   rm -f "$log_dir/no-slot"
+  undo_drop
   keep_for_resume failed
   step "FAILED: $*"; say "coordinator: package $name ENDED, FAILED at $* ($(date +%H:%M))."; next_package; exit 1; }
 faults=()
@@ -347,6 +361,25 @@ if (( ! continuing )); then
       next_package
       exit 5
     fi
+    if (( ${#drop_branches[@]} )); then
+      mapfile -t was_merged < <(awk '!seen[$0]++' "$log_dir/merged" 2>/dev/null)
+      faults=()
+      for b in "${drop_branches[@]}"; do
+        [[ " ${was_merged[*]} " == *" $b "* ]] || faults+=("--drop=$b: not a merged branch of this package (merged: ${was_merged[*]})")
+        [[ " ${branches[*]} " != *" $b "* ]] || faults+=("--drop=$b is also listed to merge")
+      done
+      rest=()
+      for b in "${was_merged[@]}" "${branches[@]}"; do
+        [[ " ${drop_branches[*]} ${rest[*]} " == *" $b "* ]] || rest+=("$b")
+      done
+      (( ${#rest[@]} )) || faults+=("--drop=${drop_branches[*]}: no branch would be left to land")
+      if (( ${#faults[@]} )); then
+        step "REFUSED: ${faults[*]} (nothing was changed; the run stays as it was)"
+        say "coordinator: package $name --resume --drop REFUSED: ${faults[*]} ($(date +%H:%M))."
+        next_package
+        exit 5
+      fi
+    fi
     grep -q . <(git status --porcelain --untracked-files=no) && git -c user.email=lachupe@gmail.com commit -qam "WIP: leftovers of the failed package $name, kept by --resume"
     git clean -fdq -e data/world/
     git checkout -q "land/$name" || fail "resume: branch land/$name (checked out in another worktree?)"
@@ -358,24 +391,16 @@ if (( ! continuing )); then
     base="$(git merge-base HEAD origin/main)"
     dropping=0
     if (( ${#drop_branches[@]} )); then
-      mapfile -t was_merged < <(awk '!seen[$0]++' "$log_dir/merged" 2>/dev/null)
-      faults=()
-      for b in "${drop_branches[@]}"; do
-        [[ " ${was_merged[*]} " == *" $b "* ]] || faults+=("--drop=$b: not a merged branch of this package (merged: ${was_merged[*]})")
-        [[ " ${branches[*]} " != *" $b "* ]] || faults+=("--drop=$b is also listed to merge")
-      done
-      fail_all
-      rest=()
-      for b in "${was_merged[@]}" "${branches[@]}"; do
-        [[ " ${drop_branches[*]} ${rest[*]} " == *" $b "* ]] || rest+=("$b")
-      done
+      mkdir -p "$log_dir/drop-undo"; rm -f "$log_dir/drop-undo"/*
+      for f in merged dropped; do [[ ! -f "$log_dir/$f" ]] || cp "$log_dir/$f" "$log_dir/drop-undo/$f"; done
+      [[ ! -f "$phases_file" ]] || cp "$phases_file" "$log_dir/drop-undo/phases"
+      drop_undo="$(git rev-parse HEAD)" drop_phase="$last"
       git reset -q --hard "$base"
       branches=("${rest[@]}")
       : > "$log_dir/merged"
-      printf '%s\n' "${drop_branches[@]}" >> "$log_dir/dropped"
       rm -f "$phases_file"
       dropping=1
-      step "DROPPED on request: ${drop_branches[*]}; land/$name goes back to $(git rev-parse --short "$base") and merges again: ${rest[*]:-nothing}"
+      step "DROPPING on request: ${drop_branches[*]}; land/$name goes back to $(git rev-parse --short "$base") and merges again: ${rest[*]}"
     fi
   else
     drops=yes
@@ -430,6 +455,22 @@ if (( ! continuing )); then
   fail_all
   [[ -s "$log_dir/merged" ]] || (( resume )) || fail "no branch merged"
   [[ -z "$(git diff --name-only --diff-filter=U)" ]] || fail "unmerged paths"
+  if (( ${dropping:-0} )); then
+    faults=()
+    for d in "${drop_branches[@]}"; do
+      while IFS= read -r c; do
+        git merge-base --is-ancestor "$c" HEAD || continue
+        carriers=""
+        for b in "${branches[@]}"; do git merge-base --is-ancestor "$c" "origin/$b" && carriers+="${carriers:+, }$b"; done
+        faults+=("--drop=$d: its commit $(git rev-parse --short "$c") is still in land/$name, brought by ${carriers:-main or an earlier merge}; drop that branch too or list it for the next package")
+        break
+      done < <(git rev-list "origin/main..origin/$d")
+    done
+    fail_all
+    printf '%s\n' "${drop_branches[@]}" >> "$log_dir/dropped"
+    rm -rf "$log_dir/drop-undo"
+    drop_undo=""
+  fi
   regenerate_lists
   if [[ "$(git rev-parse HEAD)" != "$premerge" ]] || (( ${dropping:-0} )); then
     changed=1
@@ -623,12 +664,16 @@ drop_red_branches() {
   say "coordinator: package $name: gate red $reds belongs to ${drop[*]}: DROPPED, back to its session; the other ${#rest[@]} branch(es) go on (--resume $name, first in the queue)."
 }
 name_wake_culprits() {
-  local kept tag woken who
+  local kept tag woken who wakes_rc
   kept="$(cat "$log_dir/bake-kept" 2>/dev/null)"
   [[ -f "$kept/failed.json" ]] && grep -qF "$kept" "$log_dir/land.log" || return 0
   tag="$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1]))["tag"])' "$kept/failed.json" 2>> "$log_dir/culprit.log")" || return 0
-  woken="$(python3 -m bake.needs "--wakes=$tag" 2>> "$log_dir/culprit.log" | paste -sd,)"
-  [[ -n "$woken" ]] || { step "bake step $tag failed: no file of the tree woke it (bake/needs.py)"; return 0; }
+  woken="$(python3 -m bake.needs "--wakes=$tag" 2>> "$log_dir/culprit.log" | paste -sd,; exit "${PIPESTATUS[0]}")" && wakes_rc=0 || wakes_rc=$?
+  if (( wakes_rc == 2 || wakes_rc == 3 )); then
+    step "bake step $tag failed: the world's bake manifest holds no record of it (bake/needs.py exit $wakes_rc), so the branch that woke it is unknown"
+    return 0
+  fi
+  [[ -n "$woken" ]] || { step "bake step $tag failed: no file of its record moved (bake/needs.py), so no branch is named"; return 0; }
   who="$(python3 tools/package_culprit.py "--base=$base" "--woken=$woken" "${merged[@]}" 2>> "$log_dir/culprit.log" | paste -sd' ')"
   step "bake step $tag failed; the files that woke it are changed by: ${who:-none of the merged branches (main's, or the bake's own)}${who:+; the package can resume without one: --resume $name --drop=BRANCH}"
   say "coordinator: package $name: bake step $tag failed; woken by files of: ${who:-none of the merged branches}."

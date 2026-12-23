@@ -3,7 +3,7 @@
 
     python3 -m bake.needs [DIR] [--map M] [--json]      exit 0 fresh, 1 a bake is needed, 2 no manifest.json
     python3 -m bake.needs --beyond-pending [--map M]   exit 0 when every difference is a deferred one (PENDING), 1 when not
-    python3 -m bake.needs --wakes=STEP [DIR] [--map M]  the files whose change wakes STEP, one a line (a folder with its trailing slash)
+    python3 -m bake.needs --wakes=STEP [DIR] [--map M]  every file whose change wakes STEP, one a line (a folder with its trailing slash); exit 2 no manifest.json, 3 no record of STEP
     python3 -m bake.needs --defer [--map M]            record every difference as deferred: the next bake makes them (tools/land.sh --defer-bake)
 
 The folder's manifest.json (bake/bake_inputs.py write()) records the inputs' sums, the knobs and, for the release's, the record of the
@@ -95,21 +95,14 @@ def needs_bake(project=PROJECT, world=None, map_path=None):
 
 
 def waking_files(step, project=PROJECT, world=None, map_path=None):
-    """The files whose change wakes `step` against the bake of `world` (default the project's data/world): the names step_folders.ran_moved_names()
-    gives for its record and the inputs readers() sends to it, a folder's with its trailing slash; None when the world has no manifest."""
+    """Every file whose change wakes `step` against the bake of `world` (default the project's data/world), whatever part of its record moved
+    (step_folders.moved_parts()), a folder's with its trailing slash. None when the world has no manifest or the manifest holds no record of `step`."""
     from bake import step_folders
     old = record(world or os.path.join(project, "data", "world"))
-    if old is None:
+    held = (old.get("code") or {}).get(step) if old else None
+    if not isinstance(held, dict):
         return None
-    names = set()
-    held = (old.get("code") or {}).get(step)
-    if isinstance(held, dict):
-        names.update(step_folders.ran_moved_names(step, held, machine=False)[1])
-    recorded = old.get("inputs") or {}
-    for name, value in now(map_path, project)["inputs"].items():
-        if name not in bake_inputs.VIEWED and _held(name, recorded) and recorded[name] != value and step in readers(name):
-            names.add(name)
-    return sorted(names)
+    return sorted({name for _what, names in step_folders.moved_parts(step, held, machine=False) for name in names})
 
 
 def pending(path=PENDING):
@@ -155,7 +148,7 @@ def main(argv=None):
     if args.wakes:
         files = waking_files(args.wakes, world=args.world, map_path=args.map)
         if files is None:
-            return 2
+            return 2 if record(args.world) is None else 3
         print("\n".join(files))
         return 0
     found = needs_bake(world=args.world, map_path=args.map)

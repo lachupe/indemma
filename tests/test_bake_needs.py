@@ -1,5 +1,6 @@
 """NEEDS BAKE has one answer (bake/needs.py): a bake folder's manifest.json against the tree, as [(step, why)]."""
 import glob
+import json
 import os
 import re
 import sys
@@ -64,15 +65,45 @@ class NeedsBake(unittest.TestCase):
                 self.assertTrue(self.inputs(tmp, out, seed), rel)
                 write(path, was)
 
-    def test_the_files_that_wake_a_step_are_the_moved_inputs_it_reads_and_no_others(self):
+    def keep(self, out, **steps):
+        path = os.path.join(out, "manifest.json")
+        with open(path) as handle:
+            held = json.load(handle)
+        held["code"] = steps
+        write(path, json.dumps(held))
+
+    def holding(self, tag, **moved):
+        from bake import step_folders
+        held = {"code": {}, "static": step_folders.static_sums(tag), "data": step_folders.static_data(tag), "reads": []}
+        held["code"].update(moved.get("code", {}))
+        held["data"].update(moved.get("data", {}))
+        return held
+
+    def test_a_step_is_woken_by_every_part_that_moved_and_not_by_the_first_alone(self):
         with tempfile.TemporaryDirectory() as tmp:
             seed, out = self.project(tmp)
-            self.assertEqual(needs.waking_files("people", tmp, out, seed), [])
+            self.keep(out, **{"8f": self.holding("8f", code={"bake/far/far_levels.py": "stale"}, data={"data/world_table.json": "stale"}),
+                              "8o": self.holding("8o", data={"data/other_table.json": "stale"})})
+            woke = needs.waking_files("8f", tmp, out, seed)
+            self.assertEqual(woke, ["bake/far/far_levels.py", "data/world_table.json"])
+            self.assertEqual(needs.waking_files("8o", tmp, out, seed), ["data/other_table.json"])
+
+    def test_a_step_that_holds_wakes_no_file_and_a_step_without_a_record_is_not_an_empty_answer(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            seed, out = self.project(tmp)
+            self.keep(out, **{"8f": self.holding("8f")})
+            self.assertEqual(needs.waking_files("8f", tmp, out, seed), [])
+            for tag in ("3y", "9", "7sy"):
+                self.assertIsNone(needs.waking_files(tag, tmp, out, seed), tag)
+            self.assertIsNone(needs.waking_files("8f", tmp, os.path.join(tmp, "none"), seed))
             layer = sorted(r for r in bake_inputs.INPUTS if r in folk.INPUTS)[0]
             write(os.path.join(tmp, layer), '{"rooms": {}}\n')
-            self.assertIn(layer, needs.waking_files("people", tmp, out, seed))
-            self.assertNotIn(layer, needs.waking_files("props", tmp, out, seed))
-            self.assertIsNone(needs.waking_files("people", tmp, os.path.join(tmp, "none"), seed))
+            write(os.path.join(seed, "rooms", "1.txt"), "room 1 moved\n")
+            self.assertEqual(needs.waking_files("8f", tmp, out, seed), [])
+            self.assertIsNone(needs.waking_files("world", tmp, out, seed))
+            self.assertIsNone(needs.waking_files("people", tmp, out, seed))
+            self.assertEqual(needs.main(["--wakes=3y", out]), 3)
+            self.assertEqual(needs.main(["--wakes=8f", os.path.join(tmp, "none")]), 2)
 
     def test_a_step_without_a_record_is_new_and_another_interpreter_alone_is_no_need(self):
         steps = {"a": recipe.Code(entry="x"), "m": recipe.Code(reads=(("done", "*"),))}
