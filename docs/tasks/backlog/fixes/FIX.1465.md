@@ -33,3 +33,7 @@ Fact and owner: no registry fact (process tool); the owner is set_status() in to
 ## Validation
 
 test_closing_rule.py
+
+## Limits 2026-12-23 (Bugfixing)
+
+A closed ticket without a landing reopens without a stage: FIX.791 lets no ticket stand at shots or live without landing evidence. A landed one with nothing missing is refused as needs-verification and is reopened as open.
