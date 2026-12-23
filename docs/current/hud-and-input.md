@@ -286,7 +286,7 @@ unlabelled `#action PATTERN=` with no commands takes that one away (powwow). Eve
 fires, in file order. An action may send to MUME (the player's own; keeping within MUME's rules is the player's call);
 a shipped one would only show. Lines are heard from `MMapper.Terminal.Output` of source `mud` or `simulated-output`
 (`CommandEngine.hear_output()`: whole lines, the prompt at a go-ahead heard by none, a glued prompt taken off by
-`LineFates.clean()`). An action never hears the player's own echoed command, nor a line that arrives while a command
+`LineFates.clean()`). An action never hears a line that arrives while a command
 runs (what that command produced: the loop bound), nor anything while no character is in the game (`CommandEngine.listening`); each run is bounded as an alias's; one firing more than
 `FIRE_LIMIT` times in `FIRE_WINDOW_S` is switched off for the session and says so.
 

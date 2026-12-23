@@ -44,6 +44,7 @@ func build() -> void:
 		root.add_child(node)
 	link.set_process(false)
 	reads.set_process(false)
+	settle_reads_at_once(reads)
 	reads.send_package = func(_package: String, payload: Variant) -> void: quiet.append(payload)
 	reads.listen(link)
 	filter.send_package = func(package: String, payload: Variant) -> void:
