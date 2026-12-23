@@ -249,3 +249,7 @@ Direct, verbatim: "So there are two goals A) find a way to pre-compile all shade
 
 - A: perf/18-no-early-open-1223 @ fd25cfbe8e (gate 17 of 17, holds the every-place tour); lands after one real cold tour. Open question to the user: whether every way into MUME waits (typed play, MMapper's login, text clients).
 - B: perf/18-water-floor-split-1223 @ 779e5bad9e, in review; then PERF.181, PERF.193, PERF.194, each with pictures for the user's look.
+
+## The user's answer, 2026-12-23: every way into MUME waits
+
+Asked: "should every way into MUME wait until the shaders are ready, including typing play NAME, MMapper's login and powwow? I recommend yes." The user, verbatim: "For now, yes". Told to the user with it: one gate at the connection itself, progress shown, offline play stays open, a start that is known to be ready is not held. It ends the exception of ADR 0478 item 11 (typed `play NAME`, MMapper's own login). Reading: storage topics/shaders-1221/login-hold.md. Branch perf/18-login-waits-1223, on perf/18-no-early-open-1223.
