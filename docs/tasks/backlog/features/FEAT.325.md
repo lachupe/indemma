@@ -8,9 +8,9 @@ renamed_from: []
 owner: "feat325-way-labels"
 implementers: ["ac7b675e-7371-4a46-bb32-2f5e4b57dea3", "feat325-way-labels"]
 stage: "in-progress"
-branch: "feat/take-ticket-skill"
-worktree: "mume3d-take-ticket"
-assignment: {"session": "ac7b675e-7371-4a46-bb32-2f5e4b57dea3", "name": "feat325-way-labels", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-take-ticket", "branch": "feat/take-ticket-skill", "started": "2026-12-23T20:47:28Z"}
+branch: "claude/feat-325-way-labels-466ed2"
+worktree: "feat-325-way-labels-466ed2"
+assignment: {"session": "ac7b675e-7371-4a46-bb32-2f5e4b57dea3", "name": "feat325-way-labels", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "feat-325-way-labels-466ed2", "branch": "claude/feat-325-way-labels-466ed2", "started": "2026-12-23T20:47:40Z"}
 ---
 
 # FEAT.325 — Ways out of a place marked inside: an archway in the wall and a small label naming where it leads (MAPEDIT.487, 491, 908)
