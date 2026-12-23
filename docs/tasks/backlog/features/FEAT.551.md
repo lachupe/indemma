@@ -112,3 +112,7 @@ The user, 2026-12-17 (verbatim): "Partly done, work left: ... * Five sound-conte
   other players' voices. Listed in [Recordings still needed (2026-12-17)](../../../plan/sound.md#recordings-still-needed-2026-12-17)
   with keep candidates (undead moans, orc voice, monster growls).
 - Tests: tests/mob_voices_smoke.gd (heavy cries through the rest; fallback to the hurt cry; louder, lower, higher rank).
+
+## Creature and arrow triggers, 2026-12-23
+
+feat/sound-mob-arrow-1223 @ 2a4e1e1af6, handed over, no bake. Done: mob notice and idle cries, a missile's flight sound (fixed point halfway, no real flight data). Reviewed: LAND, storage/sounds-1222/review-mob-arrow.md. The ticket stays open. Left: FEAT.551 special attacks, and recordings for the kinds whose takes the user dropped; FEAT.584 the arrow's landing.
