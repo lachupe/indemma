@@ -115,7 +115,8 @@ _Read at intake on 2026-12-22 from the player's picture of the view (claude-haik
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- Entering The Hall of room 24 from the north or the east shows the front of the throne, not its back.
+- The throne stands inside the hall, clear of the walls and of the ways.
 
 ## Processing and acceptance
 
