@@ -1145,6 +1145,7 @@ def candidates(c, key, given=()):
         fine = None
         near = [w for w in corridors_near(index, *box_of(g)) if not sm.way_unseen(world, by_key.get(key) or {"key": key}, w) and not (edge and sm.storey_apart(world, by_key[key], w))]
         label = rec.get("blocker")
+        housed = sm.row_spans(g, world.get("house_rows"), ground)
         if sb.body_of(rec):
             body = sb.body_of(rec)
             material = c.materials[str(by_key[key].get("coarse"))][0] if body == "town_wall" else ""
@@ -1202,7 +1203,7 @@ def candidates(c, key, given=()):
         ps, cleared = clear_ways(ps, near, ground, by)
         counts["cleared_for_ways"] += cleared
         counts["beside_walls"] += beside; counts["sides_beside_walls"] += 1 if beside else 0
-        extra = wall_spans(g, segs) + (sw.wet_spans(g, ground) if main_kind not in sw.HAND_WET_KINDS else []) + list(trimmed.get(key, ())) + list(taken.get(key, ())) + yielded
+        extra = wall_spans(g, segs) + (sw.wet_spans(g, ground) if main_kind not in sw.HAND_WET_KINDS else []) + list(trimmed.get(key, ())) + list(taken.get(key, ())) + yielded + housed
         out["wall_extra"] = extra
         if edge:
             ps, left = close_side(g, rng, main_kind, ps, ground, near, counts, extra, support=c.support)
@@ -1236,11 +1237,12 @@ def candidates(c, key, given=()):
             for t in tags:
                 counts["entrance_" + t] += 1
             counts["entrances"] += 1
+        ps = sm.off_rows(ps, world.get("house_rows"), ground, counts)
         for p in ps:
             by_kind[label or "enclosure:" + main_kind] += 1; by_role[p.role] += 1
         if not ps and sm.up_tree(world, by_key[key]):
             why[key], land_closed = "aloft_unlaid", False
-        elif not ps and not land_closed and ("blocker" in rec or sb.body_of(rec) not in sb.LAND + ("",)):
+        elif not ps and not land_closed and not housed and ("blocker" in rec or sb.body_of(rec) not in sb.LAND + ("",)):
             land_closed = sb.land_closes(sys.modules[__name__], g, ground)
             if land_closed and not beside and not retried and sb.body_of(rec) in ("", "forest", "marsh") and not sb.face_shown(g, ground):
                 retried = True

@@ -557,6 +557,7 @@ def lay_storey(base, frame_rooms, rids, edges_of, city=frozenset(), deck=0, mode
     composed = sc.compose(world, chosen)
     doc = {"sides": composed["sides"], "runs": composed["runs"]}
     ground = flat_ground(here, deck, land, int(frame_rooms[rids[0]][4]) if rids else 0)
+    world["house_rows"] = city_fillers.footprints(world, ground)
     footing = None if support is None else on_land.lower(ground, support)
     result = sp.run(world, chosen, doc, ground, support=footing, beside=beside)
     edge_of = {e["key"]: e for e in chosen}

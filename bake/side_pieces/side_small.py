@@ -13,6 +13,7 @@ storey world gives each its rectangle and `scale` from the frame's row (storey_r
 from __future__ import annotations
 
 import math
+from types import SimpleNamespace
 import random
 from collections import defaultdict
 
@@ -532,6 +533,17 @@ def off_rows(pieces, rows, ground, counts=None):
     if counts is not None:
         counts["off_building_rows"] += len(pieces) - len(kept)
     return kept
+
+
+def row_spans(g, rows, ground):
+    if not rows:
+        return []
+    out = []
+    for n in range(int(g.L / 0.5)):
+        x, y = g.xy(n * 0.5 + 0.25, 0.0)
+        if not off_rows([SimpleNamespace(x=x, y=y, wr=0.5, h=0.0, mesh="", lift=0.0)], rows, ground):
+            out.append((n * 0.5, n * 0.5 + 0.5))
+    return out
 
 
 def mouth_ends(world, e):
