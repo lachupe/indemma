@@ -10,7 +10,7 @@ Two layered pictures, one layer a material (TILES), written as assets/floors/flo
     slope  rg   the slope x and y, stored as 0.5 + slope / SLOPE_RANGE
            b    a mask the material needs (stalks, pebble cover, the plank's lot) or 0.5
 
-    python3 tools/floor_tiles.py                 write the pictures and tools/floor_tiles.json
+    python3 tools/floor_tiles.py                 write the pictures and data/render/floor_tiles.json
     python3 tools/floor_tiles.py --check         compare, write nothing; exit 1 when something differs
     python3 tools/floor_tiles.py --sheets DIR    write the comparison sheets to DIR
 """
@@ -33,7 +33,8 @@ import fbm_tile  # noqa: E402
 LOOK_RANGE = 2.0
 ALBEDO = "assets/floors/floor_albedo_height.webp"
 NORMALS = "assets/floors/floor_normals.webp"
-TABLE = "tools/floor_tiles.json"
+TABLE = "data/render/floor_tiles.json"
+SEEP = 1.5
 COLUMNS = 2
 SLOPE_RANGE = 6.4
 TEXELS = 1024
@@ -950,22 +951,22 @@ def part(ground=0.0, colour=(0.0, 0.0, 0.0), ground_stains=(), colour_stains=())
     return {"ground": float(ground), "colour": [float(c) for c in colour], "ground_stains": list(ground_stains), "colour_stains": list(colour_stains)}
 
 
-def line(layer, stain, base=None, tint=None, scale=1.0, slope_scale=1.0, wet=None):
+def line(layer, stain, base=None, tint=None, scale=1.0, slope_scale=1.0, wet=None, march=0.0, rocky=0.0):
     return {"layer": layer, "scale": scale, "slope_scale": slope_scale, "stain": stain, "wet": wet,
-            "base": base or part(), "tint": tint or part()}
+            "base": base or part(), "tint": tint or part(), "march": march, "rocky": rocky}
 
 
 G_, S_, D_, K_ = "stain_ground", "stain_stone", "stain_dwarven", "stain_track"
 RAW = {
-    "street_flags": line("street_flags", "stain_street", tint=part(0, (0.455, 0.442, 0.41), (), ("stain_street",))),
-    "paving": line("street_flags", "stain_street", tint=part(0, (0.455, 0.442, 0.41), (), ("stain_street",))),
-    "setts": line("setts", "stain_street", tint=part(0, (0.45, 0.437, 0.405), (), ("stain_street",))),
-    "setts_road": line("setts", "stain_stone", tint=part(0, SETT_COLOUR, (), (S_,))),
-    "field": line("field", "stain_stone", tint=part(0, SETT_COLOUR, (), (S_,))),
-    "flags": line("flags", "stain_tile", tint=part(0.62, FLAG_COLOUR * 0.38, (G_, S_), (S_,)), scale=1.8, slope_scale=1.8),
+    "street_flags": line("street_flags", "stain_street", tint=part(0, (0.455, 0.442, 0.41), (), ("stain_street",)), march=1.0),
+    "paving": line("street_flags", "stain_street", tint=part(0, (0.455, 0.442, 0.41), (), ("stain_street",)), march=1.0),
+    "setts": line("setts", "stain_street", tint=part(0, (0.45, 0.437, 0.405), (), ("stain_street",)), march=1.0),
+    "setts_road": line("setts", "stain_stone", tint=part(0, SETT_COLOUR, (), (S_,)), march=1.0),
+    "field": line("field", "stain_stone", tint=part(0, SETT_COLOUR, (), (S_,)), march=1.0),
+    "flags": line("flags", "stain_tile", tint=part(0.62, FLAG_COLOUR * 0.38, (G_, S_), (S_,)), scale=1.8, slope_scale=1.8, march=1.0),
     "marble": line("flags", "stain_stone", base=part(0.22, MARBLE_COLOUR * 0.18, (G_,), ()), tint=part(0.33, MARBLE_COLOUR * 0.27, (G_, S_), (S_,)),
-                   scale=0.8, slope_scale=0.48),
-    "broken_flags": line("broken_flags", "stain_tile", base=part(0, MUD_MEAN), tint=part(0.55, FLAG_COLOUR * 0.45, (G_, S_), (S_,))),
+                   scale=0.8, slope_scale=0.48, march=1.0),
+    "broken_flags": line("broken_flags", "stain_tile", base=part(0, MUD_MEAN), tint=part(0.55, FLAG_COLOUR * 0.45, (G_, S_), (S_,)), march=1.0),
     "dwarven_tiles": line("dwarven_tiles", "stain_dwarven", base=part(0.15, (0, 0, 0), (G_,), ()), tint=part(0, DWARVEN_TILE * 0.85, (), (D_,))),
     "dwarven_grand": line("dwarven_grand", None, base=part(0.12, (0, 0, 0), (G_,), ()), tint=part(0, DWARVEN_GRAND * 0.88)),
     "planks": line("planks", "stain_ground_soft", base=part(0.4, (0, 0, 0), (G_,), ()), tint=part(0, PLANK_COLOUR * 0.6)),
@@ -973,7 +974,7 @@ RAW = {
     "earth": line("earth", "stain_ground_soft", base=part(0.45, (0, 0, 0), (G_,), ()), tint=part(0, np.array([0.495, 0.435, 0.345]) * 0.55)),
     "gravel": line("gravel", "stain_ground_soft", base=part(0.45, (0, 0, 0), (G_,), ()), tint=part(0, (0.517, 0.507, 0.488))),
     "wet_gravel": line("wet_gravel", "stain_ground_soft", base=part(0, BED_SILT * 0.45 * np.array(BED_WET), (), (G_,)), tint=part(0, (0.45, 0.4, 0.35)), wet=list(BED_WET)),
-    "rock": line("rock", "stain_rock", tint=part(1.0, (0, 0, 0), (G_,), ())),
+    "rock": line("rock", "stain_rock", tint=part(1.0, (0, 0, 0), (G_,), ()), rocky=1.0),
     "trail": line("trail", K_, tint=part(0, (0.315, 0.28, 0.22), (), (K_,))),
     "dirt": line("dirt", K_, tint=part(0, (0.315, 0.28, 0.22), (), (K_,))),
     "stony": line("stony", K_, tint=part(0, (0.365, 0.35, 0.31), (), (K_,))),
@@ -1218,16 +1219,31 @@ def build(texels=TEXELS):
     return pack([encode(tile_channels(name, texels), texels) for name in MATERIALS], texels)
 
 
-def table():
+def level_of(height):
+    h = np.quantile(height, (np.arange(64) + 0.5) / 64)
+    s = ((np.arange(32) + 0.5) / 32)[:, None]
+    lo, hi = 0.0, 1.0
+    for _ in range(24):
+        mid = (lo + hi) / 2
+        if np.clip(s + s * (1 - s) * SEEP * (mid - h), 0, 1).mean() < 0.5:
+            lo = mid
+        else:
+            hi = mid
+    return round((lo + hi) / 2, 4)
+
+
+def table(albedo):
     names = list(MATERIALS)
+    levels = [level_of(unpack(albedo, i, TEXELS)[..., 3] / 255.0) for i in range(len(names))]
     stains = list(STAINS)
     return {
         "texels": TEXELS, "columns": COLUMNS, "look_range": LOOK_RANGE, "slope_range": SLOPE_RANGE,
         "layers": {name: {"layer": i, "period": round(spec["period"], 5), "gain": list(GAIN.get(name, (1.0, 1.0, 1.0))),
+                          "level": levels[i],
                           **({"channels": NOTES[name]} if name in NOTES else {})}
                    for i, (name, spec) in enumerate(MATERIALS.items())},
         "materials": {name: {**{k: v for k, v in entry.items() if k != "layer" and k != "stain"}, "layer": names.index(entry["layer"]),
-                             "period": round(MATERIALS[entry["layer"]]["period"], 5), "stain": stains.index(entry["stain"]) if entry["stain"] else -1}
+                             "period": round(MATERIALS[entry["layer"]]["period"], 5), "level": levels[names.index(entry["layer"])], "stain": stains.index(entry["stain"]) if entry["stain"] else -1}
                       for name, entry in lines().items()},
         "stain": {"texels": STAIN_TEXELS, "period": STAIN_PERIOD, "layers": {name: i for i, name in enumerate(STAINS)}}}
 
@@ -1269,7 +1285,7 @@ def main() -> int:
     rows = albedo.shape[0] // TEXELS
     files = {ALBEDO: webp_bytes(albedo), NORMALS: webp_bytes(normals), ALBEDO + ".import": import_text(ALBEDO, rows).encode(),
              NORMALS + ".import": import_text(NORMALS, rows).encode(), STAIN: webp_bytes(stain),
-             STAIN + ".import": import_text(STAIN, stain.shape[0] // STAIN_TEXELS).encode(), TABLE: (json.dumps(table(), indent=1) + "\n").encode()}
+             STAIN + ".import": import_text(STAIN, stain.shape[0] // STAIN_TEXELS).encode(), TABLE: (json.dumps(table(albedo), indent=1) + "\n").encode()}
     stale = []
     for rel, data in files.items():
         path = os.path.join(ROOT, rel)

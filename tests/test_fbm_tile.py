@@ -25,8 +25,9 @@ from bake.shared import noise  # noqa: E402
 
 TILE = fbm_tile.tile()
 FACTORY = "src/runtime/rooms/room_attach.gd"
-FLOOR_SHADERS = ("src/runtime/world/shaders/terrain_land.gdshader", "src/runtime/world/shaders/terrain_water.gdshader",
+FLOOR_SHADERS = ("src/runtime/world/shaders/terrain_floor.gdshader", "src/runtime/world/shaders/terrain_floor_cut.gdshader", "src/runtime/world/shaders/terrain_water.gdshader",
                  "src/runtime/world/shaders/terrain_bottom.gdshader")
+ROCK_SHADERS = FLOOR_SHADERS[2:]
 
 
 def read(rel):
@@ -108,7 +109,7 @@ class Parity(unittest.TestCase):
 
 class FloorShaders(unittest.TestCase):
     def test_every_floor_shader_draws_its_rock_from_the_tile_and_no_other_noise(self):
-        for path in FLOOR_SHADERS:
+        for path in ROCK_SHADERS:
             for family in shader_inputs.FAMILIES:
                 with self.subTest(shader=path, family=family):
                     code = shader_inputs.preprocess(os.path.join(ROOT, path), {}, family)
@@ -125,7 +126,7 @@ class FloorMaterials(unittest.TestCase):
         names = [re.escape("res://" + path) for path in FLOOR_SHADERS]
         names += [re.escape(read(path + ".uid").strip()) for path in FLOOR_SHADERS]
         loads = re.compile(r'load\(\s*"(%s)"' % "|".join(names))
-        made = re.compile(r"(\.shader\s*=(?!=)|set_shader\(|of_shader\(|shaded(_with)?\()\s*(RoomAttach\.)?((LAND|WATER|BOTTOM)_FLOOR\b|floor_shader\()")
+        made = re.compile(r"(\.shader\s*=(?!=)|set_shader\(|of_shader\(|shaded(_with)?\()\s*(RoomAttach\.)?((LAND|LAND_CUT|WATER|BOTTOM)_FLOOR\b|floor_shader\()")
         listed = subprocess.run(["git", "ls-files", "-z", "--", "src/*.gd", "tests/*.gd", "tools/*.gd"], cwd=ROOT, capture_output=True,
                                 check=True).stdout.decode().split("\0")
         found = []

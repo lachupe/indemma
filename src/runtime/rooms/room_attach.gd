@@ -2,7 +2,8 @@ class_name RoomAttach
 extends RefCounted
 
 const GROUND_NODE: String = "TerrainSurface"
-const LAND_FLOOR: Shader = preload("res://src/runtime/world/shaders/terrain_land.gdshader")
+const LAND_FLOOR: Shader = preload("res://src/runtime/world/shaders/terrain_floor.gdshader")
+const LAND_CUT_FLOOR: Shader = preload("res://src/runtime/world/shaders/terrain_floor_cut.gdshader")
 const WATER_FLOOR: Shader = preload("res://src/runtime/world/shaders/terrain_water.gdshader")
 const BOTTOM_FLOOR: Shader = preload("res://src/runtime/world/shaders/terrain_bottom.gdshader")
 const FLOOR_NOISE: Texture2D = preload("res://assets/noise/fbm_tile.png")
@@ -10,6 +11,7 @@ const FLOOR_NOISE_PARAM: StringName = &"fbm_tile"
 const WARM_FLOORS: Array[int] = [0, GroundKinds.TYPES["WATER"], GroundKinds.TYPES["UNDERWATER"]]
 
 const FLOOR_MAPS: StringName = &"room_floor_maps"
+const PICTURE_META: StringName = &"floor_picture"
 
 static func floor_sample(layer: int) -> Vector4:
 	var mean: Array = CoverCodecs.LAYER_TABLE[layer]
@@ -83,35 +85,56 @@ static func frontage(view: MapRoomView, catalogue: MapCatalogue) -> Dictionary:
 		params["street_widths"] = street
 	return params
 
-static func floor_shader(terrain_type: int) -> Shader:
+static func floor_shader(terrain_type: int, cut: bool = false) -> Shader:
 	if terrain_type == GroundKinds.TYPES["UNDERWATER"]:
 		return BOTTOM_FLOOR
-	return WATER_FLOOR if terrain_type >= GroundKinds.TYPES["WATER"] else LAND_FLOOR
+	if terrain_type >= GroundKinds.TYPES["WATER"]:
+		return WATER_FLOOR
+	return LAND_CUT_FLOOR if cut else LAND_FLOOR
 
-static func ground_material(catalogue: MapCatalogue, params: Dictionary, yard: bool = false) -> ShaderMaterial:
-	var shader := floor_shader(int(params.get("terrain_type", 0)))
-	if catalogue != null and shader == LAND_FLOOR:
+static func is_land_floor(shader: Shader) -> bool:
+	return shader == LAND_FLOOR or shader == LAND_CUT_FLOOR
+
+static func ground_material(catalogue: MapCatalogue, params: Dictionary, yard: bool = false, picture: Dictionary = {}) -> ShaderMaterial:
+	var shader := floor_shader(int(params.get("terrain_type", 0)), params.get("land_sides", Vector4.ZERO) != Vector4.ZERO)
+	if not is_land_floor(shader):
+		var made := MaterialLibrary.of_shader(shader, params) as ShaderMaterial
+		made.set_shader_parameter(FLOOR_NOISE_PARAM, FLOOR_NOISE)
+		return made
+	if catalogue != null:
 		var maps: Variant = catalogue.derived_get(FLOOR_MAPS, GroundProducer.LAND)
 		if maps is Dictionary:
 			params = params.merged(maps)
 			if yard and RenderPath.method() != "gl_compatibility":
 				params["yard_sample"] = floor_sample(CoverCodecs.LAYER_WORN_GROUND)
-	var made := MaterialLibrary.of_shader(shader, params) as ShaderMaterial
-	made.set_shader_parameter(FLOOR_NOISE_PARAM, FLOOR_NOISE)
-	return made
+	var land := MaterialLibrary.of_shader(shader, FloorSlots.inputs_for(params, picture)) as ShaderMaterial
+	land.set_meta(PICTURE_META, picture)
+	return land
+
+static func set_land_fact(material: ShaderMaterial, inputs: Dictionary, name: String) -> void:
+	if StringName(name) in FloorSlots.FITTED:
+		var fitted: Dictionary = FloorSlots.fitted(inputs, TypedRead.dict_of(material.get_meta(PICTURE_META, {})))
+		for uniform: String in fitted:
+			material.set_shader_parameter(uniform, fitted[uniform])
+	elif StringName(name) in FloorSlots.PASSED:
+		material.set_shader_parameter(name, inputs[name])
 
 static func warm_drawn() -> Array[Dictionary]:
 	var lifted := PackedFloat32Array()
 	lifted.resize(ReliefMaths.LIFT_AT + 10)
-	var drawn: Array[Dictionary] = []
+	var warm: Array[Dictionary] = []
 	for terrain_type: int in WARM_FLOORS:
+		warm.append({"terrain_type": terrain_type})
+	warm.append({"terrain_type": 0, "land_sides": Vector4(1.0, 0.0, 0.0, 0.0)})
+	var drawn: Array[Dictionary] = []
+	for params: Dictionary in warm:
 		for arrays: Array in [GroundProducer.flat_arrays([Rect2(0.0, 0.0, 1.0, 1.0)], 0.0),
 				GroundProducer.relief_arrays(lifted, [], 0.0, PackedFloat32Array(), PackedFloat32Array())]:
 			var mesh := ArrayMesh.new()
 			GpuReadback.add_shown(mesh, Mesh.PRIMITIVE_TRIANGLES, arrays)
 			var piece := MeshInstance3D.new()
 			piece.mesh = mesh
-			piece.material_override = ground_material(null, {"terrain_type": terrain_type})
+			piece.material_override = ground_material(null, params)
 			drawn.append({"piece": piece})
 	return drawn
 
@@ -157,7 +180,11 @@ static func floor_material(view: MapRoomView) -> ShaderMaterial:
 static func set_floor_fact(view: MapRoomView, name: String, value: Variant) -> void:
 	view.floor_inputs[name] = value
 	var material: ShaderMaterial = floor_material(view)
-	if material != null:
+	if material == null:
+		return
+	if is_land_floor(material.shader):
+		set_land_fact(material, view.floor_inputs, name)
+	else:
 		material.set_shader_parameter(name, value)
 
 static func ground_mesh(batch: Dictionary, plans: RoomPlans) -> ArrayMesh:

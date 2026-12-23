@@ -1,5 +1,5 @@
-// The floor of a room, for the three shaders that include it: terrain_land.gdshader (LAND_FLOOR, terrain_type 0 to 3),
-// terrain_water.gdshader (WATER_FLOOR, 4 to 6) and terrain_bottom.gdshader (BOTTOM_FLOOR, 7).
+// The floor of a room under water, for the two shaders that include it: terrain_water.gdshader (WATER_FLOOR, 4 to 6) and
+// terrain_bottom.gdshader (BOTTOM_FLOOR, 7). Dry ground is terrain_floor.gdshaderinc.
 
 // Every colour here is authored in sRGB, and turned linear once where it is written, where the renderer wants
 // it (colour_space.gdshaderinc, to_output()).
@@ -20,25 +20,14 @@ vec4 stones_noise(vec2 uv) {
 // keep their height's normal and joint shading.
 global uniform bool ground_fine;
 
-#ifdef LAND_FLOOR
-#define FLOOR_TYPE 0
-#define OWN_STONE (terrain_type == 3)
-#define OWN_SLOPED (terrain_type <= 2)
-#define OWN_RIVER false
-#define OWN_SHALLOWS false
-#define OWN_BED false
-#endif
 #ifdef WATER_FLOOR
 #define FLOOR_TYPE 4
-#define OWN_STONE false
-#define OWN_SLOPED true
 #define OWN_RIVER (terrain_type == 4 || terrain_type == 6)
 #define OWN_SHALLOWS (terrain_type == 5)
 #define OWN_BED (floor_kind == 8 || floor_kind == 10)
 #endif
 #ifdef BOTTOM_FLOOR
 #define FLOOR_TYPE 7
-#define OWN_STONE false
 #define OWN_RIVER false
 #define OWN_BED true
 #endif
@@ -47,31 +36,6 @@ uniform vec4 ground_color : source_color = vec4(0.32, 0.40, 0.23, 1.0);
 uniform vec2 map_origin = vec2(0.0);
 uniform int terrain_type = FLOOR_TYPE; // 0 grass, 1 forest, 2 rocky, 3 stone, 4 water, 5 shallow, 6 rapids, 7 underwater
 uniform int floor_kind = 0;
-#ifdef LAND_FLOOR
-// A people's paved floor (FEAT.313, one rule): a paved room of a culture the table has (CultureFloors.LOOKS, RoomMaterials.dress_culture_floor())
-// lays that people's look in place of paving()'s flags: 1 the Elves' paving picture, 2 the dwarves' tiles (drawn here). One shared, small,
-// mipmapped picture (assets/elven_floors), read as it is (sRGB, as the colours here are worked) and sampled only where the look is 1: a
-// branch on a uniform, so every other room's floor costs nothing more. The picture is far paler than the flags (a mean of 0.71 against
-// about 0.42), so it is pitched down to them; one tile is culture_floor_tile across, about six slabs.
-uniform int culture_floor = 0;
-uniform sampler2D culture_floor_picture : filter_linear_mipmap, repeat_enable, hint_default_white;
-// The sides -- west, north, east, south -- a grand floor's room has a wall along (RoomMaterials.dress_culture_floor(), 1 closed, 0 an exit or
-// none): the grand floor lays a border course of one slab along each (dwarven_grand()). All zero: no border, the field only.
-uniform vec4 floor_walls = vec4(0.0);
-uniform bool has_frontage = false;
-uniform vec4 house_fronts[4];
-uniform vec4 entry_centres = vec4(0.0);
-uniform vec4 entry_half_widths = vec4(0.0);
-uniform vec4 street_widths = vec4(0.0);
-uniform vec4 wall_grime_sides = vec4(0.0);
-const int CULTURE_FLOOR_PICTURE = 1;
-const int CULTURE_FLOOR_DWARVEN = 2;   // the common floor: straight courses of mixed rectangles (dwarven_tiles())
-const int CULTURE_FLOOR_DWARVEN_GRAND = 3;   // the great halls: stack-bond slabs, inlay lines (dwarven_grand())
-// How many metres one picture tile spans and how far its colours are pitched (CultureFloors' row `tile` and `level`; the elven
-// paving's are the defaults; FEAT.420: the dwarven hall-kind pictures have their own slab size and brightness).
-uniform float culture_floor_tile = 3.5;
-uniform float culture_floor_level = 0.6;
-#endif
 uniform vec4 road_widths = vec4(0.0); // west, north, east, south; zero means absent
 uniform vec4 edge_widths = vec4(0.0);
 uniform vec4 road_styles = vec4(0.0); // trail, dirt, gravel, paved
@@ -384,7 +348,7 @@ vec3 street_stones(vec2 p, vec2 sp, int kind, vec3 wear, vec3 colour, float pixe
 // Setts in a town street (a floor of cobbles, a paved road over a paved room), fieldstones on a paved road through the country
 // (a road of the paved style over any other ground): round, irregular, earth and moss between.
 int road_cobbles_lay() {
-	return OWN_STONE ? ROAD_STONES_COBBLES : ROAD_STONES_FIELD;
+	return ROAD_STONES_FIELD;
 }
 vec3 cobbles(vec2 p, vec2 sp, int lay, vec3 colour, float pixel, out vec3 stones_out) {
 	return street_stones(p, sp, lay, STREET_WEAR, colour, pixel, stones_out);
@@ -393,139 +357,6 @@ vec3 cobbles(vec2 p, vec2 sp, int lay, vec3 colour, float pixel, out vec3 stones
 vec3 paving(vec2 p, vec2 sp, vec3 colour, float pixel, out vec3 stones_out) {
 	return street_stones(p, sp, ROAD_STONES_STREET_FLAGS, STREET_WEAR, colour, pixel, stones_out);
 }
-#ifdef LAND_FLOOR
-// The dwarves' common floor (FEAT.313; ordinary towns, mines, outposts): cut slabs laid in courses of different heights (bands of DWARVEN_BAND units holding two, three or a tall and
-// a short course), each course its own slab length and offset (running bond), so large slabs lie beside small ones. Warm grey, each slab its
-// own tone with a faint mineral mottle; thin joints a little darker than the stone; the edges bevelled and chipped, the corners worn, the
-// top dished towards the joints (the height and slope in `stones_out`, as street_stones()'s: slope x, y, height z). The detail fades with
-// the distance (`pixel`), so far off it is a plain mottle and cannot alias.
-const float DWARVEN_BAND = 4.8;
-float dw_hash(vec2 q) {
-	return fract(sin(dot(q, vec2(127.1, 311.7))) * 43758.5453);
-}
-vec3 dwarven_tiles(vec2 p, float pixel, out vec3 stones_out) {
-	float band = floor(p.y / DWARVEN_BAND);
-	float fy = p.y - band * DWARVEN_BAND;
-	float hb = dw_hash(vec2(band, 3.0));
-	float y0, rh, rindex;
-	if (hb < 0.34) {
-		rindex = step(2.4, fy);
-		y0 = rindex * 2.4;
-		rh = 2.4;
-	} else if (hb < 0.67) {
-		rindex = floor(fy / 1.6);
-		y0 = rindex * 1.6;
-		rh = 1.6;
-	} else if (fy < 3.2) {
-		rindex = 0.0;
-		y0 = 0.0;
-		rh = 3.2;
-	} else {
-		rindex = 1.0;
-		y0 = 3.2;
-		rh = 1.6;
-	}
-	float row = band * 3.0 + rindex;
-	float width = rh * mix(0.9, 1.9, dw_hash(vec2(row, 5.0)));
-	float x = p.x + dw_hash(vec2(row, 7.0)) * width;
-	float col = floor(x / width);
-	vec2 id = vec2(col, row);
-	float dx = min(x - col * width, (col + 1.0) * width - x);
-	float dy = min(fy - y0, y0 + rh - fy);
-	float far = smoothstep(0.04, 0.16, pixel);
-	// joints are straight lines; the chips are in the corners only
-	float corner = length(vec2(dx, dy));
-	float chipped = step(0.55, dw_hash(id + 11.0)) * (1.0 - smoothstep(0.06, 0.3, corner));
-	float edge = min(dx, dy) - chipped * 0.05;
-	float joint = 1.0 - smoothstep(0.022, 0.045 + pixel * 0.7, edge);
-	float bevel = (1.0 - smoothstep(0.03, 0.11, edge)) * (1.0 - far);
-	float tone = 0.86 + dw_hash(id) * 0.31;
-	float mottle = noise(p * 1.9 + id * 13.0) * 0.5 + noise(p * 7.0 + id) * 0.25;
-	vec3 stone = vec3(0.40, 0.39, 0.37) * tone * mix(0.97, 0.9 + mottle * 0.2, 1.0 - far);
-	float worn = smoothstep(0.45, 0.8, noise(p * 0.4) * 0.7 + noise(p * 2.1) * 0.3);
-	stone = mix(stone, stone * vec3(1.12, 1.1, 1.06), worn * 0.4 * (1.0 - far));
-	// the bevel catches light on its top and is worn paler; a chipped corner shows fresh darker stone
-	stone *= 1.0 + bevel * 0.16 - chipped * 0.12 * (1.0 - far);
-	float tilt = (dw_hash(id + 2.0) - 0.5) * 0.04;
-	stones_out = vec3(tilt, (dw_hash(id + 4.0) - 0.5) * 0.04, 0.64 - bevel * 0.14 - joint * 0.16 - chipped * 0.06);
-	return mix(stone, vec3(0.17, 0.165, 0.155), joint * 0.85);
-}
-// The dwarves' grand floor (FEAT.313; the great halls, the royal and prominent places): large squares of DWARVEN_GRAND_SLAB units in a strict
-// stack bond (the joints run unbroken), a deep warm-grey stone polished a little (each slab its own faint sheen), fine joints a shade
-// darker than the stone, and thin pale inlay lines along every fourth joint framing blocks of 4x4 slabs. Straight, no curves; the wear is
-// faint dust in the joints and light scuffs. Along each walled side (floor_walls, FEAT.317) runs a border course one slab wide: long slabs
-// laid lengthwise (two slabs and a half long, a square one in each corner, where the two courses meet square), a shade paler and warmer than
-// the field, parted from it by a broader dark joint with a pale line beside it. Where a room has a wall the field's slabs are laid from the
-// room's own corner, so that they meet the course whole. Open sides, and a room with no walls, have none.
-const float DWARVEN_GRAND_SLAB = 1.6;
-const float DWARVEN_GRAND_COURSE = 3.2;
-vec3 dwarven_grand(vec2 p, float pixel, out vec3 stones_out) {
-	vec2 extent = 8.0 * room_scale;
-	vec2 real = local_point * room_scale;
-	vec4 from_side = vec4(real.x + extent.x, real.y + extent.y, extent.x - real.x, extent.y - real.y);
-	bool walled = floor_walls != vec4(0.0);
-	vec2 q = walled ? real + extent : p;
-	vec2 cell = floor(q / DWARVEN_GRAND_SLAB);
-	vec2 inside = fract(q / DWARVEN_GRAND_SLAB);
-	vec2 d = min(inside, 1.0 - inside) * DWARVEN_GRAND_SLAB;
-	float far = smoothstep(0.04, 0.16, pixel);
-	float edge = min(d.x, d.y);
-	float joint = 1.0 - smoothstep(0.012, 0.026 + pixel * 0.7, edge);
-	// every fourth joint, in both directions, carries a pale inlay line about 4 cm wide
-	vec2 line_at = abs(q / DWARVEN_GRAND_SLAB - 4.0 * floor(q / (DWARVEN_GRAND_SLAB * 4.0) + 0.5)) * DWARVEN_GRAND_SLAB;
-	float inlay = 1.0 - smoothstep(0.02, 0.04 + pixel * 0.7, min(line_at.x, line_at.y));
-	float tone = 0.92 + dw_hash(cell) * 0.16;
-	float sheen = smoothstep(0.0, 1.0, (inside.x + inside.y) * 0.5 + dw_hash(cell + 5.0) * 0.5 - 0.25) * 0.1 * (1.0 - far);
-	float scuff = smoothstep(0.55, 0.8, noise(p * 1.1) * 0.6 + noise(p * 5.0 + cell) * 0.4) * 0.07 * (1.0 - far);
-	vec3 stone = vec3(0.335, 0.34, 0.355) * tone * (1.0 + sheen - scuff);
-	float dust = smoothstep(0.4, 0.8, noise(p * 3.0)) * 0.25 * (1.0 - far);
-	vec3 mortar = stone * (0.74 + dust * 0.5);
-	vec3 colour = mix(stone, mortar, joint * 0.9);
-	colour = mix(colour, vec3(0.5, 0.48, 0.43), inlay * 0.7);
-	stones_out = vec3(0.0, 0.0, 0.64 - joint * 0.1 + inlay * 0.02);
-	if (walled) {
-		// the nearest walled side decides the course; a point in a corner (within a slab of two walls) is one square slab
-		float bdepth = 1e3;
-		int side = -1;
-		for (int i = 0; i < 4; i++) {
-			float here = floor_walls[i] > 0.5 ? from_side[i] : 1e3;
-			if (here < bdepth) {
-				bdepth = here;
-				side = i;
-			}
-		}
-		if (side >= 0 && bdepth < DWARVEN_GRAND_SLAB) {
-			float wall_len = side % 2 == 0 ? 2.0 * extent.y : 2.0 * extent.x;
-			float balong = side % 2 == 0 ? from_side.y : from_side.x;
-			// the slab run starts one slab in from each corner
-			float brun = max(balong - DWARVEN_GRAND_SLAB, 0.0);
-			float bslab = min(floor(brun / DWARVEN_GRAND_COURSE), max(floor((wall_len - 2.0 * DWARVEN_GRAND_SLAB) / DWARVEN_GRAND_COURSE) - 1.0, 0.0));
-			bool corner_a = balong < DWARVEN_GRAND_SLAB;
-			bool corner_b = balong > wall_len - DWARVEN_GRAND_SLAB;
-			float id = (corner_a || corner_b) ? (corner_a ? -1.0 : 99.0) : bslab;
-			float bstart = corner_a ? 0.0 : corner_b ? wall_len - DWARVEN_GRAND_SLAB : DWARVEN_GRAND_SLAB + bslab * DWARVEN_GRAND_COURSE;
-			float bstop = corner_a ? DWARVEN_GRAND_SLAB : corner_b ? wall_len : (bslab >= max(floor((wall_len - 2.0 * DWARVEN_GRAND_SLAB) / DWARVEN_GRAND_COURSE) - 1.0, 0.0) ? wall_len - DWARVEN_GRAND_SLAB : bstart + DWARVEN_GRAND_COURSE);
-			float bacross = min(balong - bstart, bstop - balong);
-			float cut = min(bacross, DWARVEN_GRAND_SLAB - bdepth);
-			float seam = 1.0 - smoothstep(0.012, 0.026 + pixel * 0.7, cut);
-			// the broad joint to the field, and a pale line just inside it
-			float to_field = DWARVEN_GRAND_SLAB - bdepth;
-			float parting = 1.0 - smoothstep(0.045, 0.09 + pixel * 0.7, to_field);
-			float pale = 1.0 - smoothstep(0.015, 0.03 + pixel * 0.7, abs(to_field - 0.14));
-			float btone = 0.94 + dw_hash(vec2(id, float(side) + 17.0)) * 0.14;
-			float bsheen = smoothstep(0.0, 1.0, (bacross / DWARVEN_GRAND_COURSE) + dw_hash(vec2(id, float(side) + 3.0)) * 0.5 - 0.1) * 0.08 * (1.0 - far);
-			vec3 bcol = vec3(0.50, 0.46, 0.40) * btone * (1.0 + bsheen - scuff);
-			vec3 bgap = bcol * (0.72 + dust * 0.5);
-			vec3 border = mix(bcol, bgap, seam * 0.9);
-			border = mix(border, vec3(0.5, 0.48, 0.43), pale * 0.6 * (1.0 - parting));
-			border = mix(border, vec3(0.09, 0.085, 0.08), parting * 0.95);
-			colour = border;
-			stones_out = vec3(0.0, 0.0, 0.66 - seam * 0.1 - parting * 0.12);
-		}
-	}
-	return colour;
-}
-#endif
 // Trodden earth: brown, mottled, worn paler where it is walked, a stone here and there.
 vec3 earth_floor(vec2 p, float pixel) {
 	vec3 earth = mix(vec3(0.44, 0.38, 0.30), vec3(0.55, 0.49, 0.39), road_fbm(p * 1.3, pixel));
@@ -616,14 +447,6 @@ vec3 land(vec2 p, vec2 sp, vec3 color, int kind, float pixel, out vec3 stones_ou
 		ground = mix(ground, vec3(0.085, 0.066, 0.042), litter * 0.14);
 	} else if (kind == 2) {
 		ground = rock_floor(p, ground, pixel, stones_out);
-#ifdef LAND_FLOOR
-	} else if (kind == 3 && culture_floor == CULTURE_FLOOR_PICTURE) {
-		ground = mix(ground, texture(culture_floor_picture, p / culture_floor_tile).rgb * culture_floor_level, 0.9);
-	} else if (kind == 3 && culture_floor == CULTURE_FLOOR_DWARVEN) {
-		ground = mix(ground, dwarven_tiles(p, pixel, stones_out), 0.85);
-	} else if (kind == 3 && culture_floor == CULTURE_FLOOR_DWARVEN_GRAND) {
-		ground = mix(ground, dwarven_grand(p, pixel, stones_out), 0.88);
-#endif
 	} else if (kind == 3) {
 		ground = paving(p, sp, street_stone_srgb(ROAD_STONES_STREET_FLAGS) * street_mottle(p), pixel, stones_out);
 	} else if (kind == 8) {
@@ -728,11 +551,6 @@ vec3 built_floor(vec2 p, vec2 sp, vec3 color, float pixel, out vec3 stones_out) 
 		return broken_paving(p, sp, mix(ground, FLAG_COLOUR, 0.45), pixel, stones_out);
 	}
 	return ground;
-}
-#endif
-#ifdef LAND_FLOOR
-bool floor_is_built() {
-	return floor_kind >= 1 && floor_kind <= 10;
 }
 #endif
 #ifndef BOTTOM_FLOOR
@@ -1508,118 +1326,15 @@ void vertex() {
 	sea_xz = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xz;
 #endif
 }
-// The stones the room's floor is laid in, for its parallax (street_at in fragment()): a street of flags or setts, tiles, marble,
-// broken paving (built_floor(), land()), else a paved road's setts (road_styles); `scale` what the point is multiplied by for them.
-#ifdef LAND_FLOOR
-bool floor_is_street() {
-	return terrain_type == 3 && (culture_floor != 0 || floor_kind == 0 || floor_kind == 4 || floor_kind == 5 || floor_kind == 6 || floor_kind == 9);
+int street_lay() {
+	return any(greaterThan(road_styles, vec4(2.5))) && road_widths != vec4(0.0) ? road_cobbles_lay() : ROAD_STONES_NONE;
 }
-#else
-bool floor_is_street() {
-	return false;
-}
-#endif
-int street_lay(out float scale, out vec3 wear) {
-	scale = 1.0;
-	wear = STREET_WEAR;
-#ifdef LAND_FLOOR
-	if (OWN_STONE && culture_floor == 0) {
-		if (floor_kind == 0) {
-			return ROAD_STONES_STREET_FLAGS;
-		} else if (floor_kind == 4) {
-			return ROAD_STONES_COBBLES;
-		} else if (floor_kind == 5 || floor_kind == 6) {
-			scale = floor_kind == 5 ? 1.8 : 0.8;
-			wear = TILE_WEAR;
-			return ROAD_STONES_FLAGS;
-		} else if (floor_kind == 9) {
-			wear = BROKEN_WEAR;
-			return ROAD_STONES_STREET_FLAGS;
-		}
-	}
-#endif
-	return !floor_is_street() && any(greaterThan(road_styles, vec4(2.5))) && road_widths != vec4(0.0) ? road_cobbles_lay() : ROAD_STONES_NONE;
-}
-vec3 road_material_weights(float style, vec3 bed) {
+vec3 road_material_weights(float style) {
 	if (style > 2.5) {
-		return floor_is_street() ? bed : vec3(0.0, 0.0, 1.0);
+		return vec3(0.0, 0.0, 1.0);
 	}
 	return style > 1.5 ? vec3(0.0, 1.0, 0.0) : vec3(1.0, 0.0, 0.0);
 }
-
-vec3 floor_material_weights() {
-#ifdef LAND_FLOOR
-	if (!OWN_STONE || culture_floor != 0) {
-		return vec3(0.0);
-	}
-	if (floor_kind == 2) {
-		return vec3(1.0, 0.0, 0.0);
-	}
-	if (floor_kind == 8 || floor_kind == 10) {
-		return vec3(0.0, 1.0, 0.0);
-	}
-	return vec3(0.0, 0.0, (floor_kind == 0 || floor_kind == 4 || floor_kind == 9) ? 1.0 : 0.0);
-#else
-	return vec3(0.0);
-#endif
-}
-
-#if defined(LAND_FLOOR) && CURRENT_RENDERER != RENDERER_COMPATIBILITY
-#define ROOM_GRAIN
-uniform bool floor_grain_on = false;
-uniform sampler2DArray gs_albedo_map : filter_linear_mipmap_anisotropic, repeat_enable, hint_default_white;
-uniform sampler2DArray gs_normal_map : filter_linear_mipmap_anisotropic, repeat_enable, hint_default_white;
-uniform vec4 earth_sample;
-uniform vec4 yard_sample = vec4(0.0);
-uniform vec4 gravel_sample;
-uniform vec4 stone_sample;
-uniform vec4 rock_sample;
-
-void floor_picture(vec2 at, vec2 dx, vec2 dy, vec4 picture, float tile, float amount, inout vec3 colour, inout vec2 detail) {
-	if (amount > 0.001) {
-		vec3 coord = vec3(at / tile, picture.w);
-		vec4 grain = textureGrad(gs_albedo_map, coord, dx / tile, dy / tile);
-		vec3 packed_normal = textureGrad(gs_normal_map, coord, dx / tile, dy / tile).rgb;
-		vec3 ratio = grain.rgb / picture.rgb;
-		float value = dot(ratio, vec3(0.299, 0.587, 0.114));
-		vec3 pigment = mix(vec3(value), ratio, 0.32);
-		pigment *= mix(0.68, 1.03, packed_normal.b);
-		colour *= mix(vec3(1.0), clamp(pigment, vec3(0.35), vec3(1.65)), amount);
-		detail += (packed_normal.rg * 2.0 - 1.0) * vec2(1.0, -1.0) * amount;
-	}
-}
-#endif
-
-#ifdef LAND_FLOOR
-vec2 frontage_wear(vec2 point, vec2 at, float pixel) {
-	vec2 extent = 8.0 * room_scale;
-	vec4 depths = vec4(extent + point, extent - point);
-	float margin = 0.0;
-	float steps = 0.0;
-	float variation = (road_noise(at * 0.72) - 0.5) * 0.56 + (noise(at * 4.1) - 0.5) * 0.21;
-	for (int side = 0; side < 4; side++) {
-		vec4 runs = house_fronts[side];
-		float depth = depths[side];
-		if (runs.y <= runs.x || depth > 5.5) {
-			continue;
-		}
-		float along = side % 2 == 0 ? point.y : point.x;
-		float outside = min(max(runs.x - along, along - runs.y), max(runs.z - along, along - runs.w));
-		float width = entry_half_widths[side];
-		float reach = 1.0 - smoothstep(-0.3, 0.0, outside);
-		float edge = 1.0 - smoothstep(0.05, 0.95, depth + variation);
-		if (width > 0.0) {
-			float across = abs(along - entry_centres[side]) + variation;
-			float fan = width + 0.27 * depth;
-			steps = max(steps, reach * (1.0 - smoothstep(fan * 0.48, fan + 0.38, across)) *
-				(1.0 - smoothstep(0.65, 5.1, depth + variation)));
-			edge *= smoothstep(width, width + 0.48, across);
-		}
-		margin = max(margin, reach * edge);
-	}
-	return vec2(margin, steps) * (1.0 - smoothstep(0.10, 0.28, pixel));
-}
-#endif
 
 void fragment() {
 	vec2 real = local_point * room_scale;
@@ -1654,14 +1369,12 @@ void fragment() {
 	vec2 street_at = p;
 	vec3 street_relief = vec3(0.0, 0.0, 0.6);
 	{
-		float scale = 1.0;
-		vec3 wear = STREET_WEAR;
-		int lay = street_lay(scale, wear);
+		int lay = street_lay();
 		if (ground_fine && lay != ROAD_STONES_NONE) {
 			vec3 eye = CAMERA_POSITION_WORLD - (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
 			int steps = road_stones_parallax_steps(length(eye));
 			if (steps > 0) {
-				street_at = road_stones_march(p * scale, lay, wear, pixel * scale, normalize(eye), steps) / scale;
+				street_at = road_stones_march(p, lay, STREET_WEAR, pixel, normalize(eye), steps);
 			}
 		}
 	}
@@ -1781,11 +1494,7 @@ void fragment() {
 		}
 	}
 #else
-	if (OWN_STONE && floor_is_built()) {
-		own = built_floor(p, street_at, own_colour, pixel, street_relief);
-	} else {
-		own_kind = terrain_type;
-	}
+	own_kind = terrain_type;
 #endif
 	vec3 ground;
 	float pooled;
@@ -1948,15 +1657,13 @@ void fragment() {
 			slope_here = max(slope, 1.0 - tilted.y);
 		}
 	}
-	if (OWN_SLOPED) {
-		float steep = slope_here > 0.01 ? smoothstep(0.07, 0.36, slope_here + (noise(p * 0.9) - 0.5) * 0.12) : 0.0;
-		vec3 bare = steep > 0.0 ? mix(vec3(0.115, 0.100, 0.078), vec3(0.150, 0.142, 0.122), noise(p * 1.6)) : vec3(0.0);
-		ground = mix(ground, mix(bare, ground * 0.9, rocky), steep * 0.4);
-		ground *= 1.0 + clamp(relief_here, 0.0, 4.0) * 0.05;
-		ground = mix(ground, ground * vec3(1.03, 1.0, 0.94), smoothstep(0.8, 2.6, relief_here) * 0.5);
-		vec3 world_normal = normalize((INV_VIEW_MATRIX * vec4(land_normal, 0.0)).xyz);
-		ground *= slope_light(world_normal);
-	}
+	float steep = slope_here > 0.01 ? smoothstep(0.07, 0.36, slope_here + (noise(p * 0.9) - 0.5) * 0.12) : 0.0;
+	vec3 bare = steep > 0.0 ? mix(vec3(0.115, 0.100, 0.078), vec3(0.150, 0.142, 0.122), noise(p * 1.6)) : vec3(0.0);
+	ground = mix(ground, mix(bare, ground * 0.9, rocky), steep * 0.4);
+	ground *= 1.0 + clamp(relief_here, 0.0, 4.0) * 0.05;
+	ground = mix(ground, ground * vec3(1.03, 1.0, 0.94), smoothstep(0.8, 2.6, relief_here) * 0.5);
+	vec3 world_normal = normalize((INV_VIEW_MATRIX * vec4(land_normal, 0.0)).xyz);
+	ground *= slope_light(world_normal);
 	float water_cover = pooled;
 	vec2 water_slope = vec2(0.0);
 	float foam = 0.0;
@@ -2074,7 +1781,7 @@ void fragment() {
 	}
 	float shoulder = 0.0;
 	float edge_wobble = 0.0;
-	if (OWN_STONE || nearest < max(STREET_EDGE + STREET_EDGE_PIXELS * pixel, TRACK_FRINGE + 0.5 * TRACK_FRINGE_SWAY + pixel) + WOBBLE_REACH) {
+	if (nearest < max(STREET_EDGE + STREET_EDGE_PIXELS * pixel, TRACK_FRINGE + 0.5 * TRACK_FRINGE_SWAY + pixel) + WOBBLE_REACH) {
 		shoulder = road_fbm(p * 1.6, pixel) - 0.5;
 		edge_wobble = shoulder * WOBBLE_SHOULDER + (noise(p * 4.2) - 0.5) * WOBBLE_GRAIN;
 	}
@@ -2097,12 +1804,7 @@ void fragment() {
 			float pass_style = pass == 0 ? style : partner_style;
 			float pass_water = 0.0;
 			vec3 pass_relief = vec3(0.0, 0.0, 0.6);
-			bool on_street = pass_style > 2.5 && floor_is_street();
-			if (on_street) {
-				pass_relief = street_relief;
-			}
-			vec3 pass_surface = on_street ? ground
-				: pass_style > 2.5 ? cobbles(p, street_at, road_cobbles_lay(), SETT_COLOUR, pixel, pass_relief)
+			vec3 pass_surface = pass_style > 2.5 ? cobbles(p, street_at, road_cobbles_lay(), SETT_COLOUR, pixel, pass_relief)
 				: track(p, pass_style, arm_width, across, nearest, ruts, ground, pixel, pass_water);
 			if (pass == 0) {
 				surface = pass_surface;
@@ -2118,74 +1820,12 @@ void fragment() {
 	road_water *= smoothstep(0.3, 0.8, cover.w) * road;
 	surface = mix(surface, surface * 0.42 + vec3(0.03, 0.04, 0.055), road_water * 0.82);
 	vec3 albedo = mix(ground, surface, road);
-	vec3 bed = floor_material_weights();
-	vec3 lane = road_material_weights(style, bed);
+	vec3 lane = road_material_weights(style);
 	if (partner_share > 0.0) {
-		lane = mix(lane, road_material_weights(partner_style, bed), partner_share);
+		lane = mix(lane, road_material_weights(partner_style), partner_share);
 	}
-	vec3 weights = mix(bed, lane, road);
+	vec3 weights = lane * road;
 	float stone_height = mix(street_relief.z, road_relief.z, road);
-#ifdef ROOM_GRAIN
-	vec2 floor_slope = vec2(0.0);
-	if (ground_fine && floor_grain_on) {
-		vec2 grain_dx = dFdx(p);
-		vec2 grain_dy = dFdy(p);
-		float grain_share = (1.0 - smoothstep(0.035, 0.11, pixel)) * (1.0 - water_cover) * (1.0 - road_water);
-		vec3 grains = weights * grain_share;
-		if (yard_sample.x > 0.0 && terrain_type == 0) {
-			vec2 inward = 8.0 * room_scale - abs(real);
-			float border = smoothstep(0.0, 1.6, min(inward.x, inward.y));
-			float yard_dry = (1.0 - water_cover) * (1.0 - road_water) * (1.0 - road) * (1.0 - rocky);
-			float earth = smoothstep(0.27, 0.74, road_noise(p * 0.27) * 0.7 + road_noise(p * 1.35) * 0.3);
-			float yard = border * yard_dry * (1.0 - smoothstep(0.075, 0.21, pixel));
-			albedo *= mix(vec3(1.0), mix(vec3(0.81, 0.85, 0.72), vec3(1.04, 0.95, 0.86), earth), yard);
-			floor_picture(p, grain_dx, grain_dy, yard_sample, 4.2, yard * (1.0 - earth), albedo, floor_slope);
-			grains.x += yard * earth;
-		}
-		floor_picture(p, grain_dx, grain_dy, earth_sample, 3.2, grains.x * 0.88, albedo, floor_slope);
-		floor_picture(p, grain_dx, grain_dy, gravel_sample, 2.6, grains.y * 0.88, albedo, floor_slope);
-		floor_picture(street_at, grain_dx, grain_dy, stone_sample, 1.8, grains.z * smoothstep(0.12, 0.56, stone_height), albedo, floor_slope);
-		float rock_bed = (OWN_STONE && culture_floor == 0 && floor_kind == 7) ? 1.0 : rocky;
-		float rock_weight = rock_bed * grain_share * (1.0 - road) * 0.92;
-		floor_picture(p, grain_dx, grain_dy, rock_sample, 2.4, rock_weight, albedo, floor_slope);
-	}
-#endif
-#ifdef LAND_FLOOR
-	if (OWN_STONE && street_widths.y > 0.0) {
-		bool east_west = street_widths.w > 0.5;
-		float along_street = (east_west ? local_point.x : local_point.y) / 8.0;
-		float across_street = abs(east_west ? real.y : real.x);
-		float end_width = along_street < 0.0 ? street_widths.x : street_widths.z;
-		float opening = end_width > 0.0 ? 0.0 : smoothstep(0.0, 1.0, abs(along_street));
-		float width = mix(street_widths.y, end_width > 0.0 ? end_width : street_widths.y, abs(along_street));
-		float verge = across_street - 0.5 * width - opening * 3.0 + edge_wobble;
-		float spine = 1.0 - smoothstep(-0.15, 0.23 + pixel, verge);
-		int edge = east_west ? (real.y < 0.0 ? 1 : 3) : (real.x < 0.0 ? 0 : 2);
-		float gap = max(entry_half_widths[edge], 0.85 * (1.0 - wall_grime_sides[edge]));
-		float distance_along = abs((east_west ? real.x : real.y) - entry_centres[edge]);
-		float access = gap > 0.0 ? smoothstep(gap, gap + 0.85, distance_along) : 1.0;
-		float fade = smoothstep(0.0, 0.8, (east_west ? room_scale.y : room_scale.x) * 8.0 - across_street);
-		float margin = (1.0 - spine) * (1.0 - road) * (1.0 - opening) * access * fade;
-		float growth = smoothstep(0.55, 2.8, verge) * smoothstep(0.27, 0.8, noise(p * 0.39) + shoulder);
-		vec3 soil = mix(vec3(0.68, 0.56, 0.42), vec3(0.48, 0.58, 0.34), growth);
-		albedo *= mix(vec3(1.0), soil, margin);
-	}
-	if (OWN_STONE && wall_grime_sides != vec4(0.0)) {
-		vec2 wall_extent = 8.0 * room_scale;
-		vec4 from_wall = vec4(real.x + wall_extent.x, real.y + wall_extent.y, wall_extent.x - real.x, wall_extent.y - real.y);
-		float grime_wobble = (noise(p * 0.72 + vec2(3.1, 8.7)) - 0.5) * 0.45;
-		float nearest_wall = 100.0;
-		for (int side = 0; side < 4; side++) {
-			if (body_pick4(wall_grime_sides, side) > 0.5) {
-				nearest_wall = min(nearest_wall, body_pick4(from_wall, side));
-			}
-		}
-		float wall_grime = 1.0 - smoothstep(0.05, 1.35, nearest_wall + grime_wobble);
-		float silt = wall_grime * (0.32 + 0.4 * shoulder) * weights.z * (1.0 - smoothstep(0.18, 0.67, stone_height));
-		albedo = mix(albedo, vec3(0.32, 0.265, 0.19), silt);
-		albedo *= mix(vec3(1.0), vec3(0.76, 0.78, 0.73), wall_grime * 0.65);
-	}
-#endif
 	float open_water = water_cover * (1.0 - road);
 #ifdef BOTTOM_FLOOR
 	float roughness = 0.95;
@@ -2202,19 +1842,6 @@ void fragment() {
 	float polish = crowns * weights.z;
 	roughness = mix(roughness, 0.67 - 0.19 * polish, crowns);
 	specular = mix(specular, 0.34, crowns);
-#ifdef LAND_FLOOR
-	if (has_frontage && pixel < 0.28) {
-		vec2 wear = frontage_wear(real, p, pixel) * (1.0 - water_cover) * (1.0 - road_water);
-		float paved = weights.z;
-		float compact = wear.y * (1.0 - paved) * (1.0 - rocky);
-		float dust = wear.x * (1.0 - wear.y);
-		float grain = noise(p * 9.0);
-		albedo *= 1.0 - dust * (0.32 + grain * 0.18);
-		albedo = mix(albedo, vec3(0.39, 0.32, 0.22) * (0.75 + grain * 0.5), compact * 0.73);
-		albedo *= 1.0 + wear.y * paved * (0.10 + grain * 0.08);
-		roughness = mix(roughness, 0.40, wear.y * polish * 0.7);
-	}
-#endif
 	float wet = cover.w * (1.0 - open_water);
 	float frost = cover.y;
 	float snow = cover.x * mix(1.0, smoothstep(0.7, 0.95, cover.z), open_water);
@@ -2222,7 +1849,7 @@ void fragment() {
 	float lying;
 	albedo = lay_cover(albedo, p, snow, frost, wet, open_water, road, puddle, lying);
 	if (wet > 0.001) {
-		if (OWN_STONE || (road > 0.2 && style > 2.5)) {
+		if (road > 0.2 && style > 2.5) {
 			float hollow = 1.0 - smoothstep(0.32, 0.68, stone_height);
 			float hollow_pool = hollow * smoothstep(0.35, 0.85, wet) * smoothstep(0.32, 0.65, noise(p * 0.42 + vec2(5.3, 13.7))) * 0.38;
 			puddle = clamp(puddle + hollow_pool, 0.0, 1.0);
@@ -2242,9 +1869,6 @@ void fragment() {
 	}
 	NORMAL = land_normal;
 	vec2 stones_slope = mix(street_relief.xy, road_relief.xy, road) * (1.0 - open_water) * (1.0 - road_water) * (1.0 - lying) * (1.0 - puddle * 0.92);
-#ifdef ROOM_GRAIN
-	stones_slope += floor_slope * 0.62 * (1.0 - lying) * (1.0 - puddle);
-#endif
 	if (dot(stones_slope, stones_slope) > 1e-8) {
 		vec3 lifted = normalize((INV_VIEW_MATRIX * vec4(land_normal, 0.0)).xyz + vec3(stones_slope.x, 0.0, stones_slope.y));
 		NORMAL = normalize((VIEW_MATRIX * vec4(lifted, 0.0)).xyz);

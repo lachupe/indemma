@@ -1,5 +1,5 @@
 # tier: fast
-# guards: tools/floor_tiles.py tools/floor_tiles.json assets/floors/* tests/floor_tiles_glsl.json src/runtime/world/shaders/terrain_body.gdshaderinc src/shared/world/shaders/road_stones.gdshaderinc src/runtime/world/shaders/loose_stones.gdshaderinc
+# guards: tools/floor_tiles.py data/render/floor_tiles.json assets/floors/* tests/floor_tiles_glsl.json src/runtime/world/shaders/terrain_body.gdshaderinc src/shared/world/shaders/road_stones.gdshaderinc src/runtime/world/shaders/loose_stones.gdshaderinc
 """The floors' prepared materials (PERF.214 W1, tools/floor_tiles.py): the committed pictures are what the tool builds, each tile repeats
 exactly, the tool's formulas give the values the shader's GLSL gives (tests/floor_tiles_glsl.json, drawn from the shader's own text
 on a GPU driver) and its constants are the shader's.
@@ -157,7 +157,7 @@ class Committed(unittest.TestCase):
             self.assertTrue(np.array_equal(np.asarray(floor_tiles.committed(rel)), built), "%s is stale: run python3 tools/floor_tiles.py" % rel)
 
     def test_the_table_and_imports_are_what_the_tool_writes(self):
-        self.assertEqual(json.loads(read(floor_tiles.TABLE)), floor_tiles.table())
+        self.assertEqual(json.loads(read(floor_tiles.TABLE)), floor_tiles.table(self.albedo))
         rows = self.albedo.shape[0] // floor_tiles.TEXELS
         for rel in (floor_tiles.ALBEDO, floor_tiles.NORMALS):
             self.assertEqual(read(rel + ".import"), floor_tiles.import_text(rel, rows))
@@ -172,7 +172,7 @@ class Committed(unittest.TestCase):
                 self.assertLess(np.abs(tile - today).max(), 0.04)
 
     def test_every_material_line_names_a_layer_and_at_most_one_stain(self):
-        lines = floor_tiles.table()["materials"]
+        lines = floor_tiles.table(self.albedo)["materials"]
         self.assertEqual(set(lines), set(floor_tiles.RAW))
         for name, entry in lines.items():
             with self.subTest(material=name):
