@@ -5,9 +5,14 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "mapedit-1246"
 request_id: "e96f89a985900b0c336ee5ccc5e2d219"
 requested_at: "2026-11-26T22:12:20Z"
+implementers: ["205ca015-f25c-4f32-b490-3234ef155d95", "mapedit-1246"]
+stage: "in-progress"
+branch: "claude/mapedit-1246-072bca"
+worktree: "mapedit-1246-072bca"
+assignment: {"session": "205ca015-f25c-4f32-b490-3234ef155d95", "name": "mapedit-1246", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mapedit-1246-072bca", "branch": "claude/mapedit-1246-072bca", "started": "2026-12-23T18:38:51Z"}
 ---
 
 # MAPEDIT.1246 — wrong cave used for the entrance - it should be that one cave with two openings
