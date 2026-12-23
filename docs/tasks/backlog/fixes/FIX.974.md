@@ -6,9 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
 landed: "e7da7a711f 2026-12-17"
-stage_note: "landed in bake1218all (90e29f44c7 / e7da7a711f); capture 37221, 38115, 41092"
+review: {"reviewer": "Stabilize evidence review, Sonnet worker list 00", "model": "Claude Sonnet", "day": "2026-12-23", "sha": "53801977dd", "verdict": "land", "check": ["test_cave_owner_census.py", "test_frame_land.py"], "source": "storage/topics/stabilize-1223/verdicts-00.md; the named tests ran green on 53801977dd on 2026-12-23", "landed": "e7da7a711f 2026-12-17", "topic": {}, "recorded_by": "unregistered"}
+stage: "live"
+stage_note: "Missing to close: the builder's name, to know the review is independent (ticket_review.py attribute FIX.974 --session=NAME)"
 ---
 
 # FIX.974 — The cave shell's plane of who owns the rock is storey-blind: kept rooms of other storeys claim a shell room's edge (37221, 34322, 41092)
@@ -134,3 +135,14 @@ Pictures wanted after the bake: 120784 from inside toward west, 119035 toward no
 ## Independent review
 
 Reviewer: an independent reviewer (not named), 2026-12-17. Judged SHA: e7da7a711f. That is the landed commit. Verdict: LAND, after one round with verdict FIX. Original: <storage>/ticket-analysis-1216/review-974.md.
+
+## Independent review 2026-12-23 · 53801977dd · Stabilize evidence review, Sonnet worker list 00
+
+- reviewer: Stabilize evidence review, Sonnet worker list 00
+- model: Claude Sonnet
+- day: 2026-12-23
+- sha: 53801977dd
+- verdict: land
+- check: test_cave_owner_census.py, test_frame_land.py
+- source: storage/topics/stabilize-1223/verdicts-00.md; the named tests ran green on 53801977dd on 2026-12-23
+- recorded_by: unregistered
