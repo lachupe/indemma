@@ -9,6 +9,7 @@ const GATE: String = "120219"
 var failed: bool = false
 var app: MapExplorer
 var tower_id: StringName
+var drawn_walls: PackedStringArray = []
 
 func settle_scene() -> void:
 	if await await_frames_until(func() -> bool: return app.window.drawn_whole()):
@@ -44,6 +45,7 @@ func run() -> void:
 func inner_walls(space: StringName) -> Vector2i:
 	var under: LocalSpaceRoot = app.window.local_spaces.space_roots.get(space)
 	var found := Vector2i.ZERO
+	drawn_walls.clear()
 	if under == null:
 		return found
 	for tile: Vector4i in app.window.sides.built:
@@ -56,6 +58,8 @@ func inner_walls(space: StringName) -> Vector2i:
 				var multi: MultiMesh = (layer as MultiMeshInstance3D).multimesh if layer is MultiMeshInstance3D else null
 				return (layer as Node3D).visible and multi != null and multi.instance_count > 0 and multi.visible_instance_count != 0)
 			found.y += 1 if drawn else 0
+			if drawn:
+				drawn_walls.append("%s of %s, seen from %s" % [holder.name, rooms, holder.get_meta(InsideOnly.META, "anywhere")])
 	return found
 
 func walls_after(room: String, space: StringName) -> Vector2i:
@@ -74,14 +78,14 @@ func walls_follow(space: StringName, outside: String, inside: String) -> void:
 	for room: String in under.wanted:
 		if room != inside and app.catalogue.layout.storey_of(room) == app.catalogue.layout.storey_of(inside):
 			another = room
-	check(street.x > 0 and street.y == 0, "From %s none of %s's own walls is drawn: %d laid, %d drawn" % [outside, space, street.x, street.y])
+	check(street.x > 0 and street.y == 0, "From %s none of %s's own walls is drawn: %d laid, %d drawn: %s" % [outside, space, street.x, street.y, drawn_walls])
 	var walked: Vector2i = await walls_after(inside, space)
 	check(walked.y > 0, "Walked into %s its walls are drawn: %d of %d" % [inside, walked.y, walked.x])
 	if not another.is_empty():
 		var next: Vector2i = await walls_after(another, space)
 		check(next.y > 0, "In %s, another of its rooms, they stay drawn: %d of %d" % [another, next.y, next.x])
 	var back: Vector2i = await walls_after(outside, space)
-	check(back.x > 0 and back.y == 0, "Back in %s they are hidden again: %d laid, %d drawn" % [outside, back.x, back.y])
+	check(back.x > 0 and back.y == 0, "Back in %s they are hidden again: %d laid, %d drawn: %s" % [outside, back.x, back.y, drawn_walls])
 
 func tower_checks(layout: MapLayout) -> void:
 	var record: Dictionary = layout.space(tower_id)
