@@ -397,11 +397,6 @@ static func trial_wood_names() -> PackedStringArray:
 		names.append(name.capitalize())
 	return names
 
-static func region_tint(region: String, room_id: String = "") -> Color:
-	if region.is_empty():
-		return Color.WHITE
-	return Color(str(TreeSpecies.tone(trial_wood(room_id), region, "tint", "ffffff")))
-
 static func trial_wood(room_id: String) -> Dictionary:
 	var trial: Dictionary = tree_trial()
 	if trial.is_empty():

@@ -560,7 +560,7 @@ func _make_mesh(key: String) -> Mesh:
 		var own := source.surface_get_material(surface) as StandardMaterial3D
 		if own == null:
 			continue
-		var shaded: ShaderMaterial = Palette.shade(own, PlantColours.lean(own, colours[0], NatureKit.region_tint(region)), float(colours[1]))
+		var shaded: ShaderMaterial = Palette.shade(own, PlantColours.lean(own, colours[0], RegionTint.of(region)), float(colours[1]))
 		if canopy and not is_dead(kind):
 			copy.surface_set_material(surface, Palette.crowned(Palette.canopy(shaded), source, surface))
 		else:
