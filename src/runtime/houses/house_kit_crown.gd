@@ -697,7 +697,7 @@ class Sheet:
 				var points: PackedVector3Array = drawn[Mesh.ARRAY_VERTEX]
 				var facing: PackedVector3Array = drawn[Mesh.ARRAY_NORMAL]
 				var slides: PackedVector2Array = drawn[Mesh.ARRAY_TEX_UV]
-			var courses: PackedVector2Array = drawn[Mesh.ARRAY_TEX_UV2]
+				var courses: PackedVector2Array = drawn[Mesh.ARRAY_TEX_UV2]
 				var painted: PackedColorArray = drawn[Mesh.ARRAY_COLOR]
 				vertices.append_array(points)
 				normals.append_array(facing)
