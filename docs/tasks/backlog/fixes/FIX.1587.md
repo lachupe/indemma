@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Pictures of 2026-12-23
+
+Seen on bake a7fb8319e3 in <storage>/topics/feat-633/review-43/claude-1221/pictures-bake2/second/elven-frieze.png. Outcome: a way inside a built elven room is a stair of its own kit, and the window rule leaves out the bay a stair covers.
