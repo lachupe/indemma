@@ -75,3 +75,7 @@ Traced on origin/main 4b883223d7: WorldClock.daylight() is 0 outside dawn_hour..
 ## Note 2026-12-23
 
 Proposal, not decided and not built: a blue hour on each side of MUME's day. Over the 1.5 h before dawn_hour and after dusk_hour+1 a twilight share rises to at most 0.25 of the day's light and runs on into the dawn and dusk hours without a dip. It only adds light, so nothing gets darker; midnight and noon stay as they are. Worked out with hours 6 and 18: light share at 5.2 0 -> 0.11, at 19.2 0 -> 0.24; ambient energy 0.380 -> 0.407 and 0.437 (noon 0.620). phase(), ticks_to_night() and Event.Sun stay MUME's. Against it: the note of 2026-12-17 recommends keeping light on MUME's own sun events, since the sky would then be lighter in hours MUME calls night. Files are free (Shader, 2026-12-23: only WARM_FIRST in map_lighting.gd and shader_warmup.gd are theirs).
+
+## Note 2026-12-23
+
+The user decided on 2026-12-23, his exact words: "Add blue hour". The question he answered: should the sky lighten a little during the 1.5 hours before MUME's dawn and after its dusk, faintly, although MUME still calls it night. Passed on by the lead session Laptop Stabilization. This overrules the recommendation of 2026-12-17. Building it on fix/637-twilight-1223: at most 0.25 of the day's light, only adding light, midnight and noon unchanged, phase(), ticks_to_night() and Event.Sun unchanged.
