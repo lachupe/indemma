@@ -6,11 +6,12 @@ priority: "P1"
 area: "feature"
 renamed_from: ["FEAT.599"]
 owner: "Bake workers"
-implementers: ["1708b84f-ec70-4bdd-97e1-36ae2ff2e0e8", "Bake workers"]
 stage: "in-progress"
 branch: "perf/bake-119-one-layout-in-8-1222"
 worktree: "mume3d-bake119"
 assignment: {"session": "1708b84f-ec70-4bdd-97e1-36ae2ff2e0e8", "name": "Bake workers", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-bake119", "branch": "perf/bake-119-one-layout-in-8-1222", "started": "2026-12-22T11:50:34Z"}
+implementers: ["1708b84f-ec70-4bdd-97e1-36ae2ff2e0e8", "Bake workers", "Bake workers (1708b84f)"]
+review: {"reviewer": "fresh reviewer started by Bake session d869c508", "model": "Opus or Sonnet (report does not say which)", "day": "2026-12-23", "sha": "1fcabf728c", "verdict": "land", "check": ["test_layout_found_land.py"], "remaining": "LAND as part 1 only; parts 2 and 3 open", "source": "/home/aza/mume/storage/bake-review-1221/checks/morning/REVIEW-GROUP.md", "topic": {}, "recorded_by": "d869c508-761f-535d-9205-e0d6efccbc04"}
 ---
 
 # BAKE.119 — One Python layout for 3l, 6w, 8s and 8
@@ -148,3 +149,15 @@ Two parts are left of this ticket, both without a change of the world's bytes:
 ## Note 2026-12-22
 
 Part 1 written, perf/bake-119-one-layout-in-8-1222 @ da26bc84c7: step 8 lays the map out once; found_land.json, the search and check layouts and the stored field found_placed are gone. The working field of a running layout went too, in Python and in Godot: with one layout nobody hands seat answers to a layout any more, so stored_fit() had no caller. found in overlay.var stays, tools/map_report.gd reads it. Fresh review: LAND AFTER FIXES, repaired. Not run yet. At the landing: one line each in ADR 0255, 0266 and 0464, which still describe found_land.json or the land verb. Part 2 has to settle first where 8 and 8s differ: the ends of the way records and the seven one-way spaces.
+
+## Independent review 2026-12-23 · 1fcabf728c · fresh reviewer started by Bake session d869c508
+
+- reviewer: fresh reviewer started by Bake session d869c508
+- model: Opus or Sonnet (report does not say which)
+- day: 2026-12-23
+- sha: 1fcabf728c
+- verdict: land
+- check: test_layout_found_land.py
+- remaining: LAND as part 1 only; parts 2 and 3 open
+- source: /home/aza/mume/storage/bake-review-1221/checks/morning/REVIEW-GROUP.md
+- recorded_by: d869c508-761f-535d-9205-e0d6efccbc04
