@@ -5,12 +5,17 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "fix-1535-1533 Greyflood bridge"
 requests: ["fcedda06da91aff3b030b51f07eef0e8"]
 verification: {"scenario": "Under every bridge look the way out in the bridge's end is in sight from the room below; at 11595 the opening stands on the pier's face"}
 topic_plan: "self"
 fast_check: "tests/cave_mouths_smoke.gd"
 deep_check: "the same test on the real map (map tier)"
+implementers: ["26d77c52-2f2b-4d5e-add6-d10774e65f63", "fix-1535-1533 Greyflood bridge"]
+stage: "in-progress"
+branch: "fix/1533-pier-off-exit-1223"
+worktree: "gifted-bohr-e1074d"
+assignment: {"session": "26d77c52-2f2b-4d5e-add6-d10774e65f63", "name": "fix-1535-1533 Greyflood bridge", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "gifted-bohr-e1074d", "branch": "fix/1533-pier-off-exit-1223", "started": "2026-12-23T16:37:20Z"}
 ---
 
 # FIX.1533 — The bridge covers the north exit at Under the Bridge (11595)
