@@ -5,9 +5,14 @@ status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "mapedit-1236"
 request_id: "1f720ed1577b4e2ba1fd2bbb94b1b41c"
 requested_at: "2026-11-25T23:59:54Z"
+implementers: ["9bf6695e-0156-4aee-ac21-2d436372b403", "mapedit-1236"]
+stage: "in-progress"
+branch: "claude/mapedit-1236-87df97"
+worktree: "mapedit-1236-87df97"
+assignment: {"session": "9bf6695e-0156-4aee-ac21-2d436372b403", "name": "mapedit-1236", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mapedit-1236-87df97", "branch": "claude/mapedit-1236-87df97", "started": "2026-12-23T19:27:47Z"}
 ---
 
 # MAPEDIT.1236 — causeway? where is it though?
