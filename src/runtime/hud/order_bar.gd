@@ -58,11 +58,6 @@ extends PanelContainer
 # without a model, which stays as it was. What cannot be said without a guess (no target, no label, no door) and
 # the waits stay hard.
 #
-# Folded (TODO 8.13 step 4): the smart panel stands at the left end of the same row, and where the two do not fit
-# side by side the HUD folds this bar (set_folded()): the orders that have no key (Rest, Sleep, Wake and Flee, as
-# shipped) leave the row for a strip that a "…" pill opens over itself and a second click closes. Their keys, were
-# they given any, and press() work as before, folded or not.
-#
 # Open and Close (`order followers open <door>`) stand after Flee only while the bar was given a way to ask for the
 # room's door word (`door`: the session binds the explorer's InputController.door_word(), which names the room's
 # one door, the door faced, or MUME's own "exit") and that says a door is here. The word is used only as `door`
@@ -110,8 +105,6 @@ const NOBODY_RULE: String = "order.nobody_here"
 const NOBODY_RESULT: String = "none-here"
 const AWAIT_SECONDS: float = 5.0
 const WAITING_ALPHA: float = 0.45
-## The pill the folded orders are behind.
-const MORE_TEXT: String = "…"
 ## The orders a change of a follower's position answers.
 const POSTURES: Array[String] = ["stand", "rest", "sleep", "wake"]
 
@@ -186,13 +179,6 @@ var mode := Button.new()
 var aim := HudStyle.label("", HudStyle.TINY_SIZE, &"text_dim")
 ## Order key -> its button.
 var buttons: Dictionary[String, OrderButton] = {}
-## Whether the orders that have no key are folded away behind `more` (set_folded()), and whether their strip is open.
-var folded: bool = false
-var more_open: bool = false
-## "…": opens the strip of the folded orders over itself.
-var more := Button.new()
-var more_box := PanelContainer.new()
-var more_row := HBoxContainer.new()
 ## What waits for MUME's answer: order key (or LABEL_KEY, GROUP_KEY) -> {"at": seconds, "target": Room.Chars id or
 ## -1, "command": the line sent}.
 var pending: Dictionary = {}
@@ -242,84 +228,7 @@ func _init() -> void:
 			aim.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 			aim.visible = false
 			row.add_child(aim)
-	HudStyle.soft_button(more, MORE_TEXT, HudStyle.TINY_SIZE)
-	more.name = "More"
-	more.visible = false
-	more.pressed.connect(func() -> void:
-		more_open = not more_open
-		place_more())
-	row.add_child(more)
-	# Over the pill and not on the row: a child of the pill, placed above it (as the words over Flee).
-	more_box.name = "Folded"
-	more_box.add_theme_stylebox_override("panel", HudStyle.soft_panel(&"surface_dense", HudStyle.ROUND, 4.0, 2.0))
-	more_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	more_box.visible = false
-	more_row.add_theme_constant_override("separation", 6)
-	more_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	more_box.add_child(more_row)
-	more.add_child(more_box)
 	visible = false
-
-# -- Folding (see the head of the file) -------------------------------------------------------
-
-## The orders that fold: those of ORDERS that have no key now.
-func fold_keys() -> PackedStringArray:
-	var found: PackedStringArray = []
-	for order: Dictionary in ORDERS:
-		if key_of(str(order["key"])).is_empty() and str(order["key"]) != str(ORDERS[0]["key"]):
-			found.append(str(order["key"]))
-	return found
-
-## Folds the orders that have no key behind the "…" pill, or puts them back on the row.
-func set_folded(on: bool) -> void:
-	if on == folded:
-		return
-	folded = on
-	more_open = false
-	apply_fold()
-
-## Each order's button on the row or in the strip, as `folded` and the keys say, in the bar's order.
-func apply_fold() -> void:
-	var away: PackedStringArray = fold_keys() if folded else PackedStringArray()
-	for order: Dictionary in ORDERS:
-		var key: String = order["key"]
-		var wanted: Node = more_row if key in away else row
-		if buttons[key].get_parent() != wanted:
-			buttons[key].get_parent().remove_child(buttons[key])
-			wanted.add_child(buttons[key])
-	# The row's order: the pill of whom, the orders (the target's word after Bash), "…", then the doors.
-	var index: int = 1
-	for order: Dictionary in ORDERS:
-		var key: String = order["key"]
-		if buttons[key].get_parent() == row:
-			row.move_child(buttons[key], index)
-			index += 1
-			if key == "bash":
-				row.move_child(aim, index)
-				index += 1
-	row.move_child(more, index)
-	more.visible = folded and not away.is_empty()
-	place_more()
-	_shown = ""
-
-## The strip of the folded orders, over the "…" pill while it is open.
-func place_more() -> void:
-	more_box.visible = folded and more_open and more_row.get_child_count() > 0
-	if more_box.visible:
-		more_box.reset_size()
-		var room: Vector2 = more_box.get_combined_minimum_size()
-		more_box.size = room
-		more_box.position = Vector2(more.size.x - room.x, -room.y - 3.0)
-
-## How wide the bar is with nothing folded: what the HUD asks before it folds it.
-func full_width() -> float:
-	var width: float = get_combined_minimum_size().x
-	if folded and more.visible:
-		var gap: float = float(row.get_theme_constant("separation"))
-		for child: Node in more_row.get_children():
-			width += (child as Control).get_combined_minimum_size().x + gap
-		width -= more.get_combined_minimum_size().x + gap
-	return width
 
 func bind(source: TargetState, sender: Callable, session_gate: SessionGate, group_state: GroupState = null,
 		column: GroupFrames = null) -> void:

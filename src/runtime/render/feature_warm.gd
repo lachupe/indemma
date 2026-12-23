@@ -93,6 +93,7 @@ static func piece_of(kind: Dictionary) -> MeshInstance3D:
 	piece.mesh = mesh
 	piece.material_override = MaterialLibrary.shaded(shader)
 	piece.visible = false
+	WarmMaterials.compile_only(piece)
 	return piece
 
 
