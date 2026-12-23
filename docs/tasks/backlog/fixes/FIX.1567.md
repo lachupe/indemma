@@ -61,3 +61,7 @@ Found by FEAT.716 in Bree pictures (storage/topics/bree-finish/1223/shots/after-
 ## Note 2026-12-23
 
 Fixed on fix/land-over-floors-1567-1223 (b2c047bd5d); 62 rooms covered before, 0 after. Not landed. Findings: storage/topics/bree-finish/1223/land-over-floors.md
+
+## The user's decision 2026-12-23
+
+The user, 2026-12-23 about 21:17, in the Graphics session, after the before and after pictures: "1 land"
