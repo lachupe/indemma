@@ -188,7 +188,7 @@ class PlainWords(unittest.TestCase):
             self.assertEqual(plain_words.says(text, [asked]), asked != "man", (asked, text))
 
     def test_a_plural_ranks_the_thing_of_that_name_first(self):
-        gate, beast = ({**made.entry_of("meshy/" + n, "meshy"), "names": [n], "shows": s, "state": "used"}
+        gate, beast = ({**made.entry_of("meshy/" + n, "meshy"), "names": [n], "shows": s, "state": "used", "mobs": [], "pieces": [], "pool": "", "pool_mobs": []}
                        for n, s in (("wolf's gate", "a gate in the rock, the wolf's gate"), ("wolf", "grey wolf")))
         self.assertEqual([e["names"] for e in made.search([gate, beast], ["wolves"])], [["wolf"], ["wolf's gate"]])
 
