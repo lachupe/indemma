@@ -93,6 +93,7 @@ import status_wake  # noqa: E402
 import status_harnesses
 import status_capacity
 import status_runtime
+import status_run_records
 import ticket_ids
 
 BEAT_SECONDS = 120
@@ -435,101 +436,6 @@ def jobs_here() -> list[dict]:
     return sorted(running, key=lambda j: j["minutes"])
 
 
-def godot_kind(words: list[str]) -> str:
-    line = " ".join(words)
-    script = next((words[i + 1] for i, word in enumerate(words[:-1]) if word == "--script"), "")
-    if "--import" in words:
-        return "import"
-    if "capture" in line or "shots" in line:
-        return "screenshots"
-    if "bake" in script or "found" in script:
-        return "bake"
-    return "tests" if script.startswith("tests/") else "game" if not script else "tool"
-
-
-def godots_here() -> list[dict]:
-    found = []
-    ticks = os.sysconf("SC_CLK_TCK")
-    up = float(Path("/proc/uptime").read_text().split()[0])
-    for folder in Path("/proc").iterdir():
-        if not folder.name.isdigit():
-            continue
-        try:
-            if not os.path.basename(os.readlink(folder / "exe")).startswith("Godot"):
-                continue
-            words = (folder / "cmdline").read_bytes().decode(errors="replace").split("\0")
-            pages = int((folder / "statm").read_text().split()[1])
-            began = int((folder / "stat").read_text().rsplit(")", 1)[1].split()[19]) / ticks
-        except (OSError, IndexError, ValueError):
-            continue
-        named = {word: words[i + 1] for i, word in enumerate(words[:-1]) if word in ("--path", "--script")}
-        tests = next((Path(word.split("=", 1)[1]).parent.parent.name for word in words if word.startswith("--tests=")), "")
-        found.append({"kind": godot_kind(words), "folder": Path(named.get("--path", "")).name, "what": Path(named.get("--script", "")).name or tests,
-                      "run": tests, "minutes": int((up - began) // 60), "gb": round(pages * os.sysconf("SC_PAGE_SIZE") / 2**30, 1)})
-    return sorted(found, key=lambda g: -g["minutes"])
-
-
-def age_minutes(pid: str) -> int:
-    ticks = os.sysconf("SC_CLK_TCK")
-    try:
-        began = int(Path(f"/proc/{pid}/stat").read_text().rsplit(")", 1)[1].split()[19]) / ticks
-    except (OSError, IndexError, ValueError):
-        return 0
-    return int((float(Path("/proc/uptime").read_text().split()[0]) - began) // 60)
-
-
-def command_of(pid: str) -> str:
-    try:
-        words = Path(f"/proc/{pid}/cmdline").read_bytes().decode(errors="replace").split("\0")
-    except OSError:
-        return ""
-    return " ".join(Path(word).name if word.startswith("/") else word for word in words if word)[:110]
-
-
-def age_of(pid: str) -> int:
-    try:
-        ticks = int(started(pid)) / os.sysconf("SC_CLK_TCK")
-        return max(0, int(float(Path("/proc/uptime").read_text().split()[0]) - ticks))
-    except (OSError, ValueError):
-        return 0
-
-
-def slot_ids(folder: Path, locks: str) -> list[int]:
-    return sorted(slot_holds(folder, locks))
-
-
-def slot_holds(folder: Path, locks: str) -> dict[int, str]:
-    slots = {}
-    for path in folder.glob("slot.*"):
-        if not path.suffix[1:].isdigit():
-            continue
-        try:
-            file = path.stat()
-        except OSError:
-            continue
-        slots[(os.major(file.st_dev), os.minor(file.st_dev), file.st_ino)] = int(path.suffix[1:])
-    held = {}
-    for line in locks.splitlines():
-        words = line.split()
-        if len(words) < 6 or words[1] != "FLOCK":
-            continue
-        try:
-            major, minor, inode = words[5].split(":")
-            held[(int(major, 16), int(minor, 16), int(inode))] = words[4]
-        except ValueError:
-            continue
-    return {slots[key]: held[key] for key in slots.keys() & held.keys()}
-
-
-def slot_occupancy(folder: Path, locks: str) -> int:
-    return len(slot_ids(folder, locks))
-
-
-def slot_command(pid):
-    command = command_of(pid)
-    return command.partition("godot_slot.sh ")[2].removeprefix("-- ") or command or "Command unavailable"
-
-
 def recent_slot_runs(folder: Path) -> list[dict]:
     try:
         with (folder / "runs.log").open("rb") as stream:
@@ -547,53 +453,75 @@ def recent_slot_runs(folder: Path) -> list[dict]:
     return runs
 
 
-def slots_here() -> dict:
-    folder = Path(store.git(ROOT, "rev-parse", "--path-format=absolute", "--git-common-dir").stdout.strip()) / "godot-slots"
+def godot_kind(words: list[str]) -> str:
+    line = " ".join(words)
+    script = next((words[i + 1] for i, word in enumerate(words[:-1]) if word == "--script"), "")
+    if "--import" in words:
+        return "import"
+    if "capture" in line or "shots" in line:
+        return "screenshots"
+    if "bake" in script or "found" in script:
+        return "bake"
+    return "tests" if script.startswith("tests/") else "game" if not script else "tool"
+
+
+def slot_godot(folder: Path) -> bool:
     try:
-        said = subprocess.run([str(ROOT / "tools/godot_slot.sh"), "--limit"], capture_output=True, text=True, timeout=10).stdout.split()
-    except subprocess.TimeoutExpired:
-        said = []
-    holders, waits = [], []
-    holds = slot_holds(folder, Path("/proc/locks").read_text())
-    held = sorted(holds)
-    limit = int(said[0]) if said and said[0].isdigit() else None
-    now = store.now().timestamp()
-    for charge in sorted(folder.glob("charge.*")):
-        try:
-            if not charge.suffix[1:].isdigit() or int(charge.suffix[1:]) not in held:
-                continue
-            words = charge.read_text().split()
-            began = charge.stat().st_mtime
-        except OSError:
+        return any(word.startswith(b"GODOT_SLOT_HELD=") for word in (folder / "environ").read_bytes().split(b"\0"))
+    except OSError:
+        return False
+
+
+def godots_here() -> list[dict]:
+    found = []
+    ticks = os.sysconf("SC_CLK_TCK")
+    try:
+        up = float(Path("/proc/uptime").read_text().split()[0])
+    except (OSError, ValueError):
+        return found
+    for folder in Path("/proc").iterdir():
+        if not folder.name.isdigit():
             continue
-        if len(words) >= 2 and started(words[0]) == words[1]:
-            seconds = max(0, int(now - began))
-            holders.append({"slot": int(charge.suffix[1:]), "minutes": seconds // 60, "seconds": seconds,
-                            "gb": float(words[2]) if len(words) > 2 else 0.0, "what": slot_command(words[0])})
-    charged = {holder["slot"] for holder in holders}
-    for index in held:
-        if index not in charged:
-            seconds = age_of(holds[index])
-            holders.append({"slot": index, "minutes": seconds // 60, "seconds": seconds, "gb": 0.0,
-                            "what": slot_command(holds[index]), "exclusive": True})
-    if limit:
-        held = [index for index in held if index < limit]
-        holders = [holder for holder in holders if holder["slot"] < limit]
-    queue = folder / "queue"
-    for ticket in queue.iterdir() if queue.is_dir() else []:
         try:
-            if ticket.name.startswith("."):
+            if not os.path.basename(os.readlink(folder / "exe")).startswith("Godot"):
                 continue
-            words = ticket.read_text().split()
-            entered = ticket.stat().st_mtime
-        except OSError:
+            words = (folder / "cmdline").read_bytes().decode(errors="replace").split("\0")
+            pages = int((folder / "statm").read_text().split()[1])
+            began = int((folder / "stat").read_text().rsplit(")", 1)[1].split()[19]) / ticks
+        except (OSError, IndexError, ValueError):
             continue
-        if len(words) >= 2 and started(words[0]) == words[1]:
-            waits.append({"seconds": max(0, int(now - entered)), "what": slot_command(words[0])})
-    waits.sort(key=lambda w: -w["seconds"])
-    return {"limit": limit, "occupied": len(held), "held": held, "recent": recent_slot_runs(folder),
-            "waiting": len(waits), "waiters": waits, "longest_wait": waits[0]["seconds"] // 60 if waits else 0,
-            "holders": sorted(holders, key=lambda h: -h["minutes"])}
+        named = {word: words[i + 1] for i, word in enumerate(words[:-1]) if word in ("--path", "--script")}
+        tests = next((Path(word.split("=", 1)[1]).parent.parent.name for word in words if word.startswith("--tests=")), "")
+        found.append({"kind": godot_kind(words), "folder": Path(named.get("--path", "")).name, "what": Path(named.get("--script", "")).name or tests,
+                      "run": tests, "minutes": int((up - began) // 60), "gb": round(pages * os.sysconf("SC_PAGE_SIZE") / 2**30, 1),
+                      "in_slot": slot_godot(folder)})
+    return sorted(found, key=lambda g: -g["minutes"])
+
+
+def runs_here() -> dict:
+    try:
+        folder = Path(store.git(ROOT, "rev-parse", "--path-format=absolute", "--git-common-dir").stdout.strip()) / "godot-slots"
+        try:
+            said = subprocess.run([str(ROOT / "tools/godot_slot.sh"), "--limit"], capture_output=True, text=True, timeout=10).stdout.split()
+        except subprocess.TimeoutExpired:
+            said = []
+        limit = int(said[0]) if said and said[0].isdigit() else None
+        found = status_run_records.listed(folder, limit)
+        held, waits = found["folders"][0]["held"], found["waiters"]
+        holders = []
+        for run in found["runs"]:
+            for one in run["slots"]:
+                if not one["folder"] and "seconds" in one:
+                    holders.append({"slot": one["slot"], "minutes": one["seconds"] // 60, "seconds": one["seconds"],
+                                    "gb": one.get("gb", one.get("charged_gb", 0.0)), "what": status_run_records.title(run)})
+        return {"runs": found["runs"],
+                "slots": {"limit": limit, "occupied": len(held), "held": held, "recent": recent_slot_runs(folder), "folders": found["folders"],
+                          "waiting": len(waits), "waiters": waits, "longest_wait": waits[0]["seconds"] // 60 if waits else 0,
+                          "holders": sorted(holders, key=lambda h: -h["seconds"])},
+                "godots": godots_here()}
+    except Exception as error:
+        return {"runs_error": f"{type(error).__name__}: {error}", "godots": [],
+                "slots": {"limit": None, "occupied": 0, "held": [], "recent": [], "folders": [], "waiting": 0, "waiters": [], "longest_wait": 0, "holders": []}}
 
 
 def worktrees_here() -> list[dict]:
@@ -942,7 +870,7 @@ def snapshot_now() -> dict:
                 "disk_free_gb": round(shutil.disk_usage(storage).free / 2**30),
                 "memory_total_gb": memory_total_gb(), "disk_total_gb": round(shutil.disk_usage(storage).total / 2**30),
                 "load": round(os.getloadavg()[0], 1), "cores": os.cpu_count() or 1,
-                "godots": godots_here(), "slots": slots_here(), "capacity": status_capacity.snapshot(store.ours), "sessions": sessions, "jobs": jobs,
+                **runs_here(), "capacity": status_capacity.snapshot(store.ours), "sessions": sessions, "jobs": jobs,
                 "package": package.stdout.strip().splitlines()[0] if package.returncode == 0 and package.stdout.strip() else "",
                 "queue": landing_queue.waiting(storage / "landing-queue.txt")}
 
@@ -982,7 +910,10 @@ def page(named: dict) -> int:
             target = store.store_root() / "machines" / f"{store.machine()}.json"
             mine = json.loads(target.read_text()) if target.is_file() else {}
             if mine:
-                mine.update(slots=slots_here(), slots_at=store.stamp(), jobs=jobs_here())
+                fresh = runs_here()
+                if "runs_error" in fresh:
+                    mine.pop("runs", None)
+                mine.update(fresh, slots_at=store.stamp(), jobs=jobs_here())
             machines = [mine, *(m for m in board["machines"] if m["machine"] != mine.get("machine"))] if mine else board["machines"]
             return {**board, "machines": machines, "events": ticket_ids.ById(board["records"]).events(store.read_events()), "service": status_service.health()}
         mine = snapshot_now()

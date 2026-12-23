@@ -214,6 +214,9 @@ fi
 # Waited for here, holding nothing: a preview that held the bake lock while it waited for the package's slots, and the package's
 # bake waiting for that lock, stood still together (2026-11-14).
 package_wait="${PREVIEW_PACKAGE_WAIT:-7200}"
+record_kind="trial bake"
+(( ! nobake && ! only_verify )) || record_kind=preview
+run_record started "--kind=$record_kind"
 # A package waiting for the bake lock (tools/package_locks.sh's marker) goes first: a preview started now waits for it, holding
 # nothing, instead of taking the lock ahead of it; then the running package is waited for below as before.
 # The marker stands beside the bake lock tools/package_locks.sh takes: BAKE_LOCK names it (a test points it at its scratch, FIX.842), else
@@ -222,11 +225,13 @@ waiting_mark="$(dirname "${BAKE_LOCK:-$(python3 tools/store_paths.py storage)/ba
 if [[ -f "$waiting_mark" ]] && kill -0 "$(cut -d" " -f1 "$waiting_mark" 2>/dev/null)" 2>/dev/null; then
   if [[ "$package_wait" == 0 ]]; then echo "preview_bake: refused, a landing package waits for the bake lock ($(cut -d" " -f3- "$waiting_mark")); run it again after it" >&2; exit 75; fi
   echo "preview_bake: a landing package waits for the bake lock ($(cut -d" " -f3- "$waiting_mark")); it goes first"
+  run_record asked "--for=the package that waits for the bake lock"
   waited=0
   while [[ -f "$waiting_mark" ]] && kill -0 "$(cut -d" " -f1 "$waiting_mark" 2>/dev/null)" 2>/dev/null; do
     (( waited >= package_wait )) && { echo "preview_bake: the package still waits after $package_wait s (not a failure; run it again)" >&2; exit 75; }
     sleep 15; waited=$(( waited + 15 ))
   done
+  run_record started
   sleep 5   # the package marks itself live (godot_slot.sh --package) right after it took the locks
 fi
 if busy="$(tools/godot_slot.sh --package-status)"; then

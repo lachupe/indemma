@@ -302,7 +302,7 @@ sent reads **you**.
 | Topics | the ticket table, the topics of docs/plan/goals.md by group, the ticket timelines and the focus view of each topic |
 | Messages | every message, note, question and response of the board, newest first, as threads (from → to, topic, about, ID, time; long ones open with "more"); your unread ones marked "new", with "Mark N read"; **New message** opens the send form in a window |
 | For you | questions from sessions (with an Answer button), each ticket at stage `user` with its pictures (click to enlarge; arrow keys, Esc), its hand-over note and Accept / Not yet; each ticket question or decision with its recommended option and You decide / Submit / Do not understand, let's talk; the blockers that wait on your input; your priority requests |
-| Landings | the ticket table; two queues side by side: without a bake (planned no-bake packages, then hand-overs, oldest first) and the bake queue in two parts, *Next bake* (the packages the coordinator planned with a bake, `tools/status.py plan --bake`) and *Waiting* (bake hand-overs in no planned package); then the machines under *what is running where*, each with its stats, its slots and what holds them, what runs on it now and what waits on it (jobs queued there and runs waiting for a Godot slot); then what landed, per day and as a list with marks (the machine it landed on, branches, tickets, how long the package took from its first start, how often it failed and was resumed, pictures); branch activity and coordinator runs folded below |
+| Landings | the ticket table; two queues side by side: without a bake (planned no-bake packages, then hand-overs, oldest first) and the bake queue in two parts, *Next bake* (the packages the coordinator planned with a bake, `tools/status.py plan --bake`) and *Waiting* (bake hand-overs in no planned package); then the machines under *what is running where*, each with its stats, its card of runs (each slot and what holds it, what runs without a slot, what waits and for what) and the packages queued on it; then what landed, per day and as a list with marks (the machine it landed on, branches, tickets, how long the package took from its first start, how often it failed and was resumed, pictures); branch activity and coordinator runs folded below |
 
 **Token usage** and **Play tests** are pages of their own. Token usage carries the same tabs (each opens that tab of
 the board) and **← Back to the board**, which returns to the tab you came from.
@@ -548,8 +548,14 @@ cool down for 15 minutes.
 Matching tips appear once. Quiet means at least 24 hours without activity and grants no permission to delete or land.
 Expand Worktrees with tracked edits for live machine snapshots. Check for untracked files separately before cleanup.
 
+**A machine's card** lists its slots with what runs in each (kind, branch, ticket, session, minutes, memory), then a line
+for a bake and for a package, runs without a slot, and what waits for what (a slot, a gate token, a package, the job
+queue). The scripts write this list themselves (`tools/status_run_records.py`, called by `tools/godot_slot.sh` and the runners);
+a killed run leaves it at the next snapshot. `tools/status.py board` prints the same rows. A slot held from a checkout
+older than the list says "started by an older script, no record".
+
 **Landings** reads local jobs and Godot locks on live refresh and shows the five most recent completed slot runs.
-The scheduler reserves all configured slots for exclusive imports. A run that takes every slot also locks the slot files past the limit; the board counts slots up to the limit and names the holder of each from its lock. Python bake steps can run with all Godot slots open.
+The scheduler reserves all configured slots for exclusive imports. Python bake steps can run with all Godot slots open.
 A package reports its last confirmed step from the package logs. Passing the Godot checks can leave
 Python checks running. The package command allows a bake when needed and does not prove one ran.
 A successful handover check alone never creates a landing request ([Landings](#landings)).

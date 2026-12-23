@@ -35,6 +35,7 @@ import status_store
 import status_transcript
 import status_overview
 import status_capacity
+import status_machine
 import verification_routes
 
 PORT = 8583
@@ -284,6 +285,7 @@ tr.total > * { border-top: 2px solid var(--line); }
 .meter .track2 i { display: block; height: 100%; background: var(--s1); }
 .meter.warn .track2 i { background: var(--s0); }
 .meter.crit .track2 i { background: var(--warn); }
+.run-free { opacity: .6; }
 .busy-line { font-size: .82rem; border-top: 1px solid var(--line); padding: .16rem 0; overflow-wrap: anywhere; }
 .dot { display: inline-block; width: .55rem; height: .55rem; border-radius: 50%; margin-right: .25rem; background: var(--idle); }
 .dot.busy { background: var(--done); }
@@ -694,7 +696,7 @@ def health(one: dict, now: datetime.datetime) -> str:
     out += ['<div class="alert">⚠ memory low</div>'] if free is not None and free < MEMORY_LOW_GB else []
     out += ['<div class="alert">⚠ disk nearly full: clean up (skill indemma-cleanup)</div>'] if disk is not None and disk < DISK_LOW_GB else []
     slots = one.get("slots") or {}
-    limit, occupied = slot_use(slots)
+    limit, occupied = slots.get("limit"), slots.get("occupied")
     if (slots.get("waiting") and limit and occupied is not None and occupied < limit
             and slots.get("longest_wait", 0) >= STALL_MINUTES):
         out.append(f'<div class="alert">⚠ {slots["waiting"]} wait for a slot, the longest {slots["longest_wait"]} min, '
@@ -715,9 +717,10 @@ def machines(board: dict, now: datetime.datetime) -> str:
             out.append(f'<div class="machine"><h3>{e(one.get("place") or one["machine"])}</h3>'
                        f'<div class="dim">{e(one["machine"])} · Offline · last seen {elapsed(at, now)}</div></div>')
             continue
-        jobs, _ = status_board.job_groups(one.get("jobs", []))
-        busy = (f'{len(one.get("godots", []))} Godot processes, {len(jobs)} jobs, {len(one.get("queue", []))} queued'
-                f'{", a package" if one.get("package") else ""}')
+        runs = one.get("runs", [])
+        waits = sum("for" in run for run in runs)
+        busy = ", ".join([f"{len(runs) - waits} running", f"{waits} waiting", f'{len(one.get("queue", []))} packages queued',
+                          *(["a package runs"] if one.get("package") else [])])
         out.append(f'<div class="machine"><h3>{e(one.get("place") or one["machine"])}</h3>'
                    f'<div class="dim">{e(one["machine"])} · seen {elapsed(at, now)}</div>{health(one, now)}'
                    f'<div class="dim">{e(busy)}</div></div>')
@@ -842,40 +845,16 @@ def duration(seconds):
     return f"{hours}h {minutes:02d}m"
 
 
-def slot_use(slots: dict) -> tuple[int | None, int | None]:
-    limit, used = slots.get("limit"), slots.get("occupied")
-    return limit, (min(used, limit) if limit is not None and used is not None else used)
-
-
-def slot_view(machine, waiters: bool = True):
+def slot_view(machine):
     slots = machine.get("slots") or {}
-    limit, used = slot_use(slots)
-    if limit is None or used is None:
-        return '<p class="dim">Godot slot usage unavailable</p>'
-    held = [index for index in slots.get("held", []) if index < limit]
-    holders = {h["slot"]: h for h in slots.get("holders", []) if "slot" in h}
-    out = [f'<p><b>Godot · {max(0, limit-used)} open · {used} occupied</b> · {slots.get("waiting", 0)} waiting</p>']
-    if "held" in slots:
-        out.append('<div class="slot-list">')
-        for index in sorted(set(range(limit)) | set(held)):
-            if index not in held:
-                out.append(f'<div>Slot {index+1} · Open</div>')
-                continue
-            holder = holders.get(index)
-            detail = (f'{"Held for a run that takes every slot · " if holder.get("exclusive") else ""}'
-                      f'<span title="{e(holder["what"])}">{e(status_board.brief(holder["what"], 70))}</span> · {duration(holder["seconds"])}'
-                      f'{" held" if holder.get("exclusive") else " running"}' if holder
-                      else e(machine.get("package") or "Held · the holder was not recorded"))
-            out.append(f'<div class="occupied"><b>Slot {index+1} · Occupied</b><br>{detail}</div>')
-        out.append("</div>")
+    out = []
     if slots.get("recent"):
         out.append('<details id="recent-slots-' + e(machine["machine"]) + '"><summary>Recent completed Godot slot runs</summary>')
         for run in slots["recent"]:
             out.append(f'<p>{e(run["at"].replace("T", " "))} · {run["seconds"]:g}s · exit {run["code"]} · {e(run["what"])}</p>')
         out.append("</details>")
-    for waiter in slots.get("waiters", []) if waiters else []:
-        out.append(f'<p>Waiting {duration(waiter["seconds"])} · {e(waiter["what"])}</p>')
-    if slots.get("waiting") and used < limit:
+    limit, used = slots.get("limit"), slots.get("occupied")
+    if slots.get("waiting") and limit is not None and used is not None and used < limit:
         out.append('<p class="dim">Open slots can still be waiting on memory, load or a package reservation.</p>')
     return "".join(out)
 
@@ -918,16 +897,7 @@ def work_table(board: dict, rows: list[dict], part: str, label: str) -> str:
             + "".join(work_row(board, one, part) for one in rows) + '</tbody></table></div>')
 
 
-def busy_row(board: dict, one: dict, part: str) -> str:
-    ids = [t["id"] for t in one.get("ticket_facts", [])]
-    what = " ".join(ids) if ids else status_board.brief(one.get("what", ""), 90)
-    verb = one.get("activity") or one["kind"].capitalize()
-    return (f'<div class="busy-line {e(one["kind"])}"><b>{timing(one, part).split("<br>")[0]}</b> · {e(verb)} '
-            f'<span title="{e(one.get("command") or one.get("what", ""))}">{linked(what)}</span> '
-            f'<span class="dim">· by {who_link(board, one)}</span></div>')
-
-
-def machine_board(board: dict, now: datetime.datetime, found: dict) -> str:
+def machine_board(board: dict, now: datetime.datetime) -> str:
     out = ['<section id="machine-board"><div class="section-head"><h2>Machines · what is running where</h2>'
            '<span class="dim">Only Godot work takes slots. A bake can run other steps with all slots open.</span></div><div class="machine-board">']
     here = status_store.machine()
@@ -938,24 +908,24 @@ def machine_board(board: dict, now: datetime.datetime, found: dict) -> str:
             out.append(f'<div class="dim">{e(name)} · Offline · last seen {elapsed(status_store.moment(one["at"]), now)}</div></div>')
             continue
         sampled = status_store.moment(one.get("slots_at", one["at"]))
-        out.append(f'<div class="dim">{e(name)} · slots sampled {elapsed(sampled, now)}</div>')
+        out.append(f'<div class="dim">{e(name)} · sampled {elapsed(sampled, now)}</div>')
         out.append(health(one, now))
-        out.append('<h4>Slots</h4>' + slot_view(one, waiters=False))
-        running = [row for row in found["in progress"] if row.get("machine") == name]
-        out.append(f'<h4>Running now · {len(running)}</h4>' + ("".join(busy_row(board, row, "in progress") for row in running)
-                                                               or '<p class="dim">Nothing</p>'))
-        waiting = [row for row in found["job queue"] if row.get("machine") == name]
-        waiters = (one.get("slots") or {}).get("waiters", [])
-        lines = [busy_row(board, row, "job queue") for row in waiting]
-        lines += [f'<div class="busy-line"><b>Waiting {duration(w["seconds"])}</b> for a Godot slot · '
-                  f'<span class="dim" title="{e(w["what"])}">{e(status_board.brief(w["what"], 90))}</span></div>' for w in waiters]
-        workers = worker_lines(board, now) if name == here else []
-        out.append(f'<h4>Waiting on this machine · {len(lines)}</h4>' + ("".join(lines) or '<p class="dim">Nothing</p>') + "".join(workers))
+        summary = status_machine.summary(one)
+        out.append(f'<h4>What runs here{" · " + e(summary) if summary else ""}</h4>')
+        out += [f'<div class="busy-line run-{row["state"]}"><b>{e(row["head"])}</b> {linked(row["text"])}</div>' for row in status_machine.card(board, one)]
+        queued = one.get("queue", [])
+        if queued:
+            out.append(f'<h4>Packages queued here · {len(queued)}</h4>'
+                       + "".join(f'<div class="busy-line run-waiting"><b>queued</b> {linked(line)}</div>' for line in queued))
+        out += worker_lines(board, now) if name == here else []
+        out.append(slot_view(one))
         _, background = status_board.job_groups(one.get("jobs", []))
-        if background:
-            out.append(f'<details id="{key("background", name)}"><summary>Background services ({len(background)})</summary>'
-                       + "".join(f'<p>{e(job["description"])} · {e(job["name"])} · up {duration(job["minutes"]*60)}</p>' for job in background)
-                       + "</details>")
+        inside = [f'<div class="busy-line"><b>Background</b> {e(j["description"])} · {e(j["name"])} · up {duration(j["minutes"]*60)}</div>' for j in background]
+        inside += [f'<div class="busy-line"><b>worktree</b> {e(w["name"])} <span class="dim">{e(w.get("branch", "?"))} · {w["dirty"]} changed file(s)</span></div>'
+                   for w in one.get("worktrees", []) if w.get("dirty")]
+        if inside:
+            out.append(f'<details id="{key("background", name)}"><summary class="dim">{len(background)} background services, worktrees with edits</summary>'
+                       + "".join(inside) + "</details>")
         out.append("</div>")
     if not board["machines"]:
         out.append('<div class="machine dim">no machine has written a snapshot yet</div>')
@@ -1502,7 +1472,7 @@ def page(board: dict, now: datetime.datetime, rows: int = 12, collected: datetim
     bodies = {
         "acceptance": [for_you(board, now, live, for_user, unread, tags, blockers)],
         "communication": [comms(messages, unread, now, live, tags)],
-        "landed": [tickets_widget(board), landing_queue(board, now, found), machine_board(board, now, found), landed_list(board, now, rows),
+        "landed": [tickets_widget(board), landing_queue(board, now, found), machine_board(board, now), landed_list(board, now, rows),
                    '<details id="landing-more" class="more"><summary>Branch activity and coordinator runs</summary>',
                    branch_activity(board, now), run_history(board), "</details>"],
         "topics": [tickets(board, now, live), status_overview.topics(board, now, live=live),

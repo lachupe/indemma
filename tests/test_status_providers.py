@@ -12,6 +12,7 @@ from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "tools")]
+import status_run_records
 import status
 import status_board
 import status_dispatch
@@ -211,18 +212,13 @@ class Queue(unittest.TestCase):
         queue = status_board.queue(dict(events=[], machines=[machine], branches=[], records=[]), status_store.now())
         self.assertFalse(any(row["tickets"] for row in queue["in progress"]))
 
-    def test_slot_identifiers_and_separate_wait_time(self):
+    def test_slot_identifiers_come_from_the_locks(self):
         with tempfile.TemporaryDirectory() as tmp:
             file = Path(tmp)/"slot.1"
             file.touch()
             data = file.stat()
             key = f"{os.major(data.st_dev):x}:{os.minor(data.st_dev):x}:{data.st_ino}"
-            self.assertEqual(status.slot_ids(file.parent, f"1: FLOCK ADVISORY WRITE 42 {key} 0 EOF"), [1])
-        slots = dict(limit=2, occupied=1, held=[1], waiting=1, waiters=[dict(seconds=65, what="next")],
-                     holders=[dict(slot=1, seconds=34, what="test <one>")])
-        text = status_page.slot_view(dict(slots=slots))
-        for value in ("Slot 1 · Open", "Slot 2 · Occupied", "34s running", "Waiting 1m 05s", "test &lt;one&gt;"):
-            self.assertIn(value, text)
+            self.assertEqual(status_run_records.locked_slots(file.parent, f"1: FLOCK ADVISORY WRITE 42 {key} 0 EOF"), [1])
 
     def test_external_worker_explains_occupied_slot(self):
         machine = dict(machine="arch", at=status_store.stamp(), jobs=[dict(name="check", minutes=3)],

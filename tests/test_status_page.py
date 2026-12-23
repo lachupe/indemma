@@ -136,15 +136,6 @@ class Page(unittest.TestCase):
         self.assertLess(text.index('id="landing"'), text.index('id="machine-board"'))
         self.assertLess(text.index('id="machine-board"'), text.index('id="landings"'))
 
-    def test_slots_held_past_the_limit_by_a_run_taking_every_slot_count_up_to_the_limit(self):
-        holders = [{"slot": i, "seconds": 60, "minutes": 1, "what": "run.sh --import", "exclusive": True} for i in range(6)]
-        machine = {"machine": "one", "slots": {"limit": 6, "occupied": 12, "held": list(range(12)), "holders": holders}}
-        view = status_page.slot_view(machine)
-        self.assertIn("0 open · 6 occupied", view)
-        self.assertEqual(view.count("Held for a run that takes every slot"), 6)
-        self.assertNotIn("Slot 7", view)
-        self.assertIn("6 of 6 slots", status_page.health({**machine, "at": "2026-12-09T11:59:00Z"}, NOW))
-
     def test_the_send_dialog_sits_outside_the_swapped_main(self):
         text = status_page.page(board(), NOW, token="t")
         self.assertLess(text.index("</main>"), text.index('<dialog class="send-dialog"'))
@@ -667,9 +658,10 @@ class Drawn(unittest.TestCase):
         machines = [{"machine": "one", "at": "2026-12-09T11:59:00Z", "package": "p: baking", "queue": ["q fix/c"], "memory_free_gb": 2,
                      "memory_total_gb": 30, "disk_free_gb": 90, "disk_total_gb": 900, "load": 3.0, "cores": 12,
                      "sessions": [{"id": "s1", "name": "Caves", "status": "busy"}],
-                     "godots": [{"kind": "screenshots", "folder": "mume3d-caves", "what": "capture.gd", "minutes": 4, "gb": 6.8}] * 2,
-                     "slots": {"limit": 2, "occupied": 1, "waiting": 3, "longest_wait": 11,
-                               "holders": [{"minutes": 12, "gb": 12.0, "what": "godot_slot.sh run_all.sh"}]},
+                     "runs": [{"kind": "screenshots", "branches": ["fix/c"], "session": "s1", "seconds": 300,
+                               "slots": [{"folder": "", "slot": 1, "what": "capture.gd", "seconds": 240, "gb": 6.8}]}],
+                     "slots": {"limit": 2, "occupied": 1, "held": [1], "waiting": 3, "longest_wait": 11,
+                               "folders": [{"name": "", "limit": 2, "held": [1]}]},
                      "jobs": [{"name": "gate-a", "minutes": 2, "what": "quick_gate", "session": "s1"}]}]
         full = {**board(), "events": events, "branches": branches, "machines": machines}
         found = status_board.queue(full, NOW)
@@ -677,14 +669,14 @@ class Drawn(unittest.TestCase):
                          (["gate-a: quick_gate"], ["handed over fix/a @ aaaaaaaaaa"]))
         self.assertEqual([i["what"] for i in found["job queue"]], ["queued package q fix/c"])
         text = status_page.page(full, NOW)
-        for expected in ("· Testing", "by Caves", "queued package q fix/c", "<b>Waiting</b> for the coordinator to take it", "memory low",
-                         "1 open · 1 working", "1 of 2 slots, 3 waiting for one", "2 Godot processes, 1 jobs, 1 queued, a package",
-                         "Running now · 1", "Waiting on this machine · 1", "Waiting to land · 1",
+        for expected in ("Packages queued here · 1", "<b>Waiting</b> for the coordinator to take it", "memory low",
+                         "1 open · 1 working", "1 of 2 slots, 3 waiting for one", "1 running, 0 waiting, 1 packages queued, a package runs",
+                         "Waiting to land · 1", "What runs here",
+                         "<b>slot 1</b> free", "<b>slot 2</b> screenshots · fix/c · Caves · capture.gd · 4 min · 6.8 GB",
                          "3 wait for a slot, the longest 11 min, and 1 of 2 are unoccupied"):
             self.assertIn(expected, text)
         board_text = text.split('<section id="machine-board"', 1)[1].split("</section>", 1)[0]
-        self.assertLess(board_text.index("gate-a"), board_text.index("Waiting on this machine"))
-        self.assertGreater(board_text.index("queued package q fix/c"), board_text.index("Waiting on this machine"))
+        self.assertLess(board_text.index("<b>slot 2</b>"), board_text.index("Packages queued here · 1"))
 
 
 class WorkLines(unittest.TestCase):
