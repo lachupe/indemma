@@ -17,6 +17,12 @@ const DRAWN: Dictionary[String, Variant] = {
 		"origin": OverlaySchema.ENVELOPE_ORIGINS[0], "evidence": "words", "reach": OverlaySchema.ENVELOPE_REACH.x},
 }
 
+class WetSurface extends WorldSurfaceScript:
+	var wet: Rect2i
+
+	func reach_at(i: int, j: int) -> int:
+		return 1 if wet.has_point(Vector2i(i, j)) else 0
+
 var failed: bool = false
 var map: MapCatalogue
 var worlds: Dictionary[String, Array] = {}
@@ -66,7 +72,9 @@ func bare_far() -> Array[String]:
 	return printed({}, FAR)
 
 func land_with(cell: Vector2i, height: float) -> WorldSurfaceScript:
-	var made := WorldSurfaceScript.new()
+	return land_on(WorldSurfaceScript.new(), cell, height)
+
+func land_on(made: WorldSurfaceScript, cell: Vector2i, height: float) -> WorldSurfaceScript:
 	made.loaded = true
 	made.east = SIDE - 1
 	made.north = SIDE - 1
@@ -88,17 +96,14 @@ func land() -> void:
 	check(printed({}, FAR, flat) == printed({}, FAR, raised), "Raised land leaves a far room's print alone")
 
 func water_with(cell: Vector2i, flow: Vector2, marsh: int = 0) -> WorldSurfaceScript:
-	var made: WorldSurfaceScript = land_with(cell, 4.0)
+	var made := WetSurface.new()
+	land_on(made, cell, 4.0)
 	var per: int = WorldSurfaceScript.FINE_PER_CELL
 	made.water_levels = PackedFloat32Array([0.0, 5.0])
 	made.water_flows = PackedVector2Array([Vector2.ZERO, flow])
 	made.water_marsh = PackedByteArray([0, marsh])
 	made.water_sea = PackedByteArray([0, 0])
-	var row: int = (made.north - cell.y) * per + 1
-	var column: int = cell.x * per + 1
-	var chunk := Vector2i(floori(float(column) / WorldSurfaceScript.WATER_CHUNK), floori(float(row) / WorldSurfaceScript.WATER_CHUNK))
-	made.water_chunks[chunk] = PackedInt32Array([row, column, 3, 1])
-	made._fill_reach_dense()
+	made.wet = Rect2i(cell.x * per + 1, (made.north - cell.y) * per + 1, 3, 1)
 	return made
 
 func water() -> void:
