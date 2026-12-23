@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Found, 2026-12-23
+
+Found by FIX.1591 (Bree's roads run into the town). 11603 north into Tharbad has no ROAD flag on the map; only a hand's 'trodden' marks it, and the road paint does not read that, so the rule of FIX.1591 does not reach it. Details: storage/topics/bree-finish/1223/road-into-bree.md and road-into-bree-review.md.
