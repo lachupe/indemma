@@ -237,10 +237,11 @@ static func wire_controllers(explorer: MapExplorer) -> void:
 	link_session.profiles_controller = explorer.profiles_controller
 	explorer.inspector.root = explorer
 	explorer.inspector.error_ring = explorer.error_ring
-	explorer.inspector_attach.root = explorer
-	explorer.inspector_attach.session_controller = explorer.session_controller
-	explorer.inspector_attach.commands = explorer.commands
-	explorer.commands.scripts.visited = func() -> bool: return explorer.inspector_attach.visiting() or explorer.client_port.speaking
+	explorer.game_hands.root = explorer
+	explorer.game_hands.session_controller = explorer.session_controller
+	explorer.game_hands.commands = explorer.commands
+	explorer.commands.scripts.visited = func() -> bool: return explorer.game_hands.visited()
+	explorer.commands.hands = explorer.game_hands
 	explorer.client_port.submit = explorer.session_controller.submit_typed
 	explorer.client_port.echoes = explorer.contexts.session.remote_echo
 	explorer.client_port.said.connect(func(text: String, bad: bool) -> void: explorer.console.write_notice(text, "#ef2929" if bad else ""))

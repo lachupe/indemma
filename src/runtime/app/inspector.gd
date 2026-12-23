@@ -424,7 +424,7 @@ static func barred_by(at: Variant) -> String:
 	if not is_object(at):
 		return ""
 	var object: Object = at
-	if object is Inspector or object is InspectorAttach or object is InspectorRecord:
+	if object is Inspector or object is GameHands or object is ClientPort or object is InspectorRecord:
 		return "the inspector itself cannot be changed from inside"
 	if object is ClientScripts:
 		return "Player scripts are switched by the player alone"

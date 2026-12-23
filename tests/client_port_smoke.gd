@@ -146,8 +146,7 @@ func scripts() -> void:
 	await types("#script on")
 	check(not app.commands.scripts.allowed, "a connected client cannot switch Player scripts on")
 	app.session_controller.submit_typed("#script on")
-	check(app.commands.scripts.allowed, "the player can, with the client connected")
-	app.commands.scripts.allowed = false
+	check(not app.commands.scripts.allowed, "nobody can while it is connected: a press of its own would look like the player")
 
 func guests() -> void:
 	var second: StreamPeerTCP = await call_in()
