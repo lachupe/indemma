@@ -7,7 +7,8 @@ passed and nothing it read has moved: the fine key of tools/test_cache.py, with 
     tools/part_cache.py run NAME --log=FILE --said=FILE [--own=DIR] -- COMMAND ...      holds or runs any other part
 
 A list is trusted only when strace followed every process and every line was understood. A part that reads git, the network, another
-process or a file that moved while it ran is asked every time; so is a red one, a cut-off one and every part where strace is missing.
+process or a file that moved while it ran is asked every time; so is a red one (it is run once, never again for the trace), a cut-off one and
+every part where strace is missing. Nothing is traced, held or sealed unless TEST_RECORD=1; PY_TEST_REUSE=0 stops the tracing as well.
 docs/manual/landing.md, "Parts held", says it in full. --said gets `NAME asked (WHY)` or `NAME held from HH:MM`.
 """
 from __future__ import annotations
@@ -29,7 +30,7 @@ from datetime import datetime, timedelta
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from test_cache import DEPS_VERSION, ROOT, Keys, cache_dir, common_dir, file_digest, read_entry, seal, sealed_dir  # noqa: E402
+from test_cache import DEPS_VERSION, ROOT, Keys, cache_dir, common_dir, file_digest, pyc_source, read_entry, seal, sealed_dir  # noqa: E402
 
 PARTS_VERSION = "1"
 HELD_FOR = timedelta(hours=24)
@@ -37,7 +38,7 @@ HASHED_UP_TO = 16 << 20
 CLOCK_SLACK_NS = 20_000_000
 FRAMING = ("tools/py_tests.sh", "tools/preflight.sh", "tools/part_cache.py", "tools/test_cache.py", "tools/machine.sh",
            "tools/lib/machine.sh")
-SETTINGS = ("MUME_", "INDEMMA_", "PYTHON", "LC_", "LANG", "GODOT_BIN")
+SETTINGS = ("MUME_", "INDEMMA_", "PYTHON", "LC_", "LANG", "GODOT_BIN", "BAKE_JOBS", "SHAPE_LAND_ONLY")
 KERNEL_CONSTANTS = ("/proc/sys/", "/proc/filesystems", "/sys/devices/system/cpu", "/sys/fs/cgroup")
 TRACE = ("%file,clone,clone3,fork,vfork,unshare,setns,kill,pidfd_open,process_vm_readv,fchdir,connect,sendto,sendmsg,"
          "sendmmsg")
@@ -89,9 +90,12 @@ class Trace:
         self.pids: set[str] = set()
         self.ended: set[str] = set()
         self.waiting: dict[str, tuple[str, str]] = {}
+        self.links: dict[str, str] = {}
         self.entries: dict[tuple[str, str], bool | None] = {}
 
     def read(self, text: str) -> dict[tuple[str, str], bool | None]:
+        if text and not text.endswith("\n"):
+            raise Unproved("the trace is cut off in its last line")
         for line in text.splitlines():
             match = LINE.match(line)
             if not match:
@@ -121,6 +125,8 @@ class Trace:
             self.call(pid, rest)
         for name, _head in self.waiting.values():
             raise Unproved(f"the trace ends inside {name}")
+        for pid in self.folders:
+            raise Unproved(f"the trace has no exit line for process {pid}")
         return self.entries
 
     def know(self, pid: str) -> None:
@@ -191,6 +197,8 @@ class Trace:
             after = words[target.end() + 2:]
             path = self.at(pid, after) if name == "symlinkat" else self.path(pid, PLAIN.match(after), None)
             self.write(name, path, done, said, True)
+            if done and path:
+                self.links[path] = plain(target[1])
         else:
             raise Unproved(f"it calls {name}, which this reader does not follow")
 
@@ -262,9 +270,26 @@ class Trace:
         listed = opened and (done is not False) and ("O_DIRECTORY" in words or os.path.isdir(path))
         self.enter("d" if listed else "f", path, done, said)
 
+    def linked(self, path: str) -> str:
+        cut = ""
+        for part in path.split("/")[1:]:
+            cut += "/" + part
+            if cut in self.links:
+                return cut
+        return ""
+
+    def resolve(self, path: str) -> str:
+        for _ in range(40):
+            cut = self.linked(path)
+            if not cut:
+                return path
+            path = os.path.normpath(os.path.join(os.path.dirname(cut), self.links[cut])) + path[len(cut):]
+        raise Unproved(f"a loop of links ({path[:80]})")
+
     def write(self, name: str, path: str, done: bool | None, said: str, makes: bool) -> None:
         if "__pycache__" in path or path.startswith("/dev/") and not path.startswith("/dev/shm/"):
             return
+        path = os.path.join(self.resolve(os.path.dirname(path)), os.path.basename(path))
         if done is False:
             self.enter("f", path, "EEXIST" in said, said)
         elif makes:
@@ -285,12 +310,14 @@ class Trace:
         self.write(name, paths[1], done, said, True)
 
     def enter(self, kind: str, path: str, done: bool | None, said: str) -> None:
-        if "/__pycache__/" in path + "/":
-            folder, _, inside = path.partition("/__pycache__")
-            source = inside.lstrip("/").split(".", 1)[0]
-            if not source or not inside.endswith(".pyc"):
+        path = self.resolve(path)
+        if "__pycache__" in path.split("/"):
+            if path.endswith("/__pycache__"):
                 return
-            path, done = f"{folder}/{source}.py", None
+            source = pyc_source(path)
+            if not source or not (os.path.isfile(source) or self.is_made(source)):
+                raise Unproved(f"a compiled file with no source beside it ({path})")
+            path, done = source, None
         if self.is_made(path):
             return
         if any(below(own, path) for own in self.own) and kind == "f":
@@ -397,8 +424,13 @@ def moved(root: Path, entries: dict[tuple[str, str], bool | None], began_ns: int
         if there is False:
             return path
         changed = itself.st_ctime_ns if kind == "d" or not stat.S_ISDIR(itself.st_mode) else 0
-        if stat.S_ISLNK(itself.st_mode) and os.path.isfile(full):
-            changed = max(changed, os.stat(full).st_ctime_ns)
+        if stat.S_ISLNK(itself.st_mode):
+            try:
+                found = os.stat(full)
+            except OSError:
+                found = None
+            if found and (kind == "d" or not stat.S_ISDIR(found.st_mode)):
+                changed = max(changed, found.st_ctime_ns)
         if changed >= began_ns - CLOCK_SLACK_NS:
             return path
     return ""
@@ -447,7 +479,13 @@ def mark_bare(root: Path, name: str, why: str) -> None:
         mark.write_text(f"{bare_digest(root, name)}\n{why}\n")
 
 
+def switched_on() -> bool:
+    return os.environ.get("TEST_RECORD", "0") == "1"
+
+
 def not_recorded(root: Path, name: str) -> str:
+    if not switched_on():
+        return "recording is off, TEST_RECORD=1 turns it on"
     if not shutil.which("strace"):
         return "no strace here, so nothing says what it reads"
     try:
@@ -475,7 +513,7 @@ def recorded(root: Path, name: str, command: list[str], identity: str, own: list
         trace = Path(folder) / "trace"
         began, began_ns = time.monotonic(), time.time_ns()
         with open(log, "wb") if log else open(os.devnull, "wb") as out:
-            code = started(["strace", "-f", "-qq", "-y", "--kill-on-exit", "--seccomp-bpf", "-e", f"trace={TRACE}", "-e", "signal=none",
+            code = started(["strace", "-f", "-q", "-y", "--kill-on-exit", "--seccomp-bpf", "-e", f"trace={TRACE}", "-e", "signal=none",
                             "-o", str(trace), *command], root, out if log else None)
         if code != 0:
             return code, "its last run was red"
@@ -500,19 +538,14 @@ def run_module(root: Path, module: str, limit: str, said: str) -> int:
     name = f"python.{module}"
     timed = ["timeout", "-k", "10", limit, "python3"]
     bare = [*timed, "-m", "unittest", "discover", "-s", "tests", "-p", module]
+    if os.environ.get("PY_TEST_REUSE", "1") != "1":
+        os.execvp(bare[0], bare)
     why = not_recorded(root, name)
     if why:
         say(said, f"{module} asked ({why})")
         os.execvp(bare[0], bare)
     code, why = recorded(root, name, [*timed, "-c", LOAD, module.removesuffix(".py")], LOAD, [], None)
-    if code == 0:
-        say(said, f"{module} asked" + (f" ({why})" if why else ""))
-        return 0
-    print(f"part_cache.py: {module} was red (exit {code}) while strace recorded it; the run without strace below counts", flush=True)
-    code = started(bare, root, None)
-    if code == 0:
-        mark_bare(root, name, "red while strace records it, green without")
-    say(said, f"{module} asked (red while strace recorded it, then run without: {'red' if code else 'green'})")
+    say(said, f"{module} asked" + (f" ({why})" if why else ""))
     return code
 
 
@@ -520,7 +553,7 @@ def run_part(root: Path, name: str, command: list[str], own: str, log: Path, sai
     identity = "\0".join(command)
     if own:
         identity = identity.replace(own, "OWN")
-    why = not_recorded(root, name)
+    why = not_recorded(root, name) if reuse else "PY_TEST_REUSE=0"
     if not why and own and os.path.isdir(own) and os.listdir(own):
         why = "its own folder is not empty"
     if not why and reuse:
@@ -541,7 +574,7 @@ def run_part(root: Path, name: str, command: list[str], own: str, log: Path, sai
 
 
 def lookup(root: Path, modules: list[str]) -> int:
-    if not shutil.which("strace"):
+    if not switched_on() or not shutil.which("strace"):
         return 0
     try:
         keys = Parts(root, {})

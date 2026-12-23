@@ -156,14 +156,20 @@ passed and nothing it read has moved, and asked otherwise. There is no list kept
 - The proof is what `strace` saw the part's own processes read (files, folder listings, files looked for and not there), kept with their sums by `tools/test_cache.py`
   (Godot tests) and `tools/part_cache.py` (the others) under `<git common dir>/test-deps/sealed`. The part's command, the settings it runs under and the gate's own tools count as read.
   The rehearsal keeps its own sum of all it copies or runs.
-- **`strace` must be installed** (`command -v strace`). Without it nothing says what a part read: every Python module, the side probe, the guards and the
-  map-bound check are asked every time, a Godot test is held only on the identical tree, and the log says so.
+- **One switch, off by default: `TEST_RECORD=1`** (an environment variable `tests/run_all.sh`, `tools/quick_gate.sh`, `tools/py_tests.sh` and `tools/part_cache.py` already read;
+  it is not a `machine.conf` key). Installing `strace` alone changes nothing: with the switch off nothing is traced, sealed or held, and the gate behaves as it did before BAKE.171.
+  Turn it on after a measured trial of the slower recorded runs; to keep it on, export it in the shell profile.
+- With the switch on, **`strace` must be installed** (`command -v strace`). Without `strace`, or with the switch off, a Python module that passed is not run again only on the identical tree
+  (`python-passes`, as on main), the side probe, the guards and the map-bound check are asked every time, a Godot test is held only on the identical tree, and the log says so.
+- The key also takes in the Python that runs the part, `BAKE_JOBS`, `SHAPE_LAND_ONLY` and every `MUME_`, `INDEMMA_`, `PYTHON`, `LC_`, `LANG` and `GODOT_BIN` setting, a symlink's target, the exec bit
+  and a new `.uid` or `.import` file in a folder a part lists. A compiled `__pycache__/X.cpython-NN.pyc` read counts as a read of `X.py`, a read through a link the part made counts as a read of its target,
+  and a trace counts only when every process has its exit line and every line was read; otherwise the part is asked.
 - Asked every time: a red, cut-off or NO SLOT part; one that reads git, the network or another process, or whose files moved while it ran; a Python module that runs
   Godot; a side probe that said LAYOUT CHANGED; a part whose pass is older than 24 hours (the rehearsal has no such limit).
-- A recorded run is slower. A part that is red under `strace` runs once more without it, that run decides, and its list is not kept.
+- A recorded run is slower. A module that is red or timed out runs once, never again for the trace, and its list is not kept.
 - Not seen: the time of day; for files outside the repository and the store, and for those over 16 MB, only size and time of change count.
 - Each log has a line `part: NAME asked (WHY)` or `part: NAME held from HH:MM`, and a sum: `preflight: parts:` in preflight.log and steps.log, `quick_gate: parts:` in land.log.
-  `PY_TEST_REUSE=0` and `TEST_RECORD=0` turn it off.
+  `PY_TEST_REUSE=0` turns off the holding and the tracing alike (every module runs plain); leaving `TEST_RECORD` unset or `0` turns recording off.
 
 **Every fault at once.** The preflight and both halves of the gate finish all their parts, whichever is red. The merge names every missing, unmergeable
 or conflicting branch, the sync also checks the ids when the import is red, and the specs phase names every spec that cannot be applied. Facts, publish and found stop at once: what follows them needs their result.

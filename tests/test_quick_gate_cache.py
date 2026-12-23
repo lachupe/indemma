@@ -329,6 +329,50 @@ class Resumed(Scratch):
         return folder
 
 
+class Trace(Scratch):
+    """What a Godot run's strace trace is taken to say, from text alone."""
+
+    def test_a_new_uid_or_import_file_in_a_listed_folder_counts(self):
+        (self.repo / "data/folder").mkdir()
+        (self.repo / "data/folder/one.json").write_text("{}\n")
+        self.commit("a folder")
+        seen = [test_cache.Keys(self.repo, "")._state("d", "data/folder")]
+        for name in ("data/folder/two.gd.uid", "data/folder/three.png.import"):
+            (self.repo / name).write_text("uid://abc\n")
+            seen.append(test_cache.Keys(self.repo, "")._state("d", "data/folder"))
+        self.assertEqual(len(set(seen)), 3)
+
+    def test_a_compiled_python_file_is_a_read_of_the_source_beside_it(self):
+        root = self.tmp / "pyc-root"
+        (root / "tools/__pycache__").mkdir(parents=True)
+        (root / "tools/helper.py").write_text("X = 1\n")
+        trace = f"""
+1 openat(AT_FDCWD, "{root}/tools/__pycache__/helper.cpython-312.pyc", O_RDONLY|O_CLOEXEC) = 3
+1 openat(AT_FDCWD, "{root}/tools/__pycache__", O_RDONLY|O_DIRECTORY) = 4
+1 +++ exited with 0 +++
+"""
+        self.assertEqual(pick_tests.touched(trace, root), [("f", "tools/helper.py")])
+        for name in ("gone.cpython-312.pyc", "helper.pyc", "he.lper.cpython-312.pyc"):
+            with self.subTest(name), self.assertRaises(ValueError):
+                pick_tests.touched(trace.replace("helper.cpython-312.pyc", name), root)
+
+    def test_a_trace_is_kept_only_whole(self):
+        whole = '1 clone(child_stack=NULL, flags=SIGCHLD) = 2\n2 openat(AT_FDCWD, "/repo/a.json", O_RDONLY) = 3\n1 +++ exited with 0 +++\n2 +++ exited with 0 +++\n'
+        self.assertEqual(pick_tests.whole(whole), "")
+        for cut in (whole.replace("2 +++ exited with 0 +++\n", ""), whole.rstrip("\n"), whole.replace("= 3", "= "),
+                    whole + "garbage that is no call\n", whole.replace('"/repo/a.json"', '"/repo/a.js"...')):
+            self.assertNotEqual(pick_tests.whole(cut), "", cut)
+        trace = self.tmp / "godot.strace"
+        trace.write_text(whole.replace("2 +++ exited with 0 +++\n", ""))
+        done = self.run_in(sys.executable, "tools/pick_tests.py", f"--record={trace}")
+        self.assertEqual((done.returncode, done.stdout), (1, ""))
+        self.assertIn("no list kept", done.stderr)
+        trace.write_text(whole)
+        done = self.run_in(sys.executable, "tools/pick_tests.py", f"--record={trace}")
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertTrue(done.stdout.startswith("# deps 2"))
+
+
 @unittest.skipUnless(shutil.which("strace"), "strace is not installed")
 class Fine(Scratch):
     """The fine key: a test keyed on the list of what it touched when last recorded."""

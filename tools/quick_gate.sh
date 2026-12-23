@@ -332,7 +332,7 @@ fi
 godot_code=0 not_ready=0 tests_line=""
 if (( ${#tests[@]} )); then
   jobs="$(gate_jobs)"
-  TEST_RECORD="${TEST_RECORD:-$landing}" tests/run_all.sh --jobs="$jobs" "--out=$out/tests" ${map:+"$map"} "${nocache[@]}" "${tests[@]}" > "$out/run_all.log" 2>&1
+  TEST_RECORD="${TEST_RECORD:-0}" tests/run_all.sh --jobs="$jobs" "--out=$out/tests" ${map:+"$map"} "${nocache[@]}" "${tests[@]}" > "$out/run_all.log" 2>&1
   godot_code=$?
   finish_checks
   grep '^run_all.sh: no strace here' "$out/run_all.log" | sed 's/^run_all.sh: /quick_gate: /'

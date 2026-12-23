@@ -23,7 +23,7 @@ tools/pick_tests.py touched()), each entry one of
 - `f path`: a file it opened (a script, a scene, a shader, data; found or not). Its state is its contents: the blob
   hash at HEAD, the file's own hash where it differs or is untracked, size and time for a file git ignores (the
   packs), `gone`. For an asset's .import file the asset itself is listed too, and only the committed .import counts;
-- `d path`: a folder it opened to list. Its state is the names in it (not *.import, *.uid), so a file added to or
+- `d path`: a folder it opened to list. Its state is the names in it, a new .uid or .import among them, so a file added to or
   taken from a folder the test lists gives a new key, and the 73 tests that list folders are covered;
 - `e path`: a path it only asked about (stat, access). Its state is file, dir or gone.
 A LIST IS TRUSTED ONLY WHILE NOTHING IT NAMES HAS CHANGED SINCE IT WAS RECORDED. When a recorded run passes, its
@@ -71,7 +71,7 @@ the machine and its load. `tests/run_all.sh --no-cache` runs everything and stor
 
 Never cached: a `serial` or `idle` test (it checks wall-clock time), the capture, live and nightly tiers (FEAT.37),
 a name@variant, a test whose file is missing, and any run under --cold. A --record-deps run reads no result and stores its passes.
-A landing's run (TEST_RECORD=1, tools/quick_gate.sh --landing) reads results at most a day old, records the tests it
+A run with TEST_RECORD=1 (off unless set; tools/quick_gate.sh passes it on) reads results at most a day old, records the tests it
 runs and seals their lists, each in a Godot of its own; one that is red under the tracer runs once more without it.
 """
 from __future__ import annotations
@@ -79,6 +79,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -104,6 +105,12 @@ KEEP_DAYS = 30
 KEEP_LISTS = 8
 # Files the importer writes in every checkout.
 NOISE = (".import", ".uid")
+PYC = re.compile(r"^(.*)/__pycache__/([A-Za-z_][A-Za-z_0-9]*)\.[a-z]+-[0-9]+(?:\.opt-[12])?\.pyc$")
+
+
+def pyc_source(path: str) -> str | None:
+    found = PYC.match(path)
+    return f"{found[1]}/{found[2]}.py" if found else None
 # What every test's fine key holds beside its recorded list: the files that start and frame a test.
 GLOBAL_FILES = ("project.godot", "run.sh", "map.conf", "export_presets.cfg", "tests/run_all.sh", "tests/shared_runner.gd",
                 "tests/shared_split.py", "tests/test_support.gd", "tools/godot_slot.sh")
@@ -298,7 +305,7 @@ class Keys:
             return "dir" if full.is_dir() else "file" if os.path.lexists(full) else "gone"
         if kind == "d":
             try:
-                names = sorted(n for n in os.listdir(full) if not n.endswith(NOISE) and n != "__pycache__")
+                names = sorted(n for n in os.listdir(full) if n != "__pycache__")
             except OSError:
                 return "gone"
             return hashlib.sha1("\0".join(names).encode()).hexdigest()

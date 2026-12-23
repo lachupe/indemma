@@ -10,7 +10,9 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
+import unittest.mock
 from datetime import datetime, timedelta
 from pathlib import Path
 
@@ -47,7 +49,8 @@ class Scratch(unittest.TestCase):
         self.module("both", "data/rooms.txt data/trees.txt")
         self.ran = self.tmp / "ran.log"
         support.install(self.tmp / "bin")
-        self.env = support.bare_env(RAN_LOG=str(self.ran), TMPDIR=str(self.tmp), MUME_MACHINE_CONF=str(self.tmp / "machine.conf"), PYTHON_JOBS="2", NICE="0")
+        self.env = support.bare_env(RAN_LOG=str(self.ran), TMPDIR=str(self.tmp), MUME_MACHINE_CONF=str(self.tmp / "machine.conf"), PYTHON_JOBS="2", NICE="0",
+                                    TEST_RECORD="1", STRACE_LOG=str(self.tmp / "strace.log"))
         self.env["PATH"] = f"{self.tmp / 'bin'}:{self.env['PATH']}"
         self.outs = 0
         self.git("init", "-q", "-b", "main")
@@ -76,7 +79,12 @@ class Scratch(unittest.TestCase):
                               env={**self.env, **env}, capture_output=True, text=True, timeout=120)
         self.assertEqual(done.returncode, code, done.stdout + done.stderr)
         self.said = done.stdout
-        return sorted(set(self.ran.read_text().split()))
+        self.runs = self.ran.read_text().split()
+        return sorted(set(self.runs))
+
+    def traced(self):
+        log = self.tmp / "strace.log"
+        return len(log.read_text().split()) if log.exists() else 0
 
     def part(self, *command, code=0, own=""):
         self.outs += 1
@@ -110,30 +118,53 @@ class Modules(Scratch):
         self.assertRegex(self.said, r"part: test_trees\.py asked\n")
         self.assertRegex(self.said.splitlines()[-1], r"4 modules, 0 failed, .*; 2 asked, 2 held$")
 
-    def test_a_red_module_is_asked_again_on_the_same_tree(self):
+    def test_a_red_module_is_asked_again_on_the_same_tree_and_run_once_each_time(self):
         self.write("data/trees.txt", "RED\n")
         self.assertEqual(self.asked(code=1), ["both", "rooms", "trees"])
+        self.assertEqual(self.runs.count("trees"), 1)
         self.assertEqual(self.asked(code=1), ["trees"])
-        self.assertIn("part: test_trees.py asked (red while strace recorded it, then run without: red)", self.said)
+        self.assertEqual(self.runs, ["trees"])
+        self.assertIn("part: test_trees.py asked (its last run was red)\n", self.said)
 
     def test_a_cut_off_module_is_asked_again(self):
         self.module("trees", "data/trees.txt", "        import time; time.sleep(float(os.environ.get('SLEEPS', '0')))\n")
         self.asked("trees", code=1, SLEEPS="30", PY_TEST_TIMEOUT="1")
         self.assertEqual((self.tmp / "out1/killed.txt").read_text(), "test_trees.py 124\n")
+        self.assertEqual(self.runs, ["trees"])
         self.assertEqual(self.asked("trees"), ["trees"])
         self.assertEqual(self.asked("trees"), [])
 
-    def test_no_reuse_asks_every_module(self):
+    def test_no_reuse_asks_every_module_and_traces_none(self):
         self.asked()
+        called = self.traced()
+        shutil.rmtree(self.repo / ".git/test-results")
         self.assertEqual(self.asked(PY_TEST_REUSE="0"), ["both", "rooms", "trees"])
+        self.assertEqual(self.traced(), called)
+        self.assertFalse((self.repo / ".git/test-results").exists())
+        self.assertNotIn("part: ", self.said)
 
-    def test_a_module_whose_reads_are_not_recorded_is_asked_and_says_why(self):
+    def test_with_the_switch_off_strace_alone_records_and_holds_nothing(self):
+        env = {"TEST_RECORD": ""}
+        for _ in range(2):
+            self.assertEqual(self.asked("trees", **env), ["trees"])
+        self.assertEqual(self.traced(), 0)
+        self.assertFalse((self.repo / ".git/test-results").exists())
+        self.assertEqual(self.asked("trees", TEST_RECORD="0"), ["trees"])
+        self.assertEqual(self.traced(), 0)
+
+    def test_without_strace_a_pass_on_the_identical_tree_is_not_run_again(self):
         (self.tmp / "bin/strace").unlink()
         if shutil.which("strace", path=self.env["PATH"]):
             self.skipTest("a strace of the machine stands behind the removed one")
-        for _ in range(2):
-            self.assertEqual(self.asked("trees"), ["trees"])
-            self.assertIn("part: test_trees.py asked (no strace here, so nothing says what it reads)", self.said)
+        self.write("tools/preflight.py", "print('test_rooms.py')\nprint('test_trees.py')\nprint('test_both.py')\n")
+        self.commit("the tier rule")
+        self.assertEqual(self.asked("rooms", "trees"), ["rooms", "trees"])
+        self.assertEqual(self.asked("rooms", "trees"), [])
+        self.assertEqual((self.tmp / "out2/reused.txt").read_text().split(), ["test_rooms.py", "test_trees.py"])
+        self.assertEqual(self.asked("rooms", "trees", "both"), ["both"])
+        self.assertEqual(self.asked("rooms", PY_TEST_REUSE="0"), ["rooms"])
+        self.write("data/rooms.txt", "changed\n")
+        self.assertEqual(self.asked("rooms"), ["rooms"])
 
     def test_a_module_that_reads_git_is_never_held(self):
         head = self.repo / ".git/HEAD"
@@ -157,11 +188,45 @@ class Modules(Scratch):
         self.write("tools/machine.sh", (self.repo / "tools/machine.sh").read_text() + "\n")
         self.assertEqual(self.asked("trees"), ["trees"])
 
+    def test_the_key_takes_in_the_jobs_and_the_shape_setting(self):
+        self.asked("trees")
+        for name in ("BAKE_JOBS", "SHAPE_LAND_ONLY"):
+            self.assertEqual(self.asked("trees", **{name: "3"}), ["trees"], name)
+            self.assertEqual(self.asked("trees", **{name: "3"}), [], name)
+            self.assertEqual(self.asked("trees", **{name: "4"}), ["trees"], name)
+
     def test_a_file_that_moves_while_the_module_runs_is_not_held(self):
         self.module("trees", "data/trees.txt", "        open('data/trees.txt', 'a').write('.')\n")
         self.asked("trees")
         self.assertIn("part: test_trees.py asked (data/trees.txt moved while it ran)", self.said)
         self.assertEqual(self.asked("trees"), ["trees"])
+
+
+class Key(Scratch):
+    def key(self, name="python.test_trees.py"):
+        return part_cache.Parts(self.repo, {}).fine_key(name, [("f", "data/link.txt")])
+
+    def test_the_python_that_runs_it_is_in_the_key(self):
+        before = self.key()
+        with unittest.mock.patch.object(sys, "version", sys.version + " other"):
+            self.assertNotEqual(self.key(), before)
+        with unittest.mock.patch.object(sys, "executable", sys.executable + "3"):
+            self.assertNotEqual(self.key(), before)
+        self.assertEqual(self.key(), before)
+
+    def test_a_link_that_points_elsewhere_and_a_changed_exec_bit_are_new_keys(self):
+        (self.repo / "data/one.txt").write_text("same\n")
+        (self.repo / "data/two.txt").write_text("same\n")
+        os.symlink("one.txt", self.repo / "data/link.txt")
+        before = self.key()
+        os.unlink(self.repo / "data/link.txt")
+        os.symlink("two.txt", self.repo / "data/link.txt")
+        self.assertNotEqual(self.key(), before)
+        os.unlink(self.repo / "data/link.txt")
+        (self.repo / "data/link.txt").write_text("same\n")
+        plain = self.key()
+        (self.repo / "data/link.txt").chmod(0o755)
+        self.assertNotEqual(self.key(), plain)
 
 
 class OtherParts(Scratch):
@@ -201,14 +266,91 @@ class OtherParts(Scratch):
         self.assertEqual(self.part(*self.command, f"--scratch={own}", own=str(own))[0], "preflight.sides asked (its own folder is not empty)")
 
 
-class Reader(unittest.TestCase):
-    def read(self, text, own=()):
-        return part_cache.Trace(Path("/repo"), ["/repo/.git", "/common/.git"], list(own)).read(text.strip() + "\n")
+def closed(text):
+    lines = text.strip().splitlines()
+    heads = [line.split()[0] for line in lines]
+    ended = {head for head, line in zip(heads, lines) if "+++" in line}
+    last = dict(zip(heads, lines))
+    missing = [head for head in dict.fromkeys(heads) if head.isdigit() and head not in ended and not last[head].endswith("<unfinished ...>")]
+    return "\n".join(lines + [f"{head} +++ exited with 0 +++" for head in missing]) + "\n"
 
-    def refused(self, text, why):
+
+class Reader(unittest.TestCase):
+    def read(self, text, own=(), root="/repo", raw=False):
+        return part_cache.Trace(Path(root), ["/repo/.git", "/common/.git"], list(own)).read(text.strip() + "\n" if raw else closed(text))
+
+    def refused(self, text, why, root="/repo", raw=False):
         with self.assertRaises(part_cache.Unproved) as refusal:
-            self.read(text)
+            self.read(text, root=root, raw=raw)
         self.assertIn(why, str(refusal.exception))
+
+    def test_a_trace_is_whole_only_with_every_exit_line(self):
+        text = """
+1 clone(child_stack=NULL, flags=SIGCHLD) = 2
+2 openat(AT_FDCWD, "/repo/a.json", O_RDONLY) = 3
+1 openat(AT_FDCWD, "/repo/b.json", O_RDONLY) = 4
+1 +++ exited with 0 +++"""
+        self.refused(text, "exit line", raw=True)
+        self.assertIn(("f", "a.json"), self.read(text + "\n2 +++ exited with 0 +++", raw=True))
+
+    def test_a_child_that_only_started_needs_its_exit_line_too(self):
+        self.refused("1 clone(child_stack=NULL, flags=SIGCHLD) = 2\n1 +++ exited with 0 +++", "exit line", raw=True)
+
+    def test_a_trace_cut_in_its_last_line_is_refused(self):
+        with self.assertRaises(part_cache.Unproved) as refusal:
+            part_cache.Trace(Path("/repo"), [], []).read('1 openat(AT_FDCWD, "/repo/a.json", O_RDONLY) = 3\n1 +++ exited with 0')
+        self.assertIn("cut off", str(refusal.exception))
+
+    def test_a_symlink_the_test_made_is_read_through(self):
+        found = self.read("""
+1 mkdir("/scratch/t", 0700) = 0
+1 symlink("/repo/data", "/scratch/t/data") = 0
+1 openat(AT_FDCWD, "/scratch/t/data/rev.json", O_RDONLY) = 3
+1 newfstatat(AT_FDCWD, "/scratch/t/data/none.json", 0x7ffc, 0) = -1 ENOENT (No such file or directory)""")
+        self.assertEqual(found, {("f", "data/rev.json"): True, ("f", "data/none.json"): False})
+
+    def test_a_relative_symlink_the_test_made_is_read_through(self):
+        found = self.read("""
+1 mkdir("/scratch/t", 0700) = 0
+1 chdir("/scratch/t") = 0
+1 symlink("/repo/data", "link") = 0
+1 openat(AT_FDCWD, "link/rev.json", O_RDONLY) = 3""")
+        self.assertEqual(found, {("f", "data/rev.json"): True})
+
+    def test_a_link_loop_is_refused(self):
+        self.refused("""
+1 symlink("/scratch/b", "/scratch/a") = 0
+1 symlink("/scratch/a", "/scratch/b") = 0
+1 openat(AT_FDCWD, "/scratch/a/x", O_RDONLY) = 3""", "loop")
+
+    def test_a_compiled_file_counts_as_a_read_of_the_source_beside_it(self):
+        with tempfile.TemporaryDirectory(prefix="pyc-test-") as folder:
+            (Path(folder) / "tools" / "__pycache__").mkdir(parents=True)
+            (Path(folder) / "tools" / "helper.py").write_text("X = 1\n")
+            found = self.read(f"""
+1 openat(AT_FDCWD, "{folder}/tools/__pycache__/helper.cpython-312.pyc", O_RDONLY|O_CLOEXEC) = 3
+1 openat(AT_FDCWD, "{folder}/tools/__pycache__", O_RDONLY|O_DIRECTORY) = 4""", root=folder)
+            self.assertEqual(found, {("f", "tools/helper.py"): None})
+
+    def test_a_compiled_file_with_no_source_or_an_odd_name_is_asked_again(self):
+        with tempfile.TemporaryDirectory(prefix="pyc-test-") as folder:
+            (Path(folder) / "tools" / "__pycache__").mkdir(parents=True)
+            (Path(folder) / "tools" / "helper.py").write_text("X = 1\n")
+            for name in ("gone.cpython-312.pyc", "helper.pyc", "helper.cpython-312.pyc.99", "he.lper.cpython-312.pyc"):
+                with self.subTest(name):
+                    self.refused(f'1 openat(AT_FDCWD, "{folder}/tools/__pycache__/{name}", O_RDONLY) = 3', "compiled file", root=folder)
+
+    def test_a_folder_that_gains_a_file_through_a_link_has_moved(self):
+        with tempfile.TemporaryDirectory(prefix="moved-test-") as folder:
+            root = Path(folder)
+            (root / "real").mkdir()
+            (root / "real" / "a.txt").write_text("a")
+            os.symlink("real", root / "linked")
+            time.sleep(0.1)
+            began = time.time_ns()
+            self.assertEqual(part_cache.moved(root, {("d", "linked"): True}, began), "")
+            (root / "real" / "b.txt").write_text("b")
+            self.assertEqual(part_cache.moved(root, {("d", "linked"): True}, began), "linked")
 
     def test_reads_listings_and_paths_asked_about(self):
         found = self.read("""

@@ -81,7 +81,7 @@ class Scratch(unittest.TestCase):
         self.ran = self.tmp / "ran.log"
         self.sides = self.tmp / "sides.log"
         self.rehearsed = self.tmp / "rehearsed.log"
-        self.env = support.bare_env(RAN_LOG=str(self.ran), SIDES_LOG=str(self.sides), REHEARSAL_LOG=str(self.rehearsed), TMPDIR=str(self.tmp),
+        self.env = support.bare_env(RAN_LOG=str(self.ran), SIDES_LOG=str(self.sides), REHEARSAL_LOG=str(self.rehearsed), TMPDIR=str(self.tmp), TEST_RECORD="1",
                                     MUME_MACHINE_CONF=str(self.tmp / "machine.conf"))
         support.install(self.tmp / "bin")
         self.env["PATH"] = f"{self.tmp / 'bin'}:{self.env['PATH']}"

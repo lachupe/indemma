@@ -466,10 +466,7 @@ class Gate(Scratch):
         said = done.stdout + done.stderr
         self.assertEqual(done.returncode, 0, said)
         self.assertIn("python: 3 modules passed (3 modules, 0 failed", said)
-        for name in ("test_one", "test_two", "test_three"):
-            self.assertRegex(said, rf"quick_gate: part: {name}\.py asked")
-        asked = [line for line in said.splitlines() if line.startswith("quick_gate: part: ")]
-        self.assertIn(f"quick_gate: parts: {len(asked)} asked, 0 held", said)
+        self.assertNotIn("quick_gate: part: ", said, "recording is off unless TEST_RECORD=1")
         runs = [line for line in (self.tmp / "python3.log").read_text().splitlines() if "-m unittest" in line]
         self.assertEqual(sorted(line.split()[-1] for line in runs), ["test_one.py", "test_three.py", "test_two.py"])
         done = self.run_in("tests/run_all.sh", "test_two.py", "test_three.py", PATH=f"{shim}:{self.env['PATH']}")
