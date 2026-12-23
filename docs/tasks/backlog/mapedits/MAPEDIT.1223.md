@@ -112,3 +112,7 @@ Looked into today; it waits on a model: a timber inside wall for barns.
 ## 2026-12-24 House kit
 
 Answer to Mapedits: the barn's inside walls (120206, 11404) are built from the house kit (timber boards and posts), no paid model. House kit takes it after FEAT.748.
+
+## Model question 2026-12-24
+
+The user, asked about a new model here: "Align with house kit session". Not ordered; the question is with House kit (board, 2026-12-24).
