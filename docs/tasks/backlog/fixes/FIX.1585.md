@@ -53,3 +53,7 @@ Seen on bake a7fb8319e3 in <storage>/topics/feat-633/review-43/claude-1221/pictu
 ## Cause being studied 2026-12-23
 
 The session 'Bake and house workers' has a reader on the cause together with FIX.1566 (<storage>/topics/bake-house-workers/1566-study.md). Start no second worker on it before that result.
+
+## Study 2026-12-23
+
+1566-study.md (<storage>/topics/bake-house-workers) does not explain the slit: the bake's ground at the wall is the upper floor, but the game's floor bends down inside the wall line (pictures-bake2/third/gate96472-top.png). House kit takes FIX.1585 and FIX.1566 together.
