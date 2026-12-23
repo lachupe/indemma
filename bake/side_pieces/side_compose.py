@@ -1079,12 +1079,14 @@ def entrance_rule(etype, state, family, said, words, closure_kinds=(), by=""):
 
 
 def unnamed_arch(world, e, etype, family, said):
-    """Whether way `e` was typed an archway that nothing names, in a course that grows or is fenced (FIELD_FAMILIES): no arch in the words or the name
-    of either room, no doorway in `said` (the way's own words and its door's names). A reading that only guessed a doorway from the room across is
-    no name; such a way is a plain gap in its course (FIX.1600)."""
-    if etype != "archway" or family not in FIELD_FAMILIES or ARCH_SAID.search(said) or DOORWAY_SAID.search(said):
+    """Whether way `e` was typed an archway that nothing names, in a course that grows or is fenced (FIELD_FAMILIES): no arch and no doorway in
+    `said` (the way's own words and its door's names), nor in the words or the name of either room. A way a wall kit carries (`e["doorway"]`) is
+    never one: its opening is cut in a built wall, whatever course the side has. A reading that only guessed a doorway from the room across is no
+    name; such a way is a plain gap in its course (FIX.1600)."""
+    if etype != "archway" or family not in FIELD_FAMILIES or e.get("doorway"):
         return False
-    return not any(ARCH_SAID.search(("%s %s" % (room.get("name") or "", room.get("text") or "")).lower()) for _, room, _ in faces_of(world, e))
+    told = [said] + [("%s %s" % (room.get("name") or "", room.get("text") or "")).lower() for _, room, _ in faces_of(world, e)]
+    return not any(ARCH_SAID.search(text) or DOORWAY_SAID.search(text) for text in told)
 
 
 OPEN_COURSED = ("rock", "hedge", "stone", "fence")

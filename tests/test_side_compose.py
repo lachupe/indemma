@@ -759,6 +759,19 @@ class UnnamedArches(unittest.TestCase):
         self.assertEqual(rec["entrance"]["type"], "archway")
         self.assertTrue(self.stands(way, rec))
 
+    def test_a_door_either_room_speaks_of_keeps_its_frame(self):
+        way, rec = self.way("A cute little fence blocks your way north.", "The windows of the hut are broken and so is the door.")
+        self.assertEqual(rec["entrance"]["type"], "archway")
+        self.assertTrue(self.stands(way, rec))
+
+    def test_a_way_a_wall_kit_carries_keeps_its_doorway_whatever_the_course(self):
+        way = opening("a", "east", "b", "west", way="arch", arch=self.ARCH, doorway={"kit": "", "piece": "gate", "family": "worked"})
+        world = {"rooms": {"a": room(0, 0, "FIELD"), "b": room(1, 0, "FIELD")}}
+        for family in sc.FIELD_FAMILIES:
+            with self.subTest(family=family):
+                self.assertFalse(sc.unnamed_arch(world, way, "archway", family, ""))
+                self.assertTrue(sc.unnamed_arch(world, dict(way, doorway=None), "archway", family, ""))
+
     def test_an_arch_in_a_wall_or_rock_is_not_judged(self):
         way, rec = self.way(terrain="HILLS")
         self.assertEqual((rec["entrance"]["type"], rec["entrance"]["frame"]), ("archway", "arch"))
