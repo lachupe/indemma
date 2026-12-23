@@ -9043,6 +9043,7 @@
     "tests/test_gate_assembly.py",
     "tests/test_city_ring.py",
     "tests/test_way_sides_carried.py",
+    "tests/havens_gates_smoke.gd",
     "tests/way_object_smoke.gd",
     "tests/portal_drawing_smoke.gd"
    ],

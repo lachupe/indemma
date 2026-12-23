@@ -162,7 +162,8 @@ A town's ring may state its courses in a hand row on its space: `ring_course` in
 (`bake/inputs/ring_course.py`) is a list of courses, each with the corner points of its stone wall and palisade line and its open sides, in the frame's cells, each
 part with the reason quoted from the rooms, and any extra towers. A course is walked with the town on the right, so the way out is on the left; both
 validators refuse the other way round. It closes, or says `open: true`: the wall then ends at the water or at a house, as each of the Grey Havens' two
-cities does. `city_ring.py` lays that course in straight runs in place of the outline
+cities does. A city's wall runs straight: a course follows the rooms' outline only where a gate or a room that names the wall
+pins it, and level open ground lies between it and the rooms further in. `city_ring.py` lays that course in straight runs in place of the outline
 round the rooms: each wall stands with its inner face on the course line and its thickness outward, towers stand outside the corners
 where two wall runs meet and at the stated towers, the ashlar pieces are scaled evenly so their walk stands at `CITY_WALL_HEIGHT`
 (bake/shared/grid.py) above the town floor, with the sink and the model's breastwork taken into account in `city_wall_scale()` and
@@ -174,7 +175,8 @@ gate's towers in whole runs at its own scale, the last run cut to length; where 
 (`handed`: every other run mirrored, or mirrored right of the gate) or jointed is never cut: a side or a gate that whole runs do not fit stops the bake. A
 mirrored run is the kit mesh `:m`. The assembly's `joint` piece stands before every so many joints, none within 3 m of a tower or a gate; its
 `tower` stands on the wall's middle line at the outer corners (at the inner ones too with `corners` `all`), and at an open course's end, set inward by half its
-width, unless the wall ends at a room. A covered way whose gate's gap one run cannot close stops the bake. A part whose line is
+width, unless the wall ends at a room. A tower the rooms name where the assembly gives none, as at an inner corner, is stated in the course's `towers`.
+An upper room lays no rail on a side where such a wall tops out above its floor (`city_ring.rail_on_course_wall()`): the wall is its barrier. A covered way whose gate's gap one run cannot close stops the bake. A part whose line is
 also the edge of another space names that space as `beyond`, and `city_ring.py` lays the same wall and gate in both spaces' own draws,
 since the game draws one space at a time. A way through
 the course is judged on each face's own room words by the existing secret rule (`door_look.described_openly()`, `way_sides` `cover`):
