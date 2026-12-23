@@ -1,7 +1,7 @@
 ---
 id: "FIX.1395"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -10,10 +10,10 @@ verification: {"scenario": "Each level of every plant with authored levels draws
 topic_plan: "self"
 fast_check: "test_plant_levels.py packs a made plant and samples its far level; every level file is checked for pictures and names"
 deep_check: "far_levels_smoke builds each piece with authored levels; one picture near and far on the picture machine"
-implementers: ["Vegetation", "e0f06ebb-e2f5-5894-a9cd-12baaa4c4a24"]
 landed: "f9d6af5a9216 2026-12-22"
-stage: "live"
-stage_note: "Coordinator \u00b7 scenario \u00b7 Each level of every plant with authored levels draws its own picture through the full model's material, and no level file holds a picture"
+implementers: ["Vegetation", "e0f06ebb-e2f5-5894-a9cd-12baaa4c4a24"]
+review: {"reviewer": "Stabilize evidence review, Sonnet worker list 02", "model": "Claude Sonnet", "day": "2026-12-23", "sha": "53801977dd", "verdict": "land", "check": ["test_plant_levels.py"], "source": "storage/topics/stabilize-1223/verdicts-02.md; the named tests ran green on 53801977dd on 2026-12-23", "landed": "f9d6af5a9216 2026-12-22", "topic": {}, "recorded_by": "unregistered"}
+closed: "2026-12-23"
 ---
 
 # FIX.1395 — Far bilberry and heather bushes draw giant single leaves, and the free shrubs change detail at twice the intended distance
@@ -73,3 +73,14 @@ Blockers / unverified: seen in the files and the code; not yet in a picture of t
 ## Census follow-up reviewed, 2026-12-22
 
 Commit 585626e639 (the asset census: a model that holds no picture owns none), in the 13:00 package: independent review LAND, this commit only, not the ticket's pictures. Proof: tests/test_asset_census.py test_a_model_without_a_picture_owns_none, red with the parent's function, green with the commit's. On the real tree (21132 files) exactly 24 statuses change, the old far-level pictures of the four Tevy shrubs; problems 35 to 11, no picture of the release set loses its status. Low, left open: no test for a .glb with only external image URIs or an empty images list.
+
+## Independent review 2026-12-23 · 53801977dd · Stabilize evidence review, Sonnet worker list 02
+
+- reviewer: Stabilize evidence review, Sonnet worker list 02
+- model: Claude Sonnet
+- day: 2026-12-23
+- sha: 53801977dd
+- verdict: land
+- check: test_plant_levels.py
+- source: storage/topics/stabilize-1223/verdicts-02.md; the named tests ran green on 53801977dd on 2026-12-23
+- recorded_by: unregistered
