@@ -230,3 +230,7 @@ Same reviewer @ 94607363dc: findings 1 to 5 closed, eat and drink sound right. O
 ## The user's second listen, 2026-12-23 (verbatim)
 
 door.gate.open: keep door.stone: keep bed.indoors: keep bed.indoors.night: keep place.graveyard: keep weather.snow: change, This strange variating sound in mid is strange, i think pt.hiss: keep pt.rustling: keep pt.screech: keep pt.marching: keep pt.tavern: change, The main laughter is a bit unnatural pt.voices: keep mob.orc.notice: keep mob.orc.idle: keep mob.undead.notice: keep note.coins: keep item.cloth: keep pt.fire: keep pt.lava: keep pt.rumble: keep pt.wind_howl: keep place.barracks: keep place.guild: keep mob.insect.notice: keep
+
+## After the second listen, 2026-12-23
+
+@ cdb51aba7f: 22 of 24 kept. Snow recut from two steady loops (level even to 1 dB, no wind). Tavern: loud laughs out, one duller laugh once in 48 s. The user: 'dwarf halls are city': a lived-in barracks used by dwarves counts too; adds mm:17814 and mm:18913 (Hall of Heroes, Lhûn valley), nothing else changed in room_sounds. Both new takes wait for the user on the same page (now 'Two sounds to judge'). Still asked: may your own locking of a door stay silent for now. Python tests 61 passed; no Godot run since 94607363dc (only takes, one gain, the room table and texts changed). Then: store push of the sounds pack, store.json, release lists, quick_gate --landing, handover_check.
