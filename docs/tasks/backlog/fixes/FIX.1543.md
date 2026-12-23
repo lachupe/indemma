@@ -10,10 +10,12 @@ verification: {"test": "the held set names the wall paintings' own material on a
 topic_plan: "self"
 fast_check: "tests/warm_kinds_smoke.gd"
 deep_check: "tests/architecture_smoke.gd"
-implementers: ["Shader", "a0f3e61f-8aa3-52d3-afe6-f36ffda03312"]
 landed: "18281949d3a7 2026-12-23"
 landed_work: "18281949d3a7"
+implementers: ["Shader", "a0f3e61f-8aa3-52d3-afe6-f36ffda03312"]
+review: {"reviewer": "reviewer", "model": "claude-sonnet-5-5", "day": "2026-12-23", "sha": "18281949d3a7", "verdict": "land", "check": ["warm_kinds_smoke"], "remaining": "no play run with a real wall painting", "source": "/home/aza/mume/storage/topics/shaders-1221/landed-1223-review.md", "landed": "18281949d3a7 2026-12-23", "topic": {}, "recorded_by": "a0f3e61f-8aa3-52d3-afe6-f36ffda03312"}
 stage: "live"
+stage_note: "Missing to close: the rest of the work: no play run with a real wall painting"
 ---
 
 # FIX.1543 — Wall paintings laid on a wall draw a shader pipeline the warm-up does not hold
@@ -54,3 +56,15 @@ Blockers / unverified: <explicit, or none>
 ## Note 2026-12-23
 
 Fresh review 12-23 (Opus): LAND once warm_kinds_smoke is green; no defects. Branch fix/warm-paintings-1223 @ 69621fd2db on land/bake2; rebase on main after bake2. If the smoke is red on other lines, those predate the branch: run tools/warm_kinds.sh.
+
+## Independent review 2026-12-23 · 18281949d3a7 · reviewer
+
+- reviewer: reviewer
+- model: claude-sonnet-5-5
+- day: 2026-12-23
+- sha: 18281949d3a7
+- verdict: land
+- check: warm_kinds_smoke
+- remaining: no play run with a real wall painting
+- source: /home/aza/mume/storage/topics/shaders-1221/landed-1223-review.md
+- recorded_by: a0f3e61f-8aa3-52d3-afe6-f36ffda03312
