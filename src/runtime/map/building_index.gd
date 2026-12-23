@@ -202,7 +202,45 @@ func approaches(sockets: Dictionary) -> Dictionary:
 			var relief: PackedFloat32Array = result[far]
 			var socket: Vector2 = sockets[id]
 			relief[ReliefMaths.LIFT_AT + 1 + (side + 2) % 4] = socket.x - SpaceRead.floor_in_frame(layout, far, layout.frame_of(far))
+	add_found_ramps(sockets, result)
 	return result
+
+func add_found_ramps(sockets: Dictionary, result: Dictionary) -> void:
+	var layout := catalogue.layout
+	if not BakedEdges.stands(catalogue):
+		return
+	var secrets := BakedEdges.of(catalogue).secret_sides()
+	var near: Dictionary[String, bool] = {}
+	for key: String in secrets:
+		var id := key.get_slice(":", 0)
+		if not layout.rooms.has(id):
+			continue
+		near[id] = true
+		for other: String in layout.beside(id, secrets[key]):
+			near[other] = true
+	for id: String in near:
+		if sockets.has(id):
+			continue
+		var ramps := found_ramps(id)
+		if ramps.is_empty():
+			continue
+		var relief: PackedFloat32Array = result[id] if result.has(id) else layout.ground.baked_relief(id).duplicate()
+		if relief.size() < ReliefMaths.LIFT_AT + 10:
+			var head := layout.ground.found_relief(id).slice(0, ReliefMaths.LIFT_AT + 10)
+			for at: int in range(ReliefMaths.LIFT_AT, relief.size()):
+				head[at] = relief[at]
+			relief = head
+		relief.append_array(ramps)
+		result[id] = relief
+
+func found_ramps(id: String) -> PackedFloat32Array:
+	var known := PackedFloat32Array()
+	var ground := catalogue.layout.ground
+	var found := ground.found_relief(id)
+	for row: int in range(maxi(ground.baked_relief(id).size(), ReliefMaths.LIFT_AT + 10), found.size() - 5, 6):
+		if not catalogue.side_unknown(id, int(found[row]) % ReliefMaths.ABUTMENT_CODE):
+			known.append_array(found.slice(row, row + 6))
+	return known
 
 func compatible_plans(plans: Dictionary) -> Dictionary:
 	var candidates := {}

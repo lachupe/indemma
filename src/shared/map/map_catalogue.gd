@@ -97,6 +97,9 @@ func discovering() -> bool:
 func side_concealed(row: Dictionary) -> bool:
 	return discovery != null and discovery.side_concealed(row)
 
+func side_unknown(id: String, side: int) -> bool:
+	return discovery != null and discovery.side_unknown(self, id, side, layout.beside(id, side))
+
 func houses_standing() -> Dictionary:
 	return discovery.houses_standing(self) if discovery != null else {}
 

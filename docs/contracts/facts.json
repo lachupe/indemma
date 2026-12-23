@@ -2487,15 +2487,44 @@
      "file": "bake/shared/relief_height.py",
      "of": "src/shared/map/height/relief_height.gd",
      "parity": "tests/test_relief_height.py"
+    },
+    {
+     "file": "native/band_body/src/terrain.cpp",
+     "of": "src/shared/map/height/relief_height.gd",
+     "parity": "tests/native_bands_smoke.gd"
     }
    ],
    "forbid": [],
    "guards": [
     "tests/relief_height_smoke.gd",
-    "tests/test_relief_height.py"
+    "tests/test_relief_height.py",
+    "tests/built_floor_smoke.gd"
    ],
    "drawn_check": "tests/relief_height_smoke.gd (the game's ReliefHeight.drawn_height, which draws the room's ground, on the shared rows of tests/fixtures/parity/relief_height.json taken from stage-1 ground records)",
    "ticket": "FEAT.586",
+   "state": "settled"
+  },
+  {
+   "id": "floor.built",
+   "sees": "whether a room's floor is built (indoors, no water, and a wall kit, worked masonry or a stated built floor): it then lies flat over the room, and a height between rooms is taken by a straight ramp before the shared side; a side whose way is secret from either room is laid as a closed one, and its ramp is kept apart until the way is found (BuildingIndex.approaches() adds it by MapCatalogue.side_unknown()); natural ground keeps its soft shape",
+   "stage": "3 layout",
+   "owner": "bake/layout_py/built_floor.py:built",
+   "record": "the ground record's relief `rl`, bit BUILT_AT of its land number; `hr`, the same relief with the ramps of its secret ways behind",
+   "readers": [
+    "bake/layout_py/map_elevation.py",
+    "bake/layout_py/terrain_facts.py",
+    "src/runtime/map/building_index.gd",
+    "src/shared/map/height/relief_height.gd",
+    "src/shared/rooms/ground_producer.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_built_floor.py",
+    "tests/built_floor_smoke.gd"
+   ],
+   "drawn_check": "tests/built_floor_smoke.gd (the floor GroundProducer.relief_arrays draws from a built relief: flat, straight ramp, sharp edges, at the walking height)",
+   "ticket": "FIX.1589",
    "state": "settled"
   },
   {
@@ -4695,7 +4724,8 @@
     "bake/surface/land_looks.py",
     "bake/surface/land_trench.py",
     "bake/shared/vocab.py",
-    "src/shared/core/vocab.gd"
+    "src/shared/core/vocab.gd",
+    "bake/layout_py/built_floor.py"
    ],
    "mirrors": [],
    "forbid": [
@@ -4746,7 +4776,8 @@
       "tools/found_gd/ground/water_flow.gd",
       "src/runtime/map/flee_risk.gd",
       "bake/layout_py/layout_facts.py",
-      "tools/found_gd/layout/storeys.gd"
+      "tools/found_gd/layout/storeys.gd",
+      "bake/layout_py/built_floor.py"
      ],
      "known": [
       "bake/edges/frames.py",
@@ -6800,6 +6831,7 @@
    "record": "data/house_kit/dwarven_stairs.json",
    "readers": [
     "src/runtime/rooms/room_ways_builder.gd",
+    "src/runtime/features/far_ways.gd",
     "src/runtime/rooms/cave_kit.gd"
    ],
    "mirrors": [],
@@ -6809,6 +6841,41 @@
    ],
    "drawn_check": "tests/kit_stair_smoke.gd lays the parts for every footprint and climb the dwarven rooms have and measures them against the way",
    "ticket": "FEAT.729",
+   "state": "settled"
+  },
+  {
+   "id": "floor.bed_stair",
+   "sees": "whether steps lie on the straight ramp of a built floor (floor.built): where the ramp takes more than BedStair.LEAST_GAP, treads as wide as the ramp from the lower floor to the upper with closed cheeks, of the wall kit's step (KitStair.step_of()) in the room's stone (KitStair.material()); none where the room's own way up or down stands on the ramp, none on a secret side until its way is found (the ramp is not there), and no flight to a far room (way.far_flight) on a side that has them",
+   "stage": "runtime: rooms",
+   "owner": "src/runtime/rooms/bed_stair.gd:flights",
+   "record": "",
+   "readers": [
+    "src/runtime/features/far_ways.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/built_floor_smoke.gd",
+    "tests/far_ways_smoke.gd"
+   ],
+   "drawn_check": "tests/built_floor_smoke.gd one_stair() measures the drawn stair against the ramp on four sides",
+   "ticket": "FIX.1589",
+   "state": "settled"
+  },
+  {
+   "id": "way.far_flight",
+   "sees": "how wide the flight in a side's doorway to a room on another storey is, and what it is made of: in a finished room (WayShape.finish()) the opening of the room's own wall on that side (RoomBuild.side(), the gate or gap stretch nearest the way), jamb to jamb and through the wall to the side's line, solid to under the drawn floor, laid of dressed blocks in the colour of the room's wall kit, with the dwarven kits' step, cheek and newel where they lay a stair (way.kit_stair); a natural or hewn room keeps the plain steps",
+   "stage": "runtime: rooms",
+   "owner": "src/runtime/features/far_ways.gd:build_flight",
+   "record": "",
+   "readers": [],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/far_ways_smoke.gd"
+   ],
+   "drawn_check": "tests/far_ways_smoke.gd flight_checks() measures the drawn flight against the opening for four kits, four sides, both ways",
+   "ticket": "FIX.1590",
    "state": "settled"
   },
   {

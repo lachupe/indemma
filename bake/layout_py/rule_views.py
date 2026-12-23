@@ -12,6 +12,7 @@ class CatalogueView(catalogue_mod.Catalogue):
         self.rooms = {rid: dict(entry, coord=tuple(int(v) for v in entry["map_position_enu"])) for rid, entry in catalogue.rooms.items()}
         self.cells = catalogue.cells
         self.discovery = None
+        self.reads = None
 
 
 class OverlayView:
@@ -81,6 +82,8 @@ class Reads:
         self.overlay = OverlayView(overlay) if overlay is not None else None
         self.layout = LayoutBeside(layout)
         self.sky = sky_mod.Sky(self.catalogue, self.overlay, self.layout)
+        self.catalogue.reads = self
+        self.worked, self.folk = {}, None
 
     @property
     def floors(self):
