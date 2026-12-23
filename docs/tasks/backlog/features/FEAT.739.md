@@ -46,10 +46,10 @@ House kit chose variant C (the measured table in the review folder's bree-line.m
 
 Updated: 2026-12-23
 Commit: branch feat/bree-outer-line-1223
-Implemented: hedge, walls, gates; variant C applied with the bridge 117068 one cell wide at x 248.0 to 249.0 (its 7 m deck runs through the room's middle and meets both roads half); a side half over the dike is the dike's; the gate's stone slabs; leaves on the hedge's cut ends
-Validation: 3a34a3a9d5: town hedge, gate, city ring, earthworks, side, overlay and all layout Python suites pass; offline lay of 1179 frames differs in space:bree only, no failure there; dike 3.6 m on the whole ring but the west road's causeway
-Next action: pictures of the ring with ring_view.gd, the gate, the bake
-Blockers / unverified: no bake yet; no picture of the new bridge, slabs and cut ends; nobody has walked the bridge in the game
+Implemented: hedge, walls, gates; variant C applied with the bridge 117068 one cell wide at x 248.0 to 249.0 (its 7 m deck runs through the room's middle); 120214 reaches east to 248.75 under the south end, and a stated landing (`landings` in the earthworks) keeps the ground whole under the north end beside 117067; a side half over the dike is the dike's; the gate's stone slabs; leaves on the hedge's cut ends
+Validation: measured on the committed data: both deck ends at 0.6 on every sample across the deck, dike 3.6 m deep beside the landing; the text check is clean and the bake folders, layout, city ring, hedge, earthworks and overlay suites pass on the merged tip; town hedge, gate, city ring, earthworks, side, overlay and all layout Python suites pass; offline lay of 1179 frames differs in space:bree only, no failure there; dike 3.6 m on the whole ring but the west road's causeway
+Next action: the .import files of assets/house_parts/bree_line and data/render/model_stand_ins.json, made with Godot; pictures of the ring with ring_view.gd, the gate, the bake
+Blockers / unverified: no bake yet; no picture of the new bridge, slabs and cut ends; nobody has walked the bridge in the game; the `landings` rule in overlay_schema.gd, the crown's piece materials and check_bridge() have not run in Godot; tests/test_model_stand_ins.py stays red until the stand-in rows are made; the outer half metre of the deck's north-west corner lies over the landing's steep edge
 
 ## The dyke rings the whole city
 
