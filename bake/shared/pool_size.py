@@ -48,7 +48,7 @@ FLOOR_MB = {
     "way_ends": 700,
 }
 FALLING = frozenset(("edges", "rooms", "side_first", "side_laid", "frame_land", "mountain", "mouth_land", "word_cliffs", "planes_records",
-                     "solve_regions", "cover_field", "paint_tiles", "surface_tiles"))
+                     "solve_regions", "cover_field", "paint_tiles"))
 DEFAULT_MB = 1000
 MARGIN = 1.15
 RESERVE_MB = 3000
