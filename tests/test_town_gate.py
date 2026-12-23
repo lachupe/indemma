@@ -18,9 +18,10 @@ GATE = {"kind": "gate", "look": "tall", "material": "", "said": "stated"}
 HIDDEN = ["HIDDEN"]
 
 
-def town(inside="1", outside="2", assembly="gate-a", line=None, icon="town", flags=HIDDEN, storey=0):
+def town(inside="1", outside="2", assembly="gate-a", line=None, icon="town", flags=HIDDEN, storey=0, side=""):
     out, back = ("east", "west") if int(inside) < int(outside) else ("west", "east")
-    step = world({inside: {out: door([outside], "", flags)}, outside: {back: door([inside], "", flags)}}, terrain="CITY")
+    step = world({inside: {out: door([outside], "", flags)}, outside: {back: door([inside], "", flags)}}, terrain="CITY",
+                 hand={inside: {"boundaries": {out: side}}} if side else None)
     piece(step, inside).update(frame=TOWN, space=TOWN, cell=[10, 10, storey], centre=[10, 10], size=[1, 1])
     piece(step, outside)["portals"] = [{"space": TOWN, "dir": back, "to": inside, "look": "model", "model": "res://assets/a.glb", "icon": icon, "by": "rule",
                                         "into": {"icon": icon, "front": {"room": outside, "dir": back, "to": inside}}}]
@@ -61,6 +62,36 @@ class TownGate(unittest.TestCase):
         for said in ({"assembly": ""}, {"line": 14.5}, {"storey": 1}):
             with self.subTest(**said):
                 self.assertEqual(json.dumps(self.decided(**said)[2], sort_keys=True), json.dumps(self.decided(course=False, **said)[2], sort_keys=True))
+
+    def test_a_fence_of_the_inner_face_alone_hangs_its_own_gate_behind_a_town_model(self):
+        for inside, outside, out, back in (("1", "2", "east", "west"), ("2", "1", "west", "east")):
+            with self.subTest(inside=inside):
+                edge, looks, row, faces = self.decided(course=False, named="", inside=inside, outside=outside, side="fence")
+                self.assertEqual((looks[f"{inside}:{out}"]["leaf"], looks[f"{outside}:{back}"]["leaf"]), ("field_gate", "none"))
+                self.assertEqual((looks[f"{inside}:{out}"]["found_leaf"], looks[f"{inside}:{out}"]["described"]), ("", False))
+                self.assertEqual(edge[edge["door"]["face"]], inside)
+                self.assertTrue(faces[outside]["leafless"])
+                self.assertNotIn("leafless", faces[inside])
+                self.assertTrue(faces[inside]["secret"] and faces[inside]["covered"])
+                self.assertNotEqual(row["leaf"]["kind"], "none")
+        stone = self.decided(course=False, named="", side="stone")
+        self.assertEqual((stone[2]["leaf"]["kind"], [face for face in stone[3].values() if "leafless" in face]), ("none", []))
+
+    def test_the_inner_fence_of_a_space_whose_gem_states_a_palisade_hangs_the_palisade_gate(self):
+        for gem, leaf in (({"space": TOWN, "kit": "dunlending-village"}, "palisade_gate"),
+                          ({"space": TOWN, "enclosure": {"kind": "palisade"}}, "palisade_gate"),
+                          ({"space": TOWN, "kit": "dunlending-village", "enclosure": {"kind": "hedge"}}, "field_gate"),
+                          ({"space": "space:other", "kit": "dunlending-village"}, "field_gate")):
+            with self.subTest(gem=gem), mock.patch.object(hand_layers, "gems", return_value=[gem]):
+                _edge, looks, _row, _faces = self.decided(course=False, named="", side="fence")
+                self.assertEqual((looks["1:east"]["leaf"], looks["2:west"]["leaf"]), (leaf, "none"))
+
+    def test_a_gems_palisade_changes_nothing_where_the_inner_side_is_no_fence(self):
+        for made in ({"named": "", "side": "stone"}, {"named": "1", "side": "stone"}, {"named": "", "side": "stone", "icon": "cave"}):
+            with self.subTest(**made):
+                plain = self.decided(course=False, **made)[2]
+                with mock.patch.object(hand_layers, "gems", return_value=[{"space": TOWN, "kit": "dunlending-village"}]):
+                    self.assertEqual(json.dumps(self.decided(course=False, **made)[2], sort_keys=True), json.dumps(plain, sort_keys=True))
 
     def test_a_way_that_shows_no_town_model_takes_nothing_from_the_course(self):
         self.assertEqual(json.dumps(self.decided(icon="cave")[2]), json.dumps(self.decided(icon="cave", course=False)[2]))

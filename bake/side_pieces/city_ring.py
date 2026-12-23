@@ -52,6 +52,7 @@ import zlib
 from collections import Counter, namedtuple
 
 from bake.coarse_plan import plan_world as pw
+from bake.edges import doors
 from bake.inputs.curtain_spec import WALL_KITS
 from bake.room_rules import wall_kits
 from bake.shared import grid, meet
@@ -1283,9 +1284,10 @@ def plan(world, edges):
             portal = e.get("portal") or {}
             spec = (world.get("gem_walls") or {}).get(town.get(here, ""))
             kit_gate = curtain_gate(spec) if spec else None
-            pal_gate = e.get("kind") in WAY_KINDS and door.get("leaf") == "palisade_gate" and kind in (STONE, PALISADE)
+            palisade_way = e.get("kind") in WAY_KINDS and door.get("leaf") == "palisade_gate" and kind in (STONE, PALISADE)
+            pal_gate = palisade_way and not secret_way(e) and not doors.fenced_inside(e)
             arch_gate = e.get("kind") in WAY_KINDS and portal.get("piece") == "gate" and bool(kit_gate)
-            if pal_gate:
+            if palisade_way:
                 kind = PALISADE
             ruined = kind == STONE and bool(RUIN_SAID.search(text_of(fact))) and not RUIN_DENIED.search(text_of(fact)) and e.get("kind") not in WAY_KINDS
             row = {"room": here, "side": side, "kind": kind, "why": why, "gate": e.get("kind") in WAY_KINDS, "into": bool(into), "ruined": ruined,
@@ -1543,7 +1545,7 @@ def lay_side(P, world, e, row, g, ends, ground, ways, gate_model=None, ceded=())
             way = max(float(own[0].get("w") or 0.0) if own else 0.0, way_clear.CLEAR_WAY * k)
             wide = min(wide, way + 2.0 * (SLOT * k * (MODULE_OVERLAP - 1.0) / 2.0 + GATE_EDGE * k))
         at = min(max(at, lo + wide / 2.0), hi - wide / 2.0) if hi - lo > wide else (lo + hi) / 2.0
-        row["cut"] = gate_cut(row, kind, wide, k) if not gate_model else None
+        row["cut"] = None if gate_model or doors.fenced_inside(e) else gate_cut(row, kind, wide, k)
         spans = [(a, b) for a, b in ((lo, at - wide / 2.0), (at + wide / 2.0, hi)) if b - a > 0.05]
         if gate_model and gate_model.get("path"):
             X, Y = g.xy(at, off)
