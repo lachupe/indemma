@@ -234,3 +234,7 @@ The user, 2026-12-23, verbatim, relayed by Performance: 'Are we sure we know how
 ## Note 2026-12-23
 
 Specializations, read 2026-12-23 (storage topics/shaders-1221/specializations.md): no frame waits for them by design, no pause of 250 ms or more in the laptop's logs is theirs; 25 to 250 ms is open until frames.jsonl of the 13:46 start is read. Candidate clean-ups, need a pixel compare: lantern_spot outside Compatibility lights nothing but makes a one-spot version of every object near the character; fog switch at density 0. Open risk: the save of the whole pipeline cache under the drawing lock.
+
+## Note 2026-12-23
+
+Correction 2026-12-23: the laptop's frames.history.jsonl shows long frames beside specialization rises: 812-842 s rises 29, 52, 6, 78 with 7, 20, 12, 16 frames of 100 ms and more and draw p99 up to 265 ms; 732-772 s no rise and 5, 0, 1, 0, 1. Not a proof of cause: 712 s and 782 s rose by 39 and 57 with 2 and 1 such frames, and new places loaded at the same time.
