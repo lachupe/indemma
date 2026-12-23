@@ -6,7 +6,10 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "A run whose import got no slot is reported as not run"}
+topic_plan: "self"
+fast_check: "test_land_package.py"
+deep_check: "landing gate"
 ---
 
 # FIX.1459 — A Godot test whose own import gets no slot still shows as a red test
