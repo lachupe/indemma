@@ -12779,6 +12779,20 @@
 			"kit": "tevy-shrubs",
 			"item": 4,
 			"what": "flowering heather clump about 40 cm tall with dark green shoots and purple flower spikes"
+		},
+		"tevy_water_lily_pads": {
+			"path": "res://assets/props/tevy-plants/Tevy_Water_Lily_Pads.glb",
+			"lod": [
+				"res://assets/props/tevy-plants/Tevy_Water_Lily_Pads_LOD1.glb",
+				"res://assets/props/tevy-plants/Tevy_Water_Lily_Pads_LOD2.glb"
+			],
+			"width": 2.0353,
+			"depth": 1.9839,
+			"height": 0.0726,
+			"centre": true,
+			"kit": "tevy-plants",
+			"item": 1,
+			"what": "floating bed of white water lilies about 2 m across: round notched pads with open white flowers and closed buds"
 		}
 	}
 }

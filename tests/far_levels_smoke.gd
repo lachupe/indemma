@@ -8,6 +8,7 @@ func run() -> void:
 	check_levels_rule()
 	check_bias()
 	check_full_points()
+	check_level_size()
 	var checked: int = 0
 	var missing: Array[String] = []
 	for kit: String in DirAccess.get_directories_at("res://assets/wallkits"):
@@ -134,6 +135,16 @@ func check_levels_rule() -> void:
 	check(FarLevels.with_levels(made) == made, "a mesh with levels is kept as it is")
 	var small := BoxMesh.new()
 	check(FarLevels.with_levels(small) == small, "a light mesh (a box) is kept as it is")
+
+func check_level_size() -> void:
+	var long_side: float = 2.0
+	var flat: float = NatureMeshes.level_size(Vector3(long_side, long_side * 0.05, long_side * 0.5))
+	check(is_equal_approx(flat, long_side), "a flat plant's levels follow its longest side (%.3f of %.3f)" % [flat, long_side])
+	var turned: float = NatureMeshes.level_size(Vector3(long_side * 0.5, long_side * 0.05, long_side))
+	check(is_equal_approx(turned, long_side), "whichever way the long side lies (%.3f of %.3f)" % [turned, long_side])
+	for tall: Vector3 in [Vector3(1.0, 3.0, 1.0), Vector3(1.4, 1.0, 1.2)]:
+		var by_height: float = NatureMeshes.level_size(tall)
+		check(is_equal_approx(by_height, tall.y), "a standing plant's levels follow its height (%.3f of %.3f)" % [by_height, tall.y])
 
 func check_full_points() -> void:
 	var near: Array = []

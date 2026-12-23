@@ -88,8 +88,6 @@ const PIECES: Dictionary = {
 	"hammer": {"pack": "survival", "file": "tool-hammer", "width": 0.09, "height": 0.15},
 	"planks": {"pack": "survival", "file": "resource-planks", "width": 0.63, "height": 0.09},
 	"bucket": {"pack": "survival", "file": "bucket", "width": 0.14, "height": 0.19},
-	"lily_large": {"pack": "naturekit", "file": "lily_large", "width": 0.31, "height": 0.10, "base": -0.05},
-	"lily_small": {"pack": "naturekit", "file": "lily_small", "width": 0.22, "height": 0.04, "base": -0.05},
 	"corn": {"pack": "naturekit", "file": "crops_cornStageC", "width": 0.30, "height": 1.25, "base": -0.05},
 	"coffin": {"pack": "graveyard", "file": "coffin", "width": 0.84, "height": 0.33},
 	"hay_bale": {"pack": "graveyard", "file": "hay-bale", "width": 0.61, "height": 0.35, "base": 0.01},
