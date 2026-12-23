@@ -15,7 +15,7 @@ branch: "fix/1442-1446-client-1223"
 worktree: "strange-wright-b66be2"
 assignment: {"session": "862c21b6-ee0a-4aad-bbcc-c475b95e7ddd", "name": "fix-1534-drag", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "strange-wright-b66be2", "branch": "fix/1442-1446-client-1223", "started": "2026-12-23T16:24:41Z"}
 implementers: ["862c21b6-ee0a-4aad-bbcc-c475b95e7ddd", "fix-1534-drag"]
-review: {"reviewer": "Fresh Opus reviewer", "model": "opus", "day": "2026-12-23", "sha": "57b682268c0b", "verdict": "land", "check": ["compressed_file_smoke", "test_world_pack_twins.py"], "source": "storage/topics/stabilize-1223/review-1442-1446.md", "topic": {}, "recorded_by": "862c21b6-ee0a-4aad-bbcc-c475b95e7ddd"}
+review: {"reviewer": "Fresh Opus reviewer", "model": "opus", "day": "2026-12-23", "sha": "c9e9a715a46f", "verdict": "land", "check": ["compressed_file_smoke", "test_world_pack_twins.py"], "source": "storage/topics/stabilize-1223/review-1442-1446.md", "topic": {}, "recorded_by": "862c21b6-ee0a-4aad-bbcc-c475b95e7ddd"}
 ---
 
 # FIX.1446 — A damaged block of a compressed game file can be read as good data
@@ -59,6 +59,17 @@ Read time, medians of 5 summed over rooms, edges, layout, overlay, ways, surface
 - model: opus
 - day: 2026-12-23
 - sha: 57b682268c0b
+- verdict: land
+- check: compressed_file_smoke, test_world_pack_twins.py
+- source: storage/topics/stabilize-1223/review-1442-1446.md
+- recorded_by: 862c21b6-ee0a-4aad-bbcc-c475b95e7ddd
+
+## Independent review 2026-12-23 · c9e9a715a46f · Fresh Opus reviewer
+
+- reviewer: Fresh Opus reviewer
+- model: opus
+- day: 2026-12-23
+- sha: c9e9a715a46f
 - verdict: land
 - check: compressed_file_smoke, test_world_pack_twins.py
 - source: storage/topics/stabilize-1223/review-1442-1446.md
