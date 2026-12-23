@@ -68,6 +68,25 @@ class PerfTourTable(unittest.TestCase):
             self.assertEqual(perf_tour.add(args), 1)
         self.assertFalse(os.path.exists(self.table))
 
+    def through_the_script(self, text: str, read_after_play: int) -> int:
+        log = os.path.join(self.dir.name, "godot.log")
+        tour = os.path.join(self.dir.name, "tour.txt")
+        with open(log, "w") as file:
+            file.write("Godot Engine v4\n" + text + "MODELS_LATE late read_after_play=%d ready=true\nWARNING: noise\n" % read_after_play)
+        perf_tour.extract(SimpleNamespace(log=log, out=tour))
+        args = SimpleNamespace(run=tour, commit="c", machine="m", mode="gpu", preset="laptop", caches="warm",
+                               method="forward_plus", display="cage", table=self.table)
+        with redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            return perf_tour.add(args)
+
+    def test_a_late_model_read_in_the_log_is_refused_after_the_script_s_extract(self) -> None:
+        self.assertEqual(self.through_the_script(run_text("late", [20.0]), 2), 1)
+        self.assertFalse(os.path.exists(self.table))
+
+    def test_no_late_model_read_in_the_log_is_kept_after_the_script_s_extract(self) -> None:
+        self.assertEqual(self.through_the_script(run_text("late", [20.0]), 0), 0)
+        self.assertTrue(os.path.exists(self.table))
+
     def add_warm(self, label: str, warm: str, caches: str, method: str = "mobile") -> tuple[int, str]:
         path = os.path.join(self.dir.name, label + ".txt")
         with open(path, "w") as file:
