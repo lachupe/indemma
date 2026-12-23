@@ -4,7 +4,7 @@ import re
 import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SHADER = "src/runtime/world/shaders/terrain_floor.gdshaderinc"
+SHADERS = ("src/runtime/world/shaders/terrain_floor.gdshaderinc", "src/runtime/world/shaders/floor_where.gdshaderinc")
 SLOTS = "src/runtime/rooms/floor_slots.gd"
 DEFAULTED = {"seep", "groove"}
 
@@ -14,6 +14,10 @@ def read(path):
         return handle.read()
 
 
+def declared_uniforms():
+    return {name for path in SHADERS for name in re.findall(r"^uniform\s+\w+\s+(\w+)", read(path), re.M)}
+
+
 def names(source, constant):
     body = re.search(r"const %s: Array\[StringName\] = \[(.*?)\]" % constant, source, re.S).group(1)
     return set(re.findall(r'&"(\w+)"', body))
@@ -21,14 +25,14 @@ def names(source, constant):
 
 class FloorBinding(unittest.TestCase):
     def test_every_uniform_has_a_binder_and_every_binder_a_uniform(self):
-        declared = set(re.findall(r"^uniform\s+\w+\s+(\w+)", read(SHADER), re.M))
+        declared = declared_uniforms()
         slots = read(SLOTS)
         bound = names(slots, "BOUND") | names(slots, "PASSED")
         self.assertEqual(sorted(declared - bound - DEFAULTED), [])
         self.assertEqual(sorted(bound - declared), [])
 
     def test_fitted_facts_are_not_uniforms(self):
-        declared = set(re.findall(r"^uniform\s+\w+\s+(\w+)", read(SHADER), re.M))
+        declared = declared_uniforms()
         self.assertEqual(sorted(names(read(SLOTS), "FITTED") & declared), [])
 
 

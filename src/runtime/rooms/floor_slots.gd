@@ -7,6 +7,10 @@ const WHERE_FLAG: int = 1
 const SHADE_FLAG: int = 2
 const GROUNDS_FLAG: int = 4
 const LAND_SHARE_FLAG: int = 8
+const LAND_SHARE_B_FLAG: int = 16
+const WATER_TYPES: Array[int] = [4, 5, 6]
+const RIVER_TYPES: Array[int] = [4, 6]
+const UNDERWATER: int = 7
 const PAVING: int = 3
 const STREET_FLOOR_KINDS: Array[int] = [0, 4, 5, 6, 9]
 const DWARVEN_TILES: int = 2
@@ -23,7 +27,7 @@ const PASSED: Array[StringName] = [&"map_origin", &"room_scale", &"relief_in_uv2
 	&"culture_floor_level", &"floor_grain_on", &"gs_albedo_map", &"gs_normal_map", &"earth_sample", &"gravel_sample", &"stone_sample",
 	&"rock_sample", &"yard_sample"]
 const BOUND: Array[StringName] = [&"floor_look", &"floor_slope", &"floor_stain", &"floor_where", &"floor_shade", &"where_uv", &"shade_uv",
-	&"has_where", &"has_shade", &"where_roads", &"own_sloped", &"culture_on", &"slot_tile", &"slot_more", &"slot_base", &"slot_tint", &"slot_wet"]
+	&"has_where", &"has_shade", &"where_roads", &"own_sloped", &"water_floor", &"cut_channel", &"culture_on", &"slot_tile", &"slot_more", &"slot_base", &"slot_tint", &"slot_wet"]
 const FACTS_META: StringName = &"floor_facts"
 const DEFAULT_GROUND: Color = Color(0.32, 0.40, 0.23)
 
@@ -50,7 +54,21 @@ static func kind_material(kind: int, culture: int) -> String:
 static func is_street(terrain_type: int, floor_kind: int, culture_floor: int) -> bool:
 	return terrain_type == PAVING and (culture_floor != 0 or floor_kind in STREET_FLOOR_KINDS)
 
+static func bed_material(terrain_type: int, floor_kind: int) -> String:
+	var beds: Dictionary = TypedRead.dict(table(), "beds")
+	if terrain_type in RIVER_TYPES:
+		var own: String = TypedRead.text(TypedRead.dict(beds, "floor_kinds"), str(floor_kind), "")
+		if not own.is_empty():
+			return own
+	var found: String = TypedRead.text(TypedRead.dict(beds, "terrain_types"), str(terrain_type), "")
+	if found.is_empty():
+		push_error("FloorSlots: the table names no bed for terrain type %d" % terrain_type)
+		return "river_bed"
+	return found
+
 static func own_material(terrain_type: int, floor_kind: int, culture_floor: int) -> String:
+	if terrain_type in WATER_TYPES or terrain_type == UNDERWATER:
+		return bed_material(terrain_type, floor_kind)
 	if terrain_type != PAVING:
 		return kind_material(terrain_type, 0)
 	if culture_floor == DWARVEN_TILES:
@@ -137,10 +155,12 @@ static func uniforms(slots: Array[Dictionary]) -> Dictionary:
 	return result
 
 static func picture_inputs(picture: FloorPicture) -> Dictionary:
-	var result: Dictionary = {"has_where": false, "has_shade": false, "where_roads": true, "floor_where": null, "floor_shade": null}
+	var result: Dictionary = {"has_where": false, "has_shade": false, "where_roads": true, "floor_where": null, "floor_shade": null,
+		"cut_channel": 3}
 	if picture == null:
 		return result
 	result["where_roads"] = (picture.flags & GROUNDS_FLAG) == 0
+	result["cut_channel"] = 2 if (picture.flags & LAND_SHARE_B_FLAG) != 0 else 3
 	if (picture.flags & WHERE_FLAG) != 0 and picture.where != null:
 		result["floor_where"] = picture.where
 		result["where_uv"] = _uv(picture.where)
@@ -158,7 +178,9 @@ static func _uv(texture: Texture2D) -> Vector4:
 
 static func fitted(inputs: Dictionary, picture: FloorPicture) -> Dictionary:
 	var result: Dictionary = uniforms(slots_of(inputs, picture))
-	result["own_sloped"] = TypedRead.int_of(inputs, "terrain_type") <= 2
+	var terrain: int = TypedRead.int_of(inputs, "terrain_type")
+	result["own_sloped"] = terrain <= 2 or terrain in WATER_TYPES
+	result["water_floor"] = terrain in WATER_TYPES
 	result["culture_on"] = TypedRead.int_of(inputs, "terrain_type") == PAVING and TypedRead.int_of(inputs, "culture_floor") == CULTURE_PICTURE
 	return result
 

@@ -54,6 +54,18 @@ static func sheet_inputs(params: Dictionary, terrain_type: int, floor_kind: int)
 	inputs[&"foam_gain"] = PEAT_FOAM * (1.0 - peat) if terrain_type == SHALLOWS else 1.0
 	return inputs
 
+static func fit_sheet(material: ShaderMaterial, sheet: MeshInstance3D) -> void:
+	var picture: FloorPicture = material.get_meta(FloorPicture.KEPT, null) as FloorPicture
+	var seen: Dictionary = FloorSlots.picture_inputs(picture)
+	for name: StringName in [&"floor_where", &"where_uv", &"has_where"]:
+		if seen.has(name):
+			material.set_shader_parameter(name, seen[name])
+	sheet.visible = true
+
+static func apply_inputs(material: ShaderMaterial, inputs: Dictionary) -> void:
+	for name: Variant in inputs:
+		material.set_shader_parameter(StringName(name), inputs[name])
+
 static func bind_surface(node: MeshInstance3D, material: ShaderMaterial) -> ShaderMaterial:
 	material.shader = surface_shader()
 	material.set_shader_parameter(&"wave_tile", WAVES)

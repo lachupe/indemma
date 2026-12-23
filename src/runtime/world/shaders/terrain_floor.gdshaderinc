@@ -1,6 +1,7 @@
 #include "res://src/shared/world/shaders/colour_space.gdshaderinc"
 #include "res://src/shared/world/shaders/slope_light.gdshaderinc"
 #include "res://src/shared/world/shaders/ground_cover.gdshaderinc"
+#include "res://src/runtime/world/shaders/floor_where.gdshaderinc"
 
 global uniform bool ground_fine;
 global uniform vec3 water_sky;
@@ -11,16 +12,15 @@ uniform sampler2DArray floor_look : filter_linear_mipmap_anisotropic, repeat_ena
 uniform sampler2DArray floor_slope : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2DArray floor_stain : filter_linear_mipmap, repeat_enable;
 uniform sampler2D floor_shade : filter_linear_mipmap, repeat_disable;
-uniform sampler2D floor_where : filter_linear_mipmap, repeat_disable;
 uniform vec4 slot_tile[4];
 uniform vec4 slot_more[4];
 uniform vec4 slot_base[4];
 uniform vec4 slot_tint[4];
 uniform vec4 slot_wet[4];
 uniform vec4 shade_uv = vec4(0.0625, 0.0625, 0.5, 0.5);
-uniform vec4 where_uv = vec4(0.0625, 0.0625, 0.5, 0.5);
 uniform bool has_shade = false;
-uniform bool has_where = false;
+uniform bool water_floor = false;
+uniform int cut_channel = 3;
 uniform bool where_roads = true;
 uniform float seep = 1.5;
 uniform float groove = 0.35;
@@ -211,12 +211,13 @@ void fragment() {
 	vec2 p = map_origin + real;
 	vec2 dx = dFdx(p);
 	vec2 dy = dFdy(p);
-	vec4 where = has_where ? texture(floor_where, local_point * where_uv.xy + where_uv.zw) : vec4(0.0);
+	vec4 where = where_at(local_point);
 #ifdef FLOOR_CUT
-	if (has_where && where.a < 0.5) {
+	if (has_where && where[cut_channel] < 0.5) {
 		discard;
 	}
 #endif
+	float open_water = water_floor ? (has_where ? smoothstep(-0.25, 0.15, where.a * 10.0 - 2.0) : 1.0) : 0.0;
 	vec3 eye = CAMERA_POSITION_WORLD - (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	float far = length(eye);
 	float near = ground_fine ? 1.0 - smoothstep(FINE_REACH * 0.6, FINE_REACH, far) : 0.0;
@@ -266,10 +267,10 @@ void fragment() {
 		albedo = mix(albedo, vec3(0.32, 0.265, 0.19), silt) * mix(vec3(1.0), vec3(0.76, 0.78, 0.73), grime * 0.65);
 	}
 
-	float snow = cover.x;
+	float snow = cover.x * mix(1.0, smoothstep(0.7, 0.95, cover.z), open_water);
 	float frost = cover.y;
 	float ice = cover.z;
-	float wet = cover.w;
+	float wet = cover.w * (1.0 - open_water);
 	float crowns = smoothstep(0.62, 0.94, stone_height);
 	float polish = crowns * wetting.z;
 	float roughness = mix(0.95, 0.67 - 0.19 * polish, crowns);
@@ -333,7 +334,7 @@ void fragment() {
 		floor_picture(p + shift, dx, dy, chosen, tile, min(total, 1.0), albedo, grain_slope);
 	}
 #endif
-	albedo = lay_cover(albedo, p, snow, frost, wet, 0.0, road, puddle, lying);
+	albedo = lay_cover(albedo, p, snow, frost, wet, open_water, road, puddle, lying);
 	if (wet > 0.001) {
 		float hollow = (1.0 - smoothstep(0.32, 0.68, stone_height)) * wetting.w;
 		puddle = clamp(puddle + hollow * smoothstep(0.35, 0.85, wet) * smoothstep(0.32, 0.65, cover_noise_at(p * 0.42 + vec2(5.3, 13.7))) * 0.38, 0.0, 1.0);
@@ -344,7 +345,7 @@ void fragment() {
 		specular = mix(mix(specular, wet_specular, wet), 0.72, water);
 	}
 	if (ice > 0.001) {
-		albedo = mix(albedo, cover_ice(p, ice), cover_icing(ice) * rut);
+		albedo = mix(albedo, cover_ice(p, ice), cover_icing(ice) * max(rut, open_water));
 	}
 	if (frost > 0.001) {
 		roughness = mix(roughness, 0.7, frost * 0.5);

@@ -51,7 +51,6 @@ func colour_checks() -> void:
 
 func shader_checks() -> void:
 	var water: String = source("res://src/shared/world/shaders/water.gdshaderinc")
-	var body: String = source("res://src/runtime/world/shaders/terrain_body.gdshaderinc")
 	var world: String = source("res://src/shared/world/shaders/world_terrain_body.gdshaderinc")
 	var land: String = source("res://src/shared/world/shaders/land_vertex.gdshaderinc")
 	var sheet: String = source("res://src/runtime/world/shaders/water_surface_body.gdshaderinc")
@@ -59,8 +58,7 @@ func shader_checks() -> void:
 	var cap: Color = vec3_of(water, "const vec3 SEA_CAP = vec3(")
 	check(cap.get_luminance() > GroundKinds.SEA_COLOUR.get_luminance() and cap.b >= cap.g and cap.g >= cap.r,
 			"the caps are paler than the sea and of its blue: %s" % cap)
-	var defaults: Array = [[body, "uniform vec3 sea_color : source_color = vec3(", GroundKinds.SEA_COLOUR, "terrain_body's sea_color"],
-		[sheet, "uniform vec3 sea_color : source_color = vec3(", GroundKinds.SEA_COLOUR, "water_surface's sea_color"],
+	var defaults: Array = [[sheet, "uniform vec3 sea_color : source_color = vec3(", GroundKinds.SEA_COLOUR, "water_surface's sea_color"],
 		[world, "uniform vec3 deep_sea_color : source_color = vec3(", GroundKinds.DEEP_SEA_COLOUR, "world_terrain's deep_sea_color"],
 		[surround, "uniform vec3 sea_color : source_color = vec3(", GroundKinds.DEEP_SEA_COLOUR, "sea_surround's sea_color"],
 		[land, "uniform vec3 water_color : source_color = vec3(", OLD_SEA, "world_terrain's water_color (the marsh's)"]]

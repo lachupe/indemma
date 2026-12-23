@@ -1,5 +1,5 @@
 # tier: fast
-# guards: tools/floor_tiles.py data/render/floor_tiles.json assets/floors/* tests/floor_tiles_glsl.json src/runtime/world/shaders/terrain_body.gdshaderinc src/shared/world/shaders/road_stones.gdshaderinc src/runtime/world/shaders/loose_stones.gdshaderinc
+# guards: tools/floor_tiles.py data/render/floor_tiles.json assets/floors/* tests/floor_tiles_glsl.json src/shared/world/shaders/road_stones.gdshaderinc src/runtime/world/shaders/loose_stones.gdshaderinc
 """The floors' prepared materials (PERF.214 W1, tools/floor_tiles.py): the committed pictures are what the tool builds, each tile repeats
 exactly, the tool's formulas give the values the shader's GLSL gives (tests/floor_tiles_glsl.json, drawn from the shader's own text
 on a GPU driver) and its constants are the shader's.
@@ -18,7 +18,6 @@ sys.path.insert(0, ROOT)
 import floor_tiles  # noqa: E402
 import numpy as np  # noqa: E402
 
-BODY = "src/runtime/world/shaders/terrain_body.gdshaderinc"
 STONES = "src/shared/world/shaders/road_stones.gdshaderinc"
 
 
@@ -116,15 +115,12 @@ class Glsl(unittest.TestCase):
 
 class Constants(unittest.TestCase):
     def test_the_street_stones_constants_are_the_shaders(self):
-        stones, body = read(STONES), read(BODY)
+        stones = read(STONES)
         self.assertEqual(constant(stones, "STREET_FLAG_RATIO"), [floor_tiles.STREET_FLAG_RATIO])
         self.assertEqual(constant(stones, "STREET_STONE_WEAR"), list(floor_tiles.STREET_WEAR))
-        self.assertEqual(constant(body, "TILE_WEAR"), list(floor_tiles.TILE_WEAR))
-        self.assertEqual(constant(body, "BROKEN_WEAR"), list(floor_tiles.BROKEN_WEAR))
         self.assertEqual(constant(read("src/shared/world/shaders/slope_light.gdshaderinc"), "SLOPE_LIGHT_FROM"), list(floor_tiles.SLOPE_LIGHT_FROM))
         self.assertEqual(floor_tiles.MATERIALS["street_flags"]["base"], tuple(constant(stones, "STREET_FLAGS_SRGB")))
         self.assertEqual(floor_tiles.MATERIALS["setts"]["base"], tuple(constant(stones, "STREET_SETTS_SRGB")))
-        self.assertEqual(floor_tiles.MATERIALS["flags"]["base"], tuple(constant(body, "FLAG_COLOUR")))
 
     def test_the_stone_sizes_and_depths_are_the_shaders(self):
         stones = read(STONES)

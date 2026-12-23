@@ -274,7 +274,7 @@ func floor_facts(view: MapRoomView) -> Dictionary:
 	check((material == null) == undrawn, "%s: the floor has a material exactly when it is drawn" % view.id)
 	if material != null:
 		for key: Variant in view.floor_inputs:
-			if RoomAttach.is_land_floor(material.shader) and not StringName(str(key)) in FloorSlots.PASSED:
+			if not StringName(str(key)) in FloorSlots.PASSED:
 				continue
 			check(material.get_shader_parameter(StringName(str(key))) == view.floor_inputs[key], "%s: the material's %s equals the floor's facts" % [view.id, key])
 	return record
