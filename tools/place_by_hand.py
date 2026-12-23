@@ -595,16 +595,23 @@ def named(value, found):
     return found
 
 
+def probed(command):
+    done = subprocess.run(command, cwd=ROOT, capture_output=True, text=True)
+    if done.returncode == 75:
+        print("NO SLOT for place_by_hand_probe (neither pass nor failure; run it again): %s" % done.stderr[-2000:], file=sys.stderr)
+        sys.exit(75)
+    if done.returncode != 0:
+        sys.exit("place_by_hand_probe failed: %s" % done.stderr[-2000:])
+    return json.loads(done.stdout)
+
+
 def stable_keys(ids):
     """{map id: the key the overlay files name it by} (tools/place_by_hand_probe.gd)."""
     if not ids:
         return {}
     command = ["nice", "-n", store_paths.nice(), os.path.join(ROOT, "run.sh"), "--headless", "--no-header", "--script",
                "tools/place_by_hand_probe.gd", "--", "--map=" + MAP, "--keys"] + sorted(ids, key=int)
-    done = subprocess.run(command, cwd=ROOT, capture_output=True, text=True)
-    if done.returncode != 0:
-        sys.exit("place_by_hand_probe failed: %s" % done.stderr[-2000:])
-    return json.loads(done.stdout)
+    return probed(command)
 
 
 def keyed(value, keys):
@@ -918,10 +925,7 @@ def probe(ids):
     """The layout of the shipped layers for these rooms (tools/place_by_hand_probe.gd --probe)."""
     command = ["nice", "-n", store_paths.nice(), os.path.join(ROOT, "run.sh"), "--headless", "--no-header", "--script",
                "tools/place_by_hand_probe.gd", "--", "--map=" + MAP, "--probe"] + sorted(ids, key=int)
-    done = subprocess.run(command, cwd=ROOT, capture_output=True, text=True)
-    if done.returncode != 0:
-        sys.exit("place_by_hand_probe failed: %s" % done.stderr[-2000:])
-    return json.loads(done.stdout)
+    return probed(command)
 
 
 def room_id(value):

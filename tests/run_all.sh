@@ -379,7 +379,7 @@ if (( python )); then
     tools/py_tests.sh "$out/python" "${selected[@]}" > "$out/python/runner.log" 2>&1; code=$?
     cp "$out/python/python.log" "$out/python_unittests.log" 2>/dev/null
     cat "$out/python/runner.log" >> "$out/python_unittests.log" 2>/dev/null
-    echo "python_unittests $code $(( $(date +%s) - started ))s" >> "$out/results.txt" ) &
+    echo "python_unittests $code $(( $(date +%s) - started ))s$( (( code != 75 )) || echo ' NOSLOT')" >> "$out/results.txt" ) &
   python_pid=$!
 fi
 schedule_bad=0

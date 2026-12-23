@@ -475,6 +475,19 @@ class Gate(Scratch):
         times = (self.repo / ".git/python-durations").read_text().split()
         self.assertIn("test_two.py", times, "the run's times are kept for the next one's order")
 
+    def test_a_python_module_that_got_no_slot_is_neither_passed_nor_failed(self):
+        (self.repo / "tests/test_waits.py").write_text(
+            "# runs: godot\nimport unittest\nfrom tools.python_test_timeout import NoSlot\nclass T(unittest.TestCase):\n"
+            "    def test_it(self):\n        raise NoSlot('none came')\n")
+        shutil.copy2(REAL / "tools/python_test_timeout.py", self.repo / "tools/python_test_timeout.py")
+        code, said = self.gate("--landing")
+        self.assertEqual(code, 75, said)
+        self.assertIn("NO SLOT for test_waits", said)
+        self.assertNotIn("modules passed", said)
+        done, results = self.run_all("python_unittests")
+        self.assertEqual(done.returncode, 75, done.stdout + done.stderr)
+        self.assertIn("NOSLOT", results["python_unittests"])
+
     def test_a_malformed_gate_list_fails_the_gate(self):
         (self.repo / "tests/quick_tests.txt").write_text("test_bad.py unknown_scope\n")
         code, said = self.gate()

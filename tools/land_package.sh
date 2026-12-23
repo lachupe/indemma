@@ -559,7 +559,7 @@ phase_preflight() {
   if grep -qE '^preflight: (WARN: )?REHEARSAL ' "$log_dir/preflight.log"; then
     say "coordinator: package $name: $(grep -m 1 -E '^preflight: (WARN: )?REHEARSAL ' "$log_dir/preflight.log" | sed 's/^preflight: //')"
   fi
-  (( code == 0 )) || fail "preflight (preflight.log)"
+  (( code == 0 )) || fail_or_no_slot "$code" "preflight (preflight.log)"
 }
 phase_bands() {
   (( ! resume )) && [[ -f bake/tools/band_dry_run.py ]] && ! git diff --quiet "$base" HEAD -- data/count_bands.json || return 0

@@ -29,7 +29,7 @@
 #      red. Where it cannot run (no bwrap) the last line says "REHEARSAL NOT RUN (why)". A tree that passed before runs nothing. A stopped
 #      preflight stops it.
 # --dry-run prints what it would run and runs nothing. Logs in DIR (default $TMPDIR/indemma-preflight-PID); the last line says PASSED or
-# FAILED and the folder. Exit 0 passed, 1 failed, 5 usage.
+# FAILED and the folder. Exit 0 passed, 1 failed, 5 usage, 75 no slot (neither pass nor failure; a red beside it wins).
 set -uo pipefail
 cd "$(dirname "$0")/.."
 source tools/machine.sh   # NICE, SCRATCH (TMPDIR), PYTHON_JOBS
@@ -63,7 +63,7 @@ if (( dry )); then
 fi
 out="${out:-$TMPDIR/indemma-preflight-$$}"
 mkdir -p "$out" || exit 5
-status=0
+status=0 specs_code=0 noslot=()
 tools/py_tests.sh "$out/python" "${modules[@]}" > "$out/python-runner.log" 2>&1 &
 python_pid=$!
 sides_pid="" rehearsal_pid=""
@@ -97,8 +97,14 @@ fi
 if (( ${#specs[@]} )); then
   rm -f "$out"/check-*.log
   python3 tools/place_by_hand.py check "${specs[@]}" "--logs=$out" > "$out/specs-check.log" 2>&1
+  specs_code=$?
+fi
+if (( specs_code == 75 )); then
+  noslot+=("place_by_hand check")
+  echo "preflight: NO SLOT: the place_by_hand check got none, the specs are not checked ($out/specs-check.log)"
 fi
 for s in "${specs[@]+"${specs[@]}"}"; do
+  (( specs_code != 75 )) || break
   log="$out/check-$(basename "$s" .json).log"
   [[ -f "$log" ]] || log="$out/specs-check.log"
   if ! grep -qE '^stale, lost and clashing lines(,| and) exits that do not meet' "$log"; then
@@ -159,7 +165,14 @@ else
   echo "preflight: FAILED: the rehearsal bake ($out/rehearsal.log):"
   rehearsal_lines
 fi
-if wait "$python_pid"; then
+python_code=0
+wait "$python_pid" || python_code=$?
+if [[ -s "$out/python/noslot.txt" ]]; then
+  noslot+=("python")
+  echo "preflight: NO SLOT: python ($(sed 's/\.py$//' "$out/python/noslot.txt" | paste -sd ' ')); the logs are in $out/python"
+fi
+if (( python_code == 75 )); then :
+elif (( python_code == 0 )); then
   echo "preflight: python: ${#modules[@]} modules passed ($(tail -n 1 "$out/python-runner.log" | sed 's/^py_tests.sh: //'))"
 else
   status=1
@@ -171,5 +184,9 @@ else
 fi
 wall=$(( $(date +%s) - began ))
 notice="${sides_not_run:+; SIDES PROBE NOT RUN ($sides_not_run)}${sides_layout:+; sides: $sides_layout}${rehearsal_said:+; $rehearsal_said}"
+if (( status == 0 && ${#noslot[@]} )); then
+  echo "preflight: NO SLOT in $wall s (neither pass nor failure; run it again)$notice; logs in $out"
+  exit 75
+fi
 if (( status == 0 )); then echo "preflight: PASSED in $wall s$notice; logs in $out"; else echo "preflight: FAILED in $wall s$notice; logs in $out"; fi
 exit "$status"

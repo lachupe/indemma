@@ -25,7 +25,7 @@ STUBS = {
     "tools/godot_slot.sh": ('#!/usr/bin/env bash\nif [[ "$1" == --refusal=* ]]; then printf "tests/x.gd\\tit needs 7.5 GB, 5.8 available\\n"; exit; fi\n'
                             'exec "$@"\n'),
     "run.sh": '#!/usr/bin/env bash\n[[ " $* " != *" run "* ]] || echo found >> "$CALLS"\necho "found: 0 flagged entries"\nexit "${STUB_FOUND:-0}"\n',
-    "tools/preflight.sh": STEP.format(name="preflight", body='printf "%s\\n" "$@" > "$STUB_PREFLIGHT_ARGS"\n[[ ! -e "$STUB_PREFLIGHT_RED" ]]'),
+    "tools/preflight.sh": STEP.format(name="preflight", body='printf "%s\\n" "$@" > "$STUB_PREFLIGHT_ARGS"\n[[ -z "${STUB_PREFLIGHT:-}" ]] || exit "$STUB_PREFLIGHT"\n[[ ! -e "$STUB_PREFLIGHT_RED" ]]'),
     "tools/land.sh": STEP.format(name="land", body='[[ -z "${STUB_LAND:-}" ]] || exit "$STUB_LAND"\n[[ ! -e "$STUB_LAND_RED" ]]'),
     "tools/publish_pending.sh": STEP.format(name="publish", body='echo "publish: nothing to send"'),
     "tools/worktree_setup.sh": "#!/usr/bin/env bash\n",
@@ -218,8 +218,8 @@ class LandPackage(unittest.TestCase):
         steps = (self.storage / "packages/pkg/steps.log").read_text()
         self.assertEqual(steps.count("RESUME at "), 1, "the hand-over to the merged tree's tool is no new attempt")
 
-    def test_no_slot_in_the_import_the_found_run_or_the_landing_is_no_failure_and_a_resume_lands(self):
-        for n, (stub, phase) in enumerate((("STUB_SYNC", "sync"), ("STUB_FOUND", "found"), ("STUB_LAND", "land"))):
+    def test_no_slot_in_the_import_the_found_run_the_preflight_or_the_landing_is_no_failure_and_a_resume_lands(self):
+        for n, (stub, phase) in enumerate((("STUB_SYNC", "sync"), ("STUB_FOUND", "found"), ("STUB_PREFLIGHT", "preflight"), ("STUB_LAND", "land"))):
             with self.subTest(phase=phase):
                 branch, pkg = f"feat/n{n}", f"pkg{n}"
                 self.branch(branch, **{f"data/overlays/n{n}.json": "{}\n"})
