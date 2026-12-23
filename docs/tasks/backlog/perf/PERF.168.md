@@ -228,3 +228,16 @@ The user: 'This was not only ram work, you said packed tables allow faster acces
 - remaining: Needs a bake (step 8m) and the landing gate; topic lines (six tips, Mobile East of Bree walk, hand check) are outside this slice; map.var carries no rules version (manual rerun of 8m after a parser or door-rule change, a bake reruns it); the _far_held fix has no deterministic test
 - source: <storage>/perf/world-store-1221/perf168/review-land.md
 - recorded_by: worker-reviewer-PERF.168-13ce6eb1
+
+## Independent review 2026-12-23 · dccc058010d7 · sonnet-reviewer
+
+- reviewer: sonnet-reviewer
+- model: sonnet
+- day: 2026-12-23
+- sha: dccc058010d7
+- verdict: land
+- check: room_table_smoke, room_table_parts_smoke, test_map_table.py, test_room_table_readers.py
+- measured: map stage 497/525 to 378/348 ms and load peak 400 to 75 MB against main 89cca6448a
+- remaining: Needs a bake (step 8m) and the landing gate; topic lines (six tips, Mobile East of Bree walk, hand check) are outside this slice; map.var carries no rules version (manual rerun of 8m after a parser or door-rule change, a bake reruns it); the _far_held fix has no deterministic test
+- source: <storage>/perf/world-store-1221/perf168/review-land.md
+- recorded_by: worker-reviewer-PERF.168-13ce6eb1
