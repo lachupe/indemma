@@ -87,3 +87,7 @@ Send Vegetation one message (they add the lily line on their branch if this land
 ## The user's first look, 2026-12-23
 
 The user, on the before/after pairs 8778 and 6552 sent by the Vegetation session with the caption 'The oaks are still too bright and yellow': 'Much better! Thanks!' Read as: the direction is right. Not yet answered: match the source pictures or stay more muted; final values not seen. A trial with the broad oak's light at 0.72 (was 0.9) is being photographed (shots/plants2-1223). Source picture's mean oak leaf 89 94 53; in game about 146 145 76.
+
+## Second round of pictures, 2026-12-23
+
+Broad oak at light 0.72 fits (shots/plants-pairs/117711-darker-oak.png, 6552-darker-oak.png). New fault, blocks landing: in 116267 (deep Mirkwood) the big side crowns and some undergrowth ignore the region and glow yellow-lime beside the dark green room trees (shots/plants-pairs/116267-mirkwood.png). Being fixed on the same branch, so region lean is no longer left for later. 8778 is the Northern Anduin Vale, not Mirkwood; use 116267.
