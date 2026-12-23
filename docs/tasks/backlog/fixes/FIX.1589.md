@@ -6,7 +6,10 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "Pictures of 96472 and 37879 after a bake show level floors, a straight ramp in the lower room and no slit under the walls"}
+topic_plan: "self"
+fast_check: "tests/test_built_floor.py"
+deep_check: "built_floor_smoke, terrain_smoke, drawn_height_smoke, native_bands_smoke"
 ---
 
 # FIX.1589 — Built floors bend like rubber: a hall's or paved road's tiled floor swings up and down in waves between rooms of different height (Moria 96472)
