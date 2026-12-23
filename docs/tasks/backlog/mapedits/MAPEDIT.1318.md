@@ -147,3 +147,7 @@ It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixe
 ## Status 2026-12-23
 
 Looked into today; it waits on FIX.793 (one course per closed stretch). north closed numenorean; FIX.793 is open
+
+## Aligned with House kit 2026-12-24
+
+House kit takes this (Fornost 3907). claude/me-793-walls-0939a7 does not change it.
