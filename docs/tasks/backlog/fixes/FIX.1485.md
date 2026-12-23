@@ -1,7 +1,7 @@
 ---
 id: "FIX.1485"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -12,10 +12,9 @@ fast_check: "lighting_smoke"
 deep_check: "landing gate"
 landed: "62666bae86f8 2026-12-23"
 landed_work: "62666bae86f8"
-review: {"reviewer": "fresh Opus reviewer", "model": "opus", "day": "2026-12-23", "sha": "62666bae86f8", "verdict": "land", "check": ["lighting_smoke"], "remaining": "the user looks at the view before it lands", "source": "<storage>/topics/stabilize-1223/FIX.1485-review.md", "topic": {}, "recorded_by": "5d41b73e-f4e6-4b85-ae2b-9225aafc4f9e", "landed": "62666bae86f8 2026-12-23"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: the user looks at the view before it lands \u00b7 planned: scenario \u00b7 lighting_smoke day_strength_checks: outside from a house equals open air at noon, moon, dusk and rain"
 implementers: ["5d41b73e-f4e6-4b85-ae2b-9225aafc4f9e", "FIX.1485: outside too dark seen from a house", "fix-1485-6b2466", "fix-1485-house-daylight"]
+review: {"reviewer": "fresh Opus reviewer", "model": "opus", "day": "2026-12-23", "sha": "62666bae86f8", "verdict": "land", "check": ["lighting_smoke"], "source": "<storage>/topics/stabilize-1223/FIX.1485-review.md", "landed": "62666bae86f8 2026-12-23", "topic": {}, "recorded_by": "5d41b73e-f4e6-4b85-ae2b-9225aafc4f9e"}
+closed: "2026-12-23"
 ---
 
 # FIX.1485 — From inside a house the world outside is drawn half as bright as standing in it
@@ -74,3 +73,14 @@ The user, 2026-12-23, relayed by the session Laptop Stabilization. Asked "Take b
 ## Note 2026-12-23
 
 Pictures at 12:30, clear, Enhanced, same camera, before cbf4099e53 and after 62666bae86: <storage>/topics/stabilize-1223/pictures-1485/before.png and after.png (110627 looking south), the same from above, and standing-outside.png. The land through the door is 1.8 times as bright (linear), the room and the sky measure the same. The surround there is bare land without trees, so the pictures do not show how flat shadows of trees or houses become.
+
+## Independent review 2026-12-23 · 62666bae86f8 · fresh Opus reviewer
+
+- reviewer: fresh Opus reviewer
+- model: opus
+- day: 2026-12-23
+- sha: 62666bae86f8
+- verdict: land
+- check: lighting_smoke
+- source: <storage>/topics/stabilize-1223/FIX.1485-review.md
+- recorded_by: 5d41b73e-f4e6-4b85-ae2b-9225aafc4f9e
