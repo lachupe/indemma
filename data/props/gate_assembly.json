@@ -23,6 +23,20 @@
    "corners": "outer",
    "parts": {"arch": {"piece": "hg1223_forlond_arch", "position": [0.0, 0.0, 0.0]}},
    "leaves": {"piece": "hg1223_forlond_leaf", "offset": [1.025, 0.0, 0.0], "left": {"hinge": [-2.0, 0.0, 0.0], "axis": [0.0, 1.0, 0.0], "stretch": [1.0, 1.0, 1.0]}, "right": {"hinge": [2.0, 0.0, -0.01], "axis": [0.0, -1.0, 0.0], "stretch": [-1.0, 1.0, 1.0]}}
+  },
+  "bree-east": {
+   "opening": {"width": 4.4, "height": 4.5},
+   "wall": {"piece": "bree_wall", "length": 4.0, "handed": "alternate"},
+   "tower": {"piece": "bree_wall_pier"},
+   "corners": "outer",
+   "parts": {"arch": {"piece": "bree_wall_gate", "position": [0.0, 0.0, 0.0]}},
+   "leaves": {"piece": "bree_iron_leaf", "offset": [1.05, 0.0, 0.0], "left": {"hinge": [-2.15, 0.0, 0.0], "axis": [0.0, 1.0, 0.0], "stretch": [1.0, 1.0, 1.0]}, "right": {"hinge": [2.15, 0.0, 0.0], "axis": [0.0, -1.0, 0.0], "stretch": [-1.0, 1.0, 1.0]}}
+  },
+  "bree-west": {
+   "opening": {"width": 5.56, "height": 4.9},
+   "wall": {"piece": "fg1223_palisade", "length": 7.9305, "handed": "plain"},
+   "parts": {"frame": {"piece": "fg1223_frame", "position": [0.0, 0.0, 0.3]}, "post_left": {"piece": "bree_timber_post", "position": [-3.85, 0.0, 0.0]}, "post_right": {"piece": "bree_timber_post", "position": [3.85, 0.0, 0.0]}},
+   "leaves": {"piece": "fg1223_leaf", "offset": [1.308, 0.0, 0.0], "left": {"hinge": [-2.698, 0.0, 0.3], "axis": [0.0, 1.0, 0.0], "stretch": [1.0, 1.0, 1.0]}, "right": {"hinge": [2.698, 0.0, 0.3], "axis": [0.0, -1.0, 0.0], "stretch": [-1.0, 1.0, 1.0]}}
   }
  }
 }

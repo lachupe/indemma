@@ -24,6 +24,7 @@ HEDGE_LONG, HEDGE_LAP = 4.0, 0.12
 HEDGE_HIGH, HEDGE_HALF = 5.0, 1.7
 SKIN = ((0.72, 1.12), (1.3, 1.42), (1.9, 1.6), (2.6, 1.7), (3.3, 1.66), (4.0, 1.56), (4.55, 1.34), (4.88, 0.95), (5.0, 0.42))
 SKIN_ROWS = 21
+LEAF_OUT, LEAF_TOP = 1.95, 5.3
 LEAF = ((0.0, 0.0), (0.16, 0.2), (0.4, 0.29), (0.68, 0.22), (0.88, 0.09), (1.0, 0.0))
 GREENS = ((0.36, 0.44, 0.2), (0.3, 0.385, 0.17), (0.42, 0.47, 0.23), (0.25, 0.335, 0.155), (0.47, 0.475, 0.25))
 DRY = (0.45, 0.36, 0.2)
@@ -300,7 +301,7 @@ class Hedge(Shape):
         self.waves = [(self.rng.uniform(0.7, 2.3), self.rng.uniform(0.6, 1.9), self.rng.uniform(0, math.tau), self.rng.uniform(0.06, 0.13)) for _ in range(5)]
         self.top = [self.rng.uniform(-0.16, 0.2) for _ in range(3)]
         self.skin()
-        self.sprays(170)
+        self.sprays(210)
         self.core()
         self.stems()
 
@@ -372,6 +373,8 @@ class Hedge(Shape):
             cell = rng.randrange(4)
             u, v = cell / 4, 0.25
             corners = [base - side * size / 2, base + side * size / 2, base + side * size / 2 + aim * size, base - side * size / 2 + aim * size]
+            if any(abs(c[0]) > HEDGE_LONG / 2 + HEDGE_LAP / 2 or abs(c[2]) > LEAF_OUT or c[1] > LEAF_TOP for c in corners):
+                continue
             soft = out * 0.8 + np.array((0.0, 0.25, 0.0))
             soft /= np.linalg.norm(soft)
             self.face(corners, [(u + 0.004, v + 0.004), (u + 0.246, v + 0.004), (u + 0.246, v + 0.246), (u + 0.004, v + 0.246)], [soft] * 4)

@@ -52,9 +52,11 @@ import zlib
 from collections import Counter, namedtuple
 
 from bake.coarse_plan import plan_world as pw
+from bake.inputs import town_hedge
 from bake.inputs.curtain_spec import WALL_KITS
 from bake.room_rules import wall_kits
 from bake.shared.grid import CELL_UNITS as CELL
+from bake.side_pieces import hedge_ring
 from bake.side_pieces import side_kits as sk
 from bake.sockets import curtain_walls, gem_layout
 
@@ -372,7 +374,7 @@ def assembly_files():
     global _ASSEMBLY_FILES
     if _ASSEMBLY_FILES is None:
         from bake.inputs import gate_assembly
-        _ASSEMBLY_FILES = gate_assembly.files()
+        _ASSEMBLY_FILES = gate_assembly.files() + town_hedge.files()
     return _ASSEMBLY_FILES
 
 
@@ -633,22 +635,27 @@ def course_way_edges(world, edges):
 def course_open_ground(world, e):
     from bake.inputs import ring_course
     courses = course_places(world)
-    if not courses or e.get("kind") not in NO_EXIT or e.get("b"):
+    if not courses or e.get("kind") not in NO_EXIT:
         return False
     room = (world.get("rooms") or {}).get(e.get("a"))
     ring = world.get("ring") or {}
     if room is None or e.get("dir_a") not in pw.SIDES or not course_storey(world, e.get("a")):
         return False
-    if (e.get("kit_a") or {}).get("roofed") or room.get("sky") == "roofed":
+    if (e.get("kit_a") or {}).get("roofed") or room.get("sky") == "roofed" or e.get("b") and ((e.get("kit_b") or {}).get("roofed") or room_roofed(world, e["b"])):
         return False
     frame = (ring.get("frame") or {}).get(e.get("a"))
     if any(on_segments(world, e, ring_course.segments_beyond(course, frame)) for own in courses.values() for course in own):
         return True
-    own = courses.get((ring.get("town") or {}).get(e.get("a")))
+    if hedge_ring.closes(world, e):
+        return True
+    town = ring.get("town") or {}
+    own = courses.get(town.get(e.get("a"))) or courses.get(town.get(e.get("b"))) or courses.get(frame)
     if not own:
         return False
     if any(on_segments(world, e, ring_course.wall_segments(course)) for course in own if ring_course.is_open(course)):
         return True
+    if e.get("b") or not courses.get(town.get(e.get("a"))):
+        return False
     st = stretch_lattice(world, e)
     if st is None:
         return False
@@ -776,11 +783,11 @@ def gate_parts(P, g, at, out, assembly, foot):
     return ps
 
 
-def parts_apart(P, world, space, g, laid, assembly, room):
+def parts_apart(P, world, space, g, laid, assembly, rooms):
     for part, p in zip(assembly.parts, laid, strict=True):
         wide, _, deep = box_size(part.file)
         half = (abs(g.dx) * wide / 2.0 + abs(g.nx) * deep / 2.0, abs(g.dy) * wide / 2.0 + abs(g.ny) * deep / 2.0)
-        for other in sorted(set(world["rooms"]) - {room}):
+        for other in sorted(set(world["rooms"]) - rooms):
             if not course_storey(world, other):
                 continue
             x0, y0, x1, y1 = room_rect(world, other)
@@ -1107,7 +1114,7 @@ def lay_course_ring(P, world, edges, ground, index, counts):
                            "cut": {"width": assembly.width, "height": assembly.height, "shape": "open"},
                            "cover_wall": gate_cover(space, assembly, ring_wall, e["key"], own_foot) if sought else None, "hung": hung_gate(assembly, own_foot)}
                     gate_ps = gate_parts(P, run_geo, at, outward, assembly, land_foot)
-                    parts_apart(P, world, space, run_geo, gate_ps, assembly, edge_room)
+                    parts_apart(P, world, space, run_geo, gate_ps, assembly, {e.get("a"), e.get("b")})
                     gates.append({"edge": e["key"], "row": row, "at": at, "pieces": gate_ps})
                     continue
                 gate_model = course_gate_model(world, e, spec)
@@ -1740,6 +1747,12 @@ def plan_ring(P, world, edges, by_key, geos, ground, index, held, counts):
     edges, by_key = list(edges) + more, dict({e["key"]: e for e in more}, **by_key)
     rows = plan(world, edges)
     course = lay_course_ring(P, world, edges, ground, index, counts) if course_places(world) and not world.get("deck") else None
+    hedge = hedge_ring.lay(P, world, edges, ground) if world.get("town_hedges") and not world.get("deck") else {}
+    if hedge:
+        course = course or {"pieces": {}, "geos": {}, "plan": {}, "apart": {}, "gate_ways": {}}
+        counts["ring_pieces"] += sum(map(len, hedge["pieces"].values()))
+        course["pieces"].update(hedge["pieces"])
+        course["geos"].update(hedge["geos"])
     result = {"plan": rows, "laid": [], "flanks": [], "apart": {}, "towns": header_towns(world), "ring_town": (world.get("ring") or {}).get("town") or {}}
     gem_pieces, gem_geos = {}, {}
     result["gems"] = lay_gems(P, world, gem_pieces, gem_geos, ground, index, counts)

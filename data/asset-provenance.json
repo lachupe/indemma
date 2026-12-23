@@ -33307,6 +33307,24 @@
 			]
 		},
 		{
+			"id": "house-parts-bree-line",
+			"name": "Bree's outer line: the great hedge, the stone wall with its arch, pier and iron leaf, the timber gate's post",
+			"author": "modelled and drawn by the project with tools/blender/bree_line.py (Blender 5.2.2), its stone and wood out of assets/house_materials",
+			"url": "https://polyhaven.com/license",
+			"license": "Indemma: the user's own work; the stone and wood pictures CC0 1.0 Universal (Poly Haven worn_mossy_plasterwall, weathered_brown_planks)",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/bree_line",
+			"imported_formats": [
+				"glb",
+				"png"
+			],
+			"added": "2026-12-23",
+			"notes": [
+				"Every leaf is modelled and rendered by the script; green.png is the one picture of the hedge, stone.png of the rest, named by each GLB. Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/bree_line.py -- --out assets/house_parts/bree_line (--keep-pictures leaves the two pictures as they are)"
+			]
+		},
+		{
 			"id": "house-parts-elven",
 			"name": "House kit parts of the elven family",
 			"author": "modelled by the project with tools/blender/elven_parts.py (Blender 5.2.2)",

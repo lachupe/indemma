@@ -12,7 +12,7 @@ from itertools import pairwise
 
 import numpy as np
 
-from bake.inputs import earthworks_spec
+from bake.inputs import earthworks_spec, town_hedge
 from bake.shared import grid
 from bake.shared.noise import value_noise
 from bake.side_pieces.shell_rock import OUT_SIDES, outside_box
@@ -26,6 +26,7 @@ LIP_WANDER = 1.2
 LIP_LENGTH = 11.0
 CUT_SHARE = 0.5
 TOUCH = 1e-6
+BANK_SLOPE = 1.6
 ROOFED = "roofed"
 
 
@@ -96,7 +97,22 @@ def lay(works, rows, rects, tops, footing, ways, kind, height, water, px, py, so
     dug = free & (kind == earthworks_spec.OPEN) & (cut > 0.0)
     drop[dug] = cut[dug]
     height[dug] -= cut[dug]
+    if "hedge" in works:
+        raised = bank_of(works["hedge"], gx, gy)
+        for box in causeways(rects, ways):
+            raised[box_distance(box, gx, gy) == 0.0] = 0.0
+        laid = free & (kind == earthworks_spec.OPEN) & ~dug
+        height[laid] += np.minimum(raised, room_left(dict.fromkeys(footing, ROOM_CLEAR), rects, gx, gy))[laid]
     return drop
+
+
+def bank_of(hedge, gx, gy):
+    """How high the turf under a town's hedge (bake/inputs/town_hedge.py) lies over the land at each point: whole under the hedge, BANK_SLOPE metres down to it."""
+    near = np.full(np.shape(gx), np.inf)
+    for line in town_hedge.curves(hedge):
+        for x, y in line:
+            near = np.minimum(near, np.hypot(gx - x, gy - y) * CELL)
+    return float(hedge["bank"]) * np.clip(1.0 + (float(hedge["width"]) / 2.0 - near) / BANK_SLOPE, 0.0, 1.0)
 
 
 def box_apart(a, b):
