@@ -53,3 +53,7 @@ Seen on bake a7fb8319e3 in <storage>/topics/feat-633/review-43/claude-1221/pictu
 ## Note 2026-12-23
 
 Not the cause of FIX.1590. 1496 up is the room's own way: RoomWaysBuilder.pick_model takes stair_flight_mossy_walled because its tag 'ancient' stands in the room's words, and elven kits have no stair parts (facts way.pick, way.kit_stair). The covered window is the bake's choice of spot and window, so that half needs a bake.
+
+## Rooms to look at
+
+Capture rooms: 1496
