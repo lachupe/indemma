@@ -27,7 +27,7 @@ The outline: a side of a town's room on the town's main storey with no room of t
 palisaded settlement's the sides the edge table letters `r`). Not every side of it carries the wall (exceptions(), all from the room's
 words or the edge table's stated facts): a pier's, quay's, dock's, harbour's, ferry's or ship's room (WATERFRONT in its name), a side the
 edge table leaves open by a stated reason (`open_by`: waterfront, sea, bridge, bank, hand), a side whose own sentence states an opening
-or a way out (OPENING_SAID). The sea or a river beside a town is no exception, but in a harbour town (its rooms name its piers, quays, coves: harbour()) a side
+or a way out (OPENING_SAID), in a hedge, fence or low-wall town a closed side with its kit's balustrade (side_kits.railed()). The sea or a river beside a town is no exception, but in a harbour town (its rooms name its piers, quays, coves: harbour()) a side
 on the water whose own words name no wall stands open, the ring ending at the shore (open_shore(), FIX.545); only where the ring's line itself lies in the water, or
 its course finds no footing, nothing stands (`water`, `no ground`: the land's fact). A room whose words name a ruined, broken or crumbling wall has the ring ruined (stone
 only: stretches of the wall and stretches of its ruin).
@@ -362,7 +362,8 @@ def plan(world, edges):
                     or not outside[town[here]].beyond(pw.stretch_of(world["rooms"], e), pw.SIDES[side]):
                 continue
             fact = every[here]
-            why = exception(e, here, there, side, closure, fact, every.get(there or "")) or hand_open(world.get("hand_sides"), here, side, e)
+            why = exception(e, here, there, side, closure, fact, every.get(there or "")) or hand_open(world.get("hand_sides"), here, side, e) \
+                or ("rail" if kinds[here] in COURSE and e.get("kind") in NO_EXIT and sk.railed(kit) else "")
             into = e.get("kind") in WAY_KINDS and there and frame_of.get(there, "") not in ("", frame_of.get(here, ""))
             kind = kinds[here]
             ruined = kind == STONE and bool(RUIN_SAID.search(text_of(fact))) and not RUIN_DENIED.search(text_of(fact)) and e.get("kind") not in WAY_KINDS

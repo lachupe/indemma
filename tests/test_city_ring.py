@@ -151,6 +151,18 @@ class Exceptions(unittest.TestCase):
         self.assertEqual(rows["t2:north|"]["why"], "")           # a hand's wall: the ring still stands behind it
         self.assertEqual(rows["t1:south|"]["why"], "")
 
+    def test_a_balustrade_of_the_kit_is_an_exception_in_a_town_with_a_course_never_in_a_walled_one(self):
+        rail = {"low": 1.0, "crest": "rivendell_rail"}
+        for kind, why in (("low_wall", "rail"), ("hedge", "rail"), ("fence", "rail"), (ring.STONE, "")):
+            world, edges = town({"t1": (0, 0), "t2": (1, 0)}, kind=kind)
+            faces = {"t1:north|": rail, "t1:south|": {"low": 1.0, "crest": "earth"}, "t2:north|": {"low": 1.6}}
+            edges = [dict(e, kit_a=faces.get(e["key"]), kind="open" if e["key"] == "t2:east|" else e["kind"]) for e in edges]
+            edges = [dict(e, kit_a=rail) if e["key"] == "t2:east|" else e for e in edges]
+            rows = ring.plan(world, edges)
+            self.assertEqual(rows["t1:north|"]["why"], why, kind)
+            for key in ("t1:south|", "t2:north|", "t2:east|"):
+                self.assertEqual(rows[key]["why"], "", (kind, key))
+
     def test_a_harbour_towns_side_on_the_water_stands_open_unless_its_words_name_the_wall(self):
         # FIX.545 (the user, 2026-11-16, on Harlond and Forlond: "Both have very open harbours"): the ring ends at the shore.
         import types

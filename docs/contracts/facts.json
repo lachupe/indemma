@@ -11471,20 +11471,24 @@
   },
   {
    "id": "side.wall_top_crest",
-   "sees": "what stands on a wall top's closed sides instead of a room-high wall: a battlement room's merlon run (FEAT.322), an earth wall top's turf crest (Caras Galadhon's green earth wall, the earth-wall-crest model, FIX.212), the balustrade of the place's kit (`rail` in data/props/wall_kits.json) where the room's own words name a balcony, balustrade or railing and no other material for it, else one plain course of the family's stone (FIX.441). FIX.212: the earth wall tops were drawn as a 1.2 course of grey stone, the walk a stone box",
+   "sees": "what stands on a wall top's closed sides instead of a room-high wall: a battlement room's merlon run (FEAT.322), an earth wall top's turf crest (Caras Galadhon's green earth wall, the earth-wall-crest model, FIX.212), the balustrade of the place's kit (`rail` in data/props/wall_kits.json) where the room's own words name a balcony, balustrade or railing and no other material for it (railed(): such a side is no town course and no low ring, FEAT.633), else one plain course of the family's stone (FIX.441). FIX.212: the earth wall tops were drawn as a 1.2 course of grey stone, the walk a stone box",
    "stage": "bake: side pieces",
    "owner": "bake/side_pieces/side_kits.py:parapet",
    "record": "data/world/side_pieces.bin (the side's kit pieces)",
    "readers": [
     "bake/edges/kit_face.py",
-    "bake/side_pieces/battlements.py"
+    "bake/side_pieces/battlements.py",
+    "bake/side_pieces/city_ring.py",
+    "bake/side_pieces/side_compose.py"
    ],
    "mirrors": [],
    "forbid": [],
    "guards": [
     "tests/test_battlements.py",
     "tests/test_edges_earth_wall.py",
-    "tests/test_edges_kits.py"
+    "tests/test_edges_kits.py",
+    "tests/test_side_pieces.py",
+    "tests/test_city_ring.py"
    ],
    "drawn_check": "tests/test_battlements.py EarthCrest (the side stage's run() and verify() over an earth wall top: its sides laid as the crest model only, corner to corner, T0/T1/T9 clean)",
    "ticket": "FIX.212",

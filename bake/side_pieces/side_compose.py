@@ -415,7 +415,7 @@ def town_courses(world, edges):
     Valinor's low walls on stone; a stone wall a hand or the words keep stays the kit's), else, in an area that states none, the hedge or fence
     the edge bake closes the side with (TOWN_CLOSURE_KINDS); only a room under the
     open sky (a roofed room's side is its kit wall, side_kits, as the room drew it). A stated town wall is the town's ring (bake/side_pieces/city_ring.py);
-    any other outer side is composed as anywhere."""
+    any other outer side is composed as anywhere, a balcony's balustrade too (side_kits.railed(): its words name the rail, the town's edge gives way)."""
     if not world.get("town_edge"):
         return {}
     rooms = side_city.city_rooms(world)
@@ -423,7 +423,7 @@ def town_courses(world, edges):
     out = {}
     outer, roofed = side_city.outer_faces(world, edges), side_city.roofed_rooms(edges)
     for e in edges:
-        if e["key"] not in outer or e.get("kind") not in ("closed", "void"):
+        if e["key"] not in outer or e.get("kind") not in ("closed", "void") or sk.railed(e.get("kit_a")) or sk.railed(e.get("kit_b")):
             continue
         for room, closure in ((e.get("a"), e.get("closure_a")), (e.get("b"), e.get("closure_b"))):
             if room not in rooms or room in roofed:

@@ -110,6 +110,7 @@ PROPS: dict = {}
 CRESTS = {"earth": ("low_walls/earth-wall-crest", 1.2, 1.0),
           "rivendell_rail": ("../house_parts/rivendell/balustrade-run", 1.0, 1.0),
           "havens_rail": ("../house_parts/grey_havens/balustrade-run", 1.0, 1.0)}
+RAILS = frozenset(CRESTS) - {"earth"}
 PROPS.update({wall_kits.kit_file(file): depth for file, _, depth in list(bl.PIECES.values()) + list(CRESTS.values())})
 
 
@@ -861,6 +862,12 @@ def modules(P, g, rec, ground, gaps=(), split=frozenset(), ceded=()):
     if not hewn and not tiered and not way and not blind and not gaps and not ceded:
         out += seams(P, g, ground, looks, face_yaw, [k for k in ("a", "b") if rock[k] and not faces[k].get("rock_behind")])
     return out
+
+
+def railed(face):
+    """Whether edge face `face` (`kit_a`, `kit_b`) carries a balustrade of its wall kit (`crest`, kit_face.py: one of RAILS): the closed side is
+    that balustrade (parapet()), so no town course (side_compose.town_courses()) and no low ring (city_ring.plan()) stands on it."""
+    return (face or {}).get("crest") in RAILS
 
 
 def parapet(P, g, faces, look, yaw, low, ground, gaps=()):

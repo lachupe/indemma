@@ -145,7 +145,7 @@ are the side's own: an open street's side gets the ring in place of FIX.530's ro
 ring behind it; a way the city keeps has its flanks under `ring:town/<room>#n`. Deleted: the rectangle palisade ring
 (`side_frames.ring_pieces()`), the stated town wall as the game's own builders' side (`side_city.own_keys()`'s wall branch,
 `LowWallRun`'s `town_wall` and its tower). A hedge, fence or low-wall town keeps the course `side_compose.town_courses()` lays; the ring
-counts it. side_pieces.bin's header carries `ring` ({key: [kind, why no ring, gate, laid]}); `bake/tools/place_walls_census.py` holds it
+counts it. A closed side with a balustrade of its kit (`side_kits.railed()`) gets that balustrade instead, no course and no such ring (`why` `rail`). side_pieces.bin's header carries `ring` ({key: [kind, why no ring, gate, laid]}); `bake/tools/place_walls_census.py` holds it
 (`ring_missing`, `ring_inner`, `ring_on_exception`, `gate_missing`, a miniature's `exit_bare`: 0 each, `tests/place_walls_ratchet.json`)
 and `tests/test_city_ring.py` holds the rules and that no other file lays a town's wall. Since FIX.536 (the user, 2026-11-15: "It is in general always a ring, except for exceptions: piers, harbours, ferries, places where
 descriptions literally state, that there is some opening and exit out") every town, village and camp has a ring: the words choose only

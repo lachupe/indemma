@@ -1137,6 +1137,29 @@ class SecondLook(unittest.TestCase):
         composed = sc.compose(world, edges)
         self.assertEqual({composed["sides"]["c%d:north|" % x]["blocker"] for x in range(4)}, {"hedgerow"})
 
+    def test_a_balustrade_on_a_low_wall_towns_edge_is_the_kits_not_the_towns_course_nor_its_ring(self):
+        sky = {"roofed": False, "cause": "stone", "kit": "elven", "family": "worked", "built": True}
+        rooms = {"c%d" % x: room(x, 0, "CITY") for x in range(4)}
+        faces = {0: dict(sky, low=1.0, crest="rivendell_rail"), 1: dict(sky, low=1.0, crest="havens_rail"), 2: dict(sky, low=1.0, crest="earth"), 3: dict(sky, low=1.6)}
+        edges = [dict(closed("c%d" % x, "north"), kit_a=face, closure_a={"kind": "stone"}) for x, face in faces.items()]
+        edges += [closed("c%d" % x, "east", "c%d" % (x + 1), "west") for x in range(3)]
+        world = pw.make_world(rooms)
+        world.update(plates={}, town_edge=({r: "Town" for r in rooms}, {"Town": "low_wall"}),
+                     ring={"kind": {r: "low_wall" for r in rooms}, "town": {r: "Town" for r in rooms}, "frame": {}})
+        self.assertEqual(set(sc.town_courses(world, edges)), {"c2:north|", "c3:north|"})
+        composed = sc.compose(world, edges)
+        doc = {"sides": composed["sides"], "runs": composed["runs"]}
+        result = sp.verify(sp.run(world, edges, doc, flat_ground()), world, edges, doc, flat_ground())
+        for x, kit in ((0, "rivendell"), (1, "grey_havens")):
+            key = "c%d:north|" % x
+            self.assertNotEqual(composed["sides"][key].get("by"), "town_edge")
+            self.assertEqual({p.mesh for p in result["pieces"][key]}, {"kit:house_parts/%s/balustrade-run" % kit})
+        for x in (2, 3):
+            self.assertEqual(composed["sides"]["c%d:north|" % x]["blocker"], "drystone_wall")
+        self.assertEqual([k for k, ps in result["pieces"].items() if k.startswith("ring:") and ps], [])
+        for rule in ("T0", "T1", "T3", "T7", "T8", "T9"):
+            self.assertEqual(result["failures"][rule], [], rule)
+
     def test_a_towns_hedge_stands_mounds_only_where_its_land_has_no_dike(self):
         rooms = {"c%d" % x: room(x, 0) for x in range(4)}
         edges = [dict(closed(r, "north"), closure_a={"kind": "hedge"}) for r in rooms]
