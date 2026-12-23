@@ -5,17 +5,16 @@ status: "open"
 priority: "P1"
 area: "presentation/towns"
 renamed_from: []
-owner: "House Kit"
+owner: "House kit"
 verification: {"visual": "Complete and modular houses share convincing detail at street and roof level across different widths", "scenario": "Instance, miniature and placeholder respect their access and visibility. The five-room inn stays at town scale."}
 topic_plan: "docs/plan/bree-art.md"
 fast_check: "Compare a compact house and extended frontage for aligned openings, posts, eaves and roof joins"
 deep_check: "Check one house in three roles, then walk the full-size inn, compare hill and street views and measure frame cost"
-implementers: ["01a290a3-bbc2-75e1-8f13-df40e1108778", "House Kit", "House kit", "a5f8f5c6-04fe-56ed-bc1d-20d6af8ef71f"]
+implementers: ["01a290a3-bbc2-75e1-8f13-df40e1108778", "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "House Kit", "House kit", "a5f8f5c6-04fe-56ed-bc1d-20d6af8ef71f"]
 stage: "in-progress"
-branch: "feat/kit-fornost-wear-1221"
-worktree: "mume3d-fornost-tharbad"
-stage_note: "Bree-hill prototype. Replace thin separate caps with a continuous hillside around real entrances. Door travel, opening clearance, independent cutaways and adjacent streets must survive."
-assignment: {"session": "01a290a3-bbc2-75e1-8f13-df40e1108778", "name": "House Kit", "machine": "archalpha", "worktree": "mume3d-fornost-tharbad", "branch": "feat/kit-fornost-wear-1221", "started": "2026-12-21T01:32:30Z"}
+branch: "feat/fornost-gate-parts-1223"
+worktree: "mume3d-fornost-gate-1223"
+assignment: {"session": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "name": "House kit", "machine": "archalpha", "worktree": "mume3d-fornost-gate-1223", "branch": "feat/fornost-gate-parts-1223", "started": "2026-12-23T08:18:40Z"}
 ---
 
 # FEAT.633 — Bree house kit — build one continuous Prancing Pony from its five rooms and prove reuse across Bree
