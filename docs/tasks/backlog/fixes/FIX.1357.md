@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "13163 has worked walls, the same room under a hill stays a cave, and the changed rooms are listed"}
+topic_plan: "self"
+fast_check: "unit rule test"
+deep_check: "bake and picture"
 ---
 
 # FIX.1357 — An underground room under a house reads as a cave, not a cellar
