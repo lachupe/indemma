@@ -20,12 +20,13 @@ print({"storage": os.environ["STUB_STORAGE"], "map": os.environ["STUB_MAP"]}.get
 STEP = '#!/usr/bin/env bash\necho "{name}" >> "$CALLS"\n{body}\n'
 STUBS = {
     "tools/status.py": 'import sys\nprint(" ".join(sys.argv[1:]))\n',
-    "tools/sync_checkout.sh": STEP.format(name="sync", body=""),
+    "tools/sync_checkout.sh": STEP.format(name="sync", body='exit "${STUB_SYNC:-0}"'),
     "tools/place_by_hand.py": 'import os\nopen(os.environ["CALLS"], "a").write("specs\\n")\n',
-    "tools/godot_slot.sh": '#!/usr/bin/env bash\nexec "$@"\n',
-    "run.sh": '#!/usr/bin/env bash\n[[ " $* " != *" run "* ]] || echo found >> "$CALLS"\necho "found: 0 flagged entries"\n',
+    "tools/godot_slot.sh": ('#!/usr/bin/env bash\nif [[ "$1" == --refusal=* ]]; then printf "tests/x.gd\\tit needs 7.5 GB, 5.8 available\\n"; exit; fi\n'
+                            'exec "$@"\n'),
+    "run.sh": '#!/usr/bin/env bash\n[[ " $* " != *" run "* ]] || echo found >> "$CALLS"\necho "found: 0 flagged entries"\nexit "${STUB_FOUND:-0}"\n',
     "tools/preflight.sh": STEP.format(name="preflight", body='printf "%s\\n" "$@" > "$STUB_PREFLIGHT_ARGS"\n[[ ! -e "$STUB_PREFLIGHT_RED" ]]'),
-    "tools/land.sh": STEP.format(name="land", body='[[ ! -e "$STUB_LAND_RED" ]]'),
+    "tools/land.sh": STEP.format(name="land", body='[[ -z "${STUB_LAND:-}" ]] || exit "$STUB_LAND"\n[[ ! -e "$STUB_LAND_RED" ]]'),
     "tools/publish_pending.sh": STEP.format(name="publish", body='echo "publish: nothing to send"'),
     "tools/worktree_setup.sh": "#!/usr/bin/env bash\n",
     "tools/land_stages.py": (
@@ -72,7 +73,7 @@ SPECS = (
 )
 GATE_RED_LAND = (
     '#!/usr/bin/env bash\necho land >> "$CALLS"\n'
-    'if [[ -e "$STUB_LAND_RED" ]]; then\n'
+    '[[ -z "${STUB_LAND:-}" ]] || exit "$STUB_LAND"\nif [[ -e "$STUB_LAND_RED" ]]; then\n'
     '  d="$(git rev-parse --git-common-dir)/gate-results"; mkdir -p "$d"; echo \'{"new_reds": ["x_test"]}\' > "$d/$(git rev-parse HEAD).json"; exit 1\n'
     'fi\n'
 )
@@ -217,6 +218,38 @@ class LandPackage(unittest.TestCase):
         self.assertEqual(calls, ["publish", "land"])
         steps = (self.storage / "packages/pkg/steps.log").read_text()
         self.assertEqual(steps.count("RESUME at "), 1, "the hand-over to the merged tree's tool is no new attempt")
+
+    def test_no_slot_in_the_import_the_found_run_or_the_landing_is_no_failure_and_a_resume_lands(self):
+        for n, (stub, phase) in enumerate((("STUB_SYNC", "sync"), ("STUB_FOUND", "found"), ("STUB_LAND", "land"))):
+            with self.subTest(phase=phase):
+                branch, pkg = f"feat/n{n}", f"pkg{n}"
+                self.branch(branch, **{f"data/overlays/n{n}.json": "{}\n"})
+                self.env[stub] = "75"
+                done, _ = self.run_package(pkg, "--alone", branch)
+                del self.env[stub]
+                self.assertEqual(done.returncode, 75, done.stdout + done.stderr)
+                folder = self.storage / "packages" / pkg
+                steps = (folder / "steps.log").read_text()
+                self.assertIn("NO SLOT: ", steps)
+                self.assertIn("it needs 7.5 GB, 5.8 available", steps)
+                self.assertNotIn("FAILED", steps)
+                self.assertNotIn("DROPPED", steps)
+                self.assertEqual((folder / "failed-phase").read_text().strip(), phase)
+                self.assertEqual((folder / "merged").read_text().split(), [branch])
+                self.assertIn(f"package {pkg} ENDED, NO SLOT at ", done.stdout)
+                self.assertTrue((self.tmp / f"jobs/package-{pkg}.status").read_text().startswith("DONE 75 "))
+                done, calls = self.run_package("--resume", pkg)
+                self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+                self.assertIn("land", calls)
+                self.assertFalse((folder / "no-slot").exists())
+
+    def test_no_slot_keeps_the_reason_of_the_rehearsal(self):
+        self.branch("feat/a", **{"data/overlays/a.json": "{}\n"})
+        self.env["STUB_LAND"] = "75"
+        done, _ = self.run_package("pkg", "--alone", "--rehearsal=warn:a false red", "feat/a")
+        self.assertEqual(done.returncode, 75, done.stdout + done.stderr)
+        held = next(line for line in done.stdout.splitlines() if "--resume pkg " in line)
+        self.assertIn("--rehearsal=warn:a false red", held)
 
     def test_a_branch_handed_over_without_its_trailer_is_dropped_before_its_merge_and_on_a_resume(self):
         """FIX.1189: tools/land_stages.py untrailed (its rule: tests/test_landing.py) refuses the branch; the package goes on."""
@@ -579,6 +612,43 @@ class LandPackage(unittest.TestCase):
         self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
         self.assertIn("DROPPED for the gate red", (self.storage / "packages/pkg/steps.log").read_text())
         self.lists_clean()
+
+    def test_a_red_found_by_the_resume_after_no_slot_still_drops_its_branch_and_a_later_resume_does_not(self):
+        self.put(self.home, "tools/land.sh", GATE_RED_LAND)
+        self.put(self.home, "tools/package_culprit.py", CULPRIT)
+        self.commit(self.home, "a gate that records its red")
+        git(self.home, "push", "-q", "origin", "main")
+        self.branch("feat/a", **{"data/overlays/a.json": "{}\n"})
+        self.branch("feat/bad", **{"data/overlays/bad.json": "{}\n"})
+        self.env["STUB_LAND"] = "75"
+        for args in (("pkg", "--alone", "feat/a", "feat/bad"), ("--resume", "pkg")):
+            done, _ = self.run_package(*args)
+            self.assertEqual(done.returncode, 75, done.stdout + done.stderr)
+        del self.env["STUB_LAND"]
+        (self.tmp / "land-red").touch()
+        done, _ = self.run_package("--resume", "pkg")
+        self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
+        folder = self.storage / "packages/pkg"
+        self.assertEqual((folder / "steps.log").read_text().count("DROPPED for the gate red (x_test): feat/bad"), 1)
+        self.assertEqual((folder / "merged").read_text().split(), ["feat/a"])
+        done, _ = self.run_package("--resume", "pkg")
+        self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
+        self.assertEqual((folder / "steps.log").read_text().count("DROPPED for the gate red"), 1)
+
+    def test_an_attempt_record_of_an_older_start_still_drops_a_red_branch(self):
+        self.put(self.home, "tools/land.sh", GATE_RED_LAND)
+        self.put(self.home, "tools/package_culprit.py", CULPRIT)
+        self.commit(self.home, "a gate that records its red")
+        git(self.home, "push", "-q", "origin", "main")
+        self.branch("feat/a", **{"data/overlays/a.json": "{}\n"})
+        self.branch("feat/bad", **{"data/overlays/bad.json": "{}\n"})
+        old = self.home / "tools/land_package.sh"
+        old.write_text(old.read_text().replace("changed %s\\ndrops %s\\n'", "changed %s\\n'").replace(' "${drops:-no}" > "$attempt_file"', ' > "$attempt_file"'))
+        (self.tmp / "land-red").touch()
+        done, _ = self.run_package("pkg", "--alone", "feat/a", "feat/bad")
+        self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
+        self.assertNotIn("drops", (self.storage / "packages/pkg/attempt").read_text())
+        self.assertIn("DROPPED for the gate red (x_test): feat/bad", (self.storage / "packages/pkg/steps.log").read_text())
 
     def test_a_resume_regenerates_the_lists_even_when_its_merge_brings_nothing(self):
         self.seed_lists()

@@ -22,11 +22,7 @@ func _init(voices: ShotVoices) -> void:
 	name = "Skills"
 	shots = voices
 	sounds = voices.sounds
-	var ids: Array[String] = []
-	for event: String in sounds.heard:
-		if ROOTS.any(func(root: String) -> bool: return event.begins_with(root)) and not ids.has(sounds.heard[event]):
-			ids.append(sounds.heard[event])
-	shots.warm(ids)
+	shots.warm(sounds.reactions.sounds_under(ROOTS))
 
 func bind(combat: CombatDirector) -> void:
 	director = combat
@@ -59,7 +55,7 @@ func told_event(phase: String, skill_name: String, stage: String) -> String:
 	if phase == "started":
 		return use_event(phase, skill_name)
 	var event: String = USE + SoundCatalogue.PART + skill_name + SoundCatalogue.PART + (stage if phase == "step" else phase)
-	return event if sounds.heard.has(event) else ""
+	return event if sounds.reactions.names(event) else ""
 
 func skill_shot(event: String, who: String, figure: EntityView, sounding: int) -> ShotVoices.Shot:
 	var id: String = sounds.heard_on(event) if not event.is_empty() else ""

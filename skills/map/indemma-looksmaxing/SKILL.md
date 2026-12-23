@@ -3,8 +3,8 @@ name: indemma-looksmaxing
 disable-model-invocation: true
 description: >-
   Give one place (a temple, a keep, a halls, a village) its full look, place by place: read every room in and around
-  it, draw a new layout from the words and compare it with today's, study what makes the inside special, picture rooms
-  with Codex to find props, then apply the layout, prompts, doors and new floors, ceilings, columns, murals and props.
+  it, connect land, routes, buildings and interiors, draw a new layout from the words and compare it with today's,
+  picture rooms with Codex to find props, apply it, then see the relationships in the game from outside and within.
   Use for "looksmaxing", "do the Blue Mountains treatment", "make this place look right", or a place-wide look pass.
 ---
 
@@ -16,6 +16,12 @@ Mountains survey (indemma-knowledge `readings/blue-mountains-halls-2026-11-15`) 
 looksmaxing skill, we will likely apply it place per place".
 
 `references/` holds each step's detail and traps; read a file when its step starts, not all at once.
+
+## Start with the place
+
+Follow the [settlement manual](../../../docs/manual/looksmaxing.md) for every settlement, including revisits.
+Write the intended player experience, the route that reveals it and the parts the user wants kept.
+Link the current ledger plan. Check the latest decision before reviving an old study proposal.
 
 ## Hard rules
 
@@ -34,14 +40,20 @@ looksmaxing skill, we will likely apply it place per place".
 1. **Read the place** — every room in and one or two exits around it, the user's words, every open ticket in the box;
    write `README.md`. Detail: [read-and-study.md](references/read-and-study.md).
 2. **A new layout from the words** — draw it fresh, compare it with the game's; write `layout.md` with numbered,
-   quoted fixes. Detail: [read-and-study.md](references/read-and-study.md).
+   quoted fixes. Connect the facts across rooms and scales before choosing assets.
+   Detail: [read-and-study.md](references/read-and-study.md).
 3. **A case study of the inside** — floors, walls, ceilings, light, marks, per room; write `inside.md`.
    Detail: [read-and-study.md](references/read-and-study.md).
 4. **Picture the rooms with Codex** — one prompt per key room, read each picture for keep, drop, have, need; write
    `pictures.md`. Detail: [pictures.md](references/pictures.md).
-5. **Apply** on the Indemma branch in a fixed order — accepted layout fixes, the model, doors, prompts, new pieces, the
+5. **Apply** on the Indemma branch in a fixed order — ground, water and accepted layout fixes, the model, doors, prompts, new pieces, the
    area's tickets, store push, gate, PLEASE LAND. Detail: [apply.md](references/apply.md).
-6. **Show it in the game** — the pictures and the reading are worth keeping and showing. Keep every picture and
+6. **Show it in the game** — replay the route in the actual game. Compare matched exterior, skyline, street and reverse
+   views, plus affected entry, exit and return. Mark each relationship observed, contradicted, unverified or superseded,
+   with evidence. The one review before landing judges the work against the user's words (ADR 0521); this replay is the
+   study's own check. Run the [track check](../../session/indemma-track-check/SKILL.md) after each landing and verdict.
+   Asset counts cannot close a place study.
+7. **Keep the study** — the pictures and the reading are worth keeping and showing. Keep every picture and
    study in the knowledge folder (`pictures/`, with its prompt beside it). The user,
    2026-12-10: "embed some images in the game, similar to the zone images. Add special places images and texts". A place's
    picture and a few lines of its text can go into the game the way zone pictures do; until that exists it is a

@@ -92,7 +92,7 @@ func numeric_label_member_through_link(window: GroupWindow, state: GroupState) -
 	var link := MumeLink.new()
 	state.clear()
 	var lines: Array[String] = []
-	state.event.connect(func(text: String) -> void: lines.append(text))
+	state.event.connect(func(text: String, _kind: String) -> void: lines.append(text))
 	state.listen(link)
 	link.receive(Protocol.GROUP_SET + ' [{"bashed":false,"blind":false,"hungry":false,"id":1,"poison":false,"sanctuary":false,"slept":false,"snared":false,"thirsty":false,"type":"you","waiting":false,"wound":false}]')
 	check(lines == ["The group: you"], "MUME names no name for the player's own entry, and the Group tab says you: %s" % [lines])

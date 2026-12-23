@@ -9,6 +9,7 @@ extends "res://tests/test_support.gd"
 #   ./run.sh --headless --script tests/fixture_verbs_smoke.gd
 
 const ContainerView = preload("res://src/runtime/features/container_view.gd")
+const CharItemsScript = preload("res://src/runtime/session/char_items.gd")
 
 var failed: bool = false
 
@@ -70,26 +71,39 @@ func check_without() -> void:
 ## A container opens like a chest; a water source is drunk from and fills the drink containers carried (the user, 2026-11-03).
 func check_kinds(fixed: FixedObjects) -> void:
 	var sorter: ItemClassifier = SessionReaders.bare_classifier()
-	var rack: Array[Dictionary] = FixtureVerbs.verbs({"line": "A weapon rack stands against the wall.", "name": "a weapon rack"}, "rack", fixed.kind_named("a weapon rack"), [], sorter, true)
+	var nothing: CharItemsScript = CharItemsScript.new()
+	var carried: CharItemsScript = CharItemsScript.new()
+	carried.classifier = sorter
+	var rack: Array[Dictionary] = FixtureVerbs.verbs({"line": "A weapon rack stands against the wall.", "name": "a weapon rack"}, "rack", fixed.kind_named("a weapon rack"), nothing, sorter, true)
 	check(read(rack).has("Open") and read(rack).has("Pick the lock") and read(rack).has("Get everything") and not read(rack).has("Get"), "a rack is a container: opened, locked, picked, emptied: %s" % [read(rack)])
-	var carried: Array = [{"name": "a leather waterskin"}, {"name": "a short sword"}]
+	carried.on_inventory({"owner": "you", "items": [{"name": "a leather waterskin"}, {"name": "a short sword"}]})
 	var well: Array[Dictionary] = FixtureVerbs.verbs({"line": "A well stands here.", "name": "a well"}, "well", fixed.kind_named("a well"), carried, sorter, true)
 	check(read(well).has("Drink") and read(well).has("Fill waterskin") and not read(well).has("Fill sword"), "a well is drunk from and fills the waterskin, not the sword: %s" % [read(well)])
-	check(read(FixtureVerbs.verbs({"line": "A well stands here.", "name": "a well"}, "well", fixed.kind_named("a well"), [], sorter, true)) == PackedStringArray(["Examine", "Drink"]), "with nothing to fill, a well is only examined and drunk from")
+	check(read(FixtureVerbs.verbs({"line": "A well stands here.", "name": "a well"}, "well", fixed.kind_named("a well"), nothing, sorter, true)) == PackedStringArray(["Examine", "Drink"]), "with nothing to fill, a well is only examined and drunk from")
 	var pour: Dictionary = {}
 	for one: Dictionary in well:
 		if one["id"] == &"fill":
 			pour = one
 	check(str(pour.get("command", "")) == "pour well waterskin", "filling is `pour <source> <container>`, as MUME's help says (not `fill`): %s" % [pour.get("command")])
-	var desk: Array[Dictionary] = FixtureVerbs.verbs({"line": "A heavy desk, made of solid oak, stands here.", "name": "a heavy desk"}, "desk", fixed.kind_named("a heavy desk"), [], sorter, true)
+	carried.on_inventory({"owner": "you", "items": [{"name": "a leather waterskin"}, {"name": "an old waterskin"}]})
+	check(fills(carried, fixed, sorter) == ["pour well waterskin", "pour well 2.waterskin"], "two waterskins are two Fills, each for its own: %s" % [fills(carried, fixed, sorter)])
+	carried.on_item({"action": "get", "item": "a short sword"})
+	check(fills(carried, fixed, sorter).is_empty(), "what shares a word is not offered until the inventory was read again: %s" % [fills(carried, fixed, sorter)])
+	var desk: Array[Dictionary] = FixtureVerbs.verbs({"line": "A heavy desk, made of solid oak, stands here.", "name": "a heavy desk"}, "desk", fixed.kind_named("a heavy desk"), nothing, sorter, true)
 	check(read(desk).has("Look in") and read(desk).has("Get everything"), "a desk and a table are containers: what lies on them is looked at and taken (the user): %s" % [read(desk)])
 	for word: String in ["a bronze lever", "a stone crank", "a plug"]:
-		check(read(FixtureVerbs.verbs({"line": "x", "name": word}, "x", fixed.kind_named(word), [], sorter, true)).has("Pull") and read(FixtureVerbs.verbs({"line": "x", "name": word}, "x", fixed.kind_named(word), [], sorter, true)).has("Push"), "%s is pulled or pushed (the user: levers are very important)" % word)
+		check(read(FixtureVerbs.verbs({"line": "x", "name": word}, "x", fixed.kind_named(word), nothing, sorter, true)).has("Pull") and read(FixtureVerbs.verbs({"line": "x", "name": word}, "x", fixed.kind_named(word), nothing, sorter, true)).has("Push"), "%s is pulled or pushed (the user: levers are very important)" % word)
 	check(not fixed.is_fixed_name("a rusty pickaxe with a broken handle"), "a pickaxe with a broken handle is loot, not a lever")
-	var altar: Array[Dictionary] = FixtureVerbs.verbs({"line": "An ancient black altar stands in the centre of the room.", "name": "an ancient black altar"}, "altar", fixed.kind_named("an ancient black altar"), [], sorter, true)
+	var altar: Array[Dictionary] = FixtureVerbs.verbs({"line": "An ancient black altar stands in the centre of the room.", "name": "an ancient black altar"}, "altar", fixed.kind_named("an ancient black altar"), nothing, sorter, true)
 	check(read(altar) == PackedStringArray(["Examine", "Pray"]) and altar[1]["command"] == "pray altar", "an altar is prayed at (MUME's help, dark_oath.txt: pray altar; the dark races use it): %s" % [read(altar)])
-	var lever: Array[Dictionary] = FixtureVerbs.verbs({"line": "A lever is set in the wall.", "name": "a lever"}, "lever", fixed.kind_named("a lever"), [], sorter, true)
+	var lever: Array[Dictionary] = FixtureVerbs.verbs({"line": "A lever is set in the wall.", "name": "a lever"}, "lever", fixed.kind_named("a lever"), nothing, sorter, true)
 	check(read(lever) == PackedStringArray(["Examine", "Pull", "Push"]) and lever[1]["command"] == "pull lever", "a lever is pulled or pushed (MUME's help: pull lever, push stone): %s" % [read(lever)])
+	nothing.free()
+	carried.free()
+
+func fills(carried: CharItemsScript, fixed: FixedObjects, sorter: ItemClassifier) -> Array:
+	return FixtureVerbs.verbs({"line": "A well stands here.", "name": "a well"}, "well", fixed.kind_named("a well"), carried, sorter, true).filter(
+		func(verb: Dictionary) -> bool: return verb["id"] == &"fill").map(func(verb: Dictionary) -> String: return verb["command"])
 
 
 ## FEAT.187 (decided by Fable, 2026-11-12): what changes the world for good comes last and is marked so; a light on the ground is lit.

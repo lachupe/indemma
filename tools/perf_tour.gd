@@ -68,6 +68,8 @@ func run() -> void:
 	for index: int in range(legs.size()):
 		await run_leg(legs[index], index == 0)
 	print_leg("total", "-", _total)
+	var warmup: ShaderWarmup = app.startup_watch.warmup
+	print("TOUR_WARM %s %s unheld=%d" % [label, warmup.play.words(), warmup.unheld])
 	var late: int = int(KitLoad.counts()["after_ready"])
 	print("MODELS_LATE %s read_after_play=%d ready=%s" % [label, late, not KitLoad.models_awaited()])
 	stamp("end")

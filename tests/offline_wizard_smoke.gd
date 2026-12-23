@@ -53,6 +53,10 @@ func run() -> void:
 	pick_in(creation.template_class, "Warrior")
 	creation.create_button.pressed.emit()
 	await settle()
+	check(creation.setup_page.visible and not creation.creation.visible and creation.setup_page.class_chosen() == "warrior",
+		"with no core.txt yet, Create explains the proposed setup first, on the template picked")
+	creation.setup_page.use_button.pressed.emit()
+	await settle()
 	var made: Dictionary = app.profile
 	check(ProfileStoreScript.offline_only(made) and ProfileStoreScript.label_of(made) == "Nameless", "the nameless offline character is played: %s" % [made.get("slug", "")])
 	check(start.phase == "offline" and not creation.visible and link.opened == 0, "it lands in the offline UI, no link opened")

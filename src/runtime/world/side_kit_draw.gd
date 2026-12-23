@@ -422,6 +422,42 @@ func frame_material(paint: String = "") -> ShaderMaterial:
 		_materials[key] = HouseKitCrown.material_for("timber", paint, Palette.HOUSE_WALL) as ShaderMaterial
 	return _materials[key]
 
+static func warm_drawn() -> Array[Dictionary]:
+	var kit := SideKitDraw.new()
+	var finish := HouseKitCrown.material_for("plaster", "", Palette.HOUSE_WALL) as ShaderMaterial
+	var drawn: Array[Dictionary] = []
+	for faded: bool in [false, true]:
+		var holder := Node3D.new()
+		for glass: Rect2 in [Rect2(), Rect2(-0.5, 1.0, 1.0, 1.2)]:
+			var poses: Array[Transform3D] = [Transform3D.IDENTITY]
+			kit.panel_batch(holder, poses, 1, finish, [], glass)
+		HouseKitCrown.add_course(holder, "HouseFrame", [AABB(Vector3.ZERO, Vector3.ONE)], kit.frame_material())
+		HouseKitCrown.add_course(holder, "Foundation", [AABB(Vector3.ZERO, Vector3.ONE)], HouseKitCrown.material_for("stone"))
+		for look: String in BakedRooms.PIECE_LOOKS:
+			for piece: String in WallPieces.PIECES:
+				for box: bool in [false, true]:
+					kit.finished_layer(holder, "%s/%s" % [look, piece], {"piece": piece, "look": look, "box": box}, finish)
+		for layer: Node in holder.get_children():
+			var opaque: Material = Chamber.opaque_of(layer)
+			if faded and opaque != null:
+				(layer as GeometryInstance3D).material_override = Chamber.translucent_copy(opaque)
+		drawn.append({"piece": holder, "bare": true})
+	return drawn
+
+func finished_layer(holder: Node3D, mesh_name: String, facts: Dictionary, finish: ShaderMaterial) -> void:
+	var shape: Mesh = mesh_of("%s:%s" % [mesh_name, facts["box"]], facts)
+	if shape == null:
+		return
+	var multi := MultiMesh.new()
+	multi.transform_format = MultiMesh.TRANSFORM_3D
+	multi.mesh = shape
+	multi.instance_count = 1
+	var layer := MultiMeshInstance3D.new()
+	layer.multimesh = multi
+	layer.material_override = piece_finish(finish, mesh_name)
+	layer.set_meta("opaque_material", layer.material_override)
+	holder.add_child(layer)
+
 static func site_facts(catalogue: MapCatalogue, sockets: Dictionary) -> Dictionary:
 	var beds: Dictionary[String, float] = {}
 	for id: String in sockets:
