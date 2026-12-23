@@ -25,7 +25,7 @@ Outcome: From outside, no inner wall of a miniature under its model is drawn; in
 Depends on: none
 Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: miniature.shell_rooms, bake/edges/houses.py miniature_shell; who sees a laid wall: bake/side_pieces/side_small.py shown_in().
 
 ## Acceptance
 
@@ -34,14 +34,15 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+- test_building_rooms.py: the pass that lays a wall says where it is seen (fails without the fix).
+- test_side_small.py: only sides with pieces are listed.
+- space_shell_smoke: red on main until a bake with this change; it belongs in a world-reading check after a bake, not in every landing.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- The user, 2026-12-23: "Show them" (the Decision sections below).
+- Before and after over the last bake's real per-storey results: the section below.
+- Review: `storage/topics/stabilize-1223/review-FIX.1556.md`.
 
 ## Handoff / resume
 
