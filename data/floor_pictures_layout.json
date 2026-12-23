@@ -28,7 +28,8 @@
 		"where": 1,
 		"shade": 2,
 		"where_gb_are_grounds": 4,
-		"where_a_is_land_share": 8
+		"where_a_is_land_share": 8,
+		"where_b_is_land_share": 16
 	},
 	"channels": 4,
 	"mip_least_side": 16,
