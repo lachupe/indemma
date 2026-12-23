@@ -26,7 +26,7 @@ STUBS = {
                             'exec "$@"\n'),
     "run.sh": '#!/usr/bin/env bash\n[[ " $* " != *" run "* ]] || echo found >> "$CALLS"\necho "found: 0 flagged entries"\nexit "${STUB_FOUND:-0}"\n',
     "tools/preflight.sh": STEP.format(name="preflight", body='printf "%s\\n" "$@" > "$STUB_PREFLIGHT_ARGS"\n[[ ! -e "$STUB_PREFLIGHT_RED" ]]'),
-    "tools/land.sh": STEP.format(name="land", body='[[ -z "${STUB_LAND:-}" ]] || exit "$STUB_LAND"\n[[ ! -e "$STUB_LAND_RED" ]]'),
+    "tools/land.sh": STEP.format(name="land", body='[[ -z "${STUB_LAND_OUT:-}" ]] || printf "%s\\n" "$STUB_LAND_OUT" >&2\n[[ -z "${STUB_LAND:-}" ]] || exit "$STUB_LAND"\n[[ ! -e "$STUB_LAND_RED" ]]'),
     "tools/publish_pending.sh": STEP.format(name="publish", body='echo "publish: nothing to send"'),
     "tools/worktree_setup.sh": "#!/usr/bin/env bash\n",
     "tools/land_stages.py": (
@@ -247,6 +247,26 @@ class LandPackage(unittest.TestCase):
                 self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
                 self.assertIn("land", calls)
                 self.assertFalse((folder / "no-slot").exists())
+
+    def test_the_end_message_of_a_failed_landing_says_how_many_checks_failed(self):
+        self.branch("feat/a", **{"data/overlays/a.json": "{}\n"})
+        self.env["STUB_LAND"] = "1"
+        self.env["STUB_LAND_OUT"] = "    FAILED (exit 1 after 9 s)\n      3 checks failed, every FAIL line of /x/step.log:\n      FAIL: one\n      FAIL: two\n      FAIL: three"
+        done, _ = self.run_package("pkg", "--alone", "feat/a")
+        self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
+        steps = (self.storage / "packages/pkg/steps.log").read_text()
+        self.assertIn("land.sh exit 1 (land.log); 3 failed checks, every FAIL line is in land.log", steps)
+        self.assertIn("3 failed checks", done.stdout)
+
+    def test_a_failed_landing_without_a_count_line_says_no_count(self):
+        self.branch("feat/a", **{"data/overlays/a.json": "{}\n"})
+        self.env["STUB_LAND"] = "1"
+        self.env["STUB_LAND_OUT"] = "      the end of its log /x/step.log:\n      Killed"
+        done, _ = self.run_package("pkg", "--alone", "feat/a")
+        self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
+        steps = (self.storage / "packages/pkg/steps.log").read_text()
+        self.assertIn("land.sh exit 1 (land.log)", steps)
+        self.assertNotIn("failed checks", steps)
 
     def test_no_slot_keeps_the_reason_of_the_rehearsal(self):
         self.branch("feat/a", **{"data/overlays/a.json": "{}\n"})

@@ -179,8 +179,8 @@ step() {
   local wall=$(( $(date +%s) - start ))
   times+=("[$tag] $title: $wall s")
   if (( code != 0 )); then
-    echo "    FAILED (exit $code after $wall s); the end of its log $work/$tag/step.log:" >&2
-    tail -n 25 "$work/$tag/step.log" 2>/dev/null | sed 's/^/      /' >&2
+    echo "    FAILED (exit $code after $wall s)" >&2
+    python3 -m bake.step_folders failure "$work/$tag/step.log" | sed 's/^/      /' >&2
     local refused; refused="$(tools/godot_slot.sh "--refusal=$start" 2>/dev/null)"
     [[ -z "$refused" ]] || { echo "release.sh: NO SLOT for step $tag: ${refused#*$'\t'}" >&2; exit 75; }
     exit 1
