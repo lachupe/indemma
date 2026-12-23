@@ -6,7 +6,10 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "At a hidden prompt the terminal shows every acting command by its word alone; at an open prompt as today"}
+topic_plan: "self"
+fast_check: "inspector_smoke"
+deep_check: "tools/quick_gate.sh --landing"
 ---
 
 # FIX.1494 — Inspector: at a hidden prompt an attached session's call can show a pass phrase in the terminal
