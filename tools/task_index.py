@@ -577,9 +577,9 @@ def set_status(root: Path, row: dict, status: str, word: dict | None = None) -> 
             raise StageRefused(f"{row['id']} may not close, missing: {'; '.join(gaps)}")
     held = fresh(root, row)
     settles = status == "needs-verification" and held["status"] in FINAL and landed_problem(root, held) is None
-    if settles and not routes.missing(root, {k: v for k, v in {**held, "status": status}.items() if k != "user_word"}):
+    if settles and not routes.missing(root, {**held, "status": status}):
         raise StageRefused(f"{row['id']} is {held['status']} and nothing is missing to close it: "
-                           "set it open and note what is wrong")
+                           "set it open, then note what is wrong under --heading=\"Reopened DAY\", or it closes again on its old evidence")
     path = root / row["path"]
     head, front, rest = path.read_text().split("---", 2)
     lines = front.split("\n")
