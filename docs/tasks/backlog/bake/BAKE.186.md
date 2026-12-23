@@ -6,7 +6,10 @@ priority: "P2"
 area: "bake"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "Secondary roads are whole lines and marsh water reads as marsh while rivers, lakes and sea stay blue, on every far level"}
+topic_plan: "self"
+fast_check: "python3 -m unittest tests.test_far_roads tests.test_atlas_wood_cue"
+deep_check: "rented Godot far level smokes"
 ---
 
 # BAKE.186 — Atlas look: secondary roads break into dots, and shallow marsh is counted as open water: the baked far levels need whole roads and an open-water share
