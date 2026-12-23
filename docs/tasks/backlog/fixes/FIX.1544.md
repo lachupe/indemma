@@ -11,10 +11,11 @@ topic_plan: "self"
 fast_check: "tests/test_asset_names.py"
 deep_check: "props_smoke"
 implementers: ["Vegetation"]
-stage: "in-progress"
-branch: "fix/1544-three-bushes-out-1223"
+stage: "handed-over"
+branch: "fix/1544-three-bushes-out-1223@e04efc13d1"
 worktree: "mume3d-trees-a"
-assignment: {"session": "Vegetation", "name": "Vegetation", "machine": "archalpha", "worktree": "mume3d-trees-a", "branch": "fix/1544-three-bushes-out-1223", "started": "2026-12-23T08:12:00Z"}
+stage_note: "On top of feat/321-plants-next-bake-1223; needs a bake. Gate 5 of 5 and 26 Python modules, 7 more smokes, 64 release tests, census 0 problems"
+assignment: {"session": "Vegetation", "name": "Vegetation", "machine": "archalpha", "worktree": "mume3d-trees-a", "branch": "fix/1544-three-bushes-out-1223@e04efc13d1", "started": "2026-12-23T08:30:22Z"}
 ---
 
 # FIX.1544 — Take the poor blackthorn, hawthorn and wild rose bushes out; hazel, juniper and bilberry stand there
