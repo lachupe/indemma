@@ -2442,6 +2442,7 @@
    ],
    "forbid": [],
    "guards": [
+    "tests/test_road_ruts.py",
     "tests/test_way_style.py",
     "tests/way_style_smoke.gd",
     "bake/verification/place_checks.py"
