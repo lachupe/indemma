@@ -40,7 +40,7 @@ test_reopen_rule.py
 ## Decisions and evidence
 
 - Cause: `room_changes.judge()` gave every `Fixes:` ticket with a printed room a word, whatever the package was. `land_stages.hold_unchanged()` reopened on it and `verify_tickets.py apply` refused a pass on it.
-- Measured on the seven packages that reopened tickets: afterbake3, nb7, nb031, nb4 and nobake1220-2 baked nothing (FIX.1000, 1266, 1268, 1377, 1378, 1379, 1436, 1502, PERF.18, PERF.185: wrongly judged). bake1300 and win2200-1220 baked, and their reopened tickets changed bake inputs (FIX.1131, 1353, 1355, MAPEDIT.206, 1023, 1472, 1495, 1497, 1500: judged as before).
+- Measured on the seven packages that reopened tickets: afterbake3, nb7, nb031, nb4 and nobake1220-2 baked nothing (FIX.1000, 1266, 1268, 1377, 1378, 1379, 1436, 1502, PERF.18, PERF.185: wrongly judged). bake1300 and win2200-1220 baked, and their reopened tickets changed bake inputs (FIX.1131, 1353, 1355, MAPEDIT.206, 1023, 1472, 1495, 1497, 1500: judged as before). Corrected 2026-12-23: "judged as before" was not right for FIX.1131. The print does not hold particles, so its rooms could not show the change, and the reopening of 2026-12-22 was wrong (FIX.1583).
 - Limit: where one commit names the tickets of a whole package, the files of that package count as the ticket's work, so the rule stays strict there.
 
 ## Handoff / resume
