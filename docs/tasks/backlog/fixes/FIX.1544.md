@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "No rule names the three bushes; every other place keeps its bush"}
+topic_plan: "self"
+fast_check: "tests/test_asset_names.py"
+deep_check: "props_smoke"
 ---
 
 # FIX.1544 — Take the poor blackthorn, hawthorn and wild rose bushes out; hazel, juniper and bilberry stand there
