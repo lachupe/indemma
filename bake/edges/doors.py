@@ -17,6 +17,7 @@ from bake.room_rules.side_records import boundary, door_models as house_models, 
 from bake.shared import code_ran
 
 CITY_PIECES = ("town", "village")
+ACROSS = "across"
 DOORWAY_KINDS = ("archway", "portcullis")
 DOOR_MODELS = "data/door_models.json"
 DOOR_READS = "data/door_reads.json"
@@ -145,7 +146,7 @@ def town_gate(step, edge):
 
 def fenced_inside(edge):
     shown = str((edge.get("portal") or {}).get("face", ""))
-    if not into_city(edge) or shown not in ("a", "b"):
+    if not into_city(edge) or shown not in ("a", "b", ACROSS):
         return ""
     inner = "b" if shown == "a" else "a"
     return inner if edge.get(inner) and str((edge.get("closure_" + inner) or {}).get("kind", "")) == "fence" else ""

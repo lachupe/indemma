@@ -535,20 +535,35 @@ class OuterFace(unittest.TestCase):
                 row = self.palisade_side(kind=kind, discovery={"secret": True})
                 self.assertEqual((row["kind"], row["gate"], "pal_gate" in row, ring.gate_model_of(row)), (ring.PALISADE, True, False, None))
 
+    def split_side(self, inner):
+        from bake.side_pieces import side_portals
+        outer = "b" if inner == "a" else "a"
+        other = "z" if inner == "a" else "a0"
+        world, edges = town({"t1": (0, 0)}, kind=ring.PALISADE, others={other: (0, -1)})
+        whole = next(e for e in edges if {e["a"], e.get("b")} == {"t1", other})
+        self.assertEqual(whole[inner], "t1")
+        whole.update({"kind": "drawn", "door": {"leaf": "palisade_gate"}, "portal": {"piece": "", "gem_old_piece": "village", "face": outer},
+                      "closure_" + inner: {"kind": "fence"}, "closure_" + outer: {"kind": "none"}})
+        split = side_portals.one_face(whole, inner)
+        self.assertEqual(split["portal"]["face"], side_portals.ACROSS)
+        edges[edges.index(whole)] = split
+        return split, ring.plan(world, edges)[split["key"]]
+
     def test_a_way_whose_inner_fence_hangs_the_gate_stands_no_gatehouse(self):
-        for portal in ({"piece": "village", "face": "b"}, {"piece": "", "gem_old_piece": "village", "face": "b"}):
-            with self.subTest(portal=portal):
-                row = self.palisade_side(portal=portal, closure_a={"kind": "fence"})
+        for inner in ("a", "b"):
+            with self.subTest(inner=inner):
+                _, row = self.split_side(inner)
                 self.assertEqual((row["kind"], row["gate"], "pal_gate" in row), (ring.PALISADE, True, False))
 
     def test_the_rings_gap_is_no_opening_of_a_way_whose_inner_fence_hangs_the_gate(self):
-        inner = {"portal": {"piece": "", "gem_old_piece": "village", "face": "b"}, "closure_a": {"kind": "fence"}}
-        for said, cut in (({}, {"width": 5.9, "height": 2.4, "shape": "open"}), (inner, None)):
-            with self.subTest(said=said):
-                row = self.palisade_side(discovery={"secret": True}, **said)
-                pieces = self.lay("t1:south|", row=row, **said)
-                self.assertTrue(pieces)
-                self.assertEqual(row["cut"], cut)
+        row = self.palisade_side(discovery={"secret": True})
+        self.assertTrue(self.lay("t1:south|", row=row))
+        self.assertEqual(row["cut"], {"width": 5.9, "height": 2.4, "shape": "open"})
+        for inner in ("a", "b"):
+            with self.subTest(inner=inner):
+                split, row = self.split_side(inner)
+                self.assertTrue(self.lay("t1:south|", row=row, **{k: v for k, v in split.items() if k != "key"}))
+                self.assertIsNone(row["cut"])
 
     def test_an_open_town_gate_of_a_palisade_town_keeps_its_gatehouse(self):
         row = self.palisade_side(closure_a={"kind": "fence"})
