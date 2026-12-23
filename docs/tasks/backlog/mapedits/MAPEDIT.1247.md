@@ -148,3 +148,7 @@ Pictures:
 ## Map-edit package 2026-12-21
 
 The cause is not a placement on the map. FIX.793 covers it; this place is in its note of 2026-12-21.
+
+## Session 2026-12-23
+
+Walls: already met by FIX.957 (f14cde95f6). Today's baked data: 6169 west, north, east, south each 8 timber kit pieces at the cellar floor (z -0.32), no doorway on north (data; no picture taken). Rooms up/north: not proven; the dark plates seen 12-19 need a picture on the current bake (guess: the house's own ground cells 6164-6167 with no floor drawn from below). No change, no commit; branch claude/mapedit-1247-13b1d7 @ 240a21927b. Views: 6169 eyes 0/90/180/270, orbit:0:0.8:20.
