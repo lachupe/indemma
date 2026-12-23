@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Graphics"
 verification: {"test": "no frame land as drawn stands over a room's floor as drawn, on every frame with a land"}
 topic_plan: "self"
 fast_check: "instance_floors_smoke"
 deep_check: "frame_land_made_up_smoke"
+implementers: ["8a4720e5-4b8c-5511-b19f-daf42d23a017", "Graphics"]
+stage: "in-progress"
+branch: "fix/land-over-floors-1567-1223"
+worktree: "mume3d-land1567"
+assignment: {"session": "8a4720e5-4b8c-5511-b19f-daf42d23a017", "name": "Graphics", "machine": "archalpha", "worktree": "mume3d-land1567", "branch": "fix/land-over-floors-1567-1223", "started": "2026-12-23T16:43:49Z"}
 ---
 
 # FIX.1567 — Instance rooms larger than one cell: the frame's land stands above the room's relief floor and cuts it in smooth curves (Bree 117669, 117090, 117663, 117660, 117077)
