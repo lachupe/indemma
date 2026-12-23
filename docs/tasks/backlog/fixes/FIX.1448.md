@@ -65,3 +65,7 @@ Its kept classes.json carries retired room keys, so a full run writes data/overl
 - check: test_readings_skies.py
 - source: fresh read-only review 2026-12-23 on origin/main 4b883223d7; named test passes there and fails without the fix
 - recorded_by: unregistered
+
+## Follow-up 2026-12-23
+
+The review found that readings_skies.json cannot be written again today without --accept-drops: 41 rooms would lose a field (6 a sky field, the rest only up_a_tree). The tool names them and refuses, as asked. Settle those 41 before the next run.
