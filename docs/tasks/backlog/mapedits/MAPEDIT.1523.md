@@ -58,3 +58,7 @@ Status / next action / blockers: <per-ticket result>
 
 Reuse the batch's deduplicated checks, one gate and one handoff/landing. Keep this
 ticket's evidence, undo and visual status distinct; headless green alone is not done.
+
+## The user's look
+
+The user, 2026-12-23, on the rendered picture bree-east-tower.png: "1 looks good!" (question: take the new tower as it is, judge the height in the game). Branch feat/bree-east-tower-1223.
