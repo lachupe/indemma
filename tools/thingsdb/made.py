@@ -661,8 +661,8 @@ def worded(entry):
 def score(entry, words):
     """How well an entry answers the words: every word must stand whole (tools/plain_words.py) in one of its fields; 0 for no."""
     fields = {k: plain_words.spoken(v) for k, v in fields_of(entry).items()}
-    whole = " ".join(words)
-    total = 12 if whole in (n.lower() for n in entry["names"]) else 0
+    whole = plain_words.pattern(" ".join(words))
+    total = 12 if any(whole.fullmatch(plain_words.spoken(n)) for n in entry["names"]) else 0
     for word in words:
         find = plain_words.pattern(word)
         best = max((weight for name, weight in FIELDS if find.search(fields[name])), default=0)
