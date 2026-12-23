@@ -10,10 +10,12 @@ verification: {"scenario": "At 1280x800 and 1920x1080 the ground takes 30 to 36 
 topic_plan: "self"
 fast_check: "rule test on the split"
 deep_check: "not needed: one HUD window"
-implementers: ["Mapedits", "f2e52c7c-4b4f-5760-984a-1531eee40cce"]
 requests: ["MAPEDIT.1425"]
 landed: "00fee9da0fae 2026-12-22"
-stage: "live"
+implementers: ["Mapedits", "f2e52c7c-4b4f-5760-984a-1531eee40cce"]
+review: {"reviewer": "client-bundle-review-4", "model": "opus", "day": "2026-12-22", "sha": "d893412e0ced", "verdict": "land", "check": ["inventory_layout_smoke"], "source": "arch: storage/mapedit-batch/1221/wave3/client/REVIEW-4.md; restored 2026-12-23, wiped by the void print check (FIX.1571)", "landed": "00fee9da0fae 2026-12-22", "topic": {}, "recorded_by": "10891b12-1c87-4741-ab79-29a7d9ac4a96"}
+stage: "shots"
+stage_note: "Missing to close: the picture check (the request stores a camera) \u00b7 planned: scenario \u00b7 At 1280x800 and 1920x1080 the ground takes 30 to 36 percent on opening, the window reaches lower, and a split moved by hand is kept"
 ---
 
 # FIX.1378 — Inventory window: the ground list opens too small, and the window should reach lower
@@ -81,3 +83,14 @@ The landing efd2add3708f names it in a `Fixes:` trailer, but its rooms (3854) pr
 ## Note 2026-12-23
 
 The 'Verification 2026-12-22: failed' above is void. It came only from an unchanged room print, and the landing efd2add3708f baked nothing, so no room could change (FIX.1571). It also removed the stored review; the same review of 2026-12-22 is recorded again below, unchanged.
+
+## Independent review 2026-12-22 · d893412e0ced · client-bundle-review-4
+
+- reviewer: client-bundle-review-4
+- model: opus
+- day: 2026-12-22
+- sha: d893412e0ced
+- verdict: land
+- check: inventory_layout_smoke
+- source: arch: storage/mapedit-batch/1221/wave3/client/REVIEW-4.md; restored 2026-12-23, wiped by the void print check (FIX.1571)
+- recorded_by: 10891b12-1c87-4741-ab79-29a7d9ac4a96
