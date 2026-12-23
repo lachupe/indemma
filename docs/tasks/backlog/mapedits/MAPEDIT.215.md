@@ -5,9 +5,14 @@ status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "mapedit-215"
 request_id: "acf54fb71dda4a529f4ab0d1299ff2eb"
 requested_at: "2026-10-31T13:40:46Z"
+implementers: ["64285565-0a26-4adc-8e18-fb16884710d4", "mapedit-215"]
+stage: "in-progress"
+branch: "claude/mapedit-215-34339c"
+worktree: "mapedit-215-34339c"
+assignment: {"session": "64285565-0a26-4adc-8e18-fb16884710d4", "name": "mapedit-215", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mapedit-215-34339c", "branch": "claude/mapedit-215-34339c", "started": "2026-12-23T19:49:26Z"}
 ---
 
 # MAPEDIT.215 — A Bend in the Tributary #900 (exits south, west; heavy iron bridge over a small delta to the west). 
