@@ -6,6 +6,8 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-23 — Seen from inside a house through an open door, the land outside is as bright as when you stand in it.
+
 ## 2026-12-23 — The check of landed tickets sees changed particles, ground cover, mist, light, land, water and cave rock.
 
 ## 2026-12-23 — The sky now lightens faintly for a while before dawn and after dusk.
@@ -295,5 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-23 — Door frames, arches and their doors sit in the middle of their wall and no longer stick out of it on one side; elven gates are as thin as the elven walls.
 
 ## 2026-12-23 — Room land and rivers skip road, ice, marsh and current noise where it cannot show, with the same pictures.
-
-## 2026-12-23 — Trees named in a room's text stand at the size, place and kind the words give, seen first in Bree.
