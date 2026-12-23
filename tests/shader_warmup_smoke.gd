@@ -614,6 +614,7 @@ func noted_starts(make: Callable, stamp: String, text: Array[String], wanted: in
 	again.begin(true)
 	await verdict(again)
 	check(again.resumed and not again.warm_start and again.holding_load() and again.holds_play(), "the next start goes on from the note and still holds the world")
+	check(bool(again.progress()["cold"]), "with kinds still to compile it says so")
 	var frames: int = 0
 	while again.holding_load() and frames < 2000:
 		await process_frame
@@ -623,6 +624,22 @@ func noted_starts(make: Callable, stamp: String, text: Array[String], wanted: in
 	await run_through(again)
 	check(again.tail_done and again.tail_kinds == saved and int(again.progress()["left"]) == 0, "the noted ones are drawn after the view")
 	check(ShaderWarmup.read_stamps(stamp).has("test|device") and not FileAccess.file_exists(note), "and the stamp takes the note's place")
+	var every: PackedStringArray = []
+	for kind: Dictionary in again.kinds:
+		every.append(ShaderWarmup.kind_id(kind))
+	again.queue_free()
+	await process_frame
+	ShaderWarmup.remove_stamp(stamp, "test|device")
+	await closed_after_batch(make, note)
+	var full: Dictionary = WarmNote.read(note)
+	full["sealed"] = every
+	bytes_to(note, JSON.stringify(full).to_utf8_buffer())
+	again = make.call()
+	again.begin(true)
+	await verdict(again)
+	check(again.resumed and again._trusted.size() == wanted and not bool(again.progress()["cold"]), "a note that seals every kind: nothing is said to compile")
+	await run_through(again)
+	check(not again.cold and again.summary().contains("from the caches"), "and the line says from the caches: %s" % again.summary())
 	again.queue_free()
 	await process_frame
 
@@ -682,7 +699,9 @@ func pass_undrawn(make: Callable, stamp: String, wanted: int) -> void:
 	var count: Array[int] = [1]
 	var asked: Array[int] = [0]
 	var covered: ShaderWarmup = await undrawn(make, count)
-	covered.draw_hidden = func() -> void: asked[0] += 1
+	covered.draw_hidden = func() -> bool:
+		asked[0] += 1
+		return false
 	RenderingServer.render_loop_enabled = false
 	await frames_with(count, 2)
 	var shown_before: int = covered.shown
@@ -719,7 +738,7 @@ func pass_hidden(make: Callable, stamp: String, wanted: int) -> void:
 	RenderingServer.render_loop_enabled = true
 	var count: Array[int] = [1]
 	var covered: ShaderWarmup = await undrawn(make, count)
-	covered.draw_hidden = func() -> void: count[0] += 1
+	covered.draw_hidden = func() -> bool: return true
 	RenderingServer.render_loop_enabled = false
 	var frames: int = 0
 	while covered.holding_load() and frames < 2000:

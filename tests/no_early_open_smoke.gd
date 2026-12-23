@@ -308,7 +308,7 @@ func check_minimised_reveal() -> void:
 	var count: Array[int] = [1]
 	warmup.draws = func() -> bool: return drawing[0]
 	warmup.draw_count = func() -> int: return count[0]
-	warmup.draw_hidden = func() -> void: pass
+	warmup.draw_hidden = func() -> bool: return false
 	var piece := MeshInstance3D.new()
 	piece.set_meta(&"warm_kind", {"m": "no_early_open_kind"})
 	piece.visible = false

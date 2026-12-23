@@ -450,7 +450,7 @@ Share just the relevant diagnostic lines, since other parts of a player log may 
   the count goes on, a gap between two looks adding at most 1 s. Headless always counts as drawing. The pass itself goes
   on behind such a window: where it needs a drawn frame and none came, it draws one that is not presented
   (`CompileStall.draw_hidden()`, never measured by `UnseenWindow`). A kind counts as shown, for the progress, the note and
-  the stamp, only after a frame drawn with it visible (`CompileStall.frames_drawn()`). A land whose bake is not made yet is waited for
+  the stamp, only after a frame drawn with it visible (`CompileStall.frames_drawn()`, or such a hidden one). A land whose bake is not made yet is waited for
   (`LandBake.compiled_for()`) until it is made, or decided against. Then the log says "gave up", the kinds waited for, and no stamp is written; a land whose
   variants never came draws live. From 10 s on the loading line says what is waited for, or that nothing moves.
 - A quit in the pass (`keeps_compiled()`): the pass stops, the pipeline cache is saved once (at most `LEAVE_MOST_MS` = 30 s,
@@ -462,8 +462,8 @@ Share just the relevant diagnostic lines, since other parts of a player log may 
   batch, or the save at the quit), then `sealed`. The next start with matching fields (`stamp_reason()`) sends the
   sealed kinds to the tail and holds for all others; other fields or an unreadable note hold for every kind. The stamp
   replaces the note. A pipeline cache file shorter than its own header says counts as missing: the engine discards it.
-- A pass is cold with no
-  stamp for its device or where the shader cache gained a file during the set; a pipeline's time is no verdict.
+- A pass is cold with neither a
+  stamp for its device nor a note that seals every kind, or where the shader cache gained a file during the set; a pipeline's time is no verdict.
 - Compiles in play (`render.play_compiles`): `ShaderWarmup.count_play()` and `WarmPlayCount` start when the first view
   is shown and read the engine's counters every frame. They start with the warm-up skipped too (`--warm-up=off`, the
   setting): nothing was compiled ahead, so what play compiles counts. Without a RenderingDevice

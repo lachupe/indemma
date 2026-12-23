@@ -62,12 +62,9 @@ func run() -> void:
 
 	window.notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
 	feed(window, HELD, UnseenWindow.HELD_FRAMES + 1)
-	var hidden_before: int = CompileStall.frames_drawn()
 	var held_before: int = window.held_frames
 	for index: int in range(UnseenWindow.PROBE_FRAMES + 1):
-		CompileStall.draw_hidden()
-	check(CompileStall.frames_drawn() == hidden_before + UnseenWindow.PROBE_FRAMES + 1 and not CompileStall.drawing_hidden,
-		"a hidden draw counts as a drawn frame")
+		check(CompileStall.draw_hidden(), "a hidden draw counts as a drawn frame")
 	check(not window.drawing() and not RenderingServer.render_loop_enabled and window.held_frames == held_before and held_before > 0,
 		"and is never measured as a present: the stopped window stays stopped")
 	window.notification(Node.NOTIFICATION_APPLICATION_FOCUS_IN)

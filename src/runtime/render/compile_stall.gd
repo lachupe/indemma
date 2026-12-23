@@ -5,9 +5,6 @@ const MOST_MS: int = 300000
 const UNREAD_MOST_MS: int = 1800000
 const LOOK_MOST_MS: int = 1000
 
-static var drawing_hidden: bool = false
-static var _hidden_draws: int = 0
-
 var still_ms: int = 0
 var _mark: Vector2i = Vector2i.ZERO
 var _looked_ms: int = -1
@@ -44,11 +41,9 @@ static func window_draws() -> bool:
 
 
 static func frames_drawn() -> int:
-	return _hidden_draws + (Engine.get_process_frames() if DisplayServer.get_name() == "headless" else Engine.get_frames_drawn())
+	return Engine.get_process_frames() if DisplayServer.get_name() == "headless" else Engine.get_frames_drawn()
 
 
-static func draw_hidden() -> void:
-	drawing_hidden = true
+static func draw_hidden() -> bool:
 	RenderingServer.force_draw(false)
-	drawing_hidden = false
-	_hidden_draws += 1
+	return true

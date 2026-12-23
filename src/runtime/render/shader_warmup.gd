@@ -215,6 +215,7 @@ var _observed: Dictionary = {}
 var _kept_features: PackedStringArray = []
 var pass_note: WarmNote = WarmNote.new()
 var resumed: bool = false
+var _resumed_whole: bool = false
 var _noted: Dictionary = {}
 var _trusted: Dictionary[String, bool] = {}
 var _shown_ids: PackedStringArray = []
@@ -1069,6 +1070,7 @@ func _resume() -> void:
 	if _later.is_empty():
 		return
 	resumed = true
+	_resumed_whole = rest.is_empty()
 	pass_note.sealed = PackedStringArray(_trusted.keys())
 	_queue = rest
 	var trusted_materials: Array[String] = materials_of(_later, needs)
@@ -1396,10 +1398,8 @@ func _wants_drawn() -> bool:
 
 func _see_drawn() -> void:
 	var count: int = draw_count.call()
-	if count == _drawn_seen and _wants_drawn():
-		draw_hidden.call()
-		count = draw_count.call()
-	_drawn_now = count != _drawn_seen
+	var hidden: bool = count == _drawn_seen and _wants_drawn() and draw_hidden.call()
+	_drawn_now = hidden or count != _drawn_seen
 	_drawn_seen = count
 
 func _count_drawn() -> bool:
@@ -1688,11 +1688,10 @@ func _note_fields() -> Dictionary:
 	fields["features"] = _features_warmed()
 	return fields
 
-## Whether the set is cold as far as is known while it runs: a set with no stamp for this device is (cold_by()).
 func _cold_so_far() -> bool:
 	if set_done or stage == Stage.OFF:
 		return cold
-	return not _stamped
+	return not (_stamped or _resumed_whole)
 
 ## Whether a set was cold (SHADER_CACHE, STAMP): no stamp for this device (`stamped` false), or the shader cache's
 ## files grew from `files_before` to `files_after` (-1: not readable, the cache's growth then says nothing).
@@ -1726,7 +1725,7 @@ func _end_set() -> void:
 	cache_evidence["shader_files_after"] = files_after
 	cache_evidence["pipeline_bytes_after"] = int(PipelineCacheSeal.state_of(cache_file())[0])
 	cache_evidence["capped"] = capped
-	cold = cold_by(_stamped, _cache_files0, files_after) or capped
+	cold = cold_by(_stamped or _resumed_whole, _cache_files0, files_after) or capped
 	set_done = true
 	set_ms = Time.get_ticks_msec() - _started_ms
 	pipelines = pipelines_all() - _pipelines0
