@@ -105,6 +105,12 @@
      "race": "name",
      "side": "name"
     }
+   },
+   "model": {
+    "archetype": "lizard",
+    "at": "2026-12-23",
+    "by": "hand",
+    "height": 0.14
    }
   },
   "alchemist": {
@@ -894,6 +900,12 @@
      "race": "name",
      "side": "name"
     }
+   },
+   "model": {
+    "archetype": "skeleton",
+    "at": "2026-12-23",
+    "by": "hand",
+    "height": 1.76
    }
   },
   "animated uruk": {
@@ -2644,6 +2656,12 @@
      "race": "name",
      "side": "name"
     }
+   },
+   "model": {
+    "archetype": "plant",
+    "at": "2026-12-23",
+    "by": "hand",
+    "height": 1.8
    }
   },
   "black merlin": {
@@ -2686,6 +2704,12 @@
      "race": "name",
      "side": "name"
     }
+   },
+   "model": {
+    "archetype": "insect",
+    "at": "2026-12-23",
+    "by": "hand",
+    "height": 0.07
    }
   },
   "black raven": {
@@ -3151,6 +3175,12 @@
      "race": "name",
      "side": "name"
     }
+   },
+   "model": {
+    "archetype": "insect",
+    "at": "2026-12-23",
+    "by": "hand",
+    "height": 0.05
    }
   },
   "boar": {
@@ -3325,6 +3355,12 @@
      "race": "name",
      "side": "name"
     }
+   },
+   "model": {
+    "archetype": "boar",
+    "at": "2026-12-23",
+    "by": "hand",
+    "height": 0.4
    }
   },
   "bob the hobbit stable-lad": {
@@ -4042,6 +4078,12 @@
       "pb": "BA"
      }
     ]
+   },
+   "model": {
+    "archetype": "plant",
+    "at": "2026-12-23",
+    "by": "hand",
+    "height": 1.2
    }
   },
   "brown bear": {
@@ -4364,6 +4406,12 @@
       "pb": "AV"
      }
     ]
+   },
+   "model": {
+    "archetype": "plant",
+    "at": "2026-12-23",
+    "by": "hand",
+    "height": 1.6
    }
   },
   "brown hen": {
@@ -4478,6 +4526,12 @@
      "race": "name",
      "side": "name"
     }
+   },
+   "model": {
+    "archetype": "frog",
+    "at": "2026-12-23",
+    "by": "hand",
+    "height": 0.13
    }
   },
   "brown-skinned orc": {
@@ -5625,6 +5679,12 @@
       "pb": "FA"
      }
     ]
+   },
+   "model": {
+    "archetype": "brigand",
+    "at": "2026-12-23",
+    "by": "hand",
+    "height": 1.82
    }
   },
   "cirdan the shipwright": {
@@ -6632,6 +6692,12 @@
     "sides": {
      "race": "name"
     }
+   },
+   "model": {
+    "archetype": "child",
+    "at": "2026-12-23",
+    "by": "hand",
+    "height": 1.0
    }
   },
   "cute rabbit": {
@@ -6945,6 +7011,12 @@
      "race": "name",
      "side": "name"
     }
+   },
+   "model": {
+    "archetype": "insect",
+    "at": "2026-12-23",
+    "by": "hand",
+    "height": 0.05
    }
   },
   "dark maned lion": {
@@ -7701,6 +7773,12 @@
     "sides": {
      "race": "name"
     }
+   },
+   "model": {
+    "archetype": "man",
+    "at": "2026-12-23",
+    "by": "hand",
+    "height": 1.75
    }
   },
   "dori the armourer": {
@@ -7890,6 +7968,12 @@
      "race": "name",
      "side": "name"
     }
+   },
+   "model": {
+    "archetype": "plant",
+    "at": "2026-12-23",
+    "by": "hand",
+    "height": 1.4
    }
   },
   "drone bee": {
@@ -8532,6 +8616,12 @@
     "sides": {
      "race": "name"
     }
+   },
+   "model": {
+    "archetype": "dunlending",
+    "at": "2026-12-23",
+    "by": "hand",
+    "height": 1.68
    }
   },
   "durbuk-hai warrior": {
@@ -16279,6 +16369,12 @@
      "race": "name",
      "side": "name"
     }
+   },
+   "model": {
+    "archetype": "plant",
+    "at": "2026-12-23",
+    "by": "hand",
+    "height": 1.3
    }
   },
   "giant lizard": {
@@ -16505,6 +16601,12 @@
       "pb": "AW"
      }
     ]
+   },
+   "model": {
+    "archetype": "crawler",
+    "at": "2026-12-23",
+    "by": "hand",
+    "height": 0.18
    }
   },
   "giant spine-bush": {
@@ -16528,6 +16630,12 @@
      "race": "name",
      "side": "name"
     }
+   },
+   "model": {
+    "archetype": "plant",
+    "at": "2026-12-23",
+    "by": "hand",
+    "height": 1.8
    }
   },
   "giant termite": {
@@ -17257,6 +17365,12 @@
      "race": "name",
      "side": "name"
     }
+   },
+   "model": {
+    "archetype": "insect",
+    "at": "2026-12-23",
+    "by": "hand",
+    "height": 0.05
    }
   },
   "great feline": {
@@ -19063,6 +19177,12 @@
       "pb": "BA"
      }
     ]
+   },
+   "model": {
+    "archetype": "plant",
+    "at": "2026-12-23",
+    "by": "hand",
+    "height": 0.8
    }
   },
   "heavily-scarred orc": {
@@ -20631,6 +20751,12 @@
       "pb": "BA"
      }
     ]
+   },
+   "model": {
+    "archetype": "crawler",
+    "at": "2026-12-23",
+    "by": "hand",
+    "height": 0.21
    }
   },
   "huge olog-hai troll": {
@@ -21458,6 +21584,12 @@
     "sides": {
      "race": "name"
     }
+   },
+   "model": {
+    "archetype": "man",
+    "at": "2026-12-23",
+    "by": "hand",
+    "height": 1.76
    }
   },
   "isengard guard": {
@@ -21918,6 +22050,12 @@
      "race": "name",
      "side": "name"
     }
+   },
+   "model": {
+    "archetype": "crawler",
+    "at": "2026-12-23",
+    "by": "hand",
+    "height": 0.35
    }
   },
   "king thorin ii": {
@@ -23107,8 +23245,9 @@
    },
    "model": {
     "archetype": "fish",
-    "at": "2026-10-29",
-    "by": "hand"
+    "at": "2026-12-23",
+    "by": "hand",
+    "height": 0.17
    }
   },
   "line:a furious, wild dog is snarling here and lurking to rip you apart": {
@@ -23148,6 +23287,12 @@
      "race": "hand",
      "side": "name"
     }
+   },
+   "model": {
+    "archetype": "plant",
+    "at": "2026-12-23",
+    "by": "hand",
+    "height": 2.0
    }
   },
   "line:a great bustard strides over the grass": {
@@ -23515,6 +23660,12 @@
      "race": "name",
      "side": "name"
     }
+   },
+   "model": {
+    "archetype": "crawler",
+    "at": "2026-12-23",
+    "by": "hand",
+    "height": 0.3
    }
   },
   "line:a little rohir girl peers about shyly": {
@@ -23532,6 +23683,12 @@
      "race": "name",
      "side": "name"
     }
+   },
+   "model": {
+    "archetype": "child",
+    "at": "2026-12-23",
+    "by": "hand",
+    "height": 1.1
    }
   },
   "line:a lone hawk soars high above you": {
@@ -23710,6 +23867,12 @@
      "race": "name",
      "side": "name"
     }
+   },
+   "model": {
+    "archetype": "plant",
+    "at": "2026-12-23",
+    "by": "hand",
+    "height": 0.7
    }
   },
   "line:a pair of tiny eyes gleam at you from the shadows": {
@@ -24066,6 +24229,12 @@
      "race": "name",
      "side": "name"
     }
+   },
+   "model": {
+    "archetype": "insect",
+    "at": "2026-12-23",
+    "by": "hand",
+    "height": 0.04
    }
   },
   "line:a small rabbit glares angrily at you": {
@@ -24411,6 +24580,12 @@
      "race": "name",
      "side": "name"
     }
+   },
+   "model": {
+    "archetype": "plant",
+    "at": "2026-12-23",
+    "by": "hand",
+    "height": 1.3
    }
   },
   "line:a tiny firefly flits around the foliage": {
@@ -24481,6 +24656,12 @@
     "mobs.yml": [
      {}
     ]
+   },
+   "model": {
+    "archetype": "man",
+    "at": "2026-12-23",
+    "by": "hand",
+    "height": 1.74
    }
   },
   "line:a well-fed hobbit has set up an inn here, renting out rooms": {
@@ -24520,6 +24701,12 @@
      "race": "hand",
      "side": "name"
     }
+   },
+   "model": {
+    "archetype": "lizard",
+    "at": "2026-12-23",
+    "by": "hand",
+    "height": 0.9
    }
   },
   "line:a young and vicious olog-hai eagerly awaits intruders": {
@@ -25233,6 +25420,12 @@
     "sides": {
      "race": "name"
     }
+   },
+   "model": {
+    "archetype": "child",
+    "at": "2026-12-23",
+    "by": "hand",
+    "height": 1.15
    }
   },
   "little dog": {
@@ -25415,6 +25608,12 @@
     "sides": {
      "race": "name"
     }
+   },
+   "model": {
+    "archetype": "child",
+    "at": "2026-12-23",
+    "by": "hand",
+    "height": 1.1
    }
   },
   "lobelia sackville": {
@@ -26355,6 +26554,12 @@
       "pb": "BA"
      }
     ]
+   },
+   "model": {
+    "archetype": "plant",
+    "at": "2026-12-23",
+    "by": "hand",
+    "height": 1.5
    }
   },
   "mass of vines": {
@@ -26405,6 +26610,12 @@
      "race": "name",
      "side": "name"
     }
+   },
+   "model": {
+    "archetype": "plant",
+    "at": "2026-12-23",
+    "by": "hand",
+    "height": 2.4
    }
   },
   "massive lion": {
@@ -26584,8 +26795,9 @@
    },
    "model": {
     "archetype": "brigand",
-    "at": "2026-10-28",
-    "by": "hand"
+    "at": "2026-12-23",
+    "by": "hand",
+    "height": 1.78
    }
   },
   "mature linden tree": {
@@ -29726,8 +29938,9 @@
    },
    "model": {
     "archetype": "orc",
-    "at": "2026-11-19",
-    "by": "hand"
+    "at": "2026-12-23",
+    "by": "hand",
+    "height": 1.55
    }
   },
   "orc sentry": {
@@ -30656,6 +30869,12 @@
      "race": "name",
      "side": "name"
     }
+   },
+   "model": {
+    "archetype": "plant",
+    "at": "2026-12-23",
+    "by": "hand",
+    "height": 0.8
    }
   },
   "patrolling ranger roams the land": {
@@ -31979,6 +32198,12 @@
      "race": "name",
      "side": "name"
     }
+   },
+   "model": {
+    "archetype": "insect",
+    "at": "2026-12-23",
+    "by": "hand",
+    "height": 0.8
    }
   },
   "red grouse": {
@@ -34721,6 +34946,12 @@
      "race": "name",
      "side": "name"
     }
+   },
+   "model": {
+    "archetype": "insect",
+    "at": "2026-12-23",
+    "by": "hand",
+    "height": 0.05
    }
   },
   "small brown snake": {
@@ -37627,6 +37858,12 @@
       "pb": "BA"
      }
     ]
+   },
+   "model": {
+    "archetype": "plant",
+    "at": "2026-12-23",
+    "by": "hand",
+    "height": 1.3
    }
   },
   "tarantula": {
@@ -37821,6 +38058,12 @@
       "notes": "good moves, arachnia, mediocre damage, rescue, cannot be slept/blinded"
      }
     ]
+   },
+   "model": {
+    "archetype": "plant",
+    "at": "2026-12-23",
+    "by": "hand",
+    "height": 1.6
    }
   },
   "thick tangle of vines": {
@@ -37903,6 +38146,12 @@
       "pb": "GO"
      }
     ]
+   },
+   "model": {
+    "archetype": "plant",
+    "at": "2026-12-23",
+    "by": "hand",
+    "height": 2.0
    }
   },
   "thief": {
@@ -39609,6 +39858,12 @@
       "pb": "BA"
      }
     ]
+   },
+   "model": {
+    "archetype": "bird",
+    "at": "2026-12-23",
+    "by": "hand",
+    "height": 0.85
    }
   },
   "warrior of goblin gate": {
@@ -40999,6 +41254,12 @@
      "race": "name",
      "side": "name"
     }
+   },
+   "model": {
+    "archetype": "wolf",
+    "at": "2026-12-23",
+    "by": "hand",
+    "height": 0.45
    }
   },
   "wolf spider": {
@@ -41339,6 +41600,12 @@
       "pb": "GO"
      }
     ]
+   },
+   "model": {
+    "archetype": "crawler",
+    "at": "2026-12-23",
+    "by": "hand",
+    "height": 0.6
    }
   },
   "wuda": {

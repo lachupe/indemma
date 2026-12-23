@@ -326,6 +326,12 @@
 			"source": "tripo-studio/tc1222e/finished/E04-angmar-wraith.glb",
 			"finish": "--smooth --turn -90.0"
 		},
+		"res://assets/creatures/tripo/Apron_Lass_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Apron_Lass_Tripo.glb",
+			"source": "tripo-studio/tc1223/finished/P7.glb",
+			"finish": "--smooth --turn -90.0"
+		},
 		"res://assets/creatures/tripo/Armoured_Stonehide_Tripo.glb": {
 			"class": "big",
 			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Armoured_Stonehide_Tripo.glb",
@@ -336,6 +342,18 @@
 			"class": "big",
 			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Arwen_Tripo.glb",
 			"source": "tripo-studio/tc1221/finished/009-arwen-undomiel.glb",
+			"finish": "--smooth --turn -90.0"
+		},
+		"res://assets/creatures/tripo/Bare_Bones_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Bare_Bones_Tripo.glb",
+			"source": "tripo-studio/tc1223/finished/P8.glb",
+			"finish": "--smooth --turn -90.0"
+		},
+		"res://assets/creatures/tripo/Barefoot_Lad_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Barefoot_Lad_Tripo.glb",
+			"source": "tripo-studio/tc1223/finished/P6.glb",
 			"finish": "--smooth --turn -90.0"
 		},
 		"res://assets/creatures/tripo/Bark_Prowler_Tripo.glb": {
@@ -506,6 +524,12 @@
 			"source": "tripo-studio/dunland-chieftain/orc1.glb",
 			"finish": "--smooth"
 		},
+		"res://assets/creatures/tripo/Dunland_Mother_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Dunland_Mother_Tripo.glb",
+			"source": "tripo-studio/tc1223/finished/P11.glb",
+			"finish": "--smooth --turn -90.0"
+		},
 		"res://assets/creatures/tripo/Dunland_Stalker_Tripo.glb": {
 			"class": "big",
 			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Dunland_Stalker_Tripo.glb",
@@ -626,6 +650,12 @@
 			"source": "tripo-studio/tc1222d/finished/glorfindel.glb",
 			"finish": "--smooth --turn -90.0"
 		},
+		"res://assets/creatures/tripo/Gnarled_Doorkeep_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Gnarled_Doorkeep_Tripo.glb",
+			"source": "tripo-studio/tc1223/finished/P9.glb",
+			"finish": "--smooth --turn -90.0"
+		},
 		"res://assets/creatures/tripo/Gnarled_Frowner_Tripo.glb": {
 			"class": "big",
 			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Gnarled_Frowner_Tripo.glb",
@@ -656,6 +686,12 @@
 			"source": "tripo-studio/tc1222/finished/C32-yew.glb",
 			"finish": "--smooth --turn -90.0"
 		},
+		"res://assets/creatures/tripo/Green_Hood_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Green_Hood_Tripo.glb",
+			"source": "tripo-studio/tc1223/finished/G10.glb",
+			"finish": "--smooth --turn -90.0"
+		},
 		"res://assets/creatures/tripo/Grey_Ranger_Guard_Tripo.glb": {
 			"class": "big",
 			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Grey_Ranger_Guard_Tripo.glb",
@@ -679,6 +715,18 @@
 			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Grinder_Matriarch_Tripo.glb",
 			"source": "tripo-studio/supermobs-1119/grinder/grinder-rigged.glb",
 			"finish": "--smooth"
+		},
+		"res://assets/creatures/tripo/Haughty_Reader_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Haughty_Reader_Tripo.glb",
+			"source": "tripo-studio/tc1223/finished/P10.glb",
+			"finish": "--smooth --turn -90.0"
+		},
+		"res://assets/creatures/tripo/Headscarf_Stabber_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Headscarf_Stabber_Tripo.glb",
+			"source": "tripo-studio/tc1223/finished/G13.glb",
+			"finish": "--smooth --turn -90.0"
 		},
 		"res://assets/creatures/tripo/Highway_Robber_Tripo.glb": {
 			"class": "big",
@@ -1185,6 +1233,12 @@
 			"source": "tripo-studio/tc1222e/finished/E08-chief-of-tharbad.glb",
 			"finish": "--smooth --turn -90.0"
 		},
+		"res://assets/creatures/tripo/Tharbad_Host_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Tharbad_Host_Tripo.glb",
+			"source": "tripo-studio/tc1223/finished/G12.glb",
+			"finish": "--smooth --turn -90.0"
+		},
 		"res://assets/creatures/tripo/Thorin_Oakenshield_Tripo.glb": {
 			"class": "big",
 			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Thorin_Oakenshield_Tripo.glb",
@@ -1243,6 +1297,12 @@
 			"class": "big",
 			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Watchful_Guard_Tripo.glb",
 			"source": "tripo-studio/tc1222g/finished/G03-watchful-guard.glb",
+			"finish": "--smooth --turn -90.0"
+		},
+		"res://assets/creatures/tripo/Weary_Thrall_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Weary_Thrall_Tripo.glb",
+			"source": "tripo-studio/tc1223/finished/P12.glb",
 			"finish": "--smooth --turn -90.0"
 		},
 		"res://assets/creatures/tripo/White_Hand_Captain_Tripo.glb": {

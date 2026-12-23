@@ -3035,6 +3035,117 @@
 			"archetype": "snake",
 			"height": 0.4,
 			"evidence": "Room line: 'A large dangerous looking green snake is coiled up here.' A venomous snake: the viper's body, not the harmless snake's (FEAT.662)."
+		},
+		"tharbad-shady-innkeeper": {
+			"local_names": [
+				"shady innkeeper"
+			],
+			"rooms": [
+				"mume:16134547"
+			],
+			"role": "innkeeper",
+			"archetype": "man",
+			"height": 1.72,
+			"evidence": "Room line: 'The shady innkeeper is here looking you over with shifty eyes.' in mume:16134547 only. (data/mobs/room_mobs.json); body of the Tripo batch of 2026-12-23 (FEAT.662)."
+		},
+		"sad-eyed-prisoner": {
+			"lines": [
+				"looking at you with sad eyes"
+			],
+			"role": "notable",
+			"archetype": "man",
+			"height": 1.74,
+			"evidence": "Room line: 'A prisoner is sitting here, looking at you with sad eyes.' The name alone is every prisoner's, so the line decides. (data/mobs/room_mobs.json); body of the Tripo batch of 2026-12-23 (FEAT.662)."
+		},
+		"large-black-butterfly": {
+			"names": [
+				"large, black butterfly"
+			],
+			"role": "notable",
+			"archetype": "insect",
+			"height": 0.09,
+			"evidence": "Room line: 'A large, black butterfly is fluttering about erratically.' (data/mobs/room_mobs.json); body of the Tripo batch of 2026-12-23 (FEAT.662)."
+		},
+		"plain-toad": {
+			"lines": [
+				"a toad is standing here"
+			],
+			"role": "notable",
+			"archetype": "frog",
+			"height": 0.12,
+			"evidence": "Room line: 'A toad is standing here.' (data/mobs/room_mobs.json); body of the Tripo batch of 2026-12-23 (FEAT.662)."
+		},
+		"white-worm-like-creature": {
+			"names": [
+				"white worm-like creature"
+			],
+			"role": "notable",
+			"archetype": "crawler",
+			"height": 0.6,
+			"evidence": "Room line: 'A white worm-like creature crawls forward in its search for food.' (data/mobs/room_mobs.json); body of the Tripo batch of 2026-12-23 (FEAT.662)."
+		},
+		"huge-worm-like-creature": {
+			"names": [
+				"huge worm-like creature"
+			],
+			"role": "notable",
+			"archetype": "crawler",
+			"height": 0.95,
+			"evidence": "Seen by name (data/mobs/room_mobs.json); body of the Tripo batch of 2026-12-23 (FEAT.662)."
+		},
+		"snarl-of-creeping-vines": {
+			"names": [
+				"snarl of creeping vines"
+			],
+			"role": "notable",
+			"archetype": "plant",
+			"height": 1.4,
+			"evidence": "Room line: 'A snarl of creeping vines is here, thorny and tangled.' (data/mobs/room_mobs.json); body of the Tripo batch of 2026-12-23 (FEAT.662)."
+		},
+		"thick-writhing-vines": {
+			"names": [
+				"thick writhing vines"
+			],
+			"role": "notable",
+			"archetype": "plant",
+			"height": 2.0,
+			"evidence": "Room line: 'Some thick writhing vines whip all around you.' (data/mobs/room_mobs.json); body of the Tripo batch of 2026-12-23 (FEAT.662)."
+		},
+		"dark-thick-writhing-vines": {
+			"lines": [
+				"some dark, thick writhing vines"
+			],
+			"role": "notable",
+			"archetype": "plant",
+			"height": 1.6,
+			"evidence": "Room line: 'Some dark, thick writhing vines whip all around you.' (data/mobs/room_mobs.json); body of the Tripo batch of 2026-12-23 (FEAT.662)."
+		},
+		"black-oozing-vines": {
+			"names": [
+				"black oozing vines"
+			],
+			"role": "notable",
+			"archetype": "plant",
+			"height": 1.6,
+			"evidence": "Seen by name (data/mobs/room_mobs.json); body of the Tripo batch of 2026-12-23 (FEAT.662)."
+		},
+		"massive-black-oozing-vines": {
+			"names": [
+				"massive black oozing vines"
+			],
+			"role": "notable",
+			"archetype": "plant",
+			"height": 2.3,
+			"evidence": "Seen by name (data/mobs/room_mobs.json); body of the Tripo batch of 2026-12-23 (FEAT.662)."
+		},
+		"tangle-haired-little-girl": {
+			"names": [
+				"cute little girl with tangled hair"
+			],
+			"role": "notable",
+			"archetype": "child",
+			"height": 1.05,
+			"evidence": "Room line: 'A cute little girl with tangled hair is standing here.' (data/mobs/room_mobs.json); body of the Tripo batch of 2026-12-23 (FEAT.662)."
 		}
 	}
 }

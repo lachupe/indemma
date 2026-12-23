@@ -56,11 +56,23 @@
   {
    "model": "res://assets/creatures/tripo/Anguilla_River_Tripo.glb",
    "mobs": [
-    "line:a fierce-looking eel lurks in the darkness",
     "line:a long slender eel glides along the water, its body coiled to strike"
    ],
    "on": "2026-10-29",
    "pack": "tripo-studio-beasts-2-2026-10-29"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Apron_Lass_Tripo.glb",
+   "on": "2026-12-23",
+   "pack": "tripo-creatures-2026-12-23",
+   "mobs": [
+    "cute little girl",
+    "line:a little rohir girl peers about shyly",
+    "little girl"
+   ],
+   "notables": [
+    "tangle-haired-little-girl"
+   ]
   },
   {
    "model": "res://assets/creatures/tripo/Armoured_Stonehide_Tripo.glb",
@@ -100,6 +112,22 @@
    ],
    "on": "2026-10-27",
    "pack": "tripo-studio-beasts-1-2026-10-27"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Bare_Bones_Tripo.glb",
+   "on": "2026-12-23",
+   "pack": "tripo-creatures-2026-12-23",
+   "mobs": [
+    "animated skeleton"
+   ]
+  },
+  {
+   "model": "res://assets/creatures/tripo/Barefoot_Lad_Tripo.glb",
+   "on": "2026-12-23",
+   "pack": "tripo-creatures-2026-12-23",
+   "mobs": [
+    "little boy"
+   ]
   },
   {
    "model": "res://assets/creatures/tripo/Bark_Prowler_Tripo.glb",
@@ -233,6 +261,22 @@
    ]
   },
   {
+   "model": "res://assets/creatures/tripo/Black_Cricket_Tripo.glb",
+   "on": "2026-12-23",
+   "pack": "tripo-creatures-2026-12-23",
+   "mobs": [
+    "small black cricket"
+   ]
+  },
+  {
+   "model": "res://assets/creatures/tripo/Black_Fruiting_Tripo.glb",
+   "on": "2026-12-23",
+   "pack": "tripo-creatures-2026-12-23",
+   "mobs": [
+    "black fungus"
+   ]
+  },
+  {
    "model": "res://assets/creatures/tripo/Black_Iron_Captain_Dark_Tripo.glb",
    "on": "2026-12-22",
    "pack": "tripo-folk-2026-12-22",
@@ -291,6 +335,14 @@
    ]
   },
   {
+   "model": "res://assets/creatures/tripo/Blue_Darter_Tripo.glb",
+   "on": "2026-12-23",
+   "pack": "tripo-creatures-2026-12-23",
+   "mobs": [
+    "blue dragonfly"
+   ]
+  },
+  {
    "model": "res://assets/creatures/tripo/Border_Walker_Tripo.glb",
    "mobs": [
     "bounder",
@@ -299,6 +351,22 @@
    ],
    "on": "2026-10-28",
    "pack": "tripo-studio-people-2-2026-10-28"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Boulder_Shroud_Tripo.glb",
+   "on": "2026-12-23",
+   "pack": "tripo-creatures-2026-12-23",
+   "mobs": [
+    "giant fungus"
+   ]
+  },
+  {
+   "model": "res://assets/creatures/tripo/Bracket_Trunk_Tripo.glb",
+   "on": "2026-12-23",
+   "pack": "tripo-creatures-2026-12-23",
+   "mobs": [
+    "brown fungus"
+   ]
   },
   {
    "model": "res://assets/creatures/tripo/Broghha_Tripo.glb",
@@ -315,6 +383,14 @@
    ],
    "on": "2026-12-21",
    "pack": "tripo-creatures-2026-12-21"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Broomrape_Spike_Tripo.glb",
+   "on": "2026-12-23",
+   "pack": "tripo-creatures-2026-12-23",
+   "mobs": [
+    "broomrape plant"
+   ]
   },
   {
    "model": "res://assets/creatures/tripo/Brownhide_Ork_Tripo.glb",
@@ -346,9 +422,19 @@
    ]
   },
   {
+   "model": "res://assets/creatures/tripo/Buckthorn_Thicket_Tripo.glb",
+   "on": "2026-12-23",
+   "pack": "tripo-creatures-2026-12-23",
+   "mobs": [
+    "line:a mass of low-spreading shrub quivers on the ground",
+    "line:a tangly shrub seems to rustle as if alert to its surroundings",
+    "mass of buckthorn",
+    "tangly shrub"
+   ]
+  },
+  {
    "model": "res://assets/creatures/tripo/Bullfrog_Tripo.glb",
    "mobs": [
-    "brown toad",
     "frog"
    ],
    "on": "2026-11-19",
@@ -572,7 +658,6 @@
   {
    "model": "res://assets/creatures/tripo/Cutpurse_Sly_Tripo.glb",
    "mobs": [
-    "master thief",
     "thief",
     "thief [is here]",
     "thief [lurks here]",
@@ -613,6 +698,14 @@
    "request": "mob:east-evil-priest"
   },
   {
+   "model": "res://assets/creatures/tripo/Dark_Eel_Tripo.glb",
+   "on": "2026-12-23",
+   "pack": "tripo-creatures-2026-12-23",
+   "mobs": [
+    "line:a fierce-looking eel lurks in the darkness"
+   ]
+  },
+  {
    "model": "res://assets/creatures/tripo/Dark_Ork_Archer_Tripo.glb",
    "mobs": [
     "dark orkish archer",
@@ -632,6 +725,14 @@
     "young dwarf"
    ],
    "request": "mob:young-dwarf"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Dripping_Slick_Tripo.glb",
+   "on": "2026-12-23",
+   "pack": "tripo-creatures-2026-12-23",
+   "mobs": [
+    "dripping yellow fungus"
+   ]
   },
   {
    "model": "res://assets/creatures/tripo/Drover_Shagcoat_Tripo.glb",
@@ -655,6 +756,14 @@
    ]
   },
   {
+   "model": "res://assets/creatures/tripo/Dunland_Mother_Tripo.glb",
+   "on": "2026-12-23",
+   "pack": "tripo-creatures-2026-12-23",
+   "mobs": [
+    "dunlending woman"
+   ]
+  },
+  {
    "model": "res://assets/creatures/tripo/Dunland_Stalker_Tripo.glb",
    "on": "2026-12-22",
    "pack": "tripo-creatures-2026-12-22",
@@ -664,6 +773,25 @@
     "dunlending trapper"
    ],
    "request": "mob:dunlending-hunter"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Dusky_Darter_Tripo.glb",
+   "on": "2026-12-23",
+   "pack": "tripo-creatures-2026-12-23",
+   "mobs": [
+    "dark iridescent dragonfly"
+   ]
+  },
+  {
+   "model": "res://assets/creatures/tripo/Dusky_Moth_Tripo.glb",
+   "on": "2026-12-23",
+   "pack": "tripo-creatures-2026-12-23",
+   "mobs": [
+    "black moth"
+   ],
+   "notables": [
+    "large-black-butterfly"
+   ]
   },
   {
    "model": "res://assets/creatures/tripo/Dwarven_Craftsman_Moss_Tripo.glb",
@@ -997,11 +1125,27 @@
    ]
   },
   {
+   "model": "res://assets/creatures/tripo/Gilled_Lurker_Tripo.glb",
+   "on": "2026-12-23",
+   "pack": "tripo-creatures-2026-12-23",
+   "mobs": [
+    "line:a wet, gilled reptile-like creature lurks in the water here"
+   ]
+  },
+  {
    "model": "res://assets/creatures/tripo/Glorfindel_Tripo.glb",
    "on": "2026-12-22",
    "pack": "tripo-notables-2026-12-22",
    "notables": [
     "glorfindel"
+   ]
+  },
+  {
+   "model": "res://assets/creatures/tripo/Gnarled_Doorkeep_Tripo.glb",
+   "on": "2026-12-23",
+   "pack": "tripo-creatures-2026-12-23",
+   "mobs": [
+    "doorwarden"
    ]
   },
   {
@@ -1128,6 +1272,32 @@
    ]
   },
   {
+   "model": "res://assets/creatures/tripo/Green_Devourer_Tripo.glb",
+   "on": "2026-12-23",
+   "pack": "tripo-creatures-2026-12-23",
+   "mobs": [
+    "line:a giant, strange looking green fungus is here, ready to devour you in seconds"
+   ]
+  },
+  {
+   "model": "res://assets/creatures/tripo/Green_Hood_Tripo.glb",
+   "on": "2026-12-23",
+   "pack": "tripo-creatures-2026-12-23",
+   "mobs": [
+    "cinard the master thief",
+    "master thief"
+   ]
+  },
+  {
+   "model": "res://assets/creatures/tripo/Green_Hopper_Tripo.glb",
+   "on": "2026-12-23",
+   "pack": "tripo-creatures-2026-12-23",
+   "mobs": [
+    "grasshopper",
+    "line:a small grasshopper clings to a blade of grass, ready to spring"
+   ]
+  },
+  {
    "model": "res://assets/creatures/tripo/Grey_Ardea_Tripo.glb",
    "mobs": [
     "cattle egret",
@@ -1215,6 +1385,22 @@
    ],
    "on": "2026-10-29",
    "pack": "tripo-studio-beasts-2-2026-10-29"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Haughty_Reader_Tripo.glb",
+   "on": "2026-12-23",
+   "pack": "tripo-creatures-2026-12-23",
+   "mobs": [
+    "insolent scholar"
+   ]
+  },
+  {
+   "model": "res://assets/creatures/tripo/Headscarf_Stabber_Tripo.glb",
+   "on": "2026-12-23",
+   "pack": "tripo-creatures-2026-12-23",
+   "mobs": [
+    "orc assassin"
+   ]
   },
   {
    "model": "res://assets/creatures/tripo/Highway_Robber_Tripo.glb",
@@ -1383,6 +1569,14 @@
    "pack": "tripo-studio-beasts-1-2026-10-27"
   },
   {
+   "model": "res://assets/creatures/tripo/Huge_Millipede_Tripo.glb",
+   "on": "2026-12-23",
+   "pack": "tripo-creatures-2026-12-23",
+   "mobs": [
+    "huge millipede"
+   ]
+  },
+  {
    "model": "res://assets/creatures/tripo/Huge_Wolfkin_Tripo.glb",
    "mobs": [
     "huge warg"
@@ -1398,6 +1592,14 @@
    "on": "2026-11-19",
    "pack": "tripo-studio-mobs-b-2026-11-19",
    "request": "mob:humble-man"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Hunched_Vulture_Tripo.glb",
+   "on": "2026-12-23",
+   "pack": "tripo-creatures-2026-12-23",
+   "mobs": [
+    "vulture"
+   ]
   },
   {
    "model": "res://assets/creatures/tripo/Huor_Tripo.glb",
@@ -1462,6 +1664,18 @@
    "request": "mob:karcarak"
   },
   {
+   "model": "res://assets/creatures/tripo/Lashing_Coils_Tripo.glb",
+   "on": "2026-12-23",
+   "pack": "tripo-creatures-2026-12-23",
+   "mobs": [
+    "thick tangle of vines"
+   ],
+   "notables": [
+    "snarl-of-creeping-vines",
+    "thick-writhing-vines"
+   ]
+  },
+  {
    "model": "res://assets/creatures/tripo/Linden_Spirit_Tripo.glb",
    "on": "2026-12-21",
    "pack": "tripo-creatures-2026-12-21",
@@ -1497,6 +1711,14 @@
    "record": [
     "docs/tripo-generation-list.md (as of f9fc49e02) entry 13, Great cat: lion, lioness, brush-lion: (`massive lion`); (`dark-maned lion`); (`large, predatory brush-lion`); (`powerful lioness`); (`mountain lion`)",
     "the user, 2026-12-05: \"decisions - all as recommended\" (question 6: the six lion keys the list did not quote)"
+   ]
+  },
+  {
+   "model": "res://assets/creatures/tripo/Lupine_Whelp_Tripo.glb",
+   "on": "2026-12-23",
+   "pack": "tripo-creatures-2026-12-23",
+   "mobs": [
+    "wolf cub"
    ]
   },
   {
@@ -1628,6 +1850,14 @@
    "pack": "tripo-studio-orcs-trolls-1-2026-10-28",
    "settled": [
     "mob brutish forest troll: an old hand pin (Troll_Warrior_Slender_Male_Meshy.glb) drew over the made-for notable; the made-for model wins (FEAT.507 seed)"
+   ]
+  },
+  {
+   "model": "res://assets/creatures/tripo/Mottled_Crawler_Tripo.glb",
+   "on": "2026-12-23",
+   "pack": "tripo-creatures-2026-12-23",
+   "mobs": [
+    "giant slug"
    ]
   },
   {
@@ -1795,6 +2025,19 @@
    ]
   },
   {
+   "model": "res://assets/creatures/tripo/Oozing_Tendrils_Tripo.glb",
+   "on": "2026-12-23",
+   "pack": "tripo-creatures-2026-12-23",
+   "mobs": [
+    "thick tangle of dark vines"
+   ],
+   "notables": [
+    "black-oozing-vines",
+    "dark-thick-writhing-vines",
+    "massive-black-oozing-vines"
+   ]
+  },
+  {
    "model": "res://assets/creatures/tripo/Ork_Bodyguard_Tripo.glb",
    "mobs": [
     "huge orc bodyguard",
@@ -1832,7 +2075,6 @@
    "model": "res://assets/creatures/tripo/Ork_Hooded_Scout_Tripo.glb",
    "mobs": [
     "lithe orc",
-    "orc assassin",
     "orkish scout",
     "shadowy and lithe orc",
     "sleuthing orc"
@@ -1893,6 +2135,14 @@
    ]
   },
   {
+   "model": "res://assets/creatures/tripo/Pale_Axolotl_Tripo.glb",
+   "on": "2026-12-23",
+   "pack": "tripo-creatures-2026-12-23",
+   "mobs": [
+    "albino salamander"
+   ]
+  },
+  {
    "model": "res://assets/creatures/tripo/Pale_Birch_Tripo.glb",
    "on": "2026-12-22",
    "pack": "tripo-creatures-2026-12-22",
@@ -1902,6 +2152,18 @@
     "tall birch"
    ],
    "request": "mob:birch-tree"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Pallid_Grub_Tripo.glb",
+   "on": "2026-12-23",
+   "pack": "tripo-creatures-2026-12-23",
+   "mobs": [
+    "worm-like creature"
+   ],
+   "notables": [
+    "huge-worm-like-creature",
+    "white-worm-like-creature"
+   ]
   },
   {
    "model": "res://assets/creatures/tripo/Peregrine_Tripo.glb",
@@ -1997,6 +2259,22 @@
    ],
    "on": "2026-10-06",
    "pack": "tripo-trial-2026-10-06"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Rank_Weeds_Tripo.glb",
+   "on": "2026-12-23",
+   "pack": "tripo-creatures-2026-12-23",
+   "mobs": [
+    "patch of weeds"
+   ]
+  },
+  {
+   "model": "res://assets/creatures/tripo/Red_Anthill_Tripo.glb",
+   "on": "2026-12-23",
+   "pack": "tripo-creatures-2026-12-23",
+   "mobs": [
+    "red ant colony"
+   ]
   },
   {
    "model": "res://assets/creatures/tripo/Red_Eyed_Shroud_Tripo.glb",
@@ -2147,9 +2425,16 @@
    "pack": "tripo-studio-beasts-1-2026-10-27"
   },
   {
+   "model": "res://assets/creatures/tripo/Rooting_Heap_Tripo.glb",
+   "on": "2026-12-23",
+   "pack": "tripo-creatures-2026-12-23",
+   "mobs": [
+    "heap of rooting stems"
+   ]
+  },
+  {
    "model": "res://assets/creatures/tripo/Roots_Tangle_Tripo.glb",
    "mobs": [
-    "broomrape plant",
     "clump of roots",
     "dark",
     "massive tangle of roots",
@@ -2438,6 +2723,22 @@
    "request": "mob:cave-bear"
   },
   {
+   "model": "res://assets/creatures/tripo/Spined_Bramble_Tripo.glb",
+   "on": "2026-12-23",
+   "pack": "tripo-creatures-2026-12-23",
+   "mobs": [
+    "giant spine-bush"
+   ]
+  },
+  {
+   "model": "res://assets/creatures/tripo/Spiny_Crab_Tripo.glb",
+   "on": "2026-12-23",
+   "pack": "tripo-creatures-2026-12-23",
+   "mobs": [
+    "king crab"
+   ]
+  },
+  {
    "model": "res://assets/creatures/tripo/Star_Captain_Tripo.glb",
    "mobs": [
     "commandant",
@@ -2491,6 +2792,14 @@
    "pack": "tripo-studio-people-2-2026-10-28"
   },
   {
+   "model": "res://assets/creatures/tripo/Striped_Boarlet_Tripo.glb",
+   "on": "2026-12-23",
+   "pack": "tripo-creatures-2026-12-23",
+   "mobs": [
+    "boar cub"
+   ]
+  },
+  {
    "model": "res://assets/creatures/tripo/Sturdy_Pack_Steed_Tripo.glb",
    "mobs": [
     "pack horse",
@@ -2539,6 +2848,14 @@
     "chief-of-tharbad"
    ],
    "request": "mob:chief-of-tharbad"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Tharbad_Host_Tripo.glb",
+   "on": "2026-12-23",
+   "pack": "tripo-creatures-2026-12-23",
+   "notables": [
+    "tharbad-shady-innkeeper"
+   ]
   },
   {
    "model": "res://assets/creatures/tripo/Thorin_Oakenshield_Tripo.glb",
@@ -2668,11 +2985,33 @@
    ]
   },
   {
+   "model": "res://assets/creatures/tripo/Warted_Hopper_Tripo.glb",
+   "on": "2026-12-23",
+   "pack": "tripo-creatures-2026-12-23",
+   "mobs": [
+    "brown toad"
+   ],
+   "notables": [
+    "plain-toad"
+   ]
+  },
+  {
    "model": "res://assets/creatures/tripo/Watchful_Guard_Tripo.glb",
    "on": "2026-12-22",
    "pack": "tripo-outlaws-2026-12-22",
    "mobs": [
     "bandit bodyguard"
+   ]
+  },
+  {
+   "model": "res://assets/creatures/tripo/Weary_Thrall_Tripo.glb",
+   "on": "2026-12-23",
+   "pack": "tripo-creatures-2026-12-23",
+   "mobs": [
+    "line:a weary slave who has lost all hope sits here staring into space"
+   ],
+   "notables": [
+    "sad-eyed-prisoner"
    ]
   },
   {
@@ -2748,6 +3087,14 @@
    ]
   },
   {
+   "model": "res://assets/creatures/tripo/Wriggling_Tendrils_Tripo.glb",
+   "on": "2026-12-23",
+   "pack": "tripo-creatures-2026-12-23",
+   "mobs": [
+    "mass of vines"
+   ]
+  },
+  {
    "model": "res://assets/creatures/tripo/Wuda_Tripo.glb",
    "on": "2026-12-21",
    "pack": "tripo-creatures-2026-12-21",
@@ -2761,6 +3108,14 @@
    "pack": "tripo-creatures-2026-12-21",
    "notables": [
     "wyrdda"
+   ]
+  },
+  {
+   "model": "res://assets/creatures/tripo/Yellow_Pincer_Tripo.glb",
+   "on": "2026-12-23",
+   "pack": "tripo-creatures-2026-12-23",
+   "mobs": [
+    "line:a large, yellow crab is crawling around here"
    ]
   },
   {
