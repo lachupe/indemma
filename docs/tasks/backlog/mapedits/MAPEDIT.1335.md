@@ -5,9 +5,14 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "mapedit-1335"
 request_id: "553498d634ba13a51d43e435c4d8af8d"
 requested_at: "2026-12-01T21:14:23Z"
+implementers: ["e68d552e-e3dc-45c1-812c-64d79604dbf4", "mapedit-1335"]
+stage: "in-progress"
+branch: "claude/mapedit-1335-40423d"
+worktree: "mapedit-1335-40423d"
+assignment: {"session": "e68d552e-e3dc-45c1-812c-64d79604dbf4", "name": "mapedit-1335", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mapedit-1335-40423d", "branch": "claude/mapedit-1335-40423d", "started": "2026-12-23T18:38:48Z"}
 ---
 
 # MAPEDIT.1335 — may be move this room next to the rooms with exit D into it and just lower it a little bit. Like pla
