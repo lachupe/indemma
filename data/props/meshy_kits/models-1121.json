@@ -113,20 +113,6 @@
 			],
 			"why": "the rounded boulder, the angular rock, the flat slab (PERF.35)"
 		},
-		"bush": {
-			"mode": "add",
-			"pieces": [
-				{
-					"index": 0,
-					"items": [
-						9,
-						11,
-						16
-					]
-				}
-			],
-			"why": "the wild rose, the blackthorn, the hawthorn (PERF.35)"
-		},
 		"fence_run": {
 			"mode": "add",
 			"pieces": [
@@ -252,9 +238,8 @@
 			"metallic": 0
 		},
 		"9": {
-			"target": [
-				"bush"
-			],
+			"target": {"none": "retired by the user 2026-12-23 (FIX.1544: \"Yes, drop them\"); good ones are FEAT.736"},
+			"skip": true,
 			"name": "Wild_Rose_Briar",
 			"piece": "wild_rose",
 			"what": "a wild rose briar bush, 1.5 m across, 1.2 m high",
@@ -274,9 +259,8 @@
 			"metallic": 0
 		},
 		"11": {
-			"target": [
-				"bush"
-			],
+			"target": {"none": "retired by the user 2026-12-23 (FIX.1544: \"Yes, drop them\"); good ones are FEAT.736"},
+			"skip": true,
 			"name": "Blackthorn_Scrub",
 			"piece": "blackthorn",
 			"what": "a dense blackthorn bush, a plain dark dome, 1.8 m across",
@@ -321,9 +305,8 @@
 			"metallic": 0
 		},
 		"16": {
-			"target": [
-				"bush"
-			],
+			"target": {"none": "retired by the user 2026-12-23 (FIX.1544: \"Yes, drop them\"); good ones are FEAT.736"},
+			"skip": true,
 			"name": "Hawthorn_Bush",
 			"piece": "hawthorn",
 			"what": "a round hawthorn bush, 2 m across, 1.8 m high (its base plate removed; blossom lost)",

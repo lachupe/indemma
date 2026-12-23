@@ -1,4 +1,4 @@
-# tier: map timeout=900
+# tier: parked timeout=900
 # world: readonly
 extends "res://tests/test_support.gd"
 
