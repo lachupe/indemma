@@ -32,6 +32,10 @@ First a smoke that counts the standing work of a settled view, red on the old be
 
 Drawn run of 2026-12-22 (PERF.206): explorer.dial 0.9 to 2.3 ms in every settled frame, the largest scope left; declutter 0.25 to 1.2 ms, hold_thinned 0.16 ms.
 
+## Open points
+
+- Mounted riders (review of 2026-12-23, F3; not proved): a rider's place is set every frame from the mount's animated bone (body_saddle.gd), and the figure's place is compared exactly, so while mounted the words and held sizes may be worked out in every frame as before. Measure a mounted stand in the drawn run; if it moves, a follow-up ticket. No rounding of the key without a decision.
+
 ## Handoff / resume
 
-Not started.
+Built on perf/208-dial-dirty-1223 @ 9276a8129a (pushed, not handed over): words are laid and held sizes worked out only when an input changes; the review's F1 (small-prop detail) and F2 (hidden plate that stopped processing) are fixed. Smoke tests/dial_settled_smoke.gd: red on the old code, on a camera-key-only design and without the landmark sizing. Rank counts were already skipped in a settled view; per-room counting in DialRanks.keep() is not built. Not verified: the settled explorer.dial of a drawn run at 8778 and 6321, before and after.
