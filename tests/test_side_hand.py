@@ -11,6 +11,7 @@ import tempfile
 import unittest
 import unittest.mock
 
+from bake.coarse_plan import plan_world as pw
 from bake.side_plan import side_hand as sh
 from bake.side_pieces import side_compose as sc
 
@@ -70,6 +71,31 @@ class Fates(unittest.TestCase):
         for _ in range(2):
             sh.note_fates(book, {("5", "north"): ("fence", "a")}, {"5:north|": {"blocker": "fence", "by": "hand"}}, {"5:north|": [1]}, {})
         self.assertEqual(len(book), 1)
+
+
+class SharedLine(unittest.TestCase):
+    def test_a_hand_line_never_becomes_the_twin_of_another_side_on_its_line(self):
+        def room(x, floor):
+            return {"x": x, "y": 0, "z": 0, "terrain": "FIELD", "region": "r", "floor": floor, "text": ""}
+
+        def closed(rid, side, b="", dir_b=""):
+            return {"a": rid, "b": b, "dir_a": side, "dir_b": dir_b, "kind": "closed", "closure_a": {"kind": "none"},
+                    "key": "%s:%s|%s" % (rid, side, ("%s:%s" % (b, dir_b)) if b else "")}
+        rooms = {"over": room(0, 13.0), "beyond": room(1, 10.0), "under": room(0, 10.0)}
+        edges = [closed("beyond", "west", "over", "east"), closed("under", "east")]
+        first, second = (e["key"] for e in edges)
+        free = sc.compose(pw.make_world(rooms), edges)["sides"]
+        self.assertEqual(free[second]["same_as"], first)
+        for kind in ("crag", "cliff_face"):
+            world = pw.make_world(rooms)
+            world["hand_sides"] = {("under", "east"): (kind, "line")}
+            result = sc.compose(world, edges)
+            mine = result["sides"][second]
+            self.assertNotIn("same_as", mine)
+            self.assertEqual(mine["by"], sc.HAND_BY)
+            self.assertIn(mine["blocker"], [kind] + sc.stand_ins(kind))
+            self.assertIn(second, result["runs"][mine["run"]]["edges"])
+            self.assertIn(first, result["runs"][result["sides"][first]["run"]]["edges"])
 
 
 class StandIns(unittest.TestCase):
