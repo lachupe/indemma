@@ -84,6 +84,11 @@ class WayKinds(unittest.TestCase):
             got = kinds.way_of(world(pair("A Road", "A Bank", high_text=text)), "2", "down")
             self.assertEqual((got["kind"], got["origin"]), (kind, "words"), text)
 
+    def test_several_cracks_are_a_surface_and_one_is_a_way(self):
+        for text, want in (("Water seeps in through cracks in the walls.", "slope"), ("Countless crevices run through the rock.", "slope"),
+                           ("There is a narrow crack in the rock.", "hole"), ("One of the cracks broadens into a tunnel above.", "hole")):
+            self.assertEqual(kinds.way_of(world(pair("A Cave", "A Shelf", low_text=text)), "1", "up")["kind"], want, text)
+
     def test_a_level_sides_sentence_yields_to_whatever_else_speaks_for_the_way(self):
         steep = "The western side is a sheer cliff."
         def got(text, flags=("EXIT",), door_name="", west=True):
