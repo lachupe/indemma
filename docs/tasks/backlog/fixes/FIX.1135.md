@@ -6,11 +6,12 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "FIX.1487, 1135, 1136: capture smoke, release export"
-implementers: ["3d54c1ec-5f31-4473-9c35-af5d5eddfd7d", "FIX.1486 and FIX.1487 capture refusals", "FIX.1487, 1135, 1136: capture smoke, release export"]
 stage: "handed-over"
 branch: "fix/1135-1136-export-1223"
 worktree: "trusting-kalam-d3638b"
 assignment: {"session": "3d54c1ec-5f31-4473-9c35-af5d5eddfd7d", "name": "FIX.1487, 1135, 1136: capture smoke, release export", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "trusting-kalam-d3638b", "branch": "fix/1135-1136-export-1223", "started": "2026-12-23T16:23:19Z"}
+implementers: ["3d54c1ec-5f31-4473-9c35-af5d5eddfd7d", "FIX.1486 and FIX.1487 capture refusals", "FIX.1487, 1135, 1136: capture smoke, release export"]
+review: {"reviewer": "fresh Opus reviewer", "model": "opus", "day": "2026-12-23", "sha": "c009606e6024", "verdict": "land", "check": ["test_export_filters.py"], "source": "<storage>/topics/stabilize-1223/1135-1136-review.md", "topic": {}, "recorded_by": "3d54c1ec-5f31-4473-9c35-af5d5eddfd7d"}
 ---
 
 # FIX.1135 — Release export packs native/*.key stamps (Linux release preset does not exclude native/)
@@ -47,3 +48,14 @@ Blockers / unverified: none
 ## Note 2026-12-23
 
 Cause: the stamps end in .key, a crypto key to Godot, so all_resources packs them. All game presets now leave out native/bin/*; libraries ship through the .gdextension. Shown on a small made-up project, not on a full release: at the next build check that each platform's libraries are there.
+
+## Independent review 2026-12-23 · c009606e6024 · fresh Opus reviewer
+
+- reviewer: fresh Opus reviewer
+- model: opus
+- day: 2026-12-23
+- sha: c009606e6024
+- verdict: land
+- check: test_export_filters.py
+- source: <storage>/topics/stabilize-1223/1135-1136-review.md
+- recorded_by: 3d54c1ec-5f31-4473-9c35-af5d5eddfd7d
