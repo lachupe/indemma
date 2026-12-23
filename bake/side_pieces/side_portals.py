@@ -32,7 +32,7 @@ from __future__ import annotations
 import math
 
 from bake.coarse_plan import plan_world as pw
-from bake.edges.doors import ACROSS
+from bake.room_rules.side_records.city_way import ACROSS
 from bake.side_pieces import side_city
 from bake.side_pieces import side_wall_openings
 
