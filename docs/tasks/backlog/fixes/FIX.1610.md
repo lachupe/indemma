@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Mapedits"
 verification: {"visual": "7013 seen from the south shows the river under the natural rock bridge and no gateway"}
 topic_plan: "self"
 fast_check: "test_side_frame: an arch stands only in a built wall on both sides"
 deep_check: "test_lone_arches_baked after the bake: every client arch has built wall on both sides"
+implementers: ["920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedits"]
+stage: "in-progress"
+branch: "fix/arch-in-built-wall-1223"
+worktree: "mume3d-arch-wall"
+assignment: {"session": "920c6d17-8ad0-4929-8bcc-6df922eaad44", "name": "Mapedits", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-arch-wall", "branch": "fix/arch-in-built-wall-1223", "started": "2026-12-23T20:54:08Z"}
 ---
 
 # FIX.1610 — An arch counts bushes, fences and boulders as its wall: 24 arches still stand in the open
