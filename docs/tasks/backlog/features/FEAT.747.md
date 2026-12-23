@@ -11,10 +11,10 @@ topic_plan: "self"
 fast_check: "tests/inspector_smoke.gd"
 deep_check: "tools/play_server.py check"
 implementers: ["930ca363-2328-486c-9f19-35345df82498", "C++ libraries and sync"]
-stage: "in-progress"
+stage: "handed-over"
 branch: "feat/trace-line-1223"
 worktree: "mume3d-trace"
-assignment: {"session": "930ca363-2328-486c-9f19-35345df82498", "name": "C++ libraries and sync", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-trace", "branch": "feat/trace-line-1223", "started": "2026-12-23T22:03:59Z"}
+assignment: {"session": "930ca363-2328-486c-9f19-35345df82498", "name": "C++ libraries and sync", "machine": "archalpha", "worktree": "mume3d-trace", "branch": "feat/trace-line-1223", "started": "2026-12-23T22:03:59Z"}
 ---
 
 # FEAT.747 — Trace a line on screen back to MUME's bytes: every read, joint, reader, rule and place, with times
