@@ -8,7 +8,10 @@ renamed_from: []
 owner: "unassigned"
 request_id: "c3fa147b3b22f5d1633476a6b7e873f5"
 requested_at: "2026-12-22T19:22:10Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+verification: {"visual": "Entering room 24 from the north shows the front of the throne, inside the hall"}
+topic_plan: "self"
+fast_check: "test_room_props: a hand spot is in the room's own frame before its stretch"
+deep_check: "Props bake, then room 24 seen from its north way"
 ---
 
 # MAPEDIT.1520 — silly spot for the throne, when you enter the room you face right the back of it
