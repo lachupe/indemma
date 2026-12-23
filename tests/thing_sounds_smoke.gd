@@ -58,8 +58,7 @@ func played_checks() -> void:
 	engine.add_child(engine.shots)
 	engine.shots.set_process(false)
 	var contexts := Contexts.new()
-	contexts.map._catalogue = func() -> MapCatalogue: return null
-	contexts.map._window = func() -> MapWindow: return null
+	contexts.map.bind_ports(func() -> MapCatalogue: return null, func() -> MapOverlay: return null, func() -> MapWindow: return null)
 	var things := ThingSounds.new(engine.shots, contexts)
 	engine.add_child(things)
 	things.on_item({"action": "get", "item": "an engraved broadsword"})
