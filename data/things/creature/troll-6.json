@@ -1,0 +1,30 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:troll-6",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/meshy/Troll_Gruff_Pale_Meshy.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "troll",
+    "pale troll",
+    "cave troll"
+   ],
+   "picture": "inventory-1223/troll-gruff-pale-meshy",
+   "shows": "huge pale grey troll, long arms, big ears, hide loincloth",
+   "source": "meshy/creature-gruff-troll-a",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

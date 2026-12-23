@@ -1,0 +1,26 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:oak-3",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "oak",
+    "tree"
+   ],
+   "picture": "inventory-1223/grove-2k-oak-round",
+   "shows": "oak with a round crown",
+   "source": "meshy/grove-2k/oak_round",
+   "verdict": "candidate"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}

@@ -1,0 +1,27 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:tree-3",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "tree",
+    "gnarled tree",
+    "old tree"
+   ],
+   "picture": "inventory-1223/grove-2k-gnarled-sparse",
+   "shows": "twisted gnarled tree with a few leaf tufts",
+   "source": "meshy/grove-2k/gnarled_sparse",
+   "verdict": "candidate"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}

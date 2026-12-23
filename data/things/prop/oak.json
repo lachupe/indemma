@@ -1,0 +1,26 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:oak",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "oak",
+    "tree"
+   ],
+   "picture": "inventory-1223/grove-2k-oak-broad",
+   "shows": "broad oak with a green crown",
+   "source": "meshy/grove-2k/oak_broad",
+   "verdict": "candidate"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}

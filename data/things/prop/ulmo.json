@@ -1,0 +1,27 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:ulmo",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "ulmo",
+    "statue",
+    "sea god"
+   ],
+   "picture": "inventory-1223/memorials-ulmo-copper",
+   "shows": "copper-green and red statue of Ulmo rising from a wave",
+   "source": "meshy/memorials/ulmo-copper",
+   "verdict": "candidate"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}

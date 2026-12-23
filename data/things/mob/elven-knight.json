@@ -109,7 +109,17 @@
     "pack": "tripo-finger-rig-2026-10-22"
    },
    "job": "elf-warrior-male-fingers (keep/tripo)",
+   "judged_by": "render",
    "md5": "3b91912280d29ce34c49ba61670b81fa",
+   "names": [
+    "elf knight",
+    "elven knight",
+    "noldo",
+    "elf",
+    "elf warrior"
+   ],
+   "picture": "inventory-1223/noldo-warden-tripo",
+   "shows": "elf lord with long black hair, silver-white tunic and long pale grey-green cloak",
    "verdict": "accepted",
    "when": "2026-10-22",
    "why": "a Noldo in fine silver mail, grey-green cloak and circlet: the elven knight who stands watch; Tripo P1, rig v3.0 with finger bones (FEAT.89)"

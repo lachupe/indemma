@@ -1,0 +1,28 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "module",
+ "id": "module:elven-archway",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "elven archway",
+    "arch",
+    "doorway",
+    "wall"
+   ],
+   "picture": "tripo/elven-archway-p1/model-rendered.webp",
+   "shows": "white stone elven wall section with a pointed, leaf-carved archway",
+   "source": "tripo/elven-archway-p1",
+   "verdict": "candidate"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}

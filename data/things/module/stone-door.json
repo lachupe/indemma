@@ -1,0 +1,28 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "module",
+ "id": "module:stone-door",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "stone door",
+    "dwarven door",
+    "carved door",
+    "relief"
+   ],
+   "picture": "inventory-1223/dwarven-props-statuary-door",
+   "shows": "grey stone door slab carved with a dwarf holding a sword under an arch",
+   "source": "meshy/dwarven-props-statuary-door",
+   "verdict": "candidate"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}

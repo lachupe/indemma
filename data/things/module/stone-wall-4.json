@@ -1,0 +1,28 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "module",
+ "id": "module:stone-wall-4",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "stone wall",
+    "rough wall",
+    "half wall",
+    "wall"
+   ],
+   "picture": "inventory-1223/rough-stone-walls-2026-11-15-002-rough-wall-half",
+   "shows": "rough fieldstone wall, half width",
+   "source": "meshy/rough-stone-walls-2026-11-15/002-rough-wall-half.glb",
+   "verdict": "candidate"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}

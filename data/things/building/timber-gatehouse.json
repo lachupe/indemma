@@ -16,10 +16,20 @@
     "pack": "meshy-community-imports-2026-10-10"
    },
    "job": "meshy-community (the user's download, 2026-10-10)",
+   "judged_by": "render",
    "md5": "32bf30ad7d13518481dbbc1174ff2ae0",
+   "names": [
+    "gatehouse",
+    "gate",
+    "timber gatehouse",
+    "towers"
+   ],
+   "picture": "inventory-1223/remesh-timber-gatehouse",
+   "shows": "gatehouse of two stone and timber towers joined by a covered wooden walkway",
+   "source": "meshy/remesh-timber-gatehouse",
    "verdict": "accepted",
    "when": "2026-10-10",
-   "why": "A guardpost's look (EntranceModels \"guardpost\": a gate, house or hut whose words say guard, outpost, watch-house, garrison)."
+   "why": "holes in the walkway wall; matched by side-by-side render with the installed model (same shape and details; triangle count differs)"
   }
  ],
  "pictures": [],

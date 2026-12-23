@@ -1,0 +1,27 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:nest",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "nest",
+    "bird's nest"
+   ],
+   "picture": "inventory-1223/shortlist-2026-10-07-a-rustic-bird-s-nest",
+   "shows": "twig bird's nest",
+   "source": "meshy/shortlist-2026-10-07/a-rustic-bird-s-nest",
+   "verdict": "candidate",
+   "why": "raw download of 2.6 million triangles"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}

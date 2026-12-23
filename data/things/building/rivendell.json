@@ -1,0 +1,30 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "building",
+ "id": "building:rivendell",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "rivendell",
+    "imladris",
+    "valley",
+    "last homely house",
+    "waterfall"
+   ],
+   "picture": "inventory-1223/rivendell-valley-v21-views3-squared",
+   "shows": "valley diorama: the Last Homely House above a river with bridge, waterfall, autumn trees, rock walls (Rivendell)",
+   "source": "hi3d/rivendell-valley/v21-views3-squared",
+   "verdict": "candidate",
+   "why": "not in the game: valley model retired 2026-11-29 (ADR 0171)"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}

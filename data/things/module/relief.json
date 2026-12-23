@@ -1,0 +1,29 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "module",
+ "id": "module:relief",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "relief",
+    "aule",
+    "seven fathers",
+    "dwarf relief",
+    "mural"
+   ],
+   "picture": "inventory-1223/feat17-aule-fathers-relief",
+   "shows": "round relief: Aule in the middle and the seven Fathers of the Dwarves around him",
+   "source": "meshy/feat17-aule-fathers-relief",
+   "verdict": "candidate"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}

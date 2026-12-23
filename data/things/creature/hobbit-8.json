@@ -1,0 +1,33 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:hobbit-8",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/meshy/players/Hobbit_Scout_Male_Meshy.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "hobbit",
+    "halfling",
+    "hobbit man",
+    "scout",
+    "archer",
+    "ranger"
+   ],
+   "picture": "inventory-1223/hobbit-scout-male-meshy",
+   "shows": "hobbit man with green cloak and quiver, front and back views",
+   "source": "meshy/hobbit-figures-hobbit-scout-male",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

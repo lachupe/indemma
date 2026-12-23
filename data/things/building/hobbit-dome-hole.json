@@ -16,10 +16,21 @@
     "pack": "meshy-community-hobbit-houses-2026-10-10"
    },
    "job": "meshy-community (the user's download, 2026-10-10)",
+   "judged_by": "render",
    "md5": "3f77f8ca9919020991358d85538c842d",
+   "names": [
+    "hobbit hole",
+    "hobbit house",
+    "smial",
+    "burrow",
+    "shire house"
+   ],
+   "picture": "inventory-1223/remesh-hobbit-dome-hole",
+   "shows": "hobbit hole with domed turf roof, round green door and chimney",
+   "source": "meshy/remesh-hobbit-dome-hole",
    "verdict": "accepted",
    "when": "2026-10-10",
-   "why": "A Shire hobbit house (SmialModel, data/props/hobbit_holes.json): the user, 2026-10-10: \"Existing house is too catrooney and bright. Take over those.\""
+   "why": "dark smoke puffs float beside the chimney, in the installed model too; matched by side-by-side render with the installed model (same shape and details; triangle count differs)"
   }
  ],
  "pictures": [],

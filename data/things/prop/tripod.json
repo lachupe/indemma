@@ -1,0 +1,29 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:tripod",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "tripod",
+    "drying rack",
+    "fish rack",
+    "camp frame"
+   ],
+   "picture": "inventory-1223/shortlist-2026-10-07-timber-tripod-structu",
+   "shows": "lashed pole tripod with stick racks",
+   "source": "meshy/shortlist-2026-10-07/timber-tripod-structu",
+   "verdict": "candidate",
+   "why": "thin sticks, no remesh would keep them (SHORTLIST.md)"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}

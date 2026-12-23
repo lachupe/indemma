@@ -1,0 +1,27 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:sapling-3",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "sapling",
+    "young tree",
+    "tree"
+   ],
+   "picture": "inventory-1223/grove-2k-sapling-small",
+   "shows": "small young tree",
+   "source": "meshy/grove-2k/sapling_small",
+   "verdict": "candidate"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}

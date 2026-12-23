@@ -1,0 +1,27 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "module",
+ "id": "module:stone-wall",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "stone wall",
+    "town wall",
+    "wall"
+   ],
+   "picture": "inventory-1223/kit-mannish-wall",
+   "shows": "brown-grey ashlar town wall",
+   "source": "meshy/kit-mannish/wall",
+   "verdict": "candidate"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}

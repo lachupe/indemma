@@ -1,0 +1,30 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "building",
+ "id": "building:guard-tower",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/props/meshy-mapedit-models/Dwarven_Guard_Tower_Arched.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "guard tower",
+    "dwarven tower",
+    "tower"
+   ],
+   "picture": "inventory-1223/mapedit-models-1115-001-dwarven-guard-tower-arched",
+   "shows": "squat dwarven guard tower with an arched door and conical roof",
+   "source": "meshy/mapedit-models-1115/001-dwarven-guard-tower-arched.glb",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

@@ -93,10 +93,27 @@
  "family": "mob",
  "id": "mob:giant-fungus",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Boulder_Shroud_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "fungus",
+    "giant fungus",
+    "mushroom",
+    "ancient fungus"
+   ],
+   "picture": "inventory-1223/boulder-shroud-tripo",
+   "shows": "giant yellow-brown fungus growing over boulders",
+   "source": "tripo-studio/tc1223/finished/F1.glb",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "giant fungus"

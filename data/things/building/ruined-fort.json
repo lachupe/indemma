@@ -1,0 +1,30 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "building",
+ "id": "building:ruined-fort",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/props/meshy-mapedit-models/Numenorean_Fort_Ruined.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "ruined fort",
+    "fort",
+    "ruin"
+   ],
+   "picture": "inventory-1223/mapedit-models-1115-003-numenorean-fort-ruined",
+   "shows": "low ruined Numenorean stone fort",
+   "source": "meshy/mapedit-models-1115/003-numenorean-fort-ruined.glb",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

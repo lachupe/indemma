@@ -1,0 +1,27 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "module",
+ "id": "module:doorway",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "doorway",
+    "stone doorway",
+    "rough wall"
+   ],
+   "picture": "inventory-1223/rough-stone-walls-2026-11-15-004-rough-doorway",
+   "shows": "rough fieldstone wall with a square doorway",
+   "source": "meshy/rough-stone-walls-2026-11-15/004-rough-doorway.glb",
+   "verdict": "candidate"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}

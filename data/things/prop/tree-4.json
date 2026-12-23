@@ -1,0 +1,27 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:tree-4",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "tree",
+    "gnarled tree",
+    "old tree"
+   ],
+   "picture": "inventory-1223/grove-2k-gnarled-tall-bare",
+   "shows": "tall gnarled tree, mostly bare, small leaf tufts",
+   "source": "meshy/grove-2k/gnarled_tall_bare",
+   "verdict": "candidate"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}

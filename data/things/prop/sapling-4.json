@@ -1,0 +1,27 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:sapling-4",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "sapling",
+    "young tree",
+    "tree"
+   ],
+   "picture": "inventory-1223/grove-2k-twisted-sapling",
+   "shows": "twisted young tree with few leaves",
+   "source": "meshy/grove-2k/twisted_sapling",
+   "verdict": "candidate"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}

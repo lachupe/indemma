@@ -1,0 +1,28 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "module",
+ "id": "module:cave-cleft",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "cave cleft",
+    "cleft",
+    "cave entrance"
+   ],
+   "picture": "inventory-1223/way-cave-cleft-tall",
+   "shows": "tall narrow cleft in a pale rock wall",
+   "source": "meshy/way-cave-cleft-tall",
+   "take_of": "meshy/way-cave-cleft-tall-b",
+   "verdict": "candidate"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}

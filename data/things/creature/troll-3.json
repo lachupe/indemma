@@ -1,0 +1,30 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:troll-3",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/meshy/Troll_Bill_Meshy.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "troll",
+    "bill",
+    "william"
+   ],
+   "picture": "inventory-1223/troll-bill-meshy",
+   "shows": "blue-grey troll in a leather vest, front and back views",
+   "source": "meshy/troll-figures-troll-bill",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

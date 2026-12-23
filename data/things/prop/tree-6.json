@@ -1,0 +1,26 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:tree-6",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "tree",
+    "oak"
+   ],
+   "picture": "inventory-1223/grove-2k-round-crown-short",
+   "shows": "short broadleaf tree with a round crown",
+   "source": "meshy/grove-2k/round_crown_short",
+   "verdict": "candidate"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}

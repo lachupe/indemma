@@ -1,0 +1,27 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "module",
+ "id": "module:orc-wall-2",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "orc wall",
+    "rock wall",
+    "wall"
+   ],
+   "picture": "inventory-1223/kit-orcish-wall",
+   "shows": "flat black rock wall slab",
+   "source": "meshy/kit-orcish/wall",
+   "verdict": "candidate"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}

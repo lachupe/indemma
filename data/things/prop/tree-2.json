@@ -1,0 +1,27 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:tree-2",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "tree",
+    "oak",
+    "broadleaf tree"
+   ],
+   "picture": "inventory-1223/grove-2k-forked-two-crowns",
+   "shows": "broadleaf tree with a forked trunk and two green crowns",
+   "source": "meshy/grove-2k/forked_two_crowns",
+   "verdict": "candidate"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}

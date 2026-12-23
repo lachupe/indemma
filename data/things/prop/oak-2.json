@@ -1,0 +1,27 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:oak-2",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "oak",
+    "great oak",
+    "tree"
+   ],
+   "picture": "inventory-1223/grove-2k-oak-great-mossy",
+   "shows": "great mossy oak with wide roots",
+   "source": "meshy/grove-2k/oak_great_mossy",
+   "verdict": "candidate"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}

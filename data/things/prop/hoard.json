@@ -1,0 +1,27 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:hoard",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "hoard",
+    "chests",
+    "treasure"
+   ],
+   "picture": "inventory-1223/props-troll-hoard",
+   "shows": "troll hoard: open chests and barrels fused together, half rough",
+   "source": "meshy/props-troll/hoard",
+   "verdict": "candidate"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}

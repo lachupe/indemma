@@ -1,0 +1,31 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:smuggler",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Night_Ferryman_Moss_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "smuggler",
+    "ferryman",
+    "sailor",
+    "man"
+   ],
+   "picture": "inventory-1223/night-ferryman-moss-tripo",
+   "shows": "moustached man in knit cap, patched blue jacket, satchel",
+   "source": "tripo-studio/tc1222g/finished/G05-night-ferryman.glb",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

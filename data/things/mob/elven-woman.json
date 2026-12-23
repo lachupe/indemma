@@ -101,7 +101,24 @@
  "family": "mob",
  "id": "mob:elven-woman",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Silvan_Maiden_Tripo.glb"
+   },
+   "judged_by": "source picture",
+   "names": [
+    "elf",
+    "elf woman",
+    "elf maiden",
+    "lady"
+   ],
+   "picture": "things/mob/elven-woman-model",
+   "shows": "elf maiden, long dark hair, white dress with wide sleeves, red sash",
+   "source": "tripo-studio/people-1/elven-woman",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [
   {
    "batch": "people-1",
@@ -112,7 +129,7 @@
   }
  ],
  "prompts": [],
- "status": "pictured",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "elven woman"

@@ -1,0 +1,30 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:goblin-3",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/meshy/Goblin_Shaman_Meshy.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "goblin",
+    "orc",
+    "goblin shaman"
+   ],
+   "picture": "inventory-1223/goblin-shaman-meshy",
+   "shows": "hooded goblin in rags hung with bones, front and back views",
+   "source": "meshy/orc-figures-goblin-shaman",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

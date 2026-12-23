@@ -1,0 +1,27 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:dwarf-statue",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "dwarf statue",
+    "dwarf king",
+    "statue"
+   ],
+   "picture": "inventory-1223/feat17-king-relief",
+   "shows": "grey statue of a dwarf king standing with a sword before him",
+   "source": "meshy/feat17-king-relief",
+   "verdict": "candidate"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}

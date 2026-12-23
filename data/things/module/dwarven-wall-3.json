@@ -1,0 +1,27 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "module",
+ "id": "module:dwarven-wall-3",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "dwarven wall",
+    "hewn wall",
+    "wall"
+   ],
+   "picture": "inventory-1223/kit-hewn-wall-dwarven",
+   "shows": "grey stone wall of thin courses with one raised band",
+   "source": "meshy/kit-hewn/wall-dwarven",
+   "verdict": "candidate"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}

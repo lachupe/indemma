@@ -1,0 +1,27 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:sapling-2",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "sapling",
+    "young tree",
+    "tree"
+   ],
+   "picture": "inventory-1223/grove-2k-sapling-round",
+   "shows": "young tree with a round crown",
+   "source": "meshy/grove-2k/sapling_round",
+   "verdict": "candidate"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}

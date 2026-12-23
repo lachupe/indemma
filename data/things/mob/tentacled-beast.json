@@ -84,10 +84,60 @@
  "family": "mob",
  "id": "mob:tentacled-beast",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Fornost_Cephalopod_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "kraken",
+    "octopus",
+    "cephalopod",
+    "sea monster",
+    "squid"
+   ],
+   "picture": "inventory-1223/fornost-cephalopod-tripo",
+   "shows": "octopus-like monster, mottled purple-green mantle, pale eyes, spread tentacles",
+   "source": "tripo-studio/tc1221/finished/049-kraken.glb",
+   "verdict": "accepted"
+  },
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Tentacledbeast_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "tentacled beast",
+    "tentacle monster",
+    "monster",
+    "beast"
+   ],
+   "picture": "inventory-1223/tentacledbeast-tripo",
+   "shows": "squat green-brown four-legged beast draped in thick tentacles, long tail, wide mouth",
+   "source": "tripo-studio/tc1221/finished/041-tentacled-beast.glb",
+   "verdict": "accepted"
+  },
+  {
+   "judged_by": "render",
+   "names": [
+    "kraken",
+    "octopus",
+    "cephalopod",
+    "watcher",
+    "squid"
+   ],
+   "picture": "tripo/kraken-p1/model-rendered.webp",
+   "shows": "dark teal octopus with curled tentacles and frowning eyes",
+   "source": "tripo/kraken-p1",
+   "take_of": "tripo-studio/tc1221/finished/049-kraken.glb",
+   "verdict": "candidate",
+   "why": "installed under another name: Fornost_Cephalopod"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "tentacled beast"

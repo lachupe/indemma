@@ -1,0 +1,27 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:sapling",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "sapling",
+    "young tree",
+    "tree"
+   ],
+   "picture": "inventory-1223/grove-2k-sapling-bent",
+   "shows": "bent young tree with one side branch",
+   "source": "meshy/grove-2k/sapling_bent",
+   "verdict": "candidate"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}

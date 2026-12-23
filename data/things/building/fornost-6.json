@@ -1,0 +1,27 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "building",
+ "id": "building:fornost-6",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "fornost",
+    "ruined town",
+    "town tile"
+   ],
+   "picture": "inventory-1223/fornost-tile-full",
+   "shows": "ruined walled town of Fornost as one long flat tile",
+   "source": "meshy/fornost-tile-full",
+   "verdict": "candidate"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}

@@ -1,0 +1,30 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "building",
+ "id": "building:stoor-village",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/props/meshy-mapedit-models/Stoor_Village_Valley.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "stoor village",
+    "village",
+    "hobbit village"
+   ],
+   "picture": "inventory-1223/mapedit-models-1115-009-stoor-village-valley",
+   "shows": "Stoor village: low houses along a green valley",
+   "source": "meshy/mapedit-models-1115/009-stoor-village-valley.glb",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}
