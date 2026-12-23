@@ -119,6 +119,7 @@ grip_hold_smoke fast
 attachment_teardown_smoke fast
 carried_light_smoke fast
 weather_smoke fast
+twilight_light_smoke fast
 call_lightning_smoke fast
 xml_stream_smoke fast
 xp_floor_smoke fast
