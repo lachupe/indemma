@@ -5,14 +5,10 @@ status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "mapedit-885"
+owner: "unassigned"
 request_id: "613ba241c7fd0d39b9121c8e4ef62d25"
 requested_at: "2026-11-16T21:14:23Z"
 implementers: ["3fe97955-353c-4e8d-8408-4a840910224d", "mapedit-885"]
-stage: "in-progress"
-branch: "claude/mapedit-885-25cba8"
-worktree: "mapedit-885-25cba8"
-assignment: {"session": "3fe97955-353c-4e8d-8408-4a840910224d", "name": "mapedit-885", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mapedit-885-25cba8", "branch": "claude/mapedit-885-25cba8", "started": "2026-12-23T19:12:03Z"}
 ---
 
 # MAPEDIT.885 — when looking west from this room, the lids open up in two place, all west and in the north western c
