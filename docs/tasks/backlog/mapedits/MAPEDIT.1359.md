@@ -5,14 +5,10 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "mapedit-1359"
+owner: "unassigned"
 request_id: "926bb249254353c658f11fca12376efc"
 requested_at: "2026-12-05T01:17:52Z"
 implementers: ["991cde2c-fe01-4750-a860-a25dcb327362", "mapedit-1359"]
-stage: "in-progress"
-branch: "claude/mapedit-1359-00a29a"
-worktree: "mapedit-1359-00a29a"
-assignment: {"session": "991cde2c-fe01-4750-a860-a25dcb327362", "name": "mapedit-1359", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mapedit-1359-00a29a", "branch": "claude/mapedit-1359-00a29a", "started": "2026-12-23T18:38:55Z"}
 ---
 
 # MAPEDIT.1359 — exit down is quite broken
