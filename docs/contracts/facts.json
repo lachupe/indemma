@@ -12161,7 +12161,7 @@
    "id": "machine.runs",
    "sees": "what runs and waits on a machine now, each run once with its slots: the records the slot script and the runners write at request and start, live while the pid has its recorded kernel start time, joined by process parentage",
    "stage": "machine tools",
-   "owner": "tools/run_records.py",
+   "owner": "tools/status_run_records.py",
    "record": "<git common dir>/run-records/PID-START.json",
    "readers": [
     "tools/status.py:runs_here",
@@ -12170,9 +12170,9 @@
    "mirrors": [],
    "forbid": [],
    "guards": [
-    "tests/test_run_records.py"
+    "tests/test_status_run_records.py"
    ],
-   "drawn_check": "tests/test_run_records.py test_a_run_carries_its_branch_and_session_and_vanishes_when_killed",
+   "drawn_check": "tests/test_status_run_records.py test_a_run_carries_its_branch_and_session_and_vanishes_when_killed",
    "ticket": "FEAT.741",
    "state": "settled"
   },

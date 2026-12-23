@@ -1,6 +1,6 @@
-"""tools/run_records.py: the machine's list of runs, with `sleep` as the runs, a records folder and slot folders of its own.
+"""tools/status_run_records.py: the machine's list of runs, with `sleep` as the runs, a records folder and slot folders of its own.
 
-    python3 -m unittest tests.test_run_records
+    python3 -m unittest tests.test_status_run_records
 """
 import fcntl
 import json
@@ -13,13 +13,13 @@ import tempfile
 import time
 import unittest
 from pathlib import Path
-from unittest import mock
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "tools"))
+sys.path[:0] = [str(ROOT / "tools"), str(ROOT)]
 
-import run_records  # noqa: E402
+import status_run_records  # noqa: E402
 import status_machine  # noqa: E402
+from tests.status_support import patch_status_env, status_env  # noqa: E402
 
 LIB = f'source "{ROOT}/tools/lib/machine.sh"; '
 
@@ -33,9 +33,8 @@ class RunRecords(unittest.TestCase):
         self.tree = self.root / "mume3d-caves"
         (self.tree / ".git").mkdir(parents=True)
         (self.tree / ".git/HEAD").write_text("ref: refs/heads/fix/1-door\n")
-        self.env = {k: v for k, v in os.environ.items() if not k.startswith("GODOT_SLOT") and k not in run_records.SESSION_KEYS}
-        self.env.update(MUME_MACHINE_CONF=str(self.root / "machine.conf"), INDEMMA_SESSION_ID="s1")
-        patched = mock.patch.dict(os.environ, {"MUME_MACHINE_CONF": self.env["MUME_MACHINE_CONF"]})
+        self.env = status_env(MUME_MACHINE_CONF=str(self.root / "machine.conf"), INDEMMA_SESSION_ID="s1")
+        patched = patch_status_env(MUME_MACHINE_CONF=self.env["MUME_MACHINE_CONF"])
         patched.start()
         self.addCleanup(patched.stop)
 
@@ -49,7 +48,7 @@ class RunRecords(unittest.TestCase):
         return process
 
     def listed(self, limit=3):
-        return run_records.listed(self.slots, limit)
+        return status_run_records.listed(self.slots, limit)
 
     def test_a_run_carries_its_branch_and_session_and_vanishes_when_killed(self):
         process = self.run_script("run_record started --kind=gate; echo ready; sleep 60; :")
@@ -64,7 +63,7 @@ class RunRecords(unittest.TestCase):
         folder = self.root / "run-records"
         folder.mkdir()
         (folder / f"{os.getpid()}-1.json").write_text(json.dumps(
-            {"pid": os.getpid(), "start": "1", "namespace": run_records.namespace(), "asked": 1, "started": 1, "kind": "gate"}))
+            {"pid": os.getpid(), "start": "1", "namespace": status_run_records.namespace(), "asked": 1, "started": 1, "kind": "gate"}))
         self.assertEqual(self.listed()["runs"], [])
 
     def test_a_gate_with_its_tests_and_slots_is_one_run(self):
@@ -97,7 +96,7 @@ class RunRecords(unittest.TestCase):
         holder = self.run_script("echo ready; sleep 60; :")
         with (self.slots / "slot.2").open("w") as lock:
             fcntl.flock(lock, fcntl.LOCK_EX)
-            (self.slots / "charge.2").write_text(f"{holder.pid} {run_records.stat(holder.pid)[1]} 4.5\n")
+            (self.slots / "charge.2").write_text(f"{holder.pid} {status_run_records.stat(holder.pid)[1]} 4.5\n")
             found = self.listed()
         run, = found["runs"]
         self.assertEqual((run["kind"], run["slots"][0]["slot"], run["slots"][0]["charged_gb"]), ("", 2, 4.5))
@@ -113,7 +112,7 @@ class RunRecords(unittest.TestCase):
     def test_a_raw_command_is_never_a_runs_name(self):
         for key, kind in (("bash -c tools/quick_gate.sh --landing; g=$?", ("tool", "")), ("import", ("import", "")),
                           ("tests/door_smoke.gd", ("tests", "door_smoke.gd")), ("tools/capture_console.gd", ("screenshots", "capture_console.gd"))):
-            self.assertEqual(run_records.kind_of(key), kind)
+            self.assertEqual(status_run_records.kind_of(key), kind)
 
 
 class Card(unittest.TestCase):

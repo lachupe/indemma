@@ -1,8 +1,8 @@
 """The machine's own list of runs (FEAT.741): who asked for a slot, a gate token or a place, what started, what ended.
 
-    tools/run_records.py asked   --pid=PID --for=TEXT [--kind= --name= --branch=... --folder= --limit=]   it waits for TEXT
-    tools/run_records.py started --pid=PID [--kind= --name= --branch=... --key= --slots="0 1" --folder= --limit=]
-    tools/run_records.py ended   --pid=PID
+    tools/status_run_records.py asked   --pid=PID --for=TEXT [--kind= --name= --branch=... --folder= --limit=]   it waits for TEXT
+    tools/status_run_records.py started --pid=PID [--kind= --name= --branch=... --key= --slots="0 1" --folder= --limit=]
+    tools/status_run_records.py ended   --pid=PID
 
 One JSON file per process in `run-records` beside machine.conf, named by its pid and the kernel's start time of it: a run
 whose process is gone (SIGKILL too) is no run, and the next reader removes its file. Runs nest by process parentage: a gate,

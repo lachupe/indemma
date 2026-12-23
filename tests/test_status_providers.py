@@ -12,7 +12,7 @@ from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "tools")]
-import run_records
+import status_run_records
 import status
 import status_board
 import status_dispatch
@@ -218,7 +218,7 @@ class Queue(unittest.TestCase):
             file.touch()
             data = file.stat()
             key = f"{os.major(data.st_dev):x}:{os.minor(data.st_dev):x}:{data.st_ino}"
-            self.assertEqual(run_records.locked_slots(file.parent, f"1: FLOCK ADVISORY WRITE 42 {key} 0 EOF"), [1])
+            self.assertEqual(status_run_records.locked_slots(file.parent, f"1: FLOCK ADVISORY WRITE 42 {key} 0 EOF"), [1])
         slots = dict(limit=2, occupied=1, held=[1], waiting=1, waiters=[dict(seconds=65, what="next")],
                      holders=[dict(slot=1, seconds=34, what="test <one>")])
         text = status_page.slot_view(dict(slots=slots))

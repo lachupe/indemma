@@ -1,7 +1,7 @@
 """A machine's card (FEAT.741): its slots with what runs in each, a line for a bake and for a package, what runs without a
-slot, and what waits for what. Read from the snapshot's `runs` (tools/run_records.py); the text board and the page both show
+slot, and what waits for what. Read from the snapshot's `runs` (tools/status_run_records.py); the text board and the page both show
 these rows."""
-import run_records
+import status_run_records
 import status_board
 
 FREE = "free"
@@ -13,7 +13,7 @@ def minutes(seconds: int) -> str:
 
 def describe(run: dict, tickets, names: dict[str, str]) -> list[str]:
     session = run.get("session", "")
-    return [run_records.title(run), status_board.few(tickets(run.get("branches", []))) if run.get("branches") else "",
+    return [status_run_records.title(run), status_board.few(tickets(run.get("branches", []))) if run.get("branches") else "",
             names.get(session) or session[:8]]
 
 
@@ -44,7 +44,7 @@ def waiting_rows(runs: list[dict], tickets, names: dict[str, str]) -> list[dict]
         rows.append({"head": "waiting", "text": f"{text} · for {run['for']} · {minutes(run['wait_seconds'])}", "state": "waiting"})
     if nameless:
         longest = minutes(max(run["wait_seconds"] for run in nameless))
-        rows.append({"head": "waiting", "text": f"{len(nameless)} {run_records.title({})} · for a slot · longest {longest}", "state": "waiting"})
+        rows.append({"head": "waiting", "text": f"{len(nameless)} {status_run_records.title({})} · for a slot · longest {longest}", "state": "waiting"})
     return rows
 
 
@@ -62,7 +62,7 @@ def card(board: dict, machine: dict) -> list[dict]:
     waiting = [run for run in runs if "for" in run]
     running = [run for run in runs if "for" not in run]
     rows = [row for folder in machine["slots"]["folders"] for row in slot_rows(folder, runs, tickets, names)]
-    own = [run for run in running if run["kind"] in run_records.OWN_LINE]
+    own = [run for run in running if run["kind"] in status_run_records.OWN_LINE]
     rows += [{"head": "running", "text": run_text(run, tickets, names), "state": "own"} for run in own]
     if machine.get("package") and not any(run["kind"] == "package" for run in runs):
         rows.append({"head": "running", "text": machine["package"].partition(" runs")[0], "state": "own"})

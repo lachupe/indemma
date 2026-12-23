@@ -541,6 +541,12 @@ cool down for 15 minutes.
 Matching tips appear once. Quiet means at least 24 hours without activity and grants no permission to delete or land.
 Expand Worktrees with tracked edits for live machine snapshots. Check for untracked files separately before cleanup.
 
+**A machine's card** lists its slots with what runs in each (kind, branch, ticket, session, minutes, memory), then a line
+for a bake and for a package, runs without a slot, and what waits for what (a slot, a gate token, a package, the job
+queue). The scripts write this list themselves (`tools/status_run_records.py`, called by `tools/godot_slot.sh` and the runners);
+a killed run leaves it at the next snapshot. `tools/status.py board` prints the same rows. A slot held from a checkout
+older than the list says "started by an older script, no record".
+
 **Landings** reads local jobs and Godot locks on live refresh and shows the five most recent completed slot runs.
 The scheduler reserves all configured slots for exclusive imports. Python bake steps can run with all Godot slots open.
 A package reports its last confirmed step from the package logs. Passing the Godot checks can leave
