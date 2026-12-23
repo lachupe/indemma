@@ -6,11 +6,12 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "Bugfixing"
-implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing"]
 stage: "in-progress"
 branch: "fix/1098-variant-uid-1223"
 worktree: "mume3d-bf-tools2"
 assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-tools2", "branch": "fix/1098-variant-uid-1223", "started": "2026-12-23T17:10:56Z"}
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing", "a DeepSeek and a Sonnet worker led by the Bugfixing session"]
+review: {"reviewer": "indemma-reviewer agent, fresh context, wrote none of it", "model": "opus", "day": "2026-12-23", "sha": "066daced9bf8", "verdict": "land", "check": ["test_stale_imports.py"], "remaining": "Temple_Column_3's old import (.scn, .md5) must be deleted and imported again in the main checkout and 50 worktrees; then stale_imports.py --scenes exits 0 and a Godot run shows no UID warning", "source": "<storage>/topics/bugfixing-1223/review-tools3.md; review started by the Bugfixing session, which led the builders", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
 ---
 
 # FIX.1098 — Temple column texture variants carry a stale image UID (Temple_Column_3 low variant)
@@ -49,3 +50,15 @@ Blockers / unverified: <explicit, or none>
     WARNING: res://assets/texture_variants/meshy/low/props/meshy-forgotten-temple/Temple_Column_3.glb: In external resource #1, invalid UID: uid://bfep1ocoayyvh - using text path instead: .../Temple_Column_3_Image_2.jpg
 
 The low texture variant keeps a UID its image no longer has: the variant maker must write the image UID of the file it points at.
+
+## Independent review 2026-12-23 · 066daced9bf8 · indemma-reviewer agent, fresh context, wrote none of it
+
+- reviewer: indemma-reviewer agent, fresh context, wrote none of it
+- model: opus
+- day: 2026-12-23
+- sha: 066daced9bf8
+- verdict: land
+- check: test_stale_imports.py
+- remaining: Temple_Column_3's old import (.scn, .md5) must be deleted and imported again in the main checkout and 50 worktrees; then stale_imports.py --scenes exits 0 and a Godot run shows no UID warning
+- source: <storage>/topics/bugfixing-1223/review-tools3.md; review started by the Bugfixing session, which led the builders
+- recorded_by: 8b106d6d-3a5f-5385-ba46-db3b17e390f5
