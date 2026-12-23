@@ -5,10 +5,14 @@ status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "Mapedits"
 request_id: "72e75dfca2122748bb07a85269dc0cd5"
 requested_at: "2026-11-14T16:43:14Z"
-implementers: ["8e6e850d-ae1f-4f81-a3ea-1b8d1f3321f9", "mapedit-745"]
+implementers: ["13927d6c-bc79-4fc5-b259-a0a893c88531", "8e6e850d-ae1f-4f81-a3ea-1b8d1f3321f9", "Mapedits", "mapedit-745"]
+stage: "in-progress"
+branch: "claude/me-open-sides-e31a04"
+worktree: "me-open-sides-e31a04"
+assignment: {"session": "13927d6c-bc79-4fc5-b259-a0a893c88531", "name": "Mapedits", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "me-open-sides-e31a04", "branch": "claude/me-open-sides-e31a04", "started": "2026-12-23T22:25:04Z"}
 ---
 
 # MAPEDIT.751 — exit west is fully open
