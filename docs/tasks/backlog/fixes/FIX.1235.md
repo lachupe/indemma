@@ -10,11 +10,12 @@ verification: {"test": "test_house_lab, test_lab_town, test_lab_far pass with no
 topic_plan: "self"
 fast_check: "pytest tests/test_house_lab.py tests/test_lab_town.py tests/test_lab_far.py"
 deep_check: "tests/run_all.sh house_lab_town_smoke"
-implementers: ["House kit worker"]
 stage: "in-progress"
 branch: "fix/1235-wall-depth-1223"
 worktree: "mume3d-fix1235"
 assignment: {"session": "House kit worker", "name": "House kit worker", "machine": "archalpha", "worktree": "mume3d-fix1235", "branch": "fix/1235-wall-depth-1223", "started": "2026-12-22T23:55:48Z"}
+implementers: ["House kit worker"]
+review: {"reviewer": "indemma-reviewer", "model": "Gemini Neon (Medium)", "day": "2026-12-23", "sha": "5acb94f2a5", "verdict": "land", "check": ["test_house_lab.py", "test_lab_town.py", "test_lab_far.py"], "source": "subagent review 1f0832e3-086c-4bdd-87b3-becf07000087", "topic": {}, "recorded_by": "unregistered"}
 ---
 
 # FIX.1235 — House lab: a kit's wall depth and post projection kept in two places
@@ -48,3 +49,14 @@ Implemented: nothing yet
 Validation: none
 Next action: a fixer in the house lab, after FEAT.633 slice 17 lands.
 Blockers / unverified: none
+
+## Independent review 2026-12-23 · 5acb94f2a5 · indemma-reviewer
+
+- reviewer: indemma-reviewer
+- model: Gemini Neon (Medium)
+- day: 2026-12-23
+- sha: 5acb94f2a5
+- verdict: land
+- check: test_house_lab.py, test_lab_town.py, test_lab_far.py
+- source: subagent review 1f0832e3-086c-4bdd-87b3-becf07000087
+- recorded_by: unregistered
