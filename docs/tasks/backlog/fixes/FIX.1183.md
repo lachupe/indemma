@@ -10,11 +10,12 @@ verification: {"scenario": "clock_through holds with every slot busy"}
 topic_plan: "self"
 fast_check: "shader_warmup_smoke"
 deep_check: "tools/quick_gate.sh --landing"
-implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing"]
 stage: "in-progress"
 branch: "fix/1183-1325-client-1223"
 worktree: "mume3d-bf-tasks"
 assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-tasks", "branch": "fix/1183-1325-client-1223", "started": "2026-12-23T20:02:57Z"}
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing", "Opus worker of the Bugfixing session"]
+review: {"reviewer": "indemma-reviewer agent, fresh context, wrote none of it", "model": "opus", "day": "2026-12-23", "sha": "a89bd6cd3124", "verdict": "land", "check": ["shader_warmup_smoke"], "source": "<storage>/topics/bugfixing-1223/review-tasks2.md; review started by the Bugfixing session, which led the builder", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
 ---
 
 # FIX.1183 — shader_warmup_smoke clock_through: through() turned true while every worker was in one long run (gate red, intermittent)
@@ -56,3 +57,14 @@ Implemented: nothing yet
 Validation: none
 Next action: diagnose the false through() under load
 Blockers / unverified: whether it also reds on main under load is unverified
+
+## Independent review 2026-12-23 · a89bd6cd3124 · indemma-reviewer agent, fresh context, wrote none of it
+
+- reviewer: indemma-reviewer agent, fresh context, wrote none of it
+- model: opus
+- day: 2026-12-23
+- sha: a89bd6cd3124
+- verdict: land
+- check: shader_warmup_smoke
+- source: <storage>/topics/bugfixing-1223/review-tasks2.md; review started by the Bugfixing session, which led the builder
+- recorded_by: 8b106d6d-3a5f-5385-ba46-db3b17e390f5
