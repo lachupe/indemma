@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Note 2026-12-23
+
+Cause: since 74d760c5b5 the leaf hangs by window.near in a doorway centred in the kit wall; the test measured from the side's line. The baked data is right, the test was outdated: all 20 offsets are depth through the wall, 0.0 along it; leaf face and drawn jamb agree within 0.0006. Test only, no bake. Still red for the old near rule, near = 0 and a leaf 0.05 sideways. Not seen in a picture; 21052 and 21107 are thickets whose drawing ignores near. Evidence: <storage>/bake-review-1221/checks/morning/LEAVES-1561.md
