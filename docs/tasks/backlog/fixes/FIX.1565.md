@@ -12,23 +12,21 @@ verification: {}
 # FIX.1565 — quick_places.gd and quick_line.gd read the local: room key outside the profile's scheme (test_room_key_stable is red on main)
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request (session Bake, verbatim): "decide from the test's own rule whether the two scripts are to be listed or must stop reading what they read. Do not just add them to make it green."
+Outcome: `python3 -m unittest tests.test_room_key_stable` passes; the two quick-button scripts ask RoomKey and name no key prefix. KNOWN_LOCAL_PROFILE is unchanged. Quick buttons saved under a `local:` key are still found. No bake.
+Cause: FEAT.370 (ef2406fd5b) spelled a room's key forms itself in QuickPlaces.room_names() and QuickLine.ROOM_PREFIXES, against src/shared/map/room_key.gd (a reader writes no prefix and parses no key itself).
+Fact and owner: room.key (docs/contracts/facts.json), RoomKey and MapCatalogue.stable_key().
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- tests/test_room_key_stable.py passes with KNOWN_LOCAL_PROFILE unchanged.
+- A room still answers to the same keys as before, in the same order: `mume:`, `mm:` (map of the lineage), `local:<map id>`, the map id.
+- `#quick -room` still accepts the same words as a room.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Python: tests/test_room_key_stable.py.
+Godot smokes that cover the change, not run by the fixer: tests/quick_places_smoke.gd, tests/overlay_keys_smoke.gd, tests/architecture_smoke.gd.
 
 ## Decisions and evidence
 
