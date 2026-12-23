@@ -705,7 +705,8 @@
     "bake/rooms/drawn_sides.py",
     "bake/inputs/rect_points.py",
     "bake/inputs/core_claims.py",
-    "bake/water/dock_water.py"
+    "bake/water/dock_water.py",
+    "bake/ways/ground_ends.py"
    ],
    "mirrors": [
     {
@@ -728,7 +729,7 @@
       "bake/layout_py/storey_rule.py"
      ],
      "known": [],
-     "removed_by": "BAKE.153"
+     "removed_by": "FEAT.633"
     },
     {
      "pattern": "^\\s*def (rects_meet|rects_touch|sides_touch|on_one_line)\\(",
@@ -740,7 +741,7 @@
       "bake/shared/grid.py"
      ],
      "known": [],
-     "removed_by": "BAKE.153"
+     "removed_by": "FEAT.633"
     }
    ],
    "guards": [
@@ -748,7 +749,7 @@
     "tests/test_side_frames.py"
    ],
    "drawn_check": "tests/room_windows_smoke.gd (each baked wall of a frame fills the stretch the game reads from the two rectangles)",
-   "ticket": "BAKE.153",
+   "ticket": "FEAT.633",
    "state": "settled"
   },
   {
