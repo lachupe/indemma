@@ -996,6 +996,46 @@ static func _vertical_span(p: Dictionary, origin: Vector3) -> Vector2:
 	return Vector2(origin.y - size.y * 0.5, origin.y + size.y * 0.5)
 
 
+static func warm_drawn() -> Array[Dictionary]:
+	var doc: Dictionary = JsonFile.fixed(PATH)
+	var crowns := TypedRead.dict(doc, "crowns")
+	var designs: Dictionary = JsonFile.fixed(RING_PATH)
+	var drawn: Array[Dictionary] = []
+	for faded: bool in [false, true]:
+		var holder := Node3D.new()
+		for anchor: String in crowns:
+			var roof := MapRoof.new()
+			holder.add_child(roof)
+			draw_plans(roof, anchor, [{"crown": TypedRead.dict(crowns, anchor), "shift": Vector3.ZERO}])
+		for design: String in designs:
+			stand_house(holder, design, Vector3.ZERO, design)
+		for node: Node in holder.find_children("*", "Node3D", true, false):
+			if node is MapRoof:
+				(node as MapRoof).set_faded(faded)
+		drawn.append({"piece": holder, "bare": true})
+	var leaves := Node3D.new()
+	for file: String in DirAccess.get_files_at(PLAIN_FOLDER):
+		if file.get_extension() != "json":
+			continue
+		var plan: Dictionary = JsonFile.fixed(PLAIN_FOLDER + file)
+		for part: Array in plan_parts(plan, Panes.new("", false)):
+			if str(part[3]).is_empty():
+				continue
+			var mesh: Mesh = part[0]
+			var material: Material = part[2]
+			var leaf := MeshInstance3D.new()
+			leaf.mesh = mesh
+			leaf.material_override = material
+			leaves.add_child(leaf)
+	drawn.append({"piece": leaves})
+	var portal := PortalIcon.new()
+	for space_id: String in _outer_spaces():
+		build_portal(portal, space_id)
+	portal.set_faded(true)
+	drawn.append({"piece": portal})
+	return drawn
+
+
 static func frame_of(finish: Dictionary, room: String, side: String) -> Dictionary:
 	return TypedRead.dict(TypedRead.dict(TypedRead.dict(TypedRead.dict(finish, "plan"), "frames"), room), side)
 

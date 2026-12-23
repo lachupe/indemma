@@ -2,7 +2,7 @@
 
 Read when step 5 starts. On the Indemma branch, in this order:
 
-1. The layout fixes the user accepted (skill indemma-map-edits; `tools/place_by_hand.py`; sizes and moves, never by
+1. Ground, water, route continuity, skyline and the layout fixes the user accepted (skill indemma-map-edits; `tools/place_by_hand.py`; sizes and moves, never by
    editing an `at` alone).
 2. The place's model (skill indemma-create-models; a Codex picture from the reading's prompt, then Meshy
    `tools/meshy/meshy.py image3d`, finished by the class's `finish` line in `tools/meshy/family.json`).
@@ -12,8 +12,9 @@ Read when step 5 starts. On the Indemma branch, in this order:
 4. Existing prompts and readings for the rooms (floors, ceilings, lights) where the place has none yet.
 5. New pieces from the step 4 pictures: floors, ceilings, columns, murals, special props, each through
    indemma-request-model and placed with its quote (indemma-place-assets).
-6. Every open ticket of the area from step 1, each with its `Fixes:` trailer; a drawing defect goes on a FIX and is fixed
-   at its cause, a place wish as a hand edit.
+6. Every open ticket of the area from step 1, each with its `Fixes:` trailer on the commit that delivers it; a drawing
+   defect goes on a FIX and is fixed at its cause, a place wish as a hand edit. Verify related reports separately, and
+   write the exact missing outcome on a ticket that stays open.
 7. Store push for new models (`tools/store.sh push --only props`), commit `data/store.json`, gate, hand over with
    PLEASE LAND. Pictures of the result come from the coordinator's bake.
 

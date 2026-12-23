@@ -29,7 +29,7 @@ var raw: bool = false
 var strip: Array[Array] = []
 
 func _initialize() -> void:
-	OS.set_environment(KitLoad.ENV, "0")
+	KitLoad.mode = KitLoad.Mode.OFFLINE
 	call_deferred("run")
 
 func run() -> void:

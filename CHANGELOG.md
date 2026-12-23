@@ -6,6 +6,28 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-23 — The room card names a missing thing that stands on the same side as a drawn one, and its Drawn and Missing lines follow the world as it is baked now.
+
+## 2026-12-23 — Every shader the game draws, houses included, is compiled before you enter, a first start compiles only the terrain lighting you chose, and a release fails its check when one of our shaders is not precompiled.
+
+## 2026-12-23 — Fewer stutters the first time a portrait is drawn, and on Mobile the first time glow, a lower render scale or a reflecting water appears.
+
+## 2026-12-23 — A first start compiles only the outdoor land it draws, and the first change of water, atmosphere or terrain lighting after a start now waits for its shaders
+
+## 2026-12-23 — A first start compiles only the outdoor land it draws, not both (about 12 s less compile work on a cold start)
+
+## 2026-12-23 — The first start no longer compiles our own shaders: the release now bakes every one of them for Forward+ and Mobile.
+
+## 2026-12-23 — Hidden, your character is a little see-through; others who sneak in or out walk crouched and faded.
+
+## 2026-12-23 — Hidden, your character is a little see-through; others who sneak in or out walk crouched and faded.
+
+## 2026-12-23 — Hidden, your character is a little see-through; others who sneak in or out walk crouched and faded.
+
+## 2026-12-23 — Hidden, your character is a little see-through; others who sneak in or out walk crouched and faded.
+
+## 2026-12-23 — Hidden, your character is a little see-through; others who sneak in or out walk crouched and faded.
+
 ## 2026-12-22 — Bash, backstab, sneak, hide, search and the other delayed skills have their own poses and sounds, begun and ended by the game's lines: a backstab circles behind its victim, corrupt and create focus play in stages. No cast ring for skills.
 
 ## 2026-12-22 — With the developer options on, a session on the same computer can look into the running game and act in it. A sign and a line in the terminal show it; with the options off nothing is recorded and nobody can attach.
@@ -275,25 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-22 — Mountain Stream above the Crack stands half a cell further north.
 
 ## 2026-12-22 — The Animal Pen stands clear of the cliff edge, and the cave on the Broken Trail opens in the mountain wall to the north.
-
-## 2026-12-22 — Moved the Swirling Pool in the Troll Caves one room west, against the Dark Stream.
-
-## 2026-12-22 — The Dark Dip in the Valley is part of the Dreadful Cave, entered down from the Secluded Valley.
-
-## 2026-12-22 — The Dark Well with its passage and foxhole, and the Narrow Tunnel with the Lonely Hill, are each one instance.
-
-## 2026-12-22 — Hill Road in Bree climbs past adjoining hobbit homes whose doors follow the street.
-
-## 2026-12-22 — Both roads into Bree share a single miniature within the hedge, without a second plinth.
-
-## 2026-12-22 — A ticket cannot lose the stored camera of its player request without somebody naming it.
-
-## 2026-12-22 — A ticket whose player request stored a camera no longer closes without a passed picture from it, also when the request is kept outside the ticket.
-
-## 2026-12-22 — Waiting and planned branches on the status board say when their hand-over has a condition or a later message names them.
-
-## 2026-12-22 — The status board lists requests that only name a branch and commit apart from the hand-overs, says when a handed-over commit was rewritten or withdrawn, and counts the older branches.
-
-## 2026-12-22 — A test that switches the way rules on can no longer make a later test fail.
-
-## 2026-12-22 — The status board shows the coordinator's planned packages, whether landings are open and what to send, and the branches nobody handed over; a hand-over counts by branch and SHA, whatever its words.

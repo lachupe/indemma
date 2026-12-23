@@ -24,6 +24,20 @@ closes and drop it when it reopens.
 - All text: `rg -uu WORD docs/tasks/backlog`. Naming a file, or a `-g` glob, also reaches hidden tickets.
 - A plain `rg WORD` from the root reaches no record, since it does not follow the links: name the folder.
 
+## Tickets within a track
+
+At pickup link the current plan and state what part of its outcome this ticket proves. Keep dependencies,
+the latest user decision and what must survive the change beside the original request. Use a short
+observable acceptance check. For a settlement include a relationship and the view or walk that proves it.
+Follow [the session workflow](../agent-workflow.md#keeping-a-track-on-course) when discussion branches.
+
+After each landing or verdict, [check the track](../../skills/session/indemma-track-check/SKILL.md).
+Move the actual ticket through the ledger tools. A landed ticket stays open only while
+[the closing rule](#when-a-ticket-closes) names something missing.
+Close verified work through the existing review and acceptance route. Supersede only when the successor
+carries the full remaining ask and the reason. Keep distinct locations, failed clauses and missing views
+individually traceable. Select the next ready ticket from the plan.
+
 ## Before editing
 
 1. Search with `tools/task_index.py find "words"`. Extend the existing ask or use `new` as in
