@@ -54,3 +54,7 @@ Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
 Proposed TODO / changelog text: <outcome, reason and remaining check>
+
+## Valinor's own land is the Gulf of Lhun's coast today (found 2026-12-23)
+
+The user, 2026-12-23: "valinor must be much, much more west. This land may be a mistake". Measured on the landed bake2 world: the frame space:valinor reads the world sea mask at its own MMapper cells (x 14-23, y -98..-85), which are the Gulf of Lhun on our world map: 99 % of its open points equal the mask. So whoever stands in Valinor sees the shores of Lhun. The open world draws nothing of Valinor (hidden space, no portal). Likely cause: frame_land.lay_sea() treats a frame whose cells lie on the map as standing there, also a frame that no exit joins to the world. Wanted: a space the world does not draw reads no world mask, and Valinor gets its own stated coast (data/overlays/frame_sides_hand.json, as the Grey Havens) far out west. Check space:the-coastal-path (Avallone) with it.
