@@ -59,3 +59,7 @@ Blockers / unverified: no bake read for these two rooms
 ## Reconciled 2026-12-18 (Stabilize)
 
 Not started: the user's stop on new tickets 2026-12-18 ("finish the tickets you work on and do not start any new"). Status open, no stage, owner unassigned.
+
+## Evidence check 2026-12-23 (Stabilize, Sonnet reviewer; read on main 53801977dd)
+
+NOT-FIXED fix: 70f356abf1; check: tests/test_way_placement.py test_front_side_ignores_the_rooms_own_realised_space (read only) why: acceptance "14417's front stair is held: not in front_stairs_unheld of a bake"; data/world/planes_faces.json (dated 2026-12-22 20:24, after the fix) still has '14417' in front_stairs_unheld. not checked: why it is still unheld; no picture.
