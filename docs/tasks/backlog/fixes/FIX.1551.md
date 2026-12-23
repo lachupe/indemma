@@ -59,3 +59,7 @@ Blockers / unverified: <explicit, or none>
 ## Note 2026-12-23
 
 2026-12-23 11:33: the coordinator lands bake2 with the whole room_windows_smoke PARKED (fix/bake2-park-windows-1223 @ d965ddeafb, the user: 'Land anyway'). fix/bake2-three-walls-named-1223 @ 433a537d31 is not used. The next bake group moves the smoke back to the map tier, green on its world, and measures 1699:north.
+
+## Note 2026-12-23
+
+Calculated 2026-12-23 with the next bake's code (fix/1551-three-walls-1223 @ 8ce73a9e63, a test only): 117677 and 117725 miss by 0.05 cm instead of 1.07, 1699 north by 0.05 cm; all within 1 cm. Not explained: bake2's world showed 1.60 cm at 1699 north, rounding of the rows gives only 0.53. Last proof: room_windows_smoke on the world of the next bake; take the three exceptions out if they are on main by then.
