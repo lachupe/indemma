@@ -16,7 +16,7 @@ branch: "feat/client-port-1223"
 worktree: "cpp-libs-sync-67c3e0"
 assignment: {"session": "930ca363-2328-486c-9f19-35345df82498", "name": "C++ libraries and sync: finish and land", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "cpp-libs-sync-67c3e0", "branch": "feat/client-port-1223", "started": "2026-12-23T10:29:04Z"}
 implementers: ["930ca363-2328-486c-9f19-35345df82498", "C++ libraries and sync: finish and land"]
-review: {"reviewer": "indemma-reviewer (fresh agent)", "model": "claude-opus-5-6", "day": "2026-12-23", "sha": "e07f6d7d87", "verdict": "land", "check": ["client_port_smoke"], "remaining": "slices 2 and 3: commands for a picture, a button, a key, hold and feed, exact #inspect; join over the port; the attached session deleted", "source": "review.md of 2026-12-23, third look at e07f6d7d87", "topic": {}, "recorded_by": "930ca363-2328-486c-9f19-35345df82498"}
+review: {"reviewer": "indemma-reviewer", "model": "claude-opus-5-6", "day": "2026-12-23", "sha": "d1bbf176707e", "verdict": "land", "check": ["inspector_smoke", "client_port_smoke"], "source": "fresh indemma-reviewer run in the C++ libraries session, 2026-12-23: slices 2 and 3, 02a683d69b then the fixes to d1bbf17670", "topic": {}, "recorded_by": "930ca363-2328-486c-9f19-35345df82498"}
 ---
 
 # FEAT.737 — Another client connects to the running game: MUME's text as the client shows it, typed lines and every client command
@@ -86,4 +86,15 @@ Fact and owner: new: client.port, `src/runtime/session/client_port.gd`; the bran
 - check: client_port_smoke
 - remaining: slices 2 and 3: commands for a picture, a button, a key, hold and feed, exact #inspect; join over the port; the attached session deleted
 - source: review.md of 2026-12-23, third look at e07f6d7d87
+- recorded_by: 930ca363-2328-486c-9f19-35345df82498
+
+## Independent review 2026-12-23 · d1bbf176707e · indemma-reviewer
+
+- reviewer: indemma-reviewer
+- model: claude-opus-5-6
+- day: 2026-12-23
+- sha: d1bbf176707e
+- verdict: land
+- check: inspector_smoke, client_port_smoke
+- source: fresh indemma-reviewer run in the C++ libraries session, 2026-12-23: slices 2 and 3, 02a683d69b then the fixes to d1bbf17670
 - recorded_by: 930ca363-2328-486c-9f19-35345df82498
