@@ -6,6 +6,18 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-23 — Finished fixes of windows, the log, light and shaders are no longer set back to open because the rooms they were seen in did not change.
+
+## 2026-12-23 — Finished fixes of windows, the log, light and shaders are no longer set back to open because the rooms they were seen in did not change.
+
+## 2026-12-23 — The capture tool's own test now checks hidden layers in the very frames a picture is drawn from.
+
+## 2026-12-23 — Finished fixes of windows, the log, light and shaders are no longer set back to open because the rooms they were seen in did not change.
+
+## 2026-12-23 — The capture tool's own test now checks hidden layers in the very frames a picture is drawn from.
+
+## 2026-12-23 — A still view no longer lays out its words and held sizes again in every frame.
+
 ## 2026-12-23 — Creatures are heard when they turn on you and now and then nearby, and arrows are heard in flight.
 
 ## 2026-12-23 — `#drive` works the client from its command line: press a button, a key, take a picture, hold the link. A tool that connects as another client may ask the same; the separate way in behind the developer options is gone.
@@ -285,15 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-23 — The houses of the Grey Havens and Rivendell have elven roofs that run on over whole rows and turn corners, and no gap shows under their eaves
 
 ## 2026-12-23 — Doorways in dwarven halls are wide enough for a company to pass
-
-## 2026-12-23 — Bree's lanes and alleys are narrow, with the houses standing right up to them.
-
-## 2026-12-23 — Walls, windows and fences line up where two rooms meet along only part of a side.
-
-## 2026-12-23 — The dwarven halls behind the mountain gate in Dunland stand in dwarven stonework instead of bare cut rock.
-
-## 2026-12-23 — #inspect shows what the client knows (#inspect state, #inspect errors), and scripts can read it and listen to it.
-
-## 2026-12-23 — The stone arch that stood alone in front of Forlond, Harlond and Ost-in-Edhil is gone; the city's own gate shows.
-
-## 2026-12-23 — Settings has a Developer page: one switch, Developer options, opens the map overlay, sky preview and tools there instead of in the game menu.
