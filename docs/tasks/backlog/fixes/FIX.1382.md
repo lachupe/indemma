@@ -5,11 +5,16 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Mapedits"
 verification: {"scenario": "A made-up mouth under a one-way drop from a bank 4.5 high is laid"}
 topic_plan: "self"
 fast_check: "the rule test on the made-up case in Acceptance"
 deep_check: "bake verification of the landing package"
+implementers: ["920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedits"]
+stage: "in-progress"
+branch: "fix/me1223-ways"
+worktree: "mume3d-me1223-ways"
+assignment: {"session": "920c6d17-8ad0-4929-8bcc-6df922eaad44", "name": "Mapedits", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-me1223-ways", "branch": "fix/me1223-ways", "started": "2026-12-23T16:07:19Z"}
 ---
 
 # FIX.1382 — A cave mouth in a stream bank is refused, and a loose rock stands there instead
