@@ -230,3 +230,7 @@ Read 2026-12-23, after FIX.1560 (no flat cap; opens after 300 s without progress
 ## Note 2026-12-23
 
 The user, 2026-12-23, verbatim, relayed by Performance: 'Are we sure we know how to get all shaders warmed-up and most importantly compiled? This is probably the main performance driver now.' Answer so far: NOT proven; one laptop walk with 287 of 287 kinds and 0 SURFACE. Proof owned here: a tour through every kind of place with 0 SURFACE and 0 DRAW in play, plus what the specializations cost (222 after loading, 521 at the walk's end).
+
+## Note 2026-12-23
+
+Specializations, read 2026-12-23 (storage topics/shaders-1221/specializations.md): no frame waits for them by design, no pause of 250 ms or more in the laptop's logs is theirs; 25 to 250 ms is open until frames.jsonl of the 13:46 start is read. Candidate clean-ups, need a pixel compare: lantern_spot outside Compatibility lights nothing but makes a one-spot version of every object near the character; fog switch at density 0. Open risk: the save of the whole pipeline cache under the drawing lock.
