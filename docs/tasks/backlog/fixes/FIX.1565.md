@@ -6,7 +6,10 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "tests/test_room_key_stable.py passes with KNOWN_LOCAL_PROFILE unchanged: neither quick-button script names a key prefix"}
+topic_plan: "self"
+fast_check: "python3 -m unittest tests.test_room_key_stable"
+deep_check: "Godot smokes quick_places, overlay_keys, architecture"
 ---
 
 # FIX.1565 — quick_places.gd and quick_line.gd read the local: room key outside the profile's scheme (test_room_key_stable is red on main)
