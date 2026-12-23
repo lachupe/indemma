@@ -564,7 +564,7 @@ static func lamp_built() -> void:
 func _skies() -> Array:
 	var key: Array = [informed(), hours["daylight"], hours["warmth"], hours["moon"], mix["cloud"], mix["rain"],
 		mix["snow"], mix["storm"], mix["blizzard"], mix["fog"], mix["darkness"], lantern_need(), sky, gloom, first_person,
-		in_instance, looking_out, mouth, over_void]
+		in_instance, looking_out, outside_seen, mouth, over_void]
 	if key != _skies_key or _skies_made.is_empty():
 		var open_now: Dictionary = outdoor()
 		_skies_key = key

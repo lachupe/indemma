@@ -153,6 +153,7 @@ func run() -> void:
 	water_checks()
 	dark_sight_checks(lighting, catalogue, overlay)
 	gloom_checks(lighting, catalogue, overlay)
+	house_walk_checks(lighting, catalogue, overlay)
 	backdrop_checks(lighting, catalogue, overlay)
 	await shadow_checks(lighting, catalogue, overlay)
 	await atmosphere_checks(lighting, catalogue, overlay)
@@ -615,6 +616,53 @@ func gloom_checks(lighting: MapLighting, catalogue: MapCatalogue, overlay: MapOv
 	var lit: Dictionary = DarkWood.under_trees({"sun": 1.0, "ambient": 1.0, "ambient_color": Color.WHITE, "fog": 0.0, "fog_color": Color.WHITE}, 1.0, false)
 	check(float(dim["sun"]) < float(lit["sun"]) and float(dim["ambient"]) < float(lit["ambient"]), "under_trees: first person darker than from above")
 	lighting.enter(catalogue, overlay, "1", true)
+
+func house_look(lighting: MapLighting, catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> Dictionary:
+	lighting.enter(catalogue, overlay, "1", true)
+	lighting.in_instance = false
+	settle_light(lighting)
+	lighting.enter(catalogue, overlay, id, true)
+	lighting.in_instance = true
+	settle_light(lighting)
+	return house_state(lighting)
+
+func house_state(lighting: MapLighting) -> Dictionary:
+	var state: Dictionary = {}
+	for key: String in ["background", "horizon", "exposure", "fog", "fog_color"]:
+		state[key] = lighting.current[key]
+	state["environment_background"] = lighting.environment.background_color
+	state["environment_fog"] = lighting.environment.fog_light_color
+	state["environment_density"] = lighting.environment.fog_density
+	return state
+
+func house_walk_checks(lighting: MapLighting, catalogue: MapCatalogue, overlay: MapOverlay) -> void:
+	var door: String = "20"
+	var closed: String = "3"
+	check(MapLighting.sees_outside(BakedRooms.ROOFED, 0.0, false, catalogue, door)
+		and not MapLighting.sees_outside(BakedRooms.ROOFED, 0.0, false, catalogue, closed),
+		"house: one roofed room has a door to the open and the other has none")
+	var direct: Dictionary = {door: house_look(lighting, catalogue, overlay, door), closed: house_look(lighting, catalogue, overlay, closed)}
+	check(differs_in_look(direct[door], direct[closed]), "house: the two rooms are lit differently when entered directly")
+	for way: Array in [[door, closed], [closed, door]]:
+		house_look(lighting, catalogue, overlay, way[0])
+		lighting.enter(catalogue, overlay, way[1])
+		lighting.in_instance = true
+		settle_light(lighting)
+		var walked: Dictionary = house_state(lighting)
+		for key: String in walked:
+			var same: bool = walked[key].is_equal_approx(direct[way[1]][key]) if walked[key] is Color \
+				else is_equal_approx(float(walked[key]), float(direct[way[1]][key]))
+			check(same, "house: walking from room %s to room %s leaves its own %s: %s of %s" % [way[0], way[1], key, walked[key], direct[way[1]][key]])
+	lighting.in_instance = false
+
+func differs_in_look(a: Dictionary, b: Dictionary) -> bool:
+	for key: String in ["background", "horizon", "exposure", "fog", "fog_color"]:
+		if a[key] is Color:
+			if not (a[key] as Color).is_equal_approx(b[key]):
+				return true
+		elif not is_equal_approx(float(a[key]), float(b[key])):
+			return true
+	return false
 
 func dark_checks(lighting: MapLighting, catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	for written: Array in [[CaveLight.BACKDROP, CaveLight.BACKDROP_SHARE, "backdrop"],
