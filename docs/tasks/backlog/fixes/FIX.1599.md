@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "the bones at 17755 thin out when zooming out"}
+topic_plan: "self"
+fast_check: "prop_amounts_smoke"
+deep_check: "pictures after the bake"
 ---
 
 # FIX.1599 — Hand prop lines cannot carry the amount word, so hand-placed bones never thin out on zooming
