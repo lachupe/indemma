@@ -79,3 +79,7 @@ MAPEDIT.679, 104164 north, the Great Hedge: 13 thickets of a median height of 1.
 Acceptance: 104163, 104164 and 104165 north show one unbroken hedge, about nine feet over the trail's edge. FIX.375 has the general rule for low courses.
 
 Capture lines: `mapedit679:104164:side:north`
+
+## Hedges 2026-12-23 (Stabilize)
+
+Five sides whose rooms name a hedge get a hand line on fix/1547-hand-sides-lay-1223 @ fc231f8afc: 116831 west, 5954 south, 5955 south, 98768 east, 98768 north. No general rule: it would change 12 sides, 2 against their words, 2 doubtful (storage topics/stabilize-1223/hedge-sides.md). Still open: 104163 north (a line re-chains 104164, 104165 and 3413, which lay the hedge today, so it needs a line that keeps its own course), 15742 south (re-chains a long run, fences become marsh pools), 118011 north (MAPEDIT.678 already names it).
