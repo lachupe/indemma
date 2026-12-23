@@ -346,10 +346,11 @@ def natural_places(rooms):
 
 
 def attach_natural(rooms, settle):
-    """Put the client's natural places (settle_input.py's `natural`) on `rooms` as each room's `natural`; a room MUME calls water
-    whose natural place is land is land to the whole bake: its `terrain` is that land, its `dry_ground` "land" or "bed" (`dry_beds`: a
-    river's dry bed). Returns how many; 0 without a settle input (the bake then lays every room as its map terrain). A settle input made
-    before `dry_beds` stops the bake (ValueError)."""
+    """Put the client's natural places (settle_input.py's `natural`) on `rooms` as each room's `natural`. A room MUME calls water that a line
+    states dry (`dry`: a reading's or the hand's `water_dry`) is land to the whole bake: its `terrain` is its natural place, its `dry_ground`
+    "land" or "bed" (a river's dry bed), its `map_terrain` what the map calls it. Another room of water over a natural place on land keeps its
+    terrain. Returns how many; 0 without a settle input (the bake then lays every room as its map terrain). A settle input made before `dry`
+    stops the bake (ValueError)."""
     if not settle:
         return 0
     natural = settle.get("natural") or {}
@@ -360,7 +361,7 @@ def attach_natural(rooms, settle):
             rooms[str(room_id)]["natural"] = str(terrain)
             count += 1
     for room_id, row in dry.items():
-        rooms[room_id].update(terrain=row["terrain"], dry_ground=row["ground"])
+        rooms[room_id].update(map_terrain=rooms[room_id]["terrain"], terrain=row["terrain"], dry_ground=row["ground"])
     return count
 
 
