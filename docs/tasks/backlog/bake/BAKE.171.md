@@ -10,6 +10,8 @@ verification: {"measurement": "minutes of a resumed package's preflight, before 
 topic_plan: "self"
 fast_check: "tests/test_preflight.py"
 deep_check: "the next resumed package's steps.log"
+implementers: ["fixer agent aa6f1218"]
+review: {"reviewer": "review agent aa3cd63a, second look, did not build it", "model": "Opus", "day": "2026-12-23", "sha": "62ce2798c3", "verdict": "land", "check": ["test_part_cache.py"], "measured": "gate on resume 575 s before; 110-190 s is an estimate for after switching on, nothing measured, lands switched off", "remaining": "recording is off by default (TEST_RECORD); reads by dirfd, chdir and outside links, moved links and the rerun of red Godot tests must be cured and real strace proved before it is switched on", "source": "<storage>/bake-review-1221/checks/morning/REVIEW-171-second.md", "topic": {}, "recorded_by": "d869c508-761f-535d-9205-e0d6efccbc04"}
 ---
 
 # BAKE.171 — A merged repair runs the whole preflight again: parts whose inputs did not change are asked once more, 121 of the 300 minutes of the 13:00 package on 22 December
@@ -61,3 +63,16 @@ Blockers / unverified: the 80 seconds of BAKE.158 on the real map
 ## Note 2026-12-23
 
 2026-12-23, the user: 'I think an important piece was to allow resuming tests. Not redoing all tests, including pre-bake etc every time we fix one test in post bake or so.' and: 'an early failure should name all faults at once, not just the first. For tests I agree.' Measured on bake2: 13 finished preflights 3799 s, the gate before the bake 9 times 1498 s, the gate after it 3 times 1737 s; the last one (575 s) only because one test was parked.
+
+## Independent review 2026-12-23 · 62ce2798c3 · review agent aa3cd63a, second look, did not build it
+
+- reviewer: review agent aa3cd63a, second look, did not build it
+- model: Opus
+- day: 2026-12-23
+- sha: 62ce2798c3
+- verdict: land
+- check: test_part_cache.py
+- measured: gate on resume 575 s before; 110-190 s is an estimate for after switching on, nothing measured, lands switched off
+- remaining: recording is off by default (TEST_RECORD); reads by dirfd, chdir and outside links, moved links and the rerun of red Godot tests must be cured and real strace proved before it is switched on
+- source: <storage>/bake-review-1221/checks/morning/REVIEW-171-second.md
+- recorded_by: d869c508-761f-535d-9205-e0d6efccbc04
