@@ -5,7 +5,12 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "mume-9f"
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "mume-9f"]
+stage: "in-progress"
+branch: "fix/1157-alternate-sky-1223"
+worktree: "mume3d-bf-1157"
+assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "mume-9f", "machine": "archalpha", "worktree": "mume3d-bf-1157", "branch": "fix/1157-alternate-sky-1223", "started": "2026-12-23T22:22:38Z"}
 ---
 
 # FIX.1157 — Use the selected found layer for sky when compiling land from an alternate map
