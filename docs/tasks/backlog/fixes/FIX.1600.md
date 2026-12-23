@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Scope
+
+From MAPEDIT.1384. 3028 east is an arch_open of 2.8 x 2.42 in a fence course: two loose jambs; neither room's words name an arch. Wanted: no arch frame in a fence unless words or a door name one. Start at side_frame.frame_of: why is etype archway there.
