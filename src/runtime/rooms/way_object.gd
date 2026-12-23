@@ -1194,13 +1194,19 @@ func course_cover(node: Node3D, cover: Dictionary, size: Vector3, view: MapRoomV
 	node.add_child(laid)
 	node.add_child(collider(Vector3(size.x, box.end.y, span.y - span.x), Vector3(0.0, box.end.y * 0.5, (span.x + span.y) * 0.5)))
 
+static func seat_near(leaf: Dictionary, window: Dictionary, mouth: Dictionary, planned: bool) -> void:
+	if not mouth.is_empty():
+		leaf["near"] = 0.0
+	elif window.has("near") and not planned:
+		leaf["near"] = window["near"]
+
 func leaf_node() -> Node3D:
 	var size: Vector3 = window_size()
 	var leaf: Dictionary = seated_leaf(row, face)
 	var kind: String = leaf_kind()
 	var window := TypedRead.dict(TypedRead.dict(TypedRead.dict(row, "faces"), face), "window")
-	if window.has("near") and not in_planned_wall(_catalogue, face_rooms(row)):
-		leaf["near"] = window["near"]
+	seat_near(leaf, window, mouth_of(_catalogue, TypedRead.dict(TypedRead.dict(row, "faces"), face)),
+			window.has("near") and in_planned_wall(_catalogue, face_rooms(row)))
 	if kind == "iron_gate" and not secret_way():
 		var model := HouseKitCrown.gate_model(str(row.get("key", "")))
 		if not model.is_empty():

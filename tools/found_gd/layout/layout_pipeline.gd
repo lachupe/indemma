@@ -14,8 +14,6 @@ class Options:
 	var check_edits: bool = true
 	var use_rules_cache: bool = true
 	var use_found: bool = true
-	var search_placements: bool = false
-	var found_land: Dictionary = {}
 	var apply_story: bool = true
 	var rules: SpaceRules = null
 	var live_edits: bool = false
@@ -33,7 +31,6 @@ class LayoutResult:
 	var surface: WorldSurfaceScript = null
 	var rules: SpaceRules = null
 	var moves: Dictionary = {}
-	var placed: Dictionary = {}
 	var stale: Dictionary = {}
 	var dead: Array[Dictionary] = []
 	var base_moved: Array[Dictionary] = []
@@ -79,13 +76,12 @@ static func load(map_path: String, overlay_paths: Array[String], opts: Options =
 	at = _begin("overlay")
 	if not OverlayMerge.load_files(overlay, layers, catalogue, not opts.edited_path.is_empty()):
 		return _failed(result, "overlay", overlay.error)
-	if not opts.found_land.is_empty():
-		overlay.found_land = FoundLayer.bound_land(opts.found_land, catalogue)
 	_end(result, "overlay", "overlay_ms", at)
 	catalogue.open_skies = RoomLook.open_skies(overlay)
 	catalogue.house_floors = overlay.house_models(catalogue)
 	catalogue.rock_floors = RoomLook.rock_floors(overlay)
 	catalogue.laid_floors = RoomLook.laid_floors(overlay)
+	catalogue.dry_rooms = RoomLook.dry_rooms(overlay)
 	var surface: WorldSurfaceScript = opts.surface
 	if surface == null:
 		at = _begin("land")
@@ -156,6 +152,7 @@ static func relayout(catalogue: MapCatalogue, overlay: MapOverlay, opts: Options
 	catalogue.house_floors = overlay.house_models(catalogue)
 	catalogue.rock_floors = RoomLook.rock_floors(overlay)
 	catalogue.laid_floors = RoomLook.laid_floors(overlay)
+	catalogue.dry_rooms = RoomLook.dry_rooms(overlay)
 	result.layout = MapLayout.new(catalogue)
 	GroundChoice.of(result.layout)
 	result.surface = opts.surface
@@ -252,12 +249,6 @@ static func _lay_out(result: LayoutResult, opts: Options) -> void:
 		push_warning("found.json, the rule's moves: %s; %s" % [moves["state"], moves["why"]])
 	layout.found_moves = {"detached": moves["detached"], "under": moves["under"]} if moves["state"] == "stored" else {}
 	result.moves = {"state": moves["state"], "why": moves["why"]}
-	var placed: Dictionary = FoundLayer.stored_placements(overlay, moves, opts.live_edits) if opts.use_found and opts.hand_spaces and not opts.search_placements \
-		else {"state": "computed", "why": "found.json not read", "warn": false}
-	if bool(placed.get("warn", false)) and not bool(moves.get("warn", false)) and not bool(rules.found_state.get("warn", false)):
-		push_warning("found.json, the placements: %s; %s" % [placed["state"], placed["why"]])
-	layout.found_placed = {"fits": placed["fits"]} if placed["state"] == "stored" else {}
-	result.placed = {"state": placed["state"], "why": placed["why"]}
 	var section: Dictionary = overlay.spaces() if opts.hand_spaces else {}
 	var positions: Dictionary = OverlayPositions.room_positions(overlay) if opts.hand_spaces else {}
 	LayoutSpaces.apply_spaces(layout, section, rules, positions)

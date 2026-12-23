@@ -216,8 +216,8 @@ def _row_code(row, root, project):
 
 
 KNOBS = (
-    "BAKE_STOP_AFTER", "BAKE_WORKERS", "BAKE_JOBS", "MUME_BAKE_NATIVE", "MUME_PLANES_IN_PROCESS",
-    "PF_LAND_FEATURES", "PF_MASSIFS", "PF_MASSIF_DEBUG", "PF_OUT",
+    "BAKE_WORKERS", "BAKE_JOBS", "MUME_BAKE_NATIVE", "MUME_PLANES_IN_PROCESS",
+    "PF_LAND_FEATURES", "PF_MASSIFS", "PF_MASSIF_DEBUG",
     "PF_SIDE_FACTS", "PF_SIDE_STRIPS", "PF_STEPS", "PF_STEP_DEBUG", "PF_TERRAIN_MASS",
     "PF_WORD_CLIFFS",
     "PLACE_BY_HAND_LAYER", "SHAPE_LAND_ONLY", "PYTHONHASHSEED", "MUME_BAKE_ARDA_CACHE", "MUME_BAKE_CALL_CACHE",
@@ -243,7 +243,6 @@ OUTPUTS = {
     "far_levels.1.bin": ("world", True),
     "far_levels.2.bin": ("world", True),
     "far_levels.3.bin": ("world", True),
-    "found_land.json": ("world", True),
     "layout.var": ("world", True),
     "room_rows.bin": ("world", True),
     "overlay.var": ("world", True),

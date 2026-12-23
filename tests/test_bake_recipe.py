@@ -63,9 +63,11 @@ class ReleaseDryRun(unittest.TestCase):
         return recipe.command(tier, MAP, out, arda=store_paths.arda(), **more)
 
     def test_the_land_step_is_the_recipes_and_no_other_step_runs_the_land_bake(self):
-        self.assertEqual(self.steps[5], self.recipe_of("5", "release-land", out_of("5")))
+        land = self.recipe_of("5", "release-land", out_of("5"))
+        self.assertEqual(self.every[5], [recipe.heights_command(MAP, out_of("5h"), store_paths.arda()), land])
         self.assertEqual(self.steps[7], ["python3", "-m", "bake.edge_land.answered_sides", "--map=" + MAP, "--out=" + out_of("7")])
-        self.assertEqual([words for commands in self.every.values() for words in commands if recipe.WORLD_BAKE in words], [self.steps[5]])
+        self.assertEqual([words for commands in self.every.values() for words in commands if recipe.WORLD_BAKE in words], [land])
+        self.assertEqual([words for commands in self.every.values() for words in commands if recipe.HEIGHTS_BAKE in words], self.every[5][:1])
 
     def test_the_manifest_the_verify_and_the_place_read_their_in(self):
         self.assertEqual(self.steps[9], ["python3", "-m", "bake.bake_inputs", "release", into("9"), "--out=" + out_of("9")])
@@ -222,6 +224,8 @@ if __name__ == "__main__":
     if what == "inputs":
         for tag in ("2", "2p", "3l", "3", "3r"):
             print("%%s\\tinput %%s\\tpython3 -m bake.s_%%s" %% (tag, tag, tag))
+    elif what == "heights":
+        print("\\n".join(["python3", "-m", "bake.s_5h", "--out=" + value("--out")]))
     elif what == "command":
         print("\\n".join(["python3", "-m", "bake.s_5", "--out=" + value("--out")]))
 """ % (recipe.Code._fields, tuple(recipe.Code()), STUB_MODULES, STUB_TAGS, STUB_TAGS)
@@ -534,6 +538,26 @@ class Tiers(unittest.TestCase):
         self.assertEqual(full[full.index("--surface") + 1], "release")
         self.assertIn("--planes-faces=all", full)
         self.assertNotIn("--tile-pieces", full)
+
+    def test_the_baseline_solves_the_heights_with_the_releases_own_command_first(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            inputs, asked, stub, out = (os.path.join(tmp, name) for name in ("inputs-frozen", "asked.txt", "bin/python3", "out"))
+            os.makedirs(inputs)
+            os.makedirs(os.path.dirname(stub))
+            for name, text in (("map.xml", ""), ("SHA256SUMS", ""), ("pieces.sqlite", ""), ("arda.path", "/a\n")):
+                Path(inputs, name).write_text(text)
+            Path(stub).write_text('#!/usr/bin/env bash\ncase "$*" in\n  "-m %s "*|"-m %s "*) echo "$*" >> "%s" ;;\n  *) exec "%s" "$@" ;;\nesac\n'
+                                  % (recipe.HEIGHTS_BAKE, recipe.WORLD_BAKE, asked, sys.executable))
+            os.chmod(stub, 0o755)
+            for tier in ("fast", "full"):
+                done = subprocess.run(["bash", os.path.join(ROOT, "bake/baseline.sh"), "run", tier, os.path.join(out, tier)], cwd=ROOT, capture_output=True, text=True,
+                                      env={**os.environ, "PATH": os.path.dirname(stub) + os.pathsep + os.environ["PATH"], "MUME_BAKE_BASELINE": tmp,
+                                           "MUME_BAKE_INPUTS": "frozen"})
+                self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+                world, frozen = os.path.join(out, tier, "world"), os.path.join(inputs, "map.xml")
+                heights, land = Path(asked).read_text().splitlines()[-2:]
+                self.assertEqual(heights.split(), recipe.heights_command(frozen, world, "/a")[1:])
+                self.assertEqual(land.split(), recipe.command("baseline-" + tier, frozen, world, arda="/a", workers=8, dump=os.path.join(out, tier, "inputs.pkl"))[1:])
 
     def test_no_tier_hands_the_bake_a_step_file_it_reads_from_the_store(self):
         for tier in recipe.TIERS:

@@ -182,7 +182,7 @@ func water_at(room: MapRoomView, at: Vector2) -> String:
 		kind = BANK if margin <= 0.0 else SHALLOW if margin < WADE_REACH else OPEN
 	elif swum == "swim":
 		kind = OPEN
-	elif int(inputs.get("terrain_type", -1)) == 5 or (catalogue != null and catalogue.room_table.has(room.id) and str(catalogue.field(room.id, "terrain", "")) == "SHALLOW"):
+	elif int(inputs.get("terrain_type", -1)) == 5 or (catalogue != null and catalogue.room_table.has(room.id) and BakedRooms.water_terrain(catalogue, room.id) == "SHALLOW"):
 		kind = SHALLOW
 	else:
 		kind = LAND

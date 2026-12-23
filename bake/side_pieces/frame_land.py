@@ -293,11 +293,9 @@ def under_water(rows, members):
     (`members`, water_members()) standing higher. The surface owns the column: such a room is the body's bed, never footing. Tharbad's
     Below the Water Surface 11600 under Under the Bridge 11595 owned the river's column as the lowest room ("the lowest room wins"), so the
     river had a dry hole 9.2 down under the bridge (Ost-in-Edhil's 13376 under the rapids 13375 likewise)."""
-    def overlaps(a, b):
-        return a[0] < b[2] - 1e-6 and b[0] < a[2] - 1e-6 and a[1] < b[3] - 1e-6 and b[1] < a[3] - 1e-6
     top = lambda rid: int(rows[rid][4]) * LEVEL_HEIGHT + float(rows[rid][5])  # noqa: E731
     return {rid for rid, r in rows.items() if row_field(r, "terrain") == UNDERWATER_TERRAIN and rid not in members
-            and any(top(m) > top(rid) + 1e-3 and overlaps(lattice_rect(rows[m]), lattice_rect(r)) for m in members)}
+            and any(top(m) > top(rid) + 1e-3 and overlap(lattice_rect(rows[m]), lattice_rect(r)) for m in members)}
 
 
 UNDERWATER_TERRAIN = "UNDERWATER"
@@ -576,8 +574,6 @@ def water_faults(land, rows):
         m[np.ix_((py >= y0) & (py <= y1), (px >= x0) & (px <= x1))] = True
         return m
 
-    def overlaps(a, b):
-        return a[0] < b[2] - 1e-6 and b[0] < a[2] - 1e-6 and a[1] < b[3] - 1e-6 and b[1] < a[3] - 1e-6
     for rid in wet:
         if row_field(rows[rid], "sky") != "open":
             continue
@@ -585,7 +581,7 @@ def water_faults(land, rows):
         if b is not None and np.all(land.water[points(rid)] == b):
             continue
         stacked = any(o != rid and o in wet and row_field(rows[o], "sky") == "open" and abs(level(o) - level(rid)) > 1e-3
-                      and overlaps(lattice_rect(rows[o]), lattice_rect(rows[rid])) for o in rows)
+                      and overlap(lattice_rect(rows[o]), lattice_rect(rows[rid])) for o in rows)
         if not stacked:
             out["dry"].append(rid)
     for b in land.bodies:
@@ -863,7 +859,12 @@ DECK_OVER_LEAST = 0.3
 
 def touches(a, b):
     """Whether two rectangles (x0, y0, x1, y1) meet or overlap."""
-    return a[0] <= b[2] + 1e-6 and b[0] <= a[2] + 1e-6 and a[1] <= b[3] + 1e-6 and b[1] <= a[3] + 1e-6
+    return grid.rects_meet(grid.sized(a), grid.sized(b))
+
+
+def overlap(a, b):
+    """Whether two rectangles (x0, y0, x1, y1) share area."""
+    return grid.rects_overlap(grid.sized(a), grid.sized(b))
 
 
 def distance_to(where, most):
@@ -1277,7 +1278,7 @@ def main(argv=None):
     side_kits.use(table)
     ids = {rid for f in (table.get("frames") or {}).values() for rid in f["rooms"]}
     wanted = wanted_rooms(table)
-    base = pw.load_world(args.map, {rid: 0.0 for rid in ids | wanted}, args.overlays, None, landform_field.hill_of(args.world))
+    base = pw.load_world(args.map, {rid: 0.0 for rid in ids | wanted}, args.overlays, None, *landform_field.hill_and_dry(args.world))
     print(census(run(table, base["rooms"], args.world, base["rooms"], args.out, args.overlays, works=earthworks_spec.on_map(args.map, args.overlays))))
     return 0
 

@@ -111,7 +111,7 @@ class EveryConsumerWakesOnProps(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             store = Store(os.path.join(folder, "pieces.sqlite"))
             with self.assertRaises(pieces.NoProps):
-                land_ways.laid_out(store, folder, folder, folder)
+                land_ways.laid_out(store, folder, folder)
             store.close()
 
 

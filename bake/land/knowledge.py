@@ -7,6 +7,7 @@ import os
 import re
 import sys
 
+from bake.shared import dry_ground
 from bake.shared.common import TOOLS as HERE, log
 
 
@@ -158,7 +159,7 @@ def load_layer(rooms, map_path, wanted, paths, recipe, masks=None):
     facts (generated and the hand's, by id), pins (room id -> height), veto (fact ids), settings.
     `masks`: the area masks {name: piece} (bake/inputs/area_masks.py, step 1m's pieces), None to read them from the store.
     An area asked for, by name or by the default, that cannot be applied stops the bake: a missing or unreadable file, terrain facts
-    or masks naming rooms this map has not, an area step 1m found faulty. Only --areas=none bakes without the layer."""
+    or masks naming rooms this map has not, an area step 1m found faulty. Only an empty `wanted` leaves the layer out."""
     layer = {"areas": [], "surface": [], "absent": set(), "key_of": {},
              "report": {"applied": [], "not_applied": {}, "notes": [], "hand_ignored": []}}
     report = layer["report"]
@@ -167,7 +168,7 @@ def load_layer(rooms, map_path, wanted, paths, recipe, masks=None):
         sys.exit("the knowledge layer: " + text)
 
     if wanted is not None and not wanted:
-        report["notes"].append("no area asked for (--areas=none)")
+        report["notes"].append("no area asked for")
         return layer
     try:
         with open(paths["areas"], encoding="utf-8") as handle:
@@ -326,7 +327,9 @@ def relief_problem(data, path, name, rooms, also=()):
 
 def read_here(read, room, field):
     """True when the reading's room `read` holds this map's `room` in `field`: on MMapper's own cell (map_cell()), with
-    its own `name` and `terrain`. The one rule step 1r, preflight and the bake hold a reading to."""
+    its own `name` and the terrain the map calls it, dried or not. The one rule step 1r, preflight and the bake hold a reading to."""
+    if field == "terrain":
+        return read.get(field) == dry_ground.map_terrain(room)
     if field != "at":
         return read.get(field) == room.get(field)
     return map_cell(read) is not None and map_cell(read) == map_cell(room)

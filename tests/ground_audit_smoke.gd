@@ -48,6 +48,7 @@ extends "res://tests/test_support.gd"
 # because the rounds stand at every n-th room of the map's order, which every data landing shifts.
 
 const MapSource = preload("res://tests/map_source.gd")
+const WorldSurfaceScript = preload("res://src/shared/map/world_surface.gd")
 const Audit = preload("res://tools/terrain_faults_probe.gd")
 const FiguresProbe = preload("res://tools/figures_ground_probe.gd")
 const WaterProbe = preload("res://tools/water_depth_probe.gd")
@@ -82,26 +83,57 @@ const CLEAN_CHECKS: Array[String] = ["e", "f", "g", "i"]
 ## the rooms the baked height field holds build no floor, so there is no edge or mesh to hold the default run to.
 const ASSERTED: String = "aefgi"
 const EVERY_CHECK: String = "abcdefghijk"
+const SETTLED_OFF: float = 0.02
+const MOVED_LAND: float = 1.0
+const ABOVE_SEA: float = 1.0
 
 var failed: bool = false
 var app: Node3D
 
 func _initialize() -> void: call_deferred("run")
 
-static func settled_rooms(catalogue: MapCatalogue, surface: Object) -> Array[String]:
+static func settled_rooms(catalogue: MapCatalogue, surface: WorldSurfaceScript) -> Array[String]:
 	var found: Array[String] = []
 	var layout: MapLayout = catalogue.layout
 	if surface == null or not layout.has_land():
 		return found
 	for id: String in catalogue.room_table.ids():
-		var cell: Vector3i = layout.cell_of(id)
-		if layout.frame_of(id) != MapLayout.WORLD or cell.z != 0 or not layout._surface.has(id) \
-				or layout.terrain_of(id) in ["TUNNEL", "CAVERN", "UNDERWATER"]:
-			continue
-		var level: float = layout.deck_water(id) if layout.is_deck(id) else layout.ground.ground_under(id)
-		if absf(level - float(surface.call("height_at", cell.x, cell.y))) > 0.02:
+		if on_the_land(layout, surface, id) and off_its_level(layout, surface, id):
 			found.append(id)
 	return found
+
+static func on_the_land(layout: MapLayout, surface: WorldSurfaceScript, id: String) -> bool:
+	return layout.frame_of(id) == MapLayout.WORLD and layout.cell_of(id).z == 0 and not layout.realised(id) \
+		and (surface.room_heights.has(id) or surface.room_fixed.has(id)) \
+		and layout.terrain_of(id) not in ["TUNNEL", "CAVERN", "UNDERWATER"]
+
+static func off_its_level(layout: MapLayout, surface: WorldSurfaceScript, id: String) -> bool:
+	var cell: Vector3i = layout.cell_of(id)
+	var level: float = layout.deck_water(id) if layout.is_deck(id) else layout.ground.ground_under(id)
+	return absf(level - surface.height_at(cell.x, cell.y)) > SETTLED_OFF
+
+func check_settled(catalogue: MapCatalogue, surface: WorldSurfaceScript) -> void:
+	var layout: MapLayout = catalogue.layout
+	var settled: Array[String] = settled_rooms(catalogue, surface)
+	var level: Array[String] = []
+	for id: String in catalogue.room_table.ids():
+		if on_the_land(layout, surface, id) and not off_its_level(layout, surface, id) and layout.ground.ground_under(id) > ABOVE_SEA:
+			level.append(id)
+	print("ground audit: %d rooms settled off the baked land, %d above the sea on its level" % [settled.size(), level.size()])
+	check(not level.is_empty(), "Some room above the sea stands on the baked land's level")
+	if level.is_empty():
+		return
+	var moved: String = level[0]
+	var cell: Vector3i = layout.cell_of(moved)
+	var held: Image = surface.baked
+	surface.baked = surface.baked_heights().duplicate() as Image
+	for j: int in range(surface.texels):
+		for i: int in range(surface.texels):
+			var at := Vector2i((cell.x - surface.west) * surface.texels + i, (surface.north - cell.y) * surface.texels + j)
+			surface.baked.set_pixelv(at, surface.baked.get_pixelv(at) + Color(MOVED_LAND, 0.0, 0.0))
+	check(moved in settled_rooms(catalogue, surface), "Room %s is reported once the land under it is moved by %.2f" % [moved, MOVED_LAND])
+	surface.baked = held
+	check(settled_rooms(catalogue, surface) == settled, "The land put back, the same rooms are reported")
 
 static func argument(name: String, fallback: String = "") -> String:
 	for entry: String in OS.get_cmdline_user_args():
@@ -138,6 +170,8 @@ func run() -> void:
 	for id: String in [ORKISH_CAMP, MOUNTAIN_CLEARING, CREEK, ROAD_UP, CLIFF_END]:
 		audit.watched[id] = PackedStringArray()
 	print("ground audit: the map loaded in %d s; checks %s, radius %d" % [(Time.get_ticks_msec() - started) / 1000, checks, radius])
+
+	check_settled(catalogue, app.world_surface)
 
 	var order: Array[String] = Audit.round_order(catalogue, maxi(1, 2 * radius - 1))
 	var centres: Array[String] = FIX_ROUNDS.duplicate()

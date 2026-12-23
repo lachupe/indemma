@@ -217,7 +217,7 @@ class Made(unittest.TestCase):
         blank = fl.make_all(table)
         hand = dict.fromkeys(("hand_sides", "sea_cliffs"), mock.DEFAULT)
         with mock.patch.object(side_frames.pw, "load_world", return_value={"rooms": {}}), mock.patch.multiple(side_frames.side_hand, **hand), \
-                mock.patch.object(side_frames.landform_field, "hill_of", return_value=set()), \
+                mock.patch.object(side_frames.landform_field, "hill_and_dry", return_value=(set(), {})), \
                 mock.patch.object(side_frames.way_records, "sides", return_value={}), mock.patch.object(side_frames, "lay_frames", return_value=[]), \
                 mock.patch.object(earthworks_spec, "on_map", return_value=stated), \
                 mock.patch.object(fl, "run", side_effect=lambda *args: given.append(args[-1]) or blank):

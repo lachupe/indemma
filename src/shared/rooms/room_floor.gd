@@ -116,6 +116,21 @@ static func dry_span(map: MapCatalogue, room: String) -> Vector2:
 		sides.append(side)
 	return straight_span(sides)
 
+static func own_ground(layout: MapLayout, room: String) -> bool:
+	return not layout.realised(room) or layout.ground.building_approaches.has(room)
+
+static func land_edge(map: MapCatalogue, room: String) -> PackedFloat32Array:
+	return PackedFloat32Array() if BakedRooms.indoor(map, room) else map.layout.ground.edge(room)
+
+static func drawn_relief(map: MapCatalogue, room: String) -> Array[PackedFloat32Array]:
+	if BakedRooms.flag(map, room, "bridge") or not own_ground(map.layout, room):
+		return []
+	var relief: PackedFloat32Array = map.layout.ground.relief(room)
+	var edge: PackedFloat32Array = land_edge(map, room)
+	if relief.is_empty() or ReliefHeight.level(relief, edge):
+		return []
+	return [relief, edge]
+
 func ground() -> void:
 	var layout: MapLayout = catalogue.layout
 	var relief_scale: float = layout.ground.relief_scale(id)
@@ -162,10 +177,9 @@ func ground() -> void:
 		var under: Color = DECK_WATER if not deck_front.is_empty() else tint
 		lay(under if water else tint.darkened(0.45), GroundKinds.TYPES["WATER"] if water else GroundKinds.TYPES.get(terrain, 2), drop, false)
 		return
-	if not miniature or layout.ground.building_approaches.has(id):
+	if own_ground(layout, id):
 		var relief: PackedFloat32Array = layout.ground.relief(id)
-		var edge: PackedFloat32Array = PackedFloat32Array() if indoor else layout.ground.edge(id)
-		facts.land_edge = edge
+		facts.land_edge = land_edge(catalogue, id)
 		if not relief.is_empty():
 			facts.relief = relief
 			shaped = true
@@ -374,9 +388,9 @@ func quay_corners() -> Vector4:
 			result[k] = 1.0
 			continue
 		for other: Variant in holders:
-			if catalogue.field(str(other), "terrain") in Vocab.terrain("water_and_under"):
+			if BakedRooms.water_terrain(catalogue, str(other)) in Vocab.terrain("water_and_under"):
 				continue
-			var blends: bool = int(GroundKinds.TYPES.get(catalogue.field(str(other), "terrain", "FIELD"), 0)) in GroundKinds.BLENDED_TYPES
+			var blends: bool = int(GroundKinds.TYPES.get(BakedRooms.water_terrain(catalogue, str(other), "FIELD"), 0)) in GroundKinds.BLENDED_TYPES
 			if ground_across.size() == 9:
 				blends = ground_across[[0, 2, 8, 6][k]].a >= 0.5
 			if not blends:
@@ -418,7 +432,7 @@ static func water_beside(catalogue: MapCatalogue, id: String) -> float:
 	var count: int = 0
 	for side: int in range(4):
 		for other: String in layout.beside(id, side):
-			if catalogue.field(other, "terrain", "") in Vocab.terrain("water"):
+			if BakedRooms.water_terrain(catalogue, other) in Vocab.terrain("water"):
 				total += layout.ground.room_floor(other)
 				count += 1
 				break
@@ -434,7 +448,7 @@ static func land_cells(catalogue: MapCatalogue, id: String) -> int:
 			if east == 0 and south == 0:
 				continue
 			var other: String = layout.ground.cell_room(id, east, south)
-			var natural: bool = not other.is_empty() and catalogue.field(other, "terrain", "FIELD") in NATURAL_LAND \
+			var natural: bool = not other.is_empty() and BakedRooms.water_terrain(catalogue, other, "FIELD") in NATURAL_LAND \
 				and not layout.built_or_dug(other)
 			if other.is_empty():
 				natural = layout.frame_of(id) != MapLayout.WORLD or LandClasses.is_land(LandRead.land_kind(layout, layout.around_cell(id, east, -south)))
@@ -562,7 +576,7 @@ static func course_sides(catalogue: MapCatalogue, id: String) -> Vector4:
 static func sea_code(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> float:
 	if id.is_empty():
 		return -1.0
-	var kind: int = GroundKinds.TYPES.get(str(catalogue.field(id, "terrain", "")), 0)
+	var kind: int = GroundKinds.TYPES.get(BakedRooms.water_terrain(catalogue, id), 0)
 	if kind == GroundKinds.TYPES["SHALLOW"]:
 		return 2.0
 	if not kind in GroundKinds.WATER_TYPES:
@@ -570,7 +584,7 @@ static func sea_code(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -
 	return 1.0 if sea_look(catalogue, id, overlay) else 0.0
 
 static func sea_look(catalogue: MapCatalogue, id: String, overlay: MapOverlay, sky: String = "") -> bool:
-	if catalogue.field(id, "terrain", "") != "WATER" or not catalogue.room_table.has(id):
+	if BakedRooms.water_terrain(catalogue, id) != "WATER" or not catalogue.room_table.has(id):
 		return false
 	var layout: MapLayout = catalogue.layout
 	if layout.frame_of(id) != MapLayout.WORLD:

@@ -14,7 +14,7 @@ from bake.layout_py import map_layout, space_ids, space_schema
 from bake.layout_py.godot_values import godot_str
 from bake.room_rules import model_doors
 from bake.room_rules.room_facts import world
-from bake.shared import grid, keys, vocab, way_shape
+from bake.shared import dry_ground, grid, keys, vocab, way_shape
 from bake.shared import keyed_table
 from bake.shared.common import PROJECT
 
@@ -34,6 +34,7 @@ FIELDS = {
     "saturation": "scale", "environment": "environment", "sky": "sky", "look_sky": "sky", "building": "flag", "road_style": "road_style",
     "streets": "streets", "complex": "flag", "boundaries": "boundaries", "town_edge": "town_edge", "elven_roof": "elven_roof",
     "door_leaves": "door_leaves", "door_looks": "door_looks", "door_sizes": "door_sizes", "one_sided_doors": "one_sided_doors",
+    "doorway_kits": "doorway_kits",
     "side_kinds": "side_kinds", "tree_scale": "scale", "vegetation": "scale", "variant": "variant", "canopy": "scale",
     "tree_height": "span", "dead_trees": "scale", "cobwebs": "variant", "eyes": "scale", "gloom": "scale", "filler": "filler",
     "snow": "scale", "land": "land", "suppress": "names", "accents": "names", "props": "props", "add": "props",
@@ -41,7 +42,7 @@ FIELDS = {
     "curated": "flag", "landmark": "landmark", "note": "text", "server_id": "text", "ways": "ways", "elevation": "elevation",
     "instance_grade": "instance_grade",
     "climb": "climb", "position": "position", "local": "local", "size": "size", "scale": "room_scale", "relief_scale": "relief_scale",
-    "water_pace": "water_pace", "waterfall": "waterfall", "mist": "mist", "lamp": "lamp", "waterfront": "waterfront",
+    "water_pace": "water_pace", "water_dry": "water_dry", "waterfall": "waterfall", "mist": "mist", "lamp": "lamp", "waterfront": "waterfront",
     "particles": "reading_kind", "ground_cover": "reading_kind", "materials": "materials", "looks_out": "looks_out", UP_A_TREE: "flag",
     "way_models": "way_models", "built_floor": "built_floor", "house_model": "house_model", "house_inside": "flag",
     "house_in_place": "house_in_place", "ceiling_rise": "rise", "ceiling_hall": "text", "ceiling_unseen": "flag", "dome": "flag", "roof_state": "roof_state",
@@ -281,6 +282,8 @@ def valid_portal_field(field, given, said, across):
         return isinstance(given, bool)
     if field == "claim":
         return given is True and "size" in said
+    if field == "over_line":
+        return across and finite_number(given) and 0.0 < float(given) <= FOOTPRINT_REACH and "size" in said
     if field == "look":
         return among(given, PORTAL_LOOKS)
     if field == "stands":
@@ -932,6 +935,11 @@ def valid_water_pace(value):
     return finite_number(value) and 0.0 <= float(value) <= 4.0
 
 
+def valid_water_dry(value):
+    return isinstance(value, dict) and among(value.get("ground", ""), dry_ground.GROUNDS) \
+        and all(part in ("ground", "origin", "evidence") and isinstance(said, str) for part, said in value.items())
+
+
 def valid_house_in_place(value):
     return isinstance(value, dict) and among(value.get("icon", ""), IN_PLACE_ICONS) and value.get("with", "") != "" and len(value) == 2
 
@@ -992,6 +1000,7 @@ CHECKS = {
     "door_sizes": lambda value: per_side(value, lambda scale: finite_number(scale) and DOOR_SIZE_RANGE[0] <= float(scale) <= DOOR_SIZE_RANGE[1]),
     "door_leaves": lambda value: per_side(value, lambda word: not blank(word)),
     "one_sided_doors": lambda value: per_side(value, lambda word: not blank(word)),
+    "doorway_kits": lambda value: per_side(value, lambda word: not blank(word)),
     "side_kinds": valid_side_kinds,
     "ways": lambda value: way_shape.valid_ways(value),
     "house_model": lambda value: valid_house_model(value),
@@ -1015,6 +1024,7 @@ CHECKS = {
     "envelope": lambda value: not envelope_fault(value),
     "lamp": valid_lamp,
     "water_pace": valid_water_pace,
+    "water_dry": valid_water_dry,
     "landmark": lambda value: isinstance(value, dict) and isinstance(value.get("family"), str)
     and ("slot" not in value or among(value["slot"], SLOTS)),
 }

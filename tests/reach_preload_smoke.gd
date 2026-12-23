@@ -246,6 +246,9 @@ func queue() -> void:
 	moves.sent("e", 100)
 	check(moves.line(catalogue, ROAD, 100 + MoveQueue.FORGET_MSEC + 1).is_empty() and moves.directions.is_empty(),
 		"a move not answered for %d ms is forgotten" % MoveQueue.FORGET_MSEC)
+	moves.sent("e", 0)
+	check(moves.answering(catalogue, ROAD, east[0], MoveQueue.FORGET_MSEC + 1).is_empty() and moves.directions.is_empty(),
+		"a move that old answers no later arrival")
 	moves.sent("s", 0)
 	moves.sent("s", 0)
 	var dead_end: Array[String] = moves.line(catalogue, ROAD, 0)

@@ -1,6 +1,7 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
+const Packed = preload("res://tests/compressed_file_smoke.gd")
 const SEEDS: Array[String] = ["res://tests/fixtures/parity/map_seed", "res://tests/fixtures/parity/exit_rule",
 	"res://tests/fixtures/parity/shared_cell"]
 const REFUSED_FOLDER: String = "res://tests/fixtures/parity/map_table_refused"
@@ -86,6 +87,11 @@ func refused_files() -> void:
 		var path: String = REFUSED_FOLDER.path_join(name + ".var")
 		check(FileAccess.file_exists(path), path + " is there")
 		refused(path, hash, "a file with %s" % REFUSED[name])
+	var damaged: String = test_path("damaged_room_table.var")
+	var file := FileAccess.open(damaged, FileAccess.WRITE)
+	file.store_buffer(Packed.last_damaged(FileAccess.get_file_as_bytes(good)))
+	file.close()
+	refused(damaged, hash, "a file with a damaged block")
 	check(not RoomTable.new().take_file(good, hash).is_empty(), "and the good file is taken")
 
 func refused(path: String, hash: String, what: String) -> void:

@@ -29,7 +29,7 @@ const SeedMaps = preload("res://tests/seed_maps.gd")
 # With --out=DIR, under a virtual display (never headless, never on the desktop), it also takes pictures of the block
 # before and after, from above and at eye level, with a small crowd in the room:
 #
-#   xvfb-run -a -s "-screen 0 1280x800x24" env -u WAYLAND_DISPLAY ./run.sh --display-driver x11 \
+#   tools/xvfb.sh -s "-screen 0 1280x800x24" env -u WAYLAND_DISPLAY ./run.sh --display-driver x11 \
 #       --script tests/relief_scale_smoke.gd -- --out=/tmp/relief
 
 const SpaceFixture = preload("res://tests/space_fixture.gd")

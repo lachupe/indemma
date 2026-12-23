@@ -60,6 +60,9 @@ static func of(catalogue: MapCatalogue, id: String, miniature: bool, vertical_ex
 			kept.append(reach)
 	if frame == MapLayout.WORLD:
 		var home: Vector3i = layout.cell_of(id)
+		for rect: Rect2 in water_fronts_over(layout, home):
+			var here: AABB = placed.affine_inverse() * AABB(Vector3(rect.position.x, 0.0, rect.position.y), Vector3(rect.size.x, 0.0, rect.size.y))
+			kept.append(Rect2(here.position.x, here.position.z, here.size.x, here.size.z))
 		for foot: Rect2 in FootRead.cut_feet_near(layout, home):
 			var near := Rect2(Vector2((foot.position.x - home.x) * Grid.SIZE, -(foot.end.y - home.y) * Grid.SIZE), foot.size * Grid.SIZE)
 			kept.append(near.grow(CUT_MARGIN))
@@ -107,6 +110,41 @@ static func inside_fronts(layout: MapLayout, room: String) -> Array[Rect2]:
 				and front_no_ground(front as Dictionary).is_empty():
 			var row: Dictionary = front
 			found.append_array(side_strip(layout, room, side, float(row.get("along", 0.0)), float(row.get("back", 0.0)), float(row["depth"]), float(row["width"])))
+	return found
+
+static func water_front_rect(front: Dictionary, placed: Transform3D, side: int) -> Rect2:
+	if not bool(front.get("on_water", false)) or bool(front.get("inside", false)) or front.has("with") or not front_no_ground(front).is_empty() \
+			or not front.has("depth"):
+		return Rect2()
+	var depth: float = float(front["depth"])
+	var local: Rect2 = strip_in(placed, side, float(front.get("along", 0.0)), -(float(front.get("gap", 0.0)) + depth), depth, float(front["width"]))
+	var moved: AABB = placed * AABB(Vector3(local.position.x, 0.0, local.position.y), Vector3(local.size.x, 0.0, local.size.y))
+	return Rect2(moved.position.x, moved.position.z, moved.size.x, moved.size.z)
+
+static func sides_about(cell: Vector3i) -> Array[Array]:
+	var found: Array[Array] = []
+	for side: int in range(4):
+		found.append([cell, side])
+		found.append([cell + Grid.OFFSETS[side], (side + 2) % 4])
+	return found
+
+static func water_fronts_over(layout: MapLayout, cell: Vector3i) -> Array[Rect2]:
+	var found: Array[Rect2] = []
+	if layout.catalogue() == null:
+		return found
+	var seats: Variant = mouth_seats(layout.catalogue())
+	if not seats is Dictionary:
+		return found
+	var buildings: Dictionary = (seats as Dictionary).get("buildings", {})
+	for about: Array in sides_about(cell):
+		var side: int = about[1]
+		for id: Variant in layout.rooms_at(MapLayout.WORLD, about[0]):
+			var front: Variant = buildings.get("%s:%s" % [id, Grid.SIDES[side]])
+			if not front is Dictionary:
+				continue
+			var rect: Rect2 = water_front_rect(front as Dictionary, RectIndex.room_transform(layout, str(id), MapLayout.WORLD), side)
+			if rect.has_area():
+				found.append(rect)
 	return found
 
 const MOUTH_CLEAR: float = 7.0

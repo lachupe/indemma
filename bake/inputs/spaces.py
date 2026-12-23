@@ -8,7 +8,7 @@ import math
 import os
 import sys
 
-from bake.shared import found_layer
+from bake.shared import dry_ground, found_layer
 from bake.shared.common import PROJECT, log
 from bake.inputs.rect_points import rect_of      # a room's rectangle: the bake's one accessor (FIX.800 step 8)
 
@@ -189,34 +189,6 @@ def land_cells(spaces):
         taken = {tuple(c) for c in entry["room_cells"]}
         out.update(tuple(c) for c in entry.get("footprint") or () if tuple(c) not in taken)
     return [list(c) for c in sorted(out)]
-
-
-WAY_IN_REACH = 3        # cells: a space's front room stands for it to a room this near (a raised pair's reach, bake/land/room_heights.py)
-
-
-def way_in_of(spaces):
-    """{room of a space: the space's front room} of spaces_of()'s spaces: the front room stands for the space on the land. A room in two
-    spaces takes the front of the one whose id sorts last, whatever order the spaces come in."""
-    return {r: spaces[sid]["front"] for sid in sorted(spaces) if spaces[sid].get("front") for r in spaces[sid]["rooms"]}
-
-
-def cut_off_ways(rooms, inside, way_in):
-    """The ways of the rooms of `inside` that the spaces cut off from it, every exit of the room leading into a space the land leaves out, heard
-    through each space's front room (way_in_of()) where it stands within WAY_IN_REACH cells: {room: [(direction, front room, flags)]}. The Rock
-    Top 14719, whose one way is down into the Crevice in the Rock 14720 (a cave instance since FEAT.212 step 2), heard no room in the height
-    solve or the story and stood on the bare prior, 8.9 under the land round it (bake/land/pits.py's ringed stand; package s1126a's verify,
-    2026-11-26). One rule for the solve (room_heights()) and the story (story_links()). A room any exit joins to `inside` has none."""
-    out = {}
-    for i in inside if way_in else ():
-        room = rooms[i]
-        if any(t in inside and t != i for _d, targets, _f in room["exits"] for t in targets):
-            continue
-        for direction, targets, flags in room["exits"]:
-            for t in targets:
-                j = way_in.get(t)
-                if j in inside and j != i and max(abs(rooms[j]["x"] - room["x"]), abs(rooms[j]["y"] - room["y"])) <= WAY_IN_REACH:
-                    out.setdefault(i, []).append((direction, j, flags))
-    return out
 
 
 def land_floors(floors, frames, off=(), keep=()):
@@ -412,14 +384,17 @@ def mmapper_cells(rooms):
     cells (fit_warp()): the warp is the map's georeference, so a room the hand moves for the layout moves no named
     place, river or road of the fit. Until FIX.303 the fit read the moved cells: 119159 alone stands for Caradhras,
     and moving it 6 cells west re-fitted the thin-plate warp 2 km at Hollin and 5 km at the Dark Stream, which raised
-    Hollin and the Redhorn road by 7 and dropped the Ancient Broken Road by 35. A copy where a room moved."""
+    Hollin and the Redhorn road by 7 and dropped the Ancient Broken Road by 35. For the same reason a room stated dry has the map's own
+    terrain here (FIX.1347): the fit draws its river points from a shuffled list of the rooms named for a river, and 104349 A Small Island in
+    the River Lhun gone from that list drew other points for the whole map, 2166 floors moved by over 0.3. A copy where a room differs."""
     out = {}
     for room_id, room in rooms.items():
-        cell = room.get("mmapper")
-        if cell is None:
-            out[room_id] = room
-        else:
-            out[room_id] = dict(room, x=cell[0], y=cell[1], z=cell[2])
+        cell, own = room.get("mmapper"), {}
+        if cell is not None:
+            own.update(x=cell[0], y=cell[1], z=cell[2])
+        if room.get("terrain") != dry_ground.map_terrain(room):
+            own["terrain"] = dry_ground.map_terrain(room)
+        out[room_id] = dict(room, **own) if own else room
     return out
 
 

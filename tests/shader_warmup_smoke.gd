@@ -31,7 +31,7 @@ extends "res://tests/test_support.gd"
 #     the kinds they meet that the shipped list lacks are printed (tools/warm_kinds.sh --walk when they grow).
 #
 #   ./run.sh --headless --script tests/shader_warmup_smoke.gd
-#   xvfb-run -a -s "-screen 0 1280x800x24" env -u WAYLAND_DISPLAY ./run.sh --display-driver x11 \
+#   tools/xvfb.sh -s "-screen 0 1280x800x24" env -u WAYLAND_DISPLAY ./run.sh --display-driver x11 \
 #       --rendering-method mobile --script tests/shader_warmup_smoke.gd -- --map=$(tools/store_paths.py map) --warm-up=on
 #
 # The shipped list is written by tools/warm_kinds.sh (ADR 0271).

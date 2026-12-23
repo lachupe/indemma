@@ -14,7 +14,7 @@ from bake.inputs.spaces import found_read
 
 HOUSE_MODEL_BY_HAND = "house_model_by_hand"
 SCHEMA_FIELDS = ("schema", "schema_version")
-KEYED_FIELDS = ("boundaries", "door_leaves", "door_looks", "door_sizes", "one_sided_doors", "side_kinds", "place", "fingerprints", "portals")
+KEYED_FIELDS = ("boundaries", "door_leaves", "door_looks", "door_sizes", "doorway_kits", "one_sided_doors", "side_kinds", "place", "fingerprints", "portals")
 SCHEMA = 4
 
 

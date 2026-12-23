@@ -118,6 +118,16 @@ static func rock_floors(overlay: MapOverlay) -> Dictionary:
 			result[str(id)] = true
 	return result
 
+static func dry_rooms(overlay: MapOverlay) -> Dictionary:
+	var result: Dictionary = {}
+	var rooms: Dictionary = overlay.data.get("rooms", {})
+	for id: Variant in rooms:
+		var entry: Variant = rooms[id]
+		var value: Variant = (entry as Dictionary).get("water_dry") if entry is Dictionary else null
+		if value is Dictionary and str((value as Dictionary).get("ground", "")) in ["land", "bed"]:
+			result[str(id)] = str((value as Dictionary)["ground"])
+	return result
+
 static func laid_floors(overlay: MapOverlay) -> Dictionary:
 	var result: Dictionary = {}
 	var rooms: Dictionary = overlay.data.get("rooms", {})

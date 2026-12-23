@@ -72,7 +72,7 @@ static func local_boundary(catalogue: MapCatalogue, overlay: MapOverlay, id: Str
 	var doorway_home: bool = not home.is_empty() and not "DOOR" in entry.get("flags", []) and LegendHomeWay.is_doorway(catalogue, id, side, home, laid)
 	var opening: bool = visible_exit(entry)
 	var door: bool = opening and ("DOOR" in entry.get("flags", []) or LegendHomeWay.is_door(catalogue, id, side))
-	var terrain: String = catalogue.field(id, "terrain", "FIELD")
+	var terrain: String = PlaceFloor.water_terrain(catalogue, id, "FIELD")
 	var kind: String = "none"
 	var town_edge: bool = false
 	var unstated: bool = false
@@ -100,7 +100,7 @@ static func local_boundary(catalogue: MapCatalogue, overlay: MapOverlay, id: Str
 		if terrain in Vocab.terrain("water") and not rocky_bank(catalogue, id):
 			var across: Array = laid.beside(id, side)
 			for neighbor: String in across:
-				if not catalogue.field(neighbor, "terrain", "") in WATERY and not rocky_bank(catalogue, neighbor):
+				if not PlaceFloor.water_terrain(catalogue, neighbor) in WATERY and not rocky_bank(catalogue, neighbor):
 					kind = "hedge"
 			if across.is_empty() and laid.frame_of(id) == MapLayout.WORLD and LandAsk.land_at(laid, id, side, laid.cell_of(id) + OFFSETS[side]):
 				kind = "hedge"
@@ -314,7 +314,7 @@ const DECK_FRONTS: Array[String] = ["pier", "jetty", "dock", "landing", "vessel"
 const VESSEL: String = "vessel"
 
 static func water_one_way(catalogue: MapCatalogue, id: String, land: String) -> bool:
-	return catalogue.field(id, "terrain", "") in WATERY and not catalogue.field(land, "terrain", "") in WATERY
+	return PlaceFloor.water_terrain(catalogue, id) in WATERY and not PlaceFloor.water_terrain(catalogue, land) in WATERY
 
 static func water_bank_shown(catalogue: MapCatalogue, water: String, water_open: bool, land: String, land_open: bool) -> bool:
 	return not water_open and land_open and water_one_way(catalogue, water, land)
@@ -540,11 +540,11 @@ static func deck_over_water(catalogue: MapCatalogue, overlay: MapOverlay, id: St
 static func wharf(catalogue: MapCatalogue, overlay: MapOverlay, id: String, layout: MapLayout = null) -> bool:
 	var front: Dictionary = waterfront(catalogue, overlay, id)
 	return str(front.get("kind", "")) == "quay" and str(front.get("deck", "")) == "planks" \
-		and not catalogue.field(id, "terrain", "") in WATERY and not is_indoor(catalogue, overlay, id, layout)
+		and not PlaceFloor.water_terrain(catalogue, id) in WATERY and not is_indoor(catalogue, overlay, id, layout)
 
 static func inside_landing(catalogue: MapCatalogue, overlay: MapOverlay, id: String, layout: MapLayout = null) -> Dictionary:
 	var front: Dictionary = waterfront(catalogue, overlay, id)
-	if front.is_empty() or catalogue.field(id, "terrain", "") in WATERY or not is_indoor(catalogue, overlay, id, layout):
+	if front.is_empty() or PlaceFloor.water_terrain(catalogue, id) in WATERY or not is_indoor(catalogue, overlay, id, layout):
 		return {}
 	var water: Array = front.get("water_sides", [])
 	var side: int = -1
@@ -554,14 +554,14 @@ static func inside_landing(catalogue: MapCatalogue, overlay: MapOverlay, id: Str
 		if side < 0:
 			side = at
 		for target: String in catalogue.room_table.leads(id, SIDES[at]):
-			if catalogue.field(target, "terrain", "") in WATERY:
+			if PlaceFloor.water_terrain(catalogue, target) in WATERY:
 				return {"side": at, "deck": str(front.get("deck", "planks"))}
 	return {} if side < 0 else {"side": side, "deck": str(front.get("deck", "planks"))}
 
 static func quay_sides(catalogue: MapCatalogue, overlay: MapOverlay, id: String, layout: MapLayout = null) -> Array[int]:
 	var result: Array[int] = []
 	var front: Dictionary = waterfront(catalogue, overlay, id)
-	if str(front.get("kind", "")) != "quay" or catalogue.field(id, "terrain", "") in WATERY or is_indoor(catalogue, overlay, id, layout):
+	if str(front.get("kind", "")) != "quay" or PlaceFloor.water_terrain(catalogue, id) in WATERY or is_indoor(catalogue, overlay, id, layout):
 		return result
 	for side: int in range(4):
 		if not SIDES[side] in front.get("water_sides", []):
@@ -1329,10 +1329,10 @@ static func biome_density(catalogue: MapCatalogue, id: String, terrain: String) 
 
 static func water_edges(catalogue: MapCatalogue, id: String, overlay: MapOverlay = null) -> Vector4:
 	var result := Vector4.ZERO
-	var wet: bool = overlay != null and (catalogue.field(id, "terrain") in Vocab.terrain("water_still") or not waterfront_deck(catalogue, overlay, id).is_empty())
+	var wet: bool = overlay != null and (PlaceFloor.water_terrain(catalogue, id) in Vocab.terrain("water_still") or not waterfront_deck(catalogue, overlay, id).is_empty())
 	for side: int in range(4):
 		for neighbor: String in catalogue.layout.beside(id, side):
-			if catalogue.field(neighbor, "terrain") in Vocab.terrain("water_and_under"):
+			if PlaceFloor.water_terrain(catalogue, neighbor) in Vocab.terrain("water_and_under"):
 				result[side] = 1.0
 		if wet and result[side] == 0.0 and catalogue.layout.beside(id, side).is_empty() and (sea_edge(catalogue, overlay, id, side)
 				or side_kind(overlay.resolve(catalogue, id), side) == OPEN_WATER):
@@ -1343,7 +1343,7 @@ static func water_kinds(catalogue: MapCatalogue, id: String) -> Vector4:
 	var result := Vector4.ZERO
 	for side: int in range(4):
 		for neighbor: String in catalogue.layout.beside(id, side):
-			var kind: float = {"SHALLOW": 1.0, "WATER": 2.0, "RAPIDS": 2.0, "UNDERWATER": 3.0}.get(catalogue.field(neighbor, "terrain"), 0.0)
+			var kind: float = {"SHALLOW": 1.0, "WATER": 2.0, "RAPIDS": 2.0, "UNDERWATER": 3.0}.get(PlaceFloor.water_terrain(catalogue, neighbor), 0.0)
 			if kind == 2.0 or (kind > 0.0 and result[side] == 0.0):
 				result[side] = kind
 	return result
@@ -1351,7 +1351,7 @@ static func water_kinds(catalogue: MapCatalogue, id: String) -> Vector4:
 static func water_kind(catalogue: MapCatalogue, id: String) -> String:
 	if not catalogue.room_table.has(id):
 		return ""
-	match catalogue.field(id, "terrain", ""):
+	match PlaceFloor.water_terrain(catalogue, id):
 		"WATER", "RAPIDS":
 			return "swim"
 		"UNDERWATER":
@@ -1381,11 +1381,11 @@ static func over_lava(catalogue: MapCatalogue, id: String) -> bool:
 	return WordLists.rx("map_presentation.LAVA").search(room_text(catalogue, id)) != null
 
 static func over_water(catalogue: MapCatalogue, id: String) -> bool:
-	if catalogue.field(id, "terrain", "") in WATERY:
+	if PlaceFloor.water_terrain(catalogue, id) in WATERY:
 		return true
 	for side: int in range(4):
 		for neighbor: String in catalogue.layout.beside(id, side):
-			if catalogue.field(neighbor, "terrain", "") in WATERY:
+			if PlaceFloor.water_terrain(catalogue, neighbor) in WATERY:
 				return true
 	return false
 

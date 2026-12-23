@@ -134,15 +134,15 @@ func real_map(map_path: String) -> void:
 						var side: int = Grid.SIDES.find(direction)
 						var meets: bool = side >= 0 and app.layout.cell_of(to) - app.layout.cell_of(id) == Grid.OFFSETS[side]
 						if meets:
-							check(app.walker.can_animate(id, to), "A step from %s to %s, moved by a hand to meet, is walked" % [id, to])
+							check(not app.walker.meeting_side(id, to).is_empty(), "A step from %s to %s, moved by a hand to meet, is walked" % [id, to])
 					elif app.layout.frame_of(to) == app.layout.frame_of(id) and not app.layout.realised(id) and not app.layout.realised(to):
-						check(app.walker.can_animate(id, to) == old_can_animate(app.catalogue, id, to),
+						check(app.walker.meeting_side(id, to).is_empty() != meets_by_cell(app.catalogue, id, to),
 							"A step from %s to %s is walked as it was" % [id, to])
 					elif app.layout.frame_of(to) == app.layout.frame_of(id):
 						check(RectIndex.crossing(app.layout, id, to).is_empty() and not app.walker.step_way(id, to) in ["enter", "leave"],
 							"A step from %s into or out of the miniature of %s is no crossing" % [id, to])
 					else:
-						check(not app.walker.can_animate(id, to) and app.walker.step_way(id, to) in ["enter", "leave", ""],
+						check(app.walker.meeting_side(id, to).is_empty() and app.walker.step_way(id, to) in ["enter", "leave", ""],
 							"A step from %s to %s crosses into or out of a space" % [id, to])
 		check(walks > 50, "At %s the window's exits were walked: %d" % [place, walks])
 		lap("the window at %s" % place)

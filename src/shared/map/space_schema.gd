@@ -86,6 +86,8 @@ static func said_fit(entry: Dictionary) -> Dictionary:
 		fit["own"] = true
 	if bool(portal.get("claim", false)):
 		fit["claim"] = true
+	if portal.has("over_line"):
+		fit["over_line"] = float(portal["over_line"])
 	return fit
 
 static func said_nothing_outside(entry: Dictionary) -> bool:

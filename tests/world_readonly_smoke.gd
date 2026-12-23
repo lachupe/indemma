@@ -17,6 +17,7 @@ func expect_script_error(mutation: Callable, what: String) -> void:
 func run() -> void:
 	check(world_readonly and ReadonlyWorld.shared(), "the header `# world: readonly` turns the held world on")
 	ReadonlyWorld.release()
+	await check_failed_bake()
 	var made: Dictionary = await SmallWorld.made()
 	check(not made.has("error"), "the small world is made: %s" % made.get("error", ""))
 	if made.has("error"):
@@ -26,6 +27,14 @@ func run() -> void:
 	layers = [ProjectSettings.globalize_path(made["hand"])]
 	await BakedFixture.within(made["bake"], shares_and_guards)
 	end_test(0)
+
+func check_failed_bake() -> void:
+	var before: PackedStringArray = DirAccess.get_directories_at(SmallWorld.HOME)
+	var failed_bake: Dictionary = await SmallWorld.made("room x\nid 1\nnot a line of a room\n")
+	check(failed_bake.has("error"), "a made-up world of a broken map does not bake: %s" % failed_bake)
+	var left: Array = Array(DirAccess.get_directories_at(SmallWorld.HOME)).filter(
+		func(folder: String) -> bool: return folder.ends_with("-%d" % OS.get_process_id()) and folder not in before)
+	check(left.is_empty(), "and leaves no folder of its own behind: %s" % [left])
 
 func shares_and_guards() -> void:
 	var first: BakedMapLoad.Loaded = ReadonlyWorld.laid(map_path, layers)

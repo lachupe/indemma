@@ -35,7 +35,7 @@ reported. The client invents detail inside a state, never a state.
 | `src/runtime/world/shaders/sky.gdshader`, `sky_dome.gdshaderinc` | the dome and its body; colours authored in sRGB, converted once on Forward+ and Mobile |
 | `src/runtime/world/shaders/horizon_relief.gdshader`, `horizon.gdshader` | the horizon's relief and landmarks; the distant map's tiles (`sky_tint`) |
 | `data/landmarks.json` | the horizon's landmarks (`ered_luin`, `fornost`) |
-| `data/overlays/readings_water.json` | per-room `water_pace` and `waterfall`, written by `tools/readings_water.py` |
+| `data/overlays/readings_water.json` | per-room `water_pace`, `waterfall` and `water_dry`, written by `tools/readings_water.py` |
 | `bake/water/water_bake.py`, `bake/land/sea.py`, `bake/tools/water_spikes.py` | the bake's reaches and beds, the sea mask, a check for water spikes |
 | `tools/sky_capture.gd`, `tools/horizon_capture.gd`, `tools/water_depth_probe.gd` | off-screen pictures of the presets and the horizon; water depth by room |
 
@@ -78,6 +78,15 @@ The water comes from three sources.
 The pace depends on the kind (`PACE`: RAPIDS 1.8, WATER 1.0, SHALLOW 0.55, UNDERWATER 0.45), and is slower where
 water spreads round a room. An overlay `water_pace` replaces the kind's pace. The words never set the way. Vectors
 are world XZ, handed to shaders per corner (`water_corners()`), so neighbours' sheets run on across a side.
+
+**Rooms stated dry.** A room MUME calls water whose words or whose hand line say dry carries the overlay field
+`water_dry`: `{"ground": "land" | "bed" | "water", "origin", "evidence"}`; `water` takes a reading back. The readings are listed
+with their quotes in `data/world/readings/water_dry.json`. `Floors.natural_terrain()` (`bake/room_rules/room_facts/floor.py`) lays such
+a room as the land beside it, and every later stage of the bake then takes it as land: no reach, a bank for a bridge, no marsh. A `bed`
+(a river's dry bed) is let down under its banks, stands over the water beside it and has gravel and stones where its words name no
+ground. The minimap, the move cautions and the layout keep MUME's own terrain. Code asks `Floors.water_terrain()`, the client
+`BakedRooms.water_terrain()`, a bake reader of the map file `dry_ground.laid()`; `docs/contracts/facts.json` (`room.water`) forbids
+asking the map's terrain for it.
 
 **Sea level and the sea mask.**
 
@@ -144,8 +153,12 @@ tint, exposure, zenith, horizon (`SKIES`).
   `Event.Moon` says rise or set.
 - **Between messages** the clock runs on by itself. The moon's zenith drifts `MOON_DRIFT` a minute (a synodic month
   of 42,524 minutes), and the moon is up 6 hours either side of its zenith.
-- **Outputs**: `phase()`, `daylight()` (an hour-long change at each end), `warmth()`, `sun_arc()`, `moon_arc()`,
-  `moon_fullness()`, `ticks_to_night()`.
+- **Outputs**: `phase()`, `daylight()` (an hour-long change at each end), `twilight()`, `warmth()`, `sun_arc()`,
+  `moon_arc()`, `moon_fullness()`, `ticks_to_night()`.
+- **The blue hour** (ADR 0538). `twilight()` lightens the sky, the ambient light and the distant map for `TWILIGHT_HOURS` = 1.5
+  before the dawn hour and after the dusk hour, by at most `TWILIGHT_SHARE` = 0.25 of the way from night to day, and runs
+  into the dawn and dusk hours without a dip. It adds light only. The sun, the moon, the carried light and the glow of
+  windows and lamps (`night_glow()`) do not follow it, and neither do `phase()` and `ticks_to_night()`: MUME still calls these hours night.
 - **The sky.** `SkyModel` places the sun east to south to west, higher in summer, and turns the same light into a
   blue moon at night. Night stays readable: `AMBIENT_FLOOR` = 0.34.
 

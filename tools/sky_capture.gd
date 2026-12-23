@@ -3,7 +3,7 @@ extends SceneTree
 # Pictures of the sky and the weather, to look at without a session -- and, run inside a
 # virtual display, without anything opening on the desktop:
 #
-#   xvfb-run -a -s "-screen 0 1280x800x24" ./run.sh --script tools/sky_capture.gd -- \
+#   tools/xvfb.sh -s "-screen 0 1280x800x24" ./run.sh --script tools/sky_capture.gd -- \
 #       --map=$(tools/store_paths.py map) --out=<scratch>/sky [--room=<id>] [--only=noon,rain]
 #
 # Each picture is one of the sky previews, held until the light has settled, from up to

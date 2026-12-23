@@ -36,7 +36,8 @@ last release in `data/world/`. Of the bake before it may read only its own piece
 `test_step_folders.NoGuessedReleasePaths`, the runner. *From* 0458, 0461.
 
 **1.3 One writer.** Exactly one step writes a file or a kind of piece. A wrong result is corrected in the step that writes it, never
-by a later one.
+by a later one. When the writing of a kind moves to another step, the kind gets a new name
+and the old one is retired (4.8).
 *Held by* `test_step_folders.Declared.test_every_file_has_one_writing_step` for files,
 `test_step_folders.Declared.test_every_store_kind_has_one_writing_step`, `test_piece_store.Store.test_one_owner_a_kind` and the store for
 pieces. *From* 0472, 0523.
@@ -101,7 +102,8 @@ map, no sum of an input file, no change number. Only `manifest.json` of step `9`
 *Held in part by* the rehearsal bake, which runs in the preflight of every package that bakes (`python3 tools/rehearsal.py`: a second run with
 nothing changed moves no piece, and two workers give what one gives; a difference is a warning, and its list `KNOWN` lets the pieces of the
 breaches in part 10 through), `test_bake_rules_page.Days`, `test_bake_manifest.RecipeInputOnly.test_world_json_has_no_clock`,
-`test_stored_input_stamps.StoredInputStamps`, `test_land_hand_over.HandOver.test_equal_inputs_are_one_piece_whichever_objects_they_share`.
+`test_stored_input_stamps.StoredInputStamps`, `test_land_hand_over.HandOver.test_equal_inputs_are_one_piece_whichever_objects_they_share`,
+`test_planes_keep.Outcomes.test_equal_values_are_equal_bytes_whichever_objects_they_share`.
 *From* 0472.
 
 **2.6 Between steps, results are pieces.** Files are made for the game, in a binary form it can load whole or in parts, and an exporter whose
@@ -118,7 +120,7 @@ or send the finished files are free of this.
 **3.2 It calculates only what the change reaches.** A unit knows what it read, neighbours and missing things included, and the next run takes
 only units whose reads changed. Work on the whole map needs a reason: the answer truly depends on the whole map. The reason and its seconds
 stand in the step's section of [the step page](../current/bake-steps.md).
-*Held in part by* `test_transform_rules.Rules`, for the steps it runs. *From* 0458.
+*Held in part by* `test_transform_rules.Rules`, for the steps it runs, and `test_planes_tile_keys.Runs`, for the plane tiles. *From* 0458.
 
 **3.3 An equal result moves nothing.** A result with the same bytes leaves the kept one alone, and no later step wakes. So one unit is one
 piece: one room, side, way, tile or cave. No piece holds a document about the whole map, because every change would change it.
@@ -199,7 +201,7 @@ said yes `reads.hand_on()` follows (`bake/shared/reads.py`). Two callers do all 
 The runner compares the files of a whole step (`bake/step_folders.py`) and the verdicts those of a check by their own digest
 (`bake/verification/checks.py`); no kept result lies around either, so they hand nothing on.
 *Held by* `test_bake_rules_page.KeptResults`, `test_bake_replay_keeps.KeyHoldsEveryInput`,
-`test_solve_regions.ReadsKeepTheWindows`, `test_story_cache`. *From* 0459, 0525.
+`test_window_pieces.FilesAndCode`, `test_story_cache`. *From* 0459, 0525.
 
 ## 5. Bake code
 
@@ -333,7 +335,8 @@ takes the whole map.
 | `3` | decides what stands on every side of a room: wall, opening, door or way | side |
 | `3r` | decides the facts of a room that the game reads: sky, ground, ways | room |
 | `3y` | judges the edges and the doors and stops the bake on a fault | check |
-| `5` | lays the land: heights, water, cliffs, and the floors in the ground | tile |
+| `5h` | solves the height of every room and lays the coarse land | room |
+| `5` | lays the land on those heights: water, cliffs, and the floors in the ground | tile |
 | `6e` | answers the sides that step 3 left open because they depend on the land | side |
 | `6c` | names the rooms and frames that belong to a cave shell | cave |
 | `6w` | decides how every way climbs on the land and where it ends | room |
@@ -374,29 +377,27 @@ it deletes the line. Whoever finds another breach adds a line, with a ticket.
 | Rule | What is wrong today | Ends with |
 |---|---|---|
 | 1.1 | `5` also decides houses and sides, `7p` the last heights of the walks and `7c` the ground field; `7s` also writes the rooms' own land | FEAT.586 |
-| 1.4 | The layout is laid seven times in one bake: once each in `3l`, `6e`, `6w` and `8s`, three times in `8` | BAKE.119 |
-| 1.4 | Steps from `5` on take the rooms' places from a copy that a Godot tool lays out before the bake (`bake` in `found.json`) | BAKE.133 |
-| 1.4 | Five steps (`5`, `6c`, `6w`, `7`, `8s`) write the whole edge table as text and parse it again; five places parse the whole map only to pair room ids with keys | BAKE.103 |
+| 1.4 | The layout is laid five times in one bake: once each in `3l`, `6e`, `6w`, `8s` and `8` | BAKE.119 |
+| 1.4 | `5` reads the map and fits Arda to it once more after `5h`; the parts of `5` that ask for either become steps of their own | BAKE.153 |
+| 1.4 | Steps from `5h` on take the rooms' places from a copy that a Godot tool lays out before the bake (`bake` in `found.json`) | BAKE.133 |
 | 1.4 | `8f` makes the three small land pictures of `8i` once more | BAKE.104 |
-| 1.5 | Only a test or a tool started by hand reads `8o`'s file, `corridors.bin` of `7p`, `cover.json` of `7c`, `side_ways.json.gz` of `7s`, and `masses.json` and `unstacked_ups.json` of `5`; `paint_classes.bin` of `5` is opened only to compare its own sum | FEAT.586 |
+| 1.5 | Only a test or a tool started by hand reads `8o`'s file, `corridors.bin` of `7p`, `cover.json` of `7c`, `side_ways.json.gz` of `7s`, `ground.bin` of `5h`, and `masses.json` and `unstacked_ups.json` of `5`; `paint_classes.bin` of `5` is opened only to compare its own sum | FEAT.586 |
 | 1.6 | `8t` builds the rooms in Godot, although no shader draws there | FEAT.586 |
 | 1.7 | `8f` saves its tiles only after all of them are drawn. Whether a cold run still takes longer than five minutes, the next bake tells | PERF.174 |
-| 2.1 4.1 | After a bake that kept its rooms, `8t` watches one of the 91 model parts it uses, so a changed part does not wake it | BAKE.149 |
 | 2.4 | Seven switches are read past the door: `MUME_CUTS`, `MUME_PLANES_IN_PROCESS`, `RING_DEBUG`, `SHAPE_LAND_ONLY`, `SIDE_CLOSURE_LIST`, `BAKE_PIECE_CHECK` and `BAKE_PIECE_WORKERS` | FEAT.586 |
 | 2.5 | `world.json` and its piece `world_meta` hold the hash of the map and the sum of `found.json` | FEAT.586 |
-| 2.5 | `mountain_block` of `5` holds two clocks, and three pieces of `5` (`solve_regions.land.*.window`) list files that change with the number of workers; `edge_land.inputs` of `6e`, `baked_export` of `8x`, `room_tiles.export` of `8te` and `side_chunk.export` of `8ce` hold positions in the store; the kept verdict `layout_pieces` of `8y` holds the sum of the piece of `8x`, and every kept verdict holds full paths | FEAT.586 |
+| 2.5 | `mountain_block` of `5` holds two clocks; `edge_land.inputs` of `6e`, `baked_export` of `8x`, `room_tiles.export` of `8te` and `side_chunk.export` of `8ce` hold positions in the store; the kept verdict `layout_pieces` of `8y` holds the sum of the piece of `8x`, and every kept verdict holds full paths | FEAT.586 |
 | 2.5 | `room_tiles.bin` of `8te` holds the sums of the scripts that made it | BAKE.104 |
 | 2.5 | `map.var` of `8m` holds the hash of the map, by which the game knows whether the file is of the map it reads | BAKE.155 |
 | 2.6 | Ten steps from `7p` to `8t` read files of other steps | FEAT.586 |
-| 3.1 3.2 | `1m`, `1r`, `1t`, `3l`, `5`, `6e`, `6c`, `6w`, `7`, `7p`, `7c`, `7s`, `8s`, `8`, `8o`, `8g`, `8t` and `8m` work on the whole map, or gather all of it, after a small edit; `props` does after a change of the map | BAKE.109 |
-| 3.3 | `world_edges`, `surface_doc`, `world_meta` and `surface_inputs` are documents about the whole map, each in one piece | FEAT.586 |
-| 3.5 | The passes of step 5 after its tiles run over the whole map, on one core | PERF.77 |
+| 3.1 3.2 | `1m`, `1r`, `1t`, `3l`, `5h`, `5`, `6e`, `6c`, `6w`, `7`, `7p`, `7c`, `7s`, `8s`, `8`, `8o`, `8g`, `8t` and `8m` work on the whole map, or gather all of it, after a small edit; `props` does after a change of the map | BAKE.109 |
+| 3.3 | `world_edges`, `surface_doc`, `world_meta`, `surface_inputs` and the two of `heights_objects` are documents about the whole map, each in one piece | FEAT.586 |
+| 3.5 | The passes of step 5 after its tiles run over the whole map, on one core | BAKE.164 |
 | 3.7 | `6e`, `6c`, `7p`, `7c`, `7s`, `8i`, `8tp` and `8c` have no test of their own, only the rehearsal bake, whose differences warn; `8t` has neither | FEAT.586 |
-| 4.2 | `8t` makes rooms again whose data did not change | BAKE.149 |
+| 4.2 | A change of one table row that any room read makes all rooms of `8t` again: which rows a room reads is not kept per room | BAKE.149 |
 | 4.2 | Shaders and `run.sh` count by their bytes: a comment in a shader wakes `8f`, one in `run.sh` wakes `8g`, `8f` and `8t` | FEAT.586 |
 | 4.2 | One sum over 14 tables, the box and the land's shape stands in every side of `7s`: a change of one makes all sides again | FEAT.586 |
-| 4.2 | `8` is woken by 59 files and opens 25 of them; for the other steps the next bake tells | PERF.196 |
-| 4.2 | `6w` and `8s` are woken by ten kinds of edge pieces; `6w` only copies side rows from them, `8s` uses none | BAKE.103 |
+| 4.2 | `8` is woken by 55 files and opens 24 of them; for the other steps the next bake tells | PERF.196 |
 | 4.2 | `8g` is woken by 67 scripts and 23 tables, though it draws with a few of them | BAKE.104 |
 | 4.2 | `8g` and `8t` are woken by `data/world_overlay.json`, the retired editor's file, which no step reads | PERF.196 |
 | 4.3 | Five older keys still hold a number raised by hand beside the check of their code. It decides nothing; the test names them | FEAT.586 |

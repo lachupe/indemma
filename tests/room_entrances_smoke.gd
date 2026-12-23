@@ -4,6 +4,7 @@ extends "res://tests/test_support.gd"
 const MapSource = preload("res://tests/map_source.gd")
 const SpaceRoots = preload("res://tools/lib/space_roots.gd")
 const RoomFingerprint = preload("res://tools/room_fingerprint.gd")
+const RoomAround = preload("res://tools/lib/room_around.gd")
 
 var failed: bool = false
 var app: MapExplorer
@@ -47,7 +48,7 @@ func run() -> void:
 		if room.is_empty():
 			continue
 		app.navigator.request_room(room, true)
-		check(await await_frames_until(func() -> bool: return app.window.drawn_whole()), "The window at %s (%s) draws whole" % [room, kind])
+		check(await await_frames_until(func() -> bool: return app.window.settled()), "The window at %s (%s) settles" % [room, kind])
 		var window: MapWindow = app.window
 		var wanted: Array[Dictionary] = SpaceRoots.wanted(catalogue, room)
 		var held: Array[String] = []
@@ -70,5 +71,36 @@ func run() -> void:
 					break
 			check(near or window.local_spaces.far_spaces().has(key) or window.local_spaces.spaces_waiting.has(key),
 				"At %s (%s) the window holds %s, which no room it holds wants" % [room, kind, key])
+	around(RoomAround.new(catalogue, app.overlay, app.world_surface), ids)
 	print("Room entrances smoke: " + ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
+
+func around(rooms: RoomAround, ids: Array) -> void:
+	var layout: MapLayout = app.catalogue.layout
+	var shell: TileStore = TileStore.of(app.catalogue)
+	var wanted: Dictionary[String, String] = {"cave rock": "", "land heights": "", "water sheet": "", "frame land": ""}
+	for room: String in ids:
+		if not app.catalogue.drawn(room):
+			continue
+		var part: String = "frame land"
+		if shell.owns(room):
+			part = "cave rock"
+		elif not is_nan(app.world_surface.water_level_of(room)):
+			part = "water sheet"
+		elif layout.frame_of(room) == MapLayout.WORLD and BakedRooms.look_sky(app.catalogue, room) == BakedRooms.OPEN:
+			part = "land heights"
+		elif not FrameLandFile.of(app.catalogue).has_frame(layout.frame_of(room)):
+			continue
+		if wanted[part].is_empty():
+			wanted[part] = room
+	for part: String in wanted:
+		var room: String = wanted[part]
+		check(not room.is_empty(), "The map has a room with %s round it" % part)
+		if room.is_empty():
+			continue
+		var lines: Array[String] = RoomFingerprint.around(rooms, room)
+		check(lines.any(func(line: String) -> bool: return line.begins_with("around %s " % part)), "The print of %s holds its %s: %s" % [room, part, lines])
+		check(lines == RoomFingerprint.around(rooms, room), "What lies round %s prints the same twice" % room)
+	for room: String in rooms.drawn["particles"]:
+		check(rooms.rows_of(room).has("particles"), "The print of %s holds its particles" % room)
+		break

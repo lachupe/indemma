@@ -211,7 +211,6 @@ static func overlay_file(overlay: MapOverlay, catalogue: MapCatalogue, folder: S
 		"data": overlay.data,
 		"sources": Array(overlay.sources),
 		"found": overlay.found,
-		"found_land": overlay.found_land,
 		"unplaced": overlay.unplaced,
 		"warnings": Array(overlay.warnings),
 		"provenance_index": overlay.provenance_index,

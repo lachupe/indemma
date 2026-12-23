@@ -74,7 +74,7 @@ func note_visit(id: String, from: String, walk: bool = false) -> void:
 	elif walk:
 		ports.session.knowledge().record_visit(ports.map.catalogue(), id, "offline")
 
-func note_live_visit(id: String, from: String) -> void:
+func note_live_visit(id: String, from: String, walked: String = "") -> void:
 	var said: String = _room_info_pending
 	_room_info_pending = ""
 	if said.is_empty() or not ports.session.link.is_open() or ports.session.mume_upstream() != "connected":
@@ -82,7 +82,7 @@ func note_live_visit(id: String, from: String) -> void:
 	if not discovery_character_matches():
 		return
 	var server: String = ports.map.catalogue().room_table.server_of(id)
-	var stepped: bool = server.is_empty() and not from.is_empty() and from != id and not walker.step_way(from, id).is_empty()
+	var stepped: bool = server.is_empty() and not from.is_empty() and from != id and not walker.step_way(from, id, walked).is_empty()
 	if server != said and not stepped:
 		return
 	ports.session.knowledge().record_visit(ports.map.catalogue(), id, "live", -1, _room_info_arrival, said if stepped else "")

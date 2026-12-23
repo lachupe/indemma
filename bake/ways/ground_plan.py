@@ -99,6 +99,7 @@ def plan(ways, rid, far, hand="", model="", beside=-1, said="", text="", fall_as
         if aside != (0.0, 0.0, 0.0):
             a = ground_ends.shifted_end(laid, lo, a, aside)
             b = ground_ends.shifted_end(laid, hi, b, aside)
+        a, b = ground_ends.over_the_water(laid, lo, hi, a, b)
     key = "|".join(sorted((lo, hi)))
     decked = bool(ladder) or (beside < 0 and _decked(laid, lo, hi))
     result = ground_between.between(laid, a, b, ground_ends.on_land(laid, lo, hi), hand, decked, False,

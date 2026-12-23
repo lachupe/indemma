@@ -67,6 +67,22 @@ static func kind_of(key: String) -> Kind:
 		return Kind.LINEAGE
 	return Kind.MAP_ID
 
+static func is_room_key(text: String) -> bool:
+	return kind_of(text) in [Kind.SERVER, Kind.LINEAGE, Kind.LOCAL] and text.find(":") < text.length() - 1
+
+static func every_key(catalogue: MapCatalogue, id: String) -> PackedStringArray:
+	var keys: PackedStringArray = []
+	if catalogue == null or not catalogue.room_table.has(id):
+		return keys
+	var server_id: String = catalogue.room_table.server_of(id)
+	if not server_id.is_empty():
+		keys.append(server(server_id))
+	if catalogue.lineage_state == "same":
+		keys.append(MapCatalogue.lineage_key(id))
+	keys.append(LOCAL_PREFIX + id)
+	keys.append(id)
+	return keys
+
 ## The key of the room MUME knows as `server_id`.
 static func server(server_id: String) -> String:
 	return SERVER_PREFIX + server_id

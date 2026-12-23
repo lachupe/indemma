@@ -13,7 +13,7 @@ extends SceneTree
 #
 # Off screen, for the renderer's time too (Forward+ under xvfb; never on the user's screen):
 #
-#   xvfb-run -a -s "-screen 0 1280x800x24" env -u WAYLAND_DISPLAY ./run.sh --display-driver x11 \
+#   tools/xvfb.sh -s "-screen 0 1280x800x24" env -u WAYLAND_DISPLAY ./run.sh --display-driver x11 \
 #       --rendering-method forward_plus --script tools/crossing_probe.gd -- --map=... --start=... --legs=...
 #
 # --start is a local room id; the body is put there by a relocation and the window let settle. --legs is the list of

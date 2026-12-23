@@ -44,7 +44,6 @@ var unplaced: Dictionary = {}
 var compiled: String = ""
 var sources: Array[String] = []
 var found: Dictionary = {}
-var found_land: Dictionary = {}
 var provenance_index: Dictionary = {}
 var provenance_paths: Array[String] = []
 var _resolved: Dictionary[String, Array] = {}
@@ -607,7 +606,6 @@ func snapshot() -> MapOverlay:
 	copy.base = base
 	copy.sources = sources.duplicate()
 	copy.found = found
-	copy.found_land = found_land
 	copy.warnings = warnings.duplicate()
 	copy.bound_to = bound_to
 	copy.seeding = seeding

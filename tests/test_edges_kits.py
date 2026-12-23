@@ -5,7 +5,7 @@ from unittest import mock
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT]
-from bake.room_rules import wall_kits  # noqa: E402
+from bake.room_rules import wall_kits, wall_packs  # noqa: E402
 from bake.edges import kit_face  # noqa: E402
 from bake.room_rules.room_facts.catalogue import SIDES  # noqa: E402
 from tests.test_edges_doors import PAIR, way, world  # noqa: E402
@@ -117,7 +117,7 @@ class OneWallASide(MadeUpKits):
         step = world({**OPEN_PAIR, "3": {}}, PAIR, terrain="INDOORS", said={"1": "Cold earthen walls."})
         patches = {"1": {"masonry": "natural", "materials": {"walls": "earth", "how": {"walls": "desc"}}},
                    "2": {"masonry": "worked"}, "3": {"masonry": "natural"}}
-        with mock.patch.object(step, "resolve", side_effect=patches.get), mock.patch.object(kit_face, "available", return_value=True), \
+        with mock.patch.object(step, "resolve", side_effect=patches.get), mock.patch.object(wall_packs, "available", return_value=True), \
                 mock.patch.object(kit_face.room_wear, "chosen", return_value="3"), \
                 mock.patch.object(kit_face.boundary, "boundary", return_value={"kind": "stone"}):
             tunnel = kit_face.room_face(step, "1", 2, False)
@@ -131,7 +131,7 @@ class OneWallASide(MadeUpKits):
     def side_by_a_cave(self, hall, cave, hall_terrain="INDOORS"):
         step = world(OPEN_PAIR, PAIR, terrain=hall_terrain)
         patches = {"1": hall, "2": cave}
-        with mock.patch.object(step, "resolve", side_effect=patches.get), mock.patch.object(kit_face, "available", return_value=True), \
+        with mock.patch.object(step, "resolve", side_effect=patches.get), mock.patch.object(wall_packs, "available", return_value=True), \
                 mock.patch.object(step.layout, "frame_of", return_value="space:under"), \
                 mock.patch.object(kit_face.p, "in_rock", side_effect=lambda held, rid: rid == "2"), \
                 mock.patch.object(kit_face.boundary, "boundary", return_value={"kind": "stone"}):
@@ -142,6 +142,21 @@ class OneWallASide(MadeUpKits):
             with self.subTest(own=own, across=across):
                 got = self.side_by_a_cave({"masonry": own}, {"masonry": across})
                 self.assertEqual((got["family"], got["cause"]), (own, "cave"))
+
+    def test_a_hand_gives_one_way_its_doorway_whoever_owns_the_wall(self):
+        faces = {"1": face(kit="hall"), "2": face(family="natural", cause="cave", **stands(rock=True))}
+        ruled = self.worn(side("open"), faces)
+        self.assertEqual(ruled["owned_by"], {"room": "2", "by": "cave"})
+        self.assertNotEqual((ruled.get("doorway") or {}).get("kit"), "hall")
+        for hand in ({"1": {"doorway_kits": {"east": "hall"}}}, {"2": {"doorway_kits": {"west": "hall"}}}):
+            with self.subTest(hand=hand):
+                got = self.worn(side("open"), faces, world(OPEN_PAIR, PAIR, hand=hand))
+                self.assertEqual((got["doorway"]["piece"], got["doorway"]["kit"], got["doorway"]["file"]), ("gate", "hall", wall_kits.kit_file("hall/gate")))
+                self.assertEqual(got["owned_by"], ruled["owned_by"])
+        other = self.worn(side("open"), faces, world(OPEN_PAIR, PAIR, hand={"1": {"doorway_kits": {"west": "hall"}}}))
+        self.assertEqual(other["doorway"], ruled["doorway"])
+        with self.assertRaises(ValueError):
+            self.worn(side("open"), faces, world(OPEN_PAIR, PAIR, hand={"1": {"doorway_kits": {"east": "no such kit"}}}))
 
     def test_a_way_towards_rock_is_never_narrower_than_the_rocks_own(self):
         rock, hall = "rockpack/arch", wall_kits.kit_file("hall/gate")

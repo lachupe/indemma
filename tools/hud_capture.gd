@@ -10,7 +10,7 @@ extends SceneTree
 # and a tell floating on the left, each saved whole and as the bottom band enlarged twice. Run inside a virtual
 # display, so nothing opens on the desktop:
 #
-#   xvfb-run -a -s "-screen 0 1920x1080x24" env -u WAYLAND_DISPLAY ./run.sh --display-driver x11 \
+#   tools/xvfb.sh -s "-screen 0 1920x1080x24" env -u WAYLAND_DISPLAY ./run.sh --display-driver x11 \
 #       --script tools/hud_capture.gd -- \
 #       --map=$(tools/store_paths.py map) --out=<scratch>/hud [--room=117089] [--race=man] [--limit=180] [--fight] [--sheet] [--account] [--console] [--menus] [--start [--mmapper=absent|present|both]]
 #
@@ -588,7 +588,7 @@ func take_settings() -> void:
 	await take_window("mob-panel", app.mob_panel)
 	app.mob_panel.toggle()
 	# The thing card's details dialog (ExaminePopup, FIX.693: its close x).
-	app.examine_popup.show_examined({"id": 1, "name": "Melrandir", "short": "A tall elf stands here.", "condition": "in an excellent condition",
+	app.examine_popup.show_examined({"id": 1, "name": "Melrandir", "condition": "in an excellent condition",
 		"description": "A tall elf with grey eyes.", "owner": "", "items": []})
 	await take_window("examine-popup", app.examine_popup)
 	print("HUD capture: settings in %s" % out)

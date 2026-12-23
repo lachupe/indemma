@@ -195,6 +195,17 @@ def ordinary_step(layout, a, b, side):
         and ground_choice.same_band(layout, a, b)
 
 
+def meet(ctx, a, b):
+    exits = ctx.catalogue.rooms[a]["exits"]
+    for side, name in enumerate(SIDES):
+        entry = exits.get(name, {})
+        flags = entry.get("flags", [])
+        if "EXIT" in flags and "RANDOM" not in flags and "FALL" not in flags and b in ml.of_room(ctx.layout, a, name) \
+                and rx.adjacent(ctx.layout, a, b, side):
+            return True
+    return False
+
+
 def classify(ctx, a, direction, b):
     layout = ctx.layout
     side = SIDES.index(direction) if direction in SIDES else -1
@@ -202,7 +213,7 @@ def classify(ctx, a, direction, b):
         return "frame"
     if ml.frame_of(layout, a) != WORLD or ml.frame_of(layout, b) != WORLD:
         return "frame"
-    if ordinary_step(layout, a, b, side) or rx.adjacent(layout, a, b, side):
+    if ordinary_step(layout, a, b, side) or rx.adjacent(layout, a, b, side) or meet(ctx, a, b):
         return "step"
     if ctx.mazes.is_maze(a) or ctx.mazes.is_maze(b):
         return "maze"

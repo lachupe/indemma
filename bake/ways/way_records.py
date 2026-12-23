@@ -1,7 +1,7 @@
 """The way records (FIX.795 step 1): the ONE reader of the way facts for the bake's Python stages and tools.
 
-bake/ways/land_ways.py decides every end of every way up or down on the land and puts the base pieces into the piece store
-(way_end, way_side; bake/shared/store.py). The stages after it never rewrite a file: each writes its own per-room pieces into
+bake/ways/land_ways.py decides every end of every way up or down on the land and puts them into the piece store (way_end;
+bake/shared/store.py) beside the ways through a side, which step 6e puts (bake/edge_land/side_way_pieces.py). The stages after it never rewrite a file: each writes its own per-room pieces into
 the store, one kind one writer, and taken() lays them over the base in LAYERS' order:
 
   gates   bake/ways/gate_pieces.py   the planes stage: the rows a gem's ring gate draws (ring_gates());
@@ -290,7 +290,7 @@ def arrow_spot(anchor, frame):
 
 
 GEM_DRAWER = "model:gem:"
-GEM_BY = "bake/sockets/socket_bed.py gates_of(): the gem's palisade ring hangs its own gate leaf on this way (GemStand)"
+GEM_BY = "bake/sockets/socket_bed.py gates_of() and leaves_of(): the gem's palisade ring or model hangs its own leaf on this way (GemStand)"
 
 
 def sockets_of(surface):
@@ -298,22 +298,32 @@ def sockets_of(surface):
     return list(surface["sockets"]["list"])
 
 
+def gem_doors(socket):
+    """(room, direction) of every exit whose door the gem of `socket` hangs itself: a palisade ring's gates (direction "": every way of the
+    room into the space) and, on a laid and drawn gem, its model's own leaves."""
+    enclosure = socket.get("enclosure") if isinstance(socket, dict) else None
+    if not isinstance(socket, dict) or not socket.get("space"):
+        return
+    if isinstance(enclosure, dict) and enclosure.get("kind") == "palisade":
+        for gate in enclosure.get("gates") or ():
+            yield str(gate.get("room", "")), ""
+    if socket.get("laid") and socket.get("drawn"):
+        for leaf in socket.get("leaves") or ():
+            yield str(leaf.get("room", "")), str(leaf.get("direction", ""))
+
+
 def gated_rows(doc, sockets):
-    """{row key: the gem's space} of the carried rows a gem's palisade ring gate draws (FIX.794: socket_bed.gates_of() the ONE owner of "a ring
-    gate stands on this way"): the rows that say "way_object" and join a gate's room to a room of the gem's space, each to the first gem
-    that claims it."""
+    """{row key: the gem's space} of the carried rows a gem draws itself (FIX.794, gem_doors()): the rows that say "way_object" and join such
+    an exit to a room of the gem's space, each to the first gem that claims it."""
     rows = sides(doc)
     out = {}
     for socket in sockets:
-        enclosure = socket.get("enclosure") if isinstance(socket, dict) else None
-        if not isinstance(enclosure, dict) or enclosure.get("kind") != "palisade" or not socket.get("space"):
-            continue
-        space = str(socket["space"])
-        for gate in enclosure.get("gates") or ():
-            outside = str(gate.get("room", ""))
+        for outside, direction in gem_doors(socket):
+            space = str(socket["space"])
             for key, row in rows.items():
                 faces = list((row.get("faces") or {}).values())
-                if key in out or row.get("drawer") != "way_object" or not any(str(f.get("room")) == outside for f in faces) \
+                if key in out or row.get("drawer") != "way_object" \
+                        or not any(str(f.get("room")) == outside and (not direction or str(f.get("dir")) == direction) for f in faces) \
                         or not any(f.get("frame") == space for f in faces):
                     continue
                 out[key] = space

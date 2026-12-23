@@ -15,7 +15,7 @@ readings.json and every hand layer.
 
 Each entry's `family` is the drawn family its kind names (ARCH.26: the tool maps the readers' free words to a closed
 vocabulary, the client reads it): data/vocab/ground_families.json's words, sorted as family_in() says; an entry whose
-kind names none (a wall, a mark, the weather) has no `family` and is not drawn; nor has a `drips` entry in a room drawn under the open sky, which says why at the end of its `evidence` (a kind that names a family and an entry with none: withheld; a kind that names none: unknown). Nothing is drawn overhead to drip from; the drawn sky is the bake's rule, Sky.look_sky (bake/room_rules/room_facts/sky.py, the Python reading of SkyRule.look_sky), asked with the map's own layers and no layout, which gives the found run's sky in every drips room, so a change of the skies asks for this tool again. src/runtime/world/place_cover.gd and
+kind names none (a wall, a mark, the weather) has no `family` and is not drawn; nor has a `drips` entry in a room drawn under the open sky or whose words have no water dripping from overhead (overhead()), which says why at the end of its `evidence` (a kind that names a family and an entry with none: withheld; a kind that names none: unknown). Nothing is drawn overhead to drip from; the drawn sky is the bake's rule, Sky.look_sky (bake/room_rules/room_facts/sky.py, the Python reading of SkyRule.look_sky), asked with the map's own layers and no layout, which gives the found run's sky in every drips room, so a change of the skies asks for this tool again. src/runtime/world/place_cover.gd and
 place_particles.gd read `family` and nothing else of the words.
 
   python3 tools/readings_ground.py [--map=$MUME_MAP] [--out=data/overlays/readings_ground.json]
@@ -41,6 +41,7 @@ FAMILIES = os.path.join(rr.ROOT, 'data', 'vocab', 'ground_families.json')
 QUOTED = ('stated', 'implied')
 ON_THE_GROUND = ('moss', 'mud', 'puddle', 'snow', 'frost', 'ash')
 WITHHELD_OPEN_SKY = ' -- not drawn: nothing is overhead under the open sky'
+WITHHELD_WORDS = ' -- not drawn: the words name no water dripping from overhead'
 ROWS = {('ambience', 'particles'): 'particles', ('ground', 'cover'): 'ground_cover'}
 
 
@@ -89,14 +90,41 @@ def entry_of(value, basis, quote):
     return out
 
 
-DRIPPING = re.compile(r"[^.]*\b(?:water|rain(?:water)?|moisture)\b[^.]*\b(?:drip\w*|trickl\w*|seep\w*|leak\w*)[^.]*"
-                      r"|[^.]*\b(?:drip\w*|trickl\w*)\b[^.]*\b(?:water|roof|ceiling)\b[^.]*", re.I)
+WET = r"\b(?:water|rain(?:water)?|moisture|droplets?|waterdrops?|drops?)\b"
+TOP = r"\b(?:ceilings?|roofs?|overhead|above|stalactites?|vault(?:ing)?|dome)\b"
+TOP_WORD = re.compile(TOP, re.I)
+DRIP = re.compile(r"\bdrip(?!stone)\w*", re.I)
+DOWN_A_WALL = re.compile(r"\bdrip\w*\b[^;]*\b(?:down|along|over|on)\b[^;]{0,40}\b(?:walls?|faces?)\b", re.I)
+DRIPPING = re.compile(r"\b(?:water|rain(?:water)?|moisture)\b.*\b(?:drip(?!stone)|trickl|seep|leak)"
+                      r"|\b(?:drip(?!stone)|trickl)\w*\b.*\b(?:water|roof|ceiling)\b", re.I)
+FALLING = re.compile('|'.join((
+    r"\bwater\b[^;]*\bdrop(?:s|ping)?\b[^;]*\b(?:from|on|onto|down)\b",
+    r"\b(?:drops?|droplets?|waterdrops?)\b[^;]*\b(?:fall|drop|com(?:e|ing)|hit|land|splash)\w*",
+    r"\bfall\w*\b[^;]*\b(?:drops?|droplets?)\b",
+    WET + r"[^;]*\b(?:trickl|seep|leak|fall|com(?:e|ing)|pour|stream|weep|drizzl|break|ooz)\w*\b[^;]*?"
+    r"\b(?:from|through|down)\b[^;]{0,45}?" + TOP,
+    r"\b(?:trickl|drizzl)\w*\b[^;]*" + WET + r"[^;]*\b(?:from|through)\b[^;]{0,45}?" + TOP,
+    TOP + r"[^;]*\b(?:let in|leaking|allow)\b[^;]*" + WET,
+    r"\b(?:ceilings?|roofs?|stalactites?)\b[^;]*\bwater\b[^;]*\bseeps? (?:in|through)\b",
+    r"\b(?:from|through)\b[^;]{0,45}?" + TOP + r"[^;]*" + WET + r"[^;]*\b(?:trickl|seep|leak|fall|com(?:e|ing)|pour|stream|ooz)\w*\b[^;]*\bdown\b",
+    r"\b(?:water|moisture)\b[^;]*\bfall(?:s|ing)?\b[^;]*\b(?:to|on|onto) the floor\b|\bmoisture falls all around\b",
+)), re.I)
+
+
+def sentences(text):
+    return [s for s in re.split(r'(?<=[.!?])\s+', ' '.join((text or '').split())) if s]
+
+
+def overhead(text):
+    """Whether a sentence has water dripping or falling from overhead: it says "drip", or drops fall, or water comes from
+    or through a roof, a ceiling or a stalactite. Water that trickles along a floor or down a wall does not."""
+    drips = DRIP.search(text) and (TOP_WORD.search(text) or not DOWN_A_WALL.search(text))
+    return bool(drips or FALLING.search(text))
 
 
 def dripping(desc):
-    """The sentence of a room's description that has water dripping or trickling in, '' for none."""
-    found = DRIPPING.search(' '.join(desc.split()))
-    return found.group(0).strip() if found else ''
+    """The sentence of a room's description that has water dripping from overhead, '' for none."""
+    return next((s.rstrip('.!? ') for s in sentences(desc) if DRIPPING.search(s) and overhead(s)), '')
 
 
 def stated_ground(r, table):
@@ -175,10 +203,15 @@ def plan(mm, index, readings, drawn, table=None):
                 count['particles written from the words: water dripping'] += 1
                 room = rooms[key]
         drips = room.get('particles')
-        if drips and drips.get('family') == 'drips' and not covered:
-            del drips['family']
-            drips['evidence'] += WITHHELD_OPEN_SKY
-            count['particles: drips under the open sky (nothing overhead, not drawn)'] += 1
+        if drips and drips.get('family') == 'drips':
+            told = sentences(mm[i].get('desc'))
+            quote = ' '.join(drips['evidence'].partition('"')[2].rstrip('"').split())
+            said = [mm[i].get('name') or ''] + told + ([] if quote.lower() in ' '.join(told).lower() else [quote])
+            why = WITHHELD_OPEN_SKY if not covered else '' if any(overhead(s) for s in said) else WITHHELD_WORDS
+            if why:
+                del drips['family']
+                drips['evidence'] += why
+                count['particles: drips' + why] += 1
         if 'ground_cover' not in room and r.get('text_hash') == rr.text_hash(mm, i):
             entry = stated_ground(r, table['ground_cover'])
             if entry is not None:
@@ -196,7 +229,7 @@ def layer(rooms, report):
             'GENERATED by tools/readings_ground.py (TODO Y.12, first step: data only) from the room readings\' quoted '
             'particle and ground-cover rows: per room `particles` and `ground_cover` {kind, amount, family, origin, '
             'evidence}, `family` the drawn family data/vocab/ground_families.json sorts the kind into (ARCH.26; none where '
-            'the kind is not drawn, nor a drips kind in a room drawn under the open sky: the look_sky of the room, Sky.look_sky over the overlay layers, is an input). A SHIPPED layer (MapOverlay.DEFAULTS) under readings.json and every hand layer. '
+            'the kind is not drawn, nor a drips kind whose words have no water dripping from overhead or in a room drawn under the open sky: the look_sky of the room, Sky.look_sky over the overlay layers, is an input). A SHIPPED layer (MapOverlay.DEFAULTS) under readings.json and every hand layer. '
             'Never edit by hand: run the tool again.',
             'Rooms written: %d.' % report['rooms written'],
         ],

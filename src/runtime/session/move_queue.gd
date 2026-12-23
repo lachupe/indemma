@@ -35,11 +35,18 @@ func sent(line: String, now_msec: int) -> bool:
 func arrived(catalogue: MapCatalogue, from: String, to: String, now_msec: int) -> void:
 	if directions.is_empty():
 		return
-	if catalogue != null and catalogue.room_table.has(from) and to in catalogue.room_table.leads(from, directions[0]):
+	if not answering(catalogue, from, to, now_msec).is_empty():
 		directions.remove_at(0)
 		_touched_msec = now_msec
 	else:
 		directions.clear()
+
+func answering(catalogue: MapCatalogue, from: String, to: String, now_msec: int) -> String:
+	forget_old(now_msec)
+	if directions.is_empty() or catalogue == null or not catalogue.room_table.has(from) \
+			or not to in catalogue.room_table.leads(from, directions[0]):
+		return ""
+	return directions[0]
 
 func line(catalogue: MapCatalogue, from: String, now_msec: int) -> Array[String]:
 	var rooms: Array[String] = []

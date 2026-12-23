@@ -439,6 +439,7 @@ func asking_checks() -> void:
 	var items: CharItems = CharItems.new()
 	items.classifier = ItemClassifier.new()
 	var reader := QuietRead.new()
+	settle_reads_at_once(reader)
 	reader.playing = true
 	reader.quiet = 1
 	var asked: Array[Dictionary] = []

@@ -6,7 +6,7 @@ hill, perch, fall, trench, patch (and FEAT.227's crest, saddle, vantage: land_cr
 
 Writes OUT (the objects), room_land.json.gz beside it (per room: h_rel, objects, roles, name_facts, the land reading's form and rock
 (FEAT.289: land_world.form_row(), rock_row()), sides merged lc > sd-2 > rr-6, edges n/e/s/w: walk, smooth, face or open; see land_edges.py), and contradictions.txt beside it. Both json files are gitignored work files; `status` is "computed". The bake
-compiles its own copy at the start of every run (compile_into(), world_bake.py): bake/land/landform_field.py reads it; the inputs (the map,
+compiles its own copy at the start of every run (compile_into(), bake/land/heights_step.py): bake/land/landform_field.py reads it; the inputs (the map,
 data/world/readings, the overlays' ceilings, places and land reading, data/vocab/landform_words.json) are bake/shared/manifest.py's, so bake/needs.py sees them.
 """
 import argparse
@@ -25,18 +25,20 @@ from bake.surface import land_patch  # noqa: E402
 from bake.surface import land_sides  # noqa: E402
 from bake.surface import land_trench  # noqa: E402
 from bake.surface import land_world  # noqa: E402
+from bake.shared import dry_ground  # noqa: E402
 from bake.shared.gzip_io import gzip_writer  # noqa: E402
 
 INPUTS = {'readings': land_world.READINGS, 'ceilings': land_world.CEILINGS, 'places': land_world.PLACES,
           'lexicon': land_names.LEXICON, 'land': land_world.LAND}
 
 
-def compile_world(rooms, bridges=(), surface=None, open_sides=None, not_canyon=(), not_crest=(), layout=None):
+def compile_world(rooms, bridges=(), surface=None, open_sides=None, not_canyon=(), not_crest=(), layout=None, not_hill=()):
     """The work document for `rooms` ({id: Room}). `bridges`: the rooms drawn as a bridge or a deck (the settle's `bridges` and
     `decks`, the client's MapLayout.is_bridge()): a deck spans a canyon, never sinks in it (land_trench). `surface`: the settle's
     surface_ids (None without a settle): only a room on the land is a canyon's bed. A fall in no canyon is no body (FIX.493:
     the room stepping into it owns the drop, bake/side_plan/side_facts.py death_facts()). `not_canyon`: the hand's rooms that are never a canyon
     member (land_hand.json, bake/inputs/hand_readers.py read_land_extras()). `not_crest`: the hand's rooms that are never a crest room (the same file).
+    `not_hill`: the hand's rooms that are never a hill member, nor a hill to the rooms across their sides (the same file).
     `layout`: the drawn layout (land_world.read_drawn(): where the client draws the rooms); every reading that asks where a room stands
     or who stands beside it reads it, never MMapper's cells (route A, 2026-11-29). None: the rooms' own cells (a test's rooms)."""
     rooms, layout = land_world.on_layout(rooms, layout)
@@ -49,7 +51,8 @@ def compile_world(rooms, bridges=(), surface=None, open_sides=None, not_canyon=(
                    'residual': len(residual), 'name_facts': len(facts)},
         'h_rel': {str(i): h for i, h in sorted(h_rel.items())}, 'residual': residual,
         'name_facts': {str(i): f for i, f in sorted(facts.items())},
-        'hill': land_hills.hills(rooms, facts), 'perch': {str(i): p for i, p in land_heights.perches(rooms).items()},
+        'not_hill': sorted(str(i) for i in not_hill),
+        'hill': land_hills.hills(rooms, facts, not_hill), 'perch': {str(i): p for i, p in land_heights.perches(rooms).items()},
         'fall': land_falls.falls(rooms, facts, h_rel), 'trench': land_trench.trenches(rooms, facts, h_rel, bridges, surface, open_sides, not_canyon),
         'patch': land_patch.patches(rooms),
     }
@@ -77,18 +80,24 @@ def surface_of(settle):
     return {str(i) for i in settle.get('surface_ids') or ()}
 
 
-def compile_into(map_path, out, settle=None, spaces=None, found=None, allow_stale=False):
-    """The bake's call (world_bake.py, at the start of every run): the objects for the map into OUT/landform_groups.json and
-    OUT/room_land.json.gz, which bake/land/landform_field.py reads in every stage after; their inputs are the manifest's (bake/needs.py), the
-    settle's bridges among them (`settle`), and the drawn layout the bake stamps (`spaces`, `found`: world_bake's --spaces and
-    --found, bake/inputs/spaces.py client_spaces())."""
+def dry_laid(rooms, settle):
+    record = dry_ground.of_settle(settle, lambda rid: rooms[int(rid)].terrain if int(rid) in rooms else None)
+    return {**rooms, **{int(rid): rooms[int(rid)]._replace(terrain=row['terrain']) for rid, row in record.items()}}, record
+
+
+def compile_into(map_path, out, settle, found):
+    """The bake's call (bake/land/heights_step.py, at the start of step 5h): the objects for the map into OUT/landform_groups.json and
+    OUT/room_land.json.gz, which bake/land/landform_field.py reads in every stage after (step 5 takes them as
+    pieces); their inputs are the manifest's (bake/needs.py), the settle's bridges among them (`settle`), and the drawn layout the
+    bake stamps, out of a fresh found layer (`found`: bake/inputs/spaces.py client_spaces())."""
     from bake.land import landform_field
     from bake.inputs.hand_readers import read_land_extras
     from bake.side_plan.open_sides import hand_open_sides
-    rooms = land_world.load(map_path)
-    layout = land_world.read_drawn(map_path, spaces, found, allow_stale)
+    rooms, dry = dry_laid(land_world.load(map_path), settle)
+    layout = land_world.read_drawn(map_path, None, found, False)
     doc = compile_world(rooms, bridges_of(settle), surface_of(settle), hand_open_sides(map_path)[0], read_land_extras()['not_canyon'],
-                        not_crest=read_land_extras()['not_crest'], layout=layout)
+                        not_crest=read_land_extras()['not_crest'], layout=layout, not_hill=read_land_extras()['not_hill'])
+    doc[dry_ground.RECORD] = dry
     os.makedirs(out, exist_ok=True)
     dump(os.path.join(out, landform_field.GROUPS), doc)
     dump(os.path.join(out, landform_field.ROOMS), {'status': 'computed', 'rooms': land_sides.room_rows(rooms, doc, layout)})
@@ -124,7 +133,7 @@ def main(argv=None):
         except (NoStore, settle_input.NoSettleInput) as error:
             sys.exit("no settle input (%s); or pass --no-settle" % error)
     doc = compile_world(rooms, bridges_of(settle), surface_of(settle), hand_open_sides(a.map)[0], read_land_extras()['not_canyon'],
-                        not_crest=read_land_extras()['not_crest'], layout=layout)
+                        not_crest=read_land_extras()['not_crest'], layout=layout, not_hill=read_land_extras()['not_hill'])
     inputs = dict(INPUTS)
     inputs['map'] = a.map or land_world.store_paths.map_path()
     doc['provenance'] = land_report.provenance(inputs)

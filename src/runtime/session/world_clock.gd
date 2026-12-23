@@ -31,6 +31,8 @@ signal changed
 const DAWN_DEFAULT: int = 6
 const DUSK_DEFAULT: int = 18
 const SECONDS_PER_HOUR_DEFAULT: float = 60.0
+const TWILIGHT_HOURS: float = 1.5
+const TWILIGHT_SHARE: float = 0.25
 const MINUTES_PER_DAY: float = 1440.0
 ## MMapper's synodic month, in MUME minutes: 29 days, 12 hours and 44 minutes.
 const MINUTES_PER_MOON_CYCLE: float = 42524.0
@@ -204,6 +206,13 @@ func daylight() -> float:
 	if hour < dawn_hour + 1: return smoothstep(float(dawn_hour), float(dawn_hour + 1), hour)
 	if hour < dusk_hour: return 1.0
 	return 1.0 - smoothstep(float(dusk_hour), float(dusk_hour + 1), hour)
+
+func twilight() -> float:
+	var since_dark: float = fposmod(hour - float(dusk_hour + 1), 24.0)
+	var night_length: float = fposmod(float(dawn_hour - dusk_hour - 1), 24.0)
+	if since_dark >= night_length: return TWILIGHT_SHARE
+	var from_the_sun: float = minf(since_dark, night_length - since_dark)
+	return TWILIGHT_SHARE * (1.0 - smoothstep(0.0, TWILIGHT_HOURS, from_the_sun))
 
 ## How much the light is coloured by a sunrise or a sunset: most in the middle of the dawn
 ## and dusk hours, fading within an hour either side.

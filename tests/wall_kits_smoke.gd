@@ -411,6 +411,11 @@ func check_cut_rock() -> void:
 		check(WallKits.base(kit) == "natural" and not WallKits.own_colour(kit) and WallKits.pillar_parts(kit).is_empty(), "%s is natural rock in the place's colour" % kit)
 		var flat: AABB = CaveKit.mesh("wall", "natural", kit).get_aabb()
 		check(flat.position.z < -2.0 and flat.position.z > -2.2, "%s's wall is as deep as the cave kit's, so corners close: %s" % [kit, flat])
+		var drawer := SideKitDraw.new()
+		for piece: String in ["wall", "wall_half"]:
+			var baked: Dictionary = {"path": WallKits.path_of(kit, piece)}
+			check(drawer.material_of(CaveKit.mesh(piece, "natural", kit), kit + piece, [], 0, baked).shader == RockMass.SHADER,
+				"%s's baked side %s is drawn in its stone, not its flat picture" % [kit, piece])
 	var map := MapCatalogue.new()
 	for at: int in range(4):
 		LayoutOrder.add_room(map, str(80 + at), Vector3i(at * 2, 30, 0), "CAVERN", {}, {"area": "Old Mine"})

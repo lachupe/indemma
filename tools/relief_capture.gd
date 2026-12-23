@@ -6,7 +6,7 @@ extends SceneTree
 # OverlaySchema declares the field; once it does, `--overlay=` on tools/capture_console.gd does the same. Run inside a
 # virtual display, so nothing opens on the desktop:
 #
-#   xvfb-run -a -s "-screen 0 1280x800x24" env -u WAYLAND_DISPLAY ./run.sh --display-driver x11 \
+#   tools/xvfb.sh -s "-screen 0 1280x800x24" env -u WAYLAND_DISPLAY ./run.sh --display-driver x11 \
 #       --script tools/relief_capture.gd -- --map=/path/to/adra.xml --relief=/path/to/layer.json --out=/tmp/relief \
 #       [--rooms=2] [--limit=300]
 #

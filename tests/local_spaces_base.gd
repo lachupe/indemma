@@ -42,12 +42,12 @@ static func old_pick(map: MapCatalogue, hit: Vector3, origin: Vector3i, level: i
 	if current in candidates: return current
 	return str(candidates[0]) if not candidates.is_empty() else ""
 
-static func old_can_animate(map: MapCatalogue, from: String, to: String) -> bool:
+static func meets_by_cell(map: MapCatalogue, from: String, to: String) -> bool:
 	for side: int in range(4):
 		var direction: String = Grid.SIDES[side]
 		if not to in map.room_table.leads(from, direction): continue
 		var flags: Array = map.room_table.exit_of(from, direction)["flags"]
-		if "SPECIAL" in flags or "RANDOM" in flags or "FALL" in flags: return false
+		if "RANDOM" in flags or "FALL" in flags: continue
 		if map.room_table.coordinate(to) - map.room_table.coordinate(from) == Grid.OFFSETS[side]:
 			return true
 	return false

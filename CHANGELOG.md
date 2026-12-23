@@ -6,6 +6,20 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-23 — Seen from inside a house through an open door, the land outside is as bright as when you stand in it.
+
+## 2026-12-23 — The check of landed tickets sees changed particles, ground cover, mist, light, land, water and cave rock.
+
+## 2026-12-23 — The sky now lightens faintly for a while before dawn and after dusk.
+
+## 2026-12-23 — Refresh skills, shop and examine reads are no longer lost when the game answers quickly.
+
+## 2026-12-23 — Assist is disabled while no group leader is known and sends nothing, instead of naming or sending an order to a guessed member.
+
+## 2026-12-23 — The closed character sheet is no longer redrawn every second.
+
+## 2026-12-23 — A release build no longer stops on leftover display locks or library stamps.
+
 ## 2026-12-23 — After you put something into a container or put on a ring, the inventory window never takes out or off another thing of the same word: it waits until the list is read again.
 
 ## 2026-12-23 — A lantern's glow no longer hangs in the air as a white ball when the building in front of you turns see-through.
@@ -283,17 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-23 — Door frames, arches and their doors sit in the middle of their wall and no longer stick out of it on one side; elven gates are as thin as the elven walls.
 
 ## 2026-12-23 — Room land and rivers skip road, ice, marsh and current noise where it cannot show, with the same pictures.
-
-## 2026-12-23 — Trees named in a room's text stand at the size, place and kind the words give, seen first in Bree.
-
-## 2026-12-23 — Elven houses show a row of tall windows between carved corner piers instead of blank walls.
-
-## 2026-12-23 — Walls of small houses and miniatures are as thin as the house is small; the Blue Trout Inn no longer looks like stacked boxes.
-
-## 2026-12-23 — A first start compiles less ground shader code: the floors and the land no longer compile code they can never draw, with the same pictures.
-
-## 2026-12-23 — Elven houses in the Grey Havens and Rivendell get their joined roofs.
-
-## 2026-12-23 — The roofs of elven houses end in a wall where the next house begins, and their eaves keep their shape from afar.
-
-## 2026-12-23 — Hazel and juniper shrubs far away look like whole shrubs again, not like loose shards.

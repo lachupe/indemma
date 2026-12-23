@@ -1,12 +1,11 @@
 """A dock's water (water_bake's docks and piers beside the water, by their words): the half of each room of water toward the dock it
-shares a side with, and the dock's own rect unless a miniature draws the dock (MAPEDIT.328: Hobbiton's 114593 Docks on the Bank of the
-Water stood in the user's space:road-to-the-hill, a miniature, and the dock rule skipped every miniature's room, so the Water stayed a
-half cell off its planks). Rects are (west, south, width, height) in cells."""
+shares a side with, and the dock's own rect, also a dock realised from a hand space (MAPEDIT.328: Hobbiton's 114593 stood dry).
+Rects are (west, south, width, height) in cells."""
 from __future__ import annotations
 
 import math
 
-EPS = 1e-3
+from bake.shared.meet import MEET_WITHIN, on_one_line
 
 
 def toward(rect, water):
@@ -15,13 +14,13 @@ def toward(rect, water):
     qw, qs, qww, qhh = water
     lo_y, hi_y = max(qs, s_), min(qs + qhh, s_ + hh)
     lo_x, hi_x = max(qw, w), min(qw + qww, w + ww)
-    if abs(qw - (w + ww)) < EPS:
+    if on_one_line(qw, w + ww):
         return (qw, lo_y, qww * 0.5, hi_y - lo_y)
-    if abs(qw + qww - w) < EPS:
+    if on_one_line(qw + qww, w):
         return (qw + qww * 0.5, lo_y, qww * 0.5, hi_y - lo_y)
-    if abs(qs - (s_ + hh)) < EPS:
+    if on_one_line(qs, s_ + hh):
         return (lo_x, qs, hi_x - lo_x, qhh * 0.5)
-    if abs(qs + qhh - s_) < EPS:
+    if on_one_line(qs + qhh, s_):
         return (lo_x, qs + qhh * 0.5, hi_x - lo_x, qhh * 0.5)
     return None
 
@@ -38,25 +37,17 @@ def water_reach(rect, water, gap=GAP_MOST):
     qw, qs, qww, qhh = water
     lo_y, hi_y = max(qs, s_), min(qs + qhh, s_ + hh)
     lo_x, hi_x = max(qw, w), min(qw + qww, w + ww)
-    if hi_y - lo_y > EPS:
-        if -EPS < qw - (w + ww) <= gap:
+    if hi_y - lo_y > MEET_WITHIN:
+        if -MEET_WITHIN < qw - (w + ww) <= gap:
             return (w + ww, lo_y, qw + qww * 0.5 - (w + ww), hi_y - lo_y)
-        if -EPS < w - (qw + qww) <= gap:
+        if -MEET_WITHIN < w - (qw + qww) <= gap:
             return (qw + qww * 0.5, lo_y, w - (qw + qww * 0.5), hi_y - lo_y)
-    if hi_x - lo_x > EPS:
-        if -EPS < qs - (s_ + hh) <= gap:
+    if hi_x - lo_x > MEET_WITHIN:
+        if -MEET_WITHIN < qs - (s_ + hh) <= gap:
             return (lo_x, s_ + hh, hi_x - lo_x, qs + qhh * 0.5 - (s_ + hh))
-        if -EPS < s_ - (qs + qhh) <= gap:
+        if -MEET_WITHIN < s_ - (qs + qhh) <= gap:
             return (lo_x, qs + qhh * 0.5, hi_x - lo_x, s_ - (qs + qhh * 0.5))
     return None
-
-
-def rects(rect, waters, own=True):
-    """The rects the dock's reach's body takes: its own `rect` (`own`: not where a miniature draws the dock, its planks and ground the
-    miniature's) and the half of each room of water in `waters` toward it."""
-    out = [tuple(rect)] if own else []
-    out.extend(h for h in (toward(rect, q) for q in waters) if h is not None)
-    return out
 
 
 def water_of(levels, stand):
@@ -65,6 +56,24 @@ def water_of(levels, stand):
     its words' pond, 23.28, lay north), the lower-numbered of equals; None where every water beside it stands over its ground."""
     under = [q for q, level in levels.items() if level < stand]
     return max(under, key=lambda q: (levels[q], -int(q))) if under else None
+
+
+def dock_of(rect, waters, stand, over, built=False):
+    """A dock's (reach, record, body rects) from the rooms of water sharing a side with its `rect` (`waters`: {room: (rect, reach, level)}), its
+    stand's floor `stand` and the deck's height over the water `over`; None where every water beside it stands over its ground. The deck
+    and the water under its own rect are the same for a room a hand space realises as for one on its cell (FIX.388); but a `built` plate is a
+    miniature's footprint, its planks and ground the miniature's: no record, and only the water's halves toward it."""
+    from bake.shared.common import f16_up
+    j = water_of({q: level for q, (_, _, level) in waters.items()}, stand)
+    if j is None:
+        return None
+    _, k, level = waters[j]
+    halves = (toward(rect, r) for r, reach, _ in waters.values() if reach == k)
+    halves = [h for h in halves if h is not None]
+    if built:
+        return k, None, halves
+    record = {"reach": k, "rect": tuple(rect), "floor": float(f16_up(level + over)), "level": level, "water_room": j}
+    return k, record, [tuple(rect)] + halves
 
 
 def under(heights, doc):
@@ -87,7 +96,7 @@ def pier_decks(C, final, levels, reach_of, docks, over):
     out = {}
     for rid in reach_of:
         r = C.rooms.get(rid)
-        if str(rid).startswith("b") or rid in docks or r is None or r.get("realised") or not is_deck_room(r):
+        if str(rid).startswith("b") or rid in docks or r is None or not is_deck_room(r):
             continue
         w, s_, ww, hh = r["rect"]
         i0, j1 = pt_of(w, s_)

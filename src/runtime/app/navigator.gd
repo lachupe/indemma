@@ -122,7 +122,7 @@ func route_arrived(id: String) -> void:
 		RouteWalk.AWAY:
 			ports.ui.flash("Walk stopped: %s." % RouteWalk.AWAY)
 
-func request_room(id: String, relocate: bool = false) -> bool:
+func request_room(id: String, relocate: bool = false, walked: String = "") -> bool:
 	if ports.map.catalogue() == null or not ports.map.catalogue().room_table.has(id): return false
 	if not ports.map.catalogue().mapped(id):
 		ports.ui.flash("That room has not been discovered. Travel there in MUME to discover it.")
@@ -133,7 +133,7 @@ func request_room(id: String, relocate: bool = false) -> bool:
 	if id != ports.body_view.body_room and not ports.body_view.body_how.is_empty():
 		ports.body_view.confirm_body(false)
 		session_controller.update_body_look()
-	return confirm_room(id, relocate)
+	return confirm_room(id, relocate, -1, walked)
 
 func room_of_reference(word: String) -> String:
 	var map: MapCatalogue = ports.map.catalogue()
@@ -181,28 +181,29 @@ func follow_exit(direction: String, target: String) -> void:
 	if ports.sink().driving() and not free_travel():
 		ports.sink().send(direction)
 	elif not door_shut(direction):
-		request_room(target)
+		request_room(target, false, direction)
 
 ## Where the body is, and the room it stands in. Future live events enter here: destination
 ## identity is authoritative, including portals. The view goes with the body, except while a
 ## ghost is out, when only the body moves and the ghost keeps looking where it is.
-func confirm_room(id: String, relocate: bool = false, received_ms: int = -1) -> bool:
+func confirm_room(id: String, relocate: bool = false, received_ms: int = -1, walked: String = "") -> bool:
 	# The step's work outside the window's own (FrameBudget's scopes): the walk, the crowd placed, the panel.
 	FrameBudget.begin(&"step")
-	var done: bool = take_room(id, relocate, received_ms)
+	var done: bool = take_room(id, relocate, received_ms, walked)
 	FrameBudget.end()
 	return done
 
-func take_room(id: String, relocate: bool = false, received_ms: int = -1) -> bool:
+func take_room(id: String, relocate: bool = false, received_ms: int = -1, walked: String = "") -> bool:
 	if ports.map.loading() or ports.map.catalogue() == null or not ports.map.catalogue().room_table.has(id):
 		return false
+	var taken: String = walked if not walked.is_empty() else moves.answering(ports.map.catalogue(), ports.body_view.body_room, id, Time.get_ticks_msec())
 	if ports.body_view.body_confirmed:
-		discovery.note_live_visit(id, ports.body_view.body_room)
+		discovery.note_live_visit(id, ports.body_view.body_room, taken)
 	ports.ui.room_context.hide()
 	if id == ports.body_view.body_room: return true
 	if not BakedLayout.baked_room(ports.map.catalogue(), id):
 		ports.ui.flash("This room is new since the last bake: drawn plain, its exits unknown, until the next bake.")
-	var way: String = "" if relocate else walker.step_way(ports.body_view.body_room, id)
+	var way: String = "" if relocate else walker.step_way(ports.body_view.body_room, id, taken)
 	var walk: bool = not way.is_empty()
 	var crossed: bool = way == "enter" or way == "leave"
 	var from: String = ports.body_view.body_room
@@ -231,12 +232,12 @@ func take_room(id: String, relocate: bool = false, received_ms: int = -1) -> boo
 		ports.session.room_objects.clear()
 	ports.session.mob_db.room = room_key(id)
 	if walk and crossed:
-		ports.body.set_facing(walker.walk_into(ports.body.actor, from, id, duration))
+		ports.body.set_facing(walker.walk_into(ports.body.actor, from, id, duration, taken))
 		ports.body.travel_zoom.reset()
 		if not ports.body_view.peeking:
 			ports.body.rig.follow(ports.body.actor, true)
 	elif walk:
-		ports.body.set_facing(walker.walk_into(ports.body.actor, from, id, duration))
+		ports.body.set_facing(walker.walk_into(ports.body.actor, from, id, duration, taken))
 		if ports.map.catalogue().room_table.has(from) and not is_equal_approx(PlayScale.figure(ports.map.window(), from), PlayScale.figure(ports.map.window(), id)):
 			calm_pace()
 		else:
@@ -380,7 +381,7 @@ func place_people(id: String) -> void:
 func request_direction(direction: String) -> void:
 	var target: String = step_target(ports.body_view.current, direction)
 	if not target.is_empty() and not door_shut(direction):
-		request_room(target)
+		request_room(target, false, direction)
 
 ## Whether offline a shut door stops a step (Settings › Gameplay & Discovery › Offline doors stop steps). Off by default: every offline movement goes
 ## through doors (the user, 2026-11-09: "Default - ignore doors for movement", FIX.421); `open` and `close` still turn the leaf.
@@ -467,7 +468,7 @@ func ghost_step(direction: String) -> void:
 		ports.ui.flash("DEATHTRAP — even a ghost is kept out of " + ports.map.catalogue().room_table.name_of(target))
 		return
 	var from: String = ports.body_view.current
-	var way: String = walker.step_way(from, target)
+	var way: String = walker.step_way(from, target, direction)
 	var walk: bool = not way.is_empty()
 	if not ports.body_view.peeking:
 		ports.body_view.set_peeking(true)
@@ -477,7 +478,7 @@ func ghost_step(direction: String) -> void:
 		ports.body.rig.follow(ports.body.ghost)
 		camera_controller.ride_in(ports.body.ghost)
 	view_room(target, not walk)
-	walker.walk_into(ports.body.ghost, from, target, GHOST_STEP_SECONDS)
+	walker.walk_into(ports.body.ghost, from, target, GHOST_STEP_SECONDS, direction)
 	walker.body_water(ports.body.ghost, target, GHOST_STEP_SECONDS if walk else 0.0)
 	if way == "enter" or way == "leave":
 		ports.body.travel_zoom.reset()

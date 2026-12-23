@@ -425,15 +425,19 @@ func pack() -> Dictionary:
 func take_file(path: String, seed: String) -> Dictionary:
 	if not FileAccess.file_exists(path):
 		return {}
-	var file := FileAccess.open_compressed(path, FileAccess.READ, FileAccess.COMPRESSION_DEFLATE)
-	var held: Variant = file.get_var() if file != null else null
+	var file: CompressedFile = CompressedFile.read(path)
+	if not file.error.is_empty():
+		push_error("%s %s: the next bake's step 8m writes it" % [path, file.error])
+		return {}
+	var parts: Array = file.value if file.value is Array else NO_VALUES
+	var held: Variant = parts[0] if not parts.is_empty() else null
 	if not held is Dictionary or (held as Dictionary).get("format") != FORMAT:
 		push_error("%s is no room table: the next bake's step 8m writes it" % path)
 		return {}
 	var head: Dictionary = held
 	if head.get("version") != VERSION or head.get("seed") != seed:
 		return {}
-	var columns: Variant = file.get_var()
+	var columns: Variant = parts[1] if parts.size() > 1 else null
 	if not head.has_all(HEAD_KEYS) or not columns is Dictionary or not _same_kinds(columns, pack()):
 		push_error("%s is a damaged room table: the next bake's step 8m writes it" % path)
 		return {}

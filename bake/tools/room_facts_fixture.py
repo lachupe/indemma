@@ -256,6 +256,7 @@ def _hydrate_layout(given, land=None):
         layout_land.use_land(layout, _surface_of_doc(given["surface"]).sampler())
     elif given.get("land") and given["land"].get("rows"):
         layout_land.use_land(layout, GridSampler(given["land"]))
+    catalogue.props["dry_rooms"] = overlay_load.dry_rooms(overlay_data(given))
     overlay = overlay_load.make_overlay(overlay_data(given), found=given.get("found") or {})
     readers = layout_emit.Readers(catalogue, overlay, layout)
     emit = layout_emit.Emit(catalogue, overlay, readers)
@@ -346,7 +347,7 @@ def write_overlay(state_path, folder):
         decoded = _decode_encoded(json.load(handle))
     overlay = overlay_load.make_overlay(
         decoded["data"], warnings=decoded["warnings"], unplaced=decoded["unplaced"], sources=decoded["sources"],
-        found=decoded["found"], found_land=decoded["found_land"],
+        found=decoded["found"],
         provenance_index=decoded["provenance_index"], provenance_paths=decoded["provenance_paths"],
     )
     catalogue = map_catalogue.Catalogue.of_rooms({str(rid): {} for rid in decoded["room_ids"]}).godot({})
@@ -363,6 +364,7 @@ def _write_ways_state(layout_state, world, land, folder):
     import shutil
     import tempfile
     from unittest import mock
+    from bake.edge_land import side_way_pieces
     from bake.shared import code_ran, paths
     from bake.shared.store import Store
     from bake.ways import land_ways, wall_pieces, way_export
@@ -374,8 +376,9 @@ def _write_ways_state(layout_state, world, land, folder):
         try:
             land_ways.put(store, layout_state)
             with store.tx() as tx, mock.patch.object(code_ran.Kept, "settle", _unrecorded):
-                land_ways.decided(tx, land_ways.ways_on(tx, world, land, {}),
-                                  land_ways.sides_of(paths.read_json(edges_file)), say=quiet)
+                land_ways.decided(tx, land_ways.ways_on(tx, world, land, {}), say=quiet)
+                rows = way_records.sides(paths.read_json(edges_file))
+                side_way_pieces.put(tx, {key: side_way_pieces.row_of(row) for key, row in rows.items()})
             table_doc = pw.read_edges(edges_file)
             answers, _unseated, _unlaid = side_pieces.face_walls({}, [], way_records.sides(way_records.taken(store, "gates")),
                                                                  {e["key"]: e for e in table_doc["edges"]})
@@ -501,11 +504,11 @@ def bake_fixture(map_path, folder, edited=None, layers=None, land_dir=None, expl
         layer_stack = overlay_load.shipped()
     positions = {rid: tuple(rooms.rooms[rid]["coord"]) for rid in rooms.keys}
 
-    def run_pass(land_in, edge_table_gv, ends):
+    def run_pass(land_in, ends):
         pass_people = land_in.people if land_in is not None else {}
         pass_front = land_in.front if land_in is not None else {}
         state = layout_load.load(map_path, project, pass_people, bake_folder=land_in.folder if land_in is not None else "",
-                                 land=land_in, layers=layer_stack, edge_table=edge_table_gv)
+                                 land=land_in, layers=layer_stack)
         solve.place(state, land_in.surface if land_in is not None else None)
         readers = layout_emit.Readers(state.catalogue, state.overlay, state.layout)
         emit = layout_emit.Emit(state.catalogue, state.overlay, readers)
@@ -519,7 +522,7 @@ def bake_fixture(map_path, folder, edited=None, layers=None, land_dir=None, expl
                                                    ground_placed.Ground(), pass_front, ends))
         return made, transform_layout.baked(made)
 
-    made1, baked1 = run_pass(land_in1, None, ends_pass1)
+    made1, baked1 = run_pass(land_in1, ends_pass1)
     os.makedirs(folder, exist_ok=True)
     transform_layout.pack_state(baked1, os.path.join(folder, transform_layout.OUT))
     overlay_bake.write(made1.state.overlay, made1.state.catalogue, folder)
@@ -540,13 +543,9 @@ def bake_fixture(map_path, folder, edited=None, layers=None, land_dir=None, expl
     edge_out = per_room.run(step)
     transform_edges.checked(step, edge_out.pieces)
     edges_table = per_room.table_of(step, edge_out.pieces)
-    edges_text = edge_pieces.text(edges_table)
-    fixture_edges.write(edges_text, os.path.join(folder, transform_edges.FILE))
-    if on_land:
-        land_in2 = land_input.of_step("8s", selected_land, edges=edges_table, heights_on=story_on, people=people, front=front, shell=shell)
-        made2, baked2 = run_pass(land_in2, None, None)
-    else:
-        made2, baked2 = run_pass(None, gv.parse_json(edges_text), None)
+    fixture_edges.write(edge_pieces.text(edges_table), os.path.join(folder, transform_edges.FILE))
+    land_in2 = land_input.of_step("8s", selected_land, heights_on=story_on, people=people, front=front, shell=shell) if on_land else None
+    made2, baked2 = run_pass(land_in2, None)
     world2 = made2.stage_world()
     made2.readers.attach(world2)
     _write_ways_state(baked2, world2, ground, folder)

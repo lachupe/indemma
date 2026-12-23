@@ -13,7 +13,7 @@ static func terrain_of(catalogue: MapCatalogue, id: String, fallback: String = "
 	if catalogue.rock_floors.has(id):
 		return ROCK_FLOOR
 	var own: String = catalogue.field(id, "terrain", fallback)
-	if own != "INDOORS" and own != "SHALLOW":
+	if own != "INDOORS" and not own in Vocab.terrain("water"):
 		return own
 	var natural: String = natural_terrain(catalogue, id)
 	return own if natural.is_empty() else natural
@@ -43,8 +43,19 @@ static func table_terrain(catalogue: MapCatalogue, tables: Dictionary, id: Strin
 		found = str((tables["open"] as Dictionary).get(id, ""))
 	return found
 
+static func water_terrain(catalogue: MapCatalogue, id: String, fallback: String = "") -> String:
+	var own: String = catalogue.field(id, "terrain", fallback)
+	if not own in Vocab.terrain("water"):
+		return own
+	var natural: String = natural_terrain(catalogue, id)
+	return own if natural.is_empty() else natural
+
 static func natural_terrain(catalogue: MapCatalogue, id: String) -> String:
-	if catalogue == null or catalogue.laid_floors.has(id):
+	if catalogue == null:
+		return ""
+	if catalogue.dry_rooms.has(id) and catalogue.field(id, "terrain") in Vocab.terrain("water"):
+		return way_land(catalogue, id)
+	if catalogue.laid_floors.has(id):
 		return ""
 	var found: String = table_terrain(catalogue, table(catalogue), id)
 	if not found.is_empty() and catalogue.field(id, "terrain") == "INDOORS" and built_space(catalogue, id):

@@ -334,6 +334,7 @@ func check_vessels(map: MapCatalogue, overlay: MapOverlay) -> void:
 	var looks: Dictionary[String, Array] = vessel_looks(map)
 	check(looks.has("ship_deck") and looks.has("ferry_hull"), "The map has ships' decks and a ferry: %s" % looks)
 	for look: String in looks:
+		var bulwarks: int = 0
 		for id: String in looks[look]:
 			check(SkyRule.on(map, overlay).sky(id) == SkyRule.OPEN and not MapPresentation.is_indoor(map, overlay, id),
 				"The deck of %s lies under the open sky (%s)" % [id, SkyRule.on(map, overlay).sky(id)])
@@ -348,6 +349,7 @@ func check_vessels(map: MapCatalogue, overlay: MapOverlay) -> void:
 			for side: int in range(4):
 				var railed: bool = Grid.SIDES[side] in water and map.room_table.leads(id, Grid.SIDES[side]).is_empty()
 				var rail: Node3D = view.get_node_or_null("Bulwark_" + Grid.SIDES[side]) as Node3D
+				bulwarks += int(railed)
 				check((rail != null) == railed,
 					"%s has a bulwark on a water side no way leaves by, and nowhere else (%s, want %s)" % [id, Grid.SIDES[side], railed])
 				var end: float = (ObjectBridges.FERRY_LENGTH if look == "ferry_hull" else Grid.SIZE) / 2
@@ -355,6 +357,7 @@ func check_vessels(map: MapCatalogue, overlay: MapOverlay) -> void:
 					"%s's bulwark %s stands at its hull's end, %.2f off the middle (%s)" % [id, Grid.SIDES[side], end, rail.position if rail != null else null])
 				check(Grid.SIDES[side] in view.doors or str(view.boundary_styles[side]) == "none",
 					"%s has no wall on its %s side (%s)" % [id, Grid.SIDES[side], view.boundary_styles[side]])
+		check(bulwarks > 0 or look not in ["ship_deck", "ferry_hull"], "Some %s of %s has a water side with a bulwark" % [look, looks[look]])
 
 func ship_spaces(layout: MapLayout) -> Array[StringName]:
 	var found: Array[StringName] = []
@@ -368,13 +371,17 @@ func check_ships(map: MapCatalogue) -> void:
 	var layout: MapLayout = map.layout
 	var ships: Array[StringName] = ship_spaces(layout)
 	check(not ships.is_empty(), "The map has ships at their quays")
+	var off_deck: int = 0
 	for id: StringName in ships:
 		var deck_sea: float = SeaRead.sea_level(layout, id, 0)
 		check(not is_nan(deck_sea), "%s has its sea round the decks" % id)
 		for member: String in SpaceRead.members_of(layout, id):
-			var level: float = SeaRead.sea_level(layout, id, RectIndex.authored_cell(layout, member).z)
+			var storey: int = RectIndex.authored_cell(layout, member).z
+			off_deck += int(storey != 0)
+			var level: float = SeaRead.sea_level(layout, id, storey)
 			check(is_equal_approx(level, deck_sea), "%s in %s has the deck's sea round it: %.2f, the deck's %.2f" % [member, id, level, deck_sea])
 		await check_hull(map, id)
+	check(off_deck > 0, "Some ship has a room above or below its deck")
 
 func check_hull(map: MapCatalogue, id: StringName) -> void:
 	var record: Dictionary = map.layout.space(id)

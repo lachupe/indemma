@@ -10,7 +10,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT]
 from bake.layout_py import map_catalogue  # noqa: E402
 from bake.rooms import map_table  # noqa: E402
-from bake.shared import exit_rule, godot_bytes  # noqa: E402
+from bake.shared import exit_rule, game_file, godot_bytes  # noqa: E402
 
 FIXTURES = [os.path.join(ROOT, "tests", "fixtures", "parity", name) for name in ("map_seed", "exit_rule", "shared_cell")]
 REFUSED = os.path.join(ROOT, "tests", "fixtures", "parity", "map_table_refused")
@@ -70,19 +70,19 @@ class MapTable(unittest.TestCase):
             catalogue = map_catalogue.Catalogue(ROOT)
             catalogue.load_map(folder)
             map_table.export(folder, self.out, ROOT, say=lambda _line: None)
-            held, table = map_table.read_file(os.path.join(self.out, map_table.OUT))
+            held, table = game_file.read_file(os.path.join(self.out, map_table.OUT))
             self.assertEqual(list(table["ids"]), list(catalogue.rooms))
             for number, room in enumerate(catalogue.rooms.values()):
                 self.assertEqual(room_of(table, number), plain(room))
             self.assertEqual(len(held["markers"]), len(catalogue.markers))
-            self.assertEqual(map_table.read_file(folder + ".var"), [held, table],
+            self.assertEqual(game_file.read_file(folder + ".var"), [held, table],
                              "tests/room_table_parts_smoke.gd reads this file: python3 tests/test_map_table.py --write")
 
     def test_the_files_the_game_must_refuse_are_the_packers(self):
         for name, data in refused_files().items():
             kept, made = os.path.join(REFUSED, name + ".var"), os.path.join(self.out, name + ".var")
             godot_bytes.write_file(made, data)
-            self.assertEqual(map_table.read_file(kept), map_table.read_file(made),
+            self.assertEqual(game_file.read_file(kept), game_file.read_file(made),
                              "tests/room_table_parts_smoke.gd reads %s: python3 tests/test_map_table.py --write" % kept)
 
     def test_an_edit_of_the_seed_moves_the_hash_and_an_unchanged_seed_writes_nothing(self):

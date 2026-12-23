@@ -179,8 +179,8 @@ step() {
   local wall=$(( $(date +%s) - start ))
   times+=("[$tag] $title: $wall s")
   if (( code != 0 )); then
-    echo "    FAILED (exit $code after $wall s); the end of its log $work/$tag/step.log:" >&2
-    tail -n 25 "$work/$tag/step.log" 2>/dev/null | sed 's/^/      /' >&2
+    echo "    FAILED (exit $code after $wall s)" >&2
+    python3 -m bake.step_folders failure "$work/$tag/step.log" | sed 's/^/      /' >&2
     local refused; refused="$(tools/godot_slot.sh "--refusal=$start" 2>/dev/null)"
     [[ -z "$refused" ]] || { echo "release.sh: NO SLOT for step $tag: ${refused#*$'\t'}" >&2; exit 75; }
     exit 1
@@ -212,6 +212,8 @@ done < <(python3 -m bake.recipe inputs "--map=$map" "--work=$work")
 if (( verify )); then
   step 3y "verify of the doors: whom each hides from, before the land" python3 -m bake.tools.verify "$(in_of 3y)" --stage=rooms
 else skip 3y "verify of the doors" "--no-verify"; fi
+mapfile -t command < <(python3 -m bake.recipe heights "--map=$map" "--arda=$arda" "--out=$(out_of 5h)")
+step 5h "the heights of the rooms and the coarse land" "${command[@]}"
 bake_command 5 release-land "--out=$(out_of 5)"
 step 5 "the land, laid once, and the pieces later steps read of it" "${command[@]}"
 step 6e "edges on the land (the edge table's land-dependent sides answered)" python3 -m bake.edge_land.transform_edge_land "--map=$map" --stage=land --ingested
