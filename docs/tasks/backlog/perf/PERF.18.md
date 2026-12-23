@@ -13,10 +13,11 @@ fast_check: "the counter's smoke and shader_warmup_smoke (the fixer names the ne
 deep_check: "the warm-cache Bree tour on the test machine (the release check rule, item 5), then the laptop batch"
 landed: "33a40aa45e51 2026-12-23"
 implementers: ["6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "Shader", "Shaders track", "a0f3e61f-8aa3-52d3-afe6-f36ffda03312", "mume-14"]
-stage: "in-progress"
-branch: "perf/18-water-floor-split-1223"
+stage: "handed-over"
+branch: "perf/18-figure-kinds-1223@967807889829ae727362ff24438053489f06ecd0"
 worktree: "mume3d-water-split-18"
-assignment: {"session": "a0f3e61f-8aa3-52d3-afe6-f36ffda03312", "name": "Shader", "machine": "archalpha", "worktree": "mume3d-water-split-18", "branch": "perf/18-water-floor-split-1223", "started": "2026-12-23T16:45:09Z"}
+stage_note: "ready for the coordinator: gate 30 of 30, second cold every-place tour green (mobile)"
+assignment: {"session": "a0f3e61f-8aa3-52d3-afe6-f36ffda03312", "name": "Shader", "machine": "archalpha", "worktree": "mume3d-water-split-18", "branch": "perf/18-figure-kinds-1223@967807889829ae727362ff24438053489f06ecd0", "started": "2026-12-23T21:16:16Z"}
 ---
 
 # PERF.18 — shader compiles in play: close the warm-up's gaps
