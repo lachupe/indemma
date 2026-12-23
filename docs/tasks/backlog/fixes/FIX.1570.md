@@ -60,3 +60,7 @@ Found by FEAT.626: with 'SHADER ERROR: Redefinition of base' and 'Shader compila
 ## Validation
 
 Test only: shader_compile_smoke headless and @forward_plus, @mobile, @gl_compatibility; red on a broken include of a preloaded shader, green on the clean branch.
+
+## Note 2026-12-24
+
+Landed version checked by fix-1570-1595, whose own branch fix/1570-shader-test-1223 is dropped (same cure). On main 04aa0c590f with a redefinition of 'base' added to world_terrain_sampled_body.gdshaderinc (not committed) shader_compile_smoke fails headless, @forward_plus, @mobile and @gl_compatibility and names both shaders; each log has the error before the test's first line, the ticket's case. The test before 3ec99db683 says ok in all four on the same break. An #ifdef without #endif fails it headless too. Clean main 839bdf4484 passes all four on the rented machine: no broken shader there. Limits older than this fix: the headless run sees no GPU compile error, and the three drawn runs are capture tier, not in the landing gate.
