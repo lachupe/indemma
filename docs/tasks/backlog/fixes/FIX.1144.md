@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 verification: {"scenario": "space_dump.gd --all --overlay completes and names the moved rooms with --against"}
 topic_plan: "self"
 fast_check: "test_space_dump_overlay.py"
 deep_check: "tools/quick_gate.sh --landing"
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing"]
+stage: "in-progress"
+branch: "fix/1144-1578-tools-1223"
+worktree: "mume3d-bf-small"
+assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-small", "branch": "fix/1144-1578-tools-1223", "started": "2026-12-23T20:02:28Z"}
 ---
 
 # FIX.1144 — space_dump.gd --overlay fails on main: fixture bake failed, front stair records do not fit this map
