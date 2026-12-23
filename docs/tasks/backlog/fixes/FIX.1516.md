@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 verification: {"test": "tests/test_step_folders.py: a failed step with an early FAIL line has it in the runner's message"}
 topic_plan: "self"
 fast_check: "python3 -m unittest tests.test_step_folders"
 deep_check: "the next red package's land.log"
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing"]
+stage: "in-progress"
+branch: "fix/1558-1516-landing-1223"
+worktree: "mume3d-bf-land"
+assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-land", "branch": "fix/1558-1516-landing-1223", "started": "2026-12-23T16:17:42Z"}
 ---
 
 # FIX.1516 — A failed verify step shows only its last lines in the package log, so a second red is missed
