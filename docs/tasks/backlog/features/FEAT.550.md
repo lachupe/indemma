@@ -242,3 +242,7 @@ door.gate.open: keep door.stone: keep bed.indoors: keep bed.indoors.night: keep 
 ## Accepted, 2026-12-23
 
 The user, asked about the two recut sounds and the silent own lock: 'Land'. Both takes kept, the silence accepted for now.
+
+## Freesound previews allowed, 2026-12-23 (verbatim)
+
+Asked whether Freesound's preview files (CC0, no account) may be used: 'Yes whatever you need. Are you using the sound LLM model we had on arch? because disk free session just deleted it. If needed, install it on the remote rented machine', then: 'May be we should use it?' The model was Stable Audio Open; no sound in the game was made with it.
