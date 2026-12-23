@@ -102,9 +102,9 @@ func view_modes_under_the_deck(window: MapWindow) -> void:
 		regimes.append(window.view_regime())
 		check((window.view_regime() == ViewRegime.EYES) == eyes, "%s has its own view: %s" % [mode, window.view_regime()])
 		check(window.current == "t-R2" and drawn().has("t-B"), "%s: the body stays in the water and the deck over it is drawn" % mode)
-		check(deck_faded("t-B") == not eyes, "%s: the deck overhead is %s" % [mode, "solid" if eyes else "seen through"])
+		check(deck_faded("t-B") != eyes, "%s: the deck overhead is %s" % [mode, "solid" if eyes else "seen through"])
 		check(see_through_pieces("t-B").is_empty() == eyes, "%s: its pieces are drawn %s: %s" % [mode, "solid" if eyes else "seen through", see_through_pieces("t-B")])
-		check(window.wall_fade.over_rooms.has("t-B") == not eyes, "%s: the roofs and walls of the storey overhead follow it" % mode)
+		check(window.wall_fade.over_rooms.has("t-B") != eyes, "%s: the roofs and walls of the storey overhead follow it" % mode)
 	print("  regimes under the deck: %s" % [regimes])
 
 func see_through_pieces(id: String) -> Array[String]:
