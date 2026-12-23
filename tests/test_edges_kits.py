@@ -132,7 +132,7 @@ class OneWallASide(MadeUpKits):
         table = dict(KITS, places=places, kits=dict(KITS["kits"], white={"base": "worked", "files": {}, "rail": "vines"}))
         patch = dict({"masonry": "worked", "wall_kit": "hall"}, **({"side_kinds": hand} if hand else {}))
         step = world({"1": {}, "2": {}}, beside, terrain=terrain, said={"1": words})
-        with mock.patch.object(wall_kits, "table", lambda: table), mock.patch.object(step, "resolve", return_value=patch), \
+        with mock.patch.object(wall_kits, "table", return_value=table), mock.patch.object(step, "resolve", return_value=patch), \
                 mock.patch.object(kit_face, "available", return_value=True), \
                 mock.patch.object(kit_face.boundary, "boundary", return_value={"kind": "stone"}):
             got = kit_face.room_face(step, "1", SIDES.index(at), False)
@@ -153,6 +153,12 @@ class OneWallASide(MadeUpKits):
                 self.assertEqual(self.railed_side(said, {}, hand=hand, terrain=terrain), (kit_face.RAIL_LOW, "ivy"))
                 self.assertEqual(self.railed_side(said, {}, hand=hand, terrain=terrain, at="west"), (None, None))
         self.assertEqual(self.railed_side("A balcony over the falls.", {"": {"hall_roofed": "white"}}, hand=hand), (kit_face.RAIL_LOW, "ivy"))
+
+    def test_a_hands_low_parapet_is_the_low_wall_on_its_own_side_only(self):
+        hand = {"east": {"kind": "parapet", "height": "low"}}
+        self.assertEqual(self.railed_side("A quiet street.", {}, hand=hand), (kit_face.PARAPET_LOW, None))
+        self.assertEqual(self.railed_side("A quiet street.", {}, hand=hand, at="west"), (None, None))
+        self.assertEqual(self.railed_side("A quiet street.", {}, hand={"east": {"kind": "parapet"}}), (None, None))
 
     def test_a_roofed_face_reads_another_owners_kit_as_its_own_place_wears_it(self):
         for places, wanted in (({"hall_roofed": "white"}, "white"), ({}, "hall_roofed")):

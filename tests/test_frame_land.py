@@ -834,6 +834,20 @@ class StatedCoast(Rules, unittest.TestCase):
         self.assertGreater(float(steep.height[dry].min()), float(self.land.height[dry].min()) + 0.3)
 
 
+class FrontWaterShore(unittest.TestCase):
+    def test_a_fronts_water_leaves_its_side_whole_and_narrows_on_a_wandering_shore(self):
+        px = py = np.arange(-2.0, 9.0, 0.125)
+        gx, gy = np.meshgrid(px, py)
+        rect = (0.0, 0.0, 1.0, 1.0)
+        nothing = np.zeros(gx.shape, bool)
+        sea = fc.sea_reach({"gulf": [[50.0, 50.0, 1.0], [51.0, 50.0, 1.0]]}, {"r": rect}, {"r": ["east"]}, [], [],
+                           np.ones(gx.shape, bool), nothing, px, py)
+        past, along = fc.beyond_side(rect, "east", gx, gy)
+        self.assertTrue(sea[(past > 0.0) & (past <= fc.FRONT_STRAIGHT) & (along <= 0.0)].all())
+        widths = sea[:, (px > rect[2] + fc.WATERFRONT - 1.0) & (px <= rect[2] + fc.WATERFRONT)].sum(axis=0) * 0.125
+        self.assertLess(float(widths.mean()), rect[3] - rect[1])
+
+
 class CoastFile(unittest.TestCase):
     """frame_coast.read(): the hand's file is refused where a statement is broken, and every space it states a coast for is a space with a
     gulf."""
@@ -968,14 +982,14 @@ class CourseGround(unittest.TestCase):
     """The ground between the outermost rooms or homes and a stated ring course belongs to the town: level, open, dry, grass and
     rubble (the user's plan, 23 Dec 2026); before, the land past the rooms' spread fell to the frame's base as a hole."""
 
-    COURSE = {"parts": [{"kind": "stone", "points": [[-0.5, -0.5], [0.5, -0.5], [0.5, 0.5], [-0.5, 0.5], [-0.5, -0.5]],  # noqa: RUF012
+    COURSE = {"parts": [{"kind": "stone", "points": [[-0.5, -0.5], [-0.5, 0.5], [0.5, 0.5], [0.5, -0.5], [-0.5, -0.5]],  # noqa: RUF012
                          "reason": "quoted from the rooms"}]}
 
     def test_the_course_interior_is_level_open_grass_and_rubble_not_the_low_base(self):
         from bake.shared import cover_codecs as cc
         rows = {"a": row(0, 0, 0, sky="open", terrain="CITY", w=0.5, h=0.5),
                 "b": row(5, 5, -2, sky="roofed", terrain="CITY")}
-        land = fl.make(rows, town_course=self.COURSE)
+        land = fl.make(rows, town_courses=[self.COURSE])
         self.assertLess(land.base, -5.0)
         px, py = fl.point_axes(land.west, land.north, land.wide, land.deep)
         ix, iy = int(np.argmin(abs(px - 0.8))), int(np.argmin(abs(py - 0.8)))
@@ -993,10 +1007,10 @@ class CourseGround(unittest.TestCase):
         self.assertLess(float(land.height[oy, ox]), -5.0)
 
     def test_the_wall_band_is_level_and_a_short_bank_falls_to_the_land_outside(self):
-        course = {"parts": [{"kind": "stone", "points": [[-2.5, -2.5], [2.5, -2.5], [2.5, 2.5], [-2.5, 2.5], [-2.5, -2.5]],
+        course = {"parts": [{"kind": "stone", "points": [[-2.5, -2.5], [-2.5, 2.5], [2.5, 2.5], [2.5, -2.5], [-2.5, -2.5]],
                              "reason": "quoted"}]}
         rows = {"a": row(0, 0, 0, sky="open", terrain="CITY"), "low": row(6, 6, -2, sky="roofed", terrain="CITY")}
-        land = fl.make(rows, town_course=course)
+        land = fl.make(rows, town_courses=[course])
         px, py = fl.point_axes(land.west, land.north, land.wide, land.deep)
 
         def at(x, y):
@@ -1011,12 +1025,12 @@ class CourseGround(unittest.TestCase):
         self.assertLess(far, -1.0)
 
     def test_the_ground_under_a_palisade_is_level_on_both_its_sides_in_the_space_beyond(self):
-        logs = {"kind": "palisade", "points": [[-2.5, 2.5], [-2.5, -2.5]], "assembly": "log-gate", "beyond": "space:ruins", "reason": "quoted"}
-        course = {"parts": [{"kind": "stone", "points": [[-2.5, -2.5], [2.5, -2.5], [2.5, 2.5], [-2.5, 2.5]], "reason": "quoted"}, logs]}
+        logs = {"kind": "palisade", "points": [[-2.5, -2.5], [-2.5, 2.5]], "assembly": "log-gate", "beyond": "space:ruins", "reason": "quoted"}
+        course = {"parts": [{"kind": "stone", "points": [[-2.5, 2.5], [2.5, 2.5], [2.5, -2.5], [-2.5, -2.5]], "reason": "quoted"}, logs]}
         rows = {"road": row(-3, 0, 0, sky="open", terrain="ROAD"), "low": row(-9, 6, -2, sky="roofed", terrain="CITY")}
         rows["road"][:2] = [-3.5, -0.5]
         table = {"frames": {"space:ruins": {"rooms": rows}, "space:third": {"rooms": dict(rows)}}, "edges": []}
-        laid = fl.make_all(table, {}, courses={"space:town": course}, ways={})
+        laid = fl.make_all(table, {}, courses={"space:town": [course]}, ways={})
         level = float(np.float32(surface_rank.offset("frame_land")))
 
         def at(land, x, y):
@@ -1028,16 +1042,51 @@ class CourseGround(unittest.TestCase):
         self.assertLess(at(laid["space:ruins"], -0.6, -1.9), -1.0)
         self.assertLess(at(laid["space:third"], -1.7, -1.9), -1.0, "a space the course does not name keeps its land")
 
+    def test_an_open_course_levels_the_strip_under_its_wall_and_no_ground_of_the_town(self):
+        rows = {"a": row(0, 0, 0, sky="open", terrain="CITY"), "low": row(6, 6, -2, sky="roofed", terrain="CITY")}
+        shut = {"parts": [{"kind": "stone", "points": [[-0.5, -4.5], [-0.5, 0.5], [5.5, 0.5], [5.5, -4.5], [-0.5, -4.5]], "reason": "quoted"}]}
+        open_ = {"open": True, "parts": [{"kind": "stone", "points": shut["parts"][0]["points"][:3], "reason": "quoted"}]}
+        bare, closed, opened = (fl.make(rows, town_courses=courses) for courses in ((), [shut], [open_]))
+        level = float(np.float32(surface_rank.offset("frame_land")))
+
+        def at(land, x, y):
+            px, py = fl.point_axes(land.west, land.north, land.wide, land.deep)
+            return float(land.height[int(np.argmin(abs(py - y))), int(np.argmin(abs(px - x)))])
+        for x, y in ((-0.05, -2.0), (3.0, 1.05), (3.0, 0.7)):
+            self.assertEqual((at(closed, x, y), at(opened, x, y)), (level, level), "the ground under the wall falls away at %s,%s" % (x, y))
+        self.assertEqual(at(closed, 3.0, -2.0), level)
+        self.assertLess(at(opened, 3.0, -2.0), -1.0, "an open course flattens the ground it does not enclose")
+        self.assertAlmostEqual(at(opened, 3.0, -2.0), at(bare, 3.0, -2.0), delta=0.5)
+
+    def test_a_way_through_a_ring_gate_wears_the_rooms_ground_under_the_arch(self):
+        from bake.inputs import gate_assembly
+        from bake.shared import cover_codecs as cc
+        corners = [[-0.5, -0.5], [-0.5, 0.5], [0.5, 0.5], [0.5, -0.5], [-0.5, -0.5]]
+        course = {"parts": [{"kind": "stone", "points": corners[:3], "reason": "quoted"},
+                            {"kind": "palisade", "points": corners[2:4], "assembly": "log-gate", "reason": "quoted"},
+                            {"kind": "stone", "points": corners[3:], "reason": "quoted"}]}
+        rows = {"a": row(0, 0, 0, sky="open", terrain="CITY"), "b": row(5, 5, -2, sky="roofed", terrain="CITY")}
+        with mock.patch.object(gate_assembly, "read", return_value={"log-gate": SimpleNamespace(width=8.0)}):
+            barred, through = (fl.make(rows, ways=ways, town_courses=[course]) for ways in ((), [("a", "east")]))
+        px, py = fl.point_axes(through.west, through.north, through.wide, through.deep)
+        street = through.cover[int(np.argmin(abs(py - 0.5))), int(np.argmin(abs(px - 0.5)))]
+        arch = (int(np.argmin(abs(py - 0.5))), int(np.argmin(abs(px - (1.0 + 0.5 / fl.PER)))))
+        self.assertEqual(int(through.cover[arch]), int(street))
+        self.assertNotEqual(int(barred.cover[arch]), int(street))
+        changed = np.argwhere(through.cover != barred.cover)
+        self.assertTrue(all(1.0 < px[i] < 1.0 + 1.0 / fl.PER and abs(py[j] - 0.5) <= 0.25 for j, i in changed))
+        self.assertEqual(int(street), cc.LAYERS.index("gravel"))
+
     RISE = 40.0
 
     def cliffed(self, shelled=None, more=None):
         course = {"parts": [
-            {"kind": "stone", "points": [[-2.5, -2.5], [2.5, -2.5], [2.5, 2.5], [-2.5, 2.5]], "reason": "quoted"},
-            {"kind": "open", "points": [[-2.5, 2.5], [-2.5, -2.5]], "reason": "quoted", "rise": self.RISE}]}
+            {"kind": "stone", "points": [[-2.5, 2.5], [2.5, 2.5], [2.5, -2.5], [-2.5, -2.5]], "reason": "quoted"},
+            {"kind": "open", "points": [[-2.5, -2.5], [-2.5, 2.5]], "reason": "quoted", "rise": self.RISE}]}
         rows = {"a": row(-1, 0, 0, sky="open", terrain="CITY"), "b": row(1, 1, 0, sky="open", terrain="CITY"),
                 "u": row(-2, 1, 1, floor=0.0, sky="underground", terrain="INDOORS"), "low": row(6, 6, -2, sky="roofed", terrain="CITY")}
         rows.update(more or {})
-        land = fl.make(rows, town_course=course, shelled=shelled)
+        land = fl.make(rows, town_courses=[course], shelled=shelled)
         return rows, land, *fl.point_axes(land.west, land.north, land.wide, land.deep)
 
     def test_a_cliff_stands_along_the_whole_open_side_and_over_a_cave_the_shell_draws(self):
@@ -1093,12 +1142,12 @@ class CourseGround(unittest.TestCase):
 
     def test_rock_and_shell_cells_inside_the_course_stay_and_an_open_side_keeps_its_cliff(self):
         stone = {"parts": [
-            {"kind": "stone", "points": [[-2.5, -2.5], [2.5, -2.5], [2.5, 2.5], [-2.5, 2.5]], "reason": "quoted"},
-            {"kind": "open", "points": [[-2.5, 2.5], [-2.5, -2.5]], "reason": "quoted"}]}
+            {"kind": "stone", "points": [[-2.5, 2.5], [2.5, 2.5], [2.5, -2.5], [-2.5, -2.5]], "reason": "quoted"},
+            {"kind": "open", "points": [[-2.5, -2.5], [-2.5, 2.5]], "reason": "quoted"}]}
         rows = {"a": row(2, 0, 0, sky="open", terrain="CITY"), "u": row(0, 0, 0, sky="underground", terrain="INDOORS"),
                 "low": row(6, 6, -2, sky="roofed", terrain="CITY")}
         for shelled, kind in ((None, fl.ROCK), ({"u"}, fl.SHELL)):
-            plain, land = fl.make(rows, shelled=shelled), fl.make(rows, town_course=stone, shelled=shelled)
+            plain, land = fl.make(rows, shelled=shelled), fl.make(rows, town_courses=[stone], shelled=shelled)
             px, py = fl.point_axes(land.west, land.north, land.wide, land.deep)
             ix, iy = int(np.argmin(abs(px - 0.44))), int(np.argmin(abs(py - 0.44)))
             pxs, pys = fl.point_axes(plain.west, plain.north, plain.wide, plain.deep)
@@ -1106,7 +1155,7 @@ class CourseGround(unittest.TestCase):
             self.assertEqual(int(land.kind[iy, ix]), kind)
             self.assertEqual(int(plain.kind[jy, jx]), kind)
             self.assertAlmostEqual(float(land.height[iy, ix]), float(plain.height[jy, jx]), delta=0.02)
-        land = fl.make(rows, town_course=stone)
+        land = fl.make(rows, town_courses=[stone])
         px, py = fl.point_axes(land.west, land.north, land.wide, land.deep)
         ix_in, ix_out, iy = int(np.argmin(abs(px + 1.8))), int(np.argmin(abs(px + 2.3))), int(np.argmin(abs(py - 0.0)))
         self.assertGreaterEqual(float(land.height[iy, ix_in] - land.height[iy, ix_out]), fl.FACE_DROP)

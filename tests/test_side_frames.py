@@ -20,7 +20,7 @@ from bake.side_pieces import side_compose as sc
 from bake.side_pieces import side_frames as sf
 from bake.side_pieces import side_kits as sk
 from bake.side_pieces import side_pieces as sp
-from bake.inputs import spaces
+from bake.inputs import gate_assembly, spaces
 from bake.side_pieces.support import SLACK
 from tests import way_windows  # noqa: E402,F401  (FIX.793 S3: the fixtures state their windows)
 from tests import test_side_kits as tk
@@ -1127,6 +1127,25 @@ class LongWays(unittest.TestCase):
         self.assertEqual(way["doorway"], doorway)
         self.assertNotIn("doorway", sc.void_way({k: v for k, v in e.items() if k != "doorway"}))
         self.assertEqual(sc.void_way(dict(e, exit_a=False))["kind"], "void")          # a void with no exit stays the face's closure
+
+
+class RailsOnACourseWall(unittest.TestCase):
+    def test_only_an_upper_storeys_rail_below_the_top_of_a_walkless_wall_is_not_laid(self):
+        table, facts = frame_table(n=2, storeys=(0, 1, 2))
+        for e in table["edges"]:
+            e["kit_a"] = dict(tk.stone("building", "dwarven"), low=1.6)
+        world = pw.make_world(facts)
+        world["ring_courses"] = {FRAME: [{"open": True, "parts": [{"kind": "stone", "points": [[99.5, 50.5], [101.5, 50.5]], "reason": "the city wall",
+                                                                    "assembly": "harlond"}]}]}
+        world["gate_assemblies"] = gate_assembly.read(sk.box)
+        framed = sf.lay_frames(world, table)
+        self.assertEqual(sf.failures(framed), [])
+        pieces, held = kit_pieces(framed), {k: v for f in framed for k, v in f["result"]["held"].items()}
+        for key in ("s1r0:north|", "s1r1:north|"):
+            self.assertNotIn(key, pieces)
+            self.assertEqual(held[key], sf.COURSE_WALL)
+        for key in ("s1r0:south|", "s1r1:south|", "s0r0:north|", "s0r0:south|", "s2r0:north|", "s2r1:north|"):
+            self.assertIn(key, pieces)
 
 
 class RingsAndTrees(unittest.TestCase):

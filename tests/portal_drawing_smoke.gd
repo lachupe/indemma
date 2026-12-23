@@ -43,11 +43,16 @@ func run() -> void:
 	var gated := LocalSpaceRoot.new()
 	holder.add_child(gated)
 	var records := WayRecords.new()
-	records.side_rows = {"11:south|3:north": {"key": "11:south|3:north", "leaf": {"kind": "palisade_gate", "hung": {"path": "res://gate.glb"}},
+	records.side_rows = {"11:south|3:north": {"key": "11:south|3:north", "leaf": {"kind": "palisade_gate", "hung": {"path": "res://gate.glb", "stands": {"b": {"out": 0.5, "foot": 0.0, "turned": true}}}},
 		"faces": {"a": {"room": "11", "dir": "south"}, "b": {"room": "3", "dir": "north"}}}}
 	map.set_meta(WayRecords.HELD, records)
 	gated.configure_portal(map, MapOverlay.new(), side, null, Vector3i.ZERO)
 	check(gated.icon == null, "Where the way hangs its own gate no marker or model stands in its opening")
+	var outside := LocalSpaceRoot.new()
+	holder.add_child(outside)
+	records.side_rows["11:south|3:north"]["leaf"]["hung"]["stands"] = {"a": {"out": 0.5, "foot": 0.0, "turned": false}}
+	outside.configure_portal(map, MapOverlay.new(), side, null, Vector3i.ZERO)
+	check(outside.icon != null, "Where only the town's face of the way hangs a gate the model outside stands")
 	map.remove_meta(WayRecords.HELD)
 	var field := MapCatalogue.new()
 	room(field, "1", Vector3i(0, 0, 0), "FIELD", {"east": "2"})

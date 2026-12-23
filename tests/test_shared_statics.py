@@ -27,6 +27,16 @@ class SharedRunnerStatics(unittest.TestCase):
                     missing.append(f"{path}: no static var {name}")
         self.assertEqual(missing, [])
 
+    def test_every_way_rules_static_is_put_back(self):
+        script = "tools/found_gd/ways/way_rules.gd"
+        text = (ROOT / "tests/shared_runner.gd").read_text(encoding="utf-8")
+        entry = re.search(rf'"res://{re.escape(script)}":\s*\[([^\]]*)\]', text)
+        listed = set(re.findall(r'"(\w+)"', entry.group(1))) if entry else set()
+        source = (ROOT / script).read_text(encoding="utf-8")
+        declared = set(re.findall(r"^(?:@\w+\s+)*static var (\w+)", source, re.M))
+        self.assertTrue(declared)
+        self.assertEqual(sorted(declared - listed), [], f"static vars of {script} missing from STATICS")
+
 
 if __name__ == "__main__":
     unittest.main()

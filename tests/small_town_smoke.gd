@@ -49,6 +49,9 @@ func every_plot_stands(map: MapCatalogue) -> void:
 	print("plot houses: %d, refused: %d" % [plots.size(), refused.size()])
 	check(not plots.is_empty() or not BakedEdges.plans_plots(map), "a world whose bake plans plot houses has some")
 	check(refused.is_empty(), "every house the bake plans on its plot stands: refused %s" % [refused])
+	var plans := HouseKitCrown.wall_plans(map)
+	var left := BuildingIndex.refused(map, plans, BuildingIndex.in_use(map))
+	check(left.is_empty(), "every planned house stands, one on more than one cell too: refused %s" % [left])
 
 func town_rules(map: MapCatalogue, row: Dictionary) -> void:
 	var name := TypedRead.text(row, "id")

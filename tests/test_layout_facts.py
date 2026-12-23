@@ -2,6 +2,7 @@ import os
 import sys
 import unittest
 from types import SimpleNamespace
+from typing import ClassVar
 from unittest import mock
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -59,7 +60,7 @@ def facts(rooms, regions, region, indoor=()):
 
 
 class ALegendsHomeInAPlace(unittest.TestCase):
-    TABLE = {"schema": 1, "roofed": {"elven": "elven_house"}, "places": {"space:town": {"elven_house": "white"}},
+    TABLE: ClassVar[dict] = {"schema": 1, "roofed": {"elven": "elven_house"}, "places": {"space:town": {"elven_house": "white"}},
              "kits": {"elven": {"base": "worked"}, "elven_house": {"base": "worked"}, "white": {"base": "worked"}}}
 
     def kit(self, patch, around, hand=None):
@@ -73,7 +74,7 @@ class ALegendsHomeInAPlace(unittest.TestCase):
                                 layout=SimpleNamespace(spaces_round=lambda rid: ["space:home", *around], house=lambda rid: [rid],
                                                        space_of=lambda rid: "space:home", space_walls=lambda rid: ""))
         f = SimpleNamespace(w=world, layout=SimpleNamespace(rooms={}), catalogue=SimpleNamespace(rooms={"in": {}, "street": {}}))
-        with mock.patch.object(wall_kits, "table", lambda: self.TABLE), \
+        with mock.patch.object(wall_kits, "table", return_value=self.TABLE), \
                 mock.patch.object(layout_facts.space_schema, "front_into", return_value="in"), \
                 mock.patch.object(layout_facts.space_schema, "front_room", return_value="street"), \
                 mock.patch.object(layout_facts.ml, "terrain_of", return_value="INDOORS"), \

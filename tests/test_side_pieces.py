@@ -7,6 +7,7 @@ import math
 import random
 import statistics
 import unittest
+from itertools import pairwise
 from unittest import mock
 
 import numpy as np
@@ -1204,10 +1205,10 @@ class SecondLook(unittest.TestCase):
             ps = sorted(result["pieces"][key], key=lambda p: p.u)
             self.assertAlmostEqual(ps[0].u - ps[0].wr, 0.0, delta=0.05)
             self.assertAlmostEqual(ps[-1].u + ps[-1].wr, result["geos"][key].L, delta=0.05)
-            for a, b in zip(ps, ps[1:]):
+            for a, b in pairwise(ps):
                 self.assertAlmostEqual(a.u + a.wr, b.u - b.wr, delta=0.05)
             for p in ps:
-                xs, ys = zip(*(result["geos"][key].xy(p.u + s * p.wr, 0.0) for s in (-1.0, 0.0, 1.0)))
+                xs, ys = zip(*(result["geos"][key].xy(p.u + s * p.wr, 0.0) for s in (-1.0, 0.0, 1.0)), strict=True)
                 level = ground.at(np.array(xs), np.array(ys))
                 self.assertLessEqual(p.z, float(level.min()) + 0.05, "it hangs over the ground")
 

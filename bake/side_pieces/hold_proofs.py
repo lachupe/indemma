@@ -10,7 +10,7 @@ TOWN_OPEN = side_houses.OPEN
 SPANS, MODEL, TWIN, COVERED, WAY, OPEN_BY, OPEN_GROUND, DRAWER = "spans", "model", "twin", "covered", "way", "open_by", "open_ground", "drawer"
 HOLD_PROOFS = {"icon": SPANS, "gem": SPANS, "mouth": SPANS, "model": MODEL, "twin": TWIN, "stretch": COVERED,
                "open": WAY, "knob": WAY, "aloft": WAY, "ring": WAY, "over_wall": WAY, "small_room": WAY,
-               "unstated": OPEN_BY, "sea_cliff": OPEN_BY, "fall_air": OPEN_BY, "drop": OPEN_BY, "gate_tower": OPEN_BY,
+               "unstated": OPEN_BY, "sea_cliff": OPEN_BY, "fall_air": OPEN_BY, "drop": OPEN_BY, "gate_tower": OPEN_BY, "course_wall": OPEN_BY,
                TOWN_OPEN: OPEN_GROUND,
                "bridge": SPANS, "miniature": DRAWER}
 HOLD_TICKETS = {}

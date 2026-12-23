@@ -70,7 +70,7 @@ func parts() -> Dictionary[String, bool]:
 	var rooms: bool = goto and not window.building() and window.plans.pending() == 0 \
 		and window.view_of(room) != null and (window.mobs == null or window.mobs.waiting() == 0)
 	var tiles: bool = window.warmer.busy() == 0 and window.barrier_preload.done and land_idle()
-	var shaders: bool = app.startup_watch.warmup.stage == ShaderWarmup.Stage.OFF and land_warmed()
+	var shaders: bool = app.startup_watch.warmup.stage == ShaderWarmup.Stage.OFF and land_warmed() and features_idle()
 	return {"goto_done": goto, "rooms_ready": rooms, "tiles_idle": tiles, "shaders_ready": shaders, "camera_settled": camera_settled(),
 		"ui_settled": ui_frames >= 1}
 
@@ -87,6 +87,16 @@ func land_warmed() -> bool:
 	var bake: Node = app.world_terrain.land_bake
 	return bake == null or bool(bake.call("warmed"))
 
+func features_idle() -> bool:
+	return not app.lighting.feature_warm.running() and held_choices().is_empty()
+
+func held_choices() -> PackedStringArray:
+	var held: PackedStringArray = []
+	for key: String in FeatureGroups.CHOICES:
+		if GraphicsSettings.is_held(key):
+			held.append(key)
+	return held
+
 ## The counts of work still waiting, by part: what a timeout names, and what the watchdog watches move.
 func work() -> Dictionary:
 	var window: MapWindow = app.window
@@ -97,6 +107,7 @@ func work() -> Dictionary:
 		"mobs": window.mobs.waiting() if window.mobs != null else 0, "kits": window.warmer.busy(),
 		"barriers": not window.barrier_preload.done, "land": not land_idle(),
 		"warmup": ShaderWarmup.STAGE_NAMES.get(app.startup_watch.warmup.stage, ""),
+		"feature_warm": app.lighting.feature_warm.groups(), "held": held_choices(),
 		"camera": not (app.first_person or app.rig.at_rest()), "exit_lines": not window.exit_lines.at_rest(),
 		"land_cut": not app.camera_controller.land_cut_at_rest()}
 

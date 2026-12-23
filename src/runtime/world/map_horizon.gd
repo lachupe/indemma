@@ -7,7 +7,7 @@ var transforms: Array[Transform3D] = []
 var hidden_ids: Dictionary[String, bool] = {}
 var level: int = 0
 var frame: StringName = MapLayout.WORLD
-var tiles := MultiMeshInstance3D.new()
+var tiles: MultiMeshInstance3D = DrawReach.batch(null, 1.0)
 var tile_indices: Dictionary[StringName, PackedInt32Array] = {}
 var tile_transforms: Array[Transform3D] = []
 var hidden_tiles: Dictionary[StringName, bool] = {}
@@ -36,8 +36,8 @@ var last_snapshot_us: int = 0
 var _kept_spaces: Dictionary[String, Dictionary] = {}
 var _level_rooms_version: int = -1
 
-var ground_below := MultiMeshInstance3D.new()
-var ground_tiles := MultiMeshInstance3D.new()
+var ground_below: MultiMeshInstance3D = DrawReach.batch(null, 1.0)
+var ground_tiles: MultiMeshInstance3D = DrawReach.batch(null, 1.0)
 
 var land_over: bool = false
 var detail_revision: int = 0
@@ -337,8 +337,7 @@ func start_rooms(job: Dictionary) -> void:
 	job["maximum"] = -Vector3.INF
 
 static func warm_drawn() -> Array[Dictionary]:
-	var piece := MultiMeshInstance3D.new()
-	piece.multimesh = new_batch(1)
+	var piece: MultiMeshInstance3D = DrawReach.batch(new_batch(1), 1.0)
 	piece.material_override = MaterialLibrary.shaded(SHADER)
 	return [{"piece": piece}]
 

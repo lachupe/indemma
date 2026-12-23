@@ -6,14 +6,16 @@ import os
 from bake.shared import exit_rule, vocab
 from bake.shared.common import PROJECT
 from bake.edges import hand_entrances
+from bake.inputs import hand_layers, ring_course
 from bake.room_rules.room_facts import presentation as p
 from bake.room_rules.room_facts import reads, words
 from bake.room_rules.room_facts.catalogue import OPPOSITE, SIDES
 from bake.room_rules.room_facts.layout import WORLD
 from bake.room_rules.room_facts.world import kind_of, side_of
-from bake.room_rules.side_records import boundary, door_models as house_models
+from bake.room_rules.side_records import boundary, door_models as house_models, geometry
 from bake.shared import code_ran
 
+CITY_PIECES = ("town", "village")
 DOORWAY_KINDS = ("archway", "portcullis")
 DOOR_MODELS = "data/door_models.json"
 DOOR_READS = "data/door_reads.json"
@@ -109,6 +111,36 @@ def hand_open(step, rid, side):
         return True
     return other in step.catalogue.rooms and other != rid and step.layout.frame_of(other) == step.layout.frame_of(rid) \
         and hand_opened(step, other, (side + 2) % 4, rid)
+
+
+def course_gate(step, rid, direction):
+    layout = step.layout
+    space = layout.frame_of(rid)
+    if direction not in SIDES or space == WORLD or layout.storey_of(rid) != 0:
+        return ""
+    reads.touch(reads.room_token("space", space))
+    town = (hand_layers.read("layout").get("spaces") or {}).get(space) or {}
+    return ring_course.assembly_at(town.get("ring_course") or (), geometry.piece_rect(layout, rid), direction)
+
+
+def into_city(edge):
+    portal = edge.get("portal") or {}
+    return str(portal.get("piece", portal.get("icon", ""))) in CITY_PIECES
+
+
+def town_gate(step, edge):
+    shown = str((edge.get("portal") or {}).get("face", ""))
+    if not into_city(edge) or shown not in ("a", "b"):
+        return ""
+    town = "b" if shown == "a" else "a"
+    return town if edge.get(town) and course_gate(step, edge[town], edge["dir_" + town]) else ""
+
+
+def leafless(step, edge, face):
+    rid, direction = edge.get(face), edge.get("dir_" + face)
+    if not rid or direction not in SIDES:
+        return False
+    return hand_open(step, rid, SIDES.index(direction)) or town_gate(step, edge) not in ("", face)
 
 
 def hand_open_through(step, faces):
@@ -555,7 +587,8 @@ class Doors:
             wall = look_rules.wall_look(step.resolve(far).get("materials"))
         beside = step.layout.beside(rid, side)
         named = str(held.get("named", ""))
-        portal = edge["portal"] if edge is not None else {}
+        town = town_gate(step, edge) if edge is not None else ""
+        own_gate = town != "" and rid == edge[town]
         reading = next((row for row in self.door_words(rid, direction, far) if str(row.get("kind", "")) in door_look.KIND_FAMILIES), {})
         kit = kit_face.of(step, rid, side)
         built = kit or (kit_face.of(step, far, SIDES.index(OPPOSITE[direction])) if far in step.catalogue.rooms else {})
@@ -565,7 +598,7 @@ class Doors:
                 "plug": boundary.boulder_door(step, rid, side, beside), "log_big": log_big(step, rid, beside),
                 "faces": door_faces(step, rid, side, named), "model": door_model(named), "reading": reading,
                 "words": self.door_words(rid, direction, far), "far_door": self.plain_door(far, OPPOSITE[direction], rid), "seen_gate": seen_gate(step.resolve(rid), side),
-                "city_gate": str(portal.get("piece", portal.get("icon", ""))) in door_look.CITY_PIECES,
+                "city_gate": edge is not None and into_city(edge) and not own_gate, "own_gate": own_gate,
                 "hand_open": hand_open(step, rid, side),
                 "stated_open": bool(held.get("secret", False)) and str((step.resolve(rid).get("boundaries") or {}).get(direction, "")) == "none"}
 
@@ -605,9 +638,8 @@ class Doors:
         if not edge["door"] or edge["passage"] == "vertical":
             return edge["door"]
         face_b = str(edge["door"].get("face", "a")) != "a"
-        faces = ((edge["a"], edge["dir_a"]), (edge["b"], edge["dir_b"]))
-        opened = [bool(rid) and direction in SIDES and hand_open(self.step, rid, SIDES.index(direction)) for rid, direction in faces]
-        if opened[face_b] and faces[not face_b][0] and not opened[not face_b]:
+        opened = [leafless(self.step, edge, f) for f in ("a", "b")]
+        if opened[face_b] and edge["a" if face_b else "b"] and not opened[not face_b]:
             face_b = not face_b
         chosen, other = ("b", "a") if face_b else ("a", "b")
         both = edge["discovery"].get("secret_a", False) and edge["discovery"].get("secret_b", False)

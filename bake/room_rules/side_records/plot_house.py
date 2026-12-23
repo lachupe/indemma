@@ -208,17 +208,13 @@ def fronts_of(w, rooms, kind, ways):
 
 
 def legend_record(w, frame):
-    from bake.layout_py import space_schema
     if not frame or frame == WORLD or not hasattr(w.layout, "space"):
         return {}
     record = w.layout.space(frame)
-    return record if record and space_schema.legend_house(record) else {}
+    return record if record and record.get("legend_house") else {}
 
 
 def record_front(record):
-    from bake.layout_py import space_schema
-    if isinstance(record.get("front"), dict):
-        return space_schema.front_into(record), space_schema.front_room(record)
     return str(record.get("front_to", "")), str(record.get("front", ""))
 
 

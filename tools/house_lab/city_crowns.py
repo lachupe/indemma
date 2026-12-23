@@ -243,15 +243,15 @@ def _wall_placements(
     return out
 
 
-def _ring_runs(cells: list[tuple[int, int]], course: dict | None) -> dict[str, tuple[tuple[float, float], ...]]:
+def _ring_runs(cells: list[tuple[int, int]], courses: list[dict]) -> dict[str, tuple[tuple[float, float], ...]]:
     west, east = min(cell[0] for cell in cells) - 0.5, max(cell[0] for cell in cells) + 0.5
     south, north = min(cell[1] for cell in cells) - 0.5, max(cell[1] for cell in cells) + 0.5
     found: dict[str, list[tuple[float, float]]] = {}
-    for segment in ring_course.wall_segments(course or {}):
+    for segment in (s for course in courses for s in ring_course.wall_segments(course)):
         a, b = segment["a"], segment["b"]
         if segment["kind"] != "stone" or abs(a[1] - b[1]) > ring_course.AXIS_EPS:
             continue
-        out = ring_course.outward(course, a, b)
+        out = ring_course.outward(a, b)
         for side, line in (("north", north), ("south", south)):
             lo, hi = max(west, min(a[0], b[0])), min(east, max(a[0], b[0]))
             if abs(a[1] - line) <= ring_course.AXIS_EPS and out[1] * DIR_DELTA[side][1] > 0 and hi - lo > ring_course.AXIS_EPS:
@@ -914,7 +914,7 @@ def build_fornost_crowns() -> dict:
     rooms = _load_rooms()
     _made, world = laid_town.laid()
     frooms, components = _collect_components(ed, rooms, FORNOST, whole_cells=True)
-    course = ring_course.read(OVERLAYS).get(FORNOST)
+    courses = ring_course.read(OVERLAYS).get(FORNOST, [])
     crowns = {}
     for comp in components:
         bodies = _split_bodies(comp, frooms)
@@ -945,7 +945,7 @@ def build_fornost_crowns() -> dict:
             if kind == "wall":
                 fix = _wall_fixture(cells, _way_doors("wall-row", body, cells, frooms, rooms, ed))
                 stone_tone, shutter_tone = FORNOST_WALL_TONE, ""
-                extra = {"placements_of": lambda placements, cells=cells: _wall_placements(cells, placements, _ring_runs(cells, course))}
+                extra = {"placements_of": lambda placements, cells=cells: _wall_placements(cells, placements, _ring_runs(cells, courses))}
             else:
                 touch = _touch_span(cells, wall_cells)
                 hidden = _hidden_outer_sides(body, ed)

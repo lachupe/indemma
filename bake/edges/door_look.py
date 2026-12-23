@@ -30,7 +30,6 @@ BARS_WORDS = "iron|bars|barred|grate|grating|grille|portcullis"
 OPEN_KINDS = ("door", "gate", "gate_in_fence", "wicket", "grate", "portcullis")
 NAMED_OPENINGS = ("doorway", "curtain")
 CLOTH_OPENING_WORDS = "curtain|drape|flap"
-CITY_PIECES = ("town", "village")
 PALISADE_RING_GATE = 3
 EARTH = "earth"
 FURNITURE_PIECES = (
@@ -269,6 +268,9 @@ def leaf_of(facts, by):
     if facts.get("stated_open", False):
         by["leaf"] = "a hand states the hidden door's side open (`boundaries` none): no leaf, the way is walked through"
         return {"leaf": "none"}
+    if facts.get("own_gate", False):
+        by["leaf"] = "the town's own ring has a gate on this side (ring_course.assembly_at()): its assembly's leaves hang there, the town's model stands on the other face alone"
+        return {"leaf": "timber_gate"}
     if str(door.get("leaf_said", "")) == "plank":
         by["leaf"] = "a hand's door_leaves: plank (MapPresentation.stated_leaf())"
         return {"leaf": "plank"}
@@ -432,7 +434,7 @@ def described_openly(facts, by):
 
 def found_of(facts, leaf, by):
     door = facts.get("door", {})
-    if not door.get("secret", False) or facts.get("city_gate", False):
+    if not door.get("secret", False) or facts.get("city_gate", False) or facts.get("own_gate", False):
         return {}
     if leaf in OWN_CONCEALING:
         by["found_leaf"] = "D4: a %s leaf is of the room's own stuff: found, it stays itself (OWN_CONCEALING)" % leaf

@@ -57,7 +57,7 @@ import os
 import struct
 import sys
 
-from bake.inputs import rect_points
+from bake.inputs import gate_assembly, rect_points
 from bake.shared import found_layer, side_key
 from bake.side_pieces import side_miniature as smi
 from bake.side_pieces.gap_rule import CLOSE_H
@@ -103,7 +103,8 @@ def piece_spans(head, rec):
     x += rec["x"] / 65535.0 * tile
     y += rec["y"] / 65535.0 * tile
     kit = np.array([str(m).startswith("kit:") for m in head["meshes"]])[rec["mesh"]]
-    ring = np.array([any(m in str(name) for m in RING_MESHES) for name in head["meshes"]], bool)[rec["mesh"]]
+    pieces = ring_meshes()
+    ring = np.array([any(m in str(name) for m in pieces) for name in head["meshes"]], bool)[rec["mesh"]]
     closes = (rec["role"] & 0x80) != 0
     keys = head["edges"]
     out = collections.defaultdict(list)
@@ -376,14 +377,20 @@ def building_report(brows, examples):
 
 RING_LAID = ("stone", "ruined", "palisade")     # bake/side_pieces/city_ring.py LAID: the kinds with pieces of their own
 RING_MESHES = ("Town_Wall_", "Town_Gatehouse", "Tharbad_Gate_Tower", "Palisade_Run_Village", "Ruin_Wall_Run", "Palisade_Gate", "Dunland_Bronze_Gate",
-               "Wall_Ashlar_Straight", "Tower_Intact", "Gate_Arch", "meshy-fornost-gate")
+               "Wall_Ashlar_Straight", "Tower_Intact", "Gate_Arch")
 RING_WRONG = ("ring_missing", "ring_inner", "ring_on_exception", "gate_missing", "exit_bare", "town_no_ring")
 
 
+def ring_meshes():
+    """What the name of a ring's model holds: RING_MESHES, or a file a gate assembly lays."""
+    return RING_MESHES + tuple(gate_assembly.files())
+
+
 def ring_keys(head, rec):
-    """The edge keys with a piece of a ring's model (RING_MESHES)."""
+    """The edge keys with a piece of a ring's model (ring_meshes)."""
     import numpy as np
-    ring = np.array([any(m in str(name) for m in RING_MESHES) for name in head["meshes"]], bool)
+    pieces = ring_meshes()
+    ring = np.array([any(m in str(name) for m in pieces) for name in head["meshes"]], bool)
     return {head["edges"][i] for i in set(rec["edge"][ring[rec["mesh"]]].tolist())} if len(rec) else set()
 
 
@@ -504,7 +511,8 @@ def located_pieces(head, rec):
     y += rec["y"] / 65535.0 * tile
     meshes, roles, keys = [str(m) for m in head["meshes"]], [str(r) for r in head["roles"]], head["edges"]
     kit = [m.startswith("kit:") for m in meshes]
-    ring = [any(r in m for r in RING_MESHES) for m in meshes]
+    held = ring_meshes()
+    ring = [any(r in m for r in held) for m in meshes]
     return [Piece(int(frame[i]), float(x[i]), float(y[i]), rec["w"][i] / 100.0, rec["h"][i] / 100.0, bool(rec["role"][i] & 0x80), kit[rec["mesh"][i]],
                   ring[rec["mesh"][i]], roles[rec["role"][i] & 0x7F], meshes[rec["mesh"][i]], keys[rec["edge"][i]], int(storey[i]), rec["z"][i] / 100.0) for i in range(len(rec))]
 

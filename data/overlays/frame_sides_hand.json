@@ -24,7 +24,8 @@
 				],
 				"rocks": [
 					{"line": [[23, -82.6, 0.3], [23, -84.1, 0.55]], "top": -0.12, "reason": "1732 is built from the natural rocks of the harbour, its lighthouse on the south end."},
-					{"line": [[36.4, -89, 0.3], [35, -89, 0.35], [35, -87.9, 0.55]], "top": -0.12, "reason": "1646 and 1647 are one narrow rocky jetty, its lighthouse to the north."}
+					{"line": [[36.4, -89, 0.3], [35, -89, 0.35], [35, -87.9, 0.55]], "top": -0.12, "reason": "1646 and 1647 are one narrow rocky jetty, its lighthouse to the north."},
+					{"line": [[47.6, -81.65, 0.25], [47.6, -82, 0.25]], "top": -0.02, "reason": "The foot of the city wall's north end, 1612: \"To the east the north-east corner of the city wall can be seen\"; the gulf comes up to that corner (FEAT.633, our reading)."}
 				],
 				"streams": [
 					{"line": [[23.6, -78.7, 0.12], [22.6, -79.1, 0.25], [21, -79, 0.3], [20, -79, 0.34]], "level": -0.55, "current": "west", "under": [[21, -79]],

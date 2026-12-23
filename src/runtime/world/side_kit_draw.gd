@@ -468,8 +468,7 @@ func finished_layer(holder: Node3D, mesh_name: String, facts: Dictionary, finish
 	multi.transform_format = MultiMesh.TRANSFORM_3D
 	multi.mesh = shape
 	multi.instance_count = 1
-	var layer := MultiMeshInstance3D.new()
-	layer.multimesh = multi
+	var layer: MultiMeshInstance3D = DrawReach.batch(multi, FarLevels.bias_of([Transform3D.IDENTITY]))
 	layer.material_override = piece_finish(finish, mesh_name)
 	layer.set_meta("opaque_material", layer.material_override)
 	holder.add_child(layer)
@@ -825,14 +824,14 @@ func panel_batch(holder: Node3D, poses: Array[Transform3D], seats: int, finish: 
 		var pose := poses[i].scaled_local(Vector3(0.25, 0.25, 1.0))
 		poses[i] = pose
 		multi.set_instance_transform(i, pose)
-	var layer := MultiMeshInstance3D.new()
+	var scale: float = FarLevels.bias_of(poses)
+	var layer: MultiMeshInstance3D = DrawReach.batch(multi, scale)
 	layer.name = "HousePanels"
-	layer.multimesh = multi
 	layer.material_override = finish
 	layer.set_meta("opaque_material", finish)
 	layer.set_meta("house_panels", seats)
 	BatchPoses.keep(layer, poses)
-	DrawReach.far(layer, FarLevels.bias_of(poses), FarLevels.plan_of(poses))
+	DrawReach.far(layer, scale, FarLevels.plan_of(poses))
 	DrawReach.cast(layer)
 	layer.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
 	holder.add_child(layer)
@@ -1215,9 +1214,8 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 			multi.mesh = shape
 			multi.instance_count = count
 			multi.buffer = rows
-			var layer := MultiMeshInstance3D.new()
+			var layer: MultiMeshInstance3D = DrawReach.batch(multi, TypedRead.num_of(row[5]))
 			layer.name = "Side_" + str(row[0]).replace(":", "_").replace("/", "_")
-			layer.multimesh = multi
 			DrawReach.far(layer, float(row[5]), row[6])
 			var material := piece_finish(finish, str(row[0]))
 			if material == null:

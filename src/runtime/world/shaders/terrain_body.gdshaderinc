@@ -686,7 +686,10 @@ vec3 built_floor(vec2 p, vec2 sp, vec3 color, float pixel, out vec3 stones_out) 
 	} else if (floor_kind == 9) {
 		return broken_paving(p, sp, mix(ground, FLAG_COLOUR, 0.45), pixel, stones_out);
 	}
-	return land(p, sp, color, 3, pixel, stones_out);
+	return ground;
+}
+bool floor_is_built() {
+	return floor_kind >= 1 && floor_kind <= 10;
 }
 // The grid of rooms bent by three octaves of noise read at the map position, up to 5.8 either way: where
 // one ground meets the next is decided at the bent point (land_blend()), so the line between them wanders
@@ -1221,11 +1224,12 @@ float blend_reach(int k, bool by_rects, vec2 q, vec2 corner, out vec4 ground, ou
 	if (kind < 0 || water_kind(kind) || stream_ground(ground.a)) return -1.0;
 	return length(max(-side * (q - corner), vec2(0.0)));
 }
-vec3 land_blend(vec2 p, vec2 q, bool by_rects, vec3 own, float own_wet, float soak, float channel, vec2 flow, vec2 along,
-		float still, float pixel, out float wet, out float rocky) {
+vec3 land_blend(vec2 p, vec2 sp, bool blended, vec2 q, bool by_rects, int own_kind, vec3 own_ground, inout vec3 own, inout float own_wet,
+		inout vec3 own_relief, float soak, float channel, vec2 flow, vec2 along, float still, inout vec3 ripple, inout float lines, float pixel,
+		out float wet, out float rocky) {
 	vec2 corner = (floor((q + 8.0) / 16.0 + 0.5) * 16.0) - 8.0;
 	float soft = 0.3 + pixel * 1.5;
-	int count = by_rects ? min(rect_count, 16) : 4;
+	int count = !blended ? 0 : by_rects ? min(rect_count, 16) : 4;
 	vec4 ground;
 	bool self;
 	float nearest = 1e4;
@@ -1239,34 +1243,45 @@ vec3 land_blend(vec2 p, vec2 q, bool by_rects, vec3 own, float own_wet, float so
 	float total = 0.0;
 	wet = 0.0;
 	rocky = 0.0;
-	// The water of shallows drawn here, worked out once and only where some is.
 	bool moving = false;
-	vec3 ripple = vec3(0.5, 0.0, 0.0);
-	float lines = 0.0;
-	for (int k = 0; k < count; k++) {
-		float reach = blend_reach(k, by_rects, q, corner, ground, self);
-		if (reach < 0.0) continue;
-		float w = 1.0 / (1.0 + pow((reach - nearest) / soft, 4.0));
-		if (w < 0.002) continue;
-		int kind = int(ground.a + 0.5) - 1;
-		bool same = self || (same_grounds & (1 << (by_rects ? 9 + k : blend_cell(k, corner)))) != 0;
+	for (int k = own_kind < 0 ? 0 : -1; k < count; k++) {
+		bool room = k < 0;
+		int kind = own_kind;
+		vec3 ground_rgb = own_ground;
+		float share = marsh;
+		float w = 1.0;
+		bool same = false;
+		if (!room) {
+			float reach = blend_reach(k, by_rects, q, corner, ground, self);
+			if (reach < 0.0) continue;
+			w = 1.0 / (1.0 + pow((reach - nearest) / soft, 4.0));
+			if (w < 0.002) continue;
+			kind = int(ground.a + 0.5) - 1;
+			same = self || (same_grounds & (1 << (by_rects ? 9 + k : blend_cell(k, corner)))) != 0;
+			ground_rgb = srgb_in(ground.rgb);
+			share = marsh_of(ground.a);
+		}
 		vec3 colour = own;
 		float cell_wet = own_wet;
+		vec3 cell_relief = own_relief;
 		if (!same) {
 			cell_wet = 0.0;
-			vec3 ground_rgb = srgb_in(ground.rgb);
 			if (kind == 5) {
 				if (!moving) {
 					ripple = flowing(p, flow, 1.3, 1.8, TIME);
 					lines = streaks(p, flow, along, TIME) * (1.0 - still);
 					moving = true;
 				}
-				float share = marsh_of(ground.a);
 				colour = marsh_land(p, ground_rgb, share, soak, channel * (1.0 - smoothstep(0.3, 0.9, share)), ripple, lines, pixel, cell_wet);
 			} else {
-				vec3 beside_relief;
-				colour = land(p, p, ground_rgb, kind, pixel, beside_relief);
+				colour = land(p, room ? sp : p, ground_rgb, kind, pixel, cell_relief);
 			}
+		}
+		if (room) {
+			own = colour;
+			own_wet = cell_wet;
+			own_relief = cell_relief;
+			continue;
 		}
 		sum += colour * w;
 		wet += cell_wet * w;
@@ -1645,10 +1660,8 @@ void fragment() {
 	// quay, a wall, a room under a roof.
 	vec3 own_colour = own_srgb;
 	float own_wet = 0.0;
-#ifndef LAND_FLOOR
 	vec3 ripple = vec3(0.5, 0.0, 0.0);
 	float lines = 0.0;
-#endif
 	// The channel of a stream at the point, before a marsh takes it (stream_channel()), for the shallows drawn here:
 	// the room's own, or in a river's room the channels of the shallows across its sides run on into it.
 	float channel = 0.0;
@@ -1668,7 +1681,8 @@ void fragment() {
 	// A pond of shallows alone (pool): how far inside its water the point lies, for the wet earth round it.
 	float pond = -100.0;
 #endif
-	vec3 own;
+	vec3 own = own_colour;
+	int own_kind = -1;
 #ifndef LAND_FLOOR
 	if (OWN_SHALLOWS) {
 		// The shallows: more ground than water. A marsh, the water standing in pools among the tussocks, or
@@ -1715,9 +1729,7 @@ void fragment() {
 			pond = pool_margin(local_point, p);
 			channel = max(channel, 1.0 - smoothstep(-0.45, 0.35, -pond));
 		}
-		ripple = flowing(p, flow, 1.3, 1.8, TIME);
-		lines = streaks(p, flow, along, TIME) * (1.0 - still);
-		own = marsh_land(p, own_colour, marsh, soak, channel * (1.0 - smoothstep(0.3, 0.9, marsh)), ripple, lines, pixel, own_wet);
+		own_kind = 5;
 	} else if (river) {
 		own = mix(vec3(0.25, 0.29, 0.20), vec3(0.33, 0.35, 0.27), noise(p * 1.8));
 		// The shallows across a side draw their stream's channel up to it, from its middle: in the bank the river
@@ -1769,18 +1781,18 @@ void fragment() {
 		own = silt * vec3(0.78, 0.92, 0.94) * (1.0 + light * caustics * 0.55);
 	} else
 #endif
-	if (terrain_type == 3 && floor_kind > 0) {
+	if (terrain_type == 3 && floor_is_built()) {
 		own = built_floor(p, street_at, own_colour, pixel, street_relief);
 	} else {
-		own = land(p, street_at, own_colour, terrain_type, pixel, street_relief);
+		own_kind = terrain_type;
 	}
-	vec3 ground = own;
+	vec3 ground;
 	// How much of the point is open water, how much of the land here is marsh, and how much is rocky ground.
-	float pooled = own_wet;
+	float pooled;
 #ifndef LAND_FLOOR
 	float marshy = OWN_SHALLOWS ? 1.0 : 0.0;
 #endif
-	float rocky = terrain_type == 2 ? 1.0 : 0.0;
+	float rocky;
 	// A river's shore: how far inside the open water the point lies, from the nearest shore of each kind --
 	// a side kept straight, with no ground that blends across it (a quay, a wall, a room under a roof); a
 	// side the land between the rooms lies across, where the land's own line is the top of a strip of mud;
@@ -1916,10 +1928,8 @@ void fragment() {
 	}
 #endif
 	// Deep in a river no land is near, and its blend is not worked out.
-	if (blend_here && (!river || margin < 0.2 || into_water < 3.4)) {
-		ground = land_blend(p, (rect_count > 0 ? real : grid_point) + warp, rect_count > 0, own, own_wet, soak, channel, flow, along,
-			still, pixel, pooled, rocky);
-	}
+	ground = land_blend(p, street_at, blend_here && (!river || margin < 0.2 || into_water < 3.4), (rect_count > 0 ? real : grid_point) + warp,
+		rect_count > 0, own_kind, own_colour, own, own_wet, street_relief, soak, channel, flow, along, still, ripple, lines, pixel, pooled, rocky);
 	// A stream's shallows are the land round them (stream_ground()), with the stream's channel over it, as is the channel
 	// run on into a river's room across a side: the same water on both sides of it.
 #ifndef LAND_FLOOR

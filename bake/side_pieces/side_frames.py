@@ -64,6 +64,7 @@ KIT = "k"
 ALOFT = "a"
 DROP = "drop"
 GATE_TOWER = "gate_tower"
+COURSE_WALL = "course_wall"
 DIKE_SAMPLES = 32
 LAID = (COURSE, ALOFT)
 FULL = 0.999
@@ -291,7 +292,7 @@ def storey_world(base, frame_rooms, rids, models=()):
                  way_sides=base.get("way_sides") or {},
                  gem_walls=base.get("gem_walls") or {},
                  ring_courses=base.get("ring_courses") or {},
-                 gate_assembly=base.get("gate_assembly"),
+                 gate_assemblies=base.get("gate_assemblies"),
                  legend_homes=base.get("legend_homes") or {},
                  open_world=bool(base.get("open_world")),
                  underground=frozenset(rid for rid in rooms if row_sky(frame_rooms, rid) == "underground"))
@@ -515,7 +516,7 @@ def lay_storey(base, frame_rooms, rids, edges_of, city=frozenset(), deck=0, mode
     if beside:
         world["plates"] = {rid: r for rid, r in dict(base.get("plates") or {}, **base["rooms"]).items() if rid not in world["rooms"]}
     world["town_edge"] = base.get("town_edge")
-    world["ring"] = base.get("ring")
+    world["ring"], world["deck"] = base.get("ring"), deck
     world["diked"] = land is not None and land.dug is not None
     ring_sides = city_ring.outline(world["ring"])
     here = world["rooms"]
@@ -567,7 +568,8 @@ def lay_storey(base, frame_rooms, rids, edges_of, city=frozenset(), deck=0, mode
     drops = drop_keys(course, doc["sides"], edge_of, here, set(result["interface"]), result["held"], land)
     near = drops & (side_city.near_keys(world, chosen) - side_city.city_keys(world, chosen))
     result["interface"], drops = list(result["interface"]) + sorted(near), drops - near
-    result["pieces"] = {k: ps for k, ps in result["pieces"].items() if (k in kept or k.startswith("ring:")) and k not in drops | near}
+    walled = {k for k in kept if k in edge_of and city_ring.rail_on_course_wall(world, edge_of[k])}
+    result["pieces"] = {k: ps for k, ps in result["pieces"].items() if (k in kept or k.startswith("ring:")) and k not in drops | near | walled}
     for key in city_ring.course_way_edges(world, chosen):
         if key not in result["pieces"]:
             continue
@@ -576,7 +578,7 @@ def lay_storey(base, frame_rooms, rids, edges_of, city=frozenset(), deck=0, mode
         if secret and rec.get("blocker") == sk.KIT:
             continue
         result["pieces"][key] = []
-    result["failures"] = {t: [f for f in fs if f[0] in kept and f[0] not in drops] for t, fs in result["failures"].items()}
+    result["failures"] = {t: [f for f in fs if f[0] in kept and f[0] not in drops | walled] for t, fs in result["failures"].items()}
     for key, (ps, span, _look) in planks.items():
         result["pieces"][key], result["line_spans"][key] = ps, span
     result = sp.verify(result, world, [e for e in chosen if result["pieces"].get(e["key"]) or e.get("kind") not in WAY_KINDS + ("open",)], doc, ground, footing, beside)
@@ -600,9 +602,8 @@ def lay_storey(base, frame_rooms, rids, edges_of, city=frozenset(), deck=0, mode
     for key in sorted(kept):
         rec = sides.get(key) or {}
         twin = rec.get("same_as")
-        if key in drops:
-            result["held"][key] = DROP
-            result.setdefault("open_by", {})[key] = DROP
+        if key in drops | walled:
+            result["held"][key] = result.setdefault("open_by", {})[key] = DROP if key in drops else COURSE_WALL
             continue
         if result["pieces"].get(key) or (twin and result["pieces"].get(twin)) or key in listed or result["held"].get(key) in ("model", sp.stretches.HELD):
             continue
@@ -652,7 +653,7 @@ def lay(map_path, table, overlays_dir, land_dir, city=frozenset(), town=None, ed
     base["hand_sides"] = side_hand.hand_sides(overlays_dir)
     base["sea_cliffs"] = side_hand.sea_cliffs(map_path, overlays_dir)
     base["ring_courses"] = ring_course.read(overlays_dir)
-    base["gate_assembly"] = gate_assembly.read()
+    base["gate_assemblies"] = gate_assembly.read(sk.box)
     base["legend_homes"] = legend_home_cells(table)
     from bake.shared import world_io
     sockets = ((world_io.surface_of(land_dir) or {}).get("sockets") or {}).get("list") or () if land_dir is not None else ()

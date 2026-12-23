@@ -345,6 +345,7 @@ static func model_meshes(node: Node, frame: Transform3D, found: Array[Array]) ->
 	var view := node as MeshInstance3D
 	if view != null and view.mesh != null:
 		var mesh: Mesh = view.mesh
+		var parts: Array[Mesh] = GpuReadback.singles(mesh)
 		for surface: int in range(mesh.get_surface_count()):
 			var material: Material = view.material_override
 			if material == null:
@@ -353,12 +354,7 @@ static func model_meshes(node: Node, frame: Transform3D, found: Array[Array]) ->
 				material = mesh.surface_get_material(surface)
 			if material == null:
 				material = plain_material(TOWER_TINT)
-			var part: Mesh = mesh
-			if mesh.get_surface_count() > 1:
-				var single := ArrayMesh.new()
-				GpuReadback.add_held(single, mesh.surface_get_primitive_type(surface), GpuReadback.arrays(mesh, surface))
-				part = single
-			found.append([part, here, material, str(node.name if str(node.name).begins_with(GemLeaves.NODE_PREFIX) else node.get_parent().name) if GemLeaves.is_leaf(node) else ""])
+			found.append([parts[surface], here, material, str(node.name if str(node.name).begins_with(GemLeaves.NODE_PREFIX) else node.get_parent().name) if GemLeaves.is_leaf(node) else ""])
 	for child: Node in node.get_children():
 		model_meshes(child, here, found)
 
@@ -707,25 +703,12 @@ func build_cabin(across: float, deep: float, look: Dictionary) -> void:
 func build_waymark(across: float, deep: float) -> void:
 	var x: float = minf(across * 0.5 - 0.8, 2.0) if deep < Grid.SIZE * 0.5 else 0.0
 	var z: float = 0.0 if deep < Grid.SIZE * 0.5 else -deep * 0.5 + 1.2
-	var foot := CylinderMesh.new()
-	foot.top_radius = 0.55
-	foot.bottom_radius = 0.7
-	foot.height = 0.2
-	foot.radial_segments = 7
+	var foot := ShapeLibrary.make_cylinder(0.7, 0.55, 0.2, 7)
 	add_piece(foot, Transform3D(Basis.from_scale(Vector3(1.0, 1.0, 0.8)), Vector3(x, 0.05, z)), plain_material(WAYMARK_FOOT), "Plinth")
-	var stone := CylinderMesh.new()
-	stone.top_radius = 0.16
-	stone.bottom_radius = 0.3
-	stone.height = WAYMARK_HEIGHT
-	stone.radial_segments = 5
-	stone.rings = 1
+	var stone := ShapeLibrary.make_cylinder(0.3, 0.16, WAYMARK_HEIGHT, 5, 1)
 	add_piece(stone, Transform3D(Basis(Vector3.RIGHT, 0.08) * Basis.from_scale(Vector3(1.0, 1.0, 0.7)), Vector3(x, WAYMARK_HEIGHT * 0.5, z)),
 		plain_material(WAYMARK_STONE), "Stone")
-	var low := CylinderMesh.new()
-	low.top_radius = 0.12
-	low.bottom_radius = 0.22
-	low.height = 0.6
-	low.radial_segments = 5
+	var low := ShapeLibrary.make_cylinder(0.22, 0.12, 0.6, 5)
 	add_piece(low, Transform3D(Basis(Vector3.FORWARD, 0.25), Vector3(x + 0.45, 0.3, z + 0.15)), plain_material(WAYMARK_STONE.darkened(0.12)), "Stone")
 
 func build_hut(across: float, deep: float, look: Dictionary) -> void:
