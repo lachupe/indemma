@@ -360,8 +360,11 @@ def table(houses, frames, sides):
     return out
 
 
-def built(plots, project=PROJECT):
+def built(plots, project=PROJECT, lacking=None):
     missing = [plot["design"] for plot in plots if not os.path.exists(os.path.join(project, FOLDER, plot["design"] + ".json"))]
+    if missing and lacking is not None:
+        lacking.extend(missing)
+        return [plot for plot in plots if plot["design"] not in missing]
     if missing:
         raise NoPlot("no plot house of %d designs: python3 -m tools.house_lab.plot_houses %s" % (len(missing), " ".join(missing)))
     return plots

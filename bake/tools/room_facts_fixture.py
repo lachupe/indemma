@@ -541,7 +541,9 @@ def bake_fixture(map_path, folder, edited=None, layers=None, land_dir=None, expl
     step = edges.Step(rooms, overlay_mod.Overlay(made1.state.overlay.props["data"], made1.state.overlay.props["found"]),
                       People.of_doc(rooms, people), layout1)
     step.prepare()
-    edge_out = per_room.run(step)
+    lacking = []
+    edge_out = per_room.run(step, lacking=lacking)
+    print("fixture bake: %d plot house designs missing, those houses are left out: %s" % (len(set(lacking)), " ".join(sorted(set(lacking)))))
     transform_edges.checked(step, edge_out.pieces)
     edges_table = per_room.table_of(step, edge_out.pieces)
     edges_text = edge_pieces.text(edges_table)
