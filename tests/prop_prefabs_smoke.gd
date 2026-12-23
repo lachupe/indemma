@@ -204,16 +204,17 @@ func check_tints() -> void:
 	model.material = StandardMaterial3D.new()
 	var errors := MaterialErrors.new()
 	OS.add_logger(errors)
-	var worn: Array[Material] = []
+	var worn: Array[int] = []
 	for look: String in ["copper", "copper", "gold"]:
 		var view := RoomObjectView.new()
 		view.model = model
 		PropPrefabs.build(view, "crystals", look)
-		worn.append(drawn(view)[0].get_surface_override_material(0))
+		worn.append(drawn(view)[0].get_surface_override_material(0).get_instance_id())
 		view.free()
 	OS.remove_logger(errors)
-	check(worn[0] != null and worn[0] == worn[1] and worn[1] != worn[2], "props of a tint share one tinted material")
-	check((worn[0] as StandardMaterial3D).albedo_color.is_equal_approx(ObjectVariety.ORE_TONES["copper"]), "which has the tint")
+	check(worn[0] == worn[1] and worn[1] != worn[2], "props of a tint share one tinted material")
+	var kept := instance_from_id(worn[0]) as StandardMaterial3D
+	check(kept != null and kept.albedo_color.is_equal_approx(ObjectVariety.ORE_TONES["copper"]), "which outlives them and has the tint")
 	check(errors.count == 0, "a tinted prop never drawn goes without an error: %d" % errors.count)
 
 func check_glows() -> void:
