@@ -4,6 +4,8 @@ parent alone writing) are the same for one worker and for many; the workers read
     python3 -m unittest tests.test_piece_runner
 """
 import hashlib
+import io
+import json
 import os
 import sys
 import tempfile
@@ -279,6 +281,126 @@ class Runner(unittest.TestCase):
                 time.sleep(0.2)
             with open(out, encoding="utf-8") as handle:
                 self.assertEqual(handle.read(), "True 0", "a module run by tools/python_test_timeout.py, detached from this run, promises nothing")
+
+    def _record(self, start=None, free=9000):
+        """The path of a record holding `start`, with `free` MB beyond the reserve, 12 jobs and an empty ledger."""
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        record = os.path.join(folder.name, "peaks.json")
+        if start:
+            with open(record, "w", encoding="utf-8") as handle:
+                json.dump(start, handle)
+        for patch in (mock.patch.dict(os.environ, {pool_size.ENV: "", pool_size.RECORD_ENV: record, "GODOT_SLOT_DIR": os.path.join(folder.name, "slots")}),
+                      mock.patch.object(pool_size, "jobs", return_value=12), mock.patch.dict(pool_size._POOLS, clear=True),
+                      mock.patch.object(pool_size, "mem_available_mb", return_value=pool_size.RESERVE_MB + free), mock.patch("builtins.print")):
+            patch.start()
+            self.addCleanup(patch.stop)
+        return record
+
+    def _ran(self, step, items, workers, peak):
+        """A pool of `items` items that ran on `workers` workers, as piece_runner tells pool_size of it."""
+        with mock.patch.dict(os.environ, {pool_size.ENV: str(workers)}):
+            pool_size.workers_for(step, items)
+            pool_size.promised(step, workers).end()
+            pool_size.note_peak(step, peak)
+
+    def test_an_entry_falls_after_full_runs_to_the_largest_of_them(self):
+        self._record({"y": 4000})
+        for peak, workers in ((1500, 1), (1700, 1), (1200, 4), (1100, 4), (1100, 6)):
+            self._ran("y", 4000, 4, peak)
+            self.assertEqual(pool_size.workers_for("y", 4000), workers, "after a run that took %d MB" % peak)
+        self.assertEqual(pool_size.worker_mb("y", 1000), 1380)
+
+    def test_a_run_with_few_items_lowers_nothing(self):
+        self._record({"y": 4000})
+        for _run in range(5):
+            self._ran("y", 9, 3, 20)
+        self.assertEqual(pool_size.workers_for("y", 4000), 1, "no full run is known: the old number counts")
+        for _run in range(3):
+            self._ran("y", 4000, 4, 1500)
+        self.assertEqual(pool_size.workers_for("y", 4000), 5)
+        for _run in range(5):
+            self._ran("y", 9, 3, 20)
+        self.assertEqual(pool_size.workers_for("y", 4000), 5)
+
+    def test_a_small_run_that_took_more_counts(self):
+        self._record({"y": 4000})
+        for _run in range(3):
+            self._ran("y", 4000, 4, 1500)
+        self._ran("y", 9, 3, 2500)
+        self.assertEqual(pool_size.workers_for("y", 4000), 3)
+
+    def test_a_worker_s_share_not_seen_yet_is_charged_the_most_ever_taken(self):
+        self._record({"y": 4000}, free=4000)
+        for _run in range(3):
+            self._ran("y", 4800, 12, 1100)
+        self.assertEqual(pool_size.workers_for("y", 1200), 3)
+        self.assertEqual(pool_size.workers_for("y", 4800), 1, "three workers would hold four times the items")
+
+    def test_a_one_worker_pool_notes_nothing(self):
+        record = self._record()
+        block = _touched(256)
+        run = piece_runner.start("one_case", [0], lambda k: time.sleep(0.2), isolate=True)
+        block[::4096] = b"y" * len(block[::4096])
+        run.take()
+        self.assertEqual(pool_size._peaks(record), {})
+
+    def test_an_entry_that_holds_its_pool_at_one_worker_is_tried_again(self):
+        record = self._record({"y": 5000}, free=8600)
+        for _run in range(pool_size.KEPT):
+            self.assertEqual(pool_size.workers_for("y", 4000), 1)
+        for _run in range(pool_size.KEPT):
+            self.assertEqual(pool_size.workers_for("y", 4000), 2)
+            self.assertEqual(pool_size.workers_for("y", 4000, want=2), 2, "the runner asks again for the same pool")
+            pool_size.promised("y", 2).end()
+            pool_size.note_peak("y", 2000)
+        self.assertEqual(pool_size.workers_for("y", 4000), 3)
+        self.assertEqual(pool_size._peaks(record)["y"], 5000)
+
+    def test_a_trial_that_never_ended_or_proved_the_entry_right_is_not_repeated_at_once(self):
+        self._record({"y": 5000}, free=8600)
+        for _run in range(pool_size.KEPT):
+            pool_size.workers_for("y", 4000)
+        self.assertEqual(pool_size.workers_for("y", 4000), 2)
+        pool_size._POOLS.clear()
+        for _run in range(pool_size.KEPT):
+            self.assertEqual(pool_size.workers_for("y", 4000), 1)
+        self.assertEqual(pool_size.workers_for("y", 4000), 2)
+        pool_size.promised("y", 2).end()
+        pool_size.note_peak("y", 5000)
+        self.assertEqual(pool_size.workers_for("y", 4000), 1)
+
+    def test_no_trial_where_the_entry_were_it_true_would_not_fit(self):
+        self._record({"y": 5000}, free=8400)
+        for _run in range(10):
+            self.assertEqual(pool_size.workers_for("y", 4000), 1)
+
+    def test_an_older_checkout_reads_the_record_and_keeps_its_numbers(self):
+        record = self._record({"y": 4000, "z": 70})
+        for _run in range(3):
+            self._ran("y", 4000, 4, 1500)
+        with open(record, encoding="utf-8") as handle:
+            data = json.load(handle)
+        self.assertEqual({k: v for k, v in data.items() if isinstance(v, (int, float))}, {"y": 4000, "z": 70})
+
+    def test_shared_pages_swapped_out_since_the_fork_are_no_worker_s_own(self):
+        rows = {"/proc/self/smaps_rollup": "Shared_Clean: 0 kB\nShared_Dirty: 102400 kB\nSwap: 409600 kB\nSwapPss: 204800 kB\n",
+                "/proc/self/status": "VmHWM: 512000 kB\nVmSwap: 0 kB\n"}
+        opened = open
+
+        def told(path, *args, **kwargs):
+            return io.StringIO(rows[path]) if path in rows else opened(path, *args, **kwargs)
+        for before, own in ((0, 200), (51200, 250), (409600, 400), (None, 400)):
+            swapped = {} if before is None else {os.getppid(): before}
+            with self.subTest(swapped_before_the_fork=before), mock.patch("builtins.open", told), \
+                    mock.patch.dict(pool_size._SHARED, clear=True), mock.patch.dict(pool_size._SWAPPED, swapped, clear=True):
+                self.assertEqual(pool_size.worker_peak_mb(), own)
+
+    def test_a_pool_that_ended_prints_its_items_workers_seconds_and_peak(self):
+        self._record()
+        with mock.patch("builtins.print") as printed:
+            self._ran("y", 4000, 4, 1500)
+        self.assertRegex(printed.call_args[0][0], r"^bake pool y: 4000 items on 4 workers in \d+\.\d s, a worker's peak 1500 MB$")
 
     def test_a_worker_s_peak_counts_what_it_freed(self):
         def freed(_k):
