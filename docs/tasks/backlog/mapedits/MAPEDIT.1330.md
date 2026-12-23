@@ -144,3 +144,7 @@ Waits on the user: a roof or an open top with a turretted wall.
 ## Question for the user
 
 - Atop the Tower (11450): open top with a battlement wall, as its words say, or keep the roof? Recommended: open top.
+
+## Answer 2026-12-23
+
+The user, 2026-12-23, asked roof or open top at Atop the Tower 11450: "1 keep the roof. i know it's a dark room". The roof stays, as readings_places.json has it (NO_SUNDEATH); readings_skies.json's 'open' stays overruled. No parapet, no open sky: do not put back the lines removed in 50fbccf649. The changelog line of e4c95db287 (parapet, open to the sky) must be dropped at landing. The height is in the package.
