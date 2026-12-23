@@ -217,10 +217,28 @@ func check_rest_order(window: MapWindow) -> void:
 	reach_preload.want_near([far[0]])
 	check(not window.ladder.rest_waiting(), "a rest room that turns near leaves the rest's queue")
 	check(window.ladder.ahead_ids().count(far[0]) == 1, "and waits once in the near queue: %s" % [window.ladder.ahead_ids()])
+	while reach_preload.walking(Time.get_ticks_msec()):
+		await process_frame
+	var standing: int = rest_pieces(window, [])
+	var lined: int = rest_pieces(window, [at(Vector2i(-5, -6))])
+	check(standing > 0 and standing * 2 < lined, "standing, one frame starts far fewer pieces of the rest than with a line typed: %d against %d" % [standing, lined])
 	reach_preload.reach_enabled = false
 	window.follow_memory = follows
 	window.process_mode = Node.PROCESS_MODE_INHERIT
 	window.settle_now()
+
+func rest_pieces(window: MapWindow, line: Array[String]) -> int:
+	window.ladder.drop_all()
+	window.resting_pool.flush_resting()
+	window.hint_line(line)
+	window.reach_preload.follow_reach(-1)
+	while build_one(window):
+		pass
+	var before: int = window.ladder.pieces_run
+	window.ladder.step_background(-1)
+	var run: int = window.ladder.pieces_run - before
+	window.hint_line([])
+	return run
 
 func check_rungs(window: MapWindow) -> void:
 	var wrong: Array[String] = []

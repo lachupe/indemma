@@ -730,7 +730,7 @@ func frame_mode(stepped: bool) -> FrameBudget.Mode:
 		return FrameBudget.Mode.STEP
 	if _filling or horizon.building:
 		return FrameBudget.Mode.FILLING
-	if (reach_preload.ahead_waiting() or reach_preload.rest_waiting()) and reach_preload.reach_on():
+	if reach_preload.ahead_waiting() and reach_preload.reach_on():
 		if reach_preload.standing_still(Time.get_ticks_msec()):
 			return FrameBudget.Mode.FILLING
 	return FrameBudget.Mode.REST

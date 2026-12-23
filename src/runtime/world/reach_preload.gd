@@ -167,6 +167,9 @@ func note_step(from: String, to: String, now_msec: int) -> void:
 func ahead_waiting() -> bool:
 	return _ahead_at < ahead.size() or not _to_look.is_empty()
 
+func rest_paced() -> bool:
+	return _line.is_empty() and not walking(Time.get_ticks_msec())
+
 func rest_waiting() -> bool:
 	return _rest_at < rest.size() or window.ladder.rest_waiting()
 

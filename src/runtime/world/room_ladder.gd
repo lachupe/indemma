@@ -206,12 +206,16 @@ func step(until: int) -> Array[String]:
 	return woken
 
 func step_background(until: int) -> void:
+	var rest_until: int = until
+	if reach_preload.rest_paced():
+		var cap: int = Time.get_ticks_usec() + FrameBudget.STANDING_REST_USEC
+		rest_until = cap if until < 0 else mini(until, cap)
 	while until < 0 or Time.get_ticks_usec() < until:
-		if not _lay(until) and not one_piece(true, false) and not window.queue_ahead() and not rest_piece(until):
+		if not _lay(until) and not one_piece(true, false) and not window.queue_ahead() and not rest_piece(rest_until):
 			return
 
 func rest_piece(until: int) -> bool:
-	if not window.pending.is_empty() or window.horizon.building:
+	if until >= 0 and Time.get_ticks_usec() >= until or not window.pending.is_empty() or window.horizon.building:
 		return false
 	if window.plans.rest_ready():
 		FrameBudget.begin(&"fill.plans")
