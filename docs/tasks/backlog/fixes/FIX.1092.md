@@ -14,6 +14,7 @@ landed: "963421b4cc54 2026-12-19"
 review: {"reviewer": "Stabilize evidence review, Sonnet worker list 00", "model": "Claude Sonnet", "day": "2026-12-23", "sha": "53801977dd", "verdict": "land", "check": ["catacomb_entrance_smoke", "test_way_head_mouths.py"], "source": "storage/topics/stabilize-1223/verdicts-00.md; the named tests ran green on 53801977dd on 2026-12-23", "landed": "963421b4cc54 2026-12-19", "topic": {}, "recorded_by": "unregistered"}
 stage: "live"
 stage_note: "Missing to close: the builder's name, to know the review is independent (ticket_review.py attribute FIX.1092 --session=NAME)"
+implementers: ["session of commit 963421b4cc, name not recorded"]
 ---
 
 # FIX.1092 — The hatch lid over a catacomb way down lies flat at its middle's land height and stands over the land downhill (10972)
