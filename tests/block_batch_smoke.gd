@@ -250,14 +250,13 @@ func check_shapes() -> void:
 	check(is_equal_approx(cone.bottom_radius, 0.3) and is_equal_approx(cone.top_radius, 0.06) and cone.radial_segments == 6 and cone.rings == 1
 		and library.cylinder(0.3, 0.06, 0.5, 6, 1) == cone and library.cylinder(0.3, 0.06, 0.5) != cone,
 		"a cylinder is keyed by its radii, height, segments and rings")
-	var plain := CylinderMesh.new()
 	var bare: CylinderMesh = library.cylinder(0.2, 0.2, 1.0)
-	check(bare.radial_segments == plain.radial_segments and bare.rings == plain.rings,
-		"segments left out are the mesh's own defaults (%d, %d)" % [bare.radial_segments, bare.rings])
+	var wide: CylinderMesh = library.cylinder(0.6, 0.6, 1.0)
+	check(bare.radial_segments == ShapeLibrary.round_segments(0.2) and wide.radial_segments > bare.radial_segments,
+		"segments left out follow the size (%d, %d)" % [bare.radial_segments, wide.radial_segments])
 	var bowl: SphereMesh = library.sphere(0.42, 0.42, -1, -1, true)
 	check(bowl.is_hemisphere and library.sphere(0.42, 0.42) != bowl, "a hemisphere is not the sphere")
 	check(library.torus(0.05, 0.075, 12, 6).rings == 12 and is_equal_approx(library.capsule(0.2, 0.64).height, 0.64), "rings and capsules as asked")
-	# Equal props hold the very same meshes; a whole set of props is a handful of shapes.
 	var made: int = library.size()
 	var kinds: Array[String] = ["chest", "barrel", "well", "bench", "cauldron", "jewel_case", "bones", "key_rack"]
 	var views: Array[RoomObjectView] = []
@@ -284,7 +283,6 @@ func check_shapes() -> void:
 	MaterialLibrary.clear()
 	check(MaterialLibrary.shapes() != library and MaterialLibrary.shapes().size() == 0, "clear() lets go of the shapes")
 
-## Every mesh a built prop's pieces hold, in order.
 static func meshes_of(node: Node) -> Array[Mesh]:
 	var found: Array[Mesh] = []
 	for child: Node in node.find_children("*", "MeshInstance3D", true, false):
@@ -292,7 +290,6 @@ static func meshes_of(node: Node) -> Array[Mesh]:
 			found.append((child as MeshInstance3D).mesh)
 	return found
 
-# --- L2: which props cast a shadow and how far they are drawn ------------------------------------------------------
 
 func check_detail() -> void:
 	var holder := Node3D.new()

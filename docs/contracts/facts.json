@@ -17057,6 +17057,23 @@
    "state": "settled"
   },
   {
+   "id": "shape.round_segments",
+   "state": "settled",
+   "ticket": "PERF.210",
+   "sees": "how smooth a round shape built in code is (balls, rings, capsules, cylinders)",
+   "stage": "the game draws",
+   "owner": "src/runtime/render/shape_library.gd:round_segments",
+   "record": "",
+   "readers": [],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/round_segments_smoke.gd",
+    "tests/architecture_smoke.gd"
+   ],
+   "drawn_check": "tests/round_segments_smoke.gd"
+  },
+  {
    "id": "water.slab",
    "sees": "a house whose floor is a slab over a place's river: its floor is not the land under it, and its way down opens on dry ground",
    "stage": "3 bake Python",

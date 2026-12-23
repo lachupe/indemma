@@ -1225,12 +1225,7 @@ static func lifted_colour(colour: Color) -> Color:
 	return Color.from_hsv(colour.h, minf(colour.s, UNDERGROWTH_SATURATION), maxf(colour.v, UNDERGROWTH_VALUE), colour.a)
 
 static func limb() -> Mesh:
-	var shape := CylinderMesh.new()
-	shape.top_radius = 0.5
-	shape.bottom_radius = 0.5
-	shape.height = 1.0
-	shape.radial_segments = 6
-	shape.rings = 1
+	var shape := ShapeLibrary.make_cylinder(0.5, 0.5, 1.0, 6, 1)
 	var arrays: Array = shape.get_mesh_arrays()
 	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 	var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]

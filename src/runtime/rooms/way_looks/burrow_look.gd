@@ -28,9 +28,7 @@ static func build(view: MapRoomView, holder: Node3D, turn: Transform3D, side: in
 	mound.transform = turn * Transform3D(Basis.from_scale(size), Vector3(0.0, ground - 0.08, 0.0))
 	holder.add_child(mound)
 	var root_wood: ShaderMaterial = Palette.shade(null, BURROW_ROOT, 1.0, 0.0, Palette.DETAIL_NONE)
-	var hole_mesh := SphereMesh.new()
-	hole_mesh.radial_segments = 14
-	hole_mesh.rings = 7
+	var hole_mesh := ShapeLibrary.make_sphere(0.5, 1.0, 14, 7)
 	# The mouth's dark, its rim tinted by the earth round it (OpeningDark), fitting the ellipsoid the face leaves showing.
 	var dark: ShaderMaterial = OpeningDark.volume(hole_mesh, Vector3.BACK, BURROW_EARTH)
 	var root_mesh := ShapeLibrary.make_cylinder(0.07, 0.045, 1.0, 5, 1)
