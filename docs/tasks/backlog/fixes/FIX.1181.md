@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "A room grouped into a space keeps no world position line in the saved overlay"}
+topic_plan: "self"
+fast_check: "an editor smoke of the grouping save"
+deep_check: "tools/quick_gate.sh --landing"
 ---
 
 # FIX.1181 — Editor: a room grouped into a space keeps its old world position line in the user's overlay
