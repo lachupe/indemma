@@ -11,10 +11,10 @@ topic_plan: "self"
 fast_check: "tests/test_audio_no_game_text.py"
 deep_check: "fight_sounds_smoke"
 implementers: ["fdac586b-80ce-54e8-b504-721b8751231e", "mume-d5"]
-stage: "handed-over"
+stage: "baking"
 branch: "fix/audio-game-text-1223@900254082d"
 worktree: "mume3d-sound"
-stage_note: "ready for coordinator, no bake"
+stage_note: "package bake1223"
 assignment: {"session": "fdac586b-80ce-54e8-b504-721b8751231e", "name": "mume-d5", "machine": "archalpha", "worktree": "mume3d-sound", "branch": "fix/audio-game-text-1223@900254082d", "started": "2026-12-23T19:40:05Z"}
 ---
 
