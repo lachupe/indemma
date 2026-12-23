@@ -71,3 +71,7 @@ Implemented: nothing (filed while covering all open map edits)
 Validation: none
 Next action: refine and route, then a fixer
 Blockers / unverified: see the proof levels under Cause
+
+## Finding 2026-12-23 (Mapedits)
+
+On hold, waiting on the user's choice of size. The first fix (db81b34d5c, not handed over) has no effect on 21446:east: the walkways 21445-21446 and 21446-21790 cross the seat. Computed on shipped data (corridors.bin of 10-29), today 11.37 x 12.8 on the side line, reaching over 21725: at the middle of the east side inside the room 4.22 x 4.75 with the same proportions, or 9.97 x 4.75 with another shape; 2 units south of the middle 6.0 x 6.75 with the same proportions. Full size at the middle without touching 21725: none.
