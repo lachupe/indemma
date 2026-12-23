@@ -154,7 +154,7 @@ class Pictures:
         for i in range(SLOTS):
             if slot[i] >= 0:
                 new[i] = order.index(slot[i]) if slot[i] in order else 99
-        used = [(x, w) for x, w in zip(p["road_styles"], p["road_widths"]) if w > 0]
+        used = [(x, w) for x, w in zip(p.get("road_styles", [0] * 4), p.get("road_widths", [0] * 4)) if w > 0]
         styles = [x for x, w in used]
         partners = [x for x in p.get("road_partner_styles", [-1] * 4) if x >= 0]
         first = max(sorted(set(styles)), key=styles.count) if styles else None
