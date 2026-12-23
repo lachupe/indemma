@@ -5,14 +5,10 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "mapedit-1324"
+owner: "unassigned"
 request_id: "3b16411b46e12b2fc15fa8e4a76effad"
 requested_at: "2026-12-01T22:40:04Z"
 implementers: ["426e9bd6-253d-46f2-a8c4-108215e52207", "mapedit-1324"]
-stage: "in-progress"
-branch: "claude/mapedit-1324-ad32f7"
-worktree: "mapedit-1324-ad32f7"
-assignment: {"session": "426e9bd6-253d-46f2-a8c4-108215e52207", "name": "mapedit-1324", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mapedit-1324-ad32f7", "branch": "claude/mapedit-1324-ad32f7", "started": "2026-12-23T18:38:26Z"}
 ---
 
 # MAPEDIT.1324 — Still no walls covering space left and right from this entrance into the cave
