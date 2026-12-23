@@ -5,14 +5,10 @@ status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "mapedit-205"
+owner: "unassigned"
 request_id: "1f074f0e438c953cd981bf7710c90e92"
 requested_at: "2026-10-31T12:34:43Z"
 implementers: ["f9bb1a24-d614-4161-b5d4-9ca796eaa82e", "mapedit-205"]
-stage: "in-progress"
-branch: "claude/mapedit-205-ce72a2"
-worktree: "mapedit-205-ce72a2"
-assignment: {"session": "f9bb1a24-d614-4161-b5d4-9ca796eaa82e", "name": "mapedit-205", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mapedit-205-ce72a2", "branch": "claude/mapedit-205-ce72a2", "started": "2026-12-23T19:49:42Z"}
 ---
 
 # MAPEDIT.205 — plank in this case is a bridge. this room is a bridge room
