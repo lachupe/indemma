@@ -49,3 +49,7 @@ Blockers / unverified: <explicit, or none>
 ## Pictures of 2026-12-23
 
 Seen on bake a7fb8319e3 in <storage>/topics/feat-633/review-43/claude-1221/pictures-bake2/second/hall-long-n.png, hall-long-s.png and elostirion-wall.png. Outcome: wall and ceiling meet along the whole side, whatever the ceiling's shape (vault, beams, a higher neighbour's). Related: FIX.1194 (a house's lid on its walls), FIX.779 (cave ceiling corner).
+
+## Rooms to look at
+
+Capture rooms: 13353, 114535
