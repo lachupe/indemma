@@ -121,7 +121,7 @@ func set_title(text: String) -> void:
 	LabelKinds.words_changed()
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_ENTER_TREE or what == NOTIFICATION_EXIT_TREE:
+	if what == NOTIFICATION_ENTER_TREE or what == NOTIFICATION_EXIT_TREE or what == NOTIFICATION_VISIBILITY_CHANGED:
 		LabelKinds.words_changed()
 
 ## Shows the mark after the name, or hides it.

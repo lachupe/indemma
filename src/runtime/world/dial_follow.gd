@@ -59,7 +59,7 @@ func follow(window: MapWindow, focus: Vector3, size: float, first_person: bool, 
 		RenderingServer.global_shader_parameter_set("focus_point", focus)
 	var zoom: float = DistanceDial.zoom_of(dial, size, first_person)
 	var holding: bool = not first_person and holds_here(window)
-	var framed: Array = [size, focus, third, first_person, holding, LabelKinds.live]
+	var framed: Array = [size, focus, third, first_person, holding, DistanceDial.tier_of(dial), LabelKinds.live]
 	if framed != _framed:
 		_framed = framed
 		_held = []

@@ -5,6 +5,10 @@ const LayoutOrder = preload("res://tests/layout_order_smoke.gd")
 const STANDING_FRAMES: int = 10
 const DELTA: float = 0.05
 const TAMPERED := Vector3(7.0, 7.0, 7.0)
+const TAMPERED_FACTOR: float = 0.1
+const STAND_SCALE: float = 0.9
+const FAR_AWAY := Vector3(60.0, 0.0, 0.0)
+const DETAIL_SETTING: String = "%s/%s" % [GraphicsSettings.SECTION, GraphicsSettings.PROPS_KEY]
 
 class CountingWord extends Node3D:
 	var kind: StringName = LabelKinds.PLACES
@@ -26,25 +30,42 @@ var figure := Node3D.new()
 var plate := Nameplate.new()
 var exit_word: SteadyLabel
 var holder := Node3D.new()
+var landmark := Node3D.new()
+var house := LocalSpaceRoot.new()
 
 func run() -> void:
+	var detail: Variant = ProjectSettings.get_setting(DETAIL_SETTING, null)
 	await build()
 	await settle_view()
 	await quiet("a settled view")
 	await camera_stops()
 	await changes("a word's text changes", func() -> void: exit_word.text = "north-east", true, false)
 	await changes("a figure moves", func() -> void: figure.global_position += Vector3(2.0, 0.0, 0.0), true, false)
-	await changes("a word leaves", func() -> void: figure.visible = false, true, false)
+	await changes("the player moves", func() -> void: focus += Vector3(3.0, 0.0, 0.0), true, true)
+	figure.process_mode = Node.PROCESS_MODE_DISABLED
+	await changes("a figure that no longer processes is hidden", func() -> void: figure.visible = false, true, false)
+	figure.process_mode = Node.PROCESS_MODE_INHERIT
+	await changes("the figure is shown again", func() -> void: figure.visible = true, true, false)
 	await changes("a room arrives", wake_a_room, false, true)
 	await changes("a room marks a prop for the dial", mark_another, false, true)
 	third = true
 	await settle_view()
+	ProjectSettings.set_setting(DETAIL_SETTING, "near")
+	await changes("the small-prop detail", change_detail, true, true)
 	await changes("a kind's size setting", func() -> void: LabelKinds.set_size(LabelKinds.EXITS, &"large"), true, false)
 	await changes("the dial's numbers", func() -> void: DistanceDial.use(window.catalogue, DistanceDial.with("saving", false)), false, true)
+	ProjectSettings.set_setting(DETAIL_SETTING, detail)
 	LabelKinds.load_settings({})
 	LabelKinds.end_frame()
 	print("Dial settled smoke: %d checks" % checks_run)
 	end_test(1 if failed else 0)
+
+func change_detail() -> void:
+	ProjectSettings.set_setting(DETAIL_SETTING, "far")
+	await step()
+	var dial: Dictionary = DistanceDial.numbers(window.catalogue)
+	check_eq(LabelKinds.live.reaches.get(LabelKinds.EXITS), DistanceDial.label_reach(dial, LabelKinds.EXITS, camera.size),
+		"the words take their new reach on the next frame")
 
 func build() -> void:
 	var map := MapCatalogue.new()
@@ -76,6 +97,56 @@ func build() -> void:
 	root.add_child(exit_word)
 	(window.views["2"] as Node3D).add_child(holder)
 	DialRanks.thin(window.views["2"] as Node3D, holder, 1.0)
+	var block := MeshInstance3D.new()
+	block.mesh = BoxMesh.new()
+	landmark.add_child(block)
+	(window.views["2"] as Node3D).add_child(landmark)
+	landmark.global_position = focus - FAR_AWAY
+	DialRanks.mark_landmark(window.views["2"] as Node3D, landmark)
+	stand_house()
+
+func stand_house() -> void:
+	house.entry = {"room": "1", "dir": "north"}
+	house.space = &"dial-smoke-house"
+	root.add_child(house)
+	house.icon = PortalIcon.new()
+	house.add_child(house.icon)
+	var stood := Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * STAND_SCALE), focus + FAR_AWAY)
+	house.icon.transform = stood
+	house.icon.set_meta(BuildingFront.STRUCTURE_META, [stood, Vector3.ZERO, 1.0, AABB(Vector3(-5.0, 0.0, -5.0), Vector3(10.0, 6.0, 10.0))])
+	window.space_roots_drawn()[house.space] = house
+
+func tamper() -> void:
+	holder.scale = TAMPERED
+	landmark.scale = TAMPERED
+	var mark: Array = house.icon.get_meta(BuildingFront.STRUCTURE_META)
+	mark[2] = TAMPERED_FACTOR
+	house.icon.transform = BuildingFront.sized(mark, TAMPERED_FACTOR)
+
+func sized_again() -> Dictionary:
+	var mark: Array = house.icon.get_meta(BuildingFront.STRUCTURE_META)
+	return {"prop": not holder.scale.is_equal_approx(TAMPERED), "landmark": not landmark.scale.is_equal_approx(TAMPERED),
+		"building": not is_equal_approx(float(mark[2]), TAMPERED_FACTOR)}
+
+func untamper() -> void:
+	holder.scale = Vector3.ONE
+	landmark.scale = Vector3.ONE
+	var mark: Array = house.icon.get_meta(BuildingFront.STRUCTURE_META)
+	mark[2] = 1.0
+	house.icon.transform = mark[0]
+
+func end_state() -> Array:
+	var mark: Array = house.icon.get_meta(BuildingFront.STRUCTURE_META)
+	return [LabelKinds.room(plate), LabelKinds.room(exit_word), LabelKinds.lift(plate), LabelKinds.lift(exit_word), plate.scale,
+		exit_word.scale, plate.visible, holder.scale, landmark.scale, house.icon.transform, mark[2], LabelKinds.live.third,
+		LabelKinds.live.reaches.duplicate(), ReadableSize.factor(camera, focus + FAR_AWAY)]
+
+func as_a_full_pass(when: String) -> void:
+	var stood: Array = end_state()
+	LabelKinds.end_frame()
+	follow = DialFollow.new()
+	await settle_view()
+	check_eq(stood, end_state(), "%s: everything stands where a full pass puts it" % when)
 
 func step() -> void:
 	follow.follow(window, focus, camera.size, false, third, camera, DELTA)
@@ -87,44 +158,45 @@ func settle_view() -> void:
 
 func watch(frames: int) -> Dictionary:
 	counting.asked = 0
-	holder.scale = TAMPERED
 	var rule: Callable = LabelKinds.live.held_at
 	var counted: Variant = window.get_meta(DialFollow.COUNT_META, [])
 	window.remove_meta(DialFollow.COUNT_META)
+	tamper()
 	for frame: int in range(frames):
 		await step()
-	var seen: Dictionary = {"words": counting.asked, "held": not holder.scale.is_equal_approx(TAMPERED),
-		"rule": LabelKinds.live.held_at != rule, "ranks": window.has_meta(DialFollow.COUNT_META)}
+	var seen: Dictionary = {"words": counting.asked, "held": sized_again(), "rule": LabelKinds.live.held_at != rule,
+		"ranks": window.has_meta(DialFollow.COUNT_META)}
 	if not window.has_meta(DialFollow.COUNT_META):
 		window.set_meta(DialFollow.COUNT_META, counted)
-	holder.scale = Vector3.ONE
+	untamper()
 	return seen
 
 func quiet(when: String) -> void:
+	await settle_view()
 	var seen: Dictionary = await watch(STANDING_FRAMES)
 	check_eq(seen["words"], 0, "%s: words worked out in %d frames" % [when, STANDING_FRAMES])
-	check(not seen["held"], "%s: the held sizes are not worked out again" % when)
+	for what: String in seen["held"]:
+		check(not seen["held"][what], "%s: the %s is not sized again" % [when, what])
 	check(not seen["rule"], "%s: the frame and the held rule are not sent again" % when)
 	check(not seen["ranks"], "%s: the ranks are not counted again" % when)
 
 func changes(when: String, change: Callable, words: bool, held: bool) -> void:
 	await settle_view()
 	counting.asked = 0
-	holder.scale = TAMPERED
-	change.call()
+	if held:
+		tamper()
+	await change.call()
 	for frame: int in range(3):
 		await step()
 	if words:
 		check(counting.asked > 0, "%s: the words are worked out" % when)
 	if held:
-		check(not holder.scale.is_equal_approx(TAMPERED), "%s: the held sizes are worked out" % when)
-	holder.scale = Vector3.ONE
+		var again: Dictionary = sized_again()
+		for what: String in again:
+			check(again[what], "%s: the %s is sized" % [when, what])
 	await settle_view()
+	await as_a_full_pass(when)
 	await quiet("after " + when)
-
-func laid_now() -> Array:
-	return [LabelKinds.room(plate), LabelKinds.room(exit_word), LabelKinds.lift(plate), LabelKinds.lift(exit_word),
-		plate.scale, exit_word.scale, plate.visible]
 
 func camera_stops() -> void:
 	check(LabelKinds.room(exit_word) == 1.0, "near, the two words are clear of each other")
@@ -134,14 +206,8 @@ func camera_stops() -> void:
 		await step()
 	check(counting.asked > 0, "a moving camera: the words are worked out")
 	await settle_view()
-	var stood: Array = laid_now()
-	check(LabelKinds.room(exit_word) == 0.0, "the camera stopped: the exit's word under the name gives way (%s)" % str(stood))
-	var passer: SteadyLabel = SteadyLabel.make("passer", focus + Vector3(0.0, 0.0, 40.0), Color.WHITE)
-	root.add_child(passer)
-	await step()
-	passer.queue_free()
-	await settle_view()
-	check_eq(laid_now(), stood, "the words stand where a full pass puts them")
+	check(LabelKinds.room(exit_word) == 0.0, "the camera stopped: the exit's word under the name gives way (%s)" % str(end_state()))
+	await as_a_full_pass("after the camera stopped")
 	await quiet("after the camera stopped")
 
 func wake_a_room() -> void:
