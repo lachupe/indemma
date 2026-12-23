@@ -10,11 +10,12 @@ verification: {"visual": "The named rooms, before and after from the play camera
 topic_plan: "docs/plan/visuals-track.md"
 fast_check: "room_materials_smoke"
 deep_check: "Laptop pictures of the named rooms on Forward+ and Mobile"
-implementers: ["3b786bc1-5468-50ca-bf93-782cf7ba770d", "Graphics"]
 stage: "in-progress"
 branch: "feat/bree-ground-716"
 worktree: "mume3d-ground716"
 assignment: {"session": "3b786bc1-5468-50ca-bf93-782cf7ba770d", "name": "Graphics", "machine": "archalpha", "worktree": "mume3d-ground716", "branch": "feat/bree-ground-716", "started": "2026-12-21T23:10:53Z"}
+implementers: ["3b786bc1-5468-50ca-bf93-782cf7ba770d", "Graphics"]
+review: {"reviewer": "fresh indemma-reviewer subagent, wrote no code", "day": "2026-12-23", "sha": "d153c871e113", "verdict": "land", "check": ["room_materials_smoke", "hidden_house_side_smoke"], "remaining": "The last small round after the review (one rule for fans between open rooms) was tested, not reviewed again; not measured on the laptop", "source": "storage/topics/bree-finish/1223/ground-look-review.md", "topic": {}, "recorded_by": "8a4720e5-4b8c-5511-b19f-daf42d23a017"}
 ---
 
 # FEAT.716 — Bree's ground looks walked on from the play camera: dirt at walls and doors, worn grass, broken edges between grounds
@@ -85,3 +86,14 @@ feat/bree-ground-716 @ c2543c16f0, main be9342e04f merged. room_materials_smoke,
 ## The user's decision 2026-12-23
 
 The user, 2026-12-23 about 21:17, in the Graphics session, after the before and after pictures: "2 sure, land"
+
+## Independent review 2026-12-23 · d153c871e113 · fresh indemma-reviewer subagent, wrote no code
+
+- reviewer: fresh indemma-reviewer subagent, wrote no code
+- day: 2026-12-23
+- sha: d153c871e113
+- verdict: land
+- check: room_materials_smoke, hidden_house_side_smoke
+- remaining: The last small round after the review (one rule for fans between open rooms) was tested, not reviewed again; not measured on the laptop
+- source: storage/topics/bree-finish/1223/ground-look-review.md
+- recorded_by: 8a4720e5-4b8c-5511-b19f-daf42d23a017
