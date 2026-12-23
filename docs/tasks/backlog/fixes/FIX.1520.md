@@ -49,3 +49,7 @@ Blockers / unverified: <explicit, or none>
 ## Also draw, 2026-12-22
 
 Found by the same review. "draw bow" with something in hand answers "You remove a nimble blade." and then "You swiftly draw ...": the blade is carried from then on. MMapper reads that line not at all (only "You remove X from Y") and does not follow draw, so the list is not even in doubt. About 375 such lines in keep/mume-logs/elvenrunes (2007-2026), none in the 2005-2006 logs. Wanted: "You remove X." read as a remove, draw among the followed verbs. Not checked: reveal ("You found a dagger.") and mix ("You have produced ...").
+
+## Note 2026-12-23
+
+Cause: the library's item reader did not know quaff or draw, and read 'You remove X.' as no movement, so the core never told the client. MUME answers quaff with 'Ok.' and does not name the potion. Now quaff and draw are followed (itemCommands 8), a drunk potion leaves the carried list and a removed weapon enters it. Library indemma-libs fix/1520-quaff-draw-1223 @ 6d36f057d1 lands first, then client fix/1520-quaff-draw-1223 @ c3abe68f62. Checked: library tests 37 of 37, 7 client smokes; the client and the new library were not run together, nor on live MUME. Follow-up: shortened item verbs (qua potion) are not followed, for every verb, as before.
