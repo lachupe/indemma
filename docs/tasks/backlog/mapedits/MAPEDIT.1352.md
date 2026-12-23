@@ -5,14 +5,10 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "mapedit-1352"
+owner: "unassigned"
 request_id: "848357f87ba3fe505ee567ffb02635c4"
 requested_at: "2026-12-02T22:12:24Z"
 implementers: ["6bd2ed2f-cb51-4eaf-9630-40f07216241b", "mapedit-1352"]
-stage: "in-progress"
-branch: "claude/mapedit-1352-266b59"
-worktree: "mapedit-1352-266b59"
-assignment: {"session": "6bd2ed2f-cb51-4eaf-9630-40f07216241b", "name": "mapedit-1352", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mapedit-1352-266b59", "branch": "claude/mapedit-1352-266b59", "started": "2026-12-23T18:39:01Z"}
 ---
 
 # MAPEDIT.1352 — the door east wont open on open exit east. doorleaf does not move.
