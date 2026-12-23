@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Found 2026-12-23 (Stabilize, comparison after bake1300)
+
+Regression from 114119614f (HS.1017, MAPEDIT.1336): the river rose to the bridge deck's line, so side_compose.compose() makes the hand face of MAPEDIT.1305 same_as a side held 'bridge' and nothing is laid. Same on prep/bake2-all-1223. Done when a face with a hand line is never a twin and 8552 east lays its cliff again. No picture taken.
