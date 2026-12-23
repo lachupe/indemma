@@ -5768,6 +5768,55 @@
    "state": "settled"
   },
   {
+   "id": "client.port",
+   "sees": "whether another client may connect to the running game: only with the player's own setting on (off as shipped), only from this machine, one at a time; what it reads (the terminal's text, never a hidden line) and that its lines run as the player's typed ones, but for the switch of Player scripts",
+   "stage": "game runtime",
+   "owner": "src/runtime/session/client_port.gd:ClientPort",
+   "record": "",
+   "readers": [
+    "src/runtime/app/explorer_root.gd",
+    "src/runtime/hud/connection_page.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "TCPServer\\.new\\(",
+     "paths": [
+      "src/**/*.gd"
+     ],
+     "allow": [
+      "src/runtime/session/client_port.gd"
+     ],
+     "known": []
+    }
+   ],
+   "guards": [
+    "tests/client_port_smoke.gd"
+   ],
+   "drawn_check": "tests/client_port_smoke.gd (nothing listens while off; a client reads and types; a pass phrase is shown nowhere; HTTP is closed unread)",
+   "ticket": "FEAT.737",
+   "state": "settled"
+  },
+  {
+   "id": "input.mmapper_commands",
+   "sees": "what a line that starts with MMapper's prefix does: with the player's setting on it runs as the client's own line, or is answered; it never goes to MUME",
+   "stage": "game runtime",
+   "owner": "src/runtime/session/mmapper_commands.gd:MmapperCommands",
+   "record": "",
+   "readers": [
+    "src/runtime/hud/command_engine.gd",
+    "src/runtime/hud/connection_page.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/mmapper_commands_smoke.gd"
+   ],
+   "drawn_check": "tests/mmapper_commands_smoke.gd (each door command and its short form, timers, what is not carried)",
+   "ticket": "FEAT.738",
+   "state": "settled"
+  },
+  {
    "id": "client.inspector",
    "sees": "whether another session may look into and drive the running game: only with the developer options on (off as shipped), only from this machine; the sign on screen while it is attached and a line in the terminal for everything it does; what passed between MUME, the core and the screen in the last ten minutes, pass phrase and account name masked (FEAT.720)",
    "stage": "game runtime",
@@ -12279,7 +12328,7 @@
   },
   {
    "id": "start.stage_record",
-   "sees": "the safer settings a start comes up on after a start that died, and the one sentence that says why, naming the stage: every risky stage of a start (the renderer coming up, the shader warm-up's pass, the land's shader variants compiling, the land bake's first fill, the load up to the first world frame, the first minute) is written to one record (the start record in the game's user folder) before it runs and taken out when it is through, a clean start ends the row; a start that finds a stage still open takes the next rung of that stage's ladder that changes the settings the dead start ran on (the renderer: back to the one a restart came from, else the next renderer; the warm-up: off; the land: Land detail off; every stage then Minimum on the same renderer, Mobile, Compatibility, the last), so no two starts die in one stage on the same settings; a death on another adapter changes nothing; rows are written only after a death and a row the player sets afterwards is kept; [indemma] safe_start = \"off\" in the renderer file turns it off",
+   "sees": "the safer settings a start comes up on after a start that died, and the one sentence that says why, naming the stage: every risky stage of a start (the renderer coming up, the shader warm-up's pass, the land's shader variants compiling, the land bake's first fill, the load up to the first world frame, the first minute) is written to one record (the start record in the game's user folder) before it runs and taken out when it is through, a clean start ends the row; a start that finds a stage still open takes the next rung of that stage's ladder that changes the settings the dead start ran on (the renderer: back to the one a restart came from, else the next renderer; the warm-up: the same settings once more; the land: Land detail off; every stage then Minimum on the same renderer, Mobile, Compatibility, the last), so no two starts die in one stage on the same settings, the warm-up alone tried twice and never turned off (ADR 0536); a death on another adapter changes nothing; rows are written only after a death and a row the player sets afterwards is kept; [indemma] safe_start = \"off\" in the renderer file turns it off",
    "stage": "game runtime",
    "owner": "src/runtime/render/start_ladder.gd:decide",
    "record": "",

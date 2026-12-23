@@ -1,26 +1,33 @@
-"""A package's pre-checks run once: tools/py_tests.sh does not run again a module of the preflight tier that passed on the same
-tree, and tools/preflight.sh probes the side rules and rehearses the bake only when bake/needs.py says a bake follows. A scratch repository
-holds the real scripts and stand-ins for the tier rule, the bake's freshness, the probe and the rehearsal.
+"""A package's pre-checks run once: tools/preflight.sh holds every part that passed and whose reads have not moved (BAKE.171), names every fault of
+one run, and probes the side rules and rehearses the bake only when bake/needs.py says a bake follows. A scratch repository holds the real scripts and
+stand-ins for the tier rule, the bake's freshness, the probe, the rehearsal and strace.
 
     python3 -m unittest tests.test_package_prechecks
 """
-import os
 import shutil
 import subprocess
+import sys
 import tempfile
 import time
 import unittest
 from pathlib import Path
 
 REAL = Path(__file__).resolve().parent.parent
-MODULE = "import os, unittest\nclass T(unittest.TestCase):\n    def test_it(self):\n        self.assertNotIn('PY_TEST_REUSE', os.environ)\n        open(os.environ['RAN_LOG'], 'a').write('{name}\\n')\n"
-PREFLIGHT = """import sys
+sys.path.insert(0, str(REAL))
+from tests import part_cache_support as support  # noqa: E402
+
+MODULE = "# reads: data/{name}.txt\nimport os, unittest\nclass T(unittest.TestCase):\n    def test_it(self):\n        self.assertNotIn('PY_TEST_REUSE', os.environ)\n        open(os.environ['RAN_LOG'], 'a').write('{name}\\n')\n        self.assertNotIn('RED', open('data/{name}.txt').read())\n"
+PREFLIGHT = """# reads sides: data/layout.txt
+# reads map-bound: data/map.txt
+import sys
 if sys.argv[1] == "modules":
     print("test_tier.py")
     if "--bake" in sys.argv:
         print("test_other.py")
 elif sys.argv[1] == "map-bound":
-    print("map-bound: ok")
+    red = "RED" in open("data/map.txt").read()
+    print("map-bound: a stale file" if red else "map-bound: ok")
+    sys.exit(int(red))
 elif sys.argv[1] == "sides":
     import os
     open(os.environ["SIDES_LOG"], "a").write("probed\\n")
@@ -32,6 +39,12 @@ open(os.environ["REHEARSAL_LOG"], "a").write("%d\\n" % os.getpid())
 print(os.environ.get("REHEARSAL_SAYS", "rehearsal: passed: 30 steps"), flush=True)
 time.sleep(float(os.environ.get("REHEARSAL_SLEEPS", "0")))
 sys.exit(int(os.environ.get("REHEARSAL_CODE", "0")))
+"""
+GUARDS = """# reads: data/guards.txt
+import sys
+red = "RED" in open("data/guards.txt").read()
+print("input guards: a broken input" if red else "input guards: ok")
+sys.exit(int(red))
 """
 NEEDS = "import os, sys\nsys.exit(int(os.environ.get('NEEDS_CODE', '0')))\n"
 
@@ -49,26 +62,29 @@ class Scratch(unittest.TestCase):
         self.tmp = Path(tempfile.mkdtemp(prefix="prechecks-test-"))
         self.repo = self.tmp / "repo"
         for name in ("tools/py_tests.sh", "tools/preflight.sh", "tools/machine.sh", "tools/lib/machine.sh", "tools/status_store.py",
-                     "tools/status_harnesses.py"):
+                     "tools/status_harnesses.py", "tools/part_cache.py", "tools/test_cache.py"):
             (self.repo / name).parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(REAL / name, self.repo / name)
         (self.repo / "tests").mkdir()
         (self.repo / "bake").mkdir()
+        (self.repo / "data").mkdir()
+        for name in ("test_tier", "test_other", "layout", "map", "guards"):
+            (self.repo / f"data/{name}.txt").write_text("first\n")
         for name in ("test_tier", "test_other"):
             (self.repo / "tests" / f"{name}.py").write_text(MODULE.format(name=name))
         (self.repo / "tools/preflight.py").write_text(PREFLIGHT)
         (self.repo / "tools/rehearsal.py").write_text(REHEARSAL)
-        (self.repo / "tools/input_guards.py").write_text("print('input guards: ok')\n")
+        (self.repo / "tools/input_guards.py").write_text(GUARDS)
         (self.repo / "bake/__init__.py").write_text("")
         (self.repo / "bake/needs.py").write_text(NEEDS)
         (self.repo / ".gitignore").write_text("__pycache__/\n")
         self.ran = self.tmp / "ran.log"
         self.sides = self.tmp / "sides.log"
         self.rehearsed = self.tmp / "rehearsed.log"
-        self.env = {k: v for k, v in os.environ.items() if not k.startswith(("GIT_", "MUME", "NICE", "SCRATCH", "PYTHON_JOBS"))}
-        self.env.update(RAN_LOG=str(self.ran), SIDES_LOG=str(self.sides), REHEARSAL_LOG=str(self.rehearsed), MUME_MACHINE_CONF=str(self.tmp / "machine.conf"),
-                        TMPDIR=str(self.tmp), GIT_AUTHOR_NAME="t", GIT_AUTHOR_EMAIL="t@t", GIT_COMMITTER_NAME="t",
-                        GIT_COMMITTER_EMAIL="t@t")
+        self.env = support.bare_env(RAN_LOG=str(self.ran), SIDES_LOG=str(self.sides), REHEARSAL_LOG=str(self.rehearsed), TMPDIR=str(self.tmp), TEST_RECORD="1",
+                                    MUME_MACHINE_CONF=str(self.tmp / "machine.conf"))
+        support.install(self.tmp / "bin")
+        self.env["PATH"] = f"{self.tmp / 'bin'}:{self.env['PATH']}"
         self.git("init", "-q", "-b", "main")
         self.git("add", "-A")
         self.git("commit", "-q", "-m", "first")
@@ -86,10 +102,10 @@ class Scratch(unittest.TestCase):
         self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
         return sorted(self.ran.read_text().split())
 
-    def test_a_tier_module_passed_on_this_tree_is_not_run_again(self):
+    def test_a_module_that_passed_is_not_run_again(self):
         self.assertEqual(self.py_tests("one"), ["test_other", "test_tier"])
-        self.assertEqual(self.py_tests("two"), ["test_other"])
-        self.assertEqual((self.tmp / "two/reused.txt").read_text().split(), ["test_tier.py"])
+        self.assertEqual(self.py_tests("two"), [])
+        self.assertEqual((self.tmp / "two/reused.txt").read_text().split(), ["test_tier.py", "test_other.py"])
 
     def test_no_reuse_runs_both_and_does_not_change_nested_runners(self):
         self.py_tests("seed")
@@ -97,13 +113,48 @@ class Scratch(unittest.TestCase):
         self.assertEqual(self.py_tests("fresh"), ["test_other", "test_tier"])
         self.assertFalse((self.tmp / "fresh/reused.txt").exists())
 
-    def test_another_tree_or_a_changed_file_runs_it_again(self):
+    def test_a_changed_read_runs_its_module_again_and_a_commit_alone_runs_none(self):
         self.py_tests("one")
-        (self.repo / "tools/input_guards.py").write_text("print('changed')\n")
-        self.assertEqual(self.py_tests("dirty"), ["test_other", "test_tier"])
+        (self.repo / "data/test_tier.txt").write_text("second\n")
+        self.assertEqual(self.py_tests("dirty"), ["test_tier"])
         self.git("commit", "-q", "-am", "second")
-        self.assertEqual(self.py_tests("second"), ["test_other", "test_tier"])
-        self.assertEqual(self.py_tests("third"), ["test_other"])
+        self.assertEqual(self.py_tests("second"), [])
+
+    def parts(self, out):
+        found = dict(line.removeprefix("part: ").split(" ", 1) for line in out.splitlines() if line.startswith("part: "))
+        return sorted(name for name, said in found.items() if said.startswith("asked")), sorted(name for name, said in found.items() if said.startswith("held from "))
+
+    def test_after_a_repair_the_preflight_asks_only_what_read_the_changed_file(self):
+        every = ["preflight.input-guards", "preflight.map-bound", "preflight.rehearsal", "preflight.sides", "test_other.py", "test_tier.py"]
+        _probed, out = self.preflight(1)
+        self.assertEqual(self.parts(out), (every, []))
+        self.assertIn("preflight: parts: 6 asked, 0 held", out)
+        said = {"REHEARSAL_SAYS": "rehearsal: passed before, held from 11:09, nothing it copies or runs has changed since: 30 steps"}
+        for name, asked in (("nothing", []), ("layout", ["preflight.sides"]), ("map", ["preflight.map-bound"]), ("guards", ["preflight.input-guards"]),
+                            ("test_tier", ["test_tier.py"])):
+            (self.repo / f"data/{name}.txt").write_text("a repair\n")
+            self.git("add", "data")
+            self.git("commit", "-q", "-m", name)
+            probed, out = self.preflight(1, **said)
+            self.assertEqual(self.parts(out), (asked, sorted(set(every) - set(asked))), name)
+            self.assertEqual(probed, ["probed"] if name == "layout" else [])
+            self.assertIn(f"preflight: parts: {len(asked)} asked, {6 - len(asked)} held", out)
+            self.assertIn("part: preflight.rehearsal held from 11:09", out)
+            self.assertIn("preflight: sides: T0-T10 hold", out)
+
+    def test_one_red_preflight_names_every_fault_and_asks_the_red_ones_again(self):
+        for name in ("map", "guards", "test_tier", "test_other"):
+            (self.repo / f"data/{name}.txt").write_text("RED\n")
+        env = {**self.env, "NEEDS_CODE": "1", "SIDES_CODE": "1", "SIDES_SAYS": "\n".join(f"sides: FAILED: T{n}" for n in range(30)), "REHEARSAL_CODE": "1",
+               "REHEARSAL_SAYS": "rehearsal: FAILED: step 5 stopped"}
+        for _ in range(2):
+            self.ran.write_text("")
+            done = subprocess.run(["tools/preflight.sh", f"--out={self.tmp / 'pre'}"], cwd=self.repo, env=env, capture_output=True, text=True)
+            self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
+            for fault in ("a stale file", "a broken input", "test_tier: ", "test_other: ", "step 5 stopped", *(f"FAILED: T{n}\n" for n in range(30))):
+                self.assertIn(fault, done.stdout)
+            self.assertEqual(sorted(set(self.ran.read_text().split())), ["test_other", "test_tier"])
+            self.assertEqual(self.parts(done.stdout)[1], [])
 
     def preflight(self, needs_code, **env):
         self.sides.write_text("")
@@ -140,7 +191,7 @@ class Scratch(unittest.TestCase):
         self.assertIn("no bake needed", out)
         self.assertNotIn("SIDES PROBE NOT RUN", out)
         for code in (1, 2, 3):
-            probed, _ = self.preflight(code)
+            probed, _ = self.preflight(code, PY_TEST_REUSE="0")
             self.assertEqual(probed, ["probed"], f"bake/needs.py exit {code}")
 
     def rehearsal(self, code, says, *flags, needs="1"):

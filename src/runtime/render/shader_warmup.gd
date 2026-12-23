@@ -75,8 +75,6 @@ const WALK: String = "user://warm_walk.json"
 ## Where the stage stands: far under and far beside everything a window draws, so that no camera of the game sees it
 ## and the rooms are not in its sun's shadow passes.
 const STAGE_AT := Vector3(-90000.0, -3000.0, -90000.0)
-## How long the load is held for the set, and the first view for its rooms, at the most (ms): past it the rest
-## compiles when first seen, as without the pass.
 const SET_CAP_MS: int = 300000
 const VIEW_CAP_MS: int = 120000
 ## A pass is cold (cold_by()) where no stamp of a pass gone through exists for this device (a first start, a new
@@ -302,6 +300,8 @@ var _materials: Dictionary[String, Material] = {}
 var _held: Array[Resource] = []
 var _meshes: Dictionary[String, Mesh] = {}
 var _started_ms: int = 0
+var _moved_ms: int = 0
+var _moved_mark: Vector2i = Vector2i.ZERO
 var _made: int = 0
 var _pipelines0: int = 0
 var _last_usec: int = 0
@@ -352,24 +352,14 @@ var _kept_looked_ms: int = 0
 var _dirty_since_ms: int = -1
 var _building: bool = false
 
-## Whether this run warms the shaders up here: `--warm-up=on` or `=off` after `--` decides; otherwise the stored
-## setting of Game > Graphics… where it is on or off (decided()); otherwise default_on()
-## for this renderer and this adapter (see the header). Never headless, where nothing is drawn, nor on Compatibility.
 static func wanted() -> bool:
 	if DisplayServer.get_name() == "headless" or RenderPath.srgb_output():
 		return false
-	return decided(forced_by(OS.get_cmdline_user_args()), GraphicsSettings.live_warm_up(),
-		default_on(RenderPath.method(), RenderingServer.get_video_adapter_vendor(), RenderingServer.get_video_adapter_name()))
+	return default_on(RenderPath.method(), RenderingServer.get_video_adapter_vendor(), RenderingServer.get_video_adapter_name()) \
+		and decided(forced_by(OS.get_cmdline_user_args()), GraphicsSettings.live_warm_up())
 
-## Whether the warm-up runs, from the command line's word `forced` ("on", "off", "" for none), the stored setting
-## `setting` (Game > Graphics…: "auto", "on", "off"; GraphicsSettings) and the renderer's and adapter's default
-## (default_on()): the command line wins, then a setting other than auto, then the default.
-static func decided(forced: String, setting: String, default: bool) -> bool:
-	if forced in ["on", "off"]:
-		return forced == "on"
-	if setting in ["on", "off"]:
-		return setting == "on"
-	return default
+static func decided(forced: String, setting: String) -> bool:
+	return warm_up_word(forced, setting) == "on"
 
 ## What the command line says of the warm-up: "on", "off", or "" where it says nothing (the first that names it).
 static func forced_by(arguments: PackedStringArray) -> String:
@@ -419,11 +409,7 @@ static func modes_by(arguments: PackedStringArray, hold_by_default: Hold = Hold.
 	return modes
 
 static func warm_up_word(forced_word: String, setting: String = GraphicsSettings.live_warm_up()) -> String:
-	if not forced_word.is_empty():
-		return forced_word
-	if setting in ["on", "off"]:
-		return setting
-	return "default"
+	return forced_word if not forced_word.is_empty() else setting
 
 static func skip_line(forced_word: String, setting: String = GraphicsSettings.live_warm_up()) -> String:
 	return "Shader warm-up: skipped (warm-up=%s)." % warm_up_word(forced_word, setting)
@@ -1326,9 +1312,15 @@ func process_frame_work(_delta: float) -> void:
 		_mask()
 		worst_script_usec = maxi(worst_script_usec, Time.get_ticks_usec() - began)
 
+func stalled(now: int, mark: Vector2i) -> bool:
+	if mark != _moved_mark or _moved_ms < _started_ms:
+		_moved_mark = mark
+		_moved_ms = now
+	return now - _moved_ms > SET_CAP_MS
+
 func _advance(frame_ms: float) -> void:
 	var now: int = Time.get_ticks_msec()
-	if not set_done and now - _started_ms > SET_CAP_MS:
+	if not set_done and stalled(now, Vector2i(shown, pipelines_all())):
 		capped = true
 		_kick.clear()
 		_queue.clear()
