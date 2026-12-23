@@ -2,7 +2,7 @@
 id: "PERF.193"
 kind: "perf"
 status: "open"
-priority: "P3"
+priority: "P0"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
