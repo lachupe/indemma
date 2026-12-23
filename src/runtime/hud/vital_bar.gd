@@ -68,6 +68,8 @@ const TIER_INKS: Dictionary[Tier, StringName] = {
 	Tier.GOOD: &"good", Tier.HURT: &"partial", Tier.WOUNDED: &"warning", Tier.DANGER: &"danger"}
 const PULSE_SECONDS: float = 0.7
 const PULSE_DEPTH: float = 0.35
+const PLATE_ALPHA: float = 0.68
+const PLATE_PAD: float = 5.0
 var tier: Tier = Tier.NONE
 var levels: bool = false
 var danger: bool = false
@@ -389,9 +391,20 @@ func draw_text() -> void:
 		shadowed(font, Vector2(INSET, baseline), short_word, HORIZONTAL_ALIGNMENT_RIGHT, available, font_size,
 			text_colour if dying else HudStyle.ink(self, &"text_dim"))
 
+static func behind_words(ink: Color, plate: Color) -> Color:
+	return ink.lerp(Color(plate, 1.0), PLATE_ALPHA)
+
+func plate_rect(font: Font, left: float, text: String, align: HorizontalAlignment, width: float, font_size: int) -> Rect2:
+	var words: float = minf(font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x, width)
+	var spare: float = 0.5 if align == HORIZONTAL_ALIGNMENT_CENTER else 1.0
+	var from: float = left + (width - words) * spare - PLATE_PAD
+	return Rect2(from, 1.0, words + PLATE_PAD * 2.0, size.y - 2.0).intersection(Rect2(Vector2.ONE, size - Vector2(2.0, 2.0)))
+
 ## Text with a dark outline all round, so that it reads over the fill and the trough alike, and where it stands across
 ## the fill's end ("70/120" half on red, half on the dark trough: the picture verdict of 2026-12-03, FIX.857 point 12; a
 ## one-pixel drop shadow did not carry it there).
 func shadowed(font: Font, at: Vector2, text: String, align: HorizontalAlignment, width: float, font_size: int, colour: Color) -> void:
+	if levels and not dying:
+		draw_rect(plate_rect(font, at.x, text, align, width, font_size), Color(HudStyle.ink(self, &"shadow"), PLATE_ALPHA))
 	draw_string_outline(font, at, text, align, width, font_size, TEXT_OUTLINE, Color(HudStyle.ink(self, &"shadow"), 0.85))
 	draw_string(font, at, text, align, width, font_size, colour)

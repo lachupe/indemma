@@ -54,6 +54,10 @@ func health_scale_check() -> void:
 		for step: Array in steps:
 			var level_tier: VitalBar.Tier = step[0]
 			colours.append(VitalBar.shade(UiTheme.colour(palette, VitalBar.TIER_INKS[level_tier]), level_tier, float(step[1])))
+		for index: int in colours.size():
+			var behind: Color = VitalBar.behind_words(colours[index], UiTheme.colour(palette, &"shadow"))
+			var contrast: float = contrast_of(UiTheme.colour(palette, &"text"), behind)
+			check(contrast >= 4.5, "%s: the figures read on health colour %d: %.1f" % [palette, index, contrast])
 		for index: int in range(1, colours.size()):
 			var apart: float = distance_of(colours[index - 1], colours[index])
 			check(apart >= MIN_APART, "%s: neighbouring health colours %d and %d differ clearly: %.1f" % [palette, index - 1, index, apart])
@@ -85,9 +89,18 @@ func health_scale_check() -> void:
 	check(not bar.pulsing(), "the pulse stops while the bar is hidden")
 	bar.show()
 	check(bar.pulsing(), "and starts again when it shows")
+	bar.size = Vector2(200.0, 20.0)
+	var plate: Rect2 = bar.plate_rect(bar.get_theme_default_font(), VitalBar.INSET, "110/120", HORIZONTAL_ALIGNMENT_CENTER, 192.0, HudStyle.BODY_SIZE)
+	check(plate.has_area() and Rect2(Vector2.ZERO, bar.size).encloses(plate) and absf(plate.get_center().x - 100.0) <= 1.0,
+		"the plate behind the figures stands in the middle, inside the bar: %s" % plate)
 	bar.grade("hurt", 5.0)
 	check(not bar.pulsing() and is_zero_approx(bar.pulse), "the pulse stops when health rises")
 	bar.queue_free()
+
+static func contrast_of(one: Color, other: Color) -> float:
+	var a: float = one.srgb_to_linear().get_luminance()
+	var b: float = other.srgb_to_linear().get_luminance()
+	return (maxf(a, b) + 0.05) / (minf(a, b) + 0.05)
 
 static func near(value: float, wanted: float, tolerance: float = 0.02) -> bool:
 	return absf(value - wanted) <= tolerance
