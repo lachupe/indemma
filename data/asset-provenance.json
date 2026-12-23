@@ -8977,8 +8977,8 @@
 				},
 				{
 					"path": "assets/wallkits/elven_house/wall-plain.glb",
-					"bytes": 134752,
-					"sha256": "ff2db7f83944610c4c2af1418613ea5a23e42d1240bca29732fa92088237d3d8",
+					"bytes": 218484,
+					"sha256": "e034e8fd2b88286be26667eee81c4cb7ee4c152b2d76ad32d04b24812a93c63c",
 					"source": "storage/meshy/kit-elven/house-wall-plain",
 					"picture": "elven/walls/house-wall-plain",
 					"picture_from": [
@@ -8989,8 +8989,8 @@
 				},
 				{
 					"path": "assets/wallkits/elven_house/wall-plain_Image_0.jpg",
-					"bytes": 89304,
-					"sha256": "0d4b90c248085178cfbe1ac1da142b75b79b28edff99c758f9ed0e6cf522eaa8"
+					"bytes": 173034,
+					"sha256": "498d5fa35331fc25ede21a31c2aa3dffd494f5cdd7178751f0051868205551d3"
 				}
 			]
 		},
