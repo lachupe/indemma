@@ -19,7 +19,9 @@ import os
 import re
 import unittest
 from types import SimpleNamespace
+from unittest import mock
 
+from bake.room_rules.room_facts import presentation
 from bake.ways import deck_ends, way_lean
 
 ROOT = os.path.join(os.path.dirname(__file__), "..")
@@ -27,7 +29,6 @@ BRIDGE = re.compile(r"\bbridge\b", re.I)
 # The rope deck's model, which RopeBridgeModel stands as the built rope deck's look (MapProps.place()).
 DECK_LOOKS = {"single_rope_bridge_long"}
 RULES_FIXTURE = "tests/fixtures/parity/way_rules.json"
-RULES_GD = "tools/found_gd/ways/way_rules.gd"
 
 
 def load(path):
@@ -177,6 +178,76 @@ def world_of(rooms):
                            resolve=lambda rid: {"waterfront": rooms[rid].get("waterfront", {})})
 
 
+def height_of(spec):
+    kind, args = spec["kind"], spec["args"]
+    if kind == "flat":
+        return lambda x, z: args[0]
+    if kind == "linear":
+        return lambda x, z: args[0] + args[1] * x + args[2] * z
+    if kind == "step_x":
+        return lambda x, z: args[2] if x >= args[0] else args[1]
+    if kind == "step_z":
+        return lambda x, z: args[2] if z >= args[0] else args[1]
+    if kind == "kink":
+        return lambda x, z: args[2] + args[1] * (x - args[0]) if x < args[0] else args[2]
+    if kind == "ramp_x":
+        return lambda x, z: args[2] if x <= args[0] else args[3] if x >= args[1] else args[2] + (args[3] - args[2]) * (x - args[0]) / (args[1] - args[0])
+    raise ValueError(kind)
+
+
+class DeckLand:
+    def __init__(self, case):
+        self.rooms = {}
+        self.case = case
+        self.height = height_of(case["height"])
+
+    def rect_of(self, rid):
+        return tuple(self.case["rects"][rid])
+
+    def under_bridge(self, rid):
+        return self.case["deck"] if self.case["spans"] and rid == self.case["under"] else ""
+
+    def stand_height(self, rid):
+        return self.case["stand"][rid]
+
+    def land_holds(self, rid):
+        return self.case["held"]
+
+    def at(self, x, z):
+        return self.height(x, z)
+
+    def reach_level(self, rid):
+        return float("nan") if self.case["level"] is None else self.case["level"]
+
+
+def ladder_of(case):
+    world = world_of({case["under"]: {"terrain": "WATER" if case["water"] else "FIELD"}})
+    found = deck_ends.deck_ladder(DeckLand(case), world, case["deck"], case["under"], case["side"], case["aside"])
+    return {key: list(value) if isinstance(value, tuple) else value for key, value in found.items()}
+
+
+def lean_of(case):
+    result = json.loads(json.dumps(case["result"]))
+    far = case["far"]
+    ctx = SimpleNamespace(laid=SimpleNamespace(rooms={}, frame_of=lambda rid: "", cell_of=lambda rid: (0, 0, 0)), w=world_of({"a": {}}), land=None, shell=set(), far=lambda rid, direction: far.get(direction, ""),
+                          way_up_of=lambda rid, other: json.loads(json.dumps(case["column"])), depths=lambda rid: [0.5] * 4,
+                          modelled=lambda rid, direction: False, hand_stairwell=lambda rid, direction: False, plate_fitted=lambda rid, anchor: anchor)
+    with mock.patch.object(way_lean, "face_sides", return_value=[False] * 4), \
+            mock.patch.object(presentation, "stands_aloft", return_value=False):
+        way_lean.lean(ctx, "a", result, {}, [False] * 4)
+    return json.loads(json.dumps(result))
+
+
+def agree(got, want):
+    if isinstance(want, dict):
+        return isinstance(got, dict) and set(got) == set(want) and all(agree(got[key], want[key]) for key in want)
+    if isinstance(want, (list, tuple)):
+        return isinstance(got, (list, tuple)) and len(got) == len(want) and all(agree(a, b) for a, b in zip(got, want, strict=True))
+    if isinstance(want, (int, float)) and not isinstance(want, bool):
+        return isinstance(got, (int, float)) and abs(float(got) - float(want)) < 1e-3
+    return got == want
+
+
 class WayRulesParity(unittest.TestCase):
     """The found tool's way rules (WayRules, tools/found_gd/ways/way_rules.gd) answer what the bake answers: the same file is read by
     tests/way_rules_smoke.gd. The bake owns the answer (ADR 0408)."""
@@ -213,12 +284,42 @@ class WayRulesParity(unittest.TestCase):
                 self.assertNotIn("climbed", case["free"])
                 self.assertEqual(case["free"]["way"], case["anchor"]["way"])
 
-    def test_the_gdscript_rules_keep_no_rule_of_their_own(self):
-        with open(os.path.join(ROOT, RULES_GD), encoding="utf-8") as handle:
-            source = handle.read()
-        self.assertNotRegex(source, r"\bdeck_pair\(", "the deck of a pair is bridged() or deck_of(), as the bake's deck_ends")
-        self.assertNotRegex(source, r"\bfree\[[\"']way[\"']\]\s*=", "a way with nothing to lean on keeps its kind (way_lean.stand_free)")
-        self.assertNotRegex(source, r"\.has\([\"']climbed[\"']\)", "the column branch keeps no `climbed` of a free partner")
+    def test_the_ladder_of_a_deck(self):
+        for case in self.cases["ladders"]:
+            with self.subTest(case["name"]):
+                self.assertTrue(agree(ladder_of(case), case["ladder"]), (ladder_of(case), case["ladder"]))
+
+    def test_the_fixture_holds_every_way_a_deck_ladder_ends(self):
+        found = {case["name"]: case["ladder"] for case in self.cases["ladders"]}
+        ladders = [ladder for ladder in found.values() if ladder]
+        self.assertTrue(any(not ladder["pier"] and not ladder.get("base") for ladder in ladders), "a ladder to a bank")
+        self.assertTrue(any(ladder["pier"] and not ladder.get("base") for ladder in ladders), "a ladder to the water")
+        self.assertTrue(any("base" in ladder for ladder in ladders), "a ladder with a base")
+        self.assertTrue(any(not ladder for ladder in found.values()), "a deck with no ladder")
+        spanning = [case for case in self.cases["ladders"] if case["spans"] and case["ladder"]]
+        ended = [case for case in self.cases["ladders"] if not case["spans"] and case["ladder"]]
+        self.assertTrue(spanning and ended, "a bridge's ladder and a pier's end ladder")
+
+    def test_a_bank_past_a_high_bank_or_a_steep_one_is_the_one_taken(self):
+        found = {case["name"]: case for case in self.cases["ladders"]}
+        near = found["a bank past a high bank is the low one"]["ladder"]["head"][0]
+        high = found["a high bank is the lowest of the banks"]["ladder"]["head"][0]
+        steep = found["a steep bank is passed for a gentle one"]["ladder"]["head"][0]
+        self.assertGreater(near, 4.0)
+        self.assertGreater(high, near)
+        self.assertGreater(steep, 2.0)
+
+    def test_the_way_a_climb_is_held(self):
+        for case in self.cases["lean"]:
+            with self.subTest(case["name"]):
+                self.assertTrue(agree(lean_of(case), case["after"]), (lean_of(case), case["after"]))
+
+    def test_the_fixture_holds_a_hung_a_shared_a_swapped_and_a_free_climb(self):
+        after = {case["name"]: case["after"] for case in self.cases["lean"]}
+        kinds = {anchor.get("support", {}).get("kind", "") for result in after.values() for anchor in result.values()}
+        self.assertTrue({"hang", "none", "hand"} <= kinds)
+        self.assertTrue(any(anchor.get("support", {}).get("column") for result in after.values() for anchor in result.values()))
+        self.assertTrue(any("climbed" in anchor for result in after.values() for anchor in result.values()))
 
 
 if __name__ == "__main__":

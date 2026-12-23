@@ -3,10 +3,58 @@ extends "res://tests/test_support.gd"
 
 # The found tool's way rules answer what the bake answers (ADR 0408): which room is the deck of a pair (WayRules.bridged() and
 # deck_of(), the bake's deck_ends.deck_of()), the side a waterfront deck runs out to (run_out()), and a climb with nothing
-# to lean on (stand_free(), way_lean.stand_free()). tests/fixtures/parity/way_rules.json is the bake's own answer, read as well by
+# to lean on (stand_free(), way_lean.stand_free()), the ladder a deck hangs beside itself (GroundWays.deck_ladder(), the bake's
+# deck_ends.deck_ladder()) and what a climb leans on (lean(), way_lean.lean()). tests/fixtures/parity/way_rules.json is the bake's own answer, read as well by
 # tests/test_bridge_one_owner.py.
 
 var failed: bool = false
+
+class FakeGround extends GroundHeight:
+	var spec: Dictionary = {}
+	var stand: Dictionary = {}
+	var held: bool = true
+	var level: float = NAN
+
+	func land_holds(_id: String) -> bool:
+		return held
+
+	func stand_height(id: String) -> float:
+		return float(stand[id])
+
+	func reach_level(_id: String) -> float:
+		return level
+
+	func at(x: float, z: float, _frame: StringName = MapLayout.WORLD, _storey: int = 0) -> float:
+		var args: Array = TypedRead.arr(spec, "args")
+		match TypedRead.text(spec, "kind"):
+			"flat":
+				return float(args[0])
+			"linear":
+				return float(args[0]) + float(args[1]) * x + float(args[2]) * z
+			"step_x":
+				return float(args[2]) if x >= float(args[0]) else float(args[1])
+			"step_z":
+				return float(args[2]) if z >= float(args[0]) else float(args[1])
+			"kink":
+				return float(args[2]) + float(args[1]) * (x - float(args[0])) if x < float(args[0]) else float(args[2])
+			"ramp_x":
+				if x <= float(args[0]):
+					return float(args[2])
+				if x >= float(args[1]):
+					return float(args[3])
+				return float(args[2]) + (float(args[3]) - float(args[2])) * (x - float(args[0])) / (float(args[1]) - float(args[0]))
+		return 0.0
+
+class FakeLayout extends MapLayout:
+	var rects: Dictionary = {}
+	var wet: bool = false
+
+	func rect_of(id: String) -> Rect2:
+		var found: Array = rects[id]
+		return Rect2(float(found[0]), float(found[1]), float(found[2]), float(found[3]))
+
+	func water(_id: String) -> bool:
+		return wet
 
 const FIXTURE: String = "res://tests/fixtures/parity/way_rules.json"
 
@@ -75,13 +123,82 @@ func stand_free_checks(cases: Array) -> void:
 		check(not free.has("climbed"), name + ": a free way is no climbed kind turned")
 		check_eq(var_to_str(anchor), var_to_str(kept), name + ": the anchor given is not changed")
 
+func near(got: Variant, want: Variant) -> bool:
+	if want is Dictionary:
+		if not got is Dictionary or (got as Dictionary).size() != (want as Dictionary).size():
+			return false
+		for key: Variant in want:
+			if not (got as Dictionary).has(key) or not near((got as Dictionary)[key], (want as Dictionary)[key]):
+				return false
+		return true
+	if want is Array:
+		if not (got is Array or got is PackedFloat32Array or got is PackedFloat64Array):
+			return false
+		var items: Array = []
+		for item: Variant in got:
+			items.append(item)
+		if items.size() != (want as Array).size():
+			return false
+		for i: int in range(items.size()):
+			if not near(items[i], (want as Array)[i]):
+				return false
+		return true
+	if want is float or want is int:
+		return (got is float or got is int) and absf(float(got) - float(want)) < 0.001
+	return typeof(got) == typeof(want) and got == want
+
+func ladder_checks(cases: Array) -> void:
+	check(not cases.is_empty(), "the fixture has deck ladder cases")
+	for raw: Variant in cases:
+		var case: Dictionary = TypedRead.dict_of(raw)
+		var name: String = TypedRead.text(case, "name")
+		var ground := FakeGround.new()
+		ground.spec = TypedRead.dict(case, "height")
+		ground.stand = TypedRead.dict(case, "stand")
+		ground.held = bool(case.get("held", true))
+		ground.level = NAN if case.get("level") == null else float(case["level"])
+		var layout := FakeLayout.new(MapCatalogue.new())
+		layout.rects = TypedRead.dict(case, "rects")
+		layout.wet = bool(case.get("water", false))
+		layout.ground = ground
+		var deck: String = TypedRead.text(case, "deck")
+		var under: String = TypedRead.text(case, "under")
+		if bool(case.get("spans", false)):
+			layout.land.under[under] = [deck, 0, 0]
+		var got: Dictionary = GroundWays.deck_ladder(layout, deck, under, int(TypedRead.num(case, "side")), TypedRead.num(case, "aside"))
+		var want: Dictionary = TypedRead.dict(case, "ladder")
+		check(near(got, want), name + ": the ladder hung beside the deck, got " + var_to_str(got) + " and the bake says " + var_to_str(want))
+
+func lean_checks(cases: Array) -> void:
+	check(not cases.is_empty(), "the fixture has lean cases")
+	for raw: Variant in cases:
+		var case: Dictionary = TypedRead.dict_of(raw)
+		var name: String = TypedRead.text(case, "name")
+		var fars: Dictionary = TypedRead.dict(case, "far")
+		var rooms: Dictionary = {"a": {"terrain": "FIELD", "exits": fars}, "b": {"terrain": "FIELD", "exits": {"up": "a"}}}
+		var built: Array = scene(rooms)
+		var map: MapCatalogue = built[0]
+		var overlay: MapOverlay = built[1]
+		var cache: Dictionary = {}
+		var key: String = "%d|%d|%d|b|up" % [map.get_instance_id(), overlay.get_instance_id(), map.layout.get_instance_id()]
+		cache[key] = {"up": TypedRead.dict(case, "column")}
+		var result: Dictionary = TypedRead.dict(case, "result").duplicate(true)
+		var depths: Array[float] = [0.5, 0.5, 0.5, 0.5]
+		var depths_of: Dictionary = {"up": depths, "down": depths}
+		var doorways: Array[bool] = [false, false, false, false]
+		WayRules.lean(map, overlay, map.layout, "a", result, depths_of, doorways, cache)
+		var want: Dictionary = TypedRead.dict(case, "after")
+		check(near(result, want), name + ": what the climb leans on, got " + var_to_str(result) + " and the bake says " + var_to_str(want))
+
 func run() -> void:
 	var fixture: Dictionary = TypedRead.dict_of(JsonFile.read(FIXTURE))
 	deck_checks(TypedRead.arr(fixture, "decks"))
 	run_out_checks(TypedRead.arr(fixture, "run_out"))
 	stand_free_checks(TypedRead.arr(fixture, "stand_free"))
+	ladder_checks(TypedRead.arr(fixture, "ladders"))
+	lean_checks(TypedRead.arr(fixture, "lean"))
 	if failed:
 		end_test(1)
 		return
-	print("PASS: the way rules tell the deck of a pair, the side it runs out to and a free climb as the bake does")
+	print("PASS: the way rules tell the deck of a pair, the side it runs out to, a free climb, a deck ladder and what a climb leans on as the bake does")
 	end_test(0)
