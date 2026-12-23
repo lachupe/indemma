@@ -5,11 +5,16 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Mapedits"
 verification: {"visual": "boulders lie on the slope past 15161 south and 106332 north"}
 topic_plan: "self"
 fast_check: "redhorn smoke"
 deep_check: "pictures after the bake"
+implementers: ["920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedits"]
+stage: "in-progress"
+branch: "claude/me-1394-boulders-227f2d"
+worktree: "mume3d-take-ticket"
+assignment: {"session": "920c6d17-8ad0-4929-8bcc-6df922eaad44", "name": "Mapedits", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-take-ticket", "branch": "claude/me-1394-boulders-227f2d", "started": "2026-12-23T23:00:28Z"}
 ---
 
 # FIX.1394 — Boulders named on a slope stop at the room's edge and do not lie on the land beyond
