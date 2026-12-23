@@ -4,6 +4,7 @@ A new copy of an owned fact, a stale `known` line, a mirror without its parity t
 a file that says it copies a rule and is no registered mirror is red. Rules any tree satisfies; no map state."""
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -64,6 +65,43 @@ class FactRegistry:
         if phrases:
             data["mirror_phrases"] = phrases
         return data
+
+
+class GroupCommandsForbid(FactRegistry, unittest.TestCase):
+    FORMS = (
+        "var command: String = 'group %s remove' % word",
+        "var command: String = 'group 2.orc'",
+        'var command: String = str("group ", word)',
+        'var command: String = "group {0}".format(word)',
+        'var command: String = " ".join(["group", word])',
+        'var command: String = "group" + " " + word',
+    )
+
+    def rule(self):
+        rows = {entry["id"]: entry for entry in facts.load(ROOT)["rows"]}
+        return rows["group.commands"]["forbid"][0]
+
+    def registry_of(self, rule):
+        return self.registry(row(id="group.commands", owner="src/runtime/session/group_state.gd:group_offers",
+                                 forbid=[rule]))
+
+    def test_each_form_named_in_the_recheck_is_found(self):
+        rule = self.rule()
+        self.put("src/runtime/session/group_state.gd", "func group_offers() -> void:\n\tpass\n")
+        for form in self.FORMS:
+            with self.subTest(form=form):
+                self.put("src/runtime/planted.gd", form + "\n")
+                found = facts.problems(self.root, self.registry_of(rule))
+                self.assertEqual(len(found), 1, found)
+                self.assertIn("group.commands: src/runtime/planted.gd copies it at line 1", found[0])
+                os.remove(os.path.join(self.root, "src/runtime/planted.gd"))
+
+    def test_the_forbid_has_a_sample_that_matches(self):
+        rule = self.rule()
+        self.assertTrue(rule.get("sample"), "group.commands forbid has no sample")
+        regex = re.compile(rule["pattern"])
+        for sample in rule["sample"]:
+            self.assertTrue(regex.search(sample), sample)
 
 
 class Fixture(FactRegistry, unittest.TestCase):
