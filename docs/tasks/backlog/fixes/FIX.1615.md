@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Mapedits"
 verification: {"visual": "the four ways in look as the ticket's table"}
 topic_plan: "self"
 fast_check: "a unit test: a front with an arch model and no built wall is refused"
 deep_check: "census over every front after the bake"
+implementers: ["Mapedits", "d6177741-1a27-41cf-b18f-e6d5bf2ea732"]
+stage: "in-progress"
+branch: "claude/me-1367-branch-e2b0e0"
+worktree: "me-1367-branch-e2b0e0"
+assignment: {"session": "d6177741-1a27-41cf-b18f-e6d5bf2ea732", "name": "Mapedits", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "me-1367-branch-e2b0e0", "branch": "claude/me-1367-branch-e2b0e0", "started": "2026-12-23T22:25:10Z"}
 ---
 
 # FIX.1615 — Four places' way in stands a lone arch model in the open
