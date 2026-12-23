@@ -6,10 +6,10 @@ priority: "P2"
 area: "perf"
 renamed_from: ["PERF.171"]
 owner: "unassigned"
-verification: {"measurement": "side_land gets more than one worker in the next bake that grades all ways, and every pool's line in the step logs names its workers and a worker's peak"}
 topic_plan: "self"
-fast_check: "test_piece_runner: swapped-out shared pages and the parent's writes are no worker's own with one and with many workers, an entry falls after full runs and not after a small one; test_runner_reads"
 deep_check: "The pools' lines in the logs of the next bake that computes the land, against worker-peaks.json before it"
+verification: {"measurement": "In the next release bakes edges gets two workers where about 10 GB are available, no listed pool is planned beyond free memory less the reserve, and each forked pool's line names items, workers, seconds and a worker's peak"}
+fast_check: "test_piece_runner: a step without a run starts with two workers or one, the largest of the last three full runs counts, a small run lowers nothing, parts never fall, own swapped pages count, a damaged entry stops nothing; test_runner_reads"
 ---
 
 # BAKE.106 — The bake pools' memory record only grows and counts memory that is not the worker's own: a pool that got one worker keeps one
