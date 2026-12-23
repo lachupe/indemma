@@ -80,3 +80,7 @@ The user, 2026-12-23, on the layout editor this check serves: "editor, well, low
 - check: test_space_dump_overlay.py
 - source: <storage>/topics/bugfixing-1223/review-small2.md; judged ac8a027b27 (land once the full-map proof and smokes are green); 007dbd5d92 adds only the two small changes the reviewer recommended; proof green at ac8a027b27, tests green at 007dbd5d92
 - recorded_by: 8b106d6d-3a5f-5385-ba46-db3b17e390f5
+
+## Note 2026-12-24
+
+Full-map proof: two dumps of all 30057 rooms; with one room moved in the hand layer the second names exactly that room (100782) and a true warning (two rooms in one cell). Tests 4 of 4 green at 007dbd5d92. Waits for fix/bugfixing-batch-1223, on which it is built.
