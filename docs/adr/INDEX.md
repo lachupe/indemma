@@ -58,7 +58,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - [0396 — A door needs both faces of a two-way side; the map is corrected where older maps show it](0396-a-door-needs-both-faces-of-a-two-way-side-and-the-map-is-corrected-whe.md) · accepted · doors, map, bake
 - [0471 — What wins between Pandora, the room readings and the hand's edits](0471-what-wins-between-pandora-the-room-readings-and-the-hand-s-edits.md) · accepted · readings, layout, pandora, heights, overlays, tests
 - [0010 — Edits are reversible overlay entries with provenance; later layers win field by field](0010-edits-are-overlay-entries.md) · accepted · overlays, map-edits, architecture
-- [0470 — MMapper's core parses MUME inside the game; the client shows packages](0470-mmapper-s-core-parses-mume-inside-the-game-the-client-shows-packages.md) · accepted · mmapper, protocol, architecture, native, hud, repositories
+- [0470 — MMapper's core parses MUME inside the game; the client shows packages](0470-mmapper-s-core-parses-mume-inside-the-game-the-client-shows-packages.md) · accepted, revised in part by 0534 · mmapper, protocol, architecture, native, hud, repositories
 - [0041 — The bake decides and draws every side, once](0041-bake-decides-every-side.md) · accepted · bake, sides, architecture
 - [0047 — Readings use all of a room's data together, across rooms; the room name is the strongest](0047-readings-use-all-room-data.md) · accepted · readings, data
 - [0050 — Bake order: carve water first, shape entrance land on final terrain, lay pieces last](0050-bake-order-water-first.md) · accepted · bake, water, entrances, sides
@@ -262,6 +262,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - [0489 — Three palettes with Westmarch the default, thin side-aware window ornaments, and three shipped fonts](0489-three-palettes-with-westmarch-the-default-thin-side-aware-window-ornam.md) · accepted · hud, ui, palette, theme, fonts, settings, guide, assets
 - [0488 — Plain controls' tooltips only name, game-information hovers explain, and provenance stays out of play](0488-plain-controls-tooltips-only-name-game-information-hovers-explain-and.md) · accepted · ui, hud
 - [0481 — Every input runs a command line in powwow's form, and one line engine decides what a MUME line does](0481-every-input-runs-a-command-line-in-powwow-s-form-and-one-line-engine-d.md) · accepted · input, ui, log, client, architecture, doors, discovery
+- [0534 — Another client may connect to the running game, and MMapper's commands come back as a layer](0534-another-client-may-connect-to-the-running-game-and-mmapper-s-commands.md) · accepted · client, input, protocol, testing
 - [0491 — Windows keep the player's room and controls in view, fit their content, move and resize, and use one type step over the HUD at one UI scale](0491-windows-keep-the-player-s-room-and-controls-in-view-fit-their-content.md) · accepted · hud, ui, windows, layout, settings, room-info
 - [0520 — One queue to MUME, owned by the core; an answer is matched by its words, then the empty line, then the order](0520-one-queue-to-mume-owned-by-the-core-an-answer-is-matched-by-its-words.md) · accepted · protocol, mmapper, input, hud
 - [0528 — A delayed skill is played on its figure from one table](0528-a-delayed-skill-is-played-on-its-figure-from-one-table.md) · accepted · skills, combat, animations, sound
@@ -299,7 +300,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **ceilings**: 0186, 0190
 - **channel**: 0201
 - **cities**: 0128, 0135, 0154, 0167, 0171, 0174, 0375, 0382, 0384, 0385, 0386, 0502, 0505, 0530
-- **client**: 0223, 0272, 0480, 0481, 0483, 0486
+- **client**: 0223, 0272, 0480, 0481, 0483, 0486, 0534
 - **combat**: 0264, 0268, 0275, 0463, 0528
 - **communication**: 0508
 - **culture**: 0074, 0150, 0174, 0231, 0456, 0482, 0490, 0496
@@ -337,7 +338,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **houses**: 0062, 0085, 0128, 0134, 0135, 0146, 0163, 0215, 0216, 0231, 0259, 0382, 0384, 0386, 0425, 0439, 0482, 0487, 0505, 0530, 0531
 - **hud**: 0116, 0125, 0184, 0191, 0227, 0246, 0276, 0347, 0381, 0393, 0433, 0469, 0470, 0483, 0488, 0489, 0491, 0520
 - **icons**: 0158, 0167, 0171
-- **input**: 0165, 0213, 0272, 0347, 0463, 0480, 0481, 0483, 0520
+- **input**: 0165, 0213, 0272, 0347, 0463, 0480, 0481, 0483, 0520, 0534
 - **instances**: 0085, 0087, 0093, 0154, 0158, 0167, 0171, 0439, 0494, 0496, 0501, 0502
 - **keys**: 0255
 - **kits**: 0095, 0150, 0174, 0208, 0384, 0386, 0456, 0490, 0505, 0530, 0531
@@ -375,7 +376,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **profile**: 0486
 - **project**: 0192
 - **props**: 0055, 0091, 0107, 0133, 0210, 0318, 0331, 0337, 0395
-- **protocol**: 0175, 0184, 0223, 0470, 0473, 0520
+- **protocol**: 0175, 0184, 0223, 0470, 0473, 0520, 0534
 - **ratchets**: 0518
 - **readings**: 0047, 0055, 0060, 0103, 0107, 0120, 0456, 0471, 0498, 0499
 - **references**: 0075, 0124
@@ -412,6 +413,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **studies**: 0204
 - **surface**: 0467
 - **terrain**: 0439
+- **testing**: 0534
 - **tests**: 0173, 0212, 0223, 0450, 0471, 0490, 0513, 0518
 - **theme**: 0489
 - **tickets**: 0222, 0296, 0365, 0448, 0509, 0511, 0519, 0521, 0522

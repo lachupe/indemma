@@ -1,0 +1,33 @@
+# 0534 — Another client may connect to the running game, and MMapper's commands come back as a layer
+Status: accepted
+Date: 2026-12-23   Decided by: the user
+Tags: client, input, protocol, testing   Tickets: FEAT.737, FEAT.738, FEAT.720
+Changes: 0470 items 4 and 14
+
+## Evidence
+- 2026-12-23: "normal connection for normal client, which you can also use for deep debugging though the normal tools we offer."
+- 2026-12-23: "a sort of compatibility mode with some mmapper commands ... a layer they enable / disable in settings."
+
+## Context
+FEAT.720 gave an agent a way into the running game of its own: a call file, tokens, a protocol, bound to the developer options.
+It carries the same text and the same typed lines a MUD client's connection carries.
+
+## Decision
+1. The game itself listens for a text client: one at a time, on this computer alone, behind an ordinary setting that is off as
+   shipped. It is no developer option. The standalone core program stays for players who do not run the game (0470 item 14).
+2. A connected client reads what the terminal shows and types as the player does. What an agent needs beyond text is a client
+   command anyone may use, not a second protocol. The attached session goes once the commands cover it.
+3. Two bounds hold. A line MUME hides is hidden from the client's screen and from every record. A connected client cannot
+   switch Player scripts on, for a web page or another user of the computer can reach a local port; HTTP is closed unread.
+4. MMapper's `_` commands are a layer of the client, off as shipped: a line is turned into the client's own command before it
+   runs. The core still knows none (0470 item 4). Door lines follow 0481 items 8 and 9. Commands that edit MMapper's map are not carried.
+
+## Why
+One way in, the way every MUD client knows, in place of two; and players who come from MMapper keep the lines on their keys.
+
+## Consequences
+- Any program of this computer can play the character while the setting is on, as with MMapper.
+- The off-as-shipped default of both settings is the implementer's choice; the user may overturn it.
+
+## Sources
+FEAT.720, FEAT.737, FEAT.738; MMapper `src/parser/AbstractParser-Commands.cpp`, `src/proxy/connectionlistener.cpp`.

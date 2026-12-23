@@ -1,5 +1,5 @@
 # 0470 — MMapper's core parses MUME inside the game; the client shows packages
-Status: accepted
+Status: accepted, revised in part by 0534
 Date: 2026-12-21   Decided by: the user (source decisions 2026-09-30 to 2026-11-30)
 Tags: mmapper, protocol, architecture, native, hud, repositories   Tickets: ARCH.8, FEAT.423, FEAT.427
 

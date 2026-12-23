@@ -14,38 +14,45 @@ deep_check: "Not needed: the lines are compared with the client's own commands"
 ---
 
 # FEAT.738 — MMapper commands: _open, _close and the others run as the client's own, a setting switches them
+
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+The user, 2026-12-23: "Additional request though, we probably do need a sort of compatibility mode with some mmapper commands.
+Please, check which commands mmapper offers, which might be still required for the users. I am quite sure they might need the
+door handling commands. This may be a layer they enable / disable in settings. Sort of compatibility layer". Then, on the
+table of that day: "Write and start implementing".
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+One setting, "MMapper commands": a line that starts with the prefix (`_`, may be changed) is turned into the client's own
+command, wherever it stands: typed, in an alias, on a key, from another client (FEAT.737).
+
+| MMapper | Becomes |
+| --- | --- |
+| `_open _close _lock _unlock _pick _rock _bash _break _block _knock [DIR]` | MUME's line with the door's word of `$map.door.DIR` (Discovery's rule, ADR 0481 item 8); no DIR: `$door` |
+| `_timer countdown NAME SECONDS [TEXT]`, `_timer add countdown ...` | `#in`, its end shown |
+| `_timer list`, `_timer remove NAME` | `#in`, `#in NAME=` |
+| `_map goto ID` | `#goto ID` |
+| `_set prefix C` | the prefix |
+| `_help` | what is understood |
+| the others | one line that says where the client has it; nothing goes to MUME |
+
+MMapper's shortest forms count (`_op n`, `_clo e`). MMapper sends `open exit n`; ours sends the known name.
+Left out: `_room`, `_mark`, the rest of `_map` (they edit MMapper's map), `_group`, `_hotkey`, `_config`, `_tasks`, `_edits`, `_vote`.
+`_dirs` only prints a way while `#travel` walks it, so it is not turned into it. `_search` and `_timer add simple` have no
+command of the client's yet.
+Source of the list: MMapper `src/parser/AbstractParser-Commands.cpp`; the user's Powwow files use `_open`, `_close`,
+`_timer countdown`, `_room door`.
+Decision: ADR 0534.
+
+Fact and owner: new: input.mmapper_commands, `src/runtime/session/mmapper_commands.gd`; the branch adds the row
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- On, `_open n` sends the very line `oe n` sends, for a door with a name, without one, and a secret not found.
+- Each door command and its shortest form gives MMapper's verb; a direction may be a letter or the word.
+- Off as shipped: the line goes to MUME as typed, as today.
+- On, an unknown command with the prefix is answered in the terminal and never sent.
+- An alias of the player's with the same name wins.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
-
-## Decisions and evidence
-
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
-
-## Handoff / resume
-
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+- `tests/mmapper_commands_smoke.gd`, `tests/menu_smoke.gd`
