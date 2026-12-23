@@ -21,8 +21,10 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- 21988's trees reach the size their words give; the crowns below the rope bridge 21924 stay under it.
+- 21462's tree is ordinary size, still on the west bank.
+- 6972, 99113 and 18194 have no tree row; every other room's rows are unchanged.
+- named_trees_smoke checks the flet rule and fails without the fix.
 
 ## Validation
 
