@@ -31,8 +31,10 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, patch: Dictionary,
 			sink = flat
 		room.room_sink = sink
 		room.prop_plan = sink.prop_plan
+		var plans: RoomPlans = room.plans if ground.deferring and room.plans != null and room.plans.deferring else null
+		var picture: FloorPicture = FloorPictureJob.begin(plans, catalogue, ground)
 		FrameBudget.begin(&"room.attach", room.id)
-		RoomAttach.ground(room, sink, room.plans if ground.deferring and room.plans != null and room.plans.deferring else null)
+		RoomAttach.ground(room, sink, plans, picture)
 		FrameBudget.end(&"room.attach")
 	else:
 		room.prop_plan = RoomTiles.props_of(catalogue, room.id, overlay, knowledge)

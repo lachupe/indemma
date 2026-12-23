@@ -88,7 +88,7 @@ static func floor_shader(terrain_type: int) -> Shader:
 		return BOTTOM_FLOOR
 	return WATER_FLOOR if terrain_type >= GroundKinds.TYPES["WATER"] else LAND_FLOOR
 
-static func ground_material(catalogue: MapCatalogue, params: Dictionary, yard: bool = false) -> ShaderMaterial:
+static func ground_material(catalogue: MapCatalogue, params: Dictionary, yard: bool = false, picture: FloorPicture = null) -> ShaderMaterial:
 	var shader := floor_shader(int(params.get("terrain_type", 0)))
 	if catalogue != null and shader == LAND_FLOOR:
 		var maps: Variant = catalogue.derived_get(FLOOR_MAPS, GroundProducer.LAND)
@@ -98,6 +98,8 @@ static func ground_material(catalogue: MapCatalogue, params: Dictionary, yard: b
 				params["yard_sample"] = floor_sample(CoverCodecs.LAYER_WORN_GROUND)
 	var made := MaterialLibrary.of_shader(shader, params) as ShaderMaterial
 	made.set_shader_parameter(FLOOR_NOISE_PARAM, FLOOR_NOISE)
+	if picture != null:
+		picture.attach(made)
 	return made
 
 static func warm_drawn() -> Array[Dictionary]:
@@ -115,7 +117,7 @@ static func warm_drawn() -> Array[Dictionary]:
 			drawn.append({"piece": piece})
 	return drawn
 
-static func ground(view: MapRoomView, sink: RoomSink, plans: RoomPlans) -> void:
+static func ground(view: MapRoomView, sink: RoomSink, plans: RoomPlans, picture: FloorPicture = null) -> void:
 	var ground_batches: Array[Dictionary] = sink.of_part(RoomSink.GROUND)
 	if ground_batches.is_empty():
 		return
@@ -144,7 +146,7 @@ static func ground(view: MapRoomView, sink: RoomSink, plans: RoomPlans) -> void:
 	node.name = GROUND_NODE
 	node.transform = transform
 	node.mesh = mesh
-	node.material_override = ground_material(view.catalogue_of(), params, yard)
+	node.material_override = ground_material(view.catalogue_of(), params, yard, picture)
 	DrawReach.none(node)
 	for told: Signal in [node.visibility_changed, node.tree_entered, node.tree_exited]:
 		told.connect(view.floor_changed.emit)
