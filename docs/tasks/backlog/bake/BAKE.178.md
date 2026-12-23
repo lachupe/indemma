@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Cause and acceptance
+
+Cause: tests/way_object_rows_smoke.gd walks SAMPLE 200 rows (step floor(n/200), ~line 83); the edge 3373:north|3855:south (the three gate_models keys of data/house_kit/bree_crowns.json) is reached only if its index is hit and it is a secret way. 'Gate counted' is asserted nowhere, and the expectation is computed from way.row, the input production draws from. Acceptance: the smoke visits every key of gate_models present in the rows without sampling, asserts make(row, face with lift_frame).row has leaf.kind portcullis and the other face none, and fails when a key is not found. structure_dial_smoke door_rule stays the guard for portal_gate itself. Source: checks/morning/REVIEW-FIXES.md (FIX.1528 weakness 1). Related: FIX.1528.
