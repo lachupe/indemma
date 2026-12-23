@@ -5,17 +5,18 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "Fix 1483 1462 tests"
+owner: "FIX.1483, 1462: gaps in tests, broken ground smoke"
 verification: {"test": "settled_rooms() runs without a script error and reports a room off its level"}
 topic_plan: "self"
 fast_check: "ground_audit_smoke on the placed world"
 deep_check: "none: one test file"
-stage: "in-progress"
-branch: "fix/1483-1462-tests-1223"
-worktree: "strange-mirzakhani-3ffbf4"
-assignment: {"session": "831f49c8-e68b-4b24-ac67-fa1bd734af9f", "name": "Fix 1483 1462 tests", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "strange-mirzakhani-3ffbf4", "branch": "fix/1483-1462-tests-1223", "started": "2026-12-23T16:23:00Z"}
-implementers: ["831f49c8-e68b-4b24-ac67-fa1bd734af9f", "Fix 1483 1462 tests"]
 review: {"reviewer": "Fresh Opus reviewer for FIX.1483 and FIX.1462", "model": "opus", "day": "2026-12-23", "sha": "63cdd82a6712", "verdict": "land", "check": ["ground_audit_smoke"], "source": "reviewer's two reports to the session Fix 1483 1462 tests, 2026-12-23 (first a hold at 4bc7da4bfa, met)", "topic": {}, "recorded_by": "831f49c8-e68b-4b24-ac67-fa1bd734af9f"}
+implementers: ["831f49c8-e68b-4b24-ac67-fa1bd734af9f", "FIX.1483, 1462: gaps in tests, broken ground smoke", "Fix 1483 1462 tests"]
+stage: "handed-over"
+branch: "fix/1483-1462-tests-1223@63cdd82a6712f581ae076b15a88dd73f26342e1d"
+worktree: "strange-mirzakhani-3ffbf4"
+stage_note: "gate passed, review land; needs the bake after tonight's"
+assignment: {"session": "831f49c8-e68b-4b24-ac67-fa1bd734af9f", "name": "FIX.1483, 1462: gaps in tests, broken ground smoke", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "strange-mirzakhani-3ffbf4", "branch": "fix/1483-1462-tests-1223@63cdd82a6712f581ae076b15a88dd73f26342e1d", "started": "2026-12-23T17:43:48Z"}
 ---
 
 # FIX.1462 — tests/ground_audit_smoke.gd reads layout._surface, which MapLayout does not have
