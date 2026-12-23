@@ -1055,9 +1055,6 @@ def kit_look(e, rec, opening=None):
 
 
 def way_piece(P, g, rec, ground, looks, face_yaw, way, course, blind=False):
-    """The doorway's piece at the side's middle (CaveKit.segments(): single, fit_of() the wall it stands in): a door's arch on the floor of the room it is
-    built for where it stands over the line's ground (the leaf hangs there: build_cave_boundary() lowers no door's arch), else as a mouth or an open
-    archway does, on the lowest ground under it."""
     name = piece_mesh(way, rec, g.key)
     width, height = bounds(name[4:])[:2]
     k = 0 if chosen_face(rec) == "a" else 1
@@ -1066,7 +1063,7 @@ def way_piece(P, g, rec, ground, looks, face_yaw, way, course, blind=False):
     deep, shift = fit_of(rec, g.key, name[4:], blind)
     foot = lows[k] - TIER_SINK if raised else model_floor.seated(name[4:], lows[2], lows[2])
     across, lifted, stands = 0.0, raised, False
-    if course and foot < course[0] - sstand.FLOOR_AGREE:
+    if course and (foot < course[0] - sstand.FLOOR_AGREE or raised and course[0] > course[1]):
         level = bool(g.key.split("|")[-1]) and abs(lows[0] - lows[1]) <= sstand.FLOOR_AGREE
         across = 0.0 if level else course[2]
         foot, lifted, stands = model_floor.seated(name[4:], course[0], course[0]), True, True

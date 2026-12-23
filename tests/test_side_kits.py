@@ -1100,6 +1100,16 @@ class DoorwayBesideItsCourse(unittest.TestCase):
         self.assertAlmostEqual(abs(door.v), abs(shift), places=3)
         self.assertEqual(door.moved, 0.0)
 
+    def test_a_raised_doors_gate_follows_the_lifted_course_a_little_below_its_floor(self):
+        for drop in (0.02, 0.08, sstand.FLOOR_AGREE / 2.0):
+            door, walls, shift = self.gate("h:north|", lambda X, Y: np.where(Y > 0.5 * CELL, 0.0, np.where(np.abs(X - CELL) < 1.5, 10.0, 10.0 - drop)),
+                                           door=True)
+            self.assertTrue(all(w.lift > 0.0 for w in walls), "the made side has no lower course")
+            with self.subTest(drop=drop):
+                self.assertAlmostEqual(door.z, walls[0].z + sk.TIER_SINK, places=3)
+                self.assertAlmostEqual(door.v - walls[0].v, shift, places=3)
+                self.assertAlmostEqual(door.h, sk.bounds(door.mesh[4:])[1], places=3)
+
     def test_below_the_foot_of_every_course_it_takes_the_lowest_ones_foot_and_offset(self):
         for opened in (True, False):
             door, walls, shift = self.gate("h:north|", lambda X, Y: np.where((Y > 0.5 * CELL) & (X < CELL), 0.0, 10.0), door=opened)
