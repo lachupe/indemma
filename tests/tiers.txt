@@ -813,6 +813,7 @@ transcript_key_smoke fast
 frame_shore_smoke fast
 house_furniture_smoke fast
 house_roof_detail_smoke fast
+named_trees_smoke map
 house_parts_smoke fast own
 small_town_smoke map
 overlay_disk_guard_smoke fast

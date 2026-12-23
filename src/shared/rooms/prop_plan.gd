@@ -284,7 +284,7 @@ static func boundaries(sides: Array[Dictionary]) -> int:
 static func surface_key(place: String, sides: Array[Dictionary]) -> int:
 	if place == "approach":
 		return openings_of(sides)
-	return boundaries(sides) if place == "wall" else 0
+	return boundaries(sides) if place == "wall" or place in NamedTrees.PLACES else 0
 
 static func floor_order(place: String, spec: Dictionary, radius: float, sides: Array[Dictionary],
 		anchors: Dictionary, rng: RandomNumberGenerator) -> Array[Dictionary]:
@@ -306,13 +306,18 @@ static func placement(spec: Dictionary, sides: Array[Dictionary], area: ActiveAr
 	var place: String = str(spec.get("place", "edge"))
 	var radius: float = float(spec.get("footprint", 0.5))
 	var choices: Array[Dictionary] = []
-	if place == "wall":
+	var unchecked: bool = place == NamedTrees.MIDDLE
+	if place in NamedTrees.PLACES:
+		choices = NamedTrees.slots(place, spec, area, sides, rng, not unchecked)
+	elif place == "wall":
 		choices = wall_order(ActiveArea.SIDE_NORMALS, 0, sides, rng, bool(spec.get("closed_only", false)), Callable(), wall_backs(spec, faces))
 	else:
 		choices = floor_order(place, spec, radius, sides, {}, rng)
 	var blocked: Array[Vector3] = []
-	var lane: bool = false
+	var lane: bool = place in NamedTrees.PLACES
 	for slot: Dictionary in choices:
+		if unchecked and not NamedTrees.stands_clear(area, sides, slot["position"], radius):
+			continue
 		if place == "wall" and not beside_opening(sides, slot, ActiveArea.SIDE_NORMALS[int(slot["side"])], radius):
 			continue
 		var allowed: bool = true
