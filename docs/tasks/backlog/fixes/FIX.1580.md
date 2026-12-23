@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Red on main 2026-12-23
+
+Test: tests/room_entrances_smoke.gd. Red on main c63e3ed04 (source A: full suite, rented machine, session c330392c, board 398f74604f84). Failing: room 10140 window holds six spaces no room wants. FIX.1313 (done) added this check.
