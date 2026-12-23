@@ -753,3 +753,7 @@ The user, 2026-12-23: "Ok, bree does NOT have to be fully straight - keep it mor
 ## Bree's outer line: hedge look A; what the rooms say
 
 The user, 2026-12-23: "Start with A on the hedge, i guess" (A = living hedge, dense clipped thorn on a turf bank). Rooms: hedge and dike all round (117067, 117068, 117096, 117630, 117986), a tall thick stone wall at the east gate (120214, 120219, 117087, 117648), a timber wall at the west gate that runs into the hedge (117094, 117095).
+
+## Bree: hedge A and walls at the gates
+
+The user, 2026-12-23: "2 yes!" (hedge A, about 5 m high, open gap at the bridge 117068) and "3 Yes" (stone wall at the east gate, timber wall at the west gate, hedge everywhere else). Line stays irregular.
