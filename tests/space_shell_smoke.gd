@@ -79,7 +79,9 @@ func stand_of(under: LocalSpaceRoot, holders: Array) -> Stand:
 	var rooms: PackedStringArray = (holders[0] as Node3D).get_meta("rooms")
 	var own: Array = Array(rooms).filter(func(room: String) -> bool: return room in under.wanted)
 	var upstairs: bool = own.any(func(room: String) -> bool: return RectIndex.authored_cell(app.catalogue.layout, room).z != 0)
-	if under.shell == null or upstairs or (rooms.size() > 1 and own.size() == rooms.size()):
+	var way_in: bool = app.catalogue.layout.portals_of(under.space).any(func(portal: Dictionary) -> bool:
+		return "_%s_%s" % [portal["room"], portal["dir"]] in str((holders[0] as Node3D).name))
+	if under.shell == null or upstairs or way_in or (rooms.size() > 1 and own.size() == rooms.size()):
 		return Stand.INSIDE
 	var ends: PackedVector3Array = []
 	for holder: Node3D in holders:
