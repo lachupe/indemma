@@ -64,7 +64,7 @@
 			"base": "worked",
 			"own_colour": true,
 			"leaf": "none",
-			"files": {"wall": "../props/meshy-urgent/Town_Wall_Stone_Module", "wall_half": "../props/meshy-urgent/Town_Wall_Stone_Module", "wall_detail": "../props/meshy-urgent/Town_Wall_Stone_Module", "gate": "../props/meshy-urgent/Town_Wall_Stone_Module", "corner": "../props/meshy-urgent/Town_Wall_Corner_Tower"}
+			"files": {"wall": "../props/meshy-urgent/Town_Wall_Stone_Module", "wall_half": "../props/meshy-urgent/Town_Wall_Stone_Module", "wall_detail": "../props/meshy-urgent/Town_Wall_Stone_Module", "corner": "../props/meshy-urgent/Town_Wall_Corner_Tower"}
 		},
 		"dwarven_ruined": {
 			"dir": "dwarven",
