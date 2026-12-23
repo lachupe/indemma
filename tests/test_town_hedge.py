@@ -5,6 +5,7 @@ from __future__ import annotations
 import copy
 import math
 import unittest
+from itertools import pairwise
 from unittest import mock
 
 import numpy as np
@@ -51,7 +52,7 @@ class Laid(unittest.TestCase):
         ends = [(float(middle[0]) * CELL - long / 2, float(middle[0]) * CELL + long / 2) for run in runs for middle, _, long, _ in run]
         self.assertAlmostEqual(ends[0][0], 0.0, places=6)
         self.assertAlmostEqual(ends[-1][1], 80.0, places=6)
-        open_ = [(a[1], b[0]) for a, b in zip(ends, ends[1:], strict=False) if b[0] - a[1] > 1e-6]
+        open_ = [(a[1], b[0]) for a, b in pairwise(ends) if b[0] - a[1] > 1e-6]
         self.assertEqual([tuple(round(v, 6) for v in gap) for gap in open_], gaps)
 
     def test_a_way_cuts_the_hedge_in_its_own_two_rooms_only(self):
@@ -69,7 +70,7 @@ class Laid(unittest.TestCase):
             for across in (-0.7, 0.0, 0.7):
                 x, y = 10.0 + along * math.cos(0.5) - across * math.sin(0.5), 20.0 + along * math.sin(0.5) + across * math.cos(0.5)
                 self.assertLessEqual(foot, float(Slope().at(x, y)) + 1e-6)
-        with mock.patch.object(sk, "box", lambda _: ((-2.0, -0.9, -1.0), (2.0, 5.0, 1.0))):
+        with mock.patch.object(sk, "box", return_value=((-2.0, -0.9, -1.0), (2.0, 5.0, 1.0))):
             size = hedge_ring.model_size("m", (4.0, 10.0, 3.0))
             self.assertAlmostEqual(size[1] - hedge_ring.roots("m", 10.0), 10.0)
 

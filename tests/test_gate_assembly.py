@@ -3,6 +3,7 @@ import json
 import os
 import tempfile
 import unittest
+from itertools import pairwise
 from unittest import mock
 
 from bake import step_folders
@@ -180,7 +181,7 @@ class Installed(unittest.TestCase):
             files = [city_ring.run_file(gate, (at + 0.5) * gate.wall_length, side) for side in ("1:west", "2:east") for at in range(6)]
             self.assertEqual(set(files), {gate.wall, *gate.others}, name)
             if gate.others:
-                self.assertTrue(all(a != b for a, b in zip(files[:6], files[1:6], strict=False)), name)
+                self.assertTrue(all(a != b for a, b in pairwise(files[:6])), name)
 
     def test_the_shut_leaves_fill_the_opening_and_meet_in_its_middle(self):
         for name, gate in self.table.items():

@@ -108,11 +108,10 @@ func lay_land() -> void:
 	tool.generate_normals()
 	var ground := MeshInstance3D.new()
 	ground.mesh = tool.commit()
-	var worn := ShaderMaterial.new()
-	worn.shader = GROUND
+	var maps: Dictionary = {}
 	for parameter: String in LandTable.GROUND_MAPS:
-		worn.set_shader_parameter(parameter, load(LandTable.GROUND_MAPS[parameter]) as Texture)
-	ground.material_override = worn
+		maps[parameter] = load(LandTable.GROUND_MAPS[parameter]) as Texture
+	ground.material_override = MaterialLibrary.shaded_with(GROUND, maps)
 	stage.add_child(ground)
 
 

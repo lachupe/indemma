@@ -173,7 +173,7 @@ class Part:
             for k in range(sides):
                 self.faces += [(low[k], low[k + 1], high[k + 1]), (low[k], high[k + 1], high[k])]
         if capped:
-            for row, middle, way in ((laid[0], path[0], path[0] - path[1]), (laid[-1], path[-1], path[-1] - path[-2])):
+            for row, way in ((laid[0], path[0] - path[1]), (laid[-1], path[-1] - path[-2])):
                 flat = [self.vertex(self.rows[i][:3], way, tone, slot, seed) for i in row[:-1]]
                 self.turned(flat, way)
 
@@ -352,7 +352,6 @@ def arch(name):
     over = lambda x: float(np.interp(x, [p[0] for p in crown], [p[1] for p in crown])) if crown[0][0] < x < crown[-1][0] else SPRING
     xs = [GATE_HALF * math.cos(math.pi * (1 - k / 16)) for k in range(17)]
     for way in (1, -1):
-        z = deep * way
         put = front(deep, way)
         for low, high in ((-body, -GATE_HALF - STANDS_OUT), (GATE_HALF + STANDS_OUT, body)):
             made.quad([put(low, 0.0, 0.0), put(high, 0.0, 0.0), put(high, SPRING, 0.0), put(low, SPRING, 0.0)], MORTAR, BASE, 0.0, soil=0.25)

@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import math
 import os
+from itertools import pairwise
 
 import numpy as np
 
@@ -66,7 +67,7 @@ def fault(hedge):
     for line in lines:
         if not isinstance(line, list) or len(line) < 2 or any(not isinstance(p, list) or len(p) != 2 or not all(map(_number, p)) for p in line):
             return "a hedge line is not a list of [x, y] pairs"
-        if any(math.dist(a, b) * CELL < STEP for a, b in zip(line, line[1:], strict=False)):
+        if any(math.dist(a, b) * CELL < STEP for a, b in pairwise(line)):
             return "a hedge line stands still"
     return ""
 

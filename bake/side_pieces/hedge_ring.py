@@ -103,7 +103,7 @@ def lay(P, world, edges, ground):
                     counted[room] = counted.get(room, 0) + 1
                     width = float(hedge["width"])
                     g = P.Geo(key, p, q, (ahead[1], -ahead[0]), -width / 2.0, width / 2.0, P.sc.run_course(key, 1, width))
-                    for i, (middle, way, long, bend) in enumerate(part):
+                    for middle, way, long, bend in part:
                         lot = lots("%s/%d/%d/%d" % (space, number, round(middle[0] * CELL), round(middle[1] * CELL)))
                         files = [file for file in hedge["pieces"] if file != last] or hedge["pieces"]
                         last = files[lot % len(files)]
