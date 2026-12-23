@@ -13,38 +13,31 @@ deep_check: "Solve the whole map and count places whose level doors stand more t
 ---
 
 # FIX.1619 — The height solver ties no two doors of one place to each other
+
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+The height solver gives each door room of a place its height from its own neighbours. Nothing ties two doors of one place to each other, so a
+place can have one gate far above the other though its words name no climb. Find the rule in the solver that lets the doors of one place
+follow the slope of the land between them. No hand height for single places, no clamp.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Of 110 places with several doors on level ground, 34 have doors more than 2.4 m apart today. After the rule each one still over 2.4 m
+  has a reason: the slope of the land there, or its rooms' words.
+- 14094 and 14095, the two gates of the village at 13964, stand as far apart as the slope between them, about 4 to 5 m, not 8.25.
+- The neighbours of a moved door keep steps the player can walk.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+A unit test of the new solver rule with two doors of one place; the count of the places before and after a whole-map solve.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
-
-## Handoff / resume
-
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+- Measured by the review of FIX.976 on the release heights of 2026-12-22. Floors: 14095 is 42.33, 14094 is 34.08.
+- The doubtful room is 14094. It stands 2.1 m below the stream 14105 (36.17); its text says "The murmuring sounds of a small stream can be heard
+  north of here". 14095 stands 1.8 m above its own stream 14096 (40.55). The row north rises 4.4 m over the same two cells.
+- The village is not on level ground. 13964: "The village lies on the very slopes of the Misty Mountains, just beneath the steep rock faces."
+- 14093 (32.31) and 14101 (32.29) are the neighbours to watch if 14094 rises.
+- 13716 against its place is no fault: 4.92 m between the doors, and the land rises 4.6 there anyway.
+- House kit decided, 2026-12-23: no hand height for this one village; it is repaired with the cause.
+- Found with FIX.976; it holds the measurements of the sides.

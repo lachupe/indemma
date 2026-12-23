@@ -51,6 +51,25 @@ the level is in the land.
 
 ## Handoff / resume
 
+Updated: 2026-12-23. This section replaces the older one below.
+Branch: fix/976-on-house-kit-1223 @ df28ea6eac, on House kit's base; House kit owns the integration, for the bake after the next one. It must
+land with `--remaining`: this ticket stays open.
+Built: the front room standing on the footprint's own cell gives its floor (14 footprints change level, at most +0.86); `left_off` reports every
+rule except a miniature's, only across cells no storey-0 room stands on.
+Dropped: the stamp of fix/976-level-once-1217, its seat rule and its order. A flat stamp with no blend makes a step at the cell edge wherever
+level and land differ. ADR 0495 is revised; land_lay (MAPEDIT.1463) is the one lay.
+Still open:
+- Acceptance line 1 is not met: 88 footprints, 153 sides. At 108 of the 153 the land has no step at all, 18 have a walked exit. What the
+  player should see there, and so what this line should say, is the user's decision.
+- A hand height statement over a miniature's pinned level is not built (one such statement on the map, and it is met).
+- land_lay lays most footprints at the mean of the rooms round them while the level is the front room's floor: 39 of 137 with flat free ground
+  differ by more than 0.3, up to 2.55. Not proven in a solve.
+Split off: FIX.1619 (the doors of one place), FIX.1620 (the hump east of 8746).
+Checks on df28ea6eac: test_footprint_levels, test_footprint_levels_baked, test_front_ground_room, test_fact_owners, test_miniature_levels,
+test_land_lay, test_closed_sides pass. No gate, no bake.
+
+## Earlier handoff, 2026-12-18 (the dropped branch fix/976-level-once-1217)
+
 Updated: 2026-12-18
 Commit: fix/976-level-once-1217 (option 1, revised after bake1217zk and for HS.56)
 Implemented: footprint_levels.decide() decides each level once after the floor cuts and before the contract; stamp() lays it into

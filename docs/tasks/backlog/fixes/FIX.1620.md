@@ -13,38 +13,24 @@ deep_check: "After the bake the land along the way stays between the two rooms' 
 ---
 
 # FIX.1620 — A hump of land stands across the way from 8746 east to 8747
+
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+8746 leads east to 8747. The floors are 113.4 and 116.5, but the land between them rises to 124.2 and then falls 8.4 m in about 2 m. No text
+names a hill. Find what raises the land there and repair that cause.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The land on the way from 8746 to 8747 stays between the two floors, give or take a step.
+- No other way beside it gets a new step.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+The solved land read along the way before and after; the named cause covered by a test.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
-
-## Handoff / resume
-
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+- Measured by the review of FIX.976 on the release land of 2026-12-23; not drawn, and the cause is unknown.
+- Both rooms say "You are amidst a circle of trees".
+- 8747 is placed north-west of 8746 although the exit is east, so the way may cross land that belongs to neither room.
+- The footprint beside it, smelly-cave-2, has the level 115.8 and is not the hump.
