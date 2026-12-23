@@ -17,8 +17,10 @@ var _done: bool = false
 static func begin(plans: RoomPlans, deferred: bool, catalogue: MapCatalogue, ground: RoomFloor) -> FloorPicture:
 	if plans == null:
 		return null
-	var held: Dictionary = numbers_of(catalogue, ground)
-	if not FloorNumbers.needs_picture(held):
+	return begin_held(plans, deferred, catalogue, numbers_of(catalogue, ground))
+
+static func begin_held(plans: RoomPlans, deferred: bool, catalogue: MapCatalogue, held: Dictionary) -> FloorPicture:
+	if plans == null or not FloorNumbers.needs_picture(held):
 		return null
 	var job := FloorPictureJob.new(held, FloorPictureShelf.of(catalogue), FloorPicture.new())
 	if deferred:

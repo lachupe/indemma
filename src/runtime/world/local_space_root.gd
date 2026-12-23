@@ -1003,8 +1003,6 @@ func build_ground() -> void:
 	var placed: Transform3D = layout.frame_transform(space) if display == "miniature" else RectIndex.footprint_transform(layout, space)
 	ground.transform = placed.affine_inverse()
 	var shown: Dictionary = FootNumbers.laid(catalogue, overlay, space, display)
-	var tint: Color = shown["tint"]
-	var terrain: String = shown["terrain"]
 	var cells: Array[Vector3i] = shown["cells"]
 	var holes := ground_holes(placed)
 	var blend: bool = shown["blend"]
@@ -1015,8 +1013,6 @@ func build_ground() -> void:
 		var numbers: Dictionary = FootNumbers.cell_numbers(catalogue, shown, cell)
 		if numbers.is_empty():
 			continue
-		var widths: Vector4 = numbers["widths"]
-		var styles: Vector4 = numbers["styles"]
 		var middle: Vector3 = RectIndex.units(cell)
 		var parts: Array[Rect2] = [Rect2(middle.x - Grid.SIZE * 0.5, middle.z - Grid.SIZE * 0.5, Grid.SIZE, Grid.SIZE)]
 		var fills: Array[Rect2] = []
@@ -1030,7 +1026,6 @@ func build_ground() -> void:
 			parts = left
 		var sides: Vector4 = numbers["sides"]
 		var rim := PackedFloat32Array()
-		var grounds: PackedColorArray = numbers["grounds"]
 		if blend:
 			var baked: Dictionary = numbers["baked"]
 			var targets: Array[PackedFloat32Array] = []
@@ -1062,8 +1057,8 @@ func build_ground() -> void:
 		for part: Rect2 in parts + fills:
 			if part.size.x < 0.02 or part.size.y < 0.02:
 				continue
-			var piece: MeshInstance3D = ground_piece(cell, tint, GroundKinds.TYPES.get(terrain, 0), widths, styles,
-				Rect2(part.position - Vector2(middle.x, middle.z), part.size) if not holes.is_empty() else Rect2(), sides, rim, grounds)
+			var piece: MeshInstance3D = ground_piece(cell, FootNumbers.held_of(shown, cell, numbers), window.plans if window != null else null, catalogue,
+				Rect2(part.position - Vector2(middle.x, middle.z), part.size) if not holes.is_empty() else Rect2(), rim)
 			piece.position.y += float(record.get("land", 0.0))
 			(under_shell_ground() if part in fills else ground).add_child(piece)
 	if seated and icon != null and not ModelFooting.applies(self):
@@ -1232,24 +1227,22 @@ static func warm_drawn() -> Array[Dictionary]:
 	rim.resize((RIM_STEPS + 1) * (RIM_STEPS + 1))
 	var drawn: Array[Dictionary] = []
 	for terrain_type: int in RoomAttach.WARM_FLOORS:
-		drawn.append({"piece": ground_piece(Vector3i.ZERO, Color.WHITE, terrain_type, Vector4.ZERO, Vector4.ZERO)})
-		drawn.append({"piece": ground_piece(Vector3i.ZERO, Color.WHITE, terrain_type, Vector4.ZERO, Vector4.ZERO, Rect2(), Vector4.ZERO, rim)})
+		var held: Dictionary = FootNumbers.held_with(terrain_type, Color.WHITE, Vector3i.ZERO, FootNumbers.PLAIN)
+		drawn.append({"piece": ground_piece(Vector3i.ZERO, held)})
+		drawn.append({"piece": ground_piece(Vector3i.ZERO, held, null, null, Rect2(), rim)})
 	return drawn
 
-static func ground_piece(cell: Vector3i, tint: Color, terrain_type: int, widths: Vector4, styles: Vector4,
-		part: Rect2 = Rect2(), sides: Vector4 = Vector4.ZERO, rim: PackedFloat32Array = PackedFloat32Array(),
-		grounds: PackedColorArray = PackedColorArray()) -> MeshInstance3D:
-	var inputs: Dictionary = {"ground_color": tint, "map_origin": Vector2(cell.x, -cell.y) * Grid.SIZE,
-		"terrain_type": terrain_type, "road_widths": widths, "edge_widths": widths, "road_styles": styles}
+static func ground_piece(cell: Vector3i, held: Dictionary, plans: RoomPlans = null, catalogue: MapCatalogue = null,
+		part: Rect2 = Rect2(), rim: PackedFloat32Array = PackedFloat32Array()) -> MeshInstance3D:
+	var inputs: Dictionary = held.duplicate()
+	for name: String in FloorNumbers.LEADING:
+		inputs.erase(name)
 	var view := MeshInstance3D.new()
-	if sides != Vector4.ZERO:
-		inputs["land_sides"] = sides
+	if inputs.has("land_sides"):
 		inputs["land_round"] = GroundKinds.LAND_ROUND
 		inputs["relief_in_uv2"] = true
-	if not grounds.is_empty():
-		inputs["cell_blend"] = true
-		inputs["cell_grounds"] = grounds
-	var material := RoomAttach.ground_material(null, inputs)
+	var picture: FloorPicture = FloorPictureJob.begin_held(plans, false, catalogue, held)
+	var material := RoomAttach.ground_material(null, inputs, false, picture)
 	if not rim.is_empty() and not part.has_area():
 		material.set_shader_parameter("relief_in_uv2", true)
 		view.mesh = rim_mesh(rim)

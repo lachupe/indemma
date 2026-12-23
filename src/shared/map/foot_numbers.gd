@@ -1,6 +1,8 @@
 class_name FootNumbers
 extends RefCounted
 
+const PLAIN: Dictionary = {"widths": Vector4.ZERO, "styles": Vector4.ZERO, "sides": Vector4.ZERO, "grounds": PackedColorArray()}
+
 static func lays_footprint_ground(record: Dictionary, shown_as: String = "portal") -> bool:
 	return shown_as == "miniature" or str(record.get("icon", "")) != "cave"
 
@@ -74,9 +76,11 @@ static func cell_numbers(catalogue: MapCatalogue, shown: Dictionary, cell: Vecto
 	return {"widths": widths, "styles": styles, "sides": sides, "grounds": grounds, "baked": baked}
 
 static func held_of(shown: Dictionary, cell: Vector3i, numbers: Dictionary) -> Dictionary:
-	var terrain_type: int = GroundKinds.TYPES.get(str(shown["terrain"]), 0)
+	return held_with(GroundKinds.TYPES.get(str(shown["terrain"]), 0), shown["tint"], cell, numbers)
+
+static func held_with(terrain_type: int, tint: Color, cell: Vector3i, numbers: Dictionary) -> Dictionary:
 	var held: Dictionary = {"key": GroundProducer.LAND if terrain_type < GroundKinds.TYPES["WATER"] else GroundProducer.WATER,
-		"hidden": false, "lift": 0.0, "ground_color": shown["tint"], "terrain_type": terrain_type,
+		"hidden": false, "lift": 0.0, "ground_color": tint, "terrain_type": terrain_type,
 		"map_origin": Vector2(cell.x, -cell.y) * Grid.SIZE, "road_widths": numbers["widths"], "edge_widths": numbers["widths"],
 		"road_styles": numbers["styles"]}
 	if numbers["sides"] != Vector4.ZERO:
