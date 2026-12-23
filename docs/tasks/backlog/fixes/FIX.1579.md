@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Red on main 2026-12-23
+
+Test: tests/stairs_smoke.gd. Main c63e3ed04 (source A: full suite, rented machine, session c330392c, board 398f74604f84) and main 0206afb274 (source B: map tier, arch, coordinator). Failing line: 'Room 21570 (Golden Wood) rope_ladder up FOREST: walls inf props 0.00 spots 6.33 top 4.50 bottom 0.00 into the prop tree'. In game terms: the rope ladder going up in room 21570 runs into a tree. Related: FIX.383 (stairs_smoke pins; says none left).
