@@ -182,7 +182,76 @@
   },
   "mume:677294": {
    "treatment": "open_sea",
-   "evidence": "the room words of 359 River Delta (mume:677294, FEAT.633 river mouth): \"The river Farnen flows into the Gulf of Lhun, forming a small delta. The river flows from the north. To the east you can see Mithlond upon the north shores of the Lune.\"; 360: \"To the south a ways you can see where the river runs into the Gulf of Lhun.\"; 386: \"at the shores of the Gulf of Lhun ... To the east a large river flows into the Lune.\" The mouth opens on the gulf on its two sides with no exit (south, east), so the Farnen ends at the sea's level, and the reaches above it that lie under it (360, 361, 362) with it (sea_rules.sea_reaches(), a tidal river)"
+   "sides": [
+    "south"
+   ],
+   "evidence": "the room words of 359 River Delta (mume:677294, FEAT.633 river mouth): \"The river Farnen flows into the Gulf of Lhun, forming a small delta. The river flows from the north. To the east you can see Mithlond upon the north shores of the Lune.\"; 360: \"To the south a ways you can see where the river runs into the Gulf of Lhun.\"; 386: \"at the shores of the Gulf of Lhun ... To the east a large river flows into the Lune.\" The mouth opens on the gulf on its south side. East of it lies Forlond's own land outside the town's north gate, the gulf south of that. So the Farnen ends at the sea's level, and the reaches above it that lie under it (360, 361, 362) with it (sea_rules.sea_reaches(), a tidal river)"
+  },
+  "mume:5275838": {
+   "treatment": "open_sea",
+   "sides": [
+    "south",
+    "east"
+   ],
+   "evidence": "the room words of 1720 Ferry Dock: \"You have reached the end of the quay. The ferry which travels across the Gulf of Lhun to Harlond departs from here.\" The quay goes back west and a beach lies north, so its two other sides are the gulf's (FEAT.258)"
+  },
+  "mume:10309700": {
+   "treatment": "open_sea",
+   "sides": [
+    "south"
+   ],
+   "evidence": "the room words of 1714 Small Cove: \"The shoreline takes a sharp bend here and you find yourself in a small cove. ... The water there is calm unlike the water to the south in the Gulf\" (FEAT.258)"
+  },
+  "mume:3651667": {
+   "treatment": "open_sea",
+   "sides": [
+    "south",
+    "east"
+   ],
+   "evidence": "the room words of 1728 Shipyard of Forlond: \"The winds upon the Gulf of Lhun are quite strong and the waves they produce often wreak havoc on the great elven ships\", the yard that takes the damaged ships in; the gulf lies on its two sides with no way (FEAT.258)"
+  },
+  "mume:1028142": {
+   "treatment": "open_sea",
+   "sides": [
+    "south"
+   ],
+   "evidence": "the room words of 1729 Shipyard of Forlond: new ships are built here that \"will soon be ready to ride upon the sea\"; the gulf lies south of the yard, as at 1728 beside it (FEAT.258)"
+  },
+  "mume:4072440": {
+   "treatment": "open_sea",
+   "sides": [
+    "north"
+   ],
+   "evidence": "the room words of 1665 Spider Yard: \"the Gulf of Lhun is directly north\" (FEAT.258)"
+  },
+  "mume:8640173": {
+   "treatment": "open_sea",
+   "sides": [
+    "north"
+   ],
+   "evidence": "MAPEDIT.914 (the user, 2026-11-17, at Rocky Crag 1619: \"this and i think all western rooms shall have no walls.\"), of the north sides along the Gulf in Harlond, 1666 Spider Garden's among them (sides_hand.json, their shore); 1665 west of it: \"the Gulf of Lhun is directly north\" (FEAT.258)"
+  },
+  "mume:1062669": {
+   "treatment": "open_sea",
+   "sides": [
+    "north"
+   ],
+   "evidence": "the room words of 1667 Shipyard: \"the main construction place for ships in Harlond. Half-built ships rest here\"; the gulf lies north of Harlond, as at 1665 two rooms west of it (FEAT.258)"
+  },
+  "mume:12674304": {
+   "treatment": "open_sea",
+   "sides": [
+    "west"
+   ],
+   "evidence": "the room words of 1650 Pelargir Quay: \"This is the main quay for ships coming from Pelargir\"; 1651 north of it on the same quay: \"The Gulf of Lhun stretches out to the west, its salty water lapping against the grey quay.\" (FEAT.258)"
+  },
+  "mume:11274839": {
+   "treatment": "open_sea",
+   "sides": [
+    "north",
+    "south"
+   ],
+   "evidence": "the room words of 1646 Light Jetty: \"a narrow jetty, no more than six feet across ... Boats lie on both sides and cold waves bounce them slowly up and down.\" (FEAT.258)"
   }
  }
 }

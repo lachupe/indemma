@@ -7,6 +7,7 @@ import os
 import sys
 import tempfile
 import unittest
+from typing import ClassVar
 from unittest import mock
 
 import numpy as np
@@ -725,11 +726,9 @@ class StatedCoast(Rules, unittest.TestCase):
     between its houses, a quay, a pier, a pond, a jetty room of the sea on rocks and a bridge over a stream. Land is the default; the sea stands
     in the gulf, before the fronts and under the decks alone."""
 
-    COAST = {
+    COAST: ClassVar = {
         "gulf": [[-12, -7, 4.5], [6, -7, 4.5], [10, -7, 2]],
         "rocks": [{"line": [[4, -3.4, 0.3], [4, -4.4, 0.5]], "top": -0.12, "reason": "r"}],
-        "fronts": [{"at": [3, 0, "south"], "reason": "r"}],
-        "levels": [{"at": [7, 0], "level": -0.35, "reason": "r"}],
         "streams": [{"line": [[-1.5, 3, 0.2], [-4, 3, 0.3]], "level": -0.55, "current": "west", "under": [[-3, 3]],
                      "wood": [[-1, 3, 0.8], [-2, 3, 0.8]], "reason": "r"}],
     }
@@ -740,11 +739,11 @@ class StatedCoast(Rules, unittest.TestCase):
         ring = [(x, y) for x in range(0, 3) for y in range(0, 3) if (x, y) != (1, 1)]
         cls.rows = {str(100 + k): row(x, y, 0, **city) for k, (x, y) in enumerate(ring)}
         cls.rows.update({"200": row(3, 0, 0, **city), "202": row(4, -3, 0, terrain="SHALLOW", water="sea"),
-                         "203": row(7, 0, 0, terrain="WATER", water="lake"), "204": row(7, -1, 0, terrain="WATER", water="lake"),
+                         "203": row(7, 0, 0, -0.35, terrain="WATER", water="lake"), "204": row(7, -1, 0, -0.35, terrain="WATER", water="lake"),
                          "205": row(-3, 3, 0, **city), "206": row(2, 0, 1, **city), "207": row(3, -2, 0, **city), "208": row(4, -2, 0, **city)})
         cls.facts = {"207": {"name": "A Pier", "deck_front": "pier"}, "208": {"name": "A Pier", "deck_front": "pier"},
                      "202": {"name": "A Jetty", "deck_front": "jetty"}}
-        cls.table = {"frames": {"f": {"rooms": cls.rows}}, "edges": []}
+        cls.table = {"frames": {"f": {"rooms": cls.rows}}, "edges": [{"a": "200", "b": "", "dir_a": "south", "closure_a": {"sea": True}}]}
         cls.coast = fc.on_lattice(cls.COAST)
         cls.land = fl.make_all(cls.table, cls.facts, coasts={"f": cls.coast})["f"]
         cls.by_kind = {b["kind"]: b for b in cls.land.bodies}
@@ -764,7 +763,7 @@ class StatedCoast(Rules, unittest.TestCase):
         self.assertEqual(asked, [None, "a world"])
 
     def test_the_sea_traces_to_the_gulf_a_front_or_a_deck(self):
-        way = float(np.hypot(*(a - b for a, b in zip(fc.wander(self.gx, self.gy), (self.gx, self.gy)))).max())
+        way = float(np.hypot(*(a - b for a, b in zip(fc.wander(self.gx, self.gy), (self.gx, self.gy), strict=True))).max())
         gulf = fc.outside_line(self.coast["gulf"], self.gx, self.gy) <= way
         x0, y0, x1, _ = fl.lattice_rect(self.rows["200"])
         front = (self.gy < y0) & (self.gy >= y0 - fc.WATERFRONT - 2 * way) & (self.gx > x0 - way) & (self.gx < x1 + way)
@@ -845,25 +844,27 @@ class CoastFile(unittest.TestCase):
             return fc.read(folder)
 
     def test_a_cells_number_is_its_middle(self):
-        out = self.read({"gulf": [[0, 0, 1], [1, 0, 1]], "levels": [{"at": [3, 4], "level": -0.3, "reason": "r"}]})["f"]
+        out = self.read({"gulf": [[0, 0, 1], [1, 0, 1]], "streams": [{"line": [[0, 2, 1], [1, 2, 1]], "level": 0, "under": [[3, 4]], "reason": "r"}]})["f"]
         self.assertEqual(out["gulf"], [[0.5, 0.5, 1], [1.5, 0.5, 1]])
-        self.assertEqual(out["levels"][0]["at"], [3.5, 4.5])
+        self.assertEqual(out["streams"][0]["under"], [[3.5, 4.5]])
 
     def test_broken_statements_are_refused(self):
         gulf = [[0, 0, 1], [1, 0, 1]]
-        for coast in ({"gulf": gulf[:1]}, {"keeps": []}, {"gulf": gulf, "fronts": [{"at": [0, 0, "up"], "reason": "r"}]},
+        for coast in ({"gulf": gulf[:1]}, {"keeps": []},
                       {"gulf": gulf, "keeps": [{"line": gulf}]}, {"gulf": gulf, "rocks": [{"line": gulf[:1], "top": 0, "reason": "r"}]}):
             with self.subTest(coast=coast), self.assertRaises(ValueError):
                 self.read(coast)
         with self.assertRaises(ValueError):
             self.read({"gulf": gulf}, reason="")
 
-    def test_a_front_or_a_level_where_nothing_stands_is_refused(self):
-        rects = {"1": (0.0, 0.0, 1.0, 1.0)}
+    def test_a_stream_under_no_room_is_refused(self):
         with self.assertRaises(ValueError):
-            fc.with_fronts({"fronts": [{"at": [5.5, 0.5, "west"]}]}, None, rects)
-        with self.assertRaises(ValueError):
-            fc.with_levels({"levels": [{"at": [0.5, 0.5], "level": 0}]}, [], rects)
+            fc.rooms_over({"under": [[5.5, 0.5]]}, {"1": (0.0, 0.0, 1.0, 1.0)})
+
+    def test_a_coast_has_the_fronts_of_the_edge_table_alone(self):
+        found = {"sides": {"1": ["south"]}, "by": "words", "sea_at": "a mask"}
+        self.assertEqual(fc.with_fronts({"gulf": []}, found)["sides"], found["sides"])
+        self.assertEqual(fc.with_fronts({"gulf": []}, None)["sides"], {})
 
     def test_the_file_reads_and_no_file_is_no_coast(self):
         self.assertTrue(fc.read())

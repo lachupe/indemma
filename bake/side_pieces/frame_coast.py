@@ -18,7 +18,6 @@ from bake.shared import grid, hand_layer_files
 
 FILE = "frame_sides_hand.json"
 CELL = float(grid.FINE * grid.UNIT)
-SIDES = ("north", "south", "east", "west")
 SLOW = 3.0
 SHORE_KEEP = 0.55
 SHORE_VARY = 0.7
@@ -30,8 +29,8 @@ SHAPES = ("keeps", "cliffs", "rocks", "streams")
 
 
 def read(overlays_dir=hand_layer_files.OVERLAYS):
-    """{space: its coast}, {} without the file. A coast without a gulf, a shape of one point, a side of no such name or a statement without its
-    reason is refused (ValueError)."""
+    """{space: its coast}, {} without the file. A coast without a gulf, a shape of one point or a statement without its reason is
+    refused (ValueError)."""
     path = os.path.join(overlays_dir, FILE)
     if not os.path.exists(path):
         return {}
@@ -46,9 +45,7 @@ def read(overlays_dir=hand_layer_files.OVERLAYS):
         lines += [row["wood"] for row in coast.get("streams", ()) if row.get("wood")]
         if any(len(line) < 2 or any(len(point) != 3 for point in line) for line in lines):
             raise ValueError("%s: %s: a line needs two points of [x, y, half width]" % (FILE, space))
-        if any(row["at"][2] not in SIDES for row in coast.get("fronts", ())):
-            raise ValueError("%s: %s: a front's side is one of %s" % (FILE, space, ", ".join(SIDES)))
-        if not entry.get("reason") or any(not row.get("reason") for name in SHAPES + ("fronts", "levels") for row in coast.get(name, ())):
+        if not entry.get("reason") or any(not row.get("reason") for name in SHAPES for row in coast.get(name, ())):
             raise ValueError("%s: %s: a statement without its reason" % (FILE, space))
         out[str(space)] = on_lattice(coast)
     return out
@@ -62,8 +59,6 @@ def on_lattice(coast):
     out = dict(coast, gulf=moved(coast["gulf"]))
     for name in SHAPES:
         out[name] = [dict(row, line=moved(row["line"]), **({"wood": moved(row["wood"])} if row.get("wood") else {})) for row in coast.get(name, ())]
-    for name in ("fronts", "levels"):
-        out[name] = [dict(row, at=[row["at"][0] + 0.5, row["at"][1] + 0.5] + row["at"][2:]) for row in coast.get(name, ())]
     for row in out["streams"]:
         row["under"] = [[x + 0.5, y + 0.5] for x, y in row.get("under", ())]
     return out
@@ -74,30 +69,9 @@ def room_at(rects, x, y):
     return next((rid for rid in sorted(rects, key=str) if rects[rid][0] <= x < rects[rid][2] and rects[rid][1] <= y < rects[rid][3]), None)
 
 
-def with_fronts(coast, fronts, rects):
-    """`fronts` (frame_land.sea_fronts()) of a space with a stated coast: the hand's own fronts beside the exits', no mask."""
-    fronts = fronts or {"sides": {}}
-    sides = {rid: list(found) for rid, found in fronts["sides"].items()}
-    for row in coast.get("fronts", ()):
-        x, y, side = row["at"]
-        rid = room_at(rects, x, y)
-        if rid is None:
-            raise ValueError("%s: a front at %s, %s, where no room is" % (FILE, x, y))
-        if side not in sides.setdefault(rid, []):
-            sides[rid].append(side)
-    return dict(fronts, sides=sides, by="hand", sea_at=None, coast=coast)
-
-
-def with_levels(coast, bodies, rects):
-    """`bodies` [(rooms, level, storey)] with the levels the hand states."""
-    out = list(bodies)
-    for row in (coast or {}).get("levels", ()):
-        rid = room_at(rects, *row["at"])
-        found = [n for n, body in enumerate(out) if rid in body[0]]
-        if not found:
-            raise ValueError("%s: a level at %s, where no water is" % (FILE, row["at"]))
-        out[found[0]] = (out[found[0]][0], float(row["level"]), out[found[0]][2])
-    return out
+def with_fronts(coast, fronts):
+    """`fronts` (frame_land.sea_fronts()) of a space with a stated coast: the edges' own sea sides, no mask."""
+    return dict(fronts or {"sides": {}}, by="hand", sea_at=None, coast=coast)
 
 
 def rooms_over(row, rects):

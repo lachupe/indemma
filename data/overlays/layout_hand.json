@@ -2854,6 +2854,10 @@
 		"mume:12701170": {
 			"local": {"at": [383.0, -135.0, 0.0], "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept (the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\") (tools/place_by_hand.py, abr-troll-caverns)", "origin": "hand", "space": "space:the-troll-caves", "was": [382.0, -135.0, 0.0]}
 		},
+		"mume:12709953": {
+			"elevation": -0.35,
+			"note": "1717: the Sparkling Pond. One still water with its bank 0.35 over it (1714: \"a pond... calm unlike the water to the south in the Gulf\") (FEAT.258). Undo: drop this entry"
+		},
 		"mume:12717767": {
 			"position": {"at": [509.0, -154.0, 0.0], "evidence": "MAPEDIT.995 (the user, 2026-11-18): \"this \"plane\" may go back into the world. Needs proper baking, hills on the southern side, etc. With that place i mean all rooms south, south west, east up to exits down.\": Naked Hillside 116022 of the Barren Hillocks back in the world, the twelve rooms as they lie to each other, Barren Hillocks 115146 south of its hidden way at 115237 (510,-152). Undo: drop this line (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand", "was": [507.0, -159.0, 0.0]}
 		},
@@ -6519,6 +6523,10 @@
 			"local": {"at": [28.0, -38.5, -3.0], "evidence": "the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285: Craftsmen's Shop 2 from storey -2 to -3: the great cavern one storey under the homes street, as its words have it (from 63: \"fifty feet or so above you there is a large opening in the south wall\"; street 97310/97311: \"no wall to the north, only an opening into an enormous cavern\"); the grand hall and west quarter on the cavern floor, the lower city and Felak-Azan one storey further down under it (readings/blue-mountains-halls-2026-11-15/levels-and-room-size-2026-11-24.md); then Gabil Felak at its size (the user, 2026-11-28: \"we should always try to solve size with well size. Scale is last resort\", ADR 0089): the cavern's 4 x 3 rooms at 2 x 2 cells each, the space round it stretched evenly (west 2, east 2, north 3 cells; rooms across the stretch widen), on the cavern storey and every storey under it, the mountains' upper floors and the spiral's base with their rooms; every way still meets (the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285) (tools/place_by_hand.py, bm-halls-levels)", "origin": "hand", "space": "space:the-dwarven-halls-of-the-blue-mountains", "was": [26.0, -40.0, -2.0]},
 			"size": {"cells": [1.0, 2.0], "evidence": "the user, 2026-11-24 (via the Coordinator); the size its position's evidence gives (tools/place_by_hand.py, bm-halls-levels)", "in": "local", "origin": "hand"}
 		},
+		"mume:2860372": {
+			"elevation": -0.35,
+			"note": "1712: the water from the Gulf often runs into this area. One still water with its bank 0.35 over it (1714: \"a pond... calm unlike the water to the south in the Gulf\") (FEAT.258). Undo: drop this entry"
+		},
 		"mume:2862251": {
 			"boundaries": {"east": "none", "south": "rock"},
 			"elevation": 9.2,
@@ -8585,6 +8593,10 @@
 			"local": {"at": [296.0, -199.75, -2.0], "evidence": "MAPEDIT.540/541 (the user at 13282: \"placed rather well next to the upper layer with down exit leading like south and down to the layer below\"; at 99129: \"similar with this layer\"): the Ropeworks, north half of its cell, north of 99129 (the user, 2026-11-09; plan storage-notes B2, coordinator 2026-11-10) (tools/place_by_hand.py, hand-20261110-b2-ost-in-edhil)", "origin": "hand", "space": "space:ost-in-edhil", "was": [296.0, -197.0, -2.0]},
 			"size": {"cells": [1.0, 0.5], "evidence": "MAPEDIT.540/541 (the user at 13282; the size its position's evidence gives (tools/place_by_hand.py, hand-20261110-b2-ost-in-edhil)", "in": "local", "origin": "hand"}
 		},
+		"mume:576092": {
+			"elevation": -0.35,
+			"note": "1716: the Sparkling Pond. One still water with its bank 0.35 over it (1714: \"a pond... calm unlike the water to the south in the Gulf\") (FEAT.258). Undo: drop this entry"
+		},
 		"mume:5762737": {
 			"local": {"at": [221.0, -4.0, 0.0], "evidence": "TODO 2.1b redo (the user, 2026-10-04: move the two sections together, squeeze the inner rooms, streets one cell a room): Arnor Lane (104201), Arnor Lane's block moved eight rows south, so that Arnor Lane (104201) stands on Arnor Square (3894); one cell, no longer a long lane over 221,0..3 (the user, 2026-10-03) (tools/place_by_hand.py, fornost)", "origin": "hand", "space": "space:fornost-erain", "was": [221.0, 4.0, 0.0]}
 		},
@@ -9368,6 +9380,10 @@
 		"mume:6905309": {
 			"local": {"at": [364.0, -136.0, -2.0], "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept (the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\") (tools/place_by_hand.py, abr-troll-caverns)", "origin": "hand", "space": "space:the-troll-caves", "was": [365.0, -136.0, -2.0]}
 		},
+		"mume:6908460": {
+			"elevation": -0.35,
+			"note": "1715: the Sparkling Pond. One still water with its bank 0.35 over it (1714: \"a pond... calm unlike the water to the south in the Gulf\") (FEAT.258). Undo: drop this entry"
+		},
 		"mume:6911677": {
 			"position": {"at": [213.0, -76.375, 0.0], "evidence": "FIX.308 step 2, Bree-hill (the user, 2026-10-28, on the view from above: \"This room could be squeezed north a tiny bit\"; then \"The bree hill could in fact take a whole room and the 118088 may accomodate the \"north of bree hill\" squeezed in\"): Field North of Bree-hill (118170) from its MMapper cell (213,-77) a quarter cell north, into the south half of Light, Sloped Forest's cell (213,-76) and the north quarter of its own (y -76.75..-76.0, 1 x 0.75), so that the Bree icon with its hill may take the rest of 213,-77 beside its own 213,-78, about 1.75 cells (FIX.308 plan, step d). Its north way to 118088 meets at y -76.0; its east way to the Village Trail 118169 in the pipe-weed field's miniature (214,-77) still meets along y -76.75..-76.5. Undo: drop the lines tagged bree-hill-field from data/overlays/layout_hand.json (tools/place_by_hand/bree_hill_field.json) (the user, 2026-10-28) (tools/place_by_hand.py, bree-hill-field)", "origin": "hand", "was": [213.0, -77.0, 0.0]},
 			"size": {"cells": [1.0, 0.75], "evidence": "FIX.308 step 2, Bree-hill (the user, 2026-10-28, on the view from above; the size its position's evidence gives (tools/place_by_hand.py, bree-hill-field)", "origin": "hand"}
@@ -9833,6 +9849,10 @@
 		},
 		"mume:762273": {
 			"position": {"at": [348.0, -152.0, 1.0], "evidence": "MAPEDIT.556 (\"place this and rooms west and 2 west on up from 14872 and then west of it\"; the user, 2026-11-09, at Path Along a Ridge 15009), laid out by the exits (the user's rule, 2026-11-10: \"place the layer one level below, visible and with diagonal connectors\"): the ridge path's east end 15009 a storey over Holly Covered Hills 14872 it is up from, one cell north of it so the way up is a diagonal connector and 14872 is not roofed; MMapper drew it two cells north on 14872's storey. Undo: drop this line (spec hand-20261110-rocks-b4) (the user, 2026-11-09 (mapedit requests 553, 555, 556; batch B4 of 2026-11-10)) (tools/place_by_hand.py, hand-20261110-rocks-b4)", "origin": "hand", "was": [348.0, -151.0, 0.0]}
+		},
+		"mume:7636307": {
+			"elevation": -0.35,
+			"note": "1713: the marsh the pond runs into. One still water with its bank 0.35 over it (1714: \"a pond... calm unlike the water to the south in the Gulf\") (FEAT.258). Undo: drop this entry"
 		},
 		"mume:7636715": {
 			"local": {"at": [369.0, -130.0, -2.0], "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept (the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\") (tools/place_by_hand.py, abr-troll-caverns)", "origin": "hand", "space": "space:the-troll-caves", "was": [370.0, -130.0, -2.0]},
@@ -10408,6 +10428,10 @@
 		"mume:8444678": {
 			"position": {"at": [383, -154.75, 0.0], "evidence": "MAPEDIT.58 L15 (the user, 2026-10-17, K15/round 4 item 5): \"16346 into the south half of 16255's cell [383,-155] (16255 the north half); 16256's cave portal in the hollow's east wall beside 16346; the old cell [383,-156] land\": Precipitous Gathering of Moraine 16255 the north half of its cell (383,-155) (the user, 2026-10-17 (the layout batch of the height-field walk)) (tools/place_by_hand.py, layout-batch)", "origin": "hand", "was": [383.0, -155.0, 0.0]},
 			"size": {"cells": [1.0, 0.5], "evidence": "MAPEDIT.58 L15 (the user, 2026-10-17, K15/round 4 item 5); the size its position's evidence gives (tools/place_by_hand.py, layout-batch)", "origin": "hand"}
+		},
+		"mume:8444807": {
+			"elevation": -0.35,
+			"note": "1718: the Sparkling Pond. One still water with its bank 0.35 over it (1714: \"a pond... calm unlike the water to the south in the Gulf\") (FEAT.258). Undo: drop this entry"
 		},
 		"mume:844481": {
 			"elevation": -5.699,
@@ -11420,6 +11444,10 @@
 		"mume:9868623": {
 			"position": {"at": [207.0, -91.0, 0.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21): \"the room up is literally 1S of this room. Try to re-layout\" (at 1940 Old East Road, 2026-12-16) \"YES, its not easy, but it DOES fit. it's more about the forest rooms, random rooms that do not quite fit. The main land should be possible to place. May be the forest rooms that are not tightly connected should be shifted a bit.\" (2026-12-21, asked whether to move the whole block by +23,+27) The downs go as one rigid piece one cell west and two north of the block's own move (+22,+29 in all): at +23,+27 the hills 100806, 17391 and 17394 fall on the bushes along the Greenway 120401, 120400 and 120426. No exit that met is parted. Undo: drop this line (spec mapedit-20261221-barrow-downs-1451-downs-north-west) (the user, 2026-12-21) (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand", "was": [185.0, -120.0, 0.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21); the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand"}
+		},
+		"mume:9871628": {
+			"elevation": -0.35,
+			"note": "1719: the sandy beach between the quay and the cove, its water in one with the pond's beside it (1712, 1713, 1715-1718) (FEAT.258). Undo: drop this entry"
 		},
 		"mume:9878712": {
 			"local": {"at": [397, -5.25, 0.0], "evidence": "FIX.52 S: The High Garden keeps the south half of its cell; Elsurion's Chamber and its balcony north of it take the north half (the cell north is the Winding Building) (the user, 2026-10-03) (tools/place_by_hand.py, rivendell)", "origin": "hand", "space": "space:northern-entrance-of-the-last-homely-home", "was": [397.0, -5.0, 0.0]},

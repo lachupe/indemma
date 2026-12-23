@@ -45,9 +45,8 @@ floor, sky, terrain, water kind by the words and the world's water the room open
                  open sea (the land's edge or a front's side), however near a room, is the sea; with no mask it lies right at a front's side across the room's width and on past the
                  rooms' spread out to the land's edge, wherever the nearest room is a front facing it.
   stated coast   a space whose coast a hand states (data/overlays/frame_sides_hand.json, frame_coast.py: the Grey Havens, FEAT.258) reads no
-                 mask: land is the default, the sea stands only in the stated gulf, before the fronts (the hand's beside the edges') and
-                 under the decks these touch; its cliffs, rocks, streams and still water's levels and banks are laid with it
-                 (finish_coast(), lay_streams())
+                 mask: land is the default, the sea stands only in the stated gulf, before the fronts and under the decks
+                 these touch; its cliffs, rocks, streams and still water's banks are laid with it (finish_coast(), lay_streams())
   decks          a room the client draws as a deck (water_verdict.is_deck_room(): water.json `deck_fronts`, FIX.807) stands on
                  piles over the sea: where the sea mask holds its points (a front's, with no mask) the sea and its bed lie under its deck.
   bank           every body's shore is a bank, not a step (the sea's from lay_sea(), a river's or a lake's from make(), R4): the bed rises from BED under the level BANK points out to just under it at the shore,
@@ -372,8 +371,6 @@ def make(rows, facts=None, world_kinds=None, fronts=None, shelled=None, mouths=(
     order = sorted(rows, key=str)
     coast = (fronts or {}).get("coast")
     bodies = bodies_of(rows)
-    if coast:
-        bodies = frame_coast.with_levels(coast, bodies, {rid: lattice_rect(rows[rid]) for rid in order})
     body_of = {rid: n + 1 for n, (m, _, _) in enumerate(bodies) for rid in m}
     beds = under_water(rows, set(body_of))
     footing = [rid for rid in order if (row_field(rows[rid], "sky") != UNDERGROUND or rid in body_of) and rid not in beds]
@@ -1137,7 +1134,7 @@ def make_all(table, facts=None, world_kind=None, folder=None, shells=None, lines
     def fronts_of(fid, rows):
         coast = coasts.get(fid)
         fronts = sea_fronts(table, fid, facts, None if coast else folder, ends)
-        return frame_coast.with_fronts(coast, fronts, {rid: lattice_rect(row) for rid, row in rows.items()}) if coast else fronts
+        return frame_coast.with_fronts(coast, fronts) if coast else fronts
 
     def inputs(fid):
         if fid in args:

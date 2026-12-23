@@ -6357,8 +6357,8 @@
 			"rooms": [
 				"110412"
 			],
-			"height": 6.2,
-			"reason": "Both Grey Havens, terrain and layout fixes (the user: \"both greyhavens (including terrain and layout fixes)\"). Carefully-tended Garden: the plateau behind the low cliff; kept 1.45 over the floor of the house 110453 on its south side. (was 4.50). Undo: drop this statement.",
+			"height": 7.6,
+			"reason": "Both Grey Havens, terrain and layout fixes (the user: \"both greyhavens (including terrain and layout fixes)\"). Carefully-tended Garden: the plateau behind the low cliff rises toward its rim, 0.6 over the Wild Flowers and 0.7 under the cliff top beside it. The Airy House 110453 on its south side is a miniature on the garden's own ground and rises with it. (was 4.50). Undo: drop this statement.",
 			"author": "House kit, heights around the Havens",
 			"made": "2026-12-23",
 			"request": "FEAT.633"
@@ -6394,7 +6394,7 @@
 				"110409"
 			],
 			"height": 8.3,
-			"reason": "Both Grey Havens, terrain and layout fixes (the user: \"both greyhavens (including terrain and layout fixes)\"). Atop a Low Cliff: its words say low and not vertical; 7.6 over 110467, the least of the three, 2.1 over the garden. (was 8.71). Undo: drop this statement.",
+			"reason": "Both Grey Havens, terrain and layout fixes (the user: \"both greyhavens (including terrain and layout fixes)\"). Atop a Low Cliff: its words say low and not vertical; 7.6 over 110467, the least of the three, 0.7 over the garden. (was 8.71). Undo: drop this statement.",
 			"author": "House kit, heights around the Havens",
 			"made": "2026-12-23",
 			"request": "FEAT.633"

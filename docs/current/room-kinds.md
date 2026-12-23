@@ -43,7 +43,7 @@ Sources of the models side: things records (data/things/{building,module,prop}, 
   `built_floor` (1), `road_style` (5), `vegetation` (9), `ground_cover` (1), `path_course` (2), `culture` (4); spaces: `family`
   (legend 172, house 30, cave 25, stack 24, village 23, patch 17, tower 6, ship 4...), `display` (instance 536 / miniature 56), `model` (171),
   `stairwell_model` (17), `town_gate`, `earthworks`, `model_ruins`, `footing`. Other files: sides_hand.json (38 course lines: cliff 10, rock 7,
-  growth 6, slope 3, rapids 2, chasm, ruin, fence, reeds, hedge, shore), sea_sides_hand.json (32), land_hand.json, rivers_hand.json (21 courses),
+  growth 6, slope 3, rapids 2, chasm, ruin, fence, reeds, hedge, shore), sea_sides_hand.json (42), land_hand.json, rivers_hand.json (21 courses),
   rock_hand.json, frame_sides_hand.json (a space's stated coast: bake/side_pieces/frame_coast.py), play_zones_hand.json (2), landmarks_hand.json (27: settlement 6, river 5, fortress 4, forest 3, ruin 2, range 2, region 2, hill, peak,
   falls), instances_hand.json (16 space rows), gems_hand.json (18 gems), special_places.json (census of 4,690 rooms plus 181 legend homes).
 - instance_rules.py vocabularies (what an entrance/place may be): TYPES (35: city, town, village, fort, orc_camp, camp, tent, tower, temple, house,
