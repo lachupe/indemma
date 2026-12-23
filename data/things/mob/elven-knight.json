@@ -123,6 +123,17 @@
    "verdict": "accepted",
    "when": "2026-10-22",
    "why": "a Noldo in fine silver mail, grey-green cloak and circlet: the elven knight who stands watch; Tripo P1, rig v3.0 with finger bones (FEAT.89)"
+  },
+  {
+   "judged_by": "render",
+   "names": [
+    "elf warrior",
+    "elven knight",
+    "elf"
+   ],
+   "shows": "dark-haired elf in a pale tunic with a long grey-green cloak and black boots, arms held out",
+   "source": "tripo/elf-warrior-male-fingers",
+   "verdict": "candidate"
   }
  ],
  "pictures": [

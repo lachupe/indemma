@@ -21,6 +21,18 @@
    "shows": "wooden lookout platform on two tree trunks with a ladder",
    "source": "meshy/mapedit-models-1115/002-tree-lookout-platform-woodsman.glb",
    "verdict": "accepted"
+  },
+  {
+   "judged_by": "render",
+   "names": [
+    "tree platform",
+    "lookout",
+    "treehouse"
+   ],
+   "shows": "railed wooden lookout platform between two forked tree trunks with a rope ladder; a finished copy of the installed one",
+   "source": "meshy/mapedit-models-1115-tree-lookout-platform-woodsman",
+   "take_of": "meshy/mapedit-models-1115/002-tree-lookout-platform-woodsman.glb",
+   "verdict": "candidate"
   }
  ],
  "pictures": [],

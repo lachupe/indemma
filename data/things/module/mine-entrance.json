@@ -18,10 +18,24 @@
    "source": "meshy/way-kit/Way_Mine_Timber_Opening.glb",
    "take_of": "meshy/way-mine-timber-opening",
    "verdict": "candidate"
+  },
+  {
+   "installed": {
+    "asset": "assets/props/meshy-ways/Way_Mine_Timber_Opening.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "mine entrance",
+    "timber opening",
+    "mine"
+   ],
+   "shows": "mine entrance in dark rock propped with timber posts and a lintel",
+   "source": "meshy/way-mine-timber-opening",
+   "verdict": "accepted"
   }
  ],
  "pictures": [],
  "prompts": [],
- "status": "modelled",
+ "status": "installed",
  "subject": {}
 }

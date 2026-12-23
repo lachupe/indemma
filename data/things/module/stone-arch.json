@@ -18,10 +18,24 @@
    "source": "meshy/way-kit/Way_Stone_Arch_Plain.glb",
    "take_of": "meshy/way-plain-stone-arch",
    "verdict": "candidate"
+  },
+  {
+   "installed": {
+    "asset": "assets/props/meshy-ways/Way_Stone_Arch_Plain.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "stone arch",
+    "archway",
+    "opening"
+   ],
+   "shows": "plain grey stone wall with an open round arch",
+   "source": "meshy/way-plain-stone-arch",
+   "verdict": "accepted"
   }
  ],
  "pictures": [],
  "prompts": [],
- "status": "modelled",
+ "status": "installed",
  "subject": {}
 }

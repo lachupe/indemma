@@ -19,10 +19,24 @@
    "source": "meshy/way-cave-cleft-tall",
    "take_of": "meshy/way-cave-cleft-tall-b",
    "verdict": "candidate"
+  },
+  {
+   "installed": {
+    "asset": "assets/props/meshy-ways/Way_Cave_Cleft_Tall.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "cave cleft",
+    "cave entrance",
+    "crack"
+   ],
+   "shows": "tall narrow cleft between leaning grey rocks, a way into a cave",
+   "source": "meshy/way-cave-cleft-tall-b",
+   "verdict": "accepted"
   }
  ],
  "pictures": [],
  "prompts": [],
- "status": "modelled",
+ "status": "installed",
  "subject": {}
 }

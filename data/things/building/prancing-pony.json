@@ -22,10 +22,24 @@
    "take_of": "meshy/bree-prancing-pony-front",
    "verdict": "candidate",
    "why": "earlier take of meshy/bree-prancing-pony-front (that one is installed); meshy-t2 take, same picture as meshy/bree-prancing-pony-latest; blurrier windows and sign"
+  },
+  {
+   "installed": {
+    "asset": "assets/town/meshy-mannish/Prancing_Pony_Inn.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "prancing pony",
+    "inn",
+    "tavern"
+   ],
+   "shows": "long half-timbered inn of three storeys under a shingle roof with dormers and a porch, the Prancing Pony of Bree",
+   "source": "meshy/bree-prancing-pony-front",
+   "verdict": "accepted"
   }
  ],
  "pictures": [],
  "prompts": [],
- "status": "modelled",
+ "status": "installed",
  "subject": {}
 }

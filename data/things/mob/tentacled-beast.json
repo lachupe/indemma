@@ -133,6 +133,17 @@
    "take_of": "tripo-studio/tc1221/finished/049-kraken.glb",
    "verdict": "candidate",
    "why": "installed under another name: Fornost_Cephalopod"
+  },
+  {
+   "judged_by": "texture",
+   "names": [
+    "kraken",
+    "tentacled beast"
+   ],
+   "shows": "try of the great kraken's skin, mottled green-grey and purple; judged from its texture alone",
+   "source": "tripo-studio/tc1221/_inbox/tc1221-049-kraken-look.zip",
+   "take_of": "tripo-studio/tc1221/finished/049-kraken.glb",
+   "verdict": "candidate"
   }
  ],
  "pictures": [],

@@ -19,10 +19,24 @@
    "shows": "white stone elven wall section with a pointed, leaf-carved archway",
    "source": "tripo/elven-archway-p1",
    "verdict": "candidate"
+  },
+  {
+   "installed": {
+    "asset": "assets/wallkits/elven/gate-open.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "elven archway",
+    "arch",
+    "gateway"
+   ],
+   "shows": "open pointed elven arch in a pale stone wall with leaf tracery above",
+   "source": "meshy/elven-archway",
+   "verdict": "accepted"
   }
  ],
  "pictures": [],
  "prompts": [],
- "status": "modelled",
+ "status": "installed",
  "subject": {}
 }

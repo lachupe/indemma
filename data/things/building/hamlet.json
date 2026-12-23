@@ -21,6 +21,18 @@
    "shows": "walled hamlet, long stone house with two ways in",
    "source": "meshy/mapedit-models-1115/008-village-hamlet-two-entrances.glb",
    "verdict": "accepted"
+  },
+  {
+   "judged_by": "render",
+   "names": [
+    "hamlet",
+    "village",
+    "walled hamlet"
+   ],
+   "shows": "low walled hamlet of stone houses under dark roofs with two ways in; a finished copy of the installed one",
+   "source": "meshy/mapedit-models-1115-village-hamlet-two-entrances",
+   "take_of": "meshy/mapedit-models-1115/008-village-hamlet-two-entrances.glb",
+   "verdict": "candidate"
   }
  ],
  "pictures": [],

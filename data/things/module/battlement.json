@@ -21,6 +21,18 @@
    "shows": "ruined Numenorean battlement run",
    "source": "meshy/mapedit-models-1115/004-numenorean-battlement-ruined.glb",
    "verdict": "accepted"
+  },
+  {
+   "judged_by": "render",
+   "names": [
+    "ruined battlement",
+    "battlement",
+    "parapet"
+   ],
+   "shows": "run of broken grey Numenorean battlement with gaps between the merlons; a finished copy of the installed one",
+   "source": "meshy/mapedit-models-1115-numenorean-battlement-ruined",
+   "take_of": "meshy/mapedit-models-1115/004-numenorean-battlement-ruined.glb",
+   "verdict": "candidate"
   }
  ],
  "pictures": [],

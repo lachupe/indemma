@@ -1,0 +1,29 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "module",
+ "id": "module:defiled-pillar",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/wallkits/dwarven_defiled/pillar.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "defiled pillar",
+    "pillar",
+    "column"
+   ],
+   "shows": "grey dwarven pillar defiled by orcs: sooty head, red paint, rusty chains and a skull",
+   "source": "meshy/kit-dwarven/pillar-defiled",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

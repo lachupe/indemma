@@ -90,6 +90,19 @@
    "shows": "shaggy brown-and-tan shepherd dog, pointed ears, standing",
    "source": "tripo-studio/tc1222/finished/C31-shepherd-s-dog.glb",
    "verdict": "accepted"
+  },
+  {
+   "judged_by": "texture",
+   "names": [
+    "shepherd's dog",
+    "sheepdog",
+    "dog"
+   ],
+   "shows": "first shepherd's dog, brown and tan fur, dropped because it came with two tails",
+   "source": "tripo-studio/tc1222/_inbox/tc1222-C31.zip",
+   "take_of": "tripo-studio/tc1222/finished/C31-shepherd-s-dog.glb",
+   "verdict": "rejected",
+   "why": "came with two tails; made again"
   }
  ],
  "pictures": [],

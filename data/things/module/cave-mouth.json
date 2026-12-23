@@ -18,10 +18,23 @@
    "source": "meshy/way-kit/Way_Cave_Mouth_Narrow.glb",
    "take_of": "meshy/way-cave-mouth-narrow",
    "verdict": "candidate"
+  },
+  {
+   "installed": {
+    "asset": "assets/props/meshy-ways/Way_Cave_Mouth_Narrow.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "cave mouth",
+    "cave entrance"
+   ],
+   "shows": "narrow cave mouth in rounded grey rock",
+   "source": "meshy/way-cave-mouth-narrow",
+   "verdict": "accepted"
   }
  ],
  "pictures": [],
  "prompts": [],
- "status": "modelled",
+ "status": "installed",
  "subject": {}
 }

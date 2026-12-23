@@ -21,6 +21,18 @@
    "shows": "worn Dunedain mansion, white walls, dark roof",
    "source": "meshy/mapedit-models-1115/005-dunedain-mansion-worn.glb",
    "verdict": "accepted"
+  },
+  {
+   "judged_by": "render",
+   "names": [
+    "mansion",
+    "manor",
+    "dunedain mansion"
+   ],
+   "shows": "worn grey stone mansion with two gabled wings, dark slate roof and tall chimneys; a finished copy of the installed one",
+   "source": "meshy/mapedit-models-1115-dunedain-mansion-worn",
+   "take_of": "meshy/mapedit-models-1115/005-dunedain-mansion-worn.glb",
+   "verdict": "candidate"
   }
  ],
  "pictures": [],

@@ -18,10 +18,23 @@
    "source": "meshy/way-kit/Way_Cave_Mouth_Wide.glb",
    "take_of": "meshy/way-cave-mouth-wide",
    "verdict": "candidate"
+  },
+  {
+   "installed": {
+    "asset": "assets/props/meshy-ways/Way_Cave_Mouth_Wide.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "cave mouth",
+    "cave entrance"
+   ],
+   "shows": "wide low cave mouth in brown-grey rock",
+   "source": "meshy/way-cave-mouth-wide",
+   "verdict": "accepted"
   }
  ],
  "pictures": [],
  "prompts": [],
- "status": "modelled",
+ "status": "installed",
  "subject": {}
 }

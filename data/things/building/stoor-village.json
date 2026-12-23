@@ -21,6 +21,18 @@
    "shows": "Stoor village: low houses along a green valley",
    "source": "meshy/mapedit-models-1115/009-stoor-village-valley.glb",
    "verdict": "accepted"
+  },
+  {
+   "judged_by": "render",
+   "names": [
+    "stoor village",
+    "hobbit village",
+    "village"
+   ],
+   "shows": "small hobbit village of thatched and turfed houses in a green dip; a finished copy of the installed one",
+   "source": "meshy/mapedit-models-1115-stoor-village-valley",
+   "take_of": "meshy/mapedit-models-1115/009-stoor-village-valley.glb",
+   "verdict": "candidate"
   }
  ],
  "pictures": [],

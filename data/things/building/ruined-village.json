@@ -21,6 +21,18 @@
    "shows": "street of ruined village houses",
    "source": "meshy/mapedit-models-1115/006-ruined-village-street-mannish.glb",
    "verdict": "accepted"
+  },
+  {
+   "judged_by": "render",
+   "names": [
+    "ruined village",
+    "abandoned village",
+    "village"
+   ],
+   "shows": "row of half-fallen timber and stone houses along a street; a finished copy of the installed one",
+   "source": "meshy/mapedit-models-1115-ruined-village-street-mannish",
+   "take_of": "meshy/mapedit-models-1115/006-ruined-village-street-mannish.glb",
+   "verdict": "candidate"
   }
  ],
  "pictures": [],

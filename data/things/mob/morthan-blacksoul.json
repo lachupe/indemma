@@ -102,6 +102,19 @@
    "shows": "stout bearded man in open blue quilted coat, ochre trousers, tooth necklace",
    "source": "tripo-studio/tc1222e/finished/E07b-morthan.glb",
    "verdict": "accepted"
+  },
+  {
+   "judged_by": "source picture",
+   "names": [
+    "morthan",
+    "robber",
+    "bandit"
+   ],
+   "shows": "first Morthan Blacksoul: lean dark-haired man in a black cloak and leather jerkin",
+   "source": "tripo-studio/tc1222e/_inbox/tc1222-E07-morthan.zip",
+   "take_of": "tripo-studio/tc1222e/finished/E07b-morthan.glb",
+   "verdict": "rejected",
+   "why": "replaced by the robber figure (E07b)"
   }
  ],
  "pictures": [],

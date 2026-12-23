@@ -51,7 +51,15 @@
     "pack": "wallkits"
    },
    "job": "ks2-013-elven-wall-ruined-a",
+   "judged_by": "render",
    "md5": "a65882e56faf4a61327c40263a90c56b",
+   "names": [
+    "ruined elven wall",
+    "ruined wall",
+    "wall"
+   ],
+   "shows": "cream elven wall with pointed blind arches, its upper right corner broken away",
+   "source": "meshy/ks2-013-elven-wall-ruined-a",
    "verdict": "replaced by ks2-013-elven-wall-ruined-a-v2 (the first model was 0.8 deep, a thick block; kept in keep/meshy)",
    "when": "2026-11-12",
    "why": "installed scaled uniformly by height only (never per axis, cut or decimated); no rule uses it yet, the user sees the stills first"
@@ -65,7 +73,15 @@
     "pack": "wallkits"
    },
    "job": "ks2-013-elven-wall-ruined-a-v2",
+   "judged_by": "render",
    "md5": "570309f0b97605a74dd77a7df95df5da",
+   "names": [
+    "ruined elven wall",
+    "ruined wall",
+    "wall"
+   ],
+   "shows": "cream elven wall with pointed blind arches, its upper right corner broken away, second try",
+   "source": "meshy/ks2-013-elven-wall-ruined-a-v2",
    "verdict": "accepted",
    "when": "2026-11-12",
    "why": "installed in place of the first model, scaled uniformly by height only to 4.15 m (3.83 wide, 0.75 deep), same fit as before (fit_box --uniform all, back on z=0); never per axis, cut or decimated; no rule uses it yet"
