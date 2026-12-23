@@ -64,3 +64,7 @@ Blockers / unverified: none
 - check: waterfront_smoke, world_readonly_smoke
 - source: reviewer's two reports to the session Fix 1483 1462 tests, 2026-12-23 (first a hold at 4bc7da4bfa, met)
 - recorded_by: 831f49c8-e68b-4b24-ac67-fa1bd734af9f
+
+## Note 2026-12-23
+
+Branch fix/1483-1462-tests-1223 @ 63cdd82a67. Each fault planted once and red: water_sides missing (ships' decks and ferry), no ship room off storey 0 (waterfront_smoke, rented machine), the cleanup taken out (world_readonly_smoke, test machine, the left folder named). Unplanted all green. No bake.
