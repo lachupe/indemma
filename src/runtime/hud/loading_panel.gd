@@ -8,12 +8,12 @@ extends PanelContainer
 #   [Starting Indemma · 59 %] [the bar, expanding] [Compiling shaders · 206 / 348, dim] [114 s] [Details]
 #
 # Before a character is in, the line runs along the very bottom edge of the screen, full width less MARGIN either side,
-# LINE high. In play (the "Settling · you can move" part, the action bar showing) the same line, at most IN_PLAY_WIDTH
-# wide, stands over the action block (Fable's answer to Q6), never over the bar or the lower right. Which of the two
-# is in_play()'s one decision, taken again at every placing (each tick, each HUD layout, the action block showing or
-# hiding). It is not a window and never stands over one: in both forms it reports its band, from its top to the bottom
-# edge (WindowPlace.set_bottom_band()), and every window region stops above it (Hud.window_floor()). Once the run has
-# settled it says "Ready in ..." and goes LINGER seconds later, unless its details are open.
+# LINE high, and reports its band to the windows (WindowPlace.set_bottom_band()). In play (the "Settling · you can move"
+# part, a character in) it is a slim line, at most IN_PLAY_WIDTH wide, at the top centre right under the status
+# strip and beside the minimap (Hud.loading_slot(); the user, 2026-12-22: "well, ok"); it takes no band at the bottom
+# then. Which of the two is in_play()'s one decision, taken again at every placing (each tick, each HUD layout, the
+# gate going in or out). Once the run has settled it says "Ready in ..." and goes LINGER seconds later,
+# unless its details are open.
 #
 # Why a step is slow is never on the line: after SLOW_STEP_MS of one step its words gain "· first start only", the one
 # fact that matters (L2). Details opens the steps as a Compact window of its own in the middle of the screen (L3): each
@@ -23,14 +23,14 @@ extends PanelContainer
 ## How long the one line saying the start is over stays, in seconds; longer where the load failed.
 const LINGER: float = 4.0
 const LINGER_FAILED: float = 10.0
-## The space between the line and the screen's edges, and between it and the action block in play.
+## The space between the line and the screen's edges.
 const MARGIN: float = 12.0
 const DETAILS_WIDTH: float = 520.0
 var _active_row_box: StyleBoxFlat
 var _idle_row_box: StyleBoxEmpty
 ## The line's height (guide 8.7).
 const LINE: float = 28.0
-## The most the line is wide in play, over the action block (Q6).
+## The most the line is wide in play.
 const IN_PLAY_WIDTH: float = 560.0
 ## A step running this long gains "· first start only" on the line (L2).
 const SLOW_STEP_MS: int = 20000
@@ -41,16 +41,9 @@ const TITLES: PackedStringArray = ["Starting Indemma · 100 %", "Loading the map
 	"The map did not load"]
 ## Where the steps are read from (bind()).
 var monitor: StartupMonitor
-## What the line stands above in play: the action bar's row, Target and Door lines included (set by MapExplorer). While
-## it shows, a character is in and the line stands over it; while not, the line runs along the bottom edge.
-var above_of: Control:
-	set(value):
-		if above_of != null and above_of.visibility_changed.is_connected(place):
-			above_of.visibility_changed.disconnect(place)
-		above_of = value
-		if above_of != null:
-			above_of.visibility_changed.connect(place)
-			place()
+## The HUD's map gate (set by MapExplorer): its `in_game` is the one fact that a character is in; in play the line is the slim one at the
+## top, before it the line runs along the bottom edge.
+var gate: MapGate
 ## How long the last line stays after the run settled; a test shortens it.
 var linger: float = LINGER
 var row := HBoxContainer.new()
@@ -211,13 +204,13 @@ func _ready() -> void:
 	visibility_changed.connect(place)
 	var board: Hud = WindowPlace.hud_of(self)
 	if board != null and not board.laid_out.is_connected(place):
-		# The action block moves at every layout; the line follows it.
 		board.laid_out.connect(place)
 	place()
 	set_process(visible)
 
 func _exit_tree() -> void:
 	WindowPlace.set_bottom_band(0.0)
+	WindowPlace.set_top_band(0.0)
 
 ## Its frame's work, named in the long-frame log (FrameBudget.begin()).
 func _process(delta: float) -> void:
@@ -355,40 +348,39 @@ func gone() -> bool:
 	var failed: bool = not str(monitor.snapshot().get("error", "")).is_empty()
 	return _since_settled >= (maxf(linger, LINGER_FAILED) if failed else linger)
 
-## Whether a character is in: the action block shows, and the line stands over it (Q6).
+## Whether a character is in: the gate says so.
 func in_play() -> bool:
-	return above_of != null and above_of.is_visible_in_tree()
+	return gate != null and gate.in_game
 
-## Before play, along the bottom edge, full width less MARGIN either side; in play, at most IN_PLAY_WIDTH wide,
-## centred over the action block at rest. In both, its band to the windows (WindowPlace.set_bottom_band()): the screen's height
-## less its top, so that no window lies under it; a change places the HUD's windows again. The Details window in the
-## middle above the band.
 func place() -> void:
 	if not is_inside_tree():
 		return
 	var screen: Vector2 = get_viewport().get_visible_rect().size
 	fix_title_width()
-	var floor_y: float = screen.y
-	var width: float = screen.x - 2.0 * MARGIN
+	var board: Hud = WindowPlace.hud_of(self)
 	var playing: bool = in_play()
+	var width: float = screen.x - 2.0 * MARGIN
+	var slot := Rect2(MARGIN, MARGIN, width, 0.0)
 	if playing:
-		width = minf(IN_PLAY_WIDTH, width)
-		# Over the action block at rest (Hud.action_rest_top()), not its height of the moment: a fight growing the block
-		# must not move the line, its band, and with them every open window (the review of 2026-12-03, A3).
-		var board: Hud = WindowPlace.hud_of(self)
-		floor_y = minf(floor_y, board.action_rest_top() if board != null else above_of.get_global_rect().position.y)
-	# In play the title takes its words' own width, not its widest words', so the line holds IN_PLAY_WIDTH.
+		if board != null:
+			slot = board.loading_slot()
+		width = minf(IN_PLAY_WIDTH, slot.size.x)
 	title.custom_minimum_size.x = 0.0 if playing else _title_width
 	custom_minimum_size.x = maxf(width, 0.0)
 	reset_size()
 	var height: float = get_combined_minimum_size().y
-	position = Vector2(roundf((screen.x - size.x) * 0.5), roundf(maxf(0.0, floor_y - MARGIN - height)))
-	var band: float = screen.y - position.y if visible else 0.0
-	if not is_equal_approx(band, WindowPlace.bottom_band()):
+	if playing:
+		var left: float = clampf((screen.x - size.x) * 0.5, slot.position.x, maxf(slot.end.x - size.x, slot.position.x))
+		position = Vector2(roundf(left), roundf(slot.position.y))
+	else:
+		position = Vector2(roundf((screen.x - size.x) * 0.5), roundf(maxf(0.0, screen.y - MARGIN - height)))
+	var band: float = screen.y - position.y if visible and not playing else 0.0
+	var top_edge: float = position.y + size.y if visible and playing else 0.0
+	if not is_equal_approx(band, WindowPlace.bottom_band()) or not is_equal_approx(top_edge, WindowPlace.top_band()):
 		WindowPlace.set_bottom_band(band)
-		var board: Hud = WindowPlace.hud_of(self)
+		WindowPlace.set_top_band(top_edge)
 		if board != null:
-			board.windows.place_all.call_deferred()
+			board.queue_layout()
 	if details.visible:
 		details.reset_size()
 		_details_size = _details_size.max(details.get_combined_minimum_size())

@@ -16,6 +16,7 @@ extends "res://tests/test_support.gd"
 #   ./run.sh --headless --script tests/unit_frame_smoke.gd
 
 var failed: bool = false
+const MIN_APART: float = 20.0
 
 func _initialize() -> void:
 	call_deferred("run")
@@ -29,6 +30,64 @@ func worded_dying_check() -> void:
 	check(frame.hp.dying and frame.hp.estimated, "the word dying alone turns the bar black")
 	frame.free()
 	said.free()
+
+static func lab_of(colour: Color) -> Vector3:
+	var linear: Array[float] = []
+	for channel: float in [colour.r, colour.g, colour.b]:
+		linear.append(channel / 12.92 if channel <= 0.04045 else pow((channel + 0.055) / 1.055, 2.4))
+	var x: float = (0.4124 * linear[0] + 0.3576 * linear[1] + 0.1805 * linear[2]) / 0.95047
+	var y: float = 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2]
+	var z: float = (0.0193 * linear[0] + 0.1192 * linear[1] + 0.9505 * linear[2]) / 1.08883
+	var f: Array[float] = []
+	for t: float in [x, y, z]:
+		f.append(pow(t, 1.0 / 3.0) if t > 0.008856 else 7.787 * t + 16.0 / 116.0)
+	return Vector3(116.0 * f[1] - 16.0, 500.0 * (f[0] - f[1]), 200.0 * (f[1] - f[2]))
+
+static func distance_of(one: Color, other: Color) -> float:
+	return lab_of(one).distance_to(lab_of(other))
+
+func health_scale_check() -> void:
+	var steps: Array = [[VitalBar.Tier.GOOD, 0.0], [VitalBar.Tier.HURT, 0.0], [VitalBar.Tier.WOUNDED, 0.0],
+		[VitalBar.Tier.DANGER, 0.0], [VitalBar.Tier.DANGER, 1.0]]
+	for palette: StringName in UiTheme.names():
+		var colours: Array[Color] = []
+		for step: Array in steps:
+			var level_tier: VitalBar.Tier = step[0]
+			colours.append(VitalBar.shade(UiTheme.colour(palette, VitalBar.TIER_INKS[level_tier]), level_tier, float(step[1])))
+		for index: int in range(1, colours.size()):
+			var apart: float = distance_of(colours[index - 1], colours[index])
+			check(apart >= MIN_APART, "%s: neighbouring health colours %d and %d differ clearly: %.1f" % [palette, index - 1, index, apart])
+		check(distance_of(colours[2], colours[4]) >= MIN_APART, "%s: orange stays apart from the dimmest pulse of red" % palette)
+		check(distance_of(colours[4], VitalBar.DYING_FILL) >= MIN_APART, "%s: the dimmest red stays apart from the black of dying" % palette)
+	var bar := VitalBar.new()
+	root.add_child(bar)
+	bar.configure_token(&"hp", "")
+	bar.set_state(0.5, "Hurt", "", true, "")
+	bar.settle()
+	check(bar.fill_colour().is_equal_approx(HudStyle.ink(bar, &"hp")), "a bar nobody graded keeps its own ink: the opponent's stays red")
+	bar.grade("hurt", 5.0)
+	check(bar.fill_colour().is_equal_approx(HudStyle.ink(bar, &"hp")), "a bar without levels keeps the red scale at hurt")
+	bar.grade("awful", 5.0)
+	check(bar.fill_colour().is_equal_approx(HudStyle.ink(bar, &"danger").darkened(0.2)) and bar._pulse_tween == null,
+		"a bar without levels: the darker danger red at awful, no pulse")
+	bar.grade("dying", 5.0)
+	check(bar.fill_colour() == VitalBar.DYING_FILL, "a bar without levels: black at dying")
+	bar.levels = true
+	var seen: Array[Color] = []
+	for said: String in ["healthy", "fine", "hurt", "wounded", "bad", "awful", "dying"]:
+		bar.grade(said, 5.0)
+		seen.append(bar.fill_colour())
+	check(seen[0] == seen[1] and seen[4] == seen[5], "words of one level share a colour")
+	check(seen[1] != seen[2] and seen[2] != seen[3] and seen[3] != seen[4] and seen[4] != seen[6], "every other step changes the colour")
+	bar.grade("awful", 5.0)
+	check(bar.danger and bar._pulse_tween != null and bar._pulse_tween.is_valid() and not bar.is_processing(), "red pulses by a tween, not by a frame callback")
+	bar.hide()
+	check(bar._pulse_tween == null, "the pulse stops while the bar is hidden")
+	bar.show()
+	check(bar._pulse_tween != null, "and starts again when it shows")
+	bar.grade("hurt", 5.0)
+	check(bar._pulse_tween == null and is_zero_approx(bar.pulse), "the pulse stops when health rises")
+	bar.queue_free()
 
 static func near(value: float, wanted: float, tolerance: float = 0.02) -> bool:
 	return absf(value - wanted) <= tolerance
@@ -100,6 +159,7 @@ func run() -> void:
 	check(not frame.hp.dying and frame.hp.danger and frame.hp.fill_colour() != VitalBar.DYING_FILL,
 		"reborn in Mandos at awful: back to red")
 	worded_dying_check()
+	health_scale_check()
 	vitals.receive("Char.Vitals", {"hp": 5, "hp-string": "bad"})
 	frame.show_vitals(vitals)
 

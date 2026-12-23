@@ -879,7 +879,7 @@ func layout(size: Vector2 = Vector2.ZERO) -> void:
 	art_corner.size = art_size
 	status_corner.place_upper(under_map() + MARGIN)
 	var notice_left: float = frame.get_rect().end.x + margin
-	highlight_notice.position = Vector2(notice_left, maxf(frame.position.y, GAME_TIME_HEIGHT + 6.0))
+	highlight_notice.position = Vector2(notice_left, below_line(maxf(frame.position.y, GAME_TIME_HEIGHT + 6.0)))
 	highlight_notice.size = Vector2(maxf(minf(460.0, map_corner.position.x - margin - notice_left), 0.0), HighlightNotice.height_for())
 	var corner_left: float = status_corner.left()
 	var corner_top: float = status_corner.top()
@@ -890,7 +890,7 @@ func layout(size: Vector2 = Vector2.ZERO) -> void:
 	bars.position = Vector2(bar_left, size.y - BOTTOM_INSET - bar_height)
 	if covered:
 		place_transcript(Rect2(Vector2.ZERO, size), left_edge, minf(map_corner.position.x, corner_left) - margin,
-			top_status.get_rect().end.y + EDGE_PAD,
+			below_line(top_status.get_rect().end.y + EDGE_PAD),
 			size.y - BOTTOM_INSET - (bar_height if bars.visible else 0.0) - margin)
 	Nameplate.covered = Rect2(bars.position + fight_row.position, fight_row.size).grow(4.0) if bars.visible and fight_row.visible else Rect2()
 	var bars_top: float = bars.position.y if bars.visible else size.y - BOTTOM_INSET
@@ -984,7 +984,7 @@ func place_text_overlays(log_right: float, corner_width: float, corner_left: flo
 		var ban_min: Vector2 = unread_banner.get_combined_minimum_size()
 		var ban_w: float = minf(ban_min.x, max_w)
 		var ban_x: float = clampf(screen.x * 0.5 - ban_w * 0.5, awareness_right + MARGIN, maxf(awareness_right + MARGIN, right_cap - ban_w))
-		unread_banner.position = Vector2(roundf(ban_x), roundf(top_bar_end))
+		unread_banner.position = Vector2(roundf(ban_x), roundf(below_line(top_bar_end)))
 		unread_banner.size = Vector2(roundf(ban_w), roundf(ban_min.y))
 
 func place_transcript(screen_rect: Rect2, left: float, right: float, top: float, bottom: float) -> void:
@@ -1051,20 +1051,38 @@ func above_floor(placed: Rect2) -> Rect2:
 	var floor_y: float = window_floor() - MARGIN
 	if placed.end.y <= floor_y:
 		return placed
-	return Rect2(Vector2(placed.position.x, maxf(floor_y - placed.size.y, 0.0)), placed.size)
+	var ceiling: float = WindowPlace.top_band() + MARGIN if WindowPlace.top_band() > 0.0 else 0.0
+	return Rect2(Vector2(placed.position.x, maxf(floor_y - placed.size.y, ceiling)), placed.size)
 
 func dialog_region(wanted: Vector2 = Vector2.ZERO, over_roster: bool = false) -> Rect2:
 	return window_area(wanted, over_roster)
 
 func window_top(over_roster: bool = false) -> float:
 	var top: float = maxf(MARGIN, menu_back.get_rect().end.y + GAP_BELOW_MENU)
+	if WindowPlace.top_band() > 0.0:
+		top = maxf(top, WindowPlace.top_band() + MARGIN)
 	var members: Rect2 = group_rect()
 	if members.has_area() and group.view.across() and not over_roster:
 		top = maxf(top, members.end.y + MARGIN)
 	return top
 
+func below_line(top_y: float) -> float:
+	return maxf(top_y, WindowPlace.top_band() + GAP_BELOW_MENU) if WindowPlace.top_band() > 0.0 else top_y
+
+func loading_slot() -> Rect2:
+	var top_y: float = top_status.get_rect().end.y + GAP_BELOW_MENU if top_status_back.visible else MARGIN
+	var left: float = maxf(room_panel_rect().end.x, frame.get_rect().end.x if base.visible and frame.is_visible_in_tree() else 0.0) + MARGIN
+	var right: float = (shown_map().position.x if shown_map().has_area() and not map_large else screen.x) - MARGIN
+	var members: Rect2 = group_rect()
+	if members.has_area():
+		if group.view.across():
+			top_y = maxf(top_y, members.end.y + GAP_BELOW_MENU)
+		else:
+			left = maxf(left, members.end.x + MARGIN)
+	return Rect2(left, top_y, maxf(right - left, 0.0), 0.0)
+
 func roster_across() -> bool:
-	return window_top(true) < window_top()
+	return group_rect().has_area() and group.view.across()
 
 func shown_map() -> Rect2:
 	return map_corner if minimap.visible and top.visible else Rect2()

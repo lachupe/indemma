@@ -40,7 +40,7 @@ var figures: String = ""
 var estimated: bool = false
 ## A mark across the trough at this share of the pool, or -1 for none: the wimpy threshold on
 ## hit points (UnitFrame.set_wimpy(), from MMapper.Char.Stat or .Score through
-## CharVitals.wimpy()). Below it the fill turns to the warning colour.
+## CharVitals.wimpy()).
 var marker: float = -1.0
 ## The marker can be dragged (the hero's wimpy line; the user, 2026-10-15): a press anywhere on the bar takes it
 ## there (FEAT.512: a click sets the level under the pointer; grabs()); while held it follows
@@ -60,12 +60,20 @@ var ghost_until: float = 0.0
 const GRAB: float = 6.0
 ## How long an unconfirmed asked value is shown faintly.
 const GHOST_SECONDS: float = 5.0
-## MUME's word says the pool is nearly gone ("bad", "awful"): the fill turns to danger.
+enum Tier { NONE, GOOD, HURT, WOUNDED, DANGER, DYING }
+const TIER_OF_WORD: Dictionary[String, Tier] = {
+	"healthy": Tier.GOOD, "fine": Tier.GOOD, "hurt": Tier.HURT, "wounded": Tier.WOUNDED,
+	"bad": Tier.DANGER, "awful": Tier.DANGER, "dying": Tier.DYING}
+const TIER_INKS: Dictionary[Tier, StringName] = {
+	Tier.GOOD: &"good", Tier.HURT: &"partial", Tier.WOUNDED: &"warning", Tier.DANGER: &"danger"}
+const PULSE_SECONDS: float = 0.7
+const PULSE_DEPTH: float = 0.35
+var tier: Tier = Tier.NONE
+var levels: bool = false
 var danger: bool = false
-## Dying, or at no hit points at all: the bar turns black, with a red edge so that it still reads as
-## a bar, and its text is drawn light. It lasts a moment: a dead character comes back in the Halls
-## of Mandos at "awful", and the bar simply follows the vitals back to red.
 var dying: bool = false
+var pulse: float = 0.0
+var _pulse_tween: Tween = null
 ## False for the thin bars of a group member's compact frame (GroupFrames), too low for type.
 var show_text: bool = true
 ## The palette token the fill is drawn in (HUD v1): when set it wins over `fill`, and follows a palette change.
@@ -107,8 +115,14 @@ func repaint() -> void:
 	queue_redraw()
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_VISIBILITY_CHANGED and not is_visible_in_tree():
-		cancel_drag()
+	if what == NOTIFICATION_VISIBILITY_CHANGED:
+		if not is_visible_in_tree():
+			cancel_drag()
+		sync_pulse()
+	elif what == NOTIFICATION_ENTER_TREE:
+		sync_pulse()
+	elif what == NOTIFICATION_EXIT_TREE:
+		stop_pulse()
 
 ## `fraction` is the pool's fill, 0..1, or negative when unknown; `figures_text` is "94/120" or "";
 ## `is_estimate` is true when the fill comes from the word alone.
@@ -227,15 +241,41 @@ func cancel_drag() -> void:
 func dragging_words() -> String:
 	return str(drag_text.call(dragging)) if drag_text.is_valid() else "%d%%" % roundi(dragging * 100.0)
 
-func set_danger(on: bool) -> void:
-	if on != danger:
-		danger = on
+func grade(said: String, current: float) -> void:
+	var now: Tier = Tier.NONE
+	if known:
+		var key: String = said.to_lower()
+		if key == "dying" or current <= 0.0:
+			now = Tier.DYING
+		elif TIER_OF_WORD.has(key):
+			now = TIER_OF_WORD[key]
+	if now == tier:
+		return
+	tier = now
+	danger = tier == Tier.DANGER
+	dying = tier == Tier.DYING
+	sync_pulse()
+	queue_redraw()
+
+func sync_pulse() -> void:
+	if levels and tier == Tier.DANGER and is_visible_in_tree():
+		if _pulse_tween == null:
+			_pulse_tween = create_tween().set_loops()
+			_pulse_tween.tween_method(set_pulse, 0.0, 1.0, PULSE_SECONDS).set_trans(Tween.TRANS_SINE)
+			_pulse_tween.tween_method(set_pulse, 1.0, 0.0, PULSE_SECONDS).set_trans(Tween.TRANS_SINE)
+	elif _pulse_tween != null:
+		stop_pulse()
 		queue_redraw()
 
-func set_dying(on: bool) -> void:
-	if on != dying:
-		dying = on
-		queue_redraw()
+func stop_pulse() -> void:
+	if _pulse_tween != null:
+		_pulse_tween.kill()
+		_pulse_tween = null
+	pulse = 0.0
+
+func set_pulse(value: float) -> void:
+	pulse = value
+	queue_redraw()
 
 ## Its frame's work, named in the long-frame log (FrameBudget.begin()).
 func _process(delta: float) -> void:
@@ -252,13 +292,17 @@ func process_frame_work(delta: float) -> void:
 	set_process(level != target or ghost >= 0.0)
 	queue_redraw()
 
-## The colour the fill is drawn in now.
+static func shade(ink: Color, level_tier: Tier, beat: float) -> Color:
+	return ink.darkened(PULSE_DEPTH * beat) if level_tier == Tier.DANGER else ink
+
 func fill_colour() -> Color:
-	if dying:
+	if tier == Tier.DYING:
 		return DYING_FILL
+	if levels and TIER_INKS.has(tier):
+		return shade(HudStyle.ink(self, TIER_INKS[tier]), tier, pulse)
 	if danger:
 		return HudStyle.ink(self, &"danger").darkened(0.2)
-	if marker >= 0.0 and level < marker:
+	if not levels and marker >= 0.0 and level < marker:
 		return HudStyle.ink(self, &"warning").darkened(0.3)
 	return HudStyle.ink(self, fill_token) if not fill_token.is_empty() else fill
 
