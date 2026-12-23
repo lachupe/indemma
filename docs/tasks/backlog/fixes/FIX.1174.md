@@ -129,3 +129,7 @@ decided by the words: 'the WALLS around the pony inn are the walls of the INNER 
 The pictures the verifier passed it on (kept, FIX.791):
 - <keep>/finds/after-pictures/FIX.1174/3f9a47e73e7d22279fe42bb3df1ceb8c57f574258a8321ce2d1942a65f298c97-2026-12-22-117078-player.png
 - <keep>/finds/after-pictures/FIX.1174/721122203c484bbca002612bfcda3073cddb38bf5c52f2510b26e199efc1fb1e-2026-12-22-117078-overview.png
+
+## Decision 2026-12-23
+
+The user was asked "Should the Bree guard tower's uncovered outer walls show from the street?" (show them / hide them) and answered 2026-12-23: "Show them" (FIX.1556). FIX.1174's rule stays for interior walls and for walls the model covers; outer walls of a miniature that its model does not cover show from outside, as FIX.1273 asked.
