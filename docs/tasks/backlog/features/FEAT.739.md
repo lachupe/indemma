@@ -21,7 +21,7 @@ assignment: {"session": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "name": "House k
 ## Goal and scope
 
 Request: the user, 2026-12-23: "Bree city walls may be improved in visuals btw"; "Start with A on the hedge, i guess"; "2 yes!" to a hedge about 5 m high with an open gap at the bridge; "3 Yes" to a stone wall at the east gate and a timber wall at the west gate; "Ok, bree does NOT have to be fully straight - keep it more irregular."; "the bridge goes south, over the dyke, but the dyke should go around the city"; on moving the road rooms: "Whatever you as as useful!"
-Outcome: a closed dry dike 3.6 m deep round Bree, the great hedge on its inner lip, stone wall at the east gate, timber wall at the west gate. Road rooms 117070, 117067, 117065, 117066 half a cell wide and the bridge 117068 one and a half (variant C). No other town changes.
+Outcome: a closed dry dike 3.6 m deep round Bree, the great hedge on its inner lip, stone wall at the east gate, timber wall at the west gate. Road rooms 117070, 117067, 117065, 117066 half a cell wide and the bridge 117068 moved half a cell east, one cell wide (variant C). No other town changes.
 Constraints: no exit and no portal changes; the stone wall keeps its length; hidden ways stay hidden; hand moves only through tools/place_by_hand.py.
 
 Fact and owner: no new fact; the dike's line is stated in data/overlays/layout_hand.json `earthworks`, dug by bake/side_pieces/frame_earthworks.py
@@ -46,10 +46,10 @@ House kit chose variant C (the measured table in the review folder's bree-line.m
 
 Updated: 2026-12-23
 Commit: branch feat/bree-outer-line-1223
-Implemented: hedge, walls, gates, the ring; variant C in work
-Validation: none yet on variant C
-Next action: apply bree-road-line and close the dike
-Blockers / unverified: no bake yet
+Implemented: hedge, walls, gates; variant C applied with the bridge 117068 one cell wide at x 248.0 to 249.0 (its 7 m deck runs through the room's middle and meets both roads half); a side half over the dike is the dike's; the gate's stone slabs; leaves on the hedge's cut ends
+Validation: 3a34a3a9d5: town hedge, gate, city ring, earthworks, side, overlay and all layout Python suites pass; offline lay of 1179 frames differs in space:bree only, no failure there; dike 3.6 m on the whole ring but the west road's causeway
+Next action: pictures of the ring with ring_view.gd, the gate, the bake
+Blockers / unverified: no bake yet; no picture of the new bridge, slabs and cut ends; nobody has walked the bridge in the game
 
 ## The dyke rings the whole city
 
