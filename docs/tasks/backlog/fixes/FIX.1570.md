@@ -2,7 +2,7 @@
 id: "FIX.1570"
 kind: "fix"
 status: "open"
-priority: "P2"
+priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Found, 2026-12-23
+
+Found by FEAT.626: with 'SHADER ERROR: Redefinition of base' and 'Shader compilation failed' for world_terrain_sampled.gdshader and world_terrain_sampled_lit.gdshader in the log, tests/shader_compile_smoke.gd printed ok, exit 0, on Forward+, Mobile and Compatibility. In the Forward+ log the errors come before the test's first own line: the shaders are compiled while the scripts load, before run() calls OS.add_logger, and asking for the RID later does not compile again. tests/run_all.sh has no search for these lines either. Wanted: a broken shader fails the smoke on every renderer and headless, whenever it was first loaded; proof with a deliberately broken include of a preloaded shader. The logs of feat/bree-ground-716 and of the current atlas branch were searched: no such line.
