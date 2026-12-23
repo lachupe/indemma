@@ -5,12 +5,17 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 verification: {"test": "long_frames_smoke passes: no room the window held and went on wanting is built again"}
 topic_plan: "self"
 fast_check: "long_frames_smoke"
 deep_check: "tools/quick_gate.sh --landing with long_frames_smoke added"
 requests: ["FEAT.718"]
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing"]
+stage: "in-progress"
+branch: "fix/1498-rebuilt-rooms-1223"
+worktree: "mume3d-bf-walk"
+assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-walk", "branch": "fix/1498-rebuilt-rooms-1223", "started": "2026-12-23T19:07:38Z"}
 ---
 
 # FIX.1498 — A room the window still wants is built again while walking (long_frames_smoke red)
