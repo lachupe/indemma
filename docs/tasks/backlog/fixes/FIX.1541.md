@@ -11,12 +11,13 @@ worker_size: "small"
 topic_plan: "self"
 fast_check: "python3 -m unittest tests.test_ground_owners tests.test_land_inputs"
 deep_check: "drawn_ground_smoke on the world of the next bake"
-stage: "in-progress"
-branch: "fix/1541-land-under-place-models-1223"
-worktree: "tests-role-0992ac"
-assignment: {"session": "819225f0-1274-4b78-b599-2859edf6bafd", "name": "Tests role: wrap up and land", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "tests-role-0992ac", "branch": "fix/1541-land-under-place-models-1223", "started": "2026-12-23T11:07:20Z"}
-implementers: ["819225f0-1274-4b78-b599-2859edf6bafd", "Tests role: wrap up and land"]
 review: {"reviewer": "indemma-reviewer ae7316d081d062ffb", "model": "claude-opus-5-6", "day": "2026-12-23", "sha": "5b6f7efd7d", "verdict": "land", "check": ["test_ground_owners.py", "drawn_ground_smoke"], "remaining": "drawn_ground_smoke must be green on the world of the next bake; the reviewer did not see its result", "source": "side-session note fix1541-review-1223.md (report of the review agent)", "topic": {}, "recorded_by": "819225f0-1274-4b78-b599-2859edf6bafd"}
+implementers: ["819225f0-1274-4b78-b599-2859edf6bafd", "Tests role: wrap up and land"]
+stage: "handed-over"
+branch: "fix/1541-land-under-place-models-1223@cdb2cb0ed243"
+worktree: "tests-role-0992ac"
+stage_note: "gate PASSED 12-23 23:13, handover check ok; for merge/next-bake-1224; drawn_ground_smoke must be green on the baked world"
+assignment: {"session": "819225f0-1274-4b78-b599-2859edf6bafd", "name": "Tests role: wrap up and land", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "tests-role-0992ac", "branch": "fix/1541-land-under-place-models-1223@cdb2cb0ed243", "started": "2026-12-23T22:17:13Z"}
 ---
 
 # FIX.1541 — The land is cut under a room that a tree or tower model hides: nothing is drawn there (22618, the big oak)
