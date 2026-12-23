@@ -13,6 +13,7 @@ deep_check: "one picture for the user"
 implementers: ["Mapedits", "f2e52c7c-4b4f-5760-984a-1531eee40cce"]
 requests: ["MAPEDIT.1257"]
 landed: "00fee9da0fae 2026-12-22"
+stage: "live"
 ---
 
 # FIX.1379 — The light the player carries is too weak under rock
