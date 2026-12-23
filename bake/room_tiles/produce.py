@@ -132,11 +132,29 @@ def kept_stamps(store, code, data, rooms=None):
     return out
 
 
-def put_chunk(store, rooms, code, seen, data, transaction=None):
+def numbers_row(room, held, code, data):
+    def shown(entry):
+        row = {"digest": str(entry["digest"]), "raw": bytes(entry["raw"]).hex(),
+               "asks": [[int(a[0]), bool(a[1]), str(a[2]), str(a[3]), str(a[4])] for a in entry["asks"]]}
+        if "relief" in entry:
+            relief = entry["relief"]
+            row["relief"] = {"columns": int(relief["columns"]), "heights": bytes(relief["heights"]).hex(), "shades": bytes(relief["shades"]).hex()}
+        return row
+    row = shown(held)
+    row["others"] = [shown(other) for other in held["others"]]
+    row.update({"code": code, "data": data, "frame": room["frame"], "storey": int(room["storey"]), "cell": [int(c) for c in room["cell"]]})
+    return row
+
+
+def put_chunk(store, rooms, code, seen, data, transaction=None, numbers_seen=None):
     produced = 0
     with (store.tx() if transaction is None else nullcontext(transaction)) as tx:
         for room in rooms:
             inputs = sources(tx, room)
+            if "numbers" in room:
+                tx.put(kinds.NUMBERS, room["id"], numbers_row(room, room["numbers"], code, data), STEP)
+                if numbers_seen is not None:
+                    numbers_seen.add(room["id"])
             for family, made in sorted(room["families"].items()):
                 key = "%s|%s" % (room["id"], family)
                 seen.add(key)
@@ -150,18 +168,22 @@ def put_chunk(store, rooms, code, seen, data, transaction=None):
     return produced
 
 
-def take_chunks(store, folder, code, seen, data, transaction=None):
+def take_chunks(store, folder, code, seen, data, transaction=None, numbers_seen=None):
     produced = 0
     for path in sorted(glob.glob(os.path.join(folder, "shard_*.emit"))):
         with open(path, "rb") as handle:
             rooms = game_file.decode(handle.read())
-        produced += put_chunk(store, rooms, code, seen, data, transaction)
+        produced += put_chunk(store, rooms, code, seen, data, transaction, numbers_seen)
         os.remove(path)
     return produced
 
 
-def sweep(store, seen, rooms=None, transaction=None):
+def sweep(store, seen, rooms=None, transaction=None, numbers_seen=None):
     with (store.tx() if transaction is None else nullcontext(transaction)) as tx:
+        if numbers_seen is not None:
+            for name in tx.keys(kinds.NUMBERS) if rooms is None else sorted(rooms):
+                if name not in numbers_seen and tx.get(kinds.NUMBERS, name) is not None:
+                    tx.remove(kinds.NUMBERS, name, STEP)
         keys = tx.keys(kinds.IN) if rooms is None else family_keys(rooms)
         gone = [key for key in keys if key not in seen and (rooms is None or tx.get_bytes(kinds.IN, key) is not None)]
         for key in gone:
@@ -202,7 +224,7 @@ def run(world, map_path, shards, store, say=print):
         return 0
     if scope is not None:
         shards = min(shards, (len(scope) + 255) // 256)
-    seen, produced = set(), 0
+    seen, produced, numbers_seen = set(), 0, set()
     with paths.handover(STEP) as folder:
         stamps = os.path.join(folder, "stamps.var")
         kept = kept_stamps(store, code, data, scope)
@@ -217,7 +239,7 @@ def run(world, map_path, shards, store, say=print):
                                                  stdout=log, stderr=subprocess.STDOUT), log))
         while any(run.poll() is None for _, run, _ in runs):
             if scope is None:
-                produced += take_chunks(store, folder, code, seen, data)
+                produced += take_chunks(store, folder, code, seen, data, None, numbers_seen)
             time.sleep(POLL_S)
         failed, dial = [], set()
         for shard, run, log in runs:
@@ -225,7 +247,10 @@ def run(world, map_path, shards, store, say=print):
             with open(log.name, encoding="utf-8", errors="replace") as handle:
                 lines = handle.read().splitlines()
             said = [line for line in lines if line.startswith("room_tiles: ")]
-            say(said[-1] if said else "room_tiles: shard %d said nothing" % shard)
+            if not said:
+                say("room_tiles: shard %d said nothing" % shard)
+            for line in said[-2:]:
+                say(line)
             dial_path = os.path.join(folder, "shard_%d.dial" % shard)
             if run.returncode != 0 or not os.path.exists(dial_path):
                 failed.append("shard %d exited %d:\n  %s" % (shard, run.returncode, "\n  ".join(lines[-25:])))
@@ -245,14 +270,14 @@ def run(world, map_path, shards, store, say=print):
         parts_now = read_parts if scope is None else sorted(set(held_parts) | set(read_parts))
         keyed_table.hand(parts_now)
         with store.tx() as tx:
-            produced += take_chunks(store, folder, code, seen, data, tx)
-            gone = sweep(store, seen, scope, tx)
+            produced += take_chunks(store, folder, code, seen, data, tx, numbers_seen)
+            gone = sweep(store, seen, scope, tx, numbers_seen)
             tx.put(kinds.FILE, "code", stamp, STEP)
             tx.put(kinds.FILE, "dial", dial.pop(), STEP)
             tx.put(kinds.FILE, "parts", parts_now, STEP)
             finish(tx, STEP, signature, seq, scope is None)
-    say("room tiles: %d room families seen, %d produced, %d gone, in %.0f s (%d shards, %d stamps kept)" % (
-        len(seen), produced, len(gone), time.time() - began, shards, len(kept)))
+    say("room tiles: %d room families seen, %d produced, %d gone, %d floor numbers kept, in %.0f s (%d shards, %d stamps kept)" % (
+        len(seen), produced, len(gone), len(numbers_seen), time.time() - began, shards, len(kept)))
     return produced
 
 

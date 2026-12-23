@@ -22,12 +22,16 @@ func sees_room(map: MapCatalogue, id: String) -> bool:
 	asks["%d|%s" % [SEES, id]] = [SEES, answer, "", id, ""]
 	return answer
 
-func take() -> Array:
+func peek() -> Array:
 	var keys: Array = asks.keys()
 	keys.sort()
 	var out: Array = []
 	for key: String in keys:
 		out.append(asks[key])
+	return out
+
+func take() -> Array:
+	var out: Array = peek()
 	asks.clear()
 	return out
 

@@ -50,6 +50,10 @@ func run() -> void:
 	var knowledge := RecordingKnowledge.new()
 	var seen: int = 0
 	var made: int = 0
+	var pictured: int = 0
+	var asking: int = 0
+	var shifting: int = 0
+	var extra: int = 0
 	for k: int in range(int(parts[0]), ids.size(), int(parts[1])):
 		reads.clear()
 		var room: Dictionary = RoomEmit.entry(catalogue, world.overlay, str(ids[k]), knowledge, stored)
@@ -58,11 +62,19 @@ func run() -> void:
 		room["key"] = OverlayKeys.stable_key(catalogue, str(ids[k]))
 		room["reads"] = reads.keys()
 		made += RoomEmit.produced(room)
+		if room.has("numbers"):
+			var numbers: Dictionary = room["numbers"]
+			pictured += 1
+			asking += 1 if not (numbers["asks"] as Array).is_empty() else 0
+			shifting += 1 if not (numbers["others"] as Array).is_empty() else 0
+			extra += (numbers["others"] as Array).size()
 		chunk.append(room)
 		seen += 1
 		if chunk.size() >= CHUNK:
 			flush()
 	flush()
+	print("room_tiles: floor numbers: %d rooms need a picture, %d of them ask the player's knowledge, %d change their numbers under another single answer, %d extra pictures (single answers, a lower bound), shard %s" % [
+		pictured, asking, shifting, extra, "/".join(parts)])
 	var dial := FileAccess.open(out.path_join("shard_%s.dial" % shard), FileAccess.WRITE)
 	dial.store_string(RoomTileKeys.dial_digest(catalogue))
 	dial.close()

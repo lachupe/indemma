@@ -198,7 +198,7 @@ from the cold proof of their split on 12-13; steps ported off Godot on 12-13 fro
 | 8y | verify of the pieces | Python | not timed | 3r's rooms, 8w's and 8x's files, 5's, 7's, 7c's and 7k's; store baked layout, `baked_export` | verdict pieces |
 | 8g | far rasters | Godot (`bake/steps/far_rasters.gd`) | 4 s; 170 s with a cold Godot start | world files; store baked layout | store `far_rasters.layer`, `.meta` |
 | 8f | far levels | Python + Godot (`bake/steps/far_tiles.gd`) | 368-1055 s | world files; store layout, land tiles, rasters | `far_levels.0-3.bin` **E**; tile kinds |
-| 8t | room tiles produced | Godot shards (`bake/room_tiles/produce.gd`) | 177 s | world files, 8's `overlay.var` (the props in it), 8x, 3r, 8w, features | store `room_tiles.in`, `.ground`, `.trees`, `.file` |
+| 8t | room tiles produced | Godot shards (`bake/room_tiles/produce.gd`) | 177 s | world files, 8's `overlay.var` (the props in it), 8x, 3r, 8w, features | store `room_tiles.in`, `.ground`, `.trees`, `.floor_numbers`, `.file` |
 | 8tp | room tiles packed | Python | 38 s | store room tile kinds | store `room_tiles.tile`, `.tile_of` |
 | 8te | room tiles export | Python | 1 s | store room tile kinds | `room_tiles.bin` **E** |
 | 9 | manifest | Python | 7 s | every release file | `manifest.json` **E** |
@@ -502,6 +502,11 @@ Which step writes a world file: `recipe.world_file()` (step 5, or the step `TAIL
 - **8t** (`bake/room_tiles/produce.py`): headless Godot shards run the game's own producers (`RoomFloor`, `GroundProducer`,
   `DressingSite`) over the baked world and hand each room's ground and trees back as Variant bytes, in chunks. Only rooms
   whose stamp differs from their `room_tiles.in` piece are produced (`kept_stamps()`, `:23`).
+- **8t floor numbers** (`room_tiles.floor_numbers`, one row per room): for each drawn land room whose floor needs a picture
+  (road, border, shore or relief), the numbers `FloorNumbers` (`src/shared/rooms/floor_numbers.gd`) takes from the floor
+  record, their SHA-256 digest (the game computes it by the same code), the relief mesh heights, the ground's own asks of the
+  player's knowledge, and one more entry per single other answer that changes the numbers. No step reads the kind yet: `8u`
+  reads it next (rule 1.5 of [the rules of the bake](../contracts/bake-rules.md) lists the gap).
 - **8tp** (`bake/room_tiles/packed.py`): packs only the tiles that hold a changed room.
 - **8te** (`bake/room_tiles/export.py`): `room_tiles.bin`, written only when the pieces' digest changed.
 - **Traps**: 8t reads the props only inside 8's `overlay.var` (no bridge). It is to become Python (FEAT.586, rule 1.6 of

@@ -10,6 +10,7 @@ static func entry(catalogue: MapCatalogue, overlay: MapOverlay, id: String, know
 	knowledge.take()
 	var own: PackedByteArray = RoomTileKeys.overlay_digest(catalogue, overlay, id)
 	var ground: RoomFloor = RoomFloor.of(catalogue, overlay, id, knowledge)
+	var ground_asks: Array = knowledge.peek()
 	var families: Dictionary = {}
 	var plan: Dictionary = prop_plan(catalogue, overlay, id, ground)
 	if not plan.is_empty():
@@ -35,8 +36,29 @@ static func entry(catalogue: MapCatalogue, overlay: MapOverlay, id: String, know
 		return {}
 	var layout: MapLayout = catalogue.layout
 	var cell: Vector3i = layout.cell_of(id)
-	return {"id": id, "frame": String(layout.frame_of(id)), "storey": layout.storey_of(id), "cell": [cell.x, cell.y],
+	var made: Dictionary = {"id": id, "frame": String(layout.frame_of(id)), "storey": layout.storey_of(id), "cell": [cell.x, cell.y],
 		"asks": knowledge.take(), "overlay": own, "families": families}
+	var held: Dictionary = floor_numbers(catalogue, overlay, id, ground, ground_asks)
+	if not held.is_empty():
+		made["numbers"] = held
+	return made
+
+static func floor_numbers(catalogue: MapCatalogue, overlay: MapOverlay, id: String, ground: RoomFloor, ground_asks: Array) -> Dictionary:
+	var held: Dictionary = FloorNumbers.entry(ground)
+	if held.is_empty():
+		return {}
+	held["asks"] = ground_asks
+	var others: Array = []
+	var told: Dictionary = {held["digest"]: true}
+	for ask: Array in ground_asks:
+		var other: Dictionary = FloorNumbers.entry(RoomFloor.of(catalogue, overlay, id, FlippedKnowledge.of(ask)))
+		if other.is_empty() or told.has(other["digest"]):
+			continue
+		told[other["digest"]] = true
+		other["asks"] = [ask]
+		others.append(other)
+	held["others"] = others
+	return held
 
 static func dressing_family(catalogue: MapCatalogue, overlay: MapOverlay, id: String, _knowledge: RecordingKnowledge, ground: RoomFloor,
 		own: PackedByteArray, stored_stamp: String, kit_light: bool) -> Dictionary:
