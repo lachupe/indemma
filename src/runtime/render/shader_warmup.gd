@@ -75,8 +75,6 @@ const WALK: String = "user://warm_walk.json"
 ## Where the stage stands: far under and far beside everything a window draws, so that no camera of the game sees it
 ## and the rooms are not in its sun's shadow passes.
 const STAGE_AT := Vector3(-90000.0, -3000.0, -90000.0)
-## How long the load is held for the set, and the first view for its rooms, at the most (ms): past it the rest
-## compiles when first seen, as without the pass.
 const SET_CAP_MS: int = 300000
 const VIEW_CAP_MS: int = 120000
 ## A pass is cold (cold_by()) where no stamp of a pass gone through exists for this device (a first start, a new
@@ -302,6 +300,8 @@ var _materials: Dictionary[String, Material] = {}
 var _held: Array[Resource] = []
 var _meshes: Dictionary[String, Mesh] = {}
 var _started_ms: int = 0
+var _moved_ms: int = 0
+var _moved_mark: Vector2i = Vector2i.ZERO
 var _made: int = 0
 var _pipelines0: int = 0
 var _last_usec: int = 0
@@ -1312,9 +1312,15 @@ func process_frame_work(_delta: float) -> void:
 		_mask()
 		worst_script_usec = maxi(worst_script_usec, Time.get_ticks_usec() - began)
 
+func stalled(now: int, mark: Vector2i) -> bool:
+	if mark != _moved_mark or _moved_ms < _started_ms:
+		_moved_mark = mark
+		_moved_ms = now
+	return now - _moved_ms > SET_CAP_MS
+
 func _advance(frame_ms: float) -> void:
 	var now: int = Time.get_ticks_msec()
-	if not set_done and now - _started_ms > SET_CAP_MS:
+	if not set_done and stalled(now, Vector2i(shown, pipelines_all())):
 		capped = true
 		_kick.clear()
 		_queue.clear()

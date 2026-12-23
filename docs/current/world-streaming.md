@@ -426,7 +426,7 @@ Share just the relevant diagnostic lines, since other parts of a player log may 
   formats) are drawn kinds like the rest and compile before entry (ADR 0419).
 - The pass is a stage of the start record (`StartLadder`, docs/renderer-choice.md, "The start ladder"): a start that
   died in it is tried once more, then on safer graphics, always with the warm-up on.
-- Caps: the load is held at most `SET_CAP_MS` = 300 s and the first view `VIEW_CAP_MS` = 120 s. A pass is cold with no
+- Caps: the load is let go only when no kind was shown and no pipeline asked for `SET_CAP_MS` = 300 s (`stalled()`), however long the whole pass takes (ADR 0536); the first view is held at most `VIEW_CAP_MS` = 120 s. A pass is cold with no
   stamp for its device or where the shader cache gained a file during the set; a pipeline's time is no verdict.
 - Compiles in play (`render.play_compiles`): `ShaderWarmup.count_play()` and `WarmPlayCount` start when the first view
   is shown and read the engine's counters every frame. They start with the warm-up skipped too (`--warm-up=off`, the

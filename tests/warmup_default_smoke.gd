@@ -168,6 +168,13 @@ func verdict() -> void:
 	warmup.out_of_sight_frames = 140
 	check(warmup.verdict_words().contains("140 of 150 frames a second long: the window was out of sight"),
 		"one held to a frame a second says the window was out of sight: %s" % warmup.verdict_words())
+	var cap: int = ShaderWarmup.SET_CAP_MS
+	var held := true
+	for step: int in 8:
+		held = held and not warmup.stalled((step + 1) * (cap - 1), Vector2i(step, 0))
+	check(held, "a pass that keeps moving is never cut off, however long it takes")
+	check(not warmup.stalled(8 * (cap - 1) + cap, Vector2i(7, 0)) and warmup.stalled(8 * (cap - 1) + cap + 1, Vector2i(7, 0)),
+		"one that stands still is let go after the cap")
 	warmup.cold = false
 	check(warmup.verdict_words() == "from the caches", "and a warm one is from the caches whatever its frames")
 	warmup.free()
