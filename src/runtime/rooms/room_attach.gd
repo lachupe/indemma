@@ -117,38 +117,38 @@ static func warm_drawn() -> Array[Dictionary]:
 
 static func ground(view: MapRoomView, sink: RoomSink, plans: RoomPlans) -> void:
 	var ground_batches: Array[Dictionary] = sink.of_part(RoomSink.GROUND)
-	var site := frontage(view, view.catalogue_of()) if not ground_batches.is_empty() else {}
+	if ground_batches.is_empty():
+		return
+	var batch: Dictionary = ground_batches[0]
+	var record: Dictionary = batch["record"]
+	var site := frontage(view, view.catalogue_of())
 	var yard := view.terrain == "FIELD" and not site.is_empty()
-	for k: int in ground_batches.size():
-		var batch: Dictionary = ground_batches[k]
-		var record: Dictionary = batch["record"]
-		var params := TypedRead.dict(record, "params")
-		if batch["key"] == GroundProducer.LAND and not site.is_empty():
-			params = params.merged(site)
-		var transform: Transform3D = record.get("transform", Transform3D.IDENTITY)
-		var undrawn: bool = bool(record.get("hidden", false)) or view.has_meta(CaveRoomField.META)
-		if k == 0:
-			view.floor_inputs = params.duplicate()
-			view.floor_laid = true
-			view.floor_undrawn = undrawn
-			view.floor_transform = transform
-		var relief: bool = bool(record.get("relief", false))
-		if undrawn and not relief:
-			continue
-		var mesh: ArrayMesh = sink.floors[k] if k < sink.floors.size() else ground_mesh(batch, plans)
-		if relief:
-			view.set_meta("floor_mesh", mesh)
-		if undrawn:
-			continue
-		var node := MeshInstance3D.new()
-		node.name = GROUND_NODE
-		node.transform = transform
-		node.mesh = mesh
-		node.material_override = ground_material(view.catalogue_of(), params, yard)
-		DrawReach.none(node)
-		for told: Signal in [node.visibility_changed, node.tree_entered, node.tree_exited]:
-			told.connect(view.floor_changed.emit)
-		RoomGroundFrame.ground_node(view).add_child(node)
+	var params := TypedRead.dict(record, "params")
+	if batch["key"] == GroundProducer.LAND and not site.is_empty():
+		params = params.merged(site)
+	var transform: Transform3D = record.get("transform", Transform3D.IDENTITY)
+	var undrawn: bool = bool(record.get("hidden", false)) or view.has_meta(CaveRoomField.META)
+	view.floor_inputs = params.duplicate()
+	view.floor_laid = true
+	view.floor_undrawn = undrawn
+	view.floor_transform = transform
+	var relief: bool = bool(record.get("relief", false))
+	if undrawn and not relief:
+		return
+	var mesh: ArrayMesh = sink.floors[0] if not sink.floors.is_empty() else ground_mesh(batch, plans)
+	if relief:
+		view.set_meta("floor_mesh", mesh)
+	if undrawn:
+		return
+	var node := MeshInstance3D.new()
+	node.name = GROUND_NODE
+	node.transform = transform
+	node.mesh = mesh
+	node.material_override = ground_material(view.catalogue_of(), params, yard)
+	DrawReach.none(node)
+	for told: Signal in [node.visibility_changed, node.tree_entered, node.tree_exited]:
+		told.connect(view.floor_changed.emit)
+	RoomGroundFrame.ground_node(view).add_child(node)
 
 static func floor_material(view: MapRoomView) -> ShaderMaterial:
 	var surface: MeshInstance3D = view.get_node_or_null("Ground/" + GROUND_NODE) as MeshInstance3D

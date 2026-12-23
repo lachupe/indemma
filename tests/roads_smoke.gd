@@ -54,7 +54,7 @@ static func floor_of(view: MapRoomView) -> ShaderMaterial:
 	for child: Node in RoomGroundFrame.ground_node(view).get_children():
 		if str(child.name).begins_with("TerrainSurface") and child is MeshInstance3D:
 			return (child as MeshInstance3D).material_override as ShaderMaterial
-	return RoomAttach.ground_material(null, view.floor_inputs) if view.floor_undrawn else null
+	return null
 
 static func drawn_end(layout: MapLayout, view: MapRoomView, side: int) -> Dictionary:
 	var material: ShaderMaterial = floor_of(view)
