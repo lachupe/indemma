@@ -6,6 +6,8 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-23 — A landing package that finds no Godot slot or memory says so instead of "tests failed", keeps every branch and its bake, and holds the landing queue until there is room.
+
 ## 2026-12-23 — The room card names a missing thing that stands on the same side as a drawn one, and its Drawn and Missing lines follow the world as it is baked now.
 
 ## 2026-12-23 — Every shader the game draws, houses included, is compiled before you enter, a first start compiles only the terrain lighting you chose, and a release fails its check when one of our shaders is not precompiled.
@@ -295,5 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-22 — Giant Pile of Garbage stands right beside the Labour Yard in the Hidden Orkish Outpost.
 
 ## 2026-12-22 — Mountain Stream above the Crack stands half a cell further north.
-
-## 2026-12-22 — The Animal Pen stands clear of the cliff edge, and the cave on the Broken Trail opens in the mountain wall to the north.
