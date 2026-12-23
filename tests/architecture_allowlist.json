@@ -329,7 +329,6 @@
 			"res://tests/free_travel_smoke.gd": 10,
 			"res://tests/friends_fight_smoke.gd": 8,
 			"res://tests/grip_hold_smoke.gd": 2,
-			"res://tests/ground_audit_smoke.gd": 1,
 			"res://tests/ground_build_smoke.gd": 23,
 			"res://tests/ground_jobs_stress_smoke.gd": 12,
 			"res://tests/ground_model_smoke.gd": 20,
