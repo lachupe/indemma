@@ -6,7 +6,7 @@ from __future__ import annotations
 import math
 
 from bake.layout.land_layout import EDGE_INSET, OFFSETS, RIM_INSET
-from bake.shared import grid, plate_rim
+from bake.shared import grid, meet, plate_rim
 from bake.shared import vec32 as v
 from bake.ways.ground_faces import FLAT, SAMPLE
 from bake.shared.ground_reach import side_toward
@@ -18,7 +18,6 @@ MODEL_INSET = 0.5
 FALL_ASIDE = CELL
 MOUTH_ASIDE = 5.0
 LEDGE_ROOM = 0.75
-MEET = 0.001
 SIDES = ("west", "north", "east", "south")
 WORLD = ""
 
@@ -131,19 +130,19 @@ def plate_head(laid, high, low, head):
     plate, other = rect(laid, high), rect(laid, low)
     plate_end, other_end = v.end(plate), v.end(other)
     if side == 0:
-        if abs(plate[0] - other_end[0]) > MEET:
+        if not meet.on_one_line(plate[0], other_end[0]):
             return head
         line = plate[0] * CELL
     elif side == 2:
-        if abs(plate_end[0] - other[0]) > MEET:
+        if not meet.on_one_line(plate_end[0], other[0]):
             return head
         line = plate_end[0] * CELL
     elif side == 1:
-        if abs(plate_end[1] - other[1]) > MEET:
+        if not meet.on_one_line(plate_end[1], other[1]):
             return head
         line = -plate_end[1] * CELL
     else:
-        if abs(plate[1] - other_end[1]) > MEET:
+        if not meet.on_one_line(plate[1], other_end[1]):
             return head
         line = -plate[1] * CELL
     at = (line, head[1], head[2]) if side in (0, 2) else (head[0], head[1], line)

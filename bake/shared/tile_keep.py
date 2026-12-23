@@ -20,18 +20,16 @@ def add_arguments(parser):
 
 
 def tile_keep_of(args):
-    """The surface's pieces ({"store": None}: the checkout's store) for surface_bake.build(), or None: a release surface of a real pass only
-    (a story pass solves no surface)."""
-    if not getattr(args, "tile_pieces", False) or args.surface != "release" or args.story_shifts_only:
+    """The surface's pieces ({"store": None}: the checkout's store) for surface_bake.build(), or None: a release surface only."""
+    if not getattr(args, "tile_pieces", False) or args.surface != "release":
         return None
     return {"store": None}
 
 
 def resume_of(args):
-    """The surface_resume.StoreKeep of the stamp and the solved surface, or None: a story pass (it stamps the floors alone and solves no
-    surface), a tier without tile pieces."""
+    """The surface_resume.StoreKeep of the stamp and the solved surface, or None: a tier without tile pieces."""
     from bake.shared.surface_resume import StoreKeep
-    return StoreKeep() if getattr(args, "tile_pieces", False) and not args.story_shifts_only else None
+    return StoreKeep() if getattr(args, "tile_pieces", False) else None
 
 
 def planes_keep_of(args):

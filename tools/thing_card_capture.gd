@@ -6,7 +6,7 @@ extends SceneTree
 # session gives, and clicked as the mouse clicks. Off screen only, in a virtual display, so nothing opens on the
 # desktop:
 #
-#   env -u DISPLAY -u WAYLAND_DISPLAY XDG_DATA_HOME=<scratch> xvfb-run -a -s "-screen 0 1920x1080x24" \
+#   env -u DISPLAY -u WAYLAND_DISPLAY XDG_DATA_HOME=<scratch> tools/xvfb.sh -s "-screen 0 1920x1080x24" \
 #       ./run.sh --display-driver x11 --rendering-method forward_plus --log-file <scratch>/capture.log \
 #       --script tools/thing_card_capture.gd -- --map=$(tools/store_paths.py map) --out=<folder> \
 #       [--room=117089] [--limit=900] [--mode=keepers|selected]

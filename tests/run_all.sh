@@ -324,7 +324,7 @@ export -f group
 work() { if [[ "$1" == @* ]]; then group "${1#@}"; else one "$1"; fi; }
 export -f work
 not_compiled=0
-if printf '%s\n' "${names[@]}" | grep -qx scripts_compile_smoke && (( ${#names[@]} > 1 )); then
+if grep -qx scripts_compile_smoke <(printf '%s\n' "${names[@]}") && (( ${#names[@]} > 1 )); then
   one scripts_compile_smoke
   left=()
   for name in "${names[@]}"; do [[ "$name" == scripts_compile_smoke ]] || left+=("$name"); done
