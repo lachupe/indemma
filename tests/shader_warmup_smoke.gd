@@ -637,7 +637,7 @@ func noted_starts(make: Callable, stamp: String, text: Array[String], wanted: in
 	again = make.call()
 	again.begin(true)
 	await verdict(again)
-	check(again.resumed and again._trusted.size() == wanted and not bool(again.progress()["cold"]), "a note that seals every kind: nothing is said to compile")
+	check(again.resumed and again.summary().contains("%d kinds not held for" % wanted) and not bool(again.progress()["cold"]), "a note that seals every kind: nothing is said to compile")
 	await run_through(again)
 	check(not again.cold and again.summary().contains("from the caches"), "and the line says from the caches: %s" % again.summary())
 	again.queue_free()
