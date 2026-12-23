@@ -131,7 +131,7 @@ def gate_needs(root: Path, sha: str) -> str:
 KNOWN: dict[tuple[str, str], dict] = {}
 
 
-def of_branch(root: Path, sha: str, branch: str = "", base: str = "origin/main") -> dict:
+def of_branch(root: Path, sha: str, base: str = "origin/main") -> dict:
     tip = git(root, "rev-parse", "--verify", "-q", f"{sha}^{{commit}}")
     key = (tip, git(root, "rev-parse", "--verify", "-q", base))
     if not tip:
@@ -169,9 +169,8 @@ def main(argv: list[str] | None = None) -> int:
     cut = window(datetime.datetime.now(datetime.timezone.utc))
     found = {}
     for ref in args.refs:
-        name = ref if ref != "HEAD" else git(ROOT, "rev-parse", "--abbrev-ref", "HEAD")
         sha = git(ROOT, "rev-parse", "--verify", "-q", ref) or git(ROOT, "rev-parse", "--verify", "-q", f"origin/{ref}")
-        found[ref] = {**of_branch(ROOT, sha or ref, name, args.base), "window": cut["label"]}
+        found[ref] = {**of_branch(ROOT, sha or ref, args.base), "window": cut["label"]}
     if args.json:
         print(json.dumps(found, indent=1))
         return 0

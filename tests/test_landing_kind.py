@@ -193,7 +193,7 @@ if __name__ == "__main__":
 
 class Unknown(unittest.TestCase):
     def test_a_branch_whose_diff_fails_is_unknown_not_docs_only(self):
-        found = landing_kind.of_branch(landing_kind.ROOT, "HEAD", "feat/x", base="origin/no-such-base-ever")
+        found = landing_kind.of_branch(landing_kind.ROOT, "HEAD", base="origin/no-such-base-ever")
         self.assertEqual(found["kind"], "")
         self.assertFalse(found["bake"])
         self.assertEqual(found["label"], "unknown")
