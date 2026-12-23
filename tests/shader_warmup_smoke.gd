@@ -432,7 +432,9 @@ func pass_spreads() -> void:
 		and log_text.contains("texture_mb=") and log_text.contains("buffer_mb=") and log_text.contains("video_mb=")
 		and log_text.contains("model_textures=") and log_text.contains("character_textures=") and log_text.contains("atlas=")
 		and log_text.contains("rss_mb=") and log_text.contains("available_mb="), "The shader log records settings and memory")
-	check(first_bind >= 0 and lines_logged[first_bind].contains("tex_declared=3 tex_used=2"),
+	var land_inputs := TypedRead.text({"forward_plus": "tex_declared=5 tex_used=4", "mobile": "tex_declared=5 tex_used=4",
+		"gl_compatibility": "tex_declared=3 tex_used=2"}, RenderPath.method())
+	check(first_bind >= 0 and lines_logged[first_bind].contains(land_inputs),
 		"The terrain bind reports texture inputs for this renderer")
 	var expected := TypedRead.int_of({"forward_plus": 15, "mobile": 16, "gl_compatibility": 13}, RenderPath.method())
 	check(log_text.contains("kind=%s tex_declared=%d tex_used=%d" % [sampled, expected, expected]),
