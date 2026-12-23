@@ -53,3 +53,7 @@ Blockers / unverified: <explicit, or none>
 ## Study 2026-12-23
 
 No wall is missing: ring:town/11543#0 is Tharbad's north gate tower, placed as role kit_door by stand_tower() (bake/side_pieces/city_ring.py:544) since 339abdcace; the wall meets it from both sides under 11541/11542/11544/11545 north, and the census judges one key at a time. Proposed cure, not built (with a later bake): the tower gets its own role kit_tower in every list that names kit_door (bake and side_dial.gd); test unchanged; only room 11543; wakes 7s and its readers. Full study: <storage>/topics/bake-house-workers/1563-study.md
+
+## Note 2026-12-23
+
+WIP pushed on fix/1563-lone-arch-1223: the decided rule turns 11543 green but 5 gate keys red (gate drawn 0.5 clear of its dwarven wall). Waiting for Bake's decision; numbers in <storage>/topics/bake-house-workers/1563-before-after.txt
