@@ -53,5 +53,11 @@ func bind(material: ShaderMaterial) -> void:
 	material.set_shader_parameter(SLOT_COLOURS, colours)
 	material.set_shader_parameter(FLAGS, flags)
 
+func wanted() -> bool:
+	for held: WeakRef in _users:
+		if held.get_ref() != null:
+			return true
+	return false
+
 func has_textures() -> bool:
 	return where != null or shade != null

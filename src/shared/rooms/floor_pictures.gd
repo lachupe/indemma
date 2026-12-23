@@ -10,6 +10,9 @@ var broken: bool = false
 var count: int = 0
 var warnings: int = 0
 var main_refusals: int = 0
+var opens: int = 0
+var unreadable_pictures: int = 0
+var _said: Dictionary[String, bool] = {}
 var _lock := Mutex.new()
 var _loaded: bool = false
 var _handle: FileAccess = null
@@ -41,21 +44,23 @@ func read(digest: String) -> FloorPictureData:
 	var row: int = _find(digest) if not broken else -1
 	var fields := PackedByteArray()
 	var blob := PackedByteArray()
+	var unreadable: String = ""
 	if row >= 0:
 		fields = _table.slice(row * _row_size, (row + 1) * _row_size)
 		var at: int = fields.decode_u32(_field("offset"))
 		var length: int = fields.decode_u32(_field("length"))
 		if fields.decode_u16(_field("flags")) != 0:
-			if at + length > _size or at < _header_end():
-				_warn("a picture past the end of the file")
+			if length == 0 or at + length > _size or at < _header_end():
+				unreadable = "a picture past the end of the file"
 			else:
 				_handle.seek(at)
 				blob = _handle.get_buffer(length)
 				if blob.size() != length:
-					blob = PackedByteArray()
-					_warn("a picture the file cannot give")
+					unreadable = "a picture the file cannot give"
+		if not unreadable.is_empty():
+			_say_bad(digest, unreadable)
 	_lock.unlock()
-	if row < 0:
+	if row < 0 or not unreadable.is_empty():
 		return null
 	return _unpack(digest, fields, blob)
 
@@ -82,8 +87,17 @@ func _warn(why: String) -> void:
 	warnings += 1
 	broken = true
 
+func _say_bad(digest: String, why: String) -> void:
+	if _said.has(digest):
+		return
+	_said[digest] = true
+	push_warning("FloorPictures: %s: %s; the floor %s is plain" % [path, why, digest.substr(0, 8)])
+	warnings += 1
+	unreadable_pictures += 1
+
 func _open() -> void:
 	_loaded = true
+	opens += 1
 	var parsed: Variant = JsonFile.read(LAYOUT)
 	if not parsed is Dictionary:
 		_warn("the layout %s is missing" % LAYOUT)
@@ -194,11 +208,11 @@ func _unpack(digest: String, fields: PackedByteArray, blob: PackedByteArray) -> 
 		if made.flags & flag != 0:
 			wanted += each
 	if blob.is_empty() or made.width <= 0 or made.height <= 0 or made.mips <= 0 or made.mips > full_chain(made.width, made.height):
-		_fault("a picture row that cannot be read")
+		_fault(digest, "a picture row that cannot be read")
 		return null
 	var raw: PackedByteArray = blob.decompress(wanted, FileAccess.COMPRESSION_ZSTD)
 	if raw.size() != wanted:
-		_fault("a picture that does not unpack to the size its row gives")
+		_fault(digest, "a picture that does not unpack to the size its row gives")
 		return null
 	var at: int = 0
 	if made.flags & FLAG_WHERE != 0:
@@ -208,9 +222,9 @@ func _unpack(digest: String, fields: PackedByteArray, blob: PackedByteArray) -> 
 		made.shade = _image_of(raw.slice(at, at + each), made.width, made.height, sizes)
 	return made
 
-func _fault(why: String) -> void:
+func _fault(digest: String, why: String) -> void:
 	_lock.lock()
-	_warn(why)
+	_say_bad(digest, why)
 	_lock.unlock()
 
 func _image_of(data: PackedByteArray, width: int, height: int, sizes: Array[Vector2i]) -> Image:

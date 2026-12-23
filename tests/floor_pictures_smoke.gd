@@ -110,7 +110,10 @@ func run() -> void:
 	broken_files(specs)
 	sharing()
 	two_threads(pictures, specs)
-	the_job(path)
+	the_job()
+	late_pictures()
+	numbers_cost()
+	one_bad_picture()
 	print("floor_pictures_smoke: " + ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
 
@@ -203,35 +206,62 @@ func broken_files(specs: Array[Dictionary]) -> void:
 	check(read_on_worker(missing, digest_of(2)) == null, "and again no picture")
 	check_eq(missing.warnings, 1, "without saying it twice")
 
+func one_bad_picture() -> void:
+	var specs: Array[Dictionary] = [spec(1, 128, 128, 3, 4), spec(2, 128, 128, 3, 4), spec(3, 128, 128, 3, 4)]
+	var whole: PackedByteArray = build(specs)
+	var ordered: Array[String] = []
+	for at: int in 3:
+		ordered.append(whole.slice(HEADER + at * ROW, HEADER + at * ROW + 16).hex_encode())
+	var bad_row: int = 1
+	var damaged: PackedByteArray = whole.duplicate()
+	damaged.encode_u8(HEADER + bad_row * ROW + 30, 40)
+	var reader := FloorPictures.new(store("one_bad.bin", damaged))
+	var ours: Array[FloorPictureData] = []
+	for at: int in 3:
+		ours.append(read_on_worker(reader, ordered[at] + "0".repeat(32)))
+	check(ours[bad_row] == null, "a picture that cannot be unpacked is no picture")
+	check(ours[0] != null and ours[2] != null and ours[0].where != null, "the pictures round it stay")
+	check_eq(reader.warnings, 1, "one warning")
+	check(not reader.broken, "the file is not broken")
+	check(read_on_worker(reader, ordered[bad_row] + "0".repeat(32)) == null, "the bad one stays plain")
+	check_eq(reader.warnings, 1, "and is not said twice")
+	var emptied: PackedByteArray = whole.duplicate()
+	emptied.encode_u32(HEADER + 0 * ROW + 20, 0)
+	var second := FloorPictures.new(store("one_empty.bin", emptied))
+	check(read_on_worker(second, ordered[0] + "0".repeat(32)) == null and read_on_worker(second, ordered[2] + "0".repeat(32)) != null, "a row without bytes leaves only its own floor plain")
+	check(not second.broken and second.warnings == 1, "said once")
+
 func sharing() -> void:
+	var shelf := FloorPictureShelf.new(FloorPictures.new())
 	var data := FloorPictureData.new()
 	data.digest = digest_of(777)
 	data.flags = 3
 	data.where = Image.create_from_data(16, 16, true, Image.FORMAT_RGBA8, chain(1, 16, 16, 5))
 	data.shade = Image.create_from_data(16, 16, true, Image.FORMAT_RGBA8, chain(2, 16, 16, 5))
-	var made_before: int = FloorTextures.made_count()
-	var live_before: int = FloorTextures.live_count()
-	var bytes_before: int = FloorTextures.live_bytes()
-	var first: FloorTextures = FloorTextures.upload(data)
-	var second: FloorTextures = FloorTextures.upload(data)
+	var first: FloorTextures = shelf.upload(data)
+	var second: FloorTextures = shelf.upload(data)
 	check(first == second, "the same digest is the same textures")
-	check_eq(FloorTextures.made_count(), made_before + 1, "made once")
-	check_eq(FloorTextures.live_bytes(), bytes_before + data.bytes(), "the memory is counted once")
+	check_eq(shelf.made_count(), 1, "made once")
+	check_eq(shelf.live_bytes(), data.bytes(), "the memory is counted once")
 	var rooms: Array[FloorPicture] = []
 	for room: int in 3:
 		var picture := FloorPicture.new()
-		picture.settle(FloorTextures.find(data.digest), data)
+		picture.settle(shelf.find(data.digest), data)
 		rooms.append(picture)
 	check(rooms[0].where == rooms[2].where and rooms[0].where != null, "three rooms read one texture")
 	first = null
 	second = null
 	rooms.pop_back()
 	rooms.pop_back()
-	check_eq(FloorTextures.live_count(), live_before + 1, "kept while one room has it")
+	check_eq(shelf.live_count(), 1, "kept while one room has it")
 	rooms.clear()
-	check_eq(FloorTextures.live_count(), live_before, "freed when the last room is gone")
-	check_eq(FloorTextures.live_bytes(), bytes_before, "and its memory is given back")
-	check(FloorTextures.find(data.digest) == null, "and not found any more")
+	check_eq(shelf.live_count(), 0, "freed when the last room is gone")
+	check_eq(shelf.live_bytes(), 0, "and its memory is given back")
+	check(shelf.find(data.digest) == null, "and not found any more")
+	var again: FloorTextures = shelf.upload(data)
+	check_eq([shelf.made_count(), shelf.live_bytes()], [2, data.bytes()], "made again after it was freed")
+	again = null
+	check_eq(shelf.live_bytes(), 0, "and freed again")
 
 func two_threads(pictures: FloorPictures, specs: Array[Dictionary]) -> void:
 	var bad: Array[int] = [0, 0]
@@ -252,41 +282,106 @@ func two_threads(pictures: FloorPictures, specs: Array[Dictionary]) -> void:
 	second.wait_to_finish()
 	check_eq(bad, [0, 0], "two threads read the same file at once and each gets its own picture")
 
-func the_job(path: String) -> void:
-	var numbers: Dictionary = {"key": GroundProducer.LAND, "hidden": false, "lift": 0.0, "ground_color": Color(0.3, 0.4, 0.2), "terrain_type": 2,
+func numbers_for_job() -> Dictionary:
+	return {"key": GroundProducer.LAND, "hidden": false, "lift": 0.0, "ground_color": Color(0.3, 0.4, 0.2), "terrain_type": 2,
 		"map_origin": Vector2(1.0, 2.0), "road_widths": Vector4(1.0, 0.0, 0.0, 0.0)}
+
+func compute_on_worker(job: FloorPictureJob) -> void:
+	var worker: Thread = Workers.thread(job.compute.bind(false))
+	worker.wait_to_finish()
+
+func the_job() -> void:
+	var numbers: Dictionary = numbers_for_job()
 	check(FloorNumbers.needs_picture(numbers), "the made-up floor has a road")
 	var digest: String = FloorNumbers.digest(numbers)
 	var made_up: Dictionary = spec(900, 64, 64, 3, 3)
 	made_up["digest"] = digest
 	var file: String = store("job.bin", build([made_up]))
-	var job := FloorPictureJob.new(numbers, FloorPictures.new(file), FloorPicture.new())
+	var shelf := FloorPictureShelf.new(FloorPictures.new(file))
+	var job := FloorPictureJob.new(numbers, shelf, FloorPicture.new())
 	var material := ShaderMaterial.new()
 	job.picture.attach(material)
-	check(not job.picture.settled and material.get_shader_parameter(FloorPicture.WHERE) == null, "nothing is bound before the picture is there")
-	var worker: Thread = Workers.thread(job.compute.bind(false))
-	worker.wait_to_finish()
+	check(not job.usable() and not job.picture.settled and material.get_shader_parameter(FloorPicture.WHERE) == null, "nothing is bound before the picture is there")
+	compute_on_worker(job)
 	check(job.usable() and job.digest == digest, "the worker worked out the digest and read the row")
 	check(job.data != null and job.data.where != null, "and unpacked the picture")
 	job.lay(null, 0)
 	check(job.picture.settled and job.picture.found and job.picture.has_textures(), "laid on the main thread: textures made")
 	check(material.get_shader_parameter(FloorPicture.WHERE) == job.picture.where, "a material waiting for it is bound")
 	check_eq(material.get_shader_parameter(FloorPicture.SLOT_KINDS), Vector4i(900 % 5, 3, -1, 1), "the slot kinds reach the material")
-	var second := FloorPictureJob.new(numbers, FloorPictures.new(file), FloorPicture.new())
-	var again: Thread = Workers.thread(second.compute.bind(false))
-	again.wait_to_finish()
+	var second := FloorPictureJob.new(numbers, shelf, FloorPicture.new())
+	compute_on_worker(second)
 	check(second.shared != null and second.data == null, "a second room with the same numbers reads nothing: it finds the live textures")
 	second.lay(null, 0)
 	check(second.picture.where == job.picture.where, "and shares the first room's texture")
-	var skipped_before: int = FloorPictureJob.skipped()
-	var reset: FloorPictureJob = job.reset({}) as FloorPictureJob
-	reset.compute(false)
-	check(reset.usable() and reset.data == null and reset.digest.is_empty(), "a job taken back to the main thread reads nothing")
-	check_eq(FloorPictureJob.skipped(), skipped_before + 1, "and is counted")
+	compute_on_worker(second)
+	check(second.shared != null, "a job computed twice keeps its first answer")
 	var other: Dictionary = numbers.duplicate()
 	other["road_widths"] = Vector4(2.0, 0.0, 0.0, 0.0)
-	var plain := FloorPictureJob.new(other, FloorPictures.new(FOLDER.path_join("whole.bin")), FloorPicture.new())
-	var lost: Thread = Workers.thread(plain.compute.bind(false))
-	lost.wait_to_finish()
+	var plain := FloorPictureJob.new(other, shelf, FloorPicture.new())
+	compute_on_worker(plain)
 	plain.lay(null, 0)
 	check(plain.picture.settled and not plain.picture.found and not plain.picture.has_textures(), "a digest with no row: the floor stays plain")
+	check_eq(shelf.reader.opens, 1, "two rooms, the file opened once")
+
+func late_pictures() -> void:
+	var numbers: Dictionary = numbers_for_job()
+	var made_up: Dictionary = spec(901, 64, 64, 3, 3)
+	made_up["digest"] = FloorNumbers.digest(numbers)
+	var shelf := FloorPictureShelf.new(FloorPictures.new(store("late.bin", build([made_up]))))
+	var plans := RoomPlans.new()
+	var job := FloorPictureJob.new(numbers, shelf, FloorPicture.new())
+	var material := ShaderMaterial.new()
+	job.picture.attach(material)
+	plans.late_picture(job)
+	check(not job.picture.settled, "a room finished at once shows plain first")
+	plans.finish_all()
+	check(job.picture.settled and job.picture.found and job.picture.has_textures(), "and gets its picture later, on the main thread")
+	check(material.get_shader_parameter(FloorPicture.WHERE) == job.picture.where, "the material is bound then")
+	check(plans.late.is_empty() and plans.late_laid == 1, "the late list is served")
+	var view := MapRoomView.new()
+	var forced := FloorPictureJob.new(numbers, shelf, FloorPicture.new())
+	var forced_material := ShaderMaterial.new()
+	forced.picture.attach(forced_material)
+	plans.begin(view)
+	plans.enter(view)
+	plans.collect(forced)
+	check(plans.end(view, func() -> void: pass), "a room with a picture job is held for its plans")
+	plans.finish(view)
+	plans.finish_all()
+	check(forced.picture.settled and forced.picture.found, "a room forced to finish still gets its picture")
+	check_eq(forced.digest, FloorNumbers.digest(numbers), "computed once, on a worker")
+	var gone := FloorPictureJob.new(numbers, shelf, FloorPicture.new())
+	var short_lived := ShaderMaterial.new()
+	gone.picture.attach(short_lived)
+	plans.late_picture(gone)
+	short_lived = null
+	plans.finish_all()
+	check(not gone.picture.settled, "a room freed before its picture is there takes none")
+	check(plans.late.is_empty() and plans.late_dropped >= 1, "and its job is dropped")
+	view.free()
+
+func numbers_cost() -> void:
+	var rooms: Dictionary = {"1": "FIELD", "2": "ROAD", "3": "WATER", "5": "SHALLOW", "7": "FOREST", "8": "HILLS"}
+	var map := MapCatalogue.new()
+	var x: int = 0
+	for id: String in rooms:
+		LayoutOrder.add_room(map, id, Vector3i(x, 0, 0), rooms[id])
+		x += 2
+	var overlay: MapOverlay = LayoutOrder.empty_overlay()
+	LayoutSpaces.apply_spaces(map.layout, {}, null, {})
+	BakedFixture.layout(map, overlay)
+	BakedFixture.ways(map, overlay)
+	var grounds: Array[RoomFloor] = []
+	for id: String in rooms:
+		grounds.append(RoomFloor.of(map, overlay, id, RecordingKnowledge.new()))
+	var spent := PackedInt64Array()
+	var needing: int = 0
+	for pass_no: int in 40:
+		for ground: RoomFloor in grounds:
+			var at: int = Time.get_ticks_usec()
+			var held: Dictionary = FloorPictureJob.numbers_of(ground)
+			spent.append(Time.get_ticks_usec() - at)
+			needing += 1 if FloorNumbers.needs_picture(held) else 0
+	spent.sort()
+	print("floor_pictures_smoke: numbers on the main thread over %d floors (%d of them need a picture): median %d usec, worst %d usec" % [spent.size(), needing, spent[spent.size() / 2], spent[spent.size() - 1]])
