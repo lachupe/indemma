@@ -80,3 +80,7 @@ Not fixed. 109989's floor 5.02 is wanted (the deck stands on the tree); the defe
 ## Note 2026-12-23
 
 The hand-over of ae32f7d28c was sent by a worker by mistake and is withdrawn (2026-12-23). Open: independent review, before/after floors of all rooms, gate.
+
+## Note 2026-12-23
+
+Review of ae32f7d28c: HOLD. The land drops, but room_floor (ground_choice.py and ground_height.gd) then puts the deck of a storey-0 room on the land. Repair under way; not for the next bake's group until it is reviewed again.
