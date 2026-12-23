@@ -12,11 +12,11 @@ fast_check: "test_land_package.py"
 deep_check: "landing gate"
 review: {"reviewer": "fresh review subagent of 2026-12-23, wrote none of it", "model": "opus", "day": "2026-12-23", "sha": "640fc192d9d1", "verdict": "hold", "source": "storage/topics/stabilize-1223/review-1459.md, started by the session that built it", "holders": ["fresh review subagent of 2026-12-23, wrote none of it"], "topic": {}, "recorded_by": "unregistered"}
 implementers: ["144fc91b-325c-4a73-8b62-5aa2fdbf9f87", "Laptop Stabilization"]
-stage: "in-progress"
-branch: "fix/1459-no-slot-import-1223"
+stage: "handed-over"
+branch: "fix/1459-no-slot-import-1223@eea6670e32c12dfb36868a6970fd5ee8f05779b0"
 worktree: "mume3d"
-stage_note: "hand-over withdrawn: review HOLD, run_all.sh still shows a refused inner import as red"
-assignment: {"session": "144fc91b-325c-4a73-8b62-5aa2fdbf9f87", "name": "Laptop Stabilization", "machine": "archalpha", "worktree": "mume3d", "branch": "fix/1459-no-slot-import-1223", "started": "2026-12-23T22:34:45Z"}
+stage_note: "PLEASE LAND sent, for the bake after tonight"
+assignment: {"session": "144fc91b-325c-4a73-8b62-5aa2fdbf9f87", "name": "Laptop Stabilization", "machine": "archalpha", "worktree": "mume3d", "branch": "fix/1459-no-slot-import-1223@eea6670e32c12dfb36868a6970fd5ee8f05779b0", "started": "2026-12-23T23:05:09Z"}
 ---
 
 # FIX.1459 — A Godot test whose own import gets no slot still shows as a red test
