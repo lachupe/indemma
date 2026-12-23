@@ -36,8 +36,6 @@ GENERATED_INPUTS = ("data/overlays/readings_sides.json",)
 OVERLAY_READER = "src/shared/map/map_overlay.gd"
 
 
-# BAKE.16 step 1: found.json holds no `placed` answer and no `layers.land` stamp any more (they are found_land.json, a bake output),
-# so nothing of it is derived from the land: a test below holds it so.
 DERIVED = {}
 
 
@@ -90,12 +88,11 @@ class InputsAreNotOutputs(unittest.TestCase):
             self.assertTrue(probe(), "%s is no longer derived from a bake output: take it off DERIVED (%s)" % (rel, ticket))
 
     def test_found_json_holds_nothing_of_the_land(self):
-        """BAKE.16 step 1: no `placed` answer, no `layers.land` stamp; the answers are the bake output found_land.json."""
+        """BAKE.16 step 1: no `placed` answer, no `layers.land` stamp: step 8 searches the answers on its own land."""
         with open(os.path.join(ROOT, "data/overlays/found.json")) as handle:
             found = json.load(handle)
         self.assertNotIn("land", (found.get("found") or {}).get("layers") or {})
         self.assertEqual([k for k, v in found["spaces"].items() if "placed" in v], [])
-        self.assertIn("found_land.json", manifest.OUTPUTS)
 
     def test_every_committed_input_of_the_bake_under_these_folders_is_derived_or_hand(self):
         """Each declared INPUT under data/overlays or data/sides that a tool generates from the land must be in DERIVED; the rest are

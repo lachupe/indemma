@@ -158,7 +158,7 @@ def lean(ctx, rid, result, depths_of, doorways):
             if front >= 0:
                 if not against(anchor, direction, front, 0.0):
                     moved = moved_against(anchor, direction, front, doorways, depths_with(depths, front, rs.SIDE_GAP), other)
-                    if moved:
+                    if moved and not ctx.in_passage(rid, direction, moved):
                         anchor = moved
                 if against(anchor, direction, front, rs.SIDE_GAP):
                     support = side_support(anchor, direction, front, "model", rs.SIDE_GAP)
@@ -172,7 +172,7 @@ def lean(ctx, rid, result, depths_of, doorways):
                         moved = ctx.plate_fitted(rid, moved)
                         if not against(moved, direction, side, depths[side]):
                             moved = {}
-                    if not moved:
+                    if not moved or ctx.in_passage(rid, direction, moved):
                         continue
                     anchor = moved
                     support = side_support(anchor, direction, side, "face", depths[side])

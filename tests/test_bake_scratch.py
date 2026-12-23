@@ -37,19 +37,16 @@ class Scratch(unittest.TestCase):
 
         def failing(world, inputs, map_path, block, size, say, readings, scratch, statements=None, keep=None, footprints=None):
             seen.append(scratch)
-            os.environ["PF_OUT"] = scratch
             with open(os.path.join(scratch, "descs.pkl"), "w") as out:
                 out.write("x")
             raise RuntimeError("a tile failed")
 
-        before = os.environ.get("PF_OUT")
         with mock.patch.object(stage, "run_in", failing):
             with self.assertRaises(RuntimeError):
                 stage.run("w", "i", "m")
         self.assertEqual(len(seen), 1)
         self.assertEqual(os.path.dirname(seen[0]), self.home.name)
         self.assertFalse(os.path.exists(seen[0]), "removed after a failure")
-        self.assertEqual(os.environ.get("PF_OUT"), before, "PF_OUT is not left pointing at a removed folder")
         self.assertEqual(os.listdir(self.home.name), [])
 
     def _folder(self, name, owner=None, age=0):

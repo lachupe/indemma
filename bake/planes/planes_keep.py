@@ -1,13 +1,11 @@
 #!/usr/bin/env python3
-"""The planes tiles' outcomes as pieces of the bake store, replayed where nothing a tile reads changed (FEAT.517, worker B2; FEAT.163 step 3
-was the keep folder this replaced).
+"""The planes tiles' outcomes as pieces of the bake store, read back where nothing a tile reads changed (FEAT.517, worker B2; BAKE.108).
 
-A release's planes stage (tools/planes_faces_stage.py) solves its tiles in order, each on the land the tiles before it left, and
-commits each outcome (planes_region.run()'s report and result) into the world. An outcome names its reaches and steps by its
-own numbers; the commit gives them their ids in water.json (planes_faces._write_world(): `base + n`), so an outcome committed again
-on a world whose earlier tiles added more or fewer reaches is numbered as it would be there. PieceKeep (under world_bake --tile-pieces)
-replays a tile whose input pieces are unchanged (bake/shared/tile_pieces.py); NoKeep solves every tile. Everything after the tiles (the
-massifs, the word cliffs, the join, the contract, the face kinds) runs again on the world so made.
+A tile leaves two pieces: its result (planes_region.run()'s report and result) and its block, the land as it is laid (bake/planes/tile_laying.py). The
+result is read back where the tile's input pieces are unchanged (bake/shared/tile_pieces.py) and its earlier neighbours left the land its solve may
+read as they left it when it was solved (Land.seen(), the live part of the key). The block is read back where the state of its window is the one it was
+laid on (Land.key(), kept in it). NoKeep keeps nothing: every tile is solved and laid. Everything after the tiles (the massifs, the word cliffs, the
+join, the contract, the face kinds) runs again on the world so made.
 """
 from __future__ import annotations
 
@@ -15,35 +13,61 @@ import collections.abc
 import json
 import os
 import pickle
-import shutil
 import zlib
 
+import numpy as np
+
 from bake.planes.named import rooms_named
-from bake.planes.planes_faces import READ_CELLS, window_points
+from bake.planes.planes_faces import COURSE_READ, MARGIN, READ_CELLS, runs_in, window_points
 
 
 class NoKeep:
-    """The stage without the store: every tile solved, nothing kept (the same face to planes_faces_stage.run_in() as PieceKeep)."""
-    keep = None
+    """The stage without the store. `results` {tile: its result's bytes}, `solved` and `laid` the tiles solved and laid in this run. What a tile's
+    process made comes back as its return value, as in every pool of the bake, never through a file: a file that the stage reads is an input of it."""
 
-    def __init__(self):
-        self.reuse = set()
+    def __init__(self, cells):
+        self.keys = [tile_key(c) for c in cells]
+        self.reuse, self.results, self.solved, self.laid = set(), {}, set(), set()
 
-    def replay(self, k, land=None):
+    def stands(self, k, seen):
+        """Whether tile k's kept result is what a solve on the land it sees (`seen`, Land.seen()) would give."""
+        return False
+
+    def block(self, k):
+        """Tile k's kept block, or None."""
         return None
 
-    def save(self, k, outcome, land=None):
+    def take(self, k, seen, result, block):
+        """In the stage's process: what tile k's own made, its result's bytes (None: it was not solved again, the kept one stands) and its block's
+        (block_bytes())."""
+        if result is not None:
+            self.results[k] = result
+            self.solved.add(k)
+        self.laid.add(k)
+        self._put(k, seen, result, block)
+
+    def _put(self, k, seen, result, block):
         pass
 
-    def committed(self, k):
-        pass
+    def pasted(self, k, seen):
+        """Tile k's kept block was pasted: nothing of it was made in this run."""
+
+    def failed(self, k):
+        """Tile k laid nothing: its solve or its laying failed."""
+
+    def outcome(self, k):
+        """Tile k's (report, result), from its bytes."""
+        return outcome_of(self.results[k])
+
+    def finish(self):
+        """After the last tile."""
 
 
 def tile_key(cells):
     return "%d_%d_%d_%d" % tuple(int(v) for v in cells)
 
 
-ROOM, ROOMS_IN, PAIRS, CELLS, GRID, WHOLE, NOT_READ, APART = "room", "rooms_in", "pairs", "cells", "grid", "whole", "not_read", "apart"
+ROOM, ROOMS_IN, PAIRS, CELLS, GRID, RUNS, WHOLE, NOT_READ, APART = "room", "rooms_in", "pairs", "cells", "grid", "runs", "whole", "not_read", "apart"
 
 
 def not_read(reader):
@@ -101,10 +125,7 @@ TILE_READS = {
     "in.sockets_refused": not_read("bake/surface/surface_bake.py build (surface.json sockets)"),
     "in.floor_sockets": not_read("bake/surface/surface_bake.py build (surface.json sockets)"),
     "pc.world": apart("a folder: the tiles read its documents, keyed as heights.* and water.*"),
-    "pc.world_out": apart("the folder the stage writes"),
-    "pc.out": apart("the stage's scratch folder"),
     "pc.mapxml": apart("the map: its rooms reach the tiles as in.map"),
-    "pc.keep": apart("the stage's keep object"),
     "pc.regions": apart("the tiles themselves: `tiles`"),
     "pc.global_planes": apart("the room planes: `plane`"),
     "pc.sea": GRID,
@@ -128,6 +149,9 @@ TILE_READS = {
     "heights.rooms": ROOM,
     "plane": ROOM,
     "water.level": ROOM,
+    "water.kind": ROOM,
+    "land.fine": GRID,
+    "land.water": RUNS,
     "descs": ROOM,
     "water.vessels": WHOLE,
     "water.deck_fronts": WHOLE,
@@ -164,6 +188,45 @@ def _by_room(name, value):
     raise TileReadError("%s: TILE_READS says room, the value is neither {room: value}, [room] nor [{id}]" % name)
 
 
+def window_of(cells, box, shape, margin=None):
+    """The points of the grid `shape` within `margin` cells (READ_CELLS) of a tile's own: the reach its key covers."""
+    j0, j1, i0, i1 = window_points(cells, box, READ_CELLS if margin is None else margin)
+    return max(j0, 0), min(j1, shape[0]), max(i0, 0), min(i1, shape[1])
+
+
+def seen_window(cells, box, shape):
+    """The points of the land a tile's solve may read: its window and COURSE_READ points round it, well inside window_of()."""
+    j0, j1, i0, i1 = window_points(cells, box, MARGIN)
+    return max(j0 - COURSE_READ, 0), min(j1 + COURSE_READ, shape[0]), max(i0 - COURSE_READ, 0), min(i1 + COURSE_READ, shape[1])
+
+
+def runs_digest(runs, levels, win):
+    """The digest of the water under a window: its wet points and their level, whichever reaches they are of and however the runs are cut."""
+    from bake.shared.tile_pieces import digest_of
+    _j0, _j1, i0, i1 = win
+    runs = runs_in(runs, *win)
+    runs = runs[np.lexsort((runs[:, 1], runs[:, 0]))]
+    row, start, end, level = runs[:, 0], np.maximum(runs[:, 1], i0), np.minimum(runs[:, 1] + runs[:, 2], i1), levels[runs[:, 3]]
+    first = np.ones(len(runs), bool)
+    first[1:] = (row[1:] != row[:-1]) | (start[1:] != end[:-1]) | (level[1:] != level[:-1])
+    last = np.roll(first, -1)
+    return digest_of([np.stack([row[first], start[first], end[last]], 1).astype(np.int64), level[first]])
+
+
+class SeenLand:
+    """The surface's land as a tile's solve sees it, by the whole grid's points: a point outside seen_window() raises, since no key names it."""
+
+    def __init__(self, fine, cells, box):
+        self._fine, self.shape, self.win = fine, fine.shape, seen_window(cells, box, fine.shape)
+
+    def __getitem__(self, at):
+        for part, low, high in zip(at, self.win[0::2], self.win[1::2], strict=True):
+            first, last = (part.start, part.stop) if isinstance(part, slice) else (part, part + 1)
+            if first < low or last > high:
+                raise TileReadError("a tile read the land at %s, outside the points its key covers %s" % (at, self.win))
+        return self._fine[at]
+
+
 def _cells(name, value):
     out = set()
     for c in value:
@@ -175,11 +238,12 @@ def _cells(name, value):
 
 class Inputs:
     """What the planes tiles read, sorted by TILE_READS into the records bake/shared/tile_pieces.py compares: `fields` {name: {room: value}},
-    `ctx` {name: digest}, `windows` {name: grid} (windowed per tile), `cells` {name: set of (x, y)} (per tile, the cells in its window)."""
+    `ctx` {name: digest}, `windows` {name: grid} and `runs` {name: (water runs, levels)} (windowed per tile), `cells` {name: set of (x, y)} (per
+    tile, the cells in its window)."""
 
     def __init__(self, room_ids, fine_shape):
         self.ids, self.fine_shape = set(room_ids), fine_shape
-        self.fields, self.ctx, self.windows, self.cells = {}, {}, {}, {}
+        self.fields, self.ctx, self.windows, self.runs, self.cells = {}, {}, {}, {}, {}
 
     def add(self, name, value):
         from bake.shared.tile_pieces import digest_of
@@ -190,6 +254,8 @@ class Inputs:
             self.ctx[name] = digest_of(value)
         elif kind == GRID:
             self.windows[name] = value
+        elif kind == RUNS:
+            self.runs[name] = value
         elif kind == CELLS:
             self.cells[name] = _cells(name, value)
         elif kind == ROOM:
@@ -226,11 +292,13 @@ class Inputs:
         return dict(zip(names, made))
 
     def tile_in(self, cells, box, margin=READ_CELLS):
-        """The window parts of one tile: each grid under its cells grown by `margin`, each cell set within them."""
+        """The window parts of one tile: each grid and the water under its cells grown by `margin`, each cell set within them."""
         from bake.shared.tile_pieces import digest_of, window_digest
         win = window_points(cells, box, margin)
         x0, x1, y0, y1 = cells
         out = {"w." + n: window_digest(a, win, self.fine_shape) for n, a in self.windows.items()}
+        for n, (runs, levels) in self.runs.items():
+            out["w." + n] = runs_digest(runs, levels, window_of(cells, box, self.fine_shape, margin))
         for n, s in self.cells.items():
             out["c." + n] = digest_of(sorted(c for c in s if x0 - margin <= c[0] <= x1 + margin and y0 - margin <= c[1] <= y1 + margin))
         return out
@@ -267,39 +335,39 @@ def context_fields(pc):
     return [f.name for f in dataclasses.fields(pc) if kind_of("pc." + f.name) != APART]
 
 
-class PieceKeep:
-    """The planes tiles against the store: the same face to planes_faces_stage.run_in() as NoKeep (keep, reuse, replay(), save()), and
-    finish() after the tiles (the pieces, the order piece, the cursor). `step` the step's name ("planes.land"),
-    `scratch` a folder the tiles' processes hand their outcomes back through; `whole` the whole map's parts the windows take
-    (surface_bake.whole_map_of()), its filled land keyed as a grid."""
+class PieceKeep(NoKeep):
+    """The planes tiles against the store: NoKeep with kept results and blocks, each put as its tile is done, so a stopped run goes on where it was.
+    `step` the step's name ("planes.land"), `whole` the whole map's parts the windows take (surface_bake.whole_map_of()), its filled land keyed as a
+    grid; `surface` the surface's land and water before any tile (Land.surface())."""
 
-    def __init__(self, step, scratch, cells, box, say, pc, inputs, descs, world, whole, store=None):
+    def __init__(self, step, cells, box, say, pc, inputs, descs, world, whole, surface, store=None):
         import time
-        import numpy as np
         from bake.shared import tile_pieces, touched
         began = time.time()
+        super().__init__(cells)
         self.say, self.box, self.cells = say, box, [tuple(c) for c in cells]
-        self.keys = [tile_key(c) for c in self.cells]
-        self.keep = os.path.join(scratch, "tile-pieces")
-        shutil.rmtree(self.keep, ignore_errors=True)
-        os.makedirs(self.keep)
-        self.rec = tile_pieces.TileRecords(step, store=store)
+        self.seen_of = {}
+        self.rec = tile_pieces.TileRecords(step, store=store, beside=("block",))
         with open(os.path.join(world, "world.json")) as handle:
             meta = json.load(handle)
-        fine_shape = (meta["height_fine"]["height"], meta["height_fine"]["width"])
+        self.shape = (meta["height_fine"]["height"], meta["height_fine"]["width"])
         with open(os.path.join(world, "heights.json")) as handle:
             hdoc = json.load(handle)
         with open(os.path.join(world, "water.json")) as handle:
             wdoc = json.load(handle)
-        levels = {int(r["id"]): r["level"] for r in wdoc.get("reaches", [])}
+        reaches = {int(r["id"]): r for r in wdoc.get("reaches", [])}
         ids = {str(k) for k in (inputs.get("map") or {})} | set(hdoc.get("rooms", {})) | {str(k) for k in pc.global_planes}
-        got = Inputs(ids, fine_shape)
+        got = Inputs(ids, self.shape)
         for name, value in sorted(inputs.items()):
             if kind_of("in." + name) != NOT_READ:
                 got.add("in." + name, value)
         got.add("heights.rooms", hdoc.get("rooms", {}))
         got.add("plane", {str(k): [float(x) for x in v] for k, v in pc.global_planes.items()})
-        got.add("water.level", {str(r): levels.get(int(n)) for r, n in wdoc.get("rooms", {}).items()})
+        for name in ("level", "kind"):
+            got.add("water." + name, {str(r): (reaches.get(int(n)) or {}).get(name) for r, n in wdoc.get("rooms", {}).items()})
+        fine, _doc, levels, runs = surface
+        got.add("land.fine", fine)
+        got.add("land.water", (runs, levels))
         for name in context_fields(pc):
             got.add("pc." + name, getattr(pc, name))
         got.add("descs", {str(k): v for k, v in descs.items() if str(k) in ids})
@@ -336,83 +404,80 @@ class PieceKeep:
 
         dirty = self.rec.plan(self.keys, rooms=rooms, ctx=got.ctx, tile_in=tile_in, room_rect=room_rect, meets=meets)
         self.reuse = {by_key[t] for t in self.keys if t not in dirty}
+        kept = self.rec.kept_bytes([self.keys[k] for k in self.reuse])
+        self.results = {k: kept[self.keys[k]] for k in self.reuse if self.keys[k] in kept}
+        self.blocks = {by_key[t]: data for t, data in self.rec.beside_bytes("block").items() if t in by_key}
         say("planes and faces (pieces, %s): %s (records %.1fs)" % (step, tile_pieces.summary(self.rec, dirty, self.reuse), time.time() - began))
 
-    def replay(self, k, land=None):
-        """Tile k's kept outcome (kind, rep, res, None) where it is clean and the land it reads (`land`, the live part) is the kept one."""
-        if k not in self.reuse:
-            return None
-        t = self.keys[k]
-        if land is not None and not self.rec.replay_ok(t, {"land": land}):
-            return None
-        data = self.rec.replay_bytes(t)
-        if data is None:
-            return None
-        kind, rep, res = pickle.loads(zlib.decompress(data))
-        self._live(k, land, None)
-        return kind, rep, res, None
+    def stands(self, k, seen):
+        return k in self.reuse and k in self.results and self.rec.replay_ok(self.keys[k], {"seen": seen})
 
-    def _live(self, k, land, data):
-        """Hand tile k's live part (and its outcome's bytes, None when replayed) back to the parent (a tile's process writes, finish() reads)."""
-        path = os.path.join(self.keep, self.keys[k])
-        if data is not None:
-            with open(path + ".part", "wb") as handle:
-                handle.write(data)
-            os.replace(path + ".part", path + ".pkz")
-        with open(path + ".live.part", "w") as handle:
-            json.dump({"land": land}, handle)
-        os.replace(path + ".live.part", path + ".live")
+    def block(self, k):
+        return block_of(self.blocks[k]) if k in self.blocks else None
 
-    def save(self, k, outcome, land=None):
-        if outcome[0] == "solved":
-            self._live(k, land, outcome_bytes(outcome[1], outcome[2]))
+    def _put(self, k, seen, result, block):
+        self.rec.keep(self.keys[k], result, {"seen": seen}, {"block": block})
+        self.blocks.pop(k, None)
 
-    def committed(self, k):
-        """Tile k committed into the world (in the parent): an outcome solved in this run is put at once with the land it was solved on
-        (TileRecords.keep()), so a stopped run keeps it and the next run replays it; a replayed tile's piece stands as it is."""
-        path = os.path.join(self.keep, self.keys[k])
-        if not os.path.exists(path + ".pkz"):
-            return
-        with open(path + ".pkz", "rb") as handle:
-            data = handle.read()
-        with open(path + ".live") as handle:
-            live = {q: v for q, v in json.load(handle).items() if v is not None}
-        self.rec.keep(self.keys[k], data, live)
+    def pasted(self, k, seen):
+        self.seen_of[k] = seen
+        self.blocks.pop(k, None)
 
-    def finish(self, rows):
-        """After the tiles (in the parent): every tile's outcome and live part put, the order piece, the cursor; `rows` {k: report row}.
-        A clean tile solved all the same had other land under it than its kept outcome (replay()): the log counts it as `land moved`."""
-        outcomes, live, failed, replayed, moved = {}, {}, set(), 0, 0
-        for k, t in enumerate(self.keys):
-            path = os.path.join(self.keep, t)
-            row = rows.get(k) or {}
-            if row.get("failed") or not os.path.exists(path + ".live"):
-                failed.add(t)
-                continue
-            with open(path + ".live") as handle:
-                live[t] = {q: v for q, v in json.load(handle).items() if v is not None}
-            if os.path.exists(path + ".pkz"):
-                with open(path + ".pkz", "rb") as handle:
-                    outcomes[t] = handle.read()
-                moved += k in self.reuse
-                continue
-            replayed += 1
-            outcomes[t] = None
-        order = [[t, (rows.get(k) or {}).get("write", {}).get("reaches_added"), (rows.get(k) or {}).get("write", {}).get("steps_added")]
-                 for k, t in enumerate(self.keys)]
+    def failed(self, k):
+        self.results.pop(k, None)
+
+    def finish(self):
+        """The records of the tiles read back, the failed ones' pieces gone, the cursor. The log counts as `the land moved` a tile solved though its own
+        inputs stood, and names the tiles laid again on another land without being solved."""
+        live = {self.keys[k]: {"seen": seen} for k, seen in self.seen_of.items()}
+        failed = {t for k, t in enumerate(self.keys) if k not in self.seen_of and k not in self.laid}
         d = self.rec.d
         old_planes = set(d.store.reader().keys(self.rec.kind("plane")))
         for room, plane in self._planes.items():
             d.put(self.rec.kind("plane"), room, plane)
         for room in old_planes - set(self._planes):
             d.remove(self.rec.kind("plane"), room)
-        counts = self.rec.finish(outcomes, live=live, order=order, failed=failed)
-        self.say("planes and faces (pieces, %s): put %s; %d tiles replayed, %d solved (%d dirty, %d land moved), %d failed"
-                 % (self.rec.step, json.dumps(counts, sort_keys=True), replayed, len(self.keys) - replayed - len(failed),
-                    len(self.keys) - replayed - len(failed) - moved, moved, len(failed)))
+        counts = self.rec.finish(dict.fromkeys(live), live=live, failed=failed)
+        moved = len(self.solved & self.reuse)
+        self.say("planes and faces (pieces, %s): put %s; of %d tiles %d solved (%d dirty, %d the land moved), %d laid again unsolved, %d pasted, %d failed"
+                 % (self.rec.step, json.dumps(counts, sort_keys=True), len(self.keys), len(self.solved), len(self.solved) - moved, moved,
+                    len(self.laid - self.solved), len(self.seen_of), len(failed)))
         self.rec.close()
         return counts
 
 
+def plain(value):
+    """`value` as its bytes may depend on it: arrays in C order, dicts and lists as they stand. A set has no order of its own, so a result
+    that holds one is refused."""
+    if isinstance(value, np.ndarray):
+        return np.asarray(value, order="C")
+    if isinstance(value, dict):
+        return {k: plain(v) for k, v in value.items()}
+    if isinstance(value, (list, tuple)):
+        return (list if isinstance(value, list) else tuple)(plain(v) for v in value)
+    if isinstance(value, (set, frozenset)):
+        raise TypeError("a tile's result holds a set: its order is no value, sort it")
+    return value
+
+
 def outcome_bytes(rep, res):
-    return zlib.compress(pickle.dumps(("solved", rep, res), protocol=pickle.HIGHEST_PROTOCOL), 1)
+    """A tile's outcome as its piece holds it: equal values are equal bytes, whichever objects they share (a window made ahead comes out of a
+    pickle, one the tile makes itself does not)."""
+    from bake.shared.surface_resume import unshared
+    return zlib.compress(unshared(plain(("solved", rep, res))), 1)
+
+
+def outcome_of(data):
+    """The (report, result) of outcome_bytes()."""
+    _kind, rep, res = pickle.loads(zlib.decompress(data))
+    return rep, res
+
+
+def block_bytes(block):
+    """A tile's block as its piece holds it: equal values are equal bytes."""
+    from bake.shared.surface_resume import unshared
+    return zlib.compress(unshared(plain(block)), 1)
+
+
+def block_of(data):
+    return pickle.loads(zlib.decompress(data))

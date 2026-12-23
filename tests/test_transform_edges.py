@@ -62,7 +62,7 @@ def run(store_path, given):
 
 
 def table_text(store_path, given):
-    return edge_pieces.text(edge_pieces.load_table(given[0], store_file=store_path))
+    return edge_pieces.text(edge_pieces.load_table(store_file=store_path))
 
 
 def read(path):
@@ -441,18 +441,18 @@ class OneWriter(unittest.TestCase):
             before = set(os.listdir(tmp))
             run(store_path, given)
             self.assertEqual(set(os.listdir(tmp)) - before, {"pieces.sqlite"})
-            loaded = edge_pieces.load_table(given[0], store_file=store_path)
+            loaded = edge_pieces.load_table(store_file=store_path)
             self.assertEqual(edge_pieces.text(loaded), outside(given))
             self.assertEqual(edge_pieces.load_houses(store_file=store_path), loaded["houses"])
 
     def test_load_table_and_houses_raise_when_step_3_has_not_run(self):
         with tempfile.TemporaryDirectory(prefix="edges_empty_store_") as tmp:
-            given = inputs(os.path.join(tmp, "in"))
+            inputs(os.path.join(tmp, "in"))
             store_path = os.path.join(tmp, "empty.sqlite")
             store = Store(store_path)
             store.close()
             with self.assertRaises(LookupError):
-                edge_pieces.load_table(given[0], store_file=store_path)
+                edge_pieces.load_table(store_file=store_path)
             with self.assertRaises(LookupError):
                 edge_pieces.load_houses(store_file=store_path)
 

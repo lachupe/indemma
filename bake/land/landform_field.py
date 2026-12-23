@@ -52,6 +52,7 @@ The canyons (FEAT.227 round R1; storage-notes canyons/canyon-design-2026-11-12.m
     lf.room_canyons(...), lf.canyon_census(...)   # room_heights()'s call and its report `canyons`
 """
 import gzip
+import hashlib
 import json
 import os
 from typing import NamedTuple
@@ -117,6 +118,15 @@ def load(world_dir):
         with (gzip.open if name.endswith(".gz") else open)(os.path.join(world_dir, name), "rt", encoding="utf-8") as handle:
             docs.append(json.load(handle))
     return from_docs(*docs)
+
+
+def sums(world_dir):
+    """{file: the sha256 of its unpacked text} of the compiled objects of `world_dir`."""
+    made = {}
+    for name in (GROUPS, ROOMS):
+        with (gzip.open if name.endswith(".gz") else open)(os.path.join(world_dir, name), "rb") as handle:
+            made[name] = hashlib.sha256(handle.read()).hexdigest()
+    return made
 
 
 def hill_rooms(land):
@@ -189,8 +199,14 @@ def level_pairs(land, members):
                    if relation == "level" and b in members})
 
 
+def level_summits(land, tops):
+    said = lambda i: [b for b, relation in (land.rows.get(i) or {}).get("summit_sides", {}).items() if relation == "level"]
+    level = {i for i in tops if i in land.rows and any(b in land.rows for b in said(i))}
+    return level | {b for a in land.rows for b in said(a) if b in tops and b in land.rows}
+
+
 def standing_summits(land, rims, results, before, skip):
-    joined = {i for pair in level_pairs(land, land.rows) for i in pair}
+    joined = level_summits(land, rims)
     lower = {j for rim in rims.values() for j in rim}
     return {i: (sorted(rim), before[i] + FACE_LIFT_MOST) for i, rim in rims.items()
             if rim and i not in skip and i not in lower and i not in joined and results[i]["met"]}
