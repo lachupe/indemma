@@ -1,17 +1,16 @@
 ---
 id: "FIX.961"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing", "Sonnet worker of the Bugfixing session", "mume-9f"]
 landed: "b298975debea 2026-12-23"
 landed_work: "ab81e8e34c24"
-review: {"reviewer": "indemma-reviewer agent, fresh context, wrote none of it", "model": "opus", "day": "2026-12-23", "sha": "592586b9523e", "verdict": "land", "check": ["rules_roundtrip_smoke"], "source": "<storage>/topics/bugfixing-1223/review-client.md; review started by the Bugfixing session, which led the builder", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "landed": "b298975debea 2026-12-23"}
-stage: "live"
-stage_note: "Missing to close: a review of what landed (it judged 592586b9523e, the work is ab81e8e34c24)"
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing", "Sonnet worker of the Bugfixing session", "mume-9f"]
+review: {"reviewer": "indemma-reviewer agent, fresh context, wrote none of it", "model": "opus", "day": "2026-12-23", "sha": "ab81e8e34c24", "verdict": "land", "check": ["rules_roundtrip_smoke"], "source": "<storage>/topics/bugfixing-1223/review-client.md; the reviewer judged 592586b9523e, and the ticket's commits in ab81e8e34c have the same git patch-id (compared by the Bugfixing session)", "landed": "b298975debea 2026-12-23", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
+closed: "2026-12-23"
 ---
 
 # FIX.961 — Rule engine hygiene
@@ -72,4 +71,15 @@ ADR 0302: unblocked (no tt++ slice before it); the echo guard and `_partial` fix
 - verdict: land
 - check: rules_roundtrip_smoke
 - source: <storage>/topics/bugfixing-1223/review-client.md; review started by the Bugfixing session, which led the builder
+- recorded_by: 8b106d6d-3a5f-5385-ba46-db3b17e390f5
+
+## Independent review 2026-12-23 · ab81e8e34c24 · indemma-reviewer agent, fresh context, wrote none of it
+
+- reviewer: indemma-reviewer agent, fresh context, wrote none of it
+- model: opus
+- day: 2026-12-23
+- sha: ab81e8e34c24
+- verdict: land
+- check: rules_roundtrip_smoke
+- source: <storage>/topics/bugfixing-1223/review-client.md; the reviewer judged 592586b9523e, and the ticket's commits in ab81e8e34c have the same git patch-id (compared by the Bugfixing session)
 - recorded_by: 8b106d6d-3a5f-5385-ba46-db3b17e390f5
