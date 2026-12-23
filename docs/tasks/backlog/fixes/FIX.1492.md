@@ -12,23 +12,23 @@ verification: {}
 # FIX.1492 — On Mobile and Compatibility, figures do not fade in and out at doors: only Forward+ draws a mesh's transparency
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: none from the user; the review of FEAT.524's fading, 2026-12-22 (below).
+Outcome: A figure walking in or out at a door fades on Forward+, Mobile and Compatibility.
+Depends on: none
+Constraints: none beyond AGENTS.md
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: none (src/runtime/bodies/body_fade.gd)
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- On Mobile and Compatibility a figure at a door passes through several steps of opacity.
+- Forward+ looks as before.
+- The number of extra materials is bounded.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+- A smoke of BodyFade's steps on each renderer's path.
+- A picture on Mobile of a figure half faded.
 
 ## Decisions and evidence
 
