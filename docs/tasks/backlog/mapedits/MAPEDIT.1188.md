@@ -84,3 +84,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Map-edit package 2026-12-21
 
 The cause is not a placement on the map. It is filed as FIX.1348 (A room's hand floor and hand state are lost: three bake readers skip the hand layer), and this ticket waits for it.
+
+## Finding 2026-12-23 (Mapedits)
+
+Waits on FIX.1569 (the hand state of a room does not reach the ground cover). FIX.1348 named above does not exist.
