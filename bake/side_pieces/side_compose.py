@@ -904,6 +904,8 @@ def compose(world, edges):
                 own = {k: v for k, v in weights.items() if k in NAMED_GROWTH and why.get(k) == "words" and v >= NAMED_LEAST} or {k: v for k, v in weights.items() if k in FOOT_KINDS[body]} or dict(FOOT_KINDS[body])
             else:
                 own = {k: v for k, v in weights.items() if k not in SECONDARY_ONLY and (k not in BUILT + ("field_fence",) or why.get(k) == "words")} or {sm.fallbacks(world, faces_of(world, e), hill_edge(world, e), HILL_FALLBACKS, FALLBACKS)[0]: 1.0}
+            if body in LAND_BODIES and why.get("hedgerow") == "words" and not any(v == "words" and weights[k] >= NAMED_LEAST and CATALOGUE[k][0] == "rock" for k, v in why.items()):
+                own = {"hedgerow": weights["hedgerow"]}
             sides[e["key"]]["fine"] = choose_fit(own, avail, drop, plate, e["key"], "own")[0]
             if body in LAND_BODIES and (said := {k: v for k, v in weights.items() if why.get(k) in ("words", "closure") and k in BUILT + ("field_fence", "broken_wall")}): sides[e["key"]]["fine_open"] = choose_fit(said, avail, drop, plate, e["key"], "open")[0]
     placed = {}

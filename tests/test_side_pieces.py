@@ -1165,7 +1165,20 @@ class SecondLook(unittest.TestCase):
             solid = laid(text)
             self.assertEqual({(p.kind, p.role) for p in solid}, {("hedgerow", "core")}, text)
             self.assertGreaterEqual(min(p.h for p in solid), sb.HEDGE_H - 1e-6, text)
-        self.assertLess(min(p.h for p in laid("A hedge runs along the north.")), sb.HEDGE_H)
+        self.assertEqual({(p.kind, p.role) for p in laid("A thick hedge to the north blocks the way.")}, {("hedgerow", "core")})
+        for text in ("A hedge runs along the north.", "A thick hedge of bushes stops travel to the north.", "Scattered privet grows thick by the north hedge."):
+            self.assertLess(min(p.h for p in laid(text)), sb.HEDGE_H, text)
+
+    def test_a_hedge_the_words_name_beats_the_rock_of_a_land_body(self):
+        def fine(text):
+            rooms = {"c": room(0, 0, text=text)}
+            edges = [dict(closed("c", "north"), coarse="escarpment:0.0")]
+            world = pw.make_world(rooms)
+            world["plates"] = {}
+            return sc.compose(world, edges)["sides"]["c:north|"]["fine"]
+        self.assertEqual(fine("The hedge blocks access to the road to the north."), "hedgerow")
+        self.assertNotEqual(fine("Boulders and a hedge block the way to the north."), "hedgerow")
+        self.assertNotEqual(fine("A road runs to the north."), "hedgerow")
 
     def test_a_hedge_between_two_rooms_of_a_settlement_is_laid_as_the_lands(self):
         # S4b B6: a hedge or a row of rocks between two of a town's rooms (Bree's lanes) is the bake's course, as on the open land
