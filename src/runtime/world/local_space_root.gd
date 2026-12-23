@@ -150,7 +150,9 @@ func configure(map: MapCatalogue, visuals: MapOverlay, id: StringName, index: Bu
 	else:
 		transform = to_parent * RectIndex.footprint_transform(map.layout, id)
 		if SpaceSchema.legend_house(record):
-			LegendHouse.build(self, map, visuals, record)
+			var home := LegendHouse.build(self, map, visuals, record)
+			if home is MapRoof:
+				roofs[(home as MapRoof).anchor_id] = home as MapRoof
 			return
 		if str(record.get("outside", "")) == "none" or GemStand.fronts(map.layout, id):
 			return

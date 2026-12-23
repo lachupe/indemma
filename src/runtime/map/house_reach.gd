@@ -36,11 +36,11 @@ static func table(index: BuildingIndex, crowns: Dictionary, owners: Dictionary) 
 
 func touching(room: String) -> Array:
 	if not _touching.has(room):
-		_touching[room] = _beside(layout.rect_of(room), room, [room])
+		_touching[room] = rooms_beside(layout.rect_of(room), room, [room])
 	return _touching[room]
 
 
-func _beside(rect: Rect2, room: String, except: Array) -> Array[String]:
+func rooms_beside(rect: Rect2, room: String, except: Array) -> Array[String]:
 	return layout.taken_by(rect.grow(MapLayout.BESIDE_GAP), layout.frame_of(room), layout.storey_of(room), except) \
 			.filter(func(other: String) -> bool: return layout.ground.same_band(room, other) or layout.ground.band_lift(other) < layout.ground.band_lift(room))
 
@@ -170,7 +170,7 @@ static func places(map: MapCatalogue) -> Dictionary:
 		if not map.rooms.has(from) or not rect.has_area() or not house_place(map, space):
 			continue
 		var members := SpaceRead.members_of(map.layout, space)
-		rooms[String(space)] = members + reach.seen_from(rect, reach._beside(rect, from, members))
+		rooms[String(space)] = members + reach.seen_from(rect, reach.rooms_beside(rect, from, members))
 	return TypedRead.dict_of(map.derived_keep(PLACES, version, {"rooms": rooms, "by_room": BuildingIndex.houses_by_room(rooms)}))
 
 

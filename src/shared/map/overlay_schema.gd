@@ -1292,7 +1292,7 @@ static func valid_wall_fields(entry: Dictionary) -> bool:
 		return not entry.has("assembly") and not entry.has("beyond")
 	if not entry.get("assembly") is String or (entry["assembly"] as String).is_empty():
 		return false
-	return not entry.has("beyond") or kind == "palisade" and (entry["beyond"] is String and (entry["beyond"] as String).begins_with("space:"))
+	return not entry.has("beyond") or kind == "palisade" and SpaceIds.names_space(entry["beyond"])
 
 static func ring_same_point(a: Array, b: Array) -> bool:
 	return absf(float(a[0]) - float(b[0])) <= RING_EPS and absf(float(a[1]) - float(b[1])) <= RING_EPS

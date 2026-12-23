@@ -60,6 +60,7 @@
     "bake.shared.slope_words",
     "bake.shared.snapshots",
     "bake.shared.solver",
+    "bake.shared.space_key",
     "bake.shared.stage_clocks",
     "bake.shared.step_pieces",
     "bake.shared.step_record",

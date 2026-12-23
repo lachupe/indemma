@@ -85,8 +85,6 @@ static func stored_house(root: Node3D, catalogue: MapCatalogue, overlay: MapOver
 		return null
 	house.refresh_extent()
 	house.set_meta("lid", house)
-	if root is LocalSpaceRoot:
-		(root as LocalSpaceRoot).roofs[entrance] = house
 	MaterialLibrary.keep_under(house)
 	return house
 

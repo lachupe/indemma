@@ -15,7 +15,7 @@ from typing import NamedTuple
 
 import numpy as np
 
-from bake.shared import hand_layer_files
+from bake.shared import hand_layer_files, space_key
 
 KINDS = ("stone", "palisade", "open")
 WALL_KINDS = ("stone", "palisade")
@@ -218,7 +218,7 @@ def course_fault(course):
             return "ring_course %s part has a beyond, which only a palisade has" % part["kind"]
         if "assembly" in part and (part["kind"] not in WALL_KINDS or not isinstance(part["assembly"], str) or not part["assembly"]):
             return "ring_course %s part names no assembly a wall could have" % part["kind"]
-        if "beyond" in part and not (isinstance(part["beyond"], str) and part["beyond"].startswith("space:")):
+        if "beyond" in part and not space_key.names_space(part["beyond"]):
             return "ring_course palisade beyond is no space"
         pts = part.get("points")
         if not isinstance(pts, list) or len(pts) < 2 or any(
