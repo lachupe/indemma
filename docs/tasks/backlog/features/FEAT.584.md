@@ -91,3 +91,7 @@ The user, 2026-12-17 (verbatim): "Partly done, work left: ... * Five sound-conte
   See [Recordings still needed (2026-12-17)](../../../plan/sound.md#recordings-still-needed-2026-12-17).
 - Tests: tests/skill_sounds_smoke.gd (hide and track have their own sound, a blow's event carries its verb, a kick is a
   thud not a bite, a missile's swing keeps the bow).
+
+## Creature and arrow triggers, 2026-12-23
+
+feat/sound-mob-arrow-1223 @ 2a4e1e1af6, handed over, no bake. Done: mob notice and idle cries, a missile's flight sound (fixed point halfway, no real flight data). Reviewed: LAND, storage/sounds-1222/review-mob-arrow.md. The ticket stays open. Left: FEAT.551 special attacks, and recordings for the kinds whose takes the user dropped; FEAT.584 the arrow's landing.
