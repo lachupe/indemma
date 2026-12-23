@@ -18,7 +18,9 @@ It carries the same text and the same typed lines a MUD client's connection carr
 2. A connected client reads what the terminal shows and types as the player does. What an agent needs beyond text is a client
    command anyone may use, not a second protocol. The attached session goes once the commands cover it.
 3. Two bounds hold. A line MUME hides is hidden from the client's screen and from every record. A connected client cannot
-   switch Player scripts on, for a web page or another user of the computer can reach a local port; HTTP is closed unread.
+   switch Player scripts on, for a web page or another user of the computer can reach a local port; HTTP is closed unread. The
+   commands that change the running client (`#drive set`, `#drive call`) need Player scripts on, and those that work it as hands do are
+   taken from a line typed by hand or from the connected client, never from a key, alias, action or timer while scripts are off.
 4. MMapper's `_` commands are a layer of the client, off as shipped: a line is turned into the client's own command before it
    runs. The core still knows none (0470 item 4). Door lines follow 0481 items 8 and 9. Commands that edit MMapper's map are not carried.
 
@@ -27,6 +29,8 @@ One way in, the way every MUD client knows, in place of two; and players who com
 
 ## Consequences
 - Any program of this computer can play the character while the setting is on, as with MMapper.
+- A tool asks beside the text, as GMCP `Indemma.Do`, for while MUME hides what is typed every typed line is the pass phrase. It names the
+  same commands anyone types (`#inspect`, `#drive`); the call file, its tokens and `InspectorAttach` are deleted.
 - The off-as-shipped default of both settings is the implementer's choice; the user may overturn it.
 
 ## Sources
