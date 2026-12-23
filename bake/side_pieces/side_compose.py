@@ -41,10 +41,13 @@ from bake.planes import building_fronts as bf
 from bake.shared import call_cache, lexicon
 from bake.side_plan.side_hand import FACE_KINDS, MOUND_KINDS, BANK_STEP, LANDFORM_DROP, HAND_KINDS, hand_sides, hand_of, strip_unfounded, sea_cliffs
 from bake.side_pieces import side_houses as sh, side_miniature
+from bake.side_pieces.hold_proofs import OPEN_HELD
 from bake.water import fall_cliff as fc
 from bake.rooms import drawn_sides
 from bake.shared import words
 from bake.side_pieces.side_open import UNSTATED, plate_pair, plate_rooms, unstated
+
+WATER_GROUND = vocab.terrain("water")
 
 SIDES = pw.SIDES
 SCHEMA = 2
@@ -1116,8 +1119,16 @@ def along_of(room, side, at):
     return round(at[k] - (p[k] + q[k]) / 2.0 * CELL, 3)
 
 
+def model_bodies(rooms, edges):
+    return {(pw.corners_of(rooms[f["room"]], f["dir"]), rooms[f["room"]].get("z", 0), f["space"]): f["room"]
+            for f in bf.fronts_of(edges)
+            if f.get("model_file") and f.get("space") and not (f.get("hand") or {}).get("drop")
+            and rooms.get(f["room"], {}).get("terrain") in WATER_GROUND}
+
+
 def plan_openings(world, edges, sides, placed, ends, reasons):
     rooms, drops = world["rooms"], fc.drop_sides(edges, lambda e: faces_of(world, e))
+    bodies = model_bodies(rooms, edges)
     for e in edges:
         walled = sk.decide(world, e) if e.get("doorway") else None
         lone = sk.lone_face(world, e, way=True) if walled == "client" and e["key"] not in sides else None
@@ -1137,6 +1148,10 @@ def plan_openings(world, edges, sides, placed, ends, reasons):
             reasons[code] += 1
             continue
         rid, room, side = faces[0]
+        if bodies.get((pw.corners_of(room, side), room.get("z", 0), (e.get("portal") or {}).get("space")), rid) != rid:
+            sides[e["key"]] = {"reason": OPEN_HELD}
+            reasons[OPEN_HELD] += 1
+            continue
         frame = "land" if rid in rooms else "plate"
         p, q = pw.stretch_of({r: v for r, v, _ in faces}, e)
         length = math.hypot(q[0] - p[0], q[1] - p[1]) * CELL

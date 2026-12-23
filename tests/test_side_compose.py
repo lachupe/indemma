@@ -287,6 +287,30 @@ class Compose(unittest.TestCase):
             self.assertLessEqual(d["a"], sc.DEPTH_MOST_IN)
 
 
+class ModelBehindASide(unittest.TestCase):
+    MODEL = "res://assets/props/made_up.glb"
+
+    def lay(self, model=MODEL, lawn_space="space:house", step=0, ground="WATER"):
+        rooms = {"river": room(0, 0, ground), "lawn": room(1, 0)}
+        front = opening("river", "east", "inside", "west", way="portal", kind="drawn", closure_a={"kind": "stone"},
+                        portal={"face": "a", "space": "space:house", "piece": "house", "look": "model", "by": "front", "model": model})
+        back = opening("lawn", "west", "inside", "east", way="portal", kind="drawn", closure_a={"kind": "stone"}, door={"flags": []},
+                       portal={"face": "a", "space": lawn_space, "piece": "waymark", "look": "model", "by": "rule"})
+        rooms["lawn"]["z"] = step
+        _, result = run(rooms, [front, back])
+        return result["sides"][back["key"]]
+
+    def test_a_model_standing_from_the_water_across_the_line_is_the_side_no_course_and_no_gate(self):
+        rec = self.lay()
+        self.assertNotIn("entrance", rec)
+        self.assertNotIn("blocker", rec)
+
+    def test_a_side_keeps_its_way_where_no_modelled_house_of_its_space_stands_on_the_line(self):
+        for case in ({"model": ""}, {"lawn_space": "space:other"}, {"step": 1}, {"ground": "FIELD"}):
+            with self.subTest(case=case):
+                self.assertIn("entrance", self.lay(**case))
+
+
 class OnFlat(unittest.TestCase):
     """S4 B1: a side re-composed where the final land shows no face (side_compose.on_flat()): no kind whose closing element is the land's step."""
     def test_a_face_kind_takes_a_kind_the_flat_closes_and_keeps_its_course(self):
