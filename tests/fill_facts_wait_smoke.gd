@@ -7,13 +7,21 @@ const HELD_MOST_MS: int = 3000
 const STEP_MOST_MS: int = 1500
 const RUN_MOST_MS: int = 30000
 const SLICE_USEC: int = 6000
+const READ_MS: int = 500
 
 var overlay: MapOverlay
+var store: TileStore
 
 func _initialize() -> void: call_deferred("run")
 
 func run() -> void:
 	overlay = LayoutOrder.empty_overlay()
+	switch_env(PerformanceSwitches.PREPARE_WORLD, "0")
+	switch_env(PerformanceSwitches.PREPARE_WALL_FACTS, "1")
+	switch_env(PerformanceSwitches.PREPARE_PIECES, "0")
+	switch_env(PerformanceSwitches.PREPARE_FACES, "0")
+	switch_env(PerformanceSwitches.PREPARE_PROPS, "0")
+	store = store_of(corridor())
 	a_held_up_batch_does_not_hold_the_step()
 	a_find_while_a_batch_is_out_leaves_nothing_stale()
 	a_find_after_a_batch_is_made_leaves_nothing_stale()
@@ -42,14 +50,30 @@ func corridor() -> MapCatalogue:
 		policy.visit(id)
 	return map
 
-func about_to_close(map: MapCatalogue) -> RoomFill:
+func switch_env(key: String, word: String) -> void:
+	OS.set_environment(str(PerformanceSwitches.row(key)["env"]), word)
+
+func store_of(map: MapCatalogue) -> TileStore:
+	var folder: String = ProjectSettings.globalize_path(test_path("fill_facts_wait"))
+	DirAccess.make_dir_recursive_absolute(folder)
+	for stale: String in DirAccess.get_files_at(folder):
+		DirAccess.remove_absolute(folder.path_join(stale))
+	var rooms: Array = [RoomEmit.entry(map, overlay, "1", RecordingKnowledge.new(), {})]
+	var emit: FileAccess = FileAccess.open(folder.path_join("shard_0_000000.emit"), FileAccess.WRITE)
+	emit.store_buffer(var_to_bytes(rooms))
+	emit.close()
+	var dial: FileAccess = FileAccess.open(folder.path_join("shard_0.dial"), FileAccess.WRITE)
+	dial.store_string(RoomTileKeys.dial_digest(map))
+	dial.close()
+	var output: Array = []
+	var code: int = OS.execute("python3", [ProjectSettings.globalize_path("res://tests/room_tiles_sample.py"), folder], output, true)
+	check_eq(code, 0, "the room tiles steps put, pack and export the producer's rooms: %s" % str(output))
+	return TileStore.read(folder.path_join("room_tiles.bin"))
+
+func started(map: MapCatalogue) -> RoomFill:
 	var fill := RoomFill.new()
-	fill.stage = RoomFill.MAKING
-	fill.prepare_walls = true
-	fill._overlay = overlay
-	fill.settle_knowledge(map)
-	for id: String in map.rooms:
-		fill._to_close.append(id)
+	fill.store = store
+	fill.start(map, overlay, "1")
 	return fill
 
 func hold_pool() -> Dictionary:
@@ -95,8 +119,9 @@ func prepared_as_on_demand(fill: RoomFill, map: MapCatalogue, when: String) -> v
 
 func a_held_up_batch_does_not_hold_the_step() -> void:
 	var map: MapCatalogue = corridor()
-	var fill: RoomFill = about_to_close(map)
+	var fill: RoomFill = started(map)
 	var held: Dictionary = hold_pool()
+	OS.delay_msec(READ_MS)
 	step_once(fill)
 	check(fill.stage != RoomFill.READY, "the fill is not ready while a batch is out")
 	check_eq(fill.progress().y, ROOMS, "the rooms of a batch that is out are still counted")
@@ -108,8 +133,9 @@ func a_held_up_batch_does_not_hold_the_step() -> void:
 func a_find_while_a_batch_is_out_leaves_nothing_stale() -> void:
 	var map: MapCatalogue = corridor()
 	var before: String = flat_facts(ShellFacts.of(map, overlay, "2", null))
-	var fill: RoomFill = about_to_close(map)
+	var fill: RoomFill = started(map)
 	var held: Dictionary = hold_pool()
+	OS.delay_msec(READ_MS)
 	step_once(fill)
 	var began: int = Time.get_ticks_msec()
 	DiscoveryPolicy.of(map).learn("2", "east")
@@ -123,9 +149,10 @@ func a_find_while_a_batch_is_out_leaves_nothing_stale() -> void:
 
 func a_find_after_a_batch_is_made_leaves_nothing_stale() -> void:
 	var map: MapCatalogue = corridor()
-	var fill: RoomFill = about_to_close(map)
+	var fill: RoomFill = started(map)
+	OS.delay_msec(READ_MS)
 	step_once(fill)
-	OS.delay_msec(200)
+	OS.delay_msec(READ_MS)
 	DiscoveryPolicy.of(map).learn("2", "east")
 	run_out(fill)
 	prepared_as_on_demand(fill, map, "after a find with a batch made")
