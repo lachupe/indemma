@@ -43,6 +43,12 @@ class NeverCompiled extends WorkerClock:
 		return false
 
 
+class Probe extends ShaderWarmup:
+	func reveal(piece: Node3D) -> void:
+		_showing = [piece]
+		stage = Stage.REVEAL
+
+
 class UnreadClock extends WorkerClock:
 	func readable() -> bool:
 		return false
@@ -145,9 +151,9 @@ func check_full_pool() -> void:
 		return wait.markers_out() == 0, 10.0, "the let-go markers")
 
 
-func planted(clock: WorkerClock) -> ShaderWarmup:
+func planted(clock: WorkerClock) -> Probe:
 	skew[0] = 0
-	var warmup := ShaderWarmup.new()
+	var warmup := Probe.new()
 	warmup.shipped_path = ""
 	warmup.stamp_path = ""
 	warmup.shader_paths = Callable()
@@ -294,7 +300,7 @@ func check_minimised_hold() -> void:
 
 func check_minimised_reveal() -> void:
 	var clock := PlantedClock.new()
-	var warmup: ShaderWarmup = planted(clock)
+	var warmup: Probe = planted(clock)
 	await until_loaded(warmup)
 	var drawing: Array[bool] = [false]
 	warmup.draws = func() -> bool: return drawing[0]
@@ -302,8 +308,7 @@ func check_minimised_reveal() -> void:
 	piece.set_meta(&"warm_kind", {"m": "no_early_open_kind"})
 	piece.visible = false
 	root.add_child(piece)
-	warmup._showing = [piece]
-	warmup.stage = ShaderWarmup.Stage.REVEAL
+	warmup.reveal(piece)
 	let_pass(warmup, COMPILE_S)
 	check(warmup.stage == ShaderWarmup.Stage.REVEAL and warmup.shown == 0 and not piece.visible and not warmup.capped,
 		"a kind is not shown, nor counted as shown, while the window is not drawn")
