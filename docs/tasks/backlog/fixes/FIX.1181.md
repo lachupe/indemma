@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 verification: {"scenario": "A room grouped into a space keeps no world position line in the saved overlay"}
 topic_plan: "self"
 fast_check: "an editor smoke of the grouping save"
 deep_check: "tools/quick_gate.sh --landing"
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing"]
+stage: "in-progress"
+branch: "fix/1181-1468-1303-editor-1223"
+worktree: "mume3d-bf-edit"
+assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-edit", "branch": "fix/1181-1468-1303-editor-1223", "started": "2026-12-23T19:06:31Z"}
 ---
 
 # FIX.1181 — Editor: a room grouped into a space keeps its old world position line in the user's overlay
