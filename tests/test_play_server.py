@@ -461,7 +461,7 @@ class Joining(unittest.IsolatedAsyncioTestCase):
         silent = await asyncio.start_server(lambda reader, writer: held.append(writer), "127.0.0.1", 0)
         self.addCleanup(silent.close)
         one = await self.join(silent.sockets[0].getsockname()[1])
-        self.assertIn("did not answer as the game does", (await one.answer({"command": "ready 1"}))["error"])
+        self.assertIn("is it the game", (await one.answer({"command": "ready 1"}))["error"])
 
     async def test_a_command_the_game_would_drop_is_refused_at_once(self):
         one = await self.join((await self.game()).port)
