@@ -11,12 +11,12 @@ worker_size: "medium"
 topic_plan: "self"
 fast_check: "tests/mmapper_commands_smoke.gd"
 deep_check: "Not needed: the lines are compared with the client's own commands"
-stage: "in-progress"
+review: {"reviewer": "indemma-reviewer (fresh agent)", "model": "claude-opus-5-6", "day": "2026-12-23", "sha": "e09a0b82de", "verdict": "land", "check": ["mmapper_commands_smoke"], "source": "review.md of 2026-12-23, second look at e09a0b82de", "topic": {}, "recorded_by": "930ca363-2328-486c-9f19-35345df82498"}
+implementers: ["930ca363-2328-486c-9f19-35345df82498", "C++ libraries and sync: finish and land"]
+stage: "handed-over"
 branch: "feat/client-port-1223"
 worktree: "cpp-libs-sync-67c3e0"
 assignment: {"session": "930ca363-2328-486c-9f19-35345df82498", "name": "C++ libraries and sync: finish and land", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "cpp-libs-sync-67c3e0", "branch": "feat/client-port-1223", "started": "2026-12-23T10:29:12Z"}
-implementers: ["930ca363-2328-486c-9f19-35345df82498", "C++ libraries and sync: finish and land"]
-review: {"reviewer": "indemma-reviewer (fresh agent)", "model": "claude-opus-5-6", "day": "2026-12-23", "sha": "e09a0b82de", "verdict": "land", "check": ["mmapper_commands_smoke"], "source": "review.md of 2026-12-23, second look at e09a0b82de", "topic": {}, "recorded_by": "930ca363-2328-486c-9f19-35345df82498"}
 ---
 
 # FEAT.738 — MMapper commands: _open, _close and the others run as the client's own, a setting switches them
