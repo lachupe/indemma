@@ -12,6 +12,7 @@ fast_check: "The made-up case of the acceptance as a rule test"
 deep_check: "The ticket's rooms after the bake or in play"
 implementers: ["509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "Big Stabilization"]
 landed: "76766a4e4085 2026-12-22"
+stage: "live"
 ---
 
 # FIX.1353 — A dry room over a water room in the same cell counts as two rooms in one cell
