@@ -13,9 +13,10 @@ fast_check: "props_smoke"
 deep_check: "far_levels_smoke"
 requests: ["FEAT.113"]
 implementers: ["Vegetation"]
-stage: "in-progress"
+stage: "handed-over"
 branch: "fix/1552-water-lilies-1223"
 worktree: "mume3d-trees-a"
+stage_note: "PLEASE LAND f0ec6e9cd0 in the next bake (message a45dd50d9ff6). The user, 2026-12-23: Yes, hand over."
 assignment: {"session": "Vegetation", "name": "Vegetation", "machine": "archalpha", "worktree": "mume3d-trees-a", "branch": "fix/1552-water-lilies-1223", "started": "2026-12-23T11:34:29Z"}
 ---
 
