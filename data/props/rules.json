@@ -11,7 +11,7 @@
 			"flower_yellow": "m1121_wildflowers",
 			"flower_red": "m1121_wildflowers",
 			"flower_purple": "m1121_wildflowers",
-			"bush_flowering": "m1121_wild_rose",
+			"bush_flowering": "tevy_bilberry_bush",
 			"reed": "lcplants_reed_clump_c",
 			"grass": "m1121_tussock",
 			"grass_large": "rustic_grass_tuft_large",
@@ -87,9 +87,6 @@
 			"m1121_leaf_crown": "m1121l_leaf_crown",
 			"m1121_wildflowers": "m1121l_flower_patch",
 			"m1121_clover": "m1121l_flower_patch",
-			"m1121_wild_rose": "m1121l_bush",
-			"m1121_blackthorn": "m1121l_bush",
-			"m1121_hawthorn": "m1121l_bush",
 			"m1121_stump_cut": "m1121l_stump",
 			"m1121_stump_splintered": "m1121l_stump",
 			"m1121_log_fallen": "m1121l_log",
@@ -3522,7 +3519,7 @@
 			}
 		},
 		"bush": {
-			"_comment": "Also the Meshy kit rustic-timber-stone's (seven leafy bushes) Also the Tevy free shrubs kit's (hazel, juniper, bilberry, heather) Also the Meshy kit models-1121's (the wild rose, the blackthorn, the hawthorn (PERF.35))",
+			"_comment": "Also the Meshy kit rustic-timber-stone's (seven leafy bushes) Also the Tevy free shrubs kit's (hazel, juniper, bilberry, heather) The second bilberry, juniper and hazel stand where the wild rose, the blackthorn and the hawthorn did (FIX.1544, the user, 2026-12-23), so every other place keeps its bush; good models for the three are FEAT.736",
 			"on_land": true,
 			"scatter_max": 8,
 			"place": "edge",
@@ -3545,9 +3542,9 @@
 						"tevy_juniper_shrub",
 						"tevy_bilberry_bush",
 						"tevy_heather_clump",
-						"m1121_wild_rose",
-						"m1121_blackthorn",
-						"m1121_hawthorn"
+						"tevy_bilberry_bush",
+						"tevy_juniper_shrub",
+						"tevy_hazel_shrub"
 					],
 					"widest": 1.6
 				}
