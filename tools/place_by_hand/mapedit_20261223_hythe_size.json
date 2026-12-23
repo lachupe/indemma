@@ -9,13 +9,13 @@
    "portals": {
     "map:21446 east": {
      "size": [
-      0.5975,
-      0.5306
+      0.4375,
+      0.3888
      ],
-     "evidence": "MAPEDIT.840 (the user, at Southward Bend in the River 21446: \"the entrance is missing, a small hut may be placed here\"): the way east from the river bend (\"Directly to the east, a white stone hythe has been constructed at the water's edge; moored to it are several narrow wooden boats\") into the Hythe on the Celebrant 21921 is drawn as the white elven boathouse, Hythe_Boathouse_Elven (Meshy, 2026-11-17, from the user's picture: white plank floor on pylons, two moored boats, white stone walls, vaulted wooden roof), its open water side to the river. FIX.1368 (the user, 2026-12-23, asked which size the elven boathouse at Southward Bend in the River 21446 should have: \"It must be smaller, right? it's a squeezed in room on the western side of the room\"): the boathouse stands at its own size, 8.49 across and 9.56 deep, from the middle of the east side of 21446 into the western part of the Shining Lawn 21725. Undo: drop this line"
+     "evidence": "MAPEDIT.840 (the user, at Southward Bend in the River 21446: \"the entrance is missing, a small hut may be placed here\"): the way east from the river bend (\"Directly to the east, a white stone hythe has been constructed at the water's edge; moored to it are several narrow wooden boats\") into the Hythe on the Celebrant 21921 is drawn as the white elven boathouse, Hythe_Boathouse_Elven (Meshy, 2026-11-17, from the user's picture: white plank floor on pylons, two moored boats, white stone walls, vaulted wooden roof), its open water side to the river. FIX.1368 (the user, 2026-12-23, asked which size the elven boathouse at Southward Bend in the River 21446 should have: \"It must be smaller, right? it's a squeezed in room on the western side of the room\"): the boathouse stands at its own proportions, 6.22 across and 7 deep, so the standing spot of the lawn, 8 past the line, stays open to the sky with its roof ending 1 short of it, from the middle of the east side of 21446 into the western part of the Shining Lawn 21725. Undo: drop this line"
     }
    },
-   "evidence": "FIX.1368 (the user, 2026-12-23, asked which size the elven boathouse at Southward Bend in the River 21446 should have: \"It must be smaller, right? it's a squeezed in room on the western side of the room\"): the boathouse stands at its own size, 8.49 across and 9.56 deep, from the middle of the east side of 21446 into the western part of the Shining Lawn 21725. Undo: drop this line"
+   "evidence": "FIX.1368 (the user, 2026-12-23, asked which size the elven boathouse at Southward Bend in the River 21446 should have: \"It must be smaller, right? it's a squeezed in room on the western side of the room\"): the boathouse stands at its own proportions, 6.22 across and 7 deep, so the standing spot of the lawn, 8 past the line, stays open to the sky with its roof ending 1 short of it, from the middle of the east side of 21446 into the western part of the Shining Lawn 21725. Undo: drop this line"
   }
  },
  "watch": [
