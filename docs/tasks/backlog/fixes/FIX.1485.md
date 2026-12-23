@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "lighting_smoke day_strength_checks: outside from a house equals open air at noon, moon, dusk and rain"}
+topic_plan: "self"
+fast_check: "lighting_smoke"
+deep_check: "landing gate"
 ---
 
 # FIX.1485 — From inside a house the world outside is drawn half as bright as standing in it
