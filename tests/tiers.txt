@@ -839,3 +839,4 @@ round_segments_smoke fast
 broken_roof_board_smoke fast
 face_rows_smoke map
 thing_sounds_smoke fast
+dry_bridge_floor_smoke fast
