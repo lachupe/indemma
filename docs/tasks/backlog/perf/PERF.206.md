@@ -106,3 +106,17 @@ Tip 436881aad2: a1d3494b3e with main 89cca6448a (bake1300) merged without confli
 ## Note 2026-12-23
 
 Design points from Performance (98bd460dcad3): say in the pacing design whether plan workers are paced or only main-thread building (expected: only building); the 2 ms standing slice must not hide or lengthen main's 'waiting for plans' red; reach_preload cases after that failure are unrun on both: name them unrun at hand-over or run them with the wait counted in work done, not seconds.
+
+## Pacing design, 2026-12-23 (proposal, before review; decided by Performance in 21f529a23581 and 98bd460dcad3)
+
+Why: tip d169c375ab builds ahead only what a near step shows; late rooms then exceed main's (counts above). The rest of main's list is work that is needed, at a lower rate while standing.
+
+1. Near first. `ReachPreload.plan_ahead()`/`look_ahead()` keep filling `near` and `ahead` as now; `wants_ahead()`, rooms stepped into (`next_into()`, ADR 0532) and `into_first()` do not change.
+2. The rest. A second list in ReachPreload, `rest`: main's `ahead` order (main 53801977dd `plan_ahead()`: every room of `reach.rooms` not near, not wanted, not standing), read only when `ahead` is used up (`build_next_ahead()`). `wants_ahead()` accepts a room of `near` or `rest`. Same bound as main: `resting_pool.full()`/`retire_lingering()`, `cache.reserved_rooms`, `low_rooms()`. Near rooms are never let go for a rest room (`may_go()` as now; a rest room may go before a near one).
+3. Slice. One constant `FrameBudget.STANDING_REST_USEC = 2000` beside `SLICE_CAP_USEC` in frame_budget.gd (ADR 0463); no new owner or turn: `fill.ahead` stays the one owner. A ladder job carries `rest` (Piecework, set by `build_ahead()`); `RoomLadder.step_background()` stops starting rest work once STANDING_REST_USEC have passed since the frame's `fill.ahead` started, when the body stands (`not reach_preload.walking(now)`) and no line is typed. Near work, walking and a typed line keep the whole slice. Props and plan laying of a resting rest room count as rest work (the room knows it is rest until a step makes it near or wanted: `follow_wanted()` and `plan_ahead()` clear the mark).
+4. Workers are not paced: plans are asked as now, held by `PLANS_WAITING_MOST`; only main-thread building is paced. The reach_preload wait for plans (red on main too) is not touched; a paced frame also lays ready plans no later than main, because `_lay()` for near work keeps its place.
+5. Kept from the branch: rooms stepped into first, fewer replans, no repeated work in a settled frame.
+6. One piece cannot be cut: a piece longer than 2 ms still runs whole, so the constant limits how often a rest piece starts (at most one long one a frame). The longest pieces at 8778 and 6321 are not measured yet; the build measures and names them.
+7. Consequence to accept: standing, the rest of about 1100 rooms is built at about a sixth of the rate, minutes instead of about a minute. The frame is within about 2 ms of the settled one from the start (acceptance line 1 is judged on the frame, not on the list being done). Tests that wait for `reach_settled()` wait longer.
+
+Bar: late rooms no more than main and nearest distance no closer, every row of the table; standing frame during the rest about 2 ms over the settled one. A deciding row is repeated on a quieter machine.
