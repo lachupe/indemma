@@ -1181,11 +1181,11 @@ class NineWritesTheManifestOnly(unittest.TestCase):
 
 
 class VerifyDataFiles(unittest.TestCase):
-    def test_both_verify_steps_name_the_data_files_verify_reads(self):
+    def test_the_verify_steps_name_the_data_files_verify_reads(self):
         from bake.shared import count_bands
         from bake.verification import checks
         read = sorted([os.path.relpath(path, manifest.PROJECT) for path in (count_bands.TABLE, checks.OWN_BANDS)] + [checks.MOUTHS_HAND])
-        for tag in ("7y", "10"):
+        for tag in [row.tag for row in checks.STAGES.values()]:
             self.assertEqual(sorted(recipe.RELEASE_STEPS[tag].data), read, tag)
 
 

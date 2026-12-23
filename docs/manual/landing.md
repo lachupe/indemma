@@ -306,7 +306,7 @@ The standing rules behind the skill indemma-run-batch (moved from AGENTS.md, 202
 - Lessons of the night 2026-11-21/22:
   - Before a package, on the merged integration branch: `tools/merge_survival.py BRANCH...` (every added line still there).
     A conflicted hand layer goes through `tools/hand_merge.py`, never a hand resolution (lost HS.685-687 cost a bake).
-  - A red at the release verify: prove the fix offline on the failed bake's own land (the landing worktree's
+  - A red at the release verify (step 3y, 7y, 7sy, 7ky, 8y or 10; it names its check): prove the fix offline on the failed bake's own land (the landing worktree's
     `data/world`), then `tools/land_package.sh --resume`, not a new package (s1122h → s1122i baked everything again).
   - One rule for stage and verify: an exception a bake stage gains is read by the release verify through the same
     function (the E21 rock door and the gem thresholds passed their stage and failed the verify).

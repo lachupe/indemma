@@ -133,13 +133,47 @@ class ReleaseDryRun(unittest.TestCase):
         for tag in tail:
             if step_folders.file_writes(tag):
                 self.assertLessEqual({source for source, _name in held.RELEASE_STEPS[tag].reads} - {"store"}, {held.LAND_STEP, "7"}, tag)
-        self.assertEqual(step_folders.file_writes("7y"), [], "the land's verify writes a file")
-        self.assertLess(steps.index("7c"), steps.index("7y"))
-        self.assertLess(steps.index("7y"), steps.index("7s"))
         for tag in steps[steps.index("8s"):]:
             for name, source in step_folders.links(tag).items():
                 if name in held.WORLD_FILES and source in [held.LAND_STEP] + tail:
                     self.assertEqual((source, name), held.world_file(name), tag)
+
+    def test_each_verify_stands_right_behind_the_last_writer_of_what_it_reads(self):
+        from bake import step_folders
+        steps = step_folders.order()
+        for tag, before in (("3y", "3r"), ("7y", "7c"), ("7sy", "7s"), ("7ky", "7k"), ("8y", "8x")):
+            self.assertEqual(steps[steps.index(tag) - 1], before, tag)
+            self.assertEqual(step_folders.file_writes(tag), [], tag)
+        self.assertLess(steps.index("8y"), min(steps.index(tag) for tag, code in recipe.RELEASE_STEPS.items() if recipe.GODOT_RUN in code.files))
+
+    def test_each_stage_of_the_verify_is_run_by_its_step(self):
+        from bake.verification import checks
+        self.assertEqual(JUDGES, {row.tag: stage for stage, row in checks.STAGES.items()})
+        found = {}
+        for words in [words for commands in self.every.values() for words in commands if "bake.tools.verify" in words]:
+            stage = next(word for word in words if word.startswith("--stage="))[len("--stage="):]
+            found[stage] = words
+            self.assertIn(into(checks.STAGES[stage].tag), words)
+        self.assertEqual(set(found), set(checks.STAGES))
+        for stage in (checks.stage_of("layout_pieces"), checks.RELEASE):
+            self.assertIn("--layout-exported", found[stage], "the verdict of layout_pieces is kept under the flag")
+
+    def test_each_verify_declares_what_its_checks_read_and_the_kinds_it_writes(self):
+        from bake import step_folders
+        from bake.verification import checks
+        needs = {name: files for name, files, _check in checks.SHIPPED}
+        needs.update(manifest=("manifest.json",), support=("side_pieces.bin",),
+                     ground_ways=("layout.var", recipe.WAYS_RECORDS, "height_fine.bin", "cuts.bin", "world.json"))
+        judged = set()
+        for stage, row in checks.STAGES.items():
+            code, linked = recipe.RELEASE_STEPS[row.tag], set(step_folders.links(row.tag))
+            for name in row.checks:
+                self.assertLessEqual(set(needs.get(name, ())), linked, (row.tag, name))
+            self.assertLessEqual({("store", row.kind), ("store", row.step + ".code")}, set(code.writes), row.tag)
+            if stage != checks.RELEASE:
+                judged |= {("store", row.kind), ("store", row.step + ".code")}
+        self.assertLessEqual(judged, set(recipe.RELEASE_STEPS["10"].reads))
+        self.assertLessEqual({("store", kind) for kind in checks.DOOR_KINDS}, set(recipe.RELEASE_STEPS["10"].reads))
 
     def test_the_hand_receipts_are_written_and_placed_from_8w_alone_and_the_layout_does_not_read_them(self):
         from bake import recipe as held
@@ -163,9 +197,10 @@ class ReleaseDryRun(unittest.TestCase):
 
 
 STUB_TAGS = tuple(recipe.RELEASE_STEPS)
-STUB_MODULES = {"7": "bake.edge_land.answered_sides", "6e": "bake.edge_land.transform_edge_land", "6w": "bake.ways.land_ways", "6c": "bake.cave_shell.shell_members", "7p": "bake.paint.paint_stage",
-                "7v": "bake.ways.gate_pieces", "7c": "bake.surface.cover_stage", "7y": "bake.tools.verify", "7s": "bake.side_pieces.side_pieces", "7k": "bake.cave_shell.step", "8s": "bake.ways.seat_pieces", "8w": "bake.ways.way_export", "8": "bake.layout.transform_layout",
-                "8x": "bake.layout.transform_layout", "8o": "bake.ground_owners.ground_owners", "8i": "bake.land_inputs.land_inputs", "8g": "bake.far.far_rasters", "8f": "bake.far.far_levels", "8t": "bake.room_tiles.produce", "8tp": "bake.room_tiles.packed", "8te": "bake.room_tiles.export", "8c": "bake.side_chunks.produce", "8ce": "bake.side_chunks.export", "9": "bake.bake_inputs", "10": "bake.tools.verify", "11": "bake.place"}
+JUDGES = {"3y": "rooms", "7y": "land", "7sy": "sides", "7ky": "caves", "8y": "pieces", "10": "release"}
+STUB_MODULES = {**dict.fromkeys(JUDGES, "bake.tools.verify"), "7": "bake.edge_land.answered_sides", "6e": "bake.edge_land.transform_edge_land", "6w": "bake.ways.land_ways", "6c": "bake.cave_shell.shell_members", "7p": "bake.paint.paint_stage",
+                "7v": "bake.ways.gate_pieces", "7c": "bake.surface.cover_stage", "7s": "bake.side_pieces.side_pieces", "7k": "bake.cave_shell.step", "8s": "bake.ways.seat_pieces", "8w": "bake.ways.way_export", "8": "bake.layout.transform_layout",
+                "8x": "bake.layout.transform_layout", "8o": "bake.ground_owners.ground_owners", "8i": "bake.land_inputs.land_inputs", "8g": "bake.far.far_rasters", "8f": "bake.far.far_levels", "8t": "bake.room_tiles.produce", "8tp": "bake.room_tiles.packed", "8te": "bake.room_tiles.export", "8c": "bake.side_chunks.produce", "8ce": "bake.side_chunks.export", "9": "bake.bake_inputs", "11": "bake.place"}
 STUB = """import os, sys
 def step(name):
     if "--machine" in sys.argv or "commits" in sys.argv:
@@ -245,6 +280,8 @@ class StubRelease(unittest.TestCase):
             if tag not in ("12", "1", "1s", "8x"):
                 files[module.replace(".", "/") + ".py"] = "import sys\nfrom bake.stub import step\nstep(%r if len(sys.argv) < 2 or sys.argv[1] != 'export' else '8x')\n" % tag
         files["bake/ways/land_ways.py"] = "from bake.stub import step\nstep('6w')\n"
+        files["bake/tools/verify.py"] = "import sys\nfrom bake.stub import step\nstages = %r\nstep([stages[word] for word in sys.argv if word in stages][0])\n" % {
+            "--stage=" + stage: tag for tag, stage in JUDGES.items()}
         files["bake/ways/way_export.py"] = "import sys\nfrom bake.stub import step\nstep('8w')\n"
         for name, text in files.items():
             path = os.path.join(self.project, name)
@@ -414,7 +451,7 @@ class ReleaseResume(StubRelease):
         folder, record = self.fail_at_8o()
         done = self.release("--resume=" + folder, "--kept-record=" + record)
         self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
-        self.assertEqual(self.traced(), ["8o", "8i", "8x", "8g", "8f", "8t", "8tp", "8te", "8c", "8ce", "9", "10", "11", "12"])
+        self.assertEqual(self.traced(), ["8o", "8i", "8x", "8y", "8g", "8f", "8t", "8tp", "8te", "8c", "8ce", "9", "10", "11", "12"])
         self.assertFalse(os.path.exists(folder))
         self.assertEqual(self.scratch_left(), [])
         self.assertEqual(self.kept(), [])
@@ -428,6 +465,18 @@ class ReleaseResume(StubRelease):
         done = self.release("--resume=" + folder, "--from=6e", fail="7")
         self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
         self.assertEqual(self.traced(), ["6e", "6c", "6w", "7"])
+
+    def test_a_red_verify_stops_the_bake_at_its_own_step(self):
+        folder, _ = self.fail_at_8o()
+        order, start = [tag for tag in recipe.RELEASE_STEPS if tag != "1t"], ("--from=3y",)
+        before = order.index("3y")
+        for tag in JUDGES:
+            with self.subTest(tag=tag):
+                done = self.release("--resume=" + folder, *start, fail=tag)
+                self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
+                self.assertEqual(self.failed(folder)["tag"], tag)
+                self.assertEqual(self.traced(), order[before:order.index(tag) + 1])
+                before, start = order.index(tag), ()
 
     def test_a_resume_that_fails_again_updates_failed_json_in_place(self):
         folder, _ = self.fail_at_8o()

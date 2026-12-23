@@ -23,9 +23,10 @@ from bake.planes import tile_documents
 from bake.planes.planes_faces import EDGE_HELD, MARGIN, apron_points, room_in, runs_in, sea_points, tile_blend, water_window, window_points, world_json
 from bake.planes.planes_keep import TileReadError, runs_digest, seen_window
 from bake.shared import land_codecs, sea_cells
-from bake.shared.fineio import compress_fine, decode_fine
+from bake.shared.fineio import compress_fine
 from bake.shared.grid import FINE, UNIT
 from bake.shared.tile_pieces import digest_of
+from bake.shared.world_io import read_fine_grid, read_raster, read_runs
 from bake.water import water_verdict
 
 BAR_STONY = 220
@@ -171,14 +172,13 @@ class Land:
         self.meta = world_json(folder, "world.json")
         self.box, surface = self.meta["box"], self.meta["surface"]
         self.specs = {"fine": self.meta["height_fine"], "cuts": surface["cuts"], "classes": self.meta["classes"], "rock": surface["rock"], "paint": surface["paint"]["classes"]}
-        self.fine = shared(decode_fine(self._read("fine"), self.specs["fine"]["codec"]).astype("<f2").reshape(self._shape("fine")))
-        self.cuts, self.classes, self.rock, self.paint = (shared(np.frombuffer(zlib.decompress(self._read(name)), np.uint8).reshape(self._shape(name, *depth)))
-                                                          for name, depth in (("cuts", ()), ("classes", (4,)), ("rock", (2,)), ("paint", (4,))))
+        self.fine = shared(read_fine_grid(folder, self.meta).astype("<f2"))
+        self.cuts, self.classes, self.rock, self.paint = (shared(read_raster(folder, self.specs[name], depth=depth))
+                                                          for name, depth in (("cuts", None), ("classes", 4), ("rock", 2), ("paint", 4)))
         self.shape = self.fine.shape
         self.far = arda_rivers.far_kept(folder, self.classes.shape[:2])
         self.sea_per = sea_cells.mask_texels_per_cell(self.meta)
-        with open(os.path.join(folder, "water.bin"), "rb") as handle:
-            runs = np.frombuffer(zlib.decompress(handle.read()), "<i4").reshape(-1, 4)
+        runs = read_runs(folder)
         self.runs = runs[np.lexsort((runs[:, 1], runs[:, 0]))]
         self.heights, self.plates, self.water = (world_json(folder, name) for name in ("heights.json", "surface.json", "water.json"))
         self.levels = np.zeros(len(self.water["reaches"]) + 1, np.float32)
@@ -189,13 +189,6 @@ class Land:
         self.paint_at = (self.box["north"] - north) * FINE, (west - self.box["west"]) * FINE
         self.frame = digest_of([self.shape, self.box, self.sea_per, self.paint_at, self.classes.shape, self.paint.shape, np.shape(self.sea) != (1, 1)])
         self.laid, self.failed = {}, set()
-
-    def _read(self, name):
-        with open(os.path.join(self.folder, self.specs[name]["file"]), "rb") as handle:
-            return handle.read()
-
-    def _shape(self, name, *depth):
-        return (self.specs[name]["height"], self.specs[name]["width"], *depth)
 
     def _earlier(self, k):
         """The earlier tiles near tile k that are laid, in order. Asked before each of them is laid or failed, it raises."""

@@ -163,7 +163,7 @@ def moved_plate(rid, core, game, win, mates, index_of, box):
 
 def _rooms(res, box):
     """[[room, what the tile says of it]] in the order of the window's rooms: a bridge's `deck`; else `floor` and `tilt` (not of a room it held),
-    `sides` (_letters()), `core` and, but for a room of water, the `plate` on it (moved_plate())."""
+    `letters` (_letters()), `core` and, but for a room of water, the `plate` on it (moved_plate())."""
     game = res["game"]
     letters, reg, held = _letters(game), set(game["reg_ids"]), set(game["held"])
     index_of = {rid: index for index, rid in game["oid"].items()}
@@ -179,7 +179,7 @@ def _rooms(res, box):
         if rid not in held:
             said.update(floor=round(float(floor), 4), tilt=[round(float(east), 4), round(float(north), 4)])
         if rid in letters:
-            said["sides"] = letters[rid]
+            said["letters"] = letters[rid]
         if rid in reg and rid in game["core_box"]:
             said["core"] = [int(c) for c in game["core_box"][rid]]
             if game["klass"][rid] != "water":
@@ -249,8 +249,8 @@ def lay_record(record, heights, surface, water):
             counts["floors"] += 1
             if plate is not None:
                 plate["f"], plate["tilt"] = said["floor"], said["tilt"]
-        if "sides" in said and "sides" in entry:
-            counts["sides_changed"] += _set_sides(entry, said["sides"])
+        if "letters" in said and "sides" in entry:
+            counts["sides_changed"] += _set_sides(entry, said["letters"])
         if "core" in said and "core" in entry:
             (b0, b1, b2, b3), (c0, c1, c2, c3) = land_samples.block_of(entry), said["core"]
             entry["core"] = said["core"]

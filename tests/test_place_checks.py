@@ -283,7 +283,7 @@ class StandingHouse(unittest.TestCase):
 
 class Stage(unittest.TestCase):
     def test_each_check_is_judged_where_every_file_it_reads_is_shipped(self):
-        shipped = {checks.LAND: set(recipe.LAND_VERIFY_FILES), checks.RELEASE: {names[-1] for names in recipe.RELEASE_STEPS["10"].reads}}
+        shipped = {stage: {names[-1] for names in recipe.RELEASE_STEPS[row.tag].reads} for stage, row in checks.STAGES.items()}
         for name, makers in (("places", (pc.verify_places, pc.water_levels)), ("standing_houses", (pc.verify_standing_houses,))):
             source = "".join(map(inspect.getsource, makers))
             read = set(re.findall(r'_read\(folder, "([^"]+)"\)', source))
@@ -291,7 +291,7 @@ class Stage(unittest.TestCase):
                 read.add(os.path.basename(way_records.path_in(".")))
             self.assertIn("surface.json", read)
             self.assertEqual(sorted(read - shipped[checks.stage_of(name)]), [], name)
-        self.assertEqual(checks.stage_of("places"), checks.LAND)
+        self.assertEqual((checks.stage_of("places"), checks.stage_of("standing_houses")), (checks.LAND, checks.PIECES))
 
 
 if __name__ == "__main__":

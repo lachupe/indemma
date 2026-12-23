@@ -215,6 +215,13 @@ class KeptWindows(Fixture):
 class FilesAndCode(Fixture):
     """What a solve uses beside its problem names itself: a file it opens, one another call read before it in the same process, a kernel, its code."""
 
+    def scratch_apart(self):
+        scratch = os.path.join(self.folder, "scratch")
+        os.mkdir(scratch)
+        patch = mock.patch.dict(os.environ, {"SCRATCH": scratch})
+        patch.start()
+        self.addCleanup(patch.stop)
+
     def opening(self, path):
         def solve_from_a_file(problem):
             with open(path, encoding="utf-8") as handle:
@@ -225,6 +232,7 @@ class FilesAndCode(Fixture):
         return {row[1] for row in pickle.loads(self.piece(block))["reads"]}
 
     def test_a_file_the_solve_opens_is_named_and_wakes_the_window(self):
+        self.scratch_apart()
         path = self.file("hand.json")
         self.solve = self.opening(path)
         regions, _ = self.run_pass()
@@ -236,6 +244,7 @@ class FilesAndCode(Fixture):
         self.assertEqual({payload["read"] for payload in results.values()}, {"22"})
 
     def test_a_table_that_was_in_memory_before_the_windows_is_named_and_wakes_them(self):
+        self.scratch_apart()
         path = self.file("table.json")
 
         @code_ran.memo()

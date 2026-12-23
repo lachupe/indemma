@@ -17,7 +17,7 @@ whole disk read-only, only <run>/ and the Godot slot folder writable, the checko
 changes lie in copy/. Steps 11 and 12 are never part of it.
 
 A step that judges its own whole result tells the broken rule and goes on (bake/shared/fault.py). A step that fails in any other way makes
-nothing; every step that reads files or piece kinds of it, directly or not, is left out and named, and the last verify judges what is there."""
+nothing; every step that reads files or piece kinds of it, directly or not, is left out and named, and each verify judges what is there."""
 from __future__ import annotations
 
 import argparse
@@ -33,7 +33,7 @@ import time
 from bake import recipe, step_folders
 from bake.shared import fault, manifest, paths, pool_size
 
-TOLD = ("6w", "7y", "7s", "7k", "8o")
+TOLD = ("3y", "6w", "7y", "7s", "7sy", "7k", "7ky", "8o", "8y")
 FREE_GB = 20
 MEMORY_MB = 8000
 STOP_S = 10
@@ -403,7 +403,7 @@ def nested():
 
 
 def _judge_present(work, tag, command, lost):
-    """The last verify over what is there: in/ holds the files of the steps that ran, the rest is named to it. Its exit code, or None where even
+    """The verify `tag` over what is there: in/ holds the files of the steps that ran, the rest is named to it. Its exit code, or None where even
     the world's own record is missing."""
     base = step_folders.folder(work, tag)
     into, tmp = os.path.join(base, "in"), os.path.join(base, "tmp")
@@ -456,7 +456,7 @@ def inside(run):
             if tag == first and tag not in TOLD:
                 crashed(tag, _lines(log_of(tag))[-TAIL:], False, "the bake's own failure, not run again")
                 continue
-            if missing and not (judge and tag == known[-1]):
+            if missing and not judge:
                 lost.add(tag)
                 tainted.add(tag)
                 found.add(tag, LEFT, note="it reads what %s never made" % " ".join(missing))
@@ -484,13 +484,18 @@ def inside(run):
                 found.add(tag, LEFT, note="it judges the world %s never made" % " ".join(missing))
                 continue
             log = log_of(tag)
+            if missing and status == fault.NONE_JUDGED:
+                lost.add(tag)
+                found.add(tag, LEFT, note="each of its checks needs what %s never made" % " ".join(missing))
+                continue
             words = _lines(log)
             lines = [line for line in words if line.startswith("FAIL: ")] if judge else fault.told(notes_of(run))
-            judged = judge and tag == known[-1] and bool(lines) and (bool(missing) or not any(line.startswith("Traceback ") for line in words))
+            judged = judge and bool(lines) and (bool(missing) or (tag == known[-1] and not any(line.startswith("Traceback ") for line in words)))
             new = [line for line in lines if line not in told]
             told.update(lines)
             note = "%.0f s, %s" % (time.monotonic() - began, log)
             if missing:
+                lost.add(tag)
                 note += "; what %s never made is not judged" % " ".join(missing)
             if status and not judged:
                 crashed(tag, new + broke + words[-TAIL:], follows, "exit %d, %s" % (status, note))
