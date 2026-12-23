@@ -12,39 +12,36 @@ verification: {}
 # FEAT.739 — Bree's outer line: the living hedge about 5 m high, a stone wall at the east gate, a timber wall at the west gate
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-23: "Bree city walls may be improved in visuals btw"; "Start with A on the hedge, i guess"; "2 yes!" to a hedge about 5 m high with an open gap at the bridge; "3 Yes" to a stone wall at the east gate and a timber wall at the west gate; "Ok, bree does NOT have to be fully straight - keep it more irregular."; "the bridge goes south, over the dyke, but the dyke should go around the city"; on moving the road rooms: "Whatever you as as useful!"
+Outcome: a closed dry dike 3.6 m deep round Bree, the great hedge on its inner lip, stone wall at the east gate, timber wall at the west gate. Road rooms 117070, 117067, 117065, 117066 half a cell wide and the bridge 117068 one and a half (variant C). No other town changes.
+Constraints: no exit and no portal changes; the stone wall keeps its length; hidden ways stay hidden; hand moves only through tools/place_by_hand.py.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: no new fact; the dike's line is stated in data/overlays/layout_hand.json `earthworks`, dug by bake/side_pieces/frame_earthworks.py
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The dike runs unbroken round Bree at 3.6 m: `frame_land.dike_faults` reports nothing for space:bree but the causeways it states.
+- The bridge 117068 spans the dike; the hedge is open there.
+- Every exit of the five road rooms still meets its neighbour; no other room stands in their new cells.
+- The hedge stands on the dike's inner lip; its cut ends show leaves and no dark cap.
+- An offline lay of all frames before and after differs in space:bree only.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+tests/test_town_hedge.py, tests/test_gate_assembly.py, tests/test_gate_tower.py, tests/test_overlay_check.py, tests/test_specs_apply.py; pictures of the ring on the rented machine. A bake, the gate and `place_by_hand.py check` against a baked map follow before landing.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+House kit chose variant C (the measured table in the review folder's bree-line.md): A and B leave no full ditch beside the road.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-23
+Commit: branch feat/bree-outer-line-1223
+Implemented: hedge, walls, gates, the ring; variant C in work
+Validation: none yet on variant C
+Next action: apply bree-road-line and close the dike
+Blockers / unverified: no bake yet
 
 ## The dyke rings the whole city
 
