@@ -5,7 +5,12 @@ status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "Mapedits"
+implementers: ["920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedits"]
+stage: "in-progress"
+branch: "mapedit/me1223-all"
+worktree: "mume3d-me1223-opens"
+assignment: {"session": "920c6d17-8ad0-4929-8bcc-6df922eaad44", "name": "Mapedits", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-me1223-opens", "branch": "mapedit/me1223-all", "started": "2026-12-23T22:24:08Z"}
 ---
 
 # MAPEDIT.328 — Hobbiton docks (114593): the pier stands dry, 0.7-1.1 over the water, the river bed a cell away
