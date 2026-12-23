@@ -1,7 +1,7 @@
 ---
 id: "FIX.1570"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -10,10 +10,10 @@ verification: {"scenario": "A preloaded shader with a broken include fails the s
 topic_plan: "self"
 fast_check: "shader_compile_smoke"
 deep_check: "landing gate"
-implementers: ["efe231ba-d765-4ad5-a890-9e878cce294e", "fix-1570-1595"]
 landed: "3ec99db683af 2026-12-23"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 A preloaded shader with a broken include fails the smoke headless and on each renderer; the clean tree passes"
+implementers: ["efe231ba-d765-4ad5-a890-9e878cce294e", "fix-1570-1595", "session that landed 3ec99db683"]
+review: {"reviewer": "fresh Opus reviewer", "model": "opus", "day": "2026-12-24", "sha": "3ec99db683af", "verdict": "land", "check": ["shader_compile_smoke"], "source": "side-session-notes/local_740c2a91-71bb-43e3-b266-768dadc938c5/review-1570-landed.md", "landed": "3ec99db683af 2026-12-23", "topic": {}, "recorded_by": "efe231ba-d765-4ad5-a890-9e878cce294e"}
+closed: "2026-12-24"
 ---
 
 # FIX.1570 — shader_compile_smoke passes although a shader does not compile: shaders loaded with the scripts report their error before the test starts listening
@@ -64,3 +64,14 @@ Test only: shader_compile_smoke headless and @forward_plus, @mobile, @gl_compati
 ## Note 2026-12-24
 
 Landed version checked by fix-1570-1595, whose own branch fix/1570-shader-test-1223 is dropped (same cure). On main 04aa0c590f with a redefinition of 'base' added to world_terrain_sampled_body.gdshaderinc (not committed) shader_compile_smoke fails headless, @forward_plus, @mobile and @gl_compatibility and names both shaders; each log has the error before the test's first line, the ticket's case. The test before 3ec99db683 says ok in all four on the same break. An #ifdef without #endif fails it headless too. Clean main 839bdf4484 passes all four on the rented machine: no broken shader there. Limits older than this fix: the headless run sees no GPU compile error, and the three drawn runs are capture tier, not in the landing gate.
+
+## Independent review 2026-12-24 · 3ec99db683af · fresh Opus reviewer
+
+- reviewer: fresh Opus reviewer
+- model: opus
+- day: 2026-12-24
+- sha: 3ec99db683af
+- verdict: land
+- check: shader_compile_smoke
+- source: side-session-notes/local_740c2a91-71bb-43e3-b266-768dadc938c5/review-1570-landed.md
+- recorded_by: efe231ba-d765-4ad5-a890-9e878cce294e
