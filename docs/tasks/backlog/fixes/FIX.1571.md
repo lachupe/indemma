@@ -10,11 +10,12 @@ verification: {"test": "An unchanged print reopens a ticket only when the landin
 topic_plan: "self"
 fast_check: "tests/test_reopen_rule.py"
 deep_check: "none"
-implementers: ["10891b12-1c87-4741-ab79-29a7d9ac4a96", "FIX.1465, 1466"]
 stage: "in-progress"
 branch: "fix/reopen-rule-1223"
 worktree: "cool-mccarthy-658afc"
 assignment: {"session": "10891b12-1c87-4741-ab79-29a7d9ac4a96", "name": "FIX.1465, 1466", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "cool-mccarthy-658afc", "branch": "fix/reopen-rule-1223", "started": "2026-12-23T16:27:27Z"}
+implementers: ["10891b12-1c87-4741-ab79-29a7d9ac4a96", "FIX.1465, 1466"]
+review: {"reviewer": "fresh reviewer agent (indemma-reviewer), third round", "model": "opus", "day": "2026-12-23", "sha": "ecbd080c6c7e", "verdict": "land", "check": ["test_reopen_rule.py"], "source": "agent report to session FIX.1465, 1466, 2026-12-23; holds at c2564559ee and 2b13774f1b mended", "topic": {}, "recorded_by": "10891b12-1c87-4741-ab79-29a7d9ac4a96"}
 ---
 
 # FIX.1571 — A landed client fix is reopened because its rooms printed the same, though the landing baked nothing
@@ -53,3 +54,14 @@ Named by FIX.1465 and FIX.1466's task; those two stay with session Bugfixing.
 ## Note 2026-12-23
 
 Known limits, accepted: where a sub-branch was merged into a feature branch and the bake change came later on the feature branch, or where a second branch carries an early copy of the first and merges first, the innermost merge misses that bake work. The ticket then gets no word and its pictures decide; nothing is closed by it.
+
+## Independent review 2026-12-23 · ecbd080c6c7e · fresh reviewer agent (indemma-reviewer), third round
+
+- reviewer: fresh reviewer agent (indemma-reviewer), third round
+- model: opus
+- day: 2026-12-23
+- sha: ecbd080c6c7e
+- verdict: land
+- check: test_reopen_rule.py
+- source: agent report to session FIX.1465, 1466, 2026-12-23; holds at c2564559ee and 2b13774f1b mended
+- recorded_by: 10891b12-1c87-4741-ab79-29a7d9ac4a96
