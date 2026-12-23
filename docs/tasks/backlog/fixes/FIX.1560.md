@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+review: {"reviewer": "fresh subagent abdcd6af206f05160", "model": "Claude Sonnet", "day": "2026-12-23", "sha": "3dbdd711d156", "verdict": "land", "check": ["start_ladder_smoke", "start_pick_smoke", "launcher_graphics_smoke", "warmup_default_smoke"], "remaining": "tools/lib/surface_rises.gd WAIT_MOST_MS still a flat 420 s; no laptop start of this code yet", "source": "review hand-back in the session of 2026-12-23, re-judged at the tip", "topic": {}, "recorded_by": "1f10acee-1e61-4d44-8c73-c32b8deb5c17"}
 ---
 
 # FIX.1560 — The shader warm-up stays on: only the launcher turns it off
@@ -41,3 +42,15 @@ Deep: one start on the laptop that logs warm-up=on.
   One batch with the terrain and terrain_land kinds ran into the 120 s wait and memory rose from 6.4 to 15.4 GB; why those compile so slowly is not looked at.
 - Remaining: `tools/lib/surface_rises.gd` WAIT_MOST_MS still counts a flat 420 s, so `perf_tour.sh --rises` can end red on a cold laptop.
 - 2026-12-23, the user, asked whether the fix lands before the slow shader compile is found (the Performance session advised holding it, since a cold start can load longer without the flat cap): "Land it now".
+
+## Independent review 2026-12-23 · 3dbdd711d156 · fresh subagent abdcd6af206f05160
+
+- reviewer: fresh subagent abdcd6af206f05160
+- model: Claude Sonnet
+- day: 2026-12-23
+- sha: 3dbdd711d156
+- verdict: land
+- check: start_ladder_smoke, start_pick_smoke, launcher_graphics_smoke, warmup_default_smoke
+- remaining: tools/lib/surface_rises.gd WAIT_MOST_MS still a flat 420 s; no laptop start of this code yet
+- source: review hand-back in the session of 2026-12-23, re-judged at the tip
+- recorded_by: 1f10acee-1e61-4d44-8c73-c32b8deb5c17
