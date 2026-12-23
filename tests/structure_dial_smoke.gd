@@ -1141,7 +1141,7 @@ func hillside_plot(home: MapRoof, front: int) -> void:
 	check(out[1] < 0.001, "Turf stops at the wall of a roofed neighbour, front %d" % front)
 	check(not in_shed, "Turf stays out of a roofed room at its corner, front %d" % front)
 	check(maxf(out[0], out[3]) < 0.6, "The walk and its posts stay clear, front %d" % front)
-	check(out[2] > Smial.WALL_OUT, "Turf runs out over open ground, front %d" % front)
+	check(out[2] > Smial.WALL_OUT + (0.0 if front == 2 else MapRoof.BANK_TIGHT), "Turf falls slowly over open ground, front %d" % front)
 	var skin := layer.material_override as ShaderMaterial
 	check(skin != null and (MaterialLibrary.texture_layers(LandTable.GROUND_MAPS["gs_albedo_map"]) == null
 		or skin.get_shader_parameter("albedo_height") != null), "Turf wears the ground's own picture, front %d" % front)
@@ -1177,6 +1177,8 @@ func hillside_join(side: int) -> void:
 				clear = false
 		check(clear, "No turf hangs before the front wall, from corner to corner")
 		check(ridge_top > Smial.TOP_HEIGHT, "Shared ridge continues over the partition")
+		var top := turf.get_aabb().end.y
+		check(top < MapRoof.BASE + MapRoof.RISE, "A hobbit hill stands no higher than a pitched roof: %.2f" % top)
 		if i == 0:
 			seam = meeting
 		else:

@@ -251,10 +251,7 @@ func build_turf(covered: Array[Vector3i], present: Dictionary[Vector3i, bool], e
 				sides.append("bank")
 				var bank := BANK if bool((eaves.get(cell, [true, true, true, true]) as Array)[side]) else BANK_TIGHT
 				if TypedRead.flag(roof_facts, "wall_entrances"):
-					var beside := catalogue.layout.beside(anchor_id, side)
-					if beside.any(func(id: String) -> bool: return StreetDressing.is_street(catalogue, id)):
-						bank = BANK_TIGHT
-					bank = turf_reach(catalogue, beside, Smial.WALL_OUT + bank) - Smial.WALL_OUT
+					bank = turf_reach(catalogue, catalogue.layout.beside(anchor_id, side), Smial.WALL_OUT + bank) - Smial.WALL_OUT
 				banks.append(bank)
 		specs.append({"rect": SmialModel.named_area(named_model, catalogue, rooms, cells, cell, anchor, Rect2(origin.x - half, origin.z - half, Grid.SIZE, Grid.SIZE)), "sides": sides, "banks": banks})
 	if TypedRead.flag(roof_facts, "wall_entrances") and turf_open.size() == 1 and specs.size() == 1:
@@ -326,8 +323,11 @@ static func turf_reach(catalogue: MapCatalogue, beside: Array, most: float) -> f
 	for other: String in beside:
 		if BakedRooms.sky(catalogue, other) != BakedRooms.OPEN:
 			return 0.0
-		if StreetDressing.is_street(catalogue, other) and not KnownWays.roads(catalogue, other, DiscoveryPolicy.of(catalogue)).is_empty():
+		var street := StreetDressing.is_street(catalogue, other)
+		if street and not KnownWays.roads(catalogue, other, DiscoveryPolicy.of(catalogue)).is_empty():
 			most = minf(most, Smial.WALL_FACE)
+		elif street or BakedRooms.flag(catalogue, other, "stops_eave"):
+			most = minf(most, Smial.WALL_OUT + BANK_TIGHT)
 	return most
 
 static func corner_rooms(layout: MapLayout, room: String, side: int, face: int) -> Array:
@@ -356,7 +356,7 @@ func build_hillside(front: int, spec: Dictionary, catalogue: MapCatalogue, level
 	var faces := [front, (front + 2) % 4]
 	var reaches: Array[Vector3] = []
 	for row: int in range(2):
-		var most := Smial.EAVES_OUT if row == 0 else Smial.WALL_OUT + BANK_TIGHT
+		var most := Smial.EAVES_OUT if row == 0 else Smial.WALL_OUT + BANK
 		reaches.append(Vector3.ONE * turf_reach(catalogue, layout.beside(anchor_id, faces[row]), most))
 	var rows: Array[Vector3] = [Vector3.UP * hillside_bed(catalogue, anchor_id, front), Vector3.UP * hillside_bed(catalogue, anchor_id, (front + 2) % 4)]
 	for index: int in range(2):
