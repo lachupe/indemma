@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "The three walls meet their stretch without an exception"}
+topic_plan: "self"
+fast_check: "room_windows_smoke"
+deep_check: "tools/quick_gate.sh --landing"
 ---
 
 # FIX.1551 — Three baked walls miss their stretch by 1.1 to 1.6 cm (117677, 117725, 1699 north); room_windows_smoke names them until the cure is baked
