@@ -8,7 +8,7 @@ from unittest import mock
 from bake import step_folders
 from bake.inputs import gate_assembly, ring_course
 from bake.shared import manifest
-from bake.side_pieces import city_ring, frame_land, side_kits
+from bake.side_pieces import city_ring, frame_land, side_keys, side_kits
 
 PIECES = {name: {"path": "res://assets/props/logs/%s.glb" % name} for name in ("run", "tower", "leaf", "post", "buttress", "arch")}
 WIDTHS = {"props/logs/run": 4.0, "props/logs/tower": 3.2, "props/logs/arch": 9.0, "props/logs/leaf": 1.7, "props/logs/post": 1.0, "props/logs/buttress": 1.0}
@@ -155,6 +155,12 @@ class Installed(unittest.TestCase):
         named = [part["assembly"] for courses in ring_course.read().values() for course in courses for part in ring_course.parts(course) if part.get("assembly")]
         self.assertTrue(named)
         self.assertEqual(set(named) - set(self.table), set())
+
+    def test_whichever_storey_asks_for_the_ring_files_first_each_records_the_same_models(self):
+        with mock.patch.object(city_ring, "_ASSEMBLY_FILES", None):
+            first, second = (side_keys.isolated(city_ring.assembly_files) for _ in range(2))
+        self.assertEqual(first[0], gate_assembly.laid_files(self.table))
+        self.assertEqual(first[3], second[3])
 
     def test_each_row_is_named_by_its_key_and_its_runs_close_the_opening(self):
         for name, gate in self.table.items():

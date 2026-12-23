@@ -55,9 +55,18 @@ class GateAssembly(NamedTuple):
 
 def read(box, path=FILE, pieces=None):
     """Every assembly of the table, by name: {name: GateAssembly}."""
+    return table_of(*_loaded(path, pieces), box)
+
+
+def files(path=FILE, pieces=None):
+    doc, pieces = _loaded(path, pieces)
+    return laid_files({name: _parsed(name, row, pieces) for name, row in _rows(doc).items()})
+
+
+def _loaded(path, pieces):
     with open(path, encoding="utf-8") as handle:
         doc = json.load(handle)
-    return table_of(doc, keyed_table.load(keyed_table.path_of(keyed_table.PIECES))["pieces"] if pieces is None else pieces, box)
+    return doc, keyed_table.load(keyed_table.path_of(keyed_table.PIECES))["pieces"] if pieces is None else pieces
 
 
 def laid_files(table):
@@ -66,14 +75,24 @@ def laid_files(table):
 
 
 def table_of(doc, pieces, box):
+    return {name: row_of(name, row, pieces, box) for name, row in _rows(doc).items()}
+
+
+def row_of(name, row, pieces, box):
+    got = _parsed(name, row, pieces)
+    closing_half(got, got.wall_length, box)
+    return got
+
+
+def _rows(doc):
     _keys(doc, "", "the table", ("assemblies",), ("_comment",))
     rows = doc["assemblies"]
     if not isinstance(rows, dict) or not rows:
         raise ValueError("gate_assembly: assemblies names no assembly")
-    return {name: row_of(name, row, pieces, box) for name, row in rows.items()}
+    return rows
 
 
-def row_of(name, row, pieces, box):
+def _parsed(name, row, pieces):
     if not isinstance(name, str) or not name:
         raise ValueError("gate_assembly: an assembly has no name")
     _keys(row, name, "the assembly", ("opening", "wall", "parts", "leaves"), ("joint", "tower", "corners"))
@@ -105,11 +124,9 @@ def row_of(name, row, pieces, box):
         leaf = _keys(leaves[side], name, "leaf " + side, ("hinge", "axis", "stretch"))
         hung.append(GateLeaf(*(_triple(name, leaf[field], "leaf %s %s" % (side, field)) for field in ("hinge", "axis", "stretch"))))
     width = _length(name, opening["width"], "width")
-    got = GateAssembly(name, width, _length(name, opening["height"], "height"), _file(name, wall["piece"], pieces),
-                       _length(name, wall["length"], "wall length"), wall["handed"], joint,
-                       tower, corners, tuple(laid), _file(name, leaves["piece"], pieces), _triple(name, leaves["offset"], "leaves offset"), tuple(hung))
-    closing_half(got, got.wall_length, box)
-    return got
+    return GateAssembly(name, width, _length(name, opening["height"], "height"), _file(name, wall["piece"], pieces),
+                        _length(name, wall["length"], "wall length"), wall["handed"], joint,
+                        tower, corners, tuple(laid), _file(name, leaves["piece"], pieces), _triple(name, leaves["offset"], "leaves offset"), tuple(hung))
 
 
 def closing_half(assembly, module, box):

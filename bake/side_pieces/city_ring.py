@@ -372,7 +372,7 @@ def assembly_files():
     global _ASSEMBLY_FILES
     if _ASSEMBLY_FILES is None:
         from bake.inputs import gate_assembly
-        _ASSEMBLY_FILES = gate_assembly.laid_files(gate_assembly.read(sk.box))
+        _ASSEMBLY_FILES = gate_assembly.files()
     return _ASSEMBLY_FILES
 
 

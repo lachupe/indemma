@@ -383,8 +383,7 @@ RING_WRONG = ("ring_missing", "ring_inner", "ring_on_exception", "gate_missing",
 
 def ring_meshes():
     """What the name of a ring's model holds: RING_MESHES, or a file a gate assembly lays."""
-    from bake.side_pieces import side_kits
-    return RING_MESHES + tuple(gate_assembly.laid_files(gate_assembly.read(side_kits.box)))
+    return RING_MESHES + tuple(gate_assembly.files())
 
 
 def ring_keys(head, rec):
