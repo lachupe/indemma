@@ -6,7 +6,10 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "test_task_index.py, test_agent_skills.py and test_agent_types.py pass"}
+topic_plan: "self"
+fast_check: "test_task_index: a looked-into ticket never falls back to open"
+deep_check: "A fresh worker reads only the skill and leaves seven sample tickets in the right state"
 ---
 
 # FIX.1603 — A ticket somebody worked on still says open: one skill takes it, tags it and leaves it in its true state
